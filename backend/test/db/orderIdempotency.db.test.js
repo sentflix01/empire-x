@@ -92,6 +92,8 @@ describe('COD order Idempotency-Key (NB-047)', () => {
 
   it('keeps requests without a key, or with different keys, separate', async () => {
     await cod(undefined); await cod(undefined);
+    // At most 3 pending COD orders per product (NB-551): the seller confirms the first two.
+    await pool.query("UPDATE orders SET status = 'confirmed' WHERE buyer_id = $1", [buyer.id]);
     await cod(`cod-${tag()}-a`); await cod(`cod-${tag()}-b`);
     expect(await ordersOf(buyer.id)).toHaveLength(4);
   });

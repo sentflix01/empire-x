@@ -1,12 +1,20 @@
 # Project Brain Changelog
 
+## 2026-12-20 — Money safety (audit Medium batch 6)
+
+- Withdrawals and payment-account changes need a fresh "confirm it is you" (password, authenticator code, or an
+  emailed code), are limited and checked, and the owner is emailed (NB-315, NB-575; DECISIONS 2026-12-20, Proposed).
+- Admin changes to someone else's order follow a short list of allowed moves, need a reason and are audit-logged (NB-552).
+- Cash-on-delivery orders are capped per buyer and product and expire after 7 days, giving the stock back (NB-551).
+- Batch 5 decision (lockout and Telegram linking) recorded as Accepted.
+
 ## 2026-12-19 — Sign-in and integration safety (audit Medium batch 5)
 
 - Sign-in answers no longer show whether an account exists; a lockout from one network no longer locks the owner
-  out everywhere (NB-375; DECISIONS 2026-12-19, Proposed).
+  out everywhere (NB-375; DECISIONS 2026-12-19, Accepted).
 - Google sign-in needs a one-time nonce from the server (NB-330).
 - Telegram is linked through the bot with a one-time link; typed chat ids are refused and earlier ones get no
-  alerts until linked again (NB-530; migrate121; DECISIONS 2026-12-19, Proposed).
+  alerts until linked again (NB-530; migrate121; DECISIONS 2026-12-19, Accepted).
 - Live location goes to the business the owner chose (NB-531). NB-499 was the same bug as NB-525, fixed earlier.
 
 ## 2026-12-19 — Moderation cannot be bypassed (audit Medium batch 4)

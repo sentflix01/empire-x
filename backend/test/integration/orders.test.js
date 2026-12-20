@@ -100,6 +100,7 @@ describe('POST /api/orders/ (cash on delivery)', () => {
       release: jest.fn(),
     }));
     mockPool.query
+      .mockResolvedValueOnce({ rows: [{ total: 0, same: 0 }] }) // open COD orders of this buyer (NB-551)
       .mockResolvedValueOnce({ rows: [{ id: 'product-1', seller_id: 'seller-1', business_id: 'business-1', title: 'Test Product', price: '12', stock: 5, status: 'active' }] })
       .mockResolvedValueOnce({ rows: [{ email: 'u@b.com' }] }); // buyer email lookup
     const res = await request(buildApp()).post('/api/orders/').send({
@@ -210,17 +211,34 @@ describe('PUT /api/orders/:id', () => {
     expect(updateRecord).not.toHaveBeenCalled();
   });
 
-  it('admin may update operational fields but not ownership', async () => {
-    getRecord.mockResolvedValueOnce({ id: 'ea37b42b-1c3b-4095-8f13-dc801405f2f5', buyer_id: 'other-buyer', seller_id: 'other-seller', status: 'pending' });
-    updateRecord.mockResolvedValueOnce({ id: 'ea37b42b-1c3b-4095-8f13-dc801405f2f5', status: 'refunded' });
+  // NB-552: an admin acting on someone else's order needs a reason, follows
+  // the admin transition table and is audit-logged.
+  it('admin may freeze an order for review with a reason, but not reassign it', async () => {
+    getRecord.mockResolvedValueOnce({ id: 'ea37b42b-1c3b-4095-8f13-dc801405f2f5', buyer_id: 'other-buyer', seller_id: 'other-seller', status: 'pending', payment_provider: 'cod' });
+    updateRecord.mockResolvedValueOnce({ id: 'ea37b42b-1c3b-4095-8f13-dc801405f2f5', status: 'disputed' });
     const res = await request(buildApp('admin')).put('/api/orders/ea37b42b-1c3b-4095-8f13-dc801405f2f5').send({
-      status: 'refunded',
+      status: 'disputed',
       buyer_id: 'hacker',
+      stripe_payment_intent_id: 'pi_attacker',
+      reason: 'Buyer reported the seller never answered',
     });
     expect(res.status).toBe(200);
     const data = updateRecord.mock.calls[0][2];
-    expect(data.status).toBe('refunded');
+    expect(data.status).toBe('disputed');
     expect(data.buyer_id).toBeUndefined();
+    expect(data.stripe_payment_intent_id).toBeUndefined();
+  });
+
+  it('admin cannot mark an order paid or refunded, nor change it without a reason', async () => {
+    for (const status of ['refunded', 'paid', 'confirmed']) {
+      getRecord.mockResolvedValueOnce({ id: 'ea37b42b-1c3b-4095-8f13-dc801405f2f5', buyer_id: 'other-buyer', seller_id: 'other-seller', status: 'pending', payment_provider: 'cod' });
+      const res = await request(buildApp('admin')).put('/api/orders/ea37b42b-1c3b-4095-8f13-dc801405f2f5').send({ status, reason: 'testing the table' });
+      expect(res.status).toBe(403);
+    }
+    getRecord.mockResolvedValueOnce({ id: 'ea37b42b-1c3b-4095-8f13-dc801405f2f5', buyer_id: 'other-buyer', seller_id: 'other-seller', status: 'pending', payment_provider: 'cod' });
+    const noReason = await request(buildApp('admin')).put('/api/orders/ea37b42b-1c3b-4095-8f13-dc801405f2f5').send({ status: 'disputed' });
+    expect(noReason.status).toBe(422);
+    expect(updateRecord).not.toHaveBeenCalled();
   });
 });
 

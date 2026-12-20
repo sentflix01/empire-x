@@ -5,6 +5,9 @@ const express = require('express');
 const pool = require('../helpers/mockPool');
 
 let user = null;
+// Step-up ("confirm it's you", NB-575) is covered in wallet.test.js and test/db/auditMediumBatch6.db.test.js.
+jest.mock('../../lib/stepUp', () => ({ ...jest.requireActual('../../lib/stepUp'), requireStepUp: (_req, _res, next) => next() }));
+jest.mock('../../utils/mailer', () => ({ ...jest.requireActual('../../utils/mailer'), sendCustomEmail: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('../../middleware/auth', () => ({
   requireAuth: (req, res, next) => { if (!user) { res.status(401).json({ error: 'auth' }); return; } req.user = user; next(); },
   optionalAuth: (req, _res, next) => { if (user) req.user = user; next(); },

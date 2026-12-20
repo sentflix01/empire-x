@@ -10,6 +10,7 @@ import { CreditCard, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import client from '@/lib/api/client';
+import { StepUpCancelled, withStepUp } from '@/lib/stepUp';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -57,14 +58,15 @@ export default function PaymentAccountsManager({ businessId }: { businessId: str
   const add = async () => {
     setSaving(true);
     try {
-      const { data } = await client.post<PaymentAccount>(`/api/businesses/${businessId}/payment-accounts`, {
+      // Changing where buyers pay needs a fresh "confirm it's you" (audit NB-575).
+      const { data } = await withStepUp((headers) => client.post<PaymentAccount>(`/api/businesses/${businessId}/payment-accounts`, {
         ...draft, instructions: draft.instructions.trim() || null,
-      });
+      }, { headers }));
       setAccounts((prev) => [...prev, data]);
       setDraft(EMPTY);
       toast.success(t('paymentAccounts.added'));
     } catch (err: any) {
-      toast.error(err?.error ?? t('paymentAccounts.addFailed'));
+      if (!(err instanceof StepUpCancelled)) toast.error(err?.error ?? t('paymentAccounts.addFailed'));
     } finally {
       setSaving(false);
     }
@@ -72,19 +74,19 @@ export default function PaymentAccountsManager({ businessId }: { businessId: str
 
   const toggle = async (account: PaymentAccount) => {
     try {
-      const { data } = await client.put<PaymentAccount>(`/api/businesses/${businessId}/payment-accounts/${account.id}`, { is_active: !account.is_active });
+      const { data } = await withStepUp((headers) => client.put<PaymentAccount>(`/api/businesses/${businessId}/payment-accounts/${account.id}`, { is_active: !account.is_active }, { headers }));
       setAccounts((prev) => prev.map((a) => (a.id === account.id ? data : a)));
     } catch (err: any) {
-      toast.error(err?.error ?? t('paymentAccounts.updateFailed'));
+      if (!(err instanceof StepUpCancelled)) toast.error(err?.error ?? t('paymentAccounts.updateFailed'));
     }
   };
 
   const remove = async (account: PaymentAccount) => {
     try {
-      await client.delete(`/api/businesses/${businessId}/payment-accounts/${account.id}`);
+      await withStepUp((headers) => client.delete(`/api/businesses/${businessId}/payment-accounts/${account.id}`, { headers }));
       setAccounts((prev) => prev.filter((a) => a.id !== account.id));
     } catch (err: any) {
-      toast.error(err?.error ?? t('paymentAccounts.deleteFailed'));
+      if (!(err instanceof StepUpCancelled)) toast.error(err?.error ?? t('paymentAccounts.deleteFailed'));
     }
   };
 

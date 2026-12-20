@@ -24,7 +24,10 @@ const setBalance = (v) => pool.query(
   `INSERT INTO wallets (user_id, balance, currency) VALUES ($1, $2, 'ETB')
    ON CONFLICT (user_id) DO UPDATE SET balance = EXCLUDED.balance`, [person.id, v],
 );
-const withdraw = (amount) => request(app).post('/api/wallet/withdraw').set(auth()).send({ amount, bank_name: 'CBE', account_number: '1000' });
+// Withdrawals need a fresh confirmation (NB-315) and a real account number.
+const { signStepUpToken } = require('../../lib/stepUp');
+const withdraw = (amount) => request(app).post('/api/wallet/withdraw').set(auth())
+  .set('X-Step-Up-Token', signStepUpToken(person.id, 'password')).send({ amount, bank_name: 'CBE', account_number: '1000123456' });
 
 beforeAll(async () => { app = buildApp(); person = await createUser(); });
 afterAll(async () => { await deleteUser(person.id); });

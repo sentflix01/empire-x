@@ -2,6 +2,7 @@
 'use client';
 import React, { useState, useEffect } from "react";
 import client from "@/lib/api/client";
+import { StepUpCancelled, withStepUp } from '@/lib/stepUp';
 import { Wallet as WalletIcon, ArrowUpRight, ArrowDownLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -86,13 +87,14 @@ function Wallet() {
     if (!withdrawAmount || !bankName || !accountNum) return;
     setProcessing(true);
     try {
-      const { data } = await client.post("/api/wallet/withdraw", {
+      // A withdrawal needs a fresh "confirm it's you" (audit NB-315).
+      const { data } = await withStepUp((headers) => client.post("/api/wallet/withdraw", {
         amount: parseFloat(withdrawAmount), bank_name: bankName, account_number: accountNum
-      });
+      }, { headers }));
       setWithdrawAmount(""); setBankName(""); setAccountNum("");
       await loadWallet();
       toast.success(data.message || t('wallet.withdrawSuccess'));
-    } catch (e) { toast.error(apiErrorMessage(e, t('wallet.withdrawFailed'))); }
+    } catch (e) { if (!(e instanceof StepUpCancelled)) toast.error(apiErrorMessage(e, t('wallet.withdrawFailed'))); }
     setProcessing(false);
   };
 

@@ -26,6 +26,7 @@ import NavigationProgress from '@/components/NavigationProgress';
 import DeferredMount from '@/components/DeferredMount';
 import ServiceWorkerRegistrar from '@/components/pwa/ServiceWorkerRegistrar';
 import AgeGate from '@/components/auth/AgeGate';
+import StepUpDialog from '@/components/auth/StepUpDialog';
 // Initialize i18n — must be imported here so it runs before any component renders
 import i18n, { applySavedLanguage } from '@/lib/i18n';
 
@@ -56,6 +57,8 @@ export default function Providers({ children, nonce }: { children: React.ReactNo
               <ServiceWorkerRegistrar />
               {/* Minimum age 18 (decision 2026-12-09): the age screens replace the page when needed. */}
               <AgeGate>{children}</AgeGate>
+              {/* "Confirm it's you" before money moves (audit NB-315, NB-575; lib/stepUp.ts). */}
+              <StepUpDialog />
               <DeferredMount>
                 <AiAssistant />
                 <PageGuide />

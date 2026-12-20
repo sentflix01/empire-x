@@ -40,6 +40,7 @@ import * as apiError from '../lib/apiError';
 import logger from '../lib/logger';
 import { newPasswordProblem } from '../lib/passwordPolicy';
 import { checkSecondFactor, isMfaEnabled } from '../lib/mfa';
+import { signStepUpToken, STEP_UP_TTL_SECONDS, type StepUpMethod } from '../lib/stepUp';
 import {
   AGE_MESSAGES, ageRefusalHoldSeconds, UNDER_AGE_MESSAGE, checkDateOfBirth, checkTermsAcceptance,
 } from '../lib/ageRequirement';
@@ -967,6 +968,113 @@ router.post('/mfa/verify', async (req: Request, res: Response) => {
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'MFA verify error');
     apiError.serverError(res, 'Sign-in failed');
+  }
+});
+
+// ── Step-up: confirm it is you before money moves (audit NB-315, NB-575) ─────
+// GET  /api/auth/step-up             → { method }  which proof this account gives
+// POST /api/auth/step-up/email-code  → { sent: true }  (email_code accounts only)
+// POST /api/auth/step-up { password } | { code } → { step_up_token, expires_in }
+// The strongest factor the person has is required: an authenticator or
+// recovery code when two-step sign-in is on, else the password, else a code
+// emailed to them (accounts that only use Google). Five wrong answers lock
+// step-up for 15 minutes. See lib/stepUp.ts.
+const STEP_UP_MAX_FAILURES = 5;
+const STEP_UP_LOCK_SECONDS = 15 * 60;
+const STEP_UP_CODE_TTL_SECONDS = 10 * 60;
+const STEP_UP_CODES_PER_WINDOW = 3;
+
+async function stepUpMethod(userId: string): Promise<{ method: StepUpMethod; email: string; passwordHash: string | null } | null> {
+  const { rows } = await pool.query<{ email: string; password_hash: string | null }>(
+    'SELECT email, password_hash FROM users WHERE id = $1', [userId],
+  );
+  if (!rows[0]) return null;
+  const method: StepUpMethod = (await isMfaEnabled(userId)) ? 'totp' : rows[0].password_hash ? 'password' : 'email_code';
+  return { method, email: rows[0].email, passwordHash: rows[0].password_hash };
+}
+
+router.get('/step-up', requireAuth, async (req: Request, res: Response) => {
+  try {
+    const found = await stepUpMethod(req.user!.id);
+    if (!found) { res.status(401).json({ error: 'User not found', code: 'USER_NOT_FOUND' }); return; }
+    res.set('Cache-Control', 'no-store');
+    res.json({ method: found.method, expires_in: STEP_UP_TTL_SECONDS });
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'step-up method lookup failed');
+    apiError.serverError(res, 'Could not start the confirmation');
+  }
+});
+
+router.post('/step-up/email-code', requireAuth, async (req: Request, res: Response) => {
+  const userId = req.user!.id;
+  try {
+    const found = await stepUpMethod(userId);
+    if (!found) { res.status(401).json({ error: 'User not found', code: 'USER_NOT_FOUND' }); return; }
+    if (found.method !== 'email_code') {
+      res.status(409).json({ error: 'Confirm with your password or authenticator code instead.', code: 'STEP_UP_METHOD_MISMATCH', method: found.method });
+      return;
+    }
+    if ((await incrementCounter(`step_up_codes:${userId}`, STEP_UP_LOCK_SECONDS)) > STEP_UP_CODES_PER_WINDOW) {
+      res.status(429).json({ error: 'Too many codes requested. Try again in 15 minutes.', code: 'RATE_LIMITED' });
+      return;
+    }
+    const code = generateOtp();
+    // The same column the emailed sign-in code uses: both prove the person reads this inbox.
+    await pool.query('UPDATE users SET otp_code = $1, otp_expires = $2 WHERE id = $3',
+      [hashOtp(code), new Date(Date.now() + STEP_UP_CODE_TTL_SECONDS * 1000), userId]);
+    await sendOtpEmail(found.email, code);
+    res.json({ sent: true, expires_in: STEP_UP_CODE_TTL_SECONDS });
+  } catch (err) {
+    logger.error({ err: (err as Error).message, userId }, 'step-up code could not be sent');
+    res.status(503).json({ error: 'We could not send the code. Try again shortly.', code: 'OTP_DELIVERY_FAILED' });
+  }
+});
+
+router.post('/step-up', requireAuth, async (req: Request, res: Response) => {
+  const userId = req.user!.id;
+  const { password, code } = req.body as { password?: unknown; code?: unknown };
+  const lockKey = `step_up_lock:${userId}`;
+  const failedKey = `step_up_failed:${userId}`;
+  try {
+    if ((await getValue(lockKey)) !== null) {
+      res.status(429).json({ error: 'Too many wrong answers. Try again in 15 minutes.', code: 'STEP_UP_LOCKED' });
+      return;
+    }
+    const found = await stepUpMethod(userId);
+    if (!found) { res.status(401).json({ error: 'User not found', code: 'USER_NOT_FOUND' }); return; }
+
+    let ok = false;
+    if (found.method === 'totp') {
+      ok = typeof code === 'string' && code.trim().length > 0 && code.length <= 64
+        && (await checkSecondFactor(userId, code, { allowRecovery: true, requireEnabled: true })) !== null;
+    } else if (found.method === 'password') {
+      ok = typeof password === 'string' && password.length > 0 && password.length <= 1024
+        && await bcrypt.compare(password, found.passwordHash as string);
+    } else if (typeof code === 'string' && /^\d{6}$/.test(code.trim())) {
+      const { rows } = await pool.query<{ ok: boolean }>(
+        `UPDATE users SET otp_code = NULL, otp_expires = NULL
+          WHERE id = $1 AND otp_code IS NOT NULL AND otp_expires > NOW() AND otp_code = $2
+          RETURNING TRUE AS ok`, [userId, hashOtp(code.trim())],
+      );
+      ok = rows.length > 0;
+    }
+
+    if (!ok) {
+      const failures = await incrementCounter(failedKey, STEP_UP_LOCK_SECONDS);
+      if (failures >= STEP_UP_MAX_FAILURES) {
+        await setValue(lockKey, 1, STEP_UP_LOCK_SECONDS);
+        await clearValue(failedKey);
+        logger.warn({ userId }, 'Step-up locked after repeated wrong answers');
+      }
+      res.status(401).json({ error: found.method === 'password' ? 'That password is not correct.' : 'That code is not correct.', code: 'STEP_UP_INVALID', method: found.method });
+      return;
+    }
+    await clearValue(failedKey).catch(() => undefined);
+    res.set('Cache-Control', 'no-store');
+    res.json({ step_up_token: signStepUpToken(userId, found.method), expires_in: STEP_UP_TTL_SECONDS });
+  } catch (err) {
+    logger.error({ err: (err as Error).message, userId }, 'step-up check failed');
+    apiError.serverError(res, 'Could not confirm it is you');
   }
 });
 

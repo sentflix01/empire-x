@@ -35,6 +35,25 @@ import { uuidParams } from '../lib/uuidParams';
 import { readIdempotencyKey, isIdempotencyConflict, sameOrderRequest, KEY_REUSED_MESSAGE } from '../lib/idempotencyKey';
 import { verifyTransaction } from '../lib/chapaClient';
 import { isAdminWithMfa } from '../lib/adminMfa';
+import rateLimit from 'express-rate-limit';
+
+/**
+ * Cash-on-delivery orders hold stock (audit NB-551). A pending one the seller
+ * has not confirmed expires after the same 7 days as an unpaid direct order
+ * (routes/directOrders.ts PAYMENT_WINDOW_DAYS) and gives the stock back. A
+ * buyer may hold at most 10 pending COD orders, 3 of them for one product,
+ * and create at most 20 an hour.
+ */
+export const COD_HOLD_DAYS = 7;
+const COD_MAX_QUANTITY = 1000;
+const COD_MAX_PENDING_PER_BUYER = 10;
+const COD_MAX_PENDING_PER_PRODUCT = 3;
+const codOrderLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, max: 20, skip: () => process.env.NODE_ENV === 'test', skipFailedRequests: true,
+  keyGenerator: (req) => `user:${(req as Request).user?.id ?? 'anon'}`,
+  standardHeaders: true, legacyHeaders: false,
+  message: { error: 'Too many orders in a short time. Try again later.', code: 'RATE_LIMITED' },
+});
 
 const router = Router();
 
@@ -144,6 +163,24 @@ const BUYER_TRANSITIONS: Record<string, Set<string>> = {
   shipped: new Set(['disputed']),
   delivered: new Set(['completed', 'disputed']),
 };
+/**
+ * What a site admin may do to someone else's order (audit NB-552). Admins
+ * settle disputes; they do not record payments or shipping for a party.
+ *  - Freeze any open order for review: → disputed.
+ *  - Close one: → cancelled (only orders paid outside Nodbusiness, as for buyers
+ *    and sellers; card and Chapa orders go through the refund process).
+ *  - Settle a dispute or a delivered order in the seller's favour: → completed.
+ * Every change needs a reason and writes an order.admin_override audit entry.
+ */
+const ADMIN_OPEN_STATUSES = ['pending', 'awaiting_payment', 'payment_reported', 'paid', 'confirmed', 'processing', 'shipped', 'delivered', 'return_requested'];
+const ADMIN_TRANSITIONS: Record<string, Set<string>> = Object.fromEntries([
+  ...ADMIN_OPEN_STATUSES.map((status) => [status, new Set(['disputed', 'cancelled'])]),
+  ['disputed', new Set(['cancelled', 'completed'])],
+]);
+ADMIN_TRANSITIONS.delivered.add('completed');
+ADMIN_TRANSITIONS.shipped.delete('cancelled');
+ADMIN_TRANSITIONS.delivered.delete('cancelled');
+
 const SELLER_TRANSITIONS: Record<string, Set<string>> = {
   pending: new Set(['confirmed', 'cancelled']),
   awaiting_payment: new Set(['cancelled']),
@@ -180,12 +217,12 @@ function pickAllowed(body: Record<string, unknown>, allowed: readonly string[]):
 // (audit NB-048): a crash between them can no longer leave a pending order
 // without a reservation. An optional Idempotency-Key header makes a retried
 // request return the first order instead of creating another (audit NB-047).
-router.post('/', requireAuth, async (req: Request, res: Response) => {
+router.post('/', requireAuth, codOrderLimiter, async (req: Request, res: Response) => {
   try {
     const body = req.body as Record<string, unknown>;
     const productId = typeof body.product_id === 'string' ? body.product_id : '';
     const quantity = body.quantity === undefined ? 1 : Number(body.quantity);
-    if (!productId || !Number.isInteger(quantity) || quantity < 1 || quantity > 10_000) {
+    if (!productId || !Number.isInteger(quantity) || quantity < 1 || quantity > COD_MAX_QUANTITY) {
       apiError.validationError(res, 'product_id and a valid quantity are required'); return;
     }
     const idempotency = readIdempotencyKey(req);
@@ -204,6 +241,16 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
       return true;
     };
     if (await replay()) return;
+
+    const { rows: [open] } = await pool.query<{ total: number; same: number }>(
+      `SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE product_id::text = $2)::int AS same
+         FROM orders WHERE buyer_id = $1 AND payment_provider = 'cod' AND status = 'pending'`,
+      [req.user!.id, productId],
+    );
+    if ((open?.total ?? 0) >= COD_MAX_PENDING_PER_BUYER || (open?.same ?? 0) >= COD_MAX_PENDING_PER_PRODUCT) {
+      res.status(429).json({ error: 'You have too many orders waiting for the seller. Wait for them to be confirmed or cancel some first.', code: 'TOO_MANY_PENDING_ORDERS' });
+      return;
+    }
 
     const { rows: products } = await pool.query(
       `SELECT id,seller_id,business_id,title,price,stock,status FROM products WHERE id=$1`,
@@ -242,6 +289,7 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
       status: 'pending',
       currency: 'ETB',
       payment_provider: 'cod',
+      payment_expires_at: new Date(Date.now() + COD_HOLD_DAYS * 24 * 60 * 60 * 1000),
       idempotency_key: idempotencyKey,
       profile_partnership_id: partner?.partnershipId ?? null,
       profile_owner_id: partner?.profileOwnerId ?? null,
@@ -296,14 +344,31 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
     const existing = await getRecord<Record<string,unknown>>('orders', req.params.id);
     if (!existing) { apiError.notFound(res, 'Order not found'); return; }
-    const isAdmin = isAdminWithMfa(req.user);
-    if (!isAdmin && existing.buyer_id!==req.user!.id && existing.seller_id!==req.user!.id) { res.status(403).json({ error:'Forbidden' }); return; }
+    const isParty = existing.buyer_id === req.user!.id || existing.seller_id === req.user!.id;
+    // A buyer or seller who is also an admin acts as the buyer or seller.
+    const isAdmin = !isParty && isAdminWithMfa(req.user);
+    if (!isAdmin && !isParty) { res.status(403).json({ error:'Forbidden' }); return; }
 
     const body = req.body as Record<string, unknown>;
     let updates: Record<string, unknown>;
+    let adminReason: string | null = null;
     if (isAdmin) {
-      // Admins may manage operational fields but still cannot reassign ownership.
-      updates = pickAllowed(body, [...ORDER_UPDATE_FIELDS, 'stripe_payment_intent_id']);
+      // Admins cannot reassign ownership or attach a payment id (NB-552).
+      updates = pickAllowed(body, [...ORDER_UPDATE_FIELDS]);
+      adminReason = typeof body.reason === 'string' ? body.reason.trim() : '';
+      if (adminReason.length < 5 || adminReason.length > 500) {
+        apiError.validationError(res, 'Give a reason for changing this order (5 to 500 characters)'); return;
+      }
+      if (updates.status !== undefined) {
+        if (!ADMIN_TRANSITIONS[String(existing.status)]?.has(String(updates.status))) {
+          apiError.forbidden(res, `An admin cannot set this order from "${String(existing.status)}" to "${String(updates.status)}"`);
+          return;
+        }
+        if (updates.status === 'cancelled' && !['cod', 'direct'].includes(String(existing.payment_provider)) && existing.payment_provider !== null) {
+          apiError.forbidden(res, 'Online orders cannot be cancelled here; use the provider refund or return process');
+          return;
+        }
+      }
     } else {
       updates = pickAllowed(body, [...ORDER_UPDATE_FIELDS]);
       if (updates.status !== undefined) {
@@ -332,6 +397,17 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
       ? await cancelOrderAndReleaseInventory(pool, req.params.id, String(existing.status))
       : await updateRecord('orders', req.params.id, updates);
     if (!updated) { res.status(409).json({ error: 'Order changed; refresh and try again' }); return; }
+    if (isAdmin) {
+      const before: Record<string, unknown> = {};
+      for (const key of Object.keys(updates)) before[key] = existing[key] ?? null;
+      await auditLog({
+        actor_id: req.user!.id, actor_email: req.user!.email ?? null, action: 'order.admin_override',
+        entity_type: 'order', entity_id: String(req.params.id),
+        amount: existing.total_price != null ? Number(existing.total_price) : null, currency: String(existing.currency ?? 'ETB'),
+        metadata: { reason: adminReason, before, after: updates, buyer_id: existing.buyer_id ?? null, seller_id: existing.seller_id ?? null },
+        ip_address: req.ip ?? null, user_agent: req.get('user-agent') ?? null,
+      });
+    }
     if ((updates as {status?:string}).status === 'completed') {
       // Keep the commission write retryable if a previous request changed the
       // order state but failed while recording the ledger entry. This insert is
@@ -770,5 +846,33 @@ router.get('/chapa/verify/:tx_ref', async (req: Request, res: Response) => {
   } catch (err) { logger.error({err},'Chapa verify error'); apiError.serverError(res,'Failed to verify Chapa payment'); }
 });
 
+
+/**
+ * Expires pending COD orders the seller did not confirm in COD_HOLD_DAYS and
+ * gives their stock back (audit NB-551). Orders made before payment_expires_at
+ * was set use created_at. Run with direct-order expiry (lib/directOrderExpiry.ts).
+ */
+export async function expireStaleCodOrders(): Promise<number> {
+  const { rows } = await pool.query<{ id: string; buyer_id: string | null; seller_id: string; product_title: string }>(
+    `UPDATE orders SET status = 'expired', updated_at = NOW()
+      WHERE payment_provider = 'cod' AND status = 'pending'
+        AND COALESCE(payment_expires_at, created_at + make_interval(days => $1)) < NOW()
+      RETURNING id, buyer_id, seller_id, product_title`, [COD_HOLD_DAYS],
+  );
+  if (!rows.length) return 0;
+  await releaseOrderInventory(pool as never, rows.map((r) => r.id)).catch((err) => logger.error({ err }, 'release stock for expired COD orders failed'));
+  for (const order of rows) {
+    const body = `The order for ${order.product_title} was not confirmed within ${COD_HOLD_DAYS} days, so it was closed.`;
+    const targets = [order.seller_id, order.buyer_id].filter((id): id is string => Boolean(id));
+    for (const userId of targets) {
+      pool.query(`INSERT INTO notifications (user_id,type,title,body,link,is_read) VALUES ($1,'order','Order closed',$2,'/orders',false)`, [userId, body])
+        .catch(() => undefined);
+    }
+  }
+  return rows.length;
+}
+
 module.exports = router;
 module.exports.handleStripeEvent = handleStripeEvent;
+module.exports.expireStaleCodOrders = expireStaleCodOrders;
+module.exports.COD_HOLD_DAYS = COD_HOLD_DAYS;

@@ -14,6 +14,8 @@ Newly introduced as part of recent development; see source and git history for t
 
 ## 3. What does it do?
 
+Since audit NB-551 (2026-12-20) each pass also runs `expireStaleCodOrders()` from `routes/orders.ts`: pending cash-on-delivery orders the seller did not confirm in 7 days are closed and their stock returned.
+
 Extracted facts (auto):
 - Lines: ~32
 

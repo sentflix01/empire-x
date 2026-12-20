@@ -14,6 +14,8 @@ Newly introduced as part of recent development; see source and git history for t
 
 ## 3. What does it do?
 
+Adding, switching on or off and removing an account run through `withStepUp` (`lib/stepUp.ts`), so the "Confirm it is you" dialog opens once every 10 minutes (audit NB-575).
+
 Extracted facts (auto):
 - Lines: ~156
 - API references:

@@ -20,6 +20,9 @@ import { platformCollectionRetired } from '../middleware/platformCollectionRetir
 import { safeFrontendReturn, scriptString, urlUnder } from '../lib/sandboxPage';
 import crypto from 'crypto';
 import { isAdminWithMfa } from '../lib/adminMfa';
+import rateLimit from 'express-rate-limit';
+import { requireStepUp } from '../lib/stepUp';
+import { escapeHtml, sendCustomEmail } from '../utils/mailer';
 
 const walletRetired = platformCollectionRetired('The wallet no longer accepts money. NodBusiness never holds funds; you can still withdraw an existing balance.');
 
@@ -128,13 +131,47 @@ router.post('/topup', walletRetired, requireAuth, async (req: Request, res: Resp
   }
 });
 
-router.post('/withdraw', requireAuth, requireIsolatedPaymentEnvironment, async (req: Request, res: Response) => {
-  const { bank_name, account_number } = req.body as Record<string,unknown>;
-  const amount = parseAmount((req.body as Record<string, unknown>).amount);
+// Withdrawals (audit NB-315): the person confirms it is them (lib/stepUp.ts),
+// at most 5 requests a day, payout details are checked, and the person gets an
+// email so a withdrawal they did not make is noticed at once.
+const withdrawLimiter = rateLimit({
+  // Only requests that went through count: a refused or unconfirmed one does not use up the day.
+  windowMs: 24 * 60 * 60 * 1000, max: 5, skip: () => process.env.NODE_ENV === 'test', skipFailedRequests: true,
+  keyGenerator: (req) => `user:${(req as Request).user?.id ?? 'anon'}`,
+  standardHeaders: true, legacyHeaders: false,
+  message: { error: 'Too many withdrawal requests today. Try again tomorrow.', code: 'RATE_LIMITED' },
+});
+const BANK_NAME = /^[\p{L}\p{N}][\p{L}\p{N} .,'&()-]{1,79}$/u;
+/** Bank or mobile-money account: 6–30 digits once spaces and dashes are removed. */
+const ACCOUNT_DIGITS = /^\d{6,30}$/;
+export function payoutDetails(body: Record<string, unknown>): { bankName: string; accountNumber: string } | { error: string } {
+  const bankName = typeof body.bank_name === 'string' ? body.bank_name.trim().replace(/\s+/g, ' ') : '';
+  const accountNumber = typeof body.account_number === 'string' ? body.account_number.replace(/[\s-]/g, '') : '';
+  if (!BANK_NAME.test(bankName)) return { error: 'Enter the bank or mobile-money provider name (2–80 letters or digits)' };
+  if (!ACCOUNT_DIGITS.test(accountNumber)) return { error: 'Enter the account number: 6 to 30 digits' };
+  return { bankName, accountNumber };
+}
+const lastFour = (n: string) => `••••${n.slice(-4)}`;
+
+router.post('/withdraw', requireAuth, requireIsolatedPaymentEnvironment, withdrawLimiter, requireStepUp, async (req: Request, res: Response) => {
+  const body = req.body as Record<string, unknown>;
+  const amount = parseAmount(body.amount);
   if (amount === null) { apiError.validationError(res, 'Enter an amount greater than 0 with at most 2 decimals'); return; }
+  const payout = payoutDetails(body);
+  if ('error' in payout) { apiError.validationError(res, payout.error); return; }
   try {
-    const { wallet } = await atomicWalletOp(req.user!.id, 'withdrawal', amount, `Withdrawal to ${bank_name ?? 'bank'} ${account_number ?? ''}`.trim(), null, { actor_id: req.user!.id, actor_email: req.user!.email, ip: req.ip, ua: req.get('user-agent') });
-    pool.query(`INSERT INTO notifications (user_id,type,title,body) SELECT id,'order','Withdrawal Request',$1 FROM users WHERE role='admin' LIMIT 1`, [`User ${req.user!.id} requested withdrawal of ${amount} ETB`]).catch(()=>undefined);
+    const { wallet } = await atomicWalletOp(req.user!.id, 'withdrawal', amount, `Withdrawal to ${payout.bankName} ${payout.accountNumber}`, null, { actor_id: req.user!.id, actor_email: req.user!.email, ip: req.ip, ua: req.get('user-agent') });
+    // Every admin who handles payouts sees it (it used to reach one arbitrary admin).
+    pool.query(
+      `INSERT INTO notifications (user_id,type,title,body) SELECT id,'order','Withdrawal Request',$1 FROM users WHERE role='admin' AND NOT is_banned LIMIT 50`,
+      [`User ${req.user!.id} requested withdrawal of ${amount} ETB to ${payout.bankName} ${lastFour(payout.accountNumber)}`],
+    ).catch(() => undefined);
+    if (req.user!.email) {
+      sendCustomEmail(req.user!.email, 'Withdrawal requested from your Nodbusiness wallet',
+        `<p>A withdrawal of <b>${escapeHtml(String(amount))} ETB</b> to ${escapeHtml(payout.bankName)} ${escapeHtml(lastFour(payout.accountNumber))} was requested from your wallet.</p>
+         <p>If you did not do this, change your password at once and contact support.</p>`,
+      ).catch((err) => logger.warn({ err: (err as Error).message }, 'withdrawal notice email failed'));
+    }
     res.json({ success: true, message: 'Withdrawal request submitted. Processing within 1-3 business days.', wallet });
   } catch (err) {
     if ((err as {code?:string}).code === 'INSUFFICIENT_BALANCE') { apiError.validationError(res, 'Insufficient balance'); return; }

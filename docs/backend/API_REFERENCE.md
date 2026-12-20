@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **549** across **66** mounted modules · Generated: 2026-12-19
+> Endpoints: **552** across **66** mounted modules · Generated: 2026-12-20
 
 | Legend | Meaning |
 |---|---|
@@ -21,7 +21,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`admin`](#admin--admin) (23)
 - [`ai`](#ai--ai) (4)
 - [`appeals`](#appeals--appeals-against-moderation-decisions-audit-nb-012) (6)
-- [`auth`](#auth--authentication-endpoints) (26)
+- [`auth`](#auth--authentication-endpoints) (29)
 - [`businessApiKeys`](#businessapikeys--business-api-key-management) (3)
 - [`businessAppointments`](#businessappointments--bookable-services-weekly-hours-and-the) (14)
 - [`businessClasses`](#businessclasses--a-schools-course-intakes-and-classes-with-a) (4)
@@ -138,32 +138,35 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `POST` | `/api/auth/register` | 🌐 public | routes/auth.ts:307 |
-| `POST` | `/api/auth/verify-otp` | 🌐 public | routes/auth.ts:409 |
-| `POST` | `/api/auth/resend-otp` | 🌐 public | routes/auth.ts:485 |
-| `POST` | `/api/auth/demo` | 🌐 public | routes/auth.ts:522 |
-| `POST` | `/api/auth/demo/exit` | 🌐 public | routes/auth.ts:591 |
-| `POST` | `/api/auth/demo/reset` | 🌐 public | routes/auth.ts:611 |
-| `POST` | `/api/auth/workspace` | 🔒 auth | routes/auth.ts:629 |
-| `POST` | `/api/auth/onboarding-mode` | 🌐 public | routes/auth.ts:635 |
-| `POST` | `/api/auth/login-code` | 🌐 public | routes/auth.ts:698 |
-| `POST` | `/api/auth/login-code/verify` | 🌐 public | routes/auth.ts:732 |
-| `POST` | `/api/auth/login` | 🌐 public | routes/auth.ts:786 |
-| `POST` | `/api/auth/mfa/verify` | 🌐 public | routes/auth.ts:912 |
-| `POST` | `/api/auth/google/nonce` | 🌐 public | routes/auth.ts:984 |
-| `POST` | `/api/auth/google` | 🌐 public | routes/auth.ts:998 |
-| `POST` | `/api/auth/google/complete` | 🌐 public | routes/auth.ts:1185 |
-| `POST` | `/api/auth/confirm-age` | 🔒 auth | routes/auth.ts:1248 |
-| `GET` | `/api/auth/me` | 🔒 auth | routes/auth.ts:1314 |
-| `GET` | `/api/auth/me/export` | 🔒 auth | routes/auth.ts:1363 |
-| `DELETE` | `/api/auth/me` | 🔒 auth | routes/auth.ts:1376 |
-| `POST` | `/api/auth/forgot-password` | 🌐 public | routes/auth.ts:1435 |
-| `POST` | `/api/auth/reset-password` | 🌐 public | routes/auth.ts:1471 |
-| `PUT` | `/api/auth/update-name` | 🔒 auth | routes/auth.ts:1522 |
-| `PUT` | `/api/auth/change-password` | 🔒 auth | routes/auth.ts:1544 |
-| `POST` | `/api/auth/refresh` | 🌐 public | routes/auth.ts:1583 |
-| `POST` | `/api/auth/logout` | 🌐 public | routes/auth.ts:1672 |
-| `POST` | `/api/auth/logout-all` | 🔒 auth | routes/auth.ts:1712 |
+| `POST` | `/api/auth/register` | 🌐 public | routes/auth.ts:308 |
+| `POST` | `/api/auth/verify-otp` | 🌐 public | routes/auth.ts:410 |
+| `POST` | `/api/auth/resend-otp` | 🌐 public | routes/auth.ts:486 |
+| `POST` | `/api/auth/demo` | 🌐 public | routes/auth.ts:523 |
+| `POST` | `/api/auth/demo/exit` | 🌐 public | routes/auth.ts:592 |
+| `POST` | `/api/auth/demo/reset` | 🌐 public | routes/auth.ts:612 |
+| `POST` | `/api/auth/workspace` | 🔒 auth | routes/auth.ts:630 |
+| `POST` | `/api/auth/onboarding-mode` | 🌐 public | routes/auth.ts:636 |
+| `POST` | `/api/auth/login-code` | 🌐 public | routes/auth.ts:699 |
+| `POST` | `/api/auth/login-code/verify` | 🌐 public | routes/auth.ts:733 |
+| `POST` | `/api/auth/login` | 🌐 public | routes/auth.ts:787 |
+| `POST` | `/api/auth/mfa/verify` | 🌐 public | routes/auth.ts:913 |
+| `GET` | `/api/auth/step-up` | 🔒 auth | routes/auth.ts:996 |
+| `POST` | `/api/auth/step-up/email-code` | 🔒 auth | routes/auth.ts:1008 |
+| `POST` | `/api/auth/step-up` | 🔒 auth | routes/auth.ts:1033 |
+| `POST` | `/api/auth/google/nonce` | 🌐 public | routes/auth.ts:1092 |
+| `POST` | `/api/auth/google` | 🌐 public | routes/auth.ts:1106 |
+| `POST` | `/api/auth/google/complete` | 🌐 public | routes/auth.ts:1293 |
+| `POST` | `/api/auth/confirm-age` | 🔒 auth | routes/auth.ts:1356 |
+| `GET` | `/api/auth/me` | 🔒 auth | routes/auth.ts:1422 |
+| `GET` | `/api/auth/me/export` | 🔒 auth | routes/auth.ts:1471 |
+| `DELETE` | `/api/auth/me` | 🔒 auth | routes/auth.ts:1484 |
+| `POST` | `/api/auth/forgot-password` | 🌐 public | routes/auth.ts:1543 |
+| `POST` | `/api/auth/reset-password` | 🌐 public | routes/auth.ts:1579 |
+| `PUT` | `/api/auth/update-name` | 🔒 auth | routes/auth.ts:1630 |
+| `PUT` | `/api/auth/change-password` | 🔒 auth | routes/auth.ts:1652 |
+| `POST` | `/api/auth/refresh` | 🌐 public | routes/auth.ts:1691 |
+| `POST` | `/api/auth/logout` | 🌐 public | routes/auth.ts:1780 |
+| `POST` | `/api/auth/logout-all` | 🔒 auth | routes/auth.ts:1820 |
 
 ## businessApiKeys — Business API key management
 
@@ -221,20 +224,20 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/businesses/` | ⚪ optional | routes/businesses.ts:107 |
-| `GET` | `/api/businesses/:id` | ⚪ optional | routes/businesses.ts:130 |
-| `POST` | `/api/businesses/` | 🔒 auth | routes/businesses.ts:142 |
-| `PUT` | `/api/businesses/:id` | 🔒 auth | routes/businesses.ts:179 |
-| `DELETE` | `/api/businesses/:id` | 🔒 auth | routes/businesses.ts:207 |
-| `GET` | `/api/businesses/:id/deletion` | 🔒 auth | routes/businesses.ts:259 |
-| `POST` | `/api/businesses/:id/deletion-requests` | 🔒 auth | routes/businesses.ts:281 |
-| `POST` | `/api/businesses/:id/deletion-requests/cancel` | 🔒 auth | routes/businesses.ts:321 |
-| `GET` | `/api/businesses/:id/closing-notice` | 🌐 public | routes/businesses.ts:336 |
-| `GET` | `/api/businesses/:id/payment-accounts` | 🔒 auth | routes/businesses.ts:392 |
-| `POST` | `/api/businesses/:id/payment-accounts` | 🔒 auth | routes/businesses.ts:400 |
-| `PUT` | `/api/businesses/:id/payment-accounts/:accountId` | 🔒 auth | routes/businesses.ts:418 |
-| `DELETE` | `/api/businesses/:id/payment-accounts/:accountId` | 🔒 auth | routes/businesses.ts:440 |
-| `GET` | `/api/businesses/:id/checkout-info` | ⚪ optional | routes/businesses.ts:454 |
+| `GET` | `/api/businesses/` | ⚪ optional | routes/businesses.ts:145 |
+| `GET` | `/api/businesses/:id` | ⚪ optional | routes/businesses.ts:168 |
+| `POST` | `/api/businesses/` | 🔒 auth | routes/businesses.ts:180 |
+| `PUT` | `/api/businesses/:id` | 🔒 auth | routes/businesses.ts:217 |
+| `DELETE` | `/api/businesses/:id` | 🔒 auth | routes/businesses.ts:245 |
+| `GET` | `/api/businesses/:id/deletion` | 🔒 auth | routes/businesses.ts:297 |
+| `POST` | `/api/businesses/:id/deletion-requests` | 🔒 auth | routes/businesses.ts:319 |
+| `POST` | `/api/businesses/:id/deletion-requests/cancel` | 🔒 auth | routes/businesses.ts:359 |
+| `GET` | `/api/businesses/:id/closing-notice` | 🌐 public | routes/businesses.ts:374 |
+| `GET` | `/api/businesses/:id/payment-accounts` | 🔒 auth | routes/businesses.ts:430 |
+| `POST` | `/api/businesses/:id/payment-accounts` | 🔒 auth | routes/businesses.ts:438 |
+| `PUT` | `/api/businesses/:id/payment-accounts/:accountId` | 🔒 auth | routes/businesses.ts:456 |
+| `DELETE` | `/api/businesses/:id/payment-accounts/:accountId` | 🔒 auth | routes/businesses.ts:478 |
+| `GET` | `/api/businesses/:id/checkout-info` | ⚪ optional | routes/businesses.ts:492 |
 
 ## businessReviews — Reviews of a business by verified customers.
 
@@ -624,16 +627,16 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/orders/` | 🔒 auth | routes/orders.ts:75 |
-| `GET` | `/api/orders/session/:sessionId` | 🔒 auth | routes/orders.ts:110 |
-| `GET` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:118 |
-| `POST` | `/api/orders/` | 🔒 auth | routes/orders.ts:183 |
-| `PUT` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:295 |
-| `POST` | `/api/orders/checkout/session` | 🔒 auth | routes/orders.ts:367 |
-| `POST` | `/api/orders/webhook` | 🌐 public | routes/orders.ts:681 |
-| `POST` | `/api/orders/checkout/chapa` | 🌐 public | routes/orders.ts:717 |
-| `GET` | `/api/orders/chapa/status/:tx_ref` | 🔒 auth | routes/orders.ts:724 |
-| `GET` | `/api/orders/chapa/verify/:tx_ref` | 🌐 public | routes/orders.ts:737 |
+| `GET` | `/api/orders/` | 🔒 auth | routes/orders.ts:94 |
+| `GET` | `/api/orders/session/:sessionId` | 🔒 auth | routes/orders.ts:129 |
+| `GET` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:137 |
+| `POST` | `/api/orders/` | 🔒 auth | routes/orders.ts:220 |
+| `PUT` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:343 |
+| `POST` | `/api/orders/checkout/session` | 🔒 auth | routes/orders.ts:443 |
+| `POST` | `/api/orders/webhook` | 🌐 public | routes/orders.ts:757 |
+| `POST` | `/api/orders/checkout/chapa` | 🌐 public | routes/orders.ts:793 |
+| `GET` | `/api/orders/chapa/status/:tx_ref` | 🔒 auth | routes/orders.ts:800 |
+| `GET` | `/api/orders/chapa/verify/:tx_ref` | 🌐 public | routes/orders.ts:813 |
 
 ## polls — polls
 
@@ -936,15 +939,15 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/wallet/me` | 🔒 auth | routes/wallet.ts:107 |
-| `POST` | `/api/wallet/topup` | 🔒 auth | routes/wallet.ts:118 |
-| `POST` | `/api/wallet/withdraw` | 🔒 auth | routes/wallet.ts:131 |
-| `POST` | `/api/wallet/debit` | 🔒 auth | routes/wallet.ts:145 |
-| `POST` | `/api/wallet/refund` | 🔒 auth | routes/wallet.ts:158 |
-| `POST` | `/api/wallet/topup/chapa` | 🔒 auth | routes/wallet.ts:173 |
-| `GET` | `/api/wallet/topup/chapa/sandbox` | 🌐 public | routes/wallet.ts:210 |
-| `GET` | `/api/wallet/topup/chapa/verify/:tx_ref` | 🌐 public | routes/wallet.ts:225 |
-| `POST` | `/api/wallet/topup/stripe` | 🔒 auth | routes/wallet.ts:297 |
+| `GET` | `/api/wallet/me` | 🔒 auth | routes/wallet.ts:110 |
+| `POST` | `/api/wallet/topup` | 🔒 auth | routes/wallet.ts:121 |
+| `POST` | `/api/wallet/withdraw` | 🔒 auth | routes/wallet.ts:156 |
+| `POST` | `/api/wallet/debit` | 🔒 auth | routes/wallet.ts:182 |
+| `POST` | `/api/wallet/refund` | 🔒 auth | routes/wallet.ts:195 |
+| `POST` | `/api/wallet/topup/chapa` | 🔒 auth | routes/wallet.ts:210 |
+| `GET` | `/api/wallet/topup/chapa/sandbox` | 🌐 public | routes/wallet.ts:247 |
+| `GET` | `/api/wallet/topup/chapa/verify/:tx_ref` | 🌐 public | routes/wallet.ts:262 |
+| `POST` | `/api/wallet/topup/stripe` | 🔒 auth | routes/wallet.ts:334 |
 
 ## wishlists — wishlists
 

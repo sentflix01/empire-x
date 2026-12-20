@@ -1,12 +1,13 @@
 /**
  * lib/directOrderExpiry.ts — Schedules expiry of unconfirmed direct-payment
- * orders (7-day window) for the Real database and, when enabled, the Demo one.
+ * orders and pending cash-on-delivery orders (7-day window) for the Real database and, when enabled, the Demo one.
  * Runs where the subscription lifecycle runs: production, or when
  * DIRECT_ORDER_EXPIRY_ENABLED=true.
  */
 import logger from './logger';
 import { runWithDatabaseEnvironment } from '../db/pool';
 import { expireStaleDirectOrders } from '../routes/directOrders';
+import { expireStaleCodOrders } from '../routes/orders';
 import { sendAppointmentReminders } from './appointmentReminders';
 
 const INTERVAL_MS = 15 * 60 * 1000;
@@ -19,6 +20,9 @@ export async function runDirectOrderExpiry(): Promise<void> {
     try {
       const expired = await runWithDatabaseEnvironment({ environment }, () => expireStaleDirectOrders());
       if (expired) logger.info({ environment, expired }, 'Expired unconfirmed direct orders');
+      // Pending cash-on-delivery orders hold stock too (audit NB-551).
+      const expiredCod = await runWithDatabaseEnvironment({ environment }, () => expireStaleCodOrders());
+      if (expiredCod) logger.info({ environment, expired: expiredCod }, 'Expired unconfirmed COD orders');
     } catch (err) {
       logger.error({ err: (err as Error).message, environment }, 'Direct order expiry tick failed');
     }

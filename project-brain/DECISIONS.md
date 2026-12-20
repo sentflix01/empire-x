@@ -3181,7 +3181,7 @@ items in the open list until confirmed.
 
 ### 2026-12-19 — Sign-in lockout per network, and Telegram linking through the bot (NB-375, NB-530)
 
-- **Status:** Proposed (owner to confirm). Counsel to confirm before the production clone launches.
+- **Status:** Accepted (owner, 20 Dec 2026: "Accept and continue"). Counsel to confirm before the production clone launches.
 - **Decision owner:** Project owner
 - **Context:**
   - NB-375: the login lockout was per account. Five wrong passwords from anyone locked the owner out for
@@ -3222,6 +3222,52 @@ items in the open list until confirmed.
 - **Cost:** free.
 - **Related documentation:** `docs/backend/API.md` (Sign-in and integration safety),
   `docs/Production/backend/routes/telegram.md`, `docs/operations/ENVIRONMENT_VARIABLES.md`.
+
+### 2026-12-20 — Confirm it is you before money moves; admin order rules; cash-on-delivery holds (NB-315, NB-575, NB-552, NB-551)
+
+- **Status:** Proposed (owner to confirm). Counsel to confirm before the production clone launches.
+- **Decision owner:** Project owner
+- **Context:**
+  - A signed-in session alone could withdraw wallet money (NB-315) or change the account buyers pay a seller
+    (NB-575). A stolen or left-open session could redirect a seller's income, and the owner was not told.
+  - A site admin could set any order to any status, including `paid`, `completed` and `refunded`, with no reason
+    and no audit entry (NB-552).
+  - Cash-on-delivery orders took stock at once and never expired, with no per-buyer cap (NB-551). One buyer could
+    hold a seller's whole stock.
+- **Proposed rule:**
+  1. **Confirm it is you** for withdrawals and payment-account changes: the strongest factor the person has (an
+     authenticator or recovery code when two-step sign-in is on, else the password, else a code emailed to them).
+     It lasts 10 minutes for that account. Five wrong answers lock it for 15 minutes. The person or business owner
+     is emailed every withdrawal and payment-account change, with only the last four digits.
+  2. **Limits:** 5 withdrawals a day; 20 payment-account changes an hour; payout details checked (bank name,
+     6–30 digit account).
+  3. **Admin order changes** on someone else's order: only freeze (`disputed`), cancel an order paid outside
+     Nodbusiness before it ships, or settle a delivered or disputed order (`completed`). A reason is required,
+     and every change is audit-logged with before and after. Admins never record payments, shipping or refunds
+     for a party.
+  4. **Cash on delivery:** quantity up to 1000; at most 10 pending orders per buyer and 3 per product; 20 an hour;
+     a pending order the seller does not confirm in 7 days expires and gives the stock back (as direct orders do).
+- **Options considered (confirmation):**
+  1. Re-check with the strongest factor, 10-minute window (recommended; GitHub sudo mode, banks).
+  2. Always require two-step sign-in for sellers. Stronger, but would block sellers without an authenticator app,
+     which is common for small Ethiopian businesses today.
+  3. Email or SMS confirmation link for each change. SMS costs money (not free); email-only adds a step to every change.
+  4. Delay payout changes by 24–72 hours (some marketplaces do). Could be added later on top of option 1.
+- **Options considered (COD):** retire the cash-on-delivery route (the app now uses direct orders and no screen
+  calls it), or keep it with limits and expiry (recommended: easy to reverse and keeps existing integrations).
+- **Sources:** OWASP ASVS 5.0 (re-authentication before sensitive operations; business-logic limits); OWASP
+  Authentication Cheat Sheet (re-authentication); NIST SP 800-63B §4 (reauthentication); PCI DSS v4.0 §10
+  (audit trails for administrative actions on payment data). GitHub sudo mode; marketplaces such as Stripe
+  Connect and eBay email the account holder when payout details change. National Bank of Ethiopia rules were not
+  checked for this item; counsel to confirm.
+- **How to reverse:**
+  - Confirmation: drop `requireStepUp` from the routes in `routes/wallet.ts` and `routes/businesses.ts`.
+    The dialog then never opens.
+  - Admin rules: in `routes/orders.ts`, change `ADMIN_TRANSITIONS` or remove the reason check.
+  - COD: change the `COD_*` constants in `routes/orders.ts`, or remove `expireStaleCodOrders` from
+    `lib/directOrderExpiry.ts`.
+- **Cost:** free.
+- **Related documentation:** `docs/backend/API.md` (Money safety), `docs/Production/backend/lib/stepUp.md`.
 
 ### 2026-12-18 — The app copes with a busy API; the proxy secret must be set
 

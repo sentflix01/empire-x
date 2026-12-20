@@ -13,6 +13,9 @@ import { businessViewGate, isBusinessVisibility, rejectViewGate } from '../lib/s
 import { uuidParams } from '../lib/uuidParams';
 import { businessTypeFieldError } from '../lib/businessTaxonomy';
 import { auditLog } from '../lib/auditLogger';
+import rateLimit from 'express-rate-limit';
+import { requireStepUp } from '../lib/stepUp';
+import { escapeHtml, sendCustomEmail } from '../utils/mailer';
 import { isAdminWithMfa } from '../lib/adminMfa';
 import {
   businessActivity, isFresh, deleteBusinessRecord, closingNotice, CLOSING_DAYS, DELETION_REASONS, type DeletionReason,
@@ -23,11 +26,46 @@ const adminOverride = (req: Request) => isAdminWithMfa(req.user);
 const canSeeAll = (req: Request, ownerId: unknown) => !!req.user && (req.user.id === ownerId || adminOverride(req));
 /** Last 4 characters only: audit entries never hold a full account number. */
 const maskAccount = (v: unknown) => (typeof v === 'string' && v.length > 4 ? `…${v.slice(-4)}` : v ? '…' : null);
+/**
+ * Where buyers send money (audit NB-575): every change needs a fresh
+ * "confirm it's you" (lib/stepUp.ts), at most 20 changes an hour, an audit
+ * entry, and an email to the business owner with the masked number, so a
+ * change they did not make is seen before buyers pay the wrong account.
+ */
+const paymentAccountLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, max: 20, skip: () => process.env.NODE_ENV === 'test',
+  keyGenerator: (req) => `user:${(req as Request).user?.id ?? 'anon'}`,
+  standardHeaders: true, legacyHeaders: false,
+  message: { error: 'Too many payment account changes. Try again later.', code: 'RATE_LIMITED' },
+});
+const PAYMENT_ACCOUNT_WRITE = [requireAuth, paymentAccountLimiter, requireStepUp];
+
+const PAYMENT_NOTICE: Record<string, string> = {
+  'payment_account.create': 'A payment account was added',
+  'payment_account.update': 'A payment account was changed',
+  'payment_account.delete': 'A payment account was removed',
+};
+async function notifyPaymentChange(businessId: string, action: string, details: Record<string, unknown>): Promise<void> {
+  const { rows } = await pool.query<{ email: string | null; business_name: string | null }>(
+    'SELECT u.email, b.business_name FROM businesses b JOIN users u ON u.id = b.owner_id WHERE b.id = $1', [businessId],
+  );
+  const owner = rows[0];
+  if (!owner?.email) return;
+  const number = details.after_account_number ?? details.account_number;
+  const what = [details.provider_name ?? details.after_provider_name, number ? maskAccount(number) : null].filter(Boolean).join(' ');
+  const title = PAYMENT_NOTICE[action] ?? 'Your payment accounts changed';
+  await sendCustomEmail(owner.email, `${title} on ${owner.business_name ?? 'your business'}`,
+    `<p>${escapeHtml(title)}${what ? `: ${escapeHtml(what)}` : ''} on <b>${escapeHtml(owner.business_name ?? 'your business')}</b>.</p>
+     <p>Buyers see these accounts when they pay you. If you did not make this change, sign in, check your payment accounts and change your password.</p>`);
+}
+
 function paymentAudit(req: Request, action: string, accountId: string | null, details: Record<string, unknown>): void {
   const masked: Record<string, unknown> = { ...details };
   for (const k of Object.keys(masked)) if (k.endsWith('account_number')) masked[k] = maskAccount(masked[k]);
   void auditLog({ actor_id: req.user!.id, action, entity_type: 'business_payment_account', entity_id: accountId,
     metadata: { business_id: req.params.id, by_admin: isAdminWithMfa(req.user), ...masked }, ip_address: req.ip ?? null });
+  notifyPaymentChange(String(req.params.id), action, details)
+    .catch((err) => logger.warn({ err: (err as Error).message }, 'payment account notice email failed'));
 }
 
 /**
@@ -397,7 +435,7 @@ router.get('/:id/payment-accounts', requireAuth, async (req: Request, res: Respo
   } catch { res.status(500).json({ error: 'Failed to load payment accounts' }); }
 });
 
-router.post('/:id/payment-accounts', requireAuth, async (req: Request, res: Response) => {
+router.post('/:id/payment-accounts', ...PAYMENT_ACCOUNT_WRITE, async (req: Request, res: Response) => {
   try {
     if (!await loadManagedBusiness(req, res)) return;
     const parsed = paymentAccountInput(req.body as Record<string, unknown>, false);
@@ -415,7 +453,7 @@ router.post('/:id/payment-accounts', requireAuth, async (req: Request, res: Resp
   } catch { res.status(500).json({ error: 'Failed to add payment account' }); }
 });
 
-router.put('/:id/payment-accounts/:accountId', requireAuth, async (req: Request, res: Response) => {
+router.put('/:id/payment-accounts/:accountId', ...PAYMENT_ACCOUNT_WRITE, async (req: Request, res: Response) => {
   try {
     if (!await loadManagedBusiness(req, res)) return;
     const parsed = paymentAccountInput(req.body as Record<string, unknown>, true);
@@ -437,7 +475,7 @@ router.put('/:id/payment-accounts/:accountId', requireAuth, async (req: Request,
   } catch { res.status(500).json({ error: 'Failed to update payment account' }); }
 });
 
-router.delete('/:id/payment-accounts/:accountId', requireAuth, async (req: Request, res: Response) => {
+router.delete('/:id/payment-accounts/:accountId', ...PAYMENT_ACCOUNT_WRITE, async (req: Request, res: Response) => {
   try {
     if (!await loadManagedBusiness(req, res)) return;
     const { rows: [removed] } = await pool.query('DELETE FROM business_payment_accounts WHERE id=$1 AND business_id=$2 RETURNING method, provider_name, account_number', [req.params.accountId, req.params.id]);

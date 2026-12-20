@@ -6093,5 +6093,18 @@
       "label": "Email address",
       "later": "Sign-ups start once your website is published."
     }
+  },
+  "stepUp": {
+    "title": "Confirm it is you",
+    "intro": "This changes where money goes, so we check it is really you. You will not be asked again for 10 minutes.",
+    "passwordLabel": "Your password",
+    "totpLabel": "Code from your authenticator app, or a recovery code",
+    "emailLabel": "Code we emailed you",
+    "sendCode": "Email me a code",
+    "codeSent": "We sent a 6-digit code to your email. It works for 10 minutes.",
+    "confirm": "Confirm",
+    "startFailed": "Could not start the confirmation. Try again.",
+    "sendFailed": "We could not send the code. Try again shortly.",
+    "failed": "That did not match. Try again."
   }
 }

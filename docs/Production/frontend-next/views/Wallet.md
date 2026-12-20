@@ -12,6 +12,8 @@ Balance dashboard: current balance, transaction history, top-up entry points (St
 
 ## 3. What does it do?
 
+The withdrawal runs through `withStepUp` (`lib/stepUp.ts`): the first time, the "Confirm it is you" dialog opens; a cancelled confirmation shows no error (audit NB-315).
+
 Implements the behavior described above as an interactive client-side module:
 data flows through `api/client.ts` (silent token refresh), errors surface via
 sonner toasts, and auth failures are handled globally by interceptors.

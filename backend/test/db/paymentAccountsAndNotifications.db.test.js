@@ -18,7 +18,9 @@ function buildApp() {
   return app;
 }
 
-const auth = (user) => ({ Authorization: `Bearer ${accessToken(user.id)}` });
+// Payment-account changes need a fresh confirmation (NB-575, lib/stepUp.ts).
+const { signStepUpToken } = require('../../lib/stepUp');
+const auth = (user) => ({ Authorization: `Bearer ${accessToken(user.id)}`, 'X-Step-Up-Token': signStepUpToken(user.id, 'password') });
 let app; let owner; let other; let biz; let account;
 
 beforeAll(async () => {

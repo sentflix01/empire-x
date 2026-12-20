@@ -10,6 +10,8 @@ Wallet money movement: balance + transaction history, admin-only topup/debit/ref
 
 ## 3. What does it do?
 
+**Withdrawals (audit NB-315, 2026-12-20).** `POST /api/wallet/withdraw` needs a live step-up token in `X-Step-Up-Token` (`lib/stepUp.ts`), else `403 STEP_UP_REQUIRED`. `bank_name` must be 2–80 letters or digits and `account_number` 6–30 digits (spaces and dashes are removed); otherwise `422`. At most 5 successful withdrawals a day per person. Every admin (up to 50) gets an in-app notice with the masked number, and the person gets an email with the amount and the last four digits.
+
 
 ### Endpoints (9)
 

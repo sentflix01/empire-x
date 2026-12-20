@@ -10,6 +10,10 @@ Money core: COD order creation (field allowlisted), order status transitions rol
 
 ## 3. What does it do?
 
+**Admin changes (audit NB-552, 2026-12-20).** On `PUT /api/orders/:id`, an admin who is not the buyer or seller must send `reason` (5–500 characters, else `422`) and may only: freeze an open order (`→ disputed`), cancel one paid outside Nodbusiness (`→ cancelled`, not once shipped), or settle a delivered or disputed order (`→ completed`). They cannot set `paid`, `confirmed`, `shipped` or `refunded`, reassign the order, or attach a payment id. Each change writes an `order.admin_override` audit entry with the reason and the before and after values.
+
+**Cash on delivery (audit NB-551).** `POST /api/orders` allows quantity 1–1000, at most 10 pending COD orders per buyer and 3 per product (`429 TOO_MANY_PENDING_ORDERS`), and 20 new orders an hour. Each order gets `payment_expires_at` 7 days ahead (`COD_HOLD_DAYS`). `expireStaleCodOrders()` closes pending orders past it (or created more than 7 days ago before the field existed), returns their stock and notifies both sides; `lib/directOrderExpiry.ts` runs it every 15 minutes.
+
 
 ### Endpoints (11)
 

@@ -1709,6 +1709,31 @@ Audit 2026-12-18, Medium batch 4:
 
 ---
 
+## Money safety: confirm it is you, admin order changes, cash on delivery
+
+Audit 2026-12-18, Medium batch 6:
+
+- **Confirm it is you** (NB-315, NB-575): `GET /api/auth/step-up` → `{ method:
+  'totp' | 'password' | 'email_code' }`; `POST /api/auth/step-up/email-code`
+  (email-code accounts); `POST /api/auth/step-up { password } | { code }` →
+  `{ step_up_token, expires_in: 600 }`. Five wrong answers: `429
+  STEP_UP_LOCKED` for 15 minutes. Send the token as `X-Step-Up-Token`.
+- **Withdrawals** (NB-315): `POST /api/wallet/withdraw` needs the token
+  (`403 STEP_UP_REQUIRED`), `bank_name` (2–80 letters or digits) and
+  `account_number` (6–30 digits); at most 5 a day. The person is emailed.
+- **Payment accounts** (NB-575): `POST`/`PUT`/`DELETE
+  /api/businesses/:id/payment-accounts…` need the token; at most 20 changes an
+  hour; audit-logged; the owner is emailed the masked number.
+- **Admin order changes** (NB-552): an admin who is not a party sends
+  `reason` (5–500 characters) and may only set `disputed`, `cancelled`
+  (offline-paid, not shipped) or `completed` (from delivered or disputed).
+  Logged as `order.admin_override`.
+- **Cash on delivery** (NB-551): `POST /api/orders` quantity 1–1000; at most
+  10 pending per buyer and 3 per product (`429 TOO_MANY_PENDING_ORDERS`); 20 an
+  hour. Pending orders not confirmed in 7 days expire and give the stock back.
+
+---
+
 ## Sign-in and integration safety
 
 Audit 2026-12-18, Medium batch 5:
