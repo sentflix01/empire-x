@@ -2,6 +2,8 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Glass & Aluminum" / "Shower screens" was a photo credited to the company account "Point3D Commercial Imaging Ltd.": now a frameless glass shower screen in a tiled bathroom (batch 54).
+  "Glass & Aluminum": {"Shower screens": "id:Vqv7zw9rBB4"},
   # "Agri Supplies" / "Hand sprayer, 16 L" was the same photo as Agrochemical's "Insecticide, 1 L": now a farmer seen from a distance spraying a green rice field with an orange backpack sprayer (batch 53).
   "Agri Supplies": {"Hand sprayer, 16 L": "id:MtZESTeSbvI"},
   # "Translation" / "Certified translation" was the same photo as Immigration's "Document translation": now a hand on a stamped document while another writes, with the text out of focus (batch 51).
@@ -103,7 +105,8 @@ A = {
   # "Auto Parts & Garage" / "Car battery 70Ah" was the same photo as its earlier photo, whose credit showed a review-site web address: now a clamp on the terminal of a plain car battery on grass (batch 47).
   "Auto Parts & Garage": {"Brake check": "id:ii4XEyJEm_I", "Car battery 70Ah": "id:ID7LtHknZEQ"},
   "Aviation Training": {"Ground handling course": "id:XlTgH05X5uc", "Ticketing and reservations": "id:tzJKdu4bxuM"},
-  "Baby & Maternity": {"Baby carrier": "id:m9nKZ9y-atE", "Maternity dress": "id:-ABgj_gy_D4"},
+  # "Baby & Maternity" / "Newborn starter set" was a photo credited to the company account "Mediamodifier" (a mockup maker): now a star-print baby bodysuit, a cap and a dark bodysuit hanging on pegs (batch 54).
+  "Baby & Maternity": {"Baby carrier": "id:m9nKZ9y-atE", "Maternity dress": "id:-ABgj_gy_D4", "Newborn starter set": "id:kG_T5Mp4p_4"},
   "Bakery & Pastry": {"Dabo": "id:lKDioOEj7v4"},
   "Barber Supply": {"Barber cape": "id:iOdWp__E6AA", "Clipper blades": "id:wQHiUMEZs_k"},
   # "Bed & Breakfast" / "Twin room" was the same photo as Hotel & Guesthouse's "Family room": now two single iron beds in a sunlit attic room (batch 43).
@@ -159,7 +162,8 @@ A = {
   "Funeral Services": {"Mourning tent and chairs": "id:RKYvBvSlevE"},
   # "Gas Station" / "Engine oil 4 L" was the same photo as Auto Parts & Garage's "Engine oil 5W-30, 4 L": now an oil dipstick wiped with a cloth over an engine (batch 48).
   "Gas Station": {"Tyre air and repair": "id:iqTlJhC2pys", "Shop": "id:cghqmLvDvvQ", "Engine oil 4 L": "id:wqvimijWut0"},
-  "Gift Shop": {"Custom gift hamper": "id:N5fp98wt6h8", "Gift box": "id:ckUYLQFe4Ek", "Personalised mug": "id:xf38DdLyBvI"},
+  # "Gift Shop" / "Personalised mug" was a photo credited to the company account "Mediamodifier" (a mockup maker): now a plain white ceramic mug ready to personalise, on a dark background (batch 54).
+  "Gift Shop": {"Custom gift hamper": "id:N5fp98wt6h8", "Gift box": "id:ckUYLQFe4Ek", "Personalised mug": "id:xzauYM1j0g4"},
   "Goat & Sheep": {"Delivery to your home": "id:22zfQm4GMQI"},
   "Graphic Design": {"Brand book": "id:9bC6YPVk0Ts"},
   "Hair Extensions": {"Extension removal": "id:VWX_A9ogq4M"},
@@ -206,9 +210,11 @@ A = {
   "Podiatry": {"Insoles fitting": "id:ET8QMvuQnAA", "Foot assessment": "id:_W94Eb1iNYc", "Nail care": "id:UOYv29Mn9aM"},
   # "Prefab Buildings" / "Prefab site office" was the same photo as Container Sales's "20-foot container": now a small prefab cabin on a stone terrace (batch 40).
   "Prefab Buildings": {"Prefab house": "id:mA3KWYWiSZ4", "Prefab site office": "id:YzWHZVvs-ZY"},
-  "Printing & Branding": {"Branded T-shirts and caps": "id:2Tr2Wz_nHxk", "Business cards": "id:e9bYbRFCM9I", "Roll-up banner": "id:0GywLiHMUTU"},
+  # "Printing & Branding" / "Business cards" was a photo credited to the company account "Mediamodifier" (a mockup maker): now a small stack of blank business cards on a marble table (batch 54).
+  "Printing & Branding": {"Branded T-shirts and caps": "id:2Tr2Wz_nHxk", "Business cards": "id:WX5jK0BT5JQ", "Roll-up banner": "id:0GywLiHMUTU"},
   # "Printing & Design" / "Business cards" was the same photo as Printing & Branding's "Business cards": now two stacks of blank white cards (batch 44).
-  "Printing & Design": {"Banner and roll-up": "id:0GywLiHMUTU", "Branded T-shirts": "id:0y3DOYVP2bs", "Business cards": "id:Hp-hPYqMX1w"},
+  # "Printing & Design" / "Business cards" was a photo credited to the company account "Mediamodifier" (a mockup maker): now a fanned stack of blank white cards with rounded corners (batch 54).
+  "Printing & Design": {"Banner and roll-up": "id:0GywLiHMUTU", "Branded T-shirts": "id:0y3DOYVP2bs", "Business cards": "id:kZ6UYXwMMD8"},
   "Public Health": {"Community health talk": "id:1tAtO-9HYNM"},
   "Public Speaking": {"Presentation practice": "id:2vLe7yNQ-RA"},
   # "Real Estate Appraisal" / "Property valuation" was the same photo as Building Inspection's "Inspection before you buy": now house keys beside rows of model houses (batch 41).
@@ -244,7 +250,8 @@ A = {
   "Test Prep Center": {"SAT preparation": "id:qyn--WWcpfI"},
   "Textile & Fabric": {"Habesha kemis fabric": "id:AD8-6XKSydk"},
   "Thrift Store": {"Denim jacket (pre-loved)": "id:_BDBEP0ePQc"},
-  "Tile & Flooring": {"Tile fitting": "id:8RXUZg5h_QA"},
+  # "Tile & Flooring" / "Tile fitting" was a photo credited to the company account "Point3D Commercial Imaging Ltd.": now a tiler's hand spreading grout over terracotta floor tiles, face not shown (batch 54).
+  "Tile & Flooring": {"Tile fitting": "id:XGDmWsrvHU0"},
   # "Tourist Car Rental" / "Airport transfer" was the same photo as Bed & Breakfast's "Airport pickup": now a traveller seen from behind pulling a suitcase past parked cars (batch 52).
   "Tourist Car Rental": {"Airport transfer": "id:kVH6iGOY7TA", "Minibus with driver": "id:cyLCf_8mnKE"},
   "Tourist Info": {"Guide booking": "id:Ra-R3rpRhVg"},
