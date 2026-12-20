@@ -36,6 +36,7 @@ import { readIdempotencyKey, isIdempotencyConflict, sameOrderRequest, KEY_REUSED
 import { verifyTransaction } from '../lib/chapaClient';
 import { isAdminWithMfa } from '../lib/adminMfa';
 import rateLimit from 'express-rate-limit';
+import { buildRateLimitStore } from '../lib/rateLimitStore';
 
 /**
  * Cash-on-delivery orders hold stock (audit NB-551). A pending one the seller
@@ -49,6 +50,8 @@ const COD_MAX_QUANTITY = 1000;
 const COD_MAX_PENDING_PER_BUYER = 10;
 const COD_MAX_PENDING_PER_PRODUCT = 3;
 const codOrderLimiter = rateLimit({
+  // Shared through Redis when configured, so each instance does not get its own allowance (NB-085).
+  store: buildRateLimitStore('rl:orders:codOrder:', 'sensitive'),
   windowMs: 60 * 60 * 1000, max: 20, skip: () => process.env.NODE_ENV === 'test', skipFailedRequests: true,
   keyGenerator: (req) => `user:${(req as Request).user?.id ?? 'anon'}`,
   standardHeaders: true, legacyHeaders: false,

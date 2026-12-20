@@ -25,6 +25,7 @@ import { Router } from 'express';
 import type { Request, Response } from 'express';
 import multer from 'multer';
 import rateLimit from 'express-rate-limit';
+import { buildRateLimitStore } from '../lib/rateLimitStore';
 import pool from '../db/pool';
 import logger from '../lib/logger';
 import * as apiError from '../lib/apiError';
@@ -64,10 +65,14 @@ const OPEN_STATES = ['awaiting_payment', 'payment_reported'];
 const isDev = process.env.NODE_ENV === 'development';
 
 const guestLimiter = rateLimit({
+  // Shared through Redis when configured, so each instance does not get its own allowance (NB-085).
+  store: buildRateLimitStore('rl:directOrders:guest:', 'sensitive'),
   windowMs: 15 * 60 * 1000, max: 10, skip: () => isDev, standardHeaders: true, legacyHeaders: false,
   message: { error: 'Too many orders from this connection. Please try again later.' },
 });
 const reportLimiter = rateLimit({
+  // Shared through Redis when configured, so each instance does not get its own allowance (NB-085).
+  store: buildRateLimitStore('rl:directOrders:report:', 'sensitive'),
   windowMs: 15 * 60 * 1000, max: 20, skip: () => isDev, standardHeaders: true, legacyHeaders: false,
   message: { error: 'Too many attempts. Please try again later.' },
 });
@@ -825,6 +830,8 @@ router.post('/cart', guestLimiter, optionalAuth, async (req: Request, res: Respo
 });
 
 const quoteLimiter = rateLimit({
+  // Shared through Redis when configured, so each instance does not get its own allowance (NB-085).
+  store: buildRateLimitStore('rl:directOrders:quote:', 'sensitive'),
   windowMs: 15 * 60 * 1000, max: 120, skip: () => isDev, standardHeaders: true, legacyHeaders: false,
   message: { error: 'Too many requests. Please try again later.' },
 });

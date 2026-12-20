@@ -13,6 +13,7 @@ import { canPublishBusinessSite, getBusinessSubscriptionAccess, getRequiredBusin
 import { announceShowroomPublished, type PublishedShowroom } from '../lib/showroomAnnouncement';
 import { businessViewGate, notPrivateBusinessSql, rejectViewGate } from '../lib/siteVisibility';
 import rateLimit from 'express-rate-limit';
+import { buildRateLimitStore } from '../lib/rateLimitStore';
 import { addSignup, hasNewsletterSection, listSignups, normaliseSignupEmail } from '../lib/newsletterSignups';
 import { uuidParams } from '../lib/uuidParams';
 import { checkShowroomInput, checkSpotlight, slugBase } from '../lib/showroomInput';
@@ -224,6 +225,8 @@ router.get('/sitemap-data', async (req: Request, res: Response) => {
 
 // ── Newsletter section: visitors sign up, the owner reads the list ─────────────
 const newsletterLimiter = rateLimit({
+  // Shared through Redis when configured, so each instance does not get its own allowance (NB-085).
+  store: buildRateLimitStore('rl:showrooms:newsletter:', 'sensitive'),
   windowMs: 15 * 60 * 1000, max: 10, skip: () => process.env.NODE_ENV === 'test', standardHeaders: true, legacyHeaders: false,
   message: { error: 'Too many sign-ups. Please try again later.' },
 });

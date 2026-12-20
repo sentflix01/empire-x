@@ -13,6 +13,7 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import rateLimit from 'express-rate-limit';
+import { buildRateLimitStore } from '../lib/rateLimitStore';
 import pool from '../db/pool';
 import logger from '../lib/logger';
 import { optionalAuth, requireAuth, requireAdmin } from '../middleware/auth';
@@ -29,6 +30,8 @@ router.use((req, res, next) => { if (isUuid(req.params.businessId)) next(); else
 uuidParams(router, ['reviewId']);
 
 const writeLimiter = rateLimit({
+  // Shared through Redis when configured, so each instance does not get its own allowance (NB-085).
+  store: buildRateLimitStore('rl:businessReviews:write:', 'sensitive'),
   windowMs: 60 * 60 * 1000, max: 10, skip: () => process.env.NODE_ENV === 'test',
   // Runs after requireAuth, so every request has a user.
   keyGenerator: (req) => `user:${(req as Request).user?.id ?? 'anon'}`,

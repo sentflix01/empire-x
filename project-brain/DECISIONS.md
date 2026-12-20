@@ -3225,7 +3225,7 @@ items in the open list until confirmed.
 
 ### 2026-12-20 — Account data map: what the export and deletion do with every table (NB-037, NB-316)
 
-- **Status:** Proposed (owner to confirm). For counsel review before the production clone launches.
+- **Status:** Accepted (owner, 20 Dec 2026: "Accept and continue"). For counsel review before the production clone launches.
 - **Context:** "Download my data" and "Delete my account" used two hand-written lists that had missed tables:
   business reviews, job applications, plan payments, two-step sign-in secrets, mutes and restricts, reactions, saved and
   hidden messages, and more. Deletion keeps the users row (anonymized, decision 2026-10-15), so `ON DELETE CASCADE`

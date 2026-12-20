@@ -9,6 +9,7 @@
 import { Router } from 'express';
 import type { NextFunction, Request, Response } from 'express';
 import rateLimit from 'express-rate-limit';
+import { buildRateLimitStore } from '../lib/rateLimitStore';
 import pool from '../db/pool';
 import { follows, isBlockedEitherWay, messageRefusal } from '../lib/socialGraph';
 import { requireAuth } from '../middleware/auth';
@@ -45,14 +46,16 @@ const router = Router();
 const memPresence = new Map<string, { status: string; last_seen: string }>();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const perUser = (max: number, message: string) => rateLimit({
+const perUser = (name: string, max: number, message: string) => rateLimit({
+  // Shared through Redis when configured (NB-085).
+  store: buildRateLimitStore(`rl:messages:${name}:`, 'sensitive'),
   windowMs: 60 * 1000, limit: max, standardHeaders: true, legacyHeaders: false,
   skip: () => process.env.NODE_ENV === 'test',
   keyGenerator: (req: Request) => `user:${req.user?.id ?? 'anon'}`,
   message: { error: 'rate_limited', message },
 });
-const sendLimiter = perUser(30, 'You’re sending messages too quickly. Wait a moment.');
-const startLimiter = perUser(20, 'You’re starting chats too quickly. Wait a moment.');
+const sendLimiter = perUser('send', 30, 'You’re sending messages too quickly. Wait a moment.');
+const startLimiter = perUser('start', 20, 'You’re starting chats too quickly. Wait a moment.');
 
 const isAdmin = (req: Request) => isAdminWithMfa(req.user);
 /** Reported, held or under appeal: kept as moderators found it (NB-550, DECISIONS 2026-12-19). */
@@ -1071,7 +1074,7 @@ router.post('/inquiry', requireAuth, startLimiter, async (req: Request, res: Res
 
 // ── Message Reactions ─────────────────────────────────────────────────────────
 
-const reactLimiter = perUser(60, "You're reacting too quickly. Wait a moment.");
+const reactLimiter = perUser('react', 60, "You're reacting too quickly. Wait a moment.");
 
 /** SQL helper: recompute the JSONB reactions cache for a message from message_reactions rows. */
 const reactionsCacheSql = `
@@ -1171,7 +1174,7 @@ router.get('/messages/:id/reactions', requireAuth, async (req: Request, res: Res
 
 // ── Message Search ────────────────────────────────────────────────────────────
 
-const searchLimiter = perUser(30, "You're searching too quickly. Wait a moment.");
+const searchLimiter = perUser('search', 30, "You're searching too quickly. Wait a moment.");
 
 /** GET /api/messages/search?q=…&conversationId=…&limit=…&page=… */
 // Search and pins use the same visibility as the message list: nothing the
@@ -1322,8 +1325,8 @@ router.get('/search', requireAuth, searchLimiter, async (req: Request, res: Resp
 
 // ── Pin & Save ────────────────────────────────────────────────────────────────
 
-const pinLimiter = perUser(30, "You're pinning too quickly. Wait a moment.");
-const saveLimiter = perUser(60, "You're saving too quickly. Wait a moment.");
+const pinLimiter = perUser('pin', 30, "You're pinning too quickly. Wait a moment.");
+const saveLimiter = perUser('save', 60, "You're saving too quickly. Wait a moment.");
 
 /** POST /api/messages/messages/:id/pin — pin a message in its conversation */
 router.post('/messages/:id/pin', requireAuth, pinLimiter, async (req: Request, res: Response) => {

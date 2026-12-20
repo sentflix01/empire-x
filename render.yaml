@@ -86,6 +86,13 @@ services:
       - key: GOOGLE_CLIENT_ID
         sync: false
 
+      # Visitor addresses behind the web app (audit NB-039). Without it every visitor
+      # reached through Vercel shares the web app's rate-limit bucket. Set the SAME
+      # random value (32+ characters, e.g. `openssl rand -hex 32`) here and in Vercel.
+      # Not generateValue: Vercel must hold the same value.
+      - key: API_PROXY_SECRET
+        sync: false
+
       # Logging
       - key: LOG_LEVEL
         value: info

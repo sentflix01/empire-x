@@ -1,5 +1,15 @@
 # Project Brain Changelog
 
+## 2026-12-20 — Ready for more than one backend instance (audit Medium batch 15)
+
+- Cache invalidation reaches every instance and survives restarts: each prefix has a version in Redis, and a change is
+  one `INCR` instead of deleting the keys one process remembered (NB-082).
+- Every rate limiter shares its counts through Redis when it is configured, so a second instance no longer doubles
+  each allowance; a test fails when a new limiter has no shared store (NB-085).
+- `API_PROXY_SECRET` is listed in `render.yaml`, and admins see on `/health` whether visitor addresses are forwarded
+  and whether limits are shared (NB-039). The owner still has to set the secret in Render and Vercel.
+- Batch 14 decision (account data map) recorded as Accepted.
+
 ## 2026-12-20 — Complete data export and deletion, accurate privacy texts (audit Medium batch 14)
 
 - Every table that refers to an account is in one map with what the export and deletion do with it and why; a test

@@ -21,6 +21,7 @@ import { safeFrontendReturn, scriptString, urlUnder } from '../lib/sandboxPage';
 import crypto from 'crypto';
 import { isAdminWithMfa } from '../lib/adminMfa';
 import rateLimit from 'express-rate-limit';
+import { buildRateLimitStore } from '../lib/rateLimitStore';
 import { requireStepUp } from '../lib/stepUp';
 import { escapeHtml, sendCustomEmail } from '../utils/mailer';
 
@@ -135,6 +136,8 @@ router.post('/topup', walletRetired, requireAuth, async (req: Request, res: Resp
 // at most 5 requests a day, payout details are checked, and the person gets an
 // email so a withdrawal they did not make is noticed at once.
 const withdrawLimiter = rateLimit({
+  // Shared through Redis when configured, so each instance does not get its own allowance (NB-085).
+  store: buildRateLimitStore('rl:wallet:withdraw:', 'sensitive'),
   // Only requests that went through count: a refused or unconfirmed one does not use up the day.
   windowMs: 24 * 60 * 60 * 1000, max: 5, skip: () => process.env.NODE_ENV === 'test', skipFailedRequests: true,
   keyGenerator: (req) => `user:${(req as Request).user?.id ?? 'anon'}`,

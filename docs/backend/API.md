@@ -1968,8 +1968,9 @@ when the database answers (3 s limit) and, if `REDIS_URL` is set, Redis is
 connected; otherwise `503` with `"status":"unavailable"` and the same `checks`.
 
 ### GET /health
-Public status check (kept for uptime monitors and tools). `ai`, `email` and
-`storage` are included only for a signed-in admin (Bearer access token);
+Public status check (kept for uptime monitors and tools). `ai`, `email`,
+`storage`, `client_ip_forwarding` and `rate_limit_counts` are included only for
+a signed-in admin (Bearer access token);
 other callers get `status`, `timestamp`, `version`, `commit`, `database` and `redis`.
 
 `commit` is the Git commit SHA this instance was built from: Render's
@@ -1998,7 +1999,12 @@ deploy workflow reads it to confirm Render switched to the commit it deployed
 Possible values (`backend/lib/health.ts`): `database` `connected` | `error`;
 `redis` `connected` | `not configured` | the client status; `ai` the provider
 name (`gemini`, `openai`, `anthropic`) or `not configured`; `email` `resend` |
-`smtp` | `misconfigured` | `console`; `storage` `supabase` | `r2` | `local`.
+`smtp` | `misconfigured` | `console`; `storage` `supabase` | `r2` | `local`;
+`client_ip_forwarding` `configured` | `not configured` (whether `API_PROXY_SECRET`
+is set, so rate limits see each visitor and not Vercel's address, audit NB-039);
+`rate_limit_counts` `shared (Redis)` | `per instance` (with more than one
+instance, `per instance` multiplies every limit by the number of instances,
+NB-085).
 
 When the database query fails the endpoint answers **503** with
 `"status": "degraded"` and `"database": "error"`, so uptime monitors alert.

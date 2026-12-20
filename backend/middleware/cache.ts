@@ -9,36 +9,40 @@
  * - Skips caching for non-GET requests and when Redis is unavailable
  * - Sets X-Cache: HIT/MISS and Cache-Control headers
  *
- * invalidateCache() tracks which full keys have been written and only
- * deletes those — instead of unconditionally firing 8 DEL commands per
- * mutation regardless of whether the keys exist.
+ * Invalidation (audit NB-082): each prefix has a version number in Redis
+ * (`cache:ver:<prefix>`), and every cache key includes it. invalidateCache()
+ * increments the version, so every instance stops reading the old keys, which
+ * then expire by their TTL. Before, invalidation deleted only the keys this
+ * process remembered writing, so after a restart or on a second instance a
+ * change left stale responses for up to their TTL.
+ * Each process keeps the version it read for VERSION_MEMO_MS, so a cached GET
+ * normally costs one Redis command; an invalidation on this instance applies
+ * here at once and on the others within VERSION_MEMO_MS.
  */
 import type { Request, Response, NextFunction, RequestHandler } from 'express';
 import type { Redis as RedisClient } from 'ioredis';
 import { getRedis } from '../lib/redis';
 import logger from '../lib/logger';
 
-// ── Live key registry ─────────────────────────────────────────────────────────
-// Tracks every full cache key that has been successfully written to Redis.
-// invalidateCache() consults this set instead of deleting a hardcoded list of
-// guessed variants — saves ~7 wasted DEL commands per write mutation.
-// Keys are stored without a TTL cap; they are evicted when the value is deleted
-// or when the process restarts (both are fine — worst case we miss one DEL).
-const _liveKeys = new Map<string, Set<string>>(); // prefix → Set<fullKey>
+// ── Prefix versions ───────────────────────────────────────────────────────────
+/** How long a process trusts the version it read for a prefix. */
+export const VERSION_MEMO_MS = 5_000;
+const _versions = new Map<string, { v: string; at: number }>();
 
-function registerKey(prefix: string, fullKey: string): void {
-  let set = _liveKeys.get(prefix);
-  if (!set) { set = new Set(); _liveKeys.set(prefix, set); }
-  set.add(fullKey);
-  // Safety cap: keep at most 500 keys per prefix to avoid unbounded growth
-  if (set.size > 500) {
-    const oldest = set.values().next().value;
-    if (oldest !== undefined) set.delete(oldest);
-  }
+const versionKey = (prefix: string) => `cache:ver:${prefix}`;
+
+/** The prefix's current version ('0' before the first invalidation). Throws when Redis fails. */
+async function currentVersion(redis: RedisClient, prefix: string, now = Date.now()): Promise<string> {
+  const memo = _versions.get(prefix);
+  if (memo && now - memo.at < VERSION_MEMO_MS) return memo.v;
+  const v = (await redis.get(versionKey(prefix))) ?? '0';
+  _versions.set(prefix, { v, at: now });
+  return v;
 }
 
-function deregisterKey(prefix: string, fullKey: string): void {
-  _liveKeys.get(prefix)?.delete(fullKey);
+/** Test hook: forget the versions this process read. */
+export function _resetCacheVersions(): void {
+  _versions.clear();
 }
 
 export interface CacheOptions {
@@ -89,7 +93,15 @@ export function cacheMiddleware(
     // Anonymous requests share one bucket; authenticated users are isolated.
     const userSuffix = varyByUser && req.user?.id ? `:u:${req.user.id}` : '';
     const modeSuffix = req.realOnly ? ':real-only' : ':all-users';
-    const key = `cache:${prefix}${querySuffix}${userSuffix}${modeSuffix}`;
+    let version: string;
+    try {
+      version = await currentVersion(redis as RedisClient, prefix);
+    } catch (err) {
+      logger.warn({ err: (err as Error).message, prefix }, 'Cache version read error — bypassing');
+      next();
+      return;
+    }
+    const key = `cache:${prefix}:v${version}${querySuffix}${userSuffix}${modeSuffix}`;
     // Personalized responses must never be stored by shared caches/CDNs.
     const cacheControl = varyByUser || varyByAuth
       ? `private, max-age=${Math.floor(ttlSecs / 2)}, stale-while-revalidate=${ttlSecs}`
@@ -112,10 +124,6 @@ export function cacheMiddleware(
     res.json = (data: unknown): Response => {
       if (res.statusCode >= 200 && res.statusCode < 300) {
         (redis as RedisClient).setex(key, ttlSecs, JSON.stringify(data))
-          .then(() => {
-            // Register this key so invalidateCache() knows it exists
-            registerKey(prefix, key);
-          })
           .catch((err: Error) => {
             logger.warn({ err: err.message, key }, 'Cache write error');
           });
@@ -130,37 +138,20 @@ export function cacheMiddleware(
 }
 
 /**
- * Purge cache keys for a given prefix.
- *
- * Only deletes keys that have actually been written by cacheMiddleware on this
- * pod (tracked in _liveKeys). This replaces the old approach of unconditionally
- * firing 8 DEL commands per mutation — most of which targeted keys that never
- * existed, wasting Upstash quota.
- *
- * On the very first call after a cold start, _liveKeys will be empty and
- * nothing is deleted. That's correct: if no keys were written, there's nothing
- * to invalidate. Subsequent mutations after at least one cache-warming GET will
- * accurately delete only the live keys.
+ * Invalidate every cached response under `prefix`, on every instance: one INCR.
+ * The old keys are no longer read and expire by their TTL. Never throws.
  */
 export async function invalidateCache(prefix: string): Promise<void> {
   const redis = getRedis();
   if (redis.isNoOp) return;
-
-  const liveSet = _liveKeys.get(prefix);
-  if (!liveSet || liveSet.size === 0) return; // nothing to delete
-
-  const keys = Array.from(liveSet);
   try {
-    await Promise.all(
-      keys.map((k) =>
-        (redis as RedisClient).del(k)
-          .then(() => deregisterKey(prefix, k))
-          .catch(() => undefined),
-      ),
-    );
+    const v = await (redis as RedisClient).incr(versionKey(prefix));
+    _versions.set(prefix, { v: String(v), at: Date.now() });
   } catch (err) {
-    logger.warn({ err: (err as Error).message }, 'Cache invalidation error');
+    // The memo is dropped, so this instance reads the version again on its next request.
+    _versions.delete(prefix);
+    logger.warn({ err: (err as Error).message, prefix }, 'Cache invalidation error');
   }
 }
 
-module.exports = { cacheMiddleware, invalidateCache };
+module.exports = { cacheMiddleware, invalidateCache, VERSION_MEMO_MS, _resetCacheVersions };

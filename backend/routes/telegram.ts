@@ -2,6 +2,7 @@ import { Router } from 'express';
 import type { Request, Response } from 'express';
 import crypto from 'crypto';
 import rateLimit from 'express-rate-limit';
+import { buildRateLimitStore } from '../lib/rateLimitStore';
 import logger from '../lib/logger';
 import pool from '../db/pool';
 import { requireAuth } from '../middleware/auth';
@@ -20,14 +21,16 @@ const LINK_TTL_SECONDS = 15 * 60;
 /** Telegram's own API answers in well under a second; never hold a request open longer than this. */
 const SEND_TIMEOUT_MS = 10_000;
 
-const perUser = (windowMs: number, max: number, error: string) => rateLimit({
+const perUser = (name: string, windowMs: number, max: number, error: string) => rateLimit({
+  // Shared through Redis when configured (NB-085).
+  store: buildRateLimitStore(`rl:telegram:${name}:`, 'sensitive'),
   windowMs, max, skip: () => process.env.NODE_ENV === 'test',
   keyGenerator: (req) => `user:${(req as Request).user?.id ?? 'anon'}`,
   standardHeaders: true, legacyHeaders: false,
   message: { error, code: 'RATE_LIMITED' },
 });
-const linkLimiter = perUser(15 * 60 * 1000, 5, 'Too many Telegram links. Try again in a few minutes.');
-const testLimiter = perUser(10 * 60 * 1000, 3, 'Too many test messages. Try again in a few minutes.');
+const linkLimiter = perUser('link', 15 * 60 * 1000, 5, 'Too many Telegram links. Try again in a few minutes.');
+const testLimiter = perUser('test', 10 * 60 * 1000, 3, 'Too many test messages. Try again in a few minutes.');
 
 const hashToken = (token: string) => crypto.createHash('sha256').update(token).digest('hex');
 

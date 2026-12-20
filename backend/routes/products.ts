@@ -22,6 +22,7 @@ import { cacheMiddleware, invalidateCache } from '../middleware/cache';
 import { getBusinessSubscriptionAccess } from '../lib/businessSubscriptionPolicy';
 import { businessViewGate, productNotPrivateSql, rejectViewGate } from '../lib/siteVisibility';
 import rateLimit from 'express-rate-limit';
+import { buildRateLimitStore } from '../lib/rateLimitStore';
 import { parseProductCode } from '../lib/barcode';
 import { gtinVariants, importProductImage, lookupBarcode } from '../lib/productLookup';
 import { checkoutReadiness, resolveProductBusiness, soleBusinessOf } from '../lib/productBusiness';
@@ -209,6 +210,8 @@ router.get('/mine', requireAuth, async (req: Request, res: Response) => {
 
 // ── Scan to add products ─────────────────────────────────────────────────────
 const scanLimiter = rateLimit({
+  // Shared through Redis when configured, so each instance does not get its own allowance (NB-085).
+  store: buildRateLimitStore('rl:products:scan:', 'sensitive'),
   windowMs: 60 * 1000, max: 60, skip: () => process.env.NODE_ENV === 'test', standardHeaders: true, legacyHeaders: false,
   message: { error: 'Too many scans. Wait a moment and try again.' },
 });

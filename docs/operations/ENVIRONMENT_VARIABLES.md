@@ -81,7 +81,7 @@ Which URL goes where (audit NB-016). The runtime and the migration runner need
 | `MFA_ENCRYPTION_KEY` | 32+ random chars | No | Encrypts TOTP secrets and hashes recovery codes; falls back to `JWT_SECRET`. Changing it makes existing authenticator setups unreadable. |
 | `ADMIN_MFA_REQUIRED` | `true` / `false` | No | Admins need two-factor sign-in for admin routes. Default on in production. |
 | `EXTERNAL_API_ENCRYPTION_KEY` | 64 hex chars | No | AES-256-GCM key for external API credentials at rest. |
-| `API_PROXY_SECRET` | 32+ chars | **Yes in production** (start-up warning if missing) | Shared with the frontend: lets the Next.js proxy pass the visitor's IP (`lib/trustedClientIp.ts`). Without it the header is ignored and every visitor counts as Vercel's outbound address, so all of them share one rate-limit bucket (500 API calls per 15 minutes for the whole site, 10 Demo starts). As of 18 Dec 2026 it is **not set in Vercel**: owner to set the same value in both. |
+| `API_PROXY_SECRET` | 32+ chars | **Yes in production** (start-up warning if missing; `render.yaml` lists it with `sync: false`; admins see `client_ip_forwarding` on `/health`, NB-039) | Shared with the frontend: lets the Next.js proxy pass the visitor's IP (`lib/trustedClientIp.ts`). Without it the header is ignored and every visitor counts as Vercel's outbound address, so all of them share one rate-limit bucket (500 API calls per 15 minutes for the whole site, 10 Demo starts). As of 18 Dec 2026 it is **not set in Vercel**: owner to set the same value in both. |
 | `JOBS_SECRET` | 32+ chars | Yes for scheduled jobs | Bearer secret for `POST /api/internal/jobs/:name`; same value as the GitHub secret. Unset disables the endpoint. |
 
 ### CORS / frontend origins

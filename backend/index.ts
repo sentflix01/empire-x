@@ -34,7 +34,7 @@ import http from 'http';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
-import { buildRateLimitStore } from './lib/rateLimitStore';
+import { buildRateLimitStore, sharesCounts } from './lib/rateLimitStore';
 import cookieParser from 'cookie-parser';
 import compression from 'compression';
 import path from 'path';
@@ -123,6 +123,9 @@ const healthDeps: HealthDeps = {
     ai:      aiIsConfigured() ? aiProvider : 'not configured',
     email:   emailServiceStatus(),
     storage: activeStorageProvider(),
+    // Admin-only: settings that matter once there is more than one instance or real traffic (NB-039, NB-085).
+    client_ip_forwarding: (process.env.API_PROXY_SECRET ?? '').length >= 32 ? 'configured' : 'not configured',
+    rate_limit_counts: sharesCounts('sensitive') && !getRedis().isNoOp ? 'shared (Redis)' : 'per instance',
   }),
   isAdmin: (req) => req.user?.role === 'admin' && (!adminMfaRequired() || Boolean(req.user.mfa_enabled)),
 };

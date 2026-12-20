@@ -14,6 +14,7 @@ import { uuidParams } from '../lib/uuidParams';
 import { businessTypeFieldError } from '../lib/businessTaxonomy';
 import { auditLog } from '../lib/auditLogger';
 import rateLimit from 'express-rate-limit';
+import { buildRateLimitStore } from '../lib/rateLimitStore';
 import { requireStepUp } from '../lib/stepUp';
 import { escapeHtml, sendCustomEmail } from '../utils/mailer';
 import { isAdminWithMfa } from '../lib/adminMfa';
@@ -33,6 +34,8 @@ const maskAccount = (v: unknown) => (typeof v === 'string' && v.length > 4 ? `â€
  * change they did not make is seen before buyers pay the wrong account.
  */
 const paymentAccountLimiter = rateLimit({
+  // Shared through Redis when configured, so each instance does not get its own allowance (NB-085).
+  store: buildRateLimitStore('rl:businesses:paymentAccount:', 'sensitive'),
   windowMs: 60 * 60 * 1000, max: 20, skip: () => process.env.NODE_ENV === 'test',
   keyGenerator: (req) => `user:${(req as Request).user?.id ?? 'anon'}`,
   standardHeaders: true, legacyHeaders: false,

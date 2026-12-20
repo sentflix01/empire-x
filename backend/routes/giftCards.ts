@@ -16,6 +16,7 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import rateLimit from 'express-rate-limit';
+import { buildRateLimitStore } from '../lib/rateLimitStore';
 import pool from '../db/pool';
 import logger from '../lib/logger';
 import * as apiError from '../lib/apiError';
@@ -35,6 +36,8 @@ const MAX_OFFERS = 20;
 
 /** Typing codes at the counter: a few tries a minute per owner, so codes cannot be guessed. */
 const codeLimiter = rateLimit({
+  // Shared through Redis when configured, so each instance does not get its own allowance (NB-085).
+  store: buildRateLimitStore('rl:giftCards:code:', 'sensitive'),
   windowMs: 60_000, limit: 20, standardHeaders: true, legacyHeaders: false,
   // Runs after requireAuth, so every request has a user.
   keyGenerator: (req) => `gift-code:${req.user?.id ?? 'none'}`,

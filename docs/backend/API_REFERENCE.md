@@ -224,30 +224,30 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/businesses/` | ⚪ optional | routes/businesses.ts:145 |
-| `GET` | `/api/businesses/:id` | ⚪ optional | routes/businesses.ts:168 |
-| `POST` | `/api/businesses/` | 🔒 auth | routes/businesses.ts:180 |
-| `PUT` | `/api/businesses/:id` | 🔒 auth | routes/businesses.ts:217 |
-| `DELETE` | `/api/businesses/:id` | 🔒 auth | routes/businesses.ts:245 |
-| `GET` | `/api/businesses/:id/deletion` | 🔒 auth | routes/businesses.ts:297 |
-| `POST` | `/api/businesses/:id/deletion-requests` | 🔒 auth | routes/businesses.ts:319 |
-| `POST` | `/api/businesses/:id/deletion-requests/cancel` | 🔒 auth | routes/businesses.ts:359 |
-| `GET` | `/api/businesses/:id/closing-notice` | 🌐 public | routes/businesses.ts:374 |
-| `GET` | `/api/businesses/:id/payment-accounts` | 🔒 auth | routes/businesses.ts:430 |
-| `POST` | `/api/businesses/:id/payment-accounts` | 🔒 auth | routes/businesses.ts:438 |
-| `PUT` | `/api/businesses/:id/payment-accounts/:accountId` | 🔒 auth | routes/businesses.ts:456 |
-| `DELETE` | `/api/businesses/:id/payment-accounts/:accountId` | 🔒 auth | routes/businesses.ts:478 |
-| `GET` | `/api/businesses/:id/checkout-info` | ⚪ optional | routes/businesses.ts:492 |
+| `GET` | `/api/businesses/` | ⚪ optional | routes/businesses.ts:148 |
+| `GET` | `/api/businesses/:id` | ⚪ optional | routes/businesses.ts:171 |
+| `POST` | `/api/businesses/` | 🔒 auth | routes/businesses.ts:183 |
+| `PUT` | `/api/businesses/:id` | 🔒 auth | routes/businesses.ts:220 |
+| `DELETE` | `/api/businesses/:id` | 🔒 auth | routes/businesses.ts:248 |
+| `GET` | `/api/businesses/:id/deletion` | 🔒 auth | routes/businesses.ts:300 |
+| `POST` | `/api/businesses/:id/deletion-requests` | 🔒 auth | routes/businesses.ts:322 |
+| `POST` | `/api/businesses/:id/deletion-requests/cancel` | 🔒 auth | routes/businesses.ts:362 |
+| `GET` | `/api/businesses/:id/closing-notice` | 🌐 public | routes/businesses.ts:377 |
+| `GET` | `/api/businesses/:id/payment-accounts` | 🔒 auth | routes/businesses.ts:433 |
+| `POST` | `/api/businesses/:id/payment-accounts` | 🔒 auth | routes/businesses.ts:441 |
+| `PUT` | `/api/businesses/:id/payment-accounts/:accountId` | 🔒 auth | routes/businesses.ts:459 |
+| `DELETE` | `/api/businesses/:id/payment-accounts/:accountId` | 🔒 auth | routes/businesses.ts:481 |
+| `GET` | `/api/businesses/:id/checkout-info` | ⚪ optional | routes/businesses.ts:495 |
 
 ## businessReviews — Reviews of a business by verified customers.
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/businesses/:businessId/reviews/` | ⚪ optional | routes/businessReviews.ts:66 |
-| `GET` | `/api/businesses/:businessId/reviews/mine` | 🔒 auth | routes/businessReviews.ts:94 |
-| `POST` | `/api/businesses/:businessId/reviews/` | 🔒 auth | routes/businessReviews.ts:111 |
-| `DELETE` | `/api/businesses/:businessId/reviews/:reviewId` | 🔒 auth | routes/businessReviews.ts:157 |
-| `PUT` | `/api/businesses/:businessId/reviews/:reviewId/status` | 👑 admin | routes/businessReviews.ts:172 |
+| `GET` | `/api/businesses/:businessId/reviews/` | ⚪ optional | routes/businessReviews.ts:69 |
+| `GET` | `/api/businesses/:businessId/reviews/mine` | 🔒 auth | routes/businessReviews.ts:97 |
+| `POST` | `/api/businesses/:businessId/reviews/` | 🔒 auth | routes/businessReviews.ts:114 |
+| `DELETE` | `/api/businesses/:businessId/reviews/:reviewId` | 🔒 auth | routes/businessReviews.ts:160 |
+| `PUT` | `/api/businesses/:businessId/reviews/:reviewId/status` | 👑 admin | routes/businessReviews.ts:175 |
 
 ## businessRooms — a business's room types and its bookings calendar.
 
@@ -343,45 +343,45 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/direct-orders/checkout-info` | ⚪ optional | routes/directOrders.ts:171 |
-| `POST` | `/api/direct-orders/requests` | ⚪ optional | routes/directOrders.ts:303 |
-| `POST` | `/api/direct-orders/bookings` | ⚪ optional | routes/directOrders.ts:409 |
-| `POST` | `/api/direct-orders/tour-bookings` | ⚪ optional | routes/directOrders.ts:542 |
-| `POST` | `/api/direct-orders/` | ⚪ optional | routes/directOrders.ts:801 |
-| `POST` | `/api/direct-orders/cart` | ⚪ optional | routes/directOrders.ts:814 |
-| `POST` | `/api/direct-orders/quote` | ⚪ optional | routes/directOrders.ts:837 |
-| `GET` | `/api/direct-orders/:id/items` | 🔒 auth | routes/directOrders.ts:871 |
-| `GET` | `/api/direct-orders/link/:token` | 🌐 public | routes/directOrders.ts:896 |
-| `POST` | `/api/direct-orders/link/:token/report-payment` | 🌐 public | routes/directOrders.ts:937 |
-| `POST` | `/api/direct-orders/:id/report-payment` | 🔒 auth | routes/directOrders.ts:945 |
-| `POST` | `/api/direct-orders/:id/confirm-payment` | 🔒 auth | routes/directOrders.ts:955 |
-| `POST` | `/api/direct-orders/:id/reject-payment` | 🔒 auth | routes/directOrders.ts:982 |
-| `GET` | `/api/direct-orders/menu/times` | 🌐 public | routes/directOrders.ts:1019 |
-| `POST` | `/api/direct-orders/menu/quote` | ⚪ optional | routes/directOrders.ts:1033 |
-| `POST` | `/api/direct-orders/menu` | ⚪ optional | routes/directOrders.ts:1051 |
-| `POST` | `/api/direct-orders/catering` | ⚪ optional | routes/directOrders.ts:1205 |
-| `POST` | `/api/direct-orders/event-request` | ⚪ optional | routes/directOrders.ts:1206 |
-| `POST` | `/api/direct-orders/quote-request` | ⚪ optional | routes/directOrders.ts:1245 |
-| `POST` | `/api/direct-orders/job-application` | ⚪ optional | routes/directOrders.ts:1333 |
-| `POST` | `/api/direct-orders/vehicle-enquiry` | ⚪ optional | routes/directOrders.ts:1397 |
-| `POST` | `/api/direct-orders/unit-enquiry` | ⚪ optional | routes/directOrders.ts:1471 |
-| `POST` | `/api/direct-orders/animal-enquiry` | ⚪ optional | routes/directOrders.ts:1612 |
-| `POST` | `/api/direct-orders/item-enquiry` | ⚪ optional | routes/directOrders.ts:1620 |
-| `POST` | `/api/direct-orders/lot-request` | ⚪ optional | routes/directOrders.ts:1634 |
-| `POST` | `/api/direct-orders/enrolments` | ⚪ optional | routes/directOrders.ts:1728 |
-| `POST` | `/api/direct-orders/:id/offer-place` | 🔒 auth | routes/directOrders.ts:1847 |
-| `POST` | `/api/direct-orders/school-application` | ⚪ optional | routes/directOrders.ts:1895 |
-| `POST` | `/api/direct-orders/gifts` | ⚪ optional | routes/directOrders.ts:1975 |
-| `POST` | `/api/direct-orders/:id/resend-gift-code` | 🔒 auth | routes/directOrders.ts:2023 |
-| `POST` | `/api/direct-orders/appointments` | ⚪ optional | routes/directOrders.ts:2071 |
-| `POST` | `/api/direct-orders/link/:token/cancel` | 🌐 public | routes/directOrders.ts:2285 |
-| `POST` | `/api/direct-orders/:id/cancel-booking` | 🔒 auth | routes/directOrders.ts:2293 |
-| `POST` | `/api/direct-orders/:id/attended` | 🔒 auth | routes/directOrders.ts:2307 |
-| `POST` | `/api/direct-orders/:id/no-show` | 🔒 auth | routes/directOrders.ts:2322 |
-| `POST` | `/api/direct-orders/:id/set-price` | 🔒 auth | routes/directOrders.ts:2340 |
-| `POST` | `/api/direct-orders/:id/decline-request` | 🔒 auth | routes/directOrders.ts:2402 |
-| `GET` | `/api/direct-orders/link/:token/receipt` | 🌐 public | routes/directOrders.ts:2444 |
-| `GET` | `/api/direct-orders/:id/receipt` | 🔒 auth | routes/directOrders.ts:2452 |
+| `GET` | `/api/direct-orders/checkout-info` | ⚪ optional | routes/directOrders.ts:176 |
+| `POST` | `/api/direct-orders/requests` | ⚪ optional | routes/directOrders.ts:308 |
+| `POST` | `/api/direct-orders/bookings` | ⚪ optional | routes/directOrders.ts:414 |
+| `POST` | `/api/direct-orders/tour-bookings` | ⚪ optional | routes/directOrders.ts:547 |
+| `POST` | `/api/direct-orders/` | ⚪ optional | routes/directOrders.ts:806 |
+| `POST` | `/api/direct-orders/cart` | ⚪ optional | routes/directOrders.ts:819 |
+| `POST` | `/api/direct-orders/quote` | ⚪ optional | routes/directOrders.ts:844 |
+| `GET` | `/api/direct-orders/:id/items` | 🔒 auth | routes/directOrders.ts:878 |
+| `GET` | `/api/direct-orders/link/:token` | 🌐 public | routes/directOrders.ts:903 |
+| `POST` | `/api/direct-orders/link/:token/report-payment` | 🌐 public | routes/directOrders.ts:944 |
+| `POST` | `/api/direct-orders/:id/report-payment` | 🔒 auth | routes/directOrders.ts:952 |
+| `POST` | `/api/direct-orders/:id/confirm-payment` | 🔒 auth | routes/directOrders.ts:962 |
+| `POST` | `/api/direct-orders/:id/reject-payment` | 🔒 auth | routes/directOrders.ts:989 |
+| `GET` | `/api/direct-orders/menu/times` | 🌐 public | routes/directOrders.ts:1026 |
+| `POST` | `/api/direct-orders/menu/quote` | ⚪ optional | routes/directOrders.ts:1040 |
+| `POST` | `/api/direct-orders/menu` | ⚪ optional | routes/directOrders.ts:1058 |
+| `POST` | `/api/direct-orders/catering` | ⚪ optional | routes/directOrders.ts:1212 |
+| `POST` | `/api/direct-orders/event-request` | ⚪ optional | routes/directOrders.ts:1213 |
+| `POST` | `/api/direct-orders/quote-request` | ⚪ optional | routes/directOrders.ts:1252 |
+| `POST` | `/api/direct-orders/job-application` | ⚪ optional | routes/directOrders.ts:1340 |
+| `POST` | `/api/direct-orders/vehicle-enquiry` | ⚪ optional | routes/directOrders.ts:1404 |
+| `POST` | `/api/direct-orders/unit-enquiry` | ⚪ optional | routes/directOrders.ts:1478 |
+| `POST` | `/api/direct-orders/animal-enquiry` | ⚪ optional | routes/directOrders.ts:1619 |
+| `POST` | `/api/direct-orders/item-enquiry` | ⚪ optional | routes/directOrders.ts:1627 |
+| `POST` | `/api/direct-orders/lot-request` | ⚪ optional | routes/directOrders.ts:1641 |
+| `POST` | `/api/direct-orders/enrolments` | ⚪ optional | routes/directOrders.ts:1735 |
+| `POST` | `/api/direct-orders/:id/offer-place` | 🔒 auth | routes/directOrders.ts:1854 |
+| `POST` | `/api/direct-orders/school-application` | ⚪ optional | routes/directOrders.ts:1902 |
+| `POST` | `/api/direct-orders/gifts` | ⚪ optional | routes/directOrders.ts:1982 |
+| `POST` | `/api/direct-orders/:id/resend-gift-code` | 🔒 auth | routes/directOrders.ts:2030 |
+| `POST` | `/api/direct-orders/appointments` | ⚪ optional | routes/directOrders.ts:2078 |
+| `POST` | `/api/direct-orders/link/:token/cancel` | 🌐 public | routes/directOrders.ts:2292 |
+| `POST` | `/api/direct-orders/:id/cancel-booking` | 🔒 auth | routes/directOrders.ts:2300 |
+| `POST` | `/api/direct-orders/:id/attended` | 🔒 auth | routes/directOrders.ts:2314 |
+| `POST` | `/api/direct-orders/:id/no-show` | 🔒 auth | routes/directOrders.ts:2329 |
+| `POST` | `/api/direct-orders/:id/set-price` | 🔒 auth | routes/directOrders.ts:2347 |
+| `POST` | `/api/direct-orders/:id/decline-request` | 🔒 auth | routes/directOrders.ts:2409 |
+| `GET` | `/api/direct-orders/link/:token/receipt` | 🌐 public | routes/directOrders.ts:2451 |
+| `GET` | `/api/direct-orders/:id/receipt` | 🔒 auth | routes/directOrders.ts:2459 |
 
 ## docs — docs
 
@@ -491,13 +491,13 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/businesses/:businessId/gift-offers` | ⚪ optional | routes/giftCards.ts:122 |
-| `POST` | `/api/businesses/:businessId/gift-offers` | 🔒 auth | routes/giftCards.ts:140 |
-| `PUT` | `/api/businesses/:businessId/gift-offers/:offerId` | 🔒 auth | routes/giftCards.ts:162 |
-| `DELETE` | `/api/businesses/:businessId/gift-offers/:offerId` | 🔒 auth | routes/giftCards.ts:185 |
-| `GET` | `/api/businesses/:businessId/gift-codes` | 🔒 auth | routes/giftCards.ts:200 |
-| `POST` | `/api/businesses/:businessId/gift-codes/lookup` | 🔒 auth | routes/giftCards.ts:216 |
-| `POST` | `/api/businesses/:businessId/gift-codes/redeem` | 🔒 auth | routes/giftCards.ts:230 |
+| `GET` | `/api/businesses/:businessId/gift-offers` | ⚪ optional | routes/giftCards.ts:125 |
+| `POST` | `/api/businesses/:businessId/gift-offers` | 🔒 auth | routes/giftCards.ts:143 |
+| `PUT` | `/api/businesses/:businessId/gift-offers/:offerId` | 🔒 auth | routes/giftCards.ts:165 |
+| `DELETE` | `/api/businesses/:businessId/gift-offers/:offerId` | 🔒 auth | routes/giftCards.ts:188 |
+| `GET` | `/api/businesses/:businessId/gift-codes` | 🔒 auth | routes/giftCards.ts:203 |
+| `POST` | `/api/businesses/:businessId/gift-codes/lookup` | 🔒 auth | routes/giftCards.ts:219 |
+| `POST` | `/api/businesses/:businessId/gift-codes/redeem` | 🔒 auth | routes/giftCards.ts:233 |
 
 ## hashtags — hashtags
 
@@ -511,12 +511,12 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/livez` | 🌐 public | index.ts:129 |
-| `GET` | `/readyz` | 🌐 public | index.ts:130 |
-| `GET` | `/api/health` | ⚪ optional | index.ts:351 |
-| `GET` | `/health` | ⚪ optional | index.ts:351 |
-| `GET` | `/api/metrics` | 👑 admin | index.ts:428 |
-| `GET` | `/metrics` | 👑 admin | index.ts:428 |
+| `GET` | `/livez` | 🌐 public | index.ts:132 |
+| `GET` | `/readyz` | 🌐 public | index.ts:133 |
+| `GET` | `/api/health` | ⚪ optional | index.ts:354 |
+| `GET` | `/health` | ⚪ optional | index.ts:354 |
+| `GET` | `/api/metrics` | 👑 admin | index.ts:431 |
+| `GET` | `/metrics` | 👑 admin | index.ts:431 |
 
 ## internalJobs — run scheduled jobs on request.
 
@@ -542,57 +542,57 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/messages/conversations` | 🔒 auth | routes/messages.ts:221 |
-| `GET` | `/api/messages/unread-count` | 🔒 auth | routes/messages.ts:232 |
-| `GET` | `/api/messages/conversations/:id` | 🔒 auth | routes/messages.ts:254 |
-| `POST` | `/api/messages/conversations/:id/read` | 🔒 auth | routes/messages.ts:275 |
-| `POST` | `/api/messages/delivered` | 🔒 auth | routes/messages.ts:309 |
-| `PUT` | `/api/messages/conversations/:id/mute` | 🔒 auth | routes/messages.ts:331 |
-| `PUT` | `/api/messages/conversations/:id/archive` | 🔒 auth | routes/messages.ts:348 |
-| `POST` | `/api/messages/conversations/:id/accept` | 🔒 auth | routes/messages.ts:361 |
-| `DELETE` | `/api/messages/conversations/:id/for-me` | 🔒 auth | routes/messages.ts:385 |
-| `POST` | `/api/messages/conversations/find-or-create` | 🔒 auth | routes/messages.ts:388 |
-| `POST` | `/api/messages/conversations/business` | 🔒 auth | routes/messages.ts:492 |
-| `GET` | `/api/messages/quick-replies` | 🔒 auth | routes/messages.ts:510 |
-| `PUT` | `/api/messages/quick-replies` | 🔒 auth | routes/messages.ts:519 |
-| `POST` | `/api/messages/conversations` | 🔒 auth | routes/messages.ts:547 |
-| `PUT` | `/api/messages/conversations/:id` | 🔒 auth | routes/messages.ts:573 |
-| `GET` | `/api/messages/conversations/:convId/messages` | 🔒 auth | routes/messages.ts:598 |
-| `POST` | `/api/messages/conversations/:convId/messages` | 🔒 auth | routes/messages.ts:624 |
-| `POST` | `/api/messages/conversations/:convId/attachments` | 🔒 auth | routes/messages.ts:668 |
-| `GET` | `/api/messages/messages/:id/media` | 🔒 auth | routes/messages.ts:698 |
-| `PUT` | `/api/messages/messages/:id` | 🔒 auth | routes/messages.ts:792 |
-| `DELETE` | `/api/messages/messages/:id` | 🔒 auth | routes/messages.ts:793 |
-| `DELETE` | `/api/messages/messages/:id/for-me` | 🔒 auth | routes/messages.ts:794 |
-| `DELETE` | `/api/messages/conversations/:id/history` | 🔒 auth | routes/messages.ts:797 |
-| `POST` | `/api/messages/conversations/:id/leave` | 🔒 auth | routes/messages.ts:799 |
-| `POST` | `/api/messages/conversations/:id/members` | 🔒 auth | routes/messages.ts:828 |
-| `DELETE` | `/api/messages/conversations/:id/members/:userId` | 🔒 auth | routes/messages.ts:846 |
-| `PUT` | `/api/messages/conversations/:id/members/:userId` | 🔒 auth | routes/messages.ts:860 |
-| `DELETE` | `/api/messages/conversations/:id` | 🔒 auth | routes/messages.ts:886 |
-| `PUT` | `/api/messages/presence` | 🔒 auth | routes/messages.ts:903 |
-| `GET` | `/api/messages/presence/:userId` | 🔒 auth | routes/messages.ts:920 |
-| `PUT` | `/api/messages/presence/settings` | 🔒 auth | routes/messages.ts:946 |
-| `POST` | `/api/messages/block/:targetId` | 🔒 auth | routes/messages.ts:982 |
-| `DELETE` | `/api/messages/block/:targetId` | 🔒 auth | routes/messages.ts:983 |
-| `GET` | `/api/messages/block/:targetId` | 🔒 auth | routes/messages.ts:988 |
-| `POST` | `/api/messages/messages/:id/forward` | 🔒 auth | routes/messages.ts:1021 |
-| `POST` | `/api/messages/inquiry` | 🔒 auth | routes/messages.ts:1025 |
-| `POST` | `/api/messages/messages/:id/reactions` | 🔒 auth | routes/messages.ts:1095 |
-| `DELETE` | `/api/messages/messages/:id/reactions` | 🔒 auth | routes/messages.ts:1120 |
-| `GET` | `/api/messages/messages/:id/reactions` | 🔒 auth | routes/messages.ts:1147 |
-| `GET` | `/api/messages/search` | 🔒 auth | routes/messages.ts:1179 |
-| `POST` | `/api/messages/messages/:id/pin` | 🔒 auth | routes/messages.ts:1329 |
-| `DELETE` | `/api/messages/messages/:id/pin` | 🔒 auth | routes/messages.ts:1355 |
-| `GET` | `/api/messages/conversations/:convId/pins` | 🔒 auth | routes/messages.ts:1377 |
-| `POST` | `/api/messages/saved/:id` | 🔒 auth | routes/messages.ts:1399 |
-| `DELETE` | `/api/messages/saved/:id` | 🔒 auth | routes/messages.ts:1421 |
-| `GET` | `/api/messages/saved` | 🔒 auth | routes/messages.ts:1433 |
-| `POST` | `/api/messages/share-product` | 🔒 auth | routes/messages.ts:1462 |
-| `PUT` | `/api/messages/:id` | 🔒 auth | routes/messages.ts:1515 |
-| `DELETE` | `/api/messages/:id` | 🔒 auth | routes/messages.ts:1516 |
-| `DELETE` | `/api/messages/:id/for-me` | 🔒 auth | routes/messages.ts:1517 |
-| `POST` | `/api/messages/:id/forward` | 🔒 auth | routes/messages.ts:1518 |
+| `GET` | `/api/messages/conversations` | 🔒 auth | routes/messages.ts:224 |
+| `GET` | `/api/messages/unread-count` | 🔒 auth | routes/messages.ts:235 |
+| `GET` | `/api/messages/conversations/:id` | 🔒 auth | routes/messages.ts:257 |
+| `POST` | `/api/messages/conversations/:id/read` | 🔒 auth | routes/messages.ts:278 |
+| `POST` | `/api/messages/delivered` | 🔒 auth | routes/messages.ts:312 |
+| `PUT` | `/api/messages/conversations/:id/mute` | 🔒 auth | routes/messages.ts:334 |
+| `PUT` | `/api/messages/conversations/:id/archive` | 🔒 auth | routes/messages.ts:351 |
+| `POST` | `/api/messages/conversations/:id/accept` | 🔒 auth | routes/messages.ts:364 |
+| `DELETE` | `/api/messages/conversations/:id/for-me` | 🔒 auth | routes/messages.ts:388 |
+| `POST` | `/api/messages/conversations/find-or-create` | 🔒 auth | routes/messages.ts:391 |
+| `POST` | `/api/messages/conversations/business` | 🔒 auth | routes/messages.ts:495 |
+| `GET` | `/api/messages/quick-replies` | 🔒 auth | routes/messages.ts:513 |
+| `PUT` | `/api/messages/quick-replies` | 🔒 auth | routes/messages.ts:522 |
+| `POST` | `/api/messages/conversations` | 🔒 auth | routes/messages.ts:550 |
+| `PUT` | `/api/messages/conversations/:id` | 🔒 auth | routes/messages.ts:576 |
+| `GET` | `/api/messages/conversations/:convId/messages` | 🔒 auth | routes/messages.ts:601 |
+| `POST` | `/api/messages/conversations/:convId/messages` | 🔒 auth | routes/messages.ts:627 |
+| `POST` | `/api/messages/conversations/:convId/attachments` | 🔒 auth | routes/messages.ts:671 |
+| `GET` | `/api/messages/messages/:id/media` | 🔒 auth | routes/messages.ts:701 |
+| `PUT` | `/api/messages/messages/:id` | 🔒 auth | routes/messages.ts:795 |
+| `DELETE` | `/api/messages/messages/:id` | 🔒 auth | routes/messages.ts:796 |
+| `DELETE` | `/api/messages/messages/:id/for-me` | 🔒 auth | routes/messages.ts:797 |
+| `DELETE` | `/api/messages/conversations/:id/history` | 🔒 auth | routes/messages.ts:800 |
+| `POST` | `/api/messages/conversations/:id/leave` | 🔒 auth | routes/messages.ts:802 |
+| `POST` | `/api/messages/conversations/:id/members` | 🔒 auth | routes/messages.ts:831 |
+| `DELETE` | `/api/messages/conversations/:id/members/:userId` | 🔒 auth | routes/messages.ts:849 |
+| `PUT` | `/api/messages/conversations/:id/members/:userId` | 🔒 auth | routes/messages.ts:863 |
+| `DELETE` | `/api/messages/conversations/:id` | 🔒 auth | routes/messages.ts:889 |
+| `PUT` | `/api/messages/presence` | 🔒 auth | routes/messages.ts:906 |
+| `GET` | `/api/messages/presence/:userId` | 🔒 auth | routes/messages.ts:923 |
+| `PUT` | `/api/messages/presence/settings` | 🔒 auth | routes/messages.ts:949 |
+| `POST` | `/api/messages/block/:targetId` | 🔒 auth | routes/messages.ts:985 |
+| `DELETE` | `/api/messages/block/:targetId` | 🔒 auth | routes/messages.ts:986 |
+| `GET` | `/api/messages/block/:targetId` | 🔒 auth | routes/messages.ts:991 |
+| `POST` | `/api/messages/messages/:id/forward` | 🔒 auth | routes/messages.ts:1024 |
+| `POST` | `/api/messages/inquiry` | 🔒 auth | routes/messages.ts:1028 |
+| `POST` | `/api/messages/messages/:id/reactions` | 🔒 auth | routes/messages.ts:1098 |
+| `DELETE` | `/api/messages/messages/:id/reactions` | 🔒 auth | routes/messages.ts:1123 |
+| `GET` | `/api/messages/messages/:id/reactions` | 🔒 auth | routes/messages.ts:1150 |
+| `GET` | `/api/messages/search` | 🔒 auth | routes/messages.ts:1182 |
+| `POST` | `/api/messages/messages/:id/pin` | 🔒 auth | routes/messages.ts:1332 |
+| `DELETE` | `/api/messages/messages/:id/pin` | 🔒 auth | routes/messages.ts:1358 |
+| `GET` | `/api/messages/conversations/:convId/pins` | 🔒 auth | routes/messages.ts:1380 |
+| `POST` | `/api/messages/saved/:id` | 🔒 auth | routes/messages.ts:1402 |
+| `DELETE` | `/api/messages/saved/:id` | 🔒 auth | routes/messages.ts:1424 |
+| `GET` | `/api/messages/saved` | 🔒 auth | routes/messages.ts:1436 |
+| `POST` | `/api/messages/share-product` | 🔒 auth | routes/messages.ts:1465 |
+| `PUT` | `/api/messages/:id` | 🔒 auth | routes/messages.ts:1518 |
+| `DELETE` | `/api/messages/:id` | 🔒 auth | routes/messages.ts:1519 |
+| `DELETE` | `/api/messages/:id/for-me` | 🔒 auth | routes/messages.ts:1520 |
+| `POST` | `/api/messages/:id/forward` | 🔒 auth | routes/messages.ts:1521 |
 
 ## mfa — managing two-factor sign-in (audit F-017). Mounted at
 
@@ -629,16 +629,16 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/orders/` | 🔒 auth | routes/orders.ts:94 |
-| `GET` | `/api/orders/session/:sessionId` | 🔒 auth | routes/orders.ts:129 |
-| `GET` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:137 |
-| `POST` | `/api/orders/` | 🔒 auth | routes/orders.ts:220 |
-| `PUT` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:343 |
-| `POST` | `/api/orders/checkout/session` | 🔒 auth | routes/orders.ts:443 |
-| `POST` | `/api/orders/webhook` | 🌐 public | routes/orders.ts:757 |
-| `POST` | `/api/orders/checkout/chapa` | 🌐 public | routes/orders.ts:793 |
-| `GET` | `/api/orders/chapa/status/:tx_ref` | 🔒 auth | routes/orders.ts:800 |
-| `GET` | `/api/orders/chapa/verify/:tx_ref` | 🌐 public | routes/orders.ts:813 |
+| `GET` | `/api/orders/` | 🔒 auth | routes/orders.ts:97 |
+| `GET` | `/api/orders/session/:sessionId` | 🔒 auth | routes/orders.ts:132 |
+| `GET` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:140 |
+| `POST` | `/api/orders/` | 🔒 auth | routes/orders.ts:223 |
+| `PUT` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:346 |
+| `POST` | `/api/orders/checkout/session` | 🔒 auth | routes/orders.ts:446 |
+| `POST` | `/api/orders/webhook` | 🌐 public | routes/orders.ts:760 |
+| `POST` | `/api/orders/checkout/chapa` | 🌐 public | routes/orders.ts:796 |
+| `GET` | `/api/orders/chapa/status/:tx_ref` | 🔒 auth | routes/orders.ts:803 |
+| `GET` | `/api/orders/chapa/verify/:tx_ref` | 🌐 public | routes/orders.ts:816 |
 
 ## polls — polls
 
@@ -681,16 +681,16 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/products/` | ⚪ optional | routes/products.ts:80 |
-| `GET` | `/api/products/mine` | 🔒 auth | routes/products.ts:197 |
-| `GET` | `/api/products/lookup/:code` | 🔒 auth | routes/products.ts:217 |
-| `POST` | `/api/products/import-image` | 🔒 auth | routes/products.ts:231 |
-| `POST` | `/api/products/scan-batch` | 🔒 auth | routes/products.ts:269 |
-| `GET` | `/api/products/:id` | ⚪ optional | routes/products.ts:337 |
-| `POST` | `/api/products/` | 🔒 auth | routes/products.ts:365 |
-| `PUT` | `/api/products/:id` | 🔒 auth | routes/products.ts:420 |
-| `DELETE` | `/api/products/:id` | 🔒 auth | routes/products.ts:508 |
-| `POST` | `/api/products/bulk-import` | 🔒 auth | routes/products.ts:522 |
+| `GET` | `/api/products/` | ⚪ optional | routes/products.ts:81 |
+| `GET` | `/api/products/mine` | 🔒 auth | routes/products.ts:198 |
+| `GET` | `/api/products/lookup/:code` | 🔒 auth | routes/products.ts:220 |
+| `POST` | `/api/products/import-image` | 🔒 auth | routes/products.ts:234 |
+| `POST` | `/api/products/scan-batch` | 🔒 auth | routes/products.ts:272 |
+| `GET` | `/api/products/:id` | ⚪ optional | routes/products.ts:340 |
+| `POST` | `/api/products/` | 🔒 auth | routes/products.ts:368 |
+| `PUT` | `/api/products/:id` | 🔒 auth | routes/products.ts:423 |
+| `DELETE` | `/api/products/:id` | 🔒 auth | routes/products.ts:511 |
+| `POST` | `/api/products/bulk-import` | 🔒 auth | routes/products.ts:525 |
 
 ## profilePartnerships — profilePartnerships
 
@@ -809,18 +809,18 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/showrooms/` | ⚪ optional | routes/showrooms.ts:41 |
-| `GET` | `/api/showrooms/slug/:slug` | ⚪ optional | routes/showrooms.ts:78 |
-| `POST` | `/api/showrooms/:id/recheck/:sectionKey` | 🔒 auth | routes/showrooms.ts:118 |
-| `GET` | `/api/showrooms/:id/doctor` | 🔒 auth | routes/showrooms.ts:144 |
-| `GET` | `/api/showrooms/sitemap-data` | 🌐 public | routes/showrooms.ts:202 |
-| `POST` | `/api/showrooms/:id/newsletter` | ⚪ optional | routes/showrooms.ts:231 |
-| `GET` | `/api/showrooms/:id/newsletter` | 🔒 auth | routes/showrooms.ts:249 |
-| `PATCH` | `/api/showrooms/:id/spotlight` | 🔒 auth | routes/showrooms.ts:262 |
-| `GET` | `/api/showrooms/:id` | ⚪ optional | routes/showrooms.ts:297 |
-| `POST` | `/api/showrooms/` | 🔒 auth | routes/showrooms.ts:310 |
-| `PUT` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:398 |
-| `DELETE` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:500 |
+| `GET` | `/api/showrooms/` | ⚪ optional | routes/showrooms.ts:42 |
+| `GET` | `/api/showrooms/slug/:slug` | ⚪ optional | routes/showrooms.ts:79 |
+| `POST` | `/api/showrooms/:id/recheck/:sectionKey` | 🔒 auth | routes/showrooms.ts:119 |
+| `GET` | `/api/showrooms/:id/doctor` | 🔒 auth | routes/showrooms.ts:145 |
+| `GET` | `/api/showrooms/sitemap-data` | 🌐 public | routes/showrooms.ts:203 |
+| `POST` | `/api/showrooms/:id/newsletter` | ⚪ optional | routes/showrooms.ts:234 |
+| `GET` | `/api/showrooms/:id/newsletter` | 🔒 auth | routes/showrooms.ts:252 |
+| `PATCH` | `/api/showrooms/:id/spotlight` | 🔒 auth | routes/showrooms.ts:265 |
+| `GET` | `/api/showrooms/:id` | ⚪ optional | routes/showrooms.ts:300 |
+| `POST` | `/api/showrooms/` | 🔒 auth | routes/showrooms.ts:313 |
+| `PUT` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:401 |
+| `DELETE` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:503 |
 
 ## social — how you relate to another person, and your privacy.
 
@@ -886,20 +886,20 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `POST` | `/api/telegram/connect` | 🔒 auth | routes/telegram.ts:74 |
-| `POST` | `/api/telegram/link` | 🔒 auth | routes/telegram.ts:86 |
-| `POST` | `/api/telegram/webhook` | 🌐 public | routes/telegram.ts:119 |
-| `POST` | `/api/telegram/disconnect` | 🔒 auth | routes/telegram.ts:161 |
-| `DELETE` | `/api/telegram/disconnect` | 🔒 auth | routes/telegram.ts:162 |
-| `GET` | `/api/telegram/status` | 🔒 auth | routes/telegram.ts:164 |
-| `PUT` | `/api/telegram/notifications` | 🔒 auth | routes/telegram.ts:186 |
-| `POST` | `/api/telegram/test` | 🔒 auth | routes/telegram.ts:202 |
+| `POST` | `/api/telegram/connect` | 🔒 auth | routes/telegram.ts:77 |
+| `POST` | `/api/telegram/link` | 🔒 auth | routes/telegram.ts:89 |
+| `POST` | `/api/telegram/webhook` | 🌐 public | routes/telegram.ts:122 |
+| `POST` | `/api/telegram/disconnect` | 🔒 auth | routes/telegram.ts:164 |
+| `DELETE` | `/api/telegram/disconnect` | 🔒 auth | routes/telegram.ts:165 |
+| `GET` | `/api/telegram/status` | 🔒 auth | routes/telegram.ts:167 |
+| `PUT` | `/api/telegram/notifications` | 🔒 auth | routes/telegram.ts:189 |
+| `POST` | `/api/telegram/test` | 🔒 auth | routes/telegram.ts:205 |
 
 ## tracking — public parcel tracking (Transport & Logistics audit F-003;
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/track/:ref` | 🌐 public | routes/tracking.ts:30 |
+| `GET` | `/api/track/:ref` | 🌐 public | routes/tracking.ts:33 |
 
 ## trending — trending
 
@@ -942,15 +942,15 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/wallet/me` | 🔒 auth | routes/wallet.ts:110 |
-| `POST` | `/api/wallet/topup` | 🔒 auth | routes/wallet.ts:121 |
-| `POST` | `/api/wallet/withdraw` | 🔒 auth | routes/wallet.ts:156 |
-| `POST` | `/api/wallet/debit` | 🔒 auth | routes/wallet.ts:182 |
-| `POST` | `/api/wallet/refund` | 🔒 auth | routes/wallet.ts:195 |
-| `POST` | `/api/wallet/topup/chapa` | 🔒 auth | routes/wallet.ts:210 |
-| `GET` | `/api/wallet/topup/chapa/sandbox` | 🌐 public | routes/wallet.ts:247 |
-| `GET` | `/api/wallet/topup/chapa/verify/:tx_ref` | 🌐 public | routes/wallet.ts:262 |
-| `POST` | `/api/wallet/topup/stripe` | 🔒 auth | routes/wallet.ts:334 |
+| `GET` | `/api/wallet/me` | 🔒 auth | routes/wallet.ts:111 |
+| `POST` | `/api/wallet/topup` | 🔒 auth | routes/wallet.ts:122 |
+| `POST` | `/api/wallet/withdraw` | 🔒 auth | routes/wallet.ts:159 |
+| `POST` | `/api/wallet/debit` | 🔒 auth | routes/wallet.ts:185 |
+| `POST` | `/api/wallet/refund` | 🔒 auth | routes/wallet.ts:198 |
+| `POST` | `/api/wallet/topup/chapa` | 🔒 auth | routes/wallet.ts:213 |
+| `GET` | `/api/wallet/topup/chapa/sandbox` | 🌐 public | routes/wallet.ts:250 |
+| `GET` | `/api/wallet/topup/chapa/verify/:tx_ref` | 🌐 public | routes/wallet.ts:265 |
+| `POST` | `/api/wallet/topup/stripe` | 🔒 auth | routes/wallet.ts:337 |
 
 ## wishlists — wishlists
 
