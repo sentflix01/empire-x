@@ -439,6 +439,8 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
 - Totals after batch 48: 2,212 Unsplash photos in the library; 8 heroes are still also another type's item photo; 15 item photos are still shared by two or more types.
 - Batch 49 (2026-12-19, 14 searches): Snacks Brand "Kolo (250 g)" (roasted barley, Charles Chen) and Truck Stop "Benzine" (engin akyurt) and "Diesel" (Marek Studzinski) get their own photos, so they no longer share with Street Food Aggregator and Gas Station. Rejected: field sprayers with a recognisable face or a sports-brand shirt, a nozzle marked "NR", truck and container photos with brand names and number plates, running shoes with brand names, a soda crate with a logo, and a masked worker whose face was the subject.
 - Totals after batch 49: 2,215 Unsplash photos in the library; 8 heroes are still also another type's item photo; 12 item photos are still shared by two or more types.
+- Batch 50 (2026-12-19, 9 searches): Scholarship Info "Application review" (Anna Khromova) and Veterinary Clinic "Farm visit" (Anees Ur Rehman) get their own photos, so they no longer share with Vehicle Import and Veterinary Services. Rejected: a van with company lettering, crates with printed text, produce crates instead of drinks crates, a pen with a barcode, a laptop with a readable screen, luggage with brand names and tags, a capped milker with a logo, and a container yard full of shipping-line names.
+- Totals after batch 50: 2,217 Unsplash photos in the library; 8 heroes are still also another type's item photo; 10 item photos are still shared by two or more types.
 
 ## Wikimedia Commons photos (14 Dec 2026)
 

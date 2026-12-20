@@ -2,6 +2,8 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Scholarship Info" / "Application review" was the same photo as Vehicle Import's "Customs and registration help": now a hand with a pen over a stack of papers (batch 50).
+  "Scholarship Info": {"Application review": "id:LRl6wddcK10"},
   # "Medical Clinic" / "Blood pressure and sugar check" was the same photo as Public Health's "Screening day": now a gloved hand starting a blood pressure monitor beside a patient's arm (batch 48).
   "Medical Clinic": {"Blood pressure and sugar check": "id:tnoTjGGo45s"},
   # "Plumbing & Electrical" / "Emergency plumber" was the same photo as Vocational Training's "Plumbing": now a plumber's hand fixing the trap under a sink (batch 48).
@@ -248,7 +250,8 @@ A = {
   "Vehicle Import": {"Import on order": "id:e_xq6P6NeHE", "Pre-purchase inspection": "id:ZFIgxM5BP5g"},
   "Vehicle Leasing": {"Pick-up lease": "id:YhsS8zptm2o"},
   "Vet Pharmacy": {"Dewormer": "id:Ci1nQNQDfmA", "Wound spray": "id:mPkTQZq9Ork"},
-  "Veterinary Clinic": {"Farm visit": "id:9uryP82JHqU"},
+  # "Veterinary Clinic" / "Farm visit" was the same photo as Veterinary Services' "Emergency farm visit": now a man kneeling beside a tethered cow on a farm (batch 50).
+  "Veterinary Clinic": {"Farm visit": "id:IsbkL-_Rn7s"},
   "Veterinary Services": {"Emergency farm visit": "id:9uryP82JHqU", "Vaccination day": "id:Mvhx9L1xSUc"},
   "Visa Service": {"Visa extension help": "id:sW02MHv37yk", "e-Visa help": "id:OgT83CPGbQI"},
   # "Vocational Training" / "Electrical installation" was the same photo as Plumbing & Electrical's "Wiring and sockets": now an electrician fitting a wall box, seen from behind (batch 44).
