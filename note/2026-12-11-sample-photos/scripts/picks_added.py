@@ -2,6 +2,10 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Insurance" / "Health insurance for staff" was a photo credited to the company account "Etactics Inc": now a stethoscope around a blank clipboard on a brown background (batch 55).
+  "Insurance": {"Health insurance for staff": "id:7n2suA0AmjY"},
+  # "Adult Literacy" / "Everyday numbers" was a photo credited to the company account "Mediamodifier" (a mockup maker): now hands stacking coins into small piles on a table (batch 55).
+  "Adult Literacy": {"Everyday numbers": "id:jpqyfK7GB4w"},
   # "Glass & Aluminum" / "Shower screens" was a photo credited to the company account "Point3D Commercial Imaging Ltd.": now a frameless glass shower screen in a tiled bathroom (batch 54).
   "Glass & Aluminum": {"Shower screens": "id:Vqv7zw9rBB4"},
   # "Agri Supplies" / "Hand sprayer, 16 L" was the same photo as Agrochemical's "Insecticide, 1 L": now a farmer seen from a distance spraying a green rice field with an orange backpack sprayer (batch 53).
@@ -18,7 +22,8 @@ A = {
   "Mountain Climb": {"Ras Dashen climb": "id:MOaF9peUqbY"},
   # "Cleaning Services" / "Move-in or move-out clean" was the same photo as Cleaning Supplies' "Floor cleaner 5 L": now an empty, freshly finished apartment with light wood floors (batch 46).
   # "Cleaning Services" / "Office cleaning" was the same photo as Cleaning Supplies' "Office cleaning pack": now a gleaming, freshly cleaned office corridor (batch 47).
-  "Cleaning Services": {"Move-in or move-out clean": "id:nQlVMCHPysY", "Office cleaning": "id:KPFNMyyokwk"},
+  # "Cleaning Services" / "Move-in or move-out clean" was a photo credited to the company account "Point3D Commercial Imaging Ltd.": now an empty apartment room with a wooden floor and tall windows (batch 55).
+  "Cleaning Services": {"Move-in or move-out clean": "id:4YhNRgL59Fc", "Office cleaning": "id:KPFNMyyokwk"},
   # "Lake Cruise" / "Private boat" was the same photo as Boat Transport's "Boat hire for groups": now the bow of a wooden boat on a green mountain lake (batch 45).
   "Lake Cruise": {"Private boat": "id:O453M2Liufs"},
   # "Meal Prep Service" / "Vegetarian meal" was the same photo as Food Delivery's "Fasting lunch box": now a bowl of roasted vegetables, salad and couscous (batch 45).
@@ -311,6 +316,8 @@ H = {
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
 # batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
 B = {
+  # Was "W7AyAs7azHc", a photo credited to the company account "Mediamodifier" (a mockup maker): now a rolled towel, a plain pump bottle, a tea light and pink tulips (batch 55).
+  "Waxing Salon": "id:VxAwTeiqDao",
   # Was "seeds#16", the same photo as Agri Supplies' hero: now grain silos under an evening sky (batch 29).
   "Feed Mill": "id:ZaVUNY5rHmY",
   # Was "school-supplies#3", the same photo as Office Supplies' hero: now plain notebooks with an apple (batch 29).

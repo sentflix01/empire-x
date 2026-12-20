@@ -77,6 +77,7 @@
 - Unsplash batch 52: Sports Equipment (running shoes) and Tourist Car Rental (airport transfer) get their own item photos; 5 shared item photos left.
 - Unsplash batch 53: Agri Supplies (hand sprayer) gets its own item photo; 4 shared item photos left.
 - Unsplash batch 54: six item photos credited to company accounts (Mediamodifier, Point3D) replaced with photographers' photos (business cards x2, newborn set, personalised mug, shower screens, tile fitting); 11 company-account photos left.
+- Unsplash batch 55: four more company-account photos replaced (move-out clean, everyday numbers, staff health insurance, Waxing Salon About); 9 company-account photos left.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
