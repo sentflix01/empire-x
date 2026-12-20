@@ -382,6 +382,17 @@ that entry's words (`InlineField`s with its `index`). Each section frame is a
 CSS container (`@container`): below 24rem the toolbar hides its visual section
 name so it fits a 320 px screen, and an entry's toolbar never starts left of
 the section.
+Typing speed (Step 7, DECISIONS 2026-12-20): `BuilderForm` redraws a section's
+fields only when one of its own values changes (`SectionFields` is memoised;
+Studio passes handlers that never change). `BuilderPreview` keeps an unchanged
+section's data object and memoises `SectionRenderer`. Each frame looks for its
+words and links again only when its page was redrawn (a `MutationObserver` on
+`[data-preview-content]`, a `display: contents` wrapper) or what it looks for
+changed. Studio hands the chosen section over in `editing.selection`
+(`lib/selectionStore.ts`), read with `useSyncExternalStore`, so choosing a
+section redraws only two frames; `selectedKey` is used when no store is given.
+Keep these props steady when adding to the preview: a new object or function
+on every render redraws every section.
 Small controls keep their size and get a 44 px invisible hit area with the
 `.tap-target` utility (built into Switch, Checkbox, Radio, Slider and the
 small/icon Button); never add `min-height` to every button.

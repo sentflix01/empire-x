@@ -2912,6 +2912,58 @@ items in the open list until confirmed.
   Not checked: a real screen reader (VoiceOver, TalkBack, NVDA); listed for the owner. A production build right after
   the local dev server failed on unrelated pages with stale dev files in `.next`; with a clean `.next` it passes.
 
+### 2026-12-20 — Studio: typing on a large page stays fast, and on-page editing is guarded by browser tests (Step 7)
+
+- **Status:** Accepted (owner, 20 Dec 2026: "Start Step 7", with the recommended option 1). Part 1 done; parts 2–4
+  (browser tests in CI, a speed guard, docs) follow.
+- **Decision owner:** Project owner
+- **Context:** Steps 1–6 added editing on Studio's Live preview. Nothing measured how fast typing stays on a big
+  page, and no browser test covered on-page editing. Target: Google's Interaction to Next Paint (INP) "good" limit,
+  200 ms or less for most interactions (web.dev/articles/inp), checked at a 4× slowed CPU (Chrome DevTools'
+  standard stand-in for a mid-range phone).
+- **Part 1, how it was measured:** the production build on the local stack, Starter account, all 51 sections on one
+  page (about 8,500 elements) with 24 products, in Chromium with the Event Timing API (the slowest event of each
+  key press or click, as INP counts it). Three actions: typing 12 keys in the form's "Business name", typing 12 keys
+  in the typing box over the business name on the page, and four clicks choosing other sections. The
+  measuring script becomes the speed guard of part 3. Runs vary by about ±30%; each line is a typical run.
+- **Part 1, what was slow:** (1) every key press in the form redrew every field of all 51 sections (each field got a
+  new handler on every keystroke), about 57 ms of the browser updating inputs per key at 4× CPU; (2) the preview
+  rebuilt every section's data on each change, so every section redrew and searched its page for words and links
+  again; (3) choosing a section changed the object handed to the preview, so all 51 frames and sections redrew.
+- **Part 1, changes (no visible change, no new flag; the existing flags still switch each feature):**
+  1. `BuilderForm`: a section's fields redraw only when one of that section's own values changes (`React.memo` on
+     `SectionFields`); Studio hands the form handlers that never change.
+  2. `BuilderPreview`: a section whose values did not change keeps its data object, and the published
+     `SectionRenderer` is memoised (with steady props: products, profile, callbacks), so it is not redrawn.
+  3. `PreviewSectionFrame`: it looks for its words and links again only when its page was redrawn (a
+     `MutationObserver` on the section) or what it looks for changed, instead of after every redraw.
+  4. The chosen section reaches the frames through a small store (`lib/selectionStore.ts`,
+     `useSyncExternalStore`): choosing another section redraws two frames, not the whole preview.
+- **Part 1, results (slowest event per key or click; p50 / p75 / max, ms):**
+
+  | Screen, CPU | Typing in the form | Typing on the page | Choosing a section |
+  |---|---|---|---|
+  | Computer 1440 px, 1× before | 72 / 72 / 80 | 80 / 88 / 152 | 112 / 128 / 128 |
+  | Computer 1440 px, 1× after | 24 / 24 / 24 | 40 / 40 / 48 | 40 / 64 / 144 |
+  | Computer 1440 px, 4× before | 448 / 496 / 680 | 304 / 416 / 480 | 584 / 1,272 / 1,272 |
+  | Computer 1440 px, 4× after | 48 / 56 / 72 | 80 / 88 / 144 | 160 / 192 / 256 |
+  | iPhone 13 size, 4× before | 264 / 296 / 696 | 56 / 72 / 80 | 464 / 632 / 632 |
+  | iPhone 13 size, 4× after | 48 / 56 / 80 | 40 / 72 / 88 | 120 / 128 / 192 |
+
+  Everything is now inside the 200 ms "good" limit at p75 on a 4× slowed CPU, except one run's choosing a section on
+  the computer (256 ms at p75, 192 ms in the others). What is left there is mostly the browser laying out the
+  8,500-element page and placing the chosen section's photo and item buttons; a real page with 51 sections is rare.
+- **Part 1 checks:** unit tests (`test/showroom/previewSpeed.test.tsx`: the form and the preview redraw only the
+  changed section, and fail without the change; the chosen section through the store; words found again when a
+  page redraws with the same data), all 3438 frontend tests, lint, type check, production build and CSS check. In
+  the real app the earlier real-browser checks were run again: typing over words and Undo, Add item and moves,
+  list entry words, contact details by keyboard (tab order, the box's Tab trap, Esc focus), the Words menu (axe:
+  no findings). All unchanged.
+- **Options rejected:** a virtualised preview, drawing only the sections on screen (it changes what the owner sees
+  while scrolling and breaks the find-on-page approach); deferring section choice with `startTransition` (the
+  outline would lag behind the click); turning features off on big pages.
+- **Cost:** free. **To reverse:** revert the part 1 commit; nothing is stored or sent differently.
+
 ### 2026-12-18 — The app copes with a busy API; the proxy secret must be set
 
 - **Status:** Accepted (owner, 18 Dec 2026: "fix all this") for items 1–3. Item 4 is an owner step. Item 5 is
