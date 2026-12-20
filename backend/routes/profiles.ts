@@ -5,6 +5,7 @@ import logger from '../lib/logger';
 import pool from '../db/pool';
 import { isBlockedEitherWay, blockedEitherWay } from '../lib/socialGraph';
 import { requireAuth, optionalAuth } from '../middleware/auth';
+import { perUserLimit } from '../lib/perUserLimit';
 import { SIGN_IN_REQUIRED } from '../lib/siteVisibility';
 import { listRecords, getRecord, createRecord, updateRecord } from '../utils/crud';
 import { getRedis } from '../lib/redis';
@@ -360,7 +361,10 @@ router.patch('/me/ticker', requireAuth, async (req: Request, res: Response) => {
   }
 });
 
-router.post('/follow/:targetUserId', requireAuth, async (req: Request, res: Response) => {
+// Per-person limit (audit NB-092): follow and unfollow share one budget.
+const followLimiter = perUserLimit('follows');
+
+router.post('/follow/:targetUserId', requireAuth, followLimiter, async (req: Request, res: Response) => {
   const { targetUserId } = req.params;
   if (targetUserId === req.user!.id) { res.status(400).json({ error: 'Cannot follow yourself' }); return; }
   if (await isBlockedEitherWay(req.user!.id, targetUserId)) {

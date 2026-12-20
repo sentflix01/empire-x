@@ -230,6 +230,12 @@ export async function anonymizeAccount(db: Queryable, userId: string): Promise<s
     await db.query(`DELETE FROM ${table} t WHERE t.${column} = $1 AND ${notRetained(table, 't')}`, [userId]);
   }
 
+  // Audit logs stay for their year (security records), but without the person's email address
+  // (retention schedule gap, NB-089). The account id and the network data stay until the row expires.
+  if (await tableExists(db, 'audit_logs')) {
+    await db.query('UPDATE audit_logs SET actor_email = NULL WHERE actor_id = $1 AND actor_email IS NOT NULL', [userId]);
+  }
+
   // Seller presence is unlisted, not deleted: past orders point at these rows.
   await db.query(`UPDATE products SET status = 'draft' WHERE seller_id = $1`, [userId]);
   await db.query(`UPDATE showrooms SET status = 'archived' WHERE owner_id = $1`, [userId]);

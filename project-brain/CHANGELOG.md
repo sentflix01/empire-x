@@ -1,5 +1,17 @@
 # Project Brain Changelog
 
+## 2026-12-20 — Abuse limits and data retention (audit Medium batch 13)
+
+- Posting, commenting, reacting and following have per-person hourly limits (NB-092). DECISIONS 2026-12-20
+  (per-person limits), Proposed.
+- Liking again, or reacting again, no longer notifies the author again (NB-514; migrate124 `notifications.actor_id`).
+- Daily `data-retention` job: audit logs and internal events after a year (except accounts under an evidence hold),
+  error events and payment webhook ids after 90 days; account deletion removes the person's email from audit logs
+  (NB-089, NB-218). Privacy notice §9 gaps closed.
+- The trust and safety framework lists the report reasons that exist and no longer promises a 15-minute response
+  (NB-026); the ERD lists every report target type (NB-105).
+- Batch 12 decision (hashtags) recorded as Accepted.
+
 ## 2026-12-20 — Reviews, hashtags, the audit gate and socket floods (audit Medium batch 12)
 
 - A buyer can review every item of a paid cart order, not only the first one (NB-477).

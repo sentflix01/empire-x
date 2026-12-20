@@ -521,7 +521,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `POST` | `/api/internal/jobs/:name` | 🌐 public | routes/internalJobs.ts:89 |
+| `POST` | `/api/internal/jobs/:name` | 🌐 public | routes/internalJobs.ts:92 |
 
 ## locations — Live GPS location for Enterprise businesses
 
@@ -650,25 +650,25 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/posts/` | ⚪ optional | routes/posts.ts:99 |
-| `GET` | `/api/posts/:id` | ⚪ optional | routes/posts.ts:229 |
-| `POST` | `/api/posts/` | 🔒 auth | routes/posts.ts:240 |
-| `PUT` | `/api/posts/:id` | 🔒 auth | routes/posts.ts:301 |
-| `DELETE` | `/api/posts/:id` | 🔒 auth | routes/posts.ts:342 |
-| `GET` | `/api/posts/:id/like` | ⚪ optional | routes/posts.ts:379 |
-| `POST` | `/api/posts/:id/like` | 🔒 auth | routes/posts.ts:387 |
-| `PUT` | `/api/posts/:id/reaction` | 🔒 auth | routes/posts.ts:434 |
-| `DELETE` | `/api/posts/:id/reaction` | 🔒 auth | routes/posts.ts:464 |
-| `GET` | `/api/posts/:id/reactions` | 🔒 auth | routes/posts.ts:474 |
-| `POST` | `/api/posts/:id/hide` | 🔒 auth | routes/posts.ts:494 |
-| `DELETE` | `/api/posts/:id/hide` | 🔒 auth | routes/posts.ts:501 |
-| `PUT` | `/api/posts/:id/settings` | 🔒 auth | routes/posts.ts:510 |
-| `GET` | `/api/posts/:id/comments` | ⚪ optional | routes/posts.ts:549 |
-| `POST` | `/api/posts/:id/comments` | 🔒 auth | routes/posts.ts:575 |
-| `DELETE` | `/api/posts/:postId/comments/:commentId` | 🔒 auth | routes/posts.ts:633 |
-| `PUT` | `/api/posts/:postId/comments/:commentId` | 🔒 auth | routes/posts.ts:671 |
-| `PUT` | `/api/posts/:postId/comments/:commentId/reaction` | 🔒 auth | routes/posts.ts:691 |
-| `DELETE` | `/api/posts/:postId/comments/:commentId/reaction` | 🔒 auth | routes/posts.ts:709 |
+| `GET` | `/api/posts/` | ⚪ optional | routes/posts.ts:100 |
+| `GET` | `/api/posts/:id` | ⚪ optional | routes/posts.ts:230 |
+| `POST` | `/api/posts/` | 🔒 auth | routes/posts.ts:246 |
+| `PUT` | `/api/posts/:id` | 🔒 auth | routes/posts.ts:307 |
+| `DELETE` | `/api/posts/:id` | 🔒 auth | routes/posts.ts:348 |
+| `GET` | `/api/posts/:id/like` | ⚪ optional | routes/posts.ts:385 |
+| `POST` | `/api/posts/:id/like` | 🔒 auth | routes/posts.ts:410 |
+| `PUT` | `/api/posts/:id/reaction` | 🔒 auth | routes/posts.ts:458 |
+| `DELETE` | `/api/posts/:id/reaction` | 🔒 auth | routes/posts.ts:488 |
+| `GET` | `/api/posts/:id/reactions` | 🔒 auth | routes/posts.ts:498 |
+| `POST` | `/api/posts/:id/hide` | 🔒 auth | routes/posts.ts:518 |
+| `DELETE` | `/api/posts/:id/hide` | 🔒 auth | routes/posts.ts:525 |
+| `PUT` | `/api/posts/:id/settings` | 🔒 auth | routes/posts.ts:534 |
+| `GET` | `/api/posts/:id/comments` | ⚪ optional | routes/posts.ts:573 |
+| `POST` | `/api/posts/:id/comments` | 🔒 auth | routes/posts.ts:599 |
+| `DELETE` | `/api/posts/:postId/comments/:commentId` | 🔒 auth | routes/posts.ts:657 |
+| `PUT` | `/api/posts/:postId/comments/:commentId` | 🔒 auth | routes/posts.ts:695 |
+| `PUT` | `/api/posts/:postId/comments/:commentId/reaction` | 🔒 auth | routes/posts.ts:715 |
+| `DELETE` | `/api/posts/:postId/comments/:commentId/reaction` | 🔒 auth | routes/posts.ts:733 |
 
 ## privateFiles — GET /api/private-files/<key>?expires=…&signature=… — local development only.
 
@@ -710,17 +710,17 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/profiles/me` | 🔒 auth | routes/profiles.ts:159 |
-| `GET` | `/api/profiles/by-user/:userId` | ⚪ optional | routes/profiles.ts:167 |
-| `GET` | `/api/profiles/me/follows` | 🔒 auth | routes/profiles.ts:181 |
-| `GET` | `/api/profiles/follows` | 🔒 auth | routes/profiles.ts:188 |
-| `GET` | `/api/profiles/:id` | ⚪ optional | routes/profiles.ts:195 |
-| `GET` | `/api/profiles/` | ⚪ optional | routes/profiles.ts:224 |
-| `POST` | `/api/profiles/` | 🔒 auth | routes/profiles.ts:281 |
-| `PUT` | `/api/profiles/me/upsert` | 🔒 auth | routes/profiles.ts:298 |
-| `PUT` | `/api/profiles/:id` | 🔒 auth | routes/profiles.ts:318 |
-| `PATCH` | `/api/profiles/me/ticker` | 🔒 auth | routes/profiles.ts:337 |
-| `POST` | `/api/profiles/follow/:targetUserId` | 🔒 auth | routes/profiles.ts:363 |
+| `GET` | `/api/profiles/me` | 🔒 auth | routes/profiles.ts:160 |
+| `GET` | `/api/profiles/by-user/:userId` | ⚪ optional | routes/profiles.ts:168 |
+| `GET` | `/api/profiles/me/follows` | 🔒 auth | routes/profiles.ts:182 |
+| `GET` | `/api/profiles/follows` | 🔒 auth | routes/profiles.ts:189 |
+| `GET` | `/api/profiles/:id` | ⚪ optional | routes/profiles.ts:196 |
+| `GET` | `/api/profiles/` | ⚪ optional | routes/profiles.ts:225 |
+| `POST` | `/api/profiles/` | 🔒 auth | routes/profiles.ts:282 |
+| `PUT` | `/api/profiles/me/upsert` | 🔒 auth | routes/profiles.ts:299 |
+| `PUT` | `/api/profiles/:id` | 🔒 auth | routes/profiles.ts:319 |
+| `PATCH` | `/api/profiles/me/ticker` | 🔒 auth | routes/profiles.ts:338 |
+| `POST` | `/api/profiles/follow/:targetUserId` | 🔒 auth | routes/profiles.ts:367 |
 
 ## proxy — Public Proxy Route
 

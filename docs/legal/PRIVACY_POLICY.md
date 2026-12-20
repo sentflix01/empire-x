@@ -138,9 +138,9 @@ decision entry and must be built before launch.
 | Plan payment records | 10 years | `subscription_payments` kept with no end date | **Gap:** no 10-year purge |
 | Live location | Latest position only; deleted with the account | One row per business, overwritten (`backend/routes/locations.ts`) | — |
 | Reports and moderation decisions | 2 years after the decision | `reports` kept with no end date | **Gap:** no purge |
-| Security and admin audit logs, internal events | 1 year | `audit_logs` (with IP, user agent and actor email) and `telemetry_events` kept with no end date, also after account deletion | **Gap:** no purge; actor email stays after account deletion |
+| Security and admin audit logs, internal events | 1 year | Daily `data-retention` job (`backend/lib/dataRetention.ts`, audit NB-089) deletes `audit_logs` (with IP and user agent) and `telemetry_events` older than 365 days, except rows about an account under an evidence hold. Account deletion removes the person's email from audit logs at once; the account id and network data stay until the row expires | — |
 | Server logs | Up to 30 days | Render log retention (shorter on the free tier) | — |
-| Error reports | Up to 90 days | Sentry plan retention | — |
+| Error reports | Up to 90 days | Sentry plan retention; the app's own `error_events` are deleted 90 days after an error was last seen (`data-retention` job) | — |
 | Backups | 14 days | `BACKUP_RETENTION_DAYS` default 14, newest 3 always kept (`backend/scripts/backup-database.js`) | — |
 | Sign-in cookie | 7 days | `refresh_token` | — |
 

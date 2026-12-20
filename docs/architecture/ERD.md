@@ -103,9 +103,10 @@ These tables store references to different entity types:
 
 | Table | `target_type` values | Used for |
 |---|---|---|
-| `likes` | `post`, `product`, `showroom` | Unified like system |
-| `saves` | `post`, `product`, `showroom` (`backend/routes/saves.ts`) | Bookmarks |
-| `reports` | `user`, `post`, `product`, `comment`, `message` | Content moderation |
+| `likes` | `post`, `product`, `showroom` (CHECK) | Unified like system |
+| `saves` | `post`, `product`, `showroom`, `task` (CHECK; `backend/routes/saves.ts`) | Bookmarks |
+| `reports` | `user`, `post`, `product`, `comment`, `message`, `business_review`, `showroom` (CHECK; `REPORT_TARGET_TYPES` in `backend/lib/moderation.ts`) | Content moderation |
+| `evidence_holds` | the same as `reports` (CHECK) | Evidence kept for a report or a legal request |
 
 ---
 

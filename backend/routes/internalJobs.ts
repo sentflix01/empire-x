@@ -31,6 +31,7 @@ import { runBusinessDeletions } from '../lib/businessDeletion';
 import { runAlertChecks } from '../lib/alerts';
 import { purgeRemovedContent } from '../lib/moderationRetention';
 import { runVerificationCleanup } from '../lib/verificationRetention';
+import { runDataRetention } from '../lib/dataRetention';
 import { acquireJobLease, releaseJobLease } from '../lib/jobLease';
 
 const { runBusinessSubscriptionLifecycle } = require('../scripts/business-subscription-lifecycle') as {
@@ -66,6 +67,8 @@ export const JOBS: Record<string, { leaseSeconds: number; run: () => Promise<unk
   'moderation-purge':          { leaseSeconds: LEASE_DEFAULT_S, run: () => purgeRemovedContent(pool) },
   // Identity images 30 days after the review decision; unsubmitted uploads after 24 h (NB-472)
   'verification-cleanup':      { leaseSeconds: LEASE_DEFAULT_S, run: () => runVerificationCleanup(pool) },
+  // Audit logs and internal events after 1 year, error events and webhook ids after 90 days (NB-089)
+  'data-retention':            { leaseSeconds: LEASE_DEFAULT_S, run: () => runDataRetention(pool) },
   // One-time data patches, run by hand
   'feed-ticker-backfill':      { leaseSeconds: LEASE_DEFAULT_S, run: () => migrate83(pool) },
   'demo-spotlight-carousel':   { leaseSeconds: LEASE_DEFAULT_S, run: () => migrate84(pool) },

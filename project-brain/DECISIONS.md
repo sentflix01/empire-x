@@ -2168,7 +2168,7 @@ items in the open list until confirmed.
   - Moderation is described as built: automatic text check, human review of reports, remove / warn / suspend with a reason notification (`backend/lib/moderation.ts`), appeals by email; no in-app appeal or portal is promised.
 - **Added:** a public Community Guidelines page (`/community-guidelines`, `frontend-next/views/CommunityGuidelines.tsx`, source text `docs/trust-safety/COMMUNITY_STANDARDS.md`), also a Service Agreement tab, linked from the landing footer, Privacy & Security settings and the report dialog (NB-117); a Refund Policy tab from `docs/legal/REFUND_POLICY.md` (NB-127). Each tab shows its own "Last updated" date (`POLICY_DATES` in `frontend-next/lib/legalIdentity.ts`).
 - **Proposed (owner to confirm) (answered 9 Dec 2026, see "Owner answers on the Proposed items of the docs and app batches"):**
-  1. **Retention schedule** (NB-025), one schedule in the app and in `PRIVACY_POLICY.md` §9: account deleted/anonymised at once on deletion; content and messages until deleted; ID documents until account deletion (owner decision 2026-11-06 kept); orders, receipts and plan payments **10 years**; reports **2 years**; security/audit logs and internal events **1 year**; server logs up to 30 days; error reports up to 90 days; backups **14 days**. Why: the code already deletes on request and keeps backups 14 days; the Federal Tax Administration Proclamation No. 983/2016 requires records for at least 5 years from the declaration, or the Commercial Code period if longer, which we could not confirm, so 10 years covers both; 1 year for security logs follows PCI DSS 10.5.1; 2 years for reports keeps repeat-abuse history. Rejected: the 7-year figure (no Ethiopian source), "account + 90 days" and 30-day backups (contradict the code), keeping logs and reports indefinitely (storage limitation, GDPR Art. 5(1)(e)). **Gaps where the code keeps data longer** (no purge job yet): orders/receipts/plan payments past 10 years; `reports` past 2 years; `audit_logs` and `telemetry_events` past 1 year; `audit_logs.actor_email` survives account deletion. Not built here; to be scheduled as backend work.
+  1. **Retention schedule** (NB-025), one schedule in the app and in `PRIVACY_POLICY.md` §9: account deleted/anonymised at once on deletion; content and messages until deleted; ID documents until account deletion (owner decision 2026-11-06 kept); orders, receipts and plan payments **10 years**; reports **2 years**; security/audit logs and internal events **1 year**; server logs up to 30 days; error reports up to 90 days; backups **14 days**. Why: the code already deletes on request and keeps backups 14 days; the Federal Tax Administration Proclamation No. 983/2016 requires records for at least 5 years from the declaration, or the Commercial Code period if longer, which we could not confirm, so 10 years covers both; 1 year for security logs follows PCI DSS 10.5.1; 2 years for reports keeps repeat-abuse history. Rejected: the 7-year figure (no Ethiopian source), "account + 90 days" and 30-day backups (contradict the code), keeping logs and reports indefinitely (storage limitation, GDPR Art. 5(1)(e)). **Gaps where the code keeps data longer** (no purge job yet): orders/receipts/plan payments past 10 years; `reports` past 2 years; `audit_logs` and `telemetry_events` past 1 year; `audit_logs.actor_email` survives account deletion. Not built here; to be scheduled as backend work. *Update 20 Dec 2026 (audit NB-089):* the `audit_logs`/`telemetry_events` 1-year purge and the removal of `actor_email` on account deletion are built (`backend/lib/dataRetention.ts`, `anonymizeAccount`); the order, payment and report gaps remain.
   2. **Governing law and venue** (NB-124): Ethiopian law, courts of Addis Ababa, consumers keep their mandatory home-country protections — the text already published in the app; `TERMS_OF_SERVICE.md` §14 now matches. Rejected: per-country law (Ethiopia/Kenya/Nigeria/England) with ICC mediation and arbitration — the operator is one Ethiopian business, ICC fees are out of proportion to consumer claims, and the EU-style consumer rule is kept anyway. Old wording: `git show 0a49d138:docs/legal/TERMS_OF_SERVICE.md`.
   3. **Appeal route**: email nodbusinesses@gmail.com, subject "Appeal", within **30 days**, reviewed again by a person (where possible not the first decider), reply target **14 days**; works for suspended accounts (they cannot sign in). Constants `APPEAL_WINDOW_DAYS` / `APPEAL_REPLY_DAYS`. Rejected: 14-day window (old seller draft; too short), 48 h / 72 h SLAs and an in-app form (not built; would over-promise). Benchmark: Santa Clara Principles (notice with reason, timely human appeal). Follow-up outside this change: the moderation notification text in `backend/lib/moderation.ts` should state the appeal route.
   4. **Guideline rules**: every rule in the earlier Community Standards is kept, in plain language; removed only what is false (in-app appeal process, placeholders). Old wording: `git show 0a49d138:docs/trust-safety/COMMUNITY_STANDARDS.md`. The in-app Seller Agreement keeps its 24 h / 48 h duties.
@@ -3223,9 +3223,44 @@ items in the open list until confirmed.
 - **Related documentation:** `docs/backend/API.md` (Sign-in and integration safety),
   `docs/Production/backend/routes/telegram.md`, `docs/operations/ENVIRONMENT_VARIABLES.md`.
 
-### 2026-12-20 — Hashtags: at most 10 linked per post; trending counts people, over 7 days (NB-512)
+### 2026-12-20 — Per-person limits on posting, commenting, reacting and following; one like notification (NB-092, NB-514)
 
 - **Status:** Proposed (owner to confirm).
+- **Context:** these actions had only the global limit (500 requests per 15 minutes per network), so one account could
+  post hundreds of times a minute, and liking, unliking and liking again sent the author a new notification and push
+  each time. A per-person limit also works when many people share one network address (mobile carriers, offices),
+  where a per-network limit would block them all.
+- **Sources (checked 20 Dec 2026):** OWASP API Security Top 10 2023, API4 (unrestricted resource consumption) and
+  API6 (unrestricted access to sensitive business flows); OWASP Automated Threats OAT-017 (spamming); X's published
+  limits ([About X limits](https://help.x.com/en/rules-and-policies/x-limits), [follow limit](https://help.x.com/en/using-x/x-follow-limit)):
+  400 follows a day; 50 original posts and 200 replies a day for unverified accounts (older pages still say 2,400
+  posts a day); Facebook and Instagram do not notify again when someone re-likes.
+- **Decision (in code, easy to reverse):**
+  1. Per signed-in account and rolling hour (`backend/lib/perUserLimit.ts`, `PER_USER_LIMITS`): 30 posts, 60
+     comments, 300 likes and reactions together, 60 follows or unfollows. Over the limit: `429` with a plain message
+     the app shows. Counts are shared through Redis when it is configured, otherwise per instance.
+  2. A like or reaction notifies the author once per person and post (`notifications.actor_id`, migrate124).
+- **Options considered:**
+  1. Hourly limits at these numbers (recommended): far above what a person or a busy business posts, and stops
+     scripts within the hour. More generous than X (whose free daily limits are lower) because businesses post
+     announcements and replies in bursts.
+  2. Daily limits as well, like X (for example 100 posts and 400 follows a day): stops slow spam too, but needs one
+     more limiter per action; can be added later if the reports show slow spam.
+  3. A bot challenge (Cloudflare Turnstile, free) on sign-up and posting: stronger against scripted accounts, but
+     adds a third-party script that sees each visitor (privacy notice and consent review) and needs the owner's
+     Cloudflare account and keys. Not built; recommended for sign-up and resend-code before launch.
+  4. Per-network limits only (before): blocks shared networks and does not stop one account.
+- **Cost:** free; one Redis command per limited request when Redis is used (within the free quota at current use).
+- **How to reverse:** change the numbers in `PER_USER_LIMITS`, or remove the limiter from a route in
+  `backend/routes/posts.ts` / `backend/routes/profiles.ts`. For notifications, restore the plain INSERT in the like and
+  reaction handlers (git history); migrate124's column can stay. Tests: `backend/test/db/auditMediumBatch13.db.test.js`.
+- **Related, already decided:** the `data-retention` job (NB-089) carries out the accepted retention schedule
+  (Part G, `PRIVACY_POLICY.md` §9: audit logs and internal events 1 year, error reports 90 days); payment webhook
+  ids (no personal data) are kept 90 days, well past the providers' retry windows.
+
+### 2026-12-20 — Hashtags: at most 10 linked per post; trending counts people, over 7 days (NB-512)
+
+- **Status:** Accepted (owner, 20 Dec 2026: "Accept and continue").
 - **Context:** a post could link any number of hashtags (two queries each), and `/api/hashtags/trending` ranked tags by
   their all-time `post_count`. One account posting the same tag many times, or one post with hundreds of tags, could
   fill the trending list and load the database. Tags of removed posts and old tags stayed on top for ever.

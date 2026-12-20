@@ -25,6 +25,7 @@ import { AUTHOR_DELETED, hasRetainedChildren, isRetained } from '../lib/moderati
 import { personProfileJoin } from '../lib/personProfile';
 import { uuidParams } from '../lib/uuidParams';
 import { isAdminWithMfa } from '../lib/adminMfa';
+import { perUserLimit } from '../lib/perUserLimit';
 import { recordAdminOverride } from '../lib/adminOverride';
 
 const router = Router();
@@ -237,7 +238,12 @@ router.get('/:id', optionalAuth, async (req: Request, res: Response) => {
   } catch { res.status(500).json({ error: 'Failed to fetch post' }); }
 });
 
-router.post('/', requireAuth, async (req: Request, res: Response) => {
+// Per-person limits (audit NB-092): lib/perUserLimit.ts.
+const postLimiter = perUserLimit('posts');
+const commentLimiter = perUserLimit('comments');
+const reactionLimiter = perUserLimit('reactions');
+
+router.post('/', requireAuth, postLimiter, async (req: Request, res: Response) => {
   const { content, image_url, post_type, poll_options, poll_ends_at } = req.body as Record<string,unknown>;
   if (typeof content !== 'string' || !content.trim()) { res.status(400).json({ error: 'Content is required' }); return; }
   if (post_type !== undefined && !['text', 'image', 'product', 'task', 'event', 'poll'].includes(String(post_type))) {
@@ -384,7 +390,24 @@ router.get('/:id/like', optionalAuth, async (req: Request, res: Response) => {
   } catch { res.status(500).json({ error: 'Failed to fetch like status' }); }
 });
 
-router.post('/:id/like', requireAuth, async (req: Request, res: Response) => {
+/**
+ * One like notification per person and post (audit NB-514): liking, unliking and liking again, or
+ * reacting again, does not notify the author again. Returns the new notification, or null when this
+ * person's like of this post was already notified.
+ */
+async function notifyLikeOnce(authorId: string, actorId: string, postId: string, title: string): Promise<Record<string, unknown> | null> {
+  const { rows: [notif] } = await pool.query(
+    `INSERT INTO notifications (user_id, type, title, body, link, is_read, actor_id)
+     SELECT $1, 'like', $2, '', '/feed?post=' || $3, false, $4::uuid
+      WHERE NOT EXISTS (SELECT 1 FROM notifications
+                         WHERE user_id = $1 AND type = 'like' AND actor_id = $4::uuid AND link = '/feed?post=' || $3)
+     RETURNING *`,
+    [authorId, title, postId, actorId],
+  );
+  return (notif as Record<string, unknown> | undefined) ?? null;
+}
+
+router.post('/:id/like', requireAuth, reactionLimiter, async (req: Request, res: Response) => {
   const { id } = req.params;
   try {
     if (!(await viewerMaySeePost(id, req.user!.id))) { res.status(404).json({ error: 'Post not found' }); return; }
@@ -405,8 +428,9 @@ router.post('/:id/like', requireAuth, async (req: Request, res: Response) => {
       pool.query('SELECT display_name FROM user_profiles WHERE user_id=$1', [req.user!.id])
         .then(async ({rows:[liker]}) => {
           const name = (liker as Record<string,string>)?.display_name ?? 'Someone';
-          const { rows:[notif] } = await pool.query(`INSERT INTO notifications (user_id,type,title,body,link,is_read) VALUES ($1,'like',$2,'','/feed?post='||$3,false) RETURNING *`, [authorId, `${name} liked your post`, id]);
-          emitNotification(authorId, notif as Record<string,unknown>);
+          const notif = await notifyLikeOnce(authorId, req.user!.id, id, `${name} liked your post`);
+          if (!notif) return; // already told about this person's like (NB-514)
+          emitNotification(authorId, notif);
           sendPushToUser(authorId, `${name} liked your post`, '', `/feed?post=${id}`).catch(()=>undefined);
         }).catch(()=>undefined);
     }
@@ -431,7 +455,7 @@ async function reactionSummary(postId: string, viewer?: string) {
   };
 }
 
-router.put('/:id/reaction', requireAuth, async (req: Request, res: Response) => {
+router.put('/:id/reaction', requireAuth, reactionLimiter, async (req: Request, res: Response) => {
   const { reaction } = req.body as { reaction?: unknown };
   if (!isReaction(reaction)) { res.status(422).json({ error: 'invalid_reaction', message: 'React with a single emoji.' }); return; }
   try {
@@ -448,8 +472,8 @@ router.put('/:id/reaction', requireAuth, async (req: Request, res: Response) => 
       if (post && post.author_id !== req.user!.id && !post.notifications_off) {
         pool.query('SELECT display_name FROM user_profiles WHERE user_id=$1', [req.user!.id]).then(async ({ rows: [who] }) => {
           const name = (who as Record<string, string> | undefined)?.display_name ?? 'Someone';
-          const { rows: [notif] } = await pool.query(`INSERT INTO notifications (user_id,type,title,body,link,is_read) VALUES ($1,'like',$2,'','/feed?post='||$3,false) RETURNING *`, [post.author_id, `${name} reacted ${reaction} to your post`, req.params.id]);
-          emitNotification(post.author_id, notif as Record<string, unknown>);
+          const notif = await notifyLikeOnce(post.author_id, req.user!.id, req.params.id, `${name} reacted ${reaction} to your post`);
+          if (notif) emitNotification(post.author_id, notif);
         }).catch(() => undefined);
       }
     }
@@ -572,7 +596,7 @@ router.get('/:id/comments', optionalAuth, async (req: Request, res: Response) =>
   } catch { res.status(500).json({ error: 'Failed to fetch comments' }); }
 });
 
-router.post('/:id/comments', requireAuth, async (req: Request, res: Response) => {
+router.post('/:id/comments', requireAuth, commentLimiter, async (req: Request, res: Response) => {
   const { content, parent_id } = req.body as { content?: string; parent_id?: string };
   if (!content?.trim()) { res.status(400).json({ error: 'Content is required' }); return; }
   try {
@@ -688,7 +712,7 @@ router.put('/:postId/comments/:commentId', requireAuth, async (req: Request, res
   } catch { res.status(500).json({ error: 'Failed to edit comment' }); }
 });
 
-router.put('/:postId/comments/:commentId/reaction', requireAuth, async (req: Request, res: Response) => {
+router.put('/:postId/comments/:commentId/reaction', requireAuth, reactionLimiter, async (req: Request, res: Response) => {
   const { reaction } = req.body as { reaction?: unknown };
   if (!isReaction(reaction)) { res.status(422).json({ error: 'invalid_reaction', message: 'React with a single emoji.' }); return; }
   try {

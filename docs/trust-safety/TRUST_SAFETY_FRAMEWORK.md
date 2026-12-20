@@ -120,22 +120,31 @@ Transaction signals:
 ```
 
 ### 3.2 User Reporting (Layer 2)
-Every piece of content, every user profile, and every transaction has a report button.
+Posts, comments, listings, chat messages, business reviews, websites and accounts have a report option
+(`reports.target_type`; see `docs/trust-safety/ABUSE_REPORTING.md` for where each one is).
 
 ```text
-Report categories:
+Report reasons (frontend-next/lib/socialApi.ts REPORT_REASONS, checked by reports_reason_check):
+  → Child sexual abuse or exploitation (child_safety)
+  → This person may be under 18 (underage)
+  → Suicide or self-harm
   → Spam
-  → Harassment / hate speech
-  → Scam / fraud
-  → Fake account / impersonation
-  → Copyright infringement
-  → Other (free text)
+  → Scam or fraud
+  → Fake business or pretending to be someone
+  → Hate or harassment
+  → Nudity or sexual content
+  → Violence or dangerous acts
+  → Something else
+Copyright: by email (see the Terms); there is no in-app copyright reason yet.
 
-SLA on user reports:
-  → Critical (CSAM, violence threat): 15 minutes
-  → High (hate speech, fraud): 4 hours
-  → Medium (spam, fake reviews): 24 hours
-  → Low (general): 72 hours
+Response to user reports (updated 2026-12-20, audit NB-026):
+  → Child safety and under 18: the item is hidden from everyone at once, an evidence hold
+    is placed and every admin is alerted (Telegram or email) at once. Review is best effort,
+    as soon as an admin sees the alert. These reports sort first in the queue.
+  → Everything else: reviewed at least once a day, most severe reason first.
+There is one operator before launch, so no round-the-clock response time is promised.
+Response targets for a staffed team are to be set before the production clone launches
+(for counsel review).
 ```
 
 ### 3.3 Human Review (Layer 3)

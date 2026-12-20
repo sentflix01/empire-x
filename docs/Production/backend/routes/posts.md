@@ -35,6 +35,11 @@ The social feed engine: smart ranked feed (recency + engagement + social boost, 
 | `PUT` | `/api/posts/:postId/comments/:commentId/reaction` | auth | 559 |
 | `DELETE` | `/api/posts/:postId/comments/:commentId/reaction` | auth | 577 |
 
+### Abuse limits (audit batch 13, 2026-12-20)
+
+- NB-092: `perUserLimit('posts')` on create (30 an hour), `'comments'` on new comments (60 an hour) and `'reactions'` on like, post reaction and comment reaction (300 an hour together). See `../lib/perUserLimit.md`.
+- NB-514: `notifyLikeOnce` inserts a like notification only when the author has not already been told about this person liking this post (`notifications.actor_id`, migrate124), and push and the live event follow only a new notification.
+
 ## 4. What does it touch?
 
 **Notes:**

@@ -299,6 +299,7 @@ server**. Never point them at a hosted database.
 | `BACKUP_FILE`, `BACKUP_VERIFY_DATABASE_URL` | `scripts/verify-backup.js` | Restore-test input dump and a **localhost** scratch database. |
 | `BACKUP_VERIFY_MIN_TABLES`, `BACKUP_VERIFY_MIN_USERS`, `BACKUP_VERIFY_STRICT` | `scripts/verify-backup.js` | Thresholds (defaults 5 and 0); `STRICT=true` fails on any `pg_restore` error. |
 | `DOTENV_CONFIG_QUIET` | `db/migrate-all.js` | Silences dotenv. |
+| `PER_USER_LIMITS_IN_TESTS` | `backend/lib/perUserLimit.ts`, `test/db/auditMediumBatch13.db.test.js` | `1` keeps the per-person post, comment, reaction and follow limits on under `NODE_ENV=test` (they are off in tests otherwise). Has no effect outside tests. |
 | `E2E_TEST_EMAIL`, `E2E_TEST_PASSWORD`, `E2E_ADMIN_EMAIL`, `E2E_ADMIN_PASSWORD`, `E2E_MESSAGING_PASSWORD` | `db/seed-e2e*.js`, Playwright specs | Test accounts; CI generates one-off passwords. |
 | `E2E_BACKEND_URL`, `E2E_FRONTEND_URL`, `E2E_SKIP_BACKEND`, `E2E_SKIP_FRONTEND`, `E2E_CHROME_PATH` | `frontend-next/playwright.config.ts`, `e2e/` | Targets and browser for Playwright (local only, `e2e/target-guard.ts`). |
 | `E2E_ALLOW_API_MOCKS` | `frontend-next/proxy.ts` | `1` lets E2E tests mock the API with a cookie; never set on Vercel. |

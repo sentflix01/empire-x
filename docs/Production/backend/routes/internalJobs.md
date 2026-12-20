@@ -23,6 +23,10 @@ Each run takes the job's lease in `job_leases` first (`lib/jobLease.ts`); a job 
 |---|---|---|---|
 | `POST` | `/api/internal/jobs/:name` | public | 55 |
 
+### data-retention (audit NB-089, 2026-12-20)
+
+Daily job (`scheduled-jobs.yml`, daily set): `runDataRetention` in `../lib/dataRetention.md`.
+
 ## 4. What does it touch?
 
 **Source:** `backend/routes/internalJobs.ts`

@@ -27,6 +27,10 @@ User profile system: fetch/upsert profile rows, follow/unfollow toggle inside a 
 | `PATCH` | `/api/profiles/me/ticker` | auth | 319 |
 | `POST` | `/api/profiles/follow/:targetUserId` | auth | 345 |
 
+### Follow limit (audit NB-092, 2026-12-20)
+
+`POST /follow/:targetUserId` (a toggle) has `perUserLimit('follows')`: 60 follows or unfollows an hour per account.
+
 ## 4. What does it touch?
 
 **Notes:**

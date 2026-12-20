@@ -328,6 +328,15 @@ Edit a post. Only the author or an admin; others get `403`.
 Accepts `content`, `image_url` (string or `null` to remove the photo) and `post_type`. A post with a photo may have an empty caption; a post must keep text or a photo (`422` otherwise).
 Changing `content` or `image_url` sets `edited_at`, which the feed shows as "Edited", and re-syncs the post's hashtags.
 
+Per-person limits (audit NB-092, `backend/lib/perUserLimit.ts`): per signed-in account and hour, 30 new posts
+(`POST /api/posts`), 60 comments (`POST /api/posts/:id/comments`), 300 likes and reactions together (`POST
+/api/posts/:id/like`, `PUT /api/posts/:id/reaction`, `PUT /api/posts/:postId/comments/:commentId/reaction`) and 60
+follows or unfollows (`POST /api/profiles/follow/:targetUserId`). Over the limit: `429 { error: 'rate_limited',
+message }` with `RateLimit-*` headers. Counts are shared through Redis when it is configured.
+
+Like notifications (audit NB-514): a like or reaction notifies the post's author once per person and post. Liking
+again after unliking, or reacting again, does not notify again (`notifications.actor_id`, migrate124).
+
 Hashtags (audit NB-512): a post links at most 10 different hashtags of up to
 64 characters; further tags stay in the text but are not linked or counted.
 `GET /api/hashtags/trending` returns up to 30 `{ name, post_count, people }`,
@@ -1263,7 +1272,7 @@ backend host sleeps when idle:
 | Cadence | Jobs |
 |---|---|
 | Every 15 minutes | `subscription-lifecycle`, `direct-order-expiry`, `stories-cleanup`, `auth-state-cleanup`, `business-deletions`, `alert-checks` (evaluate alert thresholds; page every admin about SEV1 hourly and about a stale or missing backup daily) |
-| Daily, 01:23 UTC | `database-backup` (skips when the last successful backup is under 23 h old; answers `500` when a run made no durable backup, audit NB-296), `showroom-digests`, `moderation-purge` (deletes moderator-removed content 180 days after the decision or a closed appeal, unless an evidence hold keeps it), `verification-cleanup` (deletes identity-verification images `VERIFICATION_DOC_RETENTION_DAYS` (30) days after approval or rejection and uploads never submitted after 24 hours, unless an evidence hold covers the user; audit NB-472) |
+| Daily, 01:23 UTC | `database-backup` (skips when the last successful backup is under 23 h old; answers `500` when a run made no durable backup, audit NB-296), `showroom-digests`, `moderation-purge` (deletes moderator-removed content 180 days after the decision or a closed appeal, unless an evidence hold keeps it), `verification-cleanup` (deletes identity-verification images `VERIFICATION_DOC_RETENTION_DAYS` (30) days after approval or rejection and uploads never submitted after 24 hours, unless an evidence hold covers the user; audit NB-472), `data-retention` (deletes audit logs and internal telemetry after 365 days, except rows about an account under an evidence hold, and error events and payment webhook ids after 90 days, at most 100,000 rows per table per run; audit NB-089) |
 | By hand | `feed-ticker-backfill`, `demo-spotlight-carousel`, `demo-spotlight-refresh` |
 
 Returns `404` unless `JOBS_SECRET` (32+ characters) is set; needs

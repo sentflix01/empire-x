@@ -55,8 +55,9 @@ jobs:
   run:
     name: Run backend jobs
     runs-on: ubuntu-latest
-    # Wake-up (up to ~9 min with retries) plus 7 jobs x 300 s, or 3 daily jobs x 1200 s, must fit.
-    timeout-minutes: 75
+    # Wake-up (up to ~9 min with retries) plus 7 jobs x 300 s, or 5 daily jobs x 1200 s (each normally takes far
+    # less), must fit.
+    timeout-minutes: 110
     steps:
       - name: Call each job
         env:
@@ -74,7 +75,7 @@ jobs:
             exit 1
           fi
           if [ "$JOB_SET" = "daily" ]; then
-            jobs="database-backup showroom-digests moderation-purge verification-cleanup"; max_time=1200
+            jobs="database-backup showroom-digests moderation-purge verification-cleanup data-retention"; max_time=1200
           else
             jobs="subscription-lifecycle direct-order-expiry stories-cleanup auth-state-cleanup business-deletions alert-checks appointment-reminders"; max_time=300
           fi
