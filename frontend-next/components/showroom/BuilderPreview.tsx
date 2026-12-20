@@ -6,7 +6,7 @@
  * get. Buttons that would start an order explain themselves instead.
  */
 import { showroomSlugPreview } from "@/lib/showroomSlug";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import BrandLogo from "@/components/brand/BrandLogo";
@@ -41,13 +41,39 @@ interface Props {
   editing?: PreviewEditing;
 }
 
+/**
+ * The published section, redrawn only when its own props change (Step 7, typing
+ * speed): a keystroke, or choosing another section, no longer redraws all the others.
+ */
+const PreviewSection = React.memo(SectionRenderer);
+
+/** Two sections with the same values (each value compared by reference). */
+function sameSection(a: Record<string, unknown>, b: Record<string, unknown>): boolean {
+  const ka = Object.keys(a);
+  return ka.length === Object.keys(b).length && ka.every((k) => a[k] === b[k]);
+}
+
 /** Same default as a published site without its own theme colour. */
 const THEME = "#D4AF37";
 
 function BuilderPreview({ formData: d, activeSections, mode, showWhatsapp, fontFamily, businessId = null, compact = false, editing }: Props) {
   const { user } = useAuth();
   const { t } = useTranslation();
-  const sections = useMemo(() => serializeShowroomSections(activeSections, d) as Array<Record<string, any>>, [activeSections, d]);
+  // A section whose values did not change keeps its object, so its frame and its
+  // memoised renderer see the same data and skip their work.
+  const lastSections = useRef(new Map<string, Record<string, any>>());
+  const sections = useMemo(() => {
+    const prev = lastSections.current;
+    const next = new Map<string, Record<string, any>>();
+    const out = (serializeShowroomSections(activeSections, d) as Array<Record<string, any>>).map((s) => {
+      const old = prev.get(String(s.type));
+      const kept = old && sameSection(old, s) ? old : s;
+      next.set(String(s.type), kept);
+      return kept;
+    });
+    lastSections.current = next;
+    return out;
+  }, [activeSections, d]);
   const wantsCatalogue = sections.some(s => isCatalogueSection(s.type));
   const [products, setProducts] = useState<Array<Record<string, any>>>([]);
   const [search, setSearch] = useState("");
@@ -65,15 +91,22 @@ function BuilderPreview({ formData: d, activeSections, mode, showWhatsapp, fontF
   }, [wantsCatalogue, user?.id, businessId]);
 
   const categories = useMemo(() => [...new Set(products.map(p => String(p.category || "").trim()).filter(Boolean))].sort(), [products]);
-  const shown = products.filter(p =>
+  const shown = useMemo(() => products.filter(p =>
     (!category || p.category === category) &&
-    (!search.trim() || `${p.title} ${p.description ?? ""} ${p.category ?? ""}`.toLowerCase().includes(search.trim().toLowerCase())));
+    (!search.trim() || `${p.title} ${p.description ?? ""} ${p.category ?? ""}`.toLowerCase().includes(search.trim().toLowerCase()))),
+  [products, category, search]);
 
   const title = String(d.title || "").trim() || t("site.yourBusiness");
-  const profile = { business_name: title, business_description: d.subtitle || "", display_name: title };
+  const subtitle = d.subtitle || "";
+  const profile = useMemo(() => ({ business_name: title, business_description: subtitle, display_name: title }), [title, subtitle]);
   const ctaTarget = resolveCtaTarget(sections);
   const productsIdx = firstProductsIndex(sections);
-  const explain = () => toast.info(t("site.preview.orderExplain"));
+  const explain = useCallback(() => toast.info(t("site.preview.orderExplain")), [t]);
+  const noProducts = useMemo<Array<Record<string, any>>>(() => [], []);
+  const lotsJoined = siteExportLots(sections).join("\u0000");
+  const exportLots = useMemo(() => (lotsJoined ? lotsJoined.split("\u0000") : []), [lotsJoined]);
+  const siteWa = siteWhatsapp(sections);
+  const sitePh = sitePhone(sections);
   const whatsapp = String(d.whatsapp || "").replace(/\D/g, "");
   const maxW = mode === "mobile" ? "375px" : mode === "tablet" ? "768px" : "100%";
 
@@ -94,10 +127,10 @@ function BuilderPreview({ formData: d, activeSections, mode, showWhatsapp, fontF
         <p className="p-10 text-center text-sm text-muted-foreground">{t("site.preview.empty")}</p>
       ) : sections.map((section, i) => {
         const rendered = (
-        <SectionRenderer
+        <PreviewSection
           section={section}
           sectionIndex={i}
-          products={isCatalogueSection(section.type) ? shown : []}
+          products={isCatalogueSection(section.type) ? shown : noProducts}
           productSearch={search}
           productCategory={category}
           productCategories={categories}
@@ -109,9 +142,9 @@ function BuilderPreview({ formData: d, activeSections, mode, showWhatsapp, fontF
           onBuy={explain}
           onGetQuote={explain}
           ctaTarget={ctaTarget}
-              whatsappNumber={siteWhatsapp(sections)}
-              exportLots={siteExportLots(sections)}
-              phoneNumber={sitePhone(sections)}
+          whatsappNumber={siteWa}
+          exportLots={exportLots}
+          phoneNumber={sitePh}
           isPrimaryProducts={i === productsIdx}
           businessId={businessId}
           preview

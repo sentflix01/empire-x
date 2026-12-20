@@ -10,7 +10,7 @@
  * (a tap chooses one, for touch screens). Its buttons are always in the tab
  * order, so it works without a mouse.
  */
-import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { ArrowDown, ArrowUp, GripVertical, PenLine, Plus, Search, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -29,11 +29,18 @@ import { addItemLabel } from '@/lib/sectionText';
 import { startPreviewDrag } from '@/lib/previewSectionDrag';
 import InlineDetailEditor from '@/components/showroom/studio/InlineDetailEditor';
 import { detailFields, findDetailElement, type DetailField } from '@/lib/inlineDetails';
+import type { SelectionStore } from '@/lib/selectionStore';
 
 /** What the preview can ask Studio to do with a section, by its key. */
 export interface PreviewEditing {
   /** The section chosen in the list or the preview (outlined). */
   selectedKey: string | null;
+  /**
+   * The chosen section, as a store each frame listens to (Step 7, typing
+   * speed). When given, it is used in place of selectedKey, so Studio can keep
+   * this object (and the whole preview) unchanged when another section is chosen.
+   */
+  selection?: SelectionStore;
   onSelect: (key: string) => void;
   onEdit: (key: string, opener: HTMLElement | null) => void;
   onMove: (key: string, dir: -1 | 1) => void;
@@ -184,12 +191,17 @@ function AddSectionPicker({ after, label, editing }: { after: string; label: str
   );
 }
 
+/** No store given: the frame reads editing.selectedKey. */
+const NO_SELECTION: SelectionStore = { get: () => null, set: () => {}, subscribe: () => () => {} };
+
 export default function PreviewSectionFrame({ sectionKey, data, index, count, editing, children }: FrameProps) {
   const { t } = useTranslation();
   const { getSection } = useLocalizedSections();
   const [confirming, setConfirming] = useState(false);
   const label = getSection(sectionKey)?.label ?? sectionKey;
-  const selected = editing.selectedKey === sectionKey;
+  const store = editing.selection ?? NO_SELECTION;
+  const chosenInStore = useSyncExternalStore(store.subscribe, () => store.get() === sectionKey, () => store.get() === sectionKey);
+  const selected = editing.selection ? chosenInStore : editing.selectedKey === sectionKey;
   const frameRef = useRef<HTMLDivElement>(null);
   // Dragging by the grip (Step 4 part 2). The arrows stay the keyboard way.
   const [dragNote, setDragNote] = useState('');
@@ -226,7 +238,8 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
   const toolbarRef = useRef<HTMLDivElement>(null);
   const [typing, setTyping] = useState<{ field: InlineField; target: HTMLElement; value: string; fresh?: boolean; fromMenu?: string } | null>(null);
   const canType = Boolean(editing.onFieldChange && data);
-  const fields = canType ? inlineTextFields(sectionKey, data!, Boolean(editing.listText)) : [];
+  const listText = Boolean(editing.listText);
+  const fields = useMemo(() => (canType && data ? inlineTextFields(sectionKey, data, listText) : []), [canType, sectionKey, data, listText]);
   const localFields = getSection(sectionKey)?.fields;
   const labelOf = (key: string) => localFields?.find((f) => f.key === key)?.label ?? key;
 
@@ -268,18 +281,40 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
   // WhatsApp or social link opens a small box (instead of following the link);
   // the ones not on the page as a link get "Add …" or "Change …" chips.
   const canDetails = Boolean(editing.onDetailChange && data);
-  const details = canDetails ? detailFields(sectionKey, data!) : [];
+  const details = useMemo(() => (canDetails && data ? detailFields(sectionKey, data) : []), [canDetails, sectionKey, data]);
   const [detail, setDetail] = useState<{ field: DetailField; anchor: HTMLElement; fromMenu?: string } | null>(null);
   const [detailsOnPage, setDetailsOnPage] = useState('');
   const [detailNote, setDetailNote] = useState('');
   const detailHintId = useId();
+  // Typing speed (Step 7): the page's words and links are looked for again only
+  // when the section's drawing changed (its words, a list, a link) or what is
+  // looked for changed. Choosing another section redraws all 51 frames; this
+  // keeps that from searching every section's page each time.
+  const contentRef = useRef<HTMLDivElement>(null);
+  const pageWatch = useRef<{ observer: MutationObserver | null; changed: boolean; key: unknown[]; dirty: boolean }>({ observer: null, changed: true, key: [], dirty: true });
+  useLayoutEffect(() => {
+    const el = contentRef.current;
+    const w = pageWatch.current;
+    if (!el || typeof MutationObserver === 'undefined') return;
+    w.observer = new MutationObserver(() => { w.changed = true; });
+    w.observer.observe(el, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['href', 'src'] });
+    return () => { w.observer?.disconnect(); w.observer = null; w.changed = true; };
+  }, []);
+  useLayoutEffect(() => {
+    const w = pageWatch.current;
+    const key = [fields, details, canType];
+    const pending = w.observer ? w.observer.takeRecords().length > 0 : true;
+    w.dirty = w.changed || pending || key.some((v, i) => v !== w.key[i]);
+    w.changed = false;
+    w.key = key;
+  });
   // Runs after every render on purpose: the published section redraws its links
   // whenever its words change. It sets state only when the set of links found
   // changes, so it cannot loop.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
     const root = frameRef.current;
-    if (!root) return;
+    if (!root || !pageWatch.current.dirty) return;
     root.querySelectorAll('[data-inline-detail]').forEach((el) => {
       el.removeAttribute('data-inline-detail');
       el.removeAttribute('aria-describedby');
@@ -509,7 +544,7 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
   // by the site's own code, so this finds them rather than changing it).
   useLayoutEffect(() => {
     const root = frameRef.current;
-    if (!root) return;
+    if (!root || !pageWatch.current.dirty) return;
     if (!canType) { root.querySelectorAll('[data-inline-field]').forEach((el) => el.removeAttribute('data-inline-field')); return; }
     markInlineFields(root, fields, toolbarRef.current);
   });
@@ -658,7 +693,8 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
           <Trash2 className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
-      {children}
+      {/* The published section, watched for redraws (display: contents keeps its layout). */}
+      <div ref={contentRef} data-preview-content="" className="contents">{children}</div>
       {editing.onReorder && <p role="status" data-drag-note="" className="sr-only">{dragNote}</p>}
       {showItems && <InlineItemControls items={items} count={listItems.length} active={activeItem} onAction={onItem} words={itemWords} />}
       {showItems && addAt && listField && (

@@ -155,7 +155,7 @@ function SectionHeader({ sec }: { sec: SectionType }) {
 }
 
 /** A section's fields: repeaters as lists, everything else through FieldControl. */
-function SectionFields({ sec, secKey, formData, onChange, hideRepeater = false }: {
+function SectionFieldsInner({ sec, secKey, formData, onChange, hideRepeater = false }: {
   sec: SectionType; secKey: string; formData: Record<string, any>; onChange: (key: string, value: any) => void; hideRepeater?: boolean;
 }) {
   return (
@@ -174,6 +174,15 @@ function SectionFields({ sec, secKey, formData, onChange, hideRepeater = false }
     </>
   );
 }
+
+/**
+ * Redrawn only when one of this section's own values changes (Step 7, typing
+ * speed): a keystroke in one field no longer redraws all the other sections'
+ * fields. The section reads nothing from formData but its fields' keys.
+ */
+const SectionFields = React.memo(SectionFieldsInner, (a, b) =>
+  a.sec === b.sec && a.secKey === b.secKey && a.onChange === b.onChange && a.hideRepeater === b.hideRepeater &&
+  (a.formData === b.formData || a.sec.fields.every(f => a.formData[f.key] === b.formData[f.key])));
 
 /** "Dishes" → "dish", "Classes" → "class", "Services" → "service" for the "Add …" button. */
 export const singular = singularLabel;

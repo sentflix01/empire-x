@@ -8,6 +8,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, within, act, waitFor } from '@testing-library/react';
 import React from 'react';
 import type { PreviewEditing } from '@/components/showroom/studio/PreviewSectionFrame';
+const noSubscribe = () => () => {};
 
 vi.mock('react-i18next', async () => (await import('@/test/utils/i18nMock')).reactI18nextMock);
 vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ user: { id: 'u1', is_demo: false } }) }));
@@ -32,10 +33,13 @@ vi.mock('@/components/showroom/BuilderForm', () => ({
 // The preview as a row of buttons that call what Studio handed it.
 let lastEditing: PreviewEditing | undefined;
 vi.mock('@/components/showroom/BuilderPreview', () => ({
-  default: ({ activeSections, editing }: { activeSections: string[]; editing?: PreviewEditing }) => {
+  default: function MockPreview({ activeSections, editing }: { activeSections: string[]; editing?: PreviewEditing }) {
     lastEditing = editing;
+    // Studio hands the chosen section over in a store (Step 7); the frames listen to it.
+    const store = editing?.selection;
+    const chosen = React.useSyncExternalStore(store?.subscribe ?? noSubscribe, () => store?.get() ?? editing?.selectedKey ?? null);
     return (
-      <div data-testid="preview" data-selected={editing?.selectedKey ?? ''}>
+      <div data-testid="preview" data-selected={chosen ?? ''}>
         <output data-testid="order">{activeSections.join(',')}</output>
         {editing && activeSections.map((k) => (
           <span key={k} data-preview-section={k}>
