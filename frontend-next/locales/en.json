@@ -3290,6 +3290,8 @@
       "confirmBody": "It leaves your page. Undo brings it back.",
       "confirmAction": "Delete item",
       "moved": "{{name}} moved to place {{n}} of {{count}}.",
+      "grip": "Drag to move {{name}}",
+      "dragCancelled": "{{name}} stays in place {{n}}.",
       "copied": "{{name}} copied. The copy is right after it.",
       "removed": "{{name}} deleted. Undo brings it back.",
       "added": "A new item was added at the end. Fill it in on the form."

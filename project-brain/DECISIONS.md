@@ -2998,6 +2998,40 @@ items in the open list until confirmed.
 - **Not checked:** a real phone (the 4× slowed CPU stands in for one), and Safari's engine (the Studio specs run in
   the `chromium` project only, like the other CI journeys).
 
+### 2026-12-20 — Studio: drag list items on the Live preview (Step 8)
+
+- **Status:** Accepted (owner, 20 Dec 2026: "Start Step 8", with the recommended option 1). Part 1 done (20 Dec
+  2026); parts 2 (phones) and 3 (browser test, docs, checks) to follow.
+- **Decision owner:** Project owner
+- **Context:** Step 3 gave each list item on the page a toolbar with Move earlier and Move later. Moving an item
+  from first to last place in a list of 12 takes 11 clicks. Website builders let owners drag the item instead
+  (Wix, Squarespace and Shopify's theme editor all show a grip handle and a drop line). WCAG 2.2 SC 2.5.7
+  (Dragging Movements, AA) requires a way to do the same without dragging; the Step 3 buttons are that way and stay.
+- **Decision (part 1, computers and tablets), behind the new flag `studio_item_drag` (on):**
+  1. When a list has two or more items, each item toolbar starts with a grip (`data-item-grip`, a "Drag to move …"
+     tooltip). It is hidden from screen readers, which use the move buttons.
+  2. Pressing the grip and moving the pointer dims the item and shows a drop line before or after the nearest item:
+     between items in a row (a vertical line) or between rows (a horizontal line), so grids and columns both work.
+     Near the top or bottom of the preview it scrolls, like the section drag of Step 4.
+  3. Letting go saves the new order as one Undo step and says "… moved to place 3 of 5." in the toolbar's status
+     line; a drop in the same place changes nothing. Esc cancels ("… stays in place 3."). Only the main mouse
+     button starts a drag.
+  4. On the phone layout the grip is not shown yet (part 2 adds a short press, so scrolling keeps working).
+  Code: `lib/previewItemDrag.ts` (where the drop goes, the move, the drag itself), `InlineItemControls` (the
+  grip), `PreviewSectionFrame` (saving and the status line), `ShowroomCreate` (the flag).
+- **Options rejected:** a drag library such as dnd-kit (another dependency for one gesture; the section drag of
+  Step 4 already works without one); dragging the whole item instead of a grip (it would clash with clicking words
+  and photos to edit them); dropping the move buttons (needed for WCAG 2.5.7 and the keyboard).
+- **Part 1 checks:** unit tests `test/showroom/itemDrag.test.tsx` (drop positions in a column and a grid, the
+  move, the grip and the flag, drop, drop in place, Esc, right button), all 3446 frontend unit tests, lint, type
+  check, backend type check and flag tests, the production build and CSS check. In Chromium on the production
+  build (Starter, Fashion & Clothing): the items grid (two cards a row) and the FAQ column at 1440, 1024, 900 and
+  768 px wide: the drop line shows between the right items, a drop saves the new order and says so, one Undo puts
+  it back, Esc leaves the item in place and says so, no text gets selected while dragging, and every item toolbar
+  with its grip stays inside the screen.
+- **Cost:** free; no backend or database change apart from the flag.
+- **To reverse:** turn `studio_item_drag` off (or `FF_STUDIO_ITEM_DRAG=false`); the move buttons are unchanged.
+
 ### 2026-12-18 — The app copes with a busy API; the proxy secret must be set
 
 - **Status:** Accepted (owner, 18 Dec 2026: "fix all this") for items 1–3. Item 4 is an owner step. Item 5 is

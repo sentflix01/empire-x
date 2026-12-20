@@ -206,6 +206,8 @@ function ShowroomCreate({
   const inlineListItemsOn = useFeatureFlag("studio-inline-list-items", true);
   // Step 4 (DECISIONS 2026-12-18): drag sections to a new place by a grip.
   const sectionDragOn = useFeatureFlag("studio-section-drag", true);
+  // Drag a list item on the page by its grip (owner, 20 Dec 2026: "Start Step 8").
+  const itemDragOn = useFeatureFlag("studio-item-drag", true);
   // Step 5 (DECISIONS 2026-12-18): "Add …" for a section's empty words, typed on the page.
   const addMissingWordsOn = useFeatureFlag("studio-add-missing-words", true);
   // Step 5 part 2: phone, WhatsApp, email, social and video links changed on the page.
@@ -824,7 +826,9 @@ function ShowroomCreate({
     lockedLists,
     // Phones drag in the Sections list only; the preview keeps its arrows (Step 4, choice 2).
     onReorder: sectionDragOn && layout !== "phone" ? (k, b) => previewEditRef.current.onReorder(k, b) : undefined,
-  } : undefined, [previewEditingOn, inlineTextOn, inlinePhotosOn, inlineItemsOn, inlineListItemsOn, sectionDragOn, addMissingWordsOn, inlineDetailsOn, wordsMenuOn, layout, lockedLists, selectionStore, activeSections]);
+    // Part 1: computers and tablets; phones come in part 2.
+    itemDrag: itemDragOn && inlineListItemsOn && layout !== "phone",
+  } : undefined, [previewEditingOn, inlineTextOn, inlinePhotosOn, inlineItemsOn, inlineListItemsOn, sectionDragOn, itemDragOn, addMissingWordsOn, inlineDetailsOn, wordsMenuOn, layout, lockedLists, selectionStore, activeSections]);
   /** Choosing a row in the Sections list shows that section in the preview. */
   const selectFromList = (key: string) => { setSelectedSection(key); scrollPreviewTo(key); };
   const formIsHidden = previewEditingOn && formHidden && layout !== "phone";
