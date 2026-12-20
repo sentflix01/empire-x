@@ -2,6 +2,8 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Translation" / "Certified translation" was the same photo as Immigration's "Document translation": now a hand on a stamped document while another writes, with the text out of focus (batch 51).
+  "Translation": {"Certified translation": "id:xYnominUM0I"},
   # "Scholarship Info" / "Application review" was the same photo as Vehicle Import's "Customs and registration help": now a hand with a pen over a stack of papers (batch 50).
   "Scholarship Info": {"Application review": "id:LRl6wddcK10"},
   # "Medical Clinic" / "Blood pressure and sugar check" was the same photo as Public Health's "Screening day": now a gloved hand starting a blood pressure monitor beside a patient's arm (batch 48).
@@ -229,16 +231,20 @@ A = {
   "Spice Shop": {"Mitmita (250 g)": "id:Nzxqc-Vb6zw", "Shiro powder (1 kg)": "id:3o3pZBSn-IU"},
   # Sports Academy "Taekwondo" moved to a Flickr photo in batch 16 (picks_commons.py); record kept in added_photos.json.
   # "Sports Academy": {"Taekwondo": "id:HN_4K2diUWs"},
-  "Sports Equipment": {"Bike service": "id:d284XSho6gU", "Football jersey": "id:nU2xyrpa0tg"},
+  # "Sports Equipment" / "Running shoes" was the same photo as Fitness Wear's "Running shoes": now a pair of mud-caked grey trail running shoes on asphalt, no visible logo (batch 52).
+  "Sports Equipment": {"Bike service": "id:d284XSho6gU", "Football jersey": "id:nU2xyrpa0tg", "Running shoes": "id:A2dnBl9LafE"},
   # "Street Food Aggregator" / "Fresh juice" was the same photo as Lounge & Café's "Fresh juice": now a glass of orange juice with cut oranges on a wooden table (batch 45).
   "Street Food Aggregator": {"Kolo": "id:g__QWsAjhg8", "Ertib": "id:-GOmnu8Ca_0", "Fresh juice": "id:TmOGarNOGFs"},
   "Supermarket & Grocery": {"Cooking oil 3 L": "id:IImMljDvM80", "Fresh milk 1 L": "id:7PtZqfr-C10", "Teff flour 5 kg": "id:Cw9_TQKGHwo"},
-  "Tej & Traditional": {"Shiro": "id:Fq-5Sd64p0Q"},
+  # "Tej & Traditional" / "Tibs" was the same photo as Ethiopian Restaurant's "Beef tibs": now sauteed beef with onion and green pepper on a white plate (batch 51).
+  # "Tej & Traditional" / "Shiro" was the same photo as Ethiopian Restaurant's "Shiro": now a thick orange-brown stew in a clay bowl (batch 51).
+  "Tej & Traditional": {"Shiro": "id:fK_HVGbF84A", "Tibs": "id:fIJdNHDnM3c"},
   "Test Prep Center": {"SAT preparation": "id:qyn--WWcpfI"},
   "Textile & Fabric": {"Habesha kemis fabric": "id:AD8-6XKSydk"},
   "Thrift Store": {"Denim jacket (pre-loved)": "id:_BDBEP0ePQc"},
   "Tile & Flooring": {"Tile fitting": "id:8RXUZg5h_QA"},
-  "Tourist Car Rental": {"Airport transfer": "id:XDw-MK_Kp6Q", "Minibus with driver": "id:cyLCf_8mnKE"},
+  # "Tourist Car Rental" / "Airport transfer" was the same photo as Bed & Breakfast's "Airport pickup": now a traveller seen from behind pulling a suitcase past parked cars (batch 52).
+  "Tourist Car Rental": {"Airport transfer": "id:kVH6iGOY7TA", "Minibus with driver": "id:cyLCf_8mnKE"},
   "Tourist Info": {"Guide booking": "id:Ra-R3rpRhVg"},
   "Toys & Children": {"Picture book": "id:uCUpEmcgxzw"},
   # "Travel Insurance" / "Medical cover" was the same photo as Safety Training's "First aid course": now a hand sorting tablets in a pill organiser (batch 40).
