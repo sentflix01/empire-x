@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { scrubText } from '../lib/redact';
 import type { Request, Response } from 'express';
 import pool from '../db/pool';
 import { requireAuth, requireAdmin, optionalAuth } from '../middleware/auth';
@@ -209,8 +210,10 @@ router.post('/errors/:id/to-ticket', requireAuth, requireAdmin, async (req: Requ
 // Anyone can call this, so every field is bounded and a browser can never
 // raise a 'critical' event (that level pages the on-call admin).
 const CLIENT_REPORT_LEVELS = new Set(['error', 'warn', 'info']);
+// Scrubbed of emails, phone numbers, tokens and URL secrets (audit NB-340):
+// the browser scrubs too, but anyone can call this endpoint.
 const text = (v: unknown, max: number): string | null =>
-  typeof v === 'string' && v.trim() ? v.slice(0, max) : null;
+  typeof v === 'string' && v.trim() ? scrubText(v.slice(0, max)) : null;
 
 router.post('/errors/report', optionalAuth, async (req: Request, res: Response) => {
   res.status(202).json({ received: true });
@@ -228,9 +231,10 @@ router.post('/errors/report', optionalAuth, async (req: Request, res: Response) 
     name: text(body.name, 100) ?? 'ClientError',
     stack: text(body.stack, 5000) ?? undefined,
   });
-  const context = typeof body.context === 'object' && body.context !== null && !Array.isArray(body.context)
-    ? body.context as Record<string, unknown>
-    : {};
+  let context: Record<string, unknown> = {};
+  if (typeof body.context === 'object' && body.context !== null && !Array.isArray(body.context)) {
+    try { context = JSON.parse(scrubText(JSON.stringify(body.context))) as Record<string, unknown>; } catch { context = {}; }
+  }
   captureError(err, {
     req: req as Request,
     level,

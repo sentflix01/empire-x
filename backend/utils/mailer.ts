@@ -21,9 +21,17 @@ export interface OrderLike {
 
 // ── Resend ────────────────────────────────────────────────────────────────────
 
+/**
+ * Email is often sent inside a request (sign-in codes, resets), so a slow
+ * provider must not hold that request open (audit NB-312): Resend gets 10 s,
+ * SMTP 10 s to connect and 20 s of silence.
+ */
+const RESEND_TIMEOUT_MS = 10_000;
+
 async function sendViaResend(to: string, subject: string, html: string): Promise<void> {
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
+    signal: AbortSignal.timeout(RESEND_TIMEOUT_MS),
     headers: {
       Authorization: `Bearer ${process.env.RESEND_API_KEY as string}`,
       'Content-Type': 'application/json',
@@ -43,13 +51,30 @@ async function sendViaResend(to: string, subject: string, html: string): Promise
 
 // ── SMTP ──────────────────────────────────────────────────────────────────────
 
-async function sendViaSMTP(to: string, subject: string, html: string): Promise<void> {
+// One pooled transport, reused (audit NB-312: a new connection was opened for
+// every message). Rebuilt only if the SMTP settings change.
+let smtpTransport: { key: string; transporter: ReturnType<typeof nodemailer.createTransport> } | null = null;
+function getSmtpTransport(): ReturnType<typeof nodemailer.createTransport> {
+  const key = [process.env.SMTP_HOST, process.env.SMTP_PORT, process.env.SMTP_SECURE, process.env.SMTP_USER].join('|');
+  if (smtpTransport?.key === key) return smtpTransport.transporter;
+  smtpTransport?.transporter.close?.();
   const transporter = nodemailer.createTransport({
     host: process.env.SMTP_HOST,
     port: parseInt(process.env.SMTP_PORT ?? '587', 10),
     secure: process.env.SMTP_SECURE === 'true',
     auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+    pool: true,
+    maxConnections: 3,
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 20_000,
   });
+  smtpTransport = { key, transporter };
+  return transporter;
+}
+
+async function sendViaSMTP(to: string, subject: string, html: string): Promise<void> {
+  const transporter = getSmtpTransport();
   await transporter.sendMail({
     from: process.env.EMAIL_FROM ?? 'Nodbusiness <noreply@nodbusiness.app>',
     to,
@@ -87,7 +112,7 @@ async function sendEmail(to: string, rawSubject: string, html: string): Promise<
       return await sendViaResend(to, subject, html);
     } catch (resendErr) {
       if (!smtpSettings().every(Boolean)) throw resendErr;
-      logger.warn({ err: (resendErr as Error).message, to }, 'Resend failed — falling back to SMTP');
+      logger.warn({ err: (resendErr as Error).message }, 'Resend failed — falling back to SMTP');
       return sendViaSMTP(to, subject, html);
     }
   }

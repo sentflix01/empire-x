@@ -10,6 +10,8 @@ Developer Operations hub: devops_items board CRUD (column-allowlisted), error_ev
 
 ## 3. What does it do?
 
+The public `POST /errors/report` scrubs every text field and the context with `scrubText` before storing (audit NB-340, Dec 2026), because anyone can call it.
+
 
 ### Endpoints (18)
 
@@ -25,7 +27,7 @@ Developer Operations hub: devops_items board CRUD (column-allowlisted), error_ev
 | `PUT` | `/api/devops/errors/:id/resolve` | admin | 136 |
 | `PATCH` | `/api/devops/errors/resolve-all` | admin | 138 |
 | `POST` | `/api/devops/errors/:id/to-ticket` | admin | 154 |
-| `POST` | `/api/devops/errors/report` | optional | 193 |
+| `POST` | `/api/devops/errors/report` | optional | 218 |
 | `GET` | `/api/devops/versions` | admin | 209 |
 | `PUT` | `/api/devops/versions` | admin | 216 |
 | `PUT` | `/api/devops/versions/:version` | admin | 229 |

@@ -14,6 +14,8 @@ Newly introduced as part of recent development; see source and git history for t
 
 ## 3. What does it do?
 
+`scrubText(text)` (audit NB-340, Dec 2026) removes personal data from free text before it leaves the browser: URL secrets (through `redactUrl`), JWTs, `Bearer`/`Basic` tokens, email addresses (`[email]`) and runs of 9 or more digits such as phone or card numbers (`[number]`). `GlobalErrorReporter` uses it for the message, stack and context of every report. The backend has the same function and scrubs again.
+
 Extracted facts (auto):
 - Lines: ~76
 

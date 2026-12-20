@@ -5279,7 +5279,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/devops.ts:14"
+        "x-source": "backend/routes/devops.ts:15"
       },
       "post": {
         "operationId": "post_devops",
@@ -5310,7 +5310,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/devops.ts:37"
+        "x-source": "backend/routes/devops.ts:38"
       }
     },
     "/api/devops/stats": {
@@ -5340,7 +5340,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/devops.ts:22"
+        "x-source": "backend/routes/devops.ts:23"
       }
     },
     "/api/devops/{id}": {
@@ -5386,7 +5386,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/devops.ts:54"
+        "x-source": "backend/routes/devops.ts:55"
       },
       "delete": {
         "operationId": "delete_devops_id",
@@ -5427,7 +5427,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/devops.ts:73"
+        "x-source": "backend/routes/devops.ts:74"
       }
     },
     "/api/devops/errors": {
@@ -5457,7 +5457,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/devops.ts:90"
+        "x-source": "backend/routes/devops.ts:91"
       }
     },
     "/api/devops/errors/stats": {
@@ -5487,7 +5487,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/devops.ts:118"
+        "x-source": "backend/routes/devops.ts:119"
       }
     },
     "/api/devops/errors/{id}/resolve": {
@@ -5533,7 +5533,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/devops.ts:151"
+        "x-source": "backend/routes/devops.ts:152"
       },
       "put": {
         "operationId": "put_devops_errors_id_resolve",
@@ -5577,7 +5577,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/devops.ts:152"
+        "x-source": "backend/routes/devops.ts:153"
       }
     },
     "/api/devops/errors/resolve-all": {
@@ -5610,7 +5610,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/devops.ts:154"
+        "x-source": "backend/routes/devops.ts:155"
       }
     },
     "/api/devops/errors/{id}/to-ticket": {
@@ -5656,7 +5656,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/devops.ts:170"
+        "x-source": "backend/routes/devops.ts:171"
       }
     },
     "/api/devops/errors/report": {
@@ -5684,7 +5684,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/devops.ts:215"
+        "x-source": "backend/routes/devops.ts:218"
       }
     },
     "/api/devops/versions": {
@@ -5714,7 +5714,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/devops.ts:247"
+        "x-source": "backend/routes/devops.ts:251"
       },
       "put": {
         "operationId": "put_devops_versions",
@@ -5745,7 +5745,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/devops.ts:254"
+        "x-source": "backend/routes/devops.ts:258"
       }
     },
     "/api/devops/versions/{version}": {
@@ -5791,7 +5791,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/devops.ts:267"
+        "x-source": "backend/routes/devops.ts:271"
       }
     },
     "/api/devops/health-summary": {
@@ -5821,7 +5821,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/devops.ts:290"
+        "x-source": "backend/routes/devops.ts:294"
       }
     },
     "/api/devops/telemetry": {
@@ -5851,7 +5851,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/devops.ts:309"
+        "x-source": "backend/routes/devops.ts:313"
       }
     },
     "/api/devops/copilot": {
@@ -5884,7 +5884,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/devops.ts:448"
+        "x-source": "backend/routes/devops.ts:452"
       }
     },
     "/api/devops/scorecard": {
@@ -5914,7 +5914,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/devops.ts:471"
+        "x-source": "backend/routes/devops.ts:475"
       }
     },
     "/api/direct-orders/checkout-info": {
@@ -16896,7 +16896,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/subscriptions.ts:87"
+        "x-source": "backend/routes/subscriptions.ts:88"
       }
     },
     "/api/subscriptions/my": {
@@ -16923,7 +16923,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/subscriptions.ts:123"
+        "x-source": "backend/routes/subscriptions.ts:124"
       }
     },
     "/api/subscriptions/create": {
@@ -16953,7 +16953,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/subscriptions.ts:158"
+        "x-source": "backend/routes/subscriptions.ts:159"
       }
     },
     "/api/subscriptions/cancel": {
@@ -16983,7 +16983,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/subscriptions.ts:258"
+        "x-source": "backend/routes/subscriptions.ts:263"
       }
     },
     "/api/subscriptions/webhook": {
@@ -17006,7 +17006,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/subscriptions.ts:302"
+        "x-source": "backend/routes/subscriptions.ts:307"
       }
     },
     "/api/subscriptions/quote": {

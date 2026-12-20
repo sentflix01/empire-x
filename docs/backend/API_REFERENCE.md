@@ -319,25 +319,25 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/devops/` | 👑 admin | routes/devops.ts:14 |
-| `GET` | `/api/devops/stats` | 👑 admin | routes/devops.ts:22 |
-| `POST` | `/api/devops/` | 👑 admin | routes/devops.ts:37 |
-| `PUT` | `/api/devops/:id` | 👑 admin | routes/devops.ts:54 |
-| `DELETE` | `/api/devops/:id` | 👑 admin | routes/devops.ts:73 |
-| `GET` | `/api/devops/errors` | 👑 admin | routes/devops.ts:90 |
-| `GET` | `/api/devops/errors/stats` | 👑 admin | routes/devops.ts:118 |
-| `PATCH` | `/api/devops/errors/:id/resolve` | 👑 admin | routes/devops.ts:151 |
-| `PUT` | `/api/devops/errors/:id/resolve` | 👑 admin | routes/devops.ts:152 |
-| `PATCH` | `/api/devops/errors/resolve-all` | 👑 admin | routes/devops.ts:154 |
-| `POST` | `/api/devops/errors/:id/to-ticket` | 👑 admin | routes/devops.ts:170 |
-| `POST` | `/api/devops/errors/report` | ⚪ optional | routes/devops.ts:215 |
-| `GET` | `/api/devops/versions` | 👑 admin | routes/devops.ts:247 |
-| `PUT` | `/api/devops/versions` | 👑 admin | routes/devops.ts:254 |
-| `PUT` | `/api/devops/versions/:version` | 👑 admin | routes/devops.ts:267 |
-| `GET` | `/api/devops/health-summary` | 👑 admin | routes/devops.ts:290 |
-| `GET` | `/api/devops/telemetry` | 👑 admin | routes/devops.ts:309 |
-| `POST` | `/api/devops/copilot` | 👑 admin | routes/devops.ts:448 |
-| `GET` | `/api/devops/scorecard` | 👑 admin | routes/devops.ts:471 |
+| `GET` | `/api/devops/` | 👑 admin | routes/devops.ts:15 |
+| `GET` | `/api/devops/stats` | 👑 admin | routes/devops.ts:23 |
+| `POST` | `/api/devops/` | 👑 admin | routes/devops.ts:38 |
+| `PUT` | `/api/devops/:id` | 👑 admin | routes/devops.ts:55 |
+| `DELETE` | `/api/devops/:id` | 👑 admin | routes/devops.ts:74 |
+| `GET` | `/api/devops/errors` | 👑 admin | routes/devops.ts:91 |
+| `GET` | `/api/devops/errors/stats` | 👑 admin | routes/devops.ts:119 |
+| `PATCH` | `/api/devops/errors/:id/resolve` | 👑 admin | routes/devops.ts:152 |
+| `PUT` | `/api/devops/errors/:id/resolve` | 👑 admin | routes/devops.ts:153 |
+| `PATCH` | `/api/devops/errors/resolve-all` | 👑 admin | routes/devops.ts:155 |
+| `POST` | `/api/devops/errors/:id/to-ticket` | 👑 admin | routes/devops.ts:171 |
+| `POST` | `/api/devops/errors/report` | ⚪ optional | routes/devops.ts:218 |
+| `GET` | `/api/devops/versions` | 👑 admin | routes/devops.ts:251 |
+| `PUT` | `/api/devops/versions` | 👑 admin | routes/devops.ts:258 |
+| `PUT` | `/api/devops/versions/:version` | 👑 admin | routes/devops.ts:271 |
+| `GET` | `/api/devops/health-summary` | 👑 admin | routes/devops.ts:294 |
+| `GET` | `/api/devops/telemetry` | 👑 admin | routes/devops.ts:313 |
+| `POST` | `/api/devops/copilot` | 👑 admin | routes/devops.ts:452 |
+| `GET` | `/api/devops/scorecard` | 👑 admin | routes/devops.ts:475 |
 
 ## directOrders — Buy by paying the seller directly (guest or signed in).
 
@@ -851,11 +851,11 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/subscriptions/plans` | 🌐 public | routes/subscriptions.ts:87 |
-| `GET` | `/api/subscriptions/my` | 🔒 auth | routes/subscriptions.ts:123 |
-| `POST` | `/api/subscriptions/create` | 🔒 auth | routes/subscriptions.ts:158 |
-| `POST` | `/api/subscriptions/cancel` | 🔒 auth | routes/subscriptions.ts:258 |
-| `POST` | `/api/subscriptions/webhook` | 🌐 public | routes/subscriptions.ts:302 |
+| `GET` | `/api/subscriptions/plans` | 🌐 public | routes/subscriptions.ts:88 |
+| `GET` | `/api/subscriptions/my` | 🔒 auth | routes/subscriptions.ts:124 |
+| `POST` | `/api/subscriptions/create` | 🔒 auth | routes/subscriptions.ts:159 |
+| `POST` | `/api/subscriptions/cancel` | 🔒 auth | routes/subscriptions.ts:263 |
+| `POST` | `/api/subscriptions/webhook` | 🌐 public | routes/subscriptions.ts:307 |
 
 ## subscriptionsEtb — Prepaid ETB subscriptions through Chapa (Phase 1).
 

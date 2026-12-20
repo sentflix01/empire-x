@@ -1709,6 +1709,30 @@ Audit 2026-12-18, Medium batch 4:
 
 ---
 
+## Billing, error reports, stories and email
+
+Audit 2026-12-18, Medium batch 7:
+
+- **Stripe plans** (NB-570): `customer.subscription.updated` moves the paid
+  period on only for `active` or `trialing`. A failed renewal (`past_due`,
+  `unpaid`) and any status the server does not know (`paused`, `incomplete`)
+  keep the period that was paid for and read as `past_due`.
+  `customer.subscription.deleted` ends the period at Stripe's `ended_at`.
+- **Duplicate checkout** (NB-571): `POST /api/subscriptions/create` reuses the
+  business's stored Stripe customer. A second subscription that completes while
+  the business already pays is cancelled and refunded (reason `duplicate`) and
+  audit-logged as `subscription.duplicate_cancelled`; the first is kept.
+- **Error reports** (NB-340): `POST /api/devops/errors/report` scrubs emails,
+  9+ digit numbers, JWTs, `Bearer`/`Basic` tokens and URL secrets from
+  `message`, `name`, `stack`, `path` and `context` before storing. The browser
+  reports uncaught errors and rejections only (not `console.error`), at most
+  10 a page, already scrubbed.
+- **Stories** (NB-305): an expired story's photo or video is deleted with it.
+- **Email** (NB-312): a Resend call is aborted after 10 s; SMTP uses one pooled
+  transport with 10 s connect and 20 s socket timeouts.
+
+---
+
 ## Money safety: confirm it is you, admin order changes, cash on delivery
 
 Audit 2026-12-18, Medium batch 6:

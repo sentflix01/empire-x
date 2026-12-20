@@ -3223,9 +3223,41 @@ items in the open list until confirmed.
 - **Related documentation:** `docs/backend/API.md` (Sign-in and integration safety),
   `docs/Production/backend/routes/telegram.md`, `docs/operations/ENVIRONMENT_VARIABLES.md`.
 
+### 2026-12-20 — Stripe plans: a failed renewal ends access with the paid period; duplicate checkouts are refunded; browser errors are scrubbed (NB-570, NB-571, NB-340)
+
+- **Status:** Proposed (owner to confirm). Counsel to confirm the refund and billing wording before the production clone launches.
+- **Context:** Stripe moves a subscription's period on when it tries to renew, paid or not, and the webhook copied that
+  period, so a business whose card failed kept Premium for a month free while Stripe retried. Unknown statuses were not
+  handled, `customer.subscription.deleted` did not end the period, and two checkouts in two tabs created two paid
+  subscriptions. Separately, the browser error reporter forwarded every `console.error` and sent messages unscrubbed.
+- **Sources (checked 20 Dec 2026):** Stripe docs — subscription object `status` (past_due while retrying; canceled or
+  unpaid after retries, depending on settings; `paused`); "How subscriptions work" (failed renewal → past_due; failed
+  payment settings decide the end state); Smart Retries (custom retry schedule; after recovery fails: cancel, mark
+  unpaid, leave past due or pause). OWASP Logging Cheat Sheet (do not log personal data or tokens).
+- **Decision (in code, easy to reverse):**
+  1. Only `active` or `trialing` moves the paid period on. `past_due`, `unpaid` and any status the code does not know
+     keep the paid period and read as `past_due`. There is no extra grace in code: access ends with the paid period, then
+     the existing 24-hour public grace and Day-10 lifecycle apply. A renewal that succeeds on a retry extends the period
+     as before (`invoice.paid`).
+  2. `customer.subscription.deleted` ends the period at Stripe's `ended_at`, never later than the stored end.
+  3. A second subscription that completes while the business already pays is cancelled at once and its payment refunded
+     in full (reason `duplicate`); the first is kept and the event is audit-logged. Checkout reuses the stored customer.
+  4. The browser reports only uncaught errors and unhandled rejections, at most 10 a page, scrubbed; the server scrubs
+     again because anyone can call the endpoint.
+- **Rejected:** a code-side grace period while past_due (gives paid features away during retries; Stripe's retry window
+  already is the grace); keeping both subscriptions and refunding by hand (the buyer is charged twice until someone
+  notices); crediting the duplicate as an extra month (not what the buyer chose); keeping `console.error` reports
+  (carried request bodies and form values).
+- **Owner step (Stripe dashboard, not code):** Billing → Subscriptions and emails → Manage failed payments: set a retry
+  schedule of 7 days or less and "Cancel the subscription" after all retries fail, in test and live mode.
+- **How to reverse:** in `backend/routes/subscriptions.ts`, pass `true` for `$6` in the `customer.subscription.updated`
+  update (period always moves on); remove the duplicate check in `checkout.session.completed`; restore the
+  `console.error` wrapper in `frontend-next/components/GlobalErrorReporter.tsx`. Tests in
+  `backend/test/db/auditMediumBatch7.db.test.js` record the current rules.
+
 ### 2026-12-20 — Confirm it is you before money moves; admin order rules; cash-on-delivery holds (NB-315, NB-575, NB-552, NB-551)
 
-- **Status:** Proposed (owner to confirm). Counsel to confirm before the production clone launches.
+- **Status:** Accepted (owner, 20 Dec 2026: "Accept and continue"). Counsel to confirm before the production clone launches.
 - **Decision owner:** Project owner
 - **Context:**
   - A signed-in session alone could withdraw wallet money (NB-315) or change the account buyers pay a seller

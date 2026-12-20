@@ -177,7 +177,9 @@ describe('subscription billing periods in the webhook (F-C2)', () => {
     });
 
     const [update] = callsMatching('UPDATE business_subscriptions SET');
-    expect(update[0]).toContain('current_period_end   = GREATEST(COALESCE($4, current_period_end), current_period_end)');
+    // Only a paid (active/trialing) update moves the period on (audit NB-570).
+    expect(update[0]).toContain('current_period_end   = CASE WHEN $6 THEN GREATEST(COALESCE($4, current_period_end), current_period_end) ELSE current_period_end END');
+    expect(update[1][5]).toBe(true);
     const [status, cancel, start, end, subId] = update[1] as [string, boolean, Date, Date, string];
     expect([status, cancel, subId]).toEqual(['active', false, 'sub_1']);
     expect(start.toISOString()).toBe('2026-11-15T00:00:00.000Z');

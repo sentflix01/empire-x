@@ -1,9 +1,20 @@
 # Project Brain Changelog
 
+## 2026-12-20 — Billing, privacy and reliability (audit Medium batch 7)
+
+- Stripe plans: a failed renewal no longer extends the paid period, unknown statuses count as unpaid, and a cancelled
+  plan ends when Stripe ended it (NB-570). A duplicate paid checkout is cancelled and refunded; checkout reuses the stored
+  customer (NB-571). DECISIONS 2026-12-20 (billing), Proposed.
+- Expired stories take their photo or video with them (NB-305); the privacy policy retention row is updated.
+- Browser error reports are scrubbed of emails, phone numbers and tokens on both sides, capped at 10 a page, and no
+  longer include `console.error` output (NB-340).
+- Email sending cannot hang: Resend 10 s timeout, pooled SMTP with timeouts (NB-312).
+- Batch 6 decision (money safety) recorded as Accepted.
+
 ## 2026-12-20 — Money safety (audit Medium batch 6)
 
 - Withdrawals and payment-account changes need a fresh "confirm it is you" (password, authenticator code, or an
-  emailed code), are limited and checked, and the owner is emailed (NB-315, NB-575; DECISIONS 2026-12-20, Proposed).
+  emailed code), are limited and checked, and the owner is emailed (NB-315, NB-575; DECISIONS 2026-12-20, Accepted).
 - Admin changes to someone else's order follow a short list of allowed moves, need a reason and are audit-logged (NB-552).
 - Cash-on-delivery orders are capped per buyer and product and expire after 7 days, giving the stock back (NB-551).
 - Batch 5 decision (lockout and Telegram linking) recorded as Accepted.

@@ -6,12 +6,21 @@
  * Feed. Uses the axios client (NOT raw fetch) so the API URL, CORS, and
  * credentials are guaranteed to match every other API call in the app.
  *
- * Interceptors are installed at MODULE SCOPE — before React renders — so
- * hydration errors are caught. Early errors are buffered and flushed when
- * the component mounts.
+ * Listeners are installed at MODULE SCOPE — before React renders. Early
+ * errors are buffered and flushed when the component mounts.
+ *
+ * Privacy (audit NB-340): console.error is no longer patched (it carried
+ * whatever any code logged, objects included). Only uncaught errors,
+ * unhandled rejections and the error boundaries report. Every message, stack
+ * and path is scrubbed with lib/redact.ts (emails, phone and account numbers,
+ * tokens, URL secrets), and a page load sends at most 10 reports.
  */
 import { useEffect } from 'react';
 import client from '@/lib/api/client';
+import { redactUrl, scrubText } from '@/lib/redact';
+
+const MAX_REPORTS_PER_PAGE = 10;
+let sentCount = 0;
 
 interface ErrorPayload {
   message: string;
@@ -61,19 +70,20 @@ let mounted = false;
 
 // ── Send via axios client (guaranteed same baseURL + CORS as login) ─────────
 function send(payload: ErrorPayload) {
-  if (!mounted) { buffer.push(payload); return; }
+  if (!mounted) { if (buffer.length < MAX_REPORTS_PER_PAGE) buffer.push(payload); return; }
+  if (sentCount >= MAX_REPORTS_PER_PAGE) return;
+  sentCount += 1;
+  let context: Record<string, unknown>;
+  try { context = JSON.parse(scrubText(JSON.stringify(payload.context ?? {}))) as Record<string, unknown>; } catch { context = {}; }
   client.post('/api/devops/errors/report', {
-    message: payload.message.slice(0, 1000),
+    message: scrubText(payload.message.slice(0, 1000)),
     name:    payload.name    || 'ClientError',
-    stack:   payload.stack?.slice(0, 3000) || null,
-    path:    payload.path    || (typeof window !== 'undefined' ? window.location.pathname : ''),
-    context: payload.context || {},
+    stack:   payload.stack ? scrubText(payload.stack.slice(0, 3000)) : null,
+    path:    redactUrl(payload.path || (typeof window !== 'undefined' ? window.location.pathname : '')),
+    context,
   }).catch((e: unknown) => {
-    // Surface capture failures in console so they're never fully invisible
-    if (typeof console !== 'undefined') {
-      const orig = (console.error as { _orig?: typeof console.error })._orig ?? console.error;
-      orig('[DevOps] Error report failed:', e);
-    }
+    // Surface capture failures in the console so they're never fully invisible.
+    if (typeof console !== 'undefined') console.warn('[DevOps] Error report failed:', (e as { error?: string })?.error ?? e);
   });
 }
 
@@ -90,15 +100,6 @@ function shouldReport(msg: string): boolean {
   return true;
 }
 
-function extractMsg(args: unknown[]): string {
-  return args.map(a => {
-    if (typeof a === 'string') return a;
-    if (a instanceof Error) return a.message;
-    if (typeof a === 'object' && a !== null) { try { return JSON.stringify(a).slice(0, 200); } catch { return '[obj]'; } }
-    return String(a);
-  }).join(' ');
-}
-
 function capture(payload: ErrorPayload) {
   if (Date.now() < quietUntil) return;
   if (!shouldReport(payload.message)) return;
@@ -107,18 +108,6 @@ function capture(payload: ErrorPayload) {
 
 // ── Module-scope interceptors — active from the instant this file loads ──────
 if (typeof window !== 'undefined') {
-  const orig = console.error;
-  (console.error as { _orig?: typeof console.error })._orig = orig;
-  console.error = (...args: unknown[]) => {
-    orig(...args);
-    capture({
-      message: extractMsg(args).slice(0, 500),
-      name: 'ConsoleError',
-      stack: (args.find(a => a instanceof Error) as Error)?.stack ?? null,
-      context: { source: 'console.error' },
-    });
-  };
-
   window.addEventListener('error', (e) => {
     capture({
       message: e.message || 'Unknown error',

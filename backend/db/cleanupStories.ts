@@ -4,6 +4,9 @@
  * Called once from index.ts on server start.
  */
 import pool from './pool';
+import { deleteStoredFiles } from '../lib/storedFiles';
+import { heldSql } from '../lib/moderationRetention';
+import logger from '../lib/logger';
 
 function isNeonQuotaError(err: unknown): boolean {
   if (!err) return false;
@@ -29,11 +32,23 @@ export async function deleteExpiredStories(): Promise<void> {
       return;
     }
 
-    const { rowCount } = await pool.query(
-      'DELETE FROM stories WHERE expires_at <= NOW()'
+    // The photo or video goes with the row (audit NB-305): before, only the
+    // row was deleted, and the file stayed in public storage with nothing left
+    // pointing at it, so not even account deletion could find it. Files are
+    // deleted only when the ledger says the story's author uploaded them
+    // (lib/storedFiles.ts). Stories cannot be reported or held yet (the hold
+    // target types are in db/migrate116.js); the hold check keeps a story
+    // once they can be.
+    const { rows: expired } = await pool.query<{ user_id: string; media_url: string | null }>(
+      `DELETE FROM stories s WHERE s.expires_at <= NOW() AND NOT ${heldSql('story', 's.id')}
+       RETURNING s.user_id, s.media_url`,
     );
-    if (rowCount && rowCount > 0) {
-      console.log(`[stories] Cleaned up ${rowCount} expired story/stories`);
+    if (expired.length > 0) {
+      console.log(`[stories] Cleaned up ${expired.length} expired story/stories`);
+      const owners = new Map<string, string | null>();
+      for (const row of expired) if (row.media_url) owners.set(row.media_url, row.user_id);
+      const report = await deleteStoredFiles([...owners.keys()], { owners });
+      if (report.failed) logger.warn({ failed: report.failed }, 'Some expired story files could not be deleted');
     }
   } catch (err: unknown) {
     if ((err as NodeJS.ErrnoException & { code?: string }).code === '42P01') {
