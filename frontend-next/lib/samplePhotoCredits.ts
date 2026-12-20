@@ -1714,6 +1714,7 @@ export const SAMPLE_PHOTO_CREDITS: Record<string, { name: string; username: stri
   "photo-1711618732582-b6ea9a500a8b": { name: "Marek Studzinski", username: "jccards" },
   "photo-1711618732595-0c517e08d40c": { name: "Marek Studzinski", username: "jccards" },
   "photo-1711856591920-d70831cc5464": { name: "Tai Ngo", username: "taingo" },
+  "photo-1711900176167-eedaa6e7fdae": { name: "Dibakar Roy", username: "dibakar16roy" },
   "photo-1711900176901-b37869aadde9": { name: "Dibakar Roy", username: "dibakar16roy" },
   "photo-1711900177627-1182b446bc8f": { name: "Dibakar Roy", username: "dibakar16roy" },
   "photo-1712056407276-15846e54fcf7": { name: "Elena Leya", username: "foodistika" },

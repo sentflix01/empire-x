@@ -445,6 +445,8 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
 - Totals after batch 51: 2,220 Unsplash photos in the library; 8 heroes are still also another type's item photo; 7 item photos are still shared by two or more types.
 - Batch 52 (2026-12-20, 6 searches): Sports Equipment "Running shoes" (Zan Lazarevic, mud-caked trail shoes with no visible logo) and Tourist Car Rental "Airport transfer" (Yaqing Wei, a traveller seen from behind pulling a suitcase past parked cars) get their own photos, so they no longer share with Fitness Wear and Bed & Breakfast. Rejected: a lorry and port containers with company names, shoes with a brand badge, beer caps with a brewery name, bottles with a logo, and an aerial field-spraying photo that may show irrigation rather than crop spraying.
 - Totals after batch 52: 2,222 Unsplash photos in the library; 8 heroes are still also another type's item photo; 5 item photos are still shared by two or more types.
+- Batch 53 (2026-12-20, 9 searches): Agri Supplies "Hand sprayer, 16 L" gets its own photo (Dibakar Roy, a farmer seen from a distance spraying a rice field with an orange backpack sprayer), so it no longer shares with Agrochemical "Insecticide, 1 L". Rejected: a sprayer photo with a brand-name shirt, drink crates with brand names (Asahi, Sapporo, Coca-Cola, evian), container lorries with shipping-line names (Yang Ming, MSC, Maersk), passports with readable covers, a readable tax form, and water bottles instead of soft drinks.
+- Totals after batch 53: 2,223 Unsplash photos in the library; 8 heroes are still also another type's item photo; 4 item photos are still shared by two or more types.
 
 ## Wikimedia Commons photos (14 Dec 2026)
 
