@@ -3065,6 +3065,45 @@ items in the open list until confirmed.
 - **Cost:** free; no backend or database change apart from the flag.
 - **To reverse:** turn `studio_item_drag` off (or `FF_STUDIO_ITEM_DRAG=false`); the move buttons are unchanged.
 
+### 2026-12-20 — Studio: change a section's settings on the Live preview (Step 9)
+
+- **Status:** Accepted (owner, 20 Dec 2026: "Start Step 9", with the recommended option 1). Part 1 done (20 Dec
+  2026); parts 2 (item settings), 3 ("Sell as product") and 4 (browser test, docs, checks) to follow.
+- **Decision owner:** Project owner
+- **Context:** after Step 8 every word, photo, list item, link and contact detail can be changed on the page. What
+  is left in the form are settings with nothing to click on the page: switches (the top section's "Add a Call now
+  button" and "Add a WhatsApp button", the catalogue's "Show how many are left"), dates (the offer's "Last day")
+  and opening hours; and per item, "Sell as product", "Sold by", "Availability" and its date, and three switches.
+  Website builders put such options in a settings panel opened from the element (Wix's "Settings" button,
+  Squarespace's block editor, Shopify's theme editor sidebar).
+- **Options considered:** (1) a Settings button in the section toolbar opening a small panel with the form's own
+  controls (chosen); (2) the owner checks Steps 6–8 on a real phone and with a screen reader first (not code; still
+  open for the owner, any time); (3) leave settings in the form.
+- **Decision (part 1, section settings), behind the new flag `studio_inline_settings` (on):**
+  1. A section with settings gets a Settings button (sliders icon, "Settings for …") in its toolbar. It opens the
+     section's switches, dates and opening hours (`settingsFields` in `lib/inlineSettings.ts`) with the form's own
+     controls (`FieldControl`), so they look, work and are checked as in the form.
+  2. A popover on computers and tablets; a sheet from the bottom of the screen on the phone layout, with a title
+     and a close button. Focus goes into the panel and back to the button when it closes (Esc or outside).
+  3. Each change shows on the page at once and is an Undo step (quick repeats of the same field share one, as in
+     the form).
+  4. The section toolbar now drops the section's name below a 448 px wide section (was 384 px): with the extra
+     button the toolbar was 4 px off the screen on an iPhone 13 (WCAG 1.4.10).
+  Code: `components/showroom/studio/SectionSettings.tsx`, `PreviewSectionFrame` (the button), `ShowroomCreate`
+  (the flag and saving), `BuilderForm` (exports `FieldControl`); backend: the flag.
+- **Part 1 checks:** unit tests `test/showroom/sectionSettings.test.tsx` (which fields are settings; the button
+  only on sections with settings and only with the flag; the switches with their state, a change goes to Studio;
+  the date; the phone sheet; axe: no WCAG 2.2 AA findings in the panel), all showroom unit tests, lint, type check,
+  backend type check and flag tests, the production build and CSS check. In Chromium on the production build at
+  1440 px, iPhone 13, Pixel 7 and 320 px sizes: the Call now switch adds the button to the page and the form's
+  switch follows; Esc closes the panel and focus is back on the button; Undo takes it away; the offer's Last day
+  reaches the form; the opening hours editor works in the panel (desktop); the toolbar stays inside the screen.
+- **Known limit:** on a computer the popover can cover the section it changes (the opening hours section is
+  short); the page shows the change once it closes, and the form beside it shows the same values.
+- **Cost:** free; no backend or database change apart from the flag.
+- **To reverse:** turn `studio_inline_settings` off (or `FF_STUDIO_INLINE_SETTINGS=false`); the form keeps every
+  setting.
+
 ### 2026-12-18 — The app copes with a busy API; the proxy secret must be set
 
 - **Status:** Accepted (owner, 18 Dec 2026: "fix all this") for items 1–3. Item 4 is an owner step. Item 5 is

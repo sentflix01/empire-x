@@ -104,7 +104,7 @@ function TextInput({ id, fieldKey, label, englishLabel, value, onChange, placeho
 }
 
 /** One section field: write, add a photo, switch on/off. Hidden fields are set elsewhere (e.g. Style). */
-function FieldControl({ id, field, value, onChange }: { id: string; field: BuilderField; value: any; onChange: (v: any) => void }) {
+export function FieldControl({ id, field, value, onChange }: { id: string; field: BuilderField; value: any; onChange: (v: any) => void }) {
   if (field.type === "hidden") return null;
   if (field.type === "toggle") {
     const on = value === true || value === "true";

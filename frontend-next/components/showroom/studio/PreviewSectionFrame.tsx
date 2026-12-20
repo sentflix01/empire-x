@@ -16,6 +16,8 @@ import { useTranslation } from 'react-i18next';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import WordsMenu, { type WordsEntry } from '@/components/showroom/studio/WordsMenu';
+import SectionSettings from '@/components/showroom/studio/SectionSettings';
+import { settingsFields } from '@/lib/inlineSettings';
 import { useLocalizedSections } from '@/lib/useLocalizedSections';
 import type { SectionType } from '@/lib/builderSections';
 import { SECTION_GROUPS, SectionIcon, TierBadge, addSectionName } from '@/components/showroom/studio/SectionsPanel';
@@ -115,6 +117,14 @@ export interface PreviewEditing {
    * form; each save is its own Undo step. Left out, they change in the form.
    */
   onDetailChange?: (key: string, value: string) => void;
+  /**
+   * Settings on the page (flag studio_inline_settings, Step 9): a Settings
+   * button in the toolbar of a section with switches, dates or opening hours
+   * opens them with the form's controls. Each change is an Undo step.
+   */
+  onSettingChange?: (key: string, value: unknown) => void;
+  /** The phone layout: the settings open in a sheet from the bottom of the screen. */
+  settingsSheet?: boolean;
 }
 
 interface FrameProps {
@@ -244,6 +254,7 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
   const listText = Boolean(editing.listText);
   const fields = useMemo(() => (canType && data ? inlineTextFields(sectionKey, data, listText) : []), [canType, sectionKey, data, listText]);
   const localFields = getSection(sectionKey)?.fields;
+  const settings = useMemo(() => settingsFields(localFields), [localFields]);
   const labelOf = (key: string) => localFields?.find((f) => f.key === key)?.label ?? key;
 
   // "Add …" for empty words (Step 5 part 1): on the chosen section only. A
@@ -690,7 +701,7 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
         // A tap on an item shows its buttons (touch screens have no pointer to rest on it).
         if (canItems) setActiveItem(itemAt(e.target));
       }}
-      // @container: on a narrow section (a 320 px screen) the toolbar drops its name to fit (WCAG 1.4.10).
+      // @container: on a narrow section (under 448 px, any phone) the toolbar drops its name to fit (WCAG 1.4.10).
       className={`group/frame @container relative scroll-mt-2 outline-offset-[-2px] data-[dragging]:opacity-50 ${selected
         ? 'outline-2 outline-solid outline-primary'
         : 'hover:outline-2 hover:outline-dashed hover:outline-primary/60 focus-within:outline-2 focus-within:outline-dashed focus-within:outline-primary/60'}`}
@@ -709,12 +720,16 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
             <GripVertical className="h-4 w-4" />
           </span>
         )}
-        <span className="max-w-[8rem] truncate px-2 text-xs font-semibold @max-sm:hidden" aria-hidden="true">{label}</span>
+        <span className="max-w-[8rem] truncate px-2 text-xs font-semibold @max-md:hidden" aria-hidden="true">{label}</span>
         <button type="button" className={toolBtn} onClick={(e) => editing.onEdit(sectionKey, e.currentTarget)}
           aria-label={t('studio.previewEdit.edit', { name: label })} title={t('studio.previewEdit.edit', { name: label })}>
           <PenLine className="h-4 w-4" aria-hidden="true" />
         </button>
         {canWords && <WordsMenu name={t('studio.wordsMenu.button', { name: label })} build={buildWords} className={toolBtn} />}
+        {editing.onSettingChange && settings.length > 0 && (
+          <SectionSettings name={label} fields={settings} values={data} sheet={editing.settingsSheet} className={toolBtn}
+            onChange={(k, v) => { editing.onSelect(sectionKey); editing.onSettingChange?.(k, v); }} />
+        )}
         <button type="button" className={toolBtn} onClick={() => editing.onMove(sectionKey, -1)} disabled={index === 0}
           aria-label={t('studio.moveUp', { name: label })} title={t('studio.moveUp', { name: label })}>
           <ArrowUp className="h-4 w-4" aria-hidden="true" />
