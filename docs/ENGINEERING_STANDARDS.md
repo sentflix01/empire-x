@@ -254,7 +254,10 @@ Editing on Studio's Live preview has its own browser tests,
 `frontend-next/e2e/studio-preview-editing.spec.ts` (DECISIONS 2026-12-20, Step 7). They
 sign in with the seeded E2E account and cover what jsdom cannot: typing over words and
 Undo, "Add" for empty words, a wrong and a right phone number, moving a list item, the
-Words menu by keyboard (focus comes back), and axe on the chosen section. When a change
+Words menu by keyboard (focus comes back), axe on the chosen section, and dragging a list
+item by its grip (Step 8): with the mouse (drop, Undo, Esc), and with a finger at phone size
+(a swipe on the grip scrolls, a short press lifts the item; touch is sent through the
+Chrome DevTools Protocol, so that test runs in Chromium only). When a change
 touches `components/showroom/studio/`, `BuilderPreview` or `ShowroomCreate`, run it
 against a production build (`npx playwright test e2e/studio-preview-editing.spec.ts
 --project=chromium`); keys are pressed with no pause, so it also catches focus races a

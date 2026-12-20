@@ -11,9 +11,12 @@
  * The toolbar shows on the item the pointer is on, on the item tapped, and on
  * keyboard focus. Its buttons stay in the tab order, so it works without a
  * mouse; after a move or copy the focus stays with the item that was used.
+ * With flag studio_item_drag (Step 8) the toolbar starts with a grip to drag
+ * the item to a new place; the grip is for pointers only (hidden from screen
+ * readers), as the buttons already move it.
  */
 import React, { useState } from 'react';
-import { ArrowLeft, ArrowRight, Copy, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Copy, GripVertical, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import WordsMenu, { type WordsEntry } from '@/components/showroom/studio/WordsMenu';
@@ -39,11 +42,26 @@ interface Props {
   onAction: (index: number, action: ItemAction) => void;
   /** The item's words for its Words menu (flag studio_words_menu, Step 6 part 3); no menu without it. */
   words?: (index: number) => WordsEntry[];
+  /** A pointer pressed on the item's grip (flag studio_item_drag); no grip without it. */
+  onGrip?: (index: number, e: React.PointerEvent) => void;
 }
+
+/*
+ * A touch that starts on a grip may become a drag after a short press, and the
+ * drag then stops the page from scrolling under the finger. Browsers only let a
+ * page do that when a non-passive touchmove listener was there when the touch
+ * began, so each grip keeps one (it does nothing itself).
+ */
+const noop = () => {};
+const blockingTouch = (el: HTMLSpanElement | null) => {
+  if (!el) return;
+  el.addEventListener('touchmove', noop, { passive: false });
+  return () => el.removeEventListener('touchmove', noop);
+};
 
 const btn = 'flex h-8 w-8 items-center justify-center rounded-md text-foreground hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-30 disabled:hover:bg-transparent';
 
-export default function InlineItemControls({ items, count, active, onAction, words }: Props) {
+export default function InlineItemControls({ items, count, active, onAction, words, onGrip }: Props) {
   const { t } = useTranslation();
   const [removing, setRemoving] = useState<PlacedItem | null>(null);
 
@@ -62,8 +80,17 @@ export default function InlineItemControls({ items, count, active, onAction, wor
           className={`absolute z-20 flex -translate-x-full items-center gap-0.5 rounded-lg border border-border bg-card p-0.5 font-sans text-foreground shadow-lg transition-opacity
             ${active === it.index ? 'opacity-100' : 'opacity-0 focus-within:opacity-100'}`}
           // Kept inside the section on a narrow card (a 320 px screen): 32 px buttons, 2 px apart, 2 px padding, 1 px border.
-          style={{ left: Math.max(it.right - 6, (words ? 5 : 4) * 34 + 4 + 4), top: it.top + 6 }}
+          style={{ left: Math.max(it.right - 6, (words ? 5 : 4) * 34 + (onGrip && count > 1 ? 26 : 0) + 4 + 4), top: it.top + 6 }}
         >
+          {onGrip && count > 1 && (
+            <span aria-hidden="true" data-item-grip={it.index} title={t('studio.inlineItem.grip', { name: it.name })}
+              ref={blockingTouch}
+              onPointerDown={(e) => onGrip(it.index, e)}
+              onContextMenu={(e) => e.preventDefault()}
+              className="flex h-8 w-6 cursor-grab select-none items-center [-webkit-touch-callout:none] justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground">
+              <GripVertical className="h-4 w-4" />
+            </span>
+          )}
           {words && <WordsMenu name={t('studio.wordsMenu.item', { name: it.name })} build={() => words(it.index)} className={btn} />}
           <button type="button" className={btn} data-action="earlier" disabled={it.index === 0}
             aria-label={t('studio.inlineItem.earlier', { name: it.name })} title={t('studio.inlineItem.earlier', { name: it.name })}

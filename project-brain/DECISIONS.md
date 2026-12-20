@@ -3541,6 +3541,73 @@ items in the open list until confirmed.
 - **Not checked:** a real phone (the 4× slowed CPU stands in for one), and Safari's engine (the Studio specs run in
   the `chromium` project only, like the other CI journeys).
 
+### 2026-12-20 — Studio: drag list items on the Live preview (Step 8)
+
+- **Status:** Accepted (owner, 20 Dec 2026: "Start Step 8", with the recommended option 1). Parts 1–3 done
+  (20 Dec 2026).
+- **Decision owner:** Project owner
+- **Context:** Step 3 gave each list item on the page a toolbar with Move earlier and Move later. Moving an item
+  from first to last place in a list of 12 takes 11 clicks. Website builders let owners drag the item instead
+  (Wix, Squarespace and Shopify's theme editor all show a grip handle and a drop line). WCAG 2.2 SC 2.5.7
+  (Dragging Movements, AA) requires a way to do the same without dragging; the Step 3 buttons are that way and stay.
+- **Decision (part 1, computers and tablets), behind the new flag `studio_item_drag` (on):**
+  1. When a list has two or more items, each item toolbar starts with a grip (`data-item-grip`, a "Drag to move …"
+     tooltip). It is hidden from screen readers, which use the move buttons.
+  2. Pressing the grip and moving the pointer dims the item and shows a drop line before or after the nearest item:
+     between items in a row (a vertical line) or between rows (a horizontal line), so grids and columns both work.
+     Near the top or bottom of the preview it scrolls, like the section drag of Step 4.
+  3. Letting go saves the new order as one Undo step and says "… moved to place 3 of 5." in the toolbar's status
+     line; a drop in the same place changes nothing. Esc cancels ("… stays in place 3."). Only the main mouse
+     button starts a drag.
+  4. On the phone layout the grip is not shown yet (part 2 adds a short press, so scrolling keeps working).
+     **Done in part 2,** see below.
+  Code: `lib/previewItemDrag.ts` (where the drop goes, the move, the drag itself), `InlineItemControls` (the
+  grip), `PreviewSectionFrame` (saving and the status line), `ShowroomCreate` (the flag).
+- **Options rejected:** a drag library such as dnd-kit (another dependency for one gesture; the section drag of
+  Step 4 already works without one); dragging the whole item instead of a grip (it would clash with clicking words
+  and photos to edit them); dropping the move buttons (needed for WCAG 2.5.7 and the keyboard).
+- **Part 1 checks:** unit tests `test/showroom/itemDrag.test.tsx` (drop positions in a column and a grid, the
+  move, the grip and the flag, drop, drop in place, Esc, right button), all 3446 frontend unit tests, lint, type
+  check, backend type check and flag tests, the production build and CSS check. In Chromium on the production
+  build (Starter, Fashion & Clothing): the items grid (two cards a row) and the FAQ column at 1440, 1024, 900 and
+  768 px wide: the drop line shows between the right items, a drop saves the new order and says so, one Undo puts
+  it back, Esc leaves the item in place and says so, no text gets selected while dragging, and every item toolbar
+  with its grip stays inside the screen.
+- **Part 2, phones and touch screens (owner, 20 Dec 2026: "Continue to part 2"):**
+  1. A finger lifts the item only after resting on the grip for 300 ms (moving less than 8 px), the pattern of
+     Android's and iOS's own reorderable lists and of dnd-kit's touch sensor. A finger that moves first is a scroll,
+     so a swipe that starts on the grip scrolls the page and nothing is moved or said. A quick tap does nothing.
+  2. Once lifted, the page stops scrolling under the finger (a non-passive `touchmove`; each grip keeps one from
+     the start, since browsers decide when a touch begins whether it may block scrolling). The long-press menu and
+     text selection are held back, and Android phones give a 10 ms vibration (`navigator.vibrate`, where offered).
+  3. The edges scroll the preview only after the pointer has moved 16 px, so pressing a grip near the top of the
+     preview no longer scrolls it at once (found in this part's browser check; mouse and pen too).
+  4. The phone layout gets the grip. The grip is 24 × 32 px (WCAG 2.2 SC 2.5.8 asks for 24 px at least), and the
+     toolbar grows from 174 to 200 px, still inside a 320 px screen.
+  Mouse and pen start at once, as before.
+- **Part 2 checks:** four more unit tests (a short press lifts and then blocks scrolling; a swipe scrolls with no
+  change or message; a tap does nothing; no edge scroll before the pointer moves), each failing without its change;
+  all frontend unit tests, lint, type check, production build. In Chromium with touch (`Input.dispatchTouchEvent`)
+  at iPhone 13, iPhone SE, Pixel 7 and 320 px sizes: a fast swipe starting on the grip scrolled the preview by
+  about 340 px and moved nothing; a press of 450 ms lifted the item; the page did not move under the finger; the
+  drop line showed beside the next card; the drop saved and said "… moved to place 2 of 3."; one Undo put it back;
+  no text was selected; the toolbar stayed inside the screen. **Not checked:** a real phone, and Safari's engine
+  (iOS Safari is expected to behave the same: it honours non-passive `touchmove` the same way).
+- **Part 3, browser tests (owner, 20 Dec 2026: "Continue to part 3"):** two tests in
+  `e2e/studio-preview-editing.spec.ts`, run by the CI `e2e` job against the real API: (1) at 1440 px, the mouse drags
+  the first card onto the second (drop line shown, the order changes, "… moved to place 2 of 3."), one Undo puts
+  it back, and Esc during a second drag leaves the order and says "… stays in place 1."; (2) at 390 px with touch
+  (Chrome DevTools Protocol touch events, so Chromium only, as all the CI journeys are), a fast swipe starting on
+  the grip scrolls the preview and moves nothing, then a short press lifts the card, the page does not scroll under
+  the finger, the drop moves it and Undo puts it back. The touch test was checked to fail when the short press is
+  removed (the swipe then drags instead of scrolling). About 20 seconds more per `e2e` run.
+- **Part 3 checks:** lint, type check and strict type check, all frontend unit tests, the production build and CSS
+  check, docs freshness and links, backend type check and flag tests; on that build every Studio browser test
+  three times in a row (27 of 27 passed; speed guard p75 under 270 ms, limit 600 ms). The whole `e2e` job runs in
+  CI on the pull request.
+- **Cost:** free; no backend or database change apart from the flag.
+- **To reverse:** turn `studio_item_drag` off (or `FF_STUDIO_ITEM_DRAG=false`); the move buttons are unchanged.
+
 ### 2026-12-18 — The app copes with a busy API; the proxy secret must be set
 
 - **Status:** Accepted (owner, 18 Dec 2026: "fix all this") for items 1–3. Item 4 is an owner step. Item 5 is

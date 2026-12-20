@@ -154,7 +154,8 @@ A = {
   "Ethiopian Restaurant": {"Shiro": "id:Fq-5Sd64p0Q"},
   # "Extension Services" / "Farm visit and advice" was the same photo as Farm Software's hero: now a farmer pointing across a hay field, seen from behind (batch 33).
   "Extension Services": {"Business plan for your farm": "id:KdeqA3aTnBY", "Training for farmer groups": "id:vWjwXHGd13Y", "Farm visit and advice": "id:NWrp3FK68yE"},
-  "Eye Care & Optical": {"Contact lens fitting": "id:KJOAin3cego", "Contact lenses": "id:LuG3RG5BJVw"},
+  # "Eye Care & Optical" / "Glasses frames" was a photo credited to the company account "GlassesShop": now a pair of thin metal-framed glasses on a grey cloth (batch 58).
+  "Eye Care & Optical": {"Contact lens fitting": "id:KJOAin3cego", "Contact lenses": "id:LuG3RG5BJVw", "Glasses frames": "id:2hYE51CFOpw"},
   "Farm Software": {"Free demo": "id:5mb398I76Jo"},
   "Fashion & Clothing Store": {"Netela scarf": "id:hnCM87XGihE"},
   "Fertility Clinic": {"Follow-up visit": "id:8WYkI3cEZm8"},
@@ -292,6 +293,10 @@ A = {
 # H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.py, which is kept as the record of
 # the first pick. The photo record is in ../added_photos.json. Applied by add_items.py, merged by gen.py.
 H = {
+  # Was "DjGSoA8ubzo", a photo credited to the company account "dlxmedia.hu": now a microphone on a stand in front of a blurred hall audience (batch 58).
+  "Public Speaking": "id:IkEpl3JkVqU",
+  # Was "htQznS-Rx7w", a photo credited to the company account "Kit (formerly ConvertKit)": now colourful pushpins marking places on a paper world map (batch 58).
+  "Visa Service": "id:_IlhcLR4CKc",
   # Was "coffee-farm#21", the same hero photo as Coffee Farm: now hands pounding coffee in a wooden mortar (batch 22).
   "Coffee Tour": "id:us5Ti3ladQY",
   # Was "beehive#13", the same kind of photo as Beekeeping: now farmers learning together in a field (batch 21).
@@ -386,6 +391,12 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "htQznS-Rx7w", a photo credited to the company account "Kit (formerly ConvertKit)": now a desk globe with a compass and a magnifying glass (batch 58).
+  "Immigration": {"htQznS-Rx7w": "id:omBHjKjjcVg"},
+  # Was "PHRe-53FyRg", a photo credited to the company account "Vooglam Eyewear": now round black-rimmed glasses on orange paper (batch 58).
+  "Eye Care & Optical": {"PHRe-53FyRg": "id:KnGXzF9q2gY"},
+  # Was "7ejjxl579zI", a photo credited to the company account "dlxmedia.hu": now an audience seen from behind watching a speaker on a bright screen (batch 58).
+  "Public Speaking": {"7ejjxl579zI": "id:-NXNaE9lu6w"},
   # Was "g3PsF4_y7ZY", a photo credited to the company account "Etactics Inc": now a doctor in a white coat writing on a clipboard, face not shown (batch 57).
   "Medical Clinic": {"g3PsF4_y7ZY": "id:xDNwySMfR5I"},
   # Was "2qiXVelOgyw", a photo credited to the company account "Etactics Inc": now a patient-simulation manikin with a tracheostomy tube in a hospital bed (batch 57).

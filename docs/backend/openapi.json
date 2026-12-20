@@ -8940,6 +8940,31 @@
         "x-source": "backend/routes/flags.ts:35"
       }
     },
+    "/api/flags/studio-item-drag": {
+      "get": {
+        "operationId": "get_flags_studio_item_drag",
+        "tags": [
+          "flags"
+        ],
+        "summary": "GET /api/flags/studio-item-drag",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "optional",
+        "x-source": "backend/routes/flags.ts:35"
+      }
+    },
     "/api/flags/studio-preview-editing": {
       "get": {
         "operationId": "get_flags_studio_preview_editing",
@@ -9187,7 +9212,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/flags.ts:100"
+        "x-source": "backend/routes/flags.ts:101"
       }
     },
     "/api/flags/language-picker": {
@@ -9212,7 +9237,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/flags.ts:107"
+        "x-source": "backend/routes/flags.ts:108"
       }
     },
     "/api/flags": {
@@ -9239,7 +9264,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/flags.ts:113"
+        "x-source": "backend/routes/flags.ts:114"
       }
     },
     "/api/flags/{name}": {
@@ -9279,7 +9304,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/flags.ts:127"
+        "x-source": "backend/routes/flags.ts:128"
       },
       "put": {
         "operationId": "put_flags_name",
@@ -9323,7 +9348,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/flags.ts:136"
+        "x-source": "backend/routes/flags.ts:137"
       },
       "delete": {
         "operationId": "delete_flags_name",
@@ -9364,7 +9389,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/flags.ts:154"
+        "x-source": "backend/routes/flags.ts:155"
       }
     },
     "/api/friends/mutual": {
