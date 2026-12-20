@@ -222,8 +222,8 @@ database backups; see [BACKUPS.md § Storage files](BACKUPS.md#storage-files).
 ### Feature flags
 
 Every flag in `DEFAULT_FLAGS` (`backend/lib/featureFlags.ts`) can be forced
-with `FF_<FLAG_NAME>=true|false`. Priority: env var → Redis `ff:<flag>` (admin
-panel, no redeploy) → hardcoded default. The ones operators set:
+with `FF_<FLAG_NAME>=true|false`. Priority: env var → admin override `ff:<flag>` in `app_settings` (admin
+panel, no redeploy, kept until changed; NB-310) → hardcoded default. The ones operators set:
 
 | Variable | Value | Default | Notes |
 |---|---|---|---|

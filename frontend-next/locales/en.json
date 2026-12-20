@@ -6109,5 +6109,30 @@
     "startFailed": "Could not start the confirmation. Try again.",
     "sendFailed": "We could not send the code. Try again shortly.",
     "failed": "That did not match. Try again."
+  },
+  "orderSuccess": {
+    "checking": "Checking your payment…",
+    "paidTitle": "Payment received",
+    "paidBody": "Your order is paid and the seller has been told.",
+    "pendingTitle": "Payment is being confirmed",
+    "pendingBody": "We have not had confirmation from the payment provider yet. This usually takes a minute. You will get a notification when it is confirmed.",
+    "notPaidTitle": "Payment not completed",
+    "notPaidBody": "This order was cancelled or expired, so no payment was taken for it. Check your orders for details.",
+    "notFoundTitle": "We could not find this payment",
+    "notFoundBody": "There is no order for this payment on your account. If you were charged, contact us with the receipt from the payment provider.",
+    "noReferenceTitle": "No payment to show",
+    "noReferenceBody": "This page shows a payment after you return from the payment provider. Your orders are on the Orders page.",
+    "errorTitle": "We could not check your payment",
+    "errorBody": "Check your connection and try again. Nothing is charged twice.",
+    "checkAgain": "Check again",
+    "summary": "Order summary",
+    "quantity": "Quantity: {{count}}",
+    "total": "Total",
+    "nextTitle": "What happens next?",
+    "next1": "The seller has been told about your order and payment.",
+    "next2": "They will contact you to arrange delivery.",
+    "next3": "You can follow your order on the Orders page.",
+    "viewOrders": "View my orders",
+    "continueShopping": "Continue shopping"
   }
 }

@@ -3223,9 +3223,32 @@ items in the open list until confirmed.
 - **Related documentation:** `docs/backend/API.md` (Sign-in and integration safety),
   `docs/Production/backend/routes/telegram.md`, `docs/operations/ENVIRONMENT_VARIABLES.md`.
 
-### 2026-12-20 — Accessibility lint is a gate; autofocus only where the user moved there (NB-070, NB-072, NB-073)
+### 2026-12-20 — Feature-flag overrides live in the database and are kept until changed (NB-310)
 
 - **Status:** Proposed (owner to confirm).
+- **Context:** an admin override (the "kill switch" in the admin flag panel and the DevOps copilot) was a Redis key
+  with a one-hour expiry, so a feature switched off in an incident switched itself back on an hour later without
+  anyone being told. Without Redis the switch did not work at all, and the admin list did not show overrides.
+- **Sources (checked 20 Dec 2026):** OWASP ASVS 5.0 V16 (security events such as configuration changes are logged);
+  Martin Fowler, "Feature Toggles" (ops toggles are long-lived kill switches); the most similar setups (LaunchDarkly,
+  Unleash, GitLab feature flags) keep a flag's state until someone changes it and log every change.
+- **Decision (in code, easy to reverse):** overrides are `app_settings` rows `ff:<name>` with `{enabled, rollout}`
+  and no expiry; each instance reads all of them in one query at most once a minute (so a change made on one instance
+  reaches the others within a minute) and keeps the last ones read if a read fails. `PUT /api/flags/:name` refuses
+  unknown names (404) and a rollout outside 0–100; `DELETE /api/flags/:name` clears an override. Both and the copilot
+  command are audit-logged. An `FF_<NAME>` env var still wins. Overrides set in Redis before the deploy are not read
+  (they expired within the hour anyway).
+- **Rejected:** Redis without an expiry (Redis is optional here and its free quota is small; a lost Redis would lose
+  the switch); a new flags table (one key-value table already exists for settings); reading on every check (one
+  query per request); a paid flag service (free first, not needed).
+- **Cost:** free; one small query per instance per minute.
+- **How to reverse:** restore `setex(ff:<name>, 3600, …)` and the Redis read in `backend/lib/featureFlags.ts` (git
+  history), and delete the rows: `DELETE FROM app_settings WHERE key LIKE 'ff:%'`. Tests:
+  `backend/test/db/auditMediumBatch11.db.test.js`.
+
+### 2026-12-20 — Accessibility lint is a gate; autofocus only where the user moved there (NB-070, NB-072, NB-073)
+
+- **Status:** Accepted (owner, 20 Dec 2026: "Accept and continue").
 - **Context:** the frontend lint had no accessibility rules and allowed unlimited warnings, so click-only controls,
   placeholder-only fields and dialogs on full-screen backdrops reached the app unseen. The two floating launchers
   flipped for ever and were left out of the axe scan.

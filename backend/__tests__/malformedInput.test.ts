@@ -65,7 +65,9 @@ describe('malformed IDs', () => {
   it.each(MALFORMED)('%s %s answers 404 without querying the database', async (method, url) => {
     const res = await (request(app) as unknown as Record<string, (u: string) => request.Test>)[method](url);
     expect(res.status).toBe(404);
-    expect(query).not.toHaveBeenCalled();
+    // The feature-flag overrides read (lib/featureFlags, one query a minute) does not use the ID.
+    const idQueries = query.mock.calls.filter((call: unknown[]) => !String(call[0]).includes("FROM app_settings WHERE key LIKE 'ff:%'"));
+    expect(idQueries).toEqual([]);
   });
 
   it('still routes valid UUIDs and non-ID paths to their handlers', async () => {

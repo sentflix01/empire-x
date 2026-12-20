@@ -160,7 +160,7 @@ Render → backend service → Environment
 → save and deploy; the switch is live when the new instance is (minutes, not instant)
 ```
 
-`render.yaml` pins `FF_STRIPE_PAYMENTS` and `FF_CHAPA_PAYMENTS` to `"true"`, and an env var beats Redis and the admin flag panel (`backend/lib/featureFlags.ts`: env var first). While those env vars are set, `ff:<name>` in Redis and the admin panel **do nothing** for these two flags (audit NB-015). Set the value back to `true` and deploy to re-enable; change `render.yaml`
+`render.yaml` pins `FF_STRIPE_PAYMENTS` and `FF_CHAPA_PAYMENTS` to `"true"`, and an env var beats the admin flag panel (`backend/lib/featureFlags.ts`: env var first). While those env vars are set, the admin override (`ff:<name>` in `app_settings`) **does nothing** for these two flags (audit NB-015). Set the value back to `true` and deploy to re-enable; change `render.yaml`
 as well if the rail stays off, or a Blueprint sync turns it back on.
 Buyers on the disabled rail fall back to COD/Chapa per checkout logic.
 

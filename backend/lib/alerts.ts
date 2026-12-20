@@ -52,8 +52,23 @@ export function evaluate(i: AlertInput): Alert[] {
   return out;
 }
 
+/** Errors captured in the last hour, every occurrence counted (audit NB-304). */
+export async function errorsLastHour(pool: import('pg').Pool): Promise<number> {
+  try {
+    const r = await pool.query(`SELECT COALESCE(SUM(n), 0)::int AS n FROM error_counts_minute WHERE minute > NOW() - INTERVAL '1 hour'`);
+    // Minutes older than 7 days are not needed by any alert.
+    await pool.query(`DELETE FROM error_counts_minute WHERE minute < NOW() - INTERVAL '7 days'`).catch(() => undefined);
+    return r.rows[0]?.n ?? 0;
+  } catch (e) {
+    // Before migrate123: fall back to counting the fingerprints seen this hour.
+    if ((e as { code?: string }).code !== '42P01') throw e;
+    const r = await pool.query(`SELECT COUNT(*)::int AS n FROM error_events WHERE last_seen_at > NOW() - INTERVAL '1 hour'`);
+    return r.rows[0]?.n ?? 0;
+  }
+}
+
 export async function assembleInputs(pool: import('pg').Pool): Promise<AlertInput> {
-  const err = await pool.query(`SELECT COUNT(*)::int AS n FROM error_events WHERE last_seen_at > NOW() - INTERVAL '1 hour'`);
+  const errors = await errorsLastHour(pool);
   const pay = await pool.query(
     `SELECT COUNT(*) FILTER (WHERE payload->>'outcome'='paid')::int AS paid,
             COUNT(*) FILTER (WHERE payload->>'outcome'<>'paid')::int AS failed
@@ -69,7 +84,7 @@ export async function assembleInputs(pool: import('pg').Pool): Promise<AlertInpu
     try { await (redis as RedisClient).ping(); redisOk = true; } catch { redisOk = false; }
   }
   return {
-    errorsLastHour: err.rows[0]?.n ?? 0,
+    errorsLastHour: errors,
     paymentAttempts24h: (pay.rows[0]?.paid ?? 0) + (pay.rows[0]?.failed ?? 0),
     paymentFailures24h: pay.rows[0]?.failed ?? 0,
     lastBackupAt: lastBackup,

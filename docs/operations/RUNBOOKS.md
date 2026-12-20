@@ -142,7 +142,7 @@ STRIPE_SECRET_KEY, STRIPE_SUBSCRIPTION_WEBHOOK_SECRET, plan price IDs
 - Render → backend service → **Environment** → set `FF_STRIPE_PAYMENTS=false` → save and deploy.
   The backend reads the value at start-up of the new instance, so the switch takes effect once
   that deploy is live (a few minutes), not instantly. Same for Chapa with `FF_CHAPA_PAYMENTS=false`.
-- Do **not** rely on Redis (`ff:stripe_payments`) or the admin flag panel: `render.yaml` pins `FF_STRIPE_PAYMENTS` and `FF_CHAPA_PAYMENTS` to `"true"`, and an env var beats Redis and the admin flag panel (`backend/lib/featureFlags.ts`: env var first). While those env vars are set, `ff:<name>` in Redis and the admin panel **do nothing** for these two flags (audit NB-015).
+- Do **not** rely on the admin flag panel (override `ff:stripe_payments` in `app_settings`): `render.yaml` pins `FF_STRIPE_PAYMENTS` and `FF_CHAPA_PAYMENTS` to `"true"`, and an env var beats the admin override (`backend/lib/featureFlags.ts`: env var first). While those env vars are set, the admin panel **does nothing** for these two flags (audit NB-015).
 - To re-enable, set the value back to `true` and deploy again. A Render Blueprint sync re-applies
   `render.yaml` (`"true"`), so a longer outage needs the change in `render.yaml` too.
 
@@ -204,12 +204,12 @@ curl -I https://<production-domain>
 
 ## Runbook 6: Redis (Upstash) is Down / Limit Hit
 
-Redis is optional. **Symptoms:** `/health` redis not `connected`; feature-flag changes made in Redis not taking effect
+Redis is optional. **Symptoms:** `/health` redis not `connected`. (Feature-flag overrides no longer use Redis: they are in the database since 2026-12-20, audit NB-310.)
 
 **Step 1 — Check Upstash** → database active? Monthly command limit reached?
 
 **Step 2 — Impact** (the app falls back to a no-op client, `backend/lib/redis.ts`)
-- Feature flags fall back to `FF_*` env vars and code defaults
+- Feature flags are not affected (overrides are in the database; `FF_*` env vars and code defaults as usual)
 - Queue producers are off by default; jobs run in-process
 - Rate limiting is always in-memory per instance (`backend/index.ts`), so it is unaffected
 - Token revocation falls back to Postgres

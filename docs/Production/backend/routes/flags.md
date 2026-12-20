@@ -29,3 +29,5 @@ Public feature-flag exposure: returns effective flags for the calling user so th
 **Machine catalog:** `backend/api-catalog.json` (regenerate: `npm run docs:api`).
 
 **Contract:** follows the standard handler pipeline — see `../index.md`.
+
+**Since 2026-12-20 (audit NB-310):** `PUT /api/flags/:name` stores a lasting override (404 for an unknown flag, 400 for a rollout outside 0–100) and `DELETE /api/flags/:name` clears it; both are audit-logged (`feature_flag.set`, `feature_flag.cleared`).

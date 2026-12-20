@@ -23,7 +23,7 @@
 Priority order — highest wins:
 
 1. **Environment variable** `FF_<FLAG_NAME>` (`true` / `1` → on; anything else → off)
-2. **Redis** key `ff:<flag_name>` holding a JSON `{enabled, rollout}` payload — lets admins flip flags live without a redeploy (`setFlag()`)
+2. **Admin override** in the database: `app_settings` key `ff:<flag_name>` holding `{enabled, rollout}`, set with `PUT /api/flags/:name` or `setFlag()` and kept until changed or cleared (`DELETE /api/flags/:name`, `clearFlag()`). Each instance reads all overrides in one query at most once a minute and keeps the last ones read if a read fails (audit NB-310; until 2026-12-20 this was a Redis key that expired after one hour, so a kill switch silently turned itself back on)
 3. **Hardcoded defaults** in `DEFAULT_FLAGS` (`backend/lib/featureFlags.ts`)
 
 Evaluation semantics:
@@ -32,10 +32,10 @@ Evaluation semantics:
 - `rollout: 100` → on for everyone.
 - Otherwise → deterministic per-user hash of `userId % 100 < rollout`, so a user's assignment never flips between requests.
 
-API: `isEnabled(flagName, userId?)`. There is no PostgreSQL table and no frontend flag SDK;
+API: `isEnabled(flagName, userId?)`. There is no flags table of its own (overrides are rows in `app_settings`) and no frontend flag SDK;
 the frontend consumes flags through `/api/flags` when needed.
 
-**Emergency kill switch:** set the Redis key via `setFlag(name, false)` (or `redis-cli SET ff:<name> '<{"enabled":false,"rollout":0}>' EX 3600`). This takes effect immediately with no redeploy, **unless an `FF_<NAME>` env var is set for that flag**: the env var wins, and Redis or the admin panel then change nothing. `render.yaml` sets `FF_STRIPE_PAYMENTS` and `FF_CHAPA_PAYMENTS`, so those two are switched off only by changing the env var in Render and deploying (audit NB-015).
+**Emergency kill switch:** turn the flag off in the admin flag panel (`PUT /api/flags/<name>` with `{"enabled": false}`), or in SQL `INSERT INTO app_settings (key, value) VALUES ('ff:<name>', '{"enabled":false,"rollout":0}') ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW();`. It is kept until someone changes it, applies on the instance that saved it at once and everywhere within a minute, with no redeploy, **unless an `FF_<NAME>` env var is set for that flag**: the env var wins, and the admin panel then changes nothing. `render.yaml` sets `FF_STRIPE_PAYMENTS` and `FF_CHAPA_PAYMENTS`, so those two are switched off only by changing the env var in Render and deploying (audit NB-015).
 Changing an `FF_*` env var in Render triggers a redeploy — it is *not* the fast path.
 
 ---

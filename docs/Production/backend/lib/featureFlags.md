@@ -15,3 +15,5 @@ Single registry powering rollouts (docs/product/FEATURE_FLAGS.md). Priority: env
 ## 4. What does it touch?
 
 Inline references only — nothing external.
+
+**Since 2026-12-20 (audit NB-310):** admin overrides are rows in `app_settings` (key `ff:<name>`, value `{enabled, rollout}`) with no expiry, not Redis keys that expired after one hour. All overrides are read in one query at most once a minute per instance (single-flight); a failed read keeps the last ones read. `setFlag()` refuses unknown names and works without Redis; `clearFlag()` removes an override; `getAllFlags()` reports `admin_override`; `resetFlagOverrideCache()` is a test hook. Tests: `backend/test/db/auditMediumBatch11.db.test.js`.

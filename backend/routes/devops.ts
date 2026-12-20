@@ -325,7 +325,7 @@ import { parseIntent, COPILOT_HELP, CopilotIntent } from '../lib/copilot';
 
 // ── Ops Copilot: chat-driven operations (whitelisted intents only) ───────────
 
-async function executeIntent(intent: CopilotIntent): Promise<{ reply: string; data?: unknown; action: string }> {
+async function executeIntent(intent: CopilotIntent, req?: Request): Promise<{ reply: string; data?: unknown; action: string }> {
   switch (intent.intent) {
     case 'help':
       return { reply: COPILOT_HELP, action: 'help' };
@@ -374,10 +374,19 @@ async function executeIntent(intent: CopilotIntent): Promise<{ reply: string; da
 
     case 'flag_set': {
       const { setFlag } = await import('../lib/featureFlags');
-      const ok = await setFlag(intent.flag, intent.enabled).catch(() => false);
+      const ok = await setFlag(intent.flag, intent.enabled).catch(() => null);
+      if (ok && req?.user) {
+        const { auditLog } = await import('../lib/auditLogger');
+        await auditLog({
+          actor_id: req.user.id, actor_email: req.user.email ?? null, action: 'feature_flag.set', entity_type: 'feature_flag',
+          metadata: { flag: intent.flag, enabled: intent.enabled, via: 'copilot' }, ip_address: req.ip ?? null, user_agent: req.get('user-agent') ?? null,
+        });
+      }
       return ok
-        ? { reply: `✅ Flag \`${intent.flag}\` → **${intent.enabled ? 'ON' : 'OFF'}** (live, no redeploy).`, action: 'flag_set' }
-        : { reply: `⚠️ Could not flip \`${intent.flag}\` — Redis not configured. Use \`FF_${intent.flag.toUpperCase()}=false\` env var (triggers redeploy).`, action: 'flag_set' };
+        ? { reply: `✅ Flag \`${intent.flag}\` → **${intent.enabled ? 'ON' : 'OFF'}** (kept until changed; every server within a minute).`, action: 'flag_set' }
+        : ok === false
+          ? { reply: `⚠️ No flag named \`${intent.flag}\`. Use \`/flags\` to list them.`, action: 'flag_set' }
+          : { reply: `⚠️ Could not save \`${intent.flag}\` — the database did not answer. Try again, or set \`FF_${intent.flag.toUpperCase()}=false\` (redeploy).`, action: 'flag_set' };
     }
 
     case 'telemetry': {
@@ -461,7 +470,7 @@ router.post('/copilot', requireAuth, requireAdmin, async (req: Request, res: Res
     return;
   }
   try {
-    const result = await executeIntent(intent);
+    const result = await executeIntent(intent, req);
     recordEvent('copilot_command', { intent: intent.intent, message: message.slice(0, 200) });
     res.json(result);
   } catch (err) {

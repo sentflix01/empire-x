@@ -15,3 +15,5 @@ captureError() writes/increments rows in error_events (MD5 fingerprint dedupes r
 ## 4. What does it touch?
 
 Inline references only — nothing external.
+
+**Since 2026-12-20 (audit NB-304):** every captured error also adds 1 to its minute in `error_counts_minute` (a separate query, so errors are still stored before migrate123 runs).

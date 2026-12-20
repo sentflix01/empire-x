@@ -1,5 +1,15 @@
 # Project Brain Changelog
 
+## 2026-12-20 — Kill switches that stay off, real error counts, honest payment page (audit Medium batch 11)
+
+- Admin feature-flag overrides are kept in the database until changed or cleared, reach every instance within a
+  minute, show in the admin list and are audit-logged (NB-310; they were Redis keys that expired after one hour).
+- The error-spike alert counts every error, not distinct fingerprints (NB-304; migrate123 `error_counts_minute`).
+- The payment return page says paid only when the order is paid, and shows no currency the order lacks (NB-320).
+- `/` and the installed app open the feed when signed in (NB-321); `/p/<id>` opens that profile, not the viewer's own
+  (NB-322); Privacy & Security shows the real two-step sign-in status instead of "coming soon" (NB-329).
+- Batch 10 decision (accessibility lint) recorded as Accepted.
+
 ## 2026-12-20 — Accessibility lint, field labels and launcher motion (audit Medium batch 10)
 
 - The frontend lint runs the jsx-a11y recommended rules as errors and fails on any warning (NB-070). Fixed what they

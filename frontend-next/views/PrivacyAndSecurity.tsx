@@ -171,7 +171,17 @@ function PrivacyAndSecurityView() {
   };
   const [dataAnalytics, setDataAnalytics] = useState(true);
   const [marketingEmails, setMarketingEmails] = useState(false);
-  const [twoFactorEnabled] = useState(false);
+  // The real two-step sign-in status (audit NB-329): it is set up on /account.
+  // null while loading or when the server does not offer it to this account.
+  const [twoFactor, setTwoFactor] = useState<{ enabled: boolean; setup_allowed: boolean } | null>(null);
+  useEffect(() => {
+    let active = true;
+    client.get('/api/auth/mfa/status')
+      .then((r) => { if (active) setTwoFactor(r.data as { enabled: boolean; setup_allowed: boolean }); })
+      .catch(() => { if (active) setTwoFactor(null); });
+    return () => { active = false; };
+  }, []);
+  const twoFactorOffered = !!twoFactor && (twoFactor.enabled || twoFactor.setup_allowed);
   const [loadingExport, setLoadingExport] = useState(false);
   const [loadingDelete, setLoadingDelete] = useState(false);
 
@@ -314,18 +324,23 @@ function PrivacyAndSecurityView() {
           description="Moderation decisions about you, and how to appeal them"
           href="/account/standing"
         />
-        <ToggleRow
-          label="Two-Factor Authentication"
-          description="Add an extra layer of security with TOTP (coming soon)"
-          checked={twoFactorEnabled}
-          onChange={() => toast.info('2FA is coming in the next update')}
-        />
-        <div className="px-4 py-3.5 flex items-start gap-3">
-          <AlertTriangle className="w-4 h-4 text-warning shrink-0 mt-0.5" />
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            We recommend enabling Two-Factor Authentication to protect your wallet and business data.
-          </p>
-        </div>
+        {twoFactorOffered && (
+          <LinkRow
+            label="Two-Factor Authentication"
+            description={twoFactor!.enabled
+              ? 'On: an authenticator code is asked at sign-in. Manage it in Account settings'
+              : 'Off: add an authenticator app code at sign-in, in Account settings'}
+            href="/account"
+          />
+        )}
+        {twoFactorOffered && !twoFactor!.enabled && (
+          <div className="px-4 py-3.5 flex items-start gap-3">
+            <AlertTriangle className="w-4 h-4 text-warning shrink-0 mt-0.5" aria-hidden="true" />
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              We recommend turning on Two-Factor Authentication to protect your wallet and business data.
+            </p>
+          </div>
+        )}
       </Section>
 
       {/* ── Data & Analytics ── */}

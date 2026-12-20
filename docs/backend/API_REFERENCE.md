@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **552** across **66** mounted modules · Generated: 2026-12-20
+> Endpoints: **553** across **66** mounted modules · Generated: 2026-12-20
 
 | Legend | Meaning |
 |---|---|
@@ -41,7 +41,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`docs`](#docs--docs) (1)
 - [`externalSources`](#externalsources--external-data-sources) (9)
 - [`feed`](#feed--the-business-feed-built-on-the-server) (1)
-- [`flags`](#flags--flags) (65)
+- [`flags`](#flags--flags) (66)
 - [`friends`](#friends--friends) (1)
 - [`giftCards`](#giftcards--gift-cards-and-packages-a-business-sells-beauty-) (7)
 - [`hashtags`](#hashtags--hashtags) (3)
@@ -336,8 +336,8 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `PUT` | `/api/devops/versions/:version` | 👑 admin | routes/devops.ts:271 |
 | `GET` | `/api/devops/health-summary` | 👑 admin | routes/devops.ts:294 |
 | `GET` | `/api/devops/telemetry` | 👑 admin | routes/devops.ts:313 |
-| `POST` | `/api/devops/copilot` | 👑 admin | routes/devops.ts:452 |
-| `GET` | `/api/devops/scorecard` | 👑 admin | routes/devops.ts:475 |
+| `POST` | `/api/devops/copilot` | 👑 admin | routes/devops.ts:461 |
+| `GET` | `/api/devops/scorecard` | 👑 admin | routes/devops.ts:484 |
 
 ## directOrders — Buy by paying the seller directly (guest or signed in).
 
@@ -413,71 +413,72 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/flags/page-guided-tours` | ⚪ optional | routes/flags.ts:10 |
-| `GET` | `/api/flags/stories` | ⚪ optional | routes/flags.ts:17 |
-| `GET` | `/api/flags/business-type-picker` | ⚪ optional | routes/flags.ts:24 |
-| `GET` | `/api/flags/agriculture-starter-content` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/animal-enquiries` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/appointment-booking` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/appointment-deposits` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/appointment-reminders` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/appointment-staff` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/beauty-starter-content` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/catering-requests` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/checkout-coupons` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/checkout-delivery` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/class-enrolment` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/commerce-starter-content` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/construction-starter-content` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/date-requests` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/education-starter-content` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/equipment-hire` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/export-lots` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/farm-details` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/farm-units` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/fixed-start-times` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/food-starter-content` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/gift-cards` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/health-service-reviews` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/health-starter-content` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/hospitality-starter-content` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/item-choices` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/job-applications` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/job-details` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/learner-details` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/meeting-modes` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/menu-ordering` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/multi-item-checkout` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/order-times` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/parcel-tracking` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/product-variants` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/professional-starter-content` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/publish-acknowledgements` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/quote-requests` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/rental-options` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/rentals-by-day` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/repeat-orders` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/school-applications` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/studio-add-missing-words` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/studio-inline-details` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/studio-inline-items` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/studio-inline-list-items` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/studio-inline-photos` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/studio-inline-text` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/studio-preview-editing` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/studio-section-drag` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/studio-words-menu` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/tour-departures` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/transport-details` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/transport-starter-content` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/unit-enquiries` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/vehicle-enquiries` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/weekly-lessons` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/navigation-v2` | ⚪ optional | routes/flags.ts:99 |
-| `GET` | `/api/flags/language-picker` | ⚪ optional | routes/flags.ts:106 |
-| `GET` | `/api/flags/` | 🔒 auth | routes/flags.ts:112 |
-| `GET` | `/api/flags/:name` | 🔒 auth | routes/flags.ts:126 |
-| `PUT` | `/api/flags/:name` | 👑 admin | routes/flags.ts:133 |
+| `GET` | `/api/flags/page-guided-tours` | ⚪ optional | routes/flags.ts:11 |
+| `GET` | `/api/flags/stories` | ⚪ optional | routes/flags.ts:18 |
+| `GET` | `/api/flags/business-type-picker` | ⚪ optional | routes/flags.ts:25 |
+| `GET` | `/api/flags/agriculture-starter-content` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/animal-enquiries` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/appointment-booking` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/appointment-deposits` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/appointment-reminders` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/appointment-staff` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/beauty-starter-content` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/catering-requests` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/checkout-coupons` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/checkout-delivery` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/class-enrolment` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/commerce-starter-content` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/construction-starter-content` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/date-requests` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/education-starter-content` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/equipment-hire` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/export-lots` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/farm-details` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/farm-units` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/fixed-start-times` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/food-starter-content` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/gift-cards` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/health-service-reviews` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/health-starter-content` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/hospitality-starter-content` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/item-choices` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/job-applications` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/job-details` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/learner-details` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/meeting-modes` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/menu-ordering` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/multi-item-checkout` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/order-times` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/parcel-tracking` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/product-variants` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/professional-starter-content` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/publish-acknowledgements` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/quote-requests` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/rental-options` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/rentals-by-day` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/repeat-orders` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/school-applications` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/studio-add-missing-words` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/studio-inline-details` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/studio-inline-items` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/studio-inline-list-items` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/studio-inline-photos` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/studio-inline-text` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/studio-preview-editing` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/studio-section-drag` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/studio-words-menu` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/tour-departures` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/transport-details` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/transport-starter-content` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/unit-enquiries` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/vehicle-enquiries` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/weekly-lessons` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/navigation-v2` | ⚪ optional | routes/flags.ts:100 |
+| `GET` | `/api/flags/language-picker` | ⚪ optional | routes/flags.ts:107 |
+| `GET` | `/api/flags/` | 🔒 auth | routes/flags.ts:113 |
+| `GET` | `/api/flags/:name` | 🔒 auth | routes/flags.ts:127 |
+| `PUT` | `/api/flags/:name` | 👑 admin | routes/flags.ts:136 |
+| `DELETE` | `/api/flags/:name` | 👑 admin | routes/flags.ts:154 |
 
 ## friends — friends
 

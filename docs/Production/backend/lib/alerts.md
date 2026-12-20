@@ -20,3 +20,5 @@ Extracted facts (auto):
 ## 4. What does it touch?
 
 **Source:** `backend/lib/alerts.ts`
+
+**Since 2026-12-20 (audit NB-304):** `errorsLastHour(pool)` sums `error_counts_minute` for the last 60 minutes (every occurrence counts) and deletes minutes older than 7 days; before migrate123 it falls back to counting fingerprints seen in the hour.

@@ -248,7 +248,8 @@ Features:
 ### Alert checks (every 15 minutes)
 
 The thresholds in `backend/lib/alerts.ts` (error spike, payment success rate, backup age,
-Redis) are evaluated by the `alert-checks` scheduled job every 15 minutes
+Redis; the error spike counts every captured error in the last 60 minutes from
+`error_counts_minute`, not distinct fingerprints, audit NB-304, migrate123) are evaluated by the `alert-checks` scheduled job every 15 minutes
 (`.github/workflows/scheduled-jobs.yml` → `POST /api/internal/jobs/alert-checks`), not only
 when an admin opens the DevOps page (audit NB-055). Each **SEV1** alert, and a backup older
 than 50 hours or missing (`backup_stale` / `backup_missing` at SEV2, DECISIONS 2026-12-09

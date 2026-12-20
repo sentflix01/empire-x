@@ -1828,9 +1828,20 @@ Check a single flag for current user. Requires auth.
 **Response:** `{ "flag": "personalized_feed", "enabled": false }`
 
 ### PUT /api/flags/:name
-Update a flag in Redis. **Requires admin.**
+Set an admin override. **Requires admin.** Stored in the database (`app_settings` key `ff:<name>`) and kept until it is
+changed or cleared; it applies on the instance that saved it at once and on every other instance within a minute
+(audit NB-310; it used to live in Redis for one hour). An `FF_<NAME>` env var still wins. Audit-logged
+(`feature_flag.set`).
 
-**Request:** `{ "enabled": true, "rollout": 10 }`
+**Request:** `{ "enabled": true, "rollout": 10 }` (`rollout` optional, a whole number 0–100).
+**Errors:** `400` bad body; `404` unknown flag name (nothing is stored).
+
+### DELETE /api/flags/:name
+Clear the admin override, so the flag follows its default again. **Requires admin.** `404` for an unknown flag.
+Audit-logged (`feature_flag.cleared`).
+
+`GET /api/flags` returns, per flag, `env_override`, `admin_override` (`{enabled, rollout, updated_at}` or `null`) and
+`effective`.
 
 ---
 

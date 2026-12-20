@@ -134,6 +134,7 @@ psql $DATABASE_URL -c "\dt"  # list all tables
 | `migrate120.js` | Upload ledger (NB-576, NB-532): `uploaded_files` (URL, uploader, type, size), backfilled for URLs exactly one account references. Idempotent; rollback in the file header. |
 | `migrate121.js` | Telegram linking (NB-530): `telegram_link_tokens` (SHA-256 of the one-time token, 15 minutes), `users.telegram_verified_at`. Idempotent; rollback in the file header. |
 | `migrate122.js` | Search indexes (NB-084): expression GIN `idx_showrooms_search_fts` on the showroom text vector the search uses; trigram GIN indexes on `showrooms.title`/`description`, `user_profiles.display_name` and the five `businesses` search columns. Built `CONCURRENTLY` (tables stay writable); an index left invalid by an interrupted run is rebuilt. Idempotent; rollback: drop the indexes. |
+| `migrate123.js` | `error_counts_minute` (minute, n): every captured server error adds 1 to its minute, so the error-spike alert counts occurrences (NB-304); the alert check deletes minutes older than 7 days. Idempotent; rollback: drop the table (the alert then counts fingerprints again). |
 
 Mewacho and the other deferred areas are not mounted in the launch app. Their historical schemas and records are retained; see `docs/product/POST_LAUNCH_FEATURES.md` before considering data cleanup or a future rebuild.
 
@@ -143,7 +144,7 @@ Mewacho and the other deferred areas are not mounted in the launch app. Their hi
 
 When you need to add a new column, table, or index:
 
-1. Create `backend/db/migrateN.js` with the next free number (currently `migrate123.js`; check `ls backend/db/migrate*.js`). Never reuse a number
+1. Create `backend/db/migrateN.js` with the next free number (currently `migrate124.js`; check `ls backend/db/migrate*.js`). Never reuse a number
 2. Follow the existing pattern:
 ```js
 require('dotenv').config({ path: require('path').join(__dirname, '../.env') });

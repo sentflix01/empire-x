@@ -41,10 +41,10 @@ This inventory documents the routes currently present in `frontend-next/app`. De
 | `/notifications` | `Notifications` | 5 | `app/(app)/notifications/page.tsx` |
 | `/onboarding` | `Onboarding` | 4 | `app/(auth)/onboarding/page.tsx` |
 | `/orders/cancel` | `ui/button` | 42 | `app/(app)/orders/cancel/page.tsx` |
-| `/orders/success` | `ui/button` | 130 | `app/(app)/orders/success/page.tsx` |
+| `/orders/success` | `ui/button`, `lib/paymentState` | 157 | `app/(app)/orders/success/page.tsx` (says paid only when the order is paid, NB-320) |
 | `/orders` | `Orders` | 5 | `app/(app)/orders/page.tsx` |
-| `/p/[username]` | `Profile` | 13 | `app/p/[username]/page.tsx` |
-| `/` | `page entry (auth redirect)` | 19 | `app/page.tsx` |
+| `/p/[username]` | redirect to `/profile/<id>` | 13 | `app/p/[username]/page.tsx` (NB-322) |
+| `/` | `page entry (auth redirect: nb_auth → /feed, else /landing)` | 16 | `app/page.tsx` (NB-321) |
 | `/privacy` | `PrivacyAndSecurity` | 7 | `app/(app)/privacy/page.tsx` |
 | `/products/[id]` | `ProductDetail` | 4 | `app/(app)/products/[id]/page.tsx` |
 | `/products/create` | `ProductCreate` | 5 | `app/(app)/products/create/page.tsx` |
