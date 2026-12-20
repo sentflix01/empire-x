@@ -115,7 +115,8 @@ A = {
   "Bakery & Pastry": {"Dabo": "id:lKDioOEj7v4"},
   "Barber Supply": {"Barber cape": "id:iOdWp__E6AA", "Clipper blades": "id:wQHiUMEZs_k"},
   # "Bed & Breakfast" / "Twin room" was the same photo as Hotel & Guesthouse's "Family room": now two single iron beds in a sunlit attic room (batch 43).
-  "Bed & Breakfast": {"Airport pickup": "id:XDw-MK_Kp6Q", "Twin room": "id:vFXMsnuOMTg"},
+  # "Bed & Breakfast" / "Double room" was a photo credited to the company account "Point3D Commercial Imaging Ltd.": now a made double bed with white linen beside a wooden bedside table and lamp (batch 56).
+  "Bed & Breakfast": {"Airport pickup": "id:XDw-MK_Kp6Q", "Twin room": "id:vFXMsnuOMTg", "Double room": "id:nVDaaKMtiMo"},
   "Beekeeping": {"White honey": "id:ZlIbeZy7ml4"},
   "Beverage Distributor": {"Bottled water (pack of 12)": "id:rJxh46Mf5ZQ", "Juice (case of 12)": "id:hom5fPULf4I", "Soft drinks (crate of 24)": "id:8tyKRb0B3iA"},
   "Bike Tour": {"City bike tour": "id:hfhra5dsnXg"},
@@ -316,6 +317,8 @@ H = {
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
 # batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
 B = {
+  # Was "I3HPUolh5hA", a photo credited to the company account "Mediamodifier" (a mockup maker): now a desk with a calculator, ring binders, a squared notebook and a pencil (batch 56).
+  "Business Registration": "id:-6LEDthF1AI",
   # Was "W7AyAs7azHc", a photo credited to the company account "Mediamodifier" (a mockup maker): now a rolled towel, a plain pump bottle, a tea light and pink tulips (batch 55).
   "Waxing Salon": "id:VxAwTeiqDao",
   # Was "seeds#16", the same photo as Agri Supplies' hero: now grain silos under an evening sky (batch 29).
@@ -383,6 +386,12 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "JwsC35NIU5s", a photo credited to the company account "Izhak Agency": now a corridor of gold-panelled lift doors with a blurred passer-by (batch 56).
+  "Elevator Services": {"JwsC35NIU5s": "id:FQxzbG0L76c"},
+  # Was "c-KRSHct7Ho", a photo credited to the company account "Artboard Studio": now a hand writing formulas on a chalkboard (batch 56).
+  "Teacher Training": {"c-KRSHct7Ho": "id:0uKaXrG9zaQ"},
+  # Was "qg4bsLrwhl0", a photo credited to the company account "Etactics Inc": now a younger hand holding an elderly person's hands, in black and white (batch 56).
+  "Home Healthcare": {"qg4bsLrwhl0": "id:mwGrAl1X514"},
   # Was "ovGrEUgrkyE" (credit showed a review-site web address): now a close-up of a battery terminal post (batch 47).
   "Car Battery": {"ovGrEUgrkyE": "id:uOMG6m4-n1k"},
 }
