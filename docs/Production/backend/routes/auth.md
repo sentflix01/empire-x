@@ -10,34 +10,38 @@ Authentication and account lifecycle: register with OTP email verification, veri
 
 ## 3. What does it do?
 
+Since audit Medium batch 8 (Dec 2026):
+- **Sign-up** (NB-078): an address that already has an account (verified, suspended or never verified) gets the same `201` answer as a new one. A verified or suspended account is not changed, and its owner is emailed at most once an hour; a never-verified one gets a new code as before.
+- **Refresh** (NB-079): each refresh token carries its sign-in session (`fam`) and sign-in time (`auth_time`). A token works once, checked and marked in one statement. A token used again more than 60 s after its first use revokes every token of that sign-in and is audit-logged (`auth.refresh_token_reused`). A sign-in lasts at most 30 days (`SESSION_ABSOLUTE_LIFETIME_SECONDS`), then `401 SESSION_EXPIRED`.
+
 
 ### Endpoints (23)
 
 | Method | Path | Auth | Line |
 |---|---|---|---|
-| `POST` | `/api/auth/register` | public | 240 |
-| `POST` | `/api/auth/verify-otp` | public | 335 |
-| `POST` | `/api/auth/resend-otp` | public | 427 |
-| `POST` | `/api/auth/demo` | public | 464 |
-| `POST` | `/api/auth/demo/exit` | public | 533 |
-| `POST` | `/api/auth/demo/reset` | public | 553 |
-| `POST` | `/api/auth/workspace` | auth | 571 |
-| `POST` | `/api/auth/onboarding-mode` | public | 577 |
-| `POST` | `/api/auth/login-code` | public | 593 |
-| `POST` | `/api/auth/login-code/verify` | public | 621 |
-| `POST` | `/api/auth/login` | public | 667 |
-| `POST` | `/api/auth/mfa/verify` | public | 786 |
-| `POST` | `/api/auth/google` | public | 849 |
-| `GET` | `/api/auth/me` | auth | 1004 |
-| `GET` | `/api/auth/me/export` | auth | 1049 |
-| `DELETE` | `/api/auth/me` | auth | 1062 |
-| `POST` | `/api/auth/forgot-password` | public | 1117 |
-| `POST` | `/api/auth/reset-password` | public | 1153 |
-| `PUT` | `/api/auth/update-name` | auth | 1204 |
-| `PUT` | `/api/auth/change-password` | auth | 1226 |
-| `POST` | `/api/auth/refresh` | public | 1265 |
-| `POST` | `/api/auth/logout` | public | 1354 |
-| `POST` | `/api/auth/logout-all` | auth | 1394 |
+| `POST` | `/api/auth/register` | public | 334 |
+| `POST` | `/api/auth/verify-otp` | public | 445 |
+| `POST` | `/api/auth/resend-otp` | public | 521 |
+| `POST` | `/api/auth/demo` | public | 558 |
+| `POST` | `/api/auth/demo/exit` | public | 627 |
+| `POST` | `/api/auth/demo/reset` | public | 647 |
+| `POST` | `/api/auth/workspace` | auth | 665 |
+| `POST` | `/api/auth/onboarding-mode` | public | 671 |
+| `POST` | `/api/auth/login-code` | public | 742 |
+| `POST` | `/api/auth/login-code/verify` | public | 776 |
+| `POST` | `/api/auth/login` | public | 830 |
+| `POST` | `/api/auth/mfa/verify` | public | 956 |
+| `POST` | `/api/auth/google` | public | 1149 |
+| `GET` | `/api/auth/me` | auth | 1465 |
+| `GET` | `/api/auth/me/export` | auth | 1514 |
+| `DELETE` | `/api/auth/me` | auth | 1527 |
+| `POST` | `/api/auth/forgot-password` | public | 1586 |
+| `POST` | `/api/auth/reset-password` | public | 1622 |
+| `PUT` | `/api/auth/update-name` | auth | 1673 |
+| `PUT` | `/api/auth/change-password` | auth | 1695 |
+| `POST` | `/api/auth/refresh` | public | 1734 |
+| `POST` | `/api/auth/logout` | public | 1859 |
+| `POST` | `/api/auth/logout-all` | auth | 1899 |
 
 ## 4. What does it touch?
 

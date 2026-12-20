@@ -6,7 +6,7 @@ Status: [x] done, [~] partial, [ ] planned batch
 - [x] `backend/index` - server entry point & middleware pipeline
 - [x] `backend/lib` (12 files)
 - [x] `backend/middleware` (8 files)
-- [x] `backend/services` (4 files)
+- [x] `backend/services` (6 files)
 - [x] `backend/utils` (2 files)
 - [x] `backend/db` core (pool, migrate-all, migrations registry, seed helpers)
 - [x] `backend/scripts` (5 operational tools)

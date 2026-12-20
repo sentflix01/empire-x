@@ -264,7 +264,8 @@
     "loginCodeInvalid": "That code is wrong or has expired. Request a new one.",
     "signingIn": "Signing in…",
     "signInTitle": "Sign in",
-    "signInSubtitle": "Welcome back to Nodbusiness"
+    "signInSubtitle": "Welcome back to Nodbusiness",
+    "existingAccountNote": "Already have an account with this email? We sent a note instead of a code."
   },
   "onboarding": {
     "chooseType": "Choose Your Account Type",

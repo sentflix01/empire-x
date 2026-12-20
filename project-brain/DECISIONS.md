@@ -3223,9 +3223,40 @@ items in the open list until confirmed.
 - **Related documentation:** `docs/backend/API.md` (Sign-in and integration safety),
   `docs/Production/backend/routes/telegram.md`, `docs/operations/ENVIRONMENT_VARIABLES.md`.
 
+### 2026-12-20 — Sessions last at most 30 days; a reused refresh token ends the sign-in; sign-up does not reveal accounts (NB-079, NB-078)
+
+- **Status:** Proposed (owner to confirm).
+- **Context:** a refresh token could be refreshed for ever, two requests with one token could both succeed, and a stolen
+  token kept working alongside the owner's. Sign-up answered "An account with this email already exists" (409),
+  "Account suspended" (403) or "awaiting verification" (200), so anyone could check whether an address has an account,
+  while login and the code check were already made non-revealing (batch 5, NB-375).
+- **Sources (checked 20 Dec 2026):** OWASP Authentication Cheat Sheet, "Authentication Responses" (for account creation
+  "a generic error message can be applied regarding the case in which the user exists"; the same work either way so
+  timing does not leak). RFC 9700 (OAuth 2.0 Security BCP) §2.2.2: refresh tokens for public clients "MUST be
+  sender-constrained or use refresh token rotation as described in Section 4.14". NIST SP 800-63B-4 §2 Reauthentication:
+  overall timeout "SHOULD be no more than 30 days at AAL1"; "no more than 24 hours at AAL2" with 1 hour inactivity.
+- **Decision (in code, easy to reverse):**
+  1. A sign-in lasts at most **30 days** however often it is refreshed (NIST AAL1 upper bound; most members sign in with
+     a password only). Money actions already need a fresh "confirm it is you" within 10 minutes (batch 6), which covers
+     the AAL2-style risk without signing everyone out daily. No inactivity timeout beyond the 7-day refresh token.
+  2. Each refresh token works once, checked and marked in one statement. Used again within 60 s (a lost answer, a tab
+     race) it is refused only; used again later, every token of that sign-in is revoked and the event is audit-logged.
+     The other sign-ins of the same person continue. Access tokens already issued live out their 15 minutes.
+  3. Sign-up answers every valid request with the same `201` message. A verified or suspended account is not changed and
+     its owner is emailed "someone tried to create an account with your email" at most once an hour. The code screen
+     tells the person that an existing account got a note instead of a code, with a Sign in link.
+- **Rejected:** 24-hour sessions for everyone (AAL2 bound; members would sign in daily on their phones); no absolute
+  limit (a stolen cookie works for ever); revoking all the person's sessions on reuse (signs out every device for one
+  stolen cookie); no grace window (a lost answer would sign people out); keeping the 409 message (enumeration);
+  a CAPTCHA on sign-up instead (costs money or adds a third party, and does not stop slow checking).
+- **Residual:** the once-an-hour notice limit means a repeat attempt sends no email and answers slightly faster.
+- **How to reverse:** in `backend/routes/auth.ts`, change `SESSION_ABSOLUTE_LIFETIME_SECONDS` (or set it very large);
+  set `REFRESH_REUSE_GRACE_SECONDS` larger; restore the 409/403 answers in `POST /register` (the frontend still shows
+  the "already has an account" message on a 409). Tests: `backend/test/db/auditMediumBatch8.db.test.js`.
+
 ### 2026-12-20 — Stripe plans: a failed renewal ends access with the paid period; duplicate checkouts are refunded; browser errors are scrubbed (NB-570, NB-571, NB-340)
 
-- **Status:** Proposed (owner to confirm). Counsel to confirm the refund and billing wording before the production clone launches.
+- **Status:** Accepted (owner, 20 Dec 2026: "Accept and continue"). Counsel to confirm the refund and billing wording before the production clone launches.
 - **Context:** Stripe moves a subscription's period on when it tries to renew, paid or not, and the webhook copied that
   period, so a business whose card failed kept Premium for a month free while Stripe retried. Unknown statuses were not
   handled, `customer.subscription.deleted` did not end the period, and two checkouts in two tabs created two paid

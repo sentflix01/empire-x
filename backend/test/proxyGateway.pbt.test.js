@@ -31,6 +31,11 @@ jest.mock('../services/ssrfValidator', () => ({
   isBlockedIp: jest.fn().mockReturnValue(false),
 }));
 
+// The gateway fetches through services/safeFetch (audit NB-080).
+jest.mock('../services/safeFetch', () => ({
+  safeFetch: jest.fn().mockResolvedValue({ ok: true, status: 200, json: async () => [] }),
+  SsrfBlockedError: class SsrfBlockedError extends Error {},
+}));
 jest.mock('../services/credentialEncryption', () => ({
   encrypt: jest.fn((p) => ({ iv: 'iv', authTag: 'at', ciphertext: p })),
   decrypt: jest.fn((obj) => obj.ciphertext),
@@ -152,13 +157,9 @@ describe('Property 15 — Disabled source returns empty array', () => {
   });
 
   // Feature: showroom-external-api, Property 15: Disabled source returns empty array
-  test('outbound fetch (global fetch / node-fetch) is never called when source is disabled', async () => {
+  test('outbound fetch (safeFetch) is never called when source is disabled', async () => {
     // Spy on global fetch if available, otherwise mock it
-    const fetchSpy = jest.spyOn(globalThis, 'fetch').mockResolvedValue({
-      ok: true,
-      status: 200,
-      json: async () => [],
-    });
+    const fetchSpy = require('../services/safeFetch').safeFetch;
 
     await fc.assert(
       fc.asyncProperty(
@@ -181,6 +182,5 @@ describe('Property 15 — Disabled source returns empty array', () => {
       { numRuns: 50 }
     );
 
-    fetchSpy.mockRestore();
   });
 });

@@ -1,10 +1,19 @@
 # Project Brain Changelog
 
+## 2026-12-20 — Sessions, sign-up and outbound requests (audit Medium batch 8)
+
+- Refresh tokens work once (atomically); a reused token ends that whole sign-in and is audit-logged; a sign-in lasts at
+  most 30 days (NB-079; DECISIONS 2026-12-20 sessions, Proposed).
+- Sign-up answers the same whether or not an address has an account and emails the owner instead (NB-078; same entry).
+- Showroom data sources and webhooks are protected against DNS rebinding, with a body cap and deadline (NB-080).
+- Redis commands time out after 2 s (NB-083).
+- Batch 7 decision (billing) recorded as Accepted.
+
 ## 2026-12-20 — Billing, privacy and reliability (audit Medium batch 7)
 
 - Stripe plans: a failed renewal no longer extends the paid period, unknown statuses count as unpaid, and a cancelled
   plan ends when Stripe ended it (NB-570). A duplicate paid checkout is cancelled and refunded; checkout reuses the stored
-  customer (NB-571). DECISIONS 2026-12-20 (billing), Proposed.
+  customer (NB-571). DECISIONS 2026-12-20 (billing), Accepted.
 - Expired stories take their photo or video with them (NB-305); the privacy policy retention row is updated.
 - Browser error reports are scrubbed of emails, phone numbers and tokens on both sides, capped at 10 a page, and no
   longer include `console.error` output (NB-340).

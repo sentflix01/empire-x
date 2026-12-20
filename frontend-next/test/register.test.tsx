@@ -91,6 +91,19 @@ describe('Register form', () => {
     expect(document.querySelector('#password')!.getAttribute('aria-invalid')).toBe('true');
   });
 
+  it('after sign-up, the code screen says an existing account gets a sign-in note instead (NB-078)', async () => {
+    vi.mocked(client.post).mockResolvedValueOnce({ data: { message: 'Check your email.' } } as never);
+    render(<Register />);
+    fireEvent.change(screen.getByRole('textbox', { name: /email/i }), { target: { value: 'maybe@example.com' } });
+    fireEvent.change(document.querySelector('input[type="password"]')!, { target: { value: 'violet-harbour-tram-91' } });
+    pickDob();
+    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
+    expect((await screen.findByText(/Already have an account with this email\?/)).textContent).toMatch(/note instead of a code/);
+    const signIn = screen.getAllByRole('link', { name: 'Sign in' }).find((a) => /email=maybe/.test(a.getAttribute('href') ?? ''));
+    expect(signIn).toBeTruthy();
+  });
+
   it('a used email offers Sign in and Reset password', async () => {
     vi.mocked(client.post).mockRejectedValueOnce({ status: 409, error: 'An account with this email already exists' });
     render(<Register />);

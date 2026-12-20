@@ -35,7 +35,8 @@ import { evictSocketUser, forceDisconnectUser } from '../socket';
 import { anonymizeAccount, deletionBlocker, exportAccountData } from '../lib/accountData';
 import { deleteStoredFiles } from '../lib/storedFiles';
 import { deleteVerificationFolder } from '../lib/verificationRetention';
-import { clearValue, getValue, incrementCounter, isTokenRevoked, revokeAllSessions, revokeTokenId, setValue, takeValue } from '../lib/authSecurityStore';
+import { auditLog } from '../lib/auditLogger';
+import { clearValue, getValue, incrementCounter, isTokenRevoked, revokeAllSessions, revokeSessionFamily, revokeTokenId, setValue, takeValue, useTokenIdOnce } from '../lib/authSecurityStore';
 import * as apiError from '../lib/apiError';
 import logger from '../lib/logger';
 import { newPasswordProblem } from '../lib/passwordPolicy';
@@ -145,12 +146,37 @@ function signAccessToken(userId: string, isDemo = false): string {
   );
 }
 
-function signRefreshToken(userId: string, isDemo = false): string {
+/**
+ * One sign-in session (audit NB-079): `fam` names it and stays the same
+ * through every rotation, `auth_time` is when the person signed in. A sign-in
+ * starts a new session; a refresh carries the old one on.
+ */
+interface RefreshSession { family: string; authTime: number }
+
+/** A session lasts at most this long after sign-in, however often it is refreshed (Proposed, DECISIONS 2026-12-20). */
+export const SESSION_ABSOLUTE_LIFETIME_SECONDS = 30 * 24 * 60 * 60;
+/** A refresh token used again within this window is a lost answer or a race, not theft. */
+const REFRESH_REUSE_GRACE_SECONDS = 60;
+
+function signRefreshToken(userId: string, isDemo = false, session?: RefreshSession): string {
+  const now = Math.floor(Date.now() / 1000);
+  const authTime = session?.authTime ?? now;
+  // Never outlive the absolute lifetime.
+  const maxSeconds = Math.max(60, authTime + SESSION_ABSOLUTE_LIFETIME_SECONDS - now);
+  const configured = process.env.JWT_REFRESH_EXPIRES_IN ?? '7d';
   return jwt.sign(
-    { sub: userId, type: 'refresh', demo: isDemo },
+    { sub: userId, type: 'refresh', demo: isDemo, fam: session?.family ?? uuidv4(), auth_time: authTime },
     process.env.JWT_SECRET as string,
-    { expiresIn: (process.env.JWT_REFRESH_EXPIRES_IN ?? '7d') as '7d', jwtid: uuidv4() },
+    { expiresIn: Math.min(maxSeconds, durationSeconds(configured)), jwtid: uuidv4() },
   );
+}
+
+/** '7d', '12h', '30m', '45s' or a number of seconds. */
+function durationSeconds(value: string): number {
+  const m = /^(\d+)\s*([smhd]?)$/.exec(value.trim());
+  if (!m) return 7 * 24 * 60 * 60;
+  const n = Number(m[1]);
+  return n * ({ s: 1, m: 60, h: 3600, d: 86400, '': 1 } as Record<string, number>)[m[2]];
 }
 
 function refreshCookieSameSite(): 'lax' | 'none' {
@@ -160,9 +186,9 @@ function refreshCookieSameSite(): 'lax' | 'none' {
   return process.env.NODE_ENV === 'production' ? 'none' : 'lax';
 }
 
-function signToken(userId: string, res: Response, isDemo = false): string {
+function signToken(userId: string, res: Response, isDemo = false, session?: RefreshSession): string {
   const accessToken = signAccessToken(userId, isDemo);
-  const refreshToken = signRefreshToken(userId, isDemo);
+  const refreshToken = signRefreshToken(userId, isDemo, session);
   const isProd = process.env.NODE_ENV === 'production';
   res.cookie('refresh_token', refreshToken, {
     httpOnly: true,
@@ -234,11 +260,11 @@ async function revokeToken(jti: string, expiresAt: number): Promise<void> {
   await revokeTokenId(jti, expiresAt);
 }
 
-async function isRevoked(jti: string | undefined, userId?: string | undefined, iat?: number | undefined, isDemo = false): Promise<boolean> {
+async function isRevoked(jti: string | undefined, userId?: string | undefined, iat?: number | undefined, isDemo = false, family?: string): Promise<boolean> {
   if (!jti && !userId) return false;
   if (isDemo) return false;
   try {
-    return await isTokenRevoked(jti, userId, iat);
+    return await isTokenRevoked(jti, userId, iat, family);
   } catch (err) {
     // Fail closed: if revocation cannot be checked, do not issue new tokens.
     logger.error({ err: (err as Error).message }, 'auth: revocation check failed');
@@ -337,8 +363,19 @@ router.post('/register', async (req: Request, res: Response) => {
     );
 
     if (existing.rows.length) {
-      if (existing.rows[0].is_banned) {
-        res.status(403).json({ error: 'Account suspended. Contact support.' });
+      // An address that already has an account gets the same answer as a new
+      // one, so sign-up cannot be used to find out who has an account (audit
+      // NB-078; Proposed, DECISIONS 2026-12-20). The owner is emailed instead,
+      // at most once an hour, and nothing about the account changes.
+      if (existing.rows[0].is_banned || existing.rows[0].is_verified) {
+        await bcrypt.hash(password, 12); // same work as a new sign-up
+        try {
+          const sent = await incrementCounter(`register_notice:${normalizedEmail}`, 60 * 60);
+          if (sent === 1) await sendCustomEmail(normalizedEmail, 'Someone tried to create a Nodbusiness account with your email', ACCOUNT_EXISTS_NOTICE_HTML);
+        } catch (err) {
+          logger.warn({ err: (err as Error).message }, 'Register: account-exists notice not sent');
+        }
+        res.status(201).json({ message: REGISTER_ACCEPTED_MESSAGE });
         return;
       }
       if (!existing.rows[0].is_verified) {
@@ -363,11 +400,9 @@ router.post('/register', async (req: Request, res: Response) => {
           res.status(503).json({ error: 'We could not send a verification email. Please try again shortly.', code: 'OTP_DELIVERY_FAILED' });
           return;
         }
-        res.status(200).json({ message: 'Your account is awaiting verification. A new verification code has been sent.', pendingVerification: true });
+        res.status(201).json({ message: REGISTER_ACCEPTED_MESSAGE });
         return;
       }
-      res.status(409).json({ error: 'An account with this email already exists' });
-      return;
     }
 
     const passwordHash = await bcrypt.hash(password, 12);
@@ -391,7 +426,7 @@ router.post('/register', async (req: Request, res: Response) => {
       return;
     }
 
-    res.status(201).json({ message: 'Registration successful. Check your email for the verification code.' });
+    res.status(201).json({ message: REGISTER_ACCEPTED_MESSAGE });
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'Register error');
     apiError.serverError(res, 'Registration failed');
@@ -647,6 +682,14 @@ const LOCKOUT_TTL_SECONDS = 15 * 60; // 15 minutes
  */
 const ACCOUNT_LOCKOUT_THRESHOLD = 20;
 /** Sent to the owner when the everywhere lock starts; holds no link or personal data. */
+const REGISTER_ACCEPTED_MESSAGE = 'Check your email. If the address can be used, we sent a 6-digit verification code. If it already has an account, we sent a note on how to sign in.';
+const ACCOUNT_EXISTS_NOTICE_HTML = `
+  <div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:32px;background:#fff;">
+    <h1 style="color:#d97706;font-size:24px;margin:0 0 16px;">Nodbusiness</h1>
+    <p>Someone tried to create a new Nodbusiness account with this email address. You already have an account, so nothing was changed.</p>
+    <p>If this was you, sign in instead, or reset your password from the sign-in page if you have forgotten it.
+       If it was not you, you can ignore this email.</p>
+  </div>`;
 const LOCKOUT_ALERT_HTML = `
   <div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:32px;background:#fff;">
     <h1 style="color:#d97706;font-size:24px;margin:0 0 16px;">Nodbusiness</h1>
@@ -1737,7 +1780,8 @@ router.post('/refresh', async (req: Request, res: Response) => {
       'SELECT id, is_banned, ban_reason, is_demo, is_seed FROM users WHERE id = $1',
       [payload.sub],
     ),
-    payload.demo === true ? Promise.resolve(false) : isRevoked(payload.jti, payload.sub as string, payload.iat),
+    // The token's own id is checked below, atomically, to catch reuse.
+    payload.demo === true ? Promise.resolve(false) : isRevoked(undefined, payload.sub as string, payload.iat, false, typeof payload.fam === 'string' ? payload.fam : undefined),
   ]);
   if (!rows.length) {
     res.status(401).json({ error: 'User not found' });
@@ -1770,8 +1814,43 @@ router.post('/refresh', async (req: Request, res: Response) => {
     return;
   }
 
-  await revokeToken(payload.jti as string, payload.exp as number).catch(() => undefined);
-  const accessToken = signToken(payload.sub as string, res);
+  // Tokens from before sessions had a family carry their issue time instead.
+  const session: RefreshSession = {
+    family: typeof payload.fam === 'string' ? payload.fam : uuidv4(),
+    authTime: typeof payload.auth_time === 'number' ? payload.auth_time : (payload.iat as number),
+  };
+  const nowUnix = Math.floor(Date.now() / 1000);
+  if (nowUnix - session.authTime > SESSION_ABSOLUTE_LIFETIME_SECONDS) {
+    res.status(401).json({ error: 'Your session has ended. Please sign in again.', code: 'SESSION_EXPIRED' });
+    return;
+  }
+
+  // Rotation (audit NB-079): each refresh token works once, checked and marked
+  // in one statement. A token used again later than a lost-answer retry means
+  // a copy of it exists elsewhere, so every token of that sign-in is revoked.
+  let firstUse: number | null;
+  try {
+    firstUse = await useTokenIdOnce(payload.jti as string, payload.exp as number);
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'auth: refresh rotation failed');
+    res.status(503).json({ error: 'Please try again shortly.' });
+    return;
+  }
+  if (firstUse !== null) {
+    if (nowUnix - firstUse > REFRESH_REUSE_GRACE_SECONDS && typeof payload.fam === 'string') {
+      await revokeSessionFamily(payload.fam, SESSION_ABSOLUTE_LIFETIME_SECONDS)
+        .catch((err) => logger.error({ err: (err as Error).message }, 'auth: session revoke failed'));
+      logger.warn({ userId: payload.sub }, 'auth: refresh token reused; session revoked');
+      await auditLog({
+        actor_id: payload.sub as string, action: 'auth.refresh_token_reused', entity_type: 'user', entity_id: payload.sub as string,
+        metadata: { first_used_at: firstUse }, ip_address: req.ip ?? null, user_agent: req.get('user-agent') ?? null,
+      }).catch(() => undefined);
+    }
+    res.status(401).json({ error: 'Token has been revoked' });
+    return;
+  }
+
+  const accessToken = signToken(payload.sub as string, res, false, session);
   res.json({ access_token: accessToken });
 });
 

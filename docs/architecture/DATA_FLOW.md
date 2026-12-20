@@ -49,7 +49,9 @@ POST /api/auth/login
          │
          ├─ Sign refresh token: JWT HS256, type 'refresh',
          │   JWT_REFRESH_EXPIRES_IN (default 7d), set as the HttpOnly
-         │   `refresh_token` cookie (Secure; SameSite lax or none)
+         │   `refresh_token` cookie (Secure; SameSite lax or none).
+         │   Carries fam (sign-in session) and auth_time; each one
+         │   works once, reuse revokes the session, 30-day maximum
          │
          └─ Return { access_token, user }
                   │

@@ -59,8 +59,9 @@ describe('POST /register on an existing unverified account', () => {
     mockPool.query.mockResolvedValueOnce({ rows: [{ id: 'user-1', is_verified: false, is_banned: false }] });
     const response = await request(app).post('/api/auth/register')
       .send({ email: 'Victim@Example.com', password: 'victim-password', full_name: 'Victim', ...ADULT });
-    expect(response.status).toBe(200);
-    expect(response.body.pendingVerification).toBe(true);
+    // Same answer as a brand-new sign-up (audit NB-078).
+    expect(response.status).toBe(201);
+    expect(response.body.pendingVerification).toBeUndefined();
     const update = findCall(/^UPDATE users SET/);
     expect(update![0]).toContain('password_hash = $1');
     expect(update![0]).toContain('is_verified = FALSE');
@@ -72,10 +73,10 @@ describe('POST /register on an existing unverified account', () => {
     expect(update![1].slice(5)).toEqual([1990, TERMS_VERSION]);
   });
 
-  it('still refuses to touch a verified account', async () => {
+  it('still refuses to touch a verified account, without saying it exists', async () => {
     mockPool.query.mockResolvedValueOnce({ rows: [{ id: 'user-1', is_verified: true, is_banned: false }] });
     const response = await request(app).post('/api/auth/register').send({ email: 'a@example.com', password: 'whatever-123', ...ADULT });
-    expect(response.status).toBe(409);
+    expect(response.status).toBe(201);
     expect(findCall(/^UPDATE users/)).toBeUndefined();
   });
 });

@@ -40,18 +40,15 @@ version answers `422 TERMS_NOT_ACCEPTED` / `TERMS_VERSION_OUTDATED` with `curren
 `users.birth_year`, `age_confirmed_at`, `terms_version_accepted` and `terms_accepted_at` are stored; the
 full date is never stored or logged.
 **Password rules** (also for `reset-password` and `change-password`; `backend/lib/passwordPolicy.ts`, audit F-017): 8–128 characters, not one of 17,950 common passwords (`backend/data/common-passwords.txt`, case-insensitive), not the email address or its local part. A failing password answers `422 VALIDATION_ERROR` with a message to show.
-**Response 201:**
+**Response 201** (every valid request, whether or not the address has an account; audit NB-078):
 ```json
-{ "message": "Registration successful. Check your email for the verification code.", "userId": "uuid" }
+{ "message": "Check your email. If the address can be used, we sent a 6-digit verification code. If it already has an account, we sent a note on how to sign in." }
 ```
-**Response 200** (email already registered but never verified):
-```json
-{ "message": "Your account is awaiting verification. A new verification code has been sent.", "pendingVerification": true }
-```
-Re-registering an unverified email replaces its password and name with the new request's,
-so only the person who can read the inbox ends up controlling the account.
+A new address gets a code. A never-verified one gets a new code, and its password and name are
+replaced with the new request's, so only the person who can read the inbox ends up controlling the
+account. A verified or suspended account is not changed; its owner is emailed a note (at most once an hour).
 
-**Errors:** 422 (missing fields, password rules, date of birth, Terms, `AGE_REQUIREMENT`), 403 (account suspended), 409 (verified account with this email exists), 503 (`OTP_DELIVERY_FAILED`)
+**Errors:** 422 (missing fields, password rules, date of birth, Terms, `AGE_REQUIREMENT`), 503 (`OTP_DELIVERY_FAILED`). Older servers answered 403 (suspended) and 409 (verified account exists); the app still handles a 409.
 
 ---
 
@@ -1706,6 +1703,25 @@ Audit 2026-12-18, Medium batch 4:
   message edits get the same Clef check as new posts. Blocked text is `400`;
   flagged text is saved and an automated report is queued. If Clef is
   unavailable, the write goes through, as before.
+
+---
+
+## Sessions, sign-up and outbound requests
+
+Audit 2026-12-18, Medium batch 8:
+
+- **Refresh rotation** (NB-079): `POST /api/auth/refresh` accepts each refresh
+  token once, atomically. A token used again within 60 s answers `401`; used
+  again later, it also revokes every token of that sign-in (logged as
+  `auth.refresh_token_reused`). A sign-in lasts at most 30 days, then `401 {
+  code: 'SESSION_EXPIRED' }`; the new cookie never outlives that limit.
+- **Sign-up** (NB-078): `POST /api/auth/register` answers `201` with one
+  message for every valid request (see the endpoint above).
+- **Outbound requests** (NB-080): showroom data sources and business webhooks
+  connect only to the address that passed the SSRF check (no DNS rebinding),
+  never follow redirects, stop after 10 s and read at most 1 MiB (webhooks read
+  only the status).
+- **Redis** (NB-083): every command fails after 2 s instead of waiting.
 
 ---
 

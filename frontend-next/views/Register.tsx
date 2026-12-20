@@ -271,6 +271,11 @@ function Register() {
         {error && (
           <div id="otp-error" role="alert" className="mb-4 rounded-lg bg-destructive/10 px-3 py-2.5 text-sm text-destructive">{error}</div>
         )}
+        {/* Sign-up answers the same whether or not the address has an account (audit NB-078). */}
+        <p id="otp-existing-account" className="mb-4 text-center text-sm text-muted-foreground">
+          {t('auth.existingAccountNote', 'Already have an account with this email? We sent a note instead of a code.')}{' '}
+          <Link href={`/login?email=${encodeURIComponent(email)}`} className="font-medium text-primary underline">{t('auth.signIn', 'Sign in')}</Link>
+        </p>
         <div data-page-guide="register-otp" className="flex flex-col items-center gap-4 mb-6">
           <InputOTP
             maxLength={6}

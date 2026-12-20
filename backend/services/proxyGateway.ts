@@ -9,6 +9,7 @@ import type { AnyRedis } from '../lib/redis';
 import { encrypt, decrypt } from './credentialEncryption';
 import logger from '../lib/logger';
 import { validateUrl } from './ssrfValidator';
+import { safeFetch, SsrfBlockedError, type SafeFetchResponse } from './safeFetch';
 import { checkLimit } from './rateLimiter';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -77,6 +78,9 @@ export function applyMappings(items: unknown[], mappings: Mapping[]): MappedItem
     return mapped;
   });
 }
+
+/** Largest showroom data-source response read (audit NB-080). */
+const SECTION_MAX_BYTES = 1024 * 1024;
 
 export function buildCacheKey(showroomId: string, sectionKey: string): string {
   return `proxy:${showroomId}:${sectionKey}`;
@@ -235,14 +239,17 @@ export async function fetchSection(
   }
 
   // 7-8. Outbound fetch
-  let response: Response;
+  // safeFetch checks the address it actually connects to (DNS rebinding), caps
+  // the body at 1 MiB and never follows a redirect (audit NB-080).
+  let response: SafeFetchResponse;
   try {
-    const signal = (AbortSignal as unknown as { timeout: (ms: number) => AbortSignal }).timeout
-      ? (AbortSignal as unknown as { timeout: (ms: number) => AbortSignal }).timeout(10_000)
-      : (() => { const c = new AbortController(); setTimeout(() => c.abort(), 10_000); return c.signal; })();
-    response = await fetch(fetchOpts.url, { method: 'GET', headers: fetchOpts.headers, signal, redirect: 'error' });
+    response = await safeFetch(fetchOpts.url, { method: 'GET', headers: fetchOpts.headers, timeoutMs: 10_000, maxBytes: SECTION_MAX_BYTES });
   } catch (e) {
     const err = e as Error & { name?: string; code?: string };
+    if (err instanceof SsrfBlockedError) {
+      await writeHealthRecord(pool, { showroomId, sectionKey, sourceId: source.id, httpStatus: null, success: false, errorMsg: 'blocked_address' });
+      return { ssrfBlocked: true };
+    }
     noteFailure(source.id);
     await writeHealthRecord(pool, { showroomId, sectionKey, sourceId: source.id, httpStatus: null, success: false, errorMsg: err.message });
     const stale = await readStaleCache(redis, cacheKey);
