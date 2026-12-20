@@ -74,6 +74,7 @@
 - Unsplash batch 49: Snacks Brand (kolo) and Truck Stop (benzine, diesel) get their own item photos; 12 shared item photos left.
 - Unsplash batch 50: Scholarship Info (application review) and Veterinary Clinic (farm visit) get their own item photos; 10 shared item photos left.
 - Unsplash batch 51: Translation (certified translation) and Tej & Traditional (tibs, shiro) get their own item photos; 7 shared item photos left.
+- Unsplash batch 52: Sports Equipment (running shoes) and Tourist Car Rental (airport transfer) get their own item photos; 5 shared item photos left.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
