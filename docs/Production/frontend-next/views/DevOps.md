@@ -25,3 +25,5 @@ The Knowledge Base tab was removed in audit F-006: it read seven `/api/docs/*` r
 **Integrations:** AuthContext (useAuth)
 
 **Source file:** `frontend-next/views/DevOps`
+
+**Accessibility (audit NB-070, 2026-12-20):** each error row and each roadmap version has a chevron `<button>` with `aria-expanded` and a name ("Show error details", "Show v… details"); a click on the row stays as a mouse shortcut.

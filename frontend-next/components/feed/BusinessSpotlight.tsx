@@ -202,6 +202,8 @@ export default function BusinessSpotlight({
     <section ref={rootRef} aria-label={t('spotlight.named', { label: label(current.section) })} className={frame} style={{ height: SPOTLIGHT_HEIGHT }}>
       <div className="flex h-9 items-center justify-between gap-2 px-4">
         {slides.length > 1 ? (
+          // WAI-ARIA APG tabs: the tablist handles the arrow keys for its tabs, which hold the focus.
+          // eslint-disable-next-line jsx-a11y/interactive-supports-focus
           <div ref={tablistRef} role="tablist" aria-label={t('spotlight.sections')} className="no-scrollbar flex min-w-0 gap-1 overflow-x-auto"
             onKeyDown={(e) => {
               // WAI-ARIA tabs: arrows move between tabs, Home/End jump to the ends.
@@ -315,6 +317,8 @@ export function TileStrip({ tiles, label, themeColor, onBuy, onFillSection, visi
           ref={row}
           onScroll={measure}
           inert={displayOnly || undefined}
+          // A scrollable region must be reachable by keyboard so it can be scrolled (WCAG 2.1.1; axe scrollable-region-focusable).
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
           tabIndex={0}
           aria-label={t('spotlight.stripLabel', { label, count: tiles.length })}
           className="no-scrollbar flex h-full snap-x snap-mandatory gap-2 overflow-x-auto scroll-px-4 px-4 py-1 outline-none focus-visible:ring-2 focus-visible:ring-primary/50"

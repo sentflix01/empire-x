@@ -153,11 +153,10 @@ export default function BookingSheet({ room, businessName, buyer, onClose, polic
   if (!mounted) return null;
   return createPortal(
     <div
-      className="outline-none fixed inset-0 z-modal flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4"
-      ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="booking-title"
-      onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      className="fixed inset-0 z-modal flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4"
+      role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="w-full sm:max-w-md max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-card text-card-foreground p-5 space-y-4 shadow-xl">
+      <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="booking-title" className="outline-none w-full sm:max-w-md max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-card text-card-foreground p-5 space-y-4 shadow-xl">
         <div className="flex items-center justify-between">
           <h2 id="booking-title" className="font-semibold flex items-center gap-2">
             {done ? <Check className="w-5 h-5 text-success" aria-hidden="true" /> : machine ? <Machine className="w-5 h-5 text-primary" aria-hidden="true" /> : car ? <Car className="w-5 h-5 text-primary" aria-hidden="true" /> : <BedDouble className="w-5 h-5 text-primary" aria-hidden="true" />}

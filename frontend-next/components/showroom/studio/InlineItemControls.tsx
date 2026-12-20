@@ -50,6 +50,8 @@ export default function InlineItemControls({ items, count, active, onAction, wor
   return (
     <>
       {items.map((it) => (
+        // The toolbar only stops its own clicks reaching the section; its buttons do the work.
+        // eslint-disable-next-line jsx-a11y/click-events-have-key-events
         <div
           key={it.index}
           role="toolbar"

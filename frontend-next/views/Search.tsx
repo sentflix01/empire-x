@@ -152,7 +152,9 @@ function Search() {
         <div data-page-guide="search-input" className="relative mb-3">
           <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input value={query} onChange={e => setQuery(e.target.value)}
-            placeholder={t('search.placeholder')} className="pl-9 pr-24 rounded-full h-11" autoFocus />
+            aria-label={t('search.title')} placeholder={t('search.placeholder')} className="pl-9 pr-24 rounded-full h-11"
+              // eslint-disable-next-line jsx-a11y/no-autofocus -- the search page exists for this one field; the page heading is the field label (audit NB-070)
+              autoFocus />
           <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
             <button onClick={handleVoiceSearch}
               className={`p-1.5 rounded-full transition-colors ${listening ? "text-destructive animate-pulse" : "text-muted-foreground hover:text-foreground hover:bg-secondary"}`}

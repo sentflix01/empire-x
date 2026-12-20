@@ -343,9 +343,10 @@ export default function FieldMapperPanel({
               {preview.detectedKeys.length > 0 && (
                 <div className="flex flex-wrap gap-1.5">
                   {preview.detectedKeys.map((k) => (
-                    <span
+                    <button
+                      type="button"
                       key={k}
-                      className="text-[10px] font-mono bg-secondary/60 text-foreground px-2 py-0.5 rounded-lg border border-border/40 cursor-pointer hover:bg-secondary"
+                      className="text-[10px] font-mono bg-secondary/60 text-foreground px-2 py-0.5 rounded-lg border border-border/40 cursor-pointer hover:bg-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
                       onClick={() => {
                         // Clicking a detected key fills the first empty row — quick mapping.
                         const empty = rows.find((r) => !r.sourcePath.trim());
@@ -353,7 +354,7 @@ export default function FieldMapperPanel({
                       }}
                     >
                       {k}
-                    </span>
+                    </button>
                   ))}
                 </div>
               )}

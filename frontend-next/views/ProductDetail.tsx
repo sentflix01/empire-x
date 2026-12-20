@@ -316,10 +316,12 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
                     type="number"
                     value={alertInput}
                     onChange={e => setAlertInput(e.target.value)}
+                    aria-label={t('product.targetPrice', { currency: product.currency || "ETB" })}
                     placeholder={t('product.targetPrice', { currency: product.currency || "ETB" })}
                     className="flex-1 bg-transparent text-xs outline-none placeholder:text-muted-foreground"
                     onKeyDown={e => { if (e.key === "Enter") handleSetAlert(); }}
-                    autoFocus
+                      // eslint-disable-next-line jsx-a11y/no-autofocus -- focus moves into the field the user just opened (audit NB-070)
+                      autoFocus
                   />
                   <button onClick={handleSetAlert} disabled={alertSaving}
                     className="text-xs font-semibold text-primary hover:text-primary disabled:opacity-50 transition-colors">

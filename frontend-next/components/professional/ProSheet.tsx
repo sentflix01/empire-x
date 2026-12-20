@@ -23,9 +23,9 @@ export default function ProSheet({ title, subtitle, onClose, children }: { title
   useDialogFocus(panelRef, mounted);
   if (!mounted) return null;
   return createPortal(
-    <div className="fixed inset-0 z-modal flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby={titleId}
-      onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div ref={panelRef} tabIndex={-1} className="outline-none w-full sm:max-w-lg max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-card text-card-foreground p-5 space-y-4 shadow-xl">
+    <div className="fixed inset-0 z-modal flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4"
+      role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div role="dialog" aria-modal="true" aria-labelledby={titleId} ref={panelRef} tabIndex={-1} className="outline-none w-full sm:max-w-lg max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-card text-card-foreground p-5 space-y-4 shadow-xl">
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 id={titleId} className="font-semibold">{title}</h2>

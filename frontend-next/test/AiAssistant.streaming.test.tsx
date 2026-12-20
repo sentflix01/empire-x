@@ -29,7 +29,7 @@ function sseResponse(events: Array<[string, unknown]>, split = 7): Response {
 
 async function ask(question: string) {
   render(<AiAssistant />);
-  fireEvent.click(screen.getByRole('button', { name: 'ai.title' }));
+  fireEvent.click(screen.getByRole('button', { name: 'ai.launcherLabel' }));
   const input = await screen.findByRole('textbox', { name: 'ai.placeholder' });
   fireEvent.change(input, { target: { value: question } });
   fireEvent.keyDown(input, { key: 'Enter' });

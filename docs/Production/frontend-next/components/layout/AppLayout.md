@@ -31,3 +31,5 @@ Extracted facts (auto):
 **Integrations:** AuthContext, Socket.IO
 
 **Source:** `frontend-next/components/layout/AppLayout.tsx`
+
+**Accessibility (audit NB-070/NB-072, 2026-12-20):** Escape closes the open settings menu first, then the mobile drawer; the click-outside overlays are `aria-hidden`. The desktop and mobile header search inputs are named (`common.search`).

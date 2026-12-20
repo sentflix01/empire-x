@@ -20,3 +20,5 @@ Extracted facts (auto):
 ## 4. What does it touch?
 
 **Source:** `frontend-next/components/feed/GuestSignUpPrompt.tsx`
+
+**Accessibility (audit NB-070, 2026-12-20):** Escape closes the sheet; the backdrop is `aria-hidden` (a mouse shortcut).

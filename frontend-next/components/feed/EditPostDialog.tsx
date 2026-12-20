@@ -93,7 +93,8 @@ export default function EditPostDialog({ open, post, onOpenChange, onSave }: Edi
           value={content}
           onChange={(e) => setContent(e.target.value.slice(0, MAX_LENGTH))}
           rows={5}
-          autoFocus
+            // eslint-disable-next-line jsx-a11y/no-autofocus -- focus moves into the dialog the user opened (audit NB-070)
+            autoFocus
           placeholder={hasPhoto ? t('editPost.captionPlaceholder') : t('editPost.textPlaceholder')}
           className="w-full resize-y rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
         />

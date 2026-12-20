@@ -697,8 +697,9 @@ function AiAssistantWidget() {
             : "bg-primary hover:scale-110 hover:shadow-primary/30 hover:shadow-xl"
           }`}
         style={btnStyle}
-        title={t('ai.title') + ' (drag to move)'}
-        aria-label={t('ai.title')}
+        title={t('ai.launcherLabel') + ' (drag to move)'}
+        // The name contains the coin's visible words "AI Assistant" (audit NB-073; WCAG 2.5.3 Label in Name).
+        aria-label={t('ai.launcherLabel')}
         data-floating-launcher="">
         {open ? <X className="w-5 h-5 text-white" /> : <AssistantFlipCoin />}
         {!open && visibleMessages.length > 0 && (

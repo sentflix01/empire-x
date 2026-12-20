@@ -93,10 +93,9 @@ export default function EnrolSheet({ target, businessName, buyer, onClose }: Pro
   useDialogFocus(dialogRef, mounted);
   if (!mounted) return null;
   return createPortal(
-    <div className="outline-none fixed inset-0 z-modal flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4"
-      ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="enrol-title"
-      onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="w-full sm:max-w-md max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-card text-card-foreground p-5 space-y-4 shadow-xl" data-testid="enrol-sheet">
+    <div className="fixed inset-0 z-modal flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4"
+      role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="enrol-title" className="outline-none w-full sm:max-w-md max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-card text-card-foreground p-5 space-y-4 shadow-xl" data-testid="enrol-sheet">
         <div className="flex items-center justify-between">
           <h2 id="enrol-title" className="font-semibold flex items-center gap-2">
             {done ? <Check className="w-5 h-5 text-success" aria-hidden="true" /> : <GraduationCap className="w-5 h-5 text-primary" aria-hidden="true" />}

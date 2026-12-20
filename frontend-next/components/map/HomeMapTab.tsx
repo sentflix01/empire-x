@@ -498,7 +498,8 @@ export default function HomeMapTab({ user }: HomeMapTabProps) {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
           <input
             ref={searchInputRef}
-            type="text"
+            type="search"
+            aria-label="Search products and shops"
             placeholder="Search product, shop, pharmacy, shoes…"
             value={searchQuery}
             onChange={e => setSearchState(prev => ({ ...prev, query: e.target.value }))}

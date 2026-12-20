@@ -78,6 +78,8 @@ export default function InlineDetailEditor({ frame, anchor, field, label, onSave
 
   const errorId = `${id}-error`;
   return (
+    // A dialog handles Escape and keeps Tab inside (WAI-ARIA APG dialog pattern).
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <div
       ref={box}
       role="dialog"

@@ -466,7 +466,9 @@ html {
   display: block;
   transform-style: preserve-3d;
   -webkit-transform-style: preserve-3d;
-  animation: ai-coin-flip 4.8s ease-in-out infinite;
+  /* One flip on arrival, under five seconds, then it rests on its front
+     (audit NB-073; WCAG 2.2.2 Pause, Stop, Hide). Reduced motion: no flip. */
+  animation: ai-coin-flip 4.8s ease-in-out 1;
 }
 
 .ai-flip-coin-face {
@@ -508,8 +510,9 @@ html {
   display: block;
   transform-style: preserve-3d;
   -webkit-transform-style: preserve-3d;
-  animation: ai-coin-flip 4.8s ease-in-out infinite;
-  /* slight offset so the two coins don't flip in perfect sync */
+  /* One flip, under five seconds (audit NB-073; WCAG 2.2.2); the offset starts
+     it half-way, so the two coins don't flip in sync and this one ends sooner. */
+  animation: ai-coin-flip 4.8s ease-in-out 1;
   animation-delay: -2.4s;
 }
 

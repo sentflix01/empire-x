@@ -90,7 +90,9 @@ function SiteRow({ site, onChanged }: { site: AdminSite; onChanged: () => void }
           <label htmlFor={reasonId} className="text-xs font-medium">
             {down ? 'Why are you restoring it? The owner is told.' : 'Why are you taking it down? The owner is told and can appeal.'}
           </label>
-          <Textarea id={reasonId} value={reason} onChange={(e) => setReason(e.target.value)} rows={2} maxLength={1000} className="mt-1 text-sm" autoFocus />
+          <Textarea id={reasonId} value={reason} onChange={(e) => setReason(e.target.value)} rows={2} maxLength={1000} className="mt-1 text-sm"
+            // eslint-disable-next-line jsx-a11y/no-autofocus -- focus moves into the field the user just opened (audit NB-070)
+            autoFocus />
           <div className="flex gap-2 mt-2">
             <Button size="sm" variant={down ? 'default' : 'destructive'} className="h-8 text-xs rounded-full" disabled={busy} onClick={submit}>
               {busy && <Loader2 className="w-3 h-3 mr-1 animate-spin" />}{down ? 'Restore website' : 'Take down website'}

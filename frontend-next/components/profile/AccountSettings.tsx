@@ -210,22 +210,38 @@ function ChangePasswordForm({ onBack, onDone }: { onBack: () => void; onDone: ()
         <button onClick={onBack} aria-label="Back" className="p-1 rounded-full hover:bg-secondary"><ChevronRight className="w-4 h-4 rotate-180 text-muted-foreground" aria-hidden="true" /></button>
         <span className="text-sm font-semibold">Change Password</span>
       </div>
-      <div className="relative">
-        <input type={showCurrent ? 'text' : 'password'} placeholder="Current password" value={current} onChange={e => setCurrent(e.target.value)}
-          className="w-full h-9 px-3 pr-9 text-sm bg-secondary rounded-xl border-0 outline-none focus:ring-1 focus:ring-primary/30" />
-        <button onClick={() => setShowCurrent(v => !v)} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground">
-          {showCurrent ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-        </button>
+      {/* Visible labels and autocomplete purposes (audit NB-072; WCAG 1.3.1,
+          1.3.5, 3.3.2). The eye buttons are named and do not submit. */}
+      <div>
+        <label htmlFor="account-current-password" className="block text-xs font-medium text-muted-foreground mb-1">Current password</label>
+        <div className="relative">
+          <input id="account-current-password" name="current-password" autoComplete="current-password"
+            type={showCurrent ? 'text' : 'password'} value={current} onChange={e => setCurrent(e.target.value)}
+            className="w-full h-9 px-3 pr-9 text-sm bg-secondary rounded-xl border-0 outline-none focus:ring-1 focus:ring-primary/30" />
+          <button type="button" onClick={() => setShowCurrent(v => !v)} aria-label={showCurrent ? 'Hide password' : 'Show password'} aria-pressed={showCurrent}
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground">
+            {showCurrent ? <EyeOff className="w-3.5 h-3.5" aria-hidden="true" /> : <Eye className="w-3.5 h-3.5" aria-hidden="true" />}
+          </button>
+        </div>
       </div>
-      <div className="relative">
-        <input type={showNext ? 'text' : 'password'} placeholder="New password" value={next} onChange={e => setNext(e.target.value)}
-          className="w-full h-9 px-3 pr-9 text-sm bg-secondary rounded-xl border-0 outline-none focus:ring-1 focus:ring-primary/30" />
-        <button onClick={() => setShowNext(v => !v)} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground">
-          {showNext ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-        </button>
+      <div>
+        <label htmlFor="account-new-password" className="block text-xs font-medium text-muted-foreground mb-1">New password</label>
+        <div className="relative">
+          <input id="account-new-password" name="new-password" autoComplete="new-password"
+            type={showNext ? 'text' : 'password'} value={next} onChange={e => setNext(e.target.value)}
+            className="w-full h-9 px-3 pr-9 text-sm bg-secondary rounded-xl border-0 outline-none focus:ring-1 focus:ring-primary/30" />
+          <button type="button" onClick={() => setShowNext(v => !v)} aria-label={showNext ? 'Hide password' : 'Show password'} aria-pressed={showNext}
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground">
+            {showNext ? <EyeOff className="w-3.5 h-3.5" aria-hidden="true" /> : <Eye className="w-3.5 h-3.5" aria-hidden="true" />}
+          </button>
+        </div>
       </div>
-      <input type="password" placeholder="Confirm new password" value={confirm} onChange={e => setConfirm(e.target.value)}
-        className="w-full h-9 px-3 text-sm bg-secondary rounded-xl border-0 outline-none focus:ring-1 focus:ring-primary/30" />
+      <div>
+        <label htmlFor="account-confirm-password" className="block text-xs font-medium text-muted-foreground mb-1">Confirm new password</label>
+        <input id="account-confirm-password" name="confirm-password" autoComplete="new-password"
+          type="password" value={confirm} onChange={e => setConfirm(e.target.value)}
+          className="w-full h-9 px-3 text-sm bg-secondary rounded-xl border-0 outline-none focus:ring-1 focus:ring-primary/30" />
+      </div>
       <button onClick={handleSubmit} disabled={saving || !current || !next || !confirm}
         className="w-full h-9 bg-primary hover:bg-primary-hover disabled:opacity-50 text-white text-sm font-semibold rounded-xl transition-colors">
         {saving ? 'Saving...' : 'Change Password'}
@@ -263,8 +279,11 @@ function ChangeNameForm({ currentName, onBack, onDone }: { currentName: string; 
         <button onClick={onBack} aria-label="Back" className="p-1 rounded-full hover:bg-secondary"><ChevronRight className="w-4 h-4 rotate-180 text-muted-foreground" aria-hidden="true" /></button>
         <span className="text-sm font-semibold">Change Display Name</span>
       </div>
-      <input type="text" placeholder="Display name" value={name} onChange={e => setName(e.target.value)}
-        className="w-full h-9 px-3 text-sm bg-secondary rounded-xl border-0 outline-none focus:ring-1 focus:ring-primary/30" />
+      <div>
+        <label htmlFor="account-display-name" className="block text-xs font-medium text-muted-foreground mb-1">Display name</label>
+        <input id="account-display-name" name="name" autoComplete="name" type="text" value={name} onChange={e => setName(e.target.value)}
+          className="w-full h-9 px-3 text-sm bg-secondary rounded-xl border-0 outline-none focus:ring-1 focus:ring-primary/30" />
+      </div>
       <button onClick={handleSubmit} disabled={saving || !name.trim() || name.trim() === currentName}
         className="w-full h-9 bg-primary hover:bg-primary-hover disabled:opacity-50 text-white text-sm font-semibold rounded-xl transition-colors">
         {saving ? 'Saving...' : 'Save Name'}

@@ -33,7 +33,7 @@ describe("AiAssistant guided tour", () => {
 
   function openAssistant() {
     render(<AiAssistant />);
-    fireEvent.click(screen.getByRole("button", { name: "ai.title" }));
+    fireEvent.click(screen.getByRole("button", { name: "ai.launcherLabel" }));
   }
 
   it("starts with tour context and ends when the user selects End tour", async () => {
@@ -56,7 +56,7 @@ describe("AiAssistant guided tour", () => {
 
   it("ends the tour when the route changes", async () => {
     const { rerender } = render(<AiAssistant />);
-    fireEvent.click(screen.getByRole("button", { name: "ai.title" }));
+    fireEvent.click(screen.getByRole("button", { name: "ai.launcherLabel" }));
     fireEvent.click(screen.getByRole("button", { name: "ai.startTour" }));
     await screen.findByText("Tour step");
 
@@ -70,7 +70,7 @@ describe("AiAssistant guided tour", () => {
   it("keeps the same launcher mounted and in place during page navigation", async () => {
     localStorage.setItem("nodbusiness_ai_pos", JSON.stringify({ x: 240, y: 320 }));
     const { rerender } = render(<AiAssistant />);
-    const launcher = screen.getByRole("button", { name: "ai.title" });
+    const launcher = screen.getByRole("button", { name: "ai.launcherLabel" });
 
     await waitFor(() => expect(launcher).toHaveStyle({ left: "240px", top: "320px" }));
     expect(launcher.querySelector(".ai-flip-coin")).not.toBeNull();
@@ -78,13 +78,13 @@ describe("AiAssistant guided tour", () => {
     mocks.pathname = "/orders";
     rerender(<AiAssistant />);
 
-    expect(screen.getByRole("button", { name: "ai.title" })).toBe(launcher);
+    expect(screen.getByRole("button", { name: "ai.launcherLabel" })).toBe(launcher);
     expect(launcher).toHaveStyle({ left: "240px", top: "320px" });
   });
 
   it("server-renders the animated launcher before client hydration", () => {
     const html = renderToString(<AiAssistant />);
-    expect(html).toContain('aria-label="ai.title"');
+    expect(html).toContain('aria-label="ai.launcherLabel"');
     expect(html).toContain('class="ai-flip-coin"');
   });
 

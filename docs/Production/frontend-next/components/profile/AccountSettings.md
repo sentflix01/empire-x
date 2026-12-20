@@ -27,3 +27,5 @@ Extracted facts (auto):
 **Integrations:** AuthContext
 
 **Source:** `frontend-next/components/profile/AccountSettings.tsx`
+
+**Accessibility (audit NB-072, 2026-12-20):** the password and display-name fields have visible labels and `autocomplete` purposes (`current-password`, `new-password`, `name`); the show-password buttons are named ("Show password"/"Hide password"), report `aria-pressed` and do not submit. Tests: `frontend-next/test/a11y/formLabels.test.tsx`.

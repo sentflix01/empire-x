@@ -148,6 +148,14 @@ Before marking a component done:
 - [ ] Modals/dialogs trap focus and close on Escape key (shadcn/ui Dialog handles this)
 - [ ] Color is not the only indicator of state (also use text or icon)
 - [ ] Interactive elements are reachable by Tab key
+- [ ] A field has a name that stays when the user types (a `<label>` or `aria-label`, not only a placeholder) and an
+      `autoComplete` purpose where one exists (`current-password`, `new-password`, `name`, `tel`, …)
+- [ ] A click-to-close backdrop is `role="presentation"` (or `aria-hidden="true"`) and checks
+      `e.target === e.currentTarget`; the panel inside carries `role="dialog"`, and Escape closes it
+- [ ] A mouse-only shortcut (a clickable row or card) has a real `<button>` next to it for the keyboard
+- [ ] Nothing moves for more than five seconds on its own (WCAG 2.2.2), and reduced motion is respected
+- [ ] `npm run lint` passes: it runs the jsx-a11y recommended rules as errors and fails on any warning; an exception
+      needs an `eslint-disable-next-line` with its reason (DECISIONS 2026-12-20, accessibility lint)
 
 ---
 

@@ -375,7 +375,9 @@ export default function FeedSpotlightPanel({
             <div className="mt-2 flex flex-wrap gap-2">
               <Button size="sm" onClick={() => { void save(); }} disabled={saving}>{t('common.save')}</Button>
               <Button size="sm" variant="outline" onClick={discard}>{t('studio.spotPanel.discard')}</Button>
-              <Button size="sm" variant="ghost" onClick={() => setConfirmClose(false)} autoFocus>{t('studio.spotPanel.keepEditing')}</Button>
+              <Button size="sm" variant="ghost" onClick={() => setConfirmClose(false)}
+                // eslint-disable-next-line jsx-a11y/no-autofocus -- focus moves to the safe choice in the confirmation the user opened (audit NB-070)
+                autoFocus>{t('studio.spotPanel.keepEditing')}</Button>
             </div>
           </div>
         )}

@@ -1160,6 +1160,7 @@
   },
   "ai": {
     "title": "Nodbusiness AI",
+    "launcherLabel": "Nodbusiness AI Assistant",
     "online": "Online",
     "offlineMode": "Offline mode",
     "clearHistory": "Clear history",
@@ -1950,7 +1951,8 @@
     "emptyBody": "Create a showroom and publish it to share it here.",
     "buildShowroom": "Build a showroom",
     "noProfileTitle": "No business profile set up",
-    "noProfileBody": "This user hasn't created a business showroom yet."
+    "noProfileBody": "This user hasn't created a business showroom yet.",
+    "qrDialog": "QR code for {{name}}"
   },
   "verification": {
     "cameraDenied": "Camera access denied. Please allow camera access or upload a photo instead.",

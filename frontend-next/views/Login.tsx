@@ -246,7 +246,9 @@ function Login() {
         {messages}
         <div className="mb-6 flex flex-col items-center gap-3">
           <InputOTP maxLength={6} value={code} onChange={setCode} onComplete={(v: string) => { void submitCode(v); }}
-            autoComplete="one-time-code" inputMode="numeric" autoFocus aria-label={t('auth.signInCode', 'Sign-in code')}
+            autoComplete="one-time-code" inputMode="numeric"
+              // eslint-disable-next-line jsx-a11y/no-autofocus -- focus moves to the code field after the user asks for a code (audit NB-070)
+              autoFocus aria-label={t('auth.signInCode', 'Sign-in code')}
             aria-invalid={error ? true : undefined} aria-describedby={error ? 'login-error' : undefined}>
             <InputOTPGroup>{[0, 1, 2, 3, 4, 5].map((i) => <InputOTPSlot key={i} index={i} />)}</InputOTPGroup>
           </InputOTP>

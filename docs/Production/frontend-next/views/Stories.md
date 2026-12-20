@@ -40,3 +40,5 @@ already watched. Escape closes and returns focus to the story thumbnail; ← and
 → move between stories (not while typing a reply). A live region announces
 "Story N of M". Strings come from `stories.*` in `locales/en.json`. Test:
 `frontend-next/test/stories/storiesViewer.a11y.test.tsx`.
+
+**Accessibility (audit NB-070, 2026-12-20):** the story itself is the dialog (`role="dialog"`, focus moves into it); the full-screen backdrop around it is `role="presentation"` and closes the viewer on a click outside the story. Escape and the close button are the keyboard ways. Story videos have no captions yet (TD-014).

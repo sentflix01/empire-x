@@ -42,7 +42,9 @@ describe('PurchaseModal', () => {
     );
     const dialog = await screen.findByRole('dialog');
     expect(container.contains(dialog)).toBe(false);
-    expect(dialog.parentElement).toBe(document.body);
+    // The backdrop (role="presentation") holds the dialog and is portalled to <body>.
+    expect(dialog.parentElement?.getAttribute('role')).toBe('presentation');
+    expect(dialog.parentElement?.parentElement).toBe(document.body);
     expect(document.body.style.overflow).toBe('hidden');
   });
 
@@ -51,7 +53,10 @@ describe('PurchaseModal', () => {
     const onClose = vi.fn();
     render(<PurchaseModal item={{ title: 'Consultation' }} seller={seller} onClose={onClose} />);
     fireEvent.keyDown(document, { key: 'Escape' });
-    fireEvent.mouseDown(await screen.findByRole('dialog'));
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.mouseDown(dialog); // inside the box: stays open
+    expect(onClose).toHaveBeenCalledTimes(1);
+    fireEvent.mouseDown(dialog.parentElement!); // the backdrop
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 

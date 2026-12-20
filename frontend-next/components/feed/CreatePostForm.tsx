@@ -92,6 +92,7 @@ export default function CreatePostForm({ user, onPostCreated }: CreatePostFormPr
             maxLength={TEXT_LIMITS.content}
             onChange={e => setContent(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && !e.shiftKey && handleSubmit()}
+            aria-label={t('feed.whatsHappening')}
             placeholder={t('feed.whatsHappening')}
             className="flex-1 min-w-0 text-sm bg-transparent outline-none placeholder:text-muted-foreground/60"
           />

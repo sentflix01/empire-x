@@ -3223,6 +3223,39 @@ items in the open list until confirmed.
 - **Related documentation:** `docs/backend/API.md` (Sign-in and integration safety),
   `docs/Production/backend/routes/telegram.md`, `docs/operations/ENVIRONMENT_VARIABLES.md`.
 
+### 2026-12-20 — Accessibility lint is a gate; autofocus only where the user moved there (NB-070, NB-072, NB-073)
+
+- **Status:** Proposed (owner to confirm).
+- **Context:** the frontend lint had no accessibility rules and allowed unlimited warnings, so click-only controls,
+  placeholder-only fields and dialogs on full-screen backdrops reached the app unseen. The two floating launchers
+  flipped for ever and were left out of the axe scan.
+- **Sources (checked 20 Dec 2026):** WCAG 2.2 SC 1.3.1, 2.1.1, 2.2.2 (moving content that starts on its own and lasts
+  more than five seconds needs a pause, unless it lasts five seconds or less), 2.5.3 (the name contains the visible
+  label), 3.2.1, 3.3.2, 4.1.2; WAI-ARIA Authoring Practices: dialog (move focus into the dialog when it opens),
+  combobox and tabs patterns; eslint-plugin-jsx-a11y 6.10 recommended rules (MIT, already installed with
+  eslint-config-next).
+- **Decision (in code, easy to reverse):**
+  1. `frontend-next/eslint.config.mjs` turns on `jsxA11y.flatConfigs.recommended` as errors for `*.jsx`/`*.tsx`;
+     `npm run lint` uses `--max-warnings=0`. Labels may sit four elements deep and the design-system `Input`,
+     `Textarea`, `Checkbox`, `Select` and `Switch` count as controls.
+  2. A remaining exception carries an `eslint-disable-next-line` with its reason in the code: the combobox options and
+     tablist (APG patterns), dialogs that handle Escape, mouse shortcuts that have a keyboard button next to them, a
+     scrollable strip that must take focus, and the translated links inside `Trans`.
+  3. `jsx-a11y/no-autofocus` stays on. The 17 existing uses each move focus where the user just went (a dialog,
+     an inline editor, the search box they opened, the code field after asking for a code). Two are on page load:
+     the Search page (its only purpose) and the password-reset page (one field, opened from the email). Each says why.
+  4. The launcher coins flip once (4.8 s, and 2.4 s for the page guide); reduced motion already stops them.
+- **Rejected:** warnings instead of errors (they were allowed without limit, which is how the gaps got in); turning
+  `no-autofocus` off (new page-load autofocus would go unseen); removing autofocus from the Search and reset pages
+  (one more tap on a phone for no gain on a single-purpose page; the field is named); a pause button on the coins
+  (a five-second single flip needs none).
+- **Residual:** member story videos have no captions (WCAG 1.2.1/1.2.2): uploads carry no caption track; a caption
+  field for stories is a product feature for the owner to schedule. Recorded in `docs/operations/TECHNICAL_DEBT.md`.
+- **How to reverse:** remove the jsx-a11y block from `frontend-next/eslint.config.mjs` and set `--max-warnings=-1` in
+  `frontend-next/package.json`; change `ai-coin-flip 4.8s ease-in-out 1` back to `infinite` in `app/globals.css` (and
+  restore the axe `exclude` in `e2e/signed-in-a11y.spec.ts`). Tests: `frontend-next/test/a11y/formLabels.test.tsx`,
+  `frontend-next/test/a11y/motionAndLint.test.ts`.
+
 ### 2026-12-20 — Sessions last at most 30 days; a reused refresh token ends the sign-in; sign-up does not reveal accounts (NB-079, NB-078)
 
 - **Status:** Accepted (owner, 20 Dec 2026: "Accept and continue").

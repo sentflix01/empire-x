@@ -207,12 +207,14 @@ function DeliveryTimeline({ orderId, isSeller }: { orderId: string; isSeller: bo
                 {DELIVERY_STEPS.map(s => <option key={s} value={s}>{stepLabel(s)}</option>)}
               </select>
               <input
+                aria-label={t('orders.notePlaceholder')}
                 placeholder={t('orders.notePlaceholder')}
                 value={note}
                 onChange={e => setNote(e.target.value)}
                 className="w-full text-xs border border-border/50 rounded-lg px-2.5 py-1.5 bg-card outline-none focus:ring-1 focus:ring-primary/40"
               />
               <input
+                aria-label={t('orders.locationPlaceholder')}
                 placeholder={t('orders.locationPlaceholder')}
                 value={location}
                 onChange={e => setLocation(e.target.value)}
@@ -267,7 +269,8 @@ function ReturnRequestForm({ order, onSubmitted }: { order: any; onSubmitted: ()
         {RETURN_REASONS.map(([value, key]) => <option key={value} value={value}>{t(`orders.returnReason.${key}`)}</option>)}
       </select>
       <textarea
-        placeholder={t('orders.additionalDetails')}
+        aria-label={t('orders.additionalDetails')}
+                placeholder={t('orders.additionalDetails')}
         value={details}
         onChange={e => setDetails(e.target.value)}
         rows={2}
@@ -369,6 +372,7 @@ function SellerReturnActions({ orderId, onActioned }: { orderId: string; onActio
       {rr.details && <p className="text-xs text-muted-foreground mb-2">{rr.details}</p>}
       <input
         type="number"
+        aria-label={t('orders.refundPlaceholder', { amount: `${rr.total_price} ${rr.currency || "USD"}` })}
         placeholder={t('orders.refundPlaceholder', { amount: `${rr.total_price} ${rr.currency || "USD"}` })}
         value={refundAmount}
         onChange={e => setRefundAmount(e.target.value)}

@@ -22,3 +22,5 @@ Extracted facts (auto):
 ## 4. What does it touch?
 
 **Source:** `frontend-next/components/feed/CreatePostForm.tsx`
+
+**Accessibility (audit NB-072, 2026-12-20):** the composer input is named (`aria-label` = the "What's happening?" text), so the name stays once the member types.

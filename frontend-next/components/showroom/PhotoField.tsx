@@ -75,6 +75,8 @@ export default function PhotoField({ id, label, value, onChange }: {
           <Trans i18nKey="studio.photo.sampleText" components={{ b: <span className="font-medium" /> }} />
           {credit && (
             <>{' '}
+              {/* Trans puts the translated link text inside each <a> (jsx-a11y cannot see it). */}
+              {/* eslint-disable jsx-a11y/anchor-has-content */}
               <Trans i18nKey={credit.license ? 'studio.photo.creditLicensed' : 'studio.photo.credit'}
                 values={{ name: credit.name, license: credit.license, source: credit.source }} components={{
                   a: <a className="underline" target="_blank" rel="noopener noreferrer" href={credit.profileUrl} />,
@@ -83,6 +85,7 @@ export default function PhotoField({ id, label, value, onChange }: {
                     : <span />,
                   s: <a className="underline" target="_blank" rel="noopener noreferrer" href={credit.sourceUrl} />,
                 }} />
+              {/* eslint-enable jsx-a11y/anchor-has-content */}
             </>
           )}
         </p>

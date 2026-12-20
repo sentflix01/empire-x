@@ -52,6 +52,8 @@ export default function EmojiPicker({ onPick, onClose, label = 'Choose an emoji'
   }, []);
 
   return (
+    // Escape closes the dialog (WAI-ARIA APG dialog pattern).
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <div
       ref={host}
       role="dialog"

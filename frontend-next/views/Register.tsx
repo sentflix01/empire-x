@@ -284,7 +284,8 @@ function Register() {
             onComplete={(code: string) => { void handleVerify(code); }}
             autoComplete="one-time-code"
             inputMode="numeric"
-            autoFocus
+              // eslint-disable-next-line jsx-a11y/no-autofocus -- focus moves to the code field after the user asks for a code (audit NB-070)
+              autoFocus
             aria-label={t('auth.verificationCode', 'Verification code')}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? 'otp-error' : undefined}

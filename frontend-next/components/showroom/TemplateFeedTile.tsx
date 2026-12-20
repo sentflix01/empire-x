@@ -123,6 +123,9 @@ export default function TemplateFeedTile({ template, selected, onSelect, sampleO
   };
 
   return (
+    // The card click is a mouse shortcut; the name button below selects the
+    // template for keyboard and screen-reader users (audit NB-070).
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
     <div
       data-testid="template-tile"
       onClick={(e) => {
@@ -186,7 +189,7 @@ export default function TemplateFeedTile({ template, selected, onSelect, sampleO
       </div>
 
       {/* Credits for the sample photos on the card; its links open the photographer's page, not the template. */}
-      <div onClick={(e) => e.stopPropagation()} className="px-2 pt-1">
+      <div role="presentation" onClick={(e) => e.stopPropagation()} className="px-2 pt-1">
         <SamplePhotoCreditLine urls={shownPhotos} className={`line-clamp-2 leading-snug ${narrow ? 'text-[9px]' : 'text-[10px]'}`} />
       </div>
 

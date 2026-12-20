@@ -163,7 +163,9 @@ function ChatMembers() {
             </span>
             {editing ? (
               <div className="w-full max-w-sm space-y-2">
-                <input value={name} onChange={(e) => setName(e.target.value.slice(0, 100))} aria-label={t('checkout.name')} autoFocus
+                <input value={name} onChange={(e) => setName(e.target.value.slice(0, 100))} aria-label={t('checkout.name')}
+                  // eslint-disable-next-line jsx-a11y/no-autofocus -- focus moves into the field the user just opened (audit NB-070)
+                  autoFocus
                   className="h-11 w-full rounded-xl border border-border bg-secondary px-4 text-sm outline-none focus:ring-2 focus:ring-primary/30" />
                 <textarea value={description} onChange={(e) => setDescription(e.target.value.slice(0, 500))} rows={3} aria-label={t('messages.description')} placeholder={t('messages.group.descriptionOptional')}
                   className="w-full resize-none rounded-xl border border-border bg-secondary px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/30" />
@@ -228,8 +230,8 @@ function ChatMembers() {
       )}
 
       {adding && group && (
-        <div className="fixed inset-0 z-chat-dialog flex items-stretch justify-center bg-black/50 sm:items-center sm:p-4" onClick={() => setAdding(false)}>
-          <div ref={addDialog} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="add-people-title" onClick={(e) => e.stopPropagation()}
+        <div className="fixed inset-0 z-chat-dialog flex items-stretch justify-center bg-black/50 sm:items-center sm:p-4" role="presentation" onClick={(e) => { if (e.target === e.currentTarget) setAdding(false); }}>
+          <div ref={addDialog} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="add-people-title"
             className="outline-none flex h-full w-full flex-col overflow-hidden bg-card shadow-xl sm:h-auto sm:max-h-[85dvh] sm:max-w-md sm:rounded-2xl">
             <div className="flex items-center justify-between border-b border-border px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-3">
               <h2 id="add-people-title" className="text-base font-semibold">{t('messages.group.addPeople')}</h2>

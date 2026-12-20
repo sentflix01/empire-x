@@ -149,6 +149,8 @@ function Home() {
 
   useEffect(() => {
     loadPosts(true);
+    // Mount-only first page; loadPosts reads refs and state setters, so a later render's copy behaves the same.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const loadPosts = async (reset = false) => {

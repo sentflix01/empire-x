@@ -1281,6 +1281,8 @@ function ShowroomCreate({
 
   // With the form hidden: the one section chosen with Edit in the preview.
   const editPanel = editKey ? (
+    // Escape closes the edit panel and returns to the preview.
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <div
       ref={editPanelRef}
       role="region"
@@ -1474,7 +1476,9 @@ function ShowroomCreate({
         <div role="dialog" aria-modal="true" aria-label={t('studio.fullPreview')} className="fixed inset-0 z-preview flex flex-col bg-secondary">
           <div className="flex h-14 shrink-0 items-center gap-2 border-b border-border bg-card px-3">
             <p className="flex-1 truncate text-sm font-bold">{t('studio.previewOf', { name: siteName })}</p>
-            <button type="button" autoFocus onClick={() => setFullPreview(false)} aria-label={t('studio.closePreview')}
+            <button type="button"
+              // eslint-disable-next-line jsx-a11y/no-autofocus -- focus moves into the full preview the user opened (dialog pattern) (audit NB-070)
+              autoFocus onClick={() => setFullPreview(false)} aria-label={t('studio.closePreview')}
               className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-secondary">
               <X className="h-5 w-5" />
             </button>

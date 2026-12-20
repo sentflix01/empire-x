@@ -3,6 +3,7 @@
  * GuestSignUpPrompt — Bottom sheet shown when a guest tries a write action.
  * Triggered by: like, comment, follow, post creation, bookmark.
  */
+import { useEffect } from 'react';
 import Link from 'next/link';
 import { X } from 'lucide-react';
 
@@ -12,10 +13,16 @@ interface GuestSignUpPromptProps {
 }
 
 export default function GuestSignUpPrompt({ action = 'do this', onClose }: GuestSignUpPromptProps) {
+  // Escape closes the sheet; the backdrop is an aria-hidden mouse shortcut (audit NB-070).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose]);
   return (
     <>
       {/* Backdrop */}
-      <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm" onClick={onClose} />
+      <div aria-hidden="true" className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm" onClick={onClose} />
       {/* Bottom sheet */}
       <div className="fixed bottom-0 left-0 right-0 z-50 mx-auto max-w-lg animate-in slide-in-from-bottom-4 duration-300">
         <div className="rounded-t-3xl bg-card border-t border-border shadow-2xl px-6 pt-6 pb-10">

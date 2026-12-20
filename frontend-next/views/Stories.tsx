@@ -339,19 +339,21 @@ function Stories() {
       </div>
 
       {viewing && active && (
+        // The backdrop closes the viewer on a click outside the story (Escape
+        // and the close button are the keyboard ways); the story is the dialog.
         <div
-          ref={viewerRef}
-          tabIndex={-1}
-          role="dialog"
-          aria-modal="true"
-          aria-label={t('stories.viewerLabel', { name: viewing.group.display_name ?? t('stories.someone') })}
-          aria-roledescription={t('stories.viewerRole')}
-          className="fixed inset-0 z-fullscreen bg-black/95 flex items-center justify-center outline-none"
-          onClick={() => setViewing(null)}
+          role="presentation"
+          className="fixed inset-0 z-fullscreen bg-black/95 flex items-center justify-center"
+          onClick={(e) => { if (e.target === e.currentTarget) setViewing(null); }}
         >
           <div
-            className="relative w-full max-w-sm h-full max-h-[90vh]"
-            onClick={e => e.stopPropagation()}
+            ref={viewerRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('stories.viewerLabel', { name: viewing.group.display_name ?? t('stories.someone') })}
+            aria-roledescription={t('stories.viewerRole')}
+            className="relative w-full max-w-sm h-full max-h-[90vh] outline-none"
             onPointerDown={startHold}
             onPointerUp={endHold}
             onPointerCancel={endHold}
@@ -416,6 +418,9 @@ function Stories() {
 
             {/* Media */}
             {active.media_type === 'video' ? (
+              // Member stories have no caption track yet: the uploader adds none
+              // (recorded residual, audit NB-070; WCAG 1.2.1/1.2.2).
+              // eslint-disable-next-line jsx-a11y/media-has-caption
               <video
                 ref={videoRef}
                 key={active.id}
@@ -451,7 +456,7 @@ function Stories() {
               </div>
             )}
 
-            <div className="absolute bottom-4 left-4 right-4 z-20" onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()}>
+            <div role="presentation" className="absolute bottom-4 left-4 right-4 z-20" onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()}>
               {storyCommentsOpen && (
                 <div className="mb-2 max-h-44 overflow-y-auto rounded-2xl bg-black/65 p-3 backdrop-blur-sm">
                   {storyComments.length === 0 ? (

@@ -1,5 +1,17 @@
 # Project Brain Changelog
 
+## 2026-12-20 — Accessibility lint, field labels and launcher motion (audit Medium batch 10)
+
+- The frontend lint runs the jsx-a11y recommended rules as errors and fails on any warning (NB-070). Fixed what they
+  found: modal backdrops and sheets (the panel is the dialog; the backdrop is a mouse shortcut), Escape closes the
+  header menus, the mobile drawer and the guest sign-up sheet, keyboard buttons for the DevOps rows and the field-mapper
+  key chips, named pagination links and alert titles. DECISIONS 2026-12-20 (accessibility lint), Proposed.
+- Fields that showed only a placeholder have names: password change (visible labels, `autocomplete`, named eye
+  buttons), display name, header and map search, the Search page, the post composer, order updates, returns and refunds,
+  and the price alert (NB-072).
+- The page-guide and AI launchers flip once, in under five seconds, and the AI launcher's name contains its visible
+  words; the signed-in axe scan no longer leaves them out (NB-073).
+
 ## 2026-12-20 — Search speed, scheduled jobs and strict types (audit Medium batch 9)
 
 - Scheduled jobs run on one instance at a time: in-process timers and the scheduled-jobs workflow share one lease per

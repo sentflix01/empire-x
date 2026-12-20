@@ -957,8 +957,8 @@ function Admin() {
 
       {/* ══ Verify Modal ═════════════════════════════════════════════════ */}
       {verifyModal && (
-        <div className="fixed inset-0 z-modal bg-black/60 flex items-center justify-center p-4" onClick={() => setVerifyModal(null)}>
-          <div className="bg-card rounded-2xl w-full max-w-md p-6 shadow-2xl" onClick={e => e.stopPropagation()}>
+        <div className="fixed inset-0 z-modal bg-black/60 flex items-center justify-center p-4" role="presentation" onClick={(e) => { if (e.target === e.currentTarget) setVerifyModal(null); }}>
+          <div role="dialog" aria-modal="true" aria-label="Grant verification" className="bg-card rounded-2xl w-full max-w-md p-6 shadow-2xl">
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-display text-lg font-bold">Grant Verification</h3>
               <button onClick={() => setVerifyModal(null)} className="p-1.5 rounded-full hover:bg-secondary" aria-label="Close verification modal"><X className="w-4 h-4" /></button>

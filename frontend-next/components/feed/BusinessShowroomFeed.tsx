@@ -250,11 +250,13 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
                 <>
                   <div
                     className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-6"
-                    onClick={() => setQrOpen(false)}
+                    role="presentation" onClick={(e) => { if (e.target === e.currentTarget) setQrOpen(false); }}
                   >
                     <div
+                      role="dialog"
+                      aria-modal="true"
+                      aria-label={t('businessFeed.qrDialog', { name: bizName })}
                       className="relative bg-white rounded-3xl shadow-2xl p-6 max-w-xs w-full animate-in fade-in zoom-in-95 duration-200"
-                      onClick={e => e.stopPropagation()}
                     >
                       <button
                         onClick={() => setQrOpen(false)}

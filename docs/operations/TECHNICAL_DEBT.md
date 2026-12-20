@@ -196,6 +196,15 @@ Removed the old Vite frontend folder entirely. `frontend-next/` is the only fron
 
 ---
 
+### TD-014: Story videos have no captions
+**Status:** Open (recorded 2026-12-20, audit NB-070)
+**Problem:** members upload story videos without a caption track, so the story viewer's `<video>` has none (WCAG 2.2
+SC 1.2.1, 1.2.2). The lint exception is marked in `frontend-next/views/Stories.tsx`.
+**Fix:** a caption (WebVTT) or text-alternative field on story upload, shown as a `<track kind="captions">`. A product
+feature for the owner to schedule; free (no paid captioning service needed for uploader-written captions).
+
+---
+
 ## Resolved ✅
 
 | ID | Description | Resolved |

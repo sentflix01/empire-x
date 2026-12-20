@@ -754,7 +754,8 @@ function LiveErrors({ isAdmin }: { isAdmin: boolean }) {
 
                 return (
                   <div key={evt.id} className={`${evt.level === 'critical' ? 'bg-destructive/5' : ''}`}>
-                    {/* Row */}
+                    {/* Row: a click anywhere is the mouse shortcut; the chevron button is the keyboard route (audit NB-070). */}
+                    {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
                     <div className="flex items-start gap-3 px-4 py-3 cursor-pointer hover:bg-secondary/10 transition-colors"
                       onClick={() => setExpanded(isExp ? null : evt.id)}>
 
@@ -811,7 +812,7 @@ function LiveErrors({ isAdmin }: { isAdmin: boolean }) {
                       </div>
 
                       {/* Actions */}
-                      <div className="flex items-center gap-1 shrink-0" onClick={e => e.stopPropagation()}>
+                      <div role="presentation" className="flex items-center gap-1 shrink-0" onClick={e => e.stopPropagation()}>
                         {isAdmin && !evt.resolved && !evt.devops_item_id && (
                           <button
                             onClick={() => convertToTicket(evt.id)}
@@ -832,7 +833,11 @@ function LiveErrors({ isAdmin }: { isAdmin: boolean }) {
                             Resolve
                           </button>
                         )}
-                        {isExp ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground" /> : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />}
+                        <button type="button" onClick={() => setExpanded(isExp ? null : evt.id)}
+                          aria-expanded={isExp} aria-label={isExp ? 'Hide error details' : 'Show error details'}
+                          className="p-1 rounded-lg text-muted-foreground hover:bg-secondary">
+                          {isExp ? <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" /> : <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />}
+                        </button>
                       </div>
                     </div>
 
@@ -991,6 +996,8 @@ function StrategyBoard() {
             const isOpen = expanded === v.version;
             return (
               <div key={v.version} className="rounded-xl border border-border/40 overflow-hidden">
+                {/* A click on the row is the mouse shortcut; the chevron button is the keyboard route (audit NB-070). */}
+                {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
                 <div
                   className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-secondary/30 transition-colors"
                   onClick={() => setExpanded(isOpen ? null : v.version)}
@@ -1019,7 +1026,11 @@ function StrategyBoard() {
                       <option key={s} value={s} className="bg-background text-foreground">{VERSION_STATUS_META[s].label}</option>
                     ))}
                   </select>
-                  {isOpen ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground shrink-0" /> : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground shrink-0" />}
+                  <button type="button" onClick={(e) => { e.stopPropagation(); setExpanded(isOpen ? null : v.version); }}
+                    aria-expanded={isOpen} aria-label={isOpen ? `Hide ${v.version} details` : `Show ${v.version} details`}
+                    className="shrink-0 p-1 rounded-lg text-muted-foreground hover:bg-secondary">
+                    {isOpen ? <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" /> : <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />}
+                  </button>
                 </div>
 
                 {isOpen && (

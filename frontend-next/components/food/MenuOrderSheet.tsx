@@ -135,9 +135,9 @@ export default function MenuOrderSheet({ showroomId, businessName, lines, onChan
   useDialogFocus(dialogRef, mounted);
   if (!mounted) return null;
   return createPortal(
-    <div className="outline-none fixed inset-0 z-modal flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4" ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="menu-order-title"
-      onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }} data-testid="menu-order-sheet">
-      <div className="w-full sm:max-w-md max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-card text-card-foreground p-5 space-y-4 shadow-xl">
+    <div className="fixed inset-0 z-modal flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4"
+      role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }} data-testid="menu-order-sheet">
+      <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="menu-order-title" className="outline-none w-full sm:max-w-md max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-card text-card-foreground p-5 space-y-4 shadow-xl">
         <div className="flex items-center justify-between">
           <h2 id="menu-order-title" className="font-semibold flex items-center gap-2">
             {token ? <Check className="w-5 h-5 text-success" /> : <ShoppingBag className="w-5 h-5 text-primary" />}

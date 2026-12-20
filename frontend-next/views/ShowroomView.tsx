@@ -99,7 +99,7 @@ export function GetQuoteModal({ serviceName, serviceDesc, businessName, ownerId,
   };
 
   return (
-    <div className="fixed inset-0 z-modal flex items-end sm:items-center justify-center bg-black/60" onClick={onClose}>
+    <div className="fixed inset-0 z-modal flex items-end sm:items-center justify-center bg-black/60" role="presentation" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div
         ref={panelRef}
         tabIndex={-1}
@@ -109,7 +109,6 @@ export function GetQuoteModal({ serviceName, serviceDesc, businessName, ownerId,
         aria-describedby={fieldId('service')}
         className="rounded-t-3xl sm:rounded-3xl w-full max-w-md shadow-2xl overflow-hidden outline-none"
         style={{ backgroundColor: 'hsl(var(--card))' }}
-        onClick={e => e.stopPropagation()}
       >
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-border/50" style={{ backgroundColor: 'hsl(var(--card))' }}>

@@ -58,7 +58,7 @@ perf(feed): rewrite feed query to sort by feed_rank using CTE
 Before opening a PR:
 - [ ] Branch is up-to-date with main
 - [ ] Backend (`backend/`): `npm run typecheck` and `npx jest --runInBand` pass; `npm run test:db` against a local Postgres for SQL or migration changes
-- [ ] Frontend (`frontend-next/`): `npm run lint`, `npx tsc --noEmit`, `npm test` (Vitest), `npm run build` and `npm run check:css` pass
+- [ ] Frontend (`frontend-next/`): `npm run lint`, `npx tsc --noEmit`, `npm test` (Vitest), `npm run build` and `npm run check:css` pass (the lint includes the jsx-a11y accessibility rules and fails on any warning)
 - [ ] E2E (`frontend-next/`): `npx playwright test` for changes to critical flows (CI runs it on every PR)
 - [ ] No secrets or credentials in the diff
 - [ ] Feature has a feature flag if gradual rollout is needed

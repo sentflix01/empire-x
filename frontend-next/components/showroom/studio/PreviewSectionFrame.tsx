@@ -590,6 +590,10 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
   };
 
   return (
+    // The studio's click-to-edit on the preview is a mouse shortcut; every
+    // action has a keyboard route through the section's Edit button, the item
+    // toolbars and the add-words chips (audit NB-070).
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
     <div
       ref={frameRef}
       onClickCapture={onClickCapture}
@@ -688,7 +692,7 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
         />
       )}
       {(missing.length > 0 || detailChips.length > 0) && (
-        <div onClick={(e) => e.stopPropagation()} data-add-chips="" className="relative z-20 flex flex-wrap gap-1.5 px-2 pb-2 pt-1 font-sans">
+        <div role="presentation" onClick={(e) => e.stopPropagation()} data-add-chips="" className="relative z-20 flex flex-wrap gap-1.5 px-2 pb-2 pt-1 font-sans">
           {missing.length > 0 && (
             <div role="group" aria-label={t('studio.addWords.group', { name: label })} data-add-words="" className="contents">
               {missing.map((f) => (

@@ -308,6 +308,20 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
     return () => window.removeEventListener("resize", check);
   }, []);
 
+  // Escape closes the open menu first, then the drawer (audit NB-070; WCAG
+  // 2.1.1). The click-outside overlays are aria-hidden mouse shortcuts.
+  useEffect(() => {
+    if (!settingsOpen && !drawerSettingsOpen && !drawerOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (settingsOpen) setSettingsOpen(false);
+      else if (drawerSettingsOpen) setDrawerSettingsOpen(false);
+      else setDrawerOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [settingsOpen, drawerSettingsOpen, drawerOpen]);
+
   // Close drawer and home tabs on route change
   useEffect(() => {
     setDrawerOpen(false);
@@ -349,7 +363,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
         description: notif.body || undefined,
         duration: 5000,
         action: notif.link
-          ? { label: tr('common.view'), onClick: () => { router.push(notif.link!); } }
+          ? { label: String(t('common.view')), onClick: () => { router.push(notif.link!); } }
           : undefined,
       });
     };
@@ -389,7 +403,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
       active = false;
       getSocket().off("new_notification", onNotification);
     };
-  }, [user, hydrateBookmarks, router]);
+  }, [user, hydrateBookmarks, router, t]);
 
   useEffect(() => {
     if (!user) return;
@@ -527,7 +541,9 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                   <input
                     name="q"
                     type="search"
-                    autoFocus
+                    aria-label={tr('common.search')}
+                      // eslint-disable-next-line jsx-a11y/no-autofocus -- focus moves into the search box the user opened (audit NB-070)
+                      autoFocus
                     enterKeyHint="search"
                     placeholder={tr('common.searchPlaceholder')}
                     className="w-full pl-9 pr-10 bg-background border border-border rounded-full h-9 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 shadow-md transition-all"
@@ -561,7 +577,9 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                   }}>
                   <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary pointer-events-none" />
-                    <input name="mq" type="search" autoFocus enterKeyHint="search"
+                    <input name="mq" type="search" aria-label={tr('common.search')}
+                      // eslint-disable-next-line jsx-a11y/no-autofocus -- focus moves into the search box the user opened (audit NB-070)
+                      autoFocus enterKeyHint="search"
                       placeholder={tr('common.searchPlaceholder')}
                       onKeyDown={e => { if (e.key === 'Escape') setSearchOpen(false); }}
                       className="w-full pl-9 pr-4 h-10 bg-secondary border border-border rounded-full text-sm text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all" />
@@ -814,7 +832,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
             {settingsOpen && (
               <>
                 {/* Backdrop */}
-                <div className="fixed inset-0 z-40" onClick={() => setSettingsOpen(false)} />
+                <div aria-hidden="true" className="fixed inset-0 z-40" onClick={() => setSettingsOpen(false)} />
                 <div
                   className="absolute z-50 border border-border rounded-2xl shadow-2xl overflow-hidden"
                   style={{
@@ -977,6 +995,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
             <>
               {/* Backdrop — click to close */}
               <div
+                aria-hidden="true"
                 className="fixed inset-0 z-drawer-backdrop bg-black/50 md:hidden"
                 onClick={() => setDrawerOpen(false)}
               />
@@ -1132,7 +1151,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                   {!navV2 && drawerSettingsOpen && (
                     <>
                       {/* Backdrop */}
-                      <div className="fixed inset-0 z-40" onClick={() => setDrawerSettingsOpen(false)} />
+                      <div aria-hidden="true" className="fixed inset-0 z-40" onClick={() => setDrawerSettingsOpen(false)} />
                       <div
                         className="absolute bottom-full left-3 right-3 mb-2 z-50 rounded-2xl shadow-2xl border border-border overflow-hidden"
                         style={{ backgroundColor: 'hsl(var(--card))', isolation: 'isolate' }}

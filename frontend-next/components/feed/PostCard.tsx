@@ -156,7 +156,9 @@ function CommentEditor({ initial, onSave, onCancel }: { initial: string; onSave:
   };
   return (
     <div className="mt-1 space-y-1">
-      <textarea autoFocus value={text} onChange={(e) => setText(e.target.value)} rows={2} aria-label={t('postCard.editComment')}
+      <textarea
+        // eslint-disable-next-line jsx-a11y/no-autofocus -- focus moves into the field the user just opened (audit NB-070)
+        autoFocus value={text} onChange={(e) => setText(e.target.value)} rows={2} aria-label={t('postCard.editComment')}
         onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void save(); } if (e.key === 'Escape') onCancel(); }}
         className="w-full resize-none rounded-lg border border-border bg-background px-2 py-1 text-sm" />
       <div className="flex gap-2">
@@ -1143,7 +1145,8 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
                         {replyingTo === c.id && (
                           <div className="flex gap-1.5 mt-1.5 ml-2">
                             <input
-                              autoFocus
+                                // eslint-disable-next-line jsx-a11y/no-autofocus -- focus moves into the field the user just opened (audit NB-070)
+                                autoFocus
                               value={replyTexts[c.id] ?? ''}
                               onChange={e => setReplyTexts(prev => ({ ...prev, [c.id]: e.target.value }))}
                               placeholder={t('feed.replyTo', { name: c.author_name })}
