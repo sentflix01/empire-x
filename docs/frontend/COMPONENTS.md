@@ -375,7 +375,10 @@ With `studio_words_menu` (Step 6) the section toolbar has a "Words" menu button
 the section's localized fields in order: words marked on the page
 (`data-inline-field`) open `InlineTextEditor` over them, empty words call the
 "Add …" path, details open `InlineDetailEditor`, and words not drawn on their
-own call `onEdit`. A box opened from the menu returns focus to its button.
+own call `onEdit`. A box opened from the menu returns focus to its button. The
+chosen entry's box opens in `onCloseAutoFocus`, once the menu has finished
+closing: opened sooner, a quick Enter lost the box's focus to the closing menu
+(Step 7).
 The menu is `components/showroom/studio/WordsMenu.tsx`; `InlineItemControls`
 takes an optional `words(index)` and puts one in each entry's toolbar, listing
 that entry's words (`InlineField`s with its `index`). Each section frame is a
@@ -393,6 +396,8 @@ changed. Studio hands the chosen section over in `editing.selection`
 section redraws only two frames; `selectedKey` is used when no store is given.
 Keep these props steady when adding to the preview: a new object or function
 on every render redraws every section.
+Browser tests: `e2e/studio-preview-editing.spec.ts` (on-page editing) and
+`e2e/studio-typing-speed.spec.ts` (the speed guard), sharing `e2e/studio.ts`.
 Small controls keep their size and get a 44 px invisible hit area with the
 `.tap-target` utility (built into Switch, Checkbox, Radio, Slider and the
 small/icon Button); never add `min-height` to every button.

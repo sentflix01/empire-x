@@ -2914,8 +2914,7 @@ items in the open list until confirmed.
 
 ### 2026-12-20 — Studio: typing on a large page stays fast, and on-page editing is guarded by browser tests (Step 7)
 
-- **Status:** Accepted (owner, 20 Dec 2026: "Start Step 7", with the recommended option 1). Parts 1–3 done; part 4 (docs and
-  the full checks) follows.
+- **Status:** Accepted (owner, 20 Dec 2026: "Start Step 7", with the recommended option 1). Parts 1–4 done (20 Dec 2026).
 - **Decision owner:** Project owner
 - **Context:** Steps 1–6 added editing on Studio's Live preview. Nothing measured how fast typing stays on a big
   page, and no browser test covered on-page editing. Target: Google's Interaction to Next Paint (INP) "good" limit,
@@ -2989,6 +2988,15 @@ items in the open list until confirmed.
   CI machine, so it guards against big slowdowns, not small ones. **To reverse:** delete the spec file. The sign-in
   and template steps both Studio specs use are in `frontend-next/e2e/studio.ts`.
 - **Part 3, CI cost:** about 30 seconds more per `e2e` run (free on this public repository).
+- **Part 4, docs and checks:** the browser tests and the speed guard are described in
+  `docs/ENGINEERING_STANDARDS.md` (Testing Standards) and the speed work in `docs/frontend/COMPONENTS.md`. After
+  merging main: lint (no errors), type check and strict type check, all 3438 frontend unit tests, the production
+  build, the CSS check, docs freshness and links; on that build the seven Studio browser tests and the other
+  showroom browser tests (11 passed; speed guard p75 80 / 104 / 216 ms). No backend change, so no backend checks.
+  The whole `e2e` job (every spec, with its sandbox payment and Google settings) runs in CI on the pull request.
+  **Total CI cost of Step 7:** about 1.5 minutes more per `e2e` run, free on this public repository.
+- **Not checked:** a real phone (the 4× slowed CPU stands in for one), and Safari's engine (the Studio specs run in
+  the `chromium` project only, like the other CI journeys).
 
 ### 2026-12-18 — The app copes with a busy API; the proxy secret must be set
 
