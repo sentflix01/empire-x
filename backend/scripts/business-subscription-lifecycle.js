@@ -413,7 +413,9 @@ async function runBusinessSubscriptionLifecycle(now = new Date(), options = {}) 
 function startBusinessSubscriptionLifecycle() {
   const enabled = process.env.NODE_ENV === 'production' || process.env.BUSINESS_SUBSCRIPTION_SCHEDULE_ENABLED === 'true';
   if (!enabled) return;
-  const tick = () => runBusinessSubscriptionLifecycle().catch(err => logger.error({ err: err.message }, 'Business subscription lifecycle tick failed'));
+  // One instance at a time, shared with POST /internal/jobs (audit NB-081).
+  const { runExclusive } = require('../lib/jobLease');
+  const tick = () => runExclusive('subscription-lifecycle', 30 * 60, runBusinessSubscriptionLifecycle);
   setInterval(tick, LIFECYCLE_CHECK_INTERVAL).unref();
   setTimeout(tick, 15_000).unref();
 }

@@ -151,10 +151,12 @@ async function runScheduledDigests() {
 
 function startDigestSchedule() {
   if (!digestScheduleEnabled()) { logger.info('digest: schedule disabled (non-production)'); return; }
-  const tick = async () => {
+  // One instance at a time, shared with POST /internal/jobs (audit NB-081).
+  const { runExclusive } = require('../lib/jobLease');
+  const tick = () => runExclusive('showroom-digests', 2 * 60 * 60, async () => {
     try { await runDigests(); }
     catch (err) { logger.warn({ err: err.message }, 'digest: run failed'); }
-  };
+  });
   // Weekly cadence via hourly ticks + per-showroom 7-day throttle.
   setInterval(tick, 60 * 60 * 1000).unref();
   setTimeout(tick, 10_000).unref();

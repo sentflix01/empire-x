@@ -467,13 +467,15 @@ function startBackupSchedule() {
     logger.info('backup: schedule disabled (non-production)');
     return;
   }
-  const tick = async () => {
+  // One instance at a time, shared with POST /internal/jobs (audit NB-081).
+  const { runExclusive } = require('../lib/jobLease');
+  const tick = () => runExclusive('database-backup', 3 * 60 * 60, async () => {
     try {
       if (await backupDue()) await runBackup();
     } catch (err) {
       recordFailure(err);
     }
-  };
+  });
   // Hourly check; the actual dump happens at most once per 24h (backupDue).
   setInterval(tick, 60 * 60 * 1000).unref();
   setTimeout(tick, 5_000).unref();

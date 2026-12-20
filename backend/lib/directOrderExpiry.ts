@@ -5,6 +5,7 @@
  * DIRECT_ORDER_EXPIRY_ENABLED=true.
  */
 import logger from './logger';
+import { runExclusive } from './jobLease';
 import { runWithDatabaseEnvironment } from '../db/pool';
 import { expireStaleDirectOrders } from '../routes/directOrders';
 import { expireStaleCodOrders } from '../routes/orders';
@@ -46,6 +47,11 @@ export async function runAppointmentReminders(): Promise<void> {
 export function startDirectOrderExpiry(): void {
   const enabled = process.env.NODE_ENV === 'production' || process.env.DIRECT_ORDER_EXPIRY_ENABLED === 'true';
   if (!enabled) return;
-  setInterval(() => { void runDirectOrderExpiry(); void runAppointmentReminders(); }, INTERVAL_MS).unref();
-  setTimeout(() => { void runDirectOrderExpiry(); void runAppointmentReminders(); }, 20_000).unref();
+  // One instance at a time, shared with POST /internal/jobs (audit NB-081).
+  const tick = () => {
+    void runExclusive('direct-order-expiry', 30 * 60, runDirectOrderExpiry);
+    void runExclusive('appointment-reminders', 30 * 60, runAppointmentReminders);
+  };
+  setInterval(tick, INTERVAL_MS).unref();
+  setTimeout(tick, 20_000).unref();
 }

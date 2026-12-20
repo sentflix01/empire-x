@@ -624,7 +624,7 @@ describe('Preservation: PBT — Basic Information and Contact sections render co
           }]);
 
           let container: HTMLElement | null = null;
-          let unmount: (() => void) | null = null;
+          let unmount = null as (() => void) | null;
 
           await act(async () => {
             const result = render(<ProfileEdit />);
@@ -683,7 +683,7 @@ describe('Preservation: PBT — Basic Information and Contact sections render co
             ticker_text: '', ticker_type: 'none',
           }]);
 
-          let unmount: (() => void) | null = null;
+          let unmount = null as (() => void) | null;
 
           await act(async () => {
             const result = render(<ProfileEdit />);
@@ -721,7 +721,7 @@ describe('Preservation: PBT — Basic Information and Contact sections render co
     const { entities } = await import('@/lib/api/entities');
     (entities.UserProfile.filter as ReturnType<typeof vi.fn>).mockResolvedValueOnce([]);
 
-    let unmount: (() => void) | null = null;
+    let unmount = null as (() => void) | null;
     await act(async () => {
       const result = render(<ProfileEdit />);
       unmount = result.unmount;

@@ -100,10 +100,10 @@ describe('menu on the website', () => {
     fireEvent.change(within(sheet).getByLabelText('Name'), { target: { value: 'A' } });
     fireEvent.change(within(sheet).getByLabelText('Phone'), { target: { value: '+251911223344' } });
     fireEvent.change(within(sheet).getByLabelText('Email'), { target: { value: 'a@example.test' } });
-    const timesBefore = http.get.mock.calls.filter(([u]: [string]) => u.includes('/menu/times')).length;
+    const timesBefore = http.get.mock.calls.filter((call: unknown[]) => String(call[0]).includes('/menu/times')).length;
     fireEvent.click(within(sheet).getByRole('button', { name: 'Place order' }));
     expect(await within(sheet).findByRole('alert')).toHaveTextContent('choose another');
-    await waitFor(() => expect(http.get.mock.calls.filter(([u]: [string]) => u.includes('/menu/times')).length).toBeGreaterThan(timesBefore));
+    await waitFor(() => expect(http.get.mock.calls.filter((call: unknown[]) => String(call[0]).includes('/menu/times')).length).toBeGreaterThan(timesBefore));
     expect(calls).toBe(1);
   });
 

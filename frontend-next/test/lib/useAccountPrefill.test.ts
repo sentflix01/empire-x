@@ -14,14 +14,14 @@ function useForm(account: Account, initial = { name: '', email: '', phone: '' })
 
 describe('useAccountPrefill', () => {
   it('fills name and email once the account arrives', () => {
-    const { result, rerender } = renderHook(({ account }: { account: Account }) => useForm(account), { initialProps: { account: undefined } });
+    const { result, rerender } = renderHook(({ account }: { account: Account }) => useForm(account), { initialProps: { account: undefined as Account } });
     expect(result.current.contact.name).toBe('');
     rerender({ account: { full_name: 'Abebe', email: 'abebe@example.test' } });
     expect(result.current.contact).toMatchObject({ name: 'Abebe', email: 'abebe@example.test' });
   });
 
   it('keeps what the person typed', () => {
-    const { result, rerender } = renderHook(({ account }: { account: Account }) => useForm(account), { initialProps: { account: undefined } });
+    const { result, rerender } = renderHook(({ account }: { account: Account }) => useForm(account), { initialProps: { account: undefined as Account } });
     act(() => result.current.setContact((c) => ({ ...c, name: 'Typed name' })));
     rerender({ account: { full_name: 'Abebe', email: 'abebe@example.test' } });
     expect(result.current.contact).toMatchObject({ name: 'Typed name', email: 'abebe@example.test' });

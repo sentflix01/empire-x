@@ -520,7 +520,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `POST` | `/api/internal/jobs/:name` | 🌐 public | routes/internalJobs.ts:118 |
+| `POST` | `/api/internal/jobs/:name` | 🌐 public | routes/internalJobs.ts:89 |
 
 ## locations — Live GPS location for Enterprise businesses
 

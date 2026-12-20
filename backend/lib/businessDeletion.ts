@@ -15,6 +15,7 @@
 import type { PoolClient } from 'pg';
 import pool from '../db/pool';
 import logger from './logger';
+import { runExclusive } from './jobLease';
 
 export const CLOSING_DAYS = 30;
 export const DELETION_REASONS = ['closing', 'duplicate', 'rebranding', 'moving', 'other'] as const;
@@ -203,7 +204,8 @@ const INTERVAL_MS = 15 * 60 * 1000;
 export function startBusinessDeletions(): void {
   const enabled = process.env.NODE_ENV === 'production' || process.env.BUSINESS_DELETION_JOB_ENABLED === 'true';
   if (!enabled) return;
-  setInterval(() => { void runBusinessDeletions().catch(() => undefined); }, INTERVAL_MS).unref();
+  // One instance at a time, shared with POST /internal/jobs (audit NB-081).
+  setInterval(() => { void runExclusive('business-deletions', 30 * 60, runBusinessDeletions); }, INTERVAL_MS).unref();
 }
 
 export class DeletionReviewError extends Error {

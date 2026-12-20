@@ -6,6 +6,7 @@
 import pool from './pool';
 import { deleteStoredFiles } from '../lib/storedFiles';
 import { heldSql } from '../lib/moderationRetention';
+import { runExclusive } from '../lib/jobLease';
 import logger from '../lib/logger';
 
 function isNeonQuotaError(err: unknown): boolean {
@@ -64,7 +65,8 @@ export async function deleteExpiredStories(): Promise<void> {
 }
 
 export function startStoriesCleanup(): void {
-  // Run immediately on startup, then every hour
-  deleteExpiredStories();
-  setInterval(deleteExpiredStories, 60 * 60 * 1000);
+  // Run on startup, then every hour, on one instance at a time (audit NB-081).
+  const tick = () => { void runExclusive('stories-cleanup', 30 * 60, deleteExpiredStories); };
+  tick();
+  setInterval(tick, 60 * 60 * 1000);
 }

@@ -128,6 +128,12 @@ psql $DATABASE_URL -c "\dt"  # list all tables
 | `migrate101.js` | Appeals (DECISIONS 2026-12-09 App batch, part 3; NB-012): `moderation_decisions` (created if missing, same columns as `migrate100.js`), `appeals` (one per decision; `pending`/`upheld`/`reversed`; `same_reviewer`), `appeal_codes` (salted hashes of emailed sign-in-free appeal codes). Idempotent. |
 | `migrate103.js` | Guest `Idempotency-Key` on direct orders (DECISIONS 2026-12-09 App batch, decision 9): unique index `uq_orders_guest_idempotency_key` on `orders(idempotency_key) WHERE buyer_id IS NULL`, and check `orders_guest_idempotency_key_length` (a guest key is at least 32 characters). The 24-hour window is enforced in code from `created_at`. Idempotent. |
 | `migrate116.js` | Website reports and takedown (DECISIONS 2026-12-18): `removed_at`/`removed_by`/`removal_reason`/`status_before_removal` on `showrooms`; `showrooms_removed_not_published` (a taken-down site cannot be published); `'showroom'` added to the `target_type` checks of `reports`, `evidence_holds` and `moderation_decisions`. Idempotent; rollback in the file header. |
+| `migrate117.js` | Identity document retention (audit NB-472): `verification_requests.documents_deleted_at`; `selfie_url`/`id_document_url` may be NULL once the files are deleted; partial index `idx_verification_requests_docs_due`. Idempotent; rollback in the file header. |
+| `migrate118.js` | Withdraw verification (NB-472 follow-up): `'withdrawn'` status on `verification_requests`, `consent_withdrawn_at`. Idempotent; rollback in the file header. |
+| `migrate119.js` | Push subscriptions (NB-528): `push_subscriptions.updated_at`, one row per endpoint (older duplicates removed), `UNIQUE (endpoint)`. Idempotent; rollback in the file header. |
+| `migrate120.js` | Upload ledger (NB-576, NB-532): `uploaded_files` (URL, uploader, type, size), backfilled for URLs exactly one account references. Idempotent; rollback in the file header. |
+| `migrate121.js` | Telegram linking (NB-530): `telegram_link_tokens` (SHA-256 of the one-time token, 15 minutes), `users.telegram_verified_at`. Idempotent; rollback in the file header. |
+| `migrate122.js` | Search indexes (NB-084): expression GIN `idx_showrooms_search_fts` on the showroom text vector the search uses; trigram GIN indexes on `showrooms.title`/`description`, `user_profiles.display_name` and the five `businesses` search columns. Built `CONCURRENTLY` (tables stay writable); an index left invalid by an interrupted run is rebuilt. Idempotent; rollback: drop the indexes. |
 
 Mewacho and the other deferred areas are not mounted in the launch app. Their historical schemas and records are retained; see `docs/product/POST_LAUNCH_FEATURES.md` before considering data cleanup or a future rebuild.
 
@@ -137,7 +143,7 @@ Mewacho and the other deferred areas are not mounted in the launch app. Their hi
 
 When you need to add a new column, table, or index:
 
-1. Create `backend/db/migrateN.js` with the next free number (currently `migrate104.js`; check `ls backend/db/migrate*.js`). Never reuse a number
+1. Create `backend/db/migrateN.js` with the next free number (currently `migrate123.js`; check `ls backend/db/migrate*.js`). Never reuse a number
 2. Follow the existing pattern:
 ```js
 require('dotenv').config({ path: require('path').join(__dirname, '../.env') });

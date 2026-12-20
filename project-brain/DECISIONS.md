@@ -3225,7 +3225,7 @@ items in the open list until confirmed.
 
 ### 2026-12-20 — Sessions last at most 30 days; a reused refresh token ends the sign-in; sign-up does not reveal accounts (NB-079, NB-078)
 
-- **Status:** Proposed (owner to confirm).
+- **Status:** Accepted (owner, 20 Dec 2026: "Accept and continue").
 - **Context:** a refresh token could be refreshed for ever, two requests with one token could both succeed, and a stolen
   token kept working alongside the owner's. Sign-up answered "An account with this email already exists" (409),
   "Account suspended" (403) or "awaiting verification" (200), so anyone could check whether an address has an account,

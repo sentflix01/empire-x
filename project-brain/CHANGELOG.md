@@ -1,9 +1,17 @@
 # Project Brain Changelog
 
+## 2026-12-20 — Search speed, scheduled jobs and strict types (audit Medium batch 9)
+
+- Scheduled jobs run on one instance at a time: in-process timers and the scheduled-jobs workflow share one lease per
+  job (NB-081; new `lib/jobLease.ts`).
+- Showroom and business search use indexes (NB-084; migrate122, built without locking tables).
+- The frontend's own `tsconfig.json` is strict; the last 11 strict errors (all in tests) are fixed (NB-057).
+- Batch 8 decision (sessions and sign-up) recorded as Accepted.
+
 ## 2026-12-20 — Sessions, sign-up and outbound requests (audit Medium batch 8)
 
 - Refresh tokens work once (atomically); a reused token ends that whole sign-in and is audit-logged; a sign-in lasts at
-  most 30 days (NB-079; DECISIONS 2026-12-20 sessions, Proposed).
+  most 30 days (NB-079; DECISIONS 2026-12-20 sessions, Accepted).
 - Sign-up answers the same whether or not an address has an account and emails the owner instead (NB-078; same entry).
 - Showroom data sources and webhooks are protected against DNS rebinding, with a body cap and deadline (NB-080).
 - Redis commands time out after 2 s (NB-083).

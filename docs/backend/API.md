@@ -1706,6 +1706,18 @@ Audit 2026-12-18, Medium batch 4:
 
 ---
 
+## Search speed and scheduled jobs
+
+Audit 2026-12-18, Medium batch 9 (no request or response changes):
+
+- **Search** (NB-084): `GET /api/search` showroom and business results are
+  served by indexes (migrate122) instead of reading whole tables.
+- **Scheduled jobs** (NB-081): `POST /internal/jobs/:name` and the in-process
+  timers share one lease per job, so a job runs on one instance at a time;
+  a run already going answers `409 already_running` as before.
+
+---
+
 ## Sessions, sign-up and outbound requests
 
 Audit 2026-12-18, Medium batch 8:

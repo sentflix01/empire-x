@@ -37,7 +37,7 @@ NB-035). Two triggers run the same script:
 
 Both are on in production, or elsewhere with `BACKUP_SCHEDULE_ENABLED=true`; the job answers
 `{ skipped: "disabled" }` otherwise. The run claim (step 6) keeps them from overlapping, and
-the job also holds its `job_leases` row for up to 3 hours.
+the job also holds its `job_leases` row for up to 3 hours. The in-process hourly check takes the same `database-backup` lease (`lib/jobLease.ts`, audit NB-081), so the two never run together and only one instance runs it.
 
 **Script:** `backend/scripts/backup-database.js`
 

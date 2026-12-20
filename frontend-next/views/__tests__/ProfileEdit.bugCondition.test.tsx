@@ -325,7 +325,7 @@ describe('Bug Condition Exploration: Undefined Icon References Crash ProfileEdit
             }
           };
 
-          let unmount: (() => void) | null = null;
+          let unmount = null as (() => void) | null;
 
           try {
             // If tab === 'business', mock usePathname to return the setup path so

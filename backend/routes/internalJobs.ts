@@ -31,6 +31,7 @@ import { runBusinessDeletions } from '../lib/businessDeletion';
 import { runAlertChecks } from '../lib/alerts';
 import { purgeRemovedContent } from '../lib/moderationRetention';
 import { runVerificationCleanup } from '../lib/verificationRetention';
+import { acquireJobLease, releaseJobLease } from '../lib/jobLease';
 
 const { runBusinessSubscriptionLifecycle } = require('../scripts/business-subscription-lifecycle') as {
   runBusinessSubscriptionLifecycle: () => Promise<unknown>;
@@ -71,37 +72,7 @@ export const JOBS: Record<string, { leaseSeconds: number; run: () => Promise<unk
   'demo-spotlight-refresh':    { leaseSeconds: LEASE_DEFAULT_S, run: () => migrate85(pool) },
 };
 
-/**
- * Takes the job's lease for `seconds` if no unexpired lease exists. When it
- * is held, also says how long the current run has been going.
- */
-export async function acquireJobLease(name: string, holder: string, seconds: number): Promise<{ acquired: true } | { acquired: false; runningForSeconds: number | null }> {
-  const { rows } = await pool.query(
-    `INSERT INTO job_leases (name, holder, locked_until, last_started_at, last_status, updated_at)
-     VALUES ($1, $2, NOW() + make_interval(secs => $3), NOW(), 'running', NOW())
-     ON CONFLICT (name) DO UPDATE
-       SET holder = EXCLUDED.holder, locked_until = EXCLUDED.locked_until,
-           last_started_at = NOW(), last_status = 'running', updated_at = NOW()
-       WHERE job_leases.locked_until < NOW()
-     RETURNING name`,
-    [name, holder, seconds],
-  );
-  if (rows.length) return { acquired: true };
-  const { rows: [current] } = await pool.query<{ running_for: number | null }>(
-    `SELECT EXTRACT(EPOCH FROM NOW() - last_started_at)::int AS running_for FROM job_leases WHERE name = $1`,
-    [name],
-  );
-  return { acquired: false, runningForSeconds: current?.running_for ?? null };
-}
-
-/** Ends this run's lease (only if it still holds it) and records the outcome. */
-export async function releaseJobLease(name: string, holder: string, status: 'done' | 'failed', ms: number): Promise<void> {
-  await pool.query(
-    `UPDATE job_leases SET locked_until = NOW(), last_finished_at = NOW(), last_status = $3, last_duration_ms = $4, updated_at = NOW()
-      WHERE name = $1 AND holder = $2`,
-    [name, holder, status, ms],
-  );
-}
+// The lease is shared with the in-process timers (lib/jobLease.ts, audit NB-081).
 
 const MIN_SECRET_LENGTH = 32;
 
