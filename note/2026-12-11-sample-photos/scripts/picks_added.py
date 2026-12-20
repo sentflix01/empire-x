@@ -2,6 +2,8 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Agri Supplies" / "Hand sprayer, 16 L" was the same photo as Agrochemical's "Insecticide, 1 L": now a farmer seen from a distance spraying a green rice field with an orange backpack sprayer (batch 53).
+  "Agri Supplies": {"Hand sprayer, 16 L": "id:MtZESTeSbvI"},
   # "Translation" / "Certified translation" was the same photo as Immigration's "Document translation": now a hand on a stamped document while another writes, with the text out of focus (batch 51).
   "Translation": {"Certified translation": "id:xYnominUM0I"},
   # "Scholarship Info" / "Application review" was the same photo as Vehicle Import's "Customs and registration help": now a hand with a pen over a stack of papers (batch 50).
