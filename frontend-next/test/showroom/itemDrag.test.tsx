@@ -2,7 +2,9 @@
  * Dragging a list item on Studio's Live preview by its grip (Step 8, flag
  * studio_item_drag, DECISIONS 2026-12-20): where a drop lands in a column and
  * in a grid, one list change per drop, Esc cancels, and no grip without the
- * flag. The Move earlier / Move later buttons stay (inlineListItems.test.tsx).
+ * flag. On a touch screen the drag starts after a short press, so a swipe
+ * over the grip still scrolls (Step 8 part 2). The Move earlier / Move later
+ * buttons stay (inlineListItems.test.tsx).
  */
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
@@ -17,7 +19,7 @@ vi.mock('@/lib/api/entities', () => ({ entities: { Product: { filterPage: vi.fn(
 import BuilderPreview from '@/components/showroom/BuilderPreview';
 import type { PreviewEditing } from '@/components/showroom/studio/PreviewSectionFrame';
 import InlineItemControls from '@/components/showroom/studio/InlineItemControls';
-import { itemGapAt, moveItemBefore, placeAfterMove } from '@/lib/previewItemDrag';
+import { ITEM_HOLD_MS, itemGapAt, moveItemBefore, placeAfterMove } from '@/lib/previewItemDrag';
 
 class RO { observe() {} disconnect() {} unobserve() {} }
 
@@ -48,6 +50,7 @@ const realRect = Element.prototype.getBoundingClientRect;
 beforeEach(() => {
   (globalThis as unknown as { ResizeObserver: typeof RO }).ResizeObserver = RO;
   Element.prototype.scrollIntoView = vi.fn();
+  window.scrollBy = vi.fn();
   // A column of cards 100 px high: an element with one item's name is that item's card (or inside it).
   Element.prototype.getBoundingClientRect = function rect(this: Element) {
     const text = this.textContent ?? '';
@@ -155,6 +158,78 @@ describe('dragging an item on the page', () => {
     fireEvent.pointerDown(grip(0), { clientX: 280, clientY: 10, pointerId: 1, button: 2, pointerType: 'mouse' });
     move(150, 280);
     up();
+    expect(editing.onListChange).not.toHaveBeenCalled();
+  });
+});
+
+describe('dragging an item with a finger', () => {
+  beforeEach(() => { vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame'] }); });
+  afterEach(() => { vi.useRealTimers(); });
+  const touchDown = (i: number, y: number) => fireEvent.pointerDown(grip(i), { clientX: 280, clientY: y, pointerId: 1, button: 0, pointerType: 'touch' });
+  const touchMove = () => {
+    const e = new Event('touchmove', { bubbles: true, cancelable: true });
+    act(() => { window.dispatchEvent(e); });
+    return e.defaultPrevented;
+  };
+
+  it('a short press lifts the item; then the finger moves it, not the page', () => {
+    const { editing } = setup();
+    touchDown(0, 10);
+    move(281, 12); // a finger never rests perfectly still
+    expect(touchMove()).toBe(false); // not lifted yet: the page may still scroll
+    expect(document.querySelector('[data-item-drop-line]')).toBeNull();
+    act(() => { vi.advanceTimersByTime(ITEM_HOLD_MS); });
+    expect(document.querySelector('[data-item-dragging]')).not.toBeNull();
+    expect(touchMove()).toBe(true);
+    move(150, 280);
+    up();
+    expect(editing.onListChange).toHaveBeenCalledWith('items', [ITEMS[1], ITEMS[2], ITEMS[0]]);
+    expect(screen.getByText('Linen shirt moved to place 3 of 3.')).toBeInTheDocument();
+  });
+
+  it('a swipe that starts on the grip scrolls: no drag, no change, nothing said', () => {
+    const { editing } = setup();
+    touchDown(0, 10);
+    move(280, 60);
+    act(() => { vi.advanceTimersByTime(ITEM_HOLD_MS * 2); });
+    expect(document.querySelector('[data-item-dragging]')).toBeNull();
+    expect(touchMove()).toBe(false);
+    move(150, 280);
+    up();
+    expect(editing.onListChange).not.toHaveBeenCalled();
+    expect(screen.queryByText(/moved to place|stays in place/)).toBeNull();
+  });
+
+  it('a grip near the screen edge does not scroll the page until the finger moves', () => {
+    setup();
+    // The preview's scroll box: 600 px high at the top of the screen; record what it is asked to scroll.
+    let box: HTMLElement | null = grip(0);
+    while (box && box.style.overflow !== 'auto') box = box.parentElement;
+    if (!box) throw new Error('no scroll box');
+    const rect = Element.prototype.getBoundingClientRect;
+    const scroll = box;
+    Element.prototype.getBoundingClientRect = function boxRect(this: Element) {
+      return this === scroll ? ({ left: 0, right: 400, top: 0, bottom: 600, width: 400, height: 600, x: 0, y: 0, toJSON: () => ({}) } as DOMRect) : rect.call(this);
+    };
+    const steps: number[] = [];
+    Object.defineProperty(scroll, 'scrollTop', { configurable: true, get: () => 0, set: (v: number) => { steps.push(v); } });
+    touchDown(0, 10); // within the top edge
+    act(() => { vi.advanceTimersByTime(ITEM_HOLD_MS + 200); });
+    expect(document.querySelector('[data-item-dragging]')).not.toBeNull();
+    expect(steps).toEqual([]);
+    move(280, 40);
+    act(() => { vi.advanceTimersByTime(100); });
+    expect(steps.length).toBeGreaterThan(0);
+    expect(steps[0]).toBeLessThan(0);
+    up();
+  });
+
+  it('a quick tap on the grip does nothing', () => {
+    const { editing } = setup();
+    touchDown(1, 110);
+    up();
+    act(() => { vi.advanceTimersByTime(ITEM_HOLD_MS * 2); });
+    expect(document.querySelector('[data-item-dragging]')).toBeNull();
     expect(editing.onListChange).not.toHaveBeenCalled();
   });
 });

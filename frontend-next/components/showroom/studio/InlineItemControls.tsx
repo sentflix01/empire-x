@@ -46,6 +46,19 @@ interface Props {
   onGrip?: (index: number, e: React.PointerEvent) => void;
 }
 
+/*
+ * A touch that starts on a grip may become a drag after a short press, and the
+ * drag then stops the page from scrolling under the finger. Browsers only let a
+ * page do that when a non-passive touchmove listener was there when the touch
+ * began, so each grip keeps one (it does nothing itself).
+ */
+const noop = () => {};
+const blockingTouch = (el: HTMLSpanElement | null) => {
+  if (!el) return;
+  el.addEventListener('touchmove', noop, { passive: false });
+  return () => el.removeEventListener('touchmove', noop);
+};
+
 const btn = 'flex h-8 w-8 items-center justify-center rounded-md text-foreground hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-30 disabled:hover:bg-transparent';
 
 export default function InlineItemControls({ items, count, active, onAction, words, onGrip }: Props) {
@@ -69,8 +82,10 @@ export default function InlineItemControls({ items, count, active, onAction, wor
         >
           {onGrip && count > 1 && (
             <span aria-hidden="true" data-item-grip={it.index} title={t('studio.inlineItem.grip', { name: it.name })}
+              ref={blockingTouch}
               onPointerDown={(e) => onGrip(it.index, e)}
-              className="flex h-8 w-6 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground">
+              onContextMenu={(e) => e.preventDefault()}
+              className="flex h-8 w-6 cursor-grab select-none items-center [-webkit-touch-callout:none] justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground">
               <GripVertical className="h-4 w-4" />
             </span>
           )}

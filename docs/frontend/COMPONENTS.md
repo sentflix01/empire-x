@@ -335,8 +335,16 @@ screen readers, which use the move buttons). `startItemDrag` in
 (`data-item-drop-line`) shows before or after the nearest item (`itemGapAt`:
 side by side in a row, above or below between rows), and the preview scrolls
 near its edges. Letting go saves `moveItemBefore(list, from, before)` as one Undo
-step and the status line says the new place; Esc cancels. Not on the phone
-layout yet (Step 8 part 2).
+step and the status line says the new place; Esc cancels. On a touch screen
+(part 2) the item lifts only after the finger rests on the grip for
+`ITEM_HOLD_MS` (300 ms) within `ITEM_HOLD_SLOP` (8 px); a finger that moves
+first scrolls the page and nothing happens. Once lifted, a non-passive
+`touchmove` on the window stops the page scrolling under the finger; this only
+works because each grip keeps its own non-passive `touchmove` listener from the
+start (browsers decide at touch start whether a touch can block scrolling). The
+long-press menu and text selection are held back, the edges scroll the preview
+only after the pointer has moved `ITEM_SCROLL_AFTER` (16 px), and the phone
+layout, whose preview has its own scroll box, gets the grip too.
 
 ### Studio: fields, save status and touch targets
 `BuilderForm` text fields use `lib/builderFieldRules.ts` (the server's limits):

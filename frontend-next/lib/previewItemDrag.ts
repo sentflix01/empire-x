@@ -10,6 +10,12 @@
  * half. A line (fixed to the screen) shows where the item will land, the
  * preview scrolls near its top and bottom edges, and Esc or a cancelled
  * pointer ends the drag without a move.
+ *
+ * On a touch screen (Step 8 part 2) the drag starts only after the finger
+ * rests on the grip for `holdMs` (a short press, as Android and iOS lists
+ * do): a finger that moves first is scrolling, so nothing happens. Once the
+ * drag starts the page no longer scrolls under the finger (a non-passive
+ * `touchmove`), and the long-press menu is held back.
  */
 import { PREVIEW_EDGE, scrollParent } from '@/lib/previewSectionDrag';
 
@@ -85,16 +91,30 @@ export interface ItemDragOptions {
   onDrop: (before: number) => void;
   /** Esc, a cancelled pointer, or a drop where it started. */
   onCancel: (byEsc: boolean) => void;
+  /** Touch: wait this long, with the finger still, before the drag starts. */
+  holdMs?: number;
+  /** Called when a held press turns into a drag (touch only). */
+  onStart?: () => void;
 }
 
+/** How long a finger rests on a grip before the item lifts (ms). */
+export const ITEM_HOLD_MS = 300;
+/** How far a finger may move during the press and still count as resting (px). */
+export const ITEM_HOLD_SLOP = 8;
+/** How far the pointer moves before the edges scroll the preview (px). */
+export const ITEM_SCROLL_AFTER = 16;
+
 /** Starts a drag; returns a function that ends it without a move. */
-export function startItemDrag({ items, from, count, pointerId, startX, startY, onDrop, onCancel }: ItemDragOptions): () => void {
+export function startItemDrag({ items, from, count, pointerId, startX, startY, onDrop, onCancel, holdMs = 0, onStart }: ItemDragOptions): () => void {
   const dragged = items.find(([i]) => i === from)?.[1];
   const box = dragged ? scrollParent(dragged) : null;
   let x = startX;
   let y = startY;
   let before = from; // a list index; `from` or `from + 1` means no move
   let frameReq = 0;
+  let holdTimer = 0;
+  let lifted = false;
+  let roamed = false;
   let done = false;
 
   const line = document.createElement('div');
@@ -102,12 +122,19 @@ export function startItemDrag({ items, from, count, pointerId, startX, startY, o
   line.setAttribute('data-item-drop-line', '');
   line.className = 'pointer-events-none fixed z-50 rounded-full bg-primary shadow-lg';
   line.style.display = 'none';
-  document.body.appendChild(line);
-  dragged?.setAttribute('data-item-dragging', '');
   const prevOpacity = dragged?.style.opacity ?? '';
-  if (dragged) dragged.style.opacity = '0.5';
   const prevCursor = document.body.style.cursor;
-  document.body.style.cursor = 'grabbing';
+  const prevSelect = document.body.style.userSelect;
+  const lift = () => {
+    lifted = true;
+    document.body.appendChild(line);
+    dragged?.setAttribute('data-item-dragging', '');
+    if (dragged) dragged.style.opacity = '0.5';
+    document.body.style.cursor = 'grabbing';
+    document.body.style.userSelect = 'none';
+    frameReq = requestAnimationFrame(tick);
+    place();
+  };
 
   const place = () => {
     const found = itemGapAt(x, y, items.map(([, el]) => el.getBoundingClientRect()));
@@ -124,23 +151,40 @@ export function startItemDrag({ items, from, count, pointerId, startX, startY, o
 
   const end = () => {
     done = true;
+    clearTimeout(holdTimer);
     cancelAnimationFrame(frameReq);
     window.removeEventListener('pointermove', onMoveEvt);
     window.removeEventListener('pointerup', onUp);
     window.removeEventListener('pointercancel', onCancelEvt);
     window.removeEventListener('keydown', onKey, true);
+    window.removeEventListener('touchmove', onTouchMove);
+    window.removeEventListener('contextmenu', onMenu, true);
+    if (!lifted) return;
     line.remove();
     if (dragged) { dragged.removeAttribute('data-item-dragging'); dragged.style.opacity = prevOpacity; }
     document.body.style.cursor = prevCursor;
+    document.body.style.userSelect = prevSelect;
   };
   const finish = (drop: boolean, byEsc = false) => {
     if (done) return;
+    const wasLifted = lifted;
     end();
-    if (drop && before !== from && before !== from + 1) onDrop(Math.min(before, count));
+    if (drop && wasLifted && before !== from && before !== from + 1) onDrop(Math.min(before, count));
     else onCancel(byEsc);
   };
 
-  function onMoveEvt(e: PointerEvent) { if (e.pointerId !== pointerId) return; x = e.clientX; y = e.clientY; place(); }
+  function onMoveEvt(e: PointerEvent) {
+    if (e.pointerId !== pointerId) return;
+    if (!lifted) {
+      // Still pressing: a finger that moves is scrolling the page, not dragging.
+      if (Math.hypot(e.clientX - startX, e.clientY - startY) > ITEM_HOLD_SLOP) finish(false);
+      return;
+    }
+    x = e.clientX; y = e.clientY; place();
+  }
+  // Once lifted, the finger moves the item, not the page.
+  function onTouchMove(e: TouchEvent) { if (lifted && e.cancelable) e.preventDefault(); }
+  function onMenu(e: Event) { e.preventDefault(); }
   function onUp(e: PointerEvent) { if (e.pointerId === pointerId) finish(true); }
   function onCancelEvt(e: PointerEvent) { if (e.pointerId === pointerId) finish(false); }
   function onKey(e: KeyboardEvent) {
@@ -150,23 +194,32 @@ export function startItemDrag({ items, from, count, pointerId, startX, startY, o
     e.stopPropagation();
     finish(false, true);
   }
-  // Near the preview's top or bottom edge it scrolls, faster closer in.
-  const tick = () => {
-    if (box) {
-      const r = box.getBoundingClientRect();
-      let step = 0;
-      if (y < r.top + PREVIEW_EDGE) step = -Math.ceil(((r.top + PREVIEW_EDGE - y) / PREVIEW_EDGE) * 16);
-      else if (y > r.bottom - PREVIEW_EDGE) step = Math.ceil(((y - (r.bottom - PREVIEW_EDGE)) / PREVIEW_EDGE) * 16);
-      if (step) { box.scrollTop += step; place(); }
+  // Near the preview's top or bottom edge it scrolls, faster closer in; the
+  // phone layout's preview scrolls with the page, so there the screen's edges.
+  function tick() {
+    // Not until the pointer has moved: a grip near the edge does not scroll the page as it is pressed.
+    if (!roamed && Math.hypot(x - startX, y - startY) > ITEM_SCROLL_AFTER) roamed = true;
+    if (!roamed) { frameReq = requestAnimationFrame(tick); return; }
+    const top = box ? box.getBoundingClientRect().top : 0;
+    const bottom = box ? box.getBoundingClientRect().bottom : window.innerHeight;
+    let step = 0;
+    if (y < top + PREVIEW_EDGE) step = -Math.ceil(((top + PREVIEW_EDGE - y) / PREVIEW_EDGE) * 16);
+    else if (y > bottom - PREVIEW_EDGE) step = Math.ceil(((y - (bottom - PREVIEW_EDGE)) / PREVIEW_EDGE) * 16);
+    if (step) {
+      if (box) box.scrollTop += step;
+      else window.scrollBy(0, step);
+      place();
     }
     frameReq = requestAnimationFrame(tick);
-  };
+  }
 
   window.addEventListener('pointermove', onMoveEvt);
   window.addEventListener('pointerup', onUp);
   window.addEventListener('pointercancel', onCancelEvt);
   window.addEventListener('keydown', onKey, true);
-  frameReq = requestAnimationFrame(tick);
-  place();
+  window.addEventListener('touchmove', onTouchMove, { passive: false });
+  window.addEventListener('contextmenu', onMenu, true);
+  if (holdMs > 0) holdTimer = window.setTimeout(() => { if (!done) { lift(); onStart?.(); } }, holdMs);
+  else lift();
   return () => { if (!done) end(); };
 }

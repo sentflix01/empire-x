@@ -27,7 +27,7 @@ import InlineItemControls, { type ItemAction, type PlacedItem } from '@/componen
 import { copyItem, emptyItem, findItemElements, itemName, listFieldOf, moveItem, removeItem } from '@/lib/inlineListItems';
 import { addItemLabel } from '@/lib/sectionText';
 import { startPreviewDrag } from '@/lib/previewSectionDrag';
-import { moveItemBefore, placeAfterMove, startItemDrag } from '@/lib/previewItemDrag';
+import { ITEM_HOLD_MS, moveItemBefore, placeAfterMove, startItemDrag } from '@/lib/previewItemDrag';
 import InlineDetailEditor from '@/components/showroom/studio/InlineDetailEditor';
 import { detailFields, findDetailElement, type DetailField } from '@/lib/inlineDetails';
 import type { SelectionStore } from '@/lib/selectionStore';
@@ -529,6 +529,9 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
       pointerId: e.pointerId,
       startX: e.clientX,
       startY: e.clientY,
+      // A finger lifts the item after a short press, so a swipe over the grip still scrolls (Step 8 part 2).
+      holdMs: e.pointerType === 'touch' ? ITEM_HOLD_MS : 0,
+      onStart: () => { try { navigator.vibrate?.(10); } catch { /* not offered */ } },
       onDrop: (before) => {
         stopItemDrag.current = null;
         const next = moveItemBefore(list, index, before);

@@ -827,7 +827,7 @@ function ShowroomCreate({
     // Phones drag in the Sections list only; the preview keeps its arrows (Step 4, choice 2).
     onReorder: sectionDragOn && layout !== "phone" ? (k, b) => previewEditRef.current.onReorder(k, b) : undefined,
     // Part 1: computers and tablets; phones come in part 2.
-    itemDrag: itemDragOn && inlineListItemsOn && layout !== "phone",
+    itemDrag: itemDragOn && inlineListItemsOn,
   } : undefined, [previewEditingOn, inlineTextOn, inlinePhotosOn, inlineItemsOn, inlineListItemsOn, sectionDragOn, itemDragOn, addMissingWordsOn, inlineDetailsOn, wordsMenuOn, layout, lockedLists, selectionStore, activeSections]);
   /** Choosing a row in the Sections list shows that section in the preview. */
   const selectFromList = (key: string) => { setSelectedSection(key); scrollPreviewTo(key); };
