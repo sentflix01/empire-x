@@ -81,6 +81,7 @@
 - Unsplash batch 56: five more company-account photos replaced (Bed & Breakfast double room, Business Registration About, Elevator Services, Teacher Training and Home Healthcare galleries); 4 company-account photos left.
 - Unsplash batch 57: the last four company-account gallery photos replaced (Medical Clinic, Nursing School, Public Health, Printing & Design); no photo in use credits a company account.
 - Unsplash batch 58: six brand-account photos replaced (Visa Service and Public Speaking heroes; Public Speaking, Immigration and Eye Care & Optical galleries; Eye Care "Glasses frames").
+- Unsplash batch 59: six slots using Sincerely Media (brand-account) photos replaced in Physiotherapy, Occupational Therapy and Chiropractic.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

@@ -80,7 +80,8 @@ A = {
   # "Real Estate Developer" / "Payment plans" was the same photo as Accounting & Tax's hero: now a model house with a key on a table (batch 34).
   "Real Estate Developer": {"Payment plans": "id:rgJ1J8SDEAY"},
   # "Chiropractic" / "Follow-up session" was the same photo as Body Sculpting's hero: now a therapist guiding a grip exercise, hands only (batch 33).
-  "Chiropractic": {"Follow-up session": "id:1qDH4R1SLn4"},
+  # "Chiropractic" / "First visit" was a photo credited to the brand account "Sincerely Media": now an empty treatment room with an adjusting table and a spine model (batch 59).
+  "Chiropractic": {"Follow-up session": "id:1qDH4R1SLn4", "First visit": "id:Cyw1t03KMGk"},
   # "Environmental" / "Waste plan" was the same photo as Waste Management's hero: now separate waste bins beside a building (batch 33).
   "Environmental": {"Waste plan": "id:yNo7pGe6VNA"},
   # "Architecture Firm" / "Interior design" was the same photo as Real Estate Agency's hero: now a finished living room with fireplace and shelves (batch 33).
@@ -198,7 +199,8 @@ A = {
   # "Nutrition Coaching" / "Meal plan" was the same photo as Meal Prep Service's hero: now rows of portioned meal boxes with rice, beef and vegetables (batch 32).
   # "Nutrition Coaching" / "Follow-up session" was the same photo as Catering Business's "Office lunch": now a food diary beside healthy bowls (batch 38).
   "Nutrition Coaching": {"Follow-up session": "id:SS-fmXU7UyM", "Meal plan": "id:Hmhn6g_Owg4"},
-  "Occupational Therapy": {"Home or school visit": "id:Cl2DhalcsO0"},
+  # "Occupational Therapy" / "Therapy session" was a photo credited to the brand account "Sincerely Media": now a wooden lacing board threaded with coloured cords (batch 59).
+  "Occupational Therapy": {"Home or school visit": "id:Cl2DhalcsO0", "Therapy session": "id:XXO80UT3yfc"},
   "Oil Distributor": {"Cooking oil (20 L)": "id:Ow9n0Nlv7EM"},
   "Oilseed Farming": {"Sesame for local buyers": "id:HlDtashlk_k"},
   # "Oncology Center" / "Follow-up visit" was the same photo as four other clinics' "Follow-up visit": now a patient's hand with an IV line (batch 37).
@@ -210,7 +212,8 @@ A = {
   "Permanent Makeup": {"Consultation and patch test": "id:TxBQ7yLj6JU", "Touch-up visit": "id:_wK8VnF5yao"},
   "Pet Shop": {"Cat litter 5 L": "id:jsOntXL3T1A", "Dog food 10 kg": "id:xWKBOhVXBQ4", "Nail clipping": "id:phj49538YNY"},
   "Photo Tour": {"Market photo tour": "id:-ts92kxGCLk"},
-  "Physiotherapy": {"Home visit": "id:YgY1ITp8PMM"},
+  # "Physiotherapy" / "First assessment" was a photo credited to the brand account "Sincerely Media": now a therapist stretching a client's raised leg, face not shown (batch 59).
+  "Physiotherapy": {"Home visit": "id:YgY1ITp8PMM", "First assessment": "id:gavoj4Q_C_Q"},
   "Pizza & Italian": {"Soft drink": "id:L9IrG3ccbjs"},
   # "Podiatry" / "Foot assessment" was the same photo as Reflexology's hero: now an anatomical model of a foot (batch 32).
   # "Podiatry" / "Nail care" was the same photo as Nail Studio's "Pedicure": now lotion being applied to a bare foot (batch 41).
@@ -322,6 +325,8 @@ H = {
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
 # batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
 B = {
+  # Was "5uLbdKsUXMg", a photo credited to the brand account "Sincerely Media": now a resistance band with handles beside two dumbbells on a wooden floor (batch 59).
+  "Physiotherapy": "id:IZOAOjvwhaM",
   # Was "I3HPUolh5hA", a photo credited to the company account "Mediamodifier" (a mockup maker): now a desk with a calculator, ring binders, a squared notebook and a pencil (batch 56).
   "Business Registration": "id:-6LEDthF1AI",
   # Was "W7AyAs7azHc", a photo credited to the company account "Mediamodifier" (a mockup maker): now a rolled towel, a plain pump bottle, a tea light and pink tulips (batch 55).
@@ -391,6 +396,10 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "mvHuY-t4QII", a photo credited to the brand account "Sincerely Media": now a hand holding a small interlocking wooden puzzle (batch 59).
+  "Occupational Therapy": {"mvHuY-t4QII": "id:z4fOSk2XFUA"},
+  # Was "LYn0koTX-oo", a photo credited to the brand account "Sincerely Media": now a therapist treating a heel with a shockwave applicator, hands and foot only (batch 59).
+  "Physiotherapy": {"LYn0koTX-oo": "id:QBzckSn4fpo"},
   # Was "htQznS-Rx7w", a photo credited to the company account "Kit (formerly ConvertKit)": now a desk globe with a compass and a magnifying glass (batch 58).
   "Immigration": {"htQznS-Rx7w": "id:omBHjKjjcVg"},
   # Was "PHRe-53FyRg", a photo credited to the company account "Vooglam Eyewear": now round black-rimmed glasses on orange paper (batch 58).
