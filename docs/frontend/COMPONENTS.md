@@ -328,6 +328,24 @@ stay on screen) and with the keyboard only (Tab reaches each item toolbar, a
 focused toolbar is fully shown, focus stays with the moved item, moves are
 announced in the status line).
 
+With the flag `studio_item_drag` (Step 8, DECISIONS 2026-12-20) the toolbar of a
+list with two or more items starts with a grip (`data-item-grip`, hidden from
+screen readers, which use the move buttons). `startItemDrag` in
+`lib/previewItemDrag.ts` follows the pointer: the item is dimmed, a drop line
+(`data-item-drop-line`) shows before or after the nearest item (`itemGapAt`:
+side by side in a row, above or below between rows), and the preview scrolls
+near its edges. Letting go saves `moveItemBefore(list, from, before)` as one Undo
+step and the status line says the new place; Esc cancels. On a touch screen
+(part 2) the item lifts only after the finger rests on the grip for
+`ITEM_HOLD_MS` (300 ms) within `ITEM_HOLD_SLOP` (8 px); a finger that moves
+first scrolls the page and nothing happens. Once lifted, a non-passive
+`touchmove` on the window stops the page scrolling under the finger; this only
+works because each grip keeps its own non-passive `touchmove` listener from the
+start (browsers decide at touch start whether a touch can block scrolling). The
+long-press menu and text selection are held back, the edges scroll the preview
+only after the pointer has moved `ITEM_SCROLL_AFTER` (16 px), and the phone
+layout, whose preview has its own scroll box, gets the grip too.
+
 ### Studio: fields, save status and touch targets
 `BuilderForm` text fields use `lib/builderFieldRules.ts` (the server's limits):
 phone/email/link keyboards, a message under a wrong value once the owner leaves
@@ -396,7 +414,8 @@ changed. Studio hands the chosen section over in `editing.selection`
 section redraws only two frames; `selectedKey` is used when no store is given.
 Keep these props steady when adding to the preview: a new object or function
 on every render redraws every section.
-Browser tests: `e2e/studio-preview-editing.spec.ts` (on-page editing) and
+Browser tests: `e2e/studio-preview-editing.spec.ts` (on-page editing, and
+dragging list items with a mouse and a finger) and
 `e2e/studio-typing-speed.spec.ts` (the speed guard), sharing `e2e/studio.ts`.
 Small controls keep their size and get a 44 px invisible hit area with the
 `.tap-target` utility (built into Switch, Checkbox, Radio, Slider and the

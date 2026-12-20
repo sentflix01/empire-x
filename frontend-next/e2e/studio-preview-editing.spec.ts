@@ -4,7 +4,8 @@ import { openStudio, STUDIO_PASSWORD } from './studio';
 /**
  * Editing on Studio's Live preview (Steps 1–6, DECISIONS 2026-12-17 to
  * 2026-12-19), in a real browser against the real API (Step 7 part 2,
- * DECISIONS 2026-12-20). Unit tests run in jsdom, which has no layout: these
+ * DECISIONS 2026-12-20), and dragging list items by their grip with a mouse
+ * and with a finger (Step 8, DECISIONS 2026-12-20). Unit tests run in jsdom, which has no layout: these
  * check what only a browser shows — the words found on the page, the boxes
  * placed over them, focus coming back, and axe on the chosen section.
  *
@@ -101,6 +102,47 @@ test.describe('Studio: editing on the Live preview', () => {
     await expect.poll(names).toEqual(before);
   });
 
+  test('a list item dragged by its grip moves, Undo moves it back, and Esc cancels a drag', async ({ page }) => {
+    const items = page.locator('[data-preview-section=items]');
+    await items.scrollIntoViewIfNeeded();
+    const names = () => items.locator('h3').evaluateAll((els) => els.map((e) => e.textContent?.trim() ?? ''));
+    const before = await names();
+    expect(before.length).toBeGreaterThan(1);
+    const status = page.locator('[role=status]').filter({ hasText: /moved to place|stays in place/ });
+
+    // Drag the first card onto the right half of the second: it lands in place 2.
+    await items.locator('h3').first().hover();
+    const grip = items.locator('[data-item-grip="0"]');
+    await expect(grip).toBeVisible();
+    const g = (await grip.boundingBox())!;
+    const target = (await items.locator('h3').nth(1).boundingBox())!;
+    await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(target.x + target.width - 4, target.y + target.height / 2, { steps: 10 });
+    await expect(page.locator('[data-item-drop-line]')).toBeVisible();
+    await page.mouse.up();
+    await expect.poll(names).toEqual([before[1], before[0], ...before.slice(2)]);
+    await expect(status).toHaveText(`${before[0]} moved to place 2 of ${before.length}.`);
+    await expect(page.locator('[data-item-drop-line]')).toHaveCount(0);
+
+    // One drop is one Undo step.
+    await undo(page).click();
+    await expect.poll(names).toEqual(before);
+
+    // Esc during a drag leaves the order as it was.
+    await items.locator('h3').first().hover();
+    const g2 = (await grip.boundingBox())!;
+    await page.mouse.move(g2.x + g2.width / 2, g2.y + g2.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(target.x + target.width - 4, target.y + target.height / 2, { steps: 10 });
+    await expect(page.locator('[data-item-drop-line]')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.mouse.up();
+    await expect(page.locator('[data-item-drop-line]')).toHaveCount(0);
+    await expect(status).toHaveText(`${before[0]} stays in place 1.`);
+    expect(await names()).toEqual(before);
+  });
+
   test('the Words menu works with the keyboard alone, and focus comes back to it', async ({ page }) => {
     const hero = page.locator('[data-preview-section=hero]');
     const menuButton = hero.locator('[data-preview-toolbar] [data-words-menu]');
@@ -145,5 +187,67 @@ test.describe('Studio: editing on the Live preview', () => {
       return res.violations.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`);
     });
     expect(violations, violations.join('\n')).toEqual([]);
+  });
+});
+
+test.describe('Studio: dragging a list item with a finger', () => {
+  test.skip(!STUDIO_PASSWORD, 'E2E_TEST_PASSWORD is not set');
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  test.beforeEach(async ({ page }) => {
+    test.setTimeout(120_000);
+    await openStudio(page);
+  });
+
+  test('a swipe on the grip scrolls; a short press lifts the item and the drop moves it', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'touch is sent through the Chrome DevTools Protocol');
+    await page.getByRole('tab', { name: /Preview/ }).click();
+    const items = page.locator('[data-preview-section=items]');
+    const names = () => items.locator('h3').evaluateAll((els) => els.map((e) => e.textContent?.trim() ?? ''));
+    const before = await names();
+    expect(before.length).toBeGreaterThan(1);
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x = 0, y = 0) =>
+      cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+    // A tap on the card's padding (not on its words) shows its toolbar.
+    const showGrip = async () => {
+      await items.locator('h3').first().evaluate((e) => e.scrollIntoView({ block: 'center' }));
+      const h = (await items.locator('h3').first().boundingBox())!;
+      await page.touchscreen.tap(h.x + 2, h.y - 12);
+      const grip = items.locator('[data-item-grip="0"]');
+      await expect(grip).toBeVisible();
+      return (await grip.boundingBox())!;
+    };
+    // Where the preview has scrolled to: its own scroll box (phone layout) and the window.
+    const scrolled = () => items.evaluate((el) => {
+      let y = window.scrollY;
+      for (let e = el.parentElement; e; e = e.parentElement) y += e.scrollTop;
+      return y;
+    });
+
+    // A quick swipe that starts on the grip scrolls the page and moves nothing.
+    let g = await showGrip();
+    const y0 = await scrolled();
+    await touch('touchStart', g.x + g.width / 2, g.y + g.height / 2);
+    for (let i = 1; i <= 8; i++) await touch('touchMove', g.x + g.width / 2, g.y + g.height / 2 - i * 25);
+    await touch('touchEnd');
+    await expect.poll(scrolled).toBeGreaterThan(y0 + 50);
+    await expect(page.locator('[data-item-dragging]')).toHaveCount(0);
+    expect(await names()).toEqual(before);
+
+    // A short press lifts the first card; the finger then drops it on the right half of the second.
+    g = await showGrip();
+    const target = (await items.locator('h3').nth(1).boundingBox())!;
+    await touch('touchStart', g.x + g.width / 2, g.y + g.height / 2);
+    await expect(page.locator('[data-item-dragging]')).toHaveCount(1);
+    const y1 = await scrolled();
+    for (let i = 1; i <= 10; i++) {
+      await touch('touchMove', g.x + g.width / 2 + (target.x + target.width - 6 - g.x - g.width / 2) * i / 10, g.y + g.height / 2 + (target.y + 10 - g.y - g.height / 2) * i / 10);
+    }
+    await expect(page.locator('[data-item-drop-line]')).toBeVisible();
+    expect(Math.abs((await scrolled()) - y1)).toBeLessThan(4); // the page did not scroll under the finger
+    await touch('touchEnd');
+    await expect.poll(names).toEqual([before[1], before[0], ...before.slice(2)]);
+    await undo(page).click();
+    await expect.poll(names).toEqual(before);
   });
 });

@@ -27,6 +27,7 @@ import InlineItemControls, { type ItemAction, type PlacedItem } from '@/componen
 import { copyItem, emptyItem, findItemElements, itemName, listFieldOf, moveItem, removeItem } from '@/lib/inlineListItems';
 import { addItemLabel } from '@/lib/sectionText';
 import { startPreviewDrag } from '@/lib/previewSectionDrag';
+import { ITEM_HOLD_MS, moveItemBefore, placeAfterMove, startItemDrag } from '@/lib/previewItemDrag';
 import InlineDetailEditor from '@/components/showroom/studio/InlineDetailEditor';
 import { detailFields, findDetailElement, type DetailField } from '@/lib/inlineDetails';
 import type { SelectionStore } from '@/lib/selectionStore';
@@ -41,6 +42,8 @@ export interface PreviewEditing {
    * this object (and the whole preview) unchanged when another section is chosen.
    */
   selection?: SelectionStore;
+  /** Each list item's toolbar has a grip to drag it to a new place (flag studio_item_drag, Step 8). */
+  itemDrag?: boolean;
   onSelect: (key: string) => void;
   onEdit: (key: string, opener: HTMLElement | null) => void;
   onMove: (key: string, dir: -1 | 1) => void;
@@ -508,6 +511,43 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
     for (const [index, el] of itemBoxes.current) if (el.contains(node)) return index;
     return null;
   };
+  // Dragging an item by its grip (Step 8): one Undo step per drop, announced in the status line.
+  const stopItemDrag = useRef<(() => void) | null>(null);
+  useEffect(() => () => stopItemDrag.current?.(), []);
+  const startItemGrip = (index: number, e: React.PointerEvent) => {
+    if (!listField || !editing.onListChange || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    setItemNote('');
+    const list = listItems;
+    const name = nameOfItem(index);
+    stopItemDrag.current?.();
+    stopItemDrag.current = startItemDrag({
+      items: Array.from(itemBoxes.current).sort(([a], [b]) => a - b),
+      from: index,
+      count: list.length,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      // A finger lifts the item after a short press, so a swipe over the grip still scrolls (Step 8 part 2).
+      holdMs: e.pointerType === 'touch' ? ITEM_HOLD_MS : 0,
+      onStart: () => { try { navigator.vibrate?.(10); } catch { /* not offered */ } },
+      onDrop: (before) => {
+        stopItemDrag.current = null;
+        const next = moveItemBefore(list, index, before);
+        if (next === list) return;
+        const to = placeAfterMove(index, before, list.length);
+        setItemNote(t('studio.inlineItem.moved', { name, n: to + 1, count: list.length }));
+        editing.onSelect(sectionKey);
+        setActiveItem(to);
+        editing.onListChange?.(listField.key, next);
+      },
+      onCancel: (byEsc) => {
+        stopItemDrag.current = null;
+        if (byEsc) setItemNote(t('studio.inlineItem.dragCancelled', { name, n: index + 1 }));
+      },
+    });
+  };
   const onItem = (index: number, action: ItemAction | 'add') => {
     if (!listField || !editing.onListChange) return;
     const name = nameOfItem(index);
@@ -692,7 +732,7 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
       {/* The published section, watched for redraws (display: contents keeps its layout). */}
       <div ref={contentRef} data-preview-content="" className="contents">{children}</div>
       {editing.onReorder && <p role="status" data-drag-note="" className="sr-only">{dragNote}</p>}
-      {showItems && <InlineItemControls items={items} count={listItems.length} active={activeItem} onAction={onItem} words={itemWords} />}
+      {showItems && <InlineItemControls items={items} count={listItems.length} active={activeItem} onAction={onItem} words={itemWords} onGrip={editing.itemDrag ? startItemGrip : undefined} />}
       {showItems && addAt && listField && (
         <button type="button" data-item-add=""
           onClick={(e) => { e.stopPropagation(); onItem(listItems.length, 'add'); }}
