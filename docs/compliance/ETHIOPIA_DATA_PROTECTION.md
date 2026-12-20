@@ -5,7 +5,7 @@
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
 > **Status:** Aligned, with known gaps — not a legal opinion. The November 2026 audit found gaps (public identity documents, files kept after account deletion, guest order links in logs: findings F-013, F-014, F-015). Fixes are in the code on branch `claude/charming-lamport-n3ppii` but not yet deployed; legal review pending.
-> **Last Updated:** 2026-12-09 (several sections corrected to evidenced facts only; sections renumbered to remove duplicate numbers); other content from August 2026 — 2026-12-09: law numbers sourced (NB-030); unsourced SCC and penalty rows marked unverified
+> **Last Updated:** 2026-12-09 (several sections corrected to evidenced facts only; sections renumbered to remove duplicate numbers); other content from August 2026 — 2026-12-09: law numbers sourced (NB-030); unsourced SCC and penalty rows marked unverified — 2026-12-20: §6.1 and §6.3 transfer mechanisms marked as gaps, backup rows corrected (NB-317, NB-319)
 
 ---
 
@@ -99,7 +99,7 @@
 
 **How users exercise rights today:** signed in, **Privacy & Security** (`/privacy`) offers a
 data export (`GET /api/auth/me/export`, JSON) and account deletion (`DELETE /api/auth/me`,
-which anonymises the account). Other requests go to the legal contact in
+which anonymises the account). Every table that refers to an account is listed, with what the export and deletion do with it and why, in `backend/lib/userDataMap.ts`; a test fails when a new table is not listed (audit NB-037, 2026-12-20). An export names any list cut at 10,000 rows in `export_notes.truncated`. Other requests go to the legal contact in
 `frontend-next/lib/legalIdentity.ts`. There is no separate DSR portal; the app has an Amharic locale (`frontend-next/locales/am.json`).
 
 ---
@@ -123,13 +123,21 @@ which anonymises the account). Other requests go to the legal contact in
 
 ### 6.1 Localization Requirement
 
-**EDP Art. 24:** "Personal data shall be stored within Ethiopia unless..."
+~~**EDP Art. 24:** "Personal data shall be stored within Ethiopia unless..."~~
+
+> **Corrected 2026-12-20 (audit NB-317).** The quotation above has no source in the
+> repository and its wording is not confirmed against Proclamation No. 1321/2024; it is
+> struck through, not removed. The table below said consent, SCCs and a documented
+> legal basis exist. None of them exists in the app or in the documents: there is no
+> cross-border consent screen, no signed transfer clauses and no AML screening. Every
+> row is now a gap for counsel, tracked in
+> [LEGAL_COMPLIANCE_CHECKLIST.md](LEGAL_COMPLIANCE_CHECKLIST.md).
 
 | Exception | Applies? | Mechanism |
 |-----------|----------|-----------|
-| **Data Subject Consent** | Yes (explicit) | Explicit opt-in for cross-border |
-| **Contract Performance** | Yes (payments) | SCCs + supplementary measures |
-| **Legal Obligation** | Yes (AML) | Legal basis documented |
+| **Data Subject Consent** | Not assessed | None — gap (counsel). The app asks for no consent to transfers. Earlier text: "Yes (explicit) — Explicit opt-in for cross-border" (not true) |
+| **Contract Performance** | Not assessed | None — gap (counsel). No transfer clauses are signed with any provider. Earlier text: "Yes (payments) — SCCs + supplementary measures" (not true) |
+| **Legal Obligation** | No | None. No AML or sanctions screening is implemented (§4). Earlier text: "Yes (AML) — Legal basis documented" (not true) |
 | **Vital Interests** | No | — |
 | **Public Interest** | No | — |
 
@@ -144,7 +152,7 @@ which anonymises the account). Other requests go to the legal contact in
 
 | Data Category | Primary Location | Backup | Legal Basis |
 |---------------|------------------|--------|-------------|
-| **User accounts and app data (all users)** | Supabase PostgreSQL, EU (AWS eu-west-1, per the documented connection host) | Supabase backups; `backend/scripts/verify-backup.js` checks them | Unassessed (counsel) |
+| **User accounts and app data (all users)** | Supabase PostgreSQL, EU (AWS eu-west-1, per the documented connection host) | Daily `pg_dump` to a private R2 bucket when configured (no Supabase backups on the free plan; NB-319); `backend/scripts/verify-backup.js` checks a dump | Unassessed (counsel) |
 | **Uploaded files** | Supabase Storage (same project); Cloudflare R2 only as a fallback when configured | Provider-managed | Unassessed (counsel) |
 | **Subscription payments (Chapa)** | Chapa, Ethiopia | Chapa | Contract |
 | **Subscription payments (Stripe, businesses outside Ethiopia)** | Stripe, US/EU | Stripe | Contract |
@@ -156,8 +164,8 @@ which anonymises the account). Other requests go to the legal contact in
 | Transfer | Mechanism | Safeguards | Review |
 |----------|-----------|------------|--------|
 | **Ethiopia → EU/US** | None recorded. "SCCs (Ethiopia DPA approved)" was stated here without a source; no approved Ethiopian clauses are known (2026-12-09) | Encryption, access controls, no bulk access | Counsel |
-| **Ethiopia → Kenya/Nigeria/Ghana** | Bilateral adequacy / SCCs | Encryption, local compliance | Annual |
-| **Intra-Africa** | AU Convention / SCCs | Local law compliance | Annual |
+| **Ethiopia → Kenya/Nigeria/Ghana** | None — gap (counsel). No data is sent to these countries today; "Bilateral adequacy / SCCs" was stated without a source (corrected 2026-12-20, NB-317) | Encryption, local compliance | Counsel |
+| **Intra-Africa** | None — gap (counsel). "AU Convention / SCCs" was stated without a source; no transfer happens today (NB-317) | Local law compliance | Counsel |
 
 ---
 
@@ -286,7 +294,7 @@ Owner action: record each vendor's DPA (click-through or signed) with its date.
 | **Access Control** | Roles (user/admin), ownership checks, optional TOTP MFA (required for admins in production) | RBAC + MFA |
 | **Vulnerability Mgmt** | Dependabot and `npm audit` in CI; no SAST/DAST job and no pen test yet | — |
 | **Incident Response** | Runbooks (`docs/operations/RUNBOOKS.md`); no drills recorded | — |
-| **Backup/Recovery** | Supabase backups plus the backup script (`npm run backup`); restore tests manual (`scripts/verify-backup.js`), none recorded | Targets not yet validated |
+| **Backup/Recovery** | No Supabase backups on the plan in use (Supabase Free has no restorable backups or point-in-time recovery, `docs/operations/BACKUPS.md`; live plan NOT VERIFIED). Daily `pg_dump` to a private R2 bucket (`npm run backup`, kept 14 days) when configured; manual restore check (`scripts/verify-backup.js`). Paid option for the production clone: Supabase Pro daily backups or PITR (corrected 2026-12-20, audit NB-319); no restore test recorded | Targets not yet validated |
 | **Staff Training** | Not evidenced | — |
 
 ---

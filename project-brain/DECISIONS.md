@@ -3223,9 +3223,56 @@ items in the open list until confirmed.
 - **Related documentation:** `docs/backend/API.md` (Sign-in and integration safety),
   `docs/Production/backend/routes/telegram.md`, `docs/operations/ENVIRONMENT_VARIABLES.md`.
 
+### 2026-12-20 — Account data map: what the export and deletion do with every table (NB-037, NB-316)
+
+- **Status:** Proposed (owner to confirm). For counsel review before the production clone launches.
+- **Context:** "Download my data" and "Delete my account" used two hand-written lists that had missed tables:
+  business reviews, job applications, plan payments, two-step sign-in secrets, mutes and restricts, reactions, saved and
+  hidden messages, and more. Deletion keeps the users row (anonymized, decision 2026-10-15), so `ON DELETE CASCADE`
+  never runs. Separately, the in-app retention notice and the privacy policy said removed content is kept until the
+  account is deleted, while the code deletes it 180 days after the decision and keeps it past account deletion.
+- **Sources (checked 20 Dec 2026):** GDPR Art. 15 and 20 (access and portability: the person's data, without
+  adversely affecting others), Art. 17 (erasure, with exceptions for legal claims and legal obligations) and
+  Art. 5(1)(c) (minimisation); Ethiopia's Personal Data Protection Proclamation No. 1321/2024 (rights of access and
+  erasure; wording to be confirmed by counsel); the existing decision 2026-10-15 (anonymize, keep financial records)
+  and Part G of 2026-12-09 (retention schedule); how large platforms export (Facebook "Download your information"
+  and Instagram's export include the person's own activity and settings, not who blocked or muted them).
+- **Decision (in code, easy to reverse):** one map, `backend/lib/userDataMap.ts`, checked by a test against the
+  database catalogue. The judgement calls:
+  1. **Deleted:** two-step sign-in (and never exported: only whether it was on), mutes, restricts, hidden items,
+     reactions, saved messages and pins, job applications and their CV file, pending bids, short-lived codes.
+  2. **Deleted unless kept as evidence:** business reviews (reported, held or decided on stay for the moderation
+     purge); ratings are recalculated.
+  3. **Stopped, not deleted:** the person's courses (unpublished), draft and published events (cancelled), open jobs
+     (closed) and open tasks (cancelled), as products are set to draft today: other people's tickets, enrolments,
+     applications and payments point at them.
+  4. **Kept, anonymized:** tickets, enrolments, savings group (mewacho) memberships, contributions and withdrawals,
+     plan payments, commissions and payouts, accepted or rejected bids (without the bidder's name), return requests,
+     delivery history, reports and appeals the person filed (moderation records, 2 years).
+  5. **Not exported:** who follows, blocked, muted or restricted the person (other people's data), push addresses,
+     views and app state; staff notes on reports and appeals.
+  6. An export names any list cut at 10,000 rows (`export_notes.truncated`).
+  7. The retention notice in the app and §9 of the privacy policy now say: removed content is deleted 180 days after
+     the decision (or when an appeal closes), and evidence for a child-safety report or legal request is kept 1 year,
+     both even after account deletion. A test compares them with the code's constants.
+- **Options considered:**
+  1. One map checked against the catalogue (recommended): reviewable in one place, and a new table cannot be missed.
+  2. Generate the lists from foreign keys at run time: nothing to maintain, but every table would be exported whole
+     (secrets, other people's data) and deleted blindly (accounting records).
+  3. Delete the users row and rely on cascades: simplest, but deletes orders, payments and ledgers that tax and
+     disputes need (rejected by decision 2026-10-15).
+  4. Delete savings group and ticket records as well: removes more personal data, but breaks other members' ledgers
+     and the organiser's attendee list.
+- **Cost:** free.
+- **How to reverse:** change an entry's `erase` or `export` in `backend/lib/userDataMap.ts` (and its step in
+  `anonymizeAccount` for `custom`); restore the old retention text in `frontend-next/views/ServiceAgreement.tsx` and
+  `PRIVACY_POLICY.md` §9 from git history. Rows already deleted for deleted accounts cannot be brought back, so confirm
+  points 1 and 2 before many real deletions. Tests: `backend/test/db/auditMediumBatch14.db.test.js`,
+  `backend/__tests__/retentionSchedule.test.ts`.
+
 ### 2026-12-20 — Per-person limits on posting, commenting, reacting and following; one like notification (NB-092, NB-514)
 
-- **Status:** Proposed (owner to confirm).
+- **Status:** Accepted (owner, 20 Dec 2026: "Accept and continue").
 - **Context:** these actions had only the global limit (500 requests per 15 minutes per network), so one account could
   post hundreds of times a minute, and liking, unliking and liking again sent the author a new notification and push
   each time. A per-person limit also works when many people share one network address (mobile carriers, offices),

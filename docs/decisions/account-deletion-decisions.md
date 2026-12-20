@@ -36,6 +36,16 @@ Deleting an account **anonymizes** it instead of removing the `users` row. Order
 
 `GET /api/auth/me/export` returns JSON with the account (no password hash, OTP or tokens), profile, content, orders as buyer or seller, reviews, messages sent, businesses, showrooms, products, coupons, partnerships, return requests, wallet and wallet transactions, served as a download.
 
+## Coverage (2026-12-20, audit NB-037)
+
+Because the users row stays, `ON DELETE CASCADE` never runs on deletion. Every
+column that refers to an account is now listed in `backend/lib/userDataMap.ts`
+with what the export and deletion do with it and why (`delete`, `custom`,
+`keep`). The database test `backend/test/db/auditMediumBatch14.db.test.js`
+fails when a column with a foreign key to `users` is missing from the map. The
+judgement calls are in `project-brain/DECISIONS.md`, 2026-12-20 (account data
+map), Proposed.
+
 ## Not done
 
 - No scheduled hard purge after the 7-year order retention; that needs a separate retention job. (Kept moderation evidence is purged by the `moderation-purge` job, `backend/lib/moderationRetention.ts`.)

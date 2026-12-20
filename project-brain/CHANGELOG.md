@@ -1,5 +1,17 @@
 # Project Brain Changelog
 
+## 2026-12-20 — Complete data export and deletion, accurate privacy texts (audit Medium batch 14)
+
+- Every table that refers to an account is in one map with what the export and deletion do with it and why; a test
+  fails when a new one is missing (NB-037). The export gained the tables it missed, never includes two-step sign-in
+  keys, and names lists cut at 10,000 rows. Deletion now removes two-step sign-in, mutes, restricts, reactions, job
+  applications and business reviews, and stops the person's listings. DECISIONS 2026-12-20 (account data map), Proposed.
+- The in-app retention notice and the privacy policy say what the code does with removed content (180 days) and
+  evidence holds (1 year), also after account deletion (NB-316).
+- The Ethiopia data protection file no longer claims transfer consent, clauses or AML screening that do not exist
+  (NB-317); the DPA template and related pages no longer cite Supabase backups the free plan does not have (NB-319).
+- Batch 13 decision (per-person limits) recorded as Accepted.
+
 ## 2026-12-20 — Abuse limits and data retention (audit Medium batch 13)
 
 - Posting, commenting, reacting and following have per-person hourly limits (NB-092). DECISIONS 2026-12-20

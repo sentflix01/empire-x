@@ -111,14 +111,16 @@ function TermsContent() {
 /** One retention schedule: the same as docs/legal/PRIVACY_POLICY.md §9. */
 const RETENTION: [string, string][] = [
   ['Account and profile', 'Until you delete your account. Then it is deleted or anonymised at once.'],
-  ['Posts, comments, stories, reactions, follows, saved items and notifications', 'Until you delete them or your account. Stories are shown for 24 hours. Content our team removes is hidden at once and kept until the account is deleted, in case you appeal.'],
+  ['Posts, comments, stories, reactions, follows, saved items and notifications', 'Until you delete them or your account. Stories are shown for 24 hours.'],
+  ['Content our team removes', 'Hidden at once, then deleted 180 days after the decision, or when an appeal closes if that is later. It is kept for that time even if you delete your account, so that an appeal or a legal request can still be answered.'],
+  ['Evidence for a child-safety report or a legal request', '1 year, or longer only while an investigation or legal hold needs it. Kept even if the account is deleted.'],
   ['Messages', 'Until you delete them or your account. Messages other people sent you stay in their account.'],
   ['Identity document and selfie (verification)', '30 days after our team approves or rejects your request, then deleted. You can withdraw your request or delete the photos sooner from your profile. Photos you upload but never submit are deleted after 24 hours. We keep a short record that you were verified (type, result and date) until you delete your account.'],
   ['Orders and payment receipts', '10 years, for tax and commercial records. If you delete your account, your name, phone, email, address and notes are removed from your orders at once.'],
   ['Plan payment records', '10 years, for tax records.'],
   ['Live location (businesses that share it)', 'Only the latest position, replaced at each update and deleted with your account.'],
   ['Reports and moderation decisions', '2 years after the decision.'],
-  ['Security and admin activity logs (including IP address)', '1 year.'],
+  ['Security and admin activity logs (including IP address)', '1 year. Your email address is removed from them when you delete your account.'],
   ['Server logs (IP address, pages requested)', 'Up to 30 days, kept by our hosting providers.'],
   ['Error reports', 'Up to 90 days, kept by Sentry.'],
   ['Backups', '14 days. Deleted data can remain in a backup until it expires.'],

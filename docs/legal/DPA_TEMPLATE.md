@@ -2,7 +2,7 @@
 
 > **Classification:** Confidential — Legal Document
 > **Version:** 1.0
-> **Last Updated:** 2026-12-09 (sub-processor list in §5.1 and security measures in §3.2 and Annex B corrected) — 2026-12-09: sub-processor list rebuilt from the code (NB-031); backup retention 14 days (NB-025)
+> **Last Updated:** 2026-12-09 (sub-processor list in §5.1 and security measures in §3.2 and Annex B corrected) — 2026-12-09: sub-processor list rebuilt from the code (NB-031); backup retention 14 days (NB-025) — 2026-12-20: backup rows corrected, no Supabase managed backups on the free plan (NB-319)
 
 ---
 
@@ -64,7 +64,7 @@ this template is signed.)
 | **Encryption at rest** | Hosting providers' disk encryption (Supabase database and storage); AES-256-GCM field encryption **only** for external-API credentials and MFA secrets (`services/credentialEncryption.ts`, `lib/mfa.ts`) | Field encryption for other sensitive fields |
 | **Access control** | Role-based (user/admin), ownership checks on every change, optional TOTP MFA (required for admins in production) | Periodic access reviews |
 | **Logging / audit** | `audit_logs` table for admin and money-related actions; structured application logs; Sentry error tracking | Append-only storage and a defined retention |
-| **Backup / recovery** | Supabase managed backups; backup script (`npm run backup`) with optional R2 target; manual restore check (`scripts/verify-backup.js`) | Scheduled restore tests |
+| **Backup / recovery** | No Supabase backups on the plan in use (Supabase Free has no restorable backups or point-in-time recovery, `docs/operations/BACKUPS.md`; live plan NOT VERIFIED). Daily `pg_dump` to a private R2 bucket (`npm run backup`, kept 14 days) when configured; manual restore check (`scripts/verify-backup.js`). Paid option for the production clone: Supabase Pro daily backups or PITR (corrected 2026-12-20, audit NB-319) | Scheduled restore tests (none recorded yet) |
 | **Vulnerability management** | Dependabot; `npm audit` and type/lint/test gates in CI; upload type and signature checks; SSRF protection | SAST/DAST, penetration test |
 | **Availability** | Single hosted instance (Render), no redundancy or uptime guarantee | Paid plan, redundancy |
 | **Network** | Provider-managed network isolation; rate limiting | Edge proxy / WAF |
@@ -247,7 +247,7 @@ Processor maintains **records of processing activities** per GDPR Art. 30, avail
 | **Encryption at rest** | Hosting providers' disk encryption (Supabase database and storage); AES-256-GCM field encryption **only** for external-API credentials and MFA secrets (`services/credentialEncryption.ts`, `lib/mfa.ts`) | Field encryption for other sensitive fields |
 | **Access control** | Role-based (user/admin), ownership checks on every change, optional TOTP MFA (required for admins in production) | Periodic access reviews |
 | **Logging / audit** | `audit_logs` table for admin and money-related actions; structured application logs; Sentry error tracking | Append-only storage and a defined retention |
-| **Backup / recovery** | Supabase managed backups; backup script (`npm run backup`) with optional R2 target; manual restore check (`scripts/verify-backup.js`) | Scheduled restore tests |
+| **Backup / recovery** | No Supabase backups on the plan in use (Supabase Free has no restorable backups or point-in-time recovery, `docs/operations/BACKUPS.md`; live plan NOT VERIFIED). Daily `pg_dump` to a private R2 bucket (`npm run backup`, kept 14 days) when configured; manual restore check (`scripts/verify-backup.js`). Paid option for the production clone: Supabase Pro daily backups or PITR (corrected 2026-12-20, audit NB-319) | Scheduled restore tests (none recorded yet) |
 | **Vulnerability management** | Dependabot; `npm audit` and type/lint/test gates in CI; upload type and signature checks; SSRF protection | SAST/DAST, penetration test |
 | **Availability** | Single hosted instance (Render), no redundancy or uptime guarantee | Paid plan, redundancy |
 | **Network** | Provider-managed network isolation; rate limiting | Edge proxy / WAF |

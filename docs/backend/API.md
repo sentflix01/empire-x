@@ -198,10 +198,25 @@ longer accepts money.
 (without password hash, OTP or tokens), profile, content, orders, reviews,
 messages sent, seller data, partnerships and wallet ledger.
 
+Which tables are exported and what deletion does with each one is listed, with
+reasons, in `backend/lib/userDataMap.ts` (audit NB-037); a database test fails
+when a table that refers to an account is not listed. Since 2026-12-20 the
+export also has business reviews, job applications and listings (jobs, events,
+courses, tasks and bids), tickets and enrolments, savings group records, plan
+payments, commissions and payouts, the person's own reports (without staff
+notes) and appeals, blocks, mutes and restricts, hidden posts and messages,
+reactions and saved messages, live location, and whether two-step sign-in was
+on (never the key or recovery codes). Each list holds at most 10,000 rows; a
+list that was cut is named in `export_notes.truncated`.
+
 ### DELETE /api/auth/me
 "Delete my account". Requires auth. Body `{ confirm: "DELETE", password? }`;
 `password` is required when the account has one. Anonymizes the account and
 keeps financial records (see `docs/decisions/account-deletion-decisions.md`).
+Also deletes two-step sign-in, mutes, restricts, hidden items, reactions, saved
+messages, job applications (and their CV file), pending bids and business
+reviews (unless reported, held or decided on; ratings are recalculated), and
+stops offering the person's courses, events, jobs and open tasks (NB-037).
 Errors: 422 without the confirmation or with a wrong password, 403 demo account,
 409 `WALLET_BALANCE` / `OPEN_ORDERS` / last admin.
 

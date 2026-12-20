@@ -198,9 +198,15 @@ By that stage, migrate from Supabase to self-managed PostgreSQL on AWS RDS Auror
 
 ### Supabase Managed (Automatic)
 
-- Continuous WAL archiving
-- Point-in-time recovery: 7 days (free tier), 30 days (Pro)
-- No action needed — Supabase handles it
+> **Corrected 2026-12-20 (audit NB-319).** The lines below were wrong for the plan in
+> use: Supabase **Free has no restorable backups and no point-in-time recovery**; daily
+> backups start on Pro, and PITR is a paid add-on (https://supabase.com/docs/guides/platform/backups,
+> see `docs/operations/BACKUPS.md`). On this free deployment the application-level dumps
+> below are the only database backup. Kept here, struck through:
+
+- ~~Continuous WAL archiving~~
+- ~~Point-in-time recovery: 7 days (free tier), 30 days (Pro)~~
+- ~~No action needed — Supabase handles it~~
 
 ### Application-Level Backups (via `backend/scripts/backup-database.js`)
 
