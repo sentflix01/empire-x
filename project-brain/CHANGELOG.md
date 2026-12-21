@@ -92,6 +92,7 @@
 - Unsplash batch 66: five slots replaced (the Travel Agency and Visa Service visa items, which shared the Immigration hero, plus the Makeup Agency About photo, a Natural Soap gallery photo and an Organic Certification item).
 - Unsplash batch 67: two slots replaced (the Public Health About photo and the Chiropractic "Follow-up session" item).
 - Sample photos batch 68: Wikimedia Commons photos replace three Unsplash item photos that reused another type's main photo (Hotel Restaurant "Fasting platter", Tour Operator "Lalibela day trip", Historical Tour "Northern circuit"); `picks_added.py` gains a `D` list to remove an Unsplash item photo in favour of a clearer Commons one.
+- Sample photos batch 70: the Data Entry and Medical Tourism hero photos, which did not show the business, replaced with a typing-at-a-keyboard photo and a doctor's consultation (batch 69 found nothing that passed the photo tests).
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
