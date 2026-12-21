@@ -11,7 +11,7 @@ import React from 'react';
 
 vi.mock('@/components/landing/TryDemoButton', () => ({ default: ({ className, label }: { className?: string; label?: string }) => <button type="button" className={className}>{label}</button> }));
 vi.mock('@/components/landing/LandingControls', () => ({ LandingPreferences: () => <div data-testid="prefs" /> }));
-vi.mock('@/components/promo/PromoVideo', () => ({ default: () => <div data-testid="landing-loop" /> }));
+vi.mock('@/components/promo/PromoVideo', () => ({ default: ({ clip }: { clip: { small: { poster: string } } }) => <div data-testid="landing-loop" data-poster={clip.small.poster} /> }));
 
 import i18n from '@/lib/i18n';
 import LandingContent from '@/components/landing/LandingContent';
@@ -75,11 +75,26 @@ describe('LandingContent', () => {
 
   it('offers the three audience videos without loading any', () => {
     render(<LandingContent templateCount={20} />);
-    // One copy in the desktop hero, one in the section under it for phones and tablets.
-    expect(screen.getAllByRole('button', { name: /Watch how it works/ })).toHaveLength(2);
+    // One copy in the desktop hero, one in the section under it for phones and tablets,
+    // and "Watch how it works" once more beside the teaser on tall phones (2026-12-21).
+    expect(screen.getAllByRole('button', { name: /Watch how it works/ })).toHaveLength(3);
     expect(screen.getAllByRole('button', { name: /For business owners/ })).toHaveLength(2);
     expect(screen.getAllByRole('button', { name: /For customers/ })).toHaveLength(2);
     expect(screen.queryByTestId('promo-guide-video')).toBeNull();
+  });
+
+  it('puts the short teaser in the hero, after the actions, only on tall phones and tablets', () => {
+    render(<LandingContent templateCount={20} />);
+    const hero = screen.getByTestId('landing-hero');
+    const teaser = within(hero).getByTestId('hero-teaser');
+    // Hidden by default; shown below lg on screens at least 700 px tall.
+    expect(teaser).toHaveClass('hidden', 'max-lg:[@media(min-height:700px)]:flex', 'lg:hidden');
+    const guest = within(hero).getByRole('link', { name: /explore as a guest/ });
+    expect(guest.compareDocumentPosition(teaser) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(teaser).getByTestId('landing-loop')).toHaveAttribute('data-poster', '/promo/teaser-480x854-v1-poster.webp');
+    expect(within(teaser).getByRole('button', { name: /Watch how it works/ })).toBeInTheDocument();
+    // The phone video under the hero steps aside on those same screens, so it never plays twice.
+    expect(screen.getAllByTestId('media-phone').every((el) => el.classList.contains('max-lg:[@media(min-height:700px)]:hidden'))).toBe(true);
   });
 
   it('states only numbers it is given, not invented statistics', () => {

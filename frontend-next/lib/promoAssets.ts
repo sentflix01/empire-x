@@ -36,6 +36,12 @@ export const PROMO = {
   /** 59 s, 9:16, English subtitles: the phone on the landing hero (loops). */
   landing: { small: rendition('landing', 480, 854, 'v4'), large: rendition('landing', 720, 1280, 'v4') },
   /**
+   * 15 s, 9:16, wordless: post, build, publish, sell. Plays in the landing hero on
+   * tall phones and tablets (decision 2026-12-21, "Landing hero on phones"), where
+   * the frame is only about 140–190 px wide, so it carries no subtitles (loops).
+   */
+  teaser: { small: rendition('teaser', 480, 854, 'v1'), large: rendition('teaser', 720, 1280, 'v1') },
+  /**
    * 195 s, 9:16, English titles and subtitles: "Get started", for anyone. A
    * new person signs up, scrolls the For You and Business feeds, likes,
    * follows, sets up a profile and a business, and publishes a website with a

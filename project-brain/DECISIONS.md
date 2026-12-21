@@ -964,6 +964,7 @@ items in the open list until confirmed.
   1. Wordless motion graphics show the whole platform as one person's story: they post their life on the Personal feed; build a website from a ready-made template or from blank sections by adding photos, pasting links and filling simple forms; pick a colour and see it on every device; publish it to the Business feed (followers are told, people scan its QR code); customers order, message them and pay them directly; and the profile flips between Personal and Business. A pointing hand shows every tap, the camera zooms in on each field and a face reacts. The guide and landing clips also carry **English text**: real words on the screens, a subtitle band with highlighted key words and a step tab; the guide adds a title card for each step and callout bubbles beside the hand ("Tap Publish"). All words live in `scripts/promo/copy.js`; another language is a new block there plus a render with `?lang=`. The feed banner stays wordless, because it plays small behind the banner's own headline.
   2. **Feed banner:** a 12 s clip (pick a template, add a photo and a link, publish, the card appears in the Business feed) plays behind the "Build Your Mini Website" text from `sm` up, with solid brand blue under the text fading into the clip (white text stays at 5.2:1). On phones it used to play as a strip under the text. Since 13 Nov 2026 (owner) it plays inside the banner at every size (`components/feed/FeedPromoBanner.tsx`), and the banner stays the size of its text (about 233 px on a 400 px phone instead of about 380 px). The animation shows first, with the badge and text hidden and "Join Free" always visible. A slider next to "Join Free" lets the viewer fade the text in while a solid brand-blue layer covers the clip; at the top the banner is the plain blue text banner (white text 5.2:1). The heading stays in the accessibility tree, and with reduced motion or data saving the text shows with no slider. The pause and guide buttons sit at the top right, clear of the app's floating help buttons.
   3. **Landing hero:** a 59 s version of the story plays inside a phone frame beside the text from `lg` up and under the buttons below `lg`. It replaces the two floating decorative cards.
+     - *Amended 2026-12-21:* on phones and tablets at least 700 px tall the hero plays a 15 s wordless teaser (`PROMO.teaser`) instead; the 59 s clip stays on desktop and on shorter screens.
   4. A clip's file is requested only once its frame is a quarter visible, never with reduced motion or Save-Data on (`useBrandMotion`); the poster still shows instead. Each clip has a small and a large H.264 MP4, and the player picks the smaller one that covers the frame. Budgets: banner ≤ 400 KB, landing ≤ 2 MB (phones load the ≤ 1.1 MB small version).
   5. Every clip has a 44 px pause button (WCAG 2.2.2) and a screen-reader description of the same story.
   6. **Full guide (about 170 s, eight steps):** a "Watch how it works" button under the landing phone, and a round play button on the feed banner, open it in a modal player with controls. It downloads only when opened (budget ≤ 4.5 MB). Its subtitles are also a WebVTT track (`public/promo/guide-v4.en.vtt`) for caption tools.
@@ -1272,6 +1273,7 @@ items in the open list until confirmed.
      - With reduced motion it is the still logo, with no signals.
      - **Accepted accessibility exception.** The logo has no pause/play button: the owner judged a player control wrong for a logo. WCAG 2.2.2 (Pause, Stop, Hide) asks for a way to pause motion that starts by itself and lasts more than 5 s, so the repeating turn does not meet it. What mitigates it: the motion is slow and decorative, it rests between turns, it stops off screen, it carries no information, and anyone who turns on reduced motion in their device settings sees a still logo. Revisit this if an accessibility review or a customer requires full 2.2.2 conformance; the fix would be one turn on load, or a site-wide "reduce motion" setting.
   3. **One screen.** The hero is exactly one screen tall (`100svh`, header included) on every device, and every size in it follows both width and height. On phones and tablets the phone video and the "Watch" rows move to the section right under the hero; on desktop they sit beside the text, sized by the screen height.
+     - *Amended 2026-12-21 ("Landing hero on phones: content at the top, a short teaser video below"):* on phones and tablets at least 700 px tall the content sits at the top of the hero and a 15 s teaser plays under it; the section below keeps the "Watch" rows.
   4. **Theme.**
      - The header and hero are dark in both themes: the deep blue → violet gradient with white text, and a `--hero-ink` header that is the same in both themes.
      - Only the "Start free" buttons (hero and header) follow the theme: brand blue with a white ring and white text in light, white with brand-blue text in dark.
@@ -3207,3 +3209,61 @@ items in the open list until confirmed.
 - **How to reverse:** restore the "an Unsplash photo always wins" rule; photos already replaced stay valid under
   their own licences, or can be put back from `note/2026-12-11-sample-photos/scripts/picks_added.py` history.
 - **Consequences:** `note/2026-12-11-sample-photos/README.md` (selection rules); later photo batches.
+
+### 2026-12-21 — Landing hero on phones: content at the top, a short teaser video below
+
+- **Status:** Accepted (owner, 21 Dec 2026: asked to move the hero's content up and put the promo video in the empty
+  space at the bottom on phones; after the research below, chose "Approve recommended": the logo stays at the left
+  (1a), a new short wordless teaser (2b), measure with the existing tests now and the free Vercel Web Analytics tier
+  after launch (3a)).
+- **Decision owner:** Project owner
+- **Context:** The hero is exactly one screen tall and centred its content, so on tall phones the same empty band sat
+  above the logo and below "Or explore as a guest" (measured: 138 px each at 320×774, 159 px at 390×844, 183 px at
+  430×932; 48 px at 320×568). The phone video was only in the section under the hero.
+- **Research (sources):**
+  - Attention: people look more at the first screen than below it, and scan in an F-shape on phones too
+    ([NN/g](https://www.nngroup.com/articles/F-shaped-pattern-reading-web-content/)); the value and "Start free" must
+    stay first.
+  - Alignment: left-align text that wraps over several lines; centred text is harder to read, notably with dyslexia
+    ([WebAIM](https://webaim.org/techniques/textlayout/),
+    [UMN](https://accessibility.umn.edu/creating-accessible-content/create-accessible-documents-messages/text)).
+  - Hero video: the evidence on conversion is mixed (lifts and drops reported); a hero video often becomes the page's
+    Largest Contentful Paint, so a light poster loads first ([web.dev](https://web.dev/learn/performance/video-performance),
+    [Shopify](https://performance.shopify.com/blogs/blog/fast-video-banners)); a short clip in the hero and the long
+    demo lower down ([Shopify](https://www.shopify.com/blog/video-landing-page)).
+  - Data cost: 1 GB costs about $0.47–1.71 in Ethiopia and prices rose at the end of 2025
+    ([RAMP Q1 2025](https://researchictafrica.net/2025/03/31/ramp-index-insights-quarter-1-2025/)).
+  - A muted video that plays by itself for more than 5 s needs a pause control (WCAG 2.2.2, Level A,
+    [W3C](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide)).
+- **Decision:**
+  1. **Phones and tablets at least 700 px tall** (below `lg`): the hero's content sits at the top (logo, headline,
+     lead, Start free, Try demo, guest link, unchanged and still left-aligned), and the space under it holds a small
+     phone frame with the teaser, left-aligned with the text and as tall as the space left (up to 24rem), beside a
+     labelled "Watch how it works · 3 min" button that opens the full "Get started" video. On these screens the
+     section under the hero keeps only the three "Watch" rows, so the same video never plays twice.
+  2. **Shorter screens** (under 700 px, including landscape phones) and **desktop** are unchanged: content centred,
+     the phone video under the hero (or beside the text from `lg`).
+  3. **The teaser** (`public/promo/teaser-*-v1`, `scripts/promo/scenes/teaser.html`): about 15 s, wordless (no
+     subtitles, step tab or title cards, since the frame is only about 117–158 px wide on phones), four beats of the
+     landing story: post, build, publish ("Live!"), a customer orders and pays. 315 KB for phones (480×854), 528 KB
+     large; the poster is the "Live!" frame. It follows the "Promo videos load when visible" rules: poster first,
+     file requested only when visible, none with reduced motion or Save-Data, 44 px pause button, a screen-reader
+     description (`landing.teaserDescription`).
+  4. The 14 Nov 2026 logo rule (left, in line with the headline) stands.
+- **Options rejected:** centring the logo (two alignment lines); the 59 s clip in the hero (its burned-in subtitles
+  cannot be read at that size, and 1.1 MB is the first thing a phone would load); a hero taller than one screen on
+  phones (breaks the 14 Nov "one screen" rule); a paid stock clip (free first).
+- **Known limit:** on a portrait tablet (768×1024) the logo grows to 230 px, so the teaser is only about 103 px wide.
+  If that is too small, cap the logo on tablets or show the teaser beside the text there.
+- **Measuring:** the existing tests cover speed (`e2e/performance-budget.spec.ts`: a tall phone loads only the
+  teaser, under 350 KB) and fit. After launch, compare sign-ups ("Start free" taps) with and without the teaser using
+  the free tier of Vercel Web Analytics; before launch there is too little traffic for a fair test.
+- **How to reverse:** remove `<HeroTeaser />` and the `max-lg:[@media(min-height:700px)]:…` classes in
+  `components/landing/LandingContent.tsx`; the hero then centres its content and the phone video returns to the
+  section under it on every phone. The teaser files can stay.
+- **Consequences:** `components/landing/LandingContent.tsx` (`HeroTeaser`), `lib/promoAssets.ts` (`PROMO.teaser`),
+  `scripts/promo/render.mjs` and `scripts/promo/scenes/teaser.html`, `locales/{en,fr,sw}.json` and the language
+  workbooks (`landing.teaserDescription`); tests `test/landing/landingContent.test.tsx`,
+  `e2e/landing-hero-fit.spec.ts` (teaser inside the hero on tall phones and tablets, none elsewhere) and
+  `e2e/performance-budget.spec.ts`. Amends point 3 ("One screen") of the 2026-11-14 hero decision and point 3
+  ("Landing hero") of the 2026-11-11 promo video decision.

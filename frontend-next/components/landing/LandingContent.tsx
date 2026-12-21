@@ -101,12 +101,44 @@ const TRUST: Item[] = [
   { key: 'nearby', title: 'Nearby discovery', desc: '', Icon: MapPin },
 ];
 
+/**
+ * Phones and tablets at least 700 px tall (decision 2026-12-21, "Landing hero on phones"):
+ * the hero's content sits at the top and the short teaser fills the space under it.
+ * Shorter screens keep the content centred and the phone video in the section below.
+ * The variant is `max-lg:[@media(min-height:700px)]:…`, written out in full in each class
+ * list, because Tailwind only generates classes it finds written whole in the source.
+ */
+/**
+ * The hero's teaser on tall phones and tablets: a 15 s wordless loop in a small phone frame,
+ * left-aligned with the text and as tall as the space left under the buttons (up to 24rem).
+ * The round play button opens the full "Get started" video; the pause button stops the loop.
+ * It is display:none elsewhere, so its file is never requested there.
+ */
+function HeroTeaser({ tr }: { tr: (key: string, fallback: string) => string }) {
+  return (
+    <div data-testid="hero-teaser" className="hidden min-h-0 flex-1 items-center gap-3 pt-[clamp(1rem,3svh,2rem)] max-lg:[@media(min-height:700px)]:flex lg:hidden">
+      <div className="aspect-[9/16] h-full max-h-96 shrink-0 rounded-[1.5rem] bg-inverse p-1.5 shadow-2xl shadow-black/40 ring-1 ring-white/15">
+        <PromoVideo
+          clip={PROMO.teaser}
+          className="h-full w-full rounded-[1.1rem] bg-white"
+          sizes="220px"
+          buttonClassName="bottom-2 right-2"
+          description={tr('teaserDescription', 'A short animation without words: a person shares a photo, builds a website, publishes it, and a customer orders and pays them directly.')}
+        />
+      </div>
+      {/* A labelled button, not an icon on the small frame: it says what it opens and how long it is. */}
+      <PromoGuide variant="row" onDark className={`min-w-0 max-w-64 flex-1 ${ROW_ON_DARK}`} meta={tr('guideLength', '3 min')} />
+    </div>
+  );
+}
+
 /** The phone promo video and the two full videos (each downloaded only when its button is pressed). */
 function HeroMedia({ tr, onDark = false }: { tr: (key: string, fallback: string) => string; onDark?: boolean }) {
   return (
     // On desktop the phone is sized by the screen height (9:16), so the hero never grows past one screen.
     <div className="mx-auto w-full max-w-[300px] lg:w-[calc(min(46svh,460px)*9/16+1.25rem)] lg:max-w-none">
-      <div className={`rounded-[2.5rem] bg-inverse p-2.5 shadow-2xl shadow-black/30 ring-1 ${onDark ? 'shadow-black/40 ring-white/15' : 'ring-border dark:shadow-black/40 dark:ring-white/15'}`}>
+      {/* On tall phones the hero already plays the teaser, so only the "Watch" rows show here. */}
+      <div data-testid="media-phone" className={`rounded-[2.5rem] bg-inverse p-2.5 shadow-2xl shadow-black/30 ring-1 ${onDark ? 'shadow-black/40 ring-white/15' : 'ring-border dark:shadow-black/40 dark:ring-white/15'} max-lg:[@media(min-height:700px)]:hidden`}>
         <PromoVideo
           clip={PROMO.landing}
           className="aspect-[9/16] w-full rounded-[2rem] bg-white"
@@ -163,8 +195,10 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
       >
         <div aria-hidden="true" className="absolute inset-0 opacity-25 [background-image:linear-gradient(rgba(255,255,255,0.12)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.12)_1px,transparent_1px)] [background-size:48px_48px]" />
         <DemoEndedNotice />
-        <div className={`${CONTAINER} relative grid h-full items-center gap-8 py-[clamp(0.75rem,3svh,2.5rem)] lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-14`}>
-          <div data-page-guide="landing-actions" className="min-w-0">
+        {/* Below lg a column: centred on short screens; on tall phones the content goes to the
+            top and the teaser fills the rest (decision 2026-12-21). From lg the two-column grid. */}
+        <div className={`${CONTAINER} relative flex h-full flex-col justify-center py-[clamp(0.75rem,3svh,2.5rem)] max-lg:[@media(min-height:700px)]:justify-start lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-14`}>
+          <div data-page-guide="landing-actions" className="min-w-0 shrink-0">
             {/* Left-aligned with the headline; grows with the screen width (capped by its height). */}
             <GlobeLogo className="w-[clamp(4.5rem,min(30vw,24svh),16rem)] drop-shadow-2xl" />
             <h1 id="landing-title" className="mt-[clamp(0.75rem,3svh,2rem)] text-balance text-[clamp(1.5rem,min(8.5vw,7svh),4.25rem)] font-extrabold leading-[1.08] tracking-tight">
@@ -187,6 +221,9 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
+
+          {/* Tall phones and tablets: the short teaser under the buttons. */}
+          <HeroTeaser tr={tr} />
 
           {/* Desktop: the phone video, sized by the screen height, with the two full videos under it. */}
           <div className="hidden lg:block" data-testid="hero-media">

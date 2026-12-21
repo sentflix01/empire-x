@@ -5,7 +5,8 @@ import { test, expect, type APIRequestContext, type Page } from '@playwright/tes
  * visible"): the 1 MB intro video is never downloaded; the sign-in logo uses
  * the small version (once, then the vector logo) only when motion is allowed,
  * and the landing hero logo is the vector icon (no video); the only video on app pages is the feed banner's
- * promo clip, under 400 KB; the landing promo clip stays under 2 MB; with
+ * promo clip, under 400 KB; the landing promo clip stays under 2 MB, and on a tall
+ * phone the hero loads only the 15 s teaser, under 350 KB (decision 2026-12-21); with
  * reduced motion no page loads any video; the splash shows once per session
  * and briefly.
  */
@@ -55,6 +56,18 @@ test('the landing hero loads no logo video and at most one promo clip', async ({
     expect(path).toMatch(/^\/promo\/landing-\d+x\d+-v\d+\.mp4$/);
     expect(await sizeOf(request, path)).toBeLessThan(2000 * KB);
   }
+});
+
+test('on a tall phone the landing hero loads only the small teaser, under 350 KB', async ({ browser, request }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  const seen = media(page);
+  await page.goto('/landing', { waitUntil: 'networkidle' });
+  await expect(page.getByTestId('promo-video')).toHaveCount(1);
+  const loaded = paths(seen);
+  expect(loaded).toEqual(['/promo/teaser-480x854-v1.mp4']);
+  expect(await sizeOf(request, loaded[0])).toBeLessThan(350 * KB);
+  await context.close();
 });
 
 test('reduced motion shows still pictures instead of any video', async ({ browser }) => {

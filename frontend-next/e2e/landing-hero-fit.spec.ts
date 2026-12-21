@@ -13,7 +13,8 @@ import { test, expect, devices, type Browser, type Page } from '@playwright/test
  *      /register; the theme toggle keeps the dark hero and changes only the
  *      "Start free" buttons; the language button switches the page language;
  *   6. the logo is left-aligned with the headline and grows with the screen; the
- *      lead shows on every portrait phone;
+ *      lead shows on every portrait phone; phones and tablets at least 700 px tall
+ *      show the short teaser under the buttons, inside the hero (2026-12-21);
  *   7. the globe turns slowly (720° over a minute), rests, and turns again; the
  *      logo has no play/pause button; with reduced motion it never turns;
  *   8. axe (WCAG 2.2 AA) finds no contrast, name or target-size problems in the
@@ -81,6 +82,7 @@ async function measure(page: Page) {
       tryDemo: [...hero.querySelectorAll('button')].find((b) => /try demo/i.test(b.textContent ?? '') || /ዲሞ/.test(b.textContent ?? '')) ?? null,
       guest: hero.querySelector('[data-page-guide="landing-guest"]'),
       media: hero.querySelector('[data-testid="hero-media"]'),
+      teaser: hero.querySelector('[data-testid="hero-teaser"]'),
     };
     const items = Object.fromEntries(Object.entries(named).map(([k, el]) => [k, box(el)]));
     const clipped = [...hero.querySelectorAll('h1, h1 + p, a, button')]
@@ -155,6 +157,13 @@ function assertFits(f: Facts, where: string) {
   expect(f.items.logo!.width, `${where}: logo width`).toBeLessThanOrEqual(256.5);
   if (f.vw >= 1024) expect(f.items.media, `${where}: phone video in the hero on desktop`).not.toBeNull();
   else expect(f.items.media, `${where}: phone video below the hero on phones and tablets`).toBeNull();
+  // Phones and tablets at least 700 px tall: the content at the top and the short teaser under
+  // "Or explore as a guest" (decision 2026-12-21); shorter screens and desktop have none.
+  if (f.vw < 1024 && f.vh >= 700) {
+    expect(f.items.teaser, `${where}: teaser in the hero on tall phones and tablets`).not.toBeNull();
+    expect(f.items.teaser!.top, `${where}: teaser under the guest link`).toBeGreaterThanOrEqual(f.items.guest!.bottom);
+    expect(f.items.teaser!.height, `${where}: teaser tall enough to see`).toBeGreaterThanOrEqual(150);
+  } else expect(f.items.teaser, `${where}: no teaser on short screens or desktop`).toBeNull();
   for (const [key, b] of Object.entries(f.items)) {
     if (!b) continue;
     expect(b.top, `${where}: ${key} top inside hero`).toBeGreaterThanOrEqual(f.hero.top - 1);
