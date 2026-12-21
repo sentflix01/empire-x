@@ -134,6 +134,12 @@ export interface PreviewEditing {
   onSettingChange?: (key: string, value: unknown) => void;
   /** The phone layout: the settings open in a sheet from the bottom of the screen. */
   settingsSheet?: boolean;
+  /**
+   * Computers and tablets (flag studio_settings_beside, Step 11): a Settings
+   * panel opens beside its section when there is room, so it does not cover
+   * the page it changes.
+   */
+  settingsBeside?: boolean;
 }
 
 interface FrameProps {
@@ -467,7 +473,7 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
     if (!subs.length) return null;
     const open = itemPanel?.index === it.index;
     return (
-      <SettingsPanel name={it.name} sheet={editing.settingsSheet} className={className} onOpen={() => editing.onSelect(sectionKey)}
+      <SettingsPanel name={it.name} sheet={editing.settingsSheet} beside={editing.settingsBeside} className={className} onOpen={() => editing.onSelect(sectionKey)}
         open={open} focusId={open ? itemPanel?.focus : null}
         onOpenChange={(o) => setItemPanel(o ? { index: it.index, focus: open ? itemPanel?.focus ?? null : null } : null)}>
         {subs.map((sub) => {
@@ -834,7 +840,7 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
         </button>
         {canWords && <WordsMenu name={t('studio.wordsMenu.button', { name: label })} build={buildWords} className={toolBtn} />}
         {editing.onSettingChange && panelFields.length > 0 && (
-          <SectionSettings name={label} fields={panelFields} values={data} sheet={editing.settingsSheet} className={toolBtn}
+          <SectionSettings name={label} fields={panelFields} values={data} sheet={editing.settingsSheet} beside={editing.settingsBeside} className={toolBtn}
             open={sectionPanel.open} focusKey={sectionPanel.focus} idBase={settingsIdBase}
             onOpenChange={(open) => setSectionPanel({ open, focus: open ? sectionPanel.focus : null })}
             onOpen={() => editing.onSelect(sectionKey)}

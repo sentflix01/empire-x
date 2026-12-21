@@ -3354,3 +3354,39 @@ items in the open list until confirmed.
   `components/landing/LandingContent.tsx`. The `v1` stills and renders are kept.
 - **Consequences:** `scripts/promo/real/README.md` ("Landing videos v2"),
   `docs/Production/frontend-next/components/promo/PromoGuide.md`, `docs/Production/frontend-next/lib/promoAssets.md`.
+
+### 2026-12-21 — Studio: the Settings panel opens beside its section (Step 11)
+
+- **Status:** Done, behind the flag `studio_settings_beside` (on). The owner chose this fix first ("Popover fix
+  first", 21 Dec 2026), ahead of the Safari-engine Studio tests.
+- **Decision owner:** Project owner
+- **Context:** Step 9's Settings popover opened below the Settings button in the section's toolbar, over the
+  section it changes. Measured on the production build: it covered 49% of "Top of your page" at 1440 × 900 and 40%
+  at 1024 × 768, over the title and the spot where "Call now" appears, and on "Request a quote" it covered the very
+  list ("What do you need?") its field fills, so an owner could not see the change they were making.
+- **Decision:**
+  - On computers and tablets the panel (a section's or a list item's) opens beside the section, on its left over
+    the form column (or the Sections list with "Hide form"), level with its button, with a 12 px gap.
+  - Only when a whole panel fits between the window's edge and the section (`besidePlace`); otherwise it opens
+    below the button as before. Measured each time it opens and when the window changes size.
+  - It moves with the section when the preview scrolls (the anchor's `contextElement` is the button).
+  - Phones keep the sheet from the bottom. Focus, Esc and focus return are unchanged.
+- **Checks:** 0% of the section covered at 1440 × 900 (with and without "Hide form"), 1280 × 720, 1024 × 768, and
+  touch tablets at 820 × 1180 and 768 × 1024, for section and item panels. The "Call now" button a switch adds is in
+  view with nothing over it. The panel moves by the same distance as its button when the preview scrolls.
+  Unit tests in `test/showroom/sectionSettings.test.tsx` and a browser test in `e2e/studio-preview-editing.spec.ts`
+  (5 of 5 repeated runs passed).
+- **Options rejected:**
+  - *Beside on the right of the section:* the right side is the app's own column (Quick Links, ads) on a computer
+    and the window's edge on a tablet; there is rarely room.
+  - *A panel docked to the side of the preview for good (as in large site builders):* a bigger change to Studio's
+    layout; it would take room from the form for every section, not only while a panel is open.
+  - *Letting the owner drag the panel:* more work, harder with a keyboard and a screen reader, and it does not fix
+    where it first opens.
+- **Known limits:** No right-to-left language is offered today; with one, "beside" would need to be the right side.
+  When the toolbar is scrolled under Studio's header, the panel stays in the window (as before) rather than
+  following the button off-screen.
+- **Cost:** none (one more short browser test, about 10 s of CI).
+- **How to reverse:** set the flag `studio_settings_beside` off (or `FF_STUDIO_SETTINGS_BESIDE=false` on the
+  backend): panels open below the button again. Removing the code means dropping `beside`/`besidePlace` in
+  `SectionSettings.tsx` and `settingsBeside` in `PreviewSectionFrame.tsx` and `ShowroomCreate.tsx`.
