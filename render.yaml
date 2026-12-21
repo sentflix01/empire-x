@@ -78,8 +78,12 @@ services:
       - key: RESEND_API_KEY
         sync: false
 
+      # A sender on a domain verified in Resend, e.g. "Nodbusiness <no-reply@your-domain>".
+      # ~~onboarding@resend.dev~~ was listed here until 21 Dec 2026 (NB-349): Resend's
+      # sandbox sender only delivers to the Resend account owner, so customers got no
+      # email. The backend now warns at start-up when it would fall back to it.
       - key: EMAIL_FROM
-        value: "Nodbusiness <onboarding@resend.dev>"   # Change to your domain email when ready
+        sync: false
 
       # Google OAuth
       # Get from: https://console.cloud.google.com → APIs → Credentials → OAuth 2.0 Client
@@ -92,6 +96,19 @@ services:
       # Not generateValue: Vercel must hold the same value.
       - key: API_PROXY_SECRET
         sync: false
+
+      # File storage — Supabase Storage (required in production; audit NB-349).
+      # Supabase → Settings → API Keys: a server-only Secret key, never the anon key.
+      # Two buckets: a public one for uploads and a private one for ID documents and
+      # chat photos (see docs/operations/ENVIRONMENT_VARIABLES.md § File storage).
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_STORAGE_KEY
+        sync: false
+      - key: SUPABASE_BUCKET
+        value: uploads
+      - key: PRIVATE_SUPABASE_BUCKET
+        value: private-documents
 
       # Logging
       - key: LOG_LEVEL

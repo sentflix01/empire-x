@@ -4,6 +4,7 @@ import multer from 'multer';
 import rateLimit from 'express-rate-limit';
 import { buildRateLimitStore } from '../lib/rateLimitStore';
 import pool from '../db/pool';
+import { validationError } from '../lib/apiError';
 import logger from '../lib/logger';
 import { requireAuth, requireAdmin } from '../middleware/auth';
 import { personProfileJoin } from '../lib/personProfile';
@@ -226,14 +227,33 @@ router.get('/my-request', requireAuth, async (req: Request, res: Response) => {
   } catch { res.status(500).json({ error: 'Failed to fetch verification request' }); }
 });
 
+const QUEUE_STATUSES = ['pending', 'approved', 'rejected', 'withdrawn'] as const;
+
+/**
+ * GET /api/verification — the admin review queue (NB-471). `status` one of
+ * pending (default), approved, rejected, withdrawn; `limit` 1–100 (default 50),
+ * `offset`. Waiting requests come oldest first, so none waits forever; decided
+ * ones newest first. Document references are never returned: the reviewer
+ * opens them through GET /:id/documents (short-lived links, audited).
+ */
 router.get('/', requireAuth, requireAdmin, async (req: Request, res: Response) => {
+  const q = req.query as Record<string, string | undefined>;
+  const status = q.status ?? 'pending';
+  if (!(QUEUE_STATUSES as readonly string[]).includes(status)) {
+    validationError(res, `status must be one of: ${QUEUE_STATUSES.join(', ')}`, [{ field: 'status', message: 'Unknown status.' }]); return;
+  }
+  const limit = Math.min(100, Math.max(1, Number.parseInt(q.limit ?? '', 10) || 50));
+  const offset = Math.max(0, Number.parseInt(q.offset ?? '', 10) || 0);
   try {
-    const { status = 'pending', limit = '50', offset = '0' } = req.query as Record<string, string>;
+    const order = status === 'pending' ? 'vr.created_at ASC' : 'COALESCE(vr.reviewed_at, vr.updated_at) DESC';
     const { rows } = await pool.query(
-      `SELECT vr.*,u.email,up.display_name,up.avatar_url FROM verification_requests vr
-       JOIN users u ON u.id=vr.user_id ${personProfileJoin('vr.user_id', 'up')}
-       WHERE vr.status=$1 ORDER BY vr.created_at DESC LIMIT $2 OFFSET $3`,
-      [status, parseInt(limit), parseInt(offset)],
+      `SELECT vr.*,u.email,up.display_name,up.avatar_url,reviewer.email AS reviewed_by_email,
+              (SELECT COUNT(*)::int FROM verification_requests w WHERE w.status='pending') AS pending_total
+         FROM verification_requests vr
+         JOIN users u ON u.id=vr.user_id ${personProfileJoin('vr.user_id', 'up')}
+         LEFT JOIN users reviewer ON reviewer.id=vr.reviewed_by
+        WHERE vr.status=$1 ORDER BY ${order}, vr.id LIMIT $2 OFFSET $3`,
+      [status, limit, offset],
     );
     res.json(rows.map(withoutDocumentRefs));
   } catch { res.status(500).json({ error: 'Failed to fetch requests' }); }

@@ -186,6 +186,12 @@ function checkEnv(): void {
   if ((process.env.API_PROXY_SECRET ?? '').length < 32) {
     warnings.push('API_PROXY_SECRET missing or under 32 characters — all visitors behind the web app share one rate-limit bucket. Set the same value in Render and Vercel (docs/operations/ENVIRONMENT_VARIABLES.md).');
   }
+  // Resend's sandbox sender delivers only to the Resend account owner, so a
+  // production server without EMAIL_FROM sends nobody their codes or order
+  // emails (audit NB-349).
+  if (process.env.RESEND_API_KEY && !process.env.EMAIL_FROM?.trim()) {
+    warnings.push('EMAIL_FROM not set — emails go from Resend\'s sandbox sender, which delivers only to the Resend account owner. Set a sender on a verified domain (docs/operations/ENVIRONMENT_VARIABLES.md).');
+  }
   // A missing password blocklist must fail the deploy, not a sign-up.
   assertPasswordPolicyReady();
   const r2  = ['R2_ACCOUNT_ID','R2_ACCESS_KEY_ID','R2_SECRET_ACCESS_KEY','R2_BUCKET_NAME','R2_PUBLIC_URL'];

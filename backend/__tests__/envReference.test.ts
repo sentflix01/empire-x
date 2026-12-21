@@ -30,4 +30,17 @@ describe('environment variable reference', () => {
     expect([...parsed.vars].sort()).toEqual(['BAZ_QUX', 'FOO_BAR']);
     expect([...parsed.secrets]).toEqual(['SECRET_ONE']);
   });
+
+  // NB-349: every variable required in production is set in render.yaml and the production template.
+  it('finds the backend variables required in production', () => {
+    const required = ref.requiredBackendVars([
+      '## Backend (Render)', '| Variable | Format | Required | Notes |', '|---|---|---|---|',
+      '| `MUST_ONE` | x | ✅ Yes | a |', '| `MUST_TWO` | x | **Yes in production** | b |', '| `MAYBE` | x | No | c |',
+      '## Frontend (Vercel)', '| `FRONT_ONLY` | x | All | ✅ Yes |',
+    ].join('\n'));
+    expect([...required].sort()).toEqual(['MUST_ONE', 'MUST_TWO']);
+    const render = ref.activeTemplateNames('render.yaml');
+    expect(render.has('SUPABASE_URL')).toBe(true);
+    expect(render.has('STRIPE_SECRET_KEY')).toBe(false); // commented out in render.yaml
+  });
 });

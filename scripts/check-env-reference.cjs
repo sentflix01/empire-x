@@ -13,7 +13,10 @@
  *   3. a workflow uses `secrets.X` that the GitHub secrets table does not
  *      list, or that table lists a secret no workflow uses;
  *   4. an .env*.example file or render.yaml names a variable the reference
- *      does not list (so templates cannot carry dead variables).
+ *      does not list (so templates cannot carry dead variables);
+ *   5. a backend variable whose Required cell says "✅ Yes" or "**Yes in
+ *      production**" is missing from render.yaml (as an active `- key:`) or
+ *      from backend/.env.production.example (as an active NAME=) (audit NB-349).
  *
  * "Listed" means a backticked name in the FIRST cell of a table row. Prose
  * mentions (for example the "Removed" list) do not count.
@@ -119,6 +122,32 @@ function parseReference(text) {
   return { vars, secrets };
 }
 
+/** Backend variables the reference marks as required ("✅ Yes" or "**Yes in production**"). */
+function requiredBackendVars(text) {
+  const out = new Set();
+  let inBackend = false;
+  for (const line of text.split('\n')) {
+    if (/^##\s/.test(line)) inBackend = /^##\s+Backend\b/i.test(line);
+    if (!inBackend || !line.startsWith('|')) continue;
+    const cells = line.split('|');
+    const required = (cells[3] ?? '').trim();
+    if (!/^(✅ Yes|\*\*Yes in production)/.test(required)) continue;
+    for (const m of (cells[1] ?? '').matchAll(new RegExp(`\`(${NAME})\``, 'g'))) out.add(m[1]);
+  }
+  return out;
+}
+
+/** Names a template sets for real (not commented out). */
+function activeTemplateNames(rel, root = ROOT) {
+  const file = path.join(root, rel);
+  if (!fs.existsSync(file)) return null;
+  const text = fs.readFileSync(file, 'utf8');
+  const re = rel === 'render.yaml'
+    ? new RegExp(`^\\s*-\\s*key:\\s*(${NAME})\\b`, 'gm')
+    : new RegExp(`^(${NAME})=`, 'gm');
+  return new Set([...text.matchAll(re)].map((m) => m[1]));
+}
+
 function featureFlagNames(root = ROOT) {
   const src = fs.readFileSync(path.join(root, 'backend/lib/featureFlags.ts'), 'utf8');
   const block = src.slice(src.indexOf('const DEFAULT_FLAGS'));
@@ -161,7 +190,8 @@ function templateNames(rel, root = ROOT) {
 
 function check(root = ROOT) {
   const problems = [];
-  const ref = parseReference(fs.readFileSync(path.join(root, REFERENCE), 'utf8'));
+  const refText = fs.readFileSync(path.join(root, REFERENCE), 'utf8');
+  const ref = parseReference(refText);
   const reads = codeReads(root);
   const flags = featureFlagNames(root);
 
@@ -192,10 +222,19 @@ function check(root = ROOT) {
       if (!ref.vars.has(n)) problems.push(`${n}: in ${rel} but not listed in ${REFERENCE} (dead or undocumented)`);
     }
   }
+
+  const required = requiredBackendVars(refText);
+  for (const rel of ['render.yaml', 'backend/.env.production.example']) {
+    const active = activeTemplateNames(rel, root);
+    if (!active) continue;
+    for (const n of [...required].sort()) {
+      if (!active.has(n)) problems.push(`${n}: required in production (${REFERENCE}) but not set in ${rel}`);
+    }
+  }
   return problems;
 }
 
-module.exports = { check, envReadsIn, parseReference, codeReads, workflowSecrets, templateFiles, templateNames, featureFlagNames, PLATFORM_INJECTED };
+module.exports = { check, requiredBackendVars, activeTemplateNames, envReadsIn, parseReference, codeReads, workflowSecrets, templateFiles, templateNames, featureFlagNames, PLATFORM_INJECTED };
 
 if (require.main === module) {
   const problems = check();

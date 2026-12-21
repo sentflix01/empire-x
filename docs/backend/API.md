@@ -1570,6 +1570,15 @@ code, 409 when a code was already applied.
 
 ## Verification
 
+### GET /api/verification
+Admin only (two-factor sign-in): the review queue (NB-471), shown in Admin → Verification. Query `status`
+(`pending` default, `approved`, `rejected`, `withdrawn`; anything else `422 VALIDATION_ERROR`), `limit` 1–100
+(default 50), `offset`. Waiting requests come oldest first; decided ones newest first. Each row has the request
+(`id, user_id, status, verification_type, reason, supporting_docs, admin_note, created_at, reviewed_at`,
+`documents_deleted_at`), the person (`email, display_name, avatar_url`), `reviewed_by_email`, `has_selfie`,
+`has_id_document` and `pending_total` (all waiting requests). Never the document references: open them with
+`GET /api/verification/:id/documents`.
+
 ### GET /api/verification/status
 Returns `{ is_verified, verification_type, verified_at, request }`, where
 `request` is the caller's latest request (`id, status, verification_type,

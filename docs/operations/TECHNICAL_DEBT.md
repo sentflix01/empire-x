@@ -3,7 +3,7 @@
 > A living document. Track what needs to improve and why.
 > Add items when you notice them. Resolve them intentionally, not reactively.
 > Priority: High (fix before Phase 2) · Medium (fix in Phase 2) · Low (nice to have)
-> **Last updated:** December 21, 2026 (TD-031 and TD-032 added)
+> **Last updated:** December 21, 2026 (TD-031, TD-032 and TD-033 added)
 
 ---
 
@@ -172,6 +172,12 @@
 **Problem:** `frontend-next/store/index.ts` combines the auth, cart, feed and notifications slices into one zustand store, and each slice defines `isLoading` and `error`. They are the same two fields, so one slice's loading state overwrites another's: the cart's `loading` can show the auth or feed value. Batch 20 added cart-only `cartLoaded` and `cartLoadError` so the Cart page no longer depends on them.
 **Fix:** give each slice prefixed fields (`authLoading`, `feedLoading`, ...) and update their readers, or move server data to React Query (NB-090).
 **Impact:** wrong loading indicators where a page reads a shared field; data is not affected.
+
+### TD-033: framer-motion is loaded in full by 11 files
+**Status:** Open (recorded 2026-12-21, audit NB-335)
+**Problem:** `motion` and `AnimatePresence` are imported directly in the feed card, Home, Profile, Orders, Nearby map, chat and the website wizard, so every page that shows them downloads the whole animation library (about 34 KB gzipped). Batch 22 moved jspdf and recharts out of the first download and loads the feed card's profile overlay on demand; this one is larger.
+**Fix:** wrap the app in `LazyMotion` with `domAnimation` (loaded with `features={() => import(...)}`) and change `motion.*` to `m.*`; or replace the simple fades with CSS transitions. Check the exit animations afterwards.
+**Impact:** page weight on slow mobile networks; no behaviour change.
 
 ## Low Priority
 

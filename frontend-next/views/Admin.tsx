@@ -39,14 +39,19 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import VerifiedBadge, { type VerificationType } from '@/components/ui/VerifiedBadge';
-import {
-  AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
-  PieChart, Pie, Cell,
-} from 'recharts';
+import dynamic from 'next/dynamic';
+
+// recharts loads only when the overview has a chart to draw (audit NB-335).
+const chartPlaceholder = (height: number) => function ChartLoading() {
+  return <div role="status" aria-label="Loading chart" className="w-full animate-pulse rounded-xl bg-secondary/50" style={{ height }} />;
+};
+const RevenueAreaChart = dynamic(() => import('@/components/admin/AdminCharts').then((m) => m.RevenueAreaChart), { ssr: false, loading: chartPlaceholder(200) });
+const OrdersDonut = dynamic(() => import('@/components/admin/AdminCharts').then((m) => m.OrdersDonut), { ssr: false, loading: chartPlaceholder(180) });
 import ErrorBoundary from '@/components/ErrorBoundary';
 import BusinessDeletionsPanel from '@/components/admin/BusinessDeletionsPanel';
 import ReportsQueue from '@/components/admin/ReportsQueue';
 import AppealsQueue from '@/components/admin/AppealsQueue';
+import VerificationRequestsQueue from '@/components/admin/VerificationRequestsQueue';
 import WebsitesPanel from '@/components/admin/WebsitesPanel';
 import { fetchReports, removeAsAdmin, type ModerationReport } from '@/lib/api/moderation';
 
@@ -578,7 +583,6 @@ function Admin() {
   );
 
   // ── Donut data for order status ────────────────────────────────────────────
-  const ORDER_COLORS = { paid: HEX.success, processing: HEX.warning, completed: HEX.primary, cancelled: HEX.destructive, pending: HEX.muted };
   const orderDonut = Object.entries(
     orders.reduce((acc: any, o) => { acc[o.status] = (acc[o.status] || 0) + 1; return acc; }, {})
   ).map(([name, value]) => ({ name, value }));
@@ -684,21 +688,7 @@ function Admin() {
                 <p className="text-sm font-semibold mb-4 flex items-center gap-2">
                   <TrendingUp className="w-4 h-4 text-primary" /> Revenue — Last 30 Days
                 </p>
-                <ResponsiveContainer width="100%" height={200}>
-                  <AreaChart data={revenueChart} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%"  stopColor={HEX.primary} stopOpacity={0.3} />
-                        <stop offset="95%" stopColor={HEX.primary} stopOpacity={0}   />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke={HEX.border} />
-                    <XAxis dataKey="date" tick={{ fontSize: 10 }} tickFormatter={d => d?.slice(5)} />
-                    <YAxis tick={{ fontSize: 10 }} width={48} tickFormatter={v => v >= 1000 ? (v/1000).toFixed(0)+'k' : v} />
-                    <Tooltip formatter={(v, n) => [Number(v).toLocaleString(), n === 'revenue' ? 'Revenue' : 'Orders']} />
-                    <Area type="monotone" dataKey="revenue" stroke={HEX.primary} fill="url(#revGrad)" strokeWidth={2} dot={false} />
-                  </AreaChart>
-                </ResponsiveContainer>
+                <RevenueAreaChart data={revenueChart} />
               </div>
             )}
 
@@ -709,16 +699,7 @@ function Admin() {
                   <p className="text-sm font-semibold mb-3 flex items-center gap-2">
                     <Package className="w-4 h-4 text-success" /> Orders by Status
                   </p>
-                  <ResponsiveContainer width="100%" height={180}>
-                    <PieChart>
-                      <Pie data={orderDonut} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={70} label={({ name, percent }) => `${name} ${((percent ?? 0) * 100).toFixed(0)}%`} labelLine={false} fontSize={10}>
-                        {orderDonut.map((entry: any) => (
-                          <Cell key={entry.name} fill={(ORDER_COLORS as any)[entry.name] ?? HEX.muted} />
-                        ))}
-                      </Pie>
-                      <Tooltip />
-                    </PieChart>
-                  </ResponsiveContainer>
+                  <OrdersDonut data={orderDonut as Array<{ name: string; value: number }>} />
                 </div>
               )}
               {topSellers.length > 0 && (
@@ -897,6 +878,9 @@ function Admin() {
         {/* ══ Verification ═════════════════════════════════════════════════ */}
         {tab === 'verify' && (
           <div className="space-y-4">
+            {/* Requests people sent with their ID documents (NB-471) */}
+            <VerificationRequestsQueue />
+            <h2 className="text-sm font-semibold pt-2">All accounts</h2>
             <div className="flex gap-2 flex-wrap">
               <div className="relative flex-1 min-w-48">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />

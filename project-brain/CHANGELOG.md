@@ -1,5 +1,14 @@
 # Project Brain Changelog
 
+## 2026-12-21 — ID verification queue, lighter pages, safer deploy installs (audit Medium batch 22)
+
+- Admins review ID verification requests in Admin → Verification: documents through short-lived audited links,
+  approve, or reject with a note the person sees (NB-471).
+- PDF and chart libraries load only when needed; the feed card loads the profile overlay on demand (NB-335, TD-033).
+- Deploy, backup, restore-drill and migration workflows install packages without running install scripts (NB-347).
+- `render.yaml` lists the storage variables production needs and no longer sets the sandbox email sender; the
+  environment check enforces required variables (NB-349).
+
 ## 2026-12-21 — Paged comments, bounded friend suggestions, Web Vitals (audit Medium batch 21)
 
 - Post comments load 20 threads at a time with "Load more comments"; each response is bounded and the per-comment

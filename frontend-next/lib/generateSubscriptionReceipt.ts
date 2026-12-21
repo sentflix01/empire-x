@@ -1,13 +1,15 @@
 /**
  * PDF receipt for a paid ETB plan payment, in the same style as the order invoice.
  */
-import { jsPDF } from 'jspdf';
+import type { jsPDF as JsPdf } from 'jspdf';
 import { loadLogo } from './generateInvoice';
 import { describePayment, formatBirr, formatDate, type SubscriptionReceipt } from './etbBilling';
 
 export async function generateSubscriptionReceipt(r: SubscriptionReceipt): Promise<void> {
   const logo = await loadLogo();
-  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  // jspdf (~100 KB gzipped) loads only when someone downloads a PDF (audit NB-335).
+  const { jsPDF } = await import('jspdf');
+  const doc: JsPdf = new jsPDF({ unit: 'mm', format: 'a4' });
   const W = 210;
   const margin = 20;
   const brand: [number, number, number] = [37, 99, 235];

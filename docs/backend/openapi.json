@@ -9904,7 +9904,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/index.ts:356"
+        "x-source": "backend/index.ts:362"
       }
     },
     "/health": {
@@ -9929,7 +9929,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/index.ts:356"
+        "x-source": "backend/index.ts:362"
       }
     },
     "/api/metrics": {
@@ -9959,7 +9959,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/index.ts:434"
+        "x-source": "backend/index.ts:440"
       }
     },
     "/metrics": {
@@ -9989,7 +9989,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/index.ts:434"
+        "x-source": "backend/index.ts:440"
       }
     },
     "/api/internal/jobs/{name}": {
@@ -18042,7 +18042,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/verification.ts:108"
+        "x-source": "backend/routes/verification.ts:109"
       }
     },
     "/api/verification/request": {
@@ -18072,7 +18072,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/verification.ts:132"
+        "x-source": "backend/routes/verification.ts:133"
       }
     },
     "/api/verification/status": {
@@ -18099,7 +18099,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/verification.ts:180"
+        "x-source": "backend/routes/verification.ts:181"
       }
     },
     "/api/verification/withdraw": {
@@ -18129,7 +18129,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/verification.ts:208"
+        "x-source": "backend/routes/verification.ts:209"
       }
     },
     "/api/verification/my-request": {
@@ -18156,7 +18156,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/verification.ts:219"
+        "x-source": "backend/routes/verification.ts:220"
       }
     },
     "/api/verification": {
@@ -18186,7 +18186,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/verification.ts:229"
+        "x-source": "backend/routes/verification.ts:239"
       }
     },
     "/api/verification/{id}/documents": {
@@ -18226,7 +18226,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/verification.ts:246"
+        "x-source": "backend/routes/verification.ts:266"
       }
     },
     "/api/verification/{id}/approve": {
@@ -18272,7 +18272,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/verification.ts:339"
+        "x-source": "backend/routes/verification.ts:359"
       }
     },
     "/api/verification/{id}/reject": {
@@ -18318,7 +18318,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/verification.ts:340"
+        "x-source": "backend/routes/verification.ts:360"
       }
     },
     "/api/wallet/me": {

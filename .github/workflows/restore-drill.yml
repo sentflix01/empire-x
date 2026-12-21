@@ -111,7 +111,8 @@ jobs:
       - name: Install backend dependencies
         if: steps.secrets.outputs.configured == 'true'
         working-directory: backend
-        run: npm ci --no-audit --no-fund
+        # No install scripts: the job env holds the R2 backup keys (audit NB-347).
+        run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Install PostgreSQL 17 client
         if: steps.secrets.outputs.configured == 'true'

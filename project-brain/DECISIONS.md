@@ -3863,6 +3863,60 @@ items in the open list until confirmed.
   3. and 4. are additive.
 - **Owner steps:** run `migrate125` with the other pending migrations before the backend deploy.
 
+### 2026-12-21 — ID verification review queue; lighter pages; no install scripts near secrets; required variables in render.yaml (audit Medium batch 22: NB-471, NB-335, NB-347, NB-349)
+
+- **Status:** Proposed (owner to confirm). Each part is in code and easy to reverse. Counsel to review the ID
+  verification flow (what is collected, who sees it, retention) before the production clone launches.
+- **Context:**
+  - **NB-471:** people sent a selfie and an ID document, but no admin screen listed the requests, so they stayed
+    pending forever. The approve, reject and audited document-link endpoints already existed (NB-472, NB-474).
+  - **NB-335:** jspdf and recharts were in the Orders, Subscription receipt and Admin first downloads; the feed card
+    shipped the profile overlay with every card.
+  - **NB-347:** deploy, storage backup, restore drill and the Supabase migration ran `npm ci` with install scripts
+    while production database, storage and R2 keys were in the environment.
+  - **NB-349:** `render.yaml` set `EMAIL_FROM` to Resend's sandbox sender (it delivers only to the Resend account
+    owner) and did not list the four storage variables production requires; the production template lacked
+    `API_PROXY_SECRET`.
+- **Sources (checked 21 Dec 2026):**
+  - GDPR Art. 5(1)(c), (e) and (f), Art. 9 (identity documents with a face photo); Ethiopia's personal data
+    protection proclamation (number still to be confirmed by counsel, NB-030); OWASP ASVS 5.0 V8 (authorisation) and
+    V16 (security logging).
+  - How similar platforms do it: Instagram, X and Meta Verified review ID requests in an internal queue, tell the
+    person the outcome and why, and do not show the documents beyond the reviewers.
+  - npm `ignore-scripts`; OpenSSF and GitHub Actions hardening guidance (no secrets in reach of untrusted code);
+    the 2025 npm worm incidents spread through install scripts.
+  - Next.js `next/dynamic` and lazy loading (installed `01-app/02-guides/lazy-loading.md`).
+  - Resend docs: `onboarding@resend.dev` is for testing and sends only to the account's own address.
+- **Decision:**
+  1. **Queue:** Admin → Verification starts with "ID verification requests": waiting requests oldest first, with
+     the count, the person, type and reason. The reviewer opens the documents through 5-minute links (each opening
+     is audited), approves, or rejects with a required note that the person sees on their verification page. An
+     approved request can be rejected later, removing the badge (confirmation asked). `GET /api/verification`
+     now validates `status` and caps `limit` at 100.
+  2. **Pages:** jspdf loads when a PDF is downloaded; Admin charts load with `next/dynamic`; the feed card loads the
+     profile overlay when opened. framer-motion everywhere is TD-033.
+  3. **CI:** `npm ci --ignore-scripts` in the four workflows, enforced by `workflowSecurity.test.ts`.
+  4. **render.yaml:** `EMAIL_FROM` is `sync: false` (no sandbox default); `SUPABASE_URL`, `SUPABASE_STORAGE_KEY`
+     (`sync: false`), `SUPABASE_BUCKET` (`uploads`) and `PRIVATE_SUPABASE_BUCKET` (`private-documents`) are listed;
+     the backend warns at start-up when Resend is set without `EMAIL_FROM`; `check-env-reference.cjs` fails when a
+     variable the reference marks required in production is missing from `render.yaml` or
+     `backend/.env.production.example`.
+- **Rejected:** hiding the request flow behind a flag until later (people would still have no answer; the queue is
+  small); showing the ID images inline (they would stay in the page and the browser cache; links open on demand);
+  notifying the person by email on each decision (the outcome is on their verification page; an email can be added
+  with the outbox later); moving secrets from job to step env instead (more churn for the same protection, since no
+  package code runs during install now); a separate package for the backup scripts (later, if needed).
+- **Free first:** a sender on a verified domain needs a domain. Resend's free plan allows one verified domain, but
+  registering a domain costs money; until the owner has one, emails reach only the Resend account owner. This gap and
+  the paid option (a domain, about USD 10–15 a year) are recorded here; nothing was bought.
+- **How to reverse:** 1. remove `<VerificationRequestsQueue />` from `views/Admin.tsx`; 2. put the static imports
+  back; 3. drop `--ignore-scripts` and the test; 4. restore the `EMAIL_FROM` value and remove the storage keys from
+  `render.yaml` (Render keeps dashboard values either way).
+- **Owner steps:** in Render, check that `SUPABASE_URL`, `SUPABASE_STORAGE_KEY`, `SUPABASE_BUCKET`,
+  `PRIVATE_SUPABASE_BUCKET` and `EMAIL_FROM` hold real values (a Blueprint sync asks for `sync: false` keys only when
+  they are new); set `EMAIL_FROM` to a sender on a domain verified in Resend when one exists. Review the waiting ID
+  requests in Admin → Verification after the deploy.
+
 ### 2026-12-21 — Comments come a page at a time; bounded friend suggestions; Web Vitals measured for free; age-hold doc (audit Medium batch 21: NB-510, NB-482, NB-334, NB-353)
 
 - **Status:** Proposed (owner to confirm). Each part is in code and easy to reverse.

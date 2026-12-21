@@ -44,3 +44,18 @@ it('fails CI when coverage drops below the floor (NB-094)', () => {
   expect(ci).toMatch(/npm run test:db:coverage/);
   expect(ci).toMatch(/npm run test:coverage --prefix frontend-next|working-directory: frontend-next[\s\S]*npm run test:coverage/);
 });
+
+// NB-347: a workflow that can reach production secrets installs packages without
+// running their install scripts, so a compromised dependency cannot read them.
+it('installs without install scripts wherever production secrets are in reach', () => {
+  const prodSecret = /secrets\.(DATABASE_URL|DEMO_DATABASE_URL|SUPABASE|BACKUP_R2|R2_|VERCEL_TOKEN|RENDER_)/;
+  const unsafe: string[] = [];
+  for (const file of workflows) {
+    const text = read(file);
+    if (!prodSecret.test(text)) continue;
+    for (const m of text.matchAll(/^\s*(?:run:\s*)?(npm (?:ci|install)\b[^\n]*)$/gm)) {
+      if (!/--ignore-scripts/.test(m[1])) unsafe.push(`${file}: ${m[1].trim()}`);
+    }
+  }
+  expect(unsafe).toEqual([]);
+});

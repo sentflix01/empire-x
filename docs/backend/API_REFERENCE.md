@@ -61,7 +61,7 @@ Routes with their own limiters as well: `businessReviews.ts`, `businesses.ts`, `
 List endpoints cap the page size: a requested `limit` above the endpoint's maximum (often 100) is lowered to it. Two styles are in use:
 
 - **Cursor** (`?limit=&cursor=`, the response carries `next_cursor`, `null` on the last page; pass it back as `cursor`): `admin.ts`, `notifications.ts`, `orders.ts`, `posts.ts`, `products.ts`.
-- **Offset** (`?limit=&offset=`, the response is the page; ask for the next until it is shorter than `limit`): `admin.ts`, `appeals.ts`, `businessReviews.ts`, `moderation.ts`, `verification.ts`.
+- **Offset** (`?limit=&offset=`, the response is the page; ask for the next until it is shorter than `limit`): `admin.ts`, `appeals.ts`, `businessReviews.ts`, `moderation.ts`.
 
 The files are found by the generator (handlers that read `cursor` or `offset` from the query); an endpoint's own section and handler give its maximum.
 
@@ -562,10 +562,10 @@ The files are found by the generator (handlers that read `cursor` or `offset` fr
 |---|---|---|---|
 | `GET` | `/livez` | 🌐 public | index.ts:133 |
 | `GET` | `/readyz` | 🌐 public | index.ts:134 |
-| `GET` | `/api/health` | ⚪ optional | index.ts:356 |
-| `GET` | `/health` | ⚪ optional | index.ts:356 |
-| `GET` | `/api/metrics` | 👑 admin | index.ts:434 |
-| `GET` | `/metrics` | 👑 admin | index.ts:434 |
+| `GET` | `/api/health` | ⚪ optional | index.ts:362 |
+| `GET` | `/health` | ⚪ optional | index.ts:362 |
+| `GET` | `/api/metrics` | 👑 admin | index.ts:440 |
+| `GET` | `/metrics` | 👑 admin | index.ts:440 |
 
 ## internalJobs — run scheduled jobs on request.
 
@@ -977,15 +977,15 @@ The files are found by the generator (handlers that read `cursor` or `offset` fr
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `POST` | `/api/verification/documents` | 🔒 auth | routes/verification.ts:108 |
-| `POST` | `/api/verification/request` | 🔒 auth | routes/verification.ts:132 |
-| `GET` | `/api/verification/status` | 🔒 auth | routes/verification.ts:180 |
-| `POST` | `/api/verification/withdraw` | 🔒 auth | routes/verification.ts:208 |
-| `GET` | `/api/verification/my-request` | 🔒 auth | routes/verification.ts:219 |
-| `GET` | `/api/verification/` | 👑 admin | routes/verification.ts:229 |
-| `GET` | `/api/verification/:id/documents` | 🔒 auth | routes/verification.ts:246 |
-| `PUT` | `/api/verification/:id/approve` | 👑 admin | routes/verification.ts:339 |
-| `PUT` | `/api/verification/:id/reject` | 👑 admin | routes/verification.ts:340 |
+| `POST` | `/api/verification/documents` | 🔒 auth | routes/verification.ts:109 |
+| `POST` | `/api/verification/request` | 🔒 auth | routes/verification.ts:133 |
+| `GET` | `/api/verification/status` | 🔒 auth | routes/verification.ts:181 |
+| `POST` | `/api/verification/withdraw` | 🔒 auth | routes/verification.ts:209 |
+| `GET` | `/api/verification/my-request` | 🔒 auth | routes/verification.ts:220 |
+| `GET` | `/api/verification/` | 👑 admin | routes/verification.ts:239 |
+| `GET` | `/api/verification/:id/documents` | 🔒 auth | routes/verification.ts:266 |
+| `PUT` | `/api/verification/:id/approve` | 👑 admin | routes/verification.ts:359 |
+| `PUT` | `/api/verification/:id/reject` | 👑 admin | routes/verification.ts:360 |
 
 ## wallet — Wallet management
 

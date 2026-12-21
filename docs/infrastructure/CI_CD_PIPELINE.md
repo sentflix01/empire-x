@@ -150,6 +150,7 @@ NEXT_PUBLIC_SENTRY_DSN: ""
 - Every workflow sets `permissions: contents: read` at the top
 - Actions are pinned to full commit SHAs with the release in a comment (`actions/checkout@<sha> # v7.0.1`); Dependabot's `github-actions` entry keeps the pins current
 - `backend/__tests__/workflowSecurity.test.ts` fails when a workflow uses an action by tag or branch instead of a commit SHA, or uses `aquasecurity/trivy-action` / `setup-trivy` (their tags were force-pushed to an infostealer on 2026-03-19, CVE-2026-33634)
+- Workflows that can reach production secrets (`deploy.yml`, `storage-backup.yml`, `restore-drill.yml`, `db-migrate-to-supabase.yml`) install with `npm ci --ignore-scripts`, so no dependency's install script runs while `DATABASE_URL`, storage or R2 keys are in the environment (audit NB-347). The backend's prebuilt binaries (esbuild, msgpackr-extract) come from optional packages and work without those scripts; `workflowSecurity.test.ts` fails on a plain `npm ci` or `npm install` in such a workflow
 
 ---
 

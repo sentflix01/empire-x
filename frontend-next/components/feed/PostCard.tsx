@@ -13,6 +13,7 @@ import {
   Maximize2, Reply, ChevronDown, ChevronUp,
 } from 'lucide-react';
 import { AnimatePresence } from 'framer-motion';
+import dynamic from 'next/dynamic';
 import { fromNow } from '@/lib/date';
 import TickerBar from './TickerBar';
 import PostCardMenu from './PostCardMenu';
@@ -26,7 +27,8 @@ import { BusinessFeedCard } from './BusinessShowroomFeed';
 import ShareButton from '@/components/ui/ShareButton';
 import BookmarkButton from '@/components/ui/BookmarkButton';
 import VerifiedBadge, { VerificationType } from '@/components/ui/VerifiedBadge';
-import ProfilePeek from '@/components/profile/ProfilePeek';
+// The profile overlay loads when someone opens it, not with every feed card (audit NB-335).
+const ProfilePeek = dynamic(() => import('@/components/profile/ProfilePeek'), { ssr: false });
 import { useTranslation } from 'react-i18next';
 import SafeImage from '@/components/ui/SafeImage';
 

@@ -87,7 +87,8 @@ jobs:
       - name: Install backend dependencies
         if: steps.secrets.outputs.configured == 'true'
         working-directory: backend
-        run: npm ci --no-audit --no-fund
+        # No install scripts: the job env holds storage and R2 keys (audit NB-347).
+        run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Copy new and changed files
         if: steps.secrets.outputs.configured == 'true'

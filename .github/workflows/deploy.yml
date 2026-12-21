@@ -128,7 +128,9 @@ jobs:
           cache-dependency-path: backend/package-lock.json
 
       - name: Install dependencies
-        run: npm ci
+        # No install scripts: this job holds DATABASE_URL (audit NB-347). Prebuilt
+        # binaries (esbuild, msgpackr-extract) come from optional packages.
+        run: npm ci --ignore-scripts --no-audit --no-fund
         working-directory: backend
 
       - name: Verify Supabase root certificate is present

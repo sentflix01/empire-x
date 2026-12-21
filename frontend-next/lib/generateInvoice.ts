@@ -2,7 +2,7 @@
  * generateInvoice — generates a PDF invoice for a completed order using jsPDF.
  * jspdf is already installed in the project.
  */
-import { jsPDF } from "jspdf";
+import type { jsPDF as JsPdf } from "jspdf";
 import { BRAND } from '@/lib/brandAssets';
 
 interface Order {
@@ -40,7 +40,9 @@ export async function loadLogo(): Promise<string | null> {
 
 export async function generateInvoice(order: Order): Promise<void> {
   const logo = await loadLogo();
-  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  // jspdf (~100 KB gzipped) loads only when someone downloads a PDF (audit NB-335).
+  const { jsPDF } = await import('jspdf');
+  const doc: JsPdf = new jsPDF({ unit: "mm", format: "a4" });
   const W = 210; // A4 width
   const margin = 20;
   const contentWidth = W - margin * 2;
