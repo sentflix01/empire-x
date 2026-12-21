@@ -72,7 +72,7 @@ export default function ShowroomDoctorPanel({ showroomId }: { showroomId: string
   return (
     <div className="w-full">
       <button onClick={run}
-        className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-success/10 text-success hover:bg-success/20 inline-flex items-center gap-1.5">
+        className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-success/10 text-success hover:bg-success/20 inline-flex items-center gap-1.5">
         <Stethoscope className="w-3.5 h-3.5" /> {open ? t('studio.doctor.hide') : t('studio.doctor.health')}
       </button>
 
@@ -89,17 +89,17 @@ export default function ShowroomDoctorPanel({ showroomId }: { showroomId: string
                   <p className={`text-2xl font-bold font-mono ${report.score >= 80 ? 'text-success' : report.score >= 55 ? 'text-primary' : 'text-destructive'}`}>
                     {report.score}
                   </p>
-                  <p className="text-[9px] uppercase text-muted-foreground">{t('studio.doctor.score')}</p>
+                  <p className="text-xs uppercase text-muted-foreground">{t('studio.doctor.score')}</p>
                 </div>
                 <div className="flex-1 space-y-1.5">
                   {(['completeness', 'health', 'freshness'] as const).map((k) => (
                     <div key={k} className="flex items-center gap-2">
-                      <span className="text-[10px] w-20 capitalize text-muted-foreground">{t(`studio.doctor.grade.${k}`)}</span>
+                      <span className="text-xs w-20 capitalize text-muted-foreground">{t(`studio.doctor.grade.${k}`)}</span>
                       <div className="flex-1 h-1.5 rounded-full bg-secondary overflow-hidden">
                         <div className={`h-full rounded-full ${report.grades[k] >= 80 ? 'bg-success' : report.grades[k] >= 50 ? 'bg-primary' : 'bg-destructive'}`}
                           style={{ width: `${report.grades[k]}%` }} />
                       </div>
-                      <span className="text-[10px] font-mono w-8 text-right">{report.grades[k]}</span>
+                      <span className="text-xs font-mono w-8 text-right">{report.grades[k]}</span>
                     </div>
                   ))}
                 </div>
@@ -112,9 +112,9 @@ export default function ShowroomDoctorPanel({ showroomId }: { showroomId: string
                   </div>
                 )}
                 <div className="shrink-0 flex flex-col items-end gap-1">
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-lg bg-secondary/60">{report.sector}</span>
+                  <span className="text-xs font-mono px-2 py-0.5 rounded-lg bg-secondary/60">{report.sector}</span>
                   <button onClick={narrate} disabled={narrating}
-                    className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-1 rounded-lg bg-brand-secondary/10 text-brand-secondary hover:bg-brand-secondary/20 disabled:opacity-50">
+                    className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-lg bg-brand-secondary/10 text-brand-secondary hover:bg-brand-secondary/20 disabled:opacity-50">
                     {narrating ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />}
                     {t('studio.doctor.advisor')}
                   </button>
@@ -123,10 +123,10 @@ export default function ShowroomDoctorPanel({ showroomId }: { showroomId: string
 
               {report.narrative && (
                 <div className="rounded-xl border border-brand-secondary/20 bg-brand-secondary/5 p-3">
-                  <p className="text-[10px] font-semibold uppercase text-brand-secondary mb-1 flex items-center gap-1">
+                  <p className="text-xs font-semibold uppercase text-brand-secondary mb-1 flex items-center gap-1">
                     <Sparkles className="w-3 h-3" /> {t('studio.doctor.advisor')}
                   </p>
-                  <p className="text-[11px] whitespace-pre-wrap leading-relaxed">{report.narrative}</p>
+                  <p className="text-xs whitespace-pre-wrap leading-relaxed">{report.narrative}</p>
                 </div>
               )}
 
@@ -136,7 +136,7 @@ export default function ShowroomDoctorPanel({ showroomId }: { showroomId: string
                     <CheckCircle2 className="w-3.5 h-3.5" /> {t('studio.doctor.noIssues')}</p>
                 )}
                 {report.findings.map((f) => (
-                  <div key={f.id} className={`flex items-start gap-2 rounded-lg border px-2.5 py-1.5 text-[11px] ${SEV[f.severity]}`}>
+                  <div key={f.id} className={`flex items-start gap-2 rounded-lg border px-2.5 py-1.5 text-xs ${SEV[f.severity]}`}>
                     <AlertTriangle className="w-3 h-3 mt-0.5 shrink-0" />
                     <span className="flex-1">{f.message}</span>
                     {f.fix?.type === 'add_sections' && (
@@ -157,7 +157,7 @@ export default function ShowroomDoctorPanel({ showroomId }: { showroomId: string
 
               {hasSectionFix && (
                 <a href={`/showroom/create?edit=${showroomId}`}
-                  className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5 rounded-xl bg-primary text-white hover:opacity-90">
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl bg-primary text-white hover:opacity-90">
                   <ExternalLink className="w-3.5 h-3.5" /> Open in builder to apply fixes
                 </a>
               )}

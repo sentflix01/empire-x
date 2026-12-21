@@ -87,6 +87,13 @@ Each file is one flat-namespace JSON object with nested keys (for example `nav.h
    ```
 4. If Amharic or other locale string is not yet translated, it falls back to English automatically
 
+### No new hard-coded English
+`frontend-next/test/i18n/hardcodedEnglish.test.ts` counts the English words written straight into components and
+views, and compares them with `hardcodedEnglish.baseline.json` (157 files, about 1,525 pieces of text on 2026-12-21).
+A file may only go down. After moving text out of a file, lower its number with
+`UPDATE_HARDCODED_ENGLISH=1 npx vitest run test/i18n/hardcodedEnglish.test.ts`. The remaining files, and the seller
+guide, are TD-035.
+
 ### Translation Process
 ```text
 Developer adds the English string to locales/en.json

@@ -6,6 +6,7 @@
  */
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { Trans, useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Loader2, ShieldCheck } from 'lucide-react';
 import DecisionList from '@/components/appeals/DecisionList';
@@ -14,6 +15,7 @@ import { apiErrorBody } from '@/lib/apiErrorMessage';
 import { APPEAL_WINDOW_DAYS, fetchMyDecisions, submitAppeal, type MyDecision } from '@/lib/api/appeals';
 
 function AccountStandingView() {
+  const { t } = useTranslation();
   const [decisions, setDecisions] = useState<MyDecision[] | null>(null);
   const [loadError, setLoadError] = useState('');
 
@@ -22,8 +24,10 @@ function AccountStandingView() {
       setDecisions(await fetchMyDecisions());
       setLoadError('');
     } catch (err) {
-      setLoadError(String(apiErrorBody(err)?.error ?? 'Could not load your decisions.'));
+      setLoadError(String(apiErrorBody(err)?.error ?? t('appeals.loadFailed')));
     }
+    // The error text follows the language; the list is not reloaded for it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => { void load(); }, [load]);
 
@@ -31,9 +35,9 @@ function AccountStandingView() {
     try {
       await submitAppeal(decisionId, statement);
     } catch (err) {
-      throw new Error(String(apiErrorBody(err)?.error ?? 'The appeal could not be sent. Try again.'), { cause: err });
+      throw new Error(String(apiErrorBody(err)?.error ?? t('appeals.submitFailed')), { cause: err });
     }
-    toast.success('Appeal sent. We will tell you the outcome.');
+    toast.success(t('appeals.sentApp'));
     await load();
   };
 
@@ -41,17 +45,16 @@ function AccountStandingView() {
     <div className="max-w-lg mx-auto space-y-5 pb-10">
       <div className="flex items-center gap-2">
         <ShieldCheck className="w-5 h-5 text-primary" aria-hidden />
-        <h1 className="font-bold text-lg leading-tight">Account standing</h1>
+        <h1 className="font-bold text-lg leading-tight">{t('appeals.standingTitle')}</h1>
       </div>
       <p className="text-sm text-muted-foreground">
-        Decisions our team made about your content or account. If you think one is wrong, you can appeal it once
-        within {APPEAL_WINDOW_DAYS} days. Where possible, a different person reviews it, and we tell you the outcome. See the{' '}
-        <Link href="/community-guidelines" className="text-primary hover:underline">Community Guidelines</Link>.
+        <Trans i18nKey="appeals.standingIntro" values={{ days: APPEAL_WINDOW_DAYS }}
+          components={{ a: <Link href="/community-guidelines" className="text-primary hover:underline" /> }} />
       </p>
       {loadError ? (
         <p role="alert" className="text-sm text-destructive">{loadError}</p>
       ) : decisions === null ? (
-        <div className="flex justify-center py-10"><Loader2 className="w-5 h-5 animate-spin text-muted-foreground" aria-label="Loading" /></div>
+        <div className="flex justify-center py-10"><Loader2 className="w-5 h-5 animate-spin text-muted-foreground" aria-label={t('common.loading')} /></div>
       ) : (
         <DecisionList decisions={decisions} onAppeal={onAppeal} />
       )}

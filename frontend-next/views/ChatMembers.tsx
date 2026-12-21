@@ -206,7 +206,7 @@ function ChatMembers() {
                     <PersonAvatar person={m} />
                     <span className="min-w-0 flex-1 truncate text-sm font-medium">{m.display_name || t('account.userFallback')}{m.user_id === me && <span className="text-muted-foreground"> {t('messages.group.youSuffix')}</span>}</span>
                     {m.role === 'admin' && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-success-subtle px-2 py-0.5 text-[11px] font-semibold text-success-subtle-foreground">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-success-subtle px-2 py-0.5 text-xs font-semibold text-success-subtle-foreground">
                         <ShieldCheck className="h-3 w-3" aria-hidden="true" />{t('messages.group.admin')}
                       </span>
                     )}

@@ -103,7 +103,7 @@ export default function WebsiteStatusBanner({ businessId, ownerId, businessCateg
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold">{title}</p>
         <p className="mt-0.5 text-xs opacity-90">{body}</p>
-        <p className="mt-1 text-[11px] opacity-70">{t('websiteStatus.onlyYou')}</p>
+        <p className="mt-1 text-xs opacity-70">{t('websiteStatus.onlyYou')}</p>
       </div>
       <Link href={action.href} className="inline-flex h-9 shrink-0 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover">
         {action.label}

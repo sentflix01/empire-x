@@ -53,12 +53,12 @@ function AppealCard({ appeal, onDone }: { appeal: AdminAppeal; onDone: () => voi
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-sm font-semibold">{what}</p>
         {appeal.report_reason === 'child_safety' && (
-          <span className="text-[11px] px-2 py-0.5 rounded-full border bg-destructive/10 text-destructive border-destructive/30">Child safety</span>
+          <span className="text-xs px-2 py-0.5 rounded-full border bg-destructive/10 text-destructive border-destructive/30">Child safety</span>
         )}
-        {!pending && <span className="text-[11px] px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">{appeal.status}</span>}
-        {appeal.same_reviewer && <span className="text-[11px] px-2 py-0.5 rounded-full bg-secondary text-warning">reviewed by the deciding admin</span>}
+        {!pending && <span className="text-xs px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">{appeal.status}</span>}
+        {appeal.same_reviewer && <span className="text-xs px-2 py-0.5 rounded-full bg-secondary text-warning">reviewed by the deciding admin</span>}
       </div>
-      <p className="text-[11px] text-muted-foreground mt-1">
+      <p className="text-xs text-muted-foreground mt-1">
         By {appeal.appellant_name || appeal.appellant_email || 'a deleted account'}{appeal.appellant_banned ? ' (suspended)' : ''}
         {' · '}decided by {appeal.decided_by_email ?? 'unknown'} {formatDistanceToNow(new Date(appeal.decided_at), { addSuffix: true })}
         {' · '}appealed {formatDistanceToNow(new Date(appeal.created_at), { addSuffix: true })}

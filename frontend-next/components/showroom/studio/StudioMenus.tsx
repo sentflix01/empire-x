@@ -195,7 +195,7 @@ function ColourChoice({ id, label, value, onChange }: { id: string; label: strin
                 onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); } }}
                 aria-invalid={!valid} aria-describedby={`colour-${slug}-hint`}
                 className={`h-10 w-full min-w-0 rounded-lg border bg-background px-3 font-mono text-sm uppercase ${valid ? 'border-border' : 'border-destructive'}`} />
-              <p id={`colour-${slug}-hint`} className="mt-1 text-[11px] text-muted-foreground">{t('studio.style.codeHint')}</p>
+              <p id={`colour-${slug}-hint`} className="mt-1 text-xs text-muted-foreground">{t('studio.style.codeHint')}</p>
             </div>
           )}
         </div>
@@ -223,7 +223,7 @@ function CustomColours({ colors, onColors }: { colors: [string, string]; onColor
       <ToggleRow label={t('studio.style.oneColour')} hint={t('studio.style.oneColourHint')} checked={one}
         onChange={(v) => { setOne(v); if (v) onColors(colors[0], colors[0]); }} />
       {light && (
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           {t('studio.style.lightColour')}
         </p>
       )}

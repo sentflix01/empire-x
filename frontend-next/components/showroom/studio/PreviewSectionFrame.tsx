@@ -190,7 +190,7 @@ function AddSectionPicker({ after, label, editing }: { after: string; label: str
           )}
           {groups.map((g) => (
             <section key={g.id} aria-label={t(g.title)}>
-              <h3 className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{t(g.title)}</h3>
+              <h3 className="px-3 pb-1 pt-2 text-xs font-bold uppercase tracking-wide text-muted-foreground">{t(g.title)}</h3>
               <ul>
                 {g.available.map((sec) => (
                   <li key={sec.key}>

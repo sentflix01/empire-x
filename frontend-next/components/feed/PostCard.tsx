@@ -861,7 +861,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
             {vb && viewMode === 'personal' && (() => {
               const Icon = vb.Icon;
               return (
-                <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded-full flex items-center gap-0.5 ${vb.cls}`}>
+                <span className={`text-xs font-medium px-1.5 py-0.5 rounded-full flex items-center gap-0.5 ${vb.cls}`}>
                   <Icon className="w-2.5 h-2.5" />
                   {vb.label}
                 </span>
@@ -873,7 +873,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
               {authorBusinesses.slice(0, 2).map((b, idx) => (
                 <React.Fragment key={b.id}>
                   {idx > 0 && (
-                    <span className="text-muted-foreground text-[10px] select-none" aria-hidden="true">|</span>
+                    <span className="text-muted-foreground text-xs select-none" aria-hidden="true">|</span>
                   )}
                   <Link
                     href={
@@ -881,7 +881,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
                         ? `/showroom/${b.business_slug ?? (b as { slug?: string }).slug}`
                         : `/profile/${post.author_id}?view=business`
                     }
-                    className="text-[10px] text-muted-foreground font-medium hover:text-primary hover:underline flex items-center gap-0.5"
+                    className="text-xs text-muted-foreground font-medium hover:text-primary hover:underline flex items-center gap-0.5"
                   >
                     <Store className="w-2.5 h-2.5 text-primary" />{b.business_name}
                   </Link>
@@ -1042,7 +1042,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
               onChange={(next) => setCommentText(next.slice(0, 500))} />
             {commentText.length > 0 && (
               <span
-                className={`text-[11px] shrink-0 tabular-nums ${commentText.length > 200 ? 'text-primary' : 'text-muted-foreground'}`}
+                className={`text-xs shrink-0 tabular-nums ${commentText.length > 200 ? 'text-primary' : 'text-muted-foreground'}`}
                 aria-live="polite"
                 aria-label={`${commentText.length} of 500 characters`}
               >
@@ -1116,7 +1116,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
                             )}
                           </div>
                           {commentAuthorProfiles[c.author_id ?? '']?.business_name && (
-                            <p className="text-[10px] text-muted-foreground flex items-center gap-0.5 mt-0.5">
+                            <p className="text-xs text-muted-foreground flex items-center gap-0.5 mt-0.5">
                               <Store className="w-2.5 h-2.5 text-primary shrink-0" />
                               {commentAuthorProfiles[c.author_id ?? ''].business_name}
                             </p>
@@ -1129,17 +1129,17 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
                                 setEditingCommentId(null);
                               }} />
                           ) : (
-                            <p className="text-sm leading-relaxed">{c.content}{c.edited_at && <span className="ml-1 text-[11px] text-muted-foreground">(edited)</span>}</p>
+                            <p className="text-sm leading-relaxed">{c.content}{c.edited_at && <span className="ml-1 text-xs text-muted-foreground">(edited)</span>}</p>
                           )}
                         </div>
                         {/* Reaction bubble */}
                         {(c.reaction_count ?? 0) > 0 && (
-                          <span className="ml-2 -mt-1 inline-flex items-center gap-0.5 rounded-full border border-border bg-card px-1.5 text-[11px]" aria-label={`${c.reaction_count} reactions`}>
+                          <span className="ml-2 -mt-1 inline-flex items-center gap-0.5 rounded-full border border-border bg-card px-1.5 text-xs" aria-label={`${c.reaction_count} reactions`}>
                             <span aria-hidden="true">{(c.top_reactions ?? [c.my_reaction]).filter(Boolean).slice(0, 3).join('')}</span>{c.reaction_count}
                           </span>
                         )}
                         {/* Action row */}
-                        <div className="flex items-center gap-3 mt-1 ml-1 text-[11px] text-muted-foreground">
+                        <div className="flex items-center gap-3 mt-1 ml-1 text-xs text-muted-foreground">
                           {/* Reaction: hover or click pops the emojis up (owner, 17 Nov 2026) */}
                           {viewerId && (
                             <ReactButton size="comment" current={c.my_reaction ?? null} count={c.reaction_count ?? 0}
@@ -1154,7 +1154,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
                           </button>
                           {/* Timestamp */}
                           {c.created_at && (
-                            <span className="text-[11px] text-muted-foreground">{fromNow(c.created_at)}</span>
+                            <span className="text-xs text-muted-foreground">{fromNow(c.created_at)}</span>
                           )}
                           {/* ⋯ menu */}
                           <CommentMenu
@@ -1195,7 +1195,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
                             />
                             {(replyTexts[c.id]?.length ?? 0) > 0 && (
                               <span
-                                className={`text-[11px] shrink-0 self-center tabular-nums ${(replyTexts[c.id]?.length ?? 0) > 200 ? 'text-primary' : 'text-muted-foreground'}`}
+                                className={`text-xs shrink-0 self-center tabular-nums ${(replyTexts[c.id]?.length ?? 0) > 200 ? 'text-primary' : 'text-muted-foreground'}`}
                                 aria-live="polite"
                                 aria-label={`${replyTexts[c.id]?.length ?? 0} of 500 characters`}
                               >
@@ -1221,7 +1221,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
                       <div className="ml-9 pt-0.5">
                         <button
                           onClick={() => setExpandedReplies(prev => ({ ...prev, [c.id]: !prev[c.id] }))}
-                          className="text-[11px] font-medium text-primary hover:text-primary flex items-center gap-0.5"
+                          className="text-xs font-medium text-primary hover:text-primary flex items-center gap-0.5"
                         >
                           {expandedReplies[c.id]
                             ? <><ChevronUp className="w-3 h-3" /> {t('postCard.hideReplies')}</>
@@ -1238,13 +1238,13 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
                                   {reply.author_id ? (
                                     <Link
                                       href={`/profile/${reply.author_id}`}
-                                      className="relative w-6 h-6 rounded-full bg-secondary shrink-0 overflow-hidden text-[10px] font-semibold flex items-center justify-center"
+                                      className="relative w-6 h-6 rounded-full bg-secondary shrink-0 overflow-hidden text-xs font-semibold flex items-center justify-center"
                                       aria-label={t('postCard.viewProfile', { name: reply.author_name ?? t('postCard.user') })}
                                     >
                                       <SafeAvatar src={(reply as any).author_avatar} alt={`${reply.author_name ?? 'User'} avatar`} className="w-full h-full object-cover" fallback={reply.author_name?.charAt(0) ?? '?'} />
                                     </Link>
                                   ) : (
-                                    <span className="relative w-6 h-6 rounded-full bg-secondary shrink-0 overflow-hidden text-[10px] font-semibold flex items-center justify-center">
+                                    <span className="relative w-6 h-6 rounded-full bg-secondary shrink-0 overflow-hidden text-xs font-semibold flex items-center justify-center">
                                       <SafeAvatar src={(reply as any).author_avatar} alt={`${reply.author_name ?? 'User'} avatar`} className="w-full h-full object-cover" fallback={reply.author_name?.charAt(0) ?? '?'} />
                                     </span>
                                   )}
@@ -1266,7 +1266,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
                                         )}
                                       </div>
                                       {commentAuthorProfiles[reply.author_id ?? '']?.business_name && (
-                                        <p className="text-[10px] text-muted-foreground flex items-center gap-0.5 mt-0.5">
+                                        <p className="text-xs text-muted-foreground flex items-center gap-0.5 mt-0.5">
                                           <Store className="w-2.5 h-2.5 text-primary shrink-0" />
                                           {commentAuthorProfiles[reply.author_id ?? ''].business_name}
                                         </p>
@@ -1279,17 +1279,17 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
                                             setEditingCommentId(null);
                                           }} />
                                       ) : (
-                                        <p className="text-sm leading-relaxed">{reply.content}{reply.edited_at && <span className="ml-1 text-[11px] text-muted-foreground">(edited)</span>}</p>
+                                        <p className="text-sm leading-relaxed">{reply.content}{reply.edited_at && <span className="ml-1 text-xs text-muted-foreground">(edited)</span>}</p>
                                       )}
                                     </div>
                                     {/* Reaction bubble on reply */}
                                     {(reply.reaction_count ?? 0) > 0 && (
-                                      <span className="ml-1 inline-flex items-center gap-0.5 rounded-full border border-border bg-card px-1.5 text-[11px]" aria-label={`${reply.reaction_count} reactions`}>
+                                      <span className="ml-1 inline-flex items-center gap-0.5 rounded-full border border-border bg-card px-1.5 text-xs" aria-label={`${reply.reaction_count} reactions`}>
                                         <span aria-hidden="true">{(reply.top_reactions ?? [reply.my_reaction]).filter(Boolean).slice(0, 3).join('')}</span>{reply.reaction_count}
                                       </span>
                                     )}
                                     {/* Reply action row */}
-                                    <div className="ml-1 mt-0.5 flex items-center gap-2 text-[11px] text-muted-foreground">
+                                    <div className="ml-1 mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
                                       {/* Reaction on reply */}
                                       {viewerId && (
                                         <ReactButton size="comment" current={reply.my_reaction ?? null} count={reply.reaction_count ?? 0}

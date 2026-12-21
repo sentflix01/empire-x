@@ -23,8 +23,8 @@ export function RevenueAreaChart({ data }: { data: Array<{ date?: string; revenu
           </linearGradient>
         </defs>
         <CartesianGrid strokeDasharray="3 3" stroke={HEX.border} />
-        <XAxis dataKey="date" tick={{ fontSize: 10 }} tickFormatter={(d: string) => d?.slice(5)} />
-        <YAxis tick={{ fontSize: 10 }} width={48} tickFormatter={(v: number) => v >= 1000 ? (v / 1000).toFixed(0) + 'k' : String(v)} />
+        <XAxis dataKey="date" tick={{ fontSize: 12 }} tickFormatter={(d: string) => d?.slice(5)} />
+        <YAxis tick={{ fontSize: 12 }} width={48} tickFormatter={(v: number) => v >= 1000 ? (v / 1000).toFixed(0) + 'k' : String(v)} />
         <Tooltip formatter={(v, n) => [Number(v).toLocaleString(), n === 'revenue' ? 'Revenue' : 'Orders']} />
         <Area type="monotone" dataKey="revenue" stroke={HEX.primary} fill="url(#revGrad)" strokeWidth={2} dot={false} />
       </AreaChart>

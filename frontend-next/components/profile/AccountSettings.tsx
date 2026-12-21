@@ -64,7 +64,7 @@ export default function AccountSettings({ collapsed = false }: Props) {
         {!collapsed && (
           <div className="flex-1 min-w-0 text-left">
             <p className="text-xs font-semibold truncate">{displayName}</p>
-            <p className="text-[10px] text-muted-foreground truncate">{userEmail}</p>
+            <p className="text-xs text-muted-foreground truncate">{userEmail}</p>
           </div>
         )}
         {!collapsed && <Settings className="w-3.5 h-3.5 text-muted-foreground shrink-0" />}

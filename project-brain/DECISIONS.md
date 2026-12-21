@@ -3949,6 +3949,28 @@ items in the open list until confirmed.
   3. and 4. are additive.
 - **Owner steps:** run `migrate125` with the other pending migrations before the backend deploy.
 
+### 2026-12-21 — One dialog behaviour, a 12px floor, and no new hard-coded English (audit Medium batch 26: NB-332, NB-338, NB-327)
+
+- **Status:** Proposed (owner to confirm).
+- **Context:** several full-screen layers were not dialogs to a screen reader and let keyboard focus wander behind
+  them; labels went down to 7px; whole pages, including the appeal and guideline pages people need when something
+  goes wrong, were English only.
+- **Sources:** WCAG 2.2 SC 2.4.3, 4.1.2 and 3.1.2; WAI-ARIA Authoring Practices, modal dialog
+  pattern. WCAG sets no minimum text size; 12px is our own floor, the smallest step of the existing type scale.
+- **Decision:**
+  1. Every full-screen layer is a Radix dialog, a `DialogPanel`, or a named modal using `useDialogFocus`. Exceptions
+     are listed with a reason in `test/a11y/uiFloors.test.ts`.
+  2. No text below 12px anywhere, badges, charts and map labels included.
+  3. English written in components may only go down, file by file (a baseline test); the pages above moved now.
+  4. Amharic is supplied as **drafts**. The app shows English for these lines until the owner approves them.
+     The English guidelines text stays the reference text.
+  5. The seller guide stays English until its legal review (TD-035).
+- **Rejected:** approving the machine-written Amharic directly (guidelines and appeal text need a person and a lawyer);
+  translating all remaining files in one change (too large to check); a paid translation service.
+- **How to reverse:** revert the commit; for the checks alone, delete the two test files.
+- **Owner steps:** read the Amharic drafts for areas *appeals*, *guidelines* and *track* first, mark them Approved,
+  then run `npm run language:import`. A lawyer should review the guidelines text in both languages before launch.
+
 ### 2026-12-21 — Docs match the code; how server data is loaded; one postmortem template (audit Medium batch 25: NB-101, NB-104, NB-106, NB-114, NB-136, NB-160, NB-161, NB-163, NB-164, NB-172, NB-174)
 
 - **Status:** Proposed (owner to confirm). Documentation, one code comment and tests; no behaviour change.

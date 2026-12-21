@@ -118,7 +118,7 @@ export default function MessageList({
       >
         {loadingOlder && <p className="py-2 text-center text-xs text-muted-foreground" role="status">{t('messages.loadingEarlier')}</p>}
         {!hasOlder && !loading && messages.length > 0 && (
-          <p className="py-2 text-center text-[11px] text-muted-foreground">{t('messages.start')}</p>
+          <p className="py-2 text-center text-xs text-muted-foreground">{t('messages.start')}</p>
         )}
         {loading && messages.length === 0 && (
           <div className="flex justify-center py-8" role="status" aria-label={t('messages.loading')}>
@@ -141,7 +141,7 @@ export default function MessageList({
               {firstUnreadId === msg.id && (
                 <div id="chat-unread-line" className="my-2 flex items-center gap-2" role="separator" aria-label={t('messages.newMessages')}>
                   <span className="h-px flex-1 bg-primary/40" />
-                  <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-[11px] font-semibold text-primary">{t('messages.newMessages')}</span>
+                  <span className="rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-semibold text-primary">{t('messages.newMessages')}</span>
                   <span className="h-px flex-1 bg-primary/40" />
                 </div>
               )}
@@ -165,7 +165,7 @@ export default function MessageList({
           className="absolute bottom-3 end-3 z-10 flex size-11 items-center justify-center rounded-full border border-border bg-card shadow-lg">
           <ChevronDown className="h-5 w-5" aria-hidden="true" />
           {newFromOthers > 0 && (
-            <span className="absolute -top-1 -end-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+            <span className="absolute -top-1 -end-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-bold text-primary-foreground">
               {newFromOthers > 99 ? '99+' : newFromOthers}
             </span>
           )}

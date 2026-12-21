@@ -53,7 +53,7 @@ const SIZE_MAP = {
     imgH: 32,
     gap: 'gap-2',
     name: 'text-xs font-semibold',
-    business: 'text-[10px]',
+    business: 'text-xs',
     onlineDot: 'w-2 h-2 border',
     onlineOffset: 'bottom-0 left-[18px]',
   },
@@ -198,7 +198,7 @@ export function UserIdentity({
           <span className={nameClass}>{displayName}</span>
           {isVerified && <VerifiedBadge type="personal" size="sm" />}
           {isDemo && (
-            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-secondary text-muted-foreground font-medium shrink-0">
+            <span className="text-xs px-1.5 py-0.5 rounded-full bg-secondary text-muted-foreground font-medium shrink-0">
               Demo
             </span>
           )}

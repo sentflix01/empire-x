@@ -237,17 +237,17 @@ function BusinessAnalytics() {
           <div className="bg-card rounded-2xl border border-border/50 p-3 text-center">
             <Bookmark className="w-4 h-4 text-primary mx-auto mb-1" />
             <p className="text-lg font-bold">{totalSaves}</p>
-            <p className="text-[10px] text-muted-foreground">Product Saves</p>
+            <p className="text-xs text-muted-foreground">Product Saves</p>
           </div>
           <div className="bg-card rounded-2xl border border-border/50 p-3 text-center">
             <Package className="w-4 h-4 text-primary mx-auto mb-1" />
             <p className="text-lg font-bold">{products.length}</p>
-            <p className="text-[10px] text-muted-foreground">Products</p>
+            <p className="text-xs text-muted-foreground">Products</p>
           </div>
           <div className="bg-card rounded-2xl border border-border/50 p-3 text-center">
             <TrendingUp className="w-4 h-4 text-success mx-auto mb-1" />
             <p className="text-lg font-bold">{conversionRate}%</p>
-            <p className="text-[10px] text-muted-foreground">Conversion</p>
+            <p className="text-xs text-muted-foreground">Conversion</p>
           </div>
         </div>
 
@@ -322,7 +322,7 @@ function BusinessAnalytics() {
               <BarChart data={productViewsData} layout="vertical">
                 <CartesianGrid strokeDasharray="3 3" stroke={HEX.border} horizontal={false} />
                 <XAxis type="number" tick={{ fontSize: 12 }} axisLine={false} tickLine={false} />
-                <YAxis type="category" dataKey="name" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} width={70} />
+                <YAxis type="category" dataKey="name" tick={{ fontSize: 12 }} axisLine={false} tickLine={false} width={70} />
                 <Tooltip
                   contentStyle={{ borderRadius: "12px", border: `1px solid ${HEX.border}`, fontSize: "12px" }}
                   formatter={(value, name) => name === "views" ? [value, "Views"] : [value, "Saves"]}
@@ -346,7 +346,7 @@ function BusinessAnalytics() {
                   ))}
                 </Pie>
                 <Tooltip contentStyle={{ borderRadius: "12px", border: `1px solid ${HEX.border}`, fontSize: "12px" }} />
-                <Legend wrapperStyle={{ fontSize: 11 }} />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
               </PieChart>
             </ResponsiveContainer>
           </div>
@@ -376,7 +376,7 @@ function BusinessAnalytics() {
                         <span className="text-xs text-muted-foreground flex items-center gap-1">
                           <ShoppingBag className="w-3 h-3" /> {productOrders}
                         </span>
-                        <Badge variant="outline" className="text-[10px]">{p.status}</Badge>
+                        <Badge variant="outline" className="text-xs">{p.status}</Badge>
                       </div>
                     </div>
                     <div className="text-right ml-2 shrink-0">
@@ -403,7 +403,7 @@ function BusinessAnalytics() {
                   </div>
                   <div className="text-right ml-2 shrink-0">
                     <p className="text-sm font-bold text-primary">{formatAmount(o.total_price) || '0'}</p>
-                    <Badge variant="outline" className="text-[10px]">{o.status}</Badge>
+                    <Badge variant="outline" className="text-xs">{o.status}</Badge>
                   </div>
                 </div>
               ))}

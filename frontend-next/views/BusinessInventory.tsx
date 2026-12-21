@@ -265,7 +265,7 @@ function BusinessInventory() {
               </span>
               <Badge
                 variant="outline"
-                className={`text-[10px] ${
+                className={`text-xs ${
                   product.status === 'active' ? 'text-success border-success/30' :
                   product.status === 'sold_out' ? 'text-destructive border-destructive/30' :
                   'text-muted-foreground'

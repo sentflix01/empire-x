@@ -133,13 +133,13 @@ function Bookmarks() {
                         {" · "}Target: <span className="font-medium text-primary">{formatAmount(a.target_price)}</span>
                       </p>
                       {dropped ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-success bg-success-subtle px-2 py-0.5 rounded-full mt-1">
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-success bg-success-subtle px-2 py-0.5 rounded-full mt-1">
                           {t('bookmarks.priceDropped')}
                         </span>
                       ) : pct > 0 ? (
-                        <span className="text-[10px] text-muted-foreground mt-0.5 block">{t('bookmarks.priceAboveTarget', { pct })}</span>
+                        <span className="text-xs text-muted-foreground mt-0.5 block">{t('bookmarks.priceAboveTarget', { pct })}</span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-primary bg-primary-subtle px-2 py-0.5 rounded-full mt-1">
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-primary bg-primary-subtle px-2 py-0.5 rounded-full mt-1">
                           {t('bookmarks.priceAtTarget')}
                         </span>
                       )}
@@ -195,7 +195,7 @@ function Bookmarks() {
                           <p className="text-sm font-medium">{title || t('bookmarks.untitled')}</p>
                         </Link>
                       )}
-                      <p className="text-[10px] text-muted-foreground mt-1 capitalize">{target_type}</p>
+                      <p className="text-xs text-muted-foreground mt-1 capitalize">{target_type}</p>
                     </div>
                     <BookmarkButton
                       targetId={target_id}

@@ -429,7 +429,7 @@ function PrivacyAndSecurityView() {
         </DialogContent>
       </Dialog>
 
-      <p className="text-center text-[10px] text-muted-foreground px-4">
+      <p className="text-center text-xs text-muted-foreground px-4">
         {LEGAL_NAME} · {LEGAL_ADDRESS} · {CONTACT_EMAIL}
         <br />Last updated {POLICIES_UPDATED}
       </p>

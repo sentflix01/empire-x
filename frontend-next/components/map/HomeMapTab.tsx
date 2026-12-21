@@ -80,7 +80,7 @@ function makeLabeledIcon(label: string, color: PinColor = "blue") {
   const bubbleHtml = `
     <div style="
       position:absolute;bottom:49px;left:50%;transform:translateX(-50%);
-      background:#fff;color:${HEX.inverse};font-size:11px;font-weight:700;
+      background:#fff;color:${HEX.inverse};font-size:12px;font-weight:700;
       font-family:system-ui,sans-serif;white-space:nowrap;padding:5px 10px;
       border-radius:10px;box-shadow:0 3px 10px rgba(0,0,0,0.25);
       pointer-events:none;line-height:1.4;border:1.5px solid ${accent};z-index:2;
@@ -180,9 +180,9 @@ function MarkerHoverCard({ data }: { data: HoverData }) {
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-xs font-bold truncate leading-tight">{data.name}</p>
-            {data.category && <p className="text-[10px] text-muted-foreground truncate">{data.category}</p>}
+            {data.category && <p className="text-xs text-muted-foreground truncate">{data.category}</p>}
             {data.distanceKm != null && (
-              <p className="biz-text text-[10px] font-semibold" style={{ ...themeTextStyle(accentColor) }}>
+              <p className="biz-text text-xs font-semibold" style={{ ...themeTextStyle(accentColor) }}>
                 📍 {data.distanceKm < 1 ? `${Math.round(data.distanceKm * 1000)}m` : `${data.distanceKm.toFixed(1)} km`} away
               </p>
             )}
@@ -195,15 +195,15 @@ function MarkerHoverCard({ data }: { data: HoverData }) {
               return (
                 <div key={p.id} className="flex-1 bg-secondary/40 rounded-lg p-1.5 min-w-0">
                   {imgs[0] && <SafeImage fill={false} width={800} height={600} loading="lazy" src={imgs[0]} alt={p.title || 'Product image'} className="w-full h-8 object-cover rounded mb-1" />}
-                  <p className="text-[9px] font-medium truncate">{p.title}</p>
-                  <p className="biz-text text-[9px] font-bold" style={{ ...themeTextStyle(accentColor) }}>{p.price?.toLocaleString()} ETB</p>
+                  <p className="text-xs font-medium truncate">{p.title}</p>
+                  <p className="biz-text text-xs font-bold" style={{ ...themeTextStyle(accentColor) }}>{p.price?.toLocaleString()} ETB</p>
                 </div>
               );
             })}
           </div>
         )}
         {loading ? (
-          <div className="px-3 pb-3 flex items-center gap-1.5 text-[10px] text-muted-foreground">
+          <div className="px-3 pb-3 flex items-center gap-1.5 text-xs text-muted-foreground">
             <div className="w-3 h-3 border border-t-primary rounded-full animate-spin"
               style={{ borderColor: `${accentColor}44`, borderTopColor: accentColor }} />
             Loading feed…
@@ -211,15 +211,15 @@ function MarkerHoverCard({ data }: { data: HoverData }) {
         ) : posts.length > 0 ? (
           <div className="border-t border-border/40 px-3 py-2 space-y-1">
             {posts.slice(0, 2).map((p: any) => (
-              <p key={p.id} className="text-[10px] text-muted-foreground leading-relaxed line-clamp-2">
+              <p key={p.id} className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
                 {p.content?.slice(0, 80)}{(p.content?.length ?? 0) > 80 ? "…" : ""}
               </p>
             ))}
           </div>
         ) : (
-          <div className="px-3 pb-3 text-[10px] text-muted-foreground">No posts yet</div>
+          <div className="px-3 pb-3 text-xs text-muted-foreground">No posts yet</div>
         )}
-        <div className="px-3 pb-2 text-[9px] text-center text-muted-foreground">
+        <div className="px-3 pb-2 text-xs text-center text-muted-foreground">
           Double-click to open full profile
         </div>
         <div style={{ position:"absolute",bottom:-8,left:"50%",transform:"translateX(-50%)",
@@ -273,7 +273,7 @@ export function SearchResultBusinessCard({ business, query, onOpenProfile }: { b
       </div>
       {business.matched_products && business.matched_products.length > 0 && (
         <div className="px-4 pb-4">
-          <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide mb-2">
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">
             Has {business.matched_products.length} match{business.matched_products.length !== 1 ? "es" : ""} for "{query}"
           </p>
           <div className="grid grid-cols-2 gap-2">
@@ -287,15 +287,15 @@ export function SearchResultBusinessCard({ business, query, onOpenProfile }: { b
                       : <ShoppingBag className="w-4 h-4 text-muted-foreground/30 m-auto mt-2.5" />}
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[11px] font-medium truncate">{p.title}</p>
-                    <p className="text-[11px] text-primary font-bold">{formatAmount(p.price)} {p.currency || "ETB"}</p>
+                    <p className="text-xs font-medium truncate">{p.title}</p>
+                    <p className="text-xs text-primary font-bold">{formatAmount(p.price)} {p.currency || "ETB"}</p>
                   </div>
                 </div>
               );
             })}
           </div>
           {business.matched_products.length > 4 && (
-            <p className="text-[11px] text-muted-foreground mt-1.5 text-center">
+            <p className="text-xs text-muted-foreground mt-1.5 text-center">
               +{business.matched_products.length - 4} more products
             </p>
           )}
@@ -566,7 +566,7 @@ export default function HomeMapTab({ user }: HomeMapTabProps) {
         <div className="rounded-2xl overflow-hidden border border-border/50 shadow-sm relative" style={{ height: "340px" }}>
           <div className="absolute top-2 left-1/2 -translate-x-1/2 z-raised pointer-events-none">
             <span
-              className="flex items-center gap-1.5 px-3 py-1 bg-card text-card-foreground border border-border text-[11px] font-medium rounded-full shadow-lg whitespace-nowrap"
+              className="flex items-center gap-1.5 px-3 py-1 bg-card text-card-foreground border border-border text-xs font-medium rounded-full shadow-lg whitespace-nowrap"
               style={{ backgroundColor: "hsl(var(--card))", opacity: 1 }}
             >
               <span className="text-primary">👆</span> Hover pin to preview · Double-click to open profile

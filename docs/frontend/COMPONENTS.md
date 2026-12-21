@@ -2,7 +2,7 @@
 
 > Standards for building components in `frontend-next/`.
 > Follow these so any developer can read, contribute, and extend without asking questions.
-> Last updated: 2026-12-21 (confirmations, images: NB-331, NB-328)
+> Last updated: 2026-12-21 (confirmations, images, dialogs, text size: NB-331, NB-328, NB-332, NB-338)
 
 ---
 
@@ -145,7 +145,13 @@ Before marking a component done:
 - [ ] Images have meaningful `alt` text (or `alt=""` for decorative images)
 - [ ] Form inputs have associated `<label>` elements
 - [ ] Error messages are associated with their input via `aria-describedby`
-- [ ] Modals/dialogs trap focus and close on Escape key (shadcn/ui Dialog handles this)
+- [ ] Modals/dialogs trap focus and close on Escape key (shadcn/ui Dialog handles this). Pick, in this order:
+      `confirmAction`/`ConfirmDialog` for a question; `ui/dialog` (or `ui/sheet`) for a new dialog;
+      `ui/DialogPanel` where the panel is drawn by hand (it adds the role, the name, the focus trap, the return of
+      focus and Escape); `useDialogFocus` alone only when the panel must be an animated element. `test/a11y/uiFloors.test.ts`
+      fails when a `fixed inset-0` layer is none of these (audit NB-332)
+- [ ] No text is smaller than 12px (`text-xs`); shorten the label instead (audit NB-338)
+- [ ] Words people read come from `locales/en.json`, not from the component (`docs/product/LOCALIZATION.md` §3)
 - [ ] Color is not the only indicator of state (also use text or icon)
 - [ ] Interactive elements are reachable by Tab key
 - [ ] A field has a name that stays when the user types (a `<label>` or `aria-label`, not only a placeholder) and an

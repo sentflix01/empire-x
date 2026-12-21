@@ -128,7 +128,7 @@ export default function InlineTextEditor({ frame, target, field, value, onChange
       />
       <span
         id={hintId}
-        className="pointer-events-none absolute z-30 whitespace-nowrap rounded-full bg-inverse px-2 py-0.5 font-sans text-[11px] font-medium text-inverse-foreground shadow"
+        className="pointer-events-none absolute z-30 whitespace-nowrap rounded-full bg-inverse px-2 py-0.5 font-sans text-xs font-medium text-inverse-foreground shadow"
         style={{ left: place.left, top: place.top >= 30 ? place.top - 28 : place.top + place.height + 8 }}
       >
         {field.multiline ? t('studio.inlineEdit.hintMulti') : t('studio.inlineEdit.hint')}

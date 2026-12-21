@@ -1,5 +1,14 @@
 # Project Brain Changelog
 
+## 2026-12-21 — Real dialogs, readable text, translatable pages (audit Medium batch 26)
+
+- The phone menu, quick profile view, business QR code, admin verification form and website full preview are named
+  dialogs: keyboard focus goes in, stays in and returns, and Escape closes them (NB-332).
+- No text is smaller than 12px, in charts and on maps too (NB-338).
+- The appeal pages, community guidelines, parcel tracking and the class, tour and delivery pages take their text from
+  the language files, with Amharic drafts waiting for approval in `language/amharic.xlsx` (NB-327, TD-035).
+- New tests stop all three from coming back: `test/a11y/uiFloors.test.ts`, `test/i18n/hardcodedEnglish.test.ts`.
+
 ## 2026-12-21 — Docs that match the code, checked by tests (audit Medium batch 25)
 
 - Incident playbook: names the secrets in use today, points to `audit_logs`, and says how to rotate `JWT_SECRET`

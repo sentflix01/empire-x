@@ -70,17 +70,17 @@ function ReportCard({ report, onDone }: { report: ModerationReport; onDone: (id:
     <li className="bg-card border border-border/50 rounded-2xl p-4">
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-sm font-semibold">{TARGET_LABELS[report.target_type] ?? report.target_type}</p>
-        <span className={`text-[11px] px-2 py-0.5 rounded-full border ${severe ? 'bg-destructive/10 text-destructive border-destructive/30' : 'bg-secondary text-muted-foreground border-border/30'}`}>
+        <span className={`text-xs px-2 py-0.5 rounded-full border ${severe ? 'bg-destructive/10 text-destructive border-destructive/30' : 'bg-secondary text-muted-foreground border-border/30'}`}>
           {REASON_LABELS[report.reason] ?? report.reason}
         </span>
-        {pending && <span className="text-[11px] px-2 py-0.5 rounded-full bg-destructive/10 text-destructive">hidden until you decide</span>}
-        {report.target_removed && !pending && <span className="text-[11px] px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">{isSite ? 'already taken down' : 'already removed'}</span>}
+        {pending && <span className="text-xs px-2 py-0.5 rounded-full bg-destructive/10 text-destructive">hidden until you decide</span>}
+        {report.target_removed && !pending && <span className="text-xs px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">{isSite ? 'already taken down' : 'already removed'}</span>}
         {report.target_held && (
-          <span className="text-[11px] px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">
+          <span className="text-xs px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">
             evidence kept{report.target_held_until ? ` until ${new Date(report.target_held_until).toLocaleDateString()}` : ''}
           </span>
         )}
-        {report.target_owner_banned && <span className="text-[11px] px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">owner suspended</span>}
+        {report.target_owner_banned && <span className="text-xs px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">owner suspended</span>}
       </div>
 
       <blockquote className="mt-2 rounded-xl bg-secondary/60 px-3 py-2 text-sm whitespace-pre-wrap break-words line-clamp-4">
@@ -99,7 +99,7 @@ function ReportCard({ report, onDone }: { report: ModerationReport; onDone: (id:
         </p>
       )}
       {report.details && <p className="text-xs text-muted-foreground mt-2">Reporter&apos;s note: {report.details}</p>}
-      <p className="text-[11px] text-muted-foreground mt-1">
+      <p className="text-xs text-muted-foreground mt-1">
         Owner: {report.target_owner_name || report.target_owner_email || 'unknown'}
         {' · '}Reported by {report.is_automated ? 'the automatic content check' : report.reporter_email ?? 'a deleted account'}
         {' · '}{formatDistanceToNow(new Date(report.created_at), { addSuffix: true })}

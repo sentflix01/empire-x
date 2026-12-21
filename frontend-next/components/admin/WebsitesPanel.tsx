@@ -60,21 +60,21 @@ function SiteRow({ site, onChanged }: { site: AdminSite; onChanged: () => void }
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium truncate">{site.title}</p>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {site.owner_name || site.owner_email || 'Unknown owner'} · {site.category}
             {' · '}{formatDistanceToNow(new Date(site.created_at), { addSuffix: true })} · {site.view_count.toLocaleString()} views
           </p>
           <div className="mt-1 flex flex-wrap items-center gap-2">
             {down
-              ? <span className="text-[11px] px-2 py-0.5 rounded-full bg-destructive/10 text-destructive">taken down</span>
-              : <span className="text-[11px] px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">{STATUS_TEXT[site.status] ?? site.status}</span>}
+              ? <span className="text-xs px-2 py-0.5 rounded-full bg-destructive/10 text-destructive">taken down</span>
+              : <span className="text-xs px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">{STATUS_TEXT[site.status] ?? site.status}</span>}
             {site.open_reports > 0 && (
-              <span className="text-[11px] px-2 py-0.5 rounded-full bg-destructive/10 text-destructive">
+              <span className="text-xs px-2 py-0.5 rounded-full bg-destructive/10 text-destructive">
                 {site.open_reports} open report{site.open_reports === 1 ? '' : 's'}
               </span>
             )}
             {site.slug && (
-              <Link href={`/showroom/${encodeURIComponent(site.slug)}`} target="_blank" className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline">
+              <Link href={`/showroom/${encodeURIComponent(site.slug)}`} target="_blank" className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
                 /showroom/{site.slug} <ExternalLink className="w-3 h-3" aria-hidden />
               </Link>
             )}

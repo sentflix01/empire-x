@@ -68,7 +68,7 @@ function CompanyAnnouncementTicker() {
       <div className="flex min-h-10 items-center overflow-hidden">
         <div className="flex h-10 shrink-0 items-center gap-1.5 bg-inverse px-3 text-white">
           <Megaphone className="h-3.5 w-3.5" />
-          <span className="text-[10px] font-black uppercase tracking-widest">Nodbusiness</span>
+          <span className="text-xs font-black uppercase tracking-widest">Nodbusiness</span>
         </div>
         <div className="min-w-0 flex-1 overflow-hidden">
           <div className="flex w-max animate-marquee whitespace-nowrap py-2 text-primary-subtle-foreground">

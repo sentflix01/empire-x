@@ -74,13 +74,13 @@ function TextInput({ id, fieldKey, label, englishLabel, value, onChange, placeho
             spellCheck={rule.kind === "text" ? undefined : false}
             onChange={e => onChange(e.target.value)} className={inputClass} />}
       {sampleText && (
-        <p id={sampleId} data-testid="sample-text" className="mt-1 text-[11px] text-muted-foreground">
+        <p id={sampleId} data-testid="sample-text" className="mt-1 text-xs text-muted-foreground">
           <span className="mr-1.5 inline-block rounded-full bg-warning-subtle px-2 py-0.5 font-semibold text-warning-subtle-foreground">{t("builder.form.exampleBadge")}</span>
           {t("builder.form.exampleText")}
         </p>
       )}
       {risky.length > 0 && (
-        <div id={riskyId} data-testid="wording-warning" className="mt-1 space-y-0.5 text-[11px] text-warning-subtle-foreground">
+        <div id={riskyId} data-testid="wording-warning" className="mt-1 space-y-0.5 text-xs text-warning-subtle-foreground">
           {risky.map((h) => (
             <p key={h.phrase + h.topic}>
               {t("builder.form.checkPhrase", { phrase: h.phrase })} {h.reason}{" "}
@@ -90,7 +90,7 @@ function TextInput({ id, fieldKey, label, englishLabel, value, onChange, placeho
         </div>
       )}
       {(problem || rule.counter) && (
-        <div className="mt-1 flex items-start gap-2 text-[11px]">
+        <div className="mt-1 flex items-start gap-2 text-xs">
           {problem && <p id={msgId} className="flex-1 text-destructive">{problem}</p>}
           {rule.counter && (
             <p id={countId} className={`ml-auto shrink-0 tabular-nums ${value.length >= rule.maxLength ? "text-destructive" : "text-muted-foreground"}`}>
@@ -131,7 +131,7 @@ export function FieldControl({ id, field, value, onChange }: { id: string; field
       ) : (
         <TextInput id={id} fieldKey={field.key} label={field.label} englishLabel={ruleLabel(field)} value={String(value ?? "")} onChange={onChange} placeholder={field.placeholder} />
       )}
-      {field.hint && <p className="mt-1 text-[11px] text-muted-foreground">{field.hint}</p>}
+      {field.hint && <p className="mt-1 text-xs text-muted-foreground">{field.hint}</p>}
     </div>
   );
 }
@@ -144,7 +144,7 @@ function SectionHeader({ sec }: { sec: SectionType }) {
       <div className="flex items-center gap-2">
         <span className="text-sm font-bold text-primary-subtle-foreground">{sec.label}</span>
         {sec.tier !== "freemium" && (
-          <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold text-white ${sec.tier === "pro" ? "bg-brand-secondary" : "bg-primary"}`}>
+          <span className={`rounded-full px-1.5 py-0.5 text-xs font-bold text-white ${sec.tier === "pro" ? "bg-brand-secondary" : "bg-primary"}`}>
             {sec.tier === "pro" ? t("billing.tier.pro") : t("billing.tier.premium")}
           </span>
         )}
@@ -164,7 +164,7 @@ function SectionFieldsInner({ sec, secKey, formData, onChange, hideRepeater = fa
         hideRepeater ? null : (
           <div key={field.key}>
             <p className="mb-1 text-xs font-semibold text-muted-foreground">{field.label}</p>
-            {field.hint && <p className="mb-2 text-[11px] text-muted-foreground" data-testid={`hint-${field.key}`}>{field.hint}</p>}
+            {field.hint && <p className="mb-2 text-xs text-muted-foreground" data-testid={`hint-${field.key}`}>{field.hint}</p>}
             <RepeaterField secKey={secKey} field={field} value={formData[field.key]} onChange={(val: any) => onChange(field.key, val)} />
           </div>
         )
@@ -207,11 +207,11 @@ function LicenceLapseNote({ value }: { value: string }) {
   const { t } = useTranslation();
   const v = value.trim();
   if (!v) return null;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return <p className="mt-1 text-[11px] text-muted-foreground">{t("builder.form.dateFormat")}</p>;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return <p className="mt-1 text-xs text-muted-foreground">{t("builder.form.dateFormat")}</p>;
   const lapse = licenceLapse(v);
   if (!lapse) return null;
   return (
-    <p role="status" data-testid="licence-lapse" className="mt-1 text-[11px] text-warning-subtle-foreground">
+    <p role="status" data-testid="licence-lapse" className="mt-1 text-xs text-warning-subtle-foreground">
       {lapse === 'expired' ? t("builder.form.licenceExpired") : t("builder.form.licenceSoon")}
     </p>
   );
@@ -514,7 +514,7 @@ function SectionWithExternalSource({
 
         {/* Disabled source indicator: show which section's data is being used */}
         {hasActiveSource && !isSourceEnabled && repeaterField && (
-          <p className="text-[10px] text-muted-foreground italic px-1">
+          <p className="text-xs text-muted-foreground italic px-1">
             {t("builder.form.sourceOff")}
             {(!formData[repeaterField.key] || (formData[repeaterField.key] as any[]).length === 0) &&
               ` ${t("builder.form.sourceOffEmpty")}`}

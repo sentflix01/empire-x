@@ -3,7 +3,7 @@
 > A living document. Track what needs to improve and why.
 > Add items when you notice them. Resolve them intentionally, not reactively.
 > Priority: High (fix before Phase 2) · Medium (fix in Phase 2) · Low (nice to have)
-> **Last updated:** December 21, 2026 (TD-031, TD-032, TD-033 and TD-034 added; TD-012 re-checked)
+> **Last updated:** December 21, 2026 (TD-031 to TD-035 added; TD-012 re-checked)
 
 ---
 
@@ -188,6 +188,17 @@ with `sizes`, but Vercel Hobby includes 5,000 image transformations a month; pas
 their URLs next to the original and serve them with `srcset`; keep the optimizer for older uploads.
 **Paid option:** Vercel Pro (more transformations) or Supabase Pro image transformations; not bought.
 **Impact:** data cost and LCP on mobile once the monthly quota is used up.
+
+### TD-035: Some screens still have English written in the code
+**Status:** Open (recorded 2026-12-21, audit NB-327)
+**Problem:** batch 26 moved the appeal pages, community guidelines, parcel tracking and the class, tour and delivery
+pages into the language files. Other files still hold English text (the list with counts is
+`frontend-next/test/i18n/hardcodedEnglish.baseline.json`; admin and operations screens are part of it). The seller guide
+(`frontend-next/lib/sellerGuide.ts`, `/guide`) is also English only: it is a draft awaiting legal review, and its 28 KB
+would be added to the English text every page downloads.
+**Fix:** move the text file by file, buyer-facing screens first; a test stops the number from growing. Translate the
+guide after the legal review, in its own language file loaded only on `/guide`.
+**Impact:** people who read Amharic see English on those screens.
 
 ## Low Priority
 

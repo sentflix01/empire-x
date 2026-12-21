@@ -274,7 +274,7 @@ function NotificationsView() {
                     <span className="block text-sm font-medium leading-snug">{n.title}</span>
                     {/* Group count badge — e.g. "5 people liked your post" */}
                     {(n.group_count ?? 0) > 1 && (
-                      <span className="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-primary-subtle text-primary">
+                      <span className="shrink-0 text-xs font-bold px-1.5 py-0.5 rounded-full bg-primary-subtle text-primary">
                         ×{n.group_count}
                       </span>
                     )}

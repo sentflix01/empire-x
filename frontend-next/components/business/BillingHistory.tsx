@@ -51,7 +51,7 @@ export default function BillingHistory({ businessId, refreshKey = 0 }: { busines
               </div>
               <div className="flex items-center gap-2">
                 <span className="font-semibold text-foreground">{formatBirr(p.amount)}</span>
-                <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${STATUS[p.status]?.cls ?? ''}`}>{STATUS[p.status] ? t(`billingHistory.status.${p.status}`) : p.status}</span>
+                <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS[p.status]?.cls ?? ''}`}>{STATUS[p.status] ? t(`billingHistory.status.${p.status}`) : p.status}</span>
                 {p.status === 'pending' && p.checkout_url && (
                   <a href={p.checkout_url} className="inline-flex items-center rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground hover:bg-primary-hover">
                     {t('billingHistory.continuePayment')}

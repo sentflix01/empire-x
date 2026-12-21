@@ -96,9 +96,9 @@ function Showrooms() {
               {mine.map((s) => (
                 <div key={s.id} className="flex items-center justify-between gap-2 rounded-xl bg-secondary/40 px-3 py-2">
                   <span className="text-xs truncate flex-1">{s.title || s.id}</span>
-                  <Link href={`/showroom/create?edit=${s.id}`} className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-primary/15 text-primary hover:bg-primary/25">{t('site.owner.edit')}</Link>
-                  <button onClick={() => deleteShowroom(s.id)} className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-destructive/10 text-destructive hover:bg-destructive/20">{t('site.owner.delete')}</button>
-                  <button onClick={() => setDoctorOpen(doctorOpen === s.id ? null : s.id)} className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-success/10 text-success hover:bg-success/20">{t('site.showrooms.health')}</button>
+                  <Link href={`/showroom/create?edit=${s.id}`} className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-primary/15 text-primary hover:bg-primary/25">{t('site.owner.edit')}</Link>
+                  <button onClick={() => deleteShowroom(s.id)} className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-destructive/10 text-destructive hover:bg-destructive/20">{t('site.owner.delete')}</button>
+                  <button onClick={() => setDoctorOpen(doctorOpen === s.id ? null : s.id)} className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-success/10 text-success hover:bg-success/20">{t('site.showrooms.health')}</button>
                 </div>
               ))}
               {mine.map((s) => doctorOpen === s.id ? (
@@ -147,7 +147,7 @@ function Showrooms() {
                     )}
                     {/* Category badge overlay */}
                     <div className="absolute top-2 left-2">
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-black/65 text-white backdrop-blur-sm">
+                      <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-black/65 text-white backdrop-blur-sm">
                         {(s.category && CAT_LABELS[s.category] && t(CAT_LABELS[s.category])) || s.category || t('site.showrooms.showroom')}
                       </span>
                     </div>

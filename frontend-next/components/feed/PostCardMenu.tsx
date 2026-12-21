@@ -103,7 +103,7 @@ export default function PostCardMenu({ currentView, onSelect, onEdit, onDelete }
             </div>
             <div className="text-left">
               <p>{t('postCardMenu.personal')}</p>
-              {currentView === "personal" && <span className="text-[10px] text-primary">{t('common.active')}</span>}
+              {currentView === "personal" && <span className="text-xs text-primary">{t('common.active')}</span>}
             </div>
           </button>
           <div className="border-t border-border/30" />
@@ -120,7 +120,7 @@ export default function PostCardMenu({ currentView, onSelect, onEdit, onDelete }
             </div>
             <div className="text-left">
               <p>{t('postCardMenu.business')}</p>
-              {currentView === "business" && <span className="text-[10px] text-primary">{t('common.active')}</span>}
+              {currentView === "business" && <span className="text-xs text-primary">{t('common.active')}</span>}
             </div>
           </button>
         </div>

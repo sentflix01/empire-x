@@ -405,7 +405,7 @@ function Tile({ tile, themeColor, onBuy, onFillSection, visitHref }: { tile: Spo
       <li className="flex h-full w-full shrink-0 snap-start flex-col items-start justify-center gap-2 rounded-xl border-2 border-dashed border-border px-4" data-testid={`spotlight-todo-${tile.section}`}>
         <p className="text-sm font-semibold">{tile.title}</p>
         <p className="text-xs text-muted-foreground">{tile.subtitle}</p>
-        <p className="text-[11px] text-muted-foreground">{t('spotlight.placeholderNote')}</p>
+        <p className="text-xs text-muted-foreground">{t('spotlight.placeholderNote')}</p>
         {onFillSection && tile.section && (
           <button type="button" onClick={() => onFillSection(tile.section!)} aria-label={t('spotlight.fillInNamed', { title: tile.title })}
             className="rounded-full border border-primary/40 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10">
@@ -435,7 +435,7 @@ function Tile({ tile, themeColor, onBuy, onFillSection, visitHref }: { tile: Spo
         {(tile.title || tile.subtitle) && (
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-2 pb-1.5 pt-4 text-white">
             {tile.title && <p className="truncate text-xs font-semibold">{tile.title}</p>}
-            {tile.subtitle && <p className="truncate text-[11px] opacity-90">{tile.subtitle}</p>}
+            {tile.subtitle && <p className="truncate text-xs opacity-90">{tile.subtitle}</p>}
           </div>
         )}
       </li>

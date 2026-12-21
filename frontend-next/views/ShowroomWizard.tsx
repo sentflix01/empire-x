@@ -297,7 +297,7 @@ function ShowroomWizard() {
             </div>
             <div>
               <p className="font-display text-sm font-bold leading-tight">{t("showroomWizard.title")}</p>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 {t("showroomWizard.counts", { templates: TOTAL_TEMPLATES, categories: CATEGORIES.length })}
               </p>
             </div>
@@ -324,7 +324,7 @@ function ShowroomWizard() {
                 className="mx-auto max-w-5xl px-4 py-8"
               >
                 <div className="mb-6">
-                  <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+                  <p className="mb-1 text-xs font-bold uppercase tracking-[0.14em] text-primary">
                     {t("showroomWizard.stepCategory")} — 1/3
                   </p>
                   <h1 className="font-display text-2xl font-bold tracking-normal">{t("showroomWizard.step1Title")}</h1>
@@ -356,7 +356,7 @@ function ShowroomWizard() {
                         </div>
                         <div>
                           <p className="text-sm font-semibold leading-snug">{cat.cat}</p>
-                          <p className="mt-0.5 text-[11px] text-muted-foreground">
+                          <p className="mt-0.5 text-xs text-muted-foreground">
                             {t("showroomWizard.templatesIn", { count: cat.templates.length })}
                           </p>
                         </div>
@@ -399,7 +399,7 @@ function ShowroomWizard() {
                         <activeCat.Icon className="h-3.5 w-3.5" style={{ color: activeCat.color }} />
                       </span>
                       <span className="text-xs font-bold text-primary-subtle-foreground">{activeCat.cat}</span>
-                      <button type="button" onClick={changeCategory} className="text-[11px] font-semibold text-primary underline-offset-2 hover:underline">
+                      <button type="button" onClick={changeCategory} className="text-xs font-semibold text-primary underline-offset-2 hover:underline">
                         {t("showroomWizard.changeCategory")}
                       </button>
                     </div>
@@ -407,7 +407,7 @@ function ShowroomWizard() {
                 </div>
 
                 <div className="mb-5">
-                  <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+                  <p className="mb-1 text-xs font-bold uppercase tracking-[0.14em] text-primary">
                     {t("showroomWizard.stepTemplate")} — 2/3
                   </p>
                   <h1 className="font-display text-2xl font-bold tracking-normal">{t("showroomWizard.step2Title")}</h1>
@@ -538,7 +538,7 @@ function ShowroomWizard() {
                                     <h3 className="text-base font-bold">{sample.name}</h3>
                                   </div>
                                   <p className="mt-1 text-xs text-muted-foreground">{sample.desc}</p>
-                                  <p className="mt-1 text-[11px] font-semibold text-muted-foreground">
+                                  <p className="mt-1 text-xs font-semibold text-muted-foreground">
                                     {t("showroomWizard.sectionsIncluded", { count: sample.activeSections.length })}
                                   </p>
                                 </div>

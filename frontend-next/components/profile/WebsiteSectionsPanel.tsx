@@ -156,7 +156,7 @@ export default function WebsiteSectionsPanel({ businessCategory }: Props) {
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-foreground">{site.title || t('website.yours')}</p>
           <p className="text-xs text-muted-foreground">
-            <span className="mr-1.5 inline-block rounded-full bg-success-subtle px-2 py-0.5 text-[10px] font-semibold text-success">{t('website.published')}</span>
+            <span className="mr-1.5 inline-block rounded-full bg-success-subtle px-2 py-0.5 text-xs font-semibold text-success">{t('website.published')}</span>
             {t('website.sections', { count: keys.length })}
           </p>
         </div>

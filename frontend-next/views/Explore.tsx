@@ -159,7 +159,7 @@ function Explore() {
                   </div>
                   <div className="p-2">
                     <p className="text-xs font-medium truncate">{s.title}</p>
-                    <p className="text-[10px] text-muted-foreground">{s.view_count ?? 0} {t('search.views')}</p>
+                    <p className="text-xs text-muted-foreground">{s.view_count ?? 0} {t('search.views')}</p>
                   </div>
                 </Link>
               ))}

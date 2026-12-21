@@ -106,13 +106,13 @@ function HexStory({ group, onClick, isAdd = false, uploading = false }: HexStory
 
         {/* Expiry badge */}
         {expiry && (
-          <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 flex items-center gap-0.5 bg-black/70 text-white text-[9px] font-semibold px-1.5 py-0.5 rounded-full whitespace-nowrap">
+          <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 flex items-center gap-0.5 bg-black/70 text-white text-xs font-semibold px-1.5 py-0.5 rounded-full whitespace-nowrap">
             <Clock className="w-2.5 h-2.5" />
             {expiry}
           </div>
         )}
       </div>
-      <span className="text-[10px] text-muted-foreground max-w-[70px] truncate text-center mt-1">
+      <span className="text-xs text-muted-foreground max-w-[70px] truncate text-center mt-1">
         {name}
       </span>
     </button>
@@ -390,7 +390,7 @@ function Stories() {
               {storyExpiry && (
                 <div className="flex items-center gap-1 bg-black/40 rounded-full px-2 py-0.5">
                   <Clock className="w-3 h-3 text-white/70" />
-                  <span className="text-white/70 text-[10px] font-medium">{storyExpiry}</span>
+                  <span className="text-white/70 text-xs font-medium">{storyExpiry}</span>
                 </div>
               )}
             </div>

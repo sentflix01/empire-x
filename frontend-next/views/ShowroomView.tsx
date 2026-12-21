@@ -520,7 +520,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
             <div className="max-w-2xl mx-auto flex items-center justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold">{t('site.view.like')}</p>
-                <p className="text-[11px] text-muted-foreground">{t('site.view.join')}</p>
+                <p className="text-xs text-muted-foreground">{t('site.view.join')}</p>
               </div>
               <div className="flex gap-2 shrink-0">
                 <Link

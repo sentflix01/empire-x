@@ -34,7 +34,7 @@ function DistanceBadge({ km }: { km?: number | null }) {
   if (km == null) return null;
   const label = km < 1 ? `${Math.round(km * 1000)} m` : `${km} km`;
   return (
-    <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-primary/80 bg-primary/10 border border-primary/20 px-1.5 py-0.5 rounded-full shrink-0">
+    <span className="inline-flex items-center gap-0.5 text-xs font-medium text-primary/80 bg-primary/10 border border-primary/20 px-1.5 py-0.5 rounded-full shrink-0">
       <Navigation className="w-2.5 h-2.5" /> {label}
     </span>
   );
@@ -226,11 +226,11 @@ function Search() {
                 </label>
                 <div className="flex items-center gap-2">
                   <div className="flex-1">
-                    <p className="text-[10px] text-muted-foreground mb-1">{t('search.from')}</p>
+                    <p className="text-xs text-muted-foreground mb-1">{t('search.from')}</p>
                     <Input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} className="h-8 text-xs" />
                   </div>
                   <div className="flex-1">
-                    <p className="text-[10px] text-muted-foreground mb-1">{t('search.to')}</p>
+                    <p className="text-xs text-muted-foreground mb-1">{t('search.to')}</p>
                     <Input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)} className="h-8 text-xs" />
                   </div>
                 </div>
@@ -250,7 +250,7 @@ function Search() {
                 <Icon className="w-3.5 h-3.5" />
                 {tabItem.label}
                 {query.length > 1 && count > 0 && (
-                  <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${tab === tabItem.key ? "bg-white/20 text-white" : "bg-secondary text-muted-foreground"}`}>
+                  <span className={`text-xs font-bold px-1.5 py-0.5 rounded-full ${tab === tabItem.key ? "bg-white/20 text-white" : "bg-secondary text-muted-foreground"}`}>
                     {count}
                   </span>
                 )}
@@ -320,7 +320,7 @@ function Search() {
                       }
                       {p.status === 'sold_out' && (
                         <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                          <span className="text-[10px] font-bold text-white bg-black/60 px-2 py-0.5 rounded-full">{t('marketplace.outOfStock')}</span>
+                          <span className="text-xs font-bold text-white bg-black/60 px-2 py-0.5 rounded-full">{t('marketplace.outOfStock')}</span>
                         </div>
                       )}
                     </div>
@@ -329,7 +329,7 @@ function Search() {
                       <p className="text-xs text-primary font-bold">{p.price?.toLocaleString()} {p.currency}</p>
                       <div className="flex items-center gap-1.5 flex-wrap">
                         {Number(p.average_rating) > 0 && (
-                          <span className="text-[10px] text-primary flex items-center gap-0.5">
+                          <span className="text-xs text-primary flex items-center gap-0.5">
                             ★ {Number(p.average_rating).toFixed(1)}
                           </span>
                         )}
@@ -391,11 +391,11 @@ function Search() {
             {results.posts.map(p => (
               <div key={p.id} className="p-3 rounded-xl hover:bg-secondary/50 transition-colors border-b border-border/30 last:border-0">
                 <div className="flex items-center gap-2 mb-1.5">
-                  <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-white text-[10px] font-bold shrink-0">
+                  <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-white text-xs font-bold shrink-0">
                     {p.author_avatar ? <Image src={p.author_avatar} alt={p.author_name || ''} width={24} height={24} className="w-full h-full object-cover rounded-full" unoptimized /> : p.author_name?.charAt(0)}
                   </div>
                   <p className="text-xs font-medium">{p.author_name}</p>
-                  <p className="text-[10px] text-muted-foreground ml-auto">{fromNow(p.created_at)}</p>
+                  <p className="text-xs text-muted-foreground ml-auto">{fromNow(p.created_at)}</p>
                 </div>
                 <p className="text-sm line-clamp-2">{p.content}</p>
                 <p className="text-xs text-muted-foreground mt-1">❤️ {p.like_count} · 💬 {p.comment_count}</p>

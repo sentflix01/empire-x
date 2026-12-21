@@ -65,11 +65,11 @@ export default function ProductPicker({ id, value, onChange }: Props) {
         ))}
       </select>
       {products !== null && products.length === 0 && (
-        <p className="text-[10px] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           <Trans i18nKey="studio.picker.noProducts" components={{ a: <Link href="/products/create" className="text-primary underline" /> }} />
         </p>
       )}
-      {missing && <p className="text-[10px] text-destructive">{t('studio.picker.removed')}</p>}
+      {missing && <p className="text-xs text-destructive">{t('studio.picker.removed')}</p>}
     </div>
   );
 }

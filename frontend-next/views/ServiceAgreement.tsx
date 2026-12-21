@@ -233,7 +233,7 @@ function CookieContent() {
                 <p className="text-xs font-semibold font-mono">{c.name}</p>
                 <p className="text-xs text-muted-foreground">{c.purpose} ({c.duration})</p>
               </div>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary-subtle text-primary shrink-0">Required</span>
+              <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-primary-subtle text-primary shrink-0">Required</span>
             </div>
           ))}
         </div>
@@ -410,7 +410,7 @@ function ServiceAgreementView() {
       {/* ── Content ── */}
       {CONTENT[activeTab]}
 
-      <p className="text-center text-[10px] text-muted-foreground">
+      <p className="text-center text-xs text-muted-foreground">
         Questions? <A subject="Legal question" />
       </p>
     </div>

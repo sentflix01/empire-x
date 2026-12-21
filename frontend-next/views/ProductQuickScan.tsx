@@ -145,7 +145,7 @@ function ProductQuickScan() {
                           className={`min-h-9 w-28 rounded-lg border bg-background px-2 text-sm ${Number(r.price) > 0 ? 'border-border' : 'border-primary'}`} />
                         <span className="text-xs text-muted-foreground">ETB</span>
                       </div>
-                      <p className="text-[11px] text-muted-foreground">{r.source && r.source !== 'not_found' ? t('quickScan.from', { source: SOURCE_LABEL[r.source] }) : t('quickScan.newHere')}</p>
+                      <p className="text-xs text-muted-foreground">{r.source && r.source !== 'not_found' ? t('quickScan.from', { source: SOURCE_LABEL[r.source] }) : t('quickScan.newHere')}</p>
                     </>
                   )}
                   {r.error && <p role="alert" className="text-xs text-destructive">{r.error}</p>}

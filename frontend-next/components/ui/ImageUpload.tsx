@@ -180,7 +180,7 @@ export default function ImageUpload({
         {urls.map((url, i) => (
           <div key={i} className="relative w-20 h-20 rounded-xl overflow-hidden border border-border/50 shrink-0">
             {failedUrls.includes(url) ? (
-              <div className="w-full h-full flex items-center justify-center bg-secondary p-1 text-center text-[10px] text-muted-foreground">
+              <div className="w-full h-full flex items-center justify-center bg-secondary p-1 text-center text-xs text-muted-foreground">
                 Image unavailable
               </div>
             ) : (
@@ -209,7 +209,7 @@ export default function ImageUpload({
               : (
                 <>
                   <Upload className="w-5 h-5 text-muted-foreground" />
-                  <span className="text-[10px] text-muted-foreground mt-1">Add</span>
+                  <span className="text-xs text-muted-foreground mt-1">Add</span>
                 </>
               )
             }

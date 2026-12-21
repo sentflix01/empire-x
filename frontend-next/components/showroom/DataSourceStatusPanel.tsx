@@ -222,13 +222,13 @@ export default function DataSourceStatusPanel({ showroomId }: Props) {
             </div>
 
             {/* URL preview */}
-            <div className="text-[11px] text-muted-foreground truncate" title={record.url_preview}>
+            <div className="text-xs text-muted-foreground truncate" title={record.url_preview}>
               {record.url_preview || '—'}
             </div>
 
             {/* Footer row: last-fetched + refresh button */}
             <div className="flex items-center justify-between gap-2 pt-0.5">
-              <span className="text-[11px] text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 {t('studio.data.lastFetched', { when: formatTimestamp(record.fetched_at) })}
               </span>
               {sourceId && (
@@ -236,7 +236,7 @@ export default function DataSourceStatusPanel({ showroomId }: Props) {
                   type="button"
                   disabled={isRefreshing}
                   onClick={() => handleRefresh(record)}
-                  className="text-[11px] px-2.5 py-1 rounded-lg border border-primary/30 text-primary bg-primary-subtle hover:bg-primary-subtle transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
+                  className="text-xs px-2.5 py-1 rounded-lg border border-primary/30 text-primary bg-primary-subtle hover:bg-primary-subtle transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
                 >
                   {isRefreshing ? t('studio.data.refreshing') : t('studio.data.refreshCache')}
                 </button>

@@ -85,6 +85,13 @@ export const AREAS = {
   push: 'Push notifications',
   notFound: 'Page not found',
   tours: 'Page tours (step-by-step guides)',
+  appeals: 'Appeals and account standing (moderation decisions)',
+  guidelines: 'Community Guidelines (legal text, needs legal review)',
+  track: 'Track a delivery (public page)',
+  ownerPages: 'Business owner pages (shared words)',
+  classes: 'Owner: classes and courses',
+  toursOwner: 'Owner: tours and departures',
+  deliveries: 'Owner: deliveries and tracking numbers',
 };
 
 /** Page tour steps: the first word of the step name → the page it explains. */

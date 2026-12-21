@@ -13,6 +13,7 @@ import { SECTION_TYPES, CATEGORY_DEFAULT_SECTIONS, getSectionType } from "@/lib/
 import { moveSectionBefore, moveSectionTo } from "@/lib/sectionOrder";
 import { withoutStandIns } from "@/lib/inlineTextFields";
 import { checkField, fieldRule } from "@/lib/builderFieldRules";
+import DialogPanel from '@/components/ui/DialogPanel';
 import { Button } from "@/components/ui/button";
 import SectionsPanel from "@/components/showroom/studio/SectionsPanel";
 import SeeThroughPanel from "@/components/showroom/studio/SeeThroughPanel";
@@ -1155,13 +1156,6 @@ function ShowroomCreate({
     toast.success(tx('studio.draftCleared', 'Draft cleared. Tap Undo to bring it back.'));
   };
 
-  useEffect(() => {
-    if (!fullPreview) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setFullPreview(false); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [fullPreview]);
-
   // Choices for device changes on a live site (see the edit loader above).
   const loadLiveVersion = () => {
     if (!editSnapshot) return;
@@ -1402,7 +1396,7 @@ function ShowroomCreate({
         </button>
         <div className="min-w-0 flex-1 leading-tight">
           <p className="truncate text-sm font-semibold">{siteName}</p>
-          <p className="flex items-center gap-1 truncate text-[11px] text-muted-foreground" aria-live="polite" data-testid="studio-save-status">
+          <p className="flex items-center gap-1 truncate text-xs text-muted-foreground" aria-live="polite" data-testid="studio-save-status">
             {saveStatus.icon === 'busy'
               ? <Loader2 className="h-3 w-3 animate-spin motion-reduce:animate-none" aria-hidden="true" />
               : saveStatus.icon === 'cloud'
@@ -1497,12 +1491,11 @@ function ShowroomCreate({
       />
 
       {fullPreview && (
-        <div role="dialog" aria-modal="true" aria-label={t('studio.fullPreview')} className="fixed inset-0 z-preview flex flex-col bg-secondary">
+        <DialogPanel label={t('studio.fullPreview')} onClose={() => setFullPreview(false)} className="fixed inset-0 z-preview flex flex-col bg-secondary">
           <div className="flex h-14 shrink-0 items-center gap-2 border-b border-border bg-card px-3">
             <p className="flex-1 truncate text-sm font-bold">{t('studio.previewOf', { name: siteName })}</p>
             <button type="button"
-              // eslint-disable-next-line jsx-a11y/no-autofocus -- focus moves into the full preview the user opened (dialog pattern) (audit NB-070)
-              autoFocus onClick={() => setFullPreview(false)} aria-label={t('studio.closePreview')}
+              onClick={() => setFullPreview(false)} aria-label={t('studio.closePreview')}
               className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-secondary">
               <X className="h-5 w-5" />
             </button>
@@ -1510,7 +1503,7 @@ function ShowroomCreate({
           <div className="min-h-0 flex-1 overflow-auto p-2">
             <BuilderPreview formData={formData} activeSections={activeSections} mode={previewMode} showWhatsapp={showWhatsapp} fontFamily={fontFamily} businessId={selectedBusinessId || null} />
           </div>
-        </div>
+        </DialogPanel>
       )}
 
       {/* ── Body: one layout per screen size ── */}
@@ -1644,7 +1637,7 @@ function ShowroomCreate({
             >
               <button type="button" role="tab" aria-selected={sectionsOpen} onClick={() => setSectionsOpen(v => !v)} className={paneTab(sectionsOpen)}>
                 <Layers className="h-4 w-4" aria-hidden="true" />Sections
-                <span className="rounded-full bg-primary px-1.5 text-[10px] font-bold leading-4 text-white">{activeSections.length}</span>
+                <span className="rounded-full bg-primary px-1.5 text-xs font-bold leading-4 text-white">{activeSections.length}</span>
               </button>
               <button type="button" role="tab" aria-selected={!sectionsOpen && mobileTab === "content"} onClick={() => { setSectionsOpen(false); setMobileTab("content"); }} className={paneTab(!sectionsOpen && mobileTab === "content")}>
                 <PenLine className="h-4 w-4" aria-hidden="true" />Edit

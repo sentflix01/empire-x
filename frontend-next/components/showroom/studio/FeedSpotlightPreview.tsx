@@ -62,7 +62,7 @@ export default function FeedSpotlightPreview({
           {t('showroomWizard.livePreview')}
         </p>
         <span className="h-px flex-1 bg-border" />
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           {spotlightMode === 'off'
             ? t('studio.spot.off')
             : spotlightMode === null || !status
@@ -75,7 +75,7 @@ export default function FeedSpotlightPreview({
         </p>
       </div>
       {unpublishedChanges && (
-        <p data-testid="spotlight-unpublished-note" className="rounded-lg bg-primary/10 px-3 py-2 text-[11px] text-foreground">
+        <p data-testid="spotlight-unpublished-note" className="rounded-lg bg-primary/10 px-3 py-2 text-xs text-foreground">
           {t('studio.spot.unpublishedNote')}
         </p>
       )}
@@ -116,12 +116,12 @@ export default function FeedSpotlightPreview({
 
       {/* Ticked sections without content are dashed tabs in this preview only (owner, 17 Nov 2026). */}
       {notShown.length > 0 && (
-        <p data-testid="spotlight-empty-note" className="text-[11px] text-muted-foreground">
+        <p data-testid="spotlight-empty-note" className="text-xs text-muted-foreground">
           {t('studio.spot.emptyNote', { tabs: notShown.map((id) => getSection(id)?.label ?? SPOTLIGHT_LABELS[id] ?? id).join(', ') })}
         </p>
       )}
 
-      <p className="text-[11px] text-muted-foreground text-center leading-relaxed">
+      <p className="text-xs text-muted-foreground text-center leading-relaxed">
         {spotlightMode === 'off'
           ? t('studio.spot.hintOff')
           : spotlightSectionIds.length > 1

@@ -200,7 +200,7 @@ export default function Inbox({ selectedId }: { selectedId?: string | null }) {
                   active ? 'bg-primary text-primary-foreground' : 'bg-secondary text-muted-foreground hover:text-foreground')}>
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />{t.label}
                 {Boolean(t.badge) && (
-                  <span className={cn('flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold', active ? 'bg-primary-foreground text-primary' : 'bg-destructive text-destructive-foreground')}>
+                  <span className={cn('flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-xs font-bold', active ? 'bg-primary-foreground text-primary' : 'bg-destructive text-destructive-foreground')}>
                     {t.badge! > 99 ? '99+' : t.badge}
                   </span>
                 )}
@@ -301,13 +301,13 @@ function ChatRow({ c, me, selected, typing, online, onMenu }: {
             <span className={cn('flex min-w-0 items-center gap-1.5 truncate text-sm', unread ? 'font-bold' : 'font-semibold')}>
               <span className="truncate">{title}</span>
               {c.is_business_side && c.business_name && (
-                <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-primary-subtle px-1.5 py-px text-[10px] font-semibold text-primary-subtle-foreground">
+                <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-primary-subtle px-1.5 py-px text-xs font-semibold text-primary-subtle-foreground">
                   <Store className="h-2.5 w-2.5" aria-hidden="true" />{c.business_name}
                 </span>
               )}
               {c.muted && <BellOff className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-label={t('messages.muted')} />}
             </span>
-            <span className={cn('shrink-0 text-[11px]', unread ? 'font-semibold text-primary' : 'text-muted-foreground')}>{inboxTime(c.last_message_at)}</span>
+            <span className={cn('shrink-0 text-xs', unread ? 'font-semibold text-primary' : 'text-muted-foreground')}>{inboxTime(c.last_message_at)}</span>
           </span>
           <span className="mt-0.5 flex items-center justify-between gap-2">
             <span className={cn('flex min-w-0 items-center gap-1 truncate text-xs', typing ? 'italic text-primary' : 'text-muted-foreground', unread && !typing && 'font-semibold text-foreground')}>
@@ -319,7 +319,7 @@ function ChatRow({ c, me, selected, typing, online, onMenu }: {
               <span className="truncate">{preview}</span>
             </span>
             {unread > 0 && (
-              <span className={cn('flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] font-bold', c.muted ? 'bg-muted-foreground/40 text-background' : 'bg-primary text-primary-foreground')}
+              <span className={cn('flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-xs font-bold', c.muted ? 'bg-muted-foreground/40 text-background' : 'bg-primary text-primary-foreground')}
                 aria-label={`${unread} unread`}>
                 {unread > 99 ? '99+' : unread}
               </span>

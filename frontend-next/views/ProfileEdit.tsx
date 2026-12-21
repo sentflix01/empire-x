@@ -455,7 +455,7 @@ function ProfileEdit() {
             <div>
               <Label htmlFor="profile-headline">{t('profile.headline')}</Label>
               <Input id="profile-headline" aria-describedby="profile-headline-hint" value={p.headline} onChange={e => sp('headline', e.target.value)} placeholder={t('editProfile.headlinePlaceholder')} className="mt-1 h-11" />
-              <p id="profile-headline-hint" className="text-[11px] text-muted-foreground mt-1">{t('editProfile.headlineHint')}</p>
+              <p id="profile-headline-hint" className="text-xs text-muted-foreground mt-1">{t('editProfile.headlineHint')}</p>
             </div>
             <div>
               <Label htmlFor="profile-bio">{t('editProfile.bio')}</Label>

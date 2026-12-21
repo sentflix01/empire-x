@@ -39,7 +39,7 @@ export default function OrderUpdateBubble({ metadata }: OrderUpdateBubbleProps) 
           )}
         </div>
         {status && (
-          <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0 capitalize ${statusClass}`}>
+          <span className={`text-xs font-semibold px-2 py-0.5 rounded-full shrink-0 capitalize ${statusClass}`}>
             {status}
           </span>
         )}

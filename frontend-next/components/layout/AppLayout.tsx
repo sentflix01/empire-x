@@ -1,6 +1,7 @@
 'use client';
 import { userInitial as initialOf } from '@/lib/userInitial';
 import React, { useState, useEffect, useRef } from "react";
+import { useDialogFocus } from "@/hooks/useDialogFocus";
 import { entities } from "@/lib/api/entities";
 import client from "@/lib/api/client";
 import { usePathname, useRouter } from "next/navigation";
@@ -97,7 +98,7 @@ function RightPanel({ user }: { user: { full_name?: string; email?: string; role
       <div className="rounded-2xl border border-primary/20 bg-card p-4 shadow-sm">
         <div className="flex items-center justify-between mb-2">
           <span className="text-xs font-bold text-primary uppercase tracking-wide">{t('common.sponsored')}</span>
-          <span className="text-[10px] text-muted-foreground">{t('common.ad')}</span>
+          <span className="text-xs text-muted-foreground">{t('common.ad')}</span>
         </div>
         <div className="rounded-xl bg-primary p-3 mb-3 shadow-md shadow-primary/20">
           <p className="text-white font-bold text-sm">Nodbusiness Pro</p>
@@ -118,7 +119,7 @@ function RightPanel({ user }: { user: { full_name?: string; email?: string; role
             </div>
             <div>
               <p className="text-white font-bold text-sm leading-tight">{t('common.showroomStudio')}</p>
-              <p className="text-white text-[10px]">{t('shell.studioTagline')}</p>
+              <p className="text-white text-xs">{t('shell.studioTagline')}</p>
             </div>
           </div>
         </div>
@@ -136,7 +137,7 @@ function RightPanel({ user }: { user: { full_name?: string; email?: string; role
                 <div className="bg-white/50 rounded-sm" />
                 <div className="bg-white/50 rounded-sm" />
               </div>
-              <p className="text-[8px] font-semibold text-center text-muted-foreground mt-0.5">{tpl.label}</p>
+              <p className="text-xs font-semibold text-center text-muted-foreground mt-0.5">{tpl.label}</p>
             </div>
           ))}
         </div>
@@ -165,7 +166,7 @@ function RightPanel({ user }: { user: { full_name?: string; email?: string; role
             <Link key={tag} href={`/hashtag/${tag.slice(1)}`} className="flex items-center justify-between hover:bg-secondary px-2 py-1.5 rounded-lg transition-all group">
               <div>
                 <p className="text-xs font-semibold group-hover:text-primary transition-colors">{tag}</p>
-                <p className="text-[10px] text-muted-foreground">{t('shell.posts', { count: post_count })}</p>
+                <p className="text-xs text-muted-foreground">{t('shell.posts', { count: post_count })}</p>
               </div>
               <Flame className="w-3.5 h-3.5 text-primary opacity-0 group-hover:opacity-100 transition-opacity" />
             </Link>
@@ -180,10 +181,10 @@ function RightPanel({ user }: { user: { full_name?: string; email?: string; role
 
       {/* Footer links */}
       <div className="px-2">
-        <p className="text-[10px] text-muted-foreground leading-relaxed">
+        <p className="text-xs text-muted-foreground leading-relaxed">
           {t('shell.footerLinks')}
         </p>
-        <p className="text-[10px] text-muted-foreground mt-1">{t('shell.rights', { year: 2026 })}</p>
+        <p className="text-xs text-muted-foreground mt-1">{t('shell.rights', { year: 2026 })}</p>
       </div>
     </>
   );
@@ -203,7 +204,7 @@ function ViewTogglePill({
       <button
         onClick={() => onChange('personal')}
         aria-pressed={value === 'personal'}
-        className="tap-target flex-1 flex min-h-7 items-center justify-center gap-1 px-2 py-1 rounded-full text-[10px] font-semibold transition-all"
+        className="tap-target flex-1 flex min-h-7 items-center justify-center gap-1 px-2 py-1 rounded-full text-xs font-semibold transition-all"
         style={value === 'personal'
           ? { background: IDENTITY.personal.css, color: 'white' }
           : {}}
@@ -214,7 +215,7 @@ function ViewTogglePill({
       <button
         onClick={() => onChange('business')}
         aria-pressed={value === 'business'}
-        className="tap-target flex-1 flex min-h-7 items-center justify-center gap-1 px-2 py-1 rounded-full text-[10px] font-semibold transition-all"
+        className="tap-target flex-1 flex min-h-7 items-center justify-center gap-1 px-2 py-1 rounded-full text-xs font-semibold transition-all"
         style={value === 'business'
           ? { background: IDENTITY.business.css, color: 'white' }
           : {}}
@@ -279,6 +280,17 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
   const [loggingOut, setLoggingOut] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [drawerSettingsOpen, setDrawerSettingsOpen] = useState(false);
+  // The phone drawer is a modal dialog: focus goes in, stays in and comes back (audit NB-332).
+  const drawerRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(drawerRef, drawerOpen);
+  // It is phone-only: close it when the window grows past the phone layout, or focus would stay in a hidden panel.
+  useEffect(() => {
+    if (!drawerOpen || typeof window.matchMedia !== 'function') return;
+    const wide = window.matchMedia('(min-width: 768px)');
+    const onChange = () => { if (wide.matches) setDrawerOpen(false); };
+    wide.addEventListener?.('change', onChange);
+    return () => wide.removeEventListener?.('change', onChange);
+  }, [drawerOpen]);
   const [, setHomeTabsOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [userProfile, setUserProfile] = useState<{ avatar_url?: string; cover_url?: string; location?: string } | null>(null);
@@ -482,7 +494,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
       <Icon className="w-4 h-4 shrink-0" />
       {!sidebarCollapsed && <span className="truncate">{label}</span>}
       {!sidebarCollapsed && badge ? (
-        <span className="ml-auto w-5 h-5 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center shrink-0">
+        <span className="ml-auto w-5 h-5 bg-destructive text-white text-xs font-bold rounded-full flex items-center justify-center shrink-0">
           {badge > 9 ? "9+" : badge}
         </span>
       ) : null}
@@ -601,19 +613,19 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
               <>
                 <Link href="/cart" className="relative p-2 rounded-full hover:bg-secondary transition-colors" aria-label={countLabel(tr('common.cart'), cart.count, tr('shell.items'))}>
                   <ShoppingCart className="w-5 h-5 text-muted-foreground" />
-                  {cart.count > 0 && <span className="absolute top-0.5 right-0.5 w-4 h-4 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center">{badgeText(cart.count)}</span>}
+                  {cart.count > 0 && <span className="absolute top-0.5 right-0.5 w-4 h-4 bg-destructive text-white text-xs font-bold rounded-full flex items-center justify-center">{badgeText(cart.count)}</span>}
                 </Link>
                 {/* navigation_v2: Messages moves to the sidebar / More (its unread count shows on More). */}
                 {!navV2 && (
                 <Link href="/messages" className="relative p-2 rounded-full hover:bg-secondary transition-colors md:hidden"
                   aria-label={countLabel(tr('nav.messages'), messagesBadge.chats, tr('shell.unread'))}>
                   <MessageCircle className="w-5 h-5 text-muted-foreground" />
-                  {messagesBadge.chats > 0 && <span className="absolute top-0.5 right-0.5 w-4 h-4 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center">{badgeText(messagesBadge.chats)}</span>}
+                  {messagesBadge.chats > 0 && <span className="absolute top-0.5 right-0.5 w-4 h-4 bg-destructive text-white text-xs font-bold rounded-full flex items-center justify-center">{badgeText(messagesBadge.chats)}</span>}
                 </Link>
                 )}
                 <Link href="/notifications" className="relative p-2 rounded-full hover:bg-secondary transition-colors" aria-label={countLabel(tr('nav.notifications'), unreadCount, tr('shell.unread'))}>
                   <Bell className="w-5 h-5 text-muted-foreground" />
-                  {unreadCount > 0 && <span className="absolute top-0.5 right-0.5 w-4 h-4 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center">{badgeText(unreadCount)}</span>}
+                  {unreadCount > 0 && <span className="absolute top-0.5 right-0.5 w-4 h-4 bg-destructive text-white text-xs font-bold rounded-full flex items-center justify-center">{badgeText(unreadCount)}</span>}
                 </Link>
                 <Link href="/bookmarks" className="p-2 rounded-full hover:bg-secondary transition-colors flex items-center justify-center" aria-label={tr('nav.bookmarks')}>
                   <Bookmark className="w-5 h-5 text-muted-foreground" />
@@ -681,9 +693,9 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
               <div className="pt-7 pb-2 px-4 border-b border-border/40">
                 <div className="flex min-w-0 items-center gap-1.5">
                   <p className="text-xs font-bold truncate text-foreground leading-tight">{displayName}</p>
-                  {isDemoSession && <span className="shrink-0 rounded-full bg-primary-subtle px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-primary-subtle-foreground">{tr('shell.demo')}</span>}
+                  {isDemoSession && <span className="shrink-0 rounded-full bg-primary-subtle px-1.5 py-0.5 text-xs font-bold uppercase tracking-wide text-primary-subtle-foreground">{tr('shell.demo')}</span>}
                 </div>
-                <p className="text-[10px] text-muted-foreground truncate">{hasSignedInUser ? (isDemoSession ? tr('shell.practiceSession') : userEmail) : authPending ? '\u00a0' : tr('shell.readOnlyGuest')}</p>
+                <p className="text-xs text-muted-foreground truncate">{hasSignedInUser ? (isDemoSession ? tr('shell.practiceSession') : userEmail) : authPending ? '\u00a0' : tr('shell.readOnlyGuest')}</p>
               </div>
             </div>
           )}
@@ -792,7 +804,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                 className="w-full flex min-h-9 items-center justify-between px-3 py-1 group"
                 aria-expanded={discoverOpen}
               >
-                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider group-hover:text-foreground transition-colors">{tr('common.discover')}</p>
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider group-hover:text-foreground transition-colors">{tr('common.discover')}</p>
                 <ChevronDown className={`w-3 h-3 text-muted-foreground transition-transform duration-200 ${discoverOpen ? 'rotate-0' : '-rotate-90'}`} />
               </button>
             )}
@@ -803,7 +815,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
             {showGuestUi && !sidebarCollapsed && (
               <div className="mx-1 my-3 rounded-2xl border border-primary/30 bg-primary-subtle p-3">
                 <p className="text-xs font-bold text-foreground">{tr('shell.browsingAsAGuest')}</p>
-                <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">{tr('shell.guestHint')}</p>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{tr('shell.guestHint')}</p>
                 <div className="mt-3 flex gap-2">
                   <Link href={`/login?return=${encodeURIComponent(pathname)}`} className="flex-1 rounded-lg border border-border bg-background px-2 py-2 text-center text-xs font-semibold text-foreground hover:bg-secondary">{tr('shell.signIn')}</Link>
                   <Link href="/register" className="flex-1 rounded-lg bg-primary px-2 py-2 text-center text-xs font-semibold text-primary-foreground hover:bg-primary-hover">{tr('shell.joinFree')}</Link>
@@ -819,7 +831,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                 className="w-full flex min-h-9 items-center justify-between px-3 py-1 group"
                 aria-expanded={accountOpen}
               >
-                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider group-hover:text-foreground transition-colors">{tr('common.myAccount')}</p>
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider group-hover:text-foreground transition-colors">{tr('common.myAccount')}</p>
                 <ChevronDown className={`w-3 h-3 text-muted-foreground transition-transform duration-200 ${accountOpen ? 'rotate-0' : '-rotate-90'}`} />
               </button>
             )}
@@ -845,7 +857,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                   }}
                 >
                   <div className="px-3 pt-3 pb-1">
-                    <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-2">{tr('nav.settings')}</p>
+                    <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">{tr('nav.settings')}</p>
                   </div>
 
                   {/* Language */}
@@ -926,6 +938,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                 onClick={() => setSettingsOpen(v => !v)}
                 title={sidebarCollapsed ? tr('nav.settings') : undefined}
                 aria-label={tr('nav.settings')}
+                aria-expanded={settingsOpen}
                 className={`relative flex items-center rounded-xl transition-colors font-medium group
                   ${settingsOpen ? 'bg-secondary text-foreground' : 'text-muted-foreground hover:bg-secondary hover:text-foreground'}
                   ${sidebarCollapsed ? 'justify-center gap-2.5 px-0 py-2.5 flex-1 w-full text-sm' : !hasSignedInUser ? 'min-w-0 justify-center gap-1 px-1.5 py-2 flex-1 text-xs whitespace-nowrap' : 'gap-2.5 px-3 py-2 flex-1 text-sm'}`}
@@ -934,7 +947,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                 {!sidebarCollapsed && <span className={!hasSignedInUser ? 'whitespace-nowrap' : undefined}>{tr('nav.settings')}</span>}
                 {sidebarCollapsed && (
                   <span className="absolute left-full ml-2 px-2 py-1 rounded-lg bg-foreground text-background text-xs font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-lg">
-                    Settings
+                    {tr('nav.settings')}
                   </span>
                 )}
               </button>
@@ -1002,7 +1015,8 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                 onClick={() => setDrawerOpen(false)}
               />
               {/* Panel — full height, same width as screen minus a handle strip */}
-              <div className="fixed inset-y-0 left-0 z-drawer md:hidden bg-white dark:bg-card w-[84vw] max-w-sm flex flex-col shadow-2xl">
+              <div ref={drawerRef} role="dialog" aria-modal="true" aria-label={tr('nav.more')} tabIndex={-1}
+                className="outline-none fixed inset-y-0 left-0 z-drawer md:hidden bg-white dark:bg-card w-[84vw] max-w-sm flex flex-col shadow-2xl">
 
                 {/* ── Cover photo + avatar inside it — full width, no side padding ── */}
                 <div className="relative h-40 shrink-0 bg-primary">
@@ -1039,9 +1053,9 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                   <div className="absolute bottom-3 left-24 right-3 min-w-0">
                     <div className="flex min-w-0 items-center gap-1.5">
                       <p className="text-sm font-bold text-white truncate leading-tight drop-shadow-sm">{displayName}</p>
-                      {isDemoSession && <span className="shrink-0 rounded-full bg-primary/20 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white">{tr('shell.demo')}</span>}
+                      {isDemoSession && <span className="shrink-0 rounded-full bg-primary/20 px-1.5 py-0.5 text-xs font-bold uppercase tracking-wide text-white">{tr('shell.demo')}</span>}
                     </div>
-                    <p className="text-[11px] text-white truncate drop-shadow-sm">{isDemoSession ? tr('shell.practiceSession') : userEmail}</p>
+                    <p className="text-xs text-white truncate drop-shadow-sm">{isDemoSession ? tr('shell.practiceSession') : userEmail}</p>
                   </div>
                 </div>
 
@@ -1054,7 +1068,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                       <Link href={path} onClick={() => setDrawerOpen(false)} aria-current={isActive(path) ? 'page' : undefined}
                         className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all text-sm font-medium ${isActive(path) ? 'bg-primary/10 text-primary relative font-semibold before:absolute before:start-0 before:top-1.5 before:bottom-1.5 before:w-1 before:rounded-full before:bg-primary' : 'text-muted-foreground dark:text-muted-foreground hover:bg-secondary dark:hover:bg-secondary hover:text-foreground dark:hover:text-foreground'}`}>
                         <Icon className="w-4 h-4 shrink-0" /><span className="flex-1">{label}</span>
-                        {badge ? <span className="w-5 h-5 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center shrink-0">{badge > 9 ? '9+' : badge}</span> : null}
+                        {badge ? <span className="w-5 h-5 bg-destructive text-white text-xs font-bold rounded-full flex items-center justify-center shrink-0">{badge > 9 ? '9+' : badge}</span> : null}
                       </Link>
                       {/* Personal | Business pill — under Home in drawer */}
                       {!navV2 && path === '/feed' && isAuthenticated && isActive('/feed') && (
@@ -1100,7 +1114,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                     onClick={() => setDiscoverOpen(v => !v)}
                     className="w-full flex min-h-9 items-center justify-between px-3 py-1 group"
                   >
-                    <p className="text-[10px] font-bold text-muted-foreground dark:text-muted-foreground uppercase tracking-wider group-hover:text-foreground transition-colors">{tr('common.discover')}</p>
+                    <p className="text-xs font-bold text-muted-foreground dark:text-muted-foreground uppercase tracking-wider group-hover:text-foreground transition-colors">{tr('common.discover')}</p>
                     <ChevronDown className={`w-3 h-3 text-muted-foreground transition-transform duration-200 ${discoverOpen ? 'rotate-0' : '-rotate-90'}`} />
                   </button>
                   {discoverOpen && extraNavItems.map(({ path, icon: Icon, label }) => (
@@ -1116,7 +1130,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                     onClick={() => setAccountOpen(v => !v)}
                     className="w-full flex min-h-9 items-center justify-between px-3 py-1 group"
                   >
-                    <p className="text-[10px] font-bold text-muted-foreground dark:text-muted-foreground uppercase tracking-wider group-hover:text-foreground transition-colors">{tr('common.myAccount')}</p>
+                    <p className="text-xs font-bold text-muted-foreground dark:text-muted-foreground uppercase tracking-wider group-hover:text-foreground transition-colors">{tr('common.myAccount')}</p>
                     <ChevronDown className={`w-3 h-3 text-muted-foreground transition-transform duration-200 ${accountOpen ? 'rotate-0' : '-rotate-90'}`} />
                   </button>
                   {accountOpen && accountItems.map(({ path, icon: Icon, label, badge }) => (
@@ -1124,13 +1138,13 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                       className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all text-sm font-medium ${isActive(path) ? 'bg-primary/10 text-primary relative font-semibold before:absolute before:start-0 before:top-1.5 before:bottom-1.5 before:w-1 before:rounded-full before:bg-primary' : 'text-muted-foreground dark:text-muted-foreground hover:bg-secondary dark:hover:bg-secondary hover:text-foreground dark:hover:text-foreground'}`}>
                       <Icon className="w-4 h-4 shrink-0" />
                       <span className="flex-1">{label}</span>
-                      {badge && <span className="w-5 h-5 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center shrink-0">{badge > 9 ? '9+' : badge}</span>}
+                      {badge && <span className="w-5 h-5 bg-destructive text-white text-xs font-bold rounded-full flex items-center justify-center shrink-0">{badge > 9 ? '9+' : badge}</span>}
                     </Link>
                   ))}
                   </> : authPending ? null : (
                     <div className="my-3 rounded-2xl border border-primary/30 bg-primary-subtle p-3">
                       <p className="text-xs font-bold text-foreground">{tr('shell.browsingAsAGuest')}</p>
-                      <p className="mt-1 text-[11px] text-muted-foreground">{tr('shell.guestHint')}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">{tr('shell.guestHint')}</p>
                       <div className="mt-3 flex gap-2">
                         <Link href={`/login?return=${encodeURIComponent(pathname)}`} onClick={() => setDrawerOpen(false)} className="flex-1 rounded-lg border border-border bg-background px-2 py-2 text-center text-xs font-semibold">{tr('shell.signIn')}</Link>
                         <Link href="/register" onClick={() => setDrawerOpen(false)} className="flex-1 rounded-lg bg-primary px-2 py-2 text-center text-xs font-semibold text-primary-foreground">{tr('shell.joinFree')}</Link>
@@ -1159,7 +1173,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                         style={{ backgroundColor: 'hsl(var(--card))', isolation: 'isolate' }}
                       >
                         <div className="px-3 pt-3 pb-1">
-                          <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">{tr('nav.settings')}</p>
+                          <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">{tr('nav.settings')}</p>
                         </div>
 
                         {/* Language */}
@@ -1218,6 +1232,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
 
                   {!navV2 && <button
                     onClick={() => setDrawerSettingsOpen(v => !v)}
+                    aria-expanded={drawerSettingsOpen}
                     className={`flex-1 flex items-center gap-2 px-3 py-2.5 rounded-xl transition-colors text-sm font-medium ${drawerSettingsOpen ? 'bg-secondary text-foreground' : 'text-muted-foreground dark:text-muted-foreground hover:bg-secondary dark:hover:bg-secondary hover:text-foreground dark:hover:text-foreground'}`}>
                     <Settings className="w-4 h-4 shrink-0" /><span>{tr('nav.settings')}</span>
                   </button>}
@@ -1250,9 +1265,9 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
               >
                 <Menu className="w-5 h-5" />
                 {navV2 && messagesBadge.chats > 0 && (
-                  <span aria-hidden className="absolute top-0 right-1/2 translate-x-4 min-w-4 h-4 px-1 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center">{badgeText(messagesBadge.chats)}</span>
+                  <span aria-hidden className="absolute top-0 right-1/2 translate-x-4 min-w-4 h-4 px-1 bg-destructive text-white text-xs font-bold rounded-full flex items-center justify-center">{badgeText(messagesBadge.chats)}</span>
                 )}
-                <span className="text-[10px] font-medium">{tr('nav.more')}</span>
+                <span className="text-xs font-medium">{tr('nav.more')}</span>
               </button>
 
               {/* 2 — Businesses: browse the business directory */}
@@ -1263,7 +1278,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                 className={`flex flex-col items-center gap-0.5 flex-1 py-1 rounded-xl transition-all ${isActive('/businesses') ? 'text-primary' : 'text-muted-foreground'}`}
               >
                 <Store className={`w-5 h-5 ${isActive('/businesses') ? 'stroke-[2.5]' : ''}`} />
-                <span className="text-[10px] font-medium">{tr('nav.businesses')}</span>
+                <span className="text-xs font-medium">{tr('nav.businesses')}</span>
               </Link>
 
               {/* 3 — Friends: social connections */}
@@ -1274,7 +1289,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                 className={`flex flex-col items-center gap-0.5 flex-1 py-1 rounded-xl transition-all ${isActive('/friends') ? 'text-primary' : 'text-muted-foreground'}`}
               >
                 <Users className={`w-5 h-5 ${isActive('/friends') ? 'stroke-[2.5]' : ''}`} />
-                <span className="text-[10px] font-medium">{tr('nav.friends')}</span>
+                <span className="text-xs font-medium">{tr('nav.friends')}</span>
               </Link>
 
               {navV2 ? (
@@ -1287,7 +1302,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                     className={`flex flex-col items-center gap-0.5 flex-1 py-1 rounded-xl transition-all ${isActive('/marketplace') ? 'text-primary' : 'text-muted-foreground'}`}
                   >
                     <ShoppingBag className={`w-5 h-5 ${isActive('/marketplace') ? 'stroke-[2.5]' : ''}`} />
-                    <span className="text-[10px] font-medium">{tr('nav.marketplace')}</span>
+                    <span className="text-xs font-medium">{tr('nav.marketplace')}</span>
                   </Link>
 
                   {/* 5 — Settings: opens the settings menu; the More drawer's footer keeps only Log out */}
@@ -1317,7 +1332,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                     }`}
                   >
                     <Newspaper className={`w-5 h-5 ${isActive('/feed') && homeFeedMode === 'personal' ? 'stroke-[2.5]' : ''}`} />
-                    <span className="text-[10px] font-medium">{tr('shell.socialFeed')}</span>
+                    <span className="text-xs font-medium">{tr('shell.socialFeed')}</span>
                   </button>
 
                   {/* 5 — Business-Feed: business/commerce feed (Briefcase icon) */}
@@ -1335,7 +1350,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                     }`}
                   >
                     <Briefcase className={`w-5 h-5 ${isActive('/feed') && homeFeedMode === 'business' ? 'stroke-[2.5]' : ''}`} />
-                    <span className="text-[10px] font-medium">{tr('shell.businessFeed')}</span>
+                    <span className="text-xs font-medium">{tr('shell.businessFeed')}</span>
                   </button>
                 </>
               )}

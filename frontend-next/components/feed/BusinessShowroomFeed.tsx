@@ -12,6 +12,7 @@ import {
   Home as HomeIcon, GraduationCap, LucideProps,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import DialogPanel from '@/components/ui/DialogPanel';
 import { useStartChat } from '@/lib/messaging';
 import { getCategoryByValue } from '@/lib/businessTemplates';
 import VerifiedBadge, { VerificationType } from '@/components/ui/VerifiedBadge';
@@ -252,10 +253,9 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
                     className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-6"
                     role="presentation" onClick={(e) => { if (e.target === e.currentTarget) setQrOpen(false); }}
                   >
-                    <div
-                      role="dialog"
-                      aria-modal="true"
-                      aria-label={t('businessFeed.qrDialog', { name: bizName })}
+                    <DialogPanel
+                      label={t('businessFeed.qrDialog', { name: bizName })}
+                      onClose={() => setQrOpen(false)}
                       className="relative bg-white rounded-3xl shadow-2xl p-6 max-w-xs w-full animate-in fade-in zoom-in-95 duration-200"
                     >
                       <button
@@ -304,7 +304,7 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
                       >
                         {t('businessFeed.visitProfile')}
                       </Link>
-                    </div>
+                    </DialogPanel>
                   </div>
                 </>
               )}
@@ -352,7 +352,7 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
                 unoptimized
               />
             ) : (
-              <span className="w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-bold text-white shrink-0"
+              <span className="w-4 h-4 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0"
                 style={{ backgroundColor: fillForWhiteText(color) }}>
                 {ownerName.charAt(0).toUpperCase()}
               </span>
@@ -366,7 +366,7 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
           </Link>
         )}
         {relationship && (
-          <span data-testid="biz-relationship" className={`ml-1 inline-flex h-4 items-center rounded-full px-1.5 text-[10px] font-bold leading-none ${relationship === 'friend' ? 'bg-brand-secondary-subtle text-brand-secondary-subtle-foreground' : 'bg-primary-subtle text-primary-subtle-foreground'}`}>
+          <span data-testid="biz-relationship" className={`ml-1 inline-flex h-4 items-center rounded-full px-1.5 text-xs font-bold leading-none ${relationship === 'friend' ? 'bg-brand-secondary-subtle text-brand-secondary-subtle-foreground' : 'bg-primary-subtle text-primary-subtle-foreground'}`}>
             {relationship === 'friend' ? t('feed.friend', 'Friend') : t('feed.following', 'Following')}
           </span>
         )}
@@ -902,7 +902,7 @@ export default function BusinessShowroomFeed({ profile, currentUser, businesses:
             <div className="flex gap-1.5 overflow-x-auto pb-1 pt-1 no-scrollbar">
               {allBusinesses.map(b => (
                 <button key={b.id} onClick={() => setSelectedBizId(b.id)}
-                  className={`text-[10px] font-medium whitespace-nowrap shrink-0 px-2 py-0.5 rounded-full transition-all ${
+                  className={`text-xs font-medium whitespace-nowrap shrink-0 px-2 py-0.5 rounded-full transition-all ${
                     b.id === selectedBizId ? 'text-white' : 'bg-secondary/50 text-muted-foreground hover:bg-secondary'
                   }`}
                   style={b.id === selectedBizId ? { backgroundColor: (b.business_theme_color as string | undefined) ?? '#2563EB' } : {}}>

@@ -39,7 +39,7 @@ export default function ContextCard({ content, mine }: { content: string; mine?:
           : <Icon className="h-5 w-5 text-muted-foreground" aria-hidden="true" />}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="flex items-center gap-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+        <p className="flex items-center gap-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
           <Icon className="h-3 w-3" aria-hidden="true" />{t(label)}{status}
         </p>
         <p className="truncate text-sm font-semibold text-foreground">{card.title}</p>

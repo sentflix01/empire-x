@@ -49,19 +49,19 @@ export default function PersonalProfile({ profile, user, isOwner, businesses }: 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <Link href="/business/create" className="bg-card rounded-xl border border-border/50 p-3 text-center hover:shadow-sm transition-shadow">
             <Store className="w-5 h-5 mx-auto text-primary mb-1" />
-            <p className="text-[10px] font-medium">{t('profile.addBusinessTile')}</p>
+            <p className="text-xs font-medium">{t('profile.addBusinessTile')}</p>
           </Link>
           <Link href="/products/create" className="bg-card rounded-xl border border-border/50 p-3 text-center hover:shadow-sm transition-shadow">
             <ShoppingBag className="w-5 h-5 mx-auto text-primary mb-1" />
-            <p className="text-[10px] font-medium">{t('profile.sellProduct')}</p>
+            <p className="text-xs font-medium">{t('profile.sellProduct')}</p>
           </Link>
           <Link href="/showroom/create" className="bg-card rounded-xl border border-border/50 p-3 text-center hover:shadow-sm transition-shadow">
             <BrandLogo className="w-5 h-5 mx-auto text-primary mb-1" />
-            <p className="text-[10px] font-medium">{t('profile.showroom')}</p>
+            <p className="text-xs font-medium">{t('profile.showroom')}</p>
           </Link>
           <Link href="/profile/edit" className="bg-card rounded-xl border border-border/50 p-3 text-center hover:shadow-sm transition-shadow">
             <Users className="w-5 h-5 mx-auto text-primary mb-1" />
-            <p className="text-[10px] font-medium">{t('profile.network')}</p>
+            <p className="text-xs font-medium">{t('profile.network')}</p>
           </Link>
         </div>
       )}

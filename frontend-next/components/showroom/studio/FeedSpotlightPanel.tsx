@@ -310,7 +310,7 @@ export default function FeedSpotlightPanel({
                   <span className="min-w-0 flex-1 text-sm font-medium">
                     {labelFor(type)}
                     {emptyChoices.has(type) && (
-                      <span className="block text-[11px] font-normal text-muted-foreground" data-testid={`spotlight-missing-${type}`}>
+                      <span className="block text-xs font-normal text-muted-foreground" data-testid={`spotlight-missing-${type}`}>
                         {t('studio.spotPanel.noContent')} {missing(type) ?? t('studio.spotPanel.addContent')}
                       </span>
                     )}
@@ -328,7 +328,7 @@ export default function FeedSpotlightPanel({
                   )}
                   {sectionIds.includes(type) && sectionIds.length > 1 && (
                     <span className="flex shrink-0 items-center gap-1">
-                      <span className="text-[11px] text-muted-foreground">{t('studio.spotPanel.tabN', { n: sectionIds.indexOf(type) + 1 })}</span>
+                      <span className="text-xs text-muted-foreground">{t('studio.spotPanel.tabN', { n: sectionIds.indexOf(type) + 1 })}</span>
                       <button type="button" onClick={(e) => { e.preventDefault(); move(type, -1); if (sectionIds.indexOf(type) <= 1) (e.currentTarget.nextElementSibling as HTMLElement | null)?.focus(); }} disabled={sectionIds.indexOf(type) === 0}
                         aria-label={t('studio.spotPanel.earlier', { name: labelFor(type) })} className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-secondary disabled:opacity-30">
                         <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />

@@ -57,7 +57,7 @@ export default function FeedPromoBanner({ isAuthenticated }: { isAuthenticated: 
           className="max-w-[250px] transition-opacity duration-200 motion-reduce:transition-none"
           style={{ opacity: level }}
         >
-          <div className="mb-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-white ring-1 ring-white/40">
+          <div className="mb-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-white ring-1 ring-white/40">
             <Sparkles className="h-3 w-3" aria-hidden="true" />
             {t('common.showroomStudio')}
           </div>

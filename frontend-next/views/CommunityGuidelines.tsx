@@ -1,9 +1,12 @@
+'use client';
 /**
  * Community Guidelines (audit NB-117). The rules for everything people post,
  * send and sell, how we enforce them and how to contest a decision.
  *
  * The source text is docs/trust-safety/COMMUNITY_STANDARDS.md; keep the two in
- * step and update POLICY_DATES.guidelines when either changes. Enforcement here
+ * step and update POLICY_DATES.guidelines when either changes. The words are in
+ * locales/en.json (`guidelines`), so they can be translated (audit NB-327); the
+ * English is the version that counts. Enforcement here
  * must match what the product does (backend/lib/moderation.ts: remove, warn,
  * suspend, each with a reason sent to the person; backend/lib/clef.ts: automatic
  * check of posts and messages). Appeals: backend/lib/appeals.ts, in the app
@@ -11,6 +14,7 @@
  */
 import React from 'react';
 import Link from 'next/link';
+import { Trans, useTranslation } from 'react-i18next';
 import { BookOpen } from 'lucide-react';
 import { APPEAL_REPLY_DAYS, APPEAL_WINDOW_DAYS, CONTACT_EMAIL, LEGAL_ADDRESS, LEGAL_NAME, POLICY_DATES, mailto } from '@/lib/legalIdentity';
 
@@ -33,88 +37,91 @@ function List({ items }: { items: React.ReactNode[] }) {
 
 /** The guidelines themselves; shown on /community-guidelines and in the Service Agreement tab. */
 export function CommunityGuidelinesContent() {
-  const appealLink = <a href={mailto('Appeal')} className="text-primary hover:underline">{CONTACT_EMAIL}</a>;
+  const { t } = useTranslation();
+  // The email address is filled in by <Trans>.
+  // eslint-disable-next-line jsx-a11y/anchor-has-content
+  const appealLink = <a href={mailto('Appeal')} className="text-primary hover:underline" />;
   return (
     <div className="overflow-hidden rounded-2xl border border-border/50 bg-card">
-      <Section id="cg-intro" title="1. Who these rules are for">
-        <p>These guidelines apply to everything on Nodbusiness: posts, comments, stories, messages, reviews, product and service listings, business profiles and business websites. They apply to everyone, in every language, together with the <Link href="/service-agreement?tab=terms" className="text-primary hover:underline">Terms of Service</Link> and the <Link href="/service-agreement?tab=seller" className="text-primary hover:underline">Seller Agreement</Link>. Ethiopian law applies too.</p>
+      <Section id="cg-intro" title={t('guidelines.intro.title')}>
+        <p><Trans i18nKey="guidelines.intro.p1" components={{ a: <Link href="/service-agreement?tab=terms" className="text-primary hover:underline" />, a2: <Link href="/service-agreement?tab=seller" className="text-primary hover:underline" /> }} /></p>
       </Section>
 
-      <Section id="cg-safe" title="2. Keep people safe">
+      <Section id="cg-safe" title={t('guidelines.safe.title')}>
         <List items={[
-          'No threats of violence, calls for violence, or praise for violent attacks.',
-          <>No content that sexualises anyone under 18, and no contact with a child for sexual purposes. We remove it, suspend the account and report it to the authorities.</>,
-          'No encouraging or explaining suicide or self-harm. Talking about mental health and recovery is welcome.',
+          t('guidelines.safe.l1'),
+          t('guidelines.safe.l2'),
+          t('guidelines.safe.l3'),
         ]} />
-        <p>If someone is in immediate danger, call your local emergency services first.</p>
+        <p>{t('guidelines.safe.p1')}</p>
       </Section>
 
-      <Section id="cg-respect" title="3. Respect people">
+      <Section id="cg-respect" title={t('guidelines.respect.title')}>
         <List items={[
-          'No hate speech: no attacks on people because of their ethnicity, nationality, religion, sex, gender, disability, illness or age.',
-          'No harassment or bullying: no repeated unwanted contact, insults aimed at a person, or sexual messages nobody asked for.',
-          'No sharing someone’s private information (phone number, home address, ID documents, private photos or private messages) to expose or harm them.',
-          'No intimate images of anyone without their consent, and no photos or videos that identify a private person against their wishes.',
-          'No groups or accounts that promote hatred, terrorism or violence.',
-        ]} />
-      </Section>
-
-      <Section id="cg-honest" title="4. Be honest">
-        <List items={[
-          'No pretending to be another person, business or organisation, and no fake accounts.',
-          'No false information that can cause real harm, such as fake cures, fake emergencies or false claims meant to stir up violence.',
-          'Reviews must describe a real experience. Do not review your own business, buy reviews, or organise attacks with bad reviews.',
-          'You may use AI to help you write, but not to fake reviews, fake businesses or real people.',
-        ]} />
-        <p>We do not remove posts just because they are controversial, unpopular or critical, including criticism of Nodbusiness.</p>
-      </Section>
-
-      <Section id="cg-trade" title="5. Buy and sell fairly">
-        <p>These must never be listed or sold:</p>
-        <List items={[
-          'Weapons, ammunition and explosives',
-          'Illegal drugs, and medicines that need a prescription or licence',
-          'Counterfeit or pirated goods, and stolen goods',
-          'Fake documents, such as IDs, certificates or licences',
-          'Protected wildlife and products made from it',
-          'Sexually explicit material',
-          'Investments, securities or financial advice that need a licence you do not have',
-          'People: no human trafficking, forced labour or sexual services',
-          'Anything else that is illegal in Ethiopia or where the buyer lives',
-        ]} />
-        <p>Listings must be accurate: real photos, the real price with no hidden charges, and honest stock and delivery times. No fake countdowns or fake &ldquo;limited stock&rdquo;, and no agreeing prices with other sellers.</p>
-        <p><strong>Nodbusiness never holds your money.</strong> Pay only to the payment accounts shown on the seller’s business page. Sellers: never mark an order paid before the money arrives, and never ask a buyer to pay an account that is not on your business page.</p>
-      </Section>
-
-      <Section id="cg-integrity" title="6. Keep Nodbusiness working">
-        <List items={[
-          'No spam: no mass unsolicited messages, repeated posts or fake likes, follows or views.',
-          'No scams, phishing links or harmful software.',
-          'No trying to get into other people’s accounts or our systems, and no bots or scraping without our written permission.',
-          'Apps and integrations that use Nodbusiness must follow these rules, and may use the data they get only for the purpose they told people about.',
-          'Post only photos, videos and text that you own or have permission to use.',
+          t('guidelines.respect.l1'),
+          t('guidelines.respect.l2'),
+          t('guidelines.respect.l3'),
+          t('guidelines.respect.l4'),
+          t('guidelines.respect.l5'),
         ]} />
       </Section>
 
-      <Section id="cg-enforce" title="7. How we enforce these rules">
+      <Section id="cg-honest" title={t('guidelines.honest.title')}>
         <List items={[
-          'Posts and messages are checked automatically when you send them. Obvious spam or rule-breaking text can be blocked before it is posted, and doubtful content is sent to our team.',
-          'Anyone can report a post, comment, message or person with the Report button. People on our team, not a machine, review every report.',
-          'Depending on how serious it is and what happened before, we may remove the content, warn you, or suspend your account. A suspended account cannot sign in.',
-          'When we act, we send you a notification that says what we did and why. If you reported something, we tell you the outcome. We never tell anyone who reported them.',
-          'We report child sexual abuse material and credible threats to life to the authorities.',
-          'Reporting people falsely to harm them also breaks these rules.',
+          t('guidelines.honest.l1'),
+          t('guidelines.honest.l2'),
+          t('guidelines.honest.l3'),
+          t('guidelines.honest.l4'),
+        ]} />
+        <p>{t('guidelines.honest.p1')}</p>
+      </Section>
+
+      <Section id="cg-trade" title={t('guidelines.trade.title')}>
+        <p>{t('guidelines.trade.p1')}</p>
+        <List items={[
+          t('guidelines.trade.l1'),
+          t('guidelines.trade.l2'),
+          t('guidelines.trade.l3'),
+          t('guidelines.trade.l4'),
+          t('guidelines.trade.l5'),
+          t('guidelines.trade.l6'),
+          t('guidelines.trade.l7'),
+          t('guidelines.trade.l8'),
+          t('guidelines.trade.l9'),
+        ]} />
+        <p>{t('guidelines.trade.p2')}</p>
+        <p><Trans i18nKey="guidelines.trade.p3" components={{ b: <strong /> }} /></p>
+      </Section>
+
+      <Section id="cg-integrity" title={t('guidelines.integrity.title')}>
+        <List items={[
+          t('guidelines.integrity.l1'),
+          t('guidelines.integrity.l2'),
+          t('guidelines.integrity.l3'),
+          t('guidelines.integrity.l4'),
+          t('guidelines.integrity.l5'),
         ]} />
       </Section>
 
-      <Section id="cg-appeal" title="8. If you think we got it wrong">
-        <p>You can appeal each decision once, within {APPEAL_WINDOW_DAYS} days of it. If you can sign in, open <Link href="/account/standing" className="text-primary hover:underline">Privacy &amp; Security → Account standing</Link>, choose the decision and tell us why you think it was wrong; the notification about the decision links there too.</p>
-        <p>If your account is suspended, go to the <Link href="/appeal" className="text-primary hover:underline">appeal page</Link>, enter the email address of your account, and type the code we email you. You can then see the decisions about your account and appeal them without signing in.</p>
-        <p>Someone other than the person who made the decision reviews your appeal whenever our team has another reviewer (always for child-safety decisions). We aim to reply within {APPEAL_REPLY_DAYS} days. If we got it wrong, we restore the content, lift the suspension or withdraw the warning, and we tell you the outcome either way. If you cannot use the appeal page, email {appealLink} with the subject “Appeal”. This does not affect your right to go to court or to a regulator.</p>
+      <Section id="cg-enforce" title={t('guidelines.enforce.title')}>
+        <List items={[
+          t('guidelines.enforce.l1'),
+          t('guidelines.enforce.l2'),
+          t('guidelines.enforce.l3'),
+          t('guidelines.enforce.l4'),
+          t('guidelines.enforce.l5'),
+          t('guidelines.enforce.l6'),
+        ]} />
       </Section>
 
-      <Section id="cg-report" title="9. Report a problem">
-        <p>Use the Report button on the post, comment, message or profile. You can also email {CONTACT_EMAIL}; for anything involving a child’s safety, put “URGENT child safety” in the subject.</p>
+      <Section id="cg-appeal" title={t('guidelines.appeal.title')}>
+        <p><Trans i18nKey="guidelines.appeal.p1" values={{ days: APPEAL_WINDOW_DAYS }} components={{ a: <Link href="/account/standing" className="text-primary hover:underline" /> }} /></p>
+        <p><Trans i18nKey="guidelines.appeal.p2" components={{ a: <Link href="/appeal" className="text-primary hover:underline" /> }} /></p>
+        <p><Trans i18nKey="guidelines.appeal.p3" values={{ reply: APPEAL_REPLY_DAYS, email: CONTACT_EMAIL }} components={{ mail: appealLink }} /></p>
+      </Section>
+
+      <Section id="cg-report" title={t('guidelines.report.title')}>
+        <p>{t('guidelines.report.p1', { email: CONTACT_EMAIL })}</p>
       </Section>
     </div>
   );
@@ -122,6 +129,7 @@ export function CommunityGuidelinesContent() {
 
 /** Standalone page: /community-guidelines. */
 export default function CommunityGuidelinesPage() {
+  const { t } = useTranslation();
   return (
     <div className="mx-auto max-w-lg space-y-4 px-4 pb-10 pt-4">
       <div className="rounded-2xl bg-inverse p-5 text-white">
@@ -130,14 +138,14 @@ export default function CommunityGuidelinesPage() {
             <BookOpen className="h-5 w-5 text-white" aria-hidden="true" />
           </div>
           <div>
-            <h1 className="text-lg font-bold leading-tight">Community Guidelines</h1>
-            <p className="text-xs text-white/70">{LEGAL_NAME} · {LEGAL_ADDRESS} · Last updated {POLICY_DATES.guidelines}</p>
+            <h1 className="text-lg font-bold leading-tight">{t('guidelines.title')}</h1>
+            <p className="text-xs text-white/70">{LEGAL_NAME} · {LEGAL_ADDRESS} · {t('guidelines.updated', { date: POLICY_DATES.guidelines })}</p>
           </div>
         </div>
       </div>
       <CommunityGuidelinesContent />
       <p className="text-center text-xs text-muted-foreground">
-        Other policies: <Link href="/service-agreement" className="text-primary hover:underline">Service Agreement</Link>
+        <Trans i18nKey="guidelines.other" components={{ a: <Link href="/service-agreement" className="text-primary hover:underline" /> }} />
       </p>
     </div>
   );

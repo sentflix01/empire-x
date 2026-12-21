@@ -57,7 +57,7 @@ export default function PhoneSettingsMenu({
           className={`flex flex-1 flex-col items-center gap-0.5 rounded-xl py-1 transition-all ${highlighted ? 'text-primary' : 'text-muted-foreground'}`}
         >
           <Settings className={`h-5 w-5 ${highlighted ? 'stroke-[2.5]' : ''}`} />
-          <span className="text-[10px] font-medium">{t('nav.settings')}</span>
+          <span className="text-xs font-medium">{t('nav.settings')}</span>
         </button>
       </PopoverTrigger>
       <PopoverContent
@@ -69,7 +69,7 @@ export default function PhoneSettingsMenu({
         aria-modal="true"
         className="w-64 overflow-hidden rounded-2xl bg-card p-0 shadow-2xl"
       >
-        <p className="px-3 pb-1 pt-3 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{t('nav.settings')}</p>
+        <p className="px-3 pb-1 pt-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">{t('nav.settings')}</p>
 
         <button type="button" onClick={() => { close(); onLanguage(); }} className={`${ROW} justify-between`}>
           <span className="flex items-center gap-2.5"><Languages className="h-4 w-4 shrink-0" />{t('shell.language')}</span>

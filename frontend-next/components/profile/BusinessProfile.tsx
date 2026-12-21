@@ -263,7 +263,7 @@ export default function BusinessProfile({ profile, business, user, isOwner }: Bu
                 </div>
                 <div className="text-right">
                   <p className="text-sm font-bold text-primary">{formatAmount(o.total_price)} {o.currency}</p>
-                  <Badge variant="outline" className="text-[10px] mt-0.5">{o.status}</Badge>
+                  <Badge variant="outline" className="text-xs mt-0.5">{o.status}</Badge>
                 </div>
               </div>
             ))}

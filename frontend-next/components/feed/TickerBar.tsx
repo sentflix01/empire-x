@@ -142,7 +142,7 @@ export default function TickerBar({ text, type = 'auto' }: TickerBarProps) {
         {/* Type badge */}
         <div className={`shrink-0 flex items-center gap-1 px-3 py-1.5 ${cfg.badge}`}>
           <Icon className="w-3 h-3 text-white" />
-          <span className="text-[10px] font-bold text-white tracking-widest">{cfg.label}</span>
+          <span className="text-xs font-bold text-white tracking-widest">{cfg.label}</span>
         </div>
         {/* Scrolling text */}
         <div className="overflow-hidden flex-1 py-1.5 min-w-0">

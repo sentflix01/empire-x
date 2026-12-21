@@ -208,7 +208,7 @@ export function RoomCalendar({ room }: { room: RoomType }) {
         <p className="text-sm font-semibold" aria-live="polite">{monthLabel}</p>
         <button type="button" onClick={() => shift(1)} className="rounded-full p-2 hover:bg-secondary" aria-label="Next month"><ChevronRight className="w-4 h-4" /></button>
       </div>
-      <div className="grid grid-cols-7 gap-1 text-center text-[11px] text-muted-foreground" aria-hidden="true">
+      <div className="grid grid-cols-7 gap-1 text-center text-xs text-muted-foreground" aria-hidden="true">
         {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => <span key={d}>{d}</span>)}
       </div>
       <div className="grid grid-cols-7 gap-1">
@@ -228,7 +228,7 @@ export function RoomCalendar({ room }: { room: RoomType }) {
               aria-label={label} aria-pressed={blocked > 0} title={label}
               className={`h-12 rounded-lg text-xs leading-tight flex flex-col items-center justify-center ${tone} disabled:cursor-default`}>
               <span className="font-semibold">{Number(day.slice(8))}</span>
-              {n && !past && <span className="text-[10px]">{blocked > 0 ? 'closed' : `${n.free} free`}</span>}
+              {n && !past && <span className="text-xs">{blocked > 0 ? 'closed' : `${n.free} free`}</span>}
             </button>
           );
         })}

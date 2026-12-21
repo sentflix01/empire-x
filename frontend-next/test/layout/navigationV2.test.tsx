@@ -69,6 +69,20 @@ describe('navigation_v2 on', () => {
     expect(within(bar).queryByRole('button', { name: /Social Feed|Business Feed/ })).toBeNull();
   });
 
+  it('opens the phone menu as a named dialog and gives focus back on Escape (NB-332)', async () => {
+    render(<AppLayout><p>page</p></AppLayout>);
+    const more = within(screen.getByRole('navigation', { name: 'Mobile navigation' })).getByRole('button', { name: /^More/ });
+    more.focus();
+    fireEvent.click(more);
+    const drawer = await screen.findByRole('dialog', { name: 'More' });
+    expect(drawer).toHaveAttribute('aria-modal', 'true');
+    expect(more).toHaveAttribute('aria-expanded', 'true');
+    await waitFor(() => expect(drawer.contains(document.activeElement)).toBe(true));
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    await waitFor(() => expect(more).toHaveAttribute('aria-expanded', 'false'));
+    await waitFor(() => expect(document.activeElement).toBe(more));
+  });
+
   it("opens the settings menu from the bottom bar's Settings", async () => {
     render(<AppLayout><p>page</p></AppLayout>);
     const bar = screen.getByRole('navigation', { name: 'Mobile navigation' });

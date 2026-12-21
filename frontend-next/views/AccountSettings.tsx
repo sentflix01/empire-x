@@ -172,16 +172,16 @@ function AccountSettingsView() {
         <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1 mb-2">{t('account.info')}</p>
         <div className="bg-card rounded-2xl border border-border/50 divide-y divide-border/40">
           <div className="px-4 py-3.5">
-            <p className="text-[11px] font-medium text-muted-foreground mb-0.5">{t('checkout.email')}</p>
+            <p className="text-xs font-medium text-muted-foreground mb-0.5">{t('checkout.email')}</p>
             <p className="text-sm font-semibold">{userEmail || '—'}</p>
           </div>
           <div className="px-4 py-3.5">
-            <p className="text-[11px] font-medium text-muted-foreground mb-0.5">{t('account.displayName')}</p>
+            <p className="text-xs font-medium text-muted-foreground mb-0.5">{t('account.displayName')}</p>
             <p className="text-sm font-semibold">{profile?.display_name || displayName || '—'}</p>
           </div>
           {profile?.location && (
             <div className="px-4 py-3.5">
-              <p className="text-[11px] font-medium text-muted-foreground mb-0.5">{t('account.location')}</p>
+              <p className="text-xs font-medium text-muted-foreground mb-0.5">{t('account.location')}</p>
               <p className="text-sm font-semibold">{profile.location}</p>
             </div>
           )}
@@ -220,7 +220,7 @@ function AccountSettingsView() {
                 className="shrink-0 duration-200 data-[state=checked]:bg-primary data-[state=unchecked]:bg-secondary"
               />
             )}
-            {pushPerm === 'denied' && <span className="text-[10px] text-muted-foreground shrink-0">{t('account.blocked')}</span>}
+            {pushPerm === 'denied' && <span className="text-xs text-muted-foreground shrink-0">{t('account.blocked')}</span>}
           </div>
         </div>
       )}

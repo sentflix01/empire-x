@@ -149,10 +149,10 @@ function DeliveryTimeline({ orderId, isSeller }: { orderId: string; isSeller: bo
           const done = i <= latestIdx;
           return (
             <div key={step} className="relative flex flex-col items-center gap-1 z-10">
-              <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold transition-all ${done ? "bg-primary text-white" : "bg-border/40 text-muted-foreground"}`}>
+              <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition-all ${done ? "bg-primary text-white" : "bg-border/40 text-muted-foreground"}`}>
                 {done ? "✓" : i + 1}
               </div>
-              <span className="text-[9px] text-muted-foreground whitespace-nowrap hidden sm:block">{stepLabel(step)}</span>
+              <span className="text-xs text-muted-foreground whitespace-nowrap hidden sm:block">{stepLabel(step)}</span>
             </div>
           );
         })}
@@ -167,11 +167,11 @@ function DeliveryTimeline({ orderId, isSeller }: { orderId: string; isSeller: bo
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold">{stepLabel(u.status)}</span>
-                  <span className="text-[10px] text-muted-foreground shrink-0">{fromNow(u.created_at)}</span>
+                  <span className="text-xs text-muted-foreground shrink-0">{fromNow(u.created_at)}</span>
                 </div>
-                {u.note && <p className="text-[11px] text-muted-foreground">{u.note}</p>}
+                {u.note && <p className="text-xs text-muted-foreground">{u.note}</p>}
                 {u.location && (
-                  <p className="text-[11px] text-muted-foreground flex items-center gap-1">
+                  <p className="text-xs text-muted-foreground flex items-center gap-1">
                     <MapPin className="w-2.5 h-2.5" />{u.location}
                   </p>
                 )}
@@ -326,7 +326,7 @@ function ReturnBadge({ orderId, isSeller }: { orderId: string; isSeller: boolean
   };
 
   return (
-    <Badge variant="outline" className={`text-[10px] ${returnStatusColors[latest.status] ?? ""}`}>
+    <Badge variant="outline" className={`text-xs ${returnStatusColors[latest.status] ?? ""}`}>
       <RotateCcw className="w-2.5 h-2.5 mr-1" />
       {t('orders.returnBadge', { status: returnStatusColors[latest.status] ? t(`orders.returnStatus.${latest.status}`) : latest.status })}
     </Badge>
@@ -393,7 +393,7 @@ function SellerReturnActions({ orderId, onActioned }: { orderId: string; onActio
           {t('orders.reject')}
         </Button>
       </div>
-      <p className="mt-2 text-[10px] text-muted-foreground">{t('orders.approvalNote')}</p>
+      <p className="mt-2 text-xs text-muted-foreground">{t('orders.approvalNote')}</p>
     </div>
   );
 }

@@ -89,11 +89,11 @@ export default function Scorecard() {
           <div className="rounded-2xl border border-border/50 bg-card p-5 flex items-center gap-6 flex-wrap">
             <div className={`w-24 h-24 rounded-2xl border-2 flex flex-col items-center justify-center ${gradeColor(data.overall.grade)}`}>
               <span className="text-4xl font-bold font-mono">{data.overall.grade}</span>
-              <span className="text-[10px] font-mono">{data.overall.score}/100</span>
+              <span className="text-xs font-mono">{data.overall.score}/100</span>
             </div>
             <div className="flex-1 min-w-[220px]">
               <p className="text-sm font-semibold mb-2">Live signals</p>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px] font-mono">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-mono">
                 {[
                   ['API endpoints', data.liveSignals.endpoints],
                   ['Migrations', data.liveSignals.migrationsApplied ?? '—'],
@@ -103,13 +103,13 @@ export default function Scorecard() {
                   ['Redis', data.liveSignals.redisUp ? 'up' : 'down'],
                 ].map(([label, v]) => (
                   <div key={String(label)} className="rounded-lg bg-secondary/40 px-2.5 py-1.5 border border-border/30">
-                    <p className="text-[9px] uppercase text-muted-foreground">{label}</p>
+                    <p className="text-xs uppercase text-muted-foreground">{label}</p>
                     <p className="text-xs font-bold">{String(v)}</p>
                   </div>
                 ))}
               </div>
             </div>
-            <a href="/admin/devops" className="text-[11px] font-semibold text-brand-secondary hover:underline inline-flex items-center gap-1">
+            <a href="/admin/devops" className="text-xs font-semibold text-brand-secondary hover:underline inline-flex items-center gap-1">
               Open Dev Ops console <ExternalLink className="w-3 h-3" />
             </a>
           </div>
@@ -140,7 +140,7 @@ export default function Scorecard() {
                   {isOpen && (
                     <div className="border-t border-border/30 px-4 py-3 space-y-1.5 bg-secondary/10">
                       {d.checks.map((c) => (
-                        <div key={c.label} className="flex items-start gap-2 text-[11px]">
+                        <div key={c.label} className="flex items-start gap-2 text-xs">
                           <span className={`font-mono font-bold shrink-0 ${checkColor(c.status)}`}>{checkIcon(c.status)}</span>
                           <span className="font-medium shrink-0">{c.label}</span>
                           <span className="text-muted-foreground truncate">— {c.detail}</span>

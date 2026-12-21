@@ -264,10 +264,10 @@ export default function ExternalDataSourcePanel({
       {/* Header */}
       <div className="flex items-center justify-between px-3 py-2.5 border-b border-border/30 bg-primary-subtle/50">
         <div className="flex items-center gap-2">
-          <span className="text-[10px] font-bold text-primary uppercase tracking-wide">
+          <span className="text-xs font-bold text-primary uppercase tracking-wide">
             {t('studio.source.title')}
           </span>
-          <span className="text-[10px] text-muted-foreground">{sectionLabel}</span>
+          <span className="text-xs text-muted-foreground">{sectionLabel}</span>
         </div>
 
         {/* Enable / Disable toggle — only meaningful when source already exists */}
@@ -292,7 +292,7 @@ export default function ExternalDataSourcePanel({
         {/* Inline toggle for new (unsaved) sources */}
         {!isEditMode && (
           <label className="flex items-center gap-1.5 cursor-pointer">
-            <span className="text-[10px] text-muted-foreground">{t('studio.source.enableOnSave')}</span>
+            <span className="text-xs text-muted-foreground">{t('studio.source.enableOnSave')}</span>
             <button
               type="button"
               onClick={() => setIsEnabled(v => !v)}
@@ -316,7 +316,7 @@ export default function ExternalDataSourcePanel({
 
         {/* URL input */}
         <div>
-          <label className="text-[11px] font-semibold text-muted-foreground block mb-1">
+          <label className="text-xs font-semibold text-muted-foreground block mb-1">
             {t('studio.source.apiUrl')} <span className="text-destructive">*</span>
           </label>
           <input
@@ -329,13 +329,13 @@ export default function ExternalDataSourcePanel({
             }`}
           />
           {urlError && (
-            <p className="text-[10px] text-destructive mt-0.5">{urlError}</p>
+            <p className="text-xs text-destructive mt-0.5">{urlError}</p>
           )}
         </div>
 
         {/* Auth method */}
         <div>
-          <label className="text-[11px] font-semibold text-muted-foreground block mb-1">
+          <label className="text-xs font-semibold text-muted-foreground block mb-1">
             {t('studio.source.authMethod')}
           </label>
           <select
@@ -354,7 +354,7 @@ export default function ExternalDataSourcePanel({
         {/* Credential input — rendered only when auth method !== 'none' */}
         {needsCredential && (
           <div>
-            <label className="text-[11px] font-semibold text-muted-foreground block mb-1">
+            <label className="text-xs font-semibold text-muted-foreground block mb-1">
               {authMethod === 'bearer_token' ? t('studio.source.bearerToken') : t('studio.source.apiKey')}{' '}
               {isEditMode && (
                 <span className="font-normal text-muted-foreground/70">{t('studio.source.keepExisting')}</span>
@@ -376,7 +376,7 @@ export default function ExternalDataSourcePanel({
               }`}
             />
             {credentialError && (
-              <p className="text-[10px] text-destructive mt-0.5">{credentialError}</p>
+              <p className="text-xs text-destructive mt-0.5">{credentialError}</p>
             )}
           </div>
         )}
@@ -384,7 +384,7 @@ export default function ExternalDataSourcePanel({
         {/* Header name — only for api_key_header */}
         {authMethod === 'api_key_header' && (
           <div>
-            <label className="text-[11px] font-semibold text-muted-foreground block mb-1">
+            <label className="text-xs font-semibold text-muted-foreground block mb-1">
               {t('studio.source.headerName')}
             </label>
             <input
@@ -400,7 +400,7 @@ export default function ExternalDataSourcePanel({
         {/* Query param name — only for api_key_query */}
         {authMethod === 'api_key_query' && (
           <div>
-            <label className="text-[11px] font-semibold text-muted-foreground block mb-1">
+            <label className="text-xs font-semibold text-muted-foreground block mb-1">
               {t('studio.source.queryName')}
             </label>
             <input
@@ -415,7 +415,7 @@ export default function ExternalDataSourcePanel({
 
         {/* TTL */}
         <div>
-          <label className="text-[11px] font-semibold text-muted-foreground block mb-1">
+          <label className="text-xs font-semibold text-muted-foreground block mb-1">
             {t('studio.source.ttl')}
           </label>
           <input
@@ -429,9 +429,9 @@ export default function ExternalDataSourcePanel({
             }`}
           />
           {ttlError ? (
-            <p className="text-[10px] text-destructive mt-0.5">{ttlError}</p>
+            <p className="text-xs text-destructive mt-0.5">{ttlError}</p>
           ) : (
-            <p className="text-[10px] text-muted-foreground/60 mt-0.5">
+            <p className="text-xs text-muted-foreground/60 mt-0.5">
               {t('studio.source.ttlHint', { seconds: ttlMinutes * 60 })}
             </p>
           )}
@@ -439,7 +439,7 @@ export default function ExternalDataSourcePanel({
 
         {/* Server-side error */}
         {serverError && (
-          <div className="px-2.5 py-2 rounded-lg bg-destructive-subtle border border-destructive/30 text-[11px] text-destructive">
+          <div className="px-2.5 py-2 rounded-lg bg-destructive-subtle border border-destructive/30 text-xs text-destructive">
             {serverError}
           </div>
         )}
@@ -470,7 +470,7 @@ export default function ExternalDataSourcePanel({
         {/* Delete confirmation */}
         {showDeleteConfirm && (
           <div className="p-2.5 rounded-xl bg-destructive-subtle border border-destructive/30 space-y-2">
-            <p className="text-[11px] text-destructive font-medium">
+            <p className="text-xs text-destructive font-medium">
               {t('studio.source.deleteConfirm')}
             </p>
             <div className="flex gap-2">

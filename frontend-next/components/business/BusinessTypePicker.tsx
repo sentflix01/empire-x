@@ -204,7 +204,7 @@ export default function BusinessTypePicker({ value, onChange }: Props) {
                 </span>
                 <span className="min-w-0">
                   <span className="block text-xs font-semibold leading-tight">{cat.name}</span>
-                  <span className="block text-[11px] text-muted-foreground">{t('businessType.typeCount', { count })}</span>
+                  <span className="block text-xs text-muted-foreground">{t('businessType.typeCount', { count })}</span>
                 </span>
                 {checked && <Check className="absolute right-2 top-2 h-3.5 w-3.5 text-primary" aria-hidden />}
               </label>
