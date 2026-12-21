@@ -392,8 +392,10 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
     for (const key of ['business_id', 'showroom_id'] as const) {
       if (data[key] != null) {
         const table = key === 'business_id' ? 'businesses' : 'showrooms';
-        const { rows } = await pool.query(`SELECT id FROM ${table} WHERE id=$1 AND owner_id=$2`, [data[key], req.user!.id]);
-        if (!rows.length && !isAdminWithMfa(req.user)) { res.status(403).json({ error: `You cannot attach a product to this ${key === 'business_id' ? 'business' : 'showroom'}` }); return; }
+        const { rows } = await pool.query<{ owner_id: string }>(`SELECT owner_id FROM ${table} WHERE id=$1`, [data[key]]);
+        const mine = rows[0]?.owner_id === req.user!.id;
+        if (!mine && !isAdminWithMfa(req.user)) { res.status(403).json({ error: `You cannot attach a product to this ${key === 'business_id' ? 'business' : 'showroom'}` }); return; }
+        if (!mine) recordAdminOverride(req, rows[0]?.owner_id ?? null);
       }
     }
     // A product with no business or showroom belongs to the seller's only

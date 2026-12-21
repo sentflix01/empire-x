@@ -176,8 +176,9 @@ describe('admin overrides on businesses follow the admin two-factor rule (NB-574
     const res = await request(app('/api/businesses', businesses)).post(`/api/businesses/${BIZ}/payment-accounts`)
       .send({ method: 'bank', provider_name: 'CBE', account_name: 'Cafe', account_number: '1000123456789' });
     expect(res.status).toBe(201);
-    const [[, values]] = auditCalls();
-    expect(values[2]).toBe('payment_account.create');
+    // NB-056: the override itself is logged too, before the change.
+    expect(auditCalls().map(([, v]) => v[2])).toEqual(['admin.override', 'payment_account.create']);
+    const [, values] = auditCalls().find(([, v]) => v[2] === 'payment_account.create');
     const meta = JSON.parse(values[9]);
     expect(meta).toMatchObject({ business_id: BIZ, by_admin: true, account_number: '…6789' });
     expect(JSON.stringify(values)).not.toContain('1000123456789');

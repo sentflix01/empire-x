@@ -10,6 +10,8 @@ Business entity pages: create/manage business profiles linked to owners, busines
 
 ## 3. What does it do?
 
+**Admin audit (NB-056, 2026-12-21).** `loadOwnedBusiness` and `loadManagedBusiness` write an `admin.override` entry when an admin acts on someone else's business, alongside the change's own entry.
+
 **Payment accounts (audit NB-575, 2026-12-20).** `POST`, `PUT` and `DELETE /api/businesses/:id/payment-accounts…` need a live step-up token (`X-Step-Up-Token`, `lib/stepUp.ts`), else `403 STEP_UP_REQUIRED`. At most 20 changes an hour per person. Each change writes an audit entry with the number masked and emails the business owner the change with only the last four digits.
 
 

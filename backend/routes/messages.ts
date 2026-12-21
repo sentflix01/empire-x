@@ -81,7 +81,10 @@ async function loadForMember(req: Request, res: Response, id: string): Promise<{
   if (!conv) { apiError.notFound(res, 'Conversation not found'); return null; }
   const role = await memberRole(conv, req.user!.id);
   if (!role && !isAdmin(req)) { apiError.forbidden(res, 'You’re not in this conversation'); return null; }
-  return { conv, ids: await participantIds(conv), role };
+  const ids = await participantIds(conv);
+  // A site admin opening a chat they are not in leaves an admin.override entry (NB-056).
+  if (!role) recordAdminOverride(req, ids);
+  return { conv, ids, role };
 }
 
 /** Save a message, update the chat list, tell the room, notify the other members. */
@@ -893,7 +896,7 @@ router.delete('/conversations/:id', requireAuth, async (req: Request, res: Respo
     if (found.role !== 'admin' && !isAdmin(req)) { apiError.forbidden(res, 'Only group admins can delete the group'); return; }
     // Deleting the chat deletes every message in it; not while one is evidence (NB-550).
     if (await chatHasRetainedMessages(pool, found.conv.id)) { underReview(res, 'A message in this chat'); return; }
-    if (!found.role) recordAdminOverride(req, found.ids);
+    // loadForMember already wrote the admin.override entry for a site admin.
     await pool.query('DELETE FROM conversations WHERE id=$1', [found.conv.id]);
     emitMembersChanged(found.conv.id, found.ids);
     for (const id of found.ids) removeUserFromConversationRoom(id, found.conv.id);

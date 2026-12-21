@@ -1,5 +1,18 @@
 # Project Brain Changelog
 
+## 2026-12-21 — Audit trail for admin actions, security scans, coverage floors (audit Medium batch 17)
+
+- Every admin, moderation, flag and money state change writes an audit entry: business-review hide/show, the DevOps
+  board, and `admin.override` when an admin acts on another person's direct order, business, product or website
+  link, or opens a chat they are not in. A test scans the routes and fails on an admin change without one (NB-056).
+  The board now sets `resolved_at` on `done` and answers 400 to an unknown status.
+- New `security-scans.yml`: CodeQL for the code and the workflows, CycloneDX SBOMs, and a Grype scan of the backend
+  image that fails on a fixable high or critical vulnerability; weekly and on every change, free on this public
+  repository. Grype instead of Trivy, whose action tags were hijacked in March 2026. A test keeps every action pinned
+  to a commit SHA (NB-097).
+- Backend unit, backend DB and frontend tests run with coverage in CI and fail below floors 1 point under today's
+  coverage (NB-094).
+
 ## 2026-12-20 — Safe migrations and deploys (audit Medium batch 16)
 
 - Every migration connection has a 5 s lock timeout, so a migration waiting for a busy table fails instead of freezing

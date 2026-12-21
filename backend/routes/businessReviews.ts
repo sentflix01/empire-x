@@ -23,6 +23,7 @@ import { isUuid, uuidParams } from '../lib/uuidParams';
 import { OUTCOME_MESSAGE, isServiceOnly, mentionsOutcome, screenForDisplay } from '../lib/healthReviews';
 import { isAdminWithMfa } from '../lib/adminMfa';
 import { recordAdminOverride } from '../lib/adminOverride';
+import { auditLog } from '../lib/auditLogger';
 
 const router = Router({ mergeParams: true });
 // :businessId comes from the mount path, where router.param does not fire.
@@ -177,8 +178,17 @@ router.put('/:reviewId/status', requireAuth, requireAdmin, async (req: Request, 
   const status = (req.body as Record<string, unknown>)?.status;
   if (status !== 'visible' && status !== 'hidden') { res.status(422).json({ error: "status must be 'visible' or 'hidden'" }); return; }
   try {
+    const { rows: [before] } = await pool.query<{ status: string; reviewer_id: string }>(
+      'SELECT status, reviewer_id FROM business_reviews WHERE id = $1 AND business_id = $2', [reviewId, businessId]);
     const { rowCount } = await pool.query('UPDATE business_reviews SET status = $1, updated_at = NOW() WHERE id = $2 AND business_id = $3', [status, reviewId, businessId]);
     if (!rowCount) { res.status(404).json({ error: 'Review not found' }); return; }
+    await auditLog({
+      actor_id: req.user!.id, actor_email: req.user!.email ?? null,
+      action: status === 'hidden' ? 'business_review.hide' : 'business_review.show',
+      entity_type: 'business_review', entity_id: reviewId,
+      metadata: { business_id: businessId, reviewer_id: before?.reviewer_id ?? null, from: before?.status ?? null, to: status },
+      ip_address: req.ip ?? null, user_agent: req.get('user-agent') ?? null,
+    });
     res.json({ status, ...(await recalculate(pool, businessId)) });
   } catch {
     res.status(500).json({ error: 'Failed to update review' });

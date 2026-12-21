@@ -10,6 +10,8 @@ Chat REST layer backing Socket.IO: conversation lists, message history paginatio
 
 ## 3. What does it do?
 
+**Admin audit (NB-056, 2026-12-21).** A site admin opening or acting in a chat they are not a member of (`loadForMember`) writes one `admin.override` entry per request, with the chat's members as the owners.
+
 
 ### Endpoints (49)
 

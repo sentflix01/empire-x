@@ -332,8 +332,10 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
       else if (rows.length > 1 && requestedStatus === 'published') businessSelectionRequired = true;
     }
     if (businessId) {
-      const owned = await pool.query('SELECT id FROM businesses WHERE id=$1 AND owner_id=$2', [businessId, req.user!.id]);
-      if (!owned.rowCount && !isAdminWithMfa(req.user)) { res.status(403).json({ error: 'You can only link a website to your own Business profile.' }); return; }
+      const owned = await pool.query<{ owner_id: string }>('SELECT owner_id FROM businesses WHERE id=$1', [businessId]);
+      const mine = owned.rows[0]?.owner_id === req.user!.id;
+      if (!mine && !isAdminWithMfa(req.user)) { res.status(403).json({ error: 'You can only link a website to your own Business profile.' }); return; }
+      if (!mine) recordAdminOverride(req, owned.rows[0]?.owner_id ?? null);
     }
     const businessProfileRequired = requestedStatus === 'published' && !req.user!.is_demo && !businessId && !businessSelectionRequired;
     const requestedSections = input.sections;

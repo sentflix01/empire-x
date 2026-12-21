@@ -4,7 +4,7 @@
 > **Version:** 1.0
 > **Assessment Date:** August 2026
 > **Next Review:** February 2027
-> **Last updated:** 2026-12-09 — 2026-12-09: unregistered status-page address removed (NB-119)
+> **Last updated:** 2026-12-21 — 2026-12-21: Grype image scan and CodeQL replace the Trivy rows (NB-097); 2026-12-09: unregistered status-page address removed (NB-119)
 >
 > **Status: NOT ASSESSED.** No SAQ-A has been completed or signed. Status
 > lives in [LEGAL_COMPLIANCE_CHECKLIST.md](LEGAL_COMPLIANCE_CHECKLIST.md).
@@ -128,9 +128,9 @@ ORDER CREATED (order_id, amount, status, payment_method_type)
 
 | Sub-Req | Requirement | Implementation | Evidence |
 |---------|-------------|----------------|----------|
-| **5.1** | Anti-malware | EDR (Phase 2), container scanning | Trivy scans, CI/CD |
+| **5.1** | Anti-malware | EDR (Phase 2), container scanning | ~~Trivy scans~~ Grype image scan (`security-scans.yml`, 2026-12-21), CI/CD |
 | **5.2** | Update signatures | Automated (Dependabot, OS patches) | CI/CD logs |
-| **5.3** | Periodic scans | Trivy (CI), annual pen test | Scan reports |
+| **5.3** | Periodic scans | ~~Trivy (CI)~~ Grype weekly and per change (CI), annual pen test | Scan reports |
 
 ### Requirement 6: Develop secure systems
 
@@ -188,7 +188,7 @@ ORDER CREATED (order_id, amount, status, payment_method_type)
 | Sub-Req | Requirement | Implementation | Evidence |
 |---------|-------------|----------------|----------|
 | **11.1** | Wireless analysis | N/A | N/A |
-| **11.2** | Vulnerability scans | Trivy (CI), Dependabot, annual pen test | CI logs, pen test report |
+| **11.2** | Vulnerability scans | ~~Trivy (CI)~~ Grype and CodeQL (CI), Dependabot, annual pen test | CI logs, pen test report |
 | **11.3** | Penetration test | Annual (external), quarterly internal | Pen test report |
 | **11.4** | IDS/IPS | Cloudflare WAF, rate limiting | WAF rules, rate limit config |
 | **11.5** | File integrity | Git (code), immutable logs (audit) | Git, `audit_logs` |

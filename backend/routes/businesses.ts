@@ -123,6 +123,7 @@ function privacyFieldError(updates: Record<string, unknown>): string | null {
 }
 
 import { parseUuidList } from '../lib/uuidList';
+import { recordAdminOverride } from '../lib/adminOverride';
 
 const router = Router();
 
@@ -293,6 +294,7 @@ async function loadOwnedBusiness(req: Request, res: Response): Promise<{ owner_i
   );
   if (!biz) { res.status(404).json({ error: 'Business not found' }); return null; }
   if (biz.owner_id !== req.user!.id && !adminOverride(req)) { res.status(403).json({ error: 'Forbidden' }); return null; }
+  recordAdminOverride(req, biz.owner_id);
   return biz;
 }
 
@@ -394,6 +396,7 @@ async function loadManagedBusiness(req: Request, res: Response): Promise<Record<
   const biz = await getRecord<Record<string, unknown>>('businesses', req.params.id);
   if (!biz) { res.status(404).json({ error: 'Business not found' }); return null; }
   if (biz.owner_id !== req.user!.id && !adminOverride(req)) { res.status(403).json({ error: 'Forbidden' }); return null; }
+  recordAdminOverride(req, biz.owner_id);
   return biz;
 }
 

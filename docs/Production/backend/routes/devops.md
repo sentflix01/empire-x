@@ -10,6 +10,8 @@ Developer Operations hub: devops_items board CRUD (column-allowlisted), error_ev
 
 ## 3. What does it do?
 
+**Audit (NB-056, 2026-12-21).** Every board change writes `audit_logs`: `devops_item.create`/`update`/`delete`/`done`, `error_event.resolve`/`resolve_all`/`to_ticket`, `devops_versions.replace` and `devops_version.set`, including the copilot commands. `PUT /:id` answers 400 for an unknown `kind`, `severity` or `status` (it was a 500), and sets `resolved_at` when the status becomes `done` or `implemented` (it only did for `resolved`, which the table does not allow, so `resolved_at` stayed empty).
+
 The public `POST /errors/report` scrubs every text field and the context with `scrubText` before storing (audit NB-340, Dec 2026), because anyone can call it.
 
 

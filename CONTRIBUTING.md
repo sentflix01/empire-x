@@ -8,7 +8,9 @@ without breaking people's shops, chats, or wallets.
 1. Branch from `main` using `feat/`, `fix/`, `chore/`, `refactor/`, or `docs/` prefixes.
 2. Conventional Commits for every commit (`feat(wallet): …`).
 3. Before opening a PR: backend `npx jest --runInBand` and `npm run test:db` (against a local Postgres) green, frontend `npm run lint` +
-   `npx tsc --noEmit` + `npm run build` + `npm run check:css` green.
+   `npx tsc --noEmit` + `npm run build` + `npm run check:css` green. CI runs the test suites with coverage
+   (`npm run test:coverage`, `npm run test:db:coverage`, frontend `npm run test:coverage`) and fails below the
+   floors in `docs/infrastructure/CI_CD_PIPELINE.md`; run the same command when you change many tests.
 4. Small PRs. One concern each. Explain *why* in the description.
 5. Never commit secrets. `.env` stays local; use `.env.example` placeholders.
 

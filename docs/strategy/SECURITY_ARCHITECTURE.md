@@ -2,7 +2,7 @@
 
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
-> **Last Updated:** 2026-11-13
+> **Last Updated:** 2026-12-21
 
 ---
 
@@ -312,7 +312,7 @@ Tenant Request
 | **SCA** | `npm audit --audit-level=high` (CI gate) + GitHub Dependabot | Every CI run + Dependabot schedule |
 | **License Check** | Not in CI (target: `license-checker`) | — |
 | **Outdated** | `npm outdated` | Weekly |
-| **SBOM** | Not produced (target: CycloneDX) | — |
+| **SBOM** | ~~Not produced (target: CycloneDX)~~ CycloneDX SBOMs of the backend image and the frontend dependencies, per run (`security-scans.yml`, 2026-12-21) | — |
 | **Signed Commits** | GPG + GitHub vigilant mode | Always |
 
 ### 9.2 Container Security
@@ -324,13 +324,13 @@ Tenant Request
 | **Read-only FS** | Not set (Render does not expose it) |
 | **Dropped Capabilities** | Not configurable on Render |
 | **Seccomp** | Default profile |
-| **Image Scan** | Not in CI (target: Trivy) |
+| **Image Scan** | ~~Not in CI (target: Trivy)~~ Grype in `security-scans.yml` (2026-12-21); Trivy not used after its March 2026 compromise |
 
 ### 9.3 CI/CD Security
 
 | Gate | Tool |
 |------|------|
-| **SAST** | Not in CI (target: CodeQL) |
+| **SAST** | ~~Not in CI (target: CodeQL)~~ CodeQL in `security-scans.yml` (2026-12-21) |
 | **DAST** | Not run (no staging environment) |
 | **Secrets Scan** | gitleaks over new commits (CI) |
 | **Dependency Review** | Dependabot PR reviews |
@@ -398,7 +398,7 @@ ACTION ITEMS (Tickets + Owner + Due Date)
 
 | Test | Tool | Frequency |
 |------|------|-----------|
-| **SAST** | CodeQL (target, not in CI) | — |
+| **SAST** | CodeQL ~~(target, not in CI)~~ (in CI since 2026-12-21) | — |
 | **DAST** | OWASP ZAP (target; no staging) | — |
 | **Dependency Scan** | `npm audit` + Dependabot | Every CI run |
 | **Secrets Scan** | gitleaks | Every CI run |

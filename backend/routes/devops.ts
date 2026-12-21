@@ -6,6 +6,15 @@ import { requireAuth, requireAdmin, optionalAuth } from '../middleware/auth';
 import { captureError } from '../lib/errorCollector';
 import logger from '../lib/logger';
 import { uuidParams } from '../lib/uuidParams';
+import { auditLog } from '../lib/auditLogger';
+
+/** An audit entry for an admin change on the DevOps board (NB-056). */
+function auditDevops(req: Request, action: string, entityType: string, entityId: string | null, metadata: Record<string, unknown> = {}): Promise<void> {
+  return auditLog({
+    actor_id: req.user?.id ?? null, actor_email: req.user?.email ?? null, action, entity_type: entityType, entity_id: entityId,
+    metadata, ip_address: req.ip ?? null, user_agent: req.get('user-agent') ?? null,
+  });
+}
 
 const router = Router();
 uuidParams(router, ['id']);
@@ -44,6 +53,7 @@ router.post('/', requireAuth, requireAdmin, async (req: Request, res: Response) 
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`,
       [kind, title, description ?? null, severity ?? 'attention', status ?? 'open', tags ?? null, assigned_to ?? null, req.user!.id],
     );
+    await auditDevops(req, 'devops_item.create', 'devops_item', String(rows[0].id), { kind, severity: rows[0].severity, status: rows[0].status });
     res.status(201).json(rows[0]);
   } catch { res.status(500).json({ error: 'Failed to create DevOps item' }); }
 });
@@ -51,6 +61,12 @@ router.post('/', requireAuth, requireAdmin, async (req: Request, res: Response) 
 // Admin-updatable columns for devops_items. Never build SET clauses from raw
 // request keys — JSON body keys are attacker-controlled strings.
 const DEVOPS_ITEM_FIELDS = new Set(['kind', 'title', 'description', 'severity', 'status', 'tags', 'assigned_to']);
+// The devops_items CHECK constraints: a bad value is a 400, not a database error.
+const DEVOPS_ITEM_VALUES = {
+  kind: new Set(['bug', 'feature', 'task']),
+  severity: new Set(['urgent', 'warning', 'attention', 'cross_check']),
+  status: new Set(['open', 'in_progress', 'blocked', 'done', 'planned', 'implemented']),
+};
 
 router.put('/:id', requireAuth, requireAdmin, async (req: Request, res: Response) => {
   try {
@@ -58,7 +74,10 @@ router.put('/:id', requireAuth, requireAdmin, async (req: Request, res: Response
     const keys = Object.keys(fields).filter((k) => DEVOPS_ITEM_FIELDS.has(k));
     if (!keys.length) { res.status(400).json({ error: 'No fields to update' }); return; }
     const values = keys.map((k) => fields[k]);
-    const resolving = (fields as { status?: string }).status === 'resolved';
+    const bad = (['kind', 'severity', 'status'] as const).find((k) => k in fields && !DEVOPS_ITEM_VALUES[k].has(String(fields[k])));
+    if (bad) { res.status(400).json({ error: `Invalid ${bad}` }); return; }
+    // The board's closed states (the table allows no 'resolved'), so resolved_at is set.
+    const resolving = ['done', 'implemented'].includes(String((fields as { status?: unknown }).status));
     const sets = keys.map((k, i) => `${k}=$${i + 1}`).join(', ');
     // resolved_at must be part of the SQL string — String.concat() is a no-op
     // and previously left resolved_at permanently NULL.
@@ -67,13 +86,15 @@ router.put('/:id', requireAuth, requireAdmin, async (req: Request, res: Response
       [...values, req.params.id],
     );
     if (!rows.length) { res.status(404).json({ error: 'Item not found' }); return; }
+    await auditDevops(req, 'devops_item.update', 'devops_item', String(req.params.id), { fields: keys });
     res.json(rows[0]);
   } catch { res.status(500).json({ error: 'Failed to update DevOps item' }); }
 });
 
 router.delete('/:id', requireAuth, requireAdmin, async (req: Request, res: Response) => {
   try {
-    await pool.query('DELETE FROM devops_items WHERE id=$1', [req.params.id]);
+    const { rows } = await pool.query('DELETE FROM devops_items WHERE id=$1 RETURNING kind, title', [req.params.id]);
+    if (rows.length) await auditDevops(req, 'devops_item.delete', 'devops_item', String(req.params.id), { kind: rows[0].kind, title: rows[0].title });
     res.json({ success: true });
   } catch { res.status(500).json({ error: 'Failed to delete DevOps item' }); }
 });
@@ -145,6 +166,7 @@ const resolveOne = async (req: Request, res: Response) => {
       [req.user!.id, note ?? null, req.params.id],
     );
     if (!rows.length) { res.status(404).json({ error: 'Error event not found' }); return; }
+    await auditDevops(req, 'error_event.resolve', 'error_event', String(req.params.id));
     res.json({ success: true });
   } catch { res.status(500).json({ error: 'Failed to resolve error' }); }
 };
@@ -163,6 +185,7 @@ router.patch('/errors/resolve-all', requireAuth, requireAdmin, async (req: Reque
       `UPDATE error_events SET resolved=TRUE,resolved_at=NOW(),resolved_by=$1,resolution_note='Bulk resolved' WHERE ${where}`,
       values,
     );
+    await auditDevops(req, 'error_event.resolve_all', 'error_event', null, { level, resolved: rowCount ?? 0 });
     res.json({ resolved: rowCount ?? 0 });
   } catch { res.status(500).json({ error: 'Failed to resolve errors' }); }
 });
@@ -199,6 +222,7 @@ router.post('/errors/:id/to-ticket', requireAuth, requireAdmin, async (req: Requ
     );
     await db.query('UPDATE error_events SET devops_item_id=$1 WHERE id=$2', [ticket.id, event.id]);
     await db.query('COMMIT');
+    await auditDevops(req, 'error_event.to_ticket', 'error_event', String(event.id), { devops_item_id: ticket.id });
     res.status(201).json({ ticket, created: true });
   } catch {
     await db.query('ROLLBACK').catch(() => undefined);
@@ -261,6 +285,7 @@ router.put('/versions', requireAuth, requireAdmin, async (req: Request, res: Res
       `INSERT INTO app_settings (key,value) VALUES ('devops_version_statuses',$1) ON CONFLICT (key) DO UPDATE SET value=$1,updated_at=NOW()`,
       [JSON.stringify(req.body)],
     );
+    await auditDevops(req, 'devops_versions.replace', 'app_setting', 'devops_version_statuses', { versions: Object.keys((req.body ?? {}) as object).slice(0, 50) });
     res.json({ success: true });
   } catch { res.status(500).json({ error: 'Failed to update versions' }); }
 });
@@ -282,6 +307,7 @@ router.put('/versions/:version', requireAuth, requireAdmin, async (req: Request,
        RETURNING value`,
       [version, status],
     );
+    await auditDevops(req, 'devops_version.set', 'app_setting', 'devops_version_statuses', { version, status });
     res.json(rows[0].value);
   } catch { res.status(500).json({ error: 'Failed to update version' }); }
 });
@@ -360,6 +386,7 @@ async function executeIntent(intent: CopilotIntent, req?: Request): Promise<{ re
         `UPDATE error_events SET resolved=true, resolved_at=NOW() WHERE (fingerprint=$1 OR fingerprint::text LIKE $2) AND resolved=false RETURNING id`,
         [fp, fp + '%'],
       );
+      if (rows.length && req) await auditDevops(req, 'error_event.resolve_all', 'error_event', null, { fingerprint: fp, resolved: rows.length, via: 'copilot' });
       return rows.length
         ? { reply: `✅ Resolved ${rows.length} error event(s) matching \`${fp}\`.`, action: 'resolve' }
         : { reply: `No unresolved errors matching \`${fp}\`. Use \`/errors\` to list fingerprints.`, action: 'resolve' };
@@ -418,6 +445,7 @@ async function executeIntent(intent: CopilotIntent, req?: Request): Promise<{ re
         `INSERT INTO devops_items (kind,title,description,status) VALUES ($1,$2,$3,'open') RETURNING id`,
         [intent.kind, intent.title.slice(0, 200), intent.description || null],
       );
+      if (req) await auditDevops(req, 'devops_item.create', 'devops_item', String(rows[0].id), { kind: intent.kind, via: 'copilot' });
       return { reply: `✅ ${intent.kind} added to the board: **${intent.title}** (\`${rows[0].id.slice(0, 8)}\`)`, data: rows[0], action: 'add_item' };
     }
 
@@ -451,6 +479,7 @@ async function executeIntent(intent: CopilotIntent, req?: Request): Promise<{ re
          WHERE status <> 'done' AND (title ILIKE $1 OR id::text LIKE $2) RETURNING id, title`,
         ['%' + intent.query + '%', intent.query + '%'],
       );
+      if (rows.length && req) await auditDevops(req, 'devops_item.done', 'devops_item', null, { ids: rows.map((r: { id: string }) => r.id), via: 'copilot' });
       return rows.length
         ? { reply: `✅ Closed ${rows.length} item(s):\n` + rows.map((r: any) => `- ${r.title}`).join('\n'), action: 'done_item' }
         : { reply: `No open items matching \`${intent.query}\`. Use \`/items\` to list.`, action: 'done_item' };

@@ -10,6 +10,8 @@ Showroom CRUD: draft/publish lifecycle, layout template selection, section conte
 
 ## 3. What does it do?
 
+**Admin audit (NB-056, 2026-12-21).** Linking a website to a Business profile the caller does not own (admins only) writes an `admin.override` entry.
+
 
 ### Endpoints (12)
 

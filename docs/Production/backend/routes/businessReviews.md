@@ -14,6 +14,8 @@ Newly introduced as part of recent development; see source and git history for t
 
 ## 3. What does it do?
 
+**Moderation audit (NB-056, 2026-12-21).** `PUT /:reviewId/status` writes `business_review.hide` or `business_review.show` to `audit_logs` with the business, the reviewer and the old and new status.
+
 Extracted facts (auto):
 - Lines: ~175
 - API references:

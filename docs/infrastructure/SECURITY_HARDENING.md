@@ -1,7 +1,7 @@
 # Nodbusiness — Security Hardening
 
 > Layered security at every level: network, application, database, and human.
-> **Last updated:** 2026-12-10
+> **Last updated:** 2026-12-21
 > **Status:** Current controls plus a prioritised list of open work.
 > **Stack:** Render (backend) · Vercel (frontend) · Supabase Postgres + Storage
 
@@ -42,7 +42,7 @@ Layer 3: Authorization   — requireAuth, requireAdmin, ownership checks
 Layer 4: Input           — ALLOWED_TABLES, parameterized SQL, MIME validation
 Layer 5: Data            — TLS in transit everywhere; Supabase encrypts at rest
 Layer 6: Monitoring      — Sentry, Pino structured logs, UptimeRobot
-Layer 7: Process         — Code review, npm audit in CI, post-mortems
+Layer 7: Process         — Code review, npm audit, CodeQL, SBOM and image scan in CI, post-mortems
 ```
 
 ---
@@ -71,7 +71,7 @@ Layer 7: Process         — Code review, npm audit in CI, post-mortems
 | External API credential encryption | `routes/externalSources.ts` | AES-256-GCM, key from `EXTERNAL_API_ENCRYPTION_KEY` |
 | Two-factor sign-in (TOTP) | `routes/mfa.ts`, `lib/adminMfa.ts` | Optional for users, enforceable for admins (`ADMIN_MFA_REQUIRED`), including admin overrides on owner routes in `routes/businesses.ts` (`isAdminWithMfa`, audit NB-574) |
 | HttpOnly refresh cookie, in-memory access token | `routes/auth.ts`, `frontend-next/lib/api/client.ts` | Access token never stored in JS-readable storage (TD-014) |
-| Audit log (partial) | `lib/auditLogger.ts`, `audit_logs` table | Written from `routes/orders.ts`, `routes/wallet.ts` and `routes/businesses.ts` (admin business edits and deletes; every payment-account create, update and delete, with the account number masked to its last 4 characters, audit NB-574). Other admin, subscription and direct-order actions not yet covered (TD-012) |
+| Audit log | `lib/auditLogger.ts`, `lib/adminOverride.ts`, `audit_logs` table | ~~Written from `routes/orders.ts`, `routes/wallet.ts` and `routes/businesses.ts` (admin business edits and deletes; every payment-account create, update and delete, with the account number masked to its last 4 characters, audit NB-574). Other admin, subscription and direct-order actions not yet covered (TD-012)~~ Since 2026-12-21 (audit NB-056) every admin, moderation, flag and money state change writes an entry: admin routes call `auditLog`, and routes that let an admin past an owner check call `recordAdminOverride` (`admin.override`), including admins acting on another person's direct order, business, product or website link, or opening a chat they are not in. `__tests__/adminAuditCoverage.test.ts` scans the routes and fails on an admin mutation without an entry. The table is still not append-only (TD-012) |
 
 ### ❌ Not Yet Implemented (Prioritized)
 

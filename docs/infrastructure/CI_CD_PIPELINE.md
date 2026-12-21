@@ -1,6 +1,6 @@
 # Nodbusiness — CI/CD Pipeline
 
-> **Last updated:** 2026-12-10
+> **Last updated:** 2026-12-21
 > **Status:** Current — describes the workflows in `.github/workflows/`.
 > **Platform:** GitHub Actions
 > **Stack:** Render (backend) + Vercel (frontend) + Supabase
@@ -68,7 +68,7 @@ Set at: `https://github.com/sentflix01/empire-x/settings/secrets/actions`
 ### 1. check-skip
 Skips CI if the head commit message contains `[skip ci]` or `[ci skip]` (GitHub also honours these natively). There is no skip by commit author: an author name can be forged, and a skipped run concludes "success", which would let `deploy.yml` deploy untested code (audit NB-063).
 
-### 2. backend (timeout: 15 min)
+### 2. backend (timeout: ~~15~~ 20 min since 2026-12-21: coverage adds about a fifth)
 Runs against a local PostgreSQL 16 container.
 
 ```yaml
@@ -82,7 +82,24 @@ Steps:
 - `npm ci` — install dependencies
 - `npx tsc --noEmit` — TypeScript typecheck (blocking)
 - `npm run migrate` — run all 38 migrations against test DB
-- `npx jest --runInBand --forceExit --testTimeout=10000` — 308 tests (blocking)
+- ~~`npx jest --runInBand --forceExit --testTimeout=10000` — 308 tests (blocking)~~
+- `npm run test:db:coverage` — the database-backed suite against the runner's Postgres, with coverage (blocking)
+- `npm run test:coverage` — the Jest unit and integration suites with coverage (blocking)
+
+### Coverage floors (since 2026-12-21, audit NB-094)
+Each suite fails when its coverage drops below a floor set 1 point under the
+coverage measured on 2026-12-21. Raise a floor when tests land; never lower it
+to make a change pass.
+
+| Suite | Floor in | Statements | Branches | Functions | Lines |
+|---|---|---|---|---|---|
+| Backend unit (`npm run test:coverage`) | `backend/package.json` → `jest.coverageThreshold` | 43 | 66 | 54 | 43 |
+| Backend DB (`npm run test:db:coverage`) | `backend/jest.db.config.js` | 55 | 66 | 72 | 55 |
+| Frontend (`npm run test:coverage`) | `frontend-next/vitest.config.mts` → `coverage.thresholds` | 58 | 55 | 54 | 61 |
+
+Coverage is measured with V8 (no extra instrumentation). The backend counts
+`index.ts` and `routes`, `lib`, `middleware`, `services`, `utils`, `db`; the
+frontend counts `app`, `components`, `hooks`, `lib`, `store`, `utils`, `views`.
 
 ### 3. frontend (Next.js)
 Steps:
@@ -132,6 +149,7 @@ NEXT_PUBLIC_SENTRY_DSN: ""
 ### Workflow hardening (audit F-022)
 - Every workflow sets `permissions: contents: read` at the top
 - Actions are pinned to full commit SHAs with the release in a comment (`actions/checkout@<sha> # v7.0.1`); Dependabot's `github-actions` entry keeps the pins current
+- `backend/__tests__/workflowSecurity.test.ts` fails when a workflow uses an action by tag or branch instead of a commit SHA, or uses `aquasecurity/trivy-action` / `setup-trivy` (their tags were force-pushed to an infostealer on 2026-03-19, CVE-2026-33634)
 
 ---
 
@@ -189,6 +207,17 @@ Runs only after migrations succeed and `changes.outputs.frontend == 'true'`.
 ---
 
 ## Other Workflows
+
+### Security scans (`security-scans.yml`, since 2026-12-21, audit NB-097)
+Runs on pushes and pull requests to `main` (not docs-only ones), weekly on
+Monday 03:17 UTC, and by hand. Free: CodeQL and code scanning are free on public
+repositories, and Syft and Grype are open source. Kept out of `ci.yml`, so a new
+advisory in the base image does not block a production deploy by surprise.
+
+- **codeql** — CodeQL "advanced setup", `security-extended` queries, for `javascript-typescript` and `actions` (the workflows themselves). Results go to Security → Code scanning. Leave CodeQL "default setup" off in Settings → Code security, or its uploads clash with this workflow.
+- **backend-image** — builds the backend image from `backend/Dockerfile` (local only, nothing is pushed), writes CycloneDX SBOMs of the image and of the frontend dependencies with `anchore/sbom-action` (Syft), kept 30 days as run artifacts, and scans the image SBOM with `anchore/scan-action` (Grype). It fails on a high or critical vulnerability that has a fix; every finding goes to code scanning as SARIF.
+
+To make these checks required on `main`, the owner adds them under Settings → Branches once they have run green.
 
 ### DB Migrate → PostgreSQL (manual)
 File: `.github/workflows/db-migrate-to-supabase.yml`
