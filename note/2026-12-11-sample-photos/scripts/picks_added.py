@@ -318,6 +318,10 @@ A = {
 # H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.py, which is kept as the record of
 # the first pick. The photo record is in ../added_photos.json. Applied by add_items.py, merged by gen.py.
 H = {
+  # Was "crHhZlES310", a black-and-white parked box truck, still used by Lab Supplies: now a plain white trailer truck on the road (batch 79).
+  "Refrigerated Transport": "id:ZhNYKwjRMh4",
+  # Was "Q1zJtNdMEQY", an empty lounge: now a child on the floor with a wooden alphabet puzzle, no face shown (batch 79).
+  "Speech Therapy": "id:3Xa4JziXxa0",
   # Was "E813FON0wDQ", an empty classroom that did not show the support: now colourful textured sensory balls of the kind used in special-needs support (batch 75).
   "Special Needs": "id:ldrUwxVVt3I",
   # Was "3wylDrjxH-E", an empty lounge that did not show parents or children: now two parents walking a mountain path holding their child's hands, seen from behind (batch 73).
@@ -462,6 +466,8 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "9IcKPSQ9G5Q", twigs in a glass vase: now picture-and-letter puzzle pieces, an adult and a child holding up the apple (batch 79).
+  "Speech Therapy": {"9IcKPSQ9G5Q": "id:aOfQSijWe9w"},
   # Was "RvPDe41lYBA", a photo credited to the brand account "Grovemade": now hands typing on a laptop at a window desk (batch 65).
   "Virtual Assistant": {"RvPDe41lYBA": "id:mfB1B1s4sMc"},
   # Was "n1LIveUPls4", a photo credited to the museum account "Museums Victoria": now a tutor and learner working through a lesson binder at a library table (batch 65).
