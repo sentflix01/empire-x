@@ -116,6 +116,10 @@ export async function capture() {
       await serveLocalImages(ctx);
       const page = await ctx.newPage();
       page.on('pageerror', (e) => problems.push(`${page.url()}: ${e.message.split('\n')[0]}`));
+      // PROMO_DEBUG: print what differed when React could not hydrate a page (the +/- lines).
+      if (process.env.PROMO_DEBUG) page.on('pageerror', (e) => {
+        if (/ydrat/.test(e.message)) console.log(`  hydration diff on ${page.url()}:\n${e.message.split('\n').filter((l) => /^\s*[+-] /.test(l)).slice(0, 30).join('\n')}`);
+      });
       return page;
     },
     /** A signed-out page (a new visitor), with the promo clean-ups. */

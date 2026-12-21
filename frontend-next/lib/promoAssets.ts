@@ -58,12 +58,14 @@ export const PROMO = {
    * then changed again (price, Sold out, Today's offer, move, Update); a
    * second business with a menu, switching between them, and selling. Real
    * app screens (capture-owner.mjs); loads only when opened. v1 files stay.
+   * v3 (21 Dec 2026, about 283 s): the café is also built on the Live
+   * preview (step o2-cafe); v2 files stay.
    */
   builder: {
-    small: rendition('owner', 480, 854, 'v2'),
-    large: rendition('owner', 720, 1280, 'v2'),
-    captions: '/promo/owner-v2.en.vtt',
-    captionsAm: '/promo/owner-v2.am.vtt',
+    small: rendition('owner', 480, 854, 'v3'),
+    large: rendition('owner', 720, 1280, 'v3'),
+    captions: '/promo/owner-v3.en.vtt',
+    captionsAm: '/promo/owner-v3.am.vtt',
   },
   /**
    * About 4 min, 9:16, English titles and subtitles: "For customers". The

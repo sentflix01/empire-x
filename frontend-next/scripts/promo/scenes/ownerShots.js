@@ -304,6 +304,46 @@ const changed2 = () => shot({
   hand: [[0.8, 270, 520, false, 'scroll'], [7.4, 280, 470]],
 });
 
+// ── v2 P2 (21 Dec 2026): the café's menu website, also made on the Live preview ──
+// (capture-owner.mjs o2-cafe). Replaces `menu` and `cafeLive` (the old form flow) in owner.html.
+const C = (name) => T('o2-cafe', name);
+const cafeTpl = () => shot({
+  dur: 9, title: 'v2Second', step: 5,
+  captions: [[0.2, 3.0, 'v2ad'], [3.1, 9, 'v2c1']],
+  frames: [[0, 'o2-cafe/a'], [1.2, 'o2-cafe/b'], [2.6, 'o2-cafe/d', { push: true }], [4.0, 'o2-cafe/e0', { scroll: true }],
+    [5.6, 'o2-cafe/e', { push: true }], [7.4, 'o2-cafe/f', { push: true }]],
+  hand: [[0.6, ...C('chip'), true, 'v2CafeChip'], [1.9, ...C('build'), true, 'v1Build'], [4.8, ...C('tpl'), true, 'v2Template'],
+    [6.6, ...C('go'), true, 'v2Customize'], [8.6, 270, 580]],
+});
+const cafeMenu = () => shot({
+  dur: 15, title: 'v2Second', step: 5,
+  captions: [[0.2, 2.8, 'v2c2'], [2.9, 8.8, 'v2c3'], [8.9, 15, 'v2c4']],
+  frames: [[0, 'o2-cafe/f'], [1.0, 'o2-cafe/name0'], [1.6, 'o2-cafe/name1'], [2.2, 'o2-cafe/name2'],
+    [3.0, 'o2-cafe/h', { push: true }], [3.8, 'o2-cafe/price10'], [4.4, 'o2-cafe/price11'], [5.0, 'o2-cafe/price12'], [5.8, 'o2-cafe/price50', { push: true }],
+    [6.4, 'o2-cafe/price51'], [7.0, 'o2-cafe/price52'], [7.6, 'o2-cafe/dish50'], [8.2, 'o2-cafe/dish51'], [9.0, 'o2-cafe/j0'], [10.2, 'o2-cafe/j1', { sheet: 330 }],
+    [11.6, 'o2-cafe/j2'], [13.2, 'o2-cafe/j', { push: true }]],
+  hand: [[0.6, ...C('name'), true, 'bType'], [3.4, ...C('price1'), true, 'bPrice'], [5.4, ...C('price5'), true],
+    [7.3, ...C('dish5'), true, 'bType'], [9.6, ...C('addDish'), true, 'bAddDish'], [11.0, ...C('newName'), true, 'bType'], [12.8, ...C('back'), true], [14.4, 270, 580]],
+  cam: [[0, 1, 180, 320], [0.6, 1.2, 180, 250], [2.6, 1.2, 180, 250], [3.0, 1, 180, 320]],
+});
+const cafePhotos = () => shot({
+  dur: 13, title: 'v2Second', step: 5,
+  captions: [[0.2, 3.8, 'v2n5'], [3.9, 8.0, 'v2c5'], [8.1, 13, 'v2c6']],
+  frames: [[0, 'o2-cafe/j'], [0.6, 'o2-cafe/p10', { push: true }], [1.6, 'o2-cafe/p11'], [2.6, 'o2-cafe/k', { push: true }],
+    [4.0, 'o2-cafe/h20', { push: true }], [4.8, 'o2-cafe/h21', { sheet: 330 }], [6.0, 'o2-cafe/h22'], [7.0, 'o2-cafe/h2', { push: true }],
+    [8.2, 'o2-cafe/l0', { push: true }], [9.2, 'o2-cafe/tel2'], [10.0, 'o2-cafe/wa1'], [11.0, 'o2-cafe/l']],
+  hand: [[0.3, ...C('p1'), true, 'bAddPhoto'], [4.5, ...C('hEdit'), true], [5.5, ...C('usual'), true, 'bHours'],
+    [6.6, ...C('hBack'), true], [8.8, ...C('tel'), true, 'bType'], [9.6, ...C('wa'), true], [12.2, 270, 580]],
+});
+const cafeLive2 = () => shot({
+  dur: 12, title: 'v2Second', step: 5,
+  captions: [[0.2, 2.2, 'v2ag'], [2.3, 4.6, 'v2ah'], [4.7, 8.4, 'v2ai'], [8.5, 12, 'v2aj']],
+  frames: [[0, 'o2-cafe/m'], [1.0, 'o2-cafe/n0'], [3.4, 'o2-cafe/n1', { sheet: 40 }], [5.6, 'o2-cafe/n2'], [7.4, 'o2-cafe/o', { push: true }],
+    [9.2, 'o2-cafe/y', { push: true }]],
+  hand: [[0.5, ...C('publish'), true, 'publish'], [2.0, ...C('which'), true, 'v2Which'], [2.9, ...C('whichOk'), true],
+    [4.2, ...C('nt1'), true, 'v1Tick'], [4.8, ...C('nt2'), true], [6.8, ...C('nok'), true, 'v1Accept'], [11.2, 270, 580]],
+});
+
 // ── v2 (21 Dec 2026): the promise first, "Start free" last ──
 const hook = () => shot({
   dur: 3, hook: 'owner',
@@ -315,5 +355,5 @@ const endCard = () => shot({
   frames: [[0, 'o2-build/x']],
 });
 
-window.OWNER_SHOTS = { hook, endCard, pick, onPage, trim, addPart, details, removePart, publish2, visitors2, change2, arrange2, changed2, templates, parts, scratch, fill, publish, visitors, change, arrange, changed, second, menu, cafeLive, switcher, order, sell, finale };
+window.OWNER_SHOTS = { hook, endCard, cafeTpl, cafeMenu, cafePhotos, cafeLive2, pick, onPage, trim, addPart, details, removePart, publish2, visitors2, change2, arrange2, changed2, templates, parts, scratch, fill, publish, visitors, change, arrange, changed, second, menu, cafeLive, switcher, order, sell, finale };
 })();

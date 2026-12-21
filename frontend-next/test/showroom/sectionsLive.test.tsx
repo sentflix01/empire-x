@@ -250,19 +250,38 @@ describe('Add photo', () => {
   });
 });
 
-import { isOpenNow, DEFAULT_WEEK } from '@/lib/openingHours';
-import { OfferSection, offerEndsAt } from '@/components/showroom/NewPieces';
+import { renderToString } from 'react-dom/server';
+import { isOpenNow, DEFAULT_WEEK, businessClock, todayIndex } from '@/lib/openingHours';
+import { OfferSection, OpeningHoursSection, offerEndsAt } from '@/components/showroom/NewPieces';
 vi.mock('react-i18next', async () => (await import('@/test/utils/i18nMock')).reactI18nextMock);
 
 describe('new pieces for local businesses', () => {
-  it('Opening hours knows when the business is open, including after midnight', () => {
-    const monday10 = new Date(2026, 9, 19, 10, 0); // Monday 19 Oct 2026, 10:00
+  it('Opening hours knows when the business is open, including after midnight (Addis Ababa time)', () => {
+    // Instants in UTC; Addis Ababa is UTC+3 all year.
+    const monday10 = new Date('2026-10-19T07:00:00Z'); // Monday 19 Oct 2026, 10:00 in Addis Ababa
     expect(isOpenNow(DEFAULT_WEEK, monday10)).toBe(true);
-    expect(isOpenNow(DEFAULT_WEEK, new Date(2026, 9, 19, 19, 0))).toBe(false);
-    expect(isOpenNow(DEFAULT_WEEK, new Date(2026, 9, 25, 10, 0))).toBe(false); // Sunday: closed
+    expect(isOpenNow(DEFAULT_WEEK, new Date('2026-10-19T16:00:00Z'))).toBe(false); // 19:00
+    expect(isOpenNow(DEFAULT_WEEK, new Date('2026-10-25T07:00:00Z'))).toBe(false); // Sunday: closed
     const lateBar = DEFAULT_WEEK.map(d => ({ ...d, open: d.day === 'Friday', from: '20:00', to: '02:00' }));
-    expect(isOpenNow(lateBar, new Date(2026, 9, 24, 1, 0))).toBe(true); // Saturday 01:00, Friday's late shift
-    expect(isOpenNow(lateBar, new Date(2026, 9, 24, 3, 0))).toBe(false);
+    expect(isOpenNow(lateBar, new Date('2026-10-23T22:00:00Z'))).toBe(true); // Saturday 01:00, Friday's late shift
+    expect(isOpenNow(lateBar, new Date('2026-10-24T00:00:00Z'))).toBe(false); // Saturday 03:00
+  });
+
+  it("uses the business's clock, not the visitor's (a visitor abroad sees the café's day)", () => {
+    // Monday 23:30 UTC is already Tuesday 02:30 in Addis Ababa.
+    const instant = new Date('2026-10-19T23:30:00Z');
+    expect(businessClock(instant)).toEqual({ day: 1, minutes: 150 });
+    expect(todayIndex(instant)).toBe(1);
+    expect(todayIndex(instant, 'UTC')).toBe(0);
+    expect(isOpenNow(DEFAULT_WEEK, new Date('2026-10-19T12:00:00Z'), 'America/New_York')).toBe(true); // 08:00 in New York
+  });
+
+  it('Opening hours marks today and Open now only after mount, so server and browser HTML match', () => {
+    const s = { hoursTitle: 'Hours', openingHours: DEFAULT_WEEK };
+    const html = renderToString(<OpeningHoursSection s={s} sectionIndex={0} legacyHours={[]} isOwner={false} preview={false} themeColor="#000" />);
+    expect(html).not.toMatch(/today|Open now|Closed now/i);
+    render(<OpeningHoursSection s={s} sectionIndex={0} legacyHours={[]} isOwner={false} preview={false} themeColor="#000" />);
+    expect(screen.getByText(/Open now|Closed now/)).toBeInTheDocument();
   });
 
   it("Today's offer disappears for visitors after its last day, and tells the owner", () => {
