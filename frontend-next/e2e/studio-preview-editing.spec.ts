@@ -13,6 +13,9 @@ import { openStudio, STUDIO_PASSWORD } from './studio';
  * check what only a browser shows — the words found on the page, the boxes
  * placed over them, focus coming back, and axe on the chosen section.
  *
+ * CI runs them in Chromium (project chromium) and in Safari's engine (projects
+ * studio-webkit and studio-iphone, Step 12). Tags: @phone, @chromium-only.
+ *
  * Each test signs in and starts from the first Business & Commerce template
  * (e2e/studio.ts).
  */
@@ -303,7 +306,7 @@ test.describe('Studio: editing on the Live preview', () => {
   });
 });
 
-test.describe('Studio: dragging a list item with a finger', () => {
+test.describe('Studio: dragging a list item with a finger', { tag: '@phone' }, () => {
   test.skip(!STUDIO_PASSWORD, 'E2E_TEST_PASSWORD is not set');
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   test.beforeEach(async ({ page }) => {
@@ -311,8 +314,8 @@ test.describe('Studio: dragging a list item with a finger', () => {
     await openStudio(page);
   });
 
-  test('a swipe on the grip scrolls; a short press lifts the item and the drop moves it', async ({ page, browserName }) => {
-    test.skip(browserName !== 'chromium', 'touch is sent through the Chrome DevTools Protocol');
+  test('a swipe on the grip scrolls; a short press lifts the item and the drop moves it', { tag: '@chromium-only' }, async ({ page }) => {
+    // Real touches, sent through the Chrome DevTools Protocol; the next test covers other engines.
     await page.getByRole('tab', { name: /Preview/ }).click();
     const items = page.locator('[data-preview-section=items]');
     const names = () => items.locator('h3').evaluateAll((els) => els.map((e) => e.textContent?.trim() ?? ''));
@@ -359,6 +362,34 @@ test.describe('Studio: dragging a list item with a finger', () => {
     await expect(page.locator('[data-item-drop-line]')).toBeVisible();
     expect(Math.abs((await scrolled()) - y1)).toBeLessThan(4); // the page did not scroll under the finger
     await touch('touchEnd');
+    await expect.poll(names).toEqual([before[1], before[0], ...before.slice(2)]);
+    await undo(page).click();
+    await expect.poll(names).toEqual(before);
+  });
+
+  // In every engine. No browser but Chrome lets a test send a moving finger, so the page sends the
+  // pointer events a finger makes; whether a swipe scrolls is checked above, in Chrome only.
+  test('a finger resting on the grip lifts the item, the drop moves it, and Undo moves it back', async ({ page }) => {
+    await page.getByRole('tab', { name: /Preview/ }).click();
+    const items = page.locator('[data-preview-section=items]');
+    const names = () => items.locator('h3').evaluateAll((els) => els.map((e) => e.textContent?.trim() ?? ''));
+    const before = await names();
+    expect(before.length).toBeGreaterThan(1);
+    await items.locator('h3').first().evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    const h = (await items.locator('h3').first().boundingBox())!;
+    await page.touchscreen.tap(h.x + 2, h.y - 12);
+    const grip = items.locator('[data-item-grip="0"]');
+    await expect(grip).toBeVisible();
+    const g = (await grip.boundingBox())!;
+    const target = (await items.locator('h3').nth(1).boundingBox())!;
+    const finger = (type: string, clientX: number, clientY: number) => grip.evaluate((el, e) => {
+      el.dispatchEvent(new PointerEvent(e.type, { pointerId: 7, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY }));
+    }, { type, clientX, clientY });
+    await finger('pointerdown', g.x + g.width / 2, g.y + g.height / 2);
+    await expect(page.locator('[data-item-dragging]')).toHaveCount(1);
+    await finger('pointermove', target.x + target.width - 6, target.y + 10);
+    await expect(page.locator('[data-item-drop-line]')).toBeVisible();
+    await finger('pointerup', target.x + target.width - 6, target.y + 10);
     await expect.poll(names).toEqual([before[1], before[0], ...before.slice(2)]);
     await undo(page).click();
     await expect.poll(names).toEqual(before);
@@ -457,7 +488,7 @@ test.describe('Studio: the last words on the page', () => {
   });
 });
 
-test.describe('Studio: the last words on the page, on a phone', () => {
+test.describe('Studio: the last words on the page, on a phone', { tag: '@phone' }, () => {
   test.skip(!STUDIO_PASSWORD, 'E2E_TEST_PASSWORD is not set');
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   test.beforeEach(() => { test.setTimeout(120_000); });

@@ -46,7 +46,7 @@ export function formatTime(hhmm: string): string {
  * the café is doing now (Google Maps and similar show a place's local time).
  * Every business is in Ethiopia today and sites have no time-zone setting, so
  * one zone is used (DECISIONS 2026-12-21, "Opening hours in the business's
- * time zone", Proposed). Ethiopia has no daylight saving: UTC+3 all year.
+ * time zone", Accepted). Ethiopia has no daylight saving: UTC+3 all year.
  */
 export const BUSINESS_TIME_ZONE = 'Africa/Addis_Ababa';
 
