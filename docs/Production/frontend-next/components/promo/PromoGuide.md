@@ -25,6 +25,22 @@ the picture (`line:3%`) so they never cover the English words drawn at the
 bottom; otherwise it is offered in the
 CC menu.
 
+Looks (`variant`): `card` and `row` (the landing page's video list), and
+`link` (21 Dec 2026): a compact white-on-dark button with a play icon, the
+label and an optional length (`meta`, "Watch how it works · 3 min"). The
+landing page puts a `link` under "Or explore as a guest" on phones and
+tablets only (`lg:hidden`), so the video is reachable above the fold there;
+not on a screen 500 px tall or less (a phone held sideways), where the hero
+has no room for another row.
+
+`cta` (21 Dec 2026, landing page only; the feed banner is for signed-in
+people and leaves it off): a "Start free" link to `/register` sits under the
+player, and when the video ends an end panel shows "Ready to try it?" with
+"Start free" and "Watch again" (back to the start and play). The panel goes
+away when the video plays again or the dialog closes. New words:
+`promo.endTitle`, `promo.watchAgain`; "Start free" reuses `landing.startFree`.
+See `project-brain/DECISIONS.md` (2026-12-21, Landing videos v2).
+
 Extracted facts (auto):
 - Lines: ~155
 

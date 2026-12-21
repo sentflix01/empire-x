@@ -120,7 +120,7 @@ const shelves = () => shot({
 const checkout = () => shot({
   dur: 21, title: 'v3Shop', step: 6,
   captions: [[0.2, 3.6, 'v3z'], [3.7, 9.6, 'v3aa'], [9.7, 13.4, 'v3ab'], [13.5, 21, 'v3ac']],
-  frames: [[0, 'c-market/j'], [1.2, 'c-market/k'], [2.6, 'c-market/l', { scroll: true }], [4.0, 'c-market/m', { sheet: 160 }], [5.6, 'c-market/n'], [7.0, 'c-market/o'],
+  frames: [[0, 'c-market/j'], [1.2, 'c-market/k'], [2.6, 'c-market/l', { scroll: true }], [4.0, 'c-market/m', { sheet: 48 }], [5.6, 'c-market/n'], [7.0, 'c-market/o'],
     [8.6, 'c-market/p'], [10.2, 'c-market/q', { push: true }], [12.0, 'c-market/r', { scroll: true }], [14.0, 'c-market/s1'], [14.8, 'c-market/s2'], [16.8, 'c-market/t']],
   hand: [[0.7, ...T('c-market', 'plus'), true, 'v3Plus'], [3.4, ...T('c-market', 'checkout'), true, 'v3Checkout'], [5.0, ...T('c-market', 'continue'), true, 'continue'],
     [8.0, ...T('c-market', 'place'), true, 'place'], [9.6, ...T('c-market', 'open'), true, 'v3MyOrder'],
@@ -141,7 +141,7 @@ const hotel = () => shot({
   dur: 17, title: 'v3Hotel', step: 7,
   captions: [[0.2, 4.2, 'v3ag'], [4.3, 8.6, 'v3ah'], [8.7, 13.4, 'v3ai'], [13.5, 17, 'v3aj']],
   frames: [[0, 'c-search/a'], [1.2, 'c-hotel/a1'], [1.8, 'c-hotel/a2'], [3.0, 'c-hotel/b'], [4.6, 'c-hotel/c', { push: true }], [6.4, 'c-hotel/d', { scroll: true }],
-    [8.6, 'c-hotel/e', { sheet: 200 }], [10.4, 'c-hotel/f'], [12.0, 'c-hotel/g'], [13.8, 'c-hotel/h']],
+    [8.6, 'c-hotel/e', { sheet: 48 }], [10.4, 'c-hotel/f'], [12.0, 'c-hotel/g'], [13.8, 'c-hotel/h']],
   hand: [[0.7, ...T('c-hotel', 'box'), true, 'v3Hotel'], [2.6, ...T('c-hotel', 'bizTab'), true, 'tabBiz'], [5.6, 270, 520, false, 'scroll'],
     [8.0, ...T('c-hotel', 'check'), true, 'checkAvail'], [9.8, ...T('c-hotel', 'in'), true, 'v3Dates'], [13.2, ...T('c-hotel', 'send'), true, 'v3Request'], [15.6, 270, 560]],
 });
@@ -150,7 +150,7 @@ const hotel = () => shot({
 const food = () => shot({
   dur: 14, title: 'v3Food', step: 8,
   captions: [[0.2, 4.2, 'v3ak'], [4.3, 8.4, 'v3al'], [8.5, 14, 'v3am']],
-  frames: [[0, 'c-food/a0'], [1.4, 'c-food/a', { scroll: true }], [4.4, 'c-food/b0', { push: true }], [5.6, 'c-food/b', { scroll: true }], [9.2, 'c-food/c', { sheet: 160 }], [11.6, 'c-food/d']],
+  frames: [[0, 'c-food/a0'], [1.4, 'c-food/a', { scroll: true }], [4.4, 'c-food/b0', { push: true }], [5.6, 'c-food/b', { scroll: true }], [9.2, 'c-food/c'], [11.6, 'c-food/d']],
   hand: [[1.0, 270, 520, false, 'scroll'], [2.6, 300, 330, false, 'v3Price320'], [5.2, 270, 520, false, 'scroll'], [6.8, 300, 330, false, 'v3Price280'],
     [8.6, ...T('c-food', 'add'), true, 'v3AddDish'], [12.6, 270, 560]],
   cam: [[0, 1, 180, 320], [1.8, 1.15, 220, 330], [4.0, 1.15, 220, 330], [4.6, 1, 180, 320], [6.0, 1.15, 220, 330], [8.2, 1.15, 220, 330], [9.0, 1, 180, 320]],
@@ -160,7 +160,7 @@ const food = () => shot({
 const salon = () => shot({
   dur: 16, title: 'v3Salon', step: 9,
   captions: [[0.2, 3.6, 'v3an'], [3.7, 7.4, 'v3ao'], [7.5, 12.4, 'v3ap'], [12.5, 16, 'v3aq']],
-  frames: [[0, 'c-salon/a'], [1.4, 'c-salon/b', { scroll: true }], [3.0, 'c-salon/c', { sheet: 200 }], [4.8, 'c-salon/d'], [6.6, 'c-salon/e'], [8.4, 'c-salon/f'],
+  frames: [[0, 'c-salon/a'], [1.4, 'c-salon/b', { scroll: true }], [3.0, 'c-salon/c', { sheet: 290 }], [4.8, 'c-salon/d'], [6.6, 'c-salon/e'], [8.4, 'c-salon/f'],
     [10.2, 'c-salon/g'], [12.6, 'c-salon/h']],
   hand: [[2.4, ...T('c-salon', 'book'), true, 'v3Book'], [4.2, ...T('c-salon', 'braids'), true, 'v3Braids'], [6.0, ...T('c-salon', 'day'), true, 'v3Day'],
     [7.8, ...T('c-salon', 'time'), true, 'v3Time'], [9.6, ...T('c-salon', 'continue'), true, 'continue'], [12.0, ...T('c-salon', 'ok'), true, 'v3BookTime'], [14.6, 270, 560]],
@@ -182,5 +182,16 @@ const finale = () => shot({
   cam: [[0, 1, 180, 320], [7, 1.06, 180, 300]],
 });
 
-window.CUSTOMER_SHOTS = { feed, react, saveShare, business, nearby, search, stars, shelves, checkout, track, hotel, food, salon, helpers, finale };
+// ── v2 (21 Dec 2026): the promise first, "Start free" last ──
+const hook = () => shot({
+  dur: 3, hook: 'customer',
+  frames: [[0, 'c-nearby/e']],
+  cam: [[0, 1.08, 180, 300], [3, 1, 180, 320]],
+});
+const endCard = () => shot({
+  dur: 4.5, endCard: 'customer',
+  frames: [[0, 'c-biz/b']],
+});
+
+window.CUSTOMER_SHOTS = { hook, endCard, feed, react, saveShare, business, nearby, search, stars, shelves, checkout, track, hotel, food, salon, helpers, finale };
 })();
