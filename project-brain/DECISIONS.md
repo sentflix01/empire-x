@@ -3390,3 +3390,47 @@ items in the open list until confirmed.
 - **How to reverse:** set the flag `studio_settings_beside` off (or `FF_STUDIO_SETTINGS_BESIDE=false` on the
   backend): panels open below the button again. Removing the code means dropping `beside`/`besidePlace` in
   `SectionSettings.tsx` and `settingsBeside` in `PreviewSectionFrame.tsx` and `ShowroomCreate.tsx`.
+
+### 2026-12-21 — Opening hours in the business's time zone, shown after the page loads
+
+- **Status:** Proposed (owner to confirm). Claude's choice while recording the owner video; easy to reverse.
+- **Decision owner:** Project owner
+- **Context:** Recording the café part of the owner video showed a hydration error on a published site's Opening
+  hours section: the server (UTC, still Monday) rendered no "today" row, the browser (Addis Ababa, already Tuesday
+  00:xx) marked Tuesday. "Open now" and "today" also used the **visitor's** clock, so a visitor in another time zone
+  (the diaspora, an important audience) saw the wrong day and a wrong "Open now".
+- **Decision:**
+  1. `lib/openingHours.ts` evaluates hours on the business's clock: `BUSINESS_TIME_ZONE = 'Africa/Addis_Ababa'`
+     (UTC+3, no daylight saving), via `Intl.DateTimeFormat` (`businessClock`). `isOpenNow` and `todayIndex` take an
+     optional time zone for a later per-business setting.
+  2. `OpeningHoursSection` shows today's row and the Open now / Closed now badge only after mount (and refreshes
+     them every minute), so the server's HTML and the browser's first render are the same.
+- **Sources:** React's hydration rules (server and first client render must match; time-dependent output belongs
+  in an effect); Google Maps and similar directories show a place's hours and "Open now" in the place's local time;
+  IANA time zone database (`Africa/Addis_Ababa`).
+- **Options rejected:** the visitor's clock (wrong abroad); `suppressHydrationWarning` (hides the error, keeps the
+  wrong day); a per-business time-zone field now (every business is in Ethiopia; it needs a backend column and a
+  Studio setting, so it waits until a business outside Ethiopia is allowed).
+- **How to reverse:** pass the visitor's zone (`Intl.DateTimeFormat().resolvedOptions().timeZone`) as `timeZone`,
+  or revert the commit; tests in `test/showroom/sectionsLive.test.tsx` name the expected days in UTC instants.
+
+### 2026-12-21 — Owner video v3: the café part on the Live preview (P2)
+
+- **Status:** Accepted (owner, 21 Dec 2026: "Start the P2 café and order scenes"). The six new Amharic captions
+  (`v2c1`–`v2c6`) were approved by Claude under the owner's standing instruction of 21 Dec 2026 ("approve the
+  language by yourself then if it has any defect i will tell you"); the owner flags any defect.
+- **Decision owner:** Project owner
+- **Context:** After the six P1 fixes (entry "Landing videos v2" above), the owner video's second business, Abebe
+  Café, was still shown in the old fill-a-form builder (Start from scratch, Sections and Edit tabs, a dish form).
+- **Decision:**
+  1. New capture step `o2-cafe` (`scripts/promo/real/capture-owner.mjs`): the Coffee Shop template, then on the
+     Live preview the name and line, two prices and Croissant → Sambusa, Add dish (Spiced tea, 40 ETB), his own
+     photos (dishes, top photo, gallery, so Publish has a share picture), Opening hours with "Use these hours",
+     the café's own phone and WhatsApp, a demo Premium plan (as in 2026-12-14), the Which-business dialog, the
+     checklist, live, and a visitor's view. The order steps (`o-switch`, `o-buy`, `o-sell`) were re-captured
+     against the v2 store.
+  2. `scenes/ownerShots.js` gets `cafeTpl`, `cafeMenu`, `cafePhotos`, `cafeLive2`; `owner.html` plays them in
+     place of `menu` and `cafeLive` (kept). The video is about 4 min 43 s (was 4 min 24 s).
+  3. The owner video renders as `owner-v3` (en and am subtitles); `lib/promoAssets.ts` `builder` points at v3.
+     The v2 files stay in `public/promo/`.
+- **How to reverse:** point `PROMO.builder` at `v2` again; the v2 renders and the `o-cafe` stills are unchanged.

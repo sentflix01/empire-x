@@ -40,14 +40,33 @@ export function formatTime(hhmm: string): string {
   return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
 }
 
-/** Monday = 0 … Sunday = 6. */
-const weekdayIndex = (date: Date) => (date.getDay() + 6) % 7;
+/**
+ * Opening hours are the business's own clock, not the visitor's: a visitor in
+ * Washington looking at an Addis Ababa café at 9 PM their time must see what
+ * the café is doing now (Google Maps and similar show a place's local time).
+ * Every business is in Ethiopia today and sites have no time-zone setting, so
+ * one zone is used (DECISIONS 2026-12-21, "Opening hours in the business's
+ * time zone", Proposed). Ethiopia has no daylight saving: UTC+3 all year.
+ */
+export const BUSINESS_TIME_ZONE = 'Africa/Addis_Ababa';
 
-/** Whether the business is open at `now` (the visitor's local time), including hours past midnight. */
-export function isOpenNow(week: DayHours[], now = new Date()): boolean {
-  const today = weekdayIndex(now);
+const WEEKDAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+let clockFormat: Intl.DateTimeFormat | null = null;
+
+/** Weekday (Monday = 0 … Sunday = 6) and minutes since midnight at `now` in `timeZone`. */
+export function businessClock(now = new Date(), timeZone = BUSINESS_TIME_ZONE): { day: number; minutes: number } {
+  const fmt = timeZone === BUSINESS_TIME_ZONE && clockFormat
+    ? clockFormat
+    : new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  if (timeZone === BUSINESS_TIME_ZONE) clockFormat = fmt;
+  const parts = Object.fromEntries(fmt.formatToParts(now).map((p) => [p.type, p.value]));
+  return { day: WEEKDAY_SHORT.indexOf(parts.weekday), minutes: (Number(parts.hour) % 24) * 60 + Number(parts.minute) };
+}
+
+/** Whether the business is open at `now` (the business's local time), including hours past midnight. */
+export function isOpenNow(week: DayHours[], now = new Date(), timeZone = BUSINESS_TIME_ZONE): boolean {
+  const { day: today, minutes: t } = businessClock(now, timeZone);
   const yesterday = (today + 6) % 7;
-  const t = now.getHours() * 60 + now.getMinutes();
   const d = week[today];
   if (d.open) {
     const from = minutes(d.from), to = minutes(d.to);
@@ -61,6 +80,7 @@ export function isOpenNow(week: DayHours[], now = new Date()): boolean {
   return false;
 }
 
-export function todayIndex(now = new Date()): number {
-  return weekdayIndex(now);
+/** Today's weekday (Monday = 0) in the business's time zone. */
+export function todayIndex(now = new Date(), timeZone = BUSINESS_TIME_ZONE): number {
+  return businessClock(now, timeZone).day;
 }
