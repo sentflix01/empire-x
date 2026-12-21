@@ -2,6 +2,9 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Diagnostic Lab" / "Complete blood count" was a photo credited to the organisation account "National Cancer Institute": now capped and open blood-sample tubes in a rack (batch 60).
+  # "Diagnostic Lab" / "Lipid profile" was a photo credited to the organisation account "National Cancer Institute": now a row of glass test tubes with hand-written numbers in a metal rack (batch 60).
+  "Diagnostic Lab": {"Complete blood count": "id:ZkPzHtmk2ng", "Lipid profile": "id:TkutMDGzPTk"},
   # "Insurance" / "Health insurance for staff" was a photo credited to the company account "Etactics Inc": now a stethoscope around a blank clipboard on a brown background (batch 55).
   "Insurance": {"Health insurance for staff": "id:7n2suA0AmjY"},
   # "Adult Literacy" / "Everyday numbers" was a photo credited to the company account "Mediamodifier" (a mockup maker): now hands stacking coins into small piles on a table (batch 55).
@@ -159,7 +162,8 @@ A = {
   "Eye Care & Optical": {"Contact lens fitting": "id:KJOAin3cego", "Contact lenses": "id:LuG3RG5BJVw", "Glasses frames": "id:2hYE51CFOpw"},
   "Farm Software": {"Free demo": "id:5mb398I76Jo"},
   "Fashion & Clothing Store": {"Netela scarf": "id:hnCM87XGihE"},
-  "Fertility Clinic": {"Follow-up visit": "id:8WYkI3cEZm8"},
+  # "Fertility Clinic" / "First consultation" was a photo credited to the studio account "Bermix Studio": now a doctor's hands typing at a desk beside a stethoscope (batch 61).
+  "Fertility Clinic": {"Follow-up visit": "id:8WYkI3cEZm8", "First consultation": "id:FQQoUPVb_1c"},
   "Fish Farm": {"Tilapia fillet": "id:nwSCt6ImBZQ"},
   "Fish Market": {"Fish for gulash (1 kg)": "id:pLdx-3swj-g", "Nile perch fillet (1 kg)": "id:GIpcS2IXsdc"},
   "Flower Export": {"Bouquets for local buyers": "id:21XW-kI2GG8"},
@@ -190,7 +194,8 @@ A = {
   "Import/Export": {"Customs paperwork": "id:nKM7Z36eGY4"},
   "Insulation": {"Wall insulation": "id:aCshJn3y93s"},
   "Jewelry Shop": {"Silver Meskel cross": "id:BtVh7dqc8SU"},
-  "Lab Supplies": {"Delivery to your lab": "id:crHhZlES310"},
+  # "Lab Supplies" / "Reagents" was a photo credited to the organisation account "National Cancer Institute": now lab bottles and flasks with foil caps on a shelf (batch 60).
+  "Lab Supplies": {"Delivery to your lab": "id:crHhZlES310", "Reagents": "id:SUQLlGk-LDk"},
   "Luggage Store": {"Travel backpack": "id:7e-VK6U-3Fs"},
   "Medical Waste": {"Collection from clinics": "id:s7XVOV3R2IE", "Sharps containers": "id:nLbKVkm_2cw", "Staff handling briefing": "id:Nq5XRCXYBNY"},
   "Men's Salon": {"Kids haircut": "id:6GWkM_uT81A"},
@@ -287,7 +292,8 @@ A = {
   "Waxing Salon": {"Gift set": "id:c7ep_zsHDk4", "Full leg wax": "id:uVr9DOk15hU", "Underarm wax": "id:k8lvbvqCc6w", "Aftercare products you use in the salon": "id:dYPo3uV-wNg"},
   # "Weight Loss" / "Meal planning session" was the same photo as Food Delivery's "Fasting lunch box": now fresh vegetables and herbs laid out on a grey table (batch 42).
   # "Weight Loss" / "Weekly check-in" was the same photo as Meal Prep Service's "Fasting meal": now a bathroom scale (batch 42).
-  "Weight Loss": {"First consultation": "id:NFvdKIhxYlU", "Weekly check-in": "id:TLEI9o1HdY4", "Meal planning session": "id:HRqvi4QnJlM"},
+  # "Weight Loss" / "First consultation" was a photo credited to the organisation account "National Cancer Institute": now a measuring tape on a yellow background (batch 60).
+  "Weight Loss": {"First consultation": "id:iUfusOthmgQ", "Weekly check-in": "id:TLEI9o1HdY4", "Meal planning session": "id:HRqvi4QnJlM"},
   "Wholesale Supplier": {"Rice, 50 kg bag": "id:xiV6ld82kI0", "Soft drinks, crate of 24": "id:8tyKRb0B3iA"},
   "Wig Shop": {"Wig fitting": "id:EyVXt7F1oIo", "Wig styling": "id:KvnmATPKTsE"},
 }
@@ -396,6 +402,18 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "0-HAIyTj7Xw", a photo credited to the brand account "freestocks": now a hand holding three blister packs of white tablets (batch 61).
+  # Was "nss2eRzQwgw", a photo credited to the brand account "freestocks": now two blister packs of white tablets on a grey table (batch 61).
+  "Pharmacy & Drugstore": {"0-HAIyTj7Xw": "id:dWUCuIEKjeg", "nss2eRzQwgw": "id:IyBoSN9dPhY"},
+  # Was "DlZD4V2j9oM", a photo credited to the brand account "freestocks": now rows of colourful handmade soap bars (batch 61).
+  "Natural Soap": {"DlZD4V2j9oM": "id:BnhTw3eXA5A"},
+  # Was "kinSYGfBSzc", a photo credited to the studio account "Bermix Studio": now a soft-toy cow wearing a stethoscope (batch 61).
+  "Pediatric Clinic": {"kinSYGfBSzc": "id:5gliOhRd2mw"},
+  # Was "fd0b-Bl4cFc", a photo credited to the organisation account "National Cancer Institute": now small sample tubes in a green tube rack (batch 60).
+  "Lab Supplies": {"fd0b-Bl4cFc": "id:QHBtGNo580Y"},
+  # Was "egT3xtDu9DQ", a photo credited to the organisation account "National Cancer Institute": now a close-up of a microscope objective lens above the stage (batch 60).
+  # Was "0tdBHmsWYuI", a photo credited to the organisation account "National Cancer Institute": now a gloved hand holding a rack of small sample tubes (batch 60).
+  "Diagnostic Lab": {"0tdBHmsWYuI": "id:JcsYP0IJvnI", "egT3xtDu9DQ": "id:_c70Nhh6p44"},
   # Was "mvHuY-t4QII", a photo credited to the brand account "Sincerely Media": now a hand holding a small interlocking wooden puzzle (batch 59).
   "Occupational Therapy": {"mvHuY-t4QII": "id:z4fOSk2XFUA"},
   # Was "LYn0koTX-oo", a photo credited to the brand account "Sincerely Media": now a therapist treating a heel with a shockwave applicator, hands and foot only (batch 59).
