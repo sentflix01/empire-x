@@ -101,6 +101,7 @@
 - Sample photos batch 76: the Occupational Therapy About photo (a studio account's dumbbell exercise) replaced with a clinician fitting a wrist splint.
 - Sample photos batch 77: the License Assistance hero (a learner-driver L sign) replaced with a driving examiner and a candidate on a cone course.
 - Sample photos batch 78: Container Sales "Container delivery" and Beverage Distributor "Soft drinks" no longer share a photo with another business type; they now show a truck carrying a plain container and a row of unlabelled soda bottles.
+- Sample photos batch 79: the Speech Therapy hero (an empty lounge) is now a child with an alphabet puzzle, one Speech Therapy gallery photo now shows picture-and-letter puzzle pieces, and the Refrigerated Transport hero is now a white trailer truck on the road.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
