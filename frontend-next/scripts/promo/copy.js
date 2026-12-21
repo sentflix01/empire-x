@@ -655,8 +655,9 @@ window.COPY = {
   // Amharic (21 Dec 2026). `cap` is the approved v1 subtitle track (public/promo/
   // *-v1.am.vtt), keyed so render.mjs writes the v2 .am.vtt from the same timings.
   // The frame itself stays English; these lines are only for the subtitle track.
-  // DRAFTS (Proposed, owner to confirm; project-brain/DECISIONS.md 2026-12-21):
-  // hook, end, cta, startFree, freeLine, credit, and any cap key marked // draft.
+  // The v2 lines (hook, end, cta, startFree, freeLine, credit and cap v2n1-v2n10)
+  // were drafts and were approved by the owner on 21 Dec 2026
+  // (project-brain/DECISIONS.md 2026-12-21).
   am: {
     cap: {
       v1a: "መቀላቀል ነጻ ነው።",
@@ -748,16 +749,16 @@ window.COPY = {
       v2aq: "ደንበኛው በቀጥታ ይከፍልዎታል። ያረጋግጡት።",
       v2ar: "ይገንቡ። ይቀይሩ። ይሽጡ። ያለ ኮድ።",
       v2as: "Nodbusiness። በነጻ ይጀምሩ።",
-      v2n1: 'የቢዝነስዎን ዓይነት ይምረጡ፦ ዝግጁ አብነቶች።', // draft
-      v2n2: 'በገጹ ላይ በቀጥታ ይቀይሩት።', // draft
-      v2n3: 'ማንኛውንም ቃል ወይም ዋጋ ነክተው ይጻፉ።', // draft
-      v2n4: 'አይሸጡትም? ይሰርዙት።', // draft
-      v2n5: 'የራስዎን ፎቶዎች ያስገቡ።', // draft
-      v2n6: 'ክፍልን በሚፈልጉት ቦታ ያክሉ።', // draft
-      v2n7: 'የራስዎ አድራሻ፣ ስልክ እና ኢሜይል።', // draft
-      v2n8: 'WhatsApp እና የሥራ ሰዓት።', // draft
-      v2n9: 'በማንኛውም ጊዜ ይቀይሩት፦ «Edit» ይንኩ።', // draft
-      v2n10: 'አዲስ ዋጋ። ተሽጦ አልቋል? አንድ ንክኪ።', // draft
+      v2n1: 'የቢዝነስዎን ዓይነት ይምረጡ፦ ዝግጁ አብነቶች።',
+      v2n2: 'በገጹ ላይ በቀጥታ ይቀይሩት።',
+      v2n3: 'ማንኛውንም ቃል ወይም ዋጋ ነክተው ይጻፉ።',
+      v2n4: 'አይሸጡትም? ይሰርዙት።',
+      v2n5: 'የራስዎን ፎቶዎች ያስገቡ።',
+      v2n6: 'ክፍልን በሚፈልጉት ቦታ ያክሉ።',
+      v2n7: 'የራስዎ አድራሻ፣ ስልክ እና ኢሜይል።',
+      v2n8: 'WhatsApp እና የሥራ ሰዓት።',
+      v2n9: 'በማንኛውም ጊዜ ይቀይሩት፦ «Edit» ይንኩ።',
+      v2n10: 'አዲስ ዋጋ። ተሽጦ አልቋል? አንድ ንክኪ።',
       v3a: "ጓደኞችዎ እዚህ አሉ።",
       v3b: "ፎቶዎች፣ ዜናዎች፣ መውደዶች፦ ያሸብልሉ።",
       v3c: "ስሜትዎን ለመግለጽ ይንኩ።",
@@ -810,20 +811,20 @@ window.COPY = {
       v3ax: "…በአንድ መተግበሪያ። Nodbusiness።",
     },
     hook: {
-      start: 'ጓደኞችዎ፣ ሱቅዎ፣ ድረ-ገጽዎ። አንድ ነጻ መተግበሪያ።', // draft
-      owner: 'የሱቅዎ ድረ-ገጽ በደቂቃዎች ውስጥ። ያለ ኮድ።', // draft
-      customer: 'በአቅራቢያዎ ያግኙት። ያወዳድሩ። ይግዙ ወይም ቦታ ያስይዙ።', // draft
+      start: 'ጓደኞችዎ፣ ሱቅዎ፣ ድረ-ገጽዎ። አንድ ነጻ መተግበሪያ።',
+      owner: 'የሱቅዎ ድረ-ገጽ በደቂቃዎች ውስጥ። ያለ ኮድ።',
+      customer: 'በአቅራቢያዎ ያግኙት። ያወዳድሩ። ይግዙ ወይም ቦታ ያስይዙ።',
     },
     end: {
-      start: 'ጓደኞችዎ፣ ሱቅዎ፣ ድረ-ገጽዎ።', // draft
-      owner: 'የሱቅዎ ድረ-ገጽ፣ ያለ ኮድ።', // draft
-      customer: 'ያግኙ፣ ያወዳድሩ፣ ይግዙ ወይም ቦታ ያስይዙ።', // draft
+      start: 'ጓደኞችዎ፣ ሱቅዎ፣ ድረ-ገጽዎ።',
+      owner: 'የሱቅዎ ድረ-ገጽ፣ ያለ ኮድ።',
+      customer: 'ያግኙ፣ ያወዳድሩ፣ ይግዙ ወይም ቦታ ያስይዙ።',
     },
-    cta: 'ለመጀመር ነጻ ነው። አንድ ደቂቃ ይወስዳል።', // draft
-    startFree: 'በነጻ ይጀምሩ', // draft (same words as the approved v2as)
-    freeLine: 'የግል እና የንግድ፣ በአንድ መተግበሪያ።', // draft
+    cta: 'ለመጀመር ነጻ ነው። አንድ ደቂቃ ይወስዳል።',
+    startFree: 'በነጻ ይጀምሩ', // same words as v2as
+    freeLine: 'የግል እና የንግድ፣ በአንድ መተግበሪያ።',
     credit: {
-      film: 'ፊልም፦ Big Buck Bunny © Blender Foundation፣ CC BY 3.0', // draft
+      film: 'ፊልም፦ Big Buck Bunny © Blender Foundation፣ CC BY 3.0',
     },
   },
 };

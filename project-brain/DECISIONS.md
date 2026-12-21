@@ -3296,11 +3296,11 @@ items in the open list until confirmed.
 
 ### 2026-12-21 — Landing videos v2: the six P1 fixes
 
-- **Status:** Proposed (owner to confirm). The owner asked for the six P1 fixes on 21 Dec 2026 ("Start the six P1
+- **Status:** Accepted (owner, 21 Dec 2026: "Approve the drafts"; was Proposed). The owner asked for the six P1 fixes on 21 Dec 2026 ("Start the six P1
   items") and chose: record the builder scenes on today's Live preview ("the builder is finished"); new and changed
   Amharic lines ship as drafts for the owner to approve; credit *Big Buck Bunny*, do not replace it. The wording of
-  the promise lines, the closing card and the chip below is Claude's, for the owner to confirm. A lawyer should
-  review the film credit before the production clone launches.
+  the promise lines, the closing card and the chip below is Claude's; the owner approved it and the Amharic drafts
+  on 21 Dec 2026. A lawyer should still review the film credit before the production clone launches.
 - **Decision owner:** Project owner
 - **Context:** The landing video review (21 Dec 2026, artifact "Landing video review") found, in the three audience
   videos (`start-v1`, `owner-v1`, `customer-v1`): no promise in the first seconds (the posters were frames from the
@@ -3335,11 +3335,13 @@ items in the open list until confirmed.
      (`promo.filmCredit`) and in `scripts/promo/real/README.md`.
   7. **Amharic subtitles from one source.** `scripts/promo/copy.js` has an `am` block: the 139 approved v1 lines,
      keyed, and `render.mjs` writes `<name>-v2.am.vtt` with the English timings. The Amharic track also carries the
-     words drawn on the picture (promise, chip, closing card), which stay English in the frame. **Drafts for the
-     owner to approve:** `hook.start`, `hook.owner`, `hook.customer`, `end.start`, `end.owner`, `end.customer`,
+     words drawn on the picture (promise, chip, closing card), which stay English in the frame. **Approved by the
+     owner on 21 Dec 2026 (were drafts):** `hook.start`, `hook.owner`, `hook.customer`, `end.start`, `end.owner`, `end.customer`,
      `cta`, `startFree`, `freeLine`, `credit.film` in `copy.js`, the owner video's new or changed caption lines
-     (marked `// draft`), and the new app words `promo.endTitle`, `promo.watchAgain`, `promo.filmCredit` (and the
-     changed `promo.builderDescription`) in `language/amharic.xlsx`.
+     (`v2n1`–`v2n10`), and the new app words `promo.endTitle`, `promo.watchAgain`, `promo.filmCredit` in
+     `language/amharic.xlsx`. The owner video's description `promo.builderDescription` had changed in English, so
+     Claude wrote a new Amharic translation of it; the owner asked Claude to approve it ("approve the language by
+     yourself then if it has any defect i will tell you"), so it is approved and the owner will report any defect.
 - **Sources:** video marketing guidance that viewers decide in the first seconds and that a video should end on
   one clear next step (Wistia, Vidyard and YouTube's own end-screen guidance); WCAG 2.2 (1.2.2 captions, 2.2.2
   no autoplay with sound: the player stays muted, 2.4.3 focus order: "Watch again" returns focus to the video);
