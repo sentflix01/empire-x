@@ -1,5 +1,17 @@
 # Project Brain Changelog
 
+## 2026-12-21 — Docs that match the code, checked by tests (audit Medium batch 25)
+
+- Incident playbook: names the secrets in use today, points to `audit_logs`, and says how to rotate `JWT_SECRET`
+  without locking out everyone with two-step sign-in (NB-161). SECURITY.md lists the live secrets (NB-114).
+- One postmortem template with one deadline (72 hours), and SEV-1 to SEV-4 everywhere on the on-call page
+  (NB-163, NB-164).
+- The table inventory gains 27 tables and the feature-flag page the right state of `two_factor_auth`; tests now fail
+  when either page differs from the code (NB-104, NB-136).
+- New migrations are shown in the exported style with a rollback note; `migrate104`–`115` are listed (NB-106).
+- State management, CI/CD, current state and README describe what runs today: server data loading, queued (never
+  cancelled) deploys, queue workers off, Supabase Storage first (NB-101, NB-160, NB-172, NB-174).
+
 ## 2026-12-21 — Ordered deploys, optimised product images, one confirmation pattern (audit Medium batch 24)
 
 - The frontend deploys only after the new backend is live; pushes to `main` no longer deploy straight from Vercel's Git

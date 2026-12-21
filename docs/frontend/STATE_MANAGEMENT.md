@@ -1,7 +1,7 @@
 # Nodbusiness — Frontend State Management
 
 > How state is managed in `frontend-next/`. Read this before adding new state.
-> Last updated: 2026-12-18 (busy API answers, shared flag checks); 2026-12-10
+> Last updated: 2026-12-21 (server data as it is really fetched, audit NB-101); 2026-12-18 (busy API answers, shared flag checks); 2026-12-10
 
 ---
 
@@ -28,9 +28,9 @@
 │  URL State              next/navigation useSearchParams         │
 │  (filters, search, tab)                                         │
 ├─────────────────────────────────────────────────────────────────┤
-│  Server State           TanStack Query (useQuery, useMutation)  │
-│  (products, posts,      Fetched from backend API               │
-│   orders, profiles)     Cached, revalidated automatically       │
+│  Server State           API modules in lib/api + useEffect +    │
+│  (products, posts,      useState in the screen (today).         │
+│   orders, profiles)     TanStack Query: target for new screens  │
 ├─────────────────────────────────────────────────────────────────┤
 │  Global Client State    React Context + Zustand store           │
 │  (auth user, cart,      AuthContext (auth truth); CartContext   │
@@ -44,7 +44,10 @@
 
 **In words:** state lives in four layers. URL state (filters, search, tab) is
 read with `useSearchParams`. Server data (products, posts, orders, profiles) is
-fetched and cached by TanStack Query. App-wide client state uses React Context
+~~fetched and cached by TanStack Query~~ fetched by each screen through the API
+modules (`entities` and the others in `lib/api`) in an effect and kept in
+`useState`; nothing caches it between screens. TanStack Query is set up and is
+the proposed target for new screens (see [Server State](#server-state)). App-wide client state uses React Context
 plus one Zustand store: `AuthContext` is the source of truth for the signed-in
 user, and `CartContext` wraps the Zustand cart slice. Short-lived UI state
 (open modals, form values) stays in the component with `useState`/`useReducer`.
@@ -73,7 +76,7 @@ auth, feed and notifications slices (and the `sessionStorage` copy of the
 user) is tracked as an open owner decision in `DOCS_AUDIT_REPORT.md` (DOC-067).
 
 When to use the store: shared client state that many unrelated components
-toggle (cart lines, bookmark IDs). Server data still belongs in TanStack Query.
+toggle (cart lines, bookmark IDs). Server data does not belong in the store: see [Server State](#server-state).
 
 ## Auth State (`AuthContext`)
 
@@ -127,11 +130,49 @@ const { cart, addItem, removeItem, updateQty, clearCart, loading } = useCart()
 
 ---
 
-## Server State (TanStack Query)
+## Server State
+
+### How it works today (checked 2026-12-21, audit NB-101)
+
+Screens call an API module in an effect and keep the answer in `useState`,
+with their own loading and error state:
+
+```tsx
+const [products, setProducts] = useState<Product[]>([])
+const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
+
+useEffect(() => {
+  let current = true                       // ignore an answer that arrives late
+  setStatus('loading')
+  entities.Product.filter({ seller_id: userId })
+    .then((rows) => { if (current) { setProducts(rows); setStatus('ready') } })
+    .catch(() => { if (current) setStatus('error') })
+  return () => { current = false }
+}, [userId])
+```
+
+Rules for this pattern:
+
+- Go through `lib/api` (never a bare `fetch`): it adds the token, the silent
+  refresh and the busy-service handling.
+- Show loading, error (with Retry) and empty as three different states; a
+  failed request is never shown as an empty list (NB-324).
+- Ignore late answers when the inputs change, as above.
+- After a change, update the list from the response or load it again.
+
+`QueryClientProvider` is mounted in `app/providers.tsx`, but the only component
+that uses `useQuery` is `components/suggestions/PeopleYouMayKnow.tsx`, which no
+screen shows at the moment.
+
+### Target for new screens: TanStack Query (Proposed, NB-090)
 
 **Location:** `frontend-next/lib/query-client.ts`
 
-All API data should be fetched with `useQuery` or `useMutation`. Never store API responses in `useState` directly.
+~~All API data should be fetched with `useQuery` or `useMutation`. Never store API responses in `useState` directly.~~
+A new screen that shares server data with others, or reloads it often, should
+use `useQuery` / `useMutation`. Existing screens move when they are changed for
+another reason; there is no big-bang rewrite. The decision waits for the owner
+(`project-brain/DECISIONS.md`, 2026-12-21, batch 25).
 
 ```tsx
 // Fetch a list
@@ -160,7 +201,7 @@ from `@/lib/apiErrorMessage` for the message to show, and `apiErrorBody(err)` wh
 branching on a machine code (e.g. `body?.error === 'business_profile_required'`).
 Both also accept raw axios errors.
 
-**Query key conventions:**
+**Query key conventions** (for screens that use TanStack Query):
 
 | Data | Query key |
 |---|---|
@@ -189,9 +230,9 @@ s.on('new_notification', (notif) => {
   toast(notif.title, { ... })
 })
 
-// For messages — in the ChatRoom page
+// For messages — in the chat view: add the message to the screen's own state
 s.on('new_message', (msg) => {
-  queryClient.setQueryData(['messages', conversationId], (old) => [...old, msg])
+  setMessages((old) => (old.some((m) => m.id === msg.id) ? old : [...old, msg]))
 })
 ```
 
@@ -204,17 +245,14 @@ s.on('new_message', (msg) => {
 ## What NOT to Do
 
 ```tsx
-// ❌ Don't fetch in useEffect + useState
+// ❌ Don't call fetch directly, or drop loading, errors and late answers
 const [products, setProducts] = useState([])
 useEffect(() => {
   fetch('/api/products').then(r => r.json()).then(setProducts)
 }, [])
 
-// ✅ Use TanStack Query instead
-const { data: products } = useQuery({
-  queryKey: ['products'],
-  queryFn: () => entities.Product.list(),
-})
+// ✅ Use an API module with loading and error state (see "Server State"),
+//    or useQuery on a new screen
 
 // ❌ Don't call auth.me() directly in components
 const [user, setUser] = useState(null)
@@ -225,10 +263,10 @@ const { user } = useAuth()
 
 // ❌ Don't store server data in context
 const [allProducts, setAllProducts] = useState([])
-// Put this in TanStack Query, not context
+// Keep it in the screen that shows it (or in TanStack Query), not context
 
 // ❌ Don't use Redux for this project
-// TanStack Query + Context (+ the existing Zustand store) is enough
+// The layers above are enough
 ```
 
 ## API errors when the service is busy and shared flag checks (18 Dec 2026)

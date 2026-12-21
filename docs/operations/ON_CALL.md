@@ -1,6 +1,6 @@
 # Nodbusiness — On-Call Guide
 
-> Last reviewed: 2026-12-09
+> Last reviewed: 2026-12-21
 
 > Who is responsible when something breaks, how to respond, and what to do at every severity level.
 > This is the first document you read when your phone alerts at 3AM.
@@ -12,7 +12,7 @@
 | Acronym | Full Form |
 |---------|-----------|
 | SLA | Service Level Agreement |
-| P0/P1/P2/P3 | Priority 0/1/2/3 — incident severity levels |
+| SEV-1 … SEV-4 | Severity levels, SEV-1 the worst (older texts say P0–P3) |
 | RCA | Root Cause Analysis |
 | MTTR | Mean Time to Resolve |
 | CEO | Chief Executive Officer |
@@ -63,7 +63,7 @@ You will be paged from:
 - **Sentry** — uncaught errors in backend or frontend
 - **UptimeRobot** — 5-minute checks on `/health`, email alerts (see `MONITORING.md`); cron-job.org pings every minute only to keep the free Render instance awake
 - **Render** — deploy failures and health-check failures (Render dashboard / email)
-- **DevOps Live Error Feed** — `/devops` panel shows real-time errors
+- **DevOps Live Error Feed** — `/admin/devops` page shows real-time errors
 - **User reports** — the support contact (`CONTACT_EMAIL` in `frontend-next/lib/legalIdentity.ts` until a role address exists), social media
 - **Manual escalation** — teammate or CEO messages you
 
@@ -74,7 +74,7 @@ You will be paged from:
 ### Step 1: Acknowledge (within response SLA)
 ```text
 - Open the alert
-- Post in #incidents channel: "I'm on it — investigating"
+- Post in the team Telegram "Nodbusiness Incidents": "I'm on it — investigating"
 - Check: is this actually happening? (Check Sentry, /health endpoint, try the app yourself)
 ```
 
@@ -89,10 +89,11 @@ You will be paged from:
 
 ### Step 3: Communicate
 ```text
-P0/P1: Update status page within 15 minutes
-P0/P1: Notify CEO immediately (call if no response in 5 min)
-P2: Post update in #engineering within 1 hour
-All: Keep status page updated every 30 min during active incident
+SEV-1/SEV-2: Notify CEO immediately (call if no response in 5 min)
+SEV-1/SEV-2: Tell users if they are affected (support/CRISIS_COMMUNICATION.md)
+SEV-3: Post an update in the team Telegram within 1 hour
+All: Update the team Telegram at the cadence in SEVERITY_LEVELS.md
+Status page: not set up yet (INCIDENT_RESPONSE.md § Status Page)
 ```
 
 ### Step 4: Resolve
@@ -119,9 +120,8 @@ Option C: Disable feature
 
 ### Step 5: Post-Incident
 ```text
-- Post "resolved" on status page
-- Write incident summary in #incidents within 24h
-- Schedule post-mortem within 72h for P0/P1
+- Post "resolved" in the team Telegram, and to users if they were told
+- Write the postmortem within 72h for SEV-1/SEV-2 (POSTMORTEM_TEMPLATE.md)
 - Add to Runbooks if new fix discovered
 ```
 
@@ -136,7 +136,7 @@ curl https://nodbusiness-backend-9psf.onrender.com/health
 ```
 
 ### View recent errors
-Navigate to DevOps → Live Errors tab (real-time error feed)
+Navigate to Admin → DevOps (`/admin/devops`) → Live Errors tab (real-time error feed)
 
 ### Check database
 Supabase → Dashboard → Table Editor → run queries
@@ -171,6 +171,13 @@ Full procedure: [DEPLOYMENT.md § 5](DEPLOYMENT.md#5-rollback).
 ---
 
 ## 7. Post-Incident Report Template
+
+Use **[POSTMORTEM_TEMPLATE.md](POSTMORTEM_TEMPLATE.md)**, the only current
+template: required after every SEV-1 and SEV-2, within **72 hours** of
+mitigation ([SEVERITY_LEVELS.md § Postmortems](SEVERITY_LEVELS.md#postmortems)).
+
+<details>
+<summary>Superseded template (kept for reference, do not use)</summary>
 
 Fill this within 24 hours of resolution:
 
@@ -207,7 +214,9 @@ Fill this within 24 hours of resolution:
 **Will we publish a public post-mortem?** Yes / No
 ```
 
+</details>
+
 ---
 
 *Owner: On-call engineer (rotating), CEO (escalation)*
-*Review: After every P0/P1 incident*
+*Review: After every SEV-1/SEV-2 incident*

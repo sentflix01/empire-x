@@ -3,7 +3,7 @@
 > A living document. Track what needs to improve and why.
 > Add items when you notice them. Resolve them intentionally, not reactively.
 > Priority: High (fix before Phase 2) · Medium (fix in Phase 2) · Low (nice to have)
-> **Last updated:** December 21, 2026 (TD-031, TD-032, TD-033 and TD-034 added)
+> **Last updated:** December 21, 2026 (TD-031, TD-032, TD-033 and TD-034 added; TD-012 re-checked)
 
 ---
 
@@ -208,9 +208,9 @@ Removed the old Vite frontend folder entirely. `frontend-next/` is the only fron
 ---
 
 ### TD-012: Audit logging for financial transactions
-**Status:** Partial (re-checked 2026-12-05)  
-**Problem:** The `audit_logs` table exists (`backend/db/migrate36.js`) and `backend/lib/auditLogger.ts` writes to it, but only from `routes/orders.ts` and `routes/wallet.ts`. Admin actions, subscription payments and direct-order payment confirmations are not logged there, and the table is not append-only (no trigger or role preventing UPDATE/DELETE). Wallet and commission flows are retired since 2026-10-16.  
-**Fix:** Call `auditLog()` from admin, subscription and direct-order confirmation routes; revoke UPDATE/DELETE on `audit_logs` for the application role.
+**Status:** Partial (re-checked 2026-12-21)  
+**Problem:** The `audit_logs` table exists (`backend/db/migrate36.js`) and `backend/lib/auditLogger.ts` writes to it. ~~Only from `routes/orders.ts` and `routes/wallet.ts`.~~ Since 2026-12-21 admin, moderation, appeal, identity-check and feature-flag actions are logged as well. Plan payments and direct-order payment confirmations are still not logged there, and the table is not append-only (no trigger or role preventing UPDATE/DELETE). Wallet and commission flows are retired since 2026-10-16.  
+**Fix:** Call `auditLog()` from ~~admin,~~ subscription and direct-order confirmation routes; revoke UPDATE/DELETE on `audit_logs` for the application role.
 **Update 2026-12-21 (audit NB-056):** the first half is done: every admin, moderation, flag and money state change writes an entry, and `backend/__tests__/adminAuditCoverage.test.ts` keeps it that way. Still open: the table is not append-only.  
 **Impact:** Compliance, fraud investigation.
 

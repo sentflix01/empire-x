@@ -18,9 +18,15 @@ Push to main branch
 │  (ci.yml — must pass before deploy)     │
 │                                         │
 │  ├── check-skip                         │
-│  ├── backend (typecheck + tests)        │
+│  ├── backend (typecheck + DB + unit)    │
 │  ├── frontend (lint + typecheck + build)│
-│  └── audit (npm audit --level=high)     │
+│  ├── frontend-tests (Vitest)            │
+│  ├── e2e (journeys; landing page in     │
+│  │        Chrome and Safari engine)     │
+│  ├── secrets (gitleaks, new commits)    │
+│  ├── audit (npm audit --level=high)     │
+│  ├── docs-links (report-only)           │
+│  └── docs-freshness (pull requests only)│
 └─────────────────────┬───────────────────┘
                       │ on: CI success
                       ▼
@@ -49,9 +55,9 @@ Push to main branch
 | `DEMO_DATABASE_URL` | `deploy.yml` migrate job (Demo step) | Demo Supabase project Postgres URI, same value as on Render. Missing → Demo migrations skipped with a notice |
 | `RENDER_DEPLOY_HOOK_URL` | `deploy.yml` deploy-backend job | `https://api.render.com/deploy/srv-...?key=...` |
 | `VERCEL_TOKEN` | `deploy.yml` deploy-frontend job | Vercel personal access token |
-| `BACKEND_URL` | `deploy.yml` healthcheck job | `https://<backend-host>` (the Render service URL) |
+| `BACKEND_URL` | `deploy.yml` (backup before migrations, wait for the new commit, health check), `scheduled-jobs.yml` | `https://<backend-host>` (the Render service URL) |
 | `FRONTEND_URL` | `deploy.yml` healthcheck job | `https://<frontend-host>` (the Vercel production URL) |
-| `JOBS_SECRET` | `scheduled-jobs.yml` | Same 32+ character value as `JOBS_SECRET` on the backend |
+| `JOBS_SECRET` | `scheduled-jobs.yml`, `deploy.yml` (backup before migrations, NB-344) | Same 32+ character value as `JOBS_SECRET` on the backend |
 | `BACKUP_R2_BUCKET_NAME`, `BACKUP_R2_ACCOUNT_ID`, `BACKUP_R2_ACCESS_KEY_ID`, `BACKUP_R2_SECRET_ACCESS_KEY` (or the `R2_*` uploads equivalents) | `restore-drill.yml` | Same values as on the backend; a read-only token for the backup bucket is enough. Missing → the drill is skipped with a warning |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | `deploy.yml` healthcheck, `restore-drill.yml` | Optional failure alerts |
 
@@ -69,7 +75,7 @@ Set at: `https://github.com/sentflix01/empire-x/settings/secrets/actions`
 Skips CI if the head commit message contains `[skip ci]` or `[ci skip]` (GitHub also honours these natively). There is no skip by commit author: an author name can be forged, and a skipped run concludes "success", which would let `deploy.yml` deploy untested code (audit NB-063).
 
 ### 2. backend (timeout: ~~15~~ 20 min since 2026-12-21: coverage adds about a fifth)
-Runs against a local PostgreSQL 16 container.
+Runs against the PostgreSQL that comes with the GitHub runner, started in the job (`systemctl start postgresql.service`); no container is pulled, so Docker Hub or Supabase cannot block a build.
 
 ```yaml
 env:
@@ -81,7 +87,7 @@ env:
 Steps:
 - `npm ci` — install dependencies
 - `npx tsc --noEmit` — TypeScript typecheck (blocking)
-- `npm run migrate` — run all 38 migrations against test DB
+- `npm run migrate` — run every migration against the test database
 - ~~`npx jest --runInBand --forceExit --testTimeout=10000` — 308 tests (blocking)~~
 - `npm run test:db:coverage` — the database-backed suite against the runner's Postgres, with coverage (blocking)
 - `npm run test:coverage` — the Jest unit and integration suites with coverage (blocking)
@@ -106,7 +112,12 @@ Steps:
 - `npm ci --legacy-peer-deps`
 - `npm run lint` — ESLint (blocking)
 - `npx tsc --noEmit` — TypeScript typecheck (blocking)
+- `npm run typecheck:strict` — strict TypeScript ratchet (blocking)
 - `npm run build` — Next.js build (blocking)
+- `npm run check:css` — every Tailwind class used has a rule (blocking)
+
+The Vitest unit tests run in their own parallel job, `frontend-tests`
+(`npm run test:coverage`, blocking).
 
 Build env vars used in CI:
 ```yaml
@@ -125,7 +136,8 @@ NEXT_PUBLIC_SENTRY_DSN: ""
 - Throwaway Postgres on the runner → `npm run migrate` → `npm run seed:e2e` (buyer and seller accounts with one-off passwords, plus "E2E Seller Shop" on an active plan with a payment method)
 - Backend in development mode with `CHAPA_SECRET_KEY=SANDBOX` (the built-in fake Chapa, refused in production) so plan payments complete
 - Production frontend build with a well-formed fake `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (the Google button renders; no real Google call is made)
-- `npx playwright test --project=chromium` (every spec except the two-person messaging suite, which runs in `e2e-messaging.yml`)
+- Three parallel jobs, each with its own runner, build and database: Chromium journeys, the landing page on every device in Chrome, and the same in Safari's engine (WebKit)
+- `npx playwright test --project=chromium` (journeys job; every spec except the two-person messaging suite, which runs in `e2e-messaging.yml`)
 - `node e2e/check-no-skips.mjs e2e-report.json` fails the job if any test skipped: specs skip themselves when seed data or settings are missing, which would otherwise look green
 - Evidence uploads (landing screenshots, results on failure) are `continue-on-error`: a full artifact storage quota failed jobs whose tests all passed (27 Nov 2026), which blocked deploys. A failed upload shows as a warning; test failures still fail the job. Free space by deleting old artifacts or raising the Actions storage limit
 - Guided tours count as seen in every test browser (`e2e/tours-seen.ts`), so the specs do not depend on the tour default (F-031)
@@ -317,10 +329,14 @@ Runs the Playwright messaging spec on pull requests to `main` that touch the cha
 ```yaml
 concurrency:
   group: deploy-production
-  cancel-in-progress: true
+  cancel-in-progress: false
 ```
 
-Only one deploy runs at a time. If a new deploy starts while one is running, the old one is cancelled.
+Only one deploy runs at a time. ~~If a new deploy starts while one is running, the old one is cancelled.~~
+A running deploy is never cancelled, because it may be in the middle of a
+migration. A newer one waits for it to finish. GitHub keeps only the newest
+waiting run, so if several pushes arrive during a deploy, the ones in between
+are skipped and their changes ship with the last one.
 
 ---
 
@@ -339,7 +355,7 @@ git commit -m "docs: update README [skip ci]"
 | Stage | Duration |
 |---|---|
 | CI — check-skip | <5s |
-| CI — backend typecheck + 308 tests | ~3 min |
+| CI — backend typecheck + tests | ~3 min |
 | CI — frontend lint + typecheck + build | ~2 min |
 | CI — security audit | ~30s |
 | Deploy — gate | <5s |

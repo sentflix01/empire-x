@@ -2,8 +2,8 @@
 
 > How Nodbusiness ships features safely: the real flag registry, how evaluation works, and the
 > rollout rules every engineer follows.
-> **This page is generated against `backend/lib/featureFlags.ts` — the code is the source of
-> truth. Update this doc in the same PR that changes `DEFAULT_FLAGS`.**
+> **The code (`backend/lib/featureFlags.ts`) is the source of truth. This page is kept by hand: update it in the
+> same PR that changes `DEFAULT_FLAGS`; `backend/__tests__/docsMatchCode.test.ts` compares the two (audit NB-136).**
 > Last updated: 2026-12-21
 
 ---
@@ -87,7 +87,7 @@ The public page guide checks only `GET /api/flags/page-guided-tours`; its comple
 ### Account & platform
 | Flag | Default | Description |
 |------|---------|-------------|
-| `two_factor_auth` | ❌ off | TOTP two-factor authentication |
+| `two_factor_auth` | ✅ on (100%) | TOTP two-factor authentication |
 | ~~`business_hours`~~ | removed 2026-11-28 | Was never checked by any code; replaced by `appointment_booking` (Health & Medical audit) |
 | `business_type_picker` | ✅ on (100%) | Create/Edit Business picks Category › Subcategory › Type, and Showroom Studio's template step shows the same groups. Off: the older 9-category grid comes back; saved data is kept. Public check: `GET /api/flags/business-type-picker`. Decision 2026-11-25 |
 | `studio_add_missing_words` | ✅ on (100%) | Showroom Studio Live preview: the chosen section shows an "Add …" chip for each of its empty words (a subtitle, button words, a heading …; not phone, email or link fields). A tap opens the typing box, empty, where the words will show; Esc or leaving it empty keeps the field empty with no Undo step, and a stand-in is never saved. Words a section does not draw on its own open the form at that section; with `studio_page_words` on, the words a section never shows get no chip and are in its Settings panel instead. Off: empty words are filled in on the form only. Public check: `GET /api/flags/studio-add-missing-words`. Decision 2026-12-18 (Step 5) |

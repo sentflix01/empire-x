@@ -318,10 +318,28 @@ Details: `docs/backend/PAYMENT_INTEGRATION.md`.
 |---|---|---|
 | `JWT_SECRET` | Render env vars | Git, logs, client bundle |
 | `DATABASE_URL` | Render env vars | Git, logs, client bundle |
-| `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | Render env vars | Git, logs, client bundle |
-| `CHAPA_SECRET_KEY` | Render env vars | Git, logs, client bundle |
+| `OTP_SALT` | Render env vars | Git, logs, client bundle |
+| `MFA_ENCRYPTION_KEY` (two-step sign-in; falls back to `JWT_SECRET`) | Render env vars | Git, logs, client bundle |
+| `EXTERNAL_API_ENCRYPTION_KEY` | Render env vars | Git, logs, client bundle |
+| `API_PROXY_SECRET` | Render and Vercel (Sensitive, server-only) | Git, logs, client bundle; never `NEXT_PUBLIC_` |
+| `JOBS_SECRET` | Render env vars and GitHub Actions secrets | Git, logs, client bundle |
+| `STRIPE_SECRET_KEY` / `STRIPE_SUBSCRIPTION_WEBHOOK_SECRET` (plan billing) | Render env vars | Git, logs, client bundle |
+| ~~`STRIPE_WEBHOOK_SECRET`~~ (retired: the order-checkout webhook answers 410 since 2026-10-16) | — | Git, logs, client bundle |
+| `CHAPA_SECRET_KEY` / `CHAPA_WEBHOOK_SECRET` (plan billing) | Render env vars | Git, logs, client bundle |
+| `SUPABASE_STORAGE_KEY` (full access to storage) | Render env vars; GitHub Actions secret for the storage backup | Git, logs, client bundle |
+| `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `BACKUP_R2_ACCESS_KEY_ID`, `BACKUP_R2_SECRET_ACCESS_KEY` | Render env vars and GitHub Actions secrets | Git, logs, client bundle |
+| `TELEGRAM_BOT_TOKEN` / `TELEGRAM_WEBHOOK_SECRET` | Render env vars (the bot token also in GitHub Actions secrets) | Git, logs, client bundle |
+| `VAPID_PRIVATE_KEY`, `REDIS_URL`, AI provider keys | Render env vars | Git, logs, client bundle |
+| `RENDER_DEPLOY_HOOK_URL`, `VERCEL_TOKEN` | GitHub Actions secrets | Git, logs |
+| `SENTRY_AUTH_TOKEN` | Vercel (build only) | Git, logs, client bundle |
+| `DEMO_*` secrets | As their real counterparts, with different values | Git, logs, client bundle |
 | `RESEND_API_KEY` / SMTP creds | Render env vars | Git, logs, client bundle |
-| `NEXT_PUBLIC_*` | Vercel env vars | Server-only code |
+| `NEXT_PUBLIC_*` (not secret: shipped to every browser) | Vercel env vars | Must never hold a secret |
+
+The full list, with formats and who needs each one, is
+[ENVIRONMENT_VARIABLES.md](../operations/ENVIRONMENT_VARIABLES.md). What to
+rotate after a leak, and in which order:
+[INCIDENT_RESPONSE.md](../operations/INCIDENT_RESPONSE.md#sev-1-response-security-breach).
 
 `.env` is gitignored; `.env.example` contains placeholders only.
 `backend/db/dev-credentials.json` is no longer in Git (checked 2026-12-05 with `git ls-files`). Local seed passwords come from environment variables; never seed a hosted database.

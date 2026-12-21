@@ -2,9 +2,10 @@
  * lib/mfa.ts — storage and checks for two-factor sign-in (audit F-017).
  *
  * The TOTP secret is encrypted with AES-256-GCM. The key is derived with HKDF
- * from MFA_ENCRYPTION_KEY when set, otherwise from JWT_SECRET; changing the
- * source secret makes existing secrets unreadable, and people then sign in
- * with a recovery code and set up again.
+ * from MFA_ENCRYPTION_KEY when set, otherwise from JWT_SECRET. Changing the
+ * source secret makes existing secrets AND recovery codes unusable (both use
+ * it), which locks those people out: before rotating JWT_SECRET, set
+ * MFA_ENCRYPTION_KEY to its old value (docs/operations/INCIDENT_RESPONSE.md).
  * Recovery codes are stored as HMAC-SHA256 hashes and work once each.
  */
 import crypto from 'crypto';

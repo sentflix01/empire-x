@@ -3949,6 +3949,30 @@ items in the open list until confirmed.
   3. and 4. are additive.
 - **Owner steps:** run `migrate125` with the other pending migrations before the backend deploy.
 
+### 2026-12-21 — Docs match the code; how server data is loaded; one postmortem template (audit Medium batch 25: NB-101, NB-104, NB-106, NB-114, NB-136, NB-160, NB-161, NB-163, NB-164, NB-172, NB-174)
+
+- **Status:** Proposed (owner to confirm). Documentation, one code comment and tests; no behaviour change.
+- **Context:** eleven pages said something the code does not do. The most dangerous one: the breach playbook told
+  people to rotate `JWT_SECRET` at once, but without `MFA_ENCRYPTION_KEY` the authenticator secrets **and** recovery
+  codes are tied to it (`backend/lib/mfa.ts`), so everyone with two-step sign-in would be locked out.
+- **Sources (checked 21 Dec 2026):** the code and workflows named in each page; Upstash pricing page (Free: 500K
+  commands a month, 250 MB).
+- **Decision:**
+  1. **Server data:** the docs describe today's pattern (API module + effect + state, with rules for errors and late
+     answers). TanStack Query stays the target for new screens that share or often reload data; no rewrite of existing
+     screens. This is part of the open finding NB-090.
+  2. **Postmortems:** `docs/operations/POSTMORTEM_TEMPLATE.md` is the only current template, due within 72 hours; the
+     two older ones stay on their pages, folded and marked superseded.
+  3. **Breach order:** set `MFA_ENCRYPTION_KEY` to the old `JWT_SECRET` in the same save that rotates `JWT_SECRET`.
+  4. **Drift tests:** `backend/__tests__/docsMatchCode.test.ts` compares the table inventory, the flag table and the
+     deploy concurrency setting with the code.
+- **Rejected:** removing TanStack Query (it is installed, small and wanted by NB-090); rewriting every screen to it now
+  (large, risky, no user benefit by itself); generating the pages (they carry hand-written explanations; a comparing
+  test is enough).
+- **How to reverse:** revert the pages; delete the test file.
+- **Owner steps:** recommended before any incident: set `MFA_ENCRYPTION_KEY` in Render to the **current** `JWT_SECRET`
+  value. Existing two-step sign-ins keep working, and `JWT_SECRET` can then be rotated at any time.
+
 ### 2026-12-21 — Frontend deploys after the backend and only from CI; product images optimised; one confirmation pattern (audit Medium batch 24: NB-343, NB-282, NB-328, NB-331)
 
 - **Status:** Proposed (owner to confirm). Each part is in code and easy to reverse.

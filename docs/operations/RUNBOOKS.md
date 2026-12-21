@@ -3,7 +3,7 @@
 > Step-by-step response procedures for common incidents.
 > The goal is consistent, calm, fast recovery — not heroics.
 > When something goes wrong, open this document first.
-> **Last updated:** 2026-12-18 (Runbook 9: 429s from the edge challenge or our own limiter); 2026-12-09 (rewritten for the deployed stack)
+> **Last updated:** 2026-12-21 (one postmortem template); 2026-12-18 (Runbook 9: 429s from the edge challenge or our own limiter); 2026-12-09 (rewritten for the deployed stack)
 > **Stack:** Render (backend, Docker) · Vercel (frontend) · Supabase (PostgreSQL + Storage) ·
 > Upstash Redis (optional) · UptimeRobot + Sentry + Render/Vercel logs
 > (see [DEPLOYMENT.md](DEPLOYMENT.md) and [MONITORING.md](MONITORING.md))
@@ -82,7 +82,7 @@ The deploy workflow only sends a Telegram alert when the post-deploy health chec
 - Post a status update in the Telegram channel
 
 **Step 6 — Post-incident**
-- Write an incident report (template at the end of this file)
+- Write a postmortem within 72 hours for SEV-1 and SEV-2 ([POSTMORTEM_TEMPLATE.md](POSTMORTEM_TEMPLATE.md))
 - Add a TECHNICAL_DEBT.md item if a code change is needed
 
 ---
@@ -277,6 +277,13 @@ If Resend fails and SMTP is fully configured, the mailer falls back to SMTP (`ba
 
 ## Post-Incident Template
 
+Use **[POSTMORTEM_TEMPLATE.md](POSTMORTEM_TEMPLATE.md)**, the only current
+template: required after every SEV-1 and SEV-2, within **72 hours** of
+mitigation ([SEVERITY_LEVELS.md § Postmortems](SEVERITY_LEVELS.md#postmortems)).
+
+<details>
+<summary>Superseded short template (kept for reference, do not use)</summary>
+
 After every SEV-1 or SEV-2, write a brief report:
 
 ```markdown
@@ -304,3 +311,5 @@ After every SEV-1 or SEV-2, write a brief report:
 - [ ] Action item 1
 - [ ] Action item 2
 ```
+
+</details>
