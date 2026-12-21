@@ -1,6 +1,6 @@
 # Nodbusiness — API Documentation
 
-Last reviewed: 2026-12-14
+Last reviewed: 2026-12-21
 
 > **Scope:** this guide explains the main flows with examples. It does not
 > list every endpoint. The complete, generated list is
@@ -374,7 +374,18 @@ Like or unlike a post. Requires auth.
 - **`DELETE`** on the same paths removes yours. **`GET /api/posts/:id/reactions`** lists counts and the people who reacted, except people who hide their reactions.
 
 ### GET /api/posts/:id/comments
-Get comments for a post. Public.
+Get comments for a post. Public (guests only for posts guests may see).
+
+Paged since 21 Dec 2026 (NB-510): one page of root comments, oldest first, each followed by up to 50 of its
+replies (`reply_count` is the full number). ~~Every comment of the post in one response.~~
+
+| Query | Meaning |
+|---|---|
+| `limit` | Root comments per page, 1–50, default 20. |
+| `cursor` | The `next_cursor` of the previous page (a comment id). Anything else is `422 VALIDATION_ERROR`. |
+| `format=page` | Answer `{ "comments": [...], "next_cursor": "<id>" \| null }`. Without it, the bare array (older clients). |
+
+Each comment carries `reply_count`, `reaction_count`, `top_reactions` (up to 3) and `my_reaction` (null for guests).
 
 ### POST /api/posts/:id/comments
 Add a comment. Requires auth.
@@ -1671,7 +1682,10 @@ Audit 2026-12-18, Medium batch 2:
 - **Mutual friends** (`GET /api/friends/mutual`, NB-481): people who blocked
   the caller, or whom the caller blocked, are left out of both lists. The
   suggestion list (`combined`) also leaves out people who turned off "appear in
-  search" (`user_profiles.searchable = false`).
+  search" (`user_profiles.searchable = false`). Suggestions are bounded (NB-482):
+  only the caller's 200 newest follows, and the 500 newest followers of each of
+  those accounts, are read (migrate126 indexes), so they favour recent
+  connections. At most 50 people are returned.
 - **Trending** (`GET /api/trending`, NB-504): the shared, cached list holds only
   posts by authors whose posts are public. Each signed-in viewer then loses
   posts by people blocked either way, posts they hid and authors they muted.

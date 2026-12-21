@@ -14,7 +14,7 @@ vi.mock('@/lib/api/entities', () => ({
     UserProfile: { filter: vi.fn().mockResolvedValue([]) },
     Business: { filter: vi.fn().mockResolvedValue([{ id: 'b1', business_name: 'Mountain Climb' }]) },
     Like: { create: vi.fn() },
-    Comment: { filter: vi.fn().mockResolvedValue([]), create: vi.fn() },
+    Comment: { filter: vi.fn().mockResolvedValue([]), page: vi.fn().mockResolvedValue({ comments: [], next_cursor: null }), create: vi.fn() },
   },
 }));
 vi.mock('@/lib/api/client', () => ({ default: { get: vi.fn().mockResolvedValue({ data: {} }), post: vi.fn(), delete: vi.fn() } }));

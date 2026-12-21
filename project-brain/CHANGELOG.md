@@ -1,5 +1,14 @@
 # Project Brain Changelog
 
+## 2026-12-21 — Paged comments, bounded friend suggestions, Web Vitals (audit Medium batch 21)
+
+- Post comments load 20 threads at a time with "Load more comments"; each response is bounded and the per-comment
+  subqueries are gone (NB-510).
+- Mutual-friend suggestions read a bounded number of follows, with new indexes (NB-482, migrate126).
+- A 10% sample of real page loads reports LCP, INP, CLS, FCP and TTFB to `/api/vitals`; admins see p75 per route in
+  `/api/metrics` (NB-334).
+- SECURITY.md no longer claims a 24-hour age-refusal hold; it is off by default (NB-353).
+
 ## 2026-12-21 — Order emails retried, public business pages, honest errors, labelled forms (audit Medium batch 20)
 
 - Order emails are stored and retried until sent (after 1 minute up to 6 hours, 6 tries); an alert names emails that

@@ -12,7 +12,7 @@ const auth: { isAuthenticated: boolean; user: { id: string; role?: string } | nu
 vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ ...auth, logout: vi.fn() }) }));
 const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() }));
 vi.mock('@/lib/api/client', () => ({ default: http }));
-const comments = vi.hoisted(() => ({ filter: vi.fn(), create: vi.fn() }));
+const comments = vi.hoisted(() => ({ filter: vi.fn(), page: vi.fn(), create: vi.fn() }));
 vi.mock('@/lib/api/entities', () => ({
   entities: {
     Post: { update: vi.fn(), delete: vi.fn() },
@@ -60,6 +60,7 @@ beforeEach(() => {
   http.post.mockResolvedValue({ data: {} });
   http.delete.mockResolvedValue({ data: { my_reaction: null, like_count: 2, top_reactions: ['😂'] } });
   comments.filter.mockResolvedValue([]);
+  comments.page.mockResolvedValue({ comments: [], next_cursor: null });
 });
 
 describe('reactions', () => {
@@ -173,11 +174,40 @@ describe('More menu on my own post', () => {
 });
 
 describe('comments', () => {
+  // NB-510: comments come a page at a time; "Load more comments" appends the next page.
+  it('loads the next page of comments with the cursor and appends it', async () => {
+    comments.page
+      .mockResolvedValueOnce({ comments: [{ id: 'c1', author_id: 'other-2', author_name: 'Abebe', content: 'first page', parent_id: null }], next_cursor: 'c1' })
+      .mockResolvedValueOnce({ comments: [
+        { id: 'c1', author_id: 'other-2', author_name: 'Abebe', content: 'first page', parent_id: null },
+        { id: 'c9', author_id: 'other-3', author_name: 'Sara', content: 'second page', parent_id: null },
+      ], next_cursor: null });
+    render(<PostCard post={others} />);
+    fireEvent.click(screen.getByRole('button', { name: /View comments/ }));
+    expect(await screen.findByText('first page')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Load more comments' }));
+    expect(await screen.findByText('second page')).toBeTruthy();
+    expect(comments.page).toHaveBeenLastCalledWith('p1', 'c1');
+    expect(screen.getAllByText('first page')).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Load more comments' })).toBeNull();
+  });
+
+  it('says so when the next page fails', async () => {
+    comments.page
+      .mockResolvedValueOnce({ comments: [{ id: 'c1', author_id: 'other-2', author_name: 'Abebe', content: 'first page', parent_id: null }], next_cursor: 'c1' })
+      .mockRejectedValueOnce(new Error('offline'));
+    render(<PostCard post={others} />);
+    fireEvent.click(screen.getByRole('button', { name: /View comments/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Load more comments' }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Could not load more comments. Try again.'));
+    expect(screen.getByRole('button', { name: 'Load more comments' })).toBeTruthy();
+  });
+
   it('saves a reaction on a comment and edits my own', async () => {
-    comments.filter.mockResolvedValue([
+    comments.page.mockResolvedValue({ comments: [
       { id: 'c1', author_id: 'viewer-1', author_name: 'Me', content: 'typo hre', parent_id: null },
       { id: 'c2', author_id: 'other-2', author_name: 'Abebe', content: 'nice', parent_id: null },
-    ]);
+    ], next_cursor: null });
     http.put.mockImplementation(async (url: string, body: Record<string, unknown>) => {
       if (url.endsWith('/comments/c2/reaction')) return { data: { my_reaction: body.reaction, reaction_count: 1 } };
       if (url.endsWith('/comments/c1')) return { data: { id: 'c1', content: body.content, edited_at: new Date().toISOString() } };

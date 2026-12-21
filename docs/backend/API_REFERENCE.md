@@ -48,6 +48,7 @@ Over a limit the API answers `429` with `RateLimit-Limit`, `RateLimit-Remaining`
 | `/api/appeals/start` | 10 per 15 minutes | per client address |
 | `/api/appeals/verify` | 20 per 15 minutes | per client address |
 | `/api/coupons/validate` | 30 per 15 minutes | per client address |
+| `/api/vitals` | 60 per 15 minutes | per client address |
 | posts (`lib/perUserLimit.ts`) | 30 per hour | per signed-in person |
 | comments (`lib/perUserLimit.ts`) | 60 per hour | per signed-in person |
 | reactions (`lib/perUserLimit.ts`) | 300 per hour | per signed-in person |
@@ -533,7 +534,7 @@ The files are found by the generator (handlers that read `cursor` or `offset` fr
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/friends/mutual` | 🔒 auth | routes/friends.ts:16 |
+| `GET` | `/api/friends/mutual` | 🔒 auth | routes/friends.ts:26 |
 
 ## giftCards — gift cards and packages a business sells (Beauty &
 
@@ -559,12 +560,12 @@ The files are found by the generator (handlers that read `cursor` or `offset` fr
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/livez` | 🌐 public | index.ts:132 |
-| `GET` | `/readyz` | 🌐 public | index.ts:133 |
-| `GET` | `/api/health` | ⚪ optional | index.ts:354 |
-| `GET` | `/health` | ⚪ optional | index.ts:354 |
-| `GET` | `/api/metrics` | 👑 admin | index.ts:431 |
-| `GET` | `/metrics` | 👑 admin | index.ts:431 |
+| `GET` | `/livez` | 🌐 public | index.ts:133 |
+| `GET` | `/readyz` | 🌐 public | index.ts:134 |
+| `GET` | `/api/health` | ⚪ optional | index.ts:356 |
+| `GET` | `/health` | ⚪ optional | index.ts:356 |
+| `GET` | `/api/metrics` | 👑 admin | index.ts:434 |
+| `GET` | `/metrics` | 👑 admin | index.ts:434 |
 
 ## internalJobs — run scheduled jobs on request.
 
@@ -699,25 +700,25 @@ The files are found by the generator (handlers that read `cursor` or `offset` fr
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/posts/` | ⚪ optional | routes/posts.ts:100 |
-| `GET` | `/api/posts/:id` | ⚪ optional | routes/posts.ts:230 |
-| `POST` | `/api/posts/` | 🔒 auth | routes/posts.ts:246 |
-| `PUT` | `/api/posts/:id` | 🔒 auth | routes/posts.ts:307 |
-| `DELETE` | `/api/posts/:id` | 🔒 auth | routes/posts.ts:348 |
-| `GET` | `/api/posts/:id/like` | ⚪ optional | routes/posts.ts:385 |
-| `POST` | `/api/posts/:id/like` | 🔒 auth | routes/posts.ts:410 |
-| `PUT` | `/api/posts/:id/reaction` | 🔒 auth | routes/posts.ts:458 |
-| `DELETE` | `/api/posts/:id/reaction` | 🔒 auth | routes/posts.ts:488 |
-| `GET` | `/api/posts/:id/reactions` | 🔒 auth | routes/posts.ts:498 |
-| `POST` | `/api/posts/:id/hide` | 🔒 auth | routes/posts.ts:518 |
-| `DELETE` | `/api/posts/:id/hide` | 🔒 auth | routes/posts.ts:525 |
-| `PUT` | `/api/posts/:id/settings` | 🔒 auth | routes/posts.ts:534 |
-| `GET` | `/api/posts/:id/comments` | ⚪ optional | routes/posts.ts:573 |
-| `POST` | `/api/posts/:id/comments` | 🔒 auth | routes/posts.ts:599 |
-| `DELETE` | `/api/posts/:postId/comments/:commentId` | 🔒 auth | routes/posts.ts:657 |
-| `PUT` | `/api/posts/:postId/comments/:commentId` | 🔒 auth | routes/posts.ts:695 |
-| `PUT` | `/api/posts/:postId/comments/:commentId/reaction` | 🔒 auth | routes/posts.ts:715 |
-| `DELETE` | `/api/posts/:postId/comments/:commentId/reaction` | 🔒 auth | routes/posts.ts:733 |
+| `GET` | `/api/posts/` | ⚪ optional | routes/posts.ts:101 |
+| `GET` | `/api/posts/:id` | ⚪ optional | routes/posts.ts:231 |
+| `POST` | `/api/posts/` | 🔒 auth | routes/posts.ts:247 |
+| `PUT` | `/api/posts/:id` | 🔒 auth | routes/posts.ts:308 |
+| `DELETE` | `/api/posts/:id` | 🔒 auth | routes/posts.ts:349 |
+| `GET` | `/api/posts/:id/like` | ⚪ optional | routes/posts.ts:386 |
+| `POST` | `/api/posts/:id/like` | 🔒 auth | routes/posts.ts:411 |
+| `PUT` | `/api/posts/:id/reaction` | 🔒 auth | routes/posts.ts:459 |
+| `DELETE` | `/api/posts/:id/reaction` | 🔒 auth | routes/posts.ts:489 |
+| `GET` | `/api/posts/:id/reactions` | 🔒 auth | routes/posts.ts:499 |
+| `POST` | `/api/posts/:id/hide` | 🔒 auth | routes/posts.ts:519 |
+| `DELETE` | `/api/posts/:id/hide` | 🔒 auth | routes/posts.ts:526 |
+| `PUT` | `/api/posts/:id/settings` | 🔒 auth | routes/posts.ts:535 |
+| `GET` | `/api/posts/:id/comments` | ⚪ optional | routes/posts.ts:594 |
+| `POST` | `/api/posts/:id/comments` | 🔒 auth | routes/posts.ts:674 |
+| `DELETE` | `/api/posts/:postId/comments/:commentId` | 🔒 auth | routes/posts.ts:732 |
+| `PUT` | `/api/posts/:postId/comments/:commentId` | 🔒 auth | routes/posts.ts:770 |
+| `PUT` | `/api/posts/:postId/comments/:commentId/reaction` | 🔒 auth | routes/posts.ts:790 |
+| `DELETE` | `/api/posts/:postId/comments/:commentId/reaction` | 🔒 auth | routes/posts.ts:808 |
 
 ## privateFiles — GET /api/private-files/<key>?expires=…&signature=… — local development only.
 

@@ -23,7 +23,8 @@ import { flagContent } from '../lib/moderation';
 import { BLOCKED_TEXT_MESSAGE, screenText } from '../lib/contentGate';
 import { AUTHOR_DELETED, hasRetainedChildren, isRetained } from '../lib/moderationRetention';
 import { personProfileJoin } from '../lib/personProfile';
-import { uuidParams } from '../lib/uuidParams';
+import { uuidParams, isUuid } from '../lib/uuidParams';
+import { validationError } from '../lib/apiError';
 import { isAdminWithMfa } from '../lib/adminMfa';
 import { perUserLimit } from '../lib/perUserLimit';
 import { recordAdminOverride } from '../lib/adminOverride';
@@ -570,30 +571,104 @@ router.put('/:id/settings', requireAuth, async (req: Request, res: Response) => 
 });
 
 // Comments
+/** Root comments per page: default 20, at most 50 (NB-510). */
+const COMMENT_PAGE_DEFAULT = 20;
+const COMMENT_PAGE_MAX = 50;
+/** Replies returned under each root comment; `reply_count` still gives the full number. */
+const COMMENT_REPLY_CAP = 50;
+
+function commentPageLimit(raw: unknown): number {
+  const n = Number.parseInt(String(raw ?? ''), 10);
+  if (!Number.isFinite(n) || n < 1) return COMMENT_PAGE_DEFAULT;
+  return Math.min(n, COMMENT_PAGE_MAX);
+}
+
+/**
+ * GET /api/posts/:id/comments — one page of root comments (oldest first), each
+ * followed by up to COMMENT_REPLY_CAP of its replies.
+ *   ?limit=1..50 (default 20)  ?cursor=<id of the last root comment you have>
+ *   ?format=page → { comments, next_cursor }; without it, the bare array (older clients).
+ * Counts and reactions come from grouped CTEs over the page only, not from
+ * per-row subqueries (NB-510).
+ */
 router.get('/:id/comments', optionalAuth, async (req: Request, res: Response) => {
   try {
     if (!req.user && !(await guestMaySeePost(req.params.id))) { res.status(401).json({ error: 'Sign in to see these comments.', code: SIGN_IN_REQUIRED }); return; }
-    const realFilter = req.realOnly ? 'AND comment_author.is_seed=FALSE AND comment_author.is_demo=FALSE' : '';
-    const realReplyFilter = req.realOnly ? 'AND reply_author.is_seed=FALSE AND reply_author.is_demo=FALSE' : '';
+    const cursorRaw = req.query.cursor;
+    if (cursorRaw !== undefined && !isUuid(cursorRaw)) { validationError(res, 'cursor must be a comment id.', [{ field: 'cursor', message: 'Use next_cursor from the previous page.' }]); return; }
     if (!(await viewerMaySeePost(req.params.id, req.user?.id))) { res.status(404).json({ error: 'Post not found' }); return; }
     const viewer = req.user?.id ?? null;
-    const viewerFilter = viewer
-      ? `AND ${notBlockedSql('$2', 'c.author_id')}
-         AND (c.author_id=$2 OR p.author_id=$2 OR NOT EXISTS (SELECT 1 FROM user_restricts ur WHERE ur.owner_id=p.author_id AND ur.restricted_id=c.author_id))`
-      : 'AND NOT EXISTS (SELECT 1 FROM user_restricts ur WHERE ur.owner_id=p.author_id AND ur.restricted_id=c.author_id)';
+    const limit = commentPageLimit(req.query.limit);
+    const params: unknown[] = [req.params.id, viewer, limit + 1, COMMENT_REPLY_CAP];
+    let cursorSql = '';
+    if (typeof cursorRaw === 'string') {
+      params.push(cursorRaw);
+      cursorSql = 'AND (c.created_at, c.id) > (SELECT k.created_at, k.id FROM comments k WHERE k.id=$5 AND k.post_id=$1)';
+    }
+    // One visibility rule for roots and replies: author is real when realOnly,
+    // not blocked either way, not restricted by the post author (unless the
+    // viewer is the commenter or the post author), parent not removed.
+    const visible = (a: string, authorAlias: string) => `${a}.post_id=$1 AND ${a}.removed_at IS NULL
+         ${req.realOnly ? `AND ${authorAlias}.is_seed=FALSE AND ${authorAlias}.is_demo=FALSE` : ''}
+         AND ($2::uuid IS NULL OR ${notBlockedSql('$2', `${a}.author_id`)})
+         AND ($2::uuid IN (${a}.author_id, p.author_id) OR NOT EXISTS (SELECT 1 FROM user_restricts ur WHERE ur.owner_id=p.author_id AND ur.restricted_id=${a}.author_id))`;
     const { rows } = await pool.query(
-      `SELECT c.*,(SELECT COUNT(*)::int FROM comments r JOIN users reply_author ON reply_author.id=r.author_id WHERE r.parent_id=c.id AND r.removed_at IS NULL ${realReplyFilter}) AS reply_count,
-         (SELECT COUNT(*)::int FROM comment_reactions cr WHERE cr.comment_id=c.id) AS reaction_count,
-         (SELECT ARRAY(SELECT cr.reaction FROM comment_reactions cr WHERE cr.comment_id=c.id GROUP BY cr.reaction ORDER BY COUNT(*) DESC LIMIT 3)) AS top_reactions,
-         ${viewer ? '(SELECT cr.reaction FROM comment_reactions cr WHERE cr.comment_id=c.id AND cr.user_id=$2)' : 'NULL'} AS my_reaction
-       FROM comments c JOIN users comment_author ON comment_author.id=c.author_id JOIN posts p ON p.id=c.post_id
-       WHERE c.post_id=$1 AND c.removed_at IS NULL AND p.removed_at IS NULL
-         AND NOT EXISTS (SELECT 1 FROM comments pc WHERE pc.id=c.parent_id AND pc.removed_at IS NOT NULL) ${realFilter} ${viewerFilter}
-       ORDER BY COALESCE(c.parent_id,c.id) ASC, c.parent_id IS NOT NULL ASC, c.created_at ASC`,
-      viewer ? [req.params.id, viewer] : [req.params.id],
+      `WITH
+        roots AS (
+          SELECT c.* FROM comments c JOIN users ca ON ca.id=c.author_id JOIN posts p ON p.id=c.post_id
+          WHERE c.parent_id IS NULL AND p.removed_at IS NULL AND ${visible('c', 'ca')} ${cursorSql}
+          ORDER BY c.created_at ASC, c.id ASC LIMIT $3
+        ),
+        page_roots AS (SELECT * FROM roots ORDER BY created_at ASC, id ASC LIMIT $3 - 1),
+        replies AS (
+          SELECT r.* FROM page_roots pr CROSS JOIN LATERAL (
+            SELECT c.* FROM comments c JOIN users ca ON ca.id=c.author_id JOIN posts p ON p.id=c.post_id
+            WHERE c.parent_id=pr.id AND ${visible('c', 'ca')}
+            ORDER BY c.created_at ASC, c.id ASC LIMIT $4
+          ) r
+        ),
+        page AS (SELECT * FROM page_roots UNION ALL SELECT * FROM replies),
+        reply_counts AS (
+          SELECT r.parent_id, COUNT(*)::int AS n FROM comments r JOIN users ra ON ra.id=r.author_id
+          WHERE r.parent_id IN (SELECT id FROM page_roots) AND r.removed_at IS NULL
+            ${req.realOnly ? 'AND ra.is_seed=FALSE AND ra.is_demo=FALSE' : ''}
+          GROUP BY r.parent_id
+        ),
+        reaction_rows AS (
+          SELECT cr.comment_id, cr.reaction, COUNT(*)::int AS n FROM comment_reactions cr
+          WHERE cr.comment_id IN (SELECT id FROM page) GROUP BY cr.comment_id, cr.reaction
+        ),
+        reaction_agg AS (
+          SELECT comment_id, SUM(n)::int AS reaction_count,
+                 (ARRAY_AGG(reaction ORDER BY n DESC, reaction ASC))[1:3] AS top_reactions
+          FROM reaction_rows GROUP BY comment_id
+        ),
+        mine AS (
+          SELECT cr.comment_id, cr.reaction FROM comment_reactions cr
+          WHERE $2::uuid IS NOT NULL AND cr.user_id=$2 AND cr.comment_id IN (SELECT id FROM page)
+        )
+      SELECT page.*, COALESCE(rc.n, 0) AS reply_count, COALESCE(ra.reaction_count, 0) AS reaction_count,
+             COALESCE(ra.top_reactions, ARRAY[]::text[]) AS top_reactions, mine.reaction AS my_reaction,
+             (SELECT COUNT(*) FROM roots) > $3 - 1 AS has_more
+      FROM page
+      LEFT JOIN page_roots parent ON parent.id=page.parent_id
+      LEFT JOIN reply_counts rc ON rc.parent_id=page.id
+      LEFT JOIN reaction_agg ra ON ra.comment_id=page.id
+      LEFT JOIN mine ON mine.comment_id=page.id
+      ORDER BY COALESCE(parent.created_at, page.created_at) ASC, COALESCE(page.parent_id, page.id) ASC,
+               page.parent_id IS NOT NULL ASC, page.created_at ASC, page.id ASC`,
+      params,
     );
-    res.json(rows);
-  } catch { res.status(500).json({ error: 'Failed to fetch comments' }); }
+    const hasMore = Boolean((rows[0] as { has_more?: boolean } | undefined)?.has_more);
+    const comments = rows.map(({ has_more: _hasMore, ...row }) => row);
+    const roots = comments.filter((c) => !c.parent_id);
+    const nextCursor = hasMore && roots.length ? String(roots[roots.length - 1].id) : null;
+    if (req.query.format === 'page') { res.json({ comments, next_cursor: nextCursor }); return; }
+    res.json(comments);
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'Failed to fetch comments');
+    res.status(500).json({ error: 'Failed to fetch comments' });
+  }
 });
 
 router.post('/:id/comments', requireAuth, commentLimiter, async (req: Request, res: Response) => {
@@ -742,3 +817,6 @@ module.exports = router;
 module.exports.parseFeedCursor = parseFeedCursor;
 module.exports.RANKED_POOL = RANKED_POOL;
 module.exports.RANKED_WINDOW_HOURS = RANKED_WINDOW_HOURS;
+module.exports.commentPageLimit = commentPageLimit;
+module.exports.COMMENT_PAGE_MAX = COMMENT_PAGE_MAX;
+module.exports.COMMENT_REPLY_CAP = COMMENT_REPLY_CAP;

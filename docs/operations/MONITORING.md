@@ -296,9 +296,25 @@ Returns:
     "totalCount": 3,
     "idleCount": 2,
     "waitingCount": 0
-  }
+  },
+  "web_vitals": [
+    { "metric": "LCP", "route": "/feed", "samples": 120, "p75": 2300 }
+  ]
 }
 ```
+
+### Core Web Vitals (NB-334)
+
+A sample of real page loads (`NEXT_PUBLIC_WEB_VITALS_SAMPLE_RATE`, default 10% in production) sends LCP, INP, CLS,
+FCP and TTFB to `POST /api/vitals` when the page is hidden (`frontend-next/components/WebVitals.tsx`). The backend
+writes one log line per metric (`event: "web_vital"`, with `metric`, `value`, `rating`, `route`) and keeps the last 200
+values per metric and route in memory (`web_vitals` above: p75 per instance, reset on restart; at most 100 routes per
+metric). No personal data: routes are patterns (`/profile/:id`), with no query, user id or IP.
+
+- **Read p75:** `GET /api/metrics` as an admin, or search Render logs for `web_vital` and the route.
+- **Targets (p75, Google):** LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1; FCP ≤ 1.8 s and TTFB ≤ 0.8 s are diagnostics.
+- **Long-term trends** need the log drain (or a paid tool such as Vercel Speed Insights); see DECISIONS 2026-12-21
+  (batch 21).
 
 ---
 

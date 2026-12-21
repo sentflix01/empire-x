@@ -1,6 +1,6 @@
 # Nodbusiness — Environment Variables Reference
 
-> **Last updated:** 2026-12-21 (`IN_PROCESS_JOBS`); 2026-12-18 (`API_PROXY_SECRET` required in production; not yet set in Vercel); 2026-12-11
+> **Last updated:** 2026-12-21 (`NEXT_PUBLIC_WEB_VITALS_SAMPLE_RATE`, `IN_PROCESS_JOBS`); 2026-12-18 (`API_PROXY_SECRET` required in production; not yet set in Vercel); 2026-12-11
 > **The single reference** for every environment variable the backend, the
 > frontend and the scripts read, and every GitHub Actions secret the
 > workflows use (audit NB-159). Other pages link here instead of copying it.
@@ -279,6 +279,7 @@ Every value belongs to a **separate** Supabase project.
 | `NEXT_PUBLIC_SENTRY_DSN` | `https://xxx@sentry.io/...` | All | No | Frontend Sentry DSN. Without it nothing is sent and the browser SDK is never downloaded. Embedded at build time. Must be a full DSN (`https://<key>@<host>/<project id>`); a malformed value now turns error tracking off instead of logging "Invalid Sentry Dsn". Surrounding quotes are removed. The DSN is public (it is in every visitor's JavaScript). A Vercel "Sensitive" variable cannot be read back, so check the value by searching the live site's JavaScript for `ingest`; until December 2026 production held the literal text `[SENSITIVE]`. After changing it, start a fresh build: a redeploy that reuses the build cache keeps the old value. |
 | `NEXT_PUBLIC_SENTRY_ENVIRONMENT` | `production` | All | No | Defaults to `NODE_ENV`. |
 | `NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE` | `0.1` | All | No | Needs `SENTRY_ENABLE_TRACING=true` at build. |
+| `NEXT_PUBLIC_WEB_VITALS_SAMPLE_RATE` | `0.1` | All | No | Share of page loads (0–1) that send Core Web Vitals to `POST /api/vitals` (NB-334). Default 0.1 in production, 0 elsewhere; invalid values use the default. Embedded at build time. See MONITORING.md. |
 | `SENTRY_DSN` | DSN | All | No | Server/edge DSN; falls back to the public one. |
 | `SENTRY_ENVIRONMENT` / `SENTRY_TRACES_SAMPLE_RATE` | `production` / `0.1` | All | No | Server-side overrides; environment falls back to `VERCEL_ENV`. |
 | `SENTRY_ENABLE_TRACING` | `true` | Build | No | Keeps tracing in the browser bundle (~20 KB gz). |

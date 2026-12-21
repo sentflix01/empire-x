@@ -22,6 +22,7 @@ Friend graph operations: friend request send/accept/reject, friend list retrieva
 **Notes:**
 - Both lists leave out people blocked either way (`notBlockedSql`); suggestions also leave out `searchable = false` (audit NB-481).
 - All handlers follow the standard contract (see ../index.md): auth -> validation -> ownership -> consistent errors.
+- `GET /mutual` suggestions read only the caller's 200 newest follows and 500 newest followers of each (NB-482, migrate126 indexes).
 - Full request/response conventions: docs/backend/API.md; machine catalog: backend/api-catalog.json.
 
 **Machine catalog:** `backend/api-catalog.json` (regenerate: `npm run docs:api`).

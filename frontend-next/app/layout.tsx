@@ -4,6 +4,7 @@ import { Inter, Noto_Sans_Ethiopic } from 'next/font/google';
 import './globals.css';
 import Providers from './providers';
 import GoogleSignInInit from '@/components/GoogleSignInInit';
+import WebVitals from '@/components/WebVitals';
 import { BRAND } from '@/lib/brandAssets';
 
 // Load Inter via next/font so the --font-body CSS variable is backed by a
@@ -95,6 +96,7 @@ export default async function RootLayout({
           Skip to main content
         </a>
         <GoogleSignInInit />
+        <WebVitals />
         <Providers nonce={nonce}>{children}</Providers>
       </body>
     </html>

@@ -44,6 +44,7 @@ The social feed engine: smart ranked feed (recency + engagement + social boost, 
 
 **Notes:**
 - Edits and deletes of content under review answer 409 (`isRetained`); a post or comment with a kept comment under it is hidden and emptied (`author_deleted`) instead of deleted; edits and comments go through `screenText` (audit NB-505, NB-506, NB-507).
+- `GET /:id/comments` is paged (NB-510): `limit` 1–50 root comments (default 20), `cursor` = previous `next_cursor`, `format=page` for `{ comments, next_cursor }`; up to 50 replies per root; counts and reactions come from grouped CTEs over the page.
 - All handlers follow the standard contract (see ../index.md): auth -> validation -> ownership -> consistent errors.
 - Full request/response conventions: docs/backend/API.md; machine catalog: backend/api-catalog.json.
 

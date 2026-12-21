@@ -3863,6 +3863,55 @@ items in the open list until confirmed.
   3. and 4. are additive.
 - **Owner steps:** run `migrate125` with the other pending migrations before the backend deploy.
 
+### 2026-12-21 — Comments come a page at a time; bounded friend suggestions; Web Vitals measured for free; age-hold doc (audit Medium batch 21: NB-510, NB-482, NB-334, NB-353)
+
+- **Status:** Proposed (owner to confirm). Each part is in code and easy to reverse.
+- **Context:**
+  - **Comments (NB-510):** `GET /api/posts/:id/comments` returned every comment of a post, with four correlated
+    subqueries per comment; a popular post meant a large, slow response.
+  - **Mutual friends (NB-482):** the suggestion query joined every follower of every account the caller follows, with
+    no bound; following one very popular account made it scan all its followers.
+  - **Web Vitals (NB-334):** no field measurement of page speed at all.
+  - **Age hold (NB-353):** SECURITY.md still said a refusal holds 24 hours; the owner turned the hold off (9 Dec) and
+    the code defaults to 0.
+- **Sources (checked 21 Dec 2026):**
+  - OWASP API Security Top 10 2023, API4 (unrestricted resource consumption): paginate and cap list endpoints.
+  - Keyset (cursor) pagination over `(created_at, id)` instead of OFFSET (Postgres docs on row comparison; the
+    Supabase Postgres best-practices skill used in this repo).
+  - How similar apps do it: Facebook, Instagram and YouTube show the first comments and a "View more comments" link,
+    loading a page at a time; replies are collapsed with a count.
+  - Next.js `useReportWebVitals` (installed reference `01-app/03-api-reference/04-functions/use-report-web-vitals.md`);
+    web.dev Core Web Vitals thresholds at p75 (LCP 2.5 s, INP 200 ms, CLS 0.1).
+  - GDPR Art. 5(1)(c) (data minimisation): the metrics carry no user id, IP address, query string or page content.
+- **Decision:**
+  1. **Comments:** pages of 20 root comments (at most 50), oldest first, each with up to 50 replies and the full
+     `reply_count`; keyset cursor = the last root comment's id; counts and reactions from grouped CTEs over the page.
+     `format=page` returns `{ comments, next_cursor }`; without it the bare array (older clients, now bounded too). The
+     feed card shows "Load more comments" once the shown comments are expanded.
+  2. **Mutual friends:** only the caller's 200 newest follows and the 500 newest followers of each are read
+     (worst case 100,000 index rows), with `(user, created_at DESC)` indexes (migrate126). Suggestions therefore
+     favour recent connections. No cache: a cached list could show someone after they blocked the caller.
+  3. **Web Vitals:** a `WebVitals` client component in the root layout sends LCP, INP, CLS, FCP and TTFB for 10% of
+     production page loads (`NEXT_PUBLIC_WEB_VITALS_SAMPLE_RATE`) to a new `POST /api/vitals` (same origin only, 60
+     requests per address per 15 minutes, always 204). The backend logs one line per metric and keeps p75 per route in
+     memory, shown in `GET /api/metrics`. Nothing is stored in the database.
+  4. **Doc:** SECURITY.md now says there is no hold by default and links `AGE_REFUSAL_HOLD_SECONDS`.
+- **Rejected:** OFFSET paging (slower and skips or repeats rows when comments are added); returning all replies
+  (unbounded again); caching mutual friends per person (stale after a block); Vercel Speed Insights (an account
+  setting for the owner and billed beyond the free allowance; free first, recorded as the paid option for long-term
+  trends); Sentry performance tracing for vitals (uses the free plan's span quota and needs `SENTRY_ENABLE_TRACING`,
+  about 20 KB more script); storing every metric in Postgres (grows the free database for little gain).
+- **How to reverse:**
+  1. Change `COMMENT_PAGE_DEFAULT`, `COMMENT_PAGE_MAX` or `COMMENT_REPLY_CAP` in `routes/posts.ts`; the client asks
+     with `entities.Comment.page`.
+  2. Change `MUTUAL_FOLLOWS_SCANNED` / `MUTUAL_FOLLOWERS_PER_ACCOUNT` in `routes/friends.ts`; the indexes can stay.
+  3. Set `NEXT_PUBLIC_WEB_VITALS_SAMPLE_RATE=0` (sends nothing), or remove `<WebVitals />` from `app/layout.tsx` and
+     the `/api/vitals` mount in `index.ts`.
+  4. Text only.
+- **Owner steps:** run `migrate126` with the other pending migrations (117–126) before the backend deploy; deploy the
+  frontend with the backend (the feed card asks for `format=page`). Optional: decide whether to pay for long-term Web
+  Vitals history later (Vercel Speed Insights or a log drain).
+
 ### 2026-12-21 — Sample photos: the clearest photo wins, whatever the source
 
 - **Status:** Accepted (owner, 21 Dec 2026, answering the open photo questions: "as long as the photo describes or

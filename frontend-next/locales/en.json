@@ -1860,7 +1860,10 @@
     "deleteTitle": "Delete post?",
     "deleteBody": "This removes the post with its likes and comments. It can’t be undone.",
     "viewComments": "View comments, {{count}}",
-    "hideComments": "Hide comments, {{count}}"
+    "hideComments": "Hide comments, {{count}}",
+    "loadMoreComments": "Load more comments",
+    "loadingMoreComments": "Loading comments…",
+    "loadMoreCommentsFailed": "Could not load more comments. Try again."
   },
   "spotlight": {
     "labels": {

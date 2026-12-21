@@ -47,6 +47,7 @@ import { attachSentryToApp, getSentryErrorHandler } from './lib/sentry';
 import { errorMiddleware, installProcessHandlers } from './lib/errorCollector';
 import { getRedis, cached } from './lib/redis';
 import { allowedOrigins, originMatcher, requireTrustedOrigin } from './lib/corsOrigins';
+import { vitalsSummary } from './lib/webVitals';
 import { isConfigured as aiIsConfigured, provider as aiProvider } from './lib/ai';
 import requestId from './middleware/requestId';
 import httpLogger from './middleware/httpLogger';
@@ -300,6 +301,7 @@ app.use('/api/auth/mfa',              rateLimit(rlOpts(20,  'rl:mfa:')));   // p
 app.use('/api/appeals/start',        rateLimit(rlOpts(10,  'rl:appeal-start:')));   // per IP; per address in lib/appeals.ts
 app.use('/api/appeals/verify',       rateLimit(rlOpts(20,  'rl:appeal-verify:')));
 app.use('/api/coupons/validate',      rateLimit(rlOpts(30,  'rl:coupon-validate:')));  // slows code guessing (F-023)
+app.use('/api/vitals',                rateLimit(rlOpts(60,  'rl:vitals:', 'global'))); // Web Vitals beacons (NB-334)
 
 // ── Body parsing ──────────────────────────────────────────────────────────────
 app.use('/api/orders/webhook',        express.raw({ type: 'application/json' }));
@@ -396,6 +398,7 @@ app.use('/api/push',         require('./routes/push'));
 app.use('/api/trending',     require('./routes/trending'));
 app.use('/api/suggestions',  require('./routes/suggestions'));
 app.use('/api/friends',      require('./routes/friends'));
+app.use('/api/vitals',       requireTrustedOrigin(isTrustedOrigin), require('./routes/vitals')); // Core Web Vitals (NB-334)
 app.use('/api/verification', require('./routes/verification'));
 app.use('/api/private-files', require('./routes/privateFiles')); // signed local links for private files (dev only)
 app.use('/api/ai',           require('./routes/ai'));
@@ -435,6 +438,8 @@ app.get(['/metrics', '/api/metrics'], requireAuth, requireAdmin, (_req: Request,
       idleCount:    pool.idleCount,
       waitingCount: pool.waitingCount,
     },
+    // p75 per metric and route from this instance's recent beacons (NB-334)
+    web_vitals: vitalsSummary(),
   });
 });
 

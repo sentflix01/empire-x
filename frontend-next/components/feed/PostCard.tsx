@@ -470,6 +470,8 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
   const [peekOpen, setPeekOpen] = useState(false);
   const [replyingTo, setReplyingTo] = useState<string | null>(null); // comment id
   const [showAllComments, setShowAllComments] = useState(false);
+  const [commentsCursor, setCommentsCursor] = useState<string | null>(null);
+  const [loadingMoreComments, setLoadingMoreComments] = useState(false);
   const [commentMenuId, setCommentMenuId] = useState<string | null>(null); // emoji+action popup
   const [expandedReplies, setExpandedReplies] = useState<Record<string, boolean>>({});
   // Controlled text for each reply input, keyed by comment id
@@ -553,30 +555,56 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
     }
   };
 
+  /** Business profiles for comment authors not looked up yet (badges next to names). */
+  const loadCommentAuthorProfiles = (rows: Comment[]) => {
+    const uniqueAuthorIds = [...new Set(rows.map(c => c.author_id).filter((id): id is string => Boolean(id)))];
+    if (!uniqueAuthorIds.length) return;
+    Promise.all(
+      uniqueAuthorIds.map(id =>
+        loadUserProfiles(id)
+          .then((p: Profile[]) => ({ id, profile: p[0] ?? null }))
+          .catch(() => ({ id, profile: null }))
+      )
+    ).then(results => {
+      const map: Record<string, { business_name?: string; is_verified?: boolean; verification_type?: string }> = {};
+      results.forEach(({ id, profile }) => {
+        if (profile) map[id] = { business_name: (profile as any).business_name ?? undefined, is_verified: (profile as any).is_verified ?? undefined, verification_type: (profile as any).verification_type ?? undefined };
+      });
+      setCommentAuthorProfiles(prev => ({ ...prev, ...map }));
+    }).catch(() => {});
+  };
+
+  /** Next page of root comments (NB-510): appended, without repeating any already shown. */
+  const handleLoadMoreComments = async () => {
+    if (!commentsCursor || loadingMoreComments) return;
+    setLoadingMoreComments(true);
+    try {
+      const page = await entities.Comment.page(post.id, commentsCursor);
+      setComments(prev => {
+        const seen = new Set(prev.map(c => c.id));
+        return [...prev, ...page.comments.filter(c => !seen.has(c.id))];
+      });
+      setCommentsCursor(page.next_cursor);
+      loadCommentAuthorProfiles(page.comments);
+    } catch {
+      toast.error(t('postCard.loadMoreCommentsFailed'));
+    } finally {
+      setLoadingMoreComments(false);
+    }
+  };
+
   const handleShowComments = async () => {
     if (!showComments) {
       setLoadingComments(true);
       try {
-        // Fetch oldest-first so root comments appear in chronological order
-        const rows = await entities.Comment.filter({ post_id: post.id }, 'created_at', 100);
-        setComments(rows);
-        // Batch-fetch business profiles for comment authors
-        const uniqueAuthorIds = [...new Set((rows as Comment[]).map(c => c.author_id).filter((id): id is string => Boolean(id)))];
-        Promise.all(
-          uniqueAuthorIds.map(id =>
-            loadUserProfiles(id)
-              .then((p: Profile[]) => ({ id, profile: p[0] ?? null }))
-              .catch(() => ({ id, profile: null }))
-          )
-        ).then(results => {
-          const map: Record<string, { business_name?: string; is_verified?: boolean; verification_type?: string }> = {};
-          results.forEach(({ id, profile }) => {
-            if (profile) map[id] = { business_name: (profile as any).business_name ?? undefined, is_verified: (profile as any).is_verified ?? undefined, verification_type: (profile as any).verification_type ?? undefined };
-          });
-          setCommentAuthorProfiles(map);
-        }).catch(() => {});
+        // First page of root comments, oldest first, each with its replies (NB-510)
+        const page = await entities.Comment.page(post.id);
+        setComments(page.comments);
+        setCommentsCursor(page.next_cursor);
+        loadCommentAuthorProfiles(page.comments);
       } catch {
         setComments([]);
+        setCommentsCursor(null);
       }
       setLoadingComments(false);
       setShowAllComments(false);
@@ -1308,6 +1336,14 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
                     ? <><ChevronUp className="w-3 h-3" /> {t('feed.hideComments')}</>
                     : <><ChevronDown className="w-3 h-3" /> {t('feed.viewMoreComments', { count: rootComments.length - 3 })}</>
                   }
+                </button>
+              )}
+              {(showAllComments || rootComments.length <= 3) && commentsCursor && (
+                <button type="button" onClick={() => void handleLoadMoreComments()} disabled={loadingMoreComments}
+                  aria-busy={loadingMoreComments}
+                  className="mt-2 min-h-[44px] text-xs text-primary hover:underline flex items-center gap-1 font-medium disabled:opacity-60">
+                  <ChevronDown className="w-3 h-3" aria-hidden="true" />
+                  {loadingMoreComments ? t('postCard.loadingMoreComments') : t('postCard.loadMoreComments')}
                 </button>
               )}
             </>

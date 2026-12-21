@@ -76,7 +76,11 @@ Account pre-hijacking (an attacker registering a victim's email first) is closed
 Minimum age 18 (decision 2026-12-09 "App batch", part 1; NB-011, NB-201): both signup paths need a
 date of birth checked on the server; a new Google account is not created until
 `POST /api/auth/google/complete` passes the check. Only the birth year is stored, the date of birth
-is in the logger's redact list, and a refusal holds for 24 hours per hashed email or Google account.
+is in the logger's redact list. ~~A refusal holds for 24 hours per hashed email or Google account.~~
+(Outdated since 9 Dec 2026, NB-353.) There is no refusal hold by default, so a mistyped year can be
+corrected at once (owner decision); it can be turned on with `AGE_REFUSAL_HOLD_SECONDS` (e.g. `86400`
+for 24 hours, capped at 30 days), keyed to the hashed email or Google account. See
+[ENVIRONMENT_VARIABLES.md](../operations/ENVIRONMENT_VARIABLES.md).
 `requireAuth` answers `AGE_CONFIRMATION_REQUIRED` / `AGE_RESTRICTED` (see `docs/backend/API.md`).
 This is a self-declaration, the weakest age-assurance method: the backstop is reporting and admin action.
 
