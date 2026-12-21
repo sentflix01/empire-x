@@ -426,6 +426,20 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "RvPDe41lYBA", a photo credited to the brand account "Grovemade": now hands typing on a laptop at a window desk (batch 65).
+  "Virtual Assistant": {"RvPDe41lYBA": "id:mfB1B1s4sMc"},
+  # Was "n1LIveUPls4", a photo credited to the museum account "Museums Victoria": now a tutor and learner working through a lesson binder at a library table (batch 65).
+  "Test Prep Center": {"n1LIveUPls4": "id:nevNNCX6ELE"},
+  # Was "Ax8IA8GAjVg", a photo credited to the agency account "Brands&People": now a blank resume on a clipboard beside a laptop and pen (batch 65).
+  "HR & Recruitment": {"Ax8IA8GAjVg": "id:7iSEHWsxPLw"},
+  # Was "GJao3ZTX9gU", a photo credited to the studio account "Cytonn Photography": now a person signing a document while an official points to the line (batch 65).
+  "Notary Public": {"GJao3ZTX9gU": "id:wNxbeoNUg_4"},
+  # Was "URnyBZCnlIs", a photo credited to the archive account "Amsterdam City Archives": now a cardboard architectural model of a housing block (batch 65).
+  "Architect & Interior": {"URnyBZCnlIs": "id:7dTc3soeNj8"},
+  # Was "gcsNOsPEXfs", a photo credited to the web-address account "Firmbee.com": now a hanging 'we are open' sign in a shop window (batch 65).
+  "Entrepreneurship": {"gcsNOsPEXfs": "id:uROXq1PEQac"},
+  # Was "SdQyRsSwx4Y", a photo credited to the web-address account "Saif71.com": now two blue badminton rackets with a shuttlecock (batch 65).
+  "Sports Equipment": {"SdQyRsSwx4Y": "id:h4Kuf-Wz274"},
   # Was "hZ7wSMMWGMA", a photo credited to the brand account "Poko Skincare": now an unlabelled bottle of serum with its dropper on pink (batch 64).
   "Skin Care": {"hZ7wSMMWGMA": "id:BlcA2-o-7IM"},
   # Was "URnyBZCnlIs", a photo credited to the archive account "Amsterdam City Archives": now a hand sketching a design on paper with a fine pen (batch 64).

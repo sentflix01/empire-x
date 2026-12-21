@@ -87,6 +87,8 @@
 - Unsplash batch 62: seven studio-, business- or company-account photo slots replaced (Gym & Fitness hero, Sports Academy About, Fitness Wear, Hair Salon, Men's Salon and Car Wash galleries, Baby & Maternity "Baby carrier").
 - Unsplash batch 63: seven company-account photo slots replaced (Adult Literacy hero, Language School gallery, Travel Insurance, Gym & Fitness and Building Inspection About photos, Educational Toys "Early reading books", Engineering "Building assessment"); the Adult Literacy hero is no longer shared with an item.
 - Unsplash batch 64: seven archive-, studio-, brand- or agency-account photo slots replaced (Engineering hero, Patent Agent and Skin Care galleries, Cosmetics Store and Marketing Agency About photos, Study Abroad "University application help", Medical Tourism "Treatment planning call").
+- Sample-photo rule (owner, 21 Dec 2026): the clearest photo wins, whatever the source; Commons may now replace a weak Unsplash photo (DECISIONS 2026-12-21).
+- Unsplash batch 65: seven gallery photos replaced (Sports Equipment and Entrepreneurship, which were credited to web addresses, plus Architect & Interior, Notary Public, HR & Recruitment, Test Prep Center and Virtual Assistant).
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
