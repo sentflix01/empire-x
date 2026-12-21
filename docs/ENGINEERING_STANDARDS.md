@@ -1,6 +1,6 @@
 # Nodbusiness — Engineering Standards
 
-> Last reviewed: 2026-12-20
+> Last reviewed: 2026-12-21
 > Owner: engineering lead (the founder until one is hired)
 
 > Rules every developer follows. Consistency reduces friction, bugs, and arguments.
@@ -257,7 +257,10 @@ Undo, "Add" for empty words, a wrong and a right phone number, moving a list ite
 Words menu by keyboard (focus comes back), axe on the chosen section, and dragging a list
 item by its grip (Step 8): with the mouse (drop, Undo, Esc), and with a finger at phone size
 (a swipe on the grip scrolls, a short press lifts the item; touch is sent through the
-Chrome DevTools Protocol, so that test runs in Chromium only). When a change
+Chrome DevTools Protocol, so that test runs in Chromium only), and settings on the page
+(Step 9): a section's switch reaches the page and the form, Esc returns focus and Undo
+works; a list item's Availability shows "Sold out", with axe on the settings panel; and at
+phone size one tap on a card shows its tools and its settings open in a bottom sheet. When a change
 touches `components/showroom/studio/`, `BuilderPreview` or `ShowroomCreate`, run it
 against a production build (`npx playwright test e2e/studio-preview-editing.spec.ts
 --project=chromium`); keys are pressed with no pause, so it also catches focus races a

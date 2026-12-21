@@ -3350,6 +3350,11 @@
       "removed": "{{field}} removed.",
       "linkHint": "In Studio this opens a box to change it."
     },
+    "inlineSettings": {
+      "button": "Settings for {{name}}",
+      "title": "Settings: {{name}}",
+      "note": "Changes show on the page at once. Undo takes them back."
+    },
     "wordsMenu": {
       "button": "Words and links in {{name}}",
       "inForm": "Not shown on its own here: opens the form",
