@@ -31,6 +31,7 @@ import { checkTierLimit } from '../middleware/tierLimit';
 import { requireFeatureFlag } from '../middleware/featureFlag';
 import { queueWebhookDelivery, queueUsageRecalc } from '../lib/queue';
 import { validateUrl } from '../services/ssrfValidator';
+import { signWebhookPayload, verifyWebhookSignature } from '../lib/webhookSignature';
 
 const router = Router();
 
@@ -41,24 +42,6 @@ const integrationsFlag = requireFeatureFlag(
   'business_integrations',
   'Business webhooks and API keys are coming soon and are not available yet',
 );
-
-// ── HMAC Helpers ────────────────────────────────────────────────────────────────
-
-/**
- * Sign a webhook payload with HMAC-SHA256 using the webhook secret.
- */
-export function signWebhookPayload(payload: string, secret: string): string {
-  return crypto.createHmac('sha256', secret).update(payload).digest('hex');
-}
-
-/**
- * Verify a webhook signature against the payload and secret.
- */
-export function verifyWebhookSignature(signature: string, payload: string, secret: string): boolean {
-  const expected = signWebhookPayload(payload, secret);
-  // Use timing-safe comparison
-  return crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expected));
-}
 
 // PUT/DELETE resolve ownership from every business the caller owns instead of
 // checkTierLimit's req.businessId, so an owner can still disable or remove a

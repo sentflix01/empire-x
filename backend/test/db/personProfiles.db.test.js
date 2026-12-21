@@ -10,7 +10,7 @@ const request = require('supertest');
 const express = require('express');
 const { pool, createUser, accessToken, deleteUser } = require('./helpers');
 
-jest.mock('../../routes/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
+jest.mock('../../lib/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
 
 let app; let multi; let viewer;
 const auth = (u) => ({ Authorization: `Bearer ${accessToken(u.id)}` });

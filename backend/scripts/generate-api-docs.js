@@ -190,6 +190,82 @@ function parseAppRoutes() {
   return parseRegistrations(src, { receiver: 'app', label: 'index.ts' }).filter((r) => !r.path.includes('*'));
 }
 
+// ── Errors, rate limits and pagination (audit NB-109, NB-110) ────────────────
+// Counted from the sources on every run, so the reference says what the code
+// does, not what it should do.
+function routeSources() {
+  return fs.readdirSync(ROUTES_DIR).filter((f) => f.endsWith('.ts')).map((f) => ({ file: f, src: fs.readFileSync(path.join(ROUTES_DIR, f), 'utf8') }));
+}
+
+function errorSection() {
+  const srcs = routeSources().map((r) => r.src).join('\n');
+  const helper = (srcs.match(/apiError\.[a-zA-Z]+\(/g) || []).length;
+  const rawAll = srcs.match(/res\.status\([45]\d\d\)\.json\(\{[^\n]*/g) || [];
+  const isSnake = (l) => /\.json\(\{ ?error: '[a-z]+(?:_[a-z]+)+'/.test(l);
+  const snake = rawAll.filter(isSnake).length;
+  const handA = rawAll.filter((l) => !isSnake(l) && /\bcode\b/.test(l)).length;
+  const plain = rawAll.length - snake - handA;
+  return [
+    '### Errors',
+    '',
+    'Every error is JSON with an `error` field. Three shapes are in use (counted from the route sources at generation time):',
+    '',
+    '| Shape | Example | Where | Count |',
+    '|---|---|---|---|',
+    `| A, standard | \`{ "error": "Order not found", "code": "NOT_FOUND", "request_id": "…" }\` | \`lib/apiError.ts\` helpers, sign-in checks, some handlers | ${helper} helper calls + ${handA} direct |`,
+    `| B, message only | \`{ "error": "Forbidden" }\` | older handlers that write \`res.status(…).json\` directly | ${plain} |`,
+    `| C, code in \`error\` | \`{ "error": "messages_not_allowed", "code": "MESSAGES_NOT_ALLOWED", "message": "…" }\` | a few handlers that also return a readable \`message\` | ${snake} |`,
+    '',
+    `Direct \`res.status(4xx/5xx).json\` calls in routes: ${rawAll.length}. `
+      + 'Clients should show `message` when `error` is a snake_case code, else `error`, and branch on `code` when present '
+      + '(`frontend-next/lib/apiErrorMessage.ts` does this). New code uses shape A; `backend/__tests__/errorEnvelope.test.ts` '
+      + 'fails when the number of direct calls grows (audit NB-050). Common codes: `422 VALIDATION_ERROR`, `401 UNAUTHORIZED`, '
+      + '`403 FORBIDDEN`, `404 NOT_FOUND`, `429 RATE_LIMITED`, `500 INTERNAL_ERROR`. Every response also carries `API-Version: 1`.',
+  ];
+}
+
+function rateLimitSection() {
+  const indexSrc = fs.readFileSync(path.join(ROOT, 'index.ts'), 'utf8');
+  const rows = [...indexSrc.matchAll(/app\.use\('([^']+)',\s*rateLimit\(rlOpts\((\d+),\s*'([^']+)'/g)]
+    .map((m) => `| \`${m[1]}\` | ${m[2]} per 15 minutes | per client address${m[3] === 'rl:global:' ? ' (every API path)' : ''} |`);
+  const perUser = fs.readFileSync(path.join(ROOT, 'lib', 'perUserLimit.ts'), 'utf8');
+  const perRows = [...perUser.matchAll(/^\s{2}(\w+): \{ limit: (\d+), windowMs: HOUR/gm)]
+    .map((m) => `| ${m[1]} (\`lib/perUserLimit.ts\`) | ${m[2]} per hour | per signed-in person |`);
+  const routeLimiters = routeSources().filter((r) => /rateLimit\(\{/.test(r.src)).map((r) => `\`${r.file}\``);
+  return [
+    '### Rate limits',
+    '',
+    'Over a limit the API answers `429` with `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset` headers (`standardHeaders: true`, IETF draft 6) and `{ "error": "…", "code": "RATE_LIMITED" }`. '
+      + 'Counts are shared through Redis when it is configured, otherwise per instance (`lib/rateLimitStore.ts`). '
+      + 'Client addresses come from the trusted proxy header only when `API_PROXY_SECRET` is set (`/health` shows it to admins).',
+    '',
+    '| Path or action | Limit | Counted |',
+    '|---|---|---|',
+    ...rows,
+    ...perRows,
+    '',
+    `Routes with their own limiters as well: ${routeLimiters.join(', ')}. Their limits are in each file.`,
+  ];
+}
+
+function paginationSection() {
+  const srcs = routeSources();
+  // Files whose handlers read the parameter from the query string.
+  const reads = (param) => new RegExp(`\\b${param}\\b[^\\n]{0,80}req\\.query|req\\.query[^\\n]{0,120}\\b${param}\\b|\\{[^}]*\\b${param}\\b[^}]*\\}\\s*=\\s*req\\.query`);
+  const cursor = srcs.filter((r) => reads('cursor').test(r.src)).map((r) => `\`${r.file}\``);
+  const offset = srcs.filter((r) => reads('offset').test(r.src)).map((r) => `\`${r.file}\``);
+  return [
+    '### Pagination',
+    '',
+    'List endpoints cap the page size: a requested `limit` above the endpoint\'s maximum (often 100) is lowered to it. Two styles are in use:',
+    '',
+    `- **Cursor** (\`?limit=&cursor=\`, the response carries \`next_cursor\`, \`null\` on the last page; pass it back as \`cursor\`): ${cursor.join(', ')}.`,
+    `- **Offset** (\`?limit=&offset=\`, the response is the page; ask for the next until it is shorter than \`limit\`): ${offset.join(', ')}.`,
+    '',
+    'The files are found by the generator (handlers that read `cursor` or `offset` from the query); an endpoint\'s own section and handler give its maximum.',
+  ];
+}
+
 // ── 3. Human-friendly module titles (from the file header comment) ───────────
 function moduleTitle(file) {
   try {
@@ -338,13 +414,13 @@ function main() {
   md.push('| ⚪ optional | Token personalizes the response when present |');
   md.push('| 🌐 public | No token required |');
   md.push('');
-  md.push('Standard error shape: `{ "error": string, "code": string, "request_id"?: string }`');
-  md.push('with `422 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND`, `500 INTERNAL_ERROR`. Every response also carries `API-Version: 1`.');
+  md.push(...errorSection());
   md.push('');
   md.push('Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these codes: `401 UNAUTHORIZED` (no token), `401 INVALID_TOKEN`, `401 TOKEN_EXPIRED` (refresh and retry), `401 TOKEN_REVOKED`, `401 USER_NOT_FOUND`, `403 ACCOUNT_SUSPENDED`, `403 ADMIN_REQUIRED`, `403 MFA_SETUP_REQUIRED`, and `503 AUTH_UNAVAILABLE` when the check itself fails on the server (for example the database is unavailable); the session is still good, so retry rather than sign out. `optionalAuth` continues as a guest for a missing or bad token but answers the same `503 AUTH_UNAVAILABLE` when a token was sent and the check fails.');
   md.push('');
   /** GitHub heading anchor: drop inline HTML-like tags (GitHub strips `<key>`), lower-case, drop punctuation (except - and _), spaces → '-'. */
   const githubSlug = (text) => text.replace(/<[^>\s]+>/g, '').toLowerCase().replace(/[^\p{L}\p{N} _-]/gu, '').replace(/ /g, '-');
+  md.push(...rateLimitSection(), '', ...paginationSection(), '');
   md.push('## Contents');
   for (const mod of modules) {
     const count = catalog.filter(c => c.module === mod).length;

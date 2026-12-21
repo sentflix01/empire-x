@@ -4,7 +4,7 @@ import pool from '../db/pool';
 import { requireAuth } from '../middleware/auth';
 import { createRecord, updateRecord, deleteRecord } from '../utils/crud';
 import { emitNotification } from '../socket';
-import { sendPushToUser } from './push';
+import { sendPushToUser } from '../lib/push';
 import { isAdminWithMfa } from '../lib/adminMfa';
 import { recordAdminOverride } from '../lib/adminOverride';
 

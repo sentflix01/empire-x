@@ -22,6 +22,8 @@ jest.mock('../../routes/telegram', () => {
   router.notifyUser = jest.fn().mockResolvedValue(undefined);
   return router;
 });
+jest.mock('../../lib/telegram', () => ({ notifyUser: jest.fn().mockResolvedValue(undefined), sendToChat: jest.fn().mockResolvedValue(true) }));
+jest.mock('../../lib/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('../../routes/push', () => {
   const router = require('express').Router();
   router.sendPushToUser = jest.fn().mockResolvedValue(undefined);

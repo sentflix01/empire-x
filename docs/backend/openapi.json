@@ -4657,7 +4657,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/businessWebhooks.ts:74"
+        "x-source": "backend/routes/businessWebhooks.ts:57"
       },
       "post": {
         "operationId": "post_business_webhooks",
@@ -4685,7 +4685,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/businessWebhooks.ts:98"
+        "x-source": "backend/routes/businessWebhooks.ts:81"
       }
     },
     "/api/business-webhooks/{id}": {
@@ -4728,7 +4728,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/businessWebhooks.ts:153"
+        "x-source": "backend/routes/businessWebhooks.ts:136"
       },
       "delete": {
         "operationId": "delete_business_webhooks_id",
@@ -4766,7 +4766,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/businessWebhooks.ts:248"
+        "x-source": "backend/routes/businessWebhooks.ts:231"
       }
     },
     "/api/cart": {
@@ -9738,7 +9738,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/hashtags.ts:89"
+        "x-source": "backend/routes/hashtags.ts:41"
       }
     },
     "/api/hashtags/{name}": {
@@ -9776,7 +9776,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/hashtags.ts:109"
+        "x-source": "backend/routes/hashtags.ts:61"
       }
     },
     "/api/hashtags/{name}/posts": {
@@ -9814,7 +9814,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/hashtags.ts:129"
+        "x-source": "backend/routes/hashtags.ts:81"
       }
     },
     "/livez": {
@@ -14130,7 +14130,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/profilePartnerships.ts:64"
+        "x-source": "backend/routes/profilePartnerships.ts:22"
       }
     },
     "/api/profile-partnerships/business/{businessId}/products": {
@@ -14170,7 +14170,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/profilePartnerships.ts:77"
+        "x-source": "backend/routes/profilePartnerships.ts:35"
       }
     },
     "/api/profile-partnerships/profile/{userId}": {
@@ -14208,7 +14208,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/profilePartnerships.ts:94"
+        "x-source": "backend/routes/profilePartnerships.ts:52"
       }
     },
     "/api/profile-partnerships": {
@@ -14238,7 +14238,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/profilePartnerships.ts:122"
+        "x-source": "backend/routes/profilePartnerships.ts:80"
       }
     },
     "/api/profile-partnerships/{id}/accept": {
@@ -14281,7 +14281,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/profilePartnerships.ts:168"
+        "x-source": "backend/routes/profilePartnerships.ts:126"
       }
     },
     "/api/profile-partnerships/{id}/decline": {
@@ -14324,7 +14324,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/profilePartnerships.ts:178"
+        "x-source": "backend/routes/profilePartnerships.ts:136"
       }
     },
     "/api/profile-partnerships/{id}/terminate": {
@@ -14367,7 +14367,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/profilePartnerships.ts:188"
+        "x-source": "backend/routes/profilePartnerships.ts:146"
       }
     },
     "/api/profile-partnerships/my-commissions": {
@@ -14394,7 +14394,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/profilePartnerships.ts:198"
+        "x-source": "backend/routes/profilePartnerships.ts:156"
       }
     },
     "/api/profile-partnerships/payouts": {
@@ -14421,7 +14421,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/profilePartnerships.ts:228"
+        "x-source": "backend/routes/profilePartnerships.ts:186"
       }
     },
     "/api/profile-partnerships/{id}/payouts": {
@@ -14464,7 +14464,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/profilePartnerships.ts:250"
+        "x-source": "backend/routes/profilePartnerships.ts:208"
       }
     },
     "/api/profiles/me": {
@@ -14970,7 +14970,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/push.ts:63"
+        "x-source": "backend/routes/push.ts:13"
       }
     },
     "/api/push/subscribe": {
@@ -15000,7 +15000,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/push.ts:68"
+        "x-source": "backend/routes/push.ts:18"
       },
       "delete": {
         "operationId": "delete_push_subscribe",
@@ -15025,7 +15025,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/push.ts:110"
+        "x-source": "backend/routes/push.ts:60"
       }
     },
     "/api/push/unsubscribe": {
@@ -15052,7 +15052,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/push.ts:107"
+        "x-source": "backend/routes/push.ts:57"
       }
     },
     "/api/referral/my-code": {
@@ -17489,7 +17489,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/telegram.ts:77"
+        "x-source": "backend/routes/telegram.ts:39"
       }
     },
     "/api/telegram/link": {
@@ -17519,7 +17519,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/telegram.ts:89"
+        "x-source": "backend/routes/telegram.ts:51"
       }
     },
     "/api/telegram/webhook": {
@@ -17542,7 +17542,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/telegram.ts:122"
+        "x-source": "backend/routes/telegram.ts:84"
       }
     },
     "/api/telegram/disconnect": {
@@ -17572,7 +17572,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/telegram.ts:164"
+        "x-source": "backend/routes/telegram.ts:126"
       },
       "delete": {
         "operationId": "delete_telegram_disconnect",
@@ -17597,7 +17597,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/telegram.ts:165"
+        "x-source": "backend/routes/telegram.ts:127"
       }
     },
     "/api/telegram/status": {
@@ -17624,7 +17624,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/telegram.ts:167"
+        "x-source": "backend/routes/telegram.ts:129"
       }
     },
     "/api/telegram/notifications": {
@@ -17654,7 +17654,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/telegram.ts:189"
+        "x-source": "backend/routes/telegram.ts:151"
       }
     },
     "/api/telegram/test": {
@@ -17684,7 +17684,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/telegram.ts:205"
+        "x-source": "backend/routes/telegram.ts:167"
       }
     },
     "/api/track/{ref}": {

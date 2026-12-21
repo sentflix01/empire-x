@@ -1,5 +1,18 @@
 # Project Brain Changelog
 
+## 2026-12-21 — Clean module layers, punctual alerts, honest API docs (audit Medium batch 18)
+
+- Push, Telegram sending, hashtags, partner commissions and webhook signing moved from route files into `lib/`; the
+  old route files re-export them. A test fails when a lib module imports a route or one route imports another; the
+  order expiry jobs are the one known exception (TD-031) (NB-052).
+- `alert-checks` and `auth-state-cleanup` also run inside the backend every 15 minutes, behind their job leases,
+  because GitHub delays scheduled runs by hours; a `jobs_late` alert names a 15-minute job not run for 2 hours. The
+  Actions cost worry is gone: the repository is public, so the minutes are free (NB-069).
+- The API reference states the three error shapes in use with their counts, and gains generated Rate limits and
+  Pagination sections; rate-limit answers carry `code: RATE_LIMITED`; a test stops the number of non-standard error
+  responses from growing (NB-109, NB-110, NB-050 guard).
+- SECURITY.md's middleware order matches `index.ts`, and a test keeps it so (NB-113).
+
 ## 2026-12-21 — Audit trail for admin actions, security scans, coverage floors (audit Medium batch 17)
 
 - Every admin, moderation, flag and money state change writes an audit entry: business-review hide/show, the DevOps

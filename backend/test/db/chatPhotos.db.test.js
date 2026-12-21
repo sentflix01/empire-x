@@ -21,7 +21,7 @@ delete process.env.SUPABASE_URL;
 delete process.env.PRIVATE_SUPABASE_BUCKET;
 delete process.env.RECEIPTS_SUPABASE_BUCKET;
 
-jest.mock('../../routes/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
+jest.mock('../../lib/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
 
 const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0x0d, 0x49, 0x48, 0x44, 0x52]);
 const html = Buffer.from('<html><script>alert(1)</script></html>');

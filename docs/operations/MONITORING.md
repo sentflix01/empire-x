@@ -1,6 +1,6 @@
 # Nodbusiness — Monitoring
 
-> **Last updated:** 2026-12-09
+> **Last updated:** 2026-12-21
 > **Current monitoring stack:** cron-job.org + UptimeRobot + Sentry + Render Logs
 
 ---
@@ -246,6 +246,12 @@ Features:
 - Recent deploy history
 
 ### Alert checks (every 15 minutes)
+
+**Since 2026-12-21 (audit NB-069):** `alert-checks` also runs inside the backend every 15 minutes
+(`backend/lib/inProcessJobs.ts`, behind its job lease), because GitHub delays scheduled workflows by hours. A new
+`jobs_late` alert lists the 15-minute jobs (and hourly stories cleanup) whose last finished run in `job_leases` is
+over 2 hours old (SEV3) or over 6 hours old (SEV2). It shows on the DevOps page; like other SEV2/SEV3 alerts it is not
+paged.
 
 The thresholds in `backend/lib/alerts.ts` (error spike, payment success rate, backup age,
 Redis; the error spike counts every captured error in the last 60 minutes from

@@ -198,7 +198,7 @@ export async function queueNotification(data: NotificationJobData): Promise<void
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const pool = loadPool();
     const { emitNotification } = require('../socket') as typeof import('../socket');
-    const { sendPushToUser } = require('../routes/push') as { sendPushToUser: (uid: string, title: string, body: string, link: string) => Promise<void> };
+    const { sendPushToUser } = require('./push') as { sendPushToUser: (uid: string, title: string, body: string, link: string) => Promise<void> };
     const { userId, title, body = '', link = '/notifications', type = 'info' } = data;
 
     const { rows } = await pool.query(
@@ -300,7 +300,7 @@ async function deliverWebhook(
   attemptNumber: number,
 ): Promise<void> {
   const pool = loadPool();
-  const { signWebhookPayload } = require('../routes/businessWebhooks') as typeof import('../routes/businessWebhooks');
+  const { signWebhookPayload } = require('./webhookSignature') as typeof import('./webhookSignature');
 
   // Fetch webhook details
   const { rows } = await pool.query(
@@ -318,7 +318,7 @@ async function deliverWebhook(
   }
 
   const payloadStr = JSON.stringify(payload);
-  const signature = require('crypto').createHmac('sha256', webhook.secret).update(payloadStr).digest('hex');
+  const signature = signWebhookPayload(payloadStr, webhook.secret);
 
   try {
     // Revalidate at delivery time: persisted URLs may predate URL validation,
@@ -454,7 +454,7 @@ export async function startWorkers(): Promise<void> {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const pool = loadPool();
     const { emitNotification } = require('../socket') as typeof import('../socket');
-    const { sendPushToUser } = require('../routes/push') as { sendPushToUser: (uid: string, title: string, body: string, link: string) => Promise<void> };
+    const { sendPushToUser } = require('./push') as { sendPushToUser: (uid: string, title: string, body: string, link: string) => Promise<void> };
     const { userId, title, body = '', link = '/notifications', type = 'info' } = job.data;
     const { rows } = await pool.query(
       `INSERT INTO notifications (user_id, type, title, body, link)

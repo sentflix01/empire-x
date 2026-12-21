@@ -10,7 +10,7 @@
 const request = require('supertest');
 const express = require('express');
 
-jest.mock('../../routes/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
+jest.mock('../../lib/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('../../utils/mailer', () => ({ ...jest.requireActual('../../utils/mailer'), sendCustomEmail: jest.fn().mockResolvedValue(undefined) }));
 
 const { pool, createUser, createPublicBusiness, accessToken, deleteUser } = require('./helpers');

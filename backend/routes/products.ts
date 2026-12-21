@@ -17,7 +17,7 @@ import { requireAuth, optionalAuth } from '../middleware/auth';
 import { checkTierLimit } from '../middleware/tierLimit';
 import { getRecord, createRecord, updateRecord, deleteRecord } from '../utils/crud';
 import { emitNotification } from '../socket';
-import { sendPushToUser } from './push';
+import { sendPushToUser } from '../lib/push';
 import { cacheMiddleware, invalidateCache } from '../middleware/cache';
 import { getBusinessSubscriptionAccess } from '../lib/businessSubscriptionPolicy';
 import { businessViewGate, productNotPrivateSql, rejectViewGate } from '../lib/siteVisibility';

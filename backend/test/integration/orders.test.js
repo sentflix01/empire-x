@@ -25,9 +25,9 @@ jest.mock('../../utils/crud', () => ({
   updateRecord: jest.fn(),
 }));
 jest.mock('../../routes/commission', () => ({ collectCommission: jest.fn().mockResolvedValue(undefined) }));
-jest.mock('../../routes/telegram', () => ({ notifyUser: jest.fn().mockResolvedValue(undefined) }));
+jest.mock('../../lib/telegram', () => ({ notifyUser: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('../../socket', () => ({ emitNotification: jest.fn() }));
-jest.mock('../../routes/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
+jest.mock('../../lib/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('../../utils/mailer', () => ({ sendOrderConfirmation: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('../../lib/featureFlags', () => ({ isEnabled: jest.fn().mockResolvedValue(true) }));
 

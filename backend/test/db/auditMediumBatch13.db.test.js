@@ -11,7 +11,7 @@
  *            account deletion removes the person's email from audit logs.
  */
 process.env.PER_USER_LIMITS_IN_TESTS = '1';
-jest.mock('../../routes/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
+jest.mock('../../lib/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
 
 const express = require('express');
 const request = require('supertest');

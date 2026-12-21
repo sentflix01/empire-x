@@ -11,7 +11,7 @@
 const request = require('supertest');
 const express = require('express');
 
-jest.mock('../../routes/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
+jest.mock('../../lib/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('../../utils/mailer', () => ({
   sendCustomEmail: jest.fn(async () => undefined),
   sendOrderConfirmation: jest.fn(async () => undefined),

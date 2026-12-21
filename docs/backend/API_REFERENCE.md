@@ -12,10 +12,57 @@
 | ⚪ optional | Token personalizes the response when present |
 | 🌐 public | No token required |
 
-Standard error shape: `{ "error": string, "code": string, "request_id"?: string }`
-with `422 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND`, `500 INTERNAL_ERROR`. Every response also carries `API-Version: 1`.
+### Errors
+
+Every error is JSON with an `error` field. Three shapes are in use (counted from the route sources at generation time):
+
+| Shape | Example | Where | Count |
+|---|---|---|---|
+| A, standard | `{ "error": "Order not found", "code": "NOT_FOUND", "request_id": "…" }` | `lib/apiError.ts` helpers, sign-in checks, some handlers | 568 helper calls + 143 direct |
+| B, message only | `{ "error": "Forbidden" }` | older handlers that write `res.status(…).json` directly | 716 |
+| C, code in `error` | `{ "error": "messages_not_allowed", "code": "MESSAGES_NOT_ALLOWED", "message": "…" }` | a few handlers that also return a readable `message` | 64 |
+
+Direct `res.status(4xx/5xx).json` calls in routes: 923. Clients should show `message` when `error` is a snake_case code, else `error`, and branch on `code` when present (`frontend-next/lib/apiErrorMessage.ts` does this). New code uses shape A; `backend/__tests__/errorEnvelope.test.ts` fails when the number of direct calls grows (audit NB-050). Common codes: `422 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND`, `429 RATE_LIMITED`, `500 INTERNAL_ERROR`. Every response also carries `API-Version: 1`.
 
 Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these codes: `401 UNAUTHORIZED` (no token), `401 INVALID_TOKEN`, `401 TOKEN_EXPIRED` (refresh and retry), `401 TOKEN_REVOKED`, `401 USER_NOT_FOUND`, `403 ACCOUNT_SUSPENDED`, `403 ADMIN_REQUIRED`, `403 MFA_SETUP_REQUIRED`, and `503 AUTH_UNAVAILABLE` when the check itself fails on the server (for example the database is unavailable); the session is still good, so retry rather than sign out. `optionalAuth` continues as a guest for a missing or bad token but answers the same `503 AUTH_UNAVAILABLE` when a token was sent and the check fails.
+
+### Rate limits
+
+Over a limit the API answers `429` with `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset` headers (`standardHeaders: true`, IETF draft 6) and `{ "error": "…", "code": "RATE_LIMITED" }`. Counts are shared through Redis when it is configured, otherwise per instance (`lib/rateLimitStore.ts`). Client addresses come from the trusted proxy header only when `API_PROXY_SECRET` is set (`/health` shows it to admins).
+
+| Path or action | Limit | Counted |
+|---|---|---|
+| `/api/` | 500 per 15 minutes | per client address (every API path) |
+| `/api/auth/login` | 20 per 15 minutes | per client address |
+| `/api/auth/login-code` | 10 per 15 minutes | per client address |
+| `/api/auth/register` | 20 per 15 minutes | per client address |
+| `/api/auth/demo` | 10 per 15 minutes | per client address |
+| `/api/auth/google` | 20 per 15 minutes | per client address |
+| `/api/auth/verify-otp` | 10 per 15 minutes | per client address |
+| `/api/auth/resend-otp` | 5 per 15 minutes | per client address |
+| `/api/auth/forgot-password` | 5 per 15 minutes | per client address |
+| `/api/auth/reset-password` | 10 per 15 minutes | per client address |
+| `/api/auth/change-password` | 10 per 15 minutes | per client address |
+| `/api/auth/refresh` | 60 per 15 minutes | per client address |
+| `/api/auth/mfa` | 20 per 15 minutes | per client address |
+| `/api/appeals/start` | 10 per 15 minutes | per client address |
+| `/api/appeals/verify` | 20 per 15 minutes | per client address |
+| `/api/coupons/validate` | 30 per 15 minutes | per client address |
+| posts (`lib/perUserLimit.ts`) | 30 per hour | per signed-in person |
+| comments (`lib/perUserLimit.ts`) | 60 per hour | per signed-in person |
+| reactions (`lib/perUserLimit.ts`) | 300 per hour | per signed-in person |
+| follows (`lib/perUserLimit.ts`) | 60 per hour | per signed-in person |
+
+Routes with their own limiters as well: `businessReviews.ts`, `businesses.ts`, `directOrders.ts`, `giftCards.ts`, `messages.ts`, `orders.ts`, `products.ts`, `showrooms.ts`, `telegram.ts`, `tracking.ts`, `verification.ts`, `wallet.ts`. Their limits are in each file.
+
+### Pagination
+
+List endpoints cap the page size: a requested `limit` above the endpoint's maximum (often 100) is lowered to it. Two styles are in use:
+
+- **Cursor** (`?limit=&cursor=`, the response carries `next_cursor`, `null` on the last page; pass it back as `cursor`): `admin.ts`, `notifications.ts`, `orders.ts`, `posts.ts`, `products.ts`.
+- **Offset** (`?limit=&offset=`, the response is the page; ask for the next until it is shorter than `limit`): `admin.ts`, `appeals.ts`, `businessReviews.ts`, `moderation.ts`, `verification.ts`.
+
+The files are found by the generator (handlers that read `cursor` or `offset` from the query); an endpoint's own section and handler give its maximum.
 
 ## Contents
 - [`admin`](#admin--admin) (23)
@@ -275,10 +322,10 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/business-webhooks/` | 🔒 auth | routes/businessWebhooks.ts:74 |
-| `POST` | `/api/business-webhooks/` | 🔒 auth | routes/businessWebhooks.ts:98 |
-| `PUT` | `/api/business-webhooks/:id` | 🔒 auth | routes/businessWebhooks.ts:153 |
-| `DELETE` | `/api/business-webhooks/:id` | 🔒 auth | routes/businessWebhooks.ts:248 |
+| `GET` | `/api/business-webhooks/` | 🔒 auth | routes/businessWebhooks.ts:57 |
+| `POST` | `/api/business-webhooks/` | 🔒 auth | routes/businessWebhooks.ts:81 |
+| `PUT` | `/api/business-webhooks/:id` | 🔒 auth | routes/businessWebhooks.ts:136 |
+| `DELETE` | `/api/business-webhooks/:id` | 🔒 auth | routes/businessWebhooks.ts:231 |
 
 ## cart — cart
 
@@ -503,9 +550,9 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/hashtags/trending` | 🌐 public | routes/hashtags.ts:89 |
-| `GET` | `/api/hashtags/:name` | ⚪ optional | routes/hashtags.ts:109 |
-| `GET` | `/api/hashtags/:name/posts` | ⚪ optional | routes/hashtags.ts:129 |
+| `GET` | `/api/hashtags/trending` | 🌐 public | routes/hashtags.ts:41 |
+| `GET` | `/api/hashtags/:name` | ⚪ optional | routes/hashtags.ts:61 |
+| `GET` | `/api/hashtags/:name/posts` | ⚪ optional | routes/hashtags.ts:81 |
 
 ## index — Server endpoints (index.ts)
 
@@ -696,16 +743,16 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/profile-partnerships/mine` | 🔒 auth | routes/profilePartnerships.ts:64 |
-| `GET` | `/api/profile-partnerships/business/:businessId/products` | 🔒 auth | routes/profilePartnerships.ts:77 |
-| `GET` | `/api/profile-partnerships/profile/:userId` | ⚪ optional | routes/profilePartnerships.ts:94 |
-| `POST` | `/api/profile-partnerships/` | 🔒 auth | routes/profilePartnerships.ts:122 |
-| `PUT` | `/api/profile-partnerships/:id/accept` | 🔒 auth | routes/profilePartnerships.ts:168 |
-| `PUT` | `/api/profile-partnerships/:id/decline` | 🔒 auth | routes/profilePartnerships.ts:178 |
-| `PUT` | `/api/profile-partnerships/:id/terminate` | 🔒 auth | routes/profilePartnerships.ts:188 |
-| `GET` | `/api/profile-partnerships/my-commissions` | 🔒 auth | routes/profilePartnerships.ts:198 |
-| `GET` | `/api/profile-partnerships/payouts` | 🔒 auth | routes/profilePartnerships.ts:228 |
-| `POST` | `/api/profile-partnerships/:id/payouts` | 🔒 auth | routes/profilePartnerships.ts:250 |
+| `GET` | `/api/profile-partnerships/mine` | 🔒 auth | routes/profilePartnerships.ts:22 |
+| `GET` | `/api/profile-partnerships/business/:businessId/products` | 🔒 auth | routes/profilePartnerships.ts:35 |
+| `GET` | `/api/profile-partnerships/profile/:userId` | ⚪ optional | routes/profilePartnerships.ts:52 |
+| `POST` | `/api/profile-partnerships/` | 🔒 auth | routes/profilePartnerships.ts:80 |
+| `PUT` | `/api/profile-partnerships/:id/accept` | 🔒 auth | routes/profilePartnerships.ts:126 |
+| `PUT` | `/api/profile-partnerships/:id/decline` | 🔒 auth | routes/profilePartnerships.ts:136 |
+| `PUT` | `/api/profile-partnerships/:id/terminate` | 🔒 auth | routes/profilePartnerships.ts:146 |
+| `GET` | `/api/profile-partnerships/my-commissions` | 🔒 auth | routes/profilePartnerships.ts:156 |
+| `GET` | `/api/profile-partnerships/payouts` | 🔒 auth | routes/profilePartnerships.ts:186 |
+| `POST` | `/api/profile-partnerships/:id/payouts` | 🔒 auth | routes/profilePartnerships.ts:208 |
 
 ## profiles — profiles
 
@@ -740,10 +787,10 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/push/vapid-public-key` | 🌐 public | routes/push.ts:63 |
-| `POST` | `/api/push/subscribe` | 🔒 auth | routes/push.ts:68 |
-| `DELETE` | `/api/push/unsubscribe` | 🔒 auth | routes/push.ts:107 |
-| `DELETE` | `/api/push/subscribe` | 🔒 auth | routes/push.ts:110 |
+| `GET` | `/api/push/vapid-public-key` | 🌐 public | routes/push.ts:13 |
+| `POST` | `/api/push/subscribe` | 🔒 auth | routes/push.ts:18 |
+| `DELETE` | `/api/push/unsubscribe` | 🔒 auth | routes/push.ts:57 |
+| `DELETE` | `/api/push/subscribe` | 🔒 auth | routes/push.ts:60 |
 
 ## referral — referral
 
@@ -886,14 +933,14 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `POST` | `/api/telegram/connect` | 🔒 auth | routes/telegram.ts:77 |
-| `POST` | `/api/telegram/link` | 🔒 auth | routes/telegram.ts:89 |
-| `POST` | `/api/telegram/webhook` | 🌐 public | routes/telegram.ts:122 |
-| `POST` | `/api/telegram/disconnect` | 🔒 auth | routes/telegram.ts:164 |
-| `DELETE` | `/api/telegram/disconnect` | 🔒 auth | routes/telegram.ts:165 |
-| `GET` | `/api/telegram/status` | 🔒 auth | routes/telegram.ts:167 |
-| `PUT` | `/api/telegram/notifications` | 🔒 auth | routes/telegram.ts:189 |
-| `POST` | `/api/telegram/test` | 🔒 auth | routes/telegram.ts:205 |
+| `POST` | `/api/telegram/connect` | 🔒 auth | routes/telegram.ts:39 |
+| `POST` | `/api/telegram/link` | 🔒 auth | routes/telegram.ts:51 |
+| `POST` | `/api/telegram/webhook` | 🌐 public | routes/telegram.ts:84 |
+| `POST` | `/api/telegram/disconnect` | 🔒 auth | routes/telegram.ts:126 |
+| `DELETE` | `/api/telegram/disconnect` | 🔒 auth | routes/telegram.ts:127 |
+| `GET` | `/api/telegram/status` | 🔒 auth | routes/telegram.ts:129 |
+| `PUT` | `/api/telegram/notifications` | 🔒 auth | routes/telegram.ts:151 |
+| `POST` | `/api/telegram/test` | 🔒 auth | routes/telegram.ts:167 |
 
 ## tracking — public parcel tracking (Transport & Logistics audit F-003;
 

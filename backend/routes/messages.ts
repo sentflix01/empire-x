@@ -23,7 +23,7 @@ import {
   emitNewMessage, emitMessageEdited, emitMessageDeleted, emitNotification, emitPresenceUpdated, emitToUser,
   removeUserFromConversationRoom, emitReactionAdded, emitReactionRemoved, emitMessagePinned, emitMessageUnpinned, emitMembersChanged,
 } from '../socket';
-import { sendPushToUser } from './push';
+import { sendPushToUser } from '../lib/push';
 import logger from '../lib/logger';
 import { getRedis } from '../lib/redis';
 import * as apiError from '../lib/apiError';

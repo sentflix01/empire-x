@@ -159,3 +159,30 @@ describe('daily backup job (NB-035)', () => {
     expect(await runScheduledBackup()).toMatchObject({ skipped: 'recent', lastSuccessHoursAgo: 2 });
   });
 });
+
+describe('late jobs alert input (NB-069)', () => {
+  const { assembleInputs } = require('../../lib/alerts');
+  const NAME = 'auth-state-cleanup';
+  let saved;
+  beforeAll(async () => { await migrate98(pool); saved = (await pool.query('SELECT * FROM job_leases WHERE name = $1', [NAME])).rows[0]; });
+  afterAll(async () => {
+    await pool.query('DELETE FROM job_leases WHERE name = $1', [NAME]);
+    if (saved) {
+      await pool.query(
+        `INSERT INTO job_leases (name, holder, locked_until, last_started_at, last_finished_at, last_status, last_duration_ms, updated_at)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+        [saved.name, saved.holder, saved.locked_until, saved.last_started_at, saved.last_finished_at, saved.last_status, saved.last_duration_ms, saved.updated_at]);
+    }
+  });
+
+  it('lists a 15-minute job whose last run finished over 2 hours ago, and not a recent one', async () => {
+    const at = (hours) => pool.query(
+      `INSERT INTO job_leases (name, holder, locked_until, last_started_at, last_finished_at, last_status, updated_at)
+       VALUES ($1, 'test', NOW(), NOW() - make_interval(hours => $2), NOW() - make_interval(hours => $2), 'done', NOW())
+       ON CONFLICT (name) DO UPDATE SET last_finished_at = EXCLUDED.last_finished_at`, [NAME, hours]);
+    await at(3);
+    expect((await assembleInputs(pool)).lateJobs).toEqual(expect.arrayContaining([expect.objectContaining({ name: NAME })]));
+    await at(0);
+    expect((await assembleInputs(pool)).lateJobs.map((j) => j.name)).not.toContain(NAME);
+  });
+});

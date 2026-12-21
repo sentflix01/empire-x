@@ -6,11 +6,10 @@ import { buildRateLimitStore } from '../lib/rateLimitStore';
 import logger from '../lib/logger';
 import pool from '../db/pool';
 import { requireAuth } from '../middleware/auth';
+import { BOT_TOKEN, notifyUser, sendToChat } from '../lib/telegram';
 
 const router = Router();
 
-const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
-const BASE_URL  = BOT_TOKEN ? `https://api.telegram.org/bot${BOT_TOKEN}` : null;
 /** The bot's public username (without @), for the t.me link. */
 const BOT_USERNAME = (process.env.TELEGRAM_BOT_USERNAME || '').replace(/^@/, '').trim();
 /** Telegram sends this back in X-Telegram-Bot-Api-Secret-Token (setWebhook secret_token). */
@@ -18,8 +17,6 @@ const WEBHOOK_SECRET = process.env.TELEGRAM_WEBHOOK_SECRET || '';
 /** Linking works only with all three: the bot, its username and the webhook secret. */
 const LINKING_READY = Boolean(BOT_TOKEN && /^[A-Za-z0-9_]{5,32}$/.test(BOT_USERNAME) && WEBHOOK_SECRET.length >= 16);
 const LINK_TTL_SECONDS = 15 * 60;
-/** Telegram's own API answers in well under a second; never hold a request open longer than this. */
-const SEND_TIMEOUT_MS = 10_000;
 
 const perUser = (name: string, windowMs: number, max: number, error: string) => rateLimit({
   // Shared through Redis when configured (NB-085).
@@ -33,41 +30,6 @@ const linkLimiter = perUser('link', 15 * 60 * 1000, 5, 'Too many Telegram links.
 const testLimiter = perUser('test', 10 * 60 * 1000, 3, 'Too many test messages. Try again in a few minutes.');
 
 const hashToken = (token: string) => crypto.createHash('sha256').update(token).digest('hex');
-
-async function sendToChat(chatId: string | number, text: string): Promise<boolean> {
-  if (!BASE_URL) return false;
-  const res = await fetch(`${BASE_URL}/sendMessage`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML' }),
-    signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
-  });
-  return res.ok;
-}
-
-// The Telegram columns live on users (migrate3.js): telegram_chat_id and
-// telegram_notifications. These routes used to query user_profiles, which has
-// neither, so every route failed and no notification was ever sent (audit F-005).
-
-/**
- * Sends only to a chat the bot confirmed (audit NB-530) while the person has
- * notifications on. A chat id typed in before linking went through the bot is
- * never sent to: it may be someone else's chat.
- */
-export async function notifyUser(userId: string, message: string): Promise<void> {
-  if (!BASE_URL) return;
-  try {
-    const { rows } = await pool.query<{ telegram_chat_id: string | null; telegram_notifications: boolean }>(
-      `SELECT telegram_chat_id, telegram_notifications FROM users
-        WHERE id=$1 AND telegram_verified_at IS NOT NULL`, [userId],
-    );
-    const chatId = rows[0]?.telegram_chat_id;
-    if (!chatId || !rows[0]?.telegram_notifications) return;
-    if (!(await sendToChat(chatId, message))) logger.warn({ userId }, 'Telegram sendMessage failed');
-  } catch (err) {
-    logger.error({ err: (err as Error).message, userId }, 'Telegram notification error');
-  }
-}
 
 /**
  * Typing a chat id is no longer accepted (audit NB-530): nothing proved the

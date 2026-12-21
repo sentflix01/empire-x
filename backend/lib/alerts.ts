@@ -19,6 +19,11 @@ import { recordEvent } from './telemetry';
 
 /** The same alert is sent again only after this long while it stays active. */
 export const ALERT_REPEAT_MINUTES = 60;
+/** A 15-minute (or hourly) job counts as late after this long without a finished run. */
+export const JOB_LATE_MINUTES = 120;
+export const JOB_LATE_SEV2_MINUTES = 360;
+/** The jobs that run every 15 minutes or hourly (lib/inProcessJobs.ts FREQUENT_JOBS, without this one). */
+const WATCHED_JOBS = ['subscription-lifecycle', 'direct-order-expiry', 'stories-cleanup', 'auth-state-cleanup', 'business-deletions', 'appointment-reminders'];
 
 export interface AlertInput {
   errorsLastHour: number;
@@ -26,6 +31,8 @@ export interface AlertInput {
   paymentFailures24h: number;
   lastBackupAt: string | Date | null;
   redisConfigured: boolean;
+  /** 15-minute jobs whose last finished run is older than JOB_LATE_MINUTES (NB-069). */
+  lateJobs?: Array<{ name: string; minutes: number }>;
 }
 export interface Alert { key: string; severity: 'SEV1'|'SEV2'|'SEV3'; message: string }
 
@@ -49,6 +56,13 @@ export function evaluate(i: AlertInput): Alert[] {
   }
 
   if (!i.redisConfigured) out.push({ key: 'redis_down', severity: 'SEV3', message: 'Redis unavailable — revocation/rate-limit paths failing open' });
+
+  const late = i.lateJobs ?? [];
+  if (late.length) {
+    const worst = Math.max(...late.map((j) => j.minutes));
+    const list = late.map((j) => `${j.name} (${Math.round(j.minutes / 60)}h)`).join(', ');
+    out.push({ key: 'jobs_late', severity: worst >= JOB_LATE_SEV2_MINUTES ? 'SEV2' : 'SEV3', message: `Scheduled jobs not run recently: ${list}` });
+  }
   return out;
 }
 
@@ -78,6 +92,13 @@ export async function assembleInputs(pool: import('pg').Pool): Promise<AlertInpu
   const bak = await pool.query(`SELECT value FROM app_settings WHERE key='last_database_backup'`).catch(() => ({ rows: [] }));
   const lastBackup = bak.rows[0]?.value?.status === 'ok' ? bak.rows[0]?.value?.at ?? null : null;
 
+  // Only jobs that have run at least once: a new database has no rows yet.
+  const jobs = await pool.query<{ name: string; minutes: number }>(
+    `SELECT name, (EXTRACT(EPOCH FROM NOW() - last_finished_at) / 60)::int AS minutes
+       FROM job_leases WHERE name = ANY($1::text[]) AND last_finished_at < NOW() - make_interval(mins => $2)
+      ORDER BY name`, [WATCHED_JOBS, JOB_LATE_MINUTES],
+  ).catch(() => ({ rows: [] as Array<{ name: string; minutes: number }> }));
+
   let redisOk = false;
   const redis = getRedis();
   if (!redis.isNoOp) {
@@ -89,6 +110,7 @@ export async function assembleInputs(pool: import('pg').Pool): Promise<AlertInpu
     paymentFailures24h: pay.rows[0]?.failed ?? 0,
     lastBackupAt: lastBackup,
     redisConfigured: redisOk,
+    lateJobs: jobs.rows,
   };
 }
 

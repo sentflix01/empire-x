@@ -31,3 +31,12 @@ describe('evaluate()', () => {
     expect(evaluate({ ...base, redisConfigured: false })[0]).toMatchObject({ key: 'redis_down', severity: 'SEV3' });
   });
 });
+
+describe('late scheduled jobs (NB-069)', () => {
+  test('no late jobs -> no alert; 2 h late -> SEV3; 6 h late -> SEV2', () => {
+    expect(evaluate({ ...base, lateJobs: [] })).toEqual([]);
+    expect(evaluate({ ...base, lateJobs: [{ name: 'auth-state-cleanup', minutes: 130 }] })[0])
+      .toMatchObject({ key: 'jobs_late', severity: 'SEV3', message: expect.stringContaining('auth-state-cleanup (2h)') });
+    expect(evaluate({ ...base, lateJobs: [{ name: 'a', minutes: 130 }, { name: 'b', minutes: 400 }] })[0].severity).toBe('SEV2');
+  });
+});

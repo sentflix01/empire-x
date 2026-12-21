@@ -17,7 +17,7 @@
 const request = require('supertest');
 const express = require('express');
 
-jest.mock('../../routes/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
+jest.mock('../../lib/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('../../lib/alerts', () => ({
   ...jest.requireActual('../../lib/alerts'),
   notifyAllAdmins: jest.fn().mockResolvedValue({ admins: 1, telegram: 1, email: 0, failed: 0 }),

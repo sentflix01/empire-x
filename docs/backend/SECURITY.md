@@ -1,6 +1,6 @@
 # Nodbusiness — Backend Security
 
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-21
 
 > Security is built in from the start. This document explains every layer of protection.
 > For known threats and their mitigations, see `docs/architecture/THREAT_MODEL.md`.
@@ -87,6 +87,38 @@ Socket.IO handshakes run the same access-type check plus revocation and ban chec
 
 ## Middleware Stack (actual order in `index.ts`)
 
+~~The list here before 2026-12-21 put the realMode filter before the body parsers and left out the client-address,
+origin and Demo steps (audit NB-113).~~ The list below is checked against `backend/index.ts` by
+`backend/__tests__/middlewareOrder.test.ts`: each step names the code it matches, in order, so a reordering or a
+removed step fails the test until this list is updated.
+
+<!-- middleware-order:start -->
+1. Trust one proxy hop, then the web app's signed client address becomes `req.ip`: `app.use(trustedClientIp())` (NB-039)
+2. Sentry request handlers: `attachSentryToApp(app)`
+3. Compression and strong ETags: `app.use(compression())`
+4. `Response-Time` and `Vary: Accept-Encoding`: `app.use(responseTime)`
+5. COOP relaxed for the Google sign-in popup on `/api/auth/google` and refresh: `same-origin-allow-popups`
+6. Request id, access log, API version header: `app.use(requestId)` → `app.use(httpLogger)` → `app.use(apiVersion)`
+7. Liveness and readiness probes, before CORS and body parsing so they stay cheap: `app.get('/livez'`
+8. Environment check, exits unless `DATABASE_URL` and `JWT_SECRET` are set: `checkEnv();`
+9. Security headers, strict CSP in production: `app.use(helmet(`
+10. Server identification headers removed: `res.removeHeader('Server')`
+11. CORS origin allowlist with credentials: `app.use(cors(`
+12. Own-origin check on the cookie routes (refresh, logout, logout-all, Demo): `requireTrustedOrigin(isTrustedOrigin)`
+13. Global limiter on `/api/`, then per-route limiters for sign-in, MFA, appeals and coupon checks (skipped in development): `rateLimit(rlOpts(500`
+14. Raw bodies for the Stripe webhooks: `express.raw(`
+15. JSON and form bodies (2 MB): `app.use(express.json(`, then `{}` when nothing parsed: `app.use(defaultBody)`, then per-field text limits: `app.use(textLimits)`
+16. Cookies: `app.use(cookieParser())`
+17. Demo session selects the isolated Demo database: `app.use(demoEnvironmentMiddleware)`, then the realMode filter: `app.use(realModeMiddleware)`
+18. Uploaded files: `app.use('/uploads'`
+19. Health with admin-only details: `'/api/health']`
+20. Route modules (count with `grep -c "require('./routes" backend/index.ts`), first `require('./routes/auth')`
+21. Admin-only metrics: `'/api/metrics']`
+22. Errors: `app.use(sentryHandler)` → `app.use(errorMiddleware)` → 404 catch-all `app.all('/{*path}'`
+<!-- middleware-order:end -->
+
+<details><summary>Outdated list (before 2026-12-21, kept for the record)</summary>
+
 ```text
 1.  Sentry init (error capture)
 2.  compression + etag/Vary caching headers
@@ -103,6 +135,8 @@ Socket.IO handshakes run the same access-type check plus revocation and ban chec
 13. routes (57 route modules in backend/index.ts; re-count with `grep -c "require('./routes" backend/index.ts`) → admin-only /metrics
 14. Sentry error handler → errorMiddleware → 404 catch-all
 ```
+
+</details>
 
 ---
 

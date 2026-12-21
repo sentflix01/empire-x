@@ -53,7 +53,7 @@ import {
   type Tier,
 } from '../lib/subscriptionPlans';
 import { getPrimaryFrontendUrl } from '../lib/frontendUrl';
-import { sendPushToUser } from './push';
+import { sendPushToUser } from '../lib/push';
 import { isStripeConfigured, isStripeTestMode, stripeClientFacade, withVerifiedStripeWebhook } from '../lib/stripeClient';
 import { requireIsolatedPaymentEnvironment } from '../middleware/demoEnvironment';
 import { requireFeatureFlag } from '../middleware/featureFlag';

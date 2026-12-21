@@ -23,7 +23,7 @@ process.env.PRIVATE_UPLOAD_DIR = PRIVATE_DIR;
 delete process.env.PRIVATE_SUPABASE_BUCKET;
 delete process.env.RECEIPTS_SUPABASE_BUCKET;
 
-jest.mock('../../routes/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
+jest.mock('../../lib/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('../../utils/mailer', () => ({
   sendCustomEmail: jest.fn(async () => undefined),
   sendOrderConfirmation: jest.fn(async () => undefined),

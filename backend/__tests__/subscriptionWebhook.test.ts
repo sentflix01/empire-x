@@ -19,7 +19,7 @@ jest.mock('../lib/stripeClient', () => ({
   ) => handler(mockEvent.current, 'real'),
 }));
 jest.mock('../middleware/tierLimit', () => ({ invalidateSubCache: jest.fn().mockResolvedValue(undefined) }));
-jest.mock('../routes/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
+jest.mock('../lib/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const subscriptionsRouter = require('../routes/subscriptions');

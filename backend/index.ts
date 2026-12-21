@@ -282,7 +282,7 @@ for (const path of ['/api/auth/refresh', '/api/auth/logout', '/api/auth/logout-a
 // Redis every limiter counts in this process's memory, as before.
 const isDev = process.env.NODE_ENV !== 'production';
 
-const rlOpts = (max: number, prefix: string, kind: 'global' | 'sensitive' = 'sensitive') => ({ windowMs: 15 * 60 * 1000, max, skip: () => isDev, store: buildRateLimitStore(prefix, kind), message: { error: 'Too many requests, try again later' }, standardHeaders: true, legacyHeaders: false });
+const rlOpts = (max: number, prefix: string, kind: 'global' | 'sensitive' = 'sensitive') => ({ windowMs: 15 * 60 * 1000, max, skip: () => isDev, store: buildRateLimitStore(prefix, kind), message: { error: 'Too many requests, try again later', code: 'RATE_LIMITED' }, standardHeaders: true, legacyHeaders: false });
 
 app.use('/api/', rateLimit(rlOpts(500, 'rl:global:', 'global')));
 app.use('/api/auth/login',            rateLimit(rlOpts(20,  'rl:login:')));
@@ -459,6 +459,7 @@ const { startDigestSchedule } = require('./scripts/showroom-digests') as { start
 const { startBusinessSubscriptionLifecycle } = require('./scripts/business-subscription-lifecycle') as { startBusinessSubscriptionLifecycle: () => void };
 import { startDirectOrderExpiry } from './lib/directOrderExpiry';
 import { startBusinessDeletions } from './lib/businessDeletion';
+import { startInProcessJobs } from './lib/inProcessJobs';
 
 initSocket(server, trustedOrigins);
 
@@ -473,6 +474,9 @@ void verifySharedDatabaseIsolation().then(verifyDemoStorageIsolation).then(() =>
   startBusinessSubscriptionLifecycle();
   startDirectOrderExpiry();
   startBusinessDeletions();
+  // alert-checks and auth-state-cleanup, which had no in-process timer (NB-069).
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  startInProcessJobs((require('./routes/internalJobs') as { JOBS: Parameters<typeof startInProcessJobs>[0] }).JOBS);
 
   // Data patches (migrate83–85) used to re-run here on every start; they now
   // run once through db/migrate-all.js and its migration_ledger ledger (F-009).

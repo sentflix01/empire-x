@@ -261,8 +261,14 @@ A `409` (the previous run still holds its lease) shows as a warning annotation, 
 run once that job has been running for over an hour. Needs the `JOBS_SECRET`
 and `BACKEND_URL` secrets; without them the run fails with an error annotation (audit
 NB-301; the repository variable `ALLOW_UNCONFIGURED_SAFETY_JOBS=true` makes it a warning-only
-skip). The `database-backup` job answers `500` when it made no durable backup (NB-296). Because the repository is private, each run counts against the
-2,000 free Actions minutes per month (see COST_BREAKDOWN.md).
+skip). The `database-backup` job answers `500` when it made no durable backup (NB-296). ~~Because the repository is private, each run counts against the
+2,000 free Actions minutes per month (see COST_BREAKDOWN.md).~~ The repository is public, so these runs are free (COST_BREAKDOWN.md, NB-069).
+
+GitHub runs schedules best-effort: the 15-minute runs arrived 3 to 7 hours apart on 2026-12-17. So every
+15-minute job also runs inside the backend, behind the same job lease: `alert-checks` and `auth-state-cleanup` through
+`backend/lib/inProcessJobs.ts` (since 2026-12-21), the others through their own timers. The free cron-job.org ping of
+`/health` every minute keeps the server awake. `IN_PROCESS_JOBS=off` turns the new timer off. The `jobs_late` alert
+(SEV3 after 2 hours, SEV2 after 6) names any 15-minute job whose last run is older.
 
 ### Weekly Restore Drill
 File: `.github/workflows/restore-drill.yml`

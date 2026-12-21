@@ -1,6 +1,6 @@
 # Nodbusiness — Environment Variables Reference
 
-> **Last updated:** 2026-12-18 (`API_PROXY_SECRET` required in production; not yet set in Vercel); 2026-12-11
+> **Last updated:** 2026-12-21 (`IN_PROCESS_JOBS`); 2026-12-18 (`API_PROXY_SECRET` required in production; not yet set in Vercel); 2026-12-11
 > **The single reference** for every environment variable the backend, the
 > frontend and the scripts read, and every GitHub Actions secret the
 > workflows use (audit NB-159). Other pages link here instead of copying it.
@@ -83,6 +83,7 @@ Which URL goes where (audit NB-016). The runtime and the migration runner need
 | `EXTERNAL_API_ENCRYPTION_KEY` | 64 hex chars | No | AES-256-GCM key for external API credentials at rest. |
 | `API_PROXY_SECRET` | 32+ chars | **Yes in production** (start-up warning if missing; `render.yaml` lists it with `sync: false`; admins see `client_ip_forwarding` on `/health`, NB-039) | Shared with the frontend: lets the Next.js proxy pass the visitor's IP (`lib/trustedClientIp.ts`). Without it the header is ignored and every visitor counts as Vercel's outbound address, so all of them share one rate-limit bucket (500 API calls per 15 minutes for the whole site, 10 Demo starts). As of 18 Dec 2026 it is **not set in Vercel**: owner to set the same value in both. |
 | `JOBS_SECRET` | 32+ chars | Yes for scheduled jobs | Bearer secret for `POST /api/internal/jobs/:name`; same value as the GitHub secret. Unset disables the endpoint. |
+| `IN_PROCESS_JOBS` | `on` / `off` | No | Runs `alert-checks` and `auth-state-cleanup` every 15 minutes inside the backend (`lib/inProcessJobs.ts`, NB-069). On in production unless `off`; elsewhere only with `on`. |
 
 ### CORS / frontend origins
 

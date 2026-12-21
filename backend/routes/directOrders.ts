@@ -37,7 +37,7 @@ import { sendCustomEmail } from '../utils/mailer';
 import { emitNotification } from '../socket';
 import { reserveOrderInventory, releaseOrderInventory, InventoryUnavailableError } from '../services/orderInventory';
 import { validateFileBytes } from '../middleware/upload';
-import { resolvePartnerAttribution } from './profilePartnerships';
+import { resolvePartnerAttribution } from '../lib/profilePartnerships';
 import { RECEIPT_MIME_TYPES, receiptUploadsAvailable, signedReceiptUrl, uploadReceipt } from '../lib/privateReceipts';
 import { resolveProductBusiness, soleBusinessOf } from '../lib/productBusiness';
 import { BOOKING_TIME_ZONE, HOLDS_ROOMS_SQL, ROOM_REQUEST_HOLD_HOURS, nightlyAvailability, validateStay } from '../lib/roomAvailability';
