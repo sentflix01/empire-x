@@ -2,6 +2,8 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Study Abroad" / "University application help" was a photo credited to the studio account "Cytonn Photography": now a stone university hall framed by autumn trees (batch 64).
+  "Study Abroad": {"University application help": "id:JYqLCa-rv7o"},
   # "Diagnostic Lab" / "Complete blood count" was a photo credited to the organisation account "National Cancer Institute": now capped and open blood-sample tubes in a rack (batch 60).
   # "Diagnostic Lab" / "Lipid profile" was a photo credited to the organisation account "National Cancer Institute": now a row of glass test tubes with hand-written numbers in a metal rack (batch 60).
   "Diagnostic Lab": {"Complete blood count": "id:ZkPzHtmk2ng", "Lipid profile": "id:TkutMDGzPTk"},
@@ -61,7 +63,8 @@ A = {
   # "Wedding Venue" / "Decoration and lighting" was the same photo as Event Management's "Day coordination": now a long candle-lit table under string lights (batch 39).
   "Wedding Venue": {"Decoration and lighting": "id:1tCM_oBKja0"},
   # "Medical Tourism" / "Travel and stay arrangement" was the same photo as Luggage Store's "Cabin suitcase": now a quiet recovery room with a bed and two chairs (batch 39).
-  "Medical Tourism": {"Travel and stay arrangement": "id:t6ncbjktNZk"},
+  # "Medical Tourism" / "Treatment planning call" was a photo credited to the brand account "Grovemade": now a doctor's hand typing on a laptop beside a stethoscope (batch 64).
+  "Medical Tourism": {"Travel and stay arrangement": "id:t6ncbjktNZk", "Treatment planning call": "id:ncFLAv-IDmU"},
   # "Language School" / "Placement test" was the same photo as Exam Prep's "Grade 12 national exam preparation": now a student writing in a squared notebook (batch 38).
   "Language School": {"Placement test": "id:itirDl7ETbI"},
   # "Pilgrimage Tour" / "Lalibela pilgrimage" was the same photo as Historical Tour's hero: now pilgrims in white at Lalibela (batch 36).
@@ -305,6 +308,8 @@ A = {
 # H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.py, which is kept as the record of
 # the first pick. The photo record is in ../added_photos.json. Applied by add_items.py, merged by gen.py.
 H = {
+  # Was "9tmKEDz03uw", a photo credited to the archive account "Amsterdam City Archives": now a cable-stayed bridge under construction, its deck reaching out from the tower (batch 64).
+  "Engineering": "id:qEwJFHU3uOE",
   # Was "OyCl7Y4y0Bk", a photo credited to the company account "Element5 Digital": now an evening class seen from the back row, a teacher at a wall of chalkboards (batch 63).
   "Adult Literacy": "id:Z-fq3wBVfMU",
   # Was "1RNQ11ZODJM", a photo credited to the studio account "Ambitious Studio": now elliptical trainers in a timber-framed gym looking out over a mountain valley (batch 62).
@@ -338,6 +343,10 @@ H = {
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
 # batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
 B = {
+  # Was "hZ7wSMMWGMA", a photo credited to the brand account "Poko Skincare": now an open five-shade eyeshadow palette and applicator on white (batch 64).
+  "Cosmetics Store": "id:MikNGvRidtw",
+  # Was "Ax8IA8GAjVg", a photo credited to the agency account "Brands&People": now a wall of hand-written sticky notes from a planning session (batch 64).
+  "Marketing Agency": "id:qFpnvZ_j9HU",
   # Was "9gCRnfwSkwo", a photo credited to the company account "GN Group": now a hand holding a pen over a blue clipboard (batch 63).
   "Building Inspection": "id:eXcF6L9pEug",
   # Was "LOA2mTj1vhc", a photo credited to the company account "Mulberry Digital": now a row of hex dumbbells and kettlebells on a gym floor (batch 63).
@@ -417,6 +426,10 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "hZ7wSMMWGMA", a photo credited to the brand account "Poko Skincare": now an unlabelled bottle of serum with its dropper on pink (batch 64).
+  "Skin Care": {"hZ7wSMMWGMA": "id:BlcA2-o-7IM"},
+  # Was "URnyBZCnlIs", a photo credited to the archive account "Amsterdam City Archives": now a hand sketching a design on paper with a fine pen (batch 64).
+  "Patent Agent": {"URnyBZCnlIs": "id:v9FQR4tbIq8"},
   # Was "OyCl7Y4y0Bk", a photo credited to the company account "Element5 Digital": now a teacher, seen from behind, writing words on a whiteboard (batch 63).
   "Language School": {"OyCl7Y4y0Bk": "id:LpiBFfvyqgg"},
   # Was "ohLL3ohmRX4", a photo credited to the company account "Hyundai Motor Group": now a hand washing a foam-covered car with a wash mitt (batch 62).
