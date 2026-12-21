@@ -67,7 +67,8 @@ const SCENES = {
   // 2 · For business owners: templates, from scratch, live changes, a second business, selling.
   owner: {
     // v2 (21 Dec 2026): opens on the promise (hook), so the poster is that frame.
-    version: 'v2', css: [360, 640], scale: 2, fps: 30, poster: 1.5, captions: true, subs: ['am'],
+    // v3 (21 Dec 2026): the café part is recorded on the Live preview too (o2-cafe).
+    version: 'v3', css: [360, 640], scale: 2, fps: 30, poster: 1.5, captions: true, subs: ['am'],
     renditions: [{ w: 720, h: 1280, budget: 6600 * KB }, { w: 480, h: 854, budget: 3500 * KB }],
   },
   customer: {

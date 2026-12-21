@@ -83,13 +83,28 @@ export function PaymentInfoSection({ s, sectionIndex, businessId, isOwner, previ
   );
 }
 
-/** Opening hours with an "Open now" badge (the visitor's local time). */
+/**
+ * Opening hours with an "Open now" badge and today's row, both in the
+ * business's time zone. They depend on the current time, so they appear only
+ * after the page mounts: the server's HTML and the browser's first render
+ * stay identical (a cached or UTC-rendered page otherwise caused a hydration
+ * error when the day differed).
+ */
 export function OpeningHoursSection({ s, sectionIndex, legacyHours, isOwner, preview, themeColor }: {
   s: Record<string, any>; sectionIndex: number; legacyHours: Array<{ day: string; hours: string }>; isOwner: boolean; preview: boolean; themeColor: string;
 }) {
   const { t } = useTranslation();
   const week = readOpeningHours(s.openingHours);
   const title = s.hoursTitle || s.title || t('site.hours.title');
+  const weekKey = JSON.stringify(week);
+  const [clock, setClock] = useState<{ today: number; open: boolean } | null>(null);
+  useEffect(() => {
+    const parsed = JSON.parse(weekKey) as ReturnType<typeof readOpeningHours>;
+    const tick = () => setClock(parsed ? { today: todayIndex(), open: isOpenNow(parsed) } : null);
+    tick();
+    const timer = setInterval(tick, 60_000);
+    return () => clearInterval(timer);
+  }, [weekKey]);
   if (!week && legacyHours.length === 0) {
     if (!isOwner && !preview) return null;
     return (
@@ -99,12 +114,12 @@ export function OpeningHoursSection({ s, sectionIndex, legacyHours, isOwner, pre
       </div>
     );
   }
-  const today = todayIndex();
+  const today = clock?.today ?? -1;
   return (
     <div id={`section-${sectionIndex}`} className="px-5 py-10">
       <h2 className="font-display text-lg font-bold mb-4 flex flex-wrap items-center gap-2">
         <Clock className="biz-text w-5 h-5" style={{ ...themeTextStyle(themeColor) }} aria-hidden="true" />{title}
-        {week && (isOpenNow(week)
+        {week && clock && (clock.open
           ? <span className="rounded-full bg-success-subtle px-2.5 py-0.5 text-xs font-semibold text-success-subtle-foreground">{t('site.hours.openNow')}</span>
           : <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">{t('site.hours.closedNow')}</span>)}
       </h2>

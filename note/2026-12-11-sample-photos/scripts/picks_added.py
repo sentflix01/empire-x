@@ -132,7 +132,8 @@ A = {
   # "Bed & Breakfast" / "Double room" was a photo credited to the company account "Point3D Commercial Imaging Ltd.": now a made double bed with white linen beside a wooden bedside table and lamp (batch 56).
   "Bed & Breakfast": {"Airport pickup": "id:XDw-MK_Kp6Q", "Twin room": "id:vFXMsnuOMTg", "Double room": "id:nVDaaKMtiMo"},
   "Beekeeping": {"White honey": "id:ZlIbeZy7ml4"},
-  "Beverage Distributor": {"Bottled water (pack of 12)": "id:rJxh46Mf5ZQ", "Juice (case of 12)": "id:hom5fPULf4I", "Soft drinks (crate of 24)": "id:8tyKRb0B3iA"},
+  # "Beverage Distributor" / "Soft drinks (crate of 24)" was "8tyKRb0B3iA", empty stacked crates, shared with Wholesale Supplier: now a row of unlabelled soda bottles in different colours (batch 78).
+  "Beverage Distributor": {"Bottled water (pack of 12)": "id:rJxh46Mf5ZQ", "Juice (case of 12)": "id:hom5fPULf4I", "Soft drinks (crate of 24)": "id:JVSHDB5p4gE"},
   "Bike Tour": {"City bike tour": "id:hfhra5dsnXg"},
   "Bird Watching": {"Endemics trip": "id:_60HCmp1nOA"},
   # "Body Sculpting" / "Follow-up visit" was the same photo as four other clinics' "Follow-up visit": now a clinician measuring a waist (batch 37).
@@ -149,7 +150,8 @@ A = {
   "Cleaning Supplies": {"Laundry soap 3 kg": "id:PWkf_HNas_k"},
   "Coffee Shop": {"Chechebsa": "id:wUi30yTt89g"},
   "Concrete Cutting": {"Floor sawing": "id:ZYXXtS8_xXQ"},
-  "Container Sales": {"Fitting": "id:CxSuOhNF_q0"},
+  # "Container Sales" / "Container delivery" was "8wzA6oI5EbU", two decorated trucks with no container, shared with Port Handling: now a truck carrying one plain, unmarked container over a bridge (batch 78).
+  "Container Sales": {"Fitting": "id:CxSuOhNF_q0", "Container delivery": "id:AzapXpDh2no"},
   # "Cosmetics Store" / "Make-up session" was the same photo as Makeup Agency's hero: now make-up brushes on a dark surface (batch 34).
   "Cosmetics Store": {"Matte lipstick": "id:NnsqpLjiA94", "Make-up session": "id:W69XtU15eRM"},
   "Courier Franchise": {"International documents": "id:GQXtl7L4Ldc"},
@@ -364,12 +366,15 @@ H = {
   "Weight Loss": "id:YQQJHawSM_4",
   # Was "windshield#6", a road seen through a windscreen: now a hand on a steering wheel (batch 26).
   # Was "KA57F1K2WLk", a hand on a steering wheel that did not show the licence service: now a red-and-white learner-driver L sign (batch 75).
-  "License Assistance": "id:DdNAlyu5ucs",
+  # Was "DdNAlyu5ucs", a learner-driver L sign, a letter not known in every country: now a driving examiner with a clipboard pointing a candidate to a car on a cone course (batch 77).
+  "License Assistance": "id:tyhpK_QelPo",
 }
 
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
 # batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
 B = {
+  # Was "inoZpsBQRqk", a photo credited to the studio account "Sincerely Media": now a clinician fitting a wrist splint on a patient's forearm (batch 76).
+  "Occupational Therapy": "id:CfdzNybONzc",
   # Was "p33-JPlv55g", a photo credited to the studio account "Bermix Studio": now community health workers taking blood pressure readings at an outdoor table (batch 67).
   "Public Health": "id:7-fAqdVcbAw",
   # Was "fplnXE5loWo", a photo credited to the account "freestocks": now assorted makeup brushes standing in pots on a dressing table (batch 66).

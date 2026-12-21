@@ -31,6 +31,13 @@ recorded on the Live preview. The `v1` files stay in `public/promo/`; to go
 back, point the three entries at `v1` again. The `v2` Amharic tracks come
 from `scripts/promo/copy.js` (`am`) with the English timings.
 
+Later on 21 Dec 2026 the `builder` slot moved to `owner-v3` (DECISIONS
+2026-12-21, "Owner video v3: the café part on the Live preview"): the second
+business, Abebe Café, is also built on the Live preview from the Coffee Shop
+template (name, prices, Add dish, own photos, opening hours, contact, publish),
+about 4 min 43 s. The `owner-v2` files stay; to go back, point `builder` at
+`v2` again.
+
 The three audience videos also name Amharic subtitles (`captionsAm`,
 `public/promo/<name>-v1.am.vtt`, added 14 Dec 2026). They have the same cues and
 timings as the English file. The English words drawn into the picture are unchanged;
