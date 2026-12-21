@@ -2,6 +2,8 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Travel Agency" / "Visa document help" was a photo shared with the Immigration hero and the Visa Service item: now miniature travellers with luggage carts on a passport page full of visa stamps (batch 66).
+  "Travel Agency": {"Visa document help": "id:ivG8LkDrtjs"},
   # "Study Abroad" / "University application help" was a photo credited to the studio account "Cytonn Photography": now a stone university hall framed by autumn trees (batch 64).
   "Study Abroad": {"University application help": "id:JYqLCa-rv7o"},
   # "Diagnostic Lab" / "Complete blood count" was a photo credited to the organisation account "National Cancer Institute": now capped and open blood-sample tubes in a rack (batch 60).
@@ -217,7 +219,8 @@ A = {
   # "Oncology Center" / "Follow-up visit" was the same photo as four other clinics' "Follow-up visit": now a patient's hand with an IV line (batch 37).
   "Oncology Center": {"Follow-up visit": "id:UF-wfL1A2x8"},
   # "Organic Certification" / "Farm inspection" was the same photo as Farm Software's hero: now a man checking a wheat field, seen from behind (batch 33).
-  "Organic Certification": {"Group certification for cooperatives": "id:dGxOgeXAXm8", "Farm inspection": "id:TP3bvMatFUc"},
+  # "Organic Certification" / "Group certification for cooperatives" was a photo credited to the studio account "Sincerely Media": now a farmer picking tea leaves into a basket on a green plantation (batch 66).
+  "Organic Certification": {"Group certification for cooperatives": "id:i_SDhngpBAk", "Farm inspection": "id:TP3bvMatFUc"},
   "Pediatric Clinic": {"Growth check-up": "id:oXosnj63Tqs"},
   "Perfume Shop": {"Gift set": "id:oE99v6kcxV4"},
   "Permanent Makeup": {"Consultation and patch test": "id:TxBQ7yLj6JU", "Touch-up visit": "id:_wK8VnF5yao"},
@@ -289,7 +292,8 @@ A = {
   # "Veterinary Clinic" / "Farm visit" was the same photo as Veterinary Services' "Emergency farm visit": now a man kneeling beside a tethered cow on a farm (batch 50).
   "Veterinary Clinic": {"Farm visit": "id:IsbkL-_Rn7s"},
   "Veterinary Services": {"Emergency farm visit": "id:9uryP82JHqU", "Vaccination day": "id:Mvhx9L1xSUc"},
-  "Visa Service": {"Visa extension help": "id:sW02MHv37yk", "e-Visa help": "id:OgT83CPGbQI"},
+  # "Visa Service" / "Document check" was a photo shared with the Immigration hero and the Travel Agency item: now a passport resting on a notebook beside a pencil (batch 66).
+  "Visa Service": {"Visa extension help": "id:sW02MHv37yk", "e-Visa help": "id:OgT83CPGbQI", "Document check": "id:14BXuUAXXrw"},
   # "Vocational Training" / "Electrical installation" was the same photo as Plumbing & Electrical's "Wiring and sockets": now an electrician fitting a wall box, seen from behind (batch 44).
   "Vocational Training": {"Electrical installation": "id:39Npb2siceI"},
   "Beauty Equipment": {"Facial steamer": "id:5RzO9Ne1Avo"},
@@ -343,6 +347,8 @@ H = {
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
 # batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
 B = {
+  # Was "fplnXE5loWo", a photo credited to the account "freestocks": now assorted makeup brushes standing in pots on a dressing table (batch 66).
+  "Makeup Agency": "id:aMuq-Xz7R_M",
   # Was "hZ7wSMMWGMA", a photo credited to the brand account "Poko Skincare": now an open five-shade eyeshadow palette and applicator on white (batch 64).
   "Cosmetics Store": "id:MikNGvRidtw",
   # Was "Ax8IA8GAjVg", a photo credited to the agency account "Brands&People": now a wall of hand-written sticky notes from a planning session (batch 64).
@@ -458,7 +464,8 @@ G = {
   # Was "nss2eRzQwgw", a photo credited to the brand account "freestocks": now two blister packs of white tablets on a grey table (batch 61).
   "Pharmacy & Drugstore": {"0-HAIyTj7Xw": "id:dWUCuIEKjeg", "nss2eRzQwgw": "id:IyBoSN9dPhY"},
   # Was "DlZD4V2j9oM", a photo credited to the brand account "freestocks": now rows of colourful handmade soap bars (batch 61).
-  "Natural Soap": {"DlZD4V2j9oM": "id:BnhTw3eXA5A"},
+  # Was "7gZW8ZX6BqY", a photo credited to the studio account "Sincerely Media": now rows of colourful handmade soap bars on white (batch 66).
+  "Natural Soap": {"DlZD4V2j9oM": "id:BnhTw3eXA5A", "7gZW8ZX6BqY": "id:gjXmZtw5VjI"},
   # Was "kinSYGfBSzc", a photo credited to the studio account "Bermix Studio": now a soft-toy cow wearing a stethoscope (batch 61).
   "Pediatric Clinic": {"kinSYGfBSzc": "id:5gliOhRd2mw"},
   # Was "fd0b-Bl4cFc", a photo credited to the organisation account "National Cancer Institute": now small sample tubes in a green tube rack (batch 60).
