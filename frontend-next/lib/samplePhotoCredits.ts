@@ -118,6 +118,7 @@ export const SAMPLE_PHOTO_CREDITS: Record<string, { name: string; username: stri
   "photo-1503240778100-fd245e17a273": { name: "Lex Sirikiat", username: "pundalex" },
   "photo-1503365194569-df4e1d04cec1": { name: "CHUTTERSNAP", username: "chuttersnap" },
   "photo-1503387837-b154d5074bd2": { name: "Daniel McCullough", username: "d_mccullough" },
+  "photo-1503431153573-96e959f4d9b7": { name: "Alberto Casetta", username: "acasetta" },
   "photo-1503453776591-b4548af666a2": { name: "Bank Phrom", username: "bank_phrom" },
   "photo-1503551723145-6c040742065b-v2": { name: "Patrick Perkins", username: "patrickperkins" },
   "photo-1503676260728-1c00da094a0b": { name: "Element5 Digital", username: "element5digital" },

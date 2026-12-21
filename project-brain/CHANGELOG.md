@@ -95,6 +95,7 @@
 - Sample photos batch 70: the Data Entry and Medical Tourism hero photos, which did not show the business, replaced with a typing-at-a-keyboard photo and a doctor's consultation (batch 69 found nothing that passed the photo tests).
 - Sample photos batch 71: the Waterproofing, Security Services, Mountain Climb and Insulation hero photos, which did not show the business, replaced (a roof coating being sprayed, security cameras, hikers on a mountain trail, spray foam insulation).
 - Sample photos batch 72: the Cultural Guide hero (a city skyline) replaced with a guide talking to a group of visitors.
+- Sample photos batch 73: the Parenting Workshop hero (an empty lounge) replaced with parents walking hand in hand with their child, seen from behind.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
