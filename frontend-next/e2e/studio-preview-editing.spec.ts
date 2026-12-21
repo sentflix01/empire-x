@@ -6,7 +6,9 @@ import { openStudio, STUDIO_PASSWORD } from './studio';
  * 2026-12-19), in a real browser against the real API (Step 7 part 2,
  * DECISIONS 2026-12-20), and dragging list items by their grip with a mouse
  * and with a finger (Step 8, DECISIONS 2026-12-20), and settings on the page
- * for sections and list items (Step 9, DECISIONS 2026-12-20). Unit tests run in jsdom, which has no layout: these
+ * for sections and list items (Step 9, DECISIONS 2026-12-20), and the last
+ * words on the page: facts in a line, and words the page does not show opened
+ * in Settings from the Words menu (Step 10, DECISIONS 2026-12-21). Unit tests run in jsdom, which has no layout: these
  * check what only a browser shows — the words found on the page, the boxes
  * placed over them, focus coming back, and axe on the chosen section.
  *
@@ -340,5 +342,91 @@ test.describe('Studio: dragging a list item with a finger', () => {
     await expect(sheet).toHaveCount(0);
     await undo(page).click();
     await expect.poll(soldOut).toBe(false);
+  });
+});
+
+test.describe('Studio: the last words on the page', () => {
+  test.skip(!STUDIO_PASSWORD, 'E2E_TEST_PASSWORD is not set');
+  test.use({ viewport: { width: 1440, height: 900 } });
+  test.beforeEach(() => { test.setTimeout(120_000); });
+
+  test('a car\'s mileage, inside its line of facts, is typed over; the form follows and Undo puts it back', async ({ page }) => {
+    await openStudio(page, { category: 'Transport & Logistics', template: 'Vehicle Import' });
+    const cars = page.locator('[data-preview-section=vehicles_for_sale]');
+    await cars.scrollIntoViewIfNeeded();
+    const line = cars.getByTestId('vehicle-facts').first();
+    const before = (await line.textContent()) ?? '';
+    const mileage = cars.locator('[data-inline-field="vehicles.0.mileage"]');
+    await mileage.click();
+    const box = page.getByTestId('inline-text-editor');
+    await expect(box).toBeVisible();
+    // The box sits over the fact itself, not over the whole line.
+    const [b, m] = [(await box.boundingBox())!, (await mileage.boundingBox())!];
+    expect(Math.abs(b.x - m.x)).toBeLessThan(4);
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.type('99,999 km');
+    await page.keyboard.press('Enter');
+    await expect(box).toHaveCount(0);
+    await expect(line).toContainText('99,999 km');
+    await expect(page.locator('#vehicles-0-mileage')).toHaveValue('99,999 km');
+    await undo(page).click();
+    await expect(line).toHaveText(before);
+  });
+
+  test('words the page does not show open in Settings from the Words menu; quick typing is kept and one Undo puts it back', async ({ page }) => {
+    await openStudio(page, { category: 'Transport & Logistics' });
+    const quote = page.locator('[data-preview-section=quote_request]');
+    await quote.scrollIntoViewIfNeeded();
+    await quote.click({ position: { x: 8, y: 8 } });
+    await quote.locator('[data-preview-toolbar] [data-words-menu]').click();
+    const entry = page.getByRole('menuitem').filter({ hasText: /^Services to choose from/ });
+    await expect(entry).toContainText('Not shown on the page: opens Settings');
+    await entry.click();
+    const panel = page.getByRole('dialog', { name: /^Settings: / });
+    const field = panel.getByLabel('Services to choose from (optional)');
+    await expect(field).toBeFocused();
+    const before = await field.inputValue();
+    // Keys with no pause: the preview's data arrives a moment late and must not undo them.
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.type('Parcels, Documents, Furniture');
+    await expect(field).toHaveValue('Parcels, Documents, Furniture');
+
+    await page.addScriptTag({ path: AXE });
+    const violations = await page.evaluate(async () => {
+      const axe = (window as unknown as { axe: { run(ctx: unknown, opts: unknown): Promise<{ violations: Array<{ id: string; nodes: Array<{ target: string[] }> }> }> } }).axe;
+      const res = await axe.run('[data-testid=settings-panel]', {
+        runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
+      });
+      return res.violations.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`);
+    });
+    expect(violations, violations.join('\n')).toEqual([]);
+
+    await page.keyboard.press('Escape');
+    await expect(panel).toHaveCount(0);
+    const form = page.getByLabel('Services to choose from (optional)', { exact: true }).first();
+    await expect(form).toHaveValue('Parcels, Documents, Furniture');
+    await undo(page).click();
+    await expect(form).toHaveValue(before);
+  });
+});
+
+test.describe('Studio: the last words on the page, on a phone', () => {
+  test.skip(!STUDIO_PASSWORD, 'E2E_TEST_PASSWORD is not set');
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  test.beforeEach(() => { test.setTimeout(120_000); });
+
+  test('a tap on a car\'s fact opens the typing box over it', async ({ page }) => {
+    await openStudio(page, { category: 'Transport & Logistics', template: 'Vehicle Import' });
+    await page.getByRole('tab', { name: /Preview/ }).click();
+    const cars = page.locator('[data-preview-section=vehicles_for_sale]');
+    const mileage = cars.locator('[data-inline-field="vehicles.0.mileage"]');
+    await mileage.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    await mileage.tap();
+    const box = page.getByTestId('inline-text-editor');
+    await expect(box).toBeVisible();
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.type('120,000 km');
+    await page.keyboard.press('Enter');
+    await expect(cars.getByTestId('vehicle-facts').first()).toContainText('120,000 km');
   });
 });

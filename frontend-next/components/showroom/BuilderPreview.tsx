@@ -18,6 +18,7 @@ import SamplePhotoCreditLine from "@/components/showroom/SamplePhotoCreditLine";
 import { samplePhotosIn } from "@/lib/samplePhotos";
 import PreviewSectionFrame, { type PreviewEditing } from "@/components/showroom/studio/PreviewSectionFrame";
 import SectionRenderer, { firstProductsIndex, isCatalogueSection, resolveCtaTarget, sitePhone, siteWhatsapp, siteExportLots } from "@/components/showroom/SectionRenderer";
+import { FactSpansProvider } from '@/components/showroom/ValueText';
 
 interface Props {
   formData: Record<string, any>;
@@ -151,9 +152,10 @@ function BuilderPreview({ formData: d, activeSections, mode, showWhatsapp, fontF
         />
         );
         // section.type is the section's key (serializeShowroomSections).
+        // Facts in their own spans, so they can be typed over (Step 10 part 1); the published site draws them as one line.
         return editing ? (
           <PreviewSectionFrame key={String(section.type)} sectionKey={String(section.type)} data={section} index={i} count={sections.length} editing={editing}>
-            {rendered}
+            <FactSpansProvider on={Boolean(editing.pageWords)}>{rendered}</FactSpansProvider>
           </PreviewSectionFrame>
         ) : <React.Fragment key={`${section.type}-${i}`}>{rendered}</React.Fragment>;
       })}

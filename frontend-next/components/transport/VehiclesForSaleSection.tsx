@@ -11,6 +11,7 @@ import { Car } from 'lucide-react';
 import SafeImage from '@/components/ui/SafeImage';
 import { themeTextStyle } from '@/lib/contrast';
 import VehicleEnquiryButtons from './VehicleEnquiry';
+import { FactsLine } from '@/components/showroom/ValueText';
 
 export interface VehicleForSale {
   name?: string; photo?: string; price?: string; year?: string; mileage?: string;
@@ -46,7 +47,7 @@ export default function VehiclesForSaleSection({ sectionIndex, title, descriptio
                   <h3 className="text-sm font-semibold">{name}</h3>
                   {v.price?.trim() && <p className="biz-text shrink-0 text-sm font-semibold" style={{ ...themeTextStyle(themeColor) }}>{v.price.trim()}</p>}
                 </div>
-                {facts.length > 0 && <p data-testid="vehicle-facts" className="text-xs text-muted-foreground">{facts.join(' · ')}</p>}
+                {facts.length > 0 && <p data-testid="vehicle-facts" className="text-xs text-muted-foreground"><FactsLine facts={facts} /></p>}
                 {v.desc?.trim() && <p className="text-xs text-muted-foreground line-clamp-3">{v.desc.trim()}</p>}
                 <VehicleEnquiryButtons showroomId={showroomId} vehicle={name} businessName={businessName} themeColor={themeColor} preview={preview} />
               </div>
