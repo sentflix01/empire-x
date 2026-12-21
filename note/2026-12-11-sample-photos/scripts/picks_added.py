@@ -90,7 +90,8 @@ A = {
   "Real Estate Developer": {"Payment plans": "id:rgJ1J8SDEAY"},
   # "Chiropractic" / "Follow-up session" was the same photo as Body Sculpting's hero: now a therapist guiding a grip exercise, hands only (batch 33).
   # "Chiropractic" / "First visit" was a photo credited to the brand account "Sincerely Media": now an empty treatment room with an adjusting table and a spine model (batch 59).
-  "Chiropractic": {"Follow-up session": "id:1qDH4R1SLn4", "First visit": "id:Cyw1t03KMGk"},
+  # "Chiropractic" / "Follow-up session" was a photo credited to the studio account "Sincerely Media": now a practitioner adjusting a patient's shoulder on a treatment table (batch 67).
+  "Chiropractic": {"Follow-up session": "id:uLWW09LLG04", "First visit": "id:Cyw1t03KMGk"},
   # "Environmental" / "Waste plan" was the same photo as Waste Management's hero: now separate waste bins beside a building (batch 33).
   "Environmental": {"Waste plan": "id:yNo7pGe6VNA"},
   # "Architecture Firm" / "Interior design" was the same photo as Real Estate Agency's hero: now a finished living room with fireplace and shelves (batch 33).
@@ -347,6 +348,8 @@ H = {
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
 # batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
 B = {
+  # Was "p33-JPlv55g", a photo credited to the studio account "Bermix Studio": now community health workers taking blood pressure readings at an outdoor table (batch 67).
+  "Public Health": "id:7-fAqdVcbAw",
   # Was "fplnXE5loWo", a photo credited to the account "freestocks": now assorted makeup brushes standing in pots on a dressing table (batch 66).
   "Makeup Agency": "id:aMuq-Xz7R_M",
   # Was "hZ7wSMMWGMA", a photo credited to the brand account "Poko Skincare": now an open five-shade eyeshadow palette and applicator on white (batch 64).
