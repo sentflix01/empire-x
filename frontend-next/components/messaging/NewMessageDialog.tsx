@@ -11,6 +11,8 @@ import { useStartChat } from '@/lib/messaging';
 import UserIdentity from '@/components/ui/UserIdentity';
 import { uniquePeople } from '@/lib/chatDisplay';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/messages';
+import '@/lib/english/postCard';
 import { useDialogFocus } from '@/hooks/useDialogFocus';
 
 interface Person { user_id: string; display_name?: string | null; avatar_url?: string | string[] | null; headline?: string | null; is_verified?: boolean }

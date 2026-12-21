@@ -13,6 +13,9 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { toast } from "sonner";
 import { fromNow } from "@/lib/date";
 import { useTranslation } from "react-i18next";
+import EmptyState from '@/components/ui/EmptyState';
+import '@/lib/english/marketplace';
+import '@/lib/english/search';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import UserIdentity from '@/components/ui/UserIdentity';
 import { useViewerLocation } from '@/hooks/useViewerLocation';
@@ -266,14 +269,11 @@ function Search() {
           </div>
         )}
         {query.length > 1 && !loading && totalResults === 0 && (
-          <div className="text-center py-16">
-            <SearchIcon className="w-12 h-12 text-muted-foreground/20 mx-auto mb-3" />
-            <p className="font-semibold">{t('search.noResults', { query })}</p>
-            <p className="text-sm text-muted-foreground mt-1">{t('search.noResultsSubtitle')}</p>
+          <EmptyState icon={SearchIcon} title={t('search.noResults', { query })} message={t('search.noResultsSubtitle')}>
             {hasActiveFilters && (
-              <button onClick={clearFilters} className="mt-3 text-sm text-primary hover:underline">{t('search.clearFilters')}</button>
+              <button onClick={clearFilters} className="text-sm text-primary hover:underline">{t('search.clearFilters')}</button>
             )}
-          </div>
+          </EmptyState>
         )}
 
         {/* ── Results sections ── */}

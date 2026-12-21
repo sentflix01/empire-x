@@ -12,6 +12,8 @@ import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { Check, Gift, Loader2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/appointments';
+import '@/lib/english/gifts';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';

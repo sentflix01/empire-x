@@ -22,6 +22,8 @@ import Link from 'next/link';
 import * as Dialog from '@radix-ui/react-dialog';
 import { ArrowRight, Play, RotateCcw, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/landing';
+import '@/lib/english/promo';
 import { PROMO, pickRendition, type PromoClip, type PromoRendition } from '@/lib/promoAssets';
 import { cn } from '@/lib/utils';
 

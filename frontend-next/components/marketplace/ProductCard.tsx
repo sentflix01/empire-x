@@ -7,6 +7,7 @@ import { ShoppingBag } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import BookmarkButton from '@/components/ui/BookmarkButton';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/marketplace';
 import { formatAmount } from '@/lib/money';
 
 interface Product {

@@ -17,6 +17,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import LoadingState from '@/components/ui/LoadingState';
 import { useSearchParams } from 'next/navigation';
 import { BedDouble, Car, Construction as Machine, ChevronLeft, ChevronRight, Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -305,7 +306,7 @@ export default function BusinessRooms() {
   const roomName = (id: string) => rooms.find((r) => r.id === id)?.name ?? 'Room';
 
   if (bizLoadFailed) return <ErrorState message="Your businesses could not be loaded. Check your connection and try again." onRetry={() => { setBizLoadFailed(false); setBusinesses(null); setBizAttempt((n) => n + 1); }} retryLabel="Retry" />;
-  if (businesses === null) return <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-primary" aria-label="Loading" /></div>;
+  if (businesses === null) return <LoadingState />;
   if (!businesses.length) {
     return (
       <div className="max-w-xl mx-auto text-center space-y-3 py-12">

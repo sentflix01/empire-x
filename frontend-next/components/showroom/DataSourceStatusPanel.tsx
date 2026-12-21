@@ -3,6 +3,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { HealthRecord } from '../../types/externalApi';
 import { apiFetch } from '@/lib/api/client';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/orders';
+import '@/lib/english/studio';
 import { tx } from '@/lib/tx';
 
 // ─── Types ────────────────────────────────────────────────────────────────────

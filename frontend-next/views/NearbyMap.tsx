@@ -2,6 +2,7 @@
 import DistanceRange from '@/components/ui/DistanceRange';
 import { HEX, Z } from '@/lib/colorTokens';
 import Link from 'next/link';
+import LoadingState from '@/components/ui/LoadingState';
 import { markerLabelHtml } from "@/lib/mapLabel";
 import Image from 'next/image';
 import React, { useState, useEffect, useRef, useCallback } from "react";
@@ -476,9 +477,7 @@ function NearbyMap() {
 
       {/* List */}
       {loading ? (
-        <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
-        </div>
+        <LoadingState />
       ) : (
         products.length === 0 ? (
           <EmptyState icon={ShoppingBag} message={`No products within ${radiusKm} km`} />

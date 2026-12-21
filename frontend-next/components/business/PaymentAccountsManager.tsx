@@ -9,6 +9,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { CreditCard, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/checkout';
+import '@/lib/english/paymentAccounts';
 import client from '@/lib/api/client';
 import { StepUpCancelled, withStepUp } from '@/lib/stepUp';
 import { Button } from '@/components/ui/button';

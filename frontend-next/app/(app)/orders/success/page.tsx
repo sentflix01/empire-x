@@ -13,6 +13,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/orderSuccess';
 import client from '@/lib/api/client';
 import { CheckCircle, Clock, HelpCircle, Package, Loader2, ArrowRight, ShoppingBag } from 'lucide-react';
 import { Button } from '@/components/ui/button';

@@ -12,6 +12,7 @@
  */
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/studio';
 import type { InlineField } from '@/lib/inlineTextFields';
 
 interface Props {

@@ -1,6 +1,8 @@
 'use client'
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import '@/lib/english/billing';
+import '@/lib/english/builder';
 import { useLocalizedSections } from "@/lib/useLocalizedSections";
 import { addItemLabel, ruleLabel, singular as singularLabel } from "@/lib/sectionText";
 import { Plus, X, Database, ArrowUp, ArrowDown, Copy } from "lucide-react";

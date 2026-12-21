@@ -14,6 +14,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { BadgeCheck, MessageSquareText } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/reviews';
 import { StarRating, RatingSummary } from '@/components/ui/Stars';
 import { Button } from '@/components/ui/button';
 import RateBusinessPrompt from '@/components/orders/RateBusinessPrompt';

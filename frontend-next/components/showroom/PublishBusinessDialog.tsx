@@ -4,6 +4,8 @@ import { Loader2, Store } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { BUSINESS_CATEGORIES } from '@/lib/businessTemplates';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/productForm';
+import '@/lib/english/studio';
 import { VisibilityFieldset, type BusinessVisibility } from '@/components/business/VisibilityChoice';
 
 export interface BusinessChoice { id: string; business_name: string }

@@ -22,6 +22,7 @@
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/showroomWizard';
 import { Check, ImageIcon } from 'lucide-react';
 import { BusinessFeedCard } from '@/components/feed/BusinessShowroomFeed';
 import { canonicalTypeName, getShowroomTemplateSamples, type SampleOptions, type ShowroomSampleId } from '@/lib/showroomTemplateSamples';

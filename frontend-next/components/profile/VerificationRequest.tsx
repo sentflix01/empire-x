@@ -21,6 +21,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Camera, Upload, Clock, XCircle, ShieldCheck, X, AlertTriangle } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/verification';
 import client from '@/lib/api/client';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 

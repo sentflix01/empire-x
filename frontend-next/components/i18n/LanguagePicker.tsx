@@ -16,6 +16,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/languagePicker';
 import { Check, ChevronLeft, Loader2, MapPin } from 'lucide-react';
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';

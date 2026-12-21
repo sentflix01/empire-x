@@ -10,6 +10,7 @@
  */
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import LoadingState from '@/components/ui/LoadingState';
 import { formatDistanceToNow } from 'date-fns';
 import { toast } from 'sonner';
 import { ExternalLink, Globe, Loader2, RefreshCw, Search } from 'lucide-react';
@@ -149,7 +150,7 @@ export default function WebsitesPanel() {
         </Button>
       </div>
       <div className="bg-card rounded-2xl border border-border/50 overflow-hidden">
-        {loading && sites.length === 0 && <div className="flex justify-center py-10"><Loader2 className="w-5 h-5 animate-spin text-muted-foreground" aria-label="Loading" /></div>}
+        {loading && sites.length === 0 && <LoadingState className="py-10" />}
         {!loading && sites.length === 0 && (
           <div className="text-center py-10">
             <Globe className="w-8 h-8 text-muted-foreground/40 mx-auto mb-2" aria-hidden />

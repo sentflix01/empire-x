@@ -38,6 +38,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/landing';
 import { PROMO } from '@/lib/promoAssets';
 import GlobeLogo from '@/components/brand/GlobeLogo';
 import BrandLogo from '@/components/brand/BrandLogo';

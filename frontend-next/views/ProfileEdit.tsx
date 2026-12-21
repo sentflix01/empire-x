@@ -33,6 +33,9 @@ import CoverPositionEditor, { CoverPositionTrigger } from '@/components/ui/Cover
 import TickerBar, { TICKER_TYPES } from '@/components/feed/TickerBar';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/editProfile';
+import '@/lib/english/profile';
+import '@/lib/english/website';
 import VerificationRequest from '@/components/profile/VerificationRequest';
 import ErrorBoundary from '@/components/ErrorBoundary';
 

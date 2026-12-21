@@ -6,6 +6,8 @@
  */
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/showroomWizard';
+import '@/lib/english/studio';
 import BusinessSpotlight from '@/components/feed/BusinessSpotlight';
 import { SPOTLIGHT_LABELS, chosenSlides } from '@/lib/spotlight';
 import { useLocalizedSections } from '@/lib/useLocalizedSections';

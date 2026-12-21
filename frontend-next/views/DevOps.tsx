@@ -18,6 +18,7 @@ import { useAuth } from '@/lib/AuthContext';
 import { formatDistanceToNow } from 'date-fns';
 import { toast } from 'sonner';
 import Link from 'next/link';
+import LoadingState from '@/components/ui/LoadingState';
 import {
   Activity, AlertTriangle, BarChart3, Ban, BookOpen, Bug, CheckCircle2, ChevronDown,
   ChevronUp, CircleDot, ClipboardList, Clock, Database, Eye, Flag,
@@ -305,7 +306,7 @@ function SystemHealth() {
       {open && (
         <div className="border-t border-border/50 p-4">
           {loading && !health ? (
-            <div className="flex justify-center py-6"><Loader2 className="w-5 h-5 animate-spin text-muted-foreground" /></div>
+            <LoadingState className="py-6" />
           ) : !health ? (
             <div className="flex items-center gap-2 text-sm text-destructive py-2">
               <WifiOff className="w-4 h-4" /> Cannot reach backend — check Render deployment
@@ -740,7 +741,7 @@ function LiveErrors({ isAdmin }: { isAdmin: boolean }) {
 
           {/* Error list */}
           {loading ? (
-            <div className="flex justify-center py-8"><Loader2 className="w-5 h-5 animate-spin text-muted-foreground" /></div>
+            <LoadingState className="py-8" />
           ) : filtered.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-10 gap-2 text-muted-foreground">
               <CheckCircle2 className="w-8 h-8 text-success" />
@@ -991,7 +992,7 @@ function StrategyBoard() {
       {open && (
         <div className="border-t border-border/50 p-4 space-y-2">
           {loadingVersions ? (
-            <div className="flex justify-center py-8"><Loader2 className="w-5 h-5 animate-spin text-muted-foreground" /></div>
+            <LoadingState className="py-8" />
           ) : STRATEGY_VERSIONS.map((v) => {
             const st     = statuses[v.version];
             const smeta  = VERSION_STATUS_META[st] ?? VERSION_STATUS_META.not_started;
@@ -1430,7 +1431,7 @@ function DevOps() {
 
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => setForm(f => ({ ...f, [k]: v }));
 
-  if (!booted) return <div className="flex justify-center py-24"><Loader2 className="w-7 h-7 animate-spin text-primary" /></div>;
+  if (!booted) return <LoadingState />;
 
   // Section nav tabs
   const SECTION_TABS = [
@@ -1638,7 +1639,7 @@ function DevOps() {
 
           {/* Kanban columns */}
           {loading ? (
-            <div className="flex justify-center py-24"><Loader2 className="w-7 h-7 animate-spin text-primary" /></div>
+            <LoadingState />
           ) : (
             <div className="flex gap-3 overflow-x-auto pb-4 -mx-1 px-1 items-start snap-x snap-mandatory">
               {columns.map(status => {

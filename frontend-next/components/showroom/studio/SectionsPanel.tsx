@@ -10,6 +10,8 @@ import { type SectionType } from '@/lib/builderSections';
 import { gapAt, placeFromGap } from '@/lib/sectionOrder';
 import { useLocalizedSections } from '@/lib/useLocalizedSections';
 import { Trans, useTranslation } from 'react-i18next';
+import '@/lib/english/billing';
+import '@/lib/english/studio';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 // Section icons by the names the catalogue uses (lib/builderSections.ts).

@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/businessForm';
 import { GroupLabel } from '@/components/ui/label';
 import TemplateCard from '@/components/profile/TemplateCard';
 import { BUSINESS_CATEGORIES } from '@/lib/businessTemplates';

@@ -1,6 +1,8 @@
 'use client'
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
+import LoadingState from '@/components/ui/LoadingState';
+import '@/lib/english/profile';
 import React, { useState, useEffect } from "react";
 import { entities, type UserProfile } from "@/lib/api/entities";
 import type { AuthUser } from "@/lib/AuthContext";
@@ -80,7 +82,7 @@ export default function PersonalProfile({ profile, user, isOwner, businesses }: 
       {tab === "posts" && (
         <div className="space-y-3">
           {loading ? (
-            <div className="flex justify-center py-12"><div className="w-6 h-6 border-2 border-primary/30 border-t-primary rounded-full animate-spin" /></div>
+            <LoadingState />
           ) : posts.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground text-sm">
               {isOwner ? t('profile.noPostsOwner') : t('profile.noPosts')}

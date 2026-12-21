@@ -11,6 +11,7 @@ import { parseISO, isToday, isYesterday, format } from 'date-fns';
 import { fmtLongDate } from '@/lib/date';
 import type { ChatMessage } from '@/lib/chatRules';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/messages';
 import { tx } from '@/lib/tx';
 
 export function dayKey(iso: string): string {

@@ -9,6 +9,8 @@ import Link from 'next/link';
 import { ArrowLeft, Loader2, Minus, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/productForm';
+import '@/lib/english/quickScan';
 import SafeImage from '@/components/ui/SafeImage';
 import BarcodeScanner from '@/components/products/BarcodeScanner';
 import ErrorBoundary from '@/components/ErrorBoundary';

@@ -11,6 +11,7 @@ import { entities } from '@/lib/api/entities';
 import { cn } from '@/lib/utils';
 import { uniquePeople } from '@/lib/chatDisplay';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/messages';
 
 export interface Person { user_id: string; display_name?: string | null; avatar_url?: string | string[] | null; headline?: string | null }
 

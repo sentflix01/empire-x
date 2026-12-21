@@ -27,6 +27,7 @@
     "language:export": "node scripts/language/export.mjs",
     "language:import": "node scripts/language/import.mjs",
     "language:check": "node scripts/language/import.mjs --check",
+    "language:split": "node scripts/language/split.mjs",
     "language:sections": "node scripts/language/sections.mjs",
     "check:colors": "node scripts/check-color-tokens.mjs",
     "start": "next start",

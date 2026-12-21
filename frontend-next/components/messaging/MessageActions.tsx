@@ -12,6 +12,7 @@ import ReactionPicker from '@/components/feed/ReactionPicker';
 import { cn } from '@/lib/utils';
 import { messageActions, messagePreview, type ChatMessage } from '@/lib/chatRules';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/messages';
 import { useDialogFocus } from '@/hooks/useDialogFocus';
 
 export interface MessageActionHandlers {

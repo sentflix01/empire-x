@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { FileText, Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/paymentAccounts';
 import { describePayment, formatBirr, formatDate, getPayments, type PaymentStatus, type SubscriptionPayment } from '@/lib/etbBilling';
 
 // Labels are translation keys under billingHistory.status.*

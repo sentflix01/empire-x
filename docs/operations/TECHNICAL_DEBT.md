@@ -3,7 +3,7 @@
 > A living document. Track what needs to improve and why.
 > Add items when you notice them. Resolve them intentionally, not reactively.
 > Priority: High (fix before Phase 2) · Medium (fix in Phase 2) · Low (nice to have)
-> **Last updated:** December 21, 2026 (TD-031 to TD-035 added; TD-012 re-checked)
+> **Last updated:** December 21, 2026 (TD-031 to TD-036 added; TD-012 re-checked)
 
 ---
 
@@ -199,6 +199,16 @@ would be added to the English text every page downloads.
 **Fix:** move the text file by file, buyer-facing screens first; a test stops the number from growing. Translate the
 guide after the legal review, in its own language file loaded only on `/guide`.
 **Impact:** people who read Amharic see English on those screens.
+
+### TD-036: Two switches on Privacy & Security do nothing
+**Status:** Open, owner decision needed (recorded 2026-12-21, found in batch 27)
+**Problem:** "Usage Analytics" and "Marketing Emails" (`frontend-next/views/PrivacyAndSecurity.tsx`) only change on
+screen. They are not saved, the server never sees them, and they return to their first position on reload. Somebody who
+turns one off believes they opted out. "Deactivate Account" only says it is coming soon.
+**Fix (recommended):** hide the two switches until there is something behind them, or save them with the other privacy
+settings and check them before any marketing email or usage measurement. The second is needed before marketing emails
+are ever sent.
+**Impact:** trust, and consent under data protection law; a lawyer should confirm.
 
 ## Low Priority
 

@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Eye, X } from 'lucide-react';
 import { Slider } from '@/components/ui/slider';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/studio';
 
 const OPACITY_KEY  = 'nb_studio_panel_opacity';
 export const MIN_OPACITY = 40;

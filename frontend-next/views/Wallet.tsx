@@ -10,6 +10,8 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { fromNow } from "@/lib/date";
 import { useTranslation } from "react-i18next";
+import LoadingState from '@/components/ui/LoadingState';
+import '@/lib/english/wallet';
 import { tx } from '@/lib/tx';
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { apiErrorMessage } from "@/lib/apiErrorMessage";
@@ -98,7 +100,7 @@ function Wallet() {
     setProcessing(false);
   };
 
-  if (loading) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-3 border-primary/30 border-t-primary rounded-full animate-spin"/></div>;
+  if (loading) return <LoadingState />;
 
   if (loadError) return (
     <div className="max-w-lg mx-auto text-center py-20">

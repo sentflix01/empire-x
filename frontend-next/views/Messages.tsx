@@ -9,6 +9,7 @@ import Inbox from '@/components/messaging/Inbox';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { useSplitMessages } from '@/lib/useMediaQuery';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/messages';
 
 function Messages() {
   const { t } = useTranslation();

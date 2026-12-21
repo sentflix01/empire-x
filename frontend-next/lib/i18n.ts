@@ -14,16 +14,27 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
-import en from '@/locales/en.json';
+import { english } from '@/lib/english';
 
-// Only English (the fallback) ships with every page; the other languages are
-// fetched when someone picks them (new-user audit NU-12: all four files were
+// Only English (the fallback) ships with the pages, each page with the groups it
+// uses (lib/english, audit NB-333); the other languages are fetched when someone picks them (new-user audit NU-12: all four files were
 // in every visitor's first download).
 const LOADERS: Record<string, () => Promise<{ default: Record<string, unknown> }>> = {
   am: () => import('@/locales/am.json'),
   sw: () => import('@/locales/sw.json'),
   fr: () => import('@/locales/fr.json'),
 };
+
+let allEnglish: Promise<void> | null = null;
+/** Loads the complete English file once; only a missing lib/english import leads here. */
+export function loadAllEnglish(missingKey: string): Promise<void> {
+  if (typeof window === 'undefined') return Promise.resolve();
+  allEnglish ??= import('@/locales/en.json').then((mod) => {
+    if (process.env.NODE_ENV !== 'production') console.warn(`"${missingKey}" was not loaded; import its lib/english group in the file that uses it.`);
+    i18n.addResourceBundle('en', 'translation', mod.default, false, true);
+  }).catch(() => { allEnglish = null; }); // offline: the next missing key tries again
+  return allEnglish;
+}
 
 // Every page starts in English, on the server and in the browser's first render,
 // so React can hydrate the server HTML. The visitor's saved or browser language is
@@ -35,12 +46,20 @@ i18n
   .use(initReactI18next)
   .init({
     resources: {
-      en: { translation: en },
+      en: { translation: english },
     },
     partialBundledLanguages: true,
     fallbackLng: 'en',
     lng: 'en',
     interpolation: { escapeValue: false },
+    // Safety net: a screen that forgot to import its English (lib/english)
+    // would show raw keys. Fetch all of it once and redraw.
+    saveMissing: true,
+    missingKeyHandler: (_lngs, _ns, key, _fallback, _update, options) => {
+      const group = /^([a-zA-Z]\w*)\.\S+$/.exec(key)?.[1];
+      if (group && !(group in english) && (options as { defaultValue?: unknown } | undefined)?.defaultValue === undefined) void loadAllEnglish(key);
+    },
+    react: { bindI18nStore: 'added' },
     detection: {
       order: ['localStorage', 'navigator'],
       // Read only: starting in English must not overwrite the saved choice.
@@ -64,7 +83,7 @@ export async function ensureLanguage(lng: string): Promise<void> {
   const load = LOADERS[base];
   if (!load || i18n.hasResourceBundle(base, 'translation')) return;
   const mod = await load();
-  i18n.addResourceBundle(base, 'translation', mod.default ?? mod, true, true);
+  i18n.addResourceBundle(base, 'translation', mod.default ?? mod, true, true, { silent: true });
   // Re-render with the new words if this is still the chosen language.
   if ((i18n.language || '').split('-')[0] === base) await i18n.changeLanguage(i18n.language);
 }

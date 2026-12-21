@@ -16,6 +16,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Loader2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/orders';
+import '@/lib/english/studio';
 import { tx } from '@/lib/tx';
 import { apiFetch } from '@/lib/api/client';
 import { useLocalizedSections } from '@/lib/useLocalizedSections';

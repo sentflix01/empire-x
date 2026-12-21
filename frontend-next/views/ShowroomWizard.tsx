@@ -15,6 +15,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
+import '@/lib/english/businessType';
+import '@/lib/english/showroomWizard';
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, ArrowRight, Search, X, Check, Plus, Store, Heart, UtensilsCrossed, HardHat, Truck, GraduationCap, Briefcase, Sprout, Hotel, Sparkles, Monitor, Smartphone, PenLine } from "lucide-react";
 import BrandLogo from '@/components/brand/BrandLogo';

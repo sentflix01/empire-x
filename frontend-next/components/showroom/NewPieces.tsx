@@ -17,6 +17,8 @@ import { ALCOHOL_TAG, FASTING_TAG, dishTags } from '@/lib/dishTags';
 import { addToBasket, basketCount, basketTotal, plainPrice, type BasketLine } from '@/lib/menuBasket';
 import MenuOrderSheet from '@/components/food/MenuOrderSheet';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/site';
+import '@/lib/english/studio';
 
 interface Account { id: string; method: 'bank' | 'mobile_money' | 'other'; provider_name: string; account_name: string; account_number: string; instructions?: string | null }
 

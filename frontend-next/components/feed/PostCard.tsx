@@ -30,6 +30,10 @@ import VerifiedBadge, { VerificationType } from '@/components/ui/VerifiedBadge';
 // The profile overlay loads when someone opens it, not with every feed card (audit NB-335).
 const ProfilePeek = dynamic(() => import('@/components/profile/ProfilePeek'), { ssr: false });
 import { useTranslation } from 'react-i18next';
+import LoadingState from '@/components/ui/LoadingState';
+import '@/lib/english/feed';
+import '@/lib/english/postCard';
+import '@/lib/english/postMenu';
 import SafeImage from '@/components/ui/SafeImage';
 
 /* ── Types ──────────────────────────────────────────── */
@@ -1061,9 +1065,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
           )}
 
           {loadingComments ? (
-            <div className="flex justify-center py-2">
-              <div className="w-5 h-5 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-            </div>
+            <LoadingState className="py-2" />
           ) : (
             <>
               {/* Show 3 root comments by default, rest on demand */}

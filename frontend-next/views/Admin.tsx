@@ -23,6 +23,7 @@ import SafeImage from '@/components/ui/SafeImage';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import LoadingState from '@/components/ui/LoadingState';
 import { useAuth } from '@/lib/AuthContext';
 import client from '@/lib/api/client';
 import { apiErrorBody } from '@/lib/apiErrorMessage';
@@ -181,7 +182,7 @@ function PlatformPanel() {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>
+        <LoadingState className="py-8" />
       ) : !health ? (
         <div className="bg-destructive/10 border border-destructive/30 rounded-2xl p-4 text-sm text-destructive flex items-center gap-2">
           <XCircle className="w-4 h-4" /> Cannot reach backend. Check Render deployment.
@@ -338,7 +339,7 @@ function FeatureFlagsPanel() {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-8"><Loader2 className="w-5 h-5 animate-spin text-muted-foreground" /></div>
+        <LoadingState className="py-8" />
       ) : (
         Object.entries(GROUPS).map(([group, names]) => (
           <div key={group} className="bg-card border border-border/50 rounded-2xl overflow-hidden">

@@ -13,6 +13,7 @@
 import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { ArrowDown, ArrowUp, GripVertical, PenLine, Plus, Search, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/studio';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import WordsMenu, { type WordsEntry } from '@/components/showroom/studio/WordsMenu';

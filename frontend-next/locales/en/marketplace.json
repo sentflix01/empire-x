@@ -1,0 +1,36 @@
+{
+  "title": "Marketplace",
+  "subtitle": "Discover products & services",
+  "search": "Search products...",
+  "listProduct": "List Product",
+  "noProducts": "No products found",
+  "beFirst": "Be the first to list a product!",
+  "addToCart": "Add to Cart",
+  "buyNow": "Buy Now",
+  "outOfStock": "Sold Out",
+  "inStock": "in stock",
+  "categories": {
+    "all": "All",
+    "electronics": "Electronics",
+    "fashion": "Fashion",
+    "food": "Food",
+    "services": "Services",
+    "handmade": "Handmade",
+    "beauty": "Beauty",
+    "home": "Home",
+    "other": "Other"
+  },
+  "loadFailed": "Could not load marketplace products. Refresh to try again.",
+  "payment": {
+    "toastSuccess": "Payment confirmed! Your order has been placed.",
+    "toastCancelled": "Checkout cancelled — you were not charged.",
+    "toastFailed": "Payment was not completed. Please try again.",
+    "successTitle": "Payment Successful!",
+    "successText": "Your payment was confirmed. The seller will contact you shortly.",
+    "cancelledTitle": "Checkout Cancelled",
+    "cancelledText": "You left before completing payment — you were not charged. Try again whenever you're ready.",
+    "failedTitle": "Payment Not Completed",
+    "failedText": "Your payment was not processed. You can try again or place a COD order."
+  },
+  "allLoaded": "All products loaded"
+}

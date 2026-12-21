@@ -1,0 +1,19 @@
+{
+  "loadFailed": "Could not load your deliveries",
+  "created": "Tracking number {{ref}} created",
+  "createFailed": "Could not create the tracking number",
+  "updateFailed": "Could not update",
+  "removeFailed": "Could not remove it",
+  "linkCopied": "Tracking link copied",
+  "unavailable": "Parcel tracking is not available right now.",
+  "title": "Deliveries",
+  "needBusiness": "Create your Business profile first, then add tracking numbers.",
+  "intro": "Give each customer a tracking number. Move it on as the parcel travels; they see the step at /track and on your site.",
+  "note": "Your note (only you see it)",
+  "notePh": "Bole → Adama, 2 boxes, for Hana",
+  "new": "New tracking number",
+  "showDone": "Show delivered ({{n}})",
+  "empty": "No open deliveries. Create a tracking number when you take a parcel.",
+  "copyLink": "Copy link",
+  "statusOf": "Status of {{ref}}"
+}

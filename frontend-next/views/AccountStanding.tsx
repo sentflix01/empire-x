@@ -7,8 +7,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Trans, useTranslation } from 'react-i18next';
+import LoadingState from '@/components/ui/LoadingState';
+import '@/lib/english/appeals';
 import { toast } from 'sonner';
-import { Loader2, ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import DecisionList from '@/components/appeals/DecisionList';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { apiErrorBody } from '@/lib/apiErrorMessage';
@@ -54,7 +56,7 @@ function AccountStandingView() {
       {loadError ? (
         <p role="alert" className="text-sm text-destructive">{loadError}</p>
       ) : decisions === null ? (
-        <div className="flex justify-center py-10"><Loader2 className="w-5 h-5 animate-spin text-muted-foreground" aria-label={t('common.loading')} /></div>
+        <LoadingState className="py-10" />
       ) : (
         <DecisionList decisions={decisions} onAppeal={onAppeal} />
       )}

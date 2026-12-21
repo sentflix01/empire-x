@@ -9,6 +9,7 @@
 import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/auth';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import DateOfBirthField, { type DateOfBirthProblem } from '@/components/auth/DateOfBirthField';

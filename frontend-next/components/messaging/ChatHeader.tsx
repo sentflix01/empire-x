@@ -8,6 +8,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Search, MoreVertical } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/messages';
 
 export interface HeaderMenuItem {
   label: string;

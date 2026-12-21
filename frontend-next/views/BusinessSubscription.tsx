@@ -20,6 +20,9 @@ import { Badge } from '@/components/ui/badge';
 import client from '@/lib/api/client';
 import { toast } from 'sonner';
 import { Trans, useTranslation } from 'react-i18next';
+import LoadingState from '@/components/ui/LoadingState';
+import '@/lib/english/billing';
+import '@/lib/english/productForm';
 import { tx } from '@/lib/tx';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { useAuth } from '@/lib/AuthContext';
@@ -229,9 +232,7 @@ function BusinessSubscription() {
   }
 
   if (loading) return (
-    <div className="flex justify-center py-20">
-      <Loader2 className="w-7 h-7 animate-spin text-primary" />
-    </div>
+    <LoadingState />
   );
 
   const tier = sub?.tier ?? 'freemium';

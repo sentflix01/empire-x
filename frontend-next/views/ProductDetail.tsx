@@ -16,6 +16,11 @@ import ReportButton from "@/components/feed/ReportButton";
 import PurchaseModal from "@/components/checkout/PurchaseModal";
 import { toast } from "sonner";
 import { Trans, useTranslation } from "react-i18next";
+import LoadingState from '@/components/ui/LoadingState';
+import '@/lib/english/checkout';
+import '@/lib/english/marketplace';
+import '@/lib/english/orders';
+import '@/lib/english/product';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import SignInRequired, { isSignInRequired } from '@/components/auth/SignInRequired';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
@@ -151,7 +156,7 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
     } catch { toast.error(t('product.alertRemoveFailed')); }
   };
 
-  if (loading) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-3 border-primary/30 border-t-primary rounded-full animate-spin" /></div>;
+  if (loading) return <LoadingState />;
   if (!product && signInRequired) return <SignInRequired />;
   if (!product) return <div className="text-center py-20"><p>{t('product.notFound')}</p></div>;
 

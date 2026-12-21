@@ -6,6 +6,7 @@ import client from '@/lib/api/client';
 import { fmtTime } from '@/lib/date';
 import { parseISO } from 'date-fns';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/messages';
 
 interface SearchMessage {
   id: string;

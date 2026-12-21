@@ -6,6 +6,7 @@ import client from '@/lib/api/client';
 import { chatTitle, chatAvatar, type ChatSummary } from '@/lib/chatDisplay';
 import { messagePreview, type ChatMessage } from '@/lib/chatRules';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/messages';
 import { useDialogFocus } from '@/hooks/useDialogFocus';
 
 export default function ForwardDialog({ message, currentChatId, me, onForward, onClose }: {

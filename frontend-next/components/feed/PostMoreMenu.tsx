@@ -10,6 +10,7 @@
 import React, { useState } from 'react';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/postMenu';
 import {
   Ban, Bell, BellOff, Bookmark, Copy, Download, EyeOff, Flag, MessageCircle, MoreHorizontal, Pencil, Pin, PinOff,
   Share2, Trash2, UserMinus, UserPlus, VolumeX, MessageSquareOff, Users,

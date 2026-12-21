@@ -14,6 +14,7 @@
  */
 import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/showroomWizard';
 import { LayoutGrid, Minus, Plus } from 'lucide-react';
 
 export type GridBand = 'phone' | 'tablet' | 'laptop' | 'wide';

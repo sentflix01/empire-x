@@ -18,6 +18,7 @@
 import React, { useState } from 'react';
 import { ArrowLeft, ArrowRight, Copy, GripVertical, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/studio';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import WordsMenu, { type WordsEntry } from '@/components/showroom/studio/WordsMenu';
 

@@ -2,6 +2,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { MoreHorizontal, User, Store, Pencil, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import '@/lib/english/postMenu';
 
 interface PostCardMenuProps {
   currentView: string;

@@ -19,6 +19,9 @@ import {
 import { fromNow } from "@/lib/date";
 import { subDays, isSameDay, format as dfFormat } from "date-fns";
 import { useTranslation } from 'react-i18next';
+import LoadingState from '@/components/ui/LoadingState';
+import '@/lib/english/business';
+import '@/lib/english/analytics';
 import BusinessSwitcher from "@/components/analytics/BusinessSwitcher";
 import StatCard from "@/components/analytics/StatCard";
 import { downloadCSV, buildAnalyticsReport } from "@/lib/exportReport";
@@ -30,6 +33,8 @@ const CHART_COLORS = CHART_SERIES;
 
 function BusinessAnalytics() {
   const { t } = useTranslation();
+  /** "paid" in the page's language; a status without its own word is shown as it is. */
+  const statusName = (status?: string | null) => (status ? t(`common.${status}`, { defaultValue: status }) : '');
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user } = useAuth();
@@ -100,14 +105,12 @@ function BusinessAnalytics() {
   };
 
   if (loading) return (
-    <div className="flex justify-center py-20">
-      <div className="w-8 h-8 border-3 border-primary/30 border-t-primary rounded-full animate-spin" />
-    </div>
+    <LoadingState />
   );
 
   const selectedBusiness = businesses.find(b => b.id === selectedBizId);
   const themeColor = selectedBusiness?.business_theme_color || profile?.business_theme_color || HEX.primary;
-  const bizName = selectedBusiness?.business_name || "All Businesses";
+  const bizName = selectedBusiness?.business_name || t('analytics.allBusinesses');
 
   // Compute stats
   const bizProductIds = selectedBusiness ? products.map(p => p.id) : null;
@@ -164,12 +167,12 @@ function BusinessAnalytics() {
 
   // Sales by status (pie)
   const statusBreakdown = ["pending", "paid", "processing", "completed", "cancelled"].map(s => ({
-    name: s,
+    name: statusName(s),
     value: filteredOrders.filter(o => o.status === s).length,
   })).filter(s => s.value > 0);
 
   const stats = [
-    { label: t('business.revenue'), value: `${formatAmount(totalSales)} ETB`, icon: DollarSign, color: "text-success bg-success-subtle", note: 'Paid orders only' },
+    { label: t('business.revenue'), value: `${formatAmount(totalSales)} ETB`, icon: DollarSign, color: "text-success bg-success-subtle", note: t('analytics.paidOnly') },
     { label: t('nav.orders'), value: filteredOrders.length, icon: ShoppingBag, color: "text-primary bg-primary-subtle" },
     { label: t('business.productViews'), value: totalViews, icon: Eye, color: "text-primary bg-primary-subtle" },
     { label: t('business.engagement'), value: totalEngagement, icon: Activity, color: "text-brand-secondary bg-brand-secondary-subtle" },
@@ -178,13 +181,13 @@ function BusinessAnalytics() {
   return (
     <div className="max-w-2xl mx-auto pb-8">
       <Link href="/profile" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-4">
-        <ArrowLeft className="w-4 h-4" /> Back to Profile
+        <ArrowLeft className="w-4 h-4" /> {t('analytics.back')}
       </Link>
 
         <div className="mb-6 flex items-start justify-between gap-3">
           <div>
-            <h1 className="font-display text-2xl font-bold">Business Analytics</h1>
-            <p className="text-sm text-muted-foreground">Monitor growth across your businesses</p>
+            <h1 className="font-display text-2xl font-bold">{t('analytics.title')}</h1>
+            <p className="text-sm text-muted-foreground">{t('analytics.subtitle')}</p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <Button
@@ -199,19 +202,19 @@ function BusinessAnalytics() {
                 downloadCSV(`${bizName.replace(/\s+/g, "_")}_analytics_${dfFormat(new Date(), "yyyyMMdd")}.csv`, report);
               }}
             >
-              <Download className="w-4 h-4 mr-1" /> Export CSV
+              <Download className="w-4 h-4 mr-1" /> {t('analytics.exportCsv')}
             </Button>
             <Button
               size="sm"
               className="rounded-full bg-success hover:bg-success/90"
               onClick={() => {
                 toast({
-                  title: "Google Sheets Export",
-                  description: "Direct Google Sheets export requires a Builder+ plan. Use Export CSV to download your report, then import it into Google Sheets.",
+                  title: t('analytics.sheetsTitle'),
+                  description: t('analytics.sheetsBody'),
                 });
               }}
             >
-              <FileSpreadsheet className="w-4 h-4 mr-1" /> Google Sheets
+              <FileSpreadsheet className="w-4 h-4 mr-1" /> {t('analytics.sheets')}
             </Button>
           </div>
         </div>
@@ -237,30 +240,30 @@ function BusinessAnalytics() {
           <div className="bg-card rounded-2xl border border-border/50 p-3 text-center">
             <Bookmark className="w-4 h-4 text-primary mx-auto mb-1" />
             <p className="text-lg font-bold">{totalSaves}</p>
-            <p className="text-xs text-muted-foreground">Product Saves</p>
+            <p className="text-xs text-muted-foreground">{t('analytics.productSaves')}</p>
           </div>
           <div className="bg-card rounded-2xl border border-border/50 p-3 text-center">
             <Package className="w-4 h-4 text-primary mx-auto mb-1" />
             <p className="text-lg font-bold">{products.length}</p>
-            <p className="text-xs text-muted-foreground">Products</p>
+            <p className="text-xs text-muted-foreground">{t('business.products')}</p>
           </div>
           <div className="bg-card rounded-2xl border border-border/50 p-3 text-center">
             <TrendingUp className="w-4 h-4 text-success mx-auto mb-1" />
             <p className="text-lg font-bold">{conversionRate}%</p>
-            <p className="text-xs text-muted-foreground">Conversion</p>
+            <p className="text-xs text-muted-foreground">{t('analytics.conversion')}</p>
           </div>
         </div>
 
         {/* Sales Chart */}
         <div className="bg-card rounded-2xl border border-border/50 p-5 mb-6">
           <h3 className="font-semibold text-sm mb-4 flex items-center gap-2">
-            <BarChart3 className="w-4 h-4" /> Sales Performance — Last 7 Days
+            <BarChart3 className="w-4 h-4" /> {t('analytics.sales7')}
           </h3>
           {filteredOrders.length === 0 ? (
             <div className="text-center py-8">
               <TrendingUp className="w-10 h-10 text-muted-foreground/20 mx-auto mb-2" />
-              <p className="text-sm text-muted-foreground">No sales data yet</p>
-              <p className="text-xs text-muted-foreground mt-1">Sales will appear here once you receive orders</p>
+              <p className="text-sm text-muted-foreground">{t('analytics.noSales')}</p>
+              <p className="text-xs text-muted-foreground mt-1">{t('analytics.noSalesHint')}</p>
             </div>
           ) : (
             <ResponsiveContainer width="100%" height={220}>
@@ -270,7 +273,7 @@ function BusinessAnalytics() {
                 <YAxis tick={{ fontSize: 12 }} axisLine={false} tickLine={false} width={50} />
                 <Tooltip
                   contentStyle={{ borderRadius: "12px", border: `1px solid ${HEX.border}`, fontSize: "12px" }}
-                  formatter={(value, name) => name === "sales" ? [`${formatAmount(Number(value))} ETB`, "Revenue"] : [value, t('nav.orders')]}
+                  formatter={(value, name) => name === "sales" ? [`${formatAmount(Number(value))} ETB`, t('business.revenue')] : [value, t('nav.orders')]}
                   cursor={{ fill: themeColor + "10" }}
                 />
                 <Bar dataKey="sales" fill={themeColor} radius={[6, 6, 0, 0]} name="sales" />
@@ -283,10 +286,10 @@ function BusinessAnalytics() {
         {/* Engagement Trend */}
         <div className="bg-card rounded-2xl border border-border/50 p-5 mb-6">
           <h3 className="font-semibold text-sm mb-4 flex items-center gap-2">
-            <Activity className="w-4 h-4" /> Engagement Trend
+            <Activity className="w-4 h-4" /> {t('analytics.trend')}
           </h3>
           {totalEngagement === 0 ? (
-            <p className="text-sm text-muted-foreground text-center py-8">No engagement data yet</p>
+            <p className="text-sm text-muted-foreground text-center py-8">{t('analytics.noEngagement')}</p>
           ) : (
             <ResponsiveContainer width="100%" height={200}>
               <AreaChart data={engagementData}>
@@ -309,13 +312,13 @@ function BusinessAnalytics() {
         {/* Product Views Chart */}
         <div className="bg-card rounded-2xl border border-border/50 p-5 mb-6">
           <h3 className="font-semibold text-sm mb-4 flex items-center gap-2">
-            <Eye className="w-4 h-4" /> Product View Counts
+            <Eye className="w-4 h-4" /> {t('analytics.viewCounts')}
           </h3>
           {products.length === 0 ? (
             <div className="text-center py-8">
               <Eye className="w-10 h-10 text-muted-foreground/20 mx-auto mb-2" />
-              <p className="text-sm text-muted-foreground">No products yet</p>
-              <Link href="/products/create" className="text-xs text-primary hover:underline mt-2 inline-block">Add your first product →</Link>
+              <p className="text-sm text-muted-foreground">{t('analytics.noProducts')}</p>
+              <Link href="/products/create" className="text-xs text-primary hover:underline mt-2 inline-block">{t('analytics.addFirst')}</Link>
             </div>
           ) : (
             <ResponsiveContainer width="100%" height={220}>
@@ -325,7 +328,7 @@ function BusinessAnalytics() {
                 <YAxis type="category" dataKey="name" tick={{ fontSize: 12 }} axisLine={false} tickLine={false} width={70} />
                 <Tooltip
                   contentStyle={{ borderRadius: "12px", border: `1px solid ${HEX.border}`, fontSize: "12px" }}
-                  formatter={(value, name) => name === "views" ? [value, "Views"] : [value, "Saves"]}
+                  formatter={(value, name) => name === "views" ? [value, t('analytics.views')] : [value, t('analytics.saves')]}
                   cursor={{ fill: themeColor + "10" }}
                 />
                 <Bar dataKey="views" fill={themeColor} radius={[0, 6, 6, 0]} name="views" />
@@ -337,7 +340,7 @@ function BusinessAnalytics() {
         {/* Order Status Breakdown */}
         {filteredOrders.length > 0 && (
           <div className="bg-card rounded-2xl border border-border/50 p-5 mb-6">
-            <h3 className="font-semibold text-sm mb-4">Order Status Breakdown</h3>
+            <h3 className="font-semibold text-sm mb-4">{t('analytics.statusTitle')}</h3>
             <ResponsiveContainer width="100%" height={200}>
               <PieChart>
                 <Pie data={statusBreakdown} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={70} innerRadius={40}>
@@ -354,9 +357,9 @@ function BusinessAnalytics() {
 
         {/* Product Performance List */}
         <div className="bg-card rounded-2xl border border-border/50 p-5 mb-6">
-          <h3 className="font-semibold text-sm mb-4">Product Performance</h3>
+          <h3 className="font-semibold text-sm mb-4">{t('analytics.performance')}</h3>
           {products.length === 0 ? (
-            <p className="text-sm text-muted-foreground text-center py-8">No products yet</p>
+            <p className="text-sm text-muted-foreground text-center py-8">{t('analytics.noProducts')}</p>
           ) : (
             <div className="space-y-2">
               {products.slice(0, 8).map(p => {
@@ -371,17 +374,17 @@ function BusinessAnalytics() {
                           <Eye className="w-3 h-3" /> {p.view_count || 0}
                         </span>
                         <span className="text-xs text-muted-foreground flex items-center gap-1">
-                          <Bookmark className="w-3 h-3" aria-label="Saves" /> {productSaves}
+                          <Bookmark className="w-3 h-3" aria-label={t('analytics.saves')} /> {productSaves}
                         </span>
                         <span className="text-xs text-muted-foreground flex items-center gap-1">
                           <ShoppingBag className="w-3 h-3" /> {productOrders}
                         </span>
-                        <Badge variant="outline" className="text-xs">{p.status}</Badge>
+                        <Badge variant="outline" className="text-xs">{statusName(p.status)}</Badge>
                       </div>
                     </div>
                     <div className="text-right ml-2 shrink-0">
                       <p className="text-sm font-bold text-primary">{formatAmount(p.price) || '0'}</p>
-                      <p className="text-xs text-muted-foreground">{p.stock || 0} stock</p>
+                      <p className="text-xs text-muted-foreground">{t('analytics.stock', { n: p.stock || 0 })}</p>
                     </div>
                   </div>
                 );
@@ -393,7 +396,7 @@ function BusinessAnalytics() {
         {/* Recent Orders */}
         {filteredOrders.length > 0 && (
           <div className="bg-card rounded-2xl border border-border/50 p-5 mb-6">
-            <h3 className="font-semibold text-sm mb-4">Recent Orders</h3>
+            <h3 className="font-semibold text-sm mb-4">{t('analytics.recent')}</h3>
             <div className="space-y-2">
               {filteredOrders.slice(0, 5).map(o => (
                 <div key={o.id} className="flex items-center justify-between py-2 border-b border-border/30 last:border-0">
@@ -403,7 +406,7 @@ function BusinessAnalytics() {
                   </div>
                   <div className="text-right ml-2 shrink-0">
                     <p className="text-sm font-bold text-primary">{formatAmount(o.total_price) || '0'}</p>
-                    <Badge variant="outline" className="text-xs">{o.status}</Badge>
+                    <Badge variant="outline" className="text-xs">{statusName(o.status)}</Badge>
                   </div>
                 </div>
               ))}
@@ -415,19 +418,19 @@ function BusinessAnalytics() {
         <div className="bg-card rounded-2xl border border-border/50 p-5">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-semibold text-sm flex items-center gap-2">
-              <Store className="w-4 h-4" /> Manage Businesses
+              <Store className="w-4 h-4" /> {t('analytics.manage')}
             </h3>
             {/* One link styled as a button, not a button inside a link (re-audit F-060). */}
             <Button asChild size="sm" className="rounded-full h-7 text-xs bg-primary">
-              <Link href="/business/create"><Plus className="w-3 h-3 mr-1" aria-hidden="true" /> Add Business</Link>
+              <Link href="/business/create"><Plus className="w-3 h-3 mr-1" aria-hidden="true" /> {t('analytics.add')}</Link>
             </Button>
           </div>
           {businesses.length === 0 ? (
             <div className="text-center py-8">
               <Store className="w-10 h-10 text-muted-foreground/20 mx-auto mb-2" />
-              <p className="text-sm text-muted-foreground mb-3">You haven't created any businesses yet</p>
+              <p className="text-sm text-muted-foreground mb-3">{t('analytics.none')}</p>
               <Button asChild size="sm" className="rounded-full bg-primary">
-                <Link href="/business/create"><Plus className="w-3 h-3 mr-1" aria-hidden="true" /> Create Your First Business</Link>
+                <Link href="/business/create"><Plus className="w-3 h-3 mr-1" aria-hidden="true" /> {t('analytics.createFirst')}</Link>
               </Button>
             </div>
           ) : (
@@ -460,7 +463,7 @@ function BusinessAnalytics() {
                         {b.id === selectedBizId ? t('common.view') : t('common.view')}
                       </button>
                       <Button asChild size="icon" variant="ghost" className="h-8 w-8">
-                        <Link href={`/business/edit?id=${b.id}`} aria-label={`Edit ${b.business_name || 'business'}`}>
+                        <Link href={`/business/edit?id=${b.id}`} aria-label={t('analytics.edit', { name: b.business_name || t('analytics.aBusiness') })}>
                           <Pencil className="w-3 h-3" aria-hidden="true" />
                         </Link>
                       </Button>

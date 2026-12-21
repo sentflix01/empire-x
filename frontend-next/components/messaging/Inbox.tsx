@@ -28,6 +28,8 @@ import ChoiceDialog from '@/components/messaging/ChoiceDialog';
 import { token } from '@/lib/colorTokens';
 import { CHAT_LIST_REFRESH_EVENT } from '@/lib/chatEvents';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/messages';
+import '@/lib/english/partners';
 
 type Box = 'chats' | 'business' | 'requests' | 'archived';
 type Tab = Box | 'groups';

@@ -20,6 +20,8 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/feed';
+import '@/lib/english/promo';
 import PromoGuide from '@/components/promo/PromoGuide';
 import PromoVideo from '@/components/promo/PromoVideo';
 import { PROMO } from '@/lib/promoAssets';

@@ -13,6 +13,7 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/spotlight';
 import { ChevronLeft, ChevronRight, ShoppingBag, ArrowRight, Play } from 'lucide-react';
 import client from '@/lib/api/client';
 import SafeImage from '@/components/ui/SafeImage';

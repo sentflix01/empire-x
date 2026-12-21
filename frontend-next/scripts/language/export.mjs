@@ -16,6 +16,7 @@
  *   translated yet, as "Draft - please check":
  *     npm run language:export -- --drafts am=../note/am-drafts.json
  */
+import { splitEnglish } from './split.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { FRONTEND, LANGUAGE_DIR, LANGUAGES, LOCALES, STATUS, flatten, noteFor, readJson } from './shared.mjs';
@@ -97,6 +98,8 @@ export async function exportLanguage(lang, { english, usage, drafts }) {
 }
 
 async function main() {
+  const split = splitEnglish(); // the per-page English files follow en.json
+  if (split.length) console.log(`locales/en: ${split.length} file(s) updated`);
   const english = flatten(readJson(path.join(LOCALES, 'en.json')));
   const usage = keyUsage();
   // --drafts am=path/to/drafts.json (nested like locales/*.json or flat "key": "text").

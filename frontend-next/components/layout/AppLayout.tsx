@@ -11,6 +11,7 @@ import { Home, Search, MessageCircle, ShoppingBag, Bell, User, UserRound, Plus, 
 import BrandLogo from '@/components/brand/BrandLogo';
 import { useTheme } from "next-themes";
 import { useTranslation } from "react-i18next";
+import LoadingState from '@/components/ui/LoadingState';
 import { toast } from "sonner";
 import { toggleLanguage } from "@/lib/i18n";
 import { useCart } from "@/lib/CartContext";
@@ -988,9 +989,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
             : 'app-main-safe-padding px-4 py-4'}`}>
           <WorkspaceSwitcher />
           {holdContent ? (
-            <div className="flex justify-center py-20">
-              <div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-            </div>
+            <LoadingState />
           ) : (
             children
           )}

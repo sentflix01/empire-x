@@ -1,0 +1,74 @@
+{
+  "intro": {
+    "title": "1. Who these rules are for",
+    "p1": "These guidelines apply to everything on Nodbusiness: posts, comments, stories, messages, reviews, product and service listings, business profiles and business websites. They apply to everyone, in every language, together with the <a>Terms of Service</a> and the <a2>Seller Agreement</a2>. Ethiopian law applies too."
+  },
+  "safe": {
+    "title": "2. Keep people safe",
+    "l1": "No threats of violence, calls for violence, or praise for violent attacks.",
+    "l2": "No content that sexualises anyone under 18, and no contact with a child for sexual purposes. We remove it, suspend the account and report it to the authorities.",
+    "l3": "No encouraging or explaining suicide or self-harm. Talking about mental health and recovery is welcome.",
+    "p1": "If someone is in immediate danger, call your local emergency services first."
+  },
+  "respect": {
+    "title": "3. Respect people",
+    "l1": "No hate speech: no attacks on people because of their ethnicity, nationality, religion, sex, gender, disability, illness or age.",
+    "l2": "No harassment or bullying: no repeated unwanted contact, insults aimed at a person, or sexual messages nobody asked for.",
+    "l3": "No sharing someone’s private information (phone number, home address, ID documents, private photos or private messages) to expose or harm them.",
+    "l4": "No intimate images of anyone without their consent, and no photos or videos that identify a private person against their wishes.",
+    "l5": "No groups or accounts that promote hatred, terrorism or violence."
+  },
+  "honest": {
+    "title": "4. Be honest",
+    "l1": "No pretending to be another person, business or organisation, and no fake accounts.",
+    "l2": "No false information that can cause real harm, such as fake cures, fake emergencies or false claims meant to stir up violence.",
+    "l3": "Reviews must describe a real experience. Do not review your own business, buy reviews, or organise attacks with bad reviews.",
+    "l4": "You may use AI to help you write, but not to fake reviews, fake businesses or real people.",
+    "p1": "We do not remove posts just because they are controversial, unpopular or critical, including criticism of Nodbusiness."
+  },
+  "trade": {
+    "title": "5. Buy and sell fairly",
+    "l1": "Weapons, ammunition and explosives",
+    "l2": "Illegal drugs, and medicines that need a prescription or licence",
+    "l3": "Counterfeit or pirated goods, and stolen goods",
+    "l4": "Fake documents, such as IDs, certificates or licences",
+    "l5": "Protected wildlife and products made from it",
+    "l6": "Sexually explicit material",
+    "l7": "Investments, securities or financial advice that need a licence you do not have",
+    "l8": "People: no human trafficking, forced labour or sexual services",
+    "l9": "Anything else that is illegal in Ethiopia or where the buyer lives",
+    "p1": "These must never be listed or sold:",
+    "p2": "Listings must be accurate: real photos, the real price with no hidden charges, and honest stock and delivery times. No fake countdowns or fake “limited stock”, and no agreeing prices with other sellers.",
+    "p3": "<b>Nodbusiness never holds your money.</b> Pay only to the payment accounts shown on the seller’s business page. Sellers: never mark an order paid before the money arrives, and never ask a buyer to pay an account that is not on your business page."
+  },
+  "integrity": {
+    "title": "6. Keep Nodbusiness working",
+    "l1": "No spam: no mass unsolicited messages, repeated posts or fake likes, follows or views.",
+    "l2": "No scams, phishing links or harmful software.",
+    "l3": "No trying to get into other people’s accounts or our systems, and no bots or scraping without our written permission.",
+    "l4": "Apps and integrations that use Nodbusiness must follow these rules, and may use the data they get only for the purpose they told people about.",
+    "l5": "Post only photos, videos and text that you own or have permission to use."
+  },
+  "enforce": {
+    "title": "7. How we enforce these rules",
+    "l1": "Posts and messages are checked automatically when you send them. Obvious spam or rule-breaking text can be blocked before it is posted, and doubtful content is sent to our team.",
+    "l2": "Anyone can report a post, comment, message or person with the Report button. People on our team, not a machine, review every report.",
+    "l3": "Depending on how serious it is and what happened before, we may remove the content, warn you, or suspend your account. A suspended account cannot sign in.",
+    "l4": "When we act, we send you a notification that says what we did and why. If you reported something, we tell you the outcome. We never tell anyone who reported them.",
+    "l5": "We report child sexual abuse material and credible threats to life to the authorities.",
+    "l6": "Reporting people falsely to harm them also breaks these rules."
+  },
+  "appeal": {
+    "title": "8. If you think we got it wrong",
+    "p1": "You can appeal each decision once, within {{days}} days of it. If you can sign in, open <a>Privacy & Security → Account standing</a>, choose the decision and tell us why you think it was wrong; the notification about the decision links there too.",
+    "p2": "If your account is suspended, go to the <a>appeal page</a>, enter the email address of your account, and type the code we email you. You can then see the decisions about your account and appeal them without signing in.",
+    "p3": "Someone other than the person who made the decision reviews your appeal whenever our team has another reviewer (always for child-safety decisions). We aim to reply within {{reply}} days. If we got it wrong, we restore the content, lift the suspension or withdraw the warning, and we tell you the outcome either way. If you cannot use the appeal page, email <mail>{{email}}</mail> with the subject “Appeal”. This does not affect your right to go to court or to a regulator."
+  },
+  "report": {
+    "title": "9. Report a problem",
+    "p1": "Use the Report button on the post, comment, message or profile. You can also email {{email}}; for anything involving a child’s safety, put “URGENT child safety” in the subject."
+  },
+  "title": "Community Guidelines",
+  "updated": "Last updated {{date}}",
+  "other": "Other policies: <a>Service Agreement</a>"
+}

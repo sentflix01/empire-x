@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { ClipboardList, Package, ShoppingBag, Store } from 'lucide-react';
 import SafeImage from '@/components/ui/SafeImage';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/messages';
 
 export interface ContextCardData { kind: 'product' | 'order' | 'showroom' | 'quote'; id?: string; title: string; image?: string | null; url?: string; status?: string }
 

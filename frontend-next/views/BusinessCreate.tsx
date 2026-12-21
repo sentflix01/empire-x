@@ -5,6 +5,9 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { entities } from "@/lib/api/entities";
 import { useAuth } from "@/lib/AuthContext";
 import { useTranslation } from "react-i18next";
+import '@/lib/english/businessForm';
+import '@/lib/english/businessType';
+import '@/lib/english/product';
 
 import { ArrowLeft, Store } from "lucide-react";
 import { withNoSSR } from "@/components/map/DynamicMap";

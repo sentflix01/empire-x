@@ -5,6 +5,8 @@ import { useAuth } from "@/lib/AuthContext";
 import { entities } from "@/lib/api/entities";
 import { apiFetch } from "@/lib/api/client";
 import { Trans, useTranslation } from 'react-i18next';
+import '@/lib/english/showroomWizard';
+import '@/lib/english/studio';
 import { tx } from '@/lib/tx';
 
 import { ArrowLeft, Check, CheckCircle, Cloud, Eye, Layers, Loader2, PanelLeftClose, PanelLeftOpen, PenLine, RotateCcw, RotateCw, Save, X } from "lucide-react";

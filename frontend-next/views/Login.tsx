@@ -9,6 +9,7 @@ import React, { Suspense, useCallback, useEffect, useRef, useState } from "react
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/auth';
 import { Eye, EyeOff, Loader2, Mail } from "lucide-react";
 import { auth } from "@/lib/api/auth";
 import { Button } from "@/components/ui/button";

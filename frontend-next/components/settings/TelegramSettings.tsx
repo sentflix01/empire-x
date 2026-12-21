@@ -1,5 +1,7 @@
 'use client'
 import React, { useState, useEffect } from "react";
+import { Trans, useTranslation } from 'react-i18next';
+import '@/lib/english/telegram';
 import client from "@/lib/api/client";
 import { MessageCircle, ExternalLink, Unlink, Bell, BellOff, Loader2, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -21,6 +23,7 @@ interface TelegramStatus {
 }
 
 export default function TelegramSettings() {
+  const { t } = useTranslation();
   const [status, setStatus] = useState<TelegramStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [toggling, setToggling] = useState(false);
@@ -45,7 +48,7 @@ export default function TelegramSettings() {
       const { data } = await client.post("/api/telegram/link", {});
       setLinkUrl(typeof data?.url === "string" ? data.url : null);
     } catch {
-      toast.error("Could not create a Telegram link. Try again.");
+      toast.error(t('telegram.linkFailed'));
     }
     setLinking(false);
   };
@@ -56,9 +59,9 @@ export default function TelegramSettings() {
     try {
       const { data } = await client.put("/api/telegram/notifications", { enabled: !status.notifications_enabled });
       setStatus(s => (s ? { ...s, notifications_enabled: data.enabled } : s));
-      toast.success(data.enabled ? "Telegram notifications enabled!" : "Telegram notifications disabled");
+      toast.success(data.enabled ? t('telegram.enabled') : t('telegram.disabled'));
     } catch {
-      toast.error("Failed to update notification settings");
+      toast.error(t('telegram.updateFailed'));
     }
     setToggling(false);
   };
@@ -68,9 +71,9 @@ export default function TelegramSettings() {
     try {
       await client.delete("/api/telegram/disconnect");
       setStatus(s => (s ? { ...s, connected: false, notifications_enabled: false } : s));
-      toast.success("Telegram disconnected");
+      toast.success(t('telegram.disconnected'));
     } catch {
-      toast.error("Failed to disconnect Telegram");
+      toast.error(t('telegram.disconnectFailed'));
     }
     setDisconnecting(false);
   };
@@ -80,7 +83,7 @@ export default function TelegramSettings() {
   if (loading) return (
     <div className="flex items-center gap-2 py-4">
       <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
-      <span className="text-sm text-muted-foreground">Loading Telegram settings...</span>
+      <span className="text-sm text-muted-foreground">{t('telegram.loading')}</span>
     </div>
   );
 
@@ -92,11 +95,11 @@ export default function TelegramSettings() {
           <MessageCircle className="w-5 h-5 text-white" />
         </div>
         <div>
-          <h3 className="font-semibold">Telegram Notifications</h3>
-          <p className="text-xs text-muted-foreground">Get order & message alerts on Telegram</p>
+          <h3 className="font-semibold">{t('telegram.title')}</h3>
+          <p className="text-xs text-muted-foreground">{t('telegram.subtitle')}</p>
         </div>
         <div className={`ml-auto px-2.5 py-1 rounded-full text-xs font-medium ${status?.connected ? "bg-success-subtle text-success" : "bg-secondary text-muted-foreground"}`}>
-          {status?.connected ? "Connected" : "Not connected"}
+          {status?.connected ? t('telegram.connected') : t('telegram.notConnected')}
         </div>
       </div>
 
@@ -105,19 +108,19 @@ export default function TelegramSettings() {
         <div className="space-y-3">
           {status?.needs_relink && (
             <p className="text-sm text-muted-foreground" role="status">
-              Your earlier Telegram connection needs to be confirmed. Connect again with the link below to keep getting alerts.
+              {t('telegram.relink')}
             </p>
           )}
           {connectUrl ? (
             <>
               <div className="bg-secondary/40 rounded-xl p-4 space-y-2">
-                <p className="text-sm font-medium">How to connect:</p>
+                <p className="text-sm font-medium">{t('telegram.how')}</p>
                 <ol className="text-sm text-muted-foreground space-y-1 list-decimal list-inside">
-                  <li>Click <strong>Open Telegram Bot</strong> below</li>
-                  <li>Press <strong>Start</strong> in the Telegram chat</li>
-                  <li>Come back here and refresh</li>
+                  <li><Trans i18nKey="telegram.step1" components={{ b: <strong /> }} /></li>
+                  <li><Trans i18nKey="telegram.step2" components={{ b: <strong /> }} /></li>
+                  <li>{t('telegram.step3')}</li>
                 </ol>
-                <p className="text-xs text-muted-foreground">The link works once and expires in 15 minutes.</p>
+                <p className="text-xs text-muted-foreground">{t('telegram.expires')}</p>
               </div>
               <div className="flex gap-2">
                 <a
@@ -127,11 +130,11 @@ export default function TelegramSettings() {
                   className="flex-1"
                 >
                   <Button className="w-full rounded-full bg-[#2CA5E0] hover:bg-[#1A94D2] text-white">
-                    <ExternalLink className="w-4 h-4 mr-2" /> Open Telegram Bot
+                    <ExternalLink className="w-4 h-4 mr-2" /> {t('telegram.open')}
                   </Button>
                 </a>
                 <Button variant="outline" className="rounded-full" onClick={loadStatus}>
-                  Refresh
+                  {t('telegram.refresh')}
                 </Button>
               </div>
             </>
@@ -142,11 +145,11 @@ export default function TelegramSettings() {
               disabled={linking}
             >
               {linking ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <MessageCircle className="w-4 h-4 mr-2" />}
-              Connect Telegram
+              {t('telegram.connect')}
             </Button>
           ) : (
             <p className="text-sm text-muted-foreground" role="status">
-              Connecting Telegram is not available yet. We will let you know when it is.
+              {t('telegram.unavailable')}
             </p>
           )}
         </div>
@@ -161,11 +164,15 @@ export default function TelegramSettings() {
                 <BellOff className="w-4 h-4 text-muted-foreground" />
               )}
               <div>
-                <p className="text-sm font-medium">Receive Notifications</p>
-                <p className="text-xs text-muted-foreground">Orders, messages, task bids</p>
+                <p className="text-sm font-medium">{t('telegram.receive')}</p>
+                <p className="text-xs text-muted-foreground">{t('telegram.receiveHelp')}</p>
               </div>
             </div>
             <button
+              type="button"
+              role="switch"
+              aria-checked={status.notifications_enabled}
+              aria-label={t('telegram.receive')}
               onClick={handleToggle}
               disabled={toggling}
               className={`w-12 h-6 rounded-full transition-colors relative ${status.notifications_enabled ? "bg-primary" : "bg-secondary"}`}
@@ -176,7 +183,7 @@ export default function TelegramSettings() {
 
           <div className="flex items-center gap-1.5 text-xs text-success bg-success-subtle rounded-xl px-3 py-2">
             <Check className="w-3.5 h-3.5" />
-            {status.bot_username ? `Connected to @${status.bot_username}.` : 'Connected.'} Type /stop in Telegram to disable anytime.
+            {status.bot_username ? t('telegram.connectedTo', { bot: status.bot_username }) : t('telegram.connectedStop')}
           </div>
 
           <button
@@ -185,7 +192,7 @@ export default function TelegramSettings() {
             className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-destructive transition-colors"
           >
             <Unlink className="w-3.5 h-3.5" />
-            {disconnecting ? "Disconnecting..." : "Disconnect Telegram"}
+            {disconnecting ? t('telegram.disconnecting') : t('telegram.disconnect')}
           </button>
         </div>
       )}

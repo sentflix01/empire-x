@@ -14,6 +14,7 @@ import { apiErrorMessage } from '@/lib/apiErrorMessage';
 import PeoplePicker, { type Person } from '@/components/messaging/PeoplePicker';
 import { token } from '@/lib/colorTokens';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/messages';
 import { useDialogFocus } from '@/hooks/useDialogFocus';
 
 export const MAX_GROUP_MEMBERS = 256;

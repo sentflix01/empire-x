@@ -22,6 +22,7 @@ import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { BedDouble, Car, Check, Construction as Machine, Loader2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/rooms';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';

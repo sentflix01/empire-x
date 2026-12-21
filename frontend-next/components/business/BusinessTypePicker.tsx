@@ -5,6 +5,7 @@ import {
   Search, Check, ChevronRight, X, type LucideIcon,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/businessType';
 import { Input } from '@/components/ui/input';
 import SubcategoryChips from '@/components/business/SubcategoryChips';
 import { TEXT_LIMITS } from '@/lib/textLimits';

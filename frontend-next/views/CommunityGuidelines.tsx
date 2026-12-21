@@ -15,6 +15,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { Trans, useTranslation } from 'react-i18next';
+import '@/lib/english/guidelines';
 import { BookOpen } from 'lucide-react';
 import { APPEAL_REPLY_DAYS, APPEAL_WINDOW_DAYS, CONTACT_EMAIL, LEGAL_ADDRESS, LEGAL_NAME, POLICY_DATES, mailto } from '@/lib/legalIdentity';
 

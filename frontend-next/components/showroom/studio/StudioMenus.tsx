@@ -7,6 +7,7 @@ import { contrastRatio } from '@/lib/contrast';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Switch } from '@/components/ui/switch';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/studio';
 import { FONT_OPTIONS, siteFontFamily } from '@/lib/siteFonts';
 
 export { FONT_OPTIONS } from '@/lib/siteFonts';

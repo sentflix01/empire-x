@@ -7,6 +7,9 @@ import { Bookmark, ShoppingBag, FileText, Bell, Trash2 } from "lucide-react";
 import BrandLogo from '@/components/brand/BrandLogo';
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
+import '@/lib/english/bookmarks';
+import EmptyState from '@/components/ui/EmptyState';
+import LoadingState from '@/components/ui/LoadingState';
 import ErrorState from "@/components/ui/ErrorState";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import BookmarkButton from "@/components/ui/BookmarkButton";
@@ -103,13 +106,9 @@ function Bookmarks() {
         {/* Price Alerts tab */}
         {tab === "alerts" && (
           alertsLoading ? (
-            <div className="flex justify-center py-12"><div className="w-8 h-8 border-3 border-primary/30 border-t-primary rounded-full animate-spin"/></div>
+            <LoadingState />
           ) : alerts.length === 0 ? (
-            <div className="text-center py-16">
-              <Bell className="w-12 h-12 text-muted-foreground/20 mx-auto mb-3"/>
-              <p className="font-semibold">{t('bookmarks.noPriceAlerts')}</p>
-              <p className="text-sm text-muted-foreground mt-1">{t('bookmarks.noPriceAlertsSubtitle')}</p>
-            </div>
+            <EmptyState icon={Bell} title={t('bookmarks.noPriceAlerts')} message={t('bookmarks.noPriceAlertsSubtitle')} />
           ) : (
             <div className="space-y-3">
               {alerts.map(a => {
@@ -159,17 +158,14 @@ function Bookmarks() {
         {/* Bookmarks tabs */}
         {tab !== "alerts" && (
           isHydrating ? (
-            <div className="flex justify-center py-12"><div className="w-8 h-8 border-3 border-primary/30 border-t-primary rounded-full animate-spin"/></div>
+            <LoadingState />
           ) : (storeError || (!user && authChecked)) && filtered.length === 0 ? (
             <ErrorState
-              message={!user ? 'Sign in to see your bookmarks' : (storeError || 'Could not load your bookmarks')}
+              message={!user ? t('bookmarks.signIn') : (storeError || t('bookmarks.loadFailed'))}
               onRetry={!user ? () => { window.location.href = '/login?return=/bookmarks'; } : () => hydrate()}
             />
           ) : filtered.length === 0 ? (
-            <div className="text-center py-16">
-              <Bookmark className="w-12 h-12 text-muted-foreground/20 mx-auto mb-3"/>
-              <p className="text-muted-foreground">{t('bookmarks.noBookmarks')}</p>
-            </div>
+            <EmptyState icon={Bookmark} title={t('bookmarks.noBookmarks')} />
           ) : (
             <div className="space-y-3">
               {filtered.map(savedItem => {

@@ -8,6 +8,7 @@ import client from '@/lib/api/client';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
 import { themeTextStyle, fillForWhiteText } from '@/lib/contrast';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/site';
 import { tx } from '@/lib/tx';
 
 interface Spot { lat: number; lng: number; label?: string | null; updated_at: string }

@@ -5,6 +5,7 @@ import { uploadFile } from '@/lib/uploadFile';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
 import SafeImage from '@/components/ui/SafeImage';
 import { Trans, useTranslation } from 'react-i18next';
+import '@/lib/english/studio';
 import { isSamplePhoto } from '@/lib/samplePhotos';
 import { samplePhotoCredit } from '@/lib/samplePhotoCredit';
 import { photoFileProblem } from '@/lib/inlinePhotos';

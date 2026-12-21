@@ -3949,6 +3949,24 @@ items in the open list until confirmed.
   3. and 4. are additive.
 - **Owner steps:** run `migrate125` with the other pending migrations before the backend deploy.
 
+### 2026-12-21 — English split per page; shared page states (audit Medium batch 27: NB-333, NB-098, NB-341)
+
+- **Status:** Proposed (owner to confirm).
+- **Context:** all 270 KB of English text was in the first download of every page.
+- **Decision:**
+  1. `locales/en.json` stays the only file people edit. A script splits it into a small core and one file per group;
+     each source file imports the groups it uses, so the bundler ships them with that screen.
+  2. The import is synchronous. Server and browser start with the same words: no loading state, no hydration mismatch.
+  3. A missing import is caught by a test, and in the browser by fetching the full file once.
+  4. Page states: `PageSkeleton`/`LoadingState`, `EmptyState`, `ErrorState`.
+- **Result:** first-load script, compressed: /login 371 to 313 KB, /marketplace 428 to 372, /feed 423 to 366,
+  /landing 382 to 326 (local production build).
+- **Rejected:** an i18next backend that fetches groups on demand (extra requests, text appearing late, and server
+  rendering would need the words anyway); splitting by route by hand (drifts); hand-editing 60 small files (the
+  translation workbooks and tests read one file).
+- **How to reverse:** in `lib/i18n.ts` pass `en.json` as the English resource again; the imports then do no harm.
+- **Owner decision needed:** TD-036, the two privacy switches that do nothing. Recommended: hide them until they work.
+
 ### 2026-12-21 — One dialog behaviour, a 12px floor, and no new hard-coded English (audit Medium batch 26: NB-332, NB-338, NB-327)
 
 - **Status:** Proposed (owner to confirm).

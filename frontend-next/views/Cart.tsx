@@ -9,6 +9,8 @@ import { useAuth } from "@/lib/AuthContext";
 import PurchaseModal from "@/components/checkout/PurchaseModal";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
+import EmptyState from '@/components/ui/EmptyState';
+import '@/lib/english/cart';
 import { useFeatureFlag } from "@/lib/useFeatureFlag";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
@@ -71,16 +73,13 @@ function Cart() {
         ) : loadError && items.length === 0 ? (
           <ErrorState message={t('cart.loadFailed')} onRetry={() => { void refetch?.(); }} retryLabel={t('common.retry')} />
         ) : items.length === 0 ? (
-          <div className="text-center py-20 bg-card rounded-2xl border border-border/50">
-            <ShoppingBag className="w-16 h-16 text-muted-foreground/20 mx-auto mb-4" />
-            <h3 className="font-display text-xl font-bold mb-2">{t('cart.empty')}</h3>
-            <p className="text-sm text-muted-foreground mb-6">{t('cart.emptySubtitle')}</p>
+          <EmptyState card icon={ShoppingBag} title={t('cart.empty')} message={t('cart.emptySubtitle')}>
             <Link href="/marketplace">
               <Button className="rounded-full bg-primary hover:bg-primary-hover">
                 {t('cart.browseMarketplace')} <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
             </Link>
-          </div>
+          </EmptyState>
         ) : (
           <div className="space-y-3">
             {/* Cart items, grouped by shop: each shop is paid directly, so a shop's

@@ -1,5 +1,15 @@
 # Project Brain Changelog
 
+## 2026-12-21 — Lighter pages, translatable settings, shared page states (audit Medium batch 27)
+
+- Pages download only the English they show: about 190 KB less script per page before compression, 47 to 58 KB less
+  compressed (11 to 16%), measured on six pages. Tests check the split files and the imports (NB-333).
+- Privacy & Security, Telegram settings, business analytics, the share button and the last storefront texts come from
+  the language files, with Amharic drafts to approve (NB-098).
+- Loading, empty and failed screens use shared components; feed, marketplace, orders, messages, websites and
+  notifications have loading shapes in their own layout (NB-341).
+- Found: two switches on Privacy & Security are not connected to anything (TD-036, owner decision).
+
 ## 2026-12-21 — Real dialogs, readable text, translatable pages (audit Medium batch 26)
 
 - The phone menu, quick profile view, business QR code, admin verification form and website full preview are named

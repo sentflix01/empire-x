@@ -11,6 +11,7 @@ import Link from 'next/link';
 import { AlertTriangle, ExternalLink, Loader2, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { Trans, useTranslation } from 'react-i18next';
+import '@/lib/english/studio';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import client from '@/lib/api/client';
 import { topicById, type RiskyHit, type TopicId } from '@/lib/contentRules';

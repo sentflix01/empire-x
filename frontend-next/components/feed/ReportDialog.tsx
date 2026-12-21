@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/report';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { REPORT_REASONS, report, type ReportTargetType } from '@/lib/socialApi';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';

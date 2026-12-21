@@ -1,6 +1,10 @@
 'use client'
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
+import LoadingState from '@/components/ui/LoadingState';
+import '@/lib/english/businessFeed';
+import '@/lib/english/landing';
+import '@/lib/english/profile';
 import React, { useState, useEffect, useCallback } from "react";
 import { entities, type Business, type Order, type Product, type Showroom, type UserProfile } from "@/lib/api/entities";
 import type { AuthUser } from "@/lib/AuthContext";
@@ -106,7 +110,7 @@ export default function BusinessProfile({ profile, business, user, isOwner }: Bu
     setPurchaseItem(site ? item : { ...item, product_type: "product" });
   };
 
-  if (loading) return <div className="flex justify-center py-12"><div className="w-6 h-6 border-2 border-primary/30 border-t-primary rounded-full animate-spin" /></div>;
+  if (loading) return <LoadingState />;
 
   return (
     <div data-page-guide="profile-business-tab" className="space-y-0">

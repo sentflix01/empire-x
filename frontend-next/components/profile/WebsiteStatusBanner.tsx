@@ -2,6 +2,8 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/website';
+import '@/lib/english/websiteStatus';
 import { AlertTriangle, EyeOff, Globe } from 'lucide-react';
 import client from '@/lib/api/client';
 import { entities } from '@/lib/api/entities';

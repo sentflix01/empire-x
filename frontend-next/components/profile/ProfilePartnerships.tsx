@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Store, Handshake, ShoppingBag, Clock, Copy, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/partners';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
 import { promptText } from '@/lib/confirmAction';
 

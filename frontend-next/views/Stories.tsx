@@ -7,6 +7,7 @@ import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import { uploadFile } from '@/lib/uploadFile';
 import { X, Plus, Clock, Heart, MessageCircle, Send, Pause, Play } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/stories';
 import { useDialogFocus } from '@/hooks/useDialogFocus';
 import SafeImage from '@/components/ui/SafeImage';
 import { resolveMediaUrl } from '@/lib/media';

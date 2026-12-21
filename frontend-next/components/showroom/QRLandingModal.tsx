@@ -12,6 +12,7 @@ import SafeImage from '@/components/ui/SafeImage';
  */
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/site';
 import Link from 'next/link';
 import { Store, UserCheck, UserPlus } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';

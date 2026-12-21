@@ -14,6 +14,9 @@ import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
+import LoadingState from '@/components/ui/LoadingState';
+import '@/lib/english/deliveries';
+import '@/lib/english/track';
 import { Copy, Loader2, PackageSearch, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -90,7 +93,7 @@ export default function BusinessDeliveries() {
 
   if (!on) return <p className="max-w-xl mx-auto py-12 text-center text-sm text-muted-foreground">{t('deliveries.unavailable')}</p>;
   if (bizLoadFailed) return <ErrorState message={t('ownerPages.businessesFailed')} onRetry={() => { setBizLoadFailed(false); setBusinesses(null); setBizAttempt((n) => n + 1); }} retryLabel={t('common.retry')} />;
-  if (businesses === null) return <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-primary" aria-label={t('common.loading')} /></div>;
+  if (businesses === null) return <LoadingState />;
   if (!businesses.length) {
     return (
       <div className="max-w-xl mx-auto text-center space-y-3 py-12">

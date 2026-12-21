@@ -8,6 +8,7 @@ import client from "@/lib/api/client";
 import { streamAiChat, StreamFailedError } from "@/lib/ai/streamChat";
 import { offlineAnswer } from "@/lib/aiOffline";
 import { useTranslation } from "react-i18next";
+import '@/lib/english/ai';
 import { useAuth } from "@/lib/AuthContext";
 import { usePathname } from "next/navigation";
 import { BRAND } from '@/lib/brandAssets';

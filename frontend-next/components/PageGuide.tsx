@@ -3,10 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/tours';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { fetchFeatureFlag } from '@/lib/useFeatureFlag';
-import en from '@/locales/en.json';
+import type tours from '@/locales/en/tours.json';
 
 type GuideStep = { target: string; title: string; description: string };
 
@@ -86,7 +87,7 @@ function getTourId(pathname: string): string {
 // Tour text lives in locales/<lang>.json under tours.* (translated through the
 // language/ workbooks like the rest of the app).
 
-type StepKey = keyof typeof en.tours.steps;
+type StepKey = keyof typeof tours.steps;
 type Translate = (key: string) => string;
 
 // ── buildSteps: all routes ─────────────────────────────────────────────────

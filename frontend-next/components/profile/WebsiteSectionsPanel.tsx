@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { ExternalLink, Loader2, Save, Undo2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/profile';
+import '@/lib/english/website';
 import { entities } from '@/lib/api/entities';
 import { useAuth } from '@/lib/AuthContext';
 import BuilderForm from '@/components/showroom/BuilderForm';

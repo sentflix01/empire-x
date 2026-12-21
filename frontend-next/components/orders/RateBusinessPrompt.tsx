@@ -9,6 +9,7 @@
  */
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/reviews';
 import { toast } from 'sonner';
 import { StarRating } from '@/components/ui/Stars';
 import { Button } from '@/components/ui/button';

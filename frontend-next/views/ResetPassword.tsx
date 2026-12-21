@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Lock, Loader2, AlertTriangle } from "lucide-react";
 import AuthLayout from "@/components/AuthLayout";
 import { useTranslation } from "react-i18next";
+import '@/lib/english/auth';
 import ErrorBoundary from '@/components/ErrorBoundary';
 
 function ResetPassword() {

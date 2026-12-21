@@ -2,10 +2,12 @@
 import React, { useState, useEffect } from "react";
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
+import PageSkeleton from '@/components/ui/PageSkeleton';
+import EmptyState from '@/components/ui/EmptyState';
 import client from "@/lib/api/client";
 import { useAuth } from "@/lib/AuthContext";
 
-import { Hash, ArrowLeft, Loader2 } from "lucide-react";
+import { Hash, ArrowLeft } from "lucide-react";
 import PostCard from "@/components/feed/PostCard";
 import ErrorBoundary from '@/components/ErrorBoundary';
 
@@ -41,17 +43,10 @@ function HashtagFeed() {
         </div>
 
         {loading ? (
-          <div className="flex justify-center py-16">
-            <Loader2 className="w-8 h-8 animate-spin text-primary" />
-          </div>
+          <PageSkeleton kind="feed" bare />
         ) : posts.length === 0 ? (
-          <div className="text-center py-16">
-            <Hash className="w-12 h-12 text-muted-foreground/20 mx-auto mb-3" />
-            <h3 className="font-display text-lg font-bold">No posts yet</h3>
-            <p className="text-sm text-muted-foreground mt-1">
-              Be the first to use <span className="text-primary font-medium">#{name}</span>
-            </p>
-          </div>
+          <EmptyState icon={Hash} title="No posts yet"
+            message={<>Be the first to use <span className="text-primary font-medium">#{name}</span></>} />
         ) : (
           <div data-page-guide="hashtag-posts" className="space-y-3">
             {posts.map(p => (

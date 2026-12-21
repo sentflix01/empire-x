@@ -8,6 +8,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Camera, CameraOff, Flashlight, ImageUp, Keyboard, Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/orders';
+import '@/lib/english/scanner';
 
 type Detector = { detect: (source: CanvasImageSource | Blob | ImageBitmap) => Promise<Array<{ rawValue: string }>> };
 const FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'qr_code', 'code_128', 'itf'];

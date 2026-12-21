@@ -8,6 +8,8 @@
  */
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import EmptyState from '@/components/ui/EmptyState';
+import '@/lib/english/appeals';
 import { format } from 'date-fns';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -94,10 +96,7 @@ export default function DecisionList({ decisions, onAppeal }: { decisions: MyDec
   const { t } = useTranslation();
   if (!decisions.length) {
     return (
-      <div className="text-center py-10">
-        <CheckCircle2 className="w-8 h-8 text-success mx-auto mb-2" aria-hidden />
-        <p className="text-sm font-medium">{t('appeals.none')}</p>
-      </div>
+      <EmptyState icon={CheckCircle2} title={t('appeals.none')} />
     );
   }
   return (

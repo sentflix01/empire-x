@@ -15,6 +15,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { fromNow } from "@/lib/date";
 import { useTranslation } from 'react-i18next';
+import PageSkeleton from '@/components/ui/PageSkeleton';
+import ErrorState from '@/components/ui/ErrorState';
+import EmptyState from '@/components/ui/EmptyState';
+import LoadingState from '@/components/ui/LoadingState';
+import '@/lib/english/checkout';
+import '@/lib/english/orderStatus';
+import '@/lib/english/orders';
 import { generateInvoice } from "@/lib/generateInvoice";
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
@@ -123,9 +130,7 @@ function DeliveryTimeline({ orderId, isSeller }: { orderId: string; isSeller: bo
   };
 
   if (loading) return (
-    <div className="flex justify-center py-4">
-      <Loader2 className="w-4 h-4 animate-spin text-primary" />
-    </div>
+    <LoadingState className="py-4" />
   );
 
   const latestStatus = updates[updates.length - 1]?.status;
@@ -548,19 +553,11 @@ function Orders() {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-12">
-          <div className="w-8 h-8 border-3 border-primary/30 border-t-primary rounded-full animate-spin" />
-        </div>
+        <PageSkeleton kind="list" bare />
       ) : loadError ? (
-        <div className="text-center py-12 rounded-2xl border border-destructive/20 bg-destructive/5">
-          <p className="text-sm text-destructive font-medium">{loadError}</p>
-          <button onClick={() => user && loadOrders(user, tab)} className="mt-3 text-xs text-primary hover:underline font-medium">{t('common.retry')}</button>
-        </div>
+        <ErrorState message={loadError} onRetry={() => { if (user) void loadOrders(user, tab); }} retryLabel={t('common.retry')} />
       ) : orders.length === 0 ? (
-        <div className="text-center py-16">
-          <ShoppingBag className="w-12 h-12 text-muted-foreground/20 mx-auto mb-3" />
-          <p className="text-muted-foreground text-sm">{isSelling ? t('orders.noSales') : t('orders.noPurchases')}</p>
-        </div>
+        <EmptyState icon={ShoppingBag} title={isSelling ? t('orders.noSales') : t('orders.noPurchases')} />
       ) : (
         <div data-page-guide="orders-list" className="space-y-3">
           {orders.map(order => {

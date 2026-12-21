@@ -32,6 +32,8 @@ import ErrorBoundary from '@/components/ErrorBoundary';
 import SignInRequired, { isSignInRequired } from '@/components/auth/SignInRequired';
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
+import LoadingState from '@/components/ui/LoadingState';
+import '@/lib/english/site';
 import { tx } from "@/lib/tx";
 import { apiErrorMessage } from "@/lib/apiErrorMessage";
 import { fillForWhiteText } from '@/lib/contrast';
@@ -316,7 +318,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
     }
   }, [showroom?.owner_id, siteBusinessId, nextProductCursor, productsLoadingMore, productSearch, productCategory]);
 
-  if (loading) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-3 border-primary/30 border-t-primary rounded-full animate-spin" /></div>;
+  if (loading) return <LoadingState />;
   if (takenDown) return <TakenDownNotice down={takenDown} />;
   if (!showroom && signInRequired) return <SignInRequired />;
   if (!showroom) return <UnavailableNotice title={t('site.view.notFound')} message={t('site.view.notFoundBody')} />;
@@ -332,7 +334,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
   const showWhatsappFloat = hero.whatsappButton !== false && Boolean(whatsappNumber);
 
   if (showroom.status !== "published" && !(authResolved && isOwner)) {
-    if (!authResolved) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-3 border-primary/30 border-t-primary rounded-full animate-spin" /></div>;
+    if (!authResolved) return <LoadingState />;
     return <UnavailableNotice title={t('site.view.unavailable')} message={t('site.view.unavailableBody')} />;
   }
 
@@ -386,7 +388,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
         {!sections.some(sec => sec?.type === "hero" || sec?.type === "banner") && <h1 className="sr-only">{showroom.title}</h1>}
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <button type="button" onClick={handleGoBack} className="tap-target flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
-            <ArrowLeft className="w-4 h-4" /> Go back
+            <ArrowLeft className="w-4 h-4" /> {t('site.view.goBack')}
           </button>
           <div className="flex items-center gap-2">
             {!user && <TryDemoButton className="inline-flex h-8 items-center justify-center gap-1.5 rounded-full border border-border px-3 text-xs font-semibold text-foreground transition hover:bg-secondary disabled:cursor-wait disabled:opacity-70" />}
@@ -405,12 +407,12 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
               <>
                 <Badge variant="outline">{showroom.status === 'archived' ? 'unpublished' : showroom.status}</Badge>
                 <Button size="sm" variant="outline" className="rounded-full h-8" onClick={() => setShowQr(v => !v)}>
-                  <QrCode className="w-3 h-3 mr-1" /> QR Code
+                  <QrCode className="w-3 h-3 mr-1" /> {t('site.view.qrCode')}
                 </Button>
                 {showroom.status === "published" && (
                   <Link href={`/profile/${showroom.owner_id}?view=business`}>
                     <Button size="sm" className="rounded-full h-8 bg-primary text-white hover:bg-primary-hover">
-                      <Check className="w-3 h-3 mr-1" /> Finish
+                      <Check className="w-3 h-3 mr-1" /> {t('site.view.finish')}
                     </Button>
                   </Link>
                 )}
@@ -433,7 +435,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
           <div className="bg-card rounded-2xl border border-border/50 p-6 mb-4 flex flex-col items-center gap-3">
             <h3 className="font-semibold text-sm">{t('site.view.qr')}</h3>
             <QRCodeSVG value={showroomUrl} size={180} level="H" includeMargin />
-            <p className="text-xs text-muted-foreground text-center">Scan to visit {showroom.title}</p>
+            <p className="text-xs text-muted-foreground text-center">{t('site.view.scan', { name: showroom.title })}</p>
           </div>
         )}
 

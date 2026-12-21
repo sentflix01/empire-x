@@ -10,6 +10,7 @@
 import React, { useRef, useState } from 'react';
 import { Type } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/studio';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 export interface WordsEntry {

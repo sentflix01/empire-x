@@ -11,6 +11,10 @@ import { useParams, useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 import { Trans, useTranslation } from 'react-i18next';
+import '@/lib/english/checkout';
+import '@/lib/english/messages';
+import '@/lib/english/mfa';
+import '@/lib/english/partners';
 import { tx } from '@/lib/tx';
 import {
   UserCircle, BellOff, Bell, Archive, ArchiveRestore, ShieldOff, Flag, Trash2, LogOut, Users, Radio,

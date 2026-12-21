@@ -14,6 +14,9 @@ import SafeImage from '@/components/ui/SafeImage';
  */
 import React, { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import LoadingState from '@/components/ui/LoadingState';
+import '@/lib/english/profile';
+import '@/lib/english/spotlight';
 import Link from 'next/link';
 import { createPortal } from "react-dom";
 import { entities } from "@/lib/api/entities";
@@ -166,9 +169,7 @@ function PersonalProfileEmbed({ profile }: any) {
       <div>
         <h3 className="font-semibold text-sm mb-3 px-1">{t('profile.tab.posts')}</h3>
         {loadingPosts ? (
-          <div className="flex justify-center py-8">
-            <div className="w-6 h-6 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-          </div>
+          <LoadingState className="py-8" />
         ) : posts.length === 0 ? (
           <div className="bg-card rounded-2xl border border-border/50 p-8 text-center text-sm text-muted-foreground">
             {t('profile.noPosts')}

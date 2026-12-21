@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import client from '@/lib/api/client';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/messages';
 
 const MAX = 20;
 

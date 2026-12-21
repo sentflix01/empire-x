@@ -5,6 +5,7 @@ import { FieldMapping } from '../../types/externalApi';
 import { computePreview } from '../../lib/externalMappingPreview';
 import { apiFetch } from '@/lib/api/client';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/studio';
 import { tx } from '@/lib/tx';
 
 export interface FieldDef {

@@ -12,6 +12,8 @@ import Link from 'next/link';
 import { CheckCircle2, Clock, Loader2, MapPin, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { Trans, useTranslation } from 'react-i18next';
+import '@/lib/english/checkout';
+import '@/lib/english/orderStatus';
 import client, { apiFetch } from '@/lib/api/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';

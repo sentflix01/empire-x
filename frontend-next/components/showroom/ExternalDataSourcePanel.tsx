@@ -3,6 +3,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { ExternalDataSource } from '../../types/externalApi';
 import { apiFetch } from '@/lib/api/client';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/studio';
 import { tx } from '@/lib/tx';
 
 interface Props {

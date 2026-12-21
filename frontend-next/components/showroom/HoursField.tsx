@@ -2,6 +2,7 @@
 import React from 'react';
 import { Switch } from '@/components/ui/switch';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/studio';
 import { DEFAULT_WEEK, readOpeningHours, type DayHours } from '@/lib/openingHours';
 
 /** Studio's weekly hours picker: a switch per day and two time boxes. */

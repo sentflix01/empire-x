@@ -8,6 +8,7 @@
  * A photo field is either the section's own (heroImage, aboutImage …) or a
  * photo of one entry in a list (an item's photo, a gallery picture …).
  */
+import '@/lib/english/studio';
 import { getSectionType } from '@/lib/builderSections';
 import { resolveMediaUrl } from '@/lib/media';
 

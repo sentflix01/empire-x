@@ -16,6 +16,8 @@ import {
   Megaphone, Eye, X,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import PageSkeleton from '@/components/ui/PageSkeleton';
+import '@/lib/english/feed';
 import ErrorBoundary from "@/components/ErrorBoundary";
 import FeedPromoBanner from "@/components/feed/FeedPromoBanner";
 import BusinessShowroomFeed from "@/components/feed/BusinessShowroomFeed";
@@ -312,9 +314,7 @@ function Home() {
           {feedMode === "personal" && (
             <>
               {loading ? (
-                <div className="flex justify-center py-12">
-                  <Loader2 className="w-8 h-8 animate-spin" style={{ color: accentTokens.primary }} />
-                </div>
+                <PageSkeleton kind="feed" bare />
               ) : feedError ? (
                 <div className="text-center py-12 rounded-2xl border border-destructive/20 bg-destructive/5">
                   <p className="text-sm text-destructive font-medium">{feedError}</p>

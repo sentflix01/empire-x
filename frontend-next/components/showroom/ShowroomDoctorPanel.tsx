@@ -8,6 +8,7 @@
 import React, { useState } from 'react';
 import { apiFetch } from '@/lib/api/client';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/studio';
 import { Loader2, Stethoscope, AlertTriangle, CheckCircle2, ExternalLink, Sparkles } from 'lucide-react';
 
 interface Finding { id: string; severity: 'critical'|'high'|'medium'|'low'; area: string; message: string;
@@ -142,13 +143,13 @@ export default function ShowroomDoctorPanel({ showroomId }: { showroomId: string
                     {f.fix?.type === 'add_sections' && (
                       <a href={`/showroom/create?edit=${showroomId}&add=${(f.fix.sections || []).join(',')}`}
                         className="shrink-0 inline-flex items-center gap-1 font-semibold underline underline-offset-2">
-                        Fix <ExternalLink className="w-3 h-3" />
+                        {t('studio.doctor.fix')} <ExternalLink className="w-3 h-3" />
                       </a>
                     )}
                     {f.fix?.type === 'recheck_source' && (
                       <button onClick={() => recheckSource(f.fix!.sectionKey!)} disabled={rechecking === f.fix!.sectionKey}
                         className="shrink-0 inline-flex items-center gap-1 font-semibold underline underline-offset-2 disabled:opacity-50">
-                        {rechecking === f.fix!.sectionKey ? <Loader2 className="w-3 h-3 animate-spin" /> : null} Re-check
+                        {rechecking === f.fix!.sectionKey ? <Loader2 className="w-3 h-3 animate-spin" /> : null} {t('studio.doctor.recheck')}
                       </button>
                     )}
                   </div>
@@ -158,7 +159,7 @@ export default function ShowroomDoctorPanel({ showroomId }: { showroomId: string
               {hasSectionFix && (
                 <a href={`/showroom/create?edit=${showroomId}`}
                   className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl bg-primary text-white hover:opacity-90">
-                  <ExternalLink className="w-3.5 h-3.5" /> Open in builder to apply fixes
+                  <ExternalLink className="w-3.5 h-3.5" /> {t('studio.doctor.openBuilder')}
                 </a>
               )}
             </>

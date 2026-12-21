@@ -8,6 +8,7 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import React, { Suspense, useState, useEffect, useRef } from "react";
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/onboarding';
 import { entities } from "@/lib/api/entities";
 import client from "@/lib/api/client";
 import { useAuth } from "@/lib/AuthContext";

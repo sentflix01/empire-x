@@ -91,6 +91,9 @@ export const AREAS = {
   ownerPages: 'Business owner pages (shared words)',
   classes: 'Owner: classes and courses',
   toursOwner: 'Owner: tours and departures',
+  privacyPage: 'Settings: Privacy & Security',
+  telegram: 'Settings: Telegram notifications',
+  analytics: 'Owner: business analytics',
   deliveries: 'Owner: deliveries and tracking numbers',
 };
 

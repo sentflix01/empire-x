@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { entities } from '@/lib/api/entities';
 import { useAuth } from '@/lib/AuthContext';
 import { Trans, useTranslation } from 'react-i18next';
+import '@/lib/english/studio';
 
 interface OwnProduct { id: string; title: string; price?: number | string; currency?: string; status?: string }
 

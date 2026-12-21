@@ -1,0 +1,22 @@
+{
+  "step": {
+    "booked": "Booked",
+    "picked_up": "Picked up",
+    "on_the_way": "On the way",
+    "delivered": "Delivered"
+  },
+  "number": "Tracking number",
+  "hint": "The 10-letter number the business gave you.",
+  "button": "Track",
+  "wrong": "A tracking number has 10 letters and numbers, never O, 0, I or 1.",
+  "notANumber": "This is not a tracking number. Check it and try again.",
+  "lookupFailed": "Could not look up the delivery.",
+  "title": "Track a delivery",
+  "looking": "Looking up {{ref}}…",
+  "numberIs": "Number <b>{{ref}}</b>",
+  "done": "(done)",
+  "notYet": "(not yet)",
+  "callName": "Call {{name}}",
+  "call": "Call the business",
+  "byHand": "The business updates this page by hand. For an exact time, call them."
+}

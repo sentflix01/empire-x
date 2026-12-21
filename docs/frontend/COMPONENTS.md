@@ -150,6 +150,9 @@ Before marking a component done:
       `ui/DialogPanel` where the panel is drawn by hand (it adds the role, the name, the focus trap, the return of
       focus and Escape); `useDialogFocus` alone only when the panel must be an animated element. `test/a11y/uiFloors.test.ts`
       fails when a `fixed inset-0` layer is none of these (audit NB-332)
+- [ ] A screen that loads data shows one of the shared states (audit NB-341): `ui/PageSkeleton` (known layout) or
+      `ui/LoadingState` while loading, `ui/ErrorState` with a retry when it failed, `ui/EmptyState` when there is
+      nothing yet. Never show the empty state for a failed load. The busiest routes have their own `loading.tsx`
 - [ ] No text is smaller than 12px (`text-xs`); shorten the label instead (audit NB-338)
 - [ ] Words people read come from `locales/en.json`, not from the component (`docs/product/LOCALIZATION.md` §3)
 - [ ] Color is not the only indicator of state (also use text or icon)

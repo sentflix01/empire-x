@@ -10,6 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { fromNow } from "@/lib/date";
 import { useTranslation } from 'react-i18next';
+import EmptyState from '@/components/ui/EmptyState';
+import LoadingState from '@/components/ui/LoadingState';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
 import { formatAmount } from "@/lib/money";
@@ -206,15 +208,9 @@ function CouponsManage() {
 
         {/* Coupon List */}
         {loading ? (
-          <div className="flex justify-center py-12">
-            <Loader2 className="w-8 h-8 animate-spin text-primary" />
-          </div>
+          <LoadingState />
         ) : coupons.length === 0 ? (
-          <div className="text-center py-16 bg-card rounded-2xl border border-border/50">
-            <Tag className="w-12 h-12 text-muted-foreground/20 mx-auto mb-3" />
-            <h3 className="font-display text-lg font-bold">No coupons yet</h3>
-            <p className="text-sm text-muted-foreground mt-1">Create discount codes to boost your sales</p>
-          </div>
+          <EmptyState card icon={Tag} title="No coupons yet" message="Create discount codes to boost your sales" />
         ) : (
           <div className="space-y-3">
             {coupons.map(c => {

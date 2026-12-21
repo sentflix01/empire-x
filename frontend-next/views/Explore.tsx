@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import PostCard from "@/components/feed/PostCard";
 import { useAuth } from "@/lib/AuthContext";
 import { useTranslation } from "react-i18next";
+import '@/lib/english/search';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import ErrorState from '@/components/ui/ErrorState';
 import { useLoader } from '@/lib/useLoader';

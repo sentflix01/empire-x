@@ -9,6 +9,7 @@ import { showroomSlugPreview } from "@/lib/showroomSlug";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
+import '@/lib/english/site';
 import BrandLogo from "@/components/brand/BrandLogo";
 import { entities } from "@/lib/api/entities";
 import { useAuth } from "@/lib/AuthContext";

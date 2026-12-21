@@ -8,6 +8,7 @@ import type { AuthUser } from "@/lib/AuthContext";
 import { Image, Send, X } from "lucide-react";
 import { uploadFile } from "@/lib/uploadFile";
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/feed';
 
 interface CreatePostFormProps {
   user: AuthUser | null;

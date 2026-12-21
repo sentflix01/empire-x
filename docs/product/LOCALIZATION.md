@@ -87,9 +87,20 @@ Each file is one flat-namespace JSON object with nested keys (for example `nav.h
    ```
 4. If Amharic or other locale string is not yet translated, it falls back to English automatically
 
+### Each page loads only its own English
+`locales/en.json` is the one file to edit. `npm run language:split` (also run by `language:export`) writes from it
+`locales/en/core.json`, which every page gets, and one file per larger group with a small module in `lib/english/`
+(both generated; do not edit). A file that uses keys of a group imports that module:
+```typescript
+import '@/lib/english/orders';   // this file uses t('orders.…')
+```
+`node scripts/language/englishImports.mjs --fix` adds missing imports. `test/i18n/englishSplit.test.ts` fails when the
+files are out of date or an import is missing. If one still slips through, the browser fetches the whole English file
+once and redraws, so people never stay on raw keys. After a merge conflict in the generated files, run the split again.
+
 ### No new hard-coded English
 `frontend-next/test/i18n/hardcodedEnglish.test.ts` counts the English words written straight into components and
-views, and compares them with `hardcodedEnglish.baseline.json` (157 files, about 1,525 pieces of text on 2026-12-21).
+views, and compares them with `hardcodedEnglish.baseline.json` (150 files, 1,407 pieces of text on 2026-12-21).
 A file may only go down. After moving text out of a file, lower its number with
 `UPDATE_HARDCODED_ENGLISH=1 npx vitest run test/i18n/hardcodedEnglish.test.ts`. The remaining files, and the seller
 guide, are TD-035.

@@ -1,0 +1,22 @@
+{
+  "title": "Notifications",
+  "allCaughtUp": "All caught up!",
+  "noNotifications": "No notifications yet.",
+  "markAllRead": "Mark all read",
+  "marking": "Marking…",
+  "delete": "Delete",
+  "failedDelete": "Failed to delete notification",
+  "failedMarkAll": "Failed to mark all as read",
+  "markedAll": "All notifications marked as read",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "loadFailed": "Failed to load notifications",
+  "loadOlderFailed": "Could not load older notifications",
+  "markReadFailed": "Failed to mark as read",
+  "signInTitle": "Sign in to see notifications",
+  "signInText": "Your notifications will appear here.",
+  "signIn": "Sign In",
+  "showOlder": "Show older",
+  "noOlder": "No older notifications",
+  "unread": "Unread"
+}

@@ -3,11 +3,14 @@ import Link from 'next/link';
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
 import client from "@/lib/api/client";
-import { Search, Plus, ShoppingBag, CheckCircle2, XCircle, Loader2 } from "lucide-react";
+import { Search, Plus, ShoppingBag, CheckCircle2, XCircle } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTranslation } from "react-i18next";
+import EmptyState from '@/components/ui/EmptyState';
+import LoadingState from '@/components/ui/LoadingState';
+import '@/lib/english/marketplace';
 import { tx } from "@/lib/tx";
 import { toast } from "sonner";
 import ErrorBoundary from '@/components/ErrorBoundary';
@@ -223,11 +226,7 @@ function Marketplace({ initialPage = null }: { initialPage?: MarketplaceInitialP
             {Array.from({ length: 6 }).map((_, i) => <ProductSkeleton key={i} />)}
           </div>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-16">
-            <ShoppingBag className="w-12 h-12 text-muted-foreground/30 mx-auto mb-3" />
-            <h3 className="font-display text-lg font-bold">{t('marketplace.noProducts')}</h3>
-            <p className="text-sm text-muted-foreground mt-1">{t('marketplace.beFirst')}</p>
-          </div>
+          <EmptyState icon={ShoppingBag} title={t('marketplace.noProducts')} message={t('marketplace.beFirst')} />
         ) : (
           <>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
@@ -243,9 +242,7 @@ function Marketplace({ initialPage = null }: { initialPage?: MarketplaceInitialP
             <>
               <div ref={sentinelCallbackRef} className="h-4" />
               {loadingMore && (
-                <div className="flex justify-center py-4">
-                  <Loader2 className="w-6 h-6 animate-spin text-primary" />
-                </div>
+                <LoadingState className="py-4" />
               )}
               {!hasMore && products.length > 0 && (
                 <p className="text-center text-xs text-muted-foreground py-4">{t('marketplace.allLoaded')}</p>

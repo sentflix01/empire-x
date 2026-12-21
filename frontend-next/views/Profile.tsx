@@ -4,6 +4,8 @@ import React, { useState, useEffect } from "react";
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/businessForm';
+import '@/lib/english/profile';
 import { useAuth } from "@/lib/AuthContext";
 import { auth } from "@/lib/api/auth";
 import { entities, type Business, type UserProfile } from "@/lib/api/entities";

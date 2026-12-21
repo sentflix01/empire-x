@@ -24,6 +24,7 @@ interface StepItem { name?: string; title?: string; desc?: string }
 interface FaqItem { question?: string; title?: string; answer?: string; desc?: string }
 import client from "@/lib/api/client";
 import { useTranslation } from "react-i18next";
+import '@/lib/english/site';
 import { tx } from "@/lib/tx";
 import { apiErrorMessage } from "@/lib/apiErrorMessage";
 import LiveLocationSection from "@/components/showroom/LiveLocationSection";
@@ -291,7 +292,7 @@ export default function SectionRenderer({
             <div className={`flex flex-wrap justify-center gap-2 ${s.cta && ctaTarget ? 'mt-3' : ''}`} data-testid="hero-contact">
               {heroPhone && (
                 <a href={`tel:${heroPhone}`} className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-5 text-sm font-semibold ${hasCustomBg ? 'border-white/80 text-white hover:bg-white/10' : 'border-border bg-card hover:bg-secondary'}`}>
-                  <Phone className="w-4 h-4" aria-hidden="true" /> Call now
+                  <Phone className="w-4 h-4" aria-hidden="true" /> {t('site.section.callNow')}
                 </a>
               )}
               {heroWa && (
@@ -662,7 +663,7 @@ export default function SectionRenderer({
             {digits(s.whatsapp) && (
               <a href={`https://wa.me/${digits(s.whatsapp)}`} target="_blank" rel="noopener noreferrer"
                 className="mx-auto mt-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#127a45] px-5 text-sm font-semibold text-white">
-                <WhatsAppIcon /> Chat on WhatsApp
+                <WhatsAppIcon /> {t('site.whatsappChat')}
               </a>
             )}
           </div>

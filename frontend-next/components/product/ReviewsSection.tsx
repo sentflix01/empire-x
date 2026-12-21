@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link';
+import LoadingState from '@/components/ui/LoadingState';
 import React, { useState, useEffect } from "react";
 import { StarRating } from "@/components/ui/Stars";
 
@@ -136,9 +137,7 @@ export default function ReviewsSection({ productId, currentUser }: ReviewsSectio
 
       {/* Review list */}
       {loading ? (
-        <div className="flex justify-center py-6">
-          <div className="w-6 h-6 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-        </div>
+        <LoadingState className="py-6" />
       ) : reviews.length === 0 ? (
         <p className="text-sm text-muted-foreground text-center py-4">
           No reviews yet. Be the first!

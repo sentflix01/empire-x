@@ -8,6 +8,7 @@
  * admin exists (never allowed for child safety); the card says so up front.
  */
 import React, { useCallback, useEffect, useState } from 'react';
+import LoadingState from '@/components/ui/LoadingState';
 import { formatDistanceToNow } from 'date-fns';
 import { toast } from 'sonner';
 import { CheckCircle2, Loader2, RefreshCw } from 'lucide-react';
@@ -130,7 +131,7 @@ export default function AppealsQueue() {
         </Button>
       </div>
       {appeals === null ? (
-        <div className="flex justify-center py-10"><Loader2 className="w-5 h-5 animate-spin text-muted-foreground" aria-label="Loading" /></div>
+        <LoadingState className="py-10" />
       ) : appeals.length === 0 ? (
         <div className="text-center py-16">
           <CheckCircle2 className="w-10 h-10 text-success mx-auto mb-3" aria-hidden />

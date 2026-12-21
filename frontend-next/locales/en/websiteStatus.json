@@ -1,0 +1,16 @@
+{
+  "draftTitle": "\"{{title}}\" is a draft: customers can't see it yet",
+  "draftPaid": "Your plan is active. Publish it to put it online and in your followers' and the Business feed.",
+  "draftUnpaid": "Publishing needs the {{plan}} plan ({{price}} ETB/month). Your website goes live and appears in feeds as soon as it is paid.",
+  "draftExpires": "Unpublished drafts are deleted on {{date}}.",
+  "publish": "Publish",
+  "hiddenTitle": "Your website is hidden from customers",
+  "planEnded": "Your plan ended on {{date}}.",
+  "noPlan": "There is no active plan.",
+  "renewHint": "Renew to make it visible again and show it in feeds.",
+  "renew": "Renew plan",
+  "noneTitle": "Your business has no website yet",
+  "noneBody": "Build one in Showroom Studio. Once it is published it appears in your followers' and the Business feed.",
+  "build": "Build website",
+  "onlyYou": "Only you see this message."
+}

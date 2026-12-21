@@ -10,6 +10,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/profile';
 import { ExternalLink, MapPin, Phone, Star, Store } from 'lucide-react';
 import SafeImage from '@/components/ui/SafeImage';
 import { Button } from '@/components/ui/button';

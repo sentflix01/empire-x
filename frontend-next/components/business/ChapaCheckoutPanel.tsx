@@ -2,6 +2,8 @@
 import React, { useEffect, useState } from 'react';
 import { Loader2, ShieldCheck, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/billing';
+import '@/lib/english/chapa';
 import { Button } from '@/components/ui/button';
 import TestModeHelper from '@/components/business/TestModeHelper';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';

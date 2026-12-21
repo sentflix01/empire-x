@@ -22,6 +22,9 @@ import BusinessSpotlight from './BusinessSpotlight';
 import TickerBar from './TickerBar';
 import { businessToFeedBusiness, showroomToFeedBusiness, spotlightSectionsOf } from '@/lib/feedBusiness';
 import { useTranslation } from 'react-i18next';
+import LoadingState from '@/components/ui/LoadingState';
+import '@/lib/english/businessFeed';
+import '@/lib/english/feed';
 import i18n from 'i18next';
 import { RatingSummary } from '@/components/ui/Stars';
 import DistanceRange from '@/components/ui/DistanceRange';
@@ -729,9 +732,7 @@ export default function BusinessShowroomFeed({ profile, currentUser, businesses:
     return (
       <>
         {feedControls}
-        <div className="flex justify-center py-8">
-          <div className="w-6 h-6 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-        </div>
+        <LoadingState className="py-8" />
       </>
     );
   }

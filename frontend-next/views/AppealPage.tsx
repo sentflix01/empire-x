@@ -10,6 +10,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Trans, useTranslation } from 'react-i18next';
+import '@/lib/english/appeals';
 import { toast } from 'sonner';
 import { Loader2, Scale } from 'lucide-react';
 import { Button } from '@/components/ui/button';

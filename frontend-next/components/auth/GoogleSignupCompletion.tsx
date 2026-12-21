@@ -8,6 +8,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/auth';
 import client, { storeToken } from '@/lib/api/client';
 import { apiErrorBody } from '@/lib/apiErrorMessage';
 import AgeAndTermsForm, { type AgeAndTermsAnswer } from '@/components/auth/AgeAndTermsForm';

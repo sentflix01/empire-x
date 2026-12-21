@@ -38,6 +38,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { DECIMAL_UNITS, MAX_AMOUNT, MAX_REPEAT_WEEKS, maxDecimals, ORDER_DAY_AHEAD, PREORDER_DAYS_AHEAD, addisDay, amountText, availabilityText, itemRules, unitName, type FarmItem } from "@/lib/agriculture";
 import { Trans, useTranslation } from "react-i18next";
+import '@/lib/english/checkout';
 import { tx } from "@/lib/tx";
 
 interface PurchaseModalProps {

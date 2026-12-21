@@ -10,6 +10,7 @@ import { ArrowLeft } from 'lucide-react';
 import TryDemoButton from '@/components/landing/TryDemoButton';
 import { useAuth } from '@/lib/AuthContext';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/site';
 
 export default function QrVisitorActions() {
   const { isAuthenticated, authChecked } = useAuth();

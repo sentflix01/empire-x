@@ -8,6 +8,8 @@ import { QRCodeSVG } from 'qrcode.react';
 import { ShieldCheck, ChevronRight, Loader2, Copy, Download } from 'lucide-react';
 import { toast } from 'sonner';
 import { Trans, useTranslation } from 'react-i18next';
+import '@/lib/english/checkout';
+import '@/lib/english/mfa';
 import client from '@/lib/api/client';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
 

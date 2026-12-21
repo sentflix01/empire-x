@@ -1,0 +1,22 @@
+{
+  "quoteFailed": "Could not price this plan.",
+  "startFailed": "Could not start the payment. Try again.",
+  "sectionLabel": "Pay for the {{plan}} plan",
+  "upgradeTo": "Upgrade to {{plan}}",
+  "renewPlan": "Renew {{plan}}",
+  "payForPlan": "Pay for {{plan}}",
+  "addMonths": "Add months (optional)",
+  "payFor": "Pay for",
+  "noExtraMonths": "No extra months",
+  "months_one": "{{count}} month",
+  "months_other": "{{count}} months",
+  "calculating": "Calculating…",
+  "youPay": "You pay",
+  "activeUntil": "Active until",
+  "upgradeNote": "Only the price difference for the days left in your current period.",
+  "upgradeNoteMonths": "Only the price difference for the days left in your current period, plus the added months.",
+  "startsLater": "Paid time starts on {{date}}, when your free period ends.",
+  "payAmount": "Pay {{amount}} with Chapa",
+  "pay": "Pay with Chapa",
+  "methods": "telebirr, CBE Birr, bank or card, on Chapa's secure page. No automatic charges."
+}

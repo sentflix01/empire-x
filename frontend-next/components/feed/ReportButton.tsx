@@ -7,6 +7,7 @@
 import React, { useState } from 'react';
 import { Flag } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/report';
 import { useAuth } from '@/lib/AuthContext';
 import ReportDialog, { type ReportSubject } from '@/components/feed/ReportDialog';
 import type { ReportTargetType } from '@/lib/socialApi';

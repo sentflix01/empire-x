@@ -16,6 +16,7 @@ import { fmtTime } from '@/lib/date';
 import { cn } from '@/lib/utils';
 import type { ChatMessage } from '@/lib/chatRules';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/messages';
 
 type Tick = React.ComponentProps<typeof MessageTicks>['tick'];
 

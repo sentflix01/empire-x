@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ImagePlus, Loader2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/postMenu';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { uploadFile } from '@/lib/uploadFile';
 
