@@ -3452,6 +3452,10 @@ items in the open list until confirmed.
     A new test checks the press, lift, drop and Undo in every engine with the pointer events a finger makes.
 - **Found:** no fault in the app. All 15 tests (12 computer, 3 iPhone) passed on the first run, with 0 flaky and 0
   skipped.
+  Changing `playwright.config.ts` also ran the two-person messaging suite, which had not run since 11 Dec 2026 and
+  now failed: the product page's button became "Message the business" on 14 Dec 2026 and the test still looked for
+  "Message seller". The test was corrected; the app was right. That workflow only runs on messaging files and is not
+  a required check, so a change of words elsewhere can break it unseen.
 - **Not checked:** a real iPhone or Mac. Playwright's WebKit on Linux has the engine but not Safari's on-screen
   keyboard, its toolbar that changes the window's height, or the way Safari on a Mac handles focus on a clicked
   button. Whether a swipe on the grip scrolls is checked in Chromium only, and so is the typing speed guard: both
