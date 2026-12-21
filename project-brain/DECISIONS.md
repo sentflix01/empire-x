@@ -964,7 +964,7 @@ items in the open list until confirmed.
   1. Wordless motion graphics show the whole platform as one person's story: they post their life on the Personal feed; build a website from a ready-made template or from blank sections by adding photos, pasting links and filling simple forms; pick a colour and see it on every device; publish it to the Business feed (followers are told, people scan its QR code); customers order, message them and pay them directly; and the profile flips between Personal and Business. A pointing hand shows every tap, the camera zooms in on each field and a face reacts. The guide and landing clips also carry **English text**: real words on the screens, a subtitle band with highlighted key words and a step tab; the guide adds a title card for each step and callout bubbles beside the hand ("Tap Publish"). All words live in `scripts/promo/copy.js`; another language is a new block there plus a render with `?lang=`. The feed banner stays wordless, because it plays small behind the banner's own headline.
   2. **Feed banner:** a 12 s clip (pick a template, add a photo and a link, publish, the card appears in the Business feed) plays behind the "Build Your Mini Website" text from `sm` up, with solid brand blue under the text fading into the clip (white text stays at 5.2:1). On phones it used to play as a strip under the text. Since 13 Nov 2026 (owner) it plays inside the banner at every size (`components/feed/FeedPromoBanner.tsx`), and the banner stays the size of its text (about 233 px on a 400 px phone instead of about 380 px). The animation shows first, with the badge and text hidden and "Join Free" always visible. A slider next to "Join Free" lets the viewer fade the text in while a solid brand-blue layer covers the clip; at the top the banner is the plain blue text banner (white text 5.2:1). The heading stays in the accessibility tree, and with reduced motion or data saving the text shows with no slider. The pause and guide buttons sit at the top right, clear of the app's floating help buttons.
   3. **Landing hero:** a 59 s version of the story plays inside a phone frame beside the text from `lg` up and under the buttons below `lg`. It replaces the two floating decorative cards.
-     - *Amended 2026-12-21:* on phones and tablets at least 700 px tall the hero plays a 15 s wordless teaser (`PROMO.teaser`) instead; the 59 s clip stays on desktop and on shorter screens.
+     - *Amended 2026-12-21 ("Landing hero on phones: a phone with the real app peeks from the bottom"):* on phones and tablets at least 600 px tall the hero shows a still of the real app in a large phone instead of a clip; the 59 s clip stays beside the text on desktop and in the section under the hero on phones and tablets.
   4. A clip's file is requested only once its frame is a quarter visible, never with reduced motion or Save-Data on (`useBrandMotion`); the poster still shows instead. Each clip has a small and a large H.264 MP4, and the player picks the smaller one that covers the frame. Budgets: banner ≤ 400 KB, landing ≤ 2 MB (phones load the ≤ 1.1 MB small version).
   5. Every clip has a 44 px pause button (WCAG 2.2.2) and a screen-reader description of the same story.
   6. **Full guide (about 170 s, eight steps):** a "Watch how it works" button under the landing phone, and a round play button on the feed banner, open it in a modal player with controls. It downloads only when opened (budget ≤ 4.5 MB). Its subtitles are also a WebVTT track (`public/promo/guide-v4.en.vtt`) for caption tools.
@@ -1273,7 +1273,7 @@ items in the open list until confirmed.
      - With reduced motion it is the still logo, with no signals.
      - **Accepted accessibility exception.** The logo has no pause/play button: the owner judged a player control wrong for a logo. WCAG 2.2.2 (Pause, Stop, Hide) asks for a way to pause motion that starts by itself and lasts more than 5 s, so the repeating turn does not meet it. What mitigates it: the motion is slow and decorative, it rests between turns, it stops off screen, it carries no information, and anyone who turns on reduced motion in their device settings sees a still logo. Revisit this if an accessibility review or a customer requires full 2.2.2 conformance; the fix would be one turn on load, or a site-wide "reduce motion" setting.
   3. **One screen.** The hero is exactly one screen tall (`100svh`, header included) on every device, and every size in it follows both width and height. On phones and tablets the phone video and the "Watch" rows move to the section right under the hero; on desktop they sit beside the text, sized by the screen height.
-     - *Amended 2026-12-21 ("Landing hero on phones: content at the top, a short teaser video below"):* on phones and tablets at least 700 px tall the content sits at the top of the hero and a 15 s teaser plays under it; the section below keeps the "Watch" rows.
+     - *Amended 2026-12-21 ("Landing hero on phones: a phone with the real app peeks from the bottom"):* on phones and tablets at least 600 px tall the content sits at the top of the hero and a large phone with the real app rises from its bottom edge; the section below keeps the videos and the "Watch" rows.
   4. **Theme.**
      - The header and hero are dark in both themes: the deep blue → violet gradient with white text, and a `--hero-ink` header that is the same in both themes.
      - Only the "Start free" buttons (hero and header) follow the theme: brand blue with a white ring and white text in light, white with brand-blue text in dark.
@@ -3147,6 +3147,92 @@ items in the open list until confirmed.
 - **To reverse:** turn `studio_inline_settings` off (or `FF_STUDIO_INLINE_SETTINGS=false`); the form keeps every
   setting.
 
+### 2026-12-21 — Studio: the last words on the Live preview (Step 10)
+
+- **Status:** Accepted (owner, 21 Dec 2026: "Start Step 10", after the plan with four parts). Parts 1–4 done
+  (21 Dec 2026).
+- **Decision owner:** Project owner
+- **Context:** after Step 9 a scratch count (every section rendered with test words in the unit-test setup) found
+  54 words that still needed the form: 28 shown on the page but inside a longer line (a car's "2019 · 85,000 km ·
+  Diesel", "Licence no. 4512", a plan's price next to "/month"), so Studio could not find an element holding just
+  that value; 3 comma-separated choice lists shown as a dropdown in the quote and school forms; 23 not shown on
+  the page at all (an item's choices, coffee lot details when export lots are off, room check-in times and the
+  stay, tour and rental rules, a branch phone, gallery captions).
+- **Plan (owner's go-ahead):** behind the flag `studio_page_words`, one commit and report per part. 1. Facts in a
+  line become typeable. 2. Words with no place on the page go in the section's or the item's Settings panel. 3. A
+  guard test that fails when a field has no way to be changed on the page, and browser tests. 4. Docs and checks.
+  Whether "Hide form" becomes the default afterwards is a separate product decision for the owner.
+- **Part 1 decision:** section renderers draw lines of facts with `FactsLine` and values inside a sentence with
+  `ValueIn` (`frontend-next/components/showroom/ValueText.tsx`) instead of joining strings: vehicles, animals,
+  property units, portfolio projects, event date and seats, licence number and valid-until, plan price, case
+  study result, areas served, a farm item's minimum order, registration number and lot facts (`lotFacts` in
+  `lib/agriculture.ts`; `lotLine` keeps its text for orders). Only inside Studio's Live preview with the flag on
+  (`FactSpansProvider` in `BuilderPreview`) is each value drawn in its own `<span data-fact>`; the usual search
+  then finds it and the typing box opens over it, saving through the same field as the form.
+- **Option rejected:** drawing the spans on the published site too. It is simpler, but VoiceOver on iPhone stops
+  at each inline element, so a visitor would hear one line as several pieces. The published site's markup is
+  unchanged (an existing test that reads "Licence no. FA/1234/15" as one text found this).
+- **Checks (part 1):** 8 unit tests (`frontend-next/test/showroom/pageWords.test.tsx`): the line reads the same
+  with each fact in its own span in Studio and as one piece of text elsewhere; a value inside a sentence; the lot
+  line for orders is unchanged; every fact of each car is typeable and two cars' equal facts stay their own;
+  typing the mileage saves only that car; a licence number and date; flag off finds what it found before. The
+  scratch count: 54 gaps before, 26 with the flag on, the same 54 with it off. In Chromium on the production build
+  at 1440 px, iPhone 13 and 320 px: each fact of the Vehicle Import template's car is typeable, the typing box sits
+  exactly over the mileage, the change reaches the form and Undo puts it back. The 12 Studio browser tests pass.
+- **Part 2 decision (owner, 21 Dec 2026: "Continue to part 2"):** words the page never shows are listed in
+  `OFF_PAGE_WORDS` and `OFF_PAGE_ITEM_WORDS` (`frontend-next/lib/inlineSettings.ts`): a room's check-in and
+  check-out times and stay rules, the tour and rental rules, the quote and school forms' choice lists, the feed
+  ticker's message type; an item's choices, box coverage, minimum order and coffee lot details, a gallery caption,
+  a branch's phone. They are in the section's or the item's Settings panel (Step 9), with the form's own fields and
+  checks, together with any filled words the page is not showing at that moment; words the page shows (marked for
+  typing after each render) are left out. The Words menu lists them as "Not shown on the page: opens Settings" and
+  opens the panel with focus on that field; the "Add …" chip is not offered for them. A section's phone, email and
+  links keep their own box on the page (Step 5).
+- **Found and fixed in part 2:** typing quickly in a panel lost letters ("Parcels, Documents, Furniture" became the
+  old words plus "se") in Chromium on the production build. The panel is fed the preview's data, which Studio hands
+  over a moment after the form's (`useDeferredValue`, Step 7), so the field was reset to words from before the last
+  key. `HeldValue` keeps the field's own words while it has focus. Typed item words save through the field change
+  that merges quick repeats, so one edit is one Undo step, as typing on the page.
+- **Checks (part 2):** 8 more unit tests in `pageWords.test.tsx`: which words go in Settings (never shown, filled
+  and not on the page, not links or phones, hidden groups); a room's rules in its Settings, saved like the form,
+  axe clean; no "Add …" for them; the Words menu opens Settings with focus on the field; flag off as before; an
+  item's choices saved as one Undo step; the typed words survive late data (fails without `HeldValue`). Four of
+  them fail with the feature switched off. In Chromium on the production build at 1440 px and iPhone 13 (a sheet
+  at the bottom): the quote form's service list from the Words menu, typed at full speed, reaches the form, and
+  one Undo puts it back; an item's choices the same. The 12 Studio browser tests pass.
+- **Not covered by part 2:** words of a section that shows nothing until it has data (gift cards without gift
+  products) are in Settings only when filled; an empty one still opens the form from "Add …". Part 3's guard test
+  will list such cases exactly. **Closed in part 3** (below).
+- **Part 3, guard and browser tests (owner, 21 Dec 2026: "Continue to part 3"):** the unit guard
+  `frontend-next/test/showroom/pageWordsGuard.test.tsx` draws each of the 51 sections Studio offers with words in
+  every field and fails, naming the field, when a word the page does not draw is missing from the off-page lists,
+  when the lists name a field that does not exist, or when a field type has no way on the page. It found the two
+  remaining gaps: the gift cards section's heading and words (drawn only once gift cards are on sale; now listed)
+  and an item's price for each choice (`choicePrices`, which no panel offered; now in the item's Settings after its
+  choices, behind the same flag). With part 1 switched off it fails on the ten sections whose facts it made
+  typeable. Three browser tests in the CI `e2e` job (`e2e/studio-preview-editing.spec.ts`; `openStudio` in
+  `e2e/studio.ts` now takes a category and template name): at 1440 px a car's mileage in the Vehicle Import
+  template is typed over, the typing box sits over the fact, the form follows and Undo puts it back; the quote
+  form's service list opens in Settings from the Words menu with focus on it, typed with no pause between keys,
+  axe finds nothing in the panel, the form follows and one Undo puts it back; at 390 px with touch a tap on the
+  mileage opens the typing box. The quick-typing test was shown to fail on a build without `HeldValue` (it read
+  "… Business pick-upse", the bug part 2 fixed).
+- **Speed guard, one failure seen:** in one combined run of the Studio browser tests (3 repeats) the speed test
+  failed once: "choosing a section", a single measurement, went over 600 ms. All 39 runs after it passed: 4 alone
+  (one at 552 ms), 16 alone with Step 10 on, 16 alone with it off, and 3 in a new combined run of 45 tests. With Step 10 on, choosing a section measured 144–256 ms; with it off, 168–272 ms: no
+  difference. Recorded so that a CI failure of this test is looked into again, not re-run.
+- **Part 4, docs and checks (owner, 21 Dec 2026: "Continue to part 4"):** the descriptions of `studio_words_menu`
+  and `studio_add_missing_words` (backend and `docs/product/FEATURE_FLAGS.md`) now say that, with
+  `studio_page_words` on, words a section never shows open its Settings panel instead of the form; main merged in
+  (sample photos only); the full checks run again on the merged branch.
+- **Open for the owner:** with Step 10 every field of every section can be changed on the page (the guard keeps it
+  so). Whether "Hide form" then becomes the default on computers and tablets is a product decision not taken here;
+  it would come to the owner with research first.
+- **Cost:** free; no backend or database change apart from the flag. The three browser tests add about 25 s to
+  the CI `e2e` job (free Actions minutes: the repository is public).
+- **To reverse:** turn `studio_page_words` off (or `FF_STUDIO_PAGE_WORDS=false`); the form keeps every field and
+  the published site is unchanged either way.
+
 ### 2026-12-18 — The app copes with a busy API; the proxy secret must be set
 
 - **Status:** Accepted (owner, 18 Dec 2026: "fix all this") for items 1–3. Item 4 is an owner step. Item 5 is
@@ -3210,60 +3296,235 @@ items in the open list until confirmed.
   their own licences, or can be put back from `note/2026-12-11-sample-photos/scripts/picks_added.py` history.
 - **Consequences:** `note/2026-12-11-sample-photos/README.md` (selection rules); later photo batches.
 
-### 2026-12-21 — Landing hero on phones: content at the top, a short teaser video below
+### 2026-12-21 — Landing videos v2: the six P1 fixes
 
-- **Status:** Accepted (owner, 21 Dec 2026: asked to move the hero's content up and put the promo video in the empty
-  space at the bottom on phones; after the research below, chose "Approve recommended": the logo stays at the left
-  (1a), a new short wordless teaser (2b), measure with the existing tests now and the free Vercel Web Analytics tier
-  after launch (3a)).
+- **Status:** Accepted (owner, 21 Dec 2026: "Approve the drafts"; was Proposed). The owner asked for the six P1 fixes on 21 Dec 2026 ("Start the six P1
+  items") and chose: record the builder scenes on today's Live preview ("the builder is finished"); new and changed
+  Amharic lines ship as drafts for the owner to approve; credit *Big Buck Bunny*, do not replace it. The wording of
+  the promise lines, the closing card and the chip below is Claude's; the owner approved it and the Amharic drafts
+  on 21 Dec 2026. A lawyer should still review the film credit before the production clone launches.
 - **Decision owner:** Project owner
-- **Context:** The hero is exactly one screen tall and centred its content, so on tall phones the same empty band sat
-  above the logo and below "Or explore as a guest" (measured: 138 px each at 320×774, 159 px at 390×844, 183 px at
-  430×932; 48 px at 320×568). The phone video was only in the section under the hero.
-- **Research (sources):**
-  - Attention: people look more at the first screen than below it, and scan in an F-shape on phones too
-    ([NN/g](https://www.nngroup.com/articles/F-shaped-pattern-reading-web-content/)); the value and "Start free" must
-    stay first.
-  - Alignment: left-align text that wraps over several lines; centred text is harder to read, notably with dyslexia
-    ([WebAIM](https://webaim.org/techniques/textlayout/),
-    [UMN](https://accessibility.umn.edu/creating-accessible-content/create-accessible-documents-messages/text)).
-  - Hero video: the evidence on conversion is mixed (lifts and drops reported); a hero video often becomes the page's
-    Largest Contentful Paint, so a light poster loads first ([web.dev](https://web.dev/learn/performance/video-performance),
-    [Shopify](https://performance.shopify.com/blogs/blog/fast-video-banners)); a short clip in the hero and the long
-    demo lower down ([Shopify](https://www.shopify.com/blog/video-landing-page)).
-  - Data cost: 1 GB costs about $0.47–1.71 in Ethiopia and prices rose at the end of 2025
-    ([RAMP Q1 2025](https://researchictafrica.net/2025/03/31/ramp-index-insights-quarter-1-2025/)).
-  - A muted video that plays by itself for more than 5 s needs a pause control (WCAG 2.2.2, Level A,
-    [W3C](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide)).
+- **Context:** The landing video review (21 Dec 2026, artifact "Landing video review") found, in the three audience
+  videos (`start-v1`, `owner-v1`, `customer-v1`): no promise in the first seconds (the posters were frames from the
+  middle, at 140 s, 70 s and 80 s); no "Start free" in or around the videos; the owner video showing the old
+  fill-a-form builder although owners now edit, add, move and delete on the Live preview (Steps 1–9); a
+  `localhost` link in the customer video at about 0:41; empty caption bars at each step change; the hotel booking
+  dialog showing the room list through it at about 3:04; and the film in the start video without a credit.
 - **Decision:**
-  1. **Phones and tablets at least 700 px tall** (below `lg`): the hero's content sits at the top (logo, headline,
-     lead, Start free, Try demo, guest link, unchanged and still left-aligned), and the space under it holds a small
-     phone frame with the teaser, left-aligned with the text and as tall as the space left (up to 24rem), beside a
-     labelled "Watch how it works · 3 min" button that opens the full "Get started" video. On these screens the
-     section under the hero keeps only the three "Watch" rows, so the same video never plays twice.
-  2. **Shorter screens** (under 700 px, including landscape phones) and **desktop** are unchanged: content centred,
-     the phone video under the hero (or beside the text from `lg`).
-  3. **The teaser** (`public/promo/teaser-*-v1`, `scripts/promo/scenes/teaser.html`): about 15 s, wordless (no
-     subtitles, step tab or title cards, since the frame is only about 117–158 px wide on phones), four beats of the
-     landing story: post, build, publish ("Live!"), a customer orders and pays. 315 KB for phones (480×854), 528 KB
-     large; the poster is the "Live!" frame. It follows the "Promo videos load when visible" rules: poster first,
-     file requested only when visible, none with reduced motion or Save-Data, 44 px pause button, a screen-reader
-     description (`landing.teaserDescription`).
-  4. The 14 Nov 2026 logo rule (left, in line with the headline) stands.
-- **Options rejected:** centring the logo (two alignment lines); the 59 s clip in the hero (its burned-in subtitles
-  cannot be read at that size, and 1.1 MB is the first thing a phone would load); a hero taller than one screen on
-  phones (breaks the 14 Nov "one screen" rule); a paid stock clip (free first).
-- **Known limit:** on a portrait tablet (768×1024) the logo grows to 230 px, so the teaser is only about 103 px wide.
-  If that is too small, cap the logo on tablets or show the teaser beside the text there.
-- **Measuring:** the existing tests cover speed (`e2e/performance-budget.spec.ts`: a tall phone loads only the
-  teaser, under 350 KB) and fit. After launch, compare sign-ups ("Start free" taps) with and without the teaser using
-  the free tier of Vercel Web Analytics; before launch there is too little traffic for a fair test.
-- **How to reverse:** remove `<HeroTeaser />` and the `max-lg:[@media(min-height:700px)]:…` classes in
-  `components/landing/LandingContent.tsx`; the hero then centres its content and the phone video returns to the
-  section under it on every phone. The teaser files can stay.
-- **Consequences:** `components/landing/LandingContent.tsx` (`HeroTeaser`), `lib/promoAssets.ts` (`PROMO.teaser`),
-  `scripts/promo/render.mjs` and `scripts/promo/scenes/teaser.html`, `locales/{en,fr,sw}.json` and the language
-  workbooks (`landing.teaserDescription`); tests `test/landing/landingContent.test.tsx`,
-  `e2e/landing-hero-fit.spec.ts` (teaser inside the hero on tall phones and tablets, none elsewhere) and
-  `e2e/performance-budget.spec.ts`. Amends point 3 ("One screen") of the 2026-11-14 hero decision and point 3
-  ("Landing hero") of the 2026-11-11 promo video decision.
+  1. **A promise first.** Each video opens with a 3 s shot: the logo and one line over a result still, and the
+     poster is that frame (`poster: 1.5`):
+     - Get started: "Your friends, your shop, your website. One free app."
+     - For business owners: "Your shop's website in minutes. No code."
+     - For customers: "Find it near you. Compare. Buy or book."
+  2. **"Start free" in and around the videos.** A chip "Free to start. Takes a minute." at 65 % of each video, and
+     a closing card (logo, one line, a "Start free" button picture, "Personal and business, in one app.") with no
+     web address, so no domain choice is needed. Around the video, on the landing page only (`PromoGuide` `cta`):
+     a "Start free" link to `/register` under the player and, when the video ends, "Ready to try it?" with "Start
+     free" and "Watch again". The signed-in feed banner gets none.
+  3. **A Watch link above the fold on phones and tablets**, under "Or explore as a guest" (`lg:hidden`).
+     - *Amended 2026-12-21 ("Landing hero on phones: a phone with the real app peeks from the bottom"):* where the hero shows the phone with the real app (phones and tablets at least 600 px tall), that phone carries the same "Watch how it works" button with `cta` and the small link steps aside; the link stays on phones 500–599 px tall.
+  4. **The owner video's builder part is recorded on the Live preview** (`capture-owner.mjs` steps `o2-tpl`,
+     `o2-build`, `o2-edit`): tap a heading and type, item Settings → Sold out, Delete item, Add a section below,
+     Move up, Remove, the Video part's link, the owner's own contact details, Change photo (the sample photos
+     are replaced with demo photos, because Publish is refused while sample photos remain), Publish and
+     Update. The v1 stills stay (`o-tpl`, `o-build`, `o-edit`).
+  5. **Customer video errors fixed.** The shared link shows the public address
+     (`https://nodbusiness.vercel.app`, the default in `postLink()`) instead of the local test server's; the post
+     id is the real one (demo data, like the `@example.com` users). Captions fade in with their band. The hotel,
+     market and salon dialogs rise from their own top edges; the food menu's cart bar fades in instead of rising.
+  6. **The film is credited** (TASL): "Big Buck Bunny, © 2008 Blender Foundation, www.bigbuckbunny.org, licensed
+     under CC BY 3.0 (creativecommons.org/licenses/by/3.0)": on screen in the start video while the film or its
+     picture is visible ("Film: Big Buck Bunny © Blender Foundation, CC BY 3.0"), in the video's description
+     (`promo.filmCredit`) and in `scripts/promo/real/README.md`.
+  7. **Amharic subtitles from one source.** `scripts/promo/copy.js` has an `am` block: the 139 approved v1 lines,
+     keyed, and `render.mjs` writes `<name>-v2.am.vtt` with the English timings. The Amharic track also carries the
+     words drawn on the picture (promise, chip, closing card), which stay English in the frame. **Approved by the
+     owner on 21 Dec 2026 (were drafts):** `hook.start`, `hook.owner`, `hook.customer`, `end.start`, `end.owner`, `end.customer`,
+     `cta`, `startFree`, `freeLine`, `credit.film` in `copy.js`, the owner video's new or changed caption lines
+     (`v2n1`–`v2n10`), and the new app words `promo.endTitle`, `promo.watchAgain`, `promo.filmCredit` in
+     `language/amharic.xlsx`. The owner video's description `promo.builderDescription` had changed in English, so
+     Claude wrote a new Amharic translation of it; the owner asked Claude to approve it ("approve the language by
+     yourself then if it has any defect i will tell you"), so it is approved and the owner will report any defect.
+- **Sources:** video marketing guidance that viewers decide in the first seconds and that a video should end on
+  one clear next step (Wistia, Vidyard and YouTube's own end-screen guidance); WCAG 2.2 (1.2.2 captions, 2.2.2
+  no autoplay with sound: the player stays muted, 2.4.3 focus order: "Watch again" returns focus to the video);
+  Creative Commons "Best practices for attribution" (title, author, source, licence: TASL).
+- **Options rejected:** a web address on the closing card (needs the domain decision, and the player's real link
+  is better); replacing the film (the owner chose to credit it); re-recording everything (only the builder part
+  changed); machine-translating the new Amharic lines into the approved set without review.
+- **How to reverse:** point `frontend-next/lib/promoAssets.ts` back at the `v1` files (they stay in
+  `public/promo/`); remove `cta` from the three `HeroMedia` rows and the `link` button in
+  `components/landing/LandingContent.tsx`. The `v1` stills and renders are kept.
+- **Consequences:** `scripts/promo/real/README.md` ("Landing videos v2"),
+  `docs/Production/frontend-next/components/promo/PromoGuide.md`, `docs/Production/frontend-next/lib/promoAssets.md`.
+
+### 2026-12-21 — Studio: the Settings panel opens beside its section (Step 11)
+
+- **Status:** Done, behind the flag `studio_settings_beside` (on). The owner chose this fix first ("Popover fix
+  first", 21 Dec 2026), ahead of the Safari-engine Studio tests.
+- **Decision owner:** Project owner
+- **Context:** Step 9's Settings popover opened below the Settings button in the section's toolbar, over the
+  section it changes. Measured on the production build: it covered 49% of "Top of your page" at 1440 × 900 and 40%
+  at 1024 × 768, over the title and the spot where "Call now" appears, and on "Request a quote" it covered the very
+  list ("What do you need?") its field fills, so an owner could not see the change they were making.
+- **Decision:**
+  - On computers and tablets the panel (a section's or a list item's) opens beside the section, on its left over
+    the form column (or the Sections list with "Hide form"), level with its button, with a 12 px gap.
+  - Only when a whole panel fits between the window's edge and the section (`besidePlace`); otherwise it opens
+    below the button as before. Measured each time it opens and when the window changes size.
+  - It moves with the section when the preview scrolls (the anchor's `contextElement` is the button).
+  - Phones keep the sheet from the bottom. Focus, Esc and focus return are unchanged.
+- **Checks:** 0% of the section covered at 1440 × 900 (with and without "Hide form"), 1280 × 720, 1024 × 768, and
+  touch tablets at 820 × 1180 and 768 × 1024, for section and item panels. The "Call now" button a switch adds is in
+  view with nothing over it. The panel moves by the same distance as its button when the preview scrolls.
+  Unit tests in `test/showroom/sectionSettings.test.tsx` and a browser test in `e2e/studio-preview-editing.spec.ts`
+  (5 of 5 repeated runs passed).
+- **Options rejected:**
+  - *Beside on the right of the section:* the right side is the app's own column (Quick Links, ads) on a computer
+    and the window's edge on a tablet; there is rarely room.
+  - *A panel docked to the side of the preview for good (as in large site builders):* a bigger change to Studio's
+    layout; it would take room from the form for every section, not only while a panel is open.
+  - *Letting the owner drag the panel:* more work, harder with a keyboard and a screen reader, and it does not fix
+    where it first opens.
+- **Known limits:** No right-to-left language is offered today; with one, "beside" would need to be the right side.
+  When the toolbar is scrolled under Studio's header, the panel stays in the window (as before) rather than
+  following the button off-screen.
+- **Cost:** none (one more short browser test, about 10 s of CI).
+- **How to reverse:** set the flag `studio_settings_beside` off (or `FF_STUDIO_SETTINGS_BESIDE=false` on the
+  backend): panels open below the button again. Removing the code means dropping `beside`/`besidePlace` in
+  `SectionSettings.tsx` and `settingsBeside` in `PreviewSectionFrame.tsx` and `ShowroomCreate.tsx`.
+
+### 2026-12-21 — Opening hours in the business's time zone, shown after the page loads
+
+- **Status:** Accepted (owner, 21 Dec 2026: "Confirm Addis Ababa time for opening hours"; was Proposed). Claude chose it while recording the owner video; easy to reverse.
+- **Decision owner:** Project owner
+- **Context:** Recording the café part of the owner video showed a hydration error on a published site's Opening
+  hours section: the server (UTC, still Monday) rendered no "today" row, the browser (Addis Ababa, already Tuesday
+  00:xx) marked Tuesday. "Open now" and "today" also used the **visitor's** clock, so a visitor in another time zone
+  (the diaspora, an important audience) saw the wrong day and a wrong "Open now".
+- **Decision:**
+  1. `lib/openingHours.ts` evaluates hours on the business's clock: `BUSINESS_TIME_ZONE = 'Africa/Addis_Ababa'`
+     (UTC+3, no daylight saving), via `Intl.DateTimeFormat` (`businessClock`). `isOpenNow` and `todayIndex` take an
+     optional time zone for a later per-business setting.
+  2. `OpeningHoursSection` shows today's row and the Open now / Closed now badge only after mount (and refreshes
+     them every minute), so the server's HTML and the browser's first render are the same.
+- **Sources:** React's hydration rules (server and first client render must match; time-dependent output belongs
+  in an effect); Google Maps and similar directories show a place's hours and "Open now" in the place's local time;
+  IANA time zone database (`Africa/Addis_Ababa`).
+- **Options rejected:** the visitor's clock (wrong abroad); `suppressHydrationWarning` (hides the error, keeps the
+  wrong day); a per-business time-zone field now (every business is in Ethiopia; it needs a backend column and a
+  Studio setting, so it waits until a business outside Ethiopia is allowed).
+- **How to reverse:** pass the visitor's zone (`Intl.DateTimeFormat().resolvedOptions().timeZone`) as `timeZone`,
+  or revert the commit; tests in `test/showroom/sectionsLive.test.tsx` name the expected days in UTC instants.
+
+### 2026-12-21 — Owner video v3: the café part on the Live preview (P2)
+
+- **Status:** Accepted (owner, 21 Dec 2026: "Start the P2 café and order scenes"). The six new Amharic captions
+  (`v2c1`–`v2c6`) were approved by Claude under the owner's standing instruction of 21 Dec 2026 ("approve the
+  language by yourself then if it has any defect i will tell you"); the owner flags any defect.
+- **Decision owner:** Project owner
+- **Context:** After the six P1 fixes (entry "Landing videos v2" above), the owner video's second business, Abebe
+  Café, was still shown in the old fill-a-form builder (Start from scratch, Sections and Edit tabs, a dish form).
+- **Decision:**
+  1. New capture step `o2-cafe` (`scripts/promo/real/capture-owner.mjs`): the Coffee Shop template, then on the
+     Live preview the name and line, two prices and Croissant → Sambusa, Add dish (Spiced tea, 40 ETB), his own
+     photos (dishes, top photo, gallery, so Publish has a share picture), Opening hours with "Use these hours",
+     the café's own phone and WhatsApp, a demo Premium plan (as in 2026-12-14), the Which-business dialog, the
+     checklist, live, and a visitor's view. The order steps (`o-switch`, `o-buy`, `o-sell`) were re-captured
+     against the v2 store.
+  2. `scenes/ownerShots.js` gets `cafeTpl`, `cafeMenu`, `cafePhotos`, `cafeLive2`; `owner.html` plays them in
+     place of `menu` and `cafeLive` (kept). The video is about 4 min 43 s (was 4 min 24 s).
+  3. The owner video renders as `owner-v3` (en and am subtitles); `lib/promoAssets.ts` `builder` points at v3.
+     The v2 files stay in `public/promo/`.
+- **How to reverse:** point `PROMO.builder` at `v2` again; the v2 renders and the `o-cafe` stills are unchanged.
+
+### 2026-12-21 — Studio: the editing tests also run in Safari's engine (Step 12)
+
+- **Status:** Done (owner, 21 Dec 2026: "Start the Safari-engine Studio tests"). Making the job a required check for
+  `main` is a GitHub setting for the owner.
+- **Decision owner:** Project owner
+- **Context:** Steps 1–11 were checked in Chromium only. Every browser on an iPhone uses Safari's engine (WebKit),
+  which handles focus, selection, popovers and touch in its own way.
+- **Decision:**
+  - Two Playwright projects run `e2e/studio-preview-editing.spec.ts` in WebKit: `studio-webkit` (Safari on a
+    computer) and `studio-iphone` (an iPhone 14, the tests tagged `@phone`).
+  - A CI job, "E2E — Studio editing, Safari engine (blocking)", runs both on every pull request, with the same
+    zero-skips check as the other browser jobs. The plan was to start it as non-blocking and fix what it found
+    first; it passed at once, so it blocks from the start.
+  - The finger-drag test sends real touches through the Chrome DevTools Protocol, so it is tagged `@chromium-only`.
+    A new test checks the press, lift, drop and Undo in every engine with the pointer events a finger makes.
+- **Found:** no fault in the app. All 15 tests (12 computer, 3 iPhone) passed on the first run, with 0 flaky and 0
+  skipped.
+  Changing `playwright.config.ts` also ran the two-person messaging suite, which had not run since 11 Dec 2026 and
+  now failed: the product page's button became "Message the business" on 14 Dec 2026 and the test still looked for
+  "Message seller". The test was corrected; the app was right. That workflow only runs on messaging files and is not
+  a required check, so a change of words elsewhere can break it unseen.
+- **Not checked:** a real iPhone or Mac. Playwright's WebKit on Linux has the engine but not Safari's on-screen
+  keyboard, its toolbar that changes the window's height, or the way Safari on a Mac handles focus on a clicked
+  button. Whether a swipe on the grip scrolls is checked in Chromium only, and so is the typing speed guard: both
+  need the Chrome DevTools Protocol.
+- **Options rejected:** a paid cloud of real devices (free first; the gap is the list above); running every browser
+  test in WebKit (the journeys are not Studio's, and it would lengthen every pull request).
+- **Cost:** none in money: the repository is public, so GitHub's standard runners are free. The job takes about
+  5 minutes beside the others, so pull requests do not wait longer. In a private production clone it would use
+  about 5 Actions minutes per run.
+- **How to reverse:** remove the `studio-webkit` entry and its step from `.github/workflows/ci.yml`, and the two
+  projects from `frontend-next/playwright.config.ts`.
+
+### 2026-12-21 — Landing hero on phones: a phone with the real app peeks from the bottom
+
+- **Status:** Accepted (owner, 21 Dec 2026). In steps: the owner asked to move the hero's content up and put the promo
+  video in the empty space at the bottom on phones; after research chose "Approve recommended" (logo stays left, a
+  short video, measure with tests now and with the free Vercel Web Analytics tier after launch); then judged the
+  first build ("a 15 s teaser in a small phone") "not professional" and asked for an audit; then chose the audited
+  alternative shown on a Pixel 7 ("let update like the last part on the picture"), replacing the small Watch link
+  where the phone shows ("no", to keeping both), and "Yes start building".
+- **Decision owner:** Project owner
+- **Context:** The hero is one screen tall and centred its content, leaving an empty band under "Or explore as a
+  guest" on most phones (139 px at 320×774, 159 px at 390×844) and no picture of the product on a phone's first
+  screen. "Landing videos v2" (same day) added a small "Watch how it works · 3 min" link there.
+- **Research (sources):**
+  - People look most at the first screen and scan it in an F-shape on phones too
+    ([NN/g](https://www.nngroup.com/articles/F-shaped-pattern-reading-web-content/)): the value and "Start free" stay
+    first and left-aligned ([WebAIM](https://webaim.org/techniques/textlayout/)).
+  - A hero video often becomes the page's Largest Contentful Paint and its effect on sign-ups is mixed
+    ([web.dev](https://web.dev/learn/performance/video-performance),
+    [Shopify](https://performance.shopify.com/blogs/blog/fast-video-banners)); data costs about $0.47–1.71 per GB in
+    Ethiopia ([RAMP Q1 2025](https://researchictafrica.net/2025/03/31/ramp-index-insights-quarter-1-2025/)).
+  - A muted video that plays by itself for more than 5 s needs a pause control
+    ([WCAG 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide)); a still needs none.
+- **Audit of the first build (15 s teaser, never merged):** iPhones never saw it (Safari's visible height, 664 px on
+  an iPhone 14, was under its 700 px threshold); its flat drawings and zoomed-in words looked like a wireframe; the
+  frame was 117–158 px wide with a 44 px pause button over it; a large "Watch" card beside it competed with "Start
+  free"; and the small phone and card looked unbalanced.
+- **Decision:**
+  1. **Phones and tablets at least 600 px tall** (below `lg`; 600 px includes real phones in their browsers): the
+     hero's content sits at the top, unchanged and left-aligned, and `HeroShot` shows a large phone (72 % of the
+     width, up to 18rem) with a still of the **real app**: the Business feed with Bole Fresh Market (cover, distance,
+     rating, catalogue, prices, Order), from "Get started" v2 at 50.9 s (`HERO_SHOT`, 26 KB on phones). The phone
+     rises from the hero's bottom edge and is cut by it, which invites the scroll.
+  2. **One Watch cue:** "Watch how it works" (`PromoGuide` `pill` with `cta`) sits near the top of the phone, so it is
+     on screen even where only a strip of the phone shows; it opens the full video with its "Start free" panel. The
+     small Watch link of "Landing videos v2" steps aside on these screens and stays on phones 500–599 px tall.
+  3. **No video with the page:** the picture is a still, so nothing moves (no pause button needed) and nothing large
+     downloads; it is `loading="lazy"`, so short phones, phones held sideways and desktop never fetch it.
+  4. **Unchanged:** shorter phones (content centred), desktop (the phone video beside the text), the logo rule of
+     14 Nov 2026, and the section under the hero (the 59 s loop and the three "Watch" rows).
+- **Options rejected:** the 15 s teaser in a small phone (audit above); a centred logo; keeping both the phone and
+  the small link (two Watch cues together); a hero taller than one screen; a paid stock clip (free first).
+- **Measuring:** `e2e/performance-budget.spec.ts` (a phone fetches one still under 60 KB; a short phone and a desktop
+  fetch none) and `e2e/landing-hero-fit.spec.ts` (15 device profiles: the phone under the guest link with at least
+  90 px showing and its Watch button on screen; no second Watch link; no phone on short screens or desktop). After
+  launch, compare "Start free" taps with and without the phone on the free tier of Vercel Web Analytics.
+- **Known limits:** the still shows the demo's hand pointer about 70 % down the screen, below what most phones
+  show; on a tall tablet more of the phone shows. Re-take the still (command in `lib/promoAssets.ts`) if "Get started"
+  is re-recorded.
+- **How to reverse:** in `components/landing/LandingContent.tsx` remove `<HeroShot />` and the
+  `max-lg:[@media(min-height:600px)]:…` classes (the hero centres its content again and the small link returns on
+  every phone). The still and the teaser files can stay.
+- **Consequences:** `components/landing/LandingContent.tsx` (`HeroShot`), `lib/promoAssets.ts` (`HERO_SHOT`, and
+  `PROMO.teaser` kept unused), `public/promo/hero-shop-*-v1.webp`, `public/promo/teaser-*-v1.*`,
+  `scripts/promo/render.mjs` and `scripts/promo/scenes/teaser.html` (the teaser, kept); tests
+  `test/landing/landingContent.test.tsx`, `e2e/landing-hero-fit.spec.ts`, `e2e/performance-budget.spec.ts`; module
+  notes under `docs/Production/frontend-next/` (LandingContent, PromoGuide, promoAssets). Amends point 3 of the
+  2026-11-14 hero decision, point 3 of the 2026-11-11 promo video decision and point 3 of "Landing videos v2".

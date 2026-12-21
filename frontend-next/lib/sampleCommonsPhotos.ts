@@ -38,10 +38,12 @@ export const COMMONS_PHOTOS: Record<string, CommonsPhoto> = {
   "wm-129468535": { path: "a/a3/Axum_Obleisks.jpg", width: 1551, author: "Mtomg", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0" },
   "wm-162636651": { path: "b/b2/Carne_macinato.JPG", width: 3456, author: "Kagor", license: "CC BY-SA 3.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/" },
   "wm-18497632": { path: "d/d4/Afar_Village.jpg", width: 5138, author: "Sebastian Morales", license: "CC BY-SA 3.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0" },
+  "wm-28203032": { path: "e/eb/Bete_Giyorgis_02.jpg", width: 3327, author: "Bernard Gagnon", license: "CC BY-SA 3.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0" },
   "wm-29566489": { path: "0/06/Tef_in_Ethiopia_01.jpg", width: 3294, author: "Bernard Gagnon", license: "CC BY-SA 3.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0" },
   "wm-31161671": { path: "1/1c/Lalibela-Teff.jpg", width: 4320, author: "Ji-Elle", license: "CC BY-SA 3.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0" },
   "wm-35955252": { path: "c/ce/Beyaynetu.JPG", width: 2048, author: "Dawityirga", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0" },
   "wm-36015849": { path: "4/49/Kitfo%2C_Ayib_and_Injera.jpg", width: 5184, author: "Lelaw Wondimu", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0" },
+  "wm-36023913": { path: "2/22/Ethiopian_Fasting_Food_-_%22Bayenatu%22.jpg", width: 4183, author: "Jforauer", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0" },
   "wm-36101708": { path: "0/00/Berz_is_the_less-alcoholic_version_of_tej..jpg", width: 1294, author: "Insta sm gram", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0" },
   "wm-36704000": { path: "0/07/Cleaning_the_stove.JPG", width: 2272, author: "Visio", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0" },
   "wm-50723107": { path: "a/ac/Ethiopia_Hand_cross.jpg", width: 996, author: "Unknown author", license: "CC0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/deed.en" },
@@ -53,6 +55,7 @@ export const COMMONS_PHOTOS: Record<string, CommonsPhoto> = {
   "wm-76451202": { path: "5/56/TEFF_CLEANING_BY_LOCALS_AXUM_UNIVERSITY%2C_TIGRAY_%2C_ETHIOPIA.jpg", width: 2592, author: "Umar sheriff habibullah", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0" },
   "wm-89756084": { path: "7/75/Aksum%2C_parco_delle_stele_settentrionali%2C_00%2C1.jpg", width: 4472, author: "Sailko", license: "CC BY 3.0", licenseUrl: "https://creativecommons.org/licenses/by/3.0" },
   "wm-89756094": { path: "c/cb/Aksum%2C_parco_delle_stele_settentrionali%2C_02.jpg", width: 5304, author: "Sailko", license: "CC BY 3.0", licenseUrl: "https://creativecommons.org/licenses/by/3.0" },
+  "wm-89756127": { path: "a/ab/Aksum%2C_parco_delle_stele_settentrionali%2C_11.jpg", width: 5472, author: "Sailko", license: "CC BY 3.0", licenseUrl: "https://creativecommons.org/licenses/by/3.0" },
 };
 
 /** Business type -> item name -> Commons photo id. Fills only items the Unsplash library has no photo for. */
@@ -101,8 +104,9 @@ export const COMMONS_ITEMS: Record<string, Record<string, string>> = {
   "Desert Camp": { "Hut with bedding": "wm-18497632" },
   "Ethiopian Restaurant": { "Beyaynetu": "wm-35955252", "Special kitfo": "wm-36015849" },
   "Flooring Install": { "Floor levelling": "fl-3686052509" },
-  "Historical Tour": { "Private tour": "wm-89756094" },
+  "Historical Tour": { "Northern circuit": "wm-89756127", "Private tour": "wm-89756094" },
   "Home Healthcare": { "Elderly care day": "fl-29095585453" },
+  "Hotel Restaurant": { "Fasting platter": "wm-36023913" },
   "IP Lawyer": { "Copyright advice": "fl-27571522123" },
   "Image Consultant": { "Style guide": "fl-2298993649" },
   "Lake Cruise": { "Island monasteries trip": "wm-61921085" },
@@ -119,7 +123,7 @@ export const COMMONS_ITEMS: Record<string, Record<string, string>> = {
   "Sports Academy": { "Taekwondo": "fl-6099430948" },
   "Teff Farming": { "Mixed teff (sergegna)": "wm-31161671", "Teff by the kg": "wm-76451202", "White teff (magna)": "wm-29566489" },
   "Tej & Traditional": { "Birz": "wm-36101708", "Tej (bottle)": "wm-58186909" },
-  "Tour Operator": { "Private tour": "wm-61921049" },
+  "Tour Operator": { "Lalibela day trip": "wm-28203032", "Private tour": "wm-61921049" },
 };
 
 /** The thumbnail widths Wikimedia serves (others are refused): the smallest one at least `width` is used. */

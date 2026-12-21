@@ -207,3 +207,55 @@ describe('an item\'s settings', () => {
     expect(screen.queryByRole('button', { name: 'Settings for Teff flour' })).toBeNull();
   });
 });
+
+/**
+ * Step 11 (flag studio_settings_beside, DECISIONS 2026-12-21): on a computer
+ * or tablet the panel opens beside its section, over the form column, when a
+ * whole panel fits there, so it does not cover the page it changes. jsdom has
+ * no layout, so the section's place is given; the browser test checks the rest.
+ */
+describe('Step 11: the Settings panel beside its section', () => {
+  const rect = (left: number) => ({ left, top: 200, right: left + 500, bottom: 500, width: 500, height: 300, x: left, y: 200, toJSON: () => ({}) }) as DOMRect;
+  const placeSections = (left: number) => {
+    Element.prototype.getBoundingClientRect = function (this: Element) {
+      return this.matches('[data-preview-section]') ? rect(left) : rect(0);
+    };
+  };
+  const openHero = () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Settings for Top of your page' }));
+    return screen.getByRole('dialog');
+  };
+
+  it('fits beside the section only when a whole panel fits before it', async () => {
+    const { besidePlace } = await import('@/components/showroom/studio/SectionSettings');
+    expect(besidePlace(rect(608), 1440)).toBe('left'); // 608 − 12 − 352 = 244
+    expect(besidePlace(rect(372), 1440)).toBe('left'); // exactly 8 left at the edge
+    expect(besidePlace(rect(371), 1440)).toBeNull();
+    expect(besidePlace(rect(40), 1440)).toBeNull(); // the preview alone
+    expect(besidePlace(rect(350), 360)).toBe('left'); // a narrow window: a narrower panel (328)
+    expect(besidePlace(rect(347), 360)).toBeNull();
+    expect(besidePlace(null, 1440)).toBeNull();
+  });
+
+  it('opens beside the section when there is room', () => {
+    placeSections(608);
+    setup({ settingsBeside: true });
+    expect(openHero()).toHaveAttribute('data-placement', 'beside');
+  });
+
+  it('opens below the button without room, and with the flag off', () => {
+    placeSections(40);
+    const { unmount } = setup({ settingsBeside: true });
+    expect(openHero()).toHaveAttribute('data-placement', 'below');
+    unmount();
+    placeSections(608);
+    setup({ settingsBeside: false });
+    expect(openHero()).toHaveAttribute('data-placement', 'below');
+  });
+
+  it('the phone layout keeps its sheet', () => {
+    placeSections(608);
+    setup({ settingsBeside: true, settingsSheet: true });
+    expect(openHero()).not.toHaveAttribute('data-placement');
+  });
+});

@@ -23,9 +23,9 @@ and 2026-12-14 "Three audience videos".
 | `capture-guide.mjs` | Steps `g-*` (guide) and `b-*` (builder). |
 | `capture-story.mjs` | Steps `st-*` (the Selam Café story; data from `note/2026-12-10-promo-ai-people/tools/seed.mjs`). |
 | `capture-start.mjs` | Video 1, steps `s-*`: Liya signs up for real (the 6-digit code is read from the local backend log), scrolls the feeds, likes, follows, fills her profile with a YouTube link, creates a business and a website with a Video part, and finds it in the Business feed. The sign-up step always runs; Liya is deleted at the end. |
-| `capture-owner.mjs` | Video 2, steps `o-*`: templates, Abebe Store's site from scratch, live changes (edit, add, move, delete, Update), a second business (Abebe Café) with a menu, switching, an order. |
+| `capture-owner.mjs` | Video 2, steps `o-*`: templates, Abebe Store's site from scratch, live changes (edit, add, move, delete, Update), a second business (Abebe Café) with a menu, switching, an order. Since 21 Dec 2026 the builder steps are `o2-tpl`, `o2-build` and `o2-edit`: the owner works **on the Live preview** (tap a heading and type, item Settings → Sold out, Delete item, the section toolbar's Add below / Move / Remove, the Video part's link, his own contact details, Publish and Update). The v1 stills in `o-tpl`, `o-build` and `o-edit` stay for the v1 render. Step `o2-cafe` (owner v3) builds the second business, Abebe Café, the same way: the Coffee Shop template, name and line, prices (Croissant becomes Sambusa), Add dish, his own photos (dishes, top photo, gallery), Opening hours ("Use these hours"), contact, a demo Premium plan, Publish, and a visitor's view. The v2 still set `o-cafe` stays. |
 | `capture-customer.mjs` | Video 3, steps `c-*`: Kebede as a customer (feeds, Nearby, search and sort, a supermarket, reviews, hotels, food, a salon booking, helpers). |
-| `shots/film/` | 6 s of *Big Buck Bunny* (© Blender Foundation, CC BY 3.0, peach.blender.org), 24 pictures a second. YouTube does not play videos to the cloud computer that captures the screens, so the scenes lay these pictures into the real player's box (`play:box` in `taps.json`). On a real phone the YouTube player plays the film itself. |
+| `shots/film/` | 6 s of *Big Buck Bunny* (© 2008 Blender Foundation, www.bigbuckbunny.org, licensed under CC BY 3.0, creativecommons.org/licenses/by/3.0/), 24 pictures a second. From v2 (21 Dec 2026) the start video shows the credit on screen while the film is visible (copy `credit.film`), and the video descriptions name it; see DECISIONS 2026-12-21, which a lawyer should review before launch. YouTube does not play videos to the cloud computer that captures the screens, so the scenes lay these pictures into the real player's box (`play:box` in `taps.json`). On a real phone the YouTube player plays the film itself. |
 | `shots/<step>/<still>.webp` | The stills, committed so renders repeat exactly. |
 | `shots/taps.json`, `shots/taps.js` | Tap points and scroll positions, read by the scenes (`tap()`, `scrolled()`). |
 
@@ -42,7 +42,7 @@ From `frontend-next/`, with the local stack up (`bash note/2026-11-05-internatio
 ```bash
 source ~/.nodbusiness-local/env.sh
 export PROMO_CHROMIUM=$(ls -d /opt/pw-browsers/chromium-*/chrome-linux64/chrome | head -1)
-export PROMO_DEBUG=/tmp/promo-debug   # optional: a screenshot of any step that fails
+export PROMO_DEBUG=/tmp/promo-debug   # optional: a screenshot of any step that fails, and the lines of any hydration error
 node scripts/promo/real/capture-guide.mjs              # every g-* and b-* step
 node scripts/promo/real/capture-story.mjs
 node scripts/promo/real/capture-start.mjs              # video 1 (s-*)
@@ -60,6 +60,38 @@ node scripts/promo/real/capture-customer.mjs           # video 3 (c-*)
   at the new files.
 - A still is never edited by hand: if the app looks wrong in it, fix the app
   or the demo data and capture again. Nothing in a still may be faked UI.
+
+## Landing videos v2 (21 Dec 2026)
+
+`start`, `owner` and `customer` render as `v2` (`render.mjs`). What changed,
+all in the scenes and the engine, never in a still:
+
+- **The promise first.** Each clip opens with a 3 s `hook` shot: the logo and
+  one line (copy `hook.*`) over a result still. The poster is that frame
+  (`poster: 1.5`).
+- **"Start free".** A chip ("Free to start. Takes a minute.", copy `cta`) at
+  65 % of the clip (`run(..., { cta })`), and a closing `endCard` shot (logo,
+  copy `end.*`, a "Start free" button picture, copy `freeLine`). No web
+  address is drawn. The player under the video carries the real link
+  (`components/promo/PromoGuide.tsx`, `cta`).
+- **The film credit** (`credit: [from, to]` on a shot), a small pill at the
+  top of the screen.
+- **Captions** fade in with their band, so the band is never up empty.
+- **The hotel booking** sheet rises from the dialog's own top edge (`sheet: 48`),
+  so the room list no longer shows through it.
+- **The shared link** in the customer video: the capture copies the post's
+  link from the real Share button, then shows it on the public site's address
+  (`https://nodbusiness.vercel.app`, the default in `postLink()`,
+  `lib/socialApi.ts`) instead of the local test server's `localhost`. The
+  post id stays the real one. This is demo data, like the `@example.com`
+  users, not faked UI.
+- **Amharic** subtitles come from `copy.js` (`am`), keyed like the English
+  ones, and `render.mjs` writes `<name>-v2.am.vtt` with the same timings
+  (`node scripts/promo/render.mjs customer --subs` for the tracks alone). The
+  translated track also carries the words drawn on the picture (the promise,
+  the chip, the closing card), which stay English in the frame. The approved
+  v1 lines are kept; the new v2 lines were approved by the owner on 21 Dec
+  2026. Mark any new line `// draft` until the owner approves it.
 
 ## Notes
 

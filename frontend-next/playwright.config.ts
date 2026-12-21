@@ -69,6 +69,12 @@ export default defineConfig({
     // One worker: the spec times the globe animation, which CPU contention would skew.
     { name: 'landing-chromium', testMatch: /landing-hero-fit\.spec\.ts/, use: { ...devices['Desktop Chrome'], ...chrome } },
     { name: 'landing-webkit', testMatch: /landing-hero-fit\.spec\.ts/, use: { ...devices['Desktop Safari'] } },
+    // Editing on Studio's Live preview (e2e/studio-preview-editing.spec.ts) in Safari's
+    // engine: the computer tests as Safari on a Mac, the @phone ones as an iPhone.
+    // @chromium-only: touch sent through the Chrome DevTools Protocol. The speed guard
+    // (studio-typing-speed.spec.ts) needs that protocol too, so it stays in Chromium.
+    { name: 'studio-webkit', testMatch: /studio-preview-editing\.spec\.ts/, grepInvert: /@phone/, use: { ...devices['Desktop Safari'] } },
+    { name: 'studio-iphone', testMatch: /studio-preview-editing\.spec\.ts/, grep: /@phone/, grepInvert: /@chromium-only/, use: { ...devices['iPhone 14'] } },
     // Messaging M7: the same two-person flows on a phone, an iPhone, a tablet
     // and a computer. Chromium projects use the installed Chrome when
     // E2E_CHROME_PATH is set; the Apple devices run on WebKit.

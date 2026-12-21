@@ -8882,6 +8882,31 @@
         "x-source": "backend/routes/flags.ts:34"
       }
     },
+    "/api/flags/studio-page-words": {
+      "get": {
+        "operationId": "get_flags_studio_page_words",
+        "tags": [
+          "flags"
+        ],
+        "summary": "GET /api/flags/studio-page-words",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "optional",
+        "x-source": "backend/routes/flags.ts:34"
+      }
+    },
     "/api/flags/studio-preview-editing": {
       "get": {
         "operationId": "get_flags_studio_preview_editing",
@@ -8914,6 +8939,31 @@
           "flags"
         ],
         "summary": "GET /api/flags/studio-section-drag",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "optional",
+        "x-source": "backend/routes/flags.ts:34"
+      }
+    },
+    "/api/flags/studio-settings-beside": {
+      "get": {
+        "operationId": "get_flags_studio_settings_beside",
+        "tags": [
+          "flags"
+        ],
+        "summary": "GET /api/flags/studio-settings-beside",
         "security": [
           {},
           {
@@ -9129,7 +9179,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/flags.ts:101"
+        "x-source": "backend/routes/flags.ts:103"
       }
     },
     "/api/flags/language-picker": {
@@ -9154,7 +9204,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/flags.ts:108"
+        "x-source": "backend/routes/flags.ts:110"
       }
     },
     "/api/flags": {
@@ -9181,7 +9231,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/flags.ts:114"
+        "x-source": "backend/routes/flags.ts:116"
       }
     },
     "/api/flags/{name}": {
@@ -9221,7 +9271,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/flags.ts:128"
+        "x-source": "backend/routes/flags.ts:130"
       },
       "put": {
         "operationId": "put_flags_name",
@@ -9265,7 +9315,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/flags.ts:135"
+        "x-source": "backend/routes/flags.ts:137"
       }
     },
     "/api/friends/mutual": {

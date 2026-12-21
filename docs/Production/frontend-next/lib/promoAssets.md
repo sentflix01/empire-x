@@ -23,6 +23,30 @@ anyone), `builder` → `owner-v1` ("For business owners"), `story` →
 `public/promo/`. `pickRendition` picks the smaller file that still covers
 the frame; `posterSrcSet` lists both posters.
 
+Since 21 Dec 2026 the three slots play `start-v2`, `owner-v2` and
+`customer-v2` (DECISIONS 2026-12-21, Landing videos v2, Proposed): each opens
+on a one-line promise (the poster is that frame), shows a "Start free" chip
+at 65 % and ends on a "Start free" card; the owner video's builder part is
+recorded on the Live preview. The `v1` files stay in `public/promo/`; to go
+back, point the three entries at `v1` again. The `v2` Amharic tracks come
+from `scripts/promo/copy.js` (`am`) with the English timings.
+
+Later on 21 Dec 2026 the `builder` slot moved to `owner-v3` (DECISIONS
+2026-12-21, "Owner video v3: the café part on the Live preview"): the second
+business, Abebe Café, is also built on the Live preview from the Coffee Shop
+template (name, prices, Add dish, own photos, opening hours, contact, publish),
+about 4 min 43 s. The `owner-v2` files stay; to go back, point `builder` at
+`v2` again.
+
+`HERO_SHOT` (21 Dec 2026, DECISIONS "Landing hero on phones: a phone with the
+real app peeks from the bottom") names the landing hero's still for phones and
+tablets: the real Business feed (Bole Fresh Market) from `start-v2` at 50.9 s,
+cropped to the app screen, as `hero-shop-360x640-v1.webp` (26 KB) and
+`hero-shop-576x1024-v1.webp` (43 KB). The comment in the source gives the
+ffmpeg command to re-take it if that video is re-recorded. `PROMO.teaser`
+(a 15 s wordless loop, `scripts/promo/scenes/teaser.html`) was tried in the
+hero on the same day and replaced by the still; its files stay, unused.
+
 The three audience videos also name Amharic subtitles (`captionsAm`,
 `public/promo/<name>-v1.am.vtt`, added 14 Dec 2026). They have the same cues and
 timings as the English file. The English words drawn into the picture are unchanged;

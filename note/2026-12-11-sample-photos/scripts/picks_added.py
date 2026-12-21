@@ -2,6 +2,8 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Lash Extensions" / "Lash removal" was a photo credited to the studio account "Bermix Studio": now a lash technician working along a client's lash line with a micro-brush, an under-eye pad in place (batch 74).
+  "Lash Extensions": {"Lash removal": "id:mH9EVnrSAnE"},
   # "Travel Agency" / "Visa document help" was a photo shared with the Immigration hero and the Visa Service item: now miniature travellers with luggage carts on a passport page full of visa stamps (batch 66).
   "Travel Agency": {"Visa document help": "id:ivG8LkDrtjs"},
   # "Study Abroad" / "University application help" was a photo credited to the studio account "Cytonn Photography": now a stone university hall framed by autumn trees (batch 64).
@@ -90,7 +92,8 @@ A = {
   "Real Estate Developer": {"Payment plans": "id:rgJ1J8SDEAY"},
   # "Chiropractic" / "Follow-up session" was the same photo as Body Sculpting's hero: now a therapist guiding a grip exercise, hands only (batch 33).
   # "Chiropractic" / "First visit" was a photo credited to the brand account "Sincerely Media": now an empty treatment room with an adjusting table and a spine model (batch 59).
-  "Chiropractic": {"Follow-up session": "id:1qDH4R1SLn4", "First visit": "id:Cyw1t03KMGk"},
+  # "Chiropractic" / "Follow-up session" was a photo credited to the studio account "Sincerely Media": now a practitioner adjusting a patient's shoulder on a treatment table (batch 67).
+  "Chiropractic": {"Follow-up session": "id:uLWW09LLG04", "First visit": "id:Cyw1t03KMGk"},
   # "Environmental" / "Waste plan" was the same photo as Waste Management's hero: now separate waste bins beside a building (batch 33).
   "Environmental": {"Waste plan": "id:yNo7pGe6VNA"},
   # "Architecture Firm" / "Interior design" was the same photo as Real Estate Agency's hero: now a finished living room with fireplace and shelves (batch 33).
@@ -129,7 +132,8 @@ A = {
   # "Bed & Breakfast" / "Double room" was a photo credited to the company account "Point3D Commercial Imaging Ltd.": now a made double bed with white linen beside a wooden bedside table and lamp (batch 56).
   "Bed & Breakfast": {"Airport pickup": "id:XDw-MK_Kp6Q", "Twin room": "id:vFXMsnuOMTg", "Double room": "id:nVDaaKMtiMo"},
   "Beekeeping": {"White honey": "id:ZlIbeZy7ml4"},
-  "Beverage Distributor": {"Bottled water (pack of 12)": "id:rJxh46Mf5ZQ", "Juice (case of 12)": "id:hom5fPULf4I", "Soft drinks (crate of 24)": "id:8tyKRb0B3iA"},
+  # "Beverage Distributor" / "Soft drinks (crate of 24)" was "8tyKRb0B3iA", empty stacked crates, shared with Wholesale Supplier: now a row of unlabelled soda bottles in different colours (batch 78).
+  "Beverage Distributor": {"Bottled water (pack of 12)": "id:rJxh46Mf5ZQ", "Juice (case of 12)": "id:hom5fPULf4I", "Soft drinks (crate of 24)": "id:JVSHDB5p4gE"},
   "Bike Tour": {"City bike tour": "id:hfhra5dsnXg"},
   "Bird Watching": {"Endemics trip": "id:_60HCmp1nOA"},
   # "Body Sculpting" / "Follow-up visit" was the same photo as four other clinics' "Follow-up visit": now a clinician measuring a waist (batch 37).
@@ -146,7 +150,8 @@ A = {
   "Cleaning Supplies": {"Laundry soap 3 kg": "id:PWkf_HNas_k"},
   "Coffee Shop": {"Chechebsa": "id:wUi30yTt89g"},
   "Concrete Cutting": {"Floor sawing": "id:ZYXXtS8_xXQ"},
-  "Container Sales": {"Fitting": "id:CxSuOhNF_q0"},
+  # "Container Sales" / "Container delivery" was "8wzA6oI5EbU", two decorated trucks with no container, shared with Port Handling: now a truck carrying one plain, unmarked container over a bridge (batch 78).
+  "Container Sales": {"Fitting": "id:CxSuOhNF_q0", "Container delivery": "id:AzapXpDh2no"},
   # "Cosmetics Store" / "Make-up session" was the same photo as Makeup Agency's hero: now make-up brushes on a dark surface (batch 34).
   "Cosmetics Store": {"Matte lipstick": "id:NnsqpLjiA94", "Make-up session": "id:W69XtU15eRM"},
   "Courier Franchise": {"International documents": "id:GQXtl7L4Ldc"},
@@ -213,7 +218,8 @@ A = {
   # "Nutrition Coaching" / "Follow-up session" was the same photo as Catering Business's "Office lunch": now a food diary beside healthy bowls (batch 38).
   "Nutrition Coaching": {"Follow-up session": "id:SS-fmXU7UyM", "Meal plan": "id:Hmhn6g_Owg4"},
   # "Occupational Therapy" / "Therapy session" was a photo credited to the brand account "Sincerely Media": now a wooden lacing board threaded with coloured cords (batch 59).
-  "Occupational Therapy": {"Home or school visit": "id:Cl2DhalcsO0", "Therapy session": "id:XXO80UT3yfc"},
+  # "Occupational Therapy" / "Assessment" was a photo credited to the studio account "Sincerely Media": now a hand squeezing a grip trainer, as in a grip-strength test (batch 74).
+  "Occupational Therapy": {"Home or school visit": "id:Cl2DhalcsO0", "Therapy session": "id:XXO80UT3yfc", "Assessment": "id:BxIeWbR8oLE"},
   "Oil Distributor": {"Cooking oil (20 L)": "id:Ow9n0Nlv7EM"},
   "Oilseed Farming": {"Sesame for local buyers": "id:HlDtashlk_k"},
   # "Oncology Center" / "Follow-up visit" was the same photo as four other clinics' "Follow-up visit": now a patient's hand with an IV line (batch 37).
@@ -258,7 +264,8 @@ A = {
   # "Spa & Wellness" / "Relaxation massage" was the same photo as Massage Therapy's hero: now hot stones placed on a back, no face (batch 31).
   "Spa & Wellness": {"Couple package": "id:lyicBM-7zFA", "Relaxation massage": "id:SMwCQZWayj0"},
   # "Speech Therapy" / "Therapy session" was the same photo as Educational Toys's hero: now wooden alphabet letters (batch 35).
-  "Speech Therapy": {"Parent guidance session": "id:EwmBLsCDIgo", "Therapy session": "id:azA1hLbjBBo"},
+  # "Speech Therapy" / "Speech assessment" was a blank notebook on a desk ("WDg7DlQmfhg"): now a hand filling in a form on a clipboard in a bright room (batch 80).
+  "Speech Therapy": {"Parent guidance session": "id:EwmBLsCDIgo", "Therapy session": "id:azA1hLbjBBo", "Speech assessment": "id:_9Cdw2Q6ZiI"},
   "Spice Farm": {"Korarima (Ethiopian cardamom)": "id:TRj2G4-yBy4"},
   "Spice Shop": {"Mitmita (250 g)": "id:Nzxqc-Vb6zw", "Shiro powder (1 kg)": "id:3o3pZBSn-IU"},
   # Sports Academy "Taekwondo" moved to a Flickr photo in batch 16 (picks_commons.py); record kept in added_photos.json.
@@ -312,6 +319,28 @@ A = {
 # H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.py, which is kept as the record of
 # the first pick. The photo record is in ../added_photos.json. Applied by add_items.py, merged by gen.py.
 H = {
+  # Was "crHhZlES310", a black-and-white parked box truck, still used by Lab Supplies: now a plain white trailer truck on the road (batch 79).
+  "Refrigerated Transport": "id:ZhNYKwjRMh4",
+  # Was "Q1zJtNdMEQY", an empty lounge: now a child on the floor with a wooden alphabet puzzle, no face shown (batch 79).
+  "Speech Therapy": "id:3Xa4JziXxa0",
+  # Was "E813FON0wDQ", an empty classroom that did not show the support: now colourful textured sensory balls of the kind used in special-needs support (batch 75).
+  "Special Needs": "id:ldrUwxVVt3I",
+  # Was "3wylDrjxH-E", an empty lounge that did not show parents or children: now two parents walking a mountain path holding their child's hands, seen from behind (batch 73).
+  "Parenting Workshop": "id:REKXJ7JhwiI",
+  # Was "WBBkY_fpLiI", a city skyline that did not show guiding: now a guide with a headset microphone telling a group of visitors about an exhibit (batch 72).
+  "Cultural Guide": "id:naxjU64PQTI",
+  # Was "Mu9uo42SXEY", a photo of a metal roof that did not show the work: now spray foam insulation filling the spaces between wall framing (batch 71).
+  "Insulation": "id:nIlAoV8bZxo",
+  # Was "hYjIYsJuyVQ", a mountain landscape with no climbers: now hikers with backpacks on a rocky mountain trail (batch 71).
+  "Mountain Climb": "id:uTTqR_-YI40",
+  # Was "BtLoUZ6Ic7I", a photo of a gated house that did not show the service: now security cameras mounted on a pole (batch 71).
+  "Security Services": "id:oQD9uq4Rd4I",
+  # Was "-NUNSHfOgdQ", a photo of an empty rooftop that did not show the work: now a worker in a protective suit spraying waterproof coating on a flat roof (batch 71).
+  "Waterproofing": "id:MCMWHK-WEZU",
+  # Was "dNFqy2M5-_0", a photo of a corridor with a cafe sign that did not show care: now a doctor taking notes during a consultation with a patient (batch 70).
+  "Medical Tourism": "id:XjpH81N6rDc",
+  # Was "wKfAiJTgyK8", a photo of filing drawers that did not show the work: now two hands typing on a keyboard beside a lined record sheet (batch 70).
+  "Data Entry": "id:skQu9sxceH8",
   # Was "9tmKEDz03uw", a photo credited to the archive account "Amsterdam City Archives": now a cable-stayed bridge under construction, its deck reaching out from the tower (batch 64).
   "Engineering": "id:qEwJFHU3uOE",
   # Was "OyCl7Y4y0Bk", a photo credited to the company account "Element5 Digital": now an evening class seen from the back row, a teacher at a wall of chalkboards (batch 63).
@@ -341,12 +370,28 @@ H = {
   # Was "meal-prep#0", the same hero photo as Meal Prep Service: now a plate with a measuring tape.
   "Weight Loss": "id:YQQJHawSM_4",
   # Was "windshield#6", a road seen through a windscreen: now a hand on a steering wheel (batch 26).
-  "License Assistance": "id:KA57F1K2WLk",
+  # Was "KA57F1K2WLk", a hand on a steering wheel that did not show the licence service: now a red-and-white learner-driver L sign (batch 75).
+  # Was "DdNAlyu5ucs", a learner-driver L sign, a letter not known in every country: now a driving examiner with a clipboard pointing a candidate to a car on a cone course (batch 77).
+  "License Assistance": "id:tyhpK_QelPo",
 }
 
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
 # batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
 B = {
+  # Was "BlIhVfXbi9s", a wall clock and a plant: now a circle of open hands, as in a support group (batch 81).
+  "Addiction Treatment": "id:fkFNBCQ6kQA",
+  # Was "qYqDIPB3sik", a metal water tank: now raindrops standing on a waterproof membrane over a wall frame (batch 81).
+  "Waterproofing": "id:y_V_eqOw7Go",
+  # Was "EQucs66pts0", an almost black photo: now gloved hands tattooing a small design, no face shown (batch 81).
+  "Tattoo Studio": "id:UVdrN_Wi4P0",
+  # Was "vKbqctqiZEg", a delivery bag with a readable Uber Eats label: now a plain taped cardboard parcel (batch 81).
+  "Courier Service": "id:Yji-AlsZpHU",
+  # Was "kubiNW8MceM", a desk with a laptop: now two children, faces hidden, pointing at pictures in a storybook (batch 80).
+  "Speech Therapy": "id:zRwXf6PizEo",
+  # Was "inoZpsBQRqk", a photo credited to the studio account "Sincerely Media": now a clinician fitting a wrist splint on a patient's forearm (batch 76).
+  "Occupational Therapy": "id:CfdzNybONzc",
+  # Was "p33-JPlv55g", a photo credited to the studio account "Bermix Studio": now community health workers taking blood pressure readings at an outdoor table (batch 67).
+  "Public Health": "id:7-fAqdVcbAw",
   # Was "fplnXE5loWo", a photo credited to the account "freestocks": now assorted makeup brushes standing in pots on a dressing table (batch 66).
   "Makeup Agency": "id:aMuq-Xz7R_M",
   # Was "hZ7wSMMWGMA", a photo credited to the brand account "Poko Skincare": now an open five-shade eyeshadow palette and applicator on white (batch 64).
@@ -432,6 +477,8 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "9IcKPSQ9G5Q", twigs in a glass vase: now picture-and-letter puzzle pieces, an adult and a child holding up the apple (batch 79).
+  "Speech Therapy": {"9IcKPSQ9G5Q": "id:aOfQSijWe9w"},
   # Was "RvPDe41lYBA", a photo credited to the brand account "Grovemade": now hands typing on a laptop at a window desk (batch 65).
   "Virtual Assistant": {"RvPDe41lYBA": "id:mfB1B1s4sMc"},
   # Was "n1LIveUPls4", a photo credited to the museum account "Museums Victoria": now a tutor and learner working through a lesson binder at a library table (batch 65).
@@ -499,4 +546,16 @@ G = {
   "Home Healthcare": {"qg4bsLrwhl0": "id:mwGrAl1X514"},
   # Was "ovGrEUgrkyE" (credit showed a review-site web address): now a close-up of a battery terminal post (batch 47).
   "Car Battery": {"ovGrEUgrkyE": "id:uOMG6m4-n1k"},
+}
+
+# Unsplash item photos removed so that a clearer Wikimedia Commons photo in picks_commons.py shows instead
+# (DECISIONS 2026-12-21: the clearest photo wins, whatever the source). To undo, delete the line here and the
+# matching line in picks_commons.py, then run add_items.py and commons_add.py.
+D = {
+  # Was "RTwZwRqcyVs", the Ethiopian Restaurant hero: now a vegetarian fasting platter on injera (batch 68).
+  "Hotel Restaurant": ["Fasting platter"],
+  # Was "6SgfEwkA02Y", the Historical Tour hero: now Bete Giyorgis, the rock-hewn church in Lalibela (batch 68).
+  "Tour Operator": ["Lalibela day trip"],
+  # Was "hYjIYsJuyVQ", the Mountain Climb hero: now the stelae field of Axum (batch 68).
+  "Historical Tour": ["Northern circuit"],
 }

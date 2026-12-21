@@ -10,11 +10,12 @@
  * Each part shows only while its flag is on; the server applies the same rules.
  */
 import React, { useState } from 'react';
-import { availabilityText, amountText, itemRules, lotLine, type FarmItem } from '@/lib/agriculture';
+import { availabilityText, amountText, itemRules, lotFacts, type FarmItem } from '@/lib/agriculture';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import { fillForWhiteText } from '@/lib/contrast';
 import ProSheet from '@/components/professional/ProSheet';
 import { FarmEnquiryForm, LotRequestForm, type LotKind } from './FarmForms';
+import { FactsLine, ValueIn } from '@/components/showroom/ValueText';
 
 const pill = 'min-h-9 rounded-full px-4 text-xs font-semibold';
 
@@ -27,20 +28,20 @@ export default function FarmItemExtras({ item, name, showroomId, businessName, t
   const [askOpen, setAskOpen] = useState(false);
   const r = itemRules(item);
   const reg = typeof item.registrationNo === 'string' ? item.registrationNo.trim() : '';
-  const facts = lots && r.exportLot ? lotLine(item) : '';
+  const facts = lots && r.exportLot ? lotFacts(item) : [];
   const season = units ? availabilityText(r) : null;
   const canAsk = !!showroomId || preview;
 
   return (
     <div className="mt-1 space-y-1.5 text-xs">
       {units && r.unit && (
-        <p data-testid="farm-unit" className="text-muted-foreground">per {r.unit}{r.minOrder ? ` · Minimum ${amountText(r.minOrder, r.unit)}` : ''}</p>
+        <p data-testid="farm-unit" className="text-muted-foreground">per {r.unit}{r.minOrder ? <> · <ValueIn text={`Minimum ${amountText(r.minOrder, r.unit)}`} value={r.minOrder} /></> : ''}</p>
       )}
       {season && (
         <p data-testid="farm-availability" className={`inline-block rounded-full px-2 py-0.5 font-medium ${r.availability === 'soldout' ? 'bg-secondary text-muted-foreground' : 'bg-primary-subtle text-primary'}`}>{season}</p>
       )}
-      {reg && <p data-testid="farm-registration" className="text-muted-foreground">Registration no. {reg}</p>}
-      {facts && <p data-testid="farm-lot" className="text-muted-foreground">{facts}</p>}
+      {reg && <p data-testid="farm-registration" className="text-muted-foreground"><ValueIn text={`Registration no. ${reg}`} value={reg} /></p>}
+      {facts.length > 0 && <p data-testid="farm-lot" className="text-muted-foreground"><FactsLine facts={facts} /></p>}
 
       {lots && r.exportLot && canAsk && (
         <div className="flex flex-wrap justify-center gap-2 pt-1">

@@ -15,7 +15,14 @@
  *   title:    copy key of its step title; step: 1..6 (0 = no number)
  *   captions: [[from, to, copyKey], ...]                 guide subtitles
  *   land:     copy key of its one landing subtitle
- * run(shots, { titleCards, captions, cap: { size, line } }): cap makes the subtitles bigger.
+ *   hook:     copy key of a promise drawn over the screen with the logo (the
+ *             clip's first seconds: what the viewer gets, before any steps)
+ *   endCard:  copy key of the closing line under "Start free" on a full-frame
+ *             branded card (the last shot; it stays up, no fade to black)
+ *   credit:   [from, to]: the film credit (copy `credit.film`) under the screen
+ * run(shots, { titleCards, captions, cap: { size, line }, cta }): cap makes the
+ * subtitles bigger; cta = { at: 0.65, len: 4 } shows the "Start free" chip
+ * (copy `cta`) at that share of the clip.
  * A clip can replay a shot faster with { ...shot, k: 2 } (k = speed).
  * Everything is a function of t, so frames are exact (render.mjs).
  * Needs copy.js and common.js first.
@@ -186,6 +193,18 @@ const SCENE = { x: 36, y: 12, s: 0.8 };       // the app screen inside the frame
 const toCanvas = (x, y) => ({ x: SCENE.x + SCENE.s * x, y: SCENE.y + SCENE.s * y });
 const CAP = { size: 15.5, line: 20, maxW: 312, bottom: 630 };
 const LEAD = 2.0;                              // seconds of title card before a step
+const BRAND = '../../../public/brand';          // the app's own logo files
+
+/** Centered lines of big words ("**x**" highlighted); returns markup and the height used. */
+function bigWords(str, size, maxW, y0, lh, fill = '#ffffff', hl = HL) {
+  const lines = wrapRich(str, size, maxW);
+  const space = measure(' ', size, 800);
+  const markup = lines.map((ln, li) => {
+    const w = ln.reduce((a, wd, j) => a + measure(wd.w, size, 800) + (j && !wd.glue ? space : 0), 0);
+    return `<text x="${(180 - w / 2).toFixed(1)}" y="${(y0 + li * lh).toFixed(1)}" font-family="${FONT}" font-size="${size}" font-weight="800">${ln.map((wd, j) => `<tspan fill="${wd.bold ? hl : fill}">${j && !wd.glue ? ' ' : ''}${esc(wd.w)}</tspan>`).join('')}</text>`;
+  }).join('');
+  return { markup, h: lines.length * lh };
+}
 
 function run(shots, opts = {}) {
   const W = 360, H = 640, FADE = 0.35;
@@ -210,7 +229,18 @@ function run(shots, opts = {}) {
       start: s.start + (s.lead + a) / s.k, end: Math.min(s.start + (s.lead + b) / s.k, s.start + s.len), key, shot: s,
     }));
   });
-  window.CAPTIONS = caps.map((c) => ({ start: c.start, end: c.end, text: plain(L(`cap.${c.key}`)) }));
+  window.CAPTIONS = caps.map((c) => ({ start: c.start, end: c.end, key: `cap.${c.key}`, text: plain(L(`cap.${c.key}`)) }));
+  // Words drawn on the picture itself (always English in the frame): a
+  // translated subtitle track also carries them (render.mjs).
+  window.SCREEN_TEXT = [];
+  shots.forEach((s) => {
+    if (s.hook) window.SCREEN_TEXT.push({ start: s.start + 0.1, end: s.start + s.len - 0.1, key: `hook.${s.hook}` });
+    if (s.endCard) window.SCREEN_TEXT.push({ start: s.start + 0.3, end: s.start + s.len, key: `end.${s.endCard}`, extra: ['startFree', 'freeLine'] });
+  });
+  if (opts.cta) {
+    const t0 = total * (opts.cta.at ?? 0.65);
+    window.SCREEN_TEXT.push({ start: t0, end: t0 + (opts.cta.len ?? 4), key: 'cta' });
+  }
 
   svg.innerHTML = `
     <defs>
@@ -254,6 +284,32 @@ function run(shots, opts = {}) {
       <text id="tc-eyebrow" x="180" y="0" font-family="${FONT}" font-size="13" font-weight="800" fill="#ffffff" fill-opacity=".8" letter-spacing="3" text-anchor="middle"></text>
       <g id="tc-words"></g>
       <rect id="tc-line" x="0" y="0" width="0" height="5" rx="2.5" fill="url(#sweep)"/>
+    </g>
+    <g id="credit" opacity="0">
+      <rect id="credit-box" x="0" y="${SCENE.y + 8}" width="10" height="20" rx="10" fill="#020617" fill-opacity=".82"/>
+      <text id="credit-text" x="180" y="${SCENE.y + 21.5}" font-family="${FONT}" font-size="10" font-weight="600" fill="#ffffff" text-anchor="middle"></text>
+    </g>
+    <g id="cta" opacity="0">
+      <rect id="cta-box" x="0" y="0" width="10" height="34" rx="17" fill="#ffffff" stroke="${C.blue}" stroke-width="2"/>
+      <text id="cta-text" x="0" y="22.5" font-family="${FONT}" font-size="14" font-weight="800" fill="${C.ink}" text-anchor="middle"></text>
+    </g>
+    <g id="hook" opacity="0">
+      <linearGradient id="hookShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#020617" stop-opacity="0"/><stop offset=".25" stop-color="#020617" stop-opacity=".92"/><stop offset="1" stop-color="#020617" stop-opacity=".97"/></linearGradient>
+      <!-- Dark well before the logo, so app text under the promise never shows through. -->
+      <rect y="200" width="${W}" height="${H - 200}" fill="url(#hookShade)"/>
+      <g id="hook-logo"><image href="${BRAND}/nodbusiness-icon-on-blue-v3.svg" x="-22" y="-22" width="44" height="44"/>
+        <text x="30" y="7" font-family="${FONT}" font-size="20" font-weight="800" fill="#ffffff">Nodbusiness</text></g>
+      <g id="hook-words"></g>
+    </g>
+    <g id="ecard" opacity="0">
+      <rect width="${W}" height="${H}" fill="url(#card)"/>
+      <circle cx="300" cy="90" r="120" fill="#ffffff" opacity=".07"/><circle cx="40" cy="560" r="150" fill="#ffffff" opacity=".06"/>
+      <image href="${BRAND}/nodbusiness-icon-on-blue-v3.svg" x="140" y="150" width="80" height="80"/>
+      <text x="180" y="270" font-family="${FONT}" font-size="22" font-weight="800" fill="#ffffff" text-anchor="middle">Nodbusiness</text>
+      <g id="ec-words"></g>
+      <g id="ec-btn"><rect x="80" y="0" width="200" height="52" rx="26" fill="#ffffff"/>
+        <text id="ec-btn-text" x="180" y="33" font-family="${FONT}" font-size="19" font-weight="800" fill="${C.blue}" text-anchor="middle"></text></g>
+      <text id="ec-free" x="180" y="0" font-family="${FONT}" font-size="13" font-weight="600" fill="#ffffff" fill-opacity=".85" text-anchor="middle"></text>
     </g>`;
   shots.forEach((s, i) => { s.root = svg.querySelector(`[data-shot="${i}"]`); s.camEl = s.root.querySelector('.cam'); });
 
@@ -291,6 +347,25 @@ function run(shots, opts = {}) {
       }).join('');
       titleLayout[s.title] = { words, count: idx, lineY: y0 + (lines.length - 1) * 42 + 22, lineW: Math.max(...widths), eyebrowY: y0 - 46, tabW: measure(text, 12.5, 700) };
     });
+    shots.forEach((s) => {
+      if (s.hook) {
+        // Kept inside the screen card (x 36–324).
+        const b = bigWords(L(`hook.${s.hook}`), 26, 270, 0, 33);
+        s.hookLayout = { markup: b.markup, h: b.h };
+      }
+      if (s.endCard) {
+        const b = bigWords(L(`end.${s.endCard}`), 20, 300, 318, 28);
+        s.endLayout = { markup: b.markup, h: b.h };
+      }
+    });
+    el('credit-text').textContent = L('credit.film');
+    const crw = measure(L('credit.film'), 10, 600) + 20;
+    el('credit-box').setAttribute('x', (180 - crw / 2).toFixed(1)); el('credit-box').setAttribute('width', crw.toFixed(1));
+    el('cta-text').textContent = L('cta');
+    const cw = measure(L('cta'), 14, 800) + 36;
+    el('cta-box').setAttribute('x', (-cw / 2).toFixed(1)); el('cta-box').setAttribute('width', cw.toFixed(1));
+    el('ec-btn-text').textContent = L('startFree');
+    el('ec-free').textContent = L('freeLine');
     ready = true;
   }
 
@@ -313,7 +388,7 @@ function run(shots, opts = {}) {
       if (T < end || last) active = s;
       let o = prog(T, s.start, s.start + FADE);
       if (i === 0) o = Math.max(o, prog(T, 0, 0.25));
-      if (last) o = Math.min(o, 1 - prog(T, total - 0.6, total));
+      if (last && !s.endCard) o = Math.min(o, 1 - prog(T, total - 0.6, total));
       s.root.setAttribute('opacity', o.toFixed(3));
       const lt = (T - s.start) * s.k - s.lead;
       const c = camOf(s, lt);
@@ -385,7 +460,8 @@ function run(shots, opts = {}) {
     // Subtitles: the current line fades in over the last one.
     const capsEl = el('caps');
     if (ready && caps.length) {
-      const now = caps.filter((c) => T >= c.start - 0.05 && T <= c.end + 0.3);
+      // A line may start rising 0.3 s early, with its band, so the band is never up empty.
+      const now = caps.filter((c) => T >= c.start - 0.3 && T <= c.end + 0.3);
       const cur = now[now.length - 1] || null;
       const prev = now.length > 1 ? now[now.length - 2] : null;
       const anyNear = caps.some((c) => T >= c.start - 0.3 && T <= c.end + 0.5);
@@ -407,7 +483,7 @@ function run(shots, opts = {}) {
       ['cap-a', 'cap-b'].forEach((id) => el(id).setAttribute('y', textY.toFixed(1)));
       // The old line fades out first, then the new one fades in: never two lines on top of each other.
       const handover = prev && cur && T < cur.start + 0.3;
-      if (cur) setCap('cap-a', cur.key, Math.min(handover ? prog(T, cur.start + 0.12, cur.start + 0.3) : prog(T, cur.start, cur.start + 0.2), 1 - prog(T, cur.end, cur.end + 0.25)));
+      if (cur) setCap('cap-a', cur.key, Math.min(handover ? prog(T, cur.start + 0.12, cur.start + 0.3) : prog(T, cur.start - 0.3, cur.start), 1 - prog(T, cur.end, cur.end + 0.25)));
       else setCap('cap-a', null, 0);
       if (handover) setCap('cap-b', prev.key, 1 - prog(T, cur.start - 0.06, cur.start + 0.12));
       else setCap('cap-b', null, 0);
@@ -450,6 +526,55 @@ function run(shots, opts = {}) {
       el('tc-line').setAttribute('x', (180 - lw / 2).toFixed(1)); el('tc-line').setAttribute('width', lw.toFixed(1));
     } else {
       card.setAttribute('opacity', 0);
+    }
+
+    // The hook: a promise and the logo over the first screen.
+    const hook = el('hook');
+    if (ready && s && s.hookLayout && lt < s.dur) {
+      if (hook.dataset.key !== s.hook) {
+        hook.dataset.key = s.hook;
+        const y0 = 470 - s.hookLayout.h;
+        el('hook-words').innerHTML = s.hookLayout.markup.replace(/ y="(-?[\d.]+)"/g, (m, y) => ` y="${(Number(y) + y0 + 28).toFixed(1)}"`);
+        el('hook-logo').setAttribute('transform', `translate(${180 - (44 + 8 + measure('Nodbusiness', 20, 800)) / 2 + 22} ${y0 - 34})`);
+      }
+      const a = Math.min(prog(lt, 0.1, 0.45), 1 - prog(lt, s.dur - 0.4, s.dur));
+      hook.setAttribute('opacity', a.toFixed(3));
+      el('hook-words').setAttribute('transform', `translate(0 ${(14 * (1 - easeOut(prog(lt, 0.15, 0.7)))).toFixed(2)})`);
+    } else {
+      hook.setAttribute('opacity', 0);
+    }
+
+    // The closing card: logo, the line, "Start free".
+    const ec = el('ecard');
+    if (ready && s && s.endLayout) {
+      if (ec.dataset.key !== s.endCard) {
+        ec.dataset.key = s.endCard;
+        el('ec-words').innerHTML = s.endLayout.markup;
+        const by = 318 + s.endLayout.h + 6;
+        el('ec-btn').setAttribute('transform', `translate(0 ${by})`);
+        el('ec-free').setAttribute('y', (by + 80).toFixed(1));
+      }
+      const a = prog(lt, 0, 0.45);
+      ec.setAttribute('opacity', a.toFixed(3));
+      el('ec-btn').setAttribute('opacity', prog(lt, 0.5, 0.8).toFixed(3));
+      el('ec-free').setAttribute('opacity', prog(lt, 0.9, 1.3).toFixed(3));
+    } else {
+      ec.setAttribute('opacity', 0);
+    }
+
+    // The film credit, while the film plays.
+    const cr = s && s.credit;
+    el('credit').setAttribute('opacity', (ready && cr ? Math.min(prog(lt, cr[0], cr[0] + 0.3), 1 - prog(lt, cr[1] - 0.3, cr[1])) : 0).toFixed(3));
+
+    // "Start free" chip, once, about two-thirds in.
+    const cta = el('cta');
+    if (ready && opts.cta) {
+      const t0 = total * (opts.cta.at ?? 0.65), len = opts.cta.len ?? 4;
+      const a = Math.min(prog(T, t0, t0 + 0.35), 1 - prog(T, t0 + len - 0.35, t0 + len));
+      cta.setAttribute('opacity', Math.max(0, a).toFixed(3));
+      cta.setAttribute('transform', `translate(180 ${(22 - 10 * (1 - easeOut(prog(T, t0, t0 + 0.4)))).toFixed(2)})`);
+    } else {
+      cta.setAttribute('opacity', 0);
     }
   };
   window.setTime(0);

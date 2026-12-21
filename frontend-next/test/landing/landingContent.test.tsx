@@ -75,26 +75,33 @@ describe('LandingContent', () => {
 
   it('offers the three audience videos without loading any', () => {
     render(<LandingContent templateCount={20} />);
-    // One copy in the desktop hero, one in the section under it for phones and tablets,
-    // and "Watch how it works" once more beside the teaser on tall phones (2026-12-21).
-    expect(screen.getAllByRole('button', { name: /Watch how it works/ })).toHaveLength(3);
+    // One copy in the desktop hero, one in the section under it for phones and tablets, the
+    // Get started video once more as a small link under the phone hero's buttons (short phones),
+    // and on the phone with the real app (phones and tablets at least 600 px tall).
+    expect(screen.getAllByRole('button', { name: /Watch how it works/ })).toHaveLength(4);
     expect(screen.getAllByRole('button', { name: /For business owners/ })).toHaveLength(2);
     expect(screen.getAllByRole('button', { name: /For customers/ })).toHaveLength(2);
     expect(screen.queryByTestId('promo-guide-video')).toBeNull();
   });
 
-  it('puts the short teaser in the hero, after the actions, only on tall phones and tablets', () => {
+  it('shows a phone with the real app under the actions on phones and tablets at least 600 px tall', () => {
     render(<LandingContent templateCount={20} />);
     const hero = screen.getByTestId('landing-hero');
-    const teaser = within(hero).getByTestId('hero-teaser');
-    // Hidden by default; shown below lg on screens at least 700 px tall.
-    expect(teaser).toHaveClass('hidden', 'max-lg:[@media(min-height:700px)]:flex', 'lg:hidden');
+    const shot = within(hero).getByTestId('hero-shot');
+    // Hidden by default and on desktop; shown below lg on screens at least 600 px tall.
+    expect(shot).toHaveClass('hidden', 'max-lg:[@media(min-height:600px)]:block', 'lg:hidden');
     const guest = within(hero).getByRole('link', { name: /explore as a guest/ });
-    expect(guest.compareDocumentPosition(teaser) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(within(teaser).getByTestId('landing-loop')).toHaveAttribute('data-poster', '/promo/teaser-480x854-v1-poster.webp');
-    expect(within(teaser).getByRole('button', { name: /Watch how it works/ })).toBeInTheDocument();
-    // The phone video under the hero steps aside on those same screens, so it never plays twice.
-    expect(screen.getAllByTestId('media-phone').every((el) => el.classList.contains('max-lg:[@media(min-height:700px)]:hidden'))).toBe(true);
+    expect(guest.compareDocumentPosition(shot) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // A still of the real app, decorative and lazy (never fetched where it is hidden); no video.
+    const img = shot.querySelector('img')!;
+    expect(img).toHaveAttribute('src', '/promo/hero-shop-360x640-v1.webp');
+    expect(img).toHaveAttribute('alt', '');
+    expect(img).toHaveAttribute('loading', 'lazy');
+    expect(within(shot).queryByTestId('landing-loop')).toBeNull();
+    expect(within(shot).getByRole('button', { name: /Watch how it works/ })).toBeInTheDocument();
+    // The small Watch link steps aside where the phone shows, so there is one Watch cue, not two.
+    const small = within(hero).getAllByRole('button', { name: /Watch how it works/ }).find((el) => !shot.contains(el) && !el.closest('[data-testid="hero-media"]'))!;
+    expect(small).toHaveClass('max-lg:[@media(min-height:600px)]:hidden');
   });
 
   it('states only numbers it is given, not invented statistics', () => {

@@ -38,7 +38,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { PROMO } from '@/lib/promoAssets';
+import { HERO_SHOT, PROMO } from '@/lib/promoAssets';
 import GlobeLogo from '@/components/brand/GlobeLogo';
 import BrandLogo from '@/components/brand/BrandLogo';
 import Wordmark from '@/components/brand/Wordmark';
@@ -102,32 +102,46 @@ const TRUST: Item[] = [
 ];
 
 /**
- * Phones and tablets at least 700 px tall (decision 2026-12-21, "Landing hero on phones"):
- * the hero's content sits at the top and the short teaser fills the space under it.
- * Shorter screens keep the content centred and the phone video in the section below.
- * The variant is `max-lg:[@media(min-height:700px)]:…`, written out in full in each class
- * list, because Tailwind only generates classes it finds written whole in the source.
+ * Phones and tablets at least 600 px tall (decision 2026-12-21, "Landing hero on phones: a phone
+ * with the real app peeks from the bottom"): the hero's content sits at the top and a large phone
+ * showing the real app rises from the bottom edge (HeroShot). 600 px includes real phones, whose
+ * visible height in the browser is about 640–850 px. Shorter screens (small phones, phones held
+ * sideways) keep the content centred with the small "Watch how it works" link.
+ * The variant is `max-lg:[@media(min-height:600px)]:…`, written out in full in each class list,
+ * because Tailwind only generates classes it finds written whole in the source.
  */
 /**
- * The hero's teaser on tall phones and tablets: a 15 s wordless loop in a small phone frame,
- * left-aligned with the text and as tall as the space left under the buttons (up to 24rem).
- * The round play button opens the full "Get started" video; the pause button stops the loop.
- * It is display:none elsewhere, so its file is never requested there.
+ * The product shot: a large phone with a still of the real Business feed (HERO_SHOT), centred
+ * and cut by the bottom of the hero, so it reads big and invites the scroll. "Watch how it works"
+ * on it opens the full "Get started" video with its "Start free" panel. The picture is
+ * decorative (the button carries the name); it is display:none where it does not fit.
  */
-function HeroTeaser({ tr }: { tr: (key: string, fallback: string) => string }) {
+function HeroShot() {
   return (
-    <div data-testid="hero-teaser" className="hidden min-h-0 flex-1 items-center gap-3 pt-[clamp(1rem,3svh,2rem)] max-lg:[@media(min-height:700px)]:flex lg:hidden">
-      <div className="aspect-[9/16] h-full max-h-96 shrink-0 rounded-[1.5rem] bg-inverse p-1.5 shadow-2xl shadow-black/40 ring-1 ring-white/15">
-        <PromoVideo
-          clip={PROMO.teaser}
-          className="h-full w-full rounded-[1.1rem] bg-white"
-          sizes="220px"
-          buttonClassName="bottom-2 right-2"
-          description={tr('teaserDescription', 'A short animation without words: a person shares a photo, builds a website, publishes it, and a customer orders and pays them directly.')}
+    <div data-testid="hero-shot" className="relative hidden min-h-0 flex-1 max-lg:[@media(min-height:600px)]:block lg:hidden">
+      <div className="absolute left-1/2 top-[clamp(1.25rem,4svh,2.25rem)] w-[min(72vw,18rem)] -translate-x-1/2 rounded-[2.5rem] bg-inverse p-[0.6rem] shadow-[0_30px_80px_-10px_rgba(0,0,0,0.55)] ring-1 ring-white/20">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={HERO_SHOT.small.src}
+          srcSet={`${HERO_SHOT.small.src} ${HERO_SHOT.small.width}w, ${HERO_SHOT.large.src} ${HERO_SHOT.large.width}w`}
+          sizes="(min-width: 640px) 288px, 72vw"
+          width={HERO_SHOT.large.width}
+          height={HERO_SHOT.large.height}
+          alt=""
+          aria-hidden="true"
+          // Lazy: browsers do not fetch a lazy image that is not displayed, so short phones, phones
+          // held sideways and desktop never download it. Where it shows it is near the screen's
+          // bottom edge and loads at once.
+          loading="lazy"
+          decoding="async"
+          className="aspect-[9/16] w-full rounded-[1.9rem] object-cover object-top"
         />
+        {/* Near the top of the phone, so it is on screen even where only a strip of the phone shows
+            (an iPhone 14 in Safari shows about 100 px of it). */}
+        <div className="absolute inset-x-0 top-[1.75rem] flex justify-center">
+          <PromoGuide variant="pill" className="bg-inverse/70 shadow-lg shadow-black/30" cta />
+        </div>
       </div>
-      {/* A labelled button, not an icon on the small frame: it says what it opens and how long it is. */}
-      <PromoGuide variant="row" onDark className={`min-w-0 max-w-64 flex-1 ${ROW_ON_DARK}`} meta={tr('guideLength', '3 min')} />
     </div>
   );
 }
@@ -137,8 +151,7 @@ function HeroMedia({ tr, onDark = false }: { tr: (key: string, fallback: string)
   return (
     // On desktop the phone is sized by the screen height (9:16), so the hero never grows past one screen.
     <div className="mx-auto w-full max-w-[300px] lg:w-[calc(min(46svh,460px)*9/16+1.25rem)] lg:max-w-none">
-      {/* On tall phones the hero already plays the teaser, so only the "Watch" rows show here. */}
-      <div data-testid="media-phone" className={`rounded-[2.5rem] bg-inverse p-2.5 shadow-2xl shadow-black/30 ring-1 ${onDark ? 'shadow-black/40 ring-white/15' : 'ring-border dark:shadow-black/40 dark:ring-white/15'} max-lg:[@media(min-height:700px)]:hidden`}>
+      <div data-testid="media-phone" className={`rounded-[2.5rem] bg-inverse p-2.5 shadow-2xl shadow-black/30 ring-1 ${onDark ? 'shadow-black/40 ring-white/15' : 'ring-border dark:shadow-black/40 dark:ring-white/15'}`}>
         <PromoVideo
           clip={PROMO.landing}
           className="aspect-[9/16] w-full rounded-[2rem] bg-white"
@@ -149,9 +162,9 @@ function HeroMedia({ tr, onDark = false }: { tr: (key: string, fallback: string)
       </div>
       <div className="mt-[clamp(0.75rem,2.5svh,1.25rem)] space-y-2">
         <p className={`${EYEBROW} ${onDark ? 'text-white/75' : 'text-muted-foreground dark:text-white/75'}`}>{tr('watch', 'Watch')}</p>
-        <PromoGuide variant="row" onDark={onDark} className={onDark ? ROW_ON_DARK : undefined} meta={tr('guideLength', '3 min')} />
-        <PromoGuide variant="row" onDark={onDark} className={onDark ? ROW_ON_DARK : undefined} video="builder" meta={tr('builderLength', '4 min')} />
-        <PromoGuide variant="row" onDark={onDark} className={onDark ? ROW_ON_DARK : undefined} video="story" meta={tr('storyLength', '4 min')} />
+        <PromoGuide variant="row" onDark={onDark} className={onDark ? ROW_ON_DARK : undefined} meta={tr('guideLength', '3 min')} cta />
+        <PromoGuide variant="row" onDark={onDark} className={onDark ? ROW_ON_DARK : undefined} video="builder" meta={tr('builderLength', '4 min')} cta />
+        <PromoGuide variant="row" onDark={onDark} className={onDark ? ROW_ON_DARK : undefined} video="story" meta={tr('storyLength', '4 min')} cta />
       </div>
     </div>
   );
@@ -197,7 +210,7 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
         <DemoEndedNotice />
         {/* Below lg a column: centred on short screens; on tall phones the content goes to the
             top and the teaser fills the rest (decision 2026-12-21). From lg the two-column grid. */}
-        <div className={`${CONTAINER} relative flex h-full flex-col justify-center py-[clamp(0.75rem,3svh,2.5rem)] max-lg:[@media(min-height:700px)]:justify-start lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-14`}>
+        <div className={`${CONTAINER} relative flex h-full flex-col justify-center py-[clamp(0.75rem,3svh,2.5rem)] max-lg:[@media(min-height:600px)]:justify-start lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-14`}>
           <div data-page-guide="landing-actions" className="min-w-0 shrink-0">
             {/* Left-aligned with the headline; grows with the screen width (capped by its height). */}
             <GlobeLogo className="w-[clamp(4.5rem,min(30vw,24svh),16rem)] drop-shadow-2xl" />
@@ -216,14 +229,20 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
               </Link>
               <TryDemoButton className={OUTLINE} label={tr('tryDemoShort', 'Try demo')} />
             </div>
-            <Link data-page-guide="landing-guest" href="/feed" className={`mt-[clamp(0.5rem,2svh,1.25rem)] inline-flex items-center gap-1.5 rounded-md text-sm font-medium text-white/85 underline-offset-4 hover:text-white hover:underline ${FOCUS_ON_DARK}`}>
-              {tr('exploreLink', 'Or explore as a guest')}
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
+            <div className="mt-[clamp(0.25rem,1.5svh,1rem)] flex flex-wrap items-center gap-x-5">
+              <Link data-page-guide="landing-guest" href="/feed" className={`inline-flex min-h-11 items-center [@media(max-height:500px)]:min-h-0 gap-1.5 rounded-md text-sm font-medium text-white/85 underline-offset-4 hover:text-white hover:underline ${FOCUS_ON_DARK}`}>
+                {tr('exploreLink', 'Or explore as a guest')}
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+              {/* Phones and tablets: the videos sit below the hero, so the first one is offered here too.
+                  Hidden from 600 px tall, where the phone with the real app (HeroShot) carries the same button.
+                  Not on a short screen (a phone held sideways): the hero has no room for another row there. */}
+              <PromoGuide variant="link" meta={tr('guideLength', '3 min')} className="lg:hidden [@media(max-height:500px)]:hidden max-lg:[@media(min-height:600px)]:hidden" cta />
+            </div>
           </div>
 
-          {/* Tall phones and tablets: the short teaser under the buttons. */}
-          <HeroTeaser tr={tr} />
+          {/* Phones and tablets at least 600 px tall: the phone with the real app, under the buttons. */}
+          <HeroShot />
 
           {/* Desktop: the phone video, sized by the screen height, with the two full videos under it. */}
           <div className="hidden lg:block" data-testid="hero-media">

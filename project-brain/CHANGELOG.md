@@ -90,6 +90,20 @@
 - Sample-photo rule (owner, 21 Dec 2026): the clearest photo wins, whatever the source; Commons may now replace a weak Unsplash photo (DECISIONS 2026-12-21).
 - Unsplash batch 65: seven gallery photos replaced (Sports Equipment and Entrepreneurship, which were credited to web addresses, plus Architect & Interior, Notary Public, HR & Recruitment, Test Prep Center and Virtual Assistant).
 - Unsplash batch 66: five slots replaced (the Travel Agency and Visa Service visa items, which shared the Immigration hero, plus the Makeup Agency About photo, a Natural Soap gallery photo and an Organic Certification item).
+- Unsplash batch 67: two slots replaced (the Public Health About photo and the Chiropractic "Follow-up session" item).
+- Sample photos batch 68: Wikimedia Commons photos replace three Unsplash item photos that reused another type's main photo (Hotel Restaurant "Fasting platter", Tour Operator "Lalibela day trip", Historical Tour "Northern circuit"); `picks_added.py` gains a `D` list to remove an Unsplash item photo in favour of a clearer Commons one.
+- Sample photos batch 70: the Data Entry and Medical Tourism hero photos, which did not show the business, replaced with a typing-at-a-keyboard photo and a doctor's consultation (batch 69 found nothing that passed the photo tests).
+- Sample photos batch 71: the Waterproofing, Security Services, Mountain Climb and Insulation hero photos, which did not show the business, replaced (a roof coating being sprayed, security cameras, hikers on a mountain trail, spray foam insulation).
+- Sample photos batch 72: the Cultural Guide hero (a city skyline) replaced with a guide talking to a group of visitors.
+- Sample photos batch 73: the Parenting Workshop hero (an empty lounge) replaced with parents walking hand in hand with their child, seen from behind.
+- Sample photos batch 74: two studio-account item photos replaced (Occupational Therapy "Assessment" with a grip-strength trainer, Lash Extensions "Lash removal" with a lash technician at work).
+- Sample photos batch 75: the Special Needs hero (an empty classroom) and the License Assistance hero (a hand on a steering wheel) replaced with sensory balls and a learner-driver L sign.
+- Sample photos batch 76: the Occupational Therapy About photo (a studio account's dumbbell exercise) replaced with a clinician fitting a wrist splint.
+- Sample photos batch 77: the License Assistance hero (a learner-driver L sign) replaced with a driving examiner and a candidate on a cone course.
+- Sample photos batch 78: Container Sales "Container delivery" and Beverage Distributor "Soft drinks" no longer share a photo with another business type; they now show a truck carrying a plain container and a row of unlabelled soda bottles.
+- Sample photos batch 79: the Speech Therapy hero (an empty lounge) is now a child with an alphabet puzzle, one Speech Therapy gallery photo now shows picture-and-letter puzzle pieces, and the Refrigerated Transport hero is now a white trailer truck on the road.
+- Sample photos batch 80: Speech Therapy "Speech assessment" (a blank notebook) is now a form being filled in on a clipboard, and its About photo (a desk) is now two children pointing at pictures in a storybook.
+- Sample photos batch 81: new About photos for Courier Service (the old one had a readable Uber Eats label), Tattoo Studio, Waterproofing and Addiction Treatment.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

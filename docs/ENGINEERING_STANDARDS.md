@@ -260,11 +260,24 @@ item by its grip (Step 8): with the mouse (drop, Undo, Esc), and with a finger a
 Chrome DevTools Protocol, so that test runs in Chromium only), and settings on the page
 (Step 9): a section's switch reaches the page and the form, Esc returns focus and Undo
 works; a list item's Availability shows "Sold out", with axe on the settings panel; and at
-phone size one tap on a card shows its tools and its settings open in a bottom sheet. When a change
+phone size one tap on a card shows its tools and its settings open in a bottom sheet; and the last
+words on the page (Step 10): a car's mileage typed over inside its line of facts (computer and
+phone), and words the page does not show opened in Settings from the Words menu, typed with no
+pause (the preview's data arrives late and must not undo keys), with axe on the panel. The unit
+guard `frontend-next/test/showroom/pageWordsGuard.test.tsx` draws every section with words in all
+fields and fails when a field the page does not draw is missing from `OFF_PAGE_WORDS` /
+`OFF_PAGE_ITEM_WORDS` (`lib/inlineSettings.ts`), or a field type has no way on the page. When a change
 touches `components/showroom/studio/`, `BuilderPreview` or `ShowroomCreate`, run it
 against a production build (`npx playwright test e2e/studio-preview-editing.spec.ts
 --project=chromium`); keys are pressed with no pause, so it also catches focus races a
 person would rarely hit.
+CI also runs these tests in Safari's engine, WebKit, which every iPhone browser uses
+(DECISIONS 2026-12-21, Step 12): `--project=studio-webkit` (a computer) and
+`--project=studio-iphone` (the tests tagged `@phone`). Tag a phone-size test `@phone`. Tag
+one that needs the Chrome DevTools Protocol `@chromium-only`, and add a test beside it that
+checks the same feature in every engine, as the finger drag does. Playwright's WebKit on Linux
+is not Safari itself: it has no on-screen keyboard, and Safari on a Mac handles focus on a
+clicked button differently, so try a change to focus or typing on a real iPhone too.
 `e2e/studio-typing-speed.spec.ts` is the speed guard: on a page with every section and 24
 products, with the CPU slowed 4×, typing and choosing a section must stay under 600 ms at p75
 (3× the 200 ms INP "good" limit). If it fails, read the numbers in the failure message, then

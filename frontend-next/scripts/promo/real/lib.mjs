@@ -62,7 +62,9 @@ export async function signIn(page, email, pw) {
 
 /** Waits until the page is still: network idle, fonts and images loaded, no animation running. */
 export async function settle(page, ms = 400) {
-  await page.waitForLoadState('networkidle').catch(() => {});
+  // Capped: a page with a YouTube player never goes quiet here (YouTube is not
+  // reachable from the capture computer), and 30 s per still adds up.
+  await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
   await page.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all([...document.images].filter((i) => !i.complete).map((i) => new Promise((r) => { i.onload = i.onerror = r; setTimeout(r, 4000); })));
@@ -114,6 +116,10 @@ export async function capture() {
       await serveLocalImages(ctx);
       const page = await ctx.newPage();
       page.on('pageerror', (e) => problems.push(`${page.url()}: ${e.message.split('\n')[0]}`));
+      // PROMO_DEBUG: print what differed when React could not hydrate a page (the +/- lines).
+      if (process.env.PROMO_DEBUG) page.on('pageerror', (e) => {
+        if (/ydrat/.test(e.message)) console.log(`  hydration diff on ${page.url()}:\n${e.message.split('\n').filter((l) => /^\s*[+-] /.test(l)).slice(0, 30).join('\n')}`);
+      });
       return page;
     },
     /** A signed-out page (a new visitor), with the promo clean-ups. */

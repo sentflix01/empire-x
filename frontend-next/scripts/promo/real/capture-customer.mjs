@@ -28,6 +28,8 @@ import { makeImages } from './images.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const { chromium } = createRequire(path.join(here, '../../../package.json'))('playwright');
 const ONLY = process.argv[2] ? process.argv[2].split(',') : null;
+/** The public site's address, shown in a shared link instead of the local test server's. */
+const PUBLIC_ORIGIN = 'https://nodbusiness.vercel.app';
 const DEBUG = process.env.PROMO_DEBUG;
 
 await makeImages(chromium);
@@ -126,7 +128,11 @@ try {
     await cap.tap(page, S, 'share', visible(card.getByRole('button', { name: 'Share' })), { scroll: false });
     await visible(page.getByText(/Link copied/)).waitFor({ timeout: 10000 });
     await cap.snap(page, S, 'i', { wait: 400 });
-    const link = await page.evaluate(() => navigator.clipboard.readText());
+    // The copied link is the local test server's (localhost). A viewer must never
+    // see that, so the same post's link is shown on the public site's address,
+    // the default postLink() in lib/socialApi.ts uses. The post id stays real.
+    const copied = new URL(await page.evaluate(() => navigator.clipboard.readText()));
+    const link = `${PUBLIC_ORIGIN}${copied.pathname}${copied.search}`;
     // To Hanna in Messages.
     await page.goto(`${WEB}/messages`, { waitUntil: 'networkidle' });
     await settle(page, 1500);

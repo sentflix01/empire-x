@@ -6,9 +6,15 @@ import { openStudio, STUDIO_PASSWORD } from './studio';
  * 2026-12-19), in a real browser against the real API (Step 7 part 2,
  * DECISIONS 2026-12-20), and dragging list items by their grip with a mouse
  * and with a finger (Step 8, DECISIONS 2026-12-20), and settings on the page
- * for sections and list items (Step 9, DECISIONS 2026-12-20). Unit tests run in jsdom, which has no layout: these
+ * for sections and list items (Step 9, DECISIONS 2026-12-20), and the last
+ * words on the page: facts in a line, and words the page does not show opened
+ * in Settings from the Words menu (Step 10, DECISIONS 2026-12-21), and the
+ * Settings panel opening beside its section (Step 11, DECISIONS 2026-12-21). Unit tests run in jsdom, which has no layout: these
  * check what only a browser shows — the words found on the page, the boxes
  * placed over them, focus coming back, and axe on the chosen section.
+ *
+ * CI runs them in Chromium (project chromium) and in Safari's engine (projects
+ * studio-webkit and studio-iphone, Step 12). Tags: @phone, @chromium-only.
  *
  * Each test signs in and starts from the first Business & Commerce template
  * (e2e/studio.ts).
@@ -218,6 +224,52 @@ test.describe('Studio: editing on the Live preview', () => {
     await expect.poll(hasCall).toBe(callBefore);
   });
 
+  // Step 11 (flag studio_settings_beside, DECISIONS 2026-12-21): the panel opens beside
+  // its section, over the form column, so the change it makes stays in view.
+  test('a section\'s Settings open beside it: the page stays in view and the panel moves with it', async ({ page }) => {
+    const hero = page.locator('[data-preview-section=hero]');
+    const b = (await hero.boundingBox())!;
+    await page.mouse.click(b.x + 8, b.y + b.height - 8);
+    const button = hero.getByRole('button', { name: /^Settings for / });
+    await button.click();
+    const panel = page.getByRole('dialog', { name: /^Settings: / });
+    await expect(panel).toHaveAttribute('data-placement', 'beside');
+    const p = (await panel.boundingBox())!;
+    const s = (await hero.boundingBox())!;
+    expect(p.x + p.width).toBeLessThanOrEqual(s.x);
+    expect(p.x).toBeGreaterThanOrEqual(0);
+    // What it adds shows on the page, with nothing over it.
+    const call = panel.getByRole('switch', { name: 'Add a Call now button' });
+    if ((await call.getAttribute('aria-checked')) !== 'true') await call.click();
+    const shown = hero.getByText('Call now', { exact: true }).first();
+    await expect(shown).toBeVisible();
+    expect(await shown.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return Boolean(top && (el.contains(top) || top.contains(el)));
+    })).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(button).toBeFocused();
+
+    // The preview scrolls in its own box: the panel moves with its section.
+    const offer = page.locator('[data-preview-section=offer]');
+    const o = (await offer.boundingBox())!;
+    await page.mouse.click(o.x + 8, o.y + o.height - 8);
+    const offerButton = offer.getByRole('button', { name: /^Settings for / });
+    await offerButton.click();
+    await expect(panel).toHaveAttribute('data-placement', 'beside');
+    // Level with its button once the preview has scrolled to the section.
+    const gap = async () => Math.abs((await panel.boundingBox())!.y - (await offerButton.boundingBox())!.y);
+    await expect.poll(gap).toBeLessThan(2);
+    const before = (await offerButton.boundingBox())!.y;
+    await page.mouse.move(o.x + o.width / 2, o.y + o.height / 2);
+    await page.mouse.wheel(0, 80);
+    await expect.poll(async () => (await offerButton.boundingBox())!.y).toBeLessThan(before - 40);
+    await expect.poll(gap).toBeLessThan(2);
+    await page.keyboard.press('Escape');
+    await expect(offerButton).toBeFocused();
+  });
+
   test('a list item\'s settings change on the page and in the form, and Undo puts them back', async ({ page }) => {
     const items = page.locator('[data-preview-section=items]');
     await items.scrollIntoViewIfNeeded();
@@ -254,7 +306,7 @@ test.describe('Studio: editing on the Live preview', () => {
   });
 });
 
-test.describe('Studio: dragging a list item with a finger', () => {
+test.describe('Studio: dragging a list item with a finger', { tag: '@phone' }, () => {
   test.skip(!STUDIO_PASSWORD, 'E2E_TEST_PASSWORD is not set');
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   test.beforeEach(async ({ page }) => {
@@ -262,8 +314,8 @@ test.describe('Studio: dragging a list item with a finger', () => {
     await openStudio(page);
   });
 
-  test('a swipe on the grip scrolls; a short press lifts the item and the drop moves it', async ({ page, browserName }) => {
-    test.skip(browserName !== 'chromium', 'touch is sent through the Chrome DevTools Protocol');
+  test('a swipe on the grip scrolls; a short press lifts the item and the drop moves it', { tag: '@chromium-only' }, async ({ page }) => {
+    // Real touches, sent through the Chrome DevTools Protocol; the next test covers other engines.
     await page.getByRole('tab', { name: /Preview/ }).click();
     const items = page.locator('[data-preview-section=items]');
     const names = () => items.locator('h3').evaluateAll((els) => els.map((e) => e.textContent?.trim() ?? ''));
@@ -315,6 +367,34 @@ test.describe('Studio: dragging a list item with a finger', () => {
     await expect.poll(names).toEqual(before);
   });
 
+  // In every engine. No browser but Chrome lets a test send a moving finger, so the page sends the
+  // pointer events a finger makes; whether a swipe scrolls is checked above, in Chrome only.
+  test('a finger resting on the grip lifts the item, the drop moves it, and Undo moves it back', async ({ page }) => {
+    await page.getByRole('tab', { name: /Preview/ }).click();
+    const items = page.locator('[data-preview-section=items]');
+    const names = () => items.locator('h3').evaluateAll((els) => els.map((e) => e.textContent?.trim() ?? ''));
+    const before = await names();
+    expect(before.length).toBeGreaterThan(1);
+    await items.locator('h3').first().evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    const h = (await items.locator('h3').first().boundingBox())!;
+    await page.touchscreen.tap(h.x + 2, h.y - 12);
+    const grip = items.locator('[data-item-grip="0"]');
+    await expect(grip).toBeVisible();
+    const g = (await grip.boundingBox())!;
+    const target = (await items.locator('h3').nth(1).boundingBox())!;
+    const finger = (type: string, clientX: number, clientY: number) => grip.evaluate((el, e) => {
+      el.dispatchEvent(new PointerEvent(e.type, { pointerId: 7, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY }));
+    }, { type, clientX, clientY });
+    await finger('pointerdown', g.x + g.width / 2, g.y + g.height / 2);
+    await expect(page.locator('[data-item-dragging]')).toHaveCount(1);
+    await finger('pointermove', target.x + target.width - 6, target.y + 10);
+    await expect(page.locator('[data-item-drop-line]')).toBeVisible();
+    await finger('pointerup', target.x + target.width - 6, target.y + 10);
+    await expect.poll(names).toEqual([before[1], before[0], ...before.slice(2)]);
+    await undo(page).click();
+    await expect.poll(names).toEqual(before);
+  });
+
   test('one tap on a card shows its tools, and its settings open in a sheet', async ({ page }) => {
     await page.getByRole('tab', { name: /Preview/ }).click();
     const items = page.locator('[data-preview-section=items]');
@@ -340,5 +420,91 @@ test.describe('Studio: dragging a list item with a finger', () => {
     await expect(sheet).toHaveCount(0);
     await undo(page).click();
     await expect.poll(soldOut).toBe(false);
+  });
+});
+
+test.describe('Studio: the last words on the page', () => {
+  test.skip(!STUDIO_PASSWORD, 'E2E_TEST_PASSWORD is not set');
+  test.use({ viewport: { width: 1440, height: 900 } });
+  test.beforeEach(() => { test.setTimeout(120_000); });
+
+  test('a car\'s mileage, inside its line of facts, is typed over; the form follows and Undo puts it back', async ({ page }) => {
+    await openStudio(page, { category: 'Transport & Logistics', template: 'Vehicle Import' });
+    const cars = page.locator('[data-preview-section=vehicles_for_sale]');
+    await cars.scrollIntoViewIfNeeded();
+    const line = cars.getByTestId('vehicle-facts').first();
+    const before = (await line.textContent()) ?? '';
+    const mileage = cars.locator('[data-inline-field="vehicles.0.mileage"]');
+    await mileage.click();
+    const box = page.getByTestId('inline-text-editor');
+    await expect(box).toBeVisible();
+    // The box sits over the fact itself, not over the whole line.
+    const [b, m] = [(await box.boundingBox())!, (await mileage.boundingBox())!];
+    expect(Math.abs(b.x - m.x)).toBeLessThan(4);
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.type('99,999 km');
+    await page.keyboard.press('Enter');
+    await expect(box).toHaveCount(0);
+    await expect(line).toContainText('99,999 km');
+    await expect(page.locator('#vehicles-0-mileage')).toHaveValue('99,999 km');
+    await undo(page).click();
+    await expect(line).toHaveText(before);
+  });
+
+  test('words the page does not show open in Settings from the Words menu; quick typing is kept and one Undo puts it back', async ({ page }) => {
+    await openStudio(page, { category: 'Transport & Logistics' });
+    const quote = page.locator('[data-preview-section=quote_request]');
+    await quote.scrollIntoViewIfNeeded();
+    await quote.click({ position: { x: 8, y: 8 } });
+    await quote.locator('[data-preview-toolbar] [data-words-menu]').click();
+    const entry = page.getByRole('menuitem').filter({ hasText: /^Services to choose from/ });
+    await expect(entry).toContainText('Not shown on the page: opens Settings');
+    await entry.click();
+    const panel = page.getByRole('dialog', { name: /^Settings: / });
+    const field = panel.getByLabel('Services to choose from (optional)');
+    await expect(field).toBeFocused();
+    const before = await field.inputValue();
+    // Keys with no pause: the preview's data arrives a moment late and must not undo them.
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.type('Parcels, Documents, Furniture');
+    await expect(field).toHaveValue('Parcels, Documents, Furniture');
+
+    await page.addScriptTag({ path: AXE });
+    const violations = await page.evaluate(async () => {
+      const axe = (window as unknown as { axe: { run(ctx: unknown, opts: unknown): Promise<{ violations: Array<{ id: string; nodes: Array<{ target: string[] }> }> }> } }).axe;
+      const res = await axe.run('[data-testid=settings-panel]', {
+        runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
+      });
+      return res.violations.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`);
+    });
+    expect(violations, violations.join('\n')).toEqual([]);
+
+    await page.keyboard.press('Escape');
+    await expect(panel).toHaveCount(0);
+    const form = page.getByLabel('Services to choose from (optional)', { exact: true }).first();
+    await expect(form).toHaveValue('Parcels, Documents, Furniture');
+    await undo(page).click();
+    await expect(form).toHaveValue(before);
+  });
+});
+
+test.describe('Studio: the last words on the page, on a phone', { tag: '@phone' }, () => {
+  test.skip(!STUDIO_PASSWORD, 'E2E_TEST_PASSWORD is not set');
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  test.beforeEach(() => { test.setTimeout(120_000); });
+
+  test('a tap on a car\'s fact opens the typing box over it', async ({ page }) => {
+    await openStudio(page, { category: 'Transport & Logistics', template: 'Vehicle Import' });
+    await page.getByRole('tab', { name: /Preview/ }).click();
+    const cars = page.locator('[data-preview-section=vehicles_for_sale]');
+    const mileage = cars.locator('[data-inline-field="vehicles.0.mileage"]');
+    await mileage.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    await mileage.tap();
+    const box = page.getByTestId('inline-text-editor');
+    await expect(box).toBeVisible();
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.type('120,000 km');
+    await page.keyboard.press('Enter');
+    await expect(cars.getByTestId('vehicle-facts').first()).toContainText('120,000 km');
   });
 });

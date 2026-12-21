@@ -13,6 +13,7 @@ import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import { fillForWhiteText, themeTextStyle } from '@/lib/contrast';
 import ProSheet from '@/components/professional/ProSheet';
 import { FarmEnquiryForm, type FarmEnquiryKind } from './FarmForms';
+import { FactsLine, ValueIn } from '@/components/showroom/ValueText';
 
 export interface AnimalForSale {
   name?: string; photo?: string; breed?: string; age?: string; sex?: string; weight?: string; vaccinated?: string; price?: string; desc?: string;
@@ -71,8 +72,8 @@ export default function AnimalsSection({ sectionIndex, title, description, anima
                   <h3 className="text-sm font-semibold">{name}</h3>
                   {t(a.price) && <p className="biz-text shrink-0 text-sm font-semibold" style={{ ...themeTextStyle(themeColor) }}>{t(a.price)}</p>}
                 </div>
-                {facts.length > 0 && <p data-testid="animal-facts" className="text-xs text-muted-foreground">{facts.join(' · ')}</p>}
-                {t(a.vaccinated) && <p data-testid="animal-vaccinated" className="text-xs"><span className="font-medium">Vaccinations:</span> {t(a.vaccinated)}</p>}
+                {facts.length > 0 && <p data-testid="animal-facts" className="text-xs text-muted-foreground"><FactsLine facts={facts} /></p>}
+                {t(a.vaccinated) && <p data-testid="animal-vaccinated" className="text-xs"><span className="font-medium">Vaccinations:</span> <ValueIn text={t(a.vaccinated)} value={a.vaccinated} /></p>}
                 {t(a.desc) && <p className="text-xs text-muted-foreground">{t(a.desc)}</p>}
                 <AnimalButtons showroomId={showroomId} name={name} businessName={businessName} themeColor={themeColor} preview={preview} />
               </div>
