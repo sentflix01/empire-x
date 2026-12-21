@@ -503,3 +503,15 @@ G = {
   # Was "ovGrEUgrkyE" (credit showed a review-site web address): now a close-up of a battery terminal post (batch 47).
   "Car Battery": {"ovGrEUgrkyE": "id:uOMG6m4-n1k"},
 }
+
+# Unsplash item photos removed so that a clearer Wikimedia Commons photo in picks_commons.py shows instead
+# (DECISIONS 2026-12-21: the clearest photo wins, whatever the source). To undo, delete the line here and the
+# matching line in picks_commons.py, then run add_items.py and commons_add.py.
+D = {
+  # Was "RTwZwRqcyVs", the Ethiopian Restaurant hero: now a vegetarian fasting platter on injera (batch 68).
+  "Hotel Restaurant": ["Fasting platter"],
+  # Was "6SgfEwkA02Y", the Historical Tour hero: now Bete Giyorgis, the rock-hewn church in Lalibela (batch 68).
+  "Tour Operator": ["Lalibela day trip"],
+  # Was "hYjIYsJuyVQ", the Mountain Climb hero: now the stelae field of Axum (batch 68).
+  "Historical Tour": ["Northern circuit"],
+}

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Add the item photos (A), hero overrides (H), About overrides (B) and gallery replacements (G) in
-picks_added.py to the generated library, in place.
+picks_added.py to the generated library, in place, and removes the Unsplash item photos listed in D
+(so that a clearer Wikimedia Commons or Flickr photo in picks_commons.py can show instead; DECISIONS
+2026-12-21).
 
 gen.py rebuilds the whole library from picks.py and the cached Unsplash search
 results, which are not kept in Git. This script needs no cache: each added
@@ -29,6 +31,7 @@ A = ns['A']
 H = ns.get('H', {})
 B = ns.get('B', {})  # About-photo overrides, same rules as H
 G = ns.get('G', {})  # gallery replacements: type -> {old photo id: 'id:new photo id'}
+D = ns.get('D', {})  # Unsplash item photos to remove: type -> [item name], replaced in picks_commons.py
 REC = json.load(open(os.path.join(HERE, '..', 'added_photos.json')))
 
 
@@ -62,6 +65,8 @@ for t, items in A.items():
         continue
     e = lib[t]
     for item, ref in items.items():
+        if item in D.get(t, ()):
+            continue  # removed below; the item's photo comes from picks_commons.py
         assert ref.startswith('id:'), ref
         uid = ref[3:]
         r = REC[uid]
@@ -146,6 +151,18 @@ for t, repl in G.items():
         pings[uid] = r['download_location']
         galleries += 1
 
+# Removed Unsplash item photos (D): the item keeps its name; commons_add.py gives it a Commons or Flickr photo.
+dropped = 0
+for t, names in D.items():
+    if t not in lib:
+        errors.append(f'unknown type {t!r}')
+        continue
+    for item in names:
+        if lib[t].get('items', {}).pop(item, None):
+            dropped += 1
+    if 'items' in lib[t] and not lib[t]['items']:
+        del lib[t]['items']
+
 if errors:
     sys.exit('\n'.join(errors))
 
@@ -172,5 +189,5 @@ if os.environ.get('S'):
     queued.update(pings)
     json.dump(queued, open(pf, 'w'), indent=0)
 print(f'{added} item photos added; {heroes} hero photos replaced; {abouts} About photos replaced; '
-      f'{galleries} gallery photos replaced; '
+      f'{galleries} gallery photos replaced; {dropped} item photos removed; '
       f'{len(photos)} photos in the library')

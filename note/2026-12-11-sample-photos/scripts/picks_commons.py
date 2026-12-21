@@ -15,8 +15,11 @@ C = {
     "Desert Camp": {"Hut with bedding": "wm-18497632"},
     "Ethiopian Restaurant": {"Special kitfo": "wm-36015849", "Beyaynetu": "wm-35955252"},
     "Flooring Install": {"Floor levelling": "fl-3686052509"},
-    "Historical Tour": {"Private tour": "wm-89756094"},
+    # "Northern circuit": the stelae field of Axum, replacing the Mountain Climb hero (batch 68, picks_added.py D).
+    "Historical Tour": {"Private tour": "wm-89756094", "Northern circuit": "wm-89756127"},
     "Home Healthcare": {"Elderly care day": "fl-29095585453"},
+    # "Fasting platter": a vegetarian fasting platter on injera, replacing the Ethiopian Restaurant hero (batch 68, picks_added.py D).
+    "Hotel Restaurant": {"Fasting platter": "wm-36023913"},
     "IP Lawyer": {"Copyright advice": "fl-27571522123"},
     "Image Consultant": {"Style guide": "fl-2298993649"},
     "Lake Cruise": {"Island monasteries trip": "wm-61921085"},
@@ -35,5 +38,6 @@ C = {
     "Sports Academy": {"Taekwondo": "fl-6099430948"},
     "Teff Farming": {"White teff (magna)": "wm-29566489", "Mixed teff (sergegna)": "wm-31161671", "Teff by the kg": "wm-76451202"},
     "Tej & Traditional": {"Tej (bottle)": "wm-58186909", "Birz": "wm-36101708"},
-    "Tour Operator": {"Private tour": "wm-61921049"},
+    # "Lalibela day trip": Bete Giyorgis, replacing the Historical Tour hero (batch 68, picks_added.py D).
+    "Tour Operator": {"Private tour": "wm-61921049", "Lalibela day trip": "wm-28203032"},
 }

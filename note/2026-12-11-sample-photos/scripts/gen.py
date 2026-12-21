@@ -17,6 +17,8 @@ for _t,_hero in _ns.get('H',{}).items():
     P.setdefault(_t,{})['hero']=_hero  # hero overrides (picks_added.py H)
 for _t,_about in _ns.get('B',{}).items():
     P.setdefault(_t,{})['about']=_about  # About overrides (picks_added.py B)
+for _t,_names in _ns.get('D',{}).items():
+    for _n in _names: P.get(_t,{}).get('items',{}).pop(_n,None)  # removed items (picks_added.py D): Commons photo instead
 def res(ref):
     if ref.startswith('id:'):
         r=ADDED[ref[3:]]
