@@ -83,6 +83,7 @@
 - Unsplash batch 58: six brand-account photos replaced (Visa Service and Public Speaking heroes; Public Speaking, Immigration and Eye Care & Optical galleries; Eye Care "Glasses frames").
 - Unsplash batch 59: six slots using Sincerely Media (brand-account) photos replaced in Physiotherapy, Occupational Therapy and Chiropractic.
 - Unsplash batch 60: all seven National Cancer Institute (organisation-account) photo slots replaced in Diagnostic Lab, Lab Supplies and Weight Loss.
+- Unsplash batch 61: five brand- or studio-account photo slots replaced (Fertility Clinic, Pediatric Clinic, Natural Soap, Pharmacy & Drugstore).
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
