@@ -104,6 +104,7 @@
 - Sample photos batch 79: the Speech Therapy hero (an empty lounge) is now a child with an alphabet puzzle, one Speech Therapy gallery photo now shows picture-and-letter puzzle pieces, and the Refrigerated Transport hero is now a white trailer truck on the road.
 - Sample photos batch 80: Speech Therapy "Speech assessment" (a blank notebook) is now a form being filled in on a clipboard, and its About photo (a desk) is now two children pointing at pictures in a storybook.
 - Sample photos batch 81: new About photos for Courier Service (the old one had a readable Uber Eats label), Tattoo Studio, Waterproofing and Addiction Treatment.
+- Sample photos batch 82: new About photos for Translation, Generator Supply, Study Abroad and Photography Class.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
