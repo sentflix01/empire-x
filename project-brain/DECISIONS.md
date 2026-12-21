@@ -3147,8 +3147,8 @@ items in the open list until confirmed.
 
 ### 2026-12-21 — Studio: the last words on the Live preview (Step 10)
 
-- **Status:** Accepted (owner, 21 Dec 2026: "Start Step 10", after the plan with four parts). Part 1 done
-  (21 Dec 2026); parts 2–4 to follow.
+- **Status:** Accepted (owner, 21 Dec 2026: "Start Step 10", after the plan with four parts). Parts 1–2 done
+  (21 Dec 2026); parts 3–4 to follow.
 - **Decision owner:** Project owner
 - **Context:** after Step 9 a scratch count (every section rendered with test words in the unit-test setup) found
   54 words that still needed the form: 28 shown on the page but inside a longer line (a car's "2019 · 85,000 km ·
@@ -3177,6 +3177,30 @@ items in the open list until confirmed.
   scratch count: 54 gaps before, 26 with the flag on, the same 54 with it off. In Chromium on the production build
   at 1440 px, iPhone 13 and 320 px: each fact of the Vehicle Import template's car is typeable, the typing box sits
   exactly over the mileage, the change reaches the form and Undo puts it back. The 12 Studio browser tests pass.
+- **Part 2 decision (owner, 21 Dec 2026: "Continue to part 2"):** words the page never shows are listed in
+  `OFF_PAGE_WORDS` and `OFF_PAGE_ITEM_WORDS` (`frontend-next/lib/inlineSettings.ts`): a room's check-in and
+  check-out times and stay rules, the tour and rental rules, the quote and school forms' choice lists, the feed
+  ticker's message type; an item's choices, box coverage, minimum order and coffee lot details, a gallery caption,
+  a branch's phone. They are in the section's or the item's Settings panel (Step 9), with the form's own fields and
+  checks, together with any filled words the page is not showing at that moment; words the page shows (marked for
+  typing after each render) are left out. The Words menu lists them as "Not shown on the page: opens Settings" and
+  opens the panel with focus on that field; the "Add …" chip is not offered for them. A section's phone, email and
+  links keep their own box on the page (Step 5).
+- **Found and fixed in part 2:** typing quickly in a panel lost letters ("Parcels, Documents, Furniture" became the
+  old words plus "se") in Chromium on the production build. The panel is fed the preview's data, which Studio hands
+  over a moment after the form's (`useDeferredValue`, Step 7), so the field was reset to words from before the last
+  key. `HeldValue` keeps the field's own words while it has focus. Typed item words save through the field change
+  that merges quick repeats, so one edit is one Undo step, as typing on the page.
+- **Checks (part 2):** 8 more unit tests in `pageWords.test.tsx`: which words go in Settings (never shown, filled
+  and not on the page, not links or phones, hidden groups); a room's rules in its Settings, saved like the form,
+  axe clean; no "Add …" for them; the Words menu opens Settings with focus on the field; flag off as before; an
+  item's choices saved as one Undo step; the typed words survive late data (fails without `HeldValue`). Four of
+  them fail with the feature switched off. In Chromium on the production build at 1440 px and iPhone 13 (a sheet
+  at the bottom): the quote form's service list from the Words menu, typed at full speed, reaches the form, and
+  one Undo puts it back; an item's choices the same. The 12 Studio browser tests pass.
+- **Not covered by part 2:** words of a section that shows nothing until it has data (gift cards without gift
+  products) are in Settings only when filled; an empty one still opens the form from "Add …". Part 3's guard test
+  will list such cases exactly.
 - **Cost:** free; no backend or database change apart from the flag.
 - **To reverse:** turn `studio_page_words` off (or `FF_STUDIO_PAGE_WORDS=false`); the form keeps every field and
   the published site is unchanged either way.

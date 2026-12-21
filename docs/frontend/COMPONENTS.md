@@ -380,6 +380,17 @@ draw each value in its own `<span data-fact>`, so the usual search
 (`findTextElement`) finds it. Everywhere else, the published site included,
 they draw the same single piece of text as before, so screen readers read the
 line as one. Use them for any new line that joins an item's facts.
+Part 2: words the page never shows are listed in `OFF_PAGE_WORDS` (by section)
+and `OFF_PAGE_ITEM_WORDS` (by list) in `lib/inlineSettings.ts`; add a field there
+when its section does not draw it. `pageWordFields` and `itemPageWordFields` put
+those, and any filled words the page is not showing (the frame reads the marked
+words after each render), in the section's or the item's Settings panel, where
+the Words menu opens them (`SettingsPanel` takes `open`, `onOpenChange` and
+`focusId`). Phones, emails and links of a section keep their own box on the page.
+Typed words in a panel are wrapped in `HeldValue`: the preview's data arrives a
+moment after the form's (`useDeferredValue`), so a controlled field fed by it
+would lose quick keys. Item words save through `onSettingChange`, so quick typing
+is one Undo step.
 
 ### Studio: fields, save status and touch targets
 `BuilderForm` text fields use `lib/builderFieldRules.ts` (the server's limits):

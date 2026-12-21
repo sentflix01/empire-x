@@ -4,9 +4,13 @@
  * Diesel", "Licence no. 4512") are each drawn in their own element, so Studio's
  * Live preview can type over them like other words. The line reads the same.
  * With the flag off, Studio finds what it found before.
+ * Part 2: words the page does not show (a room's rules, an item's choices, a
+ * branch's phone) are in the section's or the item's Settings panel, and the
+ * Words menu opens it at them instead of the form.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor, within } from '@testing-library/react';
+import axe from 'axe-core';
 import React from 'react';
 
 vi.mock('react-i18next', async () => (await import('@/test/utils/i18nMock')).reactI18nextMock);
@@ -19,6 +23,9 @@ import BuilderPreview from '@/components/showroom/BuilderPreview';
 import type { PreviewEditing } from '@/components/showroom/studio/PreviewSectionFrame';
 import { FactSpansProvider, FactsLine, ValueIn } from '@/components/showroom/ValueText';
 import { lotFacts, lotLine } from '@/lib/agriculture';
+import { getSectionType } from '@/lib/builderSections';
+import { itemPageWordFields, pageWordFields } from '@/lib/inlineSettings';
+import { HeldValue } from '@/components/showroom/studio/SectionSettings';
 
 class RO { observe() {} disconnect() {} unobserve() {} }
 beforeEach(() => {
@@ -112,5 +119,137 @@ describe('typing over a fact on the page', () => {
     const line = screen.getAllByTestId('vehicle-facts')[0];
     expect(line).toHaveTextContent('2019 · 85,000 km · Petrol · Automatic · Duty paid');
     expect(line.querySelector('span')).toBeNull();
+  });
+});
+
+describe('which words go in Settings (part 2)', () => {
+  const none = () => false;
+  it('a section: the words the page never shows, and filled words not on the page; never links or phones', () => {
+    expect(pageWordFields('rooms', {}, none)).toEqual(['checkInTime', 'checkOutTime', 'stayPolicy']);
+    // Filled words are in Settings until the page is seen to show them.
+    expect(pageWordFields('rooms', { roomsTitle: 'Our rooms' }, none)).toEqual(['roomsTitle', 'checkInTime', 'checkOutTime', 'stayPolicy']);
+    expect(pageWordFields('rooms', { roomsTitle: 'Our rooms' }, (k) => k === 'roomsTitle')).toEqual(['checkInTime', 'checkOutTime', 'stayPolicy']);
+    expect(pageWordFields('contact', { phone: '+251911000000', whatsapp: '+251911000000', email: 'a@b.test' }, none)).toEqual([]);
+    expect(pageWordFields('hero', {}, none)).toEqual([]);
+  });
+
+  it('an item: its choices and other words not on the page, any kind; groups the form hides stay hidden', () => {
+    const items = getSectionType('items')!.fields.find((f) => f.key === 'items')!.itemFields;
+    const keys = (on: Record<string, boolean>, item: Record<string, unknown> = {}) => itemPageWordFields('items', items, item, 0, none, on).map((f) => f.key);
+    expect(keys({})).toEqual(expect.arrayContaining(['options', 'optionsLabel', 'minOrder', 'origin']));
+    expect(keys({ choices: false })).not.toContain('options');
+    expect(keys({ lot: false })).not.toContain('origin');
+    expect(itemPageWordFields('items', items, { name: 'Shirt' }, 0, (k) => k === 'items.0.name', {}).map((f) => f.key)).not.toContain('name');
+    const branches = getSectionType('branches')!.fields.find((f) => f.type === 'repeater')!;
+    expect(itemPageWordFields(branches.key, branches.itemFields, {}, 0, none).map((f) => f.key)).toEqual(['phone']);
+  });
+});
+
+/** The same spies across renders. */
+const spy = { onEdit: vi.fn(), onListChange: vi.fn(), onSettingChange: vi.fn() };
+beforeEach(() => { spy.onEdit = vi.fn(); spy.onListChange = vi.fn(); spy.onSettingChange = vi.fn(); });
+
+function Harness({ sections, start, pageWords = true }: { sections: string[]; start: Record<string, unknown>; pageWords?: boolean }) {
+  const [data, setData] = React.useState(start);
+  const editing: PreviewEditing = {
+    selectedKey: sections[0], activeSections: sections,
+    onSelect: vi.fn(), onEdit: spy.onEdit, onMove: vi.fn(), onRemove: vi.fn(), onAddAfter: vi.fn(),
+    onFieldChange: (k, v) => setData((d) => ({ ...d, [k]: v })), onTypingStart: vi.fn(), onFieldRevert: vi.fn(), listText: true,
+    addWords: true, wordsMenu: true, onListChange: (k, l) => { spy.onListChange(k, l); setData((d) => ({ ...d, [k]: l })); },
+    onSettingChange: (k, v) => { spy.onSettingChange(k, v); setData((d) => ({ ...d, [k]: v })); }, pageWords,
+  };
+  return (
+    <>
+      <output data-testid="data">{JSON.stringify(data)}</output>
+      <BuilderPreview formData={data} activeSections={sections} mode="desktop" showWhatsapp={false} fontFamily="Inter" editing={editing} />
+    </>
+  );
+}
+const saved = () => JSON.parse(screen.getByTestId('data').textContent ?? '{}');
+const last = () => spy;
+
+describe('words not on the page, in Settings (part 2)', () => {
+  const ROOMS = { roomsTitle: 'Our rooms', roomsDesc: 'Breakfast included.', checkInTime: '14:00', stayPolicy: '' };
+
+  it('a section\'s rules are in its Settings; typing saves them like the form', async () => {
+    render(<Harness sections={['rooms']} start={ROOMS} />);
+    const button = await screen.findByRole('button', { name: 'Settings for Rooms & booking' });
+    act(() => { fireEvent.click(button); });
+    const panel = screen.getByTestId('settings-panel');
+    // The heading and the few words are on the page: not here.
+    expect(within(panel).queryByLabelText('Section heading')).toBeNull();
+    expect(within(panel).getByLabelText('Check-in from')).toHaveValue('14:00');
+    fireEvent.change(within(panel).getByLabelText('Cancellation and payment rules'), { target: { value: 'Free cancellation up to 3 days before.' } });
+    expect(saved().stayPolicy).toBe('Free cancellation up to 3 days before.');
+    expect(last().onSettingChange).toHaveBeenLastCalledWith('stayPolicy', 'Free cancellation up to 3 days before.');
+    const res = await axe.run(panel, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } });
+    expect(res.violations.map((v) => v.id)).toEqual([]);
+  });
+
+  it('no "Add …" chip for words the page never shows: they are in Settings', () => {
+    render(<Harness sections={['rooms']} start={ROOMS} />);
+    expect(screen.queryByRole('button', { name: /^Add Cancellation and payment rules/ })).toBeNull();
+  });
+
+  it('the Words menu opens Settings at the words, with focus on them', async () => {
+    render(<Harness sections={['rooms']} start={ROOMS} />);
+    const words = screen.getByRole('button', { name: /^Words and links in / });
+    act(() => { fireEvent.keyDown(words, { key: 'Enter' }); });
+    const entry = screen.getAllByRole('menuitem').find((m) => /^Check-in from/.test(m.textContent ?? ''))!;
+    expect(entry).toHaveTextContent('Not shown on the page: opens Settings');
+    act(() => { fireEvent.click(entry); });
+    const field = await screen.findByLabelText('Check-in from');
+    await waitFor(() => expect(field).toHaveFocus());
+    expect(last().onEdit).not.toHaveBeenCalled();
+  });
+
+  it('flag off: no Settings for a section with only words, and the Words menu opens the form as before', () => {
+    render(<Harness sections={['rooms']} start={ROOMS} pageWords={false} />);
+    expect(screen.queryByRole('button', { name: /^Settings for / })).toBeNull();
+    expect(screen.getByRole('button', { name: /^Add Cancellation and payment rules/ })).toBeInTheDocument();
+  });
+
+  it('an item\'s choices are in its Settings; typing them is one Undo step, not one per key', async () => {
+    const start = { itemsTitle: 'Shop', items: [{ name: 'Linen shirt', price: '900 ETB', options: 'S, M' }, { name: 'Scarf', price: '500 ETB' }] };
+    render(<Harness sections={['items']} start={start} />);
+    const name = screen.getAllByText('Linen shirt')[0];
+    act(() => { fireEvent.click(name.closest('[data-preview-section]')!, { clientX: 1, clientY: 1 }); });
+    act(() => { fireEvent.mouseOver(name); });
+    const button = await screen.findByRole('button', { name: 'Settings for Linen shirt' });
+    act(() => { fireEvent.click(button); });
+    const panel = screen.getByTestId('settings-panel');
+    const choices = within(panel).getByLabelText('Choices, separated by commas');
+    expect(choices).toHaveValue('S, M');
+    fireEvent.change(choices, { target: { value: 'S, M, L' } });
+    expect(saved().items[0].options).toBe('S, M, L');
+    expect(saved().items[1]).toEqual(start.items[1]);
+    // Through the field change Studio merges (one Undo step for quick typing), not a list change.
+    expect(last().onSettingChange).toHaveBeenLastCalledWith('items', expect.any(Array));
+    expect(last().onListChange).not.toHaveBeenCalled();
+  });
+});
+
+describe('typing in the panel while the preview catches up (part 2)', () => {
+  it('the words typed stay while the field has focus, though the data arrives a step behind; then it follows the data', () => {
+    const onChange = vi.fn();
+    const field = (value: string) => (
+      <HeldValue value={value} onChange={onChange}>
+        {(v, set) => <input aria-label="Services" value={String(v ?? '')} onChange={(e) => set(e.target.value)} />}
+      </HeldValue>
+    );
+    const { rerender } = render(field('City delivery'));
+    const input = screen.getByLabelText('Services');
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: 'P' } });
+    rerender(field('City delivery')); // the preview's data, from before the key
+    fireEvent.change(input, { target: { value: 'Pa' } });
+    rerender(field('P'));
+    expect(input).toHaveValue('Pa');
+    expect(onChange).toHaveBeenLastCalledWith('Pa');
+    fireEvent.blur(input);
+    rerender(field('Pa'));
+    expect(input).toHaveValue('Pa');
+    rerender(field('City delivery')); // Undo, once the panel is left
+    expect(input).toHaveValue('City delivery');
   });
 });
