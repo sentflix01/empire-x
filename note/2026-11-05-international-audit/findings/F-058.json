@@ -40,5 +40,7 @@
   "effort": "M",
   "environment": "local",
   "regression_test": "Jest/supertest: each create/update route rejects a field one character over its limit with 422.",
-  "found_on": "2026-11-11"
+  "found_on": "2026-11-11",
+  "resolution": "fixed",
+  "fixed_in": "FIXES.md (F-058)"
 }

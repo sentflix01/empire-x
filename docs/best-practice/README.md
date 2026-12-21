@@ -1,5 +1,10 @@
 # Best Practice Guides
 
+> **Reference reading, not a rule book** (audit NB-190). General advice from August 2026; some of it was never adopted.
+> The rules are in [ENGINEERING_STANDARDS.md](../ENGINEERING_STANDARDS.md) and [CONTRIBUTING.md](../../CONTRIBUTING.md).
+>
+> Last reviewed: 2026-12-21 (this banner; compared with the standards for missing rules)
+
 This folder contains a practical, step-by-step upgrade path for making the Nodbusiness codebase more professional, scalable, and production-ready.
 
 Start here:

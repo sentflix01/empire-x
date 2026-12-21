@@ -1,6 +1,10 @@
-# Documentation Audit Register — 2026-08-23
+# Documentation audit register (living)
 
-> Last reviewed: 2026-12-05
+> Last updated: 2026-12-21 (title, scope and pointers; the open items below were last checked on 2026-12-05)
+>
+> **This is the one list of open documentation items** (audit NB-152, NB-177). Add new ones here. Earlier audits are
+> history: this register began on 2026-08-23; [`DOCS_AUDIT_REPORT.md`](../DOCS_AUDIT_REPORT.md) is the audit of
+> 2026-12-05 (`DOC-…` numbers); [`audit-report/`](../audit-report/) is the audit of 2026-12-09 (`NB-…` numbers).
 
 > Full-audit of `docs/` (170+ files) against world-class engineering-org practice
 > (Google SRE, Stripe API docs, Meta/Telegram/Amazon product ops) and against the actual code.
@@ -75,6 +79,13 @@
 | O-22 | A_B_TESTING references non-existent experiments lib/hook; no analytics SDK installed — either build assignment infra or reframe as design-only | product/A_B_TESTING.md | Unassigned | Open — `backend/lib/experiments.ts` does not exist |
 | O-23 | Cookie Policy stale (claims localStorage 7d JWT, HttpOnly "planned") — contradicts shipped refresh-cookie architecture; also discloses neither FX conversion nor analytics cookies honestly | legal/COOKIE_POLICY.md | Unassigned | Resolved 2026-12-05 — COOKIE_POLICY lists the HttpOnly refresh cookie (counsel review pending) |
 | O-24 | Verification route ↔ migrate13 schema mismatch breaks KYC badge flow at runtime (code bug surfaced by docs audit — see TECHNICAL_DEBT) | backend/routes/verification.ts | Unassigned | Open — not re-checked |
+
+### Moved here from the 2026-12-05 audit (2026-12-21)
+
+| # | Item | Where |
+|---|---|---|
+| DOC-067 | Remove the unused auth, feed and notifications slices of the store, and the copy of the user in `sessionStorage` (owner decision) | `docs/frontend/STATE_MANAGEMENT.md` |
+| DOC-146 | Merge `SOP.md` and `ENGINEERING_STANDARDS.md` into one page. Until then `ENGINEERING_STANDARDS.md` wins | `docs/SOP.md` |
 
 ### P3 — polish
 

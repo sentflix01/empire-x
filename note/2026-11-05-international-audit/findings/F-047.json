@@ -26,5 +26,7 @@
   "fix": "Replace wallet visuals with subscription/showroom examples, remove 'payments' from the hero, hide Wallet navigation for users without a balance, and route remaining balances to the withdrawal screen only.",
   "effort": "S",
   "environment": "local",
-  "found_on": "2026-11-06"
+  "found_on": "2026-11-06",
+  "resolution": "fixed",
+  "fixed_in": "FIXES.md (F-047)"
 }

@@ -28,5 +28,7 @@
   "fix": "Remove the unused packages, add @radix-ui/react-collapsible explicitly, drop js.stripe.com from the CSP if Stripe Elements is unused, and enable strict per-directory (start with lib/ and routes/).",
   "effort": "S",
   "found_on": "2026-11-06",
-  "environment": "repository"
+  "environment": "repository",
+  "resolution": "fixed",
+  "fixed_in": "FIXES.md (F-052)"
 }

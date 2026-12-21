@@ -1,6 +1,9 @@
 # Implementation Order
 
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-21 (this banner only)
+>
+> **Historical (August 2026). Do not follow this order.** Next work is in the [roadmap](../product/ROADMAP.md);
+> open ideas are in [OPEN_IDEAS.md](OPEN_IDEAS.md) (audit NB-140).
 
 > This document tells you exactly what to work on next, in what order, and why.
 > Follow this sequence. Skipping versions creates technical debt that multiplies.

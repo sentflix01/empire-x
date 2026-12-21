@@ -27,5 +27,7 @@
   ],
   "impact": "Minor information disclosure; coupon codes for a seller can be enumerated; limits weaken under horizontal scaling.",
   "fix": "Require admin for devops/versions; return only {valid, discount, code} from coupon validation and add a per-IP+seller limiter; move rate limits to the Redis store when a second instance is added.",
-  "effort": "S"
+  "effort": "S",
+  "resolution": "fixed",
+  "fixed_in": "FIXES.md (F-023)"
 }

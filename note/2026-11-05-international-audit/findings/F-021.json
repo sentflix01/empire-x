@@ -24,5 +24,7 @@
   ],
   "impact": "Stale ignores hide new advisories with the same ID and make the gate less trustworthy.",
   "fix": "Update axios/follow-redirects (npm audit fix), drop resolved ignore entries, add an expiry date to each remaining entry, and review the 8 Dependabot alerts.",
-  "effort": "S"
+  "effort": "S",
+  "resolution": "fixed",
+  "fixed_in": "FIXES.md (F-021)"
 }

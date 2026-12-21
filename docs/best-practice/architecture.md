@@ -1,7 +1,12 @@
 # Architecture Best Practices
 
+> **Reference reading, not a rule book** (audit NB-190). General advice from August 2026; some of it was never adopted.
+> The rules are in [ENGINEERING_STANDARDS.md](../ENGINEERING_STANDARDS.md) and [CONTRIBUTING.md](../../CONTRIBUTING.md).
+> For architecture: [C4](../architecture/C4.md) and [ADR](../architecture/ADR.md).
+>
+> Last reviewed: 2026-12-21 (this banner; compared with the standards for missing rules)
+
 > Architectural guidelines to make the Nodbusiness codebase more scalable, maintainable, and professional.
-> Last updated: August 2026
 
 ---
 

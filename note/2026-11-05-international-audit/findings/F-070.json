@@ -35,5 +35,7 @@
   "fix": "Wrap the Analytics header actions under the title below sm; add break-words to post text; two-column product layout at lg; use formatAmount for every price; map statuses to labels; defaultTheme=\"system\"; replace text-[10px]/[11px] with text-xs or a token.",
   "effort": "M",
   "environment": "local",
-  "found_on": "2026-11-11"
+  "found_on": "2026-11-11",
+  "resolution": "open",
+  "resolution_note": "Not re-checked item by item since 2026-11-11."
 }

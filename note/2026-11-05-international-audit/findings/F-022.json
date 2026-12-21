@@ -27,5 +27,7 @@
   ],
   "impact": "A compromised step or action tag would run with broader token rights than needed during deploys.",
   "fix": "Add top-level permissions: contents: read (grant more per job only where needed); pin actions to SHAs with a version comment; enable Dependabot for github-actions.",
-  "effort": "S"
+  "effort": "S",
+  "resolution": "fixed",
+  "fixed_in": "FIXES.md (F-022)"
 }

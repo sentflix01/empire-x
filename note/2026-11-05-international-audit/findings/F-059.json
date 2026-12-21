@@ -34,5 +34,7 @@
   "effort": "S",
   "environment": "production-passive",
   "regression_test": "prod-verify: /api/flags/page-guided-tours matches the decided value.",
-  "found_on": "2026-11-11"
+  "found_on": "2026-11-11",
+  "resolution": "open",
+  "resolution_note": "Off by default in code, but production still answers enabled_for_user: true on GET /api/flags/page-guided-tours (checked 2026-12-21). Owner: turn it off in Admin, or record a new decision."
 }

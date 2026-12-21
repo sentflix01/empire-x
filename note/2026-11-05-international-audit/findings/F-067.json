@@ -26,5 +26,7 @@
   "fix": "In POST/PUT normalise sections with JSON.stringify(normalizeSections(value)) before saving.",
   "effort": "S",
   "environment": "local",
-  "found_on": "2026-11-11"
+  "found_on": "2026-11-11",
+  "resolution": "open",
+  "resolution_note": "No normalising of a sections array was found in backend/routes/showrooms.ts (2026-12-21). The Studio sends text, so members are not affected."
 }

@@ -27,5 +27,7 @@
   "fix": "Import leaflet/dist/leaflet.css via a copied static file in public/vendor, copy the marker PNGs into public/brand/map-pins, and remove unpkg/raw.githubusercontent from CSP and next.config images.",
   "effort": "S",
   "environment": "local",
-  "found_on": "2026-11-11"
+  "found_on": "2026-11-11",
+  "resolution": "fixed",
+  "fixed_in": "d13f8ca9; frontend-next/test/vendorLeaflet.test.ts"
 }

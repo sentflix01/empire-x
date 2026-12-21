@@ -2,8 +2,8 @@
 
 > **Last updated:** 2026-12-21 (rewritten from the code: audit NB-135, batch 29)
 >
-> What exists, what comes next and what waits. "Now" was checked against the code. "Next" and "Later" are a proposal
-> (**owner to confirm**) without dates: the order matters, the calendar does not.
+> What exists, what comes next and what waits. "Now" was checked against the code. "Next" and "Later" were
+> confirmed by the owner on 2026-12-21 and carry no dates: the order matters, the calendar does not.
 > The earlier five-phase version: `git show 29e90896:docs/product/ROADMAP.md`.
 >
 > Related: [PRD.md](PRD.md) (what each feature is for) · [NORTH_STAR.md](NORTH_STAR.md) (how success is measured) ·

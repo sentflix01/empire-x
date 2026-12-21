@@ -208,6 +208,20 @@ module.exports = router; // routes are mounted with require() in backend/index.t
 
 ---
 
+## Performance Rules
+
+Taken from `docs/best-practice/` on 2026-12-21, when that folder became reference reading (audit NB-190).
+
+| Rule | Where it applies |
+|---|---|
+| Every list endpoint has a limit; never send a whole table | All `GET` list routes |
+| Map and nearby queries filter by distance in the database and have a limit | `backend/routes/maps.ts` |
+| Read single values from the Zustand stores, not new objects made on each render | `frontend-next/store/` |
+| Calls to other companies' services have a time limit | `backend/lib/`, `backend/routes/` |
+| Load heavy libraries (maps, charts, PDF) only where they are used | `next/dynamic` or `import()` |
+
+---
+
 ## Security Standards
 
 | Rule | Applied where |

@@ -1,6 +1,11 @@
 # v1.1 — Onboarding & Auth
 
-> Last reviewed: 2026-12-05
+> **Historical planning note (August 2026). Do not build from it.** Part of this already exists, part was dropped.
+> The code says what exists; the [roadmap](../../product/ROADMAP.md) and [decisions](../../../project-brain/DECISIONS.md) say what comes next.
+> Ideas from these plans that are still open: [OPEN_IDEAS.md](../../strategy/OPEN_IDEAS.md).
+>
+> Last reviewed: 2026-12-21 (this banner only; the text below was not re-checked)
+
 
 > **Theme:** First Impression
 > **Goal:** A new user registers, verifies, sets up their profile, and completes their first meaningful action — all within 3 minutes, with zero confusion.

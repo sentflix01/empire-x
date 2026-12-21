@@ -8,7 +8,7 @@
 > work of a moderator is in [CONTENT_MODERATION_OPS.md §0](CONTENT_MODERATION_OPS.md#0-what-runs-today-code-2026-12-09).
 > Where another document names a different suspension length, reply time or appeal route, this page wins.
 > Decision: `project-brain/DECISIONS.md`, 2026-12-21, "One moderation policy; stories can be reported"
-> (**Proposed, owner to confirm**; the appeal rules in §6 were accepted on 2026-12-09).
+> (accepted by the owner on 2026-12-21; the appeal rules in §6 on 2026-12-09).
 > A lawyer should review this page before the production clone launches.
 >
 > The earlier, longer version (severity tiers, timed suspensions, shadow bans, transparency reports) described a

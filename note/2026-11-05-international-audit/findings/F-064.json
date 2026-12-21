@@ -27,5 +27,7 @@
   "effort": "S",
   "environment": "repository",
   "regression_test": "Playwright: /landing footer has links to each policy tab and they return 200.",
-  "found_on": "2026-11-11"
+  "found_on": "2026-11-11",
+  "resolution": "fixed",
+  "fixed_in": "bf306b56; frontend-next/test/landing/landingContent.test.tsx"
 }

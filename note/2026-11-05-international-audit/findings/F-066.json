@@ -26,5 +26,7 @@
   "fix": "Remove the client PUT; in GET skip the increment when the viewer is the owner (optionally de-duplicate per visitor per hour in Redis).",
   "effort": "S",
   "environment": "local",
-  "found_on": "2026-11-11"
+  "found_on": "2026-11-11",
+  "resolution": "open",
+  "resolution_note": "The refused update is gone (61649f26). Still open: a seller opening their own product page counts as a view (backend/routes/products.ts, GET /:id)."
 }

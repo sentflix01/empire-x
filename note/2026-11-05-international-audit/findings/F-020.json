@@ -28,5 +28,7 @@
   ],
   "impact": "On a staging deployment, a crafted link could run script on the API origin or redirect testers. No production impact.",
   "fix": "Accept only return URLs under getPrimaryFrontendUrl() (as subscriptionsEtb.ts already does) and pass values via JSON.stringify into the script, or drop the inline script for a plain link.",
-  "effort": "S"
+  "effort": "S",
+  "resolution": "fixed",
+  "fixed_in": "FIXES.md (F-020)"
 }

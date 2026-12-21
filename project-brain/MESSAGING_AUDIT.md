@@ -12,7 +12,7 @@
 - `backend/routes/messages.ts` — REST API
 - `backend/socket.ts` — Socket.IO server
 - `backend/lib/messaging.ts` — Business logic
-- `project-brain/messaging_research_raw.md` — Industry research (2025)
+- ~~`project-brain/messaging_research_raw.md`~~ — industry research (2025). This file was never added to the repository; the sources it used are named at the end of this page (audit NB-178).
 
 ---
 
@@ -1361,6 +1361,6 @@ await pool.query(`INSERT INTO message_analytics_events (...) VALUES ('read', nul
 
 ---
 
-*Document compiled from source code review and industry research. Sources: `project-brain/messaging_research_raw.md` (2026-10), which cites: WhatsApp Engineering (engineering.fb.com), Telegram Blog (telegram.org/blog), Slack API docs (api.slack.com), Signal Blog (signal.org/blog), PostgreSQL documentation (postgresql.org/docs), WCAG 2.2 (w3.org/TR/WCAG22/), Stream Chat Engineering (getstream.io/blog), Intercom documentation (intercom.com/help), and WhatsApp Business API docs (developers.facebook.com/docs/whatsapp).*
+*Document compiled from source code review and industry research. Sources (from research notes of 2026-10 that were never added to the repository): WhatsApp Engineering (engineering.fb.com), Telegram Blog (telegram.org/blog), Slack API docs (api.slack.com), Signal Blog (signal.org/blog), PostgreSQL documentation (postgresql.org/docs), WCAG 2.2 (w3.org/TR/WCAG22/), Stream Chat Engineering (getstream.io/blog), Intercom documentation (intercom.com/help), and WhatsApp Business API docs (developers.facebook.com/docs/whatsapp).*
 
 *Architecture decisions derived from this document should be recorded in `project-brain/DECISIONS.md`. Temporary investigation notes should go in `note/`.*

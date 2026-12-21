@@ -241,7 +241,7 @@ Ethiopians regularly collect money together for birthdays, weddings, trips, and 
 ---
 
 > **PRD-007 to PRD-011 were written after the features shipped** (2026-12-21), from the code and the decision log. The
-> behaviour is fact. The success numbers are proposed first targets (**owner to confirm**): nothing measures them yet
+> behaviour is fact. The success numbers are first targets, confirmed by the owner on 2026-12-21: nothing measures them yet
 > unless stated.
 
 ## PRD-007: Direct and Guest Orders

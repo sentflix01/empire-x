@@ -23,7 +23,11 @@ and rules of engagement before recording anything.
    `status: "POSITIVE"` and `severity: "Info"`.
 7. **Validate** after every change:
    `node note/2026-11-05-international-audit/scripts/validate-findings.mjs`.
-8. When a finding exposes a conflict between authoritative sources, record it and
+8. **Resolution.** Every finding that is not positive has `resolution`: `open`, `fixed` or `accepted`.
+   `fixed` needs `fixed_in` (commit, test or a `FIXES.md` row); `open` and `accepted` need `resolution_note`
+   (what is missing, or who accepted the risk and when). Never mark a finding fixed without evidence. Then rebuild
+   the table: `node note/2026-11-05-international-audit/scripts/summarize-findings.mjs`.
+9. When a finding exposes a conflict between authoritative sources, record it and
    ask the owner — do not decide product, security or data questions yourself
    (`AGENTS.md`, `project-brain/README.md`).
 
@@ -75,6 +79,8 @@ base score from the FIRST calculator. State assumptions in `impact`.
   "effort": "S",
   "found_on": "2026-11-05",
   "environment": "repository",
+  "resolution": "open",
+  "resolution_note": "What still has to happen",
   "regression_test": "Optional: the automated check that should guard this"
 }
 ```

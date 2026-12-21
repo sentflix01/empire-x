@@ -25,5 +25,7 @@
   "fix": "Apply TD-025's fix (isolate: false or a single retry for transform errors) and check the test for timer/animation waits.",
   "effort": "S",
   "environment": "local",
-  "found_on": "2026-11-06"
+  "found_on": "2026-11-06",
+  "resolution": "open",
+  "resolution_note": "Cause not found; tracked as TD-025."
 }

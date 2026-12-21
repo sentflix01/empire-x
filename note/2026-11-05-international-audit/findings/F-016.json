@@ -30,5 +30,7 @@
   ],
   "impact": "An injected script (stored XSS in user content) would run; CSP provides little protection. ADR-004 lists CSP as an XSS mitigation.",
   "fix": "Generate a nonce in proxy.ts and pass it to Next.js (supported in Next 16 — read node_modules/next/dist/docs first), switch script-src to 'self' 'nonce-…' 'strict-dynamic'; list image hosts explicitly; set poweredByHeader: false. Roll out with Content-Security-Policy-Report-Only first.",
-  "effort": "M"
+  "effort": "M",
+  "resolution": "fixed",
+  "fixed_in": "FIXES.md (F-016)"
 }

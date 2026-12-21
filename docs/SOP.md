@@ -4,9 +4,13 @@
 > [ENGINEERING_STANDARDS.md](ENGINEERING_STANDARDS.md) on git, naming, API, database,
 > security, testing and logging. Where they differ, **ENGINEERING_STANDARDS.md
 > wins** — it is the page `CONTRIBUTING.md` and `AGENTS.md` point to. Merging the
-> two into one page is tracked as DOC-146 in `DOCS_AUDIT_REPORT.md`.
+> two into one page is still open (DOC-146 in [DOCUMENTATION_AUDIT.md](DOCUMENTATION_AUDIT.md)).
+>
+> **Rules and aims (2026-12-21, audit NB-176).** Some lines here were written as absolute rules but the code never
+> followed them. They are now marked **Aim**. What a pull request must really pass is the list in § 9.3 and the
+> blocking jobs in `.github/workflows/ci.yml`.
 
-> **Version:** 1.2 | **Status:** Active | **Last Updated:** 2026-12-05
+> **Version:** 1.2 | **Status:** Active | **Last Updated:** 2026-12-21
 >
 > This document governs every single decision, change, and addition made to the
 > Nodbusiness platform — from a one-line bug fix to a full feature version. Nothing
@@ -76,16 +80,19 @@
 
 ## 1. The Golden Rules
 
-These seven rules override everything else. No exceptions.
+These rules come first. Rules 3 and 5 are aims, not checks (see the note at the top).
 
 ```text
 1. NEVER ship broken code.         Every change must pass TypeScript check + build before commit.
 2. NEVER hardcode secrets.         All keys, passwords, tokens live in .env only.
-3. NEVER use 'any' in TypeScript.  Every type must be explicit.
+3. AIM: no 'any' in TypeScript.   Do not add new ones without a reason. Lint does not
+                                  check it; about 210 remain (2026-12-21).
 4. NEVER leave console.log.        Use the structured logger (backend) or remove before commit.
-5. NEVER duplicate code.           Extract reusable logic. DRY always.
+5. AIM: do not duplicate code.     Extract logic that is used in several places.
 6. NEVER skip error handling.      Every async function has try/catch. No silent failures.
-7. NEVER merge to main directly.   All changes go through a branch + self-review.
+7. NEVER push to main directly.    All changes go through a pull request with green checks.
+                                  One person works here today, so the author reviews the diff;
+                                  money paths need a second reviewer once there is one.
 ```
 
 ---
@@ -96,11 +103,11 @@ Every change starts with understanding. Skip this step and you'll waste time.
 
 ### 2.1 Read First
 Before touching any file:
-- [ ] Read the relevant strategy doc: `docs/strategy/vX.X-*/README.md`
-- [ ] Read the audit: `docs/strategy/vX.X-*/[section]/audit.md`
-- [ ] Read the tasks: `docs/strategy/vX.X-*/[section]/tasks.md`
+- [ ] Read [`project-brain/README.md`](../project-brain/README.md) and the documents it names for your task
+- [ ] Read the feature's section in [`docs/product/PRD.md`](product/PRD.md)
+- ~~Read the strategy, audit and tasks files in `docs/strategy/vX.X-*/`~~ (historical since 2026-12-21)
 - [ ] Check `docs/strategy/STANDARDS.md` for the relevant section
-- [ ] Check if this area has an implementation plan: `implementation plan/*/`
+- ~~Check if this area has an implementation plan: `implementation plan/*/`~~ (historical, see its README)
 
 ### 2.2 Ask These Questions
 1. **What is the exact problem being solved?** Write it in one sentence.
@@ -130,7 +137,7 @@ interface UserProfile {
   followerCount: number;
 }
 
-// ❌ WRONG — never use any
+// ❌ AVOID — any switches type checking off
 const user: any = {};
 const profile: Record<string, any> = {};
 
@@ -209,7 +216,8 @@ router.post('/api/products', async (req, res) => {
 // 6. Main component
 // 7. Export
 
-// Max 300 lines per file. Split if larger.
+// Aim: about 300 lines per file. Not checked; about 100 files are longer today.
+// Split a file when you change it a lot, not only because of its length.
 // Single responsibility: one file = one purpose.
 ```
 
@@ -273,9 +281,9 @@ export default function ProductCard({ productId, onAddToCart }: ProductCardProps
 ### 4.2 State Management Rules
 ```text
 Local state (useState):     Component-specific UI state (open/closed, form values)
-Server state (TanStack):    All API data — NEVER useEffect + useState for fetches
+Server state (TanStack):    New screens (decision 2026-12, Proposed); older screens still fetch in effects
 Global state (Zustand):     Auth, cart, notifications, bookmarks — cross-component
-Form state (React Hook Form): All forms — never manage form state manually
+Form state:                 useState and the shared field components. React Hook Form + Zod is not used
 ```
 
 ### 4.3 Optimistic Updates
@@ -308,12 +316,17 @@ const { mutate: toggleLike } = useMutation({
 ### 4.4 Forms
 ```typescript
 // ✅ Every form must:
-// 1. Use React Hook Form + Zod validation
+// 1. Check input before sending; the backend checks it again and decides
 // 2. Show field-level errors on blur
 // 3. Disable submit while loading
 // 4. Show toast on success and error
 // 5. Use 16px minimum font-size on inputs (prevents iOS zoom)
 
+// Pattern in use: frontend-next/components/auth/AgeAndTermsForm.tsx
+```
+
+**Outdated example (2026-12-21):** no form in the app uses React Hook Form or Zod. Kept for history.
+```typescript
 const schema = z.object({
   email: z.string().email('Enter a valid email'),
   password: z.string().min(8, 'Minimum 8 characters'),
@@ -725,9 +738,8 @@ Follow this exact sequence for every new feature:
 
 ```text
 Step 1: READ
-  → docs/strategy/vX.X-[feature]/README.md
-  → docs/strategy/vX.X-[feature]/[section]/audit.md
-  → docs/strategy/vX.X-[feature]/[section]/tasks.md
+  → project-brain/README.md and the documents it names
+  → docs/product/PRD.md (the feature's section)
   → docs/strategy/STANDARDS.md
 
 Step 2: PLAN
@@ -809,6 +821,9 @@ Step 6: COMMIT
 ## 13. Documentation Standards
 
 ### 13.1 Strategy Docs (docs/strategy/)
+
+> **Outdated (2026-12-21):** the version folders are historical. New requirements go in `docs/product/PRD.md`.
+
 ```text
 Every feature section has two files:
   audit.md   → current state vs. target state (what needs to change)
@@ -954,7 +969,7 @@ Before every commit, run through this list:
 - [ ] No TypeScript errors (`npx tsc --noEmit`)
 - [ ] No ESLint errors (`npm run lint`)
 - [ ] No `console.log` statements
-- [ ] No `any` types
+- [ ] No new `any` without a reason
 - [ ] No commented-out code blocks
 - [ ] No hardcoded credentials or secrets
 
@@ -965,7 +980,7 @@ Before every commit, run through this list:
 - [ ] Works at 375px screen width
 - [ ] Works in dark mode
 - [ ] All tap targets ≥ 44×44px
-- [ ] Form uses React Hook Form + Zod
+- [ ] Form shows errors next to the field and keeps what was typed
 - [ ] Mutations use optimistic updates
 
 ### Backend
@@ -988,7 +1003,7 @@ Before every commit, run through this list:
 - [ ] All existing tests still pass
 
 ### Documentation
-- [ ] Task marked complete in tasks.md
+- [ ] Entry added to `project-brain/CHANGELOG.md`
 - [ ] New API endpoint documented in API.md (if applicable)
 - [ ] Migration documented (if schema changed)
 
@@ -1008,7 +1023,7 @@ This SOP is enforced through:
 
 2. **DevOps Board** — Every bug and feature is tracked. If it's not in the board, it doesn't get done.
 
-3. **Strategy Docs** — Every feature follows the audit → tasks flow in `docs/strategy/`.
+3. ~~**Strategy Docs** — Every feature follows the audit → tasks flow in `docs/strategy/`.~~ (historical since 2026-12-21; use the PRD and the decision log)
 
 4. **Admin Panel** — Feature flags control what ships to users. No half-finished feature reaches production.
 

@@ -34,5 +34,8 @@
   "effort": "S",
   "environment": "local",
   "regression_test": "Playwright: at 375 px, elementsFromPoint at the Terms link and composer send button returns those elements, not the launcher.",
-  "found_on": "2026-11-11"
+  "found_on": "2026-11-11",
+  "resolution": "fixed",
+  "fixed_in": "6aa68fc4 (coins flip once); launchers hidden over the landing hero (frontend-next/components/AiAssistant.tsx)",
+  "resolution_note": "Phones: the launcher can be moved and stays above the bottom bar."
 }

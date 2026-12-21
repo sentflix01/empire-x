@@ -786,7 +786,7 @@ items in the open list until confirmed.
   2. **Skills:** `.claude/skills/` holds `local-stack`, `audit-finding`, `security-audit` and `a11y-audit`. Skills link to existing docs instead of repeating them; `AGENTS.md` stays the single source of working rules.
   3. **MCP servers:** none added. Reproducible scripts and Playwright are used instead. A server may be added later only if it is official or well maintained, pinned to an exact version, least-privilege, pointed at the local stack, and documented in `.mcp.json` and `docs/`.
 - **Consequences:** Every Claude Code session in this repo gets the same rules. Custom guard hooks (production, local-database and secret checks) are not part of this change; secret scanning in CI is tracked as an audit finding.
-- **Open:** whether to consolidate `.kiro/specs/`, `.agents/tasks/` and `implementation plan/` into one location (owner decision).
+- **Open:** ~~whether to consolidate `.kiro/specs/`, `.agents/tasks/` and `implementation plan/` into one location (owner decision).~~ Answered 2026-12-21 (batch 30, Proposed): they stay where they are, each with a README that marks it historical.
 - **Related documentation:** `CONTRIBUTING.md` (Agent tooling), `note/2026-11-05-international-audit/README.md`
 
 ### 2026-11-06 — Identity documents are private; viewable by admins only; kept until account deletion
@@ -2805,8 +2805,8 @@ items in the open list until confirmed.
      newer one that contains it, and fails (with a Telegram alert when configured) if it does not. A present but
      `null` `commit` fails at once, because the deploy cannot be confirmed. Details in
      `docs/infrastructure/CI_CD_PIPELINE.md` § deploy-backend.
-- **Disclosure:** the SHA is public on `/health`. The repository is private, so it reveals nothing an outsider can
-  look up; Vercel and most hosts show the deployed commit the same way. `version` was already public.
+- **Disclosure:** the SHA is public on `/health`. ~~The repository is private, so it reveals nothing an outsider can
+  look up;~~ (corrected 2026-12-21: the repository is **public**, so the SHA leads to the exact source; the source is readable without it anyway.) Vercel and most hosts show the deployed commit the same way. `version` was already public.
 - **Options rejected:** polling Render's API for the deploy status (needs a Render API key as a new secret, and
   ties the check to one host); a fixed longer wait before the health check (still cannot tell old code from new);
   a Render-side health check only (`/livez` keeps a broken new instance from taking traffic, but cannot make the
@@ -3949,9 +3949,39 @@ items in the open list until confirmed.
   3. and 4. are additive.
 - **Owner steps:** run `migrate125` with the other pending migrations before the backend deploy.
 
+### 2026-12-21 — One place for each kind of document; one changelog; no version numbers (audit Medium batch 30: NB-140, NB-149, NB-150, NB-152, NB-153, NB-154, NB-176, NB-177, NB-178, NB-180, NB-190)
+
+- **Status:** Proposed (owner to confirm).
+- **Context:** old plans, feature lists and audits looked current. 62 planning files had no status, two feature lists
+  showed the retired wallet and commission as built, two documentation audits and two changelogs competed, the SOP
+  stated rules the code never followed, and the November audit did not say which findings were fixed.
+- **Decision:**
+  1. Old plans stay in place and are marked historical: `docs/strategy/v*/`, `implementation plan/`, `.kiro/specs/`,
+     `.agents/tasks/` and the two feature lists in `note/`. Ideas still open are on one page,
+     `docs/strategy/OPEN_IDEAS.md`. Work to do next is only in `docs/product/ROADMAP.md`.
+  2. `project-brain/CHANGELOG.md` is the one changelog. `docs/operations/CHANGE_LOG.md` is history.
+  3. No version numbers and no release tags. A release is a deployed commit; `GET /health` → `commit` shows it. The
+     `version` in the package files does not describe a release.
+  4. `docs/DOCUMENTATION_AUDIT.md` is the one register of open documentation items.
+  5. Audit findings carry `resolution` (open, fixed, accepted). "Fixed" needs evidence; the validator refuses it without.
+  6. `docs/best-practice/` is reference reading. The rules are in `docs/ENGINEERING_STANDARDS.md`.
+  7. In the SOP, no `any`, 300 lines per file and no duplicate code are aims. React Hook Form and Zod are not required:
+     no form uses them.
+  8. A pull request template and `CODEOWNERS` exist. The owner is asked to review every pull request; nothing blocks a merge yet.
+- **Sources:** the code and `eslint.config.mjs`; GitHub documentation on pull request templates and code owners;
+  Keep a Changelog (one changelog, newest first); the decision of 2026-12-10 "Keep everything".
+- **Rejected:** deleting or moving the old plans (the owner keeps everything, and decision records link to them); making
+  the SOP rules true by lint now (about 210 uses of `any` and about 100 long files would fail at once); a tag on each
+  deploy (the deploy workflow would need write access to the repository, and the commit already identifies a release).
+- **How to reverse:** the texts with `git show 228e0584:<path>`; delete `.github/CODEOWNERS` to stop review requests.
+- **For the owner:** confirm points 2, 3 and 7. The November audit still has 12 open findings, listed at the top of
+  `note/2026-11-05-international-audit/SUMMARY.md`. One contradicts a decision: the page guide still opens by itself on
+  the live site (F-059), although it was decided on 2026-11-06 that it should not.
+- **Corrected here:** an earlier entry called this repository private. It is public.
+
 ### 2026-12-21 — One moderation policy; stories can be reported; product documents match the product (audit Medium batch 29: NB-116, NB-120, NB-121, NB-133, NB-134, NB-135, NB-137, NB-138, NB-139)
 
-- **Status:** Proposed (owner to confirm). The appeal rules inside it are already Accepted (2026-12-09, "App batch" decision 3).
+- **Status:** Accepted (owner, 21 Dec 2026: "Accept, start batch 30"). Earlier status: Proposed. The appeal rules inside it were accepted on 2026-12-09 ("App batch" decision 3).
 - **Context:** four documents (and three more found now) described different suspensions, reply times and appeal
   routes, and none matched the code. Stories were the only public content nobody could report, and a person's own
   profile had no Report button. The roadmap planned lending, insurance and an own payment network, which contradict
@@ -3977,7 +4007,7 @@ items in the open list until confirmed.
   the row (a second copy of personal media).
 - **How to reverse:** the texts with `git show 29e90896:<path>`; the story target by removing `'story'` from
   `REPORT_TARGET_TYPES` in `backend/lib/moderation.ts` (new reports stop, old decisions stay readable). Migration 127 can stay.
-- **For the owner:** confirm points 1, 2, 5 and the PRD success numbers. A lawyer reviews the policy before the
+- **For the owner:** points 1, 2, 5 and the PRD success numbers were confirmed with the acceptance above. A lawyer reviews the policy before the
   production clone launches. Known gaps: TD-037.
 - **Code/tests:** `backend/db/migrate127.js`, `backend/lib/{moderation,moderationRetention,appeals,accountData}.ts`,
   `backend/routes/stories.ts`, `backend/db/cleanupStories.ts`, `frontend-next/views/{Stories,Profile}.tsx`,

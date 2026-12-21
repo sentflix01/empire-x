@@ -3,14 +3,15 @@
 > Every significant deployment and milestone recorded here.
 > Used by: DevOps panel, team, investors, and support.
 > Format: newest first. One entry per deploy or milestone.
-> Last updated: 2026-12-05
+> Last updated: 2026-12-21
 >
 > **Status:** per-deploy entries stopped after v1.0.0 (August 2026). The
 > detailed record since then is the Git history, pull requests and
 > [`project-brain/CHANGELOG.md`](../../project-brain/CHANGELOG.md); product
 > decisions are in [`project-brain/DECISIONS.md`](../../project-brain/DECISIONS.md).
-> The summary entry below covers the gap. Add an entry here for each release
-> as part of the release checklist.
+> The summary entry below covers the gap. ~~Add an entry here for each release
+> as part of the release checklist.~~ Since 2026-12-21 the one changelog is `project-brain/CHANGELOG.md`; this page is
+> history (audit NB-180).
 
 ---
 
@@ -203,9 +204,13 @@ When you deploy, add an entry at the top of the DEPLOYED section:
 
 ---
 
-## Planned (Next Release)
+## ~~Planned (Next Release)~~ — outdated list
 
-### v1.0.0 — Target: Q4 2026
+> **Outdated (2026-12-21, audit NB-150).** v1.0.0 was deployed in August 2026 (entry above), so this is not a plan
+> any more. Several items shipped; escrow and any other holding of customers' money was ruled out on 2026-10-16.
+> What comes next: [`docs/product/ROADMAP.md`](../product/ROADMAP.md).
+
+### ~~v1.0.0 — Target: Q4 2026~~
 **Type:** feat
 **Focus:** Production readiness + global launch
 
@@ -222,5 +227,4 @@ When you deploy, add an entry at the top of the DEPLOYED section:
 
 ---
 
-*Maintained by: Engineering team. Update on every deploy.*
-*Format: Keep newest first. Be specific about what changed and who it affects.*
+*History only since 2026-12-21. New entries go in [`project-brain/CHANGELOG.md`](../../project-brain/CHANGELOG.md).*

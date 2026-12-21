@@ -2,7 +2,9 @@
 
 > This folder holds the **improvement plans** for how Nodbusiness could evolve. It is not the source of truth for current behaviour: the code, `docs/decisions/` and `project-brain/` are. Where a plan here conflicts with `docs/decisions/platform-model-decisions.md` (2026-10-16), the decision wins.
 >
-> Every version has a dedicated folder. Every section of the app has a dedicated audit and improvement plan. Work through versions in order.
+> Every version has a dedicated folder. Every section of the app has a dedicated audit and improvement plan. ~~Work through versions in order.~~
+>
+> **Historical since 2026-12-21 (audit NB-140).** The version folders are planning notes from August 2026. Do not work through them. Next work: [roadmap](../product/ROADMAP.md). Ideas still open, on one page: [OPEN_IDEAS.md](OPEN_IDEAS.md).
 
 ---
 
@@ -73,6 +75,8 @@ Status is not tracked per version: many of these areas already exist in the code
 ---
 
 ## How to Use This Folder
+
+> **Outdated (2026-12-21):** the steps below describe how the plans were used in August 2026. Read a folder only for its history.
 
 1. **Open the current version folder** — each has a `README.md` with scope, goals, and success criteria
 2. **Read the audit** — each section has an `audit.md` showing current state vs. target state

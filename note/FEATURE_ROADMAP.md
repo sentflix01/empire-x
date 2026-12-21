@@ -1,5 +1,9 @@
 # Nodbusiness — Feature Roadmap
 
+> **Historical (August 2026). Replaced by [`docs/product/ROADMAP.md`](../docs/product/ROADMAP.md)** (audit NB-154).
+> The ticks below are wrong for today: the wallet, top-ups and the platform commission shown as built were retired on
+> 2026-10-16, and buyers pay sellers directly.
+
 > Last updated: August 9, 2026
 > Based on full codebase state after major engineering sprint (July–August 2026).
 

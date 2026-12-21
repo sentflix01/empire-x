@@ -28,5 +28,7 @@
   "fix": "Add id=\"main-content\" tabIndex={-1} to the <main> in AppLayout; wrap AuthLayout, the legal page and the public showroom in <main id=\"main-content\">; give the showroom an <h1> (business name).",
   "effort": "S",
   "found_on": "2026-11-06",
-  "environment": "local"
+  "environment": "local",
+  "resolution": "fixed",
+  "fixed_in": "FIXES.md (F-042)"
 }

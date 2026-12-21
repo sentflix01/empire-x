@@ -28,5 +28,7 @@
   "fix": "On logout remove keys with the prefixes nodbusiness_ai_history:, nodbusiness:chat-draft:, nodbusiness_builder_draft: (keep language/theme).",
   "effort": "S",
   "environment": "repository",
-  "found_on": "2026-11-11"
+  "found_on": "2026-11-11",
+  "resolution": "open",
+  "resolution_note": "AI chat history is cleared at sign-out (19a435b2). Still open: unsent message drafts (nodbusiness:chat-draft:) stay in the browser. Builder drafts are kept on purpose (lib/clearUserLocalData.ts)."
 }

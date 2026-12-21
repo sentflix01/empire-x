@@ -41,5 +41,7 @@
   "effort": "S",
   "environment": "local",
   "regression_test": "Playwright axe spec signed in: /analytics, /referral, /wallet, /business/inventory, /privacy, /feed.",
-  "found_on": "2026-11-11"
+  "found_on": "2026-11-11",
+  "resolution": "fixed",
+  "fixed_in": "3652031e; frontend-next/e2e/signed-in-a11y.spec.ts"
 }

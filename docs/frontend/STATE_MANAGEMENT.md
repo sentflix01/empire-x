@@ -73,7 +73,7 @@ the user from the API and handles the silent refresh. The access token lives
 only in memory in `lib/api/client.ts`. Do not read the user from the store's
 auth slice: it is not kept in sync with `AuthContext`. Removing the unused
 auth, feed and notifications slices (and the `sessionStorage` copy of the
-user) is tracked as an open owner decision in `DOCS_AUDIT_REPORT.md` (DOC-067).
+user) is tracked as an open owner decision in `docs/DOCUMENTATION_AUDIT.md` (DOC-067).
 
 When to use the store: shared client state that many unrelated components
 toggle (cart lines, bookmark IDs). Server data does not belong in the store: see [Server State](#server-state).

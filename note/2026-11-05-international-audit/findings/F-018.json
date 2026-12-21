@@ -23,5 +23,7 @@
   ],
   "impact": "During a Redis outage (or Upstash quota exhaustion, TD-023) a revoked or stolen access token works for up to its 15-minute lifetime.",
   "fix": "On Redis failure, fall back to authSecurityStore.isTokenRevoked (Postgres) with a short in-process cache, or reject privileged (admin, payment) requests when revocation cannot be checked.",
-  "effort": "S"
+  "effort": "S",
+  "resolution": "fixed",
+  "fixed_in": "FIXES.md (F-018)"
 }

@@ -1,0 +1,13 @@
+# Who is asked to review a pull request (audit NB-180). The last matching line wins.
+# GitHub enforces this only when the ruleset for main requires review from code owners.
+*                              @sentflix01
+
+# Areas where a mistake costs most. When a second engineer joins, add them here first.
+/backend/routes/subscriptions*.ts   @sentflix01
+/backend/routes/directOrders.ts     @sentflix01
+/backend/routes/auth.ts             @sentflix01
+/backend/middleware/auth.ts         @sentflix01
+/backend/db/                        @sentflix01
+/.github/                           @sentflix01
+/docs/legal/                        @sentflix01
+/docs/compliance/                   @sentflix01

@@ -1,5 +1,11 @@
 # Observability Best Practices
 
+> **Reference reading, not a rule book** (audit NB-190). General advice from August 2026; some of it was never adopted.
+> The rules are in [ENGINEERING_STANDARDS.md](../ENGINEERING_STANDARDS.md) and [CONTRIBUTING.md](../../CONTRIBUTING.md).
+> For monitoring: [MONITORING.md](../operations/MONITORING.md) and [RUNBOOKS.md](../operations/RUNBOOKS.md).
+>
+> Last reviewed: 2026-12-21 (this banner; compared with the standards for missing rules)
+
 This guide describes how to make the system observable, debuggable, and reliable.
 
 ## Goals

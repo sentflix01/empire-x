@@ -1,4 +1,21 @@
-# Project Brain Changelog
+# Changelog
+
+The one changelog of the project since 2026-12-21, newest first. Releases have no version numbers: a release is a
+deployed commit (`GET /health` → `commit`). Older deploys: `docs/operations/CHANGE_LOG.md`.
+
+## 2026-12-21 — Old documents say they are old; repository process (audit Medium batch 30)
+
+- 62 planning files from August 2026, the copied specs and two feature lists are marked historical. Open ideas are on one
+  page: `docs/strategy/OPEN_IDEAS.md` (NB-140, NB-149, NB-154). `note/README.md` lists every note with its status.
+- One changelog (this file) and one register of open documentation items (`docs/DOCUMENTATION_AUDIT.md`)
+  (NB-150, NB-152, NB-177).
+- The November audit says what happened to each finding: 48 fixed, 12 open. The validator refuses "fixed" without
+  evidence (NB-153).
+- The SOP separates rules from aims; `docs/best-practice/` is reference reading (NB-176, NB-190).
+- The messaging audit and the page-guide specification no longer point to a missing file or a retired wallet tour (NB-178).
+- New: pull request template and `CODEOWNERS` (NB-180).
+- Found: the page guide still opens by itself on the live site, against the decision of 2026-11-06 (F-059, owner step).
+  Unsent message drafts stay in the browser after sign-out (F-069).
 
 ## 2026-12-21 — Stories can be reported; one moderation policy; an honest roadmap (audit Medium batch 29)
 

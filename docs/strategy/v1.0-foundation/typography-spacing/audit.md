@@ -1,5 +1,11 @@
 # Typography & Spacing — Audit
 
+> **Historical planning note (August 2026). Do not build from it.** Part of this already exists, part was dropped.
+> The code says what exists; the [roadmap](../../../product/ROADMAP.md) and [decisions](../../../../project-brain/DECISIONS.md) say what comes next.
+> Ideas from these plans that are still open: [OPEN_IDEAS.md](../../../strategy/OPEN_IDEAS.md).
+>
+> Last reviewed: 2026-12-21 (this banner only; the text below was not re-checked)
+
 ## Why This Matters
 
 Inconsistent spacing and typography are the most visible signs that an app was built without a design system. Global-standard apps have a clear visual rhythm — every heading, body text, and spacing unit follows a predictable scale.

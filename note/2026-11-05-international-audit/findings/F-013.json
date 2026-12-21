@@ -41,5 +41,7 @@
   "impact": "Anyone who obtains a URL (admin screen sharing, logs, browser history, a leaked export, a CDN or proxy cache) gets permanent unauthenticated access to a person's government ID and face. Assumption for CVSS: the attacker must first learn or derive the URL (AT:P).",
   "fix": "Add a private upload kind for verification (and any other sensitive documents): store in a private bucket under a key with 128+ bits from crypto.randomBytes, return an object key not a URL, and serve via an authenticated endpoint that checks owner/admin and issues a signed URL valid for minutes (reuse lib/privateReceipts.ts). Migrate existing verification files to the private bucket and rewrite their rows. Switch all upload keys to crypto.randomUUID().",
   "effort": "M",
-  "regression_test": "Jest: verification upload returns no public URL; unauthenticated GET of its object returns 401/404."
+  "regression_test": "Jest: verification upload returns no public URL; unauthenticated GET of its object returns 401/404.",
+  "resolution": "open",
+  "resolution_note": "New identity documents are private in code (FIXES.md). Not closed: whether the private bucket is set in Render and the older files were moved is not recorded. Owner step."
 }

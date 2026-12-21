@@ -27,5 +27,7 @@
   "effort": "M",
   "found_on": "2026-11-05",
   "environment": "production-passive",
-  "regression_test": "External uptime check (1-minute interval) on /health with paging."
+  "regression_test": "External uptime check (1-minute interval) on /health with paging.",
+  "resolution": "open",
+  "resolution_note": "The API still runs on the free hosting plan. An uptime monitor is documented in docs/operations/MONITORING.md. Owner decision (paid plan)."
 }
