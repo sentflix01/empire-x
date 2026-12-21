@@ -178,12 +178,13 @@ Runs only after migrations succeed and `changes.outputs.frontend == 'true'`.
 - `vercel deploy --prebuilt --prod --yes --token=...` waits for deployment completion so build/runtime failures fail the job
 - Up to 2 retry attempts
 
-### 6. healthcheck (non-blocking)
-- Waits 30 seconds for services to stabilize
-- Checks backend `/health` (3 attempts, 15s apart)
-- Checks frontend URL (3 attempts, 15s apart)
-- Sends Telegram alert if either fails (requires `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`)
-- `continue-on-error: true` — never blocks the deploy
+### 6. healthcheck (blocking since 2026-12-20, audit NB-065)
+- Runs after `deploy-backend` has seen the new commit on `/health` (so no fixed wait)
+- Polls backend `/health` for up to 5 minutes (10 attempts, 30 s apart) until it answers 200 with `"status": "ok"`
+- Polls the frontend URL the same way (200, 307 or 308)
+- Sends a Telegram alert if either stays unhealthy (requires `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`)
+- Then **fails the run**, so a broken release shows red; roll back per the Rollback section
+- Without the `BACKEND_URL` secret the backend check is skipped with a warning
 
 ---
 
@@ -195,7 +196,15 @@ File: `.github/workflows/db-migrate-to-supabase.yml`
 Manual trigger only. Runs migrations against production Supabase.
 Useful for emergency migration runs outside the normal deploy cycle.
 
-**Trigger:** GitHub Actions → "DB migrate → PostgreSQL (manual)" → Run workflow
+Guarded since 2026-12-20 (audit NB-068): it runs only from `main`, only when the
+`confirm` input is exactly `MIGRATE PRODUCTION`, and through the `production`
+environment, so that environment's protection rules apply (add required
+reviewers in GitHub → Settings → Environments → production; free on a public
+repository). One manual run at a time (`db-migrate-manual` concurrency group);
+the runner's advisory lock keeps it from overlapping a deploy's migration, and
+each migration gets the 5 s lock timeout.
+
+**Trigger:** GitHub Actions → "DB migrate → PostgreSQL (manual)" → Run workflow → branch `main`, type `MIGRATE PRODUCTION`
 
 ### Supabase Keep-Alive
 File: `.github/workflows/supabase-keepalive.yml`
@@ -306,5 +315,6 @@ git commit -m "docs: update README [skip ci]"
 | Demo sessions get 500 on feed/trending after a deploy | Demo DB not migrated (`DEMO_DATABASE_URL` secret missing) | Add the secret, then run `migrate:demo` once (see `docs/operations/DEMO_WORKSPACE_DEPLOYMENT.md`) |
 | Render deploy not triggered | `RENDER_DEPLOY_HOOK_URL` missing | Get from Render → service → Settings → Deploy Hook |
 | Vercel deploy fails | `VERCEL_TOKEN` expired | Regenerate in Vercel → Account Settings → Tokens |
-| Health check fails | Render cold start taking >45s | Expected on free tier — health check is non-blocking |
+| Health check fails | The new release answers 503 or `degraded` for 5 minutes (database down, crash loop) | The run fails and Telegram is alerted: check Render logs and `/health`, then roll back. A cold start is covered: the check runs only after the new commit is live and polls for 5 minutes |
+| Migration job fails with `canceling statement due to lock timeout` (55P03) | A long query held a table the migration had to change (5 s `MIGRATION_LOCK_TIMEOUT`) | Nothing was recorded; re-run the deploy, or the manual migration workflow, when traffic is lower (NB-307) |
 | `npm audit` blocks deploy | High/critical vulnerability | Run `npm audit fix` locally, commit, push |

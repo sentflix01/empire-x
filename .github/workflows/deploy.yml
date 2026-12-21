@@ -357,19 +357,18 @@ jobs:
         working-directory: frontend-next
 
   # ── Post-deploy health check ─────────────────────────────────────────────────
-  # Non-blocking: a failed health check logs a warning but does NOT fail the
-  # workflow. The health check is informational only.
+  # Blocking (audit NB-065, 2026-12-20): runs after deploy-backend has seen the
+  # new commit live, polls /health (status "ok", database connected) and the
+  # frontend for up to 5 minutes, alerts on Telegram and FAILS the run when either
+  # stays unhealthy, so a broken release is red, not a warning. A missing
+  # BACKEND_URL secret skips the backend check (warning), as before.
   healthcheck:
     name: Post-deploy Health Check
     runs-on: ubuntu-latest
     needs: [gate, deploy-backend, deploy-frontend]
     if: always() && needs.gate.outputs.proceed == 'true' && needs.deploy-backend.result == 'success' && (needs.deploy-frontend.result == 'success' || needs.deploy-frontend.result == 'skipped')
-    continue-on-error: true
 
     steps:
-      - name: Wait for services to stabilise
-        run: sleep 30
-
       - name: Check backend health
         id: backend_health
         run: |
@@ -378,18 +377,20 @@ jobs:
             echo "result=skipped" >> $GITHUB_OUTPUT
             exit 0
           fi
-          echo "Pinging $BACKEND_URL/health ..."
-          for i in 1 2 3; do
-            STATUS=$(curl -s -o /dev/null -w "%{http_code}" --connect-timeout 10 "$BACKEND_URL/health" 2>/dev/null || echo "000")
-            if [ "$STATUS" = "200" ]; then
+          echo "Polling $BACKEND_URL/health for up to 5 minutes ..."
+          for i in $(seq 1 10); do
+            BODY=$(curl -s --connect-timeout 10 --max-time 20 -w '\n%{http_code}' "$BACKEND_URL/health" 2>/dev/null || printf '\n000')
+            STATUS=$(printf '%s' "$BODY" | tail -n1)
+            HEALTH=$(printf '%s' "$BODY" | sed '$d' | jq -r '.status // ""' 2>/dev/null || echo "")
+            if [ "$STATUS" = "200" ] && [ "$HEALTH" = "ok" ]; then
               echo "✅ Backend healthy (attempt $i)"
               echo "result=ok" >> $GITHUB_OUTPUT
               exit 0
             fi
-            echo "⏳ Attempt $i — status $STATUS, waiting 15s..."
-            sleep 15
+            echo "⏳ Attempt $i — HTTP $STATUS, status '${HEALTH:-none}', waiting 30s..."
+            sleep 30
           done
-          echo "⚠️  Backend returned non-200 after 3 attempts"
+          echo "::error::Backend /health was not healthy for 5 minutes after the deploy (HTTP $STATUS, status '${HEALTH:-none}')."
           echo "result=fail" >> $GITHUB_OUTPUT
           exit 0
         env:
@@ -400,17 +401,17 @@ jobs:
         if: needs.deploy-frontend.result == 'success'
         run: |
           CHECK_URL="${FRONTEND_URL:-https://nodbusiness.vercel.app}"
-          echo "Checking frontend at $CHECK_URL ..."
-          for i in 1 2 3; do
+          echo "Checking frontend at $CHECK_URL for up to 5 minutes ..."
+          for i in $(seq 1 10); do
             STATUS=$(curl -s -o /dev/null -w "%{http_code}" --connect-timeout 10 "$CHECK_URL" 2>/dev/null || echo "000")
             if [ "$STATUS" = "200" ] || [ "$STATUS" = "307" ] || [ "$STATUS" = "308" ]; then
               echo "✅ Frontend healthy (status $STATUS)"
               echo "result=ok" >> $GITHUB_OUTPUT
               exit 0
             fi
-            sleep 15
+            sleep 30
           done
-          echo "⚠️  Frontend returned status $STATUS after retries"
+          echo "::error::Frontend returned status $STATUS for 5 minutes after the deploy."
           echo "result=fail" >> $GITHUB_OUTPUT
           exit 0
         env:
@@ -432,3 +433,9 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GITHUB_SHA: ${{ github.sha }}
+
+      - name: Fail the run when a check failed
+        if: steps.backend_health.outputs.result == 'fail' || steps.frontend_health.outputs.result == 'fail'
+        run: |
+          echo "::error::Post-deploy health check failed. Roll back per docs/infrastructure/CI_CD_PIPELINE.md (Rollback)."
+          exit 1

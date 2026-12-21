@@ -175,6 +175,42 @@ migrate();
 4. Always use `IF NOT EXISTS` for idempotency (safe to run twice; `--rerun` and `--all` run migrations again)
 5. Write a backwards-compatible migration (don't drop columns — mark as deprecated)
 
+> **Updated 2026-12-20 (audit NB-307).** The example above is the older,
+> legacy style (the file runs itself and calls `process.exit`), kept for
+> reference. New migrations use the **exported style**, as `migrate122.js` to
+> `migrate124.js` do, so the runner can give them its safe connection pool:
+>
+> ```js
+> const { createIndexConcurrently } = require('./migrationSafety.cjs');
+> module.exports = async function migrate125(pool) {
+>   await pool.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS sku TEXT'); // fails after 5 s if it cannot get its lock
+>   await createIndexConcurrently(pool, 'idx_products_sku', 'products', '(sku) WHERE sku IS NOT NULL');
+> };
+> ```
+
+### Migrations must not stall the live app (audit NB-307)
+
+- **Lock timeout.** `migrate-all.js` gives every connection of an exported
+  migration `lock_timeout` = `MIGRATION_LOCK_TIMEOUT` (default `5s`,
+  `backend/db/migrationSafety.cjs`). A schema change that cannot get its lock
+  within that time fails instead of making every query queue behind it. Nothing
+  is recorded, so re-run the deploy (or the manual migration workflow) when the
+  database is quieter.
+- **Indexes on existing tables** are built with `createIndexConcurrently(pool,
+  name, table, definition)`: writes continue during the build, and an INVALID
+  index left by an interrupted run is rebuilt. A plain `CREATE INDEX` is fine
+  only on a table the same migration creates. `test/db/migrationSafety.db.test.js`
+  fails when a migration from `migrate125.js` on breaks this rule.
+- **Expand, then contract.** Add a column or table (nullable or with a constant
+  default), deploy code that writes and reads both old and new, then remove the
+  old in a later migration after no deployed code uses it. Never rename or drop
+  in the same release that starts using the replacement.
+- **No long transactions.** Keep data backfills in batches outside the schema
+  change; `CREATE INDEX CONCURRENTLY` cannot run inside `BEGIN`.
+- Migrations up to `migrate124.js` are applied and their files cannot change
+  (the ledger checks a checksum); the older ones that build indexes inside a
+  transaction ran when the tables were small.
+
 ---
 
 ## Database Standards

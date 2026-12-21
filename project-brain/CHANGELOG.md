@@ -1,5 +1,15 @@
 # Project Brain Changelog
 
+## 2026-12-20 — Safe migrations and deploys (audit Medium batch 16)
+
+- Every migration connection has a 5 s lock timeout, so a migration waiting for a busy table fails instead of freezing
+  the app; `createIndexConcurrently` builds indexes without blocking writes; the expand/contract rule is in
+  DATABASE.md, and a test checks new migration files (NB-307).
+- The post-deploy health check polls for 5 minutes and fails the run when the backend or frontend stays unhealthy
+  (NB-065).
+- The manual production migration runs only from `main`, with a typed confirmation, through the `production`
+  environment (NB-068). The owner adds required reviewers to that environment.
+
 ## 2026-12-20 — Ready for more than one backend instance (audit Medium batch 15)
 
 - Cache invalidation reaches every instance and survives restarts: each prefix has a version in Redis, and a change is
