@@ -378,6 +378,14 @@ H = {
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
 # batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
 B = {
+  # Was "BlIhVfXbi9s", a wall clock and a plant: now a circle of open hands, as in a support group (batch 81).
+  "Addiction Treatment": "id:fkFNBCQ6kQA",
+  # Was "qYqDIPB3sik", a metal water tank: now raindrops standing on a waterproof membrane over a wall frame (batch 81).
+  "Waterproofing": "id:y_V_eqOw7Go",
+  # Was "EQucs66pts0", an almost black photo: now gloved hands tattooing a small design, no face shown (batch 81).
+  "Tattoo Studio": "id:UVdrN_Wi4P0",
+  # Was "vKbqctqiZEg", a delivery bag with a readable Uber Eats label: now a plain taped cardboard parcel (batch 81).
+  "Courier Service": "id:Yji-AlsZpHU",
   # Was "kubiNW8MceM", a desk with a laptop: now two children, faces hidden, pointing at pictures in a storybook (batch 80).
   "Speech Therapy": "id:zRwXf6PizEo",
   # Was "inoZpsBQRqk", a photo credited to the studio account "Sincerely Media": now a clinician fitting a wrist splint on a patient's forearm (batch 76).
