@@ -215,13 +215,12 @@ const finale = () => shot({
 // ── v2 (21 Dec 2026): the promise first, "Start free" last ──
 const hook = () => shot({
   dur: 3, hook: 'start',
-  frames: [[0, 's-live/a']],
-  credit: [0, 3],   // the player's picture is from the film
+  frames: [[0, 's-biz/j']],   // Liya's business profile: no film on screen, so no credit needed
   cam: [[0, 1.08, 180, 300], [3, 1, 180, 320]],
 });
 const endCard = () => shot({
   dur: 4.5, endCard: 'start',
-  frames: [[0, 's-live/a']],
+  frames: [[0, 's-biz/j']],
 });
 
 window.START_SHOTS = { hook, endCard, join, code, foryou, bizfeed, like, follow, profile, business, site, publish, live, inFeed, finale };

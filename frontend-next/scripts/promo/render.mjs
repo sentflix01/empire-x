@@ -185,8 +185,10 @@ try {
     const count = Math.round(duration * cfg.fps);
     const times = Array.from({ length: count }, (_, i) => i / cfg.fps);
     await frames(page, name, cfg, times, dir);
-    await context.close();
     fs.mkdirSync(outDir, { recursive: true });
+    // The subtitle tracks read COPY from the page, so they are written before it closes.
+    if (captions) await writeSubs(page, name, cfg, captions);
+    await context.close();
 
     const posterFrame = path.join(dir, `f${String(Math.round(cfg.poster * cfg.fps)).padStart(4, '0')}.png`);
     for (const r of cfg.renditions) {
@@ -196,7 +198,6 @@ try {
       ffmpeg(['-i', posterFrame, '-vf', `scale=${r.w}:${r.h}:flags=lanczos`, '-c:v', 'libwebp', '-quality', '82', poster]);
       console.log(`${path.relative(process.cwd(), poster)}  ${(fs.statSync(poster).size / KB).toFixed(0)} KB`);
     }
-    if (captions) await writeSubs(page, name, cfg, captions);
     fs.rmSync(dir, { recursive: true, force: true });
   }
 } finally {

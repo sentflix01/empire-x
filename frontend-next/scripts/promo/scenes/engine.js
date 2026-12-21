@@ -294,8 +294,9 @@ function run(shots, opts = {}) {
       <text id="cta-text" x="0" y="22.5" font-family="${FONT}" font-size="14" font-weight="800" fill="${C.ink}" text-anchor="middle"></text>
     </g>
     <g id="hook" opacity="0">
-      <linearGradient id="hookShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#020617" stop-opacity="0"/><stop offset=".45" stop-color="#020617" stop-opacity=".78"/><stop offset="1" stop-color="#020617" stop-opacity=".96"/></linearGradient>
-      <rect y="250" width="${W}" height="${H - 250}" fill="url(#hookShade)"/>
+      <linearGradient id="hookShade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#020617" stop-opacity="0"/><stop offset=".25" stop-color="#020617" stop-opacity=".92"/><stop offset="1" stop-color="#020617" stop-opacity=".97"/></linearGradient>
+      <!-- Dark well before the logo, so app text under the promise never shows through. -->
+      <rect y="200" width="${W}" height="${H - 200}" fill="url(#hookShade)"/>
       <g id="hook-logo"><image href="${BRAND}/nodbusiness-icon-on-blue-v3.svg" x="-22" y="-22" width="44" height="44"/>
         <text x="30" y="7" font-family="${FONT}" font-size="20" font-weight="800" fill="#ffffff">Nodbusiness</text></g>
       <g id="hook-words"></g>
