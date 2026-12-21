@@ -316,6 +316,8 @@ A = {
 # H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.py, which is kept as the record of
 # the first pick. The photo record is in ../added_photos.json. Applied by add_items.py, merged by gen.py.
 H = {
+  # Was "E813FON0wDQ", an empty classroom that did not show the support: now colourful textured sensory balls of the kind used in special-needs support (batch 75).
+  "Special Needs": "id:ldrUwxVVt3I",
   # Was "3wylDrjxH-E", an empty lounge that did not show parents or children: now two parents walking a mountain path holding their child's hands, seen from behind (batch 73).
   "Parenting Workshop": "id:REKXJ7JhwiI",
   # Was "WBBkY_fpLiI", a city skyline that did not show guiding: now a guide with a headset microphone telling a group of visitors about an exhibit (batch 72).
@@ -361,12 +363,16 @@ H = {
   # Was "meal-prep#0", the same hero photo as Meal Prep Service: now a plate with a measuring tape.
   "Weight Loss": "id:YQQJHawSM_4",
   # Was "windshield#6", a road seen through a windscreen: now a hand on a steering wheel (batch 26).
-  "License Assistance": "id:KA57F1K2WLk",
+  # Was "KA57F1K2WLk", a hand on a steering wheel that did not show the licence service: now a red-and-white learner-driver L sign (batch 75).
+  # Was "DdNAlyu5ucs", a learner-driver L sign, a letter not known in every country: now a driving examiner with a clipboard pointing a candidate to a car on a cone course (batch 77).
+  "License Assistance": "id:tyhpK_QelPo",
 }
 
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
 # batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
 B = {
+  # Was "inoZpsBQRqk", a photo credited to the studio account "Sincerely Media": now a clinician fitting a wrist splint on a patient's forearm (batch 76).
+  "Occupational Therapy": "id:CfdzNybONzc",
   # Was "p33-JPlv55g", a photo credited to the studio account "Bermix Studio": now community health workers taking blood pressure readings at an outdoor table (batch 67).
   "Public Health": "id:7-fAqdVcbAw",
   # Was "fplnXE5loWo", a photo credited to the account "freestocks": now assorted makeup brushes standing in pots on a dressing table (batch 66).

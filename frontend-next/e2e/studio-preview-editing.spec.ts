@@ -8,7 +8,8 @@ import { openStudio, STUDIO_PASSWORD } from './studio';
  * and with a finger (Step 8, DECISIONS 2026-12-20), and settings on the page
  * for sections and list items (Step 9, DECISIONS 2026-12-20), and the last
  * words on the page: facts in a line, and words the page does not show opened
- * in Settings from the Words menu (Step 10, DECISIONS 2026-12-21). Unit tests run in jsdom, which has no layout: these
+ * in Settings from the Words menu (Step 10, DECISIONS 2026-12-21), and the
+ * Settings panel opening beside its section (Step 11, DECISIONS 2026-12-21). Unit tests run in jsdom, which has no layout: these
  * check what only a browser shows — the words found on the page, the boxes
  * placed over them, focus coming back, and axe on the chosen section.
  *
@@ -218,6 +219,52 @@ test.describe('Studio: editing on the Live preview', () => {
     await expect(button).toBeFocused();
     await undo(page).click();
     await expect.poll(hasCall).toBe(callBefore);
+  });
+
+  // Step 11 (flag studio_settings_beside, DECISIONS 2026-12-21): the panel opens beside
+  // its section, over the form column, so the change it makes stays in view.
+  test('a section\'s Settings open beside it: the page stays in view and the panel moves with it', async ({ page }) => {
+    const hero = page.locator('[data-preview-section=hero]');
+    const b = (await hero.boundingBox())!;
+    await page.mouse.click(b.x + 8, b.y + b.height - 8);
+    const button = hero.getByRole('button', { name: /^Settings for / });
+    await button.click();
+    const panel = page.getByRole('dialog', { name: /^Settings: / });
+    await expect(panel).toHaveAttribute('data-placement', 'beside');
+    const p = (await panel.boundingBox())!;
+    const s = (await hero.boundingBox())!;
+    expect(p.x + p.width).toBeLessThanOrEqual(s.x);
+    expect(p.x).toBeGreaterThanOrEqual(0);
+    // What it adds shows on the page, with nothing over it.
+    const call = panel.getByRole('switch', { name: 'Add a Call now button' });
+    if ((await call.getAttribute('aria-checked')) !== 'true') await call.click();
+    const shown = hero.getByText('Call now', { exact: true }).first();
+    await expect(shown).toBeVisible();
+    expect(await shown.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return Boolean(top && (el.contains(top) || top.contains(el)));
+    })).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(button).toBeFocused();
+
+    // The preview scrolls in its own box: the panel moves with its section.
+    const offer = page.locator('[data-preview-section=offer]');
+    const o = (await offer.boundingBox())!;
+    await page.mouse.click(o.x + 8, o.y + o.height - 8);
+    const offerButton = offer.getByRole('button', { name: /^Settings for / });
+    await offerButton.click();
+    await expect(panel).toHaveAttribute('data-placement', 'beside');
+    // Level with its button once the preview has scrolled to the section.
+    const gap = async () => Math.abs((await panel.boundingBox())!.y - (await offerButton.boundingBox())!.y);
+    await expect.poll(gap).toBeLessThan(2);
+    const before = (await offerButton.boundingBox())!.y;
+    await page.mouse.move(o.x + o.width / 2, o.y + o.height / 2);
+    await page.mouse.wheel(0, 80);
+    await expect.poll(async () => (await offerButton.boundingBox())!.y).toBeLessThan(before - 40);
+    await expect.poll(gap).toBeLessThan(2);
+    await page.keyboard.press('Escape');
+    await expect(offerButton).toBeFocused();
   });
 
   test('a list item\'s settings change on the page and in the form, and Undo puts them back', async ({ page }) => {
