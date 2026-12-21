@@ -144,7 +144,7 @@ test.afterAll(async () => {
 
 test('a buyer messages a business from a product; both sides see it live', async () => {
   await buyer.page.goto(`/products/${ids.productId}`);
-  await buyer.page.getByRole('button', { name: /Message seller/ }).click();
+  await buyer.page.getByRole('button', { name: 'Message the business' }).click();
   await buyer.page.waitForURL(/\/messages\/[0-9a-f-]{36}$/);
   businessChat = chatIdOf(buyer.page);
   // The customer sees the business, with a card for the product they came from.
