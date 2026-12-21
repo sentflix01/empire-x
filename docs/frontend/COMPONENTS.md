@@ -359,8 +359,9 @@ toolbar drops the section's name on a section narrower than 448 px
 (`@max-md:hidden`), so the extra button still fits on a phone.
 Part 2: `InlineItemControls` takes `settings`, which the frame fills with a
 `SettingsPanel` (exported from `SectionSettings.tsx`) holding the form's
-`ItemField` for each of the item's settings (`itemSettingsFields`: choices,
-dates, switches and labels; the "sell" and "lot" groups follow the
+`ItemField` for each of the item's settings (`itemSettingsFields`: the
+catalogue product it sells with `ProductPicker` (part 3), choices, dates,
+switches and labels; the "sell" and "lot" groups follow the
 `farm-units` and `export-lots` flags as in the form). The fields get their own
 ids (`preview-<list>-<n>-<field>`) so they never clash with the form's. A change
 saves the whole new list through `onListChange` (one Undo step). An item toolbar

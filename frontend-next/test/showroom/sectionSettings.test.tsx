@@ -15,7 +15,11 @@ vi.mock('react-i18next', async () => (await import('@/test/utils/i18nMock')).rea
 vi.mock('@/lib/api/client', () => ({ default: { get: vi.fn().mockRejectedValue(new Error('offline')) }, apiFetch: vi.fn() }));
 vi.mock('@/lib/socket', () => ({ getIO: () => null }));
 vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ user: { id: 'owner-1' } }) }));
-vi.mock('@/lib/api/entities', () => ({ entities: { Product: { filterPage: vi.fn().mockResolvedValue({ items: [] }) } } }));
+vi.mock('@/lib/api/entities', () => ({ entities: { Product: {
+  filterPage: vi.fn().mockResolvedValue({ items: [] }),
+  // The owner's catalogue, for "Sell as product".
+  filter: vi.fn().mockResolvedValue([{ id: 'p-teff', title: 'Teff flour 1 kg', price: 95, currency: 'ETB', status: 'active' }]),
+} } }));
 
 import BuilderPreview from '@/components/showroom/BuilderPreview';
 import type { PreviewEditing } from '@/components/showroom/studio/PreviewSectionFrame';
@@ -124,13 +128,13 @@ function setupItems(over: Partial<PreviewEditing> = {}) {
 }
 
 describe('an item\'s settings', () => {
-  it('choices, dates, switches and labels; groups the form hides stay hidden', () => {
+  it('the product it sells, choices, dates, switches and labels; groups the form hides stay hidden', () => {
     const items = SECTION_TYPES.find((s) => s.key === 'items')!.fields.find((f) => f.type === 'repeater')!.itemFields;
-    expect(itemSettingsFields(items).map((f) => f.key)).toEqual(['unit', 'availability', 'availableFrom', 'repeatable', 'askFirst', 'exportLot']);
-    expect(itemSettingsFields(items, { sell: false }).map((f) => f.key)).toEqual(['exportLot']);
-    expect(itemSettingsFields(items, { sell: false, lot: false })).toEqual([]);
+    expect(itemSettingsFields(items).map((f) => f.key)).toEqual(['product_id', 'unit', 'availability', 'availableFrom', 'repeatable', 'askFirst', 'exportLot']);
+    expect(itemSettingsFields(items, { sell: false }).map((f) => f.key)).toEqual(['product_id', 'exportLot']);
+    expect(itemSettingsFields(items, { sell: false, lot: false }).map((f) => f.key)).toEqual(['product_id']);
     const dishes = SECTION_TYPES.find((s) => s.key === 'menu')!.fields.find((f) => f.type === 'repeater')!.itemFields;
-    expect(itemSettingsFields(dishes).map((f) => f.key)).toEqual(['tags']);
+    expect(itemSettingsFields(dishes).map((f) => f.key)).toEqual(['tags', 'product_id']);
   });
 
   it('each item toolbar has Settings; a change saves the whole list with only that item changed', async () => {
@@ -185,6 +189,16 @@ describe('an item\'s settings', () => {
     fireEvent.pointerDown(honey, { pointerType: 'mouse' });
     fireEvent.mouseLeave(frame);
     expect(screen.getByRole('toolbar', { name: 'Item: Honey' }).className).toContain('pointer-events-none');
+  });
+
+  it('"Sell as product" links the item to one of the owner\'s catalogue products', async () => {
+    const editing = setupItems();
+    fireEvent.click(await screen.findByRole('button', { name: 'Settings for Honey' }));
+    const panel = await screen.findByTestId('settings-panel');
+    const pick = within(panel).getByLabelText('Sell as product (optional)');
+    await within(pick).findByRole('option', { name: /Teff flour 1 kg · 95 ETB/ });
+    fireEvent.change(pick, { target: { value: 'p-teff' } });
+    expect(editing.onListChange).toHaveBeenLastCalledWith('items', [ITEMS[0], { ...ITEMS[1], product_id: 'p-teff' }]);
   });
 
   it('no item Settings without the flag', async () => {

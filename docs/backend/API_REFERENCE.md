@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **546** across **66** mounted modules · Generated: 2026-12-20
+> Endpoints: **546** across **66** mounted modules · Generated: 2026-12-21
 
 | Legend | Meaning |
 |---|---|

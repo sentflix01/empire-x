@@ -3067,8 +3067,8 @@ items in the open list until confirmed.
 
 ### 2026-12-20 — Studio: change a section's settings on the Live preview (Step 9)
 
-- **Status:** Accepted (owner, 20 Dec 2026: "Start Step 9", with the recommended option 1). Parts 1 and 2 done
-  (20 Dec 2026); parts 3 ("Sell as product") and 4 (browser test, docs, checks) to follow.
+- **Status:** Accepted (owner, 20 Dec 2026: "Start Step 9", with the recommended option 1). Parts 1–3 done
+  (20–21 Dec 2026); part 4 (browser test, docs, checks) to follow.
 - **Decision owner:** Project owner
 - **Context:** after Step 8 every word, photo, list item, link and contact detail can be changed on the page. What
   is left in the form are settings with nothing to click on the page: switches (the top section's "Add a Call now
@@ -3119,6 +3119,16 @@ items in the open list until confirmed.
   item's Settings open (a sheet on phones) with the six fields; "Sold out" shows on the page and its Buy button goes;
   the panel stays open through changes; Esc closes it with focus back on the button; Undo puts it back; the form
   agrees. All 8 Studio on-page browser tests pass on that build, the finger drag included.
+- **Part 3, "Sell as product" (owner, 21 Dec 2026: "Continue to part 3"):** the item's Settings also hold the
+  catalogue product it sells ("Sell as product", "Sell a ticket", "Collect application fee"), with the form's
+  `ProductPicker`: the owner's own products (one shared request per Studio visit), "Not linked: buyers send a
+  request", a note with a link to add a product when there are none, and a note when a linked product was removed.
+  Linking changes what Buy does, not how the card looks: a linked card buys that product at its real price and
+  stock, an unlinked priced card sends a request (`lib/sectionItemPurchase.ts`). The server's order rules are
+  unchanged and still decide what can be bought. Checks: a unit test (the picker lists the owner's product; picking
+  it saves the list with only that item linked); in Chromium on the production build at 1440 px and iPhone 13 with a
+  local test product (removed afterwards): the product is listed with its price, linking reaches the form, and Undo
+  clears it; an account with no products sees the form's note and link.
 - **Known limit:** on a computer the popover can cover the section it changes (the opening hours section is
   short); the page shows the change once it closes, and the form beside it shows the same values.
 - **Cost:** free; no backend or database change apart from the flag.

@@ -6,6 +6,7 @@
  * open from a Settings button in the section's toolbar instead of the form.
  * Part 2: each list item's own settings ("Sold by", "Availability", its date,
  * the switches, a dish's labels) from a Settings button in the item's toolbar.
+ * Part 3: the catalogue product it sells.
  */
 import type { BuilderField, RepeaterItemField } from '@/lib/builderSections';
 
@@ -17,8 +18,12 @@ export function settingsFields(fields: readonly BuilderField[] | undefined): Bui
   return (fields ?? []).filter((f) => (SETTING_TYPES as readonly string[]).includes(f.type));
 }
 
-/** Item field types that are settings: choices, dates, switches and labels. */
-export const ITEM_SETTING_TYPES = ['select', 'date', 'toggle', 'tags'] as const;
+/**
+ * Item field types that are settings: choices, dates, switches, labels, and
+ * (part 3) the catalogue product the item sells ("Sell as product", "Sell a
+ * ticket", "Collect application fee"), picked with the form's ProductPicker.
+ */
+export const ITEM_SETTING_TYPES = ['product', 'select', 'date', 'toggle', 'tags'] as const;
 
 /**
  * An item's settings, in the form's order. A field in a group the form hides
