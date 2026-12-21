@@ -265,7 +265,9 @@ switches to the Edit tab at that section. With `studio_form_hidden_default`
 (Step 13, DECISIONS 2026-12-21) the form starts hidden until the owner chooses:
 `readFormChoice` gives their saved choice or null, read before the first draw.
 Never scroll to `builder-section-<key>` directly: the form may not be on screen.
-Open a section through `previewEditHandlers.onEdit`.
+Open a section through `previewEditHandlers.onEdit`. `PageHint` is the one-time
+strip above the preview for owners who start that way (`nb_studio_page_hint_seen`):
+"Got it", "Show form" or a first change on the page counts as seen.
 
 With the flag `studio_inline_text` (DECISIONS 2026-12-18) the frame also
 lets owners type on the page. The page is still drawn by `SectionRenderer`,

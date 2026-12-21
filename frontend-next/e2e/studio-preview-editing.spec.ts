@@ -530,13 +530,27 @@ test.describe('Studio: the form starts hidden', () => {
     const title = page.locator('[data-preview-section=hero] [data-inline-field=title]');
     await expect(title).toBeVisible({ timeout: 30_000 });
     expect(await page.evaluate(() => (window as unknown as { __formSeen: boolean }).__formSeen)).toBe(false);
+    // The one-time hint takes its own strip above the page, and meets WCAG AA.
+    const hint = page.getByTestId('studio-page-hint');
+    await expect(hint).toContainText('Click or tap anything on the page to change it.');
+    await page.addScriptTag({ path: AXE });
+    const violations = await page.evaluate(async () => {
+      const axe = (window as unknown as { axe: { run(ctx: unknown, opts: unknown): Promise<{ violations: Array<{ id: string; nodes: Array<{ target: string[] }> }> }> } }).axe;
+      const res = await axe.run('[data-testid=studio-page-hint]', { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] });
+      return res.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
+    });
+    expect(violations).toEqual([]);
     // Typing on the page needs no form, and the form agrees once shown.
     await title.click();
     await page.keyboard.press('ControlOrMeta+a');
     await page.keyboard.type('Selam Fashion House');
     await page.keyboard.press('Enter');
     await expect(title).toHaveText('Selam Fashion House');
-    await page.getByRole('button', { name: 'Show form' }).click();
+    await expect(hint).toBeVisible(); // it does not move the page under someone typing
+    await hint.getByRole('button', { name: 'Show form' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(hint).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Hide form' })).toBeFocused();
     await expect(formField.first()).toHaveValue('Selam Fashion House');
     await page.reload();
     await expect(formField.first()).toBeVisible({ timeout: 30_000 });

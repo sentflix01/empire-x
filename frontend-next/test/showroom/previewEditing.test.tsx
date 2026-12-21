@@ -465,7 +465,7 @@ describe('Studio: the form starts hidden on computers and tablets', () => {
     expect(screen.getByRole('region', { name: 'On your page' })).toBeInTheDocument();
     expect(screen.getByTestId('preview')).toBeInTheDocument();
     expect(localStorage.getItem('nb_studio_form_hidden')).toBeNull(); // a default is not a choice
-    fireEvent.click(screen.getByRole('button', { name: 'Show form' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Show form' })[0]);
     expect(localStorage.getItem('nb_studio_form_hidden')).toBe('0');
     unmount();
     render(<ShowroomCreate />);
@@ -508,5 +508,79 @@ describe('Studio: the form starts hidden on computers and tablets', () => {
     const field = within(screen.getByTestId('preview-edit-panel')).getByLabelText(`${key} field`);
     await waitFor(() => expect(field).toHaveFocus());
     expect(screen.queryByRole('button', { name: 'Fill it in' })).toBeNull();
+  });
+});
+
+/** Step 13, part 2: "Click or tap anything on the page to change it.", once. */
+describe('Studio: the one-time hint above the preview', () => {
+  const SEEN = 'nb_studio_page_hint_seen';
+  const hint = () => screen.queryByTestId('studio-page-hint');
+  const reopen = (unmount: () => void) => { unmount(); return render(<ShowroomCreate />); };
+  beforeEach(async () => {
+    localStorage.clear();
+    (await import('@/lib/useFeatureFlag')).clearFeatureFlagCache();
+    setWidth(1440);
+  });
+
+  it('"Got it" closes it for good and leaves the form hidden; focus moves to "Show form"', () => {
+    const { unmount } = render(<ShowroomCreate />);
+    expect(hint()).toHaveTextContent('Click or tap anything on the page to change it.');
+    fireEvent.click(within(hint()!).getByRole('button', { name: 'Got it' }));
+    expect(hint()).toBeNull();
+    expect(screen.queryByTestId('form')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Show form' })).toHaveFocus();
+    expect(localStorage.getItem('nb_studio_form_hidden')).toBeNull(); // closing a hint is not a choice about the form
+    reopen(unmount);
+    expect(hint()).toBeNull();
+  });
+
+  it('its "Show form" shows the form, closes the hint and moves focus to "Hide form"', () => {
+    render(<ShowroomCreate />);
+    fireEvent.click(within(hint()!).getByRole('button', { name: 'Show form' }));
+    expect(screen.getByTestId('form')).toBeInTheDocument();
+    expect(hint()).toBeNull();
+    const toggle = screen.getByRole('button', { name: 'Hide form' });
+    expect(toggle).toHaveFocus();
+    fireEvent.click(toggle);
+    expect(hint()).toBeNull();
+  });
+
+  it.each([
+    ['typing', () => lastEditing!.onFieldChange!('title', 'Selam')],
+    ['a photo', () => lastEditing!.onPhotoChange!('heroImage', '')],
+    ['a contact detail', () => lastEditing!.onDetailChange!('phone', '')],
+    ['a list item', () => lastEditing!.onListChange!('items', [])],
+    ['a setting', () => lastEditing!.onSettingChange!('heroCallButton', true)],
+  ])('after a first change on the page (%s) it stays put, then is gone the next time', (_name, change) => {
+    const { unmount } = render(<ShowroomCreate />);
+    expect(localStorage.getItem(SEEN)).toBeNull();
+    act(() => { change(); });
+    expect(hint()).toBeInTheDocument(); // the page must not jump under someone typing
+    reopen(unmount);
+    expect(hint()).toBeNull();
+  });
+
+  it('comes back until it was answered: only opening Studio does not use it up', () => {
+    const { unmount } = render(<ShowroomCreate />);
+    reopen(unmount);
+    expect(hint()).toBeInTheDocument();
+  });
+
+  it('is not shown to an owner who already chose, or on a phone', () => {
+    localStorage.setItem('nb_studio_form_hidden', '1');
+    const { unmount } = render(<ShowroomCreate />);
+    expect(hint()).toBeNull();
+    localStorage.clear();
+    setWidth(320);
+    reopen(unmount);
+    fireEvent.click(screen.getByRole('tab', { name: /Preview/ }));
+    expect(hint()).toBeNull();
+  });
+
+  it('is not shown while words cannot be typed on the page (studio_inline_text off)', async () => {
+    http.get.mockImplementation((url: string) => Promise.resolve({ data: { enabled_for_user: !url.endsWith('/studio-inline-text') } }));
+    render(<ShowroomCreate />);
+    await waitFor(() => expect(hint()).toBeNull());
+    expect(screen.queryByTestId('form')).toBeNull();
   });
 });

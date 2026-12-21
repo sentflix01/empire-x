@@ -3470,8 +3470,9 @@ items in the open list until confirmed.
 
 ### 2026-12-21 — Studio: the form starts hidden on computers and tablets (Step 13)
 
-- **Status:** Accepted (owner, 21 Dec 2026: "Start Step 13", choosing the recommended option). Part 1 of 4 done (the
-  default). Next: a one-time hint; what relies on the form (publish errors, "Example text", "% filled"); more checks.
+- **Status:** Accepted (owner, 21 Dec 2026: "Start Step 13", choosing the recommended option). Parts 1 and 2 of 4 done
+  (the default; the one-time hint). Next: what relies on the form (publish errors, "Example text", "% filled"); more
+  checks.
 - **Decision owner:** Project owner
 - **Context:** Since Step 10 every section field can be changed from the Live preview
   (`test/showroom/pageWordsGuard.test.tsx` guards it), so the form repeats what the page offers.
@@ -3483,6 +3484,16 @@ items in the open list until confirmed.
   - The choice is read before the first draw, so the form does not flash up.
   - With `studio_preview_editing` off the form always shows: it is then the only way to edit.
   - Phones do not change: Edit and Preview are already separate tabs.
+- **Decision (part 2), the one-time hint:**
+  - A strip above the preview says "Click or tap anything on the page to change it.", with "Show form" and "Got it".
+    It has its own row, so it never covers the page. "or tap" was added to the planned words for tablets.
+  - Only owners who start with the form hidden and never chose see it. Not on phones, and not while
+    `studio_inline_text` is off, as its words would then be untrue. It has no flag of its own: turning off
+    `studio_form_hidden_default` also removes it.
+  - "Got it", "Show form" or a first change on the page counts as seen, on that device (`nb_studio_page_hint_seen`).
+    After a first change the strip stays until Studio is next opened, so the page does not jump under someone typing.
+    Opening Studio and leaving does not use it up.
+  - When it closes, keyboard focus moves to the "Show form" / "Hide form" button in the preview header.
 - **Fixed on the way:** with the form hidden, "Fill it in" in the feed spotlight looked for the form and did nothing.
   It now opens that section as Edit on the page does.
 - **What it changes by screen:** where Studio is at least 960 px wide (windows of about 1470 px and up with the

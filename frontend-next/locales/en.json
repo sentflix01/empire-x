@@ -3266,6 +3266,8 @@
       "removed": "{{name}} removed",
       "hideForm": "Hide form",
       "showForm": "Show form",
+      "hint": "Click or tap anything on the page to change it.",
+      "hintClose": "Got it",
       "panelTitle": "Edit: {{name}}",
       "closePanel": "Close the section form",
       "showInPreview": "Show {{name}} in the preview"

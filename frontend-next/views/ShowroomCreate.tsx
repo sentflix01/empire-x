@@ -30,6 +30,7 @@ import { hasCategoryStarter } from "@/lib/starterContent";
 import BuilderForm from "@/components/showroom/BuilderForm";
 import BuilderPreview from "@/components/showroom/BuilderPreview";
 import type { PreviewEditing } from "@/components/showroom/studio/PreviewSectionFrame";
+import PageHint from '@/components/showroom/studio/PageHint';
 import { createSelectionStore } from "@/lib/selectionStore";
 import { useLocalizedSections } from "@/lib/useLocalizedSections";
 import ErrorBoundary from '@/components/ErrorBoundary';
@@ -50,6 +51,13 @@ const PHONE_EDITOR_TOP_KEY  = 'nb_studio_phone_editor_top';
 /** "Hide form" in Studio's Live preview, remembered on this device. */
 const FORM_HIDDEN_KEY = 'nb_studio_form_hidden';
 const PHONE_SECTION_TOP_KEY = 'nb_studio_phone_section_top';
+
+const PAGE_HINT_SEEN_KEY = 'nb_studio_page_hint_seen';
+
+/** Whether the one-time hint above the preview has done its job on this device (Step 13). */
+function readPageHintSeen(): boolean {
+  try { return localStorage.getItem(PAGE_HINT_SEEN_KEY) === '1'; } catch { return false; }
+}
 
 /** The owner's own "Hide form" / "Show form" choice on this device, or null when they never chose. */
 function readFormChoice(): boolean | null {
@@ -675,7 +683,28 @@ function ShowroomCreate({
   const [formChoice, setFormChoice] = useState<boolean | null>(readFormChoice);
   // With the preview view-only (studio_preview_editing off) the form is the only way to edit.
   const formHidden = previewEditingOn && (formChoice ?? formHiddenByDefault);
+  /**
+   * The one-time hint (Step 13, part 2), only for owners who never chose. "Got it"
+   * and "Show form" close it. A first change on the page also counts as seen, but
+   * the strip then stays until Studio is next opened, so the page does not jump
+   * under someone who is typing on it.
+   */
+  const [pageHintClosed, setPageHintClosed] = useState(readPageHintSeen);
+  const pageHintSaved = useRef(pageHintClosed);
+  const formToggleRef = useRef<HTMLButtonElement | null>(null);
+  const markPageHintSeen = () => {
+    if (pageHintSaved.current) return;
+    pageHintSaved.current = true;
+    try { localStorage.setItem(PAGE_HINT_SEEN_KEY, "1"); } catch { /* ok */ }
+  };
+  const closePageHint = () => {
+    markPageHintSeen();
+    setPageHintClosed(true);
+    formToggleRef.current?.focus(); // the pressed button is gone; its neighbour also shows the form
+  };
   const toggleFormHidden = () => {
+    markPageHintSeen();
+    setPageHintClosed(true);
     const next = !formHidden;
     setFormChoice(next);
     try { localStorage.setItem(FORM_HIDDEN_KEY, next ? "1" : "0"); } catch { /* ok */ }
@@ -796,17 +825,17 @@ function ShowroomCreate({
     onMove: (key: string, dir: -1 | 1) => { setSelectedSection(key); moveSection(key, dir); scrollPreviewTo(key); },
     onRemove: removeSection,
     onAddAfter: insertSectionAfter,
-    onFieldChange: (key: string, value: unknown) => updateField(key, value),
+    onFieldChange: (key: string, value: unknown) => { markPageHintSeen(); updateField(key, value); },
     onTypingStart: markTypingStart,
     onFieldRevert: revertTypedField,
     onFieldStandIn: standInField,
     // A contact detail or link saved from its box on the page: its own Undo step.
-    onDetailChange: (key: string, value: string) => { pushUndo(); setFormData(prev => ({ ...prev, [key]: value })); },
-    onPhotoChange: (key: string, value: unknown) => updateField(key, value),
+    onDetailChange: (key: string, value: string) => { markPageHintSeen(); pushUndo(); setFormData(prev => ({ ...prev, [key]: value })); },
+    onPhotoChange: (key: string, value: unknown) => { markPageHintSeen(); updateField(key, value); },
     // A switch, date or opening hours changed in a section's Settings on the page (Step 9).
-    onSettingChange: (key: string, value: unknown) => updateField(key, value),
+    onSettingChange: (key: string, value: unknown) => { markPageHintSeen(); updateField(key, value); },
     // Each move, copy, add or delete is its own Undo step (typing merges quick keystrokes).
-    onListChange: setListField,
+    onListChange: (key: string, list: unknown[]) => { markPageHintSeen(); setListField(key, list); },
     onOpenItem: openItem,
     onReorder: reorderSectionBefore,
   };
@@ -856,6 +885,8 @@ function ShowroomCreate({
   /** Choosing a row in the Sections list shows that section in the preview. */
   const selectFromList = (key: string) => { setSelectedSection(key); scrollPreviewTo(key); };
   const formIsHidden = formHidden && layout !== "phone";
+  // Its words are only true while the page's own words can be typed over.
+  const showPageHint = formIsHidden && formChoice === null && !pageHintClosed && inlineTextOn;
 
   // One payload for drafts and publishing (audit 2026-11-14: publish used to
   // build sections a second way, sent a new slug on every edit, and never set
@@ -1295,7 +1326,7 @@ function ShowroomCreate({
           <p className="flex-1 text-sm font-bold">{t('showroomWizard.livePreview')}</p>
           <span className="text-xs text-muted-foreground">{previewMode === "mobile" ? t('studio.device.phone') : previewMode === "tablet" ? t('studio.device.tablet') : t('studio.device.computer')}</span>
           {previewEditingOn && (
-            <button type="button" onClick={toggleFormHidden} aria-pressed={formHidden}
+            <button ref={formToggleRef} type="button" onClick={toggleFormHidden} aria-pressed={formHidden}
               className="ml-1 inline-flex min-h-8 items-center gap-1 rounded-full border border-border px-2.5 text-xs font-semibold hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               {formHidden ? <PanelLeftOpen className="h-3.5 w-3.5" aria-hidden="true" /> : <PanelLeftClose className="h-3.5 w-3.5" aria-hidden="true" />}
               {formHidden ? t('studio.previewEdit.showForm') : t('studio.previewEdit.hideForm')}
@@ -1303,6 +1334,7 @@ function ShowroomCreate({
           )}
         </div>
       )}
+      {showPageHint && <PageHint onShowForm={() => { toggleFormHidden(); formToggleRef.current?.focus(); }} onClose={closePageHint} />}
       {/* On phone: no padding wrapper — let BuilderPreview fill edge-to-edge */}
       <div className={`min-h-0 flex-1 overflow-auto ${isPhone ? "" : "p-2"}`}>
         <BuilderPreview
