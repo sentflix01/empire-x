@@ -66,6 +66,44 @@ export function haversineKm(a: GeoPoint, b: GeoPoint): number {
   return 6371 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
 }
 
+/** Half a grid cell plus a margin, in degrees: how far a pin can move when snapped. */
+const SNAP_PAD_DEG = 0.011;
+/** Kilometres per degree of latitude, rounded down so the box is never too small. */
+const KM_PER_DEG = 111.0;
+
+export interface GeoBox { minLat: number; maxLat: number; minLon: number | null; maxLon: number | null }
+
+/**
+ * A latitude/longitude box around `centre` that holds every point whose
+ * grid-cell distance or exact distance to it can be at most `radiusKm`
+ * (audit NB-513). It only narrows what the database reads before the
+ * distance filter runs, so it is padded by more than a grid cell and never
+ * changes which rows are returned (NB-006). Longitude is left open (null)
+ * near the poles and across the antimeridian.
+ */
+export function boundingBox(centre: GeoPoint, radiusKm: number): GeoBox {
+  const latDelta = radiusKm / KM_PER_DEG + SNAP_PAD_DEG;
+  const minLat = Math.max(-90, centre.lat - latDelta);
+  const maxLat = Math.min(90, centre.lat + latDelta);
+  const widest = Math.max(Math.abs(minLat), Math.abs(maxLat));
+  if (widest >= 89) return { minLat, maxLat, minLon: null, maxLon: null };
+  const lonDelta = radiusKm / (KM_PER_DEG * Math.cos((widest * Math.PI) / 180)) + SNAP_PAD_DEG;
+  const minLon = centre.lon - lonDelta;
+  const maxLon = centre.lon + lonDelta;
+  if (lonDelta >= 180 || minLon < -180 || maxLon > 180) return { minLat, maxLat, minLon: null, maxLon: null };
+  return { minLat, maxLat, minLon, maxLon };
+}
+
+/** SQL for `boundingBox`: plain range conditions an index on (latitude, longitude) can use. Numbers only. */
+export function boundingBoxSql(latColumn: string, lonColumn: string, box: GeoBox): string {
+  const n = (v: number) => {
+    if (!Number.isFinite(v)) throw new Error('boundingBoxSql: not a finite number');
+    return v.toFixed(6);
+  };
+  const lat = `${latColumn} BETWEEN ${n(box.minLat)} AND ${n(box.maxLat)}`;
+  return box.minLon === null || box.maxLon === null ? lat : `${lat} AND ${lonColumn} BETWEEN ${n(box.minLon)} AND ${n(box.maxLon)}`;
+}
+
 /** Distance between the two grid cells: what every people/product/hidden-business filter and sort uses. */
 export function gridDistanceKm(viewer: GeoPoint, target: GeoPoint): number {
   return haversineKm(snapPoint(viewer), snapPoint(target));

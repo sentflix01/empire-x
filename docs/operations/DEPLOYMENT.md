@@ -1,6 +1,6 @@
 # Nodbusiness — Deployment and Rollback
 
-> **Last updated:** 2026-12-09
+> **Last updated:** 2026-12-21 (backup before migrations, NB-344); 2026-12-09
 > **The single procedure** for deploying, rolling back and first-time setup
 > (audit NB-099, NB-159, NB-171). Other pages link here instead of copying it.
 > **Stack:** Render (backend, Docker) · Vercel (frontend) · Supabase Postgres + Storage · optional Upstash Redis · Cloudflare R2 (backups) · SMTP/Resend email
@@ -88,6 +88,8 @@ docs-only or empty commit does not even start CI.
   defaulted, deploy code that uses them, and drop old columns only in a later
   release once no deployed version reads them. Then a rollback of the app
   (§ 5) is always safe.
+- **Backup first (since 2026-12-21, NB-344):** when migrations are pending, `deploy.yml` makes a database
+  backup and stops if it fails ([BACKUPS.md](BACKUPS.md#backup-before-migrations-since-2026-12-21-audit-nb-344)).
 - **A bad migration** is fixed by a new forward migration in a PR. If data
   was destroyed, restore from backup ([BACKUPS.md](BACKUPS.md)); Supabase free
   has no point-in-time recovery.

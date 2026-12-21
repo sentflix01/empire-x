@@ -22,3 +22,7 @@ Extracted facts (auto):
 **Source:** `backend/lib/alerts.ts`
 
 **Since 2026-12-20 (audit NB-304):** `errorsLastHour(pool)` sums `error_counts_minute` for the last 60 minutes (every occurrence counts) and deletes minutes older than 7 days; before migrate123 it falls back to counting fingerprints seen in the hour.
+
+## Since 2026-12-21 (audit NB-351)
+
+`jobs_failed` (SEV3): jobs whose latest run in `job_leases` failed in the last 25 hours (`failedJobs` input).

@@ -572,7 +572,7 @@ The files are found by the generator (handlers that read `cursor` or `offset` fr
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `POST` | `/api/internal/jobs/:name` | 🌐 public | routes/internalJobs.ts:95 |
+| `POST` | `/api/internal/jobs/:name` | 🌐 public | routes/internalJobs.ts:114 |
 
 ## locations — Live GPS location for Enterprise businesses
 
@@ -586,7 +586,7 @@ The files are found by the generator (handlers that read `cursor` or `offset` fr
 | Method | Path | Auth | Source |
 |---|---|---|---|
 | `GET` | `/api/maps/nearby/product-search` | ⚪ optional | routes/maps.ts:62 |
-| `GET` | `/api/maps/nearby` | ⚪ optional | routes/maps.ts:146 |
+| `GET` | `/api/maps/nearby` | ⚪ optional | routes/maps.ts:150 |
 
 ## messages — Conversations and real-time messaging
 

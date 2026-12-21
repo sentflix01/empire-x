@@ -1300,11 +1300,15 @@ backend host sleeps when idle:
 | Every 15 minutes | `subscription-lifecycle`, `direct-order-expiry`, `stories-cleanup`, `auth-state-cleanup`, `business-deletions`, `alert-checks` (evaluate alert thresholds; page every admin about SEV1 hourly and about a stale or missing backup daily) |
 | Daily, 01:23 UTC | `database-backup` (skips when the last successful backup is under 23 h old; answers `500` when a run made no durable backup, audit NB-296), `showroom-digests`, `moderation-purge` (deletes moderator-removed content 180 days after the decision or a closed appeal, unless an evidence hold keeps it), `verification-cleanup` (deletes identity-verification images `VERIFICATION_DOC_RETENTION_DAYS` (30) days after approval or rejection and uploads never submitted after 24 hours, unless an evidence hold covers the user; audit NB-472), `data-retention` (deletes audit logs and internal telemetry after 365 days, except rows about an account under an evidence hold, and error events and payment webhook ids after 90 days, at most 100,000 rows per table per run; audit NB-089) |
 | By hand | `feed-ticker-backfill`, `demo-spotlight-carousel`, `demo-spotlight-refresh` |
+| Before migrations (deploy.yml) | `pre-migration-backup`: the same backup with a 1-hour freshness window, called by `scripts/pre-migration-backup.sh` only when migrations are pending (audit NB-344) |
 
 Returns `404` unless `JOBS_SECRET` (32+ characters) is set; needs
 `Authorization: Bearer <JOBS_SECRET>` (otherwise `401`). A run holds a lease row in
 `job_leases` (migrate98) that expires on its own; while it is held, another call answers
-`409 { status: "already_running", running_for_s }`. `500` without details on failure.
+`409 { status: "already_running", running_for_s }`. ~~`500` without details on failure.~~
+On failure: `500 { job, status: "failed", reason }` (audit NB-351). `reason` is a short code only, never an
+error message: the backup's own reason (`auth_failure`, `network_failure`, `no_backup_bucket`,
+`neon_compute_quota`, …), else the error code (`ECONNREFUSED`) or class (`TypeError`), else `unknown`.
 
 ## Share previews
 

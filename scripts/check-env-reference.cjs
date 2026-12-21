@@ -37,6 +37,7 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const REFERENCE = 'docs/operations/ENVIRONMENT_VARIABLES.md';
 const SECRETS_HEADING = /^##\s+GitHub Actions secrets/i;
+const REPO_VARS_HEADING = /^##\s+GitHub Actions variables/i;
 
 /**
  * Read by code but deliberately NOT in the reference tables: the hosting
@@ -110,16 +111,15 @@ function codeReads(root = ROOT) {
 function parseReference(text) {
   const vars = new Set();
   const secrets = new Set();
-  let inSecrets = false;
+  const repoVars = new Set();
+  let section = vars;
   for (const line of text.split('\n')) {
-    if (/^##\s/.test(line)) inSecrets = SECRETS_HEADING.test(line);
+    if (/^##\s/.test(line)) section = SECRETS_HEADING.test(line) ? secrets : REPO_VARS_HEADING.test(line) ? repoVars : vars;
     if (!line.startsWith('|')) continue;
     const first = line.split('|')[1] ?? '';
-    for (const m of first.matchAll(new RegExp(`\`(${NAME})\``, 'g'))) {
-      (inSecrets ? secrets : vars).add(m[1]);
-    }
+    for (const m of first.matchAll(new RegExp(`\`(${NAME})\``, 'g'))) section.add(m[1]);
   }
-  return { vars, secrets };
+  return { vars, secrets, repoVars };
 }
 
 /** Backend variables the reference marks as required ("✅ Yes" or "**Yes in production**"). */
@@ -163,6 +163,19 @@ function workflowSecrets(root = ROOT) {
     const text = fs.readFileSync(path.join(dir, f), 'utf8');
     for (const m of text.matchAll(/(?<![\w.])secrets\.([A-Za-z_][A-Za-z0-9_]*)/g)) {
       if (!GITHUB_PROVIDED_SECRETS.has(m[1]) && !out.has(m[1])) out.set(m[1], `.github/workflows/${f}`);
+    }
+  }
+  return out;
+}
+
+/** repository variable name (`vars.X`) -> first workflow that uses it (NB-344). */
+function workflowRepoVars(root = ROOT) {
+  const dir = path.join(root, '.github/workflows');
+  const out = new Map();
+  for (const f of fs.readdirSync(dir).filter((n) => /\.ya?ml$/.test(n)).sort()) {
+    const text = fs.readFileSync(path.join(dir, f), 'utf8');
+    for (const m of text.matchAll(/(?<![\w.])vars\.([A-Za-z_][A-Za-z0-9_]*)/g)) {
+      if (!out.has(m[1])) out.set(m[1], `.github/workflows/${f}`);
     }
   }
   return out;
@@ -217,6 +230,14 @@ function check(root = ROOT) {
     if (!used.has(s)) problems.push(`secret ${s}: in the GitHub Actions secrets table but no workflow uses it`);
   }
 
+  const usedVars = workflowRepoVars(root);
+  for (const [v, file] of [...usedVars].sort()) {
+    if (!ref.repoVars.has(v)) problems.push(`variable ${v}: used by ${file} but not in the GitHub Actions variables table`);
+  }
+  for (const v of [...ref.repoVars].sort()) {
+    if (!usedVars.has(v)) problems.push(`variable ${v}: in the GitHub Actions variables table but no workflow uses it`);
+  }
+
   for (const rel of templateFiles(root)) {
     for (const n of [...templateNames(rel, root)].sort()) {
       if (!ref.vars.has(n)) problems.push(`${n}: in ${rel} but not listed in ${REFERENCE} (dead or undocumented)`);
@@ -234,7 +255,7 @@ function check(root = ROOT) {
   return problems;
 }
 
-module.exports = { check, requiredBackendVars, activeTemplateNames, envReadsIn, parseReference, codeReads, workflowSecrets, templateFiles, templateNames, featureFlagNames, PLATFORM_INJECTED };
+module.exports = { check, requiredBackendVars, activeTemplateNames, envReadsIn, parseReference, codeReads, workflowSecrets, workflowRepoVars, templateFiles, templateNames, featureFlagNames, PLATFORM_INJECTED };
 
 if (require.main === module) {
   const problems = check();

@@ -143,6 +143,21 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           DB_SSL_CA_FILE: certs/prod-ca-2021.crt
 
+      # A fresh backup before any schema change (audit NB-344). Neither Render
+      # nor Vercel rolls the database back, so without this the worst-case loss
+      # is the age of the last daily backup. The running backend makes it (it
+      # already has pg_dump and the backup bucket); a backup under an hour old
+      # counts. No pending migration: nothing to back up for.
+      - name: Back up the database before migrating
+        working-directory: backend
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DB_SSL_CA_FILE: certs/prod-ca-2021.crt
+          JOBS_SECRET: ${{ secrets.JOBS_SECRET }}
+          BACKEND_URL: ${{ secrets.BACKEND_URL }}
+          ALLOW_WITHOUT_BACKUP: ${{ vars.ALLOW_MIGRATE_WITHOUT_BACKUP }}
+        run: bash ../scripts/pre-migration-backup.sh
+
       - name: Run migrations
         run: node db/migrate-all.js
         working-directory: backend

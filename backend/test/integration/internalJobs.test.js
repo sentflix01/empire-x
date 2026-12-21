@@ -101,5 +101,30 @@ describe('internal jobs', () => {
     expect(res.status).toBe(500);
     expect(JSON.stringify(res.body)).not.toContain('hunter2');
     expect(pool.query.mock.calls[1][1][2]).toBe('failed');
+    expect(res.body.reason).toBe('unknown');
+  });
+
+  it('names a safe failure reason code (NB-351)', async () => {
+    mockLease(true);
+    const backup = require('../../scripts/backup-database');
+    const err = Object.assign(new Error('backup not durable: auth_failure at host secret.example'), { name: 'BackupNotDurableError', result: { ok: false, reason: 'auth_failure' } });
+    backup.runScheduledBackup.mockRejectedValueOnce(err);
+    const res = await request(app()).post('/api/internal/jobs/database-backup').set('Authorization', `Bearer ${SECRET}`);
+    expect(res.status).toBe(500);
+    expect(res.body).toEqual({ job: 'database-backup', status: 'failed', reason: 'auth_failure' });
+  });
+});
+
+describe('jobFailureReason (NB-351)', () => {
+  const { jobFailureReason } = require('../../routes/internalJobs');
+  it('prefers the result reason, then the error code, then the class name', () => {
+    expect(jobFailureReason({ result: { reason: 'no_backup_bucket' }, code: 'X', name: 'Y' })).toBe('no_backup_bucket');
+    expect(jobFailureReason(Object.assign(new Error('connect ECONNREFUSED 10.0.0.1'), { code: 'ECONNREFUSED' }))).toBe('ECONNREFUSED');
+    expect(jobFailureReason(new TypeError('x'))).toBe('TypeError');
+  });
+  it('never returns a free-text message or a plain Error', () => {
+    expect(jobFailureReason(new Error('postgres://user:pw@host/db'))).toBe('unknown');
+    expect(jobFailureReason({ result: { reason: 'has spaces and a password=x' } })).toBe('unknown');
+    expect(jobFailureReason(null)).toBe('unknown');
   });
 });

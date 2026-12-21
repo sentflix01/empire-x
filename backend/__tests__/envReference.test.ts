@@ -31,6 +31,16 @@ describe('environment variable reference', () => {
     expect([...parsed.secrets]).toEqual(['SECRET_ONE']);
   });
 
+  // NB-344: repository variables (`vars.X`) have their own table, checked against the workflows.
+  it('reads the GitHub Actions variables table separately, and finds every vars.X a workflow uses', () => {
+    const parsed = ref.parseReference(['## GitHub Actions variables', '| `REPO_VAR` | x |', '## Backend', '| `APP_VAR` | x |'].join('\n'));
+    expect([...parsed.repoVars]).toEqual(['REPO_VAR']);
+    expect([...parsed.vars]).toEqual(['APP_VAR']);
+    const used = ref.workflowRepoVars();
+    expect(used.get('ALLOW_MIGRATE_WITHOUT_BACKUP')).toBe('.github/workflows/deploy.yml');
+    expect(used.has('ALLOW_UNCONFIGURED_SAFETY_JOBS')).toBe(true);
+  });
+
   // NB-349: every variable required in production is set in render.yaml and the production template.
   it('finds the backend variables required in production', () => {
     const required = ref.requiredBackendVars([

@@ -26,3 +26,9 @@ Extracted facts (auto):
 ## 4. What does it touch?
 
 **Source:** `frontend-next/lib/api/client.ts`
+
+## Since 2026-12-21 (audit NB-352)
+
+`isProxyFailure(status, data)`: a `500` with an empty or non-JSON body is the Vercel proxy failing to reach a sleeping
+backend (`fetch failed`, socket closed), not an API error. It counts as "service busy", so a GET is retried once after
+1.5–3 s. `app/sitemap.ts` gives up on the backend after 5 s (`AbortSignal.timeout`).

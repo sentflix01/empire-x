@@ -151,3 +151,40 @@ describe('location grid (DECISIONS 2026-12-09 decision 4, NB-006)', () => {
     expect(a).toBe(b);
   });
 });
+
+// NB-513: the box only narrows what is read; it must hold every point the
+// distance filter could keep, for grid distances and exact ones.
+describe('boundingBox', () => {
+  const { boundingBox, boundingBoxSql, gridDistanceKm, haversineKm, snapPoint } = jest.requireActual('../lib/locationPrivacy');
+  const inside = (box: { minLat: number; maxLat: number; minLon: number | null; maxLon: number | null }, p: { lat: number; lon: number }) =>
+    p.lat >= box.minLat && p.lat <= box.maxLat && (box.minLon === null || (p.lon >= box.minLon && p.lon <= box.maxLon!));
+
+  it('holds every point within the radius by grid or exact distance', () => {
+    let seed = 7;
+    const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    for (const centre of [{ lat: 9.03, lon: 38.74 }, { lat: -33.9, lon: 18.42 }, { lat: 60.2, lon: 24.9 }, { lat: 0.004, lon: -0.004 }]) {
+      for (const radius of [1, 2.5, 10, 100]) {
+        const viewer = centre;
+        const box = boundingBox(snapPoint(viewer), radius);
+        for (let i = 0; i < 400; i++) {
+          const d = (radius * 1.6) / 111;
+          const p = { lat: centre.lat + (rand() * 2 - 1) * d * 1.2, lon: centre.lon + (rand() * 2 - 1) * d * 2.5 };
+          if (gridDistanceKm(viewer, p) <= radius || haversineKm(viewer, p) <= radius) expect(inside(box, p)).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('leaves longitude open near the poles and across the antimeridian', () => {
+    expect(boundingBox({ lat: 88.9, lon: 10 }, 50).minLon).toBeNull();
+    expect(boundingBox({ lat: 10, lon: 179.95 }, 20).minLon).toBeNull();
+    expect(boundingBox({ lat: 9, lon: 38 }, 10).minLon).not.toBeNull();
+  });
+
+  it('writes plain range conditions and refuses non-numbers', () => {
+    expect(boundingBoxSql('latitude', 'longitude', { minLat: 1, maxLat: 2, minLon: 3, maxLon: 4 }))
+      .toBe('latitude BETWEEN 1.000000 AND 2.000000 AND longitude BETWEEN 3.000000 AND 4.000000');
+    expect(boundingBoxSql('up.latitude', 'up.longitude', { minLat: 1, maxLat: 2, minLon: null, maxLon: null })).toBe('up.latitude BETWEEN 1.000000 AND 2.000000');
+    expect(() => boundingBoxSql('latitude', 'longitude', { minLat: NaN, maxLat: 2, minLon: null, maxLon: null })).toThrow();
+  });
+});

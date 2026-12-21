@@ -1,0 +1,111 @@
+/**
+ * scripts/pre-migration-backup.sh (audit NB-344): deploy.yml runs it before
+ * production migrations. Run here against a fake backend and a fake
+ * `db/migrate-all.js --status`, so every outcome is checked without a database.
+ */
+import { spawnSync } from 'child_process';
+import fs from 'fs';
+import http from 'http';
+import os from 'os';
+import path from 'path';
+
+const script = path.join(__dirname, '..', '..', 'scripts', 'pre-migration-backup.sh');
+const SECRET = 'x'.repeat(40);
+
+function workdir(pending: number): string {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'premig-'));
+  fs.mkdirSync(path.join(dir, 'db'));
+  fs.writeFileSync(path.join(dir, 'db', 'migrate-all.js'),
+    `console.log('\\nMigrations: 126 files, 125 recorded');console.log('  applied: 125');console.log('  pending: ${pending}${pending ? ' (migrate126.js)' : ''}');`);
+  return dir;
+}
+
+/** A fake backend answering the job with the given responses in turn. */
+function backend(answers: Array<{ code: number; body: unknown }>) {
+  const calls: Array<{ url: string; auth?: string }> = [];
+  const server = http.createServer((req, res) => {
+    calls.push({ url: req.url ?? '', auth: req.headers.authorization });
+    if (req.url === '/health') { res.end('ok'); return; }
+    const next = answers.shift() ?? { code: 500, body: { status: 'failed' } };
+    res.writeHead(next.code, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(next.body));
+  });
+  return new Promise<{ url: string; calls: typeof calls; close: () => void }>((resolve) => {
+    server.listen(0, '127.0.0.1', () => {
+      const { port } = server.address() as { port: number };
+      resolve({ url: `http://127.0.0.1:${port}`, calls, close: () => server.close() });
+    });
+  });
+}
+
+function run(dir: string, env: Record<string, string>) {
+  return new Promise<{ status: number | null; out: string }>((resolve) => {
+    // spawnSync would block the fake server in this same process; run async.
+    const child = require('child_process').spawn('bash', [script], { cwd: dir, env: { PATH: process.env.PATH, ...env } });
+    let out = '';
+    child.stdout.on('data', (d: Buffer) => { out += d; });
+    child.stderr.on('data', (d: Buffer) => { out += d; });
+    child.on('close', (status: number | null) => resolve({ status, out }));
+  });
+}
+
+const hasJq = spawnSync('jq', ['--version']).status === 0;
+const maybe = hasJq ? it : it.skip;
+
+it('does nothing when no migration is pending', async () => {
+  const res = await run(workdir(0), {});
+  expect(res.status).toBe(0);
+  expect(res.out).toContain('No pending migrations');
+});
+
+maybe('asks the backend for a backup and passes when one is stored', async () => {
+  const be = await backend([{ code: 200, body: { status: 'done', result: { ok: true, destination: 'r2:b/k' } } }]);
+  const res = await run(workdir(1), { JOBS_SECRET: SECRET, BACKEND_URL: be.url });
+  be.close();
+  expect(res.status).toBe(0);
+  const job = be.calls.find((c) => c.url === '/api/internal/jobs/pre-migration-backup');
+  expect(job?.auth).toBe(`Bearer ${SECRET}`);
+  expect(res.out).not.toContain(SECRET);
+});
+
+maybe('accepts a backup under an hour old', async () => {
+  const be = await backend([{ code: 200, body: { status: 'done', result: { skipped: 'recent', lastSuccessHoursAgo: 0.2 } } }]);
+  const res = await run(workdir(2), { JOBS_SECRET: SECRET, BACKEND_URL: be.url });
+  be.close();
+  expect(res.status).toBe(0);
+});
+
+maybe('stops the deploy when the backup fails, unless the override is set', async () => {
+  const be = await backend([{ code: 500, body: { status: 'failed' } }, { code: 500, body: { status: 'failed' } }]);
+  const blocked = await run(workdir(1), { JOBS_SECRET: SECRET, BACKEND_URL: be.url });
+  expect(blocked.status).toBe(1);
+  expect(blocked.out).toContain('No backup before migrations');
+  const allowed = await run(workdir(1), { JOBS_SECRET: SECRET, BACKEND_URL: be.url, ALLOW_WITHOUT_BACKUP: 'true' });
+  be.close();
+  expect(allowed.status).toBe(0);
+  expect(allowed.out).toContain('WITHOUT a fresh backup');
+});
+
+maybe('stops when backups are turned off on the backend', async () => {
+  const be = await backend([{ code: 200, body: { status: 'done', result: { skipped: 'disabled' } } }]);
+  const res = await run(workdir(1), { JOBS_SECRET: SECRET, BACKEND_URL: be.url });
+  be.close();
+  expect(res.status).toBe(1);
+  expect(res.out).toContain('backups turned off');
+});
+
+it('stops when the secrets are missing', async () => {
+  const res = await run(workdir(1), {});
+  expect(res.status).toBe(1);
+  expect(res.out).toContain('JOBS_SECRET or BACKEND_URL is not set');
+});
+
+it('deploy.yml runs it before the migrations, with the job in the job list', () => {
+  const yml = fs.readFileSync(path.join(__dirname, '..', '..', '.github', 'workflows', 'deploy.yml'), 'utf8');
+  const backup = yml.indexOf('bash ../scripts/pre-migration-backup.sh');
+  const migrate = yml.indexOf('run: node db/migrate-all.js');
+  expect(backup).toBeGreaterThan(0);
+  expect(backup).toBeLessThan(migrate);
+  const { JOBS } = require('../routes/internalJobs');
+  expect(JOBS['pre-migration-backup']).toBeDefined();
+});

@@ -260,6 +260,11 @@ It usually means the mail provider (Resend or SMTP) is down or rejecting mail. T
 To send a failed email again once the provider works: `UPDATE email_outbox SET status='pending', attempts=0, next_attempt_at=NOW() WHERE id = '…';`
 (the next `email-outbox` run sends it). `email-outbox` is also watched by `jobs_late`.
 
+**Since 2026-12-21 (audit NB-351):** the `jobs_failed` alert (SEV3) lists every job, daily ones included, whose
+latest run in `job_leases` failed in the last 25 hours. A failed job answers `500 { reason }` with a short code
+(never a message); the scheduled-jobs annotation shows it, e.g. `database-backup answered HTTP 500 (reason:
+auth_failure)`. To look: `SELECT name, last_status, last_finished_at FROM job_leases WHERE last_status = 'failed';`
+
 The thresholds in `backend/lib/alerts.ts` (error spike, payment success rate, backup age,
 Redis; the error spike counts every captured error in the last 60 minutes from
 `error_counts_minute`, not distinct fingerprints, audit NB-304, migrate123) are evaluated by the `alert-checks` scheduled job every 15 minutes

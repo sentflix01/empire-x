@@ -3949,6 +3949,45 @@ items in the open list until confirmed.
   3. and 4. are additive.
 - **Owner steps:** run `migrate125` with the other pending migrations before the backend deploy.
 
+### 2026-12-21 — Faster map queries; backup before migrations; proxy retry; job failures name a reason (audit Medium batch 23: NB-513, NB-344, NB-352, NB-351)
+
+- **Status:** Proposed (owner to confirm). Each part is in code and easy to reverse.
+- **Context:**
+  - **NB-513:** map searches computed the distance for every product, business and profile with a location.
+  - **NB-344:** `deploy.yml` ran migrations with no fresh backup; Supabase free has no point-in-time recovery.
+  - **NB-352:** Vercel runtime errors (7 days to 21 Dec 2026): 11 × `TypeError: fetch failed`, socket closed or
+    write timeout to the Render backend, on page renders and `.rsc` requests. Cause: the free Render backend sleeps
+    (NB-009).
+  - **NB-351:** Sentry EMPIRE-X-BACKEND-F: 10 × `500` on `POST /api/internal/jobs/database-backup`, once a day from
+    10 to 21 Dec 2026. Each is the NB-296 check refusing to call a run without a durable backup "done"; the body gave
+    no reason.
+- **Sources (checked 21 Dec 2026):** PostgreSQL docs on B-tree index use for range conditions; the backend-design
+  migration-safety practice (back up before schema change); Supabase docs (daily backups on paid plans only, PITR is
+  paid); OWASP ASVS 5.0 V16 (log enough to act, no secrets in logs or responses); Vercel function error docs.
+- **Decision:**
+  1. **Maps:** a bounding box on latitude and longitude before the exact distance check, built from numbers only.
+  2. **Backup gate:** with migrations pending, deploy calls the `pre-migration-backup` job (1-hour freshness) and
+     stops unless it succeeds. The repository variable `ALLOW_MIGRATE_WITHOUT_BACKUP=true` turns the stop into a
+     warning for an emergency.
+  3. **Proxy retry:** a `500` with an empty or non-JSON body is treated as "service busy"; a GET retries once after
+     1.5–3 s. The sitemap waits at most 5 s for the backend.
+  4. **Job failures:** the `500` body and log carry a short reason code (never a message); the workflow annotation
+     shows it; a new `jobs_failed` SEV3 alert lists jobs whose last run failed in 25 h.
+- **Rejected:** PostGIS (an extension and migration for a gain the box already gives at this size); always backing up
+  on every deploy (slow, and most deploys have no migration); retrying every `500` (would repeat real server errors
+  and non-idempotent work; only GETs and only body-less 500s retry); returning the error message (can carry hosts or
+  connection details); paging admins for job failures (SEV3 on the DevOps page; the stale-backup page already pages
+  daily).
+- **Free first:** the lasting fix for NB-352 and the cold starts behind the backup timeouts is an always-on backend
+  (Render paid instance, NB-009). Recorded as a gap; nothing bought. The scheduled `/health` ping and this retry are
+  the free mitigation.
+- **How to reverse:** 1. drop the `AND …` box conditions in `routes/maps.ts`; 2. remove the "Back up the database
+  before migrating" step from `deploy.yml` (or set the variable); 3. remove `isProxyFailure` from
+  `isServiceBusyResponse` and `busyRetryDelayMs`; 4. return `{ job, status }` only and drop the `jobs_failed` rule.
+- **Owner steps:** read the `reason` in the next daily scheduled-jobs run for `database-backup` and fix the R2 backup
+  bucket or keys in Render (`BACKUP_R2_*`); until then each deploy with a migration stops at the backup step (or set
+  `ALLOW_MIGRATE_WITHOUT_BACKUP=true` once, knowingly).
+
 ### 2026-12-21 — ID verification review queue; lighter pages; no install scripts near secrets; required variables in render.yaml (audit Medium batch 22: NB-471, NB-335, NB-347, NB-349)
 
 - **Status:** Proposed (owner to confirm). Each part is in code and easy to reverse. Counsel to review the ID

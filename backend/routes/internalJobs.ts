@@ -39,7 +39,7 @@ const { runBusinessSubscriptionLifecycle } = require('../scripts/business-subscr
   runBusinessSubscriptionLifecycle: () => Promise<unknown>;
 };
 // Daily jobs (audit NB-035). Each skips on its own when it is not due.
-const { runScheduledBackup } = require('../scripts/backup-database') as { runScheduledBackup: () => Promise<unknown> };
+const { runScheduledBackup } = require('../scripts/backup-database') as { runScheduledBackup: (opts?: { minAgeHours?: number }) => Promise<unknown> };
 const { runScheduledDigests } = require('../scripts/showroom-digests') as { runScheduledDigests: () => Promise<unknown> };
 
 // One-time data patch: backfill feed_ticker sections from profile ticker_text
@@ -65,6 +65,9 @@ export const JOBS: Record<string, { leaseSeconds: number; run: () => Promise<unk
   'email-outbox':              { leaseSeconds: LEASE_DEFAULT_S, run: () => drainEmailOutbox() },
   // Daily (scheduled-jobs.yml)
   'database-backup':           { leaseSeconds: 3 * 60 * 60, run: () => runScheduledBackup() },
+  // Called by deploy.yml before it runs pending migrations (audit NB-344): a
+  // backup under an hour old counts, otherwise a new one is made and stored.
+  'pre-migration-backup':      { leaseSeconds: 3 * 60 * 60, run: () => runScheduledBackup({ minAgeHours: 1 }) },
   'showroom-digests':          { leaseSeconds: 2 * 60 * 60, run: () => runScheduledDigests() },
   // Removed content past 180 days / a closed appeal, unless held (DECISIONS 2026-12-09, decision 8)
   'moderation-purge':          { leaseSeconds: LEASE_DEFAULT_S, run: () => purgeRemovedContent(pool) },
@@ -88,6 +91,22 @@ export function isAuthorizedJobRequest(header: string | undefined, secret = proc
   const given = crypto.createHash('sha256').update(header.slice(7)).digest();
   const expected = crypto.createHash('sha256').update(secret).digest();
   return crypto.timingSafeEqual(given, expected);
+}
+
+/**
+ * A short, safe code for why a job failed (audit NB-351), returned in the 500
+ * body and logged, so the scheduled-jobs run names the cause. Only codes are
+ * returned, never an error message: a pg or AWS message can carry a host,
+ * a bucket or part of a connection string.
+ */
+const SAFE_REASON = /^[A-Za-z0-9_.:-]{1,64}$/;
+export function jobFailureReason(err: unknown): string {
+  const e = err as { name?: unknown; code?: unknown; result?: { reason?: unknown } } | null;
+  const candidates = [e?.result?.reason, e?.code, e?.name];
+  for (const c of candidates) {
+    if (typeof c === 'string' && SAFE_REASON.test(c) && c !== 'Error') return c;
+  }
+  return 'unknown';
 }
 
 const router = Router();
@@ -118,13 +137,15 @@ router.post('/jobs/:name', async (req: Request, res: Response) => {
     res.json({ job: name, status: 'done', ms, result: result ?? null });
   } catch (err) {
     if (leased) await releaseJobLease(name, holder, 'failed', Date.now() - started).catch(() => undefined);
-    logger.error({ job: name, err: (err as Error).message }, 'Scheduled job failed');
-    res.status(500).json({ job: name, status: 'failed' });
+    const reason = jobFailureReason(err);
+    logger.error({ job: name, reason, err: (err as Error).message }, 'Scheduled job failed');
+    res.status(500).json({ job: name, status: 'failed', reason });
   }
 });
 
 module.exports = router;
 module.exports.JOBS = JOBS;
+module.exports.jobFailureReason = jobFailureReason;
 module.exports.isAuthorizedJobRequest = isAuthorizedJobRequest;
 module.exports.acquireJobLease = acquireJobLease;
 module.exports.releaseJobLease = releaseJobLease;

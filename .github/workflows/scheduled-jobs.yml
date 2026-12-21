@@ -107,7 +107,8 @@ jobs:
                 echo "::warning title=$job skipped::$job is still running from an earlier call (${running}s); skipped this time."
               fi
             elif [ "$code" != "200" ]; then
-              echo "::error title=$job failed::$job answered HTTP $code"
+              reason=$(jq -r '.reason // empty' response.json 2>/dev/null || true)
+              echo "::error title=$job failed::$job answered HTTP $code${reason:+ (reason: $reason)}"
               failed=1
             fi
           done

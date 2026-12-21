@@ -268,10 +268,23 @@ function headerValue(headers: unknown, name: string): string {
   return v == null ? '' : String(v);
 }
 
-/** An error answer that did not come from our API: an edge challenge or an HTML error page. */
+/**
+ * A 500 whose body is not JSON came from the web app's /api proxy, not from
+ * our API (every API error is a JSON envelope): the proxy lost its connection
+ * to a backend that was asleep or restarting (Vercel "fetch failed: other side
+ * closed / ETIMEDOUT", audit NB-352). It is treated like a gateway error.
+ */
+export function isProxyFailure(status: number | undefined, data: unknown): boolean {
+  if (status !== 500) return false;
+  if (data === undefined || data === null || data === '') return true;
+  return typeof data === 'string' && !/^\s*[{[]/.test(data);
+}
+
+/** An error answer that did not come from our API: an edge challenge, an HTML error page or a proxy failure. */
 export function isServiceBusyResponse(status: number | undefined, data: unknown, headers?: unknown): boolean {
   if (status === undefined) return false;
   if (headerValue(headers, 'cf-mitigated') === 'challenge') return true;
+  if (isProxyFailure(status, data)) return true;
   const html = typeof data === 'string' && /^\s*<(?:!doctype html|html)/i.test(data);
   return html && (BUSY_STATUSES.has(status) || status === 403);
 }
@@ -280,7 +293,7 @@ export function isServiceBusyResponse(status: number | undefined, data: unknown,
 export function busyRetryDelayMs(status: number, headers: unknown, random = Math.random): number | null {
   const after = Number(headerValue(headers, 'retry-after'));
   if (Number.isFinite(after) && after > 0) return after <= 10 ? after * 1000 : null;
-  if (!BUSY_STATUSES.has(status)) return null;
+  if (!BUSY_STATUSES.has(status) && status !== 500) return null; // 500 only reaches here as a proxy failure
   return 1500 + Math.round(random() * 1500); // 1.5–3 s, spread so tabs do not retry together
 }
 

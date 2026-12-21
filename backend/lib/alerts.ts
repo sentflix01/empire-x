@@ -35,6 +35,8 @@ export interface AlertInput {
   lateJobs?: Array<{ name: string; minutes: number }>;
   /** Emails that failed every try in the last 24 hours (lib/emailOutbox.ts, NB-086). */
   emailsFailed24h?: number;
+  /** Jobs whose last run, finished in the last 25 hours, failed (NB-351). */
+  failedJobs?: Array<{ name: string }>;
 }
 export interface Alert { key: string; severity: 'SEV1'|'SEV2'|'SEV3'; message: string }
 
@@ -70,6 +72,12 @@ export function evaluate(i: AlertInput): Alert[] {
     const worst = Math.max(...late.map((j) => j.minutes));
     const list = late.map((j) => `${j.name} (${Math.round(j.minutes / 60)}h)`).join(', ');
     out.push({ key: 'jobs_late', severity: worst >= JOB_LATE_SEV2_MINUTES ? 'SEV2' : 'SEV3', message: `Scheduled jobs not run recently: ${list}` });
+  }
+
+  const failed = i.failedJobs ?? [];
+  if (failed.length) {
+    out.push({ key: 'jobs_failed', severity: 'SEV3',
+      message: `Scheduled jobs whose last run failed: ${failed.map((j) => j.name).join(', ')} — the scheduled-jobs workflow log names the reason` });
   }
   return out;
 }
@@ -107,6 +115,13 @@ export async function assembleInputs(pool: import('pg').Pool): Promise<AlertInpu
       ORDER BY name`, [WATCHED_JOBS, JOB_LATE_MINUTES],
   ).catch(() => ({ rows: [] as Array<{ name: string; minutes: number }> }));
 
+  // Any job, daily ones included, whose latest run failed in the last 25 h.
+  const failedJobs = await pool.query<{ name: string }>(
+    `SELECT name FROM job_leases
+      WHERE last_status = 'failed' AND last_finished_at > NOW() - INTERVAL '25 hours'
+      ORDER BY name`,
+  ).catch(() => ({ rows: [] as Array<{ name: string }> }));
+
   // Before migrate125 the table does not exist: no failed emails to report.
   const mail = await pool.query<{ n: number }>(
     `SELECT COUNT(*)::int AS n FROM email_outbox WHERE status = 'failed' AND created_at > NOW() - INTERVAL '24 hours'`,
@@ -125,6 +140,7 @@ export async function assembleInputs(pool: import('pg').Pool): Promise<AlertInpu
     redisConfigured: redisOk,
     lateJobs: jobs.rows,
     emailsFailed24h: mail.rows[0]?.n ?? 0,
+    failedJobs: failedJobs.rows,
   };
 }
 

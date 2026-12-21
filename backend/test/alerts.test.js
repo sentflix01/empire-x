@@ -41,6 +41,14 @@ describe('late scheduled jobs (NB-069)', () => {
   });
 });
 
+describe('failed scheduled jobs (NB-351)', () => {
+  test('none -> no alert; one failed -> SEV3 naming the job', () => {
+    expect(evaluate({ ...base, failedJobs: [] })).toEqual([]);
+    expect(evaluate({ ...base, failedJobs: [{ name: 'database-backup' }] })[0])
+      .toMatchObject({ key: 'jobs_failed', severity: 'SEV3', message: expect.stringContaining('database-backup') });
+  });
+});
+
 describe('emails that failed every retry (NB-086)', () => {
   test('none -> no alert; one -> SEV3; ten -> SEV2', () => {
     expect(evaluate({ ...base, emailsFailed24h: 0 })).toEqual([]);

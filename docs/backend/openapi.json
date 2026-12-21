@@ -10050,7 +10050,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/internalJobs.ts:95"
+        "x-source": "backend/routes/internalJobs.ts:114"
       }
     },
     "/api/locations/update": {
@@ -10168,7 +10168,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/maps.ts:146"
+        "x-source": "backend/routes/maps.ts:150"
       }
     },
     "/api/messages/conversations": {

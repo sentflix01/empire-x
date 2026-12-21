@@ -1,6 +1,6 @@
 # Nodbusiness — Environment Variables Reference
 
-> **Last updated:** 2026-12-21 (`NEXT_PUBLIC_WEB_VITALS_SAMPLE_RATE`, `IN_PROCESS_JOBS`); 2026-12-18 (`API_PROXY_SECRET` required in production; not yet set in Vercel); 2026-12-11
+> **Last updated:** 2026-12-21 (`NEXT_PUBLIC_WEB_VITALS_SAMPLE_RATE`, `IN_PROCESS_JOBS`, `ALLOW_MIGRATE_WITHOUT_BACKUP`); 2026-12-18 (`API_PROXY_SECRET` required in production; not yet set in Vercel); 2026-12-11
 > **The single reference** for every environment variable the backend, the
 > frontend and the scripts read, and every GitHub Actions secret the
 > workflows use (audit NB-159). Other pages link here instead of copying it.
@@ -334,7 +334,7 @@ warning.
 | `VERCEL_TOKEN` | Vercel access token | `deploy.yml` | |
 | `BACKEND_URL` | Render URL | `deploy.yml`, `scheduled-jobs.yml` | Health check and job calls. |
 | `FRONTEND_URL` | Vercel URL | `deploy.yml` | Health check. |
-| `JOBS_SECRET` | same as backend | `scheduled-jobs.yml` | |
+| `JOBS_SECRET` | same as backend | `scheduled-jobs.yml`, `deploy.yml` (backup before migrations, NB-344) | |
 | `TELEGRAM_BOT_TOKEN` | bot token | `deploy.yml`, `restore-drill.yml`, `storage-backup.yml` | Optional failure alerts. |
 | `TELEGRAM_CHAT_ID` | numeric | same | Optional; GitHub only (the backend stores chat IDs per user). |
 | `BACKUP_R2_BUCKET_NAME` | private backup bucket | `restore-drill.yml`, `storage-backup.yml` | |
@@ -349,6 +349,15 @@ warning.
 | `SUPABASE_BUCKET` | `uploads` | `storage-backup.yml` | |
 | `PRIVATE_SUPABASE_BUCKET` | `private-documents` | `storage-backup.yml` | |
 | `RECEIPTS_SUPABASE_BUCKET` | `payment-receipts` | `storage-backup.yml` | Optional. |
+
+## GitHub Actions variables
+
+Same page, **Variables** tab. These are not secret.
+
+| Variable | Value | Used by | Notes |
+|---|---|---|---|
+| `ALLOW_UNCONFIGURED_SAFETY_JOBS` | `true` or unset | `restore-drill.yml`, `storage-backup.yml`, `scheduled-jobs.yml` | Makes the safety jobs warn instead of fail while their backup secrets are missing (audit NB-301, DECISIONS 2026-12-18, Proposed). |
+| `ALLOW_MIGRATE_WITHOUT_BACKUP` | `true` or unset | `deploy.yml` | Emergency only: migrations run even when the pre-migration backup fails (a warning is shown). Leave unset (audit NB-344). |
 
 ---
 

@@ -1,5 +1,15 @@
 # Project Brain Changelog
 
+## 2026-12-21 — Faster maps, backup before migrations, proxy retry, job failure reasons (audit Medium batch 23)
+
+- Map searches filter on a latitude/longitude box first, so the location indexes are used (NB-513).
+- Deploys with pending migrations back up the database first and stop if the backup fails; an emergency override
+  variable exists (NB-344).
+- The frontend retries a GET once when the Vercel proxy cannot reach a sleeping backend; the sitemap gives up after
+  5 s (NB-352).
+- Failed scheduled jobs answer with a short reason code, shown in the workflow log; a `jobs_failed` alert lists them.
+  The daily `database-backup` 500s in Sentry are runs with no durable backup (NB-351).
+
 ## 2026-12-21 — ID verification queue, lighter pages, safer deploy installs (audit Medium batch 22)
 
 - Admins review ID verification requests in Admin → Verification: documents through short-lived audited links,

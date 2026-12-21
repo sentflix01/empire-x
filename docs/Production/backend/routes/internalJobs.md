@@ -30,3 +30,10 @@ Daily job (`scheduled-jobs.yml`, daily set): `runDataRetention` in `../lib/dataR
 ## 4. What does it touch?
 
 **Source:** `backend/routes/internalJobs.ts`
+
+## Since 2026-12-21 (audit NB-344, NB-351)
+
+- New job `pre-migration-backup`: `runScheduledBackup({ minAgeHours: 1 })`, 3-hour lease, called by
+  `scripts/pre-migration-backup.sh` from `deploy.yml` before migrations.
+- A failure answers `500 { job, status: "failed", reason }`; `jobFailureReason(err)` returns only a short code
+  (backup result reason, error code or class, else `unknown`), never the message.

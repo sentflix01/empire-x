@@ -170,6 +170,10 @@ Detects whether `frontend-next/` changed since the last commit whose frontend ac
 Runs `node db/migrate-all.js` against the production Supabase database.
 - Uses `secrets.DATABASE_URL`: the Supabase **session pooler, port 5432** — not the 6543 transaction pooler the app uses ([ENVIRONMENT_VARIABLES.md § Database](../operations/ENVIRONMENT_VARIABLES.md#database), audit NB-016)
 - Verifies the database connection first; missing credentials or a failed connection blocks deployment
+- **Backs up first when migrations are pending** (audit NB-344): `scripts/pre-migration-backup.sh` calls the
+  `pre-migration-backup` job and fails the deploy unless the backup succeeded (or one succeeded in the last hour).
+  Needs the `JOBS_SECRET` and `BACKEND_URL` secrets. The repository variable `ALLOW_MIGRATE_WITHOUT_BACKUP=true`
+  turns the failure into a warning for an emergency ([BACKUPS.md](../operations/BACKUPS.md#backup-before-migrations-since-2026-12-21-audit-nb-344))
 - Idempotent — safe to run on every deploy
 - Then migrates the Demo database with `db/migrate-demo.js` when `secrets.DEMO_DATABASE_URL` is set (skipped with a notice otherwise). The script refuses to run if the Demo URL points at the Real database. A Demo migration failure blocks the deploy, because the new backend runs the same SQL against Demo.
 

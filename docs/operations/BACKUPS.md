@@ -1,6 +1,6 @@
 # Nodbusiness — Backup Strategy
 
-> **Last updated:** December 9, 2026
+> **Last updated:** 2026-12-21 (backup before migrations, NB-344; failure reason, NB-351); December 9, 2026
 > **Database:** Supabase PostgreSQL (project `your-project-ref`)
 > **Backup tool:** pg_dump (built into backend Docker image via `postgresql-client`)
 
@@ -32,6 +32,11 @@ NB-035). Two triggers run the same script:
    bucket so the dump stayed on local disk (`not_durable`). The outcome stays recorded as
    `skipped` / `not_durable`; only `already_running` (another instance is dumping) still
    answers `200`. Without `JOBS_SECRET` and `BACKEND_URL` the workflow itself fails (NB-301).
+   **Since 2026-12-21 (NB-351):** the `500` body names the reason (`{ reason: "auth_failure" }` and similar
+   codes, never a message), the workflow's error annotation repeats it, and the `jobs_failed` alert lists the
+   job. Sentry issue EMPIRE-X-BACKEND-F (10 daily `500`s from 10 to 21 December 2026) is this check working: no
+   durable backup was made on those days. Read the reason in the next run's log, then fix the R2 backup
+   credentials or bucket (owner, Render dashboard).
 2. **In-process fallback.** `startBackupSchedule()` in `index.ts` checks hourly while the
    server is awake and runs when the last recorded outcome is over 24 hours old.
 
@@ -52,6 +57,15 @@ the job also holds its `job_leases` row for up to 3 hours. The in-process hourly
 **Schedule:** Once per day from the workflow; the in-process fallback fires when `now() - last_backup > 24h`.
 
 ---
+
+### Backup before migrations (since 2026-12-21, audit NB-344)
+
+`deploy.yml` runs `scripts/pre-migration-backup.sh` before "Run migrations". When `node db/migrate-all.js --status`
+reports pending migrations, it calls `POST /api/internal/jobs/pre-migration-backup` (a backup unless one succeeded in
+the last hour) and the migrations run only after it answers `ok` or `skipped: "recent"`. With nothing pending it does
+nothing. A failure stops the deploy. In an emergency the owner can set the repository **variable**
+`ALLOW_MIGRATE_WITHOUT_BACKUP=true` (GitHub → Settings → Secrets and variables → Actions → Variables); the step then
+warns instead of failing. Remove the variable afterwards.
 
 ## Database Connection for Backups
 

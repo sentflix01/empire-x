@@ -12,7 +12,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Public business pages (/profile/:ownerId), audit F-009. Empty when the API is unreachable. */
 async function businessRoutes(): Promise<MetadataRoute.Sitemap> {
   try {
-    const res = await fetch(`${API}/api/share-preview/sitemap/businesses`, { next: { revalidate: 3600 }, headers: { 'X-Real-Only': '1' } });
+    const res = await fetch(`${API}/api/share-preview/sitemap/businesses`, { next: { revalidate: 3600 }, headers: { 'X-Real-Only': '1' }, signal: AbortSignal.timeout(5000) });
     if (!res.ok) return [];
     const rows: SitemapBusiness[] = await res.json();
     return rows.filter((b) => UUID.test(b.owner_id)).map((b) => ({
@@ -47,7 +47,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const businesses = await businessRoutes();
   try {
+    // A sleeping backend must not hold the sitemap for a minute (NB-352): 5 s, then the static routes only.
     const res = await fetch(`${API}/api/showrooms/sitemap-data`, {
+      signal: AbortSignal.timeout(5000),
       next: { revalidate: 3600 },
       headers: { 'X-Real-Only': '1' },
     });

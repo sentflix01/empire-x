@@ -27,3 +27,10 @@ Map data: nearby products, businesses, and people within radius via Haversine SQ
 **Machine catalog:** `backend/api-catalog.json` (regenerate: `npm run docs:api`).
 
 **Contract:** follows the standard handler pipeline — see `../index.md`.
+
+## Since 2026-12-21 (audit NB-513)
+
+Every distance query first filters on a latitude/longitude box (`boundingBox`, `boundingBoxSql` in
+`lib/locationPrivacy.ts`), so Postgres can use `idx_products_geo`, `idx_businesses_geo` and the profile location
+index instead of computing the distance for every row. Results are unchanged: the box is the radius plus the
+snapping pad, and the exact distance check still runs.
