@@ -38,6 +38,11 @@ template (name, prices, Add dish, own photos, opening hours, contact, publish),
 about 4 min 43 s. The `owner-v2` files stay; to go back, point `builder` at
 `v2` again.
 
+Since 22 Dec 2026 `PROMO.selling` is the first feature clip, "Selling tools"
+(`selling-v1`, about 1 min, en and am subtitles): products added by barcode,
+a low-stock alert, a coupon used at checkout, the week's numbers. It plays
+from the landing page's "More features" section.
+
 The three audience videos also name Amharic subtitles (`captionsAm`,
 `public/promo/<name>-v1.am.vtt`, added 14 Dec 2026). They have the same cues and
 timings as the English file. The English words drawn into the picture are unchanged;
