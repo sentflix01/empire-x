@@ -32,7 +32,8 @@ A = {
   # "Meal Prep Service" / "Vegetarian meal" was the same photo as Food Delivery's "Fasting lunch box": now a bowl of roasted vegetables, salad and couscous (batch 45).
   "Meal Prep Service": {"Vegetarian meal": "id:C1Gw9cnYGbE"},
   # "Educational Toys" / "Building blocks" was the same photo as Toys & Children's "Building blocks set": now a bowl of painted wooden house and car blocks (batch 45).
-  "Educational Toys": {"Building blocks": "id:DJSJVSTOHp0"},
+  # "Educational Toys" / "Early reading books" was a photo credited to the company account "Element5 Digital": now a baby's hands on a picture book with a zebra (batch 63).
+  "Educational Toys": {"Building blocks": "id:DJSJVSTOHp0", "Early reading books": "id:_Fk1DPNCnIE"},
   # "Natural Soap" / "Soap gift box" was the same photo as Beauty Box's "Gift box": now five handmade soap bars on a knitted cloth with rosebuds (batch 44).
   "Natural Soap": {"Soap gift box": "id:IwiLSSJXBTc"},
   # "Roadside Help" / "Battery jump start" was the same photo as Auto Parts & Garage's "Car battery 70Ah": now a hand with pliers at a car battery terminal (batch 44).
@@ -154,7 +155,8 @@ A = {
   "Desert Camp": {"Camp bed": "id:QES7r23uXx4"},
   "Eco-Lodge": {"Family tukul": "id:AGG0yz1YGgk"},
   "Electronics & Appliances": {"43\" LED TV": "id:UZfddycAnDE", "Blender 1.5 L": "id:909LGLSl5Yw", "Delivery and installation": "id:eqGB4f-WHWA", "Repair": "id:Q7kCGr3_11A", "Smartphone 128 GB": "id:J82GxqnwKSs"},
-  "Engineering": {"Site supervision": "id:MThcHX1xBAs"},
+  # "Engineering" / "Building assessment" was a photo credited to the company account "GN Group": now two cracks running down a white rendered wall (batch 63).
+  "Engineering": {"Site supervision": "id:MThcHX1xBAs", "Building assessment": "id:Ul2yzvjfSoI"},
   "Entrepreneurship": {"Mentoring session": "id:5QgIuuBxKwM"},
   "Ethiopian Restaurant": {"Shiro": "id:Fq-5Sd64p0Q"},
   # "Extension Services" / "Farm visit and advice" was the same photo as Farm Software's hero: now a farmer pointing across a hay field, seen from behind (batch 33).
@@ -303,6 +305,8 @@ A = {
 # H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.py, which is kept as the record of
 # the first pick. The photo record is in ../added_photos.json. Applied by add_items.py, merged by gen.py.
 H = {
+  # Was "OyCl7Y4y0Bk", a photo credited to the company account "Element5 Digital": now an evening class seen from the back row, a teacher at a wall of chalkboards (batch 63).
+  "Adult Literacy": "id:Z-fq3wBVfMU",
   # Was "1RNQ11ZODJM", a photo credited to the studio account "Ambitious Studio": now elliptical trainers in a timber-framed gym looking out over a mountain valley (batch 62).
   "Gym & Fitness": "id:tFUdCuEXCY0",
   # Was "DjGSoA8ubzo", a photo credited to the company account "dlxmedia.hu": now a microphone on a stand in front of a blurred hall audience (batch 58).
@@ -334,6 +338,12 @@ H = {
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
 # batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
 B = {
+  # Was "9gCRnfwSkwo", a photo credited to the company account "GN Group": now a hand holding a pen over a blue clipboard (batch 63).
+  "Building Inspection": "id:eXcF6L9pEug",
+  # Was "LOA2mTj1vhc", a photo credited to the company account "Mulberry Digital": now a row of hex dumbbells and kettlebells on a gym floor (batch 63).
+  "Gym & Fitness": "id:8DcwvlVXIVw",
+  # Was "uE2T1tCFsn8", a photo credited to the company account "Element5 Digital": now a passport held up against an aeroplane window (batch 63).
+  "Travel Insurance": "id:jXxdtXFEjcc",
   # Was "83iRRfY_mWI", a photo credited to the studio account "Ambitious Studio": now a curving line of yellow training cones on green grass (batch 62).
   "Sports Academy": "id:vsJsZmm0zv4",
   # Was "5uLbdKsUXMg", a photo credited to the brand account "Sincerely Media": now a resistance band with handles beside two dumbbells on a wooden floor (batch 59).
@@ -407,6 +417,8 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "OyCl7Y4y0Bk", a photo credited to the company account "Element5 Digital": now a teacher, seen from behind, writing words on a whiteboard (batch 63).
+  "Language School": {"OyCl7Y4y0Bk": "id:LpiBFfvyqgg"},
   # Was "ohLL3ohmRX4", a photo credited to the company account "Hyundai Motor Group": now a hand washing a foam-covered car with a wash mitt (batch 62).
   "Car Wash": {"ohLL3ohmRX4": "id:4KUiiAK16PA"},
   # Was "QmH_pfIuojQ", a photo credited to the business account "Waves Barbershop": now a quilted leather barber chair in a dimly lit barbershop (batch 62).
