@@ -132,7 +132,8 @@ A = {
   # "Bed & Breakfast" / "Double room" was a photo credited to the company account "Point3D Commercial Imaging Ltd.": now a made double bed with white linen beside a wooden bedside table and lamp (batch 56).
   "Bed & Breakfast": {"Airport pickup": "id:XDw-MK_Kp6Q", "Twin room": "id:vFXMsnuOMTg", "Double room": "id:nVDaaKMtiMo"},
   "Beekeeping": {"White honey": "id:ZlIbeZy7ml4"},
-  "Beverage Distributor": {"Bottled water (pack of 12)": "id:rJxh46Mf5ZQ", "Juice (case of 12)": "id:hom5fPULf4I", "Soft drinks (crate of 24)": "id:8tyKRb0B3iA"},
+  # "Beverage Distributor" / "Soft drinks (crate of 24)" was "8tyKRb0B3iA", empty stacked crates, shared with Wholesale Supplier: now a row of unlabelled soda bottles in different colours (batch 78).
+  "Beverage Distributor": {"Bottled water (pack of 12)": "id:rJxh46Mf5ZQ", "Juice (case of 12)": "id:hom5fPULf4I", "Soft drinks (crate of 24)": "id:JVSHDB5p4gE"},
   "Bike Tour": {"City bike tour": "id:hfhra5dsnXg"},
   "Bird Watching": {"Endemics trip": "id:_60HCmp1nOA"},
   # "Body Sculpting" / "Follow-up visit" was the same photo as four other clinics' "Follow-up visit": now a clinician measuring a waist (batch 37).
@@ -149,7 +150,8 @@ A = {
   "Cleaning Supplies": {"Laundry soap 3 kg": "id:PWkf_HNas_k"},
   "Coffee Shop": {"Chechebsa": "id:wUi30yTt89g"},
   "Concrete Cutting": {"Floor sawing": "id:ZYXXtS8_xXQ"},
-  "Container Sales": {"Fitting": "id:CxSuOhNF_q0"},
+  # "Container Sales" / "Container delivery" was "8wzA6oI5EbU", two decorated trucks with no container, shared with Port Handling: now a truck carrying one plain, unmarked container over a bridge (batch 78).
+  "Container Sales": {"Fitting": "id:CxSuOhNF_q0", "Container delivery": "id:AzapXpDh2no"},
   # "Cosmetics Store" / "Make-up session" was the same photo as Makeup Agency's hero: now make-up brushes on a dark surface (batch 34).
   "Cosmetics Store": {"Matte lipstick": "id:NnsqpLjiA94", "Make-up session": "id:W69XtU15eRM"},
   "Courier Franchise": {"International documents": "id:GQXtl7L4Ldc"},
