@@ -264,7 +264,8 @@ A = {
   # "Spa & Wellness" / "Relaxation massage" was the same photo as Massage Therapy's hero: now hot stones placed on a back, no face (batch 31).
   "Spa & Wellness": {"Couple package": "id:lyicBM-7zFA", "Relaxation massage": "id:SMwCQZWayj0"},
   # "Speech Therapy" / "Therapy session" was the same photo as Educational Toys's hero: now wooden alphabet letters (batch 35).
-  "Speech Therapy": {"Parent guidance session": "id:EwmBLsCDIgo", "Therapy session": "id:azA1hLbjBBo"},
+  # "Speech Therapy" / "Speech assessment" was a blank notebook on a desk ("WDg7DlQmfhg"): now a hand filling in a form on a clipboard in a bright room (batch 80).
+  "Speech Therapy": {"Parent guidance session": "id:EwmBLsCDIgo", "Therapy session": "id:azA1hLbjBBo", "Speech assessment": "id:_9Cdw2Q6ZiI"},
   "Spice Farm": {"Korarima (Ethiopian cardamom)": "id:TRj2G4-yBy4"},
   "Spice Shop": {"Mitmita (250 g)": "id:Nzxqc-Vb6zw", "Shiro powder (1 kg)": "id:3o3pZBSn-IU"},
   # Sports Academy "Taekwondo" moved to a Flickr photo in batch 16 (picks_commons.py); record kept in added_photos.json.
@@ -377,6 +378,8 @@ H = {
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
 # batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
 B = {
+  # Was "kubiNW8MceM", a desk with a laptop: now two children, faces hidden, pointing at pictures in a storybook (batch 80).
+  "Speech Therapy": "id:zRwXf6PizEo",
   # Was "inoZpsBQRqk", a photo credited to the studio account "Sincerely Media": now a clinician fitting a wrist splint on a patient's forearm (batch 76).
   "Occupational Therapy": "id:CfdzNybONzc",
   # Was "p33-JPlv55g", a photo credited to the studio account "Bermix Studio": now community health workers taking blood pressure readings at an outdoor table (batch 67).
