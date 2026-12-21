@@ -2,10 +2,19 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "License Assistance" / "Licence renewal help" was "dww9tgI7x4Y", envelopes and a wax stamp: now hands writing on a form (batch 84).
+  "License Assistance": {"Licence renewal help": "id:oCDvUGPSy94"},
+  # "Business Registration" / "Licence renewal" was "JYVLuyGyxlQ", a craft table: now hands filling in an official form (batch 84).
+  "Business Registration": {"Licence renewal": "id:KgLkBRGyDLM"},
+  # "Quantity Surveyor" / "Payment certificate review" was "_1QHMYHNeN0", an almost black photo: now hands working with a calculator at a desk (batch 84).
+  "Quantity Surveyor": {"Payment certificate review": "id:JhevWHCbVyw"},
+  # "Refrigerated Transport" / "Cold truck hire" was "5r_SeThjZ54", a vehicle door too close to recognise: now a plain white van in front of snowy mountains (batch 84).
+  "Refrigerated Transport": {"Cold truck hire": "id:Dp7d8vPhiM0"},
   # "Office Supplies" / "A4 paper, box of 5 reams" was "X0G0MqtecWI", a blurred file tray: now tall stacks of paper on pallets (batch 83).
   "Office Supplies": {"A4 paper, box of 5 reams": "id:12f58hsO1Gk"},
   # "Generator Supply" / "Emergency generator repair" was "bt7yXL17BGQ", an unclear dark photo: now hands repairing an electric machine with a spanner (batch 83).
-  "Generator Supply": {"Emergency generator repair": "id:W_V16LUnHYo"},
+  # "Generator Supply" / "Generator service" was "wUn5gdqhLNU", a dark, unclear photo: now the engine side of a large blue machine (batch 84).
+  "Generator Supply": {"Emergency generator repair": "id:W_V16LUnHYo", "Generator service": "id:69eRcyL73Uk"},
   # "Soil Testing" / "Water test for irrigation" was "MPBZVmzzMho", drops on a wire: now a person in a lab coat pouring a water sample (batch 83).
   "Soil Testing": {"Water test for irrigation": "id:9WjYv5DjE6g"},
   # "Solar Energy" / "Solar water heater" was "omfN1pW-n2Y", ordinary solar panels: now a rooftop solar water heater with its tank (batch 83).
@@ -156,7 +165,8 @@ A = {
   # "Call Center" / "After-hours answering" was "EH9f0TI5wco", an almost black photo: now a lit desk at night with a laptop and headphones (batch 83).
   "Call Center": {"Outbound calls": "id:_aXa21cf7rY", "After-hours answering": "id:0YlLwC51hjo"},
   # "Camera Rental" / "Camera body" was "v-s6EEMSzYc", an almost black photo: now a camera body on a white background (batch 83).
-  "Camera Rental": {"Video light kit": "id:S6OSYUlvJxo", "Wedding shoot kit": "id:8q_3BQW4RXo", "Camera body": "id:siz7hRFRatE"},
+  # "Camera Rental" / "Camera body" was "siz7hRFRatE", a camera mostly in silhouette: now a camera seen from the side on white (batch 84).
+  "Camera Rental": {"Video light kit": "id:S6OSYUlvJxo", "Wedding shoot kit": "id:8q_3BQW4RXo", "Camera body": "id:3QbOHeqZnE4"},
   "Campground": {"Campfire and dinner": "id:TRys9NU8GiQ"},
   "Car Care Products": {"Car shampoo 1 L": "id:MwPldYB0izw", "Wash kit": "id:K5y-NA_5U1I", "Fitting or installation": "id:3G7GwAbPRE0"},
   "Chemical Supplies": {"Delivery to your site": "id:1Eaf9pTJP_0", "Safety data sheets": "id:vT7r4YYbX0w", "Water treatment chemicals": "id:wzcyEpk2eWw"},
@@ -235,7 +245,8 @@ A = {
   # "Occupational Therapy" / "Therapy session" was a photo credited to the brand account "Sincerely Media": now a wooden lacing board threaded with coloured cords (batch 59).
   # "Occupational Therapy" / "Assessment" was a photo credited to the studio account "Sincerely Media": now a hand squeezing a grip trainer, as in a grip-strength test (batch 74).
   "Occupational Therapy": {"Home or school visit": "id:Cl2DhalcsO0", "Therapy session": "id:XXO80UT3yfc", "Assessment": "id:BxIeWbR8oLE"},
-  "Oil Distributor": {"Cooking oil (20 L)": "id:Ow9n0Nlv7EM"},
+  # "Oil Distributor" / "Cooking oil (5 L)" was "XV1CK2z5VYg", a red liquid: now cooking oil poured from a large bottle into a pan (batch 84).
+  "Oil Distributor": {"Cooking oil (20 L)": "id:Ow9n0Nlv7EM", "Cooking oil (5 L)": "id:q7A80rzvIOQ"},
   "Oilseed Farming": {"Sesame for local buyers": "id:HlDtashlk_k"},
   # "Oncology Center" / "Follow-up visit" was the same photo as four other clinics' "Follow-up visit": now a patient's hand with an IV line (batch 37).
   "Oncology Center": {"Follow-up visit": "id:UF-wfL1A2x8"},
@@ -246,7 +257,8 @@ A = {
   "Pediatric Clinic": {"Growth check-up": "id:oXosnj63Tqs", "Vaccination visit": "id:4-mGRdpO6Ac"},
   "Perfume Shop": {"Gift set": "id:oE99v6kcxV4"},
   # "Permanent Makeup" / "Brow microblading" was "CqEGy4zAmbI", lash extensions, the wrong service: now a close-up of a full, defined eyebrow (batch 83).
-  "Permanent Makeup": {"Consultation and patch test": "id:TxBQ7yLj6JU", "Touch-up visit": "id:_wK8VnF5yao", "Brow microblading": "id:JQudvIiyLEQ"},
+  # "Permanent Makeup" / "Brow microblading" was "JQudvIiyLEQ", an untreated brow with a red eye: now a neatly shaped, full eyebrow in close-up (batch 84).
+  "Permanent Makeup": {"Consultation and patch test": "id:TxBQ7yLj6JU", "Touch-up visit": "id:_wK8VnF5yao", "Brow microblading": "id:1E8IcsKadiY"},
   "Pet Shop": {"Cat litter 5 L": "id:jsOntXL3T1A", "Dog food 10 kg": "id:xWKBOhVXBQ4", "Nail clipping": "id:phj49538YNY"},
   "Photo Tour": {"Market photo tour": "id:-ts92kxGCLk"},
   # "Physiotherapy" / "First assessment" was a photo credited to the brand account "Sincerely Media": now a therapist stretching a client's raised leg, face not shown (batch 59).
@@ -311,7 +323,8 @@ A = {
   # "Truck Stop" / "Diesel" was the same photo as Gas Station's "Diesel": now a gloved hand lifting a diesel nozzle beside a truck wheel (batch 49).
   "Truck Stop": {"Meals for drivers": "id:YCIsQDGfd40", "Shower and rest room": "id:lJewNo29uf0", "Benzine": "id:f4UbPVbJcjw", "Diesel": "id:OkDuyuQAPv4"},
   # "Vehicle Import" / "Pre-purchase inspection" was the same photo as Auto Parts & Garage's "Car service": now a hand shining a small torch into an engine bay (batch 45).
-  "Vehicle Import": {"Import on order": "id:e_xq6P6NeHE", "Pre-purchase inspection": "id:ZFIgxM5BP5g"},
+  # "Vehicle Import" / "Pre-purchase inspection" was "ZFIgxM5BP5g", a dark, unclear photo: now a mechanic's hands under the hood of a red car (batch 84).
+  "Vehicle Import": {"Import on order": "id:e_xq6P6NeHE", "Pre-purchase inspection": "id:c2ZR3x1Zwwg"},
   "Vehicle Leasing": {"Pick-up lease": "id:YhsS8zptm2o"},
   "Vet Pharmacy": {"Dewormer": "id:Ci1nQNQDfmA", "Wound spray": "id:mPkTQZq9Ork"},
   # "Veterinary Clinic" / "Farm visit" was the same photo as Veterinary Services' "Emergency farm visit": now a man kneeling beside a tethered cow on a farm (batch 50).
