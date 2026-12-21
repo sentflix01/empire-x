@@ -606,6 +606,174 @@ try {
     await visit.context().close();
   });
 
+  // ── 4 (v2, 21 Dec 2026) · The café's menu website, made on the Live preview ──
+  await step('o2-cafe', d.abebe, async (page, S) => {
+    // His profile shows both businesses; the café is chosen. Build its website.
+    await page.goto(`${WEB}/profile?view=business`, { waitUntil: 'networkidle' });
+    await settle(page, 1500);
+    const chip = visible(page.getByRole('button', { name: /Abebe Café/ }).or(page.getByRole('link', { name: /Abebe Café/ })));
+    await chip.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 260));
+    await cap.snap(page, S, 'a', { wait: 400 });
+    await cap.tap(page, S, 'chip', chip, { scroll: false });
+    await settle(page, 1500);
+    const build = visible(page.getByRole('link', { name: /Showroom Studio|Build/ }).or(page.getByRole('button', { name: /Showroom Studio|Build/ })));
+    await build.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 380));
+    await cap.snap(page, S, 'b', { wait: 400 });
+    await cap.tap(page, S, 'build', build, { scroll: false });
+    await page.waitForURL(/\/showroom\/create/, { timeout: 30000 });
+    await settle(page, 2000);
+    await cap.snap(page, S, 'c');
+    await cap.tap(page, S, 'cat', visible(page.getByRole('button', { name: /^Food & Beverage/ })), { scroll: false });
+    await settle(page, 2000);
+    await cap.snap(page, S, 'd');
+    // A ready-made café page: the Coffee Shop template.
+    // (Match the card by its title: other cards mention "Coffee Shop" in their contact strip.)
+    const tile = page.getByTestId('template-tile').filter({ has: page.getByRole('button', { name: /^Coffee Shop/ }) }).first();
+    await tile.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await page.evaluate(() => window.scrollBy(0, -60));
+    await page.waitForTimeout(800);
+    await cap.snap(page, S, 'e0', { wait: 400 });
+    await cap.tap(page, S, 'tpl', visible(page.getByRole('button', { name: /^Coffee Shop/ })), { scroll: false });
+    await settle(page, 2000);
+    const go = visible(page.getByRole('button', { name: /^Customize/ }));
+    await go.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 120));
+    await cap.snap(page, S, 'e', { wait: 600 });
+    await cap.tap(page, S, 'go', go, { scroll: false });
+    await visible(page.getByRole('button', { name: 'Publish' })).waitFor({ timeout: 30000 });
+    await settle(page, 2500);
+    await tab(page, 'Preview').click().catch(() => {});
+    await settle(page, 1200);
+    await toTop(page);
+    await cap.snap(page, S, 'f', { wait: 600 });
+    // The name and the line under it: tap the words, type.
+    const hero = await choose(page, S, 'hero', 'hero', 40);
+    await typeOver(page, S, 'name', visible(hero.locator('[data-inline-field=title]')), ['Abebe', ' Café']);
+    await typeOver(page, S, 'line', visible(hero.locator('[data-inline-field=subtitle]')), ['Macchiato, tea', ' and fresh sambusa']);
+    await cap.snap(page, S, 'g', { wait: 500 });
+    // The menu: a new price, a dish renamed, one more dish.
+    const menu = await choose(page, S, 'menu', 'menu', 20);
+    await cap.snap(page, S, 'h', { wait: 400 });
+    console.log('  menu buttons:', (await page.locator('[data-preview-section=menu]').first().getByRole('button').evaluateAll((e) => e.map((x) => x.getAttribute('aria-label') || x.textContent.trim().slice(0, 25)))).join(' | '));
+    await typeOver(page, S, 'price1', visible(menu.locator('[data-inline-field="dishes.0.price"]')), ['60', ' ETB']);
+    // (A chosen dish shows its tools over its price, so the price is typed first and
+    // the choice is closed between the two.)
+    let u = 0;
+    const unselect = async () => { await page.keyboard.press('Escape'); await choose(page, S, `menuAgain${u++}`, 'menu', 20); };
+    await unselect();
+    await typeOver(page, S, 'price5', visible(menu.locator('[data-inline-field="dishes.4.price"]')), ['50', ' ETB']);
+    await unselect();
+    await typeOver(page, S, 'dish5', visible(menu.locator('[data-inline-field="dishes.4.name"]')), ['Sambusa']);
+    await unselect();
+    await cap.snap(page, S, 'i', { wait: 500 });
+    // One more dish: Add dish, then its name and price.
+    const add = visible(page.getByRole('button', { name: 'Add dish', exact: true }));
+    await add.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await cap.snap(page, S, 'j0', { wait: 300 });
+    await cap.tap(page, S, 'addDish', add, { scroll: false });
+    await page.waitForTimeout(1000);
+    await cap.snap(page, S, 'j1', { wait: 400 });
+    // The new dish's short form: its group, name and price.
+    const nm = page.locator('[id^="dishes-"][id$="-name"]').last();
+    await nm.waitFor({ timeout: 10000 });
+    await page.locator('[id^="dishes-"][id$="-category"]').last().fill('Coffee');
+    await cap.mark(page, S, 'newName', nm, { scroll: false });
+    await nm.pressSequentially('Spiced tea', { delay: 40 });
+    await page.locator('[id^="dishes-"][id$="-price"]').last().fill('40 ETB');
+    await cap.snap(page, S, 'j2', { wait: 500 });
+    await cap.tap(page, S, 'back', tab(page, 'Preview'), { scroll: false });
+    await page.waitForTimeout(900);
+    const tea = visible(menu.getByText('Spiced tea', { exact: true }));
+    await tea.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await cap.snap(page, S, 'j', { wait: 600 });
+    // His own photos: the template's are samples, and Publish refuses them.
+    for (const [k, label, img] of [['p1', 'Macchiato', 'macchiato'], ['p2', 'Cappuccino', 'coffee'], ['p3', 'Black coffee', 'coffeebeans'],
+      ['p4', 'Chechebsa', 'breakfast'], ['p5', 'Sambusa', 'bread']]) {
+      await photo(page, S, k, label, img);
+    }
+    await choose(page, S, 'hero2', 'hero', 20);
+    await photo(page, S, 'p6', 'Background photo', 'cafe');
+    // The gallery, "Our food": his own photos in place of the samples.
+    await choose(page, S, 'gallery', 'gallery', 20);
+    await cap.snap(page, S, 'k0', { wait: 400 });
+    const gLabels = await page.locator('[data-preview-section=gallery]').first().getByRole('button', { name: /^Change photo: / })
+      .evaluateAll((e) => e.map((x) => x.getAttribute('aria-label').replace(/^Change photo: /, '')));
+    console.log('  gallery photos:', gLabels.join(' | '));
+    const pics = ['macchiato', 'coffee', 'bread', 'breakfast', 'cafe', 'coffeebeans', 'cake'];
+    for (const [k, label] of gLabels.entries()) await photo(page, S, `g${k + 1}`, label, pics[k % pics.length]);
+    await page.locator('[data-preview-section=gallery]').first().evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await page.evaluate(() => window.scrollBy(0, -120));
+    await cap.snap(page, S, 'k', { wait: 700 });
+    // Opening hours: one tap fills in the usual hours.
+    await choose(page, S, 'hours', 'hours', 20);
+    await cap.snap(page, S, 'h20', { wait: 400 });
+    const hLabel = (await page.locator('[data-preview-section=hours] [data-preview-toolbar]').first().getAttribute('aria-label')).replace(/ section tools$/, '');
+    await cap.tap(page, S, 'hEdit', visible(page.getByRole('button', { name: `Edit ${hLabel}`, exact: true })), { scroll: false });
+    const usual = visible(page.getByRole('button', { name: /Use these hours/ }));
+    await usual.waitFor({ timeout: 10000 });
+    await usual.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await cap.snap(page, S, 'h21', { wait: 400 });
+    await cap.tap(page, S, 'usual', usual, { scroll: false });
+    await page.waitForTimeout(900);
+    await cap.snap(page, S, 'h22', { wait: 400 });
+    await cap.tap(page, S, 'hBack', tab(page, 'Preview'), { scroll: false });
+    await page.waitForTimeout(900);
+    await closeToasts(page);
+    await page.locator('[data-preview-section=hours]').first().evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await cap.snap(page, S, 'h2', { wait: 500 });
+    // The café's own address, phone, email and WhatsApp.
+    const contact = await choose(page, S, 'contact', 'contact', 60);
+    await cap.snap(page, S, 'l0', { wait: 400 });
+    for (const [key, base, parts] of [
+      ['location', 'loc', ['Bole,', ' Addis Ababa']],
+      ['phone', 'tel', ['+251 911', ' 223 355']],
+      ['email', 'mail', ['abebe.cafe', '@example.com']],
+      ['whatsapp', 'wa', ['+251 911 223 355']],
+    ]) {
+      const el = contact.locator(`[data-inline-detail=${key}]`).or(contact.locator(`[data-inline-field=${key}]`)).or(contact.locator(`[data-add-word=${key}]`));
+      if (await el.count()) await typeOver(page, S, base, visible(el), parts);
+      else console.log('  no contact field', key);
+    }
+    await cap.snap(page, S, 'l', { wait: 600 });
+    // Like every website part above the free plan, the café needs a plan to publish; the
+    // demo gives it Premium, as the seed does for the other demo shops (DECISIONS 2026-12-14).
+    await d.pool.query(
+      `INSERT INTO business_subscriptions (business_id,tier,status,current_period_start,current_period_end)
+       SELECT id,'premium','active',NOW(),NOW()+INTERVAL '30 days' FROM businesses b
+       WHERE owner_id = $1 AND business_name = 'Abebe Café' AND NOT EXISTS (SELECT 1 FROM business_subscriptions s WHERE s.business_id = b.id)`, [d.abebe.id]);
+    // Publish: two businesses, so the Studio asks which one this website is for.
+    await toTop(page);
+    await closeToasts(page);
+    await cap.snap(page, S, 'm', { wait: 400 });
+    await cap.tap(page, S, 'publish', btn(page, 'Publish'), { scroll: false });
+    const which = page.getByRole('dialog').filter({ hasText: /Which business|Choose which Business/i });
+    if (await which.waitFor({ timeout: 6000 }).then(() => true, () => false)) {
+      await cap.snap(page, S, 'n0', { wait: 400 });
+      await cap.tap(page, S, 'which', visible(which.getByText('Abebe Café')), { scroll: false });
+      await page.waitForTimeout(500);
+      await cap.tap(page, S, 'whichOk', visible(which.getByRole('button', { name: /Publish|Continue|Use/ })), { scroll: false });
+    }
+    if (!(await checklist(page, S, 'n'))) {
+      const said = (await page.locator('[data-sonner-toast], [role=alert]').allInnerTexts()).join(' | ');
+      if (said) throw new Error(`Publish refused: ${said.slice(0, 300)}`);
+    }
+    await page.waitForURL(/\/showrooms\//, { timeout: 40000 });
+    await cap.snap(page, S, 'o', { wait: 300 });
+    // What a visitor sees.
+    const live = await liveOf(d.abebe, 'Abebe Café');
+    const visit = await cap.page(d.hanna);
+    await visit.goto(`${WEB}/showroom/${live.slug}`, { waitUntil: 'networkidle' });
+    await settle(visit, 1500);
+    await cap.snap(visit, S, 'x');
+    const vm = visit.locator('text=Menu').first();
+    await vm.evaluate((el) => el.scrollIntoView({ block: 'start' })).catch(() => {});
+    await visit.evaluate(() => window.scrollBy(0, -80));
+    await cap.snap(visit, S, 'y', { wait: 800 });
+    for (let i = 0; i < 6; i++) { await smoothScroll(visit, 600, 250); await settle(visit, 300); }
+    await visit.evaluate(() => window.scrollTo(0, 0));
+    await cap.snap(visit, S, 'site', { full: true, wait: 1200 });
+    await visit.context().close();
+  });
+
   // ── 5 · Switch between the two; both in the Business feed ──
   await step('o-switch', d.abebe, async (page, S) => {
     await page.goto(`${WEB}/profile?view=business`, { waitUntil: 'networkidle' });

@@ -27,7 +27,7 @@ const S = window.OWNER_SHOTS;
 // Steps 1-4 are the v2 builder shots (the Live preview); later shots keep their pictures, renumbered.
 const at = (shot, step) => ({ ...shot, step });
 window.ENGINE.run([S.hook(), S.pick(), S.onPage(), S.trim(), S.addPart(), S.details(), S.removePart(), S.publish2(), S.visitors2(),
-  S.change2(), S.arrange2(), S.changed2(), at(S.second(), 5), at(S.menu(), 5), at(S.cafeLive(), 5), at(S.switcher(), 5), at(S.order(), 6), at(S.sell(), 6), S.finale(), S.endCard()],
+  S.change2(), S.arrange2(), S.changed2(), at(S.second(), 5), S.cafeTpl(), S.cafeMenu(), S.cafePhotos(), S.cafeLive2(), at(S.switcher(), 5), at(S.order(), 6), at(S.sell(), 6), S.finale(), S.endCard()],
   { titleCards: true, captions: 'full', cap: { size: 21, line: 26 }, cta: { at: 0.65, len: 4 } });
 </script>
 </body>
