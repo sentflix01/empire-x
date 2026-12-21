@@ -18,7 +18,7 @@ import { APPEAL_WINDOW_DAYS, STATEMENT_MAX, STATEMENT_MIN, type MyDecision } fro
 
 // Keys the translations cover; anything else the server sends is shown as it is.
 const ACTIONS = new Set(['remove_content', 'warn', 'ban']);
-const TARGETS = new Set(['post', 'product', 'comment', 'message', 'business_review', 'showroom', 'user']);
+const TARGETS = new Set(['post', 'product', 'comment', 'message', 'business_review', 'showroom', 'story', 'user']);
 const STATUSES = new Set(['pending', 'upheld', 'reversed']);
 
 const day = (iso: string) => format(new Date(iso), 'd MMM yyyy');

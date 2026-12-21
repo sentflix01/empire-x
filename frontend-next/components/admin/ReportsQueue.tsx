@@ -24,6 +24,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { CHILD_SAFETY_REASONS, REMOVABLE_TARGETS, actOnReport, type ModerationAction, type ModerationReport } from '@/lib/api/moderation';
 import { confirmAction } from '@/lib/confirmAction';
 import { tx } from '@/lib/tx';
+import { resolveMediaUrl } from '@/lib/media';
 
 const REASON_LABELS: Record<string, string> = {
   child_safety: 'Child safety', underage: 'May be under 18', self_harm: 'Suicide or self-harm',
@@ -32,7 +33,7 @@ const REASON_LABELS: Record<string, string> = {
   inappropriate: 'Inappropriate', auto_flagged: 'Flagged automatically', spam: 'Spam', other: 'Something else',
 };
 const TARGET_LABELS: Record<string, string> = {
-  post: 'Post', product: 'Listing', comment: 'Comment', message: 'Message', business_review: 'Business review', showroom: 'Website', user: 'Account',
+  post: 'Post', product: 'Listing', comment: 'Comment', message: 'Message', business_review: 'Business review', showroom: 'Website', story: 'Story', user: 'Account',
 };
 const RESTORED = 'Content restored';
 const ACTION_DONE: Record<ModerationAction, string> = {
@@ -47,6 +48,8 @@ function ReportCard({ report, onDone }: { report: ModerationReport; onDone: (id:
   const pending = Boolean(report.target_pending_review);
   const canRemove = REMOVABLE_TARGETS.includes(report.target_type) && !report.target_missing && (pending || !report.target_removed);
   const isSite = report.target_type === 'showroom';
+  // A story has no page of its own: open its photo or video.
+  const openLink = report.target_link ?? (report.target_type === 'story' ? resolveMediaUrl(report.target_media) : null);
   const reasonId = `report-reason-${report.id}`;
 
   const act = async (action: ModerationAction) => {
@@ -87,8 +90,8 @@ function ReportCard({ report, onDone }: { report: ModerationReport; onDone: (id:
         {report.target_missing ? <span className="text-muted-foreground">The reported content no longer exists.</span>
           : report.target_preview || <span className="text-muted-foreground">No text preview.</span>}
       </blockquote>
-      {report.target_link && (
-        <Link href={report.target_link} target="_blank" className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
+      {openLink && (
+        <Link href={openLink} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
           Open the reported {(TARGET_LABELS[report.target_type] ?? 'item').toLowerCase()} <ExternalLink className="w-3 h-3" aria-hidden />
         </Link>
       )}

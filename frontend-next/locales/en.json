@@ -1146,7 +1146,8 @@
     "repliesCount_one": "Replies ({{count}} reply)",
     "repliesCount_other": "Replies ({{count}} replies)",
     "replyPlaceholder": "Reply to story",
-    "sendReply": "Send story reply"
+    "sendReply": "Send story reply",
+    "report": "Report this story"
   },
   "admin": {
     "title": "Admin Panel",
@@ -1776,7 +1777,9 @@
     "details": "More details",
     "sending": "Sending…",
     "send": "Send report",
-    "guidelinesLink": "Read the Community Guidelines"
+    "guidelinesLink": "Read the Community Guidelines",
+    "titleStory": "Report story",
+    "buttonUser": "Report this person"
   },
   "editPost": {
     "chooseImage": "Choose an image file.",
@@ -6282,7 +6285,8 @@
       "message": "Content removed (message)",
       "business_review": "Content removed (review)",
       "showroom": "Content removed (website)",
-      "user": "Content removed (account)"
+      "user": "Content removed (account)",
+      "story": "Content removed (story)"
     },
     "status": {
       "pending": "Appeal sent: waiting for review",

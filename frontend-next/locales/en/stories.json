@@ -23,5 +23,6 @@
   "repliesCount_one": "Replies ({{count}} reply)",
   "repliesCount_other": "Replies ({{count}} replies)",
   "replyPlaceholder": "Reply to story",
-  "sendReply": "Send story reply"
+  "sendReply": "Send story reply",
+  "report": "Report this story"
 }

@@ -3949,6 +3949,41 @@ items in the open list until confirmed.
   3. and 4. are additive.
 - **Owner steps:** run `migrate125` with the other pending migrations before the backend deploy.
 
+### 2026-12-21 — One moderation policy; stories can be reported; product documents match the product (audit Medium batch 29: NB-116, NB-120, NB-121, NB-133, NB-134, NB-135, NB-137, NB-138, NB-139)
+
+- **Status:** Proposed (owner to confirm). The appeal rules inside it are already Accepted (2026-12-09, "App batch" decision 3).
+- **Context:** four documents (and three more found now) described different suspensions, reply times and appeal
+  routes, and none matched the code. Stories were the only public content nobody could report, and a person's own
+  profile had no Report button. The roadmap planned lending, insurance and an own payment network, which contradict
+  the decision of 2026-10-16. Shipped features had no product requirements.
+- **Decision:**
+  1. `docs/trust-safety/MODERATION_POLICY.md` is the one enforcement policy and says only what the code does: remove,
+     warn, suspend without an end date, dismiss. No timed suspensions, shadow bans, single-feature blocks or strikes. The
+     other documents keep their text, marked outdated, and point to it.
+  2. One set of reply targets, stated as aims: child safety as soon as an admin sees the alert (15 minutes where
+     possible), other reports at least once a day, appeals within 14 days, emailed reports within 1 working day.
+  3. Stories are a report target with the same rules as posts: hidden at once for child safety, removable, appealable,
+     purged after 180 days. A reported or decided story outlives its 24 hours as evidence but is shown to nobody else, and
+     its owner cannot delete it meanwhile.
+  4. The Report button is on personal profiles and in the story viewer.
+  5. The roadmap is Now / Next / Later without dates. Lending, insurance, an own payment network, a money wallet, platform
+     checkout and escrow need a new owner decision before any design work.
+  6. PRD-007 to PRD-011 describe features already shipped; their success numbers are proposed.
+- **Sources:** the code; EU Digital Services Act Art. 16, 17 and 20 and the Santa Clara Principles as the benchmark
+  already used for notices, reasons and appeals (2026-12-09).
+- **Rejected:** building timed suspensions to match the old documents (more states to get wrong; an admin can lift a
+  suspension any time, and it can be added later); deleting the older policies (docs are kept); deleting a reported story
+  after 24 hours (the evidence would be gone before anyone looks); copying each story into the report instead of keeping
+  the row (a second copy of personal media).
+- **How to reverse:** the texts with `git show 29e90896:<path>`; the story target by removing `'story'` from
+  `REPORT_TARGET_TYPES` in `backend/lib/moderation.ts` (new reports stop, old decisions stay readable). Migration 127 can stay.
+- **For the owner:** confirm points 1, 2, 5 and the PRD success numbers. A lawyer reviews the policy before the
+  production clone launches. Known gaps: TD-037.
+- **Code/tests:** `backend/db/migrate127.js`, `backend/lib/{moderation,moderationRetention,appeals,accountData}.ts`,
+  `backend/routes/stories.ts`, `backend/db/cleanupStories.ts`, `frontend-next/views/{Stories,Profile}.tsx`,
+  `frontend-next/components/feed/{ReportButton,ReportDialog}.tsx`; `backend/test/db/auditMediumBatch29.db.test.js`,
+  `frontend-next/test/{reportButton,stories/storiesViewer.a11y,admin/reportsQueue}.test.tsx`.
+
 ### 2026-12-21 — Legal and privacy documents match the product; child details leave with the account (audit Medium batch 28: NB-124, NB-125, NB-126, NB-129, NB-131, NB-132, NB-186)
 
 - **Status:** Proposed (owner to confirm; a lawyer reviews all legal texts before the production clone launches).

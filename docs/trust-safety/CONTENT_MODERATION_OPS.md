@@ -1,20 +1,11 @@
 # Nodbusiness — Content Moderation Operations
 
-> Last reviewed: 2026-12-09 · Owner: Trust & Safety lead (the founder until one is hired)
+> Last reviewed: 2026-12-21 (§0 and the runbook; the rest is a target design) · Owner: Trust & Safety lead (the founder until one is hired)
 
-> **⚠ Unresolved policy conflict (flagged 2026-12-05, owner decision):** four documents
-> disagree on enforcement and appeals — `legal/CONTENT_POLICY.md` (7-day suspension; appeals by
-> email, answered in 7 business days), `trust-safety/CONTENT_POLICY.md` (24 h–30 d suspensions;
-> in-app appeal within 30 days; 48 h / 5-day SLAs), `trust-safety/CONTENT_MODERATION_OPS.md`
-> (appeal queue, 24 h / 72 h SLAs, second appeal) and `trust-safety/MODERATION_POLICY.md`
-> (different severity tiers; CSAM 15 min vs a 2 h SEV-1 queue elsewhere). **An appeal route now exists
-> (`backend/routes/appeals.ts`, migrate101, 2026-12-09)**. Of the automated detection these documents describe, only
-> an optional text classifier for posts and chat messages is built (Clef, §0); image
-> classifiers and hash matching are not. Until the owner picks one ladder and one SLA
-> set, the 15-minute CSAM response in `TRUST_SAFETY_FRAMEWORK.md` and manual review by admins
-> are the only commitments that match the product.
-
-> Last reviewed: 2026-12-09
+> **Outdated for enforcement and appeals (2026-12-21, audit NB-120).** The one policy is
+> [MODERATION_POLICY.md](MODERATION_POLICY.md): actions, reply targets and appeals. §0 of this page is the working procedure
+> and matches it. Everything from §1 on is a target design for a larger team, not what runs.
+> The earlier notes about the conflict between the four documents: `git show 29e90896:<this file>`.
 
 > **How Nodbusiness moderates user-generated content at scale — from automated detection through human review to policy enforcement.**
 > Moderation protects the community, satisfies legal obligations, and maintains advertiser/partner confidence.
@@ -46,12 +37,14 @@
 
 ## 0. What Runs Today (code, 2026-12-09)
 
+> Re-checked 2026-12-21: comments and edits are now checked too, and stories can be reported and removed.
+
 > Added 2026-12-09 to match the code. The rest of this document is the target
 > operating model. The reporting flow end to end, from the user's side, is in
 > [ABUSE_REPORTING.md §0](ABUSE_REPORTING.md#0-what-exists-today-read-first);
 > the decision record is in `project-brain/DECISIONS.md`.
 
-**Automated text check (Clef).** New posts (`POST /api/posts`, `backend/routes/posts.ts`)
+**Automated text check (Clef).** New and edited posts and comments (`backend/routes/posts.ts`)
 and chat messages (`backend/routes/messages.ts`) are classified before they are
 saved by `backend/lib/clef.ts`, which calls Cloudflare Workers AI
 (`@cf/cloudflare/clef-flash`) for a spam score, a policy category (harassment,
@@ -72,8 +65,8 @@ Limits to know when you work the queue:
   before you rely on it; whether it is on in production is the owner's
   setting. Cloudflare's free Workers AI allowance covers roughly 700 checks a
   day (per `lib/clef.ts`).
-- **Text only, posts and messages only.** Comments, listings, reviews,
-  profiles, images and files are not classified. The `urgent` score is
+- **Text only: posts, comments and messages.** Stories, listings, reviews,
+  profiles, websites, images and files are not classified. The `urgent` score is
   computed but not used: self-harm signals are not routed anywhere
   automatically.
 - **A block leaves no queue item.** Blocked text is never stored, so there is
@@ -91,10 +84,10 @@ a preview and a link. Acting on one is
 
 | Action | Applies to | Effect |
 |---|---|---|
-| `remove_content` | post, listing, comment, chat message, business review | **Soft removal**: `removed_at`, `removed_by`, `removal_reason` are set (a listing is also archived and cannot be relisted; a review is set to `hidden` and the business rating is recomputed; a chat message disappears for both people). Nothing is deleted until the purge (below), so the evidence stays. Accounts cannot be removed this way: warn or ban instead. On an item hidden pending a child-safety review the button reads **Confirm removal**. |
+| `remove_content` | post, listing, comment, story (since 2026-12-21), chat message, business review | **Soft removal**: `removed_at`, `removed_by`, `removal_reason` are set (a listing is also archived and cannot be relisted; a review is set to `hidden` and the business rating is recomputed; a chat message disappears for both people). Nothing is deleted until the purge (below), so the evidence stays. Accounts cannot be removed this way: warn or ban instead. On an item hidden pending a child-safety review the button reads **Confirm removal**. |
 | `remove_content` on a **website** (since 2026-12-18) | website | **Takedown**: the site leaves every public page and its address shows "This website is unavailable"; it is kept, cannot be edited, published or deleted, and can be appealed. The button reads **Take down website**. Admins can also take a site down or restore it without a report in **Admin → Websites** (reason required; the owner is told). A child-safety report on a website does not hide it by itself: decide it first. Taken-down websites are not purged automatically. |
 | `warn` | the owner of any target | In-app warning naming the reason. |
-| `ban` | the owner of any target (not an admin, not yourself) | Account suspended (`is_banned`, `ban_reason`); cached auth dropped, every session revoked and sockets disconnected at once. |
+| `ban` | the owner of any target (not an admin, not yourself) | Account suspended with no end date (`is_banned`, `ban_reason`); cached auth dropped, every session revoked and sockets disconnected at once. |
 | `dismiss` | any | No change to the target. On an item hidden pending a child-safety review the button reads **Restore**: the item is visible again and its evidence hold is released. |
 
 A reason is required for every action except `dismiss`. One transaction
@@ -116,11 +109,11 @@ CSAM and law-enforcement reports are made manually.
 
 Reasons `child_safety` ("Child sexual abuse or exploitation") and `underage`
 ("This person may be under 18") are on the report forms for posts, comments,
-people and chat messages (DECISIONS 2026-12-09, decision 2). When one arrives:
+stories, listings, websites, people and chat messages (DECISIONS 2026-12-09, decision 2). When one arrives:
 
 1. **Automatically, at once:** the item is hidden from everyone (posts,
-   listings, comments, chat messages, business reviews; an account cannot be
-   hidden), a 1-year evidence hold is placed (`evidence_holds`, with a
+   listings, comments, stories, chat messages, business reviews; an account or a
+   website is not hidden by a report), a 1-year evidence hold is placed (`evidence_holds`, with a
    snapshot of the item and of its owner's email and name), and every admin
    gets a Telegram message, or an email when they have not linked Telegram
    or Telegram fails. The alert says only "Urgent child-safety report", the
@@ -230,6 +223,8 @@ Link content:
 - Cleared: content published, may still be flagged by users later
 
 ### Layer 2 — User Reporting (asynchronous, within SLA)
+
+> Target design, not what runs. Today: [MODERATION_POLICY.md](MODERATION_POLICY.md).
 Any signed-in user can report a user, post, product, comment, message or business review.
 Today (§0) the API answers `201 { reported: true }` and stores no notification at
 submission; the reporter gets an in-app notification when the report is closed. The
@@ -263,6 +258,8 @@ Target — moderators review:
 ---
 
 ## 3. Moderation Decision Framework
+
+> Target design, not what runs. Today: [MODERATION_POLICY.md](MODERATION_POLICY.md).
 
 When reviewing a piece of content, the moderator answers:
 
@@ -346,6 +343,8 @@ Content moderators are exposed to harmful content. Required protections:
 ---
 
 ## 5. Content Appeals Process
+
+> Target design, not what runs. Today: [MODERATION_POLICY.md](MODERATION_POLICY.md).
 
 > **Built (2026-12-09, DECISIONS.md "App batch" decision 3; `backend/lib/appeals.ts`):**
 > each `moderation_decisions` row (remove content, warn, ban) can be appealed **once**

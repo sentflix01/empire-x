@@ -1183,6 +1183,11 @@ Reports a website (its id). Admin → Reports shows it as **Website** with a lin
 is the `remove_content` action. A child-safety reason holds the evidence and alerts admins but does not hide the site
 by itself.
 
+### POST /api/moderation/report with `target_type: "story"`
+Reports a story (its id), since 2026-12-21. Admin → Reports shows it as **Story** with its caption and a link to the photo
+or video. A child-safety reason hides it at once; `remove_content` hides it and keeps it as evidence. All target types:
+`user`, `post`, `product`, `comment`, `message`, `business_review`, `showroom`, `story`.
+
 ### GET /api/admin/showrooms?q=&filter=all|published|taken_down&limit=50&cursor=
 Admin only. Websites newest first, searched by title, address or owner email: `{ showrooms: [{ id, title, slug,
 category, status, created_at, view_count, removed_at, removal_reason, status_before_removal, owner_id, owner_email,
@@ -1827,6 +1832,10 @@ Audit 2026-12-18, Medium batch 7:
   reports uncaught errors and rejections only (not `console.error`), at most
   10 a page, already scrubbed.
 - **Stories** (NB-305): an expired story's photo or video is deleted with it.
+  A story that is reported, removed, under appeal or on hold, or that led to a
+  warning or suspension in the last 180 days, is kept but no longer listed
+  (NB-116). While it is kept, `DELETE /api/stories/:id` by its owner answers
+  `409` `UNDER_REVIEW`; a removed story answers `404` to everyone.
 - **Email** (NB-312): a Resend call is aborted after 10 s; SMTP uses one pooled
   transport with 10 s connect and 20 s socket timeouts.
 

@@ -1,5 +1,19 @@
 # Project Brain Changelog
 
+## 2026-12-21 — Stories can be reported; one moderation policy; an honest roadmap (audit Medium batch 29)
+
+- New: a Report button in the story viewer and on personal profiles. A removed story is hidden at once, can be appealed,
+  and is deleted after 180 days; a reported one is kept past its 24 hours as evidence. Needs `migrate127` (NB-116).
+- Fixed: on phones the story reply box ran off the screen and hid its Send button.
+- `docs/trust-safety/MODERATION_POLICY.md` is the one policy for actions, reply targets and appeals; the older
+  documents point to it (NB-120).
+- Block, mute, restrict, comment and message settings are explained for the team and for sellers (NB-121).
+- PRD-004 and PRD-005 say what shipped; PRD-007 to PRD-011 cover orders, ETB plans, closing a business, messages and
+  reviews (NB-133, NB-134).
+- The roadmap is Now / Next / Later. Lending, insurance and an own payment network are marked as conflicting with the
+  rule that Nodbusiness never holds customers' money (NB-135).
+- Seller handbook, partnership and strategy pages corrected (NB-137, NB-138, NB-139). Open: TD-037.
+
 ## 2026-12-21 — Legal and privacy documents match the product (audit Medium batch 28)
 
 - Fixed: deleting an account now removes a child's name, age and date of birth, and a gift recipient's name, from the

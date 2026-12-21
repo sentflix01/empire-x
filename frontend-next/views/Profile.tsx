@@ -28,6 +28,7 @@ import { DemoBadge } from "@/components/profile/DemoBadge";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { useProfileView } from '@/lib/ProfileViewContext';
 import PhotoViewer, { type ViewerPhoto } from '@/components/feed/PhotoViewer';
+import ReportButton from '@/components/feed/ReportButton';
 import PublicBusinessView from '@/components/profile/PublicBusinessView';
 import type { PublicBusinessProfile } from '@/lib/sharePreview';
 
@@ -309,6 +310,10 @@ function Profile({ publicBusiness = null }: { publicBusiness?: PublicBusinessPro
                     onClick={() => void chat.start({ userId: profile.user_id })}>
                     <MessageCircle className="w-3 h-3 mr-1" aria-hidden="true" /> Message
                   </Button>
+                )}
+                {/* The business view has its own Report button (BusinessProfile). */}
+                {!isOwner && view !== 'business' && (
+                  <ReportButton targetType="user" targetId={profile?.user_id} ownerId={profile?.user_id} iconOnly />
                 )}
                 {isOwner && (
                   <div className="flex gap-2 items-center">

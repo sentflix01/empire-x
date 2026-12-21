@@ -43,6 +43,17 @@ describe('ReportButton', () => {
     expect(report).toHaveBeenCalledWith('business_review', 'rev-1', 'scam', '');
   });
 
+  it('reports a person from their profile, and offers nothing on your own (NB-116)', async () => {
+    const { unmount } = render(<ReportButton targetType="user" targetId="viewer" ownerId="viewer" iconOnly />);
+    expect(screen.queryByRole('button')).toBeNull();
+    unmount();
+    render(<ReportButton targetType="user" targetId="person" ownerId="person" iconOnly />);
+    fireEvent.click(screen.getByRole('button', { name: 'Report this person' }));
+    expect(screen.getByText('Report person')).toBeTruthy();
+    await sendReport();
+    expect(report).toHaveBeenCalledWith('user', 'person', 'scam', '');
+  });
+
   it('reports a business through its owner, naming the business', async () => {
     render(<ReportButton targetType="user" targetId="owner" ownerId="owner" subject="business" context="Reported business: Shop (business b-1)" iconOnly />);
     fireEvent.click(screen.getByRole('button', { name: 'Report this business' }));

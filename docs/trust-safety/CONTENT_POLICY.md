@@ -1,29 +1,14 @@
 # Nodbusiness — Content Policy
 
-> **⚠ Unresolved policy conflict (flagged 2026-12-05, owner decision):** four documents
-> disagree on enforcement and appeals — `legal/CONTENT_POLICY.md` (7-day suspension; appeals by
-> email, answered in 7 business days), `trust-safety/CONTENT_POLICY.md` (24 h–30 d suspensions;
-> in-app appeal within 30 days; 48 h / 5-day SLAs), `trust-safety/CONTENT_MODERATION_OPS.md`
-> (appeal queue, 24 h / 72 h SLAs, second appeal) and `trust-safety/MODERATION_POLICY.md`
-> (different severity tiers; CSAM 15 min vs a 2 h SEV-1 queue elsewhere). **No appeal route
-> or table exists in the backend**, and the automated detection these documents describe
-> (ML classifiers, hash matching) is not built. Until the owner picks one ladder and one SLA
-> set, the 15-minute CSAM response in `TRUST_SAFETY_FRAMEWORK.md` and manual review by admins
-> are the only commitments that match the product.
-
-> **Proposed resolution (2026-12-09, owner to confirm):** the user-facing rules, enforcement and
-> appeal route are the [Community Guidelines](COMMUNITY_STANDARDS.md) §7–8, published in the app at
-> `/community-guidelines` and matching the code: an automatic check of post and message text,
-> human review of reports, and three actions (remove content, warn, suspend), each with a
-> notification giving the reason. Appeals are by email to nodbusinesses@gmail.com within 30 days,
-> with a 14-day reply target; there is no in-app appeal or second-appeal tier yet. Where this page
-> promises more (suspension lengths, 24–72 h SLAs, portals), treat it as the target design, not a
-> commitment to users. See `project-brain/DECISIONS.md`, 2026-12-09.
+> **Outdated for enforcement and appeals (2026-12-21, audit NB-120).** The one policy is
+> [MODERATION_POLICY.md](MODERATION_POLICY.md): actions, reply targets and appeals. The content rules below still explain
+> the rules; §7 and §8 are kept for history only.
+> The earlier notes about the conflict between the four documents: `git show 29e90896:<this file>`.
 
 > **Classification:** Confidential — Internal Use Only (Public Summary Published)
 > **Version:** 1.0
 > **Effective Date:** [Date]
-> **Last Updated:** 2026-12-09 — 2026-12-09: unregistered addresses removed (NB-119); proposed enforcement resolution added
+> **Last Updated:** 2026-12-21 (enforcement and appeals now point to the one policy, NB-120)
 
 ---
 
@@ -235,6 +220,8 @@ This Content Policy defines what content is allowed, restricted, or prohibited o
 
 ## 7. Enforcement Actions
 
+> **Outdated (2026-12-21):** not what the product does. See [MODERATION_POLICY.md](MODERATION_POLICY.md) §4 and §6.
+
 | Action | Trigger | Duration | Appeal |
 |--------|---------|----------|--------|
 | **Content Removal** | Policy violation | Permanent | Yes |
@@ -248,6 +235,8 @@ This Content Policy defines what content is allowed, restricted, or prohibited o
 ---
 
 ## 8. Appeals Process
+
+> **Outdated (2026-12-21):** not what the product does. See [MODERATION_POLICY.md](MODERATION_POLICY.md) §4 and §6.
 
 | Step | Timeline |
 |------|----------|

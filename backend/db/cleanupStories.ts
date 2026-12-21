@@ -5,7 +5,7 @@
  */
 import pool from './pool';
 import { deleteStoredFiles } from '../lib/storedFiles';
-import { heldSql } from '../lib/moderationRetention';
+import { storyKeptSql } from '../lib/moderationRetention';
 import { runExclusive } from '../lib/jobLease';
 import logger from '../lib/logger';
 
@@ -37,11 +37,11 @@ export async function deleteExpiredStories(): Promise<void> {
     // row was deleted, and the file stayed in public storage with nothing left
     // pointing at it, so not even account deletion could find it. Files are
     // deleted only when the ledger says the story's author uploaded them
-    // (lib/storedFiles.ts). Stories cannot be reported or held yet (the hold
-    // target types are in db/migrate116.js); the hold check keeps a story
-    // once they can be.
+    // (lib/storedFiles.ts). A story that was reported, removed, held or
+    // decided on stays (hidden from everyone) until moderators and any appeal
+    // are done with it (audit NB-116).
     const { rows: expired } = await pool.query<{ user_id: string; media_url: string | null }>(
-      `DELETE FROM stories s WHERE s.expires_at <= NOW() AND NOT ${heldSql('story', 's.id')}
+      `DELETE FROM stories s WHERE s.expires_at <= NOW() AND NOT ${storyKeptSql('s')}
        RETURNING s.user_id, s.media_url`,
     );
     if (expired.length > 0) {

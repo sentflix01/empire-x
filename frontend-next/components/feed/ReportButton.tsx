@@ -1,7 +1,7 @@
 'use client';
 /**
  * A "Report" button that opens ReportDialog (NB-059): products, business
- * reviews, business profiles and websites. Only signed-in people who do not
+ * reviews, people, business profiles and websites (stories: views/Stories.tsx). Only signed-in people who do not
  * own the item see it; reports need an account (the API requires sign-in).
  */
 import React, { useState } from 'react';
@@ -19,6 +19,7 @@ const LABELS: Partial<Record<ReportSubject, [string, string]>> = {
   business: ['report.buttonBusiness', 'Report this business'],
   site: ['report.buttonSite', 'Report this website'],
   showroom: ['report.buttonSite', 'Report this website'],
+  user: ['report.buttonUser', 'Report this person'],
 };
 
 export default function ReportButton({

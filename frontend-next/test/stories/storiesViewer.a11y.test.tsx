@@ -28,7 +28,8 @@ vi.mock('@/lib/api/entities', () => ({
     },
   },
 }));
-vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
+const { viewer } = vi.hoisted(() => ({ viewer: { id: 'u1' } }));
+vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ user: viewer }) }));
 
 vi.mock('react-i18next', async () => (await import('@/test/utils/i18nMock')).reactI18nextMock);
 
@@ -79,6 +80,24 @@ describe('story viewer', () => {
     fireEvent.pointerUp(next);
     fireEvent.click(next);
     expect(screen.getByText(/Story 1 of 2/)).toBeInTheDocument();
+  });
+
+  it('reports the story on screen: the viewer closes and one report dialog opens (NB-116)', async () => {
+    await openViewer();
+    fireEvent.click(screen.getByRole('button', { name: 'Report this story' }));
+    expect(screen.queryByRole('dialog', { name: "Abebe's story" })).toBeNull();
+    expect(screen.getByRole('dialog', { name: 'Report story' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: 'Spam' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Send report' }));
+    expect(post).toHaveBeenCalledWith('/api/moderation/report', { target_type: 'story', target_id: 's1', reason: 'spam', details: undefined });
+  });
+
+  it('offers no report on your own story', async () => {
+    viewer.id = 'u2';
+    try {
+      await openViewer();
+      expect(screen.queryByRole('button', { name: 'Report this story' })).toBeNull();
+    } finally { viewer.id = 'u1'; }
   });
 
   it('moves with the arrow keys and closes with Escape, returning focus', async () => {

@@ -1,6 +1,6 @@
 # Nodbusiness — Trust & Safety Framework
 
-> Last reviewed: 2026-12-09 — 2026-12-09: today's in-app appeal route stated (NB-012)
+> Last updated: 2026-12-21 (§3.2 stories, §4 points to the one policy); 2026-12-09: today's in-app appeal route stated (NB-012)
 
 > **The platform-wide system for keeping Nodbusiness safe, fair, and trustworthy.**
 > Trust is Nodbusiness's most valuable product. Without it, the marketplace fails, the community disappears, and the platform dies. This framework is not optional — it is foundational.
@@ -120,7 +120,7 @@ Transaction signals:
 ```
 
 ### 3.2 User Reporting (Layer 2)
-Posts, comments, listings, chat messages, business reviews, websites and accounts have a report option
+Posts, comments, stories, listings, chat messages, business reviews, websites and accounts have a report option
 (`reports.target_type`; see `docs/trust-safety/ABUSE_REPORTING.md` for where each one is).
 
 ```text
@@ -159,6 +159,10 @@ Trained moderators review:
 ## 4. Enforcement Actions
 
 ### Action Ladder (Progressive)
+
+> **Outdated (2026-12-21, NB-120):** target ideas, not what the product does. The actions, reply targets and appeals that
+> exist are in [MODERATION_POLICY.md](MODERATION_POLICY.md).
+
 ```text
 Level 1 — Warning:
   Content removed. User receives in-app notification explaining the rule violated.

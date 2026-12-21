@@ -37,13 +37,13 @@ import { invalidateCache } from '../middleware/cache';
 
 type Queryable = Pick<PoolClient, 'query'>;
 
-export const REPORT_TARGET_TYPES = ['user', 'post', 'product', 'comment', 'message', 'business_review', 'showroom'] as const;
+export const REPORT_TARGET_TYPES = ['user', 'post', 'product', 'comment', 'message', 'business_review', 'showroom', 'story'] as const;
 export type ReportTargetType = typeof REPORT_TARGET_TYPES[number];
 export const REPORT_STATUSES = ['pending', 'reviewed', 'resolved', 'dismissed'] as const;
 export const MODERATION_ACTIONS = ['remove_content', 'warn', 'ban', 'dismiss'] as const;
 export type ModerationAction = typeof MODERATION_ACTIONS[number];
 /** Targets that can be hidden; accounts are handled with warn or ban. */
-export const REMOVABLE_TARGETS: ReadonlyArray<ReportTargetType> = ['post', 'product', 'comment', 'message', 'business_review', 'showroom'];
+export const REMOVABLE_TARGETS: ReadonlyArray<ReportTargetType> = ['post', 'product', 'comment', 'message', 'business_review', 'showroom', 'story'];
 
 /**
  * Reasons in queue order, most severe first. The values are the ones the
@@ -163,17 +163,18 @@ export async function listReports(status: string, limit: number, offset: number)
        FROM (
          SELECT r.*, ${SEVERITY_SQL} AS severity,
                 reporter.email AS reporter_email, resolver.email AS resolved_by_email,
-                COALESCE(tp.author_id, tpr.seller_id, tc.author_id, tm.sender_id, tbr.reviewer_id, tsr.owner_id, tu.id) AS target_owner_id,
+                COALESCE(tp.author_id, tpr.seller_id, tc.author_id, tm.sender_id, tbr.reviewer_id, tsr.owner_id, ts.user_id, tu.id) AS target_owner_id,
                 LEFT(COALESCE(tp.content, tpr.title, tc.content,
                        CASE WHEN tm.type = 'text' THEN tm.content WHEN tm.id IS NOT NULL THEN '[' || tm.type || ']' END,
-                       tbr.comment, tsr.title || COALESCE(' - ' || tsr.description, ''), tup.display_name), 280) AS target_preview,
-                COALESCE(tp.image_url, tpr.images, tsr.cover_image) AS target_media,
+                       tbr.comment, tsr.title || COALESCE(' - ' || tsr.description, ''),
+                       CASE WHEN ts.id IS NOT NULL THEN COALESCE(NULLIF(ts.caption, ''), '[story ' || ts.media_type || ']') END, tup.display_name), 280) AS target_preview,
+                COALESCE(tp.image_url, tpr.images, tsr.cover_image, ts.media_url) AS target_media, ts.media_type AS target_media_type,
                 (tp.removed_at IS NOT NULL OR tpr.removed_at IS NOT NULL OR tc.removed_at IS NOT NULL OR tm.removed_at IS NOT NULL OR COALESCE(tbr.status = 'hidden', FALSE)
-                  OR tsr.removed_at IS NOT NULL) AS target_removed,
-                COALESCE(tp.removal_reason, tpr.removal_reason, tc.removal_reason, tm.removal_reason) = '${PENDING_REVIEW}'
+                  OR tsr.removed_at IS NOT NULL OR ts.removed_at IS NOT NULL) AS target_removed,
+                COALESCE(tp.removal_reason, tpr.removal_reason, tc.removal_reason, tm.removal_reason, ts.removal_reason) = '${PENDING_REVIEW}'
                   OR (tbr.status = 'hidden' AND hold.auto_hidden IS TRUE) AS target_pending_review,
                 (hold.id IS NOT NULL) AS target_held, hold.hold_until AS target_held_until,
-                (tp.id IS NULL AND tpr.id IS NULL AND tc.id IS NULL AND tm.id IS NULL AND tbr.id IS NULL AND tsr.id IS NULL AND tu.id IS NULL) AS target_missing,
+                (tp.id IS NULL AND tpr.id IS NULL AND tc.id IS NULL AND tm.id IS NULL AND tbr.id IS NULL AND tsr.id IS NULL AND ts.id IS NULL AND tu.id IS NULL) AS target_missing,
                 tc.post_id AS target_post_id, tm.conversation_id AS target_conversation_id, tsr.slug AS target_slug
            FROM reports r
            LEFT JOIN users reporter ON reporter.id = r.reporter_id
@@ -184,6 +185,7 @@ export async function listReports(status: string, limit: number, offset: number)
            LEFT JOIN messages tm ON r.target_type = 'message' AND tm.id = r.target_id
            LEFT JOIN business_reviews tbr ON r.target_type = 'business_review' AND tbr.id = r.target_id
            LEFT JOIN showrooms tsr ON r.target_type = 'showroom' AND tsr.id = r.target_id
+           LEFT JOIN stories ts ON r.target_type = 'story' AND ts.id = r.target_id
            LEFT JOIN users tu ON r.target_type = 'user' AND tu.id = r.target_id
            LEFT JOIN user_profiles tup ON tup.user_id = tu.id
            LEFT JOIN evidence_holds hold ON hold.target_type = r.target_type AND hold.target_id = r.target_id
@@ -202,7 +204,8 @@ export async function listReports(status: string, limit: number, offset: number)
 
 // ── Content removal ──────────────────────────────────────────────────────────
 
-type SoftRemovable = 'post' | 'product' | 'comment' | 'message';
+type SoftRemovable = 'post' | 'product' | 'comment' | 'message' | 'story';
+const SOFT_TABLE: Record<SoftRemovable, string> = { post: 'posts', product: 'products', comment: 'comments', message: 'messages', story: 'stories' };
 const REMOVE_SQL: Record<SoftRemovable, { sql: string; owner: string }> = {
   post: {
     sql: `UPDATE posts SET removed_at = NOW(), removed_by = $2, removal_reason = $3, updated_at = NOW()
@@ -225,10 +228,15 @@ const REMOVE_SQL: Record<SoftRemovable, { sql: string; owner: string }> = {
            WHERE id = $1 RETURNING sender_id AS owner_id, conversation_id`,
     owner: 'sender_id',
   },
+  story: {
+    sql: `UPDATE stories SET removed_at = NOW(), removed_by = $2, removal_reason = $3
+           WHERE id = $1 RETURNING user_id AS owner_id`,
+    owner: 'user_id',
+  },
 };
 
 function isSoftRemovable(targetType: ReportTargetType): targetType is SoftRemovable {
-  return targetType === 'post' || targetType === 'product' || targetType === 'comment' || targetType === 'message';
+  return targetType in SOFT_TABLE;
 }
 
 async function recountBusinessReviews(db: Queryable, businessId: string): Promise<void> {
@@ -245,7 +253,7 @@ async function recountBusinessReviews(db: Queryable, businessId: string): Promis
 export interface RemovalResult { ownerId: string; conversationId?: string | null }
 
 /**
- * Hides a post, product, comment, chat message or business review.
+ * Hides a post, product, comment, chat message, story or business review.
  * Idempotent: removing removed content keeps the first removal. Content
  * hidden pending a child-safety review becomes a moderator's removal (who and
  * why are recorded; the time it was first hidden stays). Returns the owner,
@@ -270,14 +278,14 @@ export async function removeContent(
   }
   const { rows: [existing] } = await db.query(
     `SELECT ${REMOVE_SQL[targetType].owner} AS owner_id, removed_at, removed_by, removal_reason${targetType === 'message' ? ', conversation_id' : ''}
-       FROM ${targetType}s WHERE id = $1`,
+       FROM ${SOFT_TABLE[targetType]} WHERE id = $1`,
     [targetId],
   );
   if (!existing) return null;
   const conversationId = targetType === 'message' ? String(existing.conversation_id) : null;
   if (existing.removed_at) {
     if (existing.removed_by === null && existing.removal_reason === PENDING_REVIEW) {
-      await db.query(`UPDATE ${targetType}s SET removed_by = $2, removal_reason = $3 WHERE id = $1`, [targetId, actorId, reason]);
+      await db.query(`UPDATE ${SOFT_TABLE[targetType]} SET removed_by = $2, removal_reason = $3 WHERE id = $1`, [targetId, actorId, reason]);
     }
     return { ownerId: String(existing.owner_id), conversationId };
   }
@@ -342,7 +350,7 @@ export function siteListChanged(): void {
 export async function isPendingReview(db: Queryable, targetType: ReportTargetType, targetId: string): Promise<boolean> {
   if (isSoftRemovable(targetType)) {
     const { rows: [row] } = await db.query(
-      `SELECT 1 FROM ${targetType}s WHERE id = $1 AND removed_at IS NOT NULL AND removed_by IS NULL AND removal_reason = $2`,
+      `SELECT 1 FROM ${SOFT_TABLE[targetType]} WHERE id = $1 AND removed_at IS NOT NULL AND removed_by IS NULL AND removal_reason = $2`,
       [targetId, PENDING_REVIEW],
     );
     return Boolean(row);
@@ -375,7 +383,7 @@ async function hideForReview(db: Queryable, targetType: ReportTargetType, target
   }
   if (!isSoftRemovable(targetType)) return false;
   const { rows: [row] } = await db.query(
-    `UPDATE ${targetType}s SET removed_at = NOW(), removed_by = NULL, removal_reason = $2
+    `UPDATE ${SOFT_TABLE[targetType]} SET removed_at = NOW(), removed_by = NULL, removal_reason = $2
       WHERE id = $1 AND removed_at IS NULL
       RETURNING ${targetType === 'comment' ? 'post_id' : targetType === 'message' ? 'conversation_id' : 'id'} AS ref`,
     [targetId, PENDING_REVIEW],
@@ -399,7 +407,7 @@ async function restoreFromReview(db: Queryable, targetType: ReportTargetType, ta
   }
   if (!isSoftRemovable(targetType)) return false;
   const { rows: [row] } = await db.query(
-    `UPDATE ${targetType}s SET removed_at = NULL, removed_by = NULL, removal_reason = NULL
+    `UPDATE ${SOFT_TABLE[targetType]} SET removed_at = NULL, removed_by = NULL, removal_reason = NULL
       WHERE id = $1 AND removed_by IS NULL AND removal_reason = $2
       RETURNING ${targetType === 'comment' ? 'post_id' : targetType === 'message' ? 'conversation_id' : 'id'} AS ref`,
     [targetId, PENDING_REVIEW],
@@ -421,6 +429,7 @@ const SNAPSHOT_SQL: Record<ReportTargetType, string> = {
   message: `SELECT to_jsonb(t) - 'search_vector' AS row, t.sender_id AS owner_id FROM messages t WHERE t.id = $1`,
   business_review: 'SELECT to_jsonb(t) AS row, t.reviewer_id AS owner_id FROM business_reviews t WHERE t.id = $1',
   showroom: 'SELECT to_jsonb(t) AS row, t.owner_id AS owner_id FROM showrooms t WHERE t.id = $1',
+  story: 'SELECT to_jsonb(t) AS row, t.user_id AS owner_id FROM stories t WHERE t.id = $1',
   user: `SELECT jsonb_build_object('id', u.id, 'created_at', u.created_at, 'profile', to_jsonb(p)) AS row, u.id AS owner_id
            FROM users u LEFT JOIN user_profiles p ON p.user_id = u.id WHERE u.id = $1`,
 };
@@ -430,6 +439,7 @@ export function fileRefsOf(targetType: ReportTargetType, row: Record<string, unk
   const refs: unknown[] = [];
   if (targetType === 'post') refs.push(row.image_url);
   if (targetType === 'showroom') refs.push(row.cover_image, row.logo_url);
+  if (targetType === 'story') refs.push(row.media_url);
   if (targetType === 'message' && (row.type === 'image' || row.type === 'file')) refs.push(row.content);
   if (targetType === 'product' && typeof row.images === 'string') {
     try {
@@ -600,11 +610,12 @@ const OWNER_SQL: Record<ReportTargetType, string> = {
   message: 'SELECT sender_id AS owner_id FROM messages WHERE id = $1',
   business_review: 'SELECT reviewer_id AS owner_id FROM business_reviews WHERE id = $1',
   showroom: 'SELECT owner_id FROM showrooms WHERE id = $1',
+  story: 'SELECT user_id AS owner_id FROM stories WHERE id = $1',
   user: 'SELECT id AS owner_id FROM users WHERE id = $1',
 };
 
 const TARGET_LABEL: Record<ReportTargetType, string> = {
-  post: 'post', product: 'listing', comment: 'comment', message: 'message', business_review: 'review', showroom: 'website', user: 'account',
+  post: 'post', product: 'listing', comment: 'comment', message: 'message', business_review: 'review', showroom: 'website', story: 'story', user: 'account',
 };
 
 export interface ActionResult {

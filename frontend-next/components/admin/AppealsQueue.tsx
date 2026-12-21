@@ -21,7 +21,7 @@ import { tx } from '@/lib/tx';
 
 const ACTION_LABELS: Record<string, string> = { remove_content: 'Content removed', warn: 'Warning', ban: 'Account suspended' };
 const TARGET_LABELS: Record<string, string> = {
-  post: 'post', product: 'listing', comment: 'comment', message: 'message', business_review: 'review', showroom: 'website', user: 'account',
+  post: 'post', product: 'listing', comment: 'comment', message: 'message', business_review: 'review', showroom: 'website', story: 'story', user: 'account',
 };
 const FILTERS: Array<{ value: AppealStatus | 'all'; label: string }> = [
   { value: 'pending', label: 'Waiting' }, { value: 'upheld', label: 'Upheld' }, { value: 'reversed', label: 'Reversed' }, { value: 'all', label: 'All' },

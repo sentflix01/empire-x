@@ -892,14 +892,14 @@ The files are found by the generator (handlers that read `cursor` or `offset` fr
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/stories/` | ⚪ optional | routes/stories.ts:55 |
-| `GET` | `/api/stories/user/:userId` | ⚪ optional | routes/stories.ts:70 |
-| `POST` | `/api/stories/` | 🔒 auth | routes/stories.ts:85 |
-| `POST` | `/api/stories/:id/view` | 🔒 auth | routes/stories.ts:114 |
-| `POST` | `/api/stories/:id/reactions` | 🔒 auth | routes/stories.ts:123 |
-| `GET` | `/api/stories/:id/comments` | 🔒 auth | routes/stories.ts:139 |
-| `POST` | `/api/stories/:id/comments` | 🔒 auth | routes/stories.ts:147 |
-| `DELETE` | `/api/stories/:id` | 🔒 auth | routes/stories.ts:164 |
+| `GET` | `/api/stories/` | ⚪ optional | routes/stories.ts:57 |
+| `GET` | `/api/stories/user/:userId` | ⚪ optional | routes/stories.ts:72 |
+| `POST` | `/api/stories/` | 🔒 auth | routes/stories.ts:87 |
+| `POST` | `/api/stories/:id/view` | 🔒 auth | routes/stories.ts:116 |
+| `POST` | `/api/stories/:id/reactions` | 🔒 auth | routes/stories.ts:125 |
+| `GET` | `/api/stories/:id/comments` | 🔒 auth | routes/stories.ts:141 |
+| `POST` | `/api/stories/:id/comments` | 🔒 auth | routes/stories.ts:149 |
+| `DELETE` | `/api/stories/:id` | 🔒 auth | routes/stories.ts:166 |
 
 ## subscriptions — Business subscription lifecycle
 

@@ -74,8 +74,8 @@ platform becomes for every user.
 **All users (free):**
 - Social feed (posts, stories, likes, comments)
 - Direct messaging
-- Tasks & gigs board
-- Jobs, events, courses
+- ~~Tasks & gigs board~~ deferred (corrected 2026-12-21)
+- ~~Jobs, events, courses~~ deferred (corrected 2026-12-21)
 - Nearby map (find local businesses)
 - AI assistant
 

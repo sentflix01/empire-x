@@ -22,12 +22,13 @@ const TITLES: Record<ReportSubject, [string, string]> = {
   product: ['report.titleProduct', 'Report product'],
   business_review: ['report.titleReview', 'Report review'],
   showroom: ['report.titleSite', 'Report website'],
+  story: ['report.titleStory', 'Report story'],
   business: ['report.titleBusiness', 'Report business'],
   site: ['report.titleSite', 'Report website'],
 };
 
 /**
- * Report a post, comment, person, product, business review or website with a
+ * Report a post, story, comment, person, product, business review or website with a
  * plain reason; the team reviews it. A website is its own target ("showroom",
  * DECISIONS 2026-12-18). A business profile is still reported through its
  * owner's account (targetType "user") with `subject` and `context` saying

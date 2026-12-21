@@ -3,8 +3,8 @@
 > Everything a seller needs to know to succeed on Nodbusiness.
 > This handbook is the basis for seller onboarding emails, help articles, and workshop content.
 > Ethiopian context is included as a reference for the launch market — the guide applies globally.
-> Last reviewed: 2026-12-05. The project does not own nodbusiness.app yet; use the deployed frontend URL (https://nodbusiness.vercel.app).
-> Last updated: 2026-12-05 (Accepting Payment, Order Status Guide and Fees rewritten for the direct-payment model; other sections from August 2026)
+> The project does not own nodbusiness.app yet; use the deployed frontend URL (https://nodbusiness.vercel.app).
+> Last updated: 2026-12-21 (payment line in the welcome, "Staying Safe"). 2026-12-05 (Accepting Payment, Order Status Guide and Fees rewritten for the direct-payment model; other sections from August 2026)
 
 ---
 
@@ -26,7 +26,8 @@
 Nodbusiness is the global superapp for business. In 30 minutes, you can have:
 - A professional online store (Showroom) — visible globally
 - Products listed in the marketplace
-- A way to accept digital payment from customers anywhere in the world
+- A clear way to show buyers how to pay you directly: your bank or mobile-money details appear at checkout, and the
+  money goes straight to you, never through Nodbusiness
 - An order management system
 - A direct line of communication with your customers
 
@@ -234,6 +235,29 @@ Good reviews are your most powerful marketing tool.
 - Products requiring a license you don't hold
 
 For the full list: see `docs/legal/CONTENT_POLICY.md` and `docs/trust-safety/COMMUNITY_STANDARDS.md`
+
+---
+
+## Staying Safe
+
+You decide who can reach you. The other person gets no notification.
+
+| You want to… | Do this |
+|---|---|
+| Stop seeing someone's posts | ⋯ on their post → **Mute** |
+| Keep someone's comments on your posts out of sight | ⋯ on their comment → **Restrict**. Only you and they see them |
+| End all contact with someone | ⋯ on a post or comment, or the chat menu → **Block** |
+| Choose who can comment on a post | ⋯ on your post → **Who can comment** |
+| Choose who can start a chat with you | **Privacy & Security → Who can message me** |
+| Undo any of these | **Privacy & Security → Blocked, Muted & Restricted** |
+
+- A customer you do not follow appears under **Messages → Requests**. Check it often: new buyers land there.
+  If you set "Who can message me" to nobody, new customers cannot write to you.
+- **Report** what breaks the rules: posts, comments, stories, products, messages, reviews, websites and people all have
+  a Report button. We never tell the person who reported them.
+- If we remove something of yours, warn you or suspend you, you get the reason and can appeal once within 180 days:
+  **Privacy & Security → Account standing**.
+- Never share a sign-in code. Confirm a payment only after you see the money in your own account.
 
 ---
 

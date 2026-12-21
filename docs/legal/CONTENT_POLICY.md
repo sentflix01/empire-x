@@ -1,29 +1,13 @@
 # Nodbusiness — Content Policy
 
-> **⚠ Unresolved policy conflict (flagged 2026-12-05, owner decision):** four documents
-> disagree on enforcement and appeals — `legal/CONTENT_POLICY.md` (7-day suspension; appeals by
-> email, answered in 7 business days), `trust-safety/CONTENT_POLICY.md` (24 h–30 d suspensions;
-> in-app appeal within 30 days; 48 h / 5-day SLAs), `trust-safety/CONTENT_MODERATION_OPS.md`
-> (appeal queue, 24 h / 72 h SLAs, second appeal) and `trust-safety/MODERATION_POLICY.md`
-> (different severity tiers; CSAM 15 min vs a 2 h SEV-1 queue elsewhere). **An appeal route now exists
-> (`backend/routes/appeals.ts`, migrate101, 2026-12-09)**, and the automated detection these documents describe
-> (ML classifiers, hash matching) is not built. Until the owner picks one ladder and one SLA
-> set, the 15-minute CSAM response in `TRUST_SAFETY_FRAMEWORK.md` and manual review by admins
-> are the only commitments that match the product.
-
-> **Proposed resolution (2026-12-09, owner to confirm):** the user-facing rules, enforcement and
-> appeal route are the [Community Guidelines](../trust-safety/COMMUNITY_STANDARDS.md) §7–8, published in the app at
-> `/community-guidelines` and matching the code: an automatic check of post and message text,
-> human review of reports, and three actions (remove content, warn, suspend), each with a
-> notification giving the reason. Appeals (accepted 2026-12-09, DECISIONS.md "App batch" decision 3):
-> once per decision within 180 days, in the app (Account standing) or signed out at `/appeal` with an
-> emailed code, reviewed by a different admin where one exists, 14-day reply target; no second-appeal tier. Where this page
-> promises more (suspension lengths, 24–72 h SLAs, portals), treat it as the target design, not a
-> commitment to users. See `project-brain/DECISIONS.md`, 2026-12-09.
+> **Outdated for enforcement and appeals (2026-12-21, audit NB-120).** The one policy is
+> [MODERATION_POLICY.md](../trust-safety/MODERATION_POLICY.md): actions, reply targets and appeals. The lists of what is allowed below still
+> explain the rules; the Enforcement table is kept for history only.
+> The earlier notes about the conflict between the four documents: `git show 29e90896:<this file>`.
 
 > The rules that govern what is and isn't allowed on Nodbusiness.
 > This applies to all users, sellers, and business accounts.
-> **Last updated:** 2026-12-09 — 2026-12-09: proposed resolution of the enforcement conflict added
+> **Last updated:** 2026-12-21 (enforcement now points to the one policy, NB-120)
 
 ---
 
@@ -117,6 +101,8 @@
 
 ## Enforcement
 
+> **Outdated (2026-12-21):** not what the product does. See [MODERATION_POLICY.md](../trust-safety/MODERATION_POLICY.md) §4 and §6.
+
 | Violation | Action |
 |---|---|
 | First minor violation | Warning + content removal |
@@ -124,13 +110,13 @@
 | Serious violation (fraud, harassment) | Permanent ban + possible legal referral |
 | CSAM or terrorism | Immediate permanent ban + mandatory legal reporting |
 
-Appeals: nodbusinesses@gmail.com (response within 7 business days)
+~~Appeals: nodbusinesses@gmail.com (response within 7 business days)~~ In the app, or `/appeal` while suspended, within 180 days.
 
 ---
 
 ## Reporting
 
-To report a violation: use the "Report" button on any post, product, or profile.
+To report a violation: use the "Report" button on a post, comment, story, product, message, review, website or profile.
 Urgent reports (CSAM, threats of violence): nodbusinesses@gmail.com (mark the subject URGENT; we act on these first, and report illegal content to the police)
 
 ---

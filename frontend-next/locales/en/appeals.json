@@ -31,7 +31,8 @@
     "message": "Content removed (message)",
     "business_review": "Content removed (review)",
     "showroom": "Content removed (website)",
-    "user": "Content removed (account)"
+    "user": "Content removed (account)",
+    "story": "Content removed (story)"
   },
   "status": {
     "pending": "Appeal sent: waiting for review",

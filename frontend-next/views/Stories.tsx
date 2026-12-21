@@ -5,13 +5,15 @@ import { entities } from '@/lib/api/entities';
 import client from '@/lib/api/client';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import { uploadFile } from '@/lib/uploadFile';
-import { X, Plus, Clock, Heart, MessageCircle, Send, Pause, Play } from 'lucide-react';
+import { X, Plus, Clock, Heart, MessageCircle, Send, Pause, Play, Flag } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import '@/lib/english/stories';
 import { useDialogFocus } from '@/hooks/useDialogFocus';
 import SafeImage from '@/components/ui/SafeImage';
 import { resolveMediaUrl } from '@/lib/media';
 import ErrorBoundary from '@/components/ErrorBoundary';
+import { useAuth } from '@/lib/AuthContext';
+import ReportDialog from '@/components/feed/ReportDialog';
 
 const STORY_DURATION_MS = 5000; // 5 seconds per story
 /** A press longer than this pauses the story instead of moving to the next or previous one. */
@@ -138,6 +140,9 @@ function Stories() {
   const viewerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const { t } = useTranslation();
+  const { user } = useAuth();
+  // The story being reported. The viewer closes first, so there is one dialog at a time.
+  const [reportingId, setReportingId] = useState<string | null>(null);
   // Pause controls (WCAG 2.2.1 / 2.2.2, audit NB-299): the Pause button, and
   // pressing and holding the story. Time already watched is kept on resume.
   const [paused, setPaused] = useState(false);
@@ -383,11 +388,11 @@ function Stories() {
             </div>
 
             {/* User info + expiry */}
-            <div className="absolute top-8 left-4 right-4 flex items-center gap-2 z-10 pt-3">
+            <div className="absolute top-8 left-4 right-40 flex items-center gap-2 z-10 pt-3">
               <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white text-sm font-bold shrink-0">
                 {viewing.group.display_name?.charAt(0) ?? '?'}
               </div>
-              <span className="text-white text-sm font-medium flex-1">{viewing.group.display_name}</span>
+              <span className="min-w-0 flex-1 truncate text-white text-sm font-medium">{viewing.group.display_name}</span>
               {storyExpiry && (
                 <div className="flex items-center gap-1 bg-black/40 rounded-full px-2 py-0.5">
                   <Clock className="w-3 h-3 text-white/70" />
@@ -397,6 +402,17 @@ function Stories() {
             </div>
 
             <div className="absolute top-8 right-4 z-10 mt-3 flex items-center gap-1">
+              {user && String(user.id) !== String(active.user_id) && (
+                <button
+                  type="button"
+                  onClick={() => { setReportingId(active.id); setViewing(null); }}
+                  onPointerDown={e => e.stopPropagation()}
+                  aria-label={t('stories.report')}
+                  className="flex h-11 w-11 items-center justify-center rounded-full text-white hover:bg-white/10"
+                >
+                  <Flag className="w-5 h-5" aria-hidden="true" />
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setPaused(v => !v)}
@@ -476,7 +492,7 @@ function Stories() {
                 <button type="button" onClick={openStoryComments} aria-expanded={storyCommentsOpen} aria-label={t('stories.repliesCount', { count: active.comment_count ?? 0 })} className={`flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold transition-colors ${storyCommentsOpen ? 'bg-primary text-white' : 'bg-black/45 text-white hover:bg-black/65'}`}>
                   <MessageCircle className="h-4 w-4" aria-hidden="true" />{active.comment_count ?? 0}
                 </button>
-                <div className="flex h-10 flex-1 items-center rounded-full bg-white px-3 shadow-lg">
+                <div className="flex h-10 min-w-0 flex-1 items-center rounded-full bg-white px-3 shadow-lg">
                   <input value={storyReply} onFocus={() => setStoryCommentsOpen(true)} onChange={e => setStoryReply(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') sendStoryReply(); }} placeholder={t('stories.replyPlaceholder')} aria-label={t('stories.replyPlaceholder')} className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none" />
                   <button type="button" onClick={sendStoryReply} disabled={!storyReply.trim() || sendingReply} className="ml-2 rounded-full bg-primary p-1.5 text-white disabled:opacity-40" aria-label={t('stories.sendReply')}><Send className="h-3.5 w-3.5" aria-hidden="true" /></button>
                 </div>
@@ -488,6 +504,9 @@ function Stories() {
             <button type="button" onClick={tapNext} aria-label={t('stories.next')} className="absolute right-0 top-0 bottom-0 w-1/3" />
           </div>
         </div>
+      )}
+      {reportingId && (
+        <ReportDialog open onOpenChange={(open) => { if (!open) setReportingId(null); }} targetType="story" targetId={reportingId} />
       )}
     </>
   );

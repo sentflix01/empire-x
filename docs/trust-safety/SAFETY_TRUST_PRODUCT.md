@@ -1,7 +1,7 @@
 # Nodbusiness — Safety, Trust & Platform Integrity
 
 > How Nodbusiness keeps users safe, builds trust, and prevents abuse at scale.
-> **Last updated:** 2026-12-05
+> **Last updated:** 2026-12-21 (user safety controls added, platform integrity table corrected: audit NB-121)
 
 ---
 
@@ -47,12 +47,57 @@ Sellers fear:
 ### Platform Integrity
 | Feature | Status | Impact |
 |---|---|---|
-| Report content/users | ✅ Built | High |
-| Block users | ✅ Built | High |
+| Report content, websites and people | ✅ Built ([list](MODERATION_POLICY.md#2-what-can-be-reported)) | High |
+| Block, mute, restrict and the other user controls | ✅ Built (next section) | High |
 | Admin ban/unban | ✅ Built (August 2026) | High |
 | Flagged content review | ✅ Built | Medium |
-| CSAM reporting pipeline | ❌ Not built | Critical |
-| Automated content moderation | ❌ Not built | High at scale |
+| Child-safety reports: hidden at once, evidence kept, admins alerted | ✅ Built (2026-12-09); reports to the authorities are made by hand | Critical |
+| Matching against known abuse images | ❌ Not built | Critical |
+| Automatic check of post, comment and message text | ✅ Built (Clef; optional, fails open) | High at scale |
+| Automatic check of images and video | ❌ Not built | High at scale |
+| Appeals | ✅ Built (2026-12-09) | High |
+
+---
+
+## User Safety Controls
+
+What a person can do themselves, without waiting for a moderator (added 2026-12-21, checked against the code).
+The other person gets no notification about any of these.
+
+### Towards one person
+
+| Control | Where | What it does | What it does not do |
+|---|---|---|---|
+| **Block** | ⋯ on their post or comment, or the chat menu | Works both ways: no posts, comments, stories or messages between you, and both follows end | Does not report them |
+| **Mute** | ⋯ on their post or comment | Their posts leave your feed | They can still comment and message you |
+| **Restrict** | ⋯ on their comment on your post | Their comments on your posts are seen only by them and you | They can still message you and see your posts |
+| **Not interested** | ⋯ on a post | Hides that one post, with Undo | Does not affect other posts by the same person |
+
+Undo any of the first three in **Privacy & Security → Blocked, Muted & Restricted**.
+
+### Who can reach you or see you
+
+| Setting | Choices |
+|---|---|
+| Who can see my posts | Everyone, followers, only me |
+| Who can comment on my new posts (and per post: ⋯ → Who can comment) | Everyone, followers, no one |
+| Who can message me | Everyone, followers, nobody |
+| Appear in search | On or off |
+| Last seen and online | Everyone or nobody |
+| Read receipts | On or off; when either person turns them off, neither sees "seen" |
+
+### In messages
+
+- **Requests:** a first message from someone you do not follow waits in Requests until you accept or reply.
+  Deleting the request hides the chat for you.
+- **Mute** a chat for 8 hours, 1 week or always. **Archive** hides it until a new message arrives.
+- **Delete for me** hides the history on your side only.
+
+**Which one to recommend:** unwanted posts → mute. Unpleasant comments on your own posts → restrict. Any contact you
+do not want → block. A broken rule → block **and** report, because blocking alone tells us nothing.
+
+For developers: `/api/social/block`, `/mute` and `/restrict` (`/:userId`), `/api/social/people?kind=`,
+`/api/social/privacy`, `/api/messages/conversations/:id/accept` (`backend/routes/social.ts`, `backend/lib/messaging.ts`).
 
 ---
 
@@ -72,8 +117,11 @@ orders, return requests with an agreed refund, reports and account suspension.
 
 ### Priority 1: CSAM Reporting Pipeline
 
+> **Outdated (2026-12-21):** hiding, evidence and alerts are built. See the
+> [runbook](CONTENT_MODERATION_OPS.md#child-safety-reports-runbook). The sketch below is history.
+
 **Legal obligation:** CSAM must be reported to the authorities and the
-evidence preserved (at least 90 days, `MODERATION_POLICY.md` §5.1). Never
+evidence preserved (1 year today, [MODERATION_POLICY.md](MODERATION_POLICY.md) §5). Never
 delete it first.
 
 **Illustrative sketch** (not implemented; the NCMEC call is a placeholder —
@@ -94,6 +142,8 @@ async function reportCSAM(contentId, authorId, reporterId) {
 ```
 
 ### Priority 2: Automated Content Moderation
+
+> **Outdated (2026-12-21):** text is checked by Clef, not by OpenAI. Images and video are not checked.
 
 At scale, human review cannot keep up. Add AI moderation:
 
@@ -134,6 +184,9 @@ Problem: Buyers order via COD, seller delivers, buyer refuses to pay.
 
 ## Dispute Resolution Process
 
+> Idea, not built (checked 2026-12-21): there is no dispute screen or timed steps in Orders. Today people talk in chat,
+> ask for a return, or report the seller.
+
 ### Step 1: In-Platform Resolution (Days 1–3)
 - Buyer opens dispute in Orders page
 - System notifies seller
@@ -151,6 +204,9 @@ Problem: Buyers order via COD, seller delivers, buyer refuses to pay.
 ---
 
 ## Anti-Spam & Fake Account Prevention
+
+> The limits below are ideas, not in the code (checked 2026-12-21): new accounts have no post or product limit of
+> their own. What runs: request limits per address, email codes, the text check, message requests and reports.
 
 ### Registration
 - Phone number or email verification required (OTP)

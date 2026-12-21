@@ -3,7 +3,7 @@
 > A living document. Track what needs to improve and why.
 > Add items when you notice them. Resolve them intentionally, not reactively.
 > Priority: High (fix before Phase 2) · Medium (fix in Phase 2) · Low (nice to have)
-> **Last updated:** December 21, 2026 (TD-031 to TD-036 added; TD-012 re-checked)
+> **Last updated:** December 21, 2026 (TD-031 to TD-037 added; TD-012 re-checked)
 
 ---
 
@@ -209,6 +209,14 @@ turns one off believes they opted out. "Deactivate Account" only says it is comi
 settings and check them before any marketing email or usage measurement. The second is needed before marketing emails
 are ever sent.
 **Impact:** trust, and consent under data protection law; a lawyer should confirm.
+
+### TD-037: Moderation gaps around stories
+**Status:** Open (recorded 2026-12-21, found in batch 29)
+**Problem:** a reply to a story (`story_comments`) cannot be reported on its own; people report the story or the person.
+Story captions and replies are not read by the text check (Clef), and nothing checks photos or video.
+**Fix:** add `story_comment` as a report target (one migration and the same table map in `backend/lib/moderation.ts`);
+pass captions and replies through `screenText()` in `backend/routes/stories.ts`.
+**Impact:** an abusive reply takes longer to describe and to remove.
 
 ## Low Priority
 

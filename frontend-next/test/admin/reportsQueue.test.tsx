@@ -42,6 +42,12 @@ describe('ReportsQueue', () => {
     expect(screen.getByText('Violence or dangerous acts')).toBeInTheDocument();
   });
 
+  it('opens the photo of a reported story, which has no page of its own (NB-116)', () => {
+    render(<ReportsQueue reports={[{ ...report, target_type: 'story', target_link: null, target_media: 'https://media.example.test/s.jpg' }]} onResolved={vi.fn()} />);
+    expect(screen.getByRole('link', { name: /Open the reported story/ })).toHaveAttribute('href', 'https://media.example.test/s.jpg');
+    expect(screen.getByRole('button', { name: 'Remove content' })).toBeInTheDocument();
+  });
+
   it('needs a reason before removing, then calls the action route and reloads', async () => {
     const onResolved = vi.fn();
     post.mockResolvedValueOnce({ data: {} });

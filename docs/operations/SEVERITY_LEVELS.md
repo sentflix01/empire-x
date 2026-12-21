@@ -3,7 +3,7 @@
 > **Single source of truth for incident severity, response SLAs, escalation, and communication.**
 > `RUNBOOKS.md`, `INCIDENT_RESPONSE.md`, `ON_CALL.md`, and `MONITORING.md` must reference this
 > document — never redefine severity locally.
-> Last updated: 2026-12-05
+> Last updated: 2026-12-21 (child-safety row points to the moderation policy)
 
 ---
 
@@ -40,7 +40,7 @@ apply, take the higher one.
 | Supabase primary degraded (auto-failover) | **SEV-2** during event, SEV-4 after | Verify zero data loss post-event (RPO check) before downgrading. |
 | Stripe webhook deliveries failing | **SEV-2** | Orders stuck `pending`; Stripe retries for up to 3 days — fix before retries exhaust. |
 | Security vulnerability reported | **SEV-2 minimum** | SEV-1 if actively exploited or if it exposes money/data. See root `SECURITY.md`. |
-| CSAM / imminent-harm report | **T&S Critical — 15 min SLA** | Governed by `trust-safety/CONTENT_MODERATION_OPS.md`, not this matrix. |
+| CSAM / imminent-harm report | **T&S Critical — 15 min target, not a guarantee** | Governed by `trust-safety/MODERATION_POLICY.md` §5 and §8, not this matrix. |
 
 ---
 

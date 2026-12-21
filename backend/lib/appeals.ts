@@ -84,6 +84,7 @@ function ownedDecisionIdsSql(param: string): string {
     UNION ALL SELECT d.id FROM moderation_decisions d JOIN messages t ON d.target_type = 'message' AND t.id = d.target_id WHERE t.sender_id = ${param}
     UNION ALL SELECT d.id FROM moderation_decisions d JOIN business_reviews t ON d.target_type = 'business_review' AND t.id = d.target_id WHERE t.reviewer_id = ${param}
     UNION ALL SELECT d.id FROM moderation_decisions d JOIN showrooms t ON d.target_type = 'showroom' AND t.id = d.target_id WHERE t.owner_id = ${param}
+    UNION ALL SELECT d.id FROM moderation_decisions d JOIN stories t ON d.target_type = 'story' AND t.id = d.target_id WHERE t.user_id = ${param}
     UNION ALL SELECT d.id FROM moderation_decisions d WHERE d.target_type = 'user' AND d.target_id = ${param}`;
 }
 
@@ -93,11 +94,12 @@ const TARGET_JOINS = `
   LEFT JOIN comments tc ON d.target_type = 'comment' AND tc.id = d.target_id
   LEFT JOIN messages tm ON d.target_type = 'message' AND tm.id = d.target_id
   LEFT JOIN business_reviews tbr ON d.target_type = 'business_review' AND tbr.id = d.target_id
-  LEFT JOIN showrooms tsr ON d.target_type = 'showroom' AND tsr.id = d.target_id`;
-const OWNER_SQL = `COALESCE(tp.author_id, tpr.seller_id, tc.author_id, tm.sender_id, tbr.reviewer_id, tsr.owner_id,
+  LEFT JOIN showrooms tsr ON d.target_type = 'showroom' AND tsr.id = d.target_id
+  LEFT JOIN stories ts ON d.target_type = 'story' AND ts.id = d.target_id`;
+const OWNER_SQL = `COALESCE(tp.author_id, tpr.seller_id, tc.author_id, tm.sender_id, tbr.reviewer_id, tsr.owner_id, ts.user_id,
   CASE WHEN d.target_type = 'user' THEN d.target_id END)`;
 const PREVIEW_SQL = `LEFT(COALESCE(tp.content, tpr.title, tc.content,
-  CASE WHEN tm.type = 'text' THEN tm.content WHEN tm.id IS NOT NULL THEN '[' || tm.type || ']' END, tbr.comment, tsr.title), 200)`;
+  CASE WHEN tm.type = 'text' THEN tm.content WHEN tm.id IS NOT NULL THEN '[' || tm.type || ']' END, tbr.comment, tsr.title, ts.caption), 200)`;
 const DEADLINE_SQL = `d.decided_at + make_interval(days => ${APPEAL_WINDOW_DAYS})`;
 
 export interface MyDecision {
@@ -445,6 +447,13 @@ async function restoreContent(db: Queryable, targetType: string, targetId: strin
     );
     return (rowCount ?? 0) > 0;
   }
+  if (targetType === 'story') {
+    // Shown again only if its 24 hours are not over.
+    const { rowCount } = await db.query(
+      'UPDATE stories SET removed_at = NULL, removed_by = NULL, removal_reason = NULL WHERE id = $1 AND removed_at IS NOT NULL', [targetId],
+    );
+    return (rowCount ?? 0) > 0;
+  }
   if (targetType === 'comment') {
     const { rows: [comment] } = await db.query(
       'UPDATE comments SET removed_at = NULL, removed_by = NULL, removal_reason = NULL, updated_at = NOW() WHERE id = $1 AND removed_at IS NOT NULL RETURNING post_id', [targetId],
@@ -537,7 +546,8 @@ export async function decideAppeal(appealId: string, outcomeInput: unknown, note
       const title = outcome === 'reversed' ? 'Your appeal was successful' : 'Your appeal was reviewed: the decision stands';
       const change = outcome === 'reversed'
         ? (action === 'remove_content' ? (String(row.target_type) === 'product' ? 'Your listing is back as a draft; publish it again when it is ready.'
-          : String(row.target_type) === 'showroom' ? 'Your website is back as it was before it was taken down.' : 'Your content is visible again.')
+          : String(row.target_type) === 'showroom' ? 'Your website is back as it was before it was taken down.'
+            : String(row.target_type) === 'story' ? 'The removal is withdrawn. Your story shows again if its 24 hours are not over.' : 'Your content is visible again.')
           : action === 'ban' ? (banLifted ? 'Your account is active again; you can sign in.' : 'Another suspension on your account still applies.')
             : 'The warning has been withdrawn.')
         : 'We looked at it again and the decision stays in place.';

@@ -132,6 +132,7 @@ export const USER_DATA_MAP: UserDataEntry[] = [
   { table: 'posts', column: 'removed_by', erase: 'keep', why: STAFF },
   { table: 'products', column: 'removed_by', erase: 'keep', why: STAFF },
   { table: 'showrooms', column: 'removed_by', erase: 'keep', why: STAFF },
+  { table: 'stories', column: 'removed_by', erase: 'keep', why: STAFF },
   { table: 'reports', column: 'resolved_by', erase: 'keep', why: STAFF },
   { table: 'moderation_decisions', column: 'decided_by', erase: 'keep', why: STAFF },
   { table: 'evidence_holds', column: 'released_by', erase: 'keep', why: STAFF },

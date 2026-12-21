@@ -25,6 +25,7 @@ const RETAINED_TABLES: Record<string, { owner: string; type: RetainedTarget }> =
   posts: { owner: 'author_id', type: 'post' },
   comments: { owner: 'author_id', type: 'comment' },
   messages: { owner: 'sender_id', type: 'message' },
+  stories: { owner: 'user_id', type: 'story' },
 };
 
 /** SQL filter for `alias` in `table`: the row is not kept as evidence (true for other tables). */

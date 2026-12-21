@@ -11,6 +11,8 @@ import { isEmoji } from '../lib/emoji';
 import { ownUpload } from '../lib/uploadLedger';
 import { isAdminWithMfa } from '../lib/adminMfa';
 import { recordAdminOverride } from '../lib/adminOverride';
+import { isRetained } from '../lib/moderationRetention';
+import { underReview } from '../lib/apiError';
 
 const router = Router();
 
@@ -34,7 +36,7 @@ router.use(async (req: Request, res: Response, next: NextFunction) => {
 });
 
 /**
- * A live story the viewer may interact with: it exists, has not expired, and
+ * A live story the viewer may interact with: it exists, has not expired or been removed, and
  * there is no block either way between the viewer and its author ("neither of
  * you sees or interacts with the other", routes/social.ts). Anything else
  * answers 404, so a blocked person cannot tell they were blocked.
@@ -42,7 +44,7 @@ router.use(async (req: Request, res: Response, next: NextFunction) => {
 async function visibleStory(storyId: string, viewerId: string): Promise<{ id: string; user_id: string } | null> {
   const { rows } = await pool.query(
     `SELECT s.id, s.user_id FROM stories s
-      WHERE s.id=$1 AND s.expires_at > NOW() AND ${notBlockedSql('$2', 's.user_id')}`,
+      WHERE s.id=$1 AND s.expires_at > NOW() AND s.removed_at IS NULL AND ${notBlockedSql('$2', 's.user_id')}`,
     [storyId, viewerId],
   );
   return (rows[0] as { id: string; user_id: string } | undefined) ?? null;
@@ -59,7 +61,7 @@ router.get('/', optionalAuth, requireSignInForPersonal, async (req: Request, res
       `SELECT s.*, up.display_name, up.avatar_url, ${engagementColumns},
               EXISTS(SELECT 1 FROM story_reactions mine WHERE mine.story_id=s.id AND mine.user_id=$1) AS reacted
        FROM stories s ${personProfileJoin('s.user_id', 'up')} JOIN users u ON u.id=s.user_id
-       WHERE s.expires_at > NOW() ${realFilter} AND ${notBlockedSql('$1', 's.user_id')}
+       WHERE s.expires_at > NOW() AND s.removed_at IS NULL ${realFilter} AND ${notBlockedSql('$1', 's.user_id')}
        ORDER BY s.created_at DESC LIMIT 200`,
       [req.user?.id ?? null],
     );
@@ -74,7 +76,7 @@ router.get('/user/:userId', optionalAuth, requireSignInForPersonal, async (req: 
       `SELECT s.*, ${engagementColumns},
               EXISTS(SELECT 1 FROM story_reactions mine WHERE mine.story_id=s.id AND mine.user_id=$2) AS reacted
        FROM stories s JOIN users u ON u.id=s.user_id
-       WHERE s.user_id=$1 AND s.expires_at > NOW() ${realFilter} AND ${notBlockedSql('$2', 's.user_id')}
+       WHERE s.user_id=$1 AND s.expires_at > NOW() AND s.removed_at IS NULL ${realFilter} AND ${notBlockedSql('$2', 's.user_id')}
        ORDER BY s.created_at DESC`,
       [req.params.userId, req.user?.id ?? null],
     );
@@ -163,10 +165,15 @@ router.post('/:id/comments', requireAuth, async (req: Request, res: Response) =>
 
 router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
-    const { rows } = await pool.query('SELECT user_id FROM stories WHERE id=$1', [req.params.id]);
-    if (!rows.length) { res.status(404).json({ error: 'Story not found' }); return; }
+    const { rows } = await pool.query('SELECT user_id, removed_at FROM stories WHERE id=$1', [req.params.id]);
+    if (!rows.length || rows[0].removed_at) { res.status(404).json({ error: 'Story not found' }); return; }
     if (rows[0].user_id !== req.user!.id && !isAdminWithMfa(req.user)) { res.status(403).json({ error: 'Forbidden' }); return; }
     recordAdminOverride(req, rows[0].user_id);
+    // Reported, held or under appeal: kept as moderators found it, like posts (NB-116, NB-506).
+    if (await isRetained(pool, 'story', req.params.id)) {
+      underReview(res);
+      return;
+    }
     await pool.query('DELETE FROM stories WHERE id=$1', [req.params.id]);
     res.json({ success: true });
   } catch { res.status(500).json({ error: 'Failed to delete story' }); }
