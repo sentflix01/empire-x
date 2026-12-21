@@ -271,6 +271,13 @@ touches `components/showroom/studio/`, `BuilderPreview` or `ShowroomCreate`, run
 against a production build (`npx playwright test e2e/studio-preview-editing.spec.ts
 --project=chromium`); keys are pressed with no pause, so it also catches focus races a
 person would rarely hit.
+CI also runs these tests in Safari's engine, WebKit, which every iPhone browser uses
+(DECISIONS 2026-12-21, Step 12): `--project=studio-webkit` (a computer) and
+`--project=studio-iphone` (the tests tagged `@phone`). Tag a phone-size test `@phone`. Tag
+one that needs the Chrome DevTools Protocol `@chromium-only`, and add a test beside it that
+checks the same feature in every engine, as the finger drag does. Playwright's WebKit on Linux
+is not Safari itself: it has no on-screen keyboard, and Safari on a Mac handles focus on a
+clicked button differently, so try a change to focus or typing on a real iPhone too.
 `e2e/studio-typing-speed.spec.ts` is the speed guard: on a page with every section and 24
 products, with the CPU slowed 4×, typing and choosing a section must stay under 600 ms at p75
 (3× the 200 ms INP "good" limit). If it fails, read the numbers in the failure message, then

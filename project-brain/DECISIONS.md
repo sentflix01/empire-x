@@ -4425,3 +4425,36 @@ items in the open list until confirmed.
   3. The owner video renders as `owner-v3` (en and am subtitles); `lib/promoAssets.ts` `builder` points at v3.
      The v2 files stay in `public/promo/`.
 - **How to reverse:** point `PROMO.builder` at `v2` again; the v2 renders and the `o-cafe` stills are unchanged.
+
+### 2026-12-21 — Studio: the editing tests also run in Safari's engine (Step 12)
+
+- **Status:** Done (owner, 21 Dec 2026: "Start the Safari-engine Studio tests"). Making the job a required check for
+  `main` is a GitHub setting for the owner.
+- **Decision owner:** Project owner
+- **Context:** Steps 1–11 were checked in Chromium only. Every browser on an iPhone uses Safari's engine (WebKit),
+  which handles focus, selection, popovers and touch in its own way.
+- **Decision:**
+  - Two Playwright projects run `e2e/studio-preview-editing.spec.ts` in WebKit: `studio-webkit` (Safari on a
+    computer) and `studio-iphone` (an iPhone 14, the tests tagged `@phone`).
+  - A CI job, "E2E — Studio editing, Safari engine (blocking)", runs both on every pull request, with the same
+    zero-skips check as the other browser jobs. The plan was to start it as non-blocking and fix what it found
+    first; it passed at once, so it blocks from the start.
+  - The finger-drag test sends real touches through the Chrome DevTools Protocol, so it is tagged `@chromium-only`.
+    A new test checks the press, lift, drop and Undo in every engine with the pointer events a finger makes.
+- **Found:** no fault in the app. All 15 tests (12 computer, 3 iPhone) passed on the first run, with 0 flaky and 0
+  skipped.
+  Changing `playwright.config.ts` also ran the two-person messaging suite, which had not run since 11 Dec 2026 and
+  now failed: the product page's button became "Message the business" on 14 Dec 2026 and the test still looked for
+  "Message seller". The test was corrected; the app was right. That workflow only runs on messaging files and is not
+  a required check, so a change of words elsewhere can break it unseen.
+- **Not checked:** a real iPhone or Mac. Playwright's WebKit on Linux has the engine but not Safari's on-screen
+  keyboard, its toolbar that changes the window's height, or the way Safari on a Mac handles focus on a clicked
+  button. Whether a swipe on the grip scrolls is checked in Chromium only, and so is the typing speed guard: both
+  need the Chrome DevTools Protocol.
+- **Options rejected:** a paid cloud of real devices (free first; the gap is the list above); running every browser
+  test in WebKit (the journeys are not Studio's, and it would lengthen every pull request).
+- **Cost:** none in money: the repository is public, so GitHub's standard runners are free. The job takes about
+  5 minutes beside the others, so pull requests do not wait longer. In a private production clone it would use
+  about 5 Actions minutes per run.
+- **How to reverse:** remove the `studio-webkit` entry and its step from `.github/workflows/ci.yml`, and the two
+  projects from `frontend-next/playwright.config.ts`.
