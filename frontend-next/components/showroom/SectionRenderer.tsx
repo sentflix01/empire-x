@@ -88,6 +88,7 @@ import ClassesSection from '@/components/education/ClassesSection';
 import SchoolApplicationSection from '@/components/education/SchoolApplicationSection';
 import ScheduleRowButton from '@/components/education/ScheduleRowButton';
 import { isTeachingType } from '@/lib/education';
+import { FactsLine, ValueIn, type Fact } from '@/components/showroom/ValueText';
 export { youtubeEmbedUrl };
 
 /** Map for a typed address (no key needed); a saved Google "embed" link still works. */
@@ -657,7 +658,7 @@ export default function SectionRenderer({
             {(s.location || biz.business_address) && <p className="flex items-center justify-center gap-2"><MapPin className="w-4 h-4" /> {s.location || biz.business_address}</p>}
             {s.hours && <p className="flex items-center justify-center gap-2"><Clock className="w-4 h-4" /> {s.hours}</p>}
             {/* Where a trade travels to (Construction & Trade audit F-006). */}
-            {filled(s.areas) && <p data-testid="areas-served" className="flex items-center justify-center gap-2"><Navigation className="w-4 h-4" aria-hidden="true" /> We serve: {s.areas}</p>}
+            {filled(s.areas) && <p data-testid="areas-served" className="flex items-center justify-center gap-2"><Navigation className="w-4 h-4" aria-hidden="true" /> <ValueIn text={`We serve: ${s.areas}`} value={s.areas} /></p>}
             {digits(s.whatsapp) && (
               <a href={`https://wa.me/${digits(s.whatsapp)}`} target="_blank" rel="noopener noreferrer"
                 className="mx-auto mt-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#127a45] px-5 text-sm font-semibold text-white">
@@ -730,7 +731,7 @@ export default function SectionRenderer({
             <div key={i} className="p-4 rounded-xl border border-border/40 bg-card text-center">
               <h3 className="text-sm font-semibold">{p.name}</h3>
               <p className="biz-text text-xl font-bold my-2" style={{ ...themeTextStyle(themeColor) }}>
-                {p.price}<span className="text-xs text-muted-foreground font-normal">{periodSuffix(p.period)}</span>
+                <ValueIn text={String(p.price ?? '')} value={p.price} /><span className="text-xs text-muted-foreground font-normal">{periodSuffix(p.period)}</span>
               </p>
               {p.features && (
                 <ul className="text-xs text-muted-foreground space-y-1">
@@ -783,7 +784,7 @@ export default function SectionRenderer({
                 <h3 className="text-sm font-semibold">{p.title}</h3>
                 {p.client && <p className="biz-text text-xs mt-0.5" style={{ ...themeTextStyle(themeColor) }}>{p.client}</p>}
                 {/* Project facts a buyer compares (Construction & Trade audit F-003). */}
-                {(() => { const facts = [p.kind, p.location, p.size, p.year, p.value, p.status].map((x: unknown) => String(x ?? '').trim()).filter(Boolean); return facts.length ? <p data-testid="project-facts" className="text-xs text-muted-foreground mt-1">{facts.join(' · ')}</p> : null; })()}
+                {(() => { const facts = [p.kind, p.location, p.size, p.year, p.value, p.status].map((x: unknown) => String(x ?? '').trim()).filter(Boolean); return facts.length ? <p data-testid="project-facts" className="text-xs text-muted-foreground mt-1"><FactsLine facts={facts} /></p> : null; })()}
                 {p.desc && <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{p.desc}</p>}
               </div>
             </div>
@@ -1008,7 +1009,7 @@ export default function SectionRenderer({
             <div key={i} className="p-4 rounded-xl border border-border/40 bg-card" style={{ borderLeft: `4px solid ${themeColor}` }}>
               <h3 className="text-sm font-semibold">{c.title}</h3>
               {c.summary && <p className="text-xs text-muted-foreground mt-1">{c.summary}</p>}
-              {c.result && <p className="text-xs font-semibold text-success mt-2">✅ {c.result}</p>}
+              {c.result && <p className="text-xs font-semibold text-success mt-2">✅ <ValueIn text={String(c.result)} value={c.result} /></p>}
             </div>
           ))}
         </div>
@@ -1196,9 +1197,9 @@ export default function SectionRenderer({
                 {c.issuer && <p className="text-xs text-muted-foreground">{c.issuer}</p>}
                 {/* A licence number lets a client check it with the regulator (Professional Services audit F-009). */}
                 {c.grade && <p className="text-xs text-muted-foreground">{c.grade}</p>}
-                {c.number && <p className="text-xs text-muted-foreground">{t('site.section.licenceNo', { number: c.number })}</p>}
+                {c.number && <p className="text-xs text-muted-foreground"><ValueIn text={t('site.section.licenceNo', { number: c.number })} value={c.number} /></p>}
                 {/* Never show a lapsed licence as current (Construction & Trade audit F-004). */}
-                {c.validUntil && <p data-testid="cert-valid-until" className="text-xs text-muted-foreground">{licenceLapse(c.validUntil) === 'expired' ? t('site.section.expired', { date: c.validUntil }) : t('site.section.validUntil', { date: c.validUntil })}</p>}
+                {c.validUntil && <p data-testid="cert-valid-until" className="text-xs text-muted-foreground"><ValueIn text={licenceLapse(c.validUntil) === 'expired' ? t('site.section.expired', { date: c.validUntil }) : t('site.section.validUntil', { date: c.validUntil })} value={c.validUntil} /></p>}
                 {c.year && <p className="text-xs text-muted-foreground">{c.year}</p>}
               </div>
             </div>
@@ -1251,7 +1252,7 @@ export default function SectionRenderer({
             <div key={i} className="flex items-center justify-between gap-4 rounded-xl border border-border/40 bg-card px-4 py-3">
               <div className="min-w-0">
                 <p className="text-sm font-semibold truncate">{ev.title}</p>
-                <p className="text-xs text-muted-foreground">{ev.date}{ev.seats ? ` · ${t('site.section.seats', { seats: ev.seats })}` : ''}</p>
+                <p className="text-xs text-muted-foreground"><FactsLine facts={[ev.date && String(ev.date), ev.seats && { text: t('site.section.seats', { seats: ev.seats }), value: ev.seats }].filter(Boolean) as Fact[]} /></p>
               </div>
               <div className="flex flex-col items-end gap-1 shrink-0">
                 {ev.price && <p className="biz-text text-sm font-bold" style={{ ...themeTextStyle(themeColor) }}>{ev.price}</p>}
