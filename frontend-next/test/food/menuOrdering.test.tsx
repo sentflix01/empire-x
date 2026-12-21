@@ -115,10 +115,10 @@ describe('menu on the website', () => {
 
 describe('catering request', () => {
   it('sends the date, guests and what is wanted', async () => {
-    // A date 30 days ahead in Addis Ababa time: the form takes no past dates, so a fixed date stops working.
-    const eventDate = new Date(Date.now() + 3 * 3_600_000 + 30 * 86_400_000).toISOString().slice(0, 10);
     render(<CateringSection showroomId="site-1" themeColor="#14532d" sectionIndex={2} />);
     const form = screen.getByTestId('catering-form');
+    // A future date in Addis Ababa time (UTC+3): the form's min is today there, so a fixed date goes stale.
+    const eventDate = new Date(Date.now() + 3 * 3_600_000 + 30 * 86_400_000).toISOString().slice(0, 10);
     fireEvent.change(within(form).getByLabelText('Event date'), { target: { value: eventDate } });
     fireEvent.change(within(form).getByLabelText('Number of guests'), { target: { value: '120' } });
     fireEvent.change(within(form).getByLabelText('What would you like?'), { target: { value: 'Wedding buffet' } });

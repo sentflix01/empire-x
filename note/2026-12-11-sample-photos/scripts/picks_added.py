@@ -2,6 +2,9 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Diagnostic Lab" / "Complete blood count" was a photo credited to the organisation account "National Cancer Institute": now capped and open blood-sample tubes in a rack (batch 60).
+  # "Diagnostic Lab" / "Lipid profile" was a photo credited to the organisation account "National Cancer Institute": now a row of glass test tubes with hand-written numbers in a metal rack (batch 60).
+  "Diagnostic Lab": {"Complete blood count": "id:ZkPzHtmk2ng", "Lipid profile": "id:TkutMDGzPTk"},
   # "Insurance" / "Health insurance for staff" was a photo credited to the company account "Etactics Inc": now a stethoscope around a blank clipboard on a brown background (batch 55).
   "Insurance": {"Health insurance for staff": "id:7n2suA0AmjY"},
   # "Adult Literacy" / "Everyday numbers" was a photo credited to the company account "Mediamodifier" (a mockup maker): now hands stacking coins into small piles on a table (batch 55).
@@ -80,7 +83,8 @@ A = {
   # "Real Estate Developer" / "Payment plans" was the same photo as Accounting & Tax's hero: now a model house with a key on a table (batch 34).
   "Real Estate Developer": {"Payment plans": "id:rgJ1J8SDEAY"},
   # "Chiropractic" / "Follow-up session" was the same photo as Body Sculpting's hero: now a therapist guiding a grip exercise, hands only (batch 33).
-  "Chiropractic": {"Follow-up session": "id:1qDH4R1SLn4"},
+  # "Chiropractic" / "First visit" was a photo credited to the brand account "Sincerely Media": now an empty treatment room with an adjusting table and a spine model (batch 59).
+  "Chiropractic": {"Follow-up session": "id:1qDH4R1SLn4", "First visit": "id:Cyw1t03KMGk"},
   # "Environmental" / "Waste plan" was the same photo as Waste Management's hero: now separate waste bins beside a building (batch 33).
   "Environmental": {"Waste plan": "id:yNo7pGe6VNA"},
   # "Architecture Firm" / "Interior design" was the same photo as Real Estate Agency's hero: now a finished living room with fireplace and shelves (batch 33).
@@ -158,7 +162,8 @@ A = {
   "Eye Care & Optical": {"Contact lens fitting": "id:KJOAin3cego", "Contact lenses": "id:LuG3RG5BJVw", "Glasses frames": "id:2hYE51CFOpw"},
   "Farm Software": {"Free demo": "id:5mb398I76Jo"},
   "Fashion & Clothing Store": {"Netela scarf": "id:hnCM87XGihE"},
-  "Fertility Clinic": {"Follow-up visit": "id:8WYkI3cEZm8"},
+  # "Fertility Clinic" / "First consultation" was a photo credited to the studio account "Bermix Studio": now a doctor's hands typing at a desk beside a stethoscope (batch 61).
+  "Fertility Clinic": {"Follow-up visit": "id:8WYkI3cEZm8", "First consultation": "id:FQQoUPVb_1c"},
   "Fish Farm": {"Tilapia fillet": "id:nwSCt6ImBZQ"},
   "Fish Market": {"Fish for gulash (1 kg)": "id:pLdx-3swj-g", "Nile perch fillet (1 kg)": "id:GIpcS2IXsdc"},
   "Flower Export": {"Bouquets for local buyers": "id:21XW-kI2GG8"},
@@ -189,7 +194,8 @@ A = {
   "Import/Export": {"Customs paperwork": "id:nKM7Z36eGY4"},
   "Insulation": {"Wall insulation": "id:aCshJn3y93s"},
   "Jewelry Shop": {"Silver Meskel cross": "id:BtVh7dqc8SU"},
-  "Lab Supplies": {"Delivery to your lab": "id:crHhZlES310"},
+  # "Lab Supplies" / "Reagents" was a photo credited to the organisation account "National Cancer Institute": now lab bottles and flasks with foil caps on a shelf (batch 60).
+  "Lab Supplies": {"Delivery to your lab": "id:crHhZlES310", "Reagents": "id:SUQLlGk-LDk"},
   "Luggage Store": {"Travel backpack": "id:7e-VK6U-3Fs"},
   "Medical Waste": {"Collection from clinics": "id:s7XVOV3R2IE", "Sharps containers": "id:nLbKVkm_2cw", "Staff handling briefing": "id:Nq5XRCXYBNY"},
   "Men's Salon": {"Kids haircut": "id:6GWkM_uT81A"},
@@ -198,7 +204,8 @@ A = {
   # "Nutrition Coaching" / "Meal plan" was the same photo as Meal Prep Service's hero: now rows of portioned meal boxes with rice, beef and vegetables (batch 32).
   # "Nutrition Coaching" / "Follow-up session" was the same photo as Catering Business's "Office lunch": now a food diary beside healthy bowls (batch 38).
   "Nutrition Coaching": {"Follow-up session": "id:SS-fmXU7UyM", "Meal plan": "id:Hmhn6g_Owg4"},
-  "Occupational Therapy": {"Home or school visit": "id:Cl2DhalcsO0"},
+  # "Occupational Therapy" / "Therapy session" was a photo credited to the brand account "Sincerely Media": now a wooden lacing board threaded with coloured cords (batch 59).
+  "Occupational Therapy": {"Home or school visit": "id:Cl2DhalcsO0", "Therapy session": "id:XXO80UT3yfc"},
   "Oil Distributor": {"Cooking oil (20 L)": "id:Ow9n0Nlv7EM"},
   "Oilseed Farming": {"Sesame for local buyers": "id:HlDtashlk_k"},
   # "Oncology Center" / "Follow-up visit" was the same photo as four other clinics' "Follow-up visit": now a patient's hand with an IV line (batch 37).
@@ -210,7 +217,8 @@ A = {
   "Permanent Makeup": {"Consultation and patch test": "id:TxBQ7yLj6JU", "Touch-up visit": "id:_wK8VnF5yao"},
   "Pet Shop": {"Cat litter 5 L": "id:jsOntXL3T1A", "Dog food 10 kg": "id:xWKBOhVXBQ4", "Nail clipping": "id:phj49538YNY"},
   "Photo Tour": {"Market photo tour": "id:-ts92kxGCLk"},
-  "Physiotherapy": {"Home visit": "id:YgY1ITp8PMM"},
+  # "Physiotherapy" / "First assessment" was a photo credited to the brand account "Sincerely Media": now a therapist stretching a client's raised leg, face not shown (batch 59).
+  "Physiotherapy": {"Home visit": "id:YgY1ITp8PMM", "First assessment": "id:gavoj4Q_C_Q"},
   "Pizza & Italian": {"Soft drink": "id:L9IrG3ccbjs"},
   # "Podiatry" / "Foot assessment" was the same photo as Reflexology's hero: now an anatomical model of a foot (batch 32).
   # "Podiatry" / "Nail care" was the same photo as Nail Studio's "Pedicure": now lotion being applied to a bare foot (batch 41).
@@ -284,7 +292,8 @@ A = {
   "Waxing Salon": {"Gift set": "id:c7ep_zsHDk4", "Full leg wax": "id:uVr9DOk15hU", "Underarm wax": "id:k8lvbvqCc6w", "Aftercare products you use in the salon": "id:dYPo3uV-wNg"},
   # "Weight Loss" / "Meal planning session" was the same photo as Food Delivery's "Fasting lunch box": now fresh vegetables and herbs laid out on a grey table (batch 42).
   # "Weight Loss" / "Weekly check-in" was the same photo as Meal Prep Service's "Fasting meal": now a bathroom scale (batch 42).
-  "Weight Loss": {"First consultation": "id:NFvdKIhxYlU", "Weekly check-in": "id:TLEI9o1HdY4", "Meal planning session": "id:HRqvi4QnJlM"},
+  # "Weight Loss" / "First consultation" was a photo credited to the organisation account "National Cancer Institute": now a measuring tape on a yellow background (batch 60).
+  "Weight Loss": {"First consultation": "id:iUfusOthmgQ", "Weekly check-in": "id:TLEI9o1HdY4", "Meal planning session": "id:HRqvi4QnJlM"},
   "Wholesale Supplier": {"Rice, 50 kg bag": "id:xiV6ld82kI0", "Soft drinks, crate of 24": "id:8tyKRb0B3iA"},
   "Wig Shop": {"Wig fitting": "id:EyVXt7F1oIo", "Wig styling": "id:KvnmATPKTsE"},
 }
@@ -322,6 +331,8 @@ H = {
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
 # batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
 B = {
+  # Was "5uLbdKsUXMg", a photo credited to the brand account "Sincerely Media": now a resistance band with handles beside two dumbbells on a wooden floor (batch 59).
+  "Physiotherapy": "id:IZOAOjvwhaM",
   # Was "I3HPUolh5hA", a photo credited to the company account "Mediamodifier" (a mockup maker): now a desk with a calculator, ring binders, a squared notebook and a pencil (batch 56).
   "Business Registration": "id:-6LEDthF1AI",
   # Was "W7AyAs7azHc", a photo credited to the company account "Mediamodifier" (a mockup maker): now a rolled towel, a plain pump bottle, a tea light and pink tulips (batch 55).
@@ -391,6 +402,22 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "0-HAIyTj7Xw", a photo credited to the brand account "freestocks": now a hand holding three blister packs of white tablets (batch 61).
+  # Was "nss2eRzQwgw", a photo credited to the brand account "freestocks": now two blister packs of white tablets on a grey table (batch 61).
+  "Pharmacy & Drugstore": {"0-HAIyTj7Xw": "id:dWUCuIEKjeg", "nss2eRzQwgw": "id:IyBoSN9dPhY"},
+  # Was "DlZD4V2j9oM", a photo credited to the brand account "freestocks": now rows of colourful handmade soap bars (batch 61).
+  "Natural Soap": {"DlZD4V2j9oM": "id:BnhTw3eXA5A"},
+  # Was "kinSYGfBSzc", a photo credited to the studio account "Bermix Studio": now a soft-toy cow wearing a stethoscope (batch 61).
+  "Pediatric Clinic": {"kinSYGfBSzc": "id:5gliOhRd2mw"},
+  # Was "fd0b-Bl4cFc", a photo credited to the organisation account "National Cancer Institute": now small sample tubes in a green tube rack (batch 60).
+  "Lab Supplies": {"fd0b-Bl4cFc": "id:QHBtGNo580Y"},
+  # Was "egT3xtDu9DQ", a photo credited to the organisation account "National Cancer Institute": now a close-up of a microscope objective lens above the stage (batch 60).
+  # Was "0tdBHmsWYuI", a photo credited to the organisation account "National Cancer Institute": now a gloved hand holding a rack of small sample tubes (batch 60).
+  "Diagnostic Lab": {"0tdBHmsWYuI": "id:JcsYP0IJvnI", "egT3xtDu9DQ": "id:_c70Nhh6p44"},
+  # Was "mvHuY-t4QII", a photo credited to the brand account "Sincerely Media": now a hand holding a small interlocking wooden puzzle (batch 59).
+  "Occupational Therapy": {"mvHuY-t4QII": "id:z4fOSk2XFUA"},
+  # Was "LYn0koTX-oo", a photo credited to the brand account "Sincerely Media": now a therapist treating a heel with a shockwave applicator, hands and foot only (batch 59).
+  "Physiotherapy": {"LYn0koTX-oo": "id:QBzckSn4fpo"},
   # Was "htQznS-Rx7w", a photo credited to the company account "Kit (formerly ConvertKit)": now a desk globe with a compass and a magnifying glass (batch 58).
   "Immigration": {"htQznS-Rx7w": "id:omBHjKjjcVg"},
   # Was "PHRe-53FyRg", a photo credited to the company account "Vooglam Eyewear": now round black-rimmed glasses on orange paper (batch 58).
