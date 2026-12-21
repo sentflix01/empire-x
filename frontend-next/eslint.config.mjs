@@ -52,6 +52,9 @@ export default [
       "@typescript-eslint/no-unused-vars": ["warn", { "argsIgnorePattern": "^_" }],
       // Empty catch blocks are intentional in many places (swallowed errors)
       "no-empty": "off",
+      // One confirmation pattern (audit NB-331): lib/confirmAction.ts, not the
+      // browser's unstyled, untranslatable, suppressible alert/confirm/prompt.
+      "no-alert": "error",
     },
   },
   // Accessibility (audit NB-070; WCAG 2.2 SC 1.3.1, 2.1.1, 4.1.2): the

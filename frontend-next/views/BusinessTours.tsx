@@ -25,6 +25,8 @@ import { addDeparture, createTour, listTours, removeDeparture, removeTour, updat
 import { addDays, formatDay, todayDay } from '@/lib/roomDates';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import ErrorState from '@/components/ui/ErrorState';
+import { confirmAction } from '@/lib/confirmAction';
+import { tx } from '@/lib/tx';
 
 const EMPTY = { name: '', days: '1', price_per_person: '', description: '', included: '', not_included: '', itinerary: '', photo_url: '' };
 type TourForm = typeof EMPTY;
@@ -111,7 +113,7 @@ function Departures({ businessId, tour, onChange }: { businessId: string; tour: 
                   try { await updateDeparture(businessId, tour.id, d.id, { active: d.active === false }); await onChange(); } catch { toast.error('Could not update the date'); }
                 }}>{d.active === false ? 'Open' : 'Close'}</Button>
                 <button type="button" className="rounded-full p-2 hover:bg-secondary" aria-label={`Remove ${formatDay(d.start_date)}`} onClick={async () => {
-                  if (!window.confirm('Remove this departure? Dates with bookings are closed instead.')) return;
+                  if (!(await confirmAction({ title: tx('confirmDialog.removeDeparture.title', 'Remove this departure?'), description: tx('confirmDialog.removeDeparture.body', 'Dates with bookings are closed instead.'), confirmLabel: tx('confirmDialog.remove', 'Remove'), destructive: true }))) return;
                   try { const r = await removeDeparture(businessId, tour.id, d.id); toast.success(r.hidden ? 'Closed (it has bookings)' : 'Departure removed'); await onChange(); } catch { toast.error('Could not remove the date'); }
                 }}><Trash2 className="w-4 h-4" /></button>
               </span>
@@ -232,7 +234,7 @@ export default function BusinessTours() {
                   {!tour.active && <Button size="sm" variant="outline" className="rounded-full h-8" onClick={async () => { await updateTour(businessId, tour.id, { active: true }); await load(); }}>Show again</Button>}
                   <button type="button" onClick={() => setEditing(tour.id)} className="rounded-full p-2 hover:bg-secondary" aria-label={`Edit ${tour.name}`}><Pencil className="w-4 h-4" /></button>
                   {tour.active && <button type="button" className="rounded-full p-2 hover:bg-secondary" aria-label={`Remove ${tour.name}`} onClick={async () => {
-                    if (!window.confirm(`Remove "${tour.name}"? Tours with bookings are hidden from your site instead.`)) return;
+                    if (!(await confirmAction({ title: tx('confirmDialog.removeTour.title', 'Remove “{{name}}”?', { name: tour.name }), description: tx('confirmDialog.removeTour.body', 'Tours with bookings are hidden from your site instead.'), confirmLabel: tx('confirmDialog.remove', 'Remove'), destructive: true }))) return;
                     try { const r = await removeTour(businessId, tour.id); toast.success(r.hidden ? 'Hidden from your site (it has bookings)' : 'Tour removed'); await load(); } catch { toast.error('Could not remove the tour'); }
                   }}><Trash2 className="w-4 h-4" /></button>}
                 </div>

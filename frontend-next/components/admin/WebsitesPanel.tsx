@@ -18,6 +18,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { fetchAdminSites, restoreSite, takeDownSite, type AdminSite, type AdminSiteFilter } from '@/lib/api/moderation';
+import { confirmAction } from '@/lib/confirmAction';
+import { tx } from '@/lib/tx';
 
 const FILTERS: Array<{ value: AdminSiteFilter; label: string }> = [
   { value: 'all', label: 'All' }, { value: 'published', label: 'Live' }, { value: 'taken_down', label: 'Taken down' },
@@ -34,7 +36,7 @@ function SiteRow({ site, onChanged }: { site: AdminSite; onChanged: () => void }
   const submit = async () => {
     const text = reason.trim();
     if (!text) { toast.error('Write the reason first; the owner is told why.'); return; }
-    if (!down && !window.confirm(`Take "${site.title}" down? Visitors see "This website is unavailable" until it is restored.`)) return;
+    if (!down && !(await confirmAction({ title: tx('confirmDialog.takeNamedSiteDown.title', 'Take “{{name}}” down?', { name: site.title }), description: tx('confirmDialog.takeSiteDown.body', 'Visitors see “This website is unavailable” until it is restored.'), confirmLabel: tx('confirmDialog.takeSiteDown.action', 'Take down'), destructive: true }))) return;
     setBusy(true);
     try {
       if (down) {

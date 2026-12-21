@@ -2,7 +2,7 @@
 
 > Standards for building components in `frontend-next/`.
 > Follow these so any developer can read, contribute, and extend without asking questions.
-> Last updated: 2026-12-21
+> Last updated: 2026-12-21 (confirmations, images: NB-331, NB-328)
 
 ---
 
@@ -160,6 +160,23 @@ Before marking a component done:
 ---
 
 ## Common Patterns
+
+### Confirmations and text prompts (audit NB-331)
+Never `window.confirm`, `window.prompt` or `window.alert` (lint rule `no-alert`). Use `lib/confirmAction.ts`:
+```tsx
+import { confirmAction, promptText } from '@/lib/confirmAction';
+
+if (!(await confirmAction({ title: t('…'), description: t('…'), confirmLabel: t('confirmDialog.remove'), destructive: true }))) return;
+const reason = await promptText({ title: t('…'), label: t('…'), required: true, maxLength: 1000 });
+if (reason === null) return; // cancelled
+```
+`ConfirmHost` (mounted in `app/providers.tsx`) draws them. The text goes through `t()` (or `tx()` outside a component).
+A component that already holds open/close state can keep using `ConfirmDialog`.
+
+### Images (audit NB-328)
+Use `SafeImage` with `sizes` for photos from storage, and `priority` on the page's largest image (the LCP). It sends
+storage images through the optimizer and falls back to the original when the optimizer refuses one (the free Vercel
+plan allows 5,000 transformations a month). Do not add `unoptimized` by hand.
 
 ### Loading state
 ```tsx

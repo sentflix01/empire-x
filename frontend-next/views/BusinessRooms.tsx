@@ -33,6 +33,8 @@ import {
 import { addDays, formatDay, todayDay } from '@/lib/roomDates';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import ErrorState from '@/components/ui/ErrorState';
+import { confirmAction } from '@/lib/confirmAction';
+import { tx } from '@/lib/tx';
 
 type Kind = 'room' | 'vehicle' | 'equipment';
 /** Words for rooms and for vehicles rented by the day. */
@@ -292,7 +294,7 @@ export default function BusinessRooms() {
   };
 
   const remove = async (room: RoomType) => {
-    if (!window.confirm(`Remove "${room.name}"? Rooms with bookings are hidden from your site instead.`)) return;
+    if (!(await confirmAction({ title: tx('confirmDialog.removeRoom.title', 'Remove “{{name}}”?', { name: room.name }), description: tx('confirmDialog.removeRoom.body', 'Rooms with bookings are hidden from your site instead.'), confirmLabel: tx('confirmDialog.remove', 'Remove'), destructive: true }))) return;
     try {
       const res = await removeRoom(businessId, room.id);
       toast.success(res.hidden ? 'Hidden from your site (it has bookings)' : 'Room removed');

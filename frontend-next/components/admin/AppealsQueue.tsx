@@ -15,6 +15,8 @@ import { apiErrorBody } from '@/lib/apiErrorMessage';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { decideAppeal, fetchAppealQueue, type AdminAppeal, type AppealStatus } from '@/lib/api/appeals';
+import { confirmAction } from '@/lib/confirmAction';
+import { tx } from '@/lib/tx';
 
 const ACTION_LABELS: Record<string, string> = { remove_content: 'Content removed', warn: 'Warning', ban: 'Account suspended' };
 const TARGET_LABELS: Record<string, string> = {
@@ -32,7 +34,7 @@ function AppealCard({ appeal, onDone }: { appeal: AdminAppeal; onDone: () => voi
 
   const act = async (outcome: 'upheld' | 'reversed') => {
     if (!note.trim()) { toast.error('Write the note first; the person is told why.'); return; }
-    if (appeal.would_be_same_reviewer && !window.confirm('You made the original decision and no other admin is available. Your review will be recorded as made by the same admin. Continue?')) return;
+    if (appeal.would_be_same_reviewer && !(await confirmAction({ title: tx('confirmDialog.sameReviewer.title', 'Review your own decision?'), description: tx('confirmDialog.sameReviewer.body', 'You made the original decision and no other admin is available. Your review will be recorded as made by the same admin.'), confirmLabel: tx('confirmDialog.continue', 'Continue') }))) return;
     setBusy(outcome);
     try {
       await decideAppeal(appeal.id, outcome, note.trim());

@@ -54,6 +54,8 @@ import AppealsQueue from '@/components/admin/AppealsQueue';
 import VerificationRequestsQueue from '@/components/admin/VerificationRequestsQueue';
 import WebsitesPanel from '@/components/admin/WebsitesPanel';
 import { fetchReports, removeAsAdmin, type ModerationReport } from '@/lib/api/moderation';
+import { promptText } from '@/lib/confirmAction';
+import { tx } from '@/lib/tx';
 
 // ── Tab definition ────────────────────────────────────────────────────────────
 const TABS = [
@@ -555,7 +557,16 @@ function Admin() {
 
   // Removal hides the post or listing everywhere but keeps it as evidence; the backend needs a reason.
   const removeContent = async (type: 'post' | 'product', id: string) => {
-    const reason = window.prompt(`Why are you removing this ${type === 'post' ? 'post' : 'listing'}? The owner is told.`)?.trim();
+    const reason = await promptText({
+      title: type === 'post' ? tx('confirmDialog.adminRemove.postTitle', 'Remove this post?') : tx('confirmDialog.adminRemove.listingTitle', 'Remove this listing?'),
+      description: tx('confirmDialog.adminRemove.body', 'It is hidden everywhere and kept as evidence. The owner is told the reason.'),
+      label: tx('confirmDialog.adminRemove.label', 'Reason'),
+      required: true,
+      maxLength: 1000,
+      multiline: true,
+      confirmLabel: tx('confirmDialog.remove', 'Remove'),
+      destructive: true,
+    });
     if (!reason) return;
     try {
       await removeAsAdmin(type, id, reason);

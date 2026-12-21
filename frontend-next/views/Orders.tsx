@@ -1,7 +1,7 @@
 ﻿'use client'
 import RateBusinessPrompt from '@/components/orders/RateBusinessPrompt';
 import React, { useState, useEffect } from "react";
-import Image from "next/image";
+import SafeImage from '@/components/ui/SafeImage';
 import Link from "next/link";
 import { entities, type Order } from "@/lib/api/entities";
 import { useAuth } from "@/lib/AuthContext";
@@ -32,6 +32,7 @@ import { MEETING_MODE_LABEL, type MeetingMode } from '@/lib/professional';
 import { MessageCircle, type LucideIcon } from 'lucide-react';
 import { useStartChat } from '@/lib/messaging';
 import OrderBreakdown from '@/components/orders/OrderBreakdown';
+import { confirmAction } from '@/lib/confirmAction';
 
 const STATUS_CONFIG: Record<string, { label: string; icon: LucideIcon; color: string }> = {
   pending:    { label: 'orders.status.pending',    icon: Clock,        color: "text-warning bg-warning-subtle border-warning/30" },
@@ -501,9 +502,9 @@ function Orders() {
   };
 
   // Booking actions (Health & Medical audit F-003).
-  const bookingAction = async (orderId: string, action: "attended" | "no-show" | "cancel-booking", ask?: string) => {
+  const bookingAction = async (orderId: string, action: "attended" | "no-show" | "cancel-booking", ask?: { title: string; description?: string }) => {
     // The customer's cancel asks once more, as on the private order page (300-type run).
-    if (ask && !window.confirm(ask)) return;
+    if (ask && !(await confirmAction({ ...ask, confirmLabel: t('confirmDialog.cancelBooking.action'), cancelLabel: t('confirmDialog.keep'), destructive: true }))) return;
     try {
       const { data } = await client.post(`/api/direct-orders/${orderId}/${action}`, {});
       setOrders(prev => prev.map(o => o.id === orderId ? { ...o, ...data.order } : o));
@@ -587,12 +588,11 @@ function Orders() {
                         <Link href={`/products/${order.product_id}`} className="shrink-0" aria-label={order.product_title ? t('orders.viewProduct', { title: order.product_title }) : t('orders.viewProductGeneric')}>
                           <div className="w-14 h-14 rounded-xl bg-secondary/30 overflow-hidden relative">
                             {order.product_images ? (
-                              <Image
+                              <SafeImage
                                 src={(() => { try { const imgs = JSON.parse(order.product_images); return Array.isArray(imgs) ? imgs[0] : imgs; } catch { return order.product_images; } })()}
                                 alt={order.product_title}
-                                fill
+                                sizes="56px"
                                 className="object-cover"
-                                unoptimized
                               />
                             ) : (
                               <div className="w-full h-full flex items-center justify-center">
@@ -762,12 +762,12 @@ function Orders() {
                         </Button>
                       )}
                       {isBooking && !isSelling && !started && ["requested", "awaiting_payment", "payment_reported", "confirmed"].includes(order.status) && (
-                        <Button size="sm" variant="ghost" className="h-7 text-xs rounded-full text-destructive" onClick={() => bookingAction(order.id, "cancel-booking", "Cancel this booking? This cannot be undone.")}>Cancel booking</Button>
+                        <Button size="sm" variant="ghost" className="h-7 text-xs rounded-full text-destructive" onClick={() => bookingAction(order.id, "cancel-booking", { title: t('confirmDialog.cancelBooking.title'), description: t('confirmDialog.cannotUndo') })}>Cancel booking</Button>
                       )}
 
                       {order.product_type === "enrolment" && !isSelling && ["requested", "awaiting_payment", "confirmed"].includes(order.status)
                         && (!order.event_date || String(order.event_date).slice(0, 10) >= new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Addis_Ababa" })) && (
-                        <Button size="sm" variant="ghost" className="h-7 text-xs rounded-full text-destructive" data-testid="cancel-enrolment" onClick={() => bookingAction(order.id, "cancel-booking", order.waitlisted ? "Leave the waiting list?" : "Cancel this enrolment? This cannot be undone.")}>
+                        <Button size="sm" variant="ghost" className="h-7 text-xs rounded-full text-destructive" data-testid="cancel-enrolment" onClick={() => bookingAction(order.id, "cancel-booking", order.waitlisted ? { title: t('confirmDialog.leaveWaitlist.title') } : { title: t('confirmDialog.cancelEnrolment.title'), description: t('confirmDialog.cannotUndo') })}>
                           {order.waitlisted ? "Leave the waiting list" : "Cancel enrolment"}
                         </Button>
                       )}

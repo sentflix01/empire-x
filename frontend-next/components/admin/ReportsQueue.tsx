@@ -22,6 +22,8 @@ import { apiErrorBody } from '@/lib/apiErrorMessage';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { CHILD_SAFETY_REASONS, REMOVABLE_TARGETS, actOnReport, type ModerationAction, type ModerationReport } from '@/lib/api/moderation';
+import { confirmAction } from '@/lib/confirmAction';
+import { tx } from '@/lib/tx';
 
 const REASON_LABELS: Record<string, string> = {
   child_safety: 'Child safety', underage: 'May be under 18', self_harm: 'Suicide or self-harm',
@@ -49,9 +51,9 @@ function ReportCard({ report, onDone }: { report: ModerationReport; onDone: (id:
 
   const act = async (action: ModerationAction) => {
     if (action !== 'dismiss' && !reason.trim()) { toast.error('Write the reason first; the owner is told why.'); return; }
-    if (action === 'remove_content' && isSite && !window.confirm('Take this website down? Visitors see "This website is unavailable" until it is restored.')) return;
-    if (action === 'ban' && !window.confirm('Suspend this account? They are signed out right away.')) return;
-    if (action === 'dismiss' && pending && !window.confirm('Restore this content? Everyone can see it again and the evidence hold ends.')) return;
+    if (action === 'remove_content' && isSite && !(await confirmAction({ title: tx('confirmDialog.takeSiteDown.title', 'Take this website down?'), description: tx('confirmDialog.takeSiteDown.body', 'Visitors see “This website is unavailable” until it is restored.'), confirmLabel: tx('confirmDialog.takeSiteDown.action', 'Take down'), destructive: true }))) return;
+    if (action === 'ban' && !(await confirmAction({ title: tx('confirmDialog.suspend.title', 'Suspend this account?'), description: tx('confirmDialog.suspend.body', 'They are signed out right away.'), confirmLabel: tx('confirmDialog.suspend.action', 'Suspend'), destructive: true }))) return;
+    if (action === 'dismiss' && pending && !(await confirmAction({ title: tx('confirmDialog.restore.title', 'Restore this content?'), description: tx('confirmDialog.restore.body', 'Everyone can see it again and the evidence hold ends.'), confirmLabel: tx('confirmDialog.restore.action', 'Restore') }))) return;
     setBusy(action);
     try {
       await actOnReport(report.id, action, reason.trim());

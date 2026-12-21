@@ -27,6 +27,7 @@ import DeferredMount from '@/components/DeferredMount';
 import ServiceWorkerRegistrar from '@/components/pwa/ServiceWorkerRegistrar';
 import AgeGate from '@/components/auth/AgeGate';
 import StepUpDialog from '@/components/auth/StepUpDialog';
+import ConfirmHost from '@/components/ui/ConfirmHost';
 // Initialize i18n — must be imported here so it runs before any component renders
 import i18n, { applySavedLanguage } from '@/lib/i18n';
 
@@ -59,6 +60,8 @@ export default function Providers({ children, nonce }: { children: React.ReactNo
               <AgeGate>{children}</AgeGate>
               {/* "Confirm it's you" before money moves (audit NB-315, NB-575; lib/stepUp.ts). */}
               <StepUpDialog />
+              {/* Confirmations and text prompts in place of window.confirm/prompt/alert (audit NB-331; lib/confirmAction.ts). */}
+              <ConfirmHost />
               <DeferredMount>
                 <AiAssistant />
                 <PageGuide />

@@ -16,6 +16,8 @@ import ErrorBoundary from '@/components/ErrorBoundary';
 import ErrorState from '@/components/ui/ErrorState';
 import { useLoader } from '@/lib/useLoader';
 import BookmarkButton from '@/components/ui/BookmarkButton';
+import { confirmAction } from '@/lib/confirmAction';
+import { toast } from 'sonner';
 
 function ShowroomSkeleton() {
   return (
@@ -54,12 +56,12 @@ function Showrooms() {
   const mine = showrooms.filter((s) => s.owner_id && s.owner_id === user?.id);
   const [doctorOpen, setDoctorOpen] = useState<string | null>(null);
   const deleteShowroom = async (id: string) => {
-    if (!window.confirm(t('site.showrooms.confirmDelete'))) return;
+    if (!(await confirmAction({ title: t('site.showrooms.confirmDelete'), confirmLabel: t('confirmDialog.delete'), destructive: true }))) return;
     try {
       const res = await apiFetch(`/api/showrooms/${id}`, { method: 'DELETE', credentials: 'include' });
       if (!res.ok) throw new Error();
       setShowrooms((prev) => prev.filter((x) => x.id !== id));
-    } catch { alert(t('site.showrooms.deleteFailed')); }
+    } catch { toast.error(t('site.showrooms.deleteFailed')); }
   };
   const filtered = showrooms.filter(s => {
     const matchSearch = !search || s.title?.toLowerCase().includes(search.toLowerCase());

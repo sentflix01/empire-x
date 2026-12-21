@@ -13,6 +13,7 @@ import { riskyPhrases } from '@/lib/contentRules';
 import BrandLogo from '@/components/brand/BrandLogo';
 import { parseShowroomSections, serializeShowroomSections } from '@/lib/showroomSectionsCodec';
 import { getBuilderCategoryQuery } from '@/lib/showroomCategoryMapping';
+import { confirmAction } from '@/lib/confirmAction';
 
 interface Site {
   id: string;
@@ -165,9 +166,10 @@ export default function WebsiteSectionsPanel({ businessCategory }: Props) {
               <span className="sr-only">{t('website.toEdit')}</span>
               <select
                 value={site.id}
-                onChange={(e) => {
-                  if (dirty && !window.confirm(t('website.discardConfirm'))) return;
-                  setSiteId(e.target.value);
+                onChange={async (e) => {
+                  const next = e.target.value;
+                  if (dirty && !(await confirmAction({ title: t('website.discardConfirm'), confirmLabel: t('confirmDialog.discard'), destructive: true }))) return;
+                  setSiteId(next);
                 }}
                 className="h-9 rounded-lg border border-border bg-background px-2 text-xs text-foreground"
               >

@@ -106,6 +106,18 @@ export function isOptimizableImageUrl(src: string, patterns: RemoteImagePattern[
 }
 
 /**
+ * True when next/image should load `src` straight from its host instead of
+ * through the optimizer (audit NB-328): data: and blob: URLs (local
+ * previews), Unsplash photos (their hotlinking rule; already sized by `w=`)
+ * and any host the optimizer may not fetch (NB-058).
+ */
+export function skipImageOptimizer(src: string, patterns?: RemoteImagePattern[]): boolean {
+  if (src.startsWith('data:') || src.startsWith('blob:')) return true;
+  if (src.startsWith('https://images.unsplash.com/')) return true;
+  return !isOptimizableImageUrl(src, patterns);
+}
+
+/**
  * True for a host the Next.js 16 optimizer refuses to fetch: localhost and
  * literal loopback, private, link-local or unspecified IP addresses. The
  * optimizer blocks them on purpose (SSRF; `images.dangerouslyAllowLocalIP`

@@ -1,6 +1,6 @@
 # Nodbusiness — Deployment and Rollback
 
-> **Last updated:** 2026-12-21 (backup before migrations, NB-344); 2026-12-09
+> **Last updated:** 2026-12-21 (backup before migrations, NB-344; frontend after backend, NB-343); 2026-12-09
 > **The single procedure** for deploying, rolling back and first-time setup
 > (audit NB-099, NB-159, NB-171). Other pages link here instead of copying it.
 > **Stack:** Render (backend, Docker) · Vercel (frontend) · Supabase Postgres + Storage · optional Upstash Redis · Cloudflare R2 (backups) · SMTP/Resend email
@@ -29,7 +29,9 @@ Nodbusiness Deploy (deploy.yml), one at a time, never cancelled:
     2. migrate   — node db/migrate-all.js on Supabase (and the Demo DB if set)
     3. backend   — Render deploy hook (Render auto-deploy is OFF in render.yaml)
     4. frontend  — Vercel CLI build + deploy --prod, only if frontend-next/ changed
-                   since the last successful frontend deploy
+                   since the last successful frontend deploy, and only after the
+                   backend runs the new commit (NB-343). Vercel's own Git deploys
+                   for main are off (frontend-next/vercel.json).
     5. health    — GET /health and the frontend URL; Telegram alert on failure
 ```
 

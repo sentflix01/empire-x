@@ -12,6 +12,8 @@ const { get, post, toastError, toastSuccess } = vi.hoisted(() => ({
 }));
 vi.mock('@/lib/api/client', () => ({ default: { get, post } }));
 vi.mock('sonner', () => ({ toast: { error: toastError, success: toastSuccess } }));
+const { confirmAction } = vi.hoisted(() => ({ confirmAction: vi.fn() }));
+vi.mock('@/lib/confirmAction', () => ({ confirmAction, promptText: vi.fn(), showNotice: vi.fn() }));
 
 import ReportsQueue from '@/components/admin/ReportsQueue';
 import { fetchReports, type ModerationReport } from '@/lib/api/moderation';
@@ -76,11 +78,12 @@ describe('ReportsQueue', () => {
     expect(screen.getByRole('note')).toHaveTextContent(/do not download/);
     expect(screen.getByRole('button', { name: 'Confirm removal' })).toBeInTheDocument();
 
-    vi.spyOn(window, 'confirm').mockReturnValueOnce(true);
+    confirmAction.mockResolvedValueOnce(true);
     post.mockResolvedValueOnce({ data: {} });
     fireEvent.click(screen.getByRole('button', { name: 'Restore' }));
     await waitFor(() => expect(onResolved).toHaveBeenCalled());
     expect(post).toHaveBeenCalledWith('/api/moderation/reports/rep-1/action', { action: 'dismiss', reason: undefined });
     expect(toastSuccess).toHaveBeenCalledWith('Content restored');
+    expect(confirmAction).toHaveBeenCalledWith(expect.objectContaining({ title: 'Restore this content?' }));
   });
 });

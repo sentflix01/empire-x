@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { resolveMediaUrl } from '@/lib/media';
-import { isOptimizableImageUrl } from '@/lib/imageHosts';
+import { skipImageOptimizer } from '@/lib/imageHosts';
 
 type SafeImageProps = Omit<React.ComponentPropsWithoutRef<'img'>, 'src' | 'onError' | 'width' | 'height'> & {
   src?: unknown;
@@ -22,6 +22,13 @@ type SafeImageProps = Omit<React.ComponentPropsWithoutRef<'img'>, 'src' | 'onErr
  * Renders `fallback` when src is invalid/unresolvable or fails to load.
  * Only images on our storage hosts go through the optimizer; any other host is
  * loaded directly (`unoptimized`), see lib/imageHosts.ts (audit NB-058).
+ *
+ * If an optimized image fails (for example the free Vercel plan's monthly
+ * transformation quota is used up and the optimizer answers 402), it is tried
+ * once more straight from storage before the fallback shows (audit NB-328).
+ * Pass `sizes` with `fill` so phones download a small rendition. `priority`
+ * (the LCP image) maps to `loading="eager"` and `fetchPriority="high"`: Next 16
+ * deprecates next/image's own `priority` prop.
  */
 export default function SafeImage({
   src,
@@ -38,13 +45,16 @@ export default function SafeImage({
   ...props
 }: SafeImageProps) {
   const [failed, setFailed] = useState(false);
+  const [direct, setDirect] = useState(false);
   const resolvedSrc = resolveMediaUrl(src);
 
-  useEffect(() => setFailed(false), [resolvedSrc]);
+  useEffect(() => { setFailed(false); setDirect(false); }, [resolvedSrc]);
 
   if (!resolvedSrc || failed) return <>{fallback}</>;
 
+  const unoptimized = direct || skipImageOptimizer(resolvedSrc);
   const handleError: React.ReactEventHandler<HTMLImageElement> = (event) => {
+    if (!unoptimized) { setDirect(true); return; }
     setFailed(true);
     onError?.(event);
   };
@@ -58,31 +68,29 @@ export default function SafeImage({
         width={width ?? 800}
         height={height ?? 450}
         sizes={sizes}
-        priority={priority}
         loading={priority ? 'eager' : 'lazy'}
+        fetchPriority={priority ? 'high' : undefined}
         onError={handleError}
         className={className}
         style={style}
-        unoptimized
+        unoptimized={unoptimized}
         {...props}
       />
     );
   }
 
-  // Unsplash photos load straight from Unsplash (their hotlinking rule) and are already sized by its `w=` (ninth review).
-  const hotlinked = typeof resolvedSrc === 'string' && resolvedSrc.startsWith('https://images.unsplash.com/');
   return (
     <Image
       src={resolvedSrc}
       alt={alt || ''}
       fill={fill}
       sizes={sizes}
-      priority={priority}
       loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : undefined}
       onError={handleError}
       className={className}
       style={style}
-      unoptimized={hotlinked || !isOptimizableImageUrl(resolvedSrc)}
+      unoptimized={unoptimized}
       {...props}
     />
   );

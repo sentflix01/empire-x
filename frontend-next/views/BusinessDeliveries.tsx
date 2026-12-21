@@ -24,6 +24,8 @@ import { createDelivery, listDeliveries, removeDelivery, updateDelivery, type De
 import { TRACKING_STEPS, prettyRef, type TrackingStatus } from '@/lib/transport';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import ErrorState from '@/components/ui/ErrorState';
+import { confirmAction } from '@/lib/confirmAction';
+import { tx } from '@/lib/tx';
 
 export default function BusinessDeliveries() {
   const { user } = useAuth();
@@ -73,7 +75,7 @@ export default function BusinessDeliveries() {
   };
 
   const remove = async (d: Delivery) => {
-    if (!window.confirm(`Remove ${prettyRef(d.ref)}? The number will stop working for your customer.`)) return;
+    if (!(await confirmAction({ title: tx('confirmDialog.removeDelivery.title', 'Remove {{ref}}?', { ref: prettyRef(d.ref) }), description: tx('confirmDialog.removeDelivery.body', 'The number will stop working for your customer.'), confirmLabel: tx('confirmDialog.remove', 'Remove'), destructive: true }))) return;
     setBusy(d.id);
     try { await removeDelivery(businessId, d.id); setList((l) => l.filter((x) => x.id !== d.id)); } catch { toast.error('Could not remove it'); } finally { setBusy(null); }
   };

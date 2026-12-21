@@ -6154,5 +6154,82 @@
     "next3": "You can follow your order on the Orders page.",
     "viewOrders": "View my orders",
     "continueShopping": "Continue shopping"
+  },
+  "confirmDialog": {
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "ok": "OK",
+    "keep": "Keep it",
+    "remove": "Remove",
+    "delete": "Delete",
+    "discard": "Discard changes",
+    "continue": "Continue",
+    "recordPayout": "Record payout",
+    "cannotUndo": "This cannot be undone.",
+    "fieldRequired": "Write an answer first.",
+    "tooLong": "Keep this to {{max}} characters or fewer.",
+    "removeClass": {
+      "title": "Remove “{{name}}”?",
+      "body": "Classes with enrolments are hidden from your site instead."
+    },
+    "removeRoom": {
+      "title": "Remove “{{name}}”?",
+      "body": "Rooms with bookings are hidden from your site instead."
+    },
+    "removeTour": {
+      "title": "Remove “{{name}}”?",
+      "body": "Tours with bookings are hidden from your site instead."
+    },
+    "removeDeparture": {
+      "title": "Remove this departure?",
+      "body": "Dates with bookings are closed instead."
+    },
+    "removeDelivery": {
+      "title": "Remove {{ref}}?",
+      "body": "The number will stop working for your customer."
+    },
+    "cancelBooking": {
+      "title": "Cancel this booking?",
+      "action": "Cancel booking"
+    },
+    "cancelEnrolment": {
+      "title": "Cancel this enrolment?"
+    },
+    "leaveWaitlist": {
+      "title": "Leave the waiting list?"
+    },
+    "adminRemove": {
+      "postTitle": "Remove this post?",
+      "listingTitle": "Remove this listing?",
+      "body": "It is hidden everywhere and kept as evidence. The owner is told the reason.",
+      "label": "Reason"
+    },
+    "takeSiteDown": {
+      "title": "Take this website down?",
+      "body": "Visitors see “This website is unavailable” until it is restored.",
+      "action": "Take down"
+    },
+    "takeNamedSiteDown": {
+      "title": "Take “{{name}}” down?"
+    },
+    "suspend": {
+      "title": "Suspend this account?",
+      "body": "They are signed out right away.",
+      "action": "Suspend"
+    },
+    "restore": {
+      "title": "Restore this content?",
+      "body": "Everyone can see it again and the evidence hold ends.",
+      "action": "Restore"
+    },
+    "sameReviewer": {
+      "title": "Review your own decision?",
+      "body": "You made the original decision and no other admin is available. Your review will be recorded as made by the same admin."
+    },
+    "rejectApproved": {
+      "title": "Reject {{name}}’s approved request?",
+      "body": "Their badge is removed.",
+      "action": "Reject"
+    }
   }
 }

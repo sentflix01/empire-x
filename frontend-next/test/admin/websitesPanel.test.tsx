@@ -13,6 +13,8 @@ const { get, post, toastError, toastSuccess } = vi.hoisted(() => ({
 }));
 vi.mock('@/lib/api/client', () => ({ default: { get, post } }));
 vi.mock('sonner', () => ({ toast: { error: toastError, success: toastSuccess } }));
+const { confirmAction } = vi.hoisted(() => ({ confirmAction: vi.fn() }));
+vi.mock('@/lib/confirmAction', () => ({ confirmAction, promptText: vi.fn(), showNotice: vi.fn() }));
 vi.mock('next/link', () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
 
 import ReportsQueue from '@/components/admin/ReportsQueue';
@@ -32,7 +34,7 @@ const live: AdminSite = {
 };
 const down: AdminSite = { ...live, id: 'site-2', title: 'Old Shop', status: 'archived', removed_at: new Date().toISOString(), removal_reason: 'Impersonation', open_reports: 0 };
 
-beforeEach(() => { vi.clearAllMocks(); vi.spyOn(window, 'confirm').mockReturnValue(true); });
+beforeEach(() => { vi.clearAllMocks(); confirmAction.mockResolvedValue(true); });
 
 describe('a reported website in the queue', () => {
   it('is labelled Website, links to its address and offers a takedown after confirming', async () => {
@@ -44,7 +46,7 @@ describe('a reported website in the queue', () => {
     fireEvent.change(screen.getByLabelText('Reason for the decision'), { target: { value: 'Scam shop' } });
     fireEvent.click(screen.getByRole('button', { name: 'Take down website' }));
     await waitFor(() => expect(onResolved).toHaveBeenCalled());
-    expect(window.confirm).toHaveBeenCalled();
+    expect(confirmAction).toHaveBeenCalledWith(expect.objectContaining({ destructive: true, confirmLabel: 'Take down' }));
     expect(post).toHaveBeenCalledWith('/api/moderation/reports/rep-s/action', { action: 'remove_content', reason: 'Scam shop' });
     expect(toastSuccess).toHaveBeenCalledWith('Website taken down');
   });
@@ -84,7 +86,7 @@ describe('WebsitesPanel', () => {
     fireEvent.change(screen.getByLabelText(/Why are you restoring it/), { target: { value: 'Owner proved it is theirs' } });
     fireEvent.click(screen.getByRole('button', { name: 'Restore website' }));
     await waitFor(() => expect(post).toHaveBeenCalledWith('/api/admin/showrooms/site-2/restore', { reason: 'Owner proved it is theirs' }));
-    expect(window.confirm).not.toHaveBeenCalled();
+    expect(confirmAction).not.toHaveBeenCalled();
     await waitFor(() => expect(toastSuccess).toHaveBeenCalledWith('Website restored and live again'));
   });
 });

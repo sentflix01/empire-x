@@ -3949,6 +3949,44 @@ items in the open list until confirmed.
   3. and 4. are additive.
 - **Owner steps:** run `migrate125` with the other pending migrations before the backend deploy.
 
+### 2026-12-21 — Frontend deploys after the backend and only from CI; product images optimised; one confirmation pattern (audit Medium batch 24: NB-343, NB-282, NB-328, NB-331)
+
+- **Status:** Proposed (owner to confirm). Each part is in code and easy to reverse.
+- **Context:**
+  - **NB-343 / NB-282:** `deploy-frontend` did not wait for `deploy-backend`, so Vercel went live minutes before the new
+    backend. Read-only check of Vercel (21 Dec 2026): the Git integration is connected and deploys production on every
+    push to `main` (branch `main`), seconds after the merge and before migrations; the CI deploy follows (branch
+    `HEAD`). `VERCEL_SETUP.md` said the push does not deploy.
+  - **NB-328:** the product page's main image and 15 others were `unoptimized`: phones downloaded the original upload.
+  - **NB-331:** 18 `window.confirm` / `prompt` / `alert` calls in 14 files, including the moderator ban and the partner
+    payout reference; most were hard-coded English.
+- **Sources (checked 21 Dec 2026):** Vercel docs: project configuration `git.deploymentEnabled` (per-branch), Image
+  Optimization limits and pricing (Hobby: 5K transformations, 300K cache reads, 100K cache writes a month; past the
+  limit new images answer 402, cached ones keep working, no charge); installed Next.js 16 `image.md` (`priority`
+  deprecated; `loading="eager"` / `fetchPriority="high"` for the LCP image); WCAG 2.2 SC 3.3.1, 3.3.2, 4.1.2; Nielsen
+  heuristics 4 and 5; Radix AlertDialog; the expand → migrate → contract release order.
+- **Decision:**
+  1. **Order:** `deploy-frontend` needs `deploy-backend` and runs only when it succeeded (the backend job already waits
+     until Render runs the commit).
+  2. **One production path:** `frontend-next/vercel.json` turns off Git deploys for `main`; previews stay on.
+  3. **Images:** ProductDetail, Cart, Orders and ProductCard use `SafeImage` with `sizes`; the hero is eager and high
+     priority. SafeImage optimises only our storage hosts and falls back to the original when the optimiser fails.
+     Upload-time renditions are TD-034.
+  4. **Confirmations:** `confirmAction` / `promptText` / `showNotice` (`lib/confirmAction.ts`) drawn by `ConfirmHost`;
+     strings under `confirmDialog.*`; lint rule `no-alert`. The payout dialog asks the confirmation and the optional
+     reference together, and cancelling it records nothing (before, cancelling the reference still recorded the payout).
+- **Rejected:** turning off the Vercel Git integration entirely (previews would stop; the owner would have to do it in
+  the dashboard); a Vercel "Ignored Build Step" script (still queues a build per push and is easier to get wrong);
+  optimising every image in the app at once (would use the free quota faster; the remaining views follow when TD-034
+  lands); a confirm hook per component (more state in 14 files for the same result).
+- **Free first:** the Hobby image quota is the gap; the paid options (Vercel Pro, Supabase image transformations) are
+  recorded in TD-034; nothing bought.
+- **How to reverse:** 1. drop `deploy-backend` from `deploy-frontend`'s `needs` and `if`; 2. delete
+  `frontend-next/vercel.json`; 3. put `unoptimized` back on the four views; 4. remove `no-alert` and call
+  `window.confirm` again (not recommended).
+- **Owner steps:** none required. Optional: in Vercel → Project → Settings → Git, confirm that pushes to `main` no
+  longer create production deployments after this change is merged.
+
 ### 2026-12-21 — Faster map queries; backup before migrations; proxy retry; job failures name a reason (audit Medium batch 23: NB-513, NB-344, NB-352, NB-351)
 
 - **Status:** Proposed (owner to confirm). Each part is in code and easy to reverse.

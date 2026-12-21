@@ -291,10 +291,15 @@ jobs:
           DEPLOY_COMMIT: ${{ github.event.workflow_run.head_sha }}
 
   # ── Deploy Frontend to Vercel ─────────────────────────────────────────────
+  # Runs only after deploy-backend has seen the new commit live on Render
+  # (audit NB-343), so a new frontend never calls endpoints the old backend
+  # lacks, and a failed backend deploy ships no frontend. This is the only
+  # production deploy: frontend-next/vercel.json turns off Vercel's own Git
+  # deploys for main (git.deploymentEnabled), while branch previews stay on.
   deploy-frontend:
     name: Deploy Frontend (Next.js) → Vercel
-    needs: [gate, migrate, changes]
-    if: needs.gate.outputs.proceed == 'true' && needs.migrate.result == 'success' && needs.changes.outputs.frontend == 'true'
+    needs: [gate, migrate, changes, deploy-backend]
+    if: needs.gate.outputs.proceed == 'true' && needs.migrate.result == 'success' && needs.deploy-backend.result == 'success' && needs.changes.outputs.frontend == 'true'
     runs-on: ubuntu-latest
     environment: production
     timeout-minutes: 15

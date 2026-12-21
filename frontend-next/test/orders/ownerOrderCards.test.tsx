@@ -12,6 +12,8 @@ vi.mock('@/lib/api/client', () => ({ default: client }));
 const filter = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/api/entities', () => ({ entities: { Order: { filter, update: vi.fn() } } }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
+const { confirmAction } = vi.hoisted(() => ({ confirmAction: vi.fn() }));
+vi.mock('@/lib/confirmAction', () => ({ confirmAction, promptText: vi.fn(), showNotice: vi.fn() }));
 vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ user: { id: 'seller-1' } }) }));
 vi.mock('@/lib/messaging', () => ({ useStartChat: () => vi.fn() }));
 vi.mock('react-i18next', async () => (await import('@/test/utils/i18nMock')).reactI18nextMock);
@@ -100,16 +102,16 @@ describe("owner's Orders cards", () => {
       { ...base, id: 'a9', seller_id: 'owner-9', buyer_id: 'seller-1', product_type: 'appointment', product_title: 'Box braids', status: 'awaiting_payment',
         starts_at: new Date(Date.now() + 3 * 86400000).toISOString(), total_price: '1500.00', deposit_amount: '500.00', business_name: 'Hair Salon' },
     ]));
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    confirmAction.mockResolvedValue(false);
     render(<Orders />);
     expect(await screen.findByRole('button', { name: "I've paid the deposit" })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Message the business/ })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Cancel booking' }));
-    expect(confirm).toHaveBeenCalledWith('Cancel this booking? This cannot be undone.');
+    await waitFor(() => expect(confirmAction).toHaveBeenCalledWith(expect.objectContaining({ title: 'Cancel this booking?', description: 'This cannot be undone.', destructive: true })));
     expect(client.post).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Show order details' }));
     expect(screen.queryByText('Delivery Tracking')).toBeNull();
-    confirm.mockRestore(); filter.mockReset();
+    confirmAction.mockReset(); filter.mockReset();
   });
   it('says which list is shown with aria-pressed, not only colour (audit NB-325)', async () => {
     filter.mockResolvedValue([]);

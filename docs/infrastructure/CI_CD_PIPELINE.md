@@ -193,7 +193,13 @@ Runs only after CI and database migrations succeed, then fires the Render deploy
 - **When it fails:** open the backend service's **Events** in the Render dashboard. If the deploy failed or timed out, read its log, fix the cause, or use **Manual Deploy → Deploy latest commit** when it was a one-off. Then re-run the failed deploy job so the check confirms it.
 
 ### 5. deploy-frontend
-Runs only after migrations succeed and `changes.outputs.frontend == 'true'`.
+~~Runs only after migrations succeed and `changes.outputs.frontend == 'true'`.~~
+Runs only after migrations succeed, **after `deploy-backend` succeeded** (so the new backend is live on Render), and
+when `changes.outputs.frontend == 'true'` (audit NB-343, 21 Dec 2026). A new frontend therefore never calls endpoints
+the old backend lacks, and a failed backend deploy ships no frontend. This is the only production deploy of the
+frontend: `frontend-next/vercel.json` turns off Vercel's own Git deploys for `main` (`git.deploymentEnabled`), while
+branch previews stay on ([VERCEL_SETUP.md](../operations/VERCEL_SETUP.md#how-deploys-work)).
+`backend/__tests__/deployOrder.test.ts` fails if this order or the setting is removed.
 - Installs the pinned Vercel CLI from `.github/tools/vercel-cli` (`npm ci` against its lockfile; Dependabot bumps the version) — never an unpinned `npm install -g vercel` (audit NB-064). When a CLI release still bundles a vulnerable package, add a version-scoped entry to `overrides` in that `package.json`, then check that `vercel build` still succeeds before merging
 - Links the `frontend-next/` source directory to the existing `nodbusiness` Vercel project
 - `vercel pull --yes --environment=production --token=...`

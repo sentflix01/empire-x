@@ -1,6 +1,6 @@
 # Nodbusiness — Vercel Setup Guide
 
-> **Last updated:** 2026-12-09
+> **Last updated:** 2026-12-21 (Git deploys for main turned off, audit NB-282, NB-343); 2026-12-09
 > **Current live URL:** https://nodbusiness.vercel.app
 > **Project:** `nodbusiness` on Vercel Hobby (free)
 
@@ -39,9 +39,17 @@
 
 ## How Deploys Work
 
-**Automatic:** after CI passes on a push to `main` that changes files in `frontend-next/`, the GitHub Actions `deploy.yml` workflow deploys it with the Vercel CLI (after the migration job). The push itself does not deploy.
+**Automatic:** after CI passes on a push to `main` that changes files in `frontend-next/`, the GitHub Actions `deploy.yml` workflow deploys it with the Vercel CLI, after the migrations and after the new backend is live on Render (audit NB-343). ~~The push itself does not deploy.~~
 
-**Preview deployments:** Every PR automatically gets a preview URL at `nodbusiness-git-BRANCH-<team-slug>.vercel.app`. Previews call the production backend, which does not trust their origin, so they cannot sign in; see [STAGING_PREVIEWS.md](STAGING_PREVIEWS.md) for what they can do and how to give them a staging backend.
+**Correction (2026-12-21, audit NB-282):** the Vercel Git integration **is connected**. Until this date every push to
+`main` also built a production deployment on Vercel within seconds (shown in Vercel with branch `main`), before the
+migrations and the backend; the workflow's CLI deploy followed later (shown with branch `HEAD`). Seen read-only on
+21 Dec 2026: commit `5e715a7` was deployed to production twice, once per path. Since this change
+`frontend-next/vercel.json` sets `git.deploymentEnabled: { "main": false }`, so a push to `main` no longer deploys and
+`deploy.yml` is the only production deploy. It applies from the commit that adds the file onward. Branch and pull
+request previews are still built by the Git integration.
+
+**Preview deployments:** Every PR (and every pushed branch) automatically gets a preview URL at `nodbusiness-git-BRANCH-<team-slug>.vercel.app`. Previews call the production backend, which does not trust their origin, so they cannot sign in; see [STAGING_PREVIEWS.md](STAGING_PREVIEWS.md) for what they can do and how to give them a staging backend.
 
 **Deployment in CI:** `deploy.yml` runs `vercel build --prod`, then
 `vercel deploy --prebuilt --prod`. Pipeline, manual deploys and rollback:

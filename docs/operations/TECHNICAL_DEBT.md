@@ -3,7 +3,7 @@
 > A living document. Track what needs to improve and why.
 > Add items when you notice them. Resolve them intentionally, not reactively.
 > Priority: High (fix before Phase 2) · Medium (fix in Phase 2) · Low (nice to have)
-> **Last updated:** December 21, 2026 (TD-031, TD-032 and TD-033 added)
+> **Last updated:** December 21, 2026 (TD-031, TD-032, TD-033 and TD-034 added)
 
 ---
 
@@ -178,6 +178,16 @@
 **Problem:** `motion` and `AnimatePresence` are imported directly in the feed card, Home, Profile, Orders, Nearby map, chat and the website wizard, so every page that shows them downloads the whole animation library (about 34 KB gzipped). Batch 22 moved jspdf and recharts out of the first download and loads the feed card's profile overlay on demand; this one is larger.
 **Fix:** wrap the app in `LazyMotion` with `domAnimation` (loaded with `features={() => import(...)}`) and change `motion.*` to `m.*`; or replace the simple fades with CSS transitions. Check the exit animations afterwards.
 **Impact:** page weight on slow mobile networks; no behaviour change.
+
+### TD-034: Images are resized on request, within the free Vercel quota
+**Status:** Open (recorded 2026-12-21, audit NB-328)
+**Problem:** product photos are stored as uploaded (up to 10 MB). Batch 24 sends them through the Next.js optimizer
+with `sizes`, but Vercel Hobby includes 5,000 image transformations a month; past that, new images load at full size
+(SafeImage falls back to the original). Supabase image transformations are a paid feature.
+**Fix (free):** make 2–3 resized WebP copies at upload time in the backend with `sharp` (already a dependency), store
+their URLs next to the original and serve them with `srcset`; keep the optimizer for older uploads.
+**Paid option:** Vercel Pro (more transformations) or Supabase Pro image transformations; not bought.
+**Impact:** data cost and LCP on mobile once the monthly quota is used up.
 
 ## Low Priority
 

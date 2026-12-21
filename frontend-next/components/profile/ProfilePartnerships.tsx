@@ -14,6 +14,7 @@ import { Store, Handshake, ShoppingBag, Clock, Copy, Loader2 } from 'lucide-reac
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
+import { promptText } from '@/lib/confirmAction';
 
 type ProfileData = { user_id: string; display_name?: string };
 type BusinessData = { id: string; business_name: string };
@@ -119,8 +120,14 @@ export default function ProfilePartnerships({ profile }: { profile: ProfileData 
   const recordPayout = async (partnershipId: string) => {
     const eligible = commissionRows.filter(row => row.partnership_id === partnershipId && row.status === 'earned');
     if (!eligible.length) return;
-    if (!window.confirm(t('partners.confirmPayout', { amount: eligible.reduce((sum, row) => sum + Number(row.amount || 0), 0).toLocaleString(), currency: String(eligible[0].currency || 'ETB'), count: eligible.length }))) return;
-    const reference = window.prompt(t('partners.referencePrompt')) || '';
+    // One dialog: the confirmation and the optional payment reference (audit NB-331).
+    const reference = await promptText({
+      title: t('partners.confirmPayout', { amount: eligible.reduce((sum, row) => sum + Number(row.amount || 0), 0).toLocaleString(), currency: String(eligible[0].currency || 'ETB'), count: eligible.length }),
+      label: t('partners.referencePrompt'),
+      maxLength: 200,
+      confirmLabel: t('confirmDialog.recordPayout'),
+    });
+    if (reference === null) return;
     setBusy(true);
     try {
       await profilePartnershipsApi.recordPayout(partnershipId, eligible.map(row => String(row.id)), reference);

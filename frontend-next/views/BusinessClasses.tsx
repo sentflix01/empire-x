@@ -25,6 +25,8 @@ import { classPrice } from '@/lib/education';
 import { addDays, formatDay, todayDay } from '@/lib/roomDates';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import ErrorState from '@/components/ui/ErrorState';
+import { confirmAction } from '@/lib/confirmAction';
+import { tx } from '@/lib/tx';
 
 const EMPTY = { name: '', description: '', starts_on: addDays(todayDay(), 14), schedule_text: '', weeks: '', price: '', is_free: false, capacity: '12', for_children: false };
 type ClassForm = typeof EMPTY;
@@ -187,7 +189,7 @@ export default function BusinessClasses() {
                   {!c.active && <Button size="sm" variant="outline" className="rounded-full h-8" onClick={async () => { try { await updateClass(businessId, c.id, { active: true }); await load(); } catch { toast.error('Could not show the class again'); } }}>Show again</Button>}
                   <button type="button" onClick={() => setEditing(c.id)} className="rounded-full p-2 hover:bg-secondary" aria-label={`Edit ${c.name}`}><Pencil className="w-4 h-4" /></button>
                   {c.active && <button type="button" className="rounded-full p-2 hover:bg-secondary" aria-label={`Remove ${c.name}`} onClick={async () => {
-                    if (!window.confirm(`Remove "${c.name}"? Classes with enrolments are hidden from your site instead.`)) return;
+                    if (!(await confirmAction({ title: tx('confirmDialog.removeClass.title', 'Remove “{{name}}”?', { name: c.name }), description: tx('confirmDialog.removeClass.body', 'Classes with enrolments are hidden from your site instead.'), confirmLabel: tx('confirmDialog.remove', 'Remove'), destructive: true }))) return;
                     try { const r = await removeClass(businessId, c.id); toast.success(r.hidden ? 'Hidden from your site (it has enrolments)' : 'Class removed'); await load(); } catch { toast.error('Could not remove the class'); }
                   }}><Trash2 className="w-4 h-4" /></button>}
                 </div>

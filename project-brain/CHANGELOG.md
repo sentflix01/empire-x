@@ -1,5 +1,14 @@
 # Project Brain Changelog
 
+## 2026-12-21 — Ordered deploys, optimised product images, one confirmation pattern (audit Medium batch 24)
+
+- The frontend deploys only after the new backend is live; pushes to `main` no longer deploy straight from Vercel's Git
+  integration (`frontend-next/vercel.json`), so CI is the only production path; previews are unchanged (NB-343, NB-282).
+- Product page, cart, orders and marketplace cards load resized images; the product photo loads first; images fall
+  back to the original if the free optimiser quota is used up (NB-328, TD-034).
+- Every confirmation and text prompt uses the app's own translated dialog instead of the browser's; lint forbids
+  `alert`, `confirm` and `prompt` (NB-331).
+
 ## 2026-12-21 — Faster maps, backup before migrations, proxy retry, job failure reasons (audit Medium batch 23)
 
 - Map searches filter on a latitude/longitude box first, so the location indexes are used (NB-513).

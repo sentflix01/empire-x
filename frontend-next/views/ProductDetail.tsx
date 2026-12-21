@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import Image from 'next/image';
+import SafeImage from '@/components/ui/SafeImage';
 import ReviewsSection from "@/components/product/ReviewsSection";
 import client from "@/lib/api/client";
 import { useAuth } from "@/lib/AuthContext";
@@ -182,7 +182,7 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
         {/* Image Gallery */}
         <div className="aspect-square bg-secondary/30 relative overflow-hidden">
           {images.length > 0 ? (
-            <Image src={images[selectedImage]} alt={product.title} fill className="object-cover" unoptimized />
+            <SafeImage src={images[selectedImage]} alt={product.title} className="object-cover" sizes="(min-width: 704px) 672px, 100vw" priority={selectedImage === 0} />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-muted-foreground/30 text-6xl">🛍️</div>
           )}
@@ -198,7 +198,7 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
           <div className="flex gap-2 p-3 overflow-x-auto">
             {images.map((img, i) => (
               <button key={i} onClick={() => setSelectedImage(i)} className={`w-16 h-16 rounded-lg overflow-hidden border-2 shrink-0 transition-all relative ${i === selectedImage ? "border-primary" : "border-transparent opacity-60 hover:opacity-100"}`}>
-                <Image src={img} alt={t('product.thumbnail', { title: product.title })} fill className="object-cover" unoptimized />
+                <SafeImage src={img} alt={t('product.thumbnail', { title: product.title })} className="object-cover" sizes="64px" />
               </button>
             ))}
           </div>

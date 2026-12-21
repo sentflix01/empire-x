@@ -18,6 +18,8 @@ import {
   decideVerification, fetchVerificationDocuments, fetchVerificationQueue,
   type DocumentLink, type VerificationQueueItem, type VerificationStatus,
 } from '@/lib/api/verificationQueue';
+import { confirmAction } from '@/lib/confirmAction';
+import { tx } from '@/lib/tx';
 
 const FILTERS: Array<{ value: VerificationStatus; label: string }> = [
   { value: 'pending', label: 'Waiting' }, { value: 'approved', label: 'Approved' },
@@ -56,7 +58,7 @@ function RequestCard({ item, onDone }: { item: VerificationQueueItem; onDone: ()
 
   const act = async (decision: 'approve' | 'reject') => {
     if (decision === 'reject' && !note.trim()) { toast.error('Write a note first; the person is told why.'); return; }
-    if (decision === 'reject' && item.status === 'approved' && !window.confirm(`Reject ${name}'s approved request? Their badge is removed.`)) return;
+    if (decision === 'reject' && item.status === 'approved' && !(await confirmAction({ title: tx('confirmDialog.rejectApproved.title', 'Reject {{name}}’s approved request?', { name }), description: tx('confirmDialog.rejectApproved.body', 'Their badge is removed.'), confirmLabel: tx('confirmDialog.rejectApproved.action', 'Reject'), destructive: true }))) return;
     setBusy(decision);
     try {
       const result = await decideVerification(item.id, decision, note.trim());
