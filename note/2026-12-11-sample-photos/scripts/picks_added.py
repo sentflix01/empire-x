@@ -264,7 +264,8 @@ A = {
   # "Spa & Wellness" / "Relaxation massage" was the same photo as Massage Therapy's hero: now hot stones placed on a back, no face (batch 31).
   "Spa & Wellness": {"Couple package": "id:lyicBM-7zFA", "Relaxation massage": "id:SMwCQZWayj0"},
   # "Speech Therapy" / "Therapy session" was the same photo as Educational Toys's hero: now wooden alphabet letters (batch 35).
-  "Speech Therapy": {"Parent guidance session": "id:EwmBLsCDIgo", "Therapy session": "id:azA1hLbjBBo"},
+  # "Speech Therapy" / "Speech assessment" was a blank notebook on a desk ("WDg7DlQmfhg"): now a hand filling in a form on a clipboard in a bright room (batch 80).
+  "Speech Therapy": {"Parent guidance session": "id:EwmBLsCDIgo", "Therapy session": "id:azA1hLbjBBo", "Speech assessment": "id:_9Cdw2Q6ZiI"},
   "Spice Farm": {"Korarima (Ethiopian cardamom)": "id:TRj2G4-yBy4"},
   "Spice Shop": {"Mitmita (250 g)": "id:Nzxqc-Vb6zw", "Shiro powder (1 kg)": "id:3o3pZBSn-IU"},
   # Sports Academy "Taekwondo" moved to a Flickr photo in batch 16 (picks_commons.py); record kept in added_photos.json.
@@ -318,6 +319,10 @@ A = {
 # H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.py, which is kept as the record of
 # the first pick. The photo record is in ../added_photos.json. Applied by add_items.py, merged by gen.py.
 H = {
+  # Was "crHhZlES310", a black-and-white parked box truck, still used by Lab Supplies: now a plain white trailer truck on the road (batch 79).
+  "Refrigerated Transport": "id:ZhNYKwjRMh4",
+  # Was "Q1zJtNdMEQY", an empty lounge: now a child on the floor with a wooden alphabet puzzle, no face shown (batch 79).
+  "Speech Therapy": "id:3Xa4JziXxa0",
   # Was "E813FON0wDQ", an empty classroom that did not show the support: now colourful textured sensory balls of the kind used in special-needs support (batch 75).
   "Special Needs": "id:ldrUwxVVt3I",
   # Was "3wylDrjxH-E", an empty lounge that did not show parents or children: now two parents walking a mountain path holding their child's hands, seen from behind (batch 73).
@@ -373,6 +378,16 @@ H = {
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
 # batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
 B = {
+  # Was "BlIhVfXbi9s", a wall clock and a plant: now a circle of open hands, as in a support group (batch 81).
+  "Addiction Treatment": "id:fkFNBCQ6kQA",
+  # Was "qYqDIPB3sik", a metal water tank: now raindrops standing on a waterproof membrane over a wall frame (batch 81).
+  "Waterproofing": "id:y_V_eqOw7Go",
+  # Was "EQucs66pts0", an almost black photo: now gloved hands tattooing a small design, no face shown (batch 81).
+  "Tattoo Studio": "id:UVdrN_Wi4P0",
+  # Was "vKbqctqiZEg", a delivery bag with a readable Uber Eats label: now a plain taped cardboard parcel (batch 81).
+  "Courier Service": "id:Yji-AlsZpHU",
+  # Was "kubiNW8MceM", a desk with a laptop: now two children, faces hidden, pointing at pictures in a storybook (batch 80).
+  "Speech Therapy": "id:zRwXf6PizEo",
   # Was "inoZpsBQRqk", a photo credited to the studio account "Sincerely Media": now a clinician fitting a wrist splint on a patient's forearm (batch 76).
   "Occupational Therapy": "id:CfdzNybONzc",
   # Was "p33-JPlv55g", a photo credited to the studio account "Bermix Studio": now community health workers taking blood pressure readings at an outdoor table (batch 67).
@@ -462,6 +477,8 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "9IcKPSQ9G5Q", twigs in a glass vase: now picture-and-letter puzzle pieces, an adult and a child holding up the apple (batch 79).
+  "Speech Therapy": {"9IcKPSQ9G5Q": "id:aOfQSijWe9w"},
   # Was "RvPDe41lYBA", a photo credited to the brand account "Grovemade": now hands typing on a laptop at a window desk (batch 65).
   "Virtual Assistant": {"RvPDe41lYBA": "id:mfB1B1s4sMc"},
   # Was "n1LIveUPls4", a photo credited to the museum account "Museums Victoria": now a tutor and learner working through a lesson binder at a library table (batch 65).
