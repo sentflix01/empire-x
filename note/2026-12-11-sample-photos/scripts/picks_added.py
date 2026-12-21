@@ -2,6 +2,8 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Lash Extensions" / "Lash removal" was a photo credited to the studio account "Bermix Studio": now a lash technician working along a client's lash line with a micro-brush, an under-eye pad in place (batch 74).
+  "Lash Extensions": {"Lash removal": "id:mH9EVnrSAnE"},
   # "Travel Agency" / "Visa document help" was a photo shared with the Immigration hero and the Visa Service item: now miniature travellers with luggage carts on a passport page full of visa stamps (batch 66).
   "Travel Agency": {"Visa document help": "id:ivG8LkDrtjs"},
   # "Study Abroad" / "University application help" was a photo credited to the studio account "Cytonn Photography": now a stone university hall framed by autumn trees (batch 64).
@@ -214,7 +216,8 @@ A = {
   # "Nutrition Coaching" / "Follow-up session" was the same photo as Catering Business's "Office lunch": now a food diary beside healthy bowls (batch 38).
   "Nutrition Coaching": {"Follow-up session": "id:SS-fmXU7UyM", "Meal plan": "id:Hmhn6g_Owg4"},
   # "Occupational Therapy" / "Therapy session" was a photo credited to the brand account "Sincerely Media": now a wooden lacing board threaded with coloured cords (batch 59).
-  "Occupational Therapy": {"Home or school visit": "id:Cl2DhalcsO0", "Therapy session": "id:XXO80UT3yfc"},
+  # "Occupational Therapy" / "Assessment" was a photo credited to the studio account "Sincerely Media": now a hand squeezing a grip trainer, as in a grip-strength test (batch 74).
+  "Occupational Therapy": {"Home or school visit": "id:Cl2DhalcsO0", "Therapy session": "id:XXO80UT3yfc", "Assessment": "id:BxIeWbR8oLE"},
   "Oil Distributor": {"Cooking oil (20 L)": "id:Ow9n0Nlv7EM"},
   "Oilseed Farming": {"Sesame for local buyers": "id:HlDtashlk_k"},
   # "Oncology Center" / "Follow-up visit" was the same photo as four other clinics' "Follow-up visit": now a patient's hand with an IV line (batch 37).
@@ -313,6 +316,8 @@ A = {
 # H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.py, which is kept as the record of
 # the first pick. The photo record is in ../added_photos.json. Applied by add_items.py, merged by gen.py.
 H = {
+  # Was "3wylDrjxH-E", an empty lounge that did not show parents or children: now two parents walking a mountain path holding their child's hands, seen from behind (batch 73).
+  "Parenting Workshop": "id:REKXJ7JhwiI",
   # Was "WBBkY_fpLiI", a city skyline that did not show guiding: now a guide with a headset microphone telling a group of visitors about an exhibit (batch 72).
   "Cultural Guide": "id:naxjU64PQTI",
   # Was "Mu9uo42SXEY", a photo of a metal roof that did not show the work: now spray foam insulation filling the spaces between wall framing (batch 71).

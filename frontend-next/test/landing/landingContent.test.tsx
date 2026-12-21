@@ -75,8 +75,9 @@ describe('LandingContent', () => {
 
   it('offers the three audience videos without loading any', () => {
     render(<LandingContent templateCount={20} />);
-    // One copy in the desktop hero, one in the section under it for phones and tablets.
-    expect(screen.getAllByRole('button', { name: /Watch how it works/ })).toHaveLength(2);
+    // One copy in the desktop hero, one in the section under it for phones and tablets, and the
+    // Get started video once more as a link under the phone hero's buttons (above the fold).
+    expect(screen.getAllByRole('button', { name: /Watch how it works/ })).toHaveLength(3);
     expect(screen.getAllByRole('button', { name: /For business owners/ })).toHaveLength(2);
     expect(screen.getAllByRole('button', { name: /For customers/ })).toHaveLength(2);
     expect(screen.queryByTestId('promo-guide-video')).toBeNull();

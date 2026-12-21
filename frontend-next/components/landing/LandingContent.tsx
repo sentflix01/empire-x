@@ -117,9 +117,9 @@ function HeroMedia({ tr, onDark = false }: { tr: (key: string, fallback: string)
       </div>
       <div className="mt-[clamp(0.75rem,2.5svh,1.25rem)] space-y-2">
         <p className={`${EYEBROW} ${onDark ? 'text-white/75' : 'text-muted-foreground dark:text-white/75'}`}>{tr('watch', 'Watch')}</p>
-        <PromoGuide variant="row" onDark={onDark} className={onDark ? ROW_ON_DARK : undefined} meta={tr('guideLength', '3 min')} />
-        <PromoGuide variant="row" onDark={onDark} className={onDark ? ROW_ON_DARK : undefined} video="builder" meta={tr('builderLength', '4 min')} />
-        <PromoGuide variant="row" onDark={onDark} className={onDark ? ROW_ON_DARK : undefined} video="story" meta={tr('storyLength', '4 min')} />
+        <PromoGuide variant="row" onDark={onDark} className={onDark ? ROW_ON_DARK : undefined} meta={tr('guideLength', '3 min')} cta />
+        <PromoGuide variant="row" onDark={onDark} className={onDark ? ROW_ON_DARK : undefined} video="builder" meta={tr('builderLength', '4 min')} cta />
+        <PromoGuide variant="row" onDark={onDark} className={onDark ? ROW_ON_DARK : undefined} video="story" meta={tr('storyLength', '4 min')} cta />
       </div>
     </div>
   );
@@ -182,10 +182,15 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
               </Link>
               <TryDemoButton className={OUTLINE} label={tr('tryDemoShort', 'Try demo')} />
             </div>
-            <Link data-page-guide="landing-guest" href="/feed" className={`mt-[clamp(0.5rem,2svh,1.25rem)] inline-flex items-center gap-1.5 rounded-md text-sm font-medium text-white/85 underline-offset-4 hover:text-white hover:underline ${FOCUS_ON_DARK}`}>
-              {tr('exploreLink', 'Or explore as a guest')}
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
+            <div className="mt-[clamp(0.25rem,1.5svh,1rem)] flex flex-wrap items-center gap-x-5">
+              <Link data-page-guide="landing-guest" href="/feed" className={`inline-flex min-h-11 items-center [@media(max-height:500px)]:min-h-0 gap-1.5 rounded-md text-sm font-medium text-white/85 underline-offset-4 hover:text-white hover:underline ${FOCUS_ON_DARK}`}>
+                {tr('exploreLink', 'Or explore as a guest')}
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+              {/* Phones and tablets: the videos sit below the hero, so the first one is offered here too.
+                  Not on a short screen (a phone held sideways): the hero has no room for another row there. */}
+              <PromoGuide variant="link" meta={tr('guideLength', '3 min')} className="lg:hidden [@media(max-height:500px)]:hidden" cta />
+            </div>
           </div>
 
           {/* Desktop: the phone video, sized by the screen height, with the two full videos under it. */}

@@ -3294,6 +3294,67 @@ items in the open list until confirmed.
   their own licences, or can be put back from `note/2026-12-11-sample-photos/scripts/picks_added.py` history.
 - **Consequences:** `note/2026-12-11-sample-photos/README.md` (selection rules); later photo batches.
 
+### 2026-12-21 — Landing videos v2: the six P1 fixes
+
+- **Status:** Accepted (owner, 21 Dec 2026: "Approve the drafts"; was Proposed). The owner asked for the six P1 fixes on 21 Dec 2026 ("Start the six P1
+  items") and chose: record the builder scenes on today's Live preview ("the builder is finished"); new and changed
+  Amharic lines ship as drafts for the owner to approve; credit *Big Buck Bunny*, do not replace it. The wording of
+  the promise lines, the closing card and the chip below is Claude's; the owner approved it and the Amharic drafts
+  on 21 Dec 2026. A lawyer should still review the film credit before the production clone launches.
+- **Decision owner:** Project owner
+- **Context:** The landing video review (21 Dec 2026, artifact "Landing video review") found, in the three audience
+  videos (`start-v1`, `owner-v1`, `customer-v1`): no promise in the first seconds (the posters were frames from the
+  middle, at 140 s, 70 s and 80 s); no "Start free" in or around the videos; the owner video showing the old
+  fill-a-form builder although owners now edit, add, move and delete on the Live preview (Steps 1–9); a
+  `localhost` link in the customer video at about 0:41; empty caption bars at each step change; the hotel booking
+  dialog showing the room list through it at about 3:04; and the film in the start video without a credit.
+- **Decision:**
+  1. **A promise first.** Each video opens with a 3 s shot: the logo and one line over a result still, and the
+     poster is that frame (`poster: 1.5`):
+     - Get started: "Your friends, your shop, your website. One free app."
+     - For business owners: "Your shop's website in minutes. No code."
+     - For customers: "Find it near you. Compare. Buy or book."
+  2. **"Start free" in and around the videos.** A chip "Free to start. Takes a minute." at 65 % of each video, and
+     a closing card (logo, one line, a "Start free" button picture, "Personal and business, in one app.") with no
+     web address, so no domain choice is needed. Around the video, on the landing page only (`PromoGuide` `cta`):
+     a "Start free" link to `/register` under the player and, when the video ends, "Ready to try it?" with "Start
+     free" and "Watch again". The signed-in feed banner gets none.
+  3. **A Watch link above the fold on phones and tablets**, under "Or explore as a guest" (`lg:hidden`).
+  4. **The owner video's builder part is recorded on the Live preview** (`capture-owner.mjs` steps `o2-tpl`,
+     `o2-build`, `o2-edit`): tap a heading and type, item Settings → Sold out, Delete item, Add a section below,
+     Move up, Remove, the Video part's link, the owner's own contact details, Change photo (the sample photos
+     are replaced with demo photos, because Publish is refused while sample photos remain), Publish and
+     Update. The v1 stills stay (`o-tpl`, `o-build`, `o-edit`).
+  5. **Customer video errors fixed.** The shared link shows the public address
+     (`https://nodbusiness.vercel.app`, the default in `postLink()`) instead of the local test server's; the post
+     id is the real one (demo data, like the `@example.com` users). Captions fade in with their band. The hotel,
+     market and salon dialogs rise from their own top edges; the food menu's cart bar fades in instead of rising.
+  6. **The film is credited** (TASL): "Big Buck Bunny, © 2008 Blender Foundation, www.bigbuckbunny.org, licensed
+     under CC BY 3.0 (creativecommons.org/licenses/by/3.0)": on screen in the start video while the film or its
+     picture is visible ("Film: Big Buck Bunny © Blender Foundation, CC BY 3.0"), in the video's description
+     (`promo.filmCredit`) and in `scripts/promo/real/README.md`.
+  7. **Amharic subtitles from one source.** `scripts/promo/copy.js` has an `am` block: the 139 approved v1 lines,
+     keyed, and `render.mjs` writes `<name>-v2.am.vtt` with the English timings. The Amharic track also carries the
+     words drawn on the picture (promise, chip, closing card), which stay English in the frame. **Approved by the
+     owner on 21 Dec 2026 (were drafts):** `hook.start`, `hook.owner`, `hook.customer`, `end.start`, `end.owner`, `end.customer`,
+     `cta`, `startFree`, `freeLine`, `credit.film` in `copy.js`, the owner video's new or changed caption lines
+     (`v2n1`–`v2n10`), and the new app words `promo.endTitle`, `promo.watchAgain`, `promo.filmCredit` in
+     `language/amharic.xlsx`. The owner video's description `promo.builderDescription` had changed in English, so
+     Claude wrote a new Amharic translation of it; the owner asked Claude to approve it ("approve the language by
+     yourself then if it has any defect i will tell you"), so it is approved and the owner will report any defect.
+- **Sources:** video marketing guidance that viewers decide in the first seconds and that a video should end on
+  one clear next step (Wistia, Vidyard and YouTube's own end-screen guidance); WCAG 2.2 (1.2.2 captions, 2.2.2
+  no autoplay with sound: the player stays muted, 2.4.3 focus order: "Watch again" returns focus to the video);
+  Creative Commons "Best practices for attribution" (title, author, source, licence: TASL).
+- **Options rejected:** a web address on the closing card (needs the domain decision, and the player's real link
+  is better); replacing the film (the owner chose to credit it); re-recording everything (only the builder part
+  changed); machine-translating the new Amharic lines into the approved set without review.
+- **How to reverse:** point `frontend-next/lib/promoAssets.ts` back at the `v1` files (they stay in
+  `public/promo/`); remove `cta` from the three `HeroMedia` rows and the `link` button in
+  `components/landing/LandingContent.tsx`. The `v1` stills and renders are kept.
+- **Consequences:** `scripts/promo/real/README.md` ("Landing videos v2"),
+  `docs/Production/frontend-next/components/promo/PromoGuide.md`, `docs/Production/frontend-next/lib/promoAssets.md`.
+
 ### 2026-12-21 — Studio: the Settings panel opens beside its section (Step 11)
 
 - **Status:** Done, behind the flag `studio_settings_beside` (on). The owner chose this fix first ("Popover fix

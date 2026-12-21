@@ -62,7 +62,9 @@ export async function signIn(page, email, pw) {
 
 /** Waits until the page is still: network idle, fonts and images loaded, no animation running. */
 export async function settle(page, ms = 400) {
-  await page.waitForLoadState('networkidle').catch(() => {});
+  // Capped: a page with a YouTube player never goes quiet here (YouTube is not
+  // reachable from the capture computer), and 30 s per still adds up.
+  await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
   await page.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all([...document.images].filter((i) => !i.complete).map((i) => new Promise((r) => { i.onload = i.onerror = r; setTimeout(r, 4000); })));

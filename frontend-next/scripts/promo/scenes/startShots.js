@@ -192,6 +192,7 @@ const live = () => shot({
   hand: [[2.2, ...T('s-live', 'play'), true, 'v1Play'], [3.3, 300, 560]],
   cam: [[0, 1, 180, 320], [2.6, 1, 180, 320], [3.6, 1.2, 180, 280], [9.4, 1.2, 180, 280], [10, 1.1, 180, 300]],
   film: film(box('s-live', 'play'), 2.8, 10.4),
+  credit: [2.8, 10.4],
 });
 const inFeed = () => shot({
   dur: 13, title: 'v1Live', step: 8,
@@ -200,6 +201,7 @@ const inFeed = () => shot({
   hand: [[0.6, 270, 520, false, 'scroll'], [2.3, ...T('s-live', 'newest'), true, 'v1Newest'], [7.0, ...T('s-live', 'feedplay'), true, 'v1Play'], [8.1, 300, 580]],
   cam: [[0, 1, 180, 320], [7.4, 1, 180, 320], [8.4, 1.15, 180, 370], [12.6, 1.15, 180, 370], [13, 1.1, 180, 350]],
   film: film(box('s-live', 'feedplay'), 7.6, 13.4),
+  credit: [7.6, 13.4],
 });
 
 // ── The end ──
@@ -210,5 +212,16 @@ const finale = () => shot({
   cam: [[0, 1, 180, 320], [7, 1.06, 180, 300]],
 });
 
-window.START_SHOTS = { join, code, foryou, bizfeed, like, follow, profile, business, site, publish, live, inFeed, finale };
+// ── v2 (21 Dec 2026): the promise first, "Start free" last ──
+const hook = () => shot({
+  dur: 3, hook: 'start',
+  frames: [[0, 's-biz/j']],   // Liya's business profile: no film on screen, so no credit needed
+  cam: [[0, 1.08, 180, 300], [3, 1, 180, 320]],
+});
+const endCard = () => shot({
+  dur: 4.5, endCard: 'start',
+  frames: [[0, 's-biz/j']],
+});
+
+window.START_SHOTS = { hook, endCard, join, code, foryou, bizfeed, like, follow, profile, business, site, publish, live, inFeed, finale };
 })();
