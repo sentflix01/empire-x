@@ -351,6 +351,12 @@
 - Unsplash batch 62: seven studio-, business- or company-account photo slots replaced (Gym & Fitness hero, Sports Academy About, Fitness Wear, Hair Salon, Men's Salon and Car Wash galleries, Baby & Maternity "Baby carrier").
 - Unsplash batch 63: seven company-account photo slots replaced (Adult Literacy hero, Language School gallery, Travel Insurance, Gym & Fitness and Building Inspection About photos, Educational Toys "Early reading books", Engineering "Building assessment"); the Adult Literacy hero is no longer shared with an item.
 - Unsplash batch 64: seven archive-, studio-, brand- or agency-account photo slots replaced (Engineering hero, Patent Agent and Skin Care galleries, Cosmetics Store and Marketing Agency About photos, Study Abroad "University application help", Medical Tourism "Treatment planning call").
+- Sample-photo rule (owner, 21 Dec 2026): the clearest photo wins, whatever the source; Commons may now replace a weak Unsplash photo (DECISIONS 2026-12-21).
+- Unsplash batch 65: seven gallery photos replaced (Sports Equipment and Entrepreneurship, which were credited to web addresses, plus Architect & Interior, Notary Public, HR & Recruitment, Test Prep Center and Virtual Assistant).
+- Unsplash batch 66: five slots replaced (the Travel Agency and Visa Service visa items, which shared the Immigration hero, plus the Makeup Agency About photo, a Natural Soap gallery photo and an Organic Certification item).
+- Unsplash batch 67: two slots replaced (the Public Health About photo and the Chiropractic "Follow-up session" item).
+- Sample photos batch 68: Wikimedia Commons photos replace three Unsplash item photos that reused another type's main photo (Hotel Restaurant "Fasting platter", Tour Operator "Lalibela day trip", Historical Tour "Northern circuit"); `picks_added.py` gains a `D` list to remove an Unsplash item photo in favour of a clearer Commons one.
+- Sample photos batch 70: the Data Entry and Medical Tourism hero photos, which did not show the business, replaced with a typing-at-a-keyboard photo and a doctor's consultation (batch 69 found nothing that passed the photo tests).
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

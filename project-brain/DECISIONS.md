@@ -3862,3 +3862,32 @@ items in the open list until confirmed.
      `profileMetadata`.
   3. and 4. are additive.
 - **Owner steps:** run `migrate125` with the other pending migrations before the backend deploy.
+
+### 2026-12-21 — Sample photos: the clearest photo wins, whatever the source
+
+- **Status:** Accepted (owner, 21 Dec 2026, answering the open photo questions: "as long as the photo describes or
+  indicate the exact goals of the business and also any one across the globe can understand easily the business by
+  inspecting the picture and the quality of the picture for the users is good ... it ok"). A lawyer should still
+  review the Commons and Flickr licence handling before the production clone launches.
+- **Decision owner:** Project owner
+- **Context:** The 2026-12-14 Commons decision allowed Wikimedia Commons photos only where Unsplash had no photo
+  ("an Unsplash photo always wins"). Some Unsplash photos are weak: shared between types, credited to brand or
+  web-address accounts, or not clearly about the business (the Ethiopian place heroes Lalibela and Gondar, the
+  dishes shiro and tibs, 7 heroes that are also another type's item, 4 shared item photos). Two gallery photos were
+  credited to web-address accounts (Saif71.com, Firmbee.com).
+- **Decision:**
+  - A Wikimedia Commons (or Openverse/Flickr) photo may replace an Unsplash photo when it shows the business more
+    clearly. The licence, credit and viewing rules of the 2026-12-14 and 2026-12-15 entries are unchanged.
+  - Every sample photo, from any source, is chosen by these tests:
+    1. It shows what the business does or sells, so that anyone anywhere can tell the business from the picture
+       alone, without reading text.
+    2. It is good quality: sharp, well exposed, large enough for the hero size, and readable on a phone.
+    3. It stays clear of logos, readable brand text, watermarks, number plates and recognisable faces as the
+       subject, and avoids children's faces.
+    4. Its subject is distinct enough to describe in a short alt text, for screen-reader users.
+  - The web-address-credited gallery photos (Saif71.com, Firmbee.com) are replaced when a clearer photo is found.
+- **Options rejected:** keeping the "Unsplash always wins" rule (leaves weak photos in place); replacing every photo
+  with Commons (Commons has fewer general business photos and needs more licence checks).
+- **How to reverse:** restore the "an Unsplash photo always wins" rule; photos already replaced stay valid under
+  their own licences, or can be put back from `note/2026-12-11-sample-photos/scripts/picks_added.py` history.
+- **Consequences:** `note/2026-12-11-sample-photos/README.md` (selection rules); later photo batches.
