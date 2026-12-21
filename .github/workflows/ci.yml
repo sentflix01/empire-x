@@ -284,9 +284,10 @@ jobs:
     # security headers, performance budget, service worker) against a production
     # build and a throwaway Postgres (audit F-032). The two-person messaging
     # suite runs in e2e-messaging.yml.
-    # Three parallel jobs, each with its own runner, build and database: the
-    # journeys (~2 min of tests), and the landing hero on every device in Chrome
-    # (~4 min) and in Safari's engine (~6 min). As one job they ran back to back
+    # Four parallel jobs, each with its own runner, build and database: the
+    # journeys (~2 min of tests), the landing hero on every device in Chrome
+    # (~4 min) and in Safari's engine (~6 min), and Studio editing in Safari's
+    # engine (~3 min). As one job the first three ran back to back
     # (14-27 min). One worker each: the hero spec times the globe animation, and
     # private-repo runners have 2 CPUs.
     needs: check-skip
