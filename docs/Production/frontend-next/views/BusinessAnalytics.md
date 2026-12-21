@@ -10,6 +10,11 @@ Size: roughly 477 lines of source.
 
 Seller analytics dashboard: orders/revenue/views charts over business data.
 
+On phones the header wraps: the title and its line keep the full width and the
+Export CSV and Google Sheets buttons go below it (22 Dec 2026; before, the
+title was squeezed into a narrow column and the page was 27 px wider than a
+360 px screen, found while recording the Selling tools clip).
+
 ## 3. What does it do?
 
 Implements the behavior described above as an interactive client-side module:

@@ -3434,3 +3434,42 @@ items in the open list until confirmed.
   3. The owner video renders as `owner-v3` (en and am subtitles); `lib/promoAssets.ts` `builder` points at v3.
      The v2 files stay in `public/promo/`.
 - **How to reverse:** point `PROMO.builder` at `v2` again; the v2 renders and the `o-cafe` stills are unchanged.
+
+### 2026-12-22 — Feature clips: short videos for the features the long videos miss
+
+- **Status:** Accepted (owner, 21 Dec 2026: chose "Short clips" and "Selling tools" first when asked). The clip's
+  wording is Claude's. Its Amharic captions and the five new landing and player lines were approved by Claude under the
+  owner's standing instruction of 21 Dec 2026 ("approve the language by yourself then if it has any defect i will tell
+  you").
+- **Decision owner:** Project owner
+- **Context:** The landing video review (21 Dec 2026) found about 20 built features that none of the three audience
+  videos shows. Those videos are already 4–5 minutes, and most viewers stop within the first minute.
+- **Decision:**
+  1. Missing features get **short clips** (30–60 s, 9:16, English titles and subtitles, Amharic subtitle track), one
+     group each, in a new **"More features"** section on the landing page under the hero. The hero, with its
+     one-screen tests, is unchanged.
+  2. **Planned groups, in this order:**
+     - Selling tools: done, `selling-v1`.
+     - Try it first: guest and demo, the Amharic switch, install like an app, the AI assistant and Page guide.
+     - Safe and private: reporting, appeals, two-factor sign-in, data export.
+     - Social: Stories, groups and channels, hashtags and directories.
+     - Track an order: parcel tracking and the guest order link.
+     - More kinds of business: tours, classes, rentals, gift cards, quotes, jobs.
+  3. **Selling tools** (`scripts/promo/real/capture-selling.mjs`, `scenes/selling.html`):
+     - Scan many products. The barcode is typed, the app's own fallback when there is no camera; the caption says
+       "Scan a barcode, or type its number".
+     - A low-stock notification and Inventory.
+     - A coupon (TEFF10) that a customer applies at checkout.
+     - Business Analytics.
+  4. **Left out of the clip, on purpose:**
+     - The **AI description**. Its button only shows when an AI provider is configured, and the clip does not fake an
+       AI result.
+     - The **plans page**. On the local stack it says "Checkout is not configured for ETB on this plan yet". Plans
+       appear as one caption: "Free to start. Plans from 100 ETB a month" (the prices from `/api/subscriptions/plans`).
+  5. **Demo data** (local database only, removed with the seeded users), the same practice as 2026-12-14:
+     - 12 orders over the last 7 days and product view counts for Abebe Store;
+     - a barcode on Teff flour, so a re-scan adds stock.
+- **Found while recording, fixed:** Business Analytics on phones squeezed its title into a narrow column beside the
+  Export CSV and Google Sheets buttons, and the page was wider than a 360 px screen. The header now wraps.
+- **How to reverse:** remove the "More features" section from `components/landing/LandingContent.tsx`; the clip files
+  can stay in `public/promo/`.
