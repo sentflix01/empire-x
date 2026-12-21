@@ -421,6 +421,7 @@
 - Sample photos batch 74: two studio-account item photos replaced (Occupational Therapy "Assessment" with a grip-strength trainer, Lash Extensions "Lash removal" with a lash technician at work).
 - Sample photos batch 75: the Special Needs hero (an empty classroom) and the License Assistance hero (a hand on a steering wheel) replaced with sensory balls and a learner-driver L sign.
 - Sample photos batch 76: the Occupational Therapy About photo (a studio account's dumbbell exercise) replaced with a clinician fitting a wrist splint.
+- Sample photos batch 77: the License Assistance hero (a learner-driver L sign) replaced with a driving examiner and a candidate on a cone course.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
