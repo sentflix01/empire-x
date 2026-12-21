@@ -5,7 +5,7 @@
  * GitHub runs scheduled workflows best-effort: the 15-minute runs of
  * scheduled-jobs.yml arrived 3 to 7 hours apart (2026-12-17). Every job of
  * that set has an in-process timer except alert-checks and
- * auth-state-cleanup, so admin alerts and the clean-up of expired sign-in
+ * auth-state-cleanup (and email-outbox, added for NB-086), so admin alerts and the clean-up of expired sign-in
  * state waited for GitHub. The server is kept awake by the free cron-job.org
  * ping of /health every minute, so a timer here keeps the 15-minute rhythm;
  * the workflow stays as the wake-up call and a backup.
@@ -23,7 +23,7 @@ type JobTable = Record<string, { leaseSeconds: number; run: () => Promise<unknow
 /** The workflow's 15-minute set (scheduled-jobs.yml). */
 export const FREQUENT_JOBS = [
   'subscription-lifecycle', 'direct-order-expiry', 'stories-cleanup', 'auth-state-cleanup',
-  'business-deletions', 'alert-checks', 'appointment-reminders',
+  'business-deletions', 'alert-checks', 'appointment-reminders', 'email-outbox',
 ] as const;
 
 /**
@@ -62,6 +62,6 @@ export function startInProcessJobs(jobs: JobTable): boolean {
   setInterval(tick, IN_PROCESS_INTERVAL_MS).unref();
   // A minute after start, so a deploy does not wait 15 minutes for the first run.
   setTimeout(tick, 60_000).unref();
-  logger.info('In-process scheduled jobs on: alert-checks, auth-state-cleanup (every 15 minutes)');
+  logger.info('In-process scheduled jobs on: alert-checks, auth-state-cleanup, email-outbox (every 15 minutes)');
   return true;
 }

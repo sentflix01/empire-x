@@ -776,7 +776,12 @@
     "closeEsc": "Close (Esc)",
     "demoAccountShort": "AI-generated demo account",
     "addBusinessTile": "Add Business",
-    "createBusinessProfile": "Create Business Profile"
+    "createBusinessProfile": "Create Business Profile",
+    "publicVisitWebsite": "Visit website",
+    "publicCall": "Call {{phone}}",
+    "publicRating_one": "{{average}} from {{count}} review",
+    "publicRating_other": "{{average}} from {{count}} reviews",
+    "publicSignInPrompt": "Sign in to message this business, see its posts and order."
   },
   "orders": {
     "title": "Orders",
@@ -909,7 +914,9 @@
     "fromShop": "From {{shop}}",
     "otherItems": "Other items",
     "checkoutShop_one": "Check out {{count}} item",
-    "checkoutShop_other": "Check out these {{count}} items"
+    "checkoutShop_other": "Check out these {{count}} items",
+    "loadFailed": "Your cart could not be loaded. Check your connection and try again.",
+    "loading": "Loading your cart"
   },
   "wallet": {
     "title": "My Wallet",
@@ -1012,7 +1019,8 @@
     "trendingPosts": "Trending Posts",
     "topProducts": "Top Products",
     "featuredShowrooms": "Featured Showrooms",
-    "peopleToFollow": "People to Follow"
+    "peopleToFollow": "People to Follow",
+    "loadFailed": "Trending could not be loaded. Check your connection and try again."
   },
   "showrooms": {
     "title": "Showrooms",
@@ -5978,7 +5986,8 @@
       "health": "Health",
       "none": "No showrooms found",
       "beFirst": "Be the first to create one!",
-      "showroom": "Showroom"
+      "showroom": "Showroom",
+      "loadFailed": "Websites could not be loaded. Check your connection and try again."
     },
     "quote": {
       "defaultMessage": "Hi, I'm interested in {{service}}. Please share availability and next steps.",

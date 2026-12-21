@@ -205,8 +205,10 @@ const ROADMAP_DATA = [
 ];
 
 // ── Small helpers ─────────────────────────────────────────────────────────────
-function Label({ text }: { text: string }) {
-  return <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">{text}</p>;
+/** A field's name, tied to its control by htmlFor, or a group's caption by id (audit NB-326). */
+function FieldLabel({ text, htmlFor, id }: { text: string; htmlFor?: string; id?: string }) {
+  const cls = "block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5";
+  return htmlFor ? <label htmlFor={htmlFor} className={cls}>{text}</label> : <span id={id} className={cls}>{text}</span>;
 }
 
 function SeverityChip({ severity }: { severity?: Severity | null }) {
@@ -1691,12 +1693,12 @@ function DevOps() {
           <div className="space-y-4 pt-1">
             {/* Kind selector */}
             <div>
-              <Label text="Kind" />
-              <div className="grid grid-cols-3 gap-2">
+              <FieldLabel text="Kind" id="devops-kind-label" />
+              <div role="group" aria-labelledby="devops-kind-label" className="grid grid-cols-3 gap-2">
                 {(Object.keys(KIND_META) as Kind[]).map(k => {
                   const m = KIND_META[k]; const Icon = m.icon; const active = form.kind === k;
                   return (
-                    <button key={k} onClick={() => {
+                    <button key={k} type="button" aria-pressed={active} onClick={() => {
                       const allowed = STATUSES_FOR_KIND[k];
                       setForm(f => ({ ...f, kind: k, status: allowed.includes(f.status) ? f.status : 'open' }));
                     }}
@@ -1710,27 +1712,27 @@ function DevOps() {
                 })}
               </div>
             </div>
-            <div><Label text="Title" /><Input value={form.title} onChange={e => set('title', e.target.value)} placeholder="Short, actionable summary…" /></div>
-            <div><Label text="Description" /><Textarea rows={3} value={form.description} onChange={e => set('description', e.target.value)} placeholder="Context, repro steps, links…" /></div>
+            <div><FieldLabel text="Title" htmlFor="devops-title" /><Input id="devops-title" value={form.title} onChange={e => set('title', e.target.value)} placeholder="Short, actionable summary…" /></div>
+            <div><FieldLabel text="Description" htmlFor="devops-description" /><Textarea id="devops-description" rows={3} value={form.description} onChange={e => set('description', e.target.value)} placeholder="Context, repro steps, links…" /></div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label text="Severity" />
-                <select value={form.severity} onChange={e => set('severity', e.target.value as Severity | '')}
+                <FieldLabel text="Severity" htmlFor="devops-severity" />
+                <select id="devops-severity" value={form.severity} onChange={e => set('severity', e.target.value as Severity | '')}
                   className="w-full rounded-lg border border-border/60 bg-card px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary">
                   <option value="">None</option>
                   {SEVERITY_ORDER.map(s => <option key={s} value={s}>{SEVERITY_META[s].label}</option>)}
                 </select>
               </div>
               <div>
-                <Label text="Status" />
-                <select value={form.status} onChange={e => set('status', e.target.value as Status)}
+                <FieldLabel text="Status" htmlFor="devops-status" />
+                <select id="devops-status" value={form.status} onChange={e => set('status', e.target.value as Status)}
                   className="w-full rounded-lg border border-border/60 bg-card px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary">
                   {STATUSES_FOR_KIND[form.kind].map(s => <option key={s} value={s}>{STATUS_META[s].label}</option>)}
                 </select>
               </div>
             </div>
-            <div><Label text="Tags (comma-separated)" /><Input value={form.tags} onChange={e => set('tags', e.target.value)} placeholder="auth, mobile, performance…" /></div>
-            <div><Label text="Assigned to" /><Input value={form.assigned_to} onChange={e => set('assigned_to', e.target.value)} placeholder="Username or name…" /></div>
+            <div><FieldLabel text="Tags (comma-separated)" htmlFor="devops-tags" /><Input id="devops-tags" value={form.tags} onChange={e => set('tags', e.target.value)} placeholder="auth, mobile, performance…" /></div>
+            <div><FieldLabel text="Assigned to" htmlFor="devops-assignee" /><Input id="devops-assignee" value={form.assigned_to} onChange={e => set('assigned_to', e.target.value)} placeholder="Username or name…" /></div>
             <div className="flex gap-2 pt-2">
               <Button variant="outline" onClick={() => setEditorOpen(false)} disabled={saving} className="flex-1">Cancel</Button>
               <Button onClick={saveItem} disabled={saving} className="flex-1 bg-primary text-white">

@@ -26,8 +26,10 @@ import { DemoBadge } from "@/components/profile/DemoBadge";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { useProfileView } from '@/lib/ProfileViewContext';
 import PhotoViewer, { type ViewerPhoto } from '@/components/feed/PhotoViewer';
+import PublicBusinessView from '@/components/profile/PublicBusinessView';
+import type { PublicBusinessProfile } from '@/lib/sharePreview';
 
-function Profile() {
+function Profile({ publicBusiness = null }: { publicBusiness?: PublicBusinessProfile | null } = {}) {
   const { t } = useTranslation();
   const { id } = useParams();
   const router = useRouter();
@@ -158,6 +160,11 @@ function Profile() {
   const bizCoverUrl = selectedBusiness?.business_cover_url || profile?.business_cover_url;
   const bizCoverPosition = selectedBusiness?.business_cover_url ? 'center' : (profile?.business_cover_position || 'center');
   const bizName = selectedBusiness?.business_name || profile?.business_name;
+
+  // A guest, or a search engine, sees the public business from the server
+  // instead of a sign-in prompt (audit NB-323); signed-in people get the full
+  // profile once their session is known.
+  if (!user && publicBusiness) return <PublicBusinessView business={publicBusiness} returnPath={pathname || '/'} />;
 
   if (loading) return (
     <div data-page-guide="profile-header" className="max-w-2xl mx-auto space-y-3">
@@ -448,6 +455,6 @@ function Profile() {
 /** A business on the profile: a business record, or one built from a published site. */
 type ProfileBusiness = Business & { showroom_id?: string; showroom_slug?: string };
 
-export default function ProfilePage() {
-  return <ErrorBoundary><Profile /></ErrorBoundary>;
+export default function ProfilePage({ publicBusiness = null }: { publicBusiness?: PublicBusinessProfile | null } = {}) {
+  return <ErrorBoundary><Profile publicBusiness={publicBusiness} /></ErrorBoundary>;
 }

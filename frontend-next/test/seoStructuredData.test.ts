@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { serializeJsonLd } from '@/components/seo/JsonLd';
-import { productJsonLd, showroomJsonLd, loadPublicProduct, profileMetadata, profileBusinessJsonLd } from '@/lib/sharePreview';
+import { productJsonLd, showroomJsonLd, loadPublicProduct, profileMetadata, profileBusinessJsonLd, loadPublicBusinessProfile } from '@/lib/sharePreview';
 
 // Search-engine structured data for product and showroom pages.
 
@@ -73,13 +73,22 @@ describe('profile pages', () => {
     stubPreview(200, { title: 'Abebe Coffee', description: 'Roastery', business_name: 'Abebe Coffee', category: 'Food', rating: { average: 5, count: 1 } });
     const meta = await profileMetadata(ID);
     expect(meta.title).toBe('Abebe Coffee');
-    expect(meta.robots).toBeUndefined();
+    // The profile layout says noindex; a public business page must override it (audit NB-323).
+    expect(meta.robots).toEqual({ index: true, follow: true });
     expect(await profileBusinessJsonLd(ID)).toMatchObject({ '@type': 'LocalBusiness', name: 'Abebe Coffee', aggregateRating: { reviewCount: 1 } });
   });
   it('marks personal profiles noindex', async () => {
     stubPreview(404, { error: 'Not found' });
     expect((await profileMetadata(ID)).robots).toEqual({ index: false, follow: true });
     expect(await profileBusinessJsonLd(ID)).toBeNull();
+    expect(await loadPublicBusinessProfile(ID)).toBeNull();
+  });
+  it('gives the guest view the public business, with only safe site links (audit NB-323)', async () => {
+    stubPreview(200, { title: 'Abebe Coffee', business_name: 'Abebe Coffee', description: 'Roastery', image: 'https://cdn.example/c.jpg', logo: 'https://cdn.example/l.png',
+      address: null, telephone: '+251911000200', rating: null, site_path: '/showroom/abebe-coffee' });
+    expect(await loadPublicBusinessProfile(ID)).toMatchObject({ name: 'Abebe Coffee', logo: 'https://cdn.example/l.png', telephone: '+251911000200', site_path: '/showroom/abebe-coffee' });
+    stubPreview(200, { title: 'X', site_path: 'https://evil.example/' });
+    expect((await loadPublicBusinessProfile(ID))?.site_path).toBeNull();
   });
 });
 

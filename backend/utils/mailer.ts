@@ -186,7 +186,8 @@ export async function sendPasswordResetEmail(to: string, token: string, accountM
   await sendEmail(to, 'Reset your Nodbusiness password', html);
 }
 
-export async function sendOrderConfirmation(to: string, order: OrderLike): Promise<void> {
+/** The order-confirmation email's subject and body, for the outbox (lib/emailOutbox.ts, audit NB-086). */
+export function orderConfirmationEmail(order: OrderLike): { subject: string; html: string } {
   const html = `
     <div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:32px;background:#fff;">
       <div style="text-align:center;margin-bottom:24px;">
@@ -201,8 +202,12 @@ export async function sendOrderConfirmation(to: string, order: OrderLike): Promi
         Your order has been placed successfully. The seller will process it shortly.
       </p>
     </div>`;
+  return { subject: `✅ Order confirmed: ${order.product_title}`, html };
+}
 
-  await sendEmail(to, `✅ Order confirmed: ${order.product_title}`, html).catch((err: Error) => {
+export async function sendOrderConfirmation(to: string, order: OrderLike): Promise<void> {
+  const { subject, html } = orderConfirmationEmail(order);
+  await sendEmail(to, subject, html).catch((err: Error) => {
     console.error('Order confirmation email failed:', err.message);
   });
 }
@@ -215,4 +220,4 @@ export async function sendCustomEmail(to: string, subject: string, html: string)
   await sendEmail(to, subject, html);
 }
 
-module.exports = { sendOtpEmail, sendPasswordResetEmail, sendOrderConfirmation, sendCustomEmail, escapeHtml, safeSubject };
+module.exports = { sendOtpEmail, sendPasswordResetEmail, sendOrderConfirmation, orderConfirmationEmail, sendCustomEmail, escapeHtml, safeSubject };

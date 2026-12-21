@@ -3810,3 +3810,55 @@ items in the open list until confirmed.
   `backend/__tests__/feedSections.test.ts`, `backend/test/db/businessFeed.db.test.js`,
   `frontend-next/test/brand/brandSpelling.test.ts`, `test/i18n/ethiopicFont.test.ts`,
   `test/layout/navigationV2.test.tsx`, `test/orders/ownerOrderCards.test.tsx`, `test/googleAuth.test.ts`.
+
+### 2026-12-21 — Order emails through an outbox; public business pages for guests; errors are not "empty"; labels tied to fields (audit Medium batch 20: NB-086, NB-323, NB-324, NB-326)
+
+- **Status:** Proposed (owner to confirm). Each part is in code and easy to reverse. Counsel to confirm the email
+  retention periods before the production clone launches.
+- **Context:**
+  - **Order emails (NB-086):** sent straight to the mail provider with `.catch(() => undefined)`, so an outage lost
+    them silently. BullMQ is off (no Redis on the free plan).
+  - **Business profiles (NB-323):** in the sitemap, yet guests and crawlers got "Sign in to view profiles", and the
+    profile layout's `noindex` applied to them too.
+  - **Load failures (NB-324):** shown as empty lists.
+  - **Labels (NB-326):** visible labels on the profile, coupon, business, product and DevOps forms named no field.
+- **Sources (checked 21 Dec 2026):**
+  - Transactional outbox pattern (microservices.io, "Transactional outbox"); Resend and SMTP retry guidance (retry on
+    5xx/timeouts with backoff).
+  - GDPR Art. 5(1)(c) and (e) (data minimisation, storage limitation); Ethiopia's personal data protection proclamation (purpose and
+    retention limits; its number is still to be confirmed by counsel, NB-030).
+  - Google Search Central: a page in a sitemap should be indexable and show the same content to Googlebot as to
+    users, and noindex pages should not be in sitemaps.
+  - Next.js metadata merging (shallow; the installed `generate-metadata` reference).
+  - WCAG 2.2 SC 1.3.1, 1.3.5, 3.3.2, 4.1.2 and 4.1.3; WAI-ARIA `group` with `aria-labelledby`; jsx-a11y
+    `label-has-associated-control` (`labelComponents`).
+  - How similar platforms do it: Etsy, Facebook Pages and Google Business Profiles show a business page to signed-out
+    visitors, and ask for sign-in only to message or buy.
+- **Decision:**
+  1. **Outbox:** order emails (confirmations, direct and guest order emails, the cancellation notice when an admin
+     closes a seller account) are stored in `email_outbox` (migrate125), tried at once, and retried every 15 minutes by
+     `email-outbox` after 1, 5, 30, 120 and 360 minutes; after 6 tries they are `failed` and the
+     `email_outbox_failed` alert fires. The body is cleared once sent. **Retention: sent rows 7 days, failed rows 30
+     days.** A row's `kind` is a fixed label, never personal data. Sign-in codes, admin alerts and digests still send
+     directly.
+  2. **Guest business page:** `/profile/:ownerId` renders, on the server for guests, the public business: name, kind,
+     rating, description, cover, logo, a link to its published site, and the address and phone only when the owner made
+     them public. Messaging, posts and ordering still need an account. Such pages say `index, follow`; personal
+     profiles keep the sign-in prompt and `noindex`.
+  3. **Errors:** Websites, Explore and Cart, and the rooms, tours, classes and deliveries pages, show an error with
+     Retry when loading fails (`lib/useLoader.ts`, `ErrorState`); Cart shows a skeleton until it has loaded.
+  4. **Labels:** every `<Label>` names its field (`htmlFor`/`id`, with `autocomplete` and input types on the profile
+     form); groups of buttons get `role="group"` named by a new `GroupLabel`; the jsx-a11y label rule now checks the
+     design-system `<Label>`, so a new unlinked label fails lint.
+- **Rejected:** enabling BullMQ (needs a paid or extra Redis; free first); keeping email bodies after sending (personal
+  data with no further use); retrying sign-in codes (they expire in minutes); dropping business profiles from the
+  sitemap instead (hides real businesses from search); a separate public `/b/:id` page (a second URL for the same
+  business); React Query for the error states (NB-090, a larger change).
+- **How to reverse:**
+  1. Put the direct `sendCustomEmail`/`sendOrderConfirmation` calls back in `routes/orders.ts`, `directOrders.ts` and
+     `admin.ts`, remove `email-outbox` from `JOBS`, `FREQUENT_JOBS` and `scheduled-jobs.yml`, and
+     `DROP TABLE email_outbox`. Change the retention in `SENT_RETENTION_DAYS` / `FAILED_RETENTION_DAYS`.
+  2. Remove the `publicBusiness` prop in `app/(app)/profile/[id]/page.tsx` and the `robots` override in
+     `profileMetadata`.
+  3. and 4. are additive.
+- **Owner steps:** run `migrate125` with the other pending migrations before the backend deploy.

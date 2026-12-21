@@ -10,7 +10,7 @@ import { auditLog } from '../lib/auditLogger';
 import { approveDeletionRequest, rejectDeletionRequest, businessActivity, DeletionReviewError } from '../lib/businessDeletion';
 import { anonymizeAccount, deletionBlocker } from '../lib/accountData';
 import { OVERRIDE_REASON_MIN, cancelUnpaidOrdersForOverride, planDeletionOverride } from '../lib/adminDeletionOverride';
-import { sendCustomEmail } from '../utils/mailer';
+import { queueEmail } from '../lib/emailOutbox';
 import { deleteStoredFiles } from '../lib/storedFiles';
 import { deleteVerificationFolder } from '../lib/verificationRetention';
 import { revokeAllSessions } from '../lib/authSecurityStore';
@@ -201,9 +201,10 @@ router.delete('/users/:id', async (req: Request, res: Response) => {
   files.deleted += idFiles.deleted; files.failed += idFiles.failed;
   if (files.failed) logger.warn({ userId, ...files }, 'admin account deletion: some stored files could not be deleted');
   for (const email of new Set(guestEmails)) {
-    void sendCustomEmail(email, 'Your Nodbusiness order was cancelled',
-      '<p>An order you placed was cancelled because the seller\'s account was closed. Nothing was paid on it, so there is nothing to refund.</p>')
-      .catch(() => undefined);
+    // Stored and retried until sent (lib/emailOutbox.ts, audit NB-086).
+    void queueEmail(email, 'Your Nodbusiness order was cancelled',
+      '<p>An order you placed was cancelled because the seller\'s account was closed. Nothing was paid on it, so there is nothing to refund.</p>',
+      'order_cancelled');
   }
   if (overrideUsed) {
     await auditLog({

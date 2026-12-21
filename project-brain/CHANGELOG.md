@@ -1,5 +1,16 @@
 # Project Brain Changelog
 
+## 2026-12-21 — Order emails retried, public business pages, honest errors, labelled forms (audit Medium batch 20)
+
+- Order emails are stored and retried until sent (after 1 minute up to 6 hours, 6 tries); an alert names emails that
+  failed every try. Bodies are cleared once sent; rows are kept 7 days (sent) or 30 days (failed) (NB-086, migrate125).
+- Guests and search engines see a business's public page at `/profile/:ownerId` instead of a sign-in prompt, and
+  those pages can be indexed (NB-323).
+- Websites, Explore, Cart and the rooms, tours, classes and deliveries pages show an error with Retry when loading
+  fails, instead of an empty list; Cart shows a skeleton while loading (NB-324).
+- Profile, coupon, business, product and DevOps form fields are named by their labels, groups by their captions; lint
+  now fails on an unlinked label (NB-326).
+
 ## 2026-12-21 — Lighter Business feed, Amharic font, clearer selected state (audit Medium batch 19)
 
 - The Business feed sends only the columns and sections a card draws; a site with 200,000 characters of sections no

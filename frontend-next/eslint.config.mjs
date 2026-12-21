@@ -69,6 +69,8 @@ export default [
         assert: "either",
         depth: 4,
         controlComponents: ["Input", "Textarea", "Checkbox", "Select", "Switch"],
+        // The design-system Label is a <label> too (audit NB-326).
+        labelComponents: ["Label"],
       }],
     },
   },

@@ -18,7 +18,8 @@ import { resolvePartnerAttribution, recordProfileOwnerCommission } from '../lib/
 import { notifyUser } from '../lib/telegram';
 import { emitNotification } from '../socket';
 import { sendPushToUser } from '../lib/push';
-import { sendOrderConfirmation } from '../utils/mailer';
+import { orderConfirmationEmail } from '../utils/mailer';
+import { queueEmail } from '../lib/emailOutbox';
 import * as apiError from '../lib/apiError';
 import { getPrimaryFrontendUrl } from '../lib/frontendUrl';
 import { recordEvent } from '../lib/telemetry';
@@ -333,7 +334,8 @@ router.post('/', requireAuth, codOrderLimiter, async (req: Request, res: Respons
     } catch { /* order creation must not depend on notification delivery */ }
     try {
       const { rows: buyers } = await pool.query('SELECT email FROM users WHERE id=$1', [req.user!.id]);
-      if (buyers[0]?.email) sendOrderConfirmation(buyers[0].email as string, order as unknown as Parameters<typeof sendOrderConfirmation>[1]).catch(()=>undefined);
+      // Stored and retried until sent (lib/emailOutbox.ts, audit NB-086).
+      if (buyers[0]?.email) { const mail = orderConfirmationEmail(order as unknown as Parameters<typeof orderConfirmationEmail>[0]); void queueEmail(buyers[0].email as string, mail.subject, mail.html, 'order_confirmation'); }
     } catch { /* non-fatal */ }
   } catch (err) {
     if (err instanceof InventoryUnavailableError) { res.status(409).json({ error: 'Product inventory changed; please review your cart and try again' }); return; }
@@ -605,7 +607,7 @@ async function handleStripeEvent(event: Record<string,unknown>): Promise<void> {
       notifyUser(order.seller_id as string, `💰 <b>Payment Confirmed!</b>\n${order.product_title}\nAmount: ${order.total_price} ETB via Stripe ✅`).catch(()=>undefined);
       // Confirm email
       pool.query('SELECT email FROM users WHERE id=$1', [order.buyer_id]).then(({rows:buyers}) => {
-        if (buyers[0]?.email) sendOrderConfirmation(buyers[0].email as string, order as Parameters<typeof sendOrderConfirmation>[1]).catch(()=>undefined);
+        if (buyers[0]?.email) { const mail = orderConfirmationEmail(order as Parameters<typeof orderConfirmationEmail>[0]); void queueEmail(buyers[0].email as string, mail.subject, mail.html, 'order_confirmation'); }
       }).catch(()=>undefined);
     }
     return;

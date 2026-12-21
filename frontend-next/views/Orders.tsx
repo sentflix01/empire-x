@@ -89,13 +89,17 @@ function DeliveryTimeline({ orderId, isSeller }: { orderId: string; isSeller: bo
   const [loadFailed, setLoadFailed] = useState(false);
 
   // Backend contract (audit F-003): GET /api/delivery/order/:orderId, POST /api/delivery.
+  // No state updates after the timeline closes (a late answer used to set
+  // state on an unmounted component).
+  const live = React.useRef(true);
+  React.useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
   const load = React.useCallback(() => {
     setLoading(true);
     setLoadFailed(false);
     client.get(`/api/delivery/order/${orderId}`)
-      .then(r => setUpdates(Array.isArray(r.data) ? r.data : []))
-      .catch(() => setLoadFailed(true))
-      .finally(() => setLoading(false));
+      .then(r => { if (live.current) setUpdates(Array.isArray(r.data) ? r.data : []); })
+      .catch(() => { if (live.current) setLoadFailed(true); })
+      .finally(() => { if (live.current) setLoading(false); });
   }, [orderId]);
 
   useEffect(() => { load(); }, [load]);

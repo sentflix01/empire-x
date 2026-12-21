@@ -1,7 +1,7 @@
 ﻿'use client'
 import SafeImage from '@/components/ui/SafeImage';
 import Link from 'next/link';
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { entities, type Showroom } from "@/lib/api/entities";
 import { apiFetch } from "@/lib/api/client";
 import { Search, Plus, Eye } from "lucide-react";
@@ -13,6 +13,8 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/lib/AuthContext';
 import ShowroomDoctorPanel from '@/components/showroom/ShowroomDoctorPanel';
 import ErrorBoundary from '@/components/ErrorBoundary';
+import ErrorState from '@/components/ui/ErrorState';
+import { useLoader } from '@/lib/useLoader';
 import BookmarkButton from '@/components/ui/BookmarkButton';
 
 function ShowroomSkeleton() {
@@ -40,17 +42,13 @@ const CAT_LABELS: Record<string, string> = {
 function Showrooms() {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const [showrooms, setShowrooms] = useState<Showroom[]>([]);
-  const [loading, setLoading] = useState(true);
+  // A failed load shows an error with Retry, not "no websites" (audit NB-324).
+  const { data, status, retry, setData } = useLoader(() => entities.Showroom.filter({ status: "published" }, "-created_at", 50), []);
+  const showrooms: Showroom[] = data ?? [];
+  const setShowrooms = (update: (prev: Showroom[]) => Showroom[]) => setData((prev) => update(prev ?? []));
+  const loading = status === 'loading';
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<string>(ALL_CATEGORIES);
-
-  useEffect(() => {
-    entities.Showroom.filter({ status: "published" }, "-created_at", 50)
-      .then(setShowrooms)
-      .catch(() => setShowrooms([]))
-      .finally(() => setLoading(false));
-  }, []);
 
   // BUG[2]: owner management - edit/delete published showrooms
   const mine = showrooms.filter((s) => s.owner_id && s.owner_id === user?.id);
@@ -119,6 +117,8 @@ function Showrooms() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {Array.from({ length: 4 }).map((_, i) => <ShowroomSkeleton key={i} />)}
           </div>
+        ) : status === 'error' ? (
+          <ErrorState message={t('site.showrooms.loadFailed')} onRetry={retry} retryLabel={t('common.retry')} />
         ) : filtered.length === 0 ? (
           <div className="text-center py-16">
             <BrandLogo size={48} className="w-12 h-12 text-muted-foreground/30 mx-auto mb-3" />

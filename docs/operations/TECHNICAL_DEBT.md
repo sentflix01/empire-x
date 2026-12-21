@@ -3,7 +3,7 @@
 > A living document. Track what needs to improve and why.
 > Add items when you notice them. Resolve them intentionally, not reactively.
 > Priority: High (fix before Phase 2) · Medium (fix in Phase 2) · Low (nice to have)
-> **Last updated:** December 21, 2026 (TD-031 added)
+> **Last updated:** December 21, 2026 (TD-031 and TD-032 added)
 
 ---
 
@@ -166,6 +166,12 @@
 **Problem:** `lib/directOrderExpiry.ts` imports `expireStaleDirectOrders` from `routes/directOrders.ts` and `expireStaleCodOrders` from `routes/orders.ts`. Both use helpers private to those files (notifications, buyer emails, hold windows), so they were not moved with the other shared helpers in batch 18. They are the only allowed exceptions in `backend/__tests__/moduleLayers.test.ts`.
 **Fix:** move both functions and the helpers they use into `lib/orderExpiry.ts`, re-export them from the route files, and delete the two `KNOWN` entries in the test.
 **Impact:** maintainability only; behaviour is correct.
+
+### TD-032: Store slices share `isLoading` and `error`
+**Status:** Open (recorded 2026-12-21, audit NB-324)
+**Problem:** `frontend-next/store/index.ts` combines the auth, cart, feed and notifications slices into one zustand store, and each slice defines `isLoading` and `error`. They are the same two fields, so one slice's loading state overwrites another's: the cart's `loading` can show the auth or feed value. Batch 20 added cart-only `cartLoaded` and `cartLoadError` so the Cart page no longer depends on them.
+**Fix:** give each slice prefixed fields (`authLoading`, `feedLoading`, ...) and update their readers, or move server data to React Query (NB-090).
+**Impact:** wrong loading indicators where a page reads a shared field; data is not affected.
 
 ## Low Priority
 

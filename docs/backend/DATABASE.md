@@ -3,7 +3,7 @@
 > Full ERD: `docs/architecture/ERD.md`
 > Migration files: `backend/db/migrate*.js`
 > Current migrations: **96** numbered files (`migrate.js`, then `migrate2.js` to `migrate97.js`; there is no `migrate52.js`). `migrate-all.js` runs them in numeric order; `migrate-demo.js` prepares the demo database
-> Last updated: 2026-12-09
+> Last updated: 2026-12-21
 
 ---
 
@@ -136,6 +136,7 @@ psql $DATABASE_URL -c "\dt"  # list all tables
 | `migrate122.js` | Search indexes (NB-084): expression GIN `idx_showrooms_search_fts` on the showroom text vector the search uses; trigram GIN indexes on `showrooms.title`/`description`, `user_profiles.display_name` and the five `businesses` search columns. Built `CONCURRENTLY` (tables stay writable); an index left invalid by an interrupted run is rebuilt. Idempotent; rollback: drop the indexes. |
 | `migrate123.js` | `error_counts_minute` (minute, n): every captured server error adds 1 to its minute, so the error-spike alert counts occurrences (NB-304); the alert check deletes minutes older than 7 days. Idempotent; rollback: drop the table (the alert then counts fingerprints again). |
 | `migrate124.js` | `notifications.actor_id` (UUID, nullable, no foreign key) and the partial index `idx_notifications_actor_like` (`user_id, actor_id, link` where `type = 'like'`), so a like or reaction notifies the author once per person and post (NB-514). The column is added under `lock_timeout = 5s` (catalogue change only); the index is built `CONCURRENTLY`. Idempotent; rollback: drop the index, then the column. |
+| `migrate125.js` | New table `email_outbox` (to_email, subject, html, kind, status pending/sending/sent/failed, attempts, last_error, next_attempt_at, claimed_at, sent_at) with a partial index on due rows and one on `(status, created_at)`: order emails are stored, tried at once and retried by the `email-outbox` job (NB-086). The body is cleared once sent; sent rows are kept 7 days, failed rows 30. `kind` must match `^[a-z_]{1,40}$`, so it cannot carry personal data. Idempotent; rollback: `DROP TABLE IF EXISTS email_outbox` (the order routes then need the direct sends back). |
 
 Mewacho and the other deferred areas are not mounted in the launch app. Their historical schemas and records are retained; see `docs/product/POST_LAUNCH_FEATURES.md` before considering data cleanup or a future rebuild.
 
@@ -207,7 +208,7 @@ migrate();
   in the same release that starts using the replacement.
 - **No long transactions.** Keep data backfills in batches outside the schema
   change; `CREATE INDEX CONCURRENTLY` cannot run inside `BEGIN`.
-- Migrations up to `migrate124.js` are applied and their files cannot change
+- Migrations up to ~~`migrate124.js`~~ `migrate125.js` (21 Dec 2026) are applied and their files cannot change
   (the ledger checks a checksum); the older ones that build indexes inside a
   transaction ran when the tables were small.
 

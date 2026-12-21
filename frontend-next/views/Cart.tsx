@@ -12,6 +12,8 @@ import { useTranslation } from "react-i18next";
 import { useFeatureFlag } from "@/lib/useFeatureFlag";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import ErrorState from '@/components/ui/ErrorState';
+import { Skeleton } from '@/components/ui/skeleton';
 
 type CartRow = { id: string; product_id: string; title: string; price: string; currency?: string; quantity: number; seller_id: string; business_id?: string | null; shop_name?: string | null; images?: string; stock?: number | null };
 type CartGroup = { key: string; name: string | null; items: CartRow[] };
@@ -30,7 +32,9 @@ function groupByShop(items: CartRow[]): CartGroup[] {
 
 function Cart() {
   const { t } = useTranslation();
-  const { cart, updateQty, removeItem, clearCart } = useCart();
+  // loaded/loadError: a skeleton until the cart arrives and an error with Retry
+  // when it fails, instead of "Your cart is empty" (audit NB-324).
+  const { cart, updateQty, removeItem, clearCart, loaded = true, loadError = false, refetch } = useCart();
   const [confirmClear, setConfirmClear] = useState(false);
   const { user } = useAuth();
   // Each seller is paid directly (Nodbusiness never holds funds), so items are
@@ -60,7 +64,13 @@ function Cart() {
           )}
         </div>
 
-        {items.length === 0 ? (
+        {user && !loaded ? (
+          <div role="status" aria-label={t('cart.loading')} className="space-y-3">
+            {[1, 2, 3].map((i) => <Skeleton key={i} className="h-24 w-full rounded-2xl" />)}
+          </div>
+        ) : loadError && items.length === 0 ? (
+          <ErrorState message={t('cart.loadFailed')} onRetry={() => { void refetch?.(); }} retryLabel={t('common.retry')} />
+        ) : items.length === 0 ? (
           <div className="text-center py-20 bg-card rounded-2xl border border-border/50">
             <ShoppingBag className="w-16 h-16 text-muted-foreground/20 mx-auto mb-4" />
             <h3 className="font-display text-xl font-bold mb-2">{t('cart.empty')}</h3>

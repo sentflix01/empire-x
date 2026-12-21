@@ -188,8 +188,8 @@ function Search() {
               )}
             </div>
             <div>
-              <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide block mb-1.5">{t('search.sortBy')}</label>
-              <div className="flex flex-wrap gap-1.5">
+              <p id="search-sort-label" className="text-xs font-semibold text-muted-foreground uppercase tracking-wide block mb-1.5">{t('search.sortBy')}</p>
+              <div role="group" aria-labelledby="search-sort-label" className="flex flex-wrap gap-1.5">
                 {SORT_OPTIONS.map(opt => (
                   <button key={opt.value} onClick={() => { setSort(opt.value); if (opt.value === "distance" && !locRequested.current) requestLocation(); }}
                     className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${sort === opt.value ? "bg-primary text-white border-primary" : "border-border/50 text-muted-foreground hover:bg-secondary"}`}>

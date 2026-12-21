@@ -40,3 +40,11 @@ describe('late scheduled jobs (NB-069)', () => {
     expect(evaluate({ ...base, lateJobs: [{ name: 'a', minutes: 130 }, { name: 'b', minutes: 400 }] })[0].severity).toBe('SEV2');
   });
 });
+
+describe('emails that failed every retry (NB-086)', () => {
+  test('none -> no alert; one -> SEV3; ten -> SEV2', () => {
+    expect(evaluate({ ...base, emailsFailed24h: 0 })).toEqual([]);
+    expect(evaluate({ ...base, emailsFailed24h: 1 })[0]).toMatchObject({ key: 'email_outbox_failed', severity: 'SEV3', message: expect.stringContaining('1 email could not') });
+    expect(evaluate({ ...base, emailsFailed24h: 10 })[0].severity).toBe('SEV2');
+  });
+});

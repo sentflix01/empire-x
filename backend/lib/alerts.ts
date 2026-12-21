@@ -23,7 +23,7 @@ export const ALERT_REPEAT_MINUTES = 60;
 export const JOB_LATE_MINUTES = 120;
 export const JOB_LATE_SEV2_MINUTES = 360;
 /** The jobs that run every 15 minutes or hourly (lib/inProcessJobs.ts FREQUENT_JOBS, without this one). */
-const WATCHED_JOBS = ['subscription-lifecycle', 'direct-order-expiry', 'stories-cleanup', 'auth-state-cleanup', 'business-deletions', 'appointment-reminders'];
+const WATCHED_JOBS = ['subscription-lifecycle', 'direct-order-expiry', 'stories-cleanup', 'auth-state-cleanup', 'business-deletions', 'appointment-reminders', 'email-outbox'];
 
 export interface AlertInput {
   errorsLastHour: number;
@@ -33,6 +33,8 @@ export interface AlertInput {
   redisConfigured: boolean;
   /** 15-minute jobs whose last finished run is older than JOB_LATE_MINUTES (NB-069). */
   lateJobs?: Array<{ name: string; minutes: number }>;
+  /** Emails that failed every try in the last 24 hours (lib/emailOutbox.ts, NB-086). */
+  emailsFailed24h?: number;
 }
 export interface Alert { key: string; severity: 'SEV1'|'SEV2'|'SEV3'; message: string }
 
@@ -56,6 +58,12 @@ export function evaluate(i: AlertInput): Alert[] {
   }
 
   if (!i.redisConfigured) out.push({ key: 'redis_down', severity: 'SEV3', message: 'Redis unavailable — revocation/rate-limit paths failing open' });
+
+  const failedEmails = i.emailsFailed24h ?? 0;
+  if (failedEmails > 0) {
+    out.push({ key: 'email_outbox_failed', severity: failedEmails >= 10 ? 'SEV2' : 'SEV3',
+      message: `${failedEmails} email${failedEmails === 1 ? '' : 's'} could not be sent after every retry in the last 24h — check the mail provider (email_outbox)` });
+  }
 
   const late = i.lateJobs ?? [];
   if (late.length) {
@@ -99,6 +107,11 @@ export async function assembleInputs(pool: import('pg').Pool): Promise<AlertInpu
       ORDER BY name`, [WATCHED_JOBS, JOB_LATE_MINUTES],
   ).catch(() => ({ rows: [] as Array<{ name: string; minutes: number }> }));
 
+  // Before migrate125 the table does not exist: no failed emails to report.
+  const mail = await pool.query<{ n: number }>(
+    `SELECT COUNT(*)::int AS n FROM email_outbox WHERE status = 'failed' AND created_at > NOW() - INTERVAL '24 hours'`,
+  ).catch(() => ({ rows: [{ n: 0 }] }));
+
   let redisOk = false;
   const redis = getRedis();
   if (!redis.isNoOp) {
@@ -111,6 +124,7 @@ export async function assembleInputs(pool: import('pg').Pool): Promise<AlertInpu
     lastBackupAt: lastBackup,
     redisConfigured: redisOk,
     lateJobs: jobs.rows,
+    emailsFailed24h: mail.rows[0]?.n ?? 0,
   };
 }
 

@@ -32,6 +32,7 @@ import {
 } from '@/lib/api/rooms';
 import { addDays, formatDay, todayDay } from '@/lib/roomDates';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
+import ErrorState from '@/components/ui/ErrorState';
 
 type Kind = 'room' | 'vehicle' | 'equipment';
 /** Words for rooms and for vehicles rented by the day. */
@@ -239,6 +240,9 @@ export default function BusinessRooms() {
   const { user } = useAuth();
   const params = useSearchParams();
   const [businesses, setBusinesses] = useState<Business[] | null>(null);
+  // A failed load shows an error with Retry, not "add a business first" (audit NB-324).
+  const [bizLoadFailed, setBizLoadFailed] = useState(false);
+  const [bizAttempt, setBizAttempt] = useState(0);
   const [businessId, setBusinessId] = useState<string>('');
   const [rooms, setRooms] = useState<RoomType[]>([]);
   const [bookings, setBookings] = useState<RoomBooking[]>([]);
@@ -259,8 +263,8 @@ export default function BusinessRooms() {
       setBusinesses(list);
       const wanted = params?.get('business');
       setBusinessId(String((list.find((b) => String(b.id) === wanted) ?? list[0])?.id ?? ''));
-    }).catch(() => setBusinesses([]));
-  }, [user?.id, params]);
+    }).catch(() => setBizLoadFailed(true));
+  }, [user?.id, params, bizAttempt]);
 
   const load = useCallback(async () => {
     if (!businessId) return;
@@ -298,6 +302,7 @@ export default function BusinessRooms() {
 
   const roomName = (id: string) => rooms.find((r) => r.id === id)?.name ?? 'Room';
 
+  if (bizLoadFailed) return <ErrorState message="Your businesses could not be loaded. Check your connection and try again." onRetry={() => { setBizLoadFailed(false); setBusinesses(null); setBizAttempt((n) => n + 1); }} retryLabel="Retry" />;
   if (businesses === null) return <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-primary" aria-label="Loading" /></div>;
   if (!businesses.length) {
     return (

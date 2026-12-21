@@ -33,7 +33,7 @@ import { requireAuth, optionalAuth } from '../middleware/auth';
 import { getBusinessSubscriptionAccess } from '../lib/businessSubscriptionPolicy';
 import { businessViewGate, rejectViewGate } from '../lib/siteVisibility';
 import { getPrimaryFrontendUrl } from '../lib/frontendUrl';
-import { sendCustomEmail } from '../utils/mailer';
+import { queueEmail } from '../lib/emailOutbox';
 import { emitNotification } from '../socket';
 import { reserveOrderInventory, releaseOrderInventory, InventoryUnavailableError } from '../services/orderInventory';
 import { validateFileBytes } from '../middleware/upload';
@@ -113,12 +113,13 @@ async function notifyUser(userId: string | null, title: string, body: string, li
 async function emailUser(userId: string | null, subject: string, html: string): Promise<void> {
   if (!userId) return;
   const { rows } = await pool.query<{ email: string }>('SELECT email FROM users WHERE id=$1', [userId]).catch(() => ({ rows: [] as Array<{ email: string }> }));
-  if (rows[0]?.email) await sendCustomEmail(rows[0].email, subject, html).catch(() => undefined);
+  // Stored and retried until sent (lib/emailOutbox.ts, audit NB-086).
+  if (rows[0]?.email) await queueEmail(rows[0].email, subject, html, 'direct_order');
 }
 
 async function emailBuyer(order: Record<string, unknown>, subject: string, html: string): Promise<void> {
   if (typeof order.buyer_email === 'string' && EMAIL_RE.test(order.buyer_email)) {
-    await sendCustomEmail(order.buyer_email, subject, html).catch(() => undefined);
+    await queueEmail(order.buyer_email, subject, html, 'direct_order');
   }
 }
 

@@ -24,6 +24,7 @@ import { useAuth } from '@/lib/AuthContext';
 import { addDeparture, createTour, listTours, removeDeparture, removeTour, updateDeparture, updateTour, type Tour, type TourInput } from '@/lib/api/tours';
 import { addDays, formatDay, todayDay } from '@/lib/roomDates';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
+import ErrorState from '@/components/ui/ErrorState';
 
 const EMPTY = { name: '', days: '1', price_per_person: '', description: '', included: '', not_included: '', itinerary: '', photo_url: '' };
 type TourForm = typeof EMPTY;
@@ -140,6 +141,9 @@ export default function BusinessTours() {
   const params = useSearchParams();
   const on = useFeatureFlag('tour-departures', true);
   const [businesses, setBusinesses] = useState<Business[] | null>(null);
+  // A failed load shows an error with Retry, not "add a business first" (audit NB-324).
+  const [bizLoadFailed, setBizLoadFailed] = useState(false);
+  const [bizAttempt, setBizAttempt] = useState(0);
   const [businessId, setBusinessId] = useState('');
   const [tours, setTours] = useState<Tour[]>([]);
   const [editing, setEditing] = useState<string | 'new' | null>(null);
@@ -151,8 +155,8 @@ export default function BusinessTours() {
       setBusinesses(list);
       const wanted = params?.get('business');
       setBusinessId(String((list.find((b) => String(b.id) === wanted) ?? list[0])?.id ?? ''));
-    }).catch(() => setBusinesses([]));
-  }, [user?.id, params]);
+    }).catch(() => setBizLoadFailed(true));
+  }, [user?.id, params, bizAttempt]);
 
   const load = useCallback(async () => {
     if (!businessId || !on) return;
@@ -170,6 +174,7 @@ export default function BusinessTours() {
   };
 
   if (!on) return <p className="max-w-xl mx-auto py-12 text-center text-sm text-muted-foreground">Tours are not available right now.</p>;
+  if (bizLoadFailed) return <ErrorState message="Your businesses could not be loaded. Check your connection and try again." onRetry={() => { setBizLoadFailed(false); setBusinesses(null); setBizAttempt((n) => n + 1); }} retryLabel="Retry" />;
   if (businesses === null) return <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-primary" aria-label="Loading" /></div>;
   if (!businesses.length) {
     return (

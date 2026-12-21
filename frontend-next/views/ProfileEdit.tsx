@@ -24,7 +24,7 @@ const FacebookIcon   = Rss;
 const YoutubeIcon    = ExternalLink;
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Label, GroupLabel } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { getTemplateById, type TemplateSection } from '@/lib/businessTemplates';
 import WebsiteSectionsPanel from '@/components/profile/WebsiteSectionsPanel';
@@ -449,17 +449,17 @@ function ProfileEdit() {
           {/* Basic info */}
           <Section icon={User} title={t('editProfile.basicInfo')}>
             <div>
-              <Label>{t('editProfile.fullName')}</Label>
-              <Input data-page-guide="profile-edit-name" value={p.display_name} onChange={e => sp('display_name', e.target.value)} placeholder={t('editProfile.fullNamePlaceholder')} className="mt-1 h-11" />
+              <Label htmlFor="profile-name">{t('editProfile.fullName')}</Label>
+              <Input id="profile-name" autoComplete="name" data-page-guide="profile-edit-name" value={p.display_name} onChange={e => sp('display_name', e.target.value)} placeholder={t('editProfile.fullNamePlaceholder')} className="mt-1 h-11" />
             </div>
             <div>
-              <Label>{t('profile.headline')}</Label>
-              <Input value={p.headline} onChange={e => sp('headline', e.target.value)} placeholder={t('editProfile.headlinePlaceholder')} className="mt-1 h-11" />
-              <p className="text-[11px] text-muted-foreground mt-1">{t('editProfile.headlineHint')}</p>
+              <Label htmlFor="profile-headline">{t('profile.headline')}</Label>
+              <Input id="profile-headline" aria-describedby="profile-headline-hint" value={p.headline} onChange={e => sp('headline', e.target.value)} placeholder={t('editProfile.headlinePlaceholder')} className="mt-1 h-11" />
+              <p id="profile-headline-hint" className="text-[11px] text-muted-foreground mt-1">{t('editProfile.headlineHint')}</p>
             </div>
             <div>
-              <Label>{t('editProfile.bio')}</Label>
-              <Textarea data-page-guide="profile-edit-bio" value={p.bio} onChange={e => sp('bio', e.target.value)}
+              <Label htmlFor="profile-bio">{t('editProfile.bio')}</Label>
+              <Textarea id="profile-bio" data-page-guide="profile-edit-bio" value={p.bio} onChange={e => sp('bio', e.target.value)}
                 placeholder={t('editProfile.bioPlaceholder')} rows={4} className="mt-1" />
             </div>
           </Section>
@@ -468,17 +468,17 @@ function ProfileEdit() {
           <Section icon={MapPin} title={t('editProfile.contactLocation')}>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <Label>{t('profile.location')}</Label>
-                <Input data-page-guide="profile-edit-location" value={p.location} onChange={e => sp('location', e.target.value)} placeholder={t('editProfile.cityCountry')} className="mt-1 h-11" />
+                <Label htmlFor="profile-location">{t('profile.location')}</Label>
+                <Input id="profile-location" autoComplete="address-level2" data-page-guide="profile-edit-location" value={p.location} onChange={e => sp('location', e.target.value)} placeholder={t('editProfile.cityCountry')} className="mt-1 h-11" />
               </div>
               <div>
-                <Label>{t('editProfile.phone')}</Label>
-                <Input value={p.phone} onChange={e => sp('phone', e.target.value)} placeholder="+1 234 567 8900" className="mt-1 h-11" />
+                <Label htmlFor="profile-phone">{t('editProfile.phone')}</Label>
+                <Input id="profile-phone" type="tel" inputMode="tel" autoComplete="tel" value={p.phone} onChange={e => sp('phone', e.target.value)} placeholder="+1 234 567 8900" className="mt-1 h-11" />
               </div>
             </div>
             <div>
-              <Label>{t('editProfile.website')}</Label>
-              <Input value={p.website} onChange={e => sp('website', e.target.value)} placeholder="https://yourwebsite.com" className="mt-1 h-11" />
+              <Label htmlFor="profile-website">{t('editProfile.website')}</Label>
+              <Input id="profile-website" type="url" inputMode="url" autoComplete="url" value={p.website} onChange={e => sp('website', e.target.value)} placeholder="https://yourwebsite.com" className="mt-1 h-11" />
             </div>
           </Section>
 
@@ -747,8 +747,8 @@ function ProfileEdit() {
 
           {/* Theme color */}
           <div className="bg-card rounded-2xl border border-border/50 p-4">
-            <Label className="text-sm font-semibold">{t('editProfile.brandColor')}</Label>
-            <div className="flex gap-3 mt-3 flex-wrap">
+            <GroupLabel id="profile-brand-color" className="text-sm font-semibold">{t('editProfile.brandColor')}</GroupLabel>
+            <div role="group" aria-labelledby="profile-brand-color" className="flex gap-3 mt-3 flex-wrap">
               {['#2563EB','#D4AF37','#8B5CF6','#06B6D4','#F97316','#EC4899','#10B981','#EF4444','#0F172A','#64748B'].map(color => (
                 <button key={color} type="button" aria-label={t('editProfile.brandColorNamed', { color })} aria-pressed={b.business_theme_color === color} onClick={() => sb('business_theme_color', color)}
                   className={`w-9 h-9 rounded-full border-2 transition-all shadow-sm ${b.business_theme_color === color ? 'border-foreground scale-110 shadow-md' : 'border-transparent'}`}

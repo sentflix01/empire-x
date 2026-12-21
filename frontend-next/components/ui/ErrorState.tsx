@@ -26,6 +26,7 @@ export default function ErrorState({ message, onRetry, retryLabel = 'Try again' 
       <p className="text-sm font-medium text-destructive mb-4">{message}</p>
       {onRetry && (
         <button
+          type="button"
           onClick={onRetry}
           aria-label={retryLabel}
           className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition-opacity"

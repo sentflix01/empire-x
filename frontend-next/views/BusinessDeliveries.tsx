@@ -23,12 +23,16 @@ import { useAuth } from '@/lib/AuthContext';
 import { createDelivery, listDeliveries, removeDelivery, updateDelivery, type Delivery } from '@/lib/api/deliveries';
 import { TRACKING_STEPS, prettyRef, type TrackingStatus } from '@/lib/transport';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
+import ErrorState from '@/components/ui/ErrorState';
 
 export default function BusinessDeliveries() {
   const { user } = useAuth();
   const params = useSearchParams();
   const on = useFeatureFlag('parcel-tracking', true);
   const [businesses, setBusinesses] = useState<Business[] | null>(null);
+  // A failed load shows an error with Retry, not "add a business first" (audit NB-324).
+  const [bizLoadFailed, setBizLoadFailed] = useState(false);
+  const [bizAttempt, setBizAttempt] = useState(0);
   const [businessId, setBusinessId] = useState('');
   const [list, setList] = useState<Delivery[]>([]);
   const [note, setNote] = useState('');
@@ -41,8 +45,8 @@ export default function BusinessDeliveries() {
       setBusinesses(all);
       const wanted = params?.get('business');
       setBusinessId(String((all.find((b) => String(b.id) === wanted) ?? all[0])?.id ?? ''));
-    }).catch(() => setBusinesses([]));
-  }, [user?.id, params]);
+    }).catch(() => setBizLoadFailed(true));
+  }, [user?.id, params, bizAttempt]);
 
   const load = useCallback(async () => {
     if (!businessId || !on) return;
@@ -80,6 +84,7 @@ export default function BusinessDeliveries() {
   };
 
   if (!on) return <p className="max-w-xl mx-auto py-12 text-center text-sm text-muted-foreground">Parcel tracking is not available right now.</p>;
+  if (bizLoadFailed) return <ErrorState message="Your businesses could not be loaded. Check your connection and try again." onRetry={() => { setBizLoadFailed(false); setBusinesses(null); setBizAttempt((n) => n + 1); }} retryLabel="Retry" />;
   if (businesses === null) return <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-primary" aria-label="Loading" /></div>;
   if (!businesses.length) {
     return (

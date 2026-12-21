@@ -23,6 +23,8 @@ type Preview = {
   business_type?: string | null; address?: string | null; telephone?: string | null;
   geo?: { latitude: number; longitude: number } | null;
   opening_hours?: Array<{ day: string; opens: string; closes: string }>;
+  /** Business previews only: the logo and the published site's path (audit NB-323). */
+  logo?: string | null; site_path?: string | null;
   /** Upcoming classes of a site with a classes section (Education audit F-007). */
   courses?: Array<{ name: string | null; description: string | null; starts_on: string; schedule: string | null; price: number; currency: string }>;
 };
@@ -329,7 +331,41 @@ export async function profileMetadata(userId: string): Promise<Metadata> {
   if (!preview || preview === NOT_PUBLIC || !preview.title) {
     return { title: 'Profile', robots: { index: false, follow: true } };
   }
-  return build(preview, `/profile/${encodeURIComponent(userId)}`, 'Business on Nodbusiness', preview.category ?? undefined);
+  // The profile layout says noindex for signed-in pages; metadata merges
+  // shallowly, so a public business page must say index itself (audit NB-323:
+  // these pages are in the sitemap).
+  return { ...build(preview, `/profile/${encodeURIComponent(userId)}`, 'Business on Nodbusiness', preview.category ?? undefined), robots: { index: true, follow: true } };
+}
+
+/** What a guest sees of a business on /profile/:ownerId, server-rendered (audit NB-323). */
+export type PublicBusinessProfile = {
+  name: string; description: string | null; image: string | null; logo: string | null;
+  category: string | null; business_type: string | null; address: string | null; telephone: string | null;
+  rating: { average: number; count: number } | null; site_path: string | null;
+};
+
+/**
+ * The owner's public business for the guest view of their profile, or null
+ * (no public business, or the API is slow). Shares the cached request that
+ * the page's metadata makes. Contact details are limited by the owner's
+ * public-contact choices on the server.
+ */
+export async function loadPublicBusinessProfile(userId: string): Promise<PublicBusinessProfile | null> {
+  const preview = await loadPreview(`business/${encodeURIComponent(userId)}`);
+  if (!preview || preview === NOT_PUBLIC || !preview.title) return null;
+  const sitePath = typeof preview.site_path === 'string' && /^\/showrooms?\/[A-Za-z0-9-]+$/.test(preview.site_path) ? preview.site_path : null;
+  return {
+    name: preview.business_name || preview.title,
+    description: preview.description ?? null,
+    image: preview.image ?? null,
+    logo: preview.logo ?? null,
+    category: preview.category ?? null,
+    business_type: preview.business_type ?? null,
+    address: preview.address ?? null,
+    telephone: preview.telephone ?? null,
+    rating: preview.rating ?? null,
+    site_path: sitePath,
+  };
 }
 
 export async function profileBusinessJsonLd(userId: string): Promise<Record<string, unknown> | null> {

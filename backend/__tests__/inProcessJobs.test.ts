@@ -26,7 +26,7 @@ it('covers the whole 15-minute set of the workflow', () => {
 it('runs the jobs without their own timer, each through its lease', async () => {
   const fakeJobs = Object.fromEntries(FREQUENT_JOBS.map((n) => [n, { leaseSeconds: 60, run: jest.fn().mockResolvedValue(null) }]));
   const out = await runInProcessTick(fakeJobs);
-  expect(Object.keys(out).sort()).toEqual(['alert-checks', 'auth-state-cleanup']);
-  expect(runExclusive.mock.calls.map((c) => c[0]).sort()).toEqual(['alert-checks', 'auth-state-cleanup']);
+  expect(Object.keys(out).sort()).toEqual(['alert-checks', 'auth-state-cleanup', 'email-outbox']);
+  expect(runExclusive.mock.calls.map((c) => c[0]).sort()).toEqual(['alert-checks', 'auth-state-cleanup', 'email-outbox']);
   for (const n of FREQUENT_JOBS) expect(fakeJobs[n].run).toHaveBeenCalledTimes(HAS_OWN_TIMER.has(n) ? 0 : 1);
 });

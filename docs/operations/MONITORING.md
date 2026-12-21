@@ -253,6 +253,13 @@ Features:
 over 2 hours old (SEV3) or over 6 hours old (SEV2). It shows on the DevOps page; like other SEV2/SEV3 alerts it is not
 paged.
 
+**Since 2026-12-21 (audit NB-086):** order emails go through the `email_outbox` table (`backend/lib/emailOutbox.ts`).
+The `email_outbox_failed` alert counts emails that failed all 6 tries in the last 24 hours: SEV3 from 1, SEV2 from 10.
+It usually means the mail provider (Resend or SMTP) is down or rejecting mail. To look:
+`SELECT kind, status, attempts, last_error, created_at FROM email_outbox WHERE status <> 'sent' ORDER BY created_at DESC LIMIT 50;`
+To send a failed email again once the provider works: `UPDATE email_outbox SET status='pending', attempts=0, next_attempt_at=NOW() WHERE id = '…';`
+(the next `email-outbox` run sends it). `email-outbox` is also watched by `jobs_late`.
+
 The thresholds in `backend/lib/alerts.ts` (error spike, payment success rate, backup age,
 Redis; the error spike counts every captured error in the last 60 minutes from
 `error_counts_minute`, not distinct fingerprints, audit NB-304, migrate123) are evaluated by the `alert-checks` scheduled job every 15 minutes

@@ -24,6 +24,7 @@ import { createClass, listClasses, removeClass, updateClass, type ClassInput, ty
 import { classPrice } from '@/lib/education';
 import { addDays, formatDay, todayDay } from '@/lib/roomDates';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
+import ErrorState from '@/components/ui/ErrorState';
 
 const EMPTY = { name: '', description: '', starts_on: addDays(todayDay(), 14), schedule_text: '', weeks: '', price: '', is_free: false, capacity: '12', for_children: false };
 type ClassForm = typeof EMPTY;
@@ -94,6 +95,9 @@ export default function BusinessClasses() {
   const params = useSearchParams();
   const on = useFeatureFlag('class-enrolment', true);
   const [businesses, setBusinesses] = useState<Business[] | null>(null);
+  // A failed load shows an error with Retry, not "add a business first" (audit NB-324).
+  const [bizLoadFailed, setBizLoadFailed] = useState(false);
+  const [bizAttempt, setBizAttempt] = useState(0);
   const [businessId, setBusinessId] = useState('');
   const [classes, setClasses] = useState<SchoolClass[]>([]);
   const [editing, setEditing] = useState<string | 'new' | null>(null);
@@ -105,8 +109,8 @@ export default function BusinessClasses() {
       setBusinesses(list);
       const wanted = params?.get('business');
       setBusinessId(String((list.find((b) => String(b.id) === wanted) ?? list[0])?.id ?? ''));
-    }).catch(() => setBusinesses([]));
-  }, [user?.id, params]);
+    }).catch(() => setBizLoadFailed(true));
+  }, [user?.id, params, bizAttempt]);
 
   const load = useCallback(async () => {
     if (!businessId || !on) return;
@@ -124,6 +128,7 @@ export default function BusinessClasses() {
   };
 
   if (!on) return <p className="max-w-xl mx-auto py-12 text-center text-sm text-muted-foreground">Classes are not available right now.</p>;
+  if (bizLoadFailed) return <ErrorState message="Your businesses could not be loaded. Check your connection and try again." onRetry={() => { setBizLoadFailed(false); setBusinesses(null); setBizAttempt((n) => n + 1); }} retryLabel="Retry" />;
   if (businesses === null) return <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-primary" aria-label="Loading" /></div>;
   if (!businesses.length) {
     return (

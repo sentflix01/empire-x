@@ -56,6 +56,17 @@ describe('CartSlice', () => {
     expect(store.getState().total).toBe(200);
   });
 
+  it('fetchCart records that the load finished and whether it failed (NB-324)', async () => {
+    const store = buildCartStore();
+    expect(store.getState().cartLoaded).toBe(false);
+    vi.mocked(client.get).mockRejectedValueOnce(new Error('offline'));
+    await store.getState().fetchCart();
+    expect(store.getState()).toMatchObject({ cartLoaded: true, cartLoadError: true });
+    vi.mocked(client.get).mockResolvedValueOnce({ data: { items: [] } });
+    await store.getState().fetchCart();
+    expect(store.getState()).toMatchObject({ cartLoaded: true, cartLoadError: false });
+  });
+
   it('removeItem optimistically removes and rolls back on failure', async () => {
     // Set up initial state with one item
     vi.mocked(client.get).mockResolvedValueOnce({
