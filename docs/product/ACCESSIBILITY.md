@@ -2,7 +2,7 @@
 
 > Making Nodbusiness usable by everyone, including users with disabilities and users on low-end devices.
 > Standard: WCAG 2.2 Level AA (as used by the a11y-audit skill, `.claude/skills/a11y-audit/SKILL.md`)
-> Last updated: 2026-11-12
+> Last updated: 2026-12-18
 
 ---
 
