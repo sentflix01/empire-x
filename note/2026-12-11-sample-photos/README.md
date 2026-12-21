@@ -79,6 +79,9 @@ photos are therefore added without it:
   `picks.py` in the same way (same checks, same record-keeping, also merged by `gen.py`).
   Since batch 47 it also holds `G[type] = {old photo id: "id:<photo id>"}`, a gallery photo replaced in the
   same position (same checks; `add_items.py` applies it and `gen.py` merges it on a full rebuild).
+  Since batch 68 it also holds `D[type] = [sample item name]`, an Unsplash item photo removed so that a clearer
+  Wikimedia Commons or Flickr photo in `picks_commons.py` shows instead (DECISIONS 2026-12-21). `add_items.py`
+  removes it and skips any `A` entry for it, and `gen.py` removes it on a full rebuild; run `commons_add.py` after.
 - `scripts/add_items.py` — adds them to `samplePhotoLibrary.ts` and `samplePhotoCredits.ts` in place, and writes
   `$S/pings.json` for `ping.py`. It stops without changing anything if a type is unknown, an address is not a
   plain photo address, or a photo would be used twice in one type; running it again changes nothing. Run from the
@@ -475,6 +478,8 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
 - Totals after batch 66: 2,299 Unsplash photos in the library; 6 heroes are still also another type's item photo; 3 item photos are still shared by two types; no slots credit freestocks; 1 slot still credits Mulberry Digital (Airport Shuttle hero), 4 Bermix Studio and 3 Sincerely Media.
 - Batch 67 (2026-12-21, 15 searches): two slots. Public Health About (Carlos Magno, community health workers taking blood pressure readings at an outdoor table; was Bermix Studio) and Chiropractic "Follow-up session" (Marc Zeman, a practitioner adjusting a patient's shoulder on a treatment table; was Sincerely Media). Rejected: a filler injection and eyelid stitches offered for brow microblading, a surgeon's skin marking offered for a mole check, airport buses with airline names and readable number plates, massage rather than chiropractic, a bare pair of tweezers, and treatment photos with a child's face. No usable photo yet for Airport Shuttle, "Lash removal", "Mole check" or the two Occupational Therapy slots.
 - Totals after batch 67: 2,301 Unsplash photos in the library; 6 heroes are still also another type's item photo; 3 item photos are still shared by two types; 1 slot still credits Mulberry Digital (Airport Shuttle hero), 3 Bermix Studio and 2 Sincerely Media (both Occupational Therapy).
+- Batch 68 (2026-12-21, Wikimedia Commons categories; Commons search answered "too busy"): three Ethiopian items that reused another type's main photo now have their own Commons photos, under the owner's 21 Dec rule (DECISIONS 2026-12-21). Hotel Restaurant "Fasting platter" (Jforauer, CC BY-SA 4.0, a vegetarian fasting platter on injera; was the Ethiopian Restaurant hero), Tour Operator "Lalibela day trip" (Bernard Gagnon, CC BY-SA 3.0, the cross-shaped roof of Bete Giyorgis; was the Historical Tour hero) and Historical Tour "Northern circuit" (Sailko, CC BY 3.0, the stelae field of Axum; was the Mountain Climb hero). The Unsplash item photos are removed through the new `D` list in `picks_added.py`. Rejected: a Gondar castle for "Northern circuit" (Historical Tour already has "Gondar castles"), a smaller scanned Lalibela print with a border, and platters with diners' faces.
+- Totals after batch 68: 2,301 Unsplash photos in the library and 38 Commons or Flickr item photos; 3 heroes are still also another type's item photo (Business Registration, Car Rental, Refrigerated Transport); 3 item photos are still shared by two types; 1 slot still credits Mulberry Digital (Airport Shuttle hero), 3 Bermix Studio and 2 Sincerely Media.
 
 ## Wikimedia Commons photos (14 Dec 2026)
 
@@ -489,7 +494,9 @@ what each site claims, its API is paid after 100 searches a day, and scraping br
   field, under the template cards and at the foot of the preview.
 - **Addresses:** hotlinked from `upload.wikimedia.org` at a width Wikimedia serves (330, 500, 960, 1280, 1920; it
   refuses others), or the original when it is smaller, with `?nb-sample=1`.
-- **An Unsplash photo always wins:** Commons photos fill only items without one.
+- **An Unsplash photo always wins (outdated since 21 Dec 2026):** Commons photos fill only items without one. Since
+  DECISIONS 2026-12-21 the clearest photo wins: to put a Commons photo in place of an Unsplash item photo, list the
+  item in `picks_added.py` `D` first (see "Files" above for `add_items.py`).
 - **Files:** `commons_photos.json` (each photo's record from the Commons API: file path, width, author, licence,
   licence address, file page), `scripts/picks_commons.py` (type → item → photo) and `scripts/commons_add.py`, which
   checks the licence, author, type, item and one-photo-per-type rule, then writes
