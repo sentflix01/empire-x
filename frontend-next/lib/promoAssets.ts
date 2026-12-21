@@ -36,44 +36,48 @@ export const PROMO = {
   /** 59 s, 9:16, English subtitles: the phone on the landing hero (loops). */
   landing: { small: rendition('landing', 480, 854, 'v4'), large: rendition('landing', 720, 1280, 'v4') },
   /**
-   * 195 s, 9:16, English titles and subtitles: "Get started", for anyone. A
+   * 202 s, 9:16, English titles and subtitles: "Get started", for anyone. A
    * new person signs up, scrolls the For You and Business feeds, likes,
    * follows, sets up a profile and a business, and publishes a website with a
    * video. Real app screens (scripts/promo/real/capture-start.mjs); loads
    * only when opened. Replaced guide-v5 on 14 Dec 2026 (the old files stay).
+   * v2 (21 Dec 2026): opens on its promise, "Start free" chip and closing
+   * card, the film credited; v1 files stay (DECISIONS 2026-12-21).
    */
   guide: {
-    small: rendition('start', 480, 854, 'v1'),
-    large: rendition('start', 720, 1280, 'v1'),
+    small: rendition('start', 480, 854, 'v2'),
+    large: rendition('start', 720, 1280, 'v2'),
     /** The same subtitles as a WebVTT track, for caption tools (CC). */
-    captions: '/promo/start-v1.en.vtt',
-    captionsAm: '/promo/start-v1.am.vtt',
+    captions: '/promo/start-v2.en.vtt',
+    captionsAm: '/promo/start-v2.am.vtt',
   },
   /**
-   * 231 s, 9:16, English titles and subtitles: "For business owners". What a
-   * template is, a website built from scratch and published, the live site
-   * changed with no code (edit, add, move, delete, Update), a second business
-   * with a menu, switching between them, and selling. Real app screens
-   * (capture-owner.mjs); loads only when opened. Replaced builder-v3.
+   * 264 s, 9:16, English titles and subtitles: "For business owners". v2
+   * (21 Dec 2026): a template changed right on the Live preview (words,
+   * prices, photos, a Video part, contact details, a part removed), published,
+   * then changed again (price, Sold out, Today's offer, move, Update); a
+   * second business with a menu, switching between them, and selling. Real
+   * app screens (capture-owner.mjs); loads only when opened. v1 files stay.
    */
   builder: {
-    small: rendition('owner', 480, 854, 'v1'),
-    large: rendition('owner', 720, 1280, 'v1'),
-    captions: '/promo/owner-v1.en.vtt',
-    captionsAm: '/promo/owner-v1.am.vtt',
+    small: rendition('owner', 480, 854, 'v2'),
+    large: rendition('owner', 720, 1280, 'v2'),
+    captions: '/promo/owner-v2.en.vtt',
+    captionsAm: '/promo/owner-v2.am.vtt',
   },
   /**
    * About 4 min, 9:16, English titles and subtitles: "For customers". The
    * feeds, the Nearby map, search by price and distance, a supermarket order
    * from home (tracking, a review), a hotel room, food, a salon booking and
    * the helpers. Real app screens (capture-customer.mjs); loads only when
-   * opened. Replaced story-v2.
+   * opened. Replaced story-v2. v2 (21 Dec 2026): opens on its promise, the
+   * shared link shows the public address, captions and the hotel sheet fixed.
    */
   story: {
-    small: rendition('customer', 480, 854, 'v1'),
-    large: rendition('customer', 720, 1280, 'v1'),
-    captions: '/promo/customer-v1.en.vtt',
-    captionsAm: '/promo/customer-v1.am.vtt',
+    small: rendition('customer', 480, 854, 'v2'),
+    large: rendition('customer', 720, 1280, 'v2'),
+    captions: '/promo/customer-v2.en.vtt',
+    captionsAm: '/promo/customer-v2.am.vtt',
   },
 } as const satisfies Record<string, PromoClip>;
 

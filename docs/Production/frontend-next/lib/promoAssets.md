@@ -23,6 +23,14 @@ anyone), `builder` → `owner-v1` ("For business owners"), `story` →
 `public/promo/`. `pickRendition` picks the smaller file that still covers
 the frame; `posterSrcSet` lists both posters.
 
+Since 21 Dec 2026 the three slots play `start-v2`, `owner-v2` and
+`customer-v2` (DECISIONS 2026-12-21, Landing videos v2, Proposed): each opens
+on a one-line promise (the poster is that frame), shows a "Start free" chip
+at 65 % and ends on a "Start free" card; the owner video's builder part is
+recorded on the Live preview. The `v1` files stay in `public/promo/`; to go
+back, point the three entries at `v1` again. The `v2` Amharic tracks come
+from `scripts/promo/copy.js` (`am`) with the English timings.
+
 The three audience videos also name Amharic subtitles (`captionsAm`,
 `public/promo/<name>-v1.am.vtt`, added 14 Dec 2026). They have the same cues and
 timings as the English file. The English words drawn into the picture are unchanged;

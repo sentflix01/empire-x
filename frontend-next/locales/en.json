@@ -1341,10 +1341,13 @@
     "textLevelValue": "{{n}}% text",
     "watchBuilder": "For business owners",
     "builderTitle": "For business owners: build, change and sell, no code",
-    "builderDescription": "The real Nodbusiness app, with subtitles, for business owners: a template is a ready stack of parts; build a website from scratch part by part (things you sell with prices, opening hours, how to pay, a map, a video), pick a colour, see it on phone, tablet and computer, and publish; on the live site, change a price, add Today's offer, move it up, delete the map and tap Update, with no code; add a second business, a café with a menu website, switch between your businesses, and sell: an order comes in, you set the price and confirm the payment the customer made straight to you.",
+    "builderDescription": "The real Nodbusiness app, with subtitles, for business owners: pick a ready-made template and change it right on the page: tap a heading and type, change prices, rename or delete an item, put in your own photos, add a Video part, fill in your own address, phone, email and WhatsApp, remove a part you do not need, pick a colour and publish; see it on phone, tablet and computer; later change a price, mark an item sold out, add Today's offer, move a part up and tap Update, with no code; add a second business, a café with a menu website, switch between your businesses, and sell: an order comes in, you set the price and confirm the payment the customer made straight to you.",
     "watchStory": "For customers",
     "storyTitle": "For customers: everything near you",
-    "storyDescription": "The real Nodbusiness app, with subtitles, for customers: react, comment, save and share in the For You feed; scroll the Business feed and visit a shop; find milk on the Nearby map at two shops with two prices; search sorted cheapest first and nearest first; read a supermarket's reviews, fill a cart, order, pay the shop directly, tap I've paid, follow the delivery and give five stars; request a hotel room; compare two restaurants' prices and order; book a salon appointment for a free time; and set a price-drop alert, see what you saved, Explore and invite friends."
+    "storyDescription": "The real Nodbusiness app, with subtitles, for customers: react, comment, save and share in the For You feed; scroll the Business feed and visit a shop; find milk on the Nearby map at two shops with two prices; search sorted cheapest first and nearest first; read a supermarket's reviews, fill a cart, order, pay the shop directly, tap I've paid, follow the delivery and give five stars; request a hotel room; compare two restaurants' prices and order; book a salon appointment for a free time; and set a price-drop alert, see what you saved, Explore and invite friends.",
+    "watchAgain": "Watch again",
+    "endTitle": "Ready to try it?",
+    "filmCredit": "The film in the video is Big Buck Bunny, © 2008 Blender Foundation, www.bigbuckbunny.org, licensed under CC BY 3.0 (creativecommons.org/licenses/by/3.0)."
   },
   "reviews": {
     "title": "Customer reviews",

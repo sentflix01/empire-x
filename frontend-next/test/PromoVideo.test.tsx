@@ -5,7 +5,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { render, screen, fireEvent, act, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, act, waitFor, within } from '@testing-library/react';
 import React from 'react';
 import { PROMO, pickRendition } from '@/lib/promoAssets';
 import i18n from '@/lib/i18n';
@@ -119,15 +119,20 @@ describe('PromoGuide', () => {
     }
   });
 
-  it('each Amharic subtitle file has the same cues and timings as the English one, all translated', () => {
+  it('each Amharic subtitle file has every English cue at the same time, all translated', () => {
     for (const clip of Object.values(PROMO)) {
       if (!('captionsAm' in clip) || !clip.captionsAm) continue;
       const read = (f: string) => readFileSync(join(process.cwd(), 'public', f), 'utf8');
       const times = (t: string) => t.split('\n').filter((l) => l.includes('-->'));
       const en = read(clip.captions!); const am = read(clip.captionsAm);
       expect(am.startsWith('WEBVTT')).toBe(true);
-      // Same start and end times; the Amharic cues add settings that place them at the top, clear of the English words in the picture.
-      expect(times(am).map((l) => l.split(' ').slice(0, 3).join(' '))).toEqual(times(en));
+      // Every English cue at the same start and end time; the Amharic cues add settings that place them at the top,
+      // clear of the English words in the picture. From v2 the Amharic track also carries the few words drawn on the
+      // picture itself (the opening promise, the "Start free" chip and closing card), so it may have up to 3 more cues.
+      const amTimes = times(am).map((l) => l.split(' ').slice(0, 3).join(' '));
+      times(en).forEach((t) => expect(amTimes, t).toContain(t));
+      expect(amTimes.length - times(en).length).toBeGreaterThanOrEqual(0);
+      expect(amTimes.length - times(en).length).toBeLessThanOrEqual(3);
       times(am).forEach((l) => expect(l).toMatch(/ line:3% /));
       const text = am.split('\n').filter((l, i, all) => i > 0 && all[i - 1].includes('-->'));
       text.forEach((l) => expect(l, l).toMatch(/[\u1200-\u137F]/)); // every cue has Ethiopic script
@@ -143,6 +148,43 @@ describe('PromoGuide', () => {
     expect(video.querySelector('source')?.getAttribute('src')).toMatch(/^\/promo\/owner-\d+x\d+-v\d+\.mp4$/);
     expect(video.querySelector('track')?.getAttribute('src')).toMatch(/^\/promo\/owner-v\d+\.en\.vtt$/);
     expect(screen.getAllByTestId('promo-guide-video')).toHaveLength(1);
+  });
+
+  it('offers Start free under the player and when the video ends, only with cta', () => {
+    const { unmount } = render(<PromoGuide />);
+    fireEvent.click(screen.getByRole('button', { name: 'Watch how it works' }));
+    expect(screen.queryByTestId('promo-guide-start')).toBeNull();
+    fireEvent.ended(screen.getByTestId('promo-guide-video'));
+    expect(screen.queryByTestId('promo-guide-end')).toBeNull();
+    unmount();
+
+    render(<PromoGuide cta />);
+    fireEvent.click(screen.getByRole('button', { name: 'Watch how it works' }));
+    expect(screen.getByTestId('promo-guide-start')).toHaveAttribute('href', '/register');
+    const video = screen.getByTestId('promo-guide-video') as HTMLVideoElement;
+    video.play = vi.fn().mockResolvedValue(undefined);
+    fireEvent.ended(video);
+    const end = screen.getByTestId('promo-guide-end');
+    expect(within(end).getByRole('link', { name: /Start free/ })).toHaveAttribute('href', '/register');
+    fireEvent.click(within(end).getByRole('button', { name: 'Watch again' }));
+    expect(video.play).toHaveBeenCalled();
+    expect(video.currentTime).toBe(0);
+    expect(screen.queryByTestId('promo-guide-end')).toBeNull();
+  });
+
+  it('credits the film in the Get started video, and only there', () => {
+    const { unmount } = render(<PromoGuide />);
+    fireEvent.click(screen.getByRole('button', { name: 'Watch how it works' }));
+    expect(screen.getByRole('dialog')).toHaveAccessibleDescription(/Big Buck Bunny, © 2008 Blender Foundation.*CC BY 3\.0/);
+    unmount();
+    render(<PromoGuide video="story" />);
+    fireEvent.click(screen.getByRole('button', { name: 'For customers' }));
+    expect(screen.getByRole('dialog')).not.toHaveAccessibleDescription(/Big Buck Bunny/);
+  });
+
+  it('the link variant shows the label and the length', () => {
+    render(<PromoGuide variant="link" meta="3 min" />);
+    expect(screen.getByRole('button', { name: /Watch how it works.*3 min/ })).toBeInTheDocument();
   });
 
   it('every promo file it names exists in public/', () => {
