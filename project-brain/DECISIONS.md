@@ -3145,6 +3145,42 @@ items in the open list until confirmed.
 - **To reverse:** turn `studio_inline_settings` off (or `FF_STUDIO_INLINE_SETTINGS=false`); the form keeps every
   setting.
 
+### 2026-12-21 — Studio: the last words on the Live preview (Step 10)
+
+- **Status:** Accepted (owner, 21 Dec 2026: "Start Step 10", after the plan with four parts). Part 1 done
+  (21 Dec 2026); parts 2–4 to follow.
+- **Decision owner:** Project owner
+- **Context:** after Step 9 a scratch count (every section rendered with test words in the unit-test setup) found
+  54 words that still needed the form: 28 shown on the page but inside a longer line (a car's "2019 · 85,000 km ·
+  Diesel", "Licence no. 4512", a plan's price next to "/month"), so Studio could not find an element holding just
+  that value; 3 comma-separated choice lists shown as a dropdown in the quote and school forms; 23 not shown on
+  the page at all (an item's choices, coffee lot details when export lots are off, room check-in times and the
+  stay, tour and rental rules, a branch phone, gallery captions).
+- **Plan (owner's go-ahead):** behind the flag `studio_page_words`, one commit and report per part. 1. Facts in a
+  line become typeable. 2. Words with no place on the page go in the section's or the item's Settings panel. 3. A
+  guard test that fails when a field has no way to be changed on the page, and browser tests. 4. Docs and checks.
+  Whether "Hide form" becomes the default afterwards is a separate product decision for the owner.
+- **Part 1 decision:** section renderers draw lines of facts with `FactsLine` and values inside a sentence with
+  `ValueIn` (`frontend-next/components/showroom/ValueText.tsx`) instead of joining strings: vehicles, animals,
+  property units, portfolio projects, event date and seats, licence number and valid-until, plan price, case
+  study result, areas served, a farm item's minimum order, registration number and lot facts (`lotFacts` in
+  `lib/agriculture.ts`; `lotLine` keeps its text for orders). Only inside Studio's Live preview with the flag on
+  (`FactSpansProvider` in `BuilderPreview`) is each value drawn in its own `<span data-fact>`; the usual search
+  then finds it and the typing box opens over it, saving through the same field as the form.
+- **Option rejected:** drawing the spans on the published site too. It is simpler, but VoiceOver on iPhone stops
+  at each inline element, so a visitor would hear one line as several pieces. The published site's markup is
+  unchanged (an existing test that reads "Licence no. FA/1234/15" as one text found this).
+- **Checks (part 1):** 8 unit tests (`frontend-next/test/showroom/pageWords.test.tsx`): the line reads the same
+  with each fact in its own span in Studio and as one piece of text elsewhere; a value inside a sentence; the lot
+  line for orders is unchanged; every fact of each car is typeable and two cars' equal facts stay their own;
+  typing the mileage saves only that car; a licence number and date; flag off finds what it found before. The
+  scratch count: 54 gaps before, 26 with the flag on, the same 54 with it off. In Chromium on the production build
+  at 1440 px, iPhone 13 and 320 px: each fact of the Vehicle Import template's car is typeable, the typing box sits
+  exactly over the mileage, the change reaches the form and Undo puts it back. The 12 Studio browser tests pass.
+- **Cost:** free; no backend or database change apart from the flag.
+- **To reverse:** turn `studio_page_words` off (or `FF_STUDIO_PAGE_WORDS=false`); the form keeps every field and
+  the published site is unchanged either way.
+
 ### 2026-12-18 — The app copes with a busy API; the proxy secret must be set
 
 - **Status:** Accepted (owner, 18 Dec 2026: "fix all this") for items 1–3. Item 4 is an owner step. Item 5 is

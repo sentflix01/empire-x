@@ -76,6 +76,13 @@ export interface PreviewEditing {
    */
   listText?: boolean;
   /**
+   * Facts inside a longer line ("2019 · Diesel", "Licence no. 4512") can be
+   * typed over too (flag studio_page_words, DECISIONS 2026-12-21, Step 10
+   * part 1): BuilderPreview then draws each in its own span
+   * (components/showroom/ValueText.tsx), so the usual search finds it.
+   */
+  pageWords?: boolean;
+  /**
    * Photos on the page (flag studio_inline_photos, DECISIONS 2026-12-18): each
    * photo of the chosen or pointed-at section gets Change photo and Remove.
    * The value is the photo's address, or a whole list when the photo is in one.

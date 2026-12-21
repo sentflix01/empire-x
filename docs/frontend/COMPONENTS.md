@@ -371,6 +371,16 @@ place on a narrow grid. After a touch, the frame ignores the "mouse leave" the
 browser sends for the finger, so the tapped item keeps its buttons, and the
 first tap on an item of a section not chosen yet shows that item's buttons.
 
+With the flag `studio_page_words` (Step 10, DECISIONS 2026-12-21) facts drawn
+inside a longer line ("2019 · 85,000 km · Diesel", "Licence no. 4512") can be
+typed over. Section renderers draw such lines with `FactsLine` and `ValueIn`
+(`components/showroom/ValueText.tsx`) instead of joining strings. Inside
+`BuilderPreview` with `PreviewEditing.pageWords`, `FactSpansProvider` makes them
+draw each value in its own `<span data-fact>`, so the usual search
+(`findTextElement`) finds it. Everywhere else, the published site included,
+they draw the same single piece of text as before, so screen readers read the
+line as one. Use them for any new line that joins an item's facts.
+
 ### Studio: fields, save status and touch targets
 `BuilderForm` text fields use `lib/builderFieldRules.ts` (the server's limits):
 phone/email/link keyboards, a message under a wrong value once the owner leaves
