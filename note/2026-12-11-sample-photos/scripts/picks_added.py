@@ -115,7 +115,8 @@ A = {
   "Auto Parts & Garage": {"Brake check": "id:ii4XEyJEm_I", "Car battery 70Ah": "id:ID7LtHknZEQ"},
   "Aviation Training": {"Ground handling course": "id:XlTgH05X5uc", "Ticketing and reservations": "id:tzJKdu4bxuM"},
   # "Baby & Maternity" / "Newborn starter set" was a photo credited to the company account "Mediamodifier" (a mockup maker): now a star-print baby bodysuit, a cap and a dark bodysuit hanging on pegs (batch 54).
-  "Baby & Maternity": {"Baby carrier": "id:m9nKZ9y-atE", "Maternity dress": "id:-ABgj_gy_D4", "Newborn starter set": "id:kG_T5Mp4p_4"},
+  # "Baby & Maternity" / "Baby carrier" was a photo credited to the studio account "Ambitious Studio": now a sleeping newborn held in a striped ring sling, faces out of frame (batch 62).
+  "Baby & Maternity": {"Baby carrier": "id:Oo8c6GC3kos", "Maternity dress": "id:-ABgj_gy_D4", "Newborn starter set": "id:kG_T5Mp4p_4"},
   "Bakery & Pastry": {"Dabo": "id:lKDioOEj7v4"},
   "Barber Supply": {"Barber cape": "id:iOdWp__E6AA", "Clipper blades": "id:wQHiUMEZs_k"},
   # "Bed & Breakfast" / "Twin room" was the same photo as Hotel & Guesthouse's "Family room": now two single iron beds in a sunlit attic room (batch 43).
@@ -302,6 +303,8 @@ A = {
 # H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.py, which is kept as the record of
 # the first pick. The photo record is in ../added_photos.json. Applied by add_items.py, merged by gen.py.
 H = {
+  # Was "1RNQ11ZODJM", a photo credited to the studio account "Ambitious Studio": now elliptical trainers in a timber-framed gym looking out over a mountain valley (batch 62).
+  "Gym & Fitness": "id:tFUdCuEXCY0",
   # Was "DjGSoA8ubzo", a photo credited to the company account "dlxmedia.hu": now a microphone on a stand in front of a blurred hall audience (batch 58).
   "Public Speaking": "id:IkEpl3JkVqU",
   # Was "htQznS-Rx7w", a photo credited to the company account "Kit (formerly ConvertKit)": now colourful pushpins marking places on a paper world map (batch 58).
@@ -331,6 +334,8 @@ H = {
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
 # batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
 B = {
+  # Was "83iRRfY_mWI", a photo credited to the studio account "Ambitious Studio": now a curving line of yellow training cones on green grass (batch 62).
+  "Sports Academy": "id:vsJsZmm0zv4",
   # Was "5uLbdKsUXMg", a photo credited to the brand account "Sincerely Media": now a resistance band with handles beside two dumbbells on a wooden floor (batch 59).
   "Physiotherapy": "id:IZOAOjvwhaM",
   # Was "I3HPUolh5hA", a photo credited to the company account "Mediamodifier" (a mockup maker): now a desk with a calculator, ring binders, a squared notebook and a pencil (batch 56).
@@ -402,6 +407,14 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "ohLL3ohmRX4", a photo credited to the company account "Hyundai Motor Group": now a hand washing a foam-covered car with a wash mitt (batch 62).
+  "Car Wash": {"ohLL3ohmRX4": "id:4KUiiAK16PA"},
+  # Was "QmH_pfIuojQ", a photo credited to the business account "Waves Barbershop": now a quilted leather barber chair in a dimly lit barbershop (batch 62).
+  "Men's Salon": {"QmH_pfIuojQ": "id:BBGyxhtPpC0"},
+  # Was "qIRQSs-ziyc", a photo credited to the business account "Waves Barbershop": now a salon trolley with a hair dryer, brushes, combs and a spray bottle (batch 62).
+  "Hair Salon": {"qIRQSs-ziyc": "id:sLMppPKdmkU"},
+  # Was "lPfKACLdX2c", a photo credited to the studio account "Ambitious Studio": now a rail of colourful sports jerseys on white hangers (batch 62).
+  "Fitness Wear": {"lPfKACLdX2c": "id:94Tvp4AhlUU"},
   # Was "0-HAIyTj7Xw", a photo credited to the brand account "freestocks": now a hand holding three blister packs of white tablets (batch 61).
   # Was "nss2eRzQwgw", a photo credited to the brand account "freestocks": now two blister packs of white tablets on a grey table (batch 61).
   "Pharmacy & Drugstore": {"0-HAIyTj7Xw": "id:dWUCuIEKjeg", "nss2eRzQwgw": "id:IyBoSN9dPhY"},
