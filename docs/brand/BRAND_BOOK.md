@@ -4,7 +4,7 @@
 > Every designer, developer, marketer, and partner follows this guide.
 > Consistency builds trust. Trust builds brands.
 >
-> Last reviewed: 2026-11-09 · Last updated: 2026-12-21 (WCAG version only)
+> Last updated: 2026-12-21 (WCAG version only) · Last reviewed: 2026-11-09
 
 ---
 
