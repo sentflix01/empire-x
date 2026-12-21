@@ -11,10 +11,16 @@
  * "Promo videos load when visible"). The player is a modal dialog: focus
  * stays inside, Esc or the 44 px close button closes it, and focus returns
  * to the button.
+ *
+ * `cta` (the landing page, for visitors who are not signed in) adds a
+ * "Start free" link under the player and, when the video ends, a panel with
+ * "Start free" and "Watch again" (decision "Landing videos v2: P1 fixes",
+ * 21 Dec 2026).
  */
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import Link from 'next/link';
 import * as Dialog from '@radix-ui/react-dialog';
-import { Play, X } from 'lucide-react';
+import { ArrowRight, Play, RotateCcw, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PROMO, pickRendition, type PromoClip, type PromoRendition } from '@/lib/promoAssets';
 import { cn } from '@/lib/utils';
@@ -23,9 +29,10 @@ type Props = {
   /**
    * "pill" shows the label; "icon" is a round button whose label is read by
    * screen readers only; "row" is a full-width row with the label and `meta`
-   * (for example the length) under it.
+   * (for example the length) under it; "link" is a small text link with a play
+   * icon and `meta` after the label (the landing hero on phones).
    */
-  variant?: 'pill' | 'icon' | 'row';
+  variant?: 'pill' | 'icon' | 'row' | 'link';
   /** Second line of a "row", such as "3 min". */
   meta?: string;
   /** Which video the button opens. */
@@ -33,21 +40,26 @@ type Props = {
   className?: string;
   /** A "row" on a dark background in both themes (the landing hero): white meta text and play circle. */
   onDark?: boolean;
+  /** Adds "Start free" under the player and when the video ends (only where visitors are signed out). */
+  cta?: boolean;
 };
 
 type Words = [key: string, fallback: string];
-const VIDEOS: Record<NonNullable<Props['video']>, { clip: PromoClip; label: Words; title: Words; description: Words }> = {
+/** The film laid into the Get started video's player (scripts/promo/real/README.md); its CC BY 3.0 credit. */
+const FILM_CREDIT: Words = ['promo.filmCredit', 'The film in the video is Big Buck Bunny, © 2008 Blender Foundation, www.bigbuckbunny.org, licensed under CC BY 3.0 (creativecommons.org/licenses/by/3.0).'];
+const VIDEOS: Record<NonNullable<Props['video']>, { clip: PromoClip; label: Words; title: Words; description: Words; credit?: Words }> = {
   guide: {
     clip: PROMO.guide,
     label: ['promo.watch', 'Watch how it works'],
     title: ['promo.guideTitle', 'Get started on Nodbusiness'],
+    credit: FILM_CREDIT,
     description: ['promo.guideDescription', 'The real Nodbusiness app, with subtitles: a new person signs up with an email and a 6-digit code, scrolls the For You feed past many people\'s posts and the Business feed past many shops, likes and comments, visits a shop\'s website and follows it, sets up a personal profile with a photo and a YouTube link, adds a business with a logo, a cover and a map pin, builds its website with a Video section, publishes it, and the video plays on the website and in the Business feed.'],
   },
   builder: {
     clip: PROMO.builder,
     label: ['promo.watchBuilder', 'For business owners'],
     title: ['promo.builderTitle', 'For business owners: build, change and sell, no code'],
-    description: ['promo.builderDescription', 'The real Nodbusiness app, with subtitles, for business owners: a template is a ready stack of parts; build a website from scratch part by part (things you sell with prices, opening hours, how to pay, a map, a video), pick a colour, see it on phone, tablet and computer, and publish; on the live site, change a price, add Today\'s offer, move it up, delete the map and tap Update, with no code; add a second business, a café with a menu website, switch between your businesses, and sell: an order comes in, you set the price and confirm the payment the customer made straight to you.'],
+    description: ['promo.builderDescription', 'The real Nodbusiness app, with subtitles, for business owners: pick a ready-made template and change it right on the page: tap a heading and type, change prices, rename or delete an item, put in your own photos, add a Video part, fill in your own address, phone, email and WhatsApp, remove a part you do not need, pick a colour and publish; see it on phone, tablet and computer; later change a price, mark an item sold out, add Today\'s offer, move a part up and tap Update, with no code; add a second business, a café with a menu website, switch between your businesses, and sell: an order comes in, you set the price and confirm the payment the customer made straight to you.'],
   },
   story: {
     clip: PROMO.story,
@@ -59,37 +71,59 @@ const VIDEOS: Record<NonNullable<Props['video']>, { clip: PromoClip; label: Word
 
 /**
  * The player's width in CSS px (matches the classes on Dialog.Content): at
- * most 380 px and 86% of the screen height. On phones it leaves an 88 px
+ * most 380 px and 86% of the screen height (less 64 px with `cta`, for the
+ * "Start free" link under it). On phones it leaves an 88 px
  * column on the right free, where the always-visible assistant buttons float,
  * so they never cover the video's controls.
  */
-function playerWidth(): number {
+function playerWidth(cta = false): number {
   if (typeof window === 'undefined') return 380;
   const wide = window.innerWidth >= 640;
-  return Math.min(wide ? window.innerWidth * 0.92 : window.innerWidth * 0.96 - 88, 380, (window.innerHeight * 0.86 * 9) / 16);
+  return Math.min(wide ? window.innerWidth * 0.92 : window.innerWidth * 0.96 - 88, 380, ((window.innerHeight * 0.86 - (cta ? 64 : 0)) * 9) / 16);
 }
 
 function prefersReducedMotion(): boolean {
   try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; }
 }
 
-export default function PromoGuide({ variant = 'pill', video = 'guide', meta, className, onDark = false }: Props) {
+export default function PromoGuide({ variant = 'pill', video = 'guide', meta, className, onDark = false, cta = false }: Props) {
   const { t, i18n } = useTranslation();
   const amharic = (i18n.language ?? '').startsWith('am');
   const [clip, setClip] = useState<PromoRendition | null>(null);
+  const [ended, setEnded] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const v = VIDEOS[video];
   const label = t(...v.label);
+  const startFree = t('landing.startFree', 'Start free');
+
+  function watchAgain() {
+    setEnded(false);
+    const el = videoRef.current;
+    if (!el) return;
+    el.currentTime = 0;
+    void el.play()?.catch(() => {});
+    el.focus();
+  }
 
   function onOpenChange(open: boolean) {
+    setEnded(false);
     if (!open) { setClip(null); return; }
-    const w = playerWidth();
+    const w = playerWidth(cta);
     setClip(pickRendition(v.clip, w, (w * 16) / 9, window.devicePixelRatio || 1));
   }
 
   return (
     <Dialog.Root open={!!clip} onOpenChange={onOpenChange}>
       <Dialog.Trigger asChild>
-        {variant === 'row' ? (
+        {variant === 'link' ? (
+          <button
+            type="button"
+            className={cn('inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm font-medium text-white/85 underline-offset-4 hover:text-white hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white', className)}
+          >
+            <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+            <span>{label}{meta && <span className="text-white/70"> · {meta}</span>}</span>
+          </button>
+        ) : variant === 'row' ? (
           <button
             type="button"
             className={cn(
@@ -125,15 +159,22 @@ export default function PromoGuide({ variant = 'pill', video = 'guide', meta, cl
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-overlay bg-black/85" />
-        <Dialog.Content className="fixed left-[4vw] top-1/2 z-overlay w-[min(calc(96vw_-_88px),380px,calc(86svh*9/16))] -translate-y-1/2 focus:outline-none sm:left-1/2 sm:w-[min(92vw,380px,calc(86svh*9/16))] sm:-translate-x-1/2">
+        {/* With cta, the player is a little narrower so the "Start free" link under it still fits a short screen. */}
+        <Dialog.Content className={`fixed left-[4vw] top-1/2 z-overlay -translate-y-1/2 focus:outline-none sm:left-1/2 sm:-translate-x-1/2 ${cta
+          ? 'w-[min(calc(96vw_-_88px),380px,calc((86svh_-_64px)*9/16))] sm:w-[min(92vw,380px,calc((86svh_-_64px)*9/16))]'
+          : 'w-[min(calc(96vw_-_88px),380px,calc(86svh*9/16))] sm:w-[min(92vw,380px,calc(86svh*9/16))]'}`}>
           <Dialog.Title className="sr-only">{t(...v.title)}</Dialog.Title>
           <Dialog.Description className="sr-only">
             {t(...v.description)}
+            {v.credit && ` ${t(...v.credit)}`}
           </Dialog.Description>
-          <div className="rounded-[2.25rem] bg-inverse p-2 shadow-2xl ring-1 ring-white/15">
+          <div className="relative rounded-[2.25rem] bg-inverse p-2 shadow-2xl ring-1 ring-white/15">
             {clip && (
               <video
+                ref={videoRef}
                 key={clip.mp4}
+                onEnded={() => { if (cta) setEnded(true); }}
+                onPlay={() => setEnded(false)}
                 controls
                 autoPlay={!prefersReducedMotion()}
                 playsInline
@@ -154,7 +195,26 @@ export default function PromoGuide({ variant = 'pill', video = 'guide', meta, cl
                 )}
               </video>
             )}
+            {cta && ended && (
+              <div className="absolute inset-2 flex flex-col items-center justify-center gap-3 rounded-[1.75rem] bg-black/75 p-6 text-center text-white" data-testid="promo-guide-end">
+                <p className="text-lg font-bold">{t('promo.endTitle', 'Ready to try it?')}</p>
+                <Link href="/register" className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-5 font-semibold text-primary-foreground hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                  {startFree}
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <button type="button" onClick={watchAgain} className="inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-white/90 ring-1 ring-white/40 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                  {t('promo.watchAgain', 'Watch again')}
+                </button>
+              </div>
+            )}
           </div>
+          {cta && (
+            <Link href="/register" data-testid="promo-guide-start" className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-primary-foreground shadow-lg hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+              {startFree}
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          )}
           <Dialog.Close
             className="absolute -right-14 top-0 inline-flex h-11 w-11 items-center justify-center rounded-full bg-white text-foreground shadow-lg transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             aria-label={t('promo.close', 'Close')}

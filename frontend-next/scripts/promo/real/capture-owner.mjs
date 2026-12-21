@@ -9,8 +9,8 @@
  *
  * Usage (from frontend-next/, after `source ~/.nodbusiness-local/env.sh`):
  *   node scripts/promo/real/capture-owner.mjs
- *   node scripts/promo/real/capture-owner.mjs o-tpl,o-build   # only these
- * Later steps use what earlier ones made (o-edit needs o-build's site), so
+ *   node scripts/promo/real/capture-owner.mjs o2-tpl,o2-build   # only these
+ * Later steps use what earlier ones made (o2-edit needs o2-build's site), so
  * run the steps they need with them. PROMO_DEBUG=<folder> keeps a screenshot
  * of a step that fails.
  */
@@ -124,8 +124,8 @@ const liveOf = async (owner, title) => (await d.pool.query(
 const CATEGORY = (c) => `${WEB}/showroom/create?step=2&category=${encodeURIComponent(c).replace(/%20/g, '+')}`;
 
 try {
-  // ── 1 · What a template is: a ready stack of parts ──
-  await step('o-tpl', d.abebe, async (page, S) => {
+  // ── 1 · What a template is: a ready page, its parts shown as tabs on the card ──
+  await step('o2-tpl', d.abebe, async (page, S) => {
     await page.goto(`${WEB}/profile?view=business`, { waitUntil: 'networkidle' });
     await settle(page, 1500);
     const build = visible(page.getByRole('link', { name: /Showroom Studio|Build/ }).or(page.getByRole('button', { name: /Showroom Studio|Build/ })));
@@ -140,109 +140,221 @@ try {
     await settle(page, 2000);
     await cap.snap(page, S, 'c');
     // Many ready-made templates: scroll the list.
+    // The list scrolls inside its own box, not the window: find that box.
+    const box = await page.getByTestId('template-tile').first().evaluate((el) => {
+      for (let p = el.parentElement; p; p = p.parentElement) {
+        const o = getComputedStyle(p).overflowY;
+        if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight + 40) { p.setAttribute('data-promo-scroll', ''); return true; }
+      }
+      return false;
+    });
     for (const n of ['c2', 'c3']) {
-      await smoothScroll(page, 420, 700);
+      await smoothScroll(page, 420, 700, box ? '[data-promo-scroll]' : null);
       await settle(page, 800);
       await cap.snap(page, S, n);
     }
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await settle(page, 600);
-    const tpl = visible(page.getByText('Fashion & Clothing Store'));
-    await tpl.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 420));
-    await cap.snap(page, S, 'd0', { wait: 500 });
-    await cap.tap(page, S, 'tpl', tpl, { scroll: false });
-    await settle(page, 2000);
-    await cap.snap(page, S, 'd');
-    const go = visible(page.getByRole('button', { name: 'Customize Starter' }));
-    await cap.tap(page, S, 'go', go);
-    await settle(page, 2500);
-    await cap.snap(page, S, 'e');
-    // The template is a stack of parts: the Sections list.
-    await cap.tap(page, S, 'sections', tab(page, 'Sections'), { scroll: false });
-    await page.waitForTimeout(900);
-    await toTop(page);
-    await cap.snap(page, S, 'f', { wait: 500 });
-    const list = visible(page.getByText(/^Your page/));
-    await list.evaluate((el) => {
-      let box = el.parentElement;
-      while (box && !(box.scrollHeight > box.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
-      if (box) box.scrollBy(0, 260);
-    });
-    await cap.snap(page, S, 'g', { wait: 600 });
-    await cap.tap(page, S, 'preview', tab(page, 'Preview'), { scroll: false });
-    await settle(page, 1500);
-    await toTop(page);
-    await cap.snap(page, S, 'h', { wait: 500 });
-  });
-
-  // ── 2 · Build Abebe Store's website from scratch ──
-  await step('o-build', d.abebe, async (page, S) => {
-    await page.goto(CATEGORY('Business & Commerce'), { waitUntil: 'networkidle' });
-    await settle(page, 1800);
-    await cap.snap(page, S, 'a');
-    await cap.tap(page, S, 'scratch', visible(page.getByRole('button', { name: /^Start from scratch/ })), { scroll: false });
-    await visible(page.getByRole('button', { name: 'Publish' })).waitFor({ timeout: 30000 });
-    await settle(page, 2000);
-    await cap.snap(page, S, 'b');
-    await cap.tap(page, S, 'sections', tab(page, 'Sections'), { scroll: false });
+    // The grocery template's card: its tabs are the parts of its page.
+    const name = visible(page.getByRole('button', { name: /^Supermarket & Grocery/ }));
+    const tile = page.getByTestId('template-tile').filter({ hasText: 'Supermarket & Grocery' }).first();
+    await tile.evaluate((el) => el.scrollIntoView({ block: 'center' }));
     await page.waitForTimeout(800);
-    await toTop(page);
-    await cap.snap(page, S, 'c', { wait: 400 });
-    // A blank page already has six parts (Things you sell is one). Add the rest, one by one.
-    await addPart(page, S, 'p1', 'Opening hours');
-    await addPart(page, S, 'p2', 'How to pay me');
-    await addPart(page, S, 'p3', 'Map');
-    await addPart(page, S, 'p4', 'Video');
-    await page.getByPlaceholder(/Find a section/).fill('');
-    // Fill them: like a form.
-    await cap.tap(page, S, 'edit', tab(page, 'Edit'), { scroll: false });
-    await page.waitForTimeout(900);
-    await toTop(page);
-    const name = visible(page.getByLabel('Business name'));
-    await into(name, 380);
-    await cap.mark(page, S, 'name', name, { scroll: false });
-    await cap.snap(page, S, 'e0');
-    await typeIn(page, S, 'e', name, ['Abebe', ' Store']);
-    const line = visible(page.getByLabel('One line about you'));
-    await cap.mark(page, S, 'line', line, { scroll: false });
-    await typeIn(page, S, 'f', line, ['Fresh teff,', ' honey and spices']);
-    // Things you sell: three items with prices.
-    const addItem = visible(page.getByRole('button', { name: /^Add item$/ }));
-    for (const [k, [what, price]] of [['Teff flour (5 kg)', '450 ETB'], ['Honey (1 kg)', '300 ETB'], ['Berbere spice', '120 ETB']].entries()) {
-      await into(addItem, 470);
-      await cap.mark(page, S, `item${k + 1}`, addItem, { scroll: false });
-      await cap.snap(page, S, `g${k + 1}0`, { wait: 300 });
-      await addItem.click();
-      await page.waitForTimeout(600);
-      const nm = page.locator('[id^="items-"][id$="-name"]').last();
-      await into(nm, 300);
-      await nm.fill(what);
-      await page.locator('[id^="items-"][id$="-price"]').last().fill(price);
-      await cap.snap(page, S, `g${k + 1}`, { wait: 600 });
+    const tabs = tile.getByRole('tab');
+    await tabs.first().evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 300));
+    await cap.snap(page, S, 'd0', { wait: 600 });
+    const n = Math.min(await tabs.count(), 3);
+    for (let k = 1; k < n; k += 1) {
+      await cap.tap(page, S, `tab${k}`, tabs.nth(k), { scroll: false });
+      await cap.snap(page, S, `d${k}`, { wait: 700 });
     }
-    // Opening hours: the usual week, open on Sunday too.
-    const use = visible(page.getByRole('button', { name: 'Use these hours' }));
-    await into(use, 330);
-    await cap.snap(page, S, 'h0');
-    await cap.tap(page, S, 'hours', use, { scroll: false });
-    await page.waitForTimeout(600);
-    const sun = visible(page.getByRole('switch', { name: 'Open on Sunday' }));
-    await into(sun, 420);
-    await cap.snap(page, S, 'h1', { wait: 300 });
-    await cap.tap(page, S, 'sunday', sun, { scroll: false });
-    await cap.snap(page, S, 'h', { wait: 600 });
-    // The video: paste a link.
-    const vid = visible(page.getByPlaceholder('https://youtu.be/…'));
-    await into(vid, 360);
-    await cap.mark(page, S, 'video', vid, { scroll: false });
-    await cap.snap(page, S, 'i0');
-    await vid.fill(d.VIDEO);
-    await cap.snap(page, S, 'i', { wait: 800 });
-    // Colour, then the whole page on phone, tablet and computer.
-    await cap.tap(page, S, 'preview', tab(page, 'Preview'), { scroll: false });
+    await tabs.first().tap();
+    await page.waitForTimeout(500);
+    await cap.tap(page, S, 'tpl', name, { scroll: false });
+    await settle(page, 2000);
+    const go = visible(page.getByRole('button', { name: 'Customize Starter' }));
+    await go.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 120));
+    await cap.snap(page, S, 'e', { wait: 600 });
+    await cap.tap(page, S, 'go', go, { scroll: false });
+    await visible(page.getByRole('button', { name: 'Publish' })).waitFor({ timeout: 30000 });
+    await settle(page, 2500);
+    await tab(page, 'Preview').click().catch(() => {});
     await settle(page, 1200);
     await toTop(page);
+    await cap.snap(page, S, 'f', { wait: 600 });
+  });
+
+  // ── 2 · Make it yours, right on the page ──
+  /** Taps `target` on the Live preview, types `parts` over it (a still after each), Enter keeps it. */
+  async function typeOver(page, S, base, target, parts) {
+    await touch(page, S, base, target);
+    const box = visible(page.getByTestId('inline-text-editor').or(page.getByTestId('inline-detail-editor')));
+    await box.waitFor({ timeout: 10000 });
+    await page.keyboard.press('ControlOrMeta+A');
+    await cap.snap(page, S, `${base}0`, { wait: 300 });
+    for (const [i, part] of parts.entries()) {
+      await page.keyboard.type(part, { delay: 25 });
+      await cap.snap(page, S, `${base}${i + 1}`, { wait: 150 });
+    }
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(700);
+  }
+  /** "Change photo: <label>" on the Live preview → his own picture → a still before and after. */
+  async function photo(page, S, base, label, img) {
+    const change = visible(page.getByRole('button', { name: `Change photo: ${label}` }));
+    await change.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await cap.snap(page, S, `${base}0`, { wait: 300 });
+    const b = await cap.mark(page, S, base, change, { scroll: false });
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser', { timeout: 10000 }), page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2)]);
+    await chooser.setFiles(IMG_FILE(img));
+    await page.waitForTimeout(2500);
+    await closeToasts(page);
+    await cap.snap(page, S, `${base}1`, { wait: 800 });
+  }
+  /** Records where `loc` is and taps that point with a finger (the page's own overlays may cover it). */
+  async function touch(page, S, name, loc) {
+    await loc.evaluate((el) => el.scrollIntoView({ block: 'nearest' }));
+    const b = await cap.mark(page, S, name, loc, { scroll: false });
+    await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
+  }
+  /** Section toolbar → "Add a section below <after>" → find <label> → add it. */
+  async function addBelow(page, S, base, after, find, label) {
+    const plus = visible(page.getByRole('button', { name: `Add a section below ${after}` }));
+    await cap.tap(page, S, `${base}plus`, plus, { scroll: false });
+    const pick = page.getByRole('dialog').filter({ hasText: `Add below ${after}` });
+    await pick.waitFor({ timeout: 10000 });
+    await cap.snap(page, S, `${base}0`, { wait: 400 });
+    await pick.getByRole('searchbox').or(pick.getByRole('textbox')).first().pressSequentially(find, { delay: 40 });
+    await page.waitForTimeout(400);
+    const opt = visible(pick.getByRole('button', { name: new RegExp(`^(Add )?${label}`) }).or(pick.getByRole('menuitem', { name: new RegExp(`^${label}`) })).or(pick.getByRole('option', { name: new RegExp(`^${label}`) })));
+    await cap.snap(page, S, `${base}1`, { wait: 300 });
+    await cap.tap(page, S, `${base}add`, opt, { scroll: false });
+    await page.waitForTimeout(1000);
+  }
+  /** Selects a section on the page (a tap on its top), so its tools show. */
+  async function choose(page, S, name, key, y = 30) {
+    const sec = page.locator(`[data-preview-section=${key}]`).first();
+    await sec.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await page.evaluate(() => window.scrollBy(0, -150));
+    await page.waitForTimeout(400);
+    const b = await sec.boundingBox();
+    // A tap on the section's own background (its left margin, below its toolbar)
+    // chooses it. Links such as the contact email span from x 20, so stay left of them.
+    const at = [10, Math.round(Math.min(b.y + b.height - 12, b.y + Math.max(y, 90)))];
+    (cap.taps[S] ||= {})[name] = at;
+    await page.touchscreen.tap(...at);
+    await page.waitForTimeout(700);
+    // If the tap opened a typing box after all, close it without saving.
+    if (await visible(page.getByTestId('inline-text-editor').or(page.getByTestId('inline-detail-editor'))).count()) {
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(400);
+    }
+    return sec;
+  }
+
+  await step('o2-build', d.abebe, async (page, S) => {
+    // The grocery template again, then everything is changed on the page itself.
+    await page.goto(CATEGORY('Business & Commerce'), { waitUntil: 'networkidle' });
+    await settle(page, 1500);
+    await visible(page.getByRole('button', { name: /^Supermarket & Grocery/ })).click();
+    await settle(page, 1500);
+    await visible(page.getByRole('button', { name: 'Customize Starter' })).click();
+    await visible(page.getByRole('button', { name: 'Publish' })).waitFor({ timeout: 30000 });
+    await settle(page, 2000);
+    await tab(page, 'Preview').click().catch(() => {});
+    await settle(page, 1200);
+    await toTop(page);
+    await cap.snap(page, S, 'a', { wait: 500 });
+    console.log('  sections:', await page.locator('[data-preview-section]').evaluateAll((e) => e.map((x) => x.getAttribute('data-preview-section'))).then((a) => a.join(',')));
+    // The name and the line under it: tap the words, type.
+    const hero = await choose(page, S, 'hero', 'hero', 40);
+    await cap.snap(page, S, 'b', { wait: 400 });
+    await typeOver(page, S, 'name', visible(hero.locator('[data-inline-field=title]')), ['Abebe', ' Store']);
+    await typeOver(page, S, 'line', visible(hero.locator('[data-inline-field=subtitle]')), ['Fresh teff,', ' honey and spices']);
+    await cap.snap(page, S, 'c', { wait: 500 });
+    // Things you sell: change a price, rename one, delete one.
+    const items = page.locator('[data-preview-section=items]').first();
+    await items.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await page.evaluate(() => window.scrollBy(0, -120));
+    await page.waitForTimeout(500);
+    await cap.snap(page, S, 'd', { wait: 400 });
+    await typeOver(page, S, 'price1', visible(items.getByText(/ETB$/).first()), ['450', ' ETB']);
+    await typeOver(page, S, 'item2', visible(items.locator('h3').nth(1)), ['Honey', ' (1 kg)']);
+    // Its short line still describes the cooking oil it was: his own words.
+    await typeOver(page, S, 'desc2', visible(items.getByText('Sunflower', { exact: true }).first()), ['Pure,', ' from Gojjam']);
+    await typeOver(page, S, 'price2', visible(items.getByText(/ETB$/).nth(1)), ['300', ' ETB']);
+    const third = (await items.locator('h3').nth(2).innerText()).trim();
+    await items.locator('h3').nth(2).evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await page.waitForTimeout(300);
+    await items.locator('h3').nth(2).tap();
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(500);
+    const del = visible(page.getByRole('button', { name: `Delete ${third}`, exact: true }));
+    await cap.snap(page, S, 'e0', { wait: 400 });
+    await cap.tap(page, S, 'delItem', del, { scroll: false });
+    const sure = visible(page.getByRole('button', { name: /^(Delete item|Delete|Remove)$/ }));
+    await sure.waitFor({ timeout: 8000 });
+    await cap.snap(page, S, 'e1', { wait: 400 });
+    await cap.tap(page, S, 'delOk', sure, { scroll: false });
+    await cap.snap(page, S, 'e', { wait: 700 });
+    // His own photos: the template's are samples, and Publish refuses them.
+    await choose(page, S, 'items2', 'items', 20);
+    await photo(page, S, 'p1', 'Teff flour 5 kg', 'teff');
+    await photo(page, S, 'p2', 'Honey (1 kg)', 'honey');
+    await choose(page, S, 'hero2', 'hero', 20);
+    await photo(page, S, 'p3', 'Background photo', 'store');
+    // A new part, added right where it goes: a video under the things you sell.
+    await choose(page, S, 'items', 'items', 20);
+    const itemsLabel = (await page.locator('[data-preview-section=items] [data-preview-toolbar]').first().getAttribute('aria-label').catch(() => null))?.replace(/ section tools$/, '') ?? 'Things you sell';
+    await addBelow(page, S, 'f', itemsLabel, 'video', 'Video');
+    await cap.snap(page, S, 'g', { wait: 700 });
+    const video = page.locator('[data-preview-section=video]').first();
+    console.log('  video chips:', await video.locator('[data-add-word],[data-inline-detail]').evaluateAll((e) => e.map((x) => x.getAttribute('data-add-word') || x.getAttribute('data-inline-detail'))).then((a) => a.join(',')));
+    await typeOver(page, S, 'vtitle', visible(video.locator('[data-add-word=vidTitle]').or(video.locator('[data-inline-field=vidTitle]'))), ['From our farm', ' to your table']);
+    // The link itself: the section's pencil opens its own short form.
+    const vLabel0 = (await video.locator('[data-preview-toolbar]').first().getAttribute('aria-label')).replace(/ section tools$/, '');
+    await cap.tap(page, S, 'vedit', visible(page.getByRole('button', { name: `Edit ${vLabel0}`, exact: true })), { scroll: false });
+    const vid = visible(page.getByPlaceholder('https://youtu.be/…'));
+    await vid.waitFor({ timeout: 10000 });
+    await cap.mark(page, S, 'video', vid, { scroll: false });
+    await cap.snap(page, S, 'video0', { wait: 400 });
+    await vid.fill(d.VIDEO);
+    await cap.snap(page, S, 'video1', { wait: 800 });
+    const close = page.getByRole('button', { name: /Close the section form|Show form|Close/ }).filter({ visible: true }).first();
+    if (await close.count()) await close.tap().catch(() => {}); else await page.keyboard.press('Escape');
+    await tab(page, 'Preview').click().catch(() => {});
+    await page.waitForTimeout(900);
+    await video.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await page.evaluate(() => window.scrollBy(0, -150));
+    await cap.snap(page, S, 'h', { wait: 1500 });
+    // His own address, phone, email and WhatsApp: the sample ones must go before Publish.
+    const contact = await choose(page, S, 'contact', 'contact', 60);
+    await cap.snap(page, S, 'j0', { wait: 400 });
+    for (const [key, base, parts] of [
+      ['location', 'loc', ['Bole,', ' Addis Ababa']],
+      ['phone', 'tel', ['+251 911', ' 223 344']],
+      ['email', 'mail', ['abebe.store', '@example.com']],
+      ['whatsapp', 'wa', ['+251 911 223 344']],
+    ]) {
+      const el = visible(contact.locator(`[data-inline-detail=${key}]`).or(contact.locator(`[data-inline-field=${key}]`)));
+      await typeOver(page, S, base, el, parts);
+    }
+    await typeOver(page, S, 'hours', visible(contact.locator('[data-add-word=hours]')), ['Every day', ' 8:00–20:00']);
     await cap.snap(page, S, 'j', { wait: 600 });
+    // A part he does not need: remove it.
+    const keys = await page.locator('[data-preview-section]').evaluateAll((e) => e.map((x) => x.getAttribute('data-preview-section')));
+    const drop = keys.find((k) => k === 'delivery') ?? keys.find((k) => !['hero', 'items', 'video', 'contact', 'social', 'payment_info', 'hours'].includes(k));
+    if (drop) {
+      await choose(page, S, 'drop', drop, 20);
+      const label = (await page.locator(`[data-preview-section=${drop}] [data-preview-toolbar]`).first().getAttribute('aria-label')).replace(/ section tools$/, '');
+      await cap.snap(page, S, 'i0', { wait: 400 });
+      await cap.tap(page, S, 'remove', visible(page.getByRole('button', { name: `Remove ${label}`, exact: true })), { scroll: false });
+      const ok = visible(page.getByRole('alertdialog').or(page.getByRole('dialog')).getByRole('button', { name: 'Remove', exact: true }));
+      await cap.snap(page, S, 'i1', { wait: 400 });
+      await cap.tap(page, S, 'removeOk', ok, { scroll: false });
+      await cap.snap(page, S, 'i', { wait: 700 });
+      await closeToasts(page);
+    }
+    // Colour, then Publish.
+    await toTop(page);
     const style = btn(page, 'Style: colours and lettering');
     await cap.tap(page, S, 'style', style, { scroll: false });
     await page.waitForTimeout(700);
@@ -257,11 +369,16 @@ try {
     await closeToasts(page);
     const pub = btn(page, 'Publish');
     await cap.tap(page, S, 'publish', pub, { scroll: false });
-    await checklist(page, S, 'n');
+    if (!(await checklist(page, S, 'n'))) {
+      // No checklist: the Studio refused to publish. Say why (its own message).
+      const said = (await page.locator('[data-sonner-toast], [role=alert]').allInnerTexts()).join(' | ');
+      if (said) throw new Error(`Publish refused: ${said.slice(0, 300)}`);
+    }
     await page.waitForURL(/\/showrooms\//, { timeout: 40000 });
     await cap.snap(page, S, 'o', { wait: 300 });
     // What a visitor sees: the whole page (tall), and on a computer and a tablet.
     const live = await liveOf(d.abebe);
+    await d.pool.query("UPDATE showrooms SET title = 'Abebe Store' WHERE id = $1 AND (title IS NULL OR title <> 'Abebe Store')", [live.id]).catch(() => {});
     const url = `${WEB}/showroom/${live.slug}`;
     const visit = await cap.page(d.hanna);
     await visit.goto(url, { waitUntil: 'networkidle' });
@@ -281,8 +398,8 @@ try {
     await deviceStill(path.join(SHOTS, S), 'x.webp');
   });
 
-  // ── 3 · Change the live website: no code ──
-  await step('o-edit', d.abebe, async (page, S) => {
+  // ── 3 · Change the live website, on the page: no code ──
+  await step('o2-edit', d.abebe, async (page, S) => {
     const live = await liveOf(d.abebe);
     await page.goto(`${WEB}/showrooms/${live.id}`, { waitUntil: 'networkidle' });
     await settle(page, 1500);
@@ -290,54 +407,55 @@ try {
     await cap.tap(page, S, 'edit', btn(page, 'Edit'), { scroll: false });
     await visible(page.getByRole('button', { name: 'Update' })).waitFor({ timeout: 30000 });
     await settle(page, 2000);
-    await tab(page, 'Edit').click().catch(() => {});
-    await page.waitForTimeout(800);
-    await toTop(page);
-    // Edit: a new price for honey.
-    const honey = page.locator('[id^="items-"][id$="-price"]').nth(1);
-    await into(honey, 380);
-    await cap.snap(page, S, 'b');
-    await cap.mark(page, S, 'price', honey, { scroll: false });
-    await honey.fill('');
-    await cap.snap(page, S, 'b1', { wait: 200 });
-    await honey.pressSequentially('280 ETB', { delay: 40 });
-    await cap.snap(page, S, 'b2', { wait: 600 });
-    // Add: Today's offer.
-    await cap.tap(page, S, 'sections', tab(page, 'Sections'), { scroll: false });
-    await page.waitForTimeout(800);
-    await toTop(page);
-    await cap.snap(page, S, 'c', { wait: 400 });
-    await addPart(page, S, 'd', "Today's offer");
-    await page.getByPlaceholder(/Find a section/).fill('');
-    await tab(page, 'Edit').click();
-    await page.waitForTimeout(800);
-    const offer = visible(page.getByLabel('The offer'));
-    await into(offer, 360);
-    await cap.mark(page, S, 'offer', offer, { scroll: false });
-    await cap.snap(page, S, 'e0');
-    await typeIn(page, S, 'e', offer, ['Honey', ' 20% off', ' this week']);
-    // Move it up, near the top.
-    await cap.tap(page, S, 'sections2', tab(page, 'Sections'), { scroll: false });
-    await page.waitForTimeout(800);
-    await toTop(page);
-    const up = visible(page.getByRole('button', { name: "Move Today's offer up" }));
-    await into(up, 420);
-    await cap.snap(page, S, 'f0', { wait: 400 });
-    for (let k = 1; k <= 3; k++) {
-      const u = visible(page.getByRole('button', { name: "Move Today's offer up" }));
-      await cap.tap(page, S, `up${k}`, u, { scroll: false });
-      await page.waitForTimeout(500);
-      await cap.snap(page, S, `f${k}`, { wait: 300 });
-    }
-    // Delete: the map is not needed.
-    const del = visible(page.getByRole('button', { name: 'Remove Map' }));
-    await into(del, 420);
-    await cap.snap(page, S, 'g0', { wait: 400 });
-    await cap.tap(page, S, 'del', del, { scroll: false });
-    await cap.snap(page, S, 'g', { wait: 600 });
-    // Preview, then Update: live at once.
-    await cap.tap(page, S, 'preview', tab(page, 'Preview'), { scroll: false });
+    await tab(page, 'Preview').click().catch(() => {});
     await settle(page, 1200);
+    await toTop(page);
+    await cap.snap(page, S, 'b0', { wait: 400 });
+    // A new price for honey: tap it, type.
+    const items = page.locator('[data-preview-section=items]').first();
+    await items.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await page.evaluate(() => window.scrollBy(0, -120));
+    await page.waitForTimeout(500);
+    await cap.snap(page, S, 'b', { wait: 400 });
+    await typeOver(page, S, 'price', visible(items.getByText(/ETB$/).nth(1)), ['280', ' ETB']);
+    await cap.snap(page, S, 'b2', { wait: 500 });
+    // One item is sold out this week: its own settings.
+    const first = (await items.locator('h3').first().innerText()).trim();
+    await items.locator('h3').first().tap();
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+    await cap.tap(page, S, 'itemSet', visible(page.getByRole('button', { name: `Settings for ${first}`, exact: true })), { scroll: false });
+    const sheet = visible(page.getByRole('dialog', { name: `Settings: ${first}` }));
+    await sheet.waitFor({ timeout: 10000 });
+    await cap.snap(page, S, 'c0', { wait: 500 });
+    const avail = sheet.getByLabel('Availability');
+    await cap.mark(page, S, 'avail', avail, { scroll: false });
+    await avail.selectOption('soldout');
+    await cap.snap(page, S, 'c1', { wait: 500 });
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(600);
+    await cap.snap(page, S, 'c', { wait: 500 });
+    // Add Today's offer under the top of the page, and write it.
+    await toTop(page);
+    await choose(page, S, 'hero', 'hero', 40);
+    const heroLabel = (await page.locator('[data-preview-section=hero] [data-preview-toolbar]').first().getAttribute('aria-label')).replace(/ section tools$/, '');
+    await addBelow(page, S, 'd', heroLabel, 'offer', "Today's offer");
+    await cap.snap(page, S, 'd', { wait: 700 });
+    const offer = page.locator('[data-preview-section=offer]').first();
+    console.log('  offer chips:', await offer.locator('[data-add-word],[data-inline-field]').evaluateAll((e) => e.map((x) => x.getAttribute('data-add-word') || x.getAttribute('data-inline-field'))).then((a) => a.join(',')));
+    const words = visible(offer.locator('[data-add-word]').or(offer.locator('[data-inline-field]')).first());
+    await typeOver(page, S, 'e', words, ['Honey', ' 20% off', ' this week']);
+    await cap.snap(page, S, 'e', { wait: 600 });
+    // Move the video up, above the things he sells.
+    const vid = await choose(page, S, 'video', 'video', 20);
+    const vLabel = (await vid.locator('[data-preview-toolbar]').first().getAttribute('aria-label')).replace(/ section tools$/, '');
+    await cap.snap(page, S, 'f0', { wait: 400 });
+    await cap.tap(page, S, 'up', visible(page.getByRole('button', { name: `Move ${vLabel} up`, exact: true })), { scroll: false });
+    await page.waitForTimeout(700);
+    await vid.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await page.evaluate(() => window.scrollBy(0, -150));
+    await cap.snap(page, S, 'f', { wait: 600 });
+    // Update: live at once.
     await toTop(page);
     await cap.snap(page, S, 'h', { wait: 600 });
     await closeToasts(page);
@@ -353,7 +471,6 @@ try {
     await cap.snap(visit, S, 'site', { full: true, wait: 1200 });
     await visit.context().close();
   });
-
   // ── 4 · A second business: Abebe Café, with a menu website ──
   await step('o-second', d.abebe, async (page, S) => {
     await page.goto(`${WEB}/profile?view=business`, { waitUntil: 'networkidle' });

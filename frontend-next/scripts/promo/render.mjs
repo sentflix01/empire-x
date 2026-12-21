@@ -7,11 +7,13 @@
  *   node scripts/promo/render.mjs banner          # one scene
  *   node scripts/promo/render.mjs landing --preview 2,5,11 --out /some/dir
  *                                                  # PNG stills only
+ *   node scripts/promo/render.mjs customer --subs  # subtitle tracks only
  *
  * Each scene draws a frame for any time t (window.setTime), so Playwright
  * steps through it frame by frame and ffmpeg encodes the frames. Output goes
  * to public/promo/<scene>-<w>x<h>-<version>.mp4 plus a -poster.webp (and, for
- * the guide and builder videos, <scene>-<version>.en.vtt subtitles),
+ * the guide, builder and audience videos, <scene>-<version>.en.vtt subtitles,
+ * plus a track per language in `subs`, e.g. .am.vtt, from copy.js),
  * and every file must fit its size budget; the encoder lowers quality step by
  * step until it does. When a scene changes, bump its version and update
  * lib/promoAssets.ts (old names stay cached in browsers and the service worker).
@@ -58,16 +60,19 @@ const SCENES = {
   // bytes per second (about 27 KB/s at 720 px, 14.5 KB/s at 480 px).
   // 1 · Get started (anyone): join, feeds, profile, business, a website with a video.
   start: {
-    version: 'v1', css: [360, 640], scale: 2, fps: 30, poster: 140.0, captions: true,
+    // v2 (21 Dec 2026): opens on the promise (hook), so the poster is that frame.
+    version: 'v2', css: [360, 640], scale: 2, fps: 30, poster: 1.5, captions: true, subs: ['am'],
     renditions: [{ w: 720, h: 1280, budget: 5400 * KB }, { w: 480, h: 854, budget: 2900 * KB }],
   },
   // 2 · For business owners: templates, from scratch, live changes, a second business, selling.
   owner: {
-    version: 'v1', css: [360, 640], scale: 2, fps: 30, poster: 70.0, captions: true,
+    // v2 (21 Dec 2026): opens on the promise (hook), so the poster is that frame.
+    version: 'v2', css: [360, 640], scale: 2, fps: 30, poster: 1.5, captions: true, subs: ['am'],
     renditions: [{ w: 720, h: 1280, budget: 6600 * KB }, { w: 480, h: 854, budget: 3500 * KB }],
   },
   customer: {
-    version: 'v1', css: [360, 640], scale: 2, fps: 30, poster: 80.0, captions: true,
+    // v2 (21 Dec 2026): opens on the promise (hook), so the poster is that frame.
+    version: 'v2', css: [360, 640], scale: 2, fps: 30, poster: 1.5, captions: true, subs: ['am'],
     renditions: [{ w: 720, h: 1280, budget: 7100 * KB }, { w: 480, h: 854, budget: 3800 * KB }],
   },
   landing: {
@@ -86,6 +91,42 @@ const flag = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 
 const names = args.filter((a, i) => !a.startsWith('--') && !['--preview', '--out'].includes(args[i - 1]));
 const preview = flag('--preview')?.split(',').map(Number);
 const previewDir = flag('--out') ?? os.tmpdir();
+
+const subsOnly = args.includes('--subs');
+
+const stamp = (x) => new Date(x * 1000).toISOString().slice(11, 23);
+/**
+ * Writes <name>-<version>.en.vtt and, for each language in cfg.subs, a
+ * translated track with the same timings (copy.js <lang>.cap, keyed). The
+ * picture's own words (the opening promise, the "Start free" chip and card)
+ * are English in the frame, so a translated track carries them too. Translated
+ * cues sit at the top of the frame, clear of the burned-in English subtitles.
+ */
+async function writeSubs(page, name, cfg, captions) {
+  const write = (lang, cues, settings = '') => {
+    const vtt = `WEBVTT\n\n${cues.map((c, i) => `${i + 1}\n${stamp(c.start)} --> ${stamp(c.end)}${settings}\n${c.text}\n`).join('\n')}`;
+    const file = path.join(outDir, `${name}-${cfg.version}.${lang}.vtt`);
+    fs.writeFileSync(file, vtt);
+    console.log(`${path.relative(process.cwd(), file)}  ${cues.length} cues`);
+  };
+  write(LANG, captions);
+  for (const lang of cfg.subs || []) {
+    const cues = await page.evaluate(([lang, caps]) => {
+      const get = (p) => p.split('.').reduce((o, k) => (o == null ? o : o[k]), window.COPY[lang]);
+      const plain = (x) => String(x).replace(/\*\*/g, '');
+      const missing = [];
+      const text = (key) => { const v = get(key); if (v == null) missing.push(key); return v == null ? null : plain(v); };
+      const out = caps.map((c) => ({ start: c.start, end: c.end, text: text(c.key) }));
+      for (const s of window.SCREEN_TEXT || []) {
+        const parts = [s.key, ...(s.extra || [])].map(text);
+        out.push({ start: s.start, end: s.end, text: parts.filter(Boolean).join('\n') });
+      }
+      return { cues: out.filter((c) => c.text).sort((a, b) => a.start - b.start), missing };
+    }, [lang, captions]);
+    if (cues.missing.length) throw new Error(`${name}: no ${lang} words for ${cues.missing.join(', ')} (copy.js)`);
+    write(lang, cues.cues, ' line:3% position:50% size:92% align:center');
+  }
+}
 
 const ffmpeg = (a) => execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...a], { stdio: 'inherit' });
 
@@ -126,6 +167,11 @@ try {
     const duration = await page.goto(`${pathToFileURL(path.join(here, 'scenes', `${name}.html`)).href}?lang=${LANG}`).then(() => page.evaluate(async () => { await window.READY; return window.DURATION; }));
     const captions = cfg.captions ? await page.evaluate(() => window.CAPTIONS) : null;
 
+    if (subsOnly) {
+      if (captions) await writeSubs(page, name, cfg, captions);
+      await context.close();
+      continue;
+    }
     if (preview) {
       fs.mkdirSync(previewDir, { recursive: true });
       const dir = fs.mkdtempSync(path.join(previewDir, `${name}-`));
@@ -150,13 +196,7 @@ try {
       ffmpeg(['-i', posterFrame, '-vf', `scale=${r.w}:${r.h}:flags=lanczos`, '-c:v', 'libwebp', '-quality', '82', poster]);
       console.log(`${path.relative(process.cwd(), poster)}  ${(fs.statSync(poster).size / KB).toFixed(0)} KB`);
     }
-    if (captions) {
-      const stamp = (x) => new Date(x * 1000).toISOString().slice(11, 23);
-      const vtt = `WEBVTT\n\n${captions.map((c, i) => `${i + 1}\n${stamp(c.start)} --> ${stamp(c.end)}\n${c.text}\n`).join('\n')}`;
-      const file = path.join(outDir, `${name}-${cfg.version}.${LANG}.vtt`);
-      fs.writeFileSync(file, vtt);
-      console.log(`${path.relative(process.cwd(), file)}  ${captions.length} captions`);
-    }
+    if (captions) await writeSubs(page, name, cfg, captions);
     fs.rmSync(dir, { recursive: true, force: true });
   }
 } finally {
