@@ -5,7 +5,8 @@ import { openStudio, STUDIO_PASSWORD } from './studio';
  * Editing on Studio's Live preview (Steps 1–6, DECISIONS 2026-12-17 to
  * 2026-12-19), in a real browser against the real API (Step 7 part 2,
  * DECISIONS 2026-12-20), and dragging list items by their grip with a mouse
- * and with a finger (Step 8, DECISIONS 2026-12-20). Unit tests run in jsdom, which has no layout: these
+ * and with a finger (Step 8, DECISIONS 2026-12-20), and settings on the page
+ * for sections and list items (Step 9, DECISIONS 2026-12-20). Unit tests run in jsdom, which has no layout: these
  * check what only a browser shows — the words found on the page, the boxes
  * placed over them, focus coming back, and axe on the chosen section.
  *
@@ -188,6 +189,69 @@ test.describe('Studio: editing on the Live preview', () => {
     });
     expect(violations, violations.join('\n')).toEqual([]);
   });
+
+  test('a section\'s settings change on the page and in the form, and Esc and Undo work', async ({ page }) => {
+    const hero = page.locator('[data-preview-section=hero]');
+    const b = (await hero.boundingBox())!;
+    await page.mouse.click(b.x + 8, b.y + b.height - 8);
+    await expect(hero).toHaveAttribute('data-selected', 'true');
+    const button = hero.getByRole('button', { name: /^Settings for / });
+    await button.click();
+    const panel = page.getByRole('dialog', { name: /^Settings: / });
+    await expect(panel).toBeVisible();
+    const call = panel.getByRole('switch', { name: 'Add a Call now button' });
+    const was = await call.getAttribute('aria-checked');
+    const hasCall = async () => /call now/i.test(await hero.innerText());
+    const callBefore = await hasCall();
+    await call.click();
+    await expect(call).toHaveAttribute('aria-checked', was === 'true' ? 'false' : 'true');
+    await expect.poll(hasCall).toBe(!callBefore);
+    await expect(panel).toBeVisible(); // the panel stays open after a change
+    // The form's switch and the panel's agree.
+    const now = was === 'true' ? 'false' : 'true';
+    await expect.poll(() => page.getByRole('switch', { name: 'Add a Call now button' }).evaluateAll((els) => els.map((e) => e.getAttribute('aria-checked')))).toEqual([now, now]);
+
+    await page.keyboard.press('Escape');
+    await expect(panel).toHaveCount(0);
+    await expect(button).toBeFocused();
+    await undo(page).click();
+    await expect.poll(hasCall).toBe(callBefore);
+  });
+
+  test('a list item\'s settings change on the page and in the form, and Undo puts them back', async ({ page }) => {
+    const items = page.locator('[data-preview-section=items]');
+    await items.scrollIntoViewIfNeeded();
+    const first = items.locator('h3').first();
+    const name = (await first.textContent())?.trim() ?? '';
+    await first.hover();
+    const button = page.getByRole('button', { name: `Settings for ${name}` });
+    await button.click();
+    const panel = page.getByRole('dialog', { name: `Settings: ${name}` });
+    await expect(panel).toBeVisible();
+    const soldOut = async () => /sold out/i.test(await items.innerText());
+    expect(await soldOut()).toBe(false);
+    await panel.getByLabel('Availability').selectOption('soldout');
+    await expect.poll(soldOut).toBe(true);
+    await expect(panel).toBeVisible();
+    await expect(page.locator('#items-0-availability')).toHaveValue('soldout');
+
+    await page.addScriptTag({ path: AXE });
+    const violations = await page.evaluate(async () => {
+      const axe = (window as unknown as { axe: { run(ctx: unknown, opts: unknown): Promise<{ violations: Array<{ id: string; nodes: Array<{ target: string[] }> }> }> } }).axe;
+      const res = await axe.run('[data-testid=settings-panel]', {
+        runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
+      });
+      return res.violations.map((v) => `${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`);
+    });
+    expect(violations, violations.join('\n')).toEqual([]);
+
+    await page.keyboard.press('Escape');
+    await expect(panel).toHaveCount(0);
+    await expect(button).toBeFocused();
+    await undo(page).click();
+    await expect.poll(soldOut).toBe(false);
+    await expect(page.locator('#items-0-availability')).not.toHaveValue('soldout');
+  });
 });
 
 test.describe('Studio: dragging a list item with a finger', () => {
@@ -249,5 +313,32 @@ test.describe('Studio: dragging a list item with a finger', () => {
     await expect.poll(names).toEqual([before[1], before[0], ...before.slice(2)]);
     await undo(page).click();
     await expect.poll(names).toEqual(before);
+  });
+
+  test('one tap on a card shows its tools, and its settings open in a sheet', async ({ page }) => {
+    await page.getByRole('tab', { name: /Preview/ }).click();
+    const items = page.locator('[data-preview-section=items]');
+    const first = items.locator('h3').first();
+    await first.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    const name = (await first.textContent())?.trim() ?? '';
+    const h = (await first.boundingBox())!;
+    // The first tap on a section not chosen yet (the browser sends a mouse-leave after it).
+    await page.touchscreen.tap(h.x + 2, h.y - 12);
+    const button = page.getByRole('button', { name: `Settings for ${name}` });
+    await expect(button).toBeVisible();
+    await page.waitForTimeout(300);
+    await expect(button).toBeVisible();
+    await button.tap();
+    const sheet = page.getByRole('dialog', { name: `Settings: ${name}` });
+    await expect(sheet).toBeVisible();
+    const sb = (await sheet.boundingBox())!;
+    expect(Math.round(sb.y + sb.height)).toBeGreaterThanOrEqual(page.viewportSize()!.height - 1); // a sheet at the bottom
+    const soldOut = async () => /sold out/i.test(await items.innerText());
+    await sheet.getByLabel('Availability').selectOption('soldout');
+    await expect.poll(soldOut).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(sheet).toHaveCount(0);
+    await undo(page).click();
+    await expect.poll(soldOut).toBe(false);
   });
 });

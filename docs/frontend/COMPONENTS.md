@@ -2,7 +2,7 @@
 
 > Standards for building components in `frontend-next/`.
 > Follow these so any developer can read, contribute, and extend without asking questions.
-> Last updated: 2026-12-20
+> Last updated: 2026-12-21
 
 ---
 
@@ -439,8 +439,9 @@ changed. Studio hands the chosen section over in `editing.selection`
 section redraws only two frames; `selectedKey` is used when no store is given.
 Keep these props steady when adding to the preview: a new object or function
 on every render redraws every section.
-Browser tests: `e2e/studio-preview-editing.spec.ts` (on-page editing, and
-dragging list items with a mouse and a finger) and
+Browser tests: `e2e/studio-preview-editing.spec.ts` (on-page editing,
+dragging list items with a mouse and a finger, and section and item settings,
+including the first tap on a phone and the bottom sheet) and
 `e2e/studio-typing-speed.spec.ts` (the speed guard), sharing `e2e/studio.ts`.
 Small controls keep their size and get a 44 px invisible hit area with the
 `.tap-target` utility (built into Switch, Checkbox, Radio, Slider and the

@@ -3067,8 +3067,8 @@ items in the open list until confirmed.
 
 ### 2026-12-20 — Studio: change a section's settings on the Live preview (Step 9)
 
-- **Status:** Accepted (owner, 20 Dec 2026: "Start Step 9", with the recommended option 1). Parts 1–3 done
-  (20–21 Dec 2026); part 4 (browser test, docs, checks) to follow.
+- **Status:** Accepted (owner, 20 Dec 2026: "Start Step 9", with the recommended option 1). Parts 1–4 done
+  (20–21 Dec 2026).
 - **Decision owner:** Project owner
 - **Context:** after Step 8 every word, photo, list item, link and contact detail can be changed on the page. What
   is left in the form are settings with nothing to click on the page: switches (the top section's "Add a Call now
@@ -3129,9 +3129,19 @@ items in the open list until confirmed.
   it saves the list with only that item linked); in Chromium on the production build at 1440 px and iPhone 13 with a
   local test product (removed afterwards): the product is listed with its price, linking reaches the form, and Undo
   clears it; an account with no products sees the form's note and link.
+- **Part 4, browser tests (owner, 21 Dec 2026: "Continue to part 4"):** three tests added to
+  `frontend-next/e2e/studio-preview-editing.spec.ts`, in the existing CI `e2e` job: at 1440 px the top section's
+  "Add a Call now button" switch changes the page and the form's switch, Esc closes the panel with focus back on its
+  button, and Undo takes it back; the first list item's Availability set to "Sold out" shows on the page and in the
+  form (`#items-0-availability`), axe (WCAG 2.2 A/AA tags) finds nothing in the open panel, and Undo puts it back;
+  at 390 px with touch, one tap on a card not chosen yet shows its Settings button and it stays after the browser's
+  mouse-leave, the panel opens as a sheet at the bottom of the screen, a change shows "Sold out", and Undo works.
+  The phone test was shown to fail on a build with the touch mouse-leave fix taken out. On the production build all
+  12 Studio browser tests (11 on-page, 1 speed) passed 3 times each, none skipped.
 - **Known limit:** on a computer the popover can cover the section it changes (the opening hours section is
   short); the page shows the change once it closes, and the form beside it shows the same values.
-- **Cost:** free; no backend or database change apart from the flag.
+- **Cost:** free; no backend or database change apart from the flag. The three browser tests add about 40 s to
+  the CI `e2e` job (free GitHub Actions minutes on this public repository's plan).
 - **To reverse:** turn `studio_inline_settings` off (or `FF_STUDIO_INLINE_SETTINGS=false`); the form keeps every
   setting.
 
