@@ -32,7 +32,7 @@ export async function saveScanBatch(items: BatchItem[], businessId?: string): Pr
 
 export const SOURCE_LABEL: Record<LookupSource, string> = {
   mine: 'your products',
-  nodbusiness: 'NodBusiness sellers',
+  nodbusiness: 'Nodbusiness sellers',
   open_food_facts: 'Open Food Facts',
   open_beauty_facts: 'Open Beauty Facts',
   open_products_facts: 'Open Products Facts',

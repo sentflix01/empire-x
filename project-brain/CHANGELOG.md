@@ -1,5 +1,15 @@
 # Project Brain Changelog
 
+## 2026-12-21 — Lighter Business feed, Amharic font, clearer selected state (audit Medium batch 19)
+
+- The Business feed sends only the columns and sections a card draws; a site with 200,000 characters of sections no
+  longer sends them all for each card. View counts and removal details are no longer sent (NB-511).
+- The brand is spelt "Nodbusiness" everywhere, and a test keeps it so (NB-336).
+- Amharic text uses Noto Sans Ethiopic, downloaded only for pages that show Ethiopic text (NB-339, Proposed).
+- The current page in the navigation is announced (`aria-current`) and marked by a bar and bold text; the Orders
+  switch and the home-feed buttons say which side is on (`aria-pressed`) (NB-325).
+- The Google button shows the app's focus ring, is 44 px tall and speaks the user's language (NB-342).
+
 ## 2026-12-21 — Clean module layers, punctual alerts, honest API docs (audit Medium batch 18)
 
 - Push, Telegram sending, hashtags, partner commissions and webhook signing moved from route files into `lib/`; the

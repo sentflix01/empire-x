@@ -1,7 +1,7 @@
 'use client';
 /**
  * PaymentAccountsManager — lets a business owner list the accounts buyers pay
- * them with directly (bank, mobile money). NodBusiness never holds funds; these
+ * them with directly (bank, mobile money). Nodbusiness never holds funds; these
  * details are shown to buyers in the Buy view. Backed by
  * /api/businesses/:id/payment-accounts (owner only).
  */

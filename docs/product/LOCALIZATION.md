@@ -2,7 +2,7 @@
 
 > How Nodbusiness supports multiple languages, currencies, and regional contexts.
 > i18n (internationalization) is built into the platform from day one — not retrofitted later.
-> Last updated: 2026-12-05
+> Last updated: 2026-12-21
 
 ---
 
@@ -153,7 +153,12 @@ RTL languages require:
 
 Amharic support specifics:
 - **Character set:** Ethiopic script (Ge'ez), unique Unicode block U+1200–U+137F
-- **Font:** Noto Serif Ethiopic or similar (ensure it's loaded for Amharic users)
+- ~~**Font:** Noto Serif Ethiopic or similar (ensure it's loaded for Amharic users)~~
+- **Font (21 Dec 2026, audit NB-339, Proposed):** Noto Sans Ethiopic, loaded with `next/font/google` in
+  `frontend-next/app/layout.tsx` (ethiopic subset, `display: swap`, not preloaded) and listed after Inter in the body
+  font stack (`app/globals.css`). Its `unicode-range` means a browser downloads it only for a page that shows Ethiopic
+  text, in any language setting (for example an Amharic business name on an English page). Elements with Tailwind's
+  `font-sans` use the system stack instead. Guarded by `test/i18n/ethiopicFont.test.ts`.
 - **Text direction:** Left-to-right (same as English)
 - **Number system:** Users are familiar with Western Arabic numerals (0–9)
 - **Date format:** Ethiopian calendar (EC) uses different epoch; display both EC and Gregorian where possible

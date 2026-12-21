@@ -530,11 +530,13 @@ function Orders() {
         <h1 className="font-display text-2xl font-bold">{t('orders.title')}</h1>
       </div>
 
-      <div data-page-guide="orders-tabs" className="flex gap-1 bg-card rounded-xl border border-border/50 p-1 mb-5">
+      {/* A two-way switch for the list below: aria-pressed says which side is on,
+          and the chosen side is bold with a shadow, not only coloured (audit NB-325). */}
+      <div data-page-guide="orders-tabs" role="group" aria-label={t('orders.title')} className="flex gap-1 bg-card rounded-xl border border-border/50 p-1 mb-5">
         {/* Loop var is `mode` — `t` would shadow the translation function */}
         {(["selling", "buying"] as const).map(mode => (
-          <button key={mode} onClick={() => switchTab(mode)}
-            className={`flex-1 py-2 rounded-lg text-sm font-medium capitalize transition-all ${tab === mode ? "bg-primary text-white" : "text-muted-foreground hover:bg-secondary"}`}>
+          <button key={mode} type="button" onClick={() => switchTab(mode)} aria-pressed={tab === mode}
+            className={`flex-1 py-2 rounded-lg text-sm capitalize transition-all ${tab === mode ? "bg-primary text-white font-semibold shadow-sm" : "font-medium text-muted-foreground hover:bg-secondary"}`}>
             {mode === "selling" ? t('orders.mySales') : t('orders.myPurchases')}
           </button>
         ))}

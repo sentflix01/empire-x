@@ -33,7 +33,7 @@ function Cart() {
   const { cart, updateQty, removeItem, clearCart } = useCart();
   const [confirmClear, setConfirmClear] = useState(false);
   const { user } = useAuth();
-  // Each seller is paid directly (NodBusiness never holds funds), so items are
+  // Each seller is paid directly (Nodbusiness never holds funds), so items are
   // checked out one at a time through the Buy view; ordered items leave the cart.
   const [buying, setBuying] = useState<null | { id: string; product_id: string; title: string; price: string; currency?: string; quantity: number; seller_id: string }>(null);
 

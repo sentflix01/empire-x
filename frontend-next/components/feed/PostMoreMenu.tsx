@@ -72,7 +72,7 @@ export default function PostMoreMenu({ post, isAuthor, isAdmin, signedIn, onRepl
   const copyLink = run(async () => { await navigator.clipboard?.writeText(postLink(post.id)); toast.success(t('postMenu.linkCopied')); close(); });
   const share = run(async () => {
     const url = postLink(post.id);
-    if (navigator.share) await navigator.share({ title: t('postMenu.shareTitle', { name: post.author_name ?? 'NodBusiness' }), text: (post.content ?? '').slice(0, 100), url }).catch(() => undefined);
+    if (navigator.share) await navigator.share({ title: t('postMenu.shareTitle', { name: post.author_name ?? 'Nodbusiness' }), text: (post.content ?? '').slice(0, 100), url }).catch(() => undefined);
     else { await navigator.clipboard?.writeText(url); toast.success(t('postMenu.linkCopied')); }
     close();
   });

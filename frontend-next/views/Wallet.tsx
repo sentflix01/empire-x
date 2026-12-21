@@ -183,7 +183,7 @@ function Wallet() {
           </div>
         )}
 
-        {/* NodBusiness never holds funds (docs/decisions/platform-model-decisions.md §1):
+        {/* Nodbusiness never holds funds (docs/decisions/platform-model-decisions.md §1):
             the wallet no longer accepts money. Existing balances can still be withdrawn. */}
         <p data-page-guide="wallet-topup" className="text-xs text-muted-foreground px-1">{t('wallet.noTopups')}</p>
         {tab === "withdraw" && (

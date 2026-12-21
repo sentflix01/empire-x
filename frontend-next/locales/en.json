@@ -944,7 +944,7 @@
     "topupCancelledText": "You were not charged. Try again whenever you're ready.",
     "topupFailedTitle": "Top-up Failed",
     "topupFailedText": "Payment was not completed. Please try again.",
-    "noTopups": "The wallet no longer accepts top-ups. NodBusiness never holds your money; buyers pay sellers directly. You can withdraw any existing balance."
+    "noTopups": "The wallet no longer accepts top-ups. Nodbusiness never holds your money; buyers pay sellers directly. You can withdraw any existing balance."
   },
   "bookmarks": {
     "title": "Bookmarks",
@@ -1396,7 +1396,7 @@
     "email": "Email",
     "notes": "Anything the hotel should know (optional)",
     "sendRequest": "Send booking request",
-    "noPayment": "Nothing is charged now. The hotel confirms first; NodBusiness never receives your money.",
+    "noPayment": "Nothing is charged now. The hotel confirms first; Nodbusiness never receives your money.",
     "manage": "Manage rooms",
     "emptyOwner": "No rooms yet. Add your rooms and prices on the Rooms page.",
     "empty": "Rooms will be listed here soon.",
@@ -1712,7 +1712,7 @@
     "report": "Report post",
     "delete": "Delete post",
     "commentsOffNote": "Comments are off for this post.",
-    "shareTitle": "{{name}} on NodBusiness"
+    "shareTitle": "{{name}} on Nodbusiness"
   },
   "commentMenu": {
     "moreOptions": "More options for {{name}}'s comment",
@@ -2252,7 +2252,7 @@
     "howToPay": "How to pay",
     "payDirectly": "Pay the business directly",
     "loadingPayment": "Loading payment details…",
-    "neverHolds": "NodBusiness never receives your money. You pay {{seller}} and they confirm it.",
+    "neverHolds": "Nodbusiness never receives your money. You pay {{seller}} and they confirm it.",
     "ownNoPayment": "Buyers can't order this yet because your business has no payment method.",
     "addPaymentMethod": "Add a payment method",
     "createBusiness": "Create your business",
@@ -2309,7 +2309,7 @@
     "loadFailed": "Could not load your order. Please try again.",
     "reportFailed": "Could not report the payment",
     "reported": "Thanks — the business has been told you paid",
-    "goHome": "Go to NodBusiness",
+    "goHome": "Go to Nodbusiness",
     "titleBooking": "Your booking",
     "titleRequest": "Your request",
     "titleOrder": "Your order",
@@ -2329,7 +2329,7 @@
     "requestWait": "Nothing is charged now. When the business confirms the price, this page shows how to pay them.",
     "requestWaitUntil": "Nothing is charged now. When the business confirms the price, this page shows how to pay them. Without an answer, the request expires on {{date}}.",
     "expiresOn": "Expires on {{date}} unless the business confirms your payment.",
-    "neverHolds": "NodBusiness never receives your money.",
+    "neverHolds": "Nodbusiness never receives your money.",
     "reference": "Transaction reference (optional)",
     "referencePlaceholder": "e.g. the transfer ID",
     "receipt": "Receipt photo or PDF (optional, private)",
@@ -2486,7 +2486,7 @@
     "addPrice": "Add price",
     "priceFor": "Price for {{name}}",
     "from": "From {{source}}",
-    "newHere": "New to NodBusiness: type its name once",
+    "newHere": "New to Nodbusiness: type its name once",
     "remove": "Remove {{name}}",
     "fewer": "One fewer {{name}}",
     "quantity": "Quantity {{qty}}",
@@ -2625,7 +2625,7 @@
     "updateFailed": "Could not update payment account",
     "deleteFailed": "Could not delete payment account",
     "title": "Payment accounts",
-    "intro": "Buyers see these on the Buy screen and pay you directly. NodBusiness never receives or holds the money.",
+    "intro": "Buyers see these on the Buy screen and pay you directly. Nodbusiness never receives or holds the money.",
     "loading": "Loading…",
     "empty": "No payment accounts yet. Add at least one so buyers know how to pay you.",
     "showToBuyers": "Show {{provider}} to buyers",
@@ -5912,8 +5912,8 @@
     "pay": {
       "copy": "Copy {{label}}",
       "title": "How to pay",
-      "ownerNote": "Buyers pay you directly. NodBusiness never holds the money.",
-      "visitorNote": "Pay us directly. NodBusiness never holds the money.",
+      "ownerNote": "Buyers pay you directly. Nodbusiness never holds the money.",
+      "visitorNote": "Pay us directly. Nodbusiness never holds the money.",
       "addAccounts": "Add your telebirr, CBE or bank account once in Business settings. It shows here and on every order, always up to date.",
       "addLink": "Add payment accounts",
       "chooseBusiness": "Choose your business in More, then add accounts.",

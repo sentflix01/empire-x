@@ -454,7 +454,7 @@ The files are found by the generator (handlers that read `cursor` or `offset` fr
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/feed/businesses` | ⚪ optional | routes/feed.ts:45 |
+| `GET` | `/api/feed/businesses` | ⚪ optional | routes/feed.ts:48 |
 
 ## flags — flags
 

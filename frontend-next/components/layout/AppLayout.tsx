@@ -471,10 +471,11 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
       onFocus={prefetchOnIntent(path)}
       onTouchStart={prefetchOnIntent(path)}
       title={sidebarCollapsed ? label : undefined}
+      aria-current={isActive(path) ? 'page' : undefined}
       className={`flex items-center gap-3 rounded-xl transition-all text-sm font-medium group relative
         ${sidebarCollapsed ? "justify-center px-0 py-2.5 mx-1" : "px-3 py-2"}
         ${isActive(path)
-          ? "bg-primary-subtle text-primary"
+          ? "bg-primary-subtle text-primary relative font-semibold before:absolute before:start-0 before:top-1.5 before:bottom-1.5 before:w-1 before:rounded-full before:bg-primary"
           : "text-muted-foreground hover:bg-secondary hover:text-foreground"
         }`}
     >
@@ -767,9 +768,10 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
               onFocus={prefetchOnIntent("/showroom/templates")}
               onTouchStart={prefetchOnIntent("/showroom/templates")}
               title={sidebarCollapsed ? t('common.showroomStudio') : undefined}
+              aria-current={isActive('/showroom/templates') ? 'page' : undefined}
               className={`relative flex items-center gap-3 rounded-xl transition-all text-sm font-medium group
                 ${sidebarCollapsed ? "justify-center px-0 py-2.5 mx-1" : "px-3 py-2"}
-                ${isActive('/showroom/templates') ? 'bg-primary-subtle text-primary' : 'text-muted-foreground hover:bg-secondary hover:text-foreground'}`}
+                ${isActive('/showroom/templates') ? 'bg-primary-subtle text-primary relative font-semibold before:absolute before:start-0 before:top-1.5 before:bottom-1.5 before:w-1 before:rounded-full before:bg-primary' : 'text-muted-foreground hover:bg-secondary hover:text-foreground'}`}
             >
               <BrandLogo className="w-4 h-4 shrink-0 text-primary" />
               {!sidebarCollapsed && <span>{t('common.showroomStudio')}</span>}
@@ -1049,8 +1051,8 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                   {/* Main nav items */}
                   {visibleMainNavItems.map(({ path, icon: Icon, label, badge }) => (
                     <React.Fragment key={path}>
-                      <Link href={path} onClick={() => setDrawerOpen(false)}
-                        className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all text-sm font-medium ${isActive(path) ? 'bg-primary/10 text-primary' : 'text-muted-foreground dark:text-muted-foreground hover:bg-secondary dark:hover:bg-secondary hover:text-foreground dark:hover:text-foreground'}`}>
+                      <Link href={path} onClick={() => setDrawerOpen(false)} aria-current={isActive(path) ? 'page' : undefined}
+                        className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all text-sm font-medium ${isActive(path) ? 'bg-primary/10 text-primary relative font-semibold before:absolute before:start-0 before:top-1.5 before:bottom-1.5 before:w-1 before:rounded-full before:bg-primary' : 'text-muted-foreground dark:text-muted-foreground hover:bg-secondary dark:hover:bg-secondary hover:text-foreground dark:hover:text-foreground'}`}>
                         <Icon className="w-4 h-4 shrink-0" /><span className="flex-1">{label}</span>
                         {badge ? <span className="w-5 h-5 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center shrink-0">{badge > 9 ? '9+' : badge}</span> : null}
                       </Link>
@@ -1085,8 +1087,8 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                     className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold shadow-sm">
                     <Plus className="w-4 h-4 shrink-0" /><span>{tr('common.createShowroom')}</span>
                   </Link>
-                  <Link href="/showroom/templates" onClick={() => setDrawerOpen(false)}
-                    className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all text-sm font-medium ${isActive('/showroom/templates') ? 'bg-primary/10 text-primary' : 'text-muted-foreground dark:text-muted-foreground hover:bg-secondary dark:hover:bg-secondary hover:text-foreground dark:hover:text-foreground'}`}>
+                  <Link href="/showroom/templates" onClick={() => setDrawerOpen(false)} aria-current={isActive('/showroom/templates') ? 'page' : undefined}
+                    className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all text-sm font-medium ${isActive('/showroom/templates') ? 'bg-primary/10 text-primary relative font-semibold before:absolute before:start-0 before:top-1.5 before:bottom-1.5 before:w-1 before:rounded-full before:bg-primary' : 'text-muted-foreground dark:text-muted-foreground hover:bg-secondary dark:hover:bg-secondary hover:text-foreground dark:hover:text-foreground'}`}>
                     <BrandLogo className="w-4 h-4 shrink-0 text-primary" /><span>{tr('common.showroomStudio')}</span>
                   </Link>
                   </>}
@@ -1102,8 +1104,8 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                     <ChevronDown className={`w-3 h-3 text-muted-foreground transition-transform duration-200 ${discoverOpen ? 'rotate-0' : '-rotate-90'}`} />
                   </button>
                   {discoverOpen && extraNavItems.map(({ path, icon: Icon, label }) => (
-                    <Link key={path} href={path} onClick={() => setDrawerOpen(false)}
-                      className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all text-sm font-medium ${isActive(path) ? 'bg-primary/10 text-primary' : 'text-muted-foreground dark:text-muted-foreground hover:bg-secondary dark:hover:bg-secondary hover:text-foreground dark:hover:text-foreground'}`}>
+                    <Link key={path} href={path} onClick={() => setDrawerOpen(false)} aria-current={isActive(path) ? 'page' : undefined}
+                      className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all text-sm font-medium ${isActive(path) ? 'bg-primary/10 text-primary relative font-semibold before:absolute before:start-0 before:top-1.5 before:bottom-1.5 before:w-1 before:rounded-full before:bg-primary' : 'text-muted-foreground dark:text-muted-foreground hover:bg-secondary dark:hover:bg-secondary hover:text-foreground dark:hover:text-foreground'}`}>
                       <Icon className="w-4 h-4 shrink-0" /><span>{label}</span>
                     </Link>
                   ))}
@@ -1118,8 +1120,8 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                     <ChevronDown className={`w-3 h-3 text-muted-foreground transition-transform duration-200 ${accountOpen ? 'rotate-0' : '-rotate-90'}`} />
                   </button>
                   {accountOpen && accountItems.map(({ path, icon: Icon, label, badge }) => (
-                    <Link key={path} href={path} onClick={() => setDrawerOpen(false)}
-                      className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all text-sm font-medium ${isActive(path) ? 'bg-primary/10 text-primary' : 'text-muted-foreground dark:text-muted-foreground hover:bg-secondary dark:hover:bg-secondary hover:text-foreground dark:hover:text-foreground'}`}>
+                    <Link key={path} href={path} onClick={() => setDrawerOpen(false)} aria-current={isActive(path) ? 'page' : undefined}
+                      className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all text-sm font-medium ${isActive(path) ? 'bg-primary/10 text-primary relative font-semibold before:absolute before:start-0 before:top-1.5 before:bottom-1.5 before:w-1 before:rounded-full before:bg-primary' : 'text-muted-foreground dark:text-muted-foreground hover:bg-secondary dark:hover:bg-secondary hover:text-foreground dark:hover:text-foreground'}`}>
                       <Icon className="w-4 h-4 shrink-0" />
                       <span className="flex-1">{label}</span>
                       {badge && <span className="w-5 h-5 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center shrink-0">{badge > 9 ? '9+' : badge}</span>}
@@ -1257,6 +1259,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
               <Link
                 href="/businesses"
                 aria-label={tr('nav.businesses')}
+                aria-current={isActive('/businesses') ? 'page' : undefined}
                 className={`flex flex-col items-center gap-0.5 flex-1 py-1 rounded-xl transition-all ${isActive('/businesses') ? 'text-primary' : 'text-muted-foreground'}`}
               >
                 <Store className={`w-5 h-5 ${isActive('/businesses') ? 'stroke-[2.5]' : ''}`} />
@@ -1267,6 +1270,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
               <Link
                 href={hasSignedInUser ? '/friends' : '/login?return=/friends'}
                 aria-label={tr('nav.friends')}
+                aria-current={isActive('/friends') ? 'page' : undefined}
                 className={`flex flex-col items-center gap-0.5 flex-1 py-1 rounded-xl transition-all ${isActive('/friends') ? 'text-primary' : 'text-muted-foreground'}`}
               >
                 <Users className={`w-5 h-5 ${isActive('/friends') ? 'stroke-[2.5]' : ''}`} />
@@ -1305,6 +1309,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                       router.push('/feed');
                     }}
                     aria-label={tr('shell.socialFeed')}
+                    aria-pressed={isActive('/feed') && homeFeedMode === 'personal'}
                     className={`flex flex-col items-center gap-0.5 flex-1 py-1 rounded-xl transition-all ${
                       isActive('/feed') && homeFeedMode === 'personal'
                         ? 'text-primary'
@@ -1322,6 +1327,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                       router.push('/feed');
                     }}
                     aria-label={tr('shell.businessFeed')}
+                    aria-pressed={isActive('/feed') && homeFeedMode === 'business'}
                     className={`flex flex-col items-center gap-0.5 flex-1 py-1 rounded-xl transition-all ${
                       isActive('/feed') && homeFeedMode === 'business'
                         ? 'text-primary'

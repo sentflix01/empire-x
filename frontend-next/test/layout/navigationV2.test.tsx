@@ -131,4 +131,15 @@ describe('navigation_v2 off', () => {
     const footer = screen.getAllByRole('button', { name: /Log out/ }).at(-1)!.parentElement!;
     expect(within(footer).getByRole('button', { name: 'Settings' })).toBeInTheDocument();
   });
+  it('marks the current page for screen readers, not only by colour (audit NB-325)', () => {
+    render(<AppLayout><p>page</p></AppLayout>);
+    const sidebar = screen.getByRole('navigation', { name: 'Main navigation' });
+    const current = within(sidebar).getAllByRole('link').filter((a) => a.getAttribute('aria-current') === 'page');
+    expect(current.map((a) => a.getAttribute('href'))).toEqual(['/feed']);
+    // A bar at the start edge and bold text, so the state does not rely on colour.
+    expect(current[0].className).toMatch(/before:bg-primary/);
+    expect(current[0].className).toMatch(/font-semibold/);
+    const others = within(sidebar).getAllByRole('link').filter((a) => a.getAttribute('aria-current') !== 'page');
+    expect(others.length).toBeGreaterThan(0);
+  });
 });

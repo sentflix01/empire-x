@@ -210,7 +210,7 @@ export default function MenuOrderSheet({ showroomId, businessName, lines, onChan
                 {quote.discount > 0 && <div className="flex justify-between"><dt>Discount ({appliedCode})</dt><dd>−{fmt(quote.discount)} ETB</dd></div>}
                 {method === 'delivery' && <div className="flex justify-between"><dt>Delivery</dt><dd>{quote.delivery_fee > 0 ? `${fmt(quote.delivery_fee)} ETB` : 'Free'}</dd></div>}
                 <div className="flex justify-between font-semibold"><dt>Total</dt><dd>{fmt(quote.total)} ETB</dd></div>
-                <p className="text-xs text-muted-foreground">You pay the business directly. NodBusiness never receives your money.</p>
+                <p className="text-xs text-muted-foreground">You pay the business directly. Nodbusiness never receives your money.</p>
               </dl>
             )}
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}

@@ -139,7 +139,7 @@ export default function TourBookingSheet({ tour, policy, businessName, buyer, on
             <Button className="w-full rounded-full h-11" onClick={send} disabled={!canSend}>
               {sending ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : 'Send booking request'}
             </Button>
-            <p className="text-xs text-muted-foreground">Nothing is charged now. The operator confirms first; NodBusiness never receives your money.</p>
+            <p className="text-xs text-muted-foreground">Nothing is charged now. The operator confirms first; Nodbusiness never receives your money.</p>
           </>
         )}
       </div>

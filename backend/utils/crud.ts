@@ -15,7 +15,13 @@ import { notPrivateBusinessSql, productNotPrivateSql } from '../lib/siteVisibili
 import { privacyDistanceSql, snapPoint, type GeoPoint } from '../lib/locationPrivacy';
 
 /** publicOnly: hide rows that belong to a private business (anonymous readers). */
-type ReadScope = { realOnly?: boolean; paidBusinessGrace?: boolean; publicOnly?: boolean };
+type ReadScope = { realOnly?: boolean; paidBusinessGrace?: boolean; publicOnly?: boolean; columns?: readonly string[] };
+
+/** The select list: the named columns (sanitized, table-qualified) or every column. */
+function selectList(table: string, columns?: readonly string[]): string {
+  const cols = (columns ?? []).map(sanitizeColumn).filter(Boolean);
+  return cols.length ? cols.map((c) => `${table}.${c}`).join(', ') : '*';
+}
 const REAL_MODE_OWNER_COLUMNS: Record<string, string> = {
   businesses: 'owner_id',
   posts: 'author_id', products: 'seller_id', showrooms: 'owner_id',
@@ -148,18 +154,20 @@ export function parseSort(sort = '-created_at'): SortResult {
 /**
  * List records from a table with optional filter, sort, and limit.
  * Max limit is capped at 500 to prevent accidental full-table dumps.
+ * `columns` names the columns to return (default every column); the feed
+ * uses it to send only what a card draws (audit NB-511).
  */
 export async function listRecords<T extends Record<string, unknown>>(
   table: string,
   options: ListOptions & ReadScope = {}
 ): Promise<T[]> {
-  const { filter = {}, sort = '-created_at', limit = 50, realOnly = false, paidBusinessGrace = false, publicOnly = false } = options;
+  const { filter = {}, sort = '-created_at', limit = 50, realOnly = false, paidBusinessGrace = false, publicOnly = false, columns } = options;
   validateTable(table);
   const { clause, values } = buildWhere(filter);
   const { col, dir } = parseSort(sort as string);
   const lim = Math.min(parseInt(String(limit), 10) || 50, 500);
   const { rows } = await pool.query(
-    `SELECT * FROM ${table} ${clause}${clause ? '' : 'WHERE TRUE'}${realModeClause(table, realOnly)}${unexpiredShowroomClause(table)}${paidBusinessClause(table, paidBusinessGrace)}${publicOnlyClause(table, publicOnly)} ORDER BY ${col} ${dir} LIMIT $${values.length + 1}`,
+    `SELECT ${selectList(table, columns)} FROM ${table} ${clause}${clause ? '' : 'WHERE TRUE'}${realModeClause(table, realOnly)}${unexpiredShowroomClause(table)}${paidBusinessClause(table, paidBusinessGrace)}${publicOnlyClause(table, publicOnly)} ORDER BY ${col} ${dir} LIMIT $${values.length + 1}`,
     [...values, lim]
   );
   return rows as T[];
@@ -177,7 +185,7 @@ export async function listNearestRecords<T extends Record<string, unknown>>(
   viewer: GeoPoint,
   options: { filter?: FilterObject; limit?: number; maxKm?: number | null } & ReadScope = {},
 ): Promise<T[]> {
-  const { filter = {}, limit = 50, maxKm = null, realOnly = false, paidBusinessGrace = false, publicOnly = false } = options;
+  const { filter = {}, limit = 50, maxKm = null, realOnly = false, paidBusinessGrace = false, publicOnly = false, columns } = options;
   validateTable(table);
   const { clause, values } = buildWhere(filter);
   const lim = Math.min(parseInt(String(limit), 10) || 50, 500);
@@ -192,7 +200,7 @@ export async function listNearestRecords<T extends Record<string, unknown>>(
   if (maxKm !== null) { params.push(maxKm); within = ` AND ${distance} <= $${params.length}::float8 + 1e-9`; }
   params.push(lim);
   const { rows } = await pool.query(
-    `SELECT * FROM ${table} ${clause}${clause ? '' : 'WHERE TRUE'}${realModeClause(table, realOnly)}${unexpiredShowroomClause(table)}${paidBusinessClause(table, paidBusinessGrace)}${publicOnlyClause(table, publicOnly)}${within}
+    `SELECT ${selectList(table, columns)} FROM ${table} ${clause}${clause ? '' : 'WHERE TRUE'}${realModeClause(table, realOnly)}${unexpiredShowroomClause(table)}${paidBusinessClause(table, paidBusinessGrace)}${publicOnlyClause(table, publicOnly)}${within}
      ORDER BY ${distance} ASC NULLS LAST, ${table}.created_at DESC LIMIT $${params.length}`,
     params,
   );

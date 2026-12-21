@@ -256,11 +256,13 @@
      full-strength ring colour, offset from the control). In the base layer so
      components that style their own focus state still win. */
   :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
-  body { background-color: hsl(var(--background)); color: hsl(var(--foreground)); font-family: var(--font-body); }
+  /* Ethiopic letters come from Noto Sans Ethiopic (app/layout.tsx, NB-339):
+     Inter has none, so the browser moves on to the next family for them. */
+  body { background-color: hsl(var(--background)); color: hsl(var(--foreground)); font-family: var(--font-body), var(--font-ethiopic, 'Noto Sans Ethiopic'), ui-sans-serif, system-ui, sans-serif; }
 }
 
 .font-display { font-family: var(--font-display); }
-.font-body    { font-family: var(--font-body); }
+.font-body    { font-family: var(--font-body), var(--font-ethiopic, 'Noto Sans Ethiopic'), ui-sans-serif, system-ui, sans-serif; }
 
 /* ── Dark mode: white panels become cards; light-mode text colours become lighter ── */
 .dark .bg-white  { background-color: hsl(var(--card)) !important; color: hsl(var(--card-foreground)); }

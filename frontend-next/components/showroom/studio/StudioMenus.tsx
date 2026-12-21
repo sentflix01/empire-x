@@ -242,7 +242,7 @@ export interface MoreMenuProps {
   onSaveDraft?: () => void;
 }
 
-/** Less frequent actions. Websites are published only on NodBusiness, so there is no export. */
+/** Less frequent actions. Websites are published only on Nodbusiness, so there is no export. */
 export function MoreMenu({ businessControls, onLoad, onClear, onFullPreview, onFeedSpotlight, onSaveDraft }: MoreMenuProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);

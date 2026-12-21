@@ -280,7 +280,7 @@ export default function BookingSheet({ room, businessName, buyer, onClose, polic
             <Button className="w-full rounded-full h-11" onClick={send} disabled={!canSend}>
               {sending ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : t('rooms.sendRequest', 'Send booking request')}
             </Button>
-            <p className="text-xs text-muted-foreground">{car ? 'Nothing is charged now. The business confirms first; NodBusiness never receives your money.' : t('rooms.noPayment', 'Nothing is charged now. The hotel confirms first; NodBusiness never receives your money.')}</p>
+            <p className="text-xs text-muted-foreground">{car ? 'Nothing is charged now. The business confirms first; Nodbusiness never receives your money.' : t('rooms.noPayment', 'Nothing is charged now. The hotel confirms first; Nodbusiness never receives your money.')}</p>
           </>
         )}
       </div>

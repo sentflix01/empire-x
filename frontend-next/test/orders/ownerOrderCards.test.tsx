@@ -4,7 +4,7 @@
  * title stays readable on a phone, and one guest reads "1 guest".
  */
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within, waitFor } from '@testing-library/react';
 import React from 'react';
 
 const client = vi.hoisted(() => ({ get: vi.fn(() => Promise.resolve({ data: [] })), post: vi.fn() }));
@@ -110,6 +110,18 @@ describe("owner's Orders cards", () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show order details' }));
     expect(screen.queryByText('Delivery Tracking')).toBeNull();
     confirm.mockRestore(); filter.mockReset();
+  });
+  it('says which list is shown with aria-pressed, not only colour (audit NB-325)', async () => {
+    filter.mockResolvedValue([]);
+    render(<Orders />);
+    const group = await waitFor(() => { const g = document.querySelector('[data-page-guide="orders-tabs"]'); if (!g) throw new Error('no switch'); return g as HTMLElement; });
+    expect(group).toHaveAttribute('role', 'group');
+    // With no sales the page opens on purchases, so start from whichever side is on.
+    const on = await within(group).findByRole('button', { pressed: true });
+    const off = within(group).getByRole('button', { pressed: false });
+    fireEvent.click(off);
+    expect(off).toHaveAttribute('aria-pressed', 'true');
+    expect(on).toHaveAttribute('aria-pressed', 'false');
   });
 });
 

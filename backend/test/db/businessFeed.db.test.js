@@ -182,3 +182,49 @@ describe('GET /api/feed/businesses nearest first with many newer businesses', ()
     expect(ids).toHaveLength(new Set(ids).size);
   });
 });
+
+describe('GET /api/feed/businesses sends only what a card draws (audit NB-511)', () => {
+  let owner; let bizId;
+  const big = 'x'.repeat(60000);
+  beforeAll(async () => {
+    owner = await createUser();
+    ({ businessId: bizId } = await createPublicBusiness(owner.id));
+    await pool.query('UPDATE businesses SET latitude=9.0301, longitude=38.7501 WHERE id=$1', [bizId]);
+    const sections = [
+      { type: 'hero', title: 'Welcome' },
+      { type: 'contact', location: 'Bole' },
+      { type: 'products', title: 'Shop' },
+      { type: 'faq', body: big },
+      { type: 'team', body: big },
+      { type: 'testimonials', body: big },
+    ];
+    await pool.query(
+      `UPDATE showrooms SET sections=$2, spotlight_mode=NULL, removal_reason='old note', view_count=7 WHERE business_id=$1`,
+      [bizId, JSON.stringify(sections)],
+    );
+  });
+  afterAll(async () => { await deleteUser(owner.id); });
+
+  it('drops sections the card never draws and keeps the response small', async () => {
+    const res = await request(app).get('/api/feed/businesses').query({ sort: 'nearest', ...HERE, radius_km: 1, limit: 30 });
+    expect(res.status).toBe(200);
+    const item = res.body.items.find((i) => i.type === 'showroom' && i.record.business_id === bizId);
+    expect(item).toBeDefined();
+    const types = JSON.parse(item.record.sections).map((s) => s.type);
+    expect(types).toEqual(['hero', 'contact', 'products']);
+    // Whole rows carried ~180,000 characters for this one card.
+    expect(JSON.stringify(item).length).toBeLessThan(5000);
+    // Moderation and counter columns stay on the server.
+    expect(item.record).not.toHaveProperty('removal_reason');
+    expect(item.record).not.toHaveProperty('view_count');
+    expect(item.record).toHaveProperty('spotlight_mode');
+    expect(item.record).toHaveProperty('slug');
+  });
+
+  it('keeps the sections the owner chose for the Spotlight', async () => {
+    await pool.query(`UPDATE showrooms SET spotlight_mode='carousel', spotlight_section_ids='["faq"]'::jsonb WHERE business_id=$1`, [bizId]);
+    const res = await request(app).get('/api/feed/businesses').query({ sort: 'nearest', ...HERE, radius_km: 1, limit: 30 });
+    const item = res.body.items.find((i) => i.type === 'showroom' && i.record.business_id === bizId);
+    expect(JSON.parse(item.record.sections).map((s) => s.type)).toEqual(['hero', 'contact', 'products', 'faq']);
+  });
+});

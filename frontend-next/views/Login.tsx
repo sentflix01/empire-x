@@ -103,11 +103,18 @@ function Login() {
     return () => window.clearInterval(timer);
   }, [resendCooldown]);
 
+  // The Google button is built outside React, so a language change relabels it here.
+  useEffect(() => {
+    const span = googleRef.current?.querySelector('.google-signin-button span');
+    if (span) span.textContent = String(t('auth.signInWithGoogle', 'Sign in with Google'));
+  }, [t, googleReady]);
+
   useEffect(() => {
     // renderGoogleSignInButton is synchronous — no GIS script dependency.
     if (!googleRef.current || googleReady) return;
     const ok = renderGoogleSignInButton(googleRef.current, {
       buttonText: 'signin_with',
+      label: String(t('auth.signInWithGoogle', 'Sign in with Google')),
       onSuccess: (result) => {
         void continueAfterLogin(result).catch((err: unknown) => {
           setError(apiErrorMessage(err, t('auth.sessionFailed', 'Could not start your session. Please try again.')));
@@ -290,7 +297,7 @@ function Login() {
               <span>{t('auth.googleLoadingSignIn', 'Setting up Google Sign-In…')}</span>
             </div>
           )}
-          <div ref={googleRef} data-page-guide="login-google" className="flex min-h-10 w-full justify-center" role="group" aria-label={t('auth.signInWithGoogle', 'Sign in with Google')} />
+          <div ref={googleRef} data-page-guide="login-google" className="flex min-h-11 w-full justify-center" role="group" aria-label={t('auth.signInWithGoogle', 'Sign in with Google')} />
         </div>
       )}
       {googleUnavailable && <div ref={googleRef} className="hidden" aria-hidden="true" />}

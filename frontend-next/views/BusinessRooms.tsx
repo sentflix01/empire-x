@@ -136,7 +136,7 @@ function RoomEditor({ initial, saving, onSave, onCancel, kind = 'room', rental =
               <input type="checkbox" checked={f.licence_required} onChange={(e) => setF({ ...f, licence_required: e.target.checked })} /> {machine ? 'Ask customers to confirm their operator holds a valid licence' : 'Ask renters to confirm they have a valid driving licence'}
             </label>
           )}
-          <p className="text-xs text-muted-foreground">You check the licence {machine ? 'on site' : 'at pick-up'}. NodBusiness never asks for the licence number.</p>
+          <p className="text-xs text-muted-foreground">You check the licence {machine ? 'on site' : 'at pick-up'}. Nodbusiness never asks for the licence number.</p>
         </fieldset>
       )}
       {machine && (

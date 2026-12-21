@@ -3768,3 +3768,45 @@ items in the open list until confirmed.
 - **Cost:** free. Render's paid plans do not change its edge protection as far as its docs say.
 - **To reverse:** revert the commit; the client, reporter and flag hook go back to one request per call.
 - **Runbook:** `docs/operations/RUNBOOKS.md` Runbook 9.
+
+### 2026-12-21 — Feed sends only what a card draws; Amharic font; selected state not by colour alone; Google button (audit Medium batch 19: NB-511, NB-336, NB-339, NB-325, NB-342)
+
+- **Status:** Proposed (owner to confirm). Each part is in code and easy to reverse.
+- **Context:** The Business feed sent whole site rows (up to 200,000 characters of sections each, 30 cards a page). The
+  brand was spelt "NodBusiness" in 21 places. Inter has no Ethiopic letters, so Amharic used whatever font each phone
+  had. The Orders sales/purchases switch and the navigation showed the current choice only by colour, with no state for
+  screen readers. The Google button hid keyboard focus (`outline: none`, a 1.4:1 shadow), was 40 px tall and always
+  English.
+- **Sources (checked 21 Dec 2026):** WCAG 2.2 SC 1.4.1 Use of Color, 2.4.7 Focus Visible, 2.5.3 Label in Name, 2.5.8
+  Target Size, 3.1.2 Language of Parts, 4.1.2 Name, Role, Value; WAI-ARIA 1.2 `aria-current` and `aria-pressed`, and the
+  APG note that a tabs widget needs arrow-key movement between tabs; the installed Next.js `next/font` reference
+  (`subsets`, `preload`, `display`, `variable`); Google Fonts' Noto Sans Ethiopic (ethiopic subset, variable weight);
+  Google Identity "Sign in with Google" branding guidelines (white or dark button, the standard "G", the text "Sign in
+  with Google" or its translation).
+- **Decision:**
+  1. **Feed (NB-511):** the feed selects named columns and keeps only the hero, contact, social, map and feed_ticker
+     sections plus the Spotlight candidates (`backend/lib/feedSections.ts`); view counts and removal details are no
+     longer sent. A test fails when the lists drift from the frontend's Spotlight rules.
+  2. **Brand (NB-336):** "Nodbusiness" everywhere; a test fails on the other spelling. The glossary keeps both so
+     translators leave either untranslated.
+  3. **Font (NB-339):** Noto Sans Ethiopic (the sans companion of Inter, rather than the Serif the old doc named),
+     ethiopic subset, `display: swap`, **not preloaded**: its `unicode-range` makes a browser fetch it only for a page
+     with Ethiopic text, so English pages pay nothing, and Amharic text in any language setting gets it. Cost: on an
+     Amharic page the first view may briefly show the system font before the swap.
+  4. **Selected state (NB-325):** navigation links carry `aria-current="page"` and, in the sidebar and the drawer, a bar
+     at the start edge and bold text; the two home-feed buttons and the Orders switch carry `aria-pressed`, and the
+     Orders switch's chosen side is bold with a shadow. The Orders switch stays a two-button toggle (`role="group"`)
+     rather than a tablist: it switches one list in place, and a tablist would also need arrow-key handling.
+  5. **Google button (NB-342):** Google's branding look stays (the guidelines ask for it); the label is translated,
+     the button is 44 px tall and uses the app's focus ring.
+- **Rejected:** dropping `sections` from the feed (the card's Spotlight and contact line need them); a byte cap per
+  section (would cut a product list mid-way); preloading the Ethiopic font (every English page would download it);
+  `:lang(am)` only (misses Amharic names on English pages); shadcn Tabs for Orders (more change for the same result);
+  a shadcn outline button for Google (off Google's branding rules).
+- **How to reverse:** (1) remove `columns` and the `feedCardSections` calls in `backend/routes/feed.ts`; (3) remove the
+  `Noto_Sans_Ethiopic` call in `frontend-next/app/layout.tsx` and the `--font-ethiopic` entries in `app/globals.css`,
+  or set `preload: true` to preload it; (4) the attributes and classes are additive and can be removed one by one;
+  (5) `renderGoogleSignInButton` falls back to English when no `label` is passed. Tests:
+  `backend/__tests__/feedSections.test.ts`, `backend/test/db/businessFeed.db.test.js`,
+  `frontend-next/test/brand/brandSpelling.test.ts`, `test/i18n/ethiopicFont.test.ts`,
+  `test/layout/navigationV2.test.tsx`, `test/orders/ownerOrderCards.test.tsx`, `test/googleAuth.test.ts`.

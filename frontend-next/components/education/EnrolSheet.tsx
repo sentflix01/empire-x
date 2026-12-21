@@ -136,7 +136,7 @@ export default function EnrolSheet({ target, businessName, buyer, onClose }: Pro
             <Button className="w-full rounded-full h-11" onClick={send} disabled={!canSend}>
               {sending ? <><Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /><span className="sr-only">Sending</span></> : full ? 'Join the waiting list' : free ? 'Sign up' : 'Send enrolment'}
             </Button>
-            <p className="text-xs text-muted-foreground">{free ? 'Free. No account needed.' : 'Nothing is charged now. The school confirms first; NodBusiness never receives your money.'}</p>
+            <p className="text-xs text-muted-foreground">{free ? 'Free. No account needed.' : 'Nothing is charged now. The school confirms first; Nodbusiness never receives your money.'}</p>
           </>
         )}
       </div>

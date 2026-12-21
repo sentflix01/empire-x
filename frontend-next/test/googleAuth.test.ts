@@ -253,3 +253,30 @@ describe('Google OAuth configuration errors', () => {
     expect(describeGoogleOAuthError('access_denied')).toBe('access_denied');
   });
 });
+
+describe('Google button accessibility (audit NB-342)', () => {
+  beforeEach(() => { vi.stubEnv('NEXT_PUBLIC_GOOGLE_CLIENT_ID', VALID_CLIENT_ID); });
+  afterEach(() => { vi.unstubAllEnvs(); });
+
+  it('shows the label it is given, as text, and is named by it', async () => {
+    const { renderGoogleSignInButton } = await import('@/lib/googleAuth');
+    const el = document.createElement('div');
+    renderGoogleSignInButton(el, { label: 'በGoogle ግባ <b>x</b>', onSuccess: vi.fn(), onError: vi.fn() });
+    const btn = el.querySelector('button')!;
+    expect(btn.textContent?.trim()).toBe('በGoogle ግባ <b>x</b>');
+    expect(btn.querySelector('b')).toBeNull();
+    expect(btn.hasAttribute('aria-label')).toBe(false);
+  });
+
+  it('keeps the global focus ring and a 44 px target', async () => {
+    const { renderGoogleSignInButton } = await import('@/lib/googleAuth');
+    const el = document.createElement('div');
+    renderGoogleSignInButton(el, { onSuccess: vi.fn(), onError: vi.fn() });
+    const btn = el.querySelector('button')!;
+    expect(btn.style.outline).toBe('');
+    expect(btn.style.minHeight).toBe('44px');
+    btn.dispatchEvent(new FocusEvent('focus'));
+    expect(btn.style.boxShadow).toBe('');
+    expect(btn.className).toBe('google-signin-button');
+  });
+});

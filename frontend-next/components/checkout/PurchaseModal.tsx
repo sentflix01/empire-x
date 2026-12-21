@@ -1,6 +1,6 @@
 'use client'
 /**
- * PurchaseModal — the Buy view. NodBusiness never holds funds
+ * PurchaseModal — the Buy view. Nodbusiness never holds funds
  * (docs/decisions/platform-model-decisions.md §2): the buyer sees the seller's
  * business details and payment accounts, places an order (no account needed),
  * pays the seller directly, then reports the payment from their private order

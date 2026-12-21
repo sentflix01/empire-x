@@ -76,11 +76,18 @@ function Register() {
     router.replace(await destinationAfterSignIn(signedIn?.id));
   };
 
+  // The Google button is built outside React, so a language change relabels it here.
+  useEffect(() => {
+    const span = googleRef.current?.querySelector('.google-signin-button span');
+    if (span) span.textContent = String(t('auth.signUpWithGoogle', 'Sign up with Google'));
+  }, [t, googleReady]);
+
   useEffect(() => {
     // renderGoogleSignInButton is synchronous — no GIS script dependency.
     if (!googleRef.current || googleReady) return;
     const ok = renderGoogleSignInButton(googleRef.current, {
       buttonText: 'signup_with',
+      label: String(t('auth.signUpWithGoogle', 'Sign up with Google')),
       onSuccess: (result) => {
         if (result.is_demo) {
           setError(t('auth.legacyDemo', 'This legacy Demo login needs to be linked to a Real account before it can be used here.'));
@@ -348,7 +355,7 @@ function Register() {
               <span>{t('auth.googleLoading', 'Setting up Google Sign-Up…')}</span>
             </div>
           )}
-          <div ref={googleRef} data-page-guide="register-google" className="flex min-h-10 w-full justify-center" role="group" aria-label={t('auth.signUpWithGoogle', 'Sign up with Google')} />
+          <div ref={googleRef} data-page-guide="register-google" className="flex min-h-11 w-full justify-center" role="group" aria-label={t('auth.signUpWithGoogle', 'Sign up with Google')} />
         </div>
       )}
       {googleUnavailable && <div ref={googleRef} className="hidden" aria-hidden="true" />}
