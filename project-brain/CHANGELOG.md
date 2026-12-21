@@ -85,6 +85,7 @@
 - Unsplash batch 60: all seven National Cancer Institute (organisation-account) photo slots replaced in Diagnostic Lab, Lab Supplies and Weight Loss.
 - Unsplash batch 61: five brand- or studio-account photo slots replaced (Fertility Clinic, Pediatric Clinic, Natural Soap, Pharmacy & Drugstore).
 - Unsplash batch 62: seven studio-, business- or company-account photo slots replaced (Gym & Fitness hero, Sports Academy About, Fitness Wear, Hair Salon, Men's Salon and Car Wash galleries, Baby & Maternity "Baby carrier").
+- Unsplash batch 63: seven company-account photo slots replaced (Adult Literacy hero, Language School gallery, Travel Insurance, Gym & Fitness and Building Inspection About photos, Educational Toys "Early reading books", Engineering "Building assessment"); the Adult Literacy hero is no longer shared with an item.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
