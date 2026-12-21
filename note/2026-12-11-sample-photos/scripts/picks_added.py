@@ -162,7 +162,8 @@ A = {
   "Eye Care & Optical": {"Contact lens fitting": "id:KJOAin3cego", "Contact lenses": "id:LuG3RG5BJVw", "Glasses frames": "id:2hYE51CFOpw"},
   "Farm Software": {"Free demo": "id:5mb398I76Jo"},
   "Fashion & Clothing Store": {"Netela scarf": "id:hnCM87XGihE"},
-  "Fertility Clinic": {"Follow-up visit": "id:8WYkI3cEZm8"},
+  # "Fertility Clinic" / "First consultation" was a photo credited to the studio account "Bermix Studio": now a doctor's hands typing at a desk beside a stethoscope (batch 61).
+  "Fertility Clinic": {"Follow-up visit": "id:8WYkI3cEZm8", "First consultation": "id:FQQoUPVb_1c"},
   "Fish Farm": {"Tilapia fillet": "id:nwSCt6ImBZQ"},
   "Fish Market": {"Fish for gulash (1 kg)": "id:pLdx-3swj-g", "Nile perch fillet (1 kg)": "id:GIpcS2IXsdc"},
   "Flower Export": {"Bouquets for local buyers": "id:21XW-kI2GG8"},
@@ -401,6 +402,13 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "0-HAIyTj7Xw", a photo credited to the brand account "freestocks": now a hand holding three blister packs of white tablets (batch 61).
+  # Was "nss2eRzQwgw", a photo credited to the brand account "freestocks": now two blister packs of white tablets on a grey table (batch 61).
+  "Pharmacy & Drugstore": {"0-HAIyTj7Xw": "id:dWUCuIEKjeg", "nss2eRzQwgw": "id:IyBoSN9dPhY"},
+  # Was "DlZD4V2j9oM", a photo credited to the brand account "freestocks": now rows of colourful handmade soap bars (batch 61).
+  "Natural Soap": {"DlZD4V2j9oM": "id:BnhTw3eXA5A"},
+  # Was "kinSYGfBSzc", a photo credited to the studio account "Bermix Studio": now a soft-toy cow wearing a stethoscope (batch 61).
+  "Pediatric Clinic": {"kinSYGfBSzc": "id:5gliOhRd2mw"},
   # Was "fd0b-Bl4cFc", a photo credited to the organisation account "National Cancer Institute": now small sample tubes in a green tube rack (batch 60).
   "Lab Supplies": {"fd0b-Bl4cFc": "id:QHBtGNo580Y"},
   # Was "egT3xtDu9DQ", a photo credited to the organisation account "National Cancer Institute": now a close-up of a microscope objective lens above the stage (batch 60).
