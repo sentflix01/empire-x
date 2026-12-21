@@ -23,13 +23,14 @@ import { parseShowroomSections, serializeShowroomSections } from "@/lib/showroom
 import { findSamplePhotos, samplePhotoMessage } from "@/lib/samplePhotos";
 import { showroomCoverImage } from "@/lib/showroomCover";
 import { unsetHoursSection } from '@/lib/openingHours';
-import { allSampleText, findSampleText, groupFieldKeys, sampleTextMessage } from "@/lib/sampleText";
-import { canonicalTypeName, findSamplePlaceholders, getShowroomTemplateSample, type SampleOptions } from "@/lib/showroomTemplateSamples";
+import { allSampleText, collectSampleText, findSampleText, groupFieldKeys, sampleTextMessage } from "@/lib/sampleText";
+import { canonicalTypeName, findSamplePlaceholders, samplePlaceholderKeys, getShowroomTemplateSample, type SampleOptions } from "@/lib/showroomTemplateSamples";
 import { useFeatureFlag } from "@/lib/useFeatureFlag";
 import { hasCategoryStarter } from "@/lib/starterContent";
 import BuilderForm from "@/components/showroom/BuilderForm";
 import BuilderPreview from "@/components/showroom/BuilderPreview";
 import type { PreviewEditing } from "@/components/showroom/studio/PreviewSectionFrame";
+import { emptyFields, filledShare, publishStops, todoFieldId, type StoppingKind, type TodoPlace } from '@/lib/studioTodo';
 import PageHint from '@/components/showroom/studio/PageHint';
 import { createSelectionStore } from "@/lib/selectionStore";
 import { useLocalizedSections } from "@/lib/useLocalizedSections";
@@ -231,6 +232,8 @@ function ShowroomCreate({
   const settingsBesideOn = useFeatureFlag("studio-settings-beside", true);
   // Step 13 (owner, 21 Dec 2026: "Start Step 13"): the form starts hidden on computers and tablets.
   const formHiddenByDefault = useFeatureFlag("studio-form-hidden-default", true);
+  // Step 13 part 3: Publish opens the field it stopped on, and "% filled" lists what is left.
+  const showProblemsOn = useFeatureFlag("studio-show-problems", true);
   // Step 5 (DECISIONS 2026-12-18): "Add …" for a section's empty words, typed on the page.
   const addMissingWordsOn = useFeatureFlag("studio-add-missing-words", true);
   // Step 5 part 2: phone, WhatsApp, email, social and video links changed on the page.
@@ -714,6 +717,7 @@ function ShowroomCreate({
   const [editKey, setEditKey] = useState<string | null>(null);
   const editOpener = useRef<HTMLElement | null>(null);
   const editPanelRef = useRef<HTMLDivElement | null>(null);
+  const publishRef = useRef<HTMLButtonElement | null>(null);
   const closeEditPanel = useCallback(() => {
     setEditKey(null);
     const opener = editOpener.current;
@@ -759,12 +763,12 @@ function ShowroomCreate({
   /** A list moved, copied, added to or deleted from (page or form): its own Undo step. */
   const setListField = (key: string, list: unknown[]) => { pushUndo(); setFormData(prev => ({ ...prev, [key]: list })); };
   /**
-   * "Add item" on the page: open the section where it is filled in, then put the
-   * focus in the new item's first field (after the section's own reveal).
+   * Open the section where something is filled in (its own panel when the form is
+   * hidden), then put the focus in the field `find` gives, after the section's own reveal.
    */
   const itemFocusTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(itemFocusTimer.current), []);
-  const openItem = (key: string, listKey: string, index: number, opener: HTMLElement | null) => {
+  const openField = (key: string, find: (scope: HTMLElement) => HTMLElement | null | undefined, opener: HTMLElement | null) => {
     setSelectedSection(key);
     if (layout === "phone") openSectionForm(key);
     else if (formHidden) { if (editKey !== key) { editOpener.current = opener; setEditKey(key); } }
@@ -773,7 +777,7 @@ function ShowroomCreate({
     let tries = 0;
     const go = () => {
       const scope = formHidden && layout !== "phone" ? editPanelRef.current : document.getElementById(`builder-section-${key}`);
-      const field = scope?.querySelector<HTMLElement>(`[data-item-card="${index}"] input:not([type=hidden]), [data-item-card="${index}"] textarea`);
+      const field = scope ? find(scope) : null;
       if (!field) {
         if (tries++ < 20) { itemFocusTimer.current = window.setTimeout(go, 50); return; }
         // Not found: the section itself takes the focus, as Edit does.
@@ -789,6 +793,24 @@ function ShowroomCreate({
     };
     window.clearTimeout(itemFocusTimer.current);
     itemFocusTimer.current = window.setTimeout(go, 60);
+  };
+  /** "Add item" on the page: the new item's first field. */
+  const openItem = (key: string, _listKey: string, index: number, opener: HTMLElement | null) => openField(key, (scope) =>
+    scope.querySelector<HTMLElement>(`[data-item-card="${index}"] input:not([type=hidden]), [data-item-card="${index}"] textarea`), opener);
+  /** A field Publish stopped on, or one picked from the "% filled" list (Step 13, part 3). */
+  const openPlace = (place: TodoPlace, opener: HTMLElement | null) => {
+    if (layout !== "phone") scrollPreviewTo(place.section);
+    openField(place.section, (scope) => {
+      const control = scope.querySelector<HTMLElement>(`#${CSS.escape(todoFieldId(place))}`);
+      const box = control ?? (place.index === undefined ? null : scope.querySelector<HTMLElement>(`[data-item-card="${place.index}"]`));
+      if (!box) return null;
+      // A field in a closed fold-out ("Export lot details") cannot take the focus.
+      const fold = box.closest("details");
+      if (fold) fold.open = true;
+      // A photo's file input is hidden: its visible button takes the focus.
+      if (box.matches("input[type=file]")) return box.parentElement?.querySelector<HTMLElement>("button") ?? box;
+      return box.matches("input, textarea, select, button") ? box : box.querySelector<HTMLElement>("input:not([type=hidden]):not([type=file]), textarea, select, button");
+    }, opener);
   };
   // One pending scroll at a time; it stops when Studio closes (it used to keep
   // retrying for up to a second after the page had gone).
@@ -978,15 +1000,7 @@ function ShowroomCreate({
     }
   };
 
-  const completion = (() => {
-    const keys = [...new Set(activeSections.flatMap(key => getSectionType(key)?.fields.map(field => field.key) ?? []))];
-    if (!keys.length) return 0;
-    const filled = keys.filter(key => {
-      const v = formData[key];
-      return Array.isArray(v) ? v.length > 0 : v !== null && v !== undefined && String(v).trim().length > 0;
-    }).length;
-    return Math.round((filled / keys.length) * 100);
-  })();
+  const completion = filledShare(activeSections, formData);
 
   // A live site with edits not published yet: the feed card still shows the
   // live version, so the Spotlight preview says so (owner, 16 Nov 2026).
@@ -1056,34 +1070,50 @@ function ShowroomCreate({
     }
   };
 
+  // Items' fold-out fields the form hides while their flag is off: the owner cannot see or clear them.
+  const hiddenItemFields = () => groupFieldKeys([...(itemChoicesOn ? [] : ['choices']), ...(farmUnitsOn ? [] : ['sell']), ...(exportLotsOn ? [] : ['lot'])]);
+  const currentStops = () => publishStops(activeSections, formData, {
+    isExample: (v) => [...collectSampleText(v)].some((text) => allSampleText().has(text)),
+    sampleContact: samplePlaceholderKeys(formData),
+    hiddenItemFields: hiddenItemFields(),
+  });
+  /** The message says what is wrong; this takes the owner to the first place it is. */
+  const showStop = (kind: StoppingKind) => {
+    if (!showProblemsOn) return;
+    const place = currentStops().find((x) => x.kind === kind);
+    if (place) openPlace(place, publishRef.current);
+  };
   const handlePublish = async (businessIdOverride?: string) => {
     if (!user) { toast.error(tx('studio.pleaseLogIn', 'Please log in')); return; }
     if (editId && loadedDraftKey !== draftKey) { toast.error(tx('studio.stillLoading', 'Your site is still loading. Try again in a moment.')); return; }
     const title = String(formData.title ?? "").trim();
-    if (!title) { toast.error(tx('studio.nameRequired', 'Add your business name in the Hero section')); return; }
+    if (!title) { toast.error(tx('studio.nameRequired', 'Add your business name in “Top of your page”')); showStop('name'); return; }
     // A sample's made-up contact details must never go live (audit 2026-11-14).
     const publishedKeys = new Set(activeSections.flatMap((key) => getSectionType(key)?.fields.map((f) => f.key) ?? []));
     const placeholders = findSamplePlaceholders(Object.fromEntries(Object.entries(formData).filter(([k]) => publishedKeys.has(k))));
     if (placeholders.length) {
       toast.error(tx(placeholders.length === 1 ? 'studio.replaceSample_one' : 'studio.replaceSample_other', placeholders.length === 1 ? 'Replace the sample {{fields}} with your own before publishing, or clear it.' : 'Replace the sample {{fields}} with your own before publishing, or clear them.', { fields: placeholders.join(', ') }));
+      showStop('contact');
       return;
     }
     // Template photos are examples only (owner decision 10 Dec 2026); the server refuses them too.
     const samplePhotos = findSamplePhotos(serializeShowroomSections(activeSections, formData));
     if (samplePhotos.length) {
       toast.error(samplePhotoMessage(samplePhotos));
+      showStop('photo');
       return;
     }
     // Template instructions ("Add who issued it") must be filled in or deleted (300-type build run, 11 Dec 2026).
-    const hiddenGroups = [...(itemChoicesOn ? [] : ['choices']), ...(farmUnitsOn ? [] : ['sell']), ...(exportLotsOn ? [] : ['lot'])];
-    const sampleText = findSampleText(serializeShowroomSections(activeSections, formData), allSampleText(), groupFieldKeys(hiddenGroups));
+    const sampleText = findSampleText(serializeShowroomSections(activeSections, formData), allSampleText(), hiddenItemFields());
     if (sampleText.length) {
       toast.error(sampleTextMessage(sampleText));
+      showStop('example');
       return;
     }
     // An Opening hours section without days and times is hidden from visitors (300-type build run, 11 Dec 2026).
     if (unsetHoursSection(serializeShowroomSections(activeSections, formData))) {
       toast.error(tx('studio.hoursUnset', 'Set your days and times in Opening hours (“Use these hours” fills in usual hours), or remove the section. Your website hides it while it is empty.'));
+      showStop('hours');
       return;
     }
     // Same rules the form shows under each field (lib/builderFieldRules.ts).
@@ -1093,6 +1123,7 @@ function ShowroomCreate({
       .find((x) => x.problem);
     if (wrong) {
       toast.error(`Check “${wrong.label}”: ${wrong.problem}`);
+      showStop('wrong');
       return;
     }
     const businessId = businessIdOverride ?? selectedBusinessId;
@@ -1145,6 +1176,7 @@ function ShowroomCreate({
       if (details?.error === 'sample_photos') {
         if (!editId && details.draftId) { localStorage.setItem(serverDraftKey, details.draftId); setServerDraftId(details.draftId); }
         toast.error(samplePhotoMessage(details.photos ?? []));
+        showStop('photo');
         setSaving(false);
         return;
       }
@@ -1293,6 +1325,10 @@ function ShowroomCreate({
       onMove={moveSection}
       onReorder={sectionDragOn ? reorderSection : undefined}
       completion={completion}
+      leftToDo={showProblemsOn ? {
+        read: () => ({ stops: currentStops(), empty: emptyFields(activeSections, formData), formData }),
+        onOpen: openPlace,
+      } : undefined}
       plan={sectionPlanRequirement}
       dark={darkBuilder}
       selectedKey={previewEditingOn ? selectedSection : null}
@@ -1486,6 +1522,7 @@ function ShowroomCreate({
         />
         <button
           type="button"
+          ref={publishRef}
           onClick={() => { if (!saving) void handlePublish(); }}
           disabled={saving}
           aria-busy={saving}

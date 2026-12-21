@@ -555,4 +555,58 @@ test.describe('Studio: the form starts hidden', () => {
     await page.reload();
     await expect(formField.first()).toBeVisible({ timeout: 30_000 });
   });
+
+  test('Publish opens the field it stopped on, and "% filled" lists what is left', async ({ page }) => {
+    await openStudio(page, { form: 'default', category: 'Transport & Logistics', template: 'Courier Service' });
+    const publish = page.getByRole('button', { name: /^Publish/ });
+    const panel = page.getByTestId('preview-edit-panel');
+    const focusInPanel = () => panel.evaluate((el) => el !== document.activeElement && el.contains(document.activeElement)
+      && (document.activeElement as HTMLElement).getBoundingClientRect().height > 1).catch(() => false);
+    await publish.click();
+    await expect.poll(focusInPanel).toBe(true); // something the owner can see, not a hidden input
+    await page.keyboard.press('Escape');
+    await expect(panel).toHaveCount(0);
+    await expect(publish).toBeFocused();
+    // The list, by keyboard only.
+    const filled = page.getByRole('button', { name: /% filled/ });
+    await filled.focus();
+    await page.keyboard.press('Enter');
+    const list = page.getByTestId('left-to-do');
+    await expect(list.getByRole('heading', { name: /^Before you can publish/ })).toBeVisible();
+    await page.addScriptTag({ path: AXE });
+    const violations = await page.evaluate(async () => {
+      const axe = (window as unknown as { axe: { run(ctx: unknown, opts: unknown): Promise<{ violations: Array<{ id: string; nodes: Array<{ target: string[] }> }> }> } }).axe;
+      const res = await axe.run('[data-testid=left-to-do]', { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] });
+      return res.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
+    });
+    expect(violations).toEqual([]);
+    const row = list.getByRole('button').first();
+    await row.focus();
+    await page.keyboard.press('Enter');
+    await expect(list).toHaveCount(0);
+    await expect.poll(focusInPanel).toBe(true);
+    await page.waitForTimeout(500); // the list has finished closing and did not take the focus back
+    expect(await focusInPanel()).toBe(true);
+  });
+});
+
+test.describe('Studio: what is left, on a phone', { tag: '@phone' }, () => {
+  test.skip(!STUDIO_PASSWORD, 'E2E_TEST_PASSWORD is not set');
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  test.beforeEach(() => { test.setTimeout(120_000); });
+
+  test('the whole list fits the screen, its last row can be reached, and it opens the Edit tab at that field', async ({ page }) => {
+    await openStudio(page, { form: 'default', category: 'Transport & Logistics', template: 'Courier Service' });
+    await page.getByRole('tab', { name: /Sections/ }).click();
+    await page.getByRole('button', { name: /% filled/ }).click();
+    const list = page.getByTestId('left-to-do');
+    // Measured once it has settled: the list opens with a short animation.
+    await expect.poll(async () => { const b = await list.boundingBox(); return b !== null && b.x >= 0 && b.x + b.width <= 390 && b.y + b.height <= 844; }).toBe(true);
+    const last = list.getByRole('button').last();
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport({ ratio: 1 });
+    await last.click();
+    await expect(page.getByRole('tab', { name: /Edit/ })).toHaveAttribute('aria-selected', 'true');
+    await expect.poll(() => page.evaluate(() => document.activeElement?.closest('[id^="builder-section-"]')?.id ?? '')).toBe('builder-section-contact');
+  });
 });

@@ -268,6 +268,10 @@ Never scroll to `builder-section-<key>` directly: the form may not be on screen.
 Open a section through `previewEditHandlers.onEdit`. `PageHint` is the one-time
 strip above the preview for owners who start that way (`nb_studio_page_hint_seen`):
 "Got it", "Show form" or a first change on the page counts as seen.
+With `studio_show_problems`, `publishStops` and `emptyFields`
+(`lib/studioTodo.ts`) say which field is left: `openPlace` puts the focus in it
+when Publish stops, and `LeftToDo` ("% filled" in `SectionsPanel`) lists them.
+A new rule that stops publishing needs a kind there too, or owners only get the message.
 
 With the flag `studio_inline_text` (DECISIONS 2026-12-18) the frame also
 lets owners type on the page. The page is still drawn by `SectionRenderer`,

@@ -9007,6 +9007,31 @@
         "x-source": "backend/routes/flags.ts:34"
       }
     },
+    "/api/flags/studio-show-problems": {
+      "get": {
+        "operationId": "get_flags_studio_show_problems",
+        "tags": [
+          "flags"
+        ],
+        "summary": "GET /api/flags/studio-show-problems",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "optional",
+        "x-source": "backend/routes/flags.ts:34"
+      }
+    },
     "/api/flags/studio-words-menu": {
       "get": {
         "operationId": "get_flags_studio_words_menu",
@@ -9204,7 +9229,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/flags.ts:104"
+        "x-source": "backend/routes/flags.ts:105"
       }
     },
     "/api/flags/language-picker": {
@@ -9229,7 +9254,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/flags.ts:111"
+        "x-source": "backend/routes/flags.ts:112"
       }
     },
     "/api/flags": {
@@ -9256,7 +9281,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/flags.ts:117"
+        "x-source": "backend/routes/flags.ts:118"
       }
     },
     "/api/flags/{name}": {
@@ -9296,7 +9321,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/flags.ts:131"
+        "x-source": "backend/routes/flags.ts:132"
       },
       "put": {
         "operationId": "put_flags_name",
@@ -9340,7 +9365,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/flags.ts:138"
+        "x-source": "backend/routes/flags.ts:139"
       }
     },
     "/api/friends/mutual": {

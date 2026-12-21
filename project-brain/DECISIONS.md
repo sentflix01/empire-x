@@ -3470,9 +3470,8 @@ items in the open list until confirmed.
 
 ### 2026-12-21 — Studio: the form starts hidden on computers and tablets (Step 13)
 
-- **Status:** Accepted (owner, 21 Dec 2026: "Start Step 13", choosing the recommended option). Parts 1 and 2 of 4 done
-  (the default; the one-time hint). Next: what relies on the form (publish errors, "Example text", "% filled"); more
-  checks.
+- **Status:** Accepted (owner, 21 Dec 2026: "Start Step 13", choosing the recommended option). Parts 1 to 3 of 4 done
+  (the default; the one-time hint; leading owners to the right field). Next: more checks.
 - **Decision owner:** Project owner
 - **Context:** Since Step 10 every section field can be changed from the Live preview
   (`test/showroom/pageWordsGuard.test.tsx` guards it), so the form repeats what the page offers.
@@ -3494,6 +3493,20 @@ items in the open list until confirmed.
     After a first change the strip stays until Studio is next opened, so the page does not jump under someone typing.
     Opening Studio and leaving does not use it up.
   - When it closes, keyboard focus moves to the "Show form" / "Hide form" button in the preview header.
+- **Decision (part 3), leading owners to the right field** (flag `studio_show_problems`, on):
+  - Before this, a stopped Publish only showed a message, with the form or without it. Now the field it stopped on
+    also opens with the focus in it: in the section's own panel when the form is hidden, in the form when it is shown,
+    in the Edit tab on a phone. Esc in the panel goes back to Publish. This is what browsers do with a form's first
+    invalid field, and it helps with WCAG 2.2 SC 3.3.1 (Error Identification).
+  - "74% filled" is a button that lists what is left: first what stops publishing (example text, sample photos and
+    details, unset hours, a wrong link), then fields still empty. Each row opens its field. It is also how owners find
+    "Example text" without the form, where those notes used to be the only sign.
+  - `lib/studioTodo.ts` finds the places. A test runs it on every template and checks that it agrees with what Publish
+    refuses. The rules for publishing have not changed.
+  - **The score changed:** it counted values owners cannot fill in there (colours, lettering) and switches that are
+    off, so 100% could hardly be reached. It now counts only fields an owner can fill in, the same ones the list shows.
+    This part has no flag.
+  - The message for a missing name said "in the Hero section", a name owners never see. It now says "Top of your page".
 - **Fixed on the way:** with the form hidden, "Fill it in" in the feed spotlight looked for the form and did nothing.
   It now opens that section as Edit on the page does.
 - **What it changes by screen:** where Studio is at least 960 px wide (windows of about 1470 px and up with the
