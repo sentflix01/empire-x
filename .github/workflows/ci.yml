@@ -306,6 +306,9 @@ jobs:
           - suite: landing-webkit
             title: Landing hero on every device, Safari engine
             browsers: webkit
+          - suite: studio-webkit
+            title: Studio editing, Safari engine
+            browsers: webkit
     env:
       DATABASE_URL: postgresql://nodbusiness:testpassword@localhost:5432/nodbusiness_e2e
       DATABASE_URL_REQUIRE_TLS: 'false'
@@ -413,8 +416,16 @@ jobs:
           PLAYWRIGHT_JSON_OUTPUT_NAME: e2e-report.json
         run: npx playwright test --project=chromium --reporter=list,json
 
+      - name: Studio editing in Safari's engine, computer and iPhone (blocking)
+        if: matrix.suite == 'studio-webkit'
+        working-directory: frontend-next
+        env:
+          NODE_ENV: development
+          PLAYWRIGHT_JSON_OUTPUT_NAME: e2e-report.json
+        run: npx playwright test --project=studio-webkit --project=studio-iphone --reporter=list,json
+
       - name: Landing hero on every device (blocking)
-        if: matrix.suite != 'journeys'
+        if: startsWith(matrix.suite, 'landing-')
         working-directory: frontend-next
         env:
           NODE_ENV: development
@@ -426,7 +437,7 @@ jobs:
         run: node e2e/check-no-skips.mjs e2e-report.json
 
       - name: Landing hero screenshots (every device, light and dark)
-        if: always() && matrix.suite != 'journeys'
+        if: always() && startsWith(matrix.suite, 'landing-')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         # Saving evidence must never decide a job: a full artifact quota failed
         # jobs whose tests had all passed (27 Nov 2026). Test failures still fail the job.
