@@ -90,7 +90,8 @@ all in the scenes and the engine, never in a still:
   (`node scripts/promo/render.mjs customer --subs` for the tracks alone). The
   translated track also carries the words drawn on the picture (the promise,
   the chip, the closing card), which stay English in the frame. The approved
-  v1 lines are kept; new lines are drafts until the owner approves them.
+  v1 lines are kept; the new v2 lines were approved by the owner on 21 Dec
+  2026. Mark any new line `// draft` until the owner approves it.
 
 ## Notes
 
