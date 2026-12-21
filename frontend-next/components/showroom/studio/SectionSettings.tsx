@@ -12,11 +12,15 @@
  * Step 10 part 2 (flag studio_page_words): the panel also holds the words the
  * page does not show (`pageWordFields` in lib/inlineSettings.ts), and the Words
  * menu can open it at one of them (`open`, `onOpenChange`, `focusId`).
+ * Step 11 (flag studio_settings_beside): on a computer or tablet the popover
+ * opens beside its section, over the form column, when there is room, so the
+ * page it changes stays in view (`besidePlace`). Without room it opens below
+ * the button as before.
  */
-import React, { useId, useState } from 'react';
+import React, { useId, useLayoutEffect, useRef, useState } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { FieldControl } from '@/components/showroom/BuilderForm';
 import type { BuilderField } from '@/lib/builderSections';
@@ -34,15 +38,54 @@ interface PanelProps {
   onOpenChange?: (open: boolean) => void;
   /** The id of the field to focus when it opens, instead of the first one. */
   focusId?: string | null;
+  /** Open beside the section when there is room (Step 11), not over it. */
+  beside?: boolean;
   children: React.ReactNode;
 }
 
+/** The popover's width (its class below) and its gap to the section. */
+const PANEL_WIDTH = 352;
+export const BESIDE_GAP = 12;
+const EDGE = 8;
+
+/**
+ * Where the panel goes (Step 11): beside the section, on its left over the
+ * form column, when a whole panel fits between the window's edge and the
+ * section; otherwise null (below the button, as before). Measured each time
+ * it opens and when the window changes size.
+ */
+export function besidePlace(section: { left: number } | null, viewportWidth: number): 'left' | null {
+  if (!section) return null;
+  const width = Math.min(PANEL_WIDTH, viewportWidth - 32);
+  return section.left - BESIDE_GAP - width >= EDGE ? 'left' : null;
+}
+
 /** The Settings button and its panel: a popover, or a sheet on the phone layout (Step 9). */
-export function SettingsPanel({ name, sheet = false, className, onOpen, open: openProp, onOpenChange, focusId, children }: PanelProps) {
+export function SettingsPanel({ name, sheet = false, className, onOpen, open: openProp, onOpenChange, focusId, beside = false, children }: PanelProps) {
   const { t } = useTranslation();
   const [openOwn, setOpenOwn] = useState(false);
   const open = openProp ?? openOwn;
   const titleId = `${useId()}-title`;
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const sectionOf = () => buttonRef.current?.closest<HTMLElement>('[data-preview-section]') ?? null;
+  // Beside the section: level with the button, at the section's left edge.
+  const anchorRef = useRef({
+    getBoundingClientRect: () => {
+      const s = sectionOf()?.getBoundingClientRect();
+      const b = buttonRef.current?.getBoundingClientRect();
+      return new DOMRect(s?.left ?? 0, b?.top ?? 0, 0, b?.height ?? 0);
+    },
+    // The preview scrolls in its own box: the panel moves with the section.
+    get contextElement() { return buttonRef.current ?? undefined; },
+  });
+  const [side, setSide] = useState<'left' | null>(null);
+  useLayoutEffect(() => {
+    if (!open || sheet || !beside) { setSide(null); return; }
+    const place = () => setSide(besidePlace(sectionOf()?.getBoundingClientRect() ?? null, window.innerWidth));
+    place();
+    window.addEventListener('resize', place);
+    return () => window.removeEventListener('resize', place);
+  }, [open, sheet, beside]);
   const change = (o: boolean) => { setOpenOwn(o); onOpenChange?.(o); if (o) onOpen?.(); };
   // Opened at one field: focus it, not the panel's first control.
   const onOpenAutoFocus = (e: Event) => {
@@ -52,7 +95,7 @@ export function SettingsPanel({ name, sheet = false, className, onOpen, open: op
     el.focus();
   };
   const button = (
-    <button type="button" className={className} data-settings-button=""
+    <button ref={buttonRef} type="button" className={className} data-settings-button=""
       aria-label={t('studio.inlineSettings.button', { name })} title={t('studio.inlineSettings.button', { name })}>
       <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
     </button>
@@ -74,7 +117,9 @@ export function SettingsPanel({ name, sheet = false, className, onOpen, open: op
   return (
     <Popover open={open} onOpenChange={change}>
       <PopoverTrigger asChild>{button}</PopoverTrigger>
-      <PopoverContent align="end" role="dialog" aria-labelledby={titleId} onOpenAutoFocus={onOpenAutoFocus}
+      {side && <PopoverAnchor virtualRef={anchorRef} />}
+      <PopoverContent {...(side ? { side, align: 'start' as const, sideOffset: BESIDE_GAP } : { align: 'end' as const })}
+        data-placement={side ? 'beside' : 'below'} role="dialog" aria-labelledby={titleId} onOpenAutoFocus={onOpenAutoFocus}
         // A click inside is the panel's own, not a click on the section or an item behind it.
         onClick={(e: React.MouseEvent) => e.stopPropagation()}
         className="max-h-[min(32rem,calc(100vh-6rem))] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto font-sans text-foreground">
@@ -123,14 +168,16 @@ interface Props {
   focusKey?: string | null;
   /** The ids' start: `${idBase}-${field}` (so the frame can name the field to focus). */
   idBase?: string;
+  /** Open beside the section when there is room (Step 11). */
+  beside?: boolean;
 }
 
 /** A section's settings (Step 9 part 1), and its words not on the page (Step 10 part 2). */
-export default function SectionSettings({ name, fields, values, onChange, sheet, className, onOpen, open, onOpenChange, focusKey, idBase }: Props) {
+export default function SectionSettings({ name, fields, values, onChange, sheet, className, onOpen, open, onOpenChange, focusKey, idBase, beside }: Props) {
   const ownId = useId();
   const baseId = idBase ?? ownId;
   return (
-    <SettingsPanel name={name} sheet={sheet} className={className} onOpen={onOpen} open={open} onOpenChange={onOpenChange}
+    <SettingsPanel name={name} sheet={sheet} className={className} onOpen={onOpen} open={open} onOpenChange={onOpenChange} beside={beside}
       focusId={focusKey ? `${baseId}-${focusKey}` : null}>
       {fields.map((f) => (f.type === 'text' || f.type === 'textarea' ? (
         <HeldValue key={f.key} value={values?.[f.key]} onChange={(v) => onChange(f.key, v)}>
