@@ -20,6 +20,7 @@ import { fillForWhiteText, themeTextStyle } from '@/lib/contrast';
 import ProSheet from '@/components/professional/ProSheet';
 import MissingHint, { missing } from '@/components/ui/MissingHint';
 import { useSignedInContact, usePrefillSignedIn } from '@/lib/useSignedInContact';
+import { FactsLine } from '@/components/showroom/ValueText';
 
 export interface PropertyUnit {
   name?: string; photo?: string; unit_type?: string; size?: string; bedrooms?: string; floor?: string;
@@ -152,7 +153,7 @@ export default function PropertiesSection({ sectionIndex, title, description, un
                   <h3 className="text-sm font-semibold">{name}</h3>
                   {u.price?.trim() && <p className="biz-text shrink-0 text-sm font-semibold" style={{ ...themeTextStyle(themeColor) }}>{u.price.trim()}</p>}
                 </div>
-                {facts.length > 0 && <p data-testid="unit-facts" className="text-xs text-muted-foreground">{facts.join(' · ')}</p>}
+                {facts.length > 0 && <p data-testid="unit-facts" className="text-xs text-muted-foreground"><FactsLine facts={facts} /></p>}
                 {more.length > 0 && (
                   <dl className="grid grid-cols-[auto_1fr] gap-x-2 text-xs">
                     {more.map(([k, v]) => <React.Fragment key={k}><dt className="text-muted-foreground">{k}</dt><dd>{v}</dd></React.Fragment>)}

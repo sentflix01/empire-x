@@ -104,8 +104,19 @@ export function availabilityText(rules: ItemRules): string | null {
 
 /** The lot facts in one line: "Gedeb, Yirgacheffe · Washed · Grade 1 · 1,950–2,200 m · 2025/26 · 120 bags · 87.5". */
 export function lotLine(item: FarmItem): string {
-  return [item.origin, item.process, item.grade, item.altitude, item.harvest, item.bags ? `${item.bags} bags` : '', item.score ? `Score ${item.score}` : '']
-    .map((x) => (typeof x === 'string' ? x.trim() : '')).filter(Boolean).join(' · ');
+  return lotFacts(item).map((f) => (typeof f === 'string' ? f : f.text)).join(' · ');
+}
+
+/**
+ * The same lot facts one by one, each with the value the owner typed, so the
+ * page can draw each value in its own element (Step 10 part 1, `FactsLine`).
+ */
+export function lotFacts(item: FarmItem): Array<string | { text: string; value: string }> {
+  const s = (x: unknown) => (typeof x === 'string' ? x.trim() : '');
+  const out: Array<string | { text: string; value: string }> = [item.origin, item.process, item.grade, item.altitude, item.harvest].map(s).filter(Boolean);
+  if (s(item.bags)) out.push({ text: `${s(item.bags)} bags`, value: s(item.bags) });
+  if (s(item.score)) out.push({ text: `Score ${s(item.score)}`, value: s(item.score) });
+  return out;
 }
 
 /** A farm order's details as short lines for Orders and the buyer's order page. */

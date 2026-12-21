@@ -313,6 +313,20 @@ A = {
 # H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.py, which is kept as the record of
 # the first pick. The photo record is in ../added_photos.json. Applied by add_items.py, merged by gen.py.
 H = {
+  # Was "WBBkY_fpLiI", a city skyline that did not show guiding: now a guide with a headset microphone telling a group of visitors about an exhibit (batch 72).
+  "Cultural Guide": "id:naxjU64PQTI",
+  # Was "Mu9uo42SXEY", a photo of a metal roof that did not show the work: now spray foam insulation filling the spaces between wall framing (batch 71).
+  "Insulation": "id:nIlAoV8bZxo",
+  # Was "hYjIYsJuyVQ", a mountain landscape with no climbers: now hikers with backpacks on a rocky mountain trail (batch 71).
+  "Mountain Climb": "id:uTTqR_-YI40",
+  # Was "BtLoUZ6Ic7I", a photo of a gated house that did not show the service: now security cameras mounted on a pole (batch 71).
+  "Security Services": "id:oQD9uq4Rd4I",
+  # Was "-NUNSHfOgdQ", a photo of an empty rooftop that did not show the work: now a worker in a protective suit spraying waterproof coating on a flat roof (batch 71).
+  "Waterproofing": "id:MCMWHK-WEZU",
+  # Was "dNFqy2M5-_0", a photo of a corridor with a cafe sign that did not show care: now a doctor taking notes during a consultation with a patient (batch 70).
+  "Medical Tourism": "id:XjpH81N6rDc",
+  # Was "wKfAiJTgyK8", a photo of filing drawers that did not show the work: now two hands typing on a keyboard beside a lined record sheet (batch 70).
+  "Data Entry": "id:skQu9sxceH8",
   # Was "9tmKEDz03uw", a photo credited to the archive account "Amsterdam City Archives": now a cable-stayed bridge under construction, its deck reaching out from the tower (batch 64).
   "Engineering": "id:qEwJFHU3uOE",
   # Was "OyCl7Y4y0Bk", a photo credited to the company account "Element5 Digital": now an evening class seen from the back row, a teacher at a wall of chalkboards (batch 63).

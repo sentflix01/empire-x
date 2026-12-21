@@ -17,8 +17,12 @@ export async function closeGuide(page: Page) {
   }
 }
 
-/** Signs in and opens Studio on the first Business & Commerce template. */
-export async function openStudio(page: Page) {
+/**
+ * Signs in and opens Studio on the first Business & Commerce template, or on
+ * the named template of another category (Step 10: "Vehicle Import" in
+ * Transport & Logistics has a car with its facts in one line).
+ */
+export async function openStudio(page: Page, { category = 'Business & Commerce', template }: { category?: string; template?: string } = {}) {
   await page.goto('/login', { waitUntil: 'networkidle' });
   await page.getByLabel('Email').fill(STUDIO_EMAIL);
   await page.getByLabel('Password', { exact: true }).fill(STUDIO_PASSWORD);
@@ -26,8 +30,9 @@ export async function openStudio(page: Page) {
     page.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 30_000 }),
     page.getByRole('button', { name: 'Sign in', exact: true }).click(),
   ]);
-  await page.goto('/showroom/create?step=2&category=Business+%26+Commerce');
-  const tile = page.getByTestId('template-tile').first();
+  await page.goto(`/showroom/create?step=2&category=${encodeURIComponent(category).replace(/%20/g, '+')}`);
+  const tiles = page.getByTestId('template-tile');
+  const tile = (template ? tiles.filter({ hasText: template }) : tiles).first();
   await expect(tile).toBeVisible({ timeout: 30_000 });
   await closeGuide(page);
   // The card is display-only; the name row under it is the button that picks the template.
