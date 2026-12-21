@@ -3735,6 +3735,92 @@ items in the open list until confirmed.
 - **To reverse:** turn `studio_inline_settings` off (or `FF_STUDIO_INLINE_SETTINGS=false`); the form keeps every
   setting.
 
+### 2026-12-21 — Studio: the last words on the Live preview (Step 10)
+
+- **Status:** Accepted (owner, 21 Dec 2026: "Start Step 10", after the plan with four parts). Parts 1–4 done
+  (21 Dec 2026).
+- **Decision owner:** Project owner
+- **Context:** after Step 9 a scratch count (every section rendered with test words in the unit-test setup) found
+  54 words that still needed the form: 28 shown on the page but inside a longer line (a car's "2019 · 85,000 km ·
+  Diesel", "Licence no. 4512", a plan's price next to "/month"), so Studio could not find an element holding just
+  that value; 3 comma-separated choice lists shown as a dropdown in the quote and school forms; 23 not shown on
+  the page at all (an item's choices, coffee lot details when export lots are off, room check-in times and the
+  stay, tour and rental rules, a branch phone, gallery captions).
+- **Plan (owner's go-ahead):** behind the flag `studio_page_words`, one commit and report per part. 1. Facts in a
+  line become typeable. 2. Words with no place on the page go in the section's or the item's Settings panel. 3. A
+  guard test that fails when a field has no way to be changed on the page, and browser tests. 4. Docs and checks.
+  Whether "Hide form" becomes the default afterwards is a separate product decision for the owner.
+- **Part 1 decision:** section renderers draw lines of facts with `FactsLine` and values inside a sentence with
+  `ValueIn` (`frontend-next/components/showroom/ValueText.tsx`) instead of joining strings: vehicles, animals,
+  property units, portfolio projects, event date and seats, licence number and valid-until, plan price, case
+  study result, areas served, a farm item's minimum order, registration number and lot facts (`lotFacts` in
+  `lib/agriculture.ts`; `lotLine` keeps its text for orders). Only inside Studio's Live preview with the flag on
+  (`FactSpansProvider` in `BuilderPreview`) is each value drawn in its own `<span data-fact>`; the usual search
+  then finds it and the typing box opens over it, saving through the same field as the form.
+- **Option rejected:** drawing the spans on the published site too. It is simpler, but VoiceOver on iPhone stops
+  at each inline element, so a visitor would hear one line as several pieces. The published site's markup is
+  unchanged (an existing test that reads "Licence no. FA/1234/15" as one text found this).
+- **Checks (part 1):** 8 unit tests (`frontend-next/test/showroom/pageWords.test.tsx`): the line reads the same
+  with each fact in its own span in Studio and as one piece of text elsewhere; a value inside a sentence; the lot
+  line for orders is unchanged; every fact of each car is typeable and two cars' equal facts stay their own;
+  typing the mileage saves only that car; a licence number and date; flag off finds what it found before. The
+  scratch count: 54 gaps before, 26 with the flag on, the same 54 with it off. In Chromium on the production build
+  at 1440 px, iPhone 13 and 320 px: each fact of the Vehicle Import template's car is typeable, the typing box sits
+  exactly over the mileage, the change reaches the form and Undo puts it back. The 12 Studio browser tests pass.
+- **Part 2 decision (owner, 21 Dec 2026: "Continue to part 2"):** words the page never shows are listed in
+  `OFF_PAGE_WORDS` and `OFF_PAGE_ITEM_WORDS` (`frontend-next/lib/inlineSettings.ts`): a room's check-in and
+  check-out times and stay rules, the tour and rental rules, the quote and school forms' choice lists, the feed
+  ticker's message type; an item's choices, box coverage, minimum order and coffee lot details, a gallery caption,
+  a branch's phone. They are in the section's or the item's Settings panel (Step 9), with the form's own fields and
+  checks, together with any filled words the page is not showing at that moment; words the page shows (marked for
+  typing after each render) are left out. The Words menu lists them as "Not shown on the page: opens Settings" and
+  opens the panel with focus on that field; the "Add …" chip is not offered for them. A section's phone, email and
+  links keep their own box on the page (Step 5).
+- **Found and fixed in part 2:** typing quickly in a panel lost letters ("Parcels, Documents, Furniture" became the
+  old words plus "se") in Chromium on the production build. The panel is fed the preview's data, which Studio hands
+  over a moment after the form's (`useDeferredValue`, Step 7), so the field was reset to words from before the last
+  key. `HeldValue` keeps the field's own words while it has focus. Typed item words save through the field change
+  that merges quick repeats, so one edit is one Undo step, as typing on the page.
+- **Checks (part 2):** 8 more unit tests in `pageWords.test.tsx`: which words go in Settings (never shown, filled
+  and not on the page, not links or phones, hidden groups); a room's rules in its Settings, saved like the form,
+  axe clean; no "Add …" for them; the Words menu opens Settings with focus on the field; flag off as before; an
+  item's choices saved as one Undo step; the typed words survive late data (fails without `HeldValue`). Four of
+  them fail with the feature switched off. In Chromium on the production build at 1440 px and iPhone 13 (a sheet
+  at the bottom): the quote form's service list from the Words menu, typed at full speed, reaches the form, and
+  one Undo puts it back; an item's choices the same. The 12 Studio browser tests pass.
+- **Not covered by part 2:** words of a section that shows nothing until it has data (gift cards without gift
+  products) are in Settings only when filled; an empty one still opens the form from "Add …". Part 3's guard test
+  will list such cases exactly. **Closed in part 3** (below).
+- **Part 3, guard and browser tests (owner, 21 Dec 2026: "Continue to part 3"):** the unit guard
+  `frontend-next/test/showroom/pageWordsGuard.test.tsx` draws each of the 51 sections Studio offers with words in
+  every field and fails, naming the field, when a word the page does not draw is missing from the off-page lists,
+  when the lists name a field that does not exist, or when a field type has no way on the page. It found the two
+  remaining gaps: the gift cards section's heading and words (drawn only once gift cards are on sale; now listed)
+  and an item's price for each choice (`choicePrices`, which no panel offered; now in the item's Settings after its
+  choices, behind the same flag). With part 1 switched off it fails on the ten sections whose facts it made
+  typeable. Three browser tests in the CI `e2e` job (`e2e/studio-preview-editing.spec.ts`; `openStudio` in
+  `e2e/studio.ts` now takes a category and template name): at 1440 px a car's mileage in the Vehicle Import
+  template is typed over, the typing box sits over the fact, the form follows and Undo puts it back; the quote
+  form's service list opens in Settings from the Words menu with focus on it, typed with no pause between keys,
+  axe finds nothing in the panel, the form follows and one Undo puts it back; at 390 px with touch a tap on the
+  mileage opens the typing box. The quick-typing test was shown to fail on a build without `HeldValue` (it read
+  "… Business pick-upse", the bug part 2 fixed).
+- **Speed guard, one failure seen:** in one combined run of the Studio browser tests (3 repeats) the speed test
+  failed once: "choosing a section", a single measurement, went over 600 ms. All 39 runs after it passed: 4 alone
+  (one at 552 ms), 16 alone with Step 10 on, 16 alone with it off, and 3 in a new combined run of 45 tests. With Step 10 on, choosing a section measured 144–256 ms; with it off, 168–272 ms: no
+  difference. Recorded so that a CI failure of this test is looked into again, not re-run.
+- **Part 4, docs and checks (owner, 21 Dec 2026: "Continue to part 4"):** the descriptions of `studio_words_menu`
+  and `studio_add_missing_words` (backend and `docs/product/FEATURE_FLAGS.md`) now say that, with
+  `studio_page_words` on, words a section never shows open its Settings panel instead of the form; main merged in
+  (sample photos only); the full checks run again on the merged branch.
+- **Open for the owner:** with Step 10 every field of every section can be changed on the page (the guard keeps it
+  so). Whether "Hide form" then becomes the default on computers and tablets is a product decision not taken here;
+  it would come to the owner with research first.
+- **Cost:** free; no backend or database change apart from the flag. The three browser tests add about 25 s to
+  the CI `e2e` job (free Actions minutes: the repository is public).
+- **To reverse:** turn `studio_page_words` off (or `FF_STUDIO_PAGE_WORDS=false`); the form keeps every field and
+  the published site is unchanged either way.
+
 ### 2026-12-18 — The app copes with a busy API; the proxy secret must be set
 
 - **Status:** Accepted (owner, 18 Dec 2026: "fix all this") for items 1–3. Item 4 is an owner step. Item 5 is

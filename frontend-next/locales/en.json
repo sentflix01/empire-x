@@ -3369,6 +3369,7 @@
     "wordsMenu": {
       "button": "Words and links in {{name}}",
       "inForm": "Not shown on its own here: opens the form",
+      "inSettings": "Not shown on the page: opens Settings",
       "none": "No words or links to change in this section.",
       "item": "Words in {{name}}"
     }

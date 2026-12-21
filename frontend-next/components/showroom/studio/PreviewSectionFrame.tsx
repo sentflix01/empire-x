@@ -16,8 +16,8 @@ import { useTranslation } from 'react-i18next';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import WordsMenu, { type WordsEntry } from '@/components/showroom/studio/WordsMenu';
-import SectionSettings, { SettingsPanel } from '@/components/showroom/studio/SectionSettings';
-import { itemSettingsFields, settingsFields } from '@/lib/inlineSettings';
+import SectionSettings, { HeldValue, SettingsPanel } from '@/components/showroom/studio/SectionSettings';
+import { OFF_PAGE_WORDS, itemPageWordFields, itemSettingsFields, pageWordFields, settingsFields } from '@/lib/inlineSettings';
 import { ItemField } from '@/components/showroom/BuilderForm';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import { useLocalizedSections } from '@/lib/useLocalizedSections';
@@ -75,6 +75,13 @@ export interface PreviewEditing {
    * by replacing only that entry in its list.
    */
   listText?: boolean;
+  /**
+   * Facts inside a longer line ("2019 · Diesel", "Licence no. 4512") can be
+   * typed over too (flag studio_page_words, DECISIONS 2026-12-21, Step 10
+   * part 1): BuilderPreview then draws each in its own span
+   * (components/showroom/ValueText.tsx), so the usual search finds it.
+   */
+  pageWords?: boolean;
   /**
    * Photos on the page (flag studio_inline_photos, DECISIONS 2026-12-18): each
    * photo of the chosen or pointed-at section gets Change photo and Remove.
@@ -259,12 +266,24 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
   const settings = useMemo(() => settingsFields(localFields), [localFields]);
   const labelOf = (key: string) => localFields?.find((f) => f.key === key)?.label ?? key;
 
+  // Words the page does not show (Step 10 part 2, flag studio_page_words) go in
+  // the Settings panels. Which words the page shows is read after each render,
+  // from the words marked for typing (`marked`, "field" or "list.index.field").
+  const pageWordsOn = Boolean(editing.pageWords && editing.onSettingChange && canType);
+  const [markedText, setMarkedText] = useState('');
+  const marked = useMemo(() => new Set(markedText ? markedText.split('\n') : []), [markedText]);
+  const sectionWords = pageWordsOn ? pageWordFields(sectionKey, data, (k) => marked.has(k)) : [];
+  const offPage = pageWordsOn ? OFF_PAGE_WORDS[sectionKey] ?? [] : [];
+  const panelFields = (localFields ?? []).filter((f) => settings.some((s) => s.key === f.key) || sectionWords.includes(f.key));
+  const settingsIdBase = useId();
+  const [sectionPanel, setSectionPanel] = useState<{ open: boolean; focus: string | null }>({ open: false, focus: null });
+
   // "Add …" for empty words (Step 5 part 1): on the chosen section only. A
   // tap puts the field's name in as a stand-in so the page draws it, then the
   // typing box opens over it, empty. Esc, or leaving it empty, puts it back
   // with no Undo step. If the section does not draw these words on its own,
   // the form opens at the section instead.
-  const missing = canType && editing.addWords && selected && !typing ? emptyTextFields(sectionKey, data!) : [];
+  const missing = canType && editing.addWords && selected && !typing ? emptyTextFields(sectionKey, data!).filter((f) => !offPage.includes(f.key)) : [];
   const typedRef = useRef<string | undefined>(undefined);
   const pendingAdd = useRef<{ field: InlineField; marker: string; opener: HTMLElement | null; fromMenu?: string } | null>(null);
   const [addNote, setAddNote] = useState('');
@@ -417,24 +436,56 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
   const farmUnits = useFeatureFlag('farm-units', true);
   const exportLots = useFeatureFlag('export-lots', true);
   const listDef = listField ? localFields?.find((f) => f.key === listField.key) : undefined;
+  const itemChoices = useFeatureFlag('item-choices', true);
   const itemSettings = useMemo(() => (editing.onSettingChange && listDef
     ? itemSettingsFields(listDef.itemFields, { sell: farmUnits, lot: exportLots }) : []),
   [editing.onSettingChange, listDef, farmUnits, exportLots]);
+  // An item's words not on the page (Step 10 part 2), and the item whose panel is open from its Words menu.
+  const itemWordsFor = (index: number) => (pageWordsOn && listDef && listField
+    ? itemPageWordFields(listField.key, listDef.itemFields, listItems[index], index, (k) => marked.has(k), { sell: farmUnits, lot: exportLots, choices: itemChoices })
+    : []);
+  const [itemPanel, setItemPanel] = useState<{ index: number; focus: string | null } | null>(null);
+  // The item buttons went away (another section chosen): the panel does not come back by itself.
+  useEffect(() => { if (!showItems) setItemPanel(null); }, [showItems]);
+  /** Typed words: quick repeats share one Undo step, as typing on the page does. */
+  const setItemWord = (index: number, key: string, value: unknown) => {
+    if (!listField || !editing.onSettingChange) return;
+    const next = listItems.map((it, i) => (i === index && it && typeof it === 'object' ? { ...(it as Record<string, unknown>), [key]: value } : it));
+    editing.onSelect(sectionKey);
+    editing.onSettingChange(listField.key, next);
+  };
   const setItemSetting = (index: number, key: string, value: unknown) => {
     if (!listField || !editing.onListChange) return;
     const next = listItems.map((it, i) => (i === index && it && typeof it === 'object' ? { ...(it as Record<string, unknown>), [key]: value } : it));
     editing.onSelect(sectionKey);
     editing.onListChange(listField.key, next);
   };
-  const itemSettingsPanel = itemSettings.length && listField ? (it: { index: number; name: string }, className: string) => (
-    <SettingsPanel name={it.name} sheet={editing.settingsSheet} className={className} onOpen={() => editing.onSelect(sectionKey)}>
-      {itemSettings.map((sub) => (
-        // Its own ids: the form beside the preview shows the same fields.
-        <ItemField key={sub.key} fieldKey={`preview-${listField.key}`} idx={it.index} sub={sub}
-          item={(listItems[it.index] ?? {}) as Record<string, unknown>} update={setItemSetting} />
-      ))}
-    </SettingsPanel>
-  ) : undefined;
+  const itemSettingsPanel = (itemSettings.length || pageWordsOn) && listField && listDef ? (it: { index: number; name: string }, className: string) => {
+    const words = itemWordsFor(it.index);
+    // The form's order: settings and words together.
+    const subs = (listDef.itemFields ?? []).filter((x) => itemSettings.includes(x) || words.some((w) => w.key === x.key));
+    if (!subs.length) return null;
+    const open = itemPanel?.index === it.index;
+    return (
+      <SettingsPanel name={it.name} sheet={editing.settingsSheet} className={className} onOpen={() => editing.onSelect(sectionKey)}
+        open={open} focusId={open ? itemPanel?.focus : null}
+        onOpenChange={(o) => setItemPanel(o ? { index: it.index, focus: open ? itemPanel?.focus ?? null : null } : null)}>
+        {subs.map((sub) => {
+          const item = (listItems[it.index] ?? {}) as Record<string, unknown>;
+          // Its own ids: the form beside the preview shows the same fields.
+          if (itemSettings.includes(sub)) {
+            return <ItemField key={sub.key} fieldKey={`preview-${listField.key}`} idx={it.index} sub={sub} item={item} update={setItemSetting} />;
+          }
+          // Typed words keep what is typed while the preview catches up (HeldValue).
+          return (
+            <HeldValue key={sub.key} value={item[sub.key]} onChange={(v) => setItemWord(it.index, sub.key, v)}>
+              {(v, set) => <ItemField fieldKey={`preview-${listField.key}`} idx={it.index} sub={sub} item={{ ...item, [sub.key]: v }} update={(_i, _k, val) => set(val)} />}
+            </HeldValue>
+          );
+        })}
+      </SettingsPanel>
+    );
+  } : undefined;
   // Pictures load and the page reflows: place the buttons again.
   useLayoutEffect(() => {
     const root = frameRef.current;
@@ -625,6 +676,13 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
     if (!canType) { root.querySelectorAll('[data-inline-field]').forEach((el) => el.removeAttribute('data-inline-field')); return; }
     markInlineFields(root, fields, toolbarRef.current);
   });
+  // Which words the page shows, read after they are marked (Step 10 part 2): the rest go in Settings.
+  useLayoutEffect(() => {
+    const root = frameRef.current;
+    if (!root || !pageWordsOn) return;
+    const now = Array.from(root.querySelectorAll('[data-inline-field]'), (el) => el.getAttribute('data-inline-field') ?? '').sort().join('\n');
+    if (now !== markedText) setMarkedText(now);
+  }, [pageWordsOn, fields, data, markedText]);
 
   // The Words menu (Step 6 part 2): the section's own words and links in the
   // section's field order, each doing what a click or chip does. Built when it
@@ -635,13 +693,20 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
     const root = frameRef.current;
     if (!root || !data) return [];
     const out: WordsEntry[] = [];
-    const empty = canType && editing.addWords ? emptyTextFields(sectionKey, data) : [];
+    const empty = canType && editing.addWords ? emptyTextFields(sectionKey, data).filter((f) => !offPage.includes(f.key)) : [];
     for (const lf of localFields ?? []) {
       const name = labelOf(lf.key);
       const word = fields.find((f) => f.key === lf.key && f.index === undefined);
       const det = details.find((d) => d.key === lf.key);
       const add = empty.find((f) => f.key === lf.key);
-      if (word) {
+      if (sectionWords.includes(lf.key)) {
+        // Not on the page: the Settings panel opens at it (Step 10 part 2).
+        const v = data[lf.key];
+        out.push({ key: lf.key, label: name, value: typeof v === 'string' ? v : '', hint: t('studio.wordsMenu.inSettings'), act: () => {
+          editing.onSelect(sectionKey);
+          setSectionPanel({ open: true, focus: lf.key });
+        } });
+      } else if (word) {
         const el = root.querySelector<HTMLElement>(`[data-inline-field="${lf.key}"]`);
         out.push({ key: lf.key, label: name, value: word.value, hint: el ? undefined : t('studio.wordsMenu.inForm'), act: (btn) => {
           if (!el?.isConnected) { editing.onEdit(sectionKey, btn); return; }
@@ -669,6 +734,13 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
     return fields.filter((f) => f.field === listField?.key && f.index === index).map((f) => {
       const el = root.querySelector<HTMLElement>(`[data-inline-field="${f.key}"]`);
       const name = list?.itemFields?.find((x) => x.key === f.sub)?.label ?? f.sub ?? f.key;
+      // Not on the page: the item's Settings panel opens at it (Step 10 part 2).
+      if (!el && pageWordsOn && listField) {
+        return { key: f.key, label: name, value: f.value, hint: t('studio.wordsMenu.inSettings'), act: () => {
+          editing.onSelect(sectionKey);
+          setItemPanel({ index, focus: `preview-${listField.key}-${index}-${f.sub}` });
+        } };
+      }
       return { key: f.key, label: name, value: f.value, hint: el ? undefined : t('studio.wordsMenu.inForm'), act: (btn: HTMLElement) => {
         if (!el?.isConnected) { editing.onEdit(sectionKey, btn); return; }
         editing.onSelect(sectionKey);
@@ -765,8 +837,10 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
           <PenLine className="h-4 w-4" aria-hidden="true" />
         </button>
         {canWords && <WordsMenu name={t('studio.wordsMenu.button', { name: label })} build={buildWords} className={toolBtn} />}
-        {editing.onSettingChange && settings.length > 0 && (
-          <SectionSettings name={label} fields={settings} values={data} sheet={editing.settingsSheet} className={toolBtn}
+        {editing.onSettingChange && panelFields.length > 0 && (
+          <SectionSettings name={label} fields={panelFields} values={data} sheet={editing.settingsSheet} className={toolBtn}
+            open={sectionPanel.open} focusKey={sectionPanel.focus} idBase={settingsIdBase}
+            onOpenChange={(open) => setSectionPanel({ open, focus: open ? sectionPanel.focus : null })}
             onOpen={() => editing.onSelect(sectionKey)}
             onChange={(k, v) => { editing.onSelect(sectionKey); editing.onSettingChange?.(k, v); }} />
         )}

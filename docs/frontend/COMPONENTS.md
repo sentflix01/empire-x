@@ -379,6 +379,29 @@ place on a narrow grid. After a touch, the frame ignores the "mouse leave" the
 browser sends for the finger, so the tapped item keeps its buttons, and the
 first tap on an item of a section not chosen yet shows that item's buttons.
 
+With the flag `studio_page_words` (Step 10, DECISIONS 2026-12-21) facts drawn
+inside a longer line ("2019 · 85,000 km · Diesel", "Licence no. 4512") can be
+typed over. Section renderers draw such lines with `FactsLine` and `ValueIn`
+(`components/showroom/ValueText.tsx`) instead of joining strings. Inside
+`BuilderPreview` with `PreviewEditing.pageWords`, `FactSpansProvider` makes them
+draw each value in its own `<span data-fact>`, so the usual search
+(`findTextElement`) finds it. Everywhere else, the published site included,
+they draw the same single piece of text as before, so screen readers read the
+line as one. Use them for any new line that joins an item's facts.
+Part 2: words the page never shows are listed in `OFF_PAGE_WORDS` (by section)
+and `OFF_PAGE_ITEM_WORDS` (by list) in `lib/inlineSettings.ts`; add a field there
+when its section does not draw it. `pageWordFields` and `itemPageWordFields` put
+those, and any filled words the page is not showing (the frame reads the marked
+words after each render), in the section's or the item's Settings panel, where
+the Words menu opens them (`SettingsPanel` takes `open`, `onOpenChange` and
+`focusId`). Phones, emails and links of a section keep their own box on the page.
+Typed words in a panel are wrapped in `HeldValue`: the preview's data arrives a
+moment after the form's (`useDeferredValue`), so a controlled field fed by it
+would lose quick keys. Item words save through `onSettingChange`, so quick typing
+is one Undo step. An item's price for each choice (`choicePrices`) is in its
+Settings too. `test/showroom/pageWordsGuard.test.tsx` keeps the lists true: it
+draws every section and fails on a field with no way to change it on the page.
+
 ### Studio: fields, save status and touch targets
 `BuilderForm` text fields use `lib/builderFieldRules.ts` (the server's limits):
 phone/email/link keyboards, a message under a wrong value once the owner leaves
@@ -448,8 +471,9 @@ section redraws only two frames; `selectedKey` is used when no store is given.
 Keep these props steady when adding to the preview: a new object or function
 on every render redraws every section.
 Browser tests: `e2e/studio-preview-editing.spec.ts` (on-page editing,
-dragging list items with a mouse and a finger, and section and item settings,
-including the first tap on a phone and the bottom sheet) and
+dragging list items with a mouse and a finger, section and item settings,
+including the first tap on a phone and the bottom sheet, and Step 10's facts in a
+line and words opened in Settings from the Words menu) and
 `e2e/studio-typing-speed.spec.ts` (the speed guard), sharing `e2e/studio.ts`.
 Small controls keep their size and get a 44 px invisible hit area with the
 `.tap-target` utility (built into Switch, Checkbox, Radio, Slider and the

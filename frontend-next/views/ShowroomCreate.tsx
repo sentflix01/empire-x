@@ -209,6 +209,8 @@ function ShowroomCreate({
   // Drag a list item on the page by its grip (owner, 20 Dec 2026: "Start Step 8").
   const itemDragOn = useFeatureFlag("studio-item-drag", true);
   const inlineSettingsOn = useFeatureFlag("studio-inline-settings", true);
+  // Step 10 (owner, 21 Dec 2026: "Start Step 10"): the last words on the page, facts in a line first.
+  const pageWordsOn = useFeatureFlag("studio-page-words", true);
   // Step 5 (DECISIONS 2026-12-18): "Add …" for a section's empty words, typed on the page.
   const addMissingWordsOn = useFeatureFlag("studio-add-missing-words", true);
   // Step 5 part 2: phone, WhatsApp, email, social and video links changed on the page.
@@ -833,7 +835,8 @@ function ShowroomCreate({
     itemDrag: itemDragOn && inlineListItemsOn,
     onSettingChange: inlineSettingsOn ? (k, v) => previewEditRef.current.onSettingChange(k, v) : undefined,
     settingsSheet: layout === "phone",
-  } : undefined, [previewEditingOn, inlineSettingsOn, inlineTextOn, inlinePhotosOn, inlineItemsOn, inlineListItemsOn, sectionDragOn, itemDragOn, addMissingWordsOn, inlineDetailsOn, wordsMenuOn, layout, lockedLists, selectionStore, activeSections]);
+    pageWords: pageWordsOn,
+  } : undefined, [previewEditingOn, inlineSettingsOn, pageWordsOn, inlineTextOn, inlinePhotosOn, inlineItemsOn, inlineListItemsOn, sectionDragOn, itemDragOn, addMissingWordsOn, inlineDetailsOn, wordsMenuOn, layout, lockedLists, selectionStore, activeSections]);
   /** Choosing a row in the Sections list shows that section in the preview. */
   const selectFromList = (key: string) => { setSelectedSection(key); scrollPreviewTo(key); };
   const formIsHidden = previewEditingOn && formHidden && layout !== "phone";
