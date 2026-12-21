@@ -105,6 +105,7 @@
 - Sample photos batch 80: Speech Therapy "Speech assessment" (a blank notebook) is now a form being filled in on a clipboard, and its About photo (a desk) is now two children pointing at pictures in a storybook.
 - Sample photos batch 81: new About photos for Courier Service (the old one had a readable Uber Eats label), Tattoo Studio, Waterproofing and Addiction Treatment.
 - Sample photos batch 82: new About photos for Translation, Generator Supply, Study Abroad and Photography Class.
+- Sample photos batch 83: 13 item photos and three About photos that were too dark or showed the wrong thing are replaced, after viewing all 937 Unsplash item photos at phone size.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
