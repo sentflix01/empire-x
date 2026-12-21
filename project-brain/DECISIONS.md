@@ -3147,8 +3147,8 @@ items in the open list until confirmed.
 
 ### 2026-12-21 — Studio: the last words on the Live preview (Step 10)
 
-- **Status:** Accepted (owner, 21 Dec 2026: "Start Step 10", after the plan with four parts). Parts 1–3 done
-  (21 Dec 2026); part 4 (docs and full checks) to follow.
+- **Status:** Accepted (owner, 21 Dec 2026: "Start Step 10", after the plan with four parts). Parts 1–4 done
+  (21 Dec 2026).
 - **Decision owner:** Project owner
 - **Context:** after Step 9 a scratch count (every section rendered with test words in the unit-test setup) found
   54 words that still needed the form: 28 shown on the page but inside a longer line (a car's "2019 · 85,000 km ·
@@ -3219,6 +3219,13 @@ items in the open list until confirmed.
   failed once: "choosing a section", a single measurement, went over 600 ms. All 39 runs after it passed: 4 alone
   (one at 552 ms), 16 alone with Step 10 on, 16 alone with it off, and 3 in a new combined run of 45 tests. With Step 10 on, choosing a section measured 144–256 ms; with it off, 168–272 ms: no
   difference. Recorded so that a CI failure of this test is looked into again, not re-run.
+- **Part 4, docs and checks (owner, 21 Dec 2026: "Continue to part 4"):** the descriptions of `studio_words_menu`
+  and `studio_add_missing_words` (backend and `docs/product/FEATURE_FLAGS.md`) now say that, with
+  `studio_page_words` on, words a section never shows open its Settings panel instead of the form; main merged in
+  (sample photos only); the full checks run again on the merged branch.
+- **Open for the owner:** with Step 10 every field of every section can be changed on the page (the guard keeps it
+  so). Whether "Hide form" then becomes the default on computers and tablets is a product decision not taken here;
+  it would come to the owner with research first.
 - **Cost:** free; no backend or database change apart from the flag. The three browser tests add about 25 s to
   the CI `e2e` job (free Actions minutes: the repository is public).
 - **To reverse:** turn `studio_page_words` off (or `FF_STUDIO_PAGE_WORDS=false`); the form keeps every field and
