@@ -3393,7 +3393,7 @@ items in the open list until confirmed.
 
 ### 2026-12-21 — Opening hours in the business's time zone, shown after the page loads
 
-- **Status:** Proposed (owner to confirm). Claude's choice while recording the owner video; easy to reverse.
+- **Status:** Accepted (owner, 21 Dec 2026: "Confirm Addis Ababa time for opening hours"; was Proposed). Claude chose it while recording the owner video; easy to reverse.
 - **Decision owner:** Project owner
 - **Context:** Recording the café part of the owner video showed a hydration error on a published site's Opening
   hours section: the server (UTC, still Monday) rendered no "today" row, the browser (Addis Ababa, already Tuesday
