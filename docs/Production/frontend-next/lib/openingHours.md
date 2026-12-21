@@ -24,7 +24,7 @@ while an Opening hours section has no days and times (`unsetHoursSection`).
   daylight saving), not the visitor's: a visitor abroad sees what the business
   is doing now. Sites have no time-zone setting yet; see
   `project-brain/DECISIONS.md`, 2026-12-21 "Opening hours in the business's
-  time zone" (Proposed).
+  time zone" (Accepted 21 Dec 2026).
 - Tests: `test/showroom/sectionsLive.test.tsx`, `test/showroom/hoursOnPublish.test.tsx`.
 
 ## 4. What does it touch?
