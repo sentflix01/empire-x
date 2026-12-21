@@ -44,6 +44,8 @@ interface Props {
   words?: (index: number) => WordsEntry[];
   /** A pointer pressed on the item's grip (flag studio_item_drag); no grip without it. */
   onGrip?: (index: number, e: React.PointerEvent) => void;
+  /** The item's Settings button and panel (flag studio_inline_settings, Step 9 part 2); none without it. */
+  settings?: (item: PlacedItem, className: string) => React.ReactNode;
 }
 
 /*
@@ -61,7 +63,7 @@ const blockingTouch = (el: HTMLSpanElement | null) => {
 
 const btn = 'flex h-8 w-8 items-center justify-center rounded-md text-foreground hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-30 disabled:hover:bg-transparent';
 
-export default function InlineItemControls({ items, count, active, onAction, words, onGrip }: Props) {
+export default function InlineItemControls({ items, count, active, onAction, words, onGrip, settings }: Props) {
   const { t } = useTranslation();
   const [removing, setRemoving] = useState<PlacedItem | null>(null);
 
@@ -76,9 +78,11 @@ export default function InlineItemControls({ items, count, active, onAction, wor
           // Clicks here are the toolbar's own, not a click on the section or the item.
           onClick={(e) => e.stopPropagation()}
           className={`absolute z-20 flex -translate-x-full items-center gap-0.5 rounded-lg border border-border bg-card p-0.5 font-sans text-foreground shadow-lg transition-opacity
-            ${active === it.index ? 'opacity-100' : 'opacity-0 focus-within:opacity-100'}`}
+            ${active === it.index ? 'opacity-100' : 'pointer-events-none opacity-0 focus-within:pointer-events-auto focus-within:opacity-100'}`}
+          // A hidden toolbar takes no clicks: on a narrow grid two items' toolbars can sit in the same place,
+          // and a tap on the shown one must not reach the hidden one on top of it (Step 9 part 2 check).
           // Kept inside the section on a narrow card (a 320 px screen): 32 px buttons, 2 px apart, 2 px padding, 1 px border.
-          style={{ left: Math.max(it.right - 6, (words ? 5 : 4) * 34 + (onGrip && count > 1 ? 26 : 0) + 4 + 4), top: it.top + 6 }}
+          style={{ left: Math.max(it.right - 6, ((words ? 5 : 4) + (settings ? 1 : 0)) * 34 + (onGrip && count > 1 ? 26 : 0) + 4 + 4), top: it.top + 6 }}
         >
           {onGrip && count > 1 && (
             <span aria-hidden="true" data-item-grip={it.index} title={t('studio.inlineItem.grip', { name: it.name })}
@@ -90,6 +94,7 @@ export default function InlineItemControls({ items, count, active, onAction, wor
             </span>
           )}
           {words && <WordsMenu name={t('studio.wordsMenu.item', { name: it.name })} build={() => words(it.index)} className={btn} />}
+          {settings?.(it, btn)}
           <button type="button" className={btn} data-action="earlier" disabled={it.index === 0}
             aria-label={t('studio.inlineItem.earlier', { name: it.name })} title={t('studio.inlineItem.earlier', { name: it.name })}
             onClick={() => onAction(it.index, 'earlier')}>

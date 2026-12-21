@@ -104,7 +104,7 @@ function TextInput({ id, fieldKey, label, englishLabel, value, onChange, placeho
 }
 
 /** One section field: write, add a photo, switch on/off. Hidden fields are set elsewhere (e.g. Style). */
-function FieldControl({ id, field, value, onChange }: { id: string; field: BuilderField; value: any; onChange: (v: any) => void }) {
+export function FieldControl({ id, field, value, onChange }: { id: string; field: BuilderField; value: any; onChange: (v: any) => void }) {
   if (field.type === "hidden") return null;
   if (field.type === "toggle") {
     const on = value === true || value === "true";
@@ -293,7 +293,7 @@ function ChoicePricesField({ id, item, set }: { id: string; item: Record<string,
   );
 }
 
-function ItemField({ fieldKey, idx, sub, item, update }: { fieldKey: string; idx: number; sub: any; item: Record<string, any>; update: (idx: number, key: string, val: unknown) => void }) {
+export function ItemField({ fieldKey, idx, sub, item, update }: { fieldKey: string; idx: number; sub: any; item: Record<string, any>; update: (idx: number, key: string, val: unknown) => void }) {
   const id = `${fieldKey}-${idx}-${sub.key}`;
   if (sub.type === "choicePrices") return <ChoicePricesField id={id} item={item} set={(v) => update(idx, sub.key, v)} />;
   if (sub.type === "toggle") {

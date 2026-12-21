@@ -2,7 +2,7 @@
 
 > Standards for building components in `frontend-next/`.
 > Follow these so any developer can read, contribute, and extend without asking questions.
-> Last updated: 2026-12-20
+> Last updated: 2026-12-21
 
 ---
 
@@ -346,6 +346,31 @@ long-press menu and text selection are held back, the edges scroll the preview
 only after the pointer has moved `ITEM_SCROLL_AFTER` (16 px), and the phone
 layout, whose preview has its own scroll box, gets the grip too.
 
+With the flag `studio_inline_settings` (Step 9, DECISIONS 2026-12-20) a section
+with settings, fields with nothing to click on the page (`settingsFields` in
+`lib/inlineSettings.ts`: switches, dates and opening hours), gets a Settings
+button in its toolbar: `components/showroom/studio/SectionSettings.tsx`. It
+renders the form's own `FieldControl` (exported from `BuilderForm`), so a field
+looks, works and is checked as in the form, in a popover on computers and
+tablets and in a bottom `Sheet` on the phone layout (`PreviewEditing.settingsSheet`).
+A change goes through `PreviewEditing.onSettingChange`, which Studio saves like
+a form change (quick repeats of the same field share one Undo step). The
+toolbar drops the section's name on a section narrower than 448 px
+(`@max-md:hidden`), so the extra button still fits on a phone.
+Part 2: `InlineItemControls` takes `settings`, which the frame fills with a
+`SettingsPanel` (exported from `SectionSettings.tsx`) holding the form's
+`ItemField` for each of the item's settings (`itemSettingsFields`: the
+catalogue product it sells with `ProductPicker` (part 3), choices, dates,
+switches and labels; the "sell" and "lot" groups follow the
+`farm-units` and `export-lots` flags as in the form). The fields get their own
+ids (`preview-<list>-<n>-<field>`) so they never clash with the form's. A change
+saves the whole new list through `onListChange` (one Undo step). An item toolbar
+that is not shown takes no pointer events (`pointer-events-none` unless it is
+the active item or has keyboard focus): two items' toolbars can sit in the same
+place on a narrow grid. After a touch, the frame ignores the "mouse leave" the
+browser sends for the finger, so the tapped item keeps its buttons, and the
+first tap on an item of a section not chosen yet shows that item's buttons.
+
 ### Studio: fields, save status and touch targets
 `BuilderForm` text fields use `lib/builderFieldRules.ts` (the server's limits):
 phone/email/link keyboards, a message under a wrong value once the owner leaves
@@ -414,8 +439,9 @@ changed. Studio hands the chosen section over in `editing.selection`
 section redraws only two frames; `selectedKey` is used when no store is given.
 Keep these props steady when adding to the preview: a new object or function
 on every render redraws every section.
-Browser tests: `e2e/studio-preview-editing.spec.ts` (on-page editing, and
-dragging list items with a mouse and a finger) and
+Browser tests: `e2e/studio-preview-editing.spec.ts` (on-page editing,
+dragging list items with a mouse and a finger, and section and item settings,
+including the first tap on a phone and the bottom sheet) and
 `e2e/studio-typing-speed.spec.ts` (the speed guard), sharing `e2e/studio.ts`.
 Small controls keep their size and get a 44 px invisible hit area with the
 `.tap-target` utility (built into Switch, Checkbox, Radio, Slider and the
