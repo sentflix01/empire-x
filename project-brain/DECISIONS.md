@@ -3434,3 +3434,32 @@ items in the open list until confirmed.
   3. The owner video renders as `owner-v3` (en and am subtitles); `lib/promoAssets.ts` `builder` points at v3.
      The v2 files stay in `public/promo/`.
 - **How to reverse:** point `PROMO.builder` at `v2` again; the v2 renders and the `o-cafe` stills are unchanged.
+
+### 2026-12-21 — Studio: the form starts hidden on computers and tablets (Step 13)
+
+- **Status:** Accepted (owner, 21 Dec 2026: "Start Step 13", choosing the recommended option). Part 1 of 4 done (the
+  default). Next: a one-time hint; what relies on the form (publish errors, "Example text", "% filled"); more checks.
+- **Decision owner:** Project owner
+- **Context:** Since Step 10 every section field can be changed from the Live preview
+  (`test/showroom/pageWordsGuard.test.tsx` guards it), so the form repeats what the page offers.
+- **Decision (part 1):**
+  - On computers and tablets Studio opens with the Sections list and the Live preview, without the form. "Show form"
+    in the preview header brings it back. Behind the flag `studio_form_hidden_default` (on).
+  - An owner's own "Show form" or "Hide form" choice on the device (`nb_studio_form_hidden`) always wins. The default
+    is never saved as a choice, so turning the flag off reaches everyone who never chose.
+  - The choice is read before the first draw, so the form does not flash up.
+  - With `studio_preview_editing` off the form always shows: it is then the only way to edit.
+  - Phones do not change: Edit and Preview are already separate tabs.
+- **Fixed on the way:** with the form hidden, "Fill it in" in the feed spotlight looked for the form and did nothing.
+  It now opens that section as Edit on the page does.
+- **What it changes by screen:** where Studio is at least 960 px wide (windows of about 1470 px and up with the
+  app's side menus) the form's column goes and the preview gets its room. On narrower computers and on tablets the
+  left side shows Sections instead of the Sections / Edit tabs, and the preview keeps its width.
+- **Sources:** Shopify's theme editor (a list of sections; a click on one, or on the preview, opens its settings);
+  Nielsen Norman Group on progressive disclosure (showing less first helps beginners when the way to the rest is
+  obvious).
+- **Options rejected:** hiding it for new sites only (two groups of owners would see different screens); leaving it
+  shown (the same words twice).
+- **Not known:** how many owners prefer the form; there is no usage data. Try it with 3 to 5 shop owners before launch.
+- **Cost:** none.
+- **How to reverse:** turn the flag off (`FF_STUDIO_FORM_HIDDEN_DEFAULT=false` or the admin flag route).

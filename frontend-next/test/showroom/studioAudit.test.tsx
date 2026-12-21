@@ -46,7 +46,9 @@ function setWidth(width: number) {
 }
 
 beforeEach(() => {
-  localStorage.clear(); showroom.create.mockReset(); showroom.update.mockReset();
+  localStorage.clear();
+  localStorage.setItem('nb_studio_form_hidden', '0'); // these tests use the form; it starts hidden (Step 13)
+  showroom.create.mockReset(); showroom.update.mockReset();
   business.filter.mockReset().mockResolvedValue([]);
   Object.values(toasts).forEach((f) => f.mockReset());
 });

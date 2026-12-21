@@ -51,6 +51,14 @@ const PHONE_EDITOR_TOP_KEY  = 'nb_studio_phone_editor_top';
 const FORM_HIDDEN_KEY = 'nb_studio_form_hidden';
 const PHONE_SECTION_TOP_KEY = 'nb_studio_phone_section_top';
 
+/** The owner's own "Hide form" / "Show form" choice on this device, or null when they never chose. */
+function readFormChoice(): boolean | null {
+  try {
+    const v = localStorage.getItem(FORM_HIDDEN_KEY);
+    return v === null ? null : v === '1';
+  } catch { return null; } // private mode, or drawn on the server
+}
+
 function readSheetTop(key: string): number | null {
   // Null means "not yet measured" — initialised on first mount.
   try {
@@ -213,6 +221,8 @@ function ShowroomCreate({
   const pageWordsOn = useFeatureFlag("studio-page-words", true);
   // Step 11 (owner, 21 Dec 2026: "Popover fix first"): Settings open beside the section, not over it.
   const settingsBesideOn = useFeatureFlag("studio-settings-beside", true);
+  // Step 13 (owner, 21 Dec 2026: "Start Step 13"): the form starts hidden on computers and tablets.
+  const formHiddenByDefault = useFeatureFlag("studio-form-hidden-default", true);
   // Step 5 (DECISIONS 2026-12-18): "Add …" for a section's empty words, typed on the page.
   const addMissingWordsOn = useFeatureFlag("studio-add-missing-words", true);
   // Step 5 part 2: phone, WhatsApp, email, social and video links changed on the page.
@@ -657,14 +667,17 @@ function ShowroomCreate({
   const { getSection: localSection } = useLocalizedSections();
   /** The section chosen in the list or the preview: outlined in both. */
   const [selectedSection, setSelectedSection] = useState<string | null>(null);
-  /** "Hide form" (desktop and tablet): only the form hides; the list stays. Remembered on this device. */
-  const [formHidden, setFormHidden] = useState(false);
-  useEffect(() => {
-    try { setFormHidden(localStorage.getItem(FORM_HIDDEN_KEY) === "1"); } catch { /* private mode */ }
-  }, []);
+  /**
+   * "Hide form" (desktop and tablet): only the form hides; the list stays. The
+   * owner's own choice, remembered on this device, always wins; without one the
+   * flag decides (Step 13: hidden). Read at once, so the form does not flash up.
+   */
+  const [formChoice, setFormChoice] = useState<boolean | null>(readFormChoice);
+  // With the preview view-only (studio_preview_editing off) the form is the only way to edit.
+  const formHidden = previewEditingOn && (formChoice ?? formHiddenByDefault);
   const toggleFormHidden = () => {
     const next = !formHidden;
-    setFormHidden(next);
+    setFormChoice(next);
     try { localStorage.setItem(FORM_HIDDEN_KEY, next ? "1" : "0"); } catch { /* ok */ }
     if (!next) setEditKey(null);
   };
@@ -842,7 +855,7 @@ function ShowroomCreate({
   } : undefined, [previewEditingOn, inlineSettingsOn, settingsBesideOn, pageWordsOn, inlineTextOn, inlinePhotosOn, inlineItemsOn, inlineListItemsOn, sectionDragOn, itemDragOn, addMissingWordsOn, inlineDetailsOn, wordsMenuOn, layout, lockedLists, selectionStore, activeSections]);
   /** Choosing a row in the Sections list shows that section in the preview. */
   const selectFromList = (key: string) => { setSelectedSection(key); scrollPreviewTo(key); };
-  const formIsHidden = previewEditingOn && formHidden && layout !== "phone";
+  const formIsHidden = formHidden && layout !== "phone";
 
   // One payload for drafts and publishing (audit 2026-11-14: publish used to
   // build sections a second way, sent a new slug on every edit, and never set
@@ -1762,7 +1775,9 @@ function ShowroomCreate({
               initialCarouselCount={spotlightCarouselCount}
               themeColor={String(formData.heroBg ?? '#2563EB')}
               onClose={closeSpotlight}
-              onFillSection={openSectionForm}
+              // As Edit on the page does: the section's own panel when the form is hidden (Step 13),
+              // and the Edit pane on a tablet that shows Sections. The form may not be on screen.
+              onFillSection={(key) => { setSpotlightOpen(false); previewEditHandlers.onEdit(key, null); }}
               fillRef={spotlightFill}
               onSaved={(mode, ids, count) => {
                 setSpotlightMode(mode);

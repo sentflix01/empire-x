@@ -477,3 +477,37 @@ test.describe('Studio: the last words on the page, on a phone', () => {
     await expect(cars.getByTestId('vehicle-facts').first()).toContainText('120,000 km');
   });
 });
+
+// Step 13 (flag studio_form_hidden_default, DECISIONS 2026-12-21): no form until the owner asks for it.
+test.describe('Studio: the form starts hidden', () => {
+  test.skip(!STUDIO_PASSWORD, 'E2E_TEST_PASSWORD is not set');
+  test.use({ viewport: { width: 1440, height: 900 } });
+  test.beforeEach(() => { test.setTimeout(120_000); });
+
+  test('Studio opens on the page alone; "Show form" brings the form back and is remembered', async ({ page }) => {
+    await openStudio(page, { form: 'default' });
+    const formField = page.getByLabel('Business name', { exact: true });
+    await expect(formField).toHaveCount(0);
+    // A reload opens on the page too, and the form is not drawn even for a moment.
+    await page.addInitScript(() => {
+      const w = window as unknown as { __formSeen: boolean };
+      w.__formSeen = false;
+      new MutationObserver(() => { if (document.querySelector('[id^="builder-section-"]')) w.__formSeen = true; })
+        .observe(document, { childList: true, subtree: true });
+    });
+    await page.goto('/showroom/create?step=3');
+    const title = page.locator('[data-preview-section=hero] [data-inline-field=title]');
+    await expect(title).toBeVisible({ timeout: 30_000 });
+    expect(await page.evaluate(() => (window as unknown as { __formSeen: boolean }).__formSeen)).toBe(false);
+    // Typing on the page needs no form, and the form agrees once shown.
+    await title.click();
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.type('Selam Fashion House');
+    await page.keyboard.press('Enter');
+    await expect(title).toHaveText('Selam Fashion House');
+    await page.getByRole('button', { name: 'Show form' }).click();
+    await expect(formField.first()).toHaveValue('Selam Fashion House');
+    await page.reload();
+    await expect(formField.first()).toBeVisible({ timeout: 30_000 });
+  });
+});
