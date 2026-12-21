@@ -390,7 +390,9 @@ the Words menu opens them (`SettingsPanel` takes `open`, `onOpenChange` and
 Typed words in a panel are wrapped in `HeldValue`: the preview's data arrives a
 moment after the form's (`useDeferredValue`), so a controlled field fed by it
 would lose quick keys. Item words save through `onSettingChange`, so quick typing
-is one Undo step.
+is one Undo step. An item's price for each choice (`choicePrices`) is in its
+Settings too. `test/showroom/pageWordsGuard.test.tsx` keeps the lists true: it
+draws every section and fails on a field with no way to change it on the page.
 
 ### Studio: fields, save status and touch targets
 `BuilderForm` text fields use `lib/builderFieldRules.ts` (the server's limits):
@@ -461,8 +463,9 @@ section redraws only two frames; `selectedKey` is used when no store is given.
 Keep these props steady when adding to the preview: a new object or function
 on every render redraws every section.
 Browser tests: `e2e/studio-preview-editing.spec.ts` (on-page editing,
-dragging list items with a mouse and a finger, and section and item settings,
-including the first tap on a phone and the bottom sheet) and
+dragging list items with a mouse and a finger, section and item settings,
+including the first tap on a phone and the bottom sheet, and Step 10's facts in a
+line and words opened in Settings from the Words menu) and
 `e2e/studio-typing-speed.spec.ts` (the speed guard), sharing `e2e/studio.ts`.
 Small controls keep their size and get a 44 px invisible hit area with the
 `.tap-target` utility (built into Switch, Checkbox, Radio, Slider and the

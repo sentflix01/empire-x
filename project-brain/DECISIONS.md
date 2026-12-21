@@ -3147,8 +3147,8 @@ items in the open list until confirmed.
 
 ### 2026-12-21 — Studio: the last words on the Live preview (Step 10)
 
-- **Status:** Accepted (owner, 21 Dec 2026: "Start Step 10", after the plan with four parts). Parts 1–2 done
-  (21 Dec 2026); parts 3–4 to follow.
+- **Status:** Accepted (owner, 21 Dec 2026: "Start Step 10", after the plan with four parts). Parts 1–3 done
+  (21 Dec 2026); part 4 (docs and full checks) to follow.
 - **Decision owner:** Project owner
 - **Context:** after Step 9 a scratch count (every section rendered with test words in the unit-test setup) found
   54 words that still needed the form: 28 shown on the page but inside a longer line (a car's "2019 · 85,000 km ·
@@ -3200,8 +3200,27 @@ items in the open list until confirmed.
   one Undo puts it back; an item's choices the same. The 12 Studio browser tests pass.
 - **Not covered by part 2:** words of a section that shows nothing until it has data (gift cards without gift
   products) are in Settings only when filled; an empty one still opens the form from "Add …". Part 3's guard test
-  will list such cases exactly.
-- **Cost:** free; no backend or database change apart from the flag.
+  will list such cases exactly. **Closed in part 3** (below).
+- **Part 3, guard and browser tests (owner, 21 Dec 2026: "Continue to part 3"):** the unit guard
+  `frontend-next/test/showroom/pageWordsGuard.test.tsx` draws each of the 51 sections Studio offers with words in
+  every field and fails, naming the field, when a word the page does not draw is missing from the off-page lists,
+  when the lists name a field that does not exist, or when a field type has no way on the page. It found the two
+  remaining gaps: the gift cards section's heading and words (drawn only once gift cards are on sale; now listed)
+  and an item's price for each choice (`choicePrices`, which no panel offered; now in the item's Settings after its
+  choices, behind the same flag). With part 1 switched off it fails on the ten sections whose facts it made
+  typeable. Three browser tests in the CI `e2e` job (`e2e/studio-preview-editing.spec.ts`; `openStudio` in
+  `e2e/studio.ts` now takes a category and template name): at 1440 px a car's mileage in the Vehicle Import
+  template is typed over, the typing box sits over the fact, the form follows and Undo puts it back; the quote
+  form's service list opens in Settings from the Words menu with focus on it, typed with no pause between keys,
+  axe finds nothing in the panel, the form follows and one Undo puts it back; at 390 px with touch a tap on the
+  mileage opens the typing box. The quick-typing test was shown to fail on a build without `HeldValue` (it read
+  "… Business pick-upse", the bug part 2 fixed).
+- **Speed guard, one failure seen:** in one combined run of the Studio browser tests (3 repeats) the speed test
+  failed once: "choosing a section", a single measurement, went over 600 ms. All 39 runs after it passed: 4 alone
+  (one at 552 ms), 16 alone with Step 10 on, 16 alone with it off, and 3 in a new combined run of 45 tests. With Step 10 on, choosing a section measured 144–256 ms; with it off, 168–272 ms: no
+  difference. Recorded so that a CI failure of this test is looked into again, not re-run.
+- **Cost:** free; no backend or database change apart from the flag. The three browser tests add about 25 s to
+  the CI `e2e` job (free Actions minutes: the repository is public).
 - **To reverse:** turn `studio_page_words` off (or `FF_STUDIO_PAGE_WORDS=false`); the form keeps every field and
   the published site is unchanged either way.
 

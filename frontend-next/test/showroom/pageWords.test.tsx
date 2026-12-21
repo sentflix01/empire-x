@@ -139,6 +139,10 @@ describe('which words go in Settings (part 2)', () => {
     expect(keys({})).toEqual(expect.arrayContaining(['options', 'optionsLabel', 'minOrder', 'origin']));
     expect(keys({ choices: false })).not.toContain('options');
     expect(keys({ lot: false })).not.toContain('origin');
+    // The price for each choice (part 3): the form's boxes, never shown on the page, after the choices.
+    expect(keys({})).toContain('optionPrices');
+    expect(keys({}).indexOf('optionPrices')).toBeGreaterThan(keys({}).indexOf('options'));
+    expect(keys({ choices: false })).not.toContain('optionPrices');
     expect(itemPageWordFields('items', items, { name: 'Shirt' }, 0, (k) => k === 'items.0.name', {}).map((f) => f.key)).not.toContain('name');
     const branches = getSectionType('branches')!.fields.find((f) => f.type === 'repeater')!;
     expect(itemPageWordFields(branches.key, branches.itemFields, {}, 0, none).map((f) => f.key)).toEqual(['phone']);

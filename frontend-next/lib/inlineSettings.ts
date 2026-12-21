@@ -52,6 +52,8 @@ export const OFF_PAGE_WORDS: Readonly<Record<string, readonly string[]>> = {
   quote_request: ['quoteServices'],
   school_application: ['programs', 'terms'],
   feed_ticker: ['tickerType'],
+  // Drawn only once gift cards are on sale (Edit Business); until then the section shows a note.
+  gift_cards: ['giftTitle', 'giftDesc'],
 };
 
 /** By list field: each item's words the page never shows on its own (see OFF_PAGE_WORDS). */
@@ -82,11 +84,13 @@ export function pageWordFields(sectionKey: string, data: Record<string, unknown>
  * order: the words the page never shows for this list, or words of the item
  * not on the page now; any kind (an item's phone has no box of its own on the
  * page). Groups the form hides stay hidden. `onPage` takes "list.index.field".
+ * Part 3: the price for each choice ("choicePrices", the form's own boxes, one
+ * per value of the first choice list) is here too; the page never shows it.
  */
 export function itemPageWordFields(listKey: string, itemFields: readonly RepeaterItemField[] | undefined, item: unknown, index: number,
   onPage: (key: string) => boolean, groupOn: Record<string, boolean> = {}): RepeaterItemField[] {
   const off = OFF_PAGE_ITEM_WORDS[listKey] ?? [];
   const values = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
-  return (itemFields ?? []).filter((x) => isText(x.type) && (!x.group || groupOn[x.group] !== false)
-    && (off.includes(x.key) || filled(values[x.key])) && !onPage(`${listKey}.${index}.${x.key}`));
+  return (itemFields ?? []).filter((x) => (!x.group || groupOn[x.group] !== false)
+    && (x.type === 'choicePrices' || (isText(x.type) && (off.includes(x.key) || filled(values[x.key])) && !onPage(`${listKey}.${index}.${x.key}`))));
 }
