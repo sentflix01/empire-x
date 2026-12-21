@@ -364,7 +364,8 @@ H = {
   "Weight Loss": "id:YQQJHawSM_4",
   # Was "windshield#6", a road seen through a windscreen: now a hand on a steering wheel (batch 26).
   # Was "KA57F1K2WLk", a hand on a steering wheel that did not show the licence service: now a red-and-white learner-driver L sign (batch 75).
-  "License Assistance": "id:DdNAlyu5ucs",
+  # Was "DdNAlyu5ucs", a learner-driver L sign, a letter not known in every country: now a driving examiner with a clipboard pointing a candidate to a car on a cone course (batch 77).
+  "License Assistance": "id:tyhpK_QelPo",
 }
 
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
