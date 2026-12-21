@@ -4,7 +4,8 @@
 > (`frontend-next/views/ServiceAgreement.tsx`). That text is what users see; this
 > page carries the same facts with the detail the team and counsel need. Change
 > both together.
-> **Last updated:** 2026-12-18 (§9 identity documents: deleted 30 days after the review
+> **Last updated:** 2026-12-21 (§2, §9, §11: trip and job details, other people and children named in
+> orders, newsletter sign-ups; audit batch 28). 2026-12-18 (§9 identity documents: deleted 30 days after the review
 > decision, audit NB-472, decision 2026-12-18). Rebuilt from the code on 2026-12-09
 > (audit NB-024, NB-025, NB-030, NB-031; decision 2026-12-09 "Legal texts and community
 > guidelines aligned with the code"). A lawyer should review it before the production
@@ -30,6 +31,9 @@ this notice, GDPR Art. 13 and 14).
 | Profile and business | Photo, cover, bio, city or address you add, business name, contact phone and email, the bank or mobile-money accounts a seller chooses to show buyers | `user_profiles`, `businesses`, payment accounts |
 | Content | Posts, comments, stories, reviews, listings, photos, polls, messages. Messages are stored in the database as plain text (provider disk encryption only), not end-to-end encrypted | `posts`, `comments`, `stories`, `messages` … |
 | Orders | Buyer name, phone, email, delivery address, notes; payment reference; receipt photo (private bucket, signed links to buyer and seller only) | `backend/routes/directOrders.ts`, `backend/lib/privateReceipts.ts` |
+| Trip and job details in orders | What the form of that kind of business asks: pick-up and drop-off places, flight, passengers; area, landmark, kind of work | `orders.transport_details`, `orders.job_details` |
+| Other people named in an order | Gift recipient's name; learner's name. For a child: first name and age or date of birth, given by a parent or guardian who confirms they may share it (`guardian_consent_at`). No medical notes are asked | `backend/routes/directOrders.ts` (classes, lessons, `/school-application`, gift cards) |
+| Newsletter sign-ups | Email address left on a business's website; that business can read and export it | `backend/lib/newsletterSignups.ts` |
 | Identity verification (optional) | Photo of an ID document and a selfie, reviewed by an admin by eye; no face recognition | `backend/routes/verification.ts` (private bucket, 5-minute signed links) |
 | Location | Device position when the person allows it, sent with a nearby search and not saved to the account. Enterprise businesses can share a live position, which is public to viewers of that business | `backend/routes/maps.ts`, `backend/routes/locations.ts` |
 | Plan payments | Plan, amount, currency, provider reference, status. Card data goes to Stripe or Chapa only | `backend/lib/subscriptionPayments.ts` |
@@ -110,7 +114,7 @@ The in-app notice states the transfer plainly and does not claim a mechanism.
 Access, correction, export (Privacy & Security → Export, `GET /api/auth/me/export`),
 deletion (Privacy & Security → Delete account, `DELETE /api/auth/me`), restriction,
 objection and withdrawal of consent, by email for anything the app does not do.
-Reply within 30 days. Complaints: the Ethiopian Communications Authority, which
+Reply within 30 days; how we do it: [../operations/DATA_REQUESTS.md](../operations/DATA_REQUESTS.md). Complaints: the Ethiopian Communications Authority, which
 supervises personal data protection under Proclamation No. 1321/2024, or the
 authority where the person lives.
 
@@ -136,8 +140,9 @@ decision entry and must be built before launch.
 | Evidence for a child-safety report or a legal request | 1 year (`EVIDENCE_HOLD_DAYS`), longer only while a hold is extended; kept after account deletion | `evidence_holds` with a snapshot and file references; purge and deletion skip held items until the hold ends | — |
 | Messages | Until deleted or the account is deleted; others' messages stay in their account | `messages` by `sender_id` deleted on account deletion | — |
 | ID document and selfie | Until the review decision, then 30 days (owner decision 2026-12-18, audit NB-472). Deleted at once when the person withdraws (Profile → Withdraw request / Delete my ID photos now). Uploads never submitted: 24 hours. Kept longer only while an evidence hold covers the account. A text record of the request (type, status, dates, reviewer) stays until the account is deleted | Daily `verification-cleanup` job (`backend/lib/verificationRetention.ts`; period `VERIFICATION_DOC_RETENTION_DAYS`). Account deletion removes the request row and every file in the person's verification folder after commit | — (backup copies hold only references, never the images) |
-| Orders and payment receipts | 10 years; buyer contact details removed at once on account deletion | Contact fields nulled on deletion; orders and receipt files kept with no end date | **Gap:** no 10-year purge |
+| Orders and payment receipts | 10 years; buyer contact details, trip and job details, and the names and ages of other people in the order removed at once on account deletion | Those fields nulled on deletion (learner and gift-recipient fields since 2026-12-21, audit batch 28); orders and receipt files kept with no end date | **Gap:** no 10-year purge |
 | Plan payment records | 10 years | `subscription_payments` kept with no end date | **Gap:** no 10-year purge |
+| Newsletter sign-ups | Until the website is deleted, or on request | `showroom_newsletter_signups`, deleted with the showroom; on request see [the data request procedure](../operations/DATA_REQUESTS.md) | No unsubscribe link: Nodbusiness sends no newsletters itself |
 | Live location | Latest position only; deleted with the account | One row per business, overwritten (`backend/routes/locations.ts`) | — |
 | Reports and moderation decisions | 2 years after the decision | `reports` kept with no end date | **Gap:** no purge |
 | Security and admin audit logs, internal events | 1 year | Daily `data-retention` job (`backend/lib/dataRetention.ts`, audit NB-089) deletes `audit_logs` (with IP and user agent) and `telemetry_events` older than 365 days, except rows about an account under an evidence hold. Account deletion removes the person's email from audit logs at once; the account id and network data stay until the row expires | — |
@@ -160,7 +165,9 @@ Only strictly necessary cookies; see [COOKIE_POLICY.md](COOKIE_POLICY.md).
 18 and over only. Signup asks for a date of birth to check this. We keep only the year
 of birth, when the age was confirmed and the Terms version accepted, never the full date.
 Under 18, no account is created; an existing account whose date shows under 18 is
-restricted to downloading or deleting its data. Accounts found to belong to a child are
+restricted to downloading or deleting its data. A parent or guardian may give a child's
+first name and age or date of birth when booking a class or applying for a school place (§2).
+Accounts found to belong to a child are
 deleted.
 
 ## 12. Changes

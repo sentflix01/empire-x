@@ -4,7 +4,7 @@
 > Every designer, developer, marketer, and partner follows this guide.
 > Consistency builds trust. Trust builds brands.
 >
-> Last reviewed: 2026-11-09
+> Last reviewed: 2026-11-09 · Last updated: 2026-12-21 (WCAG version only)
 
 ---
 
@@ -284,7 +284,7 @@ transition: opacity 300ms ease-in;
 
 ## 9. Accessibility in Brand
 
-All brand materials must meet **WCAG 2.1 AA** minimum:
+All brand materials must meet **WCAG 2.2 AA** minimum:
 ```text
 Text contrast ratio:       4.5:1 minimum (body text)
 Large text contrast ratio: 3:1 minimum (headings 18px+)

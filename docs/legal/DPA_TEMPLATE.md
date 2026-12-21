@@ -2,7 +2,7 @@
 
 > **Classification:** Confidential — Legal Document
 > **Version:** 1.0
-> **Last Updated:** 2026-12-09 (sub-processor list in §5.1 and security measures in §3.2 and Annex B corrected) — 2026-12-09: sub-processor list rebuilt from the code (NB-031); backup retention 14 days (NB-025) — 2026-12-20: backup rows corrected, no Supabase managed backups on the free plan (NB-319)
+> **Last Updated:** 2026-12-21 (governing law, disputes and transfers corrected: audit NB-124, NB-129) — 2026-12-09 (sub-processor list in §5.1 and security measures in §3.2 and Annex B corrected) — 2026-12-09: sub-processor list rebuilt from the code (NB-031); backup retention 14 days (NB-025) — 2026-12-20: backup rows corrected, no Supabase managed backups on the free plan (NB-319)
 
 ---
 
@@ -143,10 +143,13 @@ Processor maintains **records of processing activities** per GDPR Art. 30, avail
 
 | Transfer | Mechanism | Supplementary Measures |
 |----------|-----------|------------------------|
-| **EU → US** | SCCs (2021/914) | Encryption, access controls, no bulk access, transparency |
-| **EU → Africa** | Adequacy (ZA) / SCCs | Local law compliance, encryption |
-| **Africa → EU/US** | SCCs / Adequacy | Encryption, access controls |
-| **Intra-Africa** | Local adequacy / SCCs | Local law compliance |
+| **EU → US** | The EU-US Data Privacy Framework if the provider is certified under it (check each one), otherwise SCCs (2021/914) | Encryption, access controls, no bulk access, transparency |
+| **EU → Ethiopia** (team access from Addis Ababa) | SCCs (2021/914) and a transfer impact assessment (not done) | Access controls, encryption |
+| **Ethiopia → EU/US** (where the providers are) | **Not assessed.** Proclamation No. 1321/2024 restricts transfers; counsel to choose the mechanism ([ETHIOPIA_DATA_PROTECTION.md](../compliance/ETHIOPIA_DATA_PROTECTION.md) §6) | Encryption, access controls |
+
+> **Corrected 2026-12-21 (audit NB-129).** This table said the EU had recognised South Africa as adequate. It has
+> not: on 2026-12-21 the [Commission's list](https://commission.europa.eu/law/law-topic/data-protection/international-dimension-data-protection/adequacy-decisions_en)
+> holds no African country (talks with Kenya are under way). No data is sent to other African countries, so those rows went.
 
 ---
 
@@ -202,10 +205,10 @@ Processor maintains **records of processing activities** per GDPR Art. 30, avail
 
 | Provision | Detail |
 |-----------|--------|
-| **Governing Law** | Same as ToS (Ethiopia/Kenya/Nigeria/England & Wales) |
-| **Disputes** | Same as ToS (negotiation → mediation → arbitration) |
+| **Governing Law** | Same as the Terms of Service §14.1: the laws of Ethiopia. The SCCs, where used, keep their own governing-law clause (an EU member state) |
+| **Disputes** | Same as the Terms of Service §14.2: contact first (30 days), then the courts of Addis Ababa |
 | **Amendments** | Written, signed by both parties |
-| **Notices** | Email to legal@ / dpo@ addresses |
+| **Notices** | Email to nodbusinesses@gmail.com |
 | **Entire Agreement** | This DPA + ToS + Annexes = entire agreement on data processing |
 
 ---

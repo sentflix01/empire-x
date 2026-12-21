@@ -110,3 +110,14 @@ describe('Service Agreement page', () => {
     expect(first.getAttribute('aria-expanded')).toBe('true');
   });
 });
+
+describe('people named in orders (audit batch 28)', () => {
+  it('the privacy policy says a child\'s details can be in an order, who gives them and when they go', () => {
+    const { container } = render(<ServiceAgreement />);
+    openAll();
+    const text = container.textContent ?? '';
+    expect(text).toMatch(/parent or guardian gives the child’s first name and age or date of birth/);
+    expect(text).toMatch(/details of any child or other person you ordered for, are removed from your orders at once/);
+    expect(text).toMatch(/Newsletter sign-ups on a business website/);
+  });
+});

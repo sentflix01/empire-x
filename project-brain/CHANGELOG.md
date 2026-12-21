@@ -1,5 +1,16 @@
 # Project Brain Changelog
 
+## 2026-12-21 — Legal and privacy documents match the product (audit Medium batch 28)
+
+- Fixed: deleting an account now removes a child's name, age and date of birth, and a gift recipient's name, from the
+  person's orders. The published Privacy Policy now mentions these details and newsletter sign-ups.
+- Accounts deleted before this deploy are not changed. To count them (reads only):
+  `SELECT COUNT(*) FROM orders o JOIN users u ON u.id = o.buyer_id WHERE u.deleted_at IS NOT NULL AND (o.learner_name IS NOT NULL OR o.gift_recipient_name IS NOT NULL);`
+- Terms, Seller Agreement and DPA drafts promise only what exists and follow one governing law (NB-124, 125, 126, 129).
+- New: `docs/operations/DATA_REQUESTS.md`, how to answer a personal data request (NB-132).
+- Data governance: agreements "Not evidenced" until recorded; date of birth and storage described as they are (NB-186).
+- Accessibility rows follow the published WCAG 2.2 AA statement (NB-131).
+
 ## 2026-12-21 — Lighter pages, translatable settings, shared page states (audit Medium batch 27)
 
 - Pages download only the English they show: about 190 KB less script per page before compression, 47 to 58 KB less

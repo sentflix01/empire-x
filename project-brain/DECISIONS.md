@@ -3949,6 +3949,34 @@ items in the open list until confirmed.
   3. and 4. are additive.
 - **Owner steps:** run `migrate125` with the other pending migrations before the backend deploy.
 
+### 2026-12-21 — Legal and privacy documents match the product; child details leave with the account (audit Medium batch 28: NB-124, NB-125, NB-126, NB-129, NB-131, NB-132, NB-186)
+
+- **Status:** Proposed (owner to confirm; a lawyer reviews all legal texts before the production clone launches).
+- **Context:** the contract drafts promised things the product does not do, two documents contradicted the published
+  Terms, seven data processing agreements were marked "Yes" without a record, and requests by email had no procedure.
+  Checking the texts against the code also showed that deleting an account left a child's first name, age and date of
+  birth (and a gift recipient's name) on the buyer's old orders, and that the privacy notice did not mention them.
+- **Decision:**
+  1. Account deletion also clears `learner_name`, `learner_age`, `learner_birth_date` and `gift_recipient_name` on the
+     person's orders. This applies the existing rule (2026-10-15: identity removed, orders kept) to columns added later.
+  2. The published Privacy Policy names these details, trip and job details and newsletter sign-ups. No new data is collected.
+  3. Drafts promise only what exists; the Terms draft ends with a list of what may not be promised yet.
+  4. The DPA template follows Terms §14 (Ethiopian law, Addis Ababa courts) and claims no EU adequacy for Africa.
+  5. "DPA recorded" says "Not evidenced" until the owner fills in a date.
+  6. One procedure for data requests: free, 30 days, identity by a code to the address on file, never an ID photo,
+     a private log outside Git.
+- **Sources:** GDPR Art. 12, 15 to 22, 28; European Commission adequacy list (read 2026-12-21, no African country);
+  5A Law Firm guide to Proclamation No. 1321/2024 (30 March 2026, legal500.com). The Proclamation's own text was not checked.
+- **Rejected:** asking for an ID photo to answer a request (collects more than it protects); building a request portal
+  now (few requests, self-service covers accounts); deleting orders with a child's details at once (they are the
+  school's record and a tax record); foreign-currency listings banned in the text while the app allows them.
+- **How to reverse:** restore the texts from `bee82d9f`; the deletion change is one line in `backend/lib/accountData.ts`
+  (details already cleared cannot come back, by design).
+- **For the owner or counsel:** how long to keep a child's details in an order (recommended: 1 year after the
+  application closes or the class ends); accounts deleted between 2026-12-09 and this deploy may still have them
+  (query in the changelog entry); registration with the Ethiopian Communications Authority; controller or processor role;
+  pricing in foreign currency.
+
 ### 2026-12-21 — English split per page; shared page states (audit Medium batch 27: NB-333, NB-098, NB-341)
 
 - **Status:** Proposed (owner to confirm).
@@ -3965,7 +3993,7 @@ items in the open list until confirmed.
   rendering would need the words anyway); splitting by route by hand (drifts); hand-editing 60 small files (the
   translation workbooks and tests read one file).
 - **How to reverse:** in `lib/i18n.ts` pass `en.json` as the English resource again; the imports then do no harm.
-- **Owner decision needed:** TD-036, the two privacy switches that do nothing. Recommended: hide them until they work.
+- **Owner decision (2026-12-21):** keep the two privacy switches of TD-036 visible for now.
 
 ### 2026-12-21 — One dialog behaviour, a 12px floor, and no new hard-coded English (audit Medium batch 26: NB-332, NB-338, NB-327)
 

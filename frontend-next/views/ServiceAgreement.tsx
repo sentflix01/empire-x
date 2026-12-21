@@ -116,7 +116,8 @@ const RETENTION: [string, string][] = [
   ['Evidence for a child-safety report or a legal request', '1 year, or longer only while an investigation or legal hold needs it. Kept even if the account is deleted.'],
   ['Messages', 'Until you delete them or your account. Messages other people sent you stay in their account.'],
   ['Identity document and selfie (verification)', '30 days after our team approves or rejects your request, then deleted. You can withdraw your request or delete the photos sooner from your profile. Photos you upload but never submit are deleted after 24 hours. We keep a short record that you were verified (type, result and date) until you delete your account.'],
-  ['Orders and payment receipts', '10 years, for tax and commercial records. If you delete your account, your name, phone, email, address and notes are removed from your orders at once.'],
+  ['Orders and payment receipts', '10 years, for tax and commercial records. If you delete your account, your name, phone, email, address, notes and trip or job details, and the details of any child or other person you ordered for, are removed from your orders at once.'],
+  ['Newsletter sign-ups on a business website', 'Until that website is deleted, or until you ask the business or us to remove your address.'],
   ['Plan payment records', '10 years, for tax records.'],
   ['Live location (businesses that share it)', 'Only the latest position, replaced at each update and deleted with your account.'],
   ['Reports and moderation decisions', '2 years after the decision.'],
@@ -136,7 +137,9 @@ function PrivacyContent() {
         <p><strong>Account:</strong> email address, name, password (stored only as a hash), your Google account ID if you sign in with Google, two-step sign-in settings.</p>
         <p><strong>Profile and business:</strong> photo, bio, the city or address you add, business name and contact details, and the bank or mobile-money accounts you choose to show buyers.</p>
         <p><strong>What you post and send:</strong> posts, comments, stories, reviews, listings, photos and messages. Messages are stored on our servers and are not end-to-end encrypted. Our team reads a message only when it is reported or when we must investigate abuse or answer a legal request.</p>
-        <p><strong>Orders:</strong> name, phone, email, delivery address and notes, plus a payment reference and any receipt photo you upload. Receipts are private: only the buyer and the seller can open them.</p>
+        <p><strong>Orders:</strong> name, phone, email, delivery address and notes, plus a payment reference and any receipt photo you upload. Receipts are private: only the buyer and the seller can open them. Some businesses also ask for what the job needs, such as trip places and times or the area and details of the work.</p>
+        <p><strong>Other people you order for:</strong> the name of a gift&rsquo;s recipient, or of the person a class or lesson is for. For a child, a parent or guardian gives the child&rsquo;s first name and age or date of birth, and confirms they may share them. Of other users, only that business sees these details.</p>
+        <p><strong>Newsletters:</strong> if you leave your email address on a business&rsquo;s website, that business gets it.</p>
         <p><strong>Identity verification (optional):</strong> a photo of your ID document and a selfie. Our team checks them by eye; we do not use face recognition. They are kept in private storage.</p>
         <p><strong>Location:</strong> your device location only when you allow it, to show what is near you; it is not saved to your account. Businesses on the Enterprise plan can share a live location, which anyone viewing that business can see.</p>
         <p><strong>Plan payments:</strong> plan, amount, provider reference and status. Card details go to Stripe or Chapa, never to us.</p>
@@ -202,7 +205,7 @@ function PrivacyContent() {
         </ul>
       </Accordion>
       <Accordion title="11. Children">
-        <p>Nodbusiness is for people aged 18 and over. We ask for your date of birth at sign-up and use it only to check your age: we keep the year of birth, when you confirmed it and which Terms you accepted, never the full date. If the date shows someone is under 18, no account is created, or an existing account is restricted so it can only be downloaded or deleted. We do not knowingly collect data from children. If you think a child has an account, tell us and we will delete it.</p>
+        <p>Nodbusiness is for people aged 18 and over. We ask for your date of birth at sign-up and use it only to check your age: we keep the year of birth, when you confirmed it and which Terms you accepted, never the full date. If the date shows someone is under 18, no account is created, or an existing account is restricted so it can only be downloaded or deleted. We do not knowingly collect data from children. A parent or guardian may give a child&rsquo;s first name and age or date of birth when they book a class or apply for a school place (section 2). If you think a child has an account, tell us and we will delete it.</p>
       </Accordion>
       <Accordion title="12. Contact and Changes">
         <p>Email: <A subject="Privacy request" /><br />Operator: {LEGAL_NAME} · {LEGAL_ADDRESS}<br />{LEGAL_REGISTRATION}</p>

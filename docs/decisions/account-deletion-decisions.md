@@ -20,7 +20,7 @@ Deleting an account **anonymizes** it instead of removing the `users` row. Order
 | Products, showrooms, coupons | Unlisted (`draft` / `archived` / inactive), not deleted, because past orders point at them |
 | Business contact email, phone and address | Cleared |
 | Active or pending profile partnerships | Set to `terminated` |
-| Orders where the user is the buyer | Kept; `buyer_name`, `buyer_phone`, `buyer_email`, `delivery_address`, `notes` cleared |
+| Orders where the user is the buyer | Kept; `buyer_name`, `buyer_phone`, `buyer_email`, `delivery_address`, `notes` cleared; also trip and job details, and (2026-12-21) learner name, age, date of birth and gift recipient name |
 | Wallet and wallet transactions, commissions, payouts | Kept unchanged |
 | `users` row | Email becomes `deleted-<id>@deleted.invalid`; name, password hash, OAuth id, OTP/reset tokens, referral code and Telegram id cleared; `is_banned = TRUE`, `ban_reason = 'account_deleted'`, `deleted_at` set |
 

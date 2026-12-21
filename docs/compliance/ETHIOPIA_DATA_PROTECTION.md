@@ -5,7 +5,7 @@
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
 > **Status:** Aligned, with known gaps — not a legal opinion. The November 2026 audit found gaps (public identity documents, files kept after account deletion, guest order links in logs: findings F-013, F-014, F-015). Fixes are in the code on branch `claude/charming-lamport-n3ppii` but not yet deployed; legal review pending.
-> **Last Updated:** 2026-12-09 (several sections corrected to evidenced facts only; sections renumbered to remove duplicate numbers); other content from August 2026 — 2026-12-09: law numbers sourced (NB-030); unsourced SCC and penalty rows marked unverified — 2026-12-20: §6.1 and §6.3 transfer mechanisms marked as gaps, backup rows corrected (NB-317, NB-319)
+> **Last Updated:** 2026-12-21 (restriction and objection are by email, NB-132) — 2026-12-09 (several sections corrected to evidenced facts only; sections renumbered to remove duplicate numbers); other content from August 2026 — 2026-12-09: law numbers sourced (NB-030); unsourced SCC and penalty rows marked unverified — 2026-12-20: §6.1 and §6.3 transfer mechanisms marked as gaps, backup rows corrected (NB-317, NB-319)
 
 ---
 
@@ -91,9 +91,9 @@
 | **Access** | Art. 13 | Dashboard export + email | 30 days |
 | **Rectification** | Art. 14 | Profile edit / API | 10 days |
 | **Erasure** | Art. 15 | Anonymize (retain legal) | 30 days |
-| **Restriction** | Art. 16 | Privacy flags / API | 10 days |
+| **Restriction** | Art. 16 | By email ([procedure](../operations/DATA_REQUESTS.md)); no switch in the app | 30 days |
 | **Portability** | Art. 17 | JSON export | 30 days |
-| **Objection** | Art. 18 | Opt-out flags | Immediate |
+| **Objection** | Art. 18 | By email (same procedure); no switch in the app | 30 days |
 | **Automated Decisions** | Art. 19 | Human review / appeal | 30 days |
 | **Compensation** | Art. 20 | Claims process | Per case |
 
@@ -313,7 +313,7 @@ Owner action: record each vendor's DPA (click-through or signed) with its date.
 | **DPIAs Completed** | ⬜ Not evidenced | — | Founder |
 | **DPA with Processors** | ⬜ Not evidenced | §10 | Legal |
 | **Cross-Border Transfer Basis** | 🔴 Gap | §6.2: data is stored outside Ethiopia | Legal |
-| **DSR Process** | 🟡 Partial | Self-service export `GET /api/auth/me/export` and deletion `DELETE /api/auth/me` (`backend/routes/auth.ts`); no request log | Founder |
+| **DSR Process** | 🟡 Partial | Self-service export `GET /api/auth/me/export` and deletion `DELETE /api/auth/me` (`backend/routes/auth.ts`); procedure for email requests [DATA_REQUESTS.md](../operations/DATA_REQUESTS.md); the private log is the owner's to create | Founder |
 | **Breach Response Plan** | 🟡 Partial | §9 of this document; `docs/operations/RUNBOOKS.md` | Security |
 | **Staff Training** | ⬜ Not evidenced | — | Founder |
 | **Annual Audit** | ⬜ Not scheduled | — | Founder |

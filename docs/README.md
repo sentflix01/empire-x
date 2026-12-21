@@ -161,6 +161,7 @@ Before implementing a major feature, answer these:
 | See all env variables | `operations/ENVIRONMENT_VARIABLES.md` |
 | Set up monitoring | `operations/MONITORING.md` |
 | Respond to an incident | `operations/RUNBOOKS.md` |
+| Answer a personal data request | `operations/DATA_REQUESTS.md` |
 | Disaster recovery | `infrastructure/DISASTER_RECOVERY.md` |
 | Set up backups | `operations/BACKUPS.md` |
 | See CI/CD pipeline | `infrastructure/CI_CD_PIPELINE.md` |

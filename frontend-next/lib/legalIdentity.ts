@@ -13,7 +13,7 @@ export const LEGAL_REGISTRATION = 'Business registration pending';
 /** The one inbox the team reads, for privacy, legal, seller and support requests. */
 export const CONTACT_EMAIL = 'nodbusinesses@gmail.com';
 /** Date of the newest change to any published policy (shown on settings pages). */
-export const POLICIES_UPDATED = '9 December 2026';
+export const POLICIES_UPDATED = '21 December 2026';
 
 /**
  * When each published policy last changed. Show the one for the page the reader
@@ -22,7 +22,7 @@ export const POLICIES_UPDATED = '9 December 2026';
  */
 export const POLICY_DATES = {
   terms: '9 December 2026',
-  privacy: '18 December 2026',
+  privacy: '21 December 2026',
   cookies: '9 December 2026',
   seller: '9 December 2026',
   refunds: '9 December 2026',

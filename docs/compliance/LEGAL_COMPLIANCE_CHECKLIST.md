@@ -1,7 +1,7 @@
 # Nodbusiness — Legal Compliance Checklist (compliance status register)
 
 > This document maps the platform's legal obligations by jurisdiction and feature area.
-> **Last updated:** 2026-12-09 — 2026-12-09: placeholder contact replaced (NB-118)
+> **Last updated:** 2026-12-21 (accessibility, data requests, regulator registration: NB-131, NB-132) — 2026-12-09: placeholder contact replaced (NB-118)
 >
 > **This checklist is the single compliance status register.** Other
 > compliance documents (`GDPR_AUDIT.md`, `ETHIOPIA_DATA_PROTECTION.md`,
@@ -28,6 +28,8 @@
 | **Electronic Signature & E-Commerce Proclamation No. 1067/2018** | Validity of digital contracts, e-commerce obligations |
 | **National Bank of Ethiopia (NBE) Directives** | Relevant only if the platform held or moved customer funds; since 2026-10-16 it does not (direct orders; legacy wallet withdrawals only). Counsel to confirm |
 | **Ethiopian Investment Commission** | Business registration for operating in Ethiopia |
+
+**Registration with the Ethiopian Communications Authority as a data controller:** ⬜ Not evidenced. A law-firm guide (5A Law Firm, 30 March 2026, legal500.com) says every controller must register before processing starts; the official text was not checked. **Owner/counsel: confirm, and register before the production clone launches.**
 | **Ethiopian Revenue and Customs Authority (ERCA)** | VAT on digital services, income tax on platform revenue |
 | **Ministry of Labor and Social Affairs** | Employment terms if hiring staff |
 
@@ -129,6 +131,7 @@ Applies when serving users in EU member states.
 | Right to deletion | ✅ `DELETE /api/auth/me` anonymises the account (`backend/lib/accountData.ts`) | Verify every table holding PII is covered |
 | Data breach notification (72h) | ⚠️ Partial: process written (`ETHIOPIA_DATA_PROTECTION.md` §9, `operations/RUNBOOKS.md`), never exercised | Run a tabletop drill |
 | Cookie consent | ✅ Not required today: only essential cookies are set (`legal/COOKIE_POLICY.md`) | Add a banner before any analytics or advertising cookie |
+| Answering data requests by email | 🟡 Procedure and templates written ([DATA_REQUESTS.md](../operations/DATA_REQUESTS.md), 2026-12-21) | Owner: create the private request log |
 | Data Protection Officer (DPO) | ⬜ Not evidenced (no appointment recorded) | Owner/counsel: decide whether one is required and record it |
 
 ---
@@ -166,16 +169,18 @@ We use Stripe and Chapa for **business subscription payments only** — we do NO
 
 ---
 
-## Accessibility (ADA / WCAG 2.1)
+## Accessibility (WCAG 2.2 AA)
 
-| Standard | Status |
+The public statement is the **Accessibility** tab in the app; how it is kept:
+[ACCESSIBILITY_STATEMENT.md](ACCESSIBILITY_STATEMENT.md).
+
+| Item | Status |
 |---|---|
-| WCAG 2.1 Level AA | ⚠️ Partial — not formally audited |
-| Screen reader compatibility | ⚠️ Some ARIA labels missing |
-| Color contrast ratio (4.5:1 minimum) | ⚠️ Not audited |
-| Keyboard navigation | ⚠️ Not fully tested |
+| WCAG 2.2 Level AA | 🟡 Partially conformant (own audit, November 2026: 30 page states with axe-core 4.10.3 and by hand; not an external audit) |
+| Color contrast, keyboard, 320 px reflow, reduced motion | 🟡 Tested on those pages; other pages not all checked |
+| Screen readers | ⬜ Not tested with real screen readers, in English or Amharic |
 
-**Action:** Schedule quarterly accessibility audit with axe DevTools + manual testing.
+**Action:** repeat the scan at least once a year and when many pages change, and update the statement.
 
 ---
 

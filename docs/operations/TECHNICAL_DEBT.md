@@ -201,7 +201,7 @@ guide after the legal review, in its own language file loaded only on `/guide`.
 **Impact:** people who read Amharic see English on those screens.
 
 ### TD-036: Two switches on Privacy & Security do nothing
-**Status:** Open, owner decision needed (recorded 2026-12-21, found in batch 27)
+**Status:** Open. Owner decision 2026-12-21: keep the switches visible for now (recorded 2026-12-21, found in batch 27)
 **Problem:** "Usage Analytics" and "Marketing Emails" (`frontend-next/views/PrivacyAndSecurity.tsx`) only change on
 screen. They are not saved, the server never sees them, and they return to their first position on reload. Somebody who
 turns one off believes they opted out. "Deactivate Account" only says it is coming soon.

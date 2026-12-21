@@ -3,7 +3,7 @@
 > **Classification:** Confidential — Internal Use Only (Public when published)
 > **Version:** 1.0
 > **Effective Date:** October 2026
-> **Last Updated:** 2026-12-09 (§8.3 enforcement and appeals — in-app and `/appeal` route, 180 days, NB-012 — §9.3 retention and §14 governing law aligned with the published in-app Terms and the code: audit NB-124, NB-025; §13.4 wallet line corrected. Earlier wording: `git show 0a49d138:docs/legal/TERMS_OF_SERVICE.md`.) Sections 2 and 4.1–4.2 were aligned on 2026-12-05. The in-app Terms (`frontend-next/views/ServiceAgreement.tsx`) are what users see. A lawyer should review this before the production clone launches.
+> **Last Updated:** 2026-12-21 (audit NB-125: promises the product does not keep were removed from §3.2, §4.3, §7.1, §7.3, §8.2, §9, §10.3, §13; the list is at the end of this file. Earlier wording: `git show bee82d9f:docs/legal/TERMS_OF_SERVICE.md`). 2026-12-09 (§8.3 enforcement and appeals — in-app and `/appeal` route, 180 days, NB-012 — §9.3 retention and §14 governing law aligned with the published in-app Terms and the code: audit NB-124, NB-025; §13.4 wallet line corrected. Earlier wording: `git show 0a49d138:docs/legal/TERMS_OF_SERVICE.md`.) Sections 2 and 4.1–4.2 were aligned on 2026-12-05. The in-app Terms (`frontend-next/views/ServiceAgreement.tsx`) are what users see. A lawyer should review this before the production clone launches.
 
 ---
 
@@ -57,7 +57,7 @@ By creating an account, accessing the Platform, or using any services, you agree
 ### 3.2 Business Accounts
 - You must have **authority to bind** the Business entity
 - You must provide **valid business registration** documents on request
-- Business Accounts may add **Team Members** with scoped roles
+- A Business profile is run by **one account**, its owner. Team members with roles do not exist yet
 
 ### 3.3 Account Security
 - Keep credentials **confidential**
@@ -92,8 +92,9 @@ table must be corrected. Each subscription covers one Business profile.
 - **Refunds** per the [Refund Policy](REFUND_POLICY.md)
 
 ### 4.3 Upgrades/Downgrades
-- **Upgrades:** Immediate, prorated charge
-- **Downgrades:** Effective next billing cycle, data may be archived if over limits
+- **Upgrades, ETB plans:** immediate. You pay the price difference for the days left in the paid period (30-day month), plus any months you add (`backend/lib/subscriptionBilling.ts`)
+- **Upgrades, USD plans:** not possible during a paid period; cancel, then choose the new plan when the period ends (`backend/routes/subscriptions.ts`)
+- **Lower plan:** you can move to one when the paid period ends
 
 ---
 
@@ -145,7 +146,7 @@ table must be corrected. Each subscription covers one Business profile.
 - You grant Nodbusiness a **worldwide, non-exclusive, royalty-free, sublicensable** license to:
   - Host, store, display, distribute your Content
   - Modify for technical purposes (resize, transcode, optimize)
-  - Use in marketing (with attribution, opt-out available)
+- The license only covers running the Platform: showing and sharing your Content inside Nodbusiness. It ends when you delete the Content or your Account, except for copies others already shared and short-lived backups. We do **not** use your Content in our marketing without asking you first
 
 ### 7.2 Our IP
 - Platform code, design, algorithms, patents, trademarks = **Nodbusiness property**
@@ -153,9 +154,7 @@ table must be corrected. Each subscription covers one Business profile.
 - **Reverse engineering, scraping, copying** prohibited
 
 ### 7.3 Marketplace Listings
-- Developer grants **end-user license** per listing terms
-- Nodbusiness gets **distribution license** (host, deliver, process payments)
-- **No exclusivity** unless separately agreed
+Not applicable: there is no marketplace for templates, widgets or integrations (Section 5).
 
 ---
 
@@ -172,7 +171,7 @@ table must be corrected. Each subscription covers one Business profile.
 ### 8.2 Business-Specific
 - **Accurate representations:** Products, prices, delivery times, capabilities
 - **Order fulfillment:** Ship/deliver within stated timeframes
-- **Customer communication:** Respond within 24 hours (business days)
+- **Customer communication:** Confirm orders within 24 hours and answer buyer messages within 48 hours (as in the Seller Agreement)
 - **Data handling:** Comply with privacy laws, delete on request
 
 ### 8.3 Enforcement
@@ -188,16 +187,16 @@ published in the app at `/community-guidelines`.
 ## 9. Data & Privacy
 
 ### 9.1 Data Processing
-- We process data per **Privacy Policy** and **DPA**
-- You are **Controller** for your Business data; we are **Processor**
-- **DPA** incorporated by reference (see legal/DPA_TEMPLATE.md)
+- We process data as the **Privacy Policy** says. For accounts, posts, messages, orders and safety, **we decide** how data is used, so we are a **controller**
+- A Business decides what it does with the customer details it receives from orders, so it is a controller for that use
+- Whether we are also a **processor** for a Business in some cases (for example a customer list it imports) is **for counsel to decide**. No DPA is part of these Terms today; [DPA_TEMPLATE.md](DPA_TEMPLATE.md) is an unsigned template
 
 ### 9.2 Data Rights
-- **Access/Export:** Anytime via dashboard or API
-- **Rectification:** Edit in dashboard or request
+- **Access/Export:** Anytime in the app (Privacy & Security), or by email
+- **Rectification:** Edit in the app or request by email
 - **Erasure:** Anonymization (financial/audit logs retained per law)
 - **Portability:** Machine-readable JSON export
-- **Restriction/Objection:** Opt-out flags in dashboard
+- **Restriction/Objection:** By email; we answer within 30 days ([procedure](../operations/DATA_REQUESTS.md))
 
 ### 9.3 Data Retention
 One schedule only: [Privacy Policy §9](PRIVACY_POLICY.md#9-retention-schedule-the-one-schedule),
@@ -220,7 +219,7 @@ a separate written agreement, for example for Enterprise customers.)
 | Enterprise | As agreed in the Enterprise contract |
 
 ### 10.3 Maintenance
-- **Scheduled:** Sundays 02:00-04:00 UTC (advance notice)
+- **Scheduled:** no fixed window; we announce planned work in the app where we can
 - **Emergency:** As needed, best effort notice
 
 ---
@@ -258,23 +257,23 @@ You **indemnify and hold harmless** Nodbusiness from claims arising from:
 ## 13. Term & Termination
 
 ### 13.1 Term
-- **Month-to-month** for paid plans; auto-renew unless cancelled
-- **Free plan** continues until termination
+- **ETB plans** are prepaid for the months you choose and do **not** renew by themselves; **USD plans** renew monthly until cancelled
+- **Without a plan** your Account continues; an unpublished draft site is deleted after 3 days (Section 4.1)
 
 ### 13.2 Termination by You
-- **Anytime** via dashboard → Settings → Cancel Subscription
-- **Effective:** End of current billing period
-- **Data export:** Available 30 days post-termination
+- **USD plan:** cancel at any time on the Business subscription page (`/business/subscription`); it ends with the paid period
+- **ETB plan:** nothing to cancel; it ends unless you renew it
+- **Account:** delete it at any time in Privacy & Security. **Download your data first:** deletion is immediate and there is no export afterwards
 
 ### 13.3 Termination by Us
-- **Material breach** (uncured 30 days after notice)
-- **Non-payment** (7 days past due)
+- **Serious or repeated breach** of these Terms (Section 8.3; you can appeal)
+- **Non-payment:** the plan ends and the site is hidden, then deleted, as Section 4.2 says; the Account stays
 - **Legal/regulatory requirement**
 - **Platform discontinuation** (90 days notice)
 
 ### 13.4 Effect of Termination
-- **Access revoked** immediately (paid) or end of period (cancelled)
-- **Data export** available 30 days
+- **Cancelled plan:** features stay until the paid period ends
+- **Suspended account:** no sign-in until the suspension is lifted; ask for a copy of your data by email
 - **Legacy wallet balances** can still be withdrawn (the wallet takes no new funds since 2026-10-16)
 - **Surviving clauses:** IP, indemnification, liability limits, confidentiality, governing law
 
@@ -303,13 +302,13 @@ protection of the mandatory consumer laws of the country where you live.
 
 | Provision | Detail |
 |-----------|--------|
-| **Entire Agreement** | These ToS + Privacy Policy + DPA + Policies = entire agreement |
-| **Amendments** | 30 days notice via email/dashboard; continued use = acceptance |
+| **Entire Agreement** | These ToS + Privacy Policy + Policies = entire agreement (a DPA only if signed separately) |
+| **Amendments** | 30 days notice in the app; continued use = acceptance |
 | **Severability** | Invalid provision severed; remainder enforced |
 | **Waiver** | No waiver unless written; no course of dealing waiver |
 | **Assignment** | We may assign (affiliate, acquisition); you may not without consent |
 | **Force Majeure** | Excused for events beyond reasonable control |
-| **Notices** | Email to registered address; dashboard banner; 48h deemed received |
+| **Notices** | In-app notification or email to the registered address |
 
 ---
 
@@ -319,6 +318,14 @@ protection of the mandatory consumer laws of the country where you live.
 Addis Ababa, Ethiopia  
 **Email:** nodbusinesses@gmail.com  
 **Support:** nodbusinesses@gmail.com  
+
+---
+
+## Not in the product (do not promise)
+
+Removed on 2026-12-21 (audit NB-125). Put a line back only when the feature exists: team members with roles;
+use of user content in marketing; a developer marketplace; data export through an API; opt-out switches for
+restriction or objection; a weekly maintenance window; 30 days of data export after an account ends.
 
 ---
 

@@ -2,7 +2,7 @@
 
 > The contractual relationship between Nodbusiness and sellers on the platform.
 > **Status:** Internal draft — requires legal review before publication.
-> **Last updated:** 2026-12-09 (Sections 8, 12 and 13 corrected to what the product does — no admin auto-refunds, no platform evidence or "final and binding" mediation, appeals in the app or at `/appeal` within 180 days (NB-012) — audit NB-027; the in-app Seller Agreement tab was corrected the same way. Earlier wording: `git show 0a49d138:docs/legal/SELLER_AGREEMENT.md`.) The in-app agreement in `frontend-next/views/ServiceAgreement.tsx` is what users see. A lawyer should review it before the production clone launches.
+> **Last updated:** 2026-12-21 (§4 currency, §5 and §8 time limits, §10 marketing and the §13 cross-reference aligned with the in-app agreement and the code: audit NB-126. Earlier wording: `git show bee82d9f:docs/legal/SELLER_AGREEMENT.md`). 2026-12-09 (Sections 8, 12 and 13 corrected to what the product does — no admin auto-refunds, no platform evidence or "final and binding" mediation, appeals in the app or at `/appeal` within 180 days (NB-012) — audit NB-027; the in-app Seller Agreement tab was corrected the same way. Earlier wording: `git show 0a49d138:docs/legal/SELLER_AGREEMENT.md`.) The in-app agreement in `frontend-next/views/ServiceAgreement.tsx` is what users see. A lawyer should review it before the production clone launches.
 
 ---
 
@@ -37,10 +37,10 @@ You are solely responsible for product legality in your jurisdiction. Nodbusines
 
 ## 4. Pricing & Currency
 
-- All prices must be listed in **Ethiopian Birr (ETB)**
-- You may show prices in other currencies as reference but ETB is binding
+- You choose the currency of each listing; it is **ETB** unless you change it (`backend/routes/products.ts`). The price and currency shown on the listing are what the buyer owes you
+- **For counsel:** whether foreign-exchange rules limit pricing in other currencies between people in Ethiopia. Until then, sellers in Ethiopia should price in ETB
 - You may change prices at any time, but changes do not apply to existing orders
-- You may not price products at ETB 0 (except for free services marked as free)
+- A product needs a price above 0 (`backend/lib/productLimits.ts`); services, classes and tickets can be free
 
 ---
 
@@ -51,14 +51,11 @@ When a buyer places an order, you must:
 | Timeline | Action |
 |---|---|
 | Within 24 hours | Confirm the order or notify buyer of stock issue |
-| Within 48 hours | Mark as "Processing" and begin preparation |
-| Within agreed delivery window | Deliver or arrange pickup |
-| Within 72 hours of delivery | Update order status to "Completed" |
+| Within 48 hours | Answer buyer messages and return requests |
+| Within the delivery time you stated | Deliver or arrange pickup, and keep the order status up to date |
+| 7 days | An order you have not confirmed expires by itself |
 
-**Failure to fulfill orders** (2+ unfulfilled orders in 30 days) may result in:
-- Warning notification
-- Temporary suspension of new orders
-- Permanent removal from the marketplace
+**Repeated failure to fulfill orders** may lead to a warning or a suspension of the account. A person decides, there is no automatic count, and you can appeal (Section 12).
 
 ---
 
@@ -98,7 +95,7 @@ There are no Nodbusiness payouts, wallet credits or withdrawal steps for order m
 
 **How returns work** (`backend/routes/returns.ts`):
 - A buyer can request a return on a paid, processing or completed order, with a reason
-- You approve it (optionally with an agreed refund amount up to the order total) or reject it; the buyer is notified. Respond promptly; we aim for 3 days
+- You approve it (optionally with an agreed refund amount up to the order total) or reject it; the buyer is notified. Respond within 48 hours
 - You refund the buyer directly, through the same channel the buyer paid you; Nodbusiness does not move refund money and does not approve refunds on your behalf
 
 **Your protection:**
@@ -125,9 +122,8 @@ You may not:
 ## 10. Intellectual Property
 
 - You must own or have rights to all images, text, and trademarks in your listings
-- You grant Nodbusiness a license to display your content on the platform and in marketing
-- Nodbusiness may use your seller name and product images in "Featured Seller" promotions
-- You may opt out of promotional use by emailing nodbusinesses@gmail.com
+- You allow Nodbusiness to show your content inside Nodbusiness so the service works (Terms of Service Section 7.1)
+- We ask you first before using your name or product images in our own marketing
 
 ---
 
@@ -174,7 +170,7 @@ In case of disagreement with a buyer:
    suspend an account that breaks these terms or the Community Guidelines; courts and
    consumer-protection authorities remain available to both sides
 
-For disputes with Nodbusiness itself: see Terms of Service §9.
+For disputes with Nodbusiness itself: see Terms of Service §14.
 
 ---
 
