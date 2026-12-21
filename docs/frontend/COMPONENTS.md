@@ -425,6 +425,17 @@ is one Undo step. An item's price for each choice (`choicePrices`) is in its
 Settings too. `test/showroom/pageWordsGuard.test.tsx` keeps the lists true: it
 draws every section and fails on a field with no way to change it on the page.
 
+With the flag `studio_settings_beside` (Step 11, DECISIONS 2026-12-21) a
+`SettingsPanel` given `beside` (`PreviewEditing.settingsBeside`, computers and
+tablets) opens beside its section rather than below its button: on the left,
+over the form column or the Sections list, level with the button. It is placed
+against a virtual `PopoverAnchor` at the section's left edge, whose
+`contextElement` is the button, so the panel moves when the preview scrolls in
+its own box. `besidePlace` decides each time it opens and when the window
+changes size: beside only when a whole panel (352 px, narrower on a narrow
+window) fits between the window's edge and the section, otherwise below the
+button as before. The panel carries `data-placement="beside"` or `"below"`.
+
 ### Studio: fields, save status and touch targets
 `BuilderForm` text fields use `lib/builderFieldRules.ts` (the server's limits):
 phone/email/link keyboards, a message under a wrong value once the owner leaves

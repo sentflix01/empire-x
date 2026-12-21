@@ -813,6 +813,7 @@ export const SAMPLE_PHOTO_CREDITS: Record<string, { name: string; username: stri
   "photo-1597201278257-3687be27d954": { name: "Jan Canty", username: "jcanty123" },
   "photo-1597417321971-45e034f7a993": { name: "Kyle Mackie", username: "macrz" },
   "photo-1597760665504-82545eb8d32b": { name: "Kyle Mackie", username: "macrz" },
+  "photo-1597764690523-15bea4c581c9": { name: "Tom Claes", username: "tomspentys" },
   "photo-1597766325363-f5576d851d6a": { name: "Daniel @ bestjumpstarterreview.com", username: "jumpstarterexpert" },
   "photo-1597807132214-cd7d59a77714": { name: "Solen Feyissa", username: "solenfeyissa" },
   "photo-1597816792530-f6d57bd2bf9e": { name: "Delightin Dee", username: "delightindee" },
