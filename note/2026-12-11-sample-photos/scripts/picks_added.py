@@ -313,6 +313,8 @@ A = {
 # H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.py, which is kept as the record of
 # the first pick. The photo record is in ../added_photos.json. Applied by add_items.py, merged by gen.py.
 H = {
+  # Was "WBBkY_fpLiI", a city skyline that did not show guiding: now a guide with a headset microphone telling a group of visitors about an exhibit (batch 72).
+  "Cultural Guide": "id:naxjU64PQTI",
   # Was "Mu9uo42SXEY", a photo of a metal roof that did not show the work: now spray foam insulation filling the spaces between wall framing (batch 71).
   "Insulation": "id:nIlAoV8bZxo",
   # Was "hYjIYsJuyVQ", a mountain landscape with no climbers: now hikers with backpacks on a rocky mountain trail (batch 71).
