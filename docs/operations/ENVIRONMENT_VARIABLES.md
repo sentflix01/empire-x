@@ -365,7 +365,7 @@ Same page, **Variables** tab. These are not secret.
 |---|---|---|---|
 | `ALLOW_UNCONFIGURED_SAFETY_JOBS` | `true` or unset | `restore-drill.yml`, `storage-backup.yml`, `scheduled-jobs.yml` | Makes the safety jobs warn instead of fail while their backup secrets are missing (audit NB-301, DECISIONS 2026-12-18, Proposed). |
 | `ALLOW_MIGRATE_WITHOUT_BACKUP` | `true` or unset | `deploy.yml` | Emergency only: migrations run even when the pre-migration backup fails (a warning is shown). Leave unset (audit NB-344). |
-| `ALLOW_OLDER_DEPLOY` | `deploy.yml` | Full SHA of one older commit that may replace a newer live website on purpose. Normally unset; remove it afterwards ([DEPLOYMENT.md § 5](DEPLOYMENT.md#5-rollback)) |  |
+| `ALLOW_OLDER_DEPLOY` | full commit SHA or unset | `deploy.yml` | Lets that one older commit replace a newer live website on purpose. Leave unset; remove it after use ([DEPLOYMENT.md § 5b](DEPLOYMENT.md#5b-frontend--vercel-instant-rollback)). |
 
 ---
 
