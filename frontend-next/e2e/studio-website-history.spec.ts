@@ -68,15 +68,21 @@ async function openEditor(page: Page, site: Site) {
 }
 
 async function axeFindings(page: Page, target: string) {
-  // The window fades in: measured halfway, all its text is pale. Endless animations (a spinner) don't count.
-  await expect.poll(() => page.evaluate((ctx) => document.querySelector(ctx)!.getAnimations({ subtree: true })
-    .filter((x) => x.playState === 'running' && x.effect?.getComputedTiming().endTime !== Infinity).length, target)).toBe(0);
   await page.addScriptTag({ path: AXE });
   return page.evaluate(async (ctx) => {
     const axe = (window as unknown as { axe: { run(c: unknown, o: unknown): Promise<{ violations: Array<{ id: string; nodes: Array<{ target: string[] }> }> }> } }).axe;
     const res = await axe.run(ctx, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] });
     return res.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
   }, target);
+}
+
+/**
+ * No axe findings once the page has settled. The window fades in, and its text is pale until then; on a
+ * busy machine Safari's engine starts that fade late, so waiting for "no animations" passed too early.
+ * A real fault does not go away, so it still fails here.
+ */
+async function expectAccessible(page: Page, target: string) {
+  await expect(async () => { expect(await axeFindings(page, target)).toEqual([]); }).toPass({ timeout: 10_000 });
 }
 
 let site: Site | null = null;
@@ -129,7 +135,7 @@ test.describe('Studio: website history', () => {
     await expect(rows(page)).toHaveCount(2);
     await expect.poll(() => history(page).evaluate((el) => el.contains(document.activeElement))).toBe(true);
     await expect(history(page).getByText('Second words')).toBeVisible();
-    expect(await axeFindings(page, '[data-testid=website-history]')).toEqual([]);
+    await expectAccessible(page, '[data-testid=website-history]');
 
     const bin = history(page).getByRole('button', { name: /^Delete the version/ }).first();
     await bin.focus();
@@ -187,7 +193,7 @@ test.describe('Studio: website history, on a phone', { tag: '@phone' }, () => {
     await expect(rows(page)).toHaveCount(0);
     await expect(restore).toBeInViewport({ ratio: 1 });
     expect(await history(page).evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
-    expect(await axeFindings(page, '[data-testid=website-history]')).toEqual([]);
+    await expectAccessible(page, '[data-testid=website-history]');
 
     await history(page).getByRole('button', { name: 'Back to Website history' }).tap();
     await expect(rows(page)).toHaveCount(2);
