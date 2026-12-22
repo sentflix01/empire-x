@@ -4,15 +4,16 @@
  * so a mistake in the guard would first show in production: test it here.
  */
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { describe, it, expect } from 'vitest';
 
-// Loaded by path, not with a static import: Vercel's preview builds upload only
-// frontend-next/ and type-check this file, so a static import fails them.
+// Not a static import: Vercel's preview builds upload only frontend-next/ and
+// type-check this file. Not import() either: under Node 24 (CI) Vitest cannot
+// load a file outside frontend-next/. Node's own loader works in both.
 const script = path.resolve(__dirname, '../../.github/scripts/deploy-guard.mjs');
 type RunGuard = (target: string, env: Record<string, string>, deps: object) => Promise<{ ok: boolean; reason: string }>;
-const { runGuard }: { runGuard: RunGuard } = await import(/* @vite-ignore */ pathToFileURL(script).href);
+const { runGuard }: { runGuard: RunGuard } = createRequire(import.meta.url)(script);
 
 const OLD = 'a'.repeat(40);
 const NEW = 'b'.repeat(40);

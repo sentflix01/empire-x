@@ -105,11 +105,13 @@ export async function runGuard(target, env, deps = {}) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const result = await runGuard(process.argv[2], process.env);
-  if (result.ok) {
-    console.log(`${result.warn ? '::warning::' : '✅ '}${result.reason}`);
-  } else {
-    console.log(`::error title=Deploy stopped::${result.reason} Nothing was published by this job. To publish the newest code, use the newest "Nodbusiness Deploy" run. To go back on purpose, see docs/operations/DEPLOYMENT.md, section 5.`);
-    process.exitCode = 1;
-  }
+  // then(), not top-level await: the test loads this file with require().
+  runGuard(process.argv[2], process.env).then((result) => {
+    if (result.ok) {
+      console.log(`${result.warn ? '::warning::' : '✅ '}${result.reason}`);
+    } else {
+      console.log(`::error title=Deploy stopped::${result.reason} Nothing was published by this job. To publish the newest code, use the newest "Nodbusiness Deploy" run. To go back on purpose, see docs/operations/DEPLOYMENT.md, section 5.`);
+      process.exitCode = 1;
+    }
+  });
 }
