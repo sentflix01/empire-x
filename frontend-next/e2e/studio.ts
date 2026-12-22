@@ -21,8 +21,13 @@ export async function closeGuide(page: Page) {
  * Signs in and opens Studio on the first Business & Commerce template, or on
  * the named template of another category (Step 10: "Vehicle Import" in
  * Transport & Logistics has a car with its facts in one line).
+ * The form is shown, as most tests compare the page with it; `form: 'default'`
+ * leaves Studio's own start, the form hidden (Step 13).
  */
-export async function openStudio(page: Page, { category = 'Business & Commerce', template }: { category?: string; template?: string } = {}) {
+export async function openStudio(page: Page, { category = 'Business & Commerce', template, form = 'shown' }: { category?: string; template?: string; form?: 'shown' | 'default' } = {}) {
+  if (form === 'shown') {
+    await page.addInitScript(() => { try { if (localStorage.getItem('nb_studio_form_hidden') === null) localStorage.setItem('nb_studio_form_hidden', '0'); } catch { /* not this page */ } });
+  }
   await page.goto('/login', { waitUntil: 'networkidle' });
   await page.getByLabel('Email').fill(STUDIO_EMAIL);
   await page.getByLabel('Password', { exact: true }).fill(STUDIO_PASSWORD);

@@ -56,13 +56,17 @@ const PLACEHOLDER_LABELS: Record<string, string> = {
 
 /** Field names (for the owner) still holding a sample placeholder. Empty means ready to publish. */
 export function findSamplePlaceholders(formData: Record<string, unknown>): string[] {
+  return samplePlaceholderKeys(formData).map((key) => PLACEHOLDER_LABELS[key]);
+}
+
+/** The same fields by their form key, to open them in Studio. */
+export function samplePlaceholderKeys(formData: Record<string, unknown>): string[] {
   const norm = (v: unknown) => String(v ?? "").trim().toLowerCase().replace(/\s+/g, "");
-  return Object.entries(PLACEHOLDER_LABELS)
-    .filter(([key]) => {
+  return Object.keys(PLACEHOLDER_LABELS)
+    .filter((key) => {
       const v = norm(formData[key]);
       return v !== "" && v === norm((baseContact as Record<string, string>)[key]);
-    })
-    .map(([, label]) => label);
+    });
 }
 
 const sampleBase = (templateName: string) => {

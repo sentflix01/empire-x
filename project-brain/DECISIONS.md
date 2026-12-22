@@ -3471,6 +3471,62 @@ items in the open list until confirmed.
 - **How to reverse:** remove the `studio-webkit` entry and its step from `.github/workflows/ci.yml`, and the two
   projects from `frontend-next/playwright.config.ts`.
 
+### 2026-12-21 — Studio: the form starts hidden on computers and tablets (Step 13)
+
+- **Status:** Accepted (owner, 21 Dec 2026: "Start Step 13", choosing the recommended option). All 4 parts done: the
+  default, the one-time hint, leading owners to the right field, and the last checks.
+- **Decision owner:** Project owner
+- **Context:** Since Step 10 every section field can be changed from the Live preview
+  (`test/showroom/pageWordsGuard.test.tsx` guards it), so the form repeats what the page offers.
+- **Decision (part 1):**
+  - On computers and tablets Studio opens with the Sections list and the Live preview, without the form. "Show form"
+    in the preview header brings it back. Behind the flag `studio_form_hidden_default` (on).
+  - An owner's own "Show form" or "Hide form" choice on the device (`nb_studio_form_hidden`) always wins. The default
+    is never saved as a choice, so turning the flag off reaches everyone who never chose.
+  - The choice is read before the first draw, so the form does not flash up.
+  - With `studio_preview_editing` off the form always shows: it is then the only way to edit.
+  - Phones do not change: Edit and Preview are already separate tabs.
+- **Decision (part 2), the one-time hint:**
+  - A strip above the preview says "Click or tap anything on the page to change it.", with "Show form" and "Got it".
+    It has its own row, so it never covers the page. "or tap" was added to the planned words for tablets.
+  - Only owners who start with the form hidden and never chose see it. Not on phones, and not while
+    `studio_inline_text` is off, as its words would then be untrue. It has no flag of its own: turning off
+    `studio_form_hidden_default` also removes it.
+  - "Got it", "Show form" or a first change on the page counts as seen, on that device (`nb_studio_page_hint_seen`).
+    After a first change the strip stays until Studio is next opened, so the page does not jump under someone typing.
+    Opening Studio and leaving does not use it up.
+  - When it closes, keyboard focus moves to the "Show form" / "Hide form" button in the preview header.
+- **Decision (part 3), leading owners to the right field** (flag `studio_show_problems`, on):
+  - Before this, a stopped Publish only showed a message, with the form or without it. Now the field it stopped on
+    also opens with the focus in it: in the section's own panel when the form is hidden, in the form when it is shown,
+    in the Edit tab on a phone. Esc in the panel goes back to Publish. This is what browsers do with a form's first
+    invalid field, and it helps with WCAG 2.2 SC 3.3.1 (Error Identification).
+  - "74% filled" is a button that lists what is left: first what stops publishing (example text, sample photos and
+    details, unset hours, a wrong link), then fields still empty. Each row opens its field. It is also how owners find
+    "Example text" without the form, where those notes used to be the only sign.
+  - `lib/studioTodo.ts` finds the places. A test runs it on every template and checks that it agrees with what Publish
+    refuses. The rules for publishing have not changed.
+  - **The score changed:** it counted values owners cannot fill in there (colours, lettering) and switches that are
+    off, so 100% could hardly be reached. It now counts only fields an owner can fill in, the same ones the list shows.
+    This part has no flag.
+  - The message for a missing name said "in the Hero section", a name owners never see. It now says "Top of your page".
+- **Fixed on the way:** with the form hidden, "Fill it in" in the feed spotlight looked for the form and did nothing.
+  It now opens that section as Edit on the page does.
+- **Checks (part 4):** keyboard only, axe (WCAG 2.0 to 2.2, A and AA), 200% zoom (720 px), 320 px, dark mode and
+  Studio's own dark panels. Found and fixed: on a phone, Esc in the "% filled" list also closed the Sections sheet
+  and the focus was lost. Not tested by hand with a screen reader or on a real iPhone.
+- **What it changes by screen:** where Studio is at least 960 px wide (windows of about 1470 px and up with the
+  app's side menus) the form's column goes and the preview gets its room. On narrower computers and on tablets the
+  left side shows Sections instead of the Sections / Edit tabs, and the preview keeps its width.
+- **Sources:** Shopify's theme editor (a list of sections; a click on one, or on the preview, opens its settings);
+  Nielsen Norman Group on progressive disclosure (showing less first helps beginners when the way to the rest is
+  obvious).
+- **Options rejected:** hiding it for new sites only (two groups of owners would see different screens); leaving it
+  shown (the same words twice).
+- **Not known:** how many owners prefer the form; there is no usage data. Try it with 3 to 5 shop owners before launch.
+- **Cost:** none.
+- **How to reverse:** turn the flag off (`FF_STUDIO_FORM_HIDDEN_DEFAULT=false` or the admin flag route).
+
 ### 2026-12-21 — Landing hero on phones: a phone with the real app peeks from the bottom
 
 - **Status:** Accepted (owner, 21 Dec 2026). In steps: the owner asked to move the hero's content up and put the promo

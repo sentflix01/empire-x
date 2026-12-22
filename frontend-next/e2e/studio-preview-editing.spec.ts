@@ -508,3 +508,110 @@ test.describe('Studio: the last words on the page, on a phone', { tag: '@phone' 
     await expect(cars.getByTestId('vehicle-facts').first()).toContainText('120,000 km');
   });
 });
+
+// Step 13 (flag studio_form_hidden_default, DECISIONS 2026-12-21): no form until the owner asks for it.
+test.describe('Studio: the form starts hidden', () => {
+  test.skip(!STUDIO_PASSWORD, 'E2E_TEST_PASSWORD is not set');
+  test.use({ viewport: { width: 1440, height: 900 } });
+  test.beforeEach(() => { test.setTimeout(120_000); });
+
+  test('Studio opens on the page alone; "Show form" brings the form back and is remembered', async ({ page }) => {
+    await openStudio(page, { form: 'default' });
+    const formField = page.getByLabel('Business name', { exact: true });
+    await expect(formField).toHaveCount(0);
+    // A reload opens on the page too, and the form is not drawn even for a moment.
+    await page.addInitScript(() => {
+      const w = window as unknown as { __formSeen: boolean };
+      w.__formSeen = false;
+      new MutationObserver(() => { if (document.querySelector('[id^="builder-section-"]')) w.__formSeen = true; })
+        .observe(document, { childList: true, subtree: true });
+    });
+    await page.goto('/showroom/create?step=3');
+    const title = page.locator('[data-preview-section=hero] [data-inline-field=title]');
+    await expect(title).toBeVisible({ timeout: 30_000 });
+    expect(await page.evaluate(() => (window as unknown as { __formSeen: boolean }).__formSeen)).toBe(false);
+    // The one-time hint takes its own strip above the page, and meets WCAG AA.
+    const hint = page.getByTestId('studio-page-hint');
+    await expect(hint).toContainText('Click or tap anything on the page to change it.');
+    await page.addScriptTag({ path: AXE });
+    const violations = await page.evaluate(async () => {
+      const axe = (window as unknown as { axe: { run(ctx: unknown, opts: unknown): Promise<{ violations: Array<{ id: string; nodes: Array<{ target: string[] }> }> }> } }).axe;
+      const res = await axe.run('[data-testid=studio-page-hint]', { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] });
+      return res.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
+    });
+    expect(violations).toEqual([]);
+    // Typing on the page needs no form, and the form agrees once shown.
+    await title.click();
+    await page.keyboard.press('ControlOrMeta+a');
+    await page.keyboard.type('Selam Fashion House');
+    await page.keyboard.press('Enter');
+    await expect(title).toHaveText('Selam Fashion House');
+    await expect(hint).toBeVisible(); // it does not move the page under someone typing
+    await hint.getByRole('button', { name: 'Show form' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(hint).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Hide form' })).toBeFocused();
+    await expect(formField.first()).toHaveValue('Selam Fashion House');
+    await page.reload();
+    await expect(formField.first()).toBeVisible({ timeout: 30_000 });
+  });
+
+  test('Publish opens the field it stopped on, and "% filled" lists what is left', async ({ page }) => {
+    await openStudio(page, { form: 'default', category: 'Transport & Logistics', template: 'Courier Service' });
+    const publish = page.getByRole('button', { name: /^Publish/ });
+    const panel = page.getByTestId('preview-edit-panel');
+    const focusInPanel = () => panel.evaluate((el) => el !== document.activeElement && el.contains(document.activeElement)
+      && (document.activeElement as HTMLElement).getBoundingClientRect().height > 1).catch(() => false);
+    await publish.click();
+    await expect.poll(focusInPanel).toBe(true); // something the owner can see, not a hidden input
+    await page.keyboard.press('Escape');
+    await expect(panel).toHaveCount(0);
+    await expect(publish).toBeFocused();
+    // The list, by keyboard only.
+    const filled = page.getByRole('button', { name: /% filled/ });
+    await filled.focus();
+    await page.keyboard.press('Enter');
+    const list = page.getByTestId('left-to-do');
+    await expect(list.getByRole('heading', { name: /^Before you can publish/ })).toBeVisible();
+    await page.addScriptTag({ path: AXE });
+    const violations = await page.evaluate(async () => {
+      const axe = (window as unknown as { axe: { run(ctx: unknown, opts: unknown): Promise<{ violations: Array<{ id: string; nodes: Array<{ target: string[] }> }> }> } }).axe;
+      const res = await axe.run('[data-testid=left-to-do]', { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] });
+      return res.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
+    });
+    expect(violations).toEqual([]);
+    const row = list.getByRole('button').first();
+    await row.focus();
+    await page.keyboard.press('Enter');
+    await expect(list).toHaveCount(0);
+    await expect.poll(focusInPanel).toBe(true);
+    await page.waitForTimeout(500); // the list has finished closing and did not take the focus back
+    expect(await focusInPanel()).toBe(true);
+  });
+});
+
+test.describe('Studio: what is left, on a phone', { tag: '@phone' }, () => {
+  test.skip(!STUDIO_PASSWORD, 'E2E_TEST_PASSWORD is not set');
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  test.beforeEach(() => { test.setTimeout(120_000); });
+
+  test('the whole list fits the screen, its last row can be reached, and it opens the Edit tab at that field', async ({ page }) => {
+    await openStudio(page, { form: 'default', category: 'Transport & Logistics', template: 'Courier Service' });
+    await page.getByRole('tab', { name: /Sections/ }).click();
+    await page.getByRole('button', { name: /% filled/ }).click();
+    const list = page.getByTestId('left-to-do');
+    // Measured once it has settled: the list opens with a short animation.
+    await expect.poll(async () => { const b = await list.boundingBox(); return b !== null && b.x >= 0 && b.x + b.width <= 390 && b.y + b.height <= 844; }).toBe(true);
+    // Esc closes the list only; the Sections sheet stays and the focus goes back to the button.
+    await page.keyboard.press('Escape');
+    await expect(list).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /% filled/ })).toBeFocused();
+    await page.keyboard.press('Enter');
+    const last = list.getByRole('button').last();
+    await last.scrollIntoViewIfNeeded();
+    await expect(last).toBeInViewport({ ratio: 1 });
+    await last.click();
+    await expect(page.getByRole('tab', { name: /Edit/ })).toHaveAttribute('aria-selected', 'true');
+    await expect.poll(() => page.evaluate(() => document.activeElement?.closest('[id^="builder-section-"]')?.id ?? '')).toBe('builder-section-contact');
+  });
+});
