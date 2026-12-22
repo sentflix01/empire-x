@@ -1,6 +1,6 @@
 # Nodbusiness — CI/CD Pipeline
 
-> **Last updated:** 2026-12-21
+> **Last updated:** 2026-12-22
 > **Status:** Current — describes the workflows in `.github/workflows/`.
 > **Platform:** GitHub Actions
 > **Stack:** Render (backend) + Vercel (frontend) + Supabase
@@ -155,6 +155,16 @@ Runs `node db/migrate-all.js` against the production Supabase database.
 - Idempotent — safe to run on every deploy
 - Then migrates the Demo database with `db/migrate-demo.js` when `secrets.DEMO_DATABASE_URL` is set (skipped with a notice otherwise). The script refuses to run if the Demo URL points at the Real database. A Demo migration failure blocks the deploy, because the new backend runs the same SQL against Demo.
 
+### Deploy guard (inside deploy-backend and deploy-frontend, since 22 Dec 2026)
+The first step of both deploy jobs, `.github/scripts/deploy-guard.mjs`, stops the job when a newer version is already live. Re-running an old run publishes the code as it was then: on 22 Dec 2026 that put an older frontend live for 45 minutes.
+- **What is live** comes from the platforms: Vercel's API for the production domain, the backend's `/health` `commit`. GitHub's compare API says which commit is newer.
+- **Newer version live:** the job fails with "Deploy stopped" and publishes nothing. Same or older version live: it deploys.
+- **Cannot tell** (platform or GitHub not answering, or a live version with no commit recorded): the first attempt of a run deploys with a warning, so a broken site can always get its fix; a re-run deploys only `main`'s newest commit.
+- It runs in the deploy jobs, not in `gate`, because "Re-run failed jobs" does not run `gate` again.
+- **Going back on purpose** and the `ALLOW_OLDER_DEPLOY` variable: [DEPLOYMENT.md § 5](../operations/DEPLOYMENT.md#5-rollback).
+- **Limit:** a re-run uses the workflow file of its own time, so runs from before the guard are not covered.
+- Tests: `frontend-next/test/deployGuard.test.ts`.
+
 ### 4. deploy-backend
 Runs only after CI and database migrations succeed, then fires the Render deploy hook via HTTP POST.
 - Uses `secrets.RENDER_DEPLOY_HOOK_URL`
@@ -260,10 +270,10 @@ Runs the Playwright messaging spec on pull requests to `main` that touch the cha
 ```yaml
 concurrency:
   group: deploy-production
-  cancel-in-progress: true
+  cancel-in-progress: false
 ```
 
-Only one deploy runs at a time. If a new deploy starts while one is running, the old one is cancelled.
+Only one deploy runs at a time. A running deploy is never cancelled (a half-applied migration is worse than a wait): a newer one waits for it.
 
 ---
 

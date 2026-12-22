@@ -75,7 +75,13 @@ docs-only or empty commit does not even start CI.
   production deployment → **Redeploy**. Do not use `vercel --prod` from a
   laptop: it builds whatever is in your working tree.
 - **Re-run the whole pipeline for a commit:** GitHub → Actions →
-  *Nodbusiness Deploy* → the run → **Re-run all jobs**.
+  *Nodbusiness Deploy* → the **newest** run → **Re-run all jobs**.
+- **"Deploy stopped: a newer version is already live":** the deploy guard
+  (since 22 Dec 2026) refused to publish an older commit over a newer one. A
+  re-run always publishes the code as it was at that run. Use the newest run
+  instead; to go back on purpose, see [§ 5](#5-rollback). Runs created before
+  the guard was merged have no guard: do not re-run them. GitHub allows
+  re-runs for 30 days, so this ends about 30 days after the merge.
 - **Frontend refused by the daily limit** (`api-deployments-free-per-day` in
   the log; the free plan allows 100 deployments a day, previews included):
   wait until Vercel accepts deployments again, then open the same run →
@@ -140,7 +146,18 @@ the old value and use **Save and deploy**.
 2. It takes seconds; no rebuild.
 
 Limits on Hobby (free): only the **immediately previous** production
-deployment. After a rollback Vercel stops assigning the production domain to
+deployment. To go back further without waiting for a revert PR:
+
+1. GitHub → Settings → Secrets and variables → Actions → **Variables** → add
+   `ALLOW_OLDER_DEPLOY` with the **full 40-character SHA** of the last good
+   commit. The deploy guard then lets that one commit replace a newer
+   frontend; any other value changes nothing.
+2. Actions → *Nodbusiness Deploy* → the run of that commit → **Re-run all
+   jobs** (up to 30 days old). The backend job stops at the guard: that is
+   expected, the backend goes back with § 5a.
+3. **Delete the variable**, then continue with 5c.
+
+After an Instant Rollback Vercel stops assigning the production domain to
 new production deployments, so the next `deploy.yml` run will **not** go live
 until someone clicks **Undo Rollback** or promotes the fixed deployment
 (Deployments → **⋯** → **Promote**). Do that as part of step 5c.
