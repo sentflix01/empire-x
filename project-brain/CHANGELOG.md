@@ -1,5 +1,10 @@
 # Project Brain Changelog
 
+## 2026-12-22 — Vercel no longer deploys main by itself
+
+- `frontend-next/vercel.json` turns off Vercel's Git deployments for `main`. `deploy.yml` stays the only way to
+  production (DECISIONS 2026-12-22, "One production deploy per merge").
+
 ## 2026-12-15 — Sample photos from Flickr through Openverse
 
 - Sample photos can also come from Flickr, found through Openverse, under the same licence and credit rules as
