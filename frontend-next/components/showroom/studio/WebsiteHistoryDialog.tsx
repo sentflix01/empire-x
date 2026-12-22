@@ -137,6 +137,12 @@ export default function WebsiteHistoryDialog({ showroomId, phone, previewMode, b
     }, 0);
   };
 
+  /** Esc pressed just as the delete question opens can reach this dialog instead: it answers the question, never closes the history. */
+  const dismiss = () => {
+    if (!toDelete) onClose();
+    else if (!deleting) closeConfirm();
+  };
+
   const opened = versions?.find((v) => v.id === openId) ?? null;
   const site = opened && copy?.id === opened.id ? copy.site : null;
   const needsPlan = site && plan ? planShort(site.activeSections, plan) : null;
@@ -216,7 +222,7 @@ export default function WebsiteHistoryDialog({ showroomId, phone, previewMode, b
 
   return (
     <>
-      <Dialog open onOpenChange={(next: boolean) => { if (!next) onClose(); }}>
+      <Dialog open onOpenChange={(next: boolean) => { if (!next) dismiss(); }}>
         <DialogContent data-testid="website-history"
           onCloseAutoFocus={(e: Event) => { e.preventDefault(); returnFocus(); }}
           className={`flex flex-col gap-0 overflow-hidden p-0 ${phone ? 'h-dvh max-w-none' : 'h-[88dvh] w-[calc(100vw-2rem)] max-w-6xl'}`}>

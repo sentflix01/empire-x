@@ -3789,6 +3789,9 @@ items in the open list until confirmed.
   restored: Update refuses what the plan does not cover, and the page leaves out missing photos as it always has. A version
   that breaks a rule made later opens whole, and Update names the field. Deleting the website, the business or the account
   deletes the history.
+- **Browser tests (part 4):** `frontend-next/e2e/studio-website-history.spec.ts` runs the whole path on the real API in
+  Chromium and in Safari's engine (computer and iPhone projects). It found one fault, fixed: Esc pressed in the instant the
+  delete question opened closed the whole history.
 - **Open question for the owner, older than this step:** photo files uploaded for a website are never deleted from storage,
   neither when an Update or a deleted version stops using them nor when the account is deleted; and account deletion only
   archives the website, so its words (contact details included) stay in the database. Recommended before launch: on account

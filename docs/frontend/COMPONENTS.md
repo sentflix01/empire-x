@@ -501,7 +501,8 @@ Browser tests: `e2e/studio-preview-editing.spec.ts` (on-page editing,
 dragging list items with a mouse and a finger, section and item settings,
 including the first tap on a phone and the bottom sheet, and Step 10's facts in a
 line and words opened in Settings from the Words menu) and
-`e2e/studio-typing-speed.spec.ts` (the speed guard), sharing `e2e/studio.ts`.
+`e2e/studio-typing-speed.spec.ts` (the speed guard), sharing `e2e/studio.ts`;
+`e2e/studio-website-history.spec.ts` covers the history screen.
 Small controls keep their size and get a 44 px invisible hit area with the
 `.tap-target` utility (built into Switch, Checkbox, Radio, Slider and the
 small/icon Button); never add `min-height` to every button.
