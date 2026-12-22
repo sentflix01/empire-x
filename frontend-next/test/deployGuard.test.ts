@@ -24,7 +24,7 @@ async function guard({ target = 'frontend', live = NEW, relation = 'ahead', main
   const fetchImpl = async (url: string, init: { headers: Record<string, string> }) => {
     calls.push({ url, auth: init.headers.Authorization });
     const reply = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
-    if (url.includes('api.vercel.com')) return live ? reply({ meta: { githubCommitSha: live } }) : new Response('no', { status: 500 });
+    if (new URL(url).hostname === 'api.vercel.com') return live ? reply({ meta: { githubCommitSha: live } }) : new Response('no', { status: 500 });
     if (url.endsWith('/health')) return live ? reply({ status: 'ok', commit: live }) : new Response('no', { status: 503 });
     if (url.includes('/compare/')) return relation ? reply({ status: relation }) : new Response('no', { status: 404 });
     return reply({ sha: mainHead });
@@ -68,7 +68,9 @@ describe('deploy guard', () => {
 
   it('sends each token only to its own service', async () => {
     const { calls } = await guard({ relation: '' });
-    for (const { url, auth } of calls) expect(auth).toBe(url.includes('vercel') ? 'Bearer v-t' : 'Bearer gh-t');
+    const tokens: Record<string, string> = { 'api.vercel.com': 'Bearer v-t', 'api.github.com': 'Bearer gh-t' };
+    for (const { url, auth } of calls) expect(auth).toBe(tokens[new URL(url).hostname]);
+    expect(new Set(calls.map((c) => new URL(c.url).hostname)).size).toBe(2);
     const backend = await guard({ target: 'backend' });
     expect(backend.calls[0].auth).toBeUndefined();
   });
