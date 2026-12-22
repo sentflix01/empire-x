@@ -1,6 +1,6 @@
 # Nodbusiness — Backend Security
 
-> Last reviewed: 2026-12-21
+> Last reviewed: 2026-12-22 (signing keys per purpose); 2026-12-21
 
 > Security is built in from the start. This document explains every layer of protection.
 > For known threats and their mitigations, see `docs/architecture/THREAT_MODEL.md`.
@@ -350,3 +350,10 @@ rotate after a leak, and in which order:
 
 Live register: `docs/architecture/THREAT_MODEL.md § Remaining Security Work`
 (highest items: audit-log coverage, DNS-rebinding protection in the SSRF validator).
+
+## Signing keys per purpose (NB-313)
+
+`backend/lib/tokenKeys.ts` derives a separate key from `JWT_SECRET` (HKDF-SHA-256) for each kind of short-lived token:
+two-step challenge, "confirm it's you", Google sign-up and appeal. One kind can never pass as another. Access and refresh
+tokens still use `JWT_SECRET` itself, so nobody was signed out. Admin → System Health shows `jwt_secret` (ok or too
+short) and `mfa_key` (set or not set), never a value.

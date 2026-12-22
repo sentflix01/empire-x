@@ -30,5 +30,7 @@
   "copy": "Copy",
   "copied": "Copied",
   "send": "Send message",
-  "stop": "Stop"
+  "stop": "Stop",
+  "accountData": "Use my account data in answers",
+  "accountDataHint": "When you ask about your own shop, orders or sales, a short summary is sent to the AI service. Never other people’s names or contact details."
 }

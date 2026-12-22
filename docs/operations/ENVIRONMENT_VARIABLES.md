@@ -1,6 +1,6 @@
 # Nodbusiness — Environment Variables Reference
 
-> **Last updated:** 2026-12-22 (`IMAGE_CHECK`); 2026-12-21 (`NEXT_PUBLIC_WEB_VITALS_SAMPLE_RATE`, `IN_PROCESS_JOBS`, `ALLOW_MIGRATE_WITHOUT_BACKUP`); 2026-12-18 (`API_PROXY_SECRET` required in production; not yet set in Vercel); 2026-12-11
+> **Last updated:** 2026-12-22 (`BACKUP_R2_READ_*`); 2026-12-22 (`IMAGE_CHECK`); 2026-12-21 (`NEXT_PUBLIC_WEB_VITALS_SAMPLE_RATE`, `IN_PROCESS_JOBS`, `ALLOW_MIGRATE_WITHOUT_BACKUP`); 2026-12-18 (`API_PROXY_SECRET` required in production; not yet set in Vercel); 2026-12-11
 > **The single reference** for every environment variable the backend, the
 > frontend and the scripts read, and every GitHub Actions secret the
 > workflows use (audit NB-159). Other pages link here instead of copying it.
@@ -342,6 +342,7 @@ warning.
 | `BACKUP_R2_ACCOUNT_ID` | Cloudflare account ID | same | Falls back to `R2_ACCOUNT_ID`. |
 | `BACKUP_R2_ACCESS_KEY_ID` | R2 key | same | Falls back to `R2_ACCESS_KEY_ID`. Read-only is enough for the drill; the storage backup needs write. |
 | `BACKUP_R2_SECRET_ACCESS_KEY` | R2 secret | same | Falls back to `R2_SECRET_ACCESS_KEY`. |
+| `BACKUP_R2_READ_ACCESS_KEY_ID`, `BACKUP_R2_READ_SECRET_ACCESS_KEY` | R2 read-only token | `restore-drill.yml` | Optional, used only when both are set, so the drill cannot delete backups (NB-346). |
 | `R2_ACCOUNT_ID` | Cloudflare account ID | same | Fallback only. |
 | `R2_ACCESS_KEY_ID` | R2 key | same | Fallback only. |
 | `R2_SECRET_ACCESS_KEY` | R2 secret | same | Fallback only. |

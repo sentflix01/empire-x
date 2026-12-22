@@ -9,7 +9,7 @@
  *     or a helper in the same file that calls it).
  * Such a route must call auditLog / recordAdminOverride, directly, through a
  * helper in the same file, or through a lib function that does (found by
- * scanning lib/), or be listed in NOT_AUDITED with the reason.
+ * scanning lib/ and services/), or be listed in NOT_AUDITED with the reason.
  */
 import fs from 'fs';
 import path from 'path';
@@ -43,10 +43,12 @@ function namesMatching(fns: Map<string, string>, pattern: RegExp, extra: Set<str
   return hit;
 }
 
-// Exported lib functions that write an audit entry.
+// Exported lib and service functions that write an audit entry.
 const LIB_AUDITING = new Set<string>();
-for (const file of fs.readdirSync(path.join(root, 'lib')).filter((f) => f.endsWith('.ts'))) {
-  for (const name of namesMatching(topLevelFunctions(read(`lib/${file}`)), AUDIT)) LIB_AUDITING.add(name);
+for (const dir of ['lib', 'services']) {
+  for (const file of fs.readdirSync(path.join(root, dir)).filter((f) => f.endsWith('.ts'))) {
+    for (const name of namesMatching(topLevelFunctions(read(`${dir}/${file}`)), AUDIT)) LIB_AUDITING.add(name);
+  }
 }
 
 /** "file METHOD path" → why no audit entry is needed. Keep this short. */

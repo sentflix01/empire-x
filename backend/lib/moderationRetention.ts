@@ -107,6 +107,22 @@ export async function chatHasRetainedMessages(db: Queryable, conversationId: str
   return rows.length > 0;
 }
 
+/**
+ * True when a website or customer review of this business is held, reported or
+ * under appeal. Deleting the business would delete that evidence with it, so
+ * the deletion waits (audit NB-309). Its products are archived, not deleted.
+ */
+export async function businessHasEvidence(db: Queryable, businessId: string): Promise<boolean> {
+  const kept = (type: string, id: string) => `(${heldSql(type, id)} OR ${underReviewSql(type, id)})`;
+  const { rows } = await db.query(
+    `SELECT 1 FROM showrooms s WHERE s.business_id = $1 AND ${kept('showroom', 's.id')}
+     UNION ALL
+     SELECT 1 FROM business_reviews br WHERE br.business_id = $1 AND ${kept('business_review', 'br.id')} LIMIT 1`,
+    [businessId],
+  );
+  return rows.length > 0;
+}
+
 /** removal_reason of a post or comment its author deleted while a reply under it was still evidence. */
 export const AUTHOR_DELETED = 'author_deleted';
 

@@ -60,6 +60,8 @@ import { demoEnvironmentMiddleware } from './middleware/demoEnvironment';
 import { requireAuth, requireAdmin, optionalAuth } from './middleware/auth';
 import { activeStorageProvider, getSupabaseStorageAuthHeaders, isSupabaseConfigured, verifyDemoStorageIsolation } from './middleware/upload';
 import { livez, buildReadyz, buildHealth, deployedCommit, type HealthDeps } from './lib/health';
+import { securitySettings, securityWarnings } from './lib/securitySettings';
+import { checkDatabaseSettings, statementTimeoutStatus } from './lib/databaseSettings';
 import { appVersion } from './lib/appVersion';
 import { adminMfaRequired } from './lib/adminMfa';
 import pool, { closeAllPools, runWithDatabaseEnvironment, verifySharedDatabaseIsolation } from './db/pool';
@@ -130,6 +132,8 @@ const healthDeps: HealthDeps = {
     // Admin-only: settings that matter once there is more than one instance or real traffic (NB-039, NB-085).
     client_ip_forwarding: (process.env.API_PROXY_SECRET ?? '').length >= 32 ? 'configured' : 'not configured',
     rate_limit_counts: sharesCounts('sensitive') && !getRedis().isNoOp ? 'shared (Redis)' : 'per instance',
+    ...securitySettings(),
+    statement_timeout: statementTimeoutStatus(),
   }),
   isAdmin: (req) => req.user?.role === 'admin' && (!adminMfaRequired() || Boolean(req.user.mfa_enabled)),
 };
@@ -195,6 +199,8 @@ function checkEnv(): void {
   if (process.env.RESEND_API_KEY && !process.env.EMAIL_FROM?.trim()) {
     warnings.push('EMAIL_FROM not set — emails go from Resend\'s sandbox sender, which delivers only to the Resend account owner. Set a sender on a verified domain (docs/operations/ENVIRONMENT_VARIABLES.md).');
   }
+  // Weak or shared keys and test payments (NB-313, NB-449).
+  warnings.push(...securityWarnings());
   // A missing password blocklist must fail the deploy, not a sign-up.
   assertPasswordPolicyReady();
   const r2  = ['R2_ACCOUNT_ID','R2_ACCESS_KEY_ID','R2_SECRET_ACCESS_KEY','R2_BUCKET_NAME','R2_PUBLIC_URL'];
@@ -485,6 +491,7 @@ void verifySharedDatabaseIsolation().then(verifyDemoStorageIsolation).then(() =>
   logger.info(`👑 Nodbusiness backend running on http://localhost:${PORT}`);
   logger.info(`   Health: http://localhost:${PORT}/health`);
   logger.info('   WebSocket: enabled for real-time chat');
+  void checkDatabaseSettings(pool); // NB-311
   startStoriesCleanup();
   startWorkers();
   startBackupSchedule();

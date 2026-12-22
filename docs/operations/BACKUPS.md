@@ -1,6 +1,6 @@
 # Nodbusiness — Backup Strategy
 
-> **Last updated:** 2026-12-21 (backup before migrations, NB-344; failure reason, NB-351); December 9, 2026
+> **Last updated:** 2026-12-22 (bucket lock and read-only drill key, NB-346); 2026-12-21 (backup before migrations, NB-344; failure reason, NB-351); December 9, 2026
 > **Database:** Supabase PostgreSQL (project `your-project-ref`)
 > **Backup tool:** pg_dump (built into backend Docker image via `postgresql-client`)
 
@@ -105,6 +105,16 @@ BACKUP_R2_ACCESS_KEY_ID=<token access key>
 BACKUP_R2_SECRET_ACCESS_KEY=<token secret>
 ```
 `R2_ACCOUNT_ID` is reused (override with `BACKUP_R2_ACCOUNT_ID`). Without the two `BACKUP_R2_*` keys, the uploads keys are used, which works but gives that key wider reach.
+
+**Protect the copies from deletion (NB-346, owner step).** The server's key must delete old dumps, so a stolen key could
+delete every backup. A bucket lock stops that: Cloudflare refuses to delete or overwrite a locked object, whichever key asks.
+1. R2 → the backup bucket → Settings → **Bucket lock rules** → Add rule: prefix `backups/`, retain for **13 days**. The
+   server deletes dumps after 14 days, so its cleanup keeps working. Keep the prefix: the storage copy must stay changeable.
+2. Give the server's token **Object Read & Write**, not Admin: per Cloudflare's token table only Admin edits bucket settings.
+3. Create a second token, **Object Read only** on this bucket, and save it in GitHub as `BACKUP_R2_READ_ACCESS_KEY_ID` and
+   `BACKUP_R2_READ_SECRET_ACCESS_KEY`. The restore drill then cannot delete anything.
+
+Cloudflare's pages list no price for lock rules; if the dashboard asks for a payment, stop and tell the team.
 
 Until a backup bucket is configured, use **manual backups** for important data preservation.
 
@@ -245,7 +255,8 @@ end of the job and is never uploaded as an artifact.
 It needs these GitHub Actions secrets (the same names the backend uses):
 `BACKUP_R2_BUCKET_NAME`, and `BACKUP_R2_ACCOUNT_ID`, `BACKUP_R2_ACCESS_KEY_ID`,
 `BACKUP_R2_SECRET_ACCESS_KEY` (or the `R2_*` uploads equivalents). A read-only
-token for the backup bucket is enough. **Without them the drill fails with
+token for the backup bucket is enough: `BACKUP_R2_READ_ACCESS_KEY_ID` and
+`BACKUP_R2_READ_SECRET_ACCESS_KEY` are used first when both are set (NB-346). **Without them the drill fails with
 an error annotation** ("Restore drill NOT RUN", audit NB-301), so a green run
 always means a restore was tested; the run summary says "Restore drill
 passed". To go back to a warning-only skip, set the repository variable
@@ -328,6 +339,7 @@ The `pg_dump` backup includes:
 Before going live with real users:
 
 - [ ] Create a private R2 backup bucket and set `BACKUP_R2_BUCKET_NAME` (+ a token for that bucket only)
+- [ ] Add the 13-day bucket lock on `backups/` and the read-only token for the drill (above, NB-346)
 - [ ] If R2 uploads were ever configured, delete any `backups/` objects from the public uploads bucket
 - [ ] Verify backup script runs successfully: `app_settings` key `last_database_backup` has `status: "ok"` and an `r2:` destination
 - [ ] Add the restore-drill secrets to GitHub Actions and confirm a run of `restore-drill.yml` shows "Restore drill passed"

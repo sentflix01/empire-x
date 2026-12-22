@@ -34,6 +34,7 @@ import { requireAuth, invalidateUserCache, UNDER_AGE_BAN_REASON } from '../middl
 import { evictSocketUser, forceDisconnectUser } from '../socket';
 import { anonymizeAccount, deletionBlocker, exportAccountData } from '../lib/accountData';
 import { deleteStoredFiles } from '../lib/storedFiles';
+import { tokenKey } from '../lib/tokenKeys';
 import { deleteVerificationFolder } from '../lib/verificationRetention';
 import { auditLog } from '../lib/auditLogger';
 import { clearValue, getValue, incrementCounter, isTokenRevoked, revokeAllSessions, revokeSessionFamily, revokeTokenId, setValue, takeValue, useTokenIdOnce } from '../lib/authSecurityStore';
@@ -219,7 +220,7 @@ const MFA_LOCK_SECONDS = 15 * 60;
 async function respondWithMfaChallenge(userId: string, res: Response): Promise<boolean> {
   if (getCurrentDatabaseEnvironment() !== 'real') return false;
   if (!(await isMfaEnabled(userId))) return false;
-  const mfaToken = jwt.sign({ sub: userId, type: 'mfa' }, process.env.JWT_SECRET as string, { expiresIn: MFA_TOKEN_TTL, jwtid: uuidv4() });
+  const mfaToken = jwt.sign({ sub: userId, type: 'mfa' }, tokenKey('mfa'), { expiresIn: MFA_TOKEN_TTL, jwtid: uuidv4() });
   res.json({ mfa_required: true, mfa_token: mfaToken, methods: ['totp', 'recovery_code'] });
   return true;
 }
@@ -961,7 +962,7 @@ router.post('/mfa/verify', async (req: Request, res: Response) => {
   }
   let payload: jwt.JwtPayload;
   try {
-    payload = jwt.verify(mfa_token, process.env.JWT_SECRET as string) as jwt.JwtPayload;
+    payload = jwt.verify(mfa_token, tokenKey('mfa')) as jwt.JwtPayload;
   } catch {
     res.status(401).json({ error: 'This sign-in step has expired. Sign in again.', code: 'MFA_CHALLENGE_EXPIRED' });
     return;
@@ -1279,7 +1280,7 @@ router.post('/google', async (req: Request, res: Response) => {
         }
         const signupToken = jwt.sign(
           { sub: googleId, email: email.toLowerCase(), name: name ?? null, type: GOOGLE_SIGNUP_TOKEN_TYPE },
-          process.env.JWT_SECRET as string,
+          tokenKey('google_signup'),
           { expiresIn: GOOGLE_SIGNUP_TOKEN_TTL, audience: GOOGLE_SIGNUP_AUDIENCE, jwtid: uuidv4() },
         );
         res.json({ signup_required: true, signup_token: signupToken, email: email.toLowerCase(), name: name ?? null, terms_version: TERMS_VERSION });
@@ -1348,7 +1349,7 @@ router.post('/google/complete', async (req: Request, res: Response) => {
   };
   let claims: jwt.JwtPayload;
   try {
-    claims = jwt.verify(body.signup_token, process.env.JWT_SECRET as string, { audience: GOOGLE_SIGNUP_AUDIENCE }) as jwt.JwtPayload;
+    claims = jwt.verify(body.signup_token, tokenKey('google_signup'), { audience: GOOGLE_SIGNUP_AUDIENCE }) as jwt.JwtPayload;
   } catch {
     expired();
     return;

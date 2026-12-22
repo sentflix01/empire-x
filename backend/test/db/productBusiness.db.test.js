@@ -90,6 +90,26 @@ describe('product to business link (FUNC-03)', () => {
     expect(res.body.checkout_blocker).toBe('no_plan');
   });
 
+  it('stops adding at the plan limit, but keeps and edits what is there (NB-483)', async () => {
+    const add = (extra) => request(app).post('/api/products').set(auth(unpaidSeller)).send(product(extra));
+    await pool.query(
+      `INSERT INTO products (seller_id, business_id, title, price, status)
+       SELECT $1, $2, 'Filler ' || n, 10, 'active' FROM generate_series(1, 50 - (SELECT COUNT(*)::int FROM products WHERE business_id = $2 AND status <> 'archived')) n`,
+      [unpaidSeller.id, unpaidBiz]);
+    const refused = await add();
+    expect(refused.status).toBe(403);
+    expect(refused.body).toMatchObject({ code: 'PRODUCT_LIMIT', limit: 50, used: 50 });
+    const scan = await request(app).post('/api/products/scan-batch').set(auth(unpaidSeller)).send({ items: [{ title: 'Scanned', price: 5, stock: 1 }] });
+    expect([scan.status, scan.body.code]).toEqual([403, 'PRODUCT_LIMIT']);
+
+    const { rows: [one] } = await pool.query("SELECT id FROM products WHERE business_id = $1 AND title LIKE 'Filler%' LIMIT 1", [unpaidBiz]);
+    const put = (body) => request(app).put(`/api/products/${one.id}`).set(auth(unpaidSeller)).send(body);
+    expect((await put({ price: 12 })).status).toBe(200);
+    expect((await put({ status: 'archived' })).status).toBe(200);
+    expect((await add()).status).toBe(201);
+    expect((await put({ status: 'active' })).body.code).toBe('PRODUCT_LIMIT'); // back out of the archive counts as adding
+  });
+
   it('makes a seller with several businesses choose one (F-033)', async () => {
     const unchosen = await request(app).post('/api/products').set(auth(multiSeller)).send(product());
     expect(unchosen.status).toBe(422);

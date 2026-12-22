@@ -3,7 +3,7 @@
 > **Classification:** Public policy (draft until published)
 > **Version:** 1.0
 > **Effective Date:** to be set on publication (owner action; the earlier "October 2026" was never confirmed)
-> **Last Updated:** 2026-12-22 (§4: message drafts, and what signing out removes); 2026-12-09 (in-app Cookie tab now shows this table, audit NB-123; §7 no longer points to a cookie settings page or "Clear All Data" button that do not exist). A lawyer should review it before the production clone launches.
+> **Last Updated:** 2026-12-22 (§4: AI account-data choice); 2026-12-22 (§4: message drafts, and what signing out removes); 2026-12-09 (in-app Cookie tab now shows this table, audit NB-123; §7 no longer points to a cookie settings page or "Clear All Data" button that do not exist). A lawyer should review it before the production clone launches.
 
 ---
 
@@ -68,7 +68,7 @@ stay in your browser until you clear them or, for the items named below, sign ou
 
 | Technology | What we keep there |
 |------------|--------------------|
-| **localStorage** | Preferences (theme, language `empire_lang`, guide/tour seen, AI assistant position and chat history, unsent message drafts, builder drafts, studio panel settings) |
+| **localStorage** | Preferences (theme, language `empire_lang`, guide/tour seen, AI assistant position, chat history and account-data choice (`nod_ai_account_data`), unsent message drafts, builder drafts, studio panel settings) |
 | **sessionStorage** | Your signed-in user's basic profile for this tab (`nodbusiness-auth`), dismissed banners, splash screen seen |
 | **IndexedDB / local queue** | Messages waiting to be sent while offline (`lib/messageSendQueue.ts`) |
 | **Service worker cache** (`sw.js`) | App files for offline use and push notifications |

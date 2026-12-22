@@ -17,6 +17,7 @@
 import type { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import crypto from 'crypto';
+import { tokenKey } from './tokenKeys';
 
 export const STEP_UP_TTL_SECONDS = 10 * 60;
 const STEP_UP_TYPE = 'step_up';
@@ -26,7 +27,7 @@ export const STEP_UP_HEADER = 'x-step-up-token';
 export type StepUpMethod = 'totp' | 'password' | 'email_code';
 
 export function signStepUpToken(userId: string, method: StepUpMethod): string {
-  return jwt.sign({ sub: userId, type: STEP_UP_TYPE, method }, process.env.JWT_SECRET as string, {
+  return jwt.sign({ sub: userId, type: STEP_UP_TYPE, method }, tokenKey('step_up'), {
     expiresIn: STEP_UP_TTL_SECONDS, audience: STEP_UP_AUDIENCE, jwtid: crypto.randomUUID(),
   });
 }
@@ -35,7 +36,7 @@ export function signStepUpToken(userId: string, method: StepUpMethod): string {
 export function stepUpValid(token: unknown, userId: string): boolean {
   if (typeof token !== 'string' || !token || token.length > 2048) return false;
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET as string, { audience: STEP_UP_AUDIENCE }) as jwt.JwtPayload;
+    const payload = jwt.verify(token, tokenKey('step_up'), { audience: STEP_UP_AUDIENCE }) as jwt.JwtPayload;
     return payload.type === STEP_UP_TYPE && payload.sub === userId;
   } catch {
     return false;

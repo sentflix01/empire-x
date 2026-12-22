@@ -1,6 +1,6 @@
 # Nodbusiness — API Documentation
 
-Last updated: 2026-12-22 (live events); last reviewed: 2026-12-21
+Last updated: 2026-12-22 (live events; admin access to chats, product limits); last reviewed: 2026-12-21
 
 > **Scope:** this guide explains the main flows with examples. It does not
 > list every endpoint. The complete, generated list is
@@ -1476,7 +1476,7 @@ Changes a group's `name`, `description` or `avatar_url` (admins only). One-to-on
 
 ### GET /api/messages/conversations/:id/messages
 Members only. `limit` (1–500, default 100) and `before` (an ISO date) page back through older messages. Messages come oldest-first.
-A privately stored photo comes back with `content` set to a link signed at read time and `media_expires_at`: valid 1 hour for members, 60 seconds for a site admin who is not in the chat (moderator view). If a link cannot be made, the message has `content: null` and `media_unavailable: true`. The `private:` reference never leaves the server. Photos sent before private chat photos may still be public `https` links until `npm run migrate:chat-photos` moves them.
+A privately stored photo comes back with `content` set to a link signed at read time and `media_expires_at`: valid 1 hour for members, 60 seconds for a site admin who is not in the chat (moderator view, only while a message in the chat is reported, held, removed or under appeal; read-only and logged, otherwise **403**). If a link cannot be made, the message has `content: null` and `media_unavailable: true`. The `private:` reference never leaves the server. Photos sent before private chat photos may still be public `https` links until `npm run migrate:chat-photos` moves them.
 
 ### POST /api/messages/conversations/:id/attachments
 Multipart, one photo in the field `file` (JPEG, PNG, WebP or HEIC, at most 10 MB; the bytes must match the type). Members who may post in the chat only. Stored in private storage under `messages/<chat>/<sender>/`. Answers **201** `{ "ref": "private:messages/…", "url": "<1-hour link>", "expires_at": "…" }`; send `ref` as the `content` of an `image` message. **503** `PRIVATE_STORAGE_UNAVAILABLE` when production has no private bucket (`PRIVATE_SUPABASE_BUCKET`); the server log names the missing setting. See [DECISIONS.md](../../project-brain/DECISIONS.md) (2026-12-09, decision 5).

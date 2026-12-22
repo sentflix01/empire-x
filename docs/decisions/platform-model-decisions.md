@@ -1,6 +1,6 @@
 # Platform model: money, billing, guest access and Demo
 
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-22 (Day 10 waits for moderation, NB-309); 2026-12-05
 
 **Decided:** 2026-10-15 and 2026-10-16 by the product owner (@Sent).
 **Status:** Accepted. Implemented for money and billing as of 2026-12-05 (wallet top-up/debit/refund return 410 `PLATFORM_COLLECTION_RETIRED`, commission is 0%, direct orders at `/api/direct-orders`, plans in `backend/lib/subscriptionPlans.ts`); check each section against the code before relying on it.
@@ -93,6 +93,8 @@ Days are counted from the moment the subscription expires.
 
 - **Owner access until Day 10 (decided 2026-10-16):** the owner keeps full access to the hidden business (view, edit and renew) until deletion. This replaced the earlier Day-3 owner lockout, which was removed from the code.
 - Transaction records needed for order history and accounting are kept after deletion.
+- **Waits for moderation (2026-12-22, NB-309, Proposed):** the deletion waits while the website or a customer review is
+  reported, held or under appeal; the site stays hidden. Products are archived, not deleted, and the removal is written to the audit log.
 - Reminder emails are recorded per billing period so scheduled checks never send duplicates.
 
 ## 7. Visibility and access

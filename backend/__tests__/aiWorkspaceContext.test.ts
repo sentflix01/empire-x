@@ -1,5 +1,5 @@
 import pool from '../db/pool';
-import { buildWorkspaceContext, extractSearchTerms } from '../lib/aiWorkspaceContext';
+import { asksAboutOwnData, buildWorkspaceContext, extractSearchTerms } from '../lib/aiWorkspaceContext';
 
 // The AI guide reads a per-question snapshot of the user's own data plus public
 // search results. These tests pin the privacy contract of that snapshot.
@@ -24,6 +24,32 @@ describe('extractSearchTerms', () => {
     expect(extractSearchTerms('Summarize my sales this month')).toEqual([]);
     expect(extractSearchTerms('ቡና የት ይገኛል')).toEqual(['ቡና', 'የት', 'ይገኛል']);
     expect(extractSearchTerms('is it ok')).toEqual([]);
+  });
+});
+
+describe('account data only when asked for (NB-585)', () => {
+  it('recognises questions about the user\'s own data', () => {
+    for (const q of ['Summarize my sales this month', 'Which of my products are low on stock?', 'Write a description for my newest product', 'What did I buy last week?', 'which products are low', 'ሽያጬ ስንት ነው? የእኔ', 'ትዕዛዝ የት አለ']) expect([q, asksAboutOwnData(q)]).toEqual([q, true]);
+    for (const q of ['Where can I buy coffee?', 'How do I create a showroom?', 'How do I change my password?', 'What is Nodbusiness?', 'ቡና የት ይገኛል']) expect([q, asksAboutOwnData(q)]).toEqual([q, false]);
+  });
+
+  const personal = () => mockPool.query.mock.calls.filter(([sql]) => /FROM (orders|notifications) WHERE|(owner_id|seller_id) = \$1/.test(String(sql)));
+
+  it('reads nothing personal for a general question or when switched off', async () => {
+    respond([]);
+    const general = await buildWorkspaceContext({ userId: USER, realOnly: true, message: 'Where can I buy coffee?' });
+    expect(personal()).toEqual([]);
+    expect(general.text).toContain('Not included');
+    const off = await buildWorkspaceContext({ userId: USER, realOnly: true, message: 'how are my sales', accountData: false });
+    expect(personal()).toEqual([]);
+    expect(off.text).toContain('Switched off by the user');
+  });
+
+  it('keeps the subject for a short follow-up, and sends no notification titles', async () => {
+    respond([]);
+    await buildWorkspaceContext({ userId: USER, realOnly: true, message: 'and last week?', recentQuestions: 'how are my sales\nand last week?' });
+    expect(personal().length).toBeGreaterThan(0);
+    expect(mockPool.query.mock.calls.some(([sql]) => /SELECT title.*FROM notifications/.test(String(sql)))).toBe(false);
   });
 });
 
@@ -62,7 +88,7 @@ describe('buildWorkspaceContext', () => {
 
   it('survives a failing query', async () => {
     mockPool.query.mockRejectedValue(new Error('relation does not exist'));
-    const ctx = await buildWorkspaceContext({ userId: USER, realOnly: false, message: 'coffee' });
+    const ctx = await buildWorkspaceContext({ userId: USER, realOnly: false, message: 'my coffee products' });
     expect(ctx.text).toContain('None listed yet.');
   });
 });

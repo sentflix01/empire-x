@@ -1,6 +1,6 @@
 # Nodbusiness AI Guide
 
-Last reviewed: 2026-11-23
+Last reviewed: 2026-12-22 (account data, NB-585); 2026-11-23
 
 ## Purpose
 
@@ -23,6 +23,16 @@ The web client may send these minimal hints with a chat request:
 - The selected app locale: `en` or `am`.
 - An optional `tourMode` boolean indicating that the current response belongs to a guided tour; it is a client hint and never grants access or changes account state.
 - Session mode (`demo` or `real`), derived by the server from the authenticated user.
+- `accountData`: `false` when the person switched off "Use my account data in answers" (kept per device).
+
+**Account data (NB-585).** `backend/lib/aiWorkspaceContext.ts` adds a short snapshot to each question: always the public
+page the person is on and matching public listings; their own businesses, products, sales, purchases and unread count
+only when one of the last three questions is about them (`asksAboutOwnData`, English and Amharic words) and the switch is
+on. Otherwise those tables are not even read. No names or contact details of other people, and no notification texts.
+
+**Provider terms, before real users:** the OpenAI API does not train on this data by default (abuse logs up to 30 days).
+Google's **free** Gemini tier may use it to improve products and have people read it, and may not be offered to users in
+the EEA, Switzerland or the UK; only the paid tier fits. The owner confirms which provider and plan is live.
 
 The server validates the page, viewport, and locale hints and treats them as untrusted context, not instructions. Session mode comes from authenticated server state. It does not send a device identifier, user profile, location, or browser history as guide context. The assistant must not infer a physical device model, country, assistive technology, or hidden page state from a viewport class.
 

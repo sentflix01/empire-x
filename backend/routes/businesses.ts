@@ -21,6 +21,7 @@ import { isAdminWithMfa } from '../lib/adminMfa';
 import {
   businessActivity, isFresh, deleteBusinessRecord, closingNotice, CLOSING_DAYS, DELETION_REASONS, type DeletionReason,
 } from '../lib/businessDeletion';
+import { businessHasEvidence } from '../lib/moderationRetention';
 
 // Admin overrides follow the admin two-factor rule, like requireAdmin (audit NB-574).
 const adminOverride = (req: Request) => isAdminWithMfa(req.user);
@@ -265,6 +266,10 @@ router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
         });
         return;
       }
+    }
+    if (await businessHasEvidence(client, req.params.id)) {
+      apiError.underReview(res);
+      return;
     }
     await client.query('BEGIN');
     await deleteBusinessRecord(client, req.params.id, existing.owner_id);

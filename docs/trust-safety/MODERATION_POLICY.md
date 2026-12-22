@@ -1,7 +1,7 @@
 # Nodbusiness — Moderation Policy
 
 > **Classification:** Confidential — Internal Use Only
-> **Last reviewed:** 2026-12-21 (rewritten from the code: audit NB-120, batch 29)
+> **Last reviewed:** 2026-12-22 (admin access to chats, NB-314); 2026-12-21 (rewritten from the code: audit NB-120, batch 29)
 >
 > **This is the one enforcement policy.** It says who decides what, which actions exist, and how fast we aim to act.
 > The rules members must follow are the published [Community Guidelines](COMMUNITY_STANDARDS.md). The step-by-step
@@ -163,3 +163,10 @@ they are aims and not promises.
 **Planned, not running:** image classification, matching known abuse images, a transparency report, moderator roles
 other than admin, response-time tracking. The ideas are in the operating manual and the
 [framework](TRUST_SAFETY_FRAMEWORK.md).
+
+## Opening a private chat
+
+An admin who is not in a chat can open it only while a message in it is reported, held, removed or under appeal. It is
+read-only, photos open for 60 seconds, and each opening is written to the audit log (`admin.override`). There is no
+way to open any other chat from the app; a request from the police goes to the owner and a lawyer first.
+`backend/services/adminChatAccess.ts` enforces this (NB-314).

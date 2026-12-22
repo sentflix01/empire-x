@@ -42,6 +42,7 @@ import { PRIVATE_STORAGE_UNAVAILABLE, storePrivateFile } from '../lib/privateFil
 import { validateFileBytes } from '../middleware/upload';
 import { isAdminWithMfa } from '../lib/adminMfa';
 import { searchMessages } from '../services/messageSearch';
+import { ADMIN_CHAT_REFUSED, adminMayReadChat } from '../services/adminChatAccess';
 
 const router = Router();
 const memPresence = new Map<string, { status: string; last_seen: string }>();
@@ -75,16 +76,14 @@ const fail = (res: Response, err: unknown, what: string) => {
   apiError.serverError(res, `Could not ${what}. Please try again.`);
 };
 
-/** The conversation when the caller is a member (or a site admin): otherwise answers 404/403 and returns null. */
+/** The conversation when the caller is a member (or an admin with a reason): otherwise answers 404/403 and returns null. */
 async function loadForMember(req: Request, res: Response, id: string): Promise<{ conv: ConversationRow; ids: string[]; role: 'admin' | 'member' | null } | null> {
   if (!UUID.test(id)) { apiError.notFound(res, 'Conversation not found'); return null; }
   const conv = await getConversation(id);
   if (!conv) { apiError.notFound(res, 'Conversation not found'); return null; }
   const role = await memberRole(conv, req.user!.id);
-  if (!role && !isAdmin(req)) { apiError.forbidden(res, 'You’re not in this conversation'); return null; }
   const ids = await participantIds(conv);
-  // A site admin opening a chat they are not in leaves an admin.override entry (NB-056).
-  if (!role) recordAdminOverride(req, ids);
+  if (!role && !(await adminMayReadChat(req, String(conv.id), ids))) { apiError.forbidden(res, isAdmin(req) ? ADMIN_CHAT_REFUSED : 'You’re not in this conversation'); return null; }
   return { conv, ids, role };
 }
 
@@ -708,7 +707,7 @@ router.get('/messages/:id/media', requireAuth, async (req: Request, res: Respons
     const { rows: [msg] } = await pool.query('SELECT id, conversation_id, type, content, removed_at FROM messages WHERE id=$1', [req.params.id]);
     const conv = msg ? await getConversation(String(msg.conversation_id)) : null;
     const role = conv ? await memberRole(conv, String(req.user!.id)) : null;
-    if (!msg || !conv || (!role && !isAdmin(req))) { apiError.notFound(res, 'Message not found'); return; }
+    if (!msg || !conv || (!role && !(await adminMayReadChat(req, String(conv.id), await participantIds(conv))))) { apiError.notFound(res, 'Message not found'); return; }
     // A message a moderator hid (removed_at, migrate100) is gone for members, as in
     // the rest of this file; a site admin still gets a 60-second link to review it.
     if (msg.removed_at && !isAdmin(req)) { apiError.notFound(res, 'Message not found'); return; }
@@ -1014,7 +1013,7 @@ async function forwardMessage(req: Request, res: Response) {
     // Only someone who can already read the source conversation may copy from it.
     // Answer 404 like a missing message so outsiders cannot probe message IDs.
     const srcConv = src ? await getConversation(String(src.conversation_id)) : null;
-    if (!src || !srcConv || (!(await memberRole(srcConv, me)) && !isAdmin(req))) { apiError.notFound(res, 'Message not found'); return; }
+    if (!src || !srcConv || !(await memberRole(srcConv, me))) { apiError.notFound(res, 'Message not found'); return; }
     const { target_conversation_id } = req.body as { target_conversation_id?: unknown };
     if (typeof target_conversation_id !== 'string') { apiError.validationError(res, 'target_conversation_id is required'); return; }
     const target = await loadForMember(req, res, target_conversation_id); if (!target) return;

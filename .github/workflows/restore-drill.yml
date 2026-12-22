@@ -70,8 +70,9 @@ jobs:
       MAX_BACKUP_AGE_HOURS: '48'
       R2_BUCKET: ${{ secrets.BACKUP_R2_BUCKET_NAME }}
       R2_ACCOUNT: ${{ secrets.BACKUP_R2_ACCOUNT_ID || secrets.R2_ACCOUNT_ID }}
-      AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_R2_ACCESS_KEY_ID || secrets.R2_ACCESS_KEY_ID }}
-      AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_R2_SECRET_ACCESS_KEY || secrets.R2_SECRET_ACCESS_KEY }}
+      # A read-only key when there is one (NB-346). Both halves switch together.
+      AWS_ACCESS_KEY_ID: ${{ (secrets.BACKUP_R2_READ_SECRET_ACCESS_KEY && secrets.BACKUP_R2_READ_ACCESS_KEY_ID) || secrets.BACKUP_R2_ACCESS_KEY_ID || secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ (secrets.BACKUP_R2_READ_ACCESS_KEY_ID && secrets.BACKUP_R2_READ_SECRET_ACCESS_KEY) || secrets.BACKUP_R2_SECRET_ACCESS_KEY || secrets.R2_SECRET_ACCESS_KEY }}
       AWS_DEFAULT_REGION: auto
       AWS_EC2_METADATA_DISABLED: 'true'
 

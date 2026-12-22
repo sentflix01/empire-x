@@ -4,7 +4,7 @@
 > (`frontend-next/views/ServiceAgreement.tsx`). That text is what users see; this
 > page carries the same facts with the detail the team and counsel need. Change
 > both together.
-> **Last updated:** 2026-12-22 (§4 business webhooks do not exist, §5 photos are not sent to the classifier; audit batch 32). 2026-12-21 (§9: a reported story is kept longer than 24 h, audit batch 29; §2, §9, §11: trip and job details, other people and children named in
+> **Last updated:** 2026-12-22 (§4 what the AI provider receives, NB-585; when admins can open a chat, NB-314); 2026-12-22 (§4 business webhooks do not exist, §5 photos are not sent to the classifier; audit batch 32). 2026-12-21 (§9: a reported story is kept longer than 24 h, audit batch 29; §2, §9, §11: trip and job details, other people and children named in
 > orders, newsletter sign-ups; audit batch 28). 2026-12-18 (§9 identity documents: deleted 30 days after the review
 > decision, audit NB-472, decision 2026-12-18). Rebuilt from the code on 2026-12-09
 > (audit NB-024, NB-025, NB-030, NB-031; decision 2026-12-09 "Legal texts and community
@@ -61,7 +61,8 @@ are ever added, they need opt-in consent first.
   (`business_integrations` is off, NB-003). ~~Earlier text said they were.~~ Change this
   line and the published policy before that is switched on.
 - **Our team (admins):** support, reports, verification requests, abuse investigations.
-  Admins read a message only when it is reported or must be investigated.
+  Admins read a message only when it is reported or must be investigated. The server enforces it: an admin can open a
+  chat only while a message in it is reported, held, removed or under appeal, only to read it, and each time is logged (NB-314).
 - **Authorities:** only when the law requires it.
 - **Service providers:** the table below.
 
@@ -84,7 +85,7 @@ setting or the signed data processing terms are not recorded in the repository.
 | Stripe (behind a feature flag) | USD plan payments | Payer details, card data (directly), amount | `STRIPE_*`, `backend/routes/subscriptions.ts` | US/EU |
 | Resend, or Google Gmail SMTP | Sign-in codes, receipts, order emails | Email address, message | `RESEND_API_KEY` or `SMTP_*`, `backend/index.ts` | US — owner to confirm which is live |
 | Google Sign-In | "Sign in with Google" | Google account ID, email, name | `GOOGLE_CLIENT_ID` | Global |
-| OpenAI, Google Gemini or Anthropic (one at a time) | AI assistant, AI-written descriptions | What the person types | `AI_PROVIDER` (code default `openai`), `backend/lib/ai.ts` | US — owner to confirm the live provider |
+| OpenAI, Google Gemini or Anthropic (one at a time) | AI assistant, AI-written descriptions | What the person types. In the assistant also the product or business page they are on and matching public listings and, **only when they ask about their own shop, orders or sales and have not switched it off**, a short summary of that data: product names, prices, stock, amounts, statuses and dates. No buyer or seller names or contact details (NB-585) | `AI_PROVIDER` (code default `openai`), `backend/lib/ai.ts` | US — owner to confirm the live provider |
 | Browser push services (Google, Apple, Mozilla) | Push notifications | Encrypted notification payload, push endpoint | `backend/lib/webPush.ts` | Global |
 | Telegram | Notifications, if the person connects it | Chat ID, notification text | `TELEGRAM_BOT_TOKEN`, `backend/routes/telegram.ts` | Global |
 | Sentry | Error monitoring (server and browser) | Error details, user ID; IP and cookies off (`sendDefaultPii: false`) | `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN` | Owner to confirm |

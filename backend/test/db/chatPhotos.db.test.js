@@ -123,12 +123,23 @@ describe('sending and reading a chat photo', () => {
     expect(file.headers['cache-control']).toBe('private, no-store');
   });
 
-  it('gives an admin outside the chat a 60-second link', async () => {
+  it('keeps an admin out of a chat with nothing reported (NB-314)', async () => {
+    expect((await api('get', `/conversations/${conv.id}/messages`, users.admin)).status).toBe(403);
+    expect((await api('get', `/messages/${message.id}/media`, users.admin)).status).toBe(404);
+  });
+
+  it('gives an admin a 60-second link once a message there is reported, read-only and logged', async () => {
+    await pool.query("INSERT INTO reports (reporter_id, target_type, target_id, reason) VALUES ($1, 'message', $2, 'spam')", [users.bob.id, message.id]);
     const res = await api('get', `/conversations/${conv.id}/messages`, users.admin);
     expect(res.status).toBe(200);
     const photo = res.body.find((m) => m.id === message.id);
     expect(ttlOf(photo.content)).toBeGreaterThan(50);
     expect(ttlOf(photo.content)).toBeLessThanOrEqual(60);
+    expect((await send(users.admin, conv.id, { content: 'hello' })).status).toBe(403);
+    expect((await api('post', `/messages/${message.id}/forward`, users.admin).send({ target_conversation_id: conv.id })).status).toBe(404);
+    await new Promise((r) => { setTimeout(r, 200); });
+    const { rows } = await pool.query("SELECT 1 FROM audit_logs WHERE actor_id = $1 AND action = 'admin.override'", [users.admin.id]);
+    expect(rows.length).toBeGreaterThan(0);
   });
 
   it('refreshes one photo link for members (1 hour) and admins (60 s), and nobody else', async () => {

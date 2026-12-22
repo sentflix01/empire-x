@@ -1,6 +1,6 @@
 # Nodbusiness — Monitoring
 
-> **Last updated:** 2026-12-22
+> **Last updated:** 2026-12-22 (alerts checked in Sentry, NB-350)
 > **Current monitoring stack:** cron-job.org + UptimeRobot + Sentry + Render Logs
 
 ---
@@ -285,6 +285,10 @@ only. Urgent child-safety reports use the same channels and claim rows
 This still depends on GitHub Actions running the schedule and on the backend answering; keep
 the external uptime monitor (UptimeRobot, section 2) as the check that does not.
 
+**Checked in Sentry on 2026-12-22 (read-only):** the rule "Send a notification for high priority issues" is on in both
+projects and last fired on 9 and 10 December; one uptime monitor checks the backend's `/health` every 5 minutes. There are
+no metric alerts, for example on the error rate; the free plan includes 20 metric monitors.
+
 ---
 
 ## Metrics Endpoint (Admin Only)
@@ -336,6 +340,9 @@ metric). No personal data: routes are patterns (`/profile/:id`), with no query, 
 Set these up before real users arrive:
 
 - [ ] UptimeRobot email alert configured ✅
+- [ ] A **second person or address** on both alerts (NB-350, owner step): with one inbox, one missed email means nobody knows.
+      UptimeRobot Free also sends to Google Chat, Discord or Pushover. Sentry's free plan has one user and email only,
+      so forward its emails to a second address.
 - [ ] Sentry alert rule: >10 new errors/hour
 - [ ] Telegram bot set up (`TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`) for deploy failure alerts
 - [ ] cron-job.org keep-alive job running ✅

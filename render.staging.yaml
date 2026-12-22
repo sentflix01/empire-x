@@ -17,6 +17,7 @@ services:
   - type: web
     name: nodbusiness-backend-staging
     runtime: docker
+    region: frankfurt           # cannot be changed after creation (NB-348)
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
     plan: free                  # sleeps after 15 minutes; do not add a keep-awake ping

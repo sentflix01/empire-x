@@ -182,6 +182,8 @@ async function prepareChat(req: Request, res: Response): Promise<PreparedChat | 
       message: messages[messages.length - 1].content,
       page,
       entityId,
+      recentQuestions: messages.filter((m) => m.role === 'user').slice(-3).map((m) => m.content).join('\n'),
+      accountData: context?.accountData !== false,
     }),
     WORKSPACE_TIMEOUT_MS,
   );

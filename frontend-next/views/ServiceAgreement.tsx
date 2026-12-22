@@ -172,7 +172,7 @@ function PrivacyContent() {
           <li><strong>Plan payments:</strong> Chapa (ETB) and Stripe (USD) receive the payer&rsquo;s details and the amount</li>
           <li><strong>Email:</strong> our email provider (Resend, or Google Gmail) sends sign-in codes, receipts and order emails</li>
           <li><strong>Sign-in:</strong> Google, if you choose &ldquo;Sign in with Google&rdquo;</li>
-          <li><strong>AI features:</strong> what you type into the AI assistant or AI writing tools goes to the AI provider we have switched on: OpenAI, Google Gemini or Anthropic</li>
+          <li><strong>AI features:</strong> what you type into the AI assistant or AI writing tools goes to the AI provider we have switched on: OpenAI, Google Gemini or Anthropic. If you ask the assistant about your own shop, orders or sales, a short summary of them is sent too, without other people&rsquo;s names or contact details. You can switch this off under the chat</li>
           <li><strong>Notifications:</strong> your browser&rsquo;s push service (for example Google, Apple or Mozilla) and Telegram, if you turn them on</li>
           <li><strong>Maps and videos:</strong> OpenStreetMap tile servers and YouTube see your IP address when you view a map or play a video</li>
           <li><strong>Barcode lookups:</strong> Open Food Facts receives the scanned barcode only</li>

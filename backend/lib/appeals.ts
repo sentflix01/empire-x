@@ -18,6 +18,7 @@
  */
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
+import { tokenKey } from './tokenKeys';
 import { v4 as uuidv4 } from 'uuid';
 import type { PoolClient } from 'pg';
 import pool from '../db/pool';
@@ -316,7 +317,7 @@ export async function verifyCode(email: string, code: string): Promise<{ token: 
   await clearValue(failureKey).catch(() => undefined);
   const token = jwt.sign(
     { sub: row.id, type: 'appeal', scope: 'appeals' },
-    process.env.JWT_SECRET as string,
+    tokenKey('appeal'),
     { expiresIn: APPEAL_TOKEN_TTL_SECONDS, audience: APPEAL_TOKEN_AUDIENCE, jwtid: uuidv4() },
   );
   return { token, expires_in: APPEAL_TOKEN_TTL_SECONDS };
@@ -325,7 +326,7 @@ export async function verifyCode(email: string, code: string): Promise<{ token: 
 /** The account id of a valid appeal token, or null for anything else (an access token included). */
 export function readAppealToken(token: string): string | null {
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET as string, { audience: APPEAL_TOKEN_AUDIENCE }) as jwt.JwtPayload;
+    const payload = jwt.verify(token, tokenKey('appeal'), { audience: APPEAL_TOKEN_AUDIENCE }) as jwt.JwtPayload;
     return payload.type === 'appeal' && payload.scope === 'appeals' && typeof payload.sub === 'string' ? payload.sub : null;
   } catch {
     return null;

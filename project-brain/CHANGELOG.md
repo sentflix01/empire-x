@@ -3,6 +3,21 @@
 The one changelog of the project since 2026-12-21, newest first. Releases have no version numbers: a release is a
 deployed commit (`GET /health` → `commit`). Older deploys: `docs/operations/CHANGE_LOG.md`.
 
+## 2026-12-22 — The last Medium findings: private chats, AI data, plan limits, safer deletion (audit Medium batch 33)
+
+- Changed: admins can open a chat they are not in only while a message in it is reported or under review, only to read
+  it, and each time is logged. They can no longer forward from or write in it (NB-314).
+- Changed: the AI assistant gets a person's own shop, orders and sales only when the question is about them, and a new
+  switch under the chat turns that off. The Privacy Policy now says what is sent (NB-585).
+- Changed: plan product limits are enforced (50 / 10,000 / unlimited). Existing products stay (NB-483).
+- Fixed: removing an unpaid business on day 10 deleted its products and any reported content as evidence. It now archives
+  products, keeps receipts, writes an audit entry and waits while something is reported (NB-309).
+- `migrate128`: 50 indexes on foreign keys, with a test that catches new ones without (NB-308).
+- Separate signing keys for short-lived tokens (NB-313). System Health and the start-up log say when keys are weak,
+  payments use test keys, or the database ignores the 10-second query limit (NB-313, NB-449, NB-311).
+- Owner steps written down: bucket lock and a read-only key for backups (NB-346), regions (NB-348), a second person on
+  alerts (NB-350).
+
 ## 2026-12-22 — Photo check ready but off; staging blueprint; solid colours (audit Medium batch 32)
 
 - Fixed: in dark mode the frames around QR codes, switch knobs and white buttons turned dark. Decorative gradients are now

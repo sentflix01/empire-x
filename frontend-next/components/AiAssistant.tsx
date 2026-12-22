@@ -12,6 +12,8 @@ import '@/lib/english/ai';
 import { useAuth } from "@/lib/AuthContext";
 import { usePathname } from "next/navigation";
 import { BRAND } from '@/lib/brandAssets';
+import { accountDataAllowed } from '@/lib/aiAccountData';
+import AiAccountDataSwitch from '@/components/AiAccountDataSwitch';
 
 interface AssistantSourceLink {
   label: string;
@@ -547,6 +549,7 @@ function AiAssistantWidget() {
         viewport: getViewportClass(),
         language: guideLanguage,
         tourMode: isTourRequest,
+        accountData: accountDataAllowed(),
       },
     };
     const tourMovedOn = () => isTourRequest && (!tourActiveRef.current || previousPathname.current !== requestPath);
@@ -864,6 +867,8 @@ function AiAssistantWidget() {
             )}
             <div ref={bottomRef} />
           </div>
+
+          {user && <AiAccountDataSwitch />}
 
           {/* Input */}
           <div className="shrink-0 px-3 py-3 border-t border-primary/30 bg-card/95 flex items-center gap-2">

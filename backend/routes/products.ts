@@ -29,6 +29,7 @@ import { checkoutReadiness, resolveProductBusiness, soleBusinessOf } from '../li
 import { uuidParams } from '../lib/uuidParams';
 import { isAdminWithMfa } from '../lib/adminMfa';
 import { recordAdminOverride } from '../lib/adminOverride';
+import { hasProductRoom } from '../lib/productAllowance';
 
 const router = Router();
 // Malformed IDs answer 404 instead of reaching Postgres (audit F-034).
@@ -269,7 +270,7 @@ async function requireSellingBusiness(
  * Quick scan mode: save the whole list in one transaction. Items are either
  * { product_id, add_stock } (one of mine) or a new product with title + price.
  */
-router.post('/scan-batch', requireAuth, async (req: Request, res: Response) => {
+router.post('/scan-batch', requireAuth, scanLimiter, async (req: Request, res: Response) => {
   const items = Array.isArray(req.body?.items) ? req.body.items as Array<Record<string, unknown>> : null;
   const businessId = typeof req.body?.business_id === 'string' ? req.body.business_id : null;
   if (!items || items.length === 0) { res.status(422).json({ error: 'items must be a non-empty list' }); return; }
@@ -285,7 +286,7 @@ router.post('/scan-batch', requireAuth, async (req: Request, res: Response) => {
     let sellingBusiness: string | null = businessId;
     if (items.some((it) => typeof it.product_id !== 'string')) {
       sellingBusiness = await requireSellingBusiness(res, sellerId, { business_id: businessId });
-      if (!sellingBusiness) return;
+      if (!sellingBusiness || !(await hasProductRoom(res, sellingBusiness, items.filter((it) => typeof it.product_id !== 'string').length))) return;
     }
     await client.query('BEGIN');
     const created: string[] = []; const updated: string[] = []; const seen = new Set<string>();
@@ -404,7 +405,7 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
     if (data.business_id == null && data.showroom_id == null) {
       data.business_id = await soleBusinessOf(req.user!.id);
     }
-    if (!(await requireSellingBusiness(res, req.user!.id, data))) return;
+    const seller = await requireSellingBusiness(res, req.user!.id, data); if (!seller || (data.status !== 'archived' && !(await hasProductRoom(res, seller)))) return;
     const product = await createRecord('products', { ...data, seller_id: req.user!.id }) as Record<string, unknown>;
     await invalidateCache('products:list').catch(()=>undefined);
     // Tells the seller straight away when buyers cannot pay for this product yet.
@@ -457,6 +458,10 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
         if (!rows.length && !isAdminWithMfa(req.user)) { res.status(403).json({ error: `You cannot attach a product to this ${key === 'business_id' ? 'business' : 'showroom'}` }); return; }
       }
     }
+    // Taking a product out of the archive, or moving it to another business, adds one there (NB-483).
+    const home = updates.business_id ?? existing.business_id;
+    const status = updates.status ?? existing.status;
+    if (home && status !== 'archived' && (existing.status === 'archived' || home !== existing.business_id) && !(await hasProductRoom(res, String(home)))) return;
     const updated = await updateRecord('products', req.params.id, updates);
     if (!updated) { res.status(404).json({ error: 'Product not found' }); return; }
     await invalidateCache('products:list').catch(()=>undefined);
@@ -546,6 +551,7 @@ router.post(
         res.status(400).json({ error: 'Maximum 1000 products per bulk import' });
         return;
       }
+      if (!(await hasProductRoom(res, businessId, products.length))) return;
 
       const client = await pool.connect();
       let created = 0;

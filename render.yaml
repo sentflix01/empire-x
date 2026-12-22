@@ -18,6 +18,7 @@ services:
   - type: web
     name: nodbusiness-backend
     runtime: docker
+    region: frankfurt   # Render's default is oregon; it cannot be changed later (NB-348)
     # Render builds using the Dockerfile inside the backend/ directory.
     # The Dockerfile compiles TypeScript → dist/ then runs node dist/index.js
     # which is the correct production start path (not tsx index.ts).
@@ -66,6 +67,9 @@ services:
 
       - key: JWT_SECRET
         generateValue: true   # Render generates a secure random value automatically
+      # First time on a running service: the CURRENT JWT_SECRET value (docs/operations/INCIDENT_RESPONSE.md). NB-313
+      - key: MFA_ENCRYPTION_KEY
+        sync: false
 
       - key: OTP_SALT
         generateValue: true   # Render generates a secure random value automatically

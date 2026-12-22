@@ -1,6 +1,6 @@
 # Nodbusiness — Deployment and Rollback
 
-> **Last updated:** 2026-12-22 (backup before migrations, NB-344; frontend after backend, NB-343); 2026-12-09
+> **Last updated:** 2026-12-22 (statement timeout, NB-311; region, NB-348); 2026-12-22 (backup before migrations, NB-344; frontend after backend, NB-343); 2026-12-09
 > **The single procedure** for deploying, rolling back and first-time setup
 > (audit NB-099, NB-159, NB-171). Other pages link here instead of copying it.
 > **Stack:** Render (backend, Docker) · Vercel (frontend) · Supabase Postgres + Storage · optional Upstash Redis · Cloudflare R2 (backups) · SMTP/Resend email
@@ -112,6 +112,21 @@ docs-only or empty commit does not even start CI.
 
 Full procedures: [MIGRATION_GUIDE.md](../infrastructure/MIGRATION_GUIDE.md).
 
+### Statement timeout
+
+The server asks for a 10-second limit per query. Supabase's transaction pooler (port 6543) ignores that request, and the
+default there is up to 2 minutes (NB-311). The server checks what it really gets at every start, logs a warning, and shows
+it in Admin → System Health (`statement_timeout`). If it does not say `10s`, run once in the Supabase SQL editor, with
+the role from `DATABASE_URL` (the part before the dot in the user name):
+
+```sql
+ALTER ROLE <app_role> SET statement_timeout = '10s';
+```
+
+Then restart the backend. **Do this only when the server has its own role.** If migrations and `pg_dump` use the same
+role (usually `postgres`), they would stop after 10 seconds too; use `'60s'` there and check the next backup. Undo:
+`ALTER ROLE <app_role> RESET statement_timeout;`
+
 ## 5. Rollback
 
 Roll back first, investigate second. (Procedure proposed in DECISIONS
@@ -182,7 +197,9 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"   # OTP
 npx web-push generate-vapid-keys                                           # VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY
 ```
 
-1. **Supabase** — new project (Frankfurt/EU region for the current stack).
+1. **Supabase** — new project. **Region: the same as the backend** (Render `frankfurt` → AWS `eu-central-1`); it cannot be changed
+   later. The reference database is in `eu-west-1` (Ireland), so every query travels between two countries (NB-348). Ask the
+   lawyer about storage in Ethiopia first (Art. 22 of Proclamation 1321/2024).
    Copy the **transaction pooler** URL (6543, for Render) and the **session
    pooler** URL (5432, for GitHub and migrations). Run the migrations with the
    session URL (§ 4). Storage → create buckets: `uploads` (public),
@@ -292,6 +309,7 @@ Everything else stays the same.
 | Domain and email | `*.vercel.app`, `*.onrender.com`; Gmail SMTP | Own domain on both; Resend (or similar) with a verified domain, SPF/DKIM/DMARC; update `FRONTEND_URL`, `NEXT_PUBLIC_APP_URL`, Google OAuth |
 | Staging | Optional second free stack for previews | A permanent staging stack on the same plans as production |
 | Secrets | Reference values | **All new secrets**: never reuse a reference-app key, password or `JWT_SECRET` |
-| Payments | Test keys | Live Stripe/Chapa keys and webhooks registered for the production host |
+| Payments | Test keys | Live Stripe/Chapa keys and webhooks registered for the production host; System Health must say `payments: live keys` (NB-449) |
+| Region | Render Frankfurt, Supabase Ireland (`eu-west-1`) | Both in the same region (NB-348) |
 | Monitoring | Free Sentry, UptimeRobot | Paging alerts to an on-call rota ([ON_CALL.md](ON_CALL.md)); SLOs measured |
 | Legal | Draft texts | Lawyer review of the legal and policy texts before launch |

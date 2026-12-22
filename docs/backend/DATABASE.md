@@ -3,7 +3,7 @@
 > Full ERD: `docs/architecture/ERD.md`
 > Migration files: `backend/db/migrate*.js`
 > Current migrations: `migrate.js`, then `migrate2.js` and up (list them with `ls backend/db/migrate*.js`; a few numbers were never used). `migrate-all.js` runs them in numeric order; `migrate-demo.js` prepares the demo database
-> Last updated: 2026-12-21
+> Last updated: 2026-12-22 (migrate128); 2026-12-21
 
 ---
 
@@ -153,6 +153,7 @@ psql $DATABASE_URL -c "\dt"  # list all tables
 | `migrate125.js` | New table `email_outbox` (to_email, subject, html, kind, status pending/sending/sent/failed, attempts, last_error, next_attempt_at, claimed_at, sent_at) with a partial index on due rows and one on `(status, created_at)`: order emails are stored, tried at once and retried by the `email-outbox` job (NB-086). The body is cleared once sent; sent rows are kept 7 days, failed rows 30. `kind` must match `^[a-z_]{1,40}$`, so it cannot carry personal data. Idempotent; rollback: `DROP TABLE IF EXISTS email_outbox` (the order routes then need the direct sends back). |
 | `migrate126.js` | Two indexes on `follows`, built CONCURRENTLY with `createIndexConcurrently`: `idx_follows_follower_recent (follower_id, created_at DESC)` and `idx_follows_followed_recent (followed_id, created_at DESC)`, for the bounded mutual-friends query (NB-482). Idempotent; rollback: `DROP INDEX CONCURRENTLY IF EXISTS` each (the query still works, only slower). |
 | `migrate127.js` | Stories can be reported and removed (NB-116): `stories.removed_at`, `removed_by`, `removal_reason`; `'story'` added to the `target_type` checks of `reports`, `evidence_holds` and `moderation_decisions` (added `NOT VALID`, then validated). Idempotent; rollback in the file header |
+| `migrate128.js` | Indexes for 50 foreign keys on tables that grow (NB-308), partial where the column can be empty. `test/db/foreignKeyIndexes.db.test.js` fails when a new foreign key has no index and is not on its list. |
 
 Mewacho and the other deferred areas are not mounted in the launch app. Their historical schemas and records are retained; see `docs/product/POST_LAUNCH_FEATURES.md` before considering data cleanup or a future rebuild.
 

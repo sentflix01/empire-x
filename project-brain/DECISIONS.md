@@ -3951,9 +3951,45 @@ items in the open list until confirmed.
   3. and 4. are additive.
 - **Owner steps:** run `migrate125` with the other pending migrations before the backend deploy.
 
-### 2026-12-22 — Photo check ready but off; staging blueprint; services instead of longer routes; solid colours; law numbers (audit Medium batch 32: NB-003, NB-030, NB-051, NB-074, NB-090, NB-093, NB-096, NB-318, NB-337)
+### 2026-12-22 — When admins may open a chat; what the AI sees; plan limits; deletion waits for moderation (audit Medium batch 33: NB-308, NB-309, NB-311, NB-313, NB-314, NB-346, NB-348, NB-350, NB-449, NB-483, NB-585)
 
 - **Status:** Proposed (owner to confirm)
+- **Context:** the last eleven Medium findings of the December audit. About 270 Low and 5 Info findings remain.
+- **Decision:**
+  1. **Private chats** (NB-314): an admin outside a chat may open it only while a message in it is reported, held, removed
+     or under appeal; read-only; logged. This is what the Privacy Policy already promised. A site admin can still delete a
+     message for everyone (moderation).
+  2. **AI assistant** (NB-585): own shop, orders, sales and unread count go to the AI provider only when one of the last
+     three questions is about them and the person has not switched it off. On by default, because the person asked for it.
+  3. **Product limits** (NB-483): 50 / 50 / 10,000 / unlimited, as on the plan page. Existing products over the limit stay
+     and can be edited; only adding is refused. Archived products do not count.
+  4. **Day-10 removal** (NB-309): waits while the website or a review is reported, held or under appeal. The same applies
+     to closing a business by request and to direct deletion. Products are archived.
+  5. **Indexes** (NB-308): `migrate128`. Staff columns and switched-off features stay without, listed in a test.
+  6. **Keys** (NB-313): short-lived tokens get their own key derived from `JWT_SECRET`. Sessions are not touched.
+  7. **Warnings, not refusals** (NB-313, NB-449, NB-311): a missing `MFA_ENCRYPTION_KEY`, a short `JWT_SECRET`, test payment
+     keys and a missing query limit are logged at start and shown in System Health. They do not stop a deploy.
+  8. **Test payment keys stay** until launch, as decided for 2026-10 to 2027-04 (NB-449).
+- **Owner steps:** the bucket lock and read-only drill key (`docs/operations/BACKUPS.md`), the query limit on the database
+  role (`docs/operations/DEPLOYMENT.md`), a second alert contact (`docs/operations/MONITORING.md`), and which AI provider and
+  plan is live. A lawyer reviews the changed privacy text and how long evidence is kept.
+- **Sources (checked 22 Dec 2026):** Supabase docs, "Timeouts" (default up to 2 minutes; set it on the role), and the
+  Supavisor source (`startup_options.ex`: `statement_timeout` in startup options is ignored); Cloudflare R2 docs on bucket
+  locks and API tokens; Render blueprint reference (`region`, default `oregon`, cannot be changed); Sentry and UptimeRobot
+  plan pages; OpenAI "Your data" (no training on API data by default); Gemini API terms (free tier may be used to improve
+  products and read by people; only paid in the EEA, Switzerland and the UK). Chats elsewhere: Airbnb says it may review
+  messages for safety; press reports say Discord staff read direct messages only for reports, with logged access; UK
+  NCSC: only those with a real need, with a record of access.
+- **Options rejected:** no admin access at all (reports could not be judged in context); a written reason per opening (the
+  report is the reason; can be added); AI switch off by default (the assistant's own suggestions, such as "Summarize my
+  sales", would fail); hiding products over the limit (punishes sellers for our missing check); refusing to start with test
+  keys (breaks the agreed test period); moving the database to Frankfurt now (the lawyer's answer on Art. 22 comes first).
+- **Paid options, not bought:** Sentry Team (more users, Slack), UptimeRobot Solo (Telegram), a paid AI plan.
+- **How to reverse:** 1 to 4, 6, 7: revert the commit; no data changes. 5: `DROP INDEX CONCURRENTLY idx_fk_…`.
+
+### 2026-12-22 — Photo check ready but off; staging blueprint; services instead of longer routes; solid colours; law numbers (audit Medium batch 32: NB-003, NB-030, NB-051, NB-074, NB-090, NB-093, NB-096, NB-318, NB-337)
+
+- **Status:** Accepted by the owner, 2026-12-22 (the photo check stays off until the owner turns it on)
 - **Context:** nine Medium findings of the December audit. Eleven more are open: NB-308, 309, 311, 313, 314, 346, 348, 350, 449, 483, 585.
 - **Decision:**
   1. **Business webhooks and API keys stay "coming soon"** (NB-003). Nothing is sold or switched on; a test keeps the plan

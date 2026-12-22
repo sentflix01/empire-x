@@ -2,7 +2,7 @@
 
 > **Classification:** Confidential — Legal Document
 > **Version:** 1.0
-> **Last Updated:** 2026-12-21 (governing law, disputes and transfers corrected: audit NB-124, NB-129) — 2026-12-09 (sub-processor list in §5.1 and security measures in §3.2 and Annex B corrected) — 2026-12-09: sub-processor list rebuilt from the code (NB-031); backup retention 14 days (NB-025) — 2026-12-20: backup rows corrected, no Supabase managed backups on the free plan (NB-319)
+> **Last Updated:** 2026-12-22 (§5.1 what the AI provider receives, NB-585); 2026-12-21 (governing law, disputes and transfers corrected: audit NB-124, NB-129) — 2026-12-09 (sub-processor list in §5.1 and security measures in §3.2 and Annex B corrected) — 2026-12-09: sub-processor list rebuilt from the code (NB-031); backup retention 14 days (NB-025) — 2026-12-20: backup rows corrected, no Supabase managed backups on the free plan (NB-319)
 
 ---
 
@@ -118,7 +118,7 @@ Processor maintains **records of processing activities** per GDPR Art. 30, avail
 | **Stripe** (feature-flagged) | Business plan payments (USD, cards) | US/EU | To confirm; PCI DSS handled by Stripe |
 | **Resend or Google Gmail SMTP** | Transactional email (whichever is configured) | US | To confirm which is live |
 | **Google Sign-In** | "Sign in with Google" | Global | Google terms |
-| **OpenAI, Google Gemini or Anthropic** (one at a time, `AI_PROVIDER`, code default `openai`) | AI assistant and AI-written descriptions | US | To confirm the live provider |
+| **OpenAI, Google Gemini or Anthropic** (one at a time, `AI_PROVIDER`, code default `openai`) | AI assistant (typed text; a short summary of the person's own shop, orders and sales when they ask about it) and AI-written descriptions | US | To confirm the live provider |
 | **Browser push services** | Web push notifications | Global | Encrypted payloads |
 | **Telegram** | Notifications for people who connect it | Global | Telegram terms |
 | **Sentry** | Error monitoring (no IP or cookies) | To confirm | To confirm |
