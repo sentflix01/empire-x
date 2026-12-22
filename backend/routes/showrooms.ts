@@ -16,11 +16,13 @@ import rateLimit from 'express-rate-limit';
 import { addSignup, hasNewsletterSection, listSignups, normaliseSignupEmail } from '../lib/newsletterSignups';
 import { uuidParams } from '../lib/uuidParams';
 import { checkShowroomInput, checkSpotlight, slugBase } from '../lib/showroomInput';
+import { isEnabled } from '../lib/featureFlags';
+import { deleteVersion, getVersion, listVersions, updateShowroomKeepingHistory } from '../lib/showroomHistory';
 
 const router = Router();
 
 // Malformed IDs answer 404 instead of reaching Postgres (audit F-034).
-uuidParams(router, ['id']);
+uuidParams(router, ['id', 'versionId']);
 const showroomListCache = cacheMiddleware('showrooms:list', 30, { varyByAuth: true });
 
 /** An owner's own sites are never cached, so a publish or delete shows at once on their profile. */
@@ -302,6 +304,53 @@ router.get('/:id', optionalAuth, async (req: Request, res: Response) => {
   } catch { res.status(500).json({ error: 'Failed to fetch showroom' }); }
 });
 
+// ── Website history: versions an Update replaced (Step 14, flag website_history) ──
+// Only the owner, not admins: moderation decides on the live site. There is no
+// restore route; Studio opens a version and the owner's Update publishes it.
+async function openHistory(req: Request, res: Response): Promise<boolean> {
+  res.set('Cache-Control', 'private, no-store');
+  const { rows: [site] } = await pool.query<{ owner_id: string; removed_at: Date | null }>('SELECT owner_id, removed_at FROM showrooms WHERE id=$1', [req.params.id]);
+  if (!site || site.owner_id !== req.user!.id || !await isEnabled('website_history', req.user!.id)) {
+    res.status(404).json({ error: 'Showroom not found' });
+    return false;
+  }
+  if (site.removed_at) { res.status(423).json(SITE_TAKEN_DOWN); return false; }
+  return true;
+}
+
+router.get('/:id/versions', requireAuth, async (req: Request, res: Response) => {
+  try {
+    if (await openHistory(req, res)) res.json({ versions: await listVersions(req.params.id) });
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'Failed to list website versions');
+    res.status(500).json({ error: 'Failed to fetch website history' });
+  }
+});
+
+router.get('/:id/versions/:versionId', requireAuth, async (req: Request, res: Response) => {
+  try {
+    if (!await openHistory(req, res)) return;
+    const version = await getVersion(req.params.id, req.params.versionId);
+    if (!version) { res.status(404).json({ error: 'version_not_found', message: 'This version is no longer kept.' }); return; }
+    res.json(version);
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'Failed to fetch website version');
+    res.status(500).json({ error: 'Failed to fetch website history' });
+  }
+});
+
+// The owner can remove words or photos from the history at once, not only from the live site.
+router.delete('/:id/versions/:versionId', requireAuth, async (req: Request, res: Response) => {
+  try {
+    if (!await openHistory(req, res)) return;
+    if (!await deleteVersion(req.params.id, req.params.versionId)) { res.status(404).json({ error: 'version_not_found', message: 'This version is no longer kept.' }); return; }
+    res.json({ success: true });
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'Failed to delete website version');
+    res.status(500).json({ error: 'Failed to delete this version' });
+  }
+});
+
 router.post('/', requireAuth, async (req: Request, res: Response) => {
   try {
     const checked = checkShowroomInput(req.body);
@@ -481,7 +530,9 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
       updates.expires_at = new Date(Date.now() + 24 * 60 * 60 * 1000);
     }
     if (!Object.keys(updates).length) { res.status(400).json({ error: 'No updatable showroom fields provided' }); return; }
-    const updated = await updateRecord('showrooms', req.params.id, updates);
+    const updated = await isEnabled('website_history', existing.owner_id)
+      ? await updateShowroomKeepingHistory(req.params.id, updates)
+      : await updateRecord('showrooms', req.params.id, updates);
     // First transition to published puts the site in followers' feeds.
     if (updated && existing.status !== 'published' && (updated as Record<string, unknown>).status === 'published') {
       void announceShowroomPublished(updated as unknown as PublishedShowroom);
