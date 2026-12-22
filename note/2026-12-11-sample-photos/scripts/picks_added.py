@@ -2,6 +2,8 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Airport Greet" / "Meet and greet" was "WO2Pfxc-24U", a dark sign: now a traveller walking with a suitcase (batch 92).
+  "Airport Greet": {"Meet and greet": "id:lT_uN_5atEw"},
   # "Mailing Service" / "Bulk mailing" was "Mz1IUOgOvKU", flyers in a letter slot: now many blank envelopes side by side (batch 91).
   "Mailing Service": {"Bulk mailing": "id:uGcDWKN91Fs"},
   # "Marketing Agency" / "Social media management" was "tLZhFRLj6nY", a laptop showing a known social site: now a phone on a tripod filming a product scene (batch 91).
@@ -42,7 +44,8 @@ A = {
   # "Pool Construction" / "Pumps and filters" was "vy_cVJCAVG0", pool water with no equipment: now two blue water pumps with pipes (batch 86).
   "Pool Construction": {"Pumps and filters": "id:2Z7K3Oxig98"},
   # "Nursing School" / "Caregiver course" was "2tUjMJyZkPU", a dark mask and stethoscope: now a caregiver's hands over an older person's hands (batch 86).
-  "Nursing School": {"Caregiver course": "id:9MTqeBaAOlU"},
+  # "Nursing School" / "Nursing diploma program" was "yFpnkorlodo", a graduation cap with nothing about nursing: now a nurse in uniform with a stethoscope (batch 92).
+  "Nursing School": {"Caregiver course": "id:9MTqeBaAOlU", "Nursing diploma program": "id:bNXOexRUDBQ"},
   # "Home Healthcare" / "Wound dressing at home" was "nGfxoclUgSI", a bag of supplies: now gloved hands dressing a leg (batch 86).
   "Home Healthcare": {"Wound dressing at home": "id:5TFzrNgl9bA"},
   # "Hospitality Training" / "Food and beverage service" was "7n367ZUiHL0", a table flower arrangement: now a waiter carrying a tray of drinks (batch 86).
@@ -136,7 +139,8 @@ A = {
   # "Teacher Training" / "Early childhood teaching" was the same photo as Kindergarten's "KG 1 to KG 3": now a training room with a whiteboard and yellow chairs (batch 42).
   # "Teacher Training" / "Classroom management workshop" was "PC91Jm1DlWA", empty chairs: now a teacher writing on a full chalkboard (batch 89).
   # "Teacher Training" / "Early childhood teaching" was "aihI4_1lTTg", empty adult chairs: now a kindergarten room with small tables and play houses (batch 90).
-  "Teacher Training": {"Early childhood teaching": "id:S76pM9zZrAE", "Classroom management workshop": "id:NGxk5h3fVYQ"},
+  # "Teacher Training" / "Classroom management workshop" was "NGxk5h3fVYQ", a maths board with no class: now a class of students at their desks, seen from behind (batch 92).
+  "Teacher Training": {"Early childhood teaching": "id:S76pM9zZrAE", "Classroom management workshop": "id:wjCYyd_KppE"},
   # "Canteen Service" / "Tea or coffee" was the same photo as Coffee Shop's "Black coffee": now a glass of tea on a saucer with sugar cubes (batch 41).
   "Canteen Service": {"Tea or coffee": "id:qTJqZFWyqoI"},
   # "Waterproofing" / "Leak inspection" was the same photo as Roofing Contractor's "Roof repair and leaks": now water damage at a ceiling corner (batch 41).
@@ -280,7 +284,8 @@ A = {
   # "Engineering" / "Building assessment" was a photo credited to the company account "GN Group": now two cracks running down a white rendered wall (batch 63).
   # "Engineering" / "Structural design" was "m9qMoh-scfE", a blurry drawing: now hands working on rolled building plans (batch 88).
   "Engineering": {"Site supervision": "id:MThcHX1xBAs", "Building assessment": "id:Ul2yzvjfSoI", "Structural design": "id:4UcHg1EFhl4"},
-  "Entrepreneurship": {"Mentoring session": "id:5QgIuuBxKwM"},
+  # "Entrepreneurship" / "Start your business workshop" was "ITF7fD0TSCY", rows of empty chairs: now people taking notes at a small workshop (batch 92).
+  "Entrepreneurship": {"Mentoring session": "id:5QgIuuBxKwM", "Start your business workshop": "id:WFItslWB89M"},
   "Ethiopian Restaurant": {"Shiro": "id:Fq-5Sd64p0Q"},
   # "Extension Services" / "Farm visit and advice" was the same photo as Farm Software's hero: now a farmer pointing across a hay field, seen from behind (batch 33).
   "Extension Services": {"Business plan for your farm": "id:KdeqA3aTnBY", "Training for farmer groups": "id:vWjwXHGd13Y", "Farm visit and advice": "id:NWrp3FK68yE"},
@@ -291,7 +296,8 @@ A = {
   "Fashion & Clothing Store": {"Netela scarf": "id:hnCM87XGihE"},
   # "Fertility Clinic" / "First consultation" was a photo credited to the studio account "Bermix Studio": now a doctor's hands typing at a desk beside a stethoscope (batch 61).
   "Fertility Clinic": {"Follow-up visit": "id:8WYkI3cEZm8", "First consultation": "id:FQQoUPVb_1c"},
-  "Fish Farm": {"Tilapia fillet": "id:nwSCt6ImBZQ"},
+  # "Fish Farm" / "Tilapia, whole" was "mMRi4rf92D4", live orange fish crowded together: now a fresh catch of whole tilapia (batch 92).
+  "Fish Farm": {"Tilapia fillet": "id:nwSCt6ImBZQ", "Tilapia, whole": "id:WkFEqQcynb4"},
   "Fish Market": {"Fish for gulash (1 kg)": "id:pLdx-3swj-g", "Nile perch fillet (1 kg)": "id:GIpcS2IXsdc"},
   # "Flower Export" / "Roses (50 cm stems)" was "8D30s5Cm8OI", one garden rose on a bush: now a stack of cut red roses (batch 87).
   "Flower Export": {"Bouquets for local buyers": "id:21XW-kI2GG8", "Roses (50 cm stems)": "id:U4k3cHqvab4"},
@@ -356,7 +362,8 @@ A = {
   "Pet Shop": {"Cat litter 5 L": "id:jsOntXL3T1A", "Dog food 10 kg": "id:xWKBOhVXBQ4", "Nail clipping": "id:phj49538YNY"},
   "Photo Tour": {"Market photo tour": "id:-ts92kxGCLk"},
   # "Physiotherapy" / "First assessment" was a photo credited to the brand account "Sincerely Media": now a therapist stretching a client's raised leg, face not shown (batch 59).
-  "Physiotherapy": {"Home visit": "id:YgY1ITp8PMM", "First assessment": "id:gavoj4Q_C_Q"},
+  # "Physiotherapy" / "First assessment" was "gavoj4Q_C_Q", a very dark photo: now hands checking a patient's wrist (batch 92).
+  "Physiotherapy": {"Home visit": "id:YgY1ITp8PMM", "First assessment": "id:qxERVufuu8Y"},
   "Pizza & Italian": {"Soft drink": "id:L9IrG3ccbjs"},
   # "Podiatry" / "Foot assessment" was the same photo as Reflexology's hero: now an anatomical model of a foot (batch 32).
   # "Podiatry" / "Nail care" was the same photo as Nail Studio's "Pedicure": now lotion being applied to a bare foot (batch 41).
@@ -369,7 +376,8 @@ A = {
   # "Printing & Design" / "Business cards" was the same photo as Printing & Branding's "Business cards": now two stacks of blank white cards (batch 44).
   # "Printing & Design" / "Business cards" was a photo credited to the company account "Mediamodifier" (a mockup maker): now a fanned stack of blank white cards with rounded corners (batch 54).
   "Printing & Design": {"Banner and roll-up": "id:0GywLiHMUTU", "Branded T-shirts": "id:0y3DOYVP2bs", "Business cards": "id:kZ6UYXwMMD8"},
-  "Public Health": {"Community health talk": "id:1tAtO-9HYNM"},
+  # "Public Health" / "Health worker training" was "S1v7hVUiCg0", a stethoscope and pills, with no training shown: now a group at a training session, seen from behind (batch 92).
+  "Public Health": {"Community health talk": "id:1tAtO-9HYNM", "Health worker training": "id:w1FwDvIreZU"},
   "Public Speaking": {"Presentation practice": "id:2vLe7yNQ-RA"},
   # "Real Estate Appraisal" / "Property valuation" was the same photo as Building Inspection's "Inspection before you buy": now house keys beside rows of model houses (batch 41).
   "Real Estate Appraisal": {"Machinery valuation": "id:SiA697XF2ds", "Property valuation": "id:IKI_Qboskl0"},
@@ -388,7 +396,8 @@ A = {
   # "Snacks Brand" / "Kolo (250 g)" was the same photo as Street Food Aggregator's "Kolo": now roasted barley grains on a wooden plate beside barley ears (batch 49).
   "Snacks Brand": {"Kolo (250 g)": "id:eHxElyImzLg", "Snack box (12 packs)": "id:GqQnkjpIt4I"},
   # "Spa & Wellness" / "Relaxation massage" was the same photo as Massage Therapy's hero: now hot stones placed on a back, no face (batch 31).
-  "Spa & Wellness": {"Couple package": "id:lyicBM-7zFA", "Relaxation massage": "id:SMwCQZWayj0"},
+  # "Spa & Wellness" / "Couple package" was "lyicBM-7zFA", a room with a single massage bed: now a treatment room with two massage beds (batch 92).
+  "Spa & Wellness": {"Couple package": "id:19ZWwQZDgMs", "Relaxation massage": "id:SMwCQZWayj0"},
   # "Speech Therapy" / "Therapy session" was the same photo as Educational Toys's hero: now wooden alphabet letters (batch 35).
   # "Speech Therapy" / "Speech assessment" was a blank notebook on a desk ("WDg7DlQmfhg"): now a hand filling in a form on a clipboard in a bright room (batch 80).
   "Speech Therapy": {"Parent guidance session": "id:EwmBLsCDIgo", "Therapy session": "id:azA1hLbjBBo", "Speech assessment": "id:_9Cdw2Q6ZiI"},
@@ -438,7 +447,8 @@ A = {
   # "Vocational Training" / "Electrical installation" was the same photo as Plumbing & Electrical's "Wiring and sockets": now an electrician fitting a wall box, seen from behind (batch 44).
   "Vocational Training": {"Electrical installation": "id:39Npb2siceI"},
   "Beauty Equipment": {"Facial steamer": "id:5RzO9Ne1Avo"},
-  "Water & Sanitation": {"Emergency septic emptying": "id:4BJKhAkikQI"},
+  # "Water & Sanitation" / "Borehole and pump service" was "4CNNH2KEjhc", pipes on an indoor wall: now a hand pump on a well (batch 92).
+  "Water & Sanitation": {"Emergency septic emptying": "id:4BJKhAkikQI", "Borehole and pump service": "id:woy8U7SnWCo"},
   # "Waxing Salon" / "Aftercare products you use in the salon" was the same photo as Skin Care's "Cleansers and creams you use in the salon": now an amber cream jar with a blank label on a wooden board (batch 46).
   "Waxing Salon": {"Gift set": "id:c7ep_zsHDk4", "Full leg wax": "id:uVr9DOk15hU", "Underarm wax": "id:k8lvbvqCc6w", "Aftercare products you use in the salon": "id:dYPo3uV-wNg"},
   # "Weight Loss" / "Meal planning session" was the same photo as Food Delivery's "Fasting lunch box": now fresh vegetables and herbs laid out on a grey table (batch 42).
