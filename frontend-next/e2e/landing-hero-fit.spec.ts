@@ -414,9 +414,10 @@ test('the floating guide and assistant buttons stay out of the hero and appear b
 });
 
 // The video slider (decision 2026-12-22): on a tall phone and on a laptop, the arrows step
-// through the four videos in order, each arrow is active only where there is a video in its
-// direction, the title follows, the phone plays that video's preview, and the title opens the
-// full video. On the phone a swipe does the same.
+// through the four videos in order (by keyboard, keeping focus at the end), each arrow is
+// active only where there is a video in its direction, the title follows, the phone plays that
+// video's preview, and the title opens the full video. On the phone a swipe does the same and
+// a page scroll that starts on the phone does not.
 for (const [label, profile, id] of [
   ['iPhone 14', PROFILES['iPhone 14'], 'hero'],
   ['Laptop 1366×768', PROFILES['Laptop 1366×768'], 'desk'],
@@ -438,11 +439,19 @@ for (const [label, profile, id] of [
     for (const [n, [title, preview]] of steps.entries()) {
       await expect(slider.getByRole('group')).toHaveAttribute('aria-label', `Video ${n + 1} of 4`);
       await expect(slider.getByRole('button', { name: title })).toBeVisible();
-      if (n === 0) await expect(prev).toBeDisabled(); else await expect(prev).toBeEnabled();
-      if (n === 3) await expect(next).toBeDisabled(); else await expect(next).toBeEnabled();
+      // aria-disabled, not disabled, so a focused arrow keeps focus at the ends.
+      await expect(prev).toHaveAttribute('aria-disabled', String(n === 0));
+      await expect(next).toHaveAttribute('aria-disabled', String(n === 3));
       await expect(slider.locator('video')).toHaveAttribute('poster', new RegExp(`/promo/hero-${preview}-`));
-      if (n < 3) await next.click();
+      // Step with the keyboard: focus stays on ▶, even once it becomes unavailable.
+      if (n < 3) {
+        await next.focus();
+        await page.keyboard.press('Enter');
+      }
     }
+    await expect(next).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(slider.getByRole('group')).toHaveAttribute('aria-label', 'Video 4 of 4');
     // No length is shown anywhere on the page.
     expect(await page.locator('main').innerText()).not.toMatch(/\d+\s*min\b/);
     if (id === 'hero') {
@@ -459,7 +468,10 @@ for (const [label, profile, id] of [
           Object.defineProperty(ev, 'changedTouches', { value: changed });
           el.dispatchEvent(ev);
         };
-        const touch = (x: number) => ({ identifier: 1, target: el, clientX: x, clientY: y });
+        const touch = (x: number, dy = 0) => ({ identifier: 1, target: el, clientX: x, clientY: y + dy });
+        // A diagonal scroll (more up than sideways) first: it must not change the video.
+        send('touchstart', [touch(x1)], [touch(x1)]);
+        send('touchend', [], [touch(x1 + 60, -150)]);
         send('touchstart', [touch(x1)], [touch(x1)]);
         send('touchend', [], [touch(x2)]);
       }, { x1: box.x + 40, x2: box.x + box.width - 40, y });
