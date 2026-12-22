@@ -3837,7 +3837,7 @@ items in the open list until confirmed.
   business tier" and "publishing requires an active subscription" (2026-10-16) for small websites.
 - **Follows from it:** Normal gave exactly this for ETB 100, so it can no longer be renewed. Time already paid for runs to
   its end.
-- **Proposed, one Free business per account:** otherwise one person could publish many websites without paying.
+- **One Free business per account:** Accepted (owner, 22 Dec 2026: "Keep one per account"). Otherwise one person could publish many websites without paying.
 - **Proposed, small websites are not deleted when a plan ends:** a website that fits Free moves there and stays online.
   Hiding and removal after 10 days now apply only to bigger ones, and their notices explain how to fit Free.
 - **Options rejected:** a fake endless paid period (it would count as money paid in upgrade prices); a check of the
