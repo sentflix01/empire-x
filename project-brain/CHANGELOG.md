@@ -121,6 +121,7 @@
 - Sample photos batch 89: ten misleading or unclear item photos replaced. The Studio accessibility test now waits for the section toolbar to finish fading in before it measures contrast.
 - Sample photos batch 90: nine misleading or unclear item photos replaced.
 - Sample photos batch 91: nine misleading or unclear item photos replaced.
+- Sample photos batch 92: nine misleading or unclear item photos replaced.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
