@@ -38,6 +38,7 @@ const EXPORT_TABLES: Array<[string, string]> = [
   ['verification_requests', 'user_id'],
   ['businesses', 'owner_id'],
   ['showrooms', 'owner_id'],
+  ['showroom_versions', 'owner_id'],
   ['products', 'seller_id'],
   ['coupons', 'seller_id'],
   ['profile_partnerships', 'profile_owner_id'],
@@ -71,6 +72,7 @@ const DELETE_TABLES: Array<[string, string]> = [
   ['live_locations', 'user_id'],
   ['messages', 'sender_id'],
   ['conversation_participants', 'user_id'],
+  ['showroom_versions', 'owner_id'],
   ['user_profiles', 'user_id'],
 ];
 
