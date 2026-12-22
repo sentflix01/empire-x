@@ -3778,7 +3778,24 @@ items in the open list until confirmed.
   normal feed card, one tab per endpoint. Proven domain, proof of authority and admin approval before publishing.
   Orders stay on the company's site. Price: base + endpoints + refresh time. A pilot with one company comes first.
 - **Found, needs the owner:** Premium lists "external API data sources", but only Studio's preview loads that data;
-  published sites and feed cards do not. Recommended: list it as "coming soon" until it is finished.
+  published sites and feed cards do not. Decided the same day: see the next entry.
 - **Options rejected:** live site in a frame; copying or scraping sites; browser calls to the company; push-only API;
   listing brands without their agreement. Reasons and sources: `docs/product/CONNECTED_BUSINESS_PLAN.md` §3 and §14.
 - **How to reverse:** nothing to undo in code; mark the plan as withdrawn.
+
+### 2026-12-22 — Premium's external API data is "coming soon" until visitors can see it
+
+- **Status:** Accepted (owner, 22 Dec 2026: "Mark it coming soon").
+- **Decision owner:** Project owner
+- **Context:** Premium listed "External API data sources" as included. An owner can connect and test a source in Studio,
+  but no published site or feed card loads the data. Plans may list only what works (DECISIONS 2026-12-09 App batch,
+  decision 6).
+- **Decision:** the feature moves to "Coming soon, not included yet" on Premium and Pro. Studio's panel says that
+  visitors do not see the data yet, and no longer tells owners to upgrade for it (that message also had an old price).
+  Connecting and testing still work as before for Premium and Pro; saved sources are kept. Prices do not change.
+- **Not decided:** whether to tell or compensate owners who chose Premium for this feature.
+- **How to reverse:** when published sites show the data, move the line back to `features` in
+  `backend/lib/subscriptionPlans.ts`, and remove `studio.source.comingSoon` and the Terms sentence.
+- **Consequences:** `backend/lib/subscriptionPlans.ts`, `ExternalDataSourcePanel.tsx`, `locales/en.json`,
+  `language/*.xlsx`, `docs/legal/TERMS_OF_SERVICE.md` §4.1; tests `businessSubscriptionPolicy.test.ts` and
+  `studioAmharic.test.tsx`. A lawyer should review the Terms before the production clone launches.

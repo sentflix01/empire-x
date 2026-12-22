@@ -198,7 +198,7 @@ export default function ExternalDataSourcePanel({
       if (!res.ok) {
         const json = await res.json().catch(() => ({}));
         setServerError(json.error === 'upgrade_required'
-          ? tx('studio.source.needsPro', 'External data sources need the Pro plan ($12/month). Upgrade under Business › Subscription.')
+          ? tx('studio.source.needsPro', 'External data sources are coming soon. Visitors cannot see this data yet, so there is no need to upgrade for it.')
           : json.error || `Request failed (${res.status})`);
         return;
       }
@@ -313,6 +313,8 @@ export default function ExternalDataSourcePanel({
 
       {/* Form body */}
       <div className="p-3 space-y-3">
+        {/* Published sites and feed cards do not load this data yet (DECISIONS 2026-12-22). */}
+        <p role="note" className="text-xs text-muted-foreground">{t('studio.source.comingSoon')}</p>
 
         {/* URL input */}
         <div>

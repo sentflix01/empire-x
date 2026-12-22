@@ -80,7 +80,7 @@ table must be corrected. Each subscription covers one Business profile.
 |------|---------------|---------------|------------|
 | **Draft (no plan)** | Free | Free | Build and save one draft site (1 showroom, 5 sections, 50 products, 5 GB). Publishing requires a paid plan; an unpublished draft is deleted after 3 days |
 | **Normal** | ETB 100 | $1 | Business website publishing, 1 showroom, up to 5 sections, up to 50 products, 5 GB storage |
-| **Premium** | ETB 500 | $5 | 3 showrooms, up to 25 sections, 10,000 products, 50 GB storage, inventory catalog, bookings and appointments, external API data sources, bulk CSV import, full analytics |
+| **Premium** | ETB 500 | $5 | 3 showrooms, up to 25 sections, 10,000 products, 50 GB storage, inventory catalog, bookings and appointments, bulk CSV import, full analytics. External API data sources are planned ("coming soon") and are **not** included in any plan yet |
 | **Pro** | ETB 1,000 | $10 | Unlimited sections, showrooms and products, 500 GB storage, everything in Premium, live GPS location tracking, priority support. Outbound webhooks, business API keys, custom domain and a white-label option are planned ("coming soon") and are **not** included in any plan yet |
 | **Enterprise** | Custom terms | Custom terms | Contact sales |
 

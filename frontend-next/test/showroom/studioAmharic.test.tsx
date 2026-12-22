@@ -33,4 +33,10 @@ describe('Studio language', () => {
 
     expect(container.textContent).not.toMatch(/studio\.\w/);
   });
+
+  // DECISIONS 2026-12-22: the data is not on published sites yet.
+  it('says that visitors do not see external data yet', () => {
+    render(<ExternalDataSourcePanel showroomId="s1" sectionKey="menu" sectionLabel="Menu" />);
+    expect(screen.getByRole('note')).toHaveTextContent('visitors do not see it yet');
+  });
 });

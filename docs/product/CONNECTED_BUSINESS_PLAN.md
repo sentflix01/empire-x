@@ -86,9 +86,10 @@ returns a list**, which its own developer can write from our documentation.
 | Enterprise plan | **Contact form only.** In code it is the `pro` tier, so nothing can tell an Enterprise business from Pro | `ENTERPRISE_PLAN` in `backend/lib/subscriptionPlans.ts` |
 | Business API keys and webhooks | **Off and unfinished** | flag `business_integrations` |
 
-> **Needs the owner:** Premium is sold today with "external API data sources"
-> ([Terms §4.1](../legal/TERMS_OF_SERVICE.md)), but from the code a visitor
-> never sees that data. Finish it (phase C0) or move it to "coming soon".
+> **Decided (owner, 22 Dec 2026):** Premium was sold with "external API data
+> sources", but a visitor never sees that data. It is now listed as "coming
+> soon, not included yet" ([Terms §4.1](../legal/TERMS_OF_SERVICE.md)) until
+> phase C0 finishes it.
 
 ## 4. The company's journey
 
@@ -270,7 +271,7 @@ run. Before launch, check its calls against the free limits of those services.
 
 | Phase | What | Size | Done when |
 |---|---|---|---|
-| **C0. Close today's gap** | IP pinning, size limit and check-record clean-up in the gateway. Then make external data appear on published sites, or stop listing it in Premium (owner) | M | A test proves a visitor sees the data, and rebinding is blocked |
+| **C0. Close today's gap** | IP pinning, size limit and check-record clean-up in the gateway. Then make external data appear on published sites and list it in Premium again | M | A test proves a visitor sees the data, and rebinding is blocked |
 | **C1. Pilot** | Tables, Enterprise switch per business, domain proof, connect, match, preview, review, refresh job, feed card, basic monitoring, documentation. Flag `connected_businesses`, off | L | One friendly company runs 2 endpoints for 30 days and the feed stays up when its API is switched off |
 | **C2. Self-service** | Alerts, results, connected business page, limits by agreement, admin health list | M | A new company goes live with the documentation alone |
 | **C3. Instant updates** | The company tells us about a change with a signed message (needs B0) | M | A price change shows within a minute |
@@ -291,7 +292,7 @@ cards and all setup remain.
 
 | # | Question | Recommendation |
 |---|---|---|
-| 1 | Finish Premium's external data, or list it as "coming soon"? | "Coming soon" now, then finish it in C0 |
+| 1 | Finish Premium's external data, or list it as "coming soon"? | **Answered 22 Dec 2026:** "coming soon" now, then finish it in C0 |
 | 2 | Is this Enterprise only? | Yes for the pilot; later perhaps one endpoint in Pro |
 | 3 | Prices, endpoint count and refresh times? | Agree by contract for the pilot, set a list price after it |
 | 4 | Where do customers order? | On the company's site until C4 |

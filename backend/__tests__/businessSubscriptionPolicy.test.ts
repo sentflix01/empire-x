@@ -145,7 +145,7 @@ describe('builder section subscription requirements', () => {
 
 // DECISIONS 2026-12-09 App batch, decision 6 (NB-003, NB-034, NB-112).
 describe('plan feature lists sell only what is built', () => {
-  const notBuilt = ['webhook', 'api key', 'custom domain', 'white-label'];
+  const notBuilt = ['webhook', 'api key', 'custom domain', 'white-label', 'external api'];
 
   it.each(Object.entries(PLANS))('%s lists no unbuilt feature as included', (_key, plan) => {
     const features = plan.features.map(f => f.toLowerCase());
@@ -155,6 +155,11 @@ describe('plan feature lists sell only what is built', () => {
   it('shows the unbuilt features on Pro as coming soon, in a separate list', () => {
     expect(getPublicPlan(PLANS.pro_monthly).comingSoon).toEqual([...COMING_SOON_FEATURES]);
     expect(getPublicPlan(PLANS.normal_monthly).comingSoon).toEqual([]);
+  });
+
+  // DECISIONS 2026-12-22: visitors do not see external data yet.
+  it('shows external API data on Premium as coming soon', () => {
+    expect(getPublicPlan(PLANS.premium_monthly).comingSoon).toEqual(['External API data sources']);
   });
 
   it('Pro includes everything in Premium, not "Everything in Pro"', () => {

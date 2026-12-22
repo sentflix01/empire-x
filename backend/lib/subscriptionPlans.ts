@@ -83,6 +83,13 @@ export interface PlanDefinition {
 }
 
 /**
+ * External API data: an owner can connect and test a source in Studio, but
+ * published sites and feed cards do not show the data yet, so it is not sold
+ * (DECISIONS 2026-12-22, "Premium's external API data is coming soon").
+ */
+const EXTERNAL_DATA_COMING_SOON = 'External API data sources';
+
+/**
  * Planned paid features that are not built. Kept out of every `features`
  * list. Webhooks and API keys have tables and owner endpoints, but nothing
  * sends a webhook or accepts a key; the endpoints that create them are off
@@ -90,6 +97,7 @@ export interface PlanDefinition {
  * white-label (hide "Powered by Nodbusiness") code exists.
  */
 export const COMING_SOON_FEATURES = [
+  EXTERNAL_DATA_COMING_SOON,
   'Webhook outbound events',
   'Business API keys',
   'Custom domain support',
@@ -190,10 +198,10 @@ export const PLANS = {
       '50GB storage',
       'Inventory catalog section',
       'Booking & appointments',
-      'External API data sources',
       'Bulk CSV import',
       'Full analytics dashboard',
     ],
+    comingSoon: [EXTERNAL_DATA_COMING_SOON],
   },
   pro_monthly: {
     tier: 'pro' as Tier,
