@@ -2,6 +2,14 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Immigration" / "Residence permit advice" was "r99-Kg4_MGU", black and white handwriting: now two passports with papers (batch 87).
+  "Immigration": {"Residence permit advice": "id:FjglQyWfkpQ"},
+  # "Gym & Fitness" / "Day pass" was "20jX9b35r_M", a dark black and white gym: now a bright gym with rows of dumbbells (batch 87).
+  "Gym & Fitness": {"Day pass": "id:CQfNt66ttZM"},
+  # "Religious School" / "Weekend classes" was "Egv0kznpDPc", a dark, empty classroom: now people reading together at a table, no faces (batch 87).
+  "Religious School": {"Weekend classes": "id:HQorO9JqAEE"},
+  # "Event Management" / "Party planning" was "CFB4YIkz_lY", very dark string lights: now a party table with balloons and sweets (batch 87).
+  "Event Management": {"Party planning": "id:hm3efUMoReg"},
   # "Car Wash" / "Full wash (inside and out)" was "rbXzG9aAxVA", a frosty surface that is hard to recognise: now a soapy hand washing a car wheel (batch 86).
   "Car Wash": {"Full wash (inside and out)": "id:psvYMFeJfD4"},
   # "Auto Body Repair" / "Dent and scratch repair" was "u-kbmiJ8z6g", very dark: now a dented and scratched car body (batch 86).
@@ -161,7 +169,8 @@ A = {
   "Event Equipment": {"Chairs and tables": "id:_Djr0iDc7ys", "Sound and lights": "id:LHR6tUw8N34"},
   # "Horticulture" / "Garden setup" was the same photo as Landscaping's hero: now hands digging a raised garden bed (batch 31).
   # "Horticulture" / "Seedlings tray" was the same photo as Fruit Orchard's "Seedlings": now young seedlings in a nursery tray (batch 40).
-  "Horticulture": {"Garden setup": "id:SI4hH-e76g8", "Seedlings tray": "id:E2LU2TGohZ4"},
+  # "Horticulture" / "Potted plants" was "qtzAXrSaQaE", a hedge with no pots: now rows of potted plants in a greenhouse (batch 87).
+  "Horticulture": {"Garden setup": "id:SI4hH-e76g8", "Seedlings tray": "id:E2LU2TGohZ4", "Potted plants": "id:FMeyLuiUdMw"},
   # "Taxi Service" / "Airport pick-up" was the same photo as Airport Greet's hero: now taxis at an airport terminal at night (batch 30).
   # "Taxi Service" / "Airport pick-up" was "S4aUC-535w4", a dark road seen from far away: now a yellow taxi sign on a car roof (batch 85).
   "Taxi Service": {"Airport pick-up": "id:Eux9o_XFEEg"},
@@ -170,7 +179,8 @@ A = {
   # "Special Needs" / "Parent support group" was the same photo as Addiction Treatment's hero: now a group sitting together, seen from behind (batch 30).
   "Special Needs": {"Parent support group": "id:WhvVTv4Hif8"},
   # "Mental Health" / "Family session" was the same photo as Addiction Treatment's hero: now hands of four generations (batch 30).
-  "Mental Health": {"Family session": "id:Cp8A9ankh18"},
+  # "Mental Health" / "First counselling session" was "X5BWooeO4Cw", a pale, almost empty room: now two chairs facing the room, ready for a talk (batch 87).
+  "Mental Health": {"Family session": "id:Cp8A9ankh18", "First counselling session": "id:sgD7KEe9Zs8"},
   "Agri Training": {"Vegetable growing": "id:q13Zq1Jufks"},
   "Agrochemical": {"Fungicide, 1 kg": "id:792-GkRUtes"},
   # "Auto Parts & Garage" / "Car battery 70Ah" was the same photo as its earlier photo, whose credit showed a review-site web address: now a clamp on the terminal of a plain car battery on grass (batch 47).
@@ -195,7 +205,8 @@ A = {
   # "Bottled Water" / "Office supply" was the same photo as Electronics & Appliances's "Delivery and installation": now rows of 20-litre water-cooler jugs (batch 39).
   "Bottled Water": {"Water 20 L": "id:dhn9yzJ9ZBw", "Office supply": "id:s07YyIaOkDU"},
   # "Call Center" / "After-hours answering" was "EH9f0TI5wco", an almost black photo: now a lit desk at night with a laptop and headphones (batch 83).
-  "Call Center": {"Outbound calls": "id:_aXa21cf7rY", "After-hours answering": "id:0YlLwC51hjo"},
+  # "Call Center" / "Customer service line" was "R_An1zMmGwg", a handset lying on wood: now a desk phone in an office (batch 87).
+  "Call Center": {"Outbound calls": "id:_aXa21cf7rY", "After-hours answering": "id:0YlLwC51hjo", "Customer service line": "id:Dkn8-zPIbwo"},
   # "Camera Rental" / "Camera body" was "v-s6EEMSzYc", an almost black photo: now a camera body on a white background (batch 83).
   # "Camera Rental" / "Camera body" was "siz7hRFRatE", a camera mostly in silhouette: now a camera seen from the side on white (batch 84).
   "Camera Rental": {"Video light kit": "id:S6OSYUlvJxo", "Wedding shoot kit": "id:8q_3BQW4RXo", "Camera body": "id:3QbOHeqZnE4"},
@@ -221,7 +232,8 @@ A = {
   "Dental Clinic": {"Filling": "id:1lbvRjeF2JE"},
   "Dermatology": {"Skin consultation": "id:0_I5KGJCu3Y", "Mole check": "id:PNdOpC-6q-I"},
   "Desert Camp": {"Camp bed": "id:QES7r23uXx4"},
-  "Eco-Lodge": {"Family tukul": "id:AGG0yz1YGgk"},
+  # "Eco-Lodge" / "Guided nature walk" was "Vm1h0cOL__E", dry land with nobody walking: now a group walking on a forest path, seen from behind (batch 87).
+  "Eco-Lodge": {"Family tukul": "id:AGG0yz1YGgk", "Guided nature walk": "id:uTEUQ2b5iI4"},
   # "Electronics & Appliances" / "Blender 1.5 L" was "909LGLSl5Yw", a bowl of salad: now a blender jug full of fruit and greens (batch 86).
   "Electronics & Appliances": {"43\" LED TV": "id:UZfddycAnDE", "Blender 1.5 L": "id:LbJ_jSAepKM", "Delivery and installation": "id:eqGB4f-WHWA", "Repair": "id:Q7kCGr3_11A", "Smartphone 128 GB": "id:J82GxqnwKSs"},
   # "Engineering" / "Building assessment" was a photo credited to the company account "GN Group": now two cracks running down a white rendered wall (batch 63).
@@ -239,7 +251,8 @@ A = {
   "Fertility Clinic": {"Follow-up visit": "id:8WYkI3cEZm8", "First consultation": "id:FQQoUPVb_1c"},
   "Fish Farm": {"Tilapia fillet": "id:nwSCt6ImBZQ"},
   "Fish Market": {"Fish for gulash (1 kg)": "id:pLdx-3swj-g", "Nile perch fillet (1 kg)": "id:GIpcS2IXsdc"},
-  "Flower Export": {"Bouquets for local buyers": "id:21XW-kI2GG8"},
+  # "Flower Export" / "Roses (50 cm stems)" was "8D30s5Cm8OI", one garden rose on a bush: now a stack of cut red roses (batch 87).
+  "Flower Export": {"Bouquets for local buyers": "id:21XW-kI2GG8", "Roses (50 cm stems)": "id:U4k3cHqvab4"},
   # "Food Delivery" / "Lunch box" was the same photo as Nutrition Coaching's hero: now a steel lunch box with rice, chicken and fruit (batch 31).
   "Food Delivery": {"Bottled water": "id:N-MqWXXZvNY", "Fasting lunch box": "id:sosOqjx31Go", "Lunch box": "id:FttWZx9-wCk"},
   "Food Truck": {"Soft drink": "id:ujenujDrMjc", "Veggie wrap": "id:7O9lUwmU5mA"},
@@ -306,7 +319,8 @@ A = {
   # "Podiatry" / "Nail care" was the same photo as Nail Studio's "Pedicure": now lotion being applied to a bare foot (batch 41).
   "Podiatry": {"Insoles fitting": "id:ET8QMvuQnAA", "Foot assessment": "id:_W94Eb1iNYc", "Nail care": "id:UOYv29Mn9aM"},
   # "Prefab Buildings" / "Prefab site office" was the same photo as Container Sales's "20-foot container": now a small prefab cabin on a stone terrace (batch 40).
-  "Prefab Buildings": {"Prefab house": "id:mA3KWYWiSZ4", "Prefab site office": "id:YzWHZVvs-ZY"},
+  # "Prefab Buildings" / "Delivery and assembly" was "ESZRBtkQ_f8", only a crane tower against the sky: now a crane setting a wall panel in place (batch 87).
+  "Prefab Buildings": {"Prefab house": "id:mA3KWYWiSZ4", "Prefab site office": "id:YzWHZVvs-ZY", "Delivery and assembly": "id:houQ0zDBVHQ"},
   # "Printing & Branding" / "Business cards" was a photo credited to the company account "Mediamodifier" (a mockup maker): now a small stack of blank business cards on a marble table (batch 54).
   "Printing & Branding": {"Branded T-shirts and caps": "id:2Tr2Wz_nHxk", "Business cards": "id:WX5jK0BT5JQ", "Roll-up banner": "id:0GywLiHMUTU"},
   # "Printing & Design" / "Business cards" was the same photo as Printing & Branding's "Business cards": now two stacks of blank white cards (batch 44).
@@ -325,7 +339,8 @@ A = {
   "School Supply": {"School uniforms": "id:v14PeWOLhyc"},
   "Skin Care": {"Gift set": "id:H5yiRXDUkto"},
   # "Sleep Clinic" / "Follow-up visit" was the same photo as four other clinics' "Follow-up visit": now a pulse sensor on a patient's finger (batch 37).
-  "Sleep Clinic": {"Follow-up visit": "id:U2EDiBqK0Es"},
+  # "Sleep Clinic" / "Sleep consultation" was "feKxV48FZVM", English letter tiles that need reading: now a person asleep on a white bed, face hidden (batch 87).
+  "Sleep Clinic": {"Follow-up visit": "id:U2EDiBqK0Es", "Sleep consultation": "id:CwIU33KGToc"},
   # "Snacks Brand" / "Kolo (250 g)" was the same photo as Street Food Aggregator's "Kolo": now roasted barley grains on a wooden plate beside barley ears (batch 49).
   "Snacks Brand": {"Kolo (250 g)": "id:eHxElyImzLg", "Snack box (12 packs)": "id:GqQnkjpIt4I"},
   # "Spa & Wellness" / "Relaxation massage" was the same photo as Massage Therapy's hero: now hot stones placed on a back, no face (batch 31).
@@ -389,6 +404,8 @@ A = {
 # H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.py, which is kept as the record of
 # the first pick. The photo record is in ../added_photos.json. Applied by add_items.py, merged by gen.py.
 H = {
+  # Was "T-WRLSsiZYE", a van with a readable number plate: now a passenger van on the road (batch 87).
+  "Airport Shuttle": "id:CuTNGnapPEk",
   # Was "crHhZlES310", a black-and-white parked box truck, still used by Lab Supplies: now a plain white trailer truck on the road (batch 79).
   "Refrigerated Transport": "id:ZhNYKwjRMh4",
   # Was "Q1zJtNdMEQY", an empty lounge: now a child on the floor with a wooden alphabet puzzle, no face shown (batch 79).

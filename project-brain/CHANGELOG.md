@@ -114,6 +114,7 @@
 - Sample photos batch 84: nine more unclear or misleading item photos replaced, including the batch 83 brow and camera photos.
 - Sample photos batch 85: nine more misleading or dark item photos replaced, and the Generator Supply "Generator service" photo corrected.
 - Sample photos batch 86: sixteen item photos that did not show the product or service replaced, after a new review of all item photos.
+- Sample photos batch 87: eleven unclear item photos and the Airport Shuttle hero (readable number plate) replaced.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
