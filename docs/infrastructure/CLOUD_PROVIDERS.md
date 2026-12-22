@@ -1,6 +1,6 @@
 # Nodbusiness — Cloud Providers
 
-> **Last updated:** 2026-12-05
+> **Last updated:** 2026-12-22
 > **Status:** Current — provider register for production; dashboards are the source of truth for live values.
 > **Stack decision:** ADR-016 — Render + Vercel (zero-cost dev stack)
 > **Monthly cost:** $0
@@ -48,11 +48,11 @@
 | **Framework** | Next.js 16 (SSR) |
 | **Repository** | `sentflix01/empire-x` → root dir `frontend-next/` |
 | **Production branch** | `main` |
-| **Deploy trigger** | GitHub push + Vercel CLI via GitHub Actions |
+| **Deploy trigger** | Production: Vercel CLI in GitHub Actions `deploy.yml` after CI (Git deployments of `main` are off in `frontend-next/vercel.json`). Previews: Vercel's Git connection, on every PR push |
 
 **Free tier limits:**
 - 100GB bandwidth/month
-- Unlimited deployments
+- 100 deployments a day, production and previews together
 - Preview URLs for every PR
 - No credit card required
 

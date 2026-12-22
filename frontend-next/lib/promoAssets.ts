@@ -30,11 +30,30 @@ const rendition = (name: string, width: number, height: number, version: string)
   return { width, height, mp4: `${base}.mp4`, poster: `${base}-poster.webp` };
 };
 
+/**
+ * The landing hero's product shot on phones and tablets (decision 2026-12-21, "Landing hero on
+ * phones: a phone with the real app peeks from the bottom"): a still of the real Business feed
+ * (Bole Fresh Market: cover, distance, rating, catalogue, prices, Order) from the "Get started"
+ * video v2 at 50.9 s, cropped to the app screen (576×1024 at 72,24). A still, so nothing moves and
+ * no video loads with the page. Re-take it if that video is re-recorded:
+ *   ffmpeg -ss 50.9 -i public/promo/start-720x1280-v2.mp4 -frames:v 1 -vf crop=576:1024:72:24 …
+ */
+export const HERO_SHOT = {
+  small: { src: '/promo/hero-shop-360x640-v1.webp', width: 360, height: 640 },
+  large: { src: '/promo/hero-shop-576x1024-v1.webp', width: 576, height: 1024 },
+} as const;
+
 export const PROMO = {
   /** 12 s, 8:3, wordless: the feed's "Build Your Mini Website" banner (loops). */
   banner: { small: rendition('banner', 640, 240, 'v2'), large: rendition('banner', 1280, 480, 'v2') },
   /** 59 s, 9:16, English subtitles: the phone on the landing hero (loops). */
   landing: { small: rendition('landing', 480, 854, 'v4'), large: rendition('landing', 720, 1280, 'v4') },
+  /**
+   * 15 s, 9:16, wordless: post, build, publish, sell. Plays in the landing hero on
+   * tall phones and tablets (decision 2026-12-21, "Landing hero on phones"), where
+   * the frame is only about 140–190 px wide, so it carries no subtitles (loops).
+   */
+  teaser: { small: rendition('teaser', 480, 854, 'v1'), large: rendition('teaser', 720, 1280, 'v1') },
   /**
    * 214 s (v3), 9:16, English titles and subtitles: "Get started", for anyone. A
    * new person signs up, scrolls the For You and Business feeds, likes,

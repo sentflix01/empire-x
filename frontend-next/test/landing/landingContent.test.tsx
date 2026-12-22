@@ -11,7 +11,7 @@ import React from 'react';
 
 vi.mock('@/components/landing/TryDemoButton', () => ({ default: ({ className, label }: { className?: string; label?: string }) => <button type="button" className={className}>{label}</button> }));
 vi.mock('@/components/landing/LandingControls', () => ({ LandingPreferences: () => <div data-testid="prefs" /> }));
-vi.mock('@/components/promo/PromoVideo', () => ({ default: () => <div data-testid="landing-loop" /> }));
+vi.mock('@/components/promo/PromoVideo', () => ({ default: ({ clip }: { clip: { small: { poster: string } } }) => <div data-testid="landing-loop" data-poster={clip.small.poster} /> }));
 
 import i18n from '@/lib/i18n';
 import LandingContent from '@/components/landing/LandingContent';
@@ -75,12 +75,33 @@ describe('LandingContent', () => {
 
   it('offers the three audience videos without loading any', () => {
     render(<LandingContent templateCount={20} />);
-    // One copy in the desktop hero, one in the section under it for phones and tablets, and the
-    // Get started video once more as a link under the phone hero's buttons (above the fold).
-    expect(screen.getAllByRole('button', { name: /Watch how it works/ })).toHaveLength(3);
+    // One copy in the desktop hero, one in the section under it for phones and tablets, the
+    // Get started video once more as a small link under the phone hero's buttons (short phones),
+    // and on the phone with the real app (phones and tablets at least 600 px tall).
+    expect(screen.getAllByRole('button', { name: /Watch how it works/ })).toHaveLength(4);
     expect(screen.getAllByRole('button', { name: /For business owners/ })).toHaveLength(2);
     expect(screen.getAllByRole('button', { name: /For customers/ })).toHaveLength(2);
     expect(screen.queryByTestId('promo-guide-video')).toBeNull();
+  });
+
+  it('shows a phone with the real app under the actions on phones and tablets at least 600 px tall', () => {
+    render(<LandingContent templateCount={20} />);
+    const hero = screen.getByTestId('landing-hero');
+    const shot = within(hero).getByTestId('hero-shot');
+    // Hidden by default and on desktop; shown below lg on screens at least 600 px tall.
+    expect(shot).toHaveClass('hidden', 'max-lg:[@media(min-height:600px)]:block', 'lg:hidden');
+    const guest = within(hero).getByRole('link', { name: /explore as a guest/ });
+    expect(guest.compareDocumentPosition(shot) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // A still of the real app, decorative and lazy (never fetched where it is hidden); no video.
+    const img = shot.querySelector('img')!;
+    expect(img).toHaveAttribute('src', '/promo/hero-shop-360x640-v1.webp');
+    expect(img).toHaveAttribute('alt', '');
+    expect(img).toHaveAttribute('loading', 'lazy');
+    expect(within(shot).queryByTestId('landing-loop')).toBeNull();
+    expect(within(shot).getByRole('button', { name: /Watch how it works/ })).toBeInTheDocument();
+    // The small Watch link steps aside where the phone shows, so there is one Watch cue, not two.
+    const small = within(hero).getAllByRole('button', { name: /Watch how it works/ }).find((el) => !shot.contains(el) && !el.closest('[data-testid="hero-media"]'))!;
+    expect(small).toHaveClass('max-lg:[@media(min-height:600px)]:hidden');
   });
 
   it('offers the feature clips in a More features section, without loading any', () => {

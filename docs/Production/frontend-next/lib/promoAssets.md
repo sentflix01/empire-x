@@ -38,6 +38,15 @@ template (name, prices, Add dish, own photos, opening hours, contact, publish),
 about 4 min 43 s. The `owner-v2` files stay; to go back, point `builder` at
 `v2` again.
 
+`HERO_SHOT` (21 Dec 2026, DECISIONS "Landing hero on phones: a phone with the
+real app peeks from the bottom") names the landing hero's still for phones and
+tablets: the real Business feed (Bole Fresh Market) from `start-v2` at 50.9 s,
+cropped to the app screen, as `hero-shop-360x640-v1.webp` (26 KB) and
+`hero-shop-576x1024-v1.webp` (43 KB). The comment in the source gives the
+ffmpeg command to re-take it if that video is re-recorded. `PROMO.teaser`
+(a 15 s wordless loop, `scripts/promo/scenes/teaser.html`) was tried in the
+hero on the same day and replaced by the still; its files stay, unused.
+
 On 22 Dec 2026 the `guide` slot moved to `start-v3` (DECISIONS 2026-12-22,
 "Get started v3"): the like-and-comment scene is replaced by a post's "…"
 switch between the personal and business view (with the arrows that open it

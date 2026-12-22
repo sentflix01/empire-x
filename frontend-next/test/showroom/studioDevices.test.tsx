@@ -44,7 +44,10 @@ function setWidth(width: number) {
   });
 }
 
-beforeEach(() => { localStorage.clear(); });
+beforeEach(() => {
+  localStorage.clear();
+  localStorage.setItem('nb_studio_form_hidden', '0'); // these tests use the form; it starts hidden (Step 13)
+});
 
 describe('Studio layouts', () => {
   it('on a phone: Publish in the top bar, Sections slide over the preview', () => {

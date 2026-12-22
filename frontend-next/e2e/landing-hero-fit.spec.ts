@@ -13,7 +13,9 @@ import { test, expect, devices, type Browser, type Page } from '@playwright/test
  *      /register; the theme toggle keeps the dark hero and changes only the
  *      "Start free" buttons; the language button switches the page language;
  *   6. the logo is left-aligned with the headline and grows with the screen; the
- *      lead shows on every portrait phone;
+ *      lead shows on every portrait phone; phones and tablets at least 600 px tall
+ *      show a phone with the real app under the buttons, rising from the hero's
+ *      bottom edge, with its "Watch how it works" button on screen (2026-12-21);
  *   7. the globe turns slowly (720° over a minute), rests, and turns again; the
  *      logo has no play/pause button; with reduced motion it never turns;
  *   8. axe (WCAG 2.2 AA) finds no contrast, name or target-size problems in the
@@ -81,6 +83,11 @@ async function measure(page: Page) {
       tryDemo: [...hero.querySelectorAll('button')].find((b) => /try demo/i.test(b.textContent ?? '') || /ዲሞ/.test(b.textContent ?? '')) ?? null,
       guest: hero.querySelector('[data-page-guide="landing-guest"]'),
       media: hero.querySelector('[data-testid="hero-media"]'),
+      // The phone with the real app runs past the hero's bottom edge on purpose (the hero clips it),
+      // so its frame is checked on its own below; its Watch button must be fully on screen.
+      shot: hero.querySelector('[data-testid="hero-shot"] > div'),
+      shotWatch: hero.querySelector('[data-testid="hero-shot"] button'),
+      smallWatch: [...hero.querySelectorAll('button')].find((b) => /Watch how it works/.test(b.textContent ?? '') && !b.closest('[data-testid="hero-shot"]') && !b.closest('[data-testid="hero-media"]')) ?? null,
     };
     const items = Object.fromEntries(Object.entries(named).map(([k, el]) => [k, box(el)]));
     const clipped = [...hero.querySelectorAll('h1, h1 + p, a, button')]
@@ -155,8 +162,18 @@ function assertFits(f: Facts, where: string) {
   expect(f.items.logo!.width, `${where}: logo width`).toBeLessThanOrEqual(256.5);
   if (f.vw >= 1024) expect(f.items.media, `${where}: phone video in the hero on desktop`).not.toBeNull();
   else expect(f.items.media, `${where}: phone video below the hero on phones and tablets`).toBeNull();
+  // Phones and tablets at least 600 px tall: the content at the top and a phone with the real app
+  // under "Or explore as a guest", its Watch button on screen; the small Watch link steps aside
+  // (decision 2026-12-21). Shorter screens and desktop have no phone.
+  if (f.vw < 1024 && f.vh >= 600) {
+    expect(f.items.shot, `${where}: phone with the real app on tall phones and tablets`).not.toBeNull();
+    expect(f.items.shot!.top, `${where}: phone under the guest link`).toBeGreaterThanOrEqual(f.items.guest!.bottom);
+    expect(f.hero.bottom - f.items.shot!.top, `${where}: enough of the phone shows`).toBeGreaterThanOrEqual(90);
+    expect(f.items.shotWatch, `${where}: Watch button on the phone`).not.toBeNull();
+    expect(f.items.smallWatch, `${where}: no second, small Watch link`).toBeNull();
+  } else expect(f.items.shot, `${where}: no phone on short screens or desktop`).toBeNull();
   for (const [key, b] of Object.entries(f.items)) {
-    if (!b) continue;
+    if (!b || key === 'shot') continue;
     expect(b.top, `${where}: ${key} top inside hero`).toBeGreaterThanOrEqual(f.hero.top - 1);
     expect(b.bottom, `${where}: ${key} bottom inside hero`).toBeLessThanOrEqual(f.hero.bottom + 1);
     expect(b.left, `${where}: ${key} left on screen`).toBeGreaterThanOrEqual(-1);

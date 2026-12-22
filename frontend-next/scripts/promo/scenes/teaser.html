@@ -1,0 +1,31 @@
+<!doctype html>
+<!--
+  Hero teaser, about 15 s, 9:16 (720 x 1280), wordless: plays in the phone frame
+  inside the landing hero on tall phones and tablets (decision 2026-12-21,
+  "Landing hero on phones: content at the top, a short teaser video below").
+  The landing loop's story cut to four beats (post, build, publish, sell),
+  with no subtitles, no step tab, no title cards and no callouts, so it reads
+  at about 140 px wide. Tapping the frame opens the full "Get started" video.
+  Shots are in shots.js. Rendered by render.mjs.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts.css">
+<script src="../copy.js"></script>
+<script src="common.js"></script>
+<script src="engine.js"></script>
+<script src="shots.js"></script>
+</head>
+<body>
+<svg id="svg" width="360" height="640" viewBox="0 0 360 640" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+const S = window.SHOTS;
+// No title: no step tab. No `land`: no subtitle band. k speeds each shot up.
+const quiet = (shot, k) => Object.assign(shot, { k, title: undefined, land: undefined, captions: [] });
+window.ENGINE.run([
+  quiet(S.life(), 2.25), quiet(S.fill(), 4.9), quiet(S.publish(), 1.67), quiet(S.buyers(), 2.5),
+], { titleCards: false, callouts: false, captions: 'landing' });
+</script>
+</body>
+</html>

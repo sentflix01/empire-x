@@ -87,6 +87,12 @@ const SCENES = {
     version: 'v4', css: [360, 640], scale: 2, fps: 30, poster: 18.6,
     renditions: [{ w: 720, h: 1280, budget: 2000 * KB }, { w: 480, h: 854, budget: 1100 * KB }],
   },
+  // Wordless, about 15 s; plays in the landing hero on tall phones and tablets
+  // (decision 2026-12-21). Small budgets: it is the first video a phone visitor loads.
+  teaser: {
+    version: 'v1', css: [360, 640], scale: 2, fps: 30, poster: 10.0,
+    renditions: [{ w: 720, h: 1280, budget: 600 * KB }, { w: 480, h: 854, budget: 350 * KB }],
+  },
   // Wordless; plays small behind the feed banner's own text.
   banner: {
     version: 'v2', css: [640, 240], scale: 2, fps: 30, poster: 6.5,
