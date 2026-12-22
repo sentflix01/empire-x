@@ -122,6 +122,7 @@
 - Sample photos batch 90: nine misleading or unclear item photos replaced.
 - Sample photos batch 91: nine misleading or unclear item photos replaced.
 - Sample photos batch 92: nine misleading or unclear item photos replaced.
+- Security (2026-12-22): `es-toolkit` (used only by `recharts`) updated from 1.49.0 to 1.54.0 in `frontend-next/package-lock.json`, for GHSA-mc5p-3gj7-h877 (high). The affected `template` function is not used by `recharts` or our code.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
