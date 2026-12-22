@@ -3785,6 +3785,15 @@ items in the open list until confirmed.
   until 10 newer versions replace them, so the owner can delete any version at once, for good, after a question.
 - **Studio (part 2):** More → "Website history" lists the versions by date with a preview, side by side on computers and
   tablets, one after the other on phones. Restore is one Undo step and shows the usual "Not live yet" line.
+- **Edge cases (part 3):** a version above the business's plan, or with photos that do not load, says so and can still be
+  restored: Update refuses what the plan does not cover, and the page leaves out missing photos as it always has. A version
+  that breaks a rule made later opens whole, and Update names the field. Deleting the website, the business or the account
+  deletes the history.
+- **Open question for the owner, older than this step:** photo files uploaded for a website are never deleted from storage,
+  neither when an Update or a deleted version stops using them nor when the account is deleted; and account deletion only
+  archives the website, so its words (contact details included) stay in the database. Recommended before launch: on account
+  deletion, erase the archived website's content and delete its photo files, keeping any that an order or a moderation case
+  needs. Not changed here, because deletion cannot be undone and `lib/accountData.ts` is being reworked on another branch.
 - **Options rejected:** keeping every version (no storage limit on the free plan); a restore that publishes at once
   (skips the plan, sample photo and "Before you publish" checks); keeping draft saves (Studio's Undo covers them).
 - **How to reverse:** turn the flag off (kept versions stay), or drop `showroom_versions`.

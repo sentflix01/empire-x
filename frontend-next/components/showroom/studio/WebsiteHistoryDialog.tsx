@@ -9,11 +9,11 @@
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, History, Loader2, RotateCcw, Trash2 } from 'lucide-react';
+import { ArrowLeft, History, ImageOff, Info, Loader2, RotateCcw, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api/client';
 import { tx } from '@/lib/tx';
-import { siteFontFamilyName, type SiteCopy } from '@/lib/websiteHistory';
+import { planShort, siteFontFamilyName, type SiteCopy } from '@/lib/websiteHistory';
 import BuilderPreview from '@/components/showroom/BuilderPreview';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import { Button } from '@/components/ui/button';
@@ -27,6 +27,8 @@ interface Props {
   phone: boolean;
   previewMode: PreviewMode;
   businessId: string | null;
+  /** Demo websites need no plan. */
+  demo: boolean;
   /** "Update" or "Publish": the button that puts a restored version live. */
   publishWord: string;
   /** Reads a stored version the way Studio reads the live website. */
@@ -39,7 +41,7 @@ interface Props {
 
 const when = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
-export default function WebsiteHistoryDialog({ showroomId, phone, previewMode, businessId, publishWord, toCopy, onRestore, onClose, returnFocus }: Props) {
+export default function WebsiteHistoryDialog({ showroomId, phone, previewMode, businessId, demo, publishWord, toCopy, onRestore, onClose, returnFocus }: Props) {
   const { t } = useTranslation();
   const base = `/api/showrooms/${showroomId}/versions`;
   const [versions, setVersions] = useState<VersionRow[] | null>(null);
@@ -54,6 +56,27 @@ export default function WebsiteHistoryDialog({ showroomId, phone, previewMode, b
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const toCopyRef = useRef(toCopy);
   toCopyRef.current = toCopy;
+
+  // The business's plan now, so a version above it says so before the owner restores it.
+  // Not known (still loading, or the check failed): nothing is said, and Update checks as always.
+  const [plan, setPlan] = useState<{ tier?: string | null; current_period_end?: string | null } | null>(null);
+  useEffect(() => {
+    if (!businessId || demo) return;
+    let live = true;
+    apiFetch(`/api/subscriptions/my?business_id=${encodeURIComponent(businessId)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((p) => { if (live && p) setPlan(p); })
+      .catch(() => { /* Update checks the plan */ });
+    return () => { live = false; };
+  }, [businessId, demo]);
+
+  // Photos of the open version that no longer load. The page leaves them out, as it does for visitors.
+  const [missing, setMissing] = useState<{ id: string; srcs: string[] }>({ id: '', srcs: [] });
+  const onPhotoError = (e: React.SyntheticEvent) => {
+    if (!openId || !(e.target instanceof HTMLImageElement)) return;
+    const src = e.target.currentSrc || e.target.src;
+    setMissing((m) => (m.id !== openId ? { id: openId, srcs: [src] } : m.srcs.includes(src) ? m : { id: openId, srcs: [...m.srcs, src] }));
+  };
 
   const loadList = useCallback(async () => {
     setListFailed(false);
@@ -116,6 +139,8 @@ export default function WebsiteHistoryDialog({ showroomId, phone, previewMode, b
 
   const opened = versions?.find((v) => v.id === openId) ?? null;
   const site = opened && copy?.id === opened.id ? copy.site : null;
+  const needsPlan = site && plan ? planShort(site.activeSections, plan) : null;
+  const photosGone = site && missing.id === openId ? missing.srcs.length : 0;
   const showList = !phone || !opened;
   const back = () => { setOpenId(null); window.setTimeout(() => headingRef.current?.focus(), 0); };
 
@@ -159,6 +184,7 @@ export default function WebsiteHistoryDialog({ showroomId, phone, previewMode, b
   const preview = opened && (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <div role="region" tabIndex={0} aria-busy={!site && !openFailed} aria-label={t('studio.history.previewOf', { date: when(opened.replaced_at) })}
+        onErrorCapture={onPhotoError}
         className="min-h-0 flex-1 overflow-auto bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary">
         {site ? (
           <BuilderPreview formData={site.formData} activeSections={site.activeSections} mode={phone ? 'mobile' : previewMode} compact={phone}
@@ -173,6 +199,11 @@ export default function WebsiteHistoryDialog({ showroomId, phone, previewMode, b
             <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />{t('studio.history.opening')}
           </p>
         )}
+      </div>
+      {/* Always here, so a screen reader hears a note that arrives later. */}
+      <div role="status" className={needsPlan || photosGone ? 'shrink-0 space-y-1.5 border-t border-warning/30 bg-warning-subtle px-3 py-2 text-sm text-warning-subtle-foreground' : 'sr-only'}>
+        {needsPlan && <p className="flex gap-2"><Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />{needsPlan === 'Normal' ? t('studio.history.needsAnyPlan') : t('studio.history.needsPlan', { plan: needsPlan })}</p>}
+        {photosGone > 0 && <p className="flex gap-2"><ImageOff className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />{t('studio.history.photosGone', { count: photosGone })}</p>}
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-3 border-t border-border p-3">
         <p id="website-history-note" className="min-w-48 flex-1 text-sm text-muted-foreground">{t('studio.history.restoreNote', { button: publishWord })}</p>

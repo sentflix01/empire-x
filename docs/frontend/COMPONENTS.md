@@ -258,6 +258,8 @@ darkens them behind white text with `fillForWhiteText` (`lib/contrast.ts`).
 `WebsiteHistoryDialog.tsx` (flag `website_history`, Step 14) opens from Studio's More menu for a saved website: the kept
 versions, a view-only `BuilderPreview` of the chosen one, Restore and Delete. It never changes the live site: Restore hands
 the version to `ShowroomCreate`, read by `lib/websiteHistory.ts` as the live site is, as one Undo step.
+A note above Restore says when the business's plan does not cover the version (`planShort`), and how many of its photos did
+not load. Neither stops Restore; Update checks the plan.
 
 ### Studio: editing from the Live preview
 With the flag `studio_preview_editing` (DECISIONS 2026-12-17), `ShowroomCreate`

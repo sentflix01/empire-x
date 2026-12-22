@@ -1266,10 +1266,7 @@ function ShowroomCreate({
   const [historyOpen, setHistoryOpen] = useState(false);
   const moreRef = useRef<HTMLButtonElement | null>(null);
   const restored = useRef(false);
-  const readHistoryVersion = (version: Record<string, unknown>) => readVersion(version, {
-    formData: getDefaultFormData(templateName, categoryParam, sampleParam, sampleOptionsRef.current),
-    activeSections: getDefaultSections(templateName, categoryParam, sampleParam, sampleOptionsRef.current),
-  });
+  const readHistoryVersion = (version: Record<string, unknown>) => readVersion(version, getDefaultFormData(templateName, categoryParam, sampleParam, sampleOptionsRef.current));
   const restoreVersion = (copy: SiteCopy) => {
     pushUndo();
     setFormData(copy.formData);
@@ -1605,6 +1602,7 @@ function ShowroomCreate({
           phone={isPhone}
           previewMode={previewMode}
           businessId={selectedBusinessId || null}
+          demo={Boolean(user?.is_demo)}
           publishWord={editingStatus === 'published' ? t('studio.update') : t('studio.publish')}
           toCopy={readHistoryVersion}
           onRestore={restoreVersion}

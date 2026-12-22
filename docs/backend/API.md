@@ -1133,7 +1133,7 @@ unpublishes it, the version it replaces is kept: the last 10 per site. An update
 update and draft edits keep nothing.
 - **List:** `{ versions: [{ id, title, replaced_at }] }`, newest first. `replaced_at` is when that version stopped being live.
 - **One version:** `{ id, replaced_at, title, description, category, template, sections, theme_color, cover_image, logo_url }`.
-  `sections` is a JSON string without section types retired since. A version no longer kept: `404 { error: 'version_not_found', message }`.
+  `sections` is a JSON string without section types retired since, otherwise as it was; `PUT` checks it against today's rules. A version no longer kept: `404 { error: 'version_not_found', message }`.
 - The site's owner only: `404` for everyone else, admins included, and when the flag is off. `401` signed out; `423 site_taken_down`
   while the site is taken down. Answers are never cached.
 - **Delete one:** `DELETE /api/showrooms/:id/versions/:versionId` → `{ success: true }`, for good; `404 version_not_found` when it is gone. Same access rules.

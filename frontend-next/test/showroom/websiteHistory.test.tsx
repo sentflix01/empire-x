@@ -28,12 +28,12 @@ vi.mock('@/components/showroom/BuilderForm', () => ({
   ),
 }));
 vi.mock('@/components/showroom/BuilderPreview', () => ({
-  default: ({ formData, activeSections }: { formData: Record<string, string>; activeSections: string[] }) => <div data-testid="preview">{`${formData.subtitle} [${activeSections.join(',')}]`}</div>,
+  default: ({ formData, activeSections }: { formData: Record<string, string>; activeSections: string[] }) => <div data-testid="preview">{`${formData.subtitle} [${activeSections.join(',')}]`}<img alt="shop" src="https://cdn.example/gone.jpg" /></div>,
 }));
 
 import ShowroomCreate from '@/views/ShowroomCreate';
 import { clearFeatureFlagCache } from '@/lib/useFeatureFlag';
-import { readVersion } from '@/lib/websiteHistory';
+import { planShort, readVersion } from '@/lib/websiteHistory';
 
 const row = (words: string, extra: object[] = []) => ({
   title: 'Selam', category: 'Food', sections: JSON.stringify([{ type: 'hero', title: 'Selam', subtitle: words }, ...extra]),
@@ -43,6 +43,8 @@ const V2 = { id: 'v2', replaced_at: '2026-12-20T10:00:00.000Z', ...row('Second w
 const V1 = { id: 'v1', replaced_at: '2026-12-10T10:00:00.000Z', ...row('First words', [{ type: 'about', aboutTitle: 'Our story' }]) };
 
 let kept: Array<typeof V1>;
+let plan: { tier: string; current_period_end: string | null };
+const NEXT_YEAR = new Date(Date.now() + 300 * 86_400_000).toISOString();
 let site: Record<string, unknown>;
 const fail = new Set<string>();
 const ok = (body: unknown) => ({ ok: true, status: 200, json: async () => body });
@@ -59,8 +61,10 @@ beforeEach(() => {
   fail.clear();
   kept = [V2, V1];
   site = live;
+  plan = { tier: 'pro', current_period_end: NEXT_YEAR };
   http.get.mockResolvedValue({ data: { enabled_for_user: true } });
   apiFetch.mockImplementation(async (url: string, init?: RequestInit) => {
+    if (url.startsWith('/api/subscriptions/my')) return fail.has('GET plan') ? no(500) : ok(plan);
     const m = /\/versions(?:\/(\w+))?$/.exec(url);
     if (!m) return ok(url.endsWith('/external-sources') ? [] : site);
     if (fail.has(`${init?.method ?? 'GET'} ${m[1] ?? 'list'}`)) return no(500);
@@ -189,6 +193,30 @@ describe('website history', () => {
     expect(screen.getByTestId('preview').textContent).toBe('First words [hero,about]');
   });
 
+  it('says when the business\'s plan no longer covers a version, and still lets it be restored', async () => {
+    plan = { tier: 'freemium', current_period_end: null };
+    const dialog = await openHistory();
+    expect(within(dialog).getByText(/no active plan/)).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Restore this version' })).toBeEnabled();
+  });
+
+  it('says nothing about the plan when it is covered or not known', async () => {
+    fail.add('GET plan');
+    const dialog = await openHistory();
+    expect(within(dialog).queryByText(/needs the|no active plan/)).toBeNull();
+  });
+
+  it('counts the photos that no longer exist, for the version on screen only', async () => {
+    const dialog = await openHistory();
+    expect(within(dialog).queryByText(/could not be loaded/)).toBeNull();
+    fireEvent.error(within(dialog).getByAltText('shop'));
+    fireEvent.error(within(dialog).getByAltText('shop'));
+    expect(within(dialog).getByText(/^1 photo in this version could not be loaded/)).toBeInTheDocument();
+    fireEvent.click(within(dialog).getAllByRole('button', { name: /^Live until/ })[1]);
+    await settle();
+    expect(within(dialog).queryByText(/could not be loaded/)).toBeNull();
+  });
+
   it('is not offered for a new website', async () => {
     setSearchParams({ template: 'bakery', category: 'Food & Beverage' });
     await openMenu();
@@ -203,12 +231,22 @@ describe('website history', () => {
 });
 
 describe('reading a version', () => {
-  const defaults = { formData: { subtitle: 'Template words', aboutTitle: 'About Us' }, activeSections: ['hero'] };
+  const defaults = { subtitle: 'Template words', aboutTitle: 'About Us' };
   it('keeps the version\'s id and date out of the website, and fills gaps from the template', () => {
     const { formData, activeSections } = readVersion(V2, defaults);
     expect(formData).toMatchObject({ title: 'Selam', subtitle: 'Second words', aboutTitle: 'About Us' });
     expect(formData).not.toHaveProperty('id');
     expect(formData).not.toHaveProperty('replaced_at');
     expect(activeSections).toEqual(['hero']);
+  });
+  it('never puts the template\'s sections in a version that has none', () => {
+    expect(readVersion({ ...V2, sections: '[]' }, defaults).activeSections).toEqual([]);
+  });
+  it('says which plan is missing, and counts a lapsed plan as none', () => {
+    const six = ['hero', 'about', 'gallery', 'faq', 'contact', 'hours'];
+    expect(planShort(six, { tier: 'premium', current_period_end: NEXT_YEAR })).toBeNull();
+    expect(planShort(six, { tier: 'normal', current_period_end: NEXT_YEAR })).toBe('Premium');
+    expect(planShort(['hero'], { tier: 'pro', current_period_end: '2026-01-01T00:00:00Z' })).toBe('Normal');
+    expect(planShort(['hero'], { tier: 'freemium', current_period_end: null })).toBe('Normal');
   });
 });

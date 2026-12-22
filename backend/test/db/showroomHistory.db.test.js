@@ -9,7 +9,8 @@ const request = require('supertest');
 const express = require('express');
 const cookieParser = require('cookie-parser');
 const { pool, createUser, createPublicBusiness, accessToken, deleteUser, tag } = require('./helpers');
-const { anonymizeAccount } = require('../../lib/accountData');
+const { anonymizeAccount, exportAccountData } = require('../../lib/accountData');
+const { deleteBusinessRecord } = require('../../lib/businessDeletion');
 const { KEPT_VERSIONS } = require('../../lib/showroomHistory');
 
 const app = express();
@@ -167,6 +168,50 @@ it('drops section types that were retired since', async () => {
     [id, owner.id, 'Old', 'Food', JSON.stringify([{ type: 'testimonials' }, { type: 'about' }])]);
   const v = (await list(owner, id)).body.versions[0].id;
   expect(JSON.parse((await open(owner, id, v)).body.sections)).toEqual([{ type: 'about' }]);
+});
+
+it('a version that breaks a rule made later still opens whole; Update then names the problem', async () => {
+  const id = await site('one');
+  const long = JSON.stringify([{ type: 'about', title: 'About us', content: 'x'.repeat(6000) }]);
+  await pool.query('INSERT INTO showroom_versions (showroom_id, owner_id, title, category, sections) VALUES ($1,$2,$3,$4,$5)', [id, owner.id, 'Old', 'Food', long]);
+  const v = (await list(owner, id)).body.versions[0].id;
+  const { body } = await open(owner, id, v);
+  expect(body.sections).toBe(long);
+  const refused = await put(owner, id, { status: 'published', sections: body.sections });
+  expect(refused.status).toBe(400);
+  expect(refused.body.field).toBe('sections[0].content');
+});
+
+it('a version above the plan the business has now is refused on Update, and the live site stays', async () => {
+  const id = await site('one');
+  const pro = JSON.stringify([{ type: 'live_location_tracking' }]);
+  await pool.query("UPDATE business_subscriptions SET tier='normal' WHERE business_id=$1", [bizId]);
+  const before = await kept(id);
+  const refused = await put(owner, id, { status: 'published', sections: pro });
+  expect(refused.status).toBe(402);
+  expect(refused.body).toMatchObject({ error: 'subscription_required', requiredTier: 'pro' });
+  expect((await pool.query('SELECT sections, status FROM showrooms WHERE id=$1', [id])).rows[0]).toMatchObject({ status: 'published' });
+  expect(await kept(id)).toEqual(before);
+});
+
+it('is in the account export', async () => {
+  const id = await site('one');
+  await put(owner, id, { sections: text('two') });
+  const data = await exportAccountData(owner.id);
+  expect(data.showroom_versions.some((v) => v.showroom_id === id && v.sections === text('one'))).toBe(true);
+});
+
+it('goes with the business', async () => {
+  const seller = await createUser();
+  const { businessId } = await createPublicBusiness(seller.id);
+  await confirmTopics(seller, businessId);
+  const { rows: [s] } = await pool.query(`INSERT INTO showrooms (owner_id, business_id, title, category, sections, status) VALUES ($1,$2,'B','Food',$3,'published') RETURNING id`, [seller.id, businessId, text('one')]);
+  await put(seller, s.id, { sections: text('two') });
+  expect(await kept(s.id)).toEqual(['one']);
+  const client = await pool.connect();
+  try { await client.query('BEGIN'); await deleteBusinessRecord(client, businessId, seller.id); await client.query('COMMIT'); } finally { client.release(); }
+  expect(await kept(s.id)).toEqual([]);
+  await deleteUser(seller.id);
 });
 
 it('goes with the website, and with the account', async () => {

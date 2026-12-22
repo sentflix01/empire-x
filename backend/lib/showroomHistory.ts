@@ -11,7 +11,8 @@
  */
 import pool from '../db/pool';
 import { sanitizeColumn } from '../utils/crud';
-import { cleanSections } from './showroomInput';
+
+const { RETIRED_SECTIONS } = require('./builderSectionRequirements') as { RETIRED_SECTIONS: ReadonlySet<string> };
 
 export const KEPT_VERSIONS = 10;
 
@@ -76,10 +77,16 @@ export async function deleteVersion(showroomId: string, versionId: string): Prom
   return Boolean(rowCount);
 }
 
-/** Sections as the builder accepts them today: retired types are gone, unreadable ones become an empty list. */
+/**
+ * The version's sections without types retired since. Nothing else is checked
+ * here: a version that breaks a rule made later still opens whole, and Update
+ * then says what to change (lib/showroomInput.ts).
+ */
 function currentSections(sections: string | null): unknown[] {
-  const cleaned = cleanSections(sections ?? '[]');
-  return cleaned.ok ? JSON.parse(cleaned.sections) as unknown[] : [];
+  let list: unknown;
+  try { list = JSON.parse(sections ?? '[]'); } catch { return []; }
+  if (!Array.isArray(list)) return [];
+  return list.filter((s) => !(s && typeof s === 'object' && RETIRED_SECTIONS.has(String((s as Record<string, unknown>).type ?? (s as Record<string, unknown>).key))));
 }
 
 /** The kept versions of a site, newest first, without their content. */
