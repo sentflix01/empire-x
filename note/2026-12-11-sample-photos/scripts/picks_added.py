@@ -2,12 +2,18 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Security Services" / "Event security" was "-GNBSNKDI-M", stacked metal barriers: now a security guard watching over a crowd (batch 90).
+  # "Security Services" / "Guards for homes and offices" was "QklHfvmgbB4", a front door with nobody there: now a security guard at an office entrance (batch 90).
+  "Security Services": {"Event security": "id:YQ9aFeawqeo", "Guards for homes and offices": "id:8FxJi5wuwKc"},
   # "Landscaping" / "Lawn and garden care" was "ch_j5gH6INY", a dim yard with a shed: now someone tending a garden (batch 89).
-  "Landscaping": {"Lawn and garden care": "id:JCZ2pE-Szpw"},
+  # "Landscaping" / "Lawn and garden care" was "JCZ2pE-Szpw", someone tending vegetable beds, with no lawn: now a lawn mower on the grass of a flower garden (batch 90).
+  "Landscaping": {"Lawn and garden care": "id:ZmcOLTGdMbQ"},
   # "Feed Mill" / "Dairy concentrate" was "5QKpf4eOiF8", a dark texture that is hard to recognise: now dairy cows feeding in a barn (batch 89).
-  "Feed Mill": {"Dairy concentrate": "id:g9yMPXrlZDk"},
+  # "Feed Mill" / "Dairy concentrate" was "g9yMPXrlZDk", cows eating fresh grass, not concentrate: now cattle eating ground feed from a trough (batch 90).
+  "Feed Mill": {"Dairy concentrate": "id:EMvo_ofE6jQ"},
   # "Web Development" / "Online shop" was "koOdUvfGr4c", code on a screen: now someone paying by card on a laptop (batch 89).
-  "Web Development": {"Online shop": "id:Q59HmzK38eQ"},
+  # "Web Development" / "Business website" was "xrVDYZRGdw4", code on a screen: now colourful sketches of web pages (batch 90).
+  "Web Development": {"Online shop": "id:Q59HmzK38eQ", "Business website": "id:D-_zRKxP9Rw"},
   # "Online Learning" / "Recorded course" was "ax3lbQfdXP0", a screen with an English slogan: now headphones beside a laptop (batch 88).
   "Online Learning": {"Recorded course": "id:FnR2U1lXsBQ"},
   # "Immigration" / "Residence permit advice" was "r99-Kg4_MGU", black and white handwriting: now two passports with papers (batch 87).
@@ -83,7 +89,8 @@ A = {
   # "Adult Literacy" / "Everyday numbers" was a photo credited to the company account "Mediamodifier" (a mockup maker): now hands stacking coins into small piles on a table (batch 55).
   "Adult Literacy": {"Everyday numbers": "id:jpqyfK7GB4w"},
   # "Glass & Aluminum" / "Shower screens" was a photo credited to the company account "Point3D Commercial Imaging Ltd.": now a frameless glass shower screen in a tiled bathroom (batch 54).
-  "Glass & Aluminum": {"Shower screens": "id:Vqv7zw9rBB4"},
+  # "Glass & Aluminum" / "Broken glass replacement" was "eit0yNwi_AE", a blurry workbench: now a cracked pane in a wooden frame (batch 90).
+  "Glass & Aluminum": {"Shower screens": "id:Vqv7zw9rBB4", "Broken glass replacement": "id:Uu5K-7gDBds"},
   # "Agri Supplies" / "Hand sprayer, 16 L" was the same photo as Agrochemical's "Insecticide, 1 L": now a farmer seen from a distance spraying a green rice field with an orange backpack sprayer (batch 53).
   "Agri Supplies": {"Hand sprayer, 16 L": "id:MtZESTeSbvI"},
   # "Translation" / "Certified translation" was the same photo as Immigration's "Document translation": now a hand on a stamped document while another writes, with the text out of focus (batch 51).
@@ -117,7 +124,8 @@ A = {
   "Cooking Classes": {"Private class": "id:-ZByQCXMucQ"},
   # "Teacher Training" / "Early childhood teaching" was the same photo as Kindergarten's "KG 1 to KG 3": now a training room with a whiteboard and yellow chairs (batch 42).
   # "Teacher Training" / "Classroom management workshop" was "PC91Jm1DlWA", empty chairs: now a teacher writing on a full chalkboard (batch 89).
-  "Teacher Training": {"Early childhood teaching": "id:aihI4_1lTTg", "Classroom management workshop": "id:NGxk5h3fVYQ"},
+  # "Teacher Training" / "Early childhood teaching" was "aihI4_1lTTg", empty adult chairs: now a kindergarten room with small tables and play houses (batch 90).
+  "Teacher Training": {"Early childhood teaching": "id:S76pM9zZrAE", "Classroom management workshop": "id:NGxk5h3fVYQ"},
   # "Canteen Service" / "Tea or coffee" was the same photo as Coffee Shop's "Black coffee": now a glass of tea on a saucer with sugar cubes (batch 41).
   "Canteen Service": {"Tea or coffee": "id:qTJqZFWyqoI"},
   # "Waterproofing" / "Leak inspection" was the same photo as Roofing Contractor's "Roof repair and leaks": now water damage at a ceiling corner (batch 41).
@@ -131,7 +139,8 @@ A = {
   "Beauty School": {"Braiding course": "id:ZvPoZtY-0ng"},
   # "Law Firm" / "Contract review" was the same photo as Business Registration's "Sole trader registration": now a pen resting on a notepad (batch 39).
   # "Law Firm" / "Contract review" was "OuTruf749dM", a blurry pen: now hands turning the pages of a document (batch 89).
-  "Law Firm": {"Contract review": "id:ecHGTPfjNfA"},
+  # "Law Firm" / "First consultation" was "tjd5CfdDPRA", empty office chairs: now two people going through documents at a table (batch 90).
+  "Law Firm": {"Contract review": "id:ecHGTPfjNfA", "First consultation": "id:Mqc-m8kgxkg"},
   # "Waste Management" / "Business collection contract" was the same photo as Environmental's "Environmental impact assessment": now commercial bins in a car park (batch 39).
   "Waste Management": {"Business collection contract": "id:R65Kmc1bB6s"},
   # "Wedding Venue" / "Decoration and lighting" was the same photo as Event Management's "Day coordination": now a long candle-lit table under string lights (batch 39).
@@ -244,7 +253,8 @@ A = {
   "Courier Franchise": {"International documents": "id:GQXtl7L4Ldc"},
   "Craft Brewery": {"Beef sliders": "id:XVtL4oRMhdY", "Ginger soda": "id:n_tX6yYBVjc"},
   "Culinary School": {"Ethiopian cuisine short course": "id:yWG-ndhxvqY"},
-  "Cultural Guide": {"Private guiding": "id:LPMIFsTF8lQ"},
+  # "Cultural Guide" / "City walk" was "Ob8yVyaeEAk", an untidy street: now a small group walking past old, colourful houses (batch 90).
+  "Cultural Guide": {"Private guiding": "id:LPMIFsTF8lQ", "City walk": "id:I6jWUO4aIkk"},
   "Dairy Processing": {"Butter (kibe)": "id:CJj2iQn6IsE", "Yoghurt (ergo)": "id:S1HuosAnX-Y"},
   # "Dental Clinic" / "Filling" was the same photo as Cosmetic Dentistry's "Teeth cleaning": now a gloved hand choosing an instrument from a tray (batch 39).
   "Dental Clinic": {"Filling": "id:1lbvRjeF2JE"},
