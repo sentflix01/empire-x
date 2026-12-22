@@ -2,6 +2,12 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Landscaping" / "Lawn and garden care" was "ch_j5gH6INY", a dim yard with a shed: now someone tending a garden (batch 89).
+  "Landscaping": {"Lawn and garden care": "id:JCZ2pE-Szpw"},
+  # "Feed Mill" / "Dairy concentrate" was "5QKpf4eOiF8", a dark texture that is hard to recognise: now dairy cows feeding in a barn (batch 89).
+  "Feed Mill": {"Dairy concentrate": "id:g9yMPXrlZDk"},
+  # "Web Development" / "Online shop" was "koOdUvfGr4c", code on a screen: now someone paying by card on a laptop (batch 89).
+  "Web Development": {"Online shop": "id:Q59HmzK38eQ"},
   # "Online Learning" / "Recorded course" was "ax3lbQfdXP0", a screen with an English slogan: now headphones beside a laptop (batch 88).
   "Online Learning": {"Recorded course": "id:FnR2U1lXsBQ"},
   # "Immigration" / "Residence permit advice" was "r99-Kg4_MGU", black and white handwriting: now two passports with papers (batch 87).
@@ -70,7 +76,8 @@ A = {
   "Study Abroad": {"University application help": "id:JYqLCa-rv7o"},
   # "Diagnostic Lab" / "Complete blood count" was a photo credited to the organisation account "National Cancer Institute": now capped and open blood-sample tubes in a rack (batch 60).
   # "Diagnostic Lab" / "Lipid profile" was a photo credited to the organisation account "National Cancer Institute": now a row of glass test tubes with hand-written numbers in a metal rack (batch 60).
-  "Diagnostic Lab": {"Complete blood count": "id:ZkPzHtmk2ng", "Lipid profile": "id:TkutMDGzPTk"},
+  # "Diagnostic Lab" / "Lipid profile" was "TkutMDGzPTk", empty tubes: now a pipette filling sample tubes (batch 89).
+  "Diagnostic Lab": {"Complete blood count": "id:ZkPzHtmk2ng", "Lipid profile": "id:pwcKF7L4-no"},
   # "Insurance" / "Health insurance for staff" was a photo credited to the company account "Etactics Inc": now a stethoscope around a blank clipboard on a brown background (batch 55).
   "Insurance": {"Health insurance for staff": "id:7n2suA0AmjY"},
   # "Adult Literacy" / "Everyday numbers" was a photo credited to the company account "Mediamodifier" (a mockup maker): now hands stacking coins into small piles on a table (batch 55).
@@ -109,7 +116,8 @@ A = {
   # "Cooking Classes" / "Private class" was the same photo as Culinary School's "Ethiopian cuisine short course": now floured hands rolling out flatbread on a wooden board (batch 43).
   "Cooking Classes": {"Private class": "id:-ZByQCXMucQ"},
   # "Teacher Training" / "Early childhood teaching" was the same photo as Kindergarten's "KG 1 to KG 3": now a training room with a whiteboard and yellow chairs (batch 42).
-  "Teacher Training": {"Early childhood teaching": "id:aihI4_1lTTg"},
+  # "Teacher Training" / "Classroom management workshop" was "PC91Jm1DlWA", empty chairs: now a teacher writing on a full chalkboard (batch 89).
+  "Teacher Training": {"Early childhood teaching": "id:aihI4_1lTTg", "Classroom management workshop": "id:NGxk5h3fVYQ"},
   # "Canteen Service" / "Tea or coffee" was the same photo as Coffee Shop's "Black coffee": now a glass of tea on a saucer with sugar cubes (batch 41).
   "Canteen Service": {"Tea or coffee": "id:qTJqZFWyqoI"},
   # "Waterproofing" / "Leak inspection" was the same photo as Roofing Contractor's "Roof repair and leaks": now water damage at a ceiling corner (batch 41).
@@ -122,7 +130,8 @@ A = {
   # "Beauty School" / "Braiding course" was "Dxhqg3QZzac", an almost black photo: now a braid seen from behind (batch 83).
   "Beauty School": {"Braiding course": "id:ZvPoZtY-0ng"},
   # "Law Firm" / "Contract review" was the same photo as Business Registration's "Sole trader registration": now a pen resting on a notepad (batch 39).
-  "Law Firm": {"Contract review": "id:OuTruf749dM"},
+  # "Law Firm" / "Contract review" was "OuTruf749dM", a blurry pen: now hands turning the pages of a document (batch 89).
+  "Law Firm": {"Contract review": "id:ecHGTPfjNfA"},
   # "Waste Management" / "Business collection contract" was the same photo as Environmental's "Environmental impact assessment": now commercial bins in a car park (batch 39).
   "Waste Management": {"Business collection contract": "id:R65Kmc1bB6s"},
   # "Wedding Venue" / "Decoration and lighting" was the same photo as Event Management's "Day coordination": now a long candle-lit table under string lights (batch 39).
@@ -132,7 +141,8 @@ A = {
   # "Medical Tourism" / "Treatment planning call" was "ncFLAv-IDmU", a blurry hand on a keyboard: now a doctor, seen from behind, on a video call (batch 88).
   "Medical Tourism": {"Travel and stay arrangement": "id:t6ncbjktNZk", "Treatment planning call": "id:JyPAY9-WNE8"},
   # "Language School" / "Placement test" was the same photo as Exam Prep's "Grade 12 national exam preparation": now a student writing in a squared notebook (batch 38).
-  "Language School": {"Placement test": "id:itirDl7ETbI"},
+  # "Language School" / "English for beginners" was "POMpXtcVYHo", letter tiles that need English to read: now adults writing in a class (batch 89).
+  "Language School": {"Placement test": "id:itirDl7ETbI", "English for beginners": "id:hINQI_at1HM"},
   # "Pilgrimage Tour" / "Lalibela pilgrimage" was the same photo as Historical Tour's hero: now pilgrims in white at Lalibela (batch 36).
   "Pilgrimage Tour": {"Lalibela pilgrimage": "id:H0J7-9_3Yms"},
   # "Agro-Processing" / "Edible oil" was the same photo as Oil Distributor's hero: now edible oil pouring from a press spout (batch 36).
@@ -158,7 +168,8 @@ A = {
   "Chiropractic": {"Follow-up session": "id:uLWW09LLG04", "First visit": "id:Cyw1t03KMGk"},
   # "Environmental" / "Waste plan" was the same photo as Waste Management's hero: now separate waste bins beside a building (batch 33).
   # "Environmental" / "Environmental impact assessment" was "P4TdO7ebTCA", bins cut off at the bottom of the picture: now a field worker checking a sample cage by the water (batch 86).
-  "Environmental": {"Waste plan": "id:yNo7pGe6VNA", "Environmental impact assessment": "id:HYvX5EDVf_0"},
+  # "Environmental" / "Waste plan" was "yNo7pGe6VNA", bins in an alley: now recycling, compost and landfill bins with picture labels (batch 89).
+  "Environmental": {"Waste plan": "id:oBEM5Iii5ow", "Environmental impact assessment": "id:HYvX5EDVf_0"},
   # "Architecture Firm" / "Interior design" was the same photo as Real Estate Agency's hero: now a finished living room with fireplace and shelves (batch 33).
   "Architecture Firm": {"Interior design": "id:TPzXRLb64XM"},
   # "Flooring Install" / "Wooden and vinyl floors" was the same photo as Glass & Aluminum's hero: now a fan of wood and vinyl floor samples (batch 33).
@@ -364,7 +375,8 @@ A = {
   # Sports Academy "Taekwondo" moved to a Flickr photo in batch 16 (picks_commons.py); record kept in added_photos.json.
   # "Sports Academy": {"Taekwondo": "id:HN_4K2diUWs"},
   # "Sports Equipment" / "Running shoes" was the same photo as Fitness Wear's "Running shoes": now a pair of mud-caked grey trail running shoes on asphalt, no visible logo (batch 52).
-  "Sports Equipment": {"Bike service": "id:d284XSho6gU", "Football jersey": "id:nU2xyrpa0tg", "Running shoes": "id:A2dnBl9LafE"},
+  # "Sports Equipment" / "Football" was "g-0NtGvKxiU", old, worn-out balls: now a clean black-and-white football on grass (batch 89).
+  "Sports Equipment": {"Bike service": "id:d284XSho6gU", "Football jersey": "id:nU2xyrpa0tg", "Running shoes": "id:A2dnBl9LafE", "Football": "id:XnNkkw9H9Jc"},
   # "Street Food Aggregator" / "Fresh juice" was the same photo as Lounge & Café's "Fresh juice": now a glass of orange juice with cut oranges on a wooden table (batch 45).
   "Street Food Aggregator": {"Kolo": "id:g__QWsAjhg8", "Ertib": "id:-GOmnu8Ca_0", "Fresh juice": "id:TmOGarNOGFs"},
   "Supermarket & Grocery": {"Cooking oil 3 L": "id:IImMljDvM80", "Fresh milk 1 L": "id:7PtZqfr-C10", "Teff flour 5 kg": "id:Cw9_TQKGHwo"},
@@ -411,7 +423,8 @@ A = {
   # "Wholesale Supplier" / "Rice, 50 kg bag" was "xiV6ld82kI0", sacks of mixed beans and grains: now an open sack full of rice (batch 88).
   # "Wholesale Supplier" / "Rice, 50 kg bag" was "QQrIwDtOj4c", rice with a variety sign and a claim on it: now hands in a large basket of white rice (batch 88).
   "Wholesale Supplier": {"Rice, 50 kg bag": "id:EtGcf0zDaLc", "Soft drinks, crate of 24": "id:8tyKRb0B3iA"},
-  "Wig Shop": {"Wig fitting": "id:EyVXt7F1oIo", "Wig styling": "id:KvnmATPKTsE"},
+  # "Wig Shop" / "Synthetic wig" was "gIWLv4wSXS4", strands that look like coloured yarn: now a bright pink wig on a mannequin (batch 89).
+  "Wig Shop": {"Synthetic wig": "id:dMwxvojKy9M", "Wig fitting": "id:EyVXt7F1oIo", "Wig styling": "id:KvnmATPKTsE"},
 }
 
 # Hero (top of page) photos replaced after the first build (2026-12-15), without the original search cache.
