@@ -68,6 +68,9 @@ async function openEditor(page: Page, site: Site) {
 }
 
 async function axeFindings(page: Page, target: string) {
+  // The window fades in: measured halfway, all its text is pale. Endless animations (a spinner) don't count.
+  await expect.poll(() => page.evaluate((ctx) => document.querySelector(ctx)!.getAnimations({ subtree: true })
+    .filter((x) => x.playState === 'running' && x.effect?.getComputedTiming().endTime !== Infinity).length, target)).toBe(0);
   await page.addScriptTag({ path: AXE });
   return page.evaluate(async (ctx) => {
     const axe = (window as unknown as { axe: { run(c: unknown, o: unknown): Promise<{ violations: Array<{ id: string; nodes: Array<{ target: string[] }> }> }> } }).axe;
