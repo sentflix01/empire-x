@@ -5,8 +5,14 @@
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { describe, it, expect } from 'vitest';
-import { runGuard } from '../../.github/scripts/deploy-guard.mjs';
+
+// Loaded by path, not with a static import: Vercel's preview builds upload only
+// frontend-next/ and type-check this file, so a static import fails them.
+const script = path.resolve(__dirname, '../../.github/scripts/deploy-guard.mjs');
+type RunGuard = (target: string, env: Record<string, string>, deps: object) => Promise<{ ok: boolean; reason: string }>;
+const { runGuard }: { runGuard: RunGuard } = await import(/* @vite-ignore */ pathToFileURL(script).href);
 
 const OLD = 'a'.repeat(40);
 const NEW = 'b'.repeat(40);
