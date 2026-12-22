@@ -1,7 +1,7 @@
 # Nodbusiness — Frontend State Management
 
 > How state is managed in `frontend-next/`. Read this before adding new state.
-> Last updated: 2026-12-21 (server data as it is really fetched, audit NB-101); 2026-12-18 (busy API answers, shared flag checks); 2026-12-10
+> Last updated: 2026-12-22 (link to the list of live events); 2026-12-21 (server data as it is really fetched, audit NB-101); 2026-12-18 (busy API answers, shared flag checks); 2026-12-10
 
 ---
 
@@ -239,6 +239,7 @@ s.on('new_message', (msg) => {
 **Socket events emitted by the backend:**
 - `new_notification` — sent to `user:{userId}` room
 - `new_message` — sent to `conv:{conversationId}` room
+- All others, with their contents: [SOCKET_EVENTS.md](../backend/SOCKET_EVENTS.md)
 
 ---
 

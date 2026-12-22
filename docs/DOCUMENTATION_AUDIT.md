@@ -1,6 +1,6 @@
 # Documentation audit register (living)
 
-> Last updated: 2026-12-21 (title, scope and pointers; the open items below were last checked on 2026-12-05)
+> Last updated: 2026-12-22 (generated reference and SLO rows); 2026-12-21 (title, scope and pointers; the open items below were last checked on 2026-12-05)
 >
 > **This is the one list of open documentation items** (audit NB-152, NB-177). Add new ones here. Earlier audits are
 > history: this register began on 2026-08-23; [`DOCS_AUDIT_REPORT.md`](../DOCS_AUDIT_REPORT.md) is the audit of
@@ -97,9 +97,9 @@
 
 ## What "world-class" still needs (roadmap, not doc edits)
 
-1. **Generated API reference** (OpenAPI spec from routes + examples + error-code registry).
+1. **Generated API reference** (OpenAPI spec from routes + examples + error-code registry). *2026-12-22: requests, status codes and 56 answers are described (audit NB-111, NB-182); examples are not.*
 2. **Analytics substrate** — every metrics doc assumes events no SDK provides; install PostHog or equivalent before trusting dashboards.
-3. **SLO wiring** per `infrastructure/SLO.md §5`.
+3. ~~**SLO wiring** per `infrastructure/SLO.md §5`.~~ Done 2026-12-22 for S1, S2, S3 and S5; a 28-day store is still missing.
 4. **Launch review gates** — privacy/security/legal checkboxes wired into the PRD template.
 5. **Moderation transparency report** template + baseline publication from day one.
 6. **Seller scorecard** unifying fraud tiers + fulfillment metrics with seller-facing display.

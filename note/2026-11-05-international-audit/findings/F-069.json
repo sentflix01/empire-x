@@ -29,6 +29,7 @@
   "effort": "S",
   "environment": "repository",
   "found_on": "2026-11-11",
-  "resolution": "open",
-  "resolution_note": "AI chat history is cleared at sign-out (19a435b2). Still open: unsent message drafts (nodbusiness:chat-draft:) stay in the browser. Builder drafts are kept on purpose (lib/clearUserLocalData.ts)."
+  "resolution": "fixed",
+  "resolution_note": "Sign-out clears AI chat history (19a435b2), unsent message drafts and the offline message queue. The queue also records its owner, so messages left by an expired session are never sent by the next person. Builder drafts are kept on purpose (lib/clearUserLocalData.ts).",
+  "fixed_in": "frontend-next/test/messageSendQueue.test.ts, test/qaAuditHelpers.test.ts (2026-12-22, batch 31)"
 }

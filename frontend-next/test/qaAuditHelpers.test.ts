@@ -15,14 +15,16 @@ describe('showroomSlugPreview', () => {
 
 describe('clearUserLocalData', () => {
   beforeEach(() => localStorage.clear());
-  it('removes AI history for every account and keeps other keys', () => {
+  it('removes AI history and message drafts for every account and keeps other keys', () => {
     localStorage.setItem('nodbusiness_ai_history:u1:real', '[]');
     localStorage.setItem('nodbusiness_ai_history:guest:demo', '[]');
+    localStorage.setItem('nodbusiness:chat-draft:c1', 'secret');
     localStorage.setItem('theme', 'dark');
     localStorage.setItem('nodbusiness_builder_draft:u1:real', '{}');
     clearUserLocalData();
     expect(localStorage.getItem('nodbusiness_ai_history:u1:real')).toBeNull();
     expect(localStorage.getItem('nodbusiness_ai_history:guest:demo')).toBeNull();
+    expect(localStorage.getItem('nodbusiness:chat-draft:c1')).toBeNull();
     expect(localStorage.getItem('theme')).toBe('dark');
     expect(localStorage.getItem('nodbusiness_builder_draft:u1:real')).toBe('{}');
   });

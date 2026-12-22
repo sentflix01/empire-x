@@ -173,7 +173,7 @@ function ChatRoom() {
         const firstUnread = lastRead === null ? null
           : list.find((m) => String(m.sender_id) !== String(me) && new Date(m.created_at).getTime() > lastRead);
         setFirstUnreadId(firstUnread?.id ?? null);
-        const pending = await getPendingMessages(id).catch(() => []);
+        const pending = await getPendingMessages(id, me).catch(() => []);
         // Keep anything sent while the chat was still loading (it would vanish otherwise).
         setMessages((prev) => mergeById(mergeById(list, pending.map((p) => ({
           id: p.id, conversation_id: p.conversationId, sender_id: me, content: p.content, type: p.type,
@@ -282,7 +282,7 @@ function ChatRoom() {
     // Back online (the browser says so, or the live connection reconnects):
     // send what was queued, once each, and fetch anything missed while away.
     const onConnect = () => {
-      getAllPendingMessages().then((queued) => queued.forEach((q) => {
+      getAllPendingMessages(me).then((queued) => queued.forEach((q) => {
         if (flushing.has(q.id)) return;
         flushing.add(q.id);
         client.post(`/api/messages/conversations/${q.conversationId}/messages`, { content: q.content, type: q.type, ...(q.replyToId ? { reply_to_id: q.replyToId } : {}) })
@@ -355,7 +355,7 @@ function ChatRoom() {
     setNewWhileAway(0);
     if (typeof navigator !== 'undefined' && !navigator.onLine && type === 'text') {
       setMessages((prev) => [...prev, { ...temp, _pending: true }]);
-      const queuedId = await enqueuePendingMessage({ conversationId: id, content, type, replyToId: replyId ?? null, createdAt: temp.created_at }).catch(() => null);
+      const queuedId = await enqueuePendingMessage({ userId: me ?? undefined, conversationId: id, content, type, replyToId: replyId ?? null, createdAt: temp.created_at }).catch(() => null);
       if (queuedId) setMessages((prev) => prev.map((m) => (m.id === temp.id ? { ...m, id: queuedId } : m)));
       return;
     }

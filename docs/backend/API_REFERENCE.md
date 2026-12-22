@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **558** across **66** mounted modules · Generated: 2026-12-21
+> Endpoints: **558** across **66** mounted modules · Generated: 2026-12-22
 
 | Legend | Meaning |
 |---|---|
@@ -562,12 +562,12 @@ The files are found by the generator (handlers that read `cursor` or `offset` fr
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/livez` | 🌐 public | index.ts:133 |
-| `GET` | `/readyz` | 🌐 public | index.ts:134 |
-| `GET` | `/api/health` | ⚪ optional | index.ts:362 |
-| `GET` | `/health` | ⚪ optional | index.ts:362 |
-| `GET` | `/api/metrics` | 👑 admin | index.ts:440 |
-| `GET` | `/metrics` | 👑 admin | index.ts:440 |
+| `GET` | `/livez` | 🌐 public | index.ts:136 |
+| `GET` | `/readyz` | 🌐 public | index.ts:137 |
+| `GET` | `/api/health` | ⚪ optional | index.ts:367 |
+| `GET` | `/health` | ⚪ optional | index.ts:367 |
+| `GET` | `/api/metrics` | 👑 admin | index.ts:445 |
+| `GET` | `/metrics` | 👑 admin | index.ts:445 |
 
 ## internalJobs — run scheduled jobs on request.
 
@@ -1024,6 +1024,6 @@ The files are found by the generator (handlers that read `cursor` or `offset` fr
 
 ---
 
-*Endpoint-level request/response schemas live in the module source under
-`backend/routes/`. Machine-readable versions: [`openapi.json`](openapi.json) (OpenAPI 3.1,
+*Fields, status codes and typed bodies of the main flows are in
+`openapi.json`; live events are in [SOCKET_EVENTS.md](SOCKET_EVENTS.md). Machine-readable versions: [`openapi.json`](openapi.json) (OpenAPI 3.1,
 committed) and `backend/api-catalog.json` (generated locally).*

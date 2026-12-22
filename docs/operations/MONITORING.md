@@ -1,6 +1,6 @@
 # Nodbusiness — Monitoring
 
-> **Last updated:** 2026-12-21
+> **Last updated:** 2026-12-22
 > **Current monitoring stack:** cron-job.org + UptimeRobot + Sentry + Render Logs
 
 ---
@@ -304,9 +304,17 @@ Returns:
   },
   "web_vitals": [
     { "metric": "LCP", "route": "/feed", "samples": 120, "p75": 2300 }
-  ]
+  ],
+  "requests": {
+    "window_minutes": 60, "uptime_seconds": 86400, "requests": 1200,
+    "errors_5xx": 2, "too_many_requests": 5, "success_rate": 0.9983,
+    "p50_ms": 100, "p95_ms": 500, "p99_ms": 1500
+  }
 }
 ```
+
+`requests` (audit NB-191) covers the last hour on this instance, without health checks, and starts again after a restart.
+Targets and how to read it: [SLO.md](../infrastructure/SLO.md).
 
 ### Core Web Vitals (NB-334)
 

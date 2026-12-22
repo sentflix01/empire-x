@@ -52,6 +52,8 @@ import { isConfigured as aiIsConfigured, provider as aiProvider } from './lib/ai
 import requestId from './middleware/requestId';
 import httpLogger from './middleware/httpLogger';
 import apiVersion from './middleware/apiVersion';
+import deprecation from './middleware/deprecation';
+import { requestStats } from './lib/requestStats';
 import responseTime from './middleware/responseTime';
 import { realModeMiddleware } from './middleware/realMode';
 import { demoEnvironmentMiddleware } from './middleware/demoEnvironment';
@@ -111,6 +113,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 app.use(requestId);
 app.use(httpLogger);
 app.use(apiVersion);
+app.use(deprecation);
 
 // ── Liveness / readiness (audit NB-049, lib/health.ts) ────────────────────────
 // Registered before CORS, body parsing and the Demo/Real middleware so the
@@ -273,6 +276,8 @@ app.use(cors({
     cb(null, isTrustedOrigin(origin));
   },
   credentials: true,
+  // Readable by the web app, which is on another origin (NB-087).
+  exposedHeaders: ['API-Version', 'Deprecation', 'Sunset', 'Link', 'X-Request-ID', 'Retry-After'],
 }));
 // The refresh cookie is SameSite=None in production: a foreign page must not rotate it.
 // Every auth route that acts on a cookie (the refresh cookie is SameSite=None in
@@ -446,6 +451,8 @@ app.get(['/metrics', '/api/metrics'], requireAuth, requireAdmin, (_req: Request,
     },
     // p75 per metric and route from this instance's recent beacons (NB-334)
     web_vitals: vitalsSummary(),
+    // Request counts, 5xx share and p50/p95/p99 of the last hour on this instance (NB-191)
+    requests: requestStats(),
   });
 });
 

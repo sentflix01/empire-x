@@ -4,7 +4,7 @@
 
 **73 findings:** 0 Critical · 5 High · 25 Medium · 29 Low · 1 Info · 13 positive · 1 unverified
 
-**Resolution:** 48 fixed · 12 open · 0 accepted
+**Resolution:** 49 fixed · 11 open · 0 accepted
 
 ## Still open
 
@@ -18,7 +18,6 @@
 | F-053 | Low | A frontend unit test file fails intermittently in the full parallel run | Cause not found; tracked as TD-025. |
 | F-066 | Low | Product page sends a failing view-count update; views include the owner's own visits | The refused update is gone (61649f26). Still open: a seller opening their own product page counts as a view (backend/routes/products.ts, GET /:id). |
 | F-067 | Low | Showroom sections sent as a JSON array are saved in a format the site cannot read | No normalising of a sections array was found in backend/routes/showrooms.ts (2026-12-21). The Studio sends text, so members are not affected. |
-| F-069 | Low | AI chat history and drafts stay in the browser after signing out | AI chat history is cleared at sign-out (19a435b2). Still open: unsent message drafts (nodbusiness:chat-draft:) stay in the browser. Builder drafts are kept on purpose (lib/clearUserLocalData.ts). |
 | F-070 | Low | Responsive and consistency gaps on core screens | Not re-checked item by item since 2026-11-11. |
 | F-072 | Low | No record of a tested backup restore; recovery targets undefined; key docs undated | RTO and RPO targets are in docs/infrastructure/DISASTER_RECOVERY.md. No restore has been proven: the scheduled drill of 2026-12-21 was skipped because its backup secrets are missing. |
 | F-029 | Info | Production passive checks: frontend verified; API, TLS and email DNS not verifiable | TLS settings and email DNS were never checked; there is no own domain yet. |
@@ -82,7 +81,7 @@
 | F-066 | Low | defect | P2-functional | Product page sends a failing view-count update; views include the owner's own visits | CONFIRMED | open | The refused update is gone (61649f26). Still open: a seller opening their own product page counts as a view (backend/routes/products.ts, GET /:id). | — | S |
 | F-067 | Low | defect | P10-architecture | Showroom sections sent as a JSON array are saved in a format the site cannot read | CONFIRMED | open | No normalising of a sections array was found in backend/routes/showrooms.ts (2026-12-21). The Studio sends text, so members are not affected. | — | S |
 | F-068 | Low | hardening | P11-integrations | Maps load styles from unpkg and pin images from a third-party GitHub repository at run time | CONFIRMED | fixed | d13f8ca9; frontend-next/test/vendorLeaflet.test.ts | — | S |
-| F-069 | Low | hardening | P6-privacy | AI chat history and drafts stay in the browser after signing out | CONFIRMED | open | AI chat history is cleared at sign-out (19a435b2). Still open: unsent message drafts (nodbusiness:chat-draft:) stay in the browser. Builder drafts are kept on purpose (lib/clearUserLocalData.ts). | — | S |
+| F-069 | Low | hardening | P6-privacy | AI chat history and drafts stay in the browser after signing out | CONFIRMED | fixed | frontend-next/test/messageSendQueue.test.ts, test/qaAuditHelpers.test.ts (2026-12-22, batch 31). Sign-out clears AI chat history (19a435b2), unsent message drafts and the offline message queue. The queue also records its owner, so messages left by an expired session are never sent by the next person. Builder drafts are kept on purpose (lib/clearUserLocalData.ts). | — | S |
 | F-070 | Low | defect | P13-polish | Responsive and consistency gaps on core screens | CONFIRMED | open | Not re-checked item by item since 2026-11-11. | — | M |
 | F-071 | Low | hardening | P5-security | Production content policy still allows images from localhost | CONFIRMED | fixed | d13f8ca9; frontend-next/test/csp.test.ts | — | S |
 | F-072 | Low | documentation | P12-docs | No record of a tested backup restore; recovery targets undefined; key docs undated | CONFIRMED | open | RTO and RPO targets are in docs/infrastructure/DISASTER_RECOVERY.md. No restore has been proven: the scheduled drill of 2026-12-21 was skipped because its backup secrets are missing. | — | S |

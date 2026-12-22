@@ -1,6 +1,6 @@
 # Nodbusiness — API Documentation
 
-Last reviewed: 2026-12-21
+Last updated: 2026-12-22 (live events); last reviewed: 2026-12-21
 
 > **Scope:** this guide explains the main flows with examples. It does not
 > list every endpoint. The complete, generated list is
@@ -1520,6 +1520,7 @@ The older `/api/messages/messages/:id…` paths still work.
 - **`GET /api/messages/block/:userId`** returns `{ blocked, blocked_me }`.
 
 ### Live events (Socket.IO)
+Every event with its contents and rooms: [SOCKET_EVENTS.md](SOCKET_EVENTS.md). In short:
 - **Connecting:** use an access token (`auth.token`). A demo session's socket uses the demo database. A ban closes the connection, and a recovered connection is checked again.
 - **Joining:** `join_conversation` (members only).
 - **Typing:** `typing { conversationId, isTyping }` reaches only the chat and respects blocks. Repeats are sent at most once every 3 s.

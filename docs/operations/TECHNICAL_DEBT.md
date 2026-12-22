@@ -3,7 +3,7 @@
 > A living document. Track what needs to improve and why.
 > Add items when you notice them. Resolve them intentionally, not reactively.
 > Priority: High (fix before Phase 2) · Medium (fix in Phase 2) · Low (nice to have)
-> **Last updated:** December 21, 2026 (TD-031 to TD-037 added; TD-012 re-checked)
+> **Last updated:** December 22, 2026 (TD-038 added)
 
 ---
 
@@ -217,6 +217,15 @@ Story captions and replies are not read by the text check (Clef), and nothing ch
 **Fix:** add `story_comment` as a report target (one migration and the same table map in `backend/lib/moderation.ts`);
 pass captions and replies through `screenText()` in `backend/routes/stories.ts`.
 **Impact:** an abusive reply takes longer to describe and to remove.
+
+### TD-038: Chat messages carry an internal search column
+**Status:** Open (recorded 2026-12-22, found in batch 31)
+**Problem:** the message answers and the `new_message` and `message_edited` events select the whole row, so they include
+`search_vector`, the database's word index of the same text. Only members of the chat receive it, so nothing leaks, but
+it makes every message larger.
+**Fix:** name the columns in the message queries (`backend/routes/messages.ts`), then drop the field from
+`ChatMessage` in `backend/scripts/api-schemas.js`, where it is marked deprecated.
+**Impact:** wasted data on slow connections.
 
 ## Low Priority
 

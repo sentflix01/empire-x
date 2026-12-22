@@ -3951,9 +3951,41 @@ items in the open list until confirmed.
   3. and 4. are additive.
 - **Owner steps:** run `migrate125` with the other pending migrations before the backend deploy.
 
-### 2026-12-21 — One place for each kind of document; one changelog; no version numbers (audit Medium batch 30: NB-140, NB-149, NB-150, NB-152, NB-153, NB-154, NB-176, NB-177, NB-178, NB-180, NB-190)
+### 2026-12-22 — The API only grows; service targets that fit the free plans; who reads the numbers (audit Medium batch 31: NB-087, NB-111, NB-182, NB-183, NB-185, NB-187, NB-191)
 
 - **Status:** Proposed (owner to confirm).
+- **Context:** the generated API document listed paths only, no document listed the live events, the versioning page
+  showed a `Deprecation` header that is not valid and version numbers that never existed, no number in NORTH_STAR.md was
+  calculated anywhere, and the service targets (99.9%) had no measurement, no owner and could not be met on free hosting.
+- **Decision:**
+  1. **The API only grows.** Endpoints and described fields are added, not removed, renamed, retyped or newly required.
+     CI compares each pull request with its base (`backend/scripts/api-diff.js --check`). Accepted exceptions go into
+     `backend/scripts/api-breaking-allowed.json` with a reason. Security fixes may break the rule.
+  2. **Notice before an endpoint stops:** 90 days, or 30 days when only our own web app used it, with the `Deprecation`
+     and `Sunset` headers; then `410`.
+  3. **Service targets:** availability 99.5% (was 99.9%), 95% of requests within 500 ms (was 99%), plan payments 95%
+     until there are 100 of them (was 99.5%), a good backup within 26 hours and a restore proven each quarter. No target
+     for chat delivery, which nothing measures.
+  4. **The product owner reads the numbers once a week** (`npm run metrics`, `GET /api/metrics`, UptimeRobot) and keeps a
+     dated copy, until somebody is hired for it.
+  5. **No visitor tracking is added.** Visit, click and cart rates stay "not measured".
+- **Sources (checked 22 Dec 2026):** RFC 9745 (Deprecation header), RFC 8594 (Sunset header), OpenAPI 3.1; Google SRE
+  Book, "Service Level Objectives" (start with a loose target and tighten it; have few targets); Render's free-plan page
+  (sleeps after 15 minutes, about a minute to wake). How others do it: GitHub counts a new answer field as non-breaking
+  and removing or renaming one as breaking, answers `410` after an old version ends, and supports old versions for 24
+  months. Our notice is shorter because the only known client is our own web app; make it longer before a public API.
+- **Options rejected:** `/api/v2` now (two versions to maintain, one client); writing openapi.json by hand (it would go
+  out of date); PostHog or Google Analytics (consent, and personal data sent abroad); keeping 99.9% (always missed, so
+  ignored).
+- **Paid option, not bought:** 99.9% needs a Render instance that does not sleep, ideally two, a Supabase plan with
+  point-in-time recovery and checks every minute (`docs/infrastructure/SLO.md` §2).
+- **How to reverse:** remove the CI step "No breaking API change" and the rule in `docs/architecture/API_VERSIONING.md`;
+  the earlier targets are struck out beside the new ones in `docs/infrastructure/SLO.md`.
+- **For the owner:** confirm points 1 to 4. Point 5 is today's situation; changing it needs consent and a lawyer.
+
+### 2026-12-21 — One place for each kind of document; one changelog; no version numbers (audit Medium batch 30: NB-140, NB-149, NB-150, NB-152, NB-153, NB-154, NB-176, NB-177, NB-178, NB-180, NB-190)
+
+- **Status:** Accepted (owner, 22 Dec 2026: "Accept, start batch 31"). Earlier status: Proposed.
 - **Context:** old plans, feature lists and audits looked current. 62 planning files had no status, two feature lists
   showed the retired wallet and commission as built, two documentation audits and two changelogs competed, the SOP
   stated rules the code never followed, and the November audit did not say which findings were fixed.
@@ -3976,7 +4008,7 @@ items in the open list until confirmed.
   the SOP rules true by lint now (about 210 uses of `any` and about 100 long files would fail at once); a tag on each
   deploy (the deploy workflow would need write access to the repository, and the commit already identifies a release).
 - **How to reverse:** the texts with `git show 228e0584:<path>`; delete `.github/CODEOWNERS` to stop review requests.
-- **For the owner:** confirm points 2, 3 and 7. The November audit still has 12 open findings, listed at the top of
+- **For the owner:** points 2, 3 and 7 were confirmed with the acceptance above. The November audit still has 12 open findings, listed at the top of
   `note/2026-11-05-international-audit/SUMMARY.md`. One contradicts a decision: the page guide still opens by itself on
   the live site (F-059), although it was decided on 2026-11-06 that it should not.
 - **Corrected here:** an earlier entry called this repository private. It is public.

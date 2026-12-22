@@ -1,0 +1,4 @@
+{
+  "about": "Breaking API changes the owner accepted. Each entry: change (the exact line api-diff.js --check prints), reason, date. See docs/architecture/API_VERSIONING.md.",
+  "allowed": []
+}

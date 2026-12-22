@@ -3,6 +3,19 @@
 The one changelog of the project since 2026-12-21, newest first. Releases have no version numbers: a release is a
 deployed commit (`GET /health` → `commit`). Older deploys: `docs/operations/CHANGE_LOG.md`.
 
+## 2026-12-22 — The API is described and checked; real numbers for the targets (audit Medium batch 31)
+
+- Fixed: signing out now removes unsent message drafts and messages waiting to be sent. Before, on a shared phone, the
+  next person could read the drafts, and queued messages could be sent from the next person's account (F-069).
+- `openapi.json` shows request fields, real status codes and 56 answer formats; tests compare real answers with it
+  (NB-111, NB-182). `docs/backend/SOCKET_EVENTS.md` lists every live event (NB-183).
+- The API only grows: rules, a process for retiring endpoints, standard `Deprecation` and `Sunset` headers, a complete
+  changelog, and a CI check that stops breaking changes (NB-087, NB-185).
+- `npm run metrics` calculates the North Star and 27 other numbers. What nobody measures says so (NB-187).
+- `GET /api/metrics` shows requests, errors and response times of the last hour. Service targets fit the free plans and
+  have a source (NB-191).
+- Found: chat messages carry an internal search column (TD-038).
+
 ## 2026-12-21 — Old documents say they are old; repository process (audit Medium batch 30)
 
 - 62 planning files from August 2026, the copied specs and two feature lists are marked historical. Open ideas are on one
@@ -15,7 +28,7 @@ deployed commit (`GET /health` → `commit`). Older deploys: `docs/operations/CH
 - The messaging audit and the page-guide specification no longer point to a missing file or a retired wallet tour (NB-178).
 - New: pull request template and `CODEOWNERS` (NB-180).
 - Found: the page guide still opens by itself on the live site, against the decision of 2026-11-06 (F-059, owner step).
-  Unsent message drafts stay in the browser after sign-out (F-069).
+  Unsent message drafts stay in the browser after sign-out (F-069; fixed on 2026-12-22).
 
 ## 2026-12-21 — Stories can be reported; one moderation policy; an honest roadmap (audit Medium batch 29)
 

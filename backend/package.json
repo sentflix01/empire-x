@@ -47,6 +47,7 @@
     "backup": "tsx scripts/backup-database.js",
     "backup:verify": "tsx scripts/verify-backup.js",
     "docs:api": "tsx scripts/generate-api-docs.js",
+    "metrics": "tsx scripts/north-star.js",
     "test:db": "jest --config jest.db.config.js --runInBand --forceExit",
     "test:db:coverage": "jest --config jest.db.config.js --runInBand --forceExit --coverage"
   },

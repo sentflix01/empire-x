@@ -13,6 +13,8 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { handlerFacts } = require('./api-handler-facts');
+const { SCHEMAS, OPERATIONS } = require('./api-schemas');
 
 const ROOT = path.join(__dirname, '..');
 const ROUTES_DIR = path.join(ROOT, 'routes');
@@ -147,12 +149,12 @@ function pathsOfArg(arg, where) {
  * Every <receiver>.<method>() registration that starts a line of `src`
  * ('router' in route files, 'app' in index.ts).
  */
-function parseRegistrations(src, { receiver = 'router', label = 'source', routerLevelAuth = null } = {}) {
+function parseRegistrations(src, { receiver = 'router', label = 'source', routerLevelAuth = null, file = null } = {}) {
   const routes = [];
   const arrays = arrayConstants(src);
   const re = new RegExp(`^[ \\t]*${receiver}\\.(get|post|put|patch|delete|all)\\(`, 'gm');
-  let m;
-  while ((m = re.exec(src))) {
+  const found = [...src.matchAll(re)];
+  for (const [i, m] of found.entries()) {
     const method = m[1];
     const open = m.index + m[0].length - 1;
     const line = src.slice(0, open).split('\n').length;
@@ -164,8 +166,10 @@ function parseRegistrations(src, { receiver = 'router', label = 'source', router
     const perRoute = authOfMiddleware(args.slice(1), arrays, where);
     const auth = [perRoute, routerLevelAuth].filter(Boolean)
       .sort((a, b) => AUTH_RANK[b] - AUTH_RANK[a])[0] ?? 'public';
+    // The handler's text runs to the next registration (or the end of the file).
+    const facts = handlerFacts(src, m.index, found[i + 1]?.index ?? src.length, file);
     for (const routePath of pathsOfArg(args[0], where)) {
-      routes.push({ method: method.toUpperCase(), path: routePath, auth, line });
+      routes.push({ method: method.toUpperCase(), path: routePath, auth, line, facts });
     }
   }
   return routes;
@@ -180,14 +184,14 @@ function parseRoutes(file) {
   const routerUseAuth  = !routerUseAdmin && /router\.use\([^)]*requireAuth[^)]*\)/.test(src);
   const routerLevelAuth = routerUseAdmin ? 'admin' : routerUseAuth ? 'auth' : null;
 
-  return parseRegistrations(src, { receiver: 'router', label: `routes/${file}.ts`, routerLevelAuth });
+  return parseRegistrations(src, { receiver: 'router', label: `routes/${file}.ts`, routerLevelAuth, file: path.join(ROUTES_DIR, `${file}.ts`) });
 }
 
 /** Routes registered directly on the app in index.ts (/health, /metrics). */
 function parseAppRoutes() {
   const src = fs.readFileSync(path.join(ROOT, 'index.ts'), 'utf8');
   // The '/{*path}' catch-all is the 404 handler, not an endpoint.
-  return parseRegistrations(src, { receiver: 'app', label: 'index.ts' }).filter((r) => !r.path.includes('*'));
+  return parseRegistrations(src, { receiver: 'app', label: 'index.ts', file: path.join(ROOT, 'index.ts') }).filter((r) => !r.path.includes('*'));
 }
 
 // ── Errors, rate limits and pagination (audit NB-109, NB-110) ────────────────
@@ -318,6 +322,47 @@ function toOpenApiPath(fullPath) {
   return trimmed.replace(/\*([A-Za-z_]\w*)/g, '{$1}').replace(/:([A-Za-z_]\w*)/g, '{$1}');
 }
 
+const SUCCESS_TEXT = { 200: 'Success', 201: 'Created', 202: 'Accepted', 204: 'Done, no body', 302: 'Redirect' };
+/** Shared error answers by status; the ones after the spread in `components.responses` are described there. */
+const ERROR_RESPONSES = {
+  400: ['BadRequest', 'The request is missing something or cannot be used as sent.'],
+  401: ['Unauthorized', ''], 403: ['Forbidden', ''], 404: ['NotFound', ''], 422: ['ValidationError', ''], 500: ['ServerError', ''],
+  409: ['Conflict', 'The current state does not allow this (for example already done, sold out, or changed by someone else). Reload and try again.'],
+  410: ['Gone', 'Retired, taken down or expired. Retired routes also send Deprecation and Sunset headers.'],
+  413: ['TooLarge', 'The request or file is too large.'],
+  415: ['UnsupportedFile', 'This kind of file is not accepted.'],
+  423: ['Locked', 'Not possible for now because of a restriction on the account.'],
+  429: ['TooManyRequests', 'Too many requests. Wait for the seconds in the Retry-After header.'],
+  502: ['UpstreamError', 'A service we depend on answered with an error. Try again.'],
+  503: ['Unavailable', 'Switched off, not configured or temporarily unavailable; `code` says which.'],
+};
+
+/** The request body: typed when written in api-schemas.js, else the field names the handler reads. */
+function requestBodyOf(ep, typed, facts) {
+  let schema = typed.request;
+  if (!schema && !facts.body.length && !facts.files?.length) return null;
+  if (!schema) {
+    schema = {
+      type: 'object', 'x-from-source': true,
+      properties: {
+        ...Object.fromEntries((facts.files ?? []).map((name) => [name, { type: 'string', format: 'binary' }])),
+        ...Object.fromEntries(facts.body.map((name) => [name, {}])),
+      },
+    };
+  }
+  const type = typed.requestType ?? (facts.files?.length ? 'multipart/form-data' : 'application/json');
+  // A file upload that is optional can also be sent as plain JSON.
+  const types = typed.requestType && typed.requestType !== 'application/json' ? [type, 'application/json'] : [type];
+  return { ...(schema.required?.length ? { required: true } : {}), content: Object.fromEntries(types.map((t) => [t, { schema }])) };
+}
+
+/** Retired routes from lib/retiredRoutes.ts, read as text so this script needs no TypeScript. */
+const RETIRED_SOURCE = fs.readFileSync(path.join(ROOT, 'lib', 'retiredRoutes.ts'), 'utf8');
+const RETIRED_MONEY = /const MONEY = '([^']+)'/.exec(RETIRED_SOURCE)[1];
+const RETIRED = [...RETIRED_SOURCE
+  .matchAll(/\{ method: '(\w+)', path: '([^']+)', since: '([\d-]+)', sunset: '([\d-]+)', instead: (?:'([^']+)'|MONEY) \}/g)]
+  .map(([, method, routePath, since, sunset, instead]) => ({ method, path: routePath, since, sunset, instead: instead ?? RETIRED_MONEY }));
+
 function toOpenApi(catalog) {
   const ref = (name) => ({ $ref: `#/components/responses/${name}` });
   const paths = {};
@@ -328,24 +373,43 @@ function toOpenApi(catalog) {
     let id = `${method}_${p.replace(/^\/api\//, '').replace(/[{}]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'root'}`;
     while (usedIds.has(id)) id += '_';
     usedIds.add(id);
+    const gone = RETIRED.find((r) => r.method === ep.method && r.path === ep.full_path);
+    const typed = OPERATIONS[`${ep.method} ${ep.full_path}`] ?? {};
+    const facts = gone ? { body: [], query: [], statuses: [410], files: [], description: '' } : ep.facts;
     const params = [...p.matchAll(/\{(\w+)\}/g)].map((m) => ({
       name: m[1], in: 'path', required: true, schema: { type: 'string' },
       ...(ep.full_path.includes(`*${m[1]}`) ? { description: 'May contain slashes (wildcard route).' } : {}),
     }));
-    const responses = { 200: { description: 'Success' } };
+    const query = typed.query ?? Object.fromEntries(facts.query.map((name) => [name, {}]));
+    for (const [name, schema] of Object.entries(query)) params.push({ name, in: 'query', required: false, schema });
+    params.push(...(typed.parameters ?? []));
+    const pathParams = params.some((x) => x.in === 'path');
+    // Status codes come from the handler's source; the bodies from api-schemas.js where written.
+    const responses = {};
+    const success = facts.statuses.filter((s) => s < 400);
+    const successCodes = typed.responses ? Object.keys(typed.responses).map(Number) : gone ? [] : success.length ? success : [200];
+    for (const code of successCodes) {
+      const schema = typed.responses?.[code];
+      responses[code] = { description: SUCCESS_TEXT[code] ?? 'Success', ...(schema ? { content: { 'application/json': { schema } } } : {}) };
+    }
+    for (const code of facts.statuses) if (code >= 400) responses[code] = ref(ERROR_RESPONSES[code] ? ERROR_RESPONSES[code][0] : 'OtherError');
     if (['auth', 'admin'].includes(ep.auth)) responses[401] = ref('Unauthorized');
     if (ep.auth === 'admin') responses[403] = ref('Forbidden');
-    if (params.length) responses[404] = ref('NotFound');
-    if (['post', 'put', 'patch'].includes(method)) responses[422] = ref('ValidationError');
+    if (pathParams) responses[404] = ref('NotFound');
+    if (!gone && ['post', 'put', 'patch'].includes(method)) responses[422] = ref('ValidationError');
+    if (p.startsWith('/api/')) responses[429] = ref('TooManyRequests');
     responses[500] = ref('ServerError');
+    const requestBody = gone ? null : requestBodyOf(ep, typed, facts);
     const security = ep.auth === 'public' ? [] : ep.auth === 'optional' ? [{}, { bearerAuth: [] }] : [{ bearerAuth: [] }];
     paths[p] = paths[p] || {};
     paths[p][method] = {
       operationId: id,
       tags: [ep.module],
-      summary: `${ep.method} ${p}`,
+      summary: typed.summary ?? `${ep.method} ${p}`,
+      ...(gone ? { deprecated: true, description: `Retired on ${gone.sunset}: answers 410. Instead: ${gone.instead}` } : facts.description ? { description: facts.description } : {}),
       security,
       ...(params.length ? { parameters: params } : {}),
+      ...(requestBody ? { requestBody } : {}),
       responses,
       'x-auth': ep.auth,
       'x-source': `backend/${ep.source}:${ep.line}`,
@@ -359,8 +423,12 @@ function toOpenApi(catalog) {
       version: '1',
       description: 'Generated from the route sources by backend/scripts/generate-api-docs.js (npm run docs:api). '
         + 'Lists every endpoint with its method, path parameters, sign-in requirement (x-auth: public, optional, auth, admin) and the standard error responses. '
-        + 'Request and response bodies are not described yet; see the route source named in x-source. '
-        + 'Every response carries the header API-Version: 1.',
+        + 'Query and body field names, status codes and descriptions are read from each handler. '
+        + 'Types and answer bodies are written by hand for the main flows (backend/scripts/api-schemas.js): sign-in, ordering, cart, coupons, returns, messages, partnerships and plans; '
+        + 'for other endpoints see the route source named in x-source. Fields marked x-from-source have no described type. '
+        + 'Every response carries the header API-Version: 1. Within version 1 changes are additive only: ignore fields you do not know. '
+        + 'Retired routes answer 410 with Deprecation and Sunset headers; see docs/architecture/API_VERSIONING.md. '
+        + 'Live events (Socket.IO) are in docs/backend/SOCKET_EVENTS.md.',
     },
     servers: [
       { url: 'https://nodbusiness-backend-9psf.onrender.com', description: 'Production' },
@@ -378,10 +446,15 @@ function toOpenApi(catalog) {
             error: { type: 'string', description: 'Human-readable message.' },
             code: { type: 'string', description: 'Machine-readable code, e.g. VALIDATION_ERROR, UNAUTHORIZED, TOKEN_EXPIRED, NOT_FOUND.' },
             request_id: { type: 'string', description: 'Matches the X-Request-ID header; quote it when reporting a problem.' },
+            message: { type: 'string', description: 'On some routes, where `error` is a short code: the message to show.' },
+            fields: { type: 'array', items: { type: 'object' }, description: 'On some validation errors: the fields that failed.' },
           },
         },
+        ...SCHEMAS,
       },
       responses: {
+        ...Object.fromEntries(Object.values(ERROR_RESPONSES).map(([name, description]) => [name, errorResponse(description)])),
+        OtherError: errorResponse('Another error status; the message says what happened.'),
         Unauthorized: errorResponse('Not signed in, or the token is invalid, expired or revoked.'),
         Forbidden: errorResponse('Signed in but not allowed (for example ADMIN_REQUIRED or MFA_SETUP_REQUIRED).'),
         NotFound: errorResponse('Not found (also returned for malformed ids).'),
@@ -447,8 +520,8 @@ function main() {
   md.push('');
   md.push('---');
   md.push('');
-  md.push('*Endpoint-level request/response schemas live in the module source under');
-  md.push('`backend/routes/`. Machine-readable versions: [`openapi.json`](openapi.json) (OpenAPI 3.1,');
+  md.push('*Fields, status codes and typed bodies of the main flows are in');
+  md.push('`openapi.json`; live events are in [SOCKET_EVENTS.md](SOCKET_EVENTS.md). Machine-readable versions: [`openapi.json`](openapi.json) (OpenAPI 3.1,');
   md.push('committed) and `backend/api-catalog.json` (generated locally).*');
 
   fs.writeFileSync(OUT_MD, md.join('\n'));
@@ -461,5 +534,5 @@ function main() {
   console.log(`${catalog.length} endpoints across ${modules.length} modules`);
 }
 
-module.exports = { buildCatalog, toOpenApi, toOpenApiPath, parseRegistrations, arrayConstants, splitArgs };
+module.exports = { RETIRED, buildCatalog, toOpenApi, toOpenApiPath, parseRegistrations, arrayConstants, splitArgs };
 if (require.main === module) main();
