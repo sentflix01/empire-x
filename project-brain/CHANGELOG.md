@@ -107,6 +107,7 @@
 - Sample photos batch 82: new About photos for Translation, Generator Supply, Study Abroad and Photography Class.
 - Sample photos batch 83: 13 item photos and three About photos that were too dark or showed the wrong thing are replaced, after viewing all 937 Unsplash item photos at phone size.
 - Sample photos batch 84: nine more unclear or misleading item photos replaced, including the batch 83 brow and camera photos.
+- Sample photos batch 85: nine more misleading or dark item photos replaced, and the Generator Supply "Generator service" photo corrected.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

@@ -2,6 +2,14 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Airport Shuttle" / "Hotel to airport" was "bRuXAqt84ag", a dark hotel luggage trolley: now suitcases loaded in the back of a van (batch 85).
+  "Airport Shuttle": {"Hotel to airport": "id:OIXq_nybBK0"},
+  # "Fire Safety" / "Fire alarm installation" was "9eHynv5JG9o", a fire extinguisher: now a red fire alarm call point on a wall (batch 85).
+  "Fire Safety": {"Fire alarm installation": "id:v2WdGv6n_mc"},
+  # "Motorcycle Parts" / "Fitting" was "IoY6GEyBJh8", a dark, unclear photo: now hands fitting a part to a motorcycle engine (batch 85).
+  "Motorcycle Parts": {"Fitting": "id:NIV7xNUGMbM"},
+  # "Metal Fabrication" / "Window grills and railings" was "YF1PiQsapoQ", closed shop shutters: now an ornate iron grill over a window (batch 85).
+  "Metal Fabrication": {"Window grills and railings": "id:MXrFkRqT0bc"},
   # "License Assistance" / "Licence renewal help" was "dww9tgI7x4Y", envelopes and a wax stamp: now hands writing on a form (batch 84).
   "License Assistance": {"Licence renewal help": "id:oCDvUGPSy94"},
   # "Business Registration" / "Licence renewal" was "JYVLuyGyxlQ", a craft table: now hands filling in an official form (batch 84).
@@ -14,7 +22,8 @@ A = {
   "Office Supplies": {"A4 paper, box of 5 reams": "id:12f58hsO1Gk"},
   # "Generator Supply" / "Emergency generator repair" was "bt7yXL17BGQ", an unclear dark photo: now hands repairing an electric machine with a spanner (batch 83).
   # "Generator Supply" / "Generator service" was "wUn5gdqhLNU", a dark, unclear photo: now the engine side of a large blue machine (batch 84).
-  "Generator Supply": {"Emergency generator repair": "id:W_V16LUnHYo", "Generator service": "id:69eRcyL73Uk"},
+  # "Generator Supply" / "Generator service" was "69eRcyL73Uk", the wrong photo, picked by mistake in batch 84: now an open engine with its belt and filter (batch 85).
+  "Generator Supply": {"Emergency generator repair": "id:W_V16LUnHYo", "Generator service": "id:QNY4z2AfQqE"},
   # "Soil Testing" / "Water test for irrigation" was "MPBZVmzzMho", drops on a wire: now a person in a lab coat pouring a water sample (batch 83).
   "Soil Testing": {"Water test for irrigation": "id:9WjYv5DjE6g"},
   # "Solar Energy" / "Solar water heater" was "omfN1pW-n2Y", ordinary solar panels: now a rooftop solar water heater with its tank (batch 83).
@@ -119,7 +128,8 @@ A = {
   # "Architecture Firm" / "Interior design" was the same photo as Real Estate Agency's hero: now a finished living room with fireplace and shelves (batch 33).
   "Architecture Firm": {"Interior design": "id:TPzXRLb64XM"},
   # "Flooring Install" / "Wooden and vinyl floors" was the same photo as Glass & Aluminum's hero: now a fan of wood and vinyl floor samples (batch 33).
-  "Flooring Install": {"Wooden and vinyl floors": "id:7m3ReTvWFKk"},
+  # "Flooring Install" / "Tile laying" was "7cm9oKHLFHY", a tile pattern with no work shown: now floor tiles being laid, with mortar and tools (batch 85).
+  "Flooring Install": {"Wooden and vinyl floors": "id:7m3ReTvWFKk", "Tile laying": "id:_sCavvK5Gbg"},
   # "Moving Service" / "Office move" was the same photo as Courier Franchise's hero: now archive boxes packed on an office shelf (batch 32).
   "Moving Service": {"Office move": "id:4Ie6yROSsRM"},
   # "Cooperative" / "Grain for buyers" was the same photo as Agro-Processing's hero: now open sacks of beans and grain (batch 32).
@@ -132,7 +142,8 @@ A = {
   # "Horticulture" / "Seedlings tray" was the same photo as Fruit Orchard's "Seedlings": now young seedlings in a nursery tray (batch 40).
   "Horticulture": {"Garden setup": "id:SI4hH-e76g8", "Seedlings tray": "id:E2LU2TGohZ4"},
   # "Taxi Service" / "Airport pick-up" was the same photo as Airport Greet's hero: now taxis at an airport terminal at night (batch 30).
-  "Taxi Service": {"Airport pick-up": "id:S4aUC-535w4"},
+  # "Taxi Service" / "Airport pick-up" was "S4aUC-535w4", a dark road seen from far away: now a yellow taxi sign on a car roof (batch 85).
+  "Taxi Service": {"Airport pick-up": "id:Eux9o_XFEEg"},
   # "Port Handling" / "Container clearing and forwarding" was the same photo as Business Registration's hero: now a container terminal with cranes at dusk (batch 30).
   "Port Handling": {"Container clearing and forwarding": "id:oL3wEM0JEwQ"},
   # "Special Needs" / "Parent support group" was the same photo as Addiction Treatment's hero: now a group sitting together, seen from behind (batch 30).
@@ -173,7 +184,9 @@ A = {
   "Chinese & Asian": {"Sweet and sour chicken": "id:8iiaALrjR54"},
   "Cleaning Supplies": {"Laundry soap 3 kg": "id:PWkf_HNas_k"},
   "Coffee Shop": {"Chechebsa": "id:wUi30yTt89g"},
-  "Concrete Cutting": {"Floor sawing": "id:ZYXXtS8_xXQ"},
+  # "Concrete Cutting" / "Core drilling" was "VLPUm5wP5Z0", a carpenter working with wood: now a round hole in a concrete wall (batch 85).
+  # "Concrete Cutting" / "Wall and slab cutting" was "SVfXlChg9HI", metal grinding: now a worker cutting paving with a disc cutter (batch 85).
+  "Concrete Cutting": {"Floor sawing": "id:ZYXXtS8_xXQ", "Core drilling": "id:5rqQIbP9EL8", "Wall and slab cutting": "id:MON4Sc8rAfk"},
   # "Container Sales" / "Container delivery" was "8wzA6oI5EbU", two decorated trucks with no container, shared with Port Handling: now a truck carrying one plain, unmarked container over a bridge (batch 78).
   "Container Sales": {"Fitting": "id:CxSuOhNF_q0", "Container delivery": "id:AzapXpDh2no"},
   # "Cosmetics Store" / "Make-up session" was the same photo as Makeup Agency's hero: now make-up brushes on a dark surface (batch 34).
@@ -225,7 +238,8 @@ A = {
   "Honey & Organic": {"Teff flour (5 kg)": "id:MBax9o0WwYQ", "White honey": "id:et7L0_eip5c"},
   "Hostel": {"Laundry": "id:S6jnHcI2Y-M"},
   "Hotel Restaurant": {"Fasting platter": "id:RTwZwRqcyVs", "Lunch set menu": "id:mmnKI8kMxpc"},
-  "IT Support": {"Computer repair": "id:7x0dGJqbfgk"},
+  # "IT Support" / "Network setup" was "3Nwt6w-KU3E", an almost black server rack: now blue network cables plugged into switches (batch 85).
+  "IT Support": {"Computer repair": "id:7x0dGJqbfgk", "Network setup": "id:_MauPmUJJ08"},
   # Batch 17: "Block ice" was "id:eYsLYe6ePGE" (a rendered cube); record kept in added_photos.json.
   "Ice Supply": {"Block ice": "id:XXtIJuB2XGE", "Event supply": "id:_R_5e0nwBH8"},
   "Image Consultant": {"Team workshop": "id:ZEVl7apdxrA"},
