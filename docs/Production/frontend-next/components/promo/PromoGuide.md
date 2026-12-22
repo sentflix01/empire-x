@@ -17,7 +17,7 @@ Newly introduced as part of recent development; see source and git history for t
 A button that opens one promo video in a phone-shaped dialog with the
 browser's controls; nothing loads until it is pressed. `video="guide"`
 ("Watch how it works", Get started), `"builder"` ("For business owners") or
-`"story"` ("For customers"), each with its own title and description
+`"story"` ("For customers"), or the feature clip `"selling"` ("Selling tools", 22 Dec 2026), each with its own title and description
 (`promo.*` in `locales/en.json`). The video carries an English subtitle track
 and, where the clip has one, an Amharic track ("አማርኛ"). The Amharic track is
 on by default when the app language is Amharic, and its cues sit at the top of
@@ -32,6 +32,11 @@ landing page puts a `link` under "Or explore as a guest" on phones and
 tablets only (`lg:hidden`), so the video is reachable above the fold there;
 not on a screen 500 px tall or less (a phone held sideways), where the hero
 has no room for another row.
+Since 21 Dec 2026 (DECISIONS "Landing hero on phones: a phone with the real
+app peeks from the bottom") the `link` also steps aside on phones and tablets
+at least 600 px tall, where the hero shows a large phone with the real app and
+a `pill` "Watch how it works" (with `cta`) on it; the `link` remains on short
+phones (500–599 px tall).
 
 `cta` (21 Dec 2026, landing page only; the feed banner is for signed-in
 people and leaves it off): a "Start free" link to `/register` sits under the

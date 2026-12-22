@@ -38,6 +38,20 @@ template (name, prices, Add dish, own photos, opening hours, contact, publish),
 about 4 min 43 s. The `owner-v2` files stay; to go back, point `builder` at
 `v2` again.
 
+`HERO_SHOT` (21 Dec 2026, DECISIONS "Landing hero on phones: a phone with the
+real app peeks from the bottom") names the landing hero's still for phones and
+tablets: the real Business feed (Bole Fresh Market) from `start-v2` at 50.9 s,
+cropped to the app screen, as `hero-shop-360x640-v1.webp` (26 KB) and
+`hero-shop-576x1024-v1.webp` (43 KB). The comment in the source gives the
+ffmpeg command to re-take it if that video is re-recorded. `PROMO.teaser`
+(a 15 s wordless loop, `scripts/promo/scenes/teaser.html`) was tried in the
+hero on the same day and replaced by the still; its files stay, unused.
+
+Since 22 Dec 2026 `PROMO.selling` is the first feature clip, "Selling tools"
+(`selling-v1`, about 1 min, en and am subtitles): products added by barcode,
+a low-stock alert, a coupon used at checkout, the week's numbers. It plays
+from the landing page's "More features" section.
+
 The three audience videos also name Amharic subtitles (`captionsAm`,
 `public/promo/<name>-v1.am.vtt`, added 14 Dec 2026). They have the same cues and
 timings as the English file. The English words drawn into the picture are unchanged;

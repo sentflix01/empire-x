@@ -5,6 +5,7 @@
  * "guide" (PROMO.guide, about 3 min: getting started, for anyone),
  * "builder" (PROMO.builder, about 4 min: for business owners) or "story"
  * (PROMO.story, about 4 min: for customers); audience videos, 14 Dec 2026.
+ * Feature clips (22 Dec 2026, about 1 min each): "selling" (PROMO.selling).
  * All three show the real app with English titles and subtitles
  * (decision "Promo videos show the real app in the animated style").
  * Nothing is downloaded until the button is pressed (decision
@@ -38,7 +39,7 @@ type Props = {
   /** Second line of a "row", such as "3 min". */
   meta?: string;
   /** Which video the button opens. */
-  video?: 'guide' | 'builder' | 'story';
+  video?: 'guide' | 'builder' | 'story' | 'selling';
   className?: string;
   /** A "row" on a dark background in both themes (the landing hero): white meta text and play circle. */
   onDark?: boolean;
@@ -68,7 +69,13 @@ const VIDEOS: Record<NonNullable<Props['video']>, { clip: PromoClip; label: Word
     label: ['promo.watchStory', 'For customers'],
     title: ['promo.storyTitle', 'For customers: everything near you'],
     description: ['promo.storyDescription', 'The real Nodbusiness app, with subtitles, for customers: react, comment, save and share in the For You feed; scroll the Business feed and visit a shop; find milk on the Nearby map at two shops with two prices; search sorted cheapest first and nearest first; read a supermarket\'s reviews, fill a cart, order, pay the shop directly, tap I\'ve paid, follow the delivery and give five stars; request a hotel room; compare two restaurants\' prices and order; book a salon appointment for a free time; and set a price-drop alert, see what you saved, Explore and invite friends.'],
+  },  selling: {
+    clip: PROMO.selling,
+    label: ['promo.watchSelling', 'Selling tools'],
+    title: ['promo.sellingTitle', 'Selling tools: stock, coupons and sales'],
+    description: ['promo.sellingDescription', 'The real Nodbusiness app, with subtitles, for shop owners: add products by scanning or typing their barcode, give a new one a name and a price and a count, and add stock to a product you already sell; save them all at once; lower a product\'s stock and get a low-stock notification, and see it in Inventory; make a 10% coupon that a customer types at checkout to save 45 ETB; and read the week\'s sales, orders and views in Business Analytics. Free to start; plans from 100 ETB a month.'],
   },
+
 };
 
 /**

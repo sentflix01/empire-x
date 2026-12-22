@@ -1,6 +1,6 @@
 # Nodbusiness — Vercel Setup Guide
 
-> **Last updated:** 2026-12-21 (Git deploys for main turned off, audit NB-282, NB-343); 2026-12-09
+> **Last updated:** 2026-12-22 (Git deploys for main turned off, audit NB-282, NB-343); 2026-12-09
 > **Current live URL:** https://nodbusiness.vercel.app
 > **Project:** `nodbusiness` on Vercel Hobby (free)
 
@@ -39,7 +39,7 @@
 
 ## How Deploys Work
 
-**Automatic:** after CI passes on a push to `main` that changes files in `frontend-next/`, the GitHub Actions `deploy.yml` workflow deploys it with the Vercel CLI, after the migrations and after the new backend is live on Render (audit NB-343). ~~The push itself does not deploy.~~
+**Automatic:** after CI passes on a push to `main` that changes files in `frontend-next/`, the GitHub Actions `deploy.yml` workflow deploys it with the Vercel CLI, after the migrations and after the new backend is live on Render (audit NB-343). The push itself does not deploy: `frontend-next/vercel.json` turns off Vercel's own Git deployments for `main` (`git.deploymentEnabled`). Keep that file. Without it, Vercel also deploys every merge straight to production, before CI and the migrations, and each merge uses two of the 100 deployments a day on the free plan.
 
 **Correction (2026-12-21, audit NB-282):** the Vercel Git integration **is connected**. Until this date every push to
 `main` also built a production deployment on Vercel within seconds (shown in Vercel with branch `main`), before the

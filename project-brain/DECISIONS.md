@@ -966,6 +966,7 @@ items in the open list until confirmed.
   1. Wordless motion graphics show the whole platform as one person's story: they post their life on the Personal feed; build a website from a ready-made template or from blank sections by adding photos, pasting links and filling simple forms; pick a colour and see it on every device; publish it to the Business feed (followers are told, people scan its QR code); customers order, message them and pay them directly; and the profile flips between Personal and Business. A pointing hand shows every tap, the camera zooms in on each field and a face reacts. The guide and landing clips also carry **English text**: real words on the screens, a subtitle band with highlighted key words and a step tab; the guide adds a title card for each step and callout bubbles beside the hand ("Tap Publish"). All words live in `scripts/promo/copy.js`; another language is a new block there plus a render with `?lang=`. The feed banner stays wordless, because it plays small behind the banner's own headline.
   2. **Feed banner:** a 12 s clip (pick a template, add a photo and a link, publish, the card appears in the Business feed) plays behind the "Build Your Mini Website" text from `sm` up, with solid brand blue under the text fading into the clip (white text stays at 5.2:1). On phones it used to play as a strip under the text. Since 13 Nov 2026 (owner) it plays inside the banner at every size (`components/feed/FeedPromoBanner.tsx`), and the banner stays the size of its text (about 233 px on a 400 px phone instead of about 380 px). The animation shows first, with the badge and text hidden and "Join Free" always visible. A slider next to "Join Free" lets the viewer fade the text in while a solid brand-blue layer covers the clip; at the top the banner is the plain blue text banner (white text 5.2:1). The heading stays in the accessibility tree, and with reduced motion or data saving the text shows with no slider. The pause and guide buttons sit at the top right, clear of the app's floating help buttons.
   3. **Landing hero:** a 59 s version of the story plays inside a phone frame beside the text from `lg` up and under the buttons below `lg`. It replaces the two floating decorative cards.
+     - *Amended 2026-12-21 ("Landing hero on phones: a phone with the real app peeks from the bottom"):* on phones and tablets at least 600 px tall the hero shows a still of the real app in a large phone instead of a clip; the 59 s clip stays beside the text on desktop and in the section under the hero on phones and tablets.
   4. A clip's file is requested only once its frame is a quarter visible, never with reduced motion or Save-Data on (`useBrandMotion`); the poster still shows instead. Each clip has a small and a large H.264 MP4, and the player picks the smaller one that covers the frame. Budgets: banner ≤ 400 KB, landing ≤ 2 MB (phones load the ≤ 1.1 MB small version).
   5. Every clip has a 44 px pause button (WCAG 2.2.2) and a screen-reader description of the same story.
   6. **Full guide (about 170 s, eight steps):** a "Watch how it works" button under the landing phone, and a round play button on the feed banner, open it in a modal player with controls. It downloads only when opened (budget ≤ 4.5 MB). Its subtitles are also a WebVTT track (`public/promo/guide-v4.en.vtt`) for caption tools.
@@ -1274,6 +1275,7 @@ items in the open list until confirmed.
      - With reduced motion it is the still logo, with no signals.
      - **Accepted accessibility exception.** The logo has no pause/play button: the owner judged a player control wrong for a logo. WCAG 2.2.2 (Pause, Stop, Hide) asks for a way to pause motion that starts by itself and lasts more than 5 s, so the repeating turn does not meet it. What mitigates it: the motion is slow and decorative, it rests between turns, it stops off screen, it carries no information, and anyone who turns on reduced motion in their device settings sees a still logo. Revisit this if an accessibility review or a customer requires full 2.2.2 conformance; the fix would be one turn on load, or a site-wide "reduce motion" setting.
   3. **One screen.** The hero is exactly one screen tall (`100svh`, header included) on every device, and every size in it follows both width and height. On phones and tablets the phone video and the "Watch" rows move to the section right under the hero; on desktop they sit beside the text, sized by the screen height.
+     - *Amended 2026-12-21 ("Landing hero on phones: a phone with the real app peeks from the bottom"):* on phones and tablets at least 600 px tall the content sits at the top of the hero and a large phone with the real app rises from its bottom edge; the section below keeps the videos and the "Watch" rows.
   4. **Theme.**
      - The header and hero are dark in both themes: the deep blue → violet gradient with white text, and a `--hero-ink` header that is the same in both themes.
      - Only the "Start free" buttons (hero and header) follow the theme: brand blue with a white ring and white text in light, white with brand-blue text in dark.
@@ -4341,6 +4343,7 @@ items in the open list until confirmed.
      a "Start free" link to `/register` under the player and, when the video ends, "Ready to try it?" with "Start
      free" and "Watch again". The signed-in feed banner gets none.
   3. **A Watch link above the fold on phones and tablets**, under "Or explore as a guest" (`lg:hidden`).
+     - *Amended 2026-12-21 ("Landing hero on phones: a phone with the real app peeks from the bottom"):* where the hero shows the phone with the real app (phones and tablets at least 600 px tall), that phone carries the same "Watch how it works" button with `cta` and the small link steps aside; the link stays on phones 500–599 px tall.
   4. **The owner video's builder part is recorded on the Live preview** (`capture-owner.mjs` steps `o2-tpl`,
      `o2-build`, `o2-edit`): tap a heading and type, item Settings → Sold out, Delete item, Add a section below,
      Move up, Remove, the Video part's link, the owner's own contact details, Change photo (the sample photos
@@ -4488,3 +4491,118 @@ items in the open list until confirmed.
   about 5 Actions minutes per run.
 - **How to reverse:** remove the `studio-webkit` entry and its step from `.github/workflows/ci.yml`, and the two
   projects from `frontend-next/playwright.config.ts`.
+
+### 2026-12-21 — Landing hero on phones: a phone with the real app peeks from the bottom
+
+- **Status:** Accepted (owner, 21 Dec 2026). In steps: the owner asked to move the hero's content up and put the promo
+  video in the empty space at the bottom on phones; after research chose "Approve recommended" (logo stays left, a
+  short video, measure with tests now and with the free Vercel Web Analytics tier after launch); then judged the
+  first build ("a 15 s teaser in a small phone") "not professional" and asked for an audit; then chose the audited
+  alternative shown on a Pixel 7 ("let update like the last part on the picture"), replacing the small Watch link
+  where the phone shows ("no", to keeping both), and "Yes start building".
+- **Decision owner:** Project owner
+- **Context:** The hero is one screen tall and centred its content, leaving an empty band under "Or explore as a
+  guest" on most phones (139 px at 320×774, 159 px at 390×844) and no picture of the product on a phone's first
+  screen. "Landing videos v2" (same day) added a small "Watch how it works · 3 min" link there.
+- **Research (sources):**
+  - People look most at the first screen and scan it in an F-shape on phones too
+    ([NN/g](https://www.nngroup.com/articles/F-shaped-pattern-reading-web-content/)): the value and "Start free" stay
+    first and left-aligned ([WebAIM](https://webaim.org/techniques/textlayout/)).
+  - A hero video often becomes the page's Largest Contentful Paint and its effect on sign-ups is mixed
+    ([web.dev](https://web.dev/learn/performance/video-performance),
+    [Shopify](https://performance.shopify.com/blogs/blog/fast-video-banners)); data costs about $0.47–1.71 per GB in
+    Ethiopia ([RAMP Q1 2025](https://researchictafrica.net/2025/03/31/ramp-index-insights-quarter-1-2025/)).
+  - A muted video that plays by itself for more than 5 s needs a pause control
+    ([WCAG 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide)); a still needs none.
+- **Audit of the first build (15 s teaser, never merged):** iPhones never saw it (Safari's visible height, 664 px on
+  an iPhone 14, was under its 700 px threshold); its flat drawings and zoomed-in words looked like a wireframe; the
+  frame was 117–158 px wide with a 44 px pause button over it; a large "Watch" card beside it competed with "Start
+  free"; and the small phone and card looked unbalanced.
+- **Decision:**
+  1. **Phones and tablets at least 600 px tall** (below `lg`; 600 px includes real phones in their browsers): the
+     hero's content sits at the top, unchanged and left-aligned, and `HeroShot` shows a large phone (72 % of the
+     width, up to 18rem) with a still of the **real app**: the Business feed with Bole Fresh Market (cover, distance,
+     rating, catalogue, prices, Order), from "Get started" v2 at 50.9 s (`HERO_SHOT`, 26 KB on phones). The phone
+     rises from the hero's bottom edge and is cut by it, which invites the scroll.
+  2. **One Watch cue:** "Watch how it works" (`PromoGuide` `pill` with `cta`) sits near the top of the phone, so it is
+     on screen even where only a strip of the phone shows; it opens the full video with its "Start free" panel. The
+     small Watch link of "Landing videos v2" steps aside on these screens and stays on phones 500–599 px tall.
+  3. **No video with the page:** the picture is a still, so nothing moves (no pause button needed) and nothing large
+     downloads; it is `loading="lazy"`, so short phones, phones held sideways and desktop never fetch it.
+  4. **Unchanged:** shorter phones (content centred), desktop (the phone video beside the text), the logo rule of
+     14 Nov 2026, and the section under the hero (the 59 s loop and the three "Watch" rows).
+- **Options rejected:** the 15 s teaser in a small phone (audit above); a centred logo; keeping both the phone and
+  the small link (two Watch cues together); a hero taller than one screen; a paid stock clip (free first).
+- **Measuring:** `e2e/performance-budget.spec.ts` (a phone fetches one still under 60 KB; a short phone and a desktop
+  fetch none) and `e2e/landing-hero-fit.spec.ts` (15 device profiles: the phone under the guest link with at least
+  90 px showing and its Watch button on screen; no second Watch link; no phone on short screens or desktop). After
+  launch, compare "Start free" taps with and without the phone on the free tier of Vercel Web Analytics.
+- **Known limits:** the still shows the demo's hand pointer about 70 % down the screen, below what most phones
+  show; on a tall tablet more of the phone shows. Re-take the still (command in `lib/promoAssets.ts`) if "Get started"
+  is re-recorded.
+- **How to reverse:** in `components/landing/LandingContent.tsx` remove `<HeroShot />` and the
+  `max-lg:[@media(min-height:600px)]:…` classes (the hero centres its content again and the small link returns on
+  every phone). The still and the teaser files can stay.
+- **Consequences:** `components/landing/LandingContent.tsx` (`HeroShot`), `lib/promoAssets.ts` (`HERO_SHOT`, and
+  `PROMO.teaser` kept unused), `public/promo/hero-shop-*-v1.webp`, `public/promo/teaser-*-v1.*`,
+  `scripts/promo/render.mjs` and `scripts/promo/scenes/teaser.html` (the teaser, kept); tests
+  `test/landing/landingContent.test.tsx`, `e2e/landing-hero-fit.spec.ts`, `e2e/performance-budget.spec.ts`; module
+  notes under `docs/Production/frontend-next/` (LandingContent, PromoGuide, promoAssets). Amends point 3 of the
+  2026-11-14 hero decision, point 3 of the 2026-11-11 promo video decision and point 3 of "Landing videos v2".
+
+### 2026-12-22 — Feature clips: short videos for the features the long videos miss
+
+- **Status:** Accepted (owner, 21 Dec 2026: chose "Short clips" and "Selling tools" first when asked). The clip's
+  wording is Claude's. Its Amharic captions and the five new landing and player lines were approved by Claude under the
+  owner's standing instruction of 21 Dec 2026 ("approve the language by yourself then if it has any defect i will tell
+  you").
+- **Decision owner:** Project owner
+- **Context:** The landing video review (21 Dec 2026) found about 20 built features that none of the three audience
+  videos shows. Those videos are already 4–5 minutes, and most viewers stop within the first minute.
+- **Decision:**
+  1. Missing features get **short clips** (30–60 s, 9:16, English titles and subtitles, Amharic subtitle track), one
+     group each, in a new **"More features"** section on the landing page under the hero. The hero, with its
+     one-screen tests, is unchanged.
+  2. **Planned groups, in this order:**
+     - Selling tools: done, `selling-v1`.
+     - Try it first: guest and demo, the Amharic switch, install like an app, the AI assistant and Page guide.
+     - Safe and private: reporting, appeals, two-factor sign-in, data export.
+     - Social: Stories, groups and channels, hashtags and directories.
+     - Track an order: parcel tracking and the guest order link.
+     - More kinds of business: tours, classes, rentals, gift cards, quotes, jobs.
+  3. **Selling tools** (`scripts/promo/real/capture-selling.mjs`, `scenes/selling.html`):
+     - Scan many products. The barcode is typed, the app's own fallback when there is no camera; the caption says
+       "Scan a barcode, or type its number".
+     - A low-stock notification and Inventory.
+     - A coupon (TEFF10) that a customer applies at checkout.
+     - Business Analytics.
+  4. **Left out of the clip, on purpose:**
+     - The **AI description**. Its button only shows when an AI provider is configured, and the clip does not fake an
+       AI result.
+     - The **plans page**. On the local stack it says "Checkout is not configured for ETB on this plan yet". Plans
+       appear as one caption: "Free to start. Plans from 100 ETB a month" (the prices from `/api/subscriptions/plans`).
+  5. **Demo data** (local database only, removed with the seeded users), the same practice as 2026-12-14:
+     - 12 orders over the last 7 days and product view counts for Abebe Store;
+     - a barcode on Teff flour, so a re-scan adds stock.
+- **Found while recording, fixed:** Business Analytics on phones squeezed its title into a narrow column beside the
+  Export CSV and Google Sheets buttons, and the page was wider than a 360 px screen. The header now wraps.
+- **How to reverse:** remove the "More features" section from `components/landing/LandingContent.tsx`; the clip files
+  can stay in `public/promo/`.
+
+### 2026-12-22 — One production deploy per merge: Vercel's Git deployments of main are off
+
+- **Status:** Accepted (owner, 22 Dec 2026: "Stop duplicate deploys")
+- **Decision owner:** Project owner
+- **Context:** Every merge into `main` deployed the frontend to production twice: at once through Vercel's Git
+  connection, and again through `deploy.yml` after CI (for example `cf8406c7`, `d1b32118` and `67071828` on 21 Dec).
+  The first one skipped the CI gate and the database migrations, although the deployment docs said a push alone does
+  not deploy. Together with the pull request previews it used up the free plan's 100 deployments a day, and on 21 and
+  22 Dec the real deploy was refused.
+- **Decision:** `frontend-next/vercel.json` sets `git.deploymentEnabled` to `{ "main": false }`. `deploy.yml` is the
+  only production deploy. Pull request previews stay on.
+- **Options rejected:** turning off all Git deployments (previews are useful); disconnecting the repository in the
+  Vercel dashboard (also stops previews, and nothing in Git would show it); Vercel Pro (costs money).
+- **Gap:** previews still count towards the 100 a day, so many small pull requests can still reach the limit. The paid
+  option is Vercel Pro ($20 a month).
+- **How to reverse:** delete `frontend-next/vercel.json` and `frontend-next/test/vercelConfig.test.ts`.
+- **Source:** Vercel docs, "Git configuration" (`git.deploymentEnabled`).

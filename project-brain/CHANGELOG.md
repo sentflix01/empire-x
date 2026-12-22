@@ -374,6 +374,11 @@ deployed commit (`GET /health` → `commit`). Older deploys: `docs/operations/CH
 - Six release gates recorded as Proposed (DECISIONS 2026-12-18). Found while preparing: the repository is public on
   GitHub, although the docs describe it as private.
 
+## 2026-12-22 — Vercel no longer deploys main by itself
+
+- `frontend-next/vercel.json` turns off Vercel's Git deployments for `main`. `deploy.yml` stays the only way to
+  production (DECISIONS 2026-12-22, "One production deploy per merge").
+
 ## 2026-12-15 — Sample photos from Flickr through Openverse
 
 - Sample photos can also come from Flickr, found through Openverse, under the same licence and credit rules as
@@ -478,6 +483,9 @@ deployed commit (`GET /health` → `commit`). Older deploys: `docs/operations/CH
 - Sample photos batch 79: the Speech Therapy hero (an empty lounge) is now a child with an alphabet puzzle, one Speech Therapy gallery photo now shows picture-and-letter puzzle pieces, and the Refrigerated Transport hero is now a white trailer truck on the road.
 - Sample photos batch 80: Speech Therapy "Speech assessment" (a blank notebook) is now a form being filled in on a clipboard, and its About photo (a desk) is now two children pointing at pictures in a storybook.
 - Sample photos batch 81: new About photos for Courier Service (the old one had a readable Uber Eats label), Tattoo Studio, Waterproofing and Addiction Treatment.
+- Sample photos batch 82: new About photos for Translation, Generator Supply, Study Abroad and Photography Class.
+- Sample photos batch 83: 13 item photos and three About photos that were too dark or showed the wrong thing are replaced, after viewing all 937 Unsplash item photos at phone size.
+- Sample photos batch 84: nine more unclear or misleading item photos replaced, including the batch 83 brow and camera photos.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

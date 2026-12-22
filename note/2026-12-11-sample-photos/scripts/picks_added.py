@@ -2,6 +2,25 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "License Assistance" / "Licence renewal help" was "dww9tgI7x4Y", envelopes and a wax stamp: now hands writing on a form (batch 84).
+  "License Assistance": {"Licence renewal help": "id:oCDvUGPSy94"},
+  # "Business Registration" / "Licence renewal" was "JYVLuyGyxlQ", a craft table: now hands filling in an official form (batch 84).
+  "Business Registration": {"Licence renewal": "id:KgLkBRGyDLM"},
+  # "Quantity Surveyor" / "Payment certificate review" was "_1QHMYHNeN0", an almost black photo: now hands working with a calculator at a desk (batch 84).
+  "Quantity Surveyor": {"Payment certificate review": "id:JhevWHCbVyw"},
+  # "Refrigerated Transport" / "Cold truck hire" was "5r_SeThjZ54", a vehicle door too close to recognise: now a plain white van in front of snowy mountains (batch 84).
+  "Refrigerated Transport": {"Cold truck hire": "id:Dp7d8vPhiM0"},
+  # "Office Supplies" / "A4 paper, box of 5 reams" was "X0G0MqtecWI", a blurred file tray: now tall stacks of paper on pallets (batch 83).
+  "Office Supplies": {"A4 paper, box of 5 reams": "id:12f58hsO1Gk"},
+  # "Generator Supply" / "Emergency generator repair" was "bt7yXL17BGQ", an unclear dark photo: now hands repairing an electric machine with a spanner (batch 83).
+  # "Generator Supply" / "Generator service" was "wUn5gdqhLNU", a dark, unclear photo: now the engine side of a large blue machine (batch 84).
+  "Generator Supply": {"Emergency generator repair": "id:W_V16LUnHYo", "Generator service": "id:69eRcyL73Uk"},
+  # "Soil Testing" / "Water test for irrigation" was "MPBZVmzzMho", drops on a wire: now a person in a lab coat pouring a water sample (batch 83).
+  "Soil Testing": {"Water test for irrigation": "id:9WjYv5DjE6g"},
+  # "Solar Energy" / "Solar water heater" was "omfN1pW-n2Y", ordinary solar panels: now a rooftop solar water heater with its tank (batch 83).
+  "Solar Energy": {"Solar water heater": "id:XQ6CeVnlCH4"},
+  # "Paint Shop" / "Painting service" was "_rEP16HvSxI", a hand on a cloth book: now a hand rolling paint onto a wall (batch 83).
+  "Paint Shop": {"Painting service": "id:rMVjOX8nm2U"},
   # "Lash Extensions" / "Lash removal" was a photo credited to the studio account "Bermix Studio": now a lash technician working along a client's lash line with a micro-brush, an under-eye pad in place (batch 74).
   "Lash Extensions": {"Lash removal": "id:mH9EVnrSAnE"},
   # "Travel Agency" / "Visa document help" was a photo shared with the Immigration hero and the Visa Service item: now miniature travellers with luggage carts on a passport page full of visa stamps (batch 66).
@@ -59,7 +78,8 @@ A = {
   # "Surveying" / "Topographic survey" was the same photo as Engineering's "Structural design": now a total station on a tripod at an old stone site (batch 40).
   "Surveying": {"Topographic survey": "id:-tcGBtU7O6Q"},
   # "Beauty School" / "Braiding course" was the same photo as Hair Salon's "Box braids": now finished cornrows seen from above (batch 39).
-  "Beauty School": {"Braiding course": "id:Dxhqg3QZzac"},
+  # "Beauty School" / "Braiding course" was "Dxhqg3QZzac", an almost black photo: now a braid seen from behind (batch 83).
+  "Beauty School": {"Braiding course": "id:ZvPoZtY-0ng"},
   # "Law Firm" / "Contract review" was the same photo as Business Registration's "Sole trader registration": now a pen resting on a notepad (batch 39).
   "Law Firm": {"Contract review": "id:OuTruf749dM"},
   # "Waste Management" / "Business collection contract" was the same photo as Environmental's "Environmental impact assessment": now commercial bins in a car park (batch 39).
@@ -106,7 +126,8 @@ A = {
   # "Cooperative" / "Honey from our members" was the same photo as Honey & Organic's "Forest honey (500 g)": now hands lifting a honeycomb frame with bees from a hive (batch 44).
   "Cooperative": {"Grain for buyers": "id:NV7JE-epsPg", "Honey from our members": "id:0K9yfCe-yx4"},
   # "Event Equipment" / "Chairs and tables" was the same photo as Wedding Planner's hero: now round tables and chairs set in an event hall (batch 31).
-  "Event Equipment": {"Chairs and tables": "id:_Djr0iDc7ys"},
+  # "Event Equipment" / "Sound and lights" was "MGY7hPBcVOY", a structure at night with a string of lights: now a lit stage with microphones and instruments (batch 83).
+  "Event Equipment": {"Chairs and tables": "id:_Djr0iDc7ys", "Sound and lights": "id:LHR6tUw8N34"},
   # "Horticulture" / "Garden setup" was the same photo as Landscaping's hero: now hands digging a raised garden bed (batch 31).
   # "Horticulture" / "Seedlings tray" was the same photo as Fruit Orchard's "Seedlings": now young seedlings in a nursery tray (batch 40).
   "Horticulture": {"Garden setup": "id:SI4hH-e76g8", "Seedlings tray": "id:E2LU2TGohZ4"},
@@ -141,8 +162,11 @@ A = {
   "Bookshop & Stationery": {"Amharic novel": "id:6H9H-tYPUQQ", "Grade 12 exam guide": "id:gdeIn8lsTzs"},
   # "Bottled Water" / "Office supply" was the same photo as Electronics & Appliances's "Delivery and installation": now rows of 20-litre water-cooler jugs (batch 39).
   "Bottled Water": {"Water 20 L": "id:dhn9yzJ9ZBw", "Office supply": "id:s07YyIaOkDU"},
-  "Call Center": {"Outbound calls": "id:_aXa21cf7rY", "After-hours answering": "id:EH9f0TI5wco"},
-  "Camera Rental": {"Video light kit": "id:S6OSYUlvJxo", "Wedding shoot kit": "id:8q_3BQW4RXo", "Camera body": "id:v-s6EEMSzYc"},
+  # "Call Center" / "After-hours answering" was "EH9f0TI5wco", an almost black photo: now a lit desk at night with a laptop and headphones (batch 83).
+  "Call Center": {"Outbound calls": "id:_aXa21cf7rY", "After-hours answering": "id:0YlLwC51hjo"},
+  # "Camera Rental" / "Camera body" was "v-s6EEMSzYc", an almost black photo: now a camera body on a white background (batch 83).
+  # "Camera Rental" / "Camera body" was "siz7hRFRatE", a camera mostly in silhouette: now a camera seen from the side on white (batch 84).
+  "Camera Rental": {"Video light kit": "id:S6OSYUlvJxo", "Wedding shoot kit": "id:8q_3BQW4RXo", "Camera body": "id:3QbOHeqZnE4"},
   "Campground": {"Campfire and dinner": "id:TRys9NU8GiQ"},
   "Car Care Products": {"Car shampoo 1 L": "id:MwPldYB0izw", "Wash kit": "id:K5y-NA_5U1I", "Fitting or installation": "id:3G7GwAbPRE0"},
   "Chemical Supplies": {"Delivery to your site": "id:1Eaf9pTJP_0", "Safety data sheets": "id:vT7r4YYbX0w", "Water treatment chemicals": "id:wzcyEpk2eWw"},
@@ -173,7 +197,8 @@ A = {
   "Extension Services": {"Business plan for your farm": "id:KdeqA3aTnBY", "Training for farmer groups": "id:vWjwXHGd13Y", "Farm visit and advice": "id:NWrp3FK68yE"},
   # "Eye Care & Optical" / "Glasses frames" was a photo credited to the company account "GlassesShop": now a pair of thin metal-framed glasses on a grey cloth (batch 58).
   "Eye Care & Optical": {"Contact lens fitting": "id:KJOAin3cego", "Contact lenses": "id:LuG3RG5BJVw", "Glasses frames": "id:2hYE51CFOpw"},
-  "Farm Software": {"Free demo": "id:5mb398I76Jo"},
+  # "Farm Software" / "Farm records app" was "qjewkQ3JeVU", a blank board: now a person using a phone beside a crop field (batch 83).
+  "Farm Software": {"Free demo": "id:5mb398I76Jo", "Farm records app": "id:Bx7kEzUhNu0"},
   "Fashion & Clothing Store": {"Netela scarf": "id:hnCM87XGihE"},
   # "Fertility Clinic" / "First consultation" was a photo credited to the studio account "Bermix Studio": now a doctor's hands typing at a desk beside a stethoscope (batch 61).
   "Fertility Clinic": {"Follow-up visit": "id:8WYkI3cEZm8", "First consultation": "id:FQQoUPVb_1c"},
@@ -220,16 +245,20 @@ A = {
   # "Occupational Therapy" / "Therapy session" was a photo credited to the brand account "Sincerely Media": now a wooden lacing board threaded with coloured cords (batch 59).
   # "Occupational Therapy" / "Assessment" was a photo credited to the studio account "Sincerely Media": now a hand squeezing a grip trainer, as in a grip-strength test (batch 74).
   "Occupational Therapy": {"Home or school visit": "id:Cl2DhalcsO0", "Therapy session": "id:XXO80UT3yfc", "Assessment": "id:BxIeWbR8oLE"},
-  "Oil Distributor": {"Cooking oil (20 L)": "id:Ow9n0Nlv7EM"},
+  # "Oil Distributor" / "Cooking oil (5 L)" was "XV1CK2z5VYg", a red liquid: now cooking oil poured from a large bottle into a pan (batch 84).
+  "Oil Distributor": {"Cooking oil (20 L)": "id:Ow9n0Nlv7EM", "Cooking oil (5 L)": "id:q7A80rzvIOQ"},
   "Oilseed Farming": {"Sesame for local buyers": "id:HlDtashlk_k"},
   # "Oncology Center" / "Follow-up visit" was the same photo as four other clinics' "Follow-up visit": now a patient's hand with an IV line (batch 37).
   "Oncology Center": {"Follow-up visit": "id:UF-wfL1A2x8"},
   # "Organic Certification" / "Farm inspection" was the same photo as Farm Software's hero: now a man checking a wheat field, seen from behind (batch 33).
   # "Organic Certification" / "Group certification for cooperatives" was a photo credited to the studio account "Sincerely Media": now a farmer picking tea leaves into a basket on a green plantation (batch 66).
   "Organic Certification": {"Group certification for cooperatives": "id:i_SDhngpBAk", "Farm inspection": "id:TP3bvMatFUc"},
-  "Pediatric Clinic": {"Growth check-up": "id:oXosnj63Tqs"},
+  # "Pediatric Clinic" / "Vaccination visit" was "zsKFQs2kDpM", a jar of pens: now a gloved hand holding a syringe (batch 83).
+  "Pediatric Clinic": {"Growth check-up": "id:oXosnj63Tqs", "Vaccination visit": "id:4-mGRdpO6Ac"},
   "Perfume Shop": {"Gift set": "id:oE99v6kcxV4"},
-  "Permanent Makeup": {"Consultation and patch test": "id:TxBQ7yLj6JU", "Touch-up visit": "id:_wK8VnF5yao"},
+  # "Permanent Makeup" / "Brow microblading" was "CqEGy4zAmbI", lash extensions, the wrong service: now a close-up of a full, defined eyebrow (batch 83).
+  # "Permanent Makeup" / "Brow microblading" was "JQudvIiyLEQ", an untreated brow with a red eye: now a neatly shaped, full eyebrow in close-up (batch 84).
+  "Permanent Makeup": {"Consultation and patch test": "id:TxBQ7yLj6JU", "Touch-up visit": "id:_wK8VnF5yao", "Brow microblading": "id:1E8IcsKadiY"},
   "Pet Shop": {"Cat litter 5 L": "id:jsOntXL3T1A", "Dog food 10 kg": "id:xWKBOhVXBQ4", "Nail clipping": "id:phj49538YNY"},
   "Photo Tour": {"Market photo tour": "id:-ts92kxGCLk"},
   # "Physiotherapy" / "First assessment" was a photo credited to the brand account "Sincerely Media": now a therapist stretching a client's raised leg, face not shown (batch 59).
@@ -280,7 +309,8 @@ A = {
   "Tej & Traditional": {"Shiro": "id:fK_HVGbF84A", "Tibs": "id:fIJdNHDnM3c"},
   "Test Prep Center": {"SAT preparation": "id:qyn--WWcpfI"},
   "Textile & Fabric": {"Habesha kemis fabric": "id:AD8-6XKSydk"},
-  "Thrift Store": {"Denim jacket (pre-loved)": "id:_BDBEP0ePQc"},
+  # "Thrift Store" / "Leather handbag (pre-loved)" was "b4r2ygkK8Wc", a mix of clothes with no clear handbag: now a worn leather handbag (batch 83).
+  "Thrift Store": {"Denim jacket (pre-loved)": "id:_BDBEP0ePQc", "Leather handbag (pre-loved)": "id:Aqx94H6bi4g"},
   # "Tile & Flooring" / "Tile fitting" was a photo credited to the company account "Point3D Commercial Imaging Ltd.": now a tiler's hand spreading grout over terracotta floor tiles, face not shown (batch 54).
   "Tile & Flooring": {"Tile fitting": "id:XGDmWsrvHU0"},
   # "Tourist Car Rental" / "Airport transfer" was the same photo as Bed & Breakfast's "Airport pickup": now a traveller seen from behind pulling a suitcase past parked cars (batch 52).
@@ -293,7 +323,8 @@ A = {
   # "Truck Stop" / "Diesel" was the same photo as Gas Station's "Diesel": now a gloved hand lifting a diesel nozzle beside a truck wheel (batch 49).
   "Truck Stop": {"Meals for drivers": "id:YCIsQDGfd40", "Shower and rest room": "id:lJewNo29uf0", "Benzine": "id:f4UbPVbJcjw", "Diesel": "id:OkDuyuQAPv4"},
   # "Vehicle Import" / "Pre-purchase inspection" was the same photo as Auto Parts & Garage's "Car service": now a hand shining a small torch into an engine bay (batch 45).
-  "Vehicle Import": {"Import on order": "id:e_xq6P6NeHE", "Pre-purchase inspection": "id:ZFIgxM5BP5g"},
+  # "Vehicle Import" / "Pre-purchase inspection" was "ZFIgxM5BP5g", a dark, unclear photo: now a mechanic's hands under the hood of a red car (batch 84).
+  "Vehicle Import": {"Import on order": "id:e_xq6P6NeHE", "Pre-purchase inspection": "id:c2ZR3x1Zwwg"},
   "Vehicle Leasing": {"Pick-up lease": "id:YhsS8zptm2o"},
   "Vet Pharmacy": {"Dewormer": "id:Ci1nQNQDfmA", "Wound spray": "id:mPkTQZq9Ork"},
   # "Veterinary Clinic" / "Farm visit" was the same photo as Veterinary Services' "Emergency farm visit": now a man kneeling beside a tethered cow on a farm (batch 50).
@@ -378,6 +409,18 @@ H = {
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
 # batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
 B = {
+  # Was "QfQW294I8sQ", a generic desk: now a small wooden house with measuring tapes (batch 83).
+  "Quantity Surveyor": "id:PK6NDtsYy00",
+  # Was "jSO8XUP6Di8", syringes in a travel bag: now a gloved hand dropping a used tube into a medical waste box (batch 83).
+  "Medical Waste": "id:6OYM-k4x2Qk",
+  # Was "MBv1VJ2Q4-Q", an almost black photo of a lens: now hands opening a film camera on a table (batch 82).
+  "Photography Class": "id:sgY6YgXnFs4",
+  # Was "eUjufrdx_bM", a dark photo of a passport: now a bright world map covered in pins (batch 82).
+  "Study Abroad": "id:nomAp6_KVXU",
+  # Was "-XE7uhxtUHM", a machine that looks like a water pump: now a row of large green generators (batch 82).
+  "Generator Supply": "id:wUuq69GGLnU",
+  # Was "9w0xGs9_3G0", glasses on an open book, almost the same photo as Test Prep Center: now a two-language dictionary page (batch 82).
+  "Translation": "id:5Z8mR4vqJD4",
   # Was "BlIhVfXbi9s", a wall clock and a plant: now a circle of open hands, as in a support group (batch 81).
   "Addiction Treatment": "id:fkFNBCQ6kQA",
   # Was "qYqDIPB3sik", a metal water tank: now raindrops standing on a waterproof membrane over a wall frame (batch 81).
@@ -385,7 +428,8 @@ B = {
   # Was "EQucs66pts0", an almost black photo: now gloved hands tattooing a small design, no face shown (batch 81).
   "Tattoo Studio": "id:UVdrN_Wi4P0",
   # Was "vKbqctqiZEg", a delivery bag with a readable Uber Eats label: now a plain taped cardboard parcel (batch 81).
-  "Courier Service": "id:Yji-AlsZpHU",
+  # Was "Yji-AlsZpHU", a parcel half in shadow: now a courier seen from behind, carrying parcels across a street (batch 83).
+  "Courier Service": "id:KSQgzzn3dW0",
   # Was "kubiNW8MceM", a desk with a laptop: now two children, faces hidden, pointing at pictures in a storybook (batch 80).
   "Speech Therapy": "id:zRwXf6PizEo",
   # Was "inoZpsBQRqk", a photo credited to the studio account "Sincerely Media": now a clinician fitting a wrist splint on a patient's forearm (batch 76).

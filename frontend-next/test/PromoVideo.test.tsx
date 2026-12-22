@@ -150,6 +150,15 @@ describe('PromoGuide', () => {
     expect(screen.getAllByTestId('promo-guide-video')).toHaveLength(1);
   });
 
+  it('opens the Selling tools clip with its own title, file and subtitles', () => {
+    render(<PromoGuide video="selling" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Selling tools' }));
+    screen.getByRole('dialog', { name: 'Selling tools: stock, coupons and sales' });
+    const video = screen.getByTestId('promo-guide-video');
+    expect(video.querySelector('source')?.getAttribute('src')).toMatch(/^\/promo\/selling-\d+x\d+-v\d+\.mp4$/);
+    expect(video.querySelector('track')?.getAttribute('src')).toMatch(/^\/promo\/selling-v\d+\.en\.vtt$/);
+  });
+
   it('offers Start free under the player and when the video ends, only with cta', () => {
     const { unmount } = render(<PromoGuide />);
     fireEvent.click(screen.getByRole('button', { name: 'Watch how it works' }));

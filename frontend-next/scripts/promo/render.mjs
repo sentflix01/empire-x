@@ -64,6 +64,12 @@ const SCENES = {
     version: 'v2', css: [360, 640], scale: 2, fps: 30, poster: 1.5, captions: true, subs: ['am'],
     renditions: [{ w: 720, h: 1280, budget: 5400 * KB }, { w: 480, h: 854, budget: 2900 * KB }],
   },
+  // Feature clips (22 Dec 2026): 30–60 s each, one group of features, shown in the
+  // landing page's "More features" row. Same bytes per second as the audience videos.
+  selling: {
+    version: 'v1', css: [360, 640], scale: 2, fps: 30, poster: 1.5, captions: true, subs: ['am'],
+    renditions: [{ w: 720, h: 1280, budget: 1700 * KB }, { w: 480, h: 854, budget: 900 * KB }],
+  },
   // 2 · For business owners: templates, from scratch, live changes, a second business, selling.
   owner: {
     // v2 (21 Dec 2026): opens on the promise (hook), so the poster is that frame.
@@ -79,6 +85,12 @@ const SCENES = {
   landing: {
     version: 'v4', css: [360, 640], scale: 2, fps: 30, poster: 18.6,
     renditions: [{ w: 720, h: 1280, budget: 2000 * KB }, { w: 480, h: 854, budget: 1100 * KB }],
+  },
+  // Wordless, about 15 s; plays in the landing hero on tall phones and tablets
+  // (decision 2026-12-21). Small budgets: it is the first video a phone visitor loads.
+  teaser: {
+    version: 'v1', css: [360, 640], scale: 2, fps: 30, poster: 10.0,
+    renditions: [{ w: 720, h: 1280, budget: 600 * KB }, { w: 480, h: 854, budget: 350 * KB }],
   },
   // Wordless; plays small behind the feed banner's own text.
   banner: {

@@ -15,6 +15,8 @@
     "watch": "Watch",
     "guideLength": "3 min",
     "builderLength": "4 min",
+    "moreFeatures": "More features",
+    "sellingLength": "1 min",
     "builtFor": "Built for every kind of organisation",
     "howEyebrow": "How it works",
     "howTitle": "One app to build, connect, buy and sell.",
@@ -1354,6 +1356,9 @@
     "storyDescription": "The real Nodbusiness app, with subtitles, for customers: react, comment, save and share in the For You feed; scroll the Business feed and visit a shop; find milk on the Nearby map at two shops with two prices; search sorted cheapest first and nearest first; read a supermarket's reviews, fill a cart, order, pay the shop directly, tap I've paid, follow the delivery and give five stars; request a hotel room; compare two restaurants' prices and order; book a salon appointment for a free time; and set a price-drop alert, see what you saved, Explore and invite friends.",
     "watchAgain": "Watch again",
     "endTitle": "Ready to try it?",
+    "watchSelling": "Selling tools",
+    "sellingTitle": "Selling tools: stock, coupons and sales",
+    "sellingDescription": "The real Nodbusiness app, with subtitles, for shop owners: add products by scanning or typing their barcode, give a new one a name and a price and a count, and add stock to a product you already sell; save them all at once; lower a product's stock and get a low-stock notification, and see it in Inventory; make a 10% coupon that a customer types at checkout to save 45 ETB; and read the week's sales, orders and views in Business Analytics. Free to start; plans from 100 ETB a month.",
     "filmCredit": "The film in the video is Big Buck Bunny, © 2008 Blender Foundation, www.bigbuckbunny.org, licensed under CC BY 3.0 (creativecommons.org/licenses/by/3.0)."
   },
   "reviews": {

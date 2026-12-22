@@ -184,8 +184,9 @@ function BusinessAnalytics() {
         <ArrowLeft className="w-4 h-4" /> {t('analytics.back')}
       </Link>
 
-        <div className="mb-6 flex items-start justify-between gap-3">
-          <div>
+        {/* Wraps on phones: the title keeps its width and the two buttons go below it. */}
+        <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
             <h1 className="font-display text-2xl font-bold">{t('analytics.title')}</h1>
             <p className="text-sm text-muted-foreground">{t('analytics.subtitle')}</p>
           </div>
