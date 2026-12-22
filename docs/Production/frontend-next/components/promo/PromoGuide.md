@@ -52,3 +52,10 @@ Extracted facts (auto):
 ## 4. What does it touch?
 
 **Source:** `frontend-next/components/promo/PromoGuide.tsx`
+
+Since 22 Dec 2026 (DECISIONS "Landing hero: a video slider with four real-app
+previews") the landing page uses `variant="pill"` with `video` as the title of
+its video slider (on the phone's screen on phones, under the phone on desktop),
+`row` only in the short-phone list, and `link` only on short phones. It passes
+no `meta`: the owner asked that no video length is shown, because a length can
+put people off.
