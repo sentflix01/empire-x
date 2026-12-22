@@ -3641,3 +3641,26 @@ items in the open list until confirmed.
   option is Vercel Pro ($20 a month).
 - **How to reverse:** delete `frontend-next/vercel.json` and `frontend-next/test/vercelConfig.test.ts`.
 - **Source:** Vercel docs, "Git configuration" (`git.deploymentEnabled`).
+
+### 2026-12-22 — "Get started" v3: the per-post switch, and the hand on the right screen
+
+- **Status:** Accepted (owner, 22 Dec 2026: the plan "update the first video": add the switch, cut the like and
+  comment scene, fix the hand in "Your business" and "The website", render a new version and keep the old one;
+  the switch is the post's "…" menu, per the owner's screenshot). The eight new Amharic captions (`s3a`–`s3h`)
+  were approved by Claude under the owner's standing instruction of 21 Dec 2026; the owner flags any defect.
+- **Decision owner:** Project owner
+- **Context:** In `start-v2` several taps were drawn on the wrong control (the business Name tap on the cover
+  photo, Kind on the Name field, Phone on "Change", the website Name tap on the YouTube link field), because each
+  tap was measured after a scroll the video had not shown yet. The like-and-comment scene was not needed, and the
+  video did not show that any post can be flipped between the person and their business.
+- **Decision:**
+  1. New capture steps in `scripts/promo/real/capture-start.mjs`: `s-switch` (a post's "…" → Business Profile,
+     the arrows open it big, back to Personal Profile, the photo full screen), `s2-biz` and `s2-site` (the
+     website on the Live preview). `spot()` saves the still first and measures the tap on it.
+  2. `scenes/startShots.js` gets `switcher`, `business2`, `site2`, `publish3`; `start.html` plays them in place
+     of `like`, `business`, `site`, `publish` (kept, with their stills).
+  3. Renders as `start-v3`, 3 min 34 s (was 3 min 22 s; 720p 5,087 KB, 480p 2,489 KB), en and am subtitles; `lib/promoAssets.ts` `guide` points at v3; v2 files stay.
+- **Not changed:** the feed's Social and Business tabs (top of the feed) and what the feed shows; this is a video
+  change only.
+- **How to reverse:** point `PROMO.guide` at `v2` again; the v2 renders and stills are unchanged.
+

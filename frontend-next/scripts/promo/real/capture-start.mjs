@@ -64,7 +64,7 @@ async function step(name, open, fn) {
     await fn(page, name);
     console.log(`ok   ${name}`);
   } catch (e) {
-    failed.push(`${name}: ${e.message.split('\n')[0]}`);
+    failed.push(`${name}: ${e.message.split('\n').filter((l) => /waiting for|Timeout|Error|locator|refused/.test(l)).slice(0, 3).join(' | ')}`);
     console.log(`FAIL ${name}: ${e.message.split('\n')[0]}`);
     if (DEBUG) await page.screenshot({ path: path.join(DEBUG, `${name}-FAILED.png`) }).catch(() => {});
   } finally {
@@ -90,6 +90,25 @@ async function tall(page, S, name, max = 30) {
 async function tallFrom(page, S, name) {
   await page.evaluate(() => window.scrollTo(0, 0));
   await tall(page, S, name);
+}
+
+/**
+ * v3 (22 Dec 2026): scrolls `loc` to the middle of the screen, saves the still the
+ * video shows at that moment, then records where `loc` is on it. The tap that
+ * follows lands on that still, so the hand and the screen always match
+ * (in v2 some taps were measured after a scroll the video had not shown yet).
+ */
+async function spot(page, S, still, name, loc, block = 'center') {
+  await loc.waitFor({ state: 'visible', timeout: 20000 });
+  await loc.evaluate((el, block) => el.scrollIntoView({ block }), block);
+  await page.waitForTimeout(400);
+  await cap.snap(page, S, still, { wait: 300 });
+  return cap.mark(page, S, name, loc, { scroll: false });
+}
+/** spot(), then a finger tap at that point. */
+async function spotTap(page, S, still, name, loc, block = 'center') {
+  const b = await spot(page, S, still, name, loc, block);
+  await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
 }
 
 try {
@@ -214,6 +233,43 @@ try {
   });
 
   // 4 · Her personal profile: cover, photo, name, bio, city and a YouTube link.
+  // v3 · Two sides of everyone: any post's "…" flips it to the person's business; ⤢ opens it big.
+  await step('s-switch', () => cap.page(liya), async (page, S) => {
+    await page.goto(`${WEB}/feed`, { waitUntil: 'networkidle' });
+    await settle(page, 2000);
+    await cap.snap(page, S, 'a');
+    // The card's words change when it flips, so the card itself gets a handle first.
+    await visible(page.getByText('Dawit Fashion: new summer dresses')).evaluate((el) => el.closest('div.bg-card.rounded-2xl').setAttribute('data-promo-card', 'dawit'));
+    const post = page.locator('[data-promo-card=dawit]');
+    await smoothScroll(page, await post.evaluate((el) => el.getBoundingClientRect().top - 64), 900);
+    await settle(page, 600);
+    const dots = visible(post.getByRole('button', { name: 'Switch personal or business view' }));
+    await spotTap(page, S, 'b', 'dots', dots, 'nearest');
+    const biz = visible(page.getByRole('menuitemradio', { name: /Business Profile/ }));
+    await spotTap(page, S, 'c', 'biz', biz, 'nearest');
+    await page.waitForTimeout(600);
+    await post.getByText(/Loading/i).waitFor({ state: 'detached', timeout: 15000 }).catch(() => {});
+    await settle(page, 1500);
+    const peek = visible(post.getByRole('button', { name: /^Quick profile peek/ }));
+    await spotTap(page, S, 'd', 'peek', peek, 'nearest');
+    await settle(page, 1500);
+    const close = visible(page.getByRole('button', { name: /^Close/ }));
+    await spotTap(page, S, 'e', 'close', close, 'nearest');
+    await page.waitForTimeout(800);
+    await spotTap(page, S, 'f', 'dots2', dots, 'nearest');
+    const personal = visible(page.getByRole('menuitemradio', { name: /Personal Profile/ }));
+    await spotTap(page, S, 'g', 'pers', personal, 'nearest');
+    await settle(page, 1200);
+    const photo = visible(post.getByRole('button', { name: /Open photo full screen/ }));
+    await spotTap(page, S, 'h', 'photo', photo, 'nearest');
+    await page.getByRole('dialog', { name: 'Photo viewer' }).waitFor({ timeout: 10000 });
+    await settle(page, 1200);
+    const shut = visible(page.getByRole('button', { name: 'Close photo' }));
+    await spotTap(page, S, 'i', 'shut', shut, 'nearest');
+    await settle(page, 800);
+    await cap.snap(page, S, 'j');
+  });
+
   await step('s-profile', () => cap.page(liya), async (page, S) => {
     await page.goto(`${WEB}/profile`, { waitUntil: 'networkidle' });
     await cap.snap(page, S, 'a', { wait: 1500 });
@@ -312,6 +368,50 @@ try {
   });
 
   // 6 · Her website: from her profile into the Studio, a Video section with the film's link, Publish.
+  // v3 · Her business, one action at a time, each tap on the screen the video shows.
+  await step('s2-biz', () => cap.page(liya), async (page, S) => {
+    await page.goto(`${WEB}/profile`, { waitUntil: 'networkidle' });
+    await settle(page, 1500);
+    await spotTap(page, S, 'a', 'add', visible(page.locator('a[href="/business/create"]')), 'nearest');
+    await page.waitForURL(/\/business\/create/, { timeout: 30000 });
+    await settle(page, 1500);
+    const files = page.locator('input[type=file]');
+    await spot(page, S, 'b', 'logo', visible(page.getByText('Upload logo')), 'nearest');
+    await files.nth(0).setInputFiles(IMG_FILE('toys'));
+    await page.getByText(/Uploading/).waitFor({ state: 'detached', timeout: 20000 }).catch(() => {});
+    await settle(page, 1200);
+    await spot(page, S, 'c', 'cover', visible(page.getByText('Upload cover')), 'nearest');
+    await files.nth(1).setInputFiles(IMG_FILE('art'));
+    await page.getByText(/Uploading/).waitFor({ state: 'detached', timeout: 20000 }).catch(() => {});
+    await settle(page, 1200);
+    const name = visible(page.getByPlaceholder("e.g. Abebe's Coffee Shop"));
+    await spot(page, S, 'd', 'name', name);
+    await typeIn(page, S, 'd', name, ['Liya', ' Toy Shop']);
+    const desc = visible(page.getByPlaceholder('What does your business do?'));
+    await spot(page, S, 'e', 'desc', desc);
+    await typeIn(page, S, 'e', desc, ['Wooden toys made by hand', ' in Addis Ababa.']);
+    const type = visible(page.getByPlaceholder(/Search: e\.g\./));
+    await spot(page, S, 'f', 'type', type);
+    await type.pressSequentially('toy', { delay: 40 });
+    await page.waitForTimeout(900);
+    const opt = visible(page.getByRole('option').or(page.getByRole('button', { name: /Toy/ })).first());
+    await spotTap(page, S, 'g', 'pick', opt, 'nearest');
+    await settle(page, 700);
+    const phone = visible(page.getByLabel('Contact Phone'));
+    await spot(page, S, 'h', 'phone', phone);
+    await typeIn(page, S, 'h', phone, ['0911', ' 223 344']);
+    const addr = visible(page.getByPlaceholder('Your city or area'));
+    await spot(page, S, 'i', 'addr', addr);
+    await typeIn(page, S, 'i', addr, ['Bole, Addis Ababa']);
+    await spotTap(page, S, 'j', 'pin', visible(page.getByRole('button', { name: /my location/i })));
+    await settle(page, 2500);
+    await spotTap(page, S, 'k', 'color', visible(page.getByRole('button', { name: /^Theme color/ }).nth(3)));
+    await page.waitForTimeout(500);
+    await spotTap(page, S, 'l', 'create', btn(page, 'Create Business'));
+    await page.waitForURL((u) => !u.pathname.includes('/business/create'), { timeout: 30000 });
+    await cap.snap(page, S, 'm', { wait: 2000 });
+  });
+
   await step('s-site', () => cap.page(liya), async (page, S) => {
     // The Video section needs the Premium plan to publish (backend/routes/showrooms.ts).
     // The demo gives her shop a Premium plan, as the seed does for the other demo shops,
@@ -419,6 +519,129 @@ try {
     }
     await page.waitForURL(/\/showrooms\//, { timeout: 40000 });
     await cap.snap(page, S, 'i', { wait: 400 });
+  });
+
+  // v3 · Her website on the Live preview: tap the words and type, add a Video part below,
+  // its link, then Feed Spotlight and Publish. Each tap on the screen the video shows.
+  await step('s2-site', () => cap.page(liya), async (page, S) => {
+    await d.pool.query(
+      `INSERT INTO business_subscriptions (business_id,tier,status,current_period_start,current_period_end)
+       SELECT b.id,'premium','active',NOW(),NOW()+INTERVAL '30 days' FROM businesses b JOIN users u ON u.id = b.owner_id
+       WHERE u.email = $1 AND NOT EXISTS (SELECT 1 FROM business_subscriptions s WHERE s.business_id = b.id)`, [liya.email]);
+    await page.goto(`${WEB}/profile?view=business`, { waitUntil: 'networkidle' });
+    await settle(page, 1500);
+    const build = visible(page.getByRole('link', { name: /Showroom Studio|Build/ }).or(page.getByRole('button', { name: /Showroom Studio|Build/ })));
+    await spotTap(page, S, 'a', 'build', build);
+    await page.waitForURL(/\/showroom\/create/, { timeout: 30000 });
+    await settle(page, 2000);
+    await spotTap(page, S, 'b', 'cat', visible(page.getByRole('button', { name: /^Business & Commerce/ })), 'nearest');
+    await settle(page, 1500);
+    await spotTap(page, S, 'c', 'scratch', visible(page.getByRole('button', { name: /^Start from scratch/ })), 'nearest');
+    await visible(page.getByRole('button', { name: 'Publish' })).waitFor({ timeout: 30000 });
+    await settle(page, 2000);
+    await visible(page.getByRole('tab', { name: 'Preview' })).click().catch(() => {});
+    await settle(page, 1200);
+    await page.evaluate(() => document.querySelectorAll('*').forEach((e) => { if (e.scrollTop > 0) e.scrollTop = 0; }));
+    await cap.snap(page, S, 'd', { wait: 500 });
+    const editor = () => visible(page.getByTestId('inline-text-editor').or(page.getByTestId('inline-detail-editor')));
+    /** Tap words on the page (still `${base}t` first), type `parts` over them, Enter. */
+    async function typeOver(base, target, parts) {
+      await spotTap(page, S, `${base}t`, base, target, 'center');
+      await editor().waitFor({ timeout: 10000 });
+      await page.keyboard.press('ControlOrMeta+A');
+      for (const [i, part] of parts.entries()) {
+        await page.keyboard.type(part, { delay: 25 });
+        await cap.snap(page, S, `${base}${i + 1}`, { wait: 150 });
+      }
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(700);
+    }
+    const hero = page.locator('[data-preview-section=hero]').first();
+    console.log('  sections:', await page.locator('[data-preview-section]').evaluateAll((e) => e.map((x) => x.getAttribute('data-preview-section'))).then((a) => a.join(',')));
+    // A tap on the top part chooses it; then its words can be tapped and typed over.
+    {
+      const b = await hero.boundingBox();
+      const at = [10, Math.round(b.y + Math.min(b.height - 12, 90))];
+      (cap.taps[S] ||= {}).hero0 = at;
+      await page.touchscreen.tap(...at);
+      await page.waitForTimeout(700);
+      if (await editor().count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
+      console.log('  hero words:', await hero.locator('[data-inline-field],[data-add-word]').evaluateAll((e) => e.map((x) => x.getAttribute('data-inline-field') || '+' + x.getAttribute('data-add-word'))).then((a) => a.join(',')));
+    }
+    await typeOver('name', visible(hero.locator('[data-inline-field=title]').or(hero.locator('[data-add-word=title]'))), ['Liya', ' Toy Shop']);
+    await typeOver('line', visible(hero.locator('[data-inline-field=subtitle]').or(hero.locator('[data-add-word=subtitle]'))), ['Wooden toys', ' made by hand']);
+    // Choose the top part (a tap on its own background), then "Add a section below".
+    await hero.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await page.evaluate(() => window.scrollBy(0, -150));
+    await page.waitForTimeout(400);
+    const hb = await hero.boundingBox();
+    const at = [10, Math.round(hb.y + Math.min(hb.height - 12, 90))];
+    await cap.snap(page, S, 'e', { wait: 300 });
+    (cap.taps[S] ||= {}).hero = at;
+    await page.touchscreen.tap(...at);
+    await page.waitForTimeout(700);
+    if (await editor().count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
+    const heroLabel = (await hero.locator('[data-preview-toolbar]').first().getAttribute('aria-label')).replace(/ section tools$/, '');
+    await spotTap(page, S, 'f', 'plus', visible(page.getByRole('button', { name: `Add a section below ${heroLabel}` })), 'nearest');
+    const pick = page.getByRole('dialog').filter({ hasText: `Add below ${heroLabel}` });
+    await pick.waitFor({ timeout: 10000 });
+    await page.waitForTimeout(400);
+    const search = pick.getByRole('searchbox').or(pick.getByRole('textbox')).first();
+    await spot(page, S, 'g', 'find', search, 'nearest');
+    await search.pressSequentially('video', { delay: 40 });
+    await page.waitForTimeout(500);
+    const opt = visible(pick.getByRole('button', { name: /^(Add )?Video/ }).or(pick.getByRole('menuitem', { name: /^Video/ })).or(pick.getByRole('option', { name: /^Video/ })));
+    await spotTap(page, S, 'h', 'add', opt, 'nearest');
+    await settle(page, 1200);
+    const video = page.locator('[data-preview-section=video]').first();
+    await video.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await page.evaluate(() => window.scrollBy(0, -150));
+    await page.waitForTimeout(400);
+    const vLabel = (await video.locator('[data-preview-toolbar]').first().getAttribute('aria-label')).replace(/ section tools$/, '');
+    await spotTap(page, S, 'i', 'vedit', visible(page.getByRole('button', { name: `Edit ${vLabel}`, exact: true })), 'nearest');
+    const link = visible(page.getByPlaceholder('https://youtu.be/…'));
+    await spot(page, S, 'j', 'link', link, 'center');
+    await link.fill(d.VIDEO);
+    await cap.snap(page, S, 'k', { wait: 1200 });
+    const close = page.getByRole('button', { name: /Close the section form|Show form|Close/ }).filter({ visible: true }).first();
+    if (await close.count()) await close.tap().catch(() => {}); else await page.keyboard.press('Escape');
+    await visible(page.getByRole('tab', { name: 'Preview' })).click().catch(() => {});
+    await page.waitForTimeout(900);
+    await video.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await page.evaluate(() => window.scrollBy(0, -150));
+    await cap.snap(page, S, 'l', { wait: 1500 });
+    // Her film on her card in the Business feed: More → Feed Spotlight → Choose sections → Video → Save.
+    await spotTap(page, S, 'm', 'more', visible(page.getByRole('button', { name: 'More options' })), 'nearest');
+    await page.waitForTimeout(600);
+    await spotTap(page, S, 'n', 'spot', visible(page.getByRole('button', { name: 'Feed Spotlight' })), 'nearest');
+    const spotBody = page.getByTestId('spotlight-settings-body');
+    await spotBody.waitFor({ timeout: 30000 });
+    await settle(page, 1200);
+    await spotTap(page, S, 'o', 'choose', spotBody.getByRole('radio', { name: /Choose sections/ }), 'center');
+    await page.waitForTimeout(500);
+    await spotTap(page, S, 'p', 'vid', spotBody.getByRole('checkbox', { name: /^Video/ }), 'center');
+    const closeToast = page.getByRole('button', { name: /close toast/i });
+    for (let k = await closeToast.count(); k > 0; k -= 1) await closeToast.first().click().catch(() => {});
+    await settle(page, 1500);
+    await spotTap(page, S, 'q', 'spotsave', visible(page.getByRole('button', { name: 'Save', exact: true })), 'nearest');
+    await spotBody.waitFor({ state: 'detached', timeout: 20000 }).catch(() => {});
+    await settle(page, 1000);
+    await spotTap(page, S, 'r', 'publish', visible(page.getByRole('button', { name: 'Publish' })), 'nearest');
+    const checklist = page.getByRole('list', { name: 'Topics to confirm' });
+    if (await checklist.waitFor({ timeout: 15000 }).then(() => true, () => false)) {
+      await settle(page, 700);
+      const boxes = checklist.getByRole('checkbox');
+      for (let k = 0, n = await boxes.count(); k < n; k += 1) {
+        await spotTap(page, S, `s${k + 1}`, `tick${k + 1}`, boxes.nth(k), 'nearest');
+        await page.waitForTimeout(250);
+      }
+      await spotTap(page, S, 't', 'confirm', page.getByTestId('publish-checklist-confirm'), 'nearest');
+    } else {
+      const why = await page.getByRole('alert').allInnerTexts().catch(() => []);
+      throw new Error(`Publish refused: ${why.join(' | ').slice(0, 200)}`);
+    }
+    await page.waitForURL(/\/showrooms\//, { timeout: 40000 });
+    await cap.snap(page, S, 'u', { wait: 400 });
   });
 
   // 7 · The live site plays the film; her business is in the Business feed for everyone.

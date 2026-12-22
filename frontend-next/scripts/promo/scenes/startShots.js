@@ -22,6 +22,13 @@
  *   inFeed    s-live              the Business feed, Newest: her card plays it too
  *   finale    s-biz/j             her profile: personal and business
  *
+ * v3 (22 Dec 2026) replaces like, business, site and publish in start.html with
+ *   switcher  s-switch            a post's "…": Business Profile and back; open big; a photo full screen
+ *   business2 s2-biz              the same business, one tap per still, in the real order
+ *   site2     s2-site             the website on the Live preview: type on the page, + Video below, the link
+ *   publish3  s2-site             Feed Spotlight → Video; Publish; the checklist; live
+ * (the v2 scenes stay, for start-v2).
+ *
  * YouTube does not play to the cloud computer that captures the screens, so
  * the film itself (Big Buck Bunny, CC BY 3.0, Blender Foundation; 6 s in
  * real/shots/film/) is laid into the real player's box, where the capture
@@ -223,5 +230,60 @@ const endCard = () => shot({
   frames: [[0, 's-biz/j']],
 });
 
-window.START_SHOTS = { hook, endCard, join, code, foryou, bizfeed, like, follow, profile, business, site, publish, live, inFeed, finale };
+// ── v3 (22 Dec 2026): the per-post switch, and every tap on the screen it is shown over ──
+// Every post's "…" (Switch personal or business view) flips that card to the
+// person's business and back, right where you are in the feed; the arrows open
+// it big; a photo opens full screen. Stills and taps: capture-start.mjs s-switch.
+const switcher = () => shot({
+  dur: 17, title: 'v1Switch', step: 3,
+  captions: [[0.2, 2.5, 's3a'], [2.6, 4.1, 's3b'], [4.2, 6.2, 's3c'], [6.3, 9.3, 's3d'], [9.4, 12.5, 's3e'], [12.6, 17, 's3f']],
+  frames: [[0, 's-switch/a'], [1.6, 's-switch/b', { scroll: true }], [3.0, 's-switch/c'], [4.2, 's-switch/d'], [6.8, 's-switch/e'], [9.4, 's-switch/f'],
+    [10.6, 's-switch/g'], [11.8, 's-switch/h'], [13.4, 's-switch/i'], [15.8, 's-switch/j']],
+  hand: [[0.6, 270, 520, false, 'scroll'], [2.5, ...T('s-switch', 'dots'), true, 'v3Switch'], [3.7, ...T('s-switch', 'biz'), true, 'v3Biz'],
+    [6.3, ...T('s-switch', 'peek'), true, 'v3Big'], [8.9, ...T('s-switch', 'close'), true, 'v3Close'], [10.1, ...T('s-switch', 'dots2'), true, 'v3Switch'],
+    [11.3, ...T('s-switch', 'pers'), true, 'v3Pers'], [12.9, ...T('s-switch', 'photo'), true, 'v3Photo'], [15.3, ...T('s-switch', 'shut'), true, 'v3Close'],
+    [16.4, 270, 580]],
+});
+
+// Her business, one action at a time (s2-biz): each still is the screen the finger taps.
+const business2 = () => shot({
+  dur: 22.4, title: 'v1Biz', step: 6,
+  captions: [[0.2, 4.5, 'v1x'], [4.6, 9.7, 'v1y'], [9.8, 14.5, 'v1z'], [14.6, 17.5, 'v1aa'], [17.6, 22.4, 'v1ab']],
+  frames: [[0, 's2-biz/a'], [1.4, 's2-biz/b', { push: true }], [3.0, 's2-biz/c'], [4.6, 's2-biz/d', { scroll: true }], [6.0, 's2-biz/d1'], [6.6, 's2-biz/d2'],
+    [7.4, 's2-biz/e', { scroll: true }], [8.5, 's2-biz/e1'], [9.0, 's2-biz/e2'], [9.8, 's2-biz/f', { scroll: true }], [11.0, 's2-biz/g'],
+    [12.4, 's2-biz/h', { scroll: true }], [13.5, 's2-biz/h1'], [14.0, 's2-biz/h2'], [14.6, 's2-biz/i', { scroll: true }], [15.7, 's2-biz/i1'],
+    [16.4, 's2-biz/j', { scroll: true }], [17.6, 's2-biz/k', { scroll: true }], [19.0, 's2-biz/l'], [20.4, 's2-biz/m', { push: true }]],
+  hand: [[0.8, ...T('s2-biz', 'add'), true, 'v1AddBiz'], [2.4, ...T('s2-biz', 'logo'), true, 'v1Logo'], [4.0, ...T('s2-biz', 'cover'), true, 'v1Cover'],
+    [5.4, ...T('s2-biz', 'name'), true, 'type'], [8.0, ...T('s2-biz', 'desc'), true, 'type'], [10.4, ...T('s2-biz', 'type'), true, 'v1Kind'],
+    [11.8, ...T('s2-biz', 'pick'), true, 'v1Pick'], [13.0, ...T('s2-biz', 'phone'), true, 'type'], [15.2, ...T('s2-biz', 'addr'), true, 'type'],
+    [17.0, ...T('s2-biz', 'pin'), true, 'v1Pin'], [18.4, ...T('s2-biz', 'color'), true, 'colour'], [19.8, ...T('s2-biz', 'create'), true, 'v1CreateBiz'],
+    [21.6, 270, 580]],
+});
+
+// Her website on the Live preview (s2-site): tap the words and type; "+" adds a Video part below.
+const site2 = () => shot({
+  dur: 19.6, title: 'v1Site', step: 7,
+  captions: [[0.2, 2.7, 'v1ac'], [2.8, 5.4, 'v1ad'], [5.5, 9.3, 's3g'], [9.4, 14.2, 's3h'], [14.3, 19.6, 'v1af']],
+  frames: [[0, 's2-site/a'], [1.4, 's2-site/b', { push: true }], [2.8, 's2-site/c', { push: true }], [4.2, 's2-site/d', { push: true }], [5.5, 's2-site/namet'],
+    [6.8, 's2-site/name1'], [7.3, 's2-site/name2'], [7.8, 's2-site/linet'], [8.6, 's2-site/line1'], [9.0, 's2-site/line2'], [9.4, 's2-site/e'],
+    [10.5, 's2-site/f'], [11.7, 's2-site/g'], [13.0, 's2-site/h'], [14.3, 's2-site/i'], [15.6, 's2-site/j'], [17.0, 's2-site/k'], [18.0, 's2-site/l']],
+  hand: [[0.8, ...T('s2-site', 'build'), true, 'v1Build'], [2.2, ...T('s2-site', 'cat'), true, 'category'], [3.6, ...T('s2-site', 'scratch'), true, 'scratch'],
+    [5.0, ...T('s2-site', 'hero0'), true], [6.2, ...T('s2-site', 'name'), true, 'type'], [8.2, ...T('s2-site', 'line'), true, 'type'],
+    [10.0, ...T('s2-site', 'hero'), true], [11.2, ...T('s2-site', 'plus'), true, 'v3Plus'], [12.4, ...T('s2-site', 'find'), true, 'type'],
+    [13.7, ...T('s2-site', 'add'), true, 'v1AddVideo'], [15.0, ...T('s2-site', 'vedit'), true, 'v3Pencil'], [16.4, ...T('s2-site', 'link'), true, 'link'],
+    [18.8, 270, 560]],
+});
+const publish3 = () => shot({
+  dur: 15, title: 'v1Site', step: 7,
+  captions: [[0.2, 6.2, 'v1ah'], [6.3, 7.6, 'v1ai'], [7.7, 12.7, 'v1aj'], [12.8, 15, 'v1ak']],
+  frames: [[0, 's2-site/m'], [1.1, 's2-site/n'], [2.4, 's2-site/o', { sheet: 200 }], [3.8, 's2-site/p'], [4.9, 's2-site/q'], [6.3, 's2-site/r'],
+    [7.7, 's2-site/s1', { sheet: 40 }], [9.0, 's2-site/s2'], [10.0, 's2-site/s3'], [11.1, 's2-site/t'], [12.8, 's2-site/u', { push: true }]],
+  hand: [[0.6, ...T('s2-site', 'more'), true, 'v1MoreS'], [1.8, ...T('s2-site', 'spot'), true, 'v1Spot'], [3.3, ...T('s2-site', 'choose'), true, 'v1Choose'],
+    [4.4, ...T('s2-site', 'vid'), true, 'v1Vid'], [5.8, ...T('s2-site', 'spotsave'), true, 'bSave'], [7.1, ...T('s2-site', 'publish'), true, 'publish'],
+    [8.6, ...T('s2-site', 'tick1'), true, 'v1Tick'], [9.6, ...T('s2-site', 'tick2'), true], [10.6, ...T('s2-site', 'tick3'), true],
+    [12.2, ...T('s2-site', 'confirm'), true, 'v1Accept'], [14.2, 270, 580]],
+});
+
+window.START_SHOTS = { hook, endCard, join, code, foryou, bizfeed, like, follow, profile, business, site, publish, live, inFeed, finale,
+  switcher, business2, site2, publish3 };
 })();

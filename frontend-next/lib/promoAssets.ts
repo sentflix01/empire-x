@@ -55,20 +55,23 @@ export const PROMO = {
    */
   teaser: { small: rendition('teaser', 480, 854, 'v1'), large: rendition('teaser', 720, 1280, 'v1') },
   /**
-   * 202 s, 9:16, English titles and subtitles: "Get started", for anyone. A
+   * 214 s (v3), 9:16, English titles and subtitles: "Get started", for anyone. A
    * new person signs up, scrolls the For You and Business feeds, likes,
    * follows, sets up a profile and a business, and publishes a website with a
    * video. Real app screens (scripts/promo/real/capture-start.mjs); loads
    * only when opened. Replaced guide-v5 on 14 Dec 2026 (the old files stay).
    * v2 (21 Dec 2026): opens on its promise, "Start free" chip and closing
    * card, the film credited; v1 files stay (DECISIONS 2026-12-21).
+   * v3 (22 Dec 2026): a post's "…" switch between the personal and business
+   * view in place of likes; business and website re-recorded one tap per
+   * still, the website on the Live preview; v2 files stay (DECISIONS 2026-12-22).
    */
   guide: {
-    small: rendition('start', 480, 854, 'v2'),
-    large: rendition('start', 720, 1280, 'v2'),
+    small: rendition('start', 480, 854, 'v3'),
+    large: rendition('start', 720, 1280, 'v3'),
     /** The same subtitles as a WebVTT track, for caption tools (CC). */
-    captions: '/promo/start-v2.en.vtt',
-    captionsAm: '/promo/start-v2.am.vtt',
+    captions: '/promo/start-v3.en.vtt',
+    captionsAm: '/promo/start-v3.am.vtt',
   },
   /**
    * 264 s, 9:16, English titles and subtitles: "For business owners". v2
