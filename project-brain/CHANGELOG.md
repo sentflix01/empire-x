@@ -116,6 +116,7 @@
 - Sample photos batch 86: sixteen item photos that did not show the product or service replaced, after a new review of all item photos.
 - Sample photos batch 87: eleven unclear item photos and the Airport Shuttle hero (readable number plate) replaced.
 - Sample photos batch 88: eleven item photos that were blurry, dark or needed English to read replaced.
+- Sample photos batch 89: ten misleading or unclear item photos replaced. The Studio accessibility test now waits for the section toolbar to finish fading in before it measures contrast.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
