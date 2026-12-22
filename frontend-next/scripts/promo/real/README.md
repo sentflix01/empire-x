@@ -95,6 +95,32 @@ all in the scenes and the engine, never in a still:
   v1 lines are kept; the new v2 lines were approved by the owner on 21 Dec
   2026. Mark any new line `// draft` until the owner approves it.
 
+## "Get started" v3 (22 Dec 2026)
+
+`start` renders as `v3`. Asked by the owner before the next feature clip:
+
+- **The per-post switch.** New step `s-switch`: on Dawit's post in the Social
+  feed, "…" ("Switch personal or business view") → Business Profile flips that
+  card to his shop, the arrows (Quick profile peek) open it big, "…" →
+  Personal Profile flips it back, and the post's photo opens full screen.
+  Scene `switcher` (step 3, "Two sides of everyone") takes the place of the
+  like-and-comment scene (`like`, `s-react`; both kept, not played).
+- **One tap per still.** `s2-biz` (her business) and `s2-site` (her website)
+  are re-recorded with `spot()` / `spotTap()`: the target is scrolled into
+  view, the still is saved, and only then is the tap measured and made, so
+  the hand is always on the screen it is drawn over. In v2 several taps were
+  measured after a scroll the video had not shown yet (the Name tap landed on
+  the cover photo, the Phone tap on "Change", the website Name tap on the
+  YouTube link field).
+- **The website on the Live preview**, as in the owner video: Start from
+  scratch, tap the words and type the name and the line, "+" (Add a section
+  below) → Video, the pencil → the YouTube link, then Feed Spotlight, Publish
+  and the checklist. Scenes `business2`, `site2`, `publish3`; the v2 scenes
+  `business`, `site`, `publish` and their `s-biz` / `s-site` stills stay.
+- To check the hand before rendering, draw every tap of a step on the still
+  it is shown over (each tap belongs to the last `name:y` still recorded
+  before it in `taps.json`).
+
 ## Notes
 
 - Sign-in is fresh for every page: refresh tokens rotate, so a saved session

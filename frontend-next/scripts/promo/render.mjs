@@ -61,7 +61,8 @@ const SCENES = {
   // 1 · Get started (anyone): join, feeds, profile, business, a website with a video.
   start: {
     // v2 (21 Dec 2026): opens on the promise (hook), so the poster is that frame.
-    version: 'v2', css: [360, 640], scale: 2, fps: 30, poster: 1.5, captions: true, subs: ['am'],
+    // v3 (22 Dec 2026): the per-post switch instead of likes; business and website re-recorded.
+    version: 'v3', css: [360, 640], scale: 2, fps: 30, poster: 1.5, captions: true, subs: ['am'],
     renditions: [{ w: 720, h: 1280, budget: 5400 * KB }, { w: 480, h: 854, budget: 2900 * KB }],
   },
   // Feature clips (22 Dec 2026): 30–60 s each, one group of features, shown in the

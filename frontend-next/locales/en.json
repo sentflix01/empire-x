@@ -2964,7 +2964,7 @@
     "businessCreateFailed": "Could not create your Business profile. Try again.",
     "pleaseLogIn": "Please log in",
     "stillLoading": "Your site is still loading. Try again in a moment.",
-    "nameRequired": "Add your business name in the Hero section",
+    "nameRequired": "Add your business name in “Top of your page”",
     "businessesLoading": "Loading your Business profiles… press Publish again in a moment.",
     "published": "Your showroom is live and visible in the Business feed.",
     "pleaseTryAgain": "Please try again.",
@@ -3064,6 +3064,21 @@
       "bottomDesc": "How people reach, pay and follow you"
     },
     "yourPage": "Your page",
+    "left": {
+      "open": "See what is left",
+      "none": "Everything is filled in.",
+      "stops": "Before you can publish ({{count}})",
+      "empty": "Still empty, fill in if it helps ({{count}})",
+      "entry": "Entry {{n}}",
+      "kind": {
+        "name": "add your business name",
+        "contact": "replace or clear the sample",
+        "photo": "replace or remove the sample photo",
+        "example": "replace or delete the example text",
+        "hours": "set your days and times",
+        "wrong": "check this"
+      }
+    },
     "sectionsFilled_one": "{{count}} section · {{pct}}% filled",
     "sectionsFilled_other": "{{count}} sections · {{pct}}% filled",
     "needsPlan": "Needs {{plan}} · {{price}} ETB",
@@ -3328,6 +3343,8 @@
       "removed": "{{name}} removed",
       "hideForm": "Hide form",
       "showForm": "Show form",
+      "hint": "Click or tap anything on the page to change it.",
+      "hintClose": "Got it",
       "panelTitle": "Edit: {{name}}",
       "closePanel": "Close the section form",
       "showInPreview": "Show {{name}} in the preview"

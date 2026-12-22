@@ -10,6 +10,8 @@ import { type SectionType } from '@/lib/builderSections';
 import { gapAt, placeFromGap } from '@/lib/sectionOrder';
 import { useLocalizedSections } from '@/lib/useLocalizedSections';
 import { Trans, useTranslation } from 'react-i18next';
+import LeftToDo, { type LeftToDoData } from '@/components/showroom/studio/LeftToDo';
+import type { TodoPlace } from '@/lib/studioTodo';
 import '@/lib/english/billing';
 import '@/lib/english/studio';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -77,6 +79,8 @@ export interface SectionsPanelProps {
   onMove: (key: string, dir: -1 | 1) => void;
   /** Share of the chosen sections' fields that are filled in (0–100). */
   completion: number;
+  /** Flag studio_show_problems: "% filled" opens a list of what is left. Left out, it is plain text. */
+  leftToDo?: { read: () => LeftToDoData; onOpen: (place: TodoPlace, opener: HTMLElement | null) => void };
   plan: { label: string; price: number; tier: string };
   dark?: boolean;
   /** The section chosen here or in the Live preview (flag studio_preview_editing). */
@@ -100,7 +104,7 @@ type Drag = { key: string; name: string; from: number; gap: number; pointerId: n
  * live site) plus the catalogue to add more. Rows are at least 44px tall and
  * every control is a labelled button, so it works by touch and screen reader.
  */
-export default function SectionsPanel({ activeSections, onToggle, onMove, completion, plan, dark = false, selectedKey = null, onSelect, onReorder }: SectionsPanelProps) {
+export default function SectionsPanel({ activeSections, onToggle, onMove, completion, leftToDo, plan, dark = false, selectedKey = null, onSelect, onReorder }: SectionsPanelProps) {
   const { t } = useTranslation();
   const { getSection } = useLocalizedSections();
   const onPage = activeSections.map((k) => getSection(k)).filter((s): s is SectionType => Boolean(s));
@@ -210,7 +214,9 @@ export default function SectionsPanel({ activeSections, onToggle, onMove, comple
     <div className={`flex h-full min-h-0 flex-col ${surface}`}>
       <div className={`flex shrink-0 flex-wrap items-center gap-2 border-b px-3 py-2 ${line}`}>
         <p className="text-sm font-bold">{t('studio.yourPage')}</p>
-        <span className="text-xs text-muted-foreground">{t('studio.sectionsFilled', { count: onPage.length, pct: completion })}</span>
+        {leftToDo
+          ? <LeftToDo dark={dark} label={t('studio.sectionsFilled', { count: onPage.length, pct: completion })} read={leftToDo.read} onOpen={leftToDo.onOpen} />
+          : <span className="text-xs text-muted-foreground">{t('studio.sectionsFilled', { count: onPage.length, pct: completion })}</span>}
         <Popover>
           <PopoverTrigger asChild>
             <button type="button" className="ml-auto inline-flex min-h-8 items-center rounded-full border border-primary/30 bg-primary-subtle px-2.5 text-xs font-semibold text-primary-subtle-foreground">

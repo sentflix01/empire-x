@@ -295,7 +295,17 @@ Choosing a section in the preview outlines it in `SectionsPanel`
 (computer and tablet, remembered in `nb_studio_form_hidden`) hides only the
 form; Edit then opens that one section's `BuilderForm` beside the preview
 ("Edit: …", Esc or ✕ closes it and focus returns to Edit). On a phone Edit
-switches to the Edit tab at that section.
+switches to the Edit tab at that section. With `studio_form_hidden_default`
+(Step 13, DECISIONS 2026-12-21) the form starts hidden until the owner chooses:
+`readFormChoice` gives their saved choice or null, read before the first draw.
+Never scroll to `builder-section-<key>` directly: the form may not be on screen.
+Open a section through `previewEditHandlers.onEdit`. `PageHint` is the one-time
+strip above the preview for owners who start that way (`nb_studio_page_hint_seen`):
+"Got it", "Show form" or a first change on the page counts as seen.
+With `studio_show_problems`, `publishStops` and `emptyFields`
+(`lib/studioTodo.ts`) say which field is left: `openPlace` puts the focus in it
+when Publish stops, and `LeftToDo` ("% filled" in `SectionsPanel`) lists them.
+A new rule that stops publishing needs a kind there too, or owners only get the message.
 
 With the flag `studio_inline_text` (DECISIONS 2026-12-18) the frame also
 lets owners type on the page. The page is still drawn by `SectionRenderer`,
