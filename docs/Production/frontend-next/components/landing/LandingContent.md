@@ -43,7 +43,9 @@ a video slider, `VideoSlider`, with four videos in order: Watch how it works,
 For business owners, For customers, Selling tools. Each slide plays a silent
 18 s preview of the real app (`HERO_PREVIEWS`) and its title opens the full
 video with sound and the "Start free" panel. ◀ ▶ arrows are active only where
-there is a video in that direction; on phones a swipe does the same; dots show
+there is a video in that direction (a dimmed arrow is `aria-disabled`, so it
+keeps keyboard focus); on phones a swipe does the same (only when it moves more
+sideways than up or down, so a page scroll never changes the video); dots show
 the position; nothing changes by itself. On phones and tablets at least 600 px
 tall the slider sits under the actions with the title on the phone's screen,
 and the hero grows to hold it (no phone is cut off). On desktop it replaces the

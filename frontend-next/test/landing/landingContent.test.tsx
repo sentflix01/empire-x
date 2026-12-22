@@ -113,32 +113,43 @@ describe('LandingContent', () => {
     steps.forEach(([title, prevOff, nextOff, preview], n) => {
       expect(slide()).toHaveAccessibleName(`Video ${n + 1} of 4`);
       expect(within(slider).getByRole('button', { name: title })).toBeInTheDocument();
-      expect(prev).toHaveProperty('disabled', prevOff);
-      expect(next).toHaveProperty('disabled', nextOff);
+      // aria-disabled, not disabled, so a focused arrow keeps focus at the first and last video.
+      expect(prev).not.toBeDisabled();
+      expect(next).not.toBeDisabled();
+      expect(prev).toHaveAttribute('aria-disabled', String(prevOff));
+      expect(next).toHaveAttribute('aria-disabled', String(nextOff));
       // The phone plays that video's real-app preview (silent, 18 s), not the full video.
       expect(within(slider).getByTestId('landing-loop')).toHaveAttribute('data-poster', `/promo/hero-${preview}-360x640-v1-poster.webp`);
       if (n < 3) fireEvent.click(next);
     });
-    // Pressing a disabled arrow does nothing; going back works.
+    // Pressing an unavailable arrow does nothing; going back works.
     fireEvent.click(next);
     expect(slide()).toHaveAccessibleName('Video 4 of 4');
     fireEvent.click(prev);
     expect(within(slider).getByRole('button', { name: /For customers/ })).toBeInTheDocument();
   });
 
-  it('changes video on a swipe of the phone, not on a tap', () => {
+  it('changes video on a swipe of the phone, not on a tap or a page scroll', () => {
     render(<LandingContent templateCount={20} />);
     const slider = screen.getByTestId('hero-shot');
     const phone = within(slider).getByRole('group');
-    fireEvent.touchStart(phone, { touches: [{ clientX: 200 }] });
-    fireEvent.touchEnd(phone, { changedTouches: [{ clientX: 190 }] });
+    fireEvent.touchStart(phone, { touches: [{ clientX: 200, clientY: 400 }] });
+    fireEvent.touchEnd(phone, { changedTouches: [{ clientX: 190, clientY: 400 }] });
     expect(phone).toHaveAccessibleName('Video 1 of 4');
-    fireEvent.touchStart(phone, { touches: [{ clientX: 200 }] });
-    fireEvent.touchEnd(phone, { changedTouches: [{ clientX: 100 }] });
+    fireEvent.touchStart(phone, { touches: [{ clientX: 200, clientY: 400 }] });
+    fireEvent.touchEnd(phone, { changedTouches: [{ clientX: 100, clientY: 400 }] });
     expect(within(slider).getByRole('group')).toHaveAccessibleName('Video 2 of 4');
-    fireEvent.touchStart(phone, { touches: [{ clientX: 100 }] });
-    fireEvent.touchEnd(phone, { changedTouches: [{ clientX: 220 }] });
+    fireEvent.touchStart(phone, { touches: [{ clientX: 100, clientY: 400 }] });
+    fireEvent.touchEnd(phone, { changedTouches: [{ clientX: 220, clientY: 400 }] });
     expect(within(slider).getByRole('group')).toHaveAccessibleName('Video 1 of 4');
+    // A diagonal page scroll that starts on the phone (more up than sideways) changes nothing,
+    // even when it moves sideways further than a swipe needs.
+    fireEvent.touchStart(phone, { touches: [{ clientX: 200, clientY: 500 }] });
+    fireEvent.touchEnd(phone, { changedTouches: [{ clientX: 140, clientY: 380 }] });
+    expect(within(slider).getByRole('group')).toHaveAccessibleName('Video 1 of 4');
+    fireEvent.touchStart(phone, { touches: [{ clientX: 200, clientY: 500 }] });
+    fireEvent.touchEnd(phone, { changedTouches: [{ clientX: 120, clientY: 460 }] });
+    expect(within(slider).getByRole('group')).toHaveAccessibleName('Video 2 of 4');
   });
 
   it('keeps the small Watch link for short phones only, and More features hidden while the slider carries Selling tools', () => {
