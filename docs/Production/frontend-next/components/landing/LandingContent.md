@@ -37,6 +37,22 @@ small Watch link; desktop shows the phone video beside the text. The videos
 and the "Watch" rows also sit in the section under the hero on phones and
 tablets.
 
+Since 22 Dec 2026 (DECISIONS "Landing hero: a video slider with four real-app
+previews", Accepted; this replaces the `HeroShot` paragraph above) the hero has
+a video slider, `VideoSlider`, with four videos in order: Watch how it works,
+For business owners, For customers, Selling tools. Each slide plays a silent
+18 s preview of the real app (`HERO_PREVIEWS`) and its title opens the full
+video with sound and the "Start free" panel. ◀ ▶ arrows are active only where
+there is a video in that direction; on phones a swipe does the same; dots show
+the position; nothing changes by itself. On phones and tablets at least 600 px
+tall the slider sits under the actions with the title on the phone's screen,
+and the hero grows to hold it (no phone is cut off). On desktop it replaces the
+phone video and the "Watch" list beside the text, with the title under the
+phone, and the hero still fits one screen. Short phones (under 600 px tall)
+keep the small Watch link and, under the hero, the 59 s animation with the
+four videos as a list. "More features" is hidden while Selling tools is in the
+slider. No video length is shown anywhere on the page.
+
 ## 4. What does it touch?
 
 **Source:** `frontend-next/components/landing/LandingContent.tsx`

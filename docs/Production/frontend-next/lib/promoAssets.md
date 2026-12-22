@@ -70,3 +70,14 @@ Extracted facts (auto):
 ## 4. What does it touch?
 
 **Source:** `frontend-next/lib/promoAssets.ts`
+
+`HERO_PREVIEWS` (22 Dec 2026, DECISIONS "Landing hero: a video slider with four
+real-app previews") names the landing hero slider's four silent 18 s previews,
+one per video: `hero-start` (Get started v3 at 40 s: the feeds and shops near
+you), `hero-owner` (owner v3 at 23.2 s: editing the website on the page),
+`hero-customer` (customer v2 at 133 s: cart, then pay the shop) and
+`hero-selling` (selling v1 at 6.5 s: scanning barcodes, adding products). Each
+comes in 360×640 (133–410 KB) and 576×1024 (262–651 KB); the source comment has
+the ffmpeg command to re-cut one. Since then `HERO_SHOT` (the still) and
+`PROMO.teaser` are unused and kept, and `PROMO.landing` (the 59 s animation)
+plays only under the hero on short phones.

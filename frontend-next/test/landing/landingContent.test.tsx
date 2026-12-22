@@ -1,12 +1,14 @@
 /**
  * Landing page (decision "Landing page: showroom-first hero and one type
  * scale"): one h1 with the value in three lines, one call-to-action order,
- * the two full videos load only on request, no invented numbers, and the
- * language switch changes the words.
+ * the full videos load only on request, no invented numbers, and the
+ * language switch changes the words. The hero's video slider follows the
+ * decision of 2026-12-22, "Landing hero: a video slider with four real-app
+ * previews".
  */
 import { CONTACT_EMAIL, LEGAL_ADDRESS } from '@/lib/legalIdentity';
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, within, act } from '@testing-library/react';
+import { render, screen, within, act, fireEvent } from '@testing-library/react';
 import React from 'react';
 
 vi.mock('@/components/landing/TryDemoButton', () => ({ default: ({ className, label }: { className?: string; label?: string }) => <button type="button" className={className}>{label}</button> }));
@@ -27,11 +29,12 @@ describe('LandingContent', () => {
     expect(h1s[0]).not.toHaveTextContent('Merchant Commerce');
   });
 
-  it('fits the hero in one screen: the turning globe logo, sized by width and height', () => {
+  it('fits the hero in one screen, except where it grows to hold the slider: the turning globe logo, sized by width and height', () => {
     render(<LandingContent templateCount={20} />);
     const hero = screen.getByTestId('landing-hero');
-    // Exactly one screen tall, header included; never taller (owner, 2026-11-14).
-    expect(hero).toHaveClass('h-[100svh]', 'overflow-hidden', 'pt-16');
+    // One screen tall, header included (owner, 2026-11-14); on phones and tablets at least 600 px
+    // tall it grows to hold the whole video slider (owner, 2026-12-22).
+    expect(hero).toHaveClass('h-[100svh]', 'overflow-hidden', 'pt-16', 'max-lg:[@media(min-height:600px)]:h-auto', 'max-lg:[@media(min-height:600px)]:min-h-[100svh]');
     // Dark in both themes: only "Start free" follows the theme (owner, 2026-11-14).
     expect(hero.className).not.toMatch(/(^|\s)dark:/);
     expect(hero).toHaveClass('text-white');
@@ -45,12 +48,15 @@ describe('LandingContent', () => {
     expect(within(hero).queryByText('Social + commerce in one app')).toBeNull();
   });
 
-  it('shows the phone video in the hero on desktop and right under it on phones and tablets', () => {
+  it('shows the video slider in the hero on desktop and on tall phones, and a list under it on short phones', () => {
     render(<LandingContent templateCount={20} />);
-    expect(within(screen.getByTestId('landing-hero')).getByTestId('hero-media')).toHaveClass('hidden', 'lg:block');
+    const hero = screen.getByTestId('landing-hero');
+    expect(within(hero).getByTestId('hero-media')).toHaveClass('hidden', 'lg:block');
+    expect(within(within(hero).getByTestId('hero-media')).getByTestId('desk-slider')).toBeInTheDocument();
+    expect(within(hero).getByTestId('hero-shot')).toHaveClass('hidden', 'max-lg:[@media(min-height:600px)]:block', 'lg:hidden');
     const below = screen.getByTestId('landing-media-mobile');
-    expect(below).toHaveClass('lg:hidden');
-    expect(below.compareDocumentPosition(screen.getByTestId('landing-hero')) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+    expect(below).toHaveClass('lg:hidden', 'max-lg:[@media(min-height:600px)]:hidden');
+    expect(below.compareDocumentPosition(hero) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
   });
 
   it('keeps Sign in in the header at every width; header Start free from sm up', () => {
@@ -73,42 +79,74 @@ describe('LandingContent', () => {
     expect(demo.compareDocumentPosition(guest) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('offers the three audience videos without loading any', () => {
-    render(<LandingContent templateCount={20} />);
-    // One copy in the desktop hero, one in the section under it for phones and tablets, the
-    // Get started video once more as a small link under the phone hero's buttons (short phones),
-    // and on the phone with the real app (phones and tablets at least 600 px tall).
+  it('offers the four videos without loading any, and never shows their length', () => {
+    const { container } = render(<LandingContent templateCount={20} />);
+    // The slider shows one title at a time: "Watch how it works" on the phone slider and on the
+    // desktop slider, plus the short-phone list and the small link under the guest link.
     expect(screen.getAllByRole('button', { name: /Watch how it works/ })).toHaveLength(4);
-    expect(screen.getAllByRole('button', { name: /For business owners/ })).toHaveLength(2);
-    expect(screen.getAllByRole('button', { name: /For customers/ })).toHaveLength(2);
+    const list = screen.getByTestId('landing-media-mobile');
+    for (const name of [/Watch how it works/, /For business owners/, /For customers/, /Selling tools/]) {
+      expect(within(list).getByRole('button', { name })).toBeInTheDocument();
+    }
     expect(screen.queryByTestId('promo-guide-video')).toBeNull();
+    // No "3 min", "4 min" or "1 min" anywhere (owner, 2026-12-22: lengths discourage people).
+    expect(container.textContent).not.toMatch(/\d+\s*min\b/);
   });
 
-  it('shows a phone with the real app under the actions on phones and tablets at least 600 px tall', () => {
+  it.each([['hero-shot', 'hero'], ['desk-slider', 'desk']])('the %s slider: four videos, arrows only where there is a video, title follows', (testId, id) => {
+    render(<LandingContent templateCount={20} />);
+    const slider = screen.getByTestId(testId);
+    expect(slider).toHaveAttribute('role', 'region');
+    expect(slider).toHaveAttribute('aria-label', 'Watch');
+    const prev = within(slider).getByTestId(`${id}-prev`);
+    const next = within(slider).getByTestId(`${id}-next`);
+    expect(prev).toHaveAccessibleName('Previous video');
+    expect(next).toHaveAccessibleName('Next video');
+    expect(within(slider).getByTestId(`${id}-dots`).children).toHaveLength(4);
+    const slide = () => within(slider).getByRole('group');
+    const steps: [RegExp, boolean, boolean, string][] = [
+      [/Watch how it works/, true, false, 'start'],
+      [/For business owners/, false, false, 'owner'],
+      [/For customers/, false, false, 'customer'],
+      [/Selling tools/, false, true, 'selling'],
+    ];
+    steps.forEach(([title, prevOff, nextOff, preview], n) => {
+      expect(slide()).toHaveAccessibleName(`Video ${n + 1} of 4`);
+      expect(within(slider).getByRole('button', { name: title })).toBeInTheDocument();
+      expect(prev).toHaveProperty('disabled', prevOff);
+      expect(next).toHaveProperty('disabled', nextOff);
+      // The phone plays that video's real-app preview (silent, 18 s), not the full video.
+      expect(within(slider).getByTestId('landing-loop')).toHaveAttribute('data-poster', `/promo/hero-${preview}-360x640-v1-poster.webp`);
+      if (n < 3) fireEvent.click(next);
+    });
+    // Pressing a disabled arrow does nothing; going back works.
+    fireEvent.click(next);
+    expect(slide()).toHaveAccessibleName('Video 4 of 4');
+    fireEvent.click(prev);
+    expect(within(slider).getByRole('button', { name: /For customers/ })).toBeInTheDocument();
+  });
+
+  it('changes video on a swipe of the phone, not on a tap', () => {
+    render(<LandingContent templateCount={20} />);
+    const slider = screen.getByTestId('hero-shot');
+    const phone = within(slider).getByRole('group');
+    fireEvent.touchStart(phone, { touches: [{ clientX: 200 }] });
+    fireEvent.touchEnd(phone, { changedTouches: [{ clientX: 190 }] });
+    expect(phone).toHaveAccessibleName('Video 1 of 4');
+    fireEvent.touchStart(phone, { touches: [{ clientX: 200 }] });
+    fireEvent.touchEnd(phone, { changedTouches: [{ clientX: 100 }] });
+    expect(within(slider).getByRole('group')).toHaveAccessibleName('Video 2 of 4');
+    fireEvent.touchStart(phone, { touches: [{ clientX: 100 }] });
+    fireEvent.touchEnd(phone, { changedTouches: [{ clientX: 220 }] });
+    expect(within(slider).getByRole('group')).toHaveAccessibleName('Video 1 of 4');
+  });
+
+  it('keeps the small Watch link for short phones only, and More features hidden while the slider carries Selling tools', () => {
     render(<LandingContent templateCount={20} />);
     const hero = screen.getByTestId('landing-hero');
-    const shot = within(hero).getByTestId('hero-shot');
-    // Hidden by default and on desktop; shown below lg on screens at least 600 px tall.
-    expect(shot).toHaveClass('hidden', 'max-lg:[@media(min-height:600px)]:block', 'lg:hidden');
-    const guest = within(hero).getByRole('link', { name: /explore as a guest/ });
-    expect(guest.compareDocumentPosition(shot) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    // A still of the real app, decorative and lazy (never fetched where it is hidden); no video.
-    const img = shot.querySelector('img')!;
-    expect(img).toHaveAttribute('src', '/promo/hero-shop-360x640-v1.webp');
-    expect(img).toHaveAttribute('alt', '');
-    expect(img).toHaveAttribute('loading', 'lazy');
-    expect(within(shot).queryByTestId('landing-loop')).toBeNull();
-    expect(within(shot).getByRole('button', { name: /Watch how it works/ })).toBeInTheDocument();
-    // The small Watch link steps aside where the phone shows, so there is one Watch cue, not two.
-    const small = within(hero).getAllByRole('button', { name: /Watch how it works/ }).find((el) => !shot.contains(el) && !el.closest('[data-testid="hero-media"]'))!;
-    expect(small).toHaveClass('max-lg:[@media(min-height:600px)]:hidden');
-  });
-
-  it('offers the feature clips in a More features section, without loading any', () => {
-    render(<LandingContent templateCount={20} />);
-    const more = screen.getByRole('region', { name: 'More features' });
-    expect(within(more).getByRole('button', { name: /Selling tools/ })).toHaveTextContent('1 min');
-    expect(screen.queryByTestId('promo-guide-video')).toBeNull();
+    const small = within(hero).getAllByRole('button', { name: /Watch how it works/ }).find((el) => !el.closest('[role="region"]'))!;
+    expect(small).toHaveClass('lg:hidden', '[@media(max-height:500px)]:hidden', 'max-lg:[@media(min-height:600px)]:hidden');
+    expect(screen.getByTestId('landing-more-features')).toHaveClass('hidden');
   });
 
   it('states only numbers it is given, not invented statistics', () => {
