@@ -32,6 +32,11 @@ landing page puts a `link` under "Or explore as a guest" on phones and
 tablets only (`lg:hidden`), so the video is reachable above the fold there;
 not on a screen 500 px tall or less (a phone held sideways), where the hero
 has no room for another row.
+Since 21 Dec 2026 (DECISIONS "Landing hero on phones: a phone with the real
+app peeks from the bottom") the `link` also steps aside on phones and tablets
+at least 600 px tall, where the hero shows a large phone with the real app and
+a `pill` "Watch how it works" (with `cta`) on it; the `link` remains on short
+phones (500–599 px tall).
 
 `cta` (21 Dec 2026, landing page only; the feed banner is for signed-in
 people and leaves it off): a "Start free" link to `/register` sits under the
