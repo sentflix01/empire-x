@@ -12,8 +12,10 @@ export interface LeftToDoData { stops: StudioTodo[]; empty: StudioTodo[]; formDa
  * "74% filled" as a button (Step 13, part 3): a list of what is left, first what
  * stops publishing, then what is still empty. Each row opens that field.
  */
-export default function LeftToDo({ label, read, onOpen }: {
+export default function LeftToDo({ label, dark = false, read, onOpen }: {
   label: string;
+  /** Studio's own dark panels. */
+  dark?: boolean;
   /** Read when the list opens, so typing in Studio does not work it out each time. */
   read: () => LeftToDoData;
   onOpen: (place: TodoPlace, opener: HTMLElement | null) => void;
@@ -26,7 +28,7 @@ export default function LeftToDo({ label, read, onOpen }: {
     <Popover open={data !== null} onOpenChange={(open) => { picked.current = false; setData(open ? read() : null); }}>
       <PopoverTrigger asChild>
         <button ref={trigger} type="button"
-          className="inline-flex min-h-8 items-center gap-1 rounded-full px-1.5 text-xs text-muted-foreground underline decoration-dotted underline-offset-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          className={`inline-flex min-h-8 items-center gap-1 rounded-full px-1.5 text-xs underline decoration-dotted underline-offset-2 ${dark ? 'text-inverse-foreground/80 hover:text-inverse-foreground' : 'text-muted-foreground hover:text-foreground'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}>
           {label}<span className="sr-only">. {t('studio.left.open')}</span>
           <ChevronDown className="h-3 w-3" aria-hidden="true" />
         </button>

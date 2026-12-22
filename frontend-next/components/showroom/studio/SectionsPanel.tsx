@@ -213,7 +213,7 @@ export default function SectionsPanel({ activeSections, onToggle, onMove, comple
       <div className={`flex shrink-0 flex-wrap items-center gap-2 border-b px-3 py-2 ${line}`}>
         <p className="text-sm font-bold">{t('studio.yourPage')}</p>
         {leftToDo
-          ? <LeftToDo label={t('studio.sectionsFilled', { count: onPage.length, pct: completion })} read={leftToDo.read} onOpen={leftToDo.onOpen} />
+          ? <LeftToDo dark={dark} label={t('studio.sectionsFilled', { count: onPage.length, pct: completion })} read={leftToDo.read} onOpen={leftToDo.onOpen} />
           : <span className="text-xs text-muted-foreground">{t('studio.sectionsFilled', { count: onPage.length, pct: completion })}</span>}
         <Popover>
           <PopoverTrigger asChild>

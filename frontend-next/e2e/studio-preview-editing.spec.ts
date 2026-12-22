@@ -602,6 +602,11 @@ test.describe('Studio: what is left, on a phone', { tag: '@phone' }, () => {
     const list = page.getByTestId('left-to-do');
     // Measured once it has settled: the list opens with a short animation.
     await expect.poll(async () => { const b = await list.boundingBox(); return b !== null && b.x >= 0 && b.x + b.width <= 390 && b.y + b.height <= 844; }).toBe(true);
+    // Esc closes the list only; the Sections sheet stays and the focus goes back to the button.
+    await page.keyboard.press('Escape');
+    await expect(list).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /% filled/ })).toBeFocused();
+    await page.keyboard.press('Enter');
     const last = list.getByRole('button').last();
     await last.scrollIntoViewIfNeeded();
     await expect(last).toBeInViewport({ ratio: 1 });

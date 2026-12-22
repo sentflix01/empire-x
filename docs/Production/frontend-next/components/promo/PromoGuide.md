@@ -17,7 +17,7 @@ Newly introduced as part of recent development; see source and git history for t
 A button that opens one promo video in a phone-shaped dialog with the
 browser's controls; nothing loads until it is pressed. `video="guide"`
 ("Watch how it works", Get started), `"builder"` ("For business owners") or
-`"story"` ("For customers"), each with its own title and description
+`"story"` ("For customers"), or the feature clip `"selling"` ("Selling tools", 22 Dec 2026), each with its own title and description
 (`promo.*` in `locales/en.json`). The video carries an English subtitle track
 and, where the clip has one, an Amharic track ("አማርኛ"). The Amharic track is
 on by default when the app language is Amharic, and its cues sit at the top of

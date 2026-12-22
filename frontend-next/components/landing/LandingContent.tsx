@@ -207,6 +207,16 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
         </div>
       </section>
 
+      {/* ── More features: short clips, one group of features each (22 Dec 2026) ── */}
+      <section aria-labelledby="landing-more-features" className="border-b border-border bg-card py-12" data-testid="landing-more-features">
+        <div className={`${CONTAINER} mx-auto max-w-sm sm:max-w-2xl`}>
+          <h2 id="landing-more-features" className={`${EYEBROW} text-center text-muted-foreground`}>{tr('moreFeatures', 'More features')}</h2>
+          <div className="mt-6 grid gap-2 sm:grid-cols-2">
+            <PromoGuide variant="row" video="selling" meta={tr('sellingLength', '1 min')} cta />
+          </div>
+        </div>
+      </section>
+
       {/* ── Built for ── */}
       <section aria-labelledby="landing-audience" className="border-b border-border bg-card py-12">
         <div className={CONTAINER}>

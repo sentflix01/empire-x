@@ -102,6 +102,11 @@
 - Sample photos batch 77: the License Assistance hero (a learner-driver L sign) replaced with a driving examiner and a candidate on a cone course.
 - Sample photos batch 78: Container Sales "Container delivery" and Beverage Distributor "Soft drinks" no longer share a photo with another business type; they now show a truck carrying a plain container and a row of unlabelled soda bottles.
 - Sample photos batch 79: the Speech Therapy hero (an empty lounge) is now a child with an alphabet puzzle, one Speech Therapy gallery photo now shows picture-and-letter puzzle pieces, and the Refrigerated Transport hero is now a white trailer truck on the road.
+- Sample photos batch 80: Speech Therapy "Speech assessment" (a blank notebook) is now a form being filled in on a clipboard, and its About photo (a desk) is now two children pointing at pictures in a storybook.
+- Sample photos batch 81: new About photos for Courier Service (the old one had a readable Uber Eats label), Tattoo Studio, Waterproofing and Addiction Treatment.
+- Sample photos batch 82: new About photos for Translation, Generator Supply, Study Abroad and Photography Class.
+- Sample photos batch 83: 13 item photos and three About photos that were too dark or showed the wrong thing are replaced, after viewing all 937 Unsplash item photos at phone size.
+- Sample photos batch 84: nine more unclear or misleading item photos replaced, including the batch 83 brow and camera photos.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
