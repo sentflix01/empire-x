@@ -119,7 +119,7 @@ const voice = firstExisting(path.join(kit, 'audio', 'voiceover'), ['wav', 'mp3',
 const music = firstExisting(path.join(kit, 'audio', 'music'), ['mp3', 'm4a', 'wav']);
 const final = path.join(BUILD, DRAFT || !usedPeople ? 'nodbusiness-promo-am-DRAFT.mp4' : 'nodbusiness-promo-am.mp4');
 const fontsDir = path.join(kit, 'fonts');
-const filterPath = (p) => p.replace(/\\/g, '/').replace(/:/g, '\\:'); // ffmpeg filter argument; Windows separators become /
+const filterPath = (p) => p.replace(/[\\:]/g, (c) => (c === ':' ? '\\:' : '/')); // ffmpeg filter argument; Windows separators become /
 const vf = `ass=${filterPath(assFile)}:fontsdir=${filterPath(fontsDir)}`;
 const inputs = ['-i', joined];
 let audio;

@@ -3,10 +3,11 @@
 Last reviewed: 2026-12-22
 
 GitHub showed 55 open CodeQL alerts on `main`. CodeQL 2.27.7 with GitHub's default query suite, run locally on commit
-`b957cb0`, gave the same 55 (54 JavaScript/TypeScript, 1 Python, 0 Actions). After the fixes it gives 25; one more
-(message ids in `MessageBubble`) was fixed after that scan by replacing its last `Math.random()`, which leaves 24.
+`b957cb0`, gave the same 55 (54 JavaScript/TypeScript, 1 Python, 0 Actions). After the fixes it gives 25; two more
+(message ids in `MessageBubble`, and `compose.mjs`) were fixed after that scan and rechecked with their own rules, which
+leaves 23.
 
-## Fixed (31)
+## Fixed (32)
 
 | Alert | Where | What was wrong, and the fix |
 |---|---|---|
@@ -21,14 +22,14 @@ GitHub showed 55 open CodeQL alerts on `main`. CodeQL 2.27.7 with GitHub's defau
 | Helmet setting (High, 1) | `index.ts` | The production content security policy is also used in development |
 | DOM XSS (High, 3) | `ClassesSection`, `NewPieces`, `ToursSection` | Business ids are encoded in links |
 | Insecure randomness (High, 1) | `lib/messageSendQueue.ts`, `views/ChatRoom.tsx` | Message ids use the browser's crypto |
-| Incomplete checks and escaping (High, 9) | `backup-database.js`, `generate-api-docs.js`, `check-md-links.mjs`, `capture-start.mjs`, 4 scripts in `note/` | Hosts compared as hosts; full escaping; tags removed until none are left |
+| Incomplete checks and escaping (High, 10) | `backup-database.js`, `generate-api-docs.js`, `check-md-links.mjs`, `capture-start.mjs`, 4 scripts in `note/` | Hosts compared as hosts; full escaping; tags removed until none are left |
 
 Also fixed, not in the list:
 
 - `es-toolkit` 1.49.0 (through `recharts`) let crafted template options run code: GHSA-mc5p-3gj7-h877, High. Now 1.54.0.
 - Suggested coupon codes came from `Math.random()`; they now use the browser's crypto.
 
-## To dismiss on GitHub (24)
+## To dismiss on GitHub (23)
 
 Security → Code scanning → open the alert → **Dismiss alert** → the reason below.
 
@@ -38,7 +39,6 @@ Security → Code scanning → open the alert → **Dismiss alert** → the reas
 | Missing CSRF middleware, `backend/index.ts` | False positive | CodeQL knows only token libraries. Real accounts use a bearer token; the refresh cookie routes and, since today, every write with the Demo cookie check the Origin header |
 | DOM XSS, `EditPostDialog.tsx` | False positive | The address is a `blob:` made by the browser for the chosen photo, used as an image |
 | XSS through exception, `subscriptionsEtb.ts` | False positive | The answer is JSON with `nosniff`, never HTML |
-| Incomplete escaping, `compose.mjs` | False positive | Backslashes are replaced first; a developer-only video script |
 | Clear-text logging, `new-user-journey.mjs` | False positive | `passwordHint` is the help text on the form |
 | Regular expression injection, `build-run.mjs` | False positive | The pattern is typed by the developer running the script |
 | Clear-text storage, `commons_add.py` | False positive | Flickr's photo "secret" is part of the photo's public address |
