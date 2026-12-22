@@ -374,6 +374,16 @@ if (!fs.existsSync(uploadDir)) {
 }
 
 
+/**
+ * The file's path when it is inside our upload folder, else null. Multer names
+ * files itself, so this only fails if that ever changes; it stops a crafted
+ * path from being read or deleted.
+ */
+export function ownUploadPath(filePath: string): string | null {
+  const resolved = path.resolve(filePath);
+  return resolved.startsWith(uploadDir + path.sep) ? resolved : null;
+}
+
 const diskStorage = multer.diskStorage({
   destination: (req: Request, _file: Express.Multer.File, cb: (err: Error | null, dest: string) => void) => {
     try {
@@ -465,6 +475,7 @@ module.exports.allowedMimeTypesByExtension = allowedMimeTypesByExtension;
 module.exports.createStorageKey         = createStorageKey;
 module.exports.extensionForType         = extensionForType;
 module.exports.getUploadDirectory       = getUploadDirectory;
+module.exports.ownUploadPath            = ownUploadPath;
 module.exports.getDemoSupabaseBucket    = getDemoSupabaseBucket;
 module.exports.getSupabaseStorageAuthHeaders = getSupabaseStorageAuthHeaders;
 module.exports.getSupabaseProjectUrl    = getSupabaseProjectUrl;

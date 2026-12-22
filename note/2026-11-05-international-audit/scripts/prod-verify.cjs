@@ -52,7 +52,8 @@ async function get(url, opts = {}) {
   const landing = await get(`${FE}/landing`, { text: true });
   const csp = landing.headers.get('content-security-policy') || '';
   check('F-016', 'Page CSP uses a nonce and strict-dynamic', /'nonce-[^']+'/.test(csp) && csp.includes("'strict-dynamic'") && !/script-src[^;]*'unsafe-inline'/.test(csp), csp.slice(0, 160));
-  check('F-052', 'CSP no longer allows Stripe hosts', !csp.includes('stripe.com'), csp.includes('stripe.com') ? 'stripe.com present' : 'absent');
+  const stripeHosts = csp.split(/[\s;]+/).filter((source) => /^(?:https:\/\/)?(?:[\w*-]+\.)*stripe\.com$/.test(source));
+  check('F-052', 'CSP no longer allows Stripe hosts', stripeHosts.length === 0, stripeHosts.join(' ') || 'absent');
   check('F-016', 'No X-Powered-By header', !landing.headers.get('x-powered-by'), landing.headers.get('x-powered-by') || 'absent');
   const html = landing.body || '';
   check('F-047', 'Landing no longer promotes a wallet or "payments"', !/Secure wallet|12,480 ETB|commerce, payments/.test(html), 'checked server HTML');

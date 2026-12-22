@@ -1,5 +1,13 @@
 # Project Brain Changelog
 
+## 2026-12-22 — GitHub code scanning alerts checked and fixed
+
+- All 55 open CodeQL alerts were reproduced and checked. 31 are fixed in code (all 4 Critical ones), 24 are false
+  positives or test code for the owner to dismiss: `note/2026-12-22-code-scanning/README.md` lists each one.
+- API lists sort only by known columns; other `sort` values mean newest first (`docs/backend/API.md`).
+- Writes that carry the Demo cookie are refused from other sites, and `es-toolkit` moved to 1.54.0
+  (GHSA-mc5p-3gj7-h877, which failed the blocking security audit).
+
 ## 2026-12-22 — Vercel no longer deploys main by itself
 
 - `frontend-next/vercel.json` turns off Vercel's Git deployments for `main`. `deploy.yml` stays the only way to

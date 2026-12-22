@@ -1,6 +1,6 @@
 # Nodbusiness — API Documentation
 
-Last reviewed: 2026-12-14
+Last reviewed: 2026-12-22
 
 > **Scope:** this guide explains the main flows with examples. It does not
 > list every endpoint. The complete, generated list is
@@ -1475,6 +1475,10 @@ The older `/api/messages/messages/:id…` paths still work.
 
 ### GET /api/reviews
 List reviews. Optional: `product_id`, `reviewer_id`, `sort`, `limit`
+
+- `sort`: `created_at`, `updated_at` or `rating`, with `-` in front for descending (default `-created_at`). Any other
+  value sorts by `created_at`. `GET /api/businesses` and `GET /api/showrooms` take `created_at` and `updated_at` only.
+- Here, in `GET /api/posts` and in `GET /api/admin/users`, a parameter sent twice (`?sort=a&sort=b`) counts as not sent.
 
 ### GET /api/reviews/product/:productId
 Get all reviews for a product.

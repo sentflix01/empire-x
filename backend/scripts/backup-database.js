@@ -71,7 +71,9 @@ function stripPgbouncerParam(raw) {
   // Convert pooler URL back to the direct Supabase connection string.
   // Pooler format:  postgres.PROJECT_REF:password@pooler-host:6543
   // Direct format:  postgres:password@db.PROJECT_REF.supabase.co:5432
-  if (cleaned.includes('pooler.supabase.com')) {
+  // Match the host itself, not the whole URL (a password or parameter may contain the text).
+  const host = /@([^@/:?]+)(?::\d+)?(?:[/?]|$)/.exec(cleaned)?.[1] ?? '';
+  if (host.endsWith('.pooler.supabase.com')) {
     // Extract project ref from username (postgres.PROJECT_REF) or hostname
     const refMatch = cleaned.match(/postgres\.([a-z0-9]+)(?::|@)/) ||
                      cleaned.match(/\/\/[^@]+@[^.]+\.([a-z0-9]+)\.pooler/);
