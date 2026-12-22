@@ -143,6 +143,19 @@ export const PROMO = {
     captions: '/promo/selling-v1.en.vtt',
     captionsAm: '/promo/selling-v1.am.vtt',
   },
+  /**
+   * Feature clip (22 Dec 2026), about 50 s, 9:16, English titles and
+   * subtitles (Amharic track too): "Try it first". Explore as a guest and
+   * open a shop, switch the app to Amharic in Settings, and the Page guide.
+   * Real app screens (capture-try.mjs); loads only when opened. Shown in the
+   * landing page's "More features" row (the hero slider does not carry it).
+   */
+  tryFirst: {
+    small: rendition('try', 480, 854, 'v1'),
+    large: rendition('try', 720, 1280, 'v1'),
+    captions: '/promo/try-v1.en.vtt',
+    captionsAm: '/promo/try-v1.am.vtt',
+  },
 } as const satisfies Record<string, PromoClip>;
 
 /**

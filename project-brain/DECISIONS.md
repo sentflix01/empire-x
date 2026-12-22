@@ -3605,9 +3605,11 @@ items in the open list until confirmed.
      group each, in a new **"More features"** section on the landing page under the hero. The hero, with its
      one-screen tests, is unchanged.
      - *Amended 2026-12-22 ("Landing hero: a video slider with four real-app previews"):* Selling tools is now the 4th video of the hero's slider and in the short-phone list, so "More features" is hidden (`hidden` on the section) while it has no other clip; remove `hidden` when a clip is added that the slider does not carry.
+     - *Amended 2026-12-22 (Try it first):* "More features" shows again. It holds only "Try it first"; Selling tools stays in the slider and the short-phone list and is not repeated.
   2. **Planned groups, in this order:**
      - Selling tools: done, `selling-v1`.
      - Try it first: guest and demo, the Amharic switch, install like an app, the AI assistant and Page guide.
+       Done as `try-v1` with the guest, the Amharic switch and the Page guide; see item 6 for what was left out.
      - Safe and private: reporting, appeals, two-factor sign-in, data export.
      - Social: Stories, groups and channels, hashtags and directories.
      - Track an order: parcel tracking and the guest order link.
@@ -3630,6 +3632,56 @@ items in the open list until confirmed.
   Export CSV and Google Sheets buttons, and the page was wider than a 360 px screen. The header now wraps.
 - **How to reverse:** remove the "More features" section from `components/landing/LandingContent.tsx`; the clip files
   can stay in `public/promo/`.
+- **6. Try it first** (owner, 22 Dec 2026: "Record Try it first"; "Leave it out" for Install). The wording is Claude's;
+  its Amharic captions and the three new player lines were approved by Claude under the owner's standing instruction
+  of 21 Dec 2026.
+  - `scripts/promo/real/capture-try.mjs`, `scenes/try.html`, `scenes/tryShots.js`, rendered as `try-v1` (en and am
+    subtitles). `PROMO.tryFirst`, `PromoGuide video="try"`, the "More features" row.
+  - **Guest:** the landing page's "Or explore as a guest", the businesses near you, Visit, then "Continue as guest"
+    in the join sheet, and the shop's website.
+  - **Amharic:** the bottom-bar Settings, Language, አማርኛ, and the feed in Amharic.
+  - **Page guide:** the ? button and three of its steps, then close. Promo captures hide the button; this step shows
+    it again.
+  - **Left out, on purpose:**
+    - **Try demo.** A local Demo database was set up (second database and role, `migrate:demo`, `seed:demo`), but
+      the backend refuses to start Demo without a separate private Supabase storage project
+      (`verifyDemoStorageIsolation`). The check is right and was not bypassed.
+    - **Install like an app.** The app has no Install button; installing is the browser's own menu.
+    - **The AI chat.** No AI provider on the capture stack, and answers are not faked. See "AI assistant provider"
+      below.
+    - **The landing page's EN ⇄ አማ switch.** Its words have no Amharic yet (`landing.*` rows are drafts), so little on
+      the screen changes. The clip films the in-app switch instead.
+  - **Found while recording, not fixed (for the owner):** the landing page shows English after switching to አማ,
+    because its `landing.*` rows in `language/amharic.xlsx` are not approved yet.
+
+### 2026-12-22 — AI assistant provider: options for when Gemini's free tier is not enough
+
+- **Status:** Proposed (owner to choose). Nothing is changed in code or settings.
+- **Decision owner:** Project owner
+- **Context:** The owner (22 Dec 2026): "Gemini free is not enough", and asked for the cheapest way. The owner's
+  Claude Max plan and its claude.ai "Usage credits" pay only for the owner's own use of Claude and Claude Code; they
+  cannot pay for an API key that the app's backend uses. API use is billed separately in the Claude Console.
+- **Already in the code** (`backend/lib/ai.ts`, no change needed): `AI_PROVIDER` picks `anthropic`, `gemini` or
+  `openai`; `AI_FALLBACK_PROVIDER` hands over to a second provider when the first is busy, slow or unreachable (tests:
+  `backend/__tests__/aiProviderFallback.test.ts`); 50 chats an hour per user (`AI_CHAT_LIMIT_PER_HOUR`).
+- **Options:**
+  1. **Recommended: Claude Haiku 5.5 as the main provider, Gemini free as the backup.** $0.10 per million input
+     tokens and $0.50 per million output tokens: one answer (a few thousand tokens of guide and account context, a
+     short reply) costs about $0.0005, so $5 buys about 10,000 answers. Owner steps: in the Claude Console
+     (platform.claude.com), buy API credit (for example $5), make a workspace for the app with a $5 monthly spend
+     limit, create the key there; then on Render set `AI_PROVIDER=anthropic`, `ANTHROPIC_API_KEY`, and
+     `AI_FALLBACK_PROVIDER=gemini`.
+  2. **Gemini paid (Flash-Lite).** About the same price per token; turn on billing in Google AI Studio, no code change.
+     Amharic answers were not compared.
+  3. **Stay on Gemini free.** No cost; users see "The AI guide is having trouble" when the free quota is used up.
+- **Before going live with option 1:** check what Anthropic answers when the monthly spend limit is reached, and that
+  `lib/ai.ts` hands over to Gemini for it. A bad or missing key deliberately does not hand over today. If the limit
+  answer is not handed over, add that case with a test.
+- **Free first:** options 1 and 2 cost money, so per the owner's rule (2026-12-09) this needs the owner's explicit
+  choice, and the owner makes the account and the key; the key goes into Render's settings, never into Git or chat.
+- **How to reverse:** set `AI_PROVIDER=gemini` again (or remove the key).
+- **Sources:** Anthropic model pricing (Claude API reference, as cached 2026-12-10); Google AI for Developers,
+  "Gemini API pricing" and "Rate limits" (ai.google.dev/gemini-api/docs/pricing, /rate-limits).
 
 ### 2026-12-22 — One production deploy per merge: Vercel's Git deployments of main are off
 
