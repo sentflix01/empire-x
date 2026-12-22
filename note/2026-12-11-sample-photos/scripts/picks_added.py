@@ -2,6 +2,15 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Mailing Service" / "Bulk mailing" was "Mz1IUOgOvKU", flyers in a letter slot: now many blank envelopes side by side (batch 91).
+  "Mailing Service": {"Bulk mailing": "id:uGcDWKN91Fs"},
+  # "Marketing Agency" / "Social media management" was "tLZhFRLj6nY", a laptop showing a known social site: now a phone on a tripod filming a product scene (batch 91).
+  "Marketing Agency": {"Social media management": "id:AJRZMx9XV7M"},
+  # "HR & Recruitment" / "Recruitment" was "tAPxuPCThxY", someone signing papers: now a handshake across an interview table (batch 91).
+  "HR & Recruitment": {"Recruitment": "id:qFSQFSmfZkA"},
+  # "STEM Robotics" / "Coding for kids" was "_t-l5FFH8VA", a code symbol on a plain background: now a child's hands on a laptop (batch 91).
+  # "STEM Robotics" / "Holiday tech camp" was "_7ceGXTAtyQ", an adult touching a robot hand: now toy-brick robots on the floor with children behind (batch 91).
+  "STEM Robotics": {"Coding for kids": "id:zniM2Qqaxv4", "Holiday tech camp": "id:dFpMNW0Z4FU"},
   # "Security Services" / "Event security" was "-GNBSNKDI-M", stacked metal barriers: now a security guard watching over a crowd (batch 90).
   # "Security Services" / "Guards for homes and offices" was "QklHfvmgbB4", a front door with nobody there: now a security guard at an office entrance (batch 90).
   # "Security Services" / "Event security" was "YQ9aFeawqeo", a guard at an event with bystanders' faces in view: now two uniformed guards on patrol, seen from behind (batch 90).
@@ -172,7 +181,8 @@ A = {
   # "Architect & Interior" / "Site supervision" was the same photo as Building Inspection's hero: now a site worker checking rebar, seen from above (batch 34).
   "Architect & Interior": {"Site supervision": "id:dSjrv4w1g1Q"},
   # "Real Estate Developer" / "Payment plans" was the same photo as Accounting & Tax's hero: now a model house with a key on a table (batch 34).
-  "Real Estate Developer": {"Payment plans": "id:rgJ1J8SDEAY"},
+  # "Real Estate Developer" / "Site visits" was "g9A2llpDObU", a dark skyline of cranes: now people in helmets inside a building under construction (batch 91).
+  "Real Estate Developer": {"Payment plans": "id:rgJ1J8SDEAY", "Site visits": "id:qpdoTHwqkVc"},
   # "Chiropractic" / "Follow-up session" was the same photo as Body Sculpting's hero: now a therapist guiding a grip exercise, hands only (batch 33).
   # "Chiropractic" / "First visit" was a photo credited to the brand account "Sincerely Media": now an empty treatment room with an adjusting table and a spine model (batch 59).
   # "Chiropractic" / "Follow-up session" was a photo credited to the studio account "Sincerely Media": now a practitioner adjusting a patient's shoulder on a treatment table (batch 67).
@@ -212,7 +222,8 @@ A = {
   "Agri Training": {"Vegetable growing": "id:q13Zq1Jufks"},
   "Agrochemical": {"Fungicide, 1 kg": "id:792-GkRUtes"},
   # "Auto Parts & Garage" / "Car battery 70Ah" was the same photo as its earlier photo, whose credit showed a review-site web address: now a clamp on the terminal of a plain car battery on grass (batch 47).
-  "Auto Parts & Garage": {"Brake check": "id:ii4XEyJEm_I", "Car battery 70Ah": "id:ID7LtHknZEQ"},
+  # "Auto Parts & Garage" / "Car service" was "i2kOA2p0DTo", an engine with nobody working on it: now a mechanic checking a car's oil (batch 91).
+  "Auto Parts & Garage": {"Brake check": "id:ii4XEyJEm_I", "Car battery 70Ah": "id:ID7LtHknZEQ", "Car service": "id:xro1U863p64"},
   "Aviation Training": {"Ground handling course": "id:XlTgH05X5uc", "Ticketing and reservations": "id:tzJKdu4bxuM"},
   # "Baby & Maternity" / "Newborn starter set" was a photo credited to the company account "Mediamodifier" (a mockup maker): now a star-print baby bodysuit, a cap and a dark bodysuit hanging on pegs (batch 54).
   # "Baby & Maternity" / "Baby carrier" was a photo credited to the studio account "Ambitious Studio": now a sleeping newborn held in a striped ring sling, faces out of frame (batch 62).
@@ -388,7 +399,8 @@ A = {
   # "Sports Academy": {"Taekwondo": "id:HN_4K2diUWs"},
   # "Sports Equipment" / "Running shoes" was the same photo as Fitness Wear's "Running shoes": now a pair of mud-caked grey trail running shoes on asphalt, no visible logo (batch 52).
   # "Sports Equipment" / "Football" was "g-0NtGvKxiU", old, worn-out balls: now a clean black-and-white football on grass (batch 89).
-  "Sports Equipment": {"Bike service": "id:d284XSho6gU", "Football jersey": "id:nU2xyrpa0tg", "Running shoes": "id:A2dnBl9LafE", "Football": "id:XnNkkw9H9Jc"},
+  # "Sports Equipment" / "Running shoes" was "A2dnBl9LafE", old, worn shoes: now a runner's shoe in motion on a trail (batch 91).
+  "Sports Equipment": {"Bike service": "id:d284XSho6gU", "Football jersey": "id:nU2xyrpa0tg", "Running shoes": "id:_QvszySFByg", "Football": "id:XnNkkw9H9Jc"},
   # "Street Food Aggregator" / "Fresh juice" was the same photo as Lounge & Café's "Fresh juice": now a glass of orange juice with cut oranges on a wooden table (batch 45).
   "Street Food Aggregator": {"Kolo": "id:g__QWsAjhg8", "Ertib": "id:-GOmnu8Ca_0", "Fresh juice": "id:TmOGarNOGFs"},
   "Supermarket & Grocery": {"Cooking oil 3 L": "id:IImMljDvM80", "Fresh milk 1 L": "id:7PtZqfr-C10", "Teff flour 5 kg": "id:Cw9_TQKGHwo"},
@@ -405,7 +417,8 @@ A = {
   "Tile & Flooring": {"Tile fitting": "id:XGDmWsrvHU0"},
   # "Tourist Car Rental" / "Airport transfer" was the same photo as Bed & Breakfast's "Airport pickup": now a traveller seen from behind pulling a suitcase past parked cars (batch 52).
   "Tourist Car Rental": {"Airport transfer": "id:kVH6iGOY7TA", "Minibus with driver": "id:cyLCf_8mnKE"},
-  "Tourist Info": {"Guide booking": "id:Ra-R3rpRhVg"},
+  # "Tourist Info" / "Guide booking" was "Ra-R3rpRhVg", a waterfall with no people: now a group hiking in line through a green valley (batch 91).
+  "Tourist Info": {"Guide booking": "id:Ms_p0I5DQSM"},
   "Toys & Children": {"Picture book": "id:uCUpEmcgxzw"},
   # "Travel Insurance" / "Medical cover" was the same photo as Safety Training's "First aid course": now a hand sorting tablets in a pill organiser (batch 40).
   "Travel Insurance": {"Group cover": "id:SIOdjcYotms", "Trip cover": "id:ONpGBpns3cs", "Medical cover": "id:1TL8AoEDj_c"},
