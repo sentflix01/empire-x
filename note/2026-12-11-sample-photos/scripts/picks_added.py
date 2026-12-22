@@ -2,12 +2,17 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Boat Transport" / "Goods by boat" was "XFVexp9K5nc", a distant ferry with no goods visible: now a boat loaded with wooden furniture (batch 93).
+  "Boat Transport": {"Goods by boat": "id:bjz6IQV8xqg"},
+  # "Data Entry" / "Scanning and indexing" was "YY-5PSgjYuY", old wooden card drawers: now an office printer and scanner (batch 93).
+  "Data Entry": {"Scanning and indexing": "id:CGnoRQZGWmw"},
   # "Airport Greet" / "Meet and greet" was "WO2Pfxc-24U", a dark sign: now a traveller walking with a suitcase (batch 92).
   "Airport Greet": {"Meet and greet": "id:lT_uN_5atEw"},
   # "Mailing Service" / "Bulk mailing" was "Mz1IUOgOvKU", flyers in a letter slot: now many blank envelopes side by side (batch 91).
   "Mailing Service": {"Bulk mailing": "id:uGcDWKN91Fs"},
   # "Marketing Agency" / "Social media management" was "tLZhFRLj6nY", a laptop showing a known social site: now a phone on a tripod filming a product scene (batch 91).
-  "Marketing Agency": {"Social media management": "id:AJRZMx9XV7M"},
+  # "Marketing Agency" / "Campaign" was "U33fHryBYBU", the English word AUDIENCE on a whiteboard: now a loudspeaker against a blue sky (batch 93).
+  "Marketing Agency": {"Social media management": "id:AJRZMx9XV7M", "Campaign": "id:f6kLn8GplMQ"},
   # "HR & Recruitment" / "Recruitment" was "tAPxuPCThxY", someone signing papers: now a handshake across an interview table (batch 91).
   "HR & Recruitment": {"Recruitment": "id:qFSQFSmfZkA"},
   # "STEM Robotics" / "Coding for kids" was "_t-l5FFH8VA", a code symbol on a plain background: now a child's hands on a laptop (batch 91).
@@ -30,7 +35,8 @@ A = {
   # "Online Learning" / "Recorded course" was "ax3lbQfdXP0", a screen with an English slogan: now headphones beside a laptop (batch 88).
   "Online Learning": {"Recorded course": "id:FnR2U1lXsBQ"},
   # "Immigration" / "Residence permit advice" was "r99-Kg4_MGU", black and white handwriting: now two passports with papers (batch 87).
-  "Immigration": {"Residence permit advice": "id:FjglQyWfkpQ"},
+  # "Immigration" / "Document translation" was "IJrtDN2u220", an English dictionary page: now a wall of words in many languages (batch 93).
+  "Immigration": {"Residence permit advice": "id:FjglQyWfkpQ", "Document translation": "id:Jd4e3j6zp6o"},
   # "Gym & Fitness" / "Day pass" was "20jX9b35r_M", a dark black and white gym: now a bright gym with rows of dumbbells (batch 87).
   "Gym & Fitness": {"Day pass": "id:CQfNt66ttZM"},
   # "Religious School" / "Weekend classes" was "Egv0kznpDPc", a dark, empty classroom: now people reading together at a table, no faces (batch 87).
@@ -108,7 +114,8 @@ A = {
   # "Agri Supplies" / "Hand sprayer, 16 L" was the same photo as Agrochemical's "Insecticide, 1 L": now a farmer seen from a distance spraying a green rice field with an orange backpack sprayer (batch 53).
   "Agri Supplies": {"Hand sprayer, 16 L": "id:MtZESTeSbvI"},
   # "Translation" / "Certified translation" was the same photo as Immigration's "Document translation": now a hand on a stamped document while another writes, with the text out of focus (batch 51).
-  "Translation": {"Certified translation": "id:xYnominUM0I"},
+  # "Translation" / "Document translation" was "ywqa9IZB-dU", an English dictionary page: now speech bubbles with greetings in many languages (batch 93).
+  "Translation": {"Certified translation": "id:xYnominUM0I", "Document translation": "id:ZMsywu80JcM"},
   # "Scholarship Info" / "Application review" was the same photo as Vehicle Import's "Customs and registration help": now a hand with a pen over a stack of papers (batch 50).
   "Scholarship Info": {"Application review": "id:LRl6wddcK10"},
   # "Medical Clinic" / "Blood pressure and sugar check" was the same photo as Public Health's "Screening day": now a gloved hand starting a blood pressure monitor beside a patient's arm (batch 48).
@@ -120,7 +127,8 @@ A = {
   # "Cleaning Services" / "Move-in or move-out clean" was the same photo as Cleaning Supplies' "Floor cleaner 5 L": now an empty, freshly finished apartment with light wood floors (batch 46).
   # "Cleaning Services" / "Office cleaning" was the same photo as Cleaning Supplies' "Office cleaning pack": now a gleaming, freshly cleaned office corridor (batch 47).
   # "Cleaning Services" / "Move-in or move-out clean" was a photo credited to the company account "Point3D Commercial Imaging Ltd.": now an empty apartment room with a wooden floor and tall windows (batch 55).
-  "Cleaning Services": {"Move-in or move-out clean": "id:4YhNRgL59Fc", "Office cleaning": "id:KPFNMyyokwk"},
+  # "Cleaning Services" / "Office cleaning" was "KPFNMyyokwk", an empty corridor: now two workers cleaning the windows of an office building (batch 93).
+  "Cleaning Services": {"Move-in or move-out clean": "id:4YhNRgL59Fc", "Office cleaning": "id:z7cpGP-M-is"},
   # "Lake Cruise" / "Private boat" was the same photo as Boat Transport's "Boat hire for groups": now the bow of a wooden boat on a green mountain lake (batch 45).
   "Lake Cruise": {"Private boat": "id:O453M2Liufs"},
   # "Meal Prep Service" / "Vegetarian meal" was the same photo as Food Delivery's "Fasting lunch box": now a bowl of roasted vegetables, salad and couscous (batch 45).
