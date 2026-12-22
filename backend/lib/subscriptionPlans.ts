@@ -1,9 +1,10 @@
 /**
  * lib/subscriptionPlans.ts — Business subscription tier definitions
  *
- * Three tiers:
+ * Levels on sale: Free, Premium, Pro and Enterprise (custom, by agreement).
  *   freemium  — free, default for all businesses
- *   normal    — ETB 100 or USD $1/month
+ *   normal    — CLOSED to new businesses (owner, 22 Dec 2026). ETB 100 or USD $1/month;
+ *               kept so businesses already on it can renew and publish
  *   premium   — ETB 500 or USD $5/month
  *   pro       — ETB 1,000 or USD $10/month
  *
@@ -27,7 +28,7 @@ export type TierFeature =
   | 'analytics'               // premium+  — full business analytics dashboard
   | 'builder_premium'         // premium+  — premium showroom sections
   | 'builder_pro'             // pro only  — enterprise showroom sections
-  | 'external_data_sources';  // premium+  — showroom sections fed by the owner's API
+  | 'external_data_sources';  // Enterprise only, coming soon — sections fed by the owner's API
 
 /** Minimum tiers that satisfy each feature requirement */
 export const FEATURE_MIN_TIER: Record<TierFeature, Tier[]> = {
@@ -38,7 +39,9 @@ export const FEATURE_MIN_TIER: Record<TierFeature, Tier[]> = {
   analytics:                ['premium', 'pro'],
   builder_premium:          ['premium', 'pro'],
   builder_pro:              ['pro'],
-  external_data_sources:    ['premium', 'pro'],
+  // Enterprise (custom) only, owner decision 22 Dec 2026. No stored tier says
+  // "Enterprise" yet, so for now nobody but an admin can add a source.
+  external_data_sources:    [],
 };
 
 /** Ordered tier levels — higher index = higher tier */
@@ -80,12 +83,14 @@ export interface PlanDefinition {
    * price (DECISIONS 2026-12-09 App batch, decision 6; NB-003, NB-034, NB-112).
    */
   comingSoon?: string[];
+  /** Not sold to new businesses; those already on it may renew. */
+  closedToNew?: boolean;
 }
 
 /**
  * External API data: an owner can connect and test a source in Studio, but
  * published sites and feed cards do not show the data yet, so it is not sold
- * (DECISIONS 2026-12-22, "Premium's external API data is coming soon").
+ * (DECISIONS 2026-12-22). It belongs to Enterprise, not to Premium or Pro.
  */
 const EXTERNAL_DATA_COMING_SOON = 'External API data sources';
 
@@ -97,7 +102,6 @@ const EXTERNAL_DATA_COMING_SOON = 'External API data sources';
  * white-label (hide "Powered by Nodbusiness") code exists.
  */
 export const COMING_SOON_FEATURES = [
-  EXTERNAL_DATA_COMING_SOON,
   'Webhook outbound events',
   'Business API keys',
   'Custom domain support',
@@ -160,6 +164,7 @@ export function getPublicPlan(plan: PlanDefinition, opts: { inlineUsd?: boolean 
     },
     features: plan.features,
     comingSoon: plan.comingSoon ?? [],
+    closedToNew: plan.closedToNew ?? false,
     limits: TIER_LIMITS[plan.tier],
   };
 }
@@ -173,6 +178,7 @@ export const PLANS = {
     },
     interval: 'month' as const,
     label: 'Normal',
+    closedToNew: true,
     prices: { ETB: 100, USD: 1 },
     features: [
       'Business website publishing',
@@ -201,7 +207,6 @@ export const PLANS = {
       'Bulk CSV import',
       'Full analytics dashboard',
     ],
-    comingSoon: [EXTERNAL_DATA_COMING_SOON],
   },
   pro_monthly: {
     tier: 'pro' as Tier,
@@ -230,6 +235,15 @@ export const ENTERPRISE_PLAN = {
   pricingCurrencies: BILLING_CURRENCIES,
   contactRequired: true,
   features: ['Custom pricing in ETB or USD', 'Custom plan and service terms'],
+  comingSoon: [EXTERNAL_DATA_COMING_SOON],
 };
 
 export type PlanKey = keyof typeof PLANS;
+
+/** Whether a business on `currentTier` may buy or renew `tier` (closed plans: only those already on them). */
+export function canBuyTier(tier: Tier, currentTier: string | null | undefined): boolean {
+  const plan: PlanDefinition | undefined = Object.values(PLANS).find((p) => p.tier === tier);
+  return !!plan && (!plan.closedToNew || currentTier === tier);
+}
+
+export const PLAN_CLOSED_MESSAGE = 'The Normal plan is no longer sold. Choose Premium or Pro.';

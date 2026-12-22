@@ -64,10 +64,10 @@ decision. USD prices apply only to businesses outside Ethiopia.
 
 | Plan | Price / month | Main limits and features |
 |---|---|---|
-| **Normal** | ETB 100 (USD $1) | 1 showroom, 50 products, 5 builder sections |
 | **Premium** | ETB 500 (USD $5) | 3 showrooms, 10,000 products, 25 sections; analytics, bulk import |
 | **Pro** | ETB 1,000 (USD $10) | Unlimited showrooms and products; everything in Premium plus live location tracking |
 | **Enterprise** | Custom | Negotiated |
+| **Normal** (closed 2026-12-22) | ETB 100 (USD $1) | Renewals only: 1 showroom, 50 products, 5 builder sections |
 
 Coming soon, not included in any plan yet: outbound webhooks, business API
 keys, custom domains and a white-label option (DECISIONS 2026-12-09 App
@@ -174,7 +174,7 @@ The wallet accepts no new money; only legacy balances can be withdrawn.
 - Our referral system already awards 50 points to referrers + 20 points to new users
 
 **Lifetime Value (LTV) target:**
-- Average business: ETB 1,200–12,000/year in subscription fees (ETB 100–1,000 per month), no commission
+- Average business: ETB 6,000–12,000/year in subscription fees (ETB 500–1,000 per month), no commission
 - LTV/CAC ratio target: 10:1
 
 **Gross margin:**

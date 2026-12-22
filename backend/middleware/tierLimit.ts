@@ -166,7 +166,7 @@ export function checkTierLimit(feature: TierFeature): RequestHandler {
           res.status(403).json({
             error: 'upgrade_required',
             currentTier: 'freemium',
-            requiredTier: required[0],
+            requiredTier: required[0] ?? 'enterprise',
             feature,
           });
           return;
@@ -185,7 +185,7 @@ export function checkTierLimit(feature: TierFeature): RequestHandler {
         res.status(403).json({
           error: 'upgrade_required',
           currentTier: sub.tier,
-          requiredTier: required[0],
+          requiredTier: required[0] ?? 'enterprise',
           feature,
         });
         return;
@@ -198,7 +198,7 @@ export function checkTierLimit(feature: TierFeature): RequestHandler {
       res.status(403).json({
         error: 'upgrade_required',
         currentTier: 'freemium',
-        requiredTier: FEATURE_MIN_TIER[feature][0],
+        requiredTier: FEATURE_MIN_TIER[feature][0] ?? 'enterprise',
         feature,
       });
     }

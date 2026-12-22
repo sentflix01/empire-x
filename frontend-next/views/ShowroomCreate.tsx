@@ -40,6 +40,7 @@ import PublishBusinessDialog, { type NewBusiness } from '@/components/showroom/P
 import PublishChecklistDialog, { type ChecklistTopic } from '@/components/showroom/PublishChecklistDialog';
 import { riskyPhrases, type RiskyHit } from '@/lib/contentRules';
 import { getBusinessCategoryForBuilder } from '@/lib/showroomCategoryMapping';
+import client from '@/lib/api/client';
 import { getSectionPlanRequirement } from '@/lib/sectionPlanRequirement';
 import FeedSpotlightPanel from '@/components/showroom/studio/FeedSpotlightPanel';
 import FeedSpotlightPreview from '@/components/showroom/studio/FeedSpotlightPreview';
@@ -377,7 +378,6 @@ function ShowroomCreate({
   const [activeSections, setActiveSections] = useState<string[]>(
     getDefaultSections(templateName, categoryParam, sampleParam, sampleOptionsRef.current)
   );
-  const sectionPlanRequirement = getSectionPlanRequirement(activeSections);
   const [formData, setFormData] = useState<Record<string, any>>(
     getDefaultFormData(templateName, categoryParam, sampleParam, sampleOptionsRef.current)
   );
@@ -405,6 +405,19 @@ function ShowroomCreate({
       });
     return () => { cancelled = true; };
   }, [user?.id, user?.is_demo, businessesReload]);
+
+  // The plan the business is on, so a business still on Normal is not told it needs Premium.
+  const [currentTier, setCurrentTier] = useState<string | null>(null);
+  useEffect(() => {
+    setCurrentTier(null);
+    if (!selectedBusinessId || user?.is_demo) return;
+    let cancelled = false;
+    client.get('/api/subscriptions/my', { params: { business_id: selectedBusinessId } })
+      .then((r) => { if (!cancelled) setCurrentTier(r?.data?.tier ?? null); })
+      .catch(() => undefined); // Unknown: the server still decides when publishing.
+    return () => { cancelled = true; };
+  }, [selectedBusinessId, user?.is_demo]);
+  const sectionPlanRequirement = getSectionPlanRequirement(activeSections, currentTier);
 
   // Doctor fix deep-link: append recommended sections once the site has loaded
   useEffect(() => {

@@ -9,7 +9,7 @@ import { requireAuth, optionalAuth } from '../middleware/auth';
 import { listRecords, getRecord, createRecord, updateRecord, deleteRecord } from '../utils/crud';
 import { runDoctor } from '../lib/showroomDoctor';
 import { recordEvent } from '../lib/telemetry';
-import { canPublishBusinessSite, getBusinessSubscriptionAccess, getRequiredBusinessTier, isBusinessOwnerBlocked } from '../lib/businessSubscriptionPolicy';
+import { canPublishBusinessSite, getBusinessSubscriptionAccess, getRequiredBusinessTier, isBusinessOwnerBlocked, subscriptionRequiredBody } from '../lib/businessSubscriptionPolicy';
 import { announceShowroomPublished, type PublishedShowroom } from '../lib/showroomAnnouncement';
 import { businessViewGate, notPrivateBusinessSql, rejectViewGate } from '../lib/siteVisibility';
 import rateLimit from 'express-rate-limit';
@@ -368,7 +368,7 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
       return;
     }
     if (subscriptionRequired) {
-      res.status(402).json({ error: 'subscription_required', businessId, draftId: showroom.id, requiredTier, message: `Your selected sections require the ${requiredTier === 'pro' ? 'Pro' : requiredTier === 'premium' ? 'Premium' : 'Normal'} plan to publish.` });
+      res.status(402).json(await subscriptionRequiredBody(businessId!, String(showroom.id), requiredTier!));
       return;
     }
     if (samplePhotosLeft.length) {
@@ -457,7 +457,7 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
           updates.expires_at = existing.expires_at ?? new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
           await updateRecord('showrooms', req.params.id, updates);
         }
-        res.status(402).json({ error: 'subscription_required', businessId, draftId: req.params.id, requiredTier, message: `Your selected sections require the ${requiredTier === 'pro' ? 'Pro' : requiredTier === 'premium' ? 'Premium' : 'Normal'} plan to publish.` });
+        res.status(402).json(await subscriptionRequiredBody(businessId, req.params.id, requiredTier));
         return;
       }
       // Before you publish (owner decision 29 Nov 2026): every topic the site touches must be acknowledged.

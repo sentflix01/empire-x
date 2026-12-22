@@ -58,6 +58,8 @@ interface Plan {
   features: string[];
   /** Planned features not included in the price yet (shown apart from `features`). */
   comingSoon?: string[];
+  /** Not sold any more; shown only to a business already on it. */
+  closedToNew?: boolean;
   limits?: { maxProducts: number; maxStorageGB: number; maxShowrooms: number };
 }
 
@@ -71,6 +73,7 @@ interface Plans {
     prices: Record<BillingCurrency, null>;
     pricingCurrencies: BillingCurrency[];
     features: string[];
+    comingSoon?: string[];
     contactRequired: true;
   };
 }
@@ -143,9 +146,11 @@ function BusinessSubscription() {
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
   // The plan whose prepaid ETB checkout panel is open.
   const [chapaPlan, setChapaPlan] = useState<PaidTier | null>(null);
-  const requestedTier = searchParams.get('requiredTier');
+  // Normal is no longer sold: an old link asking for it offers Premium, unless the business is on Normal.
+  const askedTier = searchParams.get('requiredTier');
+  const requestedTier = askedTier === 'normal' && sub?.tier !== 'normal' ? 'premium' : askedTier;
   const requiredTier = requestedTier === 'normal' || requestedTier === 'premium' || requestedTier === 'pro' ? requestedTier : null;
-  const requiredTierLabel = t(`billing.tier.${requiredTier ?? 'normal'}`);
+  const requiredTierLabel = t(`billing.tier.${requiredTier ?? 'premium'}`);
   const requiredPlan = requiredTier ? plans?.[REQUIRED_PLAN_KEYS[requiredTier]] : undefined;
 
   useEffect(() => {
@@ -397,6 +402,7 @@ function BusinessSubscription() {
           const plan = plans?.[planKey];
           if (!plan) return null;
           const selected = tier === plan.tier;
+          if (plan.closedToNew && !selected) return null;
           const currencyAvailable = plan.currencyAvailability[selectedCurrency];
           const prepaid = selectedCurrency === 'ETB' && plan.providers?.ETB === 'chapa';
           // A prepaid plan is renewed by paying for it again; a free period is turned into a paid one the same way.
@@ -426,6 +432,7 @@ function BusinessSubscription() {
                   onClose={() => setChapaPlan(null)}
                 />
               )}
+              {plan.closedToNew && <p role="note" className="mb-3 text-sm text-muted-foreground">{t('billing.planClosed', { plan: plan.label })}</p>}
               {!currencyAvailable && (
                 <p className="mb-3 text-sm text-muted-foreground" role="status">
                   {t('billing.notConfigured', { currency: selectedCurrency })}
@@ -448,6 +455,14 @@ function BusinessSubscription() {
         <div className="bg-card border border-brand-secondary/40 rounded-2xl p-5">
           <div className="flex items-center gap-2"><BrandLogo className="w-4 h-4 text-brand-secondary" /><p className="font-semibold">{t('billing.enterprise')}</p></div>
           <p className="text-sm text-muted-foreground mt-1">{t('billing.enterpriseText')}</p>
+          {(plans?.enterprise?.comingSoon?.length ?? 0) > 0 && (
+            <div className="mt-3 border-t border-border/50 pt-3">
+              <p className="text-xs font-semibold text-muted-foreground">{t('billing.comingSoon')}</p>
+              <ul className="mt-1.5 space-y-1 text-sm text-muted-foreground" aria-label={t('billing.comingSoon')}>
+                {plans?.enterprise.comingSoon?.map(feature => <li key={feature} className="flex items-center gap-2"><Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />{feature}</li>)}
+              </ul>
+            </div>
+          )}
           <a href={mailto("Nodbusiness Enterprise plan")}
             className="inline-flex mt-3 items-center justify-center rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-secondary">
             {t('billing.contact')}

@@ -1,6 +1,6 @@
 import pool from '../db/pool';
-import { BUILDER_SECTION_TIERS, businessTierMeetsRequirement, getBusinessSubscriptionAccess, getRequiredBusinessTier } from '../lib/businessSubscriptionPolicy';
-import { COMING_SOON_FEATURES, getPublicPlan, isBillingCurrency, isPlanKey, matchesPlanStripePrice, PLANS } from '../lib/subscriptionPlans';
+import { BUILDER_SECTION_TIERS, businessTierMeetsRequirement, getBusinessSubscriptionAccess, getRequiredBusinessTier, offeredTier } from '../lib/businessSubscriptionPolicy';
+import { canBuyTier, COMING_SOON_FEATURES, ENTERPRISE_PLAN, FEATURE_MIN_TIER, getPublicPlan, isBillingCurrency, isPlanKey, matchesPlanStripePrice, PLANS } from '../lib/subscriptionPlans';
 import { SECTION_TYPES } from '../../frontend-next/lib/builderSections';
 
 jest.mock('../db/pool', () => ({ __esModule: true, default: { query: jest.fn() } }));
@@ -158,12 +158,35 @@ describe('plan feature lists sell only what is built', () => {
   });
 
   // DECISIONS 2026-12-22: visitors do not see external data yet.
-  it('shows external API data on Premium as coming soon', () => {
-    expect(getPublicPlan(PLANS.premium_monthly).comingSoon).toEqual(['External API data sources']);
+  it('shows external API data as coming soon on Enterprise only, and lets no plan add it', () => {
+    expect(ENTERPRISE_PLAN.comingSoon).toEqual(['External API data sources']);
+    for (const plan of Object.values(PLANS)) {
+      expect([...plan.features, ...(getPublicPlan(plan).comingSoon ?? [])].join()).not.toMatch(/external api/i);
+    }
+    expect(FEATURE_MIN_TIER.external_data_sources).toEqual([]);
   });
 
   it('Pro includes everything in Premium, not "Everything in Pro"', () => {
     expect(PLANS.pro_monthly.features).toContain('Everything in Premium');
     expect(PLANS.pro_monthly.features).not.toContain('Everything in Pro');
+  });
+});
+
+// Owner, 22 Dec 2026: "Remove the Normal plan".
+describe('Normal is closed to new businesses', () => {
+  it('is sold only to a business already on it', () => {
+    for (const current of [undefined, null, 'freemium', 'premium', 'pro']) expect(canBuyTier('normal', current)).toBe(false);
+    expect(canBuyTier('normal', 'normal')).toBe(true);
+    expect(canBuyTier('premium', null)).toBe(true);
+    expect(canBuyTier('pro', 'normal')).toBe(true);
+    expect(getPublicPlan(PLANS.normal_monthly).closedToNew).toBe(true);
+    expect(getPublicPlan(PLANS.premium_monthly).closedToNew).toBe(false);
+  });
+
+  it('offers Premium where Normal was enough, except to a business on Normal', () => {
+    expect(offeredTier('normal')).toBe('premium');
+    expect(offeredTier('normal', 'freemium')).toBe('premium');
+    expect(offeredTier('normal', 'normal')).toBe('normal');
+    expect(offeredTier('pro', 'normal')).toBe('pro');
   });
 });

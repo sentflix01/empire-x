@@ -17,6 +17,7 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => route.searchParams,
 }));
 
+let currentTier = 'normal';
 const plans = {
   freemium: {
     tier: 'freemium',
@@ -28,6 +29,7 @@ const plans = {
   normal_monthly: {
     tier: 'normal',
     label: 'Normal',
+    closedToNew: true,
     prices: { ETB: 100, USD: 1 },
     currencyAvailability: { ETB: true, USD: true },
     features: [],
@@ -52,6 +54,7 @@ const plans = {
     prices: { ETB: null, USD: null },
     pricingCurrencies: ['ETB', 'USD'],
     features: [],
+    comingSoon: ['External API data sources'],
     contactRequired: true,
   },
 };
@@ -64,7 +67,7 @@ describe('business subscription billing currency', () => {
         : url === '/api/subscriptions/plans'
           ? plans
           : {
-            tier: 'normal',
+            tier: currentTier,
             currency: 'ETB',
             status: 'active',
             current_period_end: null,
@@ -74,6 +77,7 @@ describe('business subscription billing currency', () => {
           },
     }));
     api.post.mockReset();
+    currentTier = 'normal';
     route.searchParams = new URLSearchParams();
   });
 
@@ -121,5 +125,26 @@ describe('business subscription billing currency', () => {
     const soon = within(proCard).getByRole('list', { name: 'Coming soon, not included yet' });
     expect(soon).toHaveTextContent('Webhook outbound events');
     expect(soon).toHaveTextContent('Business API keys');
+  });
+
+  // DECISIONS 2026-12-22: four levels; Normal is closed to new businesses.
+  it('does not offer Normal to a business that is not on it, even from an old link', async () => {
+    currentTier = 'freemium';
+    route.searchParams = new URLSearchParams({ requiredTier: 'normal' });
+    render(<BusinessSubscriptionPage />);
+    await screen.findByText('Premium', { selector: 'p' });
+    await waitFor(() => expect(screen.getByText(/sections require the Premium plan/)).toBeInTheDocument());
+    expect(screen.queryByText('Normal', { selector: 'p' })).not.toBeInTheDocument();
+  });
+
+  it('keeps the Normal card for a business already on it, and says it is closed', async () => {
+    render(<BusinessSubscriptionPage />);
+    expect(await screen.findByText(/Normal plan is no longer sold to new businesses/)).toBeInTheDocument();
+  });
+
+  it('shows external API data as coming soon under Enterprise', async () => {
+    render(<BusinessSubscriptionPage />);
+    const card = (await screen.findByText('Enterprise', { selector: 'p' })).closest<HTMLDivElement>('.bg-card');
+    expect(within(card!).getByRole('list', { name: 'Coming soon, not included yet' })).toHaveTextContent('External API data sources');
   });
 });

@@ -74,7 +74,8 @@ documents when verified; do not copy stale values into new work.
 - **Status:** Accepted
 - **Decision owner:** Project owner (@Sent)
 - **Decision:** Plans are Normal ETB 100, Premium ETB 500, Pro ETB 1,000 and
-  Enterprise custom per month, replacing the `$12 / $49` table shipped in PR
+  Enterprise custom per month (Normal was removed from sale on 2026-12-22, see
+  "Normal plan removed"), replacing the `$12 / $49` table shipped in PR
   #104. USD equivalents are kept only for billing businesses outside Ethiopia.
   After expiry the owner keeps full access (view, edit, renew) to the hidden
   business until the Day-10 deletion, replacing the implemented Day-3 owner
@@ -3785,7 +3786,8 @@ items in the open list until confirmed.
 
 ### 2026-12-22 — Premium's external API data is "coming soon" until visitors can see it
 
-- **Status:** Accepted (owner, 22 Dec 2026: "Mark it coming soon").
+- **Status:** Accepted (owner, 22 Dec 2026: "Mark it coming soon"). **Partly replaced the same day:** the feature belongs
+  to Enterprise, not Premium or Pro; see the next entry.
 - **Decision owner:** Project owner
 - **Context:** Premium listed "External API data sources" as included. An owner can connect and test a source in Studio,
   but no published site or feed card loads the data. Plans may list only what works (DECISIONS 2026-12-09 App batch,
@@ -3799,3 +3801,28 @@ items in the open list until confirmed.
 - **Consequences:** `backend/lib/subscriptionPlans.ts`, `ExternalDataSourcePanel.tsx`, `locales/en.json`,
   `language/*.xlsx`, `docs/legal/TERMS_OF_SERVICE.md` §4.1; tests `businessSubscriptionPolicy.test.ts` and
   `studioAmharic.test.tsx`. A lawyer should review the Terms before the production clone launches.
+
+### 2026-12-22 — Normal plan removed; external API data belongs to Enterprise
+
+- **Status:** Accepted (owner, 22 Dec 2026: "there is four levels these are free, premium, pro and enterprise"; "Remove
+  the Normal plan"). How businesses already on Normal are treated is **Proposed (owner to confirm)**.
+- **Decision owner:** Project owner
+- **Decision:** the levels are Free, Premium (ETB 500), Pro (ETB 1,000) and Enterprise (custom). Normal (ETB 100) is not
+  sold to new businesses. This replaces the plan list of 2026-10-16. External API data is Enterprise only and coming
+  soon; Premium and Pro no longer list it or can add a source.
+- **Proposed, existing Normal businesses:** they keep Normal and may renew it until the owner sets an end date. Reason: a
+  website is deleted 10 days after its plan ends, so stopping renewals now could delete sites whose owners cannot pay
+  five times more, and the Terms promise 30 days' notice. This includes the free legacy periods given on Normal.
+- **Options rejected:** deleting `normal` from the code and database (breaks receipts, active plans and payments in
+  progress); moving everyone to Premium for free (a price decision for the owner); stopping renewals at once.
+- **Effect:** the cheapest way for a new business to publish is now Premium, ETB 500. Free still cannot publish.
+- **Not decided:** an end date for Normal; whether Free may publish a small site; a stored Enterprise level that an admin
+  turns on (plan phase C0). Until then only an admin can add an external source; owners can turn off or delete theirs.
+- **Known gap:** the published "Selling tools" promo video and its subtitles still say "Plans from 100 ETB a month". The
+  text beside the video no longer does. The video must be made again.
+- **How to reverse:** remove `closedToNew` from `normal_monthly` and make `offeredTier` return the tier it is given; put
+  `['premium', 'pro']` back in `FEATURE_MIN_TIER.external_data_sources`. No data was changed.
+- **Consequences:** `backend/lib/subscriptionPlans.ts` (`canBuyTier`), `builderSectionRequirements.js` (`offeredTier`),
+  `subscriptionPayments.ts`, `routes/subscriptions.ts`, `routes/showrooms.ts`, draft reminder emails; the plan page, Studio,
+  website banner, seller agreement; `docs/backend/SUBSCRIPTIONS.md`, `docs/legal/`, finance, investor and strategy docs.
+  A lawyer should review the Terms before the production clone launches.

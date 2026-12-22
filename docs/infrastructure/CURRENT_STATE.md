@@ -192,10 +192,10 @@ Source of truth: `backend/lib/subscriptionPlans.ts` and
 
 | Plan | Price | Notes |
 |---|---|---|
-| Normal | ETB 100 / month (USD $1 outside Ethiopia) | Entry plan |
 | Premium | ETB 500 / month (USD $5) | Webhooks, API keys, analytics, bulk import |
 | Pro | ETB 1,000 / month (USD $10) | Everything in Premium plus live location tracking |
-| Enterprise | Custom | Negotiated |
+| Enterprise | Custom | Negotiated; external API data coming soon |
+| Normal (closed) | ETB 100 / month (USD $1) | Closed to new businesses since 2026-12-22; businesses already on it may renew |
 
 There is no free business tier: an unsubscribed draft is deleted after 3
 days, and an expired subscription gets 24 h grace, is hidden, then deleted on

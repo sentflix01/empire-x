@@ -2,7 +2,8 @@
 
 ## 2026-12-22 — Plan for companies that already have a website
 
-- Premium's "External API data sources" is now "coming soon" (DECISIONS 2026-12-22).
+- The Normal plan is closed to new businesses: Free, Premium, Pro and Enterprise remain. External API data is
+  Enterprise only and coming soon (DECISIONS 2026-12-22, "Normal plan removed").
 - Added `docs/product/CONNECTED_BUSINESS_PLAN.md` (planned, not built) and its line in the document register;
   linked from `docs/product/DEVELOPER_PLATFORM_PLAN.md` (DECISIONS 2026-12-22, "Connected businesses").
 

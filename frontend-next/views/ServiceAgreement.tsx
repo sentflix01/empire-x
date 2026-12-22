@@ -260,7 +260,7 @@ function SellerContent() {
         <p>Listings must be accurate: real photos, the real price with no hidden charges, and honest stock and delivery times. Remove items you no longer sell. You may not list anything the <Link href="/community-guidelines" className="text-primary hover:underline">Community Guidelines</Link> prohibit or that is illegal.</p>
       </Accordion>
       <Accordion title="3. Commission & Fees">
-        <p>Nodbusiness charges no commission on your sales. Our only fee is your business plan (Normal ETB 100, Premium ETB 500, Pro ETB 1,000 per month, or custom Enterprise terms), which keeps your site published.</p>
+        <p>Nodbusiness charges no commission on your sales. Our only fee is your business plan (Premium ETB 500, Pro ETB 1,000 per month, or custom Enterprise terms), which keeps your site published.</p>
       </Accordion>
       <Accordion title="4. Payments">
         <p><strong>Nodbusiness never holds customer funds.</strong> Buyers pay you directly, to the payment accounts you show on your business page (bank transfer, mobile money). Only you can confirm on the order that the money arrived. Never mark an order paid before you receive the money, and never ask a buyer to pay an account that is not on your business page. Any balance left in a legacy Nodbusiness wallet can still be withdrawn.</p>

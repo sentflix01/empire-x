@@ -137,7 +137,7 @@ export function quote(
 }
 
 export const QUOTE_ERROR_MESSAGES: Record<QuoteError['error'], string> = {
-  invalid_plan: 'Choose Normal, Premium or Pro.',
+  invalid_plan: 'Choose Premium or Pro.',
   invalid_months: 'Choose 1, 3, 6 or 12 months.',
   downgrade_not_allowed: 'You can move to a lower plan when your current period ends.',
   stripe_subscription_active: 'This business pays by card subscription. Cancel it before paying in ETB.',

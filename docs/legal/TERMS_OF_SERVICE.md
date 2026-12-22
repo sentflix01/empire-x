@@ -3,7 +3,7 @@
 > **Classification:** Confidential — Internal Use Only (Public when published)
 > **Version:** 1.0
 > **Effective Date:** October 2026
-> **Last Updated:** 2026-12-09 (§8.3 enforcement and appeals — in-app and `/appeal` route, 180 days, NB-012 — §9.3 retention and §14 governing law aligned with the published in-app Terms and the code: audit NB-124, NB-025; §13.4 wallet line corrected. Earlier wording: `git show 0a49d138:docs/legal/TERMS_OF_SERVICE.md`.) Sections 2 and 4.1–4.2 were aligned on 2026-12-05. The in-app Terms (`frontend-next/views/ServiceAgreement.tsx`) are what users see. A lawyer should review this before the production clone launches.
+> **Last Updated:** 2026-12-22 (§4.1: Normal closed to new businesses; external API data planned for Enterprise only). Earlier: 2026-12-09 (§8.3 enforcement and appeals — in-app and `/appeal` route, 180 days, NB-012 — §9.3 retention and §14 governing law aligned with the published in-app Terms and the code: audit NB-124, NB-025; §13.4 wallet line corrected. Earlier wording: `git show 0a49d138:docs/legal/TERMS_OF_SERVICE.md`.) Sections 2 and 4.1–4.2 were aligned on 2026-12-05. The in-app Terms (`frontend-next/views/ServiceAgreement.tsx`) are what users see. A lawyer should review this before the production clone launches.
 
 ---
 
@@ -41,7 +41,7 @@ By creating an account, accessing the Platform, or using any services, you agree
 | **"Customer"** | End users who discover, browse, or purchase from your Business |
 | **"Content"** | Text, images, data, code, templates, widgets, integrations you submit |
 | **"Services"** | All features: business profiles, showroom builder, product listings and orders, messaging, social features |
-| **"Subscription"** | Paid plan for a Business profile (Normal, Premium, Pro, or Enterprise on custom terms); see Section 4.1 |
+| **"Subscription"** | Paid plan for a Business profile (Premium, Pro, or Enterprise on custom terms); see Section 4.1 |
 | **"Wallet"** | A retired balance feature: legacy balances can be withdrawn; it no longer receives or holds new funds (Section 6.3) |
 
 ---
@@ -79,10 +79,13 @@ table must be corrected. Each subscription covers one Business profile.
 | Plan | Monthly (ETB) | Monthly (USD, businesses outside Ethiopia only) | Key Limits |
 |------|---------------|---------------|------------|
 | **Draft (no plan)** | Free | Free | Build and save one draft site (1 showroom, 5 sections, 50 products, 5 GB). Publishing requires a paid plan; an unpublished draft is deleted after 3 days |
-| **Normal** | ETB 100 | $1 | Business website publishing, 1 showroom, up to 5 sections, up to 50 products, 5 GB storage |
-| **Premium** | ETB 500 | $5 | 3 showrooms, up to 25 sections, 10,000 products, 50 GB storage, inventory catalog, bookings and appointments, bulk CSV import, full analytics. External API data sources are planned ("coming soon") and are **not** included in any plan yet |
+| **Premium** | ETB 500 | $5 | 3 showrooms, up to 25 sections, 10,000 products, 50 GB storage, inventory catalog, bookings and appointments, bulk CSV import, full analytics |
 | **Pro** | ETB 1,000 | $10 | Unlimited sections, showrooms and products, 500 GB storage, everything in Premium, live GPS location tracking, priority support. Outbound webhooks, business API keys, custom domain and a white-label option are planned ("coming soon") and are **not** included in any plan yet |
-| **Enterprise** | Custom terms | Custom terms | Contact sales |
+| **Enterprise** | Custom terms | Custom terms | Contact sales. External API data sources are planned for Enterprise ("coming soon") and are **not** included yet |
+
+**Normal (ETB 100 or USD $1) is closed to new businesses since 2026-12-22.** A business already on it keeps its limits
+(1 showroom, up to 5 sections, 50 products, 5 GB) and may renew. We will give 30 days' notice (Section 15)
+before this ends.
 
 ### 4.2 Billing Terms
 - **Billing currency:** ETB. USD prices apply only to businesses billed outside Ethiopia

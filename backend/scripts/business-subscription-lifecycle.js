@@ -3,7 +3,7 @@ const pool = require('../db/poolJsShim.cjs');
 const logger = require('../lib/logger');
 // Links in emails only ever point at a configured frontend (audit SEC-08).
 const { getPrimaryFrontendUrl } = require('../lib/frontendUrl');
-const { getRequiredBusinessTier } = require('../lib/builderSectionRequirements');
+const { getRequiredBusinessTier, offeredTier } = require('../lib/builderSectionRequirements');
 
 const DAY = 24 * 60 * 60 * 1000;
 const LIFECYCLE_CHECK_INTERVAL = 15 * 60 * 1000;
@@ -39,10 +39,11 @@ function buildNoticeHtml(businessName, day, subscriptionUrl) {
 
 function buildDraftNoticeHtml(draft, hours, draftUrl) {
   const title = escapeHtml(draft.title || 'your business website');
-  const tier = getRequiredBusinessTier(draft.sections);
-  const planName = tier === 'pro' ? 'Pro' : tier === 'premium' ? 'Premium' : tier === 'normal' ? 'Normal' : null;
-  const planPriceEtb = tier === 'pro' ? 1000 : tier === 'premium' ? 500 : tier === 'normal' ? 100 : null;
-  const planPriceUsd = tier === 'pro' ? 10 : tier === 'premium' ? 5 : tier === 'normal' ? 1 : null;
+  // Normal is no longer sold, so an unpaid draft is offered Premium at least.
+  const tier = offeredTier(getRequiredBusinessTier(draft.sections));
+  const planName = tier === 'pro' ? 'Pro' : tier === 'premium' ? 'Premium' : null;
+  const planPriceEtb = tier === 'pro' ? 1000 : tier === 'premium' ? 500 : null;
+  const planPriceUsd = tier === 'pro' ? 10 : tier === 'premium' ? 5 : null;
   const planText = planName
     ? `The sections in this draft require the <strong>${planName} plan (${planPriceEtb.toLocaleString()} ETB or USD $${planPriceUsd} per month)</strong> to publish.`
     : 'Review the sections in your draft to see which subscription plan is required to publish it.';

@@ -63,6 +63,10 @@ Billing currency is **ETB**. These prices are final and replace every other pric
 | Pro | ETB 1,000 / month |
 | Enterprise | Custom terms |
 
+> **Update 2026-12-22 (owner):** the Normal plan is removed from sale. The levels are Free, Premium, Pro and
+> Enterprise. Businesses already on Normal keep it and may renew until the owner sets an end date
+> (`project-brain/DECISIONS.md`, 2026-12-22 "Normal plan removed").
+
 USD equivalents ($1 / $5 / $10) remain in `backend/lib/subscriptionPlans.ts` **only for billing businesses outside Ethiopia**. They are not shown to Ethiopian businesses. Whether foreign billing is offered at all is a separate future decision.
 
 ## 4. Business and site structure

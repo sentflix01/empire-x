@@ -81,4 +81,13 @@ function getRequiredBusinessTier(value) {
   return required;
 }
 
-module.exports = { BUILDER_SECTION_TIERS, KNOWN_SECTIONS, RETIRED_SECTIONS, normalizeSections, getRequiredBusinessTier };
+/**
+ * The plan to offer an owner for a required tier. 'normal' stays the lowest
+ * rank so businesses already on Normal keep publishing, but it is no longer
+ * sold (owner, 22 Dec 2026): everyone else is offered Premium.
+ */
+function offeredTier(required, currentTier) {
+  return required === 'normal' && currentTier !== 'normal' ? 'premium' : required;
+}
+
+module.exports = { BUILDER_SECTION_TIERS, KNOWN_SECTIONS, RETIRED_SECTIONS, normalizeSections, getRequiredBusinessTier, offeredTier };

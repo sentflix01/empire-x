@@ -34,7 +34,7 @@ API instead.
 |---|---|---|
 | API keys | **Created but unused.** Owners on Pro can create keys (hashed, with a prefix and a scope of `read` or `read_write`), but no middleware reads them. No request can authenticate with one. | `backend/routes/businessApiKeys.ts`; table in `backend/db/migrate37.js:101-118`; no other reader |
 | Outgoing webhooks | **Never sent.** Owners can register URLs and events such as `order.created`, but `queueWebhookDelivery` is imported and never called. The secret is stored as plain text. | `backend/routes/businessWebhooks.ts:28`; `backend/db/migrate37.js:78-92` |
-| External data sources | **Studio preview only** (corrected 2026-12-22). A Premium owner can connect outside data with field mappings and refresh, but published sites and feed cards never load it. | `backend/routes/externalSources.ts`; only `FieldMapperPanel.tsx` calls `/api/proxy` |
+| External data sources | **Studio preview only** (corrected 2026-12-22). Enterprise only and coming soon (owner, 2026-12-22): owners cannot add new sources, and published sites and feed cards never load it. | `backend/routes/externalSources.ts`; only `FieldMapperPanel.tsx` calls `/api/proxy` |
 | Embeds | Only YouTube and map embeds; no custom code or iframe section. | `frontend-next/components/showroom/SectionRenderer.tsx:646,666` |
 | Feed placement | Every business card has a spotlight strip that shows selling sections. Apps have no slot in it. | `frontend-next/components/feed/BusinessSpotlight.tsx` |
 | Custom domains | None found. | Searched backend and frontend for `custom_domain` |

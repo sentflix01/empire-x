@@ -46,7 +46,9 @@ import {
   getPublicPlan,
   stripeInlinePrice,
   isBillingCurrency,
+  canBuyTier,
   isPlanKey,
+  PLAN_CLOSED_MESSAGE,
   matchesPlanStripePrice,
   type BillingCurrency,
   type Tier,
@@ -158,7 +160,7 @@ router.get('/my', requireAuth, async (req: Request, res: Response) => {
 router.post('/create', requireAuth, requireIsolatedPaymentEnvironment, requireFeatureFlag('stripe_payments', 'Stripe payments temporarily disabled'), async (req: Request, res: Response) => {
   const requestedPlan = req.body?.plan;
   if (!isPlanKey(requestedPlan)) {
-    res.status(400).json({ error: 'Choose Normal, Premium, or Pro. Enterprise plans require a custom agreement.' });
+    res.status(400).json({ error: 'Choose Premium or Pro. Enterprise plans require a custom agreement.' });
     return;
   }
 
@@ -201,6 +203,10 @@ router.post('/create', requireAuth, requireIsolatedPaymentEnvironment, requireFe
       [businessId],
     );
     const activeSubscription = existingSub.rows[0];
+    if (!canBuyTier(planDef.tier, activeSubscription?.tier)) {
+      res.status(400).json({ error: 'plan_closed', message: PLAN_CLOSED_MESSAGE });
+      return;
+    }
     if (activeSubscription && ['active', 'trialing', 'past_due'].includes(String(activeSubscription.status))
       && activeSubscription.current_period_end && new Date(activeSubscription.current_period_end).getTime() > Date.now()) {
       res.status(409).json({

@@ -2,6 +2,7 @@ import pool from '../db/pool';
 const sectionRequirements = require('./builderSectionRequirements') as {
   BUILDER_SECTION_TIERS: { freemium: readonly string[]; premium: readonly string[]; pro: readonly string[] };
   getRequiredBusinessTier: (sections: unknown) => BusinessPlanTier | null;
+  offeredTier: (required: BusinessPlanTier, currentTier?: string | null) => BusinessPlanTier;
 };
 
 export type BusinessPlanTier = 'normal' | 'premium' | 'pro';
@@ -11,6 +12,16 @@ export const BUILDER_SECTION_TIERS = sectionRequirements.BUILDER_SECTION_TIERS;
 
 /** Return the minimum paid tier from selected builder sections and section-count limits. */
 export const getRequiredBusinessTier = sectionRequirements.getRequiredBusinessTier;
+
+/** The plan to offer for a required tier: Normal only to a business already on it. */
+export const offeredTier = sectionRequirements.offeredTier;
+
+/** The 402 answer when a website needs a (higher) plan to be published. */
+export async function subscriptionRequiredBody(businessId: string, draftId: string, required: BusinessPlanTier) {
+  const requiredTier = offeredTier(required, (await getBusinessSubscriptionAccess(businessId))?.tier);
+  const label = requiredTier === 'pro' ? 'Pro' : requiredTier === 'premium' ? 'Premium' : 'Normal';
+  return { error: 'subscription_required', businessId, draftId, requiredTier, message: `Your selected sections require the ${label} plan to publish.` };
+}
 
 export function businessTierMeetsRequirement(currentTier: string | null | undefined, requiredTier: BusinessPlanTier): boolean {
   return (PLAN_RANK[currentTier ?? 'freemium'] ?? 0) >= PLAN_RANK[requiredTier];

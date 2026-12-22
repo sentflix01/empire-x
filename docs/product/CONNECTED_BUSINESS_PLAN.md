@@ -87,9 +87,9 @@ returns a list**, which its own developer can write from our documentation.
 | Business API keys and webhooks | **Off and unfinished** | flag `business_integrations` |
 
 > **Decided (owner, 22 Dec 2026):** Premium was sold with "external API data
-> sources", but a visitor never sees that data. It is now listed as "coming
-> soon, not included yet" ([Terms §4.1](../legal/TERMS_OF_SERVICE.md)) until
-> phase C0 finishes it.
+> sources", but a visitor never sees that data. It belongs to **Enterprise
+> (custom) only**, listed there as "coming soon, not included yet"
+> ([Terms §4.1](../legal/TERMS_OF_SERVICE.md)) until phase C0 finishes it.
 
 ## 4. The company's journey
 
@@ -271,7 +271,7 @@ run. Before launch, check its calls against the free limits of those services.
 
 | Phase | What | Size | Done when |
 |---|---|---|---|
-| **C0. Close today's gap** | IP pinning, size limit and check-record clean-up in the gateway. Then make external data appear on published sites and list it in Premium again | M | A test proves a visitor sees the data, and rebinding is blocked |
+| **C0. Close today's gap** | IP pinning, size limit and check-record clean-up in the gateway. Then make external data appear on published sites, and add an Enterprise level an admin turns on for a company | M | A test proves a visitor sees the data, and rebinding is blocked |
 | **C1. Pilot** | Tables, Enterprise switch per business, domain proof, connect, match, preview, review, refresh job, feed card, basic monitoring, documentation. Flag `connected_businesses`, off | L | One friendly company runs 2 endpoints for 30 days and the feed stays up when its API is switched off |
 | **C2. Self-service** | Alerts, results, connected business page, limits by agreement, admin health list | M | A new company goes live with the documentation alone |
 | **C3. Instant updates** | The company tells us about a change with a signed message (needs B0) | M | A price change shows within a minute |
@@ -292,8 +292,8 @@ cards and all setup remain.
 
 | # | Question | Recommendation |
 |---|---|---|
-| 1 | Finish Premium's external data, or list it as "coming soon"? | **Answered 22 Dec 2026:** "coming soon" now, then finish it in C0 |
-| 2 | Is this Enterprise only? | Yes for the pilot; later perhaps one endpoint in Pro |
+| 1 | Finish Premium's external data, or list it as "coming soon"? | **Answered 22 Dec 2026:** "coming soon", and it is not a Premium feature; see question 2 |
+| 2 | Is this Enterprise only? | **Answered 22 Dec 2026:** yes, Enterprise (custom) only |
 | 3 | Prices, endpoint count and refresh times? | Agree by contract for the pilot, set a list price after it |
 | 4 | Where do customers order? | On the company's site until C4 |
 | 5 | Who may be the first pilot company? | One you know, with its own developer, not an airline or ministry |

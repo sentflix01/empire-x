@@ -13,10 +13,20 @@
 | Tier | Monthly price | Products | Storage | Showrooms |
 |------|---------------|----------|---------|-----------|
 | `freemium` | Free | 50 | 5GB | 1 |
-| `normal` | ETB 100 or USD $1 | 50 | 5GB | 1 |
 | `premium` | ETB 500 or USD $5 | 10,000 | 50GB | 3 |
 | `pro` | ETB 1,000 or USD $10 | Unlimited | 500GB | Unlimited |
 | `enterprise` | Custom in ETB or USD | By agreement | By agreement | By agreement |
+| `normal` (closed) | ETB 100 or USD $1 | 50 | 5GB | 1 |
+
+**Normal is closed to new businesses (owner, 2026-12-22).** `closedToNew` on the plan and `canBuyTier()` in
+`backend/lib/subscriptionPlans.ts` decide who may buy it: only a business whose subscription row is already on
+`normal`. Everyone else gets `400 plan_closed` from `/quote`, `/checkout` and `/create`. A Normal payment started
+before the plan closed is still applied when it is confirmed. `normal` also stays the lowest publishing rank, so
+those businesses can keep publishing up to 5 sections; `offeredTier()` offers Premium to everyone else.
+
+**External API data sources are Enterprise only and coming soon (owner, 2026-12-22).** No stored tier means
+"Enterprise" yet, so `FEATURE_MIN_TIER.external_data_sources` is empty: only an admin can add or change a source.
+Owners can still list, refresh, turn off and delete sources they saved before.
 
 **Coming soon, not included yet.** Outbound webhooks, business API keys,
 custom domains and a white-label option are planned but not built. They are
@@ -88,6 +98,7 @@ Public. Returns all available plan definitions.
     "label": "Normal",
     "prices": { "ETB": 100, "USD": 1 },
     "currencyAvailability": { "ETB": false, "USD": false },
+    "closedToNew": true,
     "features": [...]
   },
   "enterprise": {

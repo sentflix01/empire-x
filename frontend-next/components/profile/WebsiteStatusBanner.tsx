@@ -32,7 +32,7 @@ export function websiteStatus(sites: Site[], businessId: string, sub: Subscripti
   if (published) return paid ? { kind: 'live' } : { kind: 'hidden', site: published, endedOn: sub?.current_period_end ?? null };
   const draft = mine.filter((s) => s.status === 'draft' && (!s.expires_at || new Date(s.expires_at).getTime() > now)).sort(byRecent)[0];
   if (draft) {
-    const need = getSectionPlanRequirement(parseShowroomSections(draft.sections).keys);
+    const need = getSectionPlanRequirement(parseShowroomSections(draft.sections).keys, sub?.tier);
     return { kind: 'draft', site: draft, paid, requiredTier: need.tier, requiredLabel: need.label, requiredPrice: need.price };
   }
   return { kind: 'no_site' };

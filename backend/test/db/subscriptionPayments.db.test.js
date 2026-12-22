@@ -61,8 +61,43 @@ afterAll(async () => {
   await deleteUser(stranger.id);
 });
 
+// Normal is closed to new businesses (owner, 22 Dec 2026); a business that was on it may renew.
+async function wasOnNormal(id) {
+  await pool.query(
+    `INSERT INTO business_subscriptions (business_id, tier, status, currency, billing_provider, current_period_start, current_period_end)
+     VALUES ($1, 'normal', 'active', 'ETB', 'chapa', NOW() - INTERVAL '40 days', NOW() - INTERVAL '1 hour')`, [id]);
+}
+
+describe('closed plan', () => {
+  it('does not price or sell Normal to a business that is not on it', async () => {
+    const quote = await request(app).get(`/api/subscriptions/quote?businessId=${businessId}&plan=normal&months=1`).set(auth(owner));
+    expect(quote.status).toBe(400);
+    expect(quote.body.error).toBe('plan_closed');
+    const res = await request(app).post('/api/subscriptions/checkout').set(auth(owner)).send({ business_id: businessId, plan: 'normal', months: 1 });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('plan_closed');
+  });
+
+  it('still applies a Normal payment that was started before the plan closed', async () => {
+    const late = await createUser();
+    try {
+      const { rows: [biz] } = await pool.query(
+        `INSERT INTO businesses (owner_id, business_name, business_category) VALUES ($1, 'Started Before', 'shop') RETURNING id`, [late.id]);
+      await wasOnNormal(biz.id);
+      const start = await request(app).post('/api/subscriptions/checkout').set(auth(late)).send({ business_id: biz.id, plan: 'normal', months: 1 });
+      expect(start.status).toBe(200);
+      await pool.query('DELETE FROM business_subscriptions WHERE business_id = $1', [biz.id]); // never on Normal
+      await payInSandbox(start.body.tx_ref);
+      expect((await status(start.body.tx_ref, late)).body).toMatchObject({ status: 'paid', tier: 'normal' });
+    } finally {
+      await deleteUser(late.id);
+    }
+  });
+});
+
 describe('first payment', () => {
   let first;
+  beforeAll(() => wasOnNormal(businessId));
 
   it('quotes and starts a Chapa checkout for Normal, 1 month', async () => {
     const quote = await request(app).get(`/api/subscriptions/quote?businessId=${businessId}&plan=normal&months=1`).set(auth(owner));
@@ -84,7 +119,7 @@ describe('first payment', () => {
     expect(res.body.checkout_url).toBe(first.checkout_url);
     const history = await request(app).get(`/api/subscriptions/payments?businessId=${businessId}`).set(auth(owner));
     expect(history.body.payments[0]).toMatchObject({ status: 'pending', checkout_url: first.checkout_url });
-    expect(await sub()).toBeUndefined();
+    expect(new Date((await sub()).current_period_end).getTime()).toBeLessThan(Date.now()); // still the old, ended period
   });
 
   it('activates the plan once paid, with a receipt and a notice', async () => {
@@ -196,7 +231,7 @@ describe('paying to publish a saved draft', () => {
       const check = await publishCheck(pool, biz.id, [{ type: 'hero' }], draftOwner.id);
       await acknowledge(pool, biz.id, draftOwner.id, check.topics.map((t) => t.id));
       const start = await request(app).post('/api/subscriptions/checkout').set(auth(draftOwner))
-        .send({ business_id: biz.id, plan: 'normal', months: 1, draft_id: draft.id });
+        .send({ business_id: biz.id, plan: 'premium', months: 1, draft_id: draft.id });
       expect(start.status).toBe(200);
       await payInSandbox(start.body.tx_ref);
       const res = await request(app).get(`/api/subscriptions/payments/${start.body.tx_ref}/status`).set(auth(draftOwner));
@@ -222,7 +257,7 @@ describe('paying to publish a saved draft', () => {
         [draftOwner.id, biz.id, `sample-probe-${tag()}`, JSON.stringify([{ type: 'hero', heroImage: 'https://images.unsplash.com/photo-1?w=1200&nb-sample=1' }])],
       );
       const start = await request(app).post('/api/subscriptions/checkout').set(auth(draftOwner))
-        .send({ business_id: biz.id, plan: 'normal', months: 1, draft_id: draft.id });
+        .send({ business_id: biz.id, plan: 'premium', months: 1, draft_id: draft.id });
       expect(start.status).toBe(200);
       await payInSandbox(start.body.tx_ref);
       const res = await request(app).get(`/api/subscriptions/payments/${start.body.tx_ref}/status`).set(auth(draftOwner));
@@ -246,7 +281,7 @@ describe('paying to publish a saved draft', () => {
         [draftOwner.id, biz.id, `topic-probe-${tag()}`],
       );
       const start = await request(app).post('/api/subscriptions/checkout').set(auth(draftOwner))
-        .send({ business_id: biz.id, plan: 'normal', months: 1, draft_id: draft.id });
+        .send({ business_id: biz.id, plan: 'premium', months: 1, draft_id: draft.id });
       await payInSandbox(start.body.tx_ref);
       const res = await request(app).get(`/api/subscriptions/payments/${start.body.tx_ref}/status`).set(auth(draftOwner));
       expect(res.body.status).toBe('paid');
@@ -264,7 +299,7 @@ describe('paying to publish a saved draft', () => {
         `INSERT INTO businesses (owner_id, business_name, business_category) VALUES ($1, 'Late Payer', 'shop') RETURNING id`, [lateOwner.id],
       );
       const start = await request(app).post('/api/subscriptions/checkout').set(auth(lateOwner))
-        .send({ business_id: biz.id, plan: 'normal', months: 1 });
+        .send({ business_id: biz.id, plan: 'premium', months: 1 });
       expect(start.status).toBe(200);
       // The business is deleted while the owner is still on Chapa's page.
       await pool.query('UPDATE subscription_payments SET business_id = NULL WHERE provider_ref = $1', [start.body.tx_ref]);

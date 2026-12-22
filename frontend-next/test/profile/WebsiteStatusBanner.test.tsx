@@ -32,7 +32,10 @@ describe('websiteStatus', () => {
     expect(websiteStatus([{ ...draft, status: 'published' }], BIZ, { tier: 'normal', current_period_end: '2026-10-01T00:00:00Z' }, now)).toMatchObject({ kind: 'hidden', endedOn: '2026-10-01T00:00:00Z' });
   });
   it('is a draft with the plan its sections need', () => {
-    expect(websiteStatus([draft], BIZ, null, now)).toMatchObject({ kind: 'draft', paid: false, requiredTier: 'normal', requiredPrice: 100 });
+    expect(websiteStatus([draft], BIZ, null, now)).toMatchObject({ kind: 'draft', paid: false, requiredTier: 'premium', requiredPrice: 500 });
+  });
+  it('still offers Normal to a business already on it (closed plan)', () => {
+    expect(websiteStatus([draft], BIZ, { tier: 'normal', current_period_end: '2026-10-01T00:00:00Z' }, now)).toMatchObject({ requiredTier: 'normal', requiredPrice: 100 });
   });
   it('ignores other businesses and expired drafts', () => {
     expect(websiteStatus([{ ...draft, business_id: 'other' }, { ...draft, id: 'old', expires_at: '2026-10-01T00:00:00Z' }], BIZ, null, now)).toEqual({ kind: 'no_site' });
@@ -47,11 +50,11 @@ describe('WebsiteStatusBanner', () => {
     api.get.mockResolvedValue({ data: { tier: 'freemium', status: 'unsubscribed', current_period_end: null } });
     render(<WebsiteStatusBanner businessId={BIZ} ownerId="owner-1" />);
     expect(await screen.findByText(/is a draft: customers can't see it yet/)).toBeTruthy();
-    expect(screen.getByText(/needs the Normal plan \(100 ETB\/month\)/)).toBeTruthy();
+    expect(screen.getByText(/needs the Premium plan \(500 ETB\/month\)/)).toBeTruthy();
     const href = screen.getByRole('link', { name: 'Publish' }).getAttribute('href')!;
     expect(href).toContain('/business/subscription?');
     expect(href).toContain('draftId=site-1');
-    expect(href).toContain('requiredTier=normal');
+    expect(href).toContain('requiredTier=premium');
   });
 
   it('sends a draft with an active plan straight to Studio to publish', async () => {
