@@ -3954,7 +3954,7 @@ items in the open list until confirmed.
 ### 2026-12-22 — Photo check ready but off; staging blueprint; services instead of longer routes; solid colours; law numbers (audit Medium batch 32: NB-003, NB-030, NB-051, NB-074, NB-090, NB-093, NB-096, NB-318, NB-337)
 
 - **Status:** Proposed (owner to confirm)
-- **Context:** the last Medium findings of the December audit that do not need the owner's own accounts.
+- **Context:** nine Medium findings of the December audit. Eleven more are open: NB-308, 309, 311, 313, 314, 346, 348, 350, 449, 483, 585.
 - **Decision:**
   1. **Business webhooks and API keys stay "coming soon"** (NB-003). Nothing is sold or switched on; a test keeps the plan
      text honest until sending is built.
