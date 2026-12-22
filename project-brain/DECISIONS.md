@@ -4831,6 +4831,10 @@ items in the open list until confirmed.
   2. **Arrows:** ◀ ▶ (44 px), each active only where there is a video in its direction (video 1: only ▶; 2 and 3:
      both; 4: only ◀); a dimmed arrow cannot be pressed. Dots show the position. A swipe on the phone does the same.
      Nothing changes by itself.
+     - *Amended 2026-12-22 (follow-up after review):* a dimmed arrow is `aria-disabled` rather than `disabled`, so a
+       keyboard user who reaches the last (or first) video keeps focus on it (WCAG 2.4.3); it is announced as
+       unavailable and pressing it does nothing. A swipe counts only when the finger moves more sideways than up or
+       down, so a page scroll that starts on the phone never changes the video.
   3. **Phones and tablets at least 600 px tall:** the slider sits under "Or explore as a guest", the title on the
      phone's screen, the arrows overlapping its edges; the hero grows to hold the whole slider, so no phone is ever cut
      off and no second phone follows it. The small Watch link and the list under the hero are hidden there.

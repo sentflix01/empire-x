@@ -252,8 +252,11 @@ second line such as a length, but the landing page shows no lengths (owner,
 22 Dec 2026). `variant="pill"` with `video` is the title of the landing hero's
 video slider (`VideoSlider` in `components/landing/LandingContent.tsx`): four
 silent real-app previews (`HERO_PREVIEWS` in `lib/promoAssets.ts`), ◀ ▶ arrows
-active only where there is a video in that direction, swipe on phones, dots,
-and the WAI-ARIA carousel pattern (decision 2026-12-22).
+active only where there is a video in that direction (a dimmed arrow is
+`aria-disabled`, not `disabled`, so it keeps keyboard focus), swipe on phones
+(only when the finger moves more sideways than up or down, so a page scroll
+never changes the video), dots, and the WAI-ARIA carousel pattern (decision
+2026-12-22).
 Re-render clips with `node scripts/promo/render.mjs` after editing
 `scripts/promo/scenes/` (decision 2026-11-11 in `project-brain/DECISIONS.md`).
 

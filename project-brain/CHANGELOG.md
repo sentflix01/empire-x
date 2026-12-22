@@ -537,6 +537,7 @@ deployed commit (`GET /health` → `commit`). Older deploys: `docs/operations/CH
 - Sample photos batch 87: eleven unclear item photos and the Airport Shuttle hero (readable number plate) replaced.
 - Sample photos batch 88: eleven item photos that were blurry, dark or needed English to read replaced.
 - Sample photos batch 89: ten misleading or unclear item photos replaced. The Studio accessibility test now waits for the section toolbar to finish fading in before it measures contrast.
+- Sample photos batch 90: nine misleading or unclear item photos replaced.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
