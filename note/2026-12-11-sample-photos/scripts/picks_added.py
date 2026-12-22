@@ -4,7 +4,9 @@
 A = {
   # "Security Services" / "Event security" was "-GNBSNKDI-M", stacked metal barriers: now a security guard watching over a crowd (batch 90).
   # "Security Services" / "Guards for homes and offices" was "QklHfvmgbB4", a front door with nobody there: now a security guard at an office entrance (batch 90).
-  "Security Services": {"Event security": "id:YQ9aFeawqeo", "Guards for homes and offices": "id:8FxJi5wuwKc"},
+  # "Security Services" / "Event security" was "YQ9aFeawqeo", a guard at an event with bystanders' faces in view: now two uniformed guards on patrol, seen from behind (batch 90).
+  # "Security Services" / "Guards for homes and offices" was "8FxJi5wuwKc", a guard under a readable street address: now a guard post at a gated entrance (batch 90).
+  "Security Services": {"Event security": "id:NVqoVfW7XyI", "Guards for homes and offices": "id:wt4fZOyiuwY"},
   # "Landscaping" / "Lawn and garden care" was "ch_j5gH6INY", a dim yard with a shed: now someone tending a garden (batch 89).
   # "Landscaping" / "Lawn and garden care" was "JCZ2pE-Szpw", someone tending vegetable beds, with no lawn: now a lawn mower on the grass of a flower garden (batch 90).
   "Landscaping": {"Lawn and garden care": "id:ZmcOLTGdMbQ"},
