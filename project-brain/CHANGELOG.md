@@ -1,5 +1,10 @@
 # Project Brain Changelog
 
+## 2026-12-22 — Plan for companies that already have a website
+
+- Added `docs/product/CONNECTED_BUSINESS_PLAN.md` (planned, not built) and its line in the document register;
+  linked from `docs/product/DEVELOPER_PLATFORM_PLAN.md` (DECISIONS 2026-12-22, "Connected businesses").
+
 ## 2026-12-22 — Vercel no longer deploys main by itself
 
 - `frontend-next/vercel.json` turns off Vercel's Git deployments for `main`. `deploy.yml` stays the only way to

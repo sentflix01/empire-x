@@ -1,6 +1,6 @@
 # Developer platform plan: apps and landing pages from skilled developers
 
-Last updated: 2026-12-14
+Last updated: 2026-12-22
 
 > **Status: planned, not built.** This is a plan for owner review. Nothing here
 > is decided until the open questions in §7 have answers recorded in
@@ -23,13 +23,18 @@ that opens inside Nodbusiness. It can know who the visitor is (only with
 consent), read the business's products, and create orders through our
 checkout, without ever seeing our session cookie or the visitor's private data.
 
+**Companies that already have a website or system** and only want their
+products or services in the feed do not need an app: see
+[CONNECTED_BUSINESS_PLAN.md](CONNECTED_BUSINESS_PLAN.md), where we call their
+API instead.
+
 ## 2. What exists today (checked in code, 2026-11-28)
 
 | Piece | State | Evidence |
 |---|---|---|
 | API keys | **Created but unused.** Owners on Pro can create keys (hashed, with a prefix and a scope of `read` or `read_write`), but no middleware reads them. No request can authenticate with one. | `backend/routes/businessApiKeys.ts`; table in `backend/db/migrate37.js:101-118`; no other reader |
 | Outgoing webhooks | **Never sent.** Owners can register URLs and events such as `order.created`, but `queueWebhookDelivery` is imported and never called. The secret is stored as plain text. | `backend/routes/businessWebhooks.ts:28`; `backend/db/migrate37.js:78-92` |
-| External data sources | **Works.** A Premium site can pull outside data, with field mappings and refresh. | `backend/routes/externalSources.ts` |
+| External data sources | **Studio preview only** (corrected 2026-12-22). A Premium owner can connect outside data with field mappings and refresh, but published sites and feed cards never load it. | `backend/routes/externalSources.ts`; only `FieldMapperPanel.tsx` calls `/api/proxy` |
 | Embeds | Only YouTube and map embeds; no custom code or iframe section. | `frontend-next/components/showroom/SectionRenderer.tsx:646,666` |
 | Feed placement | Every business card has a spotlight strip that shows selling sections. Apps have no slot in it. | `frontend-next/components/feed/BusinessSpotlight.tsx` |
 | Custom domains | None found. | Searched backend and frontend for `custom_domain` |

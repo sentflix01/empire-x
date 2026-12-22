@@ -3765,3 +3765,20 @@ items in the open list until confirmed.
   30 days.
 - **How to reverse:** remove the two guard steps from `deploy.yml`, then the script and its test.
 - **Sources:** GitHub docs, "Re-running workflows and jobs"; Vercel REST API, "Get a deployment by ID or URL".
+
+### 2026-12-22 — Connected businesses: companies with an existing website join the feed through their own API
+
+- **Status:** Writing the plan: Accepted (owner, 22 Dec 2026: "Yes, write the plan"). The idea is the owner's: Enterprise
+  companies connect by our documentation, manage and publish without code, and pay by number of endpoints. The design
+  below is **Proposed (owner to confirm)**. Nothing is built.
+- **Decision owner:** Project owner
+- **Context:** Companies with a finished website or system will not rebuild it in Studio. Of the 600 reference sites, 486
+  loaded, and 296 of those (61%) forbid being shown in a frame.
+- **Proposed:** our server reads the company's read-only API on a schedule, keeps the last good copy, and shows it in the
+  normal feed card, one tab per endpoint. Proven domain, proof of authority and admin approval before publishing.
+  Orders stay on the company's site. Price: base + endpoints + refresh time. A pilot with one company comes first.
+- **Found, needs the owner:** Premium lists "external API data sources", but only Studio's preview loads that data;
+  published sites and feed cards do not. Recommended: list it as "coming soon" until it is finished.
+- **Options rejected:** live site in a frame; copying or scraping sites; browser calls to the company; push-only API;
+  listing brands without their agreement. Reasons and sources: `docs/product/CONNECTED_BUSINESS_PLAN.md` §3 and §14.
+- **How to reverse:** nothing to undo in code; mark the plan as withdrawn.
