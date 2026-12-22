@@ -3805,16 +3805,16 @@ items in the open list until confirmed.
 
 ### 2026-12-22 — Deploy guard: an old deploy run cannot replace a newer live version
 
-- **Status:** Accepted (owner, 22 Dec 2026: "Add the deploy guard"). The override and the "cannot tell" rule below are
-  **Proposed (owner to confirm)**.
+- **Status:** Accepted (owner, 22 Dec 2026: "Add the deploy guard"). The override and the "cannot tell" rule below were
+  proposed, and confirmed by the owner's merge of PR 475 on 22 Dec 2026.
 - **Decision owner:** Project owner
 - **Context:** On 22 Dec at 13:57 UTC a deploy run from the night before was re-run. GitHub re-runs use the commit of
   the original run, so an older frontend replaced the live one from 14:00 to 14:43 UTC, with no warning.
 - **Decision:** the first step of both deploy jobs asks Vercel and the backend which commit is live, and stops when it
   is newer than the one to publish (`.github/scripts/deploy-guard.mjs`). Free: about 10 seconds per job.
-- **Proposed — cannot tell what is live:** the first attempt of a run still deploys, so a broken site can get its fix; a
+- **Cannot tell what is live:** the first attempt of a run still deploys, so a broken site can get its fix; a
   re-run deploys only main's newest commit.
-- **Proposed — going back on purpose:** the repository variable `ALLOW_OLDER_DEPLOY` must hold the full SHA of the one
+- **Going back on purpose:** the repository variable `ALLOW_OLDER_DEPLOY` must hold the full SHA of the one
   older commit, frontend only. Render and Vercel rollbacks are not affected by the guard.
 - **Options rejected:** checking in the `gate` job ("Re-run failed jobs" skips it); comparing with main's newest commit
   only (refuses a good deploy while a newer merge is still in CI, and would not notice what is really live); reading
@@ -3823,3 +3823,40 @@ items in the open list until confirmed.
   30 days.
 - **How to reverse:** remove the two guard steps from `deploy.yml`, then the script and its test.
 - **Sources:** GitHub docs, "Re-running workflows and jobs"; Vercel REST API, "Get a deployment by ID or URL".
+
+### 2026-12-22 — Website history: the last 10 published versions (Step 14)
+
+- **Status:** Accepted (owner, 22 Dec 2026: "Start Step 14", keeping the last 10 published versions). The points marked
+  Proposed below are **Proposed (owner to confirm)**.
+- **Decision owner:** Project owner
+- **Context:** `PUT /api/showrooms/:id` overwrites the website. Studio's Undo is lost on leaving, so an owner could not
+  get back what an Update replaced.
+- **Decision** (flag `website_history`, on): an Update that changes a published website keeps the version it replaces, in
+  the same transaction, the last 10 per site (`showroom_versions`, `lib/showroomHistory.ts`). Restore opens a version in
+  Studio as unsaved changes and never publishes; the owner's Update goes through every normal check.
+- **Proposed — owner only:** admins cannot open the history; moderation decides on the live site.
+- **Proposed — unpublishing keeps the live version too,** because later draft edits would overwrite it.
+- **Proposed — closed while a site is taken down** (423), like editing it.
+- **Proposed — privacy:** the history is in the account export, is deleted with the website or the account, and has its
+  own line in the privacy notice. The web address and view counts are not copied.
+- **Delete** (owner, 22 Dec 2026: "Part 2 with Delete"): words or photos removed from the live site stay in the history
+  until 10 newer versions replace them, so the owner can delete any version at once, for good, after a question.
+- **Studio (part 2):** More → "Website history" lists the versions by date with a preview, side by side on computers and
+  tablets, one after the other on phones. Restore is one Undo step and shows the usual "Not live yet" line.
+- **Edge cases (part 3):** a version above the business's plan, or with photos that do not load, says so and can still be
+  restored: Update refuses what the plan does not cover, and the page leaves out missing photos as it always has. A version
+  that breaks a rule made later opens whole, and Update names the field. Deleting the website, the business or the account
+  deletes the history.
+- **Browser tests (part 4):** `frontend-next/e2e/studio-website-history.spec.ts` runs the whole path on the real API in
+  Chromium and in Safari's engine (computer and iPhone projects). It found one fault, fixed: Esc pressed in the instant the
+  delete question opened closed the whole history.
+- **Open question for the owner, older than this step:** photo files uploaded for a website are never deleted from storage,
+  neither when an Update or a deleted version stops using them nor when the account is deleted; and account deletion only
+  archives the website, so its words (contact details included) stay in the database. Recommended before launch: on account
+  deletion, erase the archived website's content and delete its photo files, keeping any that an order or a moderation case
+  needs. Not changed here, because deletion cannot be undone and `lib/accountData.ts` is being reworked on another branch.
+- **Options rejected:** keeping every version (no storage limit on the free plan); a restore that publishes at once
+  (skips the plan, sample photo and "Before you publish" checks); keeping draft saves (Studio's Undo covers them).
+- **How to reverse:** turn the flag off (kept versions stay), or drop `showroom_versions`.
+- **Sources:** WordPress documentation, "Revisions"; OWASP API Security Top 10 2023, API1 (object level authorization);
+  GDPR Art. 5(1)(e) (storage limitation) and Art. 17 (erasure).

@@ -1,5 +1,12 @@
 # Project Brain Changelog
 
+## 2026-12-22 — Website history: the last 10 versions, with Restore and Delete
+
+- An Update of a published website keeps the version it replaces (`showroom_versions`, `migrate129.js`, flag
+  `website_history`). Owner-only routes list, open and delete them (DECISIONS 2026-12-22, "Website history").
+- Part 2: Studio → More → "Website history" shows them with a preview, Restore (opens in Studio, never live by itself)
+  and Delete.
+
 ## 2026-12-22 — Vercel no longer deploys main by itself
 
 - `frontend-next/vercel.json` turns off Vercel's Git deployments for `main`. `deploy.yml` stays the only way to
@@ -123,6 +130,7 @@
 - Sample photos batch 91: nine misleading or unclear item photos replaced.
 - Sample photos batch 92: nine misleading or unclear item photos replaced.
 - Security (2026-12-22): `es-toolkit` (used only by `recharts`) updated from 1.49.0 to 1.54.0 in `frontend-next/package-lock.json`, for GHSA-mc5p-3gj7-h877 (high). The affected `template` function is not used by `recharts` or our code.
+- Sample photos batch 93: six misleading or unclear item photos replaced.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
