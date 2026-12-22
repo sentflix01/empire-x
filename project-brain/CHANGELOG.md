@@ -422,6 +422,8 @@ deployed commit (`GET /health` → `commit`). Older deploys: `docs/operations/CH
 
 - `frontend-next/vercel.json` turns off Vercel's Git deployments for `main`. `deploy.yml` stays the only way to
   production (DECISIONS 2026-12-22, "One production deploy per merge").
+- Deploy guard: `deploy.yml` stops when a newer version is already live, so re-running an old deploy can no longer
+  put old code back (DECISIONS 2026-12-22, "Deploy guard").
 
 ## 2026-12-15 — Sample photos from Flickr through Openverse
 
@@ -533,6 +535,8 @@ deployed commit (`GET /health` → `commit`). Older deploys: `docs/operations/CH
 - Sample photos batch 85: nine more misleading or dark item photos replaced, and the Generator Supply "Generator service" photo corrected.
 - Sample photos batch 86: sixteen item photos that did not show the product or service replaced, after a new review of all item photos.
 - Sample photos batch 87: eleven unclear item photos and the Airport Shuttle hero (readable number plate) replaced.
+- Sample photos batch 88: eleven item photos that were blurry, dark or needed English to read replaced.
+- Sample photos batch 89: ten misleading or unclear item photos replaced. The Studio accessibility test now waits for the section toolbar to finish fading in before it measures contrast.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

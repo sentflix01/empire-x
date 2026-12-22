@@ -185,6 +185,8 @@ test.describe('Studio: editing on the Live preview', () => {
     await contact.click({ position: { x: 8, y: 8 } });
     await expect(contact).toHaveAttribute('data-selected', 'true');
     await expect(contact.locator('[data-add-chips]')).toBeVisible();
+    // The toolbar fades in (150 ms); measured half-way, its words read as low contrast.
+    await expect(contact.locator('[data-preview-toolbar]')).toHaveCSS('opacity', '1');
     await page.addScriptTag({ path: AXE });
     const violations = await page.evaluate(async () => {
       const axe = (window as unknown as { axe: { run(ctx: unknown, opts: unknown): Promise<{ violations: Array<{ id: string; nodes: Array<{ target: string[] }> }> }> } }).axe;

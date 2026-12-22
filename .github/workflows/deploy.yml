@@ -198,6 +198,24 @@ jobs:
     timeout-minutes: 40
 
     steps:
+      # No ref: this is the default-branch commit the workflow file itself comes
+      # from, so the guard script always matches this file.
+      - name: Get the deploy guard
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+          path: deploy-guard
+          persist-credentials: false
+
+      # Re-running an old run would publish old code over newer code (22 Dec
+      # 2026). In this job, because "Re-run failed jobs" skips the gate job.
+      - name: Stop if a newer version is already live
+        run: node deploy-guard/.github/scripts/deploy-guard.mjs backend
+        env:
+          DEPLOY_COMMIT: ${{ github.event.workflow_run.head_sha }}
+          GH_TOKEN: ${{ github.token }}
+          BACKEND_URL: ${{ secrets.BACKEND_URL }}
+
       - name: Check Render deploy hook
         run: |
           if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
@@ -305,6 +323,29 @@ jobs:
     timeout-minutes: 15
 
     steps:
+      # No ref: this is the default-branch commit the workflow file itself comes
+      # from, so the guard script always matches this file.
+      - name: Get the deploy guard
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+          path: deploy-guard
+          persist-credentials: false
+
+      # Re-running an old run would publish old code over newer code (22 Dec
+      # 2026). In this job, because "Re-run failed jobs" skips the gate job.
+      - name: Stop if a newer version is already live
+        run: node deploy-guard/.github/scripts/deploy-guard.mjs frontend
+        env:
+          DEPLOY_COMMIT: ${{ github.event.workflow_run.head_sha }}
+          GH_TOKEN: ${{ github.token }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TEAM_SLUG: sentflixs-projects
+          PRODUCTION_HOST: nodbusiness.vercel.app
+          # Set only to go back to that one older commit on purpose
+          # (docs/operations/DEPLOYMENT.md, section 5).
+          ALLOW_OLDER_DEPLOY: ${{ vars.ALLOW_OLDER_DEPLOY }}
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.workflow_run.head_sha }}

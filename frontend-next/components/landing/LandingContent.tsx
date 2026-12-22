@@ -17,12 +17,15 @@
  * page. Only facts the product supports are stated (no invented numbers).
  */
 import Link from 'next/link';
+import { useRef, useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import {
   ArrowRight,
   BedDouble,
   Bot,
   Building2,
+  ChevronLeft,
+  ChevronRight,
   CreditCard,
   Landmark,
   LayoutGrid,
@@ -39,7 +42,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import '@/lib/english/landing';
-import { HERO_SHOT, PROMO } from '@/lib/promoAssets';
+import { HERO_PREVIEWS, PROMO } from '@/lib/promoAssets';
 import GlobeLogo from '@/components/brand/GlobeLogo';
 import BrandLogo from '@/components/brand/BrandLogo';
 import Wordmark from '@/components/brand/Wordmark';
@@ -103,51 +106,118 @@ const TRUST: Item[] = [
 ];
 
 /**
- * Phones and tablets at least 600 px tall (decision 2026-12-21, "Landing hero on phones: a phone
- * with the real app peeks from the bottom"): the hero's content sits at the top and a large phone
- * showing the real app rises from the bottom edge (HeroShot). 600 px includes real phones, whose
- * visible height in the browser is about 640–850 px. Shorter screens (small phones, phones held
- * sideways) keep the content centred with the small "Watch how it works" link.
- * The variant is `max-lg:[@media(min-height:600px)]:…`, written out in full in each class list,
- * because Tailwind only generates classes it finds written whole in the source.
+ * The hero's video slider (decision 2026-12-22, "Landing hero: a video slider with four real-app
+ * previews"). The four videos in order; each shows a silent 18 s preview of the real app
+ * (HERO_PREVIEWS) and its title opens the full video with sound and the "Start free" panel.
  */
+const SLIDES = [
+  { video: 'guide', desc: ['previewGuide', 'The real app: the Social feed, then the Business feed with shops near you.'] },
+  { video: 'builder', desc: ['previewBuilder', 'The real app: a business owner changes the words, prices and photos of their website right on the page.'] },
+  { video: 'story', desc: ['previewStory', 'The real app: a customer fills a cart and pays the shop directly.'] },
+  { video: 'selling', desc: ['previewSelling', 'The real app: a shop scans barcodes to add products and saves them.'] },
+] as const;
+
+/** A swipe shorter than this (px) is a tap, not a change of video. */
+const SWIPE = 40;
+
 /**
- * The product shot: a large phone with a still of the real Business feed (HERO_SHOT), centred
- * and cut by the bottom of the hero, so it reads big and invites the scroll. "Watch how it works"
- * on it opens the full "Get started" video with its "Start free" panel. The picture is
- * decorative (the button carries the name); it is display:none where it does not fit.
+ * The slider, in two layouts. Phones and tablets at least 600 px tall (`desktop` false): the
+ * phone sits under the actions, the title is on its screen and the arrows overlap its edges; it is
+ * display:none elsewhere. Desktop (`desktop`, inside the hero's lg-only column): the arrows sit
+ * beside the phone and the title is under it. An arrow is active only where there is a video in
+ * its direction; swiping the phone does the same. Nothing changes by itself. The pattern is the
+ * WAI-ARIA APG carousel: a labelled region, each slide a group named "Video n of 4", and a polite
+ * live region, so a screen reader hears the new video when an arrow is pressed.
  */
-function HeroShot() {
+function VideoSlider({ tr, desktop = false }: { tr: (key: string, fallback: string) => string; desktop?: boolean }) {
+  const { t } = useTranslation();
+  const [index, setIndex] = useState(0);
+  const startX = useRef<number | null>(null);
+  const last = SLIDES.length - 1;
+  const go = (step: number) => setIndex((n) => Math.min(last, Math.max(0, n + step)));
+  const slide = SLIDES[index];
+  const id = desktop ? 'desk' : 'hero';
+
+  const arrow = (step: -1 | 1) => {
+    const off = step < 0 ? index === 0 : index === last;
+    const Icon = step < 0 ? ChevronLeft : ChevronRight;
+    return (
+      <button
+        type="button"
+        data-testid={`${id}-${step < 0 ? 'prev' : 'next'}`}
+        onClick={() => go(step)}
+        disabled={off}
+        aria-label={step < 0 ? tr('prevVideo', 'Previous video') : tr('nextVideo', 'Next video')}
+        className={`z-10 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full ring-1 transition ${desktop ? '' : `absolute top-1/2 -translate-y-1/2 ${step < 0 ? 'left-0' : 'right-0'}`} ${off ? 'cursor-default bg-white/5 text-white/25 ring-white/10' : 'bg-white text-primary shadow-lg shadow-black/30 ring-white motion-safe:hover:scale-105'} ${FOCUS_ON_DARK}`}
+      >
+        <Icon className="h-6 w-6" aria-hidden="true" />
+      </button>
+    );
+  };
+
+  const title = (
+    <PromoGuide
+      key={slide.video}
+      variant="pill"
+      video={slide.video}
+      cta
+      className={desktop ? 'whitespace-nowrap' : 'whitespace-nowrap bg-inverse/75 pr-4 text-[0.8rem] shadow-lg shadow-black/30 min-[360px]:pr-5 min-[360px]:text-sm'}
+    />
+  );
+
   return (
-    <div data-testid="hero-shot" className="relative hidden min-h-0 flex-1 max-lg:[@media(min-height:600px)]:block lg:hidden">
-      <div className="absolute left-1/2 top-[clamp(1.25rem,4svh,2.25rem)] w-[min(72vw,18rem)] -translate-x-1/2 rounded-[2.5rem] bg-inverse p-[0.6rem] shadow-[0_30px_80px_-10px_rgba(0,0,0,0.55)] ring-1 ring-white/20">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={HERO_SHOT.small.src}
-          srcSet={`${HERO_SHOT.small.src} ${HERO_SHOT.small.width}w, ${HERO_SHOT.large.src} ${HERO_SHOT.large.width}w`}
-          sizes="(min-width: 640px) 288px, 72vw"
-          width={HERO_SHOT.large.width}
-          height={HERO_SHOT.large.height}
-          alt=""
-          aria-hidden="true"
-          // Lazy: browsers do not fetch a lazy image that is not displayed, so short phones, phones
-          // held sideways and desktop never download it. Where it shows it is near the screen's
-          // bottom edge and loads at once.
-          loading="lazy"
-          decoding="async"
-          className="aspect-[9/16] w-full rounded-[1.9rem] object-cover object-top"
-        />
-        {/* Near the top of the phone, so it is on screen even where only a strip of the phone shows
-            (an iPhone 14 in Safari shows about 100 px of it). */}
-        <div className="absolute inset-x-0 top-[1.75rem] flex justify-center">
-          <PromoGuide variant="pill" className="bg-inverse/70 shadow-lg shadow-black/30" cta />
+    <div
+      data-testid={desktop ? 'desk-slider' : 'hero-shot'}
+      role="region"
+      aria-roledescription={tr('slider', 'slider')}
+      aria-label={tr('watch', 'Watch')}
+      className={desktop ? undefined : 'hidden max-lg:[@media(min-height:600px)]:block lg:hidden'}
+    >
+      <div className={desktop ? 'flex items-center justify-center gap-5' : 'relative mx-auto mt-[clamp(1rem,3svh,2rem)] max-w-[22rem]'}>
+        {arrow(-1)}
+        <div
+          role="group"
+          aria-roledescription={tr('slide', 'slide')}
+          aria-label={String(t('landing.videoOf', { n: index + 1, total: SLIDES.length, defaultValue: 'Video {{n}} of {{total}}' }))}
+          aria-live="polite"
+          className={`${desktop ? 'w-[calc(min(60svh,560px)*9/16+1.2rem)]' : 'mx-auto w-[min(66vw,18rem)]'} rounded-[2.5rem] bg-inverse p-[0.6rem] shadow-[0_30px_80px_-10px_rgba(0,0,0,0.55)] ring-1 ring-white/20`}
+          onTouchStart={(e) => { startX.current = e.touches[0].clientX; }}
+          onTouchEnd={(e) => {
+            if (startX.current === null) return;
+            const dx = e.changedTouches[0].clientX - startX.current;
+            startX.current = null;
+            if (Math.abs(dx) > SWIPE) go(dx < 0 ? 1 : -1);
+          }}
+        >
+          <div className="relative">
+            <PromoVideo
+              key={slide.video}
+              clip={HERO_PREVIEWS[slide.video]}
+              className="aspect-[9/16] w-full rounded-[1.9rem] bg-white"
+              sizes={desktop ? '320px' : '(min-width: 640px) 288px, 66vw'}
+              buttonClassName="bottom-3 right-3"
+              description={tr(slide.desc[0], slide.desc[1])}
+            />
+            {/* Phones: the title on the screen. */}
+            {!desktop && <div className="absolute inset-x-0 top-[1.75rem] flex justify-center px-2">{title}</div>}
+          </div>
         </div>
+        {arrow(1)}
+      </div>
+      {/* Desktop: the title under the phone. */}
+      {desktop && <div className="mt-[clamp(0.75rem,2svh,1.25rem)] flex justify-center">{title}</div>}
+      <div data-testid={`${id}-dots`} className={`${desktop ? 'mt-3' : 'mt-4'} flex justify-center gap-2`} aria-hidden="true">
+        {SLIDES.map((x, n) => <span key={x.video} className={`h-2 rounded-full transition-all ${n === index ? 'w-6 bg-white' : 'w-2 bg-white/40'}`} />)}
       </div>
     </div>
   );
 }
 
-/** The phone promo video and the two full videos (each downloaded only when its button is pressed). */
+/**
+ * Short phones (below lg and under 600 px tall), under the hero: the 59 s animation and the four
+ * videos as a list (each downloaded only when its button is pressed). Taller screens have the
+ * slider in the hero instead.
+ */
 function HeroMedia({ tr, onDark = false }: { tr: (key: string, fallback: string) => string; onDark?: boolean }) {
   return (
     // On desktop the phone is sized by the screen height (9:16), so the hero never grows past one screen.
@@ -163,9 +233,10 @@ function HeroMedia({ tr, onDark = false }: { tr: (key: string, fallback: string)
       </div>
       <div className="mt-[clamp(0.75rem,2.5svh,1.25rem)] space-y-2">
         <p className={`${EYEBROW} ${onDark ? 'text-white/75' : 'text-muted-foreground dark:text-white/75'}`}>{tr('watch', 'Watch')}</p>
-        <PromoGuide variant="row" onDark={onDark} className={onDark ? ROW_ON_DARK : undefined} meta={tr('guideLength', '3 min')} cta />
-        <PromoGuide variant="row" onDark={onDark} className={onDark ? ROW_ON_DARK : undefined} video="builder" meta={tr('builderLength', '4 min')} cta />
-        <PromoGuide variant="row" onDark={onDark} className={onDark ? ROW_ON_DARK : undefined} video="story" meta={tr('storyLength', '4 min')} cta />
+        <PromoGuide variant="row" onDark={onDark} className={onDark ? ROW_ON_DARK : undefined} cta />
+        <PromoGuide variant="row" onDark={onDark} className={onDark ? ROW_ON_DARK : undefined} video="builder" cta />
+        <PromoGuide variant="row" onDark={onDark} className={onDark ? ROW_ON_DARK : undefined} video="story" cta />
+        <PromoGuide variant="row" onDark={onDark} className={onDark ? ROW_ON_DARK : undefined} video="selling" cta />
       </div>
     </div>
   );
@@ -198,19 +269,20 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
       </header>
 
       <main id="main-content" tabIndex={-1} className="outline-none">
-      {/* ── Hero: exactly one screen tall (100svh, header included) on every device, and
-             dark in both themes (only "Start free" follows the theme). Sizes follow both the
-             width and the height of the screen, so nothing is pushed out; below lg the
-             phone video moves to the next section. ── */}
+      {/* ── Hero: dark in both themes (only "Start free" follows the theme). Exactly one
+             screen tall (100svh, header included) on desktop and on short phones; sizes follow
+             both the width and the height of the screen, so nothing is pushed out. On phones and
+             tablets at least 600 px tall it grows to hold the whole video slider (decision
+             2026-12-22), so no phone is ever cut off by its edge. ── */}
       <section
         aria-labelledby="landing-title"
         data-testid="landing-hero"
-        className="relative h-[100svh] overflow-hidden bg-[linear-gradient(135deg,#0f172a_0%,#1d4ed8_47%,#7c3aed_100%)] pt-16 text-white"
+        className="relative h-[100svh] overflow-hidden max-lg:[@media(min-height:600px)]:h-auto max-lg:[@media(min-height:600px)]:min-h-[100svh] max-lg:[@media(min-height:600px)]:pb-10 bg-[linear-gradient(135deg,#0f172a_0%,#1d4ed8_47%,#7c3aed_100%)] pt-16 text-white"
       >
         <div aria-hidden="true" className="absolute inset-0 opacity-25 [background-image:linear-gradient(rgba(255,255,255,0.12)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.12)_1px,transparent_1px)] [background-size:48px_48px]" />
         <DemoEndedNotice />
-        {/* Below lg a column: centred on short screens; on tall phones the content goes to the
-            top and the teaser fills the rest (decision 2026-12-21). From lg the two-column grid. */}
+        {/* Below lg a column: centred on short screens; from 600 px tall the content goes to the
+            top with the slider under it. From lg the two-column grid, the slider on the right. */}
         <div className={`${CONTAINER} relative flex h-full flex-col justify-center py-[clamp(0.75rem,3svh,2.5rem)] max-lg:[@media(min-height:600px)]:justify-start lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-14`}>
           <div data-page-guide="landing-actions" className="min-w-0 shrink-0">
             {/* Left-aligned with the headline; grows with the screen width (capped by its height). */}
@@ -235,36 +307,39 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
                 {tr('exploreLink', 'Or explore as a guest')}
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
-              {/* Phones and tablets: the videos sit below the hero, so the first one is offered here too.
-                  Hidden from 600 px tall, where the phone with the real app (HeroShot) carries the same button.
-                  Not on a short screen (a phone held sideways): the hero has no room for another row there. */}
-              <PromoGuide variant="link" meta={tr('guideLength', '3 min')} className="lg:hidden [@media(max-height:500px)]:hidden max-lg:[@media(min-height:600px)]:hidden" cta />
+              {/* Short phones (500–599 px tall): the videos sit below the hero, so the first one is
+                  offered here too. Hidden from 600 px tall, where the slider's title carries it, and on
+                  a screen 500 px tall or less (a phone held sideways), where there is no room. */}
+              <PromoGuide variant="link" className="lg:hidden [@media(max-height:500px)]:hidden max-lg:[@media(min-height:600px)]:hidden" cta />
             </div>
           </div>
 
-          {/* Phones and tablets at least 600 px tall: the phone with the real app, under the buttons. */}
-          <HeroShot />
+          {/* Phones and tablets at least 600 px tall: the video slider, under the actions. */}
+          <VideoSlider tr={tr} />
 
-          {/* Desktop: the phone video, sized by the screen height, with the two full videos under it. */}
+          {/* Desktop: the video slider, its phone sized by the screen height so the hero fits one screen. */}
           <div className="hidden lg:block" data-testid="hero-media">
-            <HeroMedia tr={tr} onDark />
+            <VideoSlider tr={tr} desktop />
           </div>
         </div>
       </section>
 
-      {/* ── Phones and tablets: the same videos, right under the hero ── */}
-      <section aria-label={tr('watch', 'Watch')} className="border-b border-border bg-card py-12 lg:hidden" data-testid="landing-media-mobile">
+      {/* ── Short phones (under 600 px tall): the videos as a list, right under the hero ── */}
+      <section aria-label={tr('watch', 'Watch')} className="border-b border-border bg-card py-12 lg:hidden max-lg:[@media(min-height:600px)]:hidden" data-testid="landing-media-mobile">
         <div className={`${CONTAINER} mx-auto max-w-sm`}>
           <HeroMedia tr={tr} />
         </div>
       </section>
 
-      {/* ── More features: short clips, one group of features each (22 Dec 2026) ── */}
-      <section aria-labelledby="landing-more-features" className="border-b border-border bg-card py-12" data-testid="landing-more-features">
+      {/* ── More features: short clips, one group of features each (22 Dec 2026). Hidden while
+             its only clip, Selling tools, is the slider's 4th video and in the short-phone list
+             (decision 2026-12-22, "Landing hero: a video slider"); remove `hidden` to show it again
+             when there are clips the slider does not carry. ── */}
+      <section aria-labelledby="landing-more-features" className="hidden border-b border-border bg-card py-12" data-testid="landing-more-features">
         <div className={`${CONTAINER} mx-auto max-w-sm sm:max-w-2xl`}>
           <h2 id="landing-more-features" className={`${EYEBROW} text-center text-muted-foreground`}>{tr('moreFeatures', 'More features')}</h2>
           <div className="mt-6 grid gap-2 sm:grid-cols-2">
-            <PromoGuide variant="row" video="selling" meta={tr('sellingLength', '1 min')} cta />
+            <PromoGuide variant="row" video="selling" cta />
           </div>
         </div>
       </section>

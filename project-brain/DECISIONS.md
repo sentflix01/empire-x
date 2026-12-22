@@ -967,6 +967,7 @@ items in the open list until confirmed.
   2. **Feed banner:** a 12 s clip (pick a template, add a photo and a link, publish, the card appears in the Business feed) plays behind the "Build Your Mini Website" text from `sm` up, with solid brand blue under the text fading into the clip (white text stays at 5.2:1). On phones it used to play as a strip under the text. Since 13 Nov 2026 (owner) it plays inside the banner at every size (`components/feed/FeedPromoBanner.tsx`), and the banner stays the size of its text (about 233 px on a 400 px phone instead of about 380 px). The animation shows first, with the badge and text hidden and "Join Free" always visible. A slider next to "Join Free" lets the viewer fade the text in while a solid brand-blue layer covers the clip; at the top the banner is the plain blue text banner (white text 5.2:1). The heading stays in the accessibility tree, and with reduced motion or data saving the text shows with no slider. The pause and guide buttons sit at the top right, clear of the app's floating help buttons.
   3. **Landing hero:** a 59 s version of the story plays inside a phone frame beside the text from `lg` up and under the buttons below `lg`. It replaces the two floating decorative cards.
      - *Amended 2026-12-21 ("Landing hero on phones: a phone with the real app peeks from the bottom"):* on phones and tablets at least 600 px tall the hero shows a still of the real app in a large phone instead of a clip; the 59 s clip stays beside the text on desktop and in the section under the hero on phones and tablets.
+     - *Amended 2026-12-22 ("Landing hero: a video slider with four real-app previews"):* that phone is now a video slider: four silent real-app previews with ◀ ▶ arrows, the title on the phone's screen, the hero growing to hold it on phones and tablets at least 600 px tall; desktop has the same slider beside the text, its title under the phone.
   4. A clip's file is requested only once its frame is a quarter visible, never with reduced motion or Save-Data on (`useBrandMotion`); the poster still shows instead. Each clip has a small and a large H.264 MP4, and the player picks the smaller one that covers the frame. Budgets: banner ≤ 400 KB, landing ≤ 2 MB (phones load the ≤ 1.1 MB small version).
   5. Every clip has a 44 px pause button (WCAG 2.2.2) and a screen-reader description of the same story.
   6. **Full guide (about 170 s, eight steps):** a "Watch how it works" button under the landing phone, and a round play button on the feed banner, open it in a modal player with controls. It downloads only when opened (budget ≤ 4.5 MB). Its subtitles are also a WebVTT track (`public/promo/guide-v4.en.vtt`) for caption tools.
@@ -1127,6 +1128,7 @@ items in the open list until confirmed.
   1. **Hero states the value for everyone, not the name, in as few words as possible.** The first pass spoke only to business owners and had too much text (owner, 14 Nov 2026). The final hero speaks to everyone, because Nodbusiness joins social media and commerce: people post and share; people, creators, shops, companies and offices connect; and anyone can buy or sell. The pattern follows leading product sites: a headline of about six words, one sentence, one primary action. The brand appears once in the nav. A small pill with the logo video says "Social + commerce in one app". The h1 is the owner's three lines, **"Build it. / Connect & share it. / Buy or sell it."** (the last line underlined; each line stays whole from 360 px phones up). The one sentence is "Share your moments, build your showroom, and buy or sell with anyone: people, creators and businesses, in one app."
   2. **One call-to-action order everywhere:** a solid **Start free** (to `/register`) and an outline **Try demo**, with a quiet text link "Or explore as a guest" under them. The nav has "Sign in" and "Start free".
   3. **Videos as a "Watch" group** under the hero phone: two full-width rows with their lengths ("How Nodbusiness works · 3 min", "Build, edit & sell your way · 2 min"), each downloading only when pressed.
+     - *Amended 2026-12-22 ("Landing hero: a video slider with four real-app previews"):* the landing page shows no video lengths (owner: a length can put people off), and the "Watch" rows remain only in the short-phone list under the hero; elsewhere the videos are in the hero's slider.
   4. **Sections, in order:** Built for (people & creators, shops & restaurants, hotels & services, companies, government offices); How it works, which follows the headline ("One app to build, connect, buy and sell": Build it → Connect & share it → Buy or sell it); the platform's six modules; trust (verified customer reviews, direct payment, private contact details, nearby discovery); a final call to action; a three-column footer (Product, Account, Legal) with the year generated.
   5. **One type scale:** eyebrow `text-xs` semibold uppercase with wide tracking; h1 `4xl → 5xl → 6xl` extrabold tight; h2 `3xl → 4xl` bold tight; lead `lg → xl` relaxed; body `base` with `leading-7`; buttons `h-12 rounded-xl`; one container `max-w-6xl`. Sections below the hero use theme tokens (`bg-background`, `bg-card`, `bg-secondary`), so dark mode stays readable.
   6. **No invented numbers:** the old "27+ templates", "24/7 AI" and "1 connected platform" stats are gone. The only count, "N ready templates", is computed from `SHOWROOM_TEMPLATES`.
@@ -1276,6 +1278,7 @@ items in the open list until confirmed.
      - **Accepted accessibility exception.** The logo has no pause/play button: the owner judged a player control wrong for a logo. WCAG 2.2.2 (Pause, Stop, Hide) asks for a way to pause motion that starts by itself and lasts more than 5 s, so the repeating turn does not meet it. What mitigates it: the motion is slow and decorative, it rests between turns, it stops off screen, it carries no information, and anyone who turns on reduced motion in their device settings sees a still logo. Revisit this if an accessibility review or a customer requires full 2.2.2 conformance; the fix would be one turn on load, or a site-wide "reduce motion" setting.
   3. **One screen.** The hero is exactly one screen tall (`100svh`, header included) on every device, and every size in it follows both width and height. On phones and tablets the phone video and the "Watch" rows move to the section right under the hero; on desktop they sit beside the text, sized by the screen height.
      - *Amended 2026-12-21 ("Landing hero on phones: a phone with the real app peeks from the bottom"):* on phones and tablets at least 600 px tall the content sits at the top of the hero and a large phone with the real app rises from its bottom edge; the section below keeps the videos and the "Watch" rows.
+     - *Amended 2026-12-22 ("Landing hero: a video slider with four real-app previews"):* that phone is now a video slider: four silent real-app previews with ◀ ▶ arrows, the title on the phone's screen, the hero growing to hold it on phones and tablets at least 600 px tall; desktop has the same slider beside the text, its title under the phone.
   4. **Theme.**
      - The header and hero are dark in both themes: the deep blue → violet gradient with white text, and a `--hero-ink` header that is the same in both themes.
      - Only the "Start free" buttons (hero and header) follow the theme: brand blue with a white ring and white text in light, white with brand-blue text in dark.
@@ -4446,6 +4449,7 @@ items in the open list until confirmed.
      free" and "Watch again". The signed-in feed banner gets none.
   3. **A Watch link above the fold on phones and tablets**, under "Or explore as a guest" (`lg:hidden`).
      - *Amended 2026-12-21 ("Landing hero on phones: a phone with the real app peeks from the bottom"):* where the hero shows the phone with the real app (phones and tablets at least 600 px tall), that phone carries the same "Watch how it works" button with `cta` and the small link steps aside; the link stays on phones 500–599 px tall.
+     - *Amended 2026-12-22 ("Landing hero: a video slider with four real-app previews"):* that phone is now a video slider: four silent real-app previews with ◀ ▶ arrows, the title on the phone's screen, the hero growing to hold it on phones and tablets at least 600 px tall; desktop has the same slider beside the text, its title under the phone.
   4. **The owner video's builder part is recorded on the Live preview** (`capture-owner.mjs` steps `o2-tpl`,
      `o2-build`, `o2-edit`): tap a heading and type, item Settings → Sold out, Delete item, Add a section below,
      Move up, Remove, the Video part's link, the owner's own contact details, Change photo (the sample photos
@@ -4652,6 +4656,8 @@ items in the open list until confirmed.
 
 ### 2026-12-21 — Landing hero on phones: a phone with the real app peeks from the bottom
 
+- **Superseded 2026-12-22** by "Landing hero: a video slider with four real-app previews" (owner): on the live site the cut-off phone was followed straight away by a second phone with another video. The text below is kept as the record.
+
 - **Status:** Accepted (owner, 21 Dec 2026). In steps: the owner asked to move the hero's content up and put the promo
   video in the empty space at the bottom on phones; after research chose "Approve recommended" (logo stays left, a
   short video, measure with tests now and with the free Vercel Web Analytics tier after launch); then judged the
@@ -4721,6 +4727,7 @@ items in the open list until confirmed.
   1. Missing features get **short clips** (30–60 s, 9:16, English titles and subtitles, Amharic subtitle track), one
      group each, in a new **"More features"** section on the landing page under the hero. The hero, with its
      one-screen tests, is unchanged.
+     - *Amended 2026-12-22 ("Landing hero: a video slider with four real-app previews"):* Selling tools is now the 4th video of the hero's slider and in the short-phone list, so "More features" is hidden (`hidden` on the section) while it has no other clip; remove `hidden` when a clip is added that the slider does not carry.
   2. **Planned groups, in this order:**
      - Selling tools: done, `selling-v1`.
      - Try it first: guest and demo, the Amharic switch, install like an app, the AI assistant and Page guide.
@@ -4787,3 +4794,93 @@ items in the open list until confirmed.
   change only.
 - **How to reverse:** point `PROMO.guide` at `v2` again; the v2 renders and stills are unchanged.
 
+### 2026-12-22 — Landing hero: a video slider with four real-app previews
+
+- **Status:** Accepted (owner, 22 Dec 2026, "Looks good build it", after four rounds of full-page screenshots).
+  In steps: the owner found on the live site (320×774) that the hero's cut-off phone was followed at once by a second
+  phone with another video ("only half of the video with another video, so this is bad view experience") and asked
+  for research and for the video to extend into one phone; then asked for the list of videos to move up into a title
+  with ◀ ▶ arrows, each arrow active only where there is a video in its direction; then for the title on the phone's
+  screen and no lengths ("discourage users when they see the length of time"); then for Selling tools as a 4th video
+  and the same slider on desktop with the title outside the phone. Recommendations accepted with each step: swipe on
+  phones, dots, no automatic sliding, real-app previews instead of the drawn animation, More features hidden while
+  empty, the desktop title under the phone, short phones unchanged. The new Amharic lines were approved by Claude
+  under the owner's standing instruction of 21 Dec 2026.
+- **Decision owner:** Project owner
+- **Context:** The 2026-12-21 hero ended in a large phone cut by the hero's edge; right under it the section below
+  started with another phone playing the 59 s animation. On desktop the hero showed that animation and a "Watch"
+  list of three rows with lengths; "More features" held one clip, Selling tools.
+- **Research (sources):**
+  - A cut-off item invites the scroll, but the scroll must reveal its continuation, not something else
+    ([NN/g, illusion of completeness](https://www.nngroup.com/articles/illusion-of-completeness/);
+    [Liferay](https://liferay.design/articles/best-practices/illusion-of-completeness)); a large hero graphic can also
+    look like the end of the page ([NN/g video](https://www.nngroup.com/videos/illusion-completeness/)).
+  - A device frame showing the product suits an app ([dev.to checklist](https://dev.to/maverickframe/hero-section-ux-a-practical-checklist-for-choosing-the-right-product-visual-4m0f));
+    overlaps must be deliberate and checked on real phones ([LogRocket](https://blog.logrocket.com/ux-design/hero-section-examples-best-practices/)).
+  - Muted, inline, lazy video with a poster first ([web.dev](https://web.dev/articles/lazy-loading-video);
+    [Chrome](https://developer.chrome.com/docs/modern-web-guidance/guides/performance/lazy-load-video-and-audio)).
+  - Video does not reliably raise sign-ups ([YouGov on Unbounce's 35,000 pages](https://yougov.com/articles/37776-video-not-conversion-boosting-genie-landing-pages-)),
+    so the slider supports "Start free" and never competes with it.
+  - Carousels: visible controls, the position shown, no automatic rotation, and the WAI-ARIA APG carousel pattern
+    (region, slides as groups named "Video n of 4", a polite live region) ([W3C APG](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/)).
+- **Decision:**
+  1. **One slider, four videos, in order:** Watch how it works, For business owners, For customers, Selling tools.
+     Each slide plays a silent 18 s preview of the real app (`HERO_PREVIEWS`: feeds and shops; editing the website on
+     the page; cart and paying the shop; scanning barcodes); its title opens the full video with sound and the
+     "Start free" panel. No length is shown anywhere on the landing page.
+  2. **Arrows:** ◀ ▶ (44 px), each active only where there is a video in its direction (video 1: only ▶; 2 and 3:
+     both; 4: only ◀); a dimmed arrow cannot be pressed. Dots show the position. A swipe on the phone does the same.
+     Nothing changes by itself.
+  3. **Phones and tablets at least 600 px tall:** the slider sits under "Or explore as a guest", the title on the
+     phone's screen, the arrows overlapping its edges; the hero grows to hold the whole slider, so no phone is ever cut
+     off and no second phone follows it. The small Watch link and the list under the hero are hidden there.
+  4. **Desktop:** the slider replaces the phone animation and the "Watch" list beside the text; the arrows sit beside
+     the phone and the title under it; the phone grows (60 % of the screen height, up to 560 px) and the hero still
+     fits one screen.
+  5. **Short phones (500–599 px tall) and phones held sideways:** unchanged, except the list under the hero adds
+     Selling tools and drops the lengths.
+  6. **More features** is hidden while its only clip is in the slider.
+  7. **Data:** each preview loads only when shown (PromoVideo: poster first, none with reduced motion or Save-Data);
+     the player picks 360×640 or 576×1024 by the frame's size in device pixels. A phone with a 3× screen loads at most
+     the first preview with the page (651 KB at most; the old animation was 1.8 MB); a short phone loads none.
+- **Options rejected:** the cut-off phone (above); a whole phone playing the drawn 59 s animation (not the real app,
+  its caption ran under the pause button at 320 px); the title above the phone (the owner moved it onto the screen);
+  showing lengths; automatic sliding (WCAG 2.2.2, and people lose their place); keeping "More features" with one clip
+  that the slider also carries.
+- **Measuring:** `e2e/landing-hero-fit.spec.ts` (15 device profiles, light and dark, English and Amharic, axe: the
+  slider whole inside the hero, title on the screen, arrows and dots present, no small Watch link where the slider
+  shows, desktop hero one screen; and the slider on an iPhone 14 and a laptop: arrows, titles, previews, swipe, the
+  full video opens, no lengths), `e2e/performance-budget.spec.ts` (at most one preview under 700 KB with the page; a
+  short phone none) and `test/landing/landingContent.test.tsx`. After launch, compare "Start free" taps by slide on
+  the free tier of Vercel Web Analytics.
+- **How to reverse:** in `components/landing/LandingContent.tsx` render `HeroMedia` in the desktop column instead of
+  `<VideoSlider desktop />`, remove `<VideoSlider />` and the `max-lg:[@media(min-height:600px)]:…` classes on the hero
+  and the list section, and remove `hidden` from "More features". The preview files can stay.
+- **Consequences:** `components/landing/LandingContent.tsx` (`VideoSlider`, `SLIDES`), `lib/promoAssets.ts`
+  (`HERO_PREVIEWS`; `HERO_SHOT` and `PROMO.teaser` unused and kept), `public/promo/hero-{start,owner,customer,selling}-*-v1.*`
+  (new), `locales/en.json` and `am.json` (9 new landing lines), `language/*.xlsx` (re-exported); tests above; docs
+  `docs/frontend/COMPONENTS.md` and the module notes of LandingContent, PromoGuide and promoAssets. Supersedes
+  2026-12-21 "Landing hero on phones: a phone with the real app peeks from the bottom"; amends point 3 of the
+  2026-11-14 landing page decision (lengths), the one-screen rule of the 2026-11-14 hero decision on tall phones, the
+  2026-11-11 promo video decision (the hero plays previews) and point 1 of "Feature clips".
+
+### 2026-12-22 — Deploy guard: an old deploy run cannot replace a newer live version
+
+- **Status:** Accepted (owner, 22 Dec 2026: "Add the deploy guard"). The override and the "cannot tell" rule below are
+  **Proposed (owner to confirm)**.
+- **Decision owner:** Project owner
+- **Context:** On 22 Dec at 13:57 UTC a deploy run from the night before was re-run. GitHub re-runs use the commit of
+  the original run, so an older frontend replaced the live one from 14:00 to 14:43 UTC, with no warning.
+- **Decision:** the first step of both deploy jobs asks Vercel and the backend which commit is live, and stops when it
+  is newer than the one to publish (`.github/scripts/deploy-guard.mjs`). Free: about 10 seconds per job.
+- **Proposed — cannot tell what is live:** the first attempt of a run still deploys, so a broken site can get its fix; a
+  re-run deploys only main's newest commit.
+- **Proposed — going back on purpose:** the repository variable `ALLOW_OLDER_DEPLOY` must hold the full SHA of the one
+  older commit, frontend only. Render and Vercel rollbacks are not affected by the guard.
+- **Options rejected:** checking in the `gate` job ("Re-run failed jobs" skips it); comparing with main's newest commit
+  only (refuses a good deploy while a newer merge is still in CI, and would not notice what is really live); reading
+  earlier workflow runs (does not see manual deploys or rollbacks); a yes/no override (would stay open if forgotten).
+- **Limit:** runs created before this change use the old workflow file and are not guarded; GitHub allows re-runs for
+  30 days.
+- **How to reverse:** remove the two guard steps from `deploy.yml`, then the script and its test.
+- **Sources:** GitHub docs, "Re-running workflows and jobs"; Vercel REST API, "Get a deployment by ID or URL".

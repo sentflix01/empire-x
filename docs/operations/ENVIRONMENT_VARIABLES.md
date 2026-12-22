@@ -1,6 +1,6 @@
 # Nodbusiness — Environment Variables Reference
 
-> **Last updated:** 2026-12-22 (`BACKUP_R2_READ_*`); 2026-12-22 (`IMAGE_CHECK`); 2026-12-21 (`NEXT_PUBLIC_WEB_VITALS_SAMPLE_RATE`, `IN_PROCESS_JOBS`, `ALLOW_MIGRATE_WITHOUT_BACKUP`); 2026-12-18 (`API_PROXY_SECRET` required in production; not yet set in Vercel); 2026-12-11
+> **Last updated:** 2026-12-22 (`ALLOW_OLDER_DEPLOY`); 2026-12-22 (`BACKUP_R2_READ_*`); 2026-12-22 (`IMAGE_CHECK`); 2026-12-21 (`NEXT_PUBLIC_WEB_VITALS_SAMPLE_RATE`, `IN_PROCESS_JOBS`, `ALLOW_MIGRATE_WITHOUT_BACKUP`); 2026-12-18 (`API_PROXY_SECRET` required in production; not yet set in Vercel); 2026-12-11
 > **The single reference** for every environment variable the backend, the
 > frontend and the scripts read, and every GitHub Actions secret the
 > workflows use (audit NB-159). Other pages link here instead of copying it.
@@ -327,6 +327,11 @@ Set at GitHub → `sentflix01/empire-x` → Settings → Secrets and variables �
 Actions. Workflows that are missing optional secrets skip that step with a
 warning.
 
+One **variable** (same page, Variables tab), normally absent:
+`ALLOW_OLDER_DEPLOY`, the full SHA of an older commit that `deploy.yml` may
+publish over a newer frontend. Delete it after use
+([DEPLOYMENT.md § 5b](DEPLOYMENT.md#5b-frontend--vercel-instant-rollback)).
+
 | Secret | Value | Used by | Notes |
 |---|---|---|---|
 | `DATABASE_URL` | Supabase **session pooler**, port **5432** (see [Database](#database)) | `deploy.yml` (migrations), `supabase-keepalive.yml`, `db-migrate-to-supabase.yml` | Not the 6543 transaction pooler: migrations hold a session advisory lock (audit NB-016). |
@@ -360,6 +365,7 @@ Same page, **Variables** tab. These are not secret.
 |---|---|---|---|
 | `ALLOW_UNCONFIGURED_SAFETY_JOBS` | `true` or unset | `restore-drill.yml`, `storage-backup.yml`, `scheduled-jobs.yml` | Makes the safety jobs warn instead of fail while their backup secrets are missing (audit NB-301, DECISIONS 2026-12-18, Proposed). |
 | `ALLOW_MIGRATE_WITHOUT_BACKUP` | `true` or unset | `deploy.yml` | Emergency only: migrations run even when the pre-migration backup fails (a warning is shown). Leave unset (audit NB-344). |
+| `ALLOW_OLDER_DEPLOY` | `deploy.yml` | Full SHA of one older commit that may replace a newer live website on purpose. Normally unset; remove it afterwards ([DEPLOYMENT.md § 5](DEPLOYMENT.md#5-rollback)) |  |
 
 ---
 

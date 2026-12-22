@@ -4,7 +4,9 @@ import { test, expect, devices, type Browser, type Page } from '@playwright/test
  * Landing hero on every device (owner, 2026-11-14: "make sure everything works on
  * all devices, no guesswork"). For each device profile, in light and dark and in
  * English and Amharic, with the page-guide flag ON (as on production), it checks:
- *   1. the hero is never taller than the screen (100% of the viewport height);
+ *   1. the hero is never taller than the screen (100% of the viewport height), except on
+ *      phones and tablets at least 600 px tall, where it grows to hold the whole video
+ *      slider (2026-12-22);
  *   2. every visible hero element is fully inside the hero and the screen, and no
  *      text is clipped;
  *   3. the header controls are fully on screen and do not overlap;
@@ -14,8 +16,10 @@ import { test, expect, devices, type Browser, type Page } from '@playwright/test
  *      "Start free" buttons; the language button switches the page language;
  *   6. the logo is left-aligned with the headline and grows with the screen; the
  *      lead shows on every portrait phone; phones and tablets at least 600 px tall
- *      show a phone with the real app under the buttons, rising from the hero's
- *      bottom edge, with its "Watch how it works" button on screen (2026-12-21);
+ *      show the video slider under the buttons, whole and inside the hero, its title
+ *      on the phone's screen; desktop shows it beside the text, its title under the
+ *      phone; the arrows and title work (decision 2026-12-22, "Landing hero: a video
+ *      slider with four real-app previews");
  *   7. the globe turns slowly (720° over a minute), rests, and turns again; the
  *      logo has no play/pause button; with reduced motion it never turns;
  *   8. axe (WCAG 2.2 AA) finds no contrast, name or target-size problems in the
@@ -83,11 +87,18 @@ async function measure(page: Page) {
       tryDemo: [...hero.querySelectorAll('button')].find((b) => /try demo/i.test(b.textContent ?? '') || /ዲሞ/.test(b.textContent ?? '')) ?? null,
       guest: hero.querySelector('[data-page-guide="landing-guest"]'),
       media: hero.querySelector('[data-testid="hero-media"]'),
-      // The phone with the real app runs past the hero's bottom edge on purpose (the hero clips it),
-      // so its frame is checked on its own below; its Watch button must be fully on screen.
-      shot: hero.querySelector('[data-testid="hero-shot"] > div'),
-      shotWatch: hero.querySelector('[data-testid="hero-shot"] button'),
-      smallWatch: [...hero.querySelectorAll('button')].find((b) => /Watch how it works/.test(b.textContent ?? '') && !b.closest('[data-testid="hero-shot"]') && !b.closest('[data-testid="hero-media"]')) ?? null,
+      // The video slider on phones and tablets at least 600 px tall: the phone, its arrows, the
+      // title on its screen and the dots, all inside the hero.
+      shot: hero.querySelector('[data-testid="hero-shot"] [role="group"]'),
+      shotPrev: hero.querySelector('[data-testid="hero-prev"]'),
+      shotNext: hero.querySelector('[data-testid="hero-next"]'),
+      shotTitle: hero.querySelector('[data-testid="hero-shot"] [role="group"] button[aria-haspopup="dialog"]'),
+      shotDots: hero.querySelector('[data-testid="hero-dots"]'),
+      // The desktop slider: arrows beside the phone, the title under it.
+      deskPrev: hero.querySelector('[data-testid="desk-prev"]'),
+      deskNext: hero.querySelector('[data-testid="desk-next"]'),
+      deskDots: hero.querySelector('[data-testid="desk-dots"]'),
+      smallWatch: [...hero.querySelectorAll('button')].find((b) => /Watch how it works/.test(b.textContent ?? '') && !b.closest('[role="region"]')) ?? null,
     };
     const items = Object.fromEntries(Object.entries(named).map(([k, el]) => [k, box(el)]));
     const clipped = [...hero.querySelectorAll('h1, h1 + p, a, button')]
@@ -150,9 +161,15 @@ async function measure(page: Page) {
 type Facts = Awaited<ReturnType<typeof measure>>;
 
 function assertFits(f: Facts, where: string) {
-  // 1. Never taller than the screen.
-  expect(f.hero.height, `${where}: hero height ${f.hero.height} vs screen ${f.vh}`).toBeLessThanOrEqual(f.vh + 1);
-  expect(f.hero.bottom, `${where}: hero bottom`).toBeLessThanOrEqual(f.vh + 1);
+  // 1. Never taller than the screen, except on phones and tablets at least 600 px tall, where
+  //    it grows to hold the whole video slider (and is at least one screen tall).
+  const grows = f.vw < 1024 && f.vh >= 600;
+  if (grows) {
+    expect(f.hero.height, `${where}: hero at least one screen`).toBeGreaterThanOrEqual(f.vh - 1);
+  } else {
+    expect(f.hero.height, `${where}: hero height ${f.hero.height} vs screen ${f.vh}`).toBeLessThanOrEqual(f.vh + 1);
+    expect(f.hero.bottom, `${where}: hero bottom`).toBeLessThanOrEqual(f.vh + 1);
+  }
   // 2. Everything that should be in the hero is there and fully inside it and the screen.
   for (const key of ['logo', 'headline', 'startFree', 'tryDemo', 'guest']) expect(f.items[key], `${where}: ${key} is shown`).not.toBeNull();
   // The lead shows on every portrait screen; only very short (landscape phone) screens drop it.
@@ -160,20 +177,22 @@ function assertFits(f: Facts, where: string) {
   // The logo sits at the left, in line with the headline, and grows with the screen up to 16rem.
   expect(Math.abs(f.items.logo!.left - f.items.headline!.left), `${where}: logo left-aligned with the headline`).toBeLessThanOrEqual(2);
   expect(f.items.logo!.width, `${where}: logo width`).toBeLessThanOrEqual(256.5);
-  if (f.vw >= 1024) expect(f.items.media, `${where}: phone video in the hero on desktop`).not.toBeNull();
-  else expect(f.items.media, `${where}: phone video below the hero on phones and tablets`).toBeNull();
-  // Phones and tablets at least 600 px tall: the content at the top and a phone with the real app
-  // under "Or explore as a guest", its Watch button on screen; the small Watch link steps aside
-  // (decision 2026-12-21). Shorter screens and desktop have no phone.
-  if (f.vw < 1024 && f.vh >= 600) {
-    expect(f.items.shot, `${where}: phone with the real app on tall phones and tablets`).not.toBeNull();
+  // Desktop: the video slider beside the text, with its arrows and dots, inside the one-screen hero.
+  if (f.vw >= 1024) {
+    for (const key of ['media', 'deskPrev', 'deskNext', 'deskDots']) expect(f.items[key], `${where}: desktop slider ${key}`).not.toBeNull();
+  } else expect(f.items.media, `${where}: no desktop slider on phones and tablets`).toBeNull();
+  // Phones and tablets at least 600 px tall: the content at the top and the video slider under
+  // "Or explore as a guest", whole (phone, arrows, title on its screen, dots) and inside the hero;
+  // the small Watch link steps aside. Shorter screens and desktop have no phone slider.
+  if (grows) {
+    for (const key of ['shot', 'shotPrev', 'shotNext', 'shotTitle', 'shotDots']) expect(f.items[key], `${where}: phone slider ${key}`).not.toBeNull();
     expect(f.items.shot!.top, `${where}: phone under the guest link`).toBeGreaterThanOrEqual(f.items.guest!.bottom);
-    expect(f.hero.bottom - f.items.shot!.top, `${where}: enough of the phone shows`).toBeGreaterThanOrEqual(90);
-    expect(f.items.shotWatch, `${where}: Watch button on the phone`).not.toBeNull();
+    expect(f.items.shotTitle!.top, `${where}: title on the phone's screen`).toBeGreaterThanOrEqual(f.items.shot!.top);
+    expect(f.items.shotTitle!.bottom, `${where}: title on the phone's screen`).toBeLessThanOrEqual(f.items.shot!.bottom);
     expect(f.items.smallWatch, `${where}: no second, small Watch link`).toBeNull();
-  } else expect(f.items.shot, `${where}: no phone on short screens or desktop`).toBeNull();
+  } else expect(f.items.shot, `${where}: no phone slider on short screens or desktop`).toBeNull();
   for (const [key, b] of Object.entries(f.items)) {
-    if (!b || key === 'shot') continue;
+    if (!b) continue;
     expect(b.top, `${where}: ${key} top inside hero`).toBeGreaterThanOrEqual(f.hero.top - 1);
     expect(b.bottom, `${where}: ${key} bottom inside hero`).toBeLessThanOrEqual(f.hero.bottom + 1);
     expect(b.left, `${where}: ${key} left on screen`).toBeGreaterThanOrEqual(-1);
@@ -393,3 +412,62 @@ test('the floating guide and assistant buttons stay out of the hero and appear b
     await context.close();
   }
 });
+
+// The video slider (decision 2026-12-22): on a tall phone and on a laptop, the arrows step
+// through the four videos in order, each arrow is active only where there is a video in its
+// direction, the title follows, the phone plays that video's preview, and the title opens the
+// full video. On the phone a swipe does the same.
+for (const [label, profile, id] of [
+  ['iPhone 14', PROFILES['iPhone 14'], 'hero'],
+  ['Laptop 1366×768', PROFILES['Laptop 1366×768'], 'desk'],
+] as const) {
+  test(`the video slider on ${label}: arrows, titles, previews and the full video`, async ({ browser }) => {
+    const context = await browser.newContext(contextOptions(profile));
+    const page = await context.newPage();
+    await openLanding(page, 'light');
+    const slider = page.getByTestId(id === 'hero' ? 'hero-shot' : 'desk-slider');
+    const prev = page.getByTestId(`${id}-prev`);
+    const next = page.getByTestId(`${id}-next`);
+    await slider.scrollIntoViewIfNeeded();
+    const steps = [
+      ['Watch how it works', 'start'],
+      ['For business owners', 'owner'],
+      ['For customers', 'customer'],
+      ['Selling tools', 'selling'],
+    ] as const;
+    for (const [n, [title, preview]] of steps.entries()) {
+      await expect(slider.getByRole('group')).toHaveAttribute('aria-label', `Video ${n + 1} of 4`);
+      await expect(slider.getByRole('button', { name: title })).toBeVisible();
+      if (n === 0) await expect(prev).toBeDisabled(); else await expect(prev).toBeEnabled();
+      if (n === 3) await expect(next).toBeDisabled(); else await expect(next).toBeEnabled();
+      await expect(slider.locator('video')).toHaveAttribute('poster', new RegExp(`/promo/hero-${preview}-`));
+      if (n < 3) await next.click();
+    }
+    // No length is shown anywhere on the page.
+    expect(await page.locator('main').innerText()).not.toMatch(/\d+\s*min\b/);
+    if (id === 'hero') {
+      // A swipe to the right goes back one video.
+      const box = (await slider.getByRole('group').boundingBox())!;
+      const y = box.y + box.height / 2;
+      await page.evaluate(({ x1, x2, y }) => {
+        // Safari's engine has no Touch constructor, so the touch lists are set on a plain event;
+        // the slider reads only touches[0].clientX and changedTouches[0].clientX.
+        const el = document.querySelector('[data-testid="hero-shot"] [role="group"]')!;
+        const send = (type: string, touches: object[], changed: object[]) => {
+          const ev = new Event(type, { bubbles: true, cancelable: true });
+          Object.defineProperty(ev, 'touches', { value: touches });
+          Object.defineProperty(ev, 'changedTouches', { value: changed });
+          el.dispatchEvent(ev);
+        };
+        const touch = (x: number) => ({ identifier: 1, target: el, clientX: x, clientY: y });
+        send('touchstart', [touch(x1)], [touch(x1)]);
+        send('touchend', [], [touch(x2)]);
+      }, { x1: box.x + 40, x2: box.x + box.width - 40, y });
+      await expect(slider.getByRole('group')).toHaveAttribute('aria-label', 'Video 3 of 4');
+    }
+    // The title opens the full video in the player.
+    await slider.getByRole('button', { name: id === 'hero' ? 'For customers' : 'Selling tools' }).click();
+    await expect(page.getByTestId('promo-guide-video')).toBeVisible();
+    await context.close();
+  });
+}

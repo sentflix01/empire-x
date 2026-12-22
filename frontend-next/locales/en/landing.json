@@ -136,5 +136,14 @@
   "contact": "Contact",
   "switchToLight": "Switch to light",
   "switchToDark": "Switch to dark",
-  "storyLength": "4 min"
+  "storyLength": "4 min",
+  "prevVideo": "Previous video",
+  "nextVideo": "Next video",
+  "slider": "slider",
+  "slide": "slide",
+  "videoOf": "Video {{n}} of {{total}}",
+  "previewGuide": "The real app: the Social feed, then the Business feed with shops near you.",
+  "previewBuilder": "The real app: a business owner changes the words, prices and photos of their website right on the page.",
+  "previewStory": "The real app: a customer fills a cart and pays the shop directly.",
+  "previewSelling": "The real app: a shop scans barcodes to add products and saves them."
 }
