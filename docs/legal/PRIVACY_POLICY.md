@@ -134,7 +134,7 @@ decision entry and must be built before launch.
 | ID document and selfie | Until the account is deleted (owner decision 2026-11-06) | `verification_requests` and files deleted on account deletion | — (recommendation: delete files after the review decision) |
 | Orders and payment receipts | 10 years; buyer contact details removed at once on account deletion | Contact fields nulled on deletion; orders and receipt files kept with no end date | **Gap:** no 10-year purge |
 | Plan payment records | 10 years | `subscription_payments` kept with no end date | **Gap:** no 10-year purge |
-| Earlier versions of a published website | The last 10 per website; deleted with the website or the account | `showroom_versions`, trimmed on each update (`backend/lib/showroomHistory.ts`); only the owner can open them | — |
+| Earlier versions of a published website | The last 10 per website, until the owner deletes them; deleted with the website or the account | `showroom_versions`, trimmed on each update (`backend/lib/showroomHistory.ts`); only the owner can open them | — |
 | Live location | Latest position only; deleted with the account | One row per business, overwritten (`backend/routes/locations.ts`) | — |
 | Reports and moderation decisions | 2 years after the decision | `reports` kept with no end date | **Gap:** no purge |
 | Security and admin audit logs, internal events | 1 year | `audit_logs` (with IP, user agent and actor email) and `telemetry_events` kept with no end date, also after account deletion | **Gap:** no purge; actor email stays after account deletion |

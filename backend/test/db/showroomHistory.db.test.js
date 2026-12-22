@@ -30,6 +30,8 @@ async function confirmTopics(u, businessId) {
   await request(app).post(`/api/businesses/${businessId}/acknowledgements`).set(auth(u)).send({ topics: body.missing }).expect(201);
 }
 
+const remove = (u, id, v) => request(app).delete(`/api/showrooms/${id}/versions/${v}`).set(auth(u));
+
 let owner; let stranger; let admin; let bizId;
 beforeAll(async () => {
   [owner, stranger, admin] = await Promise.all([createUser(), createUser(), createUser()]);
@@ -128,7 +130,10 @@ it('is for the owner only, admins included, and only through its own site', asyn
   for (const u of [stranger, admin]) {
     expect((await list(u, id)).status).toBe(404);
     expect((await open(u, id, v)).status).toBe(404);
+    expect((await remove(u, id, v)).status).toBe(404);
   }
+  expect((await remove(owner, other, v)).status).toBe(404);
+  expect(await kept(id)).toEqual(['one']);
   expect((await request(app).get(`/api/showrooms/${id}/versions`)).status).toBe(401);
   expect((await open(owner, other, v)).status).toBe(404);
   expect((await open(owner, id, 'not-an-id')).status).toBe(404);
@@ -141,6 +146,19 @@ it('is closed while a site is taken down', async () => {
   await pool.query("UPDATE showrooms SET status='archived', removed_at=NOW() WHERE id=$1", [id]);
   expect((await list(owner, id)).status).toBe(423);
   expect((await open(owner, id, v)).status).toBe(423);
+  expect((await remove(owner, id, v)).status).toBe(423);
+  expect(await kept(id)).toEqual(['one']);
+});
+
+it('the owner deletes one version; the others and the live site stay', async () => {
+  const id = await site('one');
+  await put(owner, id, { sections: text('two') });
+  await put(owner, id, { sections: text('three') });
+  const v = (await list(owner, id)).body.versions[0].id;
+  expect((await remove(owner, id, v)).body).toEqual({ success: true });
+  expect(await kept(id)).toEqual(['one']);
+  expect((await remove(owner, id, v)).status).toBe(404);
+  expect((await pool.query('SELECT sections FROM showrooms WHERE id=$1', [id])).rows[0].sections).toBe(text('three'));
 });
 
 it('drops section types that were retired since', async () => {

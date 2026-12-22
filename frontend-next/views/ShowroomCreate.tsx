@@ -19,7 +19,7 @@ import SeeThroughPanel from "@/components/showroom/studio/SeeThroughPanel";
 import { MoreMenu, StyleMenu, type PreviewMode } from "@/components/showroom/studio/StudioMenus";
 import { useStudioLayout } from "@/hooks/useStudioLayout";
 import { useDragResize } from "@/hooks/useDragResize";
-import { parseShowroomSections, serializeShowroomSections } from "@/lib/showroomSectionsCodec";
+import { serializeShowroomSections } from "@/lib/showroomSectionsCodec";
 import { findSamplePhotos, samplePhotoMessage } from "@/lib/samplePhotos";
 import { showroomCoverImage } from "@/lib/showroomCover";
 import { unsetHoursSection } from '@/lib/openingHours';
@@ -31,6 +31,8 @@ import BuilderForm from "@/components/showroom/BuilderForm";
 import BuilderPreview from "@/components/showroom/BuilderPreview";
 import type { PreviewEditing } from "@/components/showroom/studio/PreviewSectionFrame";
 import { emptyFields, filledShare, publishStops, todoFieldId, type StoppingKind, type TodoPlace } from '@/lib/studioTodo';
+import WebsiteHistoryDialog from '@/components/showroom/studio/WebsiteHistoryDialog';
+import { readStoredSite, readVersion, siteFontFamilyName, type SiteCopy } from '@/lib/websiteHistory';
 import PageHint from '@/components/showroom/studio/PageHint';
 import { createSelectionStore } from "@/lib/selectionStore";
 import { useLocalizedSections } from "@/lib/useLocalizedSections";
@@ -234,6 +236,8 @@ function ShowroomCreate({
   const formHiddenByDefault = useFeatureFlag("studio-form-hidden-default", true);
   // Step 13 part 3: Publish opens the field it stopped on, and "% filled" lists what is left.
   const showProblemsOn = useFeatureFlag("studio-show-problems", true);
+  // Step 14 (owner, 22 Dec 2026: "Start Step 14"): earlier versions of a published website.
+  const historyOn = useFeatureFlag("website-history", true);
   // Step 5 (DECISIONS 2026-12-18): "Add …" for a section's empty words, typed on the page.
   const addMissingWordsOn = useFeatureFlag("studio-add-missing-words", true);
   // Step 5 part 2: phone, WhatsApp, email, social and video links changed on the page.
@@ -425,16 +429,7 @@ function ShowroomCreate({
         if (cancelled) return;
         if (typeof data.business_id === 'string') setSelectedBusinessId(data.business_id);
         setEditingStatus(typeof data.status === 'string' ? data.status : null);
-        const { keys: sectionKeys, fields: sectionFields } = parseShowroomSections(data.sections);
-        setEditSnapshot({
-          updatedAt: typeof data.updated_at === 'string' ? data.updated_at : null,
-          sections: sectionKeys,
-          fields: {
-            ...Object.fromEntries(Object.entries(data).filter(([key, v]) => key !== 'sections' && v !== null && v !== undefined && typeof v !== 'object')),
-            ...(data.description ? { subtitle: data.description } : {}),
-            ...sectionFields,
-          },
-        });
+        setEditSnapshot({ updatedAt: typeof data.updated_at === 'string' ? data.updated_at : null, ...readStoredSite(data) });
         // Load spotlight config from existing showroom
         setSpotlightMode(data.spotlight_mode ?? null);
         setSpotlightSectionIds(spotlightSectionIdsFrom(data.spotlight_section_ids));
@@ -622,7 +617,7 @@ function ShowroomCreate({
   };
 
   // Style choices are saved with the top section, so the published site uses them too.
-  const fontFamily = typeof formData.siteFont === "string" && formData.siteFont ? formData.siteFont : "Inter";
+  const fontFamily = siteFontFamilyName(formData);
   const showWhatsapp = formData.whatsappButton !== false;
   const setFontFamily = (font: string) => updateField("siteFont", font);
   const setShowWhatsapp = (on: boolean) => updateField("whatsappButton", on);
@@ -1267,6 +1262,29 @@ function ShowroomCreate({
     setSetAside(null);
     try { localStorage.removeItem(`${draftKey}:older`); } catch { /* storage off */ }
   };
+  // Website history (Step 14): a version opens as unsaved changes, one Undo step. Only Update puts it live.
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const moreRef = useRef<HTMLButtonElement | null>(null);
+  const restored = useRef(false);
+  const readHistoryVersion = (version: Record<string, unknown>) => readVersion(version, {
+    formData: getDefaultFormData(templateName, categoryParam, sampleParam, sampleOptionsRef.current),
+    activeSections: getDefaultSections(templateName, categoryParam, sampleParam, sampleOptionsRef.current),
+  });
+  const restoreVersion = (copy: SiteCopy) => {
+    pushUndo();
+    setFormData(copy.formData);
+    setActiveSections(copy.activeSections);
+    // The same "Not live yet" line, with Discard, as for any change to a live site.
+    if (editingStatus === 'published') setUnpublished({ ...copy, savedAt: Date.now() });
+    // The section being edited may not be in this version; phones show the page, not the form.
+    setEditKey(null);
+    setSelectedSection(null);
+    setSectionsOpen(false);
+    setMobileTab("preview");
+    restored.current = true;
+    setHistoryOpen(false);
+    toast.success(tx('studio.history.restored', 'The earlier version is open in Studio. Your live website has not changed. Undo brings back what you had.'));
+  };
   const when = (ms: number) => new Date(ms).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
 
   // The preview renders every section; giving it a deferred copy keeps typing
@@ -1514,6 +1532,8 @@ function ShowroomCreate({
         />
         <MoreMenu
           businessControls={businessControls}
+          triggerRef={moreRef}
+          onHistory={historyOn && editId && editSnapshot && loadedDraftKey === draftKey ? () => { restored.current = false; setHistoryOpen(true); } : undefined}
           onLoad={loadDraft}
           onClear={clearDraft}
           onFullPreview={() => setFullPreview(true)}
@@ -1578,6 +1598,21 @@ function ShowroomCreate({
         onCreate={(business) => { void createBusinessAndPublish(business); }}
         onChoose={(id) => { setSelectedBusinessId(id); setBusinessDialog(null); void handlePublish(id); }}
       />
+
+      {historyOpen && editId && (
+        <WebsiteHistoryDialog
+          showroomId={editId}
+          phone={isPhone}
+          previewMode={previewMode}
+          businessId={selectedBusinessId || null}
+          publishWord={editingStatus === 'published' ? t('studio.update') : t('studio.publish')}
+          toCopy={readHistoryVersion}
+          onRestore={restoreVersion}
+          onClose={() => setHistoryOpen(false)}
+          // After Restore the next step is Update; otherwise back to the menu it opened from.
+          returnFocus={() => (restored.current ? publishRef : moreRef).current?.focus()}
+        />
+      )}
 
       {fullPreview && (
         <div role="dialog" aria-modal="true" aria-label={t('studio.fullPreview')} className="fixed inset-0 z-preview flex flex-col bg-secondary">

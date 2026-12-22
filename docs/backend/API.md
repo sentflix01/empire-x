@@ -1136,6 +1136,7 @@ update and draft edits keep nothing.
   `sections` is a JSON string without section types retired since. A version no longer kept: `404 { error: 'version_not_found', message }`.
 - The site's owner only: `404` for everyone else, admins included, and when the flag is off. `401` signed out; `423 site_taken_down`
   while the site is taken down. Answers are never cached.
+- **Delete one:** `DELETE /api/showrooms/:id/versions/:versionId` → `{ success: true }`, for good; `404 version_not_found` when it is gone. Same access rules.
 - There is no restore route. To bring a version back, send its content with `PUT /api/showrooms/:id`; every publishing check applies.
 
 ### Taken-down websites

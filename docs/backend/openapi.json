@@ -15867,7 +15867,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/showrooms.ts:342"
+        "x-source": "backend/routes/showrooms.ts:354"
       }
     },
     "/api/showrooms/slug/{slug}": {
@@ -16217,7 +16217,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/showrooms.ts:430"
+        "x-source": "backend/routes/showrooms.ts:442"
       },
       "delete": {
         "operationId": "delete_showrooms_id",
@@ -16255,7 +16255,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/showrooms.ts:533"
+        "x-source": "backend/routes/showrooms.ts:545"
       }
     },
     "/api/showrooms/{id}/versions": {
@@ -16344,6 +16344,52 @@
         },
         "x-auth": "auth",
         "x-source": "backend/routes/showrooms.ts:330"
+      },
+      "delete": {
+        "operationId": "delete_showrooms_id_versions_versionId",
+        "tags": [
+          "showrooms"
+        ],
+        "summary": "DELETE /api/showrooms/{id}/versions/{versionId}",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "versionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/showrooms.ts:343"
       }
     },
     "/api/social/relationship/{userId}": {

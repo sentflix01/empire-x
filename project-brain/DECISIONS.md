@@ -3777,8 +3777,10 @@ items in the open list until confirmed.
 - **Proposed — closed while a site is taken down** (423), like editing it.
 - **Proposed — privacy:** the history is in the account export, is deleted with the website or the account, and has its
   own line in the privacy notice. The web address and view counts are not copied.
-- **Limit:** words or photos an owner removes from the live site stay in the history until 10 newer versions replace them.
-  Whether owners can delete a version sooner is an open question for the owner.
+- **Delete** (owner, 22 Dec 2026: "Part 2 with Delete"): words or photos removed from the live site stay in the history
+  until 10 newer versions replace them, so the owner can delete any version at once, for good, after a question.
+- **Studio (part 2):** More → "Website history" lists the versions by date with a preview, side by side on computers and
+  tablets, one after the other on phones. Restore is one Undo step and shows the usual "Not live yet" line.
 - **Options rejected:** keeping every version (no storage limit on the free plan); a restore that publishes at once
   (skips the plan, sample photo and "Before you publish" checks); keeping draft saves (Studio's Undo covers them).
 - **How to reverse:** turn the flag off (kept versions stay), or drop `showroom_versions`.

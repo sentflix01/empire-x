@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **553** across **66** mounted modules · Generated: 2026-12-22
+> Endpoints: **554** across **66** mounted modules · Generated: 2026-12-22
 
 | Legend | Meaning |
 |---|---|
@@ -70,7 +70,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`saves`](#saves--saves) (4)
 - [`search`](#search--cross-entity-full-text-search) (1)
 - [`sharePreview`](#sharepreview--link-preview-data-for-shared-business-and-product-links) (4)
-- [`showrooms`](#showrooms--showrooms) (14)
+- [`showrooms`](#showrooms--showrooms) (15)
 - [`social`](#social--how-you-relate-to-another-person-and-your-privacy) (10)
 - [`stories`](#stories--stories) (8)
 - [`subscriptions`](#subscriptions--business-subscription-lifecycle) (5)
@@ -819,9 +819,10 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/api/showrooms/:id` | ⚪ optional | routes/showrooms.ts:294 |
 | `GET` | `/api/showrooms/:id/versions` | 🔒 auth | routes/showrooms.ts:321 |
 | `GET` | `/api/showrooms/:id/versions/:versionId` | 🔒 auth | routes/showrooms.ts:330 |
-| `POST` | `/api/showrooms/` | 🔒 auth | routes/showrooms.ts:342 |
-| `PUT` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:430 |
-| `DELETE` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:533 |
+| `DELETE` | `/api/showrooms/:id/versions/:versionId` | 🔒 auth | routes/showrooms.ts:343 |
+| `POST` | `/api/showrooms/` | 🔒 auth | routes/showrooms.ts:354 |
+| `PUT` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:442 |
+| `DELETE` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:545 |
 
 ## social — how you relate to another person, and your privacy.
 

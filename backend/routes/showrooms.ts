@@ -17,7 +17,7 @@ import { addSignup, hasNewsletterSection, listSignups, normaliseSignupEmail } fr
 import { uuidParams } from '../lib/uuidParams';
 import { checkShowroomInput, checkSpotlight, slugBase } from '../lib/showroomInput';
 import { isEnabled } from '../lib/featureFlags';
-import { getVersion, listVersions, updateShowroomKeepingHistory } from '../lib/showroomHistory';
+import { deleteVersion, getVersion, listVersions, updateShowroomKeepingHistory } from '../lib/showroomHistory';
 
 const router = Router();
 
@@ -336,6 +336,18 @@ router.get('/:id/versions/:versionId', requireAuth, async (req: Request, res: Re
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'Failed to fetch website version');
     res.status(500).json({ error: 'Failed to fetch website history' });
+  }
+});
+
+// The owner can remove words or photos from the history at once, not only from the live site.
+router.delete('/:id/versions/:versionId', requireAuth, async (req: Request, res: Response) => {
+  try {
+    if (!await openHistory(req, res)) return;
+    if (!await deleteVersion(req.params.id, req.params.versionId)) { res.status(404).json({ error: 'version_not_found', message: 'This version is no longer kept.' }); return; }
+    res.json({ success: true });
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'Failed to delete website version');
+    res.status(500).json({ error: 'Failed to delete this version' });
   }
 });
 

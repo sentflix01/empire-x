@@ -1,10 +1,11 @@
 # Project Brain Changelog
 
-## 2026-12-22 — Website history, part 1: the server keeps the last 10 versions
+## 2026-12-22 — Website history: the last 10 versions, with Restore and Delete
 
 - An Update of a published website keeps the version it replaces (`showroom_versions`, `migrate129.js`, flag
-  `website_history`). Owner-only routes list and open them. The Studio screens come in part 2 (DECISIONS 2026-12-22,
-  "Website history").
+  `website_history`). Owner-only routes list, open and delete them (DECISIONS 2026-12-22, "Website history").
+- Part 2: Studio → More → "Website history" shows them with a preview, Restore (opens in Studio, never live by itself)
+  and Delete.
 
 ## 2026-12-22 — Vercel no longer deploys main by itself
 

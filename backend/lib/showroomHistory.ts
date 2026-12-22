@@ -70,6 +70,12 @@ export async function updateShowroomKeepingHistory(id: string, updates: Record<s
   }
 }
 
+/** Deletes one kept version of this site for good; false when there was none. */
+export async function deleteVersion(showroomId: string, versionId: string): Promise<boolean> {
+  const { rowCount } = await pool.query('DELETE FROM showroom_versions WHERE id = $1 AND showroom_id = $2', [versionId, showroomId]);
+  return Boolean(rowCount);
+}
+
 /** Sections as the builder accepts them today: retired types are gone, unreadable ones become an empty list. */
 function currentSections(sections: string | null): unknown[] {
   const cleaned = cleanSections(sections ?? '[]');

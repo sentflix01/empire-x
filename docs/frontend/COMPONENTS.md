@@ -252,6 +252,10 @@ with hex fields and "Use one colour"; the site's current colours always show as
 selected (a preset or the Custom swatch). Light colours stay readable: the site
 darkens them behind white text with `fillForWhiteText` (`lib/contrast.ts`).
 
+`WebsiteHistoryDialog.tsx` (flag `website_history`, Step 14) opens from Studio's More menu for a saved website: the kept
+versions, a view-only `BuilderPreview` of the chosen one, Restore and Delete. It never changes the live site: Restore hands
+the version to `ShowroomCreate`, read by `lib/websiteHistory.ts` as the live site is, as one Undo step.
+
 ### Studio: editing from the Live preview
 With the flag `studio_preview_editing` (DECISIONS 2026-12-17), `ShowroomCreate`
 passes `editing` to `BuilderPreview`, which wraps each section in

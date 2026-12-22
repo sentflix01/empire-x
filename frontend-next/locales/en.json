@@ -3010,6 +3010,28 @@
       "keep": "Keep",
       "clearDraft": "Clear draft"
     },
+    "history": {
+      "title": "Website history",
+      "intro": "The last 10 versions that an update replaced. Only you can see them.",
+      "loading": "Loading your earlier versions…",
+      "loadFailed": "We could not load your website history. Check your connection.",
+      "empty": "No earlier versions yet. Each time you update your live website, the version it replaces is kept here.",
+      "liveUntil": "Live until {{date}}",
+      "previewOf": "Preview of the version live until {{date}}",
+      "opening": "Opening this version…",
+      "openFailed": "We could not open this version. Check your connection.",
+      "gone": "This version is no longer kept.",
+      "restore": "Restore this version",
+      "restoreNote": "It opens in Studio for you to check. Your live website changes only when you press {{button}}.",
+      "restored": "The earlier version is open in Studio. Your live website has not changed. Undo brings back what you had.",
+      "back": "Back to Website history",
+      "delete": "Delete version",
+      "deleteOne": "Delete the version live until {{date}}",
+      "deleteTitle": "Delete this version?",
+      "deleteText": "The version live until {{date}} will be deleted for good. Your live website does not change.",
+      "deleted": "Version deleted.",
+      "deleteFailed": "Could not delete this version. Try again."
+    },
     "groups": {
       "top": "Top of the page",
       "topDesc": "First impression and the main button",
