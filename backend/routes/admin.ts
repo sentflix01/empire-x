@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import logger from '../lib/logger';
+import { queryStrings } from '../lib/queryStrings';
 import pool from '../db/pool';
 import { requireAuth, requireAdmin, invalidateUserCache } from '../middleware/auth';
 import * as apiError from '../lib/apiError';
@@ -66,7 +67,7 @@ router.get('/stats', async (_req: Request, res: Response) => {
 // ── Users ─────────────────────────────────────────────────────────────────────
 router.get('/users', async (req: Request, res: Response) => {
   try {
-    const { search, limit = '50', cursor } = req.query as Record<string, string>;
+    const { search, limit = '50', cursor } = queryStrings(req.query);
     const lim = Math.min(parseInt(limit) || 50, 200);
     const cursorTs = cursor ? new Date(cursor) : new Date();
     if (isNaN(cursorTs.getTime())) { res.status(400).json({ error: 'Invalid cursor value' }); return; }

@@ -29,6 +29,25 @@ export function originMatcher(origins: string[]): (origin: string) => boolean {
   return (origin) => exact.has(origin) || wildcards.some((rx) => rx.test(origin));
 }
 
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+
+/**
+ * Refuses a write that carries `cookieName` from another site, on every route.
+ * The Demo cookie is SameSite=None and is read before all routes, so without
+ * this a foreign page could write as the visitor's Demo account. Real accounts
+ * send a bearer token, which a foreign page doesn't have; their refresh cookie
+ * is guarded by requireTrustedOrigin below. The API's own pages (the dev
+ * payment sandbox) count as trusted. Runs after cookie-parser.
+ */
+export function refuseCrossSiteCookieWrites(cookieName: string, isTrusted: (origin: string) => boolean) {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    const origin = req.get('origin');
+    const hasCookie = Boolean((req.cookies as Record<string, string | undefined> | undefined)?.[cookieName]);
+    if (SAFE_METHODS.has(req.method) || !hasCookie || !origin || isTrusted(origin) || origin === `${req.protocol}://${req.get('host')}`) { next(); return; }
+    res.status(403).json({ error: 'Origin not allowed', code: 'ORIGIN_NOT_ALLOWED' });
+  };
+}
+
 /**
  * Refuses a browser request whose Origin isn't trusted. Requests without an
  * Origin header (same-origin navigations, server-to-server, mobile apps) pass.

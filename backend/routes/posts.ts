@@ -9,6 +9,7 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import logger from '../lib/logger';
+import { queryStrings } from '../lib/queryStrings';
 import pool from '../db/pool';
 import { requireAuth, optionalAuth } from '../middleware/auth';
 import { announcementLiveSql, guestPostSql, SIGN_IN_REQUIRED } from '../lib/siteVisibility';
@@ -63,7 +64,7 @@ async function guestMaySeePost(postId: string): Promise<boolean> {
 
 router.get('/', optionalAuth, cacheMiddleware('posts:list', 60, { varyByUser: true }), async (req: Request, res: Response) => {
   try {
-    const { sort='-created_at', limit='15', author_id, post_type, feed='false', cursor } = req.query as Record<string,string>;
+    const { sort='-created_at', limit='15', author_id, post_type, feed='false', cursor } = queryStrings(req.query);
     const lim = Math.min(parseInt(limit)||15, 50);
     // Announcements of sites that are no longer live are hidden; guests see
     // only announcements of public businesses (decision §7).

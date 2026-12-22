@@ -55,7 +55,7 @@ Which URL goes where (audit NB-016). The runtime and the migration runner need
 |---|---|---|---|
 | Render (live app) | `DATABASE_URL` in Render | **Transaction pooler**, port **6543**: `postgresql://postgres.REF:PASS@aws-0-REGION.pooler.supabase.com:6543/postgres?sslmode=require` | Many short connections, IPv4. `db/pool.ts` adds `pgbouncer=true` for pooler hosts. |
 | GitHub Actions (migrations, keep-alive, manual migrate) | `DATABASE_URL` GitHub secret | **Session pooler**, port **5432**: `postgresql://postgres.REF:PASS@aws-0-REGION.pooler.supabase.com:5432/postgres?sslmode=require` | `db/migrate-all.js` holds a session-level `pg_advisory_lock`, which a transaction pooler cannot keep. The direct host `db.REF.supabase.co` is IPv6-only and GitHub runners have no IPv6. |
-| Backup (`pg_dump`) | `BACKUP_DATABASE_URL` or `DATABASE_URL` | Any of the above | `scripts/backup-database.js` rewrites a pooler URL to the direct host itself. |
+| Backup (`pg_dump`) | `BACKUP_DATABASE_URL` or `DATABASE_URL` | Any of the above | `scripts/backup-database.js` switches a pooler URL to session mode (port 5432) itself. Not the direct host from Render: it is IPv6 only on the free plan. |
 
 | Variable | Value format | Required | Notes |
 |---|---|---|---|
@@ -66,7 +66,7 @@ Which URL goes where (audit NB-016). The runtime and the migration runner need
 | `DB_POOL_MAX` | `5` | No | Max connections per pool. Default 5. |
 | `DB_CONNECTION_TIMEOUT_MS` | `15000` | No | Default 15000. |
 | `BACKUP_DATABASE_URL` | pooler or direct URL | No | Database to dump, when different from `DATABASE_URL`. |
-| `BACKUP_FORCE_IPV4` | `true` | No | Forces IPv4 for `pg_dump` (Render free tier has no IPv6). |
+| `BACKUP_FORCE_IPV4` | `true` | No | Not needed: use a pooler URL, which is IPv4. It does not force IPv4 by itself. |
 
 ### Authentication and encryption
 

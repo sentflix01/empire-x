@@ -1,5 +1,19 @@
 # Project Brain Changelog
 
+## 2026-12-22 — Database backup address fixed; open work on GitHub audited
+
+- `backup-database.js` dumps through the Supabase session pooler (IPv4) instead of the direct host, which is IPv6
+  only on the free plan (`docs/operations/BACKUPS.md`). The live cause of the daily failure is still to be confirmed.
+- Open pull requests, unmerged branches and scheduled runs: `note/2026-12-22-git-audit/README.md`.
+
+## 2026-12-22 — GitHub code scanning alerts checked and fixed
+
+- All 55 open CodeQL alerts were reproduced and checked. 32 are fixed in code (all 4 Critical ones), 23 are false
+  positives or test code for the owner to dismiss: `note/2026-12-22-code-scanning/README.md` lists each one.
+- API lists sort only by known columns; other `sort` values mean newest first (`docs/backend/API.md`).
+- Writes that carry the Demo cookie are refused from other sites, and `es-toolkit` moved to 1.54.0
+  (GHSA-mc5p-3gj7-h877, which failed the blocking security audit).
+
 ## 2026-12-22 — Website history: the last 10 versions, with Restore and Delete
 
 - An Update of a published website keeps the version it replaces (`showroom_versions`, `migrate129.js`, flag

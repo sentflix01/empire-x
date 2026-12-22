@@ -119,7 +119,7 @@ export function cleanSections(value: unknown): { ok: true; sections: string } | 
 /** Lower-case URL-safe slug from any title; falls back to "site" for non-Latin titles. */
 export function slugBase(title: string): string {
   const base = title.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/g, '');
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-/, '').slice(0, 60).replace(/-$/, '');
   return base.length >= 3 ? base : `site${base ? `-${base}` : ''}`;
 }
 
