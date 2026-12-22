@@ -479,6 +479,17 @@ it answers the same status (`201`) with the order the first request made and the
 one order and one stock reservation exist. Reusing a key for a different product, quantity or
 kind of order answers `422`.
 
+### GET /api/orders/sales-summary
+Requires auth. The figures of Business Analytics, counted over **all** the signed-in seller's orders.
+**Query:** `business_id` (optional) narrows to one of the seller's businesses. An order without a
+`business_id` belongs to its product's business.
+**Response 200:** `generated_at`, `time_zone`, `total_orders`, `revenue` (`[{ currency, amount }]`: paid,
+processing, shipped, delivered and completed orders; currencies are never added together),
+`by_status`, `last_7_days` (Addis Ababa days, oldest first: `date`, `orders`, `saves`, `revenue`), `product_count`,
+`product_views`, `product_saves`, `paid_product_orders`, `products` (the 100 most viewed), `by_business`
+(products and views of every business) and `recent_orders` (10).
+**400:** malformed `business_id`. **404:** not a business of this account.
+
 ### PUT /api/orders/:id
 Update order status. Requires auth (buyer, seller, or admin).
 
@@ -629,6 +640,9 @@ address), payment accounts, and `receipt_uploads` (whether a receipt can be atta
 The buyer reports a payment, by link or signed in. Multipart fields: `payment_reference` (optional)
 and `receipt` (optional JPEG, PNG, WebP or PDF, up to 5 MB, stored in the private
 `RECEIPTS_SUPABASE_BUCKET`). Moves `awaiting_payment` to `payment_reported`.
+The seller gets an in-app notice, a push notification and an email with the closing time; reporting again only
+repeats the in-app notice. An unanswered report brings one reminder in the last 24 hours before
+`payment_expires_at`, and a push and email if the order closes. None of these confirms the payment.
 **409:** the order is no longer open. **503 `RECEIPTS_UNAVAILABLE`:** a receipt was sent but no
 private bucket is configured.
 

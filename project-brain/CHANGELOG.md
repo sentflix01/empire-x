@@ -1,5 +1,12 @@
 # Project Brain Changelog
 
+## 2026-12-22 — Payment report alerts and correct Business Analytics totals
+
+- Sellers get a push and an email when a buyer reports a payment, one reminder in the last day, and a message when such
+  an order closes (`lib/paymentReportAlerts.ts`, `migrate130.js`; DECISIONS 2026-12-22).
+- Business Analytics counts all orders on the server, per business and per currency (`GET /api/orders/sales-summary`;
+  DECISIONS 2026-12-22).
+
 ## 2026-12-22 — Website history: the last 10 versions, with Restore and Delete
 
 - An Update of a published website keeps the version it replaces (`showroom_versions`, `migrate129.js`, flag

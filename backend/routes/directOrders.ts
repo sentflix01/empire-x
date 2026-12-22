@@ -34,6 +34,7 @@ import { businessViewGate, rejectViewGate } from '../lib/siteVisibility';
 import { getPrimaryFrontendUrl } from '../lib/frontendUrl';
 import { sendCustomEmail } from '../utils/mailer';
 import { emitNotification } from '../socket';
+import { PAYMENT_REMINDER_HOURS, alertPaymentReported, alertReportedOrderClosed } from '../lib/paymentReportAlerts';
 import { reserveOrderInventory, releaseOrderInventory, InventoryUnavailableError } from '../services/orderInventory';
 import { validateFileBytes } from '../middleware/upload';
 import { resolvePartnerAttribution } from './profilePartnerships';
@@ -922,13 +923,20 @@ async function reportPayment(req: Request, res: Response, order: Record<string, 
     receiptKey = await uploadReceipt(String(order.id), req.file.buffer, req.file.mimetype);
   }
   const { rows } = await pool.query(
-    `UPDATE orders SET status='payment_reported', payment_reported_at=NOW(),
-            payment_reference=COALESCE($2, payment_reference), receipt_key=COALESCE($3, receipt_key), updated_at=NOW()
-      WHERE id=$1 AND status IN ('awaiting_payment','payment_reported') RETURNING ${PUBLIC_ORDER_COLUMNS}`,
-    [order.id, reference, receiptKey],
+    // `prev` tells a new report from an update to one; a report in the last day counts as the reminder, because its email gives the closing time.
+    `WITH prev AS (SELECT id, status FROM orders WHERE id=$1 AND status IN ('awaiting_payment','payment_reported') FOR UPDATE),
+     upd AS (UPDATE orders SET status='payment_reported', payment_reported_at=NOW(),
+            payment_reference=COALESCE($2, payment_reference), receipt_key=COALESCE($3, receipt_key), updated_at=NOW(),
+            payment_reminder_sent_at=CASE WHEN payment_expires_at <= NOW() + make_interval(hours => $4) THEN COALESCE(payment_reminder_sent_at, NOW()) ELSE payment_reminder_sent_at END
+      WHERE id IN (SELECT id FROM prev) RETURNING ${PUBLIC_ORDER_COLUMNS})
+     SELECT upd.*, prev.status AS prev_status FROM upd JOIN prev USING (id)`,
+    [order.id, reference, receiptKey, PAYMENT_REMINDER_HOURS],
   );
   if (!rows.length) { res.status(409).json({ error: 'Order changed; refresh and try again' }); return; }
-  res.json({ order: publicOrder(rows[0] as Record<string, unknown>) });
+  const { prev_status: before, ...reported } = rows[0] as Record<string, unknown>;
+  res.json({ order: publicOrder(reported) });
+  // Push and email once per report; a buyer adding a reference or receipt later only updates the app.
+  if (before === 'awaiting_payment') void alertPaymentReported(reported);
   void notifyUser(String(order.seller_id), `Payment reported: ${String(order.product_title)}`,
     `${String(order.buyer_name || 'The buyer')} says they paid${reference ? ` (ref ${reference})` : ''}. Check your account, then confirm the payment.`, '/orders');
 }
@@ -2475,6 +2483,8 @@ export async function expireStaleDirectOrders(): Promise<number> {
   if (!rows.length) return 0;
   await releaseOrderInventory(pool as never, rows.map((r) => String(r.id))).catch((err) => logger.error({ err }, 'release stock for expired orders failed'));
   for (const order of rows as Array<Record<string, unknown>>) {
+    const buyerSaidPaid = order.prev_status === 'payment_reported';
+    if (buyerSaidPaid) void alertReportedOrderClosed(order);
     if (order.product_type === 'appointment') {
       if (order.deposit_amount && new Date(String(order.starts_at)).getTime() > Date.now()) {
         // An unpaid deposit releases the time before the visit (Beauty audit F-004): tell both sides.
@@ -2531,8 +2541,8 @@ export async function expireStaleDirectOrders(): Promise<number> {
       continue;
     }
     void notifyUser(order.buyer_id as string | null, `Order expired: ${String(order.product_title)}`, 'The payment was not confirmed in time.', '/orders');
-    void notifyUser(String(order.seller_id), `Order expired: ${String(order.product_title)}`, order.unit_price === null ? 'The request got no price within 7 days.' : 'No payment was confirmed within 7 days.', '/orders');
-    void emailBuyer(order, `Order expired: ${String(order.product_title)}`, `<p>Your order for ${escapeHtml(order.product_title)} expired because the payment was not confirmed within ${PAYMENT_WINDOW_DAYS} days.</p>`);
+    void notifyUser(String(order.seller_id), `Order expired: ${String(order.product_title)}`, order.unit_price === null ? 'The request got no price within 7 days.' : buyerSaidPaid ? 'The buyer said they paid, but the payment was not confirmed in time. Check your account.' : 'No payment was confirmed within 7 days.', '/orders');
+    void emailBuyer(order, `Order expired: ${String(order.product_title)}`, `<p>Your order for ${escapeHtml(order.product_title)} expired because the payment was not confirmed within ${PAYMENT_WINDOW_DAYS} days.</p>${buyerSaidPaid ? '<p>You told us you paid. Please contact the seller with your payment reference. NodBusiness does not hold the money.</p>' : ''}`);
   }
   return rows.length;
 }
