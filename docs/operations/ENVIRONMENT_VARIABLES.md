@@ -1,6 +1,6 @@
 # Nodbusiness — Environment Variables Reference
 
-> **Last updated:** 2026-12-18 (`API_PROXY_SECRET` required in production; not yet set in Vercel); 2026-12-11
+> **Last updated:** 2026-12-22 (`ALLOW_OLDER_DEPLOY`); 2026-12-18 (`API_PROXY_SECRET` required in production; not yet set in Vercel); 2026-12-11
 > **The single reference** for every environment variable the backend, the
 > frontend and the scripts read, and every GitHub Actions secret the
 > workflows use (audit NB-159). Other pages link here instead of copying it.
@@ -316,6 +316,11 @@ purpose (allow-list in `scripts/check-env-reference.cjs`): `RENDER_GIT_COMMIT`
 Set at GitHub → `sentflix01/empire-x` → Settings → Secrets and variables →
 Actions. Workflows that are missing optional secrets skip that step with a
 warning.
+
+One **variable** (same page, Variables tab), normally absent:
+`ALLOW_OLDER_DEPLOY`, the full SHA of an older commit that `deploy.yml` may
+publish over a newer frontend. Delete it after use
+([DEPLOYMENT.md § 5b](DEPLOYMENT.md#5b-frontend--vercel-instant-rollback)).
 
 | Secret | Value | Used by | Notes |
 |---|---|---|---|

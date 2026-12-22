@@ -3664,3 +3664,23 @@ items in the open list until confirmed.
   change only.
 - **How to reverse:** point `PROMO.guide` at `v2` again; the v2 renders and stills are unchanged.
 
+### 2026-12-22 — Deploy guard: an old deploy run cannot replace a newer live version
+
+- **Status:** Accepted (owner, 22 Dec 2026: "Add the deploy guard"). The override and the "cannot tell" rule below are
+  **Proposed (owner to confirm)**.
+- **Decision owner:** Project owner
+- **Context:** On 22 Dec at 13:57 UTC a deploy run from the night before was re-run. GitHub re-runs use the commit of
+  the original run, so an older frontend replaced the live one from 14:00 to 14:43 UTC, with no warning.
+- **Decision:** the first step of both deploy jobs asks Vercel and the backend which commit is live, and stops when it
+  is newer than the one to publish (`.github/scripts/deploy-guard.mjs`). Free: about 10 seconds per job.
+- **Proposed — cannot tell what is live:** the first attempt of a run still deploys, so a broken site can get its fix; a
+  re-run deploys only main's newest commit.
+- **Proposed — going back on purpose:** the repository variable `ALLOW_OLDER_DEPLOY` must hold the full SHA of the one
+  older commit, frontend only. Render and Vercel rollbacks are not affected by the guard.
+- **Options rejected:** checking in the `gate` job ("Re-run failed jobs" skips it); comparing with main's newest commit
+  only (refuses a good deploy while a newer merge is still in CI, and would not notice what is really live); reading
+  earlier workflow runs (does not see manual deploys or rollbacks); a yes/no override (would stay open if forgotten).
+- **Limit:** runs created before this change use the old workflow file and are not guarded; GitHub allows re-runs for
+  30 days.
+- **How to reverse:** remove the two guard steps from `deploy.yml`, then the script and its test.
+- **Sources:** GitHub docs, "Re-running workflows and jobs"; Vercel REST API, "Get a deployment by ID or URL".

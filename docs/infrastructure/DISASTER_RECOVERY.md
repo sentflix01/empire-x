@@ -1,6 +1,6 @@
 # Nodbusiness — Disaster Recovery
 
-> **Last updated:** 2026-12-09
+> **Last updated:** 2026-12-22
 > **Status:** Current procedures for the live stack; RPO depends on the backup settings below.
 > **RTO target:** < 30 minutes for full recovery
 > **RPO target:** < 24 hours for the database — **only if** the daily backup is durable.
@@ -78,7 +78,9 @@ All data lives in **external managed services** — not on the Render server. Th
 
 3. If all deployments broken:
    → Merge a fix or revert PR (expedited review); deploy.yml deploys it,
-     or re-run the last good "Nodbusiness Deploy" run in GitHub Actions
+     or re-run the last good "Nodbusiness Deploy" run in GitHub Actions: the deploy
+     guard refuses an older commit until ALLOW_OLDER_DEPLOY names it
+     (../operations/DEPLOYMENT.md § 5b)
    → Never push to main directly (an empty or docs-only commit does not even start CI)
    → Takes ~8 minutes
 ```
@@ -279,7 +281,7 @@ Step 5 (2 min): Verify Supabase Storage
 
 Step 6 (5 min): Redeploy frontend
    → Vercel → Deployments → current production → Redeploy,
-     or re-run the "Nodbusiness Deploy" workflow (never push to main to force it)
+     or re-run the newest "Nodbusiness Deploy" run (never push to main to force it)
 
 Step 7 (2 min): Update Google OAuth if URL changed
    → Add new Render URL to redirect URIs

@@ -4,6 +4,8 @@
 
 - `frontend-next/vercel.json` turns off Vercel's Git deployments for `main`. `deploy.yml` stays the only way to
   production (DECISIONS 2026-12-22, "One production deploy per merge").
+- Deploy guard: `deploy.yml` stops when a newer version is already live, so re-running an old deploy can no longer
+  put old code back (DECISIONS 2026-12-22, "Deploy guard").
 
 ## 2026-12-15 — Sample photos from Flickr through Openverse
 
