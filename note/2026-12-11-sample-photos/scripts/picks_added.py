@@ -2,6 +2,24 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Car Wash" / "Full wash (inside and out)" was "rbXzG9aAxVA", a frosty surface that is hard to recognise: now a soapy hand washing a car wheel (batch 86).
+  "Car Wash": {"Full wash (inside and out)": "id:psvYMFeJfD4"},
+  # "Auto Body Repair" / "Dent and scratch repair" was "u-kbmiJ8z6g", very dark: now a dented and scratched car body (batch 86).
+  "Auto Body Repair": {"Dent and scratch repair": "id:1TSxivXLy-M"},
+  # "Pool Construction" / "Pumps and filters" was "vy_cVJCAVG0", pool water with no equipment: now two blue water pumps with pipes (batch 86).
+  "Pool Construction": {"Pumps and filters": "id:2Z7K3Oxig98"},
+  # "Nursing School" / "Caregiver course" was "2tUjMJyZkPU", a dark mask and stethoscope: now a caregiver's hands over an older person's hands (batch 86).
+  "Nursing School": {"Caregiver course": "id:9MTqeBaAOlU"},
+  # "Home Healthcare" / "Wound dressing at home" was "nGfxoclUgSI", a bag of supplies: now gloved hands dressing a leg (batch 86).
+  "Home Healthcare": {"Wound dressing at home": "id:5TFzrNgl9bA"},
+  # "Hospitality Training" / "Food and beverage service" was "7n367ZUiHL0", a table flower arrangement: now a waiter carrying a tray of drinks (batch 86).
+  "Hospitality Training": {"Food and beverage service": "id:hEC6zxdFF0M"},
+  # "Furniture & Decor" / "Made-to-measure furniture" was "z9B8TW7ZNx0", clothes hanging in a wardrobe: now a carpenter measuring wood (batch 86).
+  "Furniture & Decor": {"Made-to-measure furniture": "id:p5JcD-_13ek"},
+  # "Vegetable Farm" / "Green peppers" was "4mTU1ZQMVzQ", many kinds of vegetables: now a pile of green peppers (batch 86).
+  "Vegetable Farm": {"Green peppers": "id:GyTaoOAgQVc"},
+  # "Farm Producer" / "Tomatoes" was "l18dknbaQ9w", a whole street market: now a crate of ripe red tomatoes (batch 86).
+  "Farm Producer": {"Tomatoes": "id:LWm1LmUTb5I"},
   # "Airport Shuttle" / "Hotel to airport" was "bRuXAqt84ag", a dark hotel luggage trolley: now suitcases loaded in the back of a van (batch 85).
   "Airport Shuttle": {"Hotel to airport": "id:OIXq_nybBK0"},
   # "Fire Safety" / "Fire alarm installation" was "9eHynv5JG9o", a fire extinguisher: now a red fire alarm call point on a wall (batch 85).
@@ -9,7 +27,8 @@ A = {
   # "Motorcycle Parts" / "Fitting" was "IoY6GEyBJh8", a dark, unclear photo: now hands fitting a part to a motorcycle engine (batch 85).
   "Motorcycle Parts": {"Fitting": "id:NIV7xNUGMbM"},
   # "Metal Fabrication" / "Window grills and railings" was "YF1PiQsapoQ", closed shop shutters: now an ornate iron grill over a window (batch 85).
-  "Metal Fabrication": {"Window grills and railings": "id:MXrFkRqT0bc"},
+  # "Metal Fabrication" / "Gates and doors" was "aFD83x0DRjI", a black and white padlocked gate: now a purple metal gate (batch 86).
+  "Metal Fabrication": {"Window grills and railings": "id:MXrFkRqT0bc", "Gates and doors": "id:blnh86bY3b0"},
   # "License Assistance" / "Licence renewal help" was "dww9tgI7x4Y", envelopes and a wax stamp: now hands writing on a form (batch 84).
   "License Assistance": {"Licence renewal help": "id:oCDvUGPSy94"},
   # "Business Registration" / "Licence renewal" was "JYVLuyGyxlQ", a craft table: now hands filling in an official form (batch 84).
@@ -29,7 +48,8 @@ A = {
   # "Solar Energy" / "Solar water heater" was "omfN1pW-n2Y", ordinary solar panels: now a rooftop solar water heater with its tank (batch 83).
   "Solar Energy": {"Solar water heater": "id:XQ6CeVnlCH4"},
   # "Paint Shop" / "Painting service" was "_rEP16HvSxI", a hand on a cloth book: now a hand rolling paint onto a wall (batch 83).
-  "Paint Shop": {"Painting service": "id:rMVjOX8nm2U"},
+  # "Paint Shop" / "Exterior paint" was "wgaV2vE5kp8", a dark paint tin: now a house with bright blue walls (batch 86).
+  "Paint Shop": {"Painting service": "id:rMVjOX8nm2U", "Exterior paint": "id:JSew6RPL72k"},
   # "Lash Extensions" / "Lash removal" was a photo credited to the studio account "Bermix Studio": now a lash technician working along a client's lash line with a micro-brush, an under-eye pad in place (batch 74).
   "Lash Extensions": {"Lash removal": "id:mH9EVnrSAnE"},
   # "Travel Agency" / "Visa document help" was a photo shared with the Immigration hero and the Visa Service item: now miniature travellers with luggage carts on a passport page full of visa stamps (batch 66).
@@ -124,7 +144,8 @@ A = {
   # "Chiropractic" / "Follow-up session" was a photo credited to the studio account "Sincerely Media": now a practitioner adjusting a patient's shoulder on a treatment table (batch 67).
   "Chiropractic": {"Follow-up session": "id:uLWW09LLG04", "First visit": "id:Cyw1t03KMGk"},
   # "Environmental" / "Waste plan" was the same photo as Waste Management's hero: now separate waste bins beside a building (batch 33).
-  "Environmental": {"Waste plan": "id:yNo7pGe6VNA"},
+  # "Environmental" / "Environmental impact assessment" was "P4TdO7ebTCA", bins cut off at the bottom of the picture: now a field worker checking a sample cage by the water (batch 86).
+  "Environmental": {"Waste plan": "id:yNo7pGe6VNA", "Environmental impact assessment": "id:HYvX5EDVf_0"},
   # "Architecture Firm" / "Interior design" was the same photo as Real Estate Agency's hero: now a finished living room with fireplace and shelves (batch 33).
   "Architecture Firm": {"Interior design": "id:TPzXRLb64XM"},
   # "Flooring Install" / "Wooden and vinyl floors" was the same photo as Glass & Aluminum's hero: now a fan of wood and vinyl floor samples (batch 33).
@@ -201,7 +222,8 @@ A = {
   "Dermatology": {"Skin consultation": "id:0_I5KGJCu3Y", "Mole check": "id:PNdOpC-6q-I"},
   "Desert Camp": {"Camp bed": "id:QES7r23uXx4"},
   "Eco-Lodge": {"Family tukul": "id:AGG0yz1YGgk"},
-  "Electronics & Appliances": {"43\" LED TV": "id:UZfddycAnDE", "Blender 1.5 L": "id:909LGLSl5Yw", "Delivery and installation": "id:eqGB4f-WHWA", "Repair": "id:Q7kCGr3_11A", "Smartphone 128 GB": "id:J82GxqnwKSs"},
+  # "Electronics & Appliances" / "Blender 1.5 L" was "909LGLSl5Yw", a bowl of salad: now a blender jug full of fruit and greens (batch 86).
+  "Electronics & Appliances": {"43\" LED TV": "id:UZfddycAnDE", "Blender 1.5 L": "id:LbJ_jSAepKM", "Delivery and installation": "id:eqGB4f-WHWA", "Repair": "id:Q7kCGr3_11A", "Smartphone 128 GB": "id:J82GxqnwKSs"},
   # "Engineering" / "Building assessment" was a photo credited to the company account "GN Group": now two cracks running down a white rendered wall (batch 63).
   "Engineering": {"Site supervision": "id:MThcHX1xBAs", "Building assessment": "id:Ul2yzvjfSoI"},
   "Entrepreneurship": {"Mentoring session": "id:5QgIuuBxKwM"},
@@ -221,7 +243,8 @@ A = {
   # "Food Delivery" / "Lunch box" was the same photo as Nutrition Coaching's hero: now a steel lunch box with rice, chicken and fruit (batch 31).
   "Food Delivery": {"Bottled water": "id:N-MqWXXZvNY", "Fasting lunch box": "id:sosOqjx31Go", "Lunch box": "id:FttWZx9-wCk"},
   "Food Truck": {"Soft drink": "id:ujenujDrMjc", "Veggie wrap": "id:7O9lUwmU5mA"},
-  "Fruit Orchard": {"Mangoes": "id:Dyc95dKuGp4"},
+  # "Fruit Orchard" / "Avocados" was "USSIwYZL4DE", mixed fruit: now ripe avocados, one cut open (batch 86).
+  "Fruit Orchard": {"Mangoes": "id:Dyc95dKuGp4", "Avocados": "id:cueV_oTVsic"},
   "Funeral Services": {"Mourning tent and chairs": "id:RKYvBvSlevE"},
   # "Gas Station" / "Engine oil 4 L" was the same photo as Auto Parts & Garage's "Engine oil 5W-30, 4 L": now an oil dipstick wiped with a cloth over an engine (batch 48).
   "Gas Station": {"Tyre air and repair": "id:iqTlJhC2pys", "Shop": "id:cghqmLvDvvQ", "Engine oil 4 L": "id:wqvimijWut0"},
@@ -261,7 +284,8 @@ A = {
   "Occupational Therapy": {"Home or school visit": "id:Cl2DhalcsO0", "Therapy session": "id:XXO80UT3yfc", "Assessment": "id:BxIeWbR8oLE"},
   # "Oil Distributor" / "Cooking oil (5 L)" was "XV1CK2z5VYg", a red liquid: now cooking oil poured from a large bottle into a pan (batch 84).
   "Oil Distributor": {"Cooking oil (20 L)": "id:Ow9n0Nlv7EM", "Cooking oil (5 L)": "id:q7A80rzvIOQ"},
-  "Oilseed Farming": {"Sesame for local buyers": "id:HlDtashlk_k"},
+  # "Oilseed Farming" / "Sesame for local buyers" was "HlDtashlk_k", dark and unclear: now sesame seeds in close-up (batch 86).
+  "Oilseed Farming": {"Sesame for local buyers": "id:CLpOc3hwQfE"},
   # "Oncology Center" / "Follow-up visit" was the same photo as four other clinics' "Follow-up visit": now a patient's hand with an IV line (batch 37).
   "Oncology Center": {"Follow-up visit": "id:UF-wfL1A2x8"},
   # "Organic Certification" / "Farm inspection" was the same photo as Farm Software's hero: now a man checking a wheat field, seen from behind (batch 33).
@@ -309,7 +333,8 @@ A = {
   # "Speech Therapy" / "Therapy session" was the same photo as Educational Toys's hero: now wooden alphabet letters (batch 35).
   # "Speech Therapy" / "Speech assessment" was a blank notebook on a desk ("WDg7DlQmfhg"): now a hand filling in a form on a clipboard in a bright room (batch 80).
   "Speech Therapy": {"Parent guidance session": "id:EwmBLsCDIgo", "Therapy session": "id:azA1hLbjBBo", "Speech assessment": "id:_9Cdw2Q6ZiI"},
-  "Spice Farm": {"Korarima (Ethiopian cardamom)": "id:TRj2G4-yBy4"},
+  # "Spice Farm" / "Turmeric" was "FNGJ69dNpck", blurry and unclear: now turmeric powder on a spoon beside whole turmeric (batch 86).
+  "Spice Farm": {"Korarima (Ethiopian cardamom)": "id:TRj2G4-yBy4", "Turmeric": "id:IG0aSfHhXxQ"},
   "Spice Shop": {"Mitmita (250 g)": "id:Nzxqc-Vb6zw", "Shiro powder (1 kg)": "id:3o3pZBSn-IU"},
   # Sports Academy "Taekwondo" moved to a Flickr photo in batch 16 (picks_commons.py); record kept in added_photos.json.
   # "Sports Academy": {"Taekwondo": "id:HN_4K2diUWs"},
