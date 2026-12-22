@@ -69,8 +69,18 @@ async function openEditor(page: Page, site: Site) {
 
 async function axeFindings(page: Page, target: string) {
   // The window fades in: measured halfway, all its text is pale. Endless animations (a spinner) don't count.
-  await expect.poll(() => page.evaluate((ctx) => document.querySelector(ctx)!.getAnimations({ subtree: true })
-    .filter((x) => x.playState === 'running' && x.effect?.getComputedTiming().endTime !== Infinity).length, target)).toBe(0);
+  // Safari's engine can report no running animation while the window is still pale, so one quiet look is not
+  // enough: it must be fully visible and still for longer than its 200 ms fade.
+  await page.waitForFunction((ctx) => {
+    const el = document.querySelector(ctx);
+    const moving = !el || getComputedStyle(el).opacity !== '1' || el.getAnimations({ subtree: true })
+      .some((x) => x.playState === 'running' && x.effect?.getComputedTiming().endTime !== Infinity);
+    const w = window as unknown as { stillSince?: number };
+    if (moving) { w.stillSince = undefined; return false; }
+    w.stillSince ??= performance.now();
+    return performance.now() - w.stillSince > 400;
+  }, target, { polling: 'raf', timeout: 10_000 });
+  await page.evaluate(() => { delete (window as unknown as { stillSince?: number }).stillSince; });
   await page.addScriptTag({ path: AXE });
   return page.evaluate(async (ctx) => {
     const axe = (window as unknown as { axe: { run(c: unknown, o: unknown): Promise<{ violations: Array<{ id: string; nodes: Array<{ target: string[] }> }> }> } }).axe;
