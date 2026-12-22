@@ -104,6 +104,13 @@ describe('LandingContent', () => {
     expect(small).toHaveClass('max-lg:[@media(min-height:600px)]:hidden');
   });
 
+  it('offers the feature clips in a More features section, without loading any', () => {
+    render(<LandingContent templateCount={20} />);
+    const more = screen.getByRole('region', { name: 'More features' });
+    expect(within(more).getByRole('button', { name: /Selling tools/ })).toHaveTextContent('1 min');
+    expect(screen.queryByTestId('promo-guide-video')).toBeNull();
+  });
+
   it('states only numbers it is given, not invented statistics', () => {
     const { container } = render(<LandingContent templateCount={17} />);
     expect(container).toHaveTextContent('17 ready templates');

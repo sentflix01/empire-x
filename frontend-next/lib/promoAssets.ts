@@ -100,6 +100,19 @@ export const PROMO = {
     captions: '/promo/customer-v2.en.vtt',
     captionsAm: '/promo/customer-v2.am.vtt',
   },
+  /**
+   * Feature clip (22 Dec 2026), about 1 min, 9:16, English titles and
+   * subtitles (Amharic track too): "Selling tools". Add products by barcode,
+   * a low-stock alert, a coupon used at checkout, the week's numbers. Real
+   * app screens (capture-selling.mjs); loads only when opened. Shown in the
+   * landing page's "More features" row.
+   */
+  selling: {
+    small: rendition('selling', 480, 854, 'v1'),
+    large: rendition('selling', 720, 1280, 'v1'),
+    captions: '/promo/selling-v1.en.vtt',
+    captionsAm: '/promo/selling-v1.am.vtt',
+  },
 } as const satisfies Record<string, PromoClip>;
 
 /**
