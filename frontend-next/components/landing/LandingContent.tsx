@@ -131,7 +131,7 @@ const SWIPE = 40;
 function VideoSlider({ tr, desktop = false }: { tr: (key: string, fallback: string) => string; desktop?: boolean }) {
   const { t } = useTranslation();
   const [index, setIndex] = useState(0);
-  const startX = useRef<number | null>(null);
+  const start = useRef<{ x: number; y: number } | null>(null);
   const last = SLIDES.length - 1;
   const go = (step: number) => setIndex((n) => Math.min(last, Math.max(0, n + step)));
   const slide = SLIDES[index];
@@ -144,8 +144,11 @@ function VideoSlider({ tr, desktop = false }: { tr: (key: string, fallback: stri
       <button
         type="button"
         data-testid={`${id}-${step < 0 ? 'prev' : 'next'}`}
+        // aria-disabled, not disabled: a disabled button drops keyboard focus when the last (or
+        // first) video is reached; this one keeps focus, is announced as unavailable, and `go`
+        // clamps, so pressing it does nothing.
         onClick={() => go(step)}
-        disabled={off}
+        aria-disabled={off}
         aria-label={step < 0 ? tr('prevVideo', 'Previous video') : tr('nextVideo', 'Next video')}
         className={`z-10 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full ring-1 transition ${desktop ? '' : `absolute top-1/2 -translate-y-1/2 ${step < 0 ? 'left-0' : 'right-0'}`} ${off ? 'cursor-default bg-white/5 text-white/25 ring-white/10' : 'bg-white text-primary shadow-lg shadow-black/30 ring-white motion-safe:hover:scale-105'} ${FOCUS_ON_DARK}`}
       >
@@ -180,12 +183,15 @@ function VideoSlider({ tr, desktop = false }: { tr: (key: string, fallback: stri
           aria-label={String(t('landing.videoOf', { n: index + 1, total: SLIDES.length, defaultValue: 'Video {{n}} of {{total}}' }))}
           aria-live="polite"
           className={`${desktop ? 'w-[calc(min(60svh,560px)*9/16+1.2rem)]' : 'mx-auto w-[min(66vw,18rem)]'} rounded-[2.5rem] bg-inverse p-[0.6rem] shadow-[0_30px_80px_-10px_rgba(0,0,0,0.55)] ring-1 ring-white/20`}
-          onTouchStart={(e) => { startX.current = e.touches[0].clientX; }}
+          onTouchStart={(e) => { start.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
           onTouchEnd={(e) => {
-            if (startX.current === null) return;
-            const dx = e.changedTouches[0].clientX - startX.current;
-            startX.current = null;
-            if (Math.abs(dx) > SWIPE) go(dx < 0 ? 1 : -1);
+            if (start.current === null) return;
+            const dx = e.changedTouches[0].clientX - start.current.x;
+            const dy = e.changedTouches[0].clientY - start.current.y;
+            start.current = null;
+            // A swipe moves more sideways than up or down, so a page scroll that starts on the
+            // phone (even a slightly diagonal one) never changes the video.
+            if (Math.abs(dx) > SWIPE && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1);
           }}
         >
           <div className="relative">
