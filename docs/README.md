@@ -158,7 +158,7 @@ Before implementing a major feature, answer these:
 | Know why Nodbusiness exists | `product/NORTH_STAR.md` |
 | Know what to build next | `product/ROADMAP.md` |
 | Write a feature spec | `product/PRD.md` |
-| Deploy to production | `operations/DEPLOYMENT.md` |
+| Deploy to production | `operations/DEPLOYMENT.md` (one-time steps for audit batches 2–33: `operations/DEPLOY_2026-12-22.md`) |
 | See current live state | `infrastructure/CURRENT_STATE.md` |
 | See all cloud providers | `infrastructure/CLOUD_PROVIDERS.md` |
 | See all env variables | `operations/ENVIRONMENT_VARIABLES.md` |

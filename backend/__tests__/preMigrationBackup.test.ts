@@ -86,6 +86,29 @@ maybe('stops the deploy when the backup fails, unless the override is set', asyn
   expect(allowed.out).toContain('WITHOUT a fresh backup');
 });
 
+maybe('falls back to the daily backup job on a backend too old to know this one', async () => {
+  const unknown = { code: 404, body: { error: 'Unknown job' } };
+  const made = await backend([unknown, { code: 200, body: { result: { ok: true } } }]);
+  const ok = await run(workdir(12), { JOBS_SECRET: SECRET, BACKEND_URL: made.url });
+  made.close();
+  expect(ok.status).toBe(0);
+  expect(made.calls.map((c) => c.url)).toEqual(['/health', '/api/internal/jobs/pre-migration-backup', '/api/internal/jobs/database-backup']);
+
+  const recent = await backend([unknown, { code: 200, body: { result: { skipped: 'recent', lastSuccessHoursAgo: 9.5 } } }]);
+  const old = await run(workdir(12), { JOBS_SECRET: SECRET, BACKEND_URL: recent.url });
+  recent.close();
+  expect(old.status).toBe(0);
+  expect(old.out).toContain('9.5 hours old');
+
+  // A failing backup still stops the deploy, and so does a 404 for another reason (JOBS_SECRET not set there).
+  for (const answers of [[unknown, { code: 500, body: { status: 'failed' } }], [{ code: 404, body: { error: 'Not found' } }]]) {
+    const bad = await backend(answers);
+    const res = await run(workdir(12), { JOBS_SECRET: SECRET, BACKEND_URL: bad.url });
+    bad.close();
+    expect(res.status).toBe(1);
+  }
+});
+
 maybe('stops when backups are turned off on the backend', async () => {
   const be = await backend([{ code: 200, body: { status: 'done', result: { skipped: 'disabled' } } }]);
   const res = await run(workdir(1), { JOBS_SECRET: SECRET, BACKEND_URL: be.url });

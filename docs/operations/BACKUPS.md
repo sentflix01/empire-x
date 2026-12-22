@@ -67,6 +67,9 @@ nothing. A failure stops the deploy. In an emergency the owner can set the repos
 `ALLOW_MIGRATE_WITHOUT_BACKUP=true` (GitHub → Settings → Secrets and variables → Actions → Variables); the step then
 warns instead of failing. Remove the variable afterwards.
 
+The backend that answers is the one from the previous deploy. If it is too old to know `pre-migration-backup`, the script
+asks for `database-backup` instead, which also accepts a backup under 23 hours old (with a warning).
+
 ## Database Connection for Backups
 
 `pg_dump` cannot use the Supabase transaction pooler (port 6543). It requires a **direct connection** (port 5432). The backup script automatically converts pooler URLs to direct connections.
