@@ -150,25 +150,29 @@ test.describe('Section A — Google Sign-In UI', () => {
   test('A8: OAuth popup uses the configured client ID and same-origin callback', async ({ page }) => {
     await skipWithoutGoogleClient(page);
     await page.addInitScript(() => {
-      // Capture the constructed URL without sending a test browser to Google.
-      window.open = ((url?: string | URL) => {
-        sessionStorage.setItem('e2e-google-oauth-url', String(url ?? ''));
-        return {} as Window;
-      }) as typeof window.open;
+      // Capture where the popup goes without sending a test browser to Google. It opens
+      // blank on the click and gets its address once the server's nonce arrives (NB-330).
+      window.open = (() => ({
+        set location(url: string) { sessionStorage.setItem('e2e-google-oauth-url', String(url)); },
+        close() {},
+      })) as unknown as typeof window.open;
     });
+    await page.route('**/api/auth/google/nonce', (route) => route.fulfill({ json: { nonce: 'e2e-server-nonce' } }));
     await page.goto('/login?mode=real', { waitUntil: 'domcontentloaded' });
     const googleButton = page.getByRole('button', { name: /sign in with google/i });
     await expect(googleButton).toBeVisible();
     await googleButton.click();
 
-    const requestUrl = await page.evaluate(() => sessionStorage.getItem('e2e-google-oauth-url'));
-    expect(requestUrl).toBeTruthy();
+    const oauthUrl = () => page.evaluate(() => sessionStorage.getItem('e2e-google-oauth-url'));
+    await expect.poll(oauthUrl).toBeTruthy();
+    const requestUrl = await oauthUrl();
     const authorization = new URL(requestUrl!);
     expect(authorization.origin).toBe('https://accounts.google.com');
     expect(authorization.pathname).toBe('/o/oauth2/v2/auth');
     expect(authorization.searchParams.get('client_id')).toMatch(/^\d+-[A-Za-z0-9_-]+\.apps\.googleusercontent\.com$/);
     expect(authorization.searchParams.get('redirect_uri')).toBe(`${new URL(page.url()).origin}/auth/google/callback`);
     expect(authorization.searchParams.get('response_type')).toBe('id_token');
+    expect(authorization.searchParams.get('nonce')).toBe('e2e-server-nonce');
   });
 
 });

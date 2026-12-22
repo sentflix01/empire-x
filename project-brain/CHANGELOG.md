@@ -18,6 +18,8 @@ deployed commit (`GET /health` → `commit`). Older deploys: `docs/operations/CH
   Admins see these under "Server settings" on the Admin and DevOps pages.
 - Fixed: the first deploy with new migrations would have stopped, because it asked the older live backend for a backup job
   it does not have. It now falls back to the daily backup job. Steps: `docs/operations/DEPLOY_2026-12-22.md`.
+- The deployed backend image has Alpine's security updates and no npm, whose bundled libraries had known vulnerabilities.
+- Fixed: on phones under 380 px wide, a wider fallback font pushed "Watch how it works" off the landing screen.
 - Owner steps written down: bucket lock and a read-only key for backups (NB-346), regions (NB-348), a second person on
   alerts (NB-350).
 

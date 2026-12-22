@@ -1,6 +1,6 @@
 # Nodbusiness — CI/CD Pipeline
 
-> **Last updated:** 2026-12-22 (date-only changes are refused); 2026-12-21
+> **Last updated:** 2026-12-22 (deployed image without npm); 2026-12-22 (date-only changes are refused); 2026-12-21
 > **Status:** Current — describes the workflows in `.github/workflows/`.
 > **Platform:** GitHub Actions
 > **Stack:** Render (backend) + Vercel (frontend) + Supabase
@@ -249,7 +249,7 @@ repositories, and Syft and Grype are open source. Kept out of `ci.yml`, so a new
 advisory in the base image does not block a production deploy by surprise.
 
 - **codeql** — CodeQL "advanced setup", `security-extended` queries, for `javascript-typescript` and `actions` (the workflows themselves). Results go to Security → Code scanning. Leave CodeQL "default setup" off in Settings → Code security, or its uploads clash with this workflow.
-- **backend-image** — builds the backend image from `backend/Dockerfile` (local only, nothing is pushed), writes CycloneDX SBOMs of the image and of the frontend dependencies with `anchore/sbom-action` (Syft), kept 30 days as run artifacts, and scans the image SBOM with `anchore/scan-action` (Grype). It fails on a high or critical vulnerability that has a fix; every finding goes to code scanning as SARIF.
+- **backend-image** — builds the backend image from `backend/Dockerfile` (local only, nothing is pushed), writes CycloneDX SBOMs of the image and of the frontend dependencies with `anchore/sbom-action` (Syft), kept 30 days as run artifacts, and scans the image SBOM with `anchore/scan-action` (Grype). It fails on a high or critical vulnerability that has a fix; every finding goes to code scanning as SARIF. The deployed image is the Dockerfile's last stage: it has Alpine's security updates and no npm; `docker-compose.yml` stops at the `runner` stage, which keeps npm. The CodeQL jobs fail while CodeQL "default setup" is on in Settings → Advanced Security: keep it off.
 
 To make these checks required on `main`, the owner adds them under Settings → Branches once they have run green.
 

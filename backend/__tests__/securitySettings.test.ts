@@ -10,10 +10,10 @@ const good = { JWT_SECRET: 'x'.repeat(40), MFA_ENCRYPTION_KEY: 'y'.repeat(40), C
 it('names test payment keys, a missing MFA key and a short secret', () => {
   expect(securityWarnings(good)).toEqual([]);
   expect(securitySettings(good).payments).toBe('live keys');
-  const bad = { JWT_SECRET: 'short-value', CHAPA_SECRET_KEY: 'CHASECK_TEST-secretpart', STRIPE_SECRET_KEY: 'sk_test_secretpart' };
+  const bad = { JWT_SECRET: 'short-value', CHAPA_SECRET_KEY: 'CHASECK_TEST-secretpart', STRIPE_SECRET_KEY: 'sk_test_secret-part' };
   expect(securityWarnings(bad)).toHaveLength(3);
   expect(securitySettings(bad)).toEqual({ mfa_key: 'not set (uses JWT_SECRET)', jwt_secret: 'too short', payments: 'test keys: Chapa, Stripe' });
-  expect(JSON.stringify([securityWarnings(bad), securitySettings(bad)])).not.toMatch(/secretpart|short-value/);
+  expect(JSON.stringify([securityWarnings(bad), securitySettings(bad)])).not.toMatch(/secret-?part|short-value/);
 });
 
 it('gives each kind of token its own key', () => {
