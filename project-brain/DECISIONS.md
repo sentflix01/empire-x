@@ -3656,7 +3656,9 @@ items in the open list until confirmed.
 
 ### 2026-12-22 — AI assistant provider: options for when Gemini's free tier is not enough
 
-- **Status:** Proposed (owner to choose). Nothing is changed in code or settings.
+- **Status:** Accepted (owner, 22 Dec 2026: chose "Claude Haiku on Console", option 1). This is a paid exception to
+  "Free first", chosen by the owner. The account, the credit, the spend limit and the key are the owner's to set up
+  (steps below); until then production keeps its current provider.
 - **Decision owner:** Project owner
 - **Context:** The owner (22 Dec 2026): "Gemini free is not enough", and asked for the cheapest way. The owner's
   Claude Max plan and its claude.ai "Usage credits" pay only for the owner's own use of Claude and Claude Code; they
@@ -3677,6 +3679,10 @@ items in the open list until confirmed.
 - **Before going live with option 1:** check what Anthropic answers when the monthly spend limit is reached, and that
   `lib/ai.ts` hands over to Gemini for it. A bad or missing key deliberately does not hand over today. If the limit
   answer is not handed over, add that case with a test.
+  - *Done 22 Dec 2026:* a spend limit is a 429 `rate_limit_error` with `error_code: enforced_spend_limit_reached`,
+    which already handed over; used-up credit is a 402 `billing_error`, which now hands over too
+    (`FALLBACK_STATUSES` in `backend/lib/ai.ts`, two new cases in `aiProviderFallback.test.ts`). Each handover is
+    still reported to Sentry, so an empty balance is noticed.
 - **Free first:** options 1 and 2 cost money, so per the owner's rule (2026-12-09) this needs the owner's explicit
   choice, and the owner makes the account and the key; the key goes into Render's settings, never into Git or chat.
 - **How to reverse:** set `AI_PROVIDER=gemini` again (or remove the key).

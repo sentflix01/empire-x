@@ -386,7 +386,11 @@ export const provider: string = PROVIDER;
 /** Generate a text completion from the active AI provider. */
 const API_KEY_ENV: Record<string, string> = { openai: 'OPENAI_API_KEY', gemini: 'GEMINI_API_KEY', anthropic: 'ANTHROPIC_API_KEY' };
 // Busy, overloaded or temporarily unavailable (Anthropic uses 529 for "overloaded").
-const FALLBACK_STATUSES = new Set([408, 429, 500, 502, 503, 504, 529]);
+// 429 also covers a monthly spend limit (Anthropic: rate_limit_error with
+// error_code enforced_spend_limit_reached), and 402 is billing_error, the
+// prepaid credit used up (DECISIONS 2026-12-22, "AI assistant provider"): users
+// get the backup, and the switch is still reported to Sentry.
+const FALLBACK_STATUSES = new Set([402, 408, 429, 500, 502, 503, 504, 529]);
 
 /** The backup provider, when AI_FALLBACK_PROVIDER names a different one that has a key. */
 function fallbackProvider(): string | null {
@@ -396,7 +400,8 @@ function fallbackProvider(): string | null {
 }
 
 /**
- * Only a busy or unreachable provider hands over to the backup. A bad key, a
+ * Only a busy or unreachable provider, or one whose spend limit or credit is
+ * used up, hands over to the backup. A bad key, a
  * missing key or a bad request fails as before, so a broken setup is not
  * hidden behind the backup.
  */
