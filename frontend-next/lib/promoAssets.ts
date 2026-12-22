@@ -31,8 +31,9 @@ const rendition = (name: string, width: number, height: number, version: string)
 };
 
 /**
- * The landing hero's product shot on phones and tablets (decision 2026-12-21, "Landing hero on
- * phones: a phone with the real app peeks from the bottom"): a still of the real Business feed
+ * Unused since 22 Dec 2026, kept (the hero now plays HERO_PREVIEWS). It was the landing hero's
+ * product shot on phones and tablets (decision 2026-12-21, "Landing hero on phones: a phone with
+ * the real app peeks from the bottom"): a still of the real Business feed
  * (Bole Fresh Market: cover, distance, rating, catalogue, prices, Order) from the "Get started"
  * video v2 at 50.9 s, cropped to the app screen (576×1024 at 72,24). A still, so nothing moves and
  * no video loads with the page. Re-take it if that video is re-recorded:
@@ -43,15 +44,41 @@ export const HERO_SHOT = {
   large: { src: '/promo/hero-shop-576x1024-v1.webp', width: 576, height: 1024 },
 } as const;
 
+/**
+ * The landing hero's video slider (decision 2026-12-22, "Landing hero: a video slider with four
+ * real-app previews"): one silent 18 s preview per video, in the slider's order, cut from the real
+ * app part of each full video and cropped to the app screen (576×1024 at 72,24 of the 720×1280
+ * file), H.264 at 24 fps without sound, in two sizes that PromoVideo picks by the frame's size in
+ * device pixels (so a phone with a 3× screen gets the larger one): 360×640 (CRF 33: 410, 180,
+ * 158 and 133 KB) and 576×1024 (CRF 31, CRF 34 for the scrolling start preview: 651, 389, 319
+ * and 262 KB). Each loads only when it is shown. Re-cut one when its full video is re-recorded:
+ *   ffmpeg -ss 40 -t 18 -i public/promo/start-720x1280-v3.mp4 -an \
+ *     -vf "crop=576:1024:72:24,scale=360:640:flags=lanczos,fps=24" -c:v libx264 -crf 33 \
+ *     -preset veryslow -pix_fmt yuv420p -movflags +faststart public/promo/hero-start-360x640-v1.mp4
+ * and take the poster from its first frame (WebP, quality 82). Sources: `start` v3 at 40 s (the
+ * Social feed, then the Business feed and shops near you), `owner` v3 at 23.2 s (changing words,
+ * prices and photos on the website), `customer` v2 at 133 s (a cart, then paying the shop),
+ * `selling` v1 at 6.5 s (scanning barcodes, adding products, saving).
+ */
+export const HERO_PREVIEWS = {
+  guide: { small: rendition('hero-start', 360, 640, 'v1'), large: rendition('hero-start', 576, 1024, 'v1') },
+  builder: { small: rendition('hero-owner', 360, 640, 'v1'), large: rendition('hero-owner', 576, 1024, 'v1') },
+  story: { small: rendition('hero-customer', 360, 640, 'v1'), large: rendition('hero-customer', 576, 1024, 'v1') },
+  selling: { small: rendition('hero-selling', 360, 640, 'v1'), large: rendition('hero-selling', 576, 1024, 'v1') },
+} as const;
+
 export const PROMO = {
   /** 12 s, 8:3, wordless: the feed's "Build Your Mini Website" banner (loops). */
   banner: { small: rendition('banner', 640, 240, 'v2'), large: rendition('banner', 1280, 480, 'v2') },
-  /** 59 s, 9:16, English subtitles: the phone on the landing hero (loops). */
+  /**
+   * 59 s, 9:16, English subtitles, an animation (loops). Since 22 Dec 2026 it plays only under
+   * the hero on short phones (500–599 px tall); the hero plays HERO_PREVIEWS.
+   */
   landing: { small: rendition('landing', 480, 854, 'v4'), large: rendition('landing', 720, 1280, 'v4') },
   /**
-   * 15 s, 9:16, wordless: post, build, publish, sell. Plays in the landing hero on
-   * tall phones and tablets (decision 2026-12-21, "Landing hero on phones"), where
-   * the frame is only about 140–190 px wide, so it carries no subtitles (loops).
+   * 15 s, 9:16, wordless: post, build, publish, sell (loops). Unused, kept: it was tried in
+   * the landing hero on 21 Dec 2026 and replaced the same day (decision 2026-12-21,
+   * "Landing hero on phones: a phone with the real app peeks from the bottom").
    */
   teaser: { small: rendition('teaser', 480, 854, 'v1'), large: rendition('teaser', 720, 1280, 'v1') },
   /**

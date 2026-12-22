@@ -2,7 +2,7 @@
 
 > Standards for building components in `frontend-next/`.
 > Follow these so any developer can read, contribute, and extend without asking questions.
-> Last updated: 2026-12-21
+> Last updated: 2026-12-22
 
 ---
 
@@ -213,8 +213,13 @@ visible and never with reduced motion or Save-Data; a pause button is built in.
 opens the full guide in a modal player and downloads nothing until pressed.
 `<PromoGuide video="builder" />` opens the builder video instead ("Build, edit &
 sell your way": build a website from pieces, change any piece later with no
-code, publish and sell). `variant="row"` with `meta="2 min"` is the full-width
-row the landing hero uses under its phone.
+code, publish and sell). `variant="row"` is the full-width row; `meta` adds a
+second line such as a length, but the landing page shows no lengths (owner,
+22 Dec 2026). `variant="pill"` with `video` is the title of the landing hero's
+video slider (`VideoSlider` in `components/landing/LandingContent.tsx`): four
+silent real-app previews (`HERO_PREVIEWS` in `lib/promoAssets.ts`), ◀ ▶ arrows
+active only where there is a video in that direction, swipe on phones, dots,
+and the WAI-ARIA carousel pattern (decision 2026-12-22).
 Re-render clips with `node scripts/promo/render.mjs` after editing
 `scripts/promo/scenes/` (decision 2026-11-11 in `project-brain/DECISIONS.md`).
 

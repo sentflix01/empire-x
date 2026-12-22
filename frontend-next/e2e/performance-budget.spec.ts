@@ -5,9 +5,10 @@ import { test, expect, type APIRequestContext, type Page } from '@playwright/tes
  * visible"): the 1 MB intro video is never downloaded; the sign-in logo uses
  * the small version (once, then the vector logo) only when motion is allowed,
  * and the landing hero logo is the vector icon (no video); the only video on app pages is the feed banner's
- * promo clip, under 400 KB; the landing promo clip stays under 2 MB; on a phone
- * the hero's picture of the real app is one still under 60 KB, and short phones and
- * desktop never fetch it (decision 2026-12-21); with
+ * promo clip, under 400 KB; the landing hero loads at most one video, a preview of the
+ * real app in the video slider (decision 2026-12-22), under 700 KB (the player picks the
+ * size by the screen's sharpness); a short phone loads none with the page;
+ * with
  * reduced motion no page loads any video; the splash shows once per session
  * and briefly.
  */
@@ -54,35 +55,35 @@ test('the landing hero loads no logo video and at most one promo clip', async ({
   expect(loaded).not.toContain('/brand/nodbusiness-intro-288-v2.mp4');
   expect(loaded.length).toBeLessThanOrEqual(1);
   for (const path of loaded) {
-    expect(path).toMatch(/^\/promo\/landing-\d+x\d+-v\d+\.mp4$/);
-    expect(await sizeOf(request, path)).toBeLessThan(2000 * KB);
+    expect(path).toMatch(/^\/promo\/hero-start-\d+x\d+-v\d+\.mp4$/);
+    expect(await sizeOf(request, path)).toBeLessThan(700 * KB);
   }
 });
 
-test('on a phone the hero shows the real app as one small still, and no screen fetches it where it is hidden', async ({ browser, request }) => {
-  const stills = (page: Page) => {
-    const urls: string[] = [];
-    page.on('request', (req) => { if (/\/promo\/hero-shop-/.test(req.url())) urls.push(new URL(req.url()).pathname); });
-    return urls;
-  };
-  // A real phone in its browser (iPhone 14 in Safari: 390 × 664): the still shows, under 60 KB.
-  const phone = await browser.newContext({ viewport: { width: 390, height: 664 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
-  let page = await phone.newPage();
-  let seen = stills(page);
-  await page.goto('/landing', { waitUntil: 'networkidle' });
-  await expect(page.getByTestId('hero-shot').locator('img')).toBeVisible();
-  expect(seen.length).toBe(1);
-  expect(await sizeOf(request, seen[0])).toBeLessThan(60 * KB);
-  await phone.close();
-  // A short phone and a desktop do not show it, so they never download it.
-  for (const viewport of [{ width: 320, height: 568 }, { width: 1366, height: 768 }]) {
-    const context = await browser.newContext({ viewport });
-    page = await context.newPage();
-    seen = stills(page);
+test('on a phone the hero loads at most the preview of the first video, and a short phone loads no video', async ({ browser, request }) => {
+  // Tall phones (iPhone 14 in Safari, Pixel 7) with 3× screens: at most the slider's first
+  // preview, under 700 KB, only if enough of the phone is on screen; nothing else.
+  for (const viewport of [{ width: 390, height: 664 }, { width: 412, height: 839 }]) {
+    const context = await browser.newContext({ viewport, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+    const page = await context.newPage();
+    const seen = media(page);
     await page.goto('/landing', { waitUntil: 'networkidle' });
-    expect(seen, `${viewport.width}×${viewport.height}`).toEqual([]);
+    await expect(page.getByTestId('hero-shot')).toBeVisible();
+    const loaded = paths(seen);
+    expect(loaded.length, `${viewport.width}×${viewport.height}`).toBeLessThanOrEqual(1);
+    for (const path of loaded) {
+      expect(path).toMatch(/^\/promo\/hero-start-\d+x\d+-v\d+\.mp4$/);
+      expect(await sizeOf(request, path)).toBeLessThan(700 * KB);
+    }
     await context.close();
   }
+  // A short phone: the videos sit below the hero and load only when scrolled to.
+  const context = await browser.newContext({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  const seen = media(page);
+  await page.goto('/landing', { waitUntil: 'networkidle' });
+  expect(paths(seen)).toEqual([]);
+  await context.close();
 });
 
 test('reduced motion shows still pictures instead of any video', async ({ browser }) => {
