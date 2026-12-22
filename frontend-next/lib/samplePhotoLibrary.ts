@@ -587,6 +587,7 @@ const PHOTOS: Record<string, string> = {
   "Eq-bV3cbsro": "photo-1608126841512-ed53266c1d62|MjN8fHdlbGRpbmd8ZW58MXx8fHwxNzk2OTY5NjgwfDA",
   "Eqp06kY8Cu8": "photo-1636057457377-715da92c02b9|MTZ8fHRheGl8ZW58MXx8fHwxNzk2OTczMzUwfDA",
   "Eqz3gGMdTsY": "photo-1722227089176-a981d2544b5f|OXx8ZmlyZSUyMGV4dGluZ3Vpc2hlcnxlbnwxfHx8fDE3OTY5NzM1Mzh8MA",
+  "EtGcf0zDaLc": "photo-1711060221380-acfa2c82cc99|MXx8c2FjayUyMG9mJTIwcmljZSUyMGdyYWluc3xlbnwxfDB8fHwxNzk3OTUxNjQ5fDA",
   "Eux9o_XFEEg": "photo-1582820795651-f358eebe4406|M3x8dGF4aSUyMGFpcnBvcnQlMjBsdWdnYWdlfGVufDF8MHx8fDE3OTc4OTc4Nzl8MA",
   "EwVWnl4Z4Wo": "photo-1776057441344-38e0587ad1e6|MTF8fHB1enpsZXxlbnwxfHx8fDE3OTY5Njk2OTh8MA",
   "EwmBLsCDIgo": "photo-1654721217546-724e68918b61|MTd8fGNvbnN1bHRhdGlvbiUyMG5vdGVzJTIwdGFibGV8ZW58MXwwfHx8MTc5NzM1NDA4MHww",
@@ -900,6 +901,7 @@ const PHOTOS: Record<string, string> = {
   "N15dzf3dAUk": "photo-1790009419892-f6f3fd516fb2|MTJ8fGhhaXIlMjBzYWxvbiUyMGludGVyaW9yfGVufDF8fHx8MTc5Njk2MjAzNnww",
   "N1LBcqLP9ec": "photo-1629807473015-41699c4471b5|MjJ8fGV4Y2F2YXRvcnxlbnwxfHx8fDE3OTY5NzM1MzZ8MA",
   "N5fp98wt6h8": "photo-1497700003451-e1df943a194b|MjF8fGdpZnQlMjBib3h8ZW58MXwwfHx8MTc5NzI1NzQ3Nnww",
+  "N8N71q_rMoM": "photo-1758270705799-12efda48d4f4|NXx8c3R1ZGVudCUyMHdyaXRpbmclMjBleGFtJTIwZGVza3xlbnwxfDB8fHwxNzk3OTUxODg5fDA",
   "NF-BEvY2Wuc": "photo-1652757359639-575cbb557a38|M3x8aGVubmElMjBwb3dkZXJ8ZW58MXwwfHx8MTc5NzI2NzgyMnww",
   "NFvdKIhxYlU": "photo-1576091160550-2173dba999ef|Mnx8ZG9jdG9yJTIwY29uc3VsdGF0aW9ufGVufDF8MHx8fDE3OTcyNTc0Nzh8MA",
   "NFz9uZ8CtKM": "photo-1685091955352-4bb8796aef12|MTR8fGNhciUyMHJlbnRhbHxlbnwxfHx8fDE3OTY5NzMzNDl8MA",
@@ -2688,7 +2690,7 @@ export const SAMPLE_PHOTO_LIBRARY: Record<string, TypeSamplePhotos> = {
   "Teacher Training": { hero: "PDRFeeDniCk", about: "hes6nUC1MVc", gallery: ["7o7DqXJArf4", "jrRe6er0pY0", "0uKaXrG9zaQ"], items: { "Classroom management workshop": "PC91Jm1DlWA", "Early childhood teaching": "aihI4_1lTTg", "Teaching with technology": "df7aLKaLVvk" } },
   "Teff Farming": { hero: "RE-HSwOrBu0", about: "7Fxkt2gfUqg", gallery: ["w2ys4yDcBEA", "TRwU_MgG1sQ", "sYaK3SlGwEw"] },
   "Tej & Traditional": { hero: "yiFtvQ_vswk", about: "9hrquwJ9Pzw", gallery: ["skh-CC9A77U", "4EGqBvjPllQ", "RTwZwRqcyVs"], items: { "Tibs": "fIJdNHDnM3c", "Shiro": "fK_HVGbF84A" } },
-  "Test Prep Center": { hero: "YRMWVcdyhmI", about: "5RYvGECKz44", gallery: ["wpi3sDUrSEk", "nevNNCX6ELE", "PT1rxWZ3lP0"], items: { "IELTS preparation": "qDgTQOYk6B8", "TOEFL preparation": "Dh7gzpVpdWQ", "SAT preparation": "qyn--WWcpfI" } },
+  "Test Prep Center": { hero: "YRMWVcdyhmI", about: "5RYvGECKz44", gallery: ["wpi3sDUrSEk", "nevNNCX6ELE", "PT1rxWZ3lP0"], items: { "IELTS preparation": "N8N71q_rMoM", "TOEFL preparation": "Dh7gzpVpdWQ", "SAT preparation": "qyn--WWcpfI" } },
   "Textile & Fabric": { hero: "aL7mLl5DZk4", about: "_VKQTeL60mg", gallery: ["bJU1x3zHjy0", "IOJH65NuhXY", "memVwP598cA"], items: { "Bulk fabric order": "aR_A9IDRhfg", "Cotton fabric": "H7I8mOX3K8s", "Fabric swatch": "6qXJrCAW2II", "Habesha kemis fabric": "AD8-6XKSydk" } },
   "Thrift Store": { hero: "ZmxZioEdeaU", about: "ZoSftIGPP0g", gallery: ["leHAI-QNWhU", "ycVFts5Ma4s", "LjnThWP6w3M"], items: { "Clothing bundle": "my5cwTzhmNI", "Leather handbag (pre-loved)": "Aqx94H6bi4g", "Denim jacket (pre-loved)": "_BDBEP0ePQc" } },
   "Tile & Flooring": { hero: "6ijDIM01h8Y", about: "K6F9-ZteJLA", gallery: ["wXjmfNeyN48", "_hmOL3Uqj1w", "yg-nrRoZcw0"], items: { "Ceramic wall tile 30×60": "q9ZiOzsMAhE", "Porcelain tile 60×60": "cB18uhhf43s", "Tile sample": "TY1_ppdFUKc", "Tile fitting": "XGDmWsrvHU0" } },
@@ -2722,7 +2724,7 @@ export const SAMPLE_PHOTO_LIBRARY: Record<string, TypeSamplePhotos> = {
   "Wedding Planner": { hero: "JL2n-GWXCJo", about: "nAvodiKjbTM", gallery: ["i3rFV6ULk-o", "efjNhdPEHj4", "53nLF9woXE0"], items: { "Day coordination": "fJzmPe-a0eU", "Decoration": "7jgtAhJkjwk", "Full wedding planning": "IxKTpb8XKH0" } },
   "Wedding Venue": { hero: "iXTkKQyVqbM", about: "65mh04qlcBU", gallery: ["fSJSiczZBVQ", "nVlHWZtlhHk", "6QI4RM5ybEQ"], items: { "Garden and hall": "sugPGMRxRTM", "Decoration and lighting": "1tCM_oBKja0", "Engagement party": "sHEwH4lgGrY" } },
   "Weight Loss": { hero: "YQQJHawSM_4", about: "r8A-FTlLY3c", gallery: ["O9yqcq3QHSM", "P4jRJYN33wE", "XyBO_q2aInM"], items: { "Meal planning session": "HRqvi4QnJlM", "First consultation": "iUfusOthmgQ", "Weekly check-in": "TLEI9o1HdY4" } },
-  "Wholesale Supplier": { hero: "M7G_m5XJ-go", about: "h3pVxOIpnzk", gallery: ["DU2ybvshovg", "OnbSOhz0oig", "8wy9mGgmGoU"], items: { "Large orders": "BNBA1h-NgdY", "Soft drinks, crate of 24": "8tyKRb0B3iA", "Rice, 50 kg bag": "QQrIwDtOj4c" } },
+  "Wholesale Supplier": { hero: "M7G_m5XJ-go", about: "h3pVxOIpnzk", gallery: ["DU2ybvshovg", "OnbSOhz0oig", "8wy9mGgmGoU"], items: { "Large orders": "BNBA1h-NgdY", "Soft drinks, crate of 24": "8tyKRb0B3iA", "Rice, 50 kg bag": "EtGcf0zDaLc" } },
   "Wig Shop": { hero: "2ZOQgjBGrQI", about: "hZADnuYL6wk", gallery: ["pCUMoUoBfFk", "QtnD-kezPhM", "FG0tfx1Aojo"], items: { "Lace front wig": "lPt85WL3pQA", "Synthetic wig": "gIWLv4wSXS4", "Custom wig making": "0i30yvxZAsQ", "Wig fitting": "EyVXt7F1oIo", "Wig styling": "KvnmATPKTsE" } },
 };
 

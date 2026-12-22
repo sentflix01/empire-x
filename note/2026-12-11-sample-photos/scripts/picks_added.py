@@ -372,7 +372,8 @@ A = {
   # "Tej & Traditional" / "Shiro" was the same photo as Ethiopian Restaurant's "Shiro": now a thick orange-brown stew in a clay bowl (batch 51).
   "Tej & Traditional": {"Shiro": "id:fK_HVGbF84A", "Tibs": "id:fIJdNHDnM3c"},
   # "Test Prep Center" / "IELTS preparation" was "mE6ihqJsahk", letter tiles that need English to read: now a hand filling in an exam answer sheet (batch 88).
-  "Test Prep Center": {"SAT preparation": "id:qyn--WWcpfI", "IELTS preparation": "id:qDgTQOYk6B8"},
+  # "Test Prep Center" / "IELTS preparation" was "qDgTQOYk6B8", an answer sheet with another exam's name on the pencil: now adults writing an exam while a supervisor watches (batch 88).
+  "Test Prep Center": {"SAT preparation": "id:qyn--WWcpfI", "IELTS preparation": "id:N8N71q_rMoM"},
   "Textile & Fabric": {"Habesha kemis fabric": "id:AD8-6XKSydk"},
   # "Thrift Store" / "Leather handbag (pre-loved)" was "b4r2ygkK8Wc", a mix of clothes with no clear handbag: now a worn leather handbag (batch 83).
   "Thrift Store": {"Denim jacket (pre-loved)": "id:_BDBEP0ePQc", "Leather handbag (pre-loved)": "id:Aqx94H6bi4g"},
@@ -408,7 +409,8 @@ A = {
   # "Weight Loss" / "First consultation" was a photo credited to the organisation account "National Cancer Institute": now a measuring tape on a yellow background (batch 60).
   "Weight Loss": {"First consultation": "id:iUfusOthmgQ", "Weekly check-in": "id:TLEI9o1HdY4", "Meal planning session": "id:HRqvi4QnJlM"},
   # "Wholesale Supplier" / "Rice, 50 kg bag" was "xiV6ld82kI0", sacks of mixed beans and grains: now an open sack full of rice (batch 88).
-  "Wholesale Supplier": {"Rice, 50 kg bag": "id:QQrIwDtOj4c", "Soft drinks, crate of 24": "id:8tyKRb0B3iA"},
+  # "Wholesale Supplier" / "Rice, 50 kg bag" was "QQrIwDtOj4c", rice with a variety sign and a claim on it: now hands in a large basket of white rice (batch 88).
+  "Wholesale Supplier": {"Rice, 50 kg bag": "id:EtGcf0zDaLc", "Soft drinks, crate of 24": "id:8tyKRb0B3iA"},
   "Wig Shop": {"Wig fitting": "id:EyVXt7F1oIo", "Wig styling": "id:KvnmATPKTsE"},
 }
 
