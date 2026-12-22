@@ -1,5 +1,11 @@
 # Project Brain Changelog
 
+## 2026-12-22 — Website history, part 1: the server keeps the last 10 versions
+
+- An Update of a published website keeps the version it replaces (`showroom_versions`, `migrate129.js`, flag
+  `website_history`). Owner-only routes list and open them. The Studio screens come in part 2 (DECISIONS 2026-12-22,
+  "Website history").
+
 ## 2026-12-22 — Vercel no longer deploys main by itself
 
 - `frontend-next/vercel.json` turns off Vercel's Git deployments for `main`. `deploy.yml` stays the only way to
