@@ -57,6 +57,7 @@ describe('Service Agreement page', () => {
     const text = container.textContent ?? '';
     expect(text).toContain('Backups: 14 days');
     expect(text).not.toMatch(/7-day retention|Server logs: 90 days/);
+    expect(text).toMatch(/Earlier versions of your published website.*The last 10 for each website/);
   });
 
   it('lists only the cookies the app sets (NB-123)', () => {
