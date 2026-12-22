@@ -24,7 +24,9 @@
 <script>
 const S = window.START_SHOTS;
 // v2: the promise opens the clip and the "Start free" card closes it.
-window.ENGINE.run([S.hook(), S.join(), S.code(), S.foryou(), S.bizfeed(), S.like(), S.follow(), S.profile(), S.business(), S.site(), S.publish(), S.live(), S.inFeed(), S.finale(), S.endCard()],
+// v3 (22 Dec 2026): the per-post switch in place of likes; business and website re-recorded
+// so each tap is on the screen it is shown over (v2 used S.like, S.business, S.site, S.publish).
+window.ENGINE.run([S.hook(), S.join(), S.code(), S.foryou(), S.bizfeed(), S.switcher(), S.follow(), S.profile(), S.business2(), S.site2(), S.publish3(), S.live(), S.inFeed(), S.finale(), S.endCard()],
   { titleCards: true, captions: 'full', cap: { size: 21, line: 26 }, cta: { at: 0.65, len: 4 } });
 </script>
 </body>

@@ -38,6 +38,13 @@ template (name, prices, Add dish, own photos, opening hours, contact, publish),
 about 4 min 43 s. The `owner-v2` files stay; to go back, point `builder` at
 `v2` again.
 
+On 22 Dec 2026 the `guide` slot moved to `start-v3` (DECISIONS 2026-12-22,
+"Get started v3"): the like-and-comment scene is replaced by a post's "…"
+switch between the personal and business view (with the arrows that open it
+big and a photo full screen), and the business and website parts are
+re-recorded one tap per still, the website on the Live preview. The `start-v2`
+files stay; to go back, point `guide` at `v2` again.
+
 Since 22 Dec 2026 `PROMO.selling` is the first feature clip, "Selling tools"
 (`selling-v1`, about 1 min, en and am subtitles): products added by barcode,
 a low-stock alert, a coupon used at checkout, the week's numbers. It plays
