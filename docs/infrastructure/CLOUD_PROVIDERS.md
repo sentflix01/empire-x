@@ -82,7 +82,7 @@
 |---|---|---|
 | App (live server) | `postgresql://postgres.your-project-ref:PASS@aws-0-eu-west-1.pooler.supabase.com:6543/postgres?sslmode=require` | 6543 |
 | Migrations (CI) | GitHub secret `DATABASE_URL`, which must be a session connection (direct `db.<ref>.supabase.co:5432` or the pooler's session mode on 5432): `db/migrate-all.js` holds a session-level `pg_advisory_lock`, which the 6543 transaction pooler does not keep. **Owner action:** confirm the GitHub `DATABASE_URL` secret uses port 5432 | 5432 |
-| Backups (`pg_dump`) | `postgresql://postgres:PASS@db.your-project-ref.supabase.co:5432/postgres?sslmode=require` | 5432 |
+| Backups (`pg_dump`) | `postgresql://postgres.your-project-ref:PASS@aws-0-eu-west-1.pooler.supabase.com:5432/postgres?sslmode=require` (session pooler; the direct host is IPv6 only) | 5432 |
 
 **Storage:**
 - Bucket name: `uploads`

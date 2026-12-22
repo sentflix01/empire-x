@@ -144,8 +144,19 @@ describe('long input is read quickly', () => {
 describe('backup connection string', () => {
   it('matches the pooler by host, not anywhere in the address', () => {
     expect(stripPgbouncerParam('postgresql://postgres.abc:pw@aws-0-eu.pooler.supabase.com:6543/postgres?pgbouncer=true'))
-      .toBe('postgresql://postgres:pw@db.abc.supabase.co:5432/postgres');
+      .toBe('postgresql://postgres.abc:pw@aws-0-eu.pooler.supabase.com:5432/postgres');
     const other = 'postgresql://postgres.abc:pw@db.example.com:5432/x?note=pooler.supabase.com';
     expect(stripPgbouncerParam(other)).toBe(other);
+  });
+
+  it('keeps the other parameters when pgbouncer=true comes first', () => {
+    expect(stripPgbouncerParam('postgresql://postgres.abc:pw@aws-0-eu.pooler.supabase.com:6543/postgres?pgbouncer=true&sslmode=require'))
+      .toBe('postgresql://postgres.abc:pw@aws-0-eu.pooler.supabase.com:5432/postgres?sslmode=require');
+  });
+
+  it('leaves session-mode and direct addresses alone', () => {
+    for (const url of ['postgresql://postgres.abc:pw@aws-0-eu.pooler.supabase.com:5432/postgres', 'postgresql://postgres:pw@db.abc.supabase.co:5432/postgres?sslmode=require']) {
+      expect(stripPgbouncerParam(url)).toBe(url);
+    }
   });
 });
