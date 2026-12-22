@@ -70,7 +70,7 @@ When a buyer places an order, you must:
 | Item | Rate |
 |---|---|
 | **Platform commission on orders** | **None (0%).** Nodbusiness takes nothing from customer purchases |
-| **Subscription** | Your Business profile's plan fee (Premium, Pro or Enterprise; Normal only for businesses already on it), per the Terms of Service Section 4 |
+| **Subscription** | Your Business profile's plan fee (Premium, Pro or Enterprise; one small website is free), per the Terms of Service Section 4 |
 | Payment processing | Charged by whichever bank, mobile-money or payment provider you use to receive money, not by Nodbusiness |
 
 ---

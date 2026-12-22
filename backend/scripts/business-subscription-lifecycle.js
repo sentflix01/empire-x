@@ -3,7 +3,7 @@ const pool = require('../db/poolJsShim.cjs');
 const logger = require('../lib/logger');
 // Links in emails only ever point at a configured frontend (audit SEC-08).
 const { getPrimaryFrontendUrl } = require('../lib/frontendUrl');
-const { getRequiredBusinessTier, offeredTier } = require('../lib/builderSectionRequirements');
+const { getRequiredBusinessTier } = require('../lib/builderSectionRequirements');
 
 const DAY = 24 * 60 * 60 * 1000;
 const LIFECYCLE_CHECK_INTERVAL = 15 * 60 * 1000;
@@ -32,24 +32,25 @@ function buildNoticeHtml(businessName, day, subscriptionUrl) {
   return `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:24px;color:#172033">
     <h1 style="font-size:22px">Nodbusiness subscription update</h1>
     <p>This notice is about <strong>${title}</strong>.</p><p>${content}</p>
-    ${day < 10 ? `<p><a href="${escapeHtml(subscriptionUrl)}">Review your subscription</a></p>` : ''}
+    ${day < 10 ? `<p>${FREE_HINT}</p><p><a href="${escapeHtml(subscriptionUrl)}">Review your subscription</a></p>` : ''}
     <p style="color:#667085;font-size:13px">Customer purchases are paid to the business owner or its selected payment provider. Nodbusiness does not hold those customer funds.</p>
   </div>`;
 }
 
 function buildDraftNoticeHtml(draft, hours, draftUrl) {
   const title = escapeHtml(draft.title || 'your business website');
-  // Normal is no longer sold, so an unpaid draft is offered Premium at least.
-  const tier = offeredTier(getRequiredBusinessTier(draft.sections));
+  const tier = getRequiredBusinessTier(draft.sections); // 'normal' = small enough for Free
   const planName = tier === 'pro' ? 'Pro' : tier === 'premium' ? 'Premium' : null;
   const planPriceEtb = tier === 'pro' ? 1000 : tier === 'premium' ? 500 : null;
   const planPriceUsd = tier === 'pro' ? 10 : tier === 'premium' ? 5 : null;
   const planText = planName
     ? `The sections in this draft require the <strong>${planName} plan (${planPriceEtb.toLocaleString()} ETB or USD $${planPriceUsd} per month)</strong> to publish.`
-    : 'Review the sections in your draft to see which subscription plan is required to publish it.';
+    : tier
+      ? 'This website is small enough to publish on the <strong>Free</strong> level: open it and publish.'
+      : 'Review the sections in your draft to see which plan is required to publish it.';
   const timingText = hours === 72
     ? 'This is your final reminder. The unpaid draft is now due to be deleted.'
-    : `Your unpublished website draft is scheduled for deletion in about ${72 - hours} hour${72 - hours === 1 ? '' : 's'} if you do not publish it with the required subscription.`;
+    : `Your unpublished website draft is scheduled for deletion in about ${72 - hours} hour${72 - hours === 1 ? '' : 's'} if you do not publish it.`;
   return `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:24px;color:#172033">
     <h1 style="font-size:22px">Your Nodbusiness website draft</h1>
     <p>This notice is about <strong>${title}</strong>.</p>
@@ -143,12 +144,15 @@ function formatDay(date) {
   return new Date(date).toDateString();
 }
 
+/** Shown only to websites too big for Free; the small ones have already moved there. */
+const FREE_HINT = 'Or make it small enough for Free: one website, 5 basic sections and 50 products, then publish it again.';
+
 /** The in-app text for each expiry notice; it reaches owners even when email fails. */
 function expiryInAppNotice(row, day) {
   const name = row.business_name || 'your business';
   const removal = formatDay(new Date(new Date(row.current_period_end).getTime() + 10 * DAY));
-  if (day === 0) return { title: 'Your plan has ended', body: `${name} stays visible for 24 hours. Renew to keep it online.` };
-  if (day === 3 || day === 7) return { title: 'Your website is hidden', body: `Renew ${name} to make it visible again. It will be removed on ${removal} if it stays unpaid.` };
+  if (day === 0) return { title: 'Your plan has ended', body: `${name} stays visible for 24 hours. Renew to keep it online. ${FREE_HINT}` };
+  if (day === 3 || day === 7) return { title: 'Your website is hidden', body: `Renew ${name} to make it visible again. It will be removed on ${removal} if it stays unpaid. ${FREE_HINT}` };
   if (day === 9) return { title: 'Last day to renew', body: `${name} and its website will be removed tomorrow unless you renew today.` };
   return { title: 'Business profile removed', body: `${name} was removed because its plan stayed unpaid. Your Nodbusiness account is still available.` };
 }
@@ -172,19 +176,21 @@ async function sendInAppNotice(row, key, notice) {
   return true;
 }
 
-function buildRenewalReminderHtml(businessName, periodEnd, trial, url) {
+function buildRenewalReminderHtml(businessName, periodEnd, trial, url, movesToFree) {
   const title = escapeHtml(businessName || 'your business website');
   const what = trial ? 'Your free period' : 'Your plan';
   return `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:24px;color:#172033">
     <h1 style="font-size:22px">${what} ends in ${RENEW_REMINDER_DAYS} days</h1>
     <p>${what} for <strong>${title}</strong> ends on <strong>${escapeHtml(formatDay(periodEnd))}</strong>.</p>
-    <p>Plans are prepaid and never renew automatically. Pay for 1, 3, 6 or 12 more months to keep your website published.</p>
-    <p><a href="${escapeHtml(url)}">Renew now</a></p>
+    ${movesToFree
+    ? '<p>You do not need to pay: your website is small enough for the <strong>Free</strong> level and moves there on that day. It stays online.</p>'
+    : '<p>Plans are prepaid and never renew automatically. Pay for 1, 3, 6 or 12 more months to keep your website published.</p>'}
+    <p><a href="${escapeHtml(url)}">${movesToFree ? 'See your plan' : 'Renew now'}</a></p>
   </div>`;
 }
 
 /** "Ends in 3 days" for paid plans and free periods alike: in-app always, email when it works. */
-async function processRenewalReminders(now, sendEmail) {
+async function processRenewalReminders(now, sendEmail, free) {
   const { rows } = await pool.query(
     `SELECT b.id AS business_id, b.owner_id, b.business_name, u.email, bs.status, bs.current_period_end
        FROM business_subscriptions bs
@@ -201,9 +207,10 @@ async function processRenewalReminders(now, sendEmail) {
     const trial = row.status === 'trialing';
     const name = row.business_name || 'your business';
     try {
+      const movesToFree = await free.fits(row.business_id);
       if (await sendInAppNotice(row, 'renew_3d', {
         title: trial ? 'Your free period ends soon' : 'Your plan ends soon',
-        body: `${name}: ${trial ? 'the free period' : 'the plan'} ends on ${formatDay(row.current_period_end)}. Renew to keep your website published.`,
+        body: `${name}: ${trial ? 'the free period' : 'the plan'} ends on ${formatDay(row.current_period_end)}. ${movesToFree ? 'Your website then moves to Free and stays online.' : 'Renew to keep your website published.'}`,
       })) sent++;
       if (!row.email) continue;
       const claim = await pool.query(
@@ -214,7 +221,7 @@ async function processRenewalReminders(now, sendEmail) {
       if (!claim.rowCount) continue;
       const send = sendEmail || (async (...args) => (await import('../utils/mailer.js')).sendCustomEmail(...args));
       try {
-        await send(row.email, `${trial ? 'Your free period' : 'Your plan'} ends in ${RENEW_REMINDER_DAYS} days: ${name}`, buildRenewalReminderHtml(row.business_name, row.current_period_end, trial, subscriptionUrl(row.business_id)));
+        await send(row.email, `${trial ? 'Your free period' : 'Your plan'} ends in ${RENEW_REMINDER_DAYS} days: ${name}`, buildRenewalReminderHtml(row.business_name, row.current_period_end, trial, subscriptionUrl(row.business_id), movesToFree));
       } catch (err) {
         await pool.query(`DELETE FROM business_subscription_notices WHERE business_id=$1 AND period_end=$2 AND notice_key='renew_3d'`, [row.business_id, row.current_period_end]);
         logger.error({ err: err.message, businessId: row.business_id }, 'Renewal reminder email failed');
@@ -235,6 +242,15 @@ function paymentChecks(options) {
   return {
     settlePending: async (businessId) => require('../lib/subscriptionPayments').settlePendingPayments(businessId),
     settleAbandoned: async () => require('../lib/subscriptionPayments').settleAbandonedCheckouts(),
+  };
+}
+
+/** Free-level checks from lib/freeSite.ts (TypeScript, loaded lazily). */
+function freeChecks(options) {
+  if (options.free) return options.free;
+  return {
+    fits: async (businessId) => require('../lib/freeSite').fitsFree(businessId),
+    move: async (businessId, now, lastChance) => require('../lib/freeSite').moveLapsedToFree(businessId, now, lastChance),
   };
 }
 
@@ -348,12 +364,13 @@ async function processLegacyGrantNotices(sendEmail) {
 
 async function runBusinessSubscriptionLifecycle(now = new Date(), options = {}) {
   const payments = paymentChecks(options);
+  const free = freeChecks(options);
   // First give checkouts that never confirmed a last check with Chapa, so a
   // late payment still counts before anything below expires or is removed.
   let abandoned = { paid: 0, expired: 0 };
   try { abandoned = await payments.settleAbandoned(); } catch (err) { logger.error({ err: err.message }, 'Abandoned checkout check failed'); }
   const legacyNotices = await processLegacyGrantNotices(options.sendEmail);
-  const renewalReminders = await processRenewalReminders(now, options.sendEmail);
+  const renewalReminders = await processRenewalReminders(now, options.sendEmail, free);
   const { rows } = await pool.query(
     `SELECT b.id AS business_id, b.owner_id, b.business_name, u.email,
             bs.current_period_end
@@ -369,6 +386,7 @@ async function runBusinessSubscriptionLifecycle(now = new Date(), options = {}) 
   let notices = 0;
   let removed = 0;
   let postponed = 0;
+  let movedToFree = 0;
   for (const row of rows) {
     const daysOverdue = Math.floor((now.getTime() - new Date(row.current_period_end).getTime()) / DAY);
     if (daysOverdue >= 9) {
@@ -380,6 +398,20 @@ async function runBusinessSubscriptionLifecycle(now = new Date(), options = {}) 
       }
       if (pending.paid) continue; // The period was extended; nothing is overdue now.
       if (pending.pending) { postponed++; continue; }
+    }
+    // A website that fits Free stays online there instead of being hidden and removed.
+    try {
+      if (await free.move(row.business_id, now, daysOverdue >= 9)) {
+        movedToFree++;
+        await sendInAppNotice(row, 'moved_to_free', {
+          title: 'Your website is now on Free',
+          body: `The plan of ${row.business_name || 'your business'} has ended. Your website stays online on the Free level: 5 basic sections and 50 products.`,
+        });
+        continue;
+      }
+    } catch (err) {
+      logger.error({ err: err.message, businessId: row.business_id }, 'Free level check failed; retried on the next run');
+      continue; // Never remove a business that may belong on Free.
     }
     for (const day of NOTICE_DAYS) {
       if (daysOverdue < day) continue;
@@ -403,7 +435,7 @@ async function runBusinessSubscriptionLifecycle(now = new Date(), options = {}) 
   }
   const draftLifecycle = await processDraftNotices(now, options.sendEmail);
   const summary = {
-    notices, removed, postponed, renewalReminders, legacyNotices,
+    notices, removed, postponed, movedToFree, renewalReminders, legacyNotices,
     lateCheckoutsPaid: abandoned.paid, expiredCheckouts: abandoned.expired,
     draftNotices: draftLifecycle.notices, expiredDrafts: draftLifecycle.deleted,
   };

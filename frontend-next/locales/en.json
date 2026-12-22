@@ -2067,6 +2067,7 @@
   "websiteStatus": {
     "draftTitle": "\"{{title}}\" is a draft: customers can't see it yet",
     "draftPaid": "Your plan is active. Publish it to put it online and in your followers' and the Business feed.",
+    "draftFree": "Your website is small enough for Free. Publish it to put it online and in your followers' and the Business feed.",
     "draftUnpaid": "Publishing needs the {{plan}} plan ({{price}} ETB/month). Your website goes live and appears in feeds as soon as it is paid.",
     "draftExpires": "Unpublished drafts are deleted on {{date}}.",
     "publish": "Publish",
@@ -2371,7 +2372,7 @@
   },
   "productForm": {
     "blocker": {
-      "noPlan": "Your business needs an active plan before buyers can see and order its products.",
+      "noPlan": "Publish your business website before buyers can see and order its products. A small website is free.",
       "choosePlan": "Choose a plan",
       "noPayment": "Add a payment method so buyers know how to pay you.",
       "addPayment": "Add payment method",
@@ -2636,6 +2637,7 @@
     "usageUnlimited": "{{used}} / Unlimited",
     "usageHigh": "{{pct}}% used — consider upgrading",
     "tier": {
+      "freemium": "Free",
       "normal": "Normal",
       "premium": "Premium",
       "pro": "Pro"
@@ -2652,6 +2654,13 @@
     "subtitle": "Manage your plan and usage",
     "requiredTitle": "Your selected website sections require the {{plan}} plan.",
     "perMonth": "{{price}} per month.",
+    "freeReason": {
+      "websites": "Free includes one published website. Unpublish the other one, or choose Premium.",
+      "products": "Free includes up to 50 products. Remove some, or choose Premium.",
+      "account": "Your account already has a business on Free. Choose Premium for this one.",
+      "card_subscription": "This business has a card subscription waiting for payment. Update your card or cancel it first."
+    },
+    "freeHow": "No payment needed: build a small website in Studio and press Publish. One business per account.",
     "requiredText": "The plan is required to publish this website.",
     "businessWebsite": "Business website",
     "selectBusiness": "Select a business to view its subscription and available plans.",
@@ -2673,7 +2682,7 @@
     "storage": "Storage",
     "cancel": "Cancel subscription",
     "cancelConfirmTitle": "Cancel subscription?",
-    "cancelConfirmText": "Your site stays public through the paid period. After expiry, it is hidden after 24 hours and the overdue recovery schedule begins.",
+    "cancelConfirmText": "Your site stays public through the paid period. After that, a small website moves to Free. A bigger one is hidden after 24 hours and deleted after 10 days.",
     "yesCancel": "Yes, cancel",
     "keepPlan": "Keep plan",
     "choosePlanHeading": "Choose a plan",
@@ -2686,7 +2695,7 @@
     "requiredBadge": "Required by your sections",
     "renew": "Renew",
     "choosePlan": "Choose plan",
-    "planClosed": "The {{plan}} plan is no longer sold to new businesses. You are already on it, so you can still renew it.",
+    "planClosed": "The {{plan}} plan is no longer sold, because Free now includes the same. When your paid time ends, your website moves to Free and stays online.",
     "notConfigured": "Checkout is not configured for {{currency}} on this plan yet.",
     "enterprise": "Enterprise",
     "enterpriseText": "Custom pricing in ETB or USD, with tailored plan and service terms.",
@@ -3038,8 +3047,10 @@
     "sectionsFilled_one": "{{count}} section · {{pct}}% filled",
     "sectionsFilled_other": "{{count}} sections · {{pct}}% filled",
     "needsPlan": "Needs {{plan}} · {{price}} ETB",
+    "fitsFree": "Fits Free",
+    "freeEnough": "You can publish these sections on <b>Free</b>: one website, up to 5 basic sections and 50 products.",
     "planNeeded": "To publish these sections you need the <b>{{plan}} plan</b> ({{price}} ETB a month).",
-    "planRules": "More than 5 sections needs Premium, more than 25 needs Pro. Sections marked Premium or Pro also raise the plan.",
+    "planRules": "Up to 5 basic sections are free. More than 5 needs Premium, more than 25 needs Pro. Sections marked Premium or Pro also raise the plan.",
     "onPage": "On your page",
     "onPageOrder": "On your page, top to bottom",
     "nothingYet": "Nothing yet. Add a section below.",

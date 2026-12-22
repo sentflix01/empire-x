@@ -25,7 +25,7 @@ jest.mock('../../lib/businessSubscriptionPolicy', () => ({
   getBusinessSubscriptionAccess: jest.fn().mockResolvedValue({ hiddenFromPublic: false }),
   getRequiredBusinessTier: jest.fn(() => 'pro'),
   canPublishBusinessSite: jest.fn().mockResolvedValue(false),
-  subscriptionRequiredBody: jest.fn(async (businessId, draftId, requiredTier) => ({ error: 'subscription_required', businessId, draftId, requiredTier })),
+  subscriptionRequiredBody: jest.fn(async (businessId, _ownerId, draftId, requiredTier) => ({ error: 'subscription_required', businessId, draftId, requiredTier })),
   isBusinessOwnerBlocked: jest.fn().mockResolvedValue(false),
 }));
 
@@ -61,7 +61,7 @@ describe('editing a published showroom re-checks section entitlements', () => {
     const res = await request(buildApp()).put('/api/showrooms/4a811d8f-8886-4844-824b-84f15dacebe9').send({ sections: JSON.stringify([{ type: 'hero' }, { type: 'live_location_tracking' }]) });
     expect(res.status).toBe(402);
     expect(res.body.error).toBe('subscription_required');
-    expect(policy.canPublishBusinessSite).toHaveBeenCalledWith('biz-1', 'owner-1', JSON.stringify([{ type: 'hero' }, { type: 'live_location_tracking' }]));
+    expect(policy.canPublishBusinessSite).toHaveBeenCalledWith('biz-1', 'owner-1', JSON.stringify([{ type: 'hero' }, { type: 'live_location_tracking' }]), '4a811d8f-8886-4844-824b-84f15dacebe9');
     expect(crud.updateRecord).not.toHaveBeenCalled();
   });
 

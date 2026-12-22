@@ -11,7 +11,7 @@
 > Current facts: revenue is **business subscriptions only** —
 > Premium ETB 500, Pro ETB 1,000 per month (USD $5 / $10 only for
 > businesses outside Ethiopia), Enterprise custom (`backend/lib/subscriptionPlans.ts`).
-> The Normal plan (ETB 100) is closed to new businesses since 2026-12-22.
+> Free publishes one small website; Normal (ETB 100) is no longer sold (2026-12-22).
 > Commission is **0%**, buyers pay sellers **directly**, Nodbusiness holds **no
 > customer funds** and the **wallet is retired** (decision 2026-10-16,
 > `docs/decisions/platform-model-decisions.md`). There is **no M-Pesa
@@ -66,7 +66,7 @@ SAM: $1.2B for Africa + diaspora, growing at 28% CAGR.
 SOM: $12M ARR is our 5-year capture target — 1% of SAM.
 
 The more compelling number: 400 million SMBs globally have no digital presence.
-We make it affordable and easy to have one: paid plans start at ETB 500/month.
+We make it affordable and easy to have one: a small website is free and paid plans start at ETB 500/month.
 ```
 
 **Q: Why Africa? Why not start in a bigger market?**

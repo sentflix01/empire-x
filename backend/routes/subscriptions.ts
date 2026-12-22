@@ -42,11 +42,12 @@ import { requireAuth } from '../middleware/auth';
 import { invalidateSubCache } from '../middleware/tierLimit';
 import {
   PLANS,
+  TIER_LIMITS,
   ENTERPRISE_PLAN,
   getPublicPlan,
   stripeInlinePrice,
   isBillingCurrency,
-  canBuyTier,
+  isTierSold,
   isPlanKey,
   PLAN_CLOSED_MESSAGE,
   matchesPlanStripePrice,
@@ -96,8 +97,8 @@ router.get('/plans', async (_req: Request, res: Response) => {
       interval: 'month',
       prices: { ETB: 0, USD: 0 },
       currencyAvailability: { ETB: true, USD: true },
-      limits: { maxSections: 5, maxShowrooms: 1, maxProducts: 50, maxStorageGB: 5 },
-      features: ['5 builder sections', '1 showroom', '50 products', '5GB storage', 'Basic sections'],
+      limits: TIER_LIMITS.freemium,
+      features: ['Publish 1 small business website', 'Up to 5 basic sections', 'Up to 50 products', '5GB storage'],
     },
     ...Object.fromEntries(
       Object.entries(PLANS).map(([key, plan]) => {
@@ -138,7 +139,7 @@ router.get('/my', requireAuth, async (req: Request, res: Response) => {
 
     const { rows } = await pool.query(
       `SELECT tier, status, currency, billing_provider, current_period_start, current_period_end,
-              cancel_at_period_end, product_count, storage_used_bytes
+              cancel_at_period_end, product_count, storage_used_bytes, free_site_since
        FROM business_subscriptions
        WHERE business_id = $1`,
       [businessId],
@@ -203,7 +204,7 @@ router.post('/create', requireAuth, requireIsolatedPaymentEnvironment, requireFe
       [businessId],
     );
     const activeSubscription = existingSub.rows[0];
-    if (!canBuyTier(planDef.tier, activeSubscription?.tier)) {
+    if (!isTierSold(planDef.tier)) {
       res.status(400).json({ error: 'plan_closed', message: PLAN_CLOSED_MESSAGE });
       return;
     }
@@ -456,8 +457,11 @@ async function handleSubscriptionEvent(
       if (!stripeSubId) break;
       const { start, end } = invoicePeriod(obj);
       const { rows } = await pool.query(
+        // A card paid late, after the site moved to Free, gets its plan back.
         `UPDATE business_subscriptions SET
            status = 'active',
+           tier = CASE WHEN tier = 'freemium' THEN COALESCE(paid_tier_before_free, tier) ELSE tier END,
+           paid_tier_before_free = NULL,
            current_period_start = COALESCE($1, current_period_start),
            current_period_end   = GREATEST(COALESCE($2, current_period_end), current_period_end),
            updated_at = NOW()

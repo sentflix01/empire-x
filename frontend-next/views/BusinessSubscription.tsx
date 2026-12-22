@@ -39,6 +39,8 @@ interface Subscription {
   billing_provider?: string | null;
   current_period_end: string | null;
   cancel_at_period_end: boolean;
+  /** Set while the business is live on the Free level (one small website). */
+  free_site_since?: string | null;
   product_count: number;
   storage_used_bytes: number;
   businessId: string | null;
@@ -58,8 +60,8 @@ interface Plan {
   features: string[];
   /** Planned features not included in the price yet (shown apart from `features`). */
   comingSoon?: string[];
-  /** Not sold any more; shown only to a business already on it. */
-  closedToNew?: boolean;
+  /** Not sold any more; shown only to a business whose paid time is still running. */
+  closed?: boolean;
   limits?: { maxProducts: number; maxStorageGB: number; maxShowrooms: number };
 }
 
@@ -87,7 +89,6 @@ const TIER_LIMITS = {
 
 const PAID_PLAN_KEYS = ['normal_monthly', 'premium_monthly', 'pro_monthly'] as const;
 const REQUIRED_PLAN_KEYS = {
-  normal: 'normal_monthly',
   premium: 'premium_monthly',
   pro: 'pro_monthly',
 } as const;
@@ -146,11 +147,13 @@ function BusinessSubscription() {
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
   // The plan whose prepaid ETB checkout panel is open.
   const [chapaPlan, setChapaPlan] = useState<PaidTier | null>(null);
-  // Normal is no longer sold: an old link asking for it offers Premium, unless the business is on Normal.
-  const askedTier = searchParams.get('requiredTier');
-  const requestedTier = askedTier === 'normal' && sub?.tier !== 'normal' ? 'premium' : askedTier;
-  const requiredTier = requestedTier === 'normal' || requestedTier === 'premium' || requestedTier === 'pro' ? requestedTier : null;
+  // 'normal' in an old link is ignored: those websites now publish on Free.
+  const requestedTier = searchParams.get('requiredTier');
+  const requiredTier = requestedTier === 'premium' || requestedTier === 'pro' ? requestedTier : null;
   const requiredTierLabel = t(`billing.tier.${requiredTier ?? 'premium'}`);
+  // Why Free was not enough, when it was not the sections (backend lib/freeSite.ts).
+  const reason = searchParams.get('reason');
+  const freeReason = reason === 'websites' || reason === 'products' || reason === 'account' || reason === 'card_subscription' ? reason : null;
   const requiredPlan = requiredTier ? plans?.[REQUIRED_PLAN_KEYS[requiredTier]] : undefined;
 
   useEffect(() => {
@@ -252,7 +255,7 @@ function BusinessSubscription() {
 
       {requiredTier && (
         <div role="status" className="rounded-xl border border-primary/50 bg-primary/10 p-4 text-sm">
-          <p className="font-semibold">{t('billing.requiredTitle', { plan: requiredTierLabel })}</p>
+          <p className="font-semibold">{freeReason ? t(`billing.freeReason.${freeReason}`) : t('billing.requiredTitle', { plan: requiredTierLabel })}</p>
           <p className="mt-1 text-muted-foreground">
             {requiredPlan ? `${t('billing.perMonth', { price: formatMonthlyPrice(requiredPlan.prices[selectedCurrency], selectedCurrency) })} ` : ''}
             {t('billing.requiredText')}
@@ -295,7 +298,7 @@ function BusinessSubscription() {
           <div>
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t('billing.currentPlan')}</p>
             <p className="text-xl font-bold mt-0.5 capitalize">
-              {tier === 'freemium' ? t('billing.noPlan') : t(`billing.tier.${tier}`)}
+              {tier === 'freemium' ? (sub?.free_site_since ? t('billing.tier.freemium') : t('billing.noPlan')) : t(`billing.tier.${tier}`)}
             </p>
             {tier !== 'freemium' && sub?.current_period_end && (
               <p className="text-sm text-muted-foreground mt-1">
@@ -398,15 +401,30 @@ function BusinessSubscription() {
         {selectedCurrency === 'USD' && PAID_PLAN_KEYS.some(k => plans?.[k]?.testMode?.USD && plans?.[k]?.currencyAvailability.USD) && (
           <TestModeHelper provider="stripe" />
         )}
+        {plans?.freemium && (
+          <div className="bg-card border border-border/50 rounded-2xl p-5">
+            <div className="flex items-start justify-between gap-3 mb-3">
+              <div>
+                <p className="font-semibold">{plans.freemium.label}</p>
+                <p className="text-2xl font-bold mt-0.5">{formatMonthlyPrice(0, selectedCurrency)}</p>
+              </div>
+              {tier === 'freemium' && sub?.free_site_since && <Badge>{t('billing.currentPlan')}</Badge>}
+            </div>
+            <ul className="space-y-1.5 text-sm text-muted-foreground">
+              {plans.freemium.features.map(feature => <li key={feature} className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0" />{feature}</li>)}
+            </ul>
+            <p className="mt-3 text-sm text-muted-foreground">{t('billing.freeHow')}</p>
+          </div>
+        )}
         {PAID_PLAN_KEYS.map((planKey, index) => {
           const plan = plans?.[planKey];
           if (!plan) return null;
           const selected = tier === plan.tier;
-          if (plan.closedToNew && !selected) return null;
+          if (plan.closed && !selected) return null;
           const currencyAvailable = plan.currencyAvailability[selectedCurrency];
           const prepaid = selectedCurrency === 'ETB' && plan.providers?.ETB === 'chapa';
           // A prepaid plan is renewed by paying for it again; a free period is turned into a paid one the same way.
-          const canPay = !selected || (prepaid && (sub?.billing_provider === 'chapa' || sub?.status === 'trialing'));
+          const canPay = !plan.closed && (!selected || (prepaid && (sub?.billing_provider === 'chapa' || sub?.status === 'trialing')));
           const accent = index === 0 ? 'border-border/50' : index === 1 ? 'border-primary/50' : 'border-brand-secondary/50';
           return (
             <div key={planKey} className={`bg-card border rounded-2xl p-5 ${selected ? `ring-1 ring-primary/20 ${accent}` : requiredTier === plan.tier ? `ring-1 ring-primary/40 ${accent}` : 'border-border/50'}`}>
@@ -432,7 +450,7 @@ function BusinessSubscription() {
                   onClose={() => setChapaPlan(null)}
                 />
               )}
-              {plan.closedToNew && <p role="note" className="mb-3 text-sm text-muted-foreground">{t('billing.planClosed', { plan: plan.label })}</p>}
+              {plan.closed && <p role="note" className="mb-3 text-sm text-muted-foreground">{t('billing.planClosed', { plan: plan.label })}</p>}
               {!currencyAvailable && (
                 <p className="mb-3 text-sm text-muted-foreground" role="status">
                   {t('billing.notConfigured', { currency: selectedCurrency })}

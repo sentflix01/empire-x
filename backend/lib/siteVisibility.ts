@@ -11,6 +11,7 @@
  * See docs/decisions/platform-model-decisions.md §2 and §7.
  */
 import type { Request, Response, NextFunction } from 'express';
+import { liveSubscriptionSql } from './liveBusinessSql';
 import type { BusinessSubscriptionAccess } from './businessSubscriptionPolicy';
 
 export type BusinessVisibility = 'public' | 'private';
@@ -70,8 +71,7 @@ export function announcementLiveSql(alias = 'p'): string {
        AND (ann_s.expires_at IS NULL OR ann_s.expires_at > NOW())
        AND (ann_s.business_id IS NULL OR EXISTS (
          SELECT 1 FROM business_subscriptions ann_sub
-          WHERE ann_sub.business_id = ann_s.business_id AND ann_sub.tier <> 'freemium'
-            AND ann_sub.current_period_end > NOW() - INTERVAL '24 hours'))))`;
+          WHERE ann_sub.business_id = ann_s.business_id AND ${liveSubscriptionSql('ann_sub')}))))`;
 }
 
 /** SQL for posts a guest may see: announcements of live sites of public businesses. */

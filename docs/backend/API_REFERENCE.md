@@ -511,12 +511,12 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/livez` | 🌐 public | index.ts:129 |
-| `GET` | `/readyz` | 🌐 public | index.ts:130 |
-| `GET` | `/api/health` | ⚪ optional | index.ts:351 |
-| `GET` | `/health` | ⚪ optional | index.ts:351 |
-| `GET` | `/api/metrics` | 👑 admin | index.ts:428 |
-| `GET` | `/metrics` | 👑 admin | index.ts:428 |
+| `GET` | `/livez` | 🌐 public | index.ts:130 |
+| `GET` | `/readyz` | 🌐 public | index.ts:131 |
+| `GET` | `/api/health` | ⚪ optional | index.ts:352 |
+| `GET` | `/health` | ⚪ optional | index.ts:352 |
+| `GET` | `/api/metrics` | 👑 admin | index.ts:429 |
+| `GET` | `/metrics` | 👑 admin | index.ts:429 |
 
 ## internalJobs — run scheduled jobs on request.
 
@@ -681,16 +681,16 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/products/` | ⚪ optional | routes/products.ts:78 |
-| `GET` | `/api/products/mine` | 🔒 auth | routes/products.ts:195 |
-| `GET` | `/api/products/lookup/:code` | 🔒 auth | routes/products.ts:215 |
-| `POST` | `/api/products/import-image` | 🔒 auth | routes/products.ts:229 |
-| `POST` | `/api/products/scan-batch` | 🔒 auth | routes/products.ts:267 |
-| `GET` | `/api/products/:id` | ⚪ optional | routes/products.ts:335 |
-| `POST` | `/api/products/` | 🔒 auth | routes/products.ts:363 |
-| `PUT` | `/api/products/:id` | 🔒 auth | routes/products.ts:418 |
-| `DELETE` | `/api/products/:id` | 🔒 auth | routes/products.ts:505 |
-| `POST` | `/api/products/bulk-import` | 🔒 auth | routes/products.ts:518 |
+| `GET` | `/api/products/` | ⚪ optional | routes/products.ts:91 |
+| `GET` | `/api/products/mine` | 🔒 auth | routes/products.ts:207 |
+| `GET` | `/api/products/lookup/:code` | 🔒 auth | routes/products.ts:227 |
+| `POST` | `/api/products/import-image` | 🔒 auth | routes/products.ts:241 |
+| `POST` | `/api/products/scan-batch` | 🔒 auth | routes/products.ts:279 |
+| `GET` | `/api/products/:id` | ⚪ optional | routes/products.ts:349 |
+| `POST` | `/api/products/` | 🔒 auth | routes/products.ts:377 |
+| `PUT` | `/api/products/:id` | 🔒 auth | routes/products.ts:433 |
+| `DELETE` | `/api/products/:id` | 🔒 auth | routes/products.ts:525 |
+| `POST` | `/api/products/bulk-import` | 🔒 auth | routes/products.ts:538 |
 
 ## profilePartnerships — profilePartnerships
 
@@ -792,33 +792,33 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/search/` | ⚪ optional | routes/search.ts:70 |
+| `GET` | `/api/search/` | ⚪ optional | routes/search.ts:71 |
 
 ## sharePreview — Link-preview data for shared business and product links.
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/share-preview/showroom/:slug` | 🌐 public | routes/sharePreview.ts:123 |
-| `GET` | `/api/share-preview/product/:id` | 🌐 public | routes/sharePreview.ts:152 |
-| `GET` | `/api/share-preview/business/:ownerId` | 🌐 public | routes/sharePreview.ts:188 |
-| `GET` | `/api/share-preview/sitemap/businesses` | 🌐 public | routes/sharePreview.ts:223 |
+| `GET` | `/api/share-preview/showroom/:slug` | 🌐 public | routes/sharePreview.ts:124 |
+| `GET` | `/api/share-preview/product/:id` | 🌐 public | routes/sharePreview.ts:153 |
+| `GET` | `/api/share-preview/business/:ownerId` | 🌐 public | routes/sharePreview.ts:189 |
+| `GET` | `/api/share-preview/sitemap/businesses` | 🌐 public | routes/sharePreview.ts:224 |
 
 ## showrooms — showrooms
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/showrooms/` | ⚪ optional | routes/showrooms.ts:39 |
-| `GET` | `/api/showrooms/slug/:slug` | ⚪ optional | routes/showrooms.ts:76 |
-| `POST` | `/api/showrooms/:id/recheck/:sectionKey` | 🔒 auth | routes/showrooms.ts:116 |
-| `GET` | `/api/showrooms/:id/doctor` | 🔒 auth | routes/showrooms.ts:141 |
-| `GET` | `/api/showrooms/sitemap-data` | 🌐 public | routes/showrooms.ts:198 |
+| `GET` | `/api/showrooms/` | ⚪ optional | routes/showrooms.ts:41 |
+| `GET` | `/api/showrooms/slug/:slug` | ⚪ optional | routes/showrooms.ts:78 |
+| `POST` | `/api/showrooms/:id/recheck/:sectionKey` | 🔒 auth | routes/showrooms.ts:117 |
+| `GET` | `/api/showrooms/:id/doctor` | 🔒 auth | routes/showrooms.ts:142 |
+| `GET` | `/api/showrooms/sitemap-data` | 🌐 public | routes/showrooms.ts:199 |
 | `POST` | `/api/showrooms/:id/newsletter` | ⚪ optional | routes/showrooms.ts:227 |
 | `GET` | `/api/showrooms/:id/newsletter` | 🔒 auth | routes/showrooms.ts:245 |
 | `PATCH` | `/api/showrooms/:id/spotlight` | 🔒 auth | routes/showrooms.ts:258 |
 | `GET` | `/api/showrooms/:id` | ⚪ optional | routes/showrooms.ts:292 |
 | `POST` | `/api/showrooms/` | 🔒 auth | routes/showrooms.ts:305 |
-| `PUT` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:393 |
-| `DELETE` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:494 |
+| `PUT` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:395 |
+| `DELETE` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:497 |
 
 ## social — how you relate to another person, and your privacy.
 
@@ -852,11 +852,11 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/subscriptions/plans` | 🌐 public | routes/subscriptions.ts:89 |
-| `GET` | `/api/subscriptions/my` | 🔒 auth | routes/subscriptions.ts:125 |
-| `POST` | `/api/subscriptions/create` | 🔒 auth | routes/subscriptions.ts:160 |
-| `POST` | `/api/subscriptions/cancel` | 🔒 auth | routes/subscriptions.ts:264 |
-| `POST` | `/api/subscriptions/webhook` | 🌐 public | routes/subscriptions.ts:308 |
+| `GET` | `/api/subscriptions/plans` | 🌐 public | routes/subscriptions.ts:90 |
+| `GET` | `/api/subscriptions/my` | 🔒 auth | routes/subscriptions.ts:126 |
+| `POST` | `/api/subscriptions/create` | 🔒 auth | routes/subscriptions.ts:161 |
+| `POST` | `/api/subscriptions/cancel` | 🔒 auth | routes/subscriptions.ts:265 |
+| `POST` | `/api/subscriptions/webhook` | 🌐 public | routes/subscriptions.ts:309 |
 
 ## subscriptionsEtb — Prepaid ETB subscriptions through Chapa (Phase 1).
 

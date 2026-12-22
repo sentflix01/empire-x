@@ -57,17 +57,18 @@ need a payment-institution licence). Do not plan revenue on it.
 
 ## Stream 2: Business Subscriptions (LIVE)
 
-**What:** A business must hold a paid plan to publish its profile and showroom.
+**What:** Free publishes one small website; a bigger one needs a paid plan.
 
 Prices come from `backend/lib/subscriptionPlans.ts` and the platform-model
 decision. USD prices apply only to businesses outside Ethiopia.
 
 | Plan | Price / month | Main limits and features |
 |---|---|---|
+| **Free** | 0 | 1 website, 5 basic sections, 50 products, one Free business per account |
 | **Premium** | ETB 500 (USD $5) | 3 showrooms, 10,000 products, 25 sections; analytics, bulk import |
 | **Pro** | ETB 1,000 (USD $10) | Unlimited showrooms and products; everything in Premium plus live location tracking |
 | **Enterprise** | Custom | Negotiated |
-| **Normal** (closed 2026-12-22) | ETB 100 (USD $1) | Renewals only: 1 showroom, 50 products, 5 builder sections |
+| **Normal** (closed 2026-12-22) | ETB 100 (USD $1) | No longer sold; moves to Free when the paid time ends |
 
 Coming soon, not included in any plan yet: outbound webhooks, business API
 keys, custom domains and a white-label option (DECISIONS 2026-12-09 App
@@ -195,7 +196,7 @@ The wallet accepts no new money; only legacy balances can be withdrawn.
 
 ## Revenue Integrity Rules
 
-1. **Plans gate publishing** — a business without an active plan is not shown (draft deletion after 3 days; hidden after the 24-hour grace period)
+1. **Plans gate publishing** — a business is shown with an active plan or on Free with one small website (draft deletion after 3 days; hidden after the 24-hour grace period)
 2. **Webhook idempotency** — Stripe and Chapa events are claimed once in `webhook_events`, so a payment never activates a plan twice
 3. **Signed webhooks** — Stripe signature and Chapa HMAC are verified before a plan changes
 4. **Buyer–seller payments stay direct** — the platform never asks buyers to pay Nodbusiness for an order

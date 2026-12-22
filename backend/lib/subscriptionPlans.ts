@@ -2,9 +2,9 @@
  * lib/subscriptionPlans.ts — Business subscription tier definitions
  *
  * Levels on sale: Free, Premium, Pro and Enterprise (custom, by agreement).
- *   freemium  — free, default for all businesses
- *   normal    — CLOSED to new businesses (owner, 22 Dec 2026). ETB 100 or USD $1/month;
- *               kept so businesses already on it can renew and publish
+ *   freemium  — free, default for all businesses; publishes one small website (lib/freeSite.ts)
+ *   normal    — CLOSED (owner, 22 Dec 2026): Free now gives the same. Kept so paid time already
+ *               bought runs to its end; the website then moves to Free
  *   premium   — ETB 500 or USD $5/month
  *   pro       — ETB 1,000 or USD $10/month
  *
@@ -83,8 +83,8 @@ export interface PlanDefinition {
    * price (DECISIONS 2026-12-09 App batch, decision 6; NB-003, NB-034, NB-112).
    */
   comingSoon?: string[];
-  /** Not sold to new businesses; those already on it may renew. */
-  closedToNew?: boolean;
+  /** Not sold any more. Businesses on it keep it until their paid time ends. */
+  closed?: boolean;
 }
 
 /**
@@ -164,7 +164,7 @@ export function getPublicPlan(plan: PlanDefinition, opts: { inlineUsd?: boolean 
     },
     features: plan.features,
     comingSoon: plan.comingSoon ?? [],
-    closedToNew: plan.closedToNew ?? false,
+    closed: plan.closed ?? false,
     limits: TIER_LIMITS[plan.tier],
   };
 }
@@ -178,7 +178,7 @@ export const PLANS = {
     },
     interval: 'month' as const,
     label: 'Normal',
-    closedToNew: true,
+    closed: true,
     prices: { ETB: 100, USD: 1 },
     features: [
       'Business website publishing',
@@ -240,10 +240,10 @@ export const ENTERPRISE_PLAN = {
 
 export type PlanKey = keyof typeof PLANS;
 
-/** Whether a business on `currentTier` may buy or renew `tier` (closed plans: only those already on them). */
-export function canBuyTier(tier: Tier, currentTier: string | null | undefined): boolean {
+/** Whether a tier can be bought or renewed today. */
+export function isTierSold(tier: Tier): boolean {
   const plan: PlanDefinition | undefined = Object.values(PLANS).find((p) => p.tier === tier);
-  return !!plan && (!plan.closedToNew || currentTier === tier);
+  return !!plan && !plan.closed;
 }
 
-export const PLAN_CLOSED_MESSAGE = 'The Normal plan is no longer sold. Choose Premium or Pro.';
+export const PLAN_CLOSED_MESSAGE = 'The Normal plan is no longer sold: the Free level now includes the same. Choose Premium or Pro for more.';

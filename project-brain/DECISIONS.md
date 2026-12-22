@@ -3805,7 +3805,8 @@ items in the open list until confirmed.
 ### 2026-12-22 — Normal plan removed; external API data belongs to Enterprise
 
 - **Status:** Accepted (owner, 22 Dec 2026: "there is four levels these are free, premium, pro and enterprise"; "Remove
-  the Normal plan"). How businesses already on Normal are treated is **Proposed (owner to confirm)**.
+  the Normal plan"). The proposal below for businesses already on Normal, and
+  the "Effect" and "Not decided" lines about Free, are **replaced by the next entry** (same day).
 - **Decision owner:** Project owner
 - **Decision:** the levels are Free, Premium (ETB 500), Pro (ETB 1,000) and Enterprise (custom). Normal (ETB 100) is not
   sold to new businesses. This replaces the plan list of 2026-10-16. External API data is Enterprise only and coming
@@ -3820,9 +3821,34 @@ items in the open list until confirmed.
   turns on (plan phase C0). Until then only an admin can add an external source; owners can turn off or delete theirs.
 - **Known gap:** the published "Selling tools" promo video and its subtitles still say "Plans from 100 ETB a month". The
   text beside the video no longer does. The video must be made again.
-- **How to reverse:** remove `closedToNew` from `normal_monthly` and make `offeredTier` return the tier it is given; put
+- **How to reverse:** remove `closed` from `normal_monthly`; put
   `['premium', 'pro']` back in `FEATURE_MIN_TIER.external_data_sources`. No data was changed.
-- **Consequences:** `backend/lib/subscriptionPlans.ts` (`canBuyTier`), `builderSectionRequirements.js` (`offeredTier`),
+- **Consequences:** `backend/lib/subscriptionPlans.ts` (`isTierSold`),
   `subscriptionPayments.ts`, `routes/subscriptions.ts`, `routes/showrooms.ts`, draft reminder emails; the plan page, Studio,
   website banner, seller agreement; `docs/backend/SUBSCRIPTIONS.md`, `docs/legal/`, finance, investor and strategy docs.
   A lawyer should review the Terms before the production clone launches.
+
+### 2026-12-22 — Free publishes one small website
+
+- **Status:** Accepted (owner, 22 Dec 2026: "Free can publish small"). The parts marked Proposed are for the owner to
+  confirm.
+- **Decision owner:** Project owner
+- **Decision:** a business publishes one website for free: up to 5 basic sections and 50 products. This replaces "no free
+  business tier" and "publishing requires an active subscription" (2026-10-16) for small websites.
+- **Follows from it:** Normal gave exactly this for ETB 100, so it can no longer be renewed. Time already paid for runs to
+  its end.
+- **Proposed, one Free business per account:** otherwise one person could publish many websites without paying.
+- **Proposed, small websites are not deleted when a plan ends:** a website that fits Free moves there and stays online.
+  Hiding and removal after 10 days now apply only to bigger ones, and their notices explain how to fit Free.
+- **Options rejected:** a fake endless paid period (it would count as money paid in upgrade prices); a check of the
+  sections on every page view (slow, and a lapsed Premium site could stay online).
+- **Risks:** more unpaid websites to host and moderate. Reports, takedown and "Before you publish" apply to Free too.
+  Several accounts can still have one each. Paid websites are not ranked above free ones.
+- **Not decided:** whether to refund businesses that paid for Normal shortly before this change (the 14-day refund rule
+  applies). An active Normal card subscription in USD renews in Stripe until the owner of that business cancels it.
+- **How to reverse:** make `freeSiteBlocker()` always return `'sections'`. Websites already on Free stay online until
+  `free_site_since` is cleared; tell their owners first.
+- **Consequences:** `backend/lib/freeSite.ts`, `liveBusinessSql.ts` (one rule for 16 queries), `migrate117.js`, publishing,
+  product creation, the lifecycle job; plan page, Studio, website banner; Terms §4.1–4.2, seller agreement. Tests:
+  `freePublishing.db.test.js`, `renewalLifecycle.db.test.js`, `subscriptionPayments.db.test.js`. A lawyer should review
+  the Terms before the production clone launches.

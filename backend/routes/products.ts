@@ -8,6 +8,8 @@
  *   - Price-drop alerts bulk INSERT replacing sequential loop
  */
 import { protectCoordinates } from '../lib/locationPrivacy';
+import { FREE_MAX_PRODUCTS, freeProductRoom } from '../lib/freeSite';
+import { liveSubscriptionSql } from '../lib/liveBusinessSql';
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import logger from '../lib/logger';
@@ -28,6 +30,17 @@ import { checkoutReadiness, resolveProductBusiness, soleBusinessOf } from '../li
 import { uuidParams } from '../lib/uuidParams';
 
 const router = Router();
+
+/** The Free level holds 50 products (lib/freeSite.ts). Answers 403 and returns true when `adding` more do not fit. */
+async function refuseOverFreeLimit(res: Response, businessId: string | null, adding: number): Promise<boolean> {
+  const room = businessId ? await freeProductRoom(businessId) : null;
+  if (room === null || adding <= room) return false;
+  res.status(403).json({
+    error: 'product_limit', limit: FREE_MAX_PRODUCTS, requiredTier: 'premium', businessId,
+    message: `The Free level includes up to ${FREE_MAX_PRODUCTS} products. Remove some, or choose Premium to add more.`,
+  });
+  return true;
+}
 // Malformed IDs answer 404 instead of reaching Postgres (audit F-034).
 uuidParams(router, ['id']);
 const LOW_STOCK_THRESHOLD = 5;
@@ -149,8 +162,7 @@ router.get('/', optionalAuth, cacheMiddleware('products:list', 90, { varyByQuery
       conditions.push(`((p.business_id IS NULL AND p.showroom_id IS NULL) OR EXISTS (
         SELECT 1 FROM business_subscriptions paid_sub
         WHERE paid_sub.business_id=COALESCE(p.business_id,(SELECT s.business_id FROM showrooms s WHERE s.id=p.showroom_id))
-          AND paid_sub.tier <> 'freemium'
-          AND paid_sub.current_period_end > NOW() - INTERVAL '24 hours'
+          AND ${liveSubscriptionSql('paid_sub')}
       ))`);
     }
     // Private businesses are for signed-in users only (decision §7).
@@ -282,6 +294,8 @@ router.post('/scan-batch', requireAuth, async (req: Request, res: Response) => {
       sellingBusiness = await requireSellingBusiness(res, sellerId, { business_id: businessId });
       if (!sellingBusiness) return;
     }
+    const adding = items.filter((it) => typeof it?.product_id !== 'string').length;
+    if (adding && await refuseOverFreeLimit(res, sellingBusiness, adding)) return;
     await client.query('BEGIN');
     const created: string[] = []; const updated: string[] = []; const seen = new Set<string>();
     for (let i = 0; i < items.length; i++) {
@@ -398,6 +412,7 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
       data.business_id = await soleBusinessOf(req.user!.id);
     }
     if (!(await requireSellingBusiness(res, req.user!.id, data))) return;
+    if (await refuseOverFreeLimit(res, await resolveProductBusiness({ ...data, seller_id: req.user!.id }), 1)) return;
     const product = await createRecord('products', { ...data, seller_id: req.user!.id }) as Record<string, unknown>;
     await invalidateCache('products:list').catch(()=>undefined);
     // Tells the seller straight away when buyers cannot pay for this product yet.
@@ -448,6 +463,11 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
         const { rows } = await pool.query(`SELECT id FROM ${table} WHERE id=$1 AND owner_id=$2`, [updates[key], req.user!.id]);
         if (!rows.length && req.user!.role !== 'admin') { res.status(403).json({ error: `You cannot attach a product to this ${key === 'business_id' ? 'business' : 'showroom'}` }); return; }
       }
+    }
+    // Moving a product to a business on Free counts against its limit like adding one.
+    if ('business_id' in updates || 'showroom_id' in updates) {
+      const target = await resolveProductBusiness({ ...existing, ...updates });
+      if (target !== await resolveProductBusiness(existing) && await refuseOverFreeLimit(res, target, 1)) return;
     }
     const updated = await updateRecord('products', req.params.id, updates);
     if (!updated) { res.status(404).json({ error: 'Product not found' }); return; }

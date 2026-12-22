@@ -10,6 +10,7 @@
  *     continue to work unchanged because tsconfig has allowJs + commonjs
  */
 import pool from '../db/pool';
+import { liveSubscriptionSql } from '../lib/liveBusinessSql';
 import type { FilterObject, WhereResult, SortResult, ListOptions } from '../lib/types';
 import { notPrivateBusinessSql, productNotPrivateSql } from '../lib/siteVisibility';
 
@@ -35,13 +36,11 @@ function paidBusinessClause(table: string, enabled: boolean): string {
   if (!enabled) return '';
   if (table === 'businesses') {
     return ` AND EXISTS (SELECT 1 FROM business_subscriptions paid_sub
-      WHERE paid_sub.business_id=businesses.id AND paid_sub.tier <> 'freemium'
-        AND paid_sub.current_period_end > NOW() - INTERVAL '24 hours')`;
+      WHERE paid_sub.business_id=businesses.id AND ${liveSubscriptionSql('paid_sub')})`;
   }
   if (table === 'showrooms') {
     return ` AND EXISTS (SELECT 1 FROM business_subscriptions paid_sub
-      WHERE paid_sub.business_id=showrooms.business_id AND paid_sub.tier <> 'freemium'
-        AND paid_sub.current_period_end > NOW() - INTERVAL '24 hours')`;
+      WHERE paid_sub.business_id=showrooms.business_id AND ${liveSubscriptionSql('paid_sub')})`;
   }
   return '';
 }

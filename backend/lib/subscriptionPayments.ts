@@ -24,7 +24,7 @@ import { canPublishBusinessSite } from './businessSubscriptionPolicy';
 import { publishCheck } from './publishAcknowledgements';
 import { findSamplePhotos, findSampleSiteImages } from './samplePhotos';
 import { announceShowroomPublished, type PublishedShowroom } from './showroomAnnouncement';
-import { canBuyTier, PLAN_CLOSED_MESSAGE } from './subscriptionPlans';
+import { isTierSold, PLAN_CLOSED_MESSAGE } from './subscriptionPlans';
 import { invalidateSubCache } from '../middleware/tierLimit';
 import { personProfileJoin } from './personProfile';
 
@@ -43,11 +43,10 @@ async function currentSubscription(businessId: string): Promise<CurrentSubscript
 }
 
 export async function previewCheckout(businessId: string, tier: unknown, months: unknown): Promise<Quote> {
-  const current = await currentSubscription(businessId);
-  const result = quote(current, tier, months);
+  const result = quote(await currentSubscription(businessId), tier, months);
   // Checked here, not in quote(): a Normal payment started before the plan
   // closed must still be applied when it is confirmed.
-  if (!('error' in result) && !canBuyTier(result.tier, current?.tier)) {
+  if (!('error' in result) && !isTierSold(result.tier)) {
     throw new CheckoutError(400, 'plan_closed', PLAN_CLOSED_MESSAGE);
   }
   if ('error' in result) throw new CheckoutError(400, result.error, QUOTE_ERROR_MESSAGES[result.error]);

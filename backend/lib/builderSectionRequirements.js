@@ -69,6 +69,7 @@ function normalizeSections(value) {
   return sections.length ? sections : null;
 }
 
+/** 'normal' means the smallest size: publishable on Free (lib/freeSite.ts). The Normal plan itself is not sold. */
 function getRequiredBusinessTier(value) {
   const sections = normalizeSections(value);
   if (!sections) return null;
@@ -81,13 +82,4 @@ function getRequiredBusinessTier(value) {
   return required;
 }
 
-/**
- * The plan to offer an owner for a required tier. 'normal' stays the lowest
- * rank so businesses already on Normal keep publishing, but it is no longer
- * sold (owner, 22 Dec 2026): everyone else is offered Premium.
- */
-function offeredTier(required, currentTier) {
-  return required === 'normal' && currentTier !== 'normal' ? 'premium' : required;
-}
-
-module.exports = { BUILDER_SECTION_TIERS, KNOWN_SECTIONS, RETIRED_SECTIONS, normalizeSections, getRequiredBusinessTier, offeredTier };
+module.exports = { BUILDER_SECTION_TIERS, KNOWN_SECTIONS, RETIRED_SECTIONS, normalizeSections, getRequiredBusinessTier };

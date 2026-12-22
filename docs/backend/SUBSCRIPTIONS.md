@@ -18,11 +18,17 @@
 | `enterprise` | Custom in ETB or USD | By agreement | By agreement | By agreement |
 | `normal` (closed) | ETB 100 or USD $1 | 50 | 5GB | 1 |
 
-**Normal is closed to new businesses (owner, 2026-12-22).** `closedToNew` on the plan and `canBuyTier()` in
-`backend/lib/subscriptionPlans.ts` decide who may buy it: only a business whose subscription row is already on
-`normal`. Everyone else gets `400 plan_closed` from `/quote`, `/checkout` and `/create`. A Normal payment started
-before the plan closed is still applied when it is confirmed. `normal` also stays the lowest publishing rank, so
-those businesses can keep publishing up to 5 sections; `offeredTier()` offers Premium to everyone else.
+**Free publishes one small website (owner, 2026-12-22; `backend/lib/freeSite.ts`).** Up to 5 basic sections, one
+published website, 50 products (drafts count), and one Free business per account. Publishing sets
+`business_subscriptions.free_site_since` (migrate117) with `tier = 'freemium'`; it counts only while the tier is
+`freemium`. The public visibility rule is in one place: `liveSubscriptionSql()` for SQL and
+`getBusinessSubscriptionAccess().hiddenFromPublic` for routes. When Free is not enough, publishing answers
+`402 subscription_required` with `requiredTier` and a `reason`: `sections`, `websites`, `products`, `account` or
+`card_subscription`. Adding a 51st product answers `403 product_limit`.
+
+**Normal is no longer sold (owner, 2026-12-22):** Free includes the same. `/quote`, `/checkout` and `/create` answer
+`400 plan_closed`. Paid time runs to its end and the website then moves to Free. A Normal payment started before the
+change is still applied when it is confirmed. In `getRequiredBusinessTier()`, `'normal'` means "small enough for Free".
 
 **External API data sources are Enterprise only and coming soon (owner, 2026-12-22).** No stored tier means
 "Enterprise" yet, so `FEATURE_MIN_TIER.external_data_sources` is empty: only an admin can add or change a source.
@@ -98,7 +104,7 @@ Public. Returns all available plan definitions.
     "label": "Normal",
     "prices": { "ETB": 100, "USD": 1 },
     "currencyAvailability": { "ETB": false, "USD": false },
-    "closedToNew": true,
+    "closed": true,
     "features": [...]
   },
   "enterprise": {
@@ -247,6 +253,9 @@ Runs every 15 minutes (`subscription-lifecycle` job, `scripts/business-subscript
   ends, **in the app and by email**. The in-app notice is claimed separately
   (`<notice>:app` in `business_subscription_notices`), so it is delivered once even
   when email fails, while the email is retried on the next run.
+- **A website that fits Free moves there when its plan ends** ("Your website is now on Free") and is not hidden or
+  removed. The 3-day reminder says so. A card subscription Stripe may still collect moves only from day 9; if it is paid later, `invoice.paid` gives the plan back. The rest of
+  this list is for bigger websites.
 - The website is hidden after the 24-hour grace period. If it remains unpaid after
   the final day-10 notice, the business and its products are permanently deleted,
   and the owner is blocked from creating a new business for one month. Removal
@@ -259,7 +268,7 @@ Runs every 15 minutes (`subscription-lifecycle` job, `scripts/business-subscript
   Chapa (a late payment still counts), then marks the rest `expired`.
 - An unpublished website draft is reminded at 24, 48, and 72 hours; it is deleted
   only after the final reminder succeeds.
-- Draft reminders show the plan price in both ETB and USD.
+- Draft reminders show the plan price in both ETB and USD, or say that the website can publish on Free.
 
 ---
 

@@ -2,7 +2,9 @@
 
 ## 2026-12-22 — Plan for companies that already have a website
 
-- The Normal plan is closed to new businesses: Free, Premium, Pro and Enterprise remain. External API data is
+- Free publishes one small website, and small websites move to Free when a plan ends (DECISIONS 2026-12-22, "Free
+  publishes one small website").
+- The Normal plan is no longer sold: Free, Premium, Pro and Enterprise remain. External API data is
   Enterprise only and coming soon (DECISIONS 2026-12-22, "Normal plan removed").
 - Added `docs/product/CONNECTED_BUSINESS_PLAN.md` (planned, not built) and its line in the document register;
   linked from `docs/product/DEVELOPER_PLATFORM_PLAN.md` (DECISIONS 2026-12-22, "Connected businesses").

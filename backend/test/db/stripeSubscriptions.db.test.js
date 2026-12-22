@@ -126,4 +126,18 @@ describe('Stripe USD plans in test mode', () => {
     expect(res.status).toBe(200);
     expect((await sub()).status).toBe('active');
   });
+
+  it('gives the plan back when the card is paid after the site moved to Free', async () => {
+    await pool.query(
+      `UPDATE business_subscriptions SET tier = 'freemium', free_site_since = NOW(), paid_tier_before_free = 'premium', current_period_end = NULL
+        WHERE business_id = $1`, [businessId]);
+    const end = fake.period.end + 90 * 86400;
+    await webhook({ id: `evt_${tag()}`, type: 'invoice.paid', data: { object: {
+      parent: { subscription_details: { subscription: 'sub_test_1' } },
+      lines: { data: [{ period: { start: fake.period.end, end } }] },
+    } } });
+    const row = await sub();
+    expect(row).toMatchObject({ tier: 'premium', status: 'active' });
+    expect(new Date(row.current_period_end).getTime()).toBe(end * 1000);
+  });
 });

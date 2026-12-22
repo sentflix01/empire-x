@@ -1,6 +1,6 @@
 import pool from '../db/pool';
-import { BUILDER_SECTION_TIERS, businessTierMeetsRequirement, getBusinessSubscriptionAccess, getRequiredBusinessTier, offeredTier } from '../lib/businessSubscriptionPolicy';
-import { canBuyTier, COMING_SOON_FEATURES, ENTERPRISE_PLAN, FEATURE_MIN_TIER, getPublicPlan, isBillingCurrency, isPlanKey, matchesPlanStripePrice, PLANS } from '../lib/subscriptionPlans';
+import { BUILDER_SECTION_TIERS, businessTierMeetsRequirement, getBusinessSubscriptionAccess, getRequiredBusinessTier } from '../lib/businessSubscriptionPolicy';
+import { COMING_SOON_FEATURES, ENTERPRISE_PLAN, FEATURE_MIN_TIER, getPublicPlan, isBillingCurrency, isPlanKey, isTierSold, matchesPlanStripePrice, PLANS } from '../lib/subscriptionPlans';
 import { SECTION_TYPES } from '../../frontend-next/lib/builderSections';
 
 jest.mock('../db/pool', () => ({ __esModule: true, default: { query: jest.fn() } }));
@@ -98,7 +98,7 @@ describe('monthly business plans', () => {
 });
 
 describe('builder section subscription requirements', () => {
-  it('requires Normal for up to five base sections', () => {
+  it('counts up to five base sections as the smallest size (publishes on Free)', () => {
     expect(getRequiredBusinessTier([
       { type: 'hero' }, { type: 'about' }, { type: 'items' }, { type: 'contact' }, { type: 'social' },
     ])).toBe('normal');
@@ -109,7 +109,7 @@ describe('builder section subscription requirements', () => {
     expect(getRequiredBusinessTier(SECTION_TYPES.slice(0, 6).map(section => ({ type: section.key })))).toBe('premium');
   });
 
-  it('publishes the local-business pieces (pay, hours, menu, offer) on the Normal plan', () => {
+  it('publishes the local-business pieces (pay, hours, menu, offer) at the smallest size', () => {
     expect(getRequiredBusinessTier([{ type: 'hero' }, { type: 'payment_info' }, { type: 'hours' }, { type: 'menu' }, { type: 'offer' }])).toBe('normal');
   });
 
@@ -172,21 +172,11 @@ describe('plan feature lists sell only what is built', () => {
   });
 });
 
-// Owner, 22 Dec 2026: "Remove the Normal plan".
-describe('Normal is closed to new businesses', () => {
-  it('is sold only to a business already on it', () => {
-    for (const current of [undefined, null, 'freemium', 'premium', 'pro']) expect(canBuyTier('normal', current)).toBe(false);
-    expect(canBuyTier('normal', 'normal')).toBe(true);
-    expect(canBuyTier('premium', null)).toBe(true);
-    expect(canBuyTier('pro', 'normal')).toBe(true);
-    expect(getPublicPlan(PLANS.normal_monthly).closedToNew).toBe(true);
-    expect(getPublicPlan(PLANS.premium_monthly).closedToNew).toBe(false);
-  });
-
-  it('offers Premium where Normal was enough, except to a business on Normal', () => {
-    expect(offeredTier('normal')).toBe('premium');
-    expect(offeredTier('normal', 'freemium')).toBe('premium');
-    expect(offeredTier('normal', 'normal')).toBe('normal');
-    expect(offeredTier('pro', 'normal')).toBe('pro');
-  });
+// Owner, 22 Dec 2026: "Remove the Normal plan"; Free now gives the same.
+it('sells Premium and Pro, and no longer sells Normal', () => {
+  expect(isTierSold('normal')).toBe(false);
+  expect(isTierSold('premium')).toBe(true);
+  expect(isTierSold('pro')).toBe(true);
+  expect(getPublicPlan(PLANS.normal_monthly).closed).toBe(true);
+  expect(getPublicPlan(PLANS.premium_monthly).closed).toBe(false);
 });

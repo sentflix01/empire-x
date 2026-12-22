@@ -61,15 +61,8 @@ afterAll(async () => {
   await deleteUser(stranger.id);
 });
 
-// Normal is closed to new businesses (owner, 22 Dec 2026); a business that was on it may renew.
-async function wasOnNormal(id) {
-  await pool.query(
-    `INSERT INTO business_subscriptions (business_id, tier, status, currency, billing_provider, current_period_start, current_period_end)
-     VALUES ($1, 'normal', 'active', 'ETB', 'chapa', NOW() - INTERVAL '40 days', NOW() - INTERVAL '1 hour')`, [id]);
-}
-
-describe('closed plan', () => {
-  it('does not price or sell Normal to a business that is not on it', async () => {
+describe('closed Normal plan (owner, 22 Dec 2026)', () => {
+  it('cannot be priced, bought or renewed', async () => {
     const quote = await request(app).get(`/api/subscriptions/quote?businessId=${businessId}&plan=normal&months=1`).set(auth(owner));
     expect(quote.status).toBe(400);
     expect(quote.body.error).toBe('plan_closed');
@@ -83,10 +76,9 @@ describe('closed plan', () => {
     try {
       const { rows: [biz] } = await pool.query(
         `INSERT INTO businesses (owner_id, business_name, business_category) VALUES ($1, 'Started Before', 'shop') RETURNING id`, [late.id]);
-      await wasOnNormal(biz.id);
-      const start = await request(app).post('/api/subscriptions/checkout').set(auth(late)).send({ business_id: biz.id, plan: 'normal', months: 1 });
+      const start = await request(app).post('/api/subscriptions/checkout').set(auth(late)).send({ business_id: biz.id, plan: 'premium', months: 1 });
       expect(start.status).toBe(200);
-      await pool.query('DELETE FROM business_subscriptions WHERE business_id = $1', [biz.id]); // never on Normal
+      await pool.query("UPDATE subscription_payments SET tier = 'normal', amount = 100 WHERE provider_ref = $1", [start.body.tx_ref]);
       await payInSandbox(start.body.tx_ref);
       expect((await status(start.body.tx_ref, late)).body).toMatchObject({ status: 'paid', tier: 'normal' });
     } finally {
@@ -97,14 +89,13 @@ describe('closed plan', () => {
 
 describe('first payment', () => {
   let first;
-  beforeAll(() => wasOnNormal(businessId));
 
-  it('quotes and starts a Chapa checkout for Normal, 1 month', async () => {
-    const quote = await request(app).get(`/api/subscriptions/quote?businessId=${businessId}&plan=normal&months=1`).set(auth(owner));
+  it('quotes and starts a Chapa checkout for Premium, 1 month', async () => {
+    const quote = await request(app).get(`/api/subscriptions/quote?businessId=${businessId}&plan=premium&months=1`).set(auth(owner));
     expect(quote.status).toBe(200);
-    expect(quote.body).toMatchObject({ kind: 'new', tier: 'normal', amount: 100, currency: 'ETB' });
-    first = await checkout({ plan: 'normal', months: 1 });
-    expect(first).toMatchObject({ amount: 100, currency: 'ETB', kind: 'new' });
+    expect(quote.body).toMatchObject({ kind: 'new', tier: 'premium', amount: 500, currency: 'ETB' });
+    first = await checkout({ plan: 'premium', months: 1 });
+    expect(first).toMatchObject({ amount: 500, currency: 'ETB', kind: 'new' });
   });
 
   it('sends Chapa a return link with only the payment reference', () => {
@@ -119,17 +110,17 @@ describe('first payment', () => {
     expect(res.body.checkout_url).toBe(first.checkout_url);
     const history = await request(app).get(`/api/subscriptions/payments?businessId=${businessId}`).set(auth(owner));
     expect(history.body.payments[0]).toMatchObject({ status: 'pending', checkout_url: first.checkout_url });
-    expect(new Date((await sub()).current_period_end).getTime()).toBeLessThan(Date.now()); // still the old, ended period
+    expect(await sub()).toBeUndefined();
   });
 
   it('activates the plan once paid, with a receipt and a notice', async () => {
     await payInSandbox(first.tx_ref);
     const res = await status(first.tx_ref);
-    expect(res.body).toMatchObject({ status: 'paid', tier: 'normal' });
+    expect(res.body).toMatchObject({ status: 'paid', tier: 'premium' });
     expect(res.body.checkout_url).toBeNull();
     expect(res.body.receipt_number).toMatch(/^NB-\d{4}-\d{6}$/);
     const s = await sub();
-    expect(s).toMatchObject({ tier: 'normal', status: 'active', billing_provider: 'chapa' });
+    expect(s).toMatchObject({ tier: 'premium', status: 'active', billing_provider: 'chapa' });
     const days = (new Date(s.current_period_end).getTime() - Date.now()) / 86_400_000;
     expect(days).toBeGreaterThan(27);
     expect(days).toBeLessThan(32);
@@ -161,7 +152,7 @@ describe('first payment', () => {
     const paymentId = (await status(first.tx_ref)).body.payment_id;
     const mine = await request(app).get(`/api/subscriptions/payments/${paymentId}/receipt`).set(auth(owner));
     expect(mine.status).toBe(200);
-    expect(mine.body).toMatchObject({ plan: 'Normal', amount: '100.00', currency: 'ETB', provider: 'chapa' });
+    expect(mine.body).toMatchObject({ plan: 'Premium', amount: '500.00', currency: 'ETB', provider: 'chapa' });
     expect((await request(app).get(`/api/subscriptions/payments/${paymentId}/receipt`).set(auth(stranger))).status).toBe(404);
     expect((await status(first.tx_ref, stranger)).status).toBe(404);
   });
@@ -170,8 +161,8 @@ describe('first payment', () => {
 describe('renewal and upgrade', () => {
   it('extends a renewal from the current end date', async () => {
     const before = new Date((await sub()).current_period_end);
-    const renewal = await checkout({ plan: 'normal', months: 3 });
-    expect(renewal).toMatchObject({ kind: 'renewal', amount: 300 });
+    const renewal = await checkout({ plan: 'premium', months: 3 });
+    expect(renewal).toMatchObject({ kind: 'renewal', amount: 1500 });
     await payInSandbox(renewal.tx_ref);
     expect((await status(renewal.tx_ref)).body.status).toBe('paid');
     const after = new Date((await sub()).current_period_end);
@@ -183,7 +174,7 @@ describe('renewal and upgrade', () => {
     const before = (await sub()).current_period_end;
     const upgrade = await checkout({ plan: 'pro', months: 0 });
     expect(upgrade.kind).toBe('upgrade');
-    expect(upgrade.amount).toBeGreaterThan(900 * 3); // about four months left at 900/month difference
+    expect(upgrade.amount).toBeGreaterThan(500 * 3); // about four months left at 500/month difference
     await payInSandbox(upgrade.tx_ref);
     expect((await status(upgrade.tx_ref)).body.status).toBe('paid');
     const s = await sub();
@@ -192,7 +183,7 @@ describe('renewal and upgrade', () => {
   });
 
   it('refuses a downgrade during a paid period', async () => {
-    const res = await request(app).post('/api/subscriptions/checkout').set(auth(owner)).send({ business_id: businessId, plan: 'normal', months: 1 });
+    const res = await request(app).post('/api/subscriptions/checkout').set(auth(owner)).send({ business_id: businessId, plan: 'premium', months: 1 });
     expect(res.status).toBe(400);
     expect(res.body.error).toBe('downgrade_not_allowed');
   });
@@ -209,7 +200,7 @@ describe('safety', () => {
   });
 
   it('will not start a checkout for someone else\'s business', async () => {
-    const res = await request(app).post('/api/subscriptions/checkout').set(auth(stranger)).send({ business_id: businessId, plan: 'normal', months: 1 });
+    const res = await request(app).post('/api/subscriptions/checkout').set(auth(stranger)).send({ business_id: businessId, plan: 'premium', months: 1 });
     expect(res.status).toBe(404);
   });
 });

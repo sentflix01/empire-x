@@ -431,6 +431,9 @@ open-database image hosts, https, no redirects, JPEG/PNG/WebP up to 5 MB, bytes 
 Any other link: 422.
 
 ### POST /api/products/scan-batch
+
+A business on the Free level holds 50 products, drafts included. Going over answers `403 product_limit`, here and on
+`POST /api/products`.
 Quick scan mode's "Save all". `{ "items": [...], "business_id"? }`, up to 200 items, each either
 `{ "product_id", "add_stock" }` (one of yours) or a new product (`title`, `price`, `stock`, `barcode`,
 optional `description`, `category`, `manufacturer`, `unit`, `images`). All or nothing in one

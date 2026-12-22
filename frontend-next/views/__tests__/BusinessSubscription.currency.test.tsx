@@ -29,7 +29,7 @@ const plans = {
   normal_monthly: {
     tier: 'normal',
     label: 'Normal',
-    closedToNew: true,
+    closed: true,
     prices: { ETB: 100, USD: 1 },
     currencyAvailability: { ETB: true, USD: true },
     features: [],
@@ -127,19 +127,25 @@ describe('business subscription billing currency', () => {
     expect(soon).toHaveTextContent('Business API keys');
   });
 
-  // DECISIONS 2026-12-22: four levels; Normal is closed to new businesses.
-  it('does not offer Normal to a business that is not on it, even from an old link', async () => {
+  // DECISIONS 2026-12-22: Free, Premium, Pro and Enterprise; Normal is closed.
+  it('shows the Free level and not Normal to a business without a plan', async () => {
     currentTier = 'freemium';
-    route.searchParams = new URLSearchParams({ requiredTier: 'normal' });
     render(<BusinessSubscriptionPage />);
-    await screen.findByText('Premium', { selector: 'p' });
-    await waitFor(() => expect(screen.getByText(/sections require the Premium plan/)).toBeInTheDocument());
+    expect(await screen.findByText('Free', { selector: 'p' })).toBeInTheDocument();
     expect(screen.queryByText('Normal', { selector: 'p' })).not.toBeInTheDocument();
   });
 
-  it('keeps the Normal card for a business already on it, and says it is closed', async () => {
+  it('tells a business on Normal that it moves to Free, and does not let it pay again', async () => {
     render(<BusinessSubscriptionPage />);
-    expect(await screen.findByText(/Normal plan is no longer sold to new businesses/)).toBeInTheDocument();
+    const note = await screen.findByText(/Normal plan is no longer sold.*moves to Free/);
+    expect(within(note.closest<HTMLDivElement>('.bg-card')!).queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('says why Free was not enough when it was not the sections', async () => {
+    currentTier = 'freemium';
+    route.searchParams = new URLSearchParams({ requiredTier: 'premium', reason: 'account' });
+    render(<BusinessSubscriptionPage />);
+    expect(await screen.findByText(/already has a business on Free/)).toBeInTheDocument();
   });
 
   it('shows external API data as coming soon under Enterprise', async () => {

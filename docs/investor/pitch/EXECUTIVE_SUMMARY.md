@@ -11,7 +11,7 @@
 > Current facts: revenue is **business subscriptions only** —
 > Premium ETB 500, Pro ETB 1,000 per month (USD $5 / $10 only for
 > businesses outside Ethiopia), Enterprise custom (`backend/lib/subscriptionPlans.ts`).
-> The Normal plan (ETB 100) is closed to new businesses since 2026-12-22.
+> Free publishes one small website; Normal (ETB 100) is no longer sold (2026-12-22).
 > Commission is **0%**, buyers pay sellers **directly**, Nodbusiness holds **no
 > customer funds** and the **wallet is retired** (decision 2026-10-16,
 > `docs/decisions/platform-model-decisions.md`). There is **no M-Pesa
@@ -80,7 +80,7 @@ Nodbusiness is a three-in-one platform:
 
 ### Business Model
 
-- **Subscriptions (live, the only revenue stream):** Premium ETB 500 / Pro ETB 1,000 per month (USD $5/$10 outside Ethiopia; Normal ETB 100 closed to new businesses 2026-12-22); Enterprise custom. Billed through Chapa or Stripe
+- **Subscriptions (live, the only revenue stream):** Premium ETB 500 / Pro ETB 1,000 per month (USD $5/$10 outside Ethiopia; Normal no longer sold; one small website is free); Enterprise custom. Billed through Chapa or Stripe
 - **Commission:** 0% on orders
 - **Template marketplace and featured placement:** concepts only, not built
 

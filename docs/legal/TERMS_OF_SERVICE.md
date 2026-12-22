@@ -3,7 +3,7 @@
 > **Classification:** Confidential — Internal Use Only (Public when published)
 > **Version:** 1.0
 > **Effective Date:** October 2026
-> **Last Updated:** 2026-12-22 (§4.1: Normal closed to new businesses; external API data planned for Enterprise only). Earlier: 2026-12-09 (§8.3 enforcement and appeals — in-app and `/appeal` route, 180 days, NB-012 — §9.3 retention and §14 governing law aligned with the published in-app Terms and the code: audit NB-124, NB-025; §13.4 wallet line corrected. Earlier wording: `git show 0a49d138:docs/legal/TERMS_OF_SERVICE.md`.) Sections 2 and 4.1–4.2 were aligned on 2026-12-05. The in-app Terms (`frontend-next/views/ServiceAgreement.tsx`) are what users see. A lawyer should review this before the production clone launches.
+> **Last Updated:** 2026-12-22 (§4.1–4.2: Free publishes one small website; Normal no longer sold; external API data planned for Enterprise only). Earlier: 2026-12-09 (§8.3 enforcement and appeals — in-app and `/appeal` route, 180 days, NB-012 — §9.3 retention and §14 governing law aligned with the published in-app Terms and the code: audit NB-124, NB-025; §13.4 wallet line corrected. Earlier wording: `git show 0a49d138:docs/legal/TERMS_OF_SERVICE.md`.) Sections 2 and 4.1–4.2 were aligned on 2026-12-05. The in-app Terms (`frontend-next/views/ServiceAgreement.tsx`) are what users see. A lawyer should review this before the production clone launches.
 
 ---
 
@@ -78,20 +78,19 @@ table must be corrected. Each subscription covers one Business profile.
 
 | Plan | Monthly (ETB) | Monthly (USD, businesses outside Ethiopia only) | Key Limits |
 |------|---------------|---------------|------------|
-| **Draft (no plan)** | Free | Free | Build and save one draft site (1 showroom, 5 sections, 50 products, 5 GB). Publishing requires a paid plan; an unpublished draft is deleted after 3 days |
+| **Free** | Free | Free | Publish one small website: up to 5 basic sections, 50 products, 5 GB storage. One Free business per account. An unpublished draft is deleted after 3 days |
 | **Premium** | ETB 500 | $5 | 3 showrooms, up to 25 sections, 10,000 products, 50 GB storage, inventory catalog, bookings and appointments, bulk CSV import, full analytics |
 | **Pro** | ETB 1,000 | $10 | Unlimited sections, showrooms and products, 500 GB storage, everything in Premium, live GPS location tracking, priority support. Outbound webhooks, business API keys, custom domain and a white-label option are planned ("coming soon") and are **not** included in any plan yet |
 | **Enterprise** | Custom terms | Custom terms | Contact sales. External API data sources are planned for Enterprise ("coming soon") and are **not** included yet |
 
-**Normal (ETB 100 or USD $1) is closed to new businesses since 2026-12-22.** A business already on it keeps its limits
-(1 showroom, up to 5 sections, 50 products, 5 GB) and may renew. We will give 30 days' notice (Section 15)
-before this ends.
+**Normal (ETB 100 or USD $1) is no longer sold since 2026-12-22,** because Free includes the same. Time already paid for
+runs to its end; the website then moves to Free.
 
 ### 4.2 Billing Terms
 - **Billing currency:** ETB. USD prices apply only to businesses billed outside Ethiopia
 - **ETB plans** are prepaid through Chapa for the number of months you choose; **USD plans** are billed monthly in advance through Stripe and auto-renew unless cancelled
 - **Taxes** added where applicable (VAT, withholding)
-- **After a subscription expires:** the site stays public for 24 hours, is then hidden from everyone but the owner, and is permanently deleted on day 10 unless renewed (the owner is warned on days 3, 7 and 9)
+- **After a subscription expires:** a website that fits Free (Section 4.1) moves to Free and stays online. A bigger site stays public for 24 hours, is then hidden from everyone but the owner, and is permanently deleted on day 10 unless renewed (the owner is warned on days 3, 7 and 9)
 - **Refunds** per the [Refund Policy](REFUND_POLICY.md)
 
 ### 4.3 Upgrades/Downgrades

@@ -11,7 +11,7 @@
 > Current facts: revenue is **business subscriptions only** —
 > Premium ETB 500, Pro ETB 1,000 per month (USD $5 / $10 only for
 > businesses outside Ethiopia), Enterprise custom (`backend/lib/subscriptionPlans.ts`).
-> The Normal plan (ETB 100) is closed to new businesses since 2026-12-22.
+> Free publishes one small website; Normal (ETB 100) is no longer sold (2026-12-22).
 > Commission is **0%**, buyers pay sellers **directly**, Nodbusiness holds **no
 > customer funds** and the **wallet is retired** (decision 2026-10-16,
 > `docs/decisions/platform-model-decisions.md`). There is **no M-Pesa
@@ -121,7 +121,7 @@ Seed Round • $500K • $4M Cap SAFE
 
 | Revenue Stream | Model | Year 3 Projection |
 |----------------|-------|-------------------|
-| **Subscriptions** (live) | Premium ETB 500 / Pro ETB 1,000 per month (USD $5/$10 outside Ethiopia; Normal ETB 100 closed to new businesses 2026-12-22); Enterprise custom | Pending rebuild of the financial model |
+| **Subscriptions** (live) | Premium ETB 500 / Pro ETB 1,000 per month (USD $5/$10 outside Ethiopia; Normal no longer sold; one small website is free); Enterprise custom | Pending rebuild of the financial model |
 | **Template Marketplace** | Not built (concept) | — |
 | **Featured Placement** | Not built (concept) | — |
 | **Transaction Fees** | None: 0% commission (platform model decision 2026-10-16) | — |

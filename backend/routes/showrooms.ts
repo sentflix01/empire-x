@@ -1,4 +1,6 @@
 import { publishCheck } from '../lib/publishAcknowledgements';
+import { activateFreeSite } from '../lib/freeSite';
+import { liveSubscriptionSql } from '../lib/liveBusinessSql';
 import { findSamplePhotos, findSampleSiteImages } from '../lib/samplePhotos';
 import { Router } from 'express';
 import type { Request, Response } from 'express';
@@ -77,8 +79,7 @@ router.get('/slug/:slug', optionalAuth, async (req: Request, res: Response) => {
   try {
     const realFilter = req.realOnly ? `AND owner_id IN (SELECT id FROM users WHERE is_seed=FALSE AND is_demo=FALSE)
       AND EXISTS (SELECT 1 FROM business_subscriptions paid_sub
-        WHERE paid_sub.business_id=showrooms.business_id AND paid_sub.tier <> 'freemium'
-          AND paid_sub.current_period_end > NOW() - INTERVAL '24 hours')` : '';
+        WHERE paid_sub.business_id=showrooms.business_id AND ${liveSubscriptionSql('paid_sub')})` : '';
     // business_type (public, as in link previews) lets the page pick
     // type-specific wording, e.g. the confidentiality note for legal and
     // financial sites (Professional Services audit F-003).
@@ -199,8 +200,7 @@ router.get('/sitemap-data', async (req: Request, res: Response) => {
   try {
     const realFilter = req.realOnly ? `AND owner_id IN (SELECT id FROM users WHERE is_seed=FALSE AND is_demo=FALSE)
       AND EXISTS (SELECT 1 FROM business_subscriptions paid_sub
-        WHERE paid_sub.business_id=showrooms.business_id AND paid_sub.tier <> 'freemium'
-          AND paid_sub.current_period_end > NOW() - INTERVAL '24 hours')` : '';
+        WHERE paid_sub.business_id=showrooms.business_id AND ${liveSubscriptionSql('paid_sub')})` : '';
     // One URL per distinct page: an owner who publishes the same template several times
     // gets copies with identical content and timestamped slugs. Search engines treat those
     // as duplicates, so list one of them: a clean slug first, then the oldest copy.
@@ -358,6 +358,8 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
     } else if (!req.user!.is_demo && fields.status === 'draft') {
       fields.expires_at = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
     }
+    // Without a paid plan this business publishes on Free; nothing changes while a plan runs.
+    if (fields.status === 'published' && businessId && !req.user!.is_demo) await activateFreeSite(businessId);
     const showroom = await createRecord('showrooms', { ...fields, slug: finalSlug, owner_id: req.user!.id });
     if (businessProfileRequired) {
       res.status(409).json({ error: 'business_profile_required', draftId: showroom.id, message: 'Your draft is saved. Create a Business profile, then link it before publishing.' });
@@ -368,7 +370,7 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
       return;
     }
     if (subscriptionRequired) {
-      res.status(402).json(await subscriptionRequiredBody(businessId!, String(showroom.id), requiredTier!));
+      res.status(402).json(await subscriptionRequiredBody(businessId!, req.user!.id, String(showroom.id), requiredTier!, requestedSections));
       return;
     }
     if (samplePhotosLeft.length) {
@@ -451,13 +453,13 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
       const requestedSections = updates.sections ?? existing.sections;
       const requiredTier = getRequiredBusinessTier(requestedSections);
       if (!requiredTier) { res.status(400).json({ error: 'invalid_showroom_sections', message: 'Website sections must be a valid JSON array before publishing.' }); return; }
-      if (!await canPublishBusinessSite(businessId, req.user!.id, requestedSections)) {
+      if (!await canPublishBusinessSite(businessId, req.user!.id, requestedSections, req.params.id)) {
         if (existing.status === 'draft') {
           updates.status = 'draft';
           updates.expires_at = existing.expires_at ?? new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
           await updateRecord('showrooms', req.params.id, updates);
         }
-        res.status(402).json(await subscriptionRequiredBody(businessId, req.params.id, requiredTier));
+        res.status(402).json(await subscriptionRequiredBody(businessId, req.user!.id, req.params.id, requiredTier, requestedSections));
         return;
       }
       // Before you publish (owner decision 29 Nov 2026): every topic the site touches must be acknowledged.
@@ -473,6 +475,7 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
           message: 'Read and confirm the topics your website touches, then publish.' });
         return;
       }
+      await activateFreeSite(businessId); // Free level; nothing changes while a paid plan runs.
       updates.expires_at = null;
     } else if (!req.user!.is_demo && updates.status === 'draft' && existing.status !== 'draft') {
       updates.expires_at = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);

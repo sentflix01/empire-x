@@ -2,8 +2,8 @@
 
 > **Model update (2026-10-16, `docs/decisions/platform-model-decisions.md`):** paid
 > plans are live at fixed prices (Premium ETB 500 / Pro ETB 1,000
-> per month; USD $1/$5/$10 outside Ethiopia; Enterprise custom — source
-> `backend/lib/subscriptionPlans.ts`). There is no free business tier, no wallet,
+> per month; USD $5/$10 outside Ethiopia; Enterprise custom — source
+> `backend/lib/subscriptionPlans.ts`). Free publishes one small website. There is no wallet,
 > 0% commission, and Nodbusiness holds no customer funds. The template marketplace
 > and featured placement below are **concepts, not built**. This is the canonical
 > GTM file; `GO_TO_MARKET_STRATEGY.md` is superseded.
@@ -157,7 +157,7 @@ professional, unique showrooms.
 (the earlier AI-adjusted ~$19/$49/$99 design was not built and is retired).
 
 ```text
-No free business tier: an unsubscribed draft showroom is deleted after 3 days.
+Free    — one small website (5 basic sections, 50 products); drafts are deleted after 3 days
 
 Premium — ETB 500/month (USD $5)    + webhooks, API keys, analytics, bulk import
 Pro     — ETB 1,000/month (USD $10) + live location tracking

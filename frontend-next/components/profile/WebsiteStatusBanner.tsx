@@ -10,7 +10,7 @@ import { getSectionPlanRequirement } from '@/lib/sectionPlanRequirement';
 import { getBuilderCategoryQuery } from '@/lib/showroomCategoryMapping';
 
 interface Site { id: string; title?: string; status?: string; business_id?: string | null; sections?: unknown; expires_at?: string | null; updated_at?: string }
-interface Subscription { tier?: string; status?: string; current_period_end?: string | null }
+interface Subscription { tier?: string; status?: string; current_period_end?: string | null; free_site_since?: string | null }
 
 export type WebsiteStatus =
   | { kind: 'live' }
@@ -21,7 +21,7 @@ export type WebsiteStatus =
 /**
  * Why the owner's business is or isn't visible to customers and in feeds.
  * A website shows in feeds only when it is published and the business has a
- * paid (or free trial) period running (paid publishing, decision §4).
+ * paid (or free trial) period running, or is on Free with its one small site.
  */
 export function websiteStatus(sites: Site[], businessId: string, sub: Subscription | null, now = Date.now()): WebsiteStatus {
   const mine = sites.filter((s) => String(s.business_id ?? '') === businessId);
@@ -29,10 +29,11 @@ export function websiteStatus(sites: Site[], businessId: string, sub: Subscripti
   const end = sub?.current_period_end ? new Date(sub.current_period_end).getTime() : null;
   const paid = Boolean(sub && sub.tier && sub.tier !== 'freemium' && end && end > now);
   const published = mine.filter((s) => s.status === 'published').sort(byRecent)[0];
-  if (published) return paid ? { kind: 'live' } : { kind: 'hidden', site: published, endedOn: sub?.current_period_end ?? null };
+  const onFree = sub?.tier === 'freemium' && Boolean(sub.free_site_since);
+  if (published) return paid || onFree ? { kind: 'live' } : { kind: 'hidden', site: published, endedOn: sub?.current_period_end ?? null };
   const draft = mine.filter((s) => s.status === 'draft' && (!s.expires_at || new Date(s.expires_at).getTime() > now)).sort(byRecent)[0];
   if (draft) {
-    const need = getSectionPlanRequirement(parseShowroomSections(draft.sections).keys, sub?.tier);
+    const need = getSectionPlanRequirement(parseShowroomSections(draft.sections).keys);
     return { kind: 'draft', site: draft, paid, requiredTier: need.tier, requiredLabel: need.label, requiredPrice: need.price };
   }
   return { kind: 'no_site' };
@@ -78,9 +79,11 @@ export default function WebsiteStatusBanner({ businessId, ownerId, businessCateg
     title = t('websiteStatus.draftTitle', { title: status.site.title || t('website.yours') });
     body = status.paid
       ? t('websiteStatus.draftPaid')
+      : !status.requiredPrice ? t('websiteStatus.draftFree')
       : t('websiteStatus.draftUnpaid', { plan: status.requiredLabel, price: status.requiredPrice.toLocaleString() });
     if (status.site.expires_at) body += ` ${t('websiteStatus.draftExpires', { date: formatDay(status.site.expires_at) })}`;
-    action = status.paid
+    // Paid, or small enough for Free: Studio publishes it. Otherwise the plan comes first.
+    action = status.paid || !status.requiredPrice
       ? { href: `/showroom/create?edit=${encodeURIComponent(status.site.id)}`, label: t('websiteStatus.publish') }
       : { href: planHref({ draftId: status.site.id, requiredTier: status.requiredTier }), label: t('websiteStatus.publish') };
   } else if (status.kind === 'hidden') {

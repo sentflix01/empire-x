@@ -19,6 +19,7 @@
  * Buyer and seller names, emails, phones and addresses are never selected.
  */
 import pool from '../db/pool';
+import { liveSubscriptionSql } from './liveBusinessSql';
 import logger from './logger';
 
 export interface AssistantSource {
@@ -110,15 +111,13 @@ async function rows<T = Record<string, unknown>>(label: string, sql: string, par
 const PAID_PRODUCT_SQL = `((p.business_id IS NULL AND p.showroom_id IS NULL) OR EXISTS (
   SELECT 1 FROM business_subscriptions paid_sub
    WHERE paid_sub.business_id = COALESCE(p.business_id, (SELECT s.business_id FROM showrooms s WHERE s.id = p.showroom_id))
-     AND paid_sub.tier <> 'freemium'
-     AND paid_sub.current_period_end > NOW() - INTERVAL '24 hours'))`;
+     AND ${liveSubscriptionSql('paid_sub')}))`;
 
 /** A site visitors can open: published, not expired, and (if it has a business) paid. */
 const LIVE_SITE_SQL = `s.status = 'published' AND (s.expires_at IS NULL OR s.expires_at > NOW())
   AND (s.business_id IS NULL OR EXISTS (
     SELECT 1 FROM business_subscriptions live_sub
-     WHERE live_sub.business_id = s.business_id AND live_sub.tier <> 'freemium'
-       AND live_sub.current_period_end > NOW() - INTERVAL '24 hours'))`;
+     WHERE live_sub.business_id = s.business_id AND ${liveSubscriptionSql('live_sub')}))`;
 
 export async function buildWorkspaceContext(input: WorkspaceContextInput): Promise<WorkspaceContext> {
   const { userId, realOnly } = input;

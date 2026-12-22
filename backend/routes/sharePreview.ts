@@ -7,6 +7,7 @@
  * anonymous visitor (no owner bypass) and never increments view counters.
  */
 import { Router } from 'express';
+import { liveSubscriptionSql } from '../lib/liveBusinessSql';
 import type { Request, Response } from 'express';
 import pool from '../db/pool';
 import { getBusinessSubscriptionAccess } from '../lib/businessSubscriptionPolicy';
@@ -228,8 +229,7 @@ router.get('/sitemap/businesses', async (req: Request, res: Response) => {
          FROM businesses b
         WHERE b.visibility <> 'private' ${realFilter}
           AND EXISTS (SELECT 1 FROM business_subscriptions s
-                       WHERE s.business_id = b.id AND s.tier <> 'freemium'
-                         AND s.current_period_end > NOW() - INTERVAL '24 hours')
+                       WHERE s.business_id = b.id AND ${liveSubscriptionSql('s')})
         GROUP BY b.owner_id ORDER BY MAX(b.updated_at) DESC LIMIT 5000`,
     );
     res.set('Cache-Control', 'public, max-age=3600');
