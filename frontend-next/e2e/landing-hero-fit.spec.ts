@@ -450,10 +450,18 @@ for (const [label, profile, id] of [
       const box = (await slider.getByRole('group').boundingBox())!;
       const y = box.y + box.height / 2;
       await page.evaluate(({ x1, x2, y }) => {
+        // Safari's engine has no Touch constructor, so the touch lists are set on a plain event;
+        // the slider reads only touches[0].clientX and changedTouches[0].clientX.
         const el = document.querySelector('[data-testid="hero-shot"] [role="group"]')!;
-        const touch = (x: number) => new Touch({ identifier: 1, target: el, clientX: x, clientY: y });
-        el.dispatchEvent(new TouchEvent('touchstart', { touches: [touch(x1)], changedTouches: [touch(x1)], bubbles: true }));
-        el.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [touch(x2)], bubbles: true }));
+        const send = (type: string, touches: object[], changed: object[]) => {
+          const ev = new Event(type, { bubbles: true, cancelable: true });
+          Object.defineProperty(ev, 'touches', { value: touches });
+          Object.defineProperty(ev, 'changedTouches', { value: changed });
+          el.dispatchEvent(ev);
+        };
+        const touch = (x: number) => ({ identifier: 1, target: el, clientX: x, clientY: y });
+        send('touchstart', [touch(x1)], [touch(x1)]);
+        send('touchend', [], [touch(x2)]);
       }, { x1: box.x + 40, x2: box.x + box.width - 40, y });
       await expect(slider.getByRole('group')).toHaveAttribute('aria-label', 'Video 3 of 4');
     }
