@@ -1,6 +1,6 @@
 # Nodbusiness — Deployment and Rollback
 
-> **Last updated:** 2026-12-09
+> **Last updated:** 2026-12-22
 > **The single procedure** for deploying, rolling back and first-time setup
 > (audit NB-099, NB-159, NB-171). Other pages link here instead of copying it.
 > **Stack:** Render (backend, Docker) · Vercel (frontend) · Supabase Postgres + Storage · optional Upstash Redis · Cloudflare R2 (backups) · SMTP/Resend email
@@ -29,7 +29,8 @@ Nodbusiness Deploy (deploy.yml), one at a time, never cancelled:
     2. migrate   — node db/migrate-all.js on Supabase (and the Demo DB if set)
     3. backend   — Render deploy hook (Render auto-deploy is OFF in render.yaml)
     4. frontend  — Vercel CLI build + deploy --prod, only if frontend-next/ changed
-                   since the last successful frontend deploy
+                   since the last successful frontend deploy (Vercel's own Git
+                   deployments of main are OFF in frontend-next/vercel.json)
     5. health    — GET /health and the frontend URL; Telegram alert on failure
 ```
 
@@ -75,6 +76,10 @@ docs-only or empty commit does not even start CI.
   laptop: it builds whatever is in your working tree.
 - **Re-run the whole pipeline for a commit:** GitHub → Actions →
   *Nodbusiness Deploy* → the run → **Re-run all jobs**.
+- **Frontend refused by the daily limit** (`api-deployments-free-per-day` in
+  the log; the free plan allows 100 deployments a day, previews included):
+  wait until Vercel accepts deployments again, then open the same run →
+  **Re-run failed jobs**.
 
 ## 4. Database migrations
 

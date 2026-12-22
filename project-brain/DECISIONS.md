@@ -3567,3 +3567,21 @@ items in the open list until confirmed.
   Export CSV and Google Sheets buttons, and the page was wider than a 360 px screen. The header now wraps.
 - **How to reverse:** remove the "More features" section from `components/landing/LandingContent.tsx`; the clip files
   can stay in `public/promo/`.
+
+### 2026-12-22 — One production deploy per merge: Vercel's Git deployments of main are off
+
+- **Status:** Accepted (owner, 22 Dec 2026: "Stop duplicate deploys")
+- **Decision owner:** Project owner
+- **Context:** Every merge into `main` deployed the frontend to production twice: at once through Vercel's Git
+  connection, and again through `deploy.yml` after CI (for example `cf8406c7`, `d1b32118` and `67071828` on 21 Dec).
+  The first one skipped the CI gate and the database migrations, although the deployment docs said a push alone does
+  not deploy. Together with the pull request previews it used up the free plan's 100 deployments a day, and on 21 and
+  22 Dec the real deploy was refused.
+- **Decision:** `frontend-next/vercel.json` sets `git.deploymentEnabled` to `{ "main": false }`. `deploy.yml` is the
+  only production deploy. Pull request previews stay on.
+- **Options rejected:** turning off all Git deployments (previews are useful); disconnecting the repository in the
+  Vercel dashboard (also stops previews, and nothing in Git would show it); Vercel Pro (costs money).
+- **Gap:** previews still count towards the 100 a day, so many small pull requests can still reach the limit. The paid
+  option is Vercel Pro ($20 a month).
+- **How to reverse:** delete `frontend-next/vercel.json` and `frontend-next/test/vercelConfig.test.ts`.
+- **Source:** Vercel docs, "Git configuration" (`git.deploymentEnabled`).
