@@ -1,5 +1,6 @@
 import { PanelLeftOpen, PenLine } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/studio';
 
 /**
  * The one-time hint above the Live preview (Step 13, DECISIONS 2026-12-21):

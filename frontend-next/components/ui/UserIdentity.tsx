@@ -6,18 +6,14 @@ import SafeImage from '@/components/ui/SafeImage';
 import VerifiedBadge from '@/components/ui/VerifiedBadge';
 import { cn } from '@/lib/utils';
 
-// ── Name → gradient palette ────────────────────────────────────────────────
-const GRADIENTS = [
-  'from-primary to-accent',        // blue → purple
-  'from-accent to-primary',        // purple → blue
-  'from-primary to-primary',  // gold → orange
-  'from-success to-success',    // green → teal
-  'from-destructive to-brand-secondary',     // rose → pink
-] as const;
+// ── Name → avatar fill ─────────────────────────────────────────────────────
+// Solid brand colours only (docs/brand/COLOR_SYSTEM.md): status colours never
+// decorate, and white initials read at 4.5:1 or better on each.
+const AVATAR_FILLS = ['bg-primary', 'bg-brand-secondary', 'bg-primary-hover'] as const;
 
-export function nameToGradient(name: string): string {
-  const hash = name.split('').reduce((h, c) => h + c.charCodeAt(0), 0) % GRADIENTS.length;
-  return GRADIENTS[hash];
+export function avatarFill(name: string): string {
+  const hash = name.split('').reduce((h, c) => h + c.charCodeAt(0), 0) % AVATAR_FILLS.length;
+  return AVATAR_FILLS[hash];
 }
 
 // ── Props interface ────────────────────────────────────────────────────────
@@ -109,7 +105,7 @@ export function UserIdentity({
   const s = SIZE_MAP[size];
   const isWhite = variant === 'white';
   const initial = displayName ? displayName.charAt(0).toUpperCase() : '?';
-  const gradient = nameToGradient(displayName);
+  const fill = avatarFill(displayName);
 
   const nameClass = cn(
     s.name,
@@ -137,7 +133,7 @@ export function UserIdentity({
     <div
       className={cn(
         'w-full h-full flex items-center justify-center text-white font-semibold select-none',
-        `bg-gradient-to-br ${gradient}`,
+        fill,
       )}
       aria-hidden="true"
     >

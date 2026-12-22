@@ -386,7 +386,7 @@ export default function VerificationRequest() {
                       <button
                         onClick={capturePhoto}
                         disabled={uploadingType === 'selfie'}
-                        className="flex-1 bg-white text-foreground font-semibold text-xs py-2 rounded-full hover:bg-secondary transition-colors"
+                        className="flex-1 bg-card text-foreground font-semibold text-xs py-2 rounded-full hover:bg-secondary transition-colors"
                       >
                         {uploadingType === 'selfie' ? t('verification.uploading') : t('verification.capture')}
                       </button>

@@ -213,7 +213,7 @@ function BusinessProfileEmbed({ profile, business, businesses, themeColor }: any
       <div className="bg-card rounded-2xl border border-border/50 overflow-hidden">
         <div
           className="h-28 relative"
-          style={{ background: `linear-gradient(135deg, ${themeColor}cc, ${themeColor}66)` }}
+          style={{ background: themeColor }}
         >
           {biz.business_cover_url && (
             <SafeImage fill={false} width={800} height={600} loading="lazy" src={biz.business_cover_url} alt={`${biz.business_name || 'Business'}'s cover`} className="w-full h-full object-cover" />

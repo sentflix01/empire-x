@@ -95,7 +95,7 @@ function Onboarding() {
   const inputClass = "mt-1.5 bg-background text-foreground placeholder:text-muted-foreground border-input";
 
   return (
-    <div data-page-guide="onboard-welcome" data-auth-page="" className="min-h-[100dvh] bg-background bg-gradient-to-br from-primary/10 via-background to-background flex items-start justify-center px-4 py-6 sm:items-center text-foreground">
+    <div data-page-guide="onboard-welcome" data-auth-page="" className="min-h-[100dvh] bg-background flex items-start justify-center px-4 py-6 sm:items-center text-foreground">
       <div className="w-full max-w-md">
         <div className="mb-5 text-center">
           <BrandLogoVideo size={56} className="mx-auto h-14 w-14 shadow-lg" label="Nodbusiness" />

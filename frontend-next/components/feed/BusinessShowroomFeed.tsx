@@ -202,7 +202,7 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
       <div className="relative h-24 overflow-hidden" inert={preview || undefined}>
         {coverUrl
           ? <NextImage src={coverUrl} alt={`${bizName}'s cover`} fill className="object-cover" unoptimized />
-          : <div className="w-full h-full" style={{ background: `linear-gradient(135deg, ${color}, ${color}99)` }}>
+          : <div className="w-full h-full" style={{ background: color }}>
               <div className="w-full h-full opacity-10" style={{
                 backgroundImage: 'repeating-linear-gradient(45deg,#fff 0,#fff 1px,transparent 0,transparent 50%)',
                 backgroundSize: '12px 12px',
@@ -237,7 +237,7 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
               <button
                 type="button"
                 onClick={() => setQrOpen(v => !v)}
-                className="w-14 h-14 rounded-xl border-4 border-white bg-white flex items-center justify-center hover:border-primary/60 transition-all shadow-sm overflow-hidden"
+                className="w-14 h-14 rounded-xl border-4 border-white bg-card flex items-center justify-center hover:border-primary/60 transition-all shadow-sm overflow-hidden"
                 aria-label={t('businessFeed.showQr', { name: bizName })}
                 title={t('businessFeed.scanQr')}
               >
@@ -259,7 +259,7 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
                     <DialogPanel
                       label={t('businessFeed.qrDialog', { name: bizName })}
                       onClose={() => setQrOpen(false)}
-                      className="relative bg-white rounded-3xl shadow-2xl p-6 max-w-xs w-full animate-in fade-in zoom-in-95 duration-200"
+                      className="relative bg-card rounded-3xl shadow-2xl p-6 max-w-xs w-full animate-in fade-in zoom-in-95 duration-200"
                     >
                       <button
                         onClick={() => setQrOpen(false)}
@@ -830,7 +830,7 @@ export default function BusinessShowroomFeed({ profile, currentUser, businesses:
       <div className="relative h-28 overflow-hidden">
         {coverUrl
           ? <NextImage src={coverUrl} alt={`${bizName}'s cover`} fill className="object-cover" unoptimized />
-          : <div className="w-full h-full" style={{ background: `linear-gradient(135deg, ${themeColor}, ${themeColor}99)` }}>
+          : <div className="w-full h-full" style={{ background: themeColor }}>
               <div className="w-full h-full opacity-10" style={{
                 backgroundImage: 'repeating-linear-gradient(45deg,#fff 0,#fff 1px,transparent 0,transparent 50%)',
                 backgroundSize: '12px 12px',

@@ -5,6 +5,7 @@ import logger from '../lib/logger';
 import { requireAuth } from '../middleware/auth';
 import upload, { uploadFile, isCloudStorageConfigured, validateFileBytes, SIGNATURE_BYTES, deletePublicUpload } from '../middleware/upload';
 import { recordUpload } from '../lib/uploadLedger';
+import { queueImageCheck } from '../lib/imageCheck';
 import { signDemoAssetToken } from '../middleware/demoEnvironment';
 
 const router = Router();
@@ -73,6 +74,8 @@ async function storeFile(req: Request, file: Express.Multer.File): Promise<Store
     logger.error({ err: (err as Error).message }, 'upload: could not record the uploader');
     throw Object.assign(new Error('Upload failed. Try again.'), { statusCode: 500 });
   }
+  // Optional photo check for the report queue (NB-093); off by default, never holds up the upload.
+  if (file.buffer && !req.demoSession) queueImageCheck({ ownerId: req.user!.id, url, data: file.buffer, mimeType: file.mimetype });
   return { url, filename: file.originalname, mimetype: file.mimetype, size: file.size };
 }
 

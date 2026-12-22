@@ -173,7 +173,7 @@ function MarkerHoverCard({ data }: { data: HoverData }) {
         <div style={{ height: 3, background: accentColor, borderRadius: "12px 12px 0 0" }} />
         <div className="flex items-center gap-2.5 px-3 pt-2.5 pb-2">
           <div className="w-9 h-9 rounded-xl shrink-0 overflow-hidden flex items-center justify-center text-white font-bold text-sm"
-            style={{ background: `linear-gradient(135deg, ${accentColor}cc, ${accentColor})` }}>
+            style={{ background: accentColor }}>
             {profile?.avatar_url
               ? <SafeImage fill={false} width={800} height={600} loading="lazy" src={profile.avatar_url} alt={`${data.name || 'User'}'s avatar`} className="w-full h-full object-cover" />
               : (data.name?.charAt(0) ?? "?")}

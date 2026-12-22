@@ -347,7 +347,7 @@ function ShowroomWizard() {
                         className={`group relative flex flex-col items-start gap-3 rounded-2xl border p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/10 ${
                           selected
                             ? "border-primary bg-primary-subtle shadow-md shadow-primary/15 ring-2 ring-primary/60"
-                            : "border-border/60 bg-white hover:border-border dark:bg-card"
+                            : "border-border/60 bg-card hover:border-border"
                         }`}
                       >
                         <div
@@ -390,7 +390,7 @@ function ShowroomWizard() {
                   <button
                     type="button"
                     onClick={changeCategory}
-                    className="flex items-center gap-1.5 rounded-full border border-border/60 bg-white px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground dark:bg-card"
+                    className="flex items-center gap-1.5 rounded-full border border-border/60 bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
                   >
                     <ArrowLeft className="h-3.5 w-3.5" />
                     {t("showroomWizard.back")}
@@ -512,7 +512,7 @@ function ShowroomWizard() {
                             </h2>
                             <p className="mt-0.5 text-xs text-muted-foreground">{t("showroomWizard.previewHint")}</p>
                           </div>
-                          <div className="flex gap-1 rounded-full border border-border/60 bg-white p-1 dark:bg-card">
+                          <div className="flex gap-1 rounded-full border border-border/60 bg-card p-1">
                             {([["tablet", Monitor], ["mobile", Smartphone]] as const).map(([m, Icon]) => (
                               <button
                                 key={m}

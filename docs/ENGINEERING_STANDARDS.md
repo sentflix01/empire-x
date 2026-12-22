@@ -1,6 +1,6 @@
 # Nodbusiness — Engineering Standards
 
-> Last reviewed: 2026-12-21
+> Last reviewed: 2026-12-22 (services, route file size, what a date means); 2026-12-21
 > Owner: engineering lead (the founder until one is hired)
 
 > Rules every developer follows. Consistency reduces friction, bugs, and arguments.
@@ -237,6 +237,16 @@ Taken from `docs/best-practice/` on 2026-12-21, when that folder became referenc
 
 ---
 
+## Routes and services (backend)
+
+A route file reads the request, checks who is asking, calls a function and answers. Rules and SQL that are used twice, by
+a job, or that make a route long go into `backend/services/<domain>.ts` (or `backend/lib/` for small helpers): plain
+functions without `req` or `res`, so a job and a test can call them. `services/orderExpiry.ts`,
+`services/orderMessages.ts`, `services/directOrderRecords.ts` and `services/messageSearch.ts` are examples.
+
+We do not rewrite working routes for this (audit NB-051). Move a part out when you change it. The large route files may
+only get smaller: `backend/__tests__/moduleLayers.test.ts` holds a line limit for each, and 700 for every other route file.
+
 ## Testing Standards
 
 | Test type | When | Tool |
@@ -263,6 +273,12 @@ cd frontend-next && npx playwright test
 `npm test` in `backend/` runs only the live-server script `test/e2e.test.js`, which is
 not a CI gate. CI also runs `node scripts/docs-freshness.mjs --changed origin/main`:
 every changed doc must carry a `Last updated:` or `Last reviewed:` date within 31 days.
+
+**What a date on a page means (audit NB-318).** `Last updated` and `Last reviewed` say when the page was edited, not
+that every line was checked. Say what you did next to the date, for example `2026-12-22 (§4 only)`. If you compared the
+page with the code, write `checked against the code`. CI refuses a change that only moves the date unless the line says
+`checked`, so dates cannot be stamped in bulk again. On 2026-12-05 one commit re-dated 71 pages; 12 of them had 2 or 3 other lines
+changed, so read that date as "edited", not "checked".
 
 Editing on Studio's Live preview has its own browser tests,
 `frontend-next/e2e/studio-preview-editing.spec.ts` (DECISIONS 2026-12-20, Step 7). They

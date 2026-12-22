@@ -89,10 +89,10 @@
 
 ### P3 — polish
 
-- Unify "Last updated" dating (bulk August-2026 stamps defeat freshness signal).
+- Unify "Last updated" dating (bulk August-2026 stamps defeat freshness signal). *2026-12-22: CI refuses a change that only moves the date (NB-318); what the date means is in `ENGINEERING_STANDARDS.md`.*
 - Replace repo-path citations inside user-facing contracts (ToS cites `docs/legal/…`).
 - Status page host named 3 ways → standardize on `status.nodbusiness.app`.
-- STALE facts: UK VAT £85k threshold; superseded Ethiopian proclamations cited (652/2009, 590/2008) — counsel review needed.
+- STALE facts: UK VAT £85k threshold; ~~superseded Ethiopian proclamations cited (652/2009, 590/2008)~~ replaced 2026-12-22 (NB-030) — counsel review still needed.
 - WhatsApp-Amharic claim false in COMPETITIVE_ANALYSIS benchmark table.
 
 ## What "world-class" still needs (roadmap, not doc edits)

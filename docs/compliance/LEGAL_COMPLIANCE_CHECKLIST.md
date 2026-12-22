@@ -1,7 +1,7 @@
 # Nodbusiness — Legal Compliance Checklist (compliance status register)
 
 > This document maps the platform's legal obligations by jurisdiction and feature area.
-> **Last updated:** 2026-12-21 (accessibility, data requests, regulator registration: NB-131, NB-132) — 2026-12-09: placeholder contact replaced (NB-118)
+> **Last updated:** 2026-12-22 (law numbers and storage in Ethiopia, NB-030); 2026-12-21 (accessibility, data requests, regulator registration: NB-131, NB-132) — 2026-12-09: placeholder contact replaced (NB-118)
 >
 > **This checklist is the single compliance status register.** Other
 > compliance documents (`GDPR_AUDIT.md`, `ETHIOPIA_DATA_PROTECTION.md`,
@@ -18,20 +18,36 @@
 
 | Law | Relevance to Nodbusiness |
 |---|---|
-| **Personal Data Protection Proclamation No. 1321/2024** (added 2026-12-09; number from secondary sources, Proposed citation — counsel to confirm against the Negarit Gazeta) | Primary data protection law; cited in the in-app Privacy Policy |
+| **Personal Data Protection Proclamation No. 1321/2024** (Federal Negarit Gazette No. 35, 24 July 2024, in force the same day; gazette text read 2026-12-22 in a hosted copy — counsel to confirm) | Primary data protection law; cited in the in-app Privacy Policy |
 | **Computer Crime Proclamation No. 958/2016** (the 1247/2021 citation in ETHIOPIA_DATA_PROTECTION.md was unsourced and was replaced on 2026-12-09) | Governs online fraud, hacking, cyberstalking, unauthorized access |
-| **Electronic Transactions Proclamation No. 1205/2020** (added 2026-12-09) | E-commerce consumer information and electronic contracts; counsel to confirm how it relates to the 1067/2018 row below |
+| **Electronic Transactions Proclamation No. 1205/2020** (added 2026-12-09) | E-commerce consumer information and electronic contracts |
 | **Trade Competition and Consumers Protection Proclamation No. 813/2013** (added 2026-12-09) | Consumer protection: accurate listings, refunds (Refund Policy) |
 | **Hate Speech and Disinformation Prevention and Suppression Proclamation No. 1185/2020** (added 2026-12-09) | Social media duties; Community Guidelines |
-| **Mass Media and Freedom of Information Proclamation No. 590/2008** | User-generated content standards, platform liability |
-| **Anti-Terrorism Proclamation No. 652/2009** | Prohibited content; platform must remove terrorist content |
-| **Electronic Signature & E-Commerce Proclamation No. 1067/2018** | Validity of digital contracts, e-commerce obligations |
+| **Media Proclamation No. 1238/2021** (replaces the mass-media part of 590/2008; amended by 1374/2025) and **Access to Information Proclamation No. 1427/2026** (repeals Part Three of 590/2008) | Media and public information; counsel to confirm what, if anything, applies to a platform with user posts |
+| ~~**Mass Media and Freedom of Information Proclamation No. 590/2008**~~ | ~~User-generated content standards, platform liability~~ |
+| **Prevention and Suppression of Terrorism Crimes Proclamation No. 1176/2020** (Art. 48 repeals 652/2009) | Prohibited content |
+| ~~**Anti-Terrorism Proclamation No. 652/2009**~~ | ~~Prohibited content; platform must remove terrorist content~~ |
+| **Electronic Signature Proclamation No. 1072/2018** (amended by 1358/2024). Contracts and e-commerce are in 1205/2020, above. The number 1067/2018 belongs to the Ethiopian Red Cross charter (one index) | Validity of electronic signatures |
+| ~~**Electronic Signature & E-Commerce Proclamation No. 1067/2018**~~ | ~~Validity of digital contracts, e-commerce obligations~~ |
 | **National Bank of Ethiopia (NBE) Directives** | Relevant only if the platform held or moved customer funds; since 2026-10-16 it does not (direct orders; legacy wallet withdrawals only). Counsel to confirm |
 | **Ethiopian Investment Commission** | Business registration for operating in Ethiopia |
+| **Value Added Tax Proclamation No. 1341/2024** (replaces 285/2002) and the **Ministry of Revenues** (took over from ERCA in 2018, Proclamation 1097/2018) | VAT, including remote services and electronic platforms; income tax |
+| ~~**Ethiopian Revenue and Customs Authority (ERCA)**~~ | ~~VAT on digital services, income tax on platform revenue~~ |
+| **Ministry of Labor and Skills** (name to confirm after Proclamation 1440/2026, which reorganises the ministries) | Employment terms if hiring staff |
+| ~~**Ministry of Labor and Social Affairs**~~ | ~~Employment terms if hiring staff~~ |
 
-**Registration with the Ethiopian Communications Authority as a data controller:** ⬜ Not evidenced. A law-firm guide (5A Law Firm, 30 March 2026, legal500.com) says every controller must register before processing starts; the official text was not checked. **Owner/counsel: confirm, and register before the production clone launches.**
-| **Ethiopian Revenue and Customs Authority (ERCA)** | VAT on digital services, income tax on platform revenue |
-| **Ministry of Labor and Social Affairs** | Employment terms if hiring staff |
+> **Law numbers checked 2026-12-22 (audit NB-030).** Struck-out rows were superseded or carried a wrong number. The
+> gazette text was read (hosted copies) for 1321/2024, 1176/2020, 1238/2021, 1427/2026, 1185/2020 and 1097/2018; the
+> other numbers come from legal indexes and law firms. No repeal was found for 813/2013, 958/2016 or 1185/2020, but
+> no official list of laws in force exists online. **Counsel confirms every row before the production clone launches.**
+> Sources: `project-brain/DECISIONS.md`, 2026-12-22, batch 32.
+
+**Storage in Ethiopia (Art. 22 of 1321/2024):** 🔴 **Not met.** The gazette text says personal data "collected or obtained
+locally" is to be stored "on a server or data center located in Ethiopia". All data is stored in the EU today.
+**Owner/counsel: decide before the production clone launches** whether an exception applies (Arts. 18–21 allow some
+transfers), or local hosting is needed. See [ETHIOPIA_DATA_PROTECTION.md](ETHIOPIA_DATA_PROTECTION.md) §6.
+
+**Registration with the Ethiopian Communications Authority as a data controller:** ⬜ Not evidenced. The gazette text says controllers and processors "shall be registered with the Authority" (Art. 33; read 2026-12-22 in a hosted copy). No open registration channel or directive was found as of July 2026. Earlier note: a law-firm guide (5A Law Firm, 30 March 2026, legal500.com) says every controller must register before processing starts. **Owner/counsel: confirm, and register before the production clone launches.**
 
 ### Seller content rules ("Before you publish", 30 Nov 2026)
 
@@ -112,10 +128,10 @@ decided.** Decision: `project-brain/DECISIONS.md` 2026-12-10 (Agriculture).
 - **Action required:** counsel to confirm which NBE, KYC and AML obligations
   still apply to this non-custodial model (see `AML_KYC_POLICY.md`).
 
-### Tax Obligations (ERCA)
+### Tax Obligations (Ministry of Revenues; earlier ERCA)
 - Value Added Tax (VAT): 15% on digital services to Ethiopian users
 - Tax on subscription revenue (no commission income: rate is 0%)
-- **Action required:** Register with ERCA; confirm VAT on subscription invoices with a tax adviser
+- **Action required:** Register with the Ministry of Revenues; confirm VAT on subscription invoices with a tax adviser
 
 ---
 
@@ -189,7 +205,7 @@ The public statement is the **Accessibility** tab in the app; how it is kept:
 Before charging businesses for subscriptions:
 
 - [ ] Counsel confirms NBE/KYC/AML position for the non-custodial model
-- [ ] ERCA VAT registration and invoice requirements
+- [ ] VAT registration with the Ministry of Revenues and invoice requirements
 - [ ] PCI-DSS SAQ A completion for the subscription checkout
 - [ ] Terms of Service reviewed by an Ethiopian lawyer
 - [ ] Privacy Policy reviewed by a data protection specialist

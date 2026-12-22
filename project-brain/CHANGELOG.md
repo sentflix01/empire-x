@@ -3,6 +3,19 @@
 The one changelog of the project since 2026-12-21, newest first. Releases have no version numbers: a release is a
 deployed commit (`GET /health` → `commit`). Older deploys: `docs/operations/CHANGE_LOG.md`.
 
+## 2026-12-22 — Photo check ready but off; staging blueprint; solid colours (audit Medium batch 32)
+
+- Fixed: in dark mode the frames around QR codes, switch knobs and white buttons turned dark. Decorative gradients are now
+  solid brand colours; the colour check covers `globals.css` and gradients (NB-337).
+- Fixed: a hashtag page and the price alerts that could not load said they were empty. They now show an error and "Try
+  again". Five screens share one cache that is emptied when the person changes (NB-090).
+- New, off by default: a check of uploaded photos for nudity and violence that only creates reports (`IMAGE_CHECK`, NB-093).
+- New: `render.staging.yaml` and the free limits to know before using it (NB-096).
+- Order expiry, order messages and chat search moved out of the route files, which may no longer grow (NB-051, TD-031).
+- Outdated law numbers replaced. Found: the data law asks for storage in Ethiopia, which is not met (NB-030).
+- `npm run language:progress` shows how much Amharic people see: 21% (NB-074). CI refuses date-only page changes (NB-318).
+- The team's Privacy Policy page no longer says order details go to sellers' own systems; that was never built (NB-003).
+
 ## 2026-12-22 — The API is described and checked; real numbers for the targets (audit Medium batch 31)
 
 - Fixed: signing out now removes unsent message drafts and messages waiting to be sent. Before, on a shared phone, the

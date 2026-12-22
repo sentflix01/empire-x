@@ -32,6 +32,7 @@ import {
   InventoryUnavailableError, reserveOrderInventory, commitOrderInventory,
   releaseOrderInventory, transitionPaymentOrders, cancelOrderAndReleaseInventory,
 } from '../services/orderInventory';
+import { COD_HOLD_DAYS, expireStaleCodOrders } from '../services/orderExpiry';
 import { uuidParams } from '../lib/uuidParams';
 import { readIdempotencyKey, isIdempotencyConflict, sameOrderRequest, KEY_REUSED_MESSAGE } from '../lib/idempotencyKey';
 import { verifyTransaction } from '../lib/chapaClient';
@@ -46,7 +47,6 @@ import { buildRateLimitStore } from '../lib/rateLimitStore';
  * buyer may hold at most 10 pending COD orders, 3 of them for one product,
  * and create at most 20 an hour.
  */
-export const COD_HOLD_DAYS = 7;
 const COD_MAX_QUANTITY = 1000;
 const COD_MAX_PENDING_PER_BUYER = 10;
 const COD_MAX_PENDING_PER_PRODUCT = 3;
@@ -851,31 +851,6 @@ router.get('/chapa/verify/:tx_ref', async (req: Request, res: Response) => {
   } catch (err) { logger.error({err},'Chapa verify error'); apiError.serverError(res,'Failed to verify Chapa payment'); }
 });
 
-
-/**
- * Expires pending COD orders the seller did not confirm in COD_HOLD_DAYS and
- * gives their stock back (audit NB-551). Orders made before payment_expires_at
- * was set use created_at. Run with direct-order expiry (lib/directOrderExpiry.ts).
- */
-export async function expireStaleCodOrders(): Promise<number> {
-  const { rows } = await pool.query<{ id: string; buyer_id: string | null; seller_id: string; product_title: string }>(
-    `UPDATE orders SET status = 'expired', updated_at = NOW()
-      WHERE payment_provider = 'cod' AND status = 'pending'
-        AND COALESCE(payment_expires_at, created_at + make_interval(days => $1)) < NOW()
-      RETURNING id, buyer_id, seller_id, product_title`, [COD_HOLD_DAYS],
-  );
-  if (!rows.length) return 0;
-  await releaseOrderInventory(pool as never, rows.map((r) => r.id)).catch((err) => logger.error({ err }, 'release stock for expired COD orders failed'));
-  for (const order of rows) {
-    const body = `The order for ${order.product_title} was not confirmed within ${COD_HOLD_DAYS} days, so it was closed.`;
-    const targets = [order.seller_id, order.buyer_id].filter((id): id is string => Boolean(id));
-    for (const userId of targets) {
-      pool.query(`INSERT INTO notifications (user_id,type,title,body,link,is_read) VALUES ($1,'order','Order closed',$2,'/orders',false)`, [userId, body])
-        .catch(() => undefined);
-    }
-  }
-  return rows.length;
-}
 
 module.exports = router;
 module.exports.handleStripeEvent = handleStripeEvent;

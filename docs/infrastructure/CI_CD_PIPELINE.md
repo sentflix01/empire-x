@@ -1,6 +1,6 @@
 # Nodbusiness — CI/CD Pipeline
 
-> **Last updated:** 2026-12-21
+> **Last updated:** 2026-12-22 (date-only changes are refused); 2026-12-21
 > **Status:** Current — describes the workflows in `.github/workflows/`.
 > **Platform:** GitHub Actions
 > **Stack:** Render (backend) + Vercel (frontend) + Supabase
@@ -155,6 +155,7 @@ NEXT_PUBLIC_SENTRY_DSN: ""
 - Also turn on **GitHub secret scanning and push protection** (repository Settings → Code security)
 
 ### 7. docs-freshness — changed docs dated, generated API reference current (blocking, pull requests only)
+- A change that only moves the date is refused unless the line says what was checked (NB-318).
 - `node scripts/docs-freshness.mjs --changed origin/<base>`: every `docs/**/*.md` the pull request adds or changes needs a `Last reviewed:` (or `Last updated:`) date from the last 31 days; generated pages and the frozen notes in `docs/Production/` (except its README) are skipped
 - Generated API reference (added 2026-12-09, audit NB-143): runs `node backend/scripts/generate-api-docs.js` and fails when `docs/backend/API_REFERENCE.md` or `docs/backend/openapi.json` differ from what is committed (the `Generated:` date line is ignored). Fix: `npm run docs:api` in `backend/` and commit the result in the same pull request
 

@@ -134,7 +134,7 @@ export default function TemplateFeedTile({ template, selected, onSelect, sampleO
         if ((e.target as Element).closest?.('[data-testid="template-feed-card"] button')) return;
         onSelect();
       }}
-      className={`relative flex cursor-pointer flex-col overflow-hidden rounded-xl border bg-white transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md dark:bg-card ${
+      className={`relative flex cursor-pointer flex-col overflow-hidden rounded-xl border bg-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${
         selected ? 'border-primary shadow-md ring-2 ring-primary/70' : 'border-border/50 hover:border-primary/40'
       }`}
     >

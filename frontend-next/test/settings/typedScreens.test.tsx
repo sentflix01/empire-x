@@ -22,7 +22,9 @@ vi.mock('@/lib/api/client', () => ({
 
 import client from '@/lib/api/client';
 import TelegramSettings from '@/components/settings/TelegramSettings';
+vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ user: { id: 'user-1' }, authChecked: true, isAuthenticated: true }) }));
 import Referral from '@/views/Referral';
+import { renderWithQuery } from '@/test/utils/renderWithQuery';
 import Wallet from '@/views/Wallet';
 import ShareButton from '@/components/ui/ShareButton';
 
@@ -76,7 +78,7 @@ describe('Referral', () => {
       '/api/referral/my-code': { code: 'ABCD1234', referral_link: 'https://example.test/register?ref=ABCD1234', referrals: 3, total_referred: 3, earned: 100 },
       '/api/profiles/me': { points: 120 },
     });
-    render(<Referral />);
+    renderWithQuery(<Referral />);
     expect(await screen.findByText('ABCD1234')).toBeInTheDocument();
     expect(screen.getByText('100')).toBeInTheDocument();
     expect(screen.queryByText('150')).toBeNull();

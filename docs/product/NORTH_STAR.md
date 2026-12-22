@@ -124,7 +124,7 @@ Added 2026-12-22 (audit NB-187). Before this date no number on this page was cal
 - **Run it:** `npm run metrics` in `backend/` prints every number for the database in `DATABASE_URL`.
   `npm run metrics -- --sql` prints the queries to paste into the Supabase SQL Editor. It only reads, and returns totals,
   never people. The queries are in `backend/scripts/north-star.js` and are tested against the real tables.
-- **Owner:** the product owner, once a week (Proposed; see `project-brain/DECISIONS.md`). Keep a dated copy of the output:
+- **Owner:** the product owner, once a week (see `project-brain/DECISIONS.md`). Keep a dated copy of the output:
   the tables show today's state, so last month's activity cannot be recalculated later.
 - **"Source" in the tables below** is the name of the query. "Not measured" means nothing records it today, so the
   target cannot be checked. Do not quote such a target as a result.

@@ -145,7 +145,7 @@ function PageGuideFlipCoin() {
       <span className="pg-flip-coin-inner">
         <span className="pg-flip-coin-face pg-flip-coin-front">
           {/* Question mark face — white background, same as AI coin front */}
-          <span className="text-2xl font-black leading-none text-primary">?</span>
+          <span className="text-2xl font-black leading-none text-brand-blue">?</span>
         </span>
         <span className="pg-flip-coin-face pg-flip-coin-back">
           <BookOpen className="h-6 w-6 text-white" />
@@ -751,7 +751,7 @@ function AiAssistantWidget() {
               <div className="space-y-3 pt-1">
                 <div className="flex items-start gap-2">
                   <span className="mt-0.5 shrink-0"><AssistantLogo size="sm" animated /></span>
-                  <div className="bg-white border border-primary/30 rounded-2xl rounded-tl-sm px-3 py-2.5 max-w-[88%] shadow-sm">
+                  <div className="bg-card border border-primary/30 rounded-2xl rounded-tl-sm px-3 py-2.5 max-w-[88%] shadow-sm">
                     <p className="text-sm text-foreground leading-relaxed">
                       {t(user ? 'ai.welcomeMessage' : 'ai.welcomeGuest')}
                     </p>
@@ -774,7 +774,7 @@ function AiAssistantWidget() {
                       type="button"
                       onClick={startTour}
                       disabled={loading}
-                      className="min-h-11 w-full rounded-xl border border-primary/30 bg-white px-3 py-2 text-left text-sm font-semibold text-primary-subtle-foreground shadow-sm transition-colors hover:bg-primary-subtle disabled:opacity-50"
+                      className="min-h-11 w-full rounded-xl border border-primary/30 bg-card px-3 py-2 text-left text-sm font-semibold text-primary-subtle-foreground shadow-sm transition-colors hover:bg-primary-subtle disabled:opacity-50"
                     >
                       <span className="flex items-center gap-2"><Compass className="h-4 w-4 shrink-0" />{t("ai.startTour")}</span>
                     </button>
@@ -794,7 +794,7 @@ function AiAssistantWidget() {
                     <div className={`px-3 py-2.5 rounded-2xl text-sm leading-relaxed
                       ${m.role === "user"
                         ? "bg-primary text-white rounded-br-sm whitespace-pre-wrap"
-                        : "bg-white text-foreground border border-primary/30 rounded-bl-sm shadow-sm"
+                        : "bg-card text-foreground border border-primary/30 rounded-bl-sm shadow-sm"
                       }`}>
                       {isAssistant ? <AssistantMarkdown text={m.content} /> : m.content}
                       {m.streaming && <span className="ml-0.5 inline-block h-3.5 w-1.5 translate-y-0.5 animate-pulse rounded-sm bg-primary/60 align-baseline" aria-hidden="true" />}
@@ -806,7 +806,7 @@ function AiAssistantWidget() {
                           const Icon = SOURCE_ICONS[source.kind] ?? FileText;
                           return (
                             <Link key={source.href} href={source.href}
-                              className="inline-flex max-w-[11rem] items-center gap-1 rounded-full border border-primary/25 bg-white px-2 py-0.5 text-xs text-primary-subtle-foreground hover:bg-primary-subtle">
+                              className="inline-flex max-w-[11rem] items-center gap-1 rounded-full border border-primary/25 bg-card px-2 py-0.5 text-xs text-primary-subtle-foreground hover:bg-primary-subtle">
                               <Icon className="h-3 w-3 shrink-0" aria-hidden="true" />
                               <span className="truncate">{source.label}</span>
                             </Link>
@@ -836,7 +836,7 @@ function AiAssistantWidget() {
                       <div className="flex flex-wrap gap-1.5 pt-0.5">
                         {m.suggestions.map((q) => (
                           <button key={q} type="button" onClick={() => sendMessage(q)}
-                            className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-white/80 px-2.5 py-1 text-left text-xs font-medium text-primary hover:bg-primary-subtle">
+                            className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-card/80 px-2.5 py-1 text-left text-xs font-medium text-primary hover:bg-primary-subtle">
                             <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />{q}
                           </button>
                         ))}
@@ -852,7 +852,7 @@ function AiAssistantWidget() {
             {loading && !visibleMessages.some(m => m.streaming && m.content) && (
               <div className="flex items-end gap-2">
                 <span className="shrink-0"><AssistantLogo size="xs" animated /></span>
-                <div className="bg-white border border-primary/30 rounded-2xl rounded-bl-sm px-4 py-3 shadow-sm">
+                <div className="bg-card border border-primary/30 rounded-2xl rounded-bl-sm px-4 py-3 shadow-sm">
                   <div className="flex gap-1">
                     {[0, 1, 2].map(i => (
                       <div key={i} className="w-1.5 h-1.5 rounded-full bg-muted-foreground/50 animate-bounce"
@@ -866,7 +866,7 @@ function AiAssistantWidget() {
           </div>
 
           {/* Input */}
-          <div className="shrink-0 px-3 py-3 border-t border-primary/30 bg-white/95 flex items-center gap-2">
+          <div className="shrink-0 px-3 py-3 border-t border-primary/30 bg-card/95 flex items-center gap-2">
             <input ref={inputRef} value={input} onChange={e => setInput(e.target.value)}
               onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); } }}
               placeholder={online ? t('ai.placeholder') : t('ai.placeholderOffline')}

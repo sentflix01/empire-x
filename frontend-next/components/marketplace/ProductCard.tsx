@@ -47,7 +47,7 @@ export default function ProductCard({ product, images }: ProductCardProps) {
             )}
             {product.status === 'sold_out' && (
               <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                <Badge variant="secondary" className="bg-white/90">
+                <Badge variant="secondary" className="bg-white/90 text-hero-ink">
                   {t('marketplace.outOfStock')}
                 </Badge>
               </div>

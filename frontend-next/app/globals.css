@@ -264,9 +264,9 @@
 .font-display { font-family: var(--font-display); }
 .font-body    { font-family: var(--font-body), var(--font-ethiopic, 'Noto Sans Ethiopic'), ui-sans-serif, system-ui, sans-serif; }
 
-/* ── Dark mode: white panels become cards; light-mode text colours become lighter ── */
-.dark .bg-white  { background-color: hsl(var(--card)) !important; color: hsl(var(--card-foreground)); }
-.dark .text-black { color: hsl(var(--foreground)) !important; }
+/* ── Dark mode: light-mode text colours become lighter ──
+   A panel uses bg-card. bg-white stays white in both themes (QR codes, switch
+   knobs, buttons on a photo or blue fill), with text-hero-ink or text-brand-blue. */
 .dark .text-primary { color: #93b4fb; }
 .dark .text-destructive { color: #f87171; }
 /* Status and secondary text: lighter shades on dark backgrounds (F-046). */
@@ -492,7 +492,7 @@ html {
 
 .ai-flip-coin-back {
   flex-direction: column;
-  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 48%, #7c3aed 100%);
+  background: hsl(var(--brand-secondary)); /* AI assistant colour */
   transform: rotateY(180deg);
 }
 
@@ -537,7 +537,7 @@ html {
 
 .pg-flip-coin-back {
   flex-direction: column;
-  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 48%, #7c3aed 100%);
+  background: hsl(var(--primary));
   transform: rotateY(180deg);
 }
 

@@ -2,7 +2,7 @@
 
 > How Nodbusiness supports multiple languages, currencies, and regional contexts.
 > i18n (internationalization) is built into the platform from day one — not retrofitted later.
-> Last updated: 2026-12-21
+> Last updated: 2026-12-22 (how much Amharic people see: 21% approved; order to approve in `language/README.md`, NB-074); 2026-12-21
 
 ---
 

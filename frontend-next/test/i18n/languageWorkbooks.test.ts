@@ -11,6 +11,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { LANGUAGES, LOCALES, STATUS, flatten, problem, readJson } from '../../scripts/language/shared.mjs';
 import { approvedLocale, checkLanguage } from '../../scripts/language/import.mjs';
+import { JOURNEYS, percent, progress } from '../../scripts/language/progress.mjs';
 import { readWorkbook, writeWorkbook } from '../../scripts/language/workbook.mjs';
 
 const english: [string, string][] = flatten(readJson(path.join(LOCALES, 'en.json')));
@@ -21,6 +22,17 @@ describe('translation workbooks', () => {
       expect(await checkLanguage(lang, english), `${lang.file}: run npm run language:export, then language:import`).toEqual([]);
     }
   }, 60_000);
+
+  it('counts approved text per journey, with every journey still in en.json (NB-074)', () => {
+    const top = new Set(english.map(([id]) => id.split('.')[0]));
+    expect(JOURNEYS.flatMap(([, keys]) => keys).filter((k) => !top.has(k as string))).toEqual([]);
+    const rows = new Map([
+      ['cart.a', { translation: 'x', status: STATUS.APPROVED }], ['cart.b', { translation: 'y', status: STATUS.DRAFT }], ['cart.c', { translation: '', status: STATUS.APPROVED }],
+    ]);
+    const table = progress([['cart.a', 'A'], ['cart.b', 'B'], ['cart.c', 'C'], ['zzz.d', 'D']], rows);
+    expect(table.find((p) => p.journey === 'Shop and cart')).toMatchObject({ total: 3, approved: 1, drafts: 1 });
+    expect(percent(table.at(-1)!)).toBe(25);
+  });
 
   it('refuses a translation that changes a placeholder or a tag', () => {
     expect(problem('Pay {{seller}} {{amount}}', 'ለ{{seller}} {{amount}} ይክፈሉ')).toBeNull();

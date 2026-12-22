@@ -76,6 +76,44 @@ const TIMEOUT_MS   = 3_000; // 3 s — fast enough to stay in the request path
 const MAX_STATE_LEN = 2_000; // truncate very long inputs to keep token cost low
 
 /**
+ * One question set to the model. Returns its answers, or null when the call
+ * fails, is refused or takes too long (every caller then lets the content
+ * through). Never throws. Also used for photos (lib/imageCheck.ts).
+ */
+export async function askClef(
+  question: { state: string; images?: string[]; questions: Record<string, unknown> }, timeoutMs: number,
+): Promise<Record<string, ClefAnswer> | null> {
+  if (!isConfigured()) return null;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}/ai/run/${CLEF_MODEL}`, {
+      method:  'POST',
+      signal:  controller.signal,
+      headers: { Authorization: `Bearer ${AI_TOKEN}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: CLEF_MODEL, ...question }),
+    });
+    if (!res.ok) {
+      const errorBody = await res.text().catch(() => '(unreadable)');
+      logger.warn({ status: res.status, body: errorBody.slice(0, 500) }, 'Clef non-OK response — failing open');
+      return null;
+    }
+    const data = await res.json() as { result?: ClefApiResponse };
+    if (!data?.result?.answers) {
+      logger.warn('Clef unexpected response shape — failing open');
+      return null;
+    }
+    return data.result.answers;
+  } catch (err) {
+    const isAbort = (err as Error)?.name === 'AbortError';
+    logger.warn({ err: (err as Error).message, timedOut: isAbort }, `Clef call ${isAbort ? 'timed out' : 'error'} — failing open`);
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
  * Classify `text` for spam, policy violations, and urgency.
  *
  * Returns `null` when Clef is unconfigured or the call fails — callers must
@@ -89,7 +127,6 @@ export async function classify(text: string): Promise<ClefResult | null> {
   const state = text.slice(0, MAX_STATE_LEN);
 
   const body = {
-    model: CLEF_MODEL,
     state,
     questions: {
       spam: {
@@ -114,57 +151,20 @@ export async function classify(text: string): Promise<ClefResult | null> {
     },
   };
 
-  const url = `https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}/ai/run/${CLEF_MODEL}`;
+  const answers = await askClef(body, TIMEOUT_MS);
+  if (!answers) return null;
 
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const spamAnswer    = answers['spam']   as ClefNoulAnswer  | undefined;
+  const policyAnswer  = answers['policy'] as ClefChoiceAnswer | undefined;
+  const urgentAnswer  = answers['urgent'] as ClefNoulAnswer  | undefined;
 
-    const res = await fetch(url, {
-      method:  'POST',
-      signal:  controller.signal,
-      headers: {
-        Authorization:  `Bearer ${AI_TOKEN}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(body),
-    });
-
-    clearTimeout(timer);
-
-    if (!res.ok) {
-      const errorBody = await res.text().catch(() => '(unreadable)');
-      logger.warn({ status: res.status, body: errorBody }, 'Clef non-OK response — failing open');
-      return null;
-    }
-
-    const data = await res.json() as { result?: ClefApiResponse };
-    const answers = data?.result?.answers;
-
-    if (!answers) {
-      logger.warn({ data }, 'Clef unexpected response shape — failing open');
-      return null;
-    }
-
-    const spamAnswer    = answers['spam']   as ClefNoulAnswer  | undefined;
-    const policyAnswer  = answers['policy'] as ClefChoiceAnswer | undefined;
-    const urgentAnswer  = answers['urgent'] as ClefNoulAnswer  | undefined;
-
-    return {
-      spam:             spamAnswer?.noul             ?? 0,
-      policy:           (policyAnswer?.choice        ?? 'none') as ClefResult['policy'],
-      policyConfidence: policyAnswer?.confidence     ?? 0,
-      urgent:           urgentAnswer?.noul            ?? 0,
-      raw:              answers,
-    };
-  } catch (err) {
-    const isAbort = (err as Error)?.name === 'AbortError';
-    logger.warn(
-      { err: (err as Error).message, timedOut: isAbort },
-      `Clef classify ${isAbort ? 'timed out' : 'error'} — failing open`,
-    );
-    return null;
-  }
+  return {
+    spam:             spamAnswer?.noul             ?? 0,
+    policy:           (policyAnswer?.choice        ?? 'none') as ClefResult['policy'],
+    policyConfidence: policyAnswer?.confidence     ?? 0,
+    urgent:           urgentAnswer?.noul            ?? 0,
+    raw:              answers,
+  };
 }
 
 /**

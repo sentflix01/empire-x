@@ -1,5 +1,6 @@
 ﻿'use client';
 import React, { useState, useEffect } from "react";
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import NextImage from 'next/image';
 import client from "@/lib/api/client";
@@ -48,8 +49,16 @@ function Bookmarks() {
   const { user, authChecked } = useAuth();
 
   const [tab, setTab] = useState("all");
-  const [alerts, setAlerts] = useState<PriceAlert[]>([]);
-  const [alertsLoading, setAlertsLoading] = useState(false);
+  const queryClient = useQueryClient();
+  const alertsKey = ['price-alerts', user?.id ?? 'guest'];
+  const { data: alerts = [], isPending: alertsLoading, error: alertsError, refetch: reloadAlerts } = useQuery<PriceAlert[]>({
+    queryKey: alertsKey,
+    queryFn: async () => {
+      const { data } = await client.get("/api/wishlists/price-alerts");
+      return Array.isArray(data) ? data : [];
+    },
+    enabled: tab === "alerts",
+  });
 
   // Load bookmarks once. Keying this on savedIds re-ran it after every empty
   // result (a new `{}` each time) and requested /api/saves in a loop (F-040).
@@ -59,25 +68,10 @@ function Bookmarks() {
     if (!hasHydrated) hydrate();
   }, [hasHydrated, hydrate]);
 
-  useEffect(() => {
-    if (tab === "alerts") loadAlerts();
-  }, [tab]);
-
-  const loadAlerts = async () => {
-    setAlertsLoading(true);
-    try {
-      const { data } = await client.get("/api/wishlists/price-alerts");
-      setAlerts(Array.isArray(data) ? data : []);
-    } catch (err: any) {
-      toast.error(apiErrorMessage(err, "Failed to load price alerts"));
-    }
-    setAlertsLoading(false);
-  };
-
   const handleRemoveAlert = async (productId: string) => {
     try {
       await client.delete(`/api/wishlists/price-alerts/${productId}`);
-      setAlerts(prev => prev.filter(a => a.product_id !== productId));
+      queryClient.setQueryData<PriceAlert[]>(alertsKey, (prev) => prev?.filter(a => a.product_id !== productId));
       toast.success(t('bookmarks.removeAlert'));
     } catch { toast.error(t('bookmarks.removeAlertFailed')); }
   };
@@ -107,6 +101,8 @@ function Bookmarks() {
         {tab === "alerts" && (
           alertsLoading ? (
             <LoadingState />
+          ) : alertsError && alerts.length === 0 ? (
+            <ErrorState message={apiErrorMessage(alertsError, "Failed to load price alerts")} onRetry={() => { void reloadAlerts(); }} />
           ) : alerts.length === 0 ? (
             <EmptyState icon={Bell} title={t('bookmarks.noPriceAlerts')} message={t('bookmarks.noPriceAlertsSubtitle')} />
           ) : (

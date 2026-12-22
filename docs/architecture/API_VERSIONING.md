@@ -32,7 +32,7 @@ There are no release numbers such as "v1.3.0": a release is a deployed commit, a
 
 ## The compatibility rule
 
-> **Status:** Proposed (owner to confirm), 2026-12-22. See `project-brain/DECISIONS.md`.
+> **Status:** Accepted by the owner, 2026-12-22. See `project-brain/DECISIONS.md`.
 
 The web app and the backend are deployed separately, and an open browser tab keeps running the older web app. So **the
 API only grows**:

@@ -63,13 +63,46 @@ const HEX = /(?<![\w&])#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g;
 const Z_ARBITRARY = /(?<![\w-])(?:[\w-]+(?:\[[^\]]*\])?:)*-?z-\[[^\]]+\]/g;
 const Z_INLINE = /zIndex:\s*['"]?\d+/g;
 
+// Solid fills, no gradients (docs/brand/COLOR_SYSTEM.md rule 4). Allowed on
+// one line: a black or white scrim that fades to transparent (text over a
+// photo). Allowed files: the landing hero, and gradients an owner picks for
+// their own site.
+const GRADIENT = /\bbg-(?:gradient|linear|radial|conic)-?[\w-]*|(?:linear|radial|conic)-gradient\(/g;
+const SCRIM = /from-black\/\d+(?: via-(?:transparent|black\/\d+))? to-(?:transparent|black\/\d+)/;
+const GRADIENT_EXEMPT = new Map([
+  ['components/landing/LandingContent.tsx', 3], // the hero, its grid, and the grid on the app preview
+  ['components/showroom/SectionRenderer.tsx', 2], ['components/showroom/studio/FeedSpotlightPreview.tsx', 1],
+  ['components/showroom/studio/StudioMenus.tsx', 3], // colours the owner chose
+  ['components/feed/BusinessShowroomFeed.tsx', 2], ['components/feed/PostCard.tsx', 1], // stripe and dot textures
+  ['app/opengraph-image.tsx', 1], // share image, drawn without the app's CSS
+]);
+// app/globals.css: hex, rgb() and gradients only where listed.
+const CSS_ALLOWED = [
+  /^\s*--[\w-]+:/, // token definitions (hex in their comments)
+  /^\.dark \.text-[\w-]+\s*\{ color: #[0-9a-f]{6}; \}$/, // lighter text shades in dark mode
+  /^\s*box-shadow:/, /linear-gradient\((?:90deg, transparent, rgb\(255 255 255|180deg, rgb\(15 23 42)/, // shine and photo scrim
+];
+
 const problems = [];
+const gradients = new Map();
+let inComment = false;
+fs.readFileSync(path.join(ROOT, 'app/globals.css'), 'utf8').split('\n').forEach((line, i) => {
+  const starts = line.lastIndexOf('/*'); const ends = line.lastIndexOf('*/');
+  const comment = inComment; inComment = starts > ends || (inComment && ends === -1);
+  if (comment || CSS_ALLOWED.some((re) => re.test(line))) return;
+  const m = /#[0-9a-fA-F]{3,8}\b|rgba?\(|gradient\(/.exec(line.replace(/\/\*.*?(\*\/|$)/g, ''));
+  if (m) problems.push(`app/globals.css:${i + 1}  ${m[0]} (use hsl(var(--token)))`);
+});
 for (const file of DIRS.flatMap((d) => walk(path.join(ROOT, d)))) {
   fs.readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
     const rel = path.relative(ROOT, file);
     for (const m of line.matchAll(RAW)) problems.push(`${rel}:${i + 1}  ${m[0]}`);
     for (const m of line.matchAll(ARBITRARY)) {
       if (!THIRD_PARTY_HEX.has(m[1].toLowerCase())) problems.push(`${rel}:${i + 1}  ${m[0]}`);
+    }
+    if (!SCRIM.test(line) && !/\.test\.|__tests__/.test(rel) && !/^\s*(?:\/?\*|\/\/)/.test(line) && [...line.matchAll(GRADIENT)].length) {
+      const n = (gradients.get(rel) ?? 0) + 1; gradients.set(rel, n);
+      if (n > (GRADIENT_EXEMPT.get(rel) ?? 0)) problems.push(`${rel}:${i + 1}  gradient (use a solid fill)`);
     }
     for (const m of line.matchAll(Z_ARBITRARY)) problems.push(`${rel}:${i + 1}  ${m[0]} (use a layer: z-modal, z-toast…)`);
     if (rel !== 'lib/colorTokens.ts' && !/\.test\.|__tests__/.test(rel)) {

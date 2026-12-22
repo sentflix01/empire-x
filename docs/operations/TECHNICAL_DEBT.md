@@ -3,7 +3,7 @@
 > A living document. Track what needs to improve and why.
 > Add items when you notice them. Resolve them intentionally, not reactively.
 > Priority: High (fix before Phase 2) · Medium (fix in Phase 2) · Low (nice to have)
-> **Last updated:** December 22, 2026 (TD-038 added)
+> **Last updated:** December 22, 2026 (TD-031 fixed, TD-038 added)
 
 ---
 
@@ -162,8 +162,8 @@
 ---
 
 ### TD-031: Order expiry jobs still live in route files
-**Status:** Open (recorded 2026-12-21, audit NB-052)
-**Problem:** `lib/directOrderExpiry.ts` imports `expireStaleDirectOrders` from `routes/directOrders.ts` and `expireStaleCodOrders` from `routes/orders.ts`. Both use helpers private to those files (notifications, buyer emails, hold windows), so they were not moved with the other shared helpers in batch 18. They are the only allowed exceptions in `backend/__tests__/moduleLayers.test.ts`.
+**Status:** ✅ Fixed 2026-12-22 (audit batch 32): both functions are in `backend/services/orderExpiry.ts`; the two exceptions are gone from the test
+**Problem:** `lib/directOrderExpiry.ts` imported `expireStaleDirectOrders` from `routes/directOrders.ts` and `expireStaleCodOrders` from `routes/orders.ts`. Both use helpers private to those files (notifications, buyer emails, hold windows), so they were not moved with the other shared helpers in batch 18. They are the only allowed exceptions in `backend/__tests__/moduleLayers.test.ts`.
 **Fix:** move both functions and the helpers they use into `lib/orderExpiry.ts`, re-export them from the route files, and delete the two `KNOWN` entries in the test.
 **Impact:** maintainability only; behaviour is correct.
 

@@ -32,10 +32,10 @@ import * as apiError from '../lib/apiError';
 import { requireAuth, optionalAuth } from '../middleware/auth';
 import { getBusinessSubscriptionAccess } from '../lib/businessSubscriptionPolicy';
 import { businessViewGate, rejectViewGate } from '../lib/siteVisibility';
-import { getPrimaryFrontendUrl } from '../lib/frontendUrl';
-import { queueEmail } from '../lib/emailOutbox';
-import { emitNotification } from '../socket';
-import { reserveOrderInventory, releaseOrderInventory, InventoryUnavailableError } from '../services/orderInventory';
+import { reserveOrderInventory, InventoryUnavailableError } from '../services/orderInventory';
+import { PUBLIC_ORDER_COLUMNS, hashToken, publicOrder, sellerPaymentDetails } from '../services/directOrderRecords';
+import { ADMISSION_OPEN_DAYS, APPLICATION_OPEN_DAYS, PAYMENT_WINDOW_DAYS, expireStaleDirectOrders } from '../services/orderExpiry';
+import { EMAIL_RE, emailBuyer, emailUser, escapeHtml, notifyUser, orderUrl } from '../services/orderMessages';
 import { validateFileBytes } from '../middleware/upload';
 import { resolvePartnerAttribution } from '../lib/profilePartnerships';
 import { RECEIPT_MIME_TYPES, receiptUploadsAvailable, signedReceiptUrl, uploadReceipt } from '../lib/privateReceipts';
@@ -61,7 +61,6 @@ import { recordAdminOverride } from '../lib/adminOverride';
 
 const router = Router();
 
-export const PAYMENT_WINDOW_DAYS = 7;
 const OPEN_STATES = ['awaiting_payment', 'payment_reported'];
 const isDev = process.env.NODE_ENV === 'development';
 
@@ -83,89 +82,12 @@ const receiptUpload = multer({
   fileFilter: (_req, file, cb) => cb(null, RECEIPT_MIME_TYPES.includes(file.mimetype)),
 });
 
-export const hashToken = (token: string) => crypto.createHash('sha256').update(token).digest('hex');
-const orderUrl = (token: string) => `${getPrimaryFrontendUrl()}/order/${token}`;
-
-function escapeHtml(value: unknown): string {
-  return String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
-}
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_RE = /^\+?[0-9\s-]{7,20}$/;
 
 function text(value: unknown, max: number): string | null {
   if (typeof value !== 'string') return null;
   const trimmed = value.trim();
   return trimmed && trimmed.length <= max ? trimmed : null;
-}
-
-async function notifyUser(userId: string | null, title: string, body: string, link: string): Promise<void> {
-  if (!userId) return;
-  try {
-    const { rows } = await pool.query(
-      `INSERT INTO notifications (user_id, type, title, body, link, is_read) VALUES ($1,'order',$2,$3,$4,false) RETURNING *`,
-      [userId, title, body, link],
-    );
-    if (rows[0]) emitNotification(userId, rows[0] as Record<string, unknown>);
-  } catch (err) { logger.warn({ err: (err as Error).message }, 'direct order notification failed'); }
-}
-
-async function emailUser(userId: string | null, subject: string, html: string): Promise<void> {
-  if (!userId) return;
-  const { rows } = await pool.query<{ email: string }>('SELECT email FROM users WHERE id=$1', [userId]).catch(() => ({ rows: [] as Array<{ email: string }> }));
-  // Stored and retried until sent (lib/emailOutbox.ts, audit NB-086).
-  if (rows[0]?.email) await queueEmail(rows[0].email, subject, html, 'direct_order');
-}
-
-async function emailBuyer(order: Record<string, unknown>, subject: string, html: string): Promise<void> {
-  if (typeof order.buyer_email === 'string' && EMAIL_RE.test(order.buyer_email)) {
-    await queueEmail(order.buyer_email, subject, html, 'direct_order');
-  }
-}
-
-/** Public payment details for an order: business identity, active accounts, and the pickup address (post-order only). */
-async function sellerPaymentDetails(businessId: string | null): Promise<Record<string, unknown>> {
-  if (!businessId) return { business: null, payment_accounts: [] };
-  const { rows: biz } = await pool.query(
-    `SELECT id, business_name, business_logo_url, business_contact_phone, business_contact_email, business_address,
-            public_contact_fields, pickup_address
-       FROM businesses WHERE id=$1`,
-    [businessId],
-  );
-  const { rows: accounts } = await pool.query(
-    `SELECT id, method, provider_name, account_name, account_number, instructions FROM business_payment_accounts
-      WHERE business_id=$1 AND is_active=TRUE ORDER BY sort_order, created_at`,
-    [businessId],
-  );
-  const b = biz[0] as Record<string, unknown> | undefined;
-  if (!b) return { business: null, payment_accounts: accounts };
-  const visible = new Set(Array.isArray(b.public_contact_fields) ? (b.public_contact_fields as string[]) : []);
-  return {
-    business: {
-      id: b.id, business_name: b.business_name, business_logo_url: b.business_logo_url ?? null,
-      business_contact_phone: visible.has('business_contact_phone') ? b.business_contact_phone : null,
-      business_contact_email: visible.has('business_contact_email') ? b.business_contact_email : null,
-      business_address: visible.has('business_address') ? b.business_address : null,
-      // Shared with the buyer only because they have an order (decision §2.3).
-      pickup_address: b.pickup_address ?? null,
-    },
-    payment_accounts: accounts,
-  };
-}
-
-const PUBLIC_ORDER_COLUMNS = `id, product_id, product_title, listed_price_text, quantity, unit_price, total_price, currency, status, buyer_name,
-  delivery_address, notes, payment_reference, receipt_key IS NOT NULL AS has_receipt, payment_reported_at,
-  payment_confirmed_at, payment_expires_at, created_at, updated_at, business_id, seller_id, buyer_id, buyer_email,
-  room_type_id, to_char(check_in, 'YYYY-MM-DD') AS check_in, to_char(check_out, 'YYYY-MM-DD') AS check_out, nights, guests, rooms,
-  subtotal, discount_amount, coupon_code, delivery_method, delivery_zone_name, delivery_fee, variant_label, item_count,
-  product_type, appointment_service_id, starts_at, ends_at, party_size, no_show, deposit_amount, ready_at, event_date, guest_count, tour_departure_id, meeting_mode, budget_text, to_char(needed_by, 'YYYY-MM-DD') AS needed_by,
-  class_id, waitlisted, learner_name, learner_age, to_char(learner_birth_date, 'YYYY-MM-DD') AS learner_birth_date, start_term, guardian_consent_at, series_id, transport_details, job_details, amount::float8 AS amount, unit, deliveries,
-  (SELECT st.display_name FROM appointment_staff st WHERE st.id = staff_id) AS staff_name,
-  gift_offer_id, gift_recipient_name`;
-
-function publicOrder(row: Record<string, unknown>): Record<string, unknown> {
-  const { buyer_email: _email, buyer_id: _buyer, seller_id: _seller, ...rest } = row;
-  return rest;
 }
 
 // ── Before ordering: seller details for the Buy view ─────────────────────────
@@ -1221,8 +1143,6 @@ router.post('/event-request', guestLimiter, optionalAuth, dateRequestHandler('ev
 // ── Quote requests and job applications (Professional Services audit F-002, F-005) ──
 
 export const BUDGET_RANGES = ['Under 10,000 ETB', '10,000 – 50,000 ETB', '50,000 – 200,000 ETB', 'Over 200,000 ETB', 'Not sure yet'] as const;
-/** Applications that get no answer close after this many days. */
-export const APPLICATION_OPEN_DAYS = 30;
 
 type SiteRow = { owner_id: string; business_id: string | null; sections: unknown; business_type?: string | null };
 
@@ -1694,8 +1614,6 @@ router.post('/lot-request', guestLimiter, optionalAuth, async (req: Request, res
 
 // ── Education: enrolments, waiting lists, school applications (Education audit F-002 to F-005) ──
 
-/** School applications that get no answer close after this many days. */
-export const ADMISSION_OPEN_DAYS = 60;
 
 type Learner = { learnerName: string | null; learnerAge: string | null; consentAt: Date | null };
 /**
@@ -2469,87 +2387,6 @@ router.get('/:id/receipt', requireAuth, async (req: Request, res: Response) => {
     await sendReceipt(res, access.order);
   } catch { apiError.serverError(res, 'Could not load the receipt'); }
 });
-
-// ── Expiry ───────────────────────────────────────────────────────────────────
-
-/** Expires direct orders not confirmed in time and releases their stock. */
-export async function expireStaleDirectOrders(): Promise<number> {
-  const { rows } = await pool.query(
-    // `prev` keeps the status before the update, so the message can say what was missing.
-    `WITH prev AS (
-       SELECT id, status FROM orders
-        WHERE payment_provider='direct' AND payment_expires_at < NOW()
-          AND (status IN ('requested','awaiting_payment','payment_reported')
-               -- A booking paid at the visit that was not marked attended or no-show a day after its time (Beauty audit F-004).
-               OR (product_type='appointment' AND status='confirmed' AND deposit_amount IS NULL))
-        FOR UPDATE),
-     upd AS (UPDATE orders SET status='expired', updated_at=NOW() WHERE id IN (SELECT id FROM prev) RETURNING ${PUBLIC_ORDER_COLUMNS})
-     SELECT upd.*, prev.status AS prev_status FROM upd JOIN prev USING (id)`,
-  );
-  if (!rows.length) return 0;
-  await releaseOrderInventory(pool as never, rows.map((r) => String(r.id))).catch((err) => logger.error({ err }, 'release stock for expired orders failed'));
-  for (const order of rows as Array<Record<string, unknown>>) {
-    if (order.product_type === 'appointment') {
-      if (order.deposit_amount && new Date(String(order.starts_at)).getTime() > Date.now()) {
-        // An unpaid deposit releases the time before the visit (Beauty audit F-004): tell both sides.
-        void notifyUser(String(order.seller_id), `Deposit not paid: ${String(order.product_title)}`, 'No deposit was confirmed in time, so the time is free for others again.', '/orders');
-        void notifyUser(order.buyer_id as string | null, `Booking released: ${String(order.product_title)}`, 'The deposit was not confirmed in time, so the time was released.', '/orders');
-        void emailBuyer(order, `Booking released: ${String(order.product_title)}`,
-          `<p>Your booking for ${escapeHtml(order.product_title)} was released because the business did not confirm a deposit in time. If you paid, contact the business with your payment reference; you can also book another time.</p>`);
-        continue;
-      }
-      // A booking left unconfirmed a day after its time (Health & Medical audit F-003).
-      void notifyUser(String(order.seller_id), `Booking closed: ${String(order.product_title)}`, 'It was not marked attended or paid within a day of its time.', '/orders');
-      continue;
-    }
-    if (order.product_type === 'menu') {
-      // A menu order not marked paid a few hours after its ready time (Food audit F-002; review 2026-11-29).
-      void notifyUser(String(order.seller_id), `Order closed: ${String(order.product_title)}`, 'It was not marked paid within 6 hours of its ready time. If it was collected, you can still find it under closed orders.', '/orders');
-      void notifyUser(order.buyer_id as string | null, `Order closed: ${String(order.product_title)}`, 'The business did not confirm this order in time.', '/orders');
-      continue;
-    }
-    if (order.product_type === 'admission') {
-      // A school application nobody answered closes quietly after ADMISSION_OPEN_DAYS (Education audit F-004).
-      void notifyUser(String(order.seller_id), `Application closed: ${String(order.product_title)}`, `It got no answer within ${ADMISSION_OPEN_DAYS} days.`, '/orders');
-      continue;
-    }
-    if (order.product_type === 'enrolment' && order.prev_status === 'requested') {
-      // Education audit F-003: a waiting-list place lapses when the class starts; an unconfirmed enrolment frees its seat.
-      if (order.waitlisted) {
-        void notifyUser(order.buyer_id as string | null, `Waiting list closed: ${String(order.product_title)}`, 'The class has started and no place came free. Nothing was charged.', '/orders');
-        void emailBuyer(order, `Waiting list closed: ${String(order.product_title)}`, `<p>${escapeHtml(String(order.product_title))} has started and no place came free. Nothing was charged.</p>`);
-        continue;
-      }
-      void notifyUser(String(order.seller_id), `Enrolment closed: ${String(order.product_title)}`, order.class_id ? 'It was not confirmed in time, so the seat is free again.' : 'It was not confirmed in time.', '/orders');
-      void notifyUser(order.buyer_id as string | null, `Enrolment closed: ${String(order.product_title)}`, 'The school did not confirm it in time. Nothing was charged.', '/orders');
-      void emailBuyer(order, `Enrolment closed: ${String(order.product_title)}`, `<p>Your enrolment in ${escapeHtml(String(order.product_title))} was closed because the school did not confirm it in time. Nothing was charged; you can enrol again.</p>`);
-      continue;
-    }
-    if (order.product_type === 'enquiry') {
-      // A vehicle enquiry closes quietly after ENQUIRY_OPEN_DAYS (Transport audit F-005).
-      void notifyUser(String(order.seller_id), `Enquiry closed: ${String(order.product_title)}`, `It got no answer within ${ENQUIRY_OPEN_DAYS} days.`, '/orders');
-      continue;
-    }
-    if (order.product_type === 'application') {
-      // An application nobody answered closes quietly after APPLICATION_OPEN_DAYS (Professional Services audit F-005).
-      void notifyUser(String(order.seller_id), `Application closed: ${String(order.product_title)}`, `It got no answer within ${APPLICATION_OPEN_DAYS} days.`, '/orders');
-      continue;
-    }
-    if (order.prev_status === 'requested' && ['room', 'rental', 'tour'].includes(String(order.product_type))) {
-      // A room, rental or tour request the business did not answer within its hold (Hospitality review 2026-12-04).
-      const what = order.product_type === 'tour' ? 'seats' : order.product_type === 'rental' ? (order.job_details ? 'machine' : 'vehicle') : 'room';
-      void notifyUser(String(order.seller_id), `Request closed: ${String(order.product_title)}`, `It was not confirmed within ${ROOM_REQUEST_HOLD_HOURS} hours, so the ${what} ${what === 'seats' ? 'are' : 'is'} free again.`, '/orders');
-      void notifyUser(order.buyer_id as string | null, `Request closed: ${String(order.product_title)}`, 'The business did not confirm in time. Nothing was charged.', '/orders');
-      void emailBuyer(order, `Request closed: ${String(order.product_title)}`,
-        `<p>Your request for ${escapeHtml(order.product_title)} was closed because the business did not confirm it within ${ROOM_REQUEST_HOLD_HOURS} hours. Nothing was charged; you can send a new request.</p>`);
-      continue;
-    }
-    void notifyUser(order.buyer_id as string | null, `Order expired: ${String(order.product_title)}`, 'The payment was not confirmed in time.', '/orders');
-    void notifyUser(String(order.seller_id), `Order expired: ${String(order.product_title)}`, order.unit_price === null ? 'The request got no price within 7 days.' : 'No payment was confirmed within 7 days.', '/orders');
-    void emailBuyer(order, `Order expired: ${String(order.product_title)}`, `<p>Your order for ${escapeHtml(order.product_title)} expired because the payment was not confirmed within ${PAYMENT_WINDOW_DAYS} days.</p>`);
-  }
-  return rows.length;
-}
 
 module.exports = router;
 module.exports.expireStaleDirectOrders = expireStaleDirectOrders;

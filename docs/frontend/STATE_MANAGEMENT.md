@@ -1,7 +1,7 @@
 # Nodbusiness — Frontend State Management
 
 > How state is managed in `frontend-next/`. Read this before adding new state.
-> Last updated: 2026-12-22 (link to the list of live events); 2026-12-21 (server data as it is really fetched, audit NB-101); 2026-12-18 (busy API answers, shared flag checks); 2026-12-10
+> Last updated: 2026-12-22 (five screens use TanStack Query, NB-090; link to the list of live events); 2026-12-21 (server data as it is really fetched, audit NB-101); 2026-12-18 (busy API answers, shared flag checks); 2026-12-10
 
 ---
 
@@ -46,8 +46,8 @@
 read with `useSearchParams`. Server data (products, posts, orders, profiles) is
 ~~fetched and cached by TanStack Query~~ fetched by each screen through the API
 modules (`entities` and the others in `lib/api`) in an effect and kept in
-`useState`; nothing caches it between screens. TanStack Query is set up and is
-the proposed target for new screens (see [Server State](#server-state)). App-wide client state uses React Context
+`useState`; nothing caches it between screens. Five screens use TanStack Query,
+the rule for new screens (see [Server State](#server-state)). App-wide client state uses React Context
 plus one Zustand store: `AuthContext` is the source of truth for the signed-in
 user, and `CartContext` wraps the Zustand cart slice. Short-lived UI state
 (open modals, form values) stays in the component with `useState`/`useReducer`.
@@ -160,19 +160,26 @@ Rules for this pattern:
 - Ignore late answers when the inputs change, as above.
 - After a change, update the list from the response or load it again.
 
-`QueryClientProvider` is mounted in `app/providers.tsx`, but the only component
-that uses `useQuery` is `components/suggestions/PeopleYouMayKnow.tsx`, which no
-screen shows at the moment.
+`QueryClientProvider` is mounted in `app/providers.tsx`. Since 2026-12-22 these
+screens use `useQuery`: Hashtag page, Account standing, Referral, price alerts
+in Bookmarks, and the admin Scorecard. Copy `views/AccountStanding.tsx` for a
+simple list and `views/HashtagFeed.tsx` for a list that changes after an action.
 
-### Target for new screens: TanStack Query (Proposed, NB-090)
+### New screens: TanStack Query (accepted 2026-12-21, NB-090)
 
 **Location:** `frontend-next/lib/query-client.ts`
 
 ~~All API data should be fetched with `useQuery` or `useMutation`. Never store API responses in `useState` directly.~~
 A new screen that shares server data with others, or reloads it often, should
 use `useQuery` / `useMutation`. Existing screens move when they are changed for
-another reason; there is no big-bang rewrite. The decision waits for the owner
-(`project-brain/DECISIONS.md`, 2026-12-21, batch 25).
+another reason; there is no big-bang rewrite (`project-brain/DECISIONS.md`,
+2026-12-21, batch 25).
+
+**Whose data it is.** Put the person's id in the key (`['referral', user?.id]`).
+The whole cache is also emptied when the signed-in person changes and when "Real
+users only" is switched (`clearOnViewerChange` in `lib/query-client.ts`), so one
+person never sees what another loaded. In tests, render with
+`test/utils/renderWithQuery.tsx`.
 
 ```tsx
 // Fetch a list

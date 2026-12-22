@@ -71,7 +71,7 @@ export default function FeedPromoBanner({ isAuthenticated }: { isAuthenticated: 
         </div>
         <div className="mt-4 flex items-center gap-3">
           <Link href={isAuthenticated ? "/showroom/create" : "/register"}
-            className="inline-flex h-10 shrink-0 items-center rounded-xl bg-white px-5 text-sm font-bold text-primary shadow-md shadow-black/10 transition-all duration-200 hover:bg-primary-subtle hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
+            className="inline-flex h-10 shrink-0 items-center rounded-xl bg-white px-5 text-sm font-bold text-brand-blue shadow-md shadow-black/10 transition-all duration-200 hover:bg-white/90 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
             {isAuthenticated ? t('feed.getStarted') : 'Join Free'}
           </Link>
           {bannerPlayable && (

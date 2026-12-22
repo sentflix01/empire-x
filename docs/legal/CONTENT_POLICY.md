@@ -7,7 +7,7 @@
 
 > The rules that govern what is and isn't allowed on Nodbusiness.
 > This applies to all users, sellers, and business accounts.
-> **Last updated:** 2026-12-21 (enforcement now points to the one policy, NB-120)
+> **Last updated:** 2026-12-22 (law numbers, NB-030); 2026-12-21 (enforcement now points to the one policy, NB-120)
 
 ---
 
@@ -22,7 +22,7 @@
 - Content that promotes, glorifies, or recruits for terrorist organizations
 - Threats of physical violence against specific individuals or groups
 - Content that incites ethnic, religious, or political violence
-- **Relevant law:** Ethiopian Anti-Terrorism Proclamation No. 652/2009
+- **Relevant law:** Prevention and Suppression of Terrorism Crimes Proclamation No. 1176/2020 (replaced ~~652/2009~~; counsel to confirm)
 
 ### Hate Speech
 - Content that dehumanizes people based on ethnicity, religion, nationality, disability, gender, or sexual orientation
@@ -125,8 +125,8 @@ Urgent reports (CSAM, threats of violence): nodbusinesses@gmail.com (mark the su
 
 Nodbusiness operates under Ethiopian law, including:
 - Computer Crime Proclamation No. 958/2016
-- Mass Media and Freedom of Information Proclamation No. 590/2008
-- Anti-Terrorism Proclamation No. 652/2009
+- Media Proclamation No. 1238/2021 (replaced the mass-media part of ~~590/2008~~; counsel to confirm)
+- Prevention and Suppression of Terrorism Crimes Proclamation No. 1176/2020 (replaced ~~652/2009~~)
 - Ethiopian Broadcasting Authority (EBA) regulations
 - National Bank of Ethiopia financial services regulations
 - Ethiopian Intellectual Property Office (EIPO) copyright rules

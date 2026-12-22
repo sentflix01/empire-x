@@ -2,7 +2,7 @@
 
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
-> **Last Updated:** 2026-12-21 (§0 and §1.1: stories and websites; actions and targets are in MODERATION_POLICY.md) — 2026-12-09: templates use the in-app and `/appeal` route, 180 days (NB-012); child-safety reports, evidence holds and the 180-day purge of removed content (DECISIONS 2026-12-09, decisions 2 and 8)
+> **Last Updated:** 2026-12-22 (photo check exists, off); 2026-12-21 (§0 and §1.1: stories and websites; actions and targets are in MODERATION_POLICY.md) — 2026-12-09: templates use the in-app and `/appeal` route, 180 days (NB-012); child-safety reports, evidence holds and the 180-day purge of removed content (DECISIONS 2026-12-09, decisions 2 and 8)
 
 ---
 
@@ -105,7 +105,7 @@
 >    the account itself is anonymized). Everything else is erased at once.
 >    The purge job deletes the kept rows once nothing keeps them.
 >
-> **Not implemented:** automatic action beyond blocking clear text breaches, image classification, PhotoDNA/PDQ
+> **Not implemented:** automatic action beyond blocking clear text breaches, image classification (built 2026-12-22 but switched off: CONTENT_MODERATION_OPS.md §0), PhotoDNA/PDQ
 > or any CSAM hash matching (Cloudflare's free CSAM Scanning Tool needs media served through a
 > Cloudflare-proxied domain; a later item), SHA-256 hashes of held files, CAPTCHA, breached-password (HIBP) checks, a SIEM,
 > a Safety Center site, a phone line, an NCMEC API integration and end-to-end

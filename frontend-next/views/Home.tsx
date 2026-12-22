@@ -55,7 +55,7 @@ function CompanyAnnouncementTicker() {
     return (
       <div className="flex justify-end">
         <button type="button" onClick={showTicker}
-          className="inline-flex h-8 items-center gap-1.5 rounded-full border border-primary/30 bg-white px-3 text-xs font-bold text-primary shadow-sm shadow-primary/5 transition-colors hover:bg-primary-subtle"
+          className="inline-flex h-8 items-center gap-1.5 rounded-full border border-primary/30 bg-card px-3 text-xs font-bold text-primary shadow-sm shadow-primary/5 transition-colors hover:bg-primary-subtle"
           title={t('home.showAnnouncements')} aria-label={t('home.showAnnouncements')}>
           <Eye className="h-3.5 w-3.5" />
           {t('feed.showNews')}
@@ -65,7 +65,7 @@ function CompanyAnnouncementTicker() {
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-primary/30 bg-white shadow-sm shadow-primary/5">
+    <div className="overflow-hidden rounded-2xl border border-primary/30 bg-card shadow-sm shadow-primary/5">
       <div className="h-[2px] bg-primary" />
       <div className="flex min-h-10 items-center overflow-hidden">
         <div className="flex h-10 shrink-0 items-center gap-1.5 bg-inverse px-3 text-white">

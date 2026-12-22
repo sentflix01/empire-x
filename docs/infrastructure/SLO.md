@@ -3,10 +3,10 @@
 > Defines what "healthy" means for Nodbusiness, how we measure it, and what happens when we
 > miss. Alert thresholds live in `operations/MONITORING.md`; severity response lives in
 > `operations/SEVERITY_LEVELS.md`.
-> **Status:** Proposed (owner to confirm), 2026-12-22: targets that fit the free plans, with a real
+> **Status:** Accepted by the owner, 2026-12-22: targets that fit the free plans, with a real
 > source for each except S4. ~~DRAFT. Targets defined 2026-08-23; none is measured yet (§5). No owner or date
 > is set for the measurement work.~~
-> **Owner:** the product owner, until somebody is hired for operations (Proposed).
+> **Owner:** the product owner, until somebody is hired for operations.
 > Last updated: 2026-12-22 (audit NB-191)
 
 ---

@@ -398,7 +398,7 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
       </section>
 
       {/* ── Final call to action ── */}
-      <section data-page-guide="landing-cta-section" aria-labelledby="landing-cta" className="bg-[linear-gradient(135deg,#1d4ed8_0%,#7c3aed_100%)] py-20 text-white sm:py-24">
+      <section data-page-guide="landing-cta-section" aria-labelledby="landing-cta" className="bg-brand-blue py-20 text-white sm:py-24">
         <div className={`${CONTAINER} text-center`}>
           <h2 id="landing-cta" className={H2}>{tr('ctaTitle', 'Start your showroom today.')}</h2>
           <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-white/85">

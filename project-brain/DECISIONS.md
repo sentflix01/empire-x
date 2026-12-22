@@ -3951,9 +3951,43 @@ items in the open list until confirmed.
   3. and 4. are additive.
 - **Owner steps:** run `migrate125` with the other pending migrations before the backend deploy.
 
+### 2026-12-22 — Photo check ready but off; staging blueprint; services instead of longer routes; solid colours; law numbers (audit Medium batch 32: NB-003, NB-030, NB-051, NB-074, NB-090, NB-093, NB-096, NB-318, NB-337)
+
+- **Status:** Proposed (owner to confirm)
+- **Context:** the last Medium findings of the December audit that do not need the owner's own accounts.
+- **Decision:**
+  1. **Business webhooks and API keys stay "coming soon"** (NB-003). Nothing is sold or switched on; a test keeps the plan
+     text honest until sending is built.
+  2. **Law numbers** (NB-030): 652/2009 → 1176/2020, 590/2008 → 1238/2021 and 1427/2026, 1067/2018 → 1072/2018, ERCA →
+     Ministry of Revenues, VAT → 1341/2024. 1321/2024 is confirmed in the gazette text. Counsel still confirms all.
+  3. **Large route files only shrink** (NB-051). Order expiry, order messages, order records and chat search moved to
+     `backend/services/`. No rewrite.
+  4. **TanStack Query on five screens** (NB-090), with the cache emptied when the person changes. No rewrite of the rest.
+  5. **Photo check** (NB-093): built, **off**. It only makes reports for a person to review.
+  6. **Staging** (NB-096): `render.staging.yaml`, in a separate free Render workspace. Creating it is an owner step.
+  7. **Dates on pages** (NB-318): CI refuses a change that only moves the date.
+  8. **Colours** (NB-337): decorative gradients are solid, `bg-white` stays white in dark mode, and the check covers CSS.
+  9. **Amharic** (NB-074): the share people see is printed in CI, with an order for approving.
+- **Needs a decision before launch, not taken here:** Art. 22 of Proclamation 1321/2024 asks for personal data collected in
+  Ethiopia to be stored on a server in Ethiopia. All data is in the EU. Recommendation: ask a lawyer first, before moving
+  anything; it may need paid hosting.
+- **Sources (checked 22 Dec 2026):** gazette texts (hosted copies): 1321/2024 (lawethiopiacomment.wordpress.com), 1176/2020
+  (bwcimplementation.org), 1238/2021 (assets.tobaccocontrollaws.org), 1427/2026 and 1185/2020 (justice.gov.et), 1097/2018
+  (faolex.fao.org). Second-hand: metaappz.com index, EY tax alert on VAT 1341/2024, afriwise.com and thereporterethiopia.com on 1440/2026.
+  Cloudflare Workers AI (`clef-flash` takes images; 10,000 free neurons a day), Cloudflare CSAM Scanning Tool, Microsoft
+  PhotoDNA, IWF Image Intercept, OpenAI moderation guide; Render free plan and blueprint pages; Supabase billing pages.
+- **Options rejected:** building webhooks now (no seller can use them yet, and they would send buyers' data out); OpenAI's
+  free image moderation (a new company would receive photos; Cloudflare already checks text); nsfwjs on our server (too much
+  memory for 512 MB, no violence class); blocking photos automatically (false alarms, no appeal at upload); staging in
+  production's Render workspace (shared hours could suspend production); approving Amharic drafts ourselves (the owner's rule).
+- **Paid options, not bought:** a paid Render staging service, IWF full membership (£5,000+ a year), Google SafeSearch.
+- **How to reverse:** 1, 3, 4, 7, 8, 9: revert the commit; no data changes. 5: leave `IMAGE_CHECK` unset. 6: delete the
+  Render workspace.
+- **For the owner:** confirm points 1 to 9; decide on the photo check; ask a lawyer about Art. 22.
+
 ### 2026-12-22 — The API only grows; service targets that fit the free plans; who reads the numbers (audit Medium batch 31: NB-087, NB-111, NB-182, NB-183, NB-185, NB-187, NB-191)
 
-- **Status:** Proposed (owner to confirm).
+- **Status:** Accepted (owner, 22 Dec 2026: "Accept, start batch 32"). Earlier status: Proposed.
 - **Context:** the generated API document listed paths only, no document listed the live events, the versioning page
   showed a `Deprecation` header that is not valid and version numbers that never existed, no number in NORTH_STAR.md was
   calculated anywhere, and the service targets (99.9%) had no measurement, no owner and could not be met on free hosting.

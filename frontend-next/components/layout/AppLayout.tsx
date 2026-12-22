@@ -71,7 +71,7 @@ function RightPanel({ user }: { user: { full_name?: string; email?: string; role
   return (
     <>
       {/* Quick links */}
-      <div className="bg-card dark:bg-card rounded-2xl border border-border/50 p-4">
+      <div className="bg-card rounded-2xl border border-border/50 p-4">
         <div className="flex items-center gap-2 mb-3">
           <Flame className="w-4 h-4 text-primary" />
           <span className="text-sm font-semibold">{t('common.quickLinks')}</span>
@@ -111,7 +111,7 @@ function RightPanel({ user }: { user: { full_name?: string; email?: string; role
       </div>
 
       {/* Showroom Studio */}
-      <div className="bg-card dark:bg-card rounded-2xl border border-border/50 overflow-hidden">
+      <div className="bg-card rounded-2xl border border-border/50 overflow-hidden">
         {/* Header gradient */}
         <div className="bg-primary px-4 py-3">
           <div className="flex items-center gap-2">
@@ -127,11 +127,11 @@ function RightPanel({ user }: { user: { full_name?: string; email?: string; role
         {/* Template previews — 3 mini skeleton cards */}
         <div className="grid grid-cols-3 gap-1.5 p-3">
           {[
-            { label: t('shell.templateShop'),    color: "from-primary-subtle to-primary-subtle" },
-            { label: t('shell.templateBlog'),    color: "from-primary-subtle to-primary-subtle" },
-            { label: t('shell.templateAgency'),  color: "from-brand-secondary-subtle to-brand-secondary-subtle" },
+            { label: t('shell.templateShop'),    color: "bg-primary-subtle" },
+            { label: t('shell.templateBlog'),    color: "bg-primary-subtle" },
+            { label: t('shell.templateAgency'),  color: "bg-brand-secondary-subtle" },
           ].map(tpl => (
-            <div key={tpl.label} className={`rounded-lg overflow-hidden bg-gradient-to-br ${tpl.color} aspect-[3/2] flex flex-col gap-0.5 p-1.5`}>
+            <div key={tpl.label} className={`rounded-lg overflow-hidden ${tpl.color} aspect-[3/2] flex flex-col gap-0.5 p-1.5`}>
               <div className="h-2 bg-white/60 rounded-sm w-full" />
               <div className="h-1 bg-white/40 rounded-sm w-3/4" />
               <div className="grid grid-cols-2 gap-0.5 flex-1 mt-0.5">
@@ -155,7 +155,7 @@ function RightPanel({ user }: { user: { full_name?: string; email?: string; role
 
       {/* Trending topics: hidden until real posts use hashtags */}
       {trending.length > 0 && (
-      <div className="bg-card dark:bg-card rounded-2xl border border-border/50 p-4">
+      <div className="bg-card rounded-2xl border border-border/50 p-4">
         <div className="flex items-center gap-2 mb-3">
           <TrendingUp className="w-4 h-4 text-primary" />
           <span className="text-sm font-semibold">{t('shell.trending')}</span>
@@ -1015,7 +1015,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
               />
               {/* Panel — full height, same width as screen minus a handle strip */}
               <div ref={drawerRef} role="dialog" aria-modal="true" aria-label={tr('nav.more')} tabIndex={-1}
-                className="outline-none fixed inset-y-0 left-0 z-drawer md:hidden bg-white dark:bg-card w-[84vw] max-w-sm flex flex-col shadow-2xl">
+                className="outline-none fixed inset-y-0 left-0 z-drawer md:hidden bg-card w-[84vw] max-w-sm flex flex-col shadow-2xl">
 
                 {/* ── Cover photo + avatar inside it — full width, no side padding ── */}
                 <div className="relative h-40 shrink-0 bg-primary">
@@ -1059,7 +1059,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                 </div>
 
                 {/* ── Scrollable nav list ── */}
-                <div className="flex-1 overflow-y-auto px-3 py-2 space-y-0.5 bg-white dark:bg-card">
+                <div className="flex-1 overflow-y-auto px-3 py-2 space-y-0.5 bg-card">
 
                   {/* Main nav items */}
                   {visibleMainNavItems.map(({ path, icon: Icon, label, badge }) => (
@@ -1158,7 +1158,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                 </div>
 
                 {/* ── Footer: Settings popup + Log out side by side ── */}
-                <div className="border-t border-border dark:border-border px-3 py-3 shrink-0 flex items-center gap-1 bg-white dark:bg-card relative"
+                <div className="border-t border-border dark:border-border px-3 py-3 shrink-0 flex items-center gap-1 bg-card relative"
                   style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
 
                   {/* Settings popup — appears above footer, same style as desktop */}

@@ -492,7 +492,7 @@ function Stories() {
                 <button type="button" onClick={openStoryComments} aria-expanded={storyCommentsOpen} aria-label={t('stories.repliesCount', { count: active.comment_count ?? 0 })} className={`flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold transition-colors ${storyCommentsOpen ? 'bg-primary text-white' : 'bg-black/45 text-white hover:bg-black/65'}`}>
                   <MessageCircle className="h-4 w-4" aria-hidden="true" />{active.comment_count ?? 0}
                 </button>
-                <div className="flex h-10 min-w-0 flex-1 items-center rounded-full bg-white px-3 shadow-lg">
+                <div className="flex h-10 min-w-0 flex-1 items-center rounded-full bg-card px-3 shadow-lg">
                   <input value={storyReply} onFocus={() => setStoryCommentsOpen(true)} onChange={e => setStoryReply(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') sendStoryReply(); }} placeholder={t('stories.replyPlaceholder')} aria-label={t('stories.replyPlaceholder')} className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none" />
                   <button type="button" onClick={sendStoryReply} disabled={!storyReply.trim() || sendingReply} className="ml-2 rounded-full bg-primary p-1.5 text-white disabled:opacity-40" aria-label={t('stories.sendReply')}><Send className="h-3.5 w-3.5" aria-hidden="true" /></button>
                 </div>

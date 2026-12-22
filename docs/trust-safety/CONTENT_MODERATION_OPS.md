@@ -1,6 +1,6 @@
 # Nodbusiness — Content Moderation Operations
 
-> Last reviewed: 2026-12-21 (§0 and the runbook; the rest is a target design) · Owner: Trust & Safety lead (the founder until one is hired)
+> Last reviewed: 2026-12-22 (photo check, NB-093); 2026-12-21 (§0 and the runbook; the rest is a target design) · Owner: Trust & Safety lead (the founder until one is hired)
 
 > **Outdated for enforcement and appeals (2026-12-21, audit NB-120).** The one policy is
 > [MODERATION_POLICY.md](MODERATION_POLICY.md): actions, reply targets and appeals. §0 of this page is the working procedure
@@ -72,6 +72,24 @@ Limits to know when you work the queue:
 - **A block leaves no queue item.** Blocked text is never stored, so there is
   nothing to review and no appeal; only the log line records it.
 
+**Photo check (built, off; NB-093).** `backend/lib/imageCheck.ts` can send a small copy of each uploaded JPEG, PNG or WebP
+photo (512 px, no camera or location data) to the same Cloudflare model and ask for nudity and graphic violence. At 0.85 or
+more it puts one automated report about the uploader in the queue, with the scores and the photo's address. It never blocks or
+hides. It runs after the upload, one photo at a time, at most 1,000 a day per server; videos, documents and private ID
+photos are not checked. It has been tested with a stand-in, not with the live model.
+
+Before switching it on (`IMAGE_CHECK=on` in Render): the owner accepts it, the published Privacy Policy names it (photos,
+including photos sent in chats, go to Cloudflare), and a person tries it on harmless photos to judge the threshold.
+
+**Known child abuse images** need hash matching, which only approved services offer. The photo check is **not** that, and
+suspected material must never be sent to a classifier by hand. Free routes, all owner steps (checked 2026-12-22):
+
+| Service | Free? | What it needs |
+|---|---|---|
+| PhotoDNA Cloud (Microsoft) | Free for qualified services | Apply on microsoft.com/photodna; an outside company checks the applicant |
+| Image Intercept (Internet Watch Foundation) | Free up to 1 million checks a month for small eligible companies | Application with company registration; whether Ethiopian companies qualify is not stated |
+| CSAM Scanning Tool (Cloudflare) | Free on every plan | Our own domain with the photos served through Cloudflare; it cannot scan `supabase.co` addresses |
+
 **Report queue and actions.** Every report, from a user (`POST /api/moderation/report`)
 or from Clef, is a row in `reports`. Admins work it in Admin → Reports
 (`GET /api/moderation/reports`): open reports sort by reason, most severe first
@@ -101,7 +119,7 @@ it refuses to close a report whose item waits for a child-safety decision.
 Every action also writes a `moderation_decisions` row: the record appeals and
 the purge read (see Retention below).
 
-**Not built yet:** image or video
+**Not built yet:** video
 classification, CSAM hash matching, URL-safety checks, the 1% QA sample,
 SLA timers or alerts on the queue, and moderator roles other than `admin`.
 CSAM and law-enforcement reports are made manually.

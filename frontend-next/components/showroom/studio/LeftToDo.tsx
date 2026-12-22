@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/studio';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { itemName } from '@/lib/inlineListItems';
 import { useLocalizedSections } from '@/lib/useLocalizedSections';

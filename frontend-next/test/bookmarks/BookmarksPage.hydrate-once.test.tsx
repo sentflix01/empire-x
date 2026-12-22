@@ -22,6 +22,7 @@ vi.mock('@/lib/AuthContext', () => ({
 import client from '@/lib/api/client';
 import { useAppStore } from '@/store';
 import Bookmarks from '@/views/Bookmarks';
+import { renderWithQuery } from '@/test/utils/renderWithQuery';
 
 // Resolve on a later macrotask, like a real network response, so a looping
 // effect shows up as many calls instead of starving the event loop.
@@ -38,7 +39,7 @@ describe('Bookmarks page loads saved items once (F-040)', () => {
 
   it('does not re-request /api/saves when the user has no bookmarks', async () => {
     vi.mocked(client.get).mockImplementation(later({ data: [] }));
-    render(<Bookmarks />);
+    renderWithQuery(<Bookmarks />);
     await waitFor(() => expect(savesCalls()).toBeGreaterThanOrEqual(1));
     // Give a looping effect plenty of turns to fire again.
     await new Promise((r) => setTimeout(r, 300));
@@ -49,7 +50,7 @@ describe('Bookmarks page loads saved items once (F-040)', () => {
     vi.mocked(client.get).mockImplementation(later({
       data: [{ target_id: 'p1', target_type: 'product', title: 'Coffee', thumbnail_url: null }],
     }));
-    render(<Bookmarks />);
+    renderWithQuery(<Bookmarks />);
     await waitFor(() => expect(savesCalls()).toBe(1));
     await new Promise((r) => setTimeout(r, 300));
     expect(savesCalls()).toBe(1);
@@ -58,7 +59,7 @@ describe('Bookmarks page loads saved items once (F-040)', () => {
 
   it('does not retry in a loop after a failed load', async () => {
     vi.mocked(client.get).mockImplementation(later({ error: 'Too many requests' }, true));
-    render(<Bookmarks />);
+    renderWithQuery(<Bookmarks />);
     await waitFor(() => expect(savesCalls()).toBe(1));
     await new Promise((r) => setTimeout(r, 300));
     expect(savesCalls()).toBe(1);

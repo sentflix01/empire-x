@@ -5,7 +5,7 @@
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
 > **Status:** Aligned, with known gaps — not a legal opinion. The November 2026 audit found gaps (public identity documents, files kept after account deletion, guest order links in logs: findings F-013, F-014, F-015). Fixes are in the code on branch `claude/charming-lamport-n3ppii` but not yet deployed; legal review pending.
-> **Last Updated:** 2026-12-21 (restriction and objection are by email, NB-132) — 2026-12-09 (several sections corrected to evidenced facts only; sections renumbered to remove duplicate numbers); other content from August 2026 — 2026-12-09: law numbers sourced (NB-030); unsourced SCC and penalty rows marked unverified — 2026-12-20: §6.1 and §6.3 transfer mechanisms marked as gaps, backup rows corrected (NB-317, NB-319)
+> **Last Updated:** 2026-12-22 (§1.1, §6.1, §9, §15 compared with the gazette text, NB-030; the rest was not re-checked) — 2026-12-21 (restriction and objection are by email, NB-132) — 2026-12-09 (several sections corrected to evidenced facts only; sections renumbered to remove duplicate numbers); other content from August 2026 — 2026-12-09: law numbers sourced (NB-030); unsourced SCC and penalty rows marked unverified — 2026-12-20: §6.1 and §6.3 transfer mechanisms marked as gaps, backup rows corrected (NB-317, NB-319)
 
 ---
 
@@ -33,7 +33,7 @@
 
 | Law | Status | Relevance |
 |-----|--------|-----------|
-| **Personal Data Protection Proclamation No. 1321/2024** (approved by Parliament April 2024; published in the Federal Negarit Gazette July 2024 per secondary sources — Proposed citation, counsel to confirm against the Gazette; this document earlier cited No. 1309/2024, which no source supports) | Enacted 2024 | Primary data protection law; Ethiopian Communications Authority supervises |
+| **Personal Data Protection Proclamation No. 1321/2024** (Federal Negarit Gazette No. 35, 24 July 2024, in force the same day, Art. 70; gazette text read 2026-12-22 in a hosted copy — counsel to confirm; this document earlier cited No. 1309/2024, which no source supports) | Enacted 2024 | Primary data protection law; Ethiopian Communications Authority supervises |
 | **Proclamation No. 1156/2019** (Labor) | Enacted | Employee data |
 | **Computer Crime Proclamation No. 958/2016** (this row earlier also cited No. 1247/2021; no source found for that number) | Enacted | Security incidents, cybercrime |
 | **Electronic Transactions Proclamation No. 1205/2020** (in force 30 June 2020; this row earlier cited No. 1234/2021, which no source supports) | Enacted | E-contracts, e-commerce consumer information, electronic receipts |
@@ -141,6 +141,13 @@ which anonymises the account). Every table that refers to an account is listed, 
 | **Vital Interests** | No | — |
 | **Public Interest** | No | — |
 
+> **Gazette text read 2026-12-22 (NB-030), hosted copy; counsel to confirm.** The rule is **Art. 22**, not Art. 24:
+> controllers "shall ensure the storage, on a server or data center located in Ethiopia, of personal data collected or
+> obtained locally". Sensitive data needs the Authority's prior approval to leave. Arts. 18–21 allow transfers with an
+> appropriate level of protection decided by the Authority, explicit informed consent, listed necessity, or from a public
+> register. How Art. 22 and Arts. 18–21 work together is a question for counsel. **Status: not met.** No free hosting
+> inside Ethiopia is known to this project, so this may need a paid provider.
+
 ### 6.2 Current Data Locations
 
 > **Corrected 2026-12-05.** An earlier version said Ethiopian users' data was stored
@@ -209,6 +216,9 @@ which anonymises the account). Every table that refers to an account is listed, 
 ---
 
 ## 9. Data Breach Notification (Art. 26-27)
+
+> **Gazette text read 2026-12-22 (NB-030):** the articles are 43 (the Authority, "within 72 hours after having become
+> aware") and 44 (the people affected, also 72 hours), not 26 and 27. Plan for 72 hours for both.
 
 ### 9.1 Notification Timeline
 
@@ -326,6 +336,12 @@ Owner action: record each vendor's DPA (click-through or signed) with its date.
 > figures with no source in the Proclamation text we could check. Do not rely on them or quote them;
 > counsel to replace with the Proclamation's actual penalty articles. Article numbers elsewhere in
 > this document are also unverified.
+
+> **From the gazette text (read 2026-12-22, hosted copy; counsel to confirm).** Art. 64: not reporting a breach, or
+> unlawful processing: 1–3 years and/or 60,000–100,000 birr. Violating rights to erasure, objection, restriction or
+> about automated decisions: 3–5 years and/or 100,000–200,000 birr. Selling data, re-identification or unlawful transfer
+> abroad: 5–10 years and/or 200,000–600,000 birr. Arts. 60 and 64(4): up to 4% of worldwide turnover where an institution,
+> sensitive data or a minor's data is involved. The table below is the earlier, unsourced one; do not use it.
 
 | Violation | Administrative Fine | Criminal Penalty |
 |-----------|---------------------|------------------|

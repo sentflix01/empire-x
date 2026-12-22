@@ -7,8 +7,7 @@
 import logger from './logger';
 import { runExclusive } from './jobLease';
 import { runWithDatabaseEnvironment } from '../db/pool';
-import { expireStaleDirectOrders } from '../routes/directOrders';
-import { expireStaleCodOrders } from '../routes/orders';
+import { expireStaleCodOrders, expireStaleDirectOrders } from '../services/orderExpiry';
 import { sendAppointmentReminders } from './appointmentReminders';
 
 const INTERVAL_MS = 15 * 60 * 1000;

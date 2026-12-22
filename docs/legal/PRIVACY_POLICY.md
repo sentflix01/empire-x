@@ -4,7 +4,7 @@
 > (`frontend-next/views/ServiceAgreement.tsx`). That text is what users see; this
 > page carries the same facts with the detail the team and counsel need. Change
 > both together.
-> **Last updated:** 2026-12-21 (§9: a reported story is kept longer than 24 h, audit batch 29; §2, §9, §11: trip and job details, other people and children named in
+> **Last updated:** 2026-12-22 (§4 business webhooks do not exist, §5 photos are not sent to the classifier; audit batch 32). 2026-12-21 (§9: a reported story is kept longer than 24 h, audit batch 29; §2, §9, §11: trip and job details, other people and children named in
 > orders, newsletter sign-ups; audit batch 28). 2026-12-18 (§9 identity documents: deleted 30 days after the review
 > decision, audit NB-472, decision 2026-12-18). Rebuilt from the code on 2026-12-09
 > (audit NB-024, NB-025, NB-030, NB-031; decision 2026-12-09 "Legal texts and community
@@ -56,9 +56,10 @@ are ever added, they need opt-in consent first.
 ## 4. Who can see personal data
 
 - **Everyone:** public profile, posts, reviews, listings, business pages, a shared live location.
-- **Sellers a buyer orders from:** name, phone, email, delivery address. If the seller
-  connected their own system (business webhooks, `backend/routes/businessWebhooks.ts`),
-  order details are sent there too.
+- **Sellers a buyer orders from:** name, phone, email, delivery address. Order
+  details are not sent to a seller's own systems: outgoing business webhooks are not built
+  (`business_integrations` is off, NB-003). ~~Earlier text said they were.~~ Change this
+  line and the published policy before that is switched on.
 - **Our team (admins):** support, reports, verification requests, abuse investigations.
   Admins read a message only when it is reported or must be investigated.
 - **Authorities:** only when the law requires it.
@@ -78,7 +79,7 @@ setting or the signed data processing terms are not recorded in the repository.
 | Vercel | Hosts the website | Page requests, IP | `frontend-next` deployment | Global edge |
 | Upstash | Redis: cache, rate limits (keyed by IP or account), job queues, token revocation | Short-lived keys and job payloads | `REDIS_URL`, `backend/lib/redis.ts` | Owner to confirm |
 | Cloudflare R2 | File storage when configured; private database backups | Uploaded files; full database dumps | `R2_*`, `BACKUP_R2_*`, `backend/scripts/backup-database.js` | Owner to confirm |
-| Cloudflare Workers AI | Spam and abuse classifier for post and message text | The text only | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_AI_TOKEN`, `backend/lib/clef.ts` | Global |
+| Cloudflare Workers AI | Spam and abuse classifier for post and message text | The text only. Photos are **not** sent: the optional photo check (`IMAGE_CHECK`, `backend/lib/imageCheck.ts`) is off, and this policy must name it before it is switched on (NB-093) | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_AI_TOKEN`, `backend/lib/clef.ts` | Global |
 | Chapa | ETB plan payments | Payer name, phone or email, amount | `CHAPA_*`, `backend/routes/subscriptionsEtb.ts` | Ethiopia |
 | Stripe (behind a feature flag) | USD plan payments | Payer details, card data (directly), amount | `STRIPE_*`, `backend/routes/subscriptions.ts` | US/EU |
 | Resend, or Google Gmail SMTP | Sign-in codes, receipts, order emails | Email address, message | `RESEND_API_KEY` or `SMTP_*`, `backend/index.ts` | US — owner to confirm which is live |

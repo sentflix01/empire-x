@@ -1,6 +1,6 @@
 # Nodbusiness — Environment Variables Reference
 
-> **Last updated:** 2026-12-21 (`NEXT_PUBLIC_WEB_VITALS_SAMPLE_RATE`, `IN_PROCESS_JOBS`, `ALLOW_MIGRATE_WITHOUT_BACKUP`); 2026-12-18 (`API_PROXY_SECRET` required in production; not yet set in Vercel); 2026-12-11
+> **Last updated:** 2026-12-22 (`IMAGE_CHECK`); 2026-12-21 (`NEXT_PUBLIC_WEB_VITALS_SAMPLE_RATE`, `IN_PROCESS_JOBS`, `ALLOW_MIGRATE_WITHOUT_BACKUP`); 2026-12-18 (`API_PROXY_SECRET` required in production; not yet set in Vercel); 2026-12-11
 > **The single reference** for every environment variable the backend, the
 > frontend and the scripts read, and every GitHub Actions secret the
 > workflows use (audit NB-159). Other pages link here instead of copying it.
@@ -180,6 +180,7 @@ database backups; see [BACKUPS.md § Storage files](BACKUPS.md#storage-files).
 | `ANTHROPIC_MODEL` | `claude-haiku-5-5` | No | |
 | `CLOUDFLARE_ACCOUNT_ID` | account ID | No | Workers AI for the optional Clef content classifier (fails open). |
 | `CLOUDFLARE_AI_TOKEN` | API token | No | |
+| `IMAGE_CHECK` | `on` | No | Off when unset. Also sends a small copy of uploaded photos to the same model; a high score makes a report for a person to review (NB-093). Turn on only after the owner decision and the Privacy Policy change. |
 
 ### Payments
 

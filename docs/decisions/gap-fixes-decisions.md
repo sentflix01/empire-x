@@ -1,6 +1,6 @@
 # Application-Wide Gap Fixes — Spec Decisions
 
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-22 (this line only, NB-318: the page was edited in a few lines on 2026-12-05, not checked in full)
 
 **Spec location:** `.kiro/specs/gap-fixes/`  
 **Files:** `bugfix.md` · `design.md` · `tasks.md`  

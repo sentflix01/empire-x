@@ -12,10 +12,6 @@ const IMPORT = /(?:from\s+|require\(\s*|import\(\s*)['"]([^'"]+)['"]/g;
 
 /** "file -> target" → why it is allowed for now. Shrink, never grow. */
 const KNOWN: Record<string, string> = {
-  // The expiry jobs use many helpers private to the order routes (notifications,
-  // emails, hold windows). Moving them is TD-031 (docs/operations/TECHNICAL_DEBT.md).
-  'lib/directOrderExpiry.ts -> routes/directOrders': 'TD-031',
-  'lib/directOrderExpiry.ts -> routes/orders': 'TD-031',
 };
 
 function sources(dir: string): string[] {
@@ -52,6 +48,29 @@ it('never imports one route file from another', () => {
 it('keeps the known exceptions real', () => {
   const all = new Set([...layered, ...routes].flatMap((f) => routeImports(f).map((t) => `${f.replace(/\\/g, '/')} -> ${t}`)));
   expect(Object.keys(KNOWN).filter((k) => !all.has(k))).toEqual([]);
+});
+
+/**
+ * Lines each large route file may have (NB-051). They only get smaller: put new
+ * logic into services/<domain>.ts (functions without req or res), and lower the
+ * number when you move something out. A route file not listed may have 700.
+ */
+const MAX_LINES: Record<string, number> = {
+  'routes/directOrders.ts': 2400,
+  'routes/auth.ts': 1930,
+  'routes/messages.ts': 1420,
+  'routes/orders.ts': 860,
+  'routes/posts.ts': 830,
+  'routes/products.ts': 750,
+};
+const DEFAULT_MAX_LINES = 700;
+
+it('does not let the large route files grow', () => {
+  const lines = (f: string) => fs.readFileSync(path.join(root, f), 'utf8').split('\n').length - 1;
+  const files = routes.map((f) => f.replace(/\\/g, '/'));
+  expect(files.filter((f) => lines(f) > (MAX_LINES[f] ?? DEFAULT_MAX_LINES)).map((f) => `${f}: ${lines(f)}`)).toEqual([]);
+  // Lower a limit once its file has shrunk by more than 60 lines.
+  expect(Object.keys(MAX_LINES).filter((f) => MAX_LINES[f] - lines(f) > 60)).toEqual([]);
 });
 
 it('still re-exports the moved helpers from their old route files', () => {

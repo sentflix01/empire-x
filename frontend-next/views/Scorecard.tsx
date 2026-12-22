@@ -7,9 +7,11 @@
  * paired with code-audit claims (each with its verification date).
  * Data: GET /api/devops/scorecard · auto-refresh 60s.
  */
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { RefreshCw, ShieldCheck, ChevronDown, ChevronUp, Lock, ExternalLink } from 'lucide-react';
 import client from '@/lib/api/client';
+import { useAuth } from '@/lib/AuthContext';
 
 interface Check { label: string; status: 'pass' | 'warn' | 'fail'; detail: string }
 interface Dimension { key: string; label: string; grade: string; score: number; checks: Check[] }
@@ -28,28 +30,18 @@ const checkIcon = (s: string) => s === 'pass' ? '✓' : s === 'warn' ? '⚠' : '
 const checkColor = (s: string) => s === 'pass' ? 'text-success' : s === 'warn' ? 'text-warning' : 'text-destructive';
 
 export default function Scorecard() {
-  const [data, setData] = useState<ScorecardData | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
   const [expanded, setExpanded] = useState<string | null>(null);
-  const [lastRefresh, setLastRefresh] = useState<Date>(new Date());
-
-  const refresh = useCallback(async () => {
-    setLoading(true);
-    try {
-      const { data } = await client.get('/api/devops/scorecard');
-      setData(data); setError(null); setLastRefresh(new Date());
-    } catch (err: unknown) {
-      const status = (err as { status?: number }).status;
-      setError(status === 403 ? 'Admin access required.' : 'Could not load the scorecard — is the backend running?');
-    } finally { setLoading(false); }
-  }, []);
-
-  useEffect(() => {
-    refresh();
-    const t = setInterval(refresh, 60_000);
-    return () => clearInterval(t);
-  }, [refresh]);
+  const { data, error: loadError, isFetching: loading, dataUpdatedAt, refetch } = useQuery<ScorecardData>({
+    queryKey: ['devops-scorecard', user?.id ?? 'guest'],
+    queryFn: async () => (await client.get('/api/devops/scorecard')).data,
+    refetchInterval: 60_000,
+    staleTime: 0,
+    retry: false,
+  });
+  const error = !loadError ? null
+    : (loadError as { status?: number }).status === 403 ? 'Admin access required.'
+      : 'Could not load the scorecard — is the backend running?';
 
   if (error) {
     return (
@@ -70,10 +62,10 @@ export default function Scorecard() {
           </h1>
           <p className="text-xs text-muted-foreground mt-1">
             Eleven dimensions graded from live signals + code audits · auto-refreshes every 60s
-            · last checked {lastRefresh.toLocaleTimeString()}
+            · last checked {dataUpdatedAt ? new Date(dataUpdatedAt).toLocaleTimeString() : '…'}
           </p>
         </div>
-        <button onClick={refresh} disabled={loading}
+        <button onClick={() => { void refetch(); }} disabled={loading}
           className="p-2 rounded-xl hover:bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors" title="Refresh now">
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
         </button>

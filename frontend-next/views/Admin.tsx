@@ -688,7 +688,7 @@ function Admin() {
                 <p className="text-3xl font-bold tabular-nums">{(stats.revenue_total ?? 0).toLocaleString()}</p>
                 <p className="text-xs text-white/70 mt-1">All paid orders</p>
               </div>
-              <div className="bg-gradient-to-br from-primary to-primary/80 rounded-2xl p-5 text-white">
+              <div className="bg-primary-hover rounded-2xl p-5 text-white">
                 <p className="text-xs text-white/70 font-medium mb-1">Revenue — 30 Days</p>
                 <p className="text-3xl font-bold tabular-nums">{(stats.revenue_last_30d ?? 0).toLocaleString()}</p>
                 <p className="text-xs text-white/70 mt-1">Last month</p>

@@ -10,7 +10,7 @@ import React, { useState } from 'react';
 import { ThemeProvider } from 'next-themes';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { I18nextProvider } from 'react-i18next';
-import { makeQueryClient } from '@/lib/query-client';
+import { clearOnViewerChange, makeQueryClient } from '@/lib/query-client';
 import { AuthProvider } from '@/lib/AuthContext';
 import { CartProvider } from '@/lib/CartContext';
 import { Toaster } from '@/components/ui/toaster';
@@ -35,6 +35,9 @@ export default function Providers({ children, nonce }: { children: React.ReactNo
   // useState ensures the QueryClient is created once per component instance
   // and not recreated on every render
   const [queryClient] = useState(() => makeQueryClient());
+
+  // Nothing one person loaded may be shown to the next one (sign-out, account switch).
+  React.useEffect(() => clearOnViewerChange(queryClient), [queryClient]);
 
   // The saved language is applied after hydration, so the first render matches the server's English.
   React.useEffect(() => { void applySavedLanguage(); }, []);
