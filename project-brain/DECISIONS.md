@@ -3830,15 +3830,15 @@ items in the open list until confirmed.
 
 ### 2026-12-22 — Free publishes one small website
 
-- **Status:** Accepted (owner, 22 Dec 2026: "Free can publish small"). The parts marked Proposed are for the owner to
-  confirm.
+- **Status:** Accepted (owner, 22 Dec 2026: "Free can publish small"). The owner confirmed the two
+  rules below the same day.
 - **Decision owner:** Project owner
 - **Decision:** a business publishes one website for free: up to 5 basic sections and 50 products. This replaces "no free
   business tier" and "publishing requires an active subscription" (2026-10-16) for small websites.
 - **Follows from it:** Normal gave exactly this for ETB 100, so it can no longer be renewed. Time already paid for runs to
   its end.
 - **One Free business per account:** Accepted (owner, 22 Dec 2026: "Keep one per account"). Otherwise one person could publish many websites without paying.
-- **Proposed, small websites are not deleted when a plan ends:** a website that fits Free moves there and stays online.
+- **Small websites are not deleted when a plan ends:** Accepted (owner, 22 Dec 2026: "Move them to Free"). A website that fits Free moves there and stays online.
   Hiding and removal after 10 days now apply only to bigger ones, and their notices explain how to fit Free.
 - **Options rejected:** a fake endless paid period (it would count as money paid in upgrade prices); a check of the
   sections on every page view (slow, and a lapsed Premium site could stay online).
