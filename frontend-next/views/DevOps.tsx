@@ -13,6 +13,7 @@ import OpsCopilot from '@/components/devops/OpsCopilot';
  * Access: all authenticated users (read). Admin: full CRUD.
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import ServerSettings from '@/components/admin/ServerSettings';
 import client from '@/lib/api/client';
 import { useAuth } from '@/lib/AuthContext';
 import { formatDistanceToNow } from 'date-fns';
@@ -312,6 +313,7 @@ function SystemHealth() {
               <WifiOff className="w-4 h-4" /> Cannot reach backend — check Render deployment
             </div>
           ) : (
+            <div className="space-y-3">
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
               {[
                 { label: 'Database',  icon: Database, value: health.services.database, hint: 'Neon PostgreSQL' },
@@ -334,6 +336,8 @@ function SystemHealth() {
                   </div>
                 </div>
               ))}
+            </div>
+            <ServerSettings services={health.services} />
             </div>
           )}
         </div>

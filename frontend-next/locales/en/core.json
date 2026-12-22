@@ -95,26 +95,6 @@
     "businesses": "Businesses",
     "products": "Products"
   },
-  "admin": {
-    "title": "Admin Panel",
-    "users": "Users",
-    "posts": "Posts",
-    "products": "Products",
-    "orders": "Orders",
-    "reports": "Reports",
-    "flagged": "Flagged Content",
-    "stats": "Stats",
-    "totalUsers": "Total Users",
-    "totalPosts": "Total Posts",
-    "totalOrders": "Total Orders",
-    "totalRevenue": "Total Revenue",
-    "ban": "Ban",
-    "unban": "Unban",
-    "remove": "Remove",
-    "approve": "Approve",
-    "loading": "Loading data...",
-    "noData": "No data available"
-  },
   "push": {
     "title": "Enable notifications",
     "subtitle": "Get notified about likes, messages, orders and more — even when the app is closed.",

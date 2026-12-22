@@ -15,6 +15,7 @@ deployed commit (`GET /health` → `commit`). Older deploys: `docs/operations/CH
 - `migrate128`: 50 indexes on foreign keys, with a test that catches new ones without (NB-308).
 - Separate signing keys for short-lived tokens (NB-313). System Health and the start-up log say when keys are weak,
   payments use test keys, or the database ignores the 10-second query limit (NB-313, NB-449, NB-311).
+  Admins see these under "Server settings" on the Admin and DevOps pages.
 - Owner steps written down: bucket lock and a read-only key for backups (NB-346), regions (NB-348), a second person on
   alerts (NB-350).
 

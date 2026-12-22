@@ -1,0 +1,31 @@
+{
+  "serverSettings": {
+    "title": "Server settings",
+    "payments": "Payments",
+    "paymentsFix": "Right for the test period. Use live keys before launch.",
+    "mfa_key": "Two-step sign-in key",
+    "mfa_keyFix": "Set MFA_ENCRYPTION_KEY to the current JWT_SECRET value.",
+    "jwt_secret": "Session secret",
+    "jwt_secretFix": "Read INCIDENT_RESPONSE.md, then replace JWT_SECRET.",
+    "statement_timeout": "Database query limit",
+    "statement_timeoutFix": "See “Statement timeout” in DEPLOYMENT.md."
+  },
+  "title": "Admin Panel",
+  "users": "Users",
+  "posts": "Posts",
+  "products": "Products",
+  "orders": "Orders",
+  "reports": "Reports",
+  "flagged": "Flagged Content",
+  "stats": "Stats",
+  "totalUsers": "Total Users",
+  "totalPosts": "Total Posts",
+  "totalOrders": "Total Orders",
+  "totalRevenue": "Total Revenue",
+  "ban": "Ban",
+  "unban": "Unban",
+  "remove": "Remove",
+  "approve": "Approve",
+  "loading": "Loading data...",
+  "noData": "No data available"
+}

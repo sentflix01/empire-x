@@ -25,6 +25,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import LoadingState from '@/components/ui/LoadingState';
 import { useAuth } from '@/lib/AuthContext';
+import ServerSettings from '@/components/admin/ServerSettings';
 import client from '@/lib/api/client';
 import { apiErrorBody } from '@/lib/apiErrorMessage';
 import DeleteUserBlockedDialog, { type BlockedOrder, type DeleteUserBlock } from '@/components/admin/DeleteUserBlockedDialog';
@@ -213,6 +214,8 @@ function PlatformPanel() {
               </div>
             ))}
           </div>
+
+          <ServerSettings services={health.services} />
 
           {/* Overall status */}
           <div className={`rounded-2xl border p-4 flex items-center gap-3 ${
