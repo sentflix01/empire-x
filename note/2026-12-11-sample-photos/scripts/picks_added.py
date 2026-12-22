@@ -399,8 +399,8 @@ A = {
   # "Sports Academy": {"Taekwondo": "id:HN_4K2diUWs"},
   # "Sports Equipment" / "Running shoes" was the same photo as Fitness Wear's "Running shoes": now a pair of mud-caked grey trail running shoes on asphalt, no visible logo (batch 52).
   # "Sports Equipment" / "Football" was "g-0NtGvKxiU", old, worn-out balls: now a clean black-and-white football on grass (batch 89).
-  # "Sports Equipment" / "Running shoes" was "A2dnBl9LafE", old, worn shoes: now a runner's shoe in motion on a trail (batch 91).
-  "Sports Equipment": {"Bike service": "id:d284XSho6gU", "Football jersey": "id:nU2xyrpa0tg", "Running shoes": "id:_QvszySFByg", "Football": "id:XnNkkw9H9Jc"},
+  # "Sports Equipment" / "Running shoes" was "A2dnBl9LafE", old, worn shoes: now a new pair of plain sports shoes (batch 91).
+  "Sports Equipment": {"Bike service": "id:d284XSho6gU", "Football jersey": "id:nU2xyrpa0tg", "Running shoes": "id:PiTfMhz1HiI", "Football": "id:XnNkkw9H9Jc"},
   # "Street Food Aggregator" / "Fresh juice" was the same photo as Lounge & Café's "Fresh juice": now a glass of orange juice with cut oranges on a wooden table (batch 45).
   "Street Food Aggregator": {"Kolo": "id:g__QWsAjhg8", "Ertib": "id:-GOmnu8Ca_0", "Fresh juice": "id:TmOGarNOGFs"},
   "Supermarket & Grocery": {"Cooking oil 3 L": "id:IImMljDvM80", "Fresh milk 1 L": "id:7PtZqfr-C10", "Teff flour 5 kg": "id:Cw9_TQKGHwo"},
