@@ -2,6 +2,8 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Online Learning" / "Recorded course" was "ax3lbQfdXP0", a screen with an English slogan: now headphones beside a laptop (batch 88).
+  "Online Learning": {"Recorded course": "id:FnR2U1lXsBQ"},
   # "Immigration" / "Residence permit advice" was "r99-Kg4_MGU", black and white handwriting: now two passports with papers (batch 87).
   "Immigration": {"Residence permit advice": "id:FjglQyWfkpQ"},
   # "Gym & Fitness" / "Day pass" was "20jX9b35r_M", a dark black and white gym: now a bright gym with rows of dumbbells (batch 87).
@@ -36,13 +38,15 @@ A = {
   "Motorcycle Parts": {"Fitting": "id:NIV7xNUGMbM"},
   # "Metal Fabrication" / "Window grills and railings" was "YF1PiQsapoQ", closed shop shutters: now an ornate iron grill over a window (batch 85).
   # "Metal Fabrication" / "Gates and doors" was "aFD83x0DRjI", a black and white padlocked gate: now a purple metal gate (batch 86).
-  "Metal Fabrication": {"Window grills and railings": "id:MXrFkRqT0bc", "Gates and doors": "id:blnh86bY3b0"},
+  # "Metal Fabrication" / "Steel structures" was "jfLejc0rAKI", a dark metal frame against the sky: now a steel building going up (batch 88).
+  "Metal Fabrication": {"Window grills and railings": "id:MXrFkRqT0bc", "Gates and doors": "id:blnh86bY3b0", "Steel structures": "id:0djnSflGkow"},
   # "License Assistance" / "Licence renewal help" was "dww9tgI7x4Y", envelopes and a wax stamp: now hands writing on a form (batch 84).
   "License Assistance": {"Licence renewal help": "id:oCDvUGPSy94"},
   # "Business Registration" / "Licence renewal" was "JYVLuyGyxlQ", a craft table: now hands filling in an official form (batch 84).
   "Business Registration": {"Licence renewal": "id:KgLkBRGyDLM"},
   # "Quantity Surveyor" / "Payment certificate review" was "_1QHMYHNeN0", an almost black photo: now hands working with a calculator at a desk (batch 84).
-  "Quantity Surveyor": {"Payment certificate review": "id:JhevWHCbVyw"},
+  # "Quantity Surveyor" / "Cost estimate" was "akWdzmpP0Qc", a blurry calculator: now a calculator and pen on worked figures (batch 88).
+  "Quantity Surveyor": {"Payment certificate review": "id:JhevWHCbVyw", "Cost estimate": "id:Vs6ip7fsld8"},
   # "Refrigerated Transport" / "Cold truck hire" was "5r_SeThjZ54", a vehicle door too close to recognise: now a plain white van in front of snowy mountains (batch 84).
   "Refrigerated Transport": {"Cold truck hire": "id:Dp7d8vPhiM0"},
   # "Office Supplies" / "A4 paper, box of 5 reams" was "X0G0MqtecWI", a blurred file tray: now tall stacks of paper on pallets (batch 83).
@@ -125,7 +129,8 @@ A = {
   "Wedding Venue": {"Decoration and lighting": "id:1tCM_oBKja0"},
   # "Medical Tourism" / "Travel and stay arrangement" was the same photo as Luggage Store's "Cabin suitcase": now a quiet recovery room with a bed and two chairs (batch 39).
   # "Medical Tourism" / "Treatment planning call" was a photo credited to the brand account "Grovemade": now a doctor's hand typing on a laptop beside a stethoscope (batch 64).
-  "Medical Tourism": {"Travel and stay arrangement": "id:t6ncbjktNZk", "Treatment planning call": "id:ncFLAv-IDmU"},
+  # "Medical Tourism" / "Treatment planning call" was "ncFLAv-IDmU", a blurry hand on a keyboard: now a doctor, seen from behind, on a video call (batch 88).
+  "Medical Tourism": {"Travel and stay arrangement": "id:t6ncbjktNZk", "Treatment planning call": "id:JyPAY9-WNE8"},
   # "Language School" / "Placement test" was the same photo as Exam Prep's "Grade 12 national exam preparation": now a student writing in a squared notebook (batch 38).
   "Language School": {"Placement test": "id:itirDl7ETbI"},
   # "Pilgrimage Tour" / "Lalibela pilgrimage" was the same photo as Historical Tour's hero: now pilgrims in white at Lalibela (batch 36).
@@ -160,7 +165,8 @@ A = {
   # "Flooring Install" / "Tile laying" was "7cm9oKHLFHY", a tile pattern with no work shown: now floor tiles being laid, with mortar and tools (batch 85).
   "Flooring Install": {"Wooden and vinyl floors": "id:7m3ReTvWFKk", "Tile laying": "id:_sCavvK5Gbg"},
   # "Moving Service" / "Office move" was the same photo as Courier Franchise's hero: now archive boxes packed on an office shelf (batch 32).
-  "Moving Service": {"Office move": "id:4Ie6yROSsRM"},
+  # "Moving Service" / "Packing materials" was "GopRYASfsOc", a plain white box: now a cardboard box with rolls of tape (batch 88).
+  "Moving Service": {"Office move": "id:4Ie6yROSsRM", "Packing materials": "id:4W_3rlaZxvE"},
   # "Cooperative" / "Grain for buyers" was the same photo as Agro-Processing's hero: now open sacks of beans and grain (batch 32).
   # "Cooperative" / "Honey from our members" was the same photo as Honey & Organic's "Forest honey (500 g)": now hands lifting a honeycomb frame with bees from a hive (batch 44).
   "Cooperative": {"Grain for buyers": "id:NV7JE-epsPg", "Honey from our members": "id:0K9yfCe-yx4"},
@@ -213,7 +219,8 @@ A = {
   "Campground": {"Campfire and dinner": "id:TRys9NU8GiQ"},
   "Car Care Products": {"Car shampoo 1 L": "id:MwPldYB0izw", "Wash kit": "id:K5y-NA_5U1I", "Fitting or installation": "id:3G7GwAbPRE0"},
   "Chemical Supplies": {"Delivery to your site": "id:1Eaf9pTJP_0", "Safety data sheets": "id:vT7r4YYbX0w", "Water treatment chemicals": "id:wzcyEpk2eWw"},
-  "Chinese & Asian": {"Sweet and sour chicken": "id:8iiaALrjR54"},
+  # "Chinese & Asian" / "Beef noodles" was "C8PDfB2dhxc", noodles with no clear beef: now a bowl of noodles with large pieces of beef (batch 88).
+  "Chinese & Asian": {"Sweet and sour chicken": "id:8iiaALrjR54", "Beef noodles": "id:CKW1aQ_s9z0"},
   "Cleaning Supplies": {"Laundry soap 3 kg": "id:PWkf_HNas_k"},
   "Coffee Shop": {"Chechebsa": "id:wUi30yTt89g"},
   # "Concrete Cutting" / "Core drilling" was "VLPUm5wP5Z0", a carpenter working with wood: now a round hole in a concrete wall (batch 85).
@@ -237,7 +244,8 @@ A = {
   # "Electronics & Appliances" / "Blender 1.5 L" was "909LGLSl5Yw", a bowl of salad: now a blender jug full of fruit and greens (batch 86).
   "Electronics & Appliances": {"43\" LED TV": "id:UZfddycAnDE", "Blender 1.5 L": "id:LbJ_jSAepKM", "Delivery and installation": "id:eqGB4f-WHWA", "Repair": "id:Q7kCGr3_11A", "Smartphone 128 GB": "id:J82GxqnwKSs"},
   # "Engineering" / "Building assessment" was a photo credited to the company account "GN Group": now two cracks running down a white rendered wall (batch 63).
-  "Engineering": {"Site supervision": "id:MThcHX1xBAs", "Building assessment": "id:Ul2yzvjfSoI"},
+  # "Engineering" / "Structural design" was "m9qMoh-scfE", a blurry drawing: now hands working on rolled building plans (batch 88).
+  "Engineering": {"Site supervision": "id:MThcHX1xBAs", "Building assessment": "id:Ul2yzvjfSoI", "Structural design": "id:4UcHg1EFhl4"},
   "Entrepreneurship": {"Mentoring session": "id:5QgIuuBxKwM"},
   "Ethiopian Restaurant": {"Shiro": "id:Fq-5Sd64p0Q"},
   # "Extension Services" / "Farm visit and advice" was the same photo as Farm Software's hero: now a farmer pointing across a hay field, seen from behind (batch 33).
@@ -283,7 +291,8 @@ A = {
   "Insulation": {"Wall insulation": "id:aCshJn3y93s"},
   "Jewelry Shop": {"Silver Meskel cross": "id:BtVh7dqc8SU"},
   # "Lab Supplies" / "Reagents" was a photo credited to the organisation account "National Cancer Institute": now lab bottles and flasks with foil caps on a shelf (batch 60).
-  "Lab Supplies": {"Delivery to your lab": "id:crHhZlES310", "Reagents": "id:SUQLlGk-LDk"},
+  # "Lab Supplies" / "Reagents" was "SUQLlGk-LDk", dim, empty-looking bottles: now hands mixing coloured chemicals in a flask (batch 88).
+  "Lab Supplies": {"Delivery to your lab": "id:crHhZlES310", "Reagents": "id:H9t723yPjYI"},
   "Luggage Store": {"Travel backpack": "id:7e-VK6U-3Fs"},
   "Medical Waste": {"Collection from clinics": "id:s7XVOV3R2IE", "Sharps containers": "id:nLbKVkm_2cw", "Staff handling briefing": "id:Nq5XRCXYBNY"},
   "Men's Salon": {"Kids haircut": "id:6GWkM_uT81A"},
@@ -336,7 +345,8 @@ A = {
   "Safari Lodge": {"Walking safari": "id:tekkcatH1V8"},
   # "Safety Training" / "First aid course" was the same photo as Public Health's "Health worker training": now hands tying a splint to a leg during first-aid practice (batch 43).
   "Safety Training": {"Fire safety training": "id:3B-U7W0UpMc", "Workplace safety briefing": "id:PWOV__8cRpw", "First aid course": "id:d31Hi_TjBdg"},
-  "School Supply": {"School uniforms": "id:v14PeWOLhyc"},
+  # "School Supply" / "School uniforms" was "v14PeWOLhyc", a dark row of children's legs: now a school blazer with a tie and badge (batch 88).
+  "School Supply": {"School uniforms": "id:QaYcPAO6SIc"},
   "Skin Care": {"Gift set": "id:H5yiRXDUkto"},
   # "Sleep Clinic" / "Follow-up visit" was the same photo as four other clinics' "Follow-up visit": now a pulse sensor on a patient's finger (batch 37).
   # "Sleep Clinic" / "Sleep consultation" was "feKxV48FZVM", English letter tiles that need reading: now a person asleep on a white bed, face hidden (batch 87).
@@ -361,7 +371,8 @@ A = {
   # "Tej & Traditional" / "Tibs" was the same photo as Ethiopian Restaurant's "Beef tibs": now sauteed beef with onion and green pepper on a white plate (batch 51).
   # "Tej & Traditional" / "Shiro" was the same photo as Ethiopian Restaurant's "Shiro": now a thick orange-brown stew in a clay bowl (batch 51).
   "Tej & Traditional": {"Shiro": "id:fK_HVGbF84A", "Tibs": "id:fIJdNHDnM3c"},
-  "Test Prep Center": {"SAT preparation": "id:qyn--WWcpfI"},
+  # "Test Prep Center" / "IELTS preparation" was "mE6ihqJsahk", letter tiles that need English to read: now a hand filling in an exam answer sheet (batch 88).
+  "Test Prep Center": {"SAT preparation": "id:qyn--WWcpfI", "IELTS preparation": "id:qDgTQOYk6B8"},
   "Textile & Fabric": {"Habesha kemis fabric": "id:AD8-6XKSydk"},
   # "Thrift Store" / "Leather handbag (pre-loved)" was "b4r2ygkK8Wc", a mix of clothes with no clear handbag: now a worn leather handbag (batch 83).
   "Thrift Store": {"Denim jacket (pre-loved)": "id:_BDBEP0ePQc", "Leather handbag (pre-loved)": "id:Aqx94H6bi4g"},
@@ -396,7 +407,8 @@ A = {
   # "Weight Loss" / "Weekly check-in" was the same photo as Meal Prep Service's "Fasting meal": now a bathroom scale (batch 42).
   # "Weight Loss" / "First consultation" was a photo credited to the organisation account "National Cancer Institute": now a measuring tape on a yellow background (batch 60).
   "Weight Loss": {"First consultation": "id:iUfusOthmgQ", "Weekly check-in": "id:TLEI9o1HdY4", "Meal planning session": "id:HRqvi4QnJlM"},
-  "Wholesale Supplier": {"Rice, 50 kg bag": "id:xiV6ld82kI0", "Soft drinks, crate of 24": "id:8tyKRb0B3iA"},
+  # "Wholesale Supplier" / "Rice, 50 kg bag" was "xiV6ld82kI0", sacks of mixed beans and grains: now an open sack full of rice (batch 88).
+  "Wholesale Supplier": {"Rice, 50 kg bag": "id:QQrIwDtOj4c", "Soft drinks, crate of 24": "id:8tyKRb0B3iA"},
   "Wig Shop": {"Wig fitting": "id:EyVXt7F1oIo", "Wig styling": "id:KvnmATPKTsE"},
 }
 
