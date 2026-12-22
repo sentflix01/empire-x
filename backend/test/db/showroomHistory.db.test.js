@@ -7,7 +7,6 @@
  */
 const request = require('supertest');
 const express = require('express');
-const cookieParser = require('cookie-parser');
 const { pool, createUser, createPublicBusiness, accessToken, deleteUser, tag } = require('./helpers');
 const { anonymizeAccount, exportAccountData } = require('../../lib/accountData');
 const { deleteBusinessRecord } = require('../../lib/businessDeletion');
@@ -15,7 +14,6 @@ const { KEPT_VERSIONS } = require('../../lib/showroomHistory');
 
 const app = express();
 app.use(express.json({ limit: '2mb' }));
-app.use(cookieParser());
 app.use('/api/showrooms', require('../../routes/showrooms'));
 app.use('/api/businesses/:businessId', require('../../routes/publishAcknowledgements'));
 
