@@ -5,7 +5,8 @@
  * "guide" (PROMO.guide, about 3 min: getting started, for anyone),
  * "builder" (PROMO.builder, about 4 min: for business owners) or "story"
  * (PROMO.story, about 4 min: for customers); audience videos, 14 Dec 2026.
- * Feature clips (22 Dec 2026, about 1 min each): "selling" (PROMO.selling).
+ * Feature clips (22 Dec 2026, about 1 min each): "selling" (PROMO.selling) and
+ * "try" (PROMO.tryFirst: as a guest, in Amharic, with the Page guide).
  * All three show the real app with English titles and subtitles
  * (decision "Promo videos show the real app in the animated style").
  * Nothing is downloaded until the button is pressed (decision
@@ -39,7 +40,7 @@ type Props = {
   /** Second line of a "row", such as "3 min". */
   meta?: string;
   /** Which video the button opens. */
-  video?: 'guide' | 'builder' | 'story' | 'selling';
+  video?: 'guide' | 'builder' | 'story' | 'selling' | 'try';
   className?: string;
   /** A "row" on a dark background in both themes (the landing hero): white meta text and play circle. */
   onDark?: boolean;
@@ -74,6 +75,12 @@ const VIDEOS: Record<NonNullable<Props['video']>, { clip: PromoClip; label: Word
     label: ['promo.watchSelling', 'Selling tools'],
     title: ['promo.sellingTitle', 'Selling tools: stock, coupons and sales'],
     description: ['promo.sellingDescription', 'The real Nodbusiness app, with subtitles, for shop owners: add products by scanning or typing their barcode, give a new one a name and a price and a count, and add stock to a product you already sell; save them all at once; lower a product\'s stock and get a low-stock notification, and see it in Inventory; make a 10% coupon that a customer types at checkout to save 45 ETB; and read the week\'s sales, orders and views in Business Analytics. Free to start; plans from 100 ETB a month.'],
+  },
+  try: {
+    clip: PROMO.tryFirst,
+    label: ['promo.watchTry', 'Try it first'],
+    title: ['promo.tryTitle', 'Try it first: as a guest, in Amharic, with a guide'],
+    description: ['promo.tryDescription', 'The real Nodbusiness app, with subtitles, before you make an account: explore as a guest from the landing page, scroll the businesses near you, tap Visit and continue as a guest to see a shop\'s website, products and prices; switch the whole app to Amharic in Settings, Language, with one tap; and open the Page guide, the ? button, which shows each part of a page step by step and closes any time.'],
   },
 
 };
