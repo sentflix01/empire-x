@@ -111,8 +111,8 @@ A = {
   # "Insurance" / "Health insurance for staff" was a photo credited to the company account "Etactics Inc": now a stethoscope around a blank clipboard on a brown background (batch 55).
   "Insurance": {"Health insurance for staff": "id:7n2suA0AmjY"},
   # "Adult Literacy" / "Everyday numbers" was a photo credited to the company account "Mediamodifier" (a mockup maker): now hands stacking coins into small piles on a table (batch 55).
-  # "Adult Literacy" / "Next level reading" was "fgmf2Eyrwm4", a page that looks like a Bible: now an adult reading a book (batch 94).
-  "Adult Literacy": {"Everyday numbers": "id:jpqyfK7GB4w", "Next level reading": "id:zMRLZh40kms"},
+  # "Adult Literacy" / "Next level reading" was "fgmf2Eyrwm4", a page that looks like a Bible: now an adult leafing through a book (batch 94).
+  "Adult Literacy": {"Everyday numbers": "id:jpqyfK7GB4w", "Next level reading": "id:QgCNcHLpPok"},
   # "Glass & Aluminum" / "Shower screens" was a photo credited to the company account "Point3D Commercial Imaging Ltd.": now a frameless glass shower screen in a tiled bathroom (batch 54).
   # "Glass & Aluminum" / "Broken glass replacement" was "eit0yNwi_AE", a blurry workbench: now a cracked pane in a wooden frame (batch 90).
   "Glass & Aluminum": {"Shower screens": "id:Vqv7zw9rBB4", "Broken glass replacement": "id:Uu5K-7gDBds"},
@@ -434,8 +434,8 @@ A = {
   "Tej & Traditional": {"Shiro": "id:fK_HVGbF84A", "Tibs": "id:fIJdNHDnM3c"},
   # "Test Prep Center" / "IELTS preparation" was "mE6ihqJsahk", letter tiles that need English to read: now a hand filling in an exam answer sheet (batch 88).
   # "Test Prep Center" / "IELTS preparation" was "qDgTQOYk6B8", an answer sheet with another exam's name on the pencil: now adults writing an exam while a supervisor watches (batch 88).
-  # "Test Prep Center" / "TOEFL preparation" was "Dh7gzpVpdWQ", a dictionary page: now someone filling in an exam paper (batch 94).
-  "Test Prep Center": {"SAT preparation": "id:qyn--WWcpfI", "IELTS preparation": "id:N8N71q_rMoM", "TOEFL preparation": "id:mLF8eEf8FLs"},
+  # "Test Prep Center" / "TOEFL preparation" was "Dh7gzpVpdWQ", a dictionary page: now hands writing in a lined book with a red pencil (batch 94).
+  "Test Prep Center": {"SAT preparation": "id:qyn--WWcpfI", "IELTS preparation": "id:N8N71q_rMoM", "TOEFL preparation": "id:c9NlNPByu_o"},
   "Textile & Fabric": {"Habesha kemis fabric": "id:AD8-6XKSydk"},
   # "Thrift Store" / "Leather handbag (pre-loved)" was "b4r2ygkK8Wc", a mix of clothes with no clear handbag: now a worn leather handbag (batch 83).
   "Thrift Store": {"Denim jacket (pre-loved)": "id:_BDBEP0ePQc", "Leather handbag (pre-loved)": "id:Aqx94H6bi4g"},
