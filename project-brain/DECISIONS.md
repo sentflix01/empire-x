@@ -3910,7 +3910,7 @@ items in the open list until confirmed.
   `lib/exportReport.ts` (one revenue row per currency). Tests: `test/db/salesSummary.db.test.js`,
   `test/exportReport.test.ts`, `e2e/business-analytics.spec.ts`.
 
-### 2026-12-23 — Account deletion erases the shop too (plan in four parts; part 1 built)
+### 2026-12-23 — Account deletion erases the shop too (plan in four parts; parts 1 and 2 built)
 
 - **Status:** Accepted (owner, 23 Dec 2026: "Approve the plan with my recommended choices, starting with part 1").
   Counsel to confirm the legal reading before the production clone launches.
@@ -3934,10 +3934,19 @@ items in the open list until confirmed.
   readiness branch, NB-576). Account deletion and the removed-content purge delete only the uploader's own files.
   Added here: account deletion keeps a file someone else still uses, including a forwarded chat photo, and
   `migrate131.js` covers earlier shop photos.
+- **Part 2, built:** a business is hidden from everyone but admins when its owner's account is deleted
+  (`ownerActiveSql` and `getBusinessSubscriptionAccess`), whatever its plan says. The rule reads `users.deleted_at`, so
+  it also hides the businesses of accounts deleted earlier without changing their data. Deleting an account now deletes
+  bank details, API keys, webhooks, connected data sources and newsletter sign-ups, and clears the pickup address and
+  map position.
+- **Found in part 2, not changed:** deleting an account does not cancel a Stripe plan subscription, so its card could
+  still be charged. Recommended for part 3: cancel it as part of the deletion. Plans paid in birr do not renew by
+  themselves.
 - **Options rejected:** a 30-day wait (protects against mistakes and stolen accounts, but the privacy notice promises
   "at once"); deleting shared earlier files (anyone could then delete another person's photo).
 - **Limit to know:** another person can keep a public photo in storage by using it in their own post. The
   uploader can still report that post.
+- **How to reverse part 2:** revert the change to show the pages again. Deleted details cannot come back.
 - **How to reverse part 1:** revert the change; the `uploaded_files` table may stay. Files already deleted cannot come
   back.
 - **Sources:** GDPR Art. 17 and 5(1)(e); Ethiopia's Proclamation No. 1321/2024 (erasure, except for legal duties; read

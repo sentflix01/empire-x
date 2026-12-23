@@ -9,6 +9,12 @@
   under More → Discover, and the profile has no log-out icon.
 - `GET /api/businesses/mine/overview`, `todo` and `business_id` on `GET /api/orders`, `has_business` on `/api/auth/me`.
 
+## 2026-12-23 — A deleted account's business is hidden and its payment details are deleted
+
+- Its business page leaves search, the map, lists, link previews, the sitemap and the AI assistant, and takes no new
+  orders, bookings or chats. Bank details, API keys, webhooks, data sources and newsletter sign-ups are deleted.
+- Part 2 of the plan in DECISIONS 2026-12-23.
+
 ## 2026-12-23 — Account deletion removes only the person's own files
 
 - Uploads record their uploader (`uploaded_files`, `migrate120.js`, `migrate131.js`). Deleting an account no longer

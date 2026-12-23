@@ -995,6 +995,10 @@ is saved.
 
 ## Business visibility and guest access
 
+A business whose owner deleted their account is hidden from everyone but admins, whatever its plan says: direct reads,
+bookings, order requests and new chats answer `404`, and lists, search, the map, link previews, the sitemap and the AI
+assistant leave it out. A buyer's earlier orders still show the business name.
+
 A business is `public` (default) or `private`, set with `visibility` on
 `POST /api/businesses` and `PUT /api/businesses/:id` (any other value returns
 `422`). See [platform model decisions](../decisions/platform-model-decisions.md) §7.5.

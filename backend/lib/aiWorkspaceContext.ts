@@ -187,6 +187,7 @@ export async function buildWorkspaceContext(input: WorkspaceContextInput): Promi
       ? rows('search_businesses', `SELECT b.id, b.owner_id, b.business_name, b.business_category, b.business_description, b.average_rating
           FROM businesses b JOIN users owner_u ON owner_u.id = b.owner_id
          WHERE (b.business_name ILIKE ANY($1) OR b.business_category ILIKE ANY($1) OR b.business_description ILIKE ANY($1))
+           AND owner_u.deleted_at IS NULL
            ${realOnly ? 'AND owner_u.is_seed = FALSE AND owner_u.is_demo = FALSE' : ''}
          ORDER BY (b.business_name ILIKE ANY($1)) DESC LIMIT 4`, [patterns])
       : Promise.resolve([]),

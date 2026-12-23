@@ -38,9 +38,11 @@ export async function getBusinessSubscriptionAccess(businessId: string): Promise
     tier: string | null;
     status: string | null;
     current_period_end: Date | null;
+    owner_deleted: boolean;
   }>(
-    `SELECT b.owner_id, b.visibility, bs.tier, bs.status, bs.current_period_end
+    `SELECT b.owner_id, b.visibility, bs.tier, bs.status, bs.current_period_end, u.deleted_at IS NOT NULL AS owner_deleted
        FROM businesses b
+       LEFT JOIN users u ON u.id = b.owner_id
        LEFT JOIN business_subscriptions bs ON bs.business_id = b.id
       WHERE b.id = $1`,
     [businessId],
@@ -59,9 +61,10 @@ export async function getBusinessSubscriptionAccess(businessId: string): Promise
     currentPeriodEnd: end,
     expiresAt: end,
     paid,
+    // A deleted account's business is hidden whatever its plan says (DECISIONS 2026-12-23).
     // The 24-hour recovery grace applies to a previously paid subscription
     // only. A site without any billing period has no paid access window.
-    hiddenFromPublic: !paid && (!end || expiredFor >= DAY_MS),
+    hiddenFromPublic: row.owner_deleted === true || (!paid && (!end || expiredFor >= DAY_MS)),
     // The owner keeps full access (view, edit, renew) until the business is
     // deleted on Day 10 (decision record §6); there is no earlier lockout.
     visibility: row.visibility === 'private' ? 'private' : 'public',
