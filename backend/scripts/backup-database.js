@@ -40,9 +40,15 @@ const pool = require('../db/poolJsShim.cjs');
 const RETENTION_DAYS = parseInt(process.env.BACKUP_RETENTION_DAYS ?? '14', 10);
 const LOCAL_DIR = path.join('/app', 'backups');
 
-function getBackupConnectionString() {
-  // Allow explicit override for backup (e.g., use pooler on Render to avoid IPv6)
-  const raw = process.env.BACKUP_DATABASE_URL || process.env.DATABASE_URL;
+function getBackupConnectionString(env = process.env) {
+  // BACKUP_DATABASE_URL is an optional override. One that is blank or not a URL
+  // stopped every backup, so fall back to the address the app itself uses.
+  const override = (env.BACKUP_DATABASE_URL || '').trim();
+  const usable = /^postgres(ql)?:\/\//i.test(override) && URL.canParse(override);
+  if (override && !usable) {
+    logger.warn('backup: BACKUP_DATABASE_URL is not a valid postgres:// URL; using DATABASE_URL. Fix or remove it.');
+  }
+  const raw = usable ? override : env.DATABASE_URL;
   // pg_dump rejects the driver's `pgbouncer=true` parameter and cannot dump
   // through the Supabase transaction pooler. Always use the sanitized URL.
   return stripPgbouncerParam(raw);
@@ -84,12 +90,12 @@ const FAILURE_REASONS = [
   ['invalid_database_url', /invalid url|invalid uri|percent-encoded|invalid integer value/i],
   ['timeout', /time(d)? ?out/i],
   ['disk', /enospc|no space left|eacces|erofs/i],
-  ['r2_upload', /\br2\b|bucket|access ?denied|signature/i],
   ['connection', /connection to server|connection refused|closed the connection|could not translate host|address not available/i],
 ];
 
 /** A fixed code for a failure, safe to show in the workflow log; the message itself may hold secrets. */
 function failureReason(err) {
+  if (err?.publicReason) return err.publicReason;
   const text = `${err?.code ?? ''} ${err?.name ?? ''} ${err?.message ?? err}`;
   return FAILURE_REASONS.find(([, pattern]) => pattern.test(text))?.[0] ?? 'unknown';
 }
@@ -372,8 +378,14 @@ async function dumpAndStore() {
   }
 
   const key = `${BACKUP_PREFIX}${path.basename(gzPath)}`;
-  const client = r2Client(target);
-  const uploaded = await uploadToR2(target, gzPath, key, client);
+  let client, uploaded;
+  try {
+    client = r2Client(target);
+    uploaded = await uploadToR2(target, gzPath, key, client);
+  } catch (err) {
+    // An R2 "Invalid URL" or "Access Denied" must not read as a database problem.
+    throw Object.assign(err, { publicReason: 'r2_upload' });
+  }
   fs.unlinkSync(gzPath); // the durable copy exists remotely; drop the local temp
   const destination = `r2:${target.bucket}/${key} (${uploaded} bytes)`;
 
@@ -462,6 +474,7 @@ class BackupNotDurableError extends Error {
     super(`backup not durable: ${result.reason || 'unknown'}`);
     this.name = 'BackupNotDurableError';
     this.result = result;
+    this.publicReason = result.reason;
   }
 }
 
@@ -472,6 +485,7 @@ class BackupNotDurableError extends Error {
  * failure is recorded and thrown, so the workflow run shows it. A run that
  * made no durable backup throws BackupNotDurableError for the same reason;
  * only 'already_running' (another instance is dumping now) is not an error.
+ * The workflow log is public, so the result names neither bucket nor file.
  */
 async function runScheduledBackup({ minAgeHours = 23 } = {}) {
   if (!backupScheduleEnabled()) return { skipped: 'disabled' };
@@ -486,11 +500,12 @@ async function runScheduledBackup({ minAgeHours = 23 } = {}) {
   }
   // Thrown outside the try so recordFailure does not overwrite the recorded
   // 'skipped' / 'not_durable' outcome with 'failed'.
-  if (result && result.ok === false && result.reason !== 'already_running') {
+  if (!result.ok && result.reason !== 'already_running') {
     logger.error({ reason: result.reason, destination: result.destination }, 'backup: no durable backup was made');
     throw new BackupNotDurableError(result);
   }
-  return result;
+  if (result.ok) return { ok: true, durationMs: result.durationMs };
+  return { skipped: 'already_running' };
 }
 
 function startBackupSchedule() {
@@ -513,7 +528,7 @@ function startBackupSchedule() {
   logger.info('backup: daily schedule active (retention %s days)', RETENTION_DAYS);
 }
 
-module.exports = { runBackup, runScheduledBackup, BackupNotDurableError, startBackupSchedule, stripPgbouncerParam, pgDumpEnv, failureReason, backupTarget, selectExpired, pruneR2, uploadToR2 };
+module.exports = { runBackup, runScheduledBackup, BackupNotDurableError, startBackupSchedule, stripPgbouncerParam, pgDumpEnv, getBackupConnectionString, failureReason, backupTarget, selectExpired, pruneR2, uploadToR2 };
 
 // CLI entry point
 if (require.main === module) {

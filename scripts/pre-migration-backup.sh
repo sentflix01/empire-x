@@ -66,7 +66,7 @@ for attempt in 1 2 3 4 5 6 7; do
     exit 0
   fi
   # Another backup is running right now: wait for it, then ask again (it will count as recent).
-  if [ "$code" = "409" ] || [ "$reason" = "already_running" ]; then
+  if [ "$code" = "409" ] || [ "$reason" = "already_running" ] || [ "$skipped" = "already_running" ]; then
     sleep 60
     continue
   fi

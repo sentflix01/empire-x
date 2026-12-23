@@ -145,7 +145,7 @@ describe('runScheduledBackup', () => {
 
   test('does not throw when another instance is already running the backup', async () => {
     mockDb({ claimed: false });
-    await expect(runScheduledBackup()).resolves.toEqual({ ok: false, reason: 'already_running' });
+    await expect(runScheduledBackup()).resolves.toEqual({ skipped: 'already_running' });
   });
 
   test('skips without throwing when the last good backup is recent', async () => {

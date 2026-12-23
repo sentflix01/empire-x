@@ -158,6 +158,16 @@ describe('daily backup job (NB-035)', () => {
     const { runScheduledBackup } = require('../../scripts/backup-database');
     expect(await runScheduledBackup()).toMatchObject({ skipped: 'recent', lastSuccessHoursAgo: 2 });
   });
+
+  it('fails, with a public reason, when the run left no permanent backup', async () => {
+    process.env.BACKUP_SCHEDULE_ENABLED = 'true';
+    delete process.env.DATABASE_URL; // the run then ends as "skipped"; the pool is already connected
+    await setLast({ status: 'not_durable', at: new Date().toISOString() });
+    const { runScheduledBackup } = require('../../scripts/backup-database');
+    await expect(runScheduledBackup()).rejects.toMatchObject({ publicReason: 'no_database_url' });
+    const { rows } = await pool.query("SELECT value->>'status' AS status FROM app_settings WHERE key = 'last_database_backup'");
+    expect(rows[0].status).toBe('skipped');
+  });
 });
 
 describe('late jobs alert input (NB-069)', () => {

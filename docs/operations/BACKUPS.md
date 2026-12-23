@@ -36,7 +36,8 @@ NB-035). Two triggers run the same script:
    codes, never a message), the workflow's error annotation repeats it, and the `jobs_failed` alert lists the
    job. Sentry issue EMPIRE-X-BACKEND-F (10 daily `500`s from 10 to 21 December 2026) is this check working: no
    durable backup was made on those days. Read the reason in the next run's log, then fix the R2 backup
-   credentials or bucket (owner, Render dashboard).
+   credentials or bucket (owner, Render dashboard). The bucket and file names stay out of the
+   answer, because the workflow log is public.
 2. **In-process fallback.** `startBackupSchedule()` in `index.ts` checks hourly while the
    server is awake and runs when the last recorded outcome is over 24 hours old.
 
@@ -85,7 +86,9 @@ It does not use the direct host `db.<ref>.supabase.co`: on the Supabase free pla
 [IPv6 only](https://supabase.com/docs/guides/database/connecting-to-postgres), and Render has no outbound IPv6. Until
 2026-12-22 the script rewrote every pooler URL to that host, `BACKUP_DATABASE_URL` included.
 
-**Render env var `BACKUP_DATABASE_URL`:** Set to the same pooler URL as `DATABASE_URL`. The script handles conversion automatically.
+**Render env var `BACKUP_DATABASE_URL`:** Leave it unset, unless the backup needs another address than `DATABASE_URL`. The
+script converts either one. A value that is blank or not a valid `postgres://` URL is ignored with a warning in the log, and
+`DATABASE_URL` is used (since 2026-12-23; before, it stopped every backup).
 
 **Password characters.** The script reads the URL with the same parser as the app and passes it to `pg_dump` as `PG*`
 environment variables. Until 2026-12-23 it passed the URL itself, which `pg_dump` reads more strictly: an unencoded `%`,
@@ -95,7 +98,7 @@ and to `last_database_backup`.
 **`BACKUP_FORCE_IPV4`:** No longer read. The session pooler address already is IPv4.
 
 **When it fails:** the job answers `500` with a fixed `reason` (`permission_denied`, `version_mismatch`, `auth_failure`,
-`too_many_connections`, `connection`, `invalid_database_url`, …; the list is `FAILURE_REASONS` in the script), shown in
+`too_many_connections`, `connection`, `invalid_database_url`, `r2_upload`, …; the list is `FAILURE_REASONS` in the script), shown in
 the Scheduled jobs log. The full message is in `last_database_backup`.
 
 ---

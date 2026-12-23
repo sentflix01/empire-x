@@ -132,3 +132,18 @@ it('deploy.yml runs it before the migrations, with the job in the job list', () 
   const { JOBS } = require('../routes/internalJobs');
   expect(JOBS['pre-migration-backup']).toBeDefined();
 });
+
+maybe.each([
+  ['the current answer', { skipped: 'already_running' }],
+  ['the answer of an older backend', { ok: false, reason: 'already_running' }],
+])('waits for a backup that is already running (%s)', async (_name, result) => {
+  const api = await backend([{ code: 200, body: { status: 'done', result } }, { code: 200, body: { status: 'done', result: { ok: true } } }]);
+  const dir = workdir(1);
+  const bin = path.join(dir, 'bin');
+  fs.mkdirSync(bin);
+  fs.writeFileSync(path.join(bin, 'sleep'), '#!/bin/sh\nexit 0\n', { mode: 0o755 }); // no real minute of waiting
+  const res = await run(dir, { PATH: `${bin}:${process.env.PATH}`, JOBS_SECRET: SECRET, BACKEND_URL: api.url });
+  api.close();
+  expect(res.status).toBe(0);
+  expect(api.calls.filter((c) => c.url.includes('/jobs/'))).toHaveLength(2);
+});
