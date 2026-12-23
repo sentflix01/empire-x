@@ -15,7 +15,7 @@ import { slugBase } from '../lib/showroomInput';
 import { ownUploadPath } from '../middleware/upload';
 import { listRecords, parseSort } from '../utils/crud';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const { stripPgbouncerParam, pgDumpEnv, failureReason } = require('../scripts/backup-database');
+const { stripPgbouncerParam, pgDumpEnv, getBackupConnectionString, failureReason } = require('../scripts/backup-database');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const reviews = require('../routes/reviews');
 
@@ -183,7 +183,26 @@ describe('pg_dump connection settings', () => {
   });
 });
 
+describe('backup database address', () => {
+  const DATABASE_URL = 'postgresql://postgres.abc:pw@aws-0-eu.pooler.supabase.com:6543/postgres';
+  const session = DATABASE_URL.replace(':6543', ':5432');
+
+  it.each([undefined, '', '  ', '<pooler url>', 'postgresql://u:p#w@h:5432/d', '"postgresql://u:p@h:5432/d"', 'https://example.com'])(
+    'uses DATABASE_URL when BACKUP_DATABASE_URL is %j', (BACKUP_DATABASE_URL) => {
+      expect(getBackupConnectionString({ DATABASE_URL, BACKUP_DATABASE_URL })).toBe(session);
+    });
+
+  it('uses a valid BACKUP_DATABASE_URL', () => {
+    expect(getBackupConnectionString({ DATABASE_URL, BACKUP_DATABASE_URL: 'postgresql://u:p@db.example.com:5432/d' }))
+      .toBe('postgresql://u:p@db.example.com:5432/d');
+  });
+});
+
 describe('backup failure reason', () => {
+  it('keeps the reason set where the failure happened', () => {
+    expect(failureReason(Object.assign(new Error('Invalid URL'), { publicReason: 'r2_upload' }))).toBe('r2_upload');
+  });
+
   it.each([
     ['pg_dump exited 1: pg_dump: error: aborting because of server version mismatch', 'version_mismatch'],
     ['pg_dump exited 1: pg_dump: error: query failed: ERROR:  permission denied for schema vault', 'permission_denied'],

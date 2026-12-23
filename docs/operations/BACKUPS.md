@@ -26,8 +26,10 @@ NB-035). Two triggers run the same script:
 1. **Scheduled-jobs workflow (primary).** `.github/workflows/scheduled-jobs.yml` calls
    `POST /api/internal/jobs/database-backup` daily at 01:23 UTC (and wakes the server).
    `runScheduledBackup()` skips when the last backup with status `ok` is under 23 hours old,
-   so a second call the same day does nothing. A failure is recorded and answers `500`, which
-   fails the workflow run.
+   so a second call the same day does nothing. A failure, or a run that stored no copy in the
+   private bucket (`no_backup_bucket`, `auth_failure`, `network_failure`, …), answers `500`, which
+   fails the workflow run: a green run means a permanent backup exists. The bucket and file names
+   stay out of the answer, because the workflow log is public.
 2. **In-process fallback.** `startBackupSchedule()` in `index.ts` checks hourly while the
    server is awake and runs when the last recorded outcome is over 24 hours old.
 
@@ -64,7 +66,9 @@ It does not use the direct host `db.<ref>.supabase.co`: on the Supabase free pla
 [IPv6 only](https://supabase.com/docs/guides/database/connecting-to-postgres), and Render has no outbound IPv6. Until
 2026-12-22 the script rewrote every pooler URL to that host, `BACKUP_DATABASE_URL` included.
 
-**Render env var `BACKUP_DATABASE_URL`:** Set to the same pooler URL as `DATABASE_URL`. The script handles conversion automatically.
+**Render env var `BACKUP_DATABASE_URL`:** Leave it unset, unless the backup needs another address than `DATABASE_URL`. The
+script converts either one. A value that is blank or not a valid `postgres://` URL is ignored with a warning in the log, and
+`DATABASE_URL` is used (since 2026-12-23; before, it stopped every backup).
 
 **Password characters.** The script reads the URL with the same parser as the app and passes it to `pg_dump` as `PG*`
 environment variables. Until 2026-12-23 it passed the URL itself, which `pg_dump` reads more strictly: an unencoded `%`,
@@ -74,7 +78,7 @@ and to `last_database_backup`.
 **`BACKUP_FORCE_IPV4`:** No longer read. The session pooler address already is IPv4.
 
 **When it fails:** the job answers `500` with a fixed `reason` (`permission_denied`, `version_mismatch`, `auth_failure`,
-`too_many_connections`, `connection`, `invalid_database_url`, …; the list is `FAILURE_REASONS` in the script), shown in
+`too_many_connections`, `connection`, `invalid_database_url`, `r2_upload`, …; the list is `FAILURE_REASONS` in the script), shown in
 the Scheduled jobs log. The full message is in `last_database_backup`.
 
 ---
