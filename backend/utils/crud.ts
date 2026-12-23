@@ -12,7 +12,7 @@
 import pool from '../db/pool';
 import { liveSubscriptionSql } from '../lib/liveBusinessSql';
 import type { FilterObject, WhereResult, SortResult, ListOptions } from '../lib/types';
-import { notPrivateBusinessSql, productNotPrivateSql } from '../lib/siteVisibility';
+import { notPrivateBusinessSql, ownerActiveSql, productNotPrivateSql } from '../lib/siteVisibility';
 
 /** publicOnly: hide rows that belong to a private business (anonymous readers). */
 type ReadScope = { realOnly?: boolean; paidBusinessGrace?: boolean; publicOnly?: boolean };
@@ -43,6 +43,11 @@ function paidBusinessClause(table: string, enabled: boolean): string {
       WHERE paid_sub.business_id=showrooms.business_id AND ${liveSubscriptionSql('paid_sub')})`;
   }
   return '';
+}
+
+/** A deleted account's business is never listed (DECISIONS 2026-12-23). */
+function ownerActiveClause(table: string): string {
+  return table === 'businesses' ? ` AND ${ownerActiveSql('businesses.owner_id')}` : '';
 }
 
 function publicOnlyClause(table: string, enabled: boolean): string {
@@ -167,7 +172,7 @@ export async function listRecords<T extends Record<string, unknown>>(
   const { col, dir } = parseSort(sort);
   const lim = Math.min(parseInt(String(limit), 10) || 50, 500);
   const { rows } = await pool.query(
-    `SELECT * FROM ${table} ${clause}${clause ? '' : 'WHERE TRUE'}${realModeClause(table, realOnly)}${unexpiredShowroomClause(table)}${paidBusinessClause(table, paidBusinessGrace)}${publicOnlyClause(table, publicOnly)} ORDER BY ${col} ${dir} LIMIT $${values.length + 1}`,
+    `SELECT * FROM ${table} ${clause}${clause ? '' : 'WHERE TRUE'}${realModeClause(table, realOnly)}${unexpiredShowroomClause(table)}${paidBusinessClause(table, paidBusinessGrace)}${publicOnlyClause(table, publicOnly)}${ownerActiveClause(table)} ORDER BY ${col} ${dir} LIMIT $${values.length + 1}`,
     [...values, lim]
   );
   return rows as T[];

@@ -15,6 +15,7 @@ import { uuidParams } from '../lib/uuidParams';
 import { redactContactFields } from '../lib/contactPrivacy';
 import { isAddressPublic } from '../lib/locationPrivacy';
 import { isEnabled } from '../lib/featureFlags';
+import { ownerActiveSql } from '../lib/siteVisibility';
 
 const router = Router();
 
@@ -198,7 +199,7 @@ router.get('/business/:ownerId', async (req: Request, res: Response) => {
               b.business_cover_url, b.average_rating, b.review_count, b.business_type, b.business_main_category,
               b.business_address, b.business_contact_phone, b.public_contact_fields, b.latitude, b.longitude
          FROM businesses b
-        WHERE b.owner_id = $1 AND b.visibility <> 'private' ${realFilter}
+        WHERE b.owner_id = $1 AND b.visibility <> 'private' AND ${ownerActiveSql('b.owner_id')} ${realFilter}
         ORDER BY b.created_at DESC LIMIT 1`,
       [req.params.ownerId],
     );
@@ -228,7 +229,7 @@ router.get('/sitemap/businesses', async (req: Request, res: Response) => {
     const { rows } = await pool.query(
       `SELECT b.owner_id, MAX(b.updated_at) AS updated_at
          FROM businesses b
-        WHERE b.visibility <> 'private' ${realFilter}
+        WHERE b.visibility <> 'private' AND ${ownerActiveSql('b.owner_id')} ${realFilter}
           AND EXISTS (SELECT 1 FROM business_subscriptions s
                        WHERE s.business_id = b.id AND ${liveSubscriptionSql('s')})
         GROUP BY b.owner_id ORDER BY MAX(b.updated_at) DESC LIMIT 5000`,

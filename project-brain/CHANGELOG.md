@@ -29,6 +29,12 @@
 - Added `docs/product/CONNECTED_BUSINESS_PLAN.md` (planned, not built) and its line in the document register;
   linked from `docs/product/DEVELOPER_PLATFORM_PLAN.md` (DECISIONS 2026-12-22, "Connected businesses").
 
+## 2026-12-23 — A deleted account's business is hidden and its payment details are deleted
+
+- Its business page leaves search, the map, lists, link previews, the sitemap and the AI assistant, and takes no new
+  orders, bookings or chats. Bank details, API keys, webhooks, data sources and newsletter sign-ups are deleted.
+- Part 2 of the plan in DECISIONS 2026-12-23.
+
 ## 2026-12-23 — Account deletion removes only the person's own files
 
 - Uploads record their uploader (`uploaded_files`, `migrate120.js`, `migrate131.js`). Deleting an account no longer
@@ -197,6 +203,7 @@
 - Sample photos batch 93: six misleading or unclear item photos replaced.
 - Sample photos batch 94: eight misleading or unclear item photos replaced.
 - Sample photos batch 95: seven misleading or unclear item photos replaced.
+- Sample photos batch 96: seven weak item photos replaced after a full check of the item photos.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

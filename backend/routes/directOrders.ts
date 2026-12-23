@@ -328,7 +328,7 @@ router.post('/requests', guestLimiter, optionalAuth, async (req: Request, res: R
       if (!rows.length) { apiError.notFound(res, 'This business is not available'); return; }
       ({ id: businessId, owner_id: sellerId } = rows[0]);
     } else if (typeof body.seller_id === 'string' && UUID_RE.test(body.seller_id)) {
-      const { rows } = await pool.query('SELECT id FROM users WHERE id=$1', [body.seller_id]);
+      const { rows } = await pool.query('SELECT id FROM users WHERE id=$1 AND deleted_at IS NULL', [body.seller_id]);
       if (!rows.length) { apiError.notFound(res, 'This seller is not available'); return; }
       sellerId = rows[0].id;
       businessId = await primaryBusinessOf(sellerId!);

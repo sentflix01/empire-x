@@ -18,7 +18,9 @@ Deleting an account **anonymizes** it instead of removing the `users` row. Order
 | Posts, comments and messages sent that a moderator removed, that are hidden pending a child-safety review, reported (open report), under appeal or under an evidence hold | Kept with their files until the moderation purge (180 days after the decision or a closed appeal; 1 year under a child-safety hold); the author name copies on them are cleared. Changed 2026-12-09 (DECISIONS "App batch", decision 8) |
 | Reviews | Deleted; ratings of the affected products are recalculated |
 | Products, showrooms, coupons | Unlisted (`draft` / `archived` / inactive), not deleted, because past orders point at them |
-| Business contact email, phone and address | Cleared |
+| Business page | Hidden from everyone but admins (since 2026-12-23), also for accounts deleted earlier. The row stays for past orders, with its name |
+| Business contact email, phone and address, pickup address and map position | Cleared |
+| Payment accounts (bank details), API keys, webhooks, connected data sources and their checks, newsletter sign-ups on the person's websites | Deleted (since 2026-12-23) |
 | Active or pending profile partnerships | Set to `terminated` |
 | Orders where the user is the buyer | Kept; `buyer_name`, `buyer_phone`, `buyer_email`, `delivery_address`, `notes` cleared |
 | Wallet and wallet transactions, commissions, payouts | Kept unchanged |
@@ -37,7 +39,7 @@ After the database change is saved, a file named in the person's rows is deleted
   use it, it stays.
 - If either check cannot run, the files stay and the log says so.
 
-Not yet covered: the photos and words of the person's website, business and products (parts 2 and 3 of the plan,
+Not yet covered: the photos and words of the person's website, business and products (part 3 of the plan,
 DECISIONS 2026-12-23).
 
 ## Guards
