@@ -2,6 +2,7 @@
 
 ## 2026-12-22 — Plan for companies that already have a website
 
+- Added the seller price survey (English, Amharic draft) and its answer sheet in `docs/finance/`.
 - Added `docs/finance/PRICING_RESEARCH.md` and `docs/finance/pricing-model.mjs`: cost of the paid production app,
   other platforms, the market and proposed prices (DECISIONS 2026-12-23, Proposed). No price changed.
 - Free publishes one small website, and small websites move to Free when a plan ends (DECISIONS 2026-12-22, "Free

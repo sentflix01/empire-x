@@ -198,24 +198,12 @@ $9.75 average in `FINANCIAL_MODEL.md` includes $30–45 channels that this price
 - Income per person and population differ between sources. The birr can fall again: hosting is paid in dollars, so review
   birr prices every 6 months.
 
-### Survey for 30–50 sellers (10 minutes, by phone or visit)
+### Survey for 30–50 sellers
 
-Ask shops, restaurants, hotels and services, in and outside Addis, women and men. Do not collect ID or bank details.
-
-1. What do you sell, and how many people work with you?
-2. Where do customers find you today? (Telegram, Facebook, TikTok, shop, other)
-3. What do you pay each month for internet, adverts or a website?
-4. What is hardest: finding buyers, showing products, taking orders, or getting paid?
-5. *Show the app.* What would you use first?
-6. At what monthly price is this **so cheap you would doubt it**?
-7. At what price is it **a good deal**?
-8. At what price is it **expensive, but you would think about it**?
-9. At what price is it **too expensive**?
-10. Would you rather pay monthly, every 3 months or yearly? By Telebirr, bank or card?
-11. Would you pay to be shown higher in the feed? How much for a week?
-12. Would you join today at ETB 700? If not, why not?
-
-Questions 6–9 are the Van Westendorp price test. Our own rule of thumb: if fewer than about 4 in 10 say 700 is a good deal or acceptable, start at 500.
+The owner chose to survey sellers before fixing the price (23 December 2026). The questions in English and Amharic, who
+to ask and how to decide are in [PRICING_SURVEY.md](PRICING_SURVEY.md); answers go in
+[pricing-survey-answers.xlsx](pricing-survey-answers.xlsx), which calculates the result. It uses the Van Westendorp
+price test.
 
 ## 9. Sources
 
