@@ -1,6 +1,6 @@
 # Nodbusiness — Current Infrastructure State
 
-> **Last updated:** 2026-12-21 (background workers, Redis quota, migration and test counts; audit NB-172); 2026-12-09 (re-checked against `render.yaml`, `backend/Dockerfile`, `backend/lib/featureFlags.ts`, `backend/lib/subscriptionPlans.ts` and the live `/health` of 2026-12-04)
+> **Last updated:** 2026-12-23 (backup rows); 2026-12-21 (background workers, Redis quota, migration and test counts; audit NB-172); 2026-12-09 (re-checked against `render.yaml`, `backend/Dockerfile`, `backend/lib/featureFlags.ts`, `backend/lib/subscriptionPlans.ts` and the live `/health` of 2026-12-04)
 > Values that live only in provider dashboards (live email provider, flag overrides) can change without a commit: trust `/health` and the dashboards over this page.
 > **Status:** Live in production (development/demo phase)
 > **Monthly cost:** $0
@@ -51,7 +51,7 @@
 | Auto-deploy | **Off** (`render.yaml` `autoDeployTrigger: 'off'`). Deploys run from GitHub Actions `deploy.yml` after CI passes on `main`; a push alone does not deploy |
 | Deploy hook | Set (used by GitHub Actions) |
 | PORT | 10000 (Render-assigned) |
-| Node.js version | 22 (`node:22-alpine`, `backend/Dockerfile`) |
+| Node.js version | 22 (`node:22-alpine3.24`, `backend/Dockerfile`) |
 
 **What's running:**
 - Express HTTP server on port 10000
@@ -91,7 +91,7 @@
 | Connection (app) | Pooler port 6543 (transaction mode) |
 | Connection (migrations) | Session pooler, port 5432 (`migrate-all.js` uses a session advisory lock); the owner must confirm the GitHub `DATABASE_URL` secret uses it ([ENVIRONMENT_VARIABLES.md § Database](../operations/ENVIRONMENT_VARIABLES.md#database)) |
 | SSL | Required (`sslmode=require`) |
-| IPv4 | `BACKUP_FORCE_IPV4=true` + `dns.setDefaultResultOrder('ipv4first')` in pool.ts |
+| IPv4 | Pooler address (also for backups) + `dns.setDefaultResultOrder('ipv4first')` in pool.ts |
 
 ---
 

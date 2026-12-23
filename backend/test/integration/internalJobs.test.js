@@ -127,4 +127,13 @@ describe('jobFailureReason (NB-351)', () => {
     expect(jobFailureReason({ result: { reason: 'has spaces and a password=x' } })).toBe('unknown');
     expect(jobFailureReason(null)).toBe('unknown');
   });
+
+  it('shows the fixed failure code of a job, never its message', async () => {
+    mockLease(true);
+    const err = Object.assign(new Error('db password is hunter2'), { publicReason: 'permission_denied' });
+    require('../../scripts/backup-database').runScheduledBackup.mockRejectedValueOnce(err);
+    const res = await request(app()).post('/api/internal/jobs/database-backup').set('Authorization', `Bearer ${SECRET}`);
+    expect(res.status).toBe(500);
+    expect(res.body).toEqual({ job: 'database-backup', status: 'failed', reason: 'permission_denied' });
+  });
 });

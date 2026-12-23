@@ -420,6 +420,12 @@ deployed commit (`GET /health` → `commit`). Older deploys: `docs/operations/CH
 - Six release gates recorded as Proposed (DECISIONS 2026-12-18). Found while preparing: the repository is public on
   GitHub, although the docs describe it as private.
 
+## 2026-12-23 — Database backup: same URL reading as the app, pinned pg_dump, failure reason
+
+- `backup-database.js` gives `pg_dump` the connection the app itself uses, so a password with `%`, `@` or a space no
+  longer breaks backups or ends up in the error text. `pg_dump` is pinned to 17 (`docs/operations/BACKUPS.md`).
+- A failed backup job now answers with a fixed `reason` code. The live cause is confirmed only once a run succeeds.
+
 ## 2026-12-22 — Payment report alerts and correct Business Analytics totals
 
 - Sellers get a push and an email when a buyer reports a payment, one reminder in the last day, and a message when such
@@ -573,6 +579,7 @@ deployed commit (`GET /health` → `commit`). Older deploys: `docs/operations/CH
 - Security (2026-12-22): `es-toolkit` (used only by `recharts`) updated from 1.49.0 to 1.54.0 in `frontend-next/package-lock.json`, for GHSA-mc5p-3gj7-h877 (high). The affected `template` function is not used by `recharts` or our code.
 - Sample photos batch 93: six misleading or unclear item photos replaced.
 - Sample photos batch 94: eight misleading or unclear item photos replaced.
+- Sample photos batch 95: seven misleading or unclear item photos replaced.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

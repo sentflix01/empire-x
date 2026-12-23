@@ -101,8 +101,8 @@ export function isAuthorizedJobRequest(header: string | undefined, secret = proc
  */
 const SAFE_REASON = /^[A-Za-z0-9_.:-]{1,64}$/;
 export function jobFailureReason(err: unknown): string {
-  const e = err as { name?: unknown; code?: unknown; result?: { reason?: unknown } } | null;
-  const candidates = [e?.result?.reason, e?.code, e?.name];
+  const e = err as { publicReason?: unknown; name?: unknown; code?: unknown; result?: { reason?: unknown } } | null;
+  const candidates = [e?.publicReason, e?.result?.reason, e?.code, e?.name];
   for (const c of candidates) {
     if (typeof c === 'string' && SAFE_REASON.test(c) && c !== 'Error') return c;
   }

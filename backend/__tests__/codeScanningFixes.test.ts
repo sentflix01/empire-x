@@ -15,7 +15,7 @@ import { slugBase } from '../lib/showroomInput';
 import { ownUploadPath } from '../middleware/upload';
 import { listRecords, parseSort } from '../utils/crud';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const { stripPgbouncerParam } = require('../scripts/backup-database');
+const { stripPgbouncerParam, pgDumpEnv, failureReason } = require('../scripts/backup-database');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const reviews = require('../routes/reviews');
 
@@ -158,5 +158,40 @@ describe('backup connection string', () => {
     for (const url of ['postgresql://postgres.abc:pw@aws-0-eu.pooler.supabase.com:5432/postgres', 'postgresql://postgres:pw@db.abc.supabase.co:5432/postgres?sslmode=require']) {
       expect(stripPgbouncerParam(url)).toBe(url);
     }
+  });
+});
+
+describe('pg_dump connection settings', () => {
+  const host = 'aws-0-eu.pooler.supabase.com';
+
+  it.each(['p%ss', 'p ss', 'p@ss', 'p%40ss', 'plain'])('accepts the password "%s" exactly as the app does', (password) => {
+    const env = pgDumpEnv(`postgresql://postgres.abc:${password}@${host}:5432/postgres`, {});
+    expect(env).toMatchObject({
+      PGHOST: host, PGPORT: '5432', PGUSER: 'postgres.abc', PGDATABASE: 'postgres',
+      PGPASSWORD: password === 'p%40ss' ? 'p@ss' : password,
+    });
+  });
+
+  it('drops driver-only parameters and never goes below TLS for a hosted database', () => {
+    const mode = (query: string, env = {}) => pgDumpEnv(`postgresql://u:p@${host}:5432/postgres${query}`, env).PGSSLMODE;
+    expect(mode('?connection_limit=5&uselibpqcompat=true')).toBe('require');
+    expect(mode('?sslmode=no-verify')).toBe('require');
+    expect(mode('?sslmode=disable')).toBe('require');
+    expect(mode('?sslmode=verify-full')).toBe('verify-full');
+    expect(pgDumpEnv('postgresql://u:p@localhost:5432/x', {}).PGSSLMODE).toBe('prefer');
+    expect(pgDumpEnv('postgresql://u:p@db.example.com:5432/x', { NODE_ENV: 'production' }).PGSSLMODE).toBe('require');
+  });
+});
+
+describe('backup failure reason', () => {
+  it.each([
+    ['pg_dump exited 1: pg_dump: error: aborting because of server version mismatch', 'version_mismatch'],
+    ['pg_dump exited 1: pg_dump: error: query failed: ERROR:  permission denied for schema vault', 'permission_denied'],
+    ['pg_dump exited 1: connection to server at "1.2.3.4", port 5432 failed: FATAL:  Tenant or user not found', 'unknown_tenant_or_user'],
+    ['pg_dump exited 1: connection to server failed: FATAL:  MaxClientsInSessionMode: max clients reached', 'too_many_connections'],
+    ['pg_dump exited 1: connection to server failed: Connection refused', 'connection'],
+    ['something else with hunter2', 'unknown'],
+  ])('%s', (message, reason) => {
+    expect(failureReason(new Error(message))).toBe(reason);
   });
 });
