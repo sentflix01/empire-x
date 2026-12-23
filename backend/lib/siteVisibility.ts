@@ -6,6 +6,9 @@
  * - A 'private' business is visible to signed-in users only. Guests get
  *   401 SIGN_IN_REQUIRED for direct reads and never see it in lists, feeds,
  *   search, the sitemap or link previews.
+ * - A business whose owner deleted their account is hidden from everyone but
+ *   admins (hiddenFromPublic, ownerActiveSql; DECISIONS 2026-12-23). Its row
+ *   stays because past orders point at it.
  * - Personal content (posts other than business announcements, stories and
  *   personal profiles) needs sign-in.
  * See docs/decisions/platform-model-decisions.md §2 and §7.
@@ -50,6 +53,14 @@ export function rejectViewGate(res: Response, gate: ViewGate, notFoundMessage = 
  */
 export function notPrivateBusinessSql(businessIdExpr: string): string {
   return `NOT EXISTS (SELECT 1 FROM businesses vis_b WHERE vis_b.id = ${businessIdExpr} AND vis_b.visibility = 'private')`;
+}
+
+/**
+ * SQL that is true unless the account at `ownerIdExpr` was deleted. Add it to
+ * every query that lists businesses to other people.
+ */
+export function ownerActiveSql(ownerIdExpr: string): string {
+  return `NOT EXISTS (SELECT 1 FROM users vis_u WHERE vis_u.id = ${ownerIdExpr} AND vis_u.deleted_at IS NOT NULL)`;
 }
 
 /** SQL for a product (alias `p`) whose business is not private, directly or through its site. */

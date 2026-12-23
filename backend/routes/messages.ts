@@ -457,7 +457,8 @@ async function openBusinessChat(me: string, body: Record<string, unknown>, res: 
   const businessId = body.business_id;
   if (typeof businessId !== 'string' || !UUID.test(businessId)) { apiError.validationError(res, 'business_id is required'); return null; }
   const business = await getBusiness(businessId);
-  if (!business) { apiError.notFound(res, 'Business not found'); return null; }
+  // A deleted owner's business takes no new chats; earlier chats stay in the customer's inbox.
+  if (!business || !(await existingUserIds([business.owner_id])).has(business.owner_id)) { apiError.notFound(res, 'Business not found'); return null; }
   const ownerSide = business.owner_id === me;
   const customerId = ownerSide ? body.customer_id : me;
   if (typeof customerId !== 'string' || !UUID.test(customerId)) { apiError.validationError(res, ownerSide ? 'customer_id is required' : 'business_id is required'); return null; }
