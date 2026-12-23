@@ -3827,19 +3827,20 @@ items in the open list until confirmed.
 
 ### 2026-12-22 — Website history: the last 10 published versions (Step 14)
 
-- **Status:** Accepted (owner, 22 Dec 2026: "Start Step 14", keeping the last 10 published versions). The points marked
-  Proposed below are **Proposed (owner to confirm)**.
+- **Status:** Accepted (owner, 22 Dec 2026: "Start Step 14", keeping the last 10 published versions). The four points
+  first marked Proposed are confirmed (owner, 23 Dec 2026: "Confirm all four").
 - **Decision owner:** Project owner
 - **Context:** `PUT /api/showrooms/:id` overwrites the website. Studio's Undo is lost on leaving, so an owner could not
   get back what an Update replaced.
 - **Decision** (flag `website_history`, on): an Update that changes a published website keeps the version it replaces, in
   the same transaction, the last 10 per site (`showroom_versions`, `lib/showroomHistory.ts`). Restore opens a version in
   Studio as unsaved changes and never publishes; the owner's Update goes through every normal check.
-- **Proposed — owner only:** admins cannot open the history; moderation decides on the live site.
-- **Proposed — unpublishing keeps the live version too,** because later draft edits would overwrite it.
-- **Proposed — closed while a site is taken down** (423), like editing it.
-- **Proposed — privacy:** the history is in the account export, is deleted with the website or the account, and has its
-  own line in the privacy notice. The web address and view counts are not copied.
+- **Confirmed — owner only:** admins cannot open the history; moderation decides on the live site.
+- **Confirmed — unpublishing keeps the live version too,** because later draft edits would overwrite it.
+- **Confirmed — closed while a site is taken down** (423), like editing it.
+- **Confirmed — privacy:** the history is in the account export, is deleted with the website or the account, and has its
+  own line in the privacy notice. The web address and view counts are not copied. A lawyer
+  should still review the wording before the production clone launches.
 - **Delete** (owner, 22 Dec 2026: "Part 2 with Delete"): words or photos removed from the live site stay in the history
   until 10 newer versions replace them, so the owner can delete any version at once, for good, after a question.
 - **Studio (part 2):** More → "Website history" lists the versions by date with a preview, side by side on computers and
