@@ -2,6 +2,8 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Notary Public" / "Certified copies" was "UGEQSGkyGj8", a wedding envelope: now a sealed envelope and a seal stamp (batch 95).
+  "Notary Public": {"Certified copies": "id:j0VL_haSyhM"},
   # "Pharmacy & Drugstore" / "Digital thermometer" was "e8YFkjN2CzY", pills and a face mask: now a hand holding a digital thermometer (batch 94).
   "Pharmacy & Drugstore": {"Digital thermometer": "id:04HE-456KIg"},
   # "Boat Transport" / "Goods by boat" was "XFVexp9K5nc", a distant ferry with no goods visible: now a boat loaded with wooden furniture (batch 93).
@@ -25,7 +27,8 @@ A = {
   # "Security Services" / "Guards for homes and offices" was "QklHfvmgbB4", a front door with nobody there: now a security guard at an office entrance (batch 90).
   # "Security Services" / "Event security" was "YQ9aFeawqeo", a guard at an event with bystanders' faces in view: now two uniformed guards on patrol, seen from behind (batch 90).
   # "Security Services" / "Guards for homes and offices" was "8FxJi5wuwKc", a guard under a readable street address: now a guard post at a gated entrance (batch 90).
-  "Security Services": {"Event security": "id:NVqoVfW7XyI", "Guards for homes and offices": "id:wt4fZOyiuwY"},
+  # "Security Services" / "Guards for building sites" was "M6zgSvyBaJ4", a chained gate with nobody there: now staff in safety vests at a building-site gate (batch 95).
+  "Security Services": {"Event security": "id:NVqoVfW7XyI", "Guards for homes and offices": "id:wt4fZOyiuwY", "Guards for building sites": "id:NkgVclgQYZ8"},
   # "Landscaping" / "Lawn and garden care" was "ch_j5gH6INY", a dim yard with a shed: now someone tending a garden (batch 89).
   # "Landscaping" / "Lawn and garden care" was "JCZ2pE-Szpw", someone tending vegetable beds, with no lawn: now a lawn mower on the grass of a flower garden (batch 90).
   "Landscaping": {"Lawn and garden care": "id:ZmcOLTGdMbQ"},
@@ -34,7 +37,8 @@ A = {
   "Feed Mill": {"Dairy concentrate": "id:EMvo_ofE6jQ"},
   # "Web Development" / "Online shop" was "koOdUvfGr4c", code on a screen: now someone paying by card on a laptop (batch 89).
   # "Web Development" / "Business website" was "xrVDYZRGdw4", code on a screen: now colourful sketches of web pages (batch 90).
-  "Web Development": {"Online shop": "id:Q59HmzK38eQ", "Business website": "id:D-_zRKxP9Rw"},
+  # "Web Development" / "Website care" was "mZnx9429i94", a screen of code: now sketches of website pages (batch 95).
+  "Web Development": {"Online shop": "id:Q59HmzK38eQ", "Business website": "id:D-_zRKxP9Rw", "Website care": "id:o2305170alM"},
   # "Online Learning" / "Recorded course" was "ax3lbQfdXP0", a screen with an English slogan: now headphones beside a laptop (batch 88).
   "Online Learning": {"Recorded course": "id:FnR2U1lXsBQ"},
   # "Immigration" / "Residence permit advice" was "r99-Kg4_MGU", black and white handwriting: now two passports with papers (batch 87).
@@ -93,7 +97,8 @@ A = {
   # "Soil Testing" / "Water test for irrigation" was "MPBZVmzzMho", drops on a wire: now a person in a lab coat pouring a water sample (batch 83).
   "Soil Testing": {"Water test for irrigation": "id:9WjYv5DjE6g"},
   # "Solar Energy" / "Solar water heater" was "omfN1pW-n2Y", ordinary solar panels: now a rooftop solar water heater with its tank (batch 83).
-  "Solar Energy": {"Solar water heater": "id:XQ6CeVnlCH4"},
+  # "Solar Energy" / "Solar water pump" was "513dBrMJ_5w", solar panels with no pump or water: now pumped water pouring into a green field (batch 95).
+  "Solar Energy": {"Solar water heater": "id:XQ6CeVnlCH4", "Solar water pump": "id:LObWa2SkKNc"},
   # "Paint Shop" / "Painting service" was "_rEP16HvSxI", a hand on a cloth book: now a hand rolling paint onto a wall (batch 83).
   # "Paint Shop" / "Exterior paint" was "wgaV2vE5kp8", a dark paint tin: now a house with bright blue walls (batch 86).
   "Paint Shop": {"Painting service": "id:rMVjOX8nm2U", "Exterior paint": "id:JSew6RPL72k"},
@@ -308,7 +313,9 @@ A = {
   # "Farm Software" / "Farm records app" was "qjewkQ3JeVU", a blank board: now a person using a phone beside a crop field (batch 83).
   "Farm Software": {"Free demo": "id:5mb398I76Jo", "Farm records app": "id:Bx7kEzUhNu0"},
   # "Fashion & Clothing Store" / "Hand-woven cotton dress" was "Apw4z0D9xVE", a distant rack of clothes: now a loose woven dress worn, seen from behind (batch 94).
-  "Fashion & Clothing Store": {"Netela scarf": "id:hnCM87XGihE", "Hand-woven cotton dress": "id:j6aT1lqO0wc"},
+  # "Fashion & Clothing Store" / "Hand-woven cotton dress" was "j6aT1lqO0wc", a modern two-colour outfit: now a white cotton dress with embroidered flowers (batch 95).
+  # "Fashion & Clothing Store" / "Linen shirt" was "roHpoNuME1w", a rack of dresses: now a linen shirt being worn (batch 95).
+  "Fashion & Clothing Store": {"Netela scarf": "id:hnCM87XGihE", "Hand-woven cotton dress": "id:2qud2wxDlyY", "Linen shirt": "id:Cm1u9QGDx0Q"},
   # "Fertility Clinic" / "First consultation" was a photo credited to the studio account "Bermix Studio": now a doctor's hands typing at a desk beside a stethoscope (batch 61).
   "Fertility Clinic": {"Follow-up visit": "id:8WYkI3cEZm8", "First consultation": "id:FQQoUPVb_1c"},
   # "Fish Farm" / "Tilapia, whole" was "mMRi4rf92D4", live orange fish crowded together: now a fresh catch of whole tilapia (batch 92).
@@ -342,7 +349,8 @@ A = {
   # Batch 17: "Block ice" was "id:eYsLYe6ePGE" (a rendered cube); record kept in added_photos.json.
   "Ice Supply": {"Block ice": "id:XXtIJuB2XGE", "Event supply": "id:_R_5e0nwBH8"},
   "Image Consultant": {"Team workshop": "id:ZEVl7apdxrA"},
-  "Import/Export": {"Customs paperwork": "id:nKM7Z36eGY4"},
+  # "Import/Export" / "Customs paperwork" was "nKM7Z36eGY4", dark shelves of old binders: now a tall stack of papers with coloured markers (batch 95).
+  "Import/Export": {"Customs paperwork": "id:81ikZZG7_AA"},
   "Insulation": {"Wall insulation": "id:aCshJn3y93s"},
   "Jewelry Shop": {"Silver Meskel cross": "id:BtVh7dqc8SU"},
   # "Lab Supplies" / "Reagents" was a photo credited to the organisation account "National Cancer Institute": now lab bottles and flasks with foil caps on a shelf (batch 60).
