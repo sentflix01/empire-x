@@ -25,6 +25,9 @@
 > single source of truth and regenerate these tables from it before sending
 > this document to anyone. Figures below are kept only as history.
 
+> **Newer (2026-12-23):** costs, prices and cases for the paid production app are in
+> [PRICING_RESEARCH.md](PRICING_RESEARCH.md), with a model that can be run again.
+
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
 > **Last Updated:** 2026-12-05

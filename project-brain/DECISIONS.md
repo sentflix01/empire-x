@@ -3852,3 +3852,18 @@ items in the open list until confirmed.
   product creation, the lifecycle job; plan page, Studio, website banner; Terms §4.1–4.2, seller agreement. Tests:
   `freePublishing.db.test.js`, `renewalLifecycle.db.test.js`, `subscriptionPayments.db.test.js`. A lawyer should review
   the Terms before the production clone launches.
+
+### 2026-12-23 — Prices and limits for each level
+
+- **Status:** Proposed (owner to confirm). Nothing in the app has changed.
+- **Decision owner:** Project owner
+- **Context:** the owner asked for prices based on the cost of the paid production app, other platforms and the market.
+  Research, model and sources: `docs/finance/PRICING_RESEARCH.md` (confidential).
+- **Proposal:** Premium ETB 700, Pro ETB 1,500, first sellers keep 500 / 1,000 for 12 months; $9 / $19 outside Ethiopia;
+  a yearly plan at the price of 10 months; Enterprise custom with a minimum; lower storage limits and a monthly AI limit.
+- **Options rejected:** keeping 500 / 1,000 for everyone (earns too little to cover the bills soon); 900 / 2,000 (too near
+  or above local prices for an unknown brand); commission on sales (against the 0% decision of 2026-10-16).
+- **Before a final price:** a survey of 30-50 sellers, and an accountant's answer on VAT.
+- **Known gap:** storage limits are shown but not enforced, and the AI limit is per hour only, so one user can cost more
+  than any plan earns. This matters before the production launch, whatever the price is.
+- **How to reverse:** nothing to undo.
