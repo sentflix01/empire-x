@@ -953,6 +953,7 @@ items in the open list until confirmed.
 - **Decision owner:** Project owner
 - **Decision:** Revenue (the stat, the 7-day sales series and the CSV "Total Revenue (paid orders)") is money received: orders with status `paid`, `processing`, `shipped`, `delivered` or `completed`. Unpaid (`pending`, `awaiting_payment`, `payment_reported`, `confirmed`), `cancelled`, `expired`, `refunded` and `disputed` orders do not count. The Orders count, status breakdown and recent orders still show all orders.
 - **Why:** Revenue previously added every order, including cancelled and unpaid ones.
+- **Update 2026-12-22:** the rule now lives on the server (`REVENUE_STATUSES` in `backend/services/salesSummary.ts`); see "Business Analytics totals come from the server".
 - **Consequences:** `frontend-next/lib/money.ts` (`isRevenueOrder`), `views/BusinessAnalytics.tsx`, `lib/exportReport.ts`, `components/analytics/StatCard.tsx` (`note`). Tests: `test/money.test.ts`, `test/exportReport.test.ts`, `e2e/business-analytics.spec.ts` (fails without the rule).
 
 
@@ -3802,3 +3803,43 @@ items in the open list until confirmed.
 - **How to reverse:** turn the flag off (kept versions stay), or drop `showroom_versions`.
 - **Sources:** WordPress documentation, "Revisions"; OWASP API Security Top 10 2023, API1 (object level authorization);
   GDPR Art. 5(1)(e) (storage limitation) and Art. 17 (erasure).
+
+### 2026-12-22 — Payment reports reach the seller by push and email
+
+- **Status:** Accepted (owner, 22 Dec 2026, "Fix first"). **Proposed (owner to confirm):** one reminder, 24 hours before.
+- **Decision owner:** Project owner
+- **Context:** Only the seller can confirm a direct payment, and an unconfirmed order closes after its window
+  (2026-10-16). "The buyer says they paid" was shown in the app only, so a seller who did not open the app in time
+  could lose an order that was paid.
+- **Decision:** `backend/lib/paymentReportAlerts.ts` adds push and email to the in-app notice when a payment is first
+  reported (and again after "Not received"), once in the last 24 hours before the order closes, and when an order
+  closes although the buyer had reported a payment. The buyer of such an order is told to contact the seller with the
+  reference. Every message says to check the account first. The 7-day window is unchanged and nothing confirms a
+  payment by itself.
+- **Options rejected:** confirming on the buyer's word or a receipt (easy to fake); SMS (costs money); a push and email
+  each time the buyer adds a reference (could be used to flood the seller).
+- **Open question for the owner:** should an order with a reported payment stay open until the seller answers? It would
+  protect paid orders, but one false report could then hold stock for as long as the seller is silent.
+- **Limit:** a push needs the seller's permission in the browser, and a failed email is logged, not retried, until the
+  stored email queue on the open readiness branch is merged.
+- **How to reverse:** remove the three calls to `paymentReportAlerts.ts`; the column may stay.
+- **Sources:** the project's own code and the 2026-10-16 decision; OWASP API Security Top 10 2023, API6 (sensitive
+  business flows, for the repeat limit).
+
+### 2026-12-22 — Business Analytics totals come from the server
+
+- **Status:** Accepted (owner, 22 Dec 2026, "Fix first")
+- **Decision owner:** Project owner
+- **Context:** The page added up the orders it had loaded, and the API returns at most 100. Shops with more orders saw
+  too little revenue. Choosing a business dropped its room, tour, menu and service orders, a failed load showed as
+  zero sales, and every currency was labelled ETB.
+- **Decision:** `GET /api/orders/sales-summary` counts over all the seller's orders in the database. An order belongs to
+  its `business_id`, or to its product's business when it has none. Revenue follows the 2026-11-09 rule, one figure per
+  currency. Days are Addis Ababa days. Conversion is paid product orders divided by product views. The page shows an
+  error with Retry when the figures cannot be loaded.
+- **Options rejected:** loading every page of orders in the browser (slow, and sends buyers' details that are not
+  needed); converting currencies (needs a rate source and a rule for which day's rate).
+- **How to reverse:** revert the change; no data was altered.
+- **Consequences:** `backend/services/salesSummary.ts`, `backend/routes/orders.ts`, `frontend-next/views/BusinessAnalytics.tsx`,
+  `lib/exportReport.ts` (one revenue row per currency). Tests: `test/db/salesSummary.db.test.js`,
+  `test/exportReport.test.ts`, `e2e/business-analytics.spec.ts`.

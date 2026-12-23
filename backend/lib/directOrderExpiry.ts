@@ -8,10 +8,11 @@ import logger from './logger';
 import { runWithDatabaseEnvironment } from '../db/pool';
 import { expireStaleDirectOrders } from '../routes/directOrders';
 import { sendAppointmentReminders } from './appointmentReminders';
+import { remindUnconfirmedPayments } from './paymentReportAlerts';
 
 const INTERVAL_MS = 15 * 60 * 1000;
 
-/** One expiry pass over Real (and Demo when enabled). Also run by POST /api/internal/jobs. */
+/** One expiry pass over Real (and Demo when enabled), with reminders about reported payments that close within a day. Also run by POST /api/internal/jobs. */
 export async function runDirectOrderExpiry(): Promise<void> {
   const environments: Array<'real' | 'demo'> = ['real'];
   if (process.env.DEMO_ENABLED === 'true' && process.env.DEMO_DATABASE_URL) environments.push('demo');
@@ -21,6 +22,13 @@ export async function runDirectOrderExpiry(): Promise<void> {
       if (expired) logger.info({ environment, expired }, 'Expired unconfirmed direct orders');
     } catch (err) {
       logger.error({ err: (err as Error).message, environment }, 'Direct order expiry tick failed');
+    }
+    // Apart from expiry, so a failure in one does not stop the other.
+    try {
+      const reminded = await runWithDatabaseEnvironment({ environment }, () => remindUnconfirmedPayments());
+      if (reminded) logger.info({ environment, reminded }, 'Reminded sellers of unconfirmed payments');
+    } catch (err) {
+      logger.error({ err: (err as Error).message, environment }, 'Payment reminder tick failed');
     }
   }
 }
