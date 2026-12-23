@@ -147,6 +147,8 @@ async function cleanup() {
       // Session-scoped uploads can be deleted after commit. Keep the user,
       // profile, business, and showroom rows for normal Demo accounts.
       await removeDemoUploads(session.id);
+      // Their upload records go with the files (lib/uploadLedger.ts).
+      await pool.query("DELETE FROM uploaded_files WHERE strpos(url, '/demo/' || $1::text || '/uploads/') > 0", [session.id]);
       if (session.is_anonymous) {
         // Visitor-created Demo accounts have no durable login. Delete their
         // profile and owned records after their last active session expires.

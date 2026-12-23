@@ -977,8 +977,8 @@ The files are found by the generator (handlers that read `cursor` or `offset` fr
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `POST` | `/api/upload/` | 🔒 auth | routes/upload.ts:121 |
-| `POST` | `/api/upload/multiple` | 🔒 auth | routes/upload.ts:145 |
+| `POST` | `/api/upload/` | 🔒 auth | routes/upload.ts:114 |
+| `POST` | `/api/upload/multiple` | 🔒 auth | routes/upload.ts:138 |
 
 ## variants — variants
 

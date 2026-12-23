@@ -3,7 +3,7 @@
 > Full ERD: `docs/architecture/ERD.md`
 > Migration files: `backend/db/migrate*.js`
 > Current migrations: `migrate.js`, then `migrate2.js` and up (list them with `ls backend/db/migrate*.js`; a few numbers were never used). `migrate-all.js` runs them in numeric order; `migrate-demo.js` prepares the demo database
-> Last updated: 2026-12-22 (migrate130); 2026-12-21
+> Last updated: 2026-12-23 (migrate131); 2026-12-21
 
 ---
 
@@ -156,6 +156,7 @@ psql $DATABASE_URL -c "\dt"  # list all tables
 | `migrate128.js` | Indexes for 50 foreign keys on tables that grow (NB-308), partial where the column can be empty. `test/db/foreignKeyIndexes.db.test.js` fails when a new foreign key has no index and is not on its list. |
 | `migrate129.js` | Website history (DECISIONS 2026-12-22): `showroom_versions`, the content a published website had before an update replaced it, last 10 per site (`lib/showroomHistory.ts`). Removed with the website, and with the owner's account. Indexed by site and date, and by owner |
 | `migrate130.js` | `orders.payment_reminder_sent_at`: the seller was told the closing time of an order with a reported payment (DECISIONS 2026-12-22, `lib/paymentReportAlerts.ts`). Nullable, no table rewrite |
+| `migrate131.js` | Upload ledger, shop photos (DECISIONS 2026-12-23): also looks at websites, businesses, products, rooms, tours, events and courses. Attributes files one account uses, and withdraws a `migrate120` attribution when another account uses the file. Never changes a record made at upload |
 
 Mewacho and the other deferred areas are not mounted in the launch app. Their historical schemas and records are retained; see `docs/product/POST_LAUNCH_FEATURES.md` before considering data cleanup or a future rebuild.
 

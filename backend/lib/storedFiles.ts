@@ -1,62 +1,89 @@
 /**
  * lib/storedFiles.ts — deletes files a person uploaded, given the references
  * stored in their rows: private refs ("private:…") and public upload URLs.
- * Used after account deletion (audit F-014) and by the retention jobs. Never
- * throws: storage failures are logged and reported so a retry or a manual
- * clean-up can follow.
+ * Used after account deletion (audit F-014) and by the retention jobs.
+ * Never throws: storage failures are logged and reported so a retry or a
+ * manual clean-up can follow.
  *
- * Ownership (audit NB-576): rows such as a post's image_url accept any URL,
- * so a URL in a person's rows is not proof that they uploaded it. When the
- * caller says whose files these are (`ownerId`, or `owners` per reference), a
- * public upload is deleted only if the upload ledger (lib/uploadLedger.ts)
- * names that person. Anything else is left alone and counted as `external`.
- * Private refs are created only by the app for the owner's own folder, so
- * they are deleted as before.
+ * Ownership (audit NB-576; DECISIONS 2026-12-23): a reference in a person's
+ * rows is not proof that they uploaded the file. A post's image_url accepts
+ * any URL, and a forwarded chat photo keeps the first sender's reference. When
+ * the caller says whose files these are (`ownerId`, or `owners` per reference):
+ *   - a public upload is deleted only if the upload ledger
+ *     (lib/uploadLedger.ts) names that person;
+ *   - with `ownerId` (account deletion), a file that other content still uses
+ *     stays (lib/fileUses.ts). This is what protects a forwarded chat photo.
+ *     The purge does its own check for other uses before it calls this.
+ * Anything kept is counted as `external`.
  */
 import logger from './logger';
-import { deletePrivateFile, isPrivateRef } from './privateFiles';
+import { PRIVATE_REF_PREFIX, deletePrivateFile, isPrivateRef } from './privateFiles';
 import { deletePublicUpload } from '../middleware/upload';
-import { forgetUploads, uploadKey, uploadRecords } from './uploadLedger';
+import { forgetUploads, handOverUpload, uploadKey, uploadRecords } from './uploadLedger';
+import { filesInUse } from './fileUses';
 
 export interface FileDeletionReport { deleted: number; external: number; failed: number }
 
 export interface FileOwnership {
-  /** Every reference belongs to this account. */
+  /** Every reference belongs to this account, which is being deleted. */
   ownerId?: string;
-  /** The account each reference belongs to (moderation purge); null = unknown. */
-  owners?: Map<string, string | null>;
+  /** The account, or accounts, whose removed content held each reference (moderation purge); null = unknown. */
+  owners?: Map<string, string | string[] | null>;
 }
+
+/** Folders whose files are never shared content: identity documents always go with the account. */
+const ALWAYS_PERSONAL = `${PRIVATE_REF_PREFIX}verification/`;
 
 export async function deleteStoredFiles(
   refs: Array<string | null | undefined>, ownership: FileOwnership = {},
 ): Promise<FileDeletionReport> {
   const report: FileDeletionReport = { deleted: 0, external: 0, failed: 0 };
-  const unique = [...new Set(refs.filter((r): r is string => typeof r === 'string' && r.trim() !== ''))];
-  const checkOwner = Boolean(ownership.ownerId || ownership.owners);
-  let records = new Map<string, { owner_id: string }>();
-  if (checkOwner) {
+  let unique = [...new Set(refs.filter((r): r is string => typeof r === 'string' && r.trim() !== ''))];
+  if (!unique.length) return report;
+
+  if (ownership.ownerId || ownership.owners) {
+    let records = new Map<string, { owner_id: string }>();
     try {
       records = await uploadRecords(unique.filter((r) => !isPrivateRef(r)));
     } catch (err) {
       // Without the ledger no public file can be shown to be the person's: keep them all.
       logger.error({ err: (err as Error).message }, 'stored file deletion: upload ledger unavailable, public files kept');
-      records = new Map();
+    }
+    const own = unique.filter((ref) => {
+      if (isPrivateRef(ref)) return true;
+      const uploader = records.get(uploadKey(ref))?.owner_id.toLowerCase();
+      const expected = ownership.ownerId ?? ownership.owners?.get(ref) ?? [];
+      return Boolean(uploader) && [expected].flat().some((id) => id.toLowerCase() === uploader);
+    });
+    const notOwned = unique.length - own.length;
+    if (notOwned) logger.info({ not_owned: notOwned }, 'stored file deletion: kept files the person did not upload');
+    report.external += notOwned;
+    unique = own;
+  }
+
+  if (ownership.ownerId) {
+    const shareable = unique.filter((r) => !r.startsWith(ALWAYS_PERSONAL));
+    try {
+      const inUse = await filesInUse(shareable, ownership.ownerId);
+      for (const [ref, user] of inUse) {
+        report.external++;
+        // The file now goes with the account that still uses it.
+        if (user && !isPrivateRef(ref)) await handOverUpload(ref, user);
+      }
+      unique = unique.filter((r) => !inUse.has(r));
+    } catch (err) {
+      // Deleting cannot be undone: when the check fails, keep the files and report them.
+      logger.error({ err: (err as Error).message }, 'stored file deletion: could not check for other uses, files kept');
+      report.failed += shareable.length;
+      unique = unique.filter((r) => r.startsWith(ALWAYS_PERSONAL));
     }
   }
-  let notOwned = 0;
+
   const gone: string[] = [];
   for (const ref of unique) {
     try {
       if (isPrivateRef(ref)) { await deletePrivateFile(ref); report.deleted++; continue; }
-      if (checkOwner) {
-        const expected = ownership.ownerId ?? ownership.owners?.get(ref) ?? null;
-        const actual = records.get(uploadKey(ref))?.owner_id ?? null;
-        if (!expected || !actual || actual.toLowerCase() !== expected.toLowerCase()) {
-          notOwned++; report.external++; continue;
-        }
-      }
-      if (await deletePublicUpload(ref)) { report.deleted++; gone.push(ref); }
-      else report.external++;
+      if (await deletePublicUpload(ref)) { report.deleted++; gone.push(ref); } else report.external++;
     } catch (err) {
       report.failed++;
       // Log the kind of reference, never the URL itself (it may grant access).
@@ -66,6 +93,5 @@ export async function deleteStoredFiles(
   if (gone.length) {
     await forgetUploads(gone).catch((err) => logger.warn({ err: (err as Error).message }, 'stored file deletion: ledger rows not removed'));
   }
-  if (notOwned) logger.info({ not_owned: notOwned }, 'stored file deletion: kept files the person did not upload');
   return report;
 }

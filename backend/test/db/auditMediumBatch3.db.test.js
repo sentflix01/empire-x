@@ -67,6 +67,8 @@ describe('NB-576 account deletion deletes only the person\'s own uploads', () =>
 
     const refs = await collectUserFileRefs(pool, attacker.id);
     expect(refs).toEqual(expect.arrayContaining([victimUrl, attackerUrl]));
+    // As in the deletion routes: the account's content goes first. A post still there counts as kept evidence.
+    await pool.query('DELETE FROM posts WHERE author_id = $1', [attacker.id]);
     const report = await deleteStoredFiles(refs, { ownerId: attacker.id });
 
     expect(fs.existsSync(fileOf(victimUrl))).toBe(true);

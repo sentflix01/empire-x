@@ -11,7 +11,8 @@
 import pool from '../db/pool';
 import logger from './logger';
 import { productNotPrivateSql } from './siteVisibility';
-import { uploadFile, validateFileBytes } from '../middleware/upload';
+import { deletePublicUpload, uploadFile, validateFileBytes } from '../middleware/upload';
+import { recordUploadOrDiscard } from './uploadLedger';
 
 export interface Suggestion {
   title: string;
@@ -175,8 +176,8 @@ async function readLimited(res: globalThis.Response, max: number): Promise<Buffe
   return Buffer.concat(chunks);
 }
 
-/** Copy an open-database photo into our storage (allow-listed hosts, images only, ≤ 5 MB). */
-export async function importProductImage(rawUrl: string): Promise<string> {
+/** Copy an open-database photo into our storage (allow-listed hosts, images only, ≤ 5 MB), recorded as this person's upload. */
+export async function importProductImage(rawUrl: string, ownerId: string): Promise<string> {
   let url: URL;
   try { url = new URL(rawUrl); } catch { throw Object.assign(new Error('Invalid image link'), { status: 422 }); }
   // `host`, not `hostname`: a port other than 443 is refused too.
@@ -195,6 +196,8 @@ export async function importProductImage(rawUrl: string): Promise<string> {
     if (!buf) throw Object.assign(new Error('That photo is too large.'), { status: 422 });
     const bad = await validateFileBytes(buf, type);
     if (bad) throw Object.assign(new Error(bad), { status: 422 });
-    return await uploadFile(buf, `scan-${Date.now()}.${type.split('/')[1]}`, type);
+    const stored = await uploadFile(buf, `scan-${Date.now()}.${type.split('/')[1]}`, type);
+    await recordUploadOrDiscard(ownerId, stored, type, buf.length, deletePublicUpload);
+    return stored;
   } finally { clearTimeout(timer); }
 }

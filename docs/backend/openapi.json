@@ -26429,7 +26429,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/upload.ts:121"
+        "x-source": "backend/routes/upload.ts:114"
       }
     },
     "/api/upload/multiple": {
@@ -26469,7 +26469,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/upload.ts:145"
+        "x-source": "backend/routes/upload.ts:138"
       }
     },
     "/api/variants/product/{productId}": {

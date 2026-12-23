@@ -1,6 +1,6 @@
 # Nodbusiness — Entity Relationship Diagram (ERD)
 
-> Last updated: 2026-12-21
+> Last updated: 2026-12-23
 > Database conventions and useful queries live in `docs/backend/DATABASE.md`.
 > The diagram shows the main relationships; the **complete table inventory**
 > below lists every table created by `backend/db/migrate*.js`. When a

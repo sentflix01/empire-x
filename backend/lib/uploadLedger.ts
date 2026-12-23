@@ -4,12 +4,13 @@
  * Used to:
  * - delete only a person's own uploads when their account or their removed
  *   content is deleted (lib/storedFiles.ts, audit NB-576);
- * - accept story media only from the person's own uploads (NB-532).
+ * - accept story media only from the person's own uploads (NB-532, ownUpload).
  *
  * A URL is stored without its query string or fragment: local demo uploads
  * carry a signed ?demo_asset token that changes, the file does not.
  */
 import defaultPool from '../db/pool';
+import logger from './logger';
 
 interface Queryable { query: (sql: string, params?: unknown[]) => Promise<{ rows: unknown[]; rowCount?: number | null }> }
 
@@ -29,6 +30,23 @@ export async function recordUpload(
      ON CONFLICT (url) DO NOTHING`,
     [uploadKey(url), ownerId, mimeType, sizeBytes],
   );
+}
+
+/**
+ * Records a file right after it was stored. Without the record the file could
+ * never be deleted with the account, so on failure the file is removed again
+ * and the upload fails.
+ */
+export async function recordUploadOrDiscard(
+  ownerId: string, url: string, mimeType: string | null, sizeBytes: number | null, discard: (url: string) => Promise<unknown>,
+): Promise<void> {
+  try {
+    await recordUpload(ownerId, url, mimeType, sizeBytes);
+  } catch (err) {
+    await discard(url).catch(() => undefined);
+    logger.error({ err: (err as Error).message }, 'upload: could not record the uploader');
+    throw Object.assign(new Error('Upload failed. Try again.'), { statusCode: 500 });
+  }
 }
 
 /** Ledger rows for these URLs, keyed by uploadKey(url). URLs never recorded are absent. */
@@ -53,4 +71,9 @@ export async function ownUpload(ownerId: string, url: string, db: Queryable = de
 export async function forgetUploads(urls: string[], db: Queryable = defaultPool): Promise<void> {
   const keys = [...new Set(urls.map(uploadKey))];
   if (keys.length) await db.query('DELETE FROM uploaded_files WHERE url = ANY($1::text[])', [keys]);
+}
+
+/** The uploader's account is deleted but someone else still uses the file: it now goes with that account. */
+export async function handOverUpload(url: string, newOwnerId: string, db: Queryable = defaultPool): Promise<void> {
+  await db.query('UPDATE uploaded_files SET owner_id = $2 WHERE url = $1', [uploadKey(url), newOwnerId]);
 }

@@ -235,7 +235,7 @@ router.get('/lookup/:code', requireAuth, scanLimiter, async (req: Request, res: 
 router.post('/import-image', requireAuth, scanLimiter, async (req: Request, res: Response) => {
   const url = typeof req.body?.url === 'string' ? req.body.url : '';
   try {
-    res.json({ url: await importProductImage(url) });
+    res.json({ url: await importProductImage(url, req.user!.id) });
   } catch (err) {
     const e = err as Error & { status?: number };
     if (e.status === 422) { res.status(422).json({ error: 'image_not_imported', message: e.message }); return; }

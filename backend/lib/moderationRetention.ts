@@ -33,6 +33,11 @@ import { PENDING_REVIEW, REMOVED_CONTENT_RETENTION_DAYS, fileRefsOf } from './mo
 type Queryable = Pick<PoolClient, 'query'>;
 export type RetainedTarget = 'post' | 'comment' | 'message' | 'product' | 'story';
 
+/** A file reference and the account whose content held it (NB-576). */
+interface OwnedRef { ref: string; owner: string | null }
+const owned = (refs: string[], owner: unknown): OwnedRef[] =>
+  refs.map((ref) => ({ ref, owner: owner == null ? null : String(owner) }));
+
 /** Rows purged per table per run; the next daily run takes the rest. */
 export const PURGE_BATCH = 500;
 
@@ -147,11 +152,6 @@ export interface PurgeResult {
   leftovers: { posts: number; comments: number; messages: number };
   files: { deleted: number; external: number; failed: number };
 }
-
-/** A file reference and the account whose content held it (NB-576). */
-interface OwnedRef { ref: string; owner: string | null }
-const owned = (refs: string[], owner: unknown): OwnedRef[] =>
-  refs.map((ref) => ({ ref, owner: typeof owner === 'string' ? owner : owner == null ? null : String(owner) }));
 
 async function idsOf(db: Queryable, sql: string): Promise<string[]> {
   const { rows } = await db.query(sql);
@@ -289,10 +289,10 @@ export async function purgeRemovedContent(db: import('pg').Pool = pool): Promise
   }
 
   // A file is deleted only when no remaining row still points at it.
-  // Each file goes only if the author of the removed content uploaded it: a
-  // post can point at anyone's photo (NB-576).
-  const owners = new Map<string, string | null>();
-  for (const { ref, owner } of refs) if (!owners.has(ref) || owners.get(ref) === owner) owners.set(ref, owner); else owners.set(ref, null);
+  // And only if the author of the removed content uploaded it: a post can
+  // point at anyone's photo (NB-576).
+  const owners = new Map<string, string[]>();
+  for (const { ref, owner } of refs) owners.set(ref, [...(owners.get(ref) ?? []), ...(owner ? [owner] : [])]);
   const unique = [...owners.keys()];
   const stillUsed = unique.length
     ? new Set((await db.query(

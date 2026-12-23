@@ -4,7 +4,7 @@ import multer from 'multer';
 import logger from '../lib/logger';
 import { requireAuth } from '../middleware/auth';
 import upload, { uploadFile, isCloudStorageConfigured, validateFileBytes, SIGNATURE_BYTES, deletePublicUpload, ownUploadPath } from '../middleware/upload';
-import { recordUpload } from '../lib/uploadLedger';
+import { recordUploadOrDiscard } from '../lib/uploadLedger';
 import { queueImageCheck } from '../lib/imageCheck';
 import { signDemoAssetToken } from '../middleware/demoEnvironment';
 
@@ -67,15 +67,8 @@ async function storeFile(req: Request, file: Express.Multer.File): Promise<Store
     throw Object.assign(new Error('Upload failed — no storage configured'), { statusCode: 500 });
   }
   // Who uploaded it: account deletion deletes only the person's own files, and
-  // stories take only the person's own uploads (NB-576, NB-532). Without the
-  // record the file could never be deleted with the account, so the upload fails.
-  try {
-    await recordUpload(req.user!.id, url, file.mimetype, file.size ?? null);
-  } catch (err) {
-    await deletePublicUpload(url).catch(() => undefined);
-    logger.error({ err: (err as Error).message }, 'upload: could not record the uploader');
-    throw Object.assign(new Error('Upload failed. Try again.'), { statusCode: 500 });
-  }
+  // stories take only the person's own uploads (NB-576, NB-532).
+  await recordUploadOrDiscard(req.user!.id, url, file.mimetype, file.size ?? null, deletePublicUpload);
   // Optional photo check for the report queue (NB-093); off by default, never holds up the upload.
   if (file.buffer && !req.demoSession) queueImageCheck({ ownerId: req.user!.id, url, data: file.buffer, mimeType: file.mimetype });
   return { url, filename: file.originalname, mimetype: file.mimetype, size: file.size };
