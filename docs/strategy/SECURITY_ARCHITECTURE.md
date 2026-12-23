@@ -2,7 +2,7 @@
 
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
-> **Last Updated:** 2026-11-13
+> **Last Updated:** 2026-12-23 (base image row; the rest 2026-11-13)
 
 ---
 
@@ -319,7 +319,7 @@ Tenant Request
 
 | Control | Implementation |
 |---------|----------------|
-| **Base Image** | `node:22-alpine` (minimal) |
+| **Base Image** | `node:22-alpine3.24` (minimal) |
 | **Non-root** | `USER expressjs` (`backend/Dockerfile`) |
 | **Read-only FS** | Not set (Render does not expose it) |
 | **Dropped Capabilities** | Not configurable on Render |
