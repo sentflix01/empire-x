@@ -3855,8 +3855,8 @@ items in the open list until confirmed.
 
 ### 2026-12-23 — Prices and limits for each level
 
-- **Status:** Proposed. The owner chose to ask sellers before fixing prices (23 Dec 2026: "Survey sellers first").
-  Until then Premium stays ETB 500 and Pro ETB 1,000. Nothing in the app has changed.
+- **Status:** Prices **Accepted** (23 Dec 2026: "implement your recommendation price", after first choosing "Survey sellers
+  first"). Limits **Proposed (owner to confirm)**: nothing about storage or AI limits has changed.
 - **Decision owner:** Project owner
 - **Context:** the owner asked for prices based on the cost of the paid production app, other platforms and the market.
   Research, model and sources: `docs/finance/PRICING_RESEARCH.md` (confidential).
@@ -3867,4 +3867,11 @@ items in the open list until confirmed.
 - **Before a final price:** a survey of 30-50 sellers (`docs/finance/PRICING_SURVEY.md`), and an accountant's answer on VAT.
 - **Known gap:** storage limits are shown but not enforced, and the AI limit is per hour only, so one user can cost more
   than any plan earns. This matters before the production launch, whatever the price is.
-- **How to reverse:** nothing to undo.
+- **Built:** Premium ETB 700 / USD 9, Pro ETB 1,500 / USD 19; 12 months cost 10 in both currencies. A business that already
+  paid in ETB at an earlier price keeps 500 / 1,000 until the end of 23 Dec 2027, proved by its own receipt
+  (`backend/lib/firstSellerPrice.ts`); USD subscriptions already running keep their price in Stripe.
+- **Meaning of "first sellers" (owner to confirm):** sellers who paid before the change. A seller who joins now pays the new
+  price. A launch offer for new sellers would be a separate choice.
+- **Still open:** the survey, now to check the price; the accountant's answer on VAT; the lawyer's check of Terms 4.1.
+- **How to reverse:** change `PLANS` and `YEARLY_PAID_MONTHS` in `backend/lib/subscriptionPlans.ts` and the two prices in
+  `frontend-next/lib/sectionPlanRequirement.ts`. Payments keep the amount that was shown at checkout.

@@ -18,5 +18,5 @@ export function getSectionPlanRequirement(sectionKeys: string[]): { tier: PlanTi
     if (sectionTier === 'pro') tier = 'pro';
     else if (sectionTier === 'premium' && rank[tier] < rank.premium) tier = 'premium';
   }
-  return { tier, label: tier === 'pro' ? 'Pro' : tier === 'premium' ? 'Premium' : 'Free', price: tier === 'pro' ? 1000 : tier === 'premium' ? 500 : 0 };
+  return { tier, label: tier === 'pro' ? 'Pro' : tier === 'premium' ? 'Premium' : 'Free', price: tier === 'pro' ? 1500 : tier === 'premium' ? 700 : 0 };
 }

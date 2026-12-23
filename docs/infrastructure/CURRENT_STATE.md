@@ -192,8 +192,8 @@ Source of truth: `backend/lib/subscriptionPlans.ts` and
 
 | Plan | Price | Notes |
 |---|---|---|
-| Premium | ETB 500 / month (USD $5) | Webhooks, API keys, analytics, bulk import |
-| Pro | ETB 1,000 / month (USD $10) | Everything in Premium plus live location tracking |
+| Premium | ETB 700 / month (USD $9) | Webhooks, API keys, analytics, bulk import |
+| Pro | ETB 1,500 / month (USD $19) | Everything in Premium plus live location tracking |
 | Enterprise | Custom | Negotiated; external API data coming soon |
 | Normal (closed) | ETB 100 / month (USD $1) | No longer sold since 2026-12-22; moves to Free when the paid time ends |
 

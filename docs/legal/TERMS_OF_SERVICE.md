@@ -72,23 +72,29 @@ By creating an account, accessing the Platform, or using any services, you agree
 ### 4.1 Plans
 
 Canonical prices are the ones the product charges (`backend/lib/subscriptionPlans.ts`;
-owner decisions 2026-10-15 and 2026-10-16, `docs/decisions/platform-model-decisions.md` §3).
+owner decision 2026-12-23, `project-brain/DECISIONS.md`).
 If this table and the product ever differ, the price shown at checkout applies, and this
 table must be corrected. Each subscription covers one Business profile.
 
 | Plan | Monthly (ETB) | Monthly (USD, businesses outside Ethiopia only) | Key Limits |
 |------|---------------|---------------|------------|
 | **Free** | Free | Free | Publish one small website: up to 5 basic sections, 50 products, 5 GB storage. One Free business per account. An unpublished draft is deleted after 3 days |
-| **Premium** | ETB 500 | $5 | 3 showrooms, up to 25 sections, 10,000 products, 50 GB storage, inventory catalog, bookings and appointments, bulk CSV import, full analytics |
-| **Pro** | ETB 1,000 | $10 | Unlimited sections, showrooms and products, 500 GB storage, everything in Premium, live GPS location tracking, priority support. Outbound webhooks, business API keys, custom domain and a white-label option are planned ("coming soon") and are **not** included in any plan yet |
+| **Premium** | ETB 700 | $9 | 3 showrooms, up to 25 sections, 10,000 products, 50 GB storage, inventory catalog, bookings and appointments, bulk CSV import, full analytics |
+| **Pro** | ETB 1,500 | $19 | Unlimited sections, showrooms and products, 500 GB storage, everything in Premium, live GPS location tracking, priority support. Outbound webhooks, business API keys, custom domain and a white-label option are planned ("coming soon") and are **not** included in any plan yet |
 | **Enterprise** | Custom terms | Custom terms | Contact sales. External API data sources are planned for Enterprise ("coming soon") and are **not** included yet |
+
+**Twelve months cost the price of ten:** Premium ETB 7,000 or USD $90, Pro ETB 15,000 or USD $190.
+
+**Earlier prices.** The ETB prices rose on 2026-12-23 (Premium was ETB 500, Pro ETB 1,000). A business that had already
+paid for a plan in ETB at the earlier price can buy, renew or upgrade at the earlier prices until 2027-12-23. A USD
+subscription that was already running keeps its price until it is cancelled.
 
 **Normal (ETB 100 or USD $1) is no longer sold since 2026-12-22,** because Free includes the same. Time already paid for
 runs to its end; the website then moves to Free.
 
 ### 4.2 Billing Terms
 - **Billing currency:** ETB. USD prices apply only to businesses billed outside Ethiopia
-- **ETB plans** are prepaid through Chapa for the number of months you choose; **USD plans** are billed monthly in advance through Stripe and auto-renew unless cancelled
+- **ETB plans** are prepaid through Chapa for the number of months you choose; **USD plans** are billed monthly or yearly in advance, as you choose, through Stripe and auto-renew unless cancelled
 - **Taxes** added where applicable (VAT, withholding)
 - **After a subscription expires:** a website that fits Free (Section 4.1) moves to Free and stays online. A bigger site stays public for 24 hours, is then hidden from everyone but the owner, and is permanently deleted on day 10 unless renewed (the owner is warned on days 3, 7 and 9)
 - **Refunds** per the [Refund Policy](REFUND_POLICY.md)

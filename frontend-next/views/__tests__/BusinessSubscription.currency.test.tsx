@@ -18,6 +18,7 @@ vi.mock('next/navigation', () => ({
 }));
 
 let currentTier = 'normal';
+let firstSellerPrices: { premium: number; pro: number; until: string } | null = null;
 const plans = {
   freemium: {
     tier: 'freemium',
@@ -37,14 +38,16 @@ const plans = {
   premium_monthly: {
     tier: 'premium',
     label: 'Premium',
-    prices: { ETB: 500, USD: 5 },
+    prices: { ETB: 700, USD: 9 },
+    yearlyPrices: { ETB: 7000, USD: 90 },
     currencyAvailability: { ETB: true, USD: true },
     features: [],
   },
   pro_monthly: {
     tier: 'pro',
     label: 'Pro',
-    prices: { ETB: 1000, USD: 10 },
+    prices: { ETB: 1500, USD: 19 },
+    yearlyPrices: { ETB: 15000, USD: 190 },
     currencyAvailability: { ETB: true, USD: true },
     features: ['Everything in Premium'],
     comingSoon: ['Webhook outbound events', 'Business API keys'],
@@ -74,10 +77,12 @@ describe('business subscription billing currency', () => {
             cancel_at_period_end: false,
             product_count: 0,
             storage_used_bytes: 0,
+            first_seller_prices: firstSellerPrices,
           },
     }));
     api.post.mockReset();
     currentTier = 'normal';
+    firstSellerPrices = null;
     route.searchParams = new URLSearchParams();
   });
 
@@ -87,13 +92,47 @@ describe('business subscription billing currency', () => {
 
     const currencySelect = await screen.findByLabelText('Billing currency');
     await waitFor(() => expect(document.body.textContent).toContain('Billing currency: ETB'));
-    expect(screen.getByText(/500 ETB/)).toBeInTheDocument();
+    expect(screen.getByText(/^700 ETB/)).toBeInTheDocument();
 
     await user.selectOptions(currencySelect, 'USD');
 
     expect(screen.getAllByText(/USD \$1/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/USD \$5/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/USD \$10/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/USD \$9/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/USD \$19/).length).toBeGreaterThan(0);
+  });
+
+  it('shows the yearly price, and pays USD by the year when chosen', async () => {
+    const user = userEvent.setup();
+    api.post.mockReturnValue(new Promise(() => {}));
+    render(<BusinessSubscriptionPage />);
+    expect(await screen.findByText('12 months for 7,000 ETB: 2 months free')).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: /Year/ })).not.toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText('Billing currency'), 'USD');
+    await user.click(screen.getByRole('radio', { name: /Year/ }));
+    const card = screen.getByText('Premium', { selector: 'p' }).closest<HTMLDivElement>('.bg-card')!;
+    await user.click(within(card).getByRole('button', { name: 'Choose plan' }));
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/api/subscriptions/create', expect.objectContaining({ currency: 'USD', interval: 'year' })));
+  });
+
+  it('shows a first seller the earlier ETB price it keeps', async () => {
+    firstSellerPrices = { premium: 500, pro: 1000, until: '2027-12-23T21:00:00Z' };
+    render(<BusinessSubscriptionPage />);
+    expect(await screen.findByText(/^500 ETB/)).toBeInTheDocument();
+    expect(screen.getByText('12 months for 5,000 ETB: 2 months free')).toBeInTheDocument();
+    expect(screen.getByText(/Your earlier price until .* New price: 700 ETB per month\./)).toBeInTheDocument();
+  });
+
+  it('says how to publish free when only the sections need a plan', async () => {
+    currentTier = 'freemium';
+    route.searchParams = new URLSearchParams('businessId=business-1&draftId=draft-1&requiredTier=premium&reason=sections');
+    const { unmount } = render(<BusinessSubscriptionPage />);
+    expect(await screen.findByText(/Want to publish free\? Keep up to 5 basic sections/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Edit my website' })).toBeInTheDocument();
+    unmount();
+    route.searchParams = new URLSearchParams('businessId=business-1&draftId=draft-1&requiredTier=premium&reason=websites');
+    render(<BusinessSubscriptionPage />);
+    expect(await screen.findByText(/one published website/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Edit my website' })).not.toBeInTheDocument();
   });
 
   it('sends the selected currency when starting checkout', async () => {

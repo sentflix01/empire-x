@@ -6,13 +6,15 @@
  *     and are reminded before the period ends.
  *   - Upgrading mid-period pays only the price difference for the days left;
  *     the end date stays the same unless months are added at the new price.
+ * Owner decision (2026-12-23): 12 months cost 10, and sellers who paid the
+ * earlier prices keep them for a year (`firstSeller`, lib/firstSellerPrice.ts).
  *
  * `quote` is pure and decides kind, amount and the period a payment buys.
  * The amount is fixed at checkout; the period is recomputed with the same
  * rules when the payment is confirmed, so payments that land out of order or
  * close together still extend from the right end date.
  */
-import { PLANS, TIER_ORDER, type Tier } from './subscriptionPlans';
+import { FIRST_SELLER_ETB, PLANS, TIER_ORDER, priceForMonths, type Tier } from './subscriptionPlans';
 
 export type PaidTier = 'normal' | 'premium' | 'pro';
 export type PaymentKind = 'new' | 'renewal' | 'upgrade';
@@ -67,8 +69,8 @@ export function normalizeTier(value: unknown): PaidTier | null {
   return null;
 }
 
-export function monthlyPriceEtb(tier: PaidTier): number {
-  return planForTier(tier).prices.ETB;
+export function monthlyPriceEtb(tier: PaidTier, firstSeller = false): number {
+  return firstSeller ? FIRST_SELLER_ETB[tier] : planForTier(tier).prices.ETB;
 }
 
 /** Calendar months, clamped to the month's last day (31 Jan + 1 month = 28/29 Feb). */
@@ -98,6 +100,7 @@ export function quote(
   targetTier: unknown,
   monthsInput: unknown,
   now: Date = new Date(),
+  firstSeller = false,
 ): Quote | QuoteError {
   const target = normalizeTier(targetTier);
   if (!target) return { error: 'invalid_plan' };
@@ -110,7 +113,7 @@ export function quote(
   }
 
   const paidEnd = paidPeriodEnd(current, now);
-  const price = monthlyPriceEtb(target);
+  const price = monthlyPriceEtb(target, firstSeller);
 
   if (paidEnd && current) {
     if (rank(target) < rank(current.tier)) {
@@ -118,13 +121,13 @@ export function quote(
     }
     if (target === current.tier) {
       if (!(PREPAY_MONTHS as readonly number[]).includes(months)) return { error: 'invalid_months' };
-      return { kind: 'renewal', tier: target, months, amount: price * months, periodStart: paidEnd, periodEnd: addMonths(paidEnd, months) };
+      return { kind: 'renewal', tier: target, months, amount: priceForMonths(price, months), periodStart: paidEnd, periodEnd: addMonths(paidEnd, months) };
     }
     // Upgrade: the difference for the days left, plus any added months at the new price.
     if (months !== 0 && !(PREPAY_MONTHS as readonly number[]).includes(months)) return { error: 'invalid_months' };
     const daysLeft = Math.ceil((paidEnd.getTime() - now.getTime()) / DAY_MS);
-    const difference = price - monthlyPriceEtb(current.tier as PaidTier);
-    const amount = Math.ceil((difference * daysLeft) / PRORATION_MONTH_DAYS) + price * months;
+    const difference = price - monthlyPriceEtb(current.tier as PaidTier, firstSeller);
+    const amount = Math.ceil((difference * daysLeft) / PRORATION_MONTH_DAYS) + priceForMonths(price, months);
     if (amount <= 0) return { error: 'nothing_to_pay' };
     return { kind: 'upgrade', tier: target, months, amount, periodStart: now, periodEnd: addMonths(paidEnd, months) };
   }
@@ -133,7 +136,7 @@ export function quote(
   // A free (trialing) period keeps running: paid time starts when it ends.
   const trialEnd = current?.status === 'trialing' && current.current_period_end ? new Date(current.current_period_end) : null;
   const start = trialEnd && trialEnd.getTime() > now.getTime() ? trialEnd : now;
-  return { kind: 'new', tier: target, months, amount: price * months, periodStart: start, periodEnd: addMonths(start, months) };
+  return { kind: 'new', tier: target, months, amount: priceForMonths(price, months), periodStart: start, periodEnd: addMonths(start, months) };
 }
 
 export const QUOTE_ERROR_MESSAGES: Record<QuoteError['error'], string> = {

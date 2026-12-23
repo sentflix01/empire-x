@@ -47,8 +47,8 @@ describe('business subscription access policy', () => {
 describe('monthly business plans', () => {
   it('matches the agreed Normal, Premium, and Pro prices in both currencies', () => {
     expect(PLANS.normal_monthly.prices).toEqual({ ETB: 100, USD: 1 });
-    expect(PLANS.premium_monthly.prices).toEqual({ ETB: 500, USD: 5 });
-    expect(PLANS.pro_monthly.prices).toEqual({ ETB: 1000, USD: 10 });
+    expect(PLANS.premium_monthly.prices).toEqual({ ETB: 700, USD: 9 });
+    expect(PLANS.pro_monthly.prices).toEqual({ ETB: 1500, USD: 19 });
     expect(Object.values(PLANS).every(plan => plan.interval === 'month')).toBe(true);
   });
 

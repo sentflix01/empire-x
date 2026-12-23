@@ -9,7 +9,7 @@ import { tx } from '@/lib/tx';
 
 import { ArrowLeft, Check, CheckCircle, Cloud, Eye, Layers, Loader2, PanelLeftClose, PanelLeftOpen, PenLine, RotateCcw, RotateCw, Save, X } from "lucide-react";
 import { toast } from "sonner";
-import { SECTION_TYPES, CATEGORY_DEFAULT_SECTIONS, getSectionType } from "@/lib/builderSections";
+import { SECTION_TYPES, CATEGORY_DEFAULT_SECTIONS, SCRATCH_SECTIONS, getSectionType } from "@/lib/builderSections";
 import { moveSectionBefore, moveSectionTo } from "@/lib/sectionOrder";
 import { withoutStandIns } from "@/lib/inlineTextFields";
 import { checkField, fieldRule } from "@/lib/builderFieldRules";
@@ -166,6 +166,7 @@ function getDefaultSections(templateName: string, category: string, sampleId = "
   if (hasCategoryStarter(templateName, category, options)) {
     return getShowroomTemplateSample(templateName, category, "starter", options).activeSections;
   }
+  if (!templateName) return SCRATCH_SECTIONS[category] || ["hero", "services", "contact", "social"];
   return CATEGORY_DEFAULT_SECTIONS[category] || ["hero", "services", "contact", "social"];
 }
 

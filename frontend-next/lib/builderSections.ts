@@ -872,6 +872,24 @@ export const CATEGORY_DEFAULT_SECTIONS: Record<string, string[]> = {
   "Beauty & Personal Care": ["hero", "services", "gallery", "before_after", "pricing", "contact", "social"],
 };
 
+/**
+ * "Start from scratch": a small page that publishes on Free as it is (at most
+ * 5 sections, all basic). Owners add the rest from the section list. The
+ * longer lists above are for templates and need Premium.
+ */
+export const SCRATCH_SECTIONS: Record<string, string[]> = {
+  "Business & Commerce":    ["hero", "items", "gallery", "contact", "social"],
+  "Health & Medical":       ["hero", "services", "certifications", "team", "contact"],
+  "Food & Beverage":        ["hero", "menu", "gallery", "contact", "social"],
+  "Construction & Trade":   ["hero", "services", "quote_request", "gallery", "contact"],
+  "Transport & Logistics":  ["hero", "services", "quote_request", "gallery", "contact"],
+  "Education":              ["hero", "services", "school_application", "team", "contact"],
+  "Professional Services":  ["hero", "services", "quote_request", "team", "contact"],
+  "Agriculture & Farming":  ["hero", "items", "quote_request", "gallery", "contact"],
+  "Hospitality & Tourism":  ["hero", "services", "event_request", "gallery", "contact"],
+  "Beauty & Personal Care": ["hero", "services", "pricing", "gallery", "contact"],
+};
+
 // Color presets [gradient start, end]
 export const COLOR_PRESETS: [string, string][] = [
   ["#2563EB", "#7C3AED"],

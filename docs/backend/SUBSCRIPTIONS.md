@@ -13,8 +13,8 @@
 | Tier | Monthly price | Products | Storage | Showrooms |
 |------|---------------|----------|---------|-----------|
 | `freemium` | Free | 50 | 5GB | 1 |
-| `premium` | ETB 500 or USD $5 | 10,000 | 50GB | 3 |
-| `pro` | ETB 1,000 or USD $10 | Unlimited | 500GB | Unlimited |
+| `premium` | ETB 700 or USD $9 | 10,000 | 50GB | 3 |
+| `pro` | ETB 1,500 or USD $19 | Unlimited | 500GB | Unlimited |
 | `enterprise` | Custom in ETB or USD | By agreement | By agreement | By agreement |
 | `normal` (closed) | ETB 100 or USD $1 | 50 | 5GB | 1 |
 
@@ -41,6 +41,12 @@ not in any plan's `features` list; the Pro plan returns them in a separate
 included yet" (`COMING_SOON_FEATURES` in `backend/lib/subscriptionPlans.ts`;
 DECISIONS 2026-12-09 App batch, decision 6; audit NB-003, NB-034, NB-112).
 
+**Prices of 2026-12-23 (owner).** Twelve months cost 10 (`priceForMonths`): in ETB for a 12-month prepayment, in USD with
+`"interval": "year"` on `POST /create`. `GET /plans` returns `yearlyPrices`. A business with a paid ETB receipt at the
+earlier price (Normal, Premium 500, Pro 1,000) keeps 500 / 1,000 until the end of 2027-12-23: `lib/firstSellerPrice.ts`
+reads its receipts, so there is no stored flag. `GET /my` returns those prices in `first_seller_prices` (or `null`).
+USD subscriptions already running keep their price in Stripe.
+
 Prices are fixed by currency, not converted at checkout. Stripe configuration
 must provide a monthly recurring Price for each enabled tier/currency pair.
 The public plans endpoint indicates which currencies are configured without
@@ -57,8 +63,9 @@ FF_STRIPE_PAYMENTS=true
 STRIPE_SECRET_KEY=sk_test_...                 # test period: sk_test_; later sk_live_
 STRIPE_SUBSCRIPTION_WEBHOOK_SECRET=whsec_...  # Stripe Dashboard → Webhooks, endpoint /api/subscriptions/webhook
 
-# Optional. Without them, USD checkout sends the published price (1 / 5 / 10 USD a month)
-# as inline price_data. When set, the price must match the plan exactly or checkout is refused.
+# Optional. Without them, USD checkout sends the published price (9 / 19 USD a month)
+# as inline price_data. When set, the price must match the plan exactly or monthly checkout is refused:
+# after a price change, clear these or create new Stripe prices. A year always uses the published price.
 STRIPE_PRICE_NORMAL_MONTHLY_USD=price_...
 STRIPE_PRICE_PREMIUM_MONTHLY_USD=price_...
 STRIPE_PRICE_PRO_MONTHLY_USD=price_...
@@ -182,7 +189,7 @@ USD. Code: `routes/subscriptionsEtb.ts`, `lib/subscriptionPayments.ts`,
 
 | Situation | Kind | Amount | New period |
 |---|---|---|---|
-| No paid period (or it ended) | `new` | monthly price × months | now → now + months |
+| No paid period (or it ended) | `new` | monthly price × months (12 months: × 10, here and below) | now → now + months |
 | During the free legacy trial | `new` | monthly price × months | trial end → trial end + months (the plan's tier applies from payment) |
 | Same plan, still paid | `renewal` | monthly price × months | current end → current end + months |
 | Higher plan, still paid | `upgrade` | price difference × days left ÷ 30 (rounded up) + new price × added months | end unchanged, plus any added months |

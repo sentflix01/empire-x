@@ -11,7 +11,7 @@
 
 > **⚠ Model correction (2026-12-05) — read before using any figure here.**
 > Current facts: revenue is **business subscriptions only** —
-> Premium ETB 500, Pro ETB 1,000 per month (USD $5 / $10 only for
+> Premium ETB 700, Pro ETB 1,500 per month (USD $9 / $19 only for
 > businesses outside Ethiopia), Enterprise custom (`backend/lib/subscriptionPlans.ts`).
 > Free publishes one small website; Normal (ETB 100) is no longer sold (2026-12-22).
 > Commission is **0%**, buyers pay sellers **directly**, Nodbusiness holds **no
@@ -58,7 +58,7 @@
 ```text
 Growth rate (users):     Month 1-6: 15% MoM / Month 7-18: 20% MoM / Year 2+: 15% MoM
 Paid conversion rate:    5% of MAU (businesses) convert to paid (industry avg: 2–8%)
-Average revenue/user:    $35/month blended (retired Starter/Pro/Business plans; live plans are USD $1/$5/$10 or ETB 100/500/1,000 — and M7 below implies $29, not $35)
+Average revenue/user:    $35/month blended (retired Starter/Pro/Business plans; live plans are USD $9/$19 or ETB 700/1,500 — and M7 below implies $29, not $35)
 Template marketplace:    Launches Month 13, contributes 15% of total revenue by Month 18
 Featured placement:      Launches Month 13, contributes 10% of total revenue by Month 18
 Churn rate:              3% monthly (industry avg for SMB SaaS: 2–5%)

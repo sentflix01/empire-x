@@ -11,7 +11,7 @@
 
 > **⚠ Model correction (2026-12-05) — read before using any figure here.**
 > Current facts: revenue is **business subscriptions only** —
-> Premium ETB 500, Pro ETB 1,000 per month (USD $5 / $10 only for
+> Premium ETB 700, Pro ETB 1,500 per month (USD $9 / $19 only for
 > businesses outside Ethiopia), Enterprise custom (`backend/lib/subscriptionPlans.ts`).
 > Free publishes one small website; Normal (ETB 100) is no longer sold (2026-12-22).
 > Commission is **0%**, buyers pay sellers **directly**, Nodbusiness holds **no
@@ -189,7 +189,7 @@ Runway remaining:     14 months (at current burn)
 🎯 NEXT MONTH'S GOALS
 • 6,000 MAU (43% growth target)
 • 250 published showrooms
-• Onboard the first 100 waitlist businesses onto the Premium plan (ETB 500/mo)
+• Onboard the first 100 waitlist businesses onto the Premium plan (ETB 700/mo)
 • Fix the D7 retention problem (target: improve from 40% to 55%)
 
 🙏 WHERE I NEED HELP

@@ -1,8 +1,8 @@
 # Nodbusiness — Go-To-Market Strategy
 
 > **Model update (2026-10-16, `docs/decisions/platform-model-decisions.md`):** paid
-> plans are live at fixed prices (Premium ETB 500 / Pro ETB 1,000
-> per month; USD $5/$10 outside Ethiopia; Enterprise custom — source
+> plans are live at fixed prices (Premium ETB 700 / Pro ETB 1,500
+> per month; USD $9/$19 outside Ethiopia; Enterprise custom — source
 > `backend/lib/subscriptionPlans.ts`). Free publishes one small website. There is no wallet,
 > 0% commission, and Nodbusiness holds no customer funds. The template marketplace
 > and featured placement below are **concepts, not built**. This is the canonical
@@ -159,8 +159,8 @@ professional, unique showrooms.
 ```text
 Free    — one small website (5 basic sections, 50 products); drafts are deleted after 3 days
 
-Premium — ETB 500/month (USD $5)    + webhooks, API keys, analytics, bulk import
-Pro     — ETB 1,000/month (USD $10) + live location tracking
+Premium — ETB 700/month (USD $9)    + webhooks, API keys, analytics, bulk import
+Pro     — ETB 1,500/month (USD $19) + live location tracking
 Enterprise — custom
 ```
 
@@ -328,7 +328,7 @@ Phase 1 Revenue: $0 (investment phase)
     Free forever for early users — build the network
 
 Phase 2 Revenue: Subscriptions (the only live stream)
-    Premium / Pro at ETB 500 / 1,000 per month
+    Premium / Pro at ETB 700 / 1,500 per month
     Target MRR: pending the owner's financial-model rebuild
     (the earlier $25,000 MRR target assumed retired $19/$49/$99 prices
     plus marketplace and featured-placement revenue)
@@ -399,7 +399,7 @@ User refers a new user:
 
 User refers a paying business (Phase 2+):
   → Referrer earns 10% of first 3 months of subscription
-  → Example: refer a Pro plan (ETB 1,000/mo) = ETB 300 earned (not built; would need a payout model)
+  → Example: refer a Pro plan (ETB 1,500/mo) = ETB 450 earned (not built; would need a payout model)
 
 Developer refers a business to their template:
   → (concept — depends on the template marketplace, not built)

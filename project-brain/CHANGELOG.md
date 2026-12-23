@@ -2,6 +2,10 @@
 
 ## 2026-12-22 — Plan for companies that already have a website
 
+- "Start from scratch" in Studio now starts with a page that publishes on Free in every category (it had 6 or more sections
+  in nine of ten), and the plan page says how to publish free when only the sections need Premium.
+- New prices: Premium ETB 700 / USD 9, Pro ETB 1,500 / USD 19, 12 months for the price of 10; sellers who paid earlier keep
+  their ETB price until 23 Dec 2027 (DECISIONS 2026-12-23).
 - Added the seller price survey (English, Amharic draft) and its answer sheet in `docs/finance/`.
 - Added `docs/finance/PRICING_RESEARCH.md` and `docs/finance/pricing-model.mjs`: cost of the paid production app,
   other platforms, the market and proposed prices (DECISIONS 2026-12-23, Proposed). No price changed.

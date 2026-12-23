@@ -25,6 +25,7 @@ import { publishCheck } from './publishAcknowledgements';
 import { findSamplePhotos, findSampleSiteImages } from './samplePhotos';
 import { announceShowroomPublished, type PublishedShowroom } from './showroomAnnouncement';
 import { isTierSold, PLAN_CLOSED_MESSAGE } from './subscriptionPlans';
+import { hasFirstSellerPrice } from './firstSellerPrice';
 import { invalidateSubCache } from '../middleware/tierLimit';
 import { personProfileJoin } from './personProfile';
 
@@ -43,7 +44,8 @@ async function currentSubscription(businessId: string): Promise<CurrentSubscript
 }
 
 export async function previewCheckout(businessId: string, tier: unknown, months: unknown): Promise<Quote> {
-  const result = quote(await currentSubscription(businessId), tier, months);
+  const [current, firstSeller] = await Promise.all([currentSubscription(businessId), hasFirstSellerPrice(businessId)]);
+  const result = quote(current, tier, months, new Date(), firstSeller);
   // Checked here, not in quote(): a Normal payment started before the plan
   // closed must still be applied when it is confirmed.
   if (!('error' in result) && !isTierSold(result.tier)) {
@@ -200,6 +202,7 @@ export async function confirmPayment(txRef: string): Promise<{ outcome: ConfirmO
       [payment.business_id],
     );
     const now = new Date();
+    // Only the period is used here: the amount was fixed at checkout and checked above.
     const applied = quote(sub ?? null, payment.tier, payment.months, now);
     let tier: PaidTier = payment.tier;
     let periodStart: Date;

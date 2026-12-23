@@ -1,8 +1,8 @@
 # Pricing Research: Free, Premium, Pro and Enterprise
 
 > **Confidential: do not copy to the production clone** (same rule as the rest of `docs/finance/`).
-> **Date:** 2026-12-23. **Status:** research and recommendation. No price or limit in the app has changed.
-> The owner decides (`project-brain/DECISIONS.md`, 2026-12-23).
+> **Date:** 2026-12-23. **Status:** the owner accepted the prices on 2026-12-23 and the app uses them. The
+> lower limits (section 5) are still a proposal. "Now" below means before that change (`project-brain/DECISIONS.md`).
 > **Numbers:** run `node docs/finance/pricing-model.mjs`. Change an assumption there and the tables change.
 
 Costs are for the real production app, **nodbusiness.com, with every service paid**, not for the free test site.
@@ -200,7 +200,8 @@ $9.75 average in `FINANCIAL_MODEL.md` includes $30–45 channels that this price
 
 ### Survey for 30–50 sellers
 
-The owner chose to survey sellers before fixing the price (23 December 2026). The questions in English and Amharic, who
+The owner set the recommended prices without waiting for the survey (23 December 2026). The survey is still useful to
+check them. The questions in English and Amharic, who
 to ask and how to decide are in [PRICING_SURVEY.md](PRICING_SURVEY.md); answers go in
 [pricing-survey-answers.xlsx](pricing-survey-answers.xlsx), which calculates the result. It uses the Van Westendorp
 price test.

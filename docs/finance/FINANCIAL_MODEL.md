@@ -9,7 +9,7 @@
 
 > **⚠ Model correction (2026-12-05) — read before using any figure here.**
 > Current facts: revenue is **business subscriptions only** —
-> Premium ETB 500, Pro ETB 1,000 per month (USD $5 / $10 only for
+> Premium ETB 700, Pro ETB 1,500 per month (USD $9 / $19 only for
 > businesses outside Ethiopia), Enterprise custom (`backend/lib/subscriptionPlans.ts`).
 > Free publishes one small website; Normal (ETB 100) is no longer sold (2026-12-22).
 > Commission is **0%**, buyers pay sellers **directly**, Nodbusiness holds **no
@@ -68,7 +68,7 @@
 
 | Stream | Model | Year 1 | Year 2 | Year 3 |
 |--------|-------|--------|--------|--------|
-| **Subscriptions** (live) | Premium ETB 500 / Pro ETB 1,000 per month (USD $5/$10 outside Ethiopia; Normal no longer sold; one small website is free); Enterprise custom (`backend/lib/subscriptionPlans.ts`, decision 2026-10-16) | Pending rebuild | Pending rebuild | Pending rebuild |
+| **Subscriptions** (live) | Premium ETB 700 / Pro ETB 1,500 per month (USD $9/$19 outside Ethiopia; Normal no longer sold; one small website is free); Enterprise custom (`backend/lib/subscriptionPlans.ts`, decision 2026-10-16) | Pending rebuild | Pending rebuild | Pending rebuild |
 | **Template Marketplace** | Not built (concept) | — | — | — |
 | **Featured Placement** | Not built (concept) | — | — | — |
 | **Transaction Fees** | Retired: 0% commission, no customer funds held | — | — | — |
@@ -93,7 +93,7 @@
 
 | Metric | Value | Calculation |
 |--------|-------|-------------|
-| **Avg Plan** | Pending | Recompute from a real paying-customer mix across Premium/Pro (ETB 500/1,000), with businesses on Free counted at 0 |
+| **Avg Plan** | Pending | Recompute from a real paying-customer mix across Premium/Pro (ETB 700/1,500), with businesses on Free counted at 0 |
 | **Marketplace Attach** | — | Not applicable: no marketplace built |
 | **Avg Marketplace Spend** | — | Not applicable |
 | **Transaction Fees** | $0 | 0% commission |

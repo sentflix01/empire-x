@@ -2654,6 +2654,13 @@
     "subtitle": "Manage your plan and usage",
     "requiredTitle": "Your selected website sections require the {{plan}} plan.",
     "perMonth": "{{price}} per month.",
+    "yearly": "12 months for {{price}}: 2 months free",
+    "keptPrice": "Your earlier price until {{date}}. New price: {{price}} per month.",
+    "payEvery": "Pay every",
+    "every": {
+      "month": "Month",
+      "year": "Year (2 months free)"
+    },
     "freeReason": {
       "websites": "Free includes one published website. Unpublish the other one, or choose Premium.",
       "products": "Free includes up to 50 products. Remove some, or choose Premium.",
@@ -2662,6 +2669,8 @@
     },
     "freeHow": "No payment needed: build a small website in Studio and press Publish. One business per account.",
     "requiredText": "The plan is required to publish this website.",
+    "publishFree": "Want to publish free? Keep up to 5 basic sections and remove the others.",
+    "makeSmaller": "Edit my website",
     "businessWebsite": "Business website",
     "selectBusiness": "Select a business to view its subscription and available plans.",
     "noBusiness": "Create a Business profile before choosing a monthly plan.",

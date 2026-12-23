@@ -1,7 +1,7 @@
 # Seller Price Survey
 
-> **Confidential: do not copy to the production clone.** Date: 2026-12-23. Goal: learn what sellers will pay before the
-> owner fixes the prices ([PRICING_RESEARCH.md](PRICING_RESEARCH.md)).
+> **Confidential: do not copy to the production clone.** Date: 2026-12-23. Goal: check with sellers that the prices
+> set on 2026-12-23 are right ([PRICING_RESEARCH.md](PRICING_RESEARCH.md)).
 > **The Amharic is a draft.** A native speaker must check it before the first interview.
 
 ## How to do it
@@ -56,9 +56,9 @@ The Results page shows, for each price, how many sellers call it a good deal and
 
 | Result at ETB 700 | Suggested decision |
 |---|---|
-| 4 in 10 or more would still think about it, **and** 2 in 10 or more say "yes" today | Start at ETB 700 |
-| Only one of the two is true | Start at ETB 500 for the first year, then ask again |
-| Neither is true | Do not raise the price. Improve what Premium gives, or bring sellers more buyers first |
+| 4 in 10 or more would still think about it, **and** 2 in 10 or more say "yes" today | Keep ETB 700 |
+| Only one of the two is true | Go back to ETB 500 for the first year, then ask again |
+| Neither is true | Go back to ETB 500. Improve what Premium gives, or bring sellers more buyers first |
 
 These limits are our own rule of thumb. People often say yes more easily than they pay, so the first 20 real payments
 matter more than any survey. With 30 to 50 answers, a difference of 10 points between two prices may be chance.

@@ -89,7 +89,9 @@ This mirrors how password hashing works — the DB breach doesn't expose usable 
 > **Update 2026-12-22:** Normal is closed to new businesses, and `external_data_sources` belongs to Enterprise only
 > (`project-brain/DECISIONS.md`).
 
-The agreed fixed prices are Normal (ETB 100 or USD $1), Premium (ETB 500 or
+> **Update 2026-12-23:** prices are now Premium ETB 700 or USD $9 and Pro ETB 1,500 or USD $19.
+
+The agreed fixed prices were Normal (ETB 100 or USD $1), Premium (ETB 500 or
 USD $5), and Pro (ETB 1,000 or USD $10) per month. Enterprise is custom-priced
 in either currency. The backend verifies every configured Stripe Price against
 the selected currency, amount, and monthly interval before creating checkout.

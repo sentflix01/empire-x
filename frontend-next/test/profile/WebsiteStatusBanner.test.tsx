@@ -62,7 +62,7 @@ describe('WebsiteStatusBanner', () => {
     api.get.mockResolvedValue({ data: { tier: 'freemium', status: 'unsubscribed', current_period_end: null } });
     render(<WebsiteStatusBanner businessId={BIZ} ownerId="owner-1" />);
     expect(await screen.findByText(/is a draft: customers can't see it yet/)).toBeTruthy();
-    expect(screen.getByText(/needs the Premium plan \(500 ETB\/month\)/)).toBeTruthy();
+    expect(screen.getByText(/needs the Premium plan \(700 ETB\/month\)/)).toBeTruthy();
     const href = screen.getByRole('link', { name: 'Publish' }).getAttribute('href')!;
     expect(href).toContain('/business/subscription?');
     expect(href).toContain('draftId=site-1');

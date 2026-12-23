@@ -16913,7 +16913,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/subscriptions.ts:90"
+        "x-source": "backend/routes/subscriptions.ts:93"
       }
     },
     "/api/subscriptions/my": {
@@ -16940,7 +16940,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/subscriptions.ts:126"
+        "x-source": "backend/routes/subscriptions.ts:129"
       }
     },
     "/api/subscriptions/create": {
@@ -16970,7 +16970,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/subscriptions.ts:161"
+        "x-source": "backend/routes/subscriptions.ts:172"
       }
     },
     "/api/subscriptions/cancel": {
@@ -17000,7 +17000,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/subscriptions.ts:265"
+        "x-source": "backend/routes/subscriptions.ts:285"
       }
     },
     "/api/subscriptions/webhook": {
@@ -17023,7 +17023,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/subscriptions.ts:309"
+        "x-source": "backend/routes/subscriptions.ts:329"
       }
     },
     "/api/subscriptions/quote": {

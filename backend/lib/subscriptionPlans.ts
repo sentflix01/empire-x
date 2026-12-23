@@ -5,8 +5,9 @@
  *   freemium  — free, default for all businesses; publishes one small website (lib/freeSite.ts)
  *   normal    — CLOSED (owner, 22 Dec 2026): Free now gives the same. Kept so paid time already
  *               bought runs to its end; the website then moves to Free
- *   premium   — ETB 500 or USD $5/month
- *   pro       — ETB 1,000 or USD $10/month
+ *   premium   — ETB 700 or USD $9/month
+ *   pro       — ETB 1,500 or USD $19/month
+ * 12 months cost 10 (YEARLY_PAID_MONTHS). Prices set by the owner, 23 Dec 2026.
  *
  * Stripe price IDs are read from environment variables so they can differ
  * between test and live modes and billing currencies without code changes.
@@ -108,6 +109,19 @@ export const COMING_SOON_FEATURES = [
   'White-label option',
 ] as const;
 
+/** A year is paid at the price of 10 months. */
+export const YEARLY_PAID_MONTHS = 10;
+
+/** Monthly ETB prices until 23 Dec 2026, kept for 12 months by sellers who paid them (lib/firstSellerPrice.ts). */
+export const FIRST_SELLER_ETB = { normal: 100, premium: 500, pro: 1_000 } as const;
+/** End of 23 Dec 2027 in Addis Ababa. */
+export const FIRST_SELLER_UNTIL = new Date('2027-12-23T21:00:00Z');
+
+/** What `months` cost at a monthly price. */
+export function priceForMonths(monthly: number, months: number): number {
+  return monthly * (months === 12 ? YEARLY_PAID_MONTHS : months);
+}
+
 export interface StripePriceForPlan {
   active: boolean;
   currency: string;
@@ -142,12 +156,12 @@ export function matchesPlanStripePrice(
  * Public plan listing. `inlineUsd`: Stripe is ready, so USD checkout can use
  * the published price directly (stripeInlinePrice) when no price ID is set.
  */
-/** Checkout line item from the published monthly price, for when no Stripe price ID is configured. */
-export function stripeInlinePrice(plan: PlanDefinition, currency: BillingCurrency) {
+/** Checkout line item from the published price: monthly when no Stripe price ID is configured, and always for a year. */
+export function stripeInlinePrice(plan: PlanDefinition, currency: BillingCurrency, interval: 'month' | 'year' = 'month') {
   return {
     currency: currency.toLowerCase(),
-    unit_amount: plan.prices[currency] * 100,
-    recurring: { interval: 'month' as const, interval_count: 1 },
+    unit_amount: priceForMonths(plan.prices[currency], interval === 'year' ? 12 : 1) * 100,
+    recurring: { interval, interval_count: 1 },
     product_data: { name: `NodBusiness ${plan.label} plan` },
   };
 }
@@ -158,6 +172,7 @@ export function getPublicPlan(plan: PlanDefinition, opts: { inlineUsd?: boolean 
     interval: plan.interval,
     label: plan.label,
     prices: plan.prices,
+    yearlyPrices: { ETB: priceForMonths(plan.prices.ETB, 12), USD: priceForMonths(plan.prices.USD, 12) },
     currencyAvailability: {
       ETB: Boolean(plan.stripePriceIds.ETB),
       USD: Boolean(plan.stripePriceIds.USD) || Boolean(opts.inlineUsd),
@@ -196,7 +211,7 @@ export const PLANS = {
     },
     interval: 'month' as const,
     label: 'Premium',
-    prices: { ETB: 500, USD: 5 },
+    prices: { ETB: 700, USD: 9 },
     features: [
       'Up to 25 builder sections',
       '3 showrooms',
@@ -216,7 +231,7 @@ export const PLANS = {
     },
     interval: 'month' as const,
     label: 'Pro',
-    prices: { ETB: 1_000, USD: 10 },
+    prices: { ETB: 1_500, USD: 19 },
     features: [
       'Unlimited sections, showrooms & products',
       '500GB storage',

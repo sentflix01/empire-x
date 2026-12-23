@@ -70,8 +70,16 @@ describe('Stripe USD plans in test mode', () => {
     expect(res.body.checkout_url).toContain('checkout.stripe.test');
     const [args] = fake.sessions;
     expect(args.mode).toBe('subscription');
-    expect(args.line_items).toEqual([{ quantity: 1, price_data: expect.objectContaining({ currency: 'usd', unit_amount: 500, recurring: { interval: 'month', interval_count: 1 } }) }]);
+    expect(args.line_items).toEqual([{ quantity: 1, price_data: expect.objectContaining({ currency: 'usd', unit_amount: 900, recurring: { interval: 'month', interval_count: 1 } }) }]);
     expect(args.metadata).toMatchObject({ business_id: businessId, tier: 'premium', currency: 'USD' });
+  });
+
+  it('charges a year at the price of 10 months, in USD only', async () => {
+    const buy = (body) => request(app).post('/api/subscriptions/create').set(auth(owner)).send({ plan: 'pro_monthly', business_id: businessId, ...body });
+    expect((await buy({ currency: 'USD', interval: 'year' })).status).toBe(200);
+    expect(fake.sessions.at(-1).line_items[0].price_data).toMatchObject({ unit_amount: 19_000, recurring: { interval: 'year', interval_count: 1 } });
+    expect((await buy({ currency: 'ETB', interval: 'year' })).status).toBe(400);
+    expect((await buy({ currency: 'USD', interval: 'week' })).status).toBe(400);
   });
 
   it('still refuses Stripe ETB without a price ID (ETB is prepaid through Chapa)', async () => {

@@ -41,6 +41,8 @@ import logger from '../lib/logger';
 import { requireAuth } from '../middleware/auth';
 import { invalidateSubCache } from '../middleware/tierLimit';
 import {
+  FIRST_SELLER_ETB,
+  FIRST_SELLER_UNTIL,
   PLANS,
   TIER_LIMITS,
   ENTERPRISE_PLAN,
@@ -54,6 +56,7 @@ import {
   type BillingCurrency,
   type Tier,
 } from '../lib/subscriptionPlans';
+import { hasFirstSellerPrice } from '../lib/firstSellerPrice';
 import { getPrimaryFrontendUrl } from '../lib/frontendUrl';
 import { sendPushToUser } from './push';
 import { isStripeConfigured, isStripeTestMode, stripeClientFacade, withVerifiedStripeWebhook } from '../lib/stripeClient';
@@ -150,7 +153,15 @@ router.get('/my', requireAuth, async (req: Request, res: Response) => {
       return;
     }
 
-    res.json({ ...rows[0], businessId });
+    const firstSeller = await hasFirstSellerPrice(businessId);
+    res.json({
+      ...rows[0],
+      businessId,
+      // The earlier monthly ETB prices, while this business keeps them.
+      first_seller_prices: firstSeller
+        ? { premium: FIRST_SELLER_ETB.premium, pro: FIRST_SELLER_ETB.pro, until: FIRST_SELLER_UNTIL }
+        : null,
+    });
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'GET /subscriptions/my failed');
     res.status(500).json({ error: 'Failed to fetch subscription' });
@@ -176,10 +187,19 @@ router.post('/create', requireAuth, requireIsolatedPaymentEnvironment, requireFe
     return;
   }
 
+  // USD can be paid by the month or by the year. ETB is prepaid through Chapa instead.
+  const requestedInterval: unknown = req.body?.interval ?? 'month';
+  if (requestedInterval !== 'month' && !(requestedInterval === 'year' && requestedCurrency === 'USD')) {
+    res.status(400).json({ error: 'Choose monthly or yearly billing. Yearly card billing is in USD.' });
+    return;
+  }
+  const interval = requestedInterval as 'month' | 'year';
+
   const plan = requestedPlan;
   const currency: BillingCurrency = requestedCurrency;
   const planDef = PLANS[plan];
-  const stripePriceId = planDef.stripePriceIds[currency];
+  // Configured price IDs are monthly; a year always uses the published price.
+  const stripePriceId = interval === 'month' ? planDef.stripePriceIds[currency] : '';
 
   // ETB is prepaid through Chapa; USD can use the published price without a Stripe price ID.
   if (!stripePriceId && currency !== 'USD') {
@@ -242,7 +262,7 @@ router.post('/create', requireAuth, requireIsolatedPaymentEnvironment, requireFe
       mode: 'subscription',
       line_items: [stripePriceId
         ? { price: stripePriceId, quantity: 1 }
-        : { price_data: stripeInlinePrice(planDef, currency), quantity: 1 }],
+        : { price_data: stripeInlinePrice(planDef, currency, interval), quantity: 1 }],
       success_url: `${frontendUrl}/business/subscription?upgraded=1&businessId=${encodeURIComponent(businessId)}${draftQuery}`,
       cancel_url:  `${frontendUrl}/business/subscription?cancelled=1&businessId=${encodeURIComponent(businessId)}${draftQuery}`,
       metadata: {

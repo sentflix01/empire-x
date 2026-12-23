@@ -4,6 +4,7 @@ const logger = require('../lib/logger');
 // Links in emails only ever point at a configured frontend (audit SEC-08).
 const { getPrimaryFrontendUrl } = require('../lib/frontendUrl');
 const { getRequiredBusinessTier } = require('../lib/builderSectionRequirements');
+const { PLANS } = require('../lib/subscriptionPlans');
 
 const DAY = 24 * 60 * 60 * 1000;
 const LIFECYCLE_CHECK_INTERVAL = 15 * 60 * 1000;
@@ -41,10 +42,9 @@ function buildDraftNoticeHtml(draft, hours, draftUrl) {
   const title = escapeHtml(draft.title || 'your business website');
   const tier = getRequiredBusinessTier(draft.sections); // 'normal' = small enough for Free
   const planName = tier === 'pro' ? 'Pro' : tier === 'premium' ? 'Premium' : null;
-  const planPriceEtb = tier === 'pro' ? 1000 : tier === 'premium' ? 500 : null;
-  const planPriceUsd = tier === 'pro' ? 10 : tier === 'premium' ? 5 : null;
+  const prices = PLANS[tier === 'pro' ? 'pro_monthly' : 'premium_monthly'].prices;
   const planText = planName
-    ? `The sections in this draft require the <strong>${planName} plan (${planPriceEtb.toLocaleString()} ETB or USD $${planPriceUsd} per month)</strong> to publish.`
+    ? `The sections in this draft require the <strong>${planName} plan (${prices.ETB.toLocaleString()} ETB or USD $${prices.USD} per month)</strong> to publish.`
     : tier
       ? 'This website is small enough to publish on the <strong>Free</strong> level: open it and publish.'
       : 'Review the sections in your draft to see which plan is required to publish it.';

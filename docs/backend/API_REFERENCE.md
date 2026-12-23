@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **550** across **66** mounted modules · Generated: 2026-12-22
+> Endpoints: **550** across **66** mounted modules · Generated: 2026-12-23
 
 | Legend | Meaning |
 |---|---|
@@ -852,11 +852,11 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/subscriptions/plans` | 🌐 public | routes/subscriptions.ts:90 |
-| `GET` | `/api/subscriptions/my` | 🔒 auth | routes/subscriptions.ts:126 |
-| `POST` | `/api/subscriptions/create` | 🔒 auth | routes/subscriptions.ts:161 |
-| `POST` | `/api/subscriptions/cancel` | 🔒 auth | routes/subscriptions.ts:265 |
-| `POST` | `/api/subscriptions/webhook` | 🌐 public | routes/subscriptions.ts:309 |
+| `GET` | `/api/subscriptions/plans` | 🌐 public | routes/subscriptions.ts:93 |
+| `GET` | `/api/subscriptions/my` | 🔒 auth | routes/subscriptions.ts:129 |
+| `POST` | `/api/subscriptions/create` | 🔒 auth | routes/subscriptions.ts:172 |
+| `POST` | `/api/subscriptions/cancel` | 🔒 auth | routes/subscriptions.ts:285 |
+| `POST` | `/api/subscriptions/webhook` | 🌐 public | routes/subscriptions.ts:329 |
 
 ## subscriptionsEtb — Prepaid ETB subscriptions through Chapa (Phase 1).
 
