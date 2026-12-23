@@ -24,6 +24,7 @@ it('writes the moved section types and the notice period once', async () => {
   // Back to how the database was before, inside this test's own database.
   await pool.query('ALTER TABLE showrooms DROP COLUMN kept_sections');
   await pool.query('ALTER TABLE businesses DROP COLUMN earlier_features_until');
+  await pool.query('ALTER TABLE business_subscriptions DROP COLUMN enterprise_until');
   await migrate132(pool);
 
   const kept = async (id) => (await pool.query('SELECT kept_sections FROM showrooms WHERE id = $1', [id])).rows[0].kept_sections;

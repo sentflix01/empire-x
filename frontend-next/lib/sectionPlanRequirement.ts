@@ -5,7 +5,7 @@
  * 2026). The server also checks one website per business, the number of
  * products and services, and one Free business per account.
  */
-import { getSectionType, type SectionType } from '@/lib/builderSections';
+import { getSectionType, type SectionType } from './builderSections';
 
 export type PlanTier = SectionType['tier'];
 

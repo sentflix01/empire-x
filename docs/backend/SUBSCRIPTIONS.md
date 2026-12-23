@@ -10,13 +10,13 @@
 
 ## Tiers and prices
 
-| Tier | Monthly price | Products and services | Published websites | AI requests a month |
-|------|---------------|----------|-----------|-----------|
-| `freemium` | Free | 50 | 1 | 20 |
-| `premium` | ETB 700 or USD $9 | 10,000 | 1 | 100 |
-| `pro` | ETB 1,500 or USD $19 | No limit | 1 | 200 |
-| `enterprise` | Custom in ETB or USD | By agreement | By agreement | By agreement |
-| `normal` (closed) | ETB 100 or USD $1 | 50 | 1 | 20 |
+| Tier | Monthly price | Products and services | Published websites |
+|------|---------------|----------|-----------|
+| `freemium` | Free | 50 | 1 |
+| `premium` | ETB 700 or USD $9 | 10,000 | 1 |
+| `pro` | ETB 1,500 or USD $19 | 20,000 | 1 |
+| `enterprise` (stored as `pro` + `enterprise_until`) | Custom in ETB or USD | No limit | 1 |
+| `normal` (closed) | ETB 100 or USD $1 | 50 | 1 |
 
 **Free publishes one website (owner, 2026-12-22 and 23; `backend/lib/freeSite.ts`).** Basic sections only, one
 published website, 50 products and services (drafts count), and one Free business per account. Publishing sets
@@ -52,7 +52,7 @@ Checked with one real account per level in `backend/test/db/planLevels.db.test.j
 |---------|------|---------|-----|------------|
 | Section types | Basic | + Premium types | All | `getRequiredBusinessTier()` at publish |
 | Published websites per business | 1 | 1 | 1 | `publishRefusal()` |
-| Products and services together, drafts included | 50 | 10,000 | No limit | `itemAllowance()` |
+| Products and services together, drafts included | 50 | 10,000 | 20,000 (Enterprise: no limit) | `itemAllowance()` |
 | Online booking: appointments and gift cards | Prepare only | Yes | Yes | `takesOnlineBookings()` |
 | Online booking: rooms, tours, rentals, classes | Prepare only | Prepare only | Yes | `takesBookingsFor()` |
 | Bulk import | No | Yes | Yes | `checkTierLimit('bulk_import')` |
@@ -63,7 +63,6 @@ Checked with one real account per level in `backend/test/db/planLevels.db.test.j
 | Inviting partners who sell for a commission | No | No | Yes | `partner_sales` |
 | Analytics | Main numbers, latest orders | + charts and saves | + download | `GET /api/orders/sales-summary` (`full`, `report`), `GET /api/saves/my-products` |
 | Live GPS location | No | No | Yes | `checkTierLimit('live_location_tracking')` |
-| AI requests per person each month | 20 | 100 | 200 | `lib/aiUsage.ts`; the hourly limits stay on top |
 
 - **A limit stops new additions only.** Websites, items, coupons, staff, deposits and partners a business already has stay
   and keep working. A live website over the limit can still be edited.
@@ -71,8 +70,8 @@ Checked with one real account per level in `backend/test/db/planLevels.db.test.j
   cards and services typed on a website section do not count.
 - **Notice period:** tools that were free of a plan before 2026-12-23 stay open for businesses that existed then, for 30
   days or until their paid time ends if that is later (`businesses.earlier_features_until`, `EARLIER_FEATURE_TIERS`).
-- **AI:** counted per person and calendar month (Addis Ababa) by the best level of their businesses. A request the AI
-  service could not answer is given back. Over the number: `429 AI_MONTHLY_LIMIT`. Demo accounts have only the hourly limit.
+- **AI is part of the app on every level (owner, 2026-12-23).** No plan counts it. Everyone has the same hourly limits, 30
+  texts and 50 chat messages (`lib/aiHourlyLimit.ts`), which protect the AI provider's quota: `429 AI_RATE_LIMITED`.
 - **Screens ask the server** (`GET /api/subscriptions/features`, `lib/usePlanFeatures.ts`), so they keep no copy of the
   levels. When the answer cannot be loaded nothing is locked on screen; the server still checks.
 - **Moving from Pro to Premium:** visitors no longer see the Pro sections; the owner does, and they return on upgrade
@@ -85,14 +84,18 @@ Checked with one real account per level in `backend/test/db/planLevels.db.test.j
   website's business, or the seller's only business (`itemCount()`).
 - **A Free business is public only while it has a published website**, so unpublishing one never leaves two live.
 - **A closed Normal plan** keeps appointment booking until its paid time ends.
-- **Enterprise** has no stored level yet: a price and terms are agreed with the seller, and external API data is coming soon.
+- **Enterprise** is Pro without the limit on products and services. The price is agreed with the customer and paid outside the
+  app; then an admin sets the last day in Admin → Enterprise (`PUT /api/admin/enterprise/:id`, `lib/enterprise.ts`), with a
+  note for the audit log. It is stored as `tier = 'pro'` with `business_subscriptions.enterprise_until` (migrate132), so all
+  Pro rules apply. After the last day the plan ends as Pro does. Ending it early keeps Pro until that day. It is refused for
+  a running card subscription (the owner cancels it first) and for a day before the time already paid.
 
 **Normal is no longer sold (owner, 2026-12-22):** Free includes the same. `/quote`, `/checkout` and `/create` answer
 `400 plan_closed`. Paid time runs to its end and the website then moves to Free. A Normal payment started before the
 change is still applied when it is confirmed. In `getRequiredBusinessTier()`, `'normal'` means "fits Free".
 
-**External API data sources are Enterprise only and coming soon (owner, 2026-12-22).** No stored tier means
-"Enterprise" yet, so `FEATURE_MIN_TIER.external_data_sources` is empty: only an admin can add or change a source.
+**External API data sources are Enterprise only and coming soon (owner, 2026-12-22).** They are not built for
+visitors yet, so `FEATURE_MIN_TIER.external_data_sources` is empty also with an agreement: only an admin can add or change a source.
 Owners can still list, refresh, turn off and delete sources they saved before.
 
 **Coming soon, not included yet.** Outbound webhooks, business API keys,
@@ -179,7 +182,8 @@ Public. Returns all available plan definitions.
     "label": "Enterprise",
     "prices": { "ETB": null, "USD": null },
     "pricingCurrencies": ["ETB", "USD"],
-    "contactRequired": true
+    "contactRequired": true,
+    "features": ["Everything in Pro", "No limit on products and services", "..."]
   }
 }
 ```
@@ -198,8 +202,7 @@ Auth required. Returns caller's current subscription or `{ tier: "freemium" }` d
   "current_period_end": "2026-09-15T00:00:00Z",
   "cancel_at_period_end": false,
   "item_count": 142,
-  "ai_used": 12,
-  "ai_limit": 100,
+  "enterprise_until": null,
   "businessId": "uuid"
 }
 ```

@@ -1,13 +1,11 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
-import type { Options } from 'express-rate-limit';
 import logger from '../lib/logger';
 import { requireAuth } from '../middleware/auth';
 import { complete, chat, chatStream, isConfigured } from '../lib/ai';
 import { isEnabled } from '../lib/featureFlags';
-import { SharedRateLimitStore } from '../lib/rateLimitStore';
+import { takeAiHour } from '../lib/aiHourlyLimit';
 import type { ChatMessage } from '../lib/ai';
-import { returnAiUse, takeAiUse } from '../lib/aiUsage';
 import { buildAiGuideSystemPrompt, AI_WORKSPACE_RULES, type AiGuideContext } from '../lib/aiGuidePrompt';
 import { buildWorkspaceContext, type WorkspaceContext } from '../lib/aiWorkspaceContext';
 import { splitFollowUps, citedSources, createFollowUpStreamFilter } from '../lib/aiChatFormat';
@@ -16,33 +14,14 @@ import { captureServerError } from '../lib/sentry';
 const router = Router();
 
 // ── Per-user AI rate limiting ─────────────────────────────────────────────────
-// Prevents a single authenticated user from exhausting the AI provider quota.
-// Window: 1 hour. Max calls: 30 (description) + 50 (chat) per user per window.
-// Counts are shared through Redis when it is available; without Redis, or when
-// Redis fails, they are kept in this process's memory, so the limit never
-// switches off (audit NB-040).
-const AI_GENERATE_LIMIT = parseInt(process.env.AI_GENERATE_LIMIT_PER_HOUR ?? '30', 10);
-const AI_CHAT_LIMIT     = parseInt(process.env.AI_CHAT_LIMIT_PER_HOUR     ?? '50', 10);
-const AI_RATE_WINDOW_MS = 60 * 60 * 1000; // 1 hour
-
-function aiRateStore(action: 'generate' | 'chat'): SharedRateLimitStore {
-  const store = new SharedRateLimitStore(`ai_rate:${action}:`);
-  store.init({ windowMs: AI_RATE_WINDOW_MS } as Options);
-  return store;
-}
-
-const aiRateStores = { generate: aiRateStore('generate'), chat: aiRateStore('chat') };
-
+// The hourly limits are in lib/aiHourlyLimit.ts, the same for every plan.
 async function checkAiRateLimit(
   userId: string,
   action: 'generate' | 'chat',
   res: Response,
 ): Promise<boolean> {
-  const limit = action === 'generate' ? AI_GENERATE_LIMIT : AI_CHAT_LIMIT;
-  const { totalHits, resetTime } = await aiRateStores[action].increment(userId);
-  if (totalHits > limit) {
-    const resetAt = resetTime?.getTime() ?? Date.now() + AI_RATE_WINDOW_MS;
-    const retryAfter = Math.max(1, Math.ceil((resetAt - Date.now()) / 1000));
+  const { ok, limit, retryAfter } = await takeAiHour(userId, action);
+  if (!ok) {
     res.setHeader('Retry-After', String(retryAfter));
     res.status(429).json({
       error: `AI ${action} rate limit exceeded. Maximum ${limit} requests per hour.`,
@@ -52,17 +31,6 @@ async function checkAiRateLimit(
     return false;
   }
   return true;
-}
-
-/** The monthly number of the person's level. Taken last, when the request is ready to send. */
-async function takeMonthlyUse(req: Request, res: Response): Promise<boolean> {
-  const use = await takeAiUse(req.user!);
-  if (use.ok) return true;
-  res.status(429).json({
-    error: `You have used your ${use.limit} AI requests for this month.${use.higher ? ' A higher plan includes more.' : ''} They start again on the 1st.`,
-    code: 'AI_MONTHLY_LIMIT', limit: use.limit,
-  });
-  return false;
 }
 
 router.get('/status', (_req: Request, res: Response) => {
@@ -102,12 +70,11 @@ router.post('/generate-description', requireAuth, async (req: Request, res: Resp
   const title = cleanField(body.title);
   if (!title) { res.status(400).json({ error: 'Add a title first.' }); return; }
   const type = body.type === 'service' ? 'service' : 'product';
-  if (!(await checkAiRateLimit(req.user!.id, 'generate', res)) || !(await takeMonthlyUse(req, res))) return;
+  if (!(await checkAiRateLimit(req.user!.id, 'generate', res))) return;
   try {
     const text = await complete(buildDescriptionPrompt(title, cleanField(body.category), type), { maxTokens: 200, temperature: 0.7 });
     res.json({ description: text.trim() });
   } catch (err) {
-    await returnAiUse(req.user!);
     logger.error({ err: (err as Error).message }, 'AI description error');
     captureServerError(err, res, { feature: 'ai', action: 'description', provider: process.env.AI_PROVIDER ?? 'openai' });
     res.status(502).json({ error: 'AI could not write a description. Please try again.' });
@@ -167,7 +134,6 @@ async function prepareChat(req: Request, res: Response): Promise<PreparedChat | 
     res.status(400).json({ error: 'The final conversation message must be from the user.' }); return null;
   }
 
-  if (!(await takeMonthlyUse(req, res))) return null;
 
   const page = typeof context?.page === 'string' && context.page.length <= 80
     && /^[a-z0-9/_\[\]-]+$/i.test(context.page) ? context.page : undefined;
@@ -225,7 +191,6 @@ router.post('/chat', requireAuth, async (req: Request, res: Response) => {
     // `reply` is the frontend contract; `text` is retained for older clients.
     res.json({ reply, text: reply, suggestions, sources: citedSources(reply, workspace) });
   } catch (err) {
-    await returnAiUse(req.user!);
     logger.error({ err: (err as Error).message, provider: process.env.AI_PROVIDER ?? 'openai' }, 'AI chat error');
     captureServerError(err, res, { feature: 'ai', action: 'chat', provider: process.env.AI_PROVIDER ?? 'openai' });
     // 502: the upstream AI provider failed, not this server.
@@ -272,7 +237,6 @@ router.post('/chat/stream', requireAuth, async (req: Request, res: Response) => 
     send('done', { reply, suggestions, sources: citedSources(reply, workspace) });
   } catch (err) {
     if (upstream.signal.aborted) { res.end(); return; } // stopped by the person: it still used the AI
-    await returnAiUse(req.user!);
     logger.error({ err: (err as Error).message, provider: process.env.AI_PROVIDER ?? 'openai' }, 'AI chat stream error');
     captureServerError(err, res, { feature: 'ai', action: 'chat_stream', provider: process.env.AI_PROVIDER ?? 'openai' });
     send('error', { error: 'The AI guide could not answer right now. Please try again shortly.', code: 'AI_PROVIDER_ERROR' });

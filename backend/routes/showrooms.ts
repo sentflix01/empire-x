@@ -21,7 +21,7 @@ import { checkShowroomInput, checkSpotlight, slugBase } from '../lib/showroomInp
 import { isEnabled } from '../lib/featureFlags';
 import { planLocked } from '../lib/planLock';
 import { itemAllowance, unassignedProductsOf } from '../lib/freeSite';
-import { returnAiUse, takeAiUse } from '../lib/aiUsage';
+import { takeAiHour } from '../lib/aiHourlyLimit';
 import { refuseWithoutFeature } from '../middleware/tierLimit';
 import { deleteVersion, getVersion, listVersions, updateShowroomKeepingHistory } from '../lib/showroomHistory';
 
@@ -167,7 +167,7 @@ router.get('/:id/doctor', requireAuth, async (req: Request, res: Response) => {
     if (req.query.narrate === '1') {
       try {
         const { chat, isConfigured } = await import('../lib/ai');
-        if (isConfigured() && (await takeAiUse(req.user!)).ok) {
+        if (isConfigured() && (await takeAiHour(req.user!.id, 'generate')).ok) {
           const { findings, score, grades, sector } = result.report;
           const system = 'You are a Showroom Growth Advisor for a social-commerce platform. ' +
             'You receive a deterministic audit (score, grades, findings) for a tenant showroom and write a concise, encouraging, actionable report. ' +
@@ -180,7 +180,7 @@ router.get('/:id/doctor', requireAuth, async (req: Request, res: Response) => {
           const narrative = await chat(
             [{ role: 'system', content: system }, { role: 'user', content: user }],
             { maxTokens: 600 },
-          ).catch(async () => { await returnAiUse(req.user!); return null; });
+          ).catch(() => null);
           if (narrative) (result.report as unknown as Record<string, unknown>).narrative = narrative;
         }
       } catch { /* narrative is best-effort — findings are the source of truth */ }

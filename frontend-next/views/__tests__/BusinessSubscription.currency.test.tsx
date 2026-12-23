@@ -56,7 +56,7 @@ const plans = {
     label: 'Enterprise',
     prices: { ETB: null, USD: null },
     pricingCurrencies: ['ETB', 'USD'],
-    features: [],
+    features: ['No limit on products and services'],
     comingSoon: ['External API data sources'],
     contactRequired: true,
   },
@@ -198,5 +198,26 @@ describe('business subscription billing currency', () => {
     render(<BusinessSubscriptionPage />);
     const card = (await screen.findByText('Enterprise', { selector: 'p' })).closest<HTMLDivElement>('.bg-card');
     expect(within(card!).getByRole('list', { name: 'Coming soon, not included yet' })).toHaveTextContent('External API data sources');
+  });
+
+  // DECISIONS 2026-12-23: Pro has 20,000 products and services, only Enterprise has no limit.
+  it('shows the Pro limit, and no limit only with an Enterprise agreement', async () => {
+    const answer = (extra: object) => api.get.mockImplementation((url: string) => Promise.resolve({
+      data: url === '/api/businesses' ? [{ id: 'business-1', business_name: 'Example business' }]
+        : url === '/api/subscriptions/plans' ? plans
+          : { tier: 'pro', currency: 'ETB', status: 'active', billing_provider: 'chapa', current_period_end: '2027-12-31T20:59:59Z', cancel_at_period_end: false, item_count: 120, businessId: 'business-1', ...extra },
+    }));
+    route.searchParams = new URLSearchParams({ businessId: 'business-1', requiredTier: 'enterprise', reason: 'products' });
+    answer({});
+    const { unmount } = render(<BusinessSubscriptionPage />);
+    expect(await screen.findByText('120 / 20,000')).toBeInTheDocument();
+    expect(screen.getByText(/Pro includes up to 20,000 products and services\. Remove some, or contact us/)).toBeInTheDocument();
+    expect(screen.queryByText(/AI requests/)).not.toBeInTheDocument();
+    unmount();
+    answer({ enterprise_until: '2027-12-31T20:59:59Z' });
+    render(<BusinessSubscriptionPage />);
+    expect(await screen.findAllByText('Enterprise', { selector: 'p' })).toHaveLength(2);
+    expect(screen.queryByText('120 / 20,000')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Choose plan|Renew/ })).not.toBeInTheDocument();
   });
 });

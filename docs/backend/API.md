@@ -1171,6 +1171,12 @@ Admin only. Websites newest first, searched by title, address or owner email: `{
 category, status, created_at, view_count, removed_at, removal_reason, status_before_removal, owner_id, owner_email,
 owner_name, open_reports }], next_cursor }`.
 
+### GET /api/admin/enterprise?q= · PUT /api/admin/enterprise/:id `{ "last_day": "2027-12-31", "note" }` · DELETE /api/admin/enterprise/:id
+
+Admin only. Enterprise agreements: the running ones, or any business when searching by name or owner email. `PUT` starts or
+changes one (`422 NOTE_REQUIRED`, `422 INVALID_DATE`, `409 CARD_SUBSCRIPTION`, `409 PAID_LONGER`); `DELETE` ends it and the
+business keeps Pro until the agreed day. Audit-logged as `enterprise.set` and `enterprise.end`. See `SUBSCRIPTIONS.md`.
+
 ### POST /api/admin/showrooms/:id/takedown `{ "reason", "report_id"? }` · POST /api/admin/showrooms/:id/restore `{ "reason" }`
 Admin only. Takedown hides the site everywhere and keeps it (`422 REASON_REQUIRED` without a reason; `404` unknown
 site; `400 SELF_ACTION` on your own site). It writes a `moderation_decisions` row (the owner can appeal), closes the

@@ -34,6 +34,7 @@ import {
   KanbanSquare, Loader2, Map, Package, RefreshCw, Search, Server,
   ShieldAlert, ShoppingBag, Sparkles, Terminal, Trash2, TrendingUp,
   Users, X, XCircle, Zap,
+  Building2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -47,6 +48,7 @@ import ErrorBoundary from '@/components/ErrorBoundary';
 import BusinessDeletionsPanel from '@/components/admin/BusinessDeletionsPanel';
 import ReportsQueue from '@/components/admin/ReportsQueue';
 import AppealsQueue from '@/components/admin/AppealsQueue';
+import EnterprisePanel from '@/components/admin/EnterprisePanel';
 import WebsitesPanel from '@/components/admin/WebsitesPanel';
 import { fetchReports, removeAsAdmin, type ModerationReport } from '@/lib/api/moderation';
 
@@ -56,6 +58,7 @@ const TABS = [
   { key: 'users',      label: 'Users',         icon: Users,        color: 'text-primary'    },
   { key: 'content',    label: 'Content',       icon: FileText,     color: 'text-brand-secondary'  },
   { key: 'websites',   label: 'Websites',      icon: Globe,        color: 'text-primary'   },
+  { key: 'enterprise', label: 'Enterprise',    icon: Building2,    color: 'text-brand-secondary' },
   { key: 'orders',     label: 'Orders',        icon: Package,      color: 'text-success' },
   { key: 'reports',    label: 'Reports',       icon: AlertTriangle,color: 'text-destructive'     },
   { key: 'appeals',    label: 'Appeals',       icon: Scale,        color: 'text-primary'     },
@@ -889,6 +892,7 @@ function Admin() {
 
         {/* ══ Reports ══════════════════════════════════════════════════════ */}
         {tab === 'websites' && <WebsitesPanel />}
+        {tab === 'enterprise' && <EnterprisePanel />}
         {tab === 'reports' && <ReportsQueue reports={reports} onResolved={reloadReports} />}
 
         {/* ══ Appeals ══════════════════════════════════════════════════════ */}

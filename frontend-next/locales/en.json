@@ -2673,6 +2673,7 @@
       "card_subscription": "This business has a card subscription waiting for payment. Update your card or cancel it first."
     },
     "premiumItems": "Premium includes up to 10,000 products and services. Remove some, or choose Pro.",
+    "proItems": "Pro includes up to 20,000 products and services. Remove some, or contact us about Enterprise.",
     "toolTitle": "This tool comes with the {{plan}} plan",
     "toolNeeds": {
       "coupons": "New coupon codes come with the Premium plan. Codes you already have keep working.",
@@ -2713,7 +2714,6 @@
     "cancelsSoon": "Cancels soon",
     "paymentFailed": "Payment failed",
     "items": "Products and services",
-    "aiThisMonth": "AI requests this month",
     "cancel": "Cancel subscription",
     "cancelConfirmTitle": "Cancel subscription?",
     "cancelConfirmText": "Your site stays public through the paid period. After that, a small website moves to Free. A bigger one is hidden after 24 hours and deleted after 10 days.",
@@ -2732,7 +2732,7 @@
     "planClosed": "The {{plan}} plan is no longer sold, because Free now includes the same. When your paid time ends, your website moves to Free and stays online.",
     "notConfigured": "Checkout is not configured for {{currency}} on this plan yet.",
     "enterprise": "Enterprise",
-    "enterpriseText": "Custom pricing in ETB or USD, with tailored plan and service terms.",
+    "enterpriseText": "For large businesses. We agree the price and terms with you.",
     "comingSoon": "Coming soon, not included yet",
     "contact": "Contact Nodbusiness"
   },

@@ -42,7 +42,6 @@ import { requireAuth } from '../middleware/auth';
 import { featuresOf, invalidateSubCache } from '../middleware/tierLimit';
 import { getBusinessSubscriptionAccess, takesBookingsFor, takesOnlineBookings } from '../lib/businessSubscriptionPolicy';
 import { itemCount } from '../lib/freeSite';
-import { aiUseThisMonth } from '../lib/aiUsage';
 import {
   FIRST_SELLER_ETB,
   FIRST_SELLER_UNTIL,
@@ -146,7 +145,8 @@ router.get('/my', requireAuth, async (req: Request, res: Response) => {
 
     const { rows } = await pool.query(
       `SELECT tier, status, currency, billing_provider, current_period_start, current_period_end,
-              cancel_at_period_end, free_site_since
+              cancel_at_period_end, free_site_since,
+              CASE WHEN tier = 'pro' AND enterprise_until > NOW() THEN enterprise_until END AS enterprise_until
        FROM business_subscriptions
        WHERE business_id = $1`,
       [businessId],
@@ -157,14 +157,12 @@ router.get('/my', requireAuth, async (req: Request, res: Response) => {
       return;
     }
 
-    const [firstSeller, items, ai] = await Promise.all([hasFirstSellerPrice(businessId), itemCount(businessId), aiUseThisMonth(req.user!)]);
+    const [firstSeller, items] = await Promise.all([hasFirstSellerPrice(businessId), itemCount(businessId)]);
     res.json({
       ...rows[0],
       businessId,
-      // Products and bookable services, and the person's AI requests this month.
+      // Products and bookable services together.
       item_count: items,
-      ai_used: ai.used,
-      ai_limit: ai.limit,
       // The earlier monthly ETB prices, while this business keeps them.
       first_seller_prices: firstSeller
         ? { premium: FIRST_SELLER_ETB.premium, pro: FIRST_SELLER_ETB.pro, until: FIRST_SELLER_UNTIL }

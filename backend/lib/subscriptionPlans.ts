@@ -52,8 +52,8 @@ export const FEATURE_MIN_TIER: Record<TierFeature, Tier[]> = {
   partner_sales:            ['pro'],
   builder_premium:          ['premium', 'pro'],
   builder_pro:              ['pro'],
-  // Enterprise (custom) only, owner decision 22 Dec 2026. No stored tier says
-  // "Enterprise" yet, so for now nobody but an admin can add a source.
+  // Enterprise (custom) only, owner decision 22 Dec 2026. Visitors do not see
+  // the data yet, so for now nobody but an admin can add a source.
   external_data_sources:    [],
 };
 
@@ -89,17 +89,29 @@ export interface TierLimits {
   maxShowrooms: number;
   /** Products and bookable services together (lib/freeSite.ts itemCount). */
   maxItems: number;
-  /** AI requests per person per calendar month (lib/aiUsage.ts). */
-  aiPerMonth: number;
 }
 
 /** The type of a section decides its level (builderSectionRequirements.js), not how many there are. */
 export const TIER_LIMITS: Record<Tier, TierLimits> = {
-  freemium: { maxShowrooms: 1, maxItems: 50,       aiPerMonth: 20 },
-  normal:   { maxShowrooms: 1, maxItems: 50,       aiPerMonth: 20 },
-  premium:  { maxShowrooms: 1, maxItems: 10_000,   aiPerMonth: 100 },
-  pro:      { maxShowrooms: 1, maxItems: Infinity, aiPerMonth: 200 },
+  freemium: { maxShowrooms: 1, maxItems: 50 },
+  normal:   { maxShowrooms: 1, maxItems: 50 },
+  premium:  { maxShowrooms: 1, maxItems: 10_000 },
+  pro:      { maxShowrooms: 1, maxItems: 20_000 },
 };
+
+/**
+ * How many products and services a business may have. Enterprise is a Pro plan
+ * with an agreement set by an admin (business_subscriptions.enterprise_until, lib/enterprise.ts).
+ */
+export function maxItemsFor(tier: Tier, enterprise: boolean): number {
+  return tier === 'pro' && enterprise ? Infinity : (TIER_LIMITS[tier] ?? TIER_LIMITS.freemium).maxItems;
+}
+
+/** The next level with more room for products and services. */
+export function nextForItems(tier: Tier): { key: 'premium' | 'pro' | 'enterprise'; advice: string } {
+  if (tier === 'pro') return { key: 'enterprise', advice: 'Remove some, or contact us about Enterprise' };
+  return tier === 'premium' ? { key: 'pro', advice: 'Remove some, or choose Pro' } : { key: 'premium', advice: 'Remove some, or choose Premium' };
+}
 
 /** What Free includes, for the plan page. */
 export const FREE_FEATURES = [
@@ -108,7 +120,6 @@ export const FREE_FEATURES = [
   'Up to 50 products and services',
   'Orders, messages, reviews and the business feed',
   'Main analytics numbers',
-  '20 AI requests per month',
 ];
 
 // ── Stripe plan definitions ───────────────────────────────────────────────────
@@ -261,7 +272,6 @@ export const PLANS = {
       'Bulk product import and discount coupons',
       'Analytics with charts and saves',
       'Choose what your feed card highlights',
-      '100 AI requests per month',
     ],
   },
   pro_monthly: {
@@ -277,11 +287,10 @@ export const PLANS = {
       'Everything in Premium',
       'Online booking for rooms, tours, rentals and classes',
       'Parcel tracking and live location sections',
-      'No limit on products and services',
+      'Up to 20,000 products and services',
       'Booking by staff member and booking deposits',
       'Partner sales with commission',
       'Downloadable analytics report',
-      '200 AI requests per month',
     ],
     comingSoon: [...COMING_SOON_FEATURES],
   },
@@ -293,7 +302,7 @@ export const ENTERPRISE_PLAN = {
   prices: { ETB: null, USD: null },
   pricingCurrencies: BILLING_CURRENCIES,
   contactRequired: true,
-  features: ['Custom pricing in ETB or USD', 'Custom plan and service terms'],
+  features: ['Everything in Pro', 'No limit on products and services', 'Custom pricing in ETB or USD', 'Custom plan and service terms'],
   comingSoon: [EXTERNAL_DATA_COMING_SOON],
 };
 

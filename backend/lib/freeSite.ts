@@ -5,7 +5,7 @@
  */
 import type { Response } from 'express';
 import pool from '../db/pool';
-import { TIER_LIMITS, type Tier } from './subscriptionPlans';
+import { TIER_LIMITS, maxItemsFor, nextForItems, type Tier } from './subscriptionPlans';
 
 const { getRequiredBusinessTier } = require('./builderSectionRequirements') as {
   getRequiredBusinessTier: (sections: unknown, kept?: string[] | null) => string | null;
@@ -138,17 +138,18 @@ export async function moveLapsedToFree(businessId: string, now: Date, lastChance
 
 /**
  * How many more products and services a business may add on its level, or null when there
- * is no limit: Pro, or a business that is not online yet (they are
+ * is no limit: Enterprise, or a business that is not online yet (they are
  * counted when it publishes).
  */
 export async function itemAllowance(businessId: string): Promise<{ tier: Tier; limit: number; room: number } | null> {
-  const { rows: [sub] } = await pool.query<{ tier: Tier }>(
-    `SELECT tier FROM business_subscriptions
+  const { rows: [sub] } = await pool.query<{ tier: Tier; enterprise: boolean }>(
+    `SELECT tier, COALESCE(enterprise_until > NOW(), FALSE) AS enterprise FROM business_subscriptions
       WHERE business_id = $1 AND CASE WHEN tier = 'freemium'
               THEN free_site_since IS NOT NULL AND EXISTS (SELECT 1 FROM showrooms s WHERE s.business_id = $1 AND s.status = 'published')
               ELSE current_period_end > NOW() END`, [businessId]);
-  const limit = sub ? TIER_LIMITS[sub.tier]?.maxItems : undefined;
-  if (!sub || limit === undefined || limit === Infinity) return null;
+  if (!sub || !TIER_LIMITS[sub.tier]) return null;
+  const limit = maxItemsFor(sub.tier, sub.enterprise);
+  if (limit === Infinity) return null;
   return { tier: sub.tier, limit, room: Math.max(0, limit - await itemCount(businessId)) };
 }
 
@@ -158,10 +159,10 @@ const LEVEL_NAMES: Record<Tier, string> = { freemium: 'Free level', normal: 'Nor
 export async function refuseOverItemLimit(res: Response, businessId: string | null, adding: number): Promise<boolean> {
   const allowance = businessId ? await itemAllowance(businessId) : null;
   if (!allowance || adding <= allowance.room) return false;
-  const requiredTier = allowance.tier === 'premium' ? 'pro' : 'premium';
+  const next = nextForItems(allowance.tier);
   res.status(403).json({
-    error: 'product_limit', limit: allowance.limit, requiredTier, businessId,
-    message: `The ${LEVEL_NAMES[allowance.tier]} includes up to ${allowance.limit.toLocaleString('en-US')} products and services. Remove some, or choose ${requiredTier === 'pro' ? 'Pro' : 'Premium'} to add more.`,
+    error: 'product_limit', limit: allowance.limit, requiredTier: next.key, businessId,
+    message: `The ${LEVEL_NAMES[allowance.tier]} includes up to ${allowance.limit.toLocaleString('en-US')} products and services. ${next.advice} to add more.`,
   });
   return true;
 }

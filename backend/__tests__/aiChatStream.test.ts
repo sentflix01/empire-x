@@ -3,8 +3,6 @@ import request from 'supertest';
 
 // POST /api/ai/chat/stream sends delta events, then one authoritative done event.
 
-// The monthly number has its own tests on Postgres (test/db/planLevels.db.test.js).
-jest.mock('../lib/aiUsage', () => ({ takeAiUse: jest.fn(async () => ({ ok: true, limit: 20, higher: true })), returnAiUse: jest.fn(async () => undefined) }));
 jest.mock('../middleware/auth', () => ({
   requireAuth: (req: express.Request, _res: express.Response, next: express.NextFunction) => {
     (req as express.Request & { user?: { id: string; role: string; is_demo: boolean } }).user = { id: 'u1', role: 'user', is_demo: false };

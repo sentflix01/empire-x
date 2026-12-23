@@ -9,8 +9,8 @@
  *   staff, deposits, partner sales, feed highlights, the report) stay open for
  *   businesses that exist today for 30 days, or until their paid time ends if
  *   that is later (lib/subscriptionPlans.ts, EARLIER_FEATURE_TIERS).
- * - ai_usage: AI requests per person in the current month. One row per person,
- *   reused each month, so it does not grow.
+ * - business_subscriptions.enterprise_until: until when an Enterprise agreement
+ *   runs (Pro without the limit on products and services), set by an admin.
  *
  * The backfill runs only when the columns are first added, in one transaction,
  * so a second run never gives a newer website the earlier rules. Nullable
@@ -18,7 +18,7 @@
  * change ignores all three. Rollback:
  *   ALTER TABLE showrooms DROP COLUMN kept_sections;
  *   ALTER TABLE businesses DROP COLUMN earlier_features_until;
- *   DROP TABLE ai_usage;
+ *   ALTER TABLE business_subscriptions DROP COLUMN enterprise_until;
  */
 const MOVED_UP = [
   'offer', 'feed_ticker', 'catering', 'event_request', 'school_application', 'vehicles_for_sale', 'properties',
@@ -47,11 +47,7 @@ module.exports = async function migrate132(pool) {
         `UPDATE businesses b SET earlier_features_until = GREATEST(NOW() + INTERVAL '30 days',
            (SELECT bs.current_period_end FROM business_subscriptions bs WHERE bs.business_id = b.id AND bs.tier <> 'freemium'))`);
     }
-    await client.query(`CREATE TABLE IF NOT EXISTS ai_usage (
-      user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-      month   DATE NOT NULL,
-      used    INTEGER NOT NULL DEFAULT 0 CHECK (used >= 0)
-    )`);
+    await client.query('ALTER TABLE business_subscriptions ADD COLUMN IF NOT EXISTS enterprise_until TIMESTAMPTZ');
     await client.query('COMMIT');
   } catch (err) {
     await client.query('ROLLBACK').catch(() => undefined);
@@ -59,5 +55,5 @@ module.exports = async function migrate132(pool) {
   } finally {
     client.release();
   }
-  console.log('✅ migrate132: section levels, features kept by existing businesses, AI use per month');
+  console.log('✅ migrate132: section levels, features kept by existing businesses, Enterprise agreements');
 };

@@ -78,13 +78,13 @@ table must be corrected. Each subscription covers one Business profile.
 
 | Plan | Monthly (ETB) | Monthly (USD, businesses outside Ethiopia only) | Key Limits |
 |------|---------------|---------------|------------|
-| **Free** | Free | Free | One published website with the basic section types, 50 products and bookable services together, 20 AI requests a month, main sales numbers. One Free business per account. An unpublished draft is deleted after 3 days |
-| **Premium** | ETB 700 | $9 | One published website, the Premium section types, 10,000 products and services, 100 AI requests a month, inventory catalog, appointment booking, coupons, choosing the sections shown in the feed, bulk CSV import, charts and saves |
-| **Pro** | ETB 1,500 | $19 | One published website, all section types, no limit on products and services, 200 AI requests a month, everything in Premium, booking of rooms, tours, rentals and classes, staff booking, booking deposits, partner commission sales, downloadable sales report, parcel tracking, live GPS location tracking. Outbound webhooks, business API keys, custom domain and a white-label option are planned ("coming soon") and are **not** included in any plan yet |
-| **Enterprise** | Custom terms | Custom terms | Contact sales. External API data sources are planned for Enterprise ("coming soon") and are **not** included yet |
+| **Free** | Free | Free | One published website with the basic section types, 50 products and bookable services together, main sales numbers. One Free business per account. An unpublished draft is deleted after 3 days |
+| **Premium** | ETB 700 | $9 | One published website, the Premium section types, 10,000 products and services, inventory catalog, appointment booking, coupons, choosing the sections shown in the feed, bulk CSV import, charts and saves |
+| **Pro** | ETB 1,500 | $19 | One published website, all section types, 20,000 products and services, everything in Premium, booking of rooms, tours, rentals and classes, staff booking, booking deposits, partner commission sales, downloadable sales report, parcel tracking, live GPS location tracking. Outbound webhooks, business API keys, custom domain and a white-label option are planned ("coming soon") and are **not** included in any plan yet |
+| **Enterprise** | Custom terms | Custom terms | Contact sales. Everything in Pro with no limit on products and services. External API data sources are planned for Enterprise ("coming soon") and are **not** included yet |
 
-The type of each website section decides the plan; the plan page lists the types of each plan. AI requests are counted per
-person. **Changes of 2026-12-23:** a website that already had a section type that moved to a higher plan keeps it. Tools that
+The type of each website section decides the plan; the plan page lists the types of each plan. The AI
+assistant and AI writing are part of every plan, with the same hourly limits for everyone. **Changes of 2026-12-23:** a website that already had a section type that moved to a higher plan keeps it. Tools that
 moved to a higher plan stay open to businesses that existed on that date for 30 days, or until their paid time ends if that
 is later; coupons, staff, deposits and partners already set up keep working after that. *(A lawyer should review this
 section before the production launch.)*

@@ -13,7 +13,7 @@
  */
 import React, { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { CheckCircle2, Clock, Loader2, Package, Sparkles, AlertTriangle, X } from 'lucide-react';
+import { CheckCircle2, Clock, Loader2, Package, AlertTriangle, X } from 'lucide-react';
 import BrandLogo from '@/components/brand/BrandLogo';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -46,9 +46,8 @@ interface Subscription {
   first_seller_prices?: { premium: number; pro: number; until: string } | null;
   /** Products and bookable services together. */
   item_count?: number;
-  /** The person's AI requests this month. */
-  ai_used?: number;
-  ai_limit?: number;
+  /** Set while an Enterprise agreement runs: Pro without the limit on products and services. */
+  enterprise_until?: string | null;
   businessId: string | null;
 }
 
@@ -88,7 +87,7 @@ interface Plans {
 }
 
 /** Products and services per level (backend TIER_LIMITS.maxItems). */
-const MAX_ITEMS: Record<string, number> = { freemium: 50, normal: 50, premium: 10_000, pro: Infinity };
+const MAX_ITEMS: Record<string, number> = { freemium: 50, normal: 50, premium: 10_000, pro: 20_000 };
 
 const PAID_PLAN_KEYS = ['normal_monthly', 'premium_monthly', 'pro_monthly'] as const;
 const REQUIRED_PLAN_KEYS = {
@@ -262,6 +261,7 @@ function BusinessSubscription() {
   );
 
   const tier = sub?.tier ?? 'freemium';
+  const enterprise = Boolean(sub?.enterprise_until);
   /** The monthly price this business pays, which can be its earlier ETB price. */
   const keptPrice = (planTier: Subscription['tier']) =>
     selectedCurrency === 'ETB' && (planTier === 'premium' || planTier === 'pro') ? sub?.first_seller_prices?.[planTier] : undefined;
@@ -287,6 +287,10 @@ function BusinessSubscription() {
             </div>
           )}
         </div>
+      )}
+
+      {requestedTier === 'enterprise' && !enterprise && (
+        <div role="status" className="rounded-xl border border-primary/50 bg-primary/10 p-4 text-sm font-semibold">{t('billing.proItems')}</div>
       )}
 
       {businesses.length > 1 && (
@@ -324,7 +328,7 @@ function BusinessSubscription() {
           <div>
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t('billing.currentPlan')}</p>
             <p className="text-xl font-bold mt-0.5 capitalize">
-              {tier === 'freemium' ? (sub?.free_site_since ? t('billing.tier.freemium') : t('billing.noPlan')) : t(`billing.tier.${tier}`)}
+              {tier === 'freemium' ? (sub?.free_site_since ? t('billing.tier.freemium') : t('billing.noPlan')) : enterprise ? t('billing.enterprise') : t(`billing.tier.${tier}`)}
             </p>
             {tier !== 'freemium' && sub?.current_period_end && (
               <p className="text-sm text-muted-foreground mt-1">
@@ -350,12 +354,9 @@ function BusinessSubscription() {
           <UsageBar
             label={t('billing.items')}
             used={sub?.item_count ?? 0}
-            max={MAX_ITEMS[tier] ?? MAX_ITEMS.freemium}
+            max={enterprise ? Infinity : MAX_ITEMS[tier] ?? MAX_ITEMS.freemium}
             icon={Package}
           />
-          {sub?.ai_limit !== undefined && (
-            <UsageBar label={t('billing.aiThisMonth')} used={sub.ai_used ?? 0} max={sub.ai_limit} icon={Sparkles} />
-          )}
         </div>
 
         {/* Prepaid ETB plans and free periods never charge again, so there is nothing to cancel. */}
@@ -448,7 +449,7 @@ function BusinessSubscription() {
         {PAID_PLAN_KEYS.map((planKey, index) => {
           const plan = plans?.[planKey];
           if (!plan) return null;
-          const selected = tier === plan.tier;
+          const selected = tier === plan.tier && !enterprise;
           if (plan.closed && !selected) return null;
           const currencyAvailable = plan.currencyAvailability[selectedCurrency];
           const kept = keptPrice(plan.tier);
@@ -457,7 +458,7 @@ function BusinessSubscription() {
           const yearly = plan.yearlyPrices && monthly * (plan.yearlyPrices[selectedCurrency] / plan.prices[selectedCurrency]);
           const prepaid = selectedCurrency === 'ETB' && plan.providers?.ETB === 'chapa';
           // A prepaid plan is renewed by paying for it again; a free period is turned into a paid one the same way.
-          const canPay = !plan.closed && (!selected || (prepaid && (sub?.billing_provider === 'chapa' || sub?.status === 'trialing')));
+          const canPay = !plan.closed && !enterprise && (!selected || (prepaid && (sub?.billing_provider === 'chapa' || sub?.status === 'trialing')));
           const accent = index === 0 ? 'border-border/50' : index === 1 ? 'border-primary/50' : 'border-brand-secondary/50';
           return (
             <div key={planKey} className={`bg-card border rounded-2xl p-5 ${selected ? `ring-1 ring-primary/20 ${accent}` : requiredTier === plan.tier ? `ring-1 ring-primary/40 ${accent}` : 'border-border/50'}`}>
@@ -511,8 +512,11 @@ function BusinessSubscription() {
           );
         })}
         <div className="bg-card border border-brand-secondary/40 rounded-2xl p-5">
-          <div className="flex items-center gap-2"><BrandLogo className="w-4 h-4 text-brand-secondary" /><p className="font-semibold">{t('billing.enterprise')}</p></div>
+          <div className="flex items-center gap-2"><BrandLogo className="w-4 h-4 text-brand-secondary" /><p className="font-semibold">{t('billing.enterprise')}</p>{enterprise && <Badge>{t('billing.currentPlan')}</Badge>}</div>
           <p className="text-sm text-muted-foreground mt-1">{t('billing.enterpriseText')}</p>
+          <ul className="mt-3 space-y-1.5 text-sm text-muted-foreground">
+            {plans?.enterprise?.features.map(feature => <li key={feature} className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0" />{feature}</li>)}
+          </ul>
           {(plans?.enterprise?.comingSoon?.length ?? 0) > 0 && (
             <div className="mt-3 border-t border-border/50 pt-3">
               <p className="text-xs font-semibold text-muted-foreground">{t('billing.comingSoon')}</p>

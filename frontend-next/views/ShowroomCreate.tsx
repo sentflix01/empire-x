@@ -1169,7 +1169,7 @@ function ShowroomCreate({
       router.push(`/showrooms/${showroom.id}`);
     } catch (error) {
       // The API client rejects with the response body itself (see api/client.ts).
-      type PublishError = { error?: string; message?: string; businessId?: string; draftId?: string; requiredTier?: 'premium' | 'pro'; reason?: string; topics?: ChecklistTopic[]; photos?: string[] };
+      type PublishError = { error?: string; message?: string; businessId?: string; draftId?: string; requiredTier?: 'premium' | 'pro' | 'enterprise'; reason?: string; topics?: ChecklistTopic[]; photos?: string[] };
       const apiError = error as PublishError & { response?: { data?: PublishError } };
       const details: PublishError | undefined = apiError.response?.data ?? apiError;
       if (details?.error === 'sample_photos') {

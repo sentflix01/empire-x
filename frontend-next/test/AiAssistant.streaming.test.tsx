@@ -71,10 +71,10 @@ describe('AI assistant streaming', () => {
     expect(post).toHaveBeenCalledWith('/api/ai/chat', expect.objectContaining({ messages: [{ role: 'user', content: 'Hello' }] }));
   });
 
-  it('says why when the number of AI requests is used up', async () => {
-    const error = 'You have used your 20 AI requests for this month. They start again on the 1st.';
+  it('says why when the hourly number of AI requests is used up', async () => {
+    const error = 'AI chat rate limit exceeded. Maximum 50 requests per hour.';
     apiFetch.mockResolvedValue(new Response(JSON.stringify({ error }), { status: 429, headers: { 'Content-Type': 'application/json' } }));
-    post.mockRejectedValue({ error, code: 'AI_MONTHLY_LIMIT', status: 429 });
+    post.mockRejectedValue({ error, code: 'AI_RATE_LIMITED', status: 429 });
     await ask('Hello');
     expect(await screen.findByText(error)).toBeTruthy();
     expect(screen.queryByText(/ai\.apiFallback/)).toBeNull();

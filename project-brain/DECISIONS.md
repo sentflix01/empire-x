@@ -3922,7 +3922,7 @@ items in the open list until confirmed.
 ### 2026-12-23 — Prices and limits for each level
 
 - **Status:** Prices **Accepted** (23 Dec 2026: "implement your recommendation price", after first choosing "Survey sellers
-  first"). Limits: replaced on 23 Dec 2026 by "The type of a section decides the level" (AI 20 / 100 / 200 built, storage removed from the plans).
+  first"). Limits: replaced on 23 Dec 2026 by "The type of a section decides the level" (storage removed from the plans; a monthly AI number was built and removed the same day).
 - **Decision owner:** Project owner
 - **Context:** the owner asked for prices based on the cost of the paid production app, other platforms and the market.
   Research, model and sources: `docs/finance/PRICING_RESEARCH.md` (confidential).
@@ -3977,7 +3977,7 @@ items in the open list until confirmed.
 - **Decision owner:** Project owner
 - **Decision:** every level has one published website per business. The section types on it decide the level, not how many:
   20 basic ones on Free, 25 more on Premium, 6 more on Pro (live dates, seats and tracking cost the most to run). Products
-  and services count together: 50, 10,000, no limit. AI requests a month: 20, 100, 200. Coupons, bulk import and choosing
+  and services count together: 50, 10,000, 20,000 (no limit only on Enterprise). Coupons, bulk import and choosing
   the feed card's sections come with Premium; staff, deposits, partner sales and the downloadable report with Pro. Storage
   and priority support are no longer named in any plan. Table: `docs/backend/SUBSCRIPTIONS.md`.
 - **Chosen here:**
@@ -3985,7 +3985,7 @@ items in the open list until confirmed.
   - Tools that now need a plan stay open to existing businesses for 30 days, or until their paid time ends if later. What
     they already set up (codes, staff, deposits, partners) keeps working after that; only adding more needs the plan.
   - Services are appointment services, rooms and rentals, tours, and classes that have not started. Gift cards are not
-    counted. AI is counted per person, not per business, and a failed answer is given back.
+    counted.
   - Ready-made pages fit the level they are named after: a Starter page publishes on Free and a Premium page on Premium. A
     section above the level is replaced by a similar one, and the card names what a higher plan adds
     (`frontend-next/lib/sampleLevels.ts`).
@@ -3996,10 +3996,34 @@ items in the open list until confirmed.
   browser tab can still show an old plan text; the server decides.
 - **How to reverse:** move the types in `builderSectionRequirements.js` and `builderSections.ts`; change `TIER_LIMITS` and
   `FEATURE_MIN_TIER` in `subscriptionPlans.ts`. Migration 132 only adds; its rollback is in the file header.
-- **Consequences:** `migrate132.js`, `subscriptionPlans.ts`, `tierLimit.ts`, `freeSite.ts`, `aiUsage.ts`, booking, coupon,
+- **Consequences:** `migrate132.js`, `subscriptionPlans.ts`, `tierLimit.ts`, `freeSite.ts`, booking, coupon,
   partner and AI routes, plan page, Studio, analytics, Terms 4.1, seller agreement. Tests: `planLevels.db.test.js`,
   `keptSections.db.test.js`, `businessSubscriptionPolicy.test.ts`, `starterMerge.test.ts`, `planLevels.test.tsx`. A lawyer
   should review the Terms before the production clone launches.
+
+### 2026-12-23 — AI is part of every plan, and only Enterprise has no limit
+
+- **Status:** Accepted (owner, 23 Dec 2026: "remove AI requests per month count parts because its already part of the app",
+  "in pro make Products and services together up to 20,000 and 'no-limit' only for enterprise level", and the Studio section
+  list stays grouped by place on the page with a small Premium or Pro label). The points under "Chosen here" are
+  **Proposed (owner to confirm)**.
+- **Decision owner:** Project owner
+- **Decision:** no plan names or counts AI requests. The hourly limits stay the same for everyone (30 texts, 50 chat
+  messages), because one person could otherwise use up the shared Gemini free quota. Pro has 20,000 products and services
+  together. Enterprise has everything in Pro and no limit on them.
+- **Chosen here:**
+  - An admin puts a business on Enterprise in Admin → Enterprise, after the price is agreed and paid outside the app: the last
+    day and a note are needed, and both go to the audit log.
+  - It is stored as Pro with an end date (`business_subscriptions.enterprise_until`), not as a new level. After the last day
+    the plan ends like Pro; ending it early keeps Pro until that day.
+  - A Pro business that is already over 20,000 keeps everything and its website, and cannot add more.
+  - The website report written by AI (`?narrate=1`) now counts in the same hourly limit; it had none.
+- **Options rejected:** a new stored level "enterprise" (every Pro check in the app would need it, and a missed one would take
+  something away from the biggest customers); online checkout for Enterprise (there is no fixed price).
+- **How to reverse:** set `TIER_LIMITS.pro.maxItems` back in `subscriptionPlans.ts`. The column only adds.
+- **Consequences:** `subscriptionPlans.ts`, `enterprise.ts`, `aiHourlyLimit.ts`, `freeSite.ts`, `businessSubscriptionPolicy.ts`,
+  `routes/admin.ts`, `migrate132.js`, plan page, admin page, Terms 4.1. Tests: `enterprise.db.test.js`,
+  `planLevels.db.test.js`, `enterprisePanel.test.tsx`.
 
 ### 2026-12-23 — Plan audit: closing the ways around the levels
 

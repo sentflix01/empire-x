@@ -1,7 +1,7 @@
 import pool from '../db/pool';
 import { FREE_SITE_BLOCKER_MESSAGES, freeSiteBlocker, itemCount, keptSections } from './freeSite';
 import { liveSubscriptionSql } from './liveBusinessSql';
-import { featureIncluded, TIER_LIMITS, type Tier } from './subscriptionPlans';
+import { featureIncluded, maxItemsFor, nextForItems, TIER_LIMITS, type Tier } from './subscriptionPlans';
 const sectionRequirements = require('./builderSectionRequirements') as {
   BUILDER_SECTION_TIERS: { freemium: readonly string[]; premium: readonly string[]; pro: readonly string[] };
   getRequiredBusinessTier: (sections: unknown, kept?: string[] | null) => BusinessPlanTier | null;
@@ -30,8 +30,8 @@ export async function publishRefusal(businessId: string, ownerId: string, draftI
     status: 402 as const, body: { error: 'subscription_required', businessId, draftId, requiredTier, reason, message },
   });
   if (blocker === 'products' && access?.paid) {
-    const next = access.tier === 'premium' ? 'pro' : 'premium';
-    return refuse(next, blocker, `Your plan includes up to ${TIER_LIMITS[access.tier as Tier].maxItems.toLocaleString('en-US')} products and services. Remove some, or choose ${next === 'pro' ? 'Pro' : 'Premium'}.`);
+    const next = nextForItems(access.tier as Tier);
+    return refuse(next.key, blocker, `Your plan includes up to ${maxItemsFor(access.tier as Tier, access.enterprise).toLocaleString('en-US')} products and services. ${next.advice}.`);
   }
   if (blocker && blocker !== 'sections') return refuse('premium', blocker, FREE_SITE_BLOCKER_MESSAGES[blocker]);
   const required = getRequiredBusinessTier(sections, await keptSections(draftId)) === 'pro' ? 'pro' : 'premium';
@@ -50,6 +50,8 @@ export interface BusinessSubscriptionAccess {
   currentPeriodEnd: Date | null;
   expiresAt: Date | null;
   paid: boolean;
+  /** Has a running Enterprise agreement (lib/enterprise.ts). */
+  enterprise: boolean;
   /** Live on the Free level: one small website, no paid period (lib/freeSite.ts). */
   freeSite: boolean;
   hiddenFromPublic: boolean;
@@ -66,9 +68,11 @@ export async function getBusinessSubscriptionAccess(businessId: string): Promise
     tier: string | null;
     status: string | null;
     current_period_end: Date | null;
+    enterprise: boolean;
     free_site: boolean;
   }>(
     `SELECT b.owner_id, b.visibility, bs.tier, bs.status, bs.current_period_end,
+            COALESCE(bs.enterprise_until > NOW(), FALSE) AS enterprise,
             (bs.free_site_since IS NOT NULL AND EXISTS (SELECT 1 FROM showrooms s WHERE s.business_id = b.id AND s.status = 'published')) AS free_site
        FROM businesses b
        LEFT JOIN business_subscriptions bs ON bs.business_id = b.id
@@ -90,6 +94,7 @@ export async function getBusinessSubscriptionAccess(businessId: string): Promise
     currentPeriodEnd: end,
     expiresAt: end,
     paid,
+    enterprise: paid && row.enterprise === true,
     freeSite,
     // The 24-hour recovery grace applies to a previously paid subscription
     // only. A site without any billing period is public only on the Free level.
@@ -109,7 +114,8 @@ export async function getBusinessSubscriptionAccess(businessId: string): Promise
 async function paidSiteBlocker(access: BusinessSubscriptionAccess, sections: unknown, showroomId?: string | null): Promise<'sections' | 'websites' | 'products' | null> {
   const required = getRequiredBusinessTier(sections, await keptSections(showroomId));
   if (!required || !businessTierMeetsRequirement(access.tier, required)) return 'sections';
-  const { maxShowrooms: max, maxItems } = TIER_LIMITS[access.tier as Tier] ?? TIER_LIMITS.freemium;
+  const { maxShowrooms: max } = TIER_LIMITS[access.tier as Tier] ?? TIER_LIMITS.freemium;
+  const maxItems = maxItemsFor(access.tier as Tier, access.enterprise);
   const { rows: [sites] } = await pool.query<{ others: number; online: boolean }>(
     `SELECT COUNT(*) FILTER (WHERE $2::uuid IS NULL OR id <> $2::uuid)::int AS others,
             COALESCE(BOOL_OR(id = $2::uuid), FALSE) AS online

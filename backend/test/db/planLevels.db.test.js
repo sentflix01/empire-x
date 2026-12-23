@@ -153,7 +153,7 @@ describe('products', () => {
      SELECT $1, $2, 'Fill ' || n, 10, 'ETB', 1, 'draft' FROM generate_series(1, $3::int) n`, [p.owner.id, p.business, n]);
   const clear = (p) => pool.query('DELETE FROM products WHERE business_id = $1', [p.business]);
 
-  it('50 on Free, 10,000 on Premium, no limit on Pro', async () => {
+  it('50 on Free, 10,000 on Premium, 20,000 on Pro', async () => {
     await send(people.free.owner, people.free.business, list('hero', 'about'));
     await fill(people.free, 49);
     expect([(await add(people.free)).status, (await add(people.free)).status]).toEqual([201, 403]);
@@ -165,8 +165,11 @@ describe('products', () => {
     const batch = await request(app).post('/api/products/bulk-import').set(as(people.premium.owner)).send([{ title: 'One more', price: 5 }]);
     expect(batch.status).toBe(403);
     expect(batch.body.error).toBe('product_limit');
-    await fill(people.pro, 10_001);
+    await fill(people.pro, 19_999);
     expect((await add(people.pro)).status).toBe(201);
+    const full = await add(people.pro);
+    expect(full.status).toBe(403);
+    expect(full.body).toMatchObject({ error: 'product_limit', limit: 20_000, requiredTier: 'enterprise' });
     for (const level of ['free', 'premium', 'pro']) await clear(people[level]);
   });
 
@@ -277,20 +280,6 @@ describe('selling tools', () => {
   it('the report can be downloaded on Pro; charts are from Premium', async () => {
     expect(await eachLevel(async (p) => { const { body } = await request(app).get('/api/orders/sales-summary').query({ business_id: p.business }).set(as(p.owner)); return [body.full, body.report]; }))
       .toEqual({ free: [false, false], premium: [true, false], pro: [true, true], ended: [false, false] });
-  });
-
-  it('AI requests per month: 20, 100 and 200; requests sent together cannot pass it, a new month starts again', async () => {
-    const { takeAiUse, returnAiUse, aiUseThisMonth } = require('../../lib/aiUsage');
-    expect(await eachLevel(async (p) => (await aiUseThisMonth(p.owner)).limit)).toEqual({ free: 20, premium: 100, pro: 200, ended: 20 });
-    const me = people.free.owner;
-    const answers = await Promise.all(Array.from({ length: 25 }, () => takeAiUse(me)));
-    expect(answers.filter((a) => a.ok)).toHaveLength(20);
-    await returnAiUse(me); // the AI service failed
-    expect(await aiUseThisMonth(me)).toEqual({ used: 19, limit: 20 });
-    expect([(await takeAiUse(me)).ok, (await takeAiUse(me)).ok]).toEqual([true, false]);
-    await pool.query(`UPDATE ai_usage SET month = month - INTERVAL '1 month' WHERE user_id = $1`, [me.id]);
-    expect((await takeAiUse(me)).ok).toBe(true);
-    expect((await aiUseThisMonth(me)).used).toBe(1);
   });
 
   it('full analytics (saves of my products): from Premium', async () => {

@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **556** across **66** mounted modules · Generated: 2026-12-23
+> Endpoints: **559** across **66** mounted modules · Generated: 2026-12-23
 
 | Legend | Meaning |
 |---|---|
@@ -18,7 +18,7 @@ with `422 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND
 Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these codes: `401 UNAUTHORIZED` (no token), `401 INVALID_TOKEN`, `401 TOKEN_EXPIRED` (refresh and retry), `401 TOKEN_REVOKED`, `401 USER_NOT_FOUND`, `403 ACCOUNT_SUSPENDED`, `403 ADMIN_REQUIRED`, `403 MFA_SETUP_REQUIRED`, and `503 AUTH_UNAVAILABLE` when the check itself fails on the server (for example the database is unavailable); the session is still good, so retry rather than sign out. `optionalAuth` continues as a guest for a missing or bad token but answers the same `503 AUTH_UNAVAILABLE` when a token was sent and the check fails.
 
 ## Contents
-- [`admin`](#admin--admin) (23)
+- [`admin`](#admin--admin) (26)
 - [`ai`](#ai--ai) (4)
 - [`appeals`](#appeals--appeals-against-moderation-decisions-audit-nb-012) (6)
 - [`auth`](#auth--authentication-endpoints) (25)
@@ -90,38 +90,41 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/admin/stats` | 👑 admin | routes/admin.ts:40 |
-| `GET` | `/api/admin/users` | 👑 admin | routes/admin.ts:68 |
-| `PUT` | `/api/admin/users/:id/role` | 👑 admin | routes/admin.ts:101 |
-| `DELETE` | `/api/admin/users/:id` | 👑 admin | routes/admin.ts:140 |
-| `POST` | `/api/admin/users/:id/ban` | 👑 admin | routes/admin.ts:215 |
-| `POST` | `/api/admin/users/:id/unban` | 👑 admin | routes/admin.ts:227 |
-| `GET` | `/api/admin/verifications` | 👑 admin | routes/admin.ts:242 |
-| `POST` | `/api/admin/verifications/:userId` | 👑 admin | routes/admin.ts:257 |
-| `DELETE` | `/api/admin/verifications/:userId` | 👑 admin | routes/admin.ts:277 |
-| `GET` | `/api/admin/business-deletions` | 👑 admin | routes/admin.ts:293 |
-| `POST` | `/api/admin/business-deletions/:id/approve` | 👑 admin | routes/admin.ts:325 |
-| `POST` | `/api/admin/business-deletions/:id/reject` | 👑 admin | routes/admin.ts:333 |
-| `GET` | `/api/admin/posts` | 👑 admin | routes/admin.ts:344 |
-| `DELETE` | `/api/admin/posts/:id` | 👑 admin | routes/admin.ts:379 |
-| `GET` | `/api/admin/products` | 👑 admin | routes/admin.ts:389 |
-| `DELETE` | `/api/admin/products/:id` | 👑 admin | routes/admin.ts:403 |
-| `GET` | `/api/admin/showrooms` | 👑 admin | routes/admin.ts:412 |
-| `POST` | `/api/admin/showrooms/:id/takedown` | 👑 admin | routes/admin.ts:443 |
-| `POST` | `/api/admin/showrooms/:id/restore` | 👑 admin | routes/admin.ts:460 |
-| `GET` | `/api/admin/orders` | 👑 admin | routes/admin.ts:475 |
-| `PUT` | `/api/admin/users/:id/verify` | 👑 admin | routes/admin.ts:493 |
-| `GET` | `/api/admin/stats/revenue` | 👑 admin | routes/admin.ts:502 |
-| `GET` | `/api/admin/audit-logs` | 👑 admin | routes/admin.ts:522 |
+| `GET` | `/api/admin/stats` | 👑 admin | routes/admin.ts:41 |
+| `GET` | `/api/admin/users` | 👑 admin | routes/admin.ts:69 |
+| `PUT` | `/api/admin/users/:id/role` | 👑 admin | routes/admin.ts:102 |
+| `DELETE` | `/api/admin/users/:id` | 👑 admin | routes/admin.ts:141 |
+| `POST` | `/api/admin/users/:id/ban` | 👑 admin | routes/admin.ts:216 |
+| `POST` | `/api/admin/users/:id/unban` | 👑 admin | routes/admin.ts:228 |
+| `GET` | `/api/admin/verifications` | 👑 admin | routes/admin.ts:243 |
+| `POST` | `/api/admin/verifications/:userId` | 👑 admin | routes/admin.ts:258 |
+| `DELETE` | `/api/admin/verifications/:userId` | 👑 admin | routes/admin.ts:278 |
+| `GET` | `/api/admin/business-deletions` | 👑 admin | routes/admin.ts:294 |
+| `POST` | `/api/admin/business-deletions/:id/approve` | 👑 admin | routes/admin.ts:326 |
+| `POST` | `/api/admin/business-deletions/:id/reject` | 👑 admin | routes/admin.ts:334 |
+| `GET` | `/api/admin/posts` | 👑 admin | routes/admin.ts:345 |
+| `DELETE` | `/api/admin/posts/:id` | 👑 admin | routes/admin.ts:380 |
+| `GET` | `/api/admin/products` | 👑 admin | routes/admin.ts:390 |
+| `DELETE` | `/api/admin/products/:id` | 👑 admin | routes/admin.ts:404 |
+| `GET` | `/api/admin/showrooms` | 👑 admin | routes/admin.ts:413 |
+| `POST` | `/api/admin/showrooms/:id/takedown` | 👑 admin | routes/admin.ts:444 |
+| `POST` | `/api/admin/showrooms/:id/restore` | 👑 admin | routes/admin.ts:461 |
+| `GET` | `/api/admin/enterprise` | 👑 admin | routes/admin.ts:483 |
+| `PUT` | `/api/admin/enterprise/:id` | 👑 admin | routes/admin.ts:489 |
+| `DELETE` | `/api/admin/enterprise/:id` | 👑 admin | routes/admin.ts:501 |
+| `GET` | `/api/admin/orders` | 👑 admin | routes/admin.ts:510 |
+| `PUT` | `/api/admin/users/:id/verify` | 👑 admin | routes/admin.ts:528 |
+| `GET` | `/api/admin/stats/revenue` | 👑 admin | routes/admin.ts:537 |
+| `GET` | `/api/admin/audit-logs` | 👑 admin | routes/admin.ts:557 |
 
 ## ai — ai
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/ai/status` | 🌐 public | routes/ai.ts:68 |
-| `POST` | `/api/ai/generate-description` | 🔒 auth | routes/ai.ts:94 |
-| `POST` | `/api/ai/chat` | 🔒 auth | routes/ai.ts:218 |
-| `POST` | `/api/ai/chat/stream` | 🔒 auth | routes/ai.ts:245 |
+| `GET` | `/api/ai/status` | 🌐 public | routes/ai.ts:36 |
+| `POST` | `/api/ai/generate-description` | 🔒 auth | routes/ai.ts:62 |
+| `POST` | `/api/ai/chat` | 🔒 auth | routes/ai.ts:184 |
+| `POST` | `/api/ai/chat/stream` | 🔒 auth | routes/ai.ts:210 |
 
 ## appeals — appeals against moderation decisions (audit NB-012).
 
@@ -857,12 +860,12 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/subscriptions/plans` | 🌐 public | routes/subscriptions.ts:97 |
-| `GET` | `/api/subscriptions/my` | 🔒 auth | routes/subscriptions.ts:133 |
-| `GET` | `/api/subscriptions/features` | 🔒 auth | routes/subscriptions.ts:181 |
-| `POST` | `/api/subscriptions/create` | 🔒 auth | routes/subscriptions.ts:203 |
-| `POST` | `/api/subscriptions/cancel` | 🔒 auth | routes/subscriptions.ts:316 |
-| `POST` | `/api/subscriptions/webhook` | 🌐 public | routes/subscriptions.ts:360 |
+| `GET` | `/api/subscriptions/plans` | 🌐 public | routes/subscriptions.ts:96 |
+| `GET` | `/api/subscriptions/my` | 🔒 auth | routes/subscriptions.ts:132 |
+| `GET` | `/api/subscriptions/features` | 🔒 auth | routes/subscriptions.ts:179 |
+| `POST` | `/api/subscriptions/create` | 🔒 auth | routes/subscriptions.ts:201 |
+| `POST` | `/api/subscriptions/cancel` | 🔒 auth | routes/subscriptions.ts:314 |
+| `POST` | `/api/subscriptions/webhook` | 🌐 public | routes/subscriptions.ts:358 |
 
 ## subscriptionsEtb — Prepaid ETB subscriptions through Chapa (Phase 1).
 
