@@ -53,7 +53,7 @@ export function isPaidTier(value: unknown): value is PaidTier {
 /** The published plan for a paid tier (PLANS is keyed by plan, e.g. premium_monthly). */
 export function planForTier(tier: PaidTier) {
   const plan = Object.values(PLANS).find((p) => p.tier === tier);
-  if (!plan) throw new Error(`No plan for tier ${tier}`);
+  if (!plan) throw new Error('No plan for this tier');
   return plan;
 }
 

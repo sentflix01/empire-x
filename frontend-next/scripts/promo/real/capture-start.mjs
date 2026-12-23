@@ -47,7 +47,7 @@ async function typeIn(page, S, base, loc, parts) {
 /** The 6-digit code the local backend printed for `email`. */
 async function otpFor(email) {
   for (let i = 0; i < 40; i++) {
-    const m = [...fs.readFileSync(LOG, 'utf8').matchAll(new RegExp(`DEV OTP for ${email.replace(/[.+]/g, '\\$&')}: (\\d{6})`, 'g'))].pop();
+    const m = [...fs.readFileSync(LOG, 'utf8').matchAll(new RegExp(`DEV OTP for ${email.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}: (\\d{6})`, 'g'))].pop();
     if (m) return m[1];
     await new Promise((r) => setTimeout(r, 500));
   }

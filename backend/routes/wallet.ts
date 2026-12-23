@@ -256,6 +256,8 @@ router.get('/topup/chapa/sandbox', (req: Request, res: Response) => {
   // Only our frontend and our own verify route, passed as JSON string literals (audit F-020).
   const safeReturn = safeFrontendReturn(return_url);
   const safeVerify = urlUnder(verify_url, `${process.env.API_URL ?? 'http://localhost:3001'}/api/wallet/topup/chapa/verify/`);
+  // This dev-only page's own policy: the API-wide one allows no inline styles or script.
+  res.set('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'");
   res.send(`<!DOCTYPE html><html><head><meta charset="UTF-8"/><title>Chapa Sandbox</title></head><body style="font-family:sans-serif;text-align:center;padding:2rem"><h1>🇪🇹 Chapa Sandbox</h1><p>Amount: <strong>${safe(amount)} ETB</strong></p><p>ref: ${safe(tx_ref)}</p><button onclick="pay()" style="background:#16a34a;color:#fff;padding:1rem 2rem;border:none;border-radius:8px;cursor:pointer;font-size:1rem">✅ Confirm Payment</button><p style="color:#999;font-size:.8rem">Sandbox — no real money</p><script>async function pay(){var v=${scriptString(safeVerify)};try{if(v)await fetch(v);}catch(e){}window.location.href=${scriptString(safeReturn)};}</script></body></html>`);
 });
 

@@ -65,26 +65,17 @@ function getPgDumpArgs(dumpUrl) {
 function stripPgbouncerParam(raw) {
   if (!raw) return raw;
   // Remove pgbouncer=true parameter
-  let cleaned = raw.replace(/[?&]pgbouncer=true(?=&|$)/, '');
+  // Keep the '?' when other parameters follow it.
+  let cleaned = raw.replace(/\?pgbouncer=true&/, '?').replace(/[?&]pgbouncer=true(?=&|$)/, '');
   cleaned = cleaned.replace(/[?&]$/, '');
-  // pg_dump cannot use the Supabase transaction pooler (it requires SNI/session mode).
-  // Convert pooler URL back to the direct Supabase connection string.
-  // Pooler format:  postgres.PROJECT_REF:password@pooler-host:6543
-  // Direct format:  postgres:password@db.PROJECT_REF.supabase.co:5432
-  if (cleaned.includes('pooler.supabase.com')) {
-    // Extract project ref from username (postgres.PROJECT_REF) or hostname
-    const refMatch = cleaned.match(/postgres\.([a-z0-9]+)(?::|@)/) ||
-                     cleaned.match(/\/\/[^@]+@[^.]+\.([a-z0-9]+)\.pooler/);
-    const projectRef = refMatch?.[1];
-    if (projectRef) {
-      // Replace pooler host:port with direct host:port
-      cleaned = cleaned.replace(
-        /[^@]+\.pooler\.supabase\.com:\d+/,
-        `db.${projectRef}.supabase.co:5432`
-      );
-      // Fix username: postgres.PROJECT_REF:password ? postgres:password
-      cleaned = cleaned.replace(`postgres.${projectRef}:`, 'postgres:');
-    }
+  // pg_dump needs a session connection, which Supabase's transaction pooler
+  // (port 6543) does not give. The same pooler host serves session mode on port
+  // 5432, over IPv4 on every plan. Do not switch to the direct host
+  // (db.<ref>.supabase.co): on the free plan it is IPv6 only, which Render cannot reach.
+  // Match the host itself, not the whole URL (a password or parameter may contain the text).
+  const host = /@([^@/:?]+)(?::\d+)?(?:[/?]|$)/.exec(cleaned)?.[1] ?? '';
+  if (host.endsWith('.pooler.supabase.com')) {
+    cleaned = cleaned.replace(`@${host}:6543`, `@${host}:5432`);
   }
   return cleaned;
 }
@@ -296,10 +287,16 @@ async function dumpAndStore() {
     });
     gzip.on('error', reject);
     out.on('error', reject);
-    out.on('finish', () => resolve({ skipped: false }));
+    // The file is complete only when it is fully written AND pg_dump exited 0;
+    // a failed dump also ends its output, so 'finish' alone proves nothing.
+    let written = false;
+    let exitedOk = false;
+    const done = () => { if (written && exitedOk) resolve({ skipped: false }); };
+    out.on('finish', () => { written = true; done(); });
     dump.stdout.pipe(gzip).pipe(out);
     dump.on('close', (code) => {
-      if (code !== 0) {
+      if (code === 0) { exitedOk = true; done(); }
+      else {
           const err = new Error(`pg_dump exited ${code}: ${stderr.slice(0, 500)}`);
           // Detect auth/network failure ? skip to avoid circuit breaker
           if (isAuthError(err) || isSkippableNetworkError(err)) {

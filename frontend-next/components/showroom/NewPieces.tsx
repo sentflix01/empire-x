@@ -62,7 +62,7 @@ export function PaymentInfoSection({ s, sectionIndex, businessId, isOwner, previ
         <div className="rounded-xl border border-dashed border-primary/30 bg-primary-subtle p-4 text-sm text-primary-subtle-foreground">
           <p>{t('site.pay.addAccounts')}</p>
           {businessId
-            ? <Link href={`/business/edit?id=${businessId}#payment-accounts`} className="mt-2 inline-flex min-h-10 items-center font-semibold underline">{t('site.pay.addLink')} →</Link>
+            ? <Link href={`/business/edit?id=${encodeURIComponent(businessId)}#payment-accounts`} className="mt-2 inline-flex min-h-10 items-center font-semibold underline">{t('site.pay.addLink')} →</Link>
             : <p className="mt-1 text-xs">{t('site.pay.chooseBusiness')}</p>}
         </div>
       ) : (

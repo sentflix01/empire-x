@@ -51,6 +51,7 @@ export const USER_DATA_MAP: UserDataEntry[] = [
   { table: 'user_mutes', column: 'muted_id', erase: 'delete', why: 'who muted the person: never shown to them' },
   { table: 'user_restricts', column: 'owner_id', export: true, erase: 'delete', why: OWN },
   { table: 'user_restricts', column: 'restricted_id', erase: 'delete', why: 'who restricted the person: never shown to them' },
+  { table: 'showroom_versions', column: 'owner_id', export: true, erase: 'delete', why: 'earlier versions of the person\'s websites (lib/showroomHistory.ts)' },
   { table: 'saves', column: 'user_id', export: true, erase: 'delete', why: OWN },
   { table: 'wishlists', column: 'user_id', export: true, erase: 'delete', why: OWN },
   { table: 'price_alerts', column: 'user_id', export: true, erase: 'delete', why: OWN },

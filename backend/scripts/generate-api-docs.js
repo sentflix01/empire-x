@@ -491,8 +491,15 @@ function main() {
   md.push('');
   md.push('Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these codes: `401 UNAUTHORIZED` (no token), `401 INVALID_TOKEN`, `401 TOKEN_EXPIRED` (refresh and retry), `401 TOKEN_REVOKED`, `401 USER_NOT_FOUND`, `403 ACCOUNT_SUSPENDED`, `403 ADMIN_REQUIRED`, `403 MFA_SETUP_REQUIRED`, and `503 AUTH_UNAVAILABLE` when the check itself fails on the server (for example the database is unavailable); the session is still good, so retry rather than sign out. `optionalAuth` continues as a guest for a missing or bad token but answers the same `503 AUTH_UNAVAILABLE` when a token was sent and the check fails.');
   md.push('');
+  /** Removes tags until none are left (one pass can leave a tag built from the rest). */
+  const stripTags = (text) => {
+    let out = text;
+    let before;
+    do { before = out; out = out.replace(/<[^>\s]+>/g, ''); } while (out !== before);
+    return out;
+  };
   /** GitHub heading anchor: drop inline HTML-like tags (GitHub strips `<key>`), lower-case, drop punctuation (except - and _), spaces → '-'. */
-  const githubSlug = (text) => text.replace(/<[^>\s]+>/g, '').toLowerCase().replace(/[^\p{L}\p{N} _-]/gu, '').replace(/ /g, '-');
+  const githubSlug = (text) => stripTags(text).toLowerCase().replace(/[^\p{L}\p{N} _-]/gu, '').replace(/ /g, '-');
   md.push(...rateLimitSection(), '', ...paginationSection(), '');
   md.push('## Contents');
   for (const mod of modules) {

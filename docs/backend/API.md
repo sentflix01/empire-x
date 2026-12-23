@@ -1,6 +1,6 @@
 # Nodbusiness — API Documentation
 
-Last updated: 2026-12-22 (live events; admin access to chats, product limits); last reviewed: 2026-12-21
+Last updated: 2026-12-22 (live events; admin access to chats, product limits; sales summary; payment alerts); last reviewed: 2026-12-22
 
 > **Scope:** this guide explains the main flows with examples. It does not
 > list every endpoint. The complete, generated list is
@@ -524,6 +524,17 @@ it answers the same status (`201`) with the order the first request made and the
 one order and one stock reservation exist. Reusing a key for a different product, quantity or
 kind of order answers `422`.
 
+### GET /api/orders/sales-summary
+Requires auth. The figures of Business Analytics, counted over **all** the signed-in seller's orders.
+**Query:** `business_id` (optional) narrows to one of the seller's businesses. An order without a
+`business_id` belongs to its product's business.
+**Response 200:** `generated_at`, `time_zone`, `total_orders`, `revenue` (`[{ currency, amount }]`: paid,
+processing, shipped, delivered and completed orders; currencies are never added together),
+`by_status`, `last_7_days` (Addis Ababa days, oldest first: `date`, `orders`, `saves`, `revenue`), `product_count`,
+`product_views`, `product_saves`, `paid_product_orders`, `products` (the 100 most viewed), `by_business`
+(products and views of every business) and `recent_orders` (10).
+**422:** malformed `business_id`. **404:** not a business of this account.
+
 ### PUT /api/orders/:id
 Update order status. Requires auth (buyer, seller, or admin).
 
@@ -674,6 +685,9 @@ address), payment accounts, and `receipt_uploads` (whether a receipt can be atta
 The buyer reports a payment, by link or signed in. Multipart fields: `payment_reference` (optional)
 and `receipt` (optional JPEG, PNG, WebP or PDF, up to 5 MB, stored in the private
 `RECEIPTS_SUPABASE_BUCKET`). Moves `awaiting_payment` to `payment_reported`.
+The seller gets an in-app notice, a push notification and an email with the closing time; reporting again only
+repeats the in-app notice. An unanswered report brings one reminder in the last 24 hours before
+`payment_expires_at`, and a push and email if the order closes. None of these confirms the payment.
 **409:** the order is no longer open. **503 `RECEIPTS_UNAVAILABLE`:** a receipt was sent but no
 private bucket is configured.
 
@@ -1172,7 +1186,19 @@ Published sites, unless a signed-in owner asks for their own list (`owner_id` = 
 Before 18 Dec 2026 a signed-out request without `owner_id` listed every status.
 
 ### DELETE /api/showrooms/:id
-Owner or admin; permanent.
+Owner or admin; permanent. Its website history goes with it.
+
+### Website history: GET /api/showrooms/:id/versions · GET /api/showrooms/:id/versions/:versionId
+Flag `website_history` (DECISIONS 2026-12-22, "Website history"). When a `PUT` changes the content of a published site, or
+unpublishes it, the version it replaces is kept: the last 10 per site. An update that changes no content, a refused
+update and draft edits keep nothing.
+- **List:** `{ versions: [{ id, title, replaced_at }] }`, newest first. `replaced_at` is when that version stopped being live.
+- **One version:** `{ id, replaced_at, title, description, category, template, sections, theme_color, cover_image, logo_url }`.
+  `sections` is a JSON string without section types retired since, otherwise as it was; `PUT` checks it against today's rules. A version no longer kept: `404` with code `NOT_FOUND`.
+- The site's owner only: `404` for everyone else, admins included, and when the flag is off. `401` signed out; `423 site_taken_down`
+  while the site is taken down. Answers are never cached.
+- **Delete one:** `DELETE /api/showrooms/:id/versions/:versionId` → `{ success: true }`, for good; `404` when it is gone. Same access rules.
+- There is no restore route. To bring a version back, send its content with `PUT /api/showrooms/:id`; every publishing check applies.
 
 ### Taken-down websites
 While a site is taken down, `PUT` and `DELETE /api/showrooms/:id` answer `423 { error: 'site_taken_down', message }`
@@ -1534,6 +1560,10 @@ Every event with its contents and rooms: [SOCKET_EVENTS.md](SOCKET_EVENTS.md). I
 
 ### GET /api/reviews
 List reviews. Optional: `product_id`, `reviewer_id`, `sort`, `limit`
+
+- `sort`: `created_at`, `updated_at` or `rating`, with `-` in front for descending (default `-created_at`). Any other
+  value sorts by `created_at`. `GET /api/businesses` and `GET /api/showrooms` take `created_at` and `updated_at` only.
+- Here, in `GET /api/posts` and in `GET /api/admin/users`, a parameter sent twice (`?sort=a&sort=b`) counts as not sent.
 
 ### GET /api/reviews/product/:productId
 Reviews of a product, newest first, a page at a time (audit NB-478).

@@ -1,7 +1,7 @@
 # Nodbusiness — Database Strategy
 
 > How the database evolves from a single instance to a globally distributed system.
-> **Last updated:** 2026-12-05
+> **Last updated:** 2026-12-22
 > **Status:** "Current State" and "Connection URL Strategy" describe production today; Stage 2+ sections are plans.
 > **Provider:** Supabase (managed PostgreSQL; check the version in the dashboard — local Docker and CI use 16) — free tier with Supavisor pooler
 
@@ -40,7 +40,7 @@ Single PostgreSQL instance (Supabase)
 ├── Supavisor connection pooler (built-in, free)
 │   ├── App connection: port 6543 (transaction mode)
 │   ├── CI migrations: port 5432 session connection (GitHub secret DATABASE_URL)
-│   └── pg_dump backups: BACKUP_DATABASE_URL if set (use the direct 5432 URL), else DATABASE_URL
+│   └── pg_dump backups: BACKUP_DATABASE_URL if set, else DATABASE_URL (session pooler, 5432)
 ├── Free tier: 500 MB storage, 5 GB/month egress
 └── Keep-alive: backend pings every 4 min + GitHub Actions cron every 5 days
 ```
@@ -55,7 +55,7 @@ Supabase provides two connection strings. Use the correct one for each context:
 |---|---|---|---|
 | **Live application** (Render env var `DATABASE_URL`) | Supavisor pooler | **6543** | Transaction mode — efficient connection reuse |
 | **Migrations** (`db/migrate-all.js`, `deploy.yml`) | `DATABASE_URL` set to a session connection (direct `db.<ref>.supabase.co:5432` or the pooler's session mode on 5432): `db/migrate-all.js` holds a session-level `pg_advisory_lock`, which the 6543 transaction pooler does not keep. **Owner action:** confirm the GitHub `DATABASE_URL` secret uses port 5432 | **5432** | No code reads `DATABASE_DIRECT_URL`; pass the 5432 URL as `DATABASE_URL` when running migrations |
-| **pg_dump backups** (`scripts/backup-database.js`) | `BACKUP_DATABASE_URL`, falling back to `DATABASE_URL` | **5432** recommended | The script rewrites a Supabase pooler URL to the direct `db.<ref>.supabase.co:5432` host itself |
+| **pg_dump backups** (`scripts/backup-database.js`) | `BACKUP_DATABASE_URL`, falling back to `DATABASE_URL` | **5432** recommended | The script switches a Supabase pooler URL to session mode (port 5432) itself; the direct host is IPv6 only on the free plan, which Render cannot reach |
 
 Both URLs available at: **Supabase → Project Settings → Database → Connection string**
 

@@ -308,6 +308,10 @@ one that needs the Chrome DevTools Protocol `@chromium-only`, and add a test bes
 checks the same feature in every engine, as the finger drag does. Playwright's WebKit on Linux
 is not Safari itself: it has no on-screen keyboard, and Safari on a Mac handles focus on a
 clicked button differently, so try a change to focus or typing on a real iPhone too.
+`e2e/studio-website-history.spec.ts` (DECISIONS 2026-12-22, Step 14) runs in the same three
+projects, on the real API with the seeded seller: preview, Restore, Undo and Update; deleting a
+version with the keyboard alone, with axe; and the phone screens. Each test publishes its own
+website and deletes it. Run it when a change touches the history screen or `lib/showroomHistory.ts`.
 `e2e/studio-typing-speed.spec.ts` is the speed guard: on a page with every section and 24
 products, with the CPU slowed 4×, typing and choosing a section must stay under 600 ms at p75
 (3× the 200 ms INP "good" limit). If it fails, read the numbers in the failure message, then

@@ -152,6 +152,7 @@ later with `ALTER TABLE … ADD COLUMN … REFERENCES`.
 | `showrooms` | `migrate.js` | `businesses`, `users` |
 | `showroom_draft_notices` | `migrate50.js` | `showrooms` |
 | `showroom_newsletter_signups` | `migrate66.js` | `showrooms` |
+| `showroom_versions` | `migrate129.js` | `showrooms`, `users` |
 | `live_locations` | `migrate37.js` | `businesses`, `users` |
 | `external_data_sources` | `migrate10.js` | `showrooms` |
 | `external_health_records` | `migrate10.js` | `external_data_sources`, `showrooms` |

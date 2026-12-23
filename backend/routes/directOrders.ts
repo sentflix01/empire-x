@@ -32,7 +32,9 @@ import * as apiError from '../lib/apiError';
 import { requireAuth, optionalAuth } from '../middleware/auth';
 import { getBusinessSubscriptionAccess } from '../lib/businessSubscriptionPolicy';
 import { businessViewGate, rejectViewGate } from '../lib/siteVisibility';
+import { alertPaymentReported } from '../lib/paymentReportAlerts';
 import { reserveOrderInventory, InventoryUnavailableError } from '../services/orderInventory';
+import { recordPaymentReport } from '../services/paymentReports';
 import { PUBLIC_ORDER_COLUMNS, hashToken, publicOrder, sellerPaymentDetails } from '../services/directOrderRecords';
 import { ADMISSION_OPEN_DAYS, APPLICATION_OPEN_DAYS, PAYMENT_WINDOW_DAYS, expireStaleDirectOrders } from '../services/orderExpiry';
 import { EMAIL_RE, emailBuyer, emailUser, escapeHtml, notifyUser, orderUrl } from '../services/orderMessages';
@@ -857,14 +859,11 @@ async function reportPayment(req: Request, res: Response, order: Record<string, 
     if (invalid) { apiError.validationError(res, invalid); return; }
     receiptKey = await uploadReceipt(String(order.id), req.file.buffer, req.file.mimetype);
   }
-  const { rows } = await pool.query(
-    `UPDATE orders SET status='payment_reported', payment_reported_at=NOW(),
-            payment_reference=COALESCE($2, payment_reference), receipt_key=COALESCE($3, receipt_key), updated_at=NOW()
-      WHERE id=$1 AND status IN ('awaiting_payment','payment_reported') RETURNING ${PUBLIC_ORDER_COLUMNS}`,
-    [order.id, reference, receiptKey],
-  );
-  if (!rows.length) { res.status(409).json({ error: 'Order changed; refresh and try again' }); return; }
-  res.json({ order: publicOrder(rows[0] as Record<string, unknown>) });
+  const report = await recordPaymentReport(String(order.id), reference, receiptKey);
+  if (!report) { res.status(409).json({ error: 'Order changed; refresh and try again' }); return; }
+  res.json({ order: publicOrder(report.order) });
+  // Push and email once per report; a buyer adding a reference or receipt later only updates the app.
+  if (report.isNew) void alertPaymentReported(report.order);
   void notifyUser(String(order.seller_id), `Payment reported: ${String(order.product_title)}`,
     `${String(order.buyer_name || 'The buyer')} says they paid${reference ? ` (ref ${reference})` : ''}. Check your account, then confirm the payment.`, '/orders');
 }

@@ -72,18 +72,22 @@ asks for `database-backup` instead, which also accepts a backup under 23 hours o
 
 ## Database Connection for Backups
 
-`pg_dump` cannot use the Supabase transaction pooler (port 6543). It requires a **direct connection** (port 5432). The backup script automatically converts pooler URLs to direct connections.
+`pg_dump` cannot use the Supabase transaction pooler (port 6543). It needs a **session connection** (port 5432). The backup script automatically switches a pooler URL to the same host's session mode.
 
 **Automatic conversion (in `stripPgbouncerParam`):**
 ```text
 postgresql://postgres.your-project-ref:PASS@aws-0-eu-west-1.pooler.supabase.com:6543/postgres
               ↓ automatically converted to ↓
-postgresql://postgres:PASS@db.your-project-ref.supabase.co:5432/postgres
+postgresql://postgres.your-project-ref:PASS@aws-0-eu-west-1.pooler.supabase.com:5432/postgres
 ```
+
+It does not use the direct host `db.<ref>.supabase.co`: on the Supabase free plan that host is
+[IPv6 only](https://supabase.com/docs/guides/database/connecting-to-postgres), and Render has no outbound IPv6. Until
+2026-12-22 the script rewrote every pooler URL to that host, `BACKUP_DATABASE_URL` included.
 
 **Render env var `BACKUP_DATABASE_URL`:** Set to the same pooler URL as `DATABASE_URL`. The script handles conversion automatically.
 
-**`BACKUP_FORCE_IPV4=true`:** Required on Render free tier which has no IPv6 outbound. Forces IPv4 DNS resolution for backup connections.
+**`BACKUP_FORCE_IPV4=true`:** Not needed. It only repeats the host name to `pg_dump` and does not choose IPv4; the session pooler address already is IPv4.
 
 ---
 

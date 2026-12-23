@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, Expand, FolderOpen, Monitor, MoreHorizontal, Palette, Smartphone, Tablet, HelpCircle, Save, Sparkles, Trash2, Zap } from 'lucide-react';
+import { Check, Expand, FolderOpen, History, Monitor, MoreHorizontal, Palette, Smartphone, Tablet, HelpCircle, Save, Sparkles, Trash2, Zap } from 'lucide-react';
 import { COLOR_PRESETS } from '@/lib/builderSections';
 import { COLOUR_PALETTE, colourName } from '@/lib/colourNames';
 import { contrastRatio } from '@/lib/contrast';
@@ -241,10 +241,14 @@ export interface MoreMenuProps {
   onFeedSpotlight?: () => void;
   /** Phones: Save draft lives here (the top bar has no room). */
   onSaveDraft?: () => void;
+  /** Earlier versions of a saved website (Step 14); left out for a new one. */
+  onHistory?: () => void;
+  /** The menu's own button, for the focus to come back to. */
+  triggerRef?: React.Ref<HTMLButtonElement>;
 }
 
 /** Less frequent actions. Websites are published only on Nodbusiness, so there is no export. */
-export function MoreMenu({ businessControls, onLoad, onClear, onFullPreview, onFeedSpotlight, onSaveDraft }: MoreMenuProps) {
+export function MoreMenu({ businessControls, onLoad, onClear, onFullPreview, onFeedSpotlight, onSaveDraft, onHistory, triggerRef }: MoreMenuProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
@@ -253,7 +257,7 @@ export function MoreMenu({ businessControls, onLoad, onClear, onFullPreview, onF
   return (
     <Popover open={open} onOpenChange={(v) => { setOpen(v); if (!v) setConfirmClear(false); }}>
       <PopoverTrigger asChild>
-        <button type="button" className={triggerClass} aria-label={t('studio.more.label')}>
+        <button ref={triggerRef} type="button" className={triggerClass} aria-label={t('studio.more.label')}>
           <MoreHorizontal className="h-4 w-4" aria-hidden="true" /><span className="hidden sm:inline">{t('common.more')}</span>
         </button>
       </PopoverTrigger>
@@ -268,6 +272,9 @@ export function MoreMenu({ businessControls, onLoad, onClear, onFullPreview, onF
           <button type="button" className={`${item} sm:hidden`} onClick={run(onSaveDraft)}><Save className="h-4 w-4" aria-hidden="true" />{t('studio.saveDraft')}</button>
         )}
         <button type="button" className={item} onClick={run(onLoad)}><FolderOpen className="h-4 w-4" aria-hidden="true" />{t('studio.more.loadDraft')}</button>
+        {onHistory && (
+          <button type="button" className={item} onClick={run(onHistory)}><History className="h-4 w-4" aria-hidden="true" />{t('studio.history.title')}</button>
+        )}
         <button type="button" className={item} onClick={run(onFullPreview)}><Expand className="h-4 w-4" aria-hidden="true" />{t('studio.fullPreview')}</button>
         <button type="button" className={`${item} lg:hidden`} onClick={run(() => window.dispatchEvent(new Event('nodbusiness:open-page-guide')))}>
           <HelpCircle className="h-4 w-4" aria-hidden="true" />{t('studio.more.pageGuide')}

@@ -16,7 +16,7 @@ const all = readdirSync(join(root, 'findings')).filter((f) => f.endsWith('.json'
 const ORDER = ['Critical', 'High', 'Medium', 'Low', 'Info'];
 const issues = all.filter((f) => f.status !== 'POSITIVE');
 const count = (list, key, val) => list.filter((f) => f[key] === val).length;
-const esc = (s) => String(s).replace(/\|/g, '\\|');
+const esc = (s) => String(s).replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
 
 const lines = [
   '# Findings summary',

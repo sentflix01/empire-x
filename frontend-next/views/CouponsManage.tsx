@@ -105,7 +105,12 @@ function CouponsManage() {
 
   const generateCode = () => {
     const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-    const code = Array.from({ length: 8 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+    // Random numbers from the browser's crypto, so one shop's codes don't reveal the next (252 = 7 × 36: no bias).
+    let code = "";
+    while (code.length < 8) {
+      const [byte] = crypto.getRandomValues(new Uint8Array(1));
+      if (byte < 252) code += chars[byte % chars.length];
+    }
     setForm(f => ({ ...f, code }));
   };
 

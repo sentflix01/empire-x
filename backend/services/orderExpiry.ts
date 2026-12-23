@@ -9,6 +9,7 @@ import { ROOM_REQUEST_HOLD_HOURS } from '../lib/roomAvailability';
 import { ENQUIRY_OPEN_DAYS } from '../lib/transport';
 import { PUBLIC_ORDER_COLUMNS } from './directOrderRecords';
 import { releaseOrderInventory } from './orderInventory';
+import { alertReportedOrderClosed } from '../lib/paymentReportAlerts';
 import { emailBuyer, escapeHtml, notifyUser } from './orderMessages';
 
 /** A direct order waits this long for the seller to confirm the payment. */
@@ -37,6 +38,8 @@ export async function expireStaleDirectOrders(): Promise<number> {
   if (!rows.length) return 0;
   await releaseOrderInventory(pool as never, rows.map((r) => String(r.id))).catch((err) => logger.error({ err }, 'release stock for expired orders failed'));
   for (const order of rows as Array<Record<string, unknown>>) {
+    const buyerSaidPaid = order.prev_status === 'payment_reported';
+    if (buyerSaidPaid) void alertReportedOrderClosed(order);
     if (order.product_type === 'appointment') {
       if (order.deposit_amount && new Date(String(order.starts_at)).getTime() > Date.now()) {
         // An unpaid deposit releases the time before the visit (Beauty audit F-004): tell both sides.
@@ -93,8 +96,8 @@ export async function expireStaleDirectOrders(): Promise<number> {
       continue;
     }
     void notifyUser(order.buyer_id as string | null, `Order expired: ${String(order.product_title)}`, 'The payment was not confirmed in time.', '/orders');
-    void notifyUser(String(order.seller_id), `Order expired: ${String(order.product_title)}`, order.unit_price === null ? 'The request got no price within 7 days.' : 'No payment was confirmed within 7 days.', '/orders');
-    void emailBuyer(order, `Order expired: ${String(order.product_title)}`, `<p>Your order for ${escapeHtml(order.product_title)} expired because the payment was not confirmed within ${PAYMENT_WINDOW_DAYS} days.</p>`);
+    void notifyUser(String(order.seller_id), `Order expired: ${String(order.product_title)}`, order.unit_price === null ? 'The request got no price within 7 days.' : buyerSaidPaid ? 'The buyer said they paid, but the payment was not confirmed in time. Check your account.' : 'No payment was confirmed within 7 days.', '/orders');
+    void emailBuyer(order, `Order expired: ${String(order.product_title)}`, `<p>Your order for ${escapeHtml(order.product_title)} expired because the payment was not confirmed within ${PAYMENT_WINDOW_DAYS} days.</p>${buyerSaidPaid ? '<p>You told us you paid. Please contact the seller with your payment reference. Nodbusiness does not hold the money.</p>' : ''}`);
   }
   return rows.length;
 }

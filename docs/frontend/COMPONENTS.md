@@ -289,6 +289,12 @@ with hex fields and "Use one colour"; the site's current colours always show as
 selected (a preset or the Custom swatch). Light colours stay readable: the site
 darkens them behind white text with `fillForWhiteText` (`lib/contrast.ts`).
 
+`WebsiteHistoryDialog.tsx` (flag `website_history`, Step 14) opens from Studio's More menu for a saved website: the kept
+versions, a view-only `BuilderPreview` of the chosen one, Restore and Delete. It never changes the live site: Restore hands
+the version to `ShowroomCreate`, read by `lib/websiteHistory.ts` as the live site is, as one Undo step.
+A note above Restore says when the business's plan does not cover the version (`planShort`), and how many of its photos did
+not load. Neither stops Restore; Update checks the plan.
+
 ### Studio: editing from the Live preview
 With the flag `studio_preview_editing` (DECISIONS 2026-12-17), `ShowroomCreate`
 passes `editing` to `BuilderPreview`, which wraps each section in
@@ -529,7 +535,8 @@ Browser tests: `e2e/studio-preview-editing.spec.ts` (on-page editing,
 dragging list items with a mouse and a finger, section and item settings,
 including the first tap on a phone and the bottom sheet, and Step 10's facts in a
 line and words opened in Settings from the Words menu) and
-`e2e/studio-typing-speed.spec.ts` (the speed guard), sharing `e2e/studio.ts`.
+`e2e/studio-typing-speed.spec.ts` (the speed guard), sharing `e2e/studio.ts`;
+`e2e/studio-website-history.spec.ts` covers the history screen.
 Small controls keep their size and get a 44 px invisible hit area with the
 `.tap-target` utility (built into Switch, Checkbox, Radio, Slider and the
 small/icon Button); never add `min-height` to every button.

@@ -30,5 +30,7 @@
   "createFirst": "Create Your First Business",
   "edit": "Edit {{name}}",
   "aBusiness": "business",
-  "addNew": "Add New Business"
+  "addNew": "Add New Business",
+  "updated": "Updated {{time}}",
+  "loadFailed": "Your sales figures could not be loaded. Your orders are safe."
 }

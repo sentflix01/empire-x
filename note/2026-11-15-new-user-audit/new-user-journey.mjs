@@ -51,7 +51,7 @@ async function otpFor(addr, since) {
     // `since` is a byte offset (statSync size): slice the bytes, not the decoded characters.
     const text = fs.readFileSync(LOG).subarray(since).toString('utf8');
     // eslint-disable-next-line no-control-regex
-    const m = [...text.replace(/\x1b\[[0-9;]*m/g, '').matchAll(new RegExp(`DEV OTP for ${addr.replace(/[.+]/g, '\\$&')}: (\\d{6})`, 'g'))].pop();
+    const m = [...text.replace(/\x1b\[[0-9;]*m/g, '').matchAll(new RegExp(`DEV OTP for ${addr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}: (\\d{6})`, 'g'))].pop();
     if (m) return m[1];
     await new Promise((r) => setTimeout(r, 250));
   }
