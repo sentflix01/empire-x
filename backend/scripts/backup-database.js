@@ -40,9 +40,15 @@ const pool = require('../db/poolJsShim.cjs');
 const RETENTION_DAYS = parseInt(process.env.BACKUP_RETENTION_DAYS ?? '14', 10);
 const LOCAL_DIR = path.join('/app', 'backups');
 
-function getBackupConnectionString() {
-  // Allow explicit override for backup (e.g., use pooler on Render to avoid IPv6)
-  const raw = process.env.BACKUP_DATABASE_URL || process.env.DATABASE_URL;
+function getBackupConnectionString(env = process.env) {
+  // BACKUP_DATABASE_URL is an optional override. One that is blank or not a URL
+  // stopped every backup, so fall back to the address the app itself uses.
+  const override = (env.BACKUP_DATABASE_URL || '').trim();
+  const usable = /^postgres(ql)?:\/\//i.test(override) && URL.canParse(override);
+  if (override && !usable) {
+    logger.warn('backup: BACKUP_DATABASE_URL is not a valid postgres:// URL; using DATABASE_URL. Fix or remove it.');
+  }
+  const raw = usable ? override : env.DATABASE_URL;
   // pg_dump rejects the driver's `pgbouncer=true` parameter and cannot dump
   // through the Supabase transaction pooler. Always use the sanitized URL.
   return stripPgbouncerParam(raw);
@@ -84,12 +90,12 @@ const FAILURE_REASONS = [
   ['invalid_database_url', /invalid url|invalid uri|percent-encoded|invalid integer value/i],
   ['timeout', /time(d)? ?out/i],
   ['disk', /enospc|no space left|eacces|erofs/i],
-  ['r2_upload', /\br2\b|bucket|access ?denied|signature/i],
   ['connection', /connection to server|connection refused|closed the connection|could not translate host|address not available/i],
 ];
 
 /** A fixed code for a failure, safe to show in the workflow log; the message itself may hold secrets. */
 function failureReason(err) {
+  if (err?.publicReason) return err.publicReason;
   const text = `${err?.code ?? ''} ${err?.name ?? ''} ${err?.message ?? err}`;
   return FAILURE_REASONS.find(([, pattern]) => pattern.test(text))?.[0] ?? 'unknown';
 }
@@ -372,8 +378,14 @@ async function dumpAndStore() {
   }
 
   const key = `${BACKUP_PREFIX}${path.basename(gzPath)}`;
-  const client = r2Client(target);
-  const uploaded = await uploadToR2(target, gzPath, key, client);
+  let client, uploaded;
+  try {
+    client = r2Client(target);
+    uploaded = await uploadToR2(target, gzPath, key, client);
+  } catch (err) {
+    // An R2 "Invalid URL" or "Access Denied" must not read as a database problem.
+    throw Object.assign(err, { publicReason: 'r2_upload' });
+  }
   fs.unlinkSync(gzPath); // the durable copy exists remotely; drop the local temp
   const destination = `r2:${target.bucket}/${key} (${uploaded} bytes)`;
 
@@ -453,19 +465,27 @@ function recordFailure(err) {
 /**
  * The `database-backup` scheduled job (routes/internalJobs.ts). Called once a
  * day; skips when the schedule is disabled or the last successful backup is
- * under `minAgeHours` old, so a second call the same day does nothing. A
- * failure is recorded and thrown, so the workflow run shows it.
+ * under `minAgeHours` old, so a second call the same day does nothing.
+ *
+ * Any run that leaves no copy in the private bucket throws, so the workflow
+ * turns red (DECISIONS 2026-12-23): a green job must mean a permanent backup.
+ * The workflow log is public, so the result names neither bucket nor file.
  */
 async function runScheduledBackup({ minAgeHours = 23 } = {}) {
   if (!backupScheduleEnabled()) return { skipped: 'disabled' };
   const ageHours = await hoursSinceLastSuccessfulBackup().catch(() => null);
   if (ageHours !== null && ageHours < minAgeHours) return { skipped: 'recent', lastSuccessHoursAgo: Math.round(ageHours * 10) / 10 };
+  let result;
   try {
-    return await runBackup();
+    result = await runBackup();
   } catch (err) {
     if (recordFailure(err)) throw Object.assign(err, { publicReason: failureReason(err) });
-    return { ok: false, reason: 'neon_compute_quota' };
+    result = { ok: false, reason: 'neon_compute_quota' };
   }
+  if (result.ok) return { ok: true, durationMs: result.durationMs };
+  if (result.reason === 'already_running') return { skipped: 'already_running' };
+  // The outcome itself is already recorded (not_durable or skipped).
+  throw Object.assign(new Error(`No permanent backup was stored: ${result.reason}`), { publicReason: result.reason });
 }
 
 function startBackupSchedule() {
@@ -486,7 +506,7 @@ function startBackupSchedule() {
   logger.info('backup: daily schedule active (retention %s days)', RETENTION_DAYS);
 }
 
-module.exports = { runBackup, runScheduledBackup, startBackupSchedule, stripPgbouncerParam, pgDumpEnv, failureReason, backupTarget, selectExpired, pruneR2, uploadToR2 };
+module.exports = { runBackup, runScheduledBackup, startBackupSchedule, stripPgbouncerParam, pgDumpEnv, getBackupConnectionString, failureReason, backupTarget, selectExpired, pruneR2, uploadToR2 };
 
 // CLI entry point
 if (require.main === module) {
