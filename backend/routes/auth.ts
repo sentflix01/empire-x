@@ -1370,7 +1370,7 @@ router.delete('/me', requireAuth, async (req: Request, res: Response) => {
   forceDisconnectUser(userId);
   // Files go only after the database change committed, so a refused or failed
   // deletion never loses them. Failures are logged; the account stays deleted.
-  const files = await deleteStoredFiles(fileRefs);
+  const files = await deleteStoredFiles(fileRefs, { ownerId: userId });
   if (files.failed) logger.warn({ userId, ...files }, 'account deletion: some stored files could not be deleted');
   res.clearCookie('refresh_token', {
     httpOnly: true,

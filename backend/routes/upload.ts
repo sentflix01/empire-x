@@ -3,7 +3,8 @@ import type { Request, Response, NextFunction } from 'express';
 import multer from 'multer';
 import logger from '../lib/logger';
 import { requireAuth } from '../middleware/auth';
-import upload, { uploadFile, isCloudStorageConfigured, validateFileBytes, SIGNATURE_BYTES, ownUploadPath } from '../middleware/upload';
+import upload, { uploadFile, isCloudStorageConfigured, validateFileBytes, SIGNATURE_BYTES, deletePublicUpload, ownUploadPath } from '../middleware/upload';
+import { recordUploadOrDiscard } from '../lib/uploadLedger';
 import { signDemoAssetToken } from '../middleware/demoEnvironment';
 
 const router = Router();
@@ -64,6 +65,7 @@ async function storeFile(req: Request, file: Express.Multer.File): Promise<Store
   } else {
     throw Object.assign(new Error('Upload failed — no storage configured'), { statusCode: 500 });
   }
+  await recordUploadOrDiscard(req.user!.id, url, file.mimetype, file.size ?? null, deletePublicUpload);
   return { url, filename: file.originalname, mimetype: file.mimetype, size: file.size };
 }
 

@@ -33,6 +33,11 @@ import { PENDING_REVIEW, REMOVED_CONTENT_RETENTION_DAYS, fileRefsOf } from './mo
 type Queryable = Pick<PoolClient, 'query'>;
 export type RetainedTarget = 'post' | 'comment' | 'message' | 'product';
 
+/** A file reference and the account whose content held it (NB-576). */
+interface OwnedRef { ref: string; owner: string | null }
+const owned = (refs: string[], owner: unknown): OwnedRef[] =>
+  refs.map((ref) => ({ ref, owner: owner == null ? null : String(owner) }));
+
 /** Rows purged per table per run; the next daily run takes the rest. */
 export const PURGE_BATCH = 500;
 
@@ -92,12 +97,12 @@ async function idsOf(db: Queryable, sql: string): Promise<string[]> {
  * Deletes posts (with their likes and saves, which have no foreign key) and
  * returns their file references. A post with a kept comment is skipped.
  */
-async function deletePosts(db: Queryable, ids: string[], refs: string[]): Promise<number> {
+async function deletePosts(db: Queryable, ids: string[], refs: OwnedRef[]): Promise<number> {
   if (!ids.length) return 0;
   const { rows } = await db.query(
     `DELETE FROM posts p WHERE p.id = ANY($1::uuid[])
        AND NOT EXISTS (SELECT 1 FROM comments rc WHERE rc.post_id = p.id AND rc.author_id <> p.author_id AND ${retainedSql('comment', 'rc')})
-     RETURNING p.id, p.image_url`,
+     RETURNING p.id, p.image_url, p.author_id`,
     [ids],
   );
   const gone = rows.map((r) => String(r.id));
@@ -105,7 +110,7 @@ async function deletePosts(db: Queryable, ids: string[], refs: string[]): Promis
     await db.query("DELETE FROM likes WHERE target_type = 'post' AND target_id = ANY($1::uuid[])", [gone]);
     await db.query("DELETE FROM saves WHERE target_type = 'post' AND target_id = ANY($1::uuid[])", [gone]);
   }
-  for (const r of rows) refs.push(...fileRefsOf('post', r));
+  for (const r of rows) refs.push(...owned(fileRefsOf('post', r), r.author_id));
   return gone.length;
 }
 
@@ -118,10 +123,10 @@ async function deleteComments(db: Queryable, ids: string[], countDown: boolean):
   return rows.length;
 }
 
-async function deleteMessages(db: Queryable, ids: string[], refs: string[]): Promise<number> {
+async function deleteMessages(db: Queryable, ids: string[], refs: OwnedRef[]): Promise<number> {
   if (!ids.length) return 0;
-  const { rows } = await db.query('DELETE FROM messages WHERE id = ANY($1::uuid[]) RETURNING id, type, content', [ids]);
-  for (const r of rows) refs.push(...fileRefsOf('message', r));
+  const { rows } = await db.query('DELETE FROM messages WHERE id = ANY($1::uuid[]) RETURNING id, type, content, sender_id', [ids]);
+  for (const r of rows) refs.push(...owned(fileRefsOf('message', r), r.sender_id));
   return rows.length;
 }
 
@@ -132,7 +137,7 @@ async function deleteMessages(db: Queryable, ids: string[], refs: string[]): Pro
  */
 export async function purgeRemovedContent(db: import('pg').Pool = pool): Promise<PurgeResult> {
   const client = await db.connect();
-  const refs: string[] = [];
+  const refs: OwnedRef[] = [];
   const result: PurgeResult = {
     posts: 0, comments: 0, messages: 0, products: 0, business_reviews: 0,
     leftovers: { posts: 0, comments: 0, messages: 0 }, files: { deleted: 0, external: 0, failed: 0 },
@@ -152,10 +157,10 @@ export async function purgeRemovedContent(db: import('pg').Pool = pool): Promise
 
     // Orders point at products: blank the listing, keep the row.
     const { rows: products } = await client.query(
-      `SELECT p.id, p.images FROM products p WHERE p.purged_at IS NULL AND ${dueSql('product', 'p')} ${limit}`,
+      `SELECT p.id, p.images, p.seller_id FROM products p WHERE p.purged_at IS NULL AND ${dueSql('product', 'p')} ${limit}`,
     );
     if (products.length) {
-      for (const r of products) refs.push(...fileRefsOf('product', r));
+      for (const r of products) refs.push(...owned(fileRefsOf('product', r), r.seller_id));
       await client.query(
         `UPDATE products SET title = '[removed]', description = NULL, images = NULL, tags = NULL, attributes = NULL,
                 purged_at = NOW(), updated_at = NOW()
@@ -207,7 +212,11 @@ export async function purgeRemovedContent(db: import('pg').Pool = pool): Promise
   }
 
   // A file is deleted only when no remaining row still points at it.
-  const unique = [...new Set(refs)];
+  // And only if the author of the removed content uploaded it: a post can
+  // point at anyone's photo (NB-576).
+  const owners = new Map<string, string[]>();
+  for (const { ref, owner } of refs) owners.set(ref, [...(owners.get(ref) ?? []), ...(owner ? [owner] : [])]);
+  const unique = [...owners.keys()];
   const stillUsed = unique.length
     ? new Set((await db.query(
       `SELECT content AS ref FROM messages WHERE content = ANY($1::text[])
@@ -216,7 +225,7 @@ export async function purgeRemovedContent(db: import('pg').Pool = pool): Promise
     )).rows.map((r) => String(r.ref)))
     : new Set<string>();
   const toDelete = unique.filter((r) => !stillUsed.has(r));
-  if (toDelete.length) result.files = await deleteStoredFiles(toDelete);
+  if (toDelete.length) result.files = await deleteStoredFiles(toDelete, { owners });
 
   const total = result.posts + result.comments + result.messages + result.products + result.business_reviews
     + result.leftovers.posts + result.leftovers.comments + result.leftovers.messages;
