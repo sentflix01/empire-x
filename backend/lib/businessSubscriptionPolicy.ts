@@ -1,9 +1,11 @@
 import pool from '../db/pool';
 import { FREE_SITE_BLOCKER_MESSAGES, freeSiteBlocker } from './freeSite';
 import { liveSubscriptionSql } from './liveBusinessSql';
+import { TIER_LIMITS, type Tier } from './subscriptionPlans';
 const sectionRequirements = require('./builderSectionRequirements') as {
   BUILDER_SECTION_TIERS: { freemium: readonly string[]; premium: readonly string[]; pro: readonly string[] };
   getRequiredBusinessTier: (sections: unknown) => BusinessPlanTier | null;
+  sectionsForTier: <T>(sections: T, tier: string) => T;
 };
 
 export type BusinessPlanTier = 'normal' | 'premium' | 'pro';
@@ -16,6 +18,13 @@ export const getRequiredBusinessTier = sectionRequirements.getRequiredBusinessTi
 
 /** The 402 answer when a website cannot be published on the business's level, with the reason. */
 export async function subscriptionRequiredBody(businessId: string, ownerId: string, draftId: string, required: BusinessPlanTier, sections: unknown) {
+  const access = await getBusinessSubscriptionAccess(businessId);
+  if (access?.paid && await paidSiteBlocker(access, sections, draftId) === 'websites') {
+    const max = TIER_LIMITS[access.tier as Tier].maxShowrooms;
+    const next = access.tier === 'premium' ? 'pro' : 'premium';
+    return { error: 'subscription_required', businessId, draftId, requiredTier: next, reason: 'websites',
+      message: `Your plan includes ${max} published website${max === 1 ? '' : 's'} per business. Unpublish one, or choose ${next === 'pro' ? 'Pro' : 'Premium'}.` };
+  }
   const blocker = required === 'normal' ? await freeSiteBlocker(businessId, ownerId, sections, draftId) : null;
   const requiredTier = required === 'normal' ? 'premium' : required;
   const reason = blocker ?? 'sections';
@@ -86,12 +95,57 @@ export async function getBusinessSubscriptionAccess(businessId: string): Promise
   };
 }
 
-/** A running paid plan that covers the sections, or a small website on Free. */
+/**
+ * Why a running paid plan does not cover publishing this site: its sections,
+ * or the number of websites. A site that is already online for this business
+ * can always be edited, so nobody is locked out of what they have.
+ */
+async function paidSiteBlocker(access: BusinessSubscriptionAccess, sections: unknown, showroomId?: string | null): Promise<'sections' | 'websites' | null> {
+  const required = getRequiredBusinessTier(sections);
+  if (!required || !businessTierMeetsRequirement(access.tier, required)) return 'sections';
+  const max = TIER_LIMITS[access.tier as Tier]?.maxShowrooms ?? 1;
+  if (max === Infinity) return null;
+  const { rows: [sites] } = await pool.query<{ others: number; online: boolean }>(
+    `SELECT COUNT(*) FILTER (WHERE $2::uuid IS NULL OR id <> $2::uuid)::int AS others,
+            COALESCE(BOOL_OR(id = $2::uuid), FALSE) AS online
+       FROM showrooms WHERE business_id = $1 AND status = 'published'`,
+    [access.businessId, showroomId ?? null],
+  );
+  return !sites?.online && (sites?.others ?? 0) >= max ? 'websites' : null;
+}
+
+/**
+ * Online booking (appointments, rooms, tours, rentals, classes, gift cards)
+ * comes with a paid plan. On Free the owner can prepare it, but visitors
+ * cannot use it. The 24-hour grace after a paid period counts as paid.
+ */
+export function takesOnlineBookings(access: BusinessSubscriptionAccess | null): boolean {
+  return !!access && !access.hiddenFromPublic && !!access.tier && access.tier !== 'freemium';
+}
+
+/**
+ * Sites as visitors may see them. A business that moved to a lower paid plan
+ * keeps every section saved, but the ones above its plan are not shown until
+ * it upgrades again. (A Free site never has any: lib/freeSite.ts.)
+ */
+export async function withoutSectionsAbovePlan<T extends Record<string, unknown>>(sites: T[]): Promise<T[]> {
+  const ids = [...new Set(sites.filter((s) => s.business_id && sectionRequirements.sectionsForTier(s.sections, 'normal') !== s.sections).map((s) => String(s.business_id)))];
+  if (!ids.length) return sites;
+  const { rows } = await pool.query<{ business_id: string; tier: string }>(
+    `SELECT business_id, tier FROM business_subscriptions WHERE business_id = ANY($1::uuid[]) AND tier IN ('normal', 'premium')`, [ids]);
+  const tiers = new Map(rows.map((r) => [r.business_id, r.tier]));
+  return sites.map((s) => {
+    const tier = tiers.get(String(s.business_id));
+    return tier ? { ...s, sections: sectionRequirements.sectionsForTier(s.sections, tier) } : s;
+  });
+}
+
+/** A running paid plan that covers the sections and the number of websites, or a small website on Free. */
 export async function canPublishBusinessSite(businessId: string, ownerId: string, sections: unknown, showroomId?: string | null): Promise<boolean> {
   const access = await getBusinessSubscriptionAccess(businessId);
   const requiredTier = getRequiredBusinessTier(sections);
   if (!access || access.ownerId !== ownerId || !requiredTier) return false;
-  if (access.paid) return businessTierMeetsRequirement(access.tier, requiredTier);
+  if (access.paid) return await paidSiteBlocker(access, sections, showroomId) === null;
   return await freeSiteBlocker(businessId, ownerId, sections, showroomId) === null;
 }
 

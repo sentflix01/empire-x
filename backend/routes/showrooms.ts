@@ -11,7 +11,7 @@ import { requireAuth, optionalAuth } from '../middleware/auth';
 import { listRecords, getRecord, createRecord, updateRecord, deleteRecord } from '../utils/crud';
 import { runDoctor } from '../lib/showroomDoctor';
 import { recordEvent } from '../lib/telemetry';
-import { canPublishBusinessSite, getBusinessSubscriptionAccess, getRequiredBusinessTier, isBusinessOwnerBlocked, subscriptionRequiredBody } from '../lib/businessSubscriptionPolicy';
+import { canPublishBusinessSite, getBusinessSubscriptionAccess, getRequiredBusinessTier, isBusinessOwnerBlocked, subscriptionRequiredBody, withoutSectionsAbovePlan } from '../lib/businessSubscriptionPolicy';
 import { announceShowroomPublished, type PublishedShowroom } from '../lib/showroomAnnouncement';
 import { businessViewGate, notPrivateBusinessSql, rejectViewGate } from '../lib/siteVisibility';
 import rateLimit from 'express-rate-limit';
@@ -58,11 +58,12 @@ router.get('/', optionalAuth, cacheUnlessOwnList, async (req: Request, res: Resp
     if (owner_id) filter.owner_id = owner_id;
     if (status)   filter.status   = status;
     if (category) filter.category = category;
-    res.json(await listRecords('showrooms', {
+    const sites = await listRecords<Record<string, unknown>>('showrooms', {
       filter, sort, limit, realOnly: req.realOnly,
       paidBusinessGrace: status === 'published' && owner_id !== req.user?.id,
       publicOnly: !req.user,
-    }));
+    });
+    res.json(ownList ? sites : await withoutSectionsAbovePlan(sites));
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'Failed to fetch showrooms');
     res.status(500).json({ error: 'Failed to fetch showrooms' });
@@ -106,9 +107,11 @@ router.get('/slug/:slug', optionalAuth, async (req: Request, res: Response) => {
     // The owner looking at their own site is not a visitor. Neither is the
     // server render of the public page (search engines and link previews fetch
     // it too): it passes ?count_view=false and the browser's request counts.
-    if (isOwner || req.query.count_view === 'false') { res.json(rows[0]); return; }
+    if (isOwner) { res.json(rows[0]); return; }
+    const [site] = await withoutSectionsAbovePlan(rows);
+    if (req.query.count_view === 'false') { res.json(site); return; }
     await pool.query('UPDATE showrooms SET view_count=view_count+1 WHERE id=$1', [rows[0].id]);
-    res.json({ ...rows[0], view_count: rows[0].view_count + 1 });
+    res.json({ ...site, view_count: rows[0].view_count + 1 });
   } catch { res.status(500).json({ error: 'Failed to fetch showroom' }); }
 });
 
@@ -298,7 +301,7 @@ router.get('/:id', optionalAuth, async (req: Request, res: Response) => {
     if (showroom.status === 'published' && !isOwner && rejectViewGate(res, businessViewGate(access, req), 'Showroom not found')) return;
     if (showroom.status !== 'published' && showroom.owner_id !== req.user?.id) { res.status(404).json({ error: 'Showroom not found' }); return; }
     if (showroom.expires_at && new Date(String(showroom.expires_at)).getTime() <= Date.now()) { res.status(404).json({ error: 'Showroom not found' }); return; }
-    res.json(showroom);
+    res.json(isOwner ? showroom : (await withoutSectionsAbovePlan([showroom]))[0]);
   } catch { res.status(500).json({ error: 'Failed to fetch showroom' }); }
 });
 
@@ -417,6 +420,8 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
       }
     }
     const currentAccess = existing.business_id ? await getBusinessSubscriptionAccess(existing.business_id) : null;
+    // Moving a live site to another business must fit that business's level too.
+    const movesBusiness = typeof updates.business_id === 'string' && updates.business_id !== existing.business_id;
     let businessId = typeof updates.business_id === 'string' ? updates.business_id : existing.business_id ?? undefined;
     if (!businessId && !req.user!.is_demo) {
       const { rows } = await pool.query<{ id: string }>('SELECT id FROM businesses WHERE owner_id=$1 ORDER BY created_at ASC LIMIT 2', [req.user!.id]);
@@ -432,7 +437,7 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
     // sections, not only when status:'published' is sent: otherwise a live
     // site could be edited to add sections above its plan.
     const publishesSections = updates.status === 'published'
-      || (updates.status === undefined && existing.status === 'published' && updates.sections !== undefined);
+      || (updates.status === undefined && existing.status === 'published' && (updates.sections !== undefined || movesBusiness));
     // Template photos are examples only (owner decision 10 Dec 2026), for every account.
     const samplePhotosLeft = publishesSections ? [...findSamplePhotos(updates.sections ?? existing.sections), ...findSampleSiteImages({
       cover_image: updates.cover_image !== undefined ? updates.cover_image : existing.cover_image,

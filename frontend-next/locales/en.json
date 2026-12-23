@@ -2667,6 +2667,12 @@
       "account": "Your account already has a business on Free. Choose Premium for this one.",
       "card_subscription": "This business has a card subscription waiting for payment. Update your card or cancel it first."
     },
+    "premiumWebsites": "Premium includes 3 published websites per business. Unpublish one, or choose Pro.",
+    "bookingNeedsPlan": "You can prepare this now. Visitors can book online when this business has the Premium plan.",
+    "seePlans": "See plans",
+    "importInto": "Bulk import adds products to",
+    "analyticsLockedTitle": "Charts, saves and reports come with Premium",
+    "analyticsLockedText": "Free shows your sales, orders and views above, and your latest orders below.",
     "freeHow": "No payment needed: build a small website in Studio and press Publish. One business per account.",
     "requiredText": "The plan is required to publish this website.",
     "publishFree": "Want to publish free? Keep up to 5 basic sections and remove the others.",
@@ -5754,7 +5760,7 @@
       "inventory_catalog": {
         "label": "Product catalogue",
         "purpose": "All your products from My Products, with search and categories. Updates by itself.",
-        "tierLabel": "Pro feature",
+        "tierLabel": "Premium feature",
         "tierFeatures": {
           "0": "Your live products",
           "1": "Search and categories",

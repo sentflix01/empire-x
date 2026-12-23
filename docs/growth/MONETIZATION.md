@@ -65,7 +65,7 @@ decision. USD prices apply only to businesses outside Ethiopia.
 | Plan | Price / month | Main limits and features |
 |---|---|---|
 | **Free** | 0 | 1 website, 5 basic sections, 50 products, one Free business per account |
-| **Premium** | ETB 700 (USD $9) | 3 showrooms, 10,000 products, 25 sections; analytics, bulk import |
+| **Premium** | ETB 700 (USD $9) | 3 showrooms, 10,000 products, 25 sections; online booking, analytics, bulk import |
 | **Pro** | ETB 1,500 (USD $19) | Unlimited showrooms and products; everything in Premium plus live location tracking |
 | **Enterprise** | Custom | Negotiated |
 | **Normal** (closed 2026-12-22) | ETB 100 (USD $1) | No longer sold; moves to Free when the paid time ends |

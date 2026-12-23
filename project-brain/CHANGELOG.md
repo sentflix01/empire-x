@@ -2,6 +2,9 @@
 
 ## 2026-12-22 — Plan for companies that already have a website
 
+- **Every level gets what its plan says, and the server checks it.** Fixed: website and product limits on Premium, the
+  product catalogue on Premium, online booking and full analytics open to Free, plans of owners with several businesses,
+  and Pro sections after moving to Premium. Table: `docs/backend/SUBSCRIPTIONS.md` (DECISIONS 2026-12-23).
 - "Start from scratch" in Studio now starts with a page that publishes on Free in every category (it had 6 or more sections
   in nine of ten), and the plan page says how to publish free when only the sections need Premium.
 - New prices: Premium ETB 700 / USD 9, Pro ETB 1,500 / USD 19, 12 months for the price of 10; sellers who paid earlier keep

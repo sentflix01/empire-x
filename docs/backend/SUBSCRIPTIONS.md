@@ -24,7 +24,34 @@ published website, 50 products (drafts count), and one Free business per account
 `freemium`. The public visibility rule is in one place: `liveSubscriptionSql()` for SQL and
 `getBusinessSubscriptionAccess().hiddenFromPublic` for routes. When Free is not enough, publishing answers
 `402 subscription_required` with `requiredTier` and a `reason`: `sections`, `websites`, `products`, `account` or
-`card_subscription`. Adding a 51st product answers `403 product_limit`.
+`card_subscription`. Adding a 51st product answers `403 product_limit`. On a paid plan `reason` is `sections` or `websites`.
+
+### What each level gets, and where the server checks it
+
+Checked with one real account per level in `backend/test/db/planLevels.db.test.js` (2026-12-23).
+
+| Service | Free | Premium | Pro | Checked in |
+|---------|------|---------|-----|------------|
+| Sections on a website | 5 basic | 25, Premium types | No limit, all types | `getRequiredBusinessTier()` at publish |
+| Published websites per business | 1 | 3 | No limit | `canPublishBusinessSite()` |
+| Products per business, drafts included | 50 | 10,000 | No limit | `productAllowance()` |
+| Product catalogue section | No | Yes | Yes | at publish |
+| Online booking: appointments, rooms, tours, rentals, classes, gift cards | Prepare only | Yes | Yes | `takesOnlineBookings()` |
+| Bulk import | No | Yes | Yes | `checkTierLimit('bulk_import')` |
+| Analytics | Main numbers, latest orders | Charts, saves, CSV report | Same as Premium | `/analytics` page; saves also in `GET /api/saves/my-products` |
+| Live GPS location | No | No | Yes | `checkTierLimit('live_location_tracking')` |
+| Storage (5 / 50 / 500 GB) | **Not checked** | **Not checked** | **Not checked** | nothing measures uploaded files |
+| Priority support | No | No | **Promised, no tool for it** | a person must answer Pro sellers first |
+| AI help | 30 texts and 50 chat messages an hour, the same for every level | Same | Same | `routes/ai.ts` |
+
+- **A limit stops new additions only.** Websites, products and sections a business already has stay saved. A live website
+  over the limit can still be edited.
+- **Moving from Pro to Premium:** visitors no longer see the Pro sections; the owner does, and they return on upgrade
+  (`withoutSectionsAbovePlan()`).
+- **Charts are drawn in the browser** from the owner's own orders and products, so that part of the lock is on the page only.
+  "All businesses" opens when at least one business has Premium.
+- **A closed Normal plan** keeps online booking until its paid time ends.
+- **Enterprise** has no stored level yet: a price and terms are agreed with the seller, and external API data is coming soon.
 
 **Normal is no longer sold (owner, 2026-12-22):** Free includes the same. `/quote`, `/checkout` and `/create` answer
 `400 plan_closed`. Paid time runs to its end and the website then moves to Free. A Normal payment started before the
@@ -387,6 +414,9 @@ On 403, returns:
 }
 ```
 
+Each business has its own plan. Name the business with `?business_id=` or a `business_id` body field; it must be the
+caller's (`403 forbidden` otherwise). Without one, the caller's oldest business that has the feature is used.
+
 Feature → Minimum tier mapping:
 
 | Feature | Minimum Tier |
@@ -396,7 +426,7 @@ Feature → Minimum tier mapping:
 | `api_keys` | premium (once built; flag `business_integrations` is off) |
 | `analytics` | premium |
 | `builder_premium` | premium |
-| `external_data_sources` | premium (create, edit, map; disable and delete stay open) |
+| `external_data_sources` | Enterprise, coming soon (create, edit, map; disable and delete stay open) |
 | `live_location_tracking` | pro |
 | `builder_pro` | pro |
 

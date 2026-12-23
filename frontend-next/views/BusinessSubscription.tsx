@@ -265,7 +265,7 @@ function BusinessSubscription() {
 
       {requiredTier && (
         <div role="status" className="rounded-xl border border-primary/50 bg-primary/10 p-4 text-sm">
-          <p className="font-semibold">{freeReason ? t(`billing.freeReason.${freeReason}`) : t('billing.requiredTitle', { plan: requiredTierLabel })}</p>
+          <p className="font-semibold">{freeReason === 'websites' && requiredTier === 'pro' ? t('billing.premiumWebsites') : freeReason ? t(`billing.freeReason.${freeReason}`) : t('billing.requiredTitle', { plan: requiredTierLabel })}</p>
           <p className="mt-1 text-muted-foreground">
             {requiredPlan ? `${t('billing.perMonth', { price: formatMonthlyPrice(keptPrice(requiredPlan.tier) ?? requiredPlan.prices[selectedCurrency], selectedCurrency) })} ` : ''}
             {t('billing.requiredText')}

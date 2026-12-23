@@ -15,13 +15,11 @@
  */
 import React, { useState, useEffect } from 'react';
 import { Lock } from 'lucide-react';
-import client from '@/lib/api/client';
 import UpgradePromptModal from './UpgradePromptModal';
 import { useLocalizedSections } from '@/lib/useLocalizedSections';
+import { fetchPlanLevel, levelMeets, type PlanLevel } from '@/lib/planLevel';
 
-// ── Tier ordering ─────────────────────────────────────────────────────────────
-const TIER_ORDER = ['freemium', 'premium', 'pro'] as const;
-type Tier = typeof TIER_ORDER[number];
+type Tier = PlanLevel;
 
 const FEATURE_REQUIRED_TIER: Record<string, Tier> = {
   bulk_import:              'premium',
@@ -33,10 +31,6 @@ const FEATURE_REQUIRED_TIER: Record<string, Tier> = {
   builder_pro:              'pro',
 };
 
-function tierMeets(current: Tier, required: Tier): boolean {
-  return TIER_ORDER.indexOf(current) >= TIER_ORDER.indexOf(required);
-}
-
 // ── Hook ──────────────────────────────────────────────────────────────────────
 interface TierGateResult {
   allowed: boolean;
@@ -46,20 +40,20 @@ interface TierGateResult {
   tierFeatures: string[];
 }
 
-export function useTierGate(feature: string): TierGateResult {
+/** `businessId`: whose plan counts. Needed when the owner has several businesses. */
+export function useTierGate(feature: string, businessId?: string | null): TierGateResult {
   const { getSection } = useLocalizedSections();
   const [currentTier, setCurrentTier] = useState<Tier>('freemium');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    client.get('/api/subscriptions/my')
-      .then((r) => { setCurrentTier((r.data.tier as Tier) ?? 'freemium'); })
-      .catch(() => { setCurrentTier('freemium'); })
-      .finally(() => setLoading(false));
-  }, []);
+    let live = true;
+    void fetchPlanLevel(businessId).then((level) => { if (live) { setCurrentTier(level); setLoading(false); } });
+    return () => { live = false; };
+  }, [businessId]);
 
   const requiredTier: Tier = FEATURE_REQUIRED_TIER[feature] ?? 'premium';
-  const allowed = tierMeets(currentTier, requiredTier);
+  const allowed = levelMeets(currentTier, requiredTier);
 
   // Pull tierFeatures from builderSections if this is a section key
   const sectionDef = getSection(feature);
@@ -71,6 +65,8 @@ export function useTierGate(feature: string): TierGateResult {
 // ── Component ─────────────────────────────────────────────────────────────────
 interface TierGatedSectionProps {
   feature: string;
+  /** Whose plan counts, when the owner has several businesses. */
+  businessId?: string | null;
   children: React.ReactNode;
   /** Custom lock UI — shown instead of default lock overlay when not allowed */
   fallback?: React.ReactNode;
@@ -78,10 +74,11 @@ interface TierGatedSectionProps {
 
 export default function TierGatedSection({
   feature,
+  businessId,
   children,
   fallback,
 }: TierGatedSectionProps) {
-  const { allowed, loading, currentTier, requiredTier, tierFeatures } = useTierGate(feature);
+  const { allowed, loading, currentTier, requiredTier, tierFeatures } = useTierGate(feature, businessId);
   const [showModal, setShowModal] = useState(false);
 
   if (loading) {
@@ -105,7 +102,7 @@ export default function TierGatedSection({
             {feature.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}
           </p>
           <p className="text-xs text-primary/70 mt-0.5">
-            Requires {requiredTier === 'pro' ? 'Enterprise' : 'Pro'} plan — click to upgrade
+            Requires the {requiredTier === 'pro' ? 'Pro' : 'Premium'} plan. Click to upgrade
           </p>
         </button>
 

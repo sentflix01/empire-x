@@ -4,7 +4,7 @@
  * account, so the level cannot be used to publish many sites without paying.
  */
 import pool from '../db/pool';
-import { TIER_LIMITS } from './subscriptionPlans';
+import { TIER_LIMITS, type Tier } from './subscriptionPlans';
 
 const { getRequiredBusinessTier } = require('./builderSectionRequirements') as {
   getRequiredBusinessTier: (sections: unknown) => string | null;
@@ -100,9 +100,16 @@ export async function moveLapsedToFree(businessId: string, now: Date, lastChance
   return !!rowCount;
 }
 
-/** How many more products a business may add; null when it is not on Free. */
-export async function freeProductRoom(businessId: string): Promise<number | null> {
-  const { rows } = await pool.query(
-    `SELECT 1 FROM business_subscriptions WHERE business_id = $1 AND tier = 'freemium' AND free_site_since IS NOT NULL`, [businessId]);
-  return rows.length ? Math.max(0, FREE_MAX_PRODUCTS - await productCount(businessId)) : null;
+/**
+ * How many more products a business may add on its level, or null when there
+ * is no limit: Pro, or a business that is not online yet (its products are
+ * counted when it publishes).
+ */
+export async function productAllowance(businessId: string): Promise<{ tier: Tier; limit: number; room: number } | null> {
+  const { rows: [sub] } = await pool.query<{ tier: Tier }>(
+    `SELECT tier FROM business_subscriptions
+      WHERE business_id = $1 AND CASE WHEN tier = 'freemium' THEN free_site_since IS NOT NULL ELSE current_period_end > NOW() END`, [businessId]);
+  const limit = sub ? TIER_LIMITS[sub.tier]?.maxProducts : undefined;
+  if (!sub || limit === undefined || limit === Infinity) return null;
+  return { tier: sub.tier, limit, room: Math.max(0, limit - await productCount(businessId)) };
 }

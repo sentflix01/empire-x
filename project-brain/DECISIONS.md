@@ -3875,3 +3875,29 @@ items in the open list until confirmed.
 - **Still open:** the survey, now to check the price; the accountant's answer on VAT; the lawyer's check of Terms 4.1.
 - **How to reverse:** change `PLANS` and `YEARLY_PAID_MONTHS` in `backend/lib/subscriptionPlans.ts` and the two prices in
   `frontend-next/lib/sectionPlanRequirement.ts`. Payments keep the amount that was shown at checkout.
+
+### 2026-12-23 — Every level gets what its plan says, checked by the server
+
+- **Status:** Accepted for enforcing what the plan page and Terms already promise (owner, 23 Dec 2026: "ensure those
+  service are realy separated based on such level of subscriptions"). The points under "Chosen here" are
+  **Proposed (owner to confirm)**.
+- **Decision owner:** Project owner
+- **Finding:** a test with one real account per level found 8 gaps. Premium could publish any number of websites and
+  products; Premium could not publish the product catalogue its plan lists; Free visitors could book online through a
+  service card; analytics was open to everyone; an owner of several businesses was checked against the wrong one; a live
+  website could be moved to a business on a lower level; Pro sections stayed visible after moving down to Premium; and
+  two screens named the wrong plan.
+- **Decision:** the server refuses each of these. The table is in `docs/backend/SUBSCRIPTIONS.md`.
+- **Chosen here:**
+  - The product catalogue section moves from Pro to Premium, because the plan page and Terms 4.1 already promise it there.
+  - On Free, analytics shows sales, orders, views and latest orders. Charts, saves and the CSV report need Premium.
+  - On Free, booking can be prepared but visitors cannot use it. A Normal plan keeps booking until it ends.
+  - A limit stops new additions only; nothing is deleted or hidden, except Pro sections after a move to Premium.
+- **Still open for the owner:** storage limits (nothing measures uploads; 1 / 10 / 40 GB is recommended in place of
+  5 / 50 / 500), a monthly AI limit (20 / 100 / 200 recommended), what "Priority support" means in practice, and what more
+  Pro should offer for ETB 1,500.
+- **How to reverse:** move `inventory_catalog` back in `builderSectionRequirements.js` and `builderSections.ts`; make
+  `takesOnlineBookings()` return true; change `FEATURE_MIN_TIER.analytics` and `full` in `BusinessAnalytics.tsx`.
+- **Consequences:** `businessSubscriptionPolicy.ts`, `freeSite.ts`, `tierLimit.ts`, products, showrooms, saves, booking
+  routes; analytics, inventory, booking setup and plan pages. Tests: `planLevels.db.test.js`,
+  `test/subscription/planLevels.test.tsx`.

@@ -30,7 +30,7 @@ import pool from '../db/pool';
 import logger from '../lib/logger';
 import * as apiError from '../lib/apiError';
 import { optionalAuth, requireAuth } from '../middleware/auth';
-import { getBusinessSubscriptionAccess } from '../lib/businessSubscriptionPolicy';
+import { getBusinessSubscriptionAccess, takesOnlineBookings } from '../lib/businessSubscriptionPolicy';
 import { businessViewGate, rejectViewGate } from '../lib/siteVisibility';
 import { isUuid } from '../lib/uuidParams';
 import { isOwnerOrAdmin } from '../lib/roomTypes';
@@ -180,6 +180,8 @@ router.get('/services', optionalAuth, async (req: Request, res: Response) => {
     const owner = isOwnerOrAdmin(req, access?.ownerId);
     if (!owner && rejectViewGate(res, businessViewGate(access, req), 'Business not found')) return;
     const userId = req.user?.id ?? null;
+    // Booking comes with a paid plan: on Free the owner prepares it and visitors see no bookable services.
+    const planRequired = !takesOnlineBookings(access);
     const [enabled, staffOn, depositsOn] = await Promise.all([
       isEnabled('appointment_booking', userId), isEnabled('appointment_staff', userId), isEnabled('appointment_deposits', userId),
     ]);
@@ -198,7 +200,7 @@ router.get('/services', optionalAuth, async (req: Request, res: Response) => {
       deposit_amount: depositsOn || owner ? s.deposit_amount : null,
       staff: links.filter((l) => l.service_id === s.id).map((l) => ({ id: l.id, display_name: l.display_name })),
     }));
-    res.json({ enabled, staff_enabled: staffOn, deposits_enabled: depositsOn, services: enabled || owner ? services : [] });
+    res.json({ enabled, staff_enabled: staffOn, deposits_enabled: depositsOn, services: (enabled && !planRequired) || owner ? services : [], ...(owner ? { plan_required: planRequired } : {}) });
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'List appointment services failed');
     apiError.serverError(res, 'Could not load the services');
@@ -276,7 +278,9 @@ router.get('/services/:serviceId/slots', optionalAuth, async (req: Request, res:
   try {
     if (await featureOff(req, res)) return;
     const access = await getBusinessSubscriptionAccess(req.params.businessId);
-    if (!isOwnerOrAdmin(req, access?.ownerId) && rejectViewGate(res, businessViewGate(access, req), 'Business not found')) return;
+    const owner = isOwnerOrAdmin(req, access?.ownerId);
+    if (!owner && rejectViewGate(res, businessViewGate(access, req), 'Business not found')) return;
+    if (!owner && !takesOnlineBookings(access)) { apiError.notFound(res, 'Service not found'); return; }
     const { rows } = await pool.query<ServiceRow>(
       `SELECT ${SERVICE_COLUMNS} FROM appointment_services WHERE id=$1 AND business_id=$2`, [req.params.serviceId, req.params.businessId],
     );

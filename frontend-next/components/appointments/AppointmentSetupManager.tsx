@@ -13,6 +13,8 @@
  */
 import { bookingMode } from '@/lib/transport';
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
 import { CalendarClock, Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -46,6 +48,7 @@ export const parseStartTimes = (text: string): string[] => [...new Set(text.spli
   .map((t) => (/^\d:\d\d$/.test(t) ? `0${t}` : t)).filter((t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t)))].sort();
 
 export default function AppointmentSetupManager({ businessId, businessType }: { businessId: string; businessType?: string | null }) {
+  const { t } = useTranslation();
   // Taxis and shuttles: each vehicle takes one ride at a time (Transport & Logistics audit F-002).
   const trips = bookingMode(businessType) === 'trip';
   const on = useFeatureFlag('appointment-booking', true);
@@ -55,6 +58,7 @@ export default function AppointmentSetupManager({ businessId, businessType }: { 
   const modesOn = useFeatureFlag('meeting-modes', true);
   const weeklyOn = useFeatureFlag('weekly-lessons', true);
   const [services, setServices] = useState<AppointmentService[]>([]);
+  const [planRequired, setPlanRequired] = useState(false);
   const [week, setWeek] = useState<DayHours[] | null>(null);
   const [parallel, setParallel] = useState('1');
   const [draft, setDraft] = useState(EMPTY);
@@ -68,7 +72,7 @@ export default function AppointmentSetupManager({ businessId, businessType }: { 
     if (!on) return;
     let live = true;
     Promise.all([listServices(businessId), getAvailability(businessId)])
-      .then(([s, a]) => { if (!live) return; setServices(s.services); setWeek(rulesToWeek(a.rules)); setParallel(String(a.parallel)); })
+      .then(([s, a]) => { if (!live) return; setServices(s.services); setPlanRequired(s.planRequired); setWeek(rulesToWeek(a.rules)); setParallel(String(a.parallel)); })
       .catch(() => { if (live) setError('Could not load your booking settings.'); })
       .finally(() => { if (live) setLoading(false); });
     return () => { live = false; };
@@ -89,7 +93,7 @@ export default function AppointmentSetupManager({ businessId, businessType }: { 
       });
       setServices((list) => [...list, s]);
       setDraft(EMPTY);
-      toast.success(`${s.name} can now be booked`);
+      toast.success(planRequired ? `${s.name} saved` : `${s.name} can now be booked`);
     } catch (err) { setError((err as { error?: string })?.error ?? 'Could not add the service.'); }
     finally { setBusy(false); }
   };
@@ -166,6 +170,11 @@ export default function AppointmentSetupManager({ businessId, businessType }: { 
         <h2 id="appointments-heading" className="font-semibold">Online booking</h2>
       </div>
       <p className="text-sm text-muted-foreground">List what people can book and when. Visitors pick a free time from your website&apos;s booking section; bookings arrive in your Orders and each person gets a reminder a day before.</p>
+      {planRequired && (
+        <p role="status" data-testid="booking-plan-note" className="rounded-xl border border-primary/50 bg-primary/10 p-3 text-sm">
+          {t('billing.bookingNeedsPlan')} <Link href={`/business/subscription?businessId=${encodeURIComponent(businessId)}&requiredTier=premium`} className="font-semibold text-primary underline">{t('billing.seePlans')}</Link>
+        </p>
+      )}
       {loading ? <p className="text-sm text-muted-foreground">Loading…</p> : (
         <>
           <div className="space-y-2">

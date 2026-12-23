@@ -781,9 +781,9 @@ export const SECTION_TYPES: SectionType[] = [
     key: "inventory_catalog",
     label: "Product catalogue",
     icon: "Package",
-    tier: "pro",
+    tier: "premium",
     purpose: "All your products from My Products, with search and categories. Updates by itself.",
-    tierLabel: "Pro feature",
+    tierLabel: "Premium feature",
     tierFeatures: ["Your live products", "Search and categories", "Stock left"],
     fields: [
       { ...TITLE("Our Products"), key: "catalogTitle" },

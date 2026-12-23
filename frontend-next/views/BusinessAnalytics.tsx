@@ -9,7 +9,7 @@ import { useAuth } from "@/lib/AuthContext";
 
 import {
   ArrowLeft, TrendingUp, ShoppingBag, Eye, BarChart3, Bookmark,
-  Store, Plus, Pencil, Activity, DollarSign, Package, Download, FileSpreadsheet
+  Store, Plus, Pencil, Activity, DollarSign, Package, Download, FileSpreadsheet, Lock
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,7 @@ import StatCard from "@/components/analytics/StatCard";
 import { downloadCSV, buildAnalyticsReport } from "@/lib/exportReport";
 import { toast } from "@/components/ui/use-toast";
 import ErrorBoundary from '@/components/ErrorBoundary';
+import { fetchPlanLevel, levelMeets, type PlanLevel } from '@/lib/planLevel';
 import { businessTypeLabel } from '@/lib/businessTypeLabel';
 
 const CHART_COLORS = CHART_SERIES;
@@ -38,6 +39,8 @@ function BusinessAnalytics() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [saves, setSaves] = useState<ProductSave[]>([]);
+  /** Each business's plan level: charts, saves and reports start at Premium. */
+  const [levels, setLevels] = useState<Record<string, PlanLevel>>({});
   const [loading, setLoading] = useState(true);
   const selectedBizId = searchParams.get("business");
 
@@ -56,6 +59,7 @@ function BusinessAnalytics() {
       ]);
       if (profiles.length > 0) setProfile(profiles[0]);
       setBusinesses(bizList);
+      setLevels(Object.fromEntries(await Promise.all(bizList.map(async (b) => [String(b.id), await fetchPlanLevel(String(b.id))] as const))));
       await loadData(user.id, bizList);
     } catch (e) {
       console.error(e);
@@ -108,6 +112,9 @@ function BusinessAnalytics() {
   const selectedBusiness = businesses.find(b => b.id === selectedBizId);
   const themeColor = selectedBusiness?.business_theme_color || profile?.business_theme_color || HEX.primary;
   const bizName = selectedBusiness?.business_name || "All Businesses";
+  const hasFull = (id: string) => levelMeets(levels[id] ?? 'freemium', 'premium');
+  // "All businesses" opens when at least one of them has the full analytics.
+  const full = selectedBusiness ? hasFull(String(selectedBusiness.id)) : businesses.some((b) => hasFull(String(b.id)));
 
   // Compute stats
   const bizProductIds = selectedBusiness ? products.map(p => p.id) : null;
@@ -187,7 +194,7 @@ function BusinessAnalytics() {
             <h1 className="font-display text-2xl font-bold">Business Analytics</h1>
             <p className="text-sm text-muted-foreground">Monitor growth across your businesses</p>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          {full && <div className="flex items-center gap-2 shrink-0">
             <Button
               size="sm"
               variant="outline"
@@ -208,13 +215,13 @@ function BusinessAnalytics() {
               onClick={() => {
                 toast({
                   title: "Google Sheets Export",
-                  description: "Direct Google Sheets export requires a Builder+ plan. Use Export CSV to download your report, then import it into Google Sheets.",
+                  description: "Sending straight to Google Sheets is not available yet. Use Export CSV to download your report, then open it in Google Sheets.",
                 });
               }}
             >
               <FileSpreadsheet className="w-4 h-4 mr-1" /> Google Sheets
             </Button>
-          </div>
+          </div>}
         </div>
 
         {/* Business Switcher */}
@@ -233,6 +240,17 @@ function BusinessAnalytics() {
           ))}
         </div>
 
+        {!full && (
+          <div data-testid="analytics-locked" className="mb-6 rounded-2xl border border-primary/50 bg-primary/10 p-5">
+            <p className="flex items-center gap-2 font-semibold"><Lock className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" /> {t('billing.analyticsLockedTitle')}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{t('billing.analyticsLockedText')}</p>
+            <Button asChild size="sm" className="mt-3 rounded-full">
+              <Link href={`/business/subscription?requiredTier=premium${selectedBizId ? `&businessId=${encodeURIComponent(selectedBizId)}` : ''}`}>{t('billing.seePlans')}</Link>
+            </Button>
+          </div>
+        )}
+
+        {full && <>
         {/* Secondary stats */}
         <div className="grid grid-cols-3 gap-3 mb-6">
           <div className="bg-card rounded-2xl border border-border/50 p-3 text-center">
@@ -390,6 +408,8 @@ function BusinessAnalytics() {
             </div>
           )}
         </div>
+
+        </>}
 
         {/* Recent Orders */}
         {filteredOrders.length > 0 && (

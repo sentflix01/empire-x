@@ -36,10 +36,12 @@ const BUILDER_SECTION_TIERS = Object.freeze({
     'tours', 'rentals',
     // classes with a start date, class size and waiting list (Education audit F-002, F-003)
     'classes',
+    // the live product catalogue, listed in the Premium plan (it was Pro here until 23 Dec 2026)
+    'inventory_catalog',
   ]),
   pro: Object.freeze([
     'caseStudies', 'partners', 'awards', 'industries',
-    'inventory_catalog', 'live_location_tracking', 'save_showroom',
+    'live_location_tracking', 'save_showroom',
   ]),
 });
 // Types owners can no longer add (decision "Reviews are platform-owned and
@@ -82,4 +84,18 @@ function getRequiredBusinessTier(value) {
   return required;
 }
 
-module.exports = { BUILDER_SECTION_TIERS, KNOWN_SECTIONS, RETIRED_SECTIONS, normalizeSections, getRequiredBusinessTier };
+/** The sections a level includes, in order; the others stay saved but are not shown to visitors. */
+function sectionsForTier(value, tier) {
+  if (tier === 'pro') return value;
+  let list = value;
+  if (typeof list === 'string') { try { list = JSON.parse(list); } catch { return value; } }
+  if (!Array.isArray(list)) return value;
+  const kept = list.filter((section) => {
+    const key = String(section?.type ?? section?.key);
+    return !PRO_SECTIONS.has(key) && (tier === 'premium' || !PREMIUM_SECTIONS.has(key));
+  });
+  if (kept.length === list.length) return value;
+  return typeof value === 'string' ? JSON.stringify(kept) : kept;
+}
+
+module.exports = { sectionsForTier, BUILDER_SECTION_TIERS, KNOWN_SECTIONS, RETIRED_SECTIONS, normalizeSections, getRequiredBusinessTier };

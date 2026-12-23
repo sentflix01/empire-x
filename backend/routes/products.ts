@@ -8,7 +8,8 @@
  *   - Price-drop alerts bulk INSERT replacing sequential loop
  */
 import { protectCoordinates } from '../lib/locationPrivacy';
-import { FREE_MAX_PRODUCTS, freeProductRoom } from '../lib/freeSite';
+import { productAllowance } from '../lib/freeSite';
+import type { Tier } from '../lib/subscriptionPlans';
 import { liveSubscriptionSql } from '../lib/liveBusinessSql';
 import { Router } from 'express';
 import type { Request, Response } from 'express';
@@ -31,13 +32,16 @@ import { uuidParams } from '../lib/uuidParams';
 
 const router = Router();
 
-/** The Free level holds 50 products (lib/freeSite.ts). Answers 403 and returns true when `adding` more do not fit. */
-async function refuseOverFreeLimit(res: Response, businessId: string | null, adding: number): Promise<boolean> {
-  const room = businessId ? await freeProductRoom(businessId) : null;
-  if (room === null || adding <= room) return false;
+const LEVEL_NAMES: Record<Tier, string> = { freemium: 'Free level', normal: 'Normal plan', premium: 'Premium plan', pro: 'Pro plan' };
+
+/** Each level holds a number of products (lib/subscriptionPlans.ts). Answers 403 and returns true when `adding` more do not fit. */
+async function refuseOverPlanLimit(res: Response, businessId: string | null, adding: number): Promise<boolean> {
+  const allowance = businessId ? await productAllowance(businessId) : null;
+  if (!allowance || adding <= allowance.room) return false;
+  const requiredTier = allowance.tier === 'premium' ? 'pro' : 'premium';
   res.status(403).json({
-    error: 'product_limit', limit: FREE_MAX_PRODUCTS, requiredTier: 'premium', businessId,
-    message: `The Free level includes up to ${FREE_MAX_PRODUCTS} products. Remove some, or choose Premium to add more.`,
+    error: 'product_limit', limit: allowance.limit, requiredTier, businessId,
+    message: `The ${LEVEL_NAMES[allowance.tier]} includes up to ${allowance.limit.toLocaleString('en-US')} products. Remove some, or choose ${requiredTier === 'pro' ? 'Pro' : 'Premium'} to add more.`,
   });
   return true;
 }
@@ -295,7 +299,7 @@ router.post('/scan-batch', requireAuth, async (req: Request, res: Response) => {
       if (!sellingBusiness) return;
     }
     const adding = items.filter((it) => typeof it?.product_id !== 'string').length;
-    if (adding && await refuseOverFreeLimit(res, sellingBusiness, adding)) return;
+    if (adding && await refuseOverPlanLimit(res, sellingBusiness, adding)) return;
     await client.query('BEGIN');
     const created: string[] = []; const updated: string[] = []; const seen = new Set<string>();
     for (let i = 0; i < items.length; i++) {
@@ -412,7 +416,7 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
       data.business_id = await soleBusinessOf(req.user!.id);
     }
     if (!(await requireSellingBusiness(res, req.user!.id, data))) return;
-    if (await refuseOverFreeLimit(res, await resolveProductBusiness({ ...data, seller_id: req.user!.id }), 1)) return;
+    if (await refuseOverPlanLimit(res, await resolveProductBusiness({ ...data, seller_id: req.user!.id }), 1)) return;
     const product = await createRecord('products', { ...data, seller_id: req.user!.id }) as Record<string, unknown>;
     await invalidateCache('products:list').catch(()=>undefined);
     // Tells the seller straight away when buyers cannot pay for this product yet.
@@ -464,10 +468,10 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
         if (!rows.length && req.user!.role !== 'admin') { res.status(403).json({ error: `You cannot attach a product to this ${key === 'business_id' ? 'business' : 'showroom'}` }); return; }
       }
     }
-    // Moving a product to a business on Free counts against its limit like adding one.
+    // Moving a product to another business counts against its limit like adding one.
     if ('business_id' in updates || 'showroom_id' in updates) {
       const target = await resolveProductBusiness({ ...existing, ...updates });
-      if (target !== await resolveProductBusiness(existing) && await refuseOverFreeLimit(res, target, 1)) return;
+      if (target !== await resolveProductBusiness(existing) && await refuseOverPlanLimit(res, target, 1)) return;
     }
     const updated = await updateRecord('products', req.params.id, updates);
     if (!updated) { res.status(404).json({ error: 'Product not found' }); return; }
@@ -557,6 +561,7 @@ router.post(
         res.status(400).json({ error: 'Maximum 1000 products per bulk import' });
         return;
       }
+      if (await refuseOverPlanLimit(res, businessId, products.length)) return;
 
       const client = await pool.connect();
       let created = 0;
