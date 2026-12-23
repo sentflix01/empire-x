@@ -76,10 +76,11 @@ maybe('accepts a backup under an hour old', async () => {
 });
 
 maybe('stops the deploy when the backup fails, unless the override is set', async () => {
-  const be = await backend([{ code: 500, body: { status: 'failed' } }, { code: 500, body: { status: 'failed' } }]);
+  const be = await backend([{ code: 500, body: { status: 'failed', reason: 'no_backup_bucket' } }, { code: 500, body: { status: 'failed' } }]);
   const blocked = await run(workdir(1), { JOBS_SECRET: SECRET, BACKEND_URL: be.url });
   expect(blocked.status).toBe(1);
   expect(blocked.out).toContain('No backup before migrations');
+  expect(blocked.out).toContain('HTTP 500 (no_backup_bucket)');
   const allowed = await run(workdir(1), { JOBS_SECRET: SECRET, BACKEND_URL: be.url, ALLOW_WITHOUT_BACKUP: 'true' });
   be.close();
   expect(allowed.status).toBe(0);

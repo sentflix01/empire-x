@@ -47,7 +47,7 @@ for attempt in 1 2 3 4 5 6 7; do
   body=$(cat backup-response.json 2>/dev/null || echo '{}')
   ok=$(printf '%s' "$body" | jq -r '.result.ok // empty' 2>/dev/null)
   skipped=$(printf '%s' "$body" | jq -r '.result.skipped // empty' 2>/dev/null)
-  reason=$(printf '%s' "$body" | jq -r '.result.reason // empty' 2>/dev/null)
+  reason=$(printf '%s' "$body" | jq -r '.result.reason // .reason // empty' 2>/dev/null)
   echo "attempt $attempt: HTTP $code ok=${ok:-?} skipped=${skipped:-none} reason=${reason:-none}"
   if [ "$code" = "404" ] && [ "$job" = "pre-migration-backup" ] && printf '%s' "$body" | jq -e '.error == "Unknown job"' > /dev/null 2>&1; then
     echo "The running backend is older than this job; asking for database-backup instead."
@@ -67,10 +67,10 @@ for attempt in 1 2 3 4 5 6 7; do
   fi
   # Another backup is running right now: wait for it, then ask again (it will count as recent).
   if [ "$code" = "409" ] || [ "$reason" = "already_running" ] || [ "$skipped" = "already_running" ]; then
-    sleep 60
+    sleep "${RETRY_SECONDS:-60}"
     continue
   fi
   [ "$skipped" = "disabled" ] && fail "The backend has backups turned off (not production, or BACKUP_SCHEDULE_ENABLED unset)."
-  fail "The backup job answered HTTP $code."
+  fail "The backup job answered HTTP $code${reason:+ ($reason)}."
 done
 fail "A backup was still running after several tries."
