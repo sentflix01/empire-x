@@ -209,6 +209,9 @@ Errors: 422 without the confirmation or with a wrong password, 403 demo account,
 The person's files are deleted after the change is saved: only files they
 uploaded (`uploaded_files`) and that no other person's content uses. A photo
 they only linked to is kept.
+The shop goes too: websites, products nobody ordered and the business page's content are erased, items in past orders
+are emptied, and a Stripe plan is cancelled at once. Files that storage refuses to delete are retried by the
+`account-erasure` job, so `success: true` can come before the last file is gone.
 
 ### DELETE /api/admin/users/:id
 Admin "delete user": anonymizes the account like `DELETE /api/auth/me`. Body
@@ -1282,7 +1285,7 @@ backend host sleeps when idle:
 
 | Cadence | Jobs |
 |---|---|
-| Every 15 minutes | `subscription-lifecycle`, `direct-order-expiry`, `stories-cleanup`, `auth-state-cleanup`, `business-deletions`, `alert-checks` (evaluate alert thresholds; page every admin about SEV1 hourly and about a stale or missing backup daily) |
+| Every 15 minutes | `subscription-lifecycle`, `direct-order-expiry`, `stories-cleanup`, `auth-state-cleanup`, `business-deletions`, `alert-checks` (evaluate alert thresholds; page every admin about SEV1 hourly and about a stale or missing backup daily), `appointment-reminders`, `account-erasure` (deleted accounts: files still in storage, Stripe plans, and shop content whose moderation case ended) |
 | Daily, 01:23 UTC | `database-backup` (skips when the last successful backup is under 23 h old), `showroom-digests`, `moderation-purge` (deletes moderator-removed content 180 days after the decision or a closed appeal, unless an evidence hold keeps it) |
 | By hand | `feed-ticker-backfill`, `demo-spotlight-carousel`, `demo-spotlight-refresh` |
 

@@ -12,7 +12,7 @@ import { approveDeletionRequest, rejectDeletionRequest, businessActivity, Deleti
 import { anonymizeAccount, deletionBlocker } from '../lib/accountData';
 import { OVERRIDE_REASON_MIN, cancelUnpaidOrdersForOverride, planDeletionOverride } from '../lib/adminDeletionOverride';
 import { sendCustomEmail } from '../utils/mailer';
-import { deleteStoredFiles } from '../lib/storedFiles';
+import { finishErasure } from '../lib/accountErasure';
 import { revokeAllSessions } from '../lib/authSecurityStore';
 import { ModerationError, banAccountRow, cleanReason, endBannedSessions, removeContent, restoreSiteAsAdmin, takeDownSiteAsAdmin } from '../lib/moderation';
 import { isUuid, uuidParams } from '../lib/uuidParams';
@@ -147,7 +147,6 @@ router.delete('/users/:id', async (req: Request, res: Response) => {
     res.status(400).json({ error: `Give a reason of at least ${OVERRIDE_REASON_MIN} characters to override the block.`, code: 'OVERRIDE_REASON_REQUIRED' });
     return;
   }
-  let fileRefs: string[] = [];
   let overrideUsed = false;
   let cancelledOrderIds: string[] = [];
   let guestEmails: string[] = [];
@@ -180,7 +179,7 @@ router.delete('/users/:id', async (req: Request, res: Response) => {
         .filter((o) => o.role === 'seller' && !o.buyer_id && o.buyer_email && cancelledOrderIds.includes(o.id))
         .map((o) => o.buyer_email as string);
     }
-    fileRefs = await anonymizeAccount(client, userId);
+    await anonymizeAccount(client, userId);
     await client.query('COMMIT');
   } catch (err) {
     await client.query('ROLLBACK').catch(() => undefined);
@@ -194,8 +193,8 @@ router.delete('/users/:id', async (req: Request, res: Response) => {
   await revokeAllSessions(userId).catch((err) => logger.error({ err: (err as Error).message }, 'admin: revoke-all failed'));
   forceDisconnectUser(userId);
   // Files go only after the database change committed (same as self-delete).
-  const files = await deleteStoredFiles(fileRefs, { ownerId: userId });
-  if (files.failed) logger.warn({ userId, ...files }, 'admin account deletion: some stored files could not be deleted');
+  const files = await finishErasure(userId);
+  if (files.failed) logger.warn({ userId, ...files }, 'admin account deletion: some stored files will be deleted later');
   for (const email of new Set(guestEmails)) {
     void sendCustomEmail(email, 'Your Nodbusiness order was cancelled',
       '<p>An order you placed was cancelled because the seller\'s account was closed. Nothing was paid on it, so there is nothing to refund.</p>')

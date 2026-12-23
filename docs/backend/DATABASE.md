@@ -132,6 +132,7 @@ psql $DATABASE_URL -c "\dt"  # list all tables
 | `migrate129.js` | Website history (DECISIONS 2026-12-22): `showroom_versions`, the content a published website had before an update replaced it, last 10 per site (`lib/showroomHistory.ts`). Removed with the website, and with the owner's account. Indexed by site and date, and by owner. Numbers 117 to 128 are taken on an open branch |
 | `migrate130.js` | `orders.payment_reminder_sent_at`: the seller was told the closing time of an order with a reported payment (DECISIONS 2026-12-22, `lib/paymentReportAlerts.ts`). Nullable, no table rewrite |
 | `migrate131.js` | Upload ledger, shop photos (DECISIONS 2026-12-23): also looks at websites, businesses, products, rooms, tours, events and courses. Attributes files one account uses, and withdraws a `migrate120` attribution when another account uses the file. Never changes a record made at upload |
+| `migrate132.js` | Account deletion, part 3 (DECISIONS 2026-12-23): `account_erasures` (one row per account deleted since, `shop_state` kept/pending/done) and `account_erasure_files` (files still to delete from storage, with attempts and next try; written in the deletion's transaction). New tables only |
 
 Mewacho and the other deferred areas are not mounted in the launch app. Their historical schemas and records are retained; see `docs/product/POST_LAUNCH_FEATURES.md` before considering data cleanup or a future rebuild.
 
@@ -141,7 +142,7 @@ Mewacho and the other deferred areas are not mounted in the launch app. Their hi
 
 When you need to add a new column, table, or index:
 
-1. Create `backend/db/migrateN.js` with the next free number (currently `migrate131.js`; 117 to 128 are taken on an open branch; check `ls backend/db/migrate*.js`). Never reuse a number
+1. Create `backend/db/migrateN.js` with the next free number (currently `migrate132.js`; 117 to 128 are taken on an open branch; check `ls backend/db/migrate*.js`). Never reuse a number
 2. Follow the existing pattern:
 ```js
 require('dotenv').config({ path: require('path').join(__dirname, '../.env') });

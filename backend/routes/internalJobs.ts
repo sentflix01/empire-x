@@ -30,6 +30,7 @@ import { deleteExpiredAuthState } from '../lib/authSecurityStore';
 import { runBusinessDeletions } from '../lib/businessDeletion';
 import { runAlertChecks } from '../lib/alerts';
 import { purgeRemovedContent } from '../lib/moderationRetention';
+import { runAccountErasure } from '../lib/accountErasure';
 
 const { runBusinessSubscriptionLifecycle } = require('../scripts/business-subscription-lifecycle') as {
   runBusinessSubscriptionLifecycle: () => Promise<unknown>;
@@ -57,6 +58,8 @@ export const JOBS: Record<string, { leaseSeconds: number; run: () => Promise<unk
   'business-deletions':        { leaseSeconds: LEASE_DEFAULT_S, run: () => runBusinessDeletions() },
   'alert-checks':              { leaseSeconds: 10 * 60, run: () => runAlertChecks(pool) },
   'appointment-reminders':     { leaseSeconds: LEASE_DEFAULT_S, run: () => runAppointmentReminders() },
+  // Files, Stripe plans and closed cases of deleted accounts (DECISIONS 2026-12-23)
+  'account-erasure':           { leaseSeconds: 10 * 60, run: () => runAccountErasure() },
   // Daily (scheduled-jobs.yml)
   'database-backup':           { leaseSeconds: 3 * 60 * 60, run: () => runScheduledBackup() },
   'showroom-digests':          { leaseSeconds: 2 * 60 * 60, run: () => runScheduledDigests() },

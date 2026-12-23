@@ -3909,7 +3909,7 @@ items in the open list until confirmed.
   `lib/exportReport.ts` (one revenue row per currency). Tests: `test/db/salesSummary.db.test.js`,
   `test/exportReport.test.ts`, `e2e/business-analytics.spec.ts`.
 
-### 2026-12-23 — Account deletion erases the shop too (plan in four parts; parts 1 and 2 built)
+### 2026-12-23 — Account deletion erases the shop too (plan in four parts; parts 1 to 3 built)
 
 - **Status:** Accepted (owner, 23 Dec 2026: "Approve the plan with my recommended choices, starting with part 1").
   Counsel to confirm the legal reading before the production clone launches.
@@ -3938,13 +3938,25 @@ items in the open list until confirmed.
   it also hides the businesses of accounts deleted earlier without changing their data. Deleting an account now deletes
   bank details, API keys, webhooks, connected data sources and newsletter sign-ups, and clears the pickup address and
   map position.
-- **Found in part 2, not changed:** deleting an account does not cancel a Stripe plan subscription, so its card could
-  still be charged. Recommended for part 3: cancel it as part of the deletion. Plans paid in birr do not renew by
-  themselves.
+- **Part 3, built:** deleting an account erases its websites, never-ordered products and every photo the person
+  uploaded that nobody else uses, and empties the business page and what past orders point at
+  (`lib/shopErasure.ts`). Files are queued in the deletion's transaction (`migrate132.js`) and retried by the
+  `account-erasure` job (`lib/accountErasure.ts`). Switch: `account_deletion_erase_shop`.
+- **Stripe plan (part 3, owner 23 Dec 2026):** cancelled at once when the account is deleted, whatever the switch says;
+  before, its card could still be charged. No automatic refund: the 14-day refund rule stays by request. Plans paid in
+  birr do not renew by themselves.
+- **Fixed in part 3:** ten days after the plan of a deleted account ended, the plan-expiry job deleted the business and
+  all its products, and with them the name on buyers' orders, sold gift cards and reported products. It now skips
+  deleted accounts.
+- **Details of part 3 (Proposed, owner to confirm):** rooms, tours, classes and bookable services are treated like
+  products; a product a customer reviewed is emptied instead of deleted, so the review stays; staff names and shop
+  settings are deleted; a product photo in an old chat's product card stops showing. Reverse: change
+  `lib/shopErasure.ts`; data already erased cannot come back.
 - **Options rejected:** a 30-day wait (protects against mistakes and stolen accounts, but the privacy notice promises
   "at once"); deleting shared earlier files (anyone could then delete another person's photo).
 - **Limit to know:** another person can keep a public photo in storage by using it in their own post. The
   uploader can still report that post.
+- **How to reverse part 3:** turn the switch off, or revert. Erased data and cancelled plans cannot come back.
 - **How to reverse part 2:** revert the change to show the pages again. Deleted details cannot come back.
 - **How to reverse part 1:** revert the change; the `uploaded_files` table may stay. Files already deleted cannot come
   back.

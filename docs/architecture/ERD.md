@@ -257,6 +257,8 @@ later with `ALTER TABLE … ADD COLUMN … REFERENCES`.
 | `mewacho_withdrawals` | `migrate26.js` | `mewacho_groups`, `users` |
 | `mewacho_activity` | `migrate26.js` | `mewacho_groups`, `users` |
 | `uploaded_files` | `migrate120.js` | — |
+| `account_erasures` | `migrate132.js` | `users` |
+| `account_erasure_files` | `migrate132.js` | `users` |
 
 ---
 

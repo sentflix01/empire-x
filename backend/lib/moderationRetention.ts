@@ -31,7 +31,7 @@ import { deleteStoredFiles } from './storedFiles';
 import { PENDING_REVIEW, REMOVED_CONTENT_RETENTION_DAYS, fileRefsOf } from './moderation';
 
 type Queryable = Pick<PoolClient, 'query'>;
-export type RetainedTarget = 'post' | 'comment' | 'message' | 'product';
+export type RetainedTarget = 'post' | 'comment' | 'message' | 'product' | 'showroom';
 
 /** A file reference and the account whose content held it (NB-576). */
 interface OwnedRef { ref: string; owner: string | null }
@@ -73,6 +73,15 @@ function dueSql(type: RetainedTarget, alias: string): string {
       AND ${alias}.removal_reason IS DISTINCT FROM '${PENDING_REVIEW}'
       AND NOT ${heldSql(type, `${alias}.id`)}
       AND NOT ${underReviewSql(type, `${alias}.id`)}`;
+}
+
+/**
+ * SQL: a case still keeps product or website `alias` of a deleted account.
+ * Unlike retainedSql(), removed content whose time is up is no longer kept.
+ */
+export function caseOpenSql(type: 'product' | 'showroom', alias: string): string {
+  return `(CASE WHEN ${alias}.removed_at IS NOT NULL THEN NOT (${dueSql(type, alias)})
+           ELSE ${heldSql(type, `${alias}.id`)} OR ${underReviewSql(type, `${alias}.id`)} END)`;
 }
 
 /** SQL: a deleted account's row that nothing keeps any more. */

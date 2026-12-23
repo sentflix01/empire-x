@@ -8,11 +8,14 @@
  *
  * Call it after the account's own content was deleted: whatever posts,
  * stories and messages of theirs are left were kept on purpose. Their own
- * profile, website, business and product rows do not count as a use.
+ * profile, website, business and product rows do not count as a use, unless a
+ * report, removal or hold keeps that website or product. Group photos and the
+ * photos of a return request belong to the group and the order.
  */
 import defaultPool from '../db/pool';
 import { isPrivateRef } from './privateFiles';
 import { uploadKey } from './uploadLedger';
+import { retainedSql } from './moderationRetention';
 
 interface Queryable { query: (sql: string, params?: unknown[]) => Promise<{ rows: unknown[] }> }
 
@@ -22,6 +25,10 @@ const CONTENT: Array<[string, string, string, string?]> = [
   ['stories', 'user_id', 'media_url'],
   ['messages', 'sender_id', 'content', "t.type IN ('image','file')"],
 ];
+
+/** Websites and products of the owner that a case keeps. */
+const keptAsEvidence = (table: string): string =>
+  (table === 'showrooms' ? ` OR ${retainedSql('showroom', 't')}` : table === 'products' ? ` OR ${retainedSql('product', 't')}` : '');
 
 /** Profile, shop and catalogue columns with one file. Rows of the owner do not count. */
 const PHOTOS: Array<[string, string, string]> = [
@@ -66,12 +73,18 @@ export async function filesInUse(refs: string[], ownerId: string, db: Queryable 
     ...CONTENT.map(([table, owner, column, filter]) =>
       `SELECT f.ref, t.${owner} AS user_id FROM ${table} t JOIN files f ON f.key = ${keySql(`t.${column}`)}${filter ? ` WHERE ${filter}` : ''}`),
     ...PHOTOS.map(([table, owner, column]) =>
-      `SELECT f.ref, t.${owner} FROM ${table} t JOIN files f ON f.key = ${keySql(`t.${column}`)} WHERE t.${owner} <> $4`),
+      `SELECT f.ref, t.${owner} FROM ${table} t JOIN files f ON f.key = ${keySql(`t.${column}`)} WHERE t.${owner} <> $4${keptAsEvidence(table)}`),
     ...LINK_LISTS.map(([table, owner, column]) =>
-      `SELECT f.ref, t.${owner} FROM ${table} t JOIN files f ON t.${column}::text LIKE f.pattern WHERE t.${owner} <> $4`),
+      `SELECT f.ref, t.${owner} FROM ${table} t JOIN files f ON t.${column}::text LIKE f.pattern WHERE t.${owner} <> $4${keptAsEvidence(table)}`),
     ...BUSINESS_PHOTOS.map(([table, column]) =>
       `SELECT f.ref, b.owner_id FROM ${table} t JOIN files f ON f.key = ${keySql(`t.${column}`)}
          JOIN businesses b ON b.id = t.business_id WHERE b.owner_id <> $4`),
+    `SELECT f.ref, t.buyer_id FROM return_requests t JOIN files f ON t.images::text LIKE f.pattern`,
+    `SELECT f.ref, m.user_id FROM conversations t JOIN files f ON f.key = ${keySql('t.avatar_url')}
+       JOIN conversation_participants m ON m.conversation_id = t.id`,
+    // Evidence of an active hold: nobody's to take over.
+    `SELECT f.ref, NULL::uuid FROM evidence_holds t JOIN files f ON f.ref = ANY(t.file_refs)
+      WHERE t.released_at IS NULL AND t.hold_until > NOW()`,
   ];
   const { rows } = await db.query(
     `WITH files AS (SELECT * FROM unnest($1::text[], $2::text[], $3::text[]) AS u(ref, key, pattern))

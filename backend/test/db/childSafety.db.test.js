@@ -302,7 +302,8 @@ describe('account deletion keeps evidence (decision 8)', () => {
     let refs;
     try {
       await client.query('BEGIN');
-      refs = await anonymizeAccount(client, leaving.id);
+      await anonymizeAccount(client, leaving.id);
+      refs = (await client.query('SELECT ref FROM account_erasure_files WHERE user_id = $1', [leaving.id])).rows.map((r) => r.ref);
       await client.query('COMMIT');
     } finally { client.release(); }
 
