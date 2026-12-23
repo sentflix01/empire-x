@@ -66,8 +66,8 @@ Nodbusiness is the global superapp for business. In 30 minutes, you can have:
 
 ## My Business: Your Daily Page
 
-Open **My business** in the side menu (on a phone: **More** → **My business**). Your own profile also has a card for it.
-Before you make a business, the same entry says **Start a business**.
+Open **My business** in the side menu (on a phone: the last button of the bottom bar). Your own profile also has a card for it.
+Before you make a business, the same entry says **Start a business** (**Start** on a phone).
 
 - **Is my website visible?** Live, Signed-in people only, Draft, No website yet, or Hidden from customers (no active plan)
 - **Waiting for you:** payments to confirm, requests to answer, orders to finish, bookings coming up, products out of
