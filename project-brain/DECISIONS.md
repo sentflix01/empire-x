@@ -3901,3 +3901,12 @@ items in the open list until confirmed.
 - **Consequences:** `backend/services/salesSummary.ts`, `backend/routes/orders.ts`, `frontend-next/views/BusinessAnalytics.tsx`,
   `lib/exportReport.ts` (one revenue row per currency). Tests: `test/db/salesSummary.db.test.js`,
   `test/exportReport.test.ts`, `e2e/business-analytics.spec.ts`.
+
+### 2026-12-23 — The daily backup job fails when no permanent backup was stored
+
+- **Status:** Confirmed by the owner (2026-12-23).
+- **Decision:** `POST /api/internal/jobs/database-backup` answers `500` with a reason code unless a copy reached the
+  private bucket (or a recent one exists, the schedule is off, or another run is going). Before, a dump kept only on the
+  server's own disk, or a run skipped for a login or network problem, answered `200` and the workflow was green.
+- **Consequence:** the daily workflow stays red until `BACKUP_R2_BUCKET_NAME` and its keys are set (`docs/operations/BACKUPS.md`).
+- **How to reverse:** return the result instead of throwing at the end of `runScheduledBackup()`.

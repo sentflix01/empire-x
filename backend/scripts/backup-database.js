@@ -465,19 +465,27 @@ function recordFailure(err) {
 /**
  * The `database-backup` scheduled job (routes/internalJobs.ts). Called once a
  * day; skips when the schedule is disabled or the last successful backup is
- * under `minAgeHours` old, so a second call the same day does nothing. A
- * failure is recorded and thrown, so the workflow run shows it.
+ * under `minAgeHours` old, so a second call the same day does nothing.
+ *
+ * Any run that leaves no copy in the private bucket throws, so the workflow
+ * turns red (DECISIONS 2026-12-23): a green job must mean a permanent backup.
+ * The workflow log is public, so the result names neither bucket nor file.
  */
 async function runScheduledBackup({ minAgeHours = 23 } = {}) {
   if (!backupScheduleEnabled()) return { skipped: 'disabled' };
   const ageHours = await hoursSinceLastSuccessfulBackup().catch(() => null);
   if (ageHours !== null && ageHours < minAgeHours) return { skipped: 'recent', lastSuccessHoursAgo: Math.round(ageHours * 10) / 10 };
+  let result;
   try {
-    return await runBackup();
+    result = await runBackup();
   } catch (err) {
     if (recordFailure(err)) throw Object.assign(err, { publicReason: failureReason(err) });
-    return { ok: false, reason: 'neon_compute_quota' };
+    result = { ok: false, reason: 'neon_compute_quota' };
   }
+  if (result.ok) return { ok: true, durationMs: result.durationMs };
+  if (result.reason === 'already_running') return { skipped: 'already_running' };
+  // The outcome itself is already recorded (not_durable or skipped).
+  throw Object.assign(new Error(`No permanent backup was stored: ${result.reason}`), { publicReason: result.reason });
 }
 
 function startBackupSchedule() {

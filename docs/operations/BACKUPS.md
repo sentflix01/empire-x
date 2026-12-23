@@ -26,8 +26,10 @@ NB-035). Two triggers run the same script:
 1. **Scheduled-jobs workflow (primary).** `.github/workflows/scheduled-jobs.yml` calls
    `POST /api/internal/jobs/database-backup` daily at 01:23 UTC (and wakes the server).
    `runScheduledBackup()` skips when the last backup with status `ok` is under 23 hours old,
-   so a second call the same day does nothing. A failure is recorded and answers `500`, which
-   fails the workflow run.
+   so a second call the same day does nothing. A failure, or a run that stored no copy in the
+   private bucket (`no_backup_bucket`, `auth_failure`, `network_failure`, …), answers `500`, which
+   fails the workflow run: a green run means a permanent backup exists. The bucket and file names
+   stay out of the answer, because the workflow log is public.
 2. **In-process fallback.** `startBackupSchedule()` in `index.ts` checks hourly while the
    server is awake and runs when the last recorded outcome is over 24 hours old.
 

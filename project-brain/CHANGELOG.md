@@ -6,6 +6,7 @@
   longer breaks backups or ends up in the error text. `pg_dump` is pinned to 17 (`docs/operations/BACKUPS.md`).
 - A failed backup job now answers with a fixed `reason` code. The first live run answered `invalid_database_url`.
 - An unusable `BACKUP_DATABASE_URL` is ignored with a warning, and the app's own `DATABASE_URL` is used.
+- The daily job fails when no permanent copy was stored, for example without a private bucket (DECISIONS 2026-12-23).
 
 ## 2026-12-22 — Payment report alerts and correct Business Analytics totals
 
