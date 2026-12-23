@@ -2,6 +2,8 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Pharmacy & Drugstore" / "Digital thermometer" was "e8YFkjN2CzY", pills and a face mask: now a hand holding a digital thermometer (batch 94).
+  "Pharmacy & Drugstore": {"Digital thermometer": "id:04HE-456KIg"},
   # "Boat Transport" / "Goods by boat" was "XFVexp9K5nc", a distant ferry with no goods visible: now a boat loaded with wooden furniture (batch 93).
   "Boat Transport": {"Goods by boat": "id:bjz6IQV8xqg"},
   # "Data Entry" / "Scanning and indexing" was "YY-5PSgjYuY", old wooden card drawers: now an office printer and scanner (batch 93).
@@ -9,7 +11,8 @@ A = {
   # "Airport Greet" / "Meet and greet" was "WO2Pfxc-24U", a dark sign: now a traveller walking with a suitcase (batch 92).
   "Airport Greet": {"Meet and greet": "id:lT_uN_5atEw"},
   # "Mailing Service" / "Bulk mailing" was "Mz1IUOgOvKU", flyers in a letter slot: now many blank envelopes side by side (batch 91).
-  "Mailing Service": {"Bulk mailing": "id:uGcDWKN91Fs"},
+  # "Mailing Service" / "Business address" was "Kyg-Rrfq-jg", one letterbox on a house wall: now rows of numbered private mailboxes (batch 94).
+  "Mailing Service": {"Bulk mailing": "id:uGcDWKN91Fs", "Business address": "id:f3Ug9b50KwI"},
   # "Marketing Agency" / "Social media management" was "tLZhFRLj6nY", a laptop showing a known social site: now a phone on a tripod filming a product scene (batch 91).
   # "Marketing Agency" / "Campaign" was "U33fHryBYBU", the English word AUDIENCE on a whiteboard: now a loudspeaker against a blue sky (batch 93).
   "Marketing Agency": {"Social media management": "id:AJRZMx9XV7M", "Campaign": "id:f6kLn8GplMQ"},
@@ -99,7 +102,8 @@ A = {
   # "Travel Agency" / "Visa document help" was a photo shared with the Immigration hero and the Visa Service item: now miniature travellers with luggage carts on a passport page full of visa stamps (batch 66).
   "Travel Agency": {"Visa document help": "id:ivG8LkDrtjs"},
   # "Study Abroad" / "University application help" was a photo credited to the studio account "Cytonn Photography": now a stone university hall framed by autumn trees (batch 64).
-  "Study Abroad": {"University application help": "id:JYqLCa-rv7o"},
+  # "Study Abroad" / "First advice session" was "cckf4TsHAuw", an empty desk with a laptop: now a globe and a stack of books on a desk (batch 94).
+  "Study Abroad": {"University application help": "id:JYqLCa-rv7o", "First advice session": "id:QODaBfBAQp4"},
   # "Diagnostic Lab" / "Complete blood count" was a photo credited to the organisation account "National Cancer Institute": now capped and open blood-sample tubes in a rack (batch 60).
   # "Diagnostic Lab" / "Lipid profile" was a photo credited to the organisation account "National Cancer Institute": now a row of glass test tubes with hand-written numbers in a metal rack (batch 60).
   # "Diagnostic Lab" / "Lipid profile" was "TkutMDGzPTk", empty tubes: now a pipette filling sample tubes (batch 89).
@@ -107,7 +111,8 @@ A = {
   # "Insurance" / "Health insurance for staff" was a photo credited to the company account "Etactics Inc": now a stethoscope around a blank clipboard on a brown background (batch 55).
   "Insurance": {"Health insurance for staff": "id:7n2suA0AmjY"},
   # "Adult Literacy" / "Everyday numbers" was a photo credited to the company account "Mediamodifier" (a mockup maker): now hands stacking coins into small piles on a table (batch 55).
-  "Adult Literacy": {"Everyday numbers": "id:jpqyfK7GB4w"},
+  # "Adult Literacy" / "Next level reading" was "fgmf2Eyrwm4", a page that looks like a Bible: now an adult leafing through a book (batch 94).
+  "Adult Literacy": {"Everyday numbers": "id:jpqyfK7GB4w", "Next level reading": "id:QgCNcHLpPok"},
   # "Glass & Aluminum" / "Shower screens" was a photo credited to the company account "Point3D Commercial Imaging Ltd.": now a frameless glass shower screen in a tiled bathroom (batch 54).
   # "Glass & Aluminum" / "Broken glass replacement" was "eit0yNwi_AE", a blurry workbench: now a cracked pane in a wooden frame (batch 90).
   "Glass & Aluminum": {"Shower screens": "id:Vqv7zw9rBB4", "Broken glass replacement": "id:Uu5K-7gDBds"},
@@ -227,7 +232,8 @@ A = {
   # "Port Handling" / "Container clearing and forwarding" was the same photo as Business Registration's hero: now a container terminal with cranes at dusk (batch 30).
   "Port Handling": {"Container clearing and forwarding": "id:oL3wEM0JEwQ"},
   # "Special Needs" / "Parent support group" was the same photo as Addiction Treatment's hero: now a group sitting together, seen from behind (batch 30).
-  "Special Needs": {"Parent support group": "id:WhvVTv4Hif8"},
+  # "Special Needs" / "First meeting with the family" was "7SVUJ1cwNos", an empty armchair: now people talking over coffee at a table (batch 94).
+  "Special Needs": {"Parent support group": "id:WhvVTv4Hif8", "First meeting with the family": "id:sOdldNCQEtU"},
   # "Mental Health" / "Family session" was the same photo as Addiction Treatment's hero: now hands of four generations (batch 30).
   # "Mental Health" / "First counselling session" was "X5BWooeO4Cw", a pale, almost empty room: now two chairs facing the room, ready for a talk (batch 87).
   "Mental Health": {"Family session": "id:Cp8A9ankh18", "First counselling session": "id:sgD7KEe9Zs8"},
@@ -301,7 +307,8 @@ A = {
   "Eye Care & Optical": {"Contact lens fitting": "id:KJOAin3cego", "Contact lenses": "id:LuG3RG5BJVw", "Glasses frames": "id:2hYE51CFOpw"},
   # "Farm Software" / "Farm records app" was "qjewkQ3JeVU", a blank board: now a person using a phone beside a crop field (batch 83).
   "Farm Software": {"Free demo": "id:5mb398I76Jo", "Farm records app": "id:Bx7kEzUhNu0"},
-  "Fashion & Clothing Store": {"Netela scarf": "id:hnCM87XGihE"},
+  # "Fashion & Clothing Store" / "Hand-woven cotton dress" was "Apw4z0D9xVE", a distant rack of clothes: now a loose woven dress worn, seen from behind (batch 94).
+  "Fashion & Clothing Store": {"Netela scarf": "id:hnCM87XGihE", "Hand-woven cotton dress": "id:j6aT1lqO0wc"},
   # "Fertility Clinic" / "First consultation" was a photo credited to the studio account "Bermix Studio": now a doctor's hands typing at a desk beside a stethoscope (batch 61).
   "Fertility Clinic": {"Follow-up visit": "id:8WYkI3cEZm8", "First consultation": "id:FQQoUPVb_1c"},
   # "Fish Farm" / "Tilapia, whole" was "mMRi4rf92D4", live orange fish crowded together: now a fresh catch of whole tilapia (batch 92).
@@ -363,7 +370,8 @@ A = {
   "Organic Certification": {"Group certification for cooperatives": "id:i_SDhngpBAk", "Farm inspection": "id:TP3bvMatFUc"},
   # "Pediatric Clinic" / "Vaccination visit" was "zsKFQs2kDpM", a jar of pens: now a gloved hand holding a syringe (batch 83).
   "Pediatric Clinic": {"Growth check-up": "id:oXosnj63Tqs", "Vaccination visit": "id:4-mGRdpO6Ac"},
-  "Perfume Shop": {"Gift set": "id:oE99v6kcxV4"},
+  # "Perfume Shop" / "Oud oil 12 ml" was "TY4QMCrS6P4", blurry glass bottles: now a small bottle of amber perfume oil (batch 94).
+  "Perfume Shop": {"Gift set": "id:oE99v6kcxV4", "Oud oil 12 ml": "id:THSTJuBLnPo"},
   # "Permanent Makeup" / "Brow microblading" was "CqEGy4zAmbI", lash extensions, the wrong service: now a close-up of a full, defined eyebrow (batch 83).
   # "Permanent Makeup" / "Brow microblading" was "JQudvIiyLEQ", an untreated brow with a red eye: now a neatly shaped, full eyebrow in close-up (batch 84).
   "Permanent Makeup": {"Consultation and patch test": "id:TxBQ7yLj6JU", "Touch-up visit": "id:_wK8VnF5yao", "Brow microblading": "id:1E8IcsKadiY"},
@@ -426,7 +434,8 @@ A = {
   "Tej & Traditional": {"Shiro": "id:fK_HVGbF84A", "Tibs": "id:fIJdNHDnM3c"},
   # "Test Prep Center" / "IELTS preparation" was "mE6ihqJsahk", letter tiles that need English to read: now a hand filling in an exam answer sheet (batch 88).
   # "Test Prep Center" / "IELTS preparation" was "qDgTQOYk6B8", an answer sheet with another exam's name on the pencil: now adults writing an exam while a supervisor watches (batch 88).
-  "Test Prep Center": {"SAT preparation": "id:qyn--WWcpfI", "IELTS preparation": "id:N8N71q_rMoM"},
+  # "Test Prep Center" / "TOEFL preparation" was "Dh7gzpVpdWQ", a dictionary page: now hands writing in a lined book with a red pencil (batch 94).
+  "Test Prep Center": {"SAT preparation": "id:qyn--WWcpfI", "IELTS preparation": "id:N8N71q_rMoM", "TOEFL preparation": "id:c9NlNPByu_o"},
   "Textile & Fabric": {"Habesha kemis fabric": "id:AD8-6XKSydk"},
   # "Thrift Store" / "Leather handbag (pre-loved)" was "b4r2ygkK8Wc", a mix of clothes with no clear handbag: now a worn leather handbag (batch 83).
   "Thrift Store": {"Denim jacket (pre-loved)": "id:_BDBEP0ePQc", "Leather handbag (pre-loved)": "id:Aqx94H6bi4g"},
