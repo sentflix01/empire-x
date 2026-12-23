@@ -3979,8 +3979,8 @@ items in the open list until confirmed.
   4. A card on the person's own profile, seen only by them. The invitation can be closed (remembered on that device).
   5. Analytics in Settings shows only to someone who owns a business.
   6. An owner whose plan ended still opens the page and sees that the website is hidden, with a link to renew.
-  7. **Phones (Accepted, owner, 23 Dec 2026):** the bottom bar is More · Businesses · Marketplace · My business ("Start"
-     without a business). Friends moves to More → Discover. Settings, with its popup, moves beside Log out at the bottom
+  7. **Phones (Accepted, owner, 23 Dec 2026):** the bottom bar is More · Businesses · Marketplace · My business ("Start
+     business" without one). Friends moves to More → Discover. Settings, with its popup, moves beside Log out at the bottom
      of the More menu; this replaces the 27 Nov placement on the bottom bar. The log-out icon leaves the profile, on
      every screen size. Businesses gets its own icon, so the shop icon means My business only.
      A visitor who is not signed in sees Friends in the last place.

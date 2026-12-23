@@ -1210,7 +1210,6 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                   {myBusinessOn || (authPending && myBusinessFlag) ? (
                     <Link
                       href="/business"
-                      aria-label={startsBusiness ? tr('myBusiness.start') : tr('myBusiness.title')}
                       aria-current={isActive('/business') ? 'page' : undefined}
                       className={`flex flex-col items-center gap-0.5 flex-1 py-1 rounded-xl transition-all ${isActive('/business') ? 'text-primary' : 'text-muted-foreground'}`}
                     >

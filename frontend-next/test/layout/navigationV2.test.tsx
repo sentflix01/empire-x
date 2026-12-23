@@ -67,8 +67,8 @@ describe('My business entry (DECISIONS 2026-12-23)', () => {
     flagState.hasBusiness = false;
     render(<AppLayout><p>page</p></AppLayout>);
     expect(sidebar().getByRole('link', { name: 'Start a business' })).toHaveAttribute('href', '/business');
-    const start = within(screen.getByRole('navigation', { name: 'Mobile navigation' })).getByRole('link', { name: 'Start a business' });
-    expect(start).toHaveTextContent('Start');
+    const bar = within(screen.getByRole('navigation', { name: 'Mobile navigation' }));
+    expect(bar.getByRole('link', { name: 'Start business' })).toHaveAttribute('href', '/business');
     openSettings();
     expect(sidebar().queryByRole('link', { name: 'Analytics' })).toBeNull();
   });

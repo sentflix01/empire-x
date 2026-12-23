@@ -6156,7 +6156,7 @@
   "myBusiness": {
     "title": "My business",
     "start": "Start a business",
-    "startShort": "Start",
+    "startShort": "Start business",
     "choose": "Business",
     "optionWaiting": "{{name}} ({{count}} waiting)",
     "loadFailed": "Your businesses could not be loaded. Nothing is lost.",
