@@ -1,5 +1,11 @@
 # Project Brain Changelog
 
+## 2026-12-23 — Database backup: same URL reading as the app, pinned pg_dump, failure reason
+
+- `backup-database.js` gives `pg_dump` the connection the app itself uses, so a password with `%`, `@` or a space no
+  longer breaks backups or ends up in the error text. `pg_dump` is pinned to 17 (`docs/operations/BACKUPS.md`).
+- A failed backup job now answers with a fixed `reason` code. The live cause is confirmed only once a run succeeds.
+
 ## 2026-12-22 — Payment report alerts and correct Business Analytics totals
 
 - Sellers get a push and an email when a buyer reports a payment, one reminder in the last day, and a message when such
