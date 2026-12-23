@@ -1,12 +1,12 @@
 'use strict';
 
-/** migrate132: websites and businesses that exist keep what they have; a second run changes nothing. */
+/** migrate133: websites and businesses that exist keep what they have; a second run changes nothing. */
 const { pool, createUser, deleteUser, tag } = require('./helpers');
-const migrate132 = require('../../db/migrate132');
+const migrate133 = require('../../db/migrate133');
 
 let owner;
 beforeAll(async () => { owner = await createUser(); });
-afterAll(async () => { await migrate132(pool); await deleteUser(owner.id); });
+afterAll(async () => { await migrate133(pool); await deleteUser(owner.id); });
 
 it('writes the moved section types and the notice period once', async () => {
   const business = async (tier, days) => {
@@ -25,7 +25,7 @@ it('writes the moved section types and the notice period once', async () => {
   await pool.query('ALTER TABLE showrooms DROP COLUMN kept_sections');
   await pool.query('ALTER TABLE businesses DROP COLUMN earlier_features_until');
   await pool.query('ALTER TABLE business_subscriptions DROP COLUMN enterprise_until');
-  await migrate132(pool);
+  await migrate133(pool);
 
   const kept = async (id) => (await pool.query('SELECT kept_sections FROM showrooms WHERE id = $1', [id])).rows[0].kept_sections;
   expect([await kept(moved), await kept(basic), await kept(broken)]).toEqual([['offer', 'rooms'], null, null]);
@@ -34,7 +34,7 @@ it('writes the moved section types and the notice period once', async () => {
 
   const later = await site(JSON.stringify([{ type: 'offer' }]));
   const newer = await business(null);
-  await migrate132(pool);
+  await migrate133(pool);
   expect(await kept(later)).toBeNull();
   expect((await pool.query('SELECT earlier_features_until AS u FROM businesses WHERE id = $1', [newer])).rows[0].u).toBeNull();
 });

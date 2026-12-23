@@ -8,7 +8,6 @@
  */
 const request = require('supertest');
 const express = require('express');
-const cookieParser = require('cookie-parser');
 const { pool, createUser, accessToken, deleteUser, tag } = require('./helpers');
 const { publishCheck, acknowledge } = require('../../lib/publishAcknowledgements');
 
@@ -19,7 +18,6 @@ let app; let buyer;
 function buildApp() {
   const a = express();
   a.use(express.json({ limit: '10mb' }));
-  a.use(cookieParser());
   a.use((req, _res, next) => { req.realOnly = true; next(); });
   a.use('/api/showrooms', require('../../routes/showrooms'));
   a.use('/api/products', require('../../routes/products'));
@@ -94,7 +92,7 @@ describe('website', () => {
     const { owner, business } = people.free;
     await unpublishAll(business);
     const { body: site } = await send(owner, business, list('hero', 'about'));
-    // What migrate132 writes; a client cannot.
+    // What migrate133 writes; a client cannot.
     expect((await request(app).put(`/api/showrooms/${site.id}`).set(as(owner)).send({ kept_sections: ['offer'] })).body.kept_sections ?? null).toBeNull();
     expect((await send(owner, business, list('hero', 'offer'), site.id)).status).toBe(402);
     await pool.query(`UPDATE showrooms SET kept_sections = '{offer}' WHERE id = $1`, [site.id]);

@@ -3914,7 +3914,7 @@ items in the open list until confirmed.
   applies). An active Normal card subscription in USD renews in Stripe until the owner of that business cancels it.
 - **How to reverse:** make `freeSiteBlocker()` always return `'sections'`. Websites already on Free stay online until
   `free_site_since` is cleared; tell their owners first.
-- **Consequences:** `backend/lib/freeSite.ts`, `liveBusinessSql.ts` (one rule for 16 queries), `migrate131.js`, publishing,
+- **Consequences:** `backend/lib/freeSite.ts`, `liveBusinessSql.ts` (one rule for 16 queries), `migrate132.js`, publishing,
   product creation, the lifecycle job; plan page, Studio, website banner; Terms §4.1–4.2, seller agreement. Tests:
   `freePublishing.db.test.js`, `renewalLifecycle.db.test.js`, `subscriptionPayments.db.test.js`. A lawyer should review
   the Terms before the production clone launches.
@@ -3995,8 +3995,8 @@ items in the open list until confirmed.
 - **Known limits:** websites that published several per business before stay online, but each new one is refused. A closed
   browser tab can still show an old plan text; the server decides.
 - **How to reverse:** move the types in `builderSectionRequirements.js` and `builderSections.ts`; change `TIER_LIMITS` and
-  `FEATURE_MIN_TIER` in `subscriptionPlans.ts`. Migration 132 only adds; its rollback is in the file header.
-- **Consequences:** `migrate132.js`, `subscriptionPlans.ts`, `tierLimit.ts`, `freeSite.ts`, booking, coupon,
+  `FEATURE_MIN_TIER` in `subscriptionPlans.ts`. Migration 133 only adds; its rollback is in the file header.
+- **Consequences:** `migrate133.js`, `subscriptionPlans.ts`, `tierLimit.ts`, `freeSite.ts`, booking, coupon,
   partner and AI routes, plan page, Studio, analytics, Terms 4.1, seller agreement. Tests: `planLevels.db.test.js`,
   `keptSections.db.test.js`, `businessSubscriptionPolicy.test.ts`, `starterMerge.test.ts`, `planLevels.test.tsx`. A lawyer
   should review the Terms before the production clone launches.
@@ -4022,7 +4022,7 @@ items in the open list until confirmed.
   something away from the biggest customers); online checkout for Enterprise (there is no fixed price).
 - **How to reverse:** set `TIER_LIMITS.pro.maxItems` back in `subscriptionPlans.ts`. The column only adds.
 - **Consequences:** `subscriptionPlans.ts`, `enterprise.ts`, `aiHourlyLimit.ts`, `freeSite.ts`, `businessSubscriptionPolicy.ts`,
-  `routes/admin.ts`, `migrate132.js`, plan page, admin page, Terms 4.1. Tests: `enterprise.db.test.js`,
+  `routes/admin.ts`, `migrate133.js`, plan page, admin page, Terms 4.1. Tests: `enterprise.db.test.js`,
   `planLevels.db.test.js`, `enterprisePanel.test.tsx`.
 
 ### 2026-12-23 — Plan audit: closing the ways around the levels

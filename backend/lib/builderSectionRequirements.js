@@ -19,7 +19,7 @@ const BUILDER_SECTION_TIERS = Object.freeze({
   pro: Object.freeze(['rooms', 'tours', 'rentals', 'classes', 'parcel_tracking', 'live_location_tracking']),
 });
 // Types that moved up on 23 Dec 2026, with the level they had before. A website
-// that already had one keeps it at that level: showrooms.kept_sections (migrate132).
+// that already had one keeps it at that level: showrooms.kept_sections (migrate133).
 const EARLIER_SECTION_TIERS = Object.freeze({
   offer: 'freemium', feed_ticker: 'freemium', catering: 'freemium', event_request: 'freemium',
   school_application: 'freemium', vehicles_for_sale: 'freemium', properties: 'freemium',

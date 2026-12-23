@@ -8,7 +8,6 @@
  */
 const request = require('supertest');
 const express = require('express');
-const cookieParser = require('cookie-parser');
 const { pool, createUser, accessToken, deleteUser, tag } = require('./helpers');
 const { publishCheck, acknowledge } = require('../../lib/publishAcknowledgements');
 const { getBusinessSubscriptionAccess } = require('../../lib/businessSubscriptionPolicy');
@@ -16,7 +15,6 @@ const { getBusinessSubscriptionAccess } = require('../../lib/businessSubscriptio
 function buildApp() {
   const app = express();
   app.use(express.json());
-  app.use(cookieParser());
   app.use((req, _res, next) => { req.realOnly = true; next(); }); // as visitors of the real app
   app.use('/api/showrooms', require('../../routes/showrooms'));
   app.use('/api/products', require('../../routes/products'));

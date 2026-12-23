@@ -3,7 +3,7 @@
  * business_subscriptions under the given alias. Two ways to be live:
  *   - a paid (or trial) period that is running, or ended less than 24 hours ago;
  *   - the Free level with its one small website published (free_site_since,
- *     migrate131; owner decision 22 Dec 2026). Without a published website a
+ *     migrate132; owner decision 22 Dec 2026). Without a published website a
  *     Free business is not public, so unpublishing one never leaves a second
  *     live Free business behind.
  * The TypeScript twin is getBusinessSubscriptionAccess().hiddenFromPublic.

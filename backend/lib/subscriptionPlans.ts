@@ -66,7 +66,7 @@ export function tierMeetsRequirement(current: Tier, required: Tier[]): boolean {
 
 /**
  * Tools that moved to a higher level on 23 Dec 2026, with who had them before.
- * A business from before then keeps them until businesses.earlier_features_until (migrate132).
+ * A business from before then keeps them until businesses.earlier_features_until (migrate133).
  */
 export const EARLIER_FEATURE_TIERS: Partial<Record<TierFeature, Tier[]>> = {
   report_download:  ['premium', 'pro'],

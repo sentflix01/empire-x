@@ -20,7 +20,7 @@
 
 **Free publishes one website (owner, 2026-12-22 and 23; `backend/lib/freeSite.ts`).** Basic sections only, one
 published website, 50 products and services (drafts count), and one Free business per account. Publishing sets
-`business_subscriptions.free_site_since` (migrate131) with `tier = 'freemium'`; it counts only while the tier is
+`business_subscriptions.free_site_since` (migrate132) with `tier = 'freemium'`; it counts only while the tier is
 `freemium`. The public visibility rule is in one place: `liveSubscriptionSql()` for SQL and
 `getBusinessSubscriptionAccess().hiddenFromPublic` for routes. When the level is not enough, publishing answers
 `402 subscription_required` with `requiredTier` and a `reason`: `sections`, `products`, `account` or
@@ -39,7 +39,7 @@ Not how many there are (owner, 2026-12-23; a page holds 40 at most, a technical 
 | Premium (25) | booking, gift_cards, inventory_catalog, catering, event_request, school_application, vehicles_for_sale, properties, animals, job_openings, newsletter, offer, feed_ticker, branches, map, video, portfolio, before_after, process, cta, caseStudies, partners, awards, industries, save_showroom |
 | Pro (6) | rooms, tours, rentals, classes, parcel_tracking, live_location_tracking |
 
-**Websites from before 2026-12-23 keep what they had.** `showrooms.kept_sections` (migrate132) lists the types on that
+**Websites from before 2026-12-23 keep what they had.** `showrooms.kept_sections` (migrate133) lists the types on that
 website that moved up; it keeps them at the earlier level (`EARLIER_SECTION_TIERS`). Clients cannot write it, and another
 website of the same owner follows the new levels.
 
@@ -86,7 +86,7 @@ Checked with one real account per level in `backend/test/db/planLevels.db.test.j
 - **A closed Normal plan** keeps appointment booking until its paid time ends.
 - **Enterprise** is Pro without the limit on products and services. The price is agreed with the customer and paid outside the
   app; then an admin sets the last day in Admin → Enterprise (`PUT /api/admin/enterprise/:id`, `lib/enterprise.ts`), with a
-  note for the audit log. It is stored as `tier = 'pro'` with `business_subscriptions.enterprise_until` (migrate132), so all
+  note for the audit log. It is stored as `tier = 'pro'` with `business_subscriptions.enterprise_until` (migrate133), so all
   Pro rules apply. After the last day the plan ends as Pro does. Ending it early keeps Pro until that day. It is refused for
   a running card subscription (the owner cancels it first) and for a day before the time already paid.
 

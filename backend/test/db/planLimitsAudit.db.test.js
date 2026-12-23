@@ -8,7 +8,6 @@
 jest.mock('../../lib/chapaClient', () => ({ ...jest.requireActual('../../lib/chapaClient'), verifyTransaction: jest.fn() }));
 const request = require('supertest');
 const express = require('express');
-const cookieParser = require('cookie-parser');
 const { pool, createUser, accessToken, deleteUser, tag } = require('./helpers');
 const { publishCheck, acknowledge } = require('../../lib/publishAcknowledgements');
 const { getBusinessSubscriptionAccess } = require('../../lib/businessSubscriptionPolicy');
@@ -25,7 +24,6 @@ let app;
 beforeAll(() => {
   app = express();
   app.use(express.json());
-  app.use(cookieParser());
   app.use((req, _res, next) => { req.realOnly = true; next(); });
   app.use('/api/showrooms', require('../../routes/showrooms'));
   app.use('/api/products', require('../../routes/products'));

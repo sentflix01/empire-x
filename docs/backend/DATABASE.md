@@ -130,8 +130,8 @@ psql $DATABASE_URL -c "\dt"  # list all tables
 | `migrate116.js` | Website reports and takedown (DECISIONS 2026-12-18): `removed_at`/`removed_by`/`removal_reason`/`status_before_removal` on `showrooms`; `showrooms_removed_not_published` (a taken-down site cannot be published); `'showroom'` added to the `target_type` checks of `reports`, `evidence_holds` and `moderation_decisions`. Idempotent; rollback in the file header. |
 | `migrate129.js` | Website history (DECISIONS 2026-12-22): `showroom_versions`, the content a published website had before an update replaced it, last 10 per site (`lib/showroomHistory.ts`). Removed with the website, and with the owner's account. Indexed by site and date, and by owner. Numbers 117 to 128 are taken on an open branch |
 | `migrate130.js` | `orders.payment_reminder_sent_at`: the seller was told the closing time of an order with a reported payment (DECISIONS 2026-12-22, `lib/paymentReportAlerts.ts`). Nullable, no table rewrite |
-| `migrate131.js` | Free level (DECISIONS 2026-12-22): `free_site_since` on `business_subscriptions`, set when a business is live on Free with one small website, and `paid_tier_before_free`, so a late card payment gives the plan back. Idempotent; rollback in the file header. Also marks USD card plans wrongly stored as `chapa` as `stripe`. |
-| `migrate132.js` | Levels by section type (DECISIONS 2026-12-23): `showrooms.kept_sections` (section types a website from before keeps at their earlier level), `businesses.earlier_features_until` (notice period for tools that now need a plan) and `business_subscriptions.enterprise_until` (last day of an Enterprise agreement). The first two are filled only when first added. Idempotent; rollback in the file header. |
+| `migrate132.js` | Free level (DECISIONS 2026-12-22): `free_site_since` on `business_subscriptions`, set when a business is live on Free with one small website, and `paid_tier_before_free`, so a late card payment gives the plan back. Idempotent; rollback in the file header. Also marks USD card plans wrongly stored as `chapa` as `stripe`. |
+| `migrate133.js` | Levels by section type (DECISIONS 2026-12-23): `showrooms.kept_sections` (section types a website from before keeps at their earlier level), `businesses.earlier_features_until` (notice period for tools that now need a plan) and `business_subscriptions.enterprise_until` (last day of an Enterprise agreement). The first two are filled only when first added. Idempotent; rollback in the file header. |
 
 Mewacho and the other deferred areas are not mounted in the launch app. Their historical schemas and records are retained; see `docs/product/POST_LAUNCH_FEATURES.md` before considering data cleanup or a future rebuild.
 
@@ -141,7 +141,7 @@ Mewacho and the other deferred areas are not mounted in the launch app. Their hi
 
 When you need to add a new column, table, or index:
 
-1. Create `backend/db/migrateN.js` with the next free number (after `migrate131.js`; 117 to 128 are taken on an open branch; check `ls backend/db/migrate*.js`). Never reuse a number
+1. Create `backend/db/migrateN.js` with the next free number (after `migrate133.js`; 117 to 128 are taken on an open branch; check `ls backend/db/migrate*.js`). Never reuse a number
 2. Follow the existing pattern:
 ```js
 require('dotenv').config({ path: require('path').join(__dirname, '../.env') });
