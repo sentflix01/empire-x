@@ -17,7 +17,9 @@ phone and tablet video section) with short feature clips, one group of
 features each, opened with `PromoGuide variant="row"`. The first is
 "Selling tools" (`video="selling"`, 1 min). The section is outside the hero,
 so the hero stays exactly one screen tall. See `project-brain/DECISIONS.md`,
-2026-12-22 "Feature clips".
+2026-12-22 "Feature clips". Since 22 Dec 2026 it holds only the clips the hero
+slider does not carry: "Try it first" (`video="try"`: as a guest, in Amharic,
+with the Page guide). Selling tools moved into the slider and is not repeated.
 
 ## 3. What does it do?
 
@@ -52,8 +54,8 @@ and the hero grows to hold it (no phone is cut off). On desktop it replaces the
 phone video and the "Watch" list beside the text, with the title under the
 phone, and the hero still fits one screen. Short phones (under 600 px tall)
 keep the small Watch link and, under the hero, the 59 s animation with the
-four videos as a list. "More features" is hidden while Selling tools is in the
-slider. No video length is shown anywhere on the page.
+four videos as a list. "More features" was hidden while Selling tools, then its
+only clip, was in the slider; it shows again with "Try it first". No video length is shown anywhere on the page.
 
 ## 4. What does it touch?
 

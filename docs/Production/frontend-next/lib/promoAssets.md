@@ -59,6 +59,11 @@ Since 22 Dec 2026 `PROMO.selling` is the first feature clip, "Selling tools"
 a low-stock alert, a coupon used at checkout, the week's numbers. It plays
 from the landing page's "More features" section.
 
+`PROMO.tryFirst` (22 Dec 2026) is the second feature clip, "Try it first"
+(`try-v1`, about 50 s, en and am subtitles): explore as a guest and open a
+shop, switch the app to Amharic in Settings, and the Page guide. It plays from
+"More features" (the hero slider does not carry it).
+
 The three audience videos also name Amharic subtitles (`captionsAm`,
 `public/promo/<name>-v1.am.vtt`, added 14 Dec 2026). They have the same cues and
 timings as the English file. The English words drawn into the picture are unchanged;

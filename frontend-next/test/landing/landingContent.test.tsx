@@ -152,12 +152,17 @@ describe('LandingContent', () => {
     expect(within(slider).getByRole('group')).toHaveAccessibleName('Video 2 of 4');
   });
 
-  it('keeps the small Watch link for short phones only, and More features hidden while the slider carries Selling tools', () => {
+  it('keeps the small Watch link for short phones only, and More features shows only the clips the slider does not carry', () => {
     render(<LandingContent templateCount={20} />);
     const hero = screen.getByTestId('landing-hero');
     const small = within(hero).getAllByRole('button', { name: /Watch how it works/ }).find((el) => !el.closest('[role="region"]'))!;
     expect(small).toHaveClass('lg:hidden', '[@media(max-height:500px)]:hidden', 'max-lg:[@media(min-height:600px)]:hidden');
-    expect(screen.getByTestId('landing-more-features')).toHaveClass('hidden');
+    const more = screen.getByTestId('landing-more-features');
+    expect(more).not.toHaveClass('hidden');
+    expect(within(more).getByRole('button', { name: /Try it first/ })).toBeInTheDocument();
+    // Selling tools is the slider's 4th video, so it is not repeated here.
+    expect(within(more).queryByRole('button', { name: /Selling tools/ })).toBeNull();
+    expect(screen.queryByTestId('promo-guide-video')).toBeNull();
   });
 
   it('states only numbers it is given, not invented statistics', () => {

@@ -159,6 +159,16 @@ describe('PromoGuide', () => {
     expect(video.querySelector('track')?.getAttribute('src')).toMatch(/^\/promo\/selling-v\d+\.en\.vtt$/);
   });
 
+  it('opens the Try it first clip with its own title, file and both subtitle tracks', () => {
+    render(<PromoGuide video="try" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Try it first' }));
+    screen.getByRole('dialog', { name: 'Try it first: as a guest, in Amharic, with a guide' });
+    const video = screen.getByTestId('promo-guide-video');
+    expect(video.querySelector('source')?.getAttribute('src')).toMatch(/^\/promo\/try-\d+x\d+-v\d+\.mp4$/);
+    expect([...video.querySelectorAll('track')].map((t) => t.getAttribute('src'))).toEqual(
+      expect.arrayContaining([expect.stringMatching(/^\/promo\/try-v\d+\.en\.vtt$/), expect.stringMatching(/^\/promo\/try-v\d+\.am\.vtt$/)]));
+  });
+
   it('offers Start free under the player and when the video ends, only with cta', () => {
     const { unmount } = render(<PromoGuide />);
     fireEvent.click(screen.getByRole('button', { name: 'Watch how it works' }));
