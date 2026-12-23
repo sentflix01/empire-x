@@ -29,6 +29,10 @@ jest.mock('../../lib/businessSubscriptionPolicy', () => ({
   isBusinessOwnerBlocked: jest.fn().mockResolvedValue(false),
 }));
 
+// Website history has its own tests against real Postgres (test/db/showroomHistory.db.test.js).
+process.env.FF_WEBSITE_HISTORY = 'false';
+afterAll(() => { delete process.env.FF_WEBSITE_HISTORY; });
+
 const crud = require('../../utils/crud');
 const policy = require('../../lib/businessSubscriptionPolicy');
 const showrooms = require('../../routes/showrooms');

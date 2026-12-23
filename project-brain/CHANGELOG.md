@@ -2,6 +2,10 @@
 
 ## 2026-12-22 — Plan for companies that already have a website
 
+- **Plan audit: ten problems fixed**, each with a test. An old checkout no longer buys more than was paid; product and
+  website limits cannot be passed by detaching products, unpublishing or sending requests together; card customers can
+  move to ETB; a failed card renewal gives no free time; Free owners of two lapsed businesses can edit both; the feed
+  hides sections above the plan; charts are locked on the server (DECISIONS 2026-12-23, "Plan audit").
 - **Every level gets what its plan says, and the server checks it.** Fixed: website and product limits on Premium, the
   product catalogue on Premium, online booking and full analytics open to Free, plans of owners with several businesses,
   and Pro sections after moving to Premium. Table: `docs/backend/SUBSCRIPTIONS.md` (DECISIONS 2026-12-23).
@@ -18,6 +22,40 @@
   Enterprise only and coming soon (DECISIONS 2026-12-22, "Normal plan removed").
 - Added `docs/product/CONNECTED_BUSINESS_PLAN.md` (planned, not built) and its line in the document register;
   linked from `docs/product/DEVELOPER_PLATFORM_PLAN.md` (DECISIONS 2026-12-22, "Connected businesses").
+
+## 2026-12-23 — Database backup: same URL reading as the app, pinned pg_dump, failure reason
+
+- `backup-database.js` gives `pg_dump` the connection the app itself uses, so a password with `%`, `@` or a space no
+  longer breaks backups or ends up in the error text. `pg_dump` is pinned to 17 (`docs/operations/BACKUPS.md`).
+- A failed backup job now answers with a fixed `reason` code. The live cause is confirmed only once a run succeeds.
+
+## 2026-12-22 — Payment report alerts and correct Business Analytics totals
+
+- Sellers get a push and an email when a buyer reports a payment, one reminder in the last day, and a message when such
+  an order closes (`lib/paymentReportAlerts.ts`, `migrate130.js`; DECISIONS 2026-12-22).
+- Business Analytics counts all orders on the server, per business and per currency (`GET /api/orders/sales-summary`;
+  DECISIONS 2026-12-22).
+
+## 2026-12-22 — Database backup address fixed; open work on GitHub audited
+
+- `backup-database.js` dumps through the Supabase session pooler (IPv4) instead of the direct host, which is IPv6
+  only on the free plan (`docs/operations/BACKUPS.md`). The live cause of the daily failure is still to be confirmed.
+- Open pull requests, unmerged branches and scheduled runs: `note/2026-12-22-git-audit/README.md`.
+
+## 2026-12-22 — GitHub code scanning alerts checked and fixed
+
+- All 55 open CodeQL alerts were reproduced and checked. 32 are fixed in code (all 4 Critical ones), 23 are false
+  positives or test code for the owner to dismiss: `note/2026-12-22-code-scanning/README.md` lists each one.
+- API lists sort only by known columns; other `sort` values mean newest first (`docs/backend/API.md`).
+- Writes that carry the Demo cookie are refused from other sites, and `es-toolkit` moved to 1.54.0
+  (GHSA-mc5p-3gj7-h877, which failed the blocking security audit).
+
+## 2026-12-22 — Website history: the last 10 versions, with Restore and Delete
+
+- An Update of a published website keeps the version it replaces (`showroom_versions`, `migrate129.js`, flag
+  `website_history`). Owner-only routes list, open and delete them (DECISIONS 2026-12-22, "Website history").
+- Part 2: Studio → More → "Website history" shows them with a preview, Restore (opens in Studio, never live by itself)
+  and Delete.
 
 ## 2026-12-22 — Vercel no longer deploys main by itself
 
@@ -139,6 +177,12 @@
 - Sample photos batch 88: eleven item photos that were blurry, dark or needed English to read replaced.
 - Sample photos batch 89: ten misleading or unclear item photos replaced. The Studio accessibility test now waits for the section toolbar to finish fading in before it measures contrast.
 - Sample photos batch 90: nine misleading or unclear item photos replaced.
+- Sample photos batch 91: nine misleading or unclear item photos replaced.
+- Sample photos batch 92: nine misleading or unclear item photos replaced.
+- Security (2026-12-22): `es-toolkit` (used only by `recharts`) updated from 1.49.0 to 1.54.0 in `frontend-next/package-lock.json`, for GHSA-mc5p-3gj7-h877 (high). The affected `template` function is not used by `recharts` or our code.
+- Sample photos batch 93: six misleading or unclear item photos replaced.
+- Sample photos batch 94: eight misleading or unclear item photos replaced.
+- Sample photos batch 95: seven misleading or unclear item photos replaced.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

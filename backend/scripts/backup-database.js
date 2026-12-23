@@ -48,43 +48,66 @@ function getBackupConnectionString() {
   return stripPgbouncerParam(raw);
 }
 
-// Build pg_dump arguments with optional IPv4 forcing
-function getPgDumpArgs(dumpUrl) {
-  const args = ['--no-owner', '--format=custom', dumpUrl];
-  // Force IPv4 connection if requested (helps on Render where IPv6 to Supabase fails)
-  if (process.env.BACKUP_FORCE_IPV4 === 'true') {
-    // Extract host from URL for -h flag
-    const hostMatch = dumpUrl.match(/@([^:]+):(\d+)/);
-    if (hostMatch) {
-      args.unshift('-h', hostMatch[1]);
-    }
-  }
-  return args;
+const LIBPQ_SSL_MODES = new Set(['disable', 'allow', 'prefer', 'require', 'verify-ca', 'verify-full']);
+
+/**
+ * libpq settings for pg_dump, read from the URL by the same parser as the app's
+ * own pool (db/pool.ts). libpq is stricter: it rejects an unencoded '%' or space
+ * in the password, splits at the first '@', and refuses driver-only parameters.
+ * The app then works while every backup fails, and pg_dump prints part of the
+ * password in its error. Environment variables also keep the password out of the
+ * process list.
+ */
+function pgDumpEnv(dumpUrl, env = process.env) {
+  const { Client } = require('pg');
+  const url = new URL(dumpUrl);
+  const requested = url.searchParams.get('sslmode');
+  url.search = '';
+  const { host, port, user, password, database } = new Client({ connectionString: url.toString() });
+  const needsTls = env.DATABASE_URL_REQUIRE_TLS === 'true' || env.NODE_ENV === 'production' || /\.supabase\.(co|com)$/i.test(host);
+  let sslmode = LIBPQ_SSL_MODES.has(requested) ? requested : 'prefer';
+  if (needsTls && ['disable', 'allow', 'prefer'].includes(sslmode)) sslmode = 'require';
+  return {
+    PGHOST: host, PGPORT: String(port), PGUSER: user, PGPASSWORD: password ?? '', PGDATABASE: database,
+    PGSSLMODE: sslmode, PGCONNECT_TIMEOUT: '30',
+  };
+}
+
+const FAILURE_REASONS = [
+  ['pg_dump_missing', /enoent|not installed/i],
+  ['version_mismatch', /server version mismatch/i],
+  ['permission_denied', /permission denied|must be owner|row-level security/i],
+  ['too_many_connections', /max clients|too many (clients|connections)|remaining connection slots/i],
+  ['unknown_tenant_or_user', /tenant.{0,80}not found/i],
+  ['auth_failure', /authentication failed/i],
+  ['tls', /ssl|certificate/i],
+  ['invalid_database_url', /invalid url|invalid uri|percent-encoded|invalid integer value/i],
+  ['timeout', /time(d)? ?out/i],
+  ['disk', /enospc|no space left|eacces|erofs/i],
+  ['r2_upload', /\br2\b|bucket|access ?denied|signature/i],
+  ['connection', /connection to server|connection refused|closed the connection|could not translate host|address not available/i],
+];
+
+/** A fixed code for a failure, safe to show in the workflow log; the message itself may hold secrets. */
+function failureReason(err) {
+  const text = `${err?.code ?? ''} ${err?.name ?? ''} ${err?.message ?? err}`;
+  return FAILURE_REASONS.find(([, pattern]) => pattern.test(text))?.[0] ?? 'unknown';
 }
 
 function stripPgbouncerParam(raw) {
   if (!raw) return raw;
   // Remove pgbouncer=true parameter
-  let cleaned = raw.replace(/[?&]pgbouncer=true(?=&|$)/, '');
+  // Keep the '?' when other parameters follow it.
+  let cleaned = raw.replace(/\?pgbouncer=true&/, '?').replace(/[?&]pgbouncer=true(?=&|$)/, '');
   cleaned = cleaned.replace(/[?&]$/, '');
-  // pg_dump cannot use the Supabase transaction pooler (it requires SNI/session mode).
-  // Convert pooler URL back to the direct Supabase connection string.
-  // Pooler format:  postgres.PROJECT_REF:password@pooler-host:6543
-  // Direct format:  postgres:password@db.PROJECT_REF.supabase.co:5432
-  if (cleaned.includes('pooler.supabase.com')) {
-    // Extract project ref from username (postgres.PROJECT_REF) or hostname
-    const refMatch = cleaned.match(/postgres\.([a-z0-9]+)(?::|@)/) ||
-                     cleaned.match(/\/\/[^@]+@[^.]+\.([a-z0-9]+)\.pooler/);
-    const projectRef = refMatch?.[1];
-    if (projectRef) {
-      // Replace pooler host:port with direct host:port
-      cleaned = cleaned.replace(
-        /[^@]+\.pooler\.supabase\.com:\d+/,
-        `db.${projectRef}.supabase.co:5432`
-      );
-      // Fix username: postgres.PROJECT_REF:password ? postgres:password
-      cleaned = cleaned.replace(`postgres.${projectRef}:`, 'postgres:');
-    }
+  // pg_dump needs a session connection, which Supabase's transaction pooler
+  // (port 6543) does not give. The same pooler host serves session mode on port
+  // 5432, over IPv4 on every plan. Do not switch to the direct host
+  // (db.<ref>.supabase.co): on the free plan it is IPv6 only, which Render cannot reach.
+  // Match the host itself, not the whole URL (a password or parameter may contain the text).
+  const host = /@([^@/:?]+)(?::\d+)?(?:[/?]|$)/.exec(cleaned)?.[1] ?? '';
+  if (host.endsWith('.pooler.supabase.com')) {
+    cleaned = cleaned.replace(`@${host}:6543`, `@${host}:5432`);
   }
   return cleaned;
 }
@@ -281,7 +304,8 @@ async function dumpAndStore() {
   const dumpUrl = getBackupConnectionString();
 
   const result = await new Promise((resolve, reject) => {
-    const dump = spawn('pg_dump', getPgDumpArgs(dumpUrl), {
+    const dump = spawn('pg_dump', ['--no-owner', '--format=custom'], {
+      env: { ...process.env, ...pgDumpEnv(dumpUrl) },
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     const gzip = zlib.createGzip();
@@ -296,10 +320,16 @@ async function dumpAndStore() {
     });
     gzip.on('error', reject);
     out.on('error', reject);
-    out.on('finish', () => resolve({ skipped: false }));
+    // The file is complete only when it is fully written AND pg_dump exited 0;
+    // a failed dump also ends its output, so 'finish' alone proves nothing.
+    let written = false;
+    let exitedOk = false;
+    const done = () => { if (written && exitedOk) resolve({ skipped: false }); };
+    out.on('finish', () => { written = true; done(); });
     dump.stdout.pipe(gzip).pipe(out);
     dump.on('close', (code) => {
-      if (code !== 0) {
+      if (code === 0) { exitedOk = true; done(); }
+      else {
           const err = new Error(`pg_dump exited ${code}: ${stderr.slice(0, 500)}`);
           // Detect auth/network failure ? skip to avoid circuit breaker
           if (isAuthError(err) || isSkippableNetworkError(err)) {
@@ -414,8 +444,9 @@ function recordFailure(err) {
     logger.warn({ err: err.message }, 'backup: skipped (Neon compute quota exhausted)');
     return false;
   }
-  logger.error({ err: err.message, hint: err.hint }, 'backup: FAILED');
-  recordOutcome('failed', { error: String(err.message).slice(0, 300) });
+  const reason = failureReason(err);
+  logger.error({ err: err.message, reason, hint: err.hint }, 'backup: FAILED');
+  recordOutcome('failed', { reason, error: String(err.message).slice(0, 300) });
   return true;
 }
 
@@ -432,7 +463,7 @@ async function runScheduledBackup({ minAgeHours = 23 } = {}) {
   try {
     return await runBackup();
   } catch (err) {
-    if (recordFailure(err)) throw err;
+    if (recordFailure(err)) throw Object.assign(err, { publicReason: failureReason(err) });
     return { ok: false, reason: 'neon_compute_quota' };
   }
 }
@@ -455,7 +486,7 @@ function startBackupSchedule() {
   logger.info('backup: daily schedule active (retention %s days)', RETENTION_DAYS);
 }
 
-module.exports = { runBackup, runScheduledBackup, startBackupSchedule, stripPgbouncerParam, backupTarget, selectExpired, pruneR2, uploadToR2 };
+module.exports = { runBackup, runScheduledBackup, startBackupSchedule, stripPgbouncerParam, pgDumpEnv, failureReason, backupTarget, selectExpired, pruneR2, uploadToR2 };
 
 // CLI entry point
 if (require.main === module) {

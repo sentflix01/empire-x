@@ -19,6 +19,10 @@ jest.mock('../../middleware/cache', () => ({
   invalidateCache: jest.fn().mockResolvedValue(undefined),
 }));
 
+// Website history has its own tests against real Postgres (test/db/showroomHistory.db.test.js).
+process.env.FF_WEBSITE_HISTORY = 'false';
+afterAll(() => { delete process.env.FF_WEBSITE_HISTORY; });
+
 const showrooms = require('../../routes/showrooms');
 const search = require('../../routes/search');
 

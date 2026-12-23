@@ -52,7 +52,7 @@ export default function ClassesSection({ sectionIndex, title, description, busin
         <div className="flex items-end justify-between gap-3 mb-1 flex-wrap">
           <h2 id={`classes-title-${sectionIndex}`} className="font-display text-lg font-bold">{title}</h2>
           {owner && (
-            <Link href={businessId ? `/business/classes?business=${businessId}` : '/business/classes'} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+            <Link href={businessId ? `/business/classes?business=${encodeURIComponent(businessId)}` : '/business/classes'} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
               Manage classes
             </Link>
           )}

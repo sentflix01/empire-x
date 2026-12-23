@@ -199,7 +199,7 @@ async function processRenewalReminders(now, sendEmail, free) {
       WHERE bs.tier <> 'freemium'
         AND bs.current_period_end > $1::timestamptz
         AND bs.current_period_end <= $1::timestamptz + make_interval(days => $2)
-        AND bs.stripe_subscription_id IS NULL`,
+        AND (bs.stripe_subscription_id IS NULL OR bs.billing_provider = 'chapa')`,
     [now, RENEW_REMINDER_DAYS],
   );
   let sent = 0;
@@ -401,9 +401,13 @@ async function runBusinessSubscriptionLifecycle(now = new Date(), options = {}) 
     }
     // A website that fits Free stays online there instead of being hidden and removed.
     try {
-      if (await free.move(row.business_id, now, daysOverdue >= 9)) {
+      const moved = await free.move(row.business_id, now, daysOverdue >= 9);
+      if (moved) {
         movedToFree++;
-        await sendInAppNotice(row, 'moved_to_free', {
+        await sendInAppNotice(row, 'moved_to_free', moved === 'offline' ? {
+          title: 'Your plan has ended',
+          body: `${row.business_name || 'Your business'} has no published website, so it is now on the Free level and offline. Everything is saved. Publish a small website for free, or choose a plan.`,
+        } : {
           title: 'Your website is now on Free',
           body: `The plan of ${row.business_name || 'your business'} has ended. Your website stays online on the Free level: 5 basic sections and 50 products.`,
         });

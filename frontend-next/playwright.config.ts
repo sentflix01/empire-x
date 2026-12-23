@@ -40,6 +40,9 @@ const FRONTEND_PORT = new URL(FRONTEND_URL).port || '3002';
 // An installed Chrome instead of Playwright's Chromium (Chromium projects only; WebKit can't use it).
 const chrome = process.env.E2E_CHROME_PATH ? { launchOptions: { executablePath: process.env.E2E_CHROME_PATH } } : {};
 
+/** Studio's browser tests that also run in Safari's engine. */
+const STUDIO_SPECS = /studio-(preview-editing|website-history)\.spec\.ts/;
+
 export default defineConfig({
   testDir: './e2e',
   timeout: 45_000,
@@ -69,12 +72,12 @@ export default defineConfig({
     // One worker: the spec times the globe animation, which CPU contention would skew.
     { name: 'landing-chromium', testMatch: /landing-hero-fit\.spec\.ts/, use: { ...devices['Desktop Chrome'], ...chrome } },
     { name: 'landing-webkit', testMatch: /landing-hero-fit\.spec\.ts/, use: { ...devices['Desktop Safari'] } },
-    // Editing on Studio's Live preview (e2e/studio-preview-editing.spec.ts) in Safari's
+    // Editing on Studio's Live preview and its website history (STUDIO_SPECS) in Safari's
     // engine: the computer tests as Safari on a Mac, the @phone ones as an iPhone.
     // @chromium-only: touch sent through the Chrome DevTools Protocol. The speed guard
     // (studio-typing-speed.spec.ts) needs that protocol too, so it stays in Chromium.
-    { name: 'studio-webkit', testMatch: /studio-preview-editing\.spec\.ts/, grepInvert: /@phone/, use: { ...devices['Desktop Safari'] } },
-    { name: 'studio-iphone', testMatch: /studio-preview-editing\.spec\.ts/, grep: /@phone/, grepInvert: /@chromium-only/, use: { ...devices['iPhone 14'] } },
+    { name: 'studio-webkit', testMatch: STUDIO_SPECS, grepInvert: /@phone/, use: { ...devices['Desktop Safari'] } },
+    { name: 'studio-iphone', testMatch: STUDIO_SPECS, grep: /@phone/, grepInvert: /@chromium-only/, use: { ...devices['iPhone 14'] } },
     // Messaging M7: the same two-person flows on a phone, an iPhone, a tablet
     // and a computer. Chromium projects use the installed Chrome when
     // E2E_CHROME_PATH is set; the Apple devices run on WebKit.

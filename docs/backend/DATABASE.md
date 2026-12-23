@@ -3,7 +3,7 @@
 > Full ERD: `docs/architecture/ERD.md`
 > Migration files: `backend/db/migrate*.js`
 > Current migrations: **96** numbered files (`migrate.js`, then `migrate2.js` to `migrate97.js`; there is no `migrate52.js`). `migrate-all.js` runs them in numeric order; `migrate-demo.js` prepares the demo database
-> Last updated: 2026-12-09
+> Last updated: 2026-12-22
 
 ---
 
@@ -128,7 +128,9 @@ psql $DATABASE_URL -c "\dt"  # list all tables
 | `migrate101.js` | Appeals (DECISIONS 2026-12-09 App batch, part 3; NB-012): `moderation_decisions` (created if missing, same columns as `migrate100.js`), `appeals` (one per decision; `pending`/`upheld`/`reversed`; `same_reviewer`), `appeal_codes` (salted hashes of emailed sign-in-free appeal codes). Idempotent. |
 | `migrate103.js` | Guest `Idempotency-Key` on direct orders (DECISIONS 2026-12-09 App batch, decision 9): unique index `uq_orders_guest_idempotency_key` on `orders(idempotency_key) WHERE buyer_id IS NULL`, and check `orders_guest_idempotency_key_length` (a guest key is at least 32 characters). The 24-hour window is enforced in code from `created_at`. Idempotent. |
 | `migrate116.js` | Website reports and takedown (DECISIONS 2026-12-18): `removed_at`/`removed_by`/`removal_reason`/`status_before_removal` on `showrooms`; `showrooms_removed_not_published` (a taken-down site cannot be published); `'showroom'` added to the `target_type` checks of `reports`, `evidence_holds` and `moderation_decisions`. Idempotent; rollback in the file header. |
-| `migrate117.js` | Free level (DECISIONS 2026-12-22): `free_site_since` on `business_subscriptions`, set when a business is live on Free with one small website, and `paid_tier_before_free`, so a late card payment gives the plan back. Idempotent; rollback in the file header. |
+| `migrate129.js` | Website history (DECISIONS 2026-12-22): `showroom_versions`, the content a published website had before an update replaced it, last 10 per site (`lib/showroomHistory.ts`). Removed with the website, and with the owner's account. Indexed by site and date, and by owner. Numbers 117 to 128 are taken on an open branch |
+| `migrate130.js` | `orders.payment_reminder_sent_at`: the seller was told the closing time of an order with a reported payment (DECISIONS 2026-12-22, `lib/paymentReportAlerts.ts`). Nullable, no table rewrite |
+| `migrate131.js` | Free level (DECISIONS 2026-12-22): `free_site_since` on `business_subscriptions`, set when a business is live on Free with one small website, and `paid_tier_before_free`, so a late card payment gives the plan back. Idempotent; rollback in the file header. Also marks USD card plans wrongly stored as `chapa` as `stripe`. |
 
 Mewacho and the other deferred areas are not mounted in the launch app. Their historical schemas and records are retained; see `docs/product/POST_LAUNCH_FEATURES.md` before considering data cleanup or a future rebuild.
 
@@ -138,7 +140,7 @@ Mewacho and the other deferred areas are not mounted in the launch app. Their hi
 
 When you need to add a new column, table, or index:
 
-1. Create `backend/db/migrateN.js` with the next free number (currently `migrate104.js`; check `ls backend/db/migrate*.js`). Never reuse a number
+1. Create `backend/db/migrateN.js` with the next free number (after `migrate131.js`; 117 to 128 are taken on an open branch; check `ls backend/db/migrate*.js`). Never reuse a number
 2. Follow the existing pattern:
 ```js
 require('dotenv').config({ path: require('path').join(__dirname, '../.env') });

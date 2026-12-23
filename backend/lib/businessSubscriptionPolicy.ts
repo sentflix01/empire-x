@@ -1,5 +1,5 @@
 import pool from '../db/pool';
-import { FREE_SITE_BLOCKER_MESSAGES, freeSiteBlocker } from './freeSite';
+import { FREE_SITE_BLOCKER_MESSAGES, freeSiteBlocker, productCount } from './freeSite';
 import { liveSubscriptionSql } from './liveBusinessSql';
 import { TIER_LIMITS, type Tier } from './subscriptionPlans';
 const sectionRequirements = require('./builderSectionRequirements') as {
@@ -19,11 +19,15 @@ export const getRequiredBusinessTier = sectionRequirements.getRequiredBusinessTi
 /** The 402 answer when a website cannot be published on the business's level, with the reason. */
 export async function subscriptionRequiredBody(businessId: string, ownerId: string, draftId: string, required: BusinessPlanTier, sections: unknown) {
   const access = await getBusinessSubscriptionAccess(businessId);
-  if (access?.paid && await paidSiteBlocker(access, sections, draftId) === 'websites') {
-    const max = TIER_LIMITS[access.tier as Tier].maxShowrooms;
-    const next = access.tier === 'premium' ? 'pro' : 'premium';
-    return { error: 'subscription_required', businessId, draftId, requiredTier: next, reason: 'websites',
-      message: `Your plan includes ${max} published website${max === 1 ? '' : 's'} per business. Unpublish one, or choose ${next === 'pro' ? 'Pro' : 'Premium'}.` };
+  const paidBlocker = access?.paid ? await paidSiteBlocker(access, sections, draftId) : null;
+  if (paidBlocker === 'websites' || paidBlocker === 'products') {
+    const { maxShowrooms: max, maxProducts } = TIER_LIMITS[access!.tier as Tier];
+    const next = access!.tier === 'premium' ? 'pro' : 'premium';
+    const name = next === 'pro' ? 'Pro' : 'Premium';
+    return { error: 'subscription_required', businessId, draftId, requiredTier: next, reason: paidBlocker,
+      message: paidBlocker === 'products'
+        ? `Your plan includes up to ${maxProducts.toLocaleString('en-US')} products. Remove some, or choose ${name}.`
+        : `Your plan includes ${max} published website${max === 1 ? '' : 's'} per business. Unpublish one, or choose ${name}.` };
   }
   const blocker = required === 'normal' ? await freeSiteBlocker(businessId, ownerId, sections, draftId) : null;
   const requiredTier = required === 'normal' ? 'premium' : required;
@@ -62,9 +66,10 @@ export async function getBusinessSubscriptionAccess(businessId: string): Promise
     tier: string | null;
     status: string | null;
     current_period_end: Date | null;
-    free_site_since: Date | null;
+    free_site: boolean;
   }>(
-    `SELECT b.owner_id, b.visibility, bs.tier, bs.status, bs.current_period_end, bs.free_site_since
+    `SELECT b.owner_id, b.visibility, bs.tier, bs.status, bs.current_period_end,
+            (bs.free_site_since IS NOT NULL AND EXISTS (SELECT 1 FROM showrooms s WHERE s.business_id = b.id AND s.status = 'published')) AS free_site
        FROM businesses b
        LEFT JOIN business_subscriptions bs ON bs.business_id = b.id
       WHERE b.id = $1`,
@@ -75,7 +80,7 @@ export async function getBusinessSubscriptionAccess(businessId: string): Promise
   const end = row.current_period_end ? new Date(row.current_period_end) : null;
   const now = Date.now();
   const paid = !!end && end.getTime() > now && row.tier !== 'freemium';
-  const freeSite = row.tier === 'freemium' && !!row.free_site_since;
+  const freeSite = row.tier === 'freemium' && row.free_site === true;
   const expiredFor = end ? now - end.getTime() : 0;
   return {
     businessId,
@@ -97,21 +102,24 @@ export async function getBusinessSubscriptionAccess(businessId: string): Promise
 
 /**
  * Why a running paid plan does not cover publishing this site: its sections,
- * or the number of websites. A site that is already online for this business
- * can always be edited, so nobody is locked out of what they have.
+ * the number of websites or the number of products. A site that is already
+ * online for this business can always be edited, so nobody is locked out of
+ * what they have.
  */
-async function paidSiteBlocker(access: BusinessSubscriptionAccess, sections: unknown, showroomId?: string | null): Promise<'sections' | 'websites' | null> {
+async function paidSiteBlocker(access: BusinessSubscriptionAccess, sections: unknown, showroomId?: string | null): Promise<'sections' | 'websites' | 'products' | null> {
   const required = getRequiredBusinessTier(sections);
   if (!required || !businessTierMeetsRequirement(access.tier, required)) return 'sections';
-  const max = TIER_LIMITS[access.tier as Tier]?.maxShowrooms ?? 1;
-  if (max === Infinity) return null;
+  const { maxShowrooms: max, maxProducts } = TIER_LIMITS[access.tier as Tier] ?? TIER_LIMITS.freemium;
+  if (max === Infinity && maxProducts === Infinity) return null;
   const { rows: [sites] } = await pool.query<{ others: number; online: boolean }>(
     `SELECT COUNT(*) FILTER (WHERE $2::uuid IS NULL OR id <> $2::uuid)::int AS others,
             COALESCE(BOOL_OR(id = $2::uuid), FALSE) AS online
        FROM showrooms WHERE business_id = $1 AND status = 'published'`,
     [access.businessId, showroomId ?? null],
   );
-  return !sites?.online && (sites?.others ?? 0) >= max ? 'websites' : null;
+  if (sites?.online) return null;
+  if ((sites?.others ?? 0) >= max) return 'websites';
+  return await productCount(access.businessId) > maxProducts ? 'products' : null;
 }
 
 /**
@@ -126,13 +134,13 @@ export function takesOnlineBookings(access: BusinessSubscriptionAccess | null): 
 /**
  * Sites as visitors may see them. A business that moved to a lower paid plan
  * keeps every section saved, but the ones above its plan are not shown until
- * it upgrades again. (A Free site never has any: lib/freeSite.ts.)
+ * it upgrades again.
  */
 export async function withoutSectionsAbovePlan<T extends Record<string, unknown>>(sites: T[]): Promise<T[]> {
   const ids = [...new Set(sites.filter((s) => s.business_id && sectionRequirements.sectionsForTier(s.sections, 'normal') !== s.sections).map((s) => String(s.business_id)))];
   if (!ids.length) return sites;
   const { rows } = await pool.query<{ business_id: string; tier: string }>(
-    `SELECT business_id, tier FROM business_subscriptions WHERE business_id = ANY($1::uuid[]) AND tier IN ('normal', 'premium')`, [ids]);
+    `SELECT business_id, tier FROM business_subscriptions WHERE business_id = ANY($1::uuid[]) AND tier IN ('freemium', 'normal', 'premium')`, [ids]);
   const tiers = new Map(rows.map((r) => [r.business_id, r.tier]));
   return sites.map((s) => {
     const tier = tiers.get(String(s.business_id));

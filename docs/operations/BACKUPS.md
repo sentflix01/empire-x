@@ -1,8 +1,8 @@
 # Nodbusiness — Backup Strategy
 
-> **Last updated:** December 9, 2026
+> **Last updated:** December 23, 2026
 > **Database:** Supabase PostgreSQL (project `your-project-ref`)
-> **Backup tool:** pg_dump (built into backend Docker image via `postgresql-client`)
+> **Backup tool:** pg_dump 17 (built into the backend Docker image via `postgresql17-client`)
 
 ---
 
@@ -51,18 +51,31 @@ the job also holds its `job_leases` row for up to 3 hours.
 
 ## Database Connection for Backups
 
-`pg_dump` cannot use the Supabase transaction pooler (port 6543). It requires a **direct connection** (port 5432). The backup script automatically converts pooler URLs to direct connections.
+`pg_dump` cannot use the Supabase transaction pooler (port 6543). It needs a **session connection** (port 5432). The backup script automatically switches a pooler URL to the same host's session mode.
 
 **Automatic conversion (in `stripPgbouncerParam`):**
 ```text
 postgresql://postgres.your-project-ref:PASS@aws-0-eu-west-1.pooler.supabase.com:6543/postgres
               ↓ automatically converted to ↓
-postgresql://postgres:PASS@db.your-project-ref.supabase.co:5432/postgres
+postgresql://postgres.your-project-ref:PASS@aws-0-eu-west-1.pooler.supabase.com:5432/postgres
 ```
+
+It does not use the direct host `db.<ref>.supabase.co`: on the Supabase free plan that host is
+[IPv6 only](https://supabase.com/docs/guides/database/connecting-to-postgres), and Render has no outbound IPv6. Until
+2026-12-22 the script rewrote every pooler URL to that host, `BACKUP_DATABASE_URL` included.
 
 **Render env var `BACKUP_DATABASE_URL`:** Set to the same pooler URL as `DATABASE_URL`. The script handles conversion automatically.
 
-**`BACKUP_FORCE_IPV4=true`:** Required on Render free tier which has no IPv6 outbound. Forces IPv4 DNS resolution for backup connections.
+**Password characters.** The script reads the URL with the same parser as the app and passes it to `pg_dump` as `PG*`
+environment variables. Until 2026-12-23 it passed the URL itself, which `pg_dump` reads more strictly: an unencoded `%`,
+`@` or space in the password worked for the app but broke every backup, and part of the password was written to the log
+and to `last_database_backup`.
+
+**`BACKUP_FORCE_IPV4`:** No longer read. The session pooler address already is IPv4.
+
+**When it fails:** the job answers `500` with a fixed `reason` (`permission_denied`, `version_mismatch`, `auth_failure`,
+`too_many_connections`, `connection`, `invalid_database_url`, …; the list is `FAILURE_REASONS` in the script), shown in
+the Scheduled jobs log. The full message is in `last_database_backup`.
 
 ---
 
@@ -70,8 +83,11 @@ postgresql://postgres:PASS@db.your-project-ref.supabase.co:5432/postgres
 
 On Render free tier, `pg_dump` is installed via the Dockerfile:
 ```dockerfile
-RUN apk add --no-cache postgresql-client
+RUN apk add --no-cache postgresql17-client
 ```
+
+The version is pinned to 17, the version `restore-drill.yml` restores with. Alpine 3.25 no longer ships it, so the image is
+pinned to `node:22-alpine3.24`. Move both files to a newer major together.
 
 **Where backups go (TD-022, fixed 2026-12-04):** a **separate private** R2 bucket. Local disk (`/app/backups/`) is lost on every Render redeploy, so a dump kept only there is recorded as `not_durable` and the stale-backup alert keeps firing.
 

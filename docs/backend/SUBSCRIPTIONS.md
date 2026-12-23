@@ -20,7 +20,7 @@
 
 **Free publishes one small website (owner, 2026-12-22; `backend/lib/freeSite.ts`).** Up to 5 basic sections, one
 published website, 50 products (drafts count), and one Free business per account. Publishing sets
-`business_subscriptions.free_site_since` (migrate117) with `tier = 'freemium'`; it counts only while the tier is
+`business_subscriptions.free_site_since` (migrate131) with `tier = 'freemium'`; it counts only while the tier is
 `freemium`. The public visibility rule is in one place: `liveSubscriptionSql()` for SQL and
 `getBusinessSubscriptionAccess().hiddenFromPublic` for routes. When Free is not enough, publishing answers
 `402 subscription_required` with `requiredTier` and a `reason`: `sections`, `websites`, `products`, `account` or
@@ -28,7 +28,8 @@ published website, 50 products (drafts count), and one Free business per account
 
 ### What each level gets, and where the server checks it
 
-Checked with one real account per level in `backend/test/db/planLevels.db.test.js` (2026-12-23).
+Checked with one real account per level in `backend/test/db/planLevels.db.test.js`, and against ways around the limits in
+`backend/test/db/planLimitsAudit.db.test.js` (2026-12-23).
 
 | Service | Free | Premium | Pro | Checked in |
 |---------|------|---------|-----|------------|
@@ -38,7 +39,7 @@ Checked with one real account per level in `backend/test/db/planLevels.db.test.j
 | Product catalogue section | No | Yes | Yes | at publish |
 | Online booking: appointments, rooms, tours, rentals, classes, gift cards | Prepare only | Yes | Yes | `takesOnlineBookings()` |
 | Bulk import | No | Yes | Yes | `checkTierLimit('bulk_import')` |
-| Analytics | Main numbers, latest orders | Charts, saves, CSV report | Same as Premium | `/analytics` page; saves also in `GET /api/saves/my-products` |
+| Analytics | Main numbers, latest orders | Charts, saves, CSV report | Same as Premium | `GET /api/orders/sales-summary` (`full`), `GET /api/saves/my-products` |
 | Live GPS location | No | No | Yes | `checkTierLimit('live_location_tracking')` |
 | Storage (5 / 50 / 500 GB) | **Not checked** | **Not checked** | **Not checked** | nothing measures uploaded files |
 | Priority support | No | No | **Promised, no tool for it** | a person must answer Pro sellers first |
@@ -48,8 +49,13 @@ Checked with one real account per level in `backend/test/db/planLevels.db.test.j
   over the limit can still be edited.
 - **Moving from Pro to Premium:** visitors no longer see the Pro sections; the owner does, and they return on upgrade
   (`withoutSectionsAbovePlan()`).
-- **Charts are drawn in the browser** from the owner's own orders and products, so that part of the lock is on the page only.
-  "All businesses" opens when at least one business has Premium.
+- **Analytics below Premium:** the server sends only totals and the latest 10 orders (`full: false`); the daily figures,
+  order statuses and product list are empty. "All businesses" is full when at least one business has Premium.
+- **Limits hold when requests arrive together:** publishing and adding products take one lock per account
+  (`lib/planLock.ts`). A request that waits over 10 seconds gets `503 busy`.
+- **Every product counts:** a product is always stored with its business; older ones without one count toward their
+  website's business, or the seller's only business (`productCount()`).
+- **A Free business is public only while it has a published website**, so unpublishing one never leaves two live.
 - **A closed Normal plan** keeps online booking until its paid time ends.
 - **Enterprise** has no stored level yet: a price and terms are agreed with the seller, and external API data is coming soon.
 
@@ -197,11 +203,11 @@ Response: `{ "success": true, "message": "..." }`
 Raw body required — registered BEFORE `express.json()` in `index.ts`.
 Verifies `stripe-signature` header using `STRIPE_SUBSCRIPTION_WEBHOOK_SECRET`.
 
-Handles: `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`. Subscribe the Stripe webhook endpoint to all five; without `invoice.paid` renewals rely on `customer.subscription.updated` alone.
+Handles: `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`. Subscribe the Stripe webhook endpoint to all five; **without `invoice.paid` a card renewal does not extend the plan.**
 
 - **Idempotency:** each event id is claimed with `INSERT INTO webhook_events (id, type, processed_at) … ON CONFLICT (id) DO NOTHING RETURNING id` (same ledger and pattern as the order webhook). Duplicates get `{ received: true, duplicate: true }`; if handling fails the claim is deleted and a 500 is returned so Stripe redelivers.
 - **Billing period:** newer Stripe API versions (2025-03-31 on; `stripe@23` pins `2026-09-30`) report `current_period_start/end` on subscription items, not on the subscription. `lib/stripeSubscriptionPeriod.ts` reads either shape, and invoice periods from the invoice's subscription line; a missing period is stored as "unchanged", never as an invalid date.
-- **Renewals:** `invoice.paid` sets `status = 'active'` and moves `current_period_end` to the paid line's period end. `customer.subscription.updated` and `invoice.paid` only ever move `current_period_end` forward (`GREATEST`), so a late, out-of-order event cannot pull it back. This matters because the subscription lifecycle job hides, blocks and finally deletes businesses whose `current_period_end` has lapsed.
+- **Renewals:** `invoice.paid` sets `status = 'active'` and moves `current_period_end` to the paid line's period end. Only `invoice.paid` extends the plan, and only forward (`GREATEST`): Stripe opens the next period before it has the money, so `customer.subscription.updated` changes the status but not the end date, and a failed renewal gives no free time. This matters because the subscription lifecycle job hides, blocks and finally deletes businesses whose `current_period_end` has lapsed.
 
 ### Prepaid ETB through Chapa (Phase 1)
 
@@ -229,10 +235,17 @@ renewing itself, ETB checkout is refused (`stripe_subscription_active`).
 Chapa's API. The webhook, the checkout `callback_url` and the owner's return
 page (which polls `/payments/:ref/status`) all call the same idempotent
 `confirmPayment`: under row locks it marks the payment paid once, recomputes
-the period from the latest end date (so out-of-order payments extend
-correctly), assigns a receipt number (`NB-YYYY-000001`), notifies the owner and
+what the payment buys (`settlePayment()`), assigns a receipt number (`NB-YYYY-000001`), notifies the owner and
 publishes the website draft the owner was publishing, if any. A payment Chapa
 reports for less than the quote is marked `failed` and changes nothing.
+
+**When the plan changed after a checkout was opened**, the amount is compared with today's quote. If it no longer covers
+what was ordered, the money becomes days at the monthly price: on the running plan, or on the ordered plan when none
+runs. Example: an upgrade for ETB 27 with one day left, paid after the plan ended, buys one day of Pro, not a month.
+Whole months of the same plan are always given as ordered. No money is lost and a running plan is never lowered.
+
+**From card to ETB:** an ETB payment sets `billing_provider = 'chapa'`, unless the card subscription still runs. The old
+`stripe_subscription_id` stays so that a late card invoice is recognised, but it no longer blocks renewals, reminders or Free.
 
 | Endpoint | Auth | Purpose |
 |---|---|---|
@@ -290,6 +303,8 @@ Runs every 15 minutes (`subscription-lifecycle` job, `scripts/business-subscript
 - **A website that fits Free moves there when its plan ends** ("Your website is now on Free") and is not hidden or
   removed. The 3-day reminder says so. A card subscription Stripe may still collect moves only from day 9; if it is paid later, `invoice.paid` gives the plan back. The rest of
   this list is for bigger websites.
+- **A business without a published website** goes to Free, offline and with everything saved, 24 hours after its plan
+  ends. It is not removed (Proposed, DECISIONS 2026-12-23).
 - The website is hidden after the 24-hour grace period. If it remains unpaid after
   the final day-10 notice, the business and its products are permanently deleted,
   and the owner is blocked from creating a new business for one month. Removal

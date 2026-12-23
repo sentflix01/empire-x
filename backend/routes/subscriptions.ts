@@ -296,7 +296,7 @@ router.post('/cancel', requireAuth, requireIsolatedPaymentEnvironment, async (re
     }
 
     const { rows } = await pool.query(
-      'SELECT stripe_subscription_id FROM business_subscriptions WHERE business_id = $1',
+      `SELECT stripe_subscription_id FROM business_subscriptions WHERE business_id = $1 AND billing_provider IS DISTINCT FROM 'chapa'`,
       [businessId],
     );
 
@@ -380,23 +380,24 @@ async function handleSubscriptionEvent(
       // Retrieve subscription dates from Stripe if available
       let periodStart: Date | null = null;
       let periodEnd: Date | null = null;
+      // A failure here answers 500, so Stripe sends the event again.
       if (stripe && stripeSubId) {
-        try {
-          const period = subscriptionPeriod(await stripe.subscriptions.retrieve(stripeSubId));
-          periodStart = period.start;
-          periodEnd = period.end;
-        } catch { /* non-fatal: the dates arrive with customer.subscription.updated / invoice.paid */ }
+        const period = subscriptionPeriod(await stripe.subscriptions.retrieve(stripeSubId));
+        periodStart = period.start;
+        periodEnd = period.end;
       }
 
       await pool.query(
         `INSERT INTO business_subscriptions
-           (business_id, tier, currency, status, stripe_subscription_id, stripe_customer_id,
+           (business_id, tier, currency, status, billing_provider, stripe_subscription_id, stripe_customer_id,
             current_period_start, current_period_end, cancel_at_period_end)
-         VALUES ($1, $2, $3, 'active', $4, $5, $6, $7, FALSE)
+         VALUES ($1, $2, $3, 'active', 'stripe', $4, $5, $6, $7, FALSE)
          ON CONFLICT (business_id) DO UPDATE SET
            tier = EXCLUDED.tier,
            currency = EXCLUDED.currency,
            status = 'active',
+           billing_provider = 'stripe',
+           paid_tier_before_free = NULL,
            stripe_subscription_id = EXCLUDED.stripe_subscription_id,
            stripe_customer_id = EXCLUDED.stripe_customer_id,
            current_period_start = COALESCE(EXCLUDED.current_period_start, business_subscriptions.current_period_start),
@@ -432,15 +433,17 @@ async function handleSubscriptionEvent(
         unpaid: 'past_due',
       };
 
-      // Like invoice.paid, never move the end back: a late, out-of-order event
-      // would otherwise let the lifecycle job treat a paying business as lapsed.
+      // The end date moves only when an invoice is paid (invoice.paid below):
+      // Stripe opens the next period before it has collected the money, so a
+      // failed renewal must not extend the plan (audit 23 Dec 2026). A business
+      // that now pays in ETB is not changed by its old card subscription.
       await pool.query(
         `UPDATE business_subscriptions SET
            status = $1, cancel_at_period_end = $2,
            current_period_start = COALESCE($3, current_period_start),
-           current_period_end   = GREATEST(COALESCE($4, current_period_end), current_period_end),
+           current_period_end   = COALESCE(current_period_end, $4),
            updated_at = NOW()
-         WHERE stripe_subscription_id = $5`,
+         WHERE stripe_subscription_id = $5 AND billing_provider IS DISTINCT FROM 'chapa'`,
         [mappedStatus[status] ?? 'active', cancelAtPeriodEnd, periodStart, periodEnd, stripeSubId],
       );
 
@@ -462,7 +465,7 @@ async function handleSubscriptionEvent(
       await pool.query(
         `UPDATE business_subscriptions SET
            status = 'cancelled', updated_at = NOW()
-         WHERE stripe_subscription_id = $1`,
+         WHERE stripe_subscription_id = $1 AND billing_provider IS DISTINCT FROM 'chapa'`,
         [stripeSubId],
       );
 
@@ -479,7 +482,7 @@ async function handleSubscriptionEvent(
       const { rows } = await pool.query(
         // A card paid late, after the site moved to Free, gets its plan back.
         `UPDATE business_subscriptions SET
-           status = 'active',
+           status = 'active', billing_provider = 'stripe',
            tier = CASE WHEN tier = 'freemium' THEN COALESCE(paid_tier_before_free, tier) ELSE tier END,
            paid_tier_before_free = NULL,
            current_period_start = COALESCE($1, current_period_start),
@@ -498,7 +501,7 @@ async function handleSubscriptionEvent(
     case 'invoice.payment_failed': {
       const stripeCustomerId = obj.customer as string;
       const { rows } = await pool.query(
-        'SELECT business_id, (SELECT owner_id FROM businesses WHERE id = business_id) AS user_id FROM business_subscriptions WHERE stripe_customer_id = $1',
+        'SELECT business_id, (SELECT owner_id FROM businesses WHERE id = business_id) AS user_id FROM business_subscriptions WHERE stripe_customer_id = $1 AND billing_provider IS DISTINCT FROM \'chapa\'',
         [stripeCustomerId],
       );
       if (!rows.length) break;

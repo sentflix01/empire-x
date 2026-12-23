@@ -1,6 +1,6 @@
 # Nodbusiness — Monitoring
 
-> **Last updated:** 2026-12-09
+> **Last updated:** 2026-12-23
 > **Current monitoring stack:** cron-job.org + UptimeRobot + Sentry + Render Logs
 
 ---
@@ -191,7 +191,7 @@ header and as `request_id` in error bodies, and tagged `request_id` in Sentry.
 | `Redis quota exceeded` | Upstash free quota used up (500K commands/month per the code comments; confirm in the console) | Upgrade to pay-as-you-go or wait for the reset |
 | `ioredis unavailable — using no-op stub` | REDIS_URL wrong or Redis down | Check REDIS_URL env var |
 | `☁️ Supabase Storage bucket "uploads" ready` | Storage working | Good ✅ |
-| `backup: FAILED` | pg_dump failed | Check BACKUP_DATABASE_URL (needs direct connection, not pooler) |
+| `backup: FAILED` | pg_dump failed | The Scheduled jobs log shows a `reason` code. Read `last_database_backup` in `app_settings` for the error. The URL must be the Supabase pooler (the script uses its session mode, port 5432), not the IPv6-only direct host |
 | `Database connected` | DB working | Good ✅ |
 | `Startup cache warm complete` | App fully ready | Good ✅ |
 

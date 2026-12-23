@@ -11,14 +11,15 @@
  *      the owner was trying to publish.
  *
  * A payment is never applied twice (row lock + status check), never applied
- * for less than its quoted amount, and periods are recomputed at confirmation
- * so payments that land out of order still extend from the latest end date.
+ * for less than its quoted amount, and what it buys is recomputed at
+ * confirmation (settlePayment): payments that land out of order still extend
+ * from the latest end date, and an old checkout never buys more than was paid.
  */
 import crypto from 'crypto';
 import pool from '../db/pool';
 import logger from './logger';
 import { getPrimaryFrontendUrl } from './frontendUrl';
-import { addMonths, planForTier, quote, QUOTE_ERROR_MESSAGES, type CurrentSubscription, type PaidTier, type Quote } from './subscriptionBilling';
+import { planForTier, quote, settlePayment, QUOTE_ERROR_MESSAGES, type CurrentSubscription, type PaidTier, type Quote } from './subscriptionBilling';
 import { apiBaseUrl, initializeCheckout, verifyTransaction } from './chapaClient';
 import { canPublishBusinessSite } from './businessSubscriptionPolicy';
 import { publishCheck } from './publishAcknowledgements';
@@ -26,6 +27,7 @@ import { findSamplePhotos, findSampleSiteImages } from './samplePhotos';
 import { announceShowroomPublished, type PublishedShowroom } from './showroomAnnouncement';
 import { isTierSold, PLAN_CLOSED_MESSAGE } from './subscriptionPlans';
 import { hasFirstSellerPrice } from './firstSellerPrice';
+import { withPlanLock } from './planLock';
 import { invalidateSubCache } from '../middleware/tierLimit';
 import { personProfileJoin } from './personProfile';
 
@@ -37,7 +39,7 @@ export class CheckoutError extends Error {
 
 async function currentSubscription(businessId: string): Promise<CurrentSubscription | null> {
   const { rows } = await pool.query<CurrentSubscription>(
-    'SELECT tier, status, current_period_end, stripe_subscription_id FROM business_subscriptions WHERE business_id = $1',
+    'SELECT tier, status, current_period_end, stripe_subscription_id, billing_provider FROM business_subscriptions WHERE business_id = $1',
     [businessId],
   );
   return rows[0] ?? null;
@@ -155,6 +157,7 @@ export async function confirmPayment(txRef: string): Promise<{ outcome: ConfirmO
     return { outcome: 'pending', businessId: known.business_id ?? undefined };
   }
 
+  const firstSeller = known.business_id ? await hasFirstSellerPrice(known.business_id) : false;
   const client = await pool.connect();
   let published: PublishedShowroom | null = null;
   let draftToPublish: { id: string; ownerId: string; businessId: string } | null = null;
@@ -197,39 +200,29 @@ export async function confirmPayment(txRef: string): Promise<{ outcome: ConfirmO
     }
 
     const { rows: [sub] } = await client.query<CurrentSubscription>(
-      `SELECT tier, status, current_period_end, stripe_subscription_id FROM business_subscriptions
+      `SELECT tier, status, current_period_end, stripe_subscription_id, billing_provider FROM business_subscriptions
         WHERE business_id = $1 FOR UPDATE`,
       [payment.business_id],
     );
     const now = new Date();
-    // Only the period is used here: the amount was fixed at checkout and checked above.
-    const applied = quote(sub ?? null, payment.tier, payment.months, now);
-    let tier: PaidTier = payment.tier;
-    let periodStart: Date;
-    let periodEnd: Date;
-    if ('error' in applied) {
-      // The business changed since checkout (e.g. another payment upgraded it).
-      // Never lose money: add the paid months on top of the current period.
-      const currentEnd = sub?.current_period_end ? new Date(sub.current_period_end) : now;
-      periodStart = currentEnd.getTime() > now.getTime() ? currentEnd : now;
-      periodEnd = addMonths(periodStart, Math.max(payment.months, 1));
-      tier = (sub && sub.tier !== 'freemium' ? sub.tier : payment.tier) as PaidTier;
-      logger.warn({ txRef, reason: applied.error }, 'Subscription payment applied as an extension of the current plan');
-    } else {
-      periodStart = applied.periodStart;
-      periodEnd = applied.periodEnd;
-    }
+    const settled = settlePayment(sub ?? null, { kind: payment.kind, tier: payment.tier, months: payment.months, amount: expected }, now, firstSeller);
+    const { tier, periodStart, periodEnd } = settled;
+    if (!settled.asOrdered) logger.warn({ txRef, tier, periodEnd }, 'The plan changed after this checkout was opened: the payment was added as time on the current plan');
+    // A running card subscription keeps renewing itself, so the business stays a card customer.
+    const cardRuns = !!sub?.stripe_subscription_id && sub.billing_provider !== 'chapa' && sub.status === 'active'
+      && !!sub.current_period_end && new Date(sub.current_period_end).getTime() > now.getTime();
 
     await client.query(
       `INSERT INTO business_subscriptions
          (business_id, tier, status, currency, billing_provider, current_period_start, current_period_end, cancel_at_period_end)
        VALUES ($1, $2, 'active', 'ETB', 'chapa', $3, $4, FALSE)
        ON CONFLICT (business_id) DO UPDATE SET
-         tier = EXCLUDED.tier, status = 'active', currency = 'ETB', billing_provider = 'chapa',
+         tier = EXCLUDED.tier, status = 'active', currency = 'ETB', paid_tier_before_free = NULL,
+         billing_provider = CASE WHEN $5::boolean THEN business_subscriptions.billing_provider ELSE 'chapa' END,
          current_period_start = LEAST(COALESCE(business_subscriptions.current_period_start, EXCLUDED.current_period_start), EXCLUDED.current_period_start),
          current_period_end = GREATEST(COALESCE(business_subscriptions.current_period_end, EXCLUDED.current_period_end), EXCLUDED.current_period_end),
          cancel_at_period_end = FALSE, updated_at = NOW()`,
-      [payment.business_id, tier, periodStart, periodEnd],
+      [payment.business_id, tier, periodStart, periodEnd, cardRuns],
     );
     await client.query(
       `UPDATE subscription_payments
@@ -265,25 +258,28 @@ export async function confirmPayment(txRef: string): Promise<{ outcome: ConfirmO
 
   // Publish the draft the owner was publishing when the plan was required.
   if (draftToPublish) {
+    const draftRef = draftToPublish;
     try {
-      const { rows: [draft] } = await pool.query<{ sections: unknown; cover_image: string | null; logo_url: string | null }>(
-        `SELECT sections, cover_image, logo_url FROM showrooms WHERE id = $1 AND owner_id = $2 AND business_id = $3 AND status = 'draft'`,
-        [draftToPublish.id, draftToPublish.ownerId, draftToPublish.businessId],
-      );
-      // The plan was the only thing checked before payment (ninth review, 11 Dec 2026): sample photos and the
-      // "Before you publish" topics must pass too, or the draft stays a draft for the owner to finish and publish.
-      const ready = !!draft && await canPublishBusinessSite(draftToPublish.businessId, draftToPublish.ownerId, draft.sections)
-        && !findSamplePhotos(draft.sections).length && !findSampleSiteImages(draft).length
-        && !(await publishCheck(pool, draftToPublish.businessId, draft.sections, draftToPublish.ownerId)).missing.length;
-      if (ready) {
-        const { rows: [site] } = await pool.query<PublishedShowroom>(
-          `UPDATE showrooms SET status = 'published', expires_at = NULL, updated_at = NOW()
-            WHERE id = $1 AND status = 'draft' RETURNING id, owner_id, slug, title, description, cover_image`,
-          [draftToPublish.id],
+      await withPlanLock(draftRef.ownerId, async () => {
+        const { rows: [draft] } = await pool.query<{ sections: unknown; cover_image: string | null; logo_url: string | null }>(
+          `SELECT sections, cover_image, logo_url FROM showrooms WHERE id = $1 AND owner_id = $2 AND business_id = $3 AND status = 'draft'`,
+          [draftRef.id, draftRef.ownerId, draftRef.businessId],
         );
-        published = site ?? null;
-        if (published) void announceShowroomPublished(published);
-      }
+        // The plan was the only thing checked before payment (ninth review, 11 Dec 2026): sample photos and the
+        // "Before you publish" topics must pass too, or the draft stays a draft for the owner to finish and publish.
+        const ready = !!draft && await canPublishBusinessSite(draftRef.businessId, draftRef.ownerId, draft.sections)
+          && !findSamplePhotos(draft.sections).length && !findSampleSiteImages(draft).length
+          && !(await publishCheck(pool, draftRef.businessId, draft.sections, draftRef.ownerId)).missing.length;
+        if (ready) {
+          const { rows: [site] } = await pool.query<PublishedShowroom>(
+            `UPDATE showrooms SET status = 'published', expires_at = NULL, updated_at = NOW()
+              WHERE id = $1 AND status = 'draft' RETURNING id, owner_id, slug, title, description, cover_image`,
+            [draftRef.id],
+          );
+          published = site ?? null;
+          if (published) void announceShowroomPublished(published);
+        }
+      });
     } catch (err) {
       logger.error({ err: (err as Error).message, txRef }, 'Paid, but publishing the saved draft failed');
     }

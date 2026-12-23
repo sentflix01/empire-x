@@ -52,7 +52,7 @@ export default function ToursSection({ sectionIndex, title, description, policy,
         <div className="flex items-end justify-between gap-3 mb-1 flex-wrap">
           <h2 id={`tours-title-${sectionIndex}`} className="font-display text-lg font-bold">{title}</h2>
           {owner && (
-            <Link href={businessId ? `/business/tours?business=${businessId}` : '/business/tours'} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+            <Link href={businessId ? `/business/tours?business=${encodeURIComponent(businessId)}` : '/business/tours'} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
               Manage tours
             </Link>
           )}

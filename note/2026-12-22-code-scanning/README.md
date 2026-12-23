@@ -1,0 +1,63 @@
+# Code scanning alerts, 22 December 2026
+
+Last reviewed: 2026-12-22
+
+GitHub showed 55 open CodeQL alerts on `main`. CodeQL 2.27.7 with GitHub's default query suite, run locally on commit
+`b957cb0`, gave the same 55 (54 JavaScript/TypeScript, 1 Python, 0 Actions). After the fixes it gives 25; two more
+(message ids in `MessageBubble`, and `compose.mjs`) were fixed after that scan and rechecked with their own rules, which
+leaves 23.
+
+## Fixed (32)
+
+| Alert | Where | What was wrong, and the fix |
+|---|---|---|
+| Type confusion (Critical, 2) | `routes/admin.ts`, `routes/posts.ts` | `?search=a&search=b` arrives as a list, so length limits were skipped. `lib/queryStrings.ts` keeps text only |
+| Server-side request forgery (Critical, 2) | `lib/productLookup.ts` | Hosts were already allow-listed, but any port was accepted and a photo was read whole before its size check. The address is now rebuilt from our own host name, and reading stops at 5 MB |
+| SQL built from user input (High, 2) | `utils/crud.ts`, `routes/reviews.ts` | `sort` was cleaned but could name any column, which reveals the order of private ones. Only listed columns now |
+| Path injection (High, 2) | `routes/upload.ts` | Multer names the files, so not exploitable; paths outside the upload folder are now refused |
+| Biased random numbers (High, 2) | `lib/appeals.ts`, `routes/auth.ts` | One-time codes use `crypto.randomInt` |
+| Slow regular expressions (High, 5) | `lib/copilot.ts`, `lib/showroomInput.ts` | Simpler patterns; copilot (admins only) reads at most 4,000 characters |
+| Missing rate limit (High, 1) | `index.ts` `/uploads` | 3,000 requests per 15 minutes for one address |
+| Reflected XSS (High, 1) | `lib/subscriptionBilling.ts` | The error no longer repeats the caller's text |
+| Helmet setting (High, 1) | `index.ts` | The production content security policy is also used in development |
+| DOM XSS (High, 3) | `ClassesSection`, `NewPieces`, `ToursSection` | Business ids are encoded in links |
+| Insecure randomness (High, 1) | `lib/messageSendQueue.ts`, `views/ChatRoom.tsx` | Message ids use the browser's crypto |
+| Incomplete checks and escaping (High, 10) | `backup-database.js`, `generate-api-docs.js`, `check-md-links.mjs`, `capture-start.mjs`, 4 scripts in `note/` | Hosts compared as hosts; full escaping; tags removed until none are left |
+
+Also fixed, not in the list:
+
+- `es-toolkit` 1.49.0 (through `recharts`) let crafted template options run code: GHSA-mc5p-3gj7-h877, High. Now 1.54.0.
+- Suggested coupon codes came from `Math.random()`; they now use the browser's crypto.
+
+## To dismiss on GitHub (23)
+
+Security → Code scanning → open the alert → **Dismiss alert** → the reason below.
+
+| Alerts | Reason to choose | Why |
+|---|---|---|
+| 17 in `backend/__tests__/` and `backend/test/` (8 Missing CSRF middleware, 9 Missing rate limiting) | Used in tests | Small test servers; never deployed |
+| Missing CSRF middleware, `backend/index.ts` | False positive | CodeQL knows only token libraries. Real accounts use a bearer token; the refresh cookie routes and, since today, every write with the Demo cookie check the Origin header |
+| DOM XSS, `EditPostDialog.tsx` | False positive | The address is a `blob:` made by the browser for the chosen photo, used as an image |
+| XSS through exception, `subscriptionsEtb.ts` | False positive | The answer is JSON with `nosniff`, never HTML |
+| Clear-text logging, `new-user-journey.mjs` | False positive | `passwordHint` is the help text on the form |
+| Regular expression injection, `build-run.mjs` | False positive | The pattern is typed by the developer running the script |
+| Clear-text storage, `commons_add.py` | False positive | Flickr's photo "secret" is part of the photo's public address |
+
+## Not checked
+
+- GitHub's Dependabot and secret scanning lists: this session had no access to them. `npm audit` is clean for both
+  packages. A pattern search of the 1,828 commits available here (a shallow copy, not the full history) found only
+  test and placeholder connection strings.
+- The live site was not tested.
+
+## How to repeat
+
+```bash
+codeql database create db --language=javascript-typescript --source-root=.
+```
+
+```bash
+codeql database analyze db codeql/javascript-queries:codeql-suites/javascript-code-scanning.qls --format=sarif-latest --output=js.sarif
+```
+
+Regression tests: `backend/__tests__/codeScanningFixes.test.ts`, `frontend-next/test/messageSendQueueId.test.ts`.

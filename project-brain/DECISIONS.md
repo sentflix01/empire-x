@@ -954,6 +954,7 @@ items in the open list until confirmed.
 - **Decision owner:** Project owner
 - **Decision:** Revenue (the stat, the 7-day sales series and the CSV "Total Revenue (paid orders)") is money received: orders with status `paid`, `processing`, `shipped`, `delivered` or `completed`. Unpaid (`pending`, `awaiting_payment`, `payment_reported`, `confirmed`), `cancelled`, `expired`, `refunded` and `disputed` orders do not count. The Orders count, status breakdown and recent orders still show all orders.
 - **Why:** Revenue previously added every order, including cancelled and unpaid ones.
+- **Update 2026-12-22:** the rule now lives on the server (`REVENUE_STATUSES` in `backend/services/salesSummary.ts`); see "Business Analytics totals come from the server".
 - **Consequences:** `frontend-next/lib/money.ts` (`isRevenueOrder`), `views/BusinessAnalytics.tsx`, `lib/exportReport.ts`, `components/analytics/StatCard.tsx` (`note`). Tests: `test/money.test.ts`, `test/exportReport.test.ts`, `e2e/business-analytics.spec.ts` (fails without the rule).
 
 
@@ -3606,9 +3607,11 @@ items in the open list until confirmed.
      group each, in a new **"More features"** section on the landing page under the hero. The hero, with its
      one-screen tests, is unchanged.
      - *Amended 2026-12-22 ("Landing hero: a video slider with four real-app previews"):* Selling tools is now the 4th video of the hero's slider and in the short-phone list, so "More features" is hidden (`hidden` on the section) while it has no other clip; remove `hidden` when a clip is added that the slider does not carry.
+     - *Amended 2026-12-22 (Try it first):* "More features" shows again. It holds only "Try it first"; Selling tools stays in the slider and the short-phone list and is not repeated.
   2. **Planned groups, in this order:**
      - Selling tools: done, `selling-v1`.
      - Try it first: guest and demo, the Amharic switch, install like an app, the AI assistant and Page guide.
+       Done as `try-v1` with the guest, the Amharic switch and the Page guide; see item 6 for what was left out.
      - Safe and private: reporting, appeals, two-factor sign-in, data export.
      - Social: Stories, groups and channels, hashtags and directories.
      - Track an order: parcel tracking and the guest order link.
@@ -3631,6 +3634,62 @@ items in the open list until confirmed.
   Export CSV and Google Sheets buttons, and the page was wider than a 360 px screen. The header now wraps.
 - **How to reverse:** remove the "More features" section from `components/landing/LandingContent.tsx`; the clip files
   can stay in `public/promo/`.
+- **6. Try it first** (owner, 22 Dec 2026: "Record Try it first"; "Leave it out" for Install). The wording is Claude's;
+  its Amharic captions and the three new player lines were approved by Claude under the owner's standing instruction
+  of 21 Dec 2026.
+  - `scripts/promo/real/capture-try.mjs`, `scenes/try.html`, `scenes/tryShots.js`, rendered as `try-v1` (en and am
+    subtitles). `PROMO.tryFirst`, `PromoGuide video="try"`, the "More features" row.
+  - **Guest:** the landing page's "Or explore as a guest", the businesses near you, Visit, then "Continue as guest"
+    in the join sheet, and the shop's website.
+  - **Amharic:** the bottom-bar Settings, Language, አማርኛ, and the feed in Amharic.
+  - **Page guide:** the ? button and three of its steps, then close. Promo captures hide the button; this step shows
+    it again.
+  - **Left out, on purpose:**
+    - **Try demo.** A local Demo database was set up (second database and role, `migrate:demo`, `seed:demo`), but
+      the backend refuses to start Demo without a separate private Supabase storage project
+      (`verifyDemoStorageIsolation`). The check is right and was not bypassed.
+    - **Install like an app.** The app has no Install button; installing is the browser's own menu.
+    - **The AI chat.** No AI provider on the capture stack, and answers are not faked. See "AI assistant provider"
+      below.
+    - **The landing page's EN ⇄ አማ switch.** Its words have no Amharic yet (`landing.*` rows are drafts), so little on
+      the screen changes. The clip films the in-app switch instead.
+  - **Found while recording, not fixed (for the owner):** the landing page shows English after switching to አማ,
+    because its `landing.*` rows in `language/amharic.xlsx` are not approved yet.
+
+### 2026-12-22 — AI assistant provider: options for when Gemini's free tier is not enough
+
+- **Status:** Accepted (owner, 22 Dec 2026: chose "Claude Haiku on Console", option 1). This is a paid exception to
+  "Free first", chosen by the owner. The account, the credit, the spend limit and the key are the owner's to set up
+  (steps below); until then production keeps its current provider.
+- **Decision owner:** Project owner
+- **Context:** The owner (22 Dec 2026): "Gemini free is not enough", and asked for the cheapest way. The owner's
+  Claude Max plan and its claude.ai "Usage credits" pay only for the owner's own use of Claude and Claude Code; they
+  cannot pay for an API key that the app's backend uses. API use is billed separately in the Claude Console.
+- **Already in the code** (`backend/lib/ai.ts`, no change needed): `AI_PROVIDER` picks `anthropic`, `gemini` or
+  `openai`; `AI_FALLBACK_PROVIDER` hands over to a second provider when the first is busy, slow or unreachable (tests:
+  `backend/__tests__/aiProviderFallback.test.ts`); 50 chats an hour per user (`AI_CHAT_LIMIT_PER_HOUR`).
+- **Options:**
+  1. **Recommended: Claude Haiku 5.5 as the main provider, Gemini free as the backup.** $0.10 per million input
+     tokens and $0.50 per million output tokens: one answer (a few thousand tokens of guide and account context, a
+     short reply) costs about $0.0005, so $5 buys about 10,000 answers. Owner steps: in the Claude Console
+     (platform.claude.com), buy API credit (for example $5), make a workspace for the app with a $5 monthly spend
+     limit, create the key there; then on Render set `AI_PROVIDER=anthropic`, `ANTHROPIC_API_KEY`, and
+     `AI_FALLBACK_PROVIDER=gemini`.
+  2. **Gemini paid (Flash-Lite).** About the same price per token; turn on billing in Google AI Studio, no code change.
+     Amharic answers were not compared.
+  3. **Stay on Gemini free.** No cost; users see "The AI guide is having trouble" when the free quota is used up.
+- **Before going live with option 1:** check what Anthropic answers when the monthly spend limit is reached, and that
+  `lib/ai.ts` hands over to Gemini for it. A bad or missing key deliberately does not hand over today. If the limit
+  answer is not handed over, add that case with a test.
+  - *Done 22 Dec 2026:* a spend limit is a 429 `rate_limit_error` with `error_code: enforced_spend_limit_reached`,
+    which already handed over; used-up credit is a 402 `billing_error`, which now hands over too
+    (`FALLBACK_STATUSES` in `backend/lib/ai.ts`, two new cases in `aiProviderFallback.test.ts`). Each handover is
+    still reported to Sentry, so an empty balance is noticed.
+- **Free first:** options 1 and 2 cost money, so per the owner's rule (2026-12-09) this needs the owner's explicit
+  choice, and the owner makes the account and the key; the key goes into Render's settings, never into Git or chat.
+- **How to reverse:** set `AI_PROVIDER=gemini` again (or remove the key).
+- **Sources:** Anthropic model pricing (Claude API reference, as cached 2026-12-10); Google AI for Developers,
+  "Gemini API pricing" and "Rate limits" (ai.google.dev/gemini-api/docs/pricing, /rate-limits).
 
 ### 2026-12-22 — One production deploy per merge: Vercel's Git deployments of main are off
 
@@ -3748,16 +3807,16 @@ items in the open list until confirmed.
 
 ### 2026-12-22 — Deploy guard: an old deploy run cannot replace a newer live version
 
-- **Status:** Accepted (owner, 22 Dec 2026: "Add the deploy guard"). The override and the "cannot tell" rule below are
-  **Proposed (owner to confirm)**.
+- **Status:** Accepted (owner, 22 Dec 2026: "Add the deploy guard"). The override and the "cannot tell" rule below were
+  proposed, and confirmed by the owner's merge of PR 475 on 22 Dec 2026.
 - **Decision owner:** Project owner
 - **Context:** On 22 Dec at 13:57 UTC a deploy run from the night before was re-run. GitHub re-runs use the commit of
   the original run, so an older frontend replaced the live one from 14:00 to 14:43 UTC, with no warning.
 - **Decision:** the first step of both deploy jobs asks Vercel and the backend which commit is live, and stops when it
   is newer than the one to publish (`.github/scripts/deploy-guard.mjs`). Free: about 10 seconds per job.
-- **Proposed — cannot tell what is live:** the first attempt of a run still deploys, so a broken site can get its fix; a
+- **Cannot tell what is live:** the first attempt of a run still deploys, so a broken site can get its fix; a
   re-run deploys only main's newest commit.
-- **Proposed — going back on purpose:** the repository variable `ALLOW_OLDER_DEPLOY` must hold the full SHA of the one
+- **Going back on purpose:** the repository variable `ALLOW_OLDER_DEPLOY` must hold the full SHA of the one
   older commit, frontend only. Render and Vercel rollbacks are not affected by the guard.
 - **Options rejected:** checking in the `gate` job ("Re-run failed jobs" skips it); comparing with main's newest commit
   only (refuses a good deploy while a newer merge is still in CI, and would not notice what is really live); reading
@@ -3848,7 +3907,7 @@ items in the open list until confirmed.
   applies). An active Normal card subscription in USD renews in Stripe until the owner of that business cancels it.
 - **How to reverse:** make `freeSiteBlocker()` always return `'sections'`. Websites already on Free stay online until
   `free_site_since` is cleared; tell their owners first.
-- **Consequences:** `backend/lib/freeSite.ts`, `liveBusinessSql.ts` (one rule for 16 queries), `migrate117.js`, publishing,
+- **Consequences:** `backend/lib/freeSite.ts`, `liveBusinessSql.ts` (one rule for 16 queries), `migrate131.js`, publishing,
   product creation, the lifecycle job; plan page, Studio, website banner; Terms §4.1–4.2, seller agreement. Tests:
   `freePublishing.db.test.js`, `renewalLifecycle.db.test.js`, `subscriptionPayments.db.test.js`. A lawyer should review
   the Terms before the production clone launches.
@@ -3901,3 +3960,102 @@ items in the open list until confirmed.
 - **Consequences:** `businessSubscriptionPolicy.ts`, `freeSite.ts`, `tierLimit.ts`, products, showrooms, saves, booking
   routes; analytics, inventory, booking setup and plan pages. Tests: `planLevels.db.test.js`,
   `test/subscription/planLevels.test.tsx`.
+
+### 2026-12-23 — Plan audit: closing the ways around the levels
+
+- **Status:** Accepted (owner, 23 Dec 2026, "Fix the problems first"). Points 1 and 2 below are **Proposed (owner to confirm)**.
+- **Decision owner:** Project owner
+- **Context:** Before new levels are built, the plan rules were tested on a real database. Ten problems were found; two
+  of the payment ones are also on `main`.
+- **Decision:** A payment buys what it paid for, limits are counted and written under one lock per account, and the
+  server (not the page) leaves out charts below Premium. Rules: `docs/backend/SUBSCRIPTIONS.md`.
+  1. *Proposed:* when the plan changed after a checkout was opened, the money becomes days at the monthly price.
+  2. *Proposed:* a business with no published website goes to Free, offline, when its plan ends. Before, it was
+     deleted after 10 days. Bigger published websites are still hidden and then removed, as decided earlier.
+- **Options rejected:** refusing or refunding a late payment (Chapa has already taken the money, and a refund is manual
+  work); cancelling other open checkouts (Chapa can still collect them); counting limits with a database trigger (the
+  same rule would live in two places); a lock per server process (does not hold with two servers).
+- **How to reverse:** revert the change. Point 2: make `moveLapsedToFree` return `false` when `fitsFree` is false.
+- **Consequences:** `lib/planLock.ts`, `settlePayment()` in `lib/subscriptionBilling.ts`, `lib/freeSite.ts`,
+  `services/salesSummary.ts`. The migration of the Free level is number 131, because 117 to 128 belong to an open branch.
+  The Stripe endpoint must receive `invoice.paid`. Tests: `test/db/planLimitsAudit.db.test.js`.
+- **Not confirmed:** the failed card renewal was tested with simulated Stripe events, not with a Stripe test account.
+- **Sources:** the project's own code and tests; Stripe, "Using webhooks with subscriptions" (extend access after
+  `invoice.paid` with an active subscription); OWASP API Security Top 10 2023, API6.
+
+### 2026-12-22 — Website history: the last 10 published versions (Step 14)
+
+- **Status:** Accepted (owner, 22 Dec 2026: "Start Step 14", keeping the last 10 published versions). The points marked
+  Proposed below are **Proposed (owner to confirm)**.
+- **Decision owner:** Project owner
+- **Context:** `PUT /api/showrooms/:id` overwrites the website. Studio's Undo is lost on leaving, so an owner could not
+  get back what an Update replaced.
+- **Decision** (flag `website_history`, on): an Update that changes a published website keeps the version it replaces, in
+  the same transaction, the last 10 per site (`showroom_versions`, `lib/showroomHistory.ts`). Restore opens a version in
+  Studio as unsaved changes and never publishes; the owner's Update goes through every normal check.
+- **Proposed — owner only:** admins cannot open the history; moderation decides on the live site.
+- **Proposed — unpublishing keeps the live version too,** because later draft edits would overwrite it.
+- **Proposed — closed while a site is taken down** (423), like editing it.
+- **Proposed — privacy:** the history is in the account export, is deleted with the website or the account, and has its
+  own line in the privacy notice. The web address and view counts are not copied.
+- **Delete** (owner, 22 Dec 2026: "Part 2 with Delete"): words or photos removed from the live site stay in the history
+  until 10 newer versions replace them, so the owner can delete any version at once, for good, after a question.
+- **Studio (part 2):** More → "Website history" lists the versions by date with a preview, side by side on computers and
+  tablets, one after the other on phones. Restore is one Undo step and shows the usual "Not live yet" line.
+- **Edge cases (part 3):** a version above the business's plan, or with photos that do not load, says so and can still be
+  restored: Update refuses what the plan does not cover, and the page leaves out missing photos as it always has. A version
+  that breaks a rule made later opens whole, and Update names the field. Deleting the website, the business or the account
+  deletes the history.
+- **Browser tests (part 4):** `frontend-next/e2e/studio-website-history.spec.ts` runs the whole path on the real API in
+  Chromium and in Safari's engine (computer and iPhone projects). It found one fault, fixed: Esc pressed in the instant the
+  delete question opened closed the whole history.
+- **Open question for the owner, older than this step:** photo files uploaded for a website are never deleted from storage,
+  neither when an Update or a deleted version stops using them nor when the account is deleted; and account deletion only
+  archives the website, so its words (contact details included) stay in the database. Recommended before launch: on account
+  deletion, erase the archived website's content and delete its photo files, keeping any that an order or a moderation case
+  needs. Not changed here, because deletion cannot be undone and `lib/accountData.ts` is being reworked on another branch.
+- **Options rejected:** keeping every version (no storage limit on the free plan); a restore that publishes at once
+  (skips the plan, sample photo and "Before you publish" checks); keeping draft saves (Studio's Undo covers them).
+- **How to reverse:** turn the flag off (kept versions stay), or drop `showroom_versions`.
+- **Sources:** WordPress documentation, "Revisions"; OWASP API Security Top 10 2023, API1 (object level authorization);
+  GDPR Art. 5(1)(e) (storage limitation) and Art. 17 (erasure).
+
+### 2026-12-22 — Payment reports reach the seller by push and email
+
+- **Status:** Accepted (owner, 22 Dec 2026, "Fix first"). **Proposed (owner to confirm):** one reminder, 24 hours before.
+- **Decision owner:** Project owner
+- **Context:** Only the seller can confirm a direct payment, and an unconfirmed order closes after its window
+  (2026-10-16). "The buyer says they paid" was shown in the app only, so a seller who did not open the app in time
+  could lose an order that was paid.
+- **Decision:** `backend/lib/paymentReportAlerts.ts` adds push and email to the in-app notice when a payment is first
+  reported (and again after "Not received"), once in the last 24 hours before the order closes, and when an order
+  closes although the buyer had reported a payment. The buyer of such an order is told to contact the seller with the
+  reference. Every message says to check the account first. The 7-day window is unchanged and nothing confirms a
+  payment by itself.
+- **Options rejected:** confirming on the buyer's word or a receipt (easy to fake); SMS (costs money); a push and email
+  each time the buyer adds a reference (could be used to flood the seller).
+- **Open question for the owner:** should an order with a reported payment stay open until the seller answers? It would
+  protect paid orders, but one false report could then hold stock for as long as the seller is silent.
+- **Limit:** a push needs the seller's permission in the browser, and a failed email is logged, not retried, until the
+  stored email queue on the open readiness branch is merged.
+- **How to reverse:** remove the three calls to `paymentReportAlerts.ts`; the column may stay.
+- **Sources:** the project's own code and the 2026-10-16 decision; OWASP API Security Top 10 2023, API6 (sensitive
+  business flows, for the repeat limit).
+
+### 2026-12-22 — Business Analytics totals come from the server
+
+- **Status:** Accepted (owner, 22 Dec 2026, "Fix first")
+- **Decision owner:** Project owner
+- **Context:** The page added up the orders it had loaded, and the API returns at most 100. Shops with more orders saw
+  too little revenue. Choosing a business dropped its room, tour, menu and service orders, a failed load showed as
+  zero sales, and every currency was labelled ETB.
+- **Decision:** `GET /api/orders/sales-summary` counts over all the seller's orders in the database. An order belongs to
+  its `business_id`, or to its product's business when it has none. Revenue follows the 2026-11-09 rule, one figure per
+  currency. Days are Addis Ababa days. Conversion is paid product orders divided by product views. The page shows an
+  error with Retry when the figures cannot be loaded.
+- **Options rejected:** loading every page of orders in the browser (slow, and sends buyers' details that are not
+  needed); converting currencies (needs a rate source and a rule for which day's rate).
+- **How to reverse:** revert the change; no data was altered.
+- **Consequences:** `backend/services/salesSummary.ts`, `backend/routes/orders.ts`, `frontend-next/views/BusinessAnalytics.tsx`,
+  `lib/exportReport.ts` (one revenue row per currency). Tests: `test/db/salesSummary.db.test.js`,
+  `test/exportReport.test.ts`, `e2e/business-analytics.spec.ts`.

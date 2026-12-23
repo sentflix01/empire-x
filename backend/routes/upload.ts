@@ -3,7 +3,7 @@ import type { Request, Response, NextFunction } from 'express';
 import multer from 'multer';
 import logger from '../lib/logger';
 import { requireAuth } from '../middleware/auth';
-import upload, { uploadFile, isCloudStorageConfigured, validateFileBytes, SIGNATURE_BYTES } from '../middleware/upload';
+import upload, { uploadFile, isCloudStorageConfigured, validateFileBytes, SIGNATURE_BYTES, ownUploadPath } from '../middleware/upload';
 import { signDemoAssetToken } from '../middleware/demoEnvironment';
 
 const router = Router();
@@ -17,10 +17,11 @@ interface StoredFile { url: string; filename: string; mimetype: string; size: nu
 function readHead(file: Express.Multer.File): Buffer | null {
   // Cloud storage keeps the file in memory; local disk storage needs a read.
   if (file.buffer) return file.buffer;
-  if (!file.path) return null;
+  const filePath = file.path ? ownUploadPath(file.path) : null;
+  if (!filePath) return null;
   try {
     const fs = require('fs') as typeof import('fs');
-    const fd = fs.openSync(file.path, 'r');
+    const fd = fs.openSync(filePath, 'r');
     const head = Buffer.alloc(SIGNATURE_BYTES);
     fs.readSync(fd, head, 0, SIGNATURE_BYTES, 0);
     fs.closeSync(fd);
@@ -31,9 +32,10 @@ function readHead(file: Express.Multer.File): Buffer | null {
 }
 
 async function removeLocalCopy(file: Express.Multer.File): Promise<void> {
-  if (!file.path) return;
+  const filePath = file.path ? ownUploadPath(file.path) : null;
+  if (!filePath) return;
   const fs = require('fs/promises') as typeof import('fs/promises');
-  await fs.rm(file.path, { force: true }).catch(() => undefined);
+  await fs.rm(filePath, { force: true }).catch(() => undefined);
 }
 
 /** Returns an error message when the file's real content does not match its declared type. */

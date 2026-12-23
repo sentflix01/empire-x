@@ -1,3 +1,5 @@
+import { formatAmount } from '@/lib/money';
+
 /** A CSV row: column name → cell value. */
 export type ReportRow = Record<string, string | number | null | undefined>;
 
@@ -34,17 +36,23 @@ export function downloadCSV(filename: string, rows: ReportRow[]): void {
 }
 
 type Amount = number | string | null | undefined;
+type CurrencyAmounts = Array<{ currency: string; amount: number }>;
+
+/** "350 ETB", or "350 ETB + 40 USD": different currencies are never added together. */
+export function revenueText(revenue: CurrencyAmounts): string {
+  return revenue.length ? revenue.map((r) => `${formatAmount(r.amount)} ${r.currency}`).join(' + ') : '0 ETB';
+}
 
 export interface AnalyticsReportInput {
   bizName: string;
-  stats: { totalSales: Amount; totalOrders: Amount; totalViews: Amount; totalSaves: Amount; totalEngagement: Amount };
-  salesData: Array<{ day: string; sales: Amount; orders: Amount }>;
+  /** Paid orders, per currency. */
+  revenue: CurrencyAmounts;
+  stats: { totalOrders: Amount; totalViews: Amount; totalSaves: Amount; totalEngagement: Amount };
+  salesData: Array<{ day: string; revenue: CurrencyAmounts; orders: Amount }>;
   engagementData: Array<{ day: string; engagement: Amount; saves: Amount; orders: Amount }>;
-  products: Array<{ id?: string; title?: string; view_count?: Amount; price?: Amount; stock?: Amount; status?: string }>;
-  /** Saves (bookmarks) of the products. */
-  saves: Array<{ target_id?: string }>;
+  products: Array<{ id?: string; title?: string; view_count?: Amount; price?: Amount; stock?: Amount; status?: string; saves?: Amount; orders?: Amount }>;
   orders: Array<{
-    product_id?: string | null; product_title?: string; buyer_name?: string | null; quantity?: Amount;
+    product_title?: string; buyer_name?: string | null; quantity?: Amount;
     total_price?: Amount; currency?: string; status?: string; created_at?: string;
   }>;
   conversionRate: Amount;
@@ -54,14 +62,16 @@ export interface AnalyticsReportInput {
  * Build analytics report rows from dashboard data.
  */
 export function buildAnalyticsReport({
-  bizName, stats, salesData, engagementData, products, saves, orders, conversionRate,
+  bizName, revenue, stats, salesData, engagementData, products, orders, conversionRate,
 }: AnalyticsReportInput): ReportRow[] {
   const report: ReportRow[] = [];
 
   // Summary section
   report.push({ Metric: "Business", Value: bizName });
   report.push({ Metric: "Report Date", Value: new Date().toLocaleString() });
-  report.push({ Metric: "Total Revenue (paid orders)", Value: stats.totalSales });
+  // One row per currency, so each value stays a number a spreadsheet can add up.
+  const paid = revenue.length ? revenue : [{ currency: "ETB", amount: 0 }];
+  paid.forEach((r) => report.push({ Metric: `Total Revenue ${r.currency} (paid orders)`, Value: r.amount }));
   report.push({ Metric: "Total Orders", Value: stats.totalOrders });
   report.push({ Metric: "Product Views", Value: stats.totalViews });
   report.push({ Metric: "Product Saves", Value: stats.totalSaves });
@@ -72,7 +82,9 @@ export function buildAnalyticsReport({
   // Sales by day
   report.push({ Metric: "--- Sales (Last 7 Days) ---", Value: "" });
   salesData.forEach((d) => {
-    report.push({ Metric: `${d.day} - Revenue`, Value: d.sales });
+    paid.forEach(({ currency }) => {
+      report.push({ Metric: `${d.day} - Revenue ${currency}`, Value: d.revenue.find((r) => r.currency === currency)?.amount ?? 0 });
+    });
     report.push({ Metric: `${d.day} - Orders`, Value: d.orders });
   });
   report.push({ Metric: "", Value: "" });
@@ -89,11 +101,9 @@ export function buildAnalyticsReport({
   // Product performance
   report.push({ Metric: "--- Product Performance ---", Value: "" });
   products.forEach((p) => {
-    const productSaves = saves.filter((l) => l.target_id === p.id).length;
-    const productOrders = orders.filter((o) => o.product_id === p.id).length;
     report.push({
       Metric: p.title,
-      Value: `Views: ${p.view_count || 0} | Saves: ${productSaves} | Orders: ${productOrders} | Price: ${p.price || 0} | Stock: ${p.stock || 0} | Status: ${p.status}`,
+      Value: `Views: ${p.view_count || 0} | Saves: ${p.saves || 0} | Orders: ${p.orders || 0} | Price: ${p.price || 0} | Stock: ${p.stock || 0} | Status: ${p.status}`,
     });
   });
   report.push({ Metric: "", Value: "" });

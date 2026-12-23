@@ -29,6 +29,7 @@ import { parseProductCode } from '../lib/barcode';
 import { gtinVariants, importProductImage, lookupBarcode } from '../lib/productLookup';
 import { checkoutReadiness, resolveProductBusiness, soleBusinessOf } from '../lib/productBusiness';
 import { uuidParams } from '../lib/uuidParams';
+import { planLocked } from '../lib/planLock';
 
 const router = Router();
 
@@ -280,7 +281,7 @@ async function requireSellingBusiness(
  * Quick scan mode: save the whole list in one transaction. Items are either
  * { product_id, add_stock } (one of mine) or a new product with title + price.
  */
-router.post('/scan-batch', requireAuth, async (req: Request, res: Response) => {
+router.post('/scan-batch', requireAuth, planLocked(() => true, async (req: Request, res: Response) => {
   const items = Array.isArray(req.body?.items) ? req.body.items as Array<Record<string, unknown>> : null;
   const businessId = typeof req.body?.business_id === 'string' ? req.body.business_id : null;
   if (!items || items.length === 0) { res.status(422).json({ error: 'items must be a non-empty list' }); return; }
@@ -348,7 +349,7 @@ router.post('/scan-batch', requireAuth, async (req: Request, res: Response) => {
     logger.error({ err: e.message }, 'scan batch failed');
     res.status(500).json({ error: 'Could not save the scanned products' });
   } finally { client.release(); }
-});
+}));
 
 router.get('/:id', optionalAuth, async (req: Request, res: Response) => {
   try {
@@ -378,7 +379,7 @@ router.get('/:id', optionalAuth, async (req: Request, res: Response) => {
   } catch { res.status(500).json({ error: 'Failed to fetch product' }); }
 });
 
-router.post('/', requireAuth, async (req: Request, res: Response) => {
+router.post('/', requireAuth, planLocked(() => true, async (req: Request, res: Response) => {
   const body = req.body as Record<string, unknown>;
   const title = typeof body.title === 'string' ? body.title.trim() : '';
   const price = Number(body.price);
@@ -416,7 +417,9 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
       data.business_id = await soleBusinessOf(req.user!.id);
     }
     if (!(await requireSellingBusiness(res, req.user!.id, data))) return;
-    if (await refuseOverPlanLimit(res, await resolveProductBusiness({ ...data, seller_id: req.user!.id }), 1)) return;
+    // The business is always stored with the product, so it counts toward that business's plan.
+    data.business_id = await resolveProductBusiness({ ...data, seller_id: req.user!.id });
+    if (await refuseOverPlanLimit(res, data.business_id as string | null, 1)) return;
     const product = await createRecord('products', { ...data, seller_id: req.user!.id }) as Record<string, unknown>;
     await invalidateCache('products:list').catch(()=>undefined);
     // Tells the seller straight away when buyers cannot pay for this product yet.
@@ -432,9 +435,9 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
     logger.error({ err: (err as Error).message }, 'Create product error');
     res.status(500).json({ error: 'Failed to create product' });
   }
-});
+}));
 
-router.put('/:id', requireAuth, async (req: Request, res: Response) => {
+router.put('/:id', requireAuth, planLocked((req) => 'business_id' in (req.body ?? {}) || 'showroom_id' in (req.body ?? {}), async (req: Request, res: Response) => {
   try {
     const existing = await getRecord<Record<string,unknown>>('products', req.params.id);
     if (!existing) { res.status(404).json({ error: 'Product not found' }); return; }
@@ -471,6 +474,7 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
     // Moving a product to another business counts against its limit like adding one.
     if ('business_id' in updates || 'showroom_id' in updates) {
       const target = await resolveProductBusiness({ ...existing, ...updates });
+      updates.business_id = target; // never left out of a plan's count by clearing the field
       if (target !== await resolveProductBusiness(existing) && await refuseOverPlanLimit(res, target, 1)) return;
     }
     const updated = await updateRecord('products', req.params.id, updates);
@@ -524,7 +528,7 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
 
     res.json(normalizeProduct(updated as Record<string,unknown>));
   } catch { res.status(500).json({ error: 'Failed to update product' }); }
-});
+}));
 
 router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
@@ -543,7 +547,7 @@ router.post(
   '/bulk-import',
   requireAuth,
   checkTierLimit('bulk_import'),
-  async (req: Request, res: Response) => {
+  planLocked(() => true, async (req: Request, res: Response) => {
     try {
       const businessId = (req as Request & { businessId?: string }).businessId!;
       if (!businessId) {
@@ -754,7 +758,7 @@ router.post(
       logger.error({ err: (err as Error).message }, 'Bulk import setup failed');
       res.status(500).json({ error: 'Failed to process bulk import' });
     }
-  }
+  }),
 );
 
 module.exports = router;

@@ -29,6 +29,8 @@ export interface CurrentSubscription {
   status: string;
   current_period_end: Date | string | null;
   stripe_subscription_id?: string | null;
+  /** 'chapa' once an ETB payment took over from a card subscription; the old Stripe ID stays for late invoices. */
+  billing_provider?: string | null;
 }
 
 export interface Quote {
@@ -55,7 +57,7 @@ export function isPaidTier(value: unknown): value is PaidTier {
 /** The published plan for a paid tier (PLANS is keyed by plan, e.g. premium_monthly). */
 export function planForTier(tier: PaidTier) {
   const plan = Object.values(PLANS).find((p) => p.tier === tier);
-  if (!plan) throw new Error(`No plan for tier ${tier}`);
+  if (!plan) throw new Error('No plan for this tier');
   return plan;
 }
 
@@ -108,7 +110,7 @@ export function quote(
   if (!Number.isInteger(months) || months < 0 || months > 12) return { error: 'invalid_months' };
 
   // A live Stripe subscription renews itself; paying through Chapa as well would double-charge.
-  if (current?.stripe_subscription_id && current.status === 'active' && paidPeriodEnd(current, now)) {
+  if (current?.stripe_subscription_id && current.billing_provider !== 'chapa' && current.status === 'active' && paidPeriodEnd(current, now)) {
     return { error: 'stripe_subscription_active' };
   }
 
@@ -137,6 +139,38 @@ export function quote(
   const trialEnd = current?.status === 'trialing' && current.current_period_end ? new Date(current.current_period_end) : null;
   const start = trialEnd && trialEnd.getTime() > now.getTime() ? trialEnd : now;
   return { kind: 'new', tier: target, months, amount: priceForMonths(price, months), periodStart: start, periodEnd: addMonths(start, months) };
+}
+
+/**
+ * What a confirmed payment buys, given the subscription as it is now. A
+ * checkout stays payable while the plan changes, so the amount is compared
+ * with today's quote. When it no longer covers what was ordered, the money
+ * becomes days at the monthly price: nothing is lost, and an old checkout
+ * never buys more than was paid (audit 23 Dec 2026).
+ */
+export function settlePayment(
+  current: CurrentSubscription | null,
+  payment: { kind: string; tier: PaidTier; months: number; amount: number },
+  now: Date = new Date(),
+  firstSeller = false,
+): { tier: PaidTier; periodStart: Date; periodEnd: Date; asOrdered: boolean } {
+  const applied = quote(current, payment.tier, payment.months, now, firstSeller);
+  if (!('error' in applied)) {
+    // Whole months at the price of the day they were ordered; a later price change does not matter.
+    const sameMonths = payment.kind !== 'upgrade' && applied.kind !== 'upgrade';
+    if (sameMonths || payment.amount + 0.005 >= applied.amount) {
+      return { tier: applied.tier, periodStart: applied.periodStart, periodEnd: applied.periodEnd, asOrdered: true };
+    }
+  }
+  const end = current && current.tier !== 'freemium' && current.current_period_end ? new Date(current.current_period_end) : null;
+  const running = !!end && end.getTime() > now.getTime();
+  const tier = running ? current!.tier as PaidTier : payment.tier;
+  const periodStart = running ? end! : now;
+  if (payment.kind !== 'upgrade' && tier === payment.tier && payment.months > 0) {
+    return { tier, periodStart, periodEnd: addMonths(periodStart, payment.months), asOrdered: false };
+  }
+  const days = Math.max(1, Math.ceil((payment.amount * PRORATION_MONTH_DAYS) / monthlyPriceEtb(tier, firstSeller)));
+  return { tier, periodStart, periodEnd: new Date(periodStart.getTime() + days * DAY_MS), asOrdered: false };
 }
 
 export const QUOTE_ERROR_MESSAGES: Record<QuoteError['error'], string> = {

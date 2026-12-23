@@ -4,6 +4,12 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 
 const get = vi.hoisted(() => vi.fn());
+/** The server says whether the plan has the full analytics, and leaves the rest out when it has not. */
+const answer = vi.hoisted(() => ({ full: false }));
+const summary = vi.hoisted(() => () => ({
+  generated_at: new Date().toISOString(), full: answer.full, total_orders: 0, revenue: [], by_status: [], last_7_days: [],
+  product_count: 0, product_views: 0, product_saves: 0, paid_product_orders: 0, products: [], by_business: [], recent_orders: [],
+}));
 vi.mock('@/lib/api/client', () => ({ default: { get } }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), useSearchParams: () => new URLSearchParams('business=b1') }));
 vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
@@ -11,10 +17,8 @@ vi.mock('@/lib/api/entities', () => ({
   entities: {
     UserProfile: { filter: async () => [{ user_id: 'u1' }] },
     Business: { filter: async () => [{ id: 'b1', business_name: 'Selam', business_category: 'shop' }] },
-    Order: { filter: async () => [] },
-    Product: { filter: async () => [] },
   },
-  fetchMyProductSaves: async () => [],
+  fetchSalesSummary: async () => summary(),
 }));
 
 import { fetchPlanLevel, levelMeets, levelOf } from '@/lib/planLevel';
@@ -54,7 +58,7 @@ describe('plan level', () => {
 
 describe('analytics', () => {
   it('Free sees the main numbers, and what Premium adds', async () => {
-    plan('freemium', null);
+    answer.full = false;
     render(<BusinessAnalytics />);
     await waitFor(() => expect(screen.getByTestId('analytics-locked')).toBeTruthy());
     expect(screen.queryByText('Export CSV')).toBeNull();
@@ -62,7 +66,7 @@ describe('analytics', () => {
   });
 
   it('Premium sees the charts and the report', async () => {
-    plan('premium', soon);
+    answer.full = true;
     render(<BusinessAnalytics />);
     await waitFor(() => expect(screen.getByText(/Sales Performance/)).toBeTruthy());
     expect(screen.getByText(/Export CSV/)).toBeTruthy();

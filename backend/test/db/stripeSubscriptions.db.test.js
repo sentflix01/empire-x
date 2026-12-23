@@ -135,6 +135,25 @@ describe('Stripe USD plans in test mode', () => {
     expect((await sub()).status).toBe('active');
   });
 
+  // Stripe opens the next period before it has the money (audit 23 Dec 2026).
+  it('a renewal whose card payment failed does not extend the plan', async () => {
+    const before = (await sub()).current_period_end;
+    const next = { current_period_start: fake.period.end + 60 * 86400, current_period_end: fake.period.end + 90 * 86400 };
+    for (const status of ['active', 'past_due']) {
+      await webhook({ id: `evt_${tag()}`, type: 'customer.subscription.updated', data: { object: { id: 'sub_test_1', status, items: { data: [next] } } } });
+      expect(await sub()).toMatchObject({ status, current_period_end: before });
+    }
+  });
+
+  it('an old card subscription does not change a business that now pays in ETB', async () => {
+    await pool.query(`UPDATE business_subscriptions SET billing_provider = 'chapa', status = 'active' WHERE business_id = $1`, [businessId]);
+    for (const type of ['customer.subscription.updated', 'customer.subscription.deleted']) {
+      await webhook({ id: `evt_${tag()}`, type, data: { object: { id: 'sub_test_1', status: 'canceled', items: { data: [{}] } } } });
+      expect((await sub()).status).toBe('active');
+    }
+    await pool.query(`UPDATE business_subscriptions SET billing_provider = 'stripe' WHERE business_id = $1`, [businessId]);
+  });
+
   it('gives the plan back when the card is paid after the site moved to Free', async () => {
     await pool.query(
       `UPDATE business_subscriptions SET tier = 'freemium', free_site_since = NOW(), paid_tier_before_free = 'premium', current_period_end = NULL

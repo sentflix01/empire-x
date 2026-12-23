@@ -190,6 +190,8 @@ router.get('/chapa/sandbox', async (req: Request, res: Response) => {
   const { rows: [p] } = await pool.query('SELECT amount FROM subscription_payments WHERE provider_ref = $1', [txRef]);
   if (!p) { res.status(404).send('Unknown payment'); return; }
   const returnUrl = String(req.query.return_url ?? '');
+  // This page's own policy: the API-wide one allows no inline styles or cross-origin form redirects.
+  res.set('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'");
   res.set('Content-Type', 'text/html; charset=utf-8').send(
     '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chapa sandbox</title></head>'
     + '<body style="font-family:system-ui;max-width:420px;margin:40px auto;padding:0 16px;text-align:center">'

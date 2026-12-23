@@ -231,15 +231,33 @@ export interface Follow extends BaseEntity {
 }
 
 /** One save (bookmark) of the signed-in seller's product: when, never who (GET /api/saves/my-products). */
-export interface ProductSave {
-  target_id: string;
-  created_at: string;
+export interface CurrencyAmount { currency: string; amount: number }
+
+/** Business Analytics figures, counted by the server over every order of the signed-in seller. */
+export interface SalesSummary {
+  generated_at: string;
+  /** False on Free: the charts, product list and daily figures are not sent. */
+  full: boolean;
+  total_orders: number;
+  /** Paid orders only, one entry per currency, the largest first. */
+  revenue: CurrencyAmount[];
+  by_status: Array<{ status: string; count: number }>;
+  /** Seven Addis Ababa days ending today, `date` as YYYY-MM-DD. */
+  last_7_days: Array<{ date: string; orders: number; saves: number; revenue: CurrencyAmount[] }>;
+  product_count: number;
+  product_views: number;
+  product_saves: number;
+  paid_product_orders: number;
+  /** The most viewed products, at most 100. */
+  products: Array<{ id: string; title: string; price: string | null; currency: string; stock: number; status: string; view_count: number; saves: number; orders: number }>;
+  by_business: Array<{ business_id: string; products: number; views: number }>;
+  recent_orders: Array<{ id: string; product_title: string; buyer_name: string | null; quantity: number; total_price: string; currency: string; status: string; created_at: string }>;
 }
 
-/** Saves of the signed-in seller's own products, optionally for one business; newest first. */
-export async function fetchMyProductSaves(businessId?: string | null): Promise<ProductSave[]> {
-  const res = await client.get<ProductSave[]>('/api/saves/my-products', { params: businessId ? { business_id: businessId } : {} });
-  return Array.isArray(res.data) ? res.data : [];
+/** Throws when the figures cannot be loaded, so the page never shows zeros instead. */
+export async function fetchSalesSummary(businessId?: string | null): Promise<SalesSummary> {
+  const res = await client.get<SalesSummary>('/api/orders/sales-summary', { params: businessId ? { business_id: businessId } : {} });
+  return res.data;
 }
 
 export interface Like extends BaseEntity {

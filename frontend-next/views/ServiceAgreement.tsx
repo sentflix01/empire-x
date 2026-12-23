@@ -116,6 +116,7 @@ const RETENTION: [string, string][] = [
   ['Identity document and selfie (verification)', 'Until you delete your account.'],
   ['Orders and payment receipts', '10 years, for tax and commercial records. If you delete your account, your name, phone, email, address and notes are removed from your orders at once.'],
   ['Plan payment records', '10 years, for tax records.'],
+  ['Earlier versions of your published website', 'The last 10 for each website, which only you can open. You can delete any of them in Studio, and all are deleted with the website or your account.'],
   ['Live location (businesses that share it)', 'Only the latest position, replaced at each update and deleted with your account.'],
   ['Reports and moderation decisions', '2 years after the decision.'],
   ['Security and admin activity logs (including IP address)', '1 year.'],

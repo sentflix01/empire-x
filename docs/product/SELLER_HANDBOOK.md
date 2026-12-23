@@ -4,7 +4,7 @@
 > This handbook is the basis for seller onboarding emails, help articles, and workshop content.
 > Ethiopian context is included as a reference for the launch market — the guide applies globally.
 > Last reviewed: 2026-12-05. The project does not own nodbusiness.app yet; use the deployed frontend URL (https://nodbusiness.vercel.app).
-> Last updated: 2026-12-05 (Accepting Payment, Order Status Guide and Fees rewritten for the direct-payment model; other sections from August 2026)
+> Last updated: 2026-12-05 (Payment alerts and Showroom Analytics updated 2026-12-22; Accepting Payment, Order Status Guide and Fees rewritten for the direct-payment model; other sections from August 2026)
 
 ---
 
@@ -120,7 +120,10 @@ You can also accept cash on delivery or pickup; agree it with the buyer in chat.
 - The buyer can tap **"I've paid"** and attach a reference or receipt.
 - **Check that the money arrived, then confirm the payment** in the order. Only you
   can mark an order paid. If nothing arrived, choose **"Not received"**.
-- Orders you do not confirm within 7 days expire automatically.
+- When a buyer reports a payment you get a notification in the app, a push notification (if you
+  turned them on) and an email. You get one reminder in the last day before the order closes.
+- Orders you do not confirm within 7 days expire automatically. If the buyer had said they paid,
+  we tell you by push and email: check your account, and contact the buyer if the money arrived.
 
 There is no Nodbusiness wallet, payout or withdrawal step for order money.
 
@@ -139,7 +142,7 @@ There is no Nodbusiness wallet, payout or withdrawal step for order money.
 | **Processing** | You are preparing the order | Ship it → "Shipped" |
 | **Shipped / Delivered** | On its way / handed over | Delivery confirmation completes the order |
 | **Completed** | Done | No action needed (no commission is charged) |
-| **Expired** | Not confirmed within 7 days | No action needed |
+| **Expired** | Not confirmed within 7 days | If the buyer said they paid, check your account and contact them |
 | **Cancelled** | Order cancelled | No action needed |
 
 ### Delivery Tracking
@@ -173,10 +176,12 @@ Create discount codes to reward loyal customers or run promotions.
 
 Track how your business is performing:
 
-- **Views:** How many people visited your showroom this week/month
-- **Orders:** Total revenue and order count
-- **Top products:** Which items are selling best
-- **Conversion rate:** What % of visitors placed an order
+- **Revenue:** Money you confirmed as received, over all your orders. Different currencies are shown apart
+- **Orders:** All your orders, including rooms, tours, menus and services
+- **Product views and saves:** How often your products were opened and saved
+- **Conversion:** Paid product orders for every 100 product views
+
+If the figures cannot be loaded, the page says so and offers **Retry**; it never shows zeros instead.
 
 Access: Business Analytics → select your business
 

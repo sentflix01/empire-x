@@ -127,17 +127,27 @@ export function buildWhere(filter: FilterObject = {}, paramOffset = 1): WhereRes
 // ── Sort parser ───────────────────────────────────────────────────────────────
 
 /**
- * Parse a sort string like "-created_at" → { col: 'created_at', dir: 'DESC' }
- * A leading '-' means descending. Maps legacy frontend field names to DB columns.
+ * What a client may sort a list by, mapped to the DB column (the first two are
+ * legacy frontend names). `sort` comes from the query string, so it is looked
+ * up, never copied into the SQL: sorting by any column could reveal the order
+ * of a private one.
  */
-export function parseSort(sort = '-created_at'): SortResult {
+const SORT_COLUMNS = new Map<string, string>([
+  ['created_date', 'created_at'],
+  ['updated_date', 'updated_at'],
+  ['created_at', 'created_at'],
+  ['updated_at', 'updated_at'],
+]);
+
+/**
+ * Parse a sort string like "-created_at" → { col: 'created_at', dir: 'DESC' }
+ * A leading '-' means descending. Any other column means created_at.
+ */
+export function parseSort(sort: unknown = '-created_at'): SortResult {
+  if (typeof sort !== 'string') return { col: 'created_at', dir: 'DESC' };
   const desc = sort.startsWith('-');
   const raw  = sort.replace(/^-/, '');
-  const colMap: Record<string, string> = {
-    created_date: 'created_at',
-    updated_date: 'updated_at',
-  };
-  const col = colMap[raw] || raw.replace(/[^a-z0-9_]/gi, '');
+  const col = SORT_COLUMNS.get(raw) ?? 'created_at';
   return { col, dir: desc ? 'DESC' : 'ASC' };
 }
 
@@ -154,7 +164,7 @@ export async function listRecords<T extends Record<string, unknown>>(
   const { filter = {}, sort = '-created_at', limit = 50, realOnly = false, paidBusinessGrace = false, publicOnly = false } = options;
   validateTable(table);
   const { clause, values } = buildWhere(filter);
-  const { col, dir } = parseSort(sort as string);
+  const { col, dir } = parseSort(sort);
   const lim = Math.min(parseInt(String(limit), 10) || 50, 500);
   const { rows } = await pool.query(
     `SELECT * FROM ${table} ${clause}${clause ? '' : 'WHERE TRUE'}${realModeClause(table, realOnly)}${unexpiredShowroomClause(table)}${paidBusinessClause(table, paidBusinessGrace)}${publicOnlyClause(table, publicOnly)} ORDER BY ${col} ${dir} LIMIT $${values.length + 1}`,

@@ -102,6 +102,8 @@ it('does not remove a business while a renewal is still confirming, and a late p
 it('removes a business ten days overdue when nothing is pending', async () => {
   const now = new Date();
   const id = await business('Gone', { end: new Date(now.getTime() - 11 * DAY) });
+  await pool.query(`INSERT INTO showrooms (owner_id, business_id, title, category, sections, status, slug)
+    VALUES ($1, $2, 'Gone', 'Business & Commerce', '[{"type":"portfolio"}]', 'published', $3)`, [owner.id, id, `gone-${tag()}${tag()}`]);
   await runBusinessSubscriptionLifecycle(now, { sendEmail: okEmail() });
   expect(await exists(id)).toBe(false);
   expect((await notifications('Business profile removed')).length).toBeGreaterThanOrEqual(1);
@@ -145,7 +147,7 @@ describe('a small website moves to Free when its plan ends', () => {
     const now = new Date();
     const id = await business('Card', { end: new Date(now.getTime() - 4 * DAY) });
     await site(id, ['hero']);
-    await pool.query(`UPDATE business_subscriptions SET stripe_subscription_id = $2, status = 'past_due' WHERE business_id = $1`, [id, `sub_${tag()}`]);
+    await pool.query(`UPDATE business_subscriptions SET stripe_subscription_id = $2, billing_provider = 'stripe', status = 'past_due' WHERE business_id = $1`, [id, `sub_${tag()}`]);
     await runBusinessSubscriptionLifecycle(now, { sendEmail: okEmail() });
     expect((await row(id)).tier).toBe('normal');
     await runBusinessSubscriptionLifecycle(new Date(now.getTime() + 6 * DAY), { sendEmail: okEmail() });

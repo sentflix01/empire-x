@@ -18,11 +18,15 @@ import rateLimit from 'express-rate-limit';
 import { addSignup, hasNewsletterSection, listSignups, normaliseSignupEmail } from '../lib/newsletterSignups';
 import { uuidParams } from '../lib/uuidParams';
 import { checkShowroomInput, checkSpotlight, slugBase } from '../lib/showroomInput';
+import { isEnabled } from '../lib/featureFlags';
+import { planLocked } from '../lib/planLock';
+import { productAllowance, unassignedProductsOf } from '../lib/freeSite';
+import { deleteVersion, getVersion, listVersions, updateShowroomKeepingHistory } from '../lib/showroomHistory';
 
 const router = Router();
 
 // Malformed IDs answer 404 instead of reaching Postgres (audit F-034).
-uuidParams(router, ['id']);
+uuidParams(router, ['id', 'versionId']);
 const showroomListCache = cacheMiddleware('showrooms:list', 30, { varyByAuth: true });
 
 /** An owner's own sites are never cached, so a publish or delete shows at once on their profile. */
@@ -305,7 +309,56 @@ router.get('/:id', optionalAuth, async (req: Request, res: Response) => {
   } catch { res.status(500).json({ error: 'Failed to fetch showroom' }); }
 });
 
-router.post('/', requireAuth, async (req: Request, res: Response) => {
+// ── Website history: versions an Update replaced (Step 14, flag website_history) ──
+// Only the owner, not admins: moderation decides on the live site. There is no
+// restore route; Studio opens a version and the owner's Update publishes it.
+async function openHistory(req: Request, res: Response): Promise<boolean> {
+  res.set('Cache-Control', 'private, no-store');
+  const { rows: [site] } = await pool.query<{ owner_id: string; removed_at: Date | null }>('SELECT owner_id, removed_at FROM showrooms WHERE id=$1', [req.params.id]);
+  if (!site || site.owner_id !== req.user!.id || !await isEnabled('website_history', req.user!.id)) {
+    res.status(404).json({ error: 'Showroom not found' });
+    return false;
+  }
+  if (site.removed_at) { res.status(423).json(SITE_TAKEN_DOWN); return false; }
+  return true;
+}
+
+router.get('/:id/versions', requireAuth, async (req: Request, res: Response) => {
+  try {
+    if (await openHistory(req, res)) res.json({ versions: await listVersions(req.params.id) });
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'Failed to list website versions');
+    res.status(500).json({ error: 'Failed to fetch website history' });
+  }
+});
+
+router.get('/:id/versions/:versionId', requireAuth, async (req: Request, res: Response) => {
+  try {
+    if (!await openHistory(req, res)) return;
+    const version = await getVersion(req.params.id, req.params.versionId);
+    if (!version) { res.status(404).json({ error: 'version_not_found', message: 'This version is no longer kept.' }); return; }
+    res.json(version);
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'Failed to fetch website version');
+    res.status(500).json({ error: 'Failed to fetch website history' });
+  }
+});
+
+// The owner can remove words or photos from the history at once, not only from the live site.
+router.delete('/:id/versions/:versionId', requireAuth, async (req: Request, res: Response) => {
+  try {
+    if (!await openHistory(req, res)) return;
+    if (!await deleteVersion(req.params.id, req.params.versionId)) { res.status(404).json({ error: 'version_not_found', message: 'This version is no longer kept.' }); return; }
+    res.json({ success: true });
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'Failed to delete website version');
+    res.status(500).json({ error: 'Failed to delete this version' });
+  }
+});
+
+const publishing = (req: Request) => !req.user!.is_demo && (req.body?.status === 'published' || req.body?.business_id !== undefined);
+
+router.post('/', requireAuth, planLocked(publishing, async (req: Request, res: Response) => {
   try {
     const checked = checkShowroomInput(req.body);
     if (!checked.ok) { res.status(checked.status).json({ error: checked.error, message: checked.message, field: checked.field }); return; }
@@ -393,9 +446,9 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
     logger.error({ err: (err as Error).message }, 'Create showroom error');
     res.status(500).json({ error: 'Failed to create showroom: ' + (err as Error).message });
   }
-});
+}));
 
-router.put('/:id', requireAuth, async (req: Request, res: Response) => {
+router.put('/:id', requireAuth, planLocked(publishing, async (req: Request, res: Response) => {
   try {
     const { rows: currentRows } = await pool.query<{ owner_id: string; status: string; expires_at: Date | null; business_id: string | null; sections: unknown; cover_image: string | null; logo_url: string | null; removed_at: Date | null }>('SELECT owner_id, status, expires_at, business_id, sections, cover_image, logo_url, removed_at FROM showrooms WHERE id=$1', [req.params.id]);
     const existing = currentRows[0];
@@ -433,6 +486,15 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
       if (!owned.rowCount && req.user!.role !== 'admin') { res.status(403).json({ error: 'You can only link a website to your own Business profile.' }); return; }
     }
     updates.business_id = businessId ?? null;
+    // Older products belong to a business only through their website, so they move with it.
+    if (businessId && businessId !== existing.business_id && !req.user!.is_demo) {
+      const allowance = await productAllowance(businessId);
+      if (allowance && await unassignedProductsOf(req.params.id) > allowance.room) {
+        res.status(403).json({ error: 'product_limit', limit: allowance.limit, businessId,
+          message: `This website's products do not fit the plan of the other business (up to ${allowance.limit.toLocaleString('en-US')} products). Remove some, or choose a higher plan.` });
+        return;
+      }
+    }
     // Re-check entitlements whenever the result is a published site with new
     // sections, not only when status:'published' is sent: otherwise a live
     // site could be edited to add sections above its plan.
@@ -489,7 +551,9 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
       updates.expires_at = new Date(Date.now() + 24 * 60 * 60 * 1000);
     }
     if (!Object.keys(updates).length) { res.status(400).json({ error: 'No updatable showroom fields provided' }); return; }
-    const updated = await updateRecord('showrooms', req.params.id, updates);
+    const updated = await isEnabled('website_history', existing.owner_id)
+      ? await updateShowroomKeepingHistory(req.params.id, updates)
+      : await updateRecord('showrooms', req.params.id, updates);
     // First transition to published puts the site in followers' feeds.
     if (updated && existing.status !== 'published' && (updated as Record<string, unknown>).status === 'published') {
       void announceShowroomPublished(updated as unknown as PublishedShowroom);
@@ -497,7 +561,7 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
     siteListChanged();
     res.json(updated);
   } catch { res.status(500).json({ error: 'Failed to update showroom' }); }
-});
+}));
 
 router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
   try {

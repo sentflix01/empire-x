@@ -6,17 +6,21 @@ import { requireAuth, optionalAuth } from '../middleware/auth';
 import { productNotPrivateSql } from '../lib/siteVisibility';
 import { personProfileJoin } from '../lib/personProfile';
 import { uuidParams } from '../lib/uuidParams';
+import { queryStrings } from '../lib/queryStrings';
 
 const router = Router();
 
 /** Order statuses that prove the reviewer actually bought the product. */
 const PURCHASED_ORDER_STATUSES = ['paid', 'confirmed', 'processing', 'shipped', 'delivered', 'completed'];
 
+/** Columns the list can be sorted by; anything else means newest first. */
+const REVIEW_SORTS = new Map([['created_at', 'r.created_at'], ['updated_at', 'r.updated_at'], ['rating', 'r.rating']]);
+
 // Malformed IDs answer 404 instead of reaching Postgres (audit F-034).
 uuidParams(router, ['productId', 'id']);
 router.get('/', optionalAuth, async (req: Request, res: Response) => {
   try {
-    const { product_id, reviewer_id, sort = '-created_at', limit = '50' } = req.query as Record<string, string>;
+    const { product_id, reviewer_id, sort = '-created_at', limit = '50' } = queryStrings(req.query);
     const conditions: string[] = [];
     const params: unknown[] = [];
     if (product_id)  { params.push(product_id);  conditions.push(`r.product_id=$${params.length}`); }
@@ -25,7 +29,7 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
     if (!req.user) conditions.push(`(product.id IS NULL OR (${productNotPrivateSql('product')}))`);
     const where    = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
     const sortDesc = sort.startsWith('-');
-    const sortRaw  = sort.replace(/^-/, '').replace(/[^a-z0-9_]/gi, '') || 'created_at';
+    const sortCol  = REVIEW_SORTS.get(sort.replace(/^-/, '')) ?? 'r.created_at';
     params.push(Math.min(parseInt(limit) || 50, 200));
     const { rows } = await pool.query(
       `SELECT r.*, up.display_name, up.avatar_url FROM reviews r
@@ -33,7 +37,7 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
        LEFT JOIN products product ON product.id=r.product_id
        LEFT JOIN users seller ON seller.id=product.seller_id
        ${personProfileJoin('r.reviewer_id', 'up')}
-       ${where} ORDER BY r.${sortRaw} ${sortDesc ? 'DESC' : 'ASC'} LIMIT $${params.length}`,
+       ${where} ORDER BY ${sortCol} ${sortDesc ? 'DESC' : 'ASC'} LIMIT $${params.length}`,
       params,
     );
     res.json(rows);

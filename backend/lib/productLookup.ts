@@ -106,7 +106,7 @@ async function fromOpenDatabases(gtin: string): Promise<{ source: LookupSource; 
   }
   // Ask all three at once (their order still decides which answer wins).
   const answers = await Promise.all(OPEN_DATABASES.map((db) => fetchJson(
-    `https://${db.host}/api/v2/product/${gtin}.json?fields=product_name,product_name_en,generic_name,generic_name_en,brands,categories,quantity,image_front_url,image_url`,
+    `https://${db.host}/api/v2/product/${encodeURIComponent(gtin)}.json?fields=product_name,product_name_en,generic_name,generic_name_en,brands,categories,quantity,image_front_url,image_url`,
   )));
   let found: { source: LookupSource; suggestion: Suggestion; credit: string } | null = null;
   for (const [i, db] of OPEN_DATABASES.entries()) {
@@ -160,21 +160,39 @@ export async function lookupBarcode(sellerId: string, gtin: string): Promise<Loo
   return { gtin, source: open.source, existing_product: null, suggestion: open.suggestion, credit: open.credit };
 }
 
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+
+/** The response body, or null as soon as it passes `max` bytes (never held in full). */
+async function readLimited(res: globalThis.Response, max: number): Promise<Buffer | null> {
+  if (!res.body) return Buffer.alloc(0);
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for await (const chunk of res.body as unknown as AsyncIterable<Uint8Array>) {
+    size += chunk.byteLength;
+    if (size > max) return null; // leaving the loop cancels the download
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks);
+}
+
 /** Copy an open-database photo into our storage (allow-listed hosts, images only, ≤ 5 MB). */
 export async function importProductImage(rawUrl: string): Promise<string> {
   let url: URL;
   try { url = new URL(rawUrl); } catch { throw Object.assign(new Error('Invalid image link'), { status: 422 }); }
-  if (url.protocol !== 'https:' || !ALLOWED_IMAGE_HOSTS.includes(url.hostname)) {
+  // `host`, not `hostname`: a port other than 443 is refused too.
+  const host = ALLOWED_IMAGE_HOSTS.find((allowed) => allowed === url.host);
+  if (url.protocol !== 'https:' || !host) {
     throw Object.assign(new Error('This photo can’t be copied automatically. Add your own photo instead.'), { status: 422 });
   }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 8000);
   try {
-    const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT }, signal: controller.signal, redirect: 'error' });
+    // Built again from our own host name, so nothing else in the link (user name, port) reaches the request.
+    const res = await fetch(`https://${host}${url.pathname}`, { headers: { 'User-Agent': USER_AGENT }, signal: controller.signal, redirect: 'error' });
     const type = (res.headers.get('content-type') ?? '').split(';')[0].trim().toLowerCase();
     if (!res.ok || !['image/jpeg', 'image/png', 'image/webp'].includes(type)) throw Object.assign(new Error('That photo could not be loaded.'), { status: 422 });
-    const buf = Buffer.from(await res.arrayBuffer());
-    if (buf.length > 5 * 1024 * 1024) throw Object.assign(new Error('That photo is too large.'), { status: 422 });
+    const buf = await readLimited(res, MAX_IMAGE_BYTES);
+    if (!buf) throw Object.assign(new Error('That photo is too large.'), { status: 422 });
     const bad = await validateFileBytes(buf, type);
     if (bad) throw Object.assign(new Error(bad), { status: 422 });
     return await uploadFile(buf, `scan-${Date.now()}.${type.split('/')[1]}`, type);

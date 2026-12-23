@@ -84,6 +84,17 @@ describe('Claude first, Gemini as backup', () => {
     await expect(loadAi({ AI_REQUEST_TIMEOUT_MS: '200' }).chat(ask)).resolves.toBe('Answer from Gemini.');
   });
 
+  it.each([
+    ['the monthly spend limit is reached', 429, { type: 'error', error: { type: 'rate_limit_error', message: 'Spend limit reached', details: { error_code: 'enforced_spend_limit_reached' } } }],
+    ['the prepaid credit is used up', 402, { type: 'error', error: { type: 'billing_error', message: 'Your credit balance is too low' } }],
+  ])('hands over to Gemini when %s, and reports the switch', async (_why, status, body) => {
+    fetchMock.mockResolvedValueOnce(json(status, body)).mockResolvedValueOnce(json(200, GEMINI_OK));
+    await expect(loadAi().chat(ask)).resolves.toBe('Answer from Gemini.');
+    expect(hosts()).toEqual(['api.anthropic.com', 'generativelanguage.googleapis.com']);
+    expect(captureServerError).toHaveBeenCalledWith(expect.any(Error), undefined,
+      expect.objectContaining({ action: 'fallback', provider: 'anthropic', fallback: 'gemini' }));
+  });
+
   it('does not hide a bad Claude key behind the backup', async () => {
     fetchMock.mockResolvedValueOnce(json(401, { type: 'error', error: { type: 'authentication_error', message: 'invalid x-api-key' } }));
     await expect(loadAi().chat(ask)).rejects.toThrow('invalid x-api-key');

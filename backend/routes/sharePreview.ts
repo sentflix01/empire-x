@@ -10,7 +10,7 @@ import { Router } from 'express';
 import { liveSubscriptionSql } from '../lib/liveBusinessSql';
 import type { Request, Response } from 'express';
 import pool from '../db/pool';
-import { getBusinessSubscriptionAccess } from '../lib/businessSubscriptionPolicy';
+import { getBusinessSubscriptionAccess, withoutSectionsAbovePlan } from '../lib/businessSubscriptionPolicy';
 import { uuidParams } from '../lib/uuidParams';
 import { redactContactFields } from '../lib/contactPrivacy';
 import { isAddressPublic } from '../lib/locationPrivacy';
@@ -133,7 +133,8 @@ router.get('/showroom/:slug', async (req: Request, res: Response) => {
       [req.params.slug],
     );
     if (!rows.length || !(await isPubliclyVisible(rows[0].business_id))) { res.status(404).json({ error: 'Not found' }); return; }
-    const courses = await publicCourses(rows[0].business_id, rows[0].sections);
+    const [{ sections }] = await withoutSectionsAbovePlan([{ business_id: rows[0].business_id, sections: rows[0].sections as unknown }]);
+    const courses = await publicCourses(rows[0].business_id, sections);
     res.set('Cache-Control', 'public, max-age=300');
     res.json({
       title: clip(rows[0].title, 90),
@@ -142,7 +143,7 @@ router.get('/showroom/:slug', async (req: Request, res: Response) => {
       // For search-engine structured data (LocalBusiness); public fields only.
       category: clip(rows[0].category, 60) || null,
       business_name: clip(rows[0].business_name, 90) || null,
-      ...placeFields(rows[0], sectionFacts(rows[0].sections)),
+      ...placeFields(rows[0], sectionFacts(sections)),
       rating: Number(rows[0].review_count) > 0
         ? { average: Number(rows[0].average_rating), count: Number(rows[0].review_count) } : null,
       ...(courses.length ? { courses } : {}),
