@@ -1,5 +1,11 @@
 # Project Brain Changelog
 
+## 2026-12-23 — Account deletion removes only the person's own files
+
+- Uploads record their uploader (`uploaded_files`, `migrate120.js`, `migrate131.js`). Deleting an account no longer
+  deletes a photo the person only linked to, or one that someone else still uses.
+- Part 1 of the approved plan to erase shops with their account (DECISIONS 2026-12-23).
+
 ## 2026-12-23 — Database backup: same URL reading as the app, pinned pg_dump, failure reason
 
 - `backup-database.js` gives `pg_dump` the connection the app itself uses, so a password with `%`, `@` or a space no

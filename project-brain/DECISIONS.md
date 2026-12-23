@@ -3833,19 +3833,20 @@ items in the open list until confirmed.
 
 ### 2026-12-22 — Website history: the last 10 published versions (Step 14)
 
-- **Status:** Accepted (owner, 22 Dec 2026: "Start Step 14", keeping the last 10 published versions). The points marked
-  Proposed below are **Proposed (owner to confirm)**.
+- **Status:** Accepted (owner, 22 Dec 2026: "Start Step 14", keeping the last 10 published versions). The four points
+  first marked Proposed are confirmed (owner, 23 Dec 2026: "Confirm all four").
 - **Decision owner:** Project owner
 - **Context:** `PUT /api/showrooms/:id` overwrites the website. Studio's Undo is lost on leaving, so an owner could not
   get back what an Update replaced.
 - **Decision** (flag `website_history`, on): an Update that changes a published website keeps the version it replaces, in
   the same transaction, the last 10 per site (`showroom_versions`, `lib/showroomHistory.ts`). Restore opens a version in
   Studio as unsaved changes and never publishes; the owner's Update goes through every normal check.
-- **Proposed — owner only:** admins cannot open the history; moderation decides on the live site.
-- **Proposed — unpublishing keeps the live version too,** because later draft edits would overwrite it.
-- **Proposed — closed while a site is taken down** (423), like editing it.
-- **Proposed — privacy:** the history is in the account export, is deleted with the website or the account, and has its
-  own line in the privacy notice. The web address and view counts are not copied.
+- **Confirmed — owner only:** admins cannot open the history; moderation decides on the live site.
+- **Confirmed — unpublishing keeps the live version too,** because later draft edits would overwrite it.
+- **Confirmed — closed while a site is taken down** (423), like editing it.
+- **Confirmed — privacy:** the history is in the account export, is deleted with the website or the account, and has its
+  own line in the privacy notice. The web address and view counts are not copied. A lawyer
+  should still review the wording before the production clone launches.
 - **Delete** (owner, 22 Dec 2026: "Part 2 with Delete"): words or photos removed from the live site stay in the history
   until 10 newer versions replace them, so the owner can delete any version at once, for good, after a question.
 - **Studio (part 2):** More → "Website history" lists the versions by date with a preview, side by side on computers and
@@ -3907,6 +3908,42 @@ items in the open list until confirmed.
 - **Consequences:** `backend/services/salesSummary.ts`, `backend/routes/orders.ts`, `frontend-next/views/BusinessAnalytics.tsx`,
   `lib/exportReport.ts` (one revenue row per currency). Tests: `test/db/salesSummary.db.test.js`,
   `test/exportReport.test.ts`, `e2e/business-analytics.spec.ts`.
+
+### 2026-12-23 — Account deletion erases the shop too (plan in four parts; part 1 built)
+
+- **Status:** Accepted (owner, 23 Dec 2026: "Approve the plan with my recommended choices, starting with part 1").
+  Counsel to confirm the legal reading before the production clone launches.
+- **Decision owner:** Project owner
+- **Context:** Deleting an account hid the website but kept its words, its subscribers' emails, the products, bank
+  details and shop photos, and the business page stayed public. This closes the open question in "Website history"
+  (2026-12-22).
+- **Decision:**
+  1. *When:* at once, as the privacy notice already says. The deletion window first offers a data download.
+  2. *Deleted:* the website with its history and subscriber emails, bank details, API keys and other business
+     connections, products never ordered, and photos the person uploaded that nobody else uses.
+  3. *Emptied and hidden:* the business page, and products in past orders (orders keep their own title and price).
+  4. *Kept:* orders and receipts for 10 years, with the business name visible only to the buyer and the team. Reported
+     or removed content stays until its case ends. Backups expire within 14 days.
+  5. *Unused gift cards:* the seller is warned first, and the card records stay as proof for customers.
+  6. *Accounts deleted earlier:* a separate clean-up. The owner sees a count first and approves it separately.
+- **Parts:** (1) upload ownership; (2) hide the business page, delete bank details, connections and subscriber emails;
+  (3) erase the website, products and photos, with a retry for failed files and an on/off switch; (4) wording, privacy
+  notice, docs and a browser test of the whole flow.
+- **Part 1, built:** each upload records its uploader (`uploaded_files`, `migrate120.js`, taken unchanged from the open
+  readiness branch, NB-576). Account deletion and the removed-content purge delete only the uploader's own files.
+  Added here: account deletion keeps a file someone else still uses, including a forwarded chat photo, and
+  `migrate131.js` covers earlier shop photos.
+- **Options rejected:** a 30-day wait (protects against mistakes and stolen accounts, but the privacy notice promises
+  "at once"); deleting shared earlier files (anyone could then delete another person's photo).
+- **Limit to know:** another person can keep a public photo in storage by using it in their own post. The
+  uploader can still report that post.
+- **How to reverse part 1:** revert the change; the `uploaded_files` table may stay. Files already deleted cannot come
+  back.
+- **Sources:** GDPR Art. 17 and 5(1)(e); Ethiopia's Proclamation No. 1321/2024 (erasure, except for legal duties; read
+  in secondary summaries); ICO guidance on erasure and backups; Google Play account deletion rules; Shopify, Etsy, Wix
+  and Facebook help pages; OWASP Top 10 2025 A01 (access control).
+- **Related documentation:** `docs/decisions/account-deletion-decisions.md`, `docs/backend/API.md`,
+  `docs/Production/backend/lib/storedFiles.md`, `uploadLedger.md` and `fileUses.md`.
 
 ### 2026-12-23 — The daily backup job fails when no permanent backup was stored
 

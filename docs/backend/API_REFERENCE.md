@@ -913,8 +913,8 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `POST` | `/api/upload/` | 🔒 auth | routes/upload.ts:107 |
-| `POST` | `/api/upload/multiple` | 🔒 auth | routes/upload.ts:131 |
+| `POST` | `/api/upload/` | 🔒 auth | routes/upload.ts:109 |
+| `POST` | `/api/upload/multiple` | 🔒 auth | routes/upload.ts:133 |
 
 ## variants — variants
 

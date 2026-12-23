@@ -2,7 +2,7 @@
 
 **Decided:** 2026-10-15 by the product owner. **Implemented in:** `backend/lib/accountData.ts`, `backend/routes/auth.ts` (`GET /api/auth/me/export`, `DELETE /api/auth/me`), `backend/db/migrate54.js`, `frontend-next/views/PrivacyAndSecurity.tsx`.
 
-Last reviewed: 2026-12-09
+Last reviewed: 2026-12-23
 
 ## Context
 
@@ -23,6 +23,22 @@ Deleting an account **anonymizes** it instead of removing the `users` row. Order
 | Orders where the user is the buyer | Kept; `buyer_name`, `buyer_phone`, `buyer_email`, `delivery_address`, `notes` cleared |
 | Wallet and wallet transactions, commissions, payouts | Kept unchanged |
 | `users` row | Email becomes `deleted-<id>@deleted.invalid`; name, password hash, OAuth id, OTP/reset tokens, referral code and Telegram id cleared; `is_banned = TRUE`, `ban_reason = 'account_deleted'`, `deleted_at` set |
+
+### Stored files (changed 2026-12-23, plan part 1)
+
+After the database change is saved, a file named in the person's rows is deleted only when **they uploaded it**
+(`uploaded_files`, `backend/lib/uploadLedger.ts`) and **nobody else uses it** (`backend/lib/fileUses.ts`):
+
+- A photo they only linked to stays. Before this, linking to someone's photo and deleting the account deleted it.
+- Their own photo stays while another person's post, website, business or product shows it, or while a reported post
+  or message needs it. It then belongs to that other account and goes with it.
+- Identity documents always go.
+- For files uploaded before the record existed, the uploader is the only account that uses the file. If two or more
+  use it, it stays.
+- If either check cannot run, the files stay and the log says so.
+
+Not yet covered: the photos and words of the person's website, business and products (parts 2 and 3 of the plan,
+DECISIONS 2026-12-23).
 
 ## Guards
 

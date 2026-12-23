@@ -1,6 +1,6 @@
 # Nodbusiness — Entity Relationship Diagram (ERD)
 
-> Last updated: 2026-12-05
+> Last updated: 2026-12-23
 > Database conventions and useful queries live in `docs/backend/DATABASE.md`.
 > The diagram shows the main relationships; the **complete table inventory**
 > below lists all 97 tables created by `backend/db/migrate*.js` (through
@@ -256,6 +256,7 @@ later with `ALTER TABLE … ADD COLUMN … REFERENCES`.
 | `mewacho_contributions` | `migrate26.js` | `mewacho_groups`, `users` |
 | `mewacho_withdrawals` | `migrate26.js` | `mewacho_groups`, `users` |
 | `mewacho_activity` | `migrate26.js` | `mewacho_groups`, `users` |
+| `uploaded_files` | `migrate120.js` | — |
 
 ---
 
