@@ -3892,6 +3892,7 @@ items in the open list until confirmed.
 - **Status:** Accepted (owner, 22 Dec 2026: "Free can publish small"). The owner confirmed the two
   rules below the same day.
 - **Decision owner:** Project owner
+- **Changed (23 Dec 2026):** the 5-section limit is gone; see "The type of a section decides the level".
 - **Decision:** a business publishes one website for free: up to 5 basic sections and 50 products. This replaces "no free
   business tier" and "publishing requires an active subscription" (2026-10-16) for small websites.
 - **Follows from it:** Normal gave exactly this for ETB 100, so it can no longer be renewed. Time already paid for runs to
@@ -3915,7 +3916,7 @@ items in the open list until confirmed.
 ### 2026-12-23 — Prices and limits for each level
 
 - **Status:** Prices **Accepted** (23 Dec 2026: "implement your recommendation price", after first choosing "Survey sellers
-  first"). Limits **Proposed (owner to confirm)**: nothing about storage or AI limits has changed.
+  first"). Limits: replaced on 23 Dec 2026 by "The type of a section decides the level" (AI 20 / 100 / 200 built, storage removed from the plans).
 - **Decision owner:** Project owner
 - **Context:** the owner asked for prices based on the cost of the paid production app, other platforms and the market.
   Research, model and sources: `docs/finance/PRICING_RESEARCH.md` (confidential).
@@ -3937,6 +3938,7 @@ items in the open list until confirmed.
 
 ### 2026-12-23 — Every level gets what its plan says, checked by the server
 
+- **Replaced in part (23 Dec 2026)** by "The type of a section decides the level": the limits and the storage and support points.
 - **Status:** Accepted for enforcing what the plan page and Terms already promise (owner, 23 Dec 2026: "ensure those
   service are realy separated based on such level of subscriptions"). The points under "Chosen here" are
   **Proposed (owner to confirm)**.
@@ -3961,16 +3963,48 @@ items in the open list until confirmed.
   routes; analytics, inventory, booking setup and plan pages. Tests: `planLevels.db.test.js`,
   `test/subscription/planLevels.test.tsx`.
 
+### 2026-12-23 — The type of a section decides the level
+
+- **Status:** Accepted (owner, 23 Dec 2026: "all subscriptions level build only one website", "classified by first) types of
+  section", "don't mention the storage capacity and priority support", "Keep both, start levels"). The points under
+  "Chosen here" are **Proposed (owner to confirm)**.
+- **Decision owner:** Project owner
+- **Decision:** every level has one published website per business. The section types on it decide the level, not how many:
+  20 basic ones on Free, 25 more on Premium, 6 more on Pro (live dates, seats and tracking cost the most to run). Products
+  and services count together: 50, 10,000, no limit. AI requests a month: 20, 100, 200. Coupons, bulk import and choosing
+  the feed card's sections come with Premium; staff, deposits, partner sales and the downloadable report with Pro. Storage
+  and priority support are no longer named in any plan. Table: `docs/backend/SUBSCRIPTIONS.md`.
+- **Chosen here:**
+  - A website that already had a section that moved up keeps it, on that website only (`showrooms.kept_sections`).
+  - Tools that now need a plan stay open to existing businesses for 30 days, or until their paid time ends if later. What
+    they already set up (codes, staff, deposits, partners) keeps working after that; only adding more needs the plan.
+  - Services are appointment services, rooms and rentals, tours, and classes that have not started. Gift cards are not
+    counted. AI is counted per person, not per business, and a failed answer is given back.
+  - Ready-made pages fit the level they are named after: a Starter page publishes on Free and a Premium page on Premium. A
+    section above the level is replaced by a similar one, and the card names what a higher plan adds
+    (`frontend-next/lib/sampleLevels.ts`).
+- **Options rejected:** counting sections (it pushes owners to remove useful basic ones); taking moved sections away from
+  live websites (it breaks what people already use); changing tools the same day (a paying customer would lose something
+  they paid for); a separate limit for products and for services (two numbers for one idea).
+- **Known limits:** websites that published several per business before stay online, but each new one is refused. A closed
+  browser tab can still show an old plan text; the server decides.
+- **How to reverse:** move the types in `builderSectionRequirements.js` and `builderSections.ts`; change `TIER_LIMITS` and
+  `FEATURE_MIN_TIER` in `subscriptionPlans.ts`. Migration 132 only adds; its rollback is in the file header.
+- **Consequences:** `migrate132.js`, `subscriptionPlans.ts`, `tierLimit.ts`, `freeSite.ts`, `aiUsage.ts`, booking, coupon,
+  partner and AI routes, plan page, Studio, analytics, Terms 4.1, seller agreement. Tests: `planLevels.db.test.js`,
+  `keptSections.db.test.js`, `businessSubscriptionPolicy.test.ts`, `starterMerge.test.ts`, `planLevels.test.tsx`. A lawyer
+  should review the Terms before the production clone launches.
+
 ### 2026-12-23 — Plan audit: closing the ways around the levels
 
-- **Status:** Accepted (owner, 23 Dec 2026, "Fix the problems first"). Points 1 and 2 below are **Proposed (owner to confirm)**.
+- **Status:** Accepted (owner, 23 Dec 2026, "Fix the problems first"). Points 1 and 2 below: Accepted (owner, 23 Dec 2026: "Keep both").
 - **Decision owner:** Project owner
 - **Context:** Before new levels are built, the plan rules were tested on a real database. Ten problems were found; two
   of the payment ones are also on `main`.
 - **Decision:** A payment buys what it paid for, limits are counted and written under one lock per account, and the
   server (not the page) leaves out charts below Premium. Rules: `docs/backend/SUBSCRIPTIONS.md`.
-  1. *Proposed:* when the plan changed after a checkout was opened, the money becomes days at the monthly price.
-  2. *Proposed:* a business with no published website goes to Free, offline, when its plan ends. Before, it was
+  1. When the plan changed after a checkout was opened, the money becomes days at the monthly price.
+  2. A business with no published website goes to Free, offline, when its plan ends. Before, it was
      deleted after 10 days. Bigger published websites are still hidden and then removed, as decided earlier.
 - **Options rejected:** refusing or refunding a late payment (Chapa has already taken the money, and a refund is manual
   work); cancelling other open checkouts (Chapa can still collect them); counting limits with a database trigger (the

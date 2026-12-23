@@ -12,7 +12,7 @@
  */
 import pool from '../db/pool';
 import { BOOKING_TIME_ZONE } from '../lib/roomAvailability';
-import { FEATURE_MIN_TIER } from '../lib/subscriptionPlans';
+import { EARLIER_FEATURE_TIERS, FEATURE_MIN_TIER } from '../lib/subscriptionPlans';
 
 /** Money received. Unpaid, cancelled, expired, refunded and disputed orders do not count. */
 export const REVENUE_STATUSES = ['paid', 'processing', 'shipped', 'delivered', 'completed'];
@@ -25,6 +25,8 @@ export interface SalesSummary {
   time_zone: string;
   /** False on Free: only totals and the latest orders are sent (docs/backend/SUBSCRIPTIONS.md). */
   full: boolean;
+  /** Whether the page offers the report as a file (Pro). */
+  report: boolean;
   total_orders: number;
   revenue: CurrencyAmount[];
   by_status: Array<{ status: string; count: number }>;
@@ -54,10 +56,12 @@ export async function salesSummary(sellerId: string, businessId: string | null):
   const scope = [sellerId, businessId];
   const [plan, totals, days, daySaves, productTotals, paidProducts, products, byBusiness, recent] = await Promise.all([
     // "All businesses" is full when at least one of them has a plan with the full analytics.
-    pool.query<{ full: boolean }>(
-      `SELECT EXISTS (SELECT 1 FROM businesses b JOIN business_subscriptions bs ON bs.business_id = b.id
-                       WHERE b.owner_id = $1 AND ($2::uuid IS NULL OR b.id = $2) AND bs.tier = ANY($3::text[]) AND bs.current_period_end > NOW()) AS full`,
-      [...scope, FEATURE_MIN_TIER.analytics]),
+    pool.query<{ full: boolean; report: boolean }>(
+      `SELECT COALESCE(BOOL_OR(bs.tier = ANY($3::text[])), FALSE) AS full,
+              COALESCE(BOOL_OR(bs.tier = ANY($4::text[]) OR (bs.tier = ANY($5::text[]) AND b.earlier_features_until > NOW())), FALSE) AS report
+         FROM businesses b JOIN business_subscriptions bs ON bs.business_id = b.id
+        WHERE b.owner_id = $1 AND ($2::uuid IS NULL OR b.id = $2) AND bs.current_period_end > NOW()`,
+      [...scope, FEATURE_MIN_TIER.analytics, FEATURE_MIN_TIER.report_download, EARLIER_FEATURE_TIERS.report_download]),
     pool.query<{ status: string; currency: string; count: number; amount: number }>(
       `WITH ${SCOPED_ORDERS} SELECT status, currency, COUNT(*)::int AS count, COALESCE(SUM(total_price), 0)::float8 AS amount
          FROM scoped GROUP BY status, currency`, scope),
@@ -98,11 +102,12 @@ export async function salesSummary(sellerId: string, businessId: string | null):
   const perStatus = new Map<string, number>();
   for (const r of totals.rows) perStatus.set(r.status, (perStatus.get(r.status) ?? 0) + r.count);
 
-  const full = plan.rows[0].full;
+  const { full, report } = plan.rows[0];
   return {
     generated_at: new Date().toISOString(),
     time_zone: BOOKING_TIME_ZONE,
     full,
+    report,
     total_orders: totals.rows.reduce((n, r) => n + r.count, 0),
     revenue: revenueByCurrency(totals.rows),
     by_status: !full ? [] : [...perStatus].map(([status, count]) => ({ status, count })).sort((a, b) => b.count - a.count || a.status.localeCompare(b.status)),

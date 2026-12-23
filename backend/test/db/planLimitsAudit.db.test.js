@@ -12,7 +12,7 @@ const cookieParser = require('cookie-parser');
 const { pool, createUser, accessToken, deleteUser, tag } = require('./helpers');
 const { publishCheck, acknowledge } = require('../../lib/publishAcknowledgements');
 const { getBusinessSubscriptionAccess } = require('../../lib/businessSubscriptionPolicy');
-const { moveLapsedToFree, productAllowance } = require('../../lib/freeSite');
+const { moveLapsedToFree, itemAllowance } = require('../../lib/freeSite');
 const { quote } = require('../../lib/subscriptionBilling');
 const { confirmPayment } = require('../../lib/subscriptionPayments');
 const chapa = require('../../lib/chapaClient');
@@ -155,7 +155,7 @@ describe('product limits', () => {
     expect((await addProduct(p.owner, { business_id: p.business })).status).toBe(403); // was 201
     // Rows saved without a business before this fix count too.
     await pool.query('UPDATE products SET business_id = NULL, showroom_id = NULL WHERE id = $1', [one.id]);
-    expect((await productAllowance(p.business)).room).toBe(0);
+    expect((await itemAllowance(p.business)).room).toBe(0);
   });
 
   it('products reached only through a draft website cannot be moved into a full Free business', async () => {
@@ -216,7 +216,7 @@ describe('Free websites', () => {
       const p = await seller(null);
       await confirmTopics(p.owner, p.business);
       const answers = await Promise.all([1, 2, 3, 4].map(() => post(p.owner, p.business)));
-      expect(answers.map((r) => r.status).sort()).toEqual([201, 402, 402, 402]);
+      expect(answers.map((r) => r.status).sort()).toEqual([201, 409, 409, 409]);
     }
   });
 

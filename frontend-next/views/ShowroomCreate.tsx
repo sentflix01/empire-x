@@ -42,7 +42,7 @@ import PublishBusinessDialog, { type NewBusiness } from '@/components/showroom/P
 import PublishChecklistDialog, { type ChecklistTopic } from '@/components/showroom/PublishChecklistDialog';
 import { riskyPhrases, type RiskyHit } from '@/lib/contentRules';
 import { getBusinessCategoryForBuilder } from '@/lib/showroomCategoryMapping';
-import { getSectionPlanRequirement } from '@/lib/sectionPlanRequirement';
+import { getSectionPlanRequirement, keptSectionsOf } from '@/lib/sectionPlanRequirement';
 import FeedSpotlightPanel from '@/components/showroom/studio/FeedSpotlightPanel';
 import FeedSpotlightPreview from '@/components/showroom/studio/FeedSpotlightPreview';
 import { spotlightSectionIds as spotlightSectionIdsFrom } from '@/lib/spotlightSections';
@@ -382,7 +382,9 @@ function ShowroomCreate({
   const [activeSections, setActiveSections] = useState<string[]>(
     getDefaultSections(templateName, categoryParam, sampleParam, sampleOptionsRef.current)
   );
-  const sectionPlanRequirement = getSectionPlanRequirement(activeSections);
+  // Section types an older website keeps at their earlier level (server: showrooms.kept_sections).
+  const [keptSections, setKeptSections] = useState<string[]>([]);
+  const sectionPlanRequirement = getSectionPlanRequirement(activeSections, keptSections);
   const [formData, setFormData] = useState<Record<string, any>>(
     getDefaultFormData(templateName, categoryParam, sampleParam, sampleOptionsRef.current)
   );
@@ -429,6 +431,7 @@ function ShowroomCreate({
         const data = await res.json();
         if (cancelled) return;
         if (typeof data.business_id === 'string') setSelectedBusinessId(data.business_id);
+        setKeptSections(keptSectionsOf(data));
         setEditingStatus(typeof data.status === 'string' ? data.status : null);
         setEditSnapshot({ updatedAt: typeof data.updated_at === 'string' ? data.updated_at : null, ...readStoredSite(data) });
         // Load spotlight config from existing showroom
@@ -1205,6 +1208,8 @@ function ShowroomCreate({
         setSaving(false);
         return;
       }
+      // The server kept the page as a draft (for example: another website of this business is live).
+      if (details?.error === 'website_limit' && !editId && details.draftId) { localStorage.setItem(serverDraftKey, details.draftId); setServerDraftId(details.draftId); }
       const message = details?.message ?? apiError.message ?? tx('studio.pleaseTryAgain', 'Please try again.');
       toast.error(tx('studio.publishFailed', 'Could not publish your showroom. {{message}}', { message }));
     }
@@ -1604,6 +1609,7 @@ function ShowroomCreate({
           phone={isPhone}
           previewMode={previewMode}
           businessId={selectedBusinessId || null}
+          keptSections={keptSections}
           demo={Boolean(user?.is_demo)}
           publishWord={editingStatus === 'published' ? t('studio.update') : t('studio.publish')}
           toCopy={readHistoryVersion}
@@ -1871,6 +1877,7 @@ function ShowroomCreate({
           {/* Settings: the panel keeps its title and Save bar in view; only its body scrolls */}
           <div className="flex min-h-0 flex-1 flex-col md:h-full">
             <FeedSpotlightPanel
+              businessId={selectedBusinessId || null}
               showroomId={serverDraftId || editId}
               activeSections={activeSections}
               sections={serializeShowroomSections(activeSections, formData) as Array<Record<string, unknown>>}

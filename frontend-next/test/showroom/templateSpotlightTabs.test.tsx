@@ -72,7 +72,7 @@ describe('template card Spotlight tabs', () => {
 
   it('Starter shows only Starter sections; Premium adds its own (Fashion & Clothing)', () => {
     const [starter, premium] = getShowroomTemplateSamples('Fashion & Clothing Store', 'Business & Commerce', ALL_ON);
-    expect(templateSpotlightTabs(starter.activeSections)).toEqual(['offer', 'items', 'faq']);
+    expect(templateSpotlightTabs(starter.activeSections)).toEqual(['about', 'items', 'faq']);
     expect(templateSpotlightTabs(premium.activeSections)).toEqual(['offer', 'items', 'features', 'delivery', 'branches', 'payment_info', 'faq']);
   });
 

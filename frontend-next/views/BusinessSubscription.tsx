@@ -13,7 +13,7 @@
  */
 import React, { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { CheckCircle2, Clock, Loader2, Package, HardDrive, AlertTriangle, X } from 'lucide-react';
+import { CheckCircle2, Clock, Loader2, Package, Sparkles, AlertTriangle, X } from 'lucide-react';
 import BrandLogo from '@/components/brand/BrandLogo';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -23,6 +23,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { tx } from '@/lib/tx';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { useAuth } from '@/lib/AuthContext';
+import { useLocalizedSections } from '@/lib/useLocalizedSections';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
 import ChapaCheckoutPanel from '@/components/business/ChapaCheckoutPanel';
 import BillingHistory from '@/components/business/BillingHistory';
@@ -39,12 +40,15 @@ interface Subscription {
   billing_provider?: string | null;
   current_period_end: string | null;
   cancel_at_period_end: boolean;
-  /** Set while the business is live on the Free level (one small website). */
+  /** Set while the business is live on the Free level (one website). */
   free_site_since?: string | null;
   /** The earlier monthly ETB prices, while a business that already paid them keeps them. */
   first_seller_prices?: { premium: number; pro: number; until: string } | null;
-  product_count: number;
-  storage_used_bytes: number;
+  /** Products and bookable services together. */
+  item_count?: number;
+  /** The person's AI requests this month. */
+  ai_used?: number;
+  ai_limit?: number;
   businessId: string | null;
 }
 
@@ -66,7 +70,6 @@ interface Plan {
   comingSoon?: string[];
   /** Not sold any more; shown only to a business whose paid time is still running. */
   closed?: boolean;
-  limits?: { maxProducts: number; maxStorageGB: number; maxShowrooms: number };
 }
 
 interface Plans {
@@ -84,12 +87,8 @@ interface Plans {
   };
 }
 
-const TIER_LIMITS = {
-  freemium: { maxProducts: 50,     maxStorageGB: 5,   maxShowrooms: 1 },
-  normal:   { maxProducts: 50,     maxStorageGB: 5,   maxShowrooms: 1 },
-  premium:  { maxProducts: 10_000, maxStorageGB: 50,  maxShowrooms: 3 },
-  pro:      { maxProducts: Infinity, maxStorageGB: 500, maxShowrooms: Infinity },
-};
+/** Products and services per level (backend TIER_LIMITS.maxItems). */
+const MAX_ITEMS: Record<string, number> = { freemium: 50, normal: 50, premium: 10_000, pro: Infinity };
 
 const PAID_PLAN_KEYS = ['normal_monthly', 'premium_monthly', 'pro_monthly'] as const;
 const REQUIRED_PLAN_KEYS = {
@@ -101,6 +100,19 @@ function formatMonthlyPrice(amount: number, currency: BillingCurrency) {
   return currency === 'USD'
     ? `USD $${amount.toLocaleString('en-US')}`
     : `${amount.toLocaleString()} ETB`;
+}
+
+/** The names of the website sections a level adds, from the same list Studio uses. */
+function PlanSections({ tier }: { tier: 'freemium' | 'premium' | 'pro' }) {
+  const { t } = useTranslation();
+  const { sections } = useLocalizedSections();
+  const names = sections.filter((s) => s.tier === tier).map((s) => s.label);
+  return (
+    <details className="mt-3 text-sm" data-testid={`plan-sections-${tier}`}>
+      <summary className="cursor-pointer font-medium text-primary">{t(`billing.sectionList.${tier}`, { count: names.length })}</summary>
+      <p className="mt-1.5 leading-relaxed text-muted-foreground">{names.join(' · ')}</p>
+    </details>
+  );
 }
 
 function UsageBar({ label, used, max, icon: Icon }: { label: string; used: number; max: number; icon: React.ComponentType<{ className?: string }> }) {
@@ -160,7 +172,7 @@ function BusinessSubscription() {
   // Why Free was not enough, when it was not the sections (backend lib/freeSite.ts).
   const reason = searchParams.get('reason');
   const draftId = searchParams.get('draftId');
-  const freeReason = reason === 'websites' || reason === 'products' || reason === 'account' || reason === 'card_subscription' ? reason : null;
+  const freeReason = reason === 'products' || reason === 'account' || reason === 'card_subscription' ? reason : null;
   const requiredPlan = requiredTier ? plans?.[REQUIRED_PLAN_KEYS[requiredTier]] : undefined;
 
   useEffect(() => {
@@ -250,11 +262,9 @@ function BusinessSubscription() {
   );
 
   const tier = sub?.tier ?? 'freemium';
-  const limits = TIER_LIMITS[tier] ?? TIER_LIMITS.freemium;
   /** The monthly price this business pays, which can be its earlier ETB price. */
   const keptPrice = (planTier: Subscription['tier']) =>
     selectedCurrency === 'ETB' && (planTier === 'premium' || planTier === 'pro') ? sub?.first_seller_prices?.[planTier] : undefined;
-  const storageGB = (sub?.storage_used_bytes ?? 0) / (1024 ** 3);
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
@@ -265,10 +275,10 @@ function BusinessSubscription() {
 
       {requiredTier && (
         <div role="status" className="rounded-xl border border-primary/50 bg-primary/10 p-4 text-sm">
-          <p className="font-semibold">{freeReason === 'websites' && requiredTier === 'pro' ? t('billing.premiumWebsites') : freeReason ? t(`billing.freeReason.${freeReason}`) : t('billing.requiredTitle', { plan: requiredTierLabel })}</p>
+          <p className="font-semibold">{freeReason ? t(requiredTier === 'pro' && freeReason === 'products' ? 'billing.premiumItems' : `billing.freeReason.${freeReason}`) : t(reason === 'feature' ? 'billing.toolTitle' : 'billing.requiredTitle', { plan: requiredTierLabel })}</p>
           <p className="mt-1 text-muted-foreground">
             {requiredPlan ? `${t('billing.perMonth', { price: formatMonthlyPrice(keptPrice(requiredPlan.tier) ?? requiredPlan.prices[selectedCurrency], selectedCurrency) })} ` : ''}
-            {t('billing.requiredText')}
+            {reason === 'feature' ? '' : t('billing.requiredText')}
           </p>
           {reason === 'sections' && draftId && sub?.tier !== 'premium' && sub?.tier !== 'pro' && (
             <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -335,28 +345,17 @@ function BusinessSubscription() {
           )}
         </div>
 
-        {/* Storage warning */}
-        {storageGB / limits.maxStorageGB >= 0.9 && limits.maxStorageGB !== Infinity && (
-          <div className="flex items-center gap-2 p-3 rounded-xl bg-destructive-subtle border border-destructive/30 text-destructive text-sm">
-            <AlertTriangle className="w-4 h-4 shrink-0" />
-            <span>{t('billing.storageWarning', { pct: Math.round((storageGB / limits.maxStorageGB) * 100) })}</span>
-          </div>
-        )}
-
         {/* Usage bars */}
         <div className="space-y-4 pt-1">
           <UsageBar
-            label={t('billing.products')}
-            used={sub?.product_count ?? 0}
-            max={limits.maxProducts}
+            label={t('billing.items')}
+            used={sub?.item_count ?? 0}
+            max={MAX_ITEMS[tier] ?? MAX_ITEMS.freemium}
             icon={Package}
           />
-          <UsageBar
-            label={t('billing.storage')}
-            used={parseFloat(storageGB.toFixed(2))}
-            max={limits.maxStorageGB}
-            icon={HardDrive}
-          />
+          {sub?.ai_limit !== undefined && (
+            <UsageBar label={t('billing.aiThisMonth')} used={sub.ai_used ?? 0} max={sub.ai_limit} icon={Sparkles} />
+          )}
         </div>
 
         {/* Prepaid ETB plans and free periods never charge again, so there is nothing to cancel. */}
@@ -442,6 +441,7 @@ function BusinessSubscription() {
             <ul className="space-y-1.5 text-sm text-muted-foreground">
               {plans.freemium.features.map(feature => <li key={feature} className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0" />{feature}</li>)}
             </ul>
+            <PlanSections tier="freemium" />
             <p className="mt-3 text-sm text-muted-foreground">{t('billing.freeHow')}</p>
           </div>
         )}
@@ -498,6 +498,7 @@ function BusinessSubscription() {
               <ul className="space-y-1.5 text-sm text-muted-foreground">
                 {plan.features.map(feature => <li key={feature} className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0" />{feature}</li>)}
               </ul>
+              {(plan.tier === 'premium' || plan.tier === 'pro') && <PlanSections tier={plan.tier} />}
               {(plan.comingSoon?.length ?? 0) > 0 && (
                 <div className="mt-3 border-t border-border/50 pt-3">
                   <p className="text-xs font-semibold text-muted-foreground">{t('billing.comingSoon')}</p>

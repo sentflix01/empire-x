@@ -26,12 +26,16 @@ function buildApp() {
   a.use('/api/locations', require('../../routes/locations'));
   a.use('/api/saves', require('../../routes/saves'));
   a.use('/api/direct-orders', require('../../routes/directOrders'));
+  a.use('/api/coupons', require('../../routes/coupons'));
+  a.use('/api/subscriptions', require('../../routes/subscriptions'));
+  a.use('/api/orders', require('../../routes/orders'));
+  a.use('/api/businesses/:businessId/rooms', require('../../routes/businessRooms'));
   a.use('/api/businesses/:businessId', require('../../routes/businessAppointments'));
   return a;
 }
 const as = (who) => ({ Authorization: `Bearer ${accessToken(who.id)}` });
 const list = (...types) => types.map((type) => ({ type, title: `${type} title` }));
-const FREE_TYPES = ['hero', 'about', 'items', 'gallery', 'services', 'contact', 'social', 'pricing', 'team', 'faq', 'features', 'stats', 'payment_info', 'hours', 'menu', 'offer', 'delivery', 'certifications', 'brands', 'event_schedule', 'feed_ticker', 'catering', 'event_request', 'quote_request', 'school_application', 'parcel_tracking'];
+const { BUILDER_SECTION_TIERS: TYPES } = require('../../lib/builderSectionRequirements');
 
 async function newBusiness(ownerId, tier, days) {
   const { rows: [b] } = await pool.query(
@@ -77,31 +81,42 @@ afterAll(async () => {
 });
 
 describe('website', () => {
-  it('sections: 5 basic on Free, 25 on Premium, more on Pro', async () => {
-    expect(await publishStatus(list(...FREE_TYPES.slice(0, 6)))).toEqual({ free: 402, premium: 201, pro: 201, ended: 402 });
-    expect(await publishStatus(list(...FREE_TYPES))).toEqual({ free: 402, premium: 402, pro: 201, ended: 402 });
+  it('section types: every basic one on Free, the Premium ones from Premium, the rest on Pro', async () => {
+    expect(await publishStatus(list(...TYPES.freemium))).toEqual({ free: 201, premium: 201, pro: 201, ended: 201 });
+    expect(await publishStatus(list(...TYPES.freemium, 'offer'))).toEqual({ free: 402, premium: 201, pro: 201, ended: 402 });
+    expect(await publishStatus(list(...TYPES.freemium, ...TYPES.premium.slice(0, 20)))).toEqual({ free: 402, premium: 201, pro: 201, ended: 402 });
+    for (const type of ['rooms', 'parcel_tracking', 'live_location_tracking']) {
+      expect(await publishStatus(list('hero', type))).toEqual({ free: 402, premium: 402, pro: 201, ended: 402 });
+    }
   });
 
-  it('section types: booking and the product catalogue from Premium, live location on Pro', async () => {
-    expect(await publishStatus(list('hero', 'booking'))).toEqual({ free: 402, premium: 201, pro: 201, ended: 402 });
-    expect(await publishStatus(list('hero', 'inventory_catalog'))).toEqual({ free: 402, premium: 201, pro: 201, ended: 402 });
-    expect(await publishStatus(list('hero', 'live_location_tracking'))).toEqual({ free: 402, premium: 402, pro: 201, ended: 402 });
+  it('a section from before 23 Dec 2026 stays on that website only', async () => {
+    const { owner, business } = people.free;
+    await unpublishAll(business);
+    const { body: site } = await send(owner, business, list('hero', 'about'));
+    // What migrate132 writes; a client cannot.
+    expect((await request(app).put(`/api/showrooms/${site.id}`).set(as(owner)).send({ kept_sections: ['offer'] })).body.kept_sections ?? null).toBeNull();
+    expect((await send(owner, business, list('hero', 'offer'), site.id)).status).toBe(402);
+    await pool.query(`UPDATE showrooms SET kept_sections = '{offer}' WHERE id = $1`, [site.id]);
+    expect((await send(owner, business, list('hero', 'offer'), site.id)).status).toBe(200);
+    const seen = (await request(app).get(`/api/showrooms/slug/${site.slug}`)).body.sections;
+    expect(JSON.stringify(seen)).toContain('offer');
+    expect((await send(owner, business, list('hero', 'offer', 'catering'), site.id)).status).toBe(402);
+    await unpublishAll(business);
+    expect((await send(owner, business, list('hero', 'offer'))).status).toBe(402); // another website
   });
 
-  it('number of websites: 1 on Free, 3 on Premium, no limit on Pro; a live one can still be edited', async () => {
-    const small = list('hero', 'about');
-    const online = {};
+  it('one published website per business on every level; the live one can still be edited', async () => {
     for (const level of ['free', 'premium', 'pro']) {
       const { owner, business } = people[level];
       await unpublishAll(business);
-      const answers = [];
-      for (let i = 0; i < 5; i++) answers.push(await send(owner, business, small));
-      online[level] = answers.filter((r) => r.status === 201).length;
-      const refused = answers.find((r) => r.status !== 201);
-      if (level === 'premium') expect(refused.body).toMatchObject({ error: 'subscription_required', reason: 'websites', requiredTier: 'pro' });
-      expect((await send(owner, business, list('hero', 'contact'), answers[0].body.id)).status).toBe(200);
+      const first = await send(owner, business, list('hero', 'about'));
+      expect(first.status).toBe(201);
+      const second = await send(owner, business, list('hero', 'about'));
+      expect(second.status).toBe(409);
+      expect(second.body).toMatchObject({ error: 'website_limit' });
+      expect((await send(owner, business, list('hero', 'contact'), first.body.id)).status).toBe(200);
     }
-    expect(online).toEqual({ free: 1, premium: 3, pro: 5 });
   });
 
   it('a live website cannot be moved to a business whose level does not cover it', async () => {
@@ -118,16 +133,16 @@ describe('website', () => {
   it('after moving from Pro to Premium, visitors no longer see the Pro sections and the owner keeps them', async () => {
     const { owner, business } = people.pro;
     await unpublishAll(business);
-    const { body: site } = await send(owner, business, list('hero', 'awards', 'booking'));
+    const { body: site } = await send(owner, business, list('hero', 'rooms', 'booking'));
     await pool.query(`UPDATE business_subscriptions SET tier = 'premium' WHERE business_id = $1`, [business]);
     const types = (res) => (typeof res.body.sections === 'string' ? JSON.parse(res.body.sections) : res.body.sections).map((s) => s.type);
     expect(types(await request(app).get(`/api/showrooms/slug/${site.slug}`))).toEqual(['hero', 'booking']);
     expect(types(await request(app).get(`/api/showrooms/${site.id}`))).toEqual(['hero', 'booking']);
     const listed = (await request(app).get('/api/showrooms').query({ owner_id: owner.id })).body.find((s) => s.id === site.id);
     expect(types({ body: listed })).toEqual(['hero', 'booking']);
-    expect(types(await request(app).get(`/api/showrooms/${site.id}`).set(as(owner)))).toEqual(['hero', 'awards', 'booking']);
+    expect(types(await request(app).get(`/api/showrooms/${site.id}`).set(as(owner)))).toEqual(['hero', 'rooms', 'booking']);
     await pool.query(`UPDATE business_subscriptions SET tier = 'pro' WHERE business_id = $1`, [business]);
-    expect(types(await request(app).get(`/api/showrooms/slug/${site.slug}`))).toEqual(['hero', 'awards', 'booking']);
+    expect(types(await request(app).get(`/api/showrooms/slug/${site.slug}`))).toEqual(['hero', 'rooms', 'booking']);
   });
 });
 
@@ -153,6 +168,18 @@ describe('products', () => {
     await fill(people.pro, 10_001);
     expect((await add(people.pro)).status).toBe(201);
     for (const level of ['free', 'premium', 'pro']) await clear(people[level]);
+  });
+
+  it('services count with products', async () => {
+    const p = people.free;
+    await unpublishAll(p.business);
+    await send(p.owner, p.business, list('hero', 'services'));
+    await fill(p, 49);
+    const service = () => request(app).post(`/api/businesses/${p.business}/services`).set(as(p.owner)).send({ name: `S ${tag()}`, duration_minutes: 30, price: 100 });
+    expect([(await service()).status, (await service()).status, (await add(p)).status]).toEqual([201, 403, 403]);
+    expect((await request(app).get('/api/subscriptions/my').query({ businessId: p.business }).set(as(p.owner))).body.item_count).toBe(50);
+    await pool.query('DELETE FROM appointment_services WHERE business_id = $1', [p.business]);
+    await clear(p);
   });
 
   it('bulk import: from Premium', async () => {
@@ -200,6 +227,70 @@ describe('selling tools', () => {
     }
     expect(seen).toEqual({ free: 0, premium: 1, pro: 1, ended: 0 });
     expect(booked).toEqual({ free: 404, premium: 201, pro: 201, ended: 404 });
+  });
+
+  const openTo = (run) => eachLevel(async (p) => (await run(p)).status);
+
+  it('coupons: from Premium; staff and deposits: Pro', async () => {
+    expect(await openTo((p) => request(app).post('/api/coupons').set(as(p.owner)).send({ code: `C${tag().replace(/[^a-z0-9]/gi, '').slice(0, 10)}`, discount_type: 'percentage', discount_value: 10 })))
+      .toEqual({ free: 403, premium: 201, pro: 201, ended: 403 });
+    expect(await openTo((p) => request(app).post(`/api/businesses/${p.business}/staff`).set(as(p.owner)).send({ display_name: 'Hana', service_ids: [] })))
+      .toEqual({ free: 403, premium: 403, pro: 201, ended: 403 });
+    expect(await openTo((p) => request(app).post(`/api/businesses/${p.business}/services`).set(as(p.owner)).send({ name: 'Bridal', duration_minutes: 60, price: 900, deposit_amount: 200 })))
+      .toEqual({ free: 403, premium: 403, pro: 201, ended: 403 });
+  });
+
+  it('tools a business had before stay open until its date, and only then close', async () => {
+    const { owner, business } = people.free;
+    const answers = async () => {
+      const { body } = await request(app).get('/api/subscriptions/features').query({ business_id: business }).set(as(owner));
+      return [body.features.coupons, body.features.staff_booking, body.features.live_location_tracking];
+    };
+    expect(await answers()).toEqual([false, false, false]);
+    const other = await createUser();
+    people.earlier = { owner: other, business: await newBusiness(other.id, null, 0) };
+    await pool.query(`UPDATE businesses SET earlier_features_until = NOW() + INTERVAL '5 days' WHERE id = $1`, [people.earlier.business]);
+    const { body } = await request(app).get('/api/subscriptions/features').query({ business_id: people.earlier.business }).set(as(other));
+    expect(body.features).toMatchObject({ coupons: true, staff_booking: true, live_location_tracking: false });
+  });
+
+  it('the answer about tools is only for the owner', async () => {
+    const res = await request(app).get('/api/subscriptions/features').query({ business_id: people.pro.business }).set(as(buyer));
+    expect(res.status).not.toBe(200);
+    expect((await request(app).get('/api/subscriptions/features')).status).toBe(401);
+  });
+
+  it('rooms by the night: visitors can book on Pro only', async () => {
+    const shown = {};
+    for (const level of LEVELS) {
+      const { owner, business } = people[level];
+      const made = await request(app).post(`/api/businesses/${business}/rooms`).set(as(owner)).send({ kind: 'room', name: 'Twin', price_per_night: 1000, max_guests: 2, units: 1 });
+      expect(made.status).toBe(201);
+      const from = new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10); const to = new Date(Date.now() + 6 * 86_400_000).toISOString().slice(0, 10);
+      const sent = await request(app).post('/api/direct-orders/bookings').send({ room_type_id: made.body.room.id, check_in: from, check_out: to, rooms: 1, guests: 1,
+        buyer_name: 'Test Buyer', buyer_phone: '+251911000000', buyer_email: 'buyer@example.com' });
+      shown[level] = sent.status;
+    }
+    expect(shown).toEqual({ free: 404, premium: 404, pro: 201, ended: 404 });
+  });
+
+  it('the report can be downloaded on Pro; charts are from Premium', async () => {
+    expect(await eachLevel(async (p) => { const { body } = await request(app).get('/api/orders/sales-summary').query({ business_id: p.business }).set(as(p.owner)); return [body.full, body.report]; }))
+      .toEqual({ free: [false, false], premium: [true, false], pro: [true, true], ended: [false, false] });
+  });
+
+  it('AI requests per month: 20, 100 and 200; requests sent together cannot pass it, a new month starts again', async () => {
+    const { takeAiUse, returnAiUse, aiUseThisMonth } = require('../../lib/aiUsage');
+    expect(await eachLevel(async (p) => (await aiUseThisMonth(p.owner)).limit)).toEqual({ free: 20, premium: 100, pro: 200, ended: 20 });
+    const me = people.free.owner;
+    const answers = await Promise.all(Array.from({ length: 25 }, () => takeAiUse(me)));
+    expect(answers.filter((a) => a.ok)).toHaveLength(20);
+    await returnAiUse(me); // the AI service failed
+    expect(await aiUseThisMonth(me)).toEqual({ used: 19, limit: 20 });
+    expect([(await takeAiUse(me)).ok, (await takeAiUse(me)).ok]).toEqual([true, false]);
+    await pool.query(`UPDATE ai_usage SET month = month - INTERVAL '1 month' WHERE user_id = $1`, [me.id]);
+    expect((await takeAiUse(me)).ok).toBe(true);
+    expect((await aiUseThisMonth(me)).used).toBe(1);
   });
 
   it('full analytics (saves of my products): from Premium', async () => {

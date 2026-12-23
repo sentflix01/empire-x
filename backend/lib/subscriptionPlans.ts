@@ -26,7 +26,13 @@ export type TierFeature =
   | 'live_location_tracking'  // pro only  — GPS broadcast for ride/delivery
   | 'webhooks'                // premium+  — outbound webhook endpoints
   | 'api_keys'                // premium+  — programmatic data access
-  | 'analytics'               // premium+  — full business analytics dashboard
+  | 'analytics'               // premium+  — charts, saves and products
+  | 'report_download'         // pro only  — the analytics report as a file
+  | 'coupons'                 // premium+  — new discount codes
+  | 'spotlight_choice'        // premium+  — choosing what the feed card highlights
+  | 'staff_booking'           // pro only  — adding people who can be booked
+  | 'booking_deposits'        // pro only  — asking for a deposit on a booking
+  | 'partner_sales'           // pro only  — inviting partners who sell for a commission
   | 'builder_premium'         // premium+  — premium showroom sections
   | 'builder_pro'             // pro only  — enterprise showroom sections
   | 'external_data_sources';  // Enterprise only, coming soon — sections fed by the owner's API
@@ -38,6 +44,12 @@ export const FEATURE_MIN_TIER: Record<TierFeature, Tier[]> = {
   webhooks:                 ['premium', 'pro'],
   api_keys:                 ['premium', 'pro'],
   analytics:                ['premium', 'pro'],
+  report_download:          ['pro'],
+  coupons:                  ['premium', 'pro'],
+  spotlight_choice:         ['premium', 'pro'],
+  staff_booking:            ['pro'],
+  booking_deposits:         ['pro'],
+  partner_sales:            ['pro'],
   builder_premium:          ['premium', 'pro'],
   builder_pro:              ['pro'],
   // Enterprise (custom) only, owner decision 22 Dec 2026. No stored tier says
@@ -52,21 +64,52 @@ export function tierMeetsRequirement(current: Tier, required: Tier[]): boolean {
   return required.includes(current);
 }
 
+/**
+ * Tools that moved to a higher level on 23 Dec 2026, with who had them before.
+ * A business from before then keeps them until businesses.earlier_features_until (migrate132).
+ */
+export const EARLIER_FEATURE_TIERS: Partial<Record<TierFeature, Tier[]>> = {
+  report_download:  ['premium', 'pro'],
+  coupons:          TIER_ORDER,
+  spotlight_choice: TIER_ORDER,
+  staff_booking:    TIER_ORDER,
+  booking_deposits: TIER_ORDER,
+  partner_sales:    TIER_ORDER,
+};
+
+export function featureIncluded(feature: TierFeature, tier: Tier, earlierUntil?: Date | string | null): boolean {
+  if (tierMeetsRequirement(tier, FEATURE_MIN_TIER[feature])) return true;
+  return !!earlierUntil && new Date(earlierUntil).getTime() > Date.now() && (EARLIER_FEATURE_TIERS[feature] ?? []).includes(tier);
+}
+
 // ── Per-tier hard limits ──────────────────────────────────────────────────────
 
 export interface TierLimits {
-  maxSections:  number;
+  /** Published websites per business. */
   maxShowrooms: number;
-  maxProducts:  number;
-  maxStorageGB: number;
+  /** Products and bookable services together (lib/freeSite.ts itemCount). */
+  maxItems: number;
+  /** AI requests per person per calendar month (lib/aiUsage.ts). */
+  aiPerMonth: number;
 }
 
+/** The type of a section decides its level (builderSectionRequirements.js), not how many there are. */
 export const TIER_LIMITS: Record<Tier, TierLimits> = {
-  freemium: { maxSections: 5,        maxShowrooms: 1, maxProducts: 50,     maxStorageGB: 5    },
-  normal:   { maxSections: 5,        maxShowrooms: 1, maxProducts: 50,     maxStorageGB: 5    },
-  premium:  { maxSections: 25,       maxShowrooms: 3, maxProducts: 10_000, maxStorageGB: 50   },
-  pro:      { maxSections: Infinity, maxShowrooms: Infinity, maxProducts: Infinity, maxStorageGB: 500 },
+  freemium: { maxShowrooms: 1, maxItems: 50,       aiPerMonth: 20 },
+  normal:   { maxShowrooms: 1, maxItems: 50,       aiPerMonth: 20 },
+  premium:  { maxShowrooms: 1, maxItems: 10_000,   aiPerMonth: 100 },
+  pro:      { maxShowrooms: 1, maxItems: Infinity, aiPerMonth: 200 },
 };
+
+/** What Free includes, for the plan page. */
+export const FREE_FEATURES = [
+  '1 published website',
+  '20 basic section types',
+  'Up to 50 products and services',
+  'Orders, messages, reviews and the business feed',
+  'Main analytics numbers',
+  '20 AI requests per month',
+];
 
 // ── Stripe plan definitions ───────────────────────────────────────────────────
 
@@ -196,11 +239,9 @@ export const PLANS = {
     closed: true,
     prices: { ETB: 100, USD: 1 },
     features: [
-      'Business website publishing',
-      '1 showroom',
-      'Up to 5 website sections',
-      'Up to 50 products',
-      '5GB storage',
+      '1 published website',
+      '20 basic section types',
+      'Up to 50 products and services',
     ],
   },
   premium_monthly: {
@@ -213,14 +254,14 @@ export const PLANS = {
     label: 'Premium',
     prices: { ETB: 700, USD: 9 },
     features: [
-      'Up to 25 builder sections',
-      '3 showrooms',
-      '10,000 products',
-      '50GB storage',
-      'Inventory catalog section',
-      'Booking & appointments',
-      'Bulk CSV import',
-      'Full analytics dashboard',
+      'Everything in Free',
+      '25 more section types: booking, gift cards, product catalogue, offers, map, video and more',
+      'Up to 10,000 products and services',
+      'Online appointment booking',
+      'Bulk product import and discount coupons',
+      'Analytics with charts and saves',
+      'Choose what your feed card highlights',
+      '100 AI requests per month',
     ],
   },
   pro_monthly: {
@@ -233,11 +274,14 @@ export const PLANS = {
     label: 'Pro',
     prices: { ETB: 1_500, USD: 19 },
     features: [
-      'Unlimited sections, showrooms & products',
-      '500GB storage',
       'Everything in Premium',
-      'Live GPS location tracking',
-      'Priority support',
+      'Online booking for rooms, tours, rentals and classes',
+      'Parcel tracking and live location sections',
+      'No limit on products and services',
+      'Booking by staff member and booking deposits',
+      'Partner sales with commission',
+      'Downloadable analytics report',
+      '200 AI requests per month',
     ],
     comingSoon: [...COMING_SOON_FEATURES],
   },

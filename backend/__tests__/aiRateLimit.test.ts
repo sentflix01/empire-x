@@ -12,6 +12,8 @@ const complete = jest.fn();
 let redisMode: 'absent' | 'failing' = 'absent';
 let userId = 'seller-1';
 
+// The monthly number has its own tests on Postgres (test/db/planLevels.db.test.js).
+jest.mock('../lib/aiUsage', () => ({ takeAiUse: jest.fn(async () => ({ ok: true, limit: 20, higher: true })), returnAiUse: jest.fn(async () => undefined) }));
 jest.mock('../middleware/auth', () => ({
   requireAuth: (req: express.Request, _res: express.Response, next: express.NextFunction) => {
     (req as express.Request & { user?: { id: string } }).user = { id: userId };

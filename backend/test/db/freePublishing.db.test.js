@@ -69,14 +69,16 @@ it('lets the owner edit it, but not grow it past Free', async () => {
   const grown = await publish(first, list('hero', 'portfolio'), site.id);
   expect(grown.status).toBe(402);
   expect(grown.body).toMatchObject({ requiredTier: 'premium', reason: 'sections' });
-  const many = await publish(first, list('hero', 'about', 'items', 'gallery', 'services', 'contact'), site.id);
-  expect(many.body).toMatchObject({ requiredTier: 'premium', reason: 'sections' });
+  // The type decides, not how many there are.
+  expect((await publish(first, list('hero', 'about', 'items', 'gallery', 'services', 'contact'), site.id)).status).toBe(200);
+  expect((await publish(first, list('hero', 'offer'), site.id)).body).toMatchObject({ requiredTier: 'premium', reason: 'sections' });
+  expect((await publish(first, list('hero', 'items'), site.id)).status).toBe(200);
 });
 
 it('refuses a second website, and a second Free business of the same account, keeping the drafts', async () => {
   const again = await publish(first, SMALL);
-  expect(again.status).toBe(402);
-  expect(again.body).toMatchObject({ reason: 'websites', requiredTier: 'premium' });
+  expect(again.status).toBe(409); // no plan has a second one
+  expect(again.body).toMatchObject({ error: 'website_limit', message: expect.stringMatching(/one published website/) });
   const other = await publish(second, SMALL);
   expect(other.status).toBe(402);
   expect(other.body.reason).toBe('account');

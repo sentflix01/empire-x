@@ -10,21 +10,38 @@
 
 ## Tiers and prices
 
-| Tier | Monthly price | Products | Storage | Showrooms |
-|------|---------------|----------|---------|-----------|
-| `freemium` | Free | 50 | 5GB | 1 |
-| `premium` | ETB 700 or USD $9 | 10,000 | 50GB | 3 |
-| `pro` | ETB 1,500 or USD $19 | Unlimited | 500GB | Unlimited |
+| Tier | Monthly price | Products and services | Published websites | AI requests a month |
+|------|---------------|----------|-----------|-----------|
+| `freemium` | Free | 50 | 1 | 20 |
+| `premium` | ETB 700 or USD $9 | 10,000 | 1 | 100 |
+| `pro` | ETB 1,500 or USD $19 | No limit | 1 | 200 |
 | `enterprise` | Custom in ETB or USD | By agreement | By agreement | By agreement |
-| `normal` (closed) | ETB 100 or USD $1 | 50 | 5GB | 1 |
+| `normal` (closed) | ETB 100 or USD $1 | 50 | 1 | 20 |
 
-**Free publishes one small website (owner, 2026-12-22; `backend/lib/freeSite.ts`).** Up to 5 basic sections, one
-published website, 50 products (drafts count), and one Free business per account. Publishing sets
+**Free publishes one website (owner, 2026-12-22 and 23; `backend/lib/freeSite.ts`).** Basic sections only, one
+published website, 50 products and services (drafts count), and one Free business per account. Publishing sets
 `business_subscriptions.free_site_since` (migrate131) with `tier = 'freemium'`; it counts only while the tier is
 `freemium`. The public visibility rule is in one place: `liveSubscriptionSql()` for SQL and
-`getBusinessSubscriptionAccess().hiddenFromPublic` for routes. When Free is not enough, publishing answers
-`402 subscription_required` with `requiredTier` and a `reason`: `sections`, `websites`, `products`, `account` or
-`card_subscription`. Adding a 51st product answers `403 product_limit`. On a paid plan `reason` is `sections` or `websites`.
+`getBusinessSubscriptionAccess().hiddenFromPublic` for routes. When the level is not enough, publishing answers
+`402 subscription_required` with `requiredTier` and a `reason`: `sections`, `products`, `account` or
+`card_subscription`. A second published website of the same business answers `409 website_limit` on every level. Adding an
+item over the limit answers `403 product_limit` (the code covers services too).
+
+### Section types decide the level
+
+Not how many there are (owner, 2026-12-23; a page holds 40 at most, a technical limit). The list is
+`backend/lib/builderSectionRequirements.js`; Studio's copy is `tier` in `frontend-next/lib/builderSections.ts`, and
+`businessSubscriptionPolicy.test.ts` compares them.
+
+| Level | Section types it adds |
+|-------|-----------------------|
+| Free (20) | hero, contact, about, services, items, menu, hours, payment_info, gallery, pricing, faq, team, social, delivery, certifications, quote_request, event_schedule, features, stats, brands |
+| Premium (25) | booking, gift_cards, inventory_catalog, catering, event_request, school_application, vehicles_for_sale, properties, animals, job_openings, newsletter, offer, feed_ticker, branches, map, video, portfolio, before_after, process, cta, caseStudies, partners, awards, industries, save_showroom |
+| Pro (6) | rooms, tours, rentals, classes, parcel_tracking, live_location_tracking |
+
+**Websites from before 2026-12-23 keep what they had.** `showrooms.kept_sections` (migrate132) lists the types on that
+website that moved up; it keeps them at the earlier level (`EARLIER_SECTION_TIERS`). Clients cannot write it, and another
+website of the same owner follows the new levels.
 
 ### What each level gets, and where the server checks it
 
@@ -33,20 +50,31 @@ Checked with one real account per level in `backend/test/db/planLevels.db.test.j
 
 | Service | Free | Premium | Pro | Checked in |
 |---------|------|---------|-----|------------|
-| Sections on a website | 5 basic | 25, Premium types | No limit, all types | `getRequiredBusinessTier()` at publish |
-| Published websites per business | 1 | 3 | No limit | `canPublishBusinessSite()` |
-| Products per business, drafts included | 50 | 10,000 | No limit | `productAllowance()` |
-| Product catalogue section | No | Yes | Yes | at publish |
-| Online booking: appointments, rooms, tours, rentals, classes, gift cards | Prepare only | Yes | Yes | `takesOnlineBookings()` |
+| Section types | Basic | + Premium types | All | `getRequiredBusinessTier()` at publish |
+| Published websites per business | 1 | 1 | 1 | `publishRefusal()` |
+| Products and services together, drafts included | 50 | 10,000 | No limit | `itemAllowance()` |
+| Online booking: appointments and gift cards | Prepare only | Yes | Yes | `takesOnlineBookings()` |
+| Online booking: rooms, tours, rentals, classes | Prepare only | Prepare only | Yes | `takesBookingsFor()` |
 | Bulk import | No | Yes | Yes | `checkTierLimit('bulk_import')` |
-| Analytics | Main numbers, latest orders | Charts, saves, CSV report | Same as Premium | `GET /api/orders/sales-summary` (`full`), `GET /api/saves/my-products` |
+| New coupon codes | No | Yes | Yes | `coupons` |
+| Choosing the sections on the feed card | Automatic | Yes | Yes | `spotlight_choice` |
+| People clients can book (staff) | No | No | Yes | `staff_booking` |
+| Booking deposits | No | No | Yes | `booking_deposits` |
+| Inviting partners who sell for a commission | No | No | Yes | `partner_sales` |
+| Analytics | Main numbers, latest orders | + charts and saves | + download | `GET /api/orders/sales-summary` (`full`, `report`), `GET /api/saves/my-products` |
 | Live GPS location | No | No | Yes | `checkTierLimit('live_location_tracking')` |
-| Storage (5 / 50 / 500 GB) | **Not checked** | **Not checked** | **Not checked** | nothing measures uploaded files |
-| Priority support | No | No | **Promised, no tool for it** | a person must answer Pro sellers first |
-| AI help | 30 texts and 50 chat messages an hour, the same for every level | Same | Same | `routes/ai.ts` |
+| AI requests per person each month | 20 | 100 | 200 | `lib/aiUsage.ts`; the hourly limits stay on top |
 
-- **A limit stops new additions only.** Websites, products and sections a business already has stay saved. A live website
-  over the limit can still be edited.
+- **A limit stops new additions only.** Websites, items, coupons, staff, deposits and partners a business already has stay
+  and keep working. A live website over the limit can still be edited.
+- **What counts as a service:** appointment services, rooms and rentals, tours, and classes that have not started. Gift
+  cards and services typed on a website section do not count.
+- **Notice period:** tools that were free of a plan before 2026-12-23 stay open for businesses that existed then, for 30
+  days or until their paid time ends if that is later (`businesses.earlier_features_until`, `EARLIER_FEATURE_TIERS`).
+- **AI:** counted per person and calendar month (Addis Ababa) by the best level of their businesses. A request the AI
+  service could not answer is given back. Over the number: `429 AI_MONTHLY_LIMIT`. Demo accounts have only the hourly limit.
+- **Screens ask the server** (`GET /api/subscriptions/features`, `lib/usePlanFeatures.ts`), so they keep no copy of the
+  levels. When the answer cannot be loaded nothing is locked on screen; the server still checks.
 - **Moving from Pro to Premium:** visitors no longer see the Pro sections; the owner does, and they return on upgrade
   (`withoutSectionsAbovePlan()`).
 - **Analytics below Premium:** the server sends only totals and the latest 10 orders (`full: false`); the daily figures,
@@ -54,14 +82,14 @@ Checked with one real account per level in `backend/test/db/planLevels.db.test.j
 - **Limits hold when requests arrive together:** publishing and adding products take one lock per account
   (`lib/planLock.ts`). A request that waits over 10 seconds gets `503 busy`.
 - **Every product counts:** a product is always stored with its business; older ones without one count toward their
-  website's business, or the seller's only business (`productCount()`).
+  website's business, or the seller's only business (`itemCount()`).
 - **A Free business is public only while it has a published website**, so unpublishing one never leaves two live.
-- **A closed Normal plan** keeps online booking until its paid time ends.
+- **A closed Normal plan** keeps appointment booking until its paid time ends.
 - **Enterprise** has no stored level yet: a price and terms are agreed with the seller, and external API data is coming soon.
 
 **Normal is no longer sold (owner, 2026-12-22):** Free includes the same. `/quote`, `/checkout` and `/create` answer
 `400 plan_closed`. Paid time runs to its end and the website then moves to Free. A Normal payment started before the
-change is still applied when it is confirmed. In `getRequiredBusinessTier()`, `'normal'` means "small enough for Free".
+change is still applied when it is confirmed. In `getRequiredBusinessTier()`, `'normal'` means "fits Free".
 
 **External API data sources are Enterprise only and coming soon (owner, 2026-12-22).** No stored tier means
 "Enterprise" yet, so `FEATURE_MIN_TIER.external_data_sources` is empty: only an admin can add or change a source.
@@ -169,9 +197,22 @@ Auth required. Returns caller's current subscription or `{ tier: "freemium" }` d
   "status": "active",
   "current_period_end": "2026-09-15T00:00:00Z",
   "cancel_at_period_end": false,
-  "product_count": 142,
-  "storage_used_bytes": 1073741824,
+  "item_count": 142,
+  "ai_used": 12,
+  "ai_limit": 100,
   "businessId": "uuid"
+}
+```
+
+#### `GET /api/subscriptions/features?business_id=<uuid>`
+Auth required. Which paid tools the business has now; without `business_id`, whether any of the caller's businesses has
+them. `403` for someone else's business.
+
+```json
+{
+  "tier": "premium",
+  "features": { "coupons": true, "staff_booking": false },
+  "bookings": { "appointments": true, "rooms": false, "tours": false, "rentals": false, "classes": false }
 }
 ```
 
@@ -304,7 +345,7 @@ Runs every 15 minutes (`subscription-lifecycle` job, `scripts/business-subscript
   removed. The 3-day reminder says so. A card subscription Stripe may still collect moves only from day 9; if it is paid later, `invoice.paid` gives the plan back. The rest of
   this list is for bigger websites.
 - **A business without a published website** goes to Free, offline and with everything saved, 24 hours after its plan
-  ends. It is not removed (Proposed, DECISIONS 2026-12-23).
+  ends. It is not removed (DECISIONS 2026-12-23).
 - The website is hidden after the 24-hour grace period. If it remains unpaid after
   the final day-10 notice, the business and its products are permanently deleted,
   and the owner is blocked from creating a new business for one month. Removal
@@ -425,7 +466,8 @@ On 403, returns:
   "error": "upgrade_required",
   "currentTier": "freemium",
   "requiredTier": "premium",
-  "feature": "bulk_import"
+  "feature": "bulk_import",
+  "message": "..."
 }
 ```
 
@@ -442,6 +484,8 @@ Feature → Minimum tier mapping:
 | `analytics` | premium |
 | `builder_premium` | premium |
 | `external_data_sources` | Enterprise, coming soon (create, edit, map; disable and delete stay open) |
+| `coupons`, `spotlight_choice` | premium |
+| `report_download`, `staff_booking`, `booking_deposits`, `partner_sales` | pro |
 | `live_location_tracking` | pro |
 | `builder_pro` | pro |
 

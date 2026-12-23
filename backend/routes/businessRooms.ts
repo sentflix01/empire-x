@@ -11,6 +11,8 @@
 import { Router } from 'express';
 import type { NextFunction, Request, Response } from 'express';
 import pool from '../db/pool';
+import { refuseOverItemLimit } from '../lib/freeSite';
+import { planLocked } from '../lib/planLock';
 import logger from '../lib/logger';
 import * as apiError from '../lib/apiError';
 import { optionalAuth, requireAuth } from '../middleware/auth';
@@ -79,7 +81,7 @@ async function withEquipment(req: Request, res: Response, fields: Record<string,
   return true;
 }
 
-router.post('/', requireAuth, async (req: Request, res: Response) => {
+router.post('/', requireAuth, planLocked(() => true, async (req: Request, res: Response) => {
   const fields = roomFields((req.body ?? {}) as Record<string, unknown>, false);
   if ('error' in fields) { apiError.validationError(res, fields.error as string); return; }
   try {
@@ -89,6 +91,7 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
     if (isRental(fields.kind) && !(await isEnabled('rentals_by_day', req.user?.id ?? null))) {
       res.status(503).json({ error: 'Rentals by day are not available right now', code: 'FEATURE_OFF' }); return;
     }
+    if (await refuseOverItemLimit(res, req.params.businessId, 1)) return;
     const { rows: [count] } = await pool.query('SELECT COUNT(*)::int AS n FROM room_types WHERE business_id = $1', [req.params.businessId]);
     if (count.n >= 50) { res.status(409).json({ error: 'A business can list up to 50 room types' }); return; }
     const keys = Object.keys(fields);
@@ -101,7 +104,7 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
     logger.error({ err: (err as Error).message }, 'Create room failed');
     apiError.serverError(res, 'Could not save the room');
   }
-});
+}));
 
 router.put('/:roomId', requireAuth, async (req: Request, res: Response) => {
   const fields = roomFields((req.body ?? {}) as Record<string, unknown>, true);

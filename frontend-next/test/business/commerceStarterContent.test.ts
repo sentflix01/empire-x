@@ -64,8 +64,9 @@ describe('Business & Commerce starter content', () => {
 
   it('lists real estate in the Properties section (enquiry and viewing), never with a Buy button', () => {
     const [starter, premium] = getShowroomTemplateSamples('Real Estate Agency', CAT);
-    expect(starter.activeSections).toContain('properties');
-    expect(starter.activeSections).not.toContain('items');
+    // Properties needs Premium; Free lists them as items with a price on request.
+    expect(starter.higher).toContain('properties');
+    expect((starter.formData as { items: Array<{ price: string }> }).items.every((i) => i.price === 'Get Quote')).toBe(true);
     expect(premium.activeSections).toContain('properties');
     const units = (starter.formData as { units: Array<{ name: string; size: string }> }).units;
     expect(units[0]).toMatchObject({ name: '3-bedroom apartment, Bole', size: '145 m²' });
@@ -103,7 +104,7 @@ describe('Business & Commerce starter content', () => {
       ['Auto Parts & Garage', 'booking'], ['Supermarket & Grocery', 'branches'], ['Fashion & Clothing Store', 'branches'],
       ['Gift Shop', 'gift_cards'], ['Car Care Products', 'video'], ['Pharmacy & Drugstore', 'booking'], ['Pharmacy & Drugstore', 'branches'], ['Gas Station', 'branches'], ['Printing & Branding', 'quote_request'],
     ])('%s premium has %s', (type, section) => {
-      expect(sample(type, 1).activeSections).toContain(section);
+      expect([...sample(type, 1).activeSections, ...sample(type, 1).higher]).toContain(section);
     });
     it('the garage booking asks for the car', () => {
       expect(String((sample('Auto Parts & Garage', 1).formData as Record<string, unknown>).bookingDesc)).toMatch(/make, model, year/);

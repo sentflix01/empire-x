@@ -11,7 +11,7 @@ import { requireAuth, optionalAuth } from '../middleware/auth';
 import { listRecords, getRecord, createRecord, updateRecord, deleteRecord } from '../utils/crud';
 import { runDoctor } from '../lib/showroomDoctor';
 import { recordEvent } from '../lib/telemetry';
-import { canPublishBusinessSite, getBusinessSubscriptionAccess, getRequiredBusinessTier, isBusinessOwnerBlocked, subscriptionRequiredBody, withoutSectionsAbovePlan } from '../lib/businessSubscriptionPolicy';
+import { canPublishBusinessSite, getBusinessSubscriptionAccess, getRequiredBusinessTier, isBusinessOwnerBlocked, publishRefusal, withoutSectionsAbovePlan } from '../lib/businessSubscriptionPolicy';
 import { announceShowroomPublished, type PublishedShowroom } from '../lib/showroomAnnouncement';
 import { businessViewGate, notPrivateBusinessSql, rejectViewGate } from '../lib/siteVisibility';
 import rateLimit from 'express-rate-limit';
@@ -20,7 +20,9 @@ import { uuidParams } from '../lib/uuidParams';
 import { checkShowroomInput, checkSpotlight, slugBase } from '../lib/showroomInput';
 import { isEnabled } from '../lib/featureFlags';
 import { planLocked } from '../lib/planLock';
-import { productAllowance, unassignedProductsOf } from '../lib/freeSite';
+import { itemAllowance, unassignedProductsOf } from '../lib/freeSite';
+import { returnAiUse, takeAiUse } from '../lib/aiUsage';
+import { refuseWithoutFeature } from '../middleware/tierLimit';
 import { deleteVersion, getVersion, listVersions, updateShowroomKeepingHistory } from '../lib/showroomHistory';
 
 const router = Router();
@@ -165,7 +167,7 @@ router.get('/:id/doctor', requireAuth, async (req: Request, res: Response) => {
     if (req.query.narrate === '1') {
       try {
         const { chat, isConfigured } = await import('../lib/ai');
-        if (isConfigured()) {
+        if (isConfigured() && (await takeAiUse(req.user!)).ok) {
           const { findings, score, grades, sector } = result.report;
           const system = 'You are a Showroom Growth Advisor for a social-commerce platform. ' +
             'You receive a deterministic audit (score, grades, findings) for a tenant showroom and write a concise, encouraging, actionable report. ' +
@@ -178,7 +180,7 @@ router.get('/:id/doctor', requireAuth, async (req: Request, res: Response) => {
           const narrative = await chat(
             [{ role: 'system', content: system }, { role: 'user', content: user }],
             { maxTokens: 600 },
-          ).catch(() => null);
+          ).catch(async () => { await returnAiUse(req.user!); return null; });
           if (narrative) (result.report as unknown as Record<string, unknown>).narrative = narrative;
         }
       } catch { /* narrative is best-effort — findings are the source of truth */ }
@@ -238,7 +240,7 @@ router.post('/:id/newsletter', newsletterLimiter, optionalAuth, async (req: Requ
     const showroom = await getRecord<Record<string, unknown>>('showrooms', req.params.id, { realOnly: req.realOnly });
     const live = showroom && showroom.status === 'published'
       && !(showroom.expires_at && new Date(String(showroom.expires_at)).getTime() <= Date.now());
-    if (!showroom || !live || !hasNewsletterSection(showroom.sections)) { res.status(404).json({ error: 'Showroom not found' }); return; }
+    if (!showroom || !live || !hasNewsletterSection((await withoutSectionsAbovePlan([showroom]))[0].sections)) { res.status(404).json({ error: 'Showroom not found' }); return; }
     const access = showroom.business_id ? await getBusinessSubscriptionAccess(String(showroom.business_id)) : null;
     if (showroom.owner_id !== req.user?.id && rejectViewGate(res, businessViewGate(access, req), 'Showroom not found')) return;
     await addSignup(String(showroom.id), email);
@@ -274,6 +276,9 @@ router.patch('/:id/spotlight', requireAuth, async (req: Request, res: Response) 
     const spot = checkSpotlight(spotlight_mode, spotlight_section_ids);
     if (!spot.ok) { res.status(422).json({ error: spot.error }); return; }
     const sectionIds = spot.ids;
+    // Automatic and off are on every level; choosing the sections needs Premium.
+    if ((spotlight_mode === 'single' || spotlight_mode === 'carousel') && showroom.business_id && req.user!.role !== 'admin' && !req.user!.is_demo
+      && await refuseWithoutFeature(res, String(showroom.business_id), 'spotlight_choice')) return;
     const count = spotlight_carousel_count !== undefined
       ? parseInt(String(spotlight_carousel_count), 10) : 1;
     if (isNaN(count) || count < 1) {
@@ -426,7 +431,8 @@ router.post('/', requireAuth, planLocked(publishing, async (req: Request, res: R
       return;
     }
     if (subscriptionRequired) {
-      res.status(402).json(await subscriptionRequiredBody(businessId!, req.user!.id, String(showroom.id), requiredTier!, requestedSections));
+      const refusal = await publishRefusal(businessId!, req.user!.id, String(showroom.id), requestedSections);
+      res.status(refusal.status).json(refusal.body);
       return;
     }
     if (samplePhotosLeft.length) {
@@ -488,10 +494,10 @@ router.put('/:id', requireAuth, planLocked(publishing, async (req: Request, res:
     updates.business_id = businessId ?? null;
     // Older products belong to a business only through their website, so they move with it.
     if (businessId && businessId !== existing.business_id && !req.user!.is_demo) {
-      const allowance = await productAllowance(businessId);
+      const allowance = await itemAllowance(businessId);
       if (allowance && await unassignedProductsOf(req.params.id) > allowance.room) {
         res.status(403).json({ error: 'product_limit', limit: allowance.limit, businessId,
-          message: `This website's products do not fit the plan of the other business (up to ${allowance.limit.toLocaleString('en-US')} products). Remove some, or choose a higher plan.` });
+          message: `This website's products do not fit the plan of the other business (up to ${allowance.limit.toLocaleString('en-US')} products and services). Remove some, or choose a higher plan.` });
         return;
       }
     }
@@ -518,15 +524,15 @@ router.put('/:id', requireAuth, planLocked(publishing, async (req: Request, res:
     if (publishesSections && !req.user!.is_demo) {
       if (!businessId) { res.status(409).json({ error: 'business_profile_required', draftId: req.params.id, message: 'Create a Business profile before publishing this website.' }); return; }
       const requestedSections = updates.sections ?? existing.sections;
-      const requiredTier = getRequiredBusinessTier(requestedSections);
-      if (!requiredTier) { res.status(400).json({ error: 'invalid_showroom_sections', message: 'Website sections must be a valid JSON array before publishing.' }); return; }
+      if (!getRequiredBusinessTier(requestedSections)) { res.status(400).json({ error: 'invalid_showroom_sections', message: 'Website sections must be a valid JSON array before publishing.' }); return; }
       if (!await canPublishBusinessSite(businessId, req.user!.id, requestedSections, req.params.id)) {
         if (existing.status === 'draft') {
           updates.status = 'draft';
           updates.expires_at = existing.expires_at ?? new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
           await updateRecord('showrooms', req.params.id, updates);
         }
-        res.status(402).json(await subscriptionRequiredBody(businessId, req.user!.id, req.params.id, requiredTier, requestedSections));
+        const refusal = await publishRefusal(businessId, req.user!.id, req.params.id, requestedSections);
+        res.status(refusal.status).json(refusal.body);
         return;
       }
       // Before you publish (owner decision 29 Nov 2026): every topic the site touches must be acknowledged.

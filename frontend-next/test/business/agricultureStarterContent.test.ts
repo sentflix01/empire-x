@@ -90,7 +90,7 @@ describe('Agriculture & Farming starter content', () => {
     for (const t of ['Coffee Farm', 'Poultry Farm', 'Agri Supplies']) expect(sample(t, 'starter').formData.heroCall, t).toBeUndefined();
     for (const t of ['Goat & Sheep', 'Cattle Ranch']) {
       const s = sample(t, 'starter');
-      expect(s.activeSections, t).toContain('animals');
+      expect(s.higher, t).toContain('animals');
       expect(JSON.stringify(s.formData.animals), t).toMatch(/vaccinations/);
     }
   });
@@ -107,7 +107,7 @@ describe('Agriculture & Farming starter content', () => {
 
   it('machinery and irrigation start with a quote; soil tests and advisers with services (F-010, F-011)', () => {
     for (const t of ['Farm Machinery', 'Irrigation']) expect(sample(t, 'starter').activeSections, t).toContain('quote_request');
-    expect(sample('Farm Machinery', 'premium').activeSections).toContain('rentals');
+    expect(sample('Farm Machinery', 'premium').higher).toContain('rentals');
     for (const t of ['Soil Testing', 'Extension Services']) expect(sample(t, 'premium').activeSections, t).toContain('booking');
   });
 

@@ -126,13 +126,20 @@ describe('business subscription billing currency', () => {
     currentTier = 'freemium';
     route.searchParams = new URLSearchParams('businessId=business-1&draftId=draft-1&requiredTier=premium&reason=sections');
     const { unmount } = render(<BusinessSubscriptionPage />);
-    expect(await screen.findByText(/Want to publish free\? Keep up to 5 basic sections/)).toBeInTheDocument();
+    expect(await screen.findByText(/Want to publish free\? Keep the basic sections/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Edit my website' })).toBeInTheDocument();
     unmount();
-    route.searchParams = new URLSearchParams('businessId=business-1&draftId=draft-1&requiredTier=premium&reason=websites');
+    route.searchParams = new URLSearchParams('businessId=business-1&draftId=draft-1&requiredTier=premium&reason=products');
     render(<BusinessSubscriptionPage />);
-    expect(await screen.findByText(/one published website/)).toBeInTheDocument();
+    expect(await screen.findByText(/up to 50 products and services/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Edit my website' })).not.toBeInTheDocument();
+  });
+
+  it('lists the sections each plan adds, and never talks about storage', async () => {
+    render(<BusinessSubscriptionPage />);
+    expect(await screen.findByTestId('plan-sections-premium')).toHaveTextContent("Today's offer");
+    expect(screen.getByTestId('plan-sections-pro')).toHaveTextContent('Rooms & booking');
+    expect(screen.queryByText(/storage|priority support/i)).not.toBeInTheDocument();
   });
 
   it('sends the selected currency when starting checkout', async () => {

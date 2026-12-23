@@ -1,11 +1,12 @@
 import pool from '../db/pool';
-import { FREE_SITE_BLOCKER_MESSAGES, freeSiteBlocker, productCount } from './freeSite';
+import { FREE_SITE_BLOCKER_MESSAGES, freeSiteBlocker, itemCount, keptSections } from './freeSite';
 import { liveSubscriptionSql } from './liveBusinessSql';
-import { TIER_LIMITS, type Tier } from './subscriptionPlans';
+import { featureIncluded, TIER_LIMITS, type Tier } from './subscriptionPlans';
 const sectionRequirements = require('./builderSectionRequirements') as {
   BUILDER_SECTION_TIERS: { freemium: readonly string[]; premium: readonly string[]; pro: readonly string[] };
-  getRequiredBusinessTier: (sections: unknown) => BusinessPlanTier | null;
-  sectionsForTier: <T>(sections: T, tier: string) => T;
+  getRequiredBusinessTier: (sections: unknown, kept?: string[] | null) => BusinessPlanTier | null;
+  sectionsForTier: <T>(sections: T, tier: string, kept?: string[] | null) => T;
+  tierIncludesSection: (tier: string, type: string, kept?: string[] | null) => boolean;
 };
 
 export type BusinessPlanTier = 'normal' | 'premium' | 'pro';
@@ -13,29 +14,28 @@ const PLAN_RANK: Record<string, number> = { freemium: 0, normal: 1, premium: 2, 
 
 export const BUILDER_SECTION_TIERS = sectionRequirements.BUILDER_SECTION_TIERS;
 
-/** Return the minimum paid tier from selected builder sections and section-count limits. */
+/** The lowest tier that includes every section type; `kept` is the website's showrooms.kept_sections. */
 export const getRequiredBusinessTier = sectionRequirements.getRequiredBusinessTier;
 
-/** The 402 answer when a website cannot be published on the business's level, with the reason. */
-export async function subscriptionRequiredBody(businessId: string, ownerId: string, draftId: string, required: BusinessPlanTier, sections: unknown) {
+/**
+ * The answer when a website cannot be published on the business's level: 402
+ * with the reason and the plan that covers it, or 409 when no plan would help
+ * (every level includes one published website).
+ */
+export async function publishRefusal(businessId: string, ownerId: string, draftId: string, sections: unknown): Promise<{ status: 402 | 409; body: Record<string, unknown> }> {
   const access = await getBusinessSubscriptionAccess(businessId);
-  const paidBlocker = access?.paid ? await paidSiteBlocker(access, sections, draftId) : null;
-  if (paidBlocker === 'websites' || paidBlocker === 'products') {
-    const { maxShowrooms: max, maxProducts } = TIER_LIMITS[access!.tier as Tier];
-    const next = access!.tier === 'premium' ? 'pro' : 'premium';
-    const name = next === 'pro' ? 'Pro' : 'Premium';
-    return { error: 'subscription_required', businessId, draftId, requiredTier: next, reason: paidBlocker,
-      message: paidBlocker === 'products'
-        ? `Your plan includes up to ${maxProducts.toLocaleString('en-US')} products. Remove some, or choose ${name}.`
-        : `Your plan includes ${max} published website${max === 1 ? '' : 's'} per business. Unpublish one, or choose ${name}.` };
+  const blocker = access?.paid ? await paidSiteBlocker(access, sections, draftId) : await freeSiteBlocker(businessId, ownerId, sections, draftId);
+  if (blocker === 'websites') return { status: 409, body: { error: 'website_limit', businessId, draftId, message: FREE_SITE_BLOCKER_MESSAGES.websites } };
+  const refuse = (requiredTier: string, reason: string, message: string) => ({
+    status: 402 as const, body: { error: 'subscription_required', businessId, draftId, requiredTier, reason, message },
+  });
+  if (blocker === 'products' && access?.paid) {
+    const next = access.tier === 'premium' ? 'pro' : 'premium';
+    return refuse(next, blocker, `Your plan includes up to ${TIER_LIMITS[access.tier as Tier].maxItems.toLocaleString('en-US')} products and services. Remove some, or choose ${next === 'pro' ? 'Pro' : 'Premium'}.`);
   }
-  const blocker = required === 'normal' ? await freeSiteBlocker(businessId, ownerId, sections, draftId) : null;
-  const requiredTier = required === 'normal' ? 'premium' : required;
-  const reason = blocker ?? 'sections';
-  const message = reason === 'sections'
-    ? `Your selected sections require the ${requiredTier === 'pro' ? 'Pro' : 'Premium'} plan to publish.`
-    : FREE_SITE_BLOCKER_MESSAGES[reason];
-  return { error: 'subscription_required', businessId, draftId, requiredTier, reason, message };
+  if (blocker && blocker !== 'sections') return refuse('premium', blocker, FREE_SITE_BLOCKER_MESSAGES[blocker]);
+  const required = getRequiredBusinessTier(sections, await keptSections(draftId)) === 'pro' ? 'pro' : 'premium';
+  return refuse(required, 'sections', `Your selected sections require the ${required === 'pro' ? 'Pro' : 'Premium'} plan to publish.`);
 }
 
 export function businessTierMeetsRequirement(currentTier: string | null | undefined, requiredTier: BusinessPlanTier): boolean {
@@ -102,15 +102,14 @@ export async function getBusinessSubscriptionAccess(businessId: string): Promise
 
 /**
  * Why a running paid plan does not cover publishing this site: its sections,
- * the number of websites or the number of products. A site that is already
+ * the number of websites or the number of products and services. A site that is already
  * online for this business can always be edited, so nobody is locked out of
  * what they have.
  */
 async function paidSiteBlocker(access: BusinessSubscriptionAccess, sections: unknown, showroomId?: string | null): Promise<'sections' | 'websites' | 'products' | null> {
-  const required = getRequiredBusinessTier(sections);
+  const required = getRequiredBusinessTier(sections, await keptSections(showroomId));
   if (!required || !businessTierMeetsRequirement(access.tier, required)) return 'sections';
-  const { maxShowrooms: max, maxProducts } = TIER_LIMITS[access.tier as Tier] ?? TIER_LIMITS.freemium;
-  if (max === Infinity && maxProducts === Infinity) return null;
+  const { maxShowrooms: max, maxItems } = TIER_LIMITS[access.tier as Tier] ?? TIER_LIMITS.freemium;
   const { rows: [sites] } = await pool.query<{ others: number; online: boolean }>(
     `SELECT COUNT(*) FILTER (WHERE $2::uuid IS NULL OR id <> $2::uuid)::int AS others,
             COALESCE(BOOL_OR(id = $2::uuid), FALSE) AS online
@@ -119,40 +118,57 @@ async function paidSiteBlocker(access: BusinessSubscriptionAccess, sections: unk
   );
   if (sites?.online) return null;
   if ((sites?.others ?? 0) >= max) return 'websites';
-  return await productCount(access.businessId) > maxProducts ? 'products' : null;
+  return maxItems !== Infinity && await itemCount(access.businessId) > maxItems ? 'products' : null;
 }
 
 /**
- * Online booking (appointments, rooms, tours, rentals, classes, gift cards)
- * comes with a paid plan. On Free the owner can prepare it, but visitors
+ * Online booking of appointments and gift cards comes with a paid plan (rooms,
+ * tours, rentals and classes: takesBookingsFor). On Free the owner can prepare it, but visitors
  * cannot use it. The 24-hour grace after a paid period counts as paid.
  */
 export function takesOnlineBookings(access: BusinessSubscriptionAccess | null): boolean {
   return !!access && !access.hiddenFromPublic && !!access.tier && access.tier !== 'freemium';
 }
 
+/** Whether visitors can book from a section type: the level includes it, or a published website of the business keeps it from before. */
+export async function takesBookingsFor(access: BusinessSubscriptionAccess | null, type: 'rooms' | 'tours' | 'rentals' | 'classes'): Promise<boolean> {
+  if (!access || !takesOnlineBookings(access)) return false;
+  if (sectionRequirements.tierIncludesSection(access.tier!, type)) return true;
+  if (!sectionRequirements.tierIncludesSection(access.tier!, type, [type])) return false;
+  const { rowCount } = await pool.query(
+    `SELECT 1 FROM showrooms WHERE business_id = $1 AND status = 'published' AND $2 = ANY(kept_sections) LIMIT 1`, [access.businessId, type]);
+  return !!rowCount;
+}
+
 /**
- * Sites as visitors may see them. A business that moved to a lower paid plan
- * keeps every section saved, but the ones above its plan are not shown until
- * it upgrades again.
+ * Sites as visitors may see them; the rows need `kept_sections`. A business
+ * that moved to a lower plan keeps every section saved, but the ones above its
+ * plan are not shown until it upgrades again. The same goes for the owner's
+ * choice of what the feed card highlights: without Premium it is automatic.
  */
 export async function withoutSectionsAbovePlan<T extends Record<string, unknown>>(sites: T[]): Promise<T[]> {
-  const ids = [...new Set(sites.filter((s) => s.business_id && sectionRequirements.sectionsForTier(s.sections, 'normal') !== s.sections).map((s) => String(s.business_id)))];
+  const choosesSpotlight = (s: T) => s.spotlight_mode === 'single' || s.spotlight_mode === 'carousel';
+  const ids = [...new Set(sites.filter((s) => s.business_id && (choosesSpotlight(s) || sectionRequirements.sectionsForTier(s.sections, 'freemium') !== s.sections)).map((s) => String(s.business_id)))];
   if (!ids.length) return sites;
-  const { rows } = await pool.query<{ business_id: string; tier: string }>(
-    `SELECT business_id, tier FROM business_subscriptions WHERE business_id = ANY($1::uuid[]) AND tier IN ('freemium', 'normal', 'premium')`, [ids]);
-  const tiers = new Map(rows.map((r) => [r.business_id, r.tier]));
+  const { rows } = await pool.query<{ business_id: string; tier: Tier; earlier_features_until: Date | null }>(
+    `SELECT bs.business_id, bs.tier, b.earlier_features_until FROM business_subscriptions bs JOIN businesses b ON b.id = bs.business_id
+      WHERE bs.business_id = ANY($1::uuid[]) AND bs.tier IN ('freemium', 'normal', 'premium')`, [ids]);
+  const plans = new Map(rows.map((r) => [r.business_id, r]));
   return sites.map((s) => {
-    const tier = tiers.get(String(s.business_id));
-    return tier ? { ...s, sections: sectionRequirements.sectionsForTier(s.sections, tier) } : s;
+    const plan = plans.get(String(s.business_id));
+    if (!plan) return s;
+    return {
+      ...s,
+      sections: sectionRequirements.sectionsForTier(s.sections, plan.tier, s.kept_sections as string[] | null),
+      ...(choosesSpotlight(s) && !featureIncluded('spotlight_choice', plan.tier, plan.earlier_features_until) ? { spotlight_mode: null, spotlight_section_ids: [] } : {}),
+    };
   });
 }
 
-/** A running paid plan that covers the sections and the number of websites, or a small website on Free. */
+/** A running paid plan, or Free, that covers the section types, the one website and the number of items. */
 export async function canPublishBusinessSite(businessId: string, ownerId: string, sections: unknown, showroomId?: string | null): Promise<boolean> {
   const access = await getBusinessSubscriptionAccess(businessId);
-  const requiredTier = getRequiredBusinessTier(sections);
-  if (!access || access.ownerId !== ownerId || !requiredTier) return false;
+  if (!access || access.ownerId !== ownerId || !getRequiredBusinessTier(sections)) return false;
   if (access.paid) return await paidSiteBlocker(access, sections, showroomId) === null;
   return await freeSiteBlocker(businessId, ownerId, sections, showroomId) === null;
 }

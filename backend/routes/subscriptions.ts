@@ -39,11 +39,15 @@ import crypto from 'crypto';
 import pool from '../db/pool';
 import logger from '../lib/logger';
 import { requireAuth } from '../middleware/auth';
-import { invalidateSubCache } from '../middleware/tierLimit';
+import { featuresOf, invalidateSubCache } from '../middleware/tierLimit';
+import { getBusinessSubscriptionAccess, takesBookingsFor, takesOnlineBookings } from '../lib/businessSubscriptionPolicy';
+import { itemCount } from '../lib/freeSite';
+import { aiUseThisMonth } from '../lib/aiUsage';
 import {
   FIRST_SELLER_ETB,
   FIRST_SELLER_UNTIL,
   PLANS,
+  FREE_FEATURES,
   TIER_LIMITS,
   ENTERPRISE_PLAN,
   getPublicPlan,
@@ -101,7 +105,7 @@ router.get('/plans', async (_req: Request, res: Response) => {
       prices: { ETB: 0, USD: 0 },
       currencyAvailability: { ETB: true, USD: true },
       limits: TIER_LIMITS.freemium,
-      features: ['Publish 1 small business website', 'Up to 5 basic sections', 'Up to 50 products', '5GB storage'],
+      features: FREE_FEATURES,
     },
     ...Object.fromEntries(
       Object.entries(PLANS).map(([key, plan]) => {
@@ -142,7 +146,7 @@ router.get('/my', requireAuth, async (req: Request, res: Response) => {
 
     const { rows } = await pool.query(
       `SELECT tier, status, currency, billing_provider, current_period_start, current_period_end,
-              cancel_at_period_end, product_count, storage_used_bytes, free_site_since
+              cancel_at_period_end, free_site_since
        FROM business_subscriptions
        WHERE business_id = $1`,
       [businessId],
@@ -153,10 +157,14 @@ router.get('/my', requireAuth, async (req: Request, res: Response) => {
       return;
     }
 
-    const firstSeller = await hasFirstSellerPrice(businessId);
+    const [firstSeller, items, ai] = await Promise.all([hasFirstSellerPrice(businessId), itemCount(businessId), aiUseThisMonth(req.user!)]);
     res.json({
       ...rows[0],
       businessId,
+      // Products and bookable services, and the person's AI requests this month.
+      item_count: items,
+      ai_used: ai.used,
+      ai_limit: ai.limit,
       // The earlier monthly ETB prices, while this business keeps them.
       first_seller_prices: firstSeller
         ? { premium: FIRST_SELLER_ETB.premium, pro: FIRST_SELLER_ETB.pro, until: FIRST_SELLER_UNTIL }
@@ -165,6 +173,29 @@ router.get('/my', requireAuth, async (req: Request, res: Response) => {
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'GET /subscriptions/my failed');
     res.status(500).json({ error: 'Failed to fetch subscription' });
+  }
+});
+
+// ── GET /features — which paid tools the caller has, for showing or locking them ─
+// The routes that use a tool check again. Without a business it answers for all the caller's businesses together.
+router.get('/features', requireAuth, async (req: Request, res: Response) => {
+  try {
+    const { rows } = await pool.query<{ id: string }>('SELECT id FROM businesses WHERE owner_id = $1 ORDER BY created_at, id', [req.user!.id]);
+    const wanted = typeof req.query.business_id === 'string' && req.query.business_id ? req.query.business_id : null;
+    if (wanted && !rows.some((r) => r.id === wanted)) { res.status(404).json({ error: 'Business not found' }); return; }
+    const { tier, features } = await featuresOf(wanted ? [wanted] : rows.map((r) => r.id));
+    let bookings: Record<string, boolean> | undefined;
+    if (wanted) {
+      const access = await getBusinessSubscriptionAccess(wanted);
+      const kinds = ['rooms', 'tours', 'rentals', 'classes'] as const;
+      const open = await Promise.all(kinds.map((kind) => takesBookingsFor(access, kind)));
+      bookings = { appointments: takesOnlineBookings(access), ...Object.fromEntries(kinds.map((kind, i) => [kind, open[i]])) };
+    }
+    res.set('Cache-Control', 'private, no-store');
+    res.json({ tier, features, ...(bookings ? { bookings } : {}) });
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'GET /subscriptions/features failed');
+    res.status(500).json({ error: 'Failed to load your plan' });
   }
 });
 

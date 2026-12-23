@@ -21,6 +21,7 @@ import { format as dfFormat } from "date-fns";
 import { useTranslation } from 'react-i18next';
 import BusinessSwitcher from "@/components/analytics/BusinessSwitcher";
 import StatCard from "@/components/analytics/StatCard";
+import PlanNote from "@/components/subscription/PlanNote";
 import { downloadCSV, buildAnalyticsReport, revenueText } from "@/lib/exportReport";
 import { toast } from "@/components/ui/use-toast";
 import ErrorBoundary from '@/components/ErrorBoundary';
@@ -90,7 +91,7 @@ function BusinessAnalytics() {
   const bizName = selectedBusiness?.business_name || "All Businesses";
 
   // Counted by the server over all orders (routes/orders.ts, sales-summary).
-  const { full, products, recent_orders: recentOrders, total_orders: totalOrders, product_views: totalViews, product_saves: totalSaves } = summary;
+  const { full, report: canDownload, products, recent_orders: recentOrders, total_orders: totalOrders, product_views: totalViews, product_saves: totalSaves } = summary;
   const totalEngagement = totalViews + totalSaves + totalOrders;
   // Paid orders of products per product view; rooms, tours and menus have no product views.
   const conversionRate = totalViews > 0 ? ((summary.paid_product_orders / totalViews) * 100).toFixed(1) : 0;
@@ -131,7 +132,7 @@ function BusinessAnalytics() {
             <p className="text-sm text-muted-foreground">Monitor growth across your businesses</p>
             <p className="text-xs text-muted-foreground">Updated {dfFormat(new Date(summary.generated_at), 'HH:mm')}</p>
           </div>
-          {full && <div className="flex items-center gap-2 shrink-0">
+          {canDownload && <div className="flex items-center gap-2 shrink-0">
             <Button
               size="sm"
               variant="outline"
@@ -177,6 +178,7 @@ function BusinessAnalytics() {
           ))}
         </div>
 
+        {full && !canDownload && <div className="mb-6"><PlanNote text={t('billing.toolNeeds.report')} tier="pro" businessId={selectedBizId || null} testId="report-plan-note" /></div>}
         {!full && (
           <div data-testid="analytics-locked" className="mb-6 rounded-2xl border border-primary/50 bg-primary/10 p-5">
             <p className="flex items-center gap-2 font-semibold"><Lock className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" /> {t('billing.analyticsLockedTitle')}</p>

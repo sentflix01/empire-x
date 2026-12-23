@@ -13,22 +13,20 @@
  *
  * Files touched: frontend-next/components/subscription/TierGatedSection.tsx
  */
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Lock } from 'lucide-react';
 import UpgradePromptModal from './UpgradePromptModal';
 import { useLocalizedSections } from '@/lib/useLocalizedSections';
-import { fetchPlanLevel, levelMeets, type PlanLevel } from '@/lib/planLevel';
+import { usePlanFeatures, type PlanTool } from '@/lib/usePlanFeatures';
+import type { PlanLevel } from '@/lib/planLevel';
 
 type Tier = PlanLevel;
 
-const FEATURE_REQUIRED_TIER: Record<string, Tier> = {
+/** The plan to name in the lock. Whether the tool is open comes from the server (lib/usePlanFeatures.ts). */
+const FEATURE_REQUIRED_TIER: Partial<Record<PlanTool, Tier>> = {
   bulk_import:              'premium',
   live_location_tracking:   'pro',
-  // webhooks and api_keys are not built yet (flag business_integrations, off):
-  // no screen offers them, so there is nothing to gate or upsell here.
   analytics:                'premium',
-  builder_premium:          'premium',
-  builder_pro:              'pro',
 };
 
 // ── Hook ──────────────────────────────────────────────────────────────────────
@@ -41,19 +39,12 @@ interface TierGateResult {
 }
 
 /** `businessId`: whose plan counts. Needed when the owner has several businesses. */
-export function useTierGate(feature: string, businessId?: string | null): TierGateResult {
+export function useTierGate(feature: PlanTool, businessId?: string | null): TierGateResult {
   const { getSection } = useLocalizedSections();
-  const [currentTier, setCurrentTier] = useState<Tier>('freemium');
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    let live = true;
-    void fetchPlanLevel(businessId).then((level) => { if (live) { setCurrentTier(level); setLoading(false); } });
-    return () => { live = false; };
-  }, [businessId]);
-
+  const plan = usePlanFeatures(businessId ?? undefined);
   const requiredTier: Tier = FEATURE_REQUIRED_TIER[feature] ?? 'premium';
-  const allowed = levelMeets(currentTier, requiredTier);
+  const { loading, tier: currentTier } = plan;
+  const allowed = !plan.locked(feature);
 
   // Pull tierFeatures from builderSections if this is a section key
   const sectionDef = getSection(feature);
@@ -64,7 +55,7 @@ export function useTierGate(feature: string, businessId?: string | null): TierGa
 
 // ── Component ─────────────────────────────────────────────────────────────────
 interface TierGatedSectionProps {
-  feature: string;
+  feature: PlanTool;
   /** Whose plan counts, when the owner has several businesses. */
   businessId?: string | null;
   children: React.ReactNode;

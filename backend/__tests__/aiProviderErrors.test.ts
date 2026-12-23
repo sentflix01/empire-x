@@ -11,6 +11,8 @@ const chat = jest.fn();
 const captureServerError = jest.fn();
 let configured = true;
 
+// The monthly number has its own tests on Postgres (test/db/planLevels.db.test.js).
+jest.mock('../lib/aiUsage', () => ({ takeAiUse: jest.fn(async () => ({ ok: true, limit: 20, higher: true })), returnAiUse: jest.fn(async () => undefined) }));
 jest.mock('../middleware/auth', () => ({
   requireAuth: (req: express.Request, _res: express.Response, next: express.NextFunction) => {
     (req as express.Request & { user?: { id: string } }).user = { id: 'u1' };

@@ -7,7 +7,7 @@
  */
 const request = require('supertest');
 const express = require('express');
-const { pool, createUser, accessToken, deleteUser } = require('./helpers');
+const { pool, createUser, createPublicBusiness, accessToken, deleteUser } = require('./helpers');
 
 function buildApp() {
   const app = express();
@@ -21,7 +21,10 @@ const auth = (u) => ({ Authorization: `Bearer ${accessToken(u.id)}` });
 const create = (body, u = seller) => request(app).post('/api/coupons').set(auth(u)).send(body);
 const validate = (body) => request(app).post('/api/coupons/validate').send(body);
 
-beforeAll(async () => { app = buildApp(); seller = await createUser(); other = await createUser(); });
+beforeAll(async () => {
+  app = buildApp(); seller = await createUser(); other = await createUser();
+  for (const u of [seller, other]) await createPublicBusiness(u.id, { tier: 'premium' }); // coupons come with Premium
+});
 afterAll(async () => {
   await pool.query('DELETE FROM coupons WHERE seller_id = ANY($1)', [[seller.id, other.id]]);
   for (const u of [seller, other]) await deleteUser(u.id);

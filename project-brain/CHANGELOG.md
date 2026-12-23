@@ -2,6 +2,10 @@
 
 ## 2026-12-22 — Plan for companies that already have a website
 
+- **New levels: the type of a section decides the plan**, not the number. Every level has one published website; products
+  and services count together (50 / 10,000 / no limit); AI requests a month 20 / 100 / 200; coupons and feed card choice from
+  Premium; rooms, tours, rentals, classes, staff, deposits, partner sales and the report on Pro. Existing websites keep their
+  sections. Storage and priority support are no longer named (DECISIONS 2026-12-23, "The type of a section").
 - **Plan audit: ten problems fixed**, each with a test. An old checkout no longer buys more than was paid; product and
   website limits cannot be passed by detaching products, unpublishing or sending requests together; card customers can
   move to ETB; a failed card renewal gives no free time; Free owners of two lapsed businesses can edit both; the feed

@@ -25,7 +25,7 @@ jest.mock('../../lib/businessSubscriptionPolicy', () => ({
   getBusinessSubscriptionAccess: jest.fn().mockResolvedValue({ hiddenFromPublic: false }),
   getRequiredBusinessTier: jest.fn(() => 'pro'),
   canPublishBusinessSite: jest.fn().mockResolvedValue(false),
-  subscriptionRequiredBody: jest.fn(async (businessId, _ownerId, draftId, requiredTier) => ({ error: 'subscription_required', businessId, draftId, requiredTier })),
+  publishRefusal: jest.fn(async (businessId, _ownerId, draftId) => ({ status: 402, body: { error: 'subscription_required', businessId, draftId, requiredTier: 'pro' } })),
   isBusinessOwnerBlocked: jest.fn().mockResolvedValue(false),
 }));
 

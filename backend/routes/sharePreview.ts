@@ -125,7 +125,7 @@ router.get('/showroom/:slug', async (req: Request, res: Response) => {
   try {
     const realFilter = req.realOnly ? `AND owner_id ${REAL_OWNER}` : '';
     const { rows } = await pool.query(
-      `SELECT s.title, s.description, s.cover_image, s.logo_url, s.business_id, s.category, s.sections,
+      `SELECT s.title, s.description, s.cover_image, s.logo_url, s.business_id, s.category, s.sections, s.kept_sections,
               b.business_name, b.average_rating, b.review_count, b.business_type, b.business_main_category,
               b.business_address, b.business_contact_phone, b.public_contact_fields, b.latitude, b.longitude
          FROM showrooms s LEFT JOIN businesses b ON b.id = s.business_id
@@ -133,7 +133,7 @@ router.get('/showroom/:slug', async (req: Request, res: Response) => {
       [req.params.slug],
     );
     if (!rows.length || !(await isPubliclyVisible(rows[0].business_id))) { res.status(404).json({ error: 'Not found' }); return; }
-    const [{ sections }] = await withoutSectionsAbovePlan([{ business_id: rows[0].business_id, sections: rows[0].sections as unknown }]);
+    const [{ sections }] = await withoutSectionsAbovePlan([{ business_id: rows[0].business_id, sections: rows[0].sections as unknown, kept_sections: rows[0].kept_sections as unknown }]);
     const courses = await publicCourses(rows[0].business_id, sections);
     res.set('Cache-Control', 'public, max-age=300');
     res.json({

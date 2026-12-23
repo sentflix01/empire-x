@@ -7,6 +7,7 @@ import { complete, chat, chatStream, isConfigured } from '../lib/ai';
 import { isEnabled } from '../lib/featureFlags';
 import { SharedRateLimitStore } from '../lib/rateLimitStore';
 import type { ChatMessage } from '../lib/ai';
+import { returnAiUse, takeAiUse } from '../lib/aiUsage';
 import { buildAiGuideSystemPrompt, AI_WORKSPACE_RULES, type AiGuideContext } from '../lib/aiGuidePrompt';
 import { buildWorkspaceContext, type WorkspaceContext } from '../lib/aiWorkspaceContext';
 import { splitFollowUps, citedSources, createFollowUpStreamFilter } from '../lib/aiChatFormat';
@@ -53,6 +54,17 @@ async function checkAiRateLimit(
   return true;
 }
 
+/** The monthly number of the person's level. Taken last, when the request is ready to send. */
+async function takeMonthlyUse(req: Request, res: Response): Promise<boolean> {
+  const use = await takeAiUse(req.user!);
+  if (use.ok) return true;
+  res.status(429).json({
+    error: `You have used your ${use.limit} AI requests for this month.${use.higher ? ' A higher plan includes more.' : ''} They start again on the 1st.`,
+    code: 'AI_MONTHLY_LIMIT', limit: use.limit,
+  });
+  return false;
+}
+
 router.get('/status', (_req: Request, res: Response) => {
   res.json({ configured: isConfigured(), provider: process.env.AI_PROVIDER ?? 'openai' });
 });
@@ -90,11 +102,12 @@ router.post('/generate-description', requireAuth, async (req: Request, res: Resp
   const title = cleanField(body.title);
   if (!title) { res.status(400).json({ error: 'Add a title first.' }); return; }
   const type = body.type === 'service' ? 'service' : 'product';
-  if (!(await checkAiRateLimit(req.user!.id, 'generate', res))) return;
+  if (!(await checkAiRateLimit(req.user!.id, 'generate', res)) || !(await takeMonthlyUse(req, res))) return;
   try {
     const text = await complete(buildDescriptionPrompt(title, cleanField(body.category), type), { maxTokens: 200, temperature: 0.7 });
     res.json({ description: text.trim() });
   } catch (err) {
+    await returnAiUse(req.user!);
     logger.error({ err: (err as Error).message }, 'AI description error');
     captureServerError(err, res, { feature: 'ai', action: 'description', provider: process.env.AI_PROVIDER ?? 'openai' });
     res.status(502).json({ error: 'AI could not write a description. Please try again.' });
@@ -154,6 +167,8 @@ async function prepareChat(req: Request, res: Response): Promise<PreparedChat | 
     res.status(400).json({ error: 'The final conversation message must be from the user.' }); return null;
   }
 
+  if (!(await takeMonthlyUse(req, res))) return null;
+
   const page = typeof context?.page === 'string' && context.page.length <= 80
     && /^[a-z0-9/_\[\]-]+$/i.test(context.page) ? context.page : undefined;
   const viewport = ['compact', 'medium', 'wide'].includes(String(context?.viewport))
@@ -210,6 +225,7 @@ router.post('/chat', requireAuth, async (req: Request, res: Response) => {
     // `reply` is the frontend contract; `text` is retained for older clients.
     res.json({ reply, text: reply, suggestions, sources: citedSources(reply, workspace) });
   } catch (err) {
+    await returnAiUse(req.user!);
     logger.error({ err: (err as Error).message, provider: process.env.AI_PROVIDER ?? 'openai' }, 'AI chat error');
     captureServerError(err, res, { feature: 'ai', action: 'chat', provider: process.env.AI_PROVIDER ?? 'openai' });
     // 502: the upstream AI provider failed, not this server.
@@ -255,7 +271,8 @@ router.post('/chat/stream', requireAuth, async (req: Request, res: Response) => 
     const { reply, suggestions } = splitFollowUps(raw);
     send('done', { reply, suggestions, sources: citedSources(reply, workspace) });
   } catch (err) {
-    if (upstream.signal.aborted) { res.end(); return; }
+    if (upstream.signal.aborted) { res.end(); return; } // stopped by the person: it still used the AI
+    await returnAiUse(req.user!);
     logger.error({ err: (err as Error).message, provider: process.env.AI_PROVIDER ?? 'openai' }, 'AI chat stream error');
     captureServerError(err, res, { feature: 'ai', action: 'chat_stream', provider: process.env.AI_PROVIDER ?? 'openai' });
     send('error', { error: 'The AI guide could not answer right now. Please try again shortly.', code: 'AI_PROVIDER_ERROR' });

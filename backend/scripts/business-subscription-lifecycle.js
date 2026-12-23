@@ -40,13 +40,13 @@ function buildNoticeHtml(businessName, day, subscriptionUrl) {
 
 function buildDraftNoticeHtml(draft, hours, draftUrl) {
   const title = escapeHtml(draft.title || 'your business website');
-  const tier = getRequiredBusinessTier(draft.sections); // 'normal' = small enough for Free
+  const tier = getRequiredBusinessTier(draft.sections, draft.kept_sections); // 'normal' = fits Free
   const planName = tier === 'pro' ? 'Pro' : tier === 'premium' ? 'Premium' : null;
   const prices = PLANS[tier === 'pro' ? 'pro_monthly' : 'premium_monthly'].prices;
   const planText = planName
     ? `The sections in this draft require the <strong>${planName} plan (${prices.ETB.toLocaleString()} ETB or USD $${prices.USD} per month)</strong> to publish.`
     : tier
-      ? 'This website is small enough to publish on the <strong>Free</strong> level: open it and publish.'
+      ? 'This website can be published on the <strong>Free</strong> level: open it and publish.'
       : 'Review the sections in your draft to see which plan is required to publish it.';
   const timingText = hours === 72
     ? 'This is your final reminder. The unpaid draft is now due to be deleted.'
@@ -93,7 +93,7 @@ async function sendDraftNotice(draft, hours, sendEmail) {
 
 async function processDraftNotices(now, sendEmail) {
   const { rows } = await pool.query(
-    `SELECT s.id, s.title, s.sections, s.expires_at, u.email
+    `SELECT s.id, s.title, s.sections, s.kept_sections, s.expires_at, u.email
        FROM showrooms s
        JOIN users u ON u.id=s.owner_id
       WHERE s.status='draft' AND s.expires_at IS NOT NULL
@@ -144,8 +144,8 @@ function formatDay(date) {
   return new Date(date).toDateString();
 }
 
-/** Shown only to websites too big for Free; the small ones have already moved there. */
-const FREE_HINT = 'Or make it small enough for Free: one website, 5 basic sections and 50 products, then publish it again.';
+/** Shown only to websites that do not fit Free; the others have already moved there. */
+const FREE_HINT = 'Or make it fit Free: one website, basic sections only, up to 50 products and services. Then publish it again.';
 
 /** The in-app text for each expiry notice; it reaches owners even when email fails. */
 function expiryInAppNotice(row, day) {
@@ -406,10 +406,10 @@ async function runBusinessSubscriptionLifecycle(now = new Date(), options = {}) 
         movedToFree++;
         await sendInAppNotice(row, 'moved_to_free', moved === 'offline' ? {
           title: 'Your plan has ended',
-          body: `${row.business_name || 'Your business'} has no published website, so it is now on the Free level and offline. Everything is saved. Publish a small website for free, or choose a plan.`,
+          body: `${row.business_name || 'Your business'} has no published website, so it is now on the Free level and offline. Everything is saved. Publish a website with basic sections for free, or choose a plan.`,
         } : {
           title: 'Your website is now on Free',
-          body: `The plan of ${row.business_name || 'your business'} has ended. Your website stays online on the Free level: 5 basic sections and 50 products.`,
+          body: `The plan of ${row.business_name || 'your business'} has ended. Your website stays online on the Free level: basic sections and up to 50 products and services.`,
         });
         continue;
       }

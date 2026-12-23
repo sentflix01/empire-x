@@ -5,9 +5,9 @@ import { render, screen, waitFor } from '@testing-library/react';
 
 const get = vi.hoisted(() => vi.fn());
 /** The server says whether the plan has the full analytics, and leaves the rest out when it has not. */
-const answer = vi.hoisted(() => ({ full: false }));
+const answer = vi.hoisted(() => ({ full: false, report: false }));
 const summary = vi.hoisted(() => () => ({
-  generated_at: new Date().toISOString(), full: answer.full, total_orders: 0, revenue: [], by_status: [], last_7_days: [],
+  generated_at: new Date().toISOString(), full: answer.full, report: answer.report, total_orders: 0, revenue: [], by_status: [], last_7_days: [],
   product_count: 0, product_views: 0, product_saves: 0, paid_product_orders: 0, products: [], by_business: [], recent_orders: [],
 }));
 vi.mock('@/lib/api/client', () => ({ default: { get } }));
@@ -23,6 +23,9 @@ vi.mock('@/lib/api/entities', () => ({
 
 import { fetchPlanLevel, levelMeets, levelOf } from '@/lib/planLevel';
 import TierGatedSection from '@/components/subscription/TierGatedSection';
+import CouponsManage from '@/views/CouponsManage';
+import FeedSpotlightPanel from '@/components/showroom/studio/FeedSpotlightPanel';
+import StaffManager from '@/components/appointments/StaffManager';
 import BusinessAnalytics from '@/views/BusinessAnalytics';
 
 const soon = new Date(Date.now() + 86_400_000).toISOString();
@@ -48,9 +51,10 @@ describe('plan level', () => {
   });
 
   it('names the plan that is really needed', async () => {
-    plan('freemium', null);
+    get.mockResolvedValue({ data: { tier: 'freemium', features: { bulk_import: false, live_location_tracking: false } } });
     const { rerender } = render(<TierGatedSection feature="bulk_import" businessId="b1">open</TierGatedSection>);
     await waitFor(() => expect(screen.getByText(/Requires the Premium plan/)).toBeTruthy());
+    expect(get).toHaveBeenCalledWith('/api/subscriptions/features', { params: { business_id: 'b1' } });
     rerender(<TierGatedSection feature="live_location_tracking" businessId="b1">open</TierGatedSection>);
     expect(screen.getByText(/Requires the Pro plan/)).toBeTruthy();
   });
@@ -65,11 +69,54 @@ describe('analytics', () => {
     expect(screen.queryByText(/Sales Performance/)).toBeNull();
   });
 
-  it('Premium sees the charts and the report', async () => {
+  it('Premium sees the charts; the download comes with Pro', async () => {
     answer.full = true;
+    render(<BusinessAnalytics />);
+    await waitFor(() => expect(screen.getByText(/Sales Performance/)).toBeTruthy());
+    expect(screen.queryByText(/Export CSV/)).toBeNull();
+    expect(screen.getByTestId('report-plan-note')).toBeTruthy();
+  });
+
+  it('Pro sees the charts and the report', async () => {
+    answer.full = true; answer.report = true;
     render(<BusinessAnalytics />);
     await waitFor(() => expect(screen.getByText(/Sales Performance/)).toBeTruthy());
     expect(screen.getByText(/Export CSV/)).toBeTruthy();
     expect(screen.queryByTestId('analytics-locked')).toBeNull();
+  });
+});
+
+/** What the server says about the paid tools; lists are empty. */
+const tools = (features: Record<string, boolean>) => get.mockImplementation(async (url: string) =>
+  ({ data: url === '/api/subscriptions/features' ? { tier: 'freemium', features } : [] }));
+
+describe('paid tools', () => {
+  it('coupons: a locked owner sees the plan, not the form', async () => {
+    tools({ coupons: false });
+    render(<CouponsManage />);
+    expect(await screen.findByTestId('coupons-plan-note')).toBeTruthy();
+    expect((screen.getByRole('button', { name: /New Coupon/i }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('nothing is locked when the plan cannot be loaded (the server still checks)', async () => {
+    get.mockImplementation(async (url: string) => { if (url === '/api/subscriptions/features') throw new Error('offline'); return { data: [] }; });
+    render(<CouponsManage />);
+    await waitFor(() => expect(get).toHaveBeenCalledWith('/api/subscriptions/features', { params: {} }));
+    expect(screen.queryByTestId('coupons-plan-note')).toBeNull();
+  });
+
+  it('staff: adding someone is replaced by the plan note', async () => {
+    tools({ staff_booking: false });
+    render(<StaffManager businessId="b1" services={[]} />);
+    expect(await screen.findByTestId('staff-plan-note')).toBeTruthy();
+    expect(screen.queryByLabelText('Name clients see')).toBeNull();
+  });
+
+  it('feed highlight: automatic stays open, choosing sections is locked', async () => {
+    tools({ spotlight_choice: false });
+    render(<FeedSpotlightPanel showroomId="" businessId="b1" activeSections={['hero', 'items', 'faq']} initialMode={null} initialSectionIds={[]} initialCarouselCount={3} themeColor="#2563eb" onClose={vi.fn()} onSaved={vi.fn()} />);
+    expect(await screen.findByTestId('spotlight-plan-note')).toBeTruthy();
+    const [auto, chosen] = screen.getAllByRole('radio') as HTMLInputElement[];
+    expect([auto.disabled, chosen.disabled]).toEqual([false, true]);
   });
 });

@@ -238,6 +238,8 @@ export interface SalesSummary {
   generated_at: string;
   /** False on Free: the charts, product list and daily figures are not sent. */
   full: boolean;
+  /** Whether the report can be downloaded (Pro). */
+  report: boolean;
   total_orders: number;
   /** Paid orders only, one entry per currency, the largest first. */
   revenue: CurrencyAmount[];

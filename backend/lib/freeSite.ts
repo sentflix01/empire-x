@@ -1,44 +1,57 @@
 /**
- * The Free level publishes one small website (owner decision 22 Dec 2026):
- * up to 5 basic sections, one website, 50 products, and one Free business per
+ * The Free level publishes one website of basic section types (owner decisions
+ * 22 and 23 Dec 2026), with 50 products and services, and one Free business per
  * account, so the level cannot be used to publish many sites without paying.
  */
+import type { Response } from 'express';
 import pool from '../db/pool';
 import { TIER_LIMITS, type Tier } from './subscriptionPlans';
 
 const { getRequiredBusinessTier } = require('./builderSectionRequirements') as {
-  getRequiredBusinessTier: (sections: unknown) => string | null;
+  getRequiredBusinessTier: (sections: unknown, kept?: string[] | null) => string | null;
 };
 
-export const FREE_MAX_PRODUCTS = TIER_LIMITS.freemium.maxProducts;
+export const FREE_MAX_ITEMS = TIER_LIMITS.freemium.maxItems;
 
 /** Why a website cannot be published on Free. */
 export type FreeSiteBlocker = 'sections' | 'websites' | 'products' | 'account' | 'card_subscription';
 
 export const FREE_SITE_BLOCKER_MESSAGES: Record<Exclude<FreeSiteBlocker, 'sections'>, string> = {
-  websites: 'The Free level includes one published website per business. Unpublish the other one, or choose Premium.',
-  products: `The Free level includes up to ${FREE_MAX_PRODUCTS} products. Remove some, or choose Premium.`,
+  websites: 'Every level includes one published website per business. Unpublish the other one first.',
+  products: `The Free level includes up to ${FREE_MAX_ITEMS} products and services. Remove some, or choose Premium.`,
   account: 'Your account already has a business on the Free level. Choose Premium for this one.',
   card_subscription: 'This business has a card subscription waiting for payment. Update your card or cancel it first.',
 };
 
-/** Fits the smallest level: up to 5 sections, none of them Premium or Pro. */
-export function isSmallSite(sections: unknown): boolean {
-  return getRequiredBusinessTier(sections) === 'normal';
+/** Only section types that Free includes, or that this website keeps from before (showrooms.kept_sections). */
+export function isSmallSite(sections: unknown, kept?: string[] | null): boolean {
+  return getRequiredBusinessTier(sections, kept) === 'normal';
+}
+
+/** The section types a website keeps at their earlier level. */
+export async function keptSections(showroomId?: string | null): Promise<string[] | null> {
+  if (!showroomId) return null;
+  const { rows } = await pool.query<{ kept_sections: string[] | null }>('SELECT kept_sections FROM showrooms WHERE id = $1', [showroomId]);
+  return rows[0]?.kept_sections ?? null;
 }
 
 /**
- * Products that count toward the limit; drafts count too, so publishing them
+ * Products and bookable services (appointments, rooms and rentals, tours,
+ * classes that have not started) count together toward one limit; drafts count too, so publishing them
  * later cannot pass it. A product saved without a business belongs to its
  * website's business, or to the seller's only business (lib/productBusiness.ts).
  */
-export async function productCount(businessId: string): Promise<number> {
+export async function itemCount(businessId: string): Promise<number> {
   const { rows } = await pool.query<{ n: number }>(
     `SELECT (SELECT COUNT(*) FROM products WHERE business_id = $1)::int
           + (SELECT COUNT(*) FROM products p LEFT JOIN showrooms s ON s.id = p.showroom_id
               WHERE p.seller_id = b.owner_id AND p.business_id IS NULL
                 AND (s.business_id = b.id
-                  OR (s.business_id IS NULL AND NOT EXISTS (SELECT 1 FROM businesses o WHERE o.owner_id = b.owner_id AND o.id <> b.id))))::int AS n
+                  OR (s.business_id IS NULL AND NOT EXISTS (SELECT 1 FROM businesses o WHERE o.owner_id = b.owner_id AND o.id <> b.id))))::int
+          + (SELECT COUNT(*) FROM appointment_services WHERE business_id = $1)::int
+          + (SELECT COUNT(*) FROM room_types WHERE business_id = $1)::int
+          + (SELECT COUNT(*) FROM tours WHERE business_id = $1)::int
+          + (SELECT COUNT(*) FROM classes WHERE business_id = $1 AND starts_on >= CURRENT_DATE)::int AS n
        FROM businesses b WHERE b.id = $1`, [businessId]);
   return rows[0]?.n ?? 0;
 }
@@ -50,7 +63,7 @@ export async function unassignedProductsOf(showroomId: string): Promise<number> 
 }
 
 export async function freeSiteBlocker(businessId: string, ownerId: string, sections: unknown, showroomId?: string | null): Promise<FreeSiteBlocker | null> {
-  if (!isSmallSite(sections)) return 'sections';
+  if (!isSmallSite(sections, await keptSections(showroomId))) return 'sections';
   const { rows: [state] } = await pool.query<{ online: boolean; card: boolean; other_site: boolean; other_business: boolean }>(
     `SELECT
        EXISTS (SELECT 1 FROM showrooms s JOIN business_subscriptions bs ON bs.business_id = s.business_id
@@ -71,7 +84,7 @@ export async function freeSiteBlocker(businessId: string, ownerId: string, secti
   if (state?.card) return 'card_subscription';
   if (state?.other_site) return 'websites';
   if (state?.other_business) return 'account';
-  if (await productCount(businessId) > FREE_MAX_PRODUCTS) return 'products';
+  if (await itemCount(businessId) > FREE_MAX_ITEMS) return 'products';
   return null;
 }
 
@@ -91,11 +104,11 @@ export async function activateFreeSite(businessId: string): Promise<void> {
   );
 }
 
-/** Whether the business's website would stay online on Free: exactly one published site, small, within the product limit. */
+/** Whether the business's website would stay online on Free: exactly one published site, basic sections, within the item limit. */
 export async function fitsFree(businessId: string): Promise<boolean> {
-  const { rows } = await pool.query<{ sections: unknown }>(
-    `SELECT sections FROM showrooms WHERE business_id = $1 AND status = 'published' LIMIT 2`, [businessId]);
-  return rows.length === 1 && isSmallSite(rows[0].sections) && await productCount(businessId) <= FREE_MAX_PRODUCTS;
+  const { rows } = await pool.query<{ sections: unknown; kept_sections: string[] | null }>(
+    `SELECT sections, kept_sections FROM showrooms WHERE business_id = $1 AND status = 'published' LIMIT 2`, [businessId]);
+  return rows.length === 1 && isSmallSite(rows[0].sections, rows[0].kept_sections) && await itemCount(businessId) <= FREE_MAX_ITEMS;
 }
 
 /**
@@ -124,17 +137,31 @@ export async function moveLapsedToFree(businessId: string, now: Date, lastChance
 }
 
 /**
- * How many more products a business may add on its level, or null when there
- * is no limit: Pro, or a business that is not online yet (its products are
+ * How many more products and services a business may add on its level, or null when there
+ * is no limit: Pro, or a business that is not online yet (they are
  * counted when it publishes).
  */
-export async function productAllowance(businessId: string): Promise<{ tier: Tier; limit: number; room: number } | null> {
+export async function itemAllowance(businessId: string): Promise<{ tier: Tier; limit: number; room: number } | null> {
   const { rows: [sub] } = await pool.query<{ tier: Tier }>(
     `SELECT tier FROM business_subscriptions
       WHERE business_id = $1 AND CASE WHEN tier = 'freemium'
               THEN free_site_since IS NOT NULL AND EXISTS (SELECT 1 FROM showrooms s WHERE s.business_id = $1 AND s.status = 'published')
               ELSE current_period_end > NOW() END`, [businessId]);
-  const limit = sub ? TIER_LIMITS[sub.tier]?.maxProducts : undefined;
+  const limit = sub ? TIER_LIMITS[sub.tier]?.maxItems : undefined;
   if (!sub || limit === undefined || limit === Infinity) return null;
-  return { tier: sub.tier, limit, room: Math.max(0, limit - await productCount(businessId)) };
+  return { tier: sub.tier, limit, room: Math.max(0, limit - await itemCount(businessId)) };
+}
+
+const LEVEL_NAMES: Record<Tier, string> = { freemium: 'Free level', normal: 'Normal plan', premium: 'Premium plan', pro: 'Pro plan' };
+
+/** Answers 403 and returns true when `adding` more products or services do not fit the level. */
+export async function refuseOverItemLimit(res: Response, businessId: string | null, adding: number): Promise<boolean> {
+  const allowance = businessId ? await itemAllowance(businessId) : null;
+  if (!allowance || adding <= allowance.room) return false;
+  const requiredTier = allowance.tier === 'premium' ? 'pro' : 'premium';
+  res.status(403).json({
+    error: 'product_limit', limit: allowance.limit, requiredTier, businessId,
+    message: `The ${LEVEL_NAMES[allowance.tier]} includes up to ${allowance.limit.toLocaleString('en-US')} products and services. Remove some, or choose ${requiredTier === 'pro' ? 'Pro' : 'Premium'} to add more.`,
+  });
+  return true;
 }

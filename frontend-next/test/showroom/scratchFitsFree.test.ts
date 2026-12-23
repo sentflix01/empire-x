@@ -16,4 +16,8 @@ describe('start from scratch', () => {
     expect(new Set(keys).size).toBe(keys.length);
     expect(getSectionPlanRequirement(keys).tier).toBe('freemium');
   });
+
+  it.each(Object.entries(CATEGORY_DEFAULT_SECTIONS))('suggested sections of %s never need Pro', (_category, keys) => {
+    expect(getSectionPlanRequirement(keys).tier).not.toBe('pro');
+  });
 });

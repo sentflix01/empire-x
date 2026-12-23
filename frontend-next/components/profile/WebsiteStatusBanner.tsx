@@ -6,7 +6,7 @@ import { AlertTriangle, EyeOff, Globe } from 'lucide-react';
 import client from '@/lib/api/client';
 import { entities } from '@/lib/api/entities';
 import { parseShowroomSections } from '@/lib/showroomSectionsCodec';
-import { getSectionPlanRequirement } from '@/lib/sectionPlanRequirement';
+import { getSectionPlanRequirement, keptSectionsOf } from '@/lib/sectionPlanRequirement';
 import { getBuilderCategoryQuery } from '@/lib/showroomCategoryMapping';
 
 interface Site { id: string; title?: string; status?: string; business_id?: string | null; sections?: unknown; expires_at?: string | null; updated_at?: string }
@@ -21,7 +21,7 @@ export type WebsiteStatus =
 /**
  * Why the owner's business is or isn't visible to customers and in feeds.
  * A website shows in feeds only when it is published and the business has a
- * paid (or free trial) period running, or is on Free with its one small site.
+ * paid (or free trial) period running, or is on Free with its one website.
  */
 export function websiteStatus(sites: Site[], businessId: string, sub: Subscription | null, now = Date.now()): WebsiteStatus {
   const mine = sites.filter((s) => String(s.business_id ?? '') === businessId);
@@ -33,7 +33,7 @@ export function websiteStatus(sites: Site[], businessId: string, sub: Subscripti
   if (published) return paid || onFree ? { kind: 'live' } : { kind: 'hidden', site: published, endedOn: sub?.current_period_end ?? null };
   const draft = mine.filter((s) => s.status === 'draft' && (!s.expires_at || new Date(s.expires_at).getTime() > now)).sort(byRecent)[0];
   if (draft) {
-    const need = getSectionPlanRequirement(parseShowroomSections(draft.sections).keys);
+    const need = getSectionPlanRequirement(parseShowroomSections(draft.sections).keys, keptSectionsOf(draft));
     return { kind: 'draft', site: draft, paid, requiredTier: need.tier, requiredLabel: need.label, requiredPrice: need.price };
   }
   return { kind: 'no_site' };

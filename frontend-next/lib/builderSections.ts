@@ -48,6 +48,7 @@ export interface SectionType {
   key: string;
   label: string;
   icon: string; // lucide icon name
+  /** The level that includes this type. Keep in step with backend/lib/builderSectionRequirements.js (a test compares them). */
   tier: "freemium" | "premium" | "pro";
   /** One plain sentence: what this section does on the website. */
   purpose?: string;
@@ -349,8 +350,9 @@ export const SECTION_TYPES: SectionType[] = [
   },
   {
     // Reference-sites review (Dec 2026): shops, pharmacies, fuel stations and clinics list every branch.
-    key: "branches", label: "Our branches", icon: "MapPinned", tier: "freemium",
+    key: "branches", label: "Our branches", icon: "MapPinned", tier: "premium",
     purpose: "Each branch with its address, hours and phone. Visitors tap Call or Directions for the one near them.",
+    tierLabel: "Premium feature",
     fields: [
       { ...TITLE("Our branches"), key: "branchesTitle" },
       {
@@ -417,8 +419,9 @@ export const SECTION_TYPES: SectionType[] = [
   },
   {
     // Food & Beverage audit F-006: a request with the event date and guests, priced by the owner.
-    key: "catering", label: "Catering request", icon: "ChefHat", tier: "freemium",
+    key: "catering", label: "Catering request", icon: "ChefHat", tier: "premium",
     purpose: "A form for events: the date, the number of guests and what they want. You get a request and send the price.",
+    tierLabel: "Premium feature",
     fields: [
       { ...TITLE("Ask for a quote"), key: "cateringTitle" },
       { key: "cateringDesc", label: "A few words", type: "textarea", placeholder: "Weddings, meetings and holidays. Tell us the date and number of guests." },
@@ -437,9 +440,9 @@ export const SECTION_TYPES: SectionType[] = [
     ],
   },
   {
-    key: "rooms", label: "Rooms & booking", icon: "BedDouble", tier: "premium",
+    key: "rooms", label: "Rooms & booking", icon: "BedDouble", tier: "pro",
     purpose: "Your rooms with prices; guests pick dates and you get a booking request. Booked nights close by themselves.",
-    tierLabel: "Premium feature",
+    tierLabel: "Pro feature",
     tierFeatures: ["Availability calendar", "No double-booking", "Close nights yourself"],
     fields: [
       { ...TITLE("Our rooms"), key: "roomsTitle", hint: "Add rooms, prices and closed nights on the Rooms page (Business → Rooms)." },
@@ -452,9 +455,9 @@ export const SECTION_TYPES: SectionType[] = [
   },
   {
     // Hospitality & Tourism audit F-002: tours with departure dates and seats.
-    key: "tours", label: "Tours & departures", icon: "Map", tier: "premium",
+    key: "tours", label: "Tours & departures", icon: "Map", tier: "pro",
     purpose: "Your tours with days, a price per person and departure dates; travellers book seats and you confirm.",
-    tierLabel: "Premium feature",
+    tierLabel: "Pro feature",
     tierFeatures: ["Departure dates with seats", "Price per person", "No overbooking"],
     fields: [
       { ...TITLE("Our tours"), key: "toursTitle", hint: "Add tours and departure dates on the Tours page (Business → Tours)." },
@@ -464,9 +467,9 @@ export const SECTION_TYPES: SectionType[] = [
   },
   {
     // Hospitality & Tourism audit F-005: vehicles rented by the day (the rooms calendar).
-    key: "rentals", label: "Rentals by day", icon: "Car", tier: "premium",
+    key: "rentals", label: "Rentals by day", icon: "Car", tier: "pro",
     purpose: "Your cars with a price per day; visitors choose pick-up and return dates and you get a request. Booked days close by themselves.",
-    tierLabel: "Premium feature",
+    tierLabel: "Pro feature",
     tierFeatures: ["Pick-up and return dates", "Price per day", "No double-booking"],
     fields: [
       { ...TITLE("Our cars"), key: "rentalsTitle", hint: "Add vehicles, prices and closed days on the Rooms page (Business → Rooms, Vehicles)." },
@@ -476,8 +479,9 @@ export const SECTION_TYPES: SectionType[] = [
   },
   {
     // Hospitality & Tourism audit F-004: a venue or event request with the date, guests and kind of event.
-    key: "event_request", label: "Check a date", icon: "CalendarHeart", tier: "freemium",
+    key: "event_request", label: "Check a date", icon: "CalendarHeart", tier: "premium",
     purpose: "Visitors ask about a date: the kind of event, the date and the number of guests. You get a request and send the price.",
+    tierLabel: "Premium feature",
     fields: [
       { ...TITLE("Check a date"), key: "eventTitle" },
       { key: "eventDesc", label: "A few words", type: "textarea", placeholder: "Tell us the date, the kind of event and how many guests." },
@@ -485,8 +489,9 @@ export const SECTION_TYPES: SectionType[] = [
   },
   {
     // Transport & Logistics audit F-005: cars for sale, with an enquiry or a viewing request (never a shop order).
-    key: "vehicles_for_sale", label: "Vehicles for sale", icon: "Car", tier: "freemium",
+    key: "vehicles_for_sale", label: "Vehicles for sale", icon: "Car", tier: "premium",
     purpose: "Cars you sell, with the year, mileage, fuel, gearbox and duty. Visitors ask about a car or book a viewing; nothing is paid on the website.",
+    tierLabel: "Premium feature",
     fields: [
       { ...TITLE("Cars for sale"), key: "vehiclesTitle" },
       { key: "vehiclesDesc", label: "A few words (optional)", type: "textarea", placeholder: "All cars inspected. Test drives on request." },
@@ -508,8 +513,9 @@ export const SECTION_TYPES: SectionType[] = [
   },
   {
     // Agriculture & Farming audit F-008: animals for sale, with a question or a viewing (never a shop order).
-    key: "animals", label: "Animals for sale", icon: "PawPrint", tier: "freemium",
+    key: "animals", label: "Animals for sale", icon: "PawPrint", tier: "premium",
     purpose: "Cattle, sheep, goats or other animals you sell, with the breed, age, sex, weight and vaccinations. Visitors ask about an animal or book a viewing; nothing is paid on the website.",
+    tierLabel: "Premium feature",
     fields: [
       { ...TITLE("Animals for sale"), key: "animalsTitle" },
       { key: "animalsDesc", label: "A few words (optional)", type: "textarea", placeholder: "All animals vaccinated. Viewing at the farm on weekdays." },
@@ -531,8 +537,9 @@ export const SECTION_TYPES: SectionType[] = [
   },
   {
     // Construction & Trade audit F-005: flats, houses and plots, with an enquiry or a site visit (never a shop order).
-    key: "properties", label: "Properties", icon: "Building2", tier: "freemium",
+    key: "properties", label: "Properties", icon: "Building2", tier: "premium",
     purpose: "Flats, houses or plots you sell, with the size, bedrooms, ready date, payment plan and title status. Visitors ask a question or book a site visit; nothing is paid on the website.",
+    tierLabel: "Premium feature",
     fields: [
       { ...TITLE("Homes for sale"), key: "unitsTitle" },
       { key: "unitsDesc", label: "A few words (optional)", type: "textarea", placeholder: "Apartments in Ayat, ready in 2027. Show flat open on Saturdays." },
@@ -556,8 +563,9 @@ export const SECTION_TYPES: SectionType[] = [
   },
   {
     // Transport & Logistics audit F-003: visitors type the tracking number the business gave them.
-    key: "parcel_tracking", label: "Track a delivery", icon: "PackageSearch", tier: "freemium",
+    key: "parcel_tracking", label: "Track a delivery", icon: "PackageSearch", tier: "pro",
     purpose: "A box where customers type their tracking number and see whether their delivery is booked, picked up, on the way or delivered.",
+    tierLabel: "Pro feature",
     fields: [
       { ...TITLE("Track your delivery"), key: "trackTitle", hint: "Create tracking numbers and update each delivery on the Deliveries page (Business → Deliveries)." },
       { key: "trackDesc", label: "A few words (optional)", type: "textarea", placeholder: "Enter the 10-letter number on your receipt." },
@@ -575,9 +583,9 @@ export const SECTION_TYPES: SectionType[] = [
   },
   {
     // Education audit F-002/F-003: classes with a start date, a class size and a waiting list.
-    key: "classes", label: "Classes & courses", icon: "GraduationCap", tier: "premium",
+    key: "classes", label: "Classes & courses", icon: "GraduationCap", tier: "pro",
     purpose: "Your classes with a start date, days and times, a price and a class size; learners enrol and you confirm. Full classes get a waiting list.",
-    tierLabel: "Premium feature",
+    tierLabel: "Pro feature",
     tierFeatures: ["Places left on every class", "No overbooking", "Waiting list"],
     fields: [
       { ...TITLE("Classes & courses"), key: "classesTitle", hint: "Add classes, start dates and class sizes on the Classes page (Business → Classes)." },
@@ -586,8 +594,9 @@ export const SECTION_TYPES: SectionType[] = [
   },
   {
     // Education audit F-004: a parent applies for a place for a child.
-    key: "school_application", label: "Apply for a place", icon: "ClipboardList", tier: "freemium",
+    key: "school_application", label: "Apply for a place", icon: "ClipboardList", tier: "premium",
     purpose: "Parents apply for a place for their child: the program, when they would start, the child's first name and date of birth. You reply from Orders.",
+    tierLabel: "Premium feature",
     fields: [
       { ...TITLE("Apply for a place"), key: "applyTitle" },
       { key: "applyDesc", label: "A few words", type: "textarea", placeholder: "Applications for the new school year are open. We reply within a week." },
@@ -596,9 +605,9 @@ export const SECTION_TYPES: SectionType[] = [
     ],
   },
   {
-    key: "caseStudies", label: "Success stories", icon: "TrendingUp", tier: "pro",
+    key: "caseStudies", label: "Success stories", icon: "TrendingUp", tier: "premium",
     purpose: "Short stories of how you helped a customer, with the result.",
-    tierLabel: "Pro feature",
+    tierLabel: "Premium feature",
     tierFeatures: ["Detailed metrics", "Client quotes", "Visual storytelling"],
     fields: [
       { ...TITLE("Success Stories"), key: "caseTitle" },
@@ -613,9 +622,9 @@ export const SECTION_TYPES: SectionType[] = [
     ],
   },
   {
-    key: "partners", label: "Partners & clients", icon: "Handshake", tier: "pro",
+    key: "partners", label: "Partners & clients", icon: "Handshake", tier: "premium",
     purpose: "Logos of businesses you work with.",
-    tierLabel: "Pro feature",
+    tierLabel: "Premium feature",
     tierFeatures: ["Logo grid", "Partner categories", "Testimonials"],
     fields: [
       { ...TITLE("Our Partners"), key: "partnersTitle" },
@@ -630,9 +639,9 @@ export const SECTION_TYPES: SectionType[] = [
     ],
   },
   {
-    key: "awards", label: "Awards & certificates", icon: "Award", tier: "pro",
+    key: "awards", label: "Awards & certificates", icon: "Award", tier: "premium",
     purpose: "Prizes, licences and certificates that show you're trusted.",
-    tierLabel: "Pro feature",
+    tierLabel: "Premium feature",
     tierFeatures: ["Award showcase", "Year filtering", "Category tags"],
     fields: [
       { ...TITLE("Awards & Recognition"), key: "awardsTitle" },
@@ -646,9 +655,9 @@ export const SECTION_TYPES: SectionType[] = [
     ],
   },
   {
-    key: "industries", label: "Who we serve", icon: "Building2", tier: "pro",
+    key: "industries", label: "Who we serve", icon: "Building2", tier: "premium",
     purpose: "The kinds of customers you work with.",
-    tierLabel: "Pro feature",
+    tierLabel: "Premium feature",
     tierFeatures: ["Industry filtering", "Case study links", "Expertise tags"],
     fields: [
       { ...TITLE("Industries We Serve"), key: "industriesTitle" },
@@ -750,8 +759,9 @@ export const SECTION_TYPES: SectionType[] = [
     ],
   },
   {
-    key: "offer", label: "Today's offer", icon: "Megaphone", tier: "freemium",
+    key: "offer", label: "Today's offer", icon: "Megaphone", tier: "premium",
     purpose: "A short special offer with an end date. It disappears by itself when it ends.",
+    tierLabel: "Premium feature",
     fields: [
       { key: "offerTitle", label: "The offer", type: "text", placeholder: "20% off all cakes this weekend" },
       { key: "offerDesc",  label: "A few words (optional)", type: "textarea", placeholder: "Order before Sunday 6 pm" },
@@ -806,9 +816,9 @@ export const SECTION_TYPES: SectionType[] = [
     key: "save_showroom",
     label: "Save button",
     icon: "Bookmark",
-    tier: "pro",
+    tier: "premium",
     purpose: "A button visitors tap to save your website and find it again in their Saved items.",
-    tierLabel: "Pro feature",
+    tierLabel: "Premium feature",
     tierFeatures: [
       "Let visitors bookmark your showroom",
       "Appears on their Bookmarks page",
@@ -823,8 +833,9 @@ export const SECTION_TYPES: SectionType[] = [
     key: "feed_ticker",
     label: "Feed announcement bar",
     icon: "Megaphone",
-    tier: "freemium",
+    tier: "premium",
     purpose: "A scrolling announcement bar shown at the bottom of your business card in the feed. Use it for promotions, news, contact info, or any message you want people to see.",
+    tierLabel: "Premium feature",
     fields: [
       {
         key: "tickerText",
@@ -859,23 +870,23 @@ export const CATEGORY_DEFAULT_SECTIONS: Record<string, string[]> = {
   "Health & Medical":       ["hero", "services", "certifications", "team", "contact"],
   "Food & Beverage":        ["hero", "menu", "gallery", "delivery", "offer", "contact", "social"],
   // Construction & Trade audit F-013: quotes, visits, properties and machines for hire.
-  "Construction & Trade":   ["hero", "services", "quote_request", "booking", "certifications", "portfolio", "properties", "rentals", "before_after", "faq", "contact"],
+  "Construction & Trade":   ["hero", "services", "quote_request", "booking", "certifications", "portfolio", "properties", "before_after", "faq", "contact"],
   // Transport & Logistics audit F-010: ride booking, quotes, tracking, cars for sale and rentals, licences. Each type's starter picks its own.
-  "Transport & Logistics":  ["hero", "services", "booking", "quote_request", "parcel_tracking", "vehicles_for_sale", "rentals", "certifications", "faq", "contact"],
+  "Transport & Logistics":  ["hero", "services", "booking", "quote_request", "vehicles_for_sale", "certifications", "faq", "contact"],
   // Education audit F-002 to F-004, F-009: classes with places, an application for a place, teachers and licences.
-  "Education":              ["hero", "classes", "services", "school_application", "event_schedule", "team", "booking", "certifications", "faq", "contact"],
+  "Education":              ["hero", "services", "school_application", "event_schedule", "team", "booking", "certifications", "faq", "contact"],
   // Professional Services audit F-002, F-006: a quote request, licences and the planners' "Check a date".
   "Professional Services":  ["hero", "services", "quote_request", "certifications", "pricing", "portfolio", "team", "event_request", "faq", "contact"],
   // Agriculture & Farming audit F-014: products by the unit, quotes, farm visits, animals and certificates.
   "Agriculture & Farming":  ["hero", "items", "services", "quote_request", "booking", "animals", "certifications", "gallery", "faq", "contact"],
-  "Hospitality & Tourism":  ["hero", "rooms", "tours", "rentals", "event_request", "gallery", "services", "faq", "contact"],
+  "Hospitality & Tourism":  ["hero", "services", "event_request", "gallery", "faq", "contact"],
   "Beauty & Personal Care": ["hero", "services", "gallery", "before_after", "pricing", "contact", "social"],
 };
 
 /**
- * "Start from scratch": a small page that publishes on Free as it is (at most
- * 5 sections, all basic). Owners add the rest from the section list. The
- * longer lists above are for templates and need Premium.
+ * "Start from scratch": a small page that publishes on Free as it is (basic
+ * sections only). Owners add the rest from the section list. The
+ * longer lists above are for templates and need Premium, never Pro.
  */
 export const SCRATCH_SECTIONS: Record<string, string[]> = {
   "Business & Commerce":    ["hero", "items", "gallery", "contact", "social"],
@@ -883,10 +894,10 @@ export const SCRATCH_SECTIONS: Record<string, string[]> = {
   "Food & Beverage":        ["hero", "menu", "gallery", "contact", "social"],
   "Construction & Trade":   ["hero", "services", "quote_request", "gallery", "contact"],
   "Transport & Logistics":  ["hero", "services", "quote_request", "gallery", "contact"],
-  "Education":              ["hero", "services", "school_application", "team", "contact"],
+  "Education":              ["hero", "services", "event_schedule", "team", "contact"],
   "Professional Services":  ["hero", "services", "quote_request", "team", "contact"],
   "Agriculture & Farming":  ["hero", "items", "quote_request", "gallery", "contact"],
-  "Hospitality & Tourism":  ["hero", "services", "event_request", "gallery", "contact"],
+  "Hospitality & Tourism":  ["hero", "services", "quote_request", "gallery", "contact"],
   "Beauty & Personal Care": ["hero", "services", "pricing", "gallery", "contact"],
 };
 

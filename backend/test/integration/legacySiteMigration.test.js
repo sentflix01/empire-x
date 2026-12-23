@@ -34,7 +34,7 @@ describe('migrate59', () => {
   it('creates one business per owner, links their sites and grants the tier the sections need', async () => {
     pool.query.mockResolvedValueOnce({ rows: [] }).mockResolvedValueOnce({ rows: [{ owner_id: 'owner-1' }] });
     const client = mockClient([
-      { id: 's2', title: 'Second Site', category: 'Beauty & Personal Care', sections: JSON.stringify([{ type: 'hero' }, { type: 'awards' }]) },
+      { id: 's2', title: 'Second Site', category: 'Beauty & Personal Care', sections: JSON.stringify([{ type: 'hero' }, { type: 'live_location_tracking' }]) },
       { id: 's1', title: 'Clothing', category: 'Business & Commerce', sections: JSON.stringify([{ type: 'hero' }]) },
     ]);
     pool.connect.mockResolvedValueOnce(client);

@@ -2,6 +2,7 @@ import pool from '../db/pool';
 import { BUILDER_SECTION_TIERS, businessTierMeetsRequirement, getBusinessSubscriptionAccess, getRequiredBusinessTier } from '../lib/businessSubscriptionPolicy';
 import { COMING_SOON_FEATURES, ENTERPRISE_PLAN, FEATURE_MIN_TIER, getPublicPlan, isBillingCurrency, isPlanKey, isTierSold, matchesPlanStripePrice, PLANS } from '../lib/subscriptionPlans';
 import { SECTION_TYPES } from '../../frontend-next/lib/builderSections';
+import { getSectionPlanRequirement } from '../../frontend-next/lib/sectionPlanRequirement';
 
 jest.mock('../db/pool', () => ({ __esModule: true, default: { query: jest.fn() } }));
 
@@ -98,25 +99,34 @@ describe('monthly business plans', () => {
 });
 
 describe('builder section subscription requirements', () => {
-  it('counts up to five base sections as the smallest size (publishes on Free)', () => {
-    expect(getRequiredBusinessTier([
-      { type: 'hero' }, { type: 'about' }, { type: 'items' }, { type: 'contact' }, { type: 'social' },
-    ])).toBe('normal');
+  const needs = (...types: string[]) => getRequiredBusinessTier(types.map(type => ({ type })));
+
+  it('publishes any number of basic sections on Free', () => {
+    expect(needs('hero', 'about', 'items', 'contact', 'social')).toBe('normal');
+    expect(needs(...BUILDER_SECTION_TIERS.freemium)).toBe('normal');
   });
 
-  it('requires Premium for a Premium section or more than five sections', () => {
-    expect(getRequiredBusinessTier([{ type: 'hero' }, { type: 'portfolio' }])).toBe('premium');
-    expect(getRequiredBusinessTier(SECTION_TYPES.slice(0, 6).map(section => ({ type: section.key })))).toBe('premium');
+  it('the highest section type decides the level', () => {
+    expect(needs('hero', 'portfolio')).toBe('premium');
+    expect(needs('hero', 'offer')).toBe('premium');
+    expect(needs(...BUILDER_SECTION_TIERS.freemium, ...BUILDER_SECTION_TIERS.premium)).toBe('premium');
+    for (const type of BUILDER_SECTION_TIERS.pro) expect(needs('hero', type)).toBe('pro');
   });
 
-  it('publishes the local-business pieces (pay, hours, menu, offer) at the smallest size', () => {
-    expect(getRequiredBusinessTier([{ type: 'hero' }, { type: 'payment_info' }, { type: 'hours' }, { type: 'menu' }, { type: 'offer' }])).toBe('normal');
+  it('a website keeps the earlier level of a type it already had, and only that type', () => {
+    const page = [{ type: 'hero' }, { type: 'offer' }];
+    expect(getRequiredBusinessTier(page, ['offer'])).toBe('normal');
+    expect(getRequiredBusinessTier([...page, { type: 'catering' }], ['offer'])).toBe('premium');
+    expect(getRequiredBusinessTier([{ type: 'rooms' }], ['rooms'])).toBe('premium');
+    // A type that did not move cannot be "kept".
+    expect(getRequiredBusinessTier([{ type: 'live_location_tracking' }], ['live_location_tracking'])).toBe('pro');
   });
 
-  it('requires Pro if any Pro section is selected or section count exceeds Premium limits', () => {
-    expect(getRequiredBusinessTier([{ type: 'hero' }, { type: 'caseStudies' }])).toBe('pro');
-    expect(getRequiredBusinessTier(SECTION_TYPES.slice(0, 26).map(section => ({ type: section.key })))).toBe('pro');
-    expect(getRequiredBusinessTier([{ type: 'portfolio' }, { type: 'awards' }])).toBe('pro');
+  it('Studio names the same level as the server for every type, also when it is kept', () => {
+    const name = { normal: 'freemium', premium: 'premium', pro: 'pro' } as Record<string, string>;
+    for (const { key } of SECTION_TYPES) for (const kept of [[], [key]]) {
+      expect([key, getSectionPlanRequirement([key], kept).tier]).toEqual([key, name[getRequiredBusinessTier([{ type: key }], kept)!]]);
+    }
   });
 
   it('accepts the builder JSON payload and rejects malformed section data', () => {

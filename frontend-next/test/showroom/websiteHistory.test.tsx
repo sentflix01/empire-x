@@ -243,10 +243,15 @@ describe('reading a version', () => {
   it('never puts the template\'s sections in a version that has none', () => {
     expect(readVersion({ ...V2, sections: '[]' }, defaults).activeSections).toEqual([]);
   });
-  it('says which plan is missing, counts a lapsed plan as none, and Free covers a small website', () => {
+  it('says which plan is missing, counts a lapsed plan as none, and Free covers the basic sections', () => {
     const six = ['hero', 'about', 'gallery', 'faq', 'contact', 'hours'];
     expect(planShort(six, { tier: 'premium', current_period_end: NEXT_YEAR })).toBeNull();
-    expect(planShort(six, { tier: 'normal', current_period_end: NEXT_YEAR })).toBe('Premium');
+    // The type of a section decides, not how many there are.
+    expect(planShort(six, { tier: 'freemium', current_period_end: null })).toBeNull();
+    expect(planShort([...six, 'offer'], { tier: 'freemium', current_period_end: null })).toBe('Premium');
+    expect(planShort([...six, 'offer'], { tier: 'freemium', current_period_end: null }, undefined, ['offer'])).toBeNull();
+    expect(planShort([...six, 'rooms'], { tier: 'premium', current_period_end: NEXT_YEAR })).toBe('Pro');
+    expect(planShort([...six, 'rooms'], { tier: 'premium', current_period_end: NEXT_YEAR }, undefined, ['rooms'])).toBeNull();
     expect(planShort(['hero'], { tier: 'pro', current_period_end: '2026-01-01T00:00:00Z' })).toBeNull();
     expect(planShort(['hero', 'live_location_tracking'], { tier: 'pro', current_period_end: '2026-01-01T00:00:00Z' })).toBe('Pro');
     expect(planShort(['hero'], { tier: 'freemium', current_period_end: null })).toBeNull();
