@@ -206,6 +206,9 @@ messages sent, seller data, partnerships and wallet ledger.
 keeps financial records (see `docs/decisions/account-deletion-decisions.md`).
 Errors: 422 without the confirmation or with a wrong password, 403 demo account,
 409 `WALLET_BALANCE` / `OPEN_ORDERS` / last admin.
+The person's files are deleted after the change is saved: only files they
+uploaded (`uploaded_files`) and that no other person's content uses. A photo
+they only linked to is kept.
 
 ### DELETE /api/admin/users/:id
 Admin "delete user": anonymizes the account like `DELETE /api/auth/me`. Body
@@ -1659,6 +1662,8 @@ Upload a file (image). Requires auth.
 **Request:** `multipart/form-data` with `file` field
 **Response:** `{ "url": "https://<storage-host>/<bucket>/<key>.jpg" }` — the host depends on the active storage provider (Supabase Storage in production; R2 or `/uploads/...` locally). A file whose bytes do not match its type gets `415 { error, code: "MAGIC_BYTE_MISMATCH" }`
 **Limits:** `MAX_FILE_SIZE_MB` (default 10MB); images, videos, PDFs only
+**Uploader:** this route, `/multiple` and `POST /api/products/import-image` record who uploaded each file
+(`uploaded_files`). If that fails, the upload fails with `500` and the file is removed.
 
 ### POST /api/upload/multiple
 Upload several photos in one request (product galleries). Requires auth.

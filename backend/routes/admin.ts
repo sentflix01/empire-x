@@ -195,7 +195,7 @@ router.delete('/users/:id', async (req: Request, res: Response) => {
   await revokeAllSessions(userId).catch((err) => logger.error({ err: (err as Error).message }, 'admin: revoke-all failed'));
   forceDisconnectUser(userId);
   // Files go only after the database change committed (same as self-delete).
-  const files = await deleteStoredFiles(fileRefs);
+  const files = await deleteStoredFiles(fileRefs, { ownerId: userId });
   if (files.failed) logger.warn({ userId, ...files }, 'admin account deletion: some stored files could not be deleted');
   for (const email of new Set(guestEmails)) {
     void sendCustomEmail(email, 'Your Nodbusiness order was cancelled',
