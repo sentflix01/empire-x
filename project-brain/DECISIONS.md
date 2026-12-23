@@ -3973,7 +3973,7 @@ items in the open list until confirmed.
 
 - **Status:** Accepted (owner, 23 Dec 2026: "all subscriptions level build only one website", "classified by first) types of
   section", "don't mention the storage capacity and priority support", "Keep both, start levels"). The points under
-  "Chosen here" are **Proposed (owner to confirm)**.
+  "Chosen here": Accepted (owner, 23 Dec 2026: "Rules are OK").
 - **Decision owner:** Project owner
 - **Decision:** every level has one published website per business. The section types on it decide the level, not how many:
   20 basic ones on Free, 25 more on Premium, 6 more on Pro (live dates, seats and tracking cost the most to run). Products
@@ -4005,8 +4005,8 @@ items in the open list until confirmed.
 
 - **Status:** Accepted (owner, 23 Dec 2026: "remove AI requests per month count parts because its already part of the app",
   "in pro make Products and services together up to 20,000 and 'no-limit' only for enterprise level", and the Studio section
-  list stays grouped by place on the page with a small Premium or Pro label). The points under "Chosen here" are
-  **Proposed (owner to confirm)**.
+  list stays grouped by place on the page with a small Premium or Pro label). The points under "Chosen here":
+  Accepted (owner, 23 Dec 2026: "Rules are OK"), except the last one, which is **Proposed (owner to confirm)**.
 - **Decision owner:** Project owner
 - **Decision:** no plan names or counts AI requests. The hourly limits stay the same for everyone (30 texts, 50 chat
   messages), because one person could otherwise use up the shared Gemini free quota. Pro has 20,000 products and services
