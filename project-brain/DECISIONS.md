@@ -3657,9 +3657,15 @@ items in the open list until confirmed.
 
 ### 2026-12-22 — AI assistant provider: options for when Gemini's free tier is not enough
 
-- **Status:** Accepted (owner, 22 Dec 2026: chose "Claude Haiku on Console", option 1). This is a paid exception to
-  "Free first", chosen by the owner. The account, the credit, the spend limit and the key are the owner's to set up
-  (steps below); until then production keeps its current provider.
+- **Status:** Accepted: option 3, stay on Gemini free (owner, 23 Dec 2026: "Stay on Gemini free"). Earlier, on
+  22 Dec 2026, the owner chose "Claude Haiku on Console" (option 1), then changed to option 3 before any Console
+  account, credit or key was set up.
+- **Update 23 Dec 2026:** the owner asked whether the claude.ai "Usage credits" already bought ($25.33) could pay for
+  option 1. They cannot: those credits pay only for the owner's own use of Claude and Claude Code, while the app's
+  API key is billed from the Claude Console's own prepaid credit. The owner then chose to stay on Gemini free.
+  Nothing to set up now, and production keeps Gemini. Option 1 stays ready: to switch later, the owner follows the
+  option 1 steps below (Console credit, a workspace with a monthly limit, a key, the Render settings). The handover
+  code done on 22 Dec stays; with Gemini as the main provider it changes nothing.
 - **Decision owner:** Project owner
 - **Context:** The owner (22 Dec 2026): "Gemini free is not enough", and asked for the cheapest way. The owner's
   Claude Max plan and its claude.ai "Usage credits" pay only for the owner's own use of Claude and Claude Code; they
@@ -3685,7 +3691,7 @@ items in the open list until confirmed.
     (`FALLBACK_STATUSES` in `backend/lib/ai.ts`, two new cases in `aiProviderFallback.test.ts`). Each handover is
     still reported to Sentry, so an empty balance is noticed.
 - **Free first:** options 1 and 2 cost money, so per the owner's rule (2026-12-09) this needs the owner's explicit
-  choice, and the owner makes the account and the key; the key goes into Render's settings, never into Git or chat.
+  choice, and the owner makes the account and the key; the key goes into Render's settings, never into Git or chat (Not needed while on option 3.)
 - **How to reverse:** set `AI_PROVIDER=gemini` again (or remove the key).
 - **Sources:** Anthropic model pricing (Claude API reference, as cached 2026-12-10); Google AI for Developers,
   "Gemini API pricing" and "Rate limits" (ai.google.dev/gemini-api/docs/pricing, /rate-limits).
