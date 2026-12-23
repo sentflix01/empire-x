@@ -1,5 +1,7 @@
 # Seller Price Survey
 
+> Last reviewed: 2026-12-23
+
 > **Confidential: do not copy to the production clone.** Date: 2026-12-23. Goal: check with sellers that the prices
 > set on 2026-12-23 are right ([PRICING_RESEARCH.md](PRICING_RESEARCH.md)).
 > **The Amharic is a draft.** A native speaker must check it before the first interview.

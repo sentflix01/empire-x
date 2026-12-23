@@ -3,7 +3,7 @@
 > **Classification:** Confidential — Internal Use Only (Public when published)
 > **Version:** 1.0
 > **Effective Date:** October 2026
-> **Last Updated:** 2026-12-22 (§4.1–4.2: Free publishes one small website; Normal no longer sold; external API data planned for Enterprise only). Earlier: 2026-12-09 (§8.3 enforcement and appeals — in-app and `/appeal` route, 180 days, NB-012 — §9.3 retention and §14 governing law aligned with the published in-app Terms and the code: audit NB-124, NB-025; §13.4 wallet line corrected. Earlier wording: `git show 0a49d138:docs/legal/TERMS_OF_SERVICE.md`.) Sections 2 and 4.1–4.2 were aligned on 2026-12-05. The in-app Terms (`frontend-next/views/ServiceAgreement.tsx`) are what users see. A lawyer should review this before the production clone launches.
+> **Last Updated:** 2026-12-23 (§4.1: section types decide the plan, item limits, AI on every plan); 2026-12-22 (§4.1–4.2: Free publishes one small website; Normal no longer sold; external API data planned for Enterprise only). Earlier: 2026-12-09 (§8.3 enforcement and appeals — in-app and `/appeal` route, 180 days, NB-012 — §9.3 retention and §14 governing law aligned with the published in-app Terms and the code: audit NB-124, NB-025; §13.4 wallet line corrected. Earlier wording: `git show 0a49d138:docs/legal/TERMS_OF_SERVICE.md`.) Sections 2 and 4.1–4.2 were aligned on 2026-12-05. The in-app Terms (`frontend-next/views/ServiceAgreement.tsx`) are what users see. A lawyer should review this before the production clone launches.
 
 ---
 

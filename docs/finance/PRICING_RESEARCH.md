@@ -1,5 +1,7 @@
 # Pricing Research: Free, Premium, Pro and Enterprise
 
+> Last reviewed: 2026-12-23
+
 > **Confidential: do not copy to the production clone** (same rule as the rest of `docs/finance/`).
 > **Date:** 2026-12-23. **Status:** the owner accepted the prices on 2026-12-23 and the app uses them. The
 > lower limits (section 5) are still a proposal. "Now" below means before that change (`project-brain/DECISIONS.md`).

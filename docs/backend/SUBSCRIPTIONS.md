@@ -1,6 +1,6 @@
 # Backend — Subscription Tiers API Reference
 
-> Last reviewed: 2026-12-09
+> Last reviewed: 2026-12-23
 > Owner: backend lead (the founder until one is hired)
 
 > Covers the subscription lifecycle, tier enforcement, and all related endpoints.
