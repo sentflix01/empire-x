@@ -16,7 +16,7 @@ import type { Request, Response } from 'express';
 import logger from '../lib/logger';
 import pool from '../db/pool';
 import { optionalAuth } from '../middleware/auth';
-import { notPrivateBusinessSql, productNotPrivateSql } from '../lib/siteVisibility';
+import { notPrivateBusinessSql, ownerActiveSql, productNotPrivateSql } from '../lib/siteVisibility';
 import { addressPublicSql, clampRadiusKm, haversineSql, roundedDistanceKm, snapPoint, snappedCoordinateSql } from '../lib/locationPrivacy';
 
 const router = Router();
@@ -162,6 +162,7 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
          FROM businesses b
          WHERE (b.business_name ILIKE $1 OR b.business_category ILIKE $1 OR b.business_main_category ILIKE $1 OR b.business_type ILIKE $1 OR b.business_description ILIKE $1)
            AND EXISTS (SELECT 1 FROM business_subscriptions paid_sub WHERE paid_sub.business_id=b.id AND paid_sub.tier <> 'freemium' AND paid_sub.current_period_end > NOW() - INTERVAL '24 hours')
+           AND ${ownerActiveSql('b.owner_id')}
            ${df} ${realBizFilter} ${guestBizFilter}
          ORDER BY ${ob} LIMIT $2`,
         [ilike,lim,...geo.params],
