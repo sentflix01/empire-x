@@ -2,6 +2,10 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Ambulance Service" / "Event standby" was "UmqF84xPUX4", a badly blurred ambulance: now a parked ambulance with its blue light (batch 96).
+  "Ambulance Service": {"Event standby": "id:pdo8pNoGKDM"},
+  # "Souvenir Shop" / "Handwoven scarf" was "OlaxpKIm4Ew", a whole shop front: now a row of colourful scarves (batch 96).
+  "Souvenir Shop": {"Handwoven scarf": "id:4elcA2EcuFo"},
   # "Notary Public" / "Certified copies" was "UGEQSGkyGj8", a wedding envelope: now a sealed envelope and a seal stamp (batch 95).
   "Notary Public": {"Certified copies": "id:j0VL_haSyhM"},
   # "Pharmacy & Drugstore" / "Digital thermometer" was "e8YFkjN2CzY", pills and a face mask: now a hand holding a digital thermometer (batch 94).
@@ -208,7 +212,8 @@ A = {
   # "Chiropractic" / "Follow-up session" was the same photo as Body Sculpting's hero: now a therapist guiding a grip exercise, hands only (batch 33).
   # "Chiropractic" / "First visit" was a photo credited to the brand account "Sincerely Media": now an empty treatment room with an adjusting table and a spine model (batch 59).
   # "Chiropractic" / "Follow-up session" was a photo credited to the studio account "Sincerely Media": now a practitioner adjusting a patient's shoulder on a treatment table (batch 67).
-  "Chiropractic": {"Follow-up session": "id:uLWW09LLG04", "First visit": "id:Cyw1t03KMGk"},
+  # "Chiropractic" / "Posture assessment" was "_Zd6COnH5E8", a wooden doll: now a model of the lower spine on a desk (batch 96).
+  "Chiropractic": {"Follow-up session": "id:uLWW09LLG04", "First visit": "id:Cyw1t03KMGk", "Posture assessment": "id:OijVdM3Zx4I"},
   # "Environmental" / "Waste plan" was the same photo as Waste Management's hero: now separate waste bins beside a building (batch 33).
   # "Environmental" / "Environmental impact assessment" was "P4TdO7ebTCA", bins cut off at the bottom of the picture: now a field worker checking a sample cage by the water (batch 86).
   # "Environmental" / "Waste plan" was "yNo7pGe6VNA", bins in an alley: now recycling, compost and landfill bins with picture labels (batch 89).
@@ -320,7 +325,8 @@ A = {
   "Fertility Clinic": {"Follow-up visit": "id:8WYkI3cEZm8", "First consultation": "id:FQQoUPVb_1c"},
   # "Fish Farm" / "Tilapia, whole" was "mMRi4rf92D4", live orange fish crowded together: now a fresh catch of whole tilapia (batch 92).
   "Fish Farm": {"Tilapia fillet": "id:nwSCt6ImBZQ", "Tilapia, whole": "id:WkFEqQcynb4"},
-  "Fish Market": {"Fish for gulash (1 kg)": "id:pLdx-3swj-g", "Nile perch fillet (1 kg)": "id:GIpcS2IXsdc"},
+  # "Fish Market" / "Nile perch fillet (1 kg)" was "GIpcS2IXsdc", blue-looking frozen fish: now fresh white fish fillets with lemons (batch 96).
+  "Fish Market": {"Fish for gulash (1 kg)": "id:pLdx-3swj-g", "Nile perch fillet (1 kg)": "id:-9y1SM5zaak"},
   # "Flower Export" / "Roses (50 cm stems)" was "8D30s5Cm8OI", one garden rose on a bush: now a stack of cut red roses (batch 87).
   "Flower Export": {"Bouquets for local buyers": "id:21XW-kI2GG8", "Roses (50 cm stems)": "id:U4k3cHqvab4"},
   # "Food Delivery" / "Lunch box" was the same photo as Nutrition Coaching's hero: now a steel lunch box with rice, chicken and fruit (batch 31).
@@ -372,7 +378,8 @@ A = {
   # "Oilseed Farming" / "Sesame for local buyers" was "HlDtashlk_k", dark and unclear: now sesame seeds in close-up (batch 86).
   "Oilseed Farming": {"Sesame for local buyers": "id:CLpOc3hwQfE"},
   # "Oncology Center" / "Follow-up visit" was the same photo as four other clinics' "Follow-up visit": now a patient's hand with an IV line (batch 37).
-  "Oncology Center": {"Follow-up visit": "id:UF-wfL1A2x8"},
+  # "Oncology Center" / "Second-opinion review" was "QsBfOwMoPNY", a heart trace: now a doctor looking at brain scans on a tablet (batch 96).
+  "Oncology Center": {"Follow-up visit": "id:UF-wfL1A2x8", "Second-opinion review": "id:8Ls2cnZwAaM"},
   # "Organic Certification" / "Farm inspection" was the same photo as Farm Software's hero: now a man checking a wheat field, seen from behind (batch 33).
   # "Organic Certification" / "Group certification for cooperatives" was a photo credited to the studio account "Sincerely Media": now a farmer picking tea leaves into a basket on a green plantation (batch 66).
   "Organic Certification": {"Group certification for cooperatives": "id:i_SDhngpBAk", "Farm inspection": "id:TP3bvMatFUc"},
@@ -410,7 +417,8 @@ A = {
   "Roofing Contractor": {"Gutters and downpipes": "id:uLFLi2fjhQk"},
   "Safari Lodge": {"Walking safari": "id:tekkcatH1V8"},
   # "Safety Training" / "First aid course" was the same photo as Public Health's "Health worker training": now hands tying a splint to a leg during first-aid practice (batch 43).
-  "Safety Training": {"Fire safety training": "id:3B-U7W0UpMc", "Workplace safety briefing": "id:PWOV__8cRpw", "First aid course": "id:d31Hi_TjBdg"},
+  # "Safety Training" / "Workplace safety briefing" was "PWOV__8cRpw", a fire extinguisher on a wall: now a row of yellow safety helmets (batch 96).
+  "Safety Training": {"Fire safety training": "id:3B-U7W0UpMc", "Workplace safety briefing": "id:LutB1xxyArA", "First aid course": "id:d31Hi_TjBdg"},
   # "School Supply" / "School uniforms" was "v14PeWOLhyc", a dark row of children's legs: now a school blazer with a tie and badge (batch 88).
   "School Supply": {"School uniforms": "id:QaYcPAO6SIc"},
   "Skin Care": {"Gift set": "id:H5yiRXDUkto"},
@@ -468,7 +476,8 @@ A = {
   "Veterinary Clinic": {"Farm visit": "id:IsbkL-_Rn7s"},
   "Veterinary Services": {"Emergency farm visit": "id:9uryP82JHqU", "Vaccination day": "id:Mvhx9L1xSUc"},
   # "Visa Service" / "Document check" was a photo shared with the Immigration hero and the Travel Agency item: now a passport resting on a notebook beside a pencil (batch 66).
-  "Visa Service": {"Visa extension help": "id:sW02MHv37yk", "e-Visa help": "id:OgT83CPGbQI", "Document check": "id:14BXuUAXXrw"},
+  # "Visa Service" / "Visa extension help" was "sW02MHv37yk", papers and glasses on a desk: now a passport held up in an airport (batch 96).
+  "Visa Service": {"Visa extension help": "id:n1fBcL74M5Y", "e-Visa help": "id:OgT83CPGbQI", "Document check": "id:14BXuUAXXrw"},
   # "Vocational Training" / "Electrical installation" was the same photo as Plumbing & Electrical's "Wiring and sockets": now an electrician fitting a wall box, seen from behind (batch 44).
   "Vocational Training": {"Electrical installation": "id:39Npb2siceI"},
   "Beauty Equipment": {"Facial steamer": "id:5RzO9Ne1Avo"},

@@ -168,6 +168,7 @@
 - Sample photos batch 93: six misleading or unclear item photos replaced.
 - Sample photos batch 94: eight misleading or unclear item photos replaced.
 - Sample photos batch 95: seven misleading or unclear item photos replaced.
+- Sample photos batch 96: seven weak item photos replaced after a full check of the item photos.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
