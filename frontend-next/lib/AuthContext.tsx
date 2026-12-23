@@ -24,6 +24,8 @@ export interface AuthUser {
   onboarding_mode?: 'demo' | 'real' | null;
   /** True while an old wallet balance can still be withdrawn (audit F-047). */
   has_wallet_balance?: boolean;
+  /** Owns a business: the menu says My business, otherwise Start a business. */
+  has_business?: boolean;
   /** Profile photo — included in /api/auth/me to avoid a separate API round-trip. */
   avatar_url?: string | null;
   /** Cover photo — included in /api/auth/me to avoid a separate API round-trip. */
@@ -48,6 +50,8 @@ interface AuthContextValue {
   completeLogin: () => Promise<AuthUser>;
   checkUserAuth: () => Promise<void>;
   refreshUser: () => Promise<void>;
+  /** After a business is created or deleted: updates only has_business. No loading state, so the open page stays as it is. */
+  refreshHasBusiness: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue>({} as AuthContextValue);
@@ -245,6 +249,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     await checkUserAuth();
   }, [checkUserAuth]);
 
+  const refreshHasBusiness = useCallback(async () => {
+    try {
+      const { data } = await client.get<AuthUser>('/api/auth/me');
+      setUser((u) => (u && u.id === data.id && u.has_business !== data.has_business ? { ...u, has_business: data.has_business } : u));
+    } catch { /* the menu keeps its old label until the next load */ }
+  }, []);
+
   return (
     <AuthContext.Provider value={{
       user,
@@ -259,6 +270,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       completeLogin,
       checkUserAuth,
       refreshUser,
+      refreshHasBusiness,
     }}>
       {children}
     </AuthContext.Provider>

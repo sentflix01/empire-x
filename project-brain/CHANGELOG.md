@@ -1,5 +1,12 @@
 # Project Brain Changelog
 
+## 2026-12-23 — My business: one place for owners
+
+- New owner page `/business`: what waits for the owner, whether customers can see the website, the last 7 days and every
+  tool. A menu entry ("Start a business" without one) and a card on the own profile lead to it; Analytics shows in
+  Settings for owners only. Flag `my_business` (DECISIONS 2026-12-23).
+- `GET /api/businesses/mine/overview`, `todo` and `business_id` on `GET /api/orders`, `has_business` on `/api/auth/me`.
+
 ## 2026-12-23 — Account deletion removes only the person's own files
 
 - Uploads record their uploader (`uploaded_files`, `migrate120.js`, `migrate131.js`). Deleting an account no longer

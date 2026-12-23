@@ -16,12 +16,12 @@ import { render, screen, within, waitFor, fireEvent } from '@testing-library/rea
 import React from 'react';
 import '@/lib/i18n';
 
-const flagState = vi.hoisted(() => ({ navV2: true }));
-vi.mock('@/lib/useFeatureFlag', () => ({ useFeatureFlag: (route: string) => (route === 'navigation-v2' ? flagState.navV2 : true) }));
+const flagState = vi.hoisted(() => ({ navV2: true, myBusiness: true, hasBusiness: true as boolean | undefined }));
+vi.mock('@/lib/useFeatureFlag', () => ({ useFeatureFlag: (route: string) => (route === 'navigation-v2' ? flagState.navV2 : route === 'my-business' ? flagState.myBusiness : true) }));
 vi.mock('next/navigation', () => ({ usePathname: () => '/feed', useRouter: () => ({ push: vi.fn(), prefetch: vi.fn(), replace: vi.fn() }) }));
 vi.mock('next-themes', () => ({ useTheme: () => ({ theme: 'light', setTheme: vi.fn() }) }));
 vi.mock('@/lib/AuthContext', () => ({
-  useAuth: () => ({ user: { id: 'u1', full_name: 'Abebe', email: 'a@example.test' }, isAuthenticated: true, authChecked: true, isLoadingAuth: false, logout: vi.fn() }),
+  useAuth: () => ({ user: { id: 'u1', full_name: 'Abebe', email: 'a@example.test', has_business: flagState.hasBusiness }, isAuthenticated: true, authChecked: true, isLoadingAuth: false, logout: vi.fn() }),
 }));
 vi.mock('@/lib/CartContext', () => ({ useCart: () => ({ cart: { count: 0 } }) }));
 vi.mock('@/lib/useMessagesBadge', () => ({ useMessagesBadge: () => ({ chats: 3 }) }));
@@ -42,7 +42,38 @@ import AppLayout from '@/components/layout/AppLayout';
 
 const names = (el: HTMLElement) => within(el).getAllByRole('link').map((a) => a.getAttribute('href'));
 
-beforeEach(() => { flagState.navV2 = true; });
+beforeEach(() => { Object.assign(flagState, { navV2: true, myBusiness: true, hasBusiness: true }); });
+
+describe('My business entry (DECISIONS 2026-12-23)', () => {
+  const sidebar = () => within(screen.getByRole('navigation', { name: 'Main navigation' }));
+  const openSettings = () => fireEvent.click(sidebar().getByRole('button', { name: 'Settings' }));
+
+  it('is My business for an owner, right after Messages, in the sidebar and the phone More menu', () => {
+    render(<AppLayout><p>page</p></AppLayout>);
+    const hrefs = names(screen.getByRole('navigation', { name: 'Main navigation' }));
+    expect(hrefs[hrefs.indexOf('/messages') + 1]).toBe('/business');
+    openSettings();
+    expect(sidebar().getByRole('link', { name: 'Analytics' })).toBeInTheDocument();
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Mobile navigation' })).getByRole('button', { name: /^More/ }));
+    expect(screen.getAllByRole('link', { name: 'My business' })).toHaveLength(2);
+  });
+
+  it('is Start a business without one, and Settings has no Analytics', () => {
+    flagState.hasBusiness = false;
+    render(<AppLayout><p>page</p></AppLayout>);
+    expect(sidebar().getByRole('link', { name: 'Start a business' })).toHaveAttribute('href', '/business');
+    openSettings();
+    expect(sidebar().queryByRole('link', { name: 'Analytics' })).toBeNull();
+  });
+
+  it('flag off: no entry, and Analytics for everyone as before', () => {
+    Object.assign(flagState, { myBusiness: false, hasBusiness: false });
+    render(<AppLayout><p>page</p></AppLayout>);
+    expect(names(screen.getByRole('navigation', { name: 'Main navigation' }))).not.toContain('/business');
+    openSettings();
+    expect(sidebar().getByRole('link', { name: 'Analytics' })).toBeInTheDocument();
+  });
+});
 
 describe('navigation_v2 on', () => {
   it('keeps Home, Profile and Messages at the top of the sidebar, the rest under Discover', async () => {

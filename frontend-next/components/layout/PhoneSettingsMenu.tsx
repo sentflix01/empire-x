@@ -23,6 +23,7 @@ const VALUE = 'rounded-full border border-border bg-secondary px-2 py-0.5 text-x
 export default function PhoneSettingsMenu({
   signedIn,
   isAdmin,
+  showAnalytics,
   active,
   mounted,
   language,
@@ -30,6 +31,8 @@ export default function PhoneSettingsMenu({
 }: {
   signedIn: boolean;
   isAdmin: boolean;
+  /** False for someone without a business (My business, DECISIONS 2026-12-23). */
+  showAnalytics: boolean;
   /** The current page is one of the menu's pages. */
   active: boolean;
   /** Client-rendered, so the theme is known. */
@@ -87,7 +90,7 @@ export default function PhoneSettingsMenu({
           <>
             <div className="mx-3 my-1 border-t border-border/40" />
             <Link href="/account" onClick={close} className={ROW}><Lock className="h-4 w-4 shrink-0" />{t('shell.accountSettings')}</Link>
-            <Link href="/analytics" onClick={close} className={ROW}><BarChart3 className="h-4 w-4 shrink-0" />{t('common.analytics')}</Link>
+            {showAnalytics && <Link href="/analytics" onClick={close} className={ROW}><BarChart3 className="h-4 w-4 shrink-0" />{t('common.analytics')}</Link>}
             {isAdmin && <Link href="/admin" onClick={close} className={ROW}><ShieldAlert className="h-4 w-4 shrink-0" />{t('common.adminPanel')}</Link>}
           </>
         )}

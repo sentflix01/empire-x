@@ -16,6 +16,8 @@
  */
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useTranslation } from 'react-i18next';
 import {
   Package, Search, Upload, Loader2, AlertTriangle, CheckCircle2,
   RefreshCw, TrendingDown, X,
@@ -54,12 +56,19 @@ function BusinessInventory() {
   const [showImport, setShowImport] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => { loadProducts(); }, []);
+  // My business opens one shop's products, or the ones it counted as out of stock.
+  const { t } = useTranslation();
+  const router = useRouter();
+  const query = useSearchParams();
+  const business = query.get('business');
+  const onlyOut = query.get('stock') === 'out';
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { loadProducts(); }, [business, onlyOut]);
 
   async function loadProducts() {
     setLoading(true);
     try {
-      const { data } = await client.get('/api/products/mine');
+      const { data } = await client.get('/api/products/mine', { params: { ...(business ? { business_id: business } : {}), ...(onlyOut ? { stock: 'out' } : {}) } });
       setProducts(data.products ?? data ?? []);
     } catch {
       toast.error('Failed to load products');
@@ -128,13 +137,13 @@ function BusinessInventory() {
 
   return (
     <div data-page-guide="inventory-header" className="max-w-4xl mx-auto space-y-5">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold">Inventory</h1>
           <p className="text-sm text-muted-foreground mt-0.5">Manage your product catalog</p>
         </div>
-        <div className="flex gap-2">
-          <Link href="/products/scan" className="inline-flex h-9 items-center rounded-full bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover">Scan products</Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/products/scan" className="inline-flex shrink-0 h-9 items-center rounded-full bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover">Scan products</Link>
           <Button variant="outline" size="sm" onClick={loadProducts} aria-label="Refresh products">
             <RefreshCw className="w-4 h-4" aria-hidden="true" />
           </Button>
@@ -146,6 +155,13 @@ function BusinessInventory() {
           </TierGatedSection>
         </div>
       </div>
+
+      {(business || onlyOut) && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-primary-subtle px-4 py-2 text-sm text-primary-subtle-foreground">
+          <span className="font-medium">{onlyOut ? t('myBusiness.showingOutOfStock') : t('myBusiness.showingOneBusiness')}</span>
+          <button type="button" onClick={() => router.replace('/business/inventory')} className="min-h-8 font-semibold underline underline-offset-2">{t('myBusiness.showAllProducts')}</button>
+        </div>
+      )}
 
       {/* Summary bar */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">

@@ -35,6 +35,7 @@ import { isUuid, uuidParams } from '../lib/uuidParams';
 import { readIdempotencyKey, isIdempotencyConflict, sameOrderRequest, KEY_REUSED_MESSAGE } from '../lib/idempotencyKey';
 import { verifyTransaction } from '../lib/chapaClient';
 import { salesSummary } from '../services/salesSummary';
+import { ORDER_BUSINESS_SQL, SELLER_TODOS, SELLER_TODO_SQL, isSellerTodo } from '../lib/sellerTodo';
 
 const router = Router();
 
@@ -74,7 +75,7 @@ function toChargeCents(etb: number, currency: string): number {
 // ── GET — keyset cursor pagination ────────────────────────────────────────────
 router.get('/', requireAuth, async (req: Request, res: Response) => {
   try {
-    const { buyer_id, seller_id, status, sort='-created_at', limit='20', cursor } = req.query as Record<string,string>;
+    const { buyer_id, seller_id, status, sort='-created_at', limit='20', cursor, todo, business_id } = req.query as Record<string,string>;
     const lim = Math.min(parseInt(limit)||20, 100);
     const cursorTs = cursor ? new Date(cursor) : new Date();
     if (isNaN(cursorTs.getTime())) { res.status(400).json({ error: 'Invalid cursor value' }); return; }
@@ -93,6 +94,13 @@ router.get('/', requireAuth, async (req: Request, res: Response) => {
       if (seller_id) { params.push(seller_id); conditions.push(`o.seller_id=$${params.length}`); }
     }
     if (status) { params.push(status); conditions.push(`o.status=$${params.length}`); }
+    // My business opens the orders it counted: the same definition, for one business.
+    if (todo !== undefined && !isSellerTodo(todo)) { apiError.validationError(res, `todo must be one of ${SELLER_TODOS.join(', ')}`); return; }
+    if (isSellerTodo(todo)) conditions.push(SELLER_TODO_SQL[todo]);
+    if (business_id !== undefined) {
+      if (!isUuid(business_id)) { apiError.validationError(res, 'business_id must be a business ID'); return; }
+      params.push(business_id); conditions.push(`${ORDER_BUSINESS_SQL}=$${params.length}`);
+    }
     const orderBy = sort==='created_at' ? 'o.created_at ASC' : 'o.created_at DESC';
     params.push(lim);
     // The product's photos for the order card (the product may since be deleted), who a booking is with, gift card or package, and the business's name for the buyer.

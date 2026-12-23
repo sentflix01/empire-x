@@ -418,12 +418,21 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
     profile:     { path: "/profile",     icon: User,          label: tr('nav.profile') },
     showrooms:   { path: "/showrooms",   icon: BrandLogo,     label: tr('nav.showrooms') },
   };
+  // One entry for the owner's page, last in the main group (DECISIONS 2026-12-23). An answer
+  // without has_business (an older API) says My business: the page itself knows better.
+  const myBusinessOn = useFeatureFlag('my-business') && hasSignedInUser;
+  const startsBusiness = user?.has_business === false;
+  const myBusinessItems: NavItem[] = myBusinessOn
+    ? [{ path: '/business', icon: Briefcase, label: startsBusiness ? tr('myBusiness.start') : tr('myBusiness.title') }]
+    : [];
+  // Analytics is about a business: with My business on, only owners see it in Settings.
+  const showAnalytics = !myBusinessOn || !startsBusiness;
   const mainNavItems = navV2
     ? [navItem.home, navItem.profile, navItem.messages]
     : [navItem.home, navItem.explore, navItem.friends, navItem.businesses, navItem.marketplace, navItem.messages, navItem.profile];
   const onlyGuestBrowsable = <T extends { path: string }>(items: T[]) =>
     hasSignedInUser ? items : items.filter(item => isGuestBrowsablePath(item.path));
-  const visibleMainNavItems = onlyGuestBrowsable(mainNavItems);
+  const visibleMainNavItems = [...onlyGuestBrowsable(mainNavItems), ...myBusinessItems];
 
   // Discover: Explore is gone with navigation_v2; Friends, Businesses and
   // Marketplace live here so every screen size can still reach them.
@@ -442,6 +451,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
 
   const isActive = (path: string) => {
     if (path === "/feed") return pathname === "/feed" || pathname === "/";
+    if (path === "/business") return pathname === "/business" || pathname.startsWith("/business/"); // not /businesses, the directory
     return pathname.startsWith(path);
   };
 
@@ -873,14 +883,14 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                   </Link>
 
                   {/* Analytics */}
-                  <Link
+                  {showAnalytics && <Link
                     href="/analytics"
                     onClick={() => setSettingsOpen(false)}
                     className="w-full flex items-center gap-2.5 px-3 py-2.5 hover:bg-secondary transition-colors text-sm text-muted-foreground"
                   >
                     <BarChart3 className="w-4 h-4 shrink-0" />
                     <span>{tr('common.analytics')}</span>
-                  </Link>
+                  </Link>}
 
                   {/* Admin Panel — admin only */}
                   {user?.role === 'admin' && (
@@ -1176,10 +1186,10 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                         </Link>
 
                         {/* Analytics */}
-                        <Link href="/analytics" onClick={() => setDrawerSettingsOpen(false)}
+                        {showAnalytics && <Link href="/analytics" onClick={() => setDrawerSettingsOpen(false)}
                           className="w-full flex items-center gap-2.5 px-3 py-2.5 hover:bg-secondary transition-colors text-sm text-muted-foreground">
                           <BarChart3 className="w-4 h-4 shrink-0" /><span>{tr('common.analytics')}</span>
-                        </Link>
+                        </Link>}
 
                         {/* Admin Panel — admin only */}
                         {user?.role === 'admin' && (
@@ -1271,6 +1281,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                   <PhoneSettingsMenu
                     signedIn={hasSignedInUser}
                     isAdmin={user?.role === 'admin'}
+                    showAnalytics={showAnalytics}
                     active={isActive('/account') || isActive('/analytics') || isActive('/admin')}
                     mounted={mounted}
                     language={languagePickerOn ? languageShort : (i18n.language === 'am' ? 'አማ' : 'EN')}

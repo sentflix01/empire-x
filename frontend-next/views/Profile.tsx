@@ -8,6 +8,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { auth } from "@/lib/api/auth";
 import { entities, type Business, type UserProfile } from "@/lib/api/entities";
 import { resolveMediaUrl } from "@/lib/media";
+import MyBusinessCard from "@/components/profile/MyBusinessCard";
 import SafeImage from "@/components/ui/SafeImage";
 
 import { motion, AnimatePresence } from "framer-motion";
@@ -130,7 +131,9 @@ function Profile() {
         }
       }
       setBusinesses(mergedBusinesses);
-      if (mergedBusinesses.length > 0) setSelectedBizId(mergedBusinesses[0].id);
+      // My business links to one business: /profile?view=business&business=<id>.
+      const linked = mergedBusinesses.find(b => b.id === searchParams.get('business'));
+      if (mergedBusinesses.length > 0) setSelectedBizId((linked ?? mergedBusinesses[0]).id);
     } catch (err) {
       const message = err instanceof Error ? err.message : String((err as { error?: unknown })?.error ?? '');
       if (message.includes("Authentication required") || message.includes("auth")) {
@@ -411,6 +414,7 @@ function Profile() {
           </div>
         </div>
 
+        {isOwner && user?.id && <MyBusinessCard userId={user.id} />}
         {/* Ticker preview strip — visible when ticker is on (owner sees live preview; visitors see the ticker) */}
         {tickerOn && profile.ticker_text && profile.ticker_type && profile.ticker_type !== 'none' && (
           <div className="mb-4 rounded-2xl overflow-hidden border border-border/50 shadow-sm">
