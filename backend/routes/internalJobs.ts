@@ -139,7 +139,9 @@ router.post('/jobs/:name', async (req: Request, res: Response) => {
   } catch (err) {
     if (leased) await releaseJobLease(name, holder, 'failed', Date.now() - started).catch(() => undefined);
     logger.error({ job: name, err: (err as Error).message }, 'Scheduled job failed');
-    res.status(500).json({ job: name, status: 'failed' });
+    // Only a job's own fixed code is shown: the message may hold secrets.
+    const { publicReason } = err as { publicReason?: string };
+    res.status(500).json({ job: name, status: 'failed', ...(publicReason ? { reason: publicReason } : {}) });
   }
 });
 

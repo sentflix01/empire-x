@@ -1,5 +1,5 @@
 # ── Stage 1: Dependencies + Build ────────────────────────────────────────────
-FROM node:22-alpine AS builder
+FROM node:22-alpine3.24 AS builder
 WORKDIR /app
 COPY package*.json tsconfig.json ./
 RUN npm ci
@@ -10,15 +10,17 @@ RUN test -f dist/lib/showroomDoctor.js || (echo "ERROR: dist/lib/showroomDoctor.
 RUN test -f dist/lib/telemetry.js      || (echo "ERROR: dist/lib/telemetry.js missing after build" && exit 1)
 
 # ── Stage 2: Production image ─────────────────────────────────────────────────
-FROM node:22-alpine AS runner
+FROM node:22-alpine3.24 AS runner
 WORKDIR /app
 
 # Security: run as non-root
 RUN addgroup --system --gid 1001 nodejs \
  && adduser  --system --uid 1001 expressjs
 
-# Install PostgreSQL client for pg_dump (backup script)
-RUN apk add --no-cache postgresql-client
+# pg_dump for the backup script. Pinned to the database's major version (17), which
+# restore-drill.yml also uses: plain `postgresql-client` follows the newest release.
+# Alpine 3.25 has no version 17, hence the Alpine version in the base image.
+RUN apk add --no-cache postgresql17-client
 
 # Copy compiled JS from build stage
 # Plain JS helpers in db/ first, then the compiled output on top, so a compiled

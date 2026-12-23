@@ -1,6 +1,6 @@
 # Nodbusiness — Environment Variables Reference
 
-> **Last updated:** 2026-12-22 (`ALLOW_OLDER_DEPLOY`); 2026-12-18 (`API_PROXY_SECRET` required in production; not yet set in Vercel); 2026-12-11
+> **Last updated:** 2026-12-23 (`BACKUP_FORCE_IPV4` removed); 2026-12-22 (`ALLOW_OLDER_DEPLOY`); 2026-12-18 (`API_PROXY_SECRET` required in production; not yet set in Vercel); 2026-12-11
 > **The single reference** for every environment variable the backend, the
 > frontend and the scripts read, and every GitHub Actions secret the
 > workflows use (audit NB-159). Other pages link here instead of copying it.
@@ -66,7 +66,6 @@ Which URL goes where (audit NB-016). The runtime and the migration runner need
 | `DB_POOL_MAX` | `5` | No | Max connections per pool. Default 5. |
 | `DB_CONNECTION_TIMEOUT_MS` | `15000` | No | Default 15000. |
 | `BACKUP_DATABASE_URL` | pooler or direct URL | No | Database to dump, when different from `DATABASE_URL`. |
-| `BACKUP_FORCE_IPV4` | `true` | No | Not needed: use a pooler URL, which is IPv4. It does not force IPv4 by itself. |
 
 ### Authentication and encryption
 

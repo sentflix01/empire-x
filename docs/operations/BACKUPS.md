@@ -1,8 +1,8 @@
 # Nodbusiness — Backup Strategy
 
-> **Last updated:** December 22, 2026
+> **Last updated:** December 23, 2026
 > **Database:** Supabase PostgreSQL (project `your-project-ref`)
-> **Backup tool:** pg_dump (built into backend Docker image via `postgresql-client`)
+> **Backup tool:** pg_dump 17 (built into the backend Docker image via `postgresql17-client`)
 
 ---
 
@@ -66,7 +66,16 @@ It does not use the direct host `db.<ref>.supabase.co`: on the Supabase free pla
 
 **Render env var `BACKUP_DATABASE_URL`:** Set to the same pooler URL as `DATABASE_URL`. The script handles conversion automatically.
 
-**`BACKUP_FORCE_IPV4=true`:** Not needed. It only repeats the host name to `pg_dump` and does not choose IPv4; the session pooler address already is IPv4.
+**Password characters.** The script reads the URL with the same parser as the app and passes it to `pg_dump` as `PG*`
+environment variables. Until 2026-12-23 it passed the URL itself, which `pg_dump` reads more strictly: an unencoded `%`,
+`@` or space in the password worked for the app but broke every backup, and part of the password was written to the log
+and to `last_database_backup`.
+
+**`BACKUP_FORCE_IPV4`:** No longer read. The session pooler address already is IPv4.
+
+**When it fails:** the job answers `500` with a fixed `reason` (`permission_denied`, `version_mismatch`, `auth_failure`,
+`too_many_connections`, `connection`, `invalid_database_url`, …; the list is `FAILURE_REASONS` in the script), shown in
+the Scheduled jobs log. The full message is in `last_database_backup`.
 
 ---
 
@@ -74,8 +83,11 @@ It does not use the direct host `db.<ref>.supabase.co`: on the Supabase free pla
 
 On Render free tier, `pg_dump` is installed via the Dockerfile:
 ```dockerfile
-RUN apk add --no-cache postgresql-client
+RUN apk add --no-cache postgresql17-client
 ```
+
+The version is pinned to 17, the version `restore-drill.yml` restores with. Alpine 3.25 no longer ships it, so the image is
+pinned to `node:22-alpine3.24`. Move both files to a newer major together.
 
 **Where backups go (TD-022, fixed 2026-12-04):** a **separate private** R2 bucket. Local disk (`/app/backups/`) is lost on every Render redeploy, so a dump kept only there is recorded as `not_durable` and the stale-backup alert keeps firing.
 
