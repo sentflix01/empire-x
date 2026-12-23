@@ -46,14 +46,14 @@ import { startWorkers, closeQueues } from './lib/queue';
 import { attachSentryToApp, getSentryErrorHandler } from './lib/sentry';
 import { errorMiddleware, installProcessHandlers } from './lib/errorCollector';
 import { getRedis, cached } from './lib/redis';
-import { allowedOrigins, originMatcher, requireTrustedOrigin } from './lib/corsOrigins';
+import { allowedOrigins, originMatcher, refuseCrossSiteCookieWrites, requireTrustedOrigin } from './lib/corsOrigins';
 import { isConfigured as aiIsConfigured, provider as aiProvider } from './lib/ai';
 import requestId from './middleware/requestId';
 import httpLogger from './middleware/httpLogger';
 import apiVersion from './middleware/apiVersion';
 import responseTime from './middleware/responseTime';
 import { realModeMiddleware } from './middleware/realMode';
-import { demoEnvironmentMiddleware } from './middleware/demoEnvironment';
+import { DEMO_SESSION_COOKIE, demoEnvironmentMiddleware } from './middleware/demoEnvironment';
 import { requireAuth, requireAdmin, optionalAuth } from './middleware/auth';
 import { activeStorageProvider, getSupabaseStorageAuthHeaders, isSupabaseConfigured, verifyDemoStorageIsolation } from './middleware/upload';
 import { livez, buildReadyz, buildHealth, deployedCommit, type HealthDeps } from './lib/health';
@@ -226,7 +226,8 @@ app.use(helmet({
   hsts:           process.env.NODE_ENV === 'production' ? { maxAge: 31_536_000, includeSubDomains: true } : false,
   noSniff:        true,
   referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
-  contentSecurityPolicy: process.env.NODE_ENV === 'production' ? {
+  // The same policy in development, so nothing breaks only in production.
+  contentSecurityPolicy: {
     directives: {
       defaultSrc:             ["'none'"],
       scriptSrc:              ["'none'"],
@@ -240,9 +241,9 @@ app.use(helmet({
       frameAncestors:         ["'none'"],
       formAction:             ["'self'"],
       baseUri:                ["'none'"],
-      upgradeInsecureRequests: [],
+      upgradeInsecureRequests: process.env.NODE_ENV === 'production' ? [] : null, // local dev is http
     },
-  } : false,
+  },
 }));
 
 app.use((_req: Request, res: Response, next: NextFunction) => {
@@ -307,6 +308,7 @@ app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 app.use(defaultBody); // req.body is {} when no parser matched (audit F-034)
 app.use(textLimits); // 422 for text longer than its limit (audit F-058, lib/textLimits.ts)
 app.use(cookieParser());
+app.use(refuseCrossSiteCookieWrites(DEMO_SESSION_COOKIE, isTrustedOrigin));
 // Resolve demo-session cookies before auth, data, or payment routes execute so
 // AsyncLocalStorage selects the isolated demo database for the whole request.
 app.use(demoEnvironmentMiddleware);
@@ -314,7 +316,8 @@ app.use(realModeMiddleware);
 
 // ── Static uploads ────────────────────────────────────────────────────────────
 const uploadRoot = path.resolve(process.cwd(), process.env.UPLOAD_DIR ?? 'uploads');
-app.use('/uploads', async (req, res, next) => {
+// Demo files need a database check per request, so the folder has its own limit.
+app.use('/uploads', rateLimit(rlOpts(3000, 'rl:uploads:', 'global')), async (req, res, next) => {
   let relativeKey: string;
   try { relativeKey = decodeURIComponent(req.path.replace(/^\//, '')); }
   catch { res.sendStatus(404); return; }

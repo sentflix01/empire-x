@@ -115,7 +115,7 @@ function hashOtp(otp: string): string {
 
 function generateOtp(): string {
   // CSPRNG — Math.random() is predictable and must never gate account access.
-  return (100_000 + (crypto.randomBytes(4).readUInt32BE(0) % 900_000)).toString();
+  return crypto.randomInt(100_000, 1_000_000).toString(); // unbiased, unlike randomBytes % n
 }
 
 /**

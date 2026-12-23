@@ -20,8 +20,11 @@ export type CopilotIntent =
   | { intent: 'doctor'; query: string }
   | { intent: 'unknown' };
 
+/** Longest command read; the patterns below never see more (slow-regex guard). */
+const MAX_MESSAGE = 4000;
+
 export function parseIntent(raw: string): CopilotIntent {
-  const msg = (raw || '').trim();
+  const msg = (raw || '').slice(0, MAX_MESSAGE).trim();
   if (!msg) return { intent: 'unknown' };
   const low = msg.toLowerCase();
 
@@ -31,7 +34,7 @@ export function parseIntent(raw: string): CopilotIntent {
   if (low === '/backup' || low === 'run backup') return { intent: 'backup' };
 
   if (low.startsWith('/errors') || /^errors?\b.*last/.test(low)) {
-    const h = parseInt((low.match(/(\d+)\s*h/)?.[1]) ?? low.split(/\s+/)[1] ?? '24', 10);
+    const h = parseInt((low.match(/(\d{1,6})\s?h/)?.[1]) ?? low.split(/\s+/)[1] ?? '24', 10);
     return { intent: 'errors', hours: Number.isFinite(h) ? Math.min(Math.max(h, 1), 720) : 24 };
   }
   if (low.startsWith('/resolve ') || /^resolve\s+\S/.test(low)) {
@@ -56,11 +59,11 @@ export function parseIntent(raw: string): CopilotIntent {
   if (addMatch) {
     const kind = addMatch[1].toLowerCase() as 'bug' | 'feature' | 'task';
     const body = addMatch[2].trim();
-    const [title, description = ''] = body.split(/\s*\|\s*/);
+    const [title, description = ''] = body.split('|').map((part) => part.trim());
     if (title) return { intent: 'add_item', kind, title, description };
   }
-  if (low.startsWith('/done ') || /^(mark|close)\s+.*\s+(done|fixed|resolved)/i.test(low)) {
-    const q = msg.replace(/^\/done\s+/i, '').replace(/^(?:mark|close)\s+/i, '').replace(/\s+(done|fixed|resolved)[.!]?$/i, '').trim();
+  if (low.startsWith('/done ') || (/^(?:mark|close)\s/.test(low) && /\s(?:done|fixed|resolved)/.test(low.replace(/^(?:mark|close)\s/, '')))) {
+    const q = msg.replace(/^\/done\s+/i, '').replace(/^(?:mark|close)\s+/i, '').replace(/\s(?:done|fixed|resolved)[.!]?$/i, '').trim();
     if (q) return { intent: 'done_item', query: q };
   }
   if (low.startsWith('/doctor ') || /^doctor\b/.test(low) || /^analyze\b/.test(low)) {

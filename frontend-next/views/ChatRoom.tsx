@@ -41,7 +41,7 @@ import { apiErrorMessage } from '@/lib/apiErrorMessage';
 import { chatTitle, chatAvatar, chatOtherUserId, isCustomerSide, isGroupLike, type ChatSummary } from '@/lib/chatDisplay';
 import { messagePreview, type ChatMessage } from '@/lib/chatRules';
 import {
-  enqueuePendingMessage, removePendingMessage, getPendingMessages, getAllPendingMessages,
+  enqueuePendingMessage, generateUUID, removePendingMessage, getPendingMessages, getAllPendingMessages,
 } from '@/lib/messageSendQueue';
 import { CHAT_LIST_REFRESH_EVENT } from '@/lib/chatEvents';
 
@@ -343,7 +343,7 @@ function ChatRoom() {
   const send = useCallback(async (content: string, type: 'text' | 'image' = 'text', replyId?: string | null, shown?: string | null) => {
     if (!id) return;
     const temp: ChatMessage = {
-      id: `temp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, conversation_id: id, sender_id: me,
+      id: `temp-${generateUUID()}`, conversation_id: id, sender_id: me,
       sender_name: user?.full_name || tx('messages.you', 'You'), content: shown ?? content, type, created_at: new Date().toISOString(), reply_to_id: replyId ?? null, _temp: true,
       ...(shown != null && shown !== content ? { _sendContent: content } : {}),
     };

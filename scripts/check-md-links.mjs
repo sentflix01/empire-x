@@ -26,10 +26,17 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const GENERATED = [/^docs\/Production\//, /^docs\/log-report\//, /^docs\/backend\/API_REFERENCE\.md$/, /^docs\/DOCS_FRESHNESS\.md$/];
 const isGenerated = (rel) => GENERATED.some((re) => re.test(rel));
 
+/** Removes HTML-like tags until none are left (one pass can leave a tag built from the rest). */
+function stripTags(text) {
+  let out = text;
+  let before;
+  do { before = out; out = out.replace(/<[^>]+>/g, ''); } while (out !== before);
+  return out;
+}
+
 /** GitHub-style heading slug (before duplicate numbering). */
 export function slugBase(text) {
-  return text
-    .replace(/<[^>]+>/g, '')
+  return stripTags(text)
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/`/g, '')

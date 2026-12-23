@@ -241,7 +241,7 @@ function hashCode(code: string): string {
 }
 
 function generateCode(): string {
-  return (100_000 + (crypto.randomBytes(4).readUInt32BE(0) % 900_000)).toString();
+  return crypto.randomInt(100_000, 1_000_000).toString(); // unbiased, unlike randomBytes % n
 }
 
 function codeMatches(submitted: string, storedHash: string): boolean {
