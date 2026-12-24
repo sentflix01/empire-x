@@ -1126,6 +1126,7 @@ items in the open list until confirmed.
 - **Decision owner:** Project owner
 - **Decision:**
   1. **Hero states the value for everyone, not the name, in as few words as possible.** The first pass spoke only to business owners and had too much text (owner, 14 Nov 2026). The final hero speaks to everyone, because Nodbusiness joins social media and commerce: people post and share; people, creators, shops, companies and offices connect; and anyone can buy or sell. The pattern follows leading product sites: a headline of about six words, one sentence, one primary action. The brand appears once in the nav. A small pill with the logo video says "Social + commerce in one app". The h1 is the owner's three lines, **"Build it. / Connect & share it. / Buy or sell it."** (the last line underlined; each line stays whole from 360 px phones up). The one sentence is "Share your moments, build your showroom, and buy or sell with anyone: people, creators and businesses, in one app."
+     - *Amended 2026-12-24 ("Landing hero: the line under the headline says two everyday skills are enough"):* the lead under the headline ("Share your moments, build your showroom…") is replaced by the owner's line "If you can post photos and write something, you can build your business website, update or edit it anytime and run it."; the old text stays in the locale files as `landing.heroLead`.
   2. **One call-to-action order everywhere:** a solid **Start free** (to `/register`) and an outline **Try demo**, with a quiet text link "Or explore as a guest" under them. The nav has "Sign in" and "Start free".
   3. **Videos as a "Watch" group** under the hero phone: two full-width rows with their lengths ("How Nodbusiness works · 3 min", "Build, edit & sell your way · 2 min"), each downloading only when pressed.
      - *Amended 2026-12-22 ("Landing hero: a video slider with four real-app previews"):* the landing page shows no video lengths (owner: a length can put people off), and the "Watch" rows remain only in the short-phone list under the hero; elsewhere the videos are in the hero's slider.
@@ -4271,3 +4272,38 @@ items in the open list until confirmed.
   owner entry); WCAG 2.2 3.2.3 Consistent Navigation; OWASP API Security Top 10 2023, API1 (only the owner's rows).
 - **Related documentation:** `docs/backend/API.md`, `docs/product/SELLER_HANDBOOK.md`, `docs/product/FEATURE_FLAGS.md`.
   Tests: `backend/test/db/businessOverview.db.test.js`, `frontend-next/test/business/myBusiness.test.tsx`.
+
+### 2026-12-24 — Landing hero: the line under the headline says two everyday skills are enough
+
+- **Status:** Accepted (owner, 24 Dec 2026, "Build it as shown", after four rounds of wording and screenshots). The
+  final words are the owner's.
+- **Decision owner:** Project owner
+- **Context:** The owner wants every visitor to feel that anyone who can read, write and post pictures on social media
+  can build, update, edit and run their own business website, professionally and their own way, with no other
+  knowledge, skill or AI. The hero's lead ("Share your moments, build your showroom, and buy or sell with anyone…")
+  did not say that.
+- **Iterations:** (1) "If you can post a photo, you can build a professional website for your business." plus "Add,
+  change or remove anything right on the page. No code, no designer, no tech skills." The owner asked to name the two
+  skills (a picture and some writing), running the business and sharing it in the network, and editing any part.
+  (2) "Two skills you already have, posting photos and writing, are all you need to build your business website,
+  change any part of it, and run your business through your network." The owner chose it, then found it too long on
+  phones (4–5 lines at 320 px). (3) A 16-word line; the owner rewrote it to the final words.
+- **Decision:** Under "Build it. Connect & share it. Buy or sell it." the hero shows one line in bold white, on every
+  device: **"If you can post photos and write something, you can build your business website, update or edit it
+  anytime and run it."** (key `landing.heroSkills`). It replaces the lead in the same place and size, so it is hidden
+  only on screens under 420 px tall (a phone held sideways), as the lead was. Sharing in the network is left to the
+  headline's "Connect & share it", so the line stays short.
+- **Why no "no AI" claim:** the landing page has an assistant button, and Nodbusiness may add AI features; "no AI"
+  would contradict it. "Post photos and write something" says the same thing without a negative claim.
+- **Measured (preview, production build):** 4 lines at 320 px wide, 3 on an iPhone 14, 2 on a 1366×768 laptop. The
+  hero still fits one screen on a 320×568 phone ("Or explore as a guest" ends at 508 of 568 px) and on the laptop
+  (709 of 768 px). `e2e/landing-hero-fit.spec.ts` checks fit, clipping and contrast on 15 devices.
+- **Language:** like the rest of the hero, the line shows in English in Amharic, French and Swahili until the hero is
+  translated (F-062). A translation of this line alone would mix two languages in the hero.
+- **Options rejected:** the three earlier wordings above; a shorter phone text with the full text on desktop (two
+  texts to keep in step and translate); a line plus 📷 / ✍️ icons (taller, and the icons can look like buttons).
+- **How to reverse:** in `components/landing/LandingContent.tsx` show `tr('heroLead', …)` again in the lead `<p>`
+  instead of the `heroSkills` span. Both keys stay in `locales/en.json`.
+- **Consequences:** `components/landing/LandingContent.tsx`, `locales/en.json` (`landing.heroSkills`),
+  `language/*.xlsx` (re-exported), `test/landing/landingContent.test.tsx`, the LandingContent module note. Amends
+  point 1 of the 2026-11-14 landing page decision.

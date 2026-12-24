@@ -298,7 +298,9 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
               <span className="block"><span className="underline decoration-white/45 decoration-[0.09em] underline-offset-[0.14em]">{tr('heroSell', 'Buy or sell it.')}</span></span>
             </h1>
             <p className="mt-[clamp(0.5rem,2.2svh,1.5rem)] max-w-xl text-[clamp(0.95rem,min(4.2vw,2.4svh),1.25rem)] leading-relaxed text-white/85 [@media(max-height:419px)]:hidden">
-              {tr('heroLead', 'Share your moments, build your showroom, and buy or sell with anyone: people, creators and businesses, in one app.')}
+              {/* The owner's line (decision 2026-12-24): two everyday skills are all it takes. It
+                  replaces the old lead ("Share your moments…", key heroLead, kept in the locales). */}
+              <span className="font-semibold text-white">{tr('heroSkills', 'If you can post photos and write something, you can build your business website, update or edit it anytime and run it.')}</span>
             </p>
             <div className="mt-[clamp(0.75rem,3.5svh,2.25rem)] flex flex-wrap items-center gap-3">
               <Link href="/register" data-testid="hero-start" className={PRIMARY}>
