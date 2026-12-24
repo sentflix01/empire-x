@@ -75,6 +75,13 @@ businesses' own websites a customer books seats on a tour, enrols in a class,
 hires a car by the day, buys a gift card, asks for a quote and applies for a
 job. It also plays from "More features".
 
+`PROMO.track` (24 Dec 2026) is the fifth feature clip, "Track an order"
+(`track-v1`, about 1 min, en and am subtitles): a courier makes a tracking
+number and moves it on, a customer follows it on the courier's website with no
+account, and a guest follows a booking from its private link (`/order/<token>`)
+while the owner confirms the price and the payment. It also plays from "More
+features".
+
 The three audience videos also name Amharic subtitles (`captionsAm`,
 `public/promo/<name>-v1.am.vtt`, added 14 Dec 2026). They have the same cues and
 timings as the English file. The English words drawn into the picture are unchanged;
