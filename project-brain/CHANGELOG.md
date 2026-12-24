@@ -5,6 +5,12 @@
 - Admin → Deletions shows totals for accounts deleted before the shop eraser, and what the `account-erasure` job still
   has to finish. Read only, no names. `GET /api/admin/deleted-accounts`. The clean-up itself waits for the owner.
 
+## 2026-12-24 — Owner answers on the last Proposed items
+
+- DECISIONS: the owner confirmed the 24-hour payment reminder (a reported payment does not hold an order open), the plan
+  level rules of 23 Dec and the AI report limit, no notice or compensation for Premium's API data before launch, and the
+  Connected businesses plan as the direction, built only with a pilot company. Nothing in the code changes.
+
 ## 2026-12-24 — Nine new website sections
 
 - Free: Text & photo, Good to know, Latest news. Premium: Table or size guide, Downloads, Countdown, Compare, Our journey,
@@ -251,6 +257,9 @@
 - Sample photos batch 99: first full check of the About and gallery photos; ten weak photos replaced.
 - Sample photos batch 100: ten weak gallery photos replaced.
 - Sample photos batch 101: twelve weak gallery photos replaced.
+- Sample photos batch 102: nine weak About and gallery photos replaced.
+- Sample photos batch 103: nine weak About and gallery photos replaced.
+- Sample photos batch 104: eight weak About and gallery photos replaced.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
