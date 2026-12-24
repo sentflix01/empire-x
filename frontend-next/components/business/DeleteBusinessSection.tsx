@@ -39,7 +39,7 @@ interface Props {
 
 export type BusinessActivity = Record<
   'orders' | 'open_orders' | 'reviews' | 'listings' | 'paid_plan' | 'customer_messages'
-  | 'newsletter_signups' | 'wishlist_saves' | 'partnerships' | 'integrations', number
+  | 'newsletter_signups' | 'waiting_list' | 'wishlist_saves' | 'partnerships' | 'integrations', number
 >;
 
 interface DeletionRequest {
@@ -60,12 +60,12 @@ interface DeletionStatus {
 const REASONS = ['closing', 'duplicate', 'rebranding', 'moving', 'other'] as const;
 const ACTIVITY_ORDER: Array<keyof BusinessActivity> = [
   'orders', 'open_orders', 'reviews', 'listings', 'paid_plan', 'customer_messages',
-  'newsletter_signups', 'wishlist_saves', 'partnerships', 'integrations',
+  'newsletter_signups', 'waiting_list', 'wishlist_saves', 'partnerships', 'integrations',
 ];
 
 const EMPTY_ACTIVITY: BusinessActivity = {
   orders: 0, open_orders: 0, reviews: 0, listings: 0, paid_plan: 0, customer_messages: 0,
-  newsletter_signups: 0, wishlist_saves: 0, partnerships: 0, integrations: 0,
+  newsletter_signups: 0, waiting_list: 0, wishlist_saves: 0, partnerships: 0, integrations: 0,
 };
 
 const sameName = (a: string, b: string) => a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase();

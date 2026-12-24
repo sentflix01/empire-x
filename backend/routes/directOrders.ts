@@ -25,6 +25,7 @@ import { Router } from 'express';
 import type { Request, Response } from 'express';
 import multer from 'multer';
 import rateLimit from 'express-rate-limit';
+import type { PoolClient } from 'pg';
 import pool from '../db/pool';
 import logger from '../lib/logger';
 import * as apiError from '../lib/apiError';
@@ -44,6 +45,8 @@ import { BOOKING_TIME_ZONE, HOLDS_ROOMS_SQL, ROOM_REQUEST_HOLD_HOURS, nightlyAva
 import { freeSlots, freeStaffSlots, staffForService, type ServiceRow } from '../lib/slotAvailability';
 import { issueGiftCode, replaceGiftCode, type GiftCodeView } from '../lib/giftCodes';
 import { loadSiteMenu, priceMenuOrder, readyTimes, type PricedMenuOrder } from '../lib/menuOrders';
+import { membershipPeriod, membershipPlans, startMembership } from '../lib/memberships';
+import { tellWhenFull } from '../lib/loyalty';
 import { isEnabled } from '../lib/featureFlags';
 import { MAX_PEOPLE_PER_BOOKING, departuresFor } from '../lib/tours';
 import { ENROLMENT_HOLD_DAYS, classOrderTitle } from '../lib/classes';
@@ -907,7 +910,8 @@ router.get('/link/:token', reportLimiter, async (req: Request, res: Response) =>
         `SELECT kind, code_last4, currency, balance::float8 AS balance, visits_left, expires_at, (expires_at <= NOW()) AS expired
            FROM gift_codes WHERE order_id=$1`, [order.id])
       : { rows: [] };
-    res.json({ order: { ...publicOrder(rest), items: await orderItems(String(order.id)) }, ...(await sellerPaymentDetails(order.business_id as string | null)), receipt_uploads: receiptUploadsAvailable(), ...(order.product_type === 'gift' ? { gift: gift[0] ?? null } : {}) });
+    const membership = order.product_type === 'membership' ? await membershipPeriod(String(order.id)) : null;
+    res.json({ order: { ...publicOrder(rest), items: await orderItems(String(order.id)) }, ...(await sellerPaymentDetails(order.business_id as string | null)), receipt_uploads: receiptUploadsAvailable(), ...(order.product_type === 'gift' ? { gift: gift[0] ?? null } : {}), ...(membership ? { membership } : {}) });
   } catch (err) { logger.error({ err: (err as Error).message }, 'direct order link view failed'); apiError.serverError(res, 'Could not load the order'); }
 });
 
@@ -981,10 +985,15 @@ router.post('/:id/confirm-payment', requireAuth, async (req: Request, res: Respo
     ).catch((err: Error) => logger.error({ err: err.message, orderId: req.params.id }, 'coupon usage count failed'));
     // A gift card or package gets its code now that the money arrived (Beauty audit F-005).
     const gift = order.product_type === 'gift' ? await issueGiftCode(pool, String(order.id)) : null;
+    // A membership starts now that the money arrived; if this fails, the job membership-reminders starts it.
+    const member = order.product_type === 'membership'
+      ? await startMembership(String(order.id)).catch((err: Error) => { logger.error({ err: err.message, orderId: order.id }, 'membership start failed'); return null; }) : null;
+    const untilText = member ? ` Your membership runs until ${new Date(member.ends_at).toLocaleDateString('en-GB', { timeZone: BOOKING_TIME_ZONE, day: 'numeric', month: 'long', year: 'numeric' })}. It does not renew by itself.` : '';
     res.json({ order: publicOrder(order), ...(order.product_type === 'gift' ? { gift_code_issued: !!gift } : {}) });
-    void notifyUser(order.buyer_id as string | null, `Payment confirmed: ${String(order.product_title)}`, 'The seller confirmed your payment.', '/orders');
+    void tellWhenFull(access.order);
+    void notifyUser(order.buyer_id as string | null, `Payment confirmed: ${String(order.product_title)}`, `The seller confirmed your payment.${untilText}`, '/orders');
     if (gift) void emailGiftCode(order, gift.code, gift.view);
-    else void emailBuyer(order, `Payment confirmed: ${String(order.product_title)}`, `<p>The seller confirmed your payment for ${escapeHtml(order.product_title)}.</p>`);
+    else void emailBuyer(order, `Payment confirmed: ${String(order.product_title)}`, `<p>The seller confirmed your payment for ${escapeHtml(order.product_title)}.${escapeHtml(untilText)}</p>`);
   } catch { apiError.serverError(res, 'Could not confirm the payment'); }
 });
 
@@ -2030,6 +2039,73 @@ router.post('/gifts', guestLimiter, optionalAuth, async (req: Request, res: Resp
   }
 });
 
+/**
+ * POST /memberships — { showroom_id, plan, price, months, buyer_name, buyer_phone }.
+ * An order for one period of a plan of the website's Memberships section (Pro).
+ * Needs an account: the end date, the reminder and renewing belong to a person.
+ * The plan is read from the website; price and months are what the customer saw,
+ * so a plan changed in between is never sold at a price they did not see.
+ */
+router.post('/memberships', guestLimiter, requireAuth, async (req: Request, res: Response) => {
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  const showroomId = typeof body.showroom_id === 'string' && UUID_RE.test(body.showroom_id) ? body.showroom_id : '';
+  const planName = text(body.plan, 120);
+  if (!showroomId || !planName) { apiError.validationError(res, 'Choose a membership'); return; }
+  // Taken only for the transaction: the checks before it use connections of their own.
+  let db: PoolClient | null = null;
+  try {
+    const { rows: [me] } = await pool.query<{ email: string }>('SELECT email FROM users WHERE id=$1', [req.user!.id]);
+    const contact = buyerContact(res, { buyer_name: body.buyer_name, buyer_phone: body.buyer_phone, buyer_email: me?.email });
+    if (!contact) return;
+    const { rows: [site] } = await pool.query(
+      `SELECT id, owner_id, business_id, sections, kept_sections FROM showrooms
+        WHERE id=$1 AND status='published' AND business_id IS NOT NULL AND (expires_at IS NULL OR expires_at > NOW())`, [showroomId]);
+    const gone = 'This membership is not available';
+    if (!site || !(await isEnabled('memberships', req.user!.id))) { apiError.notFound(res, gone); return; }
+    if (site.owner_id === req.user!.id) { apiError.validationError(res, 'You cannot buy from your own business'); return; }
+    const access = await getBusinessSubscriptionAccess(site.business_id);
+    if (rejectViewGate(res, businessViewGate(access, req), gone)) return;
+    const plan = membershipPlans((await withoutSectionsAbovePlan([site]))[0].sections).find((p) => p.name === planName);
+    if (!plan) { apiError.notFound(res, gone); return; }
+    if (Number(body.price) !== plan.price || Number(body.months) !== plan.months) {
+      res.status(409).json({ error: 'This membership changed. Refresh the page to see the new price.', code: 'PLAN_CHANGED' }); return;
+    }
+    const token = crypto.randomBytes(32).toString('base64url');
+    db = await pool.connect();
+    await db.query('BEGIN');
+    // One unpaid order per plan: pressing twice must not ask for the money twice.
+    await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [`membership:${site.business_id}:${req.user!.id}`]);
+    const { rowCount: waiting } = await db.query(
+      `SELECT 1 FROM memberships m JOIN orders o ON o.id=m.order_id
+        WHERE m.business_id=$1 AND m.user_id=$2 AND m.plan_name=$3 AND o.status IN ('awaiting_payment','payment_reported')`,
+      [site.business_id, req.user!.id, plan.name]);
+    if (waiting) {
+      await db.query('ROLLBACK');
+      res.status(409).json({ error: 'You already ordered this membership. Open Orders to pay for it.', code: 'ALREADY_ORDERED' }); return;
+    }
+    const { rows } = await db.query(
+      `INSERT INTO orders (seller_id, business_id, showroom_id, product_title, product_type, quantity, unit_price, total_price, currency,
+                           buyer_id, buyer_name, buyer_phone, buyer_email, status, payment_provider, access_token_hash, payment_expires_at)
+       VALUES ($1,$2,$3,$4,'membership',1,$5,$5,'ETB',$6,$7,$8,$9,'awaiting_payment','direct',$10, NOW() + make_interval(days => $11))
+       RETURNING ${PUBLIC_ORDER_COLUMNS}`,
+      [site.owner_id, site.business_id, site.id, `Membership: ${plan.name} (${plan.months} month${plan.months === 1 ? '' : 's'})`, plan.price, req.user!.id,
+        contact.buyerName, contact.buyerPhone, contact.buyerEmail, hashToken(token), PAYMENT_WINDOW_DAYS]);
+    const order = rows[0] as Record<string, unknown>;
+    await db.query('INSERT INTO memberships (order_id, business_id, user_id, plan_name, months) VALUES ($1,$2,$3,$4,$5)', [order.id, site.business_id, req.user!.id, plan.name, plan.months]);
+    await db.query('COMMIT');
+    const link = orderUrl(token);
+    res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link });
+    void notifyUser(site.owner_id, `Membership ordered: ${plan.name}`, `${contact.buyerName} ordered a membership. Confirm when you receive the payment; it then starts.`, '/orders');
+    void emailBuyer(order, `Your order: ${String(order.product_title)}`,
+      `<p>Thank you, ${escapeHtml(contact.buyerName)}. Pay the business directly with the details on your order page. Your membership starts when they confirm your payment.</p>
+       <p><a href="${escapeHtml(link)}">Open your order</a></p>`);
+  } catch (err) {
+    await db?.query('ROLLBACK').catch(() => undefined);
+    logger.error({ err: (err as Error).message }, 'Membership order failed');
+    if (!res.headersSent) apiError.serverError(res, 'Could not place the order');
+  } finally { db?.release(); }
+});
+
 /** The seller re-sends a gift code (lost email): a new code replaces the old one. */
 router.post('/:id/resend-gift-code', requireAuth, async (req: Request, res: Response) => {
   try {
@@ -2328,6 +2404,7 @@ router.post('/:id/attended', requireAuth, async (req: Request, res: Response) =>
     );
     if (!rows.length) { res.status(409).json({ error: 'Only a booking that has started can be marked attended' }); return; }
     res.json({ order: publicOrder(rows[0] as Record<string, unknown>) });
+    void tellWhenFull(access.order);
   } catch { apiError.serverError(res, 'Could not update the booking'); }
 });
 

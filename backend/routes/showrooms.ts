@@ -16,6 +16,7 @@ import { announceShowroomPublished, type PublishedShowroom } from '../lib/showro
 import { businessViewGate, notPrivateBusinessSql, rejectViewGate } from '../lib/siteVisibility';
 import rateLimit from 'express-rate-limit';
 import { addSignup, hasNewsletterSection, listSignups, normaliseSignupEmail } from '../lib/newsletterSignups';
+import { hasLatestNews, siteNews } from '../lib/siteNews';
 import { uuidParams } from '../lib/uuidParams';
 import { checkShowroomInput, checkSpotlight, slugBase } from '../lib/showroomInput';
 import { isEnabled } from '../lib/featureFlags';
@@ -260,6 +261,24 @@ router.get('/:id/newsletter', requireAuth, async (req: Request, res: Response) =
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'newsletter list failed');
     res.status(500).json({ error: 'Could not load sign-ups' });
+  }
+});
+
+// ── Latest news section: the owner's newest feed posts, for every visitor ─────
+router.get('/:id/news', optionalAuth, async (req: Request, res: Response) => {
+  try {
+    const showroom = await getRecord<Record<string, unknown>>('showrooms', req.params.id, { realOnly: req.realOnly });
+    const live = showroom && showroom.status === 'published'
+      && !(showroom.expires_at && new Date(String(showroom.expires_at)).getTime() <= Date.now());
+    // Only sites whose owner added the section: it must not open anyone else's posts to guests.
+    if (!showroom || !live || !hasLatestNews((await withoutSectionsAbovePlan([showroom]))[0].sections)) { res.status(404).json({ error: 'Showroom not found' }); return; }
+    const access = showroom.business_id ? await getBusinessSubscriptionAccess(String(showroom.business_id)) : null;
+    if (rejectViewGate(res, businessViewGate(access, req), 'Showroom not found')) return;
+    res.set('Cache-Control', 'no-store');
+    res.json({ posts: await isEnabled('latest_news', req.user?.id ?? null) ? await siteNews(String(showroom.owner_id)) : [] });
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'site news failed');
+    res.status(500).json({ error: 'Could not load the news' });
   }
 });
 

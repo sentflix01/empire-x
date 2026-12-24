@@ -12,6 +12,8 @@ import type { ExternalDataSource } from "../../types/externalApi";
 import { apiFetch } from '@/lib/api/client';
 import ProductPicker from "./ProductPicker";
 import PhotoField from "./PhotoField";
+import FileField from "@/components/showroom/FileField";
+import { GOOD_TO_KNOW_KINDS } from "@/lib/goodToKnow";
 import HoursField from "./HoursField";
 import { Switch } from "@/components/ui/switch";
 import type { BuilderField, SectionType } from "@/lib/builderSections";
@@ -218,7 +220,8 @@ function LicenceLapseNote({ value }: { value: string }) {
 }
 
 // Readable names for select options stored as short codes.
-const OPTION_LABELS: Record<string, string> = { "": "builder.form.option.choose", now: "builder.form.option.now", preorder: "builder.form.option.preorder", soldout: "builder.form.option.soldout" };
+const OPTION_LABELS: Record<string, string> = { "": "builder.form.option.choose", now: "builder.form.option.now", preorder: "builder.form.option.preorder", soldout: "builder.form.option.soldout",
+  ...Object.fromEntries(GOOD_TO_KNOW_KINDS.map((k) => [k, `builder.form.option.${k}`])) };
 // Item field fold-outs (lib/builderSections.ts `group`) and the flag that shows each.
 const GROUPS = [
   { key: "choices", title: "builder.form.group.choices", hint: "builder.form.group.choicesHint" },
@@ -230,6 +233,7 @@ function ItemFieldInput({ id, sub, value, set }: { id: string; sub: any; value: 
   const { t } = useTranslation();
   if (sub.type === "product") return <ProductPicker id={id} value={value || ""} onChange={(productId) => set(productId)} />;
   if (sub.type === "image") return <PhotoField id={id} label={sub.label} value={value || ""} onChange={(url) => set(url)} />;
+  if (sub.type === "file") return <FileField id={id} label={sub.label} value={value || ""} onChange={(url) => set(url)} />;
   if (sub.type === "select") {
     return (
       <select id={id} className={inputClass} value={String(value ?? "")} onChange={(e) => set(e.target.value)}>
