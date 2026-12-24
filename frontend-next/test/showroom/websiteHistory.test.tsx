@@ -195,15 +195,16 @@ describe('website history', () => {
 
   it('says when the business\'s plan no longer covers a version, and still lets it be restored', async () => {
     plan = { tier: 'freemium', current_period_end: null };
+    kept = [{ id: 'v3', replaced_at: '2026-12-21T10:00:00.000Z', ...row('Third words', [{ type: 'booking' }]) }];
     const dialog = await openHistory();
-    expect(within(dialog).getByText(/no active plan/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/needs the Premium plan/)).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Restore this version' })).toBeEnabled();
   });
 
   it('says nothing about the plan when it is covered or not known', async () => {
     fail.add('GET plan');
     const dialog = await openHistory();
-    expect(within(dialog).queryByText(/needs the|no active plan/)).toBeNull();
+    expect(within(dialog).queryByText(/needs the/)).toBeNull();
   });
 
   it('counts the photos that no longer exist, for the version on screen only', async () => {
@@ -242,11 +243,17 @@ describe('reading a version', () => {
   it('never puts the template\'s sections in a version that has none', () => {
     expect(readVersion({ ...V2, sections: '[]' }, defaults).activeSections).toEqual([]);
   });
-  it('says which plan is missing, and counts a lapsed plan as none', () => {
+  it('says which plan is missing, counts a lapsed plan as none, and Free covers the basic sections', () => {
     const six = ['hero', 'about', 'gallery', 'faq', 'contact', 'hours'];
     expect(planShort(six, { tier: 'premium', current_period_end: NEXT_YEAR })).toBeNull();
-    expect(planShort(six, { tier: 'normal', current_period_end: NEXT_YEAR })).toBe('Premium');
-    expect(planShort(['hero'], { tier: 'pro', current_period_end: '2026-01-01T00:00:00Z' })).toBe('Normal');
-    expect(planShort(['hero'], { tier: 'freemium', current_period_end: null })).toBe('Normal');
+    // The type of a section decides, not how many there are.
+    expect(planShort(six, { tier: 'freemium', current_period_end: null })).toBeNull();
+    expect(planShort([...six, 'offer'], { tier: 'freemium', current_period_end: null })).toBe('Premium');
+    expect(planShort([...six, 'offer'], { tier: 'freemium', current_period_end: null }, undefined, ['offer'])).toBeNull();
+    expect(planShort([...six, 'rooms'], { tier: 'premium', current_period_end: NEXT_YEAR })).toBe('Pro');
+    expect(planShort([...six, 'rooms'], { tier: 'premium', current_period_end: NEXT_YEAR }, undefined, ['rooms'])).toBeNull();
+    expect(planShort(['hero'], { tier: 'pro', current_period_end: '2026-01-01T00:00:00Z' })).toBeNull();
+    expect(planShort(['hero', 'live_location_tracking'], { tier: 'pro', current_period_end: '2026-01-01T00:00:00Z' })).toBe('Pro');
+    expect(planShort(['hero'], { tier: 'freemium', current_period_end: null })).toBeNull();
   });
 });

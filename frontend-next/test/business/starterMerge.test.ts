@@ -7,6 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { BUSINESS_TAXONOMY } from '@/lib/businessTaxonomy';
 import { SECTION_TYPES } from '@/lib/builderSections';
 import { getShowroomTemplateSamples } from '@/lib/showroomTemplateSamples';
+import { getSectionPlanRequirement } from '@/lib/sectionPlanRequirement';
 import { mergePremium } from '@/lib/starterMerge';
 
 describe('mergePremium', () => {
@@ -44,11 +45,24 @@ describe('every starter sample', () => {
 
   // Premium keeps every Starter section, or shows the fuller section that replaces it.
   const REPLACED_BY: Record<string, string[]> = {
-    event_schedule: ['classes'],
-    services: ['rooms', 'tours', 'rentals'],
     gallery: ['portfolio', 'rentals'],
-    quote_request: ['booking', 'rentals'],
+    quote_request: ['booking', 'event_request', 'catering', 'vehicles_for_sale', 'properties'],
+    items: ['properties'],
+    about: ['offer', 'branches', 'school_application', 'animals'],
   };
+  it('publishes on the level it is named after, and names what a higher plan adds', () => {
+    for (const c of BUSINESS_TAXONOMY) for (const t of c.subcategories.flatMap((s) => s.types)) {
+      const [starter, premium] = getShowroomTemplateSamples(t, c.name);
+      expect(getSectionPlanRequirement(starter.activeSections).tier, t).toBe('freemium');
+      expect(getSectionPlanRequirement(premium.activeSections).tier, t).not.toBe('pro');
+      for (const x of [starter, premium]) {
+        expect(new Set(x.activeSections).size, t).toBe(x.activeSections.length);
+        expect(x.activeSections.length, t).toBeGreaterThanOrEqual(4);
+        for (const s of x.higher) expect(x.activeSections, t).not.toContain(s);
+      }
+    }
+  });
+
   it('keeps its Starter sections in Premium', () => {
     const lost: string[] = [];
     for (const c of BUSINESS_TAXONOMY) for (const t of c.subcategories.flatMap((s) => s.types)) {
@@ -68,11 +82,11 @@ describe('Business & Commerce reference packs', () => {
     getShowroomTemplateSamples(t, 'Business & Commerce').find((x) => x.id === 'premium')!.activeSections;
   it('keep the sections a shop had before', () => {
     expect(premium('Jewelry Shop')).toEqual(expect.arrayContaining(['offer', 'delivery', 'quote_request', 'branches']));
-    expect(premium('Hardware Store')).toEqual(expect.arrayContaining(['services', 'booking', 'hours', 'rentals']));
+    expect(premium('Hardware Store')).toEqual(expect.arrayContaining(['services', 'booking', 'hours']));
     expect(premium('Pharmacy & Drugstore')).toEqual(expect.arrayContaining(['payment_info', 'social', 'booking']));
   });
   it('drop only what they name', () => {
     expect(premium('Camera Rental')).not.toContain('offer');
-    expect(premium('Camera Rental')).toContain('rentals');
+    expect(getShowroomTemplateSamples('Camera Rental', 'Business & Commerce')[1].higher).toEqual(['rentals']);
   });
 });

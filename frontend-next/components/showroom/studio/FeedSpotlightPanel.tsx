@@ -18,6 +18,8 @@ import { Button } from '@/components/ui/button';
 import { useTranslation } from 'react-i18next';
 import { tx } from '@/lib/tx';
 import { apiFetch } from '@/lib/api/client';
+import { usePlanFeatures } from '@/lib/usePlanFeatures';
+import PlanNote from '@/components/subscription/PlanNote';
 import { useLocalizedSections } from '@/lib/useLocalizedSections';
 import { ON_CARD_TYPES, SPOTLIGHT_LABELS, canSpotlight, chosenSlides, spotlightMissing } from '@/lib/spotlight';
 
@@ -29,6 +31,8 @@ type Choice = 'auto' | 'chosen' | 'off';
 export interface FeedSpotlightPanelProps {
   /** Showroom id to PATCH. Empty string = preview-only mode (demo / unsaved draft). */
   showroomId: string;
+  /** Whose plan decides if the sections can be chosen. */
+  businessId?: string | null;
   activeSections: string[];
   /** The page's sections with their content, to tell the owner which choices are still empty. */
   sections?: Array<Record<string, unknown>>;
@@ -81,6 +85,7 @@ function toStored(choice: Choice, ids: string[]): { mode: StoredMode; ids: strin
 
 export default function FeedSpotlightPanel({
   showroomId,
+  businessId = null,
   activeSections,
   sections = [],
   initialMode,
@@ -93,6 +98,7 @@ export default function FeedSpotlightPanel({
 }: FeedSpotlightPanelProps) {
   const { t } = useTranslation();
   const { getSection } = useLocalizedSections();
+  const locked = usePlanFeatures(businessId).locked('spotlight_choice');
   // Only sections the strip can draw (audit 2026-11-14: e.g. Rooms or an old
   // testimonials key could be ticked and then never appeared).
   const options = activeSections.filter((t, i, all) => !SPOTLIGHT_EXCLUDED.has(t) && canSpotlight(t) && all.indexOf(t) === i);
@@ -270,6 +276,7 @@ export default function FeedSpotlightPanel({
                 name="spotlight-choice"
                 value={value}
                 checked={choice === value}
+                disabled={value === 'chosen' && locked && choice !== 'chosen'}
                 onChange={() => pick(value)}
                 className="accent-primary mt-0.5 shrink-0"
               />
@@ -280,6 +287,8 @@ export default function FeedSpotlightPanel({
             </label>
           ))}
         </fieldset>
+
+        {locked && <PlanNote text={t('billing.toolNeeds.spotlight')} tier="premium" businessId={businessId} testId="spotlight-plan-note" />}
 
         {/* Section checklist — only visible in chosen mode */}
         {choice === 'chosen' && (

@@ -3,7 +3,7 @@
 > **Classification:** Confidential — Internal Use Only (Public when published)
 > **Version:** 1.0
 > **Effective Date:** October 2026
-> **Last Updated:** 2026-12-09 (§8.3 enforcement and appeals — in-app and `/appeal` route, 180 days, NB-012 — §9.3 retention and §14 governing law aligned with the published in-app Terms and the code: audit NB-124, NB-025; §13.4 wallet line corrected. Earlier wording: `git show 0a49d138:docs/legal/TERMS_OF_SERVICE.md`.) Sections 2 and 4.1–4.2 were aligned on 2026-12-05. The in-app Terms (`frontend-next/views/ServiceAgreement.tsx`) are what users see. A lawyer should review this before the production clone launches.
+> **Last Updated:** 2026-12-23 (§4.1: section types decide the plan, item limits, AI on every plan); 2026-12-22 (§4.1–4.2: Free publishes one small website; Normal no longer sold; external API data planned for Enterprise only). Earlier: 2026-12-09 (§8.3 enforcement and appeals — in-app and `/appeal` route, 180 days, NB-012 — §9.3 retention and §14 governing law aligned with the published in-app Terms and the code: audit NB-124, NB-025; §13.4 wallet line corrected. Earlier wording: `git show 0a49d138:docs/legal/TERMS_OF_SERVICE.md`.) Sections 2 and 4.1–4.2 were aligned on 2026-12-05. The in-app Terms (`frontend-next/views/ServiceAgreement.tsx`) are what users see. A lawyer should review this before the production clone launches.
 
 ---
 
@@ -41,7 +41,7 @@ By creating an account, accessing the Platform, or using any services, you agree
 | **"Customer"** | End users who discover, browse, or purchase from your Business |
 | **"Content"** | Text, images, data, code, templates, widgets, integrations you submit |
 | **"Services"** | All features: business profiles, showroom builder, product listings and orders, messaging, social features |
-| **"Subscription"** | Paid plan for a Business profile (Normal, Premium, Pro, or Enterprise on custom terms); see Section 4.1 |
+| **"Subscription"** | Paid plan for a Business profile (Premium, Pro, or Enterprise on custom terms); see Section 4.1 |
 | **"Wallet"** | A retired balance feature: legacy balances can be withdrawn; it no longer receives or holds new funds (Section 6.3) |
 
 ---
@@ -72,23 +72,37 @@ By creating an account, accessing the Platform, or using any services, you agree
 ### 4.1 Plans
 
 Canonical prices are the ones the product charges (`backend/lib/subscriptionPlans.ts`;
-owner decisions 2026-10-15 and 2026-10-16, `docs/decisions/platform-model-decisions.md` §3).
+owner decision 2026-12-23, `project-brain/DECISIONS.md`).
 If this table and the product ever differ, the price shown at checkout applies, and this
 table must be corrected. Each subscription covers one Business profile.
 
 | Plan | Monthly (ETB) | Monthly (USD, businesses outside Ethiopia only) | Key Limits |
 |------|---------------|---------------|------------|
-| **Draft (no plan)** | Free | Free | Build and save one draft site (1 showroom, 5 sections, 50 products, 5 GB). Publishing requires a paid plan; an unpublished draft is deleted after 3 days |
-| **Normal** | ETB 100 | $1 | Business website publishing, 1 showroom, up to 5 sections, up to 50 products, 5 GB storage |
-| **Premium** | ETB 500 | $5 | 3 showrooms, up to 25 sections, 10,000 products, 50 GB storage, inventory catalog, bookings and appointments, external API data sources, bulk CSV import, full analytics |
-| **Pro** | ETB 1,000 | $10 | Unlimited sections, showrooms and products, 500 GB storage, everything in Premium, live GPS location tracking, priority support. Outbound webhooks, business API keys, custom domain and a white-label option are planned ("coming soon") and are **not** included in any plan yet |
-| **Enterprise** | Custom terms | Custom terms | Contact sales |
+| **Free** | Free | Free | One published website with the basic section types, 50 products and bookable services together, main sales numbers. One Free business per account. An unpublished draft is deleted after 3 days |
+| **Premium** | ETB 700 | $9 | One published website, the Premium section types, 10,000 products and services, inventory catalog, appointment booking, coupons, choosing the sections shown in the feed, bulk CSV import, charts and saves |
+| **Pro** | ETB 1,500 | $19 | One published website, all section types, 20,000 products and services, everything in Premium, booking of rooms, tours, rentals and classes, staff booking, booking deposits, partner commission sales, downloadable sales report, parcel tracking, live GPS location tracking. Outbound webhooks, business API keys, custom domain and a white-label option are planned ("coming soon") and are **not** included in any plan yet |
+| **Enterprise** | Custom terms | Custom terms | Contact sales. Everything in Pro with no limit on products and services. External API data sources are planned for Enterprise ("coming soon") and are **not** included yet |
+
+The type of each website section decides the plan; the plan page lists the types of each plan. The AI
+assistant and AI writing are part of every plan, with the same hourly limits for everyone. **Changes of 2026-12-23:** a website that already had a section type that moved to a higher plan keeps it. Tools that
+moved to a higher plan stay open to businesses that existed on that date for 30 days, or until their paid time ends if that
+is later; coupons, staff, deposits and partners already set up keep working after that. *(A lawyer should review this
+section before the production launch.)*
+
+**Twelve months cost the price of ten:** Premium ETB 7,000 or USD $90, Pro ETB 15,000 or USD $190.
+
+**Earlier prices.** The ETB prices rose on 2026-12-23 (Premium was ETB 500, Pro ETB 1,000). A business that had already
+paid for a plan in ETB at the earlier price can buy, renew or upgrade at the earlier prices until 2027-12-23. A USD
+subscription that was already running keeps its price until it is cancelled.
+
+**Normal (ETB 100 or USD $1) is no longer sold since 2026-12-22,** because Free includes the same. Time already paid for
+runs to its end; the website then moves to Free.
 
 ### 4.2 Billing Terms
 - **Billing currency:** ETB. USD prices apply only to businesses billed outside Ethiopia
-- **ETB plans** are prepaid through Chapa for the number of months you choose; **USD plans** are billed monthly in advance through Stripe and auto-renew unless cancelled
+- **ETB plans** are prepaid through Chapa for the number of months you choose; **USD plans** are billed monthly or yearly in advance, as you choose, through Stripe and auto-renew unless cancelled
 - **Taxes** added where applicable (VAT, withholding)
-- **After a subscription expires:** the site stays public for 24 hours, is then hidden from everyone but the owner, and is permanently deleted on day 10 unless renewed (the owner is warned on days 3, 7 and 9)
+- **After a subscription expires:** a website that fits Free (Section 4.1) moves to Free and stays online. A bigger site stays public for 24 hours, is then hidden from everyone but the owner, and is permanently deleted on day 10 unless renewed (the owner is warned on days 3, 7 and 9)
 - **Refunds** per the [Refund Policy](REFUND_POLICY.md)
 
 ### 4.3 Upgrades/Downgrades

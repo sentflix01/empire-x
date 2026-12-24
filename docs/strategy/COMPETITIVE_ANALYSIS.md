@@ -70,7 +70,7 @@
 | **Website Builder** | Basic (Online Store 2.0) | Full no-code builder (sections, themes, PWA) | **Nodbusiness** |
 | **Social Features** | None (apps only) | Native: feed, follows, chat, reviews, discovery | **Nodbusiness** |
 | **Payments** | Shopify Payments (global) + local | Buyer pays seller directly (bank transfer, Telebirr, COD) with receipt confirmation; Chapa/Stripe for plan billing only | **Nodbusiness** (local) |
-| **Pricing** | $29–$299/mo + 2% transaction | ETB 100 / 500 / 1,000 per month (USD $1/$5/$10), 0% commission | **Nodbusiness** |
+| **Pricing** | $29–$299/mo + 2% transaction | ETB 700 / 1,500 per month (USD $9/$19), 0% commission | **Nodbusiness** |
 | **African Market** | Limited (no local payments) | Direct local payment (Telebirr, bank transfer, COD) | **Nodbusiness** |
 | **Developer Ecosystem** | Mature (App Store, 8000+ apps) | Building (Marketplace, quality-adjusted share) | **Shopify** (now) |
 | **AI/ML** | Shopify Magic (basic) | AI Pricing (PATENT 1), Quality Share (PATENT 2), Discovery (PATENT 3) | **Nodbusiness** |
@@ -88,7 +88,7 @@
 | **Commerce** | Add-on (Wix Stores, Squarespace Commerce) | Native, unified | **Nodbusiness** |
 | **Social** | None (social links only) | Native feed, chat, follows, discovery | **Nodbusiness** |
 | **Payments** | Stripe, Square, PayPal (global) | Direct seller payment (Telebirr, bank transfer, COD) | **Nodbusiness** (local) |
-| **Pricing** | $16–$59/mo (site) + commerce add-on | ETB 100 / 500 / 1,000 per month (USD $1/$5/$10), 0% commission | **Nodbusiness** |
+| **Pricing** | $16–$59/mo (site) + commerce add-on | ETB 700 / 1,500 per month (USD $9/$19), 0% commission | **Nodbusiness** |
 | **AI** | Wix ADI (layout generation) | AI Pricing, Quality Share, Discovery, External Data | **Nodbusiness** |
 | **External Data** | None (static content only) | PATENT 4: Live API binding | **Nodbusiness** |
 | **African Market** | None (no local payments) | Direct local payment | **Nodbusiness** |
@@ -138,7 +138,7 @@
 | **Paystack Storefront** | Simple storefront | Payments integration | No builder, no social | Full builder + social |
 | **Jumia / Takealot** | Marketplace | Traffic, logistics | No brand ownership, high fees (15-20%) | Own brand, 0% commission |
 | **Konga / Kilimall** | Marketplace | Logistics, traffic | No brand ownership | Own brand, own customers |
-| **Local Web Dev Agencies** | Custom sites | Customization | Expensive ($2K+), slow, no maintenance | 10-min setup, from ETB 100/mo, self-serve |
+| **Local Web Dev Agencies** | Custom sites | Customization | Expensive ($2K+), slow, no maintenance | 10-min setup, from ETB 700/mo, self-serve |
 
 **Verdict:** Local payment companies build storefronts as payment acquisition tools — not full business OS. Marketplaces own the customer. Nodbusiness gives businesses ownership + payments + social + discovery in one.
 
@@ -231,7 +231,7 @@
 | Objection | Response |
 |-----------|----------|
 | "Wix has better designs" | "Our templates are built for COMMERCE + SOCIAL, not just pretty pages. And our AI prices them fairly — you pay for quality, not brand." |
-| "Wix is cheaper" | "Wix + commerce add-on + payments = $50+/mo. Nodbusiness Pro = ETB 1,000 (USD $10)/mo, 0% commission (social, analytics, COD)." |
+| "Wix is cheaper" | "Wix + commerce add-on + payments = $50+/mo. Nodbusiness Pro = ETB 1,500 (USD $19)/mo, 0% commission (social, analytics, COD)." |
 | "Wix has ADI (AI builder)" | "ADI builds static pages. Our PATENT 4 binds live external data (ERP, POS, logistics) to your sections. That's not a website — that's a living business OS." |
 
 ---

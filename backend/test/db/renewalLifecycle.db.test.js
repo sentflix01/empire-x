@@ -102,6 +102,8 @@ it('does not remove a business while a renewal is still confirming, and a late p
 it('removes a business ten days overdue when nothing is pending', async () => {
   const now = new Date();
   const id = await business('Gone', { end: new Date(now.getTime() - 11 * DAY) });
+  await pool.query(`INSERT INTO showrooms (owner_id, business_id, title, category, sections, status, slug)
+    VALUES ($1, $2, 'Gone', 'Business & Commerce', '[{"type":"portfolio"}]', 'published', $3)`, [owner.id, id, `gone-${tag()}${tag()}`]);
   await runBusinessSubscriptionLifecycle(now, { sendEmail: okEmail() });
   expect(await exists(id)).toBe(false);
   expect((await notifications('Business profile removed')).length).toBeGreaterThanOrEqual(1);
@@ -116,4 +118,55 @@ it('gives abandoned checkouts a last check, then expires them', async () => {
   expect(await paymentStatus(abandoned)).toBe('expired');
   expect(await paymentStatus(latePaid)).toBe('paid');
   expect(result.lateCheckoutsPaid).toBeGreaterThanOrEqual(1);
+});
+
+// Owner, 22 Dec 2026: a small website publishes on Free, so it is never removed for an ended plan.
+describe('a small website moves to Free when its plan ends', () => {
+  const site = (id, sections) => pool.query(
+    `INSERT INTO showrooms (owner_id, business_id, title, category, sections, status, slug)
+     VALUES ($1, $2, 'Site', 'Business & Commerce', $3, 'published', $4)`,
+    [owner.id, id, JSON.stringify(sections.map((type) => ({ type }))), `free-${tag()}${tag()}`]);
+  const row = async (id) => (await pool.query('SELECT tier, status, free_site_since, current_period_end FROM business_subscriptions WHERE business_id = $1', [id])).rows[0];
+  const { getBusinessSubscriptionAccess } = require('../../lib/businessSubscriptionPolicy');
+
+  it('keeps it online even ten days overdue, and removes a bigger one', async () => {
+    const now = new Date();
+    const small = await business('Small', { end: new Date(now.getTime() - 11 * DAY) });
+    const big = await business('Big', { end: new Date(now.getTime() - 11 * DAY) });
+    await site(small, ['hero', 'items']);
+    await site(big, ['hero', 'portfolio']);
+    const result = await runBusinessSubscriptionLifecycle(now, { sendEmail: okEmail() });
+    expect(result.movedToFree).toBe(1);
+    expect(await row(small)).toMatchObject({ tier: 'freemium', status: 'active', current_period_end: null });
+    expect(await getBusinessSubscriptionAccess(small)).toMatchObject({ paid: false, freeSite: true, hiddenFromPublic: false });
+    expect(await exists(big)).toBe(false);
+    expect(await notifications('Your website is now on Free')).toHaveLength(1);
+  });
+
+  it('leaves a card subscription alone until just before removal', async () => {
+    const now = new Date();
+    const id = await business('Card', { end: new Date(now.getTime() - 4 * DAY) });
+    await site(id, ['hero']);
+    await pool.query(`UPDATE business_subscriptions SET stripe_subscription_id = $2, billing_provider = 'stripe', status = 'past_due' WHERE business_id = $1`, [id, `sub_${tag()}`]);
+    await runBusinessSubscriptionLifecycle(now, { sendEmail: okEmail() });
+    expect((await row(id)).tier).toBe('normal');
+    await runBusinessSubscriptionLifecycle(new Date(now.getTime() + 6 * DAY), { sendEmail: okEmail() });
+    expect((await row(id)).tier).toBe('freemium');
+    // The leftover card subscription does not stop the owner editing the site on Free.
+    const { rows: [s] } = await pool.query('SELECT id FROM showrooms WHERE business_id = $1', [id]);
+    const { freeSiteBlocker } = require('../../lib/freeSite');
+    expect(await freeSiteBlocker(id, owner.id, [{ type: 'hero' }], s.id)).not.toBe('card_subscription');
+    const { rows: [kept] } = await pool.query('SELECT paid_tier_before_free FROM business_subscriptions WHERE business_id = $1', [id]);
+    expect(kept.paid_tier_before_free).toBe('normal');
+  });
+
+  it('tells the owner before the end that no payment is needed', async () => {
+    const now = new Date();
+    const id = await business('Soon Free', { end: new Date(now.getTime() + 2 * DAY) });
+    await site(id, ['hero']);
+    const sendEmail = okEmail();
+    await runBusinessSubscriptionLifecycle(now, { sendEmail });
+    const mail = sendEmail.mock.calls.find(([, , html]) => html.includes('Soon Free') && html.includes('do not need to pay'));
+    expect(mail).toBeTruthy();
+  });
 });

@@ -8,9 +8,10 @@
 > entry 2026-12-09 "Business-confidential documents" (Proposed, owner to confirm).
 
 > **⚠ Model correction (2026-12-05) — read before using any figure here.**
-> Current facts: revenue is **business subscriptions only** — Normal ETB 100,
-> Premium ETB 500, Pro ETB 1,000 per month (USD $1 / $5 / $10 only for
+> Current facts: revenue is **business subscriptions only** —
+> Premium ETB 700, Pro ETB 1,500 per month (USD $9 / $19 only for
 > businesses outside Ethiopia), Enterprise custom (`backend/lib/subscriptionPlans.ts`).
+> Free publishes one small website; Normal (ETB 100) is no longer sold (2026-12-22).
 > Commission is **0%**, buyers pay sellers **directly**, Nodbusiness holds **no
 > customer funds** and the **wallet is retired** (decision 2026-10-16,
 > `docs/decisions/platform-model-decisions.md`). There is **no M-Pesa
@@ -23,6 +24,9 @@
 > $90K, $230K and $300K). **Owner action:** rebuild one financial model as the
 > single source of truth and regenerate these tables from it before sending
 > this document to anyone. Figures below are kept only as history.
+
+> **Newer (2026-12-23):** costs, prices and cases for the paid production app are in
+> [PRICING_RESEARCH.md](PRICING_RESEARCH.md), with a model that can be run again.
 
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
@@ -64,7 +68,7 @@
 
 | Stream | Model | Year 1 | Year 2 | Year 3 |
 |--------|-------|--------|--------|--------|
-| **Subscriptions** (live) | Normal ETB 100 / Premium ETB 500 / Pro ETB 1,000 per month (USD $1/$5/$10 outside Ethiopia); Enterprise custom (`backend/lib/subscriptionPlans.ts`, decision 2026-10-16) | Pending rebuild | Pending rebuild | Pending rebuild |
+| **Subscriptions** (live) | Premium ETB 700 / Pro ETB 1,500 per month (USD $9/$19 outside Ethiopia; Normal no longer sold; one small website is free); Enterprise custom (`backend/lib/subscriptionPlans.ts`, decision 2026-10-16) | Pending rebuild | Pending rebuild | Pending rebuild |
 | **Template Marketplace** | Not built (concept) | — | — | — |
 | **Featured Placement** | Not built (concept) | — | — | — |
 | **Transaction Fees** | Retired: 0% commission, no customer funds held | — | — | — |
@@ -89,7 +93,7 @@
 
 | Metric | Value | Calculation |
 |--------|-------|-------------|
-| **Avg Plan** | Pending | Recompute from a real paying-customer mix across Normal/Premium/Pro (ETB 100/500/1,000) |
+| **Avg Plan** | Pending | Recompute from a real paying-customer mix across Premium/Pro (ETB 700/1,500), with businesses on Free counted at 0 |
 | **Marketplace Attach** | — | Not applicable: no marketplace built |
 | **Avg Marketplace Spend** | — | Not applicable |
 | **Transaction Fees** | $0 | 0% commission |

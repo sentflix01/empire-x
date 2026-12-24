@@ -8,9 +8,10 @@
 > entry 2026-12-09 "Business-confidential documents" (Proposed, owner to confirm).
 
 > **⚠ Model correction (2026-12-05) — read before using any figure here.**
-> Current facts: revenue is **business subscriptions only** — Normal ETB 100,
-> Premium ETB 500, Pro ETB 1,000 per month (USD $1 / $5 / $10 only for
+> Current facts: revenue is **business subscriptions only** —
+> Premium ETB 700, Pro ETB 1,500 per month (USD $9 / $19 only for
 > businesses outside Ethiopia), Enterprise custom (`backend/lib/subscriptionPlans.ts`).
+> Free publishes one small website; Normal (ETB 100) is no longer sold (2026-12-22).
 > Commission is **0%**, buyers pay sellers **directly**, Nodbusiness holds **no
 > customer funds** and the **wallet is retired** (decision 2026-10-16,
 > `docs/decisions/platform-model-decisions.md`). There is **no M-Pesa
@@ -172,10 +173,9 @@ Content:
   Headline: "Simple subscriptions; sellers keep 100% of their sales"
 
   Live today: Subscriptions (backend/lib/subscriptionPlans.ts)
-    • No free business tier (unsubscribed drafts are deleted after 3 days)
-    • Normal: ETB 100/month (USD $1 outside Ethiopia)
-    • Premium: ETB 500/month (USD $5)
-    • Pro: ETB 1,000/month (USD $10)
+    • Free: one small website (5 basic sections, 50 products)
+    • Premium: ETB 700/month (USD $9)
+    • Pro: ETB 1,500/month (USD $19)
     • Enterprise: custom
     • 0% commission: buyers pay sellers directly
 

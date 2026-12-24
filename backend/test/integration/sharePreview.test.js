@@ -4,7 +4,7 @@ const request = require('supertest');
 const express = require('express');
 const pool = require('../helpers/mockPool');
 
-jest.mock('../../lib/businessSubscriptionPolicy', () => ({ getBusinessSubscriptionAccess: jest.fn() }));
+jest.mock('../../lib/businessSubscriptionPolicy', () => ({ getBusinessSubscriptionAccess: jest.fn(), withoutSectionsAbovePlan: async (rows) => rows }));
 const policy = require('../../lib/businessSubscriptionPolicy');
 const sharePreview = require('../../routes/sharePreview');
 

@@ -162,7 +162,7 @@ describe('subscription billing periods in the webhook (F-C2)', () => {
     expect((insert[1] as unknown[]).slice(5)).toEqual([null, null]);
   });
 
-  it('customer.subscription.updated takes the item period and never moves the end back', async () => {
+  it('customer.subscription.updated keeps the paid end date: only a paid invoice extends the plan', async () => {
     await postEvent({
       id: 'evt_updated',
       type: 'customer.subscription.updated',
@@ -177,7 +177,7 @@ describe('subscription billing periods in the webhook (F-C2)', () => {
     });
 
     const [update] = callsMatching('UPDATE business_subscriptions SET');
-    expect(update[0]).toContain('current_period_end   = GREATEST(COALESCE($4, current_period_end), current_period_end)');
+    expect(update[0]).toContain('current_period_end   = COALESCE(current_period_end, $4)');
     const [status, cancel, start, end, subId] = update[1] as [string, boolean, Date, Date, string];
     expect([status, cancel, subId]).toEqual(['active', false, 'sub_1']);
     expect(start.toISOString()).toBe('2026-11-15T00:00:00.000Z');

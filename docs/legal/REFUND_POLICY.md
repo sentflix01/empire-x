@@ -37,7 +37,7 @@ This Refund Policy explains when and how refunds are issued for purchases made t
 > button for subscriptions: refunds are handled by email and paid back
 > through the original payment provider.
 
-### 2.1 Business Plans (Normal, Premium, Pro, Enterprise)
+### 2.1 Business Plans (Premium, Pro, Enterprise, and Normal until its paid time ends)
 
 | Scenario | Refund Eligibility | Amount |
 |----------|-------------------|--------|

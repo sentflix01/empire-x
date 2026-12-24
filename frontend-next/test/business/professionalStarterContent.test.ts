@@ -68,7 +68,7 @@ describe('Professional Services starter content', () => {
       expect(sample(t, 'starter').activeSections).toContain('pricing');
       expect(plans.every((p) => p.period === '/month')).toBe(true);
     }
-    for (const t of ['Event Management', 'Wedding Planner']) expect(sample(t, 'starter').activeSections).toContain('event_request');
+    for (const t of ['Event Management', 'Wedding Planner']) expect(sample(t, 'starter').higher).toContain('event_request');
     expect(sample('HR & Recruitment', 'premium').activeSections).toContain('job_openings');
   });
 

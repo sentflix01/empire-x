@@ -21,10 +21,12 @@ export async function closeGuide(page: Page) {
  * Signs in and opens Studio on the first Business & Commerce template, or on
  * the named template of another category (Step 10: "Vehicle Import" in
  * Transport & Logistics has a car with its facts in one line).
+ * The Starter page has basic sections only; `sample: 'Premium'` opens the page with
+ * the sections a paid plan adds (DECISIONS 2026-12-23).
  * The form is shown, as most tests compare the page with it; `form: 'default'`
  * leaves Studio's own start, the form hidden (Step 13).
  */
-export async function openStudio(page: Page, { category = 'Business & Commerce', template, form = 'shown' }: { category?: string; template?: string; form?: 'shown' | 'default' } = {}) {
+export async function openStudio(page: Page, { category = 'Business & Commerce', template, sample = 'Starter', form = 'shown' }: { category?: string; template?: string; sample?: 'Starter' | 'Premium'; form?: 'shown' | 'default' } = {}) {
   if (form === 'shown') {
     await page.addInitScript(() => { try { if (localStorage.getItem('nb_studio_form_hidden') === null) localStorage.setItem('nb_studio_form_hidden', '0'); } catch { /* not this page */ } });
   }
@@ -42,7 +44,7 @@ export async function openStudio(page: Page, { category = 'Business & Commerce',
   await closeGuide(page);
   // The card is display-only; the name row under it is the button that picks the template.
   await tile.locator('button[aria-pressed]').last().click();
-  await page.getByRole('button', { name: 'Customize Starter' }).click();
+  await page.getByRole('button', { name: `Customize ${sample}` }).click();
   await expect(page.locator('[data-preview-section=hero] [data-inline-field=title]')).toBeVisible({ timeout: 30_000 });
   await closeGuide(page);
 }

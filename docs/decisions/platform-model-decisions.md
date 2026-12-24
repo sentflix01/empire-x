@@ -63,7 +63,14 @@ Billing currency is **ETB**. These prices are final and replace every other pric
 | Pro | ETB 1,000 / month |
 | Enterprise | Custom terms |
 
-USD equivalents ($1 / $5 / $10) remain in `backend/lib/subscriptionPlans.ts` **only for billing businesses outside Ethiopia**. They are not shown to Ethiopian businesses. Whether foreign billing is offered at all is a separate future decision.
+> **Update 2026-12-22 (owner):** the Normal plan is removed from sale. The levels are Free, Premium, Pro and
+> Enterprise. Free publishes one small website, so §4 and §5 below no longer need a paid plan for
+> it, and §6 applies only to websites too big for Free (`project-brain/DECISIONS.md`, 2026-12-22).
+
+> **Update 2026-12-23 (owner):** Premium is ETB 700 (USD $9) and Pro ETB 1,500 (USD $19); 12 months cost 10. Earlier ETB
+> payers keep 500 / 1,000 until 2027-12-23 (`project-brain/DECISIONS.md`). The table above is the earlier decision.
+
+USD equivalents ($1 / $5 / $10 at the time) remain in `backend/lib/subscriptionPlans.ts` **only for billing businesses outside Ethiopia**. They are not shown to Ethiopian businesses. Whether foreign billing is offered at all is a separate future decision.
 
 ## 4. Business and site structure
 

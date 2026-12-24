@@ -1,5 +1,34 @@
 # Project Brain Changelog
 
+## 2026-12-22 — Plan for companies that already have a website
+
+- **AI is part of every plan; only Enterprise has no limit.** The monthly AI count is removed (hourly limits stay). Pro has
+  20,000 products and services. Admin → Enterprise puts a business on Enterprise until an agreed day (DECISIONS 2026-12-23).
+- **New levels: the type of a section decides the plan**, not the number. Every level has one published website; products
+  and services count together (50 / 10,000 / 20,000); coupons and feed card choice from
+  Premium; rooms, tours, rentals, classes, staff, deposits, partner sales and the report on Pro. Existing websites keep their
+  sections. Storage and priority support are no longer named (DECISIONS 2026-12-23, "The type of a section").
+- **Plan audit: ten problems fixed**, each with a test. An old checkout no longer buys more than was paid; product and
+  website limits cannot be passed by detaching products, unpublishing or sending requests together; card customers can
+  move to ETB; a failed card renewal gives no free time; Free owners of two lapsed businesses can edit both; the feed
+  hides sections above the plan; charts are locked on the server (DECISIONS 2026-12-23, "Plan audit").
+- **Every level gets what its plan says, and the server checks it.** Fixed: website and product limits on Premium, the
+  product catalogue on Premium, online booking and full analytics open to Free, plans of owners with several businesses,
+  and Pro sections after moving to Premium. Table: `docs/backend/SUBSCRIPTIONS.md` (DECISIONS 2026-12-23).
+- "Start from scratch" in Studio now starts with a page that publishes on Free in every category (it had 6 or more sections
+  in nine of ten), and the plan page says how to publish free when only the sections need Premium.
+- New prices: Premium ETB 700 / USD 9, Pro ETB 1,500 / USD 19, 12 months for the price of 10; sellers who paid earlier keep
+  their ETB price until 23 Dec 2027 (DECISIONS 2026-12-23).
+- Added the seller price survey (English, Amharic draft) and its answer sheet in `docs/finance/`.
+- Added `docs/finance/PRICING_RESEARCH.md` and `docs/finance/pricing-model.mjs`: cost of the paid production app,
+  other platforms, the market and proposed prices (DECISIONS 2026-12-23, Proposed). No price changed.
+- Free publishes one small website, and small websites move to Free when a plan ends (DECISIONS 2026-12-22, "Free
+  publishes one small website").
+- The Normal plan is no longer sold: Free, Premium, Pro and Enterprise remain. External API data is
+  Enterprise only and coming soon (DECISIONS 2026-12-22, "Normal plan removed").
+- Added `docs/product/CONNECTED_BUSINESS_PLAN.md` (planned, not built) and its line in the document register;
+  linked from `docs/product/DEVELOPER_PLATFORM_PLAN.md` (DECISIONS 2026-12-22, "Connected businesses").
+
 ## 2026-12-23 — A deleted account's business is hidden and its payment details are deleted
 
 - Its business page leaves search, the map, lists, link previews, the sitemap and the AI assistant, and takes no new

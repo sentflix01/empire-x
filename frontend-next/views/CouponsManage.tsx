@@ -12,6 +12,8 @@ import { fromNow } from "@/lib/date";
 import { useTranslation } from 'react-i18next';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
+import PlanNote from '@/components/subscription/PlanNote';
+import { usePlanFeatures } from '@/lib/usePlanFeatures';
 import { formatAmount } from "@/lib/money";
 
 /** A coupon as /api/coupons/mine returns it. Money columns arrive as decimal strings. */
@@ -28,6 +30,7 @@ interface Coupon {
 }
 
 function CouponsManage() {
+  const locked = usePlanFeatures().locked('coupons');
   const { t } = useTranslation();
   const [coupons, setCoupons] = useState<Coupon[]>([]);
   const [loading, setLoading] = useState(true);
@@ -125,6 +128,7 @@ function CouponsManage() {
           </div>
           <Button
             onClick={() => setShowForm(!showForm)}
+            disabled={locked}
             size="sm"
             className="rounded-full bg-primary hover:bg-primary-hover"
           >
@@ -132,8 +136,10 @@ function CouponsManage() {
           </Button>
         </div>
 
+        {locked && <div className="mb-5"><PlanNote text={t('billing.toolNeeds.coupons')} tier="premium" testId="coupons-plan-note" /></div>}
+
         {/* Create Form */}
-        {showForm && (
+        {showForm && !locked && (
           <div className="bg-card rounded-2xl border border-border/50 p-5 mb-5 space-y-4">
             <h2 className="font-semibold text-sm">New Discount Code</h2>
 

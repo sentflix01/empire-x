@@ -92,7 +92,7 @@ test.beforeAll(async () => {
   }
 
   const checkout = await api<{ tx_ref?: string }>('/api/subscriptions/checkout', sellerToken, {
-    method: 'POST', body: JSON.stringify({ business_id: businessId, plan: 'normal', months: 1 }),
+    method: 'POST', body: JSON.stringify({ business_id: businessId, plan: 'premium', months: 1 }),
   });
   if (checkout.status === 503) { skipReason = 'Chapa sandbox not enabled on this backend (CHAPA_SECRET_KEY=SANDBOX)'; return; }
   if (checkout.body.tx_ref) {

@@ -29,7 +29,7 @@ import pool from '../db/pool';
 import logger from '../lib/logger';
 import * as apiError from '../lib/apiError';
 import { requireAuth, optionalAuth } from '../middleware/auth';
-import { getBusinessSubscriptionAccess } from '../lib/businessSubscriptionPolicy';
+import { getBusinessSubscriptionAccess, takesBookingsFor, takesOnlineBookings, withoutSectionsAbovePlan } from '../lib/businessSubscriptionPolicy';
 import { businessViewGate, rejectViewGate } from '../lib/siteVisibility';
 import { getPrimaryFrontendUrl } from '../lib/frontendUrl';
 import { sendCustomEmail } from '../utils/mailer';
@@ -428,6 +428,7 @@ router.post('/bookings', guestLimiter, optionalAuth, async (req: Request, res: R
     if (req.user?.id === room.owner_id) { apiError.validationError(res, 'You cannot book your own business'); return; }
     const access = await getBusinessSubscriptionAccess(room.business_id);
     if (rejectViewGate(res, businessViewGate(access, req), 'This business is not available')) return;
+    if (!await takesBookingsFor(access, room.kind === 'room' ? 'rooms' : 'rentals')) { apiError.notFound(res, 'This room is not available'); return; }
     const stay = validateStay(body as never, room);
     if ('error' in stay) { apiError.validationError(res, stay.error); return; }
     // A vehicle rented by the day (Hospitality audit F-005): same calendar, its own words.
@@ -560,6 +561,7 @@ router.post('/tour-bookings', guestLimiter, optionalAuth, async (req: Request, r
     if (req.user?.id === dep.owner_id) { apiError.validationError(res, 'You cannot book your own business'); return; }
     const access = await getBusinessSubscriptionAccess(dep.business_id);
     if (rejectViewGate(res, businessViewGate(access, req), 'This business is not available')) return;
+    if (!await takesBookingsFor(access, 'tours')) { apiError.notFound(res, 'This departure is not available'); return; }
     const todayAddis = new Intl.DateTimeFormat('en-CA', { timeZone: BOOKING_TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
     if (dep.start_date <= todayAddis) { apiError.validationError(res, 'This departure has already left'); return; }
 
@@ -1166,9 +1168,9 @@ function dateRequestHandler(kind: 'catering' | 'event') {
       res.status(503).json({ error: kind === 'catering' ? 'Catering requests are not available right now' : 'Date requests are not available right now', code: 'FEATURE_OFF' }); return;
     }
     const { rows: sites } = await pool.query<{ owner_id: string; business_id: string | null; sections: unknown }>(
-      `SELECT owner_id, business_id, sections FROM showrooms WHERE id=$1 AND status='published'`, [showroomId],
+      `SELECT owner_id, business_id, sections, kept_sections FROM showrooms WHERE id=$1 AND status='published'`, [showroomId],
     );
-    const site = sites[0];
+    const [site] = await withoutSectionsAbovePlan(sites);
     const sections = site ? (typeof site.sections === 'string' ? (() => { try { return JSON.parse(site.sections as string); } catch { return []; } })() : site.sections) : [];
     if (!site || !Array.isArray(sections) || !sections.some((s: { type?: string }) => s?.type === section)) {
       apiError.notFound(res, kind === 'catering' ? 'This business does not take catering requests here' : 'This business does not take date requests here'); return;
@@ -1230,9 +1232,9 @@ async function isEducationSite(showroomId: string): Promise<boolean> {
 /** A published website and its sections, or null; refuses the owner and hidden businesses. */
 async function publishedSite(req: Request, res: Response, showroomId: string, missing: string): Promise<{ site: SiteRow; sections: Array<Record<string, unknown>> } | null> {
   const { rows } = await pool.query<SiteRow>(
-    `SELECT s.owner_id, s.business_id, s.sections, b.business_type FROM showrooms s LEFT JOIN businesses b ON b.id = s.business_id
+    `SELECT s.owner_id, s.business_id, s.sections, s.kept_sections, b.business_type FROM showrooms s LEFT JOIN businesses b ON b.id = s.business_id
       WHERE s.id=$1 AND s.status='published'`, [showroomId]);
-  const site = rows[0];
+  const [site] = await withoutSectionsAbovePlan(rows); // a section above the plan takes no requests
   if (!site) { apiError.notFound(res, missing); return null; }
   const raw = typeof site.sections === 'string' ? (() => { try { return JSON.parse(site.sections as string); } catch { return []; } })() : site.sections;
   const sections = Array.isArray(raw) ? raw.filter((x) => x && typeof x === 'object') as Array<Record<string, unknown>> : [];
@@ -1757,6 +1759,7 @@ router.post('/enrolments', guestLimiter, optionalAuth, async (req: Request, res:
       if (req.user?.id && req.user.id === cls.owner_id) { apiError.validationError(res, 'You cannot enrol in your own class'); return; }
       const access = await getBusinessSubscriptionAccess(cls.business_id);
       if (rejectViewGate(res, businessViewGate(access, req), 'This class is not available')) return;
+      if (!await takesBookingsFor(access, 'classes')) { apiError.notFound(res, 'This class is not available'); return; }
       const learner = learnerInput(res, body, cls.for_children);
       if (!learner) return;
       ownerId = cls.owner_id;
@@ -2001,6 +2004,7 @@ router.post('/gifts', guestLimiter, optionalAuth, async (req: Request, res: Resp
     if (req.user?.id && offer.owner_id === req.user.id) { apiError.validationError(res, 'You cannot buy from your own business'); return; }
     const access = await getBusinessSubscriptionAccess(offer.business_id);
     if (rejectViewGate(res, businessViewGate(access, req), `This ${giftWord} is not available`)) return;
+    if (!takesOnlineBookings(access)) { apiError.notFound(res, `This ${giftWord} is not available`); return; }
     const price = Number(offer.price);
     const token = crypto.randomBytes(32).toString('base64url');
     const { rows } = await pool.query(
@@ -2102,6 +2106,7 @@ router.post('/appointments', appointmentLimiter, optionalAuth, async (req: Reque
     if (req.user?.id && service.owner_id === req.user.id) { apiError.validationError(res, 'You cannot book your own business'); return; }
     const access = await getBusinessSubscriptionAccess(service.business_id);
     if (rejectViewGate(res, businessViewGate(access, req), 'This service is not available')) return;
+    if (!takesOnlineBookings(access)) { apiError.notFound(res, 'This service is not available'); return; }
 
     const date = new Date(startsAt.getTime() + 3 * 3600_000).toISOString().slice(0, 10);
     const occupiedEnd = new Date(startsAt.getTime() + (service.duration_minutes + service.buffer_minutes) * 60_000);

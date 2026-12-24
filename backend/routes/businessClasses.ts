@@ -14,6 +14,8 @@
 import { Router } from 'express';
 import type { NextFunction, Request, Response } from 'express';
 import pool from '../db/pool';
+import { refuseOverItemLimit } from '../lib/freeSite';
+import { planLocked } from '../lib/planLock';
 import logger from '../lib/logger';
 import * as apiError from '../lib/apiError';
 import { optionalAuth, requireAuth } from '../middleware/auth';
@@ -62,12 +64,13 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
   }
 });
 
-router.post('/', requireAuth, async (req: Request, res: Response) => {
+router.post('/', requireAuth, planLocked(() => true, async (req: Request, res: Response) => {
   const fields = classFields((req.body ?? {}) as Record<string, unknown>, false);
   if ('error' in fields) { apiError.validationError(res, fields.error as string); return; }
   try {
     if (await featureOff(req, res)) return;
     if (!(await ownedBusiness(req, res))) return;
+    if (await refuseOverItemLimit(res, req.params.businessId, 1)) return;
     const { rows: [count] } = await pool.query('SELECT COUNT(*)::int AS n FROM classes WHERE business_id = $1 AND starts_on >= CURRENT_DATE', [req.params.businessId]);
     if (count.n >= MAX_CLASSES_PER_BUSINESS) { res.status(409).json({ error: `A business can list up to ${MAX_CLASSES_PER_BUSINESS} upcoming classes` }); return; }
     const keys = Object.keys(fields);
@@ -81,7 +84,7 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
     logger.error({ err: (err as Error).message }, 'Create class failed');
     apiError.serverError(res, 'Could not save the class');
   }
-});
+}));
 
 router.put('/:classId', requireAuth, async (req: Request, res: Response) => {
   const body = { ...((req.body ?? {}) as Record<string, unknown>) };

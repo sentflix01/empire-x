@@ -10,6 +10,7 @@ import { offlineAnswer } from "@/lib/aiOffline";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/lib/AuthContext";
 import { usePathname } from "next/navigation";
+import { apiErrorBody, apiErrorMessage } from '@/lib/apiErrorMessage';
 import { BRAND } from '@/lib/brandAssets';
 
 interface AssistantSourceLink {
@@ -621,7 +622,14 @@ function AiAssistantWidget() {
       }, requestHistoryKey);
       setLoading(false);
       return;
-    } catch {
+    } catch (err) {
+      // The hourly or monthly number is used up: say so, instead of "try again".
+      const refused = apiErrorBody(err);
+      if (refused?.status === 429 && !tourMovedOn()) {
+        addMessage({ role: "assistant", content: apiErrorMessage(err, t('ai.apiFallback')), ts: Date.now() }, requestHistoryKey);
+        setLoading(false);
+        return;
+      }
       // API failed — fall through to the localized fallback.
     }
 

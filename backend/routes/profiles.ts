@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { liveSubscriptionSql } from '../lib/liveBusinessSql';
 import type { Request, Response } from 'express';
 import type { Redis as RedisClient } from 'ioredis';
 import logger from '../lib/logger';
@@ -76,8 +77,7 @@ async function ownersWithVisibleBusiness(userIds: unknown[]): Promise<Set<string
   if (!userIds.length) return new Set();
   const { rows } = await pool.query(
     `SELECT DISTINCT b.owner_id FROM businesses b JOIN business_subscriptions bs ON bs.business_id=b.id
-     WHERE b.owner_id = ANY($1::uuid[]) AND bs.tier <> 'freemium'
-       AND bs.current_period_end > NOW() - INTERVAL '24 hours'`,
+     WHERE b.owner_id = ANY($1::uuid[]) AND ${liveSubscriptionSql('bs')}`,
     [userIds],
   );
   return new Set(rows.map((row: { owner_id: unknown }) => String(row.owner_id)));

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import pool from '../db/pool';
+import { refuseWithoutFeature } from '../middleware/tierLimit';
 import logger from '../lib/logger';
 import { requireAuth, optionalAuth } from '../middleware/auth';
 import { requireSignInForPersonal } from '../lib/siteVisibility';
@@ -130,6 +131,14 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
     res.status(400).json({ error: 'Choose a business, profile owner, commission from 0.01–50%, at least one offering, and expiry within one year' }); return;
   }
   if (profile_owner_id === req.user!.id) { res.status(400).json({ error: 'A business owner cannot partner with their own profile' }); return; }
+  try {
+    const { rowCount } = await pool.query('SELECT 1 FROM businesses WHERE id=$1 AND owner_id=$2', [business_id, req.user!.id]);
+    // New partners need Pro; running partnerships go on until they end.
+    if (rowCount && await refuseWithoutFeature(res, business_id, 'partner_sales')) return;
+  } catch (error) {
+    logger.error({ err: error }, 'Failed to create profile partnership');
+    res.status(500).json({ error: 'Failed to create partnership' }); return;
+  }
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
