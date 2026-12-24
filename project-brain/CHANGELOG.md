@@ -254,6 +254,7 @@
 - Sample photos batch 101: twelve weak gallery photos replaced.
 - Sample photos batch 102: nine weak About and gallery photos replaced.
 - Sample photos batch 103: nine weak About and gallery photos replaced.
+- Sample photos batch 104: eight weak About and gallery photos replaced.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
