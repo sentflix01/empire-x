@@ -42,9 +42,13 @@ describe('LandingContent', () => {
     const logo = within(hero).getByTestId('globe-logo');
     expect(logo).not.toHaveClass('mx-auto');
     expect(logo).toHaveClass('w-[clamp(4.5rem,min(30vw,24svh),16rem)]');
-    // The lead shows on phones; only very short (landscape) screens hide it.
-    const lead = within(hero).getByText(/Share your moments/);
-    expect(lead.className).toContain('[@media(max-height:419px)]:hidden');
+    // The line under the headline (owner, 24 Dec 2026): the two everyday skills are enough to build
+    // the website, update or edit it anytime and run it. It shows on phones; only very short
+    // (landscape) screens hide it. The old lead is no longer shown.
+    const lead = within(hero).getByText('If you can post photos and write something, you can build your business website, update or edit it anytime and run it.');
+    expect(lead).toHaveClass('font-semibold', 'text-white');
+    expect(lead.closest('p')!.className).toContain('[@media(max-height:419px)]:hidden');
+    expect(within(hero).queryByText(/Share your moments/)).toBeNull();
     expect(within(hero).queryByText('Social + commerce in one app')).toBeNull();
   });
 

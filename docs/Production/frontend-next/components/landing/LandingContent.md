@@ -60,3 +60,10 @@ only clip, was in the slider; it shows again with "Try it first". No video lengt
 ## 4. What does it touch?
 
 **Source:** `frontend-next/components/landing/LandingContent.tsx`
+
+Since 24 Dec 2026 (DECISIONS "Landing hero: the line under the headline says
+two everyday skills are enough", Accepted) the line under the headline reads,
+in bold white: "If you can post photos and write something, you can build your
+business website, update or edit it anytime and run it." (`landing.heroSkills`).
+It replaces the earlier lead ("Share your moments…", `landing.heroLead`, kept in
+the locale files) and, like it, is hidden only on screens under 420 px tall.
