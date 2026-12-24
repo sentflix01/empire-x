@@ -10,6 +10,7 @@
  */
 import { Router } from 'express';
 import type { Request, Response } from 'express';
+import { tellMembershipEnded } from '../lib/memberships';
 import { tellWhenFull } from '../lib/loyalty';
 import logger from '../lib/logger';
 import pool from '../db/pool';
@@ -349,6 +350,7 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
       ? await cancelOrderAndReleaseInventory(pool, req.params.id, String(existing.status))
       : await updateRecord('orders', req.params.id, updates);
     if (!updated) { res.status(409).json({ error: 'Order changed; refresh and try again' }); return; }
+    if ((updates as {status?:string}).status === 'cancelled' && existing.product_type === 'membership' && existing.buyer_id !== req.user!.id) void tellMembershipEnded(req.params.id);
     if ((updates as {status?:string}).status === 'completed') {
       // Keep the commission write retryable if a previous request changed the
       // order state but failed while recording the ledger entry. This insert is

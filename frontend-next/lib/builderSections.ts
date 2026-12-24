@@ -950,6 +950,25 @@ export const SECTION_TYPES: SectionType[] = [
       { key: "loyMin",    label: "Smallest order that counts (optional)", type: "text", placeholder: "100 ETB" },
     ],
   },
+  {
+    key: "memberships", label: "Memberships", icon: "IdCard", tier: "pro",
+    purpose: "Customers join a plan by the month and pay you directly. They see the end date and get a reminder before it.",
+    tierLabel: "Pro feature",
+    fields: [
+      { ...TITLE("Become a member"), key: "memTitle" },
+      { key: "memDesc", label: "A few words (optional)", type: "textarea", placeholder: "Train as often as you like." },
+      {
+        key: "memPlans", label: "Plans", type: "repeater",
+        hint: "Customers can join a plan that has a name and a price in birr. A membership starts when you confirm the payment in Orders, and never renews by itself.",
+        itemFields: [
+          { key: "name",     label: "Plan name", type: "text", placeholder: "Gym, all days" },
+          { key: "fee",      label: "Price in birr, for the whole time", type: "text", placeholder: "1,500 ETB" },
+          { key: "months",   label: "How many months (1 to 12)", type: "text", placeholder: "1" },
+          { key: "includes", label: "What is included (optional)", type: "textarea", placeholder: "All machines, one class a week" },
+        ],
+      },
+    ],
+  },
   // ── Living sections: fill themselves from the business's real data ─────────
   {
     key: "payment_info", label: "How to pay me", icon: "Wallet", tier: "freemium",

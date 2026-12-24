@@ -118,6 +118,7 @@ const RETENTION: [string, string][] = [
   ['Plan payment records', '10 years, for tax records.'],
   ['Earlier versions of your published website', 'The last 10 for each website, which only you can open. You can delete any of them in Studio, and all are deleted with the website or your account.'],
   ['Waiting lists on a business website (name, phone or email)', 'Until 30 days after the business tells you, or 12 months after you joined. You can leave the list sooner. Deleted with the website, or with your account if you joined signed in.'],
+  ['Memberships at a business', 'Until you delete your account, together with the order. The business sees your name, your plan and its end date.'],
   ['Loyalty cards at a business', 'Until you give the card back or delete your account. The business sees your name and how many stamps you have.'],
   ['Live location (businesses that share it)', 'Only the latest position, replaced at each update and deleted with your account.'],
   ['Reports and moderation decisions', '2 years after the decision.'],

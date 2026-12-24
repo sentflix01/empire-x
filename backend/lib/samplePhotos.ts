@@ -77,6 +77,7 @@ const SECTION_NAMES: Record<string, string> = {
   payment_plan: 'Payment plan',
   waiting_list: 'Waiting list',
   loyalty_card: 'Loyalty card',
+  memberships: 'Memberships',
   payment_info: 'How to pay me',
   inventory_catalog: 'Product catalogue',
   live_location_tracking: 'Live location',

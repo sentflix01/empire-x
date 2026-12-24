@@ -9,6 +9,9 @@
   migrate135, flag `waiting_list`, daily job `waiting-list-cleanup`; DECISIONS 2026-12-24).
 - Pro: Loyalty card. A stamp for each order the seller confirmed as paid, and a reward the owner gives (`loyalty_cards`,
   migrate136, flag `loyalty_card`; DECISIONS 2026-12-24).
+- Pro: Memberships. Customers join a plan of 1 to 12 months and pay the business directly; the time starts when the seller
+  confirms the payment, and one reminder comes 3 days before the end (`memberships`, migrate137, flag `memberships`,
+  job `membership-reminders`; DECISIONS 2026-12-24). This was the last of the 12 new sections.
 
 ## 2026-12-22 — Plan for companies that already have a website
 

@@ -4235,7 +4235,7 @@ items in the open list until confirmed.
 ### 2026-12-24 — Loyalty card section (Pro)
 
 - **Status:** The section, its level and "counted from confirmed orders": Accepted by the owner (2026-12-23, "Keep all
-  12"). How it works, below: **Proposed (owner to confirm)**.
+  12"). How it works, below: Accepted by the owner (2026-12-24, "Rules OK").
 - **Decision:**
   1. A customer with an account presses "Get my card". Orders made after that count; earlier orders do not.
   2. One order is one stamp, whatever its size, when the seller confirmed the payment or the order was completed. The
@@ -4254,3 +4254,27 @@ items in the open list until confirmed.
   count only when they are orders in the app.
 - **How to reverse:** turn off the flag `loyalty_card`; no new cards. The tables may stay.
 - **Related documentation:** `backend/lib/loyalty.ts`, `docs/legal/PRIVACY_POLICY.md` §9, `docs/backend/DATABASE.md`.
+
+### 2026-12-24 — Memberships section (Pro)
+
+- **Status:** The section, its level and "customers pay the business directly": Accepted by the owner (2026-12-23, "Keep
+  all 12"). How it works, below: **Proposed (owner to confirm)**.
+- **Decision:**
+  1. The owner lists plans with a name, one price in birr and 1 to 12 months. A customer with an account orders one; it is
+     an ordinary order (`product_type` `membership`), paid directly to the business.
+  2. The time starts when the seller confirms the payment, never when the customer says it is paid.
+  3. Nothing renews or is charged by itself. Paying early adds the next period after the current one, so no days are lost.
+  4. The member gets one notification 3 days before the end, not when the next period is already paid. No email: the free
+     email allowance is shared with sign-in codes.
+  5. The owner sees the name, plan and end date, and for 30 days those who ended. "End" cancels the order of the last
+     period and tells the member; the business gives money back itself, because the platform never holds it.
+  6. When Pro ends, nobody can order a plan, but paid periods go on and their reminders are still sent.
+  7. The customer sends the price and length they saw; a plan changed in between is refused, not sold at another price.
+     A plan changed or removed later does not touch periods already paid.
+  8. Buying a membership gives no loyalty stamp, as for gift cards and packages.
+- **Options rejected:** automatic monthly charges (needs stored cards or a wallet, and consent and cancellation rules; the
+  platform does not hold customers' money); a start date chosen by the customer (more to explain, and disputes before the
+  payment arrives); members without an account (no safe way to show the end date or renew).
+- **Limit to know:** there is no code or gate at the door; the business checks the name in its list.
+- **How to reverse:** turn off the flag `memberships`; no new orders for plans. The table may stay.
+- **Related documentation:** `backend/lib/memberships.ts`, `docs/legal/PRIVACY_POLICY.md` §9, `docs/backend/DATABASE.md`.

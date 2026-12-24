@@ -32,12 +32,12 @@ export function loyaltyRule(sections: unknown): LoyaltyRule | null {
 
 /**
  * Orders of card `c` that count and are not used by an earlier reward. Buying a
- * gift card or package is left out: using it is the visit, and it was paid once.
+ * gift card, a package or a membership is left out: using it is the visit, and it was paid once.
  */
 const COUNTED_ORDERS_SQL = `
   SELECT o.id, o.created_at FROM orders o
    WHERE o.buyer_id = c.user_id AND o.business_id = c.business_id AND o.created_at >= c.joined_at
-     AND o.product_type <> 'gift' AND o.total_price > 0 AND o.total_price >= c.min_total
+     AND o.product_type NOT IN ('gift', 'membership') AND o.total_price > 0 AND o.total_price >= c.min_total
      AND (o.status = 'completed' OR (o.payment_confirmed_at IS NOT NULL AND o.status IN ('paid','confirmed','processing','shipped','delivered')))
      AND NOT EXISTS (SELECT 1 FROM loyalty_used_orders u WHERE u.order_id = o.id)`;
 const CARD_COLUMNS = `c.id, c.needed, c.reward, c.min_total::float8 AS min_total, c.joined_at,

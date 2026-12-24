@@ -75,7 +75,7 @@ const SERVICE_ORDER_KINDS = new Set(["room", "rental", "tour", "event", "caterin
 // Requests that never get a price: the badge must not say "price to confirm".
 const NO_PRICE_KINDS = new Set(["application", "admission", "enquiry"]);
 /** Nothing is delivered for these, so the card has no delivery tracking (300-type run, 14 Dec). */
-const NOT_DELIVERED_KINDS = new Set([...SERVICE_ORDER_KINDS, "appointment", "enrolment", "admission", "application", "enquiry", "gift"]);
+const NOT_DELIVERED_KINDS = new Set([...SERVICE_ORDER_KINDS, "appointment", "enrolment", "admission", "application", "enquiry", "gift", "membership"]);
 
 function DeliveryTimeline({ orderId, isSeller }: { orderId: string; isSeller: boolean }) {
   const { t } = useTranslation();
@@ -558,8 +558,8 @@ function Orders() {
             // A guest buyer has no account to confirm delivery, so the seller completes it.
             // Bookings (Health & Medical audit F-003) use Attended / No-show instead of shipping steps.
             const isBooking = order.product_type === "appointment";
-            // A paid gift card is finished: the code is sent, nothing is shipped.
-            const next = isBooking || ["enrolment", "admission", "gift"].includes(String(order.product_type)) ? undefined
+            // A paid gift card is finished: the code is sent, nothing is shipped. A membership completes when its time ends.
+            const next = isBooking || ["enrolment", "admission", "gift", "membership"].includes(String(order.product_type)) ? undefined
               : SERVICE_ORDER_KINDS.has(String(order.product_type)) && ["paid", "confirmed"].includes(order.status) ? "completed"
               : NEXT_STATUS[order.status] ?? (order.status === "delivered" && !order.buyer_id ? "completed" : undefined);
             const started = isBooking && order.starts_at ? new Date(String(order.starts_at)).getTime() <= Date.now() + 3600_000 : false;

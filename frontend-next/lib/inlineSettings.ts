@@ -67,6 +67,7 @@ export const OFF_PAGE_ITEM_WORDS: Readonly<Record<string, readonly string[]>> = 
   items: ['optionsLabel', 'options', 'options2Label', 'options2', 'boxCoverage', 'minOrder', 'origin', 'process', 'grade', 'altitude', 'harvest', 'bags', 'score'],
   galleryImages: ['caption'],
   branches: ['phone'],
+  memPlans: ['months'],
 };
 
 const filled = (v: unknown) => typeof v === 'string' && v.trim() !== '';

@@ -2328,7 +2328,8 @@
     "sellerContact": "Business contact",
     "phone": "Phone: {{phone}}",
     "email": "Email: {{email}}",
-    "keepPrivate": "Keep this link private: anyone with it can see this order."
+    "keepPrivate": "Keep this link private: anyone with it can see this order.",
+    "membership": "Your membership starts when the business confirms your payment. You see the end date on their website. It does not renew by itself."
   },
   "requestPricing": {
     "perNight": "Price per night",
@@ -3480,6 +3481,17 @@
       "givenToast": "Reward given to {{name}}.",
       "undo": "Undo last reward",
       "undone": "The stamps are back on the card."
+    },
+    "members": {
+      "title": "Members",
+      "loadFailed": "Could not load your members. Refresh to try again.",
+      "empty": "No members yet. A member appears here when you confirm the payment in Orders.",
+      "how": "To add a member, confirm their payment in Orders.",
+      "until": "until {{date}}",
+      "ended": "ended {{date}}",
+      "end": "End",
+      "endConfirm": "End {{plan}} for {{name}}? You must give back any money yourself.",
+      "endDone": "Membership ended."
     }
   },
   "tours": {
@@ -6204,6 +6216,44 @@
           }
         }
       },
+      "memberships": {
+        "label": "Memberships",
+        "purpose": "Customers join a plan by the month and pay you directly. They see the end date and get a reminder before it.",
+        "tierLabel": "Pro feature",
+        "fields": {
+          "memTitle": {
+            "label": "Section heading",
+            "placeholder": "Become a member"
+          },
+          "memDesc": {
+            "label": "A few words (optional)",
+            "placeholder": "Train as often as you like."
+          },
+          "memPlans": {
+            "label": "Plans",
+            "hint": "Customers can join a plan that has a name and a price in birr. A membership starts when you confirm the payment in Orders, and never renews by itself.",
+            "add": "Add plan",
+            "items": {
+              "name": {
+                "label": "Plan name",
+                "placeholder": "Gym, all days"
+              },
+              "fee": {
+                "label": "Price in birr, for the whole time",
+                "placeholder": "1,500 ETB"
+              },
+              "months": {
+                "label": "How many months (1 to 12)",
+                "placeholder": "1"
+              },
+              "includes": {
+                "label": "What is included (optional)",
+                "placeholder": "All machines, one class a week"
+              }
+            }
+          }
+        }
+      },
       "payment_info": {
         "label": "How to pay me",
         "purpose": "Your telebirr, CBE or bank accounts from your Business settings, with Copy buttons. Always up to date.",
@@ -6672,6 +6722,32 @@
       "signIn": "Sign in to get your card",
       "drop": "Give my card back",
       "dropConfirm": "Give your card back? Your stamps are lost.",
+      "failed": "Something went wrong. Please try again."
+    },
+    "members": {
+      "title": "Memberships",
+      "unfinished": "Add a plan with a name and a price in birr. Customers cannot join yet.",
+      "planUnfinished": "Customers cannot join this plan yet. Write a name, one price in birr, and 1 to 12 months.",
+      "for_one": "for {{count}} month",
+      "for_other": "for {{count}} months",
+      "until": "You are a member until {{date}}.",
+      "waiting": "Waiting for your payment, or for the business to confirm it.",
+      "openOrders": "Open my orders",
+      "join": "Join",
+      "renew": "Add another period",
+      "renewHow": "It starts after your current one, so you lose no days.",
+      "signIn": "Sign in to join",
+      "how": "You pay the business directly. Your membership starts when they confirm your payment. It does not renew by itself; we remind you 3 days before it ends.",
+      "ownerNote": "Customers press \"Join\" here.",
+      "name": "Your name",
+      "phone": "Phone",
+      "needName": "Write your name.",
+      "needPhone": "Write your phone number.",
+      "privacy": "The business sees your name, phone, email and end date.",
+      "order": "Order and see how to pay",
+      "cancel": "Not now",
+      "ordered": "Ordered. Pay the business to start your membership.",
+      "openOrder": "See how to pay",
       "failed": "Something went wrong. Please try again."
     }
   }

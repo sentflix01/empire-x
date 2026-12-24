@@ -59,6 +59,7 @@ router.get([
   '/latest-news',
   '/waiting-list',
   '/loyalty-card',
+  '/memberships',
   '/job-applications',
   '/meeting-modes',
   '/education-starter-content',

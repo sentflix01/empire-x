@@ -20,6 +20,7 @@ import { Label } from "@/components/ui/label";
 import { QRCodeSVG } from "qrcode.react";
 import ClosingNotice from "@/components/business/ClosingNotice";
 import SectionRenderer, { resolveCtaTarget, sitePhone, siteWhatsapp, siteExportLots, firstProductsIndex, isCatalogueSection } from "@/components/showroom/SectionRenderer";
+import { MembersPanel } from "@/components/showroom/Memberships";
 import { LoyaltyPanel } from "@/components/showroom/LoyaltyCard";
 import { WaitingListPanel } from "@/components/showroom/WaitingListSection";
 import NewsletterSignupsPanel from "@/components/showroom/NewsletterSignupsPanel";
@@ -418,6 +419,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
         {isOwner && sections.some(sec => sec?.type === "newsletter") && <NewsletterSignupsPanel showroomId={String(showroom.id)} />}
         {isOwner && sections.some(sec => sec?.type === "waiting_list") && <WaitingListPanel showroomId={String(showroom.id)} />}
         {isOwner && sections.some(sec => sec?.type === "loyalty_card") && <LoyaltyPanel showroomId={String(showroom.id)} />}
+        {isOwner && sections.some(sec => sec?.type === "memberships") && <MembersPanel showroomId={String(showroom.id)} />}
 
         <ClosingNotice businessId={showroom.business_id} className="mb-4" />
 

@@ -4,7 +4,7 @@
 > (`frontend-next/views/ServiceAgreement.tsx`). That text is what users see; this
 > page carries the same facts with the detail the team and counsel need. Change
 > both together.
-> **Last updated:** 2026-12-24 (waiting lists and loyalty cards added; rebuilt from the code: audit NB-024, NB-025, NB-030,
+> **Last updated:** 2026-12-24 (waiting lists, loyalty cards and memberships added; rebuilt from the code: audit NB-024, NB-025, NB-030,
 > NB-031; decision 2026-12-09 "Legal texts and community guidelines aligned with the
 > code"). A lawyer should review it before the production clone launches.
 
@@ -136,6 +136,7 @@ decision entry and must be built before launch.
 | Plan payment records | 10 years | `subscription_payments` kept with no end date | **Gap:** no 10-year purge |
 | Earlier versions of a published website | The last 10 per website, until the owner deletes them; deleted with the website or the account | `showroom_versions`, trimmed on each update (`backend/lib/showroomHistory.ts`); only the owner can open them | — |
 | Waiting lists on a business website (name, phone or email) | Until 30 days after the business tells the person, or 12 months after joining; sooner if they leave the list. Deleted with the website, or with the account of a person who joined signed in | `waiting_list_entries`; daily job `waiting-list-cleanup` (`backend/lib/waitingList.ts`); only the website's owner can read it | — |
+| Memberships at a business | Kept with the order until the customer deletes the account; also deleted with the business or the seller's account | `memberships` (`backend/lib/memberships.ts`); the business sees the name, the plan and the dates | — |
 | Loyalty cards at a business | Until the customer gives the card back or deletes the account; also deleted with the business or the seller's account | `loyalty_cards`, `loyalty_rewards`, `loyalty_used_orders` (`backend/lib/loyalty.ts`); the business sees the name and the number of stamps | — |
 | Live location | Latest position only; deleted with the account | One row per business, overwritten (`backend/routes/locations.ts`) | — |
 | Reports and moderation decisions | 2 years after the decision | `reports` kept with no end date | **Gap:** no purge |

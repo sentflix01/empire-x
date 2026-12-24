@@ -29,6 +29,7 @@ import { deleteExpiredStories } from '../db/cleanupStories';
 import { deleteExpiredAuthState } from '../lib/authSecurityStore';
 import { runBusinessDeletions } from '../lib/businessDeletion';
 import { runAlertChecks } from '../lib/alerts';
+import { sendMembershipReminders } from '../lib/memberships';
 import { purgeWaitingList } from '../lib/waitingList';
 import { purgeRemovedContent } from '../lib/moderationRetention';
 
@@ -65,6 +66,8 @@ export const JOBS: Record<string, { leaseSeconds: number; run: () => Promise<unk
   'moderation-purge':          { leaseSeconds: LEASE_DEFAULT_S, run: () => purgeRemovedContent(pool) },
   // Contact details 30 days after the person was told, or after 12 months (DECISIONS 2026-12-24)
   'waiting-list-cleanup':      { leaseSeconds: LEASE_DEFAULT_S, run: () => purgeWaitingList() },
+  // One reminder 3 days before a paid membership ends (DECISIONS 2026-12-24)
+  'membership-reminders':      { leaseSeconds: LEASE_DEFAULT_S, run: () => sendMembershipReminders() },
   // One-time data patches, run by hand
   'feed-ticker-backfill':      { leaseSeconds: LEASE_DEFAULT_S, run: () => migrate83(pool) },
   'demo-spotlight-carousel':   { leaseSeconds: LEASE_DEFAULT_S, run: () => migrate84(pool) },

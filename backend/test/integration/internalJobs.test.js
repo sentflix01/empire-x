@@ -14,6 +14,7 @@ jest.mock('../../scripts/backup-database', () => ({ runScheduledBackup: jest.fn(
 jest.mock('../../scripts/showroom-digests', () => ({ runScheduledDigests: jest.fn().mockResolvedValue({ sent: 0, skipped: 3 }) }));
 jest.mock('../../lib/alerts', () => ({ runAlertChecks: jest.fn().mockResolvedValue({ alerts: [], dispatched: [] }) }));
 jest.mock('../../lib/waitingList', () => ({ purgeWaitingList: jest.fn().mockResolvedValue({ deleted: 0 }) }));
+jest.mock('../../lib/memberships', () => ({ sendMembershipReminders: jest.fn().mockResolvedValue({ started: 0, reminded: 0 }) }));
 jest.mock('../../lib/moderationRetention', () => ({ purgeRemovedContent: jest.fn().mockResolvedValue({ posts: 0 }) }));
 
 const lifecycle = require('../../scripts/business-subscription-lifecycle');
@@ -79,6 +80,7 @@ describe('internal jobs', () => {
     ['database-backup', 'runScheduledBackup', '../../scripts/backup-database'],
     ['showroom-digests', 'runScheduledDigests', '../../scripts/showroom-digests'],
     ['waiting-list-cleanup', 'purgeWaitingList', '../../lib/waitingList'],
+    ['membership-reminders', 'sendMembershipReminders', '../../lib/memberships'],
     ['moderation-purge', 'purgeRemovedContent', '../../lib/moderationRetention'],
   ])('runs the %s job (NB-035, NB-055)', async (job, fn, path) => {
     mockLease(true);

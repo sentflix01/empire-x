@@ -27,6 +27,7 @@ import PhotoField from '@/components/showroom/PhotoField';
 /** What an owner might type into every section, keyed by field. */
 const FILLED: Record<string, unknown> = {
   title: 'Selam Bakery', subtitle: 'Fresh bread every morning', cta: 'See our bread',
+  memPlans: [{ name: 'Bread club', fee: '900 ETB', months: '1', includes: 'A loaf a day' }],
   loyTitle: 'Our card', loyCount: '9', loyReward: '1 free loaf',
   waitTitle: 'Tell me when it is back', waitItems: [{ name: 'Honey cake' }],
   freeTitle: 'Our oven', freeText: 'Built by hand in 2010', freeBtn: 'See more', freeLink: 'https://selam.test',
@@ -102,7 +103,7 @@ const SHOWS: Record<string, string> = {
   menu: 'Special Firfir', offer: '20% off all cakes', hours: 'Closed', payment_info: 'Send the receipt on WhatsApp',
   // New sections
   delivery: 'Bole', certifications: 'Food Safety Licence', brands: 'Anchor',
-  waiting_list: 'Honey cake', loyalty_card: '1 free loaf', free_text: 'Built by hand in 2010', good_to_know: 'Free parking', latest_news: 'New rye bread', info_table: '900 g', downloads: 'Price list 2027',
+  waiting_list: 'Honey cake', loyalty_card: '1 free loaf', memberships: 'Bread club', free_text: 'Built by hand in 2010', good_to_know: 'Free parking', latest_news: 'New rye bread', info_table: '900 g', downloads: 'Price list 2027',
   countdown: 'days left', compare: 'Big box', journey: 'First shop', payment_plan: '1,000 ETB',
   event_schedule: 'Sourdough Workshop', before_after: 'Kitchen renovation', job_openings: 'Baker',
   feed_ticker: 'New arrivals this week — browse now!',

@@ -184,6 +184,7 @@ export default function OrderStatus() {
   const canCancelEnrolment = isEnrolment && ['requested', 'awaiting_payment', 'confirmed'].includes(order.status)
     && (!order.event_date || String(order.event_date).slice(0, 10) >= new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Addis_Ababa' }));
   const isGift = order.product_type === 'gift';
+  const isMembership = order.product_type === 'membership';
   // Food audit F-002, F-004, F-006: a menu order's ready time; a catering request's date and guests.
   const isMenu = order.product_type === 'menu';
   const isCatering = order.product_type === 'catering';
@@ -254,6 +255,7 @@ export default function OrderStatus() {
               : 'The code is emailed to you when the business confirms your payment.'}
           </p>
         )}
+        {isMembership && <p className="text-sm" data-testid="order-membership">{t('orderStatus.membership')}</p>}
         {order.check_in && order.check_out && (
           <p className="text-sm" data-testid="order-stay">
             {isRental

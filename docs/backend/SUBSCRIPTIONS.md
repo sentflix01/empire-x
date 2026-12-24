@@ -37,7 +37,7 @@ Not how many there are (owner, 2026-12-23; a page holds 40 at most, a technical 
 |-------|-----------------------|
 | Free (23) | hero, contact, about, services, items, menu, hours, payment_info, gallery, pricing, faq, team, social, delivery, certifications, quote_request, event_schedule, features, stats, brands, free_text, good_to_know, latest_news |
 | Premium (31) | booking, gift_cards, inventory_catalog, catering, event_request, school_application, vehicles_for_sale, properties, animals, job_openings, newsletter, offer, feed_ticker, branches, map, video, portfolio, before_after, process, cta, caseStudies, partners, awards, industries, save_showroom, info_table, downloads, countdown, compare, journey, payment_plan |
-| Pro (8) | rooms, tours, rentals, classes, parcel_tracking, live_location_tracking, waiting_list, loyalty_card |
+| Pro (9) | rooms, tours, rentals, classes, parcel_tracking, live_location_tracking, waiting_list, loyalty_card, memberships |
 
 **Websites from before 2026-12-23 keep what they had.** `showrooms.kept_sections` (migrate133) lists the types on that
 website that moved up; it keeps them at the earlier level (`EARLIER_SECTION_TIERS`). Clients cannot write it, and another

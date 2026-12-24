@@ -41,6 +41,7 @@ const ROUTES = {
   'latest-news': 'latest_news',
   'waiting-list': 'waiting_list',
   'loyalty-card': 'loyalty_card',
+  memberships: 'memberships',
   'job-applications': 'job_applications',
   'meeting-modes': 'meeting_modes',
   'appointment-reminders': 'appointment_reminders',
