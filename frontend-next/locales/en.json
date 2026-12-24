@@ -199,7 +199,39 @@
     "statOrders": "Orders",
     "statCities": "Cities",
     "proofSeller": "Seller name, business, city",
-    "proofConsent": "Shown only with the seller's written consent"
+    "proofConsent": "Shown only with the seller's written consent",
+    "faqTitle": "Questions before you start",
+    "faqLead": "Something else? Write to us:",
+    "faq": {
+      "free": {
+        "q": "Is Nodbusiness free?",
+        "a": "Yes. Every account can run one business on the Free level, with a website, products and services, the feeds and messages. Premium (700 Birr a month) and Pro (1,500 Birr a month) add more kinds of website sections. A year costs the same as 10 months."
+      },
+      "commission": {
+        "q": "Does Nodbusiness take a cut of my sales?",
+        "a": "No. There is no commission on sales. Customers pay you directly, and Nodbusiness never holds the money."
+      },
+      "pay": {
+        "q": "How do customers pay me?",
+        "a": "Straight to you, by Telebirr or bank transfer. You confirm the payment in your orders, and the customer can review you once the order is complete."
+      },
+      "skills": {
+        "q": "Do I need to know design or code?",
+        "a": "No. Start from a ready template and change the words, prices and photos right on the page. If you can post a photo, you can build your website."
+      },
+      "guests": {
+        "q": "Can customers find me without an account?",
+        "a": "Yes. Anyone can look through the marketplace, the showroom websites and the Business feed as a guest, and shops near them come first."
+      },
+      "amharic": {
+        "q": "Does it work in Amharic?",
+        "a": "Yes. The app works in English and Amharic. Switch with the EN / አማ button at the top of the page."
+      },
+      "who": {
+        "q": "Who is behind Nodbusiness?",
+        "a": "Nodbusiness is built in Addis Ababa, Ethiopia. Write to us any time, in English or Amharic."
+      }
+    }
   },
   "nav": {
     "home": "Home",

@@ -161,18 +161,19 @@ describe('LandingContent', () => {
     expect(within(slider).getByRole('group')).toHaveAccessibleName('Video 2 of 4');
   });
 
-  it('keeps the small Watch link for short phones only, and More features shows only the clips the slider does not carry', () => {
+  it('keeps the small Watch link for short phones only, and puts each extra clip in the section about it', () => {
     render(<LandingContent templateCount={20} />);
     const hero = screen.getByTestId('landing-hero');
     const small = within(hero).getAllByRole('button', { name: /Watch how it works/ }).find((el) => !el.closest('[role="region"]'))!;
     expect(small).toHaveClass('lg:hidden', '[@media(max-height:500px)]:hidden', 'max-lg:[@media(min-height:600px)]:hidden');
-    const more = screen.getByTestId('landing-more-features');
-    expect(more).not.toHaveClass('hidden');
-    expect(within(more).getByRole('button', { name: /Try it first/ })).toBeInTheDocument();
-    expect(within(more).getByRole('button', { name: /Safe and private/ })).toBeInTheDocument();
-    expect(within(more).getByRole('button', { name: /More kinds of business/ })).toBeInTheDocument();
-    // Selling tools is the slider's 4th video, so it is not repeated here.
-    expect(within(more).queryByRole('button', { name: /Selling tools/ })).toBeNull();
+    // No separate "More features" list since the landing review of 2026-12-24: each clip sits
+    // where its subject is.
+    expect(screen.queryByTestId('landing-more-features')).toBeNull();
+    expect(within(screen.getByTestId('landing-demos')).getByRole('button', { name: /Try it first/ })).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: /From showroom to payment/ })).getByRole('button', { name: /Safe and private/ })).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: /For every kind of business/ })).getByRole('button', { name: /More kinds of business/ })).toBeInTheDocument();
+    // Selling tools is the slider's 4th video, so it is not repeated below the hero.
+    for (const id of ['landing-demos', 'landing-trust', 'landing-audience']) expect(within(document.querySelector(`[aria-labelledby="${id}"]`) as HTMLElement).queryByRole('button', { name: /Selling tools/ })).toBeNull();
     expect(screen.queryByTestId('promo-guide-video')).toBeNull();
   });
 
@@ -210,19 +211,32 @@ describe('LandingContent', () => {
   it('serves the demo photos from this site and credits the photographers', () => {
     const { container } = render(<LandingContent templateCount={20} />);
     const demos = screen.getByTestId('landing-demos');
-    const imgs = [...demos.querySelectorAll('img')];
+    const imgs = [...demos.querySelectorAll('img')].filter((img) => !img.getAttribute('src')!.startsWith('data:'));
     expect(imgs).toHaveLength(3);
     for (const img of imgs) expect(img.getAttribute('src')).toMatch(/^\/landing\/demo-[a-z]+-800\.webp$/);
     expect(container.innerHTML).not.toContain('images.unsplash.com');
     expect(demos).toHaveTextContent('Photos on Unsplash: Daniel Lincoln, visualsofdana, Prudence Earl.');
-    // The swipe row is reachable by keyboard (axe scrollable-region-focusable).
+    // Stacked on phones, three across from tablets: nothing hidden behind a swipe (owner, 24 Dec 2026).
     const row = within(demos).getByRole('list', { name: 'Demo shops' });
-    expect(row).toHaveAttribute('tabindex', '0');
+    expect(row).toHaveClass('grid', 'md:grid-cols-3');
+    expect(row.className).not.toMatch(/overflow-x-auto|snap-x/);
+    // Each photo has a blurred inline copy under it while it loads.
+    expect(demos.querySelectorAll('img[src^="data:image/webp"]')).toHaveLength(3);
   });
 
   it('never shows the proof placeholders outside preview builds', () => {
     render(<LandingContent templateCount={20} />);
     expect(screen.queryByTestId('landing-proof')).toBeNull();
     expect(screen.queryByText(/Placeholder: real reviews/)).toBeNull();
+  });
+
+  it('answers the first questions with documented facts only', () => {
+    render(<LandingContent templateCount={20} />);
+    const faq = screen.getByRole('region', { name: 'Questions before you start' });
+    expect(faq.querySelectorAll('details')).toHaveLength(7);
+    // No commission and no money held (decision 2026-10-16); the prices (decision 2026-12-23).
+    expect(faq).toHaveTextContent('There is no commission on sales.');
+    expect(faq).toHaveTextContent('Premium (700 Birr a month) and Pro (1,500 Birr a month)');
+    expect(within(faq).getByRole('link', { name: 'nodbusinesses@gmail.com' })).toHaveAttribute('href', expect.stringMatching(/^mailto:/));
   });
 });

@@ -20,6 +20,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import {
+  ChevronDown,
   ArrowRight,
   BedDouble,
   Bot,
@@ -69,6 +70,24 @@ const PRIMARY = `${CTA} shadow-lg shadow-black/20 ${PRIMARY_COLORS}`;
 const ON_BLUE_PRIMARY = `${CTA} bg-primary-foreground text-brand-blue shadow-lg shadow-black/10 hover:bg-primary-foreground/90`;
 const ON_BLUE_OUTLINE = `${CTA} border border-white/40 text-white hover:bg-white/10`;
 // The hero's outline button: white on the dark hero in both themes.
+/**
+ * Questions a first-time seller or buyer asks before signing up (landing review 2026-12-24). Every
+ * answer is a documented fact: no commission and no money held (decision 2026-10-16), the levels
+ * and prices (decision 2026-12-23, lib/sectionPlanRequirement.ts), direct payment by Telebirr or
+ * bank, guest browsing, English and Amharic. Change an answer only when the decision changes.
+ */
+const FAQ = [
+  { key: 'free', q: 'Is Nodbusiness free?', a: 'Yes. Every account can run one business on the Free level, with a website, products and services, the feeds and messages. Premium (700 Birr a month) and Pro (1,500 Birr a month) add more kinds of website sections. A year costs the same as 10 months.' },
+  { key: 'commission', q: 'Does Nodbusiness take a cut of my sales?', a: 'No. There is no commission on sales. Customers pay you directly, and Nodbusiness never holds the money.' },
+  { key: 'pay', q: 'How do customers pay me?', a: 'Straight to you, by Telebirr or bank transfer. You confirm the payment in your orders, and the customer can review you once the order is complete.' },
+  { key: 'skills', q: 'Do I need to know design or code?', a: 'No. Start from a ready template and change the words, prices and photos right on the page. If you can post a photo, you can build your website.' },
+  { key: 'guests', q: 'Can customers find me without an account?', a: 'Yes. Anyone can look through the marketplace, the showroom websites and the Business feed as a guest, and shops near them come first.' },
+  { key: 'amharic', q: 'Does it work in Amharic?', a: 'Yes. The app works in English and Amharic. Switch with the EN / አማ button at the top of the page.' },
+  { key: 'who', q: 'Who is behind Nodbusiness?', a: 'Nodbusiness is built in Addis Ababa, Ethiopia. Write to us any time, in English or Amharic.' },
+] as const;
+
+/** A promo clip as a text link on a light section (PromoGuide's link variant is made for the dark hero). */
+const CLIP_LINK = 'text-primary hover:text-primary focus-visible:outline-primary font-semibold [&_svg]:h-4 [&_svg]:w-4';
 const OUTLINE = `${CTA} border border-white/40 text-white hover:bg-white/10 disabled:cursor-wait disabled:opacity-70`;
 // The "Watch" rows on the dark hero: glass in both themes (under the hero they follow the theme).
 const ROW_ON_DARK = 'border-white/20 bg-white/10 text-white shadow-none backdrop-blur hover:bg-white/20 focus-visible:ring-white';
@@ -93,6 +112,15 @@ const DEMOS = [
  */
 const DEMO_PHOTO_CREDITS = ['Daniel Lincoln', 'visualsofdana', 'Prudence Earl'] as const;
 const demoPhoto = (photo: string, width: 480 | 800) => `/landing/demo-${photo}-${width}.webp`;
+/**
+ * A 20 × 15 copy of each photo, inline (under 250 bytes), shown blurred until the photo arrives,
+ * so a card never looks empty or broken on a slow connection (landing review 2026-12-24).
+ */
+const DEMO_BLUR: Record<string, string> = {
+  cafe: 'data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAAAwBACdASoUAA8APu1iqU2ppaOiMAgBMB2JZQDG9CHw5V1Xv32GEo0ttgAA/uTIo3UGKQRMASS4G//4cLw845sdCw8SpMytO/kD3inh7ypc3vGiZpcX6NKTl4pjnLkkZksDrPouw8tC76AA',
+  guesthouse: 'data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAAAQBACdASoUAA8APu1iqU2ppaOiMAgBMB2JZgCdMoAC5C7MeDWWOWWJgAD+TRMIOyNFo51TGk7wpUi2z0gFEWbQdMP5Yaxjpgrpc06DfLZJg8XhJsYTKICfs5vdQEtYtvSRlOj314iIj/7qWEuPRobP+tRaQtULHHa4amR3/skSBzcDkM5QGNJKvGq0n2vL46gAAA==',
+  fashion: 'data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAADQAwCdASoUAA8APu1iqU2ppaOiMAgBMB2JYgDA3CPxYUSJIAiJJkQA/o4hvJer6TS54VztYa0oLlsea4VXYTvmrTUTb3/1uoj+dZtm8o/ct0RUJ0hW7h0uRQJ2TTwabmZTOZptCY/kC93t7t6wplK9jVmDeqzBb6TQ2nPgnw4td7Qt6lqgr8UDWFYtDLDUAAA=',
+};
 
 /**
  * Proof placeholders (landing review 2026-12-24): where real reviews and numbers go once they
@@ -429,25 +457,35 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
               <h2 id="landing-demos" className={H2}>{tr('demosTitle2', 'Your shop on the web, ready in minutes.')}</h2>
               <p className="mt-3 text-lg leading-relaxed text-muted-foreground">{tr('demosLead2', 'Pick a template, add your photos and prices, and share the link. Customers order, book and message you on the page.')}</p>
             </div>
-            <Link href="/register" className="inline-flex items-center gap-1.5 text-base font-semibold text-primary underline-offset-4 hover:underline">
-              {tr('demosCta', 'Build yours free')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+              <Link href="/register" className="inline-flex min-h-11 items-center gap-1.5 text-base font-semibold text-primary underline-offset-4 hover:underline">
+                {tr('demosCta', 'Build yours free')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              {/* The "Try it first" clip, where a visitor decides whether to try (landing review 2026-12-24). */}
+              <PromoGuide variant="link" video="try" className={CLIP_LINK} cta />
+            </div>
           </div>
-          <ul tabIndex={0} aria-label={tr('demosRegion', 'Demo shops')} className="-mx-5 mt-10 flex snap-x rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-2 sm:-mx-8 sm:scroll-px-8 sm:px-8 md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0">
+          {/* Stacked on phones, three across from tablets (owner, 24 Dec 2026: "Preview stacked cards"):
+              nothing is cut off or hidden behind a swipe. */}
+          <ul aria-label={tr('demosRegion', 'Demo shops')} className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-3 md:gap-6">
             {DEMOS.map(({ key, photo, name, kind, items }) => (
-              <li key={key} className="w-[80%] shrink-0 snap-start md:w-auto">
-                <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-muted">
+              <li key={key} className="flex min-w-0 gap-4 rounded-xl border border-border bg-card p-3 md:block md:border-0 md:bg-transparent md:p-0">
+                <div className="relative aspect-square w-28 shrink-0 overflow-hidden rounded-lg bg-muted min-[400px]:w-32 md:aspect-[4/3] md:w-auto md:rounded-xl">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={demoPhoto(photo, 800)} srcSet={`${demoPhoto(photo, 480)} 480w, ${demoPhoto(photo, 800)} 800w`} sizes="(min-width: 768px) 33vw, 80vw" alt="" width={800} height={600} loading="lazy" decoding="async" className="h-full w-full object-cover" />
-                  <span className="absolute left-3 top-3 rounded bg-card px-1.5 py-0.5 text-xs font-semibold text-foreground">{tr('demoBadge', 'Demo')}</span>
+                  <img src={DEMO_BLUR[photo]} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-110 object-cover blur-lg" />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={demoPhoto(photo, 800)} srcSet={`${demoPhoto(photo, 480)} 480w, ${demoPhoto(photo, 800)} 800w`} sizes="(min-width: 768px) 33vw, 128px" alt="" width={800} height={600} loading="lazy" decoding="async" className="relative h-full w-full object-cover" />
+                  <span className="absolute left-2 top-2 rounded bg-card px-1.5 py-0.5 text-xs font-semibold text-foreground md:left-3 md:top-3">{tr('demoBadge', 'Demo')}</span>
                 </div>
-                <h3 className="mt-4 text-lg font-semibold">{name}</h3>
-                <p className="text-sm text-muted-foreground">{tr(`demos.${key}.kind2`, kind)}</p>
-                <ul className="mt-3 space-y-1.5 text-sm">
-                  {items.map(([item, price]) => (
-                    <li key={item} className="flex justify-between gap-3"><span className="text-muted-foreground">{item}</span><span className="font-medium tabular-nums">{price} {tr('birr', 'Birr')}</span></li>
-                  ))}
-                </ul>
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-base font-semibold md:mt-4 md:text-lg">{name}</h3>
+                  <p className="text-sm text-muted-foreground">{tr(`demos.${key}.kind2`, kind)}</p>
+                  <ul className="mt-2 space-y-1 text-sm md:mt-3 md:space-y-1.5">
+                    {items.map(([item, price]) => (
+                      <li key={item} className="flex justify-between gap-3"><span className="min-w-0 truncate text-muted-foreground">{item}</span><span className="shrink-0 font-medium tabular-nums">{price} {tr('birr', 'Birr')}</span></li>
+                    ))}
+                  </ul>
+                </div>
               </li>
             ))}
           </ul>
@@ -501,21 +539,9 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
         </section>
       )}
 
-      {/* ── More features: short clips, one group of features each (22 Dec 2026). It holds the
-             clips the hero slider does not carry: Selling tools is the slider's 4th video and in the
-             short-phone list (decision 2026-12-22, "Landing hero: a video slider"), so it is not
-             repeated here; Try it first (22 Dec 2026), Safe and private and More kinds of business (24 Dec 2026) are. ── */}
-      <section aria-labelledby="landing-more-features" className="border-b border-border bg-card py-12" data-testid="landing-more-features">
-        <div className={`${CONTAINER} mx-auto max-w-sm`}>
-          <h2 id="landing-more-features" className="text-center text-lg font-semibold">{tr('moreFeatures', 'More features')}</h2>
-          <div className="mt-6 grid gap-2">
-            <PromoGuide variant="row" video="try" cta />
-            <PromoGuide variant="row" video="safe" cta />
-            <PromoGuide variant="row" video="kinds" cta />
-          </div>
-        </div>
-      </section>
-
+      {/* ── More features (22–24 Dec 2026) was a list of three clips; since the landing review of
+             2026-12-24 each clip sits in the section about its subject: Try it first by the demo shops,
+             More kinds of business under the business kinds, Safe and private in the trust section. ── */}
       {/* ── Built for ── */}
       <section aria-labelledby="landing-audience" className="border-b border-border bg-card py-12">
         <div className={CONTAINER}>
@@ -531,6 +557,9 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
               </li>
             ))}
           </ul>
+          <div className="mt-4 flex justify-center">
+            <PromoGuide variant="link" video="kinds" className={CLIP_LINK} cta />
+          </div>
         </div>
       </section>
 
@@ -577,7 +606,8 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
             </ul>
             {/* The six parts of an account (formerly their own "connected platform" section,
                 merged here: landing review 2026-12-24, the three sections said the same thing). */}
-            <h3 className="mt-10 text-base font-semibold">{tr('modulesTitle', 'In every account')}</h3>
+            <PromoGuide variant="link" video="safe" className={`mt-4 ${CLIP_LINK}`} cta />
+            <h3 className="mt-8 text-base font-semibold">{tr('modulesTitle', 'In every account')}</h3>
             <ul data-page-guide="landing-modules" className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
               {MODULES.map(({ key, title, Icon }) => (
                 <li key={key} className="flex items-center gap-2">
@@ -624,6 +654,30 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Questions (landing review 2026-12-24) ── */}
+      <section aria-labelledby="landing-faq" className="border-t border-border bg-background py-20 sm:py-24" data-testid="landing-faq">
+        <div className={`${CONTAINER} grid gap-10 lg:grid-cols-[1fr_2fr]`}>
+          <div>
+            <h2 id="landing-faq" className={H2}>{tr('faqTitle', 'Questions before you start')}</h2>
+            <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
+              {tr('faqLead', 'Something else? Write to us:')}{' '}
+              <a href={mailto()} className="font-semibold text-primary underline underline-offset-4">{CONTACT_EMAIL}</a>
+            </p>
+          </div>
+          <div className="divide-y divide-border border-y border-border">
+            {FAQ.map(({ key, q, a }) => (
+              <details key={key} className="group">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-base font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
+                  {tr(`faq.${key}.q`, q)}
+                  <ChevronDown className="h-5 w-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
+                </summary>
+                <p className="pb-5 pr-9 text-base leading-7 text-muted-foreground">{tr(`faq.${key}.a`, a)}</p>
+              </details>
+            ))}
           </div>
         </div>
       </section>

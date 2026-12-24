@@ -489,3 +489,18 @@ for (const [label, profile, id] of [
     await context.close();
   });
 }
+
+test('no landing content is wider than the screen, hidden or cut off (WCAG 1.4.10)', async ({ browser }) => {
+  // The page clips sideways overflow, so a too-wide card never makes the page scroll: it is
+  // cut off instead (the stacked demo cards of 24 Dec 2026 were 77 px too wide at 320 px).
+  for (const width of [320, 412, 768]) {
+    const context = await browser.newContext(contextOptions({ viewport: { width, height: 800 } }));
+    const page = await context.newPage();
+    await page.goto('/landing', { waitUntil: 'networkidle' });
+    const wide = await page.evaluate((vw) => [...document.querySelectorAll('main li, main details, main article')]
+      .map((el) => ({ el: (el.textContent ?? '').trim().slice(0, 40), right: el.getBoundingClientRect().right }))
+      .filter((r) => r.right > vw + 0.5), width);
+    expect(wide, `${width} px: items past the right edge`).toEqual([]);
+    await context.close();
+  }
+});
