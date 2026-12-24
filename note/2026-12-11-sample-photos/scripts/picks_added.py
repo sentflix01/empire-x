@@ -585,6 +585,8 @@ H = {
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
 # batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
 B = {
+  # Was "zwZpdhoTbU0", an empty entrance hall: now a parent's hands holding a newborn's feet (batch 102).
+  "Fertility Clinic": "id:OfxmdkoyeX4",
   # Was "iBDIsJLDaIQ", bare stems in a greenhouse: now rows of flowers in a greenhouse (batch 99).
   "Flower Export": "id:7CMyXjVCFyI",
   # Was "suH2bDfi8SU", a vegetable and fruit market: now a grassy path between rows of apple trees (batch 99).
@@ -701,6 +703,16 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "aof9V5B3EmQ", stacked stones, also used for Spa & Wellness: now bare feet beside a bowl of salts and petals (batch 102).
+  "Reflexology": {"aof9V5B3EmQ": "id:shlQ0Y190No"},
+  # Was "ujTIkY_OAas", the same chair and papers: now a microphone in front of a crowd (batch 102).
+  "Event Management": {"ujTIkY_OAas": "id:LETdkk7wHQk"},
+  # Was "9IcKPSQ9G5Q", a vase on a white background: now a group of people joining hands (batch 102).
+  "Mental Health": {"9IcKPSQ9G5Q": "id:Zyx1bK9mqmA"},
+  # Was "zOVRgigQMQA", the same very dark hillside: now bright green terraced fields (batch 102).
+  "Organic Certification": {"zOVRgigQMQA": "id:GjGNs3P4NHI"},
+  # Was "zOVRgigQMQA", a very dark hillside: now maize growing on green hills (batch 102).
+  "Extension Services": {"zOVRgigQMQA": "id:b72oCteHMhg"},
   # Was "F2SrBdv9swk", a second photo of the same dark bed: now a bedside lamp and clock next to a bed (batch 101).
   # Was "-R2uNyGmeM4", crumpled sheets: now a person asleep, seen from above, face hidden (batch 101).
   "Sleep Clinic": {"F2SrBdv9swk": "id:NLSC3rBjYPg", "-R2uNyGmeM4": "id:Mw55efS-Ws0"},
@@ -754,7 +766,8 @@ G = {
   # Was "9IcKPSQ9G5Q", twigs in a glass vase: now picture-and-letter puzzle pieces, an adult and a child holding up the apple (batch 79).
   "Speech Therapy": {"9IcKPSQ9G5Q": "id:aOfQSijWe9w"},
   # Was "RvPDe41lYBA", a photo credited to the brand account "Grovemade": now hands typing on a laptop at a window desk (batch 65).
-  "Virtual Assistant": {"RvPDe41lYBA": "id:mfB1B1s4sMc"},
+  # Was "ck0i9Dnjtj0", blank papers: now a hand ticking off a checklist (batch 102).
+  "Virtual Assistant": {"RvPDe41lYBA": "id:mfB1B1s4sMc", "ck0i9Dnjtj0": "id:weJ7qyjHYwk"},
   # Was "n1LIveUPls4", a photo credited to the museum account "Museums Victoria": now a tutor and learner working through a lesson binder at a library table (batch 65).
   "Test Prep Center": {"n1LIveUPls4": "id:nevNNCX6ELE"},
   # Was "Ax8IA8GAjVg", a photo credited to the agency account "Brands&People": now a blank resume on a clipboard beside a laptop and pen (batch 65).
@@ -804,7 +817,8 @@ G = {
   # Was "PHRe-53FyRg", a photo credited to the company account "Vooglam Eyewear": now round black-rimmed glasses on orange paper (batch 58).
   "Eye Care & Optical": {"PHRe-53FyRg": "id:KnGXzF9q2gY"},
   # Was "7ejjxl579zI", a photo credited to the company account "dlxmedia.hu": now an audience seen from behind watching a speaker on a bright screen (batch 58).
-  "Public Speaking": {"7ejjxl579zI": "id:-NXNaE9lu6w"},
+  # Was "ujTIkY_OAas", a chair and papers: now a microphone facing rows of red seats (batch 102).
+  "Public Speaking": {"7ejjxl579zI": "id:-NXNaE9lu6w", "ujTIkY_OAas": "id:rAoQn6kwv64"},
   # Was "g3PsF4_y7ZY", a photo credited to the company account "Etactics Inc": now a doctor in a white coat writing on a clipboard, face not shown (batch 57).
   "Medical Clinic": {"g3PsF4_y7ZY": "id:xDNwySMfR5I"},
   # Was "2qiXVelOgyw", a photo credited to the company account "Etactics Inc": now a patient-simulation manikin with a tracheostomy tube in a hospital bed (batch 57).
@@ -821,7 +835,8 @@ G = {
   # Was "IJ0KiXl4uys", a second photo of a plain stethoscope: now a carer's hand checking a pulse beside a stethoscope (batch 101).
   "Home Healthcare": {"qg4bsLrwhl0": "id:mwGrAl1X514", "IJ0KiXl4uys": "id:c5YrwCxEwlc"},
   # Was "ovGrEUgrkyE" (credit showed a review-site web address): now a close-up of a battery terminal post (batch 47).
-  "Car Battery": {"ovGrEUgrkyE": "id:uOMG6m4-n1k"},
+  # Was "uOMG6m4-n1k", a dark close-up of a knob: now a mechanic's hand with a spanner over an engine (batch 102).
+  "Car Battery": {"ovGrEUgrkyE": "id:Fd6osyVbtG4"},
 }
 
 # Unsplash item photos removed so that a clearer Wikimedia Commons photo in picks_commons.py shows instead
