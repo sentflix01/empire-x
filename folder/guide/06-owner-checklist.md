@@ -9,6 +9,7 @@ Every acronym used on this page, A to Z. The full list for the whole guide is in
 | Acronym | Stands for | What it means here |
 |---|---|---|
 | **API** | Application Programming Interface | The backend that the website and apps call: `api.nodbusiness.com` |
+| **COP32** | 32nd Conference of the Parties | The UN climate summit in Addis Ababa, reported for 8–19 Nov 2027 |
 | **DNS** | Domain Name System | The internet's address book: turns nodbusiness.com into server addresses |
 | **FX** | Foreign Exchange | Converting birr to dollars and back; regulated by the NBE |
 | **FXD** | Foreign Exchange Directive (NBE) | The NBE directive series; FXD/04/2026 allows international virtual cards |
@@ -19,6 +20,7 @@ Every acronym used on this page, A to Z. The full list for the whole guide is in
 | **SLO** | Service Level Objective | Your own target, e.g. "99.5% of requests succeed" |
 | **SMS** | Short Message Service | Text messages, used for OTP codes |
 | **TIN** | Taxpayer Identification Number | The business tax number needed for payments and invoices |
+| **UN** | United Nations | The organisation that hosts the COP climate summits |
 | **USD** | United States Dollar | Currency used for all prices in this guide |
 | **VAPID** | Voluntary Application Server Identification | The key pair that lets the server send web push notifications |
 | **VAT** | Value Added Tax | Sales tax on goods and services; 15% in Ethiopia |
@@ -38,14 +40,17 @@ Things only you can do or decide. I can prepare everything around them: record l
 | D7 | **Stripe eligibility** for USD subscriptions (needs a supported-country business entity) | Ask a lawyer/accountant. Use Chapa for Ethiopia regardless. | Global payments | Lawyer / accountant |
 | D8 | **Escrow, payouts and FX (Foreign Exchange) for merchants** | Keep the rule "the platform never holds customer funds" until licensed advice | NBE (National Bank of Ethiopia) licensing | Lawyer |
 | D9 | **Zero-budget beta first or straight to Level 1** | Straight to Level 1 for `nodbusiness.com`. Do any beta on it with invited users. | Users' first impression | — |
+| D10 | **How you pay foreign providers** (Proposed, owner to confirm, 2026-12-24) | Test the new **telebirr virtual Mastercard** (Ethio telecom + Dashen Bank, launched 15 Dec 2026) on one small monthly bill first. Keep a **second card from another bank** as backup, turn on billing alerts with every provider, and pay yearly where offered | A declined card on a monthly bill can suspend hosting and take production down. Early reports mention travel-document rules, FX fees and a $500 limit | Your bank |
+| D11 | **COP32 (Conference of the Parties, UN climate summit) in Addis Ababa, 8–19 Nov 2027, as the hard deadline** (Proposed, owner to confirm, 2026-12-24) | Live on Level 1 by **end of May 2027**. Level 2 code done, load-tested and scam reporting ready by **30 Sep 2027**. **Change freeze** from 1 Nov to 20 Nov 2027 | 100,000+ visitors: demand, foreign payers and visibility, but also traffic spikes, scams and network congestion | — |
 
-> **✅ My recommendation:** decide **D1, D2, D5 and D6 this week**, because they block building. D3 is settled for now (Frankfurt). Book the lawyer now for **D4, D7 and D8**. D9 follows from D1.
+> **✅ My recommendation:** decide **D1, D2, D5 and D6 this week**, because they block building. Confirm **D10 and D11** this month: D11 sets every date in the roadmap. D3 is settled for now (Frankfurt). Book the lawyer now for **D4, D7 and D8**. D9 follows from D1.
 
 ## B. Actions only you can take
 
 ### Before building (Phase A)
 - [ ] Create the business email aliases with Cloudflare Email Routing (`admin@`, `support@`, `security@`, `privacy@`, `billing@`).
 - [ ] Get an international virtual card from an Ethiopian bank (after NBE Directive FXD/04/2026: for example Dashen, Abay, Awash, Nib). Check limits and fees.
+- [ ] Try the telebirr virtual Mastercard (in the telebirr app): check whether it allows online subscriptions without travel documents, its limit and its fees, then pay one small bill with it (for example Render Starter, $7). Keep a card from a second bank as backup (D10).
 - [ ] Set up a password manager. Turn on 2FA on every account. Store recovery codes offline.
 - [ ] Business registration, trade licence, TIN (Taxpayer Identification Number). Ask an accountant about VAT.
 - [ ] Start **Chapa live-account verification** (takes time).

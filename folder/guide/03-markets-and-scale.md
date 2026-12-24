@@ -16,11 +16,13 @@ Every acronym used on this page, A to Z. The full list for the whole guide is in
 | **AZ** | Availability Zone | A separate data centre inside one cloud region; "Multi-AZ" keeps running if one fails |
 | **CBE** | Commercial Bank of Ethiopia | The largest Ethiopian bank; "CBE Birr" is its mobile money |
 | **CCPA/CPRA** | California Consumer Privacy Act / California Privacy Rights Act | California's privacy laws, relevant if you serve US users |
+| **COP32** | 32nd Conference of the Parties | The UN climate summit in Addis Ababa, reported for 8–19 Nov 2027 |
 | **COPPA** | Children's Online Privacy Protection Act | US law on data of children under 13 |
 | **CPU** | Central Processing Unit | The processor; server sizes are given as CPUs and GB of memory |
 | **DPA** | Data Processing Agreement | The contract with each provider that handles personal data for you |
 | **ETH1** | Wingu Africa's Addis Ababa data centre | A local data centre option for data that must stay in Ethiopia |
 | **EU** | European Union | Also the region where the servers run (Frankfurt) |
+| **FX** | Foreign Exchange | Converting birr to dollars and back; regulated by the NBE |
 | **GB** | Gigabyte | Unit of memory or storage |
 | **GDPR** | General Data Protection Regulation | The EU privacy law; the strictest common standard, used as the baseline |
 | **HTTP** | HyperText Transfer Protocol | How browsers and servers talk; HTTP/3 is the newest, faster version |
@@ -40,12 +42,14 @@ Every acronym used on this page, A to Z. The full list for the whole guide is in
 | **PITR** | Point-In-Time Recovery | Restoring the database to any minute in the past days, not just last night's backup |
 | **POPIA** | Protection of Personal Information Act (South Africa) | South Africa's privacy law |
 | **PWA** | Progressive Web App | A website that installs like an app and works offline |
+| **QR** | Quick Response (code) | The square barcode you scan with a phone to pay |
 | **RAM** | Random Access Memory | Server memory |
 | **RDS** | Relational Database Service (AWS) | AWS managed Postgres |
 | **SAQ** | Self-Assessment Questionnaire (PCI) | SAQ A is the simplest level, possible because Chapa/Stripe host the checkout |
 | **SMS** | Short Message Service | Text messages, used for OTP codes |
 | **SOC** | System and Organization Controls (SOC 2) | An audit report on security controls; Type II covers a period of time |
 | **UK** | United Kingdom | Part of the "global" market (UK privacy law follows GDPR) |
+| **UN** | United Nations | The organisation that hosts the COP climate summits |
 | **US** | United States | Part of the "global" market (state privacy laws such as CCPA) |
 | **USSD** | Unstructured Supplementary Service Data | The \*123# phone menus used for mobile money on basic phones |
 | **WCAG** | Web Content Accessibility Guidelines | The accessibility standard; WCAG 2.2 AA is the target |
@@ -79,6 +83,8 @@ Every acronym used on this page, A to Z. The full list for the whole guide is in
 | **Shutdowns** | Ethiopia has had more internet shutdowns than any other African country (regional and national) | Clear offline messages, queued drafts, retry-safe payment and order actions, an SMS fallback for critical notices ([USSD (Unstructured Supplementary Service Data)/SMS idea](../recommendation/04-frontend-platform/frontend-platform-new-idea/ussd-sms-fallback.md)) |
 | **Shared IP addresses** | Many mobile users share one public IP (carrier NAT (Network Address Translation)) | Rate limits per account and device, not just per IP ([caution](../recommendation/13-security/security-caution/per-ip-limits-behind-carrier-nat.md)) |
 | **Payments** | Telebirr dominates. CBE (Commercial Bank of Ethiopia) Birr, M-Pesa Ethiopia growing. Cards are rare | **Chapa** first (Telebirr, CBE Birr, cards via one integration, already in the code). **Telebirr direct** later for about 0.5% fees. Cash on delivery as a tracked payment method. Crypto is banned (NBE (National Bank of Ethiopia) notice, July 2026). |
+| **International cards** | Since 15 Dec 2026, telebirr users can get a virtual Mastercard (Ethio telecom + Dashen Bank), and **Pay Local** lets foreign Mastercards pay Ethiopian merchants by QR (Quick Response) code. Early reports: travel-document rules, FX fees, a $500 limit | Owner: test it for paying providers (D10 in [06](06-owner-checklist.md)). Users: online payments still go through Chapa (and Stripe abroad) |
+| **Big events** | COP32 (UN climate conference) in Addis Ababa, 8–19 Nov 2027, 100,000+ visitors | Hard deadline and demand peak: live by May 2027, load-tested by Sep 2027, change freeze in November ([04](04-recommendation-roadmap.md#cop32-milestone-november-2027)) |
 | **OTP (One-Time Password) / SMS** | Global SMS providers charge about $0.34 per SMS to Ethiopia | Local aggregator at about $0.03, WhatsApp authentication at about $0.004 where users have WhatsApp, and email/Google sign-in as free options |
 | **Language** | Amharic and English (others later: Afaan Oromo, Tigrinya) | Already in the app (en + am). Ethiopic font subset. Amharic-capable search is a known gap ([fix](../recommendation/09-search/search-improvement/fix-english-only-fts-and-ilike.md)) |
 | **Law** | Personal Data Protection Proclamation **1321/2024**. Possible in-country storage requirement (sources conflict). NBE payment rules. Trade licence. E-commerce and consumer protection rules | **Owner decision with an Ethiopian lawyer** ([06](06-owner-checklist.md)). Contingency if in-country storage is required: an Ethiopian personal-data store in an Addis Ababa Tier III data centre (Wingu Africa ETH1 or Raxio) |

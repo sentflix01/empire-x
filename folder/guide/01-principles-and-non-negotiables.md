@@ -13,6 +13,7 @@ Every acronym used on this page, A to Z. The full list for the whole guide is in
 | **DB** | Database | Where the app's data is stored (Postgres) |
 | **DSS** | Data Security Standard (PCI DSS) | The card industry's security rules |
 | **HSTS** | HTTP Strict Transport Security | Header that tells browsers to always use HTTPS for the site |
+| **HTTP** | HyperText Transfer Protocol | How browsers and servers talk; HTTP/3 is the newest, faster version |
 | **HTTPS** | HTTP Secure | HTTP encrypted with TLS: the padlock in the browser |
 | **IO** | Input/Output (in "Socket.IO") | Part of the name of the real-time chat library Socket.IO |
 | **OAuth** | Open Authorization | The standard behind "Sign in with Google" |

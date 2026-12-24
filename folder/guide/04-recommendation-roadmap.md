@@ -11,6 +11,7 @@ Every acronym used on this page, A to Z. The full list for the whole guide is in
 | **AI** | Artificial Intelligence | The app's AI assistant, paid per use |
 | **API** | Application Programming Interface | The backend that the website and apps call: `api.nodbusiness.com` |
 | **AWS** | Amazon Web Services | Amazon's cloud; used in the Level 3 (High) design |
+| **COP32** | 32nd Conference of the Parties | The UN climate summit in Addis Ababa, reported for 8–19 Nov 2027 |
 | **CPU** | Central Processing Unit | The processor; server sizes are given as CPUs and GB of memory |
 | **DAU** | Daily Active Users | How many different people use the app on a given day |
 | **DB** | Database | Where the app's data is stored (Postgres) |
@@ -19,8 +20,10 @@ Every acronym used on this page, A to Z. The full list for the whole guide is in
 | **ID** | Identifier / Identity document | A unique code, or a national ID / Fayda card in verification |
 | **ISO** | International Organization for Standardization | ISO 27001 is the information-security certificate enterprises ask for |
 | **PITR** | Point-In-Time Recovery | Restoring the database to any minute in the past days, not just last night's backup |
+| **QR** | Quick Response (code) | The square barcode you scan with a phone to pay |
 | **SMS** | Short Message Service | Text messages, used for OTP codes |
 | **SOC** | System and Organization Controls (SOC 2) | An audit report on security controls; Type II covers a period of time |
+| **UN** | United Nations | The organisation that hosts the COP climate summits |
 | **USD** | United States Dollar | Currency used for all prices in this guide |
 | **VPS** | Virtual Private Server | A rented virtual machine you manage yourself (e.g. Hetzner) |
 
@@ -78,6 +81,26 @@ Every acronym used on this page, A to Z. The full list for the whole guide is in
 > | 10–12 | **D. Public launch.** |
 >
 > If legal or Chapa approval is late, **move the launch date**. Don't launch without them.
+
+## COP32 milestone (November 2027)
+
+**Status: Proposed (owner to confirm), 2026-12-24.** Ethiopia hosts COP32 (the UN climate conference) in Addis Ababa, reported for **8–19 November 2027**, with **more than 100,000 visitors** expected. That is a fixed date with a lot of demand, so it becomes the deadline the roadmap works back from.
+
+| By | What must be true | Why |
+|---|---|---|
+| **End of May 2027** | `nodbusiness.com` live on Level 1, public in Ethiopia (Phases A–D done) | Months of real use and fixes before the event |
+| **31 Jul 2027** | English listings and profiles complete, foreign-card checkout tested (Stripe if D7 allows it; Chapa cards otherwise) | Visitors pay with foreign cards and read English |
+| **30 Sep 2027** | Level 2 scale-out code (fixes #1, #2, #3, #5, #6 in [01](01-principles-and-non-negotiables.md)) done; staging load test at 5× normal peak passes; seller verification, scam reporting and a moderation rota ready | Traffic spikes, fake listings and fraud aimed at foreigners |
+| **October 2027** | Move to Level 2 if the load test or real traffic says so; rehearse the rollback and the incident process | Calm, tested systems |
+| **1–20 Nov 2027** | **Change freeze**: fixes only, no new features; someone on call every day | Launching new things during a big event is the most common way to fail in public |
+
+What it brings: hotels, transport, food, guides, translators, event services and local products for visitors; foreign payers; and visibility for the platform and investors.
+
+What to watch: the telebirr virtual Mastercard's **Pay Local** (foreign Mastercards paying Ethiopian merchants by QR, Quick Response, code) is for in-person shops; for online payments use the payment provider. Ask Chapa whether it will support Pay Local before building anything for it.
+
+How to reverse: if the owner does not confirm, keep the 12-week timeline above and drop the dated targets in this section.
+
+> **✅ My recommendation:** treat COP32 as the **hard deadline, not the launch day**. Launch about six months earlier so the event finds a stable, tested platform.
 
 ## Upgrade triggers (measure, then move)
 

@@ -26,6 +26,7 @@ Every acronym used on this page, A to Z. The full list for the whole guide is in
 | **DNSSEC** | DNS Security Extensions | Signs DNS answers so nobody can fake them |
 | **FXD** | Foreign Exchange Directive (NBE) | The NBE directive series; FXD/04/2026 allows international virtual cards |
 | **HSTS** | HTTP Strict Transport Security | Header that tells browsers to always use HTTPS for the site |
+| **HTTP** | HyperText Transfer Protocol | How browsers and servers talk; HTTP/3 is the newest, faster version |
 | **HTTPS** | HTTP Secure | HTTP encrypted with TLS: the padlock in the browser |
 | **ID** | Identifier / Identity document | A unique code, or a national ID / Fayda card in verification |
 | **IO** | Input/Output (in "Socket.IO") | Part of the name of the real-time chat library Socket.IO |

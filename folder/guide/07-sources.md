@@ -10,6 +10,7 @@ Every acronym used on this page, A to Z. The full list for the whole guide is in
 |---|---|---|
 | **ASVS** | Application Security Verification Standard (OWASP) | A detailed security checklist the app is tested against |
 | **CDN** | Content Delivery Network | Servers around the world that keep copies of pages and images close to users |
+| **COP32** | 32nd Conference of the Parties | The UN climate summit in Addis Ababa, reported for 8–19 Nov 2027 |
 | **CPU** | Central Processing Unit | The processor; server sizes are given as CPUs and GB of memory |
 | **CU** | Compute Unit | Neon's billing unit for database compute (per CU-hour) |
 | **DAU** | Daily Active Users | How many different people use the app on a given day |
@@ -32,6 +33,8 @@ Every acronym used on this page, A to Z. The full list for the whole guide is in
 | **SMS** | Short Message Service | Text messages, used for OTP codes |
 | **SSL** | Secure Sockets Layer | Old name for TLS; "SSL certificate" still means the HTTPS certificate |
 | **TLS** | Transport Layer Security | The encryption behind HTTPS |
+| **UN** | United Nations | The organisation that hosts the COP climate summits |
+| **UNFCCC** | UN Framework Convention on Climate Change | The UN body that runs the COP summits |
 | **WCAG** | Web Content Accessibility Guidelines | The accessibility standard; WCAG 2.2 AA is the target |
 
 Checked 2026-12-15 by web search. Where official pages could not be read in full, the figure is marked **(secondary)**. Verify every price on the provider's live pricing page before paying.
@@ -57,6 +60,8 @@ Checked 2026-12-15 by web search. Where official pages could not be read in full
 | Topic | Source |
 |---|---|
 | NBE (National Bank of Ethiopia) Directive FXD/04/2026: easier international cards for FX (Foreign Exchange) account holders | [NBE directive PDF](https://nbe.gov.et/wp-content/uploads/2026/02/DIRECTIVE-NO.-FXD042026-1.pdf), [Mondaq summary](https://www.mondaq.com/contracts-and-commercial-law/1762644/nbe-directive-fxd042026-major-relaxation-of-foreign-exchange-rules-what-investors-and-businesses-need-to-know), [African Business](https://african.business/2026/02/quick-reads/overseas-and-e-commerce-payments-to-be-made-easier-in-ethiopia) |
+| telebirr virtual Mastercard and Pay Local (15 Dec 2026), with early criticism | [Ethio telecom](https://www.ethiotelecom.et/ethio-telecom-mastercard-and-dashen-bank-officially-launch-a-virtual-prepaid-card-and-eemeas-first-pay-local-merchant-acceptance-solution-in-ethiopia/), [Dashen Bank](https://dashenbanksc.com/dashen-bank-ethio-telecom-sc-and-mastercard-advance-digital-payments-through-virtual-prepaid-cards-and-eemeas-first-pay-local-merchant-acceptance-solution-in-ethiopia/), [Ethiopian Business Review](https://ethiopianbusinessreview.net/ethiopia-gets-eemeas-first-mastercard-pay-local-as-telebirr-opens-up-to-global-payments/), [Ethiopia Today ($500 limit)](https://ethiopiatoday.net/ethio-telecom-launches-virtual-prepaid-card-and-mastercard-pay-local-on-telebirr/), [Addis Insight (criticism)](https://addisinsight.net/2026/12/19/telebirrs-new-mastercard-virtual-card-faces-criticism-over-travel-requirements-and-high-fees/) |
+| COP32 in Addis Ababa, 8–19 Nov 2027, 100,000+ visitors | [2027 UN Climate Change Conference](https://en.wikipedia.org/wiki/2027_United_Nations_Climate_Change_Conference), [ENA](https://www.ena.et/web/eng/w/eng_10135840), [allAfrica](https://allafrica.com/stories/202612240056.html). Confirm the dates on the UNFCCC site |
 | Bank virtual and prepaid international cards (Abay, Dashen, Awash, Nib) | [The Paypers: Abay Bank](https://thepaypers.com/payments/news/abay-bank-launches-international-visa-prepaid-card), [Capital Ethiopia: EthSwitch settlement account](https://capitalethiopia.com/2026/08/08/ethswitch-opens-international-settlement-account-to-support-global-card-services/) |
 | Connectivity, shutdowns, CDN (Content Delivery Network) locations, Addis Ababa data centres, payments, SMS and WhatsApp prices | [`../research-notes/05`](../research-notes/05-africa-global-performance-payments.md) (all sources listed there) |
 | Security, identity and compliance (GDPR (General Data Protection Regulation), DSA (Digital Services Act), PDP (Personal Data Protection Proclamation) 1321/2024, NDPA (Nigeria Data Protection Act), ODPC (Office of the Data Protection Commissioner), POPIA (Protection of Personal Information Act)) | [`../research-notes/04`](../research-notes/04-security-identity-compliance.md) |

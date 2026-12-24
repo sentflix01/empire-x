@@ -22,6 +22,7 @@ Every acronym used anywhere in the guide, A to Z, with the chapters where it app
 | **CDN** | Content Delivery Network | Servers around the world that keep copies of pages and images close to users | 02, 05, 07 |
 | **CI** | Continuous Integration | Automatically building and testing every change (GitHub Actions) | 01, 05, 08 |
 | **CNAME** | Canonical Name (DNS record) | A DNS record that points one name to another, e.g. `www` → Vercel | 05 |
+| **COP32** | 32nd Conference of the Parties | The UN climate summit in Addis Ababa, reported for 8–19 Nov 2027 | 03, 04, 06, 07 |
 | **COPPA** | Children's Online Privacy Protection Act | US law on data of children under 13 | 03 |
 | **CPU** | Central Processing Unit | The processor; server sizes are given as CPUs and GB of memory | 02, 03, 04, 07 |
 | **CSP** | Content Security Policy | A browser header that limits which scripts and sources a page may load | 05 |
@@ -42,13 +43,13 @@ Every acronym used anywhere in the guide, A to Z, with the chapters where it app
 | **ECS** | Elastic Container Service (AWS) | AWS service that runs containers; used in the Level 3 design | 02 |
 | **ETH1** | Wingu Africa's Addis Ababa data centre | A local data centre option for data that must stay in Ethiopia | 03 |
 | **EU** | European Union | Also the region where the servers run (Frankfurt) | Home, 03, 04 |
-| **FX** | Foreign Exchange | Converting birr to dollars and back; regulated by the NBE | 06, 07 |
+| **FX** | Foreign Exchange | Converting birr to dollars and back; regulated by the NBE | 03, 06, 07 |
 | **FXD** | Foreign Exchange Directive (NBE) | The NBE directive series; FXD/04/2026 allows international virtual cards | Home, 05, 06, 07 |
 | **GB** | Gigabyte | Unit of memory or storage | 02, 03, 07 |
 | **GCP** | Google Cloud Platform | Google's cloud, an alternative to AWS | 02 |
 | **GDPR** | General Data Protection Regulation | The EU privacy law; the strictest common standard, used as the baseline | 02, 03, 07 |
 | **HSTS** | HTTP Strict Transport Security | Header that tells browsers to always use HTTPS for the site | 01, 05 |
-| **HTTP** | HyperText Transfer Protocol | How browsers and servers talk; HTTP/3 is the newest, faster version | 02, 03 |
+| **HTTP** | HyperText Transfer Protocol | How browsers and servers talk; HTTP/3 is the newest, faster version | 01, 02, 03, 05 |
 | **HTTPS** | HTTP Secure | HTTP encrypted with TLS: the padlock in the browser | 01, 05 |
 | **IBM** | International Business Machines | The company that publishes the Coursera CI/CD course | 08 |
 | **ID** | Identifier / Identity document | A unique code, or a national ID / Fayda card in verification | Home, 04, 05, 06 |
@@ -81,6 +82,7 @@ Every acronym used anywhere in the guide, A to Z, with the chapters where it app
 | **PPR** | Partial Prerendering (Next.js) | Serving most of a page from cache and filling the dynamic parts later | 01, 02 |
 | **PR** | Pull Request | A proposed change on GitHub, reviewed before merging | 05 |
 | **PWA** | Progressive Web App | A website that installs like an app and works offline | 03 |
+| **QR** | Quick Response (code) | The square barcode you scan with a phone to pay | 03, 04 |
 | **R2** | Cloudflare R2 | Cloudflare's file storage for uploads and images (free up to 10 GB) | 01, 02, 05, 06, 07 |
 | **RAM** | Random Access Memory | Server memory | 02, 03 |
 | **RDS** | Relational Database Service (AWS) | AWS managed Postgres | 02, 03 |
@@ -101,6 +103,8 @@ Every acronym used anywhere in the guide, A to Z, with the chapters where it app
 | **TLS** | Transport Layer Security | The encryption behind HTTPS | 01, 05, 07, 08 |
 | **TXT** | Text (DNS record) | A DNS record for verification and email rules (SPF, DMARC) | 05 |
 | **UK** | United Kingdom | Part of the "global" market (UK privacy law follows GDPR) | 03 |
+| **UN** | United Nations | The organisation that hosts the COP climate summits | 03, 04, 06, 07 |
+| **UNFCCC** | UN Framework Convention on Climate Change | The UN body that runs the COP summits | 07 |
 | **URL** | Uniform Resource Locator | A web address | 01, 05 |
 | **US** | United States | Part of the "global" market (state privacy laws such as CCPA) | 03 |
 | **USD** | United States Dollar | Currency used for all prices in this guide | Home, 02, 04, 05, 06 |
