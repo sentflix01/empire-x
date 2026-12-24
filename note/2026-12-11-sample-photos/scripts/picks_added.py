@@ -707,6 +707,14 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "TuXr0bG9S54", an old metal gate: now a uniformed guard seen from behind (batch 106).
+  "Security Services": {"TuXr0bG9S54": "id:ni0tJgXpszA"},
+  # Was "6gx17HUt3Cg", a small first aid sign on a brick wall: now a safety helmet, gloves, mask and vest (batch 106).
+  "Safety Training": {"6gx17HUt3Cg": "id:IjFnqf3dPCM"},
+  # Was "4uN0JxJGRQE", a smear of cream: now cream on fingertips (batch 106).
+  "Dermatology": {"4uN0JxJGRQE": "id:q0e3lThRGRo"},
+  # Was "TmYgv1Su3l4", a second photo of the road seen through a windscreen: now a car with a cracked windscreen (batch 106).
+  "Auto Glass": {"TmYgv1Su3l4": "id:oeA4k4u6AbI"},
   # Was "e0jQbe0tw3I", a dark forest path with no bike: now a mountain biker on a forest trail (batch 105).
   "Bike Tour": {"e0jQbe0tw3I": "id:JvEdepEZtb0"},
   # Was "2j0acCTvBWM", a second photo of old filing drawers: now hands typing at an office computer (batch 105).
@@ -811,7 +819,8 @@ G = {
   # Was "URnyBZCnlIs", a photo credited to the archive account "Amsterdam City Archives": now a cardboard architectural model of a housing block (batch 65).
   "Architect & Interior": {"URnyBZCnlIs": "id:7dTc3soeNj8"},
   # Was "gcsNOsPEXfs", a photo credited to the web-address account "Firmbee.com": now a hanging 'we are open' sign in a shop window (batch 65).
-  "Entrepreneurship": {"gcsNOsPEXfs": "id:uROXq1PEQac"},
+  # Was "7tXA8xwe4W4", a dark, unclear meeting photo: now a hand pointing at business charts (batch 106).
+  "Entrepreneurship": {"gcsNOsPEXfs": "id:uROXq1PEQac", "7tXA8xwe4W4": "id:ykgLX_CwtDw"},
   # Was "SdQyRsSwx4Y", a photo credited to the web-address account "Saif71.com": now two blue badminton rackets with a shuttlecock (batch 65).
   "Sports Equipment": {"SdQyRsSwx4Y": "id:h4Kuf-Wz274"},
   # Was "hZ7wSMMWGMA", a photo credited to the brand account "Poko Skincare": now an unlabelled bottle of serum with its dropper on pink (batch 64).
@@ -843,7 +852,8 @@ G = {
   # Was "0tdBHmsWYuI", a photo credited to the organisation account "National Cancer Institute": now a gloved hand holding a rack of small sample tubes (batch 60).
   "Diagnostic Lab": {"0tdBHmsWYuI": "id:JcsYP0IJvnI", "egT3xtDu9DQ": "id:_c70Nhh6p44"},
   # Was "mvHuY-t4QII", a photo credited to the brand account "Sincerely Media": now a hand holding a small interlocking wooden puzzle (batch 59).
-  "Occupational Therapy": {"mvHuY-t4QII": "id:z4fOSk2XFUA"},
+  # Was "z4fOSk2XFUA", a hand holding tiny beads: now a hand holding an exercise ball (batch 106).
+  "Occupational Therapy": {"mvHuY-t4QII": "id:5fEv4pG0f5Y"},
   # Was "LYn0koTX-oo", a photo credited to the brand account "Sincerely Media": now a therapist treating a heel with a shockwave applicator, hands and foot only (batch 59).
   "Physiotherapy": {"LYn0koTX-oo": "id:QBzckSn4fpo"},
   # Was "htQznS-Rx7w", a photo credited to the company account "Kit (formerly ConvertKit)": now a desk globe with a compass and a magnifying glass (batch 58).
@@ -859,7 +869,8 @@ G = {
   "Nursing School": {"2qiXVelOgyw": "id:y-Qf3MJDzw8"},
   # Was "JkWMM8x1sLo", a photo credited to the company account "Etactics Inc": now an unlabelled vial and a syringe on a blue background (batch 57).
   # Was "6gx17HUt3Cg", a small sign on a brick wall, also used for Safety Training: now hands being washed with soap (batch 104).
-  "Public Health": {"JkWMM8x1sLo": "id:DnBtFBnqlRc", "6gx17HUt3Cg": "id:Ks4RTBgQ_64"},
+  # Was "zsKFQs2kDpM", pens in a laboratory, also used for Medical Waste: now an arm with a plaster after a vaccination (batch 106).
+  "Public Health": {"JkWMM8x1sLo": "id:DnBtFBnqlRc", "6gx17HUt3Cg": "id:Ks4RTBgQ_64", "zsKFQs2kDpM": "id:HftV5Xp2lkI"},
   # Was "XdlhXRH_UJw", a photo credited to the company account "Mediamodifier" (a mockup maker): now a row of offset printing presses with coloured ink rollers (batch 57).
   "Printing & Design": {"XdlhXRH_UJw": "id:SpHEGtU7L14"},
   # Was "JwsC35NIU5s", a photo credited to the company account "Izhak Agency": now a corridor of gold-panelled lift doors with a blurred passer-by (batch 56).
