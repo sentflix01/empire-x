@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 /**
  * Shared steps for the Studio browser tests (studio-preview-editing.spec.ts,
@@ -47,4 +47,15 @@ export async function openStudio(page: Page, { category = 'Business & Commerce',
   await page.getByRole('button', { name: `Customize ${sample}` }).click();
   await expect(page.locator('[data-preview-section=hero] [data-inline-field=title]')).toBeVisible({ timeout: 30_000 });
   await closeGuide(page);
+}
+
+/**
+ * Waits until nothing around `target` is still animating. A panel fades in when
+ * it opens; measured half-way, its words read as low contrast to axe.
+ */
+export async function settled(target: Locator): Promise<void> {
+  await expect.poll(() => target.evaluate((el) => document.getAnimations().filter((a) => {
+    const on = (a.effect as KeyframeEffect | null)?.target;
+    return a.playState === 'running' && !!on && on.contains(el);
+  }).length)).toBe(0);
 }
