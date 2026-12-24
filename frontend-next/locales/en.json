@@ -38,7 +38,8 @@
       "messages": "Messages",
       "rating": "Rating",
       "tipTitle": "New booking request",
-      "tip": "Deluxe room · 2 nights · confirm to hold the dates."
+      "tip": "Deluxe room · 2 nights · confirm to hold the dates.",
+      "example": "Example dashboard"
     },
     "ctaTitle": "Start your showroom today.",
     "ctaLead": "Build it in minutes, change it whenever you want, and sell to customers who find you.",
@@ -110,7 +111,8 @@
       "reviews": "Verified customer reviews",
       "direct": "Direct payment to sellers",
       "private": "Private contact details",
-      "nearby": "Nearby discovery"
+      "nearby": "Nearby discovery",
+      "directPay": "Telebirr or bank, straight to the seller"
     },
     "footer": {
       "product": "Product",
@@ -125,7 +127,11 @@
         "feed": "Explore as guest",
         "service-agreement": "Service agreement",
         "community-guidelines": "Community guidelines",
-        "service-agreement-refunds": "Refund policy"
+        "service-agreement-refunds": "Refund policy",
+        "service-agreement-privacy": "Privacy policy",
+        "service-agreement-terms": "Terms of service",
+        "service-agreement-cookies": "Cookie policy",
+        "service-agreement-accessibility": "Accessibility"
       }
     },
     "tryDemoShort": "Try demo",
@@ -147,7 +153,53 @@
     "previewBuilder": "The real app: a business owner changes the words, prices and photos of their website right on the page.",
     "previewStory": "The real app: a customer fills a cart and pays the shop directly.",
     "previewSelling": "The real app: a shop scans barcodes to add products and saves them.",
-    "heroSkills": "If you can post photos and write something, you can build your business website, update or edit it anytime and run it."
+    "heroSkills": "If you can post photos and write something, you can build your business website, update or edit it anytime and run it.",
+    "heroEyebrowNetwork": "The social business network",
+    "heroTwoSkills": "Two skills you already have, posting photos and writing, are all you need to build your business website, change any part of it, and run your business through your network.",
+    "startSelling": "Start selling free",
+    "shopNear": "Shop near you",
+    "proofFree": "Free to start",
+    "proofPaid": "Paid straight to you by Telebirr or bank",
+    "proofLocal": "Made in Addis Ababa",
+    "tryDemoLink": "Try the demo",
+    "demosTitle2": "Your shop on the web, ready in minutes.",
+    "demosLead2": "Pick a template, add your photos and prices, and share the link. Customers order, book and message you on the page.",
+    "demosCta": "Build yours free",
+    "demoBadge": "Demo",
+    "demosRegion": "Demo shops",
+    "birr": "Birr",
+    "demosNote3": "Demo businesses made from our templates.",
+    "photosOnUnsplash": "Photos on Unsplash:",
+    "demos": {
+      "cafe": {
+        "kind2": "Café · Menu and orders"
+      },
+      "hotel": {
+        "kind2": "Hotel · Rooms and bookings"
+      },
+      "boutique": {
+        "kind2": "Fashion · Products"
+      }
+    },
+    "buyTitle": "Looking to buy?",
+    "buyLead": "Find shops, food, rooms and services near you. No account needed to look.",
+    "buy": {
+      "marketplace": "Marketplace",
+      "nearby": "Shops near you",
+      "showrooms": "Showroom websites",
+      "businesses": "Hotels & services"
+    },
+    "builtFor2": "For every kind of business and organisation",
+    "modulesTitle": "In every account",
+    "ctaEyebrow2": "Founding businesses",
+    "ctaFounding": "Be one of the first businesses on Nodbusiness.",
+    "proofPlaceholder": "Placeholder: real reviews and numbers after launch",
+    "proofTitle": "What sellers say",
+    "statBusinesses": "Businesses",
+    "statOrders": "Orders",
+    "statCities": "Cities",
+    "proofSeller": "Seller name, business, city",
+    "proofConsent": "Shown only with the seller's written consent"
   },
   "nav": {
     "home": "Home",

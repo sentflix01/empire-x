@@ -38,7 +38,8 @@ export function LandingPreferences() {
         type="button"
         data-testid="landing-language-toggle"
         onClick={toggleLanguage}
-        aria-label={String(t('landing.changeLanguage'))}
+        // The spoken name starts with the visible "EN" / "አማ" (WCAG 2.5.3, label in name).
+        aria-label={`${i18n.language === 'am' ? 'አማ' : 'EN'}, ${String(t('landing.changeLanguage'))}`}
         title={String(t('landing.changeLanguage'))}
         className={CONTROL}
       >

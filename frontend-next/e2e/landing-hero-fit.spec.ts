@@ -84,7 +84,7 @@ async function measure(page: Page) {
       headline: hero.querySelector('h1'),
       lead: hero.querySelector('h1 + p'),
       startFree: hero.querySelector('[data-testid="hero-start"]'),
-      tryDemo: [...hero.querySelectorAll('button')].find((b) => /try demo/i.test(b.textContent ?? '') || /ዲሞ/.test(b.textContent ?? '')) ?? null,
+      tryDemo: [...hero.querySelectorAll('button')].find((b) => /try (the )?demo/i.test(b.textContent ?? '') || /ዲሞ|ማሳያ/.test(b.textContent ?? '')) ?? null,
       guest: hero.querySelector('[data-page-guide="landing-guest"]'),
       media: hero.querySelector('[data-testid="hero-media"]'),
       // The video slider on phones and tablets at least 600 px tall: the phone, its arrows, the
@@ -118,7 +118,11 @@ async function measure(page: Page) {
       return [r, g, b, a / 255];
     };
     const lum = ([r, g, b]: number[]) => [r, g, b].map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }).reduce((a, x, i) => a + x * [0.2126, 0.7152, 0.0722][i], 0);
-    const stops = (getComputedStyle(hero).backgroundImage.match(/(?:rgba?|oklab|oklch|color)\([^)]+\)/g) ?? []).map(rgb);
+    // The hero's base colour plus each gradient colour laid over it (a see-through glow shows
+    // the base through it), so text is checked against every colour a visitor can see.
+    const base = rgb(getComputedStyle(hero).backgroundColor);
+    const over = ([r, g, b, a]: number[]) => [r * a + base[0] * (1 - a), g * a + base[1] * (1 - a), b * a + base[2] * (1 - a), 1];
+    const stops = [base, ...(getComputedStyle(hero).backgroundImage.match(/(?:rgba?|oklab|oklch|color)\([^)]+\)/g) ?? []).map(rgb).map(over)];
     const textEls: [string, Element | null][] = [
       ['headline', hero.querySelector('h1')], ['lead', hero.querySelector('h1 + p')],
       ['tryDemo', hero.querySelector('[data-page-guide="landing-demo-btn"]')], ['guest', hero.querySelector('[data-page-guide="landing-guest"]')],
@@ -215,7 +219,7 @@ function assertFits(f: Facts, where: string) {
   // 4. No sideways scroll.
   expect(f.scrollWidth, `${where}: sideways scroll`).toBeLessThanOrEqual(f.vw);
   // 5. Text contrast against every colour of the hero background (WCAG 1.4.3).
-  expect(f.stops, `${where}: hero gradient colours found`).toBeGreaterThanOrEqual(3);
+  expect(f.stops, `${where}: hero background colours found`).toBeGreaterThanOrEqual(2);
   for (const c of f.contrast) expect(c.worst, `${where}: ${c.key} contrast`).toBeGreaterThanOrEqual(c.needed);
   expect(f.startEdge, `${where}: Start free edge against the hero`).toBeGreaterThanOrEqual(3);
 }
@@ -367,10 +371,12 @@ test('the logo grows with the screen width', async ({ browser }) => {
     widths.push((await page.getByTestId('globe-logo').boundingBox())!.width);
     await context.close();
   }
-  expect(widths[0]).toBeGreaterThanOrEqual(90);
-  expect(widths[1]).toBeGreaterThan(widths[0] * 1.8);
+  // Smaller since the landing review of 2026-12-24, so the headline leads: 48 px on a small
+  // phone, 72 px on a tablet, at most 112 px on a wide screen.
+  expect(widths[0]).toBeGreaterThanOrEqual(47.5);
+  expect(widths[1]).toBeGreaterThan(widths[0] * 1.4);
   expect(widths[2]).toBeGreaterThanOrEqual(widths[1]);
-  expect(widths[2]).toBeLessThanOrEqual(256.5);
+  expect(widths[2]).toBeLessThanOrEqual(112.5);
 });
 
 test('the page guide can be opened on request and closed by clicking outside it', async ({ browser }) => {

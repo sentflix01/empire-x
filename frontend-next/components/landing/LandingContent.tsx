@@ -43,7 +43,6 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { HERO_PREVIEWS, PROMO } from '@/lib/promoAssets';
-import { SAMPLE_PHOTO_LIBRARY, samplePhotoUrl } from '@/lib/samplePhotoLibrary';
 import GlobeLogo from '@/components/brand/GlobeLogo';
 import BrandLogo from '@/components/brand/BrandLogo';
 import Wordmark from '@/components/brand/Wordmark';
@@ -82,13 +81,26 @@ type Item = { key: string; title: string; desc: string; Icon: LucideIcon };
  * is presented as real.
  */
 const DEMOS = [
-  { key: 'cafe', type: 'Coffee Shop', name: 'Bunna Corner Café', kind: 'Café · Menu and orders', items: [['Macchiato', '60'], ['Black coffee', '45'], ['Chechebsa', '180']] },
-  { key: 'hotel', type: 'Hotel & Guesthouse', name: 'Entoto View Guesthouse', kind: 'Hotel · Rooms and bookings', items: [['Single room', '2,400'], ['Double room', '3,600'], ['Family room', '5,200']] },
-  { key: 'boutique', type: 'Fashion & Clothing Store', name: 'Habesha Threads', kind: 'Fashion · Products', items: [['Hand-woven cotton dress', '4,500'], ['Netela scarf', '850'], ['Linen shirt', '1,900']] },
+  { key: 'cafe', photo: 'cafe', name: 'Bunna Corner Café', kind: 'Café · Menu and orders', items: [['Macchiato', '60'], ['Black coffee', '45'], ['Chechebsa', '180']] },
+  { key: 'hotel', photo: 'guesthouse', name: 'Entoto View Guesthouse', kind: 'Hotel · Rooms and bookings', items: [['Single room', '2,400'], ['Double room', '3,600'], ['Family room', '5,200']] },
+  { key: 'boutique', photo: 'fashion', name: 'Habesha Threads', kind: 'Fashion · Products', items: [['Hand-woven cotton dress', '4,500'], ['Netela scarf', '850'], ['Linen shirt', '1,900']] },
 ] as const;
 
-/** A demo's cover photo: the template's own sample photo (Unsplash, credited; DECISIONS 2026-12-11). */
-const demoPhoto = (type: string, width: number) => samplePhotoUrl(SAMPLE_PHOTO_LIBRARY[type]?.hero ?? '', width);
+/**
+ * The demos' photos are the templates' own sample photos (Unsplash licence), copied into
+ * public/landing/ so a visitor's browser never contacts a third party on this page.
+ * Credited as the Unsplash guidelines ask (lib/samplePhotoCredits.ts holds the same names).
+ */
+const DEMO_PHOTO_CREDITS = ['Daniel Lincoln', 'visualsofdana', 'Prudence Earl'] as const;
+const demoPhoto = (photo: string, width: 480 | 800) => `/landing/demo-${photo}-${width}.webp`;
+
+/**
+ * Proof placeholders (landing review 2026-12-24): where real reviews and numbers go once they
+ * exist. Never shown on the live site: only on Vercel preview builds, or a local build with
+ * NEXT_PUBLIC_LANDING_PROOF_PREVIEW=1. No review or number here is presented as real.
+ */
+const SHOW_PROOF_PLACEHOLDERS =
+  process.env.NEXT_PUBLIC_VERCEL_ENV === 'preview' || process.env.NEXT_PUBLIC_LANDING_PROOF_PREVIEW === '1';
 
 const BUY_LINKS = [
   { href: '/marketplace', label: 'Marketplace', Icon: ShoppingBag },
@@ -167,52 +179,21 @@ function marked(text: string) {
   });
 }
 
-/** Typing takes this long, whatever the length of the text, and starts after the splash. */
-const TYPE_MS = 4000;
-const TYPE_DELAY_MS = 900;
-const TYPED_KEY = 'nodbusiness:landing-typed';
-
 /**
- * Types a line out once per visit (per browser tab session), with a blinking cursor that fades
- * a few seconds after the end. The full text is always in the page: it holds the line's space
- * (so nothing below moves), it is what screen readers and search engines read, and it is what
- * shows without JavaScript, with reduced motion, and on later visits in the same session. Only
- * the typed copy on top of it moves, and it is hidden from screen readers.
+ * The line under the headline, shown whole from the first paint (so it never delays the page's
+ * largest paint), with a cursor that blinks three times and then goes (WCAG 2.2.2: no motion
+ * past 5 s). With reduced motion there is no cursor.
  */
-function TypeLine({ text }: { text: string }) {
-  const [shown, setShown] = useState<number | null>(null); // null: show the full text, no typing
-  const [caret, setCaret] = useState(false);
+function HeroLine({ text }: { text: string }) {
+  const [caret, setCaret] = useState(true);
   useEffect(() => {
-    let seen = false;
-    try { seen = sessionStorage.getItem(TYPED_KEY) === '1'; } catch { /* private mode: type */ }
-    if (seen || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    try { sessionStorage.setItem(TYPED_KEY, '1'); } catch { /* private mode */ }
-    let frame = 0;
-    let start = 0;
-    const timers: number[] = [];
-    setShown(0);
-    setCaret(true);
-    const step = (now: number) => {
-      if (!start) start = now;
-      const n = Math.min(text.length, Math.ceil(((now - start) / TYPE_MS) * text.length));
-      setShown(n);
-      if (n < text.length) frame = requestAnimationFrame(step);
-      else timers.push(window.setTimeout(() => setCaret(false), 3000));
-    };
-    timers.push(window.setTimeout(() => { frame = requestAnimationFrame(step); }, TYPE_DELAY_MS));
-    return () => { cancelAnimationFrame(frame); timers.forEach(clearTimeout); };
-  }, [text]);
-
-  const typing = shown !== null;
+    const timer = window.setTimeout(() => setCaret(false), 3800);
+    return () => clearTimeout(timer);
+  }, []);
   return (
-    <span className="relative block" data-testid="hero-type">
-      <span className={typing ? 'opacity-0' : undefined}>{text}</span>
-      {typing && (
-        <span aria-hidden="true" className="absolute inset-0">
-          {text.slice(0, shown)}
-          <span className={`ml-px inline-block h-[1.05em] w-[0.08em] translate-y-[0.15em] bg-white transition-opacity duration-700 ${caret ? 'animate-caret-blink' : 'opacity-0'}`} />
-        </span>
-      )}
+    <span data-testid="hero-type">
+      {text}
+      {caret && <span aria-hidden="true" className="ml-1 inline-block h-[1.05em] w-[0.08em] translate-y-[0.15em] bg-white animate-caret-blink motion-reduce:hidden" />}
     </span>
   );
 }
@@ -346,7 +327,7 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
       {/* ── Navigation: dark in both themes, like the hero; fits 320 px (Sign in only below sm; "Start free" is the hero's main button) ── */}
       <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-hero-ink/85 text-white backdrop-blur-xl">
         <nav data-page-guide="landing-nav" aria-label={tr('navLabel', 'Main')} className={`${CONTAINER} flex h-16 items-center justify-between gap-2`}>
-          <Link href="/landing" aria-label="Nodbusiness" className={`shrink-0 rounded-md ${FOCUS_ON_DARK}`}>
+          <Link href="/landing" className={`shrink-0 rounded-md ${FOCUS_ON_DARK}`}>
             <Wordmark tone="dark" className="text-[clamp(0.9rem,4.4vw,1.05rem)] min-[360px]:text-lg sm:text-2xl" />
           </Link>
           {/* Below 360 px: tighter spacing so the header keeps room to spare on every phone. */}
@@ -371,7 +352,7 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
       <section
         aria-labelledby="landing-title"
         data-testid="landing-hero"
-        className="relative h-[100svh] overflow-hidden max-lg:[@media(min-height:600px)]:h-auto max-lg:[@media(min-height:600px)]:min-h-[100svh] max-lg:[@media(min-height:600px)]:pb-10 bg-[#0a1430] bg-[radial-gradient(ellipse_80%_60%_at_85%_10%,rgba(37,99,235,0.45),transparent_70%)] pt-16 text-white"
+        className="relative h-[100svh] overflow-hidden max-lg:[@media(min-height:600px)]:h-auto max-lg:[@media(min-height:600px)]:min-h-[100svh] max-lg:[@media(min-height:600px)]:pb-10 bg-hero-navy bg-[radial-gradient(ellipse_80%_60%_at_85%_10%,rgba(37,99,235,0.45),transparent_70%)] pt-16 text-white"
       >
         <DemoEndedNotice />
         {/* Below lg a column: centred on short screens; from 600 px tall the content goes to the
@@ -381,7 +362,7 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
             {/* Left-aligned with the headline; grows with the screen width (capped by its height). */}
             <GlobeLogo className="w-[clamp(3rem,min(15vw,11svh),4.5rem)] drop-shadow-2xl lg:w-[clamp(4rem,min(10vw,14svh),7rem)]" />
             {/* Preview (landing review 2026-12-24): a label that names the product before the headline. */}
-            <p className="mt-[clamp(0.5rem,2svh,1.25rem)] text-[clamp(0.8rem,3.6vw,0.95rem)] font-semibold text-sky-300">
+            <p className="mt-[clamp(0.5rem,2svh,1.25rem)] text-[clamp(0.8rem,3.6vw,0.95rem)] font-semibold text-hero-accent [@media(max-height:599px)]:hidden">
               {tr('heroEyebrowNetwork', 'The social business network')}
             </p>
             <h1 id="landing-title" className="mt-[clamp(0.5rem,2svh,1.25rem)] text-balance text-[clamp(1.5rem,min(8.5vw,7svh),4.25rem)] lg:text-[clamp(1.5rem,min(4.8vw,7svh),3.5rem)] font-extrabold leading-[1.08] tracking-tight">
@@ -389,11 +370,11 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
               <span className="block">{tr('heroConnect', 'Connect & share it.')}</span>{' '}
               <span className="block"><span className="underline decoration-white/45 decoration-[0.09em] underline-offset-[0.14em]">{tr('heroSell', 'Buy or sell it.')}</span></span>
             </h1>
-            <p className="mt-[clamp(0.5rem,2.2svh,1.5rem)] max-w-xl text-[clamp(0.95rem,min(4.2vw,2.4svh),1.25rem)] leading-relaxed text-white/85 [@media(max-height:419px)]:hidden">
-              {/* The owner's line (decision 2026-12-24), typed out once per visit. */}
-              <TypeLine text={tr('heroTwoSkills', 'Two skills you already have, posting photos and writing, are all you need to build your business website, change any part of it, and run your business through your network.')} />
+            <p className="mt-[clamp(0.5rem,2.2svh,1.5rem)] max-w-xl text-[clamp(0.95rem,min(4.2vw,2.4svh),1.25rem)] leading-relaxed text-white/85 [@media(max-height:599px)]:leading-snug [@media(max-height:419px)]:hidden">
+              {/* The owner's line (decision 2026-12-24), shown whole with a short blinking cursor. */}
+              <HeroLine text={tr('heroTwoSkills', 'Two skills you already have, posting photos and writing, are all you need to build your business website, change any part of it, and run your business through your network.')} />
             </p>
-            <div className="mt-[clamp(0.75rem,3.5svh,2.25rem)] flex flex-wrap items-center gap-3">
+            <div className="mt-[clamp(0.75rem,3.5svh,2.25rem)] flex flex-wrap items-center gap-3 [@media(max-height:599px)]:gap-2">
               {/* Preview: two doors, one for sellers and one for buyers (landing review 2026-12-24). */}
               <Link href="/register" data-testid="hero-start" className={PRIMARY}>
                 {tr('startSelling', 'Start selling free')}
@@ -404,19 +385,21 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
                 {tr('shopNear', 'Shop near you')}
               </Link>
             </div>
-            <p className="mt-[clamp(0.5rem,2svh,1.25rem)] text-[clamp(0.75rem,3.4vw,0.875rem)] text-white/80 [@media(max-height:500px)]:hidden">
+            {/* Hidden on screens under 700 px tall (small phones), where it would push "explore as a
+                guest" below the first screen; the button says "free" and the trust section repeats the rest. */}
+            <p className="mt-[clamp(0.5rem,2svh,1.25rem)] text-[clamp(0.75rem,3.4vw,0.875rem)] text-white/80 [@media(max-height:699px)]:hidden">
               {[tr('proofFree', 'Free to start'), tr('proofPaid', 'Paid straight to you by Telebirr or bank'), tr('proofLocal', 'Made in Addis Ababa')].join(' · ')}
             </p>
             <div className="mt-[clamp(0.25rem,1.5svh,1rem)] flex flex-wrap items-center gap-x-5">
-              <TryDemoButton className={`inline-flex min-h-11 items-center [@media(max-height:500px)]:min-h-0 gap-1.5 rounded-md text-sm font-medium text-white/90 underline underline-offset-4 hover:text-white disabled:cursor-wait ${FOCUS_ON_DARK}`} label={tr('tryDemoLink', 'Try the demo')} />
-              <Link data-page-guide="landing-guest" href="/feed" className={`inline-flex min-h-11 items-center [@media(max-height:500px)]:min-h-0 gap-1.5 rounded-md text-sm font-medium text-white/90 underline-offset-4 hover:text-white hover:underline ${FOCUS_ON_DARK}`}>
+              <TryDemoButton className={`inline-flex min-h-11 items-center [@media(max-height:599px)]:min-h-9 [@media(max-height:500px)]:min-h-0 gap-1.5 rounded-md text-sm font-medium text-white/90 underline underline-offset-4 hover:text-white disabled:cursor-wait ${FOCUS_ON_DARK}`} label={tr('tryDemoLink', 'Try the demo')} />
+              <Link data-page-guide="landing-guest" href="/feed" className={`inline-flex min-h-11 items-center [@media(max-height:599px)]:min-h-9 [@media(max-height:500px)]:min-h-0 gap-1.5 rounded-md text-sm font-medium text-white/90 underline-offset-4 hover:text-white hover:underline ${FOCUS_ON_DARK}`}>
                 {tr('exploreLink', 'Or explore as a guest')}
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
               {/* Short phones (500–599 px tall): the videos sit below the hero, so the first one is
                   offered here too. Hidden from 600 px tall, where the slider's title carries it, and on
                   a screen 500 px tall or less (a phone held sideways), where there is no room. */}
-              <PromoGuide variant="link" className="lg:hidden [@media(max-height:500px)]:hidden max-lg:[@media(min-height:600px)]:hidden" cta />
+              <PromoGuide variant="link" className="lg:hidden [@media(max-height:599px)]:min-h-9 [@media(max-height:500px)]:hidden max-lg:[@media(min-height:600px)]:hidden" cta />
             </div>
           </div>
 
@@ -450,13 +433,13 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
               {tr('demosCta', 'Build yours free')}<ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
-          <ul className="-mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-2 sm:-mx-8 sm:scroll-px-8 sm:px-8 md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0">
-            {DEMOS.map(({ key, type, name, kind, items }) => (
+          <ul tabIndex={0} aria-label={tr('demosRegion', 'Demo shops')} className="-mx-5 mt-10 flex snap-x rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-2 sm:-mx-8 sm:scroll-px-8 sm:px-8 md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0">
+            {DEMOS.map(({ key, photo, name, kind, items }) => (
               <li key={key} className="w-[80%] shrink-0 snap-start md:w-auto">
                 <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-muted">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={demoPhoto(type, 800)} srcSet={`${demoPhoto(type, 480)} 480w, ${demoPhoto(type, 800)} 800w`} sizes="(min-width: 768px) 33vw, 80vw" alt="" width={800} height={600} loading="lazy" decoding="async" className="h-full w-full object-cover" />
-                  <span className="absolute left-3 top-3 rounded bg-white/90 px-1.5 py-0.5 text-xs font-semibold text-slate-900">{tr('demoBadge', 'Demo')}</span>
+                  <img src={demoPhoto(photo, 800)} srcSet={`${demoPhoto(photo, 480)} 480w, ${demoPhoto(photo, 800)} 800w`} sizes="(min-width: 768px) 33vw, 80vw" alt="" width={800} height={600} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                  <span className="absolute left-3 top-3 rounded bg-card px-1.5 py-0.5 text-xs font-semibold text-foreground">{tr('demoBadge', 'Demo')}</span>
                 </div>
                 <h3 className="mt-4 text-lg font-semibold">{name}</h3>
                 <p className="text-sm text-muted-foreground">{tr(`demos.${key}.kind2`, kind)}</p>
@@ -468,7 +451,7 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
               </li>
             ))}
           </ul>
-          <p className="mt-6 text-xs text-muted-foreground">{tr('demosNote2', 'Demo businesses made from our templates. Sample photos from Unsplash.')}</p>
+          <p className="mt-6 text-xs text-muted-foreground">{tr('demosNote3', 'Demo businesses made from our templates.')} {tr('photosOnUnsplash', 'Photos on Unsplash:')} {DEMO_PHOTO_CREDITS.join(', ')}.</p>
 
           <div className="mt-14 border-t border-border pt-10 sm:flex sm:items-center sm:justify-between sm:gap-8">
             <div>
@@ -485,6 +468,38 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
           </div>
         </div>
       </section>
+
+      {/* ── Proof placeholders (preview builds only; SHOW_PROOF_PLACEHOLDERS): where real reviews
+             and numbers go after launch. Filled only with real, consented data. ── */}
+      {SHOW_PROOF_PLACEHOLDERS && (
+        <section aria-labelledby="landing-proof" className="border-t border-border bg-background py-16 sm:py-20" data-testid="landing-proof">
+          <div className={CONTAINER}>
+            <p className="inline-block rounded border border-dashed border-warning px-2 py-1 text-xs font-semibold text-foreground">{tr('proofPlaceholder', 'Placeholder: real reviews and numbers after launch')}</p>
+            <h2 id="landing-proof" className={`mt-4 ${H2}`}>{tr('proofTitle', 'What sellers say')}</h2>
+            <dl className="mt-8 grid grid-cols-3 gap-4 border-y border-border py-6 text-center">
+              {[tr('statBusinesses', 'Businesses'), tr('statOrders', 'Orders'), tr('statCities', 'Cities')].map((label) => (
+                <div key={label}>
+                  <dt className="text-sm text-muted-foreground">{label}</dt>
+                  <dd className="mt-1 text-3xl font-bold tabular-nums text-muted-foreground">—</dd>
+                </div>
+              ))}
+            </dl>
+            <ul className="mt-8 grid gap-6 md:grid-cols-3">
+              {[1, 2, 3].map((n) => (
+                <li key={n} className="rounded-xl border border-dashed border-border p-6">
+                  <div aria-hidden="true" className="space-y-2">
+                    <div className="h-3 w-full rounded bg-muted" />
+                    <div className="h-3 w-11/12 rounded bg-muted" />
+                    <div className="h-3 w-2/3 rounded bg-muted" />
+                  </div>
+                  <p className="mt-5 text-sm font-semibold">{tr('proofSeller', 'Seller name, business, city')}</p>
+                  <p className="text-xs text-muted-foreground">{tr('proofConsent', 'Shown only with the seller\'s written consent')}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       {/* ── More features: short clips, one group of features each (22 Dec 2026). It holds the
              clips the hero slider does not carry: Selling tools is the slider's 4th video and in the
@@ -544,29 +559,6 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
         </div>
       </section>
 
-      {/* ── Platform ── */}
-      <section aria-labelledby="landing-platform" className="border-t border-border bg-background py-20 sm:py-24">
-        <div className={CONTAINER}>
-          <div className="max-w-2xl">
-            <h2 id="landing-platform" className={H2}>{tr('platformTitle2', 'Your website, customers and orders in one account.')}</h2>
-            <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-              {tr('platformLead', 'Your website, your customers and your orders live in one account, next to the social feed where people discover you.')}
-            </p>
-          </div>
-          <div data-page-guide="landing-modules" className="mt-12 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-            {MODULES.map(({ key, title, desc, Icon }) => (
-              <article key={key} className="flex gap-4 border-t border-border pt-5 sm:block">
-                <Icon className="h-6 w-6 shrink-0 text-primary" aria-hidden="true" />
-                <div>
-                  <h3 className="text-lg font-semibold sm:mt-5">{tr(`modules.${key}.title`, title)}</h3>
-                  <p className="mt-1 text-sm leading-6 text-muted-foreground sm:mt-2 sm:text-base sm:leading-7">{tr(`modules.${key}.desc`, desc)}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* ── Trust ── */}
       <section aria-labelledby="landing-trust" className="bg-background py-20 sm:py-24">
         <div className={`${CONTAINER} grid gap-12 lg:grid-cols-2 lg:items-center`}>
@@ -583,10 +575,21 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
                 </li>
               ))}
             </ul>
+            {/* The six parts of an account (formerly their own "connected platform" section,
+                merged here: landing review 2026-12-24, the three sections said the same thing). */}
+            <h3 className="mt-10 text-base font-semibold">{tr('modulesTitle', 'In every account')}</h3>
+            <ul data-page-guide="landing-modules" className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
+              {MODULES.map(({ key, title, Icon }) => (
+                <li key={key} className="flex items-center gap-2">
+                  <Icon className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                  {tr(`modules.${key}.title`, title)}
+                </li>
+              ))}
+            </ul>
           </div>
-          <div aria-hidden="true" className="relative overflow-hidden rounded-2xl bg-slate-100 p-6 pt-12 dark:bg-slate-800 sm:p-10">
-            <span className="absolute left-6 top-4 z-10 text-xs font-semibold text-slate-600 dark:text-slate-300">{tr('dash.example', 'Example dashboard')}</span>
-            <div className="relative mx-auto max-w-sm rounded-[2rem] bg-slate-900 p-3 shadow-xl">
+          <div aria-hidden="true" className="relative overflow-hidden rounded-2xl bg-muted p-6 pt-12 sm:p-10">
+            <span className="absolute left-6 top-4 z-10 text-xs font-semibold text-muted-foreground">{tr('dash.example', 'Example dashboard')}</span>
+            <div className="relative mx-auto max-w-sm rounded-[2rem] bg-hero-navy p-3 shadow-xl">
               <div className="rounded-[1.5rem] bg-card p-4 text-card-foreground">
                 <div className="mb-5 flex items-center justify-between">
                   <div className="flex items-center gap-3">
@@ -626,9 +629,9 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
       </section>
 
       {/* ── Final call to action ── */}
-      <section data-page-guide="landing-cta-section" aria-labelledby="landing-cta" className="bg-[#0a1430] py-20 text-white sm:py-24">
+      <section data-page-guide="landing-cta-section" aria-labelledby="landing-cta" className="bg-hero-navy py-20 text-white sm:py-24">
         <div className={`${CONTAINER} text-center`}>
-          <p className="text-sm font-semibold text-sky-300">{tr('ctaEyebrow2', 'Founding businesses')}</p>
+          <p className="text-sm font-semibold text-hero-accent">{tr('ctaEyebrow2', 'Founding businesses')}</p>
           <h2 id="landing-cta" className={`mt-3 ${H2}`}>{tr('ctaFounding', 'Be one of the first businesses on Nodbusiness.')}</h2>
           <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-white/85">
             {tr('ctaLead', 'Build it in minutes, change it whenever you want, and sell to customers who find you.')}

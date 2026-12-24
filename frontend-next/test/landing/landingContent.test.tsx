@@ -41,12 +41,13 @@ describe('LandingContent', () => {
     // Left-aligned with the headline; grows with the screen width.
     const logo = within(hero).getByTestId('globe-logo');
     expect(logo).not.toHaveClass('mx-auto');
-    expect(logo).toHaveClass('w-[clamp(4.5rem,min(30vw,24svh),16rem)]');
-    // The line under the headline (owner, 24 Dec 2026): the two everyday skills are enough to build
-    // the website, update or edit it anytime and run it. It shows on phones; only very short
+    // Smaller in the preview (landing review 2026-12-24), so the headline leads.
+    expect(logo).toHaveClass('w-[clamp(3rem,min(15vw,11svh),4.5rem)]');
+    // The line under the headline (owner, 24 Dec 2026), shown whole from the first paint: no
+    // typing, so it never delays the largest paint. It shows on phones; only very short
     // (landscape) screens hide it. The old lead is no longer shown.
-    const lead = within(hero).getByText('If you can post photos and write something, you can build your business website, update or edit it anytime and run it.');
-    expect(lead).toHaveClass('font-semibold', 'text-white');
+    const lead = within(hero).getByTestId('hero-type');
+    expect(lead).toHaveTextContent('Two skills you already have, posting photos and writing, are all you need to build your business website, change any part of it, and run your business through your network.');
     expect(lead.closest('p')!.className).toContain('[@media(max-height:419px)]:hidden');
     expect(within(hero).queryByText(/Share your moments/)).toBeNull();
     expect(within(hero).queryByText('Social + commerce in one app')).toBeNull();
@@ -71,12 +72,16 @@ describe('LandingContent', () => {
     expect(start).toHaveClass('hidden', 'sm:inline-flex');
   });
 
-  it('orders the actions: Start free, then Try demo, then Explore as guest', () => {
+  it('orders the actions: Start selling free and Shop near you, then Try the demo, then Explore as guest', () => {
     render(<LandingContent templateCount={20} />);
     const hero = screen.getByRole('heading', { level: 1 }).closest('section')!;
-    const start = within(hero).getByRole('link', { name: /Start free/ });
+    // Two doors (landing review 2026-12-24): one for sellers, one for buyers.
+    const start = within(hero).getByRole('link', { name: /Start selling free/ });
     expect(start).toHaveAttribute('href', '/register');
-    const demo = within(hero).getByRole('button', { name: 'Try demo' });
+    const shop = within(hero).getByRole('link', { name: /Shop near you/ });
+    expect(shop).toHaveAttribute('href', '/marketplace');
+    expect(start.compareDocumentPosition(shop) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const demo = within(hero).getByRole('button', { name: 'Try the demo' });
     const guest = within(hero).getByRole('link', { name: /explore as a guest/ });
     expect(guest).toHaveAttribute('href', '/feed');
     expect(start.compareDocumentPosition(demo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -200,5 +205,24 @@ describe('LandingContent', () => {
     render(<LandingContent templateCount={20} />);
     await act(async () => { await i18n.changeLanguage('am'); });
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('AM-HERO');
+  });
+
+  it('serves the demo photos from this site and credits the photographers', () => {
+    const { container } = render(<LandingContent templateCount={20} />);
+    const demos = screen.getByTestId('landing-demos');
+    const imgs = [...demos.querySelectorAll('img')];
+    expect(imgs).toHaveLength(3);
+    for (const img of imgs) expect(img.getAttribute('src')).toMatch(/^\/landing\/demo-[a-z]+-800\.webp$/);
+    expect(container.innerHTML).not.toContain('images.unsplash.com');
+    expect(demos).toHaveTextContent('Photos on Unsplash: Daniel Lincoln, visualsofdana, Prudence Earl.');
+    // The swipe row is reachable by keyboard (axe scrollable-region-focusable).
+    const row = within(demos).getByRole('list', { name: 'Demo shops' });
+    expect(row).toHaveAttribute('tabindex', '0');
+  });
+
+  it('never shows the proof placeholders outside preview builds', () => {
+    render(<LandingContent templateCount={20} />);
+    expect(screen.queryByTestId('landing-proof')).toBeNull();
+    expect(screen.queryByText(/Placeholder: real reviews/)).toBeNull();
   });
 });
