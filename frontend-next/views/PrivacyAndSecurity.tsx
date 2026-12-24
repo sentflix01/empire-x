@@ -9,11 +9,8 @@ import {
 import { toast } from 'sonner';
 import client from '@/lib/api/client';
 import { Switch } from '@/components/ui/switch';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Button } from '@/components/ui/button';
-import { useAuth } from '@/lib/AuthContext';
+import DeleteAccountDialog from '@/components/account/DeleteAccountDialog';
+import { downloadMyData } from '@/lib/api/accountDeletion';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { CONTACT_EMAIL, LEGAL_ADDRESS, LEGAL_NAME, POLICIES_UPDATED, mailto } from '@/lib/legalIdentity';
 
@@ -150,7 +147,6 @@ function PeopleList({ kind, title, undo, empty }: { kind: 'blocked' | 'muted' | 
 }
 
 function PrivacyAndSecurityView() {
-  const { logout } = useAuth();
 
   // Saved on the server (/api/social/privacy) and enforced there (lib/socialGraph.ts).
   const [privacy, setPrivacy] = useState<PrivacySettings>(DEFAULT_PRIVACY);
@@ -172,38 +168,17 @@ function PrivacyAndSecurityView() {
   const [dataAnalytics, setDataAnalytics] = useState(true);
   const [marketingEmails, setMarketingEmails] = useState(false);
   const [loadingExport, setLoadingExport] = useState(false);
-  const [loadingDelete, setLoadingDelete] = useState(false);
 
   const handleExportData = async () => {
     setLoadingExport(true);
     try {
-      // Full export: profile, posts, orders, messages sent, wallet ledger, etc.
-      const res = await client.get('/api/auth/me/export');
-      const blob = new Blob([JSON.stringify(res.data, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = 'my-nodbusiness-data.json'; a.click();
-      URL.revokeObjectURL(url);
+      await downloadMyData();
       toast.success('Data exported successfully');
     } catch { toast.error('Export failed'); }
     setLoadingExport(false);
   };
 
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const [deletePassword, setDeletePassword] = useState('');
-  const [deleteConfirm, setDeleteConfirm] = useState('');
-
-  const handleDeleteAccount = async () => {
-    setLoadingDelete(true);
-    try {
-      await client.delete('/api/auth/me', { data: { password: deletePassword || undefined, confirm: deleteConfirm } });
-      setDeleteOpen(false);
-      toast.success('Account deleted');
-      logout('/');
-    } catch (err: any) {
-      toast.error(err?.error ?? 'Could not delete account. Contact support.');
-    }
-    setLoadingDelete(false);
-  };
 
   return (
     <div data-page-guide="privacy-header" className="max-w-lg mx-auto space-y-5 pb-10">
@@ -374,44 +349,13 @@ function PrivacyAndSecurityView() {
         />
         <ButtonRow
           label="Delete Account"
-          description="Remove your personal data. Orders and payment records are kept for accounting with your identity removed."
-          onClick={() => { setDeletePassword(''); setDeleteConfirm(''); setDeleteOpen(true); }}
+          description="Remove your personal data and your shop. Orders and payment records are kept for accounting."
+          onClick={() => setDeleteOpen(true)}
           danger
-          loading={loadingDelete}
         />
       </Section>
 
-      <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Delete your account?</DialogTitle>
-            <DialogDescription>
-              Your profile, posts, messages, follows and other personal data are deleted. Orders and payment
-              records are kept without your name or contact details, as required for accounting. Withdraw any
-              wallet balance and finish open orders first. This cannot be undone.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="delete-password">Password</Label>
-              <Input id="delete-password" type="password" autoComplete="current-password" value={deletePassword}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDeletePassword(e.target.value)}
-                placeholder="Leave empty if you sign in with Google" />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="delete-confirm">Type DELETE to confirm</Label>
-              <Input id="delete-confirm" value={deleteConfirm}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDeleteConfirm(e.target.value)} />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDeleteOpen(false)} disabled={loadingDelete}>Cancel</Button>
-            <Button variant="destructive" onClick={handleDeleteAccount} disabled={deleteConfirm !== 'DELETE' || loadingDelete}>
-              {loadingDelete ? 'Deleting…' : 'Delete my account'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <DeleteAccountDialog open={deleteOpen} onOpenChange={setDeleteOpen} />
 
       <p className="text-center text-[10px] text-muted-foreground px-4">
         {LEGAL_NAME} · {LEGAL_ADDRESS} · {CONTACT_EMAIL}

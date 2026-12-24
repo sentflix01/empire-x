@@ -4150,7 +4150,7 @@ items in the open list until confirmed.
   `lib/exportReport.ts` (one revenue row per currency). Tests: `test/db/salesSummary.db.test.js`,
   `test/exportReport.test.ts`, `e2e/business-analytics.spec.ts`.
 
-### 2026-12-23 — Account deletion erases the shop too (plan in four parts; parts 1 to 3 built)
+### 2026-12-23 — Account deletion erases the shop too (plan in four parts, all built)
 
 - **Status:** Accepted (owner, 23 Dec 2026: "Approve the plan with my recommended choices, starting with part 1").
   Counsel to confirm the legal reading before the production clone launches.
@@ -4193,6 +4193,17 @@ items in the open list until confirmed.
   products; a product a customer reviewed is emptied instead of deleted, so the review stays; staff names and shop
   settings are deleted; a product photo in an old chat's product card stops showing. Reverse: change
   `lib/shopErasure.ts`; data already erased cannot come back.
+- **Part 4, built:** the deletion window says what this account loses and keeps, offers the data download first, and
+  warns a seller about customers' unused gift cards (`lib/accountDeletionSummary.ts`,
+  `frontend-next/components/account/`). The download now also holds rooms, tours, classes, services, shop settings,
+  payment accounts and gift cards sold, because deletion erases them. The `account-erasure` job also runs on a timer in
+  the server: GitHub started its 15-minute workflow only every few hours on 23 and 24 December.
+- **Details of part 4 (Proposed, owner to confirm):** unused gift cards warn and do not block, because the law gives the
+  right to delete, and a block would hold a closed shop's account for up to three years (the longest a card is valid);
+  the download leaves out newsletter subscribers' addresses, which are other people's data.
+- **Privacy Policy corrected (24 Dec 2026):** it said removed content is kept "until the account is deleted"; the code
+  keeps it 180 days after the decision (2026-12-09, decision 8). New rows cover the shop, bank details and gift cards.
+  Counsel to review before the production clone launches.
 - **Options rejected:** a 30-day wait (protects against mistakes and stolen accounts, but the privacy notice promises
   "at once"); deleting shared earlier files (anyone could then delete another person's photo).
 - **Limit to know:** another person can keep a public photo in storage by using it in their own post. The
