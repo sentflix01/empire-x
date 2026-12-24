@@ -171,7 +171,6 @@ function PrivacyAndSecurityView() {
   };
   const [dataAnalytics, setDataAnalytics] = useState(true);
   const [marketingEmails, setMarketingEmails] = useState(false);
-  const [twoFactorEnabled] = useState(false);
   const [loadingExport, setLoadingExport] = useState(false);
   const [loadingDelete, setLoadingDelete] = useState(false);
 
@@ -314,11 +313,11 @@ function PrivacyAndSecurityView() {
           description="Moderation decisions about you, and how to appeal them"
           href="/account/standing"
         />
-        <ToggleRow
+        {/* Two-factor sign-in is set up on the Account page (components/settings/TwoFactorSettings.tsx). */}
+        <LinkRow
           label="Two-Factor Authentication"
-          description="Add an extra layer of security with TOTP (coming soon)"
-          checked={twoFactorEnabled}
-          onChange={() => toast.info('2FA is coming in the next update')}
+          description="Add a code from an authenticator app after your password"
+          href="/account"
         />
         <div className="px-4 py-3.5 flex items-start gap-3">
           <AlertTriangle className="w-4 h-4 text-warning shrink-0 mt-0.5" />

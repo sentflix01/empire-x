@@ -339,12 +339,13 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
       {/* ── More features: short clips, one group of features each (22 Dec 2026). It holds the
              clips the hero slider does not carry: Selling tools is the slider's 4th video and in the
              short-phone list (decision 2026-12-22, "Landing hero: a video slider"), so it is not
-             repeated here; Try it first (22 Dec 2026) is. ── */}
+             repeated here; Try it first (22 Dec 2026) and Safe and private (24 Dec 2026) are. ── */}
       <section aria-labelledby="landing-more-features" className="border-b border-border bg-card py-12" data-testid="landing-more-features">
         <div className={`${CONTAINER} mx-auto max-w-sm`}>
           <h2 id="landing-more-features" className={`${EYEBROW} text-center text-muted-foreground`}>{tr('moreFeatures', 'More features')}</h2>
           <div className="mt-6 grid gap-2">
             <PromoGuide variant="row" video="try" cta />
+            <PromoGuide variant="row" video="safe" cta />
           </div>
         </div>
       </section>
