@@ -707,6 +707,12 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "e0jQbe0tw3I", a dark forest path with no bike: now a mountain biker on a forest trail (batch 105).
+  "Bike Tour": {"e0jQbe0tw3I": "id:JvEdepEZtb0"},
+  # Was "2j0acCTvBWM", a second photo of old filing drawers: now hands typing at an office computer (batch 105).
+  "Data Entry": {"2j0acCTvBWM": "id:LkUDmgMl9fA"},
+  # Was "8YUH8Jne5S0", very dark dental instruments: now a tray of dental mirrors (batch 105).
+  "Cosmetic Dentistry": {"8YUH8Jne5S0": "id:0H-wN7m9y0k"},
   # Was "-pP8Yy3ARaU", distant horses in fog: now riders on horses under a blue sky (batch 104).
   "Horse Riding": {"-pP8Yy3ARaU": "id:8eQtSYA28sw"},
   # Was "ekF932HpB4M", a dark green server: now a network cabinet with yellow and green cables (batch 104).
@@ -754,7 +760,8 @@ G = {
   # Was "PG02K4OnvQo", a wall of hand tools: now raw steaks beside a cleaver (batch 101).
   "Butcher Shop": {"PG02K4OnvQo": "id:b77VHP8osug"},
   # Was "2LJ4rqK2qfU", a row of coloured pencils: now an adult writing in a lined notebook (batch 100).
-  "Adult Literacy": {"2LJ4rqK2qfU": "id:xcvXS6wDCAY"},
+  # Was "PT1rxWZ3lP0", two pencils: now a hand writing on lined paper (batch 105).
+  "Adult Literacy": {"2LJ4rqK2qfU": "id:xcvXS6wDCAY", "PT1rxWZ3lP0": "id:TKk29MxSjAA"},
   # Was "GsocPx8ziyg", a cluttered workshop: now a crashed red car on a recovery truck (batch 100).
   "Auto Body Repair": {"GsocPx8ziyg": "id:kE__1vnDxg4"},
   # Was "yg8Cz-i5U30", a paper map: now a row of plain white vans seen from above (batch 100).
@@ -764,7 +771,8 @@ G = {
   # Was "-olz676A3IU", an empty white corridor: now a yellow waste bin beside an oxygen cylinder (batch 100).
   "Medical Waste": {"-olz676A3IU": "id:J4OQbHc1p_0"},
   # Was "0sT9YhNgSEs", an empty meeting room: now rows of desks with computers (batch 100).
-  "Call Center": {"0sT9YhNgSEs": "id:pYlBAu3de0w"},
+  # Was "qr4d407hSjo", a home desk: now a headset on a keyboard (batch 105).
+  "Call Center": {"0sT9YhNgSEs": "id:pYlBAu3de0w", "qr4d407hSjo": "id:y2bpSSuGR98"},
   # Was "avvyNj7FWb8", rows of empty cabin seats: now the cockpit of an airliner on the ground (batch 100).
   # Was "_EIwgIWQh7A", a cabin ceiling: now a small plane's cockpit above the clouds (batch 100).
   "Aviation Training": {"avvyNj7FWb8": "id:AuThlmVTXU0", "_EIwgIWQh7A": "id:hRz5UOB5nxw"},
@@ -772,7 +780,8 @@ G = {
   "Electronics & Appliances": {"3nXJMnItoNg": "id:Wx23XPAlseI"},
   # Was "6wSevhW1Dzc", a sewage treatment plant from above: now water drops standing on a sealed surface (batch 99).
   # Was "PqRvLsjD_TU", a building site from above: now a coated flat roof seen from above (batch 100).
-  "Waterproofing": {"6wSevhW1Dzc": "id:nbwmNehHvis", "PqRvLsjD_TU": "id:nmIpX-OGCG0"},
+  # Was "A6iKktKiiLk", a plain metal roof: now rainwater running off a roof edge (batch 105).
+  "Waterproofing": {"6wSevhW1Dzc": "id:nbwmNehHvis", "PqRvLsjD_TU": "id:nmIpX-OGCG0", "A6iKktKiiLk": "id:8r6USMoL_0s"},
   # Was "JQCcN6BGIvE", plain pink and grey tiles: now wood-look floor planks close up (batch 99).
   "Flooring Install": {"JQCcN6BGIvE": "id:j739OjALANg"},
   # Was "j7q-Z9DV3zw", a building site at night: now insulation wool between ceiling beams (batch 99).
@@ -793,7 +802,8 @@ G = {
   "Virtual Assistant": {"RvPDe41lYBA": "id:mfB1B1s4sMc", "ck0i9Dnjtj0": "id:weJ7qyjHYwk"},
   # Was "n1LIveUPls4", a photo credited to the museum account "Museums Victoria": now a tutor and learner working through a lesson binder at a library table (batch 65).
   # Was "PT1rxWZ3lP0", two pencils: now rows of single desks in a bright classroom (batch 103).
-  "Test Prep Center": {"n1LIveUPls4": "id:nevNNCX6ELE", "PT1rxWZ3lP0": "id:Y4pvI2pFkTY"},
+  # Was "wpi3sDUrSEk", a second photo of glasses: now students at long tables in a library (batch 105).
+  "Test Prep Center": {"n1LIveUPls4": "id:nevNNCX6ELE", "PT1rxWZ3lP0": "id:Y4pvI2pFkTY", "wpi3sDUrSEk": "id:jfnSwATbriU"},
   # Was "Ax8IA8GAjVg", a photo credited to the agency account "Brands&People": now a blank resume on a clipboard beside a laptop and pen (batch 65).
   "HR & Recruitment": {"Ax8IA8GAjVg": "id:7iSEHWsxPLw"},
   # Was "GJao3ZTX9gU", a photo credited to the studio account "Cytonn Photography": now a person signing a document while an official points to the line (batch 65).
