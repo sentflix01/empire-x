@@ -108,6 +108,15 @@ function notRetained(table: string, alias: string): string {
 const SETTLED_ORDER_STATUSES = ['completed', 'cancelled', 'refunded', 'payment_failed'];
 
 /**
+ * A membership the business confirmed as paid stays a `paid` order until its
+ * time ends, up to 12 months. The member owes nothing and cannot cancel it, so
+ * it must not keep them from deleting their account ($1 = the person). It
+ * still blocks the seller. anonymizeAccount() completes these orders.
+ */
+export const PAID_MEMBERSHIP_OF_BUYER_SQL =
+  "(buyer_id = $1 AND seller_id IS DISTINCT FROM $1 AND product_type = 'membership' AND payment_confirmed_at IS NOT NULL AND status IN ('paid','confirmed'))";
+
+/**
  * The seller's payment details, keys and connections to other services, and
  * the addresses visitors left on their websites (DECISIONS 2026-12-23, part 2).
  * Nothing needs them once the account is gone, and the rows would otherwise
@@ -169,7 +178,8 @@ export async function deletionBlocker(userId: string, db: Queryable = pool): Pro
   const { rows: open } = await db.query(
     `SELECT COUNT(*)::int AS n FROM orders
       WHERE (buyer_id = $1 OR seller_id = $1) AND status <> ALL($2::text[])
-        AND NOT (status = 'expired' AND payment_reported_at IS NULL)`,
+        AND NOT (status = 'expired' AND payment_reported_at IS NULL)
+        AND NOT ${PAID_MEMBERSHIP_OF_BUYER_SQL}`,
     [userId, SETTLED_ORDER_STATUSES],
   );
   if ((open[0]?.n ?? 0) > 0) {
@@ -246,6 +256,9 @@ export async function anonymizeAccount(db: Queryable, userId: string): Promise<v
     `UPDATE comments t SET author_name = NULL, author_avatar = NULL WHERE t.author_id = $1 AND ${retainedSql('comment', 't')}`, [userId],
   );
   await db.query(`UPDATE messages t SET sender_name = NULL WHERE t.sender_id = $1 AND ${retainedSql('message', 't')}`, [userId]);
+
+  // The memberships rows go below; without this their orders would stay open for the seller for ever.
+  await db.query(`UPDATE orders SET status = 'completed', updated_at = NOW() WHERE ${PAID_MEMBERSHIP_OF_BUYER_SQL}`, [userId]);
 
   for (const [table, column] of DELETE_TABLES) {
     assertIdentifier(table); assertIdentifier(column);

@@ -41,7 +41,21 @@ export function WaitingListSection({ s, sectionIndex, themeColor, showroomId, pr
   const [state, setState] = useState<'idle' | 'sending' | 'done'>('idle');
   const [error, setError] = useState('');
   const [mine, setMine] = useState<Mine>({});
-  useEffect(() => { if (live) setMine(readMine(showroomId!)); }, [live, showroomId]);
+  // Someone who was told, or removed by the owner, is not on the list any more and may join again.
+  useEffect(() => {
+    if (!live) return undefined;
+    const kept = readMine(showroomId!);
+    const ids = [...new Set(Object.values(kept))].slice(-50);
+    if (!ids.length) { setMine({}); return undefined; }
+    let gone = false;
+    client.post(`/api/showrooms/${showroomId}/waiting-list/check`, { entry_ids: ids }).then(({ data }) => {
+      if (gone || !Array.isArray(data?.waiting)) return;
+      // Read again: the visitor may have joined for something else in the meantime.
+      const now = Object.fromEntries(Object.entries(readMine(showroomId!)).filter(([, id]) => !ids.includes(id) || data.waiting.includes(id)));
+      writeMine(showroomId!, now); setMine(now);
+    }).catch(() => { if (!gone) setMine(readMine(showroomId!)); });
+    return () => { gone = true; };
+  }, [live, showroomId]);
   const choice = choices.length === 1 ? choices[0] : form.choice;
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
 
@@ -138,7 +152,7 @@ export function whatsAppNumber(phone: string): string {
   return /^0\d{9}$/.test(digits) ? `251${digits.slice(1)}` : digits;
 }
 
-export function WaitingListPanel({ showroomId }: { showroomId: string }) {
+export function WaitingListPanel({ showroomId, onPage = true }: { showroomId: string; onPage?: boolean }) {
   const { t } = useTranslation();
   const [data, setData] = useState<{ waiting: number; entries: Entry[] } | null>(null);
   const [failed, setFailed] = useState(false);
@@ -154,6 +168,8 @@ export function WaitingListPanel({ showroomId }: { showroomId: string }) {
     const { data: r } = await client.post(`/api/showrooms/${showroomId}/waiting-list/tell`, { choice });
     toast.success(t('studio.waiting.toldToast', { count: r.told }) + (r.left ? ` ${t('studio.waiting.leftToast', { count: r.left })}` : ''));
   });
+  // The section was taken away: the list stays while people still wait.
+  if (!onPage && !data?.waiting) return null;
   const waiting = (data?.entries ?? []).filter((e) => !e.told_at);
   const told = (data?.entries ?? []).filter((e) => e.told_at);
   const groups = [...new Set(waiting.map((e) => e.choice))];

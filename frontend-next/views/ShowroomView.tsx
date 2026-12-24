@@ -417,9 +417,9 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
         )}
 
         {isOwner && sections.some(sec => sec?.type === "newsletter") && <NewsletterSignupsPanel showroomId={String(showroom.id)} />}
-        {isOwner && sections.some(sec => sec?.type === "waiting_list") && <WaitingListPanel showroomId={String(showroom.id)} />}
-        {isOwner && sections.some(sec => sec?.type === "loyalty_card") && <LoyaltyPanel showroomId={String(showroom.id)} />}
-        {isOwner && sections.some(sec => sec?.type === "memberships") && <MembersPanel showroomId={String(showroom.id)} />}
+        {isOwner && <WaitingListPanel showroomId={String(showroom.id)} onPage={sections.some(sec => sec?.type === "waiting_list")} />}
+        {isOwner && showroom.business_id && <LoyaltyPanel showroomId={String(showroom.id)} onPage={sections.some(sec => sec?.type === "loyalty_card")} />}
+        {isOwner && showroom.business_id && <MembersPanel showroomId={String(showroom.id)} onPage={sections.some(sec => sec?.type === "memberships")} />}
 
         <ClosingNotice businessId={showroom.business_id} className="mb-4" />
 

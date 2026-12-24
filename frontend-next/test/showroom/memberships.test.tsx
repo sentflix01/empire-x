@@ -71,16 +71,27 @@ it('the owner sees why a plan cannot be joined yet', () => {
   expect(screen.getByText(/Customers cannot join this plan yet/)).toBeInTheDocument();
 });
 
-it('the owner ends a running membership by cancelling its order, after a question', async () => {
+it('the owner ends a running membership after a question', async () => {
   http.get.mockResolvedValue({ data: { total: 1, members: [{ id: 'o1', plan_name: 'Gold', name: 'Sara', since: '2026-12-01T00:00:00Z', ends_at: LATER }, { id: 'o2', plan_name: 'Gold', name: 'Abel', since: '2026-10-01T00:00:00Z', ends_at: '2026-11-01T00:00:00Z' }] } });
-  http.put.mockResolvedValue({});
+  http.post.mockResolvedValue({});
   const ask = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
   render(<MembersPanel showroomId="s1" />);
   fireEvent.click(await screen.findByText(/Members/));
   expect(screen.queryByRole('button', { name: 'End: Abel' })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'End: Sara' }));
-  expect(http.put).not.toHaveBeenCalled();
+  expect(http.post).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: 'End: Sara' }));
-  await waitFor(() => expect(http.put).toHaveBeenCalledWith('/api/orders/o1', { status: 'cancelled' }));
+  await waitFor(() => expect(http.post).toHaveBeenCalledWith('/api/showrooms/s1/memberships/members/o1/end'));
   ask.mockRestore();
+});
+
+it('the owner keeps the list after taking the section away, while there are members', async () => {
+  http.get.mockResolvedValue({ data: { total: 1, members: [{ id: 'o1', plan_name: 'Gold', name: 'Sara', since: '2026-12-01T00:00:00Z', ends_at: LATER }] } });
+  const { unmount } = render(<MembersPanel showroomId="s1" onPage={false} />);
+  expect(await screen.findByText('Sara')).toBeInTheDocument();
+  unmount();
+  http.get.mockResolvedValue({ data: { total: 0, members: [] } });
+  const { container } = render(<MembersPanel showroomId="s1" onPage={false} />);
+  await waitFor(() => expect(http.get).toHaveBeenCalledTimes(2));
+  expect(container).toBeEmptyDOMElement();
 });

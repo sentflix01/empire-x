@@ -19,6 +19,7 @@ beforeEach(() => { Object.values(http).forEach((f) => f.mockReset()); auth.user 
 
 it('reads the rule with the same limits as the server', () => {
   expect(ruleOf(section)).toEqual({ needed: 9, reward: '1 free coffee', minTotal: 100 });
+  expect(ruleOf({ ...section, loyMin: 'Br. 1,000' })?.minTotal).toBe(1000);
   for (const bad of [{ loyCount: '1' }, { loyCount: '21' }, { loyCount: 'nine' }, { loyReward: ' ' }]) expect(ruleOf({ ...section, ...bad })).toBeNull();
 });
 
@@ -37,6 +38,16 @@ describe('a customer', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Get my card' }));
     expect(await screen.findByRole('img', { name: '4 of 9 stamps' })).toBeInTheDocument();
     expect(screen.getByText('5 more orders to your reward.')).toBeInTheDocument();
+  });
+
+  it('is told when the card cannot be loaded, not that there is none', async () => {
+    auth.user = { id: 'u1' };
+    http.get.mockRejectedValueOnce(new Error('429')).mockResolvedValue({ data: { card } });
+    draw();
+    expect(await screen.findByRole('alert')).toHaveTextContent('We could not load your card.');
+    expect(screen.queryByRole('button', { name: 'Get my card' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('img', { name: '4 of 9 stamps' })).toBeInTheDocument();
   });
 
   it('keeps an earlier rule on the card, and sees it when the section is empty', async () => {
@@ -63,4 +74,15 @@ it('the owner gives a reward for a full card only, and can undo it', async () =>
   await waitFor(() => expect(screen.getByRole('button', { name: 'Undo last reward: Abel' })).toBeEnabled());
   fireEvent.click(screen.getByRole('button', { name: 'Undo last reward: Abel' }));
   await waitFor(() => expect(http.delete).toHaveBeenCalledWith('/api/showrooms/s1/loyalty/cards/c2/reward'));
+});
+
+it('the owner keeps the list after taking the section away, while there are cards', async () => {
+  http.get.mockResolvedValue({ data: { total: 0, cards: [] } });
+  const { container, unmount } = render(<LoyaltyPanel showroomId="s1" onPage={false} />);
+  await waitFor(() => expect(http.get).toHaveBeenCalled());
+  expect(container).toBeEmptyDOMElement();
+  unmount();
+  http.get.mockResolvedValue({ data: { total: 1, cards: [{ ...card, name: 'Sara', undo_until: null }] } });
+  render(<LoyaltyPanel showroomId="s1" onPage={false} />);
+  expect(await screen.findByText(/Loyalty cards/)).toBeInTheDocument();
 });

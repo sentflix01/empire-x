@@ -794,6 +794,7 @@
     "myPurchases": "My Purchases",
     "noSales": "No sales yet",
     "noPurchases": "No purchases yet",
+    "memberUntil": "Member until {{date}}",
     "buyer": "Buyer: {{name}}",
     "qty": "Qty: {{qty}}",
     "invoice": "Invoice",
@@ -2338,7 +2339,9 @@
     "phone": "Phone: {{phone}}",
     "email": "Email: {{email}}",
     "keepPrivate": "Keep this link private: anyone with it can see this order.",
-    "membership": "Your membership starts when the business confirms your payment. You see the end date on their website. It does not renew by itself."
+    "membership": "Your membership starts when the business confirms your payment. Then this page shows the end date. It does not renew by itself.",
+    "membershipPeriod": "Your membership runs from {{from}} to {{to}}. It does not renew by itself.",
+    "membershipOff": "This membership is not running."
   },
   "requestPricing": {
     "perNight": "Price per night",
@@ -6740,6 +6743,8 @@
       "ownerNote": "Customers press \"Get my card\" here.",
       "privacy": "The business sees your name and your number of stamps.",
       "take": "Get my card",
+      "loadFailed": "We could not load your card. Your stamps are safe.",
+      "again": "Try again",
       "signIn": "Sign in to get your card",
       "drop": "Give my card back",
       "dropConfirm": "Give your card back? Your stamps are lost.",

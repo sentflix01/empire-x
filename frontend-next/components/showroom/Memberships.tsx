@@ -142,7 +142,7 @@ function JoinForm({ plan, showroomId, themeColor, renews, onClose }: { plan: Pla
   );
 }
 
-export function MembersPanel({ showroomId }: { showroomId: string }) {
+export function MembersPanel({ showroomId, onPage = true }: { showroomId: string; onPage?: boolean }) {
   const { t } = useTranslation();
   const day = useDay();
   const [data, setData] = useState<{ total: number; members: Member[] } | null>(null);
@@ -150,13 +150,15 @@ export function MembersPanel({ showroomId }: { showroomId: string }) {
   const [busy, setBusy] = useState(false);
   const load = useCallback(() => client.get(`/api/showrooms/${showroomId}/memberships/members`).then(({ data: d }) => { setData(d); setFailed(false); }).catch(() => setFailed(true)), [showroomId]);
   useEffect(() => { void load(); }, [load]);
-  // The order is the record: ending a membership cancels the order that paid for its last period.
+  // The server cancels the orders of every running and coming period of this member and plan.
   const end = async (m: Member) => {
     if (!window.confirm(t('studio.members.endConfirm', { plan: m.plan_name, name: m.name ?? '' }))) return;
     setBusy(true);
-    try { await client.put(`/api/orders/${m.id}`, { status: 'cancelled' }); toast.success(t('studio.members.endDone')); await load(); }
+    try { await client.post(`/api/showrooms/${showroomId}/memberships/members/${m.id}/end`); toast.success(t('studio.members.endDone')); await load(); }
     catch (err) { toast.error(apiErrorMessage(err, t('site.members.failed'))); } finally { setBusy(false); }
   };
+  // The section was taken away: the list stays while there are members.
+  if (!onPage && !data?.members.length) return null;
   return (
     <details className="mb-4 rounded-2xl border border-border/50 bg-card p-4">
       <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 text-sm font-semibold">

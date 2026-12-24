@@ -10,8 +10,8 @@ import { getBusinessSubscriptionAccess, withoutSectionsAbovePlan } from '../lib/
 import { isEnabled } from '../lib/featureFlags';
 import { queueNotification } from '../lib/queue';
 import { businessViewGate, rejectViewGate } from '../lib/siteVisibility';
-import { uuidParams } from '../lib/uuidParams';
-import { checkJoin, choicesOf, join, leave, listWaiting, markTold, tellWaiting, waitingListSection } from '../lib/waitingList';
+import { isUuid, uuidParams } from '../lib/uuidParams';
+import { checkJoin, choicesOf, join, leave, listWaiting, markTold, stillWaiting, tellWaiting, waitingListSection } from '../lib/waitingList';
 import { optionalAuth, requireAuth } from '../middleware/auth';
 import { getRecord } from '../utils/crud';
 
@@ -20,10 +20,15 @@ uuidParams(router, ['id', 'entryId']);
 
 type Site = Record<string, unknown>;
 const NOT_FOUND = { error: 'Showroom not found' };
-const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000, max: 10, skip: () => process.env.NODE_ENV === 'test', standardHeaders: true, legacyHeaders: false,
+const limit = (max: number) => rateLimit({
+  windowMs: 15 * 60 * 1000, max, skip: () => process.env.NODE_ENV === 'test', standardHeaders: true, legacyHeaders: false,
   message: { error: 'Too many requests. Please try again later.' },
 });
+// Separate counts, so that tidying a long list never blocks the owner from telling people.
+const joinLimiter = limit(10);
+const checkLimiter = limit(120);
+const leaveLimiter = limit(300);
+const tellLimiter = limit(60);
 
 const fail = (res: Response, err: unknown, what: string, message: string) => {
   logger.error({ err: (err as Error).message }, `waiting list: ${what} failed`);
@@ -39,7 +44,7 @@ const ownSite = async (req: Request, res: Response): Promise<Site | null> => {
   return null;
 };
 
-router.post('/:id/waiting-list', limiter, optionalAuth, async (req: Request, res: Response) => {
+router.post('/:id/waiting-list', joinLimiter, optionalAuth, async (req: Request, res: Response) => {
   try {
     const site = await siteOf(req);
     const live = site && site.status === 'published' && !(site.expires_at && new Date(String(site.expires_at)).getTime() <= Date.now());
@@ -62,8 +67,18 @@ router.post('/:id/waiting-list', limiter, optionalAuth, async (req: Request, res
   } catch (err) { fail(res, err, 'join', 'Could not add you to the list'); }
 });
 
+/** The entries a browser kept: which ones still wait. The random ids are the key, so nothing else is told. */
+router.post('/:id/waiting-list/check', checkLimiter, async (req: Request, res: Response) => {
+  try {
+    const ids = (req.body as Record<string, unknown> | undefined)?.entry_ids;
+    if (!Array.isArray(ids) || ids.length > 50 || !ids.every(isUuid)) { res.status(422).json({ error: 'entry_ids must be a list of at most 50 ids' }); return; }
+    res.set('Cache-Control', 'private, no-store');
+    res.json({ waiting: await stillWaiting(req.params.id, ids as string[]) });
+  } catch (err) { fail(res, err, 'check', 'Could not check the list'); }
+});
+
 /** Leave the list, or the owner removes someone: the entry's random id is the key. */
-router.delete('/:id/waiting-list/:entryId', limiter, async (req: Request, res: Response) => {
+router.delete('/:id/waiting-list/:entryId', leaveLimiter, async (req: Request, res: Response) => {
   try {
     await leave(req.params.id, req.params.entryId);
     res.status(204).end();
@@ -79,7 +94,7 @@ router.get('/:id/waiting-list', requireAuth, async (req: Request, res: Response)
   } catch (err) { fail(res, err, 'list', 'Could not load the waiting list'); }
 });
 
-router.post('/:id/waiting-list/tell', limiter, requireAuth, async (req: Request, res: Response) => {
+router.post('/:id/waiting-list/tell', tellLimiter, requireAuth, async (req: Request, res: Response) => {
   try {
     const site = await ownSite(req, res);
     if (!site) return;

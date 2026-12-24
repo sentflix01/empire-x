@@ -35,8 +35,9 @@ export function membershipPlans(sections: unknown): MembershipPlan[] {
   return plans;
 }
 
-/** A period counts while its order was not cancelled or given back. */
-const VALID = `m.starts_at IS NOT NULL AND o.status NOT IN ('cancelled','refunded','payment_failed','expired')`;
+/** Orders that were cancelled or given back (routes/returns.ts sets return_approved): their period does not count. */
+const GONE = `('cancelled','refunded','return_approved','payment_failed','expired')`;
+const VALID = `m.starts_at IS NOT NULL AND o.status NOT IN ${GONE}`;
 
 export interface Mine {
   current: Array<{ plan_name: string; ends_at: string }>;
@@ -54,6 +55,13 @@ export async function membershipsOf(businessId: string, userId: string): Promise
         WHERE m.business_id = $1 AND m.user_id = $2 AND m.starts_at IS NULL AND o.status IN ('awaiting_payment','payment_reported')`, [businessId, userId]),
   ]);
   return { current, waiting: waiting.map((w) => w.plan_name) };
+}
+
+/** The period an order paid for, for its order page; null before it starts and when it was cancelled or given back. */
+export async function membershipPeriod(orderId: string): Promise<{ starts_at: Date; ends_at: Date } | null> {
+  const { rows } = await pool.query<{ starts_at: Date; ends_at: Date }>(
+    `SELECT m.starts_at, m.ends_at FROM memberships m JOIN orders o ON o.id = m.order_id WHERE m.order_id = $1 AND ${VALID}`, [orderId]);
+  return rows[0] ?? null;
 }
 
 /** The owner's list: who is a member until when, soonest end first, then those who ended lately. */
@@ -79,7 +87,7 @@ export async function startMembership(orderId: string): Promise<{ plan_name: str
     await db.query('BEGIN');
     const { rows: [m] } = await db.query<{ business_id: string; user_id: string; plan_name: string }>(
       `SELECT m.business_id, m.user_id, m.plan_name FROM memberships m JOIN orders o ON o.id = m.order_id
-        WHERE m.order_id = $1 AND m.starts_at IS NULL AND o.payment_confirmed_at IS NOT NULL AND o.status NOT IN ('cancelled','refunded')`, [orderId]);
+        WHERE m.order_id = $1 AND m.starts_at IS NULL AND o.payment_confirmed_at IS NOT NULL AND o.status NOT IN ${GONE}`, [orderId]);
     let started = null;
     if (m) {
       // Two payments of one customer confirmed together must follow each other, not overlap.
@@ -101,12 +109,49 @@ export async function startMembership(orderId: string): Promise<{ plan_name: str
   }
 }
 
-/** The business cancelled the order of a running membership: the member must hear it from us, not at the door. */
+const dayText = (d: Date) => new Date(d).toLocaleDateString('en-GB', { timeZone: 'Africa/Addis_Ababa', day: 'numeric', month: 'long', year: 'numeric' });
+
+/**
+ * The owner ends a membership: every running and coming period of that member and
+ * plan, so that one paid early does not leave the current one running. An order
+ * with an open problem (disputed) is settled first; then nothing changes here.
+ */
+export async function endMembership(businessId: string, orderId: string): Promise<'ended' | 'not_found' | 'open_problem'> {
+  const db = await pool.connect();
+  try {
+    await db.query('BEGIN');
+    const { rows: periods } = await db.query<{ order_id: string; status: string }>(
+      `SELECT m.order_id, o.status FROM memberships m JOIN orders o ON o.id = m.order_id
+        WHERE m.business_id = $1 AND ${VALID} AND m.ends_at > NOW()
+          AND (m.user_id, m.plan_name) = (SELECT user_id, plan_name FROM memberships WHERE order_id = $2 AND business_id = $1)
+        ORDER BY m.order_id FOR UPDATE OF o`, [businessId, orderId]);
+    const result = !periods.length ? 'not_found' : periods.some((p) => !['paid', 'confirmed', 'processing'].includes(p.status)) ? 'open_problem' : 'ended';
+    if (result === 'ended') await db.query(`UPDATE orders SET status = 'cancelled', updated_at = NOW() WHERE id = ANY($1::uuid[])`, [periods.map((p) => p.order_id)]);
+    await db.query('COMMIT');
+    if (result === 'ended') void tellMembershipEnded(periods[0].order_id);
+    return result;
+  } catch (err) {
+    await db.query('ROLLBACK').catch(() => undefined);
+    throw err;
+  } finally {
+    db.release();
+  }
+}
+
+/** The business cancelled a paid period: the member must hear it from us, not at the door. */
 export async function tellMembershipEnded(orderId: string): Promise<void> {
   try {
-    const { rows: [m] } = await pool.query<{ user_id: string; plan_name: string; business: string }>(
-      `SELECT m.user_id, m.plan_name, b.business_name AS business FROM memberships m JOIN businesses b ON b.id = m.business_id WHERE m.order_id = $1 AND m.ends_at > NOW()`, [orderId]);
-    if (m) await queueNotification({ userId: m.user_id, type: 'business', title: `${m.business} ended your membership`, body: `${m.plan_name}. Ask the business about your payment.`, link: '/orders' });
+    const { rows: [m] } = await pool.query<{ user_id: string; plan_name: string; business: string; left_until: Date | null }>(
+      `SELECT x.user_id, x.plan_name, b.business_name AS business,
+              (SELECT MAX(m.ends_at) FROM memberships m JOIN orders o ON o.id = m.order_id
+                WHERE m.business_id = x.business_id AND m.user_id = x.user_id AND m.plan_name = x.plan_name AND ${VALID} AND m.ends_at > NOW()) AS left_until
+         FROM memberships x JOIN businesses b ON b.id = x.business_id WHERE x.order_id = $1 AND x.ends_at > NOW()`, [orderId]);
+    if (!m) return;
+    await queueNotification({
+      userId: m.user_id, type: 'business', link: '/orders',
+      title: m.left_until ? `${m.business} cancelled one period of your membership` : `${m.business} ended your membership`,
+      body: `${m.plan_name}. ${m.left_until ? `You are still a member until ${dayText(m.left_until)}. ` : ''}Ask the business about your payment.`,
+    });
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'membership end message failed');
   }
@@ -121,7 +166,7 @@ export async function tellMembershipEnded(orderId: string): Promise<void> {
 export async function sendMembershipReminders(): Promise<{ started: number; reminded: number }> {
   const { rows: missed } = await pool.query<{ order_id: string }>(
     `SELECT m.order_id FROM memberships m JOIN orders o ON o.id = m.order_id
-      WHERE m.starts_at IS NULL AND o.payment_confirmed_at < NOW() - INTERVAL '5 minutes' AND o.status NOT IN ('cancelled','refunded') LIMIT 200`);
+      WHERE m.starts_at IS NULL AND o.payment_confirmed_at < NOW() - INTERVAL '5 minutes' AND o.status NOT IN ${GONE} LIMIT 200`);
   let started = 0;
   for (const { order_id: id } of missed) {
     try { if (await startMembership(id)) started += 1; } catch (err) { logger.error({ err: (err as Error).message, orderId: id }, 'membership start failed'); }
@@ -136,12 +181,12 @@ export async function sendMembershipReminders(): Promise<{ started: number; remi
         AND m.ends_at > NOW() AND m.ends_at <= NOW() + make_interval(days => $1)
         AND NOT EXISTS (SELECT 1 FROM memberships n JOIN orders p ON p.id = n.order_id
                          WHERE n.business_id = m.business_id AND n.user_id = m.user_id AND n.plan_name = m.plan_name
-                           AND n.ends_at > m.ends_at AND p.status NOT IN ('cancelled','refunded','payment_failed','expired'))
+                           AND n.ends_at > m.ends_at AND p.status NOT IN ${GONE})
       RETURNING m.user_id, m.plan_name, m.ends_at, b.business_name AS business,
         (SELECT s.id FROM showrooms s WHERE s.business_id = m.business_id AND s.status = 'published' ORDER BY s.created_at DESC LIMIT 1) AS site`, [REMIND_DAYS_BEFORE]);
   let reminded = 0;
   for (const r of rows) {
-    const day = new Date(r.ends_at).toLocaleDateString('en-GB', { timeZone: 'Africa/Addis_Ababa', day: 'numeric', month: 'long', year: 'numeric' });
+    const day = dayText(r.ends_at);
     try {
       await queueNotification({
         userId: r.user_id, type: 'business', title: `Your membership ends on ${day}`,

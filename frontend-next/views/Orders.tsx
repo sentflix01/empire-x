@@ -677,6 +677,12 @@ function Orders() {
                           {order.gift_kind === "package" ? "Package of visits" : "Gift card"}{order.gift_recipient_name ? ` for ${String(order.gift_recipient_name)}` : ""}
                           {["paid", "completed"].includes(order.status) ? " · code emailed" : " · the code is emailed when the payment is confirmed"}
                         </p>
+                      ) : order.product_type === "membership" ? (
+                        order.membership_ends_at && ["paid", "confirmed", "completed"].includes(order.status) ? (
+                          <p className="text-xs text-muted-foreground" data-testid="order-membership">
+                            {t('orders.memberUntil', { date: new Date(String(order.membership_ends_at)).toLocaleDateString("en-GB", { timeZone: "Africa/Addis_Ababa", day: "numeric", month: "short", year: "numeric" }) })}
+                          </p>
+                        ) : null
                       ) : order.check_in && order.check_out ? (
                         <p className="text-xs text-muted-foreground" data-testid="order-stay">
                           {order.product_type === "rental"

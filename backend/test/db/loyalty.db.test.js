@@ -53,6 +53,13 @@ describe('taking a card', () => {
     expect((await take()).body.card.id).toBe(card.id);
   });
 
+  it('reads the smallest order as people write it', async () => {
+    for (const [loyMin, min] of [['Br. 1,000', 1000], ['from 99.50 birr', 99.5], ['', 0]]) {
+      await rule({ loyMin }); await pool.query('DELETE FROM loyalty_cards');
+      expect((await take()).body.card.min_total).toBe(min);
+    }
+  });
+
   it('is closed below Pro and while the rule is unfinished', async () => {
     await tier('premium'); expect((await take()).status).toBe(404); await tier('pro');
     for (const bad of [{ loyCount: '1' }, { loyCount: '21' }, { loyCount: 'nine' }, { loyReward: ' ' }]) {
@@ -101,6 +108,14 @@ describe('the reward', () => {
     const list = await request(app).get(`${url}/cards`).set(as(owner));
     expect(list.body).toMatchObject({ total: 1, cards: [{ id, name: 'DB Test', stamps: 1, given: 1 }] });
     expect(JSON.stringify(list.body)).not.toMatch(/example\.test|user_id/);
+  });
+
+  it('tells the customer when later stamps already fill the next card', async () => {
+    const { id } = (await take()).body.card;
+    for (let i = 0; i < 6; i++) await paid();
+    const told = () => queueNotification.mock.calls.filter(([n]) => /loyalty card is full/.test(n.title));
+    await give(id); expect(told()).toHaveLength(1);
+    await give(id); expect(told()).toHaveLength(1);
   });
 
   it('keeps the rule the customer saw until the card is used, then follows the new one', async () => {

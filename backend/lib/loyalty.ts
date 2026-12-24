@@ -26,7 +26,8 @@ export function loyaltyRule(sections: unknown): LoyaltyRule | null {
   const needed = /^\s*\d{1,3}\s*$/.test(String(s.loyCount ?? '')) ? Number(s.loyCount) : NaN;
   const reward = String(s.loyReward ?? '').replace(/\s+/g, ' ').trim().slice(0, 200);
   if (!Number.isInteger(needed) || needed < MIN_NEEDED || needed > MAX_NEEDED || !reward) return null;
-  const min = parseFloat(String(s.loyMin ?? '').replace(/[^\d.]/g, ''));
+  // The first number: "100 ETB", "Br. 1,000".
+  const min = parseFloat((/\d[\d,\s]*(?:\.\d+)?/.exec(String(s.loyMin ?? ''))?.[0] ?? '').replace(/[,\s]/g, ''));
   return { needed, reward, minTotal: Number.isFinite(min) ? Math.min(min, 1e9) : 0 };
 }
 
@@ -78,11 +79,11 @@ export async function listCards(businessId: string): Promise<{ total: number; ca
 }
 
 /** Runs `work` with the card locked, so that two presses cannot use the same orders. */
-async function withCard<T>(businessId: string, cardId: string, work: (db: { query: typeof pool.query }, card: { id: string; needed: number }) => Promise<T>): Promise<T | null> {
+async function withCard<T>(businessId: string, cardId: string, work: (db: { query: typeof pool.query }, card: { id: string; needed: number; user_id: string }) => Promise<T>): Promise<T | null> {
   const db = await pool.connect();
   try {
     await db.query('BEGIN');
-    const { rows: [card] } = await db.query('SELECT id, needed FROM loyalty_cards WHERE id = $1 AND business_id = $2 FOR UPDATE', [cardId, businessId]);
+    const { rows: [card] } = await db.query('SELECT id, needed, user_id FROM loyalty_cards WHERE id = $1 AND business_id = $2 FOR UPDATE', [cardId, businessId]);
     const out = card ? await work(db as never, card) : null;
     await db.query('COMMIT');
     return out;
@@ -99,18 +100,23 @@ async function withCard<T>(businessId: string, cardId: string, work: (db: { quer
  * ones stay on the card. The next round follows the rule on the website now.
  */
 export async function giveReward(businessId: string, cardId: string, next: LoyaltyRule | null): Promise<'given' | 'not_full' | null> {
-  return withCard(businessId, cardId, async (db, card) => {
+  let customer = '';
+  const result = await withCard(businessId, cardId, async (db, card) => {
+    customer = card.user_id;
     const { rows: orders } = await db.query<{ id: string }>(
       `SELECT x.id FROM loyalty_cards c CROSS JOIN LATERAL (${COUNTED_ORDERS_SQL}) x WHERE c.id = $1 ORDER BY x.created_at, x.id LIMIT $2`, [cardId, card.needed]);
-    if (orders.length < card.needed) return 'not_full';
+    if (orders.length < card.needed) return 'not_full' as const;
     await db.query(
       `WITH r AS (INSERT INTO loyalty_rewards (card_id, needed, reward, min_total) SELECT id, needed, reward, min_total FROM loyalty_cards WHERE id = $1 RETURNING id)
        INSERT INTO loyalty_used_orders (order_id, reward_id) SELECT o, r.id FROM r, unnest($2::uuid[]) o`, [cardId, orders.map((o) => o.id)]);
     await db.query(
       `UPDATE loyalty_cards SET told_at = NULL, needed = COALESCE($2, needed), reward = COALESCE($3, reward), min_total = COALESCE($4, min_total) WHERE id = $1`,
       [cardId, next?.needed ?? null, next?.reward ?? null, next?.minTotal ?? null]);
-    return 'given';
+    return 'given' as const;
   });
+  // Later stamps may already fill the next card.
+  if (result === 'given') await tellWhenFull({ buyer_id: customer, business_id: businessId });
+  return result;
 }
 
 /** Takes back the last reward (given by mistake): its orders count again under its own rule. */
@@ -125,7 +131,7 @@ export async function undoReward(businessId: string, cardId: string): Promise<bo
   }));
 }
 
-/** After an order is confirmed: tells the customer, once per round, that the reward is ready. */
+/** After an order is confirmed or a reward is given: tells the customer, once per round, that the reward is ready. */
 export async function tellWhenFull(order: { buyer_id?: unknown; business_id?: unknown }): Promise<void> {
   if (!order.buyer_id || !order.business_id) return;
   try {

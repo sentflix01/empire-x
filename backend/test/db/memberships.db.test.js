@@ -6,6 +6,7 @@ const request = require('supertest');
 const express = require('express');
 const { pool, createUser, createPublicBusiness, accessToken, deleteUser } = require('./helpers');
 const { queueNotification } = require('../../lib/queue');
+const { anonymizeAccount, deletionBlocker } = require('../../lib/accountData');
 const { membershipPlans, sendMembershipReminders } = require('../../lib/memberships');
 
 const app = express();
@@ -101,6 +102,78 @@ it('a cancelled order ends its membership and the member is told', async () => {
   expect((await mine()).current).toEqual([]);
   await new Promise((r) => setTimeout(r, 100));
   expect(queueNotification).toHaveBeenCalledWith(expect.objectContaining({ userId: buyer.id, title: expect.stringMatching(/ended your membership/) }));
+});
+
+it('End stops every paid period of that member and plan, only for the owner, with one message', async () => {
+  const [first, second] = [await member(), await member()];
+  await join({ plan: 'Year', price: 9000, months: 12 }).then((r) => confirm(r.body.order.id));
+  const end = (u, id = second) => request(app).post(`${url}/members/${id}/end`).set(as(u));
+  for (const u of [buyer, other]) expect((await end(u)).status).toBe(404);
+  await pool.query(`UPDATE orders SET status='disputed' WHERE id=$1`, [first]);
+  expect((await end(owner)).status).toBe(409);
+  expect((await mine()).current).toHaveLength(2);
+  await pool.query(`UPDATE orders SET status='paid' WHERE id=$1`, [first]);
+  jest.clearAllMocks();
+  expect((await end(owner)).status).toBe(200);
+  expect((await mine()).current.map((c) => c.plan_name)).toEqual(['Year']);
+  expect((await end(owner)).status).toBe(404);
+  await new Promise((r) => setTimeout(r, 100));
+  const told = queueNotification.mock.calls.map(([x]) => x.title).filter((x) => /membership/.test(x));
+  expect(told).toEqual([expect.stringMatching(/ended your membership/)]);
+});
+
+it('one cancelled period of two says until when the person is still a member', async () => {
+  await member(); const second = await member();
+  jest.clearAllMocks();
+  await request(app).put(`/api/orders/${second}`).set(as(owner)).send({ status: 'cancelled' });
+  await new Promise((r) => setTimeout(r, 100));
+  expect(queueNotification).toHaveBeenCalledWith(expect.objectContaining({ title: expect.stringMatching(/cancelled one period/), body: expect.stringMatching(/still a member until/) }));
+  expect((await mine()).current).toHaveLength(1);
+});
+
+it('an approved return ends the membership', async () => {
+  const id = await member();
+  await pool.query(`UPDATE orders SET status='return_approved' WHERE id=$1`, [id]);
+  expect((await mine()).current).toEqual([]);
+  expect((await request(app).get(`${url}/members`).set(as(owner))).body).toEqual({ total: 0, members: [] });
+});
+
+it('the order page and the order list show the paid period', async () => {
+  const { body } = await join();
+  const page = async () => (await request(app).get(`/api/direct-orders/link/${body.access_token}`)).body;
+  expect(await page()).not.toHaveProperty('membership');
+  await confirm(body.order.id);
+  const { ends_at: ends } = await row(body.order.id);
+  expect((await page()).membership.ends_at).toBe(ends.toISOString());
+  const list = await request(app).get('/api/orders').query({ buyer_id: buyer.id }).set(as(buyer));
+  expect(list.body.orders.find((o) => o.id === body.order.id).membership_ends_at).toBe(ends.toISOString());
+  await pool.query(`UPDATE orders SET status='cancelled' WHERE id=$1`, [body.order.id]);
+  expect(await page()).not.toHaveProperty('membership');
+});
+
+it('more people than database connections can order at the same moment', async () => {
+  const people = await Promise.all(Array.from({ length: 8 }, () => createUser()));
+  try {
+    const all = await Promise.all(people.map((u) => join({}, u)));
+    expect(all.map((r) => r.status)).toEqual(people.map(() => 201));
+  } finally {
+    await pool.query('DELETE FROM orders WHERE business_id=$1', [shop.businessId]);
+    for (const u of people) await deleteUser(u.id);
+  }
+}, 20_000);
+
+it('a member can delete the account: an unpaid order blocks, a paid membership does not, and its order is finished', async () => {
+  const leaver = await createUser();
+  const { body } = await join({}, leaver);
+  expect((await deletionBlocker(leaver.id)).code).toBe('OPEN_ORDERS');
+  await confirm(body.order.id);
+  expect(await deletionBlocker(leaver.id)).toBeNull();
+  expect((await deletionBlocker(owner.id)).code).toBe('OPEN_ORDERS');
+  await anonymizeAccount(pool, leaver.id);
+  expect((await pool.query('SELECT status FROM orders WHERE id=$1', [body.order.id])).rows[0].status).toBe('completed');
+  expect(await row(body.order.id)).toBeUndefined();
+  await pool.query('DELETE FROM orders WHERE id=$1', [body.order.id]);
+  await deleteUser(leaver.id);
 });
 
 it('the owner alone sees the list, with those who ended lately and no contact details', async () => {

@@ -20,6 +20,7 @@
  * `delivered`, `disputed`, returns, and `expired` after a reported payment).
  */
 import type { PoolClient } from 'pg';
+import { PAID_MEMBERSHIP_OF_BUYER_SQL } from './accountData';
 import { changeReservationStateInTransaction } from '../services/orderInventory';
 
 type Queryable = Pick<PoolClient, 'query'>;
@@ -64,7 +65,7 @@ export async function planDeletionOverride(db: Queryable, userId: string): Promi
   }>(
     `SELECT id, status, buyer_id, seller_id, buyer_email, product_title, payment_reported_at
        FROM orders
-      WHERE (buyer_id = $1 OR seller_id = $1) AND status <> ALL($2::text[])
+      WHERE (buyer_id = $1 OR seller_id = $1) AND status <> ALL($2::text[]) AND NOT ${PAID_MEMBERSHIP_OF_BUYER_SQL}
       ORDER BY created_at
       FOR UPDATE`,
     [userId, SETTLED_ORDER_STATUSES],

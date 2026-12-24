@@ -85,6 +85,13 @@ export async function leave(showroomId: string, entryId: string): Promise<boolea
   return Boolean(rowCount);
 }
 
+/** Which of these entries still wait: someone who was told or removed is not on the list any more. */
+export async function stillWaiting(showroomId: string, entryIds: string[]): Promise<string[]> {
+  const { rows } = await pool.query<{ id: string }>(
+    'SELECT id FROM waiting_list_entries WHERE showroom_id = $1 AND id = ANY($2::uuid[]) AND told_at IS NULL', [showroomId, entryIds]);
+  return rows.map((r) => r.id);
+}
+
 /** The owner's list: people still waiting first, longest wait on top. */
 export async function listWaiting(showroomId: string): Promise<{ waiting: number; entries: WaitingEntry[] }> {
   const [{ rows }, { rows: [n] }] = await Promise.all([

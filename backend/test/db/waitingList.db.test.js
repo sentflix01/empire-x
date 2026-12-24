@@ -53,6 +53,15 @@ describe('joining', () => {
     expect(await rows()).toHaveLength(0);
   });
 
+  it('says which kept entries still wait', async () => {
+    const check = (ids) => request(app).post(`${url}/check`).send({ entry_ids: ids });
+    const a = (await joinAs({ phone: '0911223344' })).body.entry_id;
+    const b = (await joinAs({ phone: '0911223345' })).body.entry_id;
+    await request(app).post(`${url}/${a}/told`).set(as(owner));
+    expect((await check([a, b])).body).toEqual({ waiting: [b] });
+    for (const bad of [undefined, 'x', ['x'], Array(51).fill(b)]) expect((await check(bad)).status).toBe(422);
+  });
+
   it('is closed on a draft, without the section and below Pro', async () => {
     await pool.query(`UPDATE showrooms SET status='draft' WHERE id=$1`, [site.siteId]);
     expect((await joinAs({ phone: '0911223344' })).status).toBe(404);

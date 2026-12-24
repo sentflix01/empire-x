@@ -18,7 +18,9 @@ const router = Router();
 uuidParams(router, ['id', 'cardId']);
 
 const NOT_FOUND = { error: 'Showroom not found' };
+/** Per person: many customers share one address (a café's Wi-Fi, a mobile network). */
 const limiter = rateLimit({
+  keyGenerator: (req) => `user:${(req as Request).user?.id ?? 'none'}`,
   windowMs: 15 * 60 * 1000, max: 60, skip: () => process.env.NODE_ENV === 'test', standardHeaders: true, legacyHeaders: false,
   message: { error: 'Too many requests. Please try again later.' },
 });
@@ -42,11 +44,11 @@ const currentRule = async (site: Site, userId: string) =>
   (await isEnabled('loyalty_card', userId)) ? loyaltyRule((await withoutSectionsAbovePlan([site]))[0].sections) : null;
 
 /** The customer's own card. A card taken earlier stays readable while the website does. */
-router.get('/:id/loyalty', limiter, requireAuth, handle('read', async (req, res, _site, businessId) => {
+router.get('/:id/loyalty', requireAuth, limiter, handle('read', async (req, res, _site, businessId) => {
   res.json({ card: await cardOf(businessId, req.user!.id) });
 }));
 
-router.post('/:id/loyalty', limiter, requireAuth, handle('take', async (req, res, site, businessId) => {
+router.post('/:id/loyalty', requireAuth, limiter, handle('take', async (req, res, site, businessId) => {
   const live = site.status === 'published' && !(site.expires_at && new Date(String(site.expires_at)).getTime() <= Date.now());
   const rule = live ? await currentRule(site, req.user!.id) : null;
   if (!rule) { res.status(404).json(NOT_FOUND); return; }
@@ -55,7 +57,7 @@ router.post('/:id/loyalty', limiter, requireAuth, handle('take', async (req, res
   res.status(201).json({ card: await takeCard(businessId, req.user!.id, rule) });
 }));
 
-router.delete('/:id/loyalty', limiter, requireAuth, handle('drop', async (req, res, _site, businessId) => {
+router.delete('/:id/loyalty', requireAuth, limiter, handle('drop', async (req, res, _site, businessId) => {
   await dropCard(businessId, req.user!.id);
   res.status(204).end();
 }));

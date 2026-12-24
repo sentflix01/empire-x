@@ -3,7 +3,7 @@
 > Last reviewed: 2026-12-24
 
 **What:** the Waiting list website section (Pro). `checkJoin` checks a visitor's form, `join` and `leave` change the
-list, `listWaiting` is the owner's view, `tellWaiting` sends each person one message, `markTold` records a call by the
+list, `stillWaiting` tells a browser which of its kept entries still wait, `listWaiting` is the owner's view, `tellWaiting` sends each person one message, `markTold` records a call by the
 owner, and `purgeWaitingList` is the daily job `waiting-list-cleanup`.
 
 **Rules:** one open wait per person and item; one message each, also when the button is pressed twice; at most 30

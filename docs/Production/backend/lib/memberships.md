@@ -4,10 +4,11 @@
 
 **What:** the Memberships website section (Pro). `membershipPlans` reads the plans a customer can order, `membershipsOf`
 is the customer's view, `listMembers` the owner's. `startMembership` runs when the seller confirms the payment
-(`routes/directOrders.ts`), `tellMembershipEnded` when the seller cancels it (`routes/orders.ts`), and
+(`routes/directOrders.ts`), `tellMembershipEnded` when the seller cancels one period (`routes/orders.ts`), `endMembership` when the owner presses
+"End" (all running and coming periods of that member and plan), `membershipPeriod` gives the dates to the order page, and
 `sendMembershipReminders` every 15 minutes (job `membership-reminders`).
 
-**Rules:** one row per paid period, keyed by its order. A period counts while its order is not cancelled or refunded. A new
+**Rules:** one row per paid period, keyed by its order. A period counts while its order is not cancelled, refunded or returned. A new
 period starts when the current one of the same plan ends. The job also starts paid periods that a fault left without
 dates, and completes the orders of periods that are over.
 

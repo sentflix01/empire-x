@@ -36,6 +36,16 @@ describe('a visitor', () => {
     await waitFor(() => expect(screen.queryByText('You are on the list.')).toBeNull());
   });
 
+  it('is on the list only while the server says so, and may join again after being told', async () => {
+    localStorage.setItem('nb_waiting_s1', JSON.stringify({ Bag: 'e1', Shoes: 'e2' }));
+    http.post.mockResolvedValue({ data: { waiting: ['e2'] } });
+    draw();
+    expect(await screen.findByRole('button', { name: 'Leave the list: Shoes' })).toBeInTheDocument();
+    expect(http.post).toHaveBeenCalledWith('/api/showrooms/s1/waiting-list/check', { entry_ids: ['e1', 'e2'] });
+    expect(screen.queryByRole('button', { name: 'Leave the list: Bag' })).toBeNull();
+    expect(JSON.parse(localStorage.getItem('nb_waiting_s1')!)).toEqual({ Shoes: 'e2' });
+  });
+
   it('with an account needs no phone or email; the preview sends nothing', () => {
     auth.user = { id: 'u1' };
     const { unmount } = draw();

@@ -14,7 +14,7 @@ import client from '@/lib/api/client';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
 import { useAuth } from '@/lib/AuthContext';
 import { fillForWhiteText } from '@/lib/contrast';
-import { formatAmount } from '@/lib/money';
+import { firstNumber, formatAmount } from '@/lib/money';
 
 interface Card { id: string; needed: number; reward: string; min_total: number; joined_at: string; stamps: number; given: number }
 interface OwnerCard extends Card { name: string | null; undo_until: string | null }
@@ -25,7 +25,7 @@ const str = (v: unknown) => (typeof v === 'string' || typeof v === 'number' ? St
 export function ruleOf(s: Record<string, unknown>): { needed: number; reward: string; minTotal: number } | null {
   const needed = /^\d{1,3}$/.test(str(s.loyCount)) ? Number(str(s.loyCount)) : NaN;
   const reward = str(s.loyReward);
-  const min = parseFloat(str(s.loyMin).replace(/[^\d.]/g, ''));
+  const min = firstNumber(s.loyMin);
   return needed >= 2 && needed <= 20 && reward ? { needed, reward, minTotal: Number.isFinite(min) ? min : 0 } : null;
 }
 
@@ -55,13 +55,17 @@ export function LoyaltySection({ s, sectionIndex, themeColor, showroomId, isOwne
   const customer = live && !isOwner ? user?.id : undefined;
   const [card, setCard] = useState<Card | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
+  // A failed read must not look like "no card": the customer may have stamps.
+  const [failed, setFailed] = useState(false);
+  const [tries, setTries] = useState(0);
   const url = `/api/showrooms/${showroomId}/loyalty`;
   useEffect(() => {
+    setFailed(false);
     if (!customer) { setCard(null); return undefined; }
     let gone = false;
-    client.get(url).then(({ data }) => { if (!gone) setCard(data?.card ?? null); }).catch(() => { if (!gone) setCard(null); });
+    client.get(url).then(({ data }) => { if (!gone) setCard(data?.card ?? null); }).catch(() => { if (!gone) setFailed(true); });
     return () => { gone = true; };
-  }, [customer, url]);
+  }, [customer, url, tries]);
 
   if (!rule && !card && !preview && !isOwner) return null;
   const act = async (run: () => Promise<Card | null>) => {
@@ -87,7 +91,7 @@ export function LoyaltySection({ s, sectionIndex, themeColor, showroomId, isOwne
             <p className="text-xs text-muted-foreground">{t('site.loyalty.after', { count: shown.needed })}</p>
             <p className="flex items-center gap-2 text-base font-bold"><Gift className="h-5 w-5 shrink-0" aria-hidden="true" /><span>{shown.reward}</span></p>
           </div>
-          <Stamps stamps={card?.stamps ?? 0} needed={shown.needed} color={themeColor} />
+          {!failed && <Stamps stamps={card?.stamps ?? 0} needed={shown.needed} color={themeColor} />}
           {card && (
             <p role="status" className={`text-sm font-semibold ${full ? 'text-success' : ''}`}>
               {full ? t('site.loyalty.full') : t('site.loyalty.left', { count: card.needed - card.stamps })}
@@ -97,7 +101,10 @@ export function LoyaltySection({ s, sectionIndex, themeColor, showroomId, isOwne
             {t('site.loyalty.how')}{shown.minTotal > 0 && ` ${t('site.loyalty.min', { amount: formatAmount(shown.minTotal) })}`}
           </p>
           {isOwner || preview ? <p className="text-xs text-muted-foreground">{t('site.loyalty.ownerNote')}</p>
-            : card ? (
+            : failed ? (
+              <div role="alert" className="text-sm">{t('site.loyalty.loadFailed')}{' '}
+                <button type="button" onClick={() => setTries((n) => n + 1)} className="min-h-6 underline">{t('site.loyalty.again')}</button></div>
+            ) : card ? (
               <button type="button" disabled={busy} onClick={() => { if (window.confirm(t('site.loyalty.dropConfirm'))) void act(async () => { await client.delete(url); return null; }); }}
                 className="min-h-6 text-xs text-muted-foreground underline">{t('site.loyalty.drop')}</button>
             ) : user ? (
@@ -119,7 +126,7 @@ export function LoyaltySection({ s, sectionIndex, themeColor, showroomId, isOwne
   );
 }
 
-export function LoyaltyPanel({ showroomId }: { showroomId: string }) {
+export function LoyaltyPanel({ showroomId, onPage = true }: { showroomId: string; onPage?: boolean }) {
   const { t } = useTranslation();
   const [data, setData] = useState<{ total: number; cards: OwnerCard[] } | null>(null);
   const [failed, setFailed] = useState(false);
@@ -131,6 +138,8 @@ export function LoyaltyPanel({ showroomId }: { showroomId: string }) {
     setBusy(id);
     try { await run(); toast.success(done); await load(); } catch (err) { toast.error(apiErrorMessage(err, t('site.loyalty.failed'))); } finally { setBusy(''); }
   };
+  // The section was taken away: the list stays while people still have a card.
+  if (!onPage && !data?.total) return null;
   const ready = (data?.cards ?? []).filter((c) => c.stamps >= c.needed).length;
   return (
     <details className="mb-4 rounded-2xl border border-border/50 bg-card p-4">

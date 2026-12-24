@@ -4286,7 +4286,7 @@ items in the open list until confirmed.
      owner can set a smallest order. Cancelled, disputed and refunded orders lose their stamp, because stamps are counted
      from the orders and never stored. Buying a gift card or package gives no stamp.
   3. The customer gets one notification when the card is full. The owner presses "Give reward" when handing it over, and
-     can undo that for 24 hours. Extra stamps stay for the next card.
+     can undo that for 24 hours. Extra stamps stay for the next card; if they already fill it, the customer is told at once.
   4. The card keeps the number and the reward the customer saw until that reward is given, also when the owner changes
      the section.
   5. When Pro ends, nobody can take a new card, but earlier cards still count and the owner can still give rewards.
@@ -4310,12 +4310,17 @@ items in the open list until confirmed.
   3. Nothing renews or is charged by itself. Paying early adds the next period after the current one, so no days are lost.
   4. The member gets one notification 3 days before the end, not when the next period is already paid. No email: the free
      email allowance is shared with sign-in codes.
-  5. The owner sees the name, plan and end date, and for 30 days those who ended. "End" cancels the order of the last
-     period and tells the member; the business gives money back itself, because the platform never holds it.
+  5. The owner sees the name, plan and end date, and for 30 days those who ended, also after taking the section off the
+     website. "End" cancels the orders of all running and coming periods of that member and plan and tells the member
+     once; the business gives money back itself, because the platform never holds it. An approved return also ends the
+     period. While a customer's reported problem is open, "End" is refused until it is settled.
   6. When Pro ends, nobody can order a plan, but paid periods go on and their reminders are still sent.
   7. The customer sends the price and length they saw; a plan changed in between is refused, not sold at another price.
      A plan changed or removed later does not touch periods already paid.
   8. Buying a membership gives no loyalty stamp, as for gift cards and packages.
+  9. The end date also shows on the order page and in Orders, so a member never depends on the website to see it.
+  10. A paid membership does not stop a member from deleting their account (privacy: they cannot cancel a paid order). The
+      membership goes with the account and its order is completed. It still blocks the seller's account.
 - **Options rejected:** automatic monthly charges (needs stored cards or a wallet, and consent and cancellation rules; the
   platform does not hold customers' money); a start date chosen by the customer (more to explain, and disputes before the
   payment arrives); members without an account (no safe way to show the end date or renew).

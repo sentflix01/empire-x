@@ -109,6 +109,7 @@ router.get('/', requireAuth, async (req: Request, res: Response) => {
     const { rows } = await pool.query(`SELECT o.*, p.images AS product_images,
       (SELECT st.display_name FROM appointment_staff st WHERE st.id = o.staff_id) AS staff_name,
       (SELECT g.kind FROM gift_offers g WHERE g.id = o.gift_offer_id) AS gift_kind,
+      (SELECT m.ends_at FROM memberships m WHERE m.order_id = o.id) AS membership_ends_at,
       (SELECT bz.business_name FROM businesses bz WHERE bz.id = o.business_id) AS business_name
       FROM orders o LEFT JOIN products p ON p.id = o.product_id
       WHERE ${conditions.join(' AND ')} ORDER BY ${orderBy} LIMIT $${params.length}`, params);

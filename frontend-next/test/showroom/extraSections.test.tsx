@@ -69,6 +69,8 @@ describe('payment plan', () => {
   it('adds the extra once to the amount left, and the parts make the total', () => {
     expect(paymentPlan(1_200_000, 30, 24, 10)).toEqual({ deposit: 360_000, extra: 84_000, monthly: 38_500, total: 1_284_000 });
     expect(planRules({ ppPrice: '1,200,000 ETB', ppDeposit: '30%', ppMonths: '24' })).toEqual({ price: 1_200_000, minDeposit: 30, maxMonths: 24, extra: 0, currency: 'ETB' });
+    for (const words of ['1,200,000 birr', 'Br. 1,200,000', '1 200 000 ብር', 'from ETB 1,200,000']) expect(planRules({ ppPrice: words })).toMatchObject({ price: 1_200_000, currency: 'ETB' });
+    expect(planRules({ ppPrice: '900.50 usd' })).toMatchObject({ price: 900.5, currency: 'USD' });
     expect(planRules({ ppPrice: '$900', ppDeposit: '500', ppMonths: '0', ppExtra: '-3' })).toMatchObject({ price: 900, minDeposit: 90, maxMonths: 1, currency: '$' });
   });
 
