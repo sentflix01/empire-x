@@ -1,11 +1,10 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
-import type { Options } from 'express-rate-limit';
 import logger from '../lib/logger';
 import { requireAuth } from '../middleware/auth';
 import { complete, chat, chatStream, isConfigured } from '../lib/ai';
 import { isEnabled } from '../lib/featureFlags';
-import { SharedRateLimitStore } from '../lib/rateLimitStore';
+import { takeAiHour } from '../lib/aiHourlyLimit';
 import type { ChatMessage } from '../lib/ai';
 import { buildAiGuideSystemPrompt, AI_WORKSPACE_RULES, type AiGuideContext } from '../lib/aiGuidePrompt';
 import { buildWorkspaceContext, type WorkspaceContext } from '../lib/aiWorkspaceContext';
@@ -15,33 +14,14 @@ import { captureServerError } from '../lib/sentry';
 const router = Router();
 
 // ── Per-user AI rate limiting ─────────────────────────────────────────────────
-// Prevents a single authenticated user from exhausting the AI provider quota.
-// Window: 1 hour. Max calls: 30 (description) + 50 (chat) per user per window.
-// Counts are shared through Redis when it is available; without Redis, or when
-// Redis fails, they are kept in this process's memory, so the limit never
-// switches off (audit NB-040).
-const AI_GENERATE_LIMIT = parseInt(process.env.AI_GENERATE_LIMIT_PER_HOUR ?? '30', 10);
-const AI_CHAT_LIMIT     = parseInt(process.env.AI_CHAT_LIMIT_PER_HOUR     ?? '50', 10);
-const AI_RATE_WINDOW_MS = 60 * 60 * 1000; // 1 hour
-
-function aiRateStore(action: 'generate' | 'chat'): SharedRateLimitStore {
-  const store = new SharedRateLimitStore(`ai_rate:${action}:`);
-  store.init({ windowMs: AI_RATE_WINDOW_MS } as Options);
-  return store;
-}
-
-const aiRateStores = { generate: aiRateStore('generate'), chat: aiRateStore('chat') };
-
+// The hourly limits are in lib/aiHourlyLimit.ts, the same for every plan.
 async function checkAiRateLimit(
   userId: string,
   action: 'generate' | 'chat',
   res: Response,
 ): Promise<boolean> {
-  const limit = action === 'generate' ? AI_GENERATE_LIMIT : AI_CHAT_LIMIT;
-  const { totalHits, resetTime } = await aiRateStores[action].increment(userId);
-  if (totalHits > limit) {
-    const resetAt = resetTime?.getTime() ?? Date.now() + AI_RATE_WINDOW_MS;
-    const retryAfter = Math.max(1, Math.ceil((resetAt - Date.now()) / 1000));
+  const { ok, limit, retryAfter } = await takeAiHour(userId, action);
+  if (!ok) {
     res.setHeader('Retry-After', String(retryAfter));
     res.status(429).json({
       error: `AI ${action} rate limit exceeded. Maximum ${limit} requests per hour.`,
@@ -154,6 +134,7 @@ async function prepareChat(req: Request, res: Response): Promise<PreparedChat | 
     res.status(400).json({ error: 'The final conversation message must be from the user.' }); return null;
   }
 
+
   const page = typeof context?.page === 'string' && context.page.length <= 80
     && /^[a-z0-9/_\[\]-]+$/i.test(context.page) ? context.page : undefined;
   const viewport = ['compact', 'medium', 'wide'].includes(String(context?.viewport))
@@ -255,7 +236,7 @@ router.post('/chat/stream', requireAuth, async (req: Request, res: Response) => 
     const { reply, suggestions } = splitFollowUps(raw);
     send('done', { reply, suggestions, sources: citedSources(reply, workspace) });
   } catch (err) {
-    if (upstream.signal.aborted) { res.end(); return; }
+    if (upstream.signal.aborted) { res.end(); return; } // stopped by the person: it still used the AI
     logger.error({ err: (err as Error).message, provider: process.env.AI_PROVIDER ?? 'openai' }, 'AI chat stream error');
     captureServerError(err, res, { feature: 'ai', action: 'chat_stream', provider: process.env.AI_PROVIDER ?? 'openai' });
     send('error', { error: 'The AI guide could not answer right now. Please try again shortly.', code: 'AI_PROVIDER_ERROR' });

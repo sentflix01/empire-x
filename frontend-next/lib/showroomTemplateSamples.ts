@@ -1,6 +1,7 @@
 
 import { categoryStarterSample, type StarterFlags } from "@/lib/starterContent";
 import { withSamplePhotos } from "@/lib/samplePhotoLibrary";
+import { fitSample } from '@/lib/sampleLevels';
 import { BUSINESS_TAXONOMY } from "@/lib/businessTaxonomy";
 
 /** "Lounge & Café", "lounge caf" and "Lounge Caf" all give "loungecaf", the same as the page address slug. */
@@ -26,6 +27,8 @@ export interface ShowroomTemplateSample {
   desc: string;
   activeSections: string[];
   formData: Record<string, any>;
+  /** Sections that suit this type but need a higher plan, so they are not on the page (lib/sampleLevels.ts). */
+  higher: string[];
 }
 
 const titleCase = (value = "") =>
@@ -234,23 +237,25 @@ export function getShowroomTemplateSamples(name: string, category: string, optio
   const premium = categorySample(templateName, category, true);
   const own = { starter: categoryStarterSample(templateName, category, false, starter, options), premium: categoryStarterSample(templateName, category, true, premium, options) };
   const commerce = own.starter || own.premium ? own : null;
-  const starterSections = commerce?.starter?.activeSections ?? ["hero", "items", "services", "features", "contact", "social"];
-  const premiumSections = commerce?.premium?.activeSections ?? ["hero", "about", "items", "services", "pricing", "stats", "faq", "contact", "social"];
+  const onStarter = fitSample('freemium', commerce?.starter?.activeSections ?? ["hero", "items", "services", "features", "contact", "social"], commerce?.starter?.formData ?? starter);
+  const onPremium = fitSample('premium', commerce?.premium?.activeSections ?? ["hero", "about", "items", "services", "pricing", "stats", "faq", "contact", "social"], commerce?.premium?.formData ?? premium);
   return [
     {
       id: "starter",
       name: "Starter sample",
       desc: "Clean practical layout with ready-to-edit content.",
-      activeSections: starterSections,
+      activeSections: onStarter.sections,
+      higher: onStarter.higher,
       // Real example photos for the type (DECISIONS 2026-12-11): marked, credited, never published.
-      formData: withSamplePhotos(templateName, commerce?.starter?.formData ?? starter, starterSections),
+      formData: withSamplePhotos(templateName, onStarter.formData, onStarter.sections),
     },
     {
       id: "premium",
       name: "Premium sample",
       desc: "More complete business layout with packages, proof, and CTA.",
-      activeSections: premiumSections,
-      formData: withSamplePhotos(templateName, commerce?.premium?.formData ?? premium, premiumSections),
+      activeSections: onPremium.sections,
+      higher: onPremium.higher,
+      formData: withSamplePhotos(templateName, onPremium.formData, onPremium.sections),
     },
   ];
 }

@@ -74,7 +74,8 @@ documents when verified; do not copy stale values into new work.
 - **Status:** Accepted
 - **Decision owner:** Project owner (@Sent)
 - **Decision:** Plans are Normal ETB 100, Premium ETB 500, Pro ETB 1,000 and
-  Enterprise custom per month, replacing the `$12 / $49` table shipped in PR
+  Enterprise custom per month (Normal was removed from sale on 2026-12-22, see
+  "Normal plan removed"), replacing the `$12 / $49` table shipped in PR
   #104. USD equivalents are kept only for billing businesses outside Ethiopia.
   After expiry the owner keeps full access (view, edit, renew) to the hidden
   business until the Day-10 deletion, replacing the implemented Day-3 owner
@@ -3831,6 +3832,221 @@ items in the open list until confirmed.
 - **How to reverse:** remove the two guard steps from `deploy.yml`, then the script and its test.
 - **Sources:** GitHub docs, "Re-running workflows and jobs"; Vercel REST API, "Get a deployment by ID or URL".
 
+### 2026-12-22 — Connected businesses: companies with an existing website join the feed through their own API
+
+- **Status:** Writing the plan: Accepted (owner, 22 Dec 2026: "Yes, write the plan"). The idea is the owner's: Enterprise
+  companies connect by our documentation, manage and publish without code, and pay by number of endpoints. The design
+  below is **Proposed (owner to confirm)**. Nothing is built.
+- **Decision owner:** Project owner
+- **Context:** Companies with a finished website or system will not rebuild it in Studio. Of the 600 reference sites, 486
+  loaded, and 296 of those (61%) forbid being shown in a frame.
+- **Proposed:** our server reads the company's read-only API on a schedule, keeps the last good copy, and shows it in the
+  normal feed card, one tab per endpoint. Proven domain, proof of authority and admin approval before publishing.
+  Orders stay on the company's site. Price: base + endpoints + refresh time. A pilot with one company comes first.
+- **Found, needs the owner:** Premium lists "external API data sources", but only Studio's preview loads that data;
+  published sites and feed cards do not. Decided the same day: see the next entry.
+- **Options rejected:** live site in a frame; copying or scraping sites; browser calls to the company; push-only API;
+  listing brands without their agreement. Reasons and sources: `docs/product/CONNECTED_BUSINESS_PLAN.md` §3 and §14.
+- **How to reverse:** nothing to undo in code; mark the plan as withdrawn.
+
+### 2026-12-22 — Premium's external API data is "coming soon" until visitors can see it
+
+- **Status:** Accepted (owner, 22 Dec 2026: "Mark it coming soon"). **Partly replaced the same day:** the feature belongs
+  to Enterprise, not Premium or Pro; see the next entry.
+- **Decision owner:** Project owner
+- **Context:** Premium listed "External API data sources" as included. An owner can connect and test a source in Studio,
+  but no published site or feed card loads the data. Plans may list only what works (DECISIONS 2026-12-09 App batch,
+  decision 6).
+- **Decision:** the feature moves to "Coming soon, not included yet" on Premium and Pro. Studio's panel says that
+  visitors do not see the data yet, and no longer tells owners to upgrade for it (that message also had an old price).
+  Connecting and testing still work as before for Premium and Pro; saved sources are kept. Prices do not change.
+- **Not decided:** whether to tell or compensate owners who chose Premium for this feature.
+- **How to reverse:** when published sites show the data, move the line back to `features` in
+  `backend/lib/subscriptionPlans.ts`, and remove `studio.source.comingSoon` and the Terms sentence.
+- **Consequences:** `backend/lib/subscriptionPlans.ts`, `ExternalDataSourcePanel.tsx`, `locales/en.json`,
+  `language/*.xlsx`, `docs/legal/TERMS_OF_SERVICE.md` §4.1; tests `businessSubscriptionPolicy.test.ts` and
+  `studioAmharic.test.tsx`. A lawyer should review the Terms before the production clone launches.
+
+### 2026-12-22 — Normal plan removed; external API data belongs to Enterprise
+
+- **Status:** Accepted (owner, 22 Dec 2026: "there is four levels these are free, premium, pro and enterprise"; "Remove
+  the Normal plan"). The proposal below for businesses already on Normal, and
+  the "Effect" and "Not decided" lines about Free, are **replaced by the next entry** (same day).
+- **Decision owner:** Project owner
+- **Decision:** the levels are Free, Premium (ETB 500), Pro (ETB 1,000) and Enterprise (custom). Normal (ETB 100) is not
+  sold to new businesses. This replaces the plan list of 2026-10-16. External API data is Enterprise only and coming
+  soon; Premium and Pro no longer list it or can add a source.
+- **Proposed, existing Normal businesses:** they keep Normal and may renew it until the owner sets an end date. Reason: a
+  website is deleted 10 days after its plan ends, so stopping renewals now could delete sites whose owners cannot pay
+  five times more, and the Terms promise 30 days' notice. This includes the free legacy periods given on Normal.
+- **Options rejected:** deleting `normal` from the code and database (breaks receipts, active plans and payments in
+  progress); moving everyone to Premium for free (a price decision for the owner); stopping renewals at once.
+- **Effect:** the cheapest way for a new business to publish is now Premium, ETB 500. Free still cannot publish.
+- **Not decided:** an end date for Normal; whether Free may publish a small site; a stored Enterprise level that an admin
+  turns on (plan phase C0). Until then only an admin can add an external source; owners can turn off or delete theirs.
+- **Known gap:** the published "Selling tools" promo video and its subtitles still say "Plans from 100 ETB a month". The
+  text beside the video no longer does. The video must be made again.
+- **How to reverse:** remove `closed` from `normal_monthly`; put
+  `['premium', 'pro']` back in `FEATURE_MIN_TIER.external_data_sources`. No data was changed.
+- **Consequences:** `backend/lib/subscriptionPlans.ts` (`isTierSold`),
+  `subscriptionPayments.ts`, `routes/subscriptions.ts`, `routes/showrooms.ts`, draft reminder emails; the plan page, Studio,
+  website banner, seller agreement; `docs/backend/SUBSCRIPTIONS.md`, `docs/legal/`, finance, investor and strategy docs.
+  A lawyer should review the Terms before the production clone launches.
+
+### 2026-12-22 — Free publishes one small website
+
+- **Status:** Accepted (owner, 22 Dec 2026: "Free can publish small"). The owner confirmed the two
+  rules below the same day.
+- **Decision owner:** Project owner
+- **Changed (23 Dec 2026):** the 5-section limit is gone; see "The type of a section decides the level".
+- **Decision:** a business publishes one website for free: up to 5 basic sections and 50 products. This replaces "no free
+  business tier" and "publishing requires an active subscription" (2026-10-16) for small websites.
+- **Follows from it:** Normal gave exactly this for ETB 100, so it can no longer be renewed. Time already paid for runs to
+  its end.
+- **One Free business per account:** Accepted (owner, 22 Dec 2026: "Keep one per account"). Otherwise one person could publish many websites without paying.
+- **Small websites are not deleted when a plan ends:** Accepted (owner, 22 Dec 2026: "Move them to Free"). A website that fits Free moves there and stays online.
+  Hiding and removal after 10 days now apply only to bigger ones, and their notices explain how to fit Free.
+- **Options rejected:** a fake endless paid period (it would count as money paid in upgrade prices); a check of the
+  sections on every page view (slow, and a lapsed Premium site could stay online).
+- **Risks:** more unpaid websites to host and moderate. Reports, takedown and "Before you publish" apply to Free too.
+  Several accounts can still have one each. Paid websites are not ranked above free ones.
+- **Not decided:** whether to refund businesses that paid for Normal shortly before this change (the 14-day refund rule
+  applies). An active Normal card subscription in USD renews in Stripe until the owner of that business cancels it.
+- **How to reverse:** make `freeSiteBlocker()` always return `'sections'`. Websites already on Free stay online until
+  `free_site_since` is cleared; tell their owners first.
+- **Consequences:** `backend/lib/freeSite.ts`, `liveBusinessSql.ts` (one rule for 16 queries), `migrate132.js`, publishing,
+  product creation, the lifecycle job; plan page, Studio, website banner; Terms §4.1–4.2, seller agreement. Tests:
+  `freePublishing.db.test.js`, `renewalLifecycle.db.test.js`, `subscriptionPayments.db.test.js`. A lawyer should review
+  the Terms before the production clone launches.
+
+### 2026-12-23 — Prices and limits for each level
+
+- **Status:** Prices **Accepted** (23 Dec 2026: "implement your recommendation price", after first choosing "Survey sellers
+  first"). Limits: replaced on 23 Dec 2026 by "The type of a section decides the level" (storage removed from the plans; a monthly AI number was built and removed the same day).
+- **Decision owner:** Project owner
+- **Context:** the owner asked for prices based on the cost of the paid production app, other platforms and the market.
+  Research, model and sources: `docs/finance/PRICING_RESEARCH.md` (confidential).
+- **Proposal:** Premium ETB 700, Pro ETB 1,500, first sellers keep 500 / 1,000 for 12 months; $9 / $19 outside Ethiopia;
+  a yearly plan at the price of 10 months; Enterprise custom with a minimum; lower storage limits and a monthly AI limit.
+- **Options rejected:** keeping 500 / 1,000 for everyone (earns too little to cover the bills soon); 900 / 2,000 (too near
+  or above local prices for an unknown brand); commission on sales (against the 0% decision of 2026-10-16).
+- **Before a final price:** a survey of 30-50 sellers (`docs/finance/PRICING_SURVEY.md`), and an accountant's answer on VAT.
+- **Known gap:** storage limits are shown but not enforced, and the AI limit is per hour only, so one user can cost more
+  than any plan earns. This matters before the production launch, whatever the price is.
+- **Built:** Premium ETB 700 / USD 9, Pro ETB 1,500 / USD 19; 12 months cost 10 in both currencies. A business that already
+  paid in ETB at an earlier price keeps 500 / 1,000 until the end of 23 Dec 2027, proved by its own receipt
+  (`backend/lib/firstSellerPrice.ts`); USD subscriptions already running keep their price in Stripe.
+- **Meaning of "first sellers" (owner to confirm):** sellers who paid before the change. A seller who joins now pays the new
+  price. A launch offer for new sellers would be a separate choice.
+- **Still open:** the survey, now to check the price; the accountant's answer on VAT; the lawyer's check of Terms 4.1.
+- **How to reverse:** change `PLANS` and `YEARLY_PAID_MONTHS` in `backend/lib/subscriptionPlans.ts` and the two prices in
+  `frontend-next/lib/sectionPlanRequirement.ts`. Payments keep the amount that was shown at checkout.
+
+### 2026-12-23 — Every level gets what its plan says, checked by the server
+
+- **Replaced in part (23 Dec 2026)** by "The type of a section decides the level": the limits and the storage and support points.
+- **Status:** Accepted for enforcing what the plan page and Terms already promise (owner, 23 Dec 2026: "ensure those
+  service are realy separated based on such level of subscriptions"). The points under "Chosen here" are
+  **Proposed (owner to confirm)**.
+- **Decision owner:** Project owner
+- **Finding:** a test with one real account per level found 8 gaps. Premium could publish any number of websites and
+  products; Premium could not publish the product catalogue its plan lists; Free visitors could book online through a
+  service card; analytics was open to everyone; an owner of several businesses was checked against the wrong one; a live
+  website could be moved to a business on a lower level; Pro sections stayed visible after moving down to Premium; and
+  two screens named the wrong plan.
+- **Decision:** the server refuses each of these. The table is in `docs/backend/SUBSCRIPTIONS.md`.
+- **Chosen here:**
+  - The product catalogue section moves from Pro to Premium, because the plan page and Terms 4.1 already promise it there.
+  - On Free, analytics shows sales, orders, views and latest orders. Charts, saves and the CSV report need Premium.
+  - On Free, booking can be prepared but visitors cannot use it. A Normal plan keeps booking until it ends.
+  - A limit stops new additions only; nothing is deleted or hidden, except Pro sections after a move to Premium.
+- **Still open for the owner:** storage limits (nothing measures uploads; 1 / 10 / 40 GB is recommended in place of
+  5 / 50 / 500), a monthly AI limit (20 / 100 / 200 recommended), what "Priority support" means in practice, and what more
+  Pro should offer for ETB 1,500.
+- **How to reverse:** move `inventory_catalog` back in `builderSectionRequirements.js` and `builderSections.ts`; make
+  `takesOnlineBookings()` return true; change `FEATURE_MIN_TIER.analytics` and `full` in `BusinessAnalytics.tsx`.
+- **Consequences:** `businessSubscriptionPolicy.ts`, `freeSite.ts`, `tierLimit.ts`, products, showrooms, saves, booking
+  routes; analytics, inventory, booking setup and plan pages. Tests: `planLevels.db.test.js`,
+  `test/subscription/planLevels.test.tsx`.
+
+### 2026-12-23 — The type of a section decides the level
+
+- **Status:** Accepted (owner, 23 Dec 2026: "all subscriptions level build only one website", "classified by first) types of
+  section", "don't mention the storage capacity and priority support", "Keep both, start levels"). The points under
+  "Chosen here": Accepted (owner, 23 Dec 2026: "Rules are OK").
+- **Decision owner:** Project owner
+- **Decision:** every level has one published website per business. The section types on it decide the level, not how many:
+  20 basic ones on Free, 25 more on Premium, 6 more on Pro (live dates, seats and tracking cost the most to run). Products
+  and services count together: 50, 10,000, 20,000 (no limit only on Enterprise). Coupons, bulk import and choosing
+  the feed card's sections come with Premium; staff, deposits, partner sales and the downloadable report with Pro. Storage
+  and priority support are no longer named in any plan. Table: `docs/backend/SUBSCRIPTIONS.md`.
+- **Chosen here:**
+  - A website that already had a section that moved up keeps it, on that website only (`showrooms.kept_sections`).
+  - Tools that now need a plan stay open to existing businesses for 30 days, or until their paid time ends if later. What
+    they already set up (codes, staff, deposits, partners) keeps working after that; only adding more needs the plan.
+  - Services are appointment services, rooms and rentals, tours, and classes that have not started. Gift cards are not
+    counted.
+  - Ready-made pages fit the level they are named after: a Starter page publishes on Free and a Premium page on Premium. A
+    section above the level is replaced by a similar one, and the card names what a higher plan adds
+    (`frontend-next/lib/sampleLevels.ts`).
+- **Options rejected:** counting sections (it pushes owners to remove useful basic ones); taking moved sections away from
+  live websites (it breaks what people already use); changing tools the same day (a paying customer would lose something
+  they paid for); a separate limit for products and for services (two numbers for one idea).
+- **Known limits:** websites that published several per business before stay online, but each new one is refused. A closed
+  browser tab can still show an old plan text; the server decides.
+- **How to reverse:** move the types in `builderSectionRequirements.js` and `builderSections.ts`; change `TIER_LIMITS` and
+  `FEATURE_MIN_TIER` in `subscriptionPlans.ts`. Migration 133 only adds; its rollback is in the file header.
+- **Consequences:** `migrate133.js`, `subscriptionPlans.ts`, `tierLimit.ts`, `freeSite.ts`, booking, coupon,
+  partner and AI routes, plan page, Studio, analytics, Terms 4.1, seller agreement. Tests: `planLevels.db.test.js`,
+  `keptSections.db.test.js`, `businessSubscriptionPolicy.test.ts`, `starterMerge.test.ts`, `planLevels.test.tsx`. A lawyer
+  should review the Terms before the production clone launches.
+
+### 2026-12-23 — AI is part of every plan, and only Enterprise has no limit
+
+- **Status:** Accepted (owner, 23 Dec 2026: "remove AI requests per month count parts because its already part of the app",
+  "in pro make Products and services together up to 20,000 and 'no-limit' only for enterprise level", and the Studio section
+  list stays grouped by place on the page with a small Premium or Pro label). The points under "Chosen here":
+  Accepted (owner, 23 Dec 2026: "Rules are OK"), except the last one, which is **Proposed (owner to confirm)**.
+- **Decision owner:** Project owner
+- **Decision:** no plan names or counts AI requests. The hourly limits stay the same for everyone (30 texts, 50 chat
+  messages), because one person could otherwise use up the shared Gemini free quota. Pro has 20,000 products and services
+  together. Enterprise has everything in Pro and no limit on them.
+- **Chosen here:**
+  - An admin puts a business on Enterprise in Admin → Enterprise, after the price is agreed and paid outside the app: the last
+    day and a note are needed, and both go to the audit log.
+  - It is stored as Pro with an end date (`business_subscriptions.enterprise_until`), not as a new level. After the last day
+    the plan ends like Pro; ending it early keeps Pro until that day.
+  - A Pro business that is already over 20,000 keeps everything and its website, and cannot add more.
+  - The website report written by AI (`?narrate=1`) now counts in the same hourly limit; it had none.
+- **Options rejected:** a new stored level "enterprise" (every Pro check in the app would need it, and a missed one would take
+  something away from the biggest customers); online checkout for Enterprise (there is no fixed price).
+- **How to reverse:** set `TIER_LIMITS.pro.maxItems` back in `subscriptionPlans.ts`. The column only adds.
+- **Consequences:** `subscriptionPlans.ts`, `enterprise.ts`, `aiHourlyLimit.ts`, `freeSite.ts`, `businessSubscriptionPolicy.ts`,
+  `routes/admin.ts`, `migrate133.js`, plan page, admin page, Terms 4.1. Tests: `enterprise.db.test.js`,
+  `planLevels.db.test.js`, `enterprisePanel.test.tsx`.
+
+### 2026-12-23 — Plan audit: closing the ways around the levels
+
+- **Status:** Accepted (owner, 23 Dec 2026, "Fix the problems first"). Points 1 and 2 below: Accepted (owner, 23 Dec 2026: "Keep both").
+- **Decision owner:** Project owner
+- **Context:** Before new levels are built, the plan rules were tested on a real database. Ten problems were found; two
+  of the payment ones are also on `main`.
+- **Decision:** A payment buys what it paid for, limits are counted and written under one lock per account, and the
+  server (not the page) leaves out charts below Premium. Rules: `docs/backend/SUBSCRIPTIONS.md`.
+  1. When the plan changed after a checkout was opened, the money becomes days at the monthly price.
+  2. A business with no published website goes to Free, offline, when its plan ends. Before, it was
+     deleted after 10 days. Bigger published websites are still hidden and then removed, as decided earlier.
+- **Options rejected:** refusing or refunding a late payment (Chapa has already taken the money, and a refund is manual
+  work); cancelling other open checkouts (Chapa can still collect them); counting limits with a database trigger (the
+  same rule would live in two places); a lock per server process (does not hold with two servers).
+- **How to reverse:** revert the change. Point 2: make `moveLapsedToFree` return `false` when `fitsFree` is false.
+- **Consequences:** `lib/planLock.ts`, `settlePayment()` in `lib/subscriptionBilling.ts`, `lib/freeSite.ts`,
+  `services/salesSummary.ts`. The migration of the Free level is number 131, because 117 to 128 belong to an open branch.
+  The Stripe endpoint must receive `invoice.paid`. Tests: `test/db/planLimitsAudit.db.test.js`.
+- **Not confirmed:** the failed card renewal was tested with simulated Stripe events, not with a Stripe test account.
+- **Sources:** the project's own code and tests; Stripe, "Using webhooks with subscriptions" (extend access after
+  `invoice.paid` with an active subscription); OWASP API Security Top 10 2023, API6.
+
 ### 2026-12-22 — Website history: the last 10 published versions (Step 14)
 
 - **Status:** Accepted (owner, 22 Dec 2026: "Start Step 14", keeping the last 10 published versions). The four points
@@ -3940,7 +4156,7 @@ items in the open list until confirmed.
   map position.
 - **Part 3, built:** deleting an account erases its websites, never-ordered products and every photo the person
   uploaded that nobody else uses, and empties the business page and what past orders point at
-  (`lib/shopErasure.ts`). Files are queued in the deletion's transaction (`migrate132.js`) and retried by the
+  (`lib/shopErasure.ts`). Files are queued in the deletion's transaction (`migrate134.js`) and retried by the
   `account-erasure` job (`lib/accountErasure.ts`). Switch: `account_deletion_erase_shop`.
 - **Stripe plan (part 3, owner 23 Dec 2026):** cancelled at once when the account is deleted, whatever the switch says;
   before, its card could still be charged. No automatic refund: the 14-day refund rule stays by request. Plans paid in

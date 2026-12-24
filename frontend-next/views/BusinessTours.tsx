@@ -24,6 +24,9 @@ import { useAuth } from '@/lib/AuthContext';
 import { addDeparture, createTour, listTours, removeDeparture, removeTour, updateDeparture, updateTour, type Tour, type TourInput } from '@/lib/api/tours';
 import { addDays, formatDay, todayDay } from '@/lib/roomDates';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
+import PlanNote from '@/components/subscription/PlanNote';
+import { usePlanFeatures } from '@/lib/usePlanFeatures';
+import { useTranslation } from 'react-i18next';
 
 const EMPTY = { name: '', days: '1', price_per_person: '', description: '', included: '', not_included: '', itinerary: '', photo_url: '' };
 type TourForm = typeof EMPTY;
@@ -141,6 +144,8 @@ export default function BusinessTours() {
   const on = useFeatureFlag('tour-departures', true);
   const [businesses, setBusinesses] = useState<Business[] | null>(null);
   const [businessId, setBusinessId] = useState('');
+  const { t } = useTranslation();
+  const plan = usePlanFeatures(businessId || null);
   const [tours, setTours] = useState<Tour[]>([]);
   const [editing, setEditing] = useState<string | 'new' | null>(null);
   const [saving, setSaving] = useState(false);
@@ -197,6 +202,7 @@ export default function BusinessTours() {
           </div>
         )}
       </div>
+      {plan.bookingClosed('tours') && <PlanNote text={t('billing.toolNeeds.bookings')} tier="pro" businessId={businessId} testId="bookings-plan-note" />}
 
       {editing === 'new'
         ? <TourEditor initial={EMPTY} saving={saving} onSave={save} onCancel={() => setEditing(null)} />

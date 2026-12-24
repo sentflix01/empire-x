@@ -24,6 +24,9 @@ import { createClass, listClasses, removeClass, updateClass, type ClassInput, ty
 import { classPrice } from '@/lib/education';
 import { addDays, formatDay, todayDay } from '@/lib/roomDates';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
+import PlanNote from '@/components/subscription/PlanNote';
+import { usePlanFeatures } from '@/lib/usePlanFeatures';
+import { useTranslation } from 'react-i18next';
 
 const EMPTY = { name: '', description: '', starts_on: addDays(todayDay(), 14), schedule_text: '', weeks: '', price: '', is_free: false, capacity: '12', for_children: false };
 type ClassForm = typeof EMPTY;
@@ -95,6 +98,8 @@ export default function BusinessClasses() {
   const on = useFeatureFlag('class-enrolment', true);
   const [businesses, setBusinesses] = useState<Business[] | null>(null);
   const [businessId, setBusinessId] = useState('');
+  const { t } = useTranslation();
+  const plan = usePlanFeatures(businessId || null);
   const [classes, setClasses] = useState<SchoolClass[]>([]);
   const [editing, setEditing] = useState<string | 'new' | null>(null);
   const [saving, setSaving] = useState(false);
@@ -151,6 +156,7 @@ export default function BusinessClasses() {
           </div>
         )}
       </div>
+      {plan.bookingClosed('classes') && <PlanNote text={t('billing.toolNeeds.bookings')} tier="pro" businessId={businessId} testId="bookings-plan-note" />}
 
       {editing === 'new'
         ? <ClassEditor initial={EMPTY} saving={saving} onSave={save} onCancel={() => setEditing(null)} />

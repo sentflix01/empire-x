@@ -8,9 +8,10 @@
 > entry 2026-12-09 "Business-confidential documents" (Proposed, owner to confirm).
 
 > **⚠ Model correction (2026-12-05) — read before using any figure here.**
-> Current facts: revenue is **business subscriptions only** — Normal ETB 100,
-> Premium ETB 500, Pro ETB 1,000 per month (USD $1 / $5 / $10 only for
+> Current facts: revenue is **business subscriptions only** —
+> Premium ETB 700, Pro ETB 1,500 per month (USD $9 / $19 only for
 > businesses outside Ethiopia), Enterprise custom (`backend/lib/subscriptionPlans.ts`).
+> Free publishes one small website; Normal (ETB 100) is no longer sold (2026-12-22).
 > Commission is **0%**, buyers pay sellers **directly**, Nodbusiness holds **no
 > customer funds** and the **wallet is retired** (decision 2026-10-16,
 > `docs/decisions/platform-model-decisions.md`). There is **no M-Pesa
@@ -218,9 +219,9 @@ LTV:CAC Ratio (investors want > 3:1):
   At $696 LTV and $100 CAC: LTV:CAC = 7:1 (still strong)
 
 Gross Margin (investors want 60–80% for SaaS):
-  Revenue per customer: $29/month  ← retired price; live plans are ETB 100/500/1,000 (USD $1/$5/$10)
+  Revenue per customer: $29/month  ← retired price; live plans are ETB 700/1,500 (USD $9/$19)
   Hosting cost per customer: ~$2/month (Supabase, Render, Vercel)
-  → Recompute with live prices before use: at USD $5 average, $3 of cost is a 40% margin
+  → Recompute with live prices before use: at USD $9 average, $3 of cost is a 67% margin
   Support cost per customer: ~$1/month
   Gross margin: ($29 - $3) / $29 = 89.7% (excellent)
   

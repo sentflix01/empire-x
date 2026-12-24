@@ -1,46 +1,30 @@
 // Shared server-side section entitlement rules. Keep the tier labels aligned
 // with frontend-next/lib/builderSections.ts; the policy test enforces parity.
+// The type of a section decides its level, not how many there are (owner, 23 Dec 2026):
+// basic and must-have on Free, a form or promotion on Premium, dates, seats and tracking on Pro.
 const BUILDER_SECTION_TIERS = Object.freeze({
   freemium: Object.freeze([
-    'hero', 'about', 'items', 'gallery', 'services',
-    'contact', 'social', 'pricing', 'team', 'faq', 'features', 'stats',
-    'payment_info', 'hours', 'menu', 'offer',
-    // sections added in builder overhaul
-    'delivery', 'certifications', 'brands', 'event_schedule',
-    // feed announcement bar (scrolling ticker on the business feed card)
-    'feed_ticker',
-    // catering request with event date and guests (Food & Beverage audit F-006)
-    'catering',
-    // venue "Check a date" request (Hospitality & Tourism audit F-004)
-    'event_request',
-    // guest quote request with budget and deadline (Professional Services audit F-002)
-    'quote_request',
-    // "Apply for a place" for schools and kindergartens (Education audit F-004)
-    'school_application',
-    // cars for sale with enquiries, and a tracking-number box (Transport & Logistics audit F-003, F-005)
-    'vehicles_for_sale', 'parcel_tracking',
-    // flats, houses and plots with enquiries and site visits (Construction & Trade audit F-005)
-    'properties',
-    // animals for sale with enquiries and viewings (Agriculture & Farming audit F-008)
-    'animals',
-    // every branch with address, hours and phone (reference-sites review, Dec 2026)
-    'branches',
+    'hero', 'contact', 'about', 'services', 'items', 'menu', 'hours', 'payment_info',
+    'gallery', 'pricing', 'faq', 'team', 'social', 'delivery', 'certifications',
+    'quote_request', 'event_schedule', 'features', 'stats', 'brands',
   ]),
   premium: Object.freeze([
-    'portfolio', 'newsletter', 'video', 'map', 'cta', 'process', 'booking', 'gift_cards',
-    // sections added in builder overhaul
-    'before_after', 'job_openings',
-    // rooms with an availability calendar (migrate90)
-    'rooms',
-    // tours with departure dates and vehicle rentals by day (Hospitality & Tourism audit F-002, F-005)
-    'tours', 'rentals',
-    // classes with a start date, class size and waiting list (Education audit F-002, F-003)
-    'classes',
+    // bring customers
+    'booking', 'gift_cards', 'inventory_catalog', 'catering', 'event_request', 'school_application',
+    'vehicles_for_sale', 'properties', 'animals', 'job_openings', 'newsletter',
+    // promote and explain
+    'offer', 'feed_ticker', 'branches', 'map', 'video', 'portfolio', 'before_after', 'process', 'cta',
+    'caseStudies', 'partners', 'awards', 'industries', 'save_showroom',
   ]),
-  pro: Object.freeze([
-    'caseStudies', 'partners', 'awards', 'industries',
-    'inventory_catalog', 'live_location_tracking', 'save_showroom',
-  ]),
+  pro: Object.freeze(['rooms', 'tours', 'rentals', 'classes', 'parcel_tracking', 'live_location_tracking']),
+});
+// Types that moved up on 23 Dec 2026, with the level they had before. A website
+// that already had one keeps it at that level: showrooms.kept_sections (migrate133).
+const EARLIER_SECTION_TIERS = Object.freeze({
+  offer: 'freemium', feed_ticker: 'freemium', catering: 'freemium', event_request: 'freemium',
+  school_application: 'freemium', vehicles_for_sale: 'freemium', properties: 'freemium',
+  animals: 'freemium', branches: 'freemium', parcel_tracking: 'freemium',
+  rooms: 'premium', tours: 'premium', rentals: 'premium', classes: 'premium',
 });
 // Types owners can no longer add (decision "Reviews are platform-owned and
 // mandatory"): owner-typed testimonials. Old saved sites may still contain
@@ -69,16 +53,39 @@ function normalizeSections(value) {
   return sections.length ? sections : null;
 }
 
-function getRequiredBusinessTier(value) {
-  const sections = normalizeSections(value);
-  if (!sections) return null;
-  let required = sections.length > 25 ? 'pro' : sections.length > 5 ? 'premium' : 'normal';
-  for (const section of sections) {
-    const key = String(section.type ?? section.key);
-    if (PRO_SECTIONS.has(key)) return 'pro';
-    if (PREMIUM_SECTIONS.has(key) && required === 'normal') required = 'premium';
-  }
-  return required;
+const RANK = { freemium: 0, normal: 0, premium: 1, pro: 2 };
+
+/** The level a section type needs on this website; `kept` is showrooms.kept_sections. */
+function sectionTier(key, kept) {
+  if (Array.isArray(kept) && kept.includes(key) && EARLIER_SECTION_TIERS[key]) return EARLIER_SECTION_TIERS[key];
+  return PRO_SECTIONS.has(key) ? 'pro' : PREMIUM_SECTIONS.has(key) ? 'premium' : 'freemium';
 }
 
-module.exports = { BUILDER_SECTION_TIERS, KNOWN_SECTIONS, RETIRED_SECTIONS, normalizeSections, getRequiredBusinessTier };
+/** Whether a business on `tier` may use a section type on this website. */
+function tierIncludesSection(tier, key, kept) {
+  return (RANK[tier] ?? 0) >= RANK[sectionTier(key, kept)];
+}
+
+/** 'normal' means it publishes on Free (lib/freeSite.ts). The Normal plan itself is not sold. */
+function getRequiredBusinessTier(value, kept) {
+  const sections = normalizeSections(value);
+  if (!sections) return null;
+  const highest = sections.map((s) => sectionTier(String(s.type ?? s.key), kept)).reduce((a, b) => (RANK[b] > RANK[a] ? b : a));
+  return highest === 'freemium' ? 'normal' : highest;
+}
+
+/** The sections a level includes, in order; the others stay saved but are not shown to visitors. */
+function sectionsForTier(value, tier, kept) {
+  if (tier === 'pro') return value;
+  let list = value;
+  if (typeof list === 'string') { try { list = JSON.parse(list); } catch { return value; } }
+  if (!Array.isArray(list)) return value;
+  const included = list.filter((section) => tierIncludesSection(tier, String(section?.type ?? section?.key), kept));
+  if (included.length === list.length) return value;
+  return typeof value === 'string' ? JSON.stringify(included) : included;
+}
+
+module.exports = {
+  sectionsForTier, sectionTier, tierIncludesSection, BUILDER_SECTION_TIERS, EARLIER_SECTION_TIERS,
+  KNOWN_SECTIONS, RETIRED_SECTIONS, normalizeSections, getRequiredBusinessTier,
+};

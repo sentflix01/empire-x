@@ -175,7 +175,7 @@ async function seed() {
       await client.query(
         `INSERT INTO business_subscriptions
            (business_id, tier, status, current_period_start, current_period_end)
-         VALUES ($1, 'premium', 'active', NOW(), NOW() + INTERVAL '365 days')
+         VALUES ($1, 'pro', 'active', NOW(), NOW() + INTERVAL '365 days')
          ON CONFLICT (business_id) DO UPDATE SET
            tier = EXCLUDED.tier,
            status = EXCLUDED.status,

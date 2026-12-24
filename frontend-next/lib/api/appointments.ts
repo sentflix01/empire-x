@@ -30,9 +30,9 @@ export interface Availability { parallel: number; rules: AvailabilityRule[]; blo
 
 const base = (businessId: string) => `/api/businesses/${encodeURIComponent(businessId)}`;
 
-export async function listServices(businessId: string): Promise<{ enabled: boolean; services: AppointmentService[] }> {
+export async function listServices(businessId: string): Promise<{ enabled: boolean; planRequired: boolean; services: AppointmentService[] }> {
   const { data } = await client.get(`${base(businessId)}/services`);
-  return { enabled: data?.enabled === true, services: Array.isArray(data?.services) ? data.services : [] };
+  return { enabled: data?.enabled === true, planRequired: data?.plan_required === true, services: Array.isArray(data?.services) ? data.services : [] };
 }
 
 export async function fetchSlots(businessId: string, serviceId: string, date: string, party = 1, staffId?: string | null): Promise<Slot[]> {

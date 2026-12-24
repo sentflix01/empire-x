@@ -9,7 +9,7 @@ import { tx } from '@/lib/tx';
 
 import { ArrowLeft, Check, CheckCircle, Cloud, Eye, Layers, Loader2, PanelLeftClose, PanelLeftOpen, PenLine, RotateCcw, RotateCw, Save, X } from "lucide-react";
 import { toast } from "sonner";
-import { SECTION_TYPES, CATEGORY_DEFAULT_SECTIONS, getSectionType } from "@/lib/builderSections";
+import { SECTION_TYPES, CATEGORY_DEFAULT_SECTIONS, SCRATCH_SECTIONS, getSectionType } from "@/lib/builderSections";
 import { moveSectionBefore, moveSectionTo } from "@/lib/sectionOrder";
 import { withoutStandIns } from "@/lib/inlineTextFields";
 import { checkField, fieldRule } from "@/lib/builderFieldRules";
@@ -42,7 +42,7 @@ import PublishBusinessDialog, { type NewBusiness } from '@/components/showroom/P
 import PublishChecklistDialog, { type ChecklistTopic } from '@/components/showroom/PublishChecklistDialog';
 import { riskyPhrases, type RiskyHit } from '@/lib/contentRules';
 import { getBusinessCategoryForBuilder } from '@/lib/showroomCategoryMapping';
-import { getSectionPlanRequirement } from '@/lib/sectionPlanRequirement';
+import { getSectionPlanRequirement, keptSectionsOf } from '@/lib/sectionPlanRequirement';
 import FeedSpotlightPanel from '@/components/showroom/studio/FeedSpotlightPanel';
 import FeedSpotlightPreview from '@/components/showroom/studio/FeedSpotlightPreview';
 import { spotlightSectionIds as spotlightSectionIdsFrom } from '@/lib/spotlightSections';
@@ -168,6 +168,7 @@ function getDefaultSections(templateName: string, category: string, sampleId = "
   if (hasCategoryStarter(templateName, category, options)) {
     return getShowroomTemplateSample(templateName, category, "starter", options).activeSections;
   }
+  if (!templateName) return SCRATCH_SECTIONS[category] || ["hero", "services", "contact", "social"];
   return CATEGORY_DEFAULT_SECTIONS[category] || ["hero", "services", "contact", "social"];
 }
 
@@ -381,7 +382,9 @@ function ShowroomCreate({
   const [activeSections, setActiveSections] = useState<string[]>(
     getDefaultSections(templateName, categoryParam, sampleParam, sampleOptionsRef.current)
   );
-  const sectionPlanRequirement = getSectionPlanRequirement(activeSections);
+  // Section types an older website keeps at their earlier level (server: showrooms.kept_sections).
+  const [keptSections, setKeptSections] = useState<string[]>([]);
+  const sectionPlanRequirement = getSectionPlanRequirement(activeSections, keptSections);
   const [formData, setFormData] = useState<Record<string, any>>(
     getDefaultFormData(templateName, categoryParam, sampleParam, sampleOptionsRef.current)
   );
@@ -428,6 +431,7 @@ function ShowroomCreate({
         const data = await res.json();
         if (cancelled) return;
         if (typeof data.business_id === 'string') setSelectedBusinessId(data.business_id);
+        setKeptSections(keptSectionsOf(data));
         setEditingStatus(typeof data.status === 'string' ? data.status : null);
         setEditSnapshot({ updatedAt: typeof data.updated_at === 'string' ? data.updated_at : null, ...readStoredSite(data) });
         // Load spotlight config from existing showroom
@@ -1165,7 +1169,7 @@ function ShowroomCreate({
       router.push(`/showrooms/${showroom.id}`);
     } catch (error) {
       // The API client rejects with the response body itself (see api/client.ts).
-      type PublishError = { error?: string; message?: string; businessId?: string; draftId?: string; requiredTier?: 'normal' | 'premium' | 'pro'; topics?: ChecklistTopic[]; photos?: string[] };
+      type PublishError = { error?: string; message?: string; businessId?: string; draftId?: string; requiredTier?: 'premium' | 'pro' | 'enterprise'; reason?: string; topics?: ChecklistTopic[]; photos?: string[] };
       const apiError = error as PublishError & { response?: { data?: PublishError } };
       const details: PublishError | undefined = apiError.response?.data ?? apiError;
       if (details?.error === 'sample_photos') {
@@ -1189,6 +1193,7 @@ function ShowroomCreate({
         const query = new URLSearchParams({ businessId: details.businessId });
         if (details.draftId) query.set('draftId', details.draftId);
         if (details.requiredTier) query.set('requiredTier', details.requiredTier);
+        if (details.reason) query.set('reason', details.reason);
         router.push(`/business/subscription?${query.toString()}`);
         setSaving(false);
         return;
@@ -1203,6 +1208,8 @@ function ShowroomCreate({
         setSaving(false);
         return;
       }
+      // The server kept the page as a draft (for example: another website of this business is live).
+      if (details?.error === 'website_limit' && !editId && details.draftId) { localStorage.setItem(serverDraftKey, details.draftId); setServerDraftId(details.draftId); }
       const message = details?.message ?? apiError.message ?? tx('studio.pleaseTryAgain', 'Please try again.');
       toast.error(tx('studio.publishFailed', 'Could not publish your showroom. {{message}}', { message }));
     }
@@ -1602,6 +1609,7 @@ function ShowroomCreate({
           phone={isPhone}
           previewMode={previewMode}
           businessId={selectedBusinessId || null}
+          keptSections={keptSections}
           demo={Boolean(user?.is_demo)}
           publishWord={editingStatus === 'published' ? t('studio.update') : t('studio.publish')}
           toCopy={readHistoryVersion}
@@ -1869,6 +1877,7 @@ function ShowroomCreate({
           {/* Settings: the panel keeps its title and Save bar in view; only its body scrolls */}
           <div className="flex min-h-0 flex-1 flex-col md:h-full">
             <FeedSpotlightPanel
+              businessId={selectedBusinessId || null}
               showroomId={serverDraftId || editId}
               activeSections={activeSections}
               sections={serializeShowroomSections(activeSections, formData) as Array<Record<string, unknown>>}

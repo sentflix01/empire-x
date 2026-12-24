@@ -32,7 +32,14 @@ describe('websiteStatus', () => {
     expect(websiteStatus([{ ...draft, status: 'published' }], BIZ, { tier: 'normal', current_period_end: '2026-10-01T00:00:00Z' }, now)).toMatchObject({ kind: 'hidden', endedOn: '2026-10-01T00:00:00Z' });
   });
   it('is a draft with the plan its sections need', () => {
-    expect(websiteStatus([draft], BIZ, null, now)).toMatchObject({ kind: 'draft', paid: false, requiredTier: 'normal', requiredPrice: 100 });
+    expect(websiteStatus([draft], BIZ, null, now)).toMatchObject({ kind: 'draft', paid: false, requiredTier: 'freemium', requiredPrice: 0 });
+  });
+  it('is live on Free with one small website, and a lapsed paid plan is not', () => {
+    const site = { ...draft, status: 'published' };
+    const free_site_since = '2026-12-22T00:00:00Z';
+    expect(websiteStatus([site], BIZ, { tier: 'freemium', free_site_since }, now)).toEqual({ kind: 'live' });
+    expect(websiteStatus([site], BIZ, { tier: 'freemium' }, now)).toMatchObject({ kind: 'hidden' });
+    expect(websiteStatus([site], BIZ, { tier: 'premium', free_site_since, current_period_end: '2026-10-01T00:00:00Z' }, now)).toMatchObject({ kind: 'hidden' });
   });
   it('ignores other businesses and expired drafts', () => {
     expect(websiteStatus([{ ...draft, business_id: 'other' }, { ...draft, id: 'old', expires_at: '2026-10-01T00:00:00Z' }], BIZ, null, now)).toEqual({ kind: 'no_site' });
@@ -42,16 +49,24 @@ describe('websiteStatus', () => {
 describe('WebsiteStatusBanner', () => {
   beforeEach(() => { api.showrooms.mockReset(); api.get.mockReset(); });
 
-  it('sends an unpaid draft to the plan page, which publishes it after payment', async () => {
+  it('sends a small draft to Studio to publish on Free, not to the plan page', async () => {
     api.showrooms.mockResolvedValue([draft]);
     api.get.mockResolvedValue({ data: { tier: 'freemium', status: 'unsubscribed', current_period_end: null } });
     render(<WebsiteStatusBanner businessId={BIZ} ownerId="owner-1" />);
+    expect(await screen.findByText(/small enough for Free/)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Publish' }).getAttribute('href')).toBe('/showroom/create?edit=site-1');
+  });
+
+  it('sends an unpaid draft to the plan page, which publishes it after payment', async () => {
+    api.showrooms.mockResolvedValue([{ ...draft, sections: [{ type: 'hero' }, { type: 'portfolio' }] }]);
+    api.get.mockResolvedValue({ data: { tier: 'freemium', status: 'unsubscribed', current_period_end: null } });
+    render(<WebsiteStatusBanner businessId={BIZ} ownerId="owner-1" />);
     expect(await screen.findByText(/is a draft: customers can't see it yet/)).toBeTruthy();
-    expect(screen.getByText(/needs the Normal plan \(100 ETB\/month\)/)).toBeTruthy();
+    expect(screen.getByText(/needs the Premium plan \(700 ETB\/month\)/)).toBeTruthy();
     const href = screen.getByRole('link', { name: 'Publish' }).getAttribute('href')!;
     expect(href).toContain('/business/subscription?');
     expect(href).toContain('draftId=site-1');
-    expect(href).toContain('requiredTier=normal');
+    expect(href).toContain('requiredTier=premium');
   });
 
   it('sends a draft with an active plan straight to Studio to publish', async () => {

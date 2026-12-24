@@ -15,7 +15,7 @@ Storage and Stripe can fail or be slow. A failure must not lose a file or leave 
 - `runAccountErasure()`: the `account-erasure` job, every 15 minutes. Does what is left, erases shop content whose case
   ended, and returns counts, with `waiting` and `stuck` (5 or more tries) files.
 
-Only accounts with an `account_erasures` row are touched, so accounts deleted before `migrate132.js` are not.
+Only accounts with an `account_erasures` row are touched, so accounts deleted before `migrate134.js` are not.
 
 ## 4. What does it touch?
 

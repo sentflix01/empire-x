@@ -1,39 +1,29 @@
 /**
- * migrate132.js — account deletion that finishes what it started
- * (DECISIONS 2026-12-23, "Account deletion erases the shop too", part 3).
+ * migrate132.js — The Free level may publish one small website (owner
+ * decision 22 Dec 2026, "Free can publish small").
  *
- * account_erasures: one row per account deleted since this migration. Accounts
- *   deleted earlier have none, so the job never touches them (their clean-up
- *   needs its own approval). shop_state:
- *     'kept'    the switch account_deletion_erase_shop was off: hidden, not erased
- *     'pending' erased, except reported or removed items whose case is open
- *     'done'    erased
- * account_erasure_files: files still to delete from storage. Written in the
- *   same transaction as the deletion, so a crash or a storage error cannot
- *   lose one; lib/accountErasure.ts removes each row once its file is settled.
+ * business_subscriptions.free_site_since is set when a business publishes on
+ * Free, or when its paid plan ends and its website fits Free. It only counts
+ * while tier = 'freemium' (lib/liveBusinessSql.ts), so paying for a plan needs
+ * no clean-up and a lapsed Premium site never stays online through it.
  *
- * New tables only; the code that is live before this change ignores them.
- * Idempotent. Rollback: DROP TABLE account_erasure_files, account_erasures;
- * (files still listed there would then stay in storage).
+ * paid_tier_before_free remembers the plan of a business moved to Free while
+ * Stripe could still collect its card payment, so a late payment gives the
+ * plan back (routes/subscriptions.ts, invoice.paid).
+ *
+ * Numbered 131 because 117-128 belong to another open branch.
+ *
+ * Also corrects billing_provider for businesses that paid in ETB and later
+ * moved to a card: the card webhook did not record the change, and only Chapa
+ * writes 'ETB' next to 'chapa', so a card plan in USD marked 'chapa' is wrong.
+ *
+ * Adds nullable columns without defaults: no table rewrite. No business is
+ * published by this migration. Idempotent. Rollback (hides every Free site):
+ *   ALTER TABLE business_subscriptions DROP COLUMN free_site_since, DROP COLUMN paid_tier_before_free;
  */
 module.exports = async function migrate132(pool) {
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS account_erasures (
-      user_id    UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-      shop_state TEXT NOT NULL CHECK (shop_state IN ('kept','pending','done')),
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    );
-    CREATE INDEX IF NOT EXISTS idx_account_erasures_pending ON account_erasures (updated_at) WHERE shop_state = 'pending';
-    CREATE TABLE IF NOT EXISTS account_erasure_files (
-      user_id         UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      ref             TEXT NOT NULL,
-      attempts        INTEGER NOT NULL DEFAULT 0,
-      next_attempt_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-      created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-      PRIMARY KEY (user_id, ref)
-    );
-    CREATE INDEX IF NOT EXISTS idx_account_erasure_files_due ON account_erasure_files (next_attempt_at);
-  `);
-  console.log('✅ migrate132: account erasure records and file queue');
+  await pool.query('ALTER TABLE business_subscriptions ADD COLUMN IF NOT EXISTS free_site_since TIMESTAMPTZ, ADD COLUMN IF NOT EXISTS paid_tier_before_free TEXT');
+  await pool.query(`UPDATE business_subscriptions SET billing_provider = 'stripe'
+    WHERE billing_provider = 'chapa' AND currency = 'USD' AND stripe_subscription_id IS NOT NULL`);
+  console.log('✅ migrate132: the Free level can publish one small website');
 };

@@ -111,7 +111,7 @@ describe('layoutForWidth', () => {
 });
 
 describe('SectionsPanel', () => {
-  const plan = { label: 'Normal', price: 100, tier: 'normal' };
+  const plan = { label: 'Premium', price: 500, tier: 'premium' };
 
   it('lists the page top to bottom with move and remove, and adds from the catalogue', () => {
     const onToggle = vi.fn();

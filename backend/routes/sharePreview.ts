@@ -7,9 +7,10 @@
  * anonymous visitor (no owner bypass) and never increments view counters.
  */
 import { Router } from 'express';
+import { liveSubscriptionSql } from '../lib/liveBusinessSql';
 import type { Request, Response } from 'express';
 import pool from '../db/pool';
-import { getBusinessSubscriptionAccess } from '../lib/businessSubscriptionPolicy';
+import { getBusinessSubscriptionAccess, withoutSectionsAbovePlan } from '../lib/businessSubscriptionPolicy';
 import { uuidParams } from '../lib/uuidParams';
 import { redactContactFields } from '../lib/contactPrivacy';
 import { isAddressPublic } from '../lib/locationPrivacy';
@@ -125,7 +126,7 @@ router.get('/showroom/:slug', async (req: Request, res: Response) => {
   try {
     const realFilter = req.realOnly ? `AND owner_id ${REAL_OWNER}` : '';
     const { rows } = await pool.query(
-      `SELECT s.title, s.description, s.cover_image, s.logo_url, s.business_id, s.category, s.sections,
+      `SELECT s.title, s.description, s.cover_image, s.logo_url, s.business_id, s.category, s.sections, s.kept_sections,
               b.business_name, b.average_rating, b.review_count, b.business_type, b.business_main_category,
               b.business_address, b.business_contact_phone, b.public_contact_fields, b.latitude, b.longitude
          FROM showrooms s LEFT JOIN businesses b ON b.id = s.business_id
@@ -133,7 +134,8 @@ router.get('/showroom/:slug', async (req: Request, res: Response) => {
       [req.params.slug],
     );
     if (!rows.length || !(await isPubliclyVisible(rows[0].business_id))) { res.status(404).json({ error: 'Not found' }); return; }
-    const courses = await publicCourses(rows[0].business_id, rows[0].sections);
+    const [{ sections }] = await withoutSectionsAbovePlan([{ business_id: rows[0].business_id, sections: rows[0].sections as unknown, kept_sections: rows[0].kept_sections as unknown }]);
+    const courses = await publicCourses(rows[0].business_id, sections);
     res.set('Cache-Control', 'public, max-age=300');
     res.json({
       title: clip(rows[0].title, 90),
@@ -142,7 +144,7 @@ router.get('/showroom/:slug', async (req: Request, res: Response) => {
       // For search-engine structured data (LocalBusiness); public fields only.
       category: clip(rows[0].category, 60) || null,
       business_name: clip(rows[0].business_name, 90) || null,
-      ...placeFields(rows[0], sectionFacts(rows[0].sections)),
+      ...placeFields(rows[0], sectionFacts(sections)),
       rating: Number(rows[0].review_count) > 0
         ? { average: Number(rows[0].average_rating), count: Number(rows[0].review_count) } : null,
       ...(courses.length ? { courses } : {}),
@@ -229,8 +231,7 @@ router.get('/sitemap/businesses', async (req: Request, res: Response) => {
          FROM businesses b
         WHERE b.visibility <> 'private' AND ${ownerActiveSql('b.owner_id')} ${realFilter}
           AND EXISTS (SELECT 1 FROM business_subscriptions s
-                       WHERE s.business_id = b.id AND s.tier <> 'freemium'
-                         AND s.current_period_end > NOW() - INTERVAL '24 hours')
+                       WHERE s.business_id = b.id AND ${liveSubscriptionSql('s')})
         GROUP BY b.owner_id ORDER BY MAX(b.updated_at) DESC LIMIT 5000`,
     );
     res.set('Cache-Control', 'public, max-age=3600');

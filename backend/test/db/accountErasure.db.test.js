@@ -232,6 +232,19 @@ test('the Stripe plan is cancelled at once, and again by the job when Stripe was
   expect(await status[3]()).toBe('active');
 });
 
+test.each([
+  ['the seller now pays in birr', "billing_provider = 'chapa', status = 'active'"],
+  ['the business moved to Free while a card payment was open', "tier = 'freemium', status = 'active', free_site_since = NOW(), current_period_end = NULL, paid_tier_before_free = 'premium'"],
+])('an old card plan is cancelled too when %s, and the shop is hidden', async (_name, state) => {
+  const user = await newUser(); const id = `sub_test_${tag()}`;
+  const { businessId } = await createPublicBusiness(user.id);
+  await pool.query(`UPDATE business_subscriptions SET stripe_subscription_id = $2, ${state} WHERE business_id = $1`, [businessId, id]);
+  await deleteAccount(user);
+  expect(mockCancel.mock.calls.map((x) => x[0])).toEqual([id]);
+  const { getBusinessSubscriptionAccess } = require('../../lib/businessSubscriptionPolicy');
+  expect((await getBusinessSubscriptionAccess(businessId)).hiddenFromPublic).toBe(true);
+});
+
 test('switched off: the shop is hidden but not erased, and the job leaves it alone', async () => {
   process.env.FF_ACCOUNT_DELETION_ERASE_SHOP = 'false';
   const seller = await newUser();
