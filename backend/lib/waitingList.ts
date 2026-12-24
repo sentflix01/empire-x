@@ -53,7 +53,7 @@ export function checkJoin(body: Record<string, unknown>, choices: string[], user
   const email = clean(body.email, 255).toLowerCase();
   const phone = clean(body.phone, 21);
   if (email && (email.length > 254 || !EMAIL.test(email))) return { error: 'invalid_email', message: 'Enter a valid email address.' };
-  if (phone && !PHONE.test(phone)) return { error: 'invalid_phone', message: 'Enter a valid phone number.' };
+  if (phone && (phone.length > 20 || !PHONE.test(phone))) return { error: 'invalid_phone', message: 'Enter a valid phone number.' };
   if (!userId && !email && !phone) return { error: 'contact_required', message: 'Write your phone number or email.' };
   // 0911…, 251911… and +251 911… are the same phone.
   const digits = phone.replace(/\D/g, '').replace(/^(00)?251/, '').replace(/^0/, '');
@@ -79,9 +79,13 @@ export async function join(showroomId: string, userId: string | null, input: Joi
   return !id && waiting >= MAX_WAITING ? 'full' : id;
 }
 
-/** Removes one entry; its random id is the key. */
+/**
+ * Removes one entry that still waits; its random id is the key. Someone who was
+ * already told stays until the cleanup job, because those rows count toward the
+ * daily email limit: deleting them would let the limit be reset (QA 24 Dec 2026).
+ */
 export async function leave(showroomId: string, entryId: string): Promise<boolean> {
-  const { rowCount } = await pool.query('DELETE FROM waiting_list_entries WHERE id = $1 AND showroom_id = $2', [entryId, showroomId]);
+  const { rowCount } = await pool.query('DELETE FROM waiting_list_entries WHERE id = $1 AND showroom_id = $2 AND told_at IS NULL', [entryId, showroomId]);
   return Boolean(rowCount);
 }
 

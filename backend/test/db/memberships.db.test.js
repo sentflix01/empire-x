@@ -89,6 +89,14 @@ it('a running membership is not an order the owner still has to complete', async
   expect(rows).toEqual([]);
 });
 
+it('the seller cannot move a membership to processing, shipped or delivered, which would block the member from deleting the account (QA 24 Dec 2026)', async () => {
+  const id = await member();
+  for (const status of ['processing', 'shipped', 'delivered']) {
+    expect((await request(app).put(`/api/orders/${id}`).set(as(owner)).send({ status })).status).toBe(403);
+  }
+  expect((await pool.query('SELECT status FROM orders WHERE id=$1', [id])).rows[0].status).toBe('paid');
+});
+
 it('paying early adds the next period after the current one', async () => {
   const [a, b] = [await row(await member()), await row(await member())];
   expect(b.starts_at).toEqual(a.ends_at);

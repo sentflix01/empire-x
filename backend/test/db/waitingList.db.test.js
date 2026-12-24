@@ -38,6 +38,8 @@ describe('joining', () => {
     expect((await joinAs({})).body.error).toBe('contact_required');
     expect((await joinAs({ email: 'no' })).body.error).toBe('invalid_email');
     expect((await joinAs({ phone: 'call me' })).body.error).toBe('invalid_phone');
+    // 21 characters fit the pattern but not the column: a clear answer, not a server error (QA 24 Dec 2026).
+    expect((await joinAs({ phone: '+12345678901234567890' })).body.error).toBe('invalid_phone');
     expect(await rows()).toHaveLength(0);
   });
 
@@ -114,6 +116,31 @@ describe('the owner', () => {
        SELECT $1, 'Bag', 'P', 'p' || n || '@example.test', 'e:p' || n FROM generate_series(1, $2::int) n`, [site.siteId, EMAILS_PER_DAY]);
     expect((await request(app).post(`${url}/tell`).set(as(owner)).send({ choice: 'Bag' })).body).toEqual({ told: EMAILS_PER_DAY, left: 1 });
     expect((await request(app).post(`${url}/tell`).set(as(owner)).send({ choice: 'Bag' })).body).toEqual({ told: 0, left: 1 });
+  });
+
+  it('cannot reset the daily email limit by removing people already told (QA 24 Dec 2026)', async () => {
+    await pool.query(
+      `INSERT INTO waiting_list_entries (showroom_id, choice, name, email, contact_key)
+       SELECT $1, 'Bag', 'P', 'p' || n || '@example.test', 'e:p' || n FROM generate_series(1, $2::int) n`, [site.siteId, EMAILS_PER_DAY]);
+    expect((await request(app).post(`${url}/tell`).set(as(owner)).send({ choice: 'Bag' })).body.told).toBe(EMAILS_PER_DAY);
+    for (const e of await rows()) expect((await request(app).delete(`${url}/${e.id}`)).status).toBe(204);
+    expect(await rows()).toHaveLength(EMAILS_PER_DAY); // told rows stay until the cleanup job
+    await joinAs({ email: 'new@example.test' });
+    expect((await request(app).post(`${url}/tell`).set(as(owner)).send({ choice: 'Bag' })).body).toEqual({ told: 0, left: 1 });
+  });
+
+  it('sends nothing once the paid plan is over, though the list stays (QA 24 Dec 2026)', async () => {
+    await joinAs({ email: 'late@example.test' });
+    const biz = (await pool.query('SELECT business_id FROM showrooms WHERE id=$1', [site.siteId])).rows[0].business_id;
+    const { rows: [before] } = await pool.query('SELECT current_period_end FROM business_subscriptions WHERE business_id=$1', [biz]);
+    await pool.query(`UPDATE business_subscriptions SET current_period_end = NOW() - INTERVAL '1 hour' WHERE business_id=$1`, [biz]);
+    try {
+      expect((await request(app).post(`${url}/tell`).set(as(owner)).send({ choice: 'Bag' })).status).toBe(403);
+      expect(sendCustomEmail).not.toHaveBeenCalled();
+      expect((await request(app).get(url).set(as(owner))).body.waiting).toBe(1);
+    } finally {
+      await pool.query('UPDATE business_subscriptions SET current_period_end=$2 WHERE business_id=$1', [biz, before.current_period_end]);
+    }
   });
 });
 

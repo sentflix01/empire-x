@@ -99,7 +99,8 @@ router.post('/:id/waiting-list/tell', tellLimiter, requireAuth, async (req: Requ
     const site = await ownSite(req, res);
     if (!site) return;
     // After the plan ends the owner still sees the list and can contact people; sending is part of Pro.
-    if (site.status !== 'published' || !(await liveSection(site)) || !(await isEnabled('waiting_list', req.user!.id))) {
+    const access = site.business_id ? await getBusinessSubscriptionAccess(String(site.business_id)) : null;
+    if (site.status !== 'published' || !access?.paid || !(await liveSection(site)) || !(await isEnabled('waiting_list', req.user!.id))) {
       res.status(403).json({ error: 'section_not_live', message: 'Publish your website with the Waiting list section to send messages.' }); return;
     }
     const choice = (req.body as Record<string, unknown> | undefined)?.choice;
