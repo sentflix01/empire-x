@@ -36,3 +36,13 @@ Money core: COD order creation (field allowlisted), order status transitions rol
 **Machine catalog:** `backend/api-catalog.json` (regenerate: `npm run docs:api`).
 
 **Contract:** follows the standard handler pipeline — see `../index.md`.
+
+## Rules added by QA pass 2 (24 Dec 2026)
+
+- No order the API returns includes `idempotency_key` (it replays a guest's order and returns its private link).
+- A buyer can dispute only an order whose payment was confirmed; a booking confirmed without payment is cancelled
+  instead (403).
+- A status change applies only while the order still has the status it was decided on; otherwise 409 "Order
+  changed; refresh and try again" (`updateRecord(..., { whereStatus })`).
+
+See `note/2026-12-24-qa-pass/README.md`, pass 2.

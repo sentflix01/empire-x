@@ -1,5 +1,13 @@
 # Project Brain Changelog
 
+## 2026-12-24 — QA pass 2: payments, bookings and moderation
+
+- Three reviews of the older flows that handle money and safety (`note/2026-12-24-qa-pass/README.md`, pass 2):
+  13 bugs fixed with 16 tests that fail on the old code. Among them: held evidence could be deleted, an admin could
+  dismiss a report on their own post, a hidden review could be replaced, lapsed booking holds could be confirmed, a
+  paid gift card could stay without a code, sellers saw the guest's replay key, and the receipt form was unbounded.
+- Six items need the owner (D-1 to D-6), led by free capacity holds by guests and coupon reservation.
+
 ## 2026-12-24 — QA pass: waiting list limits and memberships
 
 - QA pass on the local stack (`note/2026-12-24-qa-pass/README.md`): four bugs fixed with tests (the daily email limit

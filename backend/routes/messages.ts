@@ -28,7 +28,7 @@ import { getRedis } from '../lib/redis';
 import * as apiError from '../lib/apiError';
 import type { Redis as RedisClient } from 'ioredis';
 import { classify, decide } from '../lib/clef';
-import { flagContent } from '../lib/moderation';
+import { HELD_FOR_REVIEW, deletionHitsHold, flagContent } from '../lib/moderation';
 import { isEmoji } from '../lib/emoji';
 import {
   acceptChatPhoto, CHAT_PHOTO_LINK_SECONDS, chatPhotoPrefix, isOwnChatPhotoRef, MODERATOR_PHOTO_LINK_SECONDS,
@@ -872,6 +872,7 @@ router.delete('/conversations/:id', requireAuth, async (req: Request, res: Respo
     const found = await loadForMember(req, res, req.params.id); if (!found) return;
     if (found.conv.type === 'dm' && !isAdmin(req)) { apiError.validationError(res, 'One-to-one chats can’t be deleted for both people'); return; }
     if (found.role !== 'admin' && !isAdmin(req)) { apiError.forbidden(res, 'Only group admins can delete the group'); return; }
+    if (await deletionHitsHold(pool, 'conversation', found.conv.id)) { res.status(423).json(HELD_FOR_REVIEW); return; }
     await pool.query('DELETE FROM conversations WHERE id=$1', [found.conv.id]);
     emitMembersChanged(found.conv.id, found.ids);
     for (const id of found.ids) removeUserFromConversationRoom(id, found.conv.id);

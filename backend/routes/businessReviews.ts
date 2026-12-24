@@ -14,6 +14,7 @@ import { Router } from 'express';
 import type { Request, Response } from 'express';
 import rateLimit from 'express-rate-limit';
 import pool from '../db/pool';
+import { HELD_FOR_REVIEW, deletionHitsHold } from '../lib/moderation';
 import logger from '../lib/logger';
 import { optionalAuth, requireAuth, requireAdmin } from '../middleware/auth';
 import { getBusinessSubscriptionAccess } from '../lib/businessSubscriptionPolicy';
@@ -133,9 +134,16 @@ router.post('/', requireAuth, writeLimiter, async (req: Request, res: Response) 
         `INSERT INTO business_reviews (business_id, reviewer_id, order_id, rating, comment)
          VALUES ($1, $2, $3, $4, $5)
          ON CONFLICT (business_id, reviewer_id) DO UPDATE SET rating = EXCLUDED.rating, comment = EXCLUDED.comment, order_id = EXCLUDED.order_id, updated_at = NOW()
+         WHERE business_reviews.status = 'visible'
          RETURNING id, business_id, reviewer_id, rating, comment, status, created_at, updated_at, (xmax = 0) AS created`,
         [businessId, req.user!.id, orderId, rating, comment],
       );
+      // A review a moderator hid is not rewritten: its words are what was reported (QA 24 Dec 2026).
+      if (!review) {
+        await client.query('ROLLBACK');
+        res.status(409).json({ error: 'This review was hidden by a moderator and cannot be changed. You can appeal the decision.', code: 'REVIEW_HIDDEN' });
+        return;
+      }
       const summary = await recalculate(client, businessId);
       await client.query('COMMIT');
       const { created, ...rest } = review;
@@ -155,9 +163,12 @@ router.post('/', requireAuth, writeLimiter, async (req: Request, res: Response) 
 router.delete('/:reviewId', requireAuth, async (req: Request, res: Response) => {
   const { businessId, reviewId } = req.params;
   try {
-    const { rows: [review] } = await pool.query('SELECT reviewer_id FROM business_reviews WHERE id = $1 AND business_id = $2', [reviewId, businessId]);
+    const { rows: [review] } = await pool.query('SELECT reviewer_id, status FROM business_reviews WHERE id = $1 AND business_id = $2', [reviewId, businessId]);
     if (!review) { res.status(404).json({ error: 'Review not found' }); return; }
     if (review.reviewer_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
+    // A hidden review stays: deleting it and writing a new one would undo the moderator's decision (QA 24 Dec 2026).
+    if (req.user!.role !== 'admin' && review.status !== 'visible') { res.status(409).json({ error: 'This review was hidden by a moderator and cannot be deleted or replaced. You can appeal the decision.', code: 'REVIEW_HIDDEN' }); return; }
+    if (await deletionHitsHold(pool, 'business_review', reviewId)) { res.status(423).json(HELD_FOR_REVIEW); return; }
     await pool.query('DELETE FROM business_reviews WHERE id = $1', [reviewId]);
     res.json({ deleted: true, ...(await recalculate(pool, businessId)) });
   } catch {

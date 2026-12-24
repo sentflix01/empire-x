@@ -214,7 +214,10 @@ router.delete('/users/:id', async (req: Request, res: Response) => {
 });
 
 router.post('/users/:id/ban', async (req: Request, res: Response) => {
-  if (req.params.id === req.user!.id) { res.status(400).json({ error: 'Cannot ban your own account' }); return; }
+  if (req.params.id.toLowerCase() === req.user!.id.toLowerCase()) { res.status(400).json({ error: 'Cannot ban your own account' }); return; }
+  // As in moderation: an admin is demoted first, so no admin can ban the others and become the only reviewer (QA 24 Dec 2026).
+  const { rows: [target] } = await pool.query('SELECT role FROM users WHERE id = $1', [req.params.id]).catch(() => ({ rows: [] as Array<{ role: string }> }));
+  if (target?.role === 'admin') { res.status(400).json({ error: 'Remove the admin role before banning this account.', code: 'TARGET_IS_ADMIN' }); return; }
   const reason = cleanReason((req.body as Record<string, unknown> | undefined)?.reason);
   try {
     if (!(await banAccountRow(pool, req.params.id, reason))) { res.status(404).json({ error: 'User not found' }); return; }
