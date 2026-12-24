@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import Image from 'next/image';
+import SafeImage from '@/components/ui/SafeImage';
 import ReviewsSection from "@/components/product/ReviewsSection";
 import client from "@/lib/api/client";
 import { useAuth } from "@/lib/AuthContext";
@@ -16,6 +16,11 @@ import ReportButton from "@/components/feed/ReportButton";
 import PurchaseModal from "@/components/checkout/PurchaseModal";
 import { toast } from "sonner";
 import { Trans, useTranslation } from "react-i18next";
+import LoadingState from '@/components/ui/LoadingState';
+import '@/lib/english/checkout';
+import '@/lib/english/marketplace';
+import '@/lib/english/orders';
+import '@/lib/english/product';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import SignInRequired, { isSignInRequired } from '@/components/auth/SignInRequired';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
@@ -151,7 +156,7 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
     } catch { toast.error(t('product.alertRemoveFailed')); }
   };
 
-  if (loading) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-3 border-primary/30 border-t-primary rounded-full animate-spin" /></div>;
+  if (loading) return <LoadingState />;
   if (!product && signInRequired) return <SignInRequired />;
   if (!product) return <div className="text-center py-20"><p>{t('product.notFound')}</p></div>;
 
@@ -182,7 +187,7 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
         {/* Image Gallery */}
         <div className="aspect-square bg-secondary/30 relative overflow-hidden">
           {images.length > 0 ? (
-            <Image src={images[selectedImage]} alt={product.title} fill className="object-cover" unoptimized />
+            <SafeImage src={images[selectedImage]} alt={product.title} className="object-cover" sizes="(min-width: 704px) 672px, 100vw" priority={selectedImage === 0} />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-muted-foreground/30 text-6xl">🛍️</div>
           )}
@@ -198,7 +203,7 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
           <div className="flex gap-2 p-3 overflow-x-auto">
             {images.map((img, i) => (
               <button key={i} onClick={() => setSelectedImage(i)} className={`w-16 h-16 rounded-lg overflow-hidden border-2 shrink-0 transition-all relative ${i === selectedImage ? "border-primary" : "border-transparent opacity-60 hover:opacity-100"}`}>
-                <Image src={img} alt={t('product.thumbnail', { title: product.title })} fill className="object-cover" unoptimized />
+                <SafeImage src={img} alt={t('product.thumbnail', { title: product.title })} className="object-cover" sizes="64px" />
               </button>
             ))}
           </div>
@@ -316,10 +321,12 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
                     type="number"
                     value={alertInput}
                     onChange={e => setAlertInput(e.target.value)}
+                    aria-label={t('product.targetPrice', { currency: product.currency || "ETB" })}
                     placeholder={t('product.targetPrice', { currency: product.currency || "ETB" })}
                     className="flex-1 bg-transparent text-xs outline-none placeholder:text-muted-foreground"
                     onKeyDown={e => { if (e.key === "Enter") handleSetAlert(); }}
-                    autoFocus
+                      // eslint-disable-next-line jsx-a11y/no-autofocus -- focus moves into the field the user just opened (audit NB-070)
+                      autoFocus
                   />
                   <button onClick={handleSetAlert} disabled={alertSaving}
                     className="text-xs font-semibold text-primary hover:text-primary disabled:opacity-50 transition-colors">

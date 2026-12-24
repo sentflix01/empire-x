@@ -14,6 +14,7 @@
  */
 import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/showroomWizard';
 import { LayoutGrid, Minus, Plus } from 'lucide-react';
 
 export type GridBand = 'phone' | 'tablet' | 'laptop' | 'wide';
@@ -88,7 +89,7 @@ export function GridSizeControl({ columns, min, max, onChange }: { columns: numb
   const { t } = useTranslation();
   const btn = 'flex h-7 w-7 items-center justify-center rounded-full text-foreground transition-colors hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-40';
   return (
-    <div role="group" aria-label={t('showroomWizard.gridSize', 'Templates per row')} className="flex items-center gap-1 rounded-full border border-border/60 bg-white px-1 py-0.5 dark:bg-card">
+    <div role="group" aria-label={t('showroomWizard.gridSize', 'Templates per row')} className="flex items-center gap-1 rounded-full border border-border/60 bg-card px-1 py-0.5">
       <LayoutGrid className="ml-1 h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
       <button type="button" className={btn} disabled={columns <= min} onClick={() => onChange(columns - 1)}
         aria-label={t('showroomWizard.fewerPerRow', 'Show fewer, bigger templates per row')}>

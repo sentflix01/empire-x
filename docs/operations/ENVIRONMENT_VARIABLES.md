@@ -1,6 +1,6 @@
 # Nodbusiness — Environment Variables Reference
 
-> **Last updated:** 2026-12-23 (`BACKUP_FORCE_IPV4` removed); 2026-12-22 (`ALLOW_OLDER_DEPLOY`); 2026-12-18 (`API_PROXY_SECRET` required in production; not yet set in Vercel); 2026-12-11
+> **Last updated:** 2026-12-23 (`BACKUP_FORCE_IPV4` removed); 2026-12-22 (`ALLOW_OLDER_DEPLOY`); 2026-12-22 (`BACKUP_R2_READ_*`); 2026-12-22 (`IMAGE_CHECK`); 2026-12-21 (`NEXT_PUBLIC_WEB_VITALS_SAMPLE_RATE`, `IN_PROCESS_JOBS`, `ALLOW_MIGRATE_WITHOUT_BACKUP`); 2026-12-18 (`API_PROXY_SECRET` required in production; not yet set in Vercel); 2026-12-11
 > **The single reference** for every environment variable the backend, the
 > frontend and the scripts read, and every GitHub Actions secret the
 > workflows use (audit NB-159). Other pages link here instead of copying it.
@@ -74,13 +74,15 @@ Which URL goes where (audit NB-016). The runtime and the migration runner need
 | `JWT_SECRET` | 128 hex chars | ✅ Yes | `node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"`. App exits without it. Rotating it signs everyone out. Purpose-bound keys derived from it also sign local-storage private-file links and derive direct-order links made with an `Idempotency-Key` (decision 2026-12-09, decision 9): after a rotation, a replay of such an order within its 24 hours answers without the link, but links already sent keep working (only their hash is stored). |
 | `AGE_REFUSAL_HOLD_SECONDS` | `0` (off) | No | Optional. Seconds a refused (under-18) date of birth keeps the same answer for that hashed email or Google account, so an instant retry with another date does not work. Off by default so a mistyped year can be corrected at once (owner, 9 Dec 2026). `86400` = 24 hours; capped at 30 days. Needs Redis or the `auth_security_state` store the auth limits use. |
 | `OTP_SALT` | 64 hex chars | **Yes in production** (32+ chars) | Server refuses to start without it (audit F-017). `render.yaml` generates it. |
-| `JWT_REFRESH_EXPIRES_IN` | `7d` | No | Refresh token lifetime. Access tokens are always 15 min. |
+| `JWT_REFRESH_EXPIRES_IN` | `7d` | No | Refresh token lifetime (`30d`, `12h`, `45m`, `60s` or seconds). A refresh token never outlives 30 days after sign-in, however often it is refreshed (audit NB-079). Access tokens are always 15 min. |
 | `GOOGLE_CLIENT_ID` | `<number>-….apps.googleusercontent.com` | ✅ Yes (production) | Active Web OAuth client; must equal `NEXT_PUBLIC_GOOGLE_CLIENT_ID`. The backend never needs the client secret. |
-| `MFA_ENCRYPTION_KEY` | 32+ random chars | No | Encrypts TOTP secrets and hashes recovery codes; falls back to `JWT_SECRET`. Changing it makes existing authenticator setups unreadable. |
+| `GOOGLE_NONCE_REQUIRED` | `true` (unset) | No | Google sign-in must carry a one-time nonce from `POST /api/auth/google/nonce` (audit NB-330). Set `false` only for a short time while an older frontend that sends no nonce is still deployed; a sent nonce is always checked. |
+| `MFA_ENCRYPTION_KEY` | 32+ random chars | No | Encrypts TOTP secrets and hashes recovery codes; falls back to `JWT_SECRET`. Changing it, or changing `JWT_SECRET` while this is unset, makes existing authenticator setups **and recovery codes** unusable and locks those people out. Before rotating `JWT_SECRET`, set this to the old `JWT_SECRET` value ([INCIDENT_RESPONSE.md](INCIDENT_RESPONSE.md#sev-1-response-security-breach)). |
 | `ADMIN_MFA_REQUIRED` | `true` / `false` | No | Admins need two-factor sign-in for admin routes. Default on in production. |
 | `EXTERNAL_API_ENCRYPTION_KEY` | 64 hex chars | No | AES-256-GCM key for external API credentials at rest. |
-| `API_PROXY_SECRET` | 32+ chars | **Yes in production** (start-up warning if missing) | Shared with the frontend: lets the Next.js proxy pass the visitor's IP (`lib/trustedClientIp.ts`). Without it the header is ignored and every visitor counts as Vercel's outbound address, so all of them share one rate-limit bucket (500 API calls per 15 minutes for the whole site, 10 Demo starts). As of 18 Dec 2026 it is **not set in Vercel**: owner to set the same value in both. |
+| `API_PROXY_SECRET` | 32+ chars | **Yes in production** (start-up warning if missing; `render.yaml` lists it with `sync: false`; admins see `client_ip_forwarding` on `/health`, NB-039) | Shared with the frontend: lets the Next.js proxy pass the visitor's IP (`lib/trustedClientIp.ts`). Without it the header is ignored and every visitor counts as Vercel's outbound address, so all of them share one rate-limit bucket (500 API calls per 15 minutes for the whole site, 10 Demo starts). As of 18 Dec 2026 it is **not set in Vercel**: owner to set the same value in both. |
 | `JOBS_SECRET` | 32+ chars | Yes for scheduled jobs | Bearer secret for `POST /api/internal/jobs/:name`; same value as the GitHub secret. Unset disables the endpoint. |
+| `IN_PROCESS_JOBS` | `on` / `off` | No | Runs `alert-checks` and `auth-state-cleanup` every 15 minutes inside the backend (`lib/inProcessJobs.ts`, NB-069). On in production unless `off`; elsewhere only with `on`. |
 
 ### CORS / frontend origins
 
@@ -138,6 +140,7 @@ database backups; see [BACKUPS.md § Storage files](BACKUPS.md#storage-files).
 | `PRIVATE_SUPABASE_BUCKET` | `private-documents` | ✅ Yes, in every environment (identity verification and chat photos) | Private bucket (public access off, different from `SUPABASE_BUCKET`) for ID documents (5-minute signed links) and chat photos (links signed on read: 1 hour for members, 60 seconds in moderator/admin views). Without it, production refuses those uploads with 503 `PRIVATE_STORAGE_UNAVAILABLE` and logs which variable to set. After first setting it run `npm run migrate:verification-docs -- --apply` (audit F-013) and `npm run migrate:chat-photos` (dry run), then `-- --apply` once (NB-077). |
 | `RECEIPTS_SUPABASE_BUCKET` | `payment-receipts` | No | Private bucket for direct-payment receipts; also the fallback for `PRIVATE_SUPABASE_BUCKET`. Unset disables receipt uploads. |
 | `PRIVATE_UPLOAD_DIR` | `private-uploads` | No | Local development only: private files when no private bucket is set. |
+| `VERIFICATION_DOC_RETENTION_DAYS` | `30` | No | Days after approval or rejection before the daily `verification-cleanup` job deletes a request's selfie and ID document (audit NB-472, owner decision 2026-12-18). Whole days, at least 1; anything else means 30. Changing it changes what the Privacy Policy promises: update `docs/legal/PRIVACY_POLICY.md` §9 and the in-app notice too. |
 | `UPLOAD_DIR` | `uploads` | No | Local disk fallback. |
 | `MAX_FILE_SIZE_MB` | `10` | No | Default 10. |
 | `R2_ACCOUNT_ID` | Cloudflare account ID | No | R2 as the uploads store instead of Supabase (not used today). Also the fallback credentials for backups. |
@@ -176,6 +179,7 @@ database backups; see [BACKUPS.md § Storage files](BACKUPS.md#storage-files).
 | `ANTHROPIC_MODEL` | `claude-haiku-5-5` | No | |
 | `CLOUDFLARE_ACCOUNT_ID` | account ID | No | Workers AI for the optional Clef content classifier (fails open). |
 | `CLOUDFLARE_AI_TOKEN` | API token | No | |
+| `IMAGE_CHECK` | `on` | No | Off when unset. Also sends a small copy of uploaded photos to the same model; a high score makes a report for a person to review (NB-093). Turn on only after the owner decision and the Privacy Policy change. |
 
 ### Payments
 
@@ -205,7 +209,10 @@ database backups; see [BACKUPS.md § Storage files](BACKUPS.md#storage-files).
 | `VAPID_PUBLIC_KEY` | base64url | No | Web push. Generate once, keep forever. The frontend fetches it from the API. |
 | `VAPID_PRIVATE_KEY` | base64url | No | Secret. |
 | `VAPID_SUBJECT` | `mailto:support@nodbusiness.app` | No | Contact sent to push services (default shown). |
+| `PUSH_EXTRA_HOSTS` | (empty) | No | Extra push service hosts a browser subscription may use, comma-separated exact hosts. Chrome/Edge/Opera (`fcm.googleapis.com`), Firefox (`updates.push.services.mozilla.com`), Safari (`*.push.apple.com`) and Windows (`*.notify.windows.com`) are always allowed (audit NB-529). |
 | `TELEGRAM_BOT_TOKEN` | `123456789:ABC...` | No | Per-user Telegram notifications (`routes/telegram.ts`). Also a GitHub secret for alerts. |
+| `TELEGRAM_BOT_USERNAME` | `example_bot` | No | The bot's public username (without @), used for the one-time `t.me/<bot>?start=…` link (audit NB-530). Linking is off unless this, the token and the webhook secret are all set. |
+| `TELEGRAM_WEBHOOK_SECRET` | 16–256 characters `A-Za-z0-9_-` | No (secret) | Shared secret Telegram sends in `X-Telegram-Bot-Api-Secret-Token`; must equal the `secret_token` given to `setWebhook`. `POST /api/telegram/webhook` answers 401 without it. Generate with `openssl rand -hex 32`. |
 
 ### Observability
 
@@ -216,8 +223,8 @@ database backups; see [BACKUPS.md § Storage files](BACKUPS.md#storage-files).
 ### Feature flags
 
 Every flag in `DEFAULT_FLAGS` (`backend/lib/featureFlags.ts`) can be forced
-with `FF_<FLAG_NAME>=true|false`. Priority: env var → Redis `ff:<flag>` (admin
-panel, no redeploy) → hardcoded default. The ones operators set:
+with `FF_<FLAG_NAME>=true|false`. Priority: env var → admin override `ff:<flag>` in `app_settings` (admin
+panel, no redeploy, kept until changed; NB-310) → hardcoded default. The ones operators set:
 
 | Variable | Value | Default | Notes |
 |---|---|---|---|
@@ -272,6 +279,7 @@ Every value belongs to a **separate** Supabase project.
 | `NEXT_PUBLIC_SENTRY_DSN` | `https://xxx@sentry.io/...` | All | No | Frontend Sentry DSN. Without it nothing is sent and the browser SDK is never downloaded. Embedded at build time. Must be a full DSN (`https://<key>@<host>/<project id>`); a malformed value now turns error tracking off instead of logging "Invalid Sentry Dsn". Surrounding quotes are removed. The DSN is public (it is in every visitor's JavaScript). A Vercel "Sensitive" variable cannot be read back, so check the value by searching the live site's JavaScript for `ingest`; until December 2026 production held the literal text `[SENSITIVE]`. After changing it, start a fresh build: a redeploy that reuses the build cache keeps the old value. |
 | `NEXT_PUBLIC_SENTRY_ENVIRONMENT` | `production` | All | No | Defaults to `NODE_ENV`. |
 | `NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE` | `0.1` | All | No | Needs `SENTRY_ENABLE_TRACING=true` at build. |
+| `NEXT_PUBLIC_WEB_VITALS_SAMPLE_RATE` | `0.1` | All | No | Share of page loads (0–1) that send Core Web Vitals to `POST /api/vitals` (NB-334). Default 0.1 in production, 0 elsewhere; invalid values use the default. Embedded at build time. See MONITORING.md. |
 | `SENTRY_DSN` | DSN | All | No | Server/edge DSN; falls back to the public one. |
 | `SENTRY_ENVIRONMENT` / `SENTRY_TRACES_SAMPLE_RATE` | `production` / `0.1` | All | No | Server-side overrides; environment falls back to `VERCEL_ENV`. |
 | `SENTRY_ENABLE_TRACING` | `true` | Build | No | Keeps tracing in the browser bundle (~20 KB gz). |
@@ -293,6 +301,8 @@ server**. Never point them at a hosted database.
 | `BACKUP_FILE`, `BACKUP_VERIFY_DATABASE_URL` | `scripts/verify-backup.js` | Restore-test input dump and a **localhost** scratch database. |
 | `BACKUP_VERIFY_MIN_TABLES`, `BACKUP_VERIFY_MIN_USERS`, `BACKUP_VERIFY_STRICT` | `scripts/verify-backup.js` | Thresholds (defaults 5 and 0); `STRICT=true` fails on any `pg_restore` error. |
 | `DOTENV_CONFIG_QUIET` | `db/migrate-all.js` | Silences dotenv. |
+| `MIGRATION_LOCK_TIMEOUT` | `db/migrationSafety.cjs` (used by `db/migrate-all.js`) | Lock timeout for each migration connection, e.g. `5s` (default), `500ms`, or `0` to wait without limit. An invalid value means `5s` (audit NB-307). |
+| `PER_USER_LIMITS_IN_TESTS` | `backend/lib/perUserLimit.ts`, `test/db/auditMediumBatch13.db.test.js` | `1` keeps the per-person post, comment, reaction and follow limits on under `NODE_ENV=test` (they are off in tests otherwise). Has no effect outside tests. |
 | `E2E_TEST_EMAIL`, `E2E_TEST_PASSWORD`, `E2E_ADMIN_EMAIL`, `E2E_ADMIN_PASSWORD`, `E2E_MESSAGING_PASSWORD` | `db/seed-e2e*.js`, Playwright specs | Test accounts; CI generates one-off passwords. |
 | `E2E_BACKEND_URL`, `E2E_FRONTEND_URL`, `E2E_SKIP_BACKEND`, `E2E_SKIP_FRONTEND`, `E2E_CHROME_PATH` | `frontend-next/playwright.config.ts`, `e2e/` | Targets and browser for Playwright (local only, `e2e/target-guard.ts`). |
 | `E2E_ALLOW_API_MOCKS` | `frontend-next/proxy.ts` | `1` lets E2E tests mock the API with a cookie; never set on Vercel. |
@@ -329,13 +339,14 @@ publish over a newer frontend. Delete it after use
 | `VERCEL_TOKEN` | Vercel access token | `deploy.yml` | |
 | `BACKEND_URL` | Render URL | `deploy.yml`, `scheduled-jobs.yml` | Health check and job calls. |
 | `FRONTEND_URL` | Vercel URL | `deploy.yml` | Health check. |
-| `JOBS_SECRET` | same as backend | `scheduled-jobs.yml` | |
+| `JOBS_SECRET` | same as backend | `scheduled-jobs.yml`, `deploy.yml` (backup before migrations, NB-344) | |
 | `TELEGRAM_BOT_TOKEN` | bot token | `deploy.yml`, `restore-drill.yml`, `storage-backup.yml` | Optional failure alerts. |
 | `TELEGRAM_CHAT_ID` | numeric | same | Optional; GitHub only (the backend stores chat IDs per user). |
 | `BACKUP_R2_BUCKET_NAME` | private backup bucket | `restore-drill.yml`, `storage-backup.yml` | |
 | `BACKUP_R2_ACCOUNT_ID` | Cloudflare account ID | same | Falls back to `R2_ACCOUNT_ID`. |
 | `BACKUP_R2_ACCESS_KEY_ID` | R2 key | same | Falls back to `R2_ACCESS_KEY_ID`. Read-only is enough for the drill; the storage backup needs write. |
 | `BACKUP_R2_SECRET_ACCESS_KEY` | R2 secret | same | Falls back to `R2_SECRET_ACCESS_KEY`. |
+| `BACKUP_R2_READ_ACCESS_KEY_ID`, `BACKUP_R2_READ_SECRET_ACCESS_KEY` | R2 read-only token | `restore-drill.yml` | Optional, used only when both are set, so the drill cannot delete backups (NB-346). |
 | `R2_ACCOUNT_ID` | Cloudflare account ID | same | Fallback only. |
 | `R2_ACCESS_KEY_ID` | R2 key | same | Fallback only. |
 | `R2_SECRET_ACCESS_KEY` | R2 secret | same | Fallback only. |
@@ -344,6 +355,16 @@ publish over a newer frontend. Delete it after use
 | `SUPABASE_BUCKET` | `uploads` | `storage-backup.yml` | |
 | `PRIVATE_SUPABASE_BUCKET` | `private-documents` | `storage-backup.yml` | |
 | `RECEIPTS_SUPABASE_BUCKET` | `payment-receipts` | `storage-backup.yml` | Optional. |
+
+## GitHub Actions variables
+
+Same page, **Variables** tab. These are not secret.
+
+| Variable | Value | Used by | Notes |
+|---|---|---|---|
+| `ALLOW_UNCONFIGURED_SAFETY_JOBS` | `true` or unset | `restore-drill.yml`, `storage-backup.yml`, `scheduled-jobs.yml` | Makes the safety jobs warn instead of fail while their backup secrets are missing (audit NB-301, DECISIONS 2026-12-18, Proposed). |
+| `ALLOW_MIGRATE_WITHOUT_BACKUP` | `true` or unset | `deploy.yml` | Emergency only: migrations run even when the pre-migration backup fails (a warning is shown). Leave unset (audit NB-344). |
+| `ALLOW_OLDER_DEPLOY` | full commit SHA or unset | `deploy.yml` | Lets that one older commit replace a newer live website on purpose. Leave unset; remove it after use ([DEPLOYMENT.md § 5b](DEPLOYMENT.md#5b-frontend--vercel-instant-rollback)). |
 
 ---
 

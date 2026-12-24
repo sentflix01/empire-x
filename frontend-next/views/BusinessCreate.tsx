@@ -5,12 +5,15 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { entities } from "@/lib/api/entities";
 import { useAuth } from "@/lib/AuthContext";
 import { useTranslation } from "react-i18next";
+import '@/lib/english/businessForm';
+import '@/lib/english/businessType';
+import '@/lib/english/product';
 
 import { ArrowLeft, Store } from "lucide-react";
 import { withNoSSR } from "@/components/map/DynamicMap";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Label, GroupLabel } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { getTemplateById, type TemplateSection } from "@/lib/businessTemplates";
 import { findSubcategoryForType, layoutsFor, legacyCategoryFor, mainCategoryFromLegacy } from "@/lib/businessTaxonomy";
@@ -246,8 +249,8 @@ function BusinessCreate() {
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label>{t('businessForm.logo')}</Label>
-              <div className="mt-1">
+              <GroupLabel id="business-logo-label">{t('businessForm.logo')}</GroupLabel>
+              <div role="group" aria-labelledby="business-logo-label" className="mt-1">
                 <ImageUpload
                   value={business.business_logo_url}
                   onChange={url => setBusiness({...business, business_logo_url: url})}
@@ -259,8 +262,8 @@ function BusinessCreate() {
               </div>
             </div>
             <div>
-              <Label>{t('businessForm.cover')}</Label>
-              <div className="mt-1">
+              <GroupLabel id="business-cover-label">{t('businessForm.cover')}</GroupLabel>
+              <div role="group" aria-labelledby="business-cover-label" className="mt-1">
                 <ImageUpload
                   value={business.business_cover_url}
                   onChange={url => setBusiness({...business, business_cover_url: url})}
@@ -282,9 +285,9 @@ function BusinessCreate() {
           </div>
           {typePickerOn ? (
             <>
-            <div data-testid="business-type-field">
-              <Label>{t('businessType.fieldLabel')}</Label>
-              <p className="mt-0.5 text-xs text-muted-foreground">{t('businessType.fieldHint')}</p>
+            <div data-testid="business-type-field" role="group" aria-labelledby="business-type-label" aria-describedby="business-type-hint">
+              <GroupLabel id="business-type-label">{t('businessType.fieldLabel')}</GroupLabel>
+              <p id="business-type-hint" className="mt-0.5 text-xs text-muted-foreground">{t('businessType.fieldHint')}</p>
               {isEdit && business.business_name && !business.business_type && (
                 <p role="note" className="mt-2 rounded-lg border border-primary/30 bg-primary-subtle px-3 py-2 text-xs">
                   <span className="font-semibold">{t('businessType.noticeLead')}</span> {t('businessType.notice')}
@@ -310,8 +313,8 @@ function BusinessCreate() {
             </div>
             {business.business_main_category && (
               <div>
-                <Label>{t('businessType.templateLabel')}</Label>
-                <div className="space-y-2 mt-2">
+                <GroupLabel id="business-template-label">{t('businessType.templateLabel')}</GroupLabel>
+                <div role="group" aria-labelledby="business-template-label" className="space-y-2 mt-2">
                   {templateCards.map(tpl => (
                     <TemplateCard
                       key={tpl.id}
@@ -345,9 +348,9 @@ function BusinessCreate() {
             <Label htmlFor="business-address">{t('businessForm.address')}</Label>
             <Input id="business-address" autoComplete="street-address" value={business.business_address} onChange={e => setBusiness({...business, business_address: e.target.value})} placeholder={t('businessForm.addressPlaceholder')} className="mt-1 h-11" />
           </div>
-          <div>
-            <Label>{t('businessForm.mapLabel')}</Label>
-            <p className="mt-0.5 mb-2 text-xs text-muted-foreground">{t('businessForm.mapHint')}</p>
+          <div role="group" aria-labelledby="business-map-label" aria-describedby="business-map-hint">
+            <GroupLabel id="business-map-label">{t('businessForm.mapLabel')}</GroupLabel>
+            <p id="business-map-hint" className="mt-0.5 mb-2 text-xs text-muted-foreground">{t('businessForm.mapHint')}</p>
             <LocationPinPicker
               value={business.latitude != null && business.longitude != null ? { lat: business.latitude, lng: business.longitude } : null}
               onChange={pin => setBusiness({ ...business, latitude: pin ? pin.lat : null, longitude: pin ? pin.lng : null })}
@@ -369,8 +372,8 @@ function BusinessCreate() {
             <Input id="pickup-address" value={business.pickup_address} onChange={e => setBusiness({...business, pickup_address: e.target.value})} placeholder={t('businessForm.pickupPlaceholder')} maxLength={500} className="mt-1 h-11" />
           </div>
           <div>
-            <Label>{t('businessForm.themeColor')}</Label>
-            <div className="flex gap-2 mt-2">
+            <GroupLabel id="business-theme-label">{t('businessForm.themeColor')}</GroupLabel>
+            <div role="group" aria-labelledby="business-theme-label" className="flex gap-2 mt-2">
               {["#D4AF37", "#3B82F6", "#8B5CF6", "#06B6D4", "#F97316", "#EC4899", "#10B981", "#EF4444"].map(color => (
                 <button key={color} type="button" aria-label={t('businessForm.themeColorOption', { color })} aria-pressed={business.business_theme_color === color} onClick={() => setBusiness({...business, business_theme_color: color})} className={`w-8 h-8 rounded-full border-2 transition-all ${business.business_theme_color === color ? "border-foreground scale-110" : "border-transparent"}`} style={{ backgroundColor: color }} />
               ))}

@@ -10,6 +10,8 @@ Marketplace catalog: product listing/detail/create/edit/archive by sellers, imag
 
 ## 3. What does it do?
 
+**Admin audit (NB-056, 2026-12-21).** Attaching a product to a business or website the caller does not own (admins only) writes an `admin.override` entry.
+
 
 ### Endpoints (10)
 

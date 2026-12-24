@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { ExternalLink, Loader2, Save, Undo2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/profile';
+import '@/lib/english/website';
 import { entities } from '@/lib/api/entities';
 import { useAuth } from '@/lib/AuthContext';
 import BuilderForm from '@/components/showroom/BuilderForm';
@@ -13,6 +15,7 @@ import { riskyPhrases } from '@/lib/contentRules';
 import BrandLogo from '@/components/brand/BrandLogo';
 import { parseShowroomSections, serializeShowroomSections } from '@/lib/showroomSectionsCodec';
 import { getBuilderCategoryQuery } from '@/lib/showroomCategoryMapping';
+import { confirmAction } from '@/lib/confirmAction';
 
 interface Site {
   id: string;
@@ -155,7 +158,7 @@ export default function WebsiteSectionsPanel({ businessCategory }: Props) {
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-foreground">{site.title || t('website.yours')}</p>
           <p className="text-xs text-muted-foreground">
-            <span className="mr-1.5 inline-block rounded-full bg-success-subtle px-2 py-0.5 text-[10px] font-semibold text-success">{t('website.published')}</span>
+            <span className="mr-1.5 inline-block rounded-full bg-success-subtle px-2 py-0.5 text-xs font-semibold text-success">{t('website.published')}</span>
             {t('website.sections', { count: keys.length })}
           </p>
         </div>
@@ -165,9 +168,10 @@ export default function WebsiteSectionsPanel({ businessCategory }: Props) {
               <span className="sr-only">{t('website.toEdit')}</span>
               <select
                 value={site.id}
-                onChange={(e) => {
-                  if (dirty && !window.confirm(t('website.discardConfirm'))) return;
-                  setSiteId(e.target.value);
+                onChange={async (e) => {
+                  const next = e.target.value;
+                  if (dirty && !(await confirmAction({ title: t('website.discardConfirm'), confirmLabel: t('confirmDialog.discard'), destructive: true }))) return;
+                  setSiteId(next);
                 }}
                 className="h-9 rounded-lg border border-border bg-background px-2 text-xs text-foreground"
               >

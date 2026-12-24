@@ -13,18 +13,14 @@
  * account first, because a report is only the buyer's word.
  */
 import pool from '../db/pool';
-import logger from './logger';
 import { getPrimaryFrontendUrl } from './frontendUrl';
 import { BOOKING_TIME_ZONE } from './roomAvailability';
-import { sendCustomEmail } from '../utils/mailer';
-import { sendPushToUser } from '../routes/push';
-import { emitNotification } from '../socket';
+import { sendPushToUser } from './push';
+import { emailUser, escapeHtml, notifyUser } from '../services/orderMessages';
 
 export const PAYMENT_REMINDER_HOURS = 24;
 
 type OrderRow = Record<string, unknown>;
-
-const escapeHtml = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
 
 const closingTime = (order: OrderRow) => new Date(String(order.payment_expires_at)).toLocaleString('en-GB', {
   timeZone: BOOKING_TIME_ZONE, weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit',
@@ -38,18 +34,13 @@ function details(order: OrderRow): string {
   ].filter(([, value]) => value).map(([label, value]) => `${label}: <strong>${escapeHtml(value)}</strong>`).join('<br>');
 }
 
+/** Neither throws: the email is stored and retried (lib/emailOutbox.ts), a failed push is logged. */
 async function pushAndEmail(order: OrderRow, title: string, body: string, html: string): Promise<void> {
   const sellerId = String(order.seller_id);
-  try {
-    const { rows } = await pool.query<{ email: string | null }>('SELECT email FROM users WHERE id=$1', [sellerId]);
-    const sent = await Promise.allSettled([
-      sendPushToUser(sellerId, title, body, '/orders'),
-      rows[0]?.email ? sendCustomEmail(rows[0].email, title, `${html}<p><a href="${getPrimaryFrontendUrl()}/orders">Open your orders</a></p>`) : undefined,
-    ]);
-    for (const s of sent) if (s.status === 'rejected') throw s.reason;
-  } catch (err) {
-    logger.warn({ err: (err as Error).message, orderId: order.id }, 'payment report alert was not delivered');
-  }
+  await Promise.all([
+    sendPushToUser(sellerId, title, body, '/orders'),
+    emailUser(sellerId, title, `${html}<p><a href="${getPrimaryFrontendUrl()}/orders">Open your orders</a></p>`),
+  ]);
 }
 
 /** The buyer says they paid. `order` is the row after the report. */
@@ -85,13 +76,7 @@ export async function remindUnconfirmedPayments(): Promise<number> {
   for (const order of rows) {
     const title = `Order closes soon, payment not confirmed: ${String(order.product_title)}`;
     const body = `${String(order.buyer_name || 'The buyer')} says they paid. Check your account and answer before ${closingTime(order)} (Addis Ababa time).`;
-    try {
-      const { rows: [n] } = await pool.query(
-        `INSERT INTO notifications (user_id, type, title, body, link, is_read) VALUES ($1,'order',$2,$3,'/orders',false) RETURNING *`,
-        [order.seller_id, title, body],
-      );
-      if (n) emitNotification(String(order.seller_id), n as Record<string, unknown>);
-    } catch (err) { logger.warn({ err: (err as Error).message, orderId: order.id }, 'payment reminder notification failed'); }
+    await notifyUser(String(order.seller_id), title, body, '/orders');
     await pushAndEmail(order, title, body,
       `<p>The buyer says they paid you, and you have not answered yet.</p><p>${details(order)}</p>
        <p>The order closes by itself on ${escapeHtml(closingTime(order))} (Addis Ababa time). Check your account, then choose "Confirm payment received" or "Not received" in your orders.</p>`);

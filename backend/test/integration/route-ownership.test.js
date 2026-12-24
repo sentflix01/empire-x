@@ -24,12 +24,12 @@ jest.mock('../../utils/crud', () => ({
     return safe;
   },
 }));
-jest.mock('../../routes/hashtags', () => ({
+jest.mock('../../lib/hashtags', () => ({
   syncHashtags: jest.fn().mockResolvedValue(undefined),
   resyncHashtags: jest.fn().mockResolvedValue(undefined),
   unlinkHashtags: jest.fn().mockResolvedValue(undefined),
 }));
-jest.mock('../../routes/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
+jest.mock('../../lib/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('../../socket', () => ({
   emitNewMessage: jest.fn(), emitMessageEdited: jest.fn(), emitMessageDeleted: jest.fn(),
   emitNotification: jest.fn(), emitPresenceUpdated: jest.fn(), emitNewPost: jest.fn(), removeUserFromConversationRoom: jest.fn(), emitToUser: jest.fn(),
@@ -64,6 +64,8 @@ describe('route ownership and mass assignment boundaries', () => {
   it('does not let a post author replace author identity or engagement counters', async () => {
     crud.getRecord.mockResolvedValue({ author_id: 'user-1' });
     crud.updateRecord.mockResolvedValue({ id: '114b54f4-c76e-4f72-80e1-88e76ce10e56', content: 'Updated' });
+    // The post is not under review (NB-506 check).
+    pool.query.mockResolvedValue({ rows: [] });
 
     const response = await request(buildApp(posts, '/api/posts')).put('/api/posts/114b54f4-c76e-4f72-80e1-88e76ce10e56').send({
       content: 'Updated', author_id: 'victim', like_count: 999, created_at: '2000-01-01',

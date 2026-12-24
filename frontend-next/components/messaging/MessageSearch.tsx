@@ -6,6 +6,7 @@ import client from '@/lib/api/client';
 import { fmtTime } from '@/lib/date';
 import { parseISO } from 'date-fns';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/messages';
 
 interface SearchMessage {
   id: string;
@@ -138,7 +139,7 @@ export default function MessageSearch({ conversationId, onClose }: MessageSearch
           >
             {/* Conversation name (cross-chat only) */}
             {!conversationId && msg.conversation_name && (
-              <p className="text-[11px] font-semibold mb-0.5 truncate text-primary">
+              <p className="text-xs font-semibold mb-0.5 truncate text-primary">
                 {msg.conversation_name}
               </p>
             )}
@@ -147,7 +148,7 @@ export default function MessageSearch({ conversationId, onClose }: MessageSearch
               {msg.type === 'image' ? t('messages.photoPreview') : snippet(msg.content ?? '')}
             </p>
             {/* Timestamp */}
-            <p className="text-[11px] mt-0.5 text-muted-foreground">
+            <p className="text-xs mt-0.5 text-muted-foreground">
               {formatTime(msg.created_at)}
             </p>
           </button>

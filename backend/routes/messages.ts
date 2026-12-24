@@ -9,6 +9,7 @@
 import { Router } from 'express';
 import type { NextFunction, Request, Response } from 'express';
 import rateLimit from 'express-rate-limit';
+import { buildRateLimitStore } from '../lib/rateLimitStore';
 import pool from '../db/pool';
 import { follows, isBlockedEitherWay, messageRefusal } from '../lib/socialGraph';
 import { requireAuth } from '../middleware/auth';
@@ -22,13 +23,16 @@ import {
   emitNewMessage, emitMessageEdited, emitMessageDeleted, emitNotification, emitPresenceUpdated, emitToUser,
   removeUserFromConversationRoom, emitReactionAdded, emitReactionRemoved, emitMessagePinned, emitMessageUnpinned, emitMembersChanged,
 } from '../socket';
-import { sendPushToUser } from './push';
+import { sendPushToUser } from '../lib/push';
 import logger from '../lib/logger';
 import { getRedis } from '../lib/redis';
 import * as apiError from '../lib/apiError';
 import type { Redis as RedisClient } from 'ioredis';
 import { classify, decide } from '../lib/clef';
 import { flagContent } from '../lib/moderation';
+import { BLOCKED_TEXT_MESSAGE, screenText } from '../lib/contentGate';
+import { chatHasRetainedMessages, isRetained } from '../lib/moderationRetention';
+import { recordAdminOverride } from '../lib/adminOverride';
 import { isEmoji } from '../lib/emoji';
 import {
   acceptChatPhoto, CHAT_PHOTO_LINK_SECONDS, chatPhotoPrefix, isOwnChatPhotoRef, MODERATOR_PHOTO_LINK_SECONDS,
@@ -36,21 +40,31 @@ import {
 } from '../lib/chatMedia';
 import { PRIVATE_STORAGE_UNAVAILABLE, storePrivateFile } from '../lib/privateFiles';
 import { validateFileBytes } from '../middleware/upload';
+import { isAdminWithMfa } from '../lib/adminMfa';
+import { searchMessages } from '../services/messageSearch';
+import { ADMIN_CHAT_REFUSED, adminMayReadChat } from '../services/adminChatAccess';
 
 const router = Router();
 const memPresence = new Map<string, { status: string; last_seen: string }>();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const perUser = (max: number, message: string) => rateLimit({
+const perUser = (name: string, max: number, message: string) => rateLimit({
+  // Shared through Redis when configured (NB-085).
+  store: buildRateLimitStore(`rl:messages:${name}:`, 'sensitive'),
   windowMs: 60 * 1000, limit: max, standardHeaders: true, legacyHeaders: false,
   skip: () => process.env.NODE_ENV === 'test',
   keyGenerator: (req: Request) => `user:${req.user?.id ?? 'anon'}`,
   message: { error: 'rate_limited', message },
 });
-const sendLimiter = perUser(30, 'You’re sending messages too quickly. Wait a moment.');
-const startLimiter = perUser(20, 'You’re starting chats too quickly. Wait a moment.');
+const sendLimiter = perUser('send', 30, 'You’re sending messages too quickly. Wait a moment.');
+const startLimiter = perUser('start', 20, 'You’re starting chats too quickly. Wait a moment.');
 
-const isAdmin = (req: Request) => req.user!.role === 'admin';
+const isAdmin = (req: Request) => isAdminWithMfa(req.user);
+/** Reported, held or under appeal: kept as moderators found it (NB-550, DECISIONS 2026-12-19). */
+const underReview = (res: Response, what = 'This message') => res.status(409).json({
+  error: 'under_review', code: 'UNDER_REVIEW',
+  message: `${what} is being reviewed by our moderators, so it can’t be changed or deleted right now. You can still delete it for yourself.`,
+});
 const refuse = (res: Response, message: string) => res.status(403).json({ error: 'messages_not_allowed', code: 'MESSAGES_NOT_ALLOWED', message });
 const fail = (res: Response, err: unknown, what: string) => {
   // Clef blocked the content — surface a clear 400 to the sender
@@ -62,14 +76,15 @@ const fail = (res: Response, err: unknown, what: string) => {
   apiError.serverError(res, `Could not ${what}. Please try again.`);
 };
 
-/** The conversation when the caller is a member (or a site admin): otherwise answers 404/403 and returns null. */
+/** The conversation when the caller is a member (or an admin with a reason): otherwise answers 404/403 and returns null. */
 async function loadForMember(req: Request, res: Response, id: string): Promise<{ conv: ConversationRow; ids: string[]; role: 'admin' | 'member' | null } | null> {
   if (!UUID.test(id)) { apiError.notFound(res, 'Conversation not found'); return null; }
   const conv = await getConversation(id);
   if (!conv) { apiError.notFound(res, 'Conversation not found'); return null; }
   const role = await memberRole(conv, req.user!.id);
-  if (!role && !isAdmin(req)) { apiError.forbidden(res, 'You’re not in this conversation'); return null; }
-  return { conv, ids: await participantIds(conv), role };
+  const ids = await participantIds(conv);
+  if (!role && !(await adminMayReadChat(req, String(conv.id), ids))) { apiError.forbidden(res, isAdmin(req) ? ADMIN_CHAT_REFUSED : 'You’re not in this conversation'); return null; }
+  return { conv, ids, role };
 }
 
 /** Save a message, update the chat list, tell the room, notify the other members. */
@@ -693,7 +708,7 @@ router.get('/messages/:id/media', requireAuth, async (req: Request, res: Respons
     const { rows: [msg] } = await pool.query('SELECT id, conversation_id, type, content, removed_at FROM messages WHERE id=$1', [req.params.id]);
     const conv = msg ? await getConversation(String(msg.conversation_id)) : null;
     const role = conv ? await memberRole(conv, String(req.user!.id)) : null;
-    if (!msg || !conv || (!role && !isAdmin(req))) { apiError.notFound(res, 'Message not found'); return; }
+    if (!msg || !conv || (!role && !(await adminMayReadChat(req, String(conv.id), await participantIds(conv))))) { apiError.notFound(res, 'Message not found'); return; }
     // A message a moderator hid (removed_at, migrate100) is gone for members, as in
     // the rest of this file; a site admin still gets a 60-second link to review it.
     if (msg.removed_at && !isAdmin(req)) { apiError.notFound(res, 'Message not found'); return; }
@@ -733,7 +748,12 @@ async function editMessage(req: Request, res: Response) {
     if (!role) { apiError.forbidden(res, 'You’re no longer in this conversation'); return; }
     const why = await postRefusal(conv, ids, me, role);
     if (why) { refuse(res, why); return; }
+    if (await isRetained(pool, 'message', String(msg.id))) { underReview(res); return; }
+    // Edits get the same content check as new messages (NB-507).
+    const screened = await screenText(clean.text, { userId: me, kind: 'message_edit' });
+    if (screened.blocked) { apiError.validationError(res, BLOCKED_TEXT_MESSAGE); return; }
     const { rows: [updated] } = await pool.query('UPDATE messages SET content=$1, edited=TRUE, updated_at=NOW() WHERE id=$2 RETURNING *', [clean.text, msg.id]);
+    if (screened.flag) await flagContent('message', String(msg.id), { convId: conv.id, ...screened.flag });
     const { rows: [latest] } = await pool.query('SELECT id FROM messages WHERE conversation_id=$1 ORDER BY created_at DESC LIMIT 1', [conv.id]);
     if (latest && String(latest.id) === String(msg.id)) await refreshLastMessage(pool, conv.id);
     emitMessageEdited(conv.id, updated as Record<string, unknown>);
@@ -752,6 +772,9 @@ async function deleteMessage(req: Request, res: Response) {
     if (mine && !isAdmin(req) && Date.now() - new Date(msg.created_at).getTime() > DELETE_FOR_EVERYONE_WINDOW_MS) {
       apiError.validationError(res, 'Messages can be deleted for everyone within 24 hours of sending'); return;
     }
+    // A reported message is evidence until it is reviewed, for every report reason (NB-550).
+    if (await isRetained(pool, 'message', String(msg.id))) { underReview(res); return; }
+    if (!mine) recordAdminOverride(req, msg.sender_id);
     await pool.query('DELETE FROM messages WHERE id=$1', [msg.id]);
     await refreshLastMessage(pool, String(msg.conversation_id));
     emitMessageDeleted(String(msg.conversation_id), String(msg.id));
@@ -872,6 +895,9 @@ router.delete('/conversations/:id', requireAuth, async (req: Request, res: Respo
     const found = await loadForMember(req, res, req.params.id); if (!found) return;
     if (found.conv.type === 'dm' && !isAdmin(req)) { apiError.validationError(res, 'One-to-one chats can’t be deleted for both people'); return; }
     if (found.role !== 'admin' && !isAdmin(req)) { apiError.forbidden(res, 'Only group admins can delete the group'); return; }
+    // Deleting the chat deletes every message in it; not while one is evidence (NB-550).
+    if (await chatHasRetainedMessages(pool, found.conv.id)) { underReview(res, 'A message in this chat'); return; }
+    // loadForMember already wrote the admin.override entry for a site admin.
     await pool.query('DELETE FROM conversations WHERE id=$1', [found.conv.id]);
     emitMembersChanged(found.conv.id, found.ids);
     for (const id of found.ids) removeUserFromConversationRoom(id, found.conv.id);
@@ -988,7 +1014,7 @@ async function forwardMessage(req: Request, res: Response) {
     // Only someone who can already read the source conversation may copy from it.
     // Answer 404 like a missing message so outsiders cannot probe message IDs.
     const srcConv = src ? await getConversation(String(src.conversation_id)) : null;
-    if (!src || !srcConv || (!(await memberRole(srcConv, me)) && !isAdmin(req))) { apiError.notFound(res, 'Message not found'); return; }
+    if (!src || !srcConv || !(await memberRole(srcConv, me))) { apiError.notFound(res, 'Message not found'); return; }
     const { target_conversation_id } = req.body as { target_conversation_id?: unknown };
     if (typeof target_conversation_id !== 'string') { apiError.validationError(res, 'target_conversation_id is required'); return; }
     const target = await loadForMember(req, res, target_conversation_id); if (!target) return;
@@ -1052,7 +1078,7 @@ router.post('/inquiry', requireAuth, startLimiter, async (req: Request, res: Res
 
 // ── Message Reactions ─────────────────────────────────────────────────────────
 
-const reactLimiter = perUser(60, "You're reacting too quickly. Wait a moment.");
+const reactLimiter = perUser('react', 60, "You're reacting too quickly. Wait a moment.");
 
 /** SQL helper: recompute the JSONB reactions cache for a message from message_reactions rows. */
 const reactionsCacheSql = `
@@ -1152,9 +1178,11 @@ router.get('/messages/:id/reactions', requireAuth, async (req: Request, res: Res
 
 // ── Message Search ────────────────────────────────────────────────────────────
 
-const searchLimiter = perUser(30, "You're searching too quickly. Wait a moment.");
+const searchLimiter = perUser('search', 30, "You're searching too quickly. Wait a moment.");
 
 /** GET /api/messages/search?q=…&conversationId=…&limit=…&page=… */
+// Search and pins use the same visibility as the message list: nothing the
+// caller deleted for themselves or cleared (NB-549).
 router.get('/search', requireAuth, searchLimiter, async (req: Request, res: Response) => {
   try {
     const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
@@ -1180,118 +1208,7 @@ router.get('/search', requireAuth, searchLimiter, async (req: Request, res: Resp
       if (!found) return;
     }
 
-    // Build a safe tsquery for prefix matching; fall back to ILIKE on invalid input
-    let useFullText = true;
-    let tsquery = '';
-    try {
-      // Sanitise: remove characters that break tsquery syntax, then build prefix query
-      const sanitised = q.replace(/[&|!():*]/g, ' ').trim().split(/\s+/).filter(Boolean).join(' & ');
-      tsquery = sanitised ? `${sanitised}:*` : '';
-      if (!tsquery) useFullText = false;
-    } catch {
-      useFullText = false;
-    }
-
-    const params: unknown[] = [userId];
-    let convFilter = '';
-    if (rawConvId) {
-      params.push(rawConvId);
-      convFilter = `AND m.conversation_id = $${params.length}`;
-    }
-
-    let rows: Record<string, unknown>[] = [];
-    let totalCount = 0;
-
-    if (useFullText) {
-      // Attempt full-text search; catch parse errors and retry with ILIKE
-      try {
-        params.push(tsquery);
-        const tsParam = `$${params.length}`;
-        params.push(`%${q}%`);
-        const ilikeParam = `$${params.length}`;
-        params.push(limit);
-        const limitParam = `$${params.length}`;
-        params.push(offset);
-        const offsetParam = `$${params.length}`;
-
-        const { rows: r } = await pool.query<Record<string, unknown>>(
-          `SELECT m.id, m.conversation_id, m.sender_id, m.content, m.type, m.created_at,
-                  c.name AS conversation_name
-             FROM messages m
-             JOIN conversation_participants cp
-               ON cp.conversation_id = m.conversation_id AND cp.user_id = $1
-             LEFT JOIN conversations c ON c.id = m.conversation_id
-            WHERE m.removed_at IS NULL AND (
-                    m.search_vector @@ to_tsquery('simple', ${tsParam})
-                    OR m.content ILIKE ${ilikeParam}
-                  )
-              ${convFilter}
-            ORDER BY m.created_at DESC
-            LIMIT ${limitParam} OFFSET ${offsetParam}`,
-          params,
-        );
-
-        // Count query (reuse same filter params minus limit/offset)
-        const countParams = params.slice(0, params.length - 2);
-        const { rows: cnt } = await pool.query<{ total: string }>(
-          `SELECT COUNT(*)::int AS total
-             FROM messages m
-             JOIN conversation_participants cp
-               ON cp.conversation_id = m.conversation_id AND cp.user_id = $1
-            WHERE m.removed_at IS NULL AND (
-                    m.search_vector @@ to_tsquery('simple', ${tsParam})
-                    OR m.content ILIKE ${ilikeParam}
-                  )
-              ${convFilter}`,
-          countParams,
-        );
-        rows = r;
-        totalCount = Number(cnt[0]?.total ?? 0);
-      } catch {
-        // tsquery was invalid; fall through to ILIKE-only
-        useFullText = false;
-        rows = [];
-        totalCount = 0;
-      }
-    }
-
-    if (!useFullText) {
-      // Pure ILIKE fallback
-      const ilikeParams: unknown[] = [userId, `%${q}%`];
-      if (rawConvId) ilikeParams.push(rawConvId);
-      const convFilterIlike = rawConvId ? `AND m.conversation_id = $${ilikeParams.length}` : '';
-      ilikeParams.push(limit);
-      const limitParam = `$${ilikeParams.length}`;
-      ilikeParams.push(offset);
-      const offsetParam = `$${ilikeParams.length}`;
-
-      const { rows: r } = await pool.query<Record<string, unknown>>(
-        `SELECT m.id, m.conversation_id, m.sender_id, m.content, m.type, m.created_at,
-                c.name AS conversation_name
-           FROM messages m
-           JOIN conversation_participants cp
-             ON cp.conversation_id = m.conversation_id AND cp.user_id = $1
-           LEFT JOIN conversations c ON c.id = m.conversation_id
-          WHERE m.removed_at IS NULL AND m.content ILIKE $2
-            ${convFilterIlike}
-          ORDER BY m.created_at DESC
-          LIMIT ${limitParam} OFFSET ${offsetParam}`,
-        ilikeParams,
-      );
-
-      const countIlikeParams = ilikeParams.slice(0, ilikeParams.length - 2);
-      const { rows: cnt } = await pool.query<{ total: string }>(
-        `SELECT COUNT(*)::int AS total
-           FROM messages m
-           JOIN conversation_participants cp
-             ON cp.conversation_id = m.conversation_id AND cp.user_id = $1
-          WHERE m.removed_at IS NULL AND m.content ILIKE $2
-            ${convFilterIlike}`,
-        countIlikeParams,
-      );
-      rows = r;
-      totalCount = Number(cnt[0]?.total ?? 0);
-    }
+    const { rows, total: totalCount } = await searchMessages({ userId, query: q, conversationId: rawConvId, limit, offset });
 
     const nextPage = offset + limit < totalCount ? page + 1 : null;
     res.set('Cache-Control', 'private, no-store');
@@ -1301,8 +1218,8 @@ router.get('/search', requireAuth, searchLimiter, async (req: Request, res: Resp
 
 // ── Pin & Save ────────────────────────────────────────────────────────────────
 
-const pinLimiter = perUser(30, "You're pinning too quickly. Wait a moment.");
-const saveLimiter = perUser(60, "You're saving too quickly. Wait a moment.");
+const pinLimiter = perUser('pin', 30, "You're pinning too quickly. Wait a moment.");
+const saveLimiter = perUser('save', 60, "You're saving too quickly. Wait a moment.");
 
 /** POST /api/messages/messages/:id/pin — pin a message in its conversation */
 router.post('/messages/:id/pin', requireAuth, pinLimiter, async (req: Request, res: Response) => {
@@ -1362,11 +1279,12 @@ router.get('/conversations/:convId/pins', requireAuth, async (req: Request, res:
               up.display_name AS pinned_by_name
          FROM pinned_messages pm
          JOIN messages m ON m.id = pm.message_id
+         LEFT JOIN conversation_participants cp ON cp.conversation_id = m.conversation_id AND cp.user_id = $2
          ${personProfileJoin('pm.pinned_by', 'up')}
-        WHERE pm.conversation_id = $1 AND m.removed_at IS NULL
+        WHERE pm.conversation_id = $1 AND m.removed_at IS NULL AND ${visibleToSql('$2')}
         ORDER BY pm.pinned_at DESC
         LIMIT 50`,
-      [found.conv.id],
+      [found.conv.id, req.user!.id],
     );
     res.set('Cache-Control', 'private, no-store');
     res.json(rows);
@@ -1377,11 +1295,16 @@ router.get('/conversations/:convId/pins', requireAuth, async (req: Request, res:
 router.post('/saved/:id', requireAuth, saveLimiter, async (req: Request, res: Response) => {
   try {
     if (!UUID.test(req.params.id)) { apiError.notFound(res, 'Message not found'); return; }
-    const { rows: [msg] } = await pool.query<{ id: string }>(
-      'SELECT id FROM messages WHERE removed_at IS NULL AND id=$1',
-      [req.params.id],
+    // Only a member who can still see the message may save it (NB-548), the same
+    // rule as pin, react and forward. "Not yours" answers like "missing".
+    const { rows: [msg] } = await pool.query<{ id: string; conversation_id: string }>(
+      `SELECT m.id, m.conversation_id FROM messages m
+         LEFT JOIN conversation_participants cp ON cp.conversation_id = m.conversation_id AND cp.user_id = $2
+        WHERE m.removed_at IS NULL AND m.id = $1 AND ${visibleToSql('$2')}`,
+      [req.params.id, req.user!.id],
     );
-    if (!msg) { apiError.notFound(res, 'Message not found'); return; }
+    const conv = msg ? await getConversation(msg.conversation_id) : null;
+    if (!msg || !conv || !(await memberRole(conv, req.user!.id))) { apiError.notFound(res, 'Message not found'); return; }
     await pool.query(
       'INSERT INTO saved_messages (user_id, message_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
       [req.user!.id, msg.id],
@@ -1405,18 +1328,26 @@ router.delete('/saved/:id', requireAuth, async (req: Request, res: Response) => 
 /** GET /api/messages/saved — list saved messages for the caller */
 router.get('/saved', requireAuth, async (req: Request, res: Response) => {
   try {
-    const { rows } = await pool.query(
+    // Only messages the caller can still see: still a member of the chat, and not
+    // deleted or cleared for them (NB-548).
+    const { rows } = await pool.query<{ conversation_id: string } & Record<string, unknown>>(
       `SELECT sm.id, sm.user_id, sm.message_id, sm.saved_at,
               m.content, m.type, m.sender_id, m.conversation_id, m.created_at AS message_created_at
          FROM saved_messages sm
          JOIN messages m ON m.id = sm.message_id
-        WHERE sm.user_id = $1 AND m.removed_at IS NULL
+         LEFT JOIN conversation_participants cp ON cp.conversation_id = m.conversation_id AND cp.user_id = $1
+        WHERE sm.user_id = $1 AND m.removed_at IS NULL AND ${visibleToSql('$1')}
         ORDER BY sm.saved_at DESC
         LIMIT 100`,
       [req.user!.id],
     );
+    const member = new Map<string, boolean>();
+    for (const id of new Set(rows.map((r) => String(r.conversation_id)))) {
+      const conv = await getConversation(id);
+      member.set(id, Boolean(conv && (await memberRole(conv, req.user!.id))));
+    }
     res.set('Cache-Control', 'private, no-store');
-    res.json(rows);
+    res.json(rows.filter((r) => member.get(String(r.conversation_id))));
   } catch (err) { fail(res, err, 'load saved messages'); }
 });
 

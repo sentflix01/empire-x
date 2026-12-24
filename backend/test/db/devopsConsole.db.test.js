@@ -154,3 +154,19 @@ it('reopens a resolved error when it happens again', async () => {
   expect(again).toMatchObject({ resolved: false, resolved_by: null, resolution_note: null, occurrence: 2 });
   expect(new Date(again.last_seen_at).getTime()).toBeGreaterThan(Date.now() - 60_000);
 });
+
+it('writes an audit entry for each board change (NB-056)', async () => {
+  const created = await request(app).post('/api/devops').set(as(admin)).send({ kind: 'bug', title: 'NB-056 audit test' }).expect(201);
+  const id = created.body.id;
+  expect((await request(app).put(`/api/devops/${id}`).set(as(admin)).send({ status: 'resolved' })).status).toBe(400);
+  const done = await request(app).put(`/api/devops/${id}`).set(as(admin)).send({ status: 'done' }).expect(200);
+  expect(done.body.resolved_at).not.toBeNull();
+  await request(app).delete(`/api/devops/${id}`).set(as(admin)).expect(200);
+  const eventId = await addEvent('warn');
+  await request(app).patch(`/api/devops/errors/${eventId}/resolve`).set(as(admin)).send({}).expect(200);
+  const { rows } = await pool.query(
+    'SELECT action, actor_id FROM audit_logs WHERE entity_id = ANY($1::text[]) ORDER BY created_at, action', [[String(id), String(eventId)]]);
+  expect(rows.map((r) => r.action)).toEqual(['devops_item.create', 'devops_item.update', 'devops_item.delete', 'error_event.resolve']);
+  expect(rows.every((r) => r.actor_id === admin.id)).toBe(true);
+  await pool.query('DELETE FROM audit_logs WHERE entity_id = ANY($1::text[])', [[String(id), String(eventId)]]);
+});

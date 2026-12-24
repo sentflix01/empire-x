@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Mail, ArrowLeft, Loader2 } from "lucide-react";
 import AuthLayout from "@/components/AuthLayout";
 import { useTranslation } from "react-i18next";
+import '@/lib/english/auth';
 import ErrorBoundary from '@/components/ErrorBoundary';
 
 function ForgotPassword() {

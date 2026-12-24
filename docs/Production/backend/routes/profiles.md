@@ -27,9 +27,14 @@ User profile system: fetch/upsert profile rows, follow/unfollow toggle inside a 
 | `PATCH` | `/api/profiles/me/ticker` | auth | 319 |
 | `POST` | `/api/profiles/follow/:targetUserId` | auth | 345 |
 
+### Follow limit (audit NB-092, 2026-12-20)
+
+`POST /follow/:targetUserId` (a toggle) has `perUserLimit('follows')`: 60 follows or unfollows an hour per account.
+
 ## 4. What does it touch?
 
 **Notes:**
+- Browsing (no `user_id` / `user_ids`) leaves out `searchable = false` and people blocked either way, after the cache too, and caps `limit` at 60 (audit NB-508).
 - All handlers follow the standard contract (see ../index.md): auth -> validation -> ownership -> consistent errors.
 - Full request/response conventions: docs/backend/API.md; machine catalog: backend/api-catalog.json.
 

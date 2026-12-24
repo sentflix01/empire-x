@@ -21,6 +21,7 @@ File intake: authenticated multipart upload through middleware/upload. Real uplo
 ## 4. What does it touch?
 
 **Notes:**
+- Each stored file is recorded with its uploader in `uploaded_files` (`lib/uploadLedger.ts`); a failed record fails the upload and removes the file (audit NB-576).
 - All handlers follow the standard contract (see ../index.md): auth -> validation -> ownership -> consistent errors.
 - Full request/response conventions: docs/backend/API.md; machine catalog: backend/api-catalog.json.
 

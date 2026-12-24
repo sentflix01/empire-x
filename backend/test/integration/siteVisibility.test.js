@@ -185,7 +185,7 @@ describe('personal content needs sign-in', () => {
     user = MEMBER;
     const posts = require('../../routes/posts');
     await request(app('/api/posts', posts)).get('/api/posts?feed=true');
-    const feedSql = pool.query.mock.calls.find(([sql]) => /FROM posts p WHERE/.test(sql))[0];
+    const feedSql = pool.query.mock.calls.find(([sql]) => /FROM posts p\s+WHERE/.test(sql))[0];
     expect(feedSql).toContain(announcementLiveSql('p'));
     expect(feedSql).not.toContain(guestPostSql('p'));
   });
@@ -215,5 +215,32 @@ describe('personal content needs sign-in', () => {
     expect(res.body.posts).toEqual([]);
     const productSql = pool.query.mock.calls.find(([sql]) => /FROM products p/.test(sql))[0];
     expect(productSql).toMatch(/visibility = 'private'/);
+  });
+});
+
+describe('site list for guests (audit NB-524)', () => {
+  const showrooms = require('../../routes/showrooms');
+  const listCall = () => pool.query.mock.calls.find(([sql]) => /FROM\s+showrooms/i.test(sql));
+
+  it('lists only published sites to a guest who names no owner', async () => {
+    const res = await request(app('/api/showrooms', showrooms)).get('/api/showrooms');
+    expect(res.status).toBe(200);
+    const [sql, values] = listCall();
+    expect(sql).toMatch(/status/);
+    expect(values).toContain('published');
+  });
+
+  it('refuses drafts to a guest who asks for them', async () => {
+    const res = await request(app('/api/showrooms', showrooms)).get('/api/showrooms?status=draft');
+    expect(res.status).toBe(404);
+    expect(listCall()).toBeUndefined();
+  });
+
+  it('still lists every status of a signed-in owner\'s own sites', async () => {
+    user = { id: 'owner-1', role: 'user' };
+    await request(app('/api/showrooms', showrooms)).get('/api/showrooms?owner_id=owner-1');
+    const [, values] = listCall();
+    expect(values).toContain('owner-1');
+    expect(values).not.toContain('published');
   });
 });

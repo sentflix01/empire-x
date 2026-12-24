@@ -8,9 +8,9 @@ Follow these rules for every feature addition, bug fix, refactor, or architectur
 - Identify the root cause before changing behavior.
 - Prefer small, focused changes over large rewrites.
 
-## 2. Follow the best-practice documentation
-- Use the guides in [docs/best-practice](../docs/best-practice) as the default standard.
-- If a change affects architecture, performance, security, quality, observability, or release process, update the relevant guide.
+## 2. Follow the project's rules
+- [AGENTS.md](../AGENTS.md) and [docs/ENGINEERING_STANDARDS.md](../docs/ENGINEERING_STANDARDS.md) are the rules. The guides in [docs/best-practice](../docs/best-practice) are reference reading only.
+- When a change affects documented behavior, update the document that owns it ([project-brain/README.md](../project-brain/README.md) lists them).
 
 ## 3. Write clear, maintainable code
 - Favor simple, explicit code over clever abstractions.

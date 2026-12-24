@@ -4,7 +4,8 @@
  * must never stop login codes.
  */
 const sendMail = jest.fn().mockResolvedValue({});
-jest.mock('nodemailer', () => ({ __esModule: true, default: { createTransport: () => ({ sendMail }) }, createTransport: () => ({ sendMail }) }));
+const createTransport = jest.fn(() => ({ sendMail }));
+jest.mock('nodemailer', () => ({ __esModule: true, default: { createTransport: (...a: unknown[]) => (createTransport as jest.Mock)(...a) }, createTransport: (...a: unknown[]) => (createTransport as jest.Mock)(...a) }));
 jest.mock('../lib/logger', () => ({ __esModule: true, default: { warn: jest.fn(), info: jest.fn(), error: jest.fn() } }));
 
 import { sendCustomEmail, sendOtpEmail } from '../utils/mailer';
@@ -61,4 +62,21 @@ describe('email provider rule', () => {
   it('no provider at all in production is an error, not a silent drop', async () => {
     await expect(sendCustomEmail('owner@example.test', 'Hi', '<p>hi</p>')).rejects.toThrow(/not configured/);
   });
+
+  // NB-312: a slow provider must not hold a sign-in request open.
+  it('reuses one pooled SMTP connection with timeouts, and gives Resend a time limit', async () => {
+    smtp();
+    process.env.SMTP_PORT = '2525'; // new settings: one new transport, then reused
+    createTransport.mockClear();
+    await sendOtpEmail('a@example.test', '111111');
+    await sendOtpEmail('b@example.test', '222222');
+    expect(createTransport).toHaveBeenCalledTimes(1);
+    expect(createTransport.mock.calls[0]).toEqual([expect.objectContaining({ pool: true, connectionTimeout: 10_000, socketTimeout: 20_000 })]);
+
+    process.env.RESEND_API_KEY = 're_ok';
+    fetchMock.mockResolvedValue({ ok: true, json: async () => ({}) });
+    await sendOtpEmail('c@example.test', '333333');
+    expect(fetchMock.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
+  });
 });
+

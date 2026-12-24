@@ -155,7 +155,7 @@ describe('salons (Beauty audit)', () => {
     expect(screen.getAllByRole('button', { name: 'Buy Now' })).toHaveLength(1);
     fireEvent.click(book);
     expect(await screen.findAllByTestId('staff-choice')).toHaveLength(3);
-    expect(http.get.mock.calls.filter(([u]: [string]) => u.endsWith('/services'))).toHaveLength(1);
+    expect(http.get.mock.calls.filter((call: unknown[]) => String(call[0]).endsWith('/services'))).toHaveLength(1);
   });
 
   it('the Studio preview shows the same "Book" but opens nothing', async () => {

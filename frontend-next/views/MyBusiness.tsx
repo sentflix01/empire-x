@@ -11,6 +11,9 @@ import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/business';
+import '@/lib/english/myBusiness';
+import '@/lib/english/profile';
 import {
   BarChart3, BedDouble, CalendarClock, ChevronRight, CreditCard, ExternalLink, GraduationCap, Landmark, Map as MapIcon,
   MessageCircle, Package, PackageSearch, PackageX, Pencil, Plus, ShoppingBag, Store, Tag, Wallet, type LucideIcon,

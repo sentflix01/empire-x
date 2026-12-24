@@ -25,5 +25,7 @@
   "fix": "Add aria-label='Verification code' (or a visible <Label htmlFor>), keeping the existing autocomplete and inputmode. Full a11y sweep follows in Wave 4.",
   "effort": "S",
   "environment": "local",
-  "found_on": "2026-11-05"
+  "found_on": "2026-11-05",
+  "resolution": "fixed",
+  "fixed_in": "FIXES.md (F-035)"
 }

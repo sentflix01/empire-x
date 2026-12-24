@@ -15,7 +15,7 @@ export interface PushSubscriptionTarget {
 
 export interface WebPushApi {
   setVapidDetails(subject: string, publicKey: string, privateKey: string): void;
-  sendNotification(subscription: PushSubscriptionTarget, payload: string): Promise<unknown>;
+  sendNotification(subscription: PushSubscriptionTarget, payload: string, options?: { timeout?: number; TTL?: number }): Promise<unknown>;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports

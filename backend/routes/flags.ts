@@ -1,7 +1,8 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { requireAuth, requireAdmin, optionalAuth } from '../middleware/auth';
-import { isEnabled, getAllFlags, setFlag } from '../lib/featureFlags';
+import { isEnabled, getAllFlags, setFlag, clearFlag } from '../lib/featureFlags';
+import { auditLog } from '../lib/auditLogger';
 
 const router = Router();
 
@@ -138,14 +139,36 @@ router.get('/:name', requireAuth, async (req: Request, res: Response) => {
   } catch { res.status(500).json({ error: 'Failed to fetch flag' }); }
 });
 
+// An admin override is kept until it is changed or cleared (audit NB-310); it
+// reaches every instance within a minute. An FF_<NAME> env var still wins.
 router.put('/:name', requireAuth, requireAdmin, async (req: Request, res: Response) => {
   const { enabled, rollout } = req.body as { enabled?: boolean; rollout?: number };
   if (typeof enabled !== 'boolean') { res.status(400).json({ error: 'enabled (boolean) is required' }); return; }
+  if (rollout !== undefined && rollout !== null && (typeof rollout !== 'number' || !Number.isInteger(rollout) || rollout < 0 || rollout > 100)) {
+    res.status(400).json({ error: 'rollout must be a whole number from 0 to 100' }); return;
+  }
   try {
     const ok = await setFlag(req.params.name, enabled, rollout ?? null);
-    if (!ok) { res.status(503).json({ error: 'Redis not configured — flags can only be updated via env vars' }); return; }
+    if (!ok) { res.status(404).json({ error: 'Unknown feature flag' }); return; }
+    await auditLog({
+      actor_id: req.user!.id, actor_email: req.user!.email ?? null, action: 'feature_flag.set', entity_type: 'feature_flag',
+      metadata: { flag: req.params.name, enabled, rollout: rollout ?? null }, ip_address: req.ip ?? null, user_agent: req.get('user-agent') ?? null,
+    });
     res.json({ success: true, name: req.params.name, enabled, rollout });
   } catch { res.status(500).json({ error: 'Failed to update flag' }); }
+});
+
+// Clears the admin override, so the flag follows its default again.
+router.delete('/:name', requireAuth, requireAdmin, async (req: Request, res: Response) => {
+  try {
+    const ok = await clearFlag(req.params.name);
+    if (!ok) { res.status(404).json({ error: 'Unknown feature flag' }); return; }
+    await auditLog({
+      actor_id: req.user!.id, actor_email: req.user!.email ?? null, action: 'feature_flag.cleared', entity_type: 'feature_flag',
+      metadata: { flag: req.params.name }, ip_address: req.ip ?? null, user_agent: req.get('user-agent') ?? null,
+    });
+    res.json({ success: true, name: req.params.name });
+  } catch { res.status(500).json({ error: 'Failed to clear flag' }); }
 });
 
 module.exports = router;

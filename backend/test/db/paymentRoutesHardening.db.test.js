@@ -108,3 +108,16 @@ describe('F-020 sandbox pages', () => {
     expect(res.text).toContain('window.location.href="http://localhost:3002"');
   });
 });
+
+describe('NB-553 public Chapa callback answers without order details', () => {
+  it('confirms the payment and returns only success and the reference', async () => {
+    global.fetch.mockImplementationOnce(async () => ({
+      ok: true, status: 200, json: async () => ({ status: 'success', data: { status: 'success', amount: 250, currency: 'ETB' } }),
+    }));
+    const res = await request(app).get(`/api/orders/chapa/verify/${txRef}`);
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ success: true, tx_ref: txRef });
+    const { rows: [o] } = await pool.query('SELECT status FROM orders WHERE id = $1', [orderId]);
+    expect(o.status).toBe('paid');
+  });
+});

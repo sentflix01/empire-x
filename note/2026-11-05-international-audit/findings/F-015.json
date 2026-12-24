@@ -33,5 +33,7 @@
   ],
   "impact": "Anyone with log or Sentry access (staff, the log host, Sentry as processor) can open a guest's order: name, phone, email, address, payment receipts, and report payment on their behalf.",
   "fix": "Log a route template instead of the raw URL (req.route?.path or a regex that replaces /link/<token> with /link/:token); extend pino redact paths to req.headers.cookie, res.headers['set-cookie'], *.token, *.otpCode, *.access_token, *.email, *.phone; add Sentry beforeSend/beforeSendTransaction that strips tokens from URLs and breadcrumbs. Consider moving the token to a fragment or POST body for API calls.",
-  "effort": "S"
+  "effort": "S",
+  "resolution": "fixed",
+  "fixed_in": "FIXES.md (F-015)"
 }

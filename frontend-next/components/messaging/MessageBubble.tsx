@@ -16,6 +16,7 @@ import { fmtTime } from '@/lib/date';
 import { cn } from '@/lib/utils';
 import type { ChatMessage } from '@/lib/chatRules';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/messages';
 
 type Tick = React.ComponentProps<typeof MessageTicks>['tick'];
 
@@ -110,8 +111,8 @@ export default function MessageBubble({
           {quote && (
             <button type="button" onClick={() => msg.reply_to_id && onQuoteClick?.(msg.reply_to_id)}
               className={cn('mb-1 block w-full rounded-s border-s-2 ps-2 text-start', isMe ? 'border-rating' : 'border-primary')}>
-              <span className="block truncate text-[11px] font-semibold text-primary">{quote.name}</span>
-              <span className="block truncate text-[11px] text-muted-foreground">{quote.text}</span>
+              <span className="block truncate text-xs font-semibold text-primary">{quote.name}</span>
+              <span className="block truncate text-xs text-muted-foreground">{quote.text}</span>
             </button>
           )}
 
@@ -131,8 +132,8 @@ export default function MessageBubble({
           )}
 
           <div className={cn('flex items-center justify-end gap-1', msg.type === 'image' ? 'px-2 pb-1' : '-mb-0.5 mt-0.5')}>
-            {msg.edited && <span className="text-[10px] italic text-muted-foreground">{t('messages.edited')}</span>}
-            <span className="text-[10px] text-muted-foreground">{fmtTime(msg.created_at)}</span>
+            {msg.edited && <span className="text-xs italic text-muted-foreground">{t('messages.edited')}</span>}
+            <span className="text-xs text-muted-foreground">{fmtTime(msg.created_at)}</span>
             {isMe && <MessageTicks tick={failed ? 'failed' : waiting ? 'sending' : tick} />}
           </div>
         </div>

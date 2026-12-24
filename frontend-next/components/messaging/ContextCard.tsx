@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { ClipboardList, Package, ShoppingBag, Store } from 'lucide-react';
 import SafeImage from '@/components/ui/SafeImage';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/messages';
 
 export interface ContextCardData { kind: 'product' | 'order' | 'showroom' | 'quote'; id?: string; title: string; image?: string | null; url?: string; status?: string }
 
@@ -39,7 +40,7 @@ export default function ContextCard({ content, mine }: { content: string; mine?:
           : <Icon className="h-5 w-5 text-muted-foreground" aria-hidden="true" />}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="flex items-center gap-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+        <p className="flex items-center gap-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
           <Icon className="h-3 w-3" aria-hidden="true" />{t(label)}{status}
         </p>
         <p className="truncate text-sm font-semibold text-foreground">{card.title}</p>

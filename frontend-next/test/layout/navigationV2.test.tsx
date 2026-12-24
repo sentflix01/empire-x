@@ -108,13 +108,27 @@ describe('navigation_v2 on', () => {
     expect(within(bar).queryByRole('button', { name: /Social Feed|Business Feed/ })).toBeNull();
   });
 
+  it('opens the phone menu as a named dialog and gives focus back on Escape (NB-332)', async () => {
+    render(<AppLayout><p>page</p></AppLayout>);
+    const more = within(screen.getByRole('navigation', { name: 'Mobile navigation' })).getByRole('button', { name: /^More/ });
+    more.focus();
+    fireEvent.click(more);
+    const drawer = await screen.findByRole('dialog', { name: 'More' });
+    expect(drawer).toHaveAttribute('aria-modal', 'true');
+    expect(more).toHaveAttribute('aria-expanded', 'true');
+    await waitFor(() => expect(drawer.contains(document.activeElement)).toBe(true));
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    await waitFor(() => expect(more).toHaveAttribute('aria-expanded', 'false'));
+    await waitFor(() => expect(document.activeElement).toBe(more));
+  });
+
   it("opens the settings menu from the More menu's Settings", async () => {
     render(<AppLayout><p>page</p></AppLayout>);
     const bar = screen.getByRole('navigation', { name: 'Mobile navigation' });
     fireEvent.click(within(bar).getByRole('button', { name: /^More/ }));
     const footer = screen.getAllByRole('button', { name: /Log out/ }).at(-1)!.parentElement!;
     fireEvent.click(within(footer).getByRole('button', { name: 'Settings' }));
-    const menu = await screen.findByRole('dialog', { name: 'Settings' });
+    let menu = await screen.findByRole('dialog', { name: 'Settings' });
     expect(menu).toHaveAttribute('aria-modal', 'true'); // hides the floating launchers
     expect(menu.style.zIndex).toBe('var(--z-index-drawer)'); // above the More menu it opens from
     expect(within(menu).getByRole('button', { name: /Language/ })).toBeInTheDocument();
@@ -122,6 +136,12 @@ describe('navigation_v2 on', () => {
     expect(within(menu).getByRole('link', { name: 'Account Settings' })).toHaveAttribute('href', '/account');
     expect(within(menu).getByRole('link', { name: 'Analytics' })).toHaveAttribute('href', '/analytics');
     expect(within(menu).queryByRole('link', { name: 'Admin Panel' })).toBeNull();
+    // Escape closes this menu only; the More menu under it stays open.
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Settings' })).toBeNull());
+    expect(within(bar).getByRole('button', { name: /^More/, hidden: true })).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(within(footer).getByRole('button', { name: 'Settings' }));
+    menu = await screen.findByRole('dialog', { name: 'Settings' });
     // Language shows the chosen short form and opens the language picker; the menu closes.
     const language = within(menu).getByRole('button', { name: /Language/ });
     expect(language).toHaveTextContent('አማ');
@@ -172,5 +192,16 @@ describe('navigation_v2 off', () => {
     // The drawer keeps its own Settings button next to Log out.
     const footer = screen.getAllByRole('button', { name: /Log out/ }).at(-1)!.parentElement!;
     expect(within(footer).getByRole('button', { name: 'Settings' })).toBeInTheDocument();
+  });
+  it('marks the current page for screen readers, not only by colour (audit NB-325)', () => {
+    render(<AppLayout><p>page</p></AppLayout>);
+    const sidebar = screen.getByRole('navigation', { name: 'Main navigation' });
+    const current = within(sidebar).getAllByRole('link').filter((a) => a.getAttribute('aria-current') === 'page');
+    expect(current.map((a) => a.getAttribute('href'))).toEqual(['/feed']);
+    // A bar at the start edge and bold text, so the state does not rely on colour.
+    expect(current[0].className).toMatch(/before:bg-primary/);
+    expect(current[0].className).toMatch(/font-semibold/);
+    const others = within(sidebar).getAllByRole('link').filter((a) => a.getAttribute('aria-current') !== 'page');
+    expect(others.length).toBeGreaterThan(0);
   });
 });

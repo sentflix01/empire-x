@@ -256,15 +256,17 @@
      full-strength ring colour, offset from the control). In the base layer so
      components that style their own focus state still win. */
   :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
-  body { background-color: hsl(var(--background)); color: hsl(var(--foreground)); font-family: var(--font-body); }
+  /* Ethiopic letters come from Noto Sans Ethiopic (app/layout.tsx, NB-339):
+     Inter has none, so the browser moves on to the next family for them. */
+  body { background-color: hsl(var(--background)); color: hsl(var(--foreground)); font-family: var(--font-body), var(--font-ethiopic, 'Noto Sans Ethiopic'), ui-sans-serif, system-ui, sans-serif; }
 }
 
 .font-display { font-family: var(--font-display); }
-.font-body    { font-family: var(--font-body); }
+.font-body    { font-family: var(--font-body), var(--font-ethiopic, 'Noto Sans Ethiopic'), ui-sans-serif, system-ui, sans-serif; }
 
-/* ── Dark mode: white panels become cards; light-mode text colours become lighter ── */
-.dark .bg-white  { background-color: hsl(var(--card)) !important; color: hsl(var(--card-foreground)); }
-.dark .text-black { color: hsl(var(--foreground)) !important; }
+/* ── Dark mode: light-mode text colours become lighter ──
+   A panel uses bg-card. bg-white stays white in both themes (QR codes, switch
+   knobs, buttons on a photo or blue fill), with text-hero-ink or text-brand-blue. */
 .dark .text-primary { color: #93b4fb; }
 .dark .text-destructive { color: #f87171; }
 /* Status and secondary text: lighter shades on dark backgrounds (F-046). */
@@ -466,7 +468,9 @@ html {
   display: block;
   transform-style: preserve-3d;
   -webkit-transform-style: preserve-3d;
-  animation: ai-coin-flip 4.8s ease-in-out infinite;
+  /* One flip on arrival, under five seconds, then it rests on its front
+     (audit NB-073; WCAG 2.2.2 Pause, Stop, Hide). Reduced motion: no flip. */
+  animation: ai-coin-flip 4.8s ease-in-out 1;
 }
 
 .ai-flip-coin-face {
@@ -488,7 +492,7 @@ html {
 
 .ai-flip-coin-back {
   flex-direction: column;
-  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 48%, #7c3aed 100%);
+  background: hsl(var(--brand-secondary)); /* AI assistant colour */
   transform: rotateY(180deg);
 }
 
@@ -508,8 +512,9 @@ html {
   display: block;
   transform-style: preserve-3d;
   -webkit-transform-style: preserve-3d;
-  animation: ai-coin-flip 4.8s ease-in-out infinite;
-  /* slight offset so the two coins don't flip in perfect sync */
+  /* One flip, under five seconds (audit NB-073; WCAG 2.2.2); the offset starts
+     it half-way, so the two coins don't flip in sync and this one ends sooner. */
+  animation: ai-coin-flip 4.8s ease-in-out 1;
   animation-delay: -2.4s;
 }
 
@@ -532,7 +537,7 @@ html {
 
 .pg-flip-coin-back {
   flex-direction: column;
-  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 48%, #7c3aed 100%);
+  background: hsl(var(--primary));
   transform: rotateY(180deg);
 }
 

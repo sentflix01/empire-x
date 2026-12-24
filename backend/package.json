@@ -27,6 +27,7 @@
     "build": "tsc --project tsconfig.json",
     "test": "node test/e2e.test.js",
     "test:unit": "jest --runInBand",
+    "test:coverage": "jest --runInBand --forceExit --testTimeout=10000 --coverage",
     "test:keploy:record": "keploy record -c 'npx tsx index.ts'",
     "test:keploy:test": "keploy test -c 'npx tsx index.ts'",
     "typecheck": "tsc --noEmit",
@@ -46,7 +47,9 @@
     "backup": "tsx scripts/backup-database.js",
     "backup:verify": "tsx scripts/verify-backup.js",
     "docs:api": "tsx scripts/generate-api-docs.js",
-    "test:db": "jest --config jest.db.config.js --runInBand --forceExit"
+    "metrics": "tsx scripts/north-star.js",
+    "test:db": "jest --config jest.db.config.js --runInBand --forceExit",
+    "test:db:coverage": "jest --config jest.db.config.js --runInBand --forceExit --coverage"
   },
   "jest": {
     "testEnvironment": "node",
@@ -82,7 +85,26 @@
     ],
     "setupFilesAfterEnv": [
       "<rootDir>/test/helpers/setupTests.js"
-    ]
+    ],
+    "coverageProvider": "v8",
+    "collectCoverageFrom": [
+      "index.ts",
+      "{routes,lib,middleware,services,utils,db}/**/*.{ts,js,cjs}",
+      "!**/node_modules/**",
+      "!dist/**"
+    ],
+    "coverageReporters": [
+      "text-summary",
+      "json-summary"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "statements": 43,
+        "branches": 66,
+        "functions": 54,
+        "lines": 43
+      }
+    }
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1193.0",

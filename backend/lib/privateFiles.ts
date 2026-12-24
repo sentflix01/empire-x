@@ -222,3 +222,65 @@ export async function deletePrivateFile(ref: string): Promise<void> {
   });
   if (!response.ok && response.status !== 404) throw new Error(`Private file delete failed [${response.status}]`);
 }
+
+/** One direct child of a private folder: a file (with its age) or a sub-folder. */
+export interface PrivateEntry {
+  /** The child's name, relative to the folder. */
+  name: string;
+  /** "private:<folder>/<name>" for a file; null for a sub-folder. */
+  ref: string | null;
+  /** When the file was stored; null for a sub-folder or when storage did not say. */
+  createdAt: Date | null;
+}
+
+const LIST_PAGE = 1000;
+
+/**
+ * Lists the direct children of `folder` (for example "verification" or
+ * "verification/<userId>"). Used by retention jobs to find files no row
+ * points at (lib/verificationRetention.ts). A folder that does not exist
+ * lists as empty. Throws when private storage is not configured or the
+ * storage request fails.
+ */
+export async function listPrivateFiles(folder: string): Promise<PrivateEntry[]> {
+  if (!/^[A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+)*$/.test(folder)) throw new Error('Invalid private folder');
+  const s = store();
+  if (!s) throw unavailable();
+  if (s.kind === 'local') {
+    const dir = path.join(s.dir, ...folder.split('/'));
+    let dirents: fs.Dirent[];
+    try { dirents = await fs.promises.readdir(dir, { withFileTypes: true }); } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === 'ENOENT') return [];
+      throw err;
+    }
+    return Promise.all(dirents.map(async (d) => {
+      if (d.isDirectory()) return { name: d.name, ref: null, createdAt: null };
+      const stat = await fs.promises.stat(path.join(dir, d.name));
+      return { name: d.name, ref: `${PRIVATE_REF_PREFIX}${folder}/${d.name}`, createdAt: stat.mtime };
+    }));
+  }
+  const entries: PrivateEntry[] = [];
+  for (let offset = 0; ; offset += LIST_PAGE) {
+    const response = await fetch(`${s.projectUrl}/storage/v1/object/list/${encodeURIComponent(s.bucket)}`, {
+      method: 'POST',
+      headers: { ...getSupabaseStorageAuthHeaders(s.key), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prefix: folder, limit: LIST_PAGE, offset, sortBy: { column: 'name', order: 'asc' } }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!response.ok) throw new Error(`Private file list failed [${response.status}]`);
+    const page = await response.json() as Array<{ name?: string; id?: string | null; created_at?: string | null }>;
+    if (!Array.isArray(page)) throw new Error('Private file list returned an unexpected shape');
+    for (const item of page) {
+      if (!item.name || item.name === '.emptyFolderPlaceholder') continue;
+      // Folders (common prefixes) come back with a null id.
+      const isFolder = item.id == null;
+      entries.push({
+        name: item.name,
+        ref: isFolder ? null : `${PRIVATE_REF_PREFIX}${folder}/${item.name}`,
+        createdAt: !isFolder && item.created_at ? new Date(item.created_at) : null,
+      });
+    }
+    if (page.length < LIST_PAGE) break;
+  }
+  return entries;
+}

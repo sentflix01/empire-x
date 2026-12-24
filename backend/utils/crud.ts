@@ -13,9 +13,16 @@ import pool from '../db/pool';
 import { liveSubscriptionSql } from '../lib/liveBusinessSql';
 import type { FilterObject, WhereResult, SortResult, ListOptions } from '../lib/types';
 import { notPrivateBusinessSql, ownerActiveSql, productNotPrivateSql } from '../lib/siteVisibility';
+import { privacyDistanceSql, snapPoint, type GeoPoint } from '../lib/locationPrivacy';
 
 /** publicOnly: hide rows that belong to a private business (anonymous readers). */
-type ReadScope = { realOnly?: boolean; paidBusinessGrace?: boolean; publicOnly?: boolean };
+type ReadScope = { realOnly?: boolean; paidBusinessGrace?: boolean; publicOnly?: boolean; columns?: readonly string[] };
+
+/** The select list: the named columns (sanitized, table-qualified) or every column. */
+function selectList(table: string, columns?: readonly string[]): string {
+  const cols = (columns ?? []).map(sanitizeColumn).filter(Boolean);
+  return cols.length ? cols.map((c) => `${table}.${c}`).join(', ') : '*';
+}
 const REAL_MODE_OWNER_COLUMNS: Record<string, string> = {
   businesses: 'owner_id',
   posts: 'author_id', products: 'seller_id', showrooms: 'owner_id',
@@ -45,9 +52,9 @@ function paidBusinessClause(table: string, enabled: boolean): string {
   return '';
 }
 
-/** A deleted account's business is never listed (DECISIONS 2026-12-23). */
+/** A deleted account's business and its website are never listed (DECISIONS 2026-12-23). */
 function ownerActiveClause(table: string): string {
-  return table === 'businesses' ? ` AND ${ownerActiveSql('businesses.owner_id')}` : '';
+  return table === 'businesses' || table === 'showrooms' ? ` AND ${ownerActiveSql(`${table}.owner_id`)}` : '';
 }
 
 function publicOnlyClause(table: string, enabled: boolean): string {
@@ -161,19 +168,55 @@ export function parseSort(sort: unknown = '-created_at'): SortResult {
 /**
  * List records from a table with optional filter, sort, and limit.
  * Max limit is capped at 500 to prevent accidental full-table dumps.
+ * `columns` names the columns to return (default every column); the feed
+ * uses it to send only what a card draws (audit NB-511).
  */
 export async function listRecords<T extends Record<string, unknown>>(
   table: string,
   options: ListOptions & ReadScope = {}
 ): Promise<T[]> {
-  const { filter = {}, sort = '-created_at', limit = 50, realOnly = false, paidBusinessGrace = false, publicOnly = false } = options;
+  const { filter = {}, sort = '-created_at', limit = 50, realOnly = false, paidBusinessGrace = false, publicOnly = false, columns } = options;
   validateTable(table);
   const { clause, values } = buildWhere(filter);
   const { col, dir } = parseSort(sort);
   const lim = Math.min(parseInt(String(limit), 10) || 50, 500);
   const { rows } = await pool.query(
-    `SELECT * FROM ${table} ${clause}${clause ? '' : 'WHERE TRUE'}${realModeClause(table, realOnly)}${unexpiredShowroomClause(table)}${paidBusinessClause(table, paidBusinessGrace)}${publicOnlyClause(table, publicOnly)}${ownerActiveClause(table)} ORDER BY ${col} ${dir} LIMIT $${values.length + 1}`,
+    `SELECT ${selectList(table, columns)} FROM ${table} ${clause}${clause ? '' : 'WHERE TRUE'}${realModeClause(table, realOnly)}${unexpiredShowroomClause(table)}${paidBusinessClause(table, paidBusinessGrace)}${publicOnlyClause(table, publicOnly)}${ownerActiveClause(table)} ORDER BY ${col} ${dir} LIMIT $${values.length + 1}`,
     [...values, lim]
+  );
+  return rows as T[];
+}
+
+/**
+ * Like listRecords, but nearest first from a viewer's point (audit NB-014):
+ * rows with a map pin by privacy distance (lib/locationPrivacy.ts), then rows
+ * without a pin, newest first. A site (showroom) is measured from its
+ * business's pin. With maxKm only pinned rows within that distance return.
+ * The same visibility clauses as listRecords apply.
+ */
+export async function listNearestRecords<T extends Record<string, unknown>>(
+  table: 'businesses' | 'showrooms',
+  viewer: GeoPoint,
+  options: { filter?: FilterObject; limit?: number; maxKm?: number | null } & ReadScope = {},
+): Promise<T[]> {
+  const { filter = {}, limit = 50, maxKm = null, realOnly = false, paidBusinessGrace = false, publicOnly = false, columns } = options;
+  validateTable(table);
+  const { clause, values } = buildWhere(filter);
+  const lim = Math.min(parseInt(String(limit), 10) || 50, 500);
+  const cell = snapPoint(viewer);
+  const n = values.length;
+  const params: unknown[] = [...values, viewer.lat, viewer.lon, cell.lat, cell.lon];
+  const businessDistance = privacyDistanceSql('b', `$${n + 1}`, `$${n + 2}`, `$${n + 3}`, `$${n + 4}`);
+  const distance = table === 'businesses'
+    ? `(SELECT ${businessDistance} FROM businesses b WHERE b.id = businesses.id)`
+    : `(SELECT ${businessDistance} FROM businesses b WHERE b.id = showrooms.business_id)`;
+  let within = '';
+  if (maxKm !== null) { params.push(maxKm); within = ` AND ${distance} <= $${params.length}::float8 + 1e-9`; }
+  params.push(lim);
+  const { rows } = await pool.query(
+    `SELECT ${selectList(table, columns)} FROM ${table} ${clause}${clause ? '' : 'WHERE TRUE'}${realModeClause(table, realOnly)}${unexpiredShowroomClause(table)}${paidBusinessClause(table, paidBusinessGrace)}${publicOnlyClause(table, publicOnly)}${ownerActiveClause(table)}${within}
+     ORDER BY ${distance} ASC NULLS LAST, ${table}.created_at DESC LIMIT $${params.length}`,
+    params,
   );
   return rows as T[];
 }
@@ -254,6 +297,7 @@ export async function deleteRecord(table: string, id: string): Promise<void> {
 // All existing require('../utils/crud') callers continue to work unchanged.
 module.exports = {
   listRecords,
+  listNearestRecords,
   getRecord,
   createRecord,
   updateRecord,

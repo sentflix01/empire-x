@@ -19,8 +19,12 @@ name: Weekly Restore Drill
 #   BACKUP_R2_ACCESS_KEY_ID    or R2_ACCESS_KEY_ID      (read-only key is enough)
 #   BACKUP_R2_SECRET_ACCESS_KEY or R2_SECRET_ACCESS_KEY
 #   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID         (optional alerting)
-# Without the R2 secrets the drill is SKIPPED with a warning annotation; the
-# run is then not evidence of a working restore.
+# Without the R2 secrets the drill FAILS with an error annotation (audit
+# NB-301); a skipped drill is not evidence of a working restore.
+# Missing secrets FAIL the run (audit NB-301), so a green run always means the
+# job really ran. To go back to a warning-only skip, set the repository
+# variable ALLOW_UNCONFIGURED_SAFETY_JOBS=true (Settings → Secrets and
+# variables → Actions → Variables). Decision: project-brain/DECISIONS.md, 2026-12-18.
 #
 # The dump holds production personal data. It lives only on this ephemeral
 # runner, is never uploaded as an artifact, and is deleted at the end.
@@ -66,14 +70,17 @@ jobs:
       MAX_BACKUP_AGE_HOURS: '48'
       R2_BUCKET: ${{ secrets.BACKUP_R2_BUCKET_NAME }}
       R2_ACCOUNT: ${{ secrets.BACKUP_R2_ACCOUNT_ID || secrets.R2_ACCOUNT_ID }}
-      AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_R2_ACCESS_KEY_ID || secrets.R2_ACCESS_KEY_ID }}
-      AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_R2_SECRET_ACCESS_KEY || secrets.R2_SECRET_ACCESS_KEY }}
+      # A read-only key when there is one (NB-346). Both halves switch together.
+      AWS_ACCESS_KEY_ID: ${{ (secrets.BACKUP_R2_READ_SECRET_ACCESS_KEY && secrets.BACKUP_R2_READ_ACCESS_KEY_ID) || secrets.BACKUP_R2_ACCESS_KEY_ID || secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ (secrets.BACKUP_R2_READ_ACCESS_KEY_ID && secrets.BACKUP_R2_READ_SECRET_ACCESS_KEY) || secrets.BACKUP_R2_SECRET_ACCESS_KEY || secrets.R2_SECRET_ACCESS_KEY }}
       AWS_DEFAULT_REGION: auto
       AWS_EC2_METADATA_DISABLED: 'true'
 
     steps:
       - name: Check backup secrets
         id: secrets
+        env:
+          ALLOW_UNCONFIGURED: ${{ vars.ALLOW_UNCONFIGURED_SAFETY_JOBS }}
         run: |
           missing=""
           [ -n "$R2_BUCKET" ] || missing="$missing BACKUP_R2_BUCKET_NAME"
@@ -81,8 +88,13 @@ jobs:
           [ -n "$AWS_ACCESS_KEY_ID" ] || missing="$missing BACKUP_R2_ACCESS_KEY_ID/R2_ACCESS_KEY_ID"
           [ -n "$AWS_SECRET_ACCESS_KEY" ] || missing="$missing BACKUP_R2_SECRET_ACCESS_KEY/R2_SECRET_ACCESS_KEY"
           if [ -n "$missing" ]; then
-            echo "::warning title=Restore drill SKIPPED::Missing Actions secrets:${missing}. No restore was tested; this run is not evidence that backups are restorable."
             echo "configured=false" >> "$GITHUB_OUTPUT"
+            if [ "$ALLOW_UNCONFIGURED" = "true" ]; then
+              echo "::warning title=Restore drill SKIPPED::Missing Actions secrets:${missing}. No restore was tested; this run is not evidence that backups are restorable."
+            else
+              echo "::error title=Restore drill NOT RUN::Missing Actions secrets:${missing}. No restore was tested (audit NB-066, NB-301)."
+              exit 1
+            fi
           else
             echo "configured=true" >> "$GITHUB_OUTPUT"
           fi
@@ -100,7 +112,8 @@ jobs:
       - name: Install backend dependencies
         if: steps.secrets.outputs.configured == 'true'
         working-directory: backend
-        run: npm ci --no-audit --no-fund
+        # No install scripts: the job env holds the R2 backup keys (audit NB-347).
+        run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Install PostgreSQL 17 client
         if: steps.secrets.outputs.configured == 'true'

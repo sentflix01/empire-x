@@ -1,6 +1,8 @@
 ﻿'use client';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { Trans, useTranslation } from 'react-i18next';
+import '@/lib/english/privacyPage';
 import {
    Lock, Eye,
   ChevronRight, CheckCircle, AlertTriangle, FileText, Mail,
@@ -121,7 +123,8 @@ const DEFAULT_PRIVACY: PrivacySettings = {
 };
 
 /** People I blocked / muted / restricted, each with an undo button. */
-function PeopleList({ kind, title, undo, empty }: { kind: 'blocked' | 'muted' | 'restricted'; title: string; undo: string; empty: string }) {
+function PeopleList({ kind, title, undo, done, empty }: { kind: 'blocked' | 'muted' | 'restricted'; title: string; undo: string; done: string; empty: string }) {
+  const { t } = useTranslation();
   const [people, setPeople] = useState<Array<{ user_id: string; display_name?: string | null }> | null>(null);
   useEffect(() => {
     client.get('/api/social/people', { params: { kind } }).then(({ data }) => setPeople(Array.isArray(data) ? data : [])).catch(() => setPeople([]));
@@ -130,16 +133,16 @@ function PeopleList({ kind, title, undo, empty }: { kind: 'blocked' | 'muted' | 
   return (
     <div className="px-4 py-3">
       <p className="text-sm font-semibold">{title}</p>
-      {people === null ? <p className="text-xs text-muted-foreground">Loading…</p>
+      {people === null ? <p className="text-xs text-muted-foreground">{t('common.loading')}</p>
         : people.length === 0 ? <p className="text-xs text-muted-foreground">{empty}</p>
         : (
           <ul className="mt-1 divide-y divide-border/40">
             {people.map((p) => (
               <li key={p.user_id} className="flex min-h-11 items-center justify-between gap-2">
-                <Link href={`/profile/${p.user_id}?view=personal`} className="truncate text-sm hover:underline">{p.display_name || 'Member'}</Link>
+                <Link href={`/profile/${p.user_id}?view=personal`} className="truncate text-sm hover:underline">{p.display_name || t('privacyPage.member')}</Link>
                 <button type="button" onClick={async () => {
-                  try { await client.delete(`/api/social/${path}/${p.user_id}`); setPeople((list) => (list ?? []).filter((x) => x.user_id !== p.user_id)); toast.success(`${undo} done`); }
-                  catch { toast.error('Could not update'); }
+                  try { await client.delete(`/api/social/${path}/${p.user_id}`); setPeople((list) => (list ?? []).filter((x) => x.user_id !== p.user_id)); toast.success(done); }
+                  catch { toast.error(t('privacyPage.updateFailed')); }
                 }} className="min-h-9 rounded-full border border-border px-3 text-xs font-semibold hover:bg-secondary">{undo}</button>
               </li>
             ))}
@@ -150,6 +153,7 @@ function PeopleList({ kind, title, undo, empty }: { kind: 'blocked' | 'muted' | 
 }
 
 function PrivacyAndSecurityView() {
+  const { t } = useTranslation();
   const { logout } = useAuth();
 
   // Saved on the server (/api/social/privacy) and enforced there (lib/socialGraph.ts).
@@ -166,12 +170,22 @@ function PrivacyAndSecurityView() {
       toast.success(done);
     } catch {
       setPrivacy(before);
-      toast.error('Could not save this setting');
+      toast.error(t('privacyPage.saveFailed'));
     }
   };
   const [dataAnalytics, setDataAnalytics] = useState(true);
   const [marketingEmails, setMarketingEmails] = useState(false);
-  const [twoFactorEnabled] = useState(false);
+  // The real two-step sign-in status (audit NB-329): it is set up on /account.
+  // null while loading or when the server does not offer it to this account.
+  const [twoFactor, setTwoFactor] = useState<{ enabled: boolean; setup_allowed: boolean } | null>(null);
+  useEffect(() => {
+    let active = true;
+    client.get('/api/auth/mfa/status')
+      .then((r) => { if (active) setTwoFactor(r.data as { enabled: boolean; setup_allowed: boolean }); })
+      .catch(() => { if (active) setTwoFactor(null); });
+    return () => { active = false; };
+  }, []);
+  const twoFactorOffered = !!twoFactor && (twoFactor.enabled || twoFactor.setup_allowed);
   const [loadingExport, setLoadingExport] = useState(false);
   const [loadingDelete, setLoadingDelete] = useState(false);
 
@@ -184,8 +198,8 @@ function PrivacyAndSecurityView() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = 'my-nodbusiness-data.json'; a.click();
       URL.revokeObjectURL(url);
-      toast.success('Data exported successfully');
-    } catch { toast.error('Export failed'); }
+      toast.success(t('privacyPage.exported'));
+    } catch { toast.error(t('privacyPage.exportFailed')); }
     setLoadingExport(false);
   };
 
@@ -198,10 +212,10 @@ function PrivacyAndSecurityView() {
     try {
       await client.delete('/api/auth/me', { data: { password: deletePassword || undefined, confirm: deleteConfirm } });
       setDeleteOpen(false);
-      toast.success('Account deleted');
+      toast.success(t('privacyPage.deleted'));
       logout('/');
     } catch (err: any) {
-      toast.error(err?.error ?? 'Could not delete account. Contact support.');
+      toast.error(err?.error ?? t('privacyPage.deleteFailed'));
     }
     setLoadingDelete(false);
   };
@@ -216,166 +230,171 @@ function PrivacyAndSecurityView() {
             <ShieldCheck className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h1 className="font-bold text-lg leading-tight">Privacy &amp; Security</h1>
-            <p className="text-white/75 text-xs">Control your data and account safety</p>
+            <h1 className="font-bold text-lg leading-tight">{t('privacyPage.title')}</h1>
+            <p className="text-white/75 text-xs">{t('privacyPage.subtitle')}</p>
           </div>
         </div>
         <div className="flex items-center gap-1.5 mt-3 bg-white/10 rounded-xl px-3 py-2">
           <CheckCircle className="w-3.5 h-3.5 text-white/80 shrink-0" />
-          <p className="text-xs text-white/85">Your account is protected. Data encrypted at rest and in transit.</p>
+          <p className="text-xs text-white/85">{t('privacyPage.protected')}</p>
         </div>
       </div>
 
       {/* ── Messaging Privacy ── */}
-      <Section title="Messaging Privacy" icon={Eye} iconColor="text-primary" iconBg="bg-primary-subtle">
+      <Section title={t('privacyPage.messagingSection')} icon={Eye} iconColor="text-primary" iconBg="bg-primary-subtle">
         <SelectRow
-          label="Last Seen & Online"
-          description="Who can see when you were last active"
+          label={t('privacyPage.lastSeen')}
+          description={t('privacyPage.lastSeenHelp')}
           value={privacy.presence_visibility}
           options={[
-            { value: 'everyone', label: 'Everyone' },
-            { value: 'nobody', label: 'Nobody' },
+            { value: 'everyone', label: t('privacyPage.everyone') },
+            { value: 'nobody', label: t('privacyPage.nobody') },
           ]}
-          onChange={v => savePrivacy({ presence_visibility: v as PrivacySettings['presence_visibility'] }, 'Last seen setting saved')}
+          onChange={v => savePrivacy({ presence_visibility: v as PrivacySettings['presence_visibility'] }, t('privacyPage.lastSeenSaved'))}
         />
         <ToggleRow
-          label="Read receipts"
-          description="Show “Seen” when you read a message. If you turn this off, you won’t see when others read yours either."
+          label={t('privacyPage.receipts')}
+          description={t('privacyPage.receiptsHelp')}
           checked={privacy.read_receipts}
-          onChange={v => savePrivacy({ read_receipts: v }, v ? 'Read receipts on' : 'Read receipts off')}
+          onChange={v => savePrivacy({ read_receipts: v }, v ? t('privacyPage.receiptsOn') : t('privacyPage.receiptsOff'))}
         />
         <SelectRow
-          label="Who can message me"
-          description="People who can start a new chat with you"
+          label={t('privacyPage.whoMessage')}
+          description={t('privacyPage.whoMessageHelp')}
           value={privacy.message_policy}
           options={[
-            { value: 'everyone', label: 'Everyone' },
-            { value: 'followers', label: 'My followers' },
-            { value: 'nobody', label: 'Nobody' },
+            { value: 'everyone', label: t('privacyPage.everyone') },
+            { value: 'followers', label: t('privacyPage.followers') },
+            { value: 'nobody', label: t('privacyPage.nobody') },
           ]}
-          onChange={v => savePrivacy({ message_policy: v as PrivacySettings['message_policy'] }, 'Message setting saved')}
+          onChange={v => savePrivacy({ message_policy: v as PrivacySettings['message_policy'] }, t('privacyPage.messageSaved'))}
         />
       </Section>
 
       {/* ── Posts & Profile ── */}
-      <Section title="Posts & Profile" icon={Eye} iconColor="text-success" iconBg="bg-success-subtle">
+      <Section title={t('privacyPage.postsSection')} icon={Eye} iconColor="text-success" iconBg="bg-success-subtle">
         <SelectRow
-          label="Who can see my posts"
-          description="Your name and photo stay visible so people can find you"
+          label={t('privacyPage.whoPosts')}
+          description={t('privacyPage.whoPostsHelp')}
           value={privacy.profile_visibility}
           options={[
-            { value: 'public', label: 'Everyone' },
-            { value: 'followers', label: 'My followers' },
-            { value: 'private', label: 'Only me' },
+            { value: 'public', label: t('privacyPage.everyone') },
+            { value: 'followers', label: t('privacyPage.followers') },
+            { value: 'private', label: t('privacyPage.onlyMe') },
           ]}
-          onChange={v => savePrivacy({ profile_visibility: v as PrivacySettings['profile_visibility'] }, 'Post visibility saved')}
+          onChange={v => savePrivacy({ profile_visibility: v as PrivacySettings['profile_visibility'] }, t('privacyPage.postsSaved'))}
         />
         <SelectRow
-          label="Who can comment on my new posts"
-          description="You can change it for any single post from its More menu"
+          label={t('privacyPage.whoComment')}
+          description={t('privacyPage.whoCommentHelp')}
           value={privacy.default_comment_policy}
           options={[
-            { value: 'everyone', label: 'Everyone' },
-            { value: 'followers', label: 'My followers' },
-            { value: 'off', label: 'No one' },
+            { value: 'everyone', label: t('privacyPage.everyone') },
+            { value: 'followers', label: t('privacyPage.followers') },
+            { value: 'off', label: t('privacyPage.noOne') },
           ]}
-          onChange={v => savePrivacy({ default_comment_policy: v as PrivacySettings['default_comment_policy'] }, 'Comment setting saved')}
+          onChange={v => savePrivacy({ default_comment_policy: v as PrivacySettings['default_comment_policy'] }, t('privacyPage.commentSaved'))}
         />
         <ToggleRow
-          label="Appear in Search"
-          description="Let other people find you by name"
+          label={t('privacyPage.inSearch')}
+          description={t('privacyPage.inSearchHelp')}
           checked={privacy.searchable}
-          onChange={v => savePrivacy({ searchable: v }, v ? 'You appear in search' : 'You no longer appear in search')}
+          onChange={v => savePrivacy({ searchable: v }, v ? t('privacyPage.searchOn') : t('privacyPage.searchOff'))}
         />
         <ToggleRow
-          label="Show my reactions"
-          description="Show your name in a post's “who reacted” list"
+          label={t('privacyPage.showReactions')}
+          description={t('privacyPage.showReactionsHelp')}
           checked={privacy.show_reactions}
-          onChange={v => savePrivacy({ show_reactions: v }, 'Reaction setting saved')}
+          onChange={v => savePrivacy({ show_reactions: v }, t('privacyPage.reactionSaved'))}
         />
       </Section>
 
       {/* ── People you blocked, muted or restricted ── */}
-      <Section title="Blocked, Muted & Restricted" icon={Lock} iconColor="text-destructive" iconBg="bg-destructive-subtle">
-        <PeopleList kind="blocked" title="Blocked" undo="Unblock" empty="You haven’t blocked anyone." />
-        <PeopleList kind="muted" title="Muted" undo="Unmute" empty="You haven’t muted anyone." />
-        <PeopleList kind="restricted" title="Restricted" undo="Unrestrict" empty="You haven’t restricted anyone." />
+      <Section title={t('privacyPage.peopleSection')} icon={Lock} iconColor="text-destructive" iconBg="bg-destructive-subtle">
+        <PeopleList kind="blocked" title={t('privacyPage.blocked.title')} undo={t('privacyPage.blocked.undo')} done={t('privacyPage.blocked.done')} empty={t('privacyPage.blocked.empty')} />
+        <PeopleList kind="muted" title={t('privacyPage.muted.title')} undo={t('privacyPage.muted.undo')} done={t('privacyPage.muted.done')} empty={t('privacyPage.muted.empty')} />
+        <PeopleList kind="restricted" title={t('privacyPage.restricted.title')} undo={t('privacyPage.restricted.undo')} done={t('privacyPage.restricted.done')} empty={t('privacyPage.restricted.empty')} />
       </Section>
 
       {/* ── Account Security ── */}
-      <Section title="Account Security" icon={Lock} iconColor="text-brand-secondary" iconBg="bg-brand-secondary-subtle">
+      <Section title={t('privacyPage.securitySection')} icon={Lock} iconColor="text-brand-secondary" iconBg="bg-brand-secondary-subtle">
         <LinkRow
-          label="Change Password"
-          description="Update your account password regularly"
+          label={t('privacyPage.changePassword')}
+          description={t('privacyPage.changePasswordHelp')}
           href="/account"
         />
         <LinkRow
-          label="Account standing"
-          description="Moderation decisions about you, and how to appeal them"
+          label={t('privacyPage.standing')}
+          description={t('privacyPage.standingHelp')}
           href="/account/standing"
         />
-        <ToggleRow
-          label="Two-Factor Authentication"
-          description="Add an extra layer of security with TOTP (coming soon)"
-          checked={twoFactorEnabled}
-          onChange={() => toast.info('2FA is coming in the next update')}
-        />
-        <div className="px-4 py-3.5 flex items-start gap-3">
-          <AlertTriangle className="w-4 h-4 text-warning shrink-0 mt-0.5" />
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            We recommend enabling Two-Factor Authentication to protect your wallet and business data.
-          </p>
-        </div>
+        {twoFactorOffered && (
+          <LinkRow
+            label={t('privacyPage.twoFactor')}
+            description={twoFactor!.enabled
+              ? t('privacyPage.twoFactorOn')
+              : t('privacyPage.twoFactorOff')}
+            href="/account"
+          />
+        )}
+        {twoFactorOffered && !twoFactor!.enabled && (
+          <div className="px-4 py-3.5 flex items-start gap-3">
+            <AlertTriangle className="w-4 h-4 text-warning shrink-0 mt-0.5" aria-hidden="true" />
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              {t('privacyPage.twoFactorAdvice')}
+            </p>
+          </div>
+        )}
       </Section>
 
       {/* ── Data & Analytics ── */}
-      <Section title="Data & Analytics" icon={Database} iconColor="text-success" iconBg="bg-success-subtle">
+      <Section title={t('privacyPage.dataSection')} icon={Database} iconColor="text-success" iconBg="bg-success-subtle">
         <ToggleRow
-          label="Usage Analytics"
-          description="Help improve Nodbusiness by sharing anonymous usage data"
+          label={t('privacyPage.usage')}
+          description={t('privacyPage.usageHelp')}
           checked={dataAnalytics}
           onChange={setDataAnalytics}
         />
         <ToggleRow
-          label="Marketing Emails"
-          description="Receive product updates, offers, and announcements"
+          label={t('privacyPage.marketing')}
+          description={t('privacyPage.marketingHelp')}
           checked={marketingEmails}
           onChange={setMarketingEmails}
         />
         <ButtonRow
-          label="Export My Data"
-          description="Download a copy of your account data (JSON)"
+          label={t('privacyPage.export')}
+          description={t('privacyPage.exportHelp')}
           onClick={handleExportData}
           loading={loadingExport}
         />
       </Section>
 
       {/* ── Legal ── */}
-      <Section title="Legal" icon={FileText} iconColor="text-muted-foreground" iconBg="bg-secondary">
-        <LinkRow label="Privacy Policy" description="How we collect, use and protect your data" href="/service-agreement?tab=privacy" />
-        <LinkRow label="Terms of Service" description="Rules and conditions for using Nodbusiness" href="/service-agreement?tab=terms" />
-        <LinkRow label="Cookie Policy" description="The cookies we use and why" href="/service-agreement?tab=cookies" />
-        <LinkRow label="Community Guidelines" description="What is allowed, how we enforce it and how to appeal" href="/community-guidelines" />
+      <Section title={t('privacyPage.legalSection')} icon={FileText} iconColor="text-muted-foreground" iconBg="bg-secondary">
+        <LinkRow label={t('privacyPage.policy')} description={t('privacyPage.policyHelp')} href="/service-agreement?tab=privacy" />
+        <LinkRow label={t('privacyPage.terms')} description={t('privacyPage.termsHelp')} href="/service-agreement?tab=terms" />
+        <LinkRow label={t('privacyPage.cookies')} description={t('privacyPage.cookiesHelp')} href="/service-agreement?tab=cookies" />
+        <LinkRow label={t('privacyPage.guidelines')} description={t('privacyPage.guidelinesHelp')} href="/community-guidelines" />
         <div className="px-4 py-3 flex items-start gap-2">
           <Mail className="w-3.5 h-3.5 text-muted-foreground shrink-0 mt-0.5" />
           <p className="text-xs text-muted-foreground">
-            Privacy questions? Contact us at{' '}
-            <a href={mailto("Privacy request")} className="text-primary underline">{CONTACT_EMAIL}</a>
+            <Trans i18nKey="privacyPage.questions" values={{ email: CONTACT_EMAIL }}
+              components={{ mail: <a href={mailto("Privacy request")} className="text-primary underline">{CONTACT_EMAIL}</a> }} />
           </p>
         </div>
       </Section>
 
       {/* ── Danger Zone ── */}
-      <Section title="Danger Zone" icon={UserX} iconColor="text-destructive" iconBg="bg-destructive-subtle">
+      <Section title={t('privacyPage.dangerSection')} icon={UserX} iconColor="text-destructive" iconBg="bg-destructive-subtle">
         <ButtonRow
-          label="Deactivate Account"
-          description="Temporarily hide your profile and content"
-          onClick={() => toast.info('Account deactivation coming soon. Contact support for now.')}
+          label={t('privacyPage.deactivate')}
+          description={t('privacyPage.deactivateHelp')}
+          onClick={() => toast.info(t('privacyPage.deactivateSoon'))}
           danger
         />
         <ButtonRow
-          label="Delete Account"
-          description="Remove your personal data. Orders and payment records are kept for accounting with your identity removed."
+          label={t('privacyPage.delete')}
+          description={t('privacyPage.deleteHelp')}
           onClick={() => { setDeletePassword(''); setDeleteConfirm(''); setDeleteOpen(true); }}
           danger
           loading={loadingDelete}
@@ -385,38 +404,36 @@ function PrivacyAndSecurityView() {
       <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete your account?</DialogTitle>
+            <DialogTitle>{t('privacyPage.deleteTitle')}</DialogTitle>
             <DialogDescription>
-              Your profile, posts, messages, follows and other personal data are deleted. Orders and payment
-              records are kept without your name or contact details, as required for accounting. Withdraw any
-              wallet balance and finish open orders first. This cannot be undone.
+              {t('privacyPage.deleteBody')}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
             <div className="space-y-1.5">
-              <Label htmlFor="delete-password">Password</Label>
+              <Label htmlFor="delete-password">{t('privacyPage.password')}</Label>
               <Input id="delete-password" type="password" autoComplete="current-password" value={deletePassword}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDeletePassword(e.target.value)}
-                placeholder="Leave empty if you sign in with Google" />
+                placeholder={t('privacyPage.passwordHint')} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="delete-confirm">Type DELETE to confirm</Label>
+              <Label htmlFor="delete-confirm">{t('privacyPage.typeDelete')}</Label>
               <Input id="delete-confirm" value={deleteConfirm}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDeleteConfirm(e.target.value)} />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDeleteOpen(false)} disabled={loadingDelete}>Cancel</Button>
+            <Button variant="outline" onClick={() => setDeleteOpen(false)} disabled={loadingDelete}>{t('common.cancel')}</Button>
             <Button variant="destructive" onClick={handleDeleteAccount} disabled={deleteConfirm !== 'DELETE' || loadingDelete}>
-              {loadingDelete ? 'Deleting…' : 'Delete my account'}
+              {loadingDelete ? t('privacyPage.deleting') : t('privacyPage.deleteMine')}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      <p className="text-center text-[10px] text-muted-foreground px-4">
+      <p className="text-center text-xs text-muted-foreground px-4">
         {LEGAL_NAME} · {LEGAL_ADDRESS} · {CONTACT_EMAIL}
-        <br />Last updated {POLICIES_UPDATED}
+        <br />{t('privacyPage.updated', { date: POLICIES_UPDATED })}
       </p>
     </div>
   );

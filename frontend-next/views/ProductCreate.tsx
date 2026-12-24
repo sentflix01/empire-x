@@ -13,12 +13,16 @@ import { importPhoto, lookupCode, productCategory, PRODUCT_CATEGORIES, SOURCE_LA
 import { apiErrorBody, apiErrorMessage } from "@/lib/apiErrorMessage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Label, GroupLabel } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import ImageUpload from "@/components/ui/ImageUpload";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
+import LoadingState from '@/components/ui/LoadingState';
+import '@/lib/english/marketplace';
+import '@/lib/english/product';
+import '@/lib/english/productForm';
 import { tx } from "@/lib/tx";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import ProductOptionsManager from "@/components/products/ProductOptionsManager";
@@ -236,7 +240,7 @@ function ProductCreate() {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><div className="w-8 h-8 border-3 border-primary/30 border-t-primary rounded-full animate-spin" /></div>;
+    return <LoadingState />;
   }
 
   return (
@@ -281,8 +285,8 @@ function ProductCreate() {
           </div>
         )}
         <div className="space-y-4">
-          <div>
-            <Label className="text-sm font-medium mb-2 block">{t('productForm.images')}</Label>
+          <div role="group" aria-labelledby="product-images-label">
+            <GroupLabel id="product-images-label" className="text-sm font-medium mb-2 block">{t('productForm.images')}</GroupLabel>
             <ImageUpload multiple max={6} value={images} onChange={setImages as any} />
           </div>
           <div>

@@ -9,6 +9,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 
 export interface ViewerPhoto { src: string; alt?: string }
 
@@ -28,6 +29,9 @@ export default function PhotoViewer({ photos, startIndex = 0, caption, author, f
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [dragY, setDragY] = useState(0);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  // Keeps Tab inside the viewer and returns focus on close (audit NB-300).
+  useDialogFocus(dialogRef, true, { autoFocus: false });
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const gesture = useRef<{ startX: number; startY: number; startOffset: { x: number; y: number }; pinchDist?: number; pinchZoom?: number; moved: boolean } | null>(null);
   const lastTap = useRef(0);
@@ -110,7 +114,7 @@ export default function PhotoViewer({ photos, startIndex = 0, caption, author, f
   const fade = zoom > 1 ? 1 : Math.max(0.4, 1 - dragY / 400);
 
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={t('photoViewer.title')} className="fixed inset-0 z-fullscreen flex flex-col text-white" style={{ backgroundColor: `rgba(0,0,0,${fade})` }}>
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={t('photoViewer.title')} className="fixed inset-0 z-fullscreen flex flex-col text-white" style={{ backgroundColor: `rgba(0,0,0,${fade})` }}>
       <div className="flex shrink-0 items-center gap-2 px-3 py-2">
         <p className="min-w-0 flex-1 truncate text-sm font-semibold">{author}</p>
         {photos.length > 1 && <span className="text-xs text-white/70">{index + 1} / {photos.length}</span>}

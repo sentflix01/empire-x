@@ -1,6 +1,7 @@
 import { StateCreator } from 'zustand';
 import client, { clearToken, ensureFreshToken, getAccessToken } from '@/lib/api/client';
 import { clearUserLocalData } from '@/lib/clearUserLocalData';
+import { dropDevicePushSubscription } from '@/lib/push';
 
 export interface User {
   id: string;
@@ -65,6 +66,7 @@ export const createAuthSlice: StateCreator<AuthSlice, [], [], AuthSlice> = (set)
   },
 
   logout: (redirectTo?: string) => {
+    void dropDevicePushSubscription(); // NB-528
     client.post('/api/auth/logout').catch(() => {});
     clearToken();
     clearUserLocalData();

@@ -37,7 +37,9 @@ import { Router } from 'express';
 import type { Request, Response } from 'express';
 import crypto from 'crypto';
 import pool from '../db/pool';
+import * as apiError from '../lib/apiError';
 import logger from '../lib/logger';
+import { auditLog } from '../lib/auditLogger';
 import { requireAuth } from '../middleware/auth';
 import { featuresOf, invalidateSubCache } from '../middleware/tierLimit';
 import { getBusinessSubscriptionAccess, takesBookingsFor, takesOnlineBookings } from '../lib/businessSubscriptionPolicy';
@@ -61,7 +63,7 @@ import {
 } from '../lib/subscriptionPlans';
 import { hasFirstSellerPrice } from '../lib/firstSellerPrice';
 import { getPrimaryFrontendUrl } from '../lib/frontendUrl';
-import { sendPushToUser } from './push';
+import { sendPushToUser } from '../lib/push';
 import { isStripeConfigured, isStripeTestMode, stripeClientFacade, withVerifiedStripeWebhook } from '../lib/stripeClient';
 import { requireIsolatedPaymentEnvironment } from '../middleware/demoEnvironment';
 import { requireFeatureFlag } from '../middleware/featureFlag';
@@ -170,7 +172,7 @@ router.get('/my', requireAuth, async (req: Request, res: Response) => {
     });
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'GET /subscriptions/my failed');
-    res.status(500).json({ error: 'Failed to fetch subscription' });
+    apiError.serverError(res, 'Failed to fetch subscription');
   }
 });
 
@@ -180,7 +182,7 @@ router.get('/features', requireAuth, async (req: Request, res: Response) => {
   try {
     const { rows } = await pool.query<{ id: string }>('SELECT id FROM businesses WHERE owner_id = $1 ORDER BY created_at, id', [req.user!.id]);
     const wanted = typeof req.query.business_id === 'string' && req.query.business_id ? req.query.business_id : null;
-    if (wanted && !rows.some((r) => r.id === wanted)) { res.status(404).json({ error: 'Business not found' }); return; }
+    if (wanted && !rows.some((r) => r.id === wanted)) { apiError.notFound(res, 'Business not found'); return; }
     const { tier, features } = await featuresOf(wanted ? [wanted] : rows.map((r) => r.id));
     let bookings: Record<string, boolean> | undefined;
     if (wanted) {
@@ -193,7 +195,7 @@ router.get('/features', requireAuth, async (req: Request, res: Response) => {
     res.json({ tier, features, ...(bookings ? { bookings } : {}) });
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'GET /subscriptions/features failed');
-    res.status(500).json({ error: 'Failed to load your plan' });
+    apiError.serverError(res, 'Failed to load your plan');
   }
 });
 
@@ -249,7 +251,7 @@ router.post('/create', requireAuth, requireIsolatedPaymentEnvironment, requireFe
       return;
     }
     const existingSub = await pool.query(
-      `SELECT tier, status, current_period_end FROM business_subscriptions WHERE business_id=$1`,
+      `SELECT tier, status, current_period_end, stripe_customer_id FROM business_subscriptions WHERE business_id=$1`,
       [businessId],
     );
     const activeSubscription = existingSub.rows[0];
@@ -287,7 +289,11 @@ router.post('/create', requireAuth, requireIsolatedPaymentEnvironment, requireFe
       }
     }
 
+    // Reuse the business's Stripe customer (audit NB-571): each checkout used to make a new one.
+    const knownCustomer = typeof activeSubscription?.stripe_customer_id === 'string' && activeSubscription.stripe_customer_id
+      ? { customer: activeSubscription.stripe_customer_id as string } : {};
     const session = await stripe.checkout.sessions.create({
+      ...knownCustomer,
       mode: 'subscription',
       line_items: [stripePriceId
         ? { price: stripePriceId, quantity: 1 }
@@ -386,6 +392,37 @@ router.post('/webhook', async (req: Request, res: Response) => {
   }
 });
 
+/**
+ * Cancels a subscription created by a second checkout for a business that
+ * already pays, and refunds what it charged (audit NB-571). The business keeps
+ * the subscription it had. Failures are logged for an admin to finish by hand.
+ */
+async function cancelDuplicateSubscription(businessId: string, duplicateId: string, keptId: string): Promise<void> {
+  let refunded = false;
+  try {
+    const sub = await stripe.subscriptions.retrieve(duplicateId);
+    const invoiceId = typeof sub?.latest_invoice === 'string' ? sub.latest_invoice : sub?.latest_invoice?.id;
+    await stripe.subscriptions.cancel(duplicateId);
+    if (invoiceId) {
+      const payments = await stripe.invoicePayments.list({ invoice: invoiceId, status: 'paid', limit: 10 });
+      for (const payment of payments?.data ?? []) {
+        const paymentIntent = payment?.payment?.payment_intent;
+        const intentId = typeof paymentIntent === 'string' ? paymentIntent : paymentIntent?.id;
+        if (!intentId) continue;
+        await stripe.refunds.create({ payment_intent: intentId, reason: 'duplicate', metadata: { business_id: businessId, subscription: duplicateId } });
+        refunded = true;
+      }
+    }
+  } catch (err) {
+    logger.error({ err: (err as Error).message, businessId, duplicateId }, 'Duplicate subscription could not be cancelled or refunded; finish it in the Stripe dashboard');
+  }
+  await auditLog({
+    action: 'subscription.duplicate_cancelled', entity_type: 'business_subscription', entity_id: businessId,
+    metadata: { duplicate_subscription: duplicateId, kept_subscription: keptId, refunded },
+  });
+  logger.warn({ businessId, duplicateId, keptId, refunded }, 'Second subscription for an already-paying business cancelled');
+}
+
 // ── Internal event handler ────────────────────────────────────────────────────
 async function handleSubscriptionEvent(
   event: { type: string; data: { object: Record<string, unknown> } },
@@ -405,6 +442,18 @@ async function handleSubscriptionEvent(
       const stripeCustomerId = (obj.customer as string) ?? null;
 
       if (!businessId) break;
+
+      // A second checkout for a business that already pays (two tabs, a retry):
+      // keep the subscription it has, cancel the new one and refund it (audit NB-571).
+      const { rows: [current] } = await pool.query<{ stripe_subscription_id: string | null; status: string; current_period_end: Date | null }>(
+        'SELECT stripe_subscription_id, status, current_period_end FROM business_subscriptions WHERE business_id = $1', [businessId],
+      );
+      if (stripeSubId && current?.stripe_subscription_id && current.stripe_subscription_id !== stripeSubId
+        && ['active', 'trialing', 'past_due'].includes(current.status)
+        && current.current_period_end && new Date(current.current_period_end).getTime() > Date.now()) {
+        await cancelDuplicateSubscription(businessId, stripeSubId, current.stripe_subscription_id);
+        break;
+      }
 
       // Retrieve subscription dates from Stripe if available
       let periodStart: Date | null = null;
@@ -456,11 +505,15 @@ async function handleSubscriptionEvent(
       const businessId = rows[0].business_id as string;
 
       // Map Stripe status to our status
+      // Any status Stripe adds later (incomplete, paused, …) counts as not paid (audit NB-570).
       const mappedStatus: Record<string, string> = {
         active: 'active', trialing: 'trialing',
         past_due: 'past_due', canceled: 'cancelled',
-        unpaid: 'past_due',
+        unpaid: 'past_due', incomplete_expired: 'cancelled',
       };
+      const ourStatus = mappedStatus[status] ?? 'past_due';
+      // Only an active or trialing subscription may start a period here (NB-570).
+      const paying = ourStatus === 'active' || ourStatus === 'trialing';
 
       // The end date moves only when an invoice is paid (invoice.paid below):
       // Stripe opens the next period before it has collected the money, so a
@@ -469,11 +522,11 @@ async function handleSubscriptionEvent(
       await pool.query(
         `UPDATE business_subscriptions SET
            status = $1, cancel_at_period_end = $2,
-           current_period_start = COALESCE($3, current_period_start),
-           current_period_end   = COALESCE(current_period_end, $4),
+           current_period_start = CASE WHEN $6 THEN COALESCE($3, current_period_start) ELSE current_period_start END,
+           current_period_end   = CASE WHEN $6 THEN COALESCE(current_period_end, $4) ELSE current_period_end END,
            updated_at = NOW()
          WHERE stripe_subscription_id = $5 AND billing_provider IS DISTINCT FROM 'chapa'`,
-        [mappedStatus[status] ?? 'active', cancelAtPeriodEnd, periodStart, periodEnd, stripeSubId],
+        [ourStatus, cancelAtPeriodEnd, periodStart, periodEnd, stripeSubId, paying],
       );
 
       await invalidateSubCache(businessId);
@@ -491,11 +544,17 @@ async function handleSubscriptionEvent(
 
       const businessId = rows[0].business_id as string;
 
+      // The paid period ends when Stripe ended the subscription (audit NB-570):
+      // at the period end for a normal cancellation, at once when it was
+      // cancelled immediately (for example with a refund).
+      const endedAt = typeof obj.ended_at === 'number' ? new Date(obj.ended_at * 1000) : new Date();
       await pool.query(
         `UPDATE business_subscriptions SET
-           status = 'cancelled', updated_at = NOW()
+           status = 'cancelled',
+           current_period_end = LEAST(COALESCE(current_period_end, $2), $2),
+           updated_at = NOW()
          WHERE stripe_subscription_id = $1 AND billing_provider IS DISTINCT FROM 'chapa'`,
-        [stripeSubId],
+        [stripeSubId, endedAt],
       );
 
       await invalidateSubCache(businessId);

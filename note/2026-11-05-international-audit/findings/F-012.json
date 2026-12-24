@@ -26,5 +26,7 @@
   "effort": "S",
   "found_on": "2026-11-05",
   "environment": "local",
-  "kind": "hardening"
+  "kind": "hardening",
+  "resolution": "fixed",
+  "fixed_in": "FIXES.md (F-012)"
 }

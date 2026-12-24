@@ -36,6 +36,7 @@ import { entities } from '@/lib/api/entities';
 import Showrooms from '@/views/Showrooms';
 import Explore from '@/views/Explore';
 import Bookmarks from '@/views/Bookmarks';
+import { renderWithQuery } from '@/test/utils/renderWithQuery';
 import { useAppStore } from '@/store';
 
 const sites = [
@@ -88,7 +89,7 @@ describe('prices that arrive as decimal strings', () => {
     vi.mocked(client.get).mockImplementation(async (url: string) => (url === '/api/wishlists/price-alerts'
       ? { data: [{ product_id: 'p1', title: 'Lamp', current_price: '2500.00', target_price: '2000.00', currency: 'ETB', is_triggered: false, images: '/uploads/lamp.jpg' }] }
       : { data: [] }) as never);
-    render(<Bookmarks />);
+    renderWithQuery(<Bookmarks />);
     fireEvent.click(screen.getByRole('button', { name: /bookmarks.alerts/ }));
     await waitFor(() => expect(screen.getByText('Lamp')).toBeInTheDocument());
     expect(screen.getByText(`${(2500).toLocaleString()} ETB`)).toBeInTheDocument();

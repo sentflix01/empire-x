@@ -1,7 +1,7 @@
 /**
  * lib/storedFiles.ts — deletes files a person uploaded, given the references
  * stored in their rows: private refs ("private:…") and public upload URLs.
- * Used after account deletion (audit F-014) and by the removed-content purge.
+ * Used after account deletion (audit F-014) and by the retention jobs.
  * Never throws: storage failures are logged and reported so a retry or a
  * manual clean-up can follow.
  *
@@ -90,7 +90,7 @@ export async function deleteStoredFiles(
       logger.error({ err: (err as Error).message, private: isPrivateRef(ref) }, 'stored file deletion failed');
     }
   }
-  if (gone.length && (ownership.ownerId || ownership.owners)) {
+  if (gone.length) {
     await forgetUploads(gone).catch((err) => logger.warn({ err: (err as Error).message }, 'stored file deletion: ledger rows not removed'));
   }
   return report;

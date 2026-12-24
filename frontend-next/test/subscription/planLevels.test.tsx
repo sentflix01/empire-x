@@ -21,6 +21,7 @@ vi.mock('@/lib/api/entities', () => ({
   fetchSalesSummary: async () => summary(),
 }));
 
+import '@/lib/i18n';
 import { fetchPlanLevel, levelMeets, levelOf } from '@/lib/planLevel';
 import TierGatedSection from '@/components/subscription/TierGatedSection';
 import CouponsManage from '@/views/CouponsManage';

@@ -3,6 +3,8 @@ import React, { useEffect, useState } from 'react';
 import { ChevronDown, Copy, Mail } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/paymentAccounts';
+import '@/lib/english/studio';
 import client from '@/lib/api/client';
 
 interface Signup { email: string; created_at: string }

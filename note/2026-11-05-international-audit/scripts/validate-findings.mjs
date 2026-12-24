@@ -51,6 +51,11 @@ function check(file, f) {
   if (f.phase === 'P5-security' && f.status === 'CONFIRMED' && f.severity !== 'Info' && f.kind !== 'hardening' && !f.cvss_v4)
     e('confirmed security vulnerabilities need "cvss_v4" (set kind: "hardening" for missing defence-in-depth controls)');
   if (f.kind === 'positive' && f.status !== 'POSITIVE') e('kind "positive" requires status POSITIVE');
+  // Resolution state (audit NB-153): nothing is "fixed" without evidence.
+  if (f.status !== 'POSITIVE' && !f.resolution) e('needs "resolution" (open, fixed or accepted)');
+  if (f.resolution === 'fixed' && !f.fixed_in) e('resolution "fixed" needs "fixed_in" (commit, test or FIXES.md row)');
+  if (f.resolution !== 'fixed' && f.fixed_in) e('"fixed_in" is only for resolution "fixed"');
+  if ((f.resolution === 'open' || f.resolution === 'accepted') && !f.resolution_note) e(`resolution "${f.resolution}" needs "resolution_note"`);
   if (f.cvss_v4) {
     const c = f.cvss_v4;
     if (typeof c.vector !== 'string' || !c.vector.startsWith('CVSS:4.0/')) e('cvss_v4.vector must start with CVSS:4.0/');

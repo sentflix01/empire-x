@@ -9,6 +9,7 @@
  */
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/studio';
 import { checkField, normaliseUrl } from '@/lib/builderFieldRules';
 import type { DetailField } from '@/lib/inlineDetails';
 
@@ -78,6 +79,8 @@ export default function InlineDetailEditor({ frame, anchor, field, label, onSave
 
   const errorId = `${id}-error`;
   return (
+    // A dialog handles Escape and keeps Tab inside (WAI-ARIA APG dialog pattern).
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <div
       ref={box}
       role="dialog"

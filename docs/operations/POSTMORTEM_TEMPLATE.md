@@ -1,6 +1,6 @@
 # Postmortem Template
 
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-22 (this line only, NB-318: the page was edited in a few lines on 2026-12-05, not checked in full)
 
 > **Copy this file for every SEV-1 and SEV-2 incident.**
 > Store completed postmortems in `operations/postmortems/YYYY-MM-DD-<slug>.md`.

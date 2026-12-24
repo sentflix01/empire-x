@@ -6,7 +6,9 @@
 
 ## 2. Why does it exist?
 
-Creator/business badge verification requests: submit selfie+ID references, admin approve/reject updating profile verification columns. NOTE schema drift bug tracked TD (routes write columns migrate13 lacks).
+Creator/business badge verification requests: submit selfie+ID references, admin approve/reject updating profile verification columns. Approve and reject record `reviewed_by` and write
+audit rows; an admin opening someone's documents is audit-logged. Images are deleted 30 days after the decision by
+`lib/verificationRetention.ts` (audit NB-472). `POST /withdraw` lets the person withdraw at any time. NOTE schema drift bug tracked TD (routes write columns migrate13 lacks).
 
 ## 3. What does it do?
 
@@ -27,6 +29,7 @@ Creator/business badge verification requests: submit selfie+ID references, admin
 ## 4. What does it touch?
 
 **Notes:**
+- `POST /documents`: per-account limiter (10 an hour, Redis-shared when configured) and at most 4 files no request uses (audit NB-473).
 - All handlers follow the standard contract (see ../index.md): auth -> validation -> ownership -> consistent errors.
 - Full request/response conventions: docs/backend/API.md; machine catalog: backend/api-catalog.json.
 

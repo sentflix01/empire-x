@@ -14,6 +14,8 @@ Newly introduced as part of recent development; see source and git history for t
 
 ## 3. What does it do?
 
+`scrubText(text)` (audit NB-340, Dec 2026) removes personal data from free text before it is stored or shown: URL secrets (through `redactUrl`), JWTs, `Bearer`/`Basic` tokens, email addresses (`[email]`) and runs of 9 or more digits such as phone or card numbers (`[number]`). `routes/devops.ts` runs every field of a browser error report through it.
+
 Extracted facts (auto):
 - Lines: ~88
 

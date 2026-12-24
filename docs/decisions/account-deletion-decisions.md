@@ -22,7 +22,7 @@ Deleting an account **anonymizes** it instead of removing the `users` row. Order
 | Business contact email, phone and address, pickup address and map position | Cleared |
 | Payment accounts (bank details), API keys, webhooks, connected data sources and their checks, newsletter sign-ups on the person's websites | Deleted (since 2026-12-23) |
 | Active or pending profile partnerships | Set to `terminated` |
-| Orders where the user is the buyer | Kept; `buyer_name`, `buyer_phone`, `buyer_email`, `delivery_address`, `notes` cleared |
+| Orders where the user is the buyer | Kept; `buyer_name`, `buyer_phone`, `buyer_email`, `delivery_address`, `notes` cleared; also trip and job details, and (2026-12-21) learner name, age, date of birth and gift recipient name |
 | Wallet and wallet transactions, commissions, payouts | Kept unchanged |
 | `users` row | Email becomes `deleted-<id>@deleted.invalid`; name, password hash, OAuth id, OTP/reset tokens, referral code and Telegram id cleared; `is_banned = TRUE`, `ban_reason = 'account_deleted'`, `deleted_at` set |
 
@@ -53,6 +53,16 @@ DECISIONS 2026-12-23).
 ## Export
 
 `GET /api/auth/me/export` returns JSON with the account (no password hash, OTP or tokens), profile, content, orders as buyer or seller, reviews, messages sent, businesses, showrooms, products, coupons, partnerships, return requests, wallet and wallet transactions, served as a download.
+
+## Coverage (2026-12-20, audit NB-037)
+
+Because the users row stays, `ON DELETE CASCADE` never runs on deletion. Every
+column that refers to an account is now listed in `backend/lib/userDataMap.ts`
+with what the export and deletion do with it and why (`delete`, `custom`,
+`keep`). The database test `backend/test/db/auditMediumBatch14.db.test.js`
+fails when a column with a foreign key to `users` is missing from the map. The
+judgement calls are in `project-brain/DECISIONS.md`, 2026-12-20 (account data
+map), Proposed.
 
 ## Not done
 

@@ -11,7 +11,7 @@
 const request = require('supertest');
 const express = require('express');
 
-jest.mock('../../routes/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
+jest.mock('../../lib/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('../../utils/mailer', () => ({
   sendCustomEmail: jest.fn(async () => undefined),
   sendOrderConfirmation: jest.fn(async () => undefined),
@@ -19,6 +19,7 @@ jest.mock('../../utils/mailer', () => ({
 
 const { pool, createUser, accessToken, deleteUser } = require('./helpers');
 const migrate116 = require('../../db/migrate116');
+const migrate127 = require('../../db/migrate127');
 
 function buildApp() {
   const app = express();
@@ -49,6 +50,7 @@ async function site(status = 'published') {
 
 beforeAll(async () => {
   await migrate116(pool);
+  await migrate127(pool); // 116 re-adds the narrower target list; 127 widens it again
   app = buildApp();
   admin = await newUser();
   admin2 = await newUser();
@@ -69,6 +71,7 @@ afterAll(async () => {
 describe('migrate116', () => {
   it('is idempotent and refuses to publish a taken-down site at the database', async () => {
     await migrate116(pool);
+    await migrate127(pool);
     const s = await site('draft');
     await pool.query("UPDATE showrooms SET status = 'archived', removed_at = NOW() WHERE id = $1", [s.id]);
     await expect(pool.query("UPDATE showrooms SET status = 'published' WHERE id = $1", [s.id]))

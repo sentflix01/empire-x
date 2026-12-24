@@ -9,6 +9,7 @@ import React, { Suspense, useCallback, useEffect, useRef, useState } from "react
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/auth';
 import { Eye, EyeOff, Loader2, Mail } from "lucide-react";
 import { auth } from "@/lib/api/auth";
 import { Button } from "@/components/ui/button";
@@ -103,11 +104,18 @@ function Login() {
     return () => window.clearInterval(timer);
   }, [resendCooldown]);
 
+  // The Google button is built outside React, so a language change relabels it here.
+  useEffect(() => {
+    const span = googleRef.current?.querySelector('.google-signin-button span');
+    if (span) span.textContent = String(t('auth.signInWithGoogle', 'Sign in with Google'));
+  }, [t, googleReady]);
+
   useEffect(() => {
     // renderGoogleSignInButton is synchronous — no GIS script dependency.
     if (!googleRef.current || googleReady) return;
     const ok = renderGoogleSignInButton(googleRef.current, {
       buttonText: 'signin_with',
+      label: String(t('auth.signInWithGoogle', 'Sign in with Google')),
       onSuccess: (result) => {
         void continueAfterLogin(result).catch((err: unknown) => {
           setError(apiErrorMessage(err, t('auth.sessionFailed', 'Could not start your session. Please try again.')));
@@ -246,7 +254,9 @@ function Login() {
         {messages}
         <div className="mb-6 flex flex-col items-center gap-3">
           <InputOTP maxLength={6} value={code} onChange={setCode} onComplete={(v: string) => { void submitCode(v); }}
-            autoComplete="one-time-code" inputMode="numeric" autoFocus aria-label={t('auth.signInCode', 'Sign-in code')}
+            autoComplete="one-time-code" inputMode="numeric"
+              // eslint-disable-next-line jsx-a11y/no-autofocus -- focus moves to the code field after the user asks for a code (audit NB-070)
+              autoFocus aria-label={t('auth.signInCode', 'Sign-in code')}
             aria-invalid={error ? true : undefined} aria-describedby={error ? 'login-error' : undefined}>
             <InputOTPGroup>{[0, 1, 2, 3, 4, 5].map((i) => <InputOTPSlot key={i} index={i} />)}</InputOTPGroup>
           </InputOTP>
@@ -288,7 +298,7 @@ function Login() {
               <span>{t('auth.googleLoadingSignIn', 'Setting up Google Sign-In…')}</span>
             </div>
           )}
-          <div ref={googleRef} data-page-guide="login-google" className="flex min-h-10 w-full justify-center" role="group" aria-label={t('auth.signInWithGoogle', 'Sign in with Google')} />
+          <div ref={googleRef} data-page-guide="login-google" className="flex min-h-11 w-full justify-center" role="group" aria-label={t('auth.signInWithGoogle', 'Sign in with Google')} />
         </div>
       )}
       {googleUnavailable && <div ref={googleRef} className="hidden" aria-hidden="true" />}

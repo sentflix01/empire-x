@@ -2,7 +2,7 @@
 
 > How Nodbusiness makes money — today, next year, and at scale.
 > Reference market: Ethiopia (ETB). Global revenue model applies to all markets.
-> Last updated: 2026-12-09 (unbuilt plan features moved to "coming soon"); 2026-12-05 (rewritten around subscriptions after the 2026-10-16 platform-model decision)
+> Last updated: 2026-12-22 (product limits enforced, NB-483); 2026-12-09 (unbuilt plan features moved to "coming soon"); 2026-12-05 (rewritten around subscriptions after the 2026-10-16 platform-model decision)
 
 ---
 
@@ -69,6 +69,11 @@ decision. USD prices apply only to businesses outside Ethiopia.
 | **Pro** | ETB 1,500 (USD $19) | Unlimited showrooms and products; everything in Premium plus live location tracking |
 | **Enterprise** | Custom | Negotiated |
 | **Normal** (closed 2026-12-22) | ETB 100 (USD $1) | No longer sold; moves to Free when the paid time ends |
+
+The product numbers are enforced in one place (`backend/lib/freeSite.ts`; NB-483 and DECISIONS 2026-12-23): products and
+bookable services count together, archived ones included, once the business is online. Adding, scanning, importing or moving
+one beyond the limit answers 403 `product_limit`. A business already over its limit keeps and edits what it has.
+Storage limits are not enforced yet.
 
 Coming soon, not included in any plan yet: outbound webhooks, business API
 keys, custom domains and a white-label option (DECISIONS 2026-12-09 App

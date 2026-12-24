@@ -69,3 +69,16 @@ describe('pg_dump URL sanitization', () => {
     expect(result).toBe('postgresql://postgres.abcdefghijklmnopqrst:password@aws-0-eu-west-1.pooler.supabase.com:5432/postgres');
   });
 });
+
+describe('NB-306 — member text is escaped in the digest', () => {
+  test('site name, sector and finding messages cannot inject HTML', () => {
+    const html = buildDigestHtml(
+      { ...report, sector: '<b>x</b>', findings: [{ id: 'z', severity: 'high', area: 'health', message: '<img src=x onerror=alert(1)>' }] },
+      '<script>alert(1)</script>',
+      'https://example.test/edit',
+    );
+    expect(html).not.toMatch(/<script>|<img src=x|<b>x<\/b>/);
+    expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
+    expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;');
+  });
+});

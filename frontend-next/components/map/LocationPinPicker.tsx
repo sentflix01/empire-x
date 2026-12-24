@@ -8,6 +8,7 @@
 import { useEffect, useState } from 'react';
 import { Crosshair, Loader2, MapPin, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/business';
 import { DEFAULT_VIEWER_LOCATION, useViewerLocation } from '@/hooks/useViewerLocation';
 import { loadLeaflet, type LeafletKit } from '@/components/map/leafletLoader';
 

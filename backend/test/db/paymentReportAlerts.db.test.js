@@ -6,13 +6,13 @@
  * clear message when a reported order closes. Only the seller confirms money;
  * none of this changes an order's status by itself.
  */
-jest.mock('../../routes/push', () => ({ __esModule: true, sendPushToUser: jest.fn(async () => undefined) }));
+jest.mock('../../lib/push', () => ({ ...jest.requireActual('../../lib/push'), sendPushToUser: jest.fn(async () => undefined) }));
 jest.mock('../../utils/mailer', () => ({ ...jest.requireActual('../../utils/mailer'), sendCustomEmail: jest.fn(async () => undefined) }));
 
 const request = require('supertest');
 const express = require('express');
 const { pool, createUser, createPublicBusiness, accessToken, deleteUser } = require('./helpers');
-const { sendPushToUser } = require('../../routes/push');
+const { sendPushToUser } = require('../../lib/push');
 const { sendCustomEmail } = require('../../utils/mailer');
 const { runDirectOrderExpiry } = require('../../lib/directOrderExpiry');
 

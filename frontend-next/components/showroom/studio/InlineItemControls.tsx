@@ -18,6 +18,7 @@
 import React, { useState } from 'react';
 import { ArrowLeft, ArrowRight, Copy, GripVertical, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/studio';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import WordsMenu, { type WordsEntry } from '@/components/showroom/studio/WordsMenu';
 
@@ -70,6 +71,8 @@ export default function InlineItemControls({ items, count, active, onAction, wor
   return (
     <>
       {items.map((it) => (
+        // The toolbar only stops its own clicks reaching the section; its buttons do the work.
+        // eslint-disable-next-line jsx-a11y/click-events-have-key-events
         <div
           key={it.index}
           role="toolbar"

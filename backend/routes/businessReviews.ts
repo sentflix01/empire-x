@@ -13,6 +13,7 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import rateLimit from 'express-rate-limit';
+import { buildRateLimitStore } from '../lib/rateLimitStore';
 import pool from '../db/pool';
 import logger from '../lib/logger';
 import { optionalAuth, requireAuth, requireAdmin } from '../middleware/auth';
@@ -20,6 +21,9 @@ import { getBusinessSubscriptionAccess } from '../lib/businessSubscriptionPolicy
 import { businessViewGate, rejectViewGate } from '../lib/siteVisibility';
 import { isUuid, uuidParams } from '../lib/uuidParams';
 import { OUTCOME_MESSAGE, isServiceOnly, mentionsOutcome, screenForDisplay } from '../lib/healthReviews';
+import { isAdminWithMfa } from '../lib/adminMfa';
+import { recordAdminOverride } from '../lib/adminOverride';
+import { auditLog } from '../lib/auditLogger';
 
 const router = Router({ mergeParams: true });
 // :businessId comes from the mount path, where router.param does not fire.
@@ -27,6 +31,8 @@ router.use((req, res, next) => { if (isUuid(req.params.businessId)) next(); else
 uuidParams(router, ['reviewId']);
 
 const writeLimiter = rateLimit({
+  // Shared through Redis when configured, so each instance does not get its own allowance (NB-085).
+  store: buildRateLimitStore('rl:businessReviews:write:', 'sensitive'),
   windowMs: 60 * 60 * 1000, max: 10, skip: () => process.env.NODE_ENV === 'test',
   // Runs after requireAuth, so every request has a user.
   keyGenerator: (req) => `user:${(req as Request).user?.id ?? 'anon'}`,
@@ -157,7 +163,8 @@ router.delete('/:reviewId', requireAuth, async (req: Request, res: Response) => 
   try {
     const { rows: [review] } = await pool.query('SELECT reviewer_id FROM business_reviews WHERE id = $1 AND business_id = $2', [reviewId, businessId]);
     if (!review) { res.status(404).json({ error: 'Review not found' }); return; }
-    if (review.reviewer_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
+    if (review.reviewer_id !== req.user!.id && !isAdminWithMfa(req.user)) { res.status(403).json({ error: 'Forbidden' }); return; }
+    recordAdminOverride(req, review.reviewer_id);
     await pool.query('DELETE FROM business_reviews WHERE id = $1', [reviewId]);
     res.json({ deleted: true, ...(await recalculate(pool, businessId)) });
   } catch {
@@ -171,8 +178,17 @@ router.put('/:reviewId/status', requireAuth, requireAdmin, async (req: Request, 
   const status = (req.body as Record<string, unknown>)?.status;
   if (status !== 'visible' && status !== 'hidden') { res.status(422).json({ error: "status must be 'visible' or 'hidden'" }); return; }
   try {
+    const { rows: [before] } = await pool.query<{ status: string; reviewer_id: string }>(
+      'SELECT status, reviewer_id FROM business_reviews WHERE id = $1 AND business_id = $2', [reviewId, businessId]);
     const { rowCount } = await pool.query('UPDATE business_reviews SET status = $1, updated_at = NOW() WHERE id = $2 AND business_id = $3', [status, reviewId, businessId]);
     if (!rowCount) { res.status(404).json({ error: 'Review not found' }); return; }
+    await auditLog({
+      actor_id: req.user!.id, actor_email: req.user!.email ?? null,
+      action: status === 'hidden' ? 'business_review.hide' : 'business_review.show',
+      entity_type: 'business_review', entity_id: reviewId,
+      metadata: { business_id: businessId, reviewer_id: before?.reviewer_id ?? null, from: before?.status ?? null, to: status },
+      ip_address: req.ip ?? null, user_agent: req.get('user-agent') ?? null,
+    });
     res.json({ status, ...(await recalculate(pool, businessId)) });
   } catch {
     res.status(500).json({ error: 'Failed to update review' });

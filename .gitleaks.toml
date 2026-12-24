@@ -7,3 +7,8 @@ useDefault = true
 description = "SQL upsert of a bcrypt column: 'password_hash=EXCLUDED.password_hash' names columns, it is not a secret"
 regexTarget = "line"
 regexes = ['''password_hash\s*=\s*EXCLUDED\.password_hash''']
+
+[[allowlists]]
+description = "Made-up Stripe test key in securitySettings.test.ts (commit 811b218e): the word 'secretpart', never a real key. The test no longer uses it; the commit stays in history"
+regexTarget = "match"
+regexes = ['''sk_test_secretpart''']

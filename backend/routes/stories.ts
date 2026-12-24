@@ -7,6 +7,12 @@ import { personProfileJoin } from '../lib/personProfile';
 import { uuidParams } from '../lib/uuidParams';
 import { notBlockedSql } from '../lib/socialGraph';
 import { isEnabled } from '../lib/featureFlags';
+import { isEmoji } from '../lib/emoji';
+import { ownUpload } from '../lib/uploadLedger';
+import { isAdminWithMfa } from '../lib/adminMfa';
+import { recordAdminOverride } from '../lib/adminOverride';
+import { isRetained } from '../lib/moderationRetention';
+import { underReview } from '../lib/apiError';
 
 const router = Router();
 
@@ -30,7 +36,7 @@ router.use(async (req: Request, res: Response, next: NextFunction) => {
 });
 
 /**
- * A live story the viewer may interact with: it exists, has not expired, and
+ * A live story the viewer may interact with: it exists, has not expired or been removed, and
  * there is no block either way between the viewer and its author ("neither of
  * you sees or interacts with the other", routes/social.ts). Anything else
  * answers 404, so a blocked person cannot tell they were blocked.
@@ -38,7 +44,7 @@ router.use(async (req: Request, res: Response, next: NextFunction) => {
 async function visibleStory(storyId: string, viewerId: string): Promise<{ id: string; user_id: string } | null> {
   const { rows } = await pool.query(
     `SELECT s.id, s.user_id FROM stories s
-      WHERE s.id=$1 AND s.expires_at > NOW() AND ${notBlockedSql('$2', 's.user_id')}`,
+      WHERE s.id=$1 AND s.expires_at > NOW() AND s.removed_at IS NULL AND ${notBlockedSql('$2', 's.user_id')}`,
     [storyId, viewerId],
   );
   return (rows[0] as { id: string; user_id: string } | undefined) ?? null;
@@ -55,7 +61,7 @@ router.get('/', optionalAuth, requireSignInForPersonal, async (req: Request, res
       `SELECT s.*, up.display_name, up.avatar_url, ${engagementColumns},
               EXISTS(SELECT 1 FROM story_reactions mine WHERE mine.story_id=s.id AND mine.user_id=$1) AS reacted
        FROM stories s ${personProfileJoin('s.user_id', 'up')} JOIN users u ON u.id=s.user_id
-       WHERE s.expires_at > NOW() ${realFilter} AND ${notBlockedSql('$1', 's.user_id')}
+       WHERE s.expires_at > NOW() AND s.removed_at IS NULL ${realFilter} AND ${notBlockedSql('$1', 's.user_id')}
        ORDER BY s.created_at DESC LIMIT 200`,
       [req.user?.id ?? null],
     );
@@ -70,7 +76,7 @@ router.get('/user/:userId', optionalAuth, requireSignInForPersonal, async (req: 
       `SELECT s.*, ${engagementColumns},
               EXISTS(SELECT 1 FROM story_reactions mine WHERE mine.story_id=s.id AND mine.user_id=$2) AS reacted
        FROM stories s JOIN users u ON u.id=s.user_id
-       WHERE s.user_id=$1 AND s.expires_at > NOW() ${realFilter} AND ${notBlockedSql('$2', 's.user_id')}
+       WHERE s.user_id=$1 AND s.expires_at > NOW() AND s.removed_at IS NULL ${realFilter} AND ${notBlockedSql('$2', 's.user_id')}
        ORDER BY s.created_at DESC`,
       [req.params.userId, req.user?.id ?? null],
     );
@@ -79,12 +85,29 @@ router.get('/user/:userId', optionalAuth, requireSignInForPersonal, async (req: 
 });
 
 router.post('/', requireAuth, async (req: Request, res: Response) => {
-  const { media_url, media_type, caption } = req.body as Record<string, string>;
-  if (!media_url) { res.status(400).json({ error: 'media_url is required' }); return; }
+  const { media_url, media_type, caption } = req.body as Record<string, unknown>;
+  if (typeof media_url !== 'string' || !media_url.trim() || media_url.length > 2048) {
+    res.status(400).json({ error: 'media_url is required' }); return;
+  }
+  if (media_type !== undefined && media_type !== 'image' && media_type !== 'video') {
+    res.status(400).json({ error: 'media_type must be "image" or "video"' }); return;
+  }
+  if (caption !== undefined && caption !== null && typeof caption !== 'string') {
+    res.status(400).json({ error: 'caption must be text' }); return;
+  }
   try {
+    // Only the person's own upload (POST /api/upload): media from anywhere else
+    // skipped the upload checks and showed viewers' IP addresses to that host
+    // (NB-532). The type comes from the checked upload, not from the request.
+    const upload = await ownUpload(req.user!.id, media_url);
+    const kind = upload?.mime_type?.startsWith('video/') ? 'video' : upload?.mime_type?.startsWith('image/') ? 'image' : null;
+    if (!upload || !kind) {
+      res.status(400).json({ error: 'Upload the photo or video first, then share it as a story.', code: 'STORY_MEDIA_NOT_UPLOADED' });
+      return;
+    }
     const { rows } = await pool.query(
       `INSERT INTO stories (user_id, media_url, media_type, caption) VALUES ($1,$2,$3,$4) RETURNING *`,
-      [req.user!.id, media_url, media_type ?? 'image', caption ?? null],
+      [req.user!.id, media_url, kind, caption ?? null],
     );
     res.status(201).json(rows[0]);
   } catch { res.status(500).json({ error: 'Failed to create story' }); }
@@ -107,7 +130,9 @@ router.post('/:id/reactions', requireAuth, async (req: Request, res: Response) =
       await pool.query('DELETE FROM story_reactions WHERE id=$1', [existing[0].id]);
       res.json({ reacted: false }); return;
     }
-    const { emoji = '❤️' } = req.body as { emoji?: string };
+    // One emoji, as for message and comment reactions (NB-532).
+    const { emoji = '❤️' } = req.body as { emoji?: unknown };
+    if (!isEmoji(emoji)) { res.status(400).json({ error: 'emoji must be a single emoji' }); return; }
     await pool.query('INSERT INTO story_reactions (story_id, user_id, emoji) VALUES ($1,$2,$3)', [req.params.id, req.user!.id, emoji]);
     res.status(201).json({ reacted: true });
   } catch { res.status(500).json({ error: 'Failed to react to story' }); }
@@ -140,9 +165,15 @@ router.post('/:id/comments', requireAuth, async (req: Request, res: Response) =>
 
 router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
-    const { rows } = await pool.query('SELECT user_id FROM stories WHERE id=$1', [req.params.id]);
-    if (!rows.length) { res.status(404).json({ error: 'Story not found' }); return; }
-    if (rows[0].user_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
+    const { rows } = await pool.query('SELECT user_id, removed_at FROM stories WHERE id=$1', [req.params.id]);
+    if (!rows.length || rows[0].removed_at) { res.status(404).json({ error: 'Story not found' }); return; }
+    if (rows[0].user_id !== req.user!.id && !isAdminWithMfa(req.user)) { res.status(403).json({ error: 'Forbidden' }); return; }
+    recordAdminOverride(req, rows[0].user_id);
+    // Reported, held or under appeal: kept as moderators found it, like posts (NB-116, NB-506).
+    if (await isRetained(pool, 'story', req.params.id)) {
+      underReview(res);
+      return;
+    }
     await pool.query('DELETE FROM stories WHERE id=$1', [req.params.id]);
     res.json({ success: true });
   } catch { res.status(500).json({ error: 'Failed to delete story' }); }

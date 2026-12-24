@@ -13,11 +13,13 @@ import OpsCopilot from '@/components/devops/OpsCopilot';
  * Access: all authenticated users (read). Admin: full CRUD.
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import ServerSettings from '@/components/admin/ServerSettings';
 import client from '@/lib/api/client';
 import { useAuth } from '@/lib/AuthContext';
 import { formatDistanceToNow } from 'date-fns';
 import { toast } from 'sonner';
 import Link from 'next/link';
+import LoadingState from '@/components/ui/LoadingState';
 import {
   Activity, AlertTriangle, BarChart3, Ban, BookOpen, Bug, CheckCircle2, ChevronDown,
   ChevronUp, CircleDot, ClipboardList, Clock, Database, Eye, Flag,
@@ -205,15 +207,17 @@ const ROADMAP_DATA = [
 ];
 
 // ── Small helpers ─────────────────────────────────────────────────────────────
-function Label({ text }: { text: string }) {
-  return <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">{text}</p>;
+/** A field's name, tied to its control by htmlFor, or a group's caption by id (audit NB-326). */
+function FieldLabel({ text, htmlFor, id }: { text: string; htmlFor?: string; id?: string }) {
+  const cls = "block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5";
+  return htmlFor ? <label htmlFor={htmlFor} className={cls}>{text}</label> : <span id={id} className={cls}>{text}</span>;
 }
 
 function SeverityChip({ severity }: { severity?: Severity | null }) {
   const m = severity ? SEVERITY_META[severity] : undefined;
   if (!m) return null;
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full border font-mono uppercase tracking-wider text-[9px] px-1.5 py-px ${m.chip}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full border font-mono uppercase tracking-wider text-xs px-1.5 py-px ${m.chip}`}>
       <span className={`w-1.5 h-1.5 rounded-full ${m.dot} ${severity === 'urgent' ? 'animate-pulse' : ''}`} />
       {m.label}
     </span>
@@ -277,16 +281,16 @@ function SystemHealth() {
           <div className="flex items-center gap-2">
             <p className="text-sm font-semibold">System Health</p>
             {!loading && health && (
-              <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-mono uppercase ${isOk ? 'text-success border-success/30 bg-success/10' : 'text-destructive border-destructive/30 bg-destructive/10'}`}>
+              <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-mono uppercase ${isOk ? 'text-success border-success/30 bg-success/10' : 'text-destructive border-destructive/30 bg-destructive/10'}`}>
                 <span className={`w-1.5 h-1.5 rounded-full ${isOk ? 'bg-success animate-pulse' : 'bg-destructive'}`} />
                 {health.status}
               </span>
             )}
             {!loading && health && (
-              <span className="text-[10px] text-muted-foreground font-mono">v{health.version}</span>
+              <span className="text-xs text-muted-foreground font-mono">v{health.version}</span>
             )}
           </div>
-          <p className="text-[10px] text-muted-foreground font-mono">
+          <p className="text-xs text-muted-foreground font-mono">
             Last checked {formatDistanceToNow(lastRefresh, { addSuffix: true })} · auto-refreshes every 30s
           </p>
         </div>
@@ -303,12 +307,13 @@ function SystemHealth() {
       {open && (
         <div className="border-t border-border/50 p-4">
           {loading && !health ? (
-            <div className="flex justify-center py-6"><Loader2 className="w-5 h-5 animate-spin text-muted-foreground" /></div>
+            <LoadingState className="py-6" />
           ) : !health ? (
             <div className="flex items-center gap-2 text-sm text-destructive py-2">
               <WifiOff className="w-4 h-4" /> Cannot reach backend — check Render deployment
             </div>
           ) : (
+            <div className="space-y-3">
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
               {[
                 { label: 'Database',  icon: Database, value: health.services.database, hint: 'Neon PostgreSQL' },
@@ -326,11 +331,13 @@ function SystemHealth() {
                       <ServiceDot status={value} />
                       <p className="text-xs font-semibold truncate">{label}</p>
                     </div>
-                    <p className="text-[10px] text-muted-foreground font-mono truncate">{value}</p>
-                    <p className="text-[9px] text-muted-foreground/60">{hint}</p>
+                    <p className="text-xs text-muted-foreground font-mono truncate">{value}</p>
+                    <p className="text-xs text-muted-foreground/60">{hint}</p>
                   </div>
                 </div>
               ))}
+            </div>
+            <ServerSettings services={health.services} />
             </div>
           )}
         </div>
@@ -439,14 +446,14 @@ function OpsAlerts() {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <p className="text-sm font-semibold">Ops Alerts & Telemetry</p>
-            <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-mono uppercase ${statusColor}`}>
+            <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-mono uppercase ${statusColor}`}>
               {ops.status}
             </span>
             {(ops.alerts || []).length > 0 && (
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-secondary/60">{(ops.alerts || []).length} alert(s)</span>
+              <span className="text-xs font-mono px-1.5 py-0.5 rounded-full bg-secondary/60">{(ops.alerts || []).length} alert(s)</span>
             )}
           </div>
-          <p className="text-[10px] text-muted-foreground font-mono">
+          <p className="text-xs text-muted-foreground font-mono">
             errors/hr {ops.inputs?.errorsLastHour ?? 0} · payments 24h {ops.inputs?.paymentAttempts24h ?? 0} · checked {formatDistanceToNow(lastRefresh, { addSuffix: true })}
           </p>
         </div>
@@ -470,29 +477,29 @@ function OpsAlerts() {
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <div className="rounded-xl bg-secondary/30 border border-border/30 p-2.5">
-              <p className="text-[9px] uppercase text-muted-foreground">Errors / hr</p>
+              <p className="text-xs uppercase text-muted-foreground">Errors / hr</p>
               <p className="text-sm font-bold font-mono">{ops.inputs?.errorsLastHour ?? 0}</p>
             </div>
             <div className="rounded-xl bg-secondary/30 border border-border/30 p-2.5">
-              <p className="text-[9px] uppercase text-muted-foreground">Payments 24h</p>
+              <p className="text-xs uppercase text-muted-foreground">Payments 24h</p>
               <p className="text-sm font-bold font-mono">{ops.inputs?.paymentAttempts24h ?? 0}</p>
             </div>
             <div className="rounded-xl bg-secondary/30 border border-border/30 p-2.5">
-              <p className="text-[9px] uppercase text-muted-foreground">Last backup</p>
-              <p className="text-[11px] font-mono truncate">{ops.inputs?.lastBackupAt ? new Date(ops.inputs.lastBackupAt).toLocaleString() : '—'}</p>
+              <p className="text-xs uppercase text-muted-foreground">Last backup</p>
+              <p className="text-xs font-mono truncate">{ops.inputs?.lastBackupAt ? new Date(ops.inputs.lastBackupAt).toLocaleString() : '—'}</p>
             </div>
             <div className="rounded-xl bg-secondary/30 border border-border/30 p-2.5">
-              <p className="text-[9px] uppercase text-muted-foreground">Redis</p>
+              <p className="text-xs uppercase text-muted-foreground">Redis</p>
               <p className="text-sm font-bold font-mono">{ops.inputs?.redisConfigured ? 'up' : 'down'}</p>
             </div>
           </div>
 
           {(tel?.counts || []).length > 0 && (
             <div>
-              <p className="text-[10px] font-semibold uppercase text-muted-foreground mb-1.5">Telemetry (24h)</p>
+              <p className="text-xs font-semibold uppercase text-muted-foreground mb-1.5">Telemetry (24h)</p>
               <div className="flex flex-wrap gap-1.5">
                 {tel.counts.slice(0, 10).map((c: { type: string; count: number; errors: number }) => (
-                  <span key={c.type} className="text-[10px] font-mono px-2 py-0.5 rounded-lg border border-border/40 bg-secondary/40">
+                  <span key={c.type} className="text-xs font-mono px-2 py-0.5 rounded-lg border border-border/40 bg-secondary/40">
                     {c.type} × {c.count}{Number(c.errors) > 0 ? ` ⚠${c.errors}` : ''}
                   </span>
                 ))}
@@ -652,19 +659,19 @@ function LiveErrors({ isAdmin }: { isAdmin: boolean }) {
           <div className="flex items-center gap-2 flex-wrap">
             <p className="text-sm font-semibold">Live Error Feed</p>
             {unresolved > 0 && (
-              <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-mono font-bold ${hasUrgent ? 'bg-destructive/15 text-destructive border-destructive/30' : 'bg-primary/10 text-primary border-primary/30'}`}>
+              <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-mono font-bold ${hasUrgent ? 'bg-destructive/15 text-destructive border-destructive/30' : 'bg-primary/10 text-primary border-primary/30'}`}>
                 {unresolved} unresolved
               </span>
             )}
             {stats && (
               <>
-                {(stats.critical > 0) && <span className="text-[10px] font-mono bg-destructive/10 text-destructive border border-destructive/20 px-1.5 py-0.5 rounded-full">💥 {stats.critical} critical</span>}
-                {(stats.last_hour > 0) && <span className="text-[10px] font-mono bg-primary/10 text-primary border border-primary/20 px-1.5 py-0.5 rounded-full">⚡ {stats.last_hour} last hour</span>}
-                {unresolved === 0 && <span className="text-[10px] font-mono bg-success/10 text-success border border-success/20 px-1.5 py-0.5 rounded-full">✅ All clear</span>}
+                {(stats.critical > 0) && <span className="text-xs font-mono bg-destructive/10 text-destructive border border-destructive/20 px-1.5 py-0.5 rounded-full">💥 {stats.critical} critical</span>}
+                {(stats.last_hour > 0) && <span className="text-xs font-mono bg-primary/10 text-primary border border-primary/20 px-1.5 py-0.5 rounded-full">⚡ {stats.last_hour} last hour</span>}
+                {unresolved === 0 && <span className="text-xs font-mono bg-success/10 text-success border border-success/20 px-1.5 py-0.5 rounded-full">✅ All clear</span>}
               </>
             )}
           </div>
-          <p className="text-[10px] text-muted-foreground mt-0.5">Auto-refreshes every 15 seconds · captures server, API, and client errors</p>
+          <p className="text-xs text-muted-foreground mt-0.5">Auto-refreshes every 15 seconds · captures server, API, and client errors</p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <button onClick={e => { e.stopPropagation(); fetchAll(); }}
@@ -690,7 +697,7 @@ function LiveErrors({ isAdmin }: { isAdmin: boolean }) {
                 { label: 'API',      val: stats.route,      color: 'text-brand-secondary' },
                 { label: 'Frontend', val: stats.client,     color: 'text-primary'   },
               ].map(({ label, val, color }) => (
-                <div key={label} className="flex items-center gap-1.5 text-[10px] font-mono">
+                <div key={label} className="flex items-center gap-1.5 text-xs font-mono">
                   <span className="text-muted-foreground">{label}</span>
                   <span className={`font-bold ${color}`}>{val}</span>
                 </div>
@@ -712,7 +719,7 @@ function LiveErrors({ isAdmin }: { isAdmin: boolean }) {
             {/* Level filter */}
             {(['', 'critical', 'error', 'warn', 'info'] as const).map(l => (
               <button key={l} onClick={() => setLevelFilter(l)}
-                className={`px-2.5 py-1.5 rounded-full text-[11px] font-semibold transition-all ${
+                className={`px-2.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
                   levelFilter === l ? 'bg-foreground text-background' : 'bg-secondary/30 text-muted-foreground hover:text-foreground border border-border/40'
                 }`}>
                 {l === '' ? 'All' : l.charAt(0).toUpperCase() + l.slice(1)}
@@ -721,7 +728,7 @@ function LiveErrors({ isAdmin }: { isAdmin: boolean }) {
 
             {/* Toggle resolved */}
             <button onClick={() => setShowResolved(v => !v)}
-              className={`px-2.5 py-1.5 rounded-full text-[11px] font-semibold border transition-all ${
+              className={`px-2.5 py-1.5 rounded-full text-xs font-semibold border transition-all ${
                 showResolved ? 'bg-success/10 text-success border-success/20' : 'bg-secondary/30 text-muted-foreground border-border/40 hover:text-foreground'
               }`}>
               {showResolved ? '✅ Resolved' : 'Show resolved'}
@@ -730,7 +737,7 @@ function LiveErrors({ isAdmin }: { isAdmin: boolean }) {
             {/* Resolve all (admin) */}
             {isAdmin && filtered.filter(e => !e.resolved).length > 0 && (
               <button onClick={resolveAll}
-                className="ml-auto px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-success/10 text-success border border-success/20 hover:bg-success/20 transition-colors">
+                className="ml-auto px-2.5 py-1.5 rounded-full text-xs font-semibold bg-success/10 text-success border border-success/20 hover:bg-success/20 transition-colors">
                 Resolve all
               </button>
             )}
@@ -738,7 +745,7 @@ function LiveErrors({ isAdmin }: { isAdmin: boolean }) {
 
           {/* Error list */}
           {loading ? (
-            <div className="flex justify-center py-8"><Loader2 className="w-5 h-5 animate-spin text-muted-foreground" /></div>
+            <LoadingState className="py-8" />
           ) : filtered.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-10 gap-2 text-muted-foreground">
               <CheckCircle2 className="w-8 h-8 text-success" />
@@ -754,7 +761,8 @@ function LiveErrors({ isAdmin }: { isAdmin: boolean }) {
 
                 return (
                   <div key={evt.id} className={`${evt.level === 'critical' ? 'bg-destructive/5' : ''}`}>
-                    {/* Row */}
+                    {/* Row: a click anywhere is the mouse shortcut; the chevron button is the keyboard route (audit NB-070). */}
+                    {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
                     <div className="flex items-start gap-3 px-4 py-3 cursor-pointer hover:bg-secondary/10 transition-colors"
                       onClick={() => setExpanded(isExp ? null : evt.id)}>
 
@@ -772,22 +780,22 @@ function LiveErrors({ isAdmin }: { isAdmin: boolean }) {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start gap-2 flex-wrap">
                           {/* Error name */}
-                          <span className={`text-[10px] font-mono font-bold ${lMeta.text}`}>
+                          <span className={`text-xs font-mono font-bold ${lMeta.text}`}>
                             {evt.name || 'Error'}
                           </span>
                           {/* Source badge */}
-                          <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded-full border ${sMeta.chip}`}>
+                          <span className={`text-xs font-mono px-1.5 py-0.5 rounded-full border ${sMeta.chip}`}>
                             {sMeta.icon} {sMeta.label}
                           </span>
                           {/* Occurrence badge */}
                           {evt.occurrence > 1 && (
-                            <span className="text-[9px] font-mono px-1.5 py-0.5 rounded-full bg-secondary text-muted-foreground border border-border/30">
+                            <span className="text-xs font-mono px-1.5 py-0.5 rounded-full bg-secondary text-muted-foreground border border-border/30">
                               ×{evt.occurrence}
                             </span>
                           )}
                           {/* Linked ticket */}
                           {evt.devops_item_id && (
-                            <span className="text-[9px] font-mono px-1.5 py-0.5 rounded-full bg-brand-secondary/10 text-brand-secondary border border-brand-secondary/20">
+                            <span className="text-xs font-mono px-1.5 py-0.5 rounded-full bg-brand-secondary/10 text-brand-secondary border border-brand-secondary/20">
                               🎫 Ticket
                             </span>
                           )}
@@ -799,24 +807,24 @@ function LiveErrors({ isAdmin }: { isAdmin: boolean }) {
                         {/* Path + time */}
                         <div className="flex items-center gap-3 mt-0.5 flex-wrap">
                           {evt.path && (
-                            <span className="text-[10px] font-mono text-muted-foreground">
+                            <span className="text-xs font-mono text-muted-foreground">
                               {evt.method} {evt.path}
                               {evt.status_code && ` → ${evt.status_code}`}
                             </span>
                           )}
-                          <span className="text-[10px] text-muted-foreground">
+                          <span className="text-xs text-muted-foreground">
                             {formatDistanceToNow(new Date(evt.last_seen_at), { addSuffix: true })}
                           </span>
                         </div>
                       </div>
 
                       {/* Actions */}
-                      <div className="flex items-center gap-1 shrink-0" onClick={e => e.stopPropagation()}>
+                      <div role="presentation" className="flex items-center gap-1 shrink-0" onClick={e => e.stopPropagation()}>
                         {isAdmin && !evt.resolved && !evt.devops_item_id && (
                           <button
                             onClick={() => convertToTicket(evt.id)}
                             disabled={converting === evt.id}
-                            className="text-[10px] px-2 py-1 rounded-lg bg-brand-secondary/10 text-brand-secondary border border-brand-secondary/20 hover:bg-brand-secondary/20 transition-colors flex items-center gap-1"
+                            className="text-xs px-2 py-1 rounded-lg bg-brand-secondary/10 text-brand-secondary border border-brand-secondary/20 hover:bg-brand-secondary/20 transition-colors flex items-center gap-1"
                             title="Convert to bug ticket">
                             {converting === evt.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <Bug className="w-3 h-3" />}
                             Ticket
@@ -826,13 +834,17 @@ function LiveErrors({ isAdmin }: { isAdmin: boolean }) {
                           <button
                             onClick={() => resolve(evt.id)}
                             disabled={resolving === evt.id}
-                            className="text-[10px] px-2 py-1 rounded-lg bg-success/10 text-success border border-success/20 hover:bg-success/20 transition-colors flex items-center gap-1"
+                            className="text-xs px-2 py-1 rounded-lg bg-success/10 text-success border border-success/20 hover:bg-success/20 transition-colors flex items-center gap-1"
                             title="Mark resolved">
                             {resolving === evt.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <CheckCircle2 className="w-3 h-3" />}
                             Resolve
                           </button>
                         )}
-                        {isExp ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground" /> : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />}
+                        <button type="button" onClick={() => setExpanded(isExp ? null : evt.id)}
+                          aria-expanded={isExp} aria-label={isExp ? 'Hide error details' : 'Show error details'}
+                          className="p-1 rounded-lg text-muted-foreground hover:bg-secondary">
+                          {isExp ? <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" /> : <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />}
+                        </button>
                       </div>
                     </div>
 
@@ -852,8 +864,8 @@ function LiveErrors({ isAdmin }: { isAdmin: boolean }) {
                             { label: 'Error code',  val: evt.code || '—' },
                           ].map(({ label, val }) => (
                             <div key={label} className="bg-card/60 border border-border/30 rounded-lg p-2">
-                              <p className="text-[9px] text-muted-foreground font-mono uppercase">{label}</p>
-                              <p className="text-[10px] font-mono text-foreground mt-0.5 truncate">{val}</p>
+                              <p className="text-xs text-muted-foreground font-mono uppercase">{label}</p>
+                              <p className="text-xs font-mono text-foreground mt-0.5 truncate">{val}</p>
                             </div>
                           ))}
                         </div>
@@ -861,8 +873,8 @@ function LiveErrors({ isAdmin }: { isAdmin: boolean }) {
                         {/* Stack trace */}
                         {evt.stack && (
                           <div>
-                            <p className="text-[10px] font-mono text-muted-foreground mb-1 uppercase">Stack Trace</p>
-                            <pre className="text-[10px] font-mono text-foreground/70 bg-black/30 border border-border/30 rounded-lg p-3 overflow-x-auto whitespace-pre-wrap max-h-48 leading-relaxed">
+                            <p className="text-xs font-mono text-muted-foreground mb-1 uppercase">Stack Trace</p>
+                            <pre className="text-xs font-mono text-foreground/70 bg-black/30 border border-border/30 rounded-lg p-3 overflow-x-auto whitespace-pre-wrap max-h-48 leading-relaxed">
                               {evt.stack}
                             </pre>
                           </div>
@@ -871,8 +883,8 @@ function LiveErrors({ isAdmin }: { isAdmin: boolean }) {
                         {/* Context */}
                         {evt.context && Object.keys(evt.context).length > 0 && (
                           <div>
-                            <p className="text-[10px] font-mono text-muted-foreground mb-1 uppercase">Context</p>
-                            <pre className="text-[10px] font-mono text-foreground/70 bg-black/30 border border-border/30 rounded-lg p-3 overflow-x-auto whitespace-pre-wrap">
+                            <p className="text-xs font-mono text-muted-foreground mb-1 uppercase">Context</p>
+                            <pre className="text-xs font-mono text-foreground/70 bg-black/30 border border-border/30 rounded-lg p-3 overflow-x-auto whitespace-pre-wrap">
                               {JSON.stringify(evt.context, null, 2)}
                             </pre>
                           </div>
@@ -883,10 +895,10 @@ function LiveErrors({ isAdmin }: { isAdmin: boolean }) {
                           <div className="flex items-center gap-2 p-2 rounded-lg bg-brand-secondary/5 border border-brand-secondary/20">
                             <Bug className="w-3.5 h-3.5 text-brand-secondary shrink-0" />
                             <div className="flex-1 min-w-0">
-                              <p className="text-[10px] text-muted-foreground">Linked ticket</p>
+                              <p className="text-xs text-muted-foreground">Linked ticket</p>
                               <p className="text-xs font-medium text-brand-secondary truncate">{evt.devops_item_title}</p>
                             </div>
-                            <span className="text-[9px] font-mono px-1.5 py-0.5 rounded-full bg-brand-secondary/10 text-brand-secondary border border-brand-secondary/20 shrink-0">
+                            <span className="text-xs font-mono px-1.5 py-0.5 rounded-full bg-brand-secondary/10 text-brand-secondary border border-brand-secondary/20 shrink-0">
                               {evt.devops_item_status}
                             </span>
                           </div>
@@ -966,9 +978,9 @@ function StrategyBoard() {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <p className="text-sm font-semibold">Development Strategy</p>
-            <span className="text-[10px] font-mono text-muted-foreground">{completed}/{STRATEGY_VERSIONS.length} versions · {pct}% complete</span>
+            <span className="text-xs font-mono text-muted-foreground">{completed}/{STRATEGY_VERSIONS.length} versions · {pct}% complete</span>
             {inProgress > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-mono text-primary">
+              <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-xs font-mono text-primary">
                 <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />{inProgress} active
               </span>
             )}
@@ -984,28 +996,30 @@ function StrategyBoard() {
       {open && (
         <div className="border-t border-border/50 p-4 space-y-2">
           {loadingVersions ? (
-            <div className="flex justify-center py-8"><Loader2 className="w-5 h-5 animate-spin text-muted-foreground" /></div>
+            <LoadingState className="py-8" />
           ) : STRATEGY_VERSIONS.map((v) => {
             const st     = statuses[v.version];
             const smeta  = VERSION_STATUS_META[st] ?? VERSION_STATUS_META.not_started;
             const isOpen = expanded === v.version;
             return (
               <div key={v.version} className="rounded-xl border border-border/40 overflow-hidden">
+                {/* A click on the row is the mouse shortcut; the chevron button is the keyboard route (audit NB-070). */}
+                {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
                 <div
                   className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-secondary/30 transition-colors"
                   onClick={() => setExpanded(isOpen ? null : v.version)}
                 >
                   {/* Version badge */}
-                  <span className="shrink-0 w-12 text-center font-mono text-[11px] font-bold text-primary bg-primary/10 border border-primary/20 rounded-lg py-1">
+                  <span className="shrink-0 w-12 text-center font-mono text-xs font-bold text-primary bg-primary/10 border border-primary/20 rounded-lg py-1">
                     {v.version}
                   </span>
                   {/* Info */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <p className="text-sm font-semibold">{v.label}</p>
-                      <span className="text-[10px] text-muted-foreground font-mono">{v.theme}</span>
+                      <span className="text-xs text-muted-foreground font-mono">{v.theme}</span>
                     </div>
-                    <p className="text-[11px] text-muted-foreground truncate">{v.description}</p>
+                    <p className="text-xs text-muted-foreground truncate">{v.description}</p>
                   </div>
                   {/* Status badge */}
                   <select
@@ -1013,13 +1027,17 @@ function StrategyBoard() {
                     onChange={(e) => { e.stopPropagation(); updateVersionStatus(v.version, e.target.value as VersionStatus); }}
                     onClick={(e) => e.stopPropagation()}
                     disabled={savingVersion === v.version}
-                    className={`shrink-0 text-[10px] font-mono font-semibold border rounded-full px-2 py-1 cursor-pointer outline-none bg-transparent ${smeta.color} disabled:opacity-50`}
+                    className={`shrink-0 text-xs font-mono font-semibold border rounded-full px-2 py-1 cursor-pointer outline-none bg-transparent ${smeta.color} disabled:opacity-50`}
                   >
                     {(['not_started','in_progress','completed','paused'] as VersionStatus[]).map(s => (
                       <option key={s} value={s} className="bg-background text-foreground">{VERSION_STATUS_META[s].label}</option>
                     ))}
                   </select>
-                  {isOpen ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground shrink-0" /> : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground shrink-0" />}
+                  <button type="button" onClick={(e) => { e.stopPropagation(); setExpanded(isOpen ? null : v.version); }}
+                    aria-expanded={isOpen} aria-label={isOpen ? `Hide ${v.version} details` : `Show ${v.version} details`}
+                    className="shrink-0 p-1 rounded-lg text-muted-foreground hover:bg-secondary">
+                    {isOpen ? <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" /> : <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />}
+                  </button>
                 </div>
 
                 {isOpen && (
@@ -1027,12 +1045,12 @@ function StrategyBoard() {
                     <p className="text-xs text-muted-foreground mb-3">{v.description}</p>
                     <div className="flex flex-wrap gap-1.5">
                       {v.sections.map(s => (
-                        <span key={s} className="inline-flex items-center gap-1 rounded-full bg-secondary border border-border/40 px-2.5 py-1 text-[10px] font-medium text-muted-foreground">
+                        <span key={s} className="inline-flex items-center gap-1 rounded-full bg-secondary border border-border/40 px-2.5 py-1 text-xs font-medium text-muted-foreground">
                           <BookOpen className="w-2.5 h-2.5" />{s}
                         </span>
                       ))}
                     </div>
-                    <p className="mt-3 text-[10px] text-muted-foreground font-mono">
+                    <p className="mt-3 text-xs text-muted-foreground font-mono">
                       📁 docs/strategy/{v.version}-{v.label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}/README.md
                     </p>
                   </div>
@@ -1072,7 +1090,7 @@ function Changelog() {
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-sm font-semibold">Changelog</p>
-          <p className="text-[10px] text-muted-foreground font-mono">{CHANGELOG.length} releases · current v{CHANGELOG[0].tag}</p>
+          <p className="text-xs text-muted-foreground font-mono">{CHANGELOG.length} releases · current v{CHANGELOG[0].tag}</p>
         </div>
         {open ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />}
       </button>
@@ -1087,19 +1105,19 @@ function Changelog() {
                 <div key={entry.tag} className="relative flex gap-4">
                   {/* Dot */}
                   <div className={`relative shrink-0 w-9 h-9 rounded-full border-2 border-background flex items-center justify-center ${dotMap[entry.color]} shadow-sm`}>
-                    <span className="text-white text-[9px] font-bold font-mono">{entry.tag}</span>
+                    <span className="text-white text-xs font-bold font-mono">{entry.tag}</span>
                   </div>
                   {/* Content */}
                   <div className="flex-1 min-w-0 pb-2">
                     <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                      <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${colorMap[entry.color]}`}>
+                      <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${colorMap[entry.color]}`}>
                         {entry.label}
                       </span>
-                      <span className="text-[10px] text-muted-foreground font-mono">{entry.date}</span>
+                      <span className="text-xs text-muted-foreground font-mono">{entry.date}</span>
                     </div>
                     <ul className="space-y-1">
                       {entry.items.map((item, j) => (
-                        <li key={j} className="flex items-start gap-2 text-[11px] text-muted-foreground">
+                        <li key={j} className="flex items-start gap-2 text-xs text-muted-foreground">
                           <CheckCircle2 className="w-3 h-3 text-success mt-0.5 shrink-0" />
                           {item}
                         </li>
@@ -1139,7 +1157,7 @@ function ProjectSummaryTable() {
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-sm font-semibold">Project Summary</p>
-          <p className="text-[10px] text-muted-foreground font-mono">
+          <p className="text-xs text-muted-foreground font-mono">
             {COMPLETED_DATA.length} completed · {INPROGRESS_DATA.length} in progress · {ROADMAP_DATA.length} roadmap items
           </p>
         </div>
@@ -1169,36 +1187,36 @@ function ProjectSummaryTable() {
             <table className="w-full text-xs border-collapse">
               <thead>
                 <tr>
-                  <th className="pb-2 pr-3 text-left font-semibold text-muted-foreground uppercase tracking-wider text-[10px] w-28">Category</th>
-                  <th className="pb-2 pr-3 text-left font-semibold text-muted-foreground uppercase tracking-wider text-[10px]">Feature</th>
-                  <th className="pb-2 pr-3 text-left font-semibold text-muted-foreground uppercase tracking-wider text-[10px]">Description</th>
+                  <th className="pb-2 pr-3 text-left font-semibold text-muted-foreground uppercase tracking-wider text-xs w-28">Category</th>
+                  <th className="pb-2 pr-3 text-left font-semibold text-muted-foreground uppercase tracking-wider text-xs">Feature</th>
+                  <th className="pb-2 pr-3 text-left font-semibold text-muted-foreground uppercase tracking-wider text-xs">Description</th>
                   {tab === 'roadmap' && (
-                    <th className="pb-2 text-left font-semibold text-muted-foreground uppercase tracking-wider text-[10px] w-16">Priority</th>
+                    <th className="pb-2 text-left font-semibold text-muted-foreground uppercase tracking-wider text-xs w-16">Priority</th>
                   )}
                 </tr>
               </thead>
               <tbody>
                 {tab === 'completed' && COMPLETED_DATA.map((row, i) => (
                   <tr key={i} className={i % 2 === 0 ? 'bg-secondary/20' : ''}>
-                    <td className="py-1.5 pr-3 font-mono text-[10px] text-muted-foreground whitespace-nowrap">{row.category}</td>
+                    <td className="py-1.5 pr-3 font-mono text-xs text-muted-foreground whitespace-nowrap">{row.category}</td>
                     <td className="py-1.5 pr-3 font-medium whitespace-nowrap">{row.feature}</td>
                     <td className="py-1.5 pr-3 text-muted-foreground leading-relaxed">{row.description}</td>
                   </tr>
                 ))}
                 {tab === 'inprogress' && INPROGRESS_DATA.map((row, i) => (
                   <tr key={i} className={i % 2 === 0 ? 'bg-secondary/20' : ''}>
-                    <td className="py-1.5 pr-3 font-mono text-[10px] text-muted-foreground whitespace-nowrap">{row.category}</td>
+                    <td className="py-1.5 pr-3 font-mono text-xs text-muted-foreground whitespace-nowrap">{row.category}</td>
                     <td className="py-1.5 pr-3 font-medium whitespace-nowrap">{row.feature}</td>
                     <td className="py-1.5 pr-3 text-muted-foreground leading-relaxed">{row.description}</td>
                   </tr>
                 ))}
                 {tab === 'roadmap' && ROADMAP_DATA.map((row, i) => (
                   <tr key={i} className={i % 2 === 0 ? 'bg-secondary/20' : ''}>
-                    <td className="py-1.5 pr-3 font-mono text-[10px] text-muted-foreground whitespace-nowrap">{row.category}</td>
+                    <td className="py-1.5 pr-3 font-mono text-xs text-muted-foreground whitespace-nowrap">{row.category}</td>
                     <td className="py-1.5 pr-3 font-medium whitespace-nowrap">{row.feature}</td>
                     <td className="py-1.5 pr-3 text-muted-foreground leading-relaxed">{row.description}</td>
                     <td className="py-1.5">
-                      <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[9px] font-semibold border ${
+                      <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold border ${
                         row.priority === 'High'
                           ? 'bg-destructive/10 text-destructive border-destructive/30'
                           : 'bg-primary/10 text-primary border-primary/30'
@@ -1235,7 +1253,7 @@ function OpsCard({ item, isAdmin, busy, onEdit, onDelete, onMove }: {
       <div className="pl-1.5">
         {/* Header row */}
         <div className="flex items-start gap-2">
-          <span className={`shrink-0 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${km.tint}`}>
+          <span className={`shrink-0 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-semibold ${km.tint}`}>
             <KIcon className="w-3 h-3" />{km.label}
           </span>
           <p className="flex-1 text-[13px] font-semibold leading-snug min-w-0">{item.title}</p>
@@ -1244,14 +1262,14 @@ function OpsCard({ item, isAdmin, busy, onEdit, onDelete, onMove }: {
 
         {/* Description */}
         {item.description && (
-          <p className="text-[11px] text-muted-foreground line-clamp-2 mt-1 leading-relaxed">{item.description}</p>
+          <p className="text-xs text-muted-foreground line-clamp-2 mt-1 leading-relaxed">{item.description}</p>
         )}
 
         {/* Tags */}
         {item.tags && item.tags.length > 0 && (
           <div className="flex flex-wrap gap-1 mt-1.5">
             {item.tags.slice(0, 4).map(t => (
-              <span key={t} className="inline-flex items-center gap-0.5 rounded-full bg-secondary border border-border/40 px-1.5 py-0.5 text-[9px] text-muted-foreground">
+              <span key={t} className="inline-flex items-center gap-0.5 rounded-full bg-secondary border border-border/40 px-1.5 py-0.5 text-xs text-muted-foreground">
                 <Tag className="w-2 h-2" />{t}
               </span>
             ))}
@@ -1262,11 +1280,11 @@ function OpsCard({ item, isAdmin, busy, onEdit, onDelete, onMove }: {
         <div className="flex items-center gap-2 mt-2 pt-2 border-t border-border/30">
           <SeverityChip severity={item.severity} />
           {item.assigned_to && (
-            <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+            <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
               <User className="w-2.5 h-2.5" />{item.assigned_to}
             </span>
           )}
-          <span className="ml-auto text-[10px] text-muted-foreground font-mono flex items-center gap-0.5">
+          <span className="ml-auto text-xs text-muted-foreground font-mono flex items-center gap-0.5">
             <Clock className="w-2.5 h-2.5" />
             {formatDistanceToNow(new Date(item.updated_at), { addSuffix: true })}
           </span>
@@ -1275,7 +1293,7 @@ function OpsCard({ item, isAdmin, busy, onEdit, onDelete, onMove }: {
         {/* Admin actions */}
         {isAdmin && (
           <div className="flex items-center gap-1 mt-2 opacity-0 group-hover:opacity-100 transition-opacity">
-            <button onClick={onEdit} className="flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-medium text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors">
+            <button onClick={onEdit} className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors">
               <Pencil className="w-3 h-3" /> Edit
             </button>
             {allowed.map(s => {
@@ -1283,7 +1301,7 @@ function OpsCard({ item, isAdmin, busy, onEdit, onDelete, onMove }: {
               const SI = sm.icon;
               return (
                 <button key={s} onClick={() => onMove(s)}
-                  className={`flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-medium hover:bg-secondary transition-colors ${sm.accent}`}
+                  className={`flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium hover:bg-secondary transition-colors ${sm.accent}`}
                   title={`Move to ${sm.label}`}
                 >
                   <SI className="w-3 h-3" />
@@ -1291,7 +1309,7 @@ function OpsCard({ item, isAdmin, busy, onEdit, onDelete, onMove }: {
                 </button>
               );
             })}
-            <button onClick={onDelete} aria-label="Delete" className="flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-medium text-destructive hover:bg-destructive/10 transition-colors ml-auto">
+            <button onClick={onDelete} aria-label="Delete" className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-destructive hover:bg-destructive/10 transition-colors ml-auto">
               <Trash2 className="w-3 h-3" aria-hidden="true" />
             </button>
           </div>
@@ -1417,7 +1435,7 @@ function DevOps() {
 
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => setForm(f => ({ ...f, [k]: v }));
 
-  if (!booted) return <div className="flex justify-center py-24"><Loader2 className="w-7 h-7 animate-spin text-primary" /></div>;
+  if (!booted) return <LoadingState />;
 
   // Section nav tabs
   const SECTION_TABS = [
@@ -1441,7 +1459,7 @@ function DevOps() {
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <h1 className="font-display text-xl md:text-2xl font-bold tracking-tight">Developer Ops</h1>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-success/30 bg-success/10 px-2 py-0.5 text-[10px] font-mono uppercase tracking-widest text-success">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-success/30 bg-success/10 px-2 py-0.5 text-xs font-mono uppercase tracking-widest text-success">
               <span className="relative flex w-1.5 h-1.5">
                 <span className="absolute inline-flex h-full w-full rounded-full bg-success opacity-60 animate-ping" />
                 <span className="relative inline-flex rounded-full w-1.5 h-1.5 bg-success" />
@@ -1449,7 +1467,7 @@ function DevOps() {
               live
             </span>
             {urgentCnt > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-destructive/30 bg-destructive/10 px-2 py-0.5 text-[10px] font-mono text-destructive">
+              <span className="inline-flex items-center gap-1 rounded-full border border-destructive/30 bg-destructive/10 px-2 py-0.5 text-xs font-mono text-destructive">
                 🚨 {urgentCnt} urgent
               </span>
             )}
@@ -1503,7 +1521,7 @@ function DevOps() {
             </div>
             <div>
               <p className="text-xl font-bold tabular-nums leading-tight">{value}</p>
-              <p className="text-[10px] text-muted-foreground font-mono">{label}</p>
+              <p className="text-xs text-muted-foreground font-mono">{label}</p>
             </div>
           </div>
         ))}
@@ -1545,9 +1563,9 @@ function DevOps() {
                   <div className={`absolute left-0 top-0 bottom-0 w-1 ${m.bar}`} />
                   <div className="flex items-center justify-between pl-2">
                     <div>
-                      <p className={`text-[10px] font-mono uppercase tracking-widest ${m.text}`}>{m.label}</p>
+                      <p className={`text-xs font-mono uppercase tracking-widest ${m.text}`}>{m.label}</p>
                       <p className="text-2xl font-bold tabular-nums leading-tight">{severityCounts[s]}</p>
-                      <p className="text-[10px] text-muted-foreground">active items</p>
+                      <p className="text-xs text-muted-foreground">active items</p>
                     </div>
                     <span className={`w-8 h-8 rounded-xl flex items-center justify-center ${m.chip} border`}>
                       <AlertTriangle className="w-4 h-4" />
@@ -1625,7 +1643,7 @@ function DevOps() {
 
           {/* Kanban columns */}
           {loading ? (
-            <div className="flex justify-center py-24"><Loader2 className="w-7 h-7 animate-spin text-primary" /></div>
+            <LoadingState />
           ) : (
             <div className="flex gap-3 overflow-x-auto pb-4 -mx-1 px-1 items-start snap-x snap-mandatory">
               {columns.map(status => {
@@ -1639,11 +1657,11 @@ function DevOps() {
                     <div className={`flex items-center gap-2 px-3.5 py-3 ${meta.headBg} border-b border-border/40`}>
                       <Icon className={`w-4 h-4 ${meta.accent}`} />
                       <span className="text-sm font-semibold">{meta.label}</span>
-                      <span className="ml-auto font-mono text-[11px] tabular-nums text-muted-foreground bg-background/60 border border-border/40 rounded-full px-2 py-0.5">{cards.length}</span>
+                      <span className="ml-auto font-mono text-xs tabular-nums text-muted-foreground bg-background/60 border border-border/40 rounded-full px-2 py-0.5">{cards.length}</span>
                     </div>
                     <div className="p-2 space-y-2 min-h-[120px]">
                       {cards.length === 0 && (
-                        <div className="text-center text-[11px] text-muted-foreground/60 font-mono py-8 border border-dashed border-border/40 rounded-xl">empty</div>
+                        <div className="text-center text-xs text-muted-foreground/60 font-mono py-8 border border-dashed border-border/40 rounded-xl">empty</div>
                       )}
                       {cards.map(item => (
                         <OpsCard
@@ -1680,12 +1698,12 @@ function DevOps() {
           <div className="space-y-4 pt-1">
             {/* Kind selector */}
             <div>
-              <Label text="Kind" />
-              <div className="grid grid-cols-3 gap-2">
+              <FieldLabel text="Kind" id="devops-kind-label" />
+              <div role="group" aria-labelledby="devops-kind-label" className="grid grid-cols-3 gap-2">
                 {(Object.keys(KIND_META) as Kind[]).map(k => {
                   const m = KIND_META[k]; const Icon = m.icon; const active = form.kind === k;
                   return (
-                    <button key={k} onClick={() => {
+                    <button key={k} type="button" aria-pressed={active} onClick={() => {
                       const allowed = STATUSES_FOR_KIND[k];
                       setForm(f => ({ ...f, kind: k, status: allowed.includes(f.status) ? f.status : 'open' }));
                     }}
@@ -1699,27 +1717,27 @@ function DevOps() {
                 })}
               </div>
             </div>
-            <div><Label text="Title" /><Input value={form.title} onChange={e => set('title', e.target.value)} placeholder="Short, actionable summary…" /></div>
-            <div><Label text="Description" /><Textarea rows={3} value={form.description} onChange={e => set('description', e.target.value)} placeholder="Context, repro steps, links…" /></div>
+            <div><FieldLabel text="Title" htmlFor="devops-title" /><Input id="devops-title" value={form.title} onChange={e => set('title', e.target.value)} placeholder="Short, actionable summary…" /></div>
+            <div><FieldLabel text="Description" htmlFor="devops-description" /><Textarea id="devops-description" rows={3} value={form.description} onChange={e => set('description', e.target.value)} placeholder="Context, repro steps, links…" /></div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label text="Severity" />
-                <select value={form.severity} onChange={e => set('severity', e.target.value as Severity | '')}
+                <FieldLabel text="Severity" htmlFor="devops-severity" />
+                <select id="devops-severity" value={form.severity} onChange={e => set('severity', e.target.value as Severity | '')}
                   className="w-full rounded-lg border border-border/60 bg-card px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary">
                   <option value="">None</option>
                   {SEVERITY_ORDER.map(s => <option key={s} value={s}>{SEVERITY_META[s].label}</option>)}
                 </select>
               </div>
               <div>
-                <Label text="Status" />
-                <select value={form.status} onChange={e => set('status', e.target.value as Status)}
+                <FieldLabel text="Status" htmlFor="devops-status" />
+                <select id="devops-status" value={form.status} onChange={e => set('status', e.target.value as Status)}
                   className="w-full rounded-lg border border-border/60 bg-card px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary">
                   {STATUSES_FOR_KIND[form.kind].map(s => <option key={s} value={s}>{STATUS_META[s].label}</option>)}
                 </select>
               </div>
             </div>
-            <div><Label text="Tags (comma-separated)" /><Input value={form.tags} onChange={e => set('tags', e.target.value)} placeholder="auth, mobile, performance…" /></div>
-            <div><Label text="Assigned to" /><Input value={form.assigned_to} onChange={e => set('assigned_to', e.target.value)} placeholder="Username or name…" /></div>
+            <div><FieldLabel text="Tags (comma-separated)" htmlFor="devops-tags" /><Input id="devops-tags" value={form.tags} onChange={e => set('tags', e.target.value)} placeholder="auth, mobile, performance…" /></div>
+            <div><FieldLabel text="Assigned to" htmlFor="devops-assignee" /><Input id="devops-assignee" value={form.assigned_to} onChange={e => set('assigned_to', e.target.value)} placeholder="Username or name…" /></div>
             <div className="flex gap-2 pt-2">
               <Button variant="outline" onClick={() => setEditorOpen(false)} disabled={saving} className="flex-1">Cancel</Button>
               <Button onClick={saveItem} disabled={saving} className="flex-1 bg-primary text-white">

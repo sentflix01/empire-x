@@ -51,6 +51,33 @@ describe('service busy answers', () => {
     expect(isServiceBusyResponse(undefined, CHALLENGE, {})).toBe(false);
   });
 
+  // NB-352: the /api proxy losing a sleeping backend answers 500 with no JSON.
+  it('treats a non-JSON 500 from the proxy as busy, but never our own JSON 500', async () => {
+    const { isServiceBusyResponse, isProxyFailure, busyRetryDelayMs } = await import('@/lib/api/client');
+    expect(isProxyFailure(500, 'Internal Server Error')).toBe(true);
+    expect(isProxyFailure(500, '')).toBe(true);
+    expect(isProxyFailure(500, undefined)).toBe(true);
+    expect(isProxyFailure(500, { error: 'Failed to fetch comments' })).toBe(false);
+    expect(isProxyFailure(500, '{"error":"x"}')).toBe(false);
+    expect(isProxyFailure(502, 'Bad gateway')).toBe(false);
+    expect(isServiceBusyResponse(500, 'Internal Server Error', {})).toBe(true);
+    expect(isServiceBusyResponse(500, { error: 'Failed' }, {})).toBe(false);
+    expect(busyRetryDelayMs(500, {}, () => 0)).toBe(1500);
+  });
+
+  it('retries a GET once after a proxy failure and answers the retry', async () => {
+    vi.useFakeTimers();
+    await import('@/lib/api/client');
+    instance.mockResolvedValueOnce({ data: { ok: true } });
+    const settled = expect(errorHook({
+      config: { method: 'get', url: '/api/feed', headers: {} },
+      response: { status: 500, data: 'Internal Server Error', headers: {} },
+    })).resolves.toEqual({ data: { ok: true } });
+    await vi.advanceTimersByTimeAsync(3000);
+    await settled;
+    expect(instance).toHaveBeenCalledTimes(1);
+  });
+
   it('waits 1.5–3 s, or a short Retry-After, and never a long one', async () => {
     const { busyRetryDelayMs } = await import('@/lib/api/client');
     expect(busyRetryDelayMs(429, {}, () => 0)).toBe(1500);

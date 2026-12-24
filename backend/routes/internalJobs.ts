@@ -30,12 +30,16 @@ import { deleteExpiredAuthState } from '../lib/authSecurityStore';
 import { runBusinessDeletions } from '../lib/businessDeletion';
 import { runAlertChecks } from '../lib/alerts';
 import { purgeRemovedContent } from '../lib/moderationRetention';
+import { runVerificationCleanup } from '../lib/verificationRetention';
+import { runDataRetention } from '../lib/dataRetention';
+import { drainEmailOutbox } from '../lib/emailOutbox';
+import { acquireJobLease, releaseJobLease } from '../lib/jobLease';
 
 const { runBusinessSubscriptionLifecycle } = require('../scripts/business-subscription-lifecycle') as {
   runBusinessSubscriptionLifecycle: () => Promise<unknown>;
 };
 // Daily jobs (audit NB-035). Each skips on its own when it is not due.
-const { runScheduledBackup } = require('../scripts/backup-database') as { runScheduledBackup: () => Promise<unknown> };
+const { runScheduledBackup } = require('../scripts/backup-database') as { runScheduledBackup: (opts?: { minAgeHours?: number }) => Promise<unknown> };
 const { runScheduledDigests } = require('../scripts/showroom-digests') as { runScheduledDigests: () => Promise<unknown> };
 
 // One-time data patch: backfill feed_ticker sections from profile ticker_text
@@ -57,48 +61,27 @@ export const JOBS: Record<string, { leaseSeconds: number; run: () => Promise<unk
   'business-deletions':        { leaseSeconds: LEASE_DEFAULT_S, run: () => runBusinessDeletions() },
   'alert-checks':              { leaseSeconds: 10 * 60, run: () => runAlertChecks(pool) },
   'appointment-reminders':     { leaseSeconds: LEASE_DEFAULT_S, run: () => runAppointmentReminders() },
+  // Retries order emails that did not go out (lib/emailOutbox.ts, NB-086)
+  'email-outbox':              { leaseSeconds: LEASE_DEFAULT_S, run: () => drainEmailOutbox() },
   // Daily (scheduled-jobs.yml)
   'database-backup':           { leaseSeconds: 3 * 60 * 60, run: () => runScheduledBackup() },
+  // Called by deploy.yml before it runs pending migrations (audit NB-344): a
+  // backup under an hour old counts, otherwise a new one is made and stored.
+  'pre-migration-backup':      { leaseSeconds: 3 * 60 * 60, run: () => runScheduledBackup({ minAgeHours: 1 }) },
   'showroom-digests':          { leaseSeconds: 2 * 60 * 60, run: () => runScheduledDigests() },
   // Removed content past 180 days / a closed appeal, unless held (DECISIONS 2026-12-09, decision 8)
   'moderation-purge':          { leaseSeconds: LEASE_DEFAULT_S, run: () => purgeRemovedContent(pool) },
+  // Identity images 30 days after the review decision; unsubmitted uploads after 24 h (NB-472)
+  'verification-cleanup':      { leaseSeconds: LEASE_DEFAULT_S, run: () => runVerificationCleanup(pool) },
+  // Audit logs and internal events after 1 year, error events and webhook ids after 90 days (NB-089)
+  'data-retention':            { leaseSeconds: LEASE_DEFAULT_S, run: () => runDataRetention(pool) },
   // One-time data patches, run by hand
   'feed-ticker-backfill':      { leaseSeconds: LEASE_DEFAULT_S, run: () => migrate83(pool) },
   'demo-spotlight-carousel':   { leaseSeconds: LEASE_DEFAULT_S, run: () => migrate84(pool) },
   'demo-spotlight-refresh':    { leaseSeconds: LEASE_DEFAULT_S, run: () => migrate85(pool) },
 };
 
-/**
- * Takes the job's lease for `seconds` if no unexpired lease exists. When it
- * is held, also says how long the current run has been going.
- */
-export async function acquireJobLease(name: string, holder: string, seconds: number): Promise<{ acquired: true } | { acquired: false; runningForSeconds: number | null }> {
-  const { rows } = await pool.query(
-    `INSERT INTO job_leases (name, holder, locked_until, last_started_at, last_status, updated_at)
-     VALUES ($1, $2, NOW() + make_interval(secs => $3), NOW(), 'running', NOW())
-     ON CONFLICT (name) DO UPDATE
-       SET holder = EXCLUDED.holder, locked_until = EXCLUDED.locked_until,
-           last_started_at = NOW(), last_status = 'running', updated_at = NOW()
-       WHERE job_leases.locked_until < NOW()
-     RETURNING name`,
-    [name, holder, seconds],
-  );
-  if (rows.length) return { acquired: true };
-  const { rows: [current] } = await pool.query<{ running_for: number | null }>(
-    `SELECT EXTRACT(EPOCH FROM NOW() - last_started_at)::int AS running_for FROM job_leases WHERE name = $1`,
-    [name],
-  );
-  return { acquired: false, runningForSeconds: current?.running_for ?? null };
-}
-
-/** Ends this run's lease (only if it still holds it) and records the outcome. */
-export async function releaseJobLease(name: string, holder: string, status: 'done' | 'failed', ms: number): Promise<void> {
-  await pool.query(
-    `UPDATE job_leases SET locked_until = NOW(), last_finished_at = NOW(), last_status = $3, last_duration_ms = $4, updated_at = NOW()
-      WHERE name = $1 AND holder = $2`,
-    [name, holder, status, ms],
-  );
-}
+// The lease is shared with the in-process timers (lib/jobLease.ts, audit NB-081).
 
 const MIN_SECRET_LENGTH = 32;
 
@@ -108,6 +91,22 @@ export function isAuthorizedJobRequest(header: string | undefined, secret = proc
   const given = crypto.createHash('sha256').update(header.slice(7)).digest();
   const expected = crypto.createHash('sha256').update(secret).digest();
   return crypto.timingSafeEqual(given, expected);
+}
+
+/**
+ * A short, safe code for why a job failed (audit NB-351), returned in the 500
+ * body and logged, so the scheduled-jobs run names the cause. Only codes are
+ * returned, never an error message: a pg or AWS message can carry a host,
+ * a bucket or part of a connection string.
+ */
+const SAFE_REASON = /^[A-Za-z0-9_.:-]{1,64}$/;
+export function jobFailureReason(err: unknown): string {
+  const e = err as { publicReason?: unknown; name?: unknown; code?: unknown; result?: { reason?: unknown } } | null;
+  const candidates = [e?.publicReason, e?.result?.reason, e?.code, e?.name];
+  for (const c of candidates) {
+    if (typeof c === 'string' && SAFE_REASON.test(c) && c !== 'Error') return c;
+  }
+  return 'unknown';
 }
 
 const router = Router();
@@ -138,15 +137,15 @@ router.post('/jobs/:name', async (req: Request, res: Response) => {
     res.json({ job: name, status: 'done', ms, result: result ?? null });
   } catch (err) {
     if (leased) await releaseJobLease(name, holder, 'failed', Date.now() - started).catch(() => undefined);
-    logger.error({ job: name, err: (err as Error).message }, 'Scheduled job failed');
-    // Only a job's own fixed code is shown: the message may hold secrets.
-    const { publicReason } = err as { publicReason?: string };
-    res.status(500).json({ job: name, status: 'failed', ...(publicReason ? { reason: publicReason } : {}) });
+    const reason = jobFailureReason(err);
+    logger.error({ job: name, reason, err: (err as Error).message }, 'Scheduled job failed');
+    res.status(500).json({ job: name, status: 'failed', reason });
   }
 });
 
 module.exports = router;
 module.exports.JOBS = JOBS;
+module.exports.jobFailureReason = jobFailureReason;
 module.exports.isAuthorizedJobRequest = isAuthorizedJobRequest;
 module.exports.acquireJobLease = acquireJobLease;
 module.exports.releaseJobLease = releaseJobLease;

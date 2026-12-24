@@ -28,5 +28,7 @@
   "fix": "Add semantic tokens for brand, success, warning, info and a z-index scale to globals.css; codemod raw palette classes to tokens page by page; add an ESLint rule (e.g. no raw palette classes outside ui/) to stop new ones.",
   "effort": "L",
   "found_on": "2026-11-06",
-  "environment": "local"
+  "environment": "local",
+  "resolution": "fixed",
+  "fixed_in": "FIXES.md (F-046)"
 }

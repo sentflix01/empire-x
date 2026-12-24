@@ -10,6 +10,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { fromNow } from "@/lib/date";
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/billing';
+import EmptyState from '@/components/ui/EmptyState';
+import LoadingState from '@/components/ui/LoadingState';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
 import PlanNote from '@/components/subscription/PlanNote';
@@ -145,8 +148,10 @@ function CouponsManage() {
 
             <div className="flex gap-2">
               <div className="flex-1">
-                <Label>Coupon Code</Label>
+                <Label htmlFor="coupon-code">Coupon Code</Label>
                 <Input
+                  id="coupon-code"
+                  autoComplete="off"
                   value={form.code}
                   onChange={e => setForm(f => ({ ...f, code: e.target.value.toUpperCase() }))}
                   placeholder="SAVE20"
@@ -162,9 +167,9 @@ function CouponsManage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label>Discount Type</Label>
+                <Label htmlFor="coupon-type">Discount Type</Label>
                 <Select value={form.discount_type} onValueChange={v => setForm(f => ({ ...f, discount_type: v }))}>
-                  <SelectTrigger className="mt-1 h-10">
+                  <SelectTrigger id="coupon-type" className="mt-1 h-10">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -174,8 +179,10 @@ function CouponsManage() {
                 </Select>
               </div>
               <div>
-                <Label>Discount Value</Label>
+                <Label htmlFor="coupon-value">Discount Value</Label>
                 <Input
+                  id="coupon-value"
+                  inputMode="decimal"
                   type="number"
                   value={form.discount_value}
                   onChange={e => setForm(f => ({ ...f, discount_value: e.target.value }))}
@@ -187,16 +194,16 @@ function CouponsManage() {
 
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <Label>Min. Order</Label>
-                <Input type="number" value={form.min_order} onChange={e => setForm(f => ({ ...f, min_order: e.target.value }))} placeholder="0" className="mt-1 h-10" />
+                <Label htmlFor="coupon-min-order">Min. Order</Label>
+                <Input id="coupon-min-order" inputMode="decimal" type="number" value={form.min_order} onChange={e => setForm(f => ({ ...f, min_order: e.target.value }))} placeholder="0" className="mt-1 h-10" />
               </div>
               <div>
-                <Label>Usage Limit</Label>
-                <Input type="number" value={form.usage_limit} onChange={e => setForm(f => ({ ...f, usage_limit: e.target.value }))} placeholder="Unlimited" className="mt-1 h-10" />
+                <Label htmlFor="coupon-usage-limit">Usage Limit</Label>
+                <Input id="coupon-usage-limit" inputMode="numeric" type="number" value={form.usage_limit} onChange={e => setForm(f => ({ ...f, usage_limit: e.target.value }))} placeholder="Unlimited" className="mt-1 h-10" />
               </div>
               <div>
-                <Label>Expires At</Label>
-                <Input type="date" value={form.expires_at} onChange={e => setForm(f => ({ ...f, expires_at: e.target.value }))} className="mt-1 h-10" />
+                <Label htmlFor="coupon-expires">Expires At</Label>
+                <Input id="coupon-expires" type="date" value={form.expires_at} onChange={e => setForm(f => ({ ...f, expires_at: e.target.value }))} className="mt-1 h-10" />
               </div>
             </div>
 
@@ -213,15 +220,9 @@ function CouponsManage() {
 
         {/* Coupon List */}
         {loading ? (
-          <div className="flex justify-center py-12">
-            <Loader2 className="w-8 h-8 animate-spin text-primary" />
-          </div>
+          <LoadingState />
         ) : coupons.length === 0 ? (
-          <div className="text-center py-16 bg-card rounded-2xl border border-border/50">
-            <Tag className="w-12 h-12 text-muted-foreground/20 mx-auto mb-3" />
-            <h3 className="font-display text-lg font-bold">No coupons yet</h3>
-            <p className="text-sm text-muted-foreground mt-1">Create discount codes to boost your sales</p>
-          </div>
+          <EmptyState card icon={Tag} title="No coupons yet" message="Create discount codes to boost your sales" />
         ) : (
           <div className="space-y-3">
             {coupons.map(c => {

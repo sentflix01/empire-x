@@ -12,6 +12,10 @@ import type { Redis as RedisClient } from 'ioredis';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import logger from './logger';
 
+/** Longest a Redis command may take before it fails (audit NB-083). */
+export const REDIS_COMMAND_TIMEOUT_MS = 2_000;
+const REDIS_CONNECT_TIMEOUT_MS = 5_000;
+
 // ── No-op stub type ───────────────────────────────────────────────────────────
 type NoOpRedis = {
   readonly isNoOp: true;
@@ -119,6 +123,11 @@ export function getRedis(): AnyRedis {
     const IORedis = require('ioredis') as typeof import('ioredis').default;
     const client = new IORedis(redisUrl, {
       maxRetriesPerRequest: 3,
+      // A slow or unreachable Redis must not hang requests (audit NB-083): a
+      // command that takes longer fails, and every caller already falls back
+      // (in-process rate limits, Postgres token checks, no cache).
+      commandTimeout: REDIS_COMMAND_TIMEOUT_MS,
+      connectTimeout: REDIS_CONNECT_TIMEOUT_MS,
       enableReadyCheck: false,
       lazyConnect: true,
       // rediss:// certificates are verified unless REDIS_TLS_REJECT_UNAUTHORIZED=false.

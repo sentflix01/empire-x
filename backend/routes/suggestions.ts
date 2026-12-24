@@ -7,6 +7,10 @@ import { personProfileJoin } from '../lib/personProfile';
 
 const router = Router();
 
+// Never fall back to the email address: suggestions show other members' names to
+// everyone (audit NB-525). Members without a name show as "Member".
+const SAFE_NAME = `COALESCE(NULLIF(up.display_name,''), NULLIF(u.full_name,''), 'Member')`;
+
 router.get(
   '/people',
   requireAuth,
@@ -26,7 +30,7 @@ router.get(
          ),
          candidates AS (
            SELECT u.id AS user_id,
-             COALESCE(up.display_name,u.full_name,u.email) AS display_name,
+             ${SAFE_NAME} AS display_name,
              up.avatar_url, up.location, COALESCE(up.follower_count,0) AS follower_count,
              u.is_seed, u.updated_at AS last_active_at, COALESCE(m.mutual_count,0) AS mutual_count,
              LEAST(COALESCE(m.mutual_count,0)*5,50)
@@ -54,7 +58,7 @@ router.get(
           ? existingIds.map((_: unknown, i: number) => `$${i + 3}`).join(',')
           : null;
         const fallbackSql = `
-          SELECT u.id AS user_id, COALESCE(up.display_name,u.full_name,u.email) AS display_name,
+          SELECT u.id AS user_id, ${SAFE_NAME} AS display_name,
                  up.avatar_url, up.location, COALESCE(up.follower_count,0) AS follower_count, u.is_seed, 0 AS mutual_count
           FROM users u ${personProfileJoin('u.id', 'up')}
           WHERE u.is_seed=FALSE AND u.is_demo=FALSE AND u.id<>$1

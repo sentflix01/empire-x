@@ -338,9 +338,16 @@ router.put('/availability', requireAuth, async (req: Request, res: Response) => 
   if (!Number.isInteger(parallel) || parallel < 1 || parallel > 50) { apiError.validationError(res, 'Bookings at the same time must be 1 to 50'); return; }
   const rules = parseRules(body.rules);
   if ('error' in rules) { apiError.validationError(res, rules.error); return; }
-  const client = await pool.connect();
+  // Check the feature and ownership before taking one of the pool's few
+  // connections, so non-owners cannot hold them all (audit NB-526).
   try {
     if (await featureOff(req, res) || !(await ownedBusiness(req, res))) return;
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'Access check failed');
+    apiError.serverError(res, 'Could not check access'); return;
+  }
+  const client = await pool.connect();
+  try {
     await client.query('BEGIN');
     await client.query('UPDATE businesses SET appointment_parallel=$2, updated_at=NOW() WHERE id=$1', [req.params.businessId, parallel]);
     await client.query('DELETE FROM availability_rules WHERE business_id=$1', [req.params.businessId]);
@@ -488,10 +495,15 @@ router.post('/staff', requireAuth, async (req: Request, res: Response) => {
   if (!idsOk(req, res)) return;
   const fields = staffFields((req.body ?? {}) as Record<string, unknown>, false);
   if ('error' in fields) { apiError.validationError(res, String(fields.error)); return; }
+  // Check the feature and ownership before taking one of the pool's few
+  // connections, so non-owners cannot hold them all (audit NB-526).
   try {
     if (await featureOff(req, res) || await staffOff(req, res) || !(await ownedBusiness(req, res))) return;
     if (await refuseWithoutFeature(res, req.params.businessId, 'staff_booking')) return; // people already listed stay bookable
-  } catch { apiError.serverError(res, 'Could not save this person'); return; }
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'Access check failed');
+    apiError.serverError(res, 'Could not check access'); return;
+  }
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -518,9 +530,16 @@ router.put('/staff/:staffId', requireAuth, async (req: Request, res: Response) =
   if (!idsOk(req, res, 'staffId')) return;
   const fields = staffFields((req.body ?? {}) as Record<string, unknown>, true);
   if ('error' in fields) { apiError.validationError(res, String(fields.error)); return; }
-  const client = await pool.connect();
+  // Check the feature and ownership before taking one of the pool's few
+  // connections, so non-owners cannot hold them all (audit NB-526).
   try {
     if (await featureOff(req, res) || await staffOff(req, res) || !(await ownedBusiness(req, res))) return;
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'Access check failed');
+    apiError.serverError(res, 'Could not check access'); return;
+  }
+  const client = await pool.connect();
+  try {
     await client.query('BEGIN');
     const { rowCount } = await client.query(
       `UPDATE appointment_staff SET display_name=COALESCE($3, display_name), active=COALESCE($4, active), updated_at=NOW()

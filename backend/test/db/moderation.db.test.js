@@ -16,7 +16,7 @@ jest.mock('../../lib/clef', () => ({
   decide: jest.fn(() => clefDecision),
   isConfigured: () => true,
 }));
-jest.mock('../../routes/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
+jest.mock('../../lib/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
 
 const { pool, createUser, accessToken, deleteUser } = require('./helpers');
 const migrate97 = require('../../db/migrate97');

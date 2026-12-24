@@ -10,7 +10,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import PostCard from "@/components/feed/PostCard";
 import { useAuth } from "@/lib/AuthContext";
 import { useTranslation } from "react-i18next";
+import '@/lib/english/search';
 import ErrorBoundary from '@/components/ErrorBoundary';
+import ErrorState from '@/components/ui/ErrorState';
+import { useLoader } from '@/lib/useLoader';
 import type { Showroom } from "@/lib/api/entities";
 import { firstImage } from "@/lib/spotlightTiles";
 import { formatAmount } from "@/lib/money";
@@ -53,12 +56,12 @@ function ProductThumbnail({ src, title }: { src?: string; title: string }) {
 function Explore() {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const [data, setData] = useState<TrendingData | null>(null);
-  const [loading, setLoading] = useState(true);
+  // A failed load shows an error with Retry, not an empty page (audit NB-324).
+  const { data, status, retry } = useLoader(() => client.get("/api/trending").then((r) => (r.data ?? null) as TrendingData | null), []);
+  const loading = status === 'loading';
   const [hashtags, setHashtags] = useState<TrendingHashtag[]>([]);
 
   useEffect(() => {
-    client.get("/api/trending").then(r => setData(r.data)).catch(() => setData(null)).finally(() => setLoading(false));
     client.get("/api/hashtags/trending").then(r => setHashtags(r.data || [])).catch(() => {});
   }, []);
 
@@ -90,6 +93,7 @@ function Explore() {
           <TrendingUp className="w-6 h-6 text-primary" />
           <h1 data-page-guide="explore-trending" className="font-display text-2xl font-bold">{t('explore.title')}</h1>
         </div>
+        {status === 'error' && <ErrorState message={t('explore.loadFailed')} onRetry={retry} retryLabel={t('common.retry')} />}
         {hashtags.length > 0 && (
           <Section title={t('explore.trendingHashtags')} icon={Hash}>
             <div className="flex flex-wrap gap-2 p-1">
@@ -156,7 +160,7 @@ function Explore() {
                   </div>
                   <div className="p-2">
                     <p className="text-xs font-medium truncate">{s.title}</p>
-                    <p className="text-[10px] text-muted-foreground">{s.view_count ?? 0} {t('search.views')}</p>
+                    <p className="text-xs text-muted-foreground">{s.view_count ?? 0} {t('search.views')}</p>
                   </div>
                 </Link>
               ))}

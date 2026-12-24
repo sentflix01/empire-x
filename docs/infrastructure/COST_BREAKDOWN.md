@@ -1,6 +1,6 @@
 # Nodbusiness — Cost Breakdown
 
-> **Last updated:** 2026-12-09
+> **Last updated:** 2026-12-21
 > **Status:** Current costs for the live stack, plus planned upgrades.
 > **Current monthly cost: $0**
 
@@ -13,7 +13,7 @@
 | Backend hosting | Render | Free | $0 | 750h/mo, 0.1 CPU, 512MB RAM, sleeps after 15 min |
 | Frontend hosting | Vercel | Hobby | $0 | 100GB bandwidth, unlimited deploys |
 | Database | Supabase | Free | $0 | 500MB DB, 1GB storage, 2 projects |
-| Redis | Upstash | Free | $0 | 500K commands/month, 256MB storage (confirm in the Upstash console) |
+| Redis | Upstash | Free | $0 | 500K commands/month, 250 MB storage (Upstash pricing page, checked 2026-12-21) |
 | Email | Resend | Free | $0 | 3,000 emails/month, 100/day |
 | AI | Google Gemini | Free | $0 | Generous free tier (rate limited) |
 | Google OAuth | Google Cloud | Free | $0 | Unlimited |
@@ -42,7 +42,7 @@ When the app grows, these are the first services that will need upgrading:
 | Service | Upgrade trigger | Cost |
 |---|---|---|
 | Supabase → Pro | >500MB data or >1GB storage | $25/mo |
-| Upstash → Pay-as-you-go | >500K Redis commands/day | $0.20 per 100K commands |
+| Upstash → Pay-as-you-go | >500K Redis commands/month | $0.20 per 100K commands |
 | Resend → Pro | >3K emails/month | $20/mo for 50K emails |
 | **Subtotal** | | **~$45/mo** |
 
@@ -77,7 +77,7 @@ When the app grows, these are the first services that will need upgrading:
 - Scale requirement: >500MB data or needing PITR backups
 
 ### Redis (Upstash)
-- Free: 500K cmd/day
+- Free: 500K commands/month, 250 MB (checked 2026-12-21; ~~500K cmd/day~~)
 - Pay-as-you-go: $0.20/100K commands — at 5M commands/day = $10/day = $300/mo
 - Alternative: Switch to Redis on Render ($10/mo) for predictable cost at high traffic
 
@@ -97,10 +97,10 @@ When the app grows, these are the first services that will need upgrading:
 ## Cost Optimization Notes
 
 - **Render free tier cold starts** are mitigated by cron-job.org pings (free). The $7/mo Starter upgrade buys always-on — worth it when real users arrive.
-- **Upstash free quota** (500K commands/month per the code comments; confirm in the console). If the app hits this limit regularly, consider switching to Redis with a fixed monthly cost instead of pay-as-you-go.
+- **Upstash free quota** (500K commands/month, checked 2026-12-21). If the app hits this limit regularly, consider switching to Redis with a fixed monthly cost instead of pay-as-you-go.
 - **Supabase free tier** pauses after 1 week of no DB queries. The `supabase-keepalive.yml` GitHub Actions workflow pings it every 5 days (`0 8 */5 * *`) to prevent this.
 - **Vercel Hobby** is permanently free for non-commercial projects. The $20/mo Pro upgrade is only triggered by commercial use (real payments). Beta testing and demos are fine on Hobby.
-- **GitHub Actions**: the repository is private, so the free tier is 2,000 minutes/month. `scheduled-jobs.yml` alone runs every 15 minutes (~2,900 runs/month; at the 1-minute billing minimum that is ~2,900 minutes, above the free quota on its own). **Owner action:** check Settings → Billing → Actions usage and decide whether to lower that schedule or budget for paid minutes. The `$0` total holds only within the quota.
+- **GitHub Actions**: ~~the repository is private, so the free tier is 2,000 minutes/month. `scheduled-jobs.yml` alone runs every 15 minutes (~2,900 runs/month; at the 1-minute billing minimum that is ~2,900 minutes, above the free quota on its own). **Owner action:** check Settings → Billing → Actions usage and decide whether to lower that schedule or budget for paid minutes. The `$0` total holds only within the quota.~~ Since the repository became public (checked 2026-12-21), Actions on standard GitHub-hosted runners are free with no minute quota, so the 15-minute schedule costs nothing (audit NB-069). If the repository goes private again, the 2,000-minute quota applies and `scheduled-jobs.yml` alone would exceed it: then lower its schedule to hourly, since the in-process timers (`backend/lib/inProcessJobs.ts` and the per-job timers) keep the 15-minute jobs running while the server is awake.
 
 ---
 

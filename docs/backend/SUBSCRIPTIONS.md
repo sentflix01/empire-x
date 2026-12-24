@@ -1,6 +1,6 @@
 # Backend — Subscription Tiers API Reference
 
-> Last reviewed: 2026-12-23
+> Last reviewed: 2026-12-24 (plan levels of 2026-12-23 together with the readiness audit); 2026-12-22 (test keys shown in System Health, NB-449)
 > Owner: backend lead (the founder until one is hired)
 
 > Covers the subscription lifecycle, tier enforcement, and all related endpoints.
@@ -150,7 +150,10 @@ the subscription or its first item, and from invoice lines
 **Test period (2026-10 → 2027-04):** both providers run on test keys in
 production (`sk_test_…`, `CHASECK_TEST-…`), and no real money moves. The plan
 page shows the providers' test cards and phone numbers. Going live is a key
-swap only.
+swap only. Until then anyone can get a paid plan without paying. The server says
+so at every production start, and Admin → System Health shows `payments: test
+keys` (`backend/lib/securitySettings.ts`, NB-449). It must read `live keys`
+before launch.
 
 ---
 

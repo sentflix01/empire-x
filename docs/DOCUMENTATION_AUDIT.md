@@ -1,6 +1,10 @@
-# Documentation Audit Register — 2026-08-23
+# Documentation audit register (living)
 
-> Last reviewed: 2026-12-05
+> Last updated: 2026-12-22 (generated reference and SLO rows); 2026-12-21 (title, scope and pointers; the open items below were last checked on 2026-12-05)
+>
+> **This is the one list of open documentation items** (audit NB-152, NB-177). Add new ones here. Earlier audits are
+> history: this register began on 2026-08-23; [`DOCS_AUDIT_REPORT.md`](../DOCS_AUDIT_REPORT.md) is the audit of
+> 2026-12-05 (`DOC-…` numbers); [`audit-report/`](../audit-report/) is the audit of 2026-12-09 (`NB-…` numbers).
 
 > Full-audit of `docs/` (170+ files) against world-class engineering-org practice
 > (Google SRE, Stripe API docs, Meta/Telegram/Amazon product ops) and against the actual code.
@@ -76,19 +80,26 @@
 | O-23 | Cookie Policy stale (claims localStorage 7d JWT, HttpOnly "planned") — contradicts shipped refresh-cookie architecture; also discloses neither FX conversion nor analytics cookies honestly | legal/COOKIE_POLICY.md | Unassigned | Resolved 2026-12-05 — COOKIE_POLICY lists the HttpOnly refresh cookie (counsel review pending) |
 | O-24 | Verification route ↔ migrate13 schema mismatch breaks KYC badge flow at runtime (code bug surfaced by docs audit — see TECHNICAL_DEBT) | backend/routes/verification.ts | Unassigned | Open — not re-checked |
 
+### Moved here from the 2026-12-05 audit (2026-12-21)
+
+| # | Item | Where |
+|---|---|---|
+| DOC-067 | Remove the unused auth, feed and notifications slices of the store, and the copy of the user in `sessionStorage` (owner decision) | `docs/frontend/STATE_MANAGEMENT.md` |
+| DOC-146 | Merge `SOP.md` and `ENGINEERING_STANDARDS.md` into one page. Until then `ENGINEERING_STANDARDS.md` wins | `docs/SOP.md` |
+
 ### P3 — polish
 
-- Unify "Last updated" dating (bulk August-2026 stamps defeat freshness signal).
+- Unify "Last updated" dating (bulk August-2026 stamps defeat freshness signal). *2026-12-22: CI refuses a change that only moves the date (NB-318); what the date means is in `ENGINEERING_STANDARDS.md`.*
 - Replace repo-path citations inside user-facing contracts (ToS cites `docs/legal/…`).
 - Status page host named 3 ways → standardize on `status.nodbusiness.app`.
-- STALE facts: UK VAT £85k threshold; superseded Ethiopian proclamations cited (652/2009, 590/2008) — counsel review needed.
+- STALE facts: UK VAT £85k threshold; ~~superseded Ethiopian proclamations cited (652/2009, 590/2008)~~ replaced 2026-12-22 (NB-030) — counsel review still needed.
 - WhatsApp-Amharic claim false in COMPETITIVE_ANALYSIS benchmark table.
 
 ## What "world-class" still needs (roadmap, not doc edits)
 
-1. **Generated API reference** (OpenAPI spec from routes + examples + error-code registry).
+1. **Generated API reference** (OpenAPI spec from routes + examples + error-code registry). *2026-12-22: requests, status codes and 56 answers are described (audit NB-111, NB-182); examples are not.*
 2. **Analytics substrate** — every metrics doc assumes events no SDK provides; install PostHog or equivalent before trusting dashboards.
-3. **SLO wiring** per `infrastructure/SLO.md §5`.
+3. ~~**SLO wiring** per `infrastructure/SLO.md §5`.~~ Done 2026-12-22 for S1, S2, S3 and S5; a 28-day store is still missing.
 4. **Launch review gates** — privacy/security/legal checkboxes wired into the PRD template.
 5. **Moderation transparency report** template + baseline publication from day one.
 6. **Seller scorecard** unifying fraud tiers + fulfillment metrics with seller-facing display.

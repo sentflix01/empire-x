@@ -26,13 +26,22 @@ const lines = [
   `**${all.length} findings:** ${ORDER.map((s) => `${count(issues, 'severity', s)} ${s}`).join(' · ')} · ` +
     `${count(all, 'status', 'POSITIVE')} positive · ${count(all, 'status', 'UNVERIFIED')} unverified`,
   '',
+  `**Resolution:** ${count(issues, 'resolution', 'fixed')} fixed · ${count(issues, 'resolution', 'open')} open · ${count(issues, 'resolution', 'accepted')} accepted`,
+  '',
+  '## Still open',
+  '',
+  '| ID | Severity | Title | What is missing |',
+  '|---|---|---|---|',
+  ...issues.filter((f) => f.resolution === 'open').sort((a, b) => ORDER.indexOf(a.severity) - ORDER.indexOf(b.severity) || a.id.localeCompare(b.id))
+    .map((f) => `| ${f.id} | ${f.severity} | ${esc(f.title)} | ${esc(f.resolution_note)} |`),
+  '',
   '## Issues by severity',
   '',
-  '| ID | Severity | Kind | Area | Title | Status | CVSS v4.0 | Effort |',
-  '|---|---|---|---|---|---|---|---|',
+  '| ID | Severity | Kind | Area | Title | Evidence status | Resolution | Fixed in / note | CVSS v4.0 | Effort |',
+  '|---|---|---|---|---|---|---|---|---|---|',
 ];
 for (const f of issues.sort((a, b) => ORDER.indexOf(a.severity) - ORDER.indexOf(b.severity) || a.id.localeCompare(b.id))) {
-  lines.push(`| ${f.id} | ${f.severity} | ${f.kind} | ${f.phase} | ${esc(f.title)} | ${f.status} | ${f.cvss_v4 ? f.cvss_v4.score : '—'} | ${f.effort} |`);
+  lines.push(`| ${f.id} | ${f.severity} | ${f.kind} | ${f.phase} | ${esc(f.title)} | ${f.status} | ${f.resolution} | ${esc([f.fixed_in, f.resolution_note].filter(Boolean).join('. '))} | ${f.cvss_v4 ? f.cvss_v4.score : '—'} | ${f.effort} |`);
 }
 lines.push('', '## Positive findings (keep these from regressing)', '', '| ID | Area | Title |', '|---|---|---|');
 for (const f of all.filter((x) => x.status === 'POSITIVE')) lines.push(`| ${f.id} | ${f.phase} | ${esc(f.title.replace(/^Positive: /, ''))} |`);

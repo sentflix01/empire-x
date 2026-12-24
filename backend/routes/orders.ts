@@ -14,11 +14,12 @@ import logger from '../lib/logger';
 import pool from '../db/pool';
 import { requireAuth } from '../middleware/auth';
 import { getRecord, createRecord, updateRecord } from '../utils/crud';
-import { resolvePartnerAttribution, recordProfileOwnerCommission } from './profilePartnerships';
-import { notifyUser } from './telegram';
+import { resolvePartnerAttribution, recordProfileOwnerCommission } from '../lib/profilePartnerships';
+import { notifyUser } from '../lib/telegram';
 import { emitNotification } from '../socket';
-import { sendPushToUser } from './push';
-import { sendOrderConfirmation } from '../utils/mailer';
+import { sendPushToUser } from '../lib/push';
+import { orderConfirmationEmail } from '../utils/mailer';
+import { queueEmail } from '../lib/emailOutbox';
 import * as apiError from '../lib/apiError';
 import { getPrimaryFrontendUrl } from '../lib/frontendUrl';
 import { recordEvent } from '../lib/telemetry';
@@ -31,11 +32,33 @@ import {
   InventoryUnavailableError, reserveOrderInventory, commitOrderInventory,
   releaseOrderInventory, transitionPaymentOrders, cancelOrderAndReleaseInventory,
 } from '../services/orderInventory';
+import { COD_HOLD_DAYS, expireStaleCodOrders } from '../services/orderExpiry';
 import { isUuid, uuidParams } from '../lib/uuidParams';
 import { readIdempotencyKey, isIdempotencyConflict, sameOrderRequest, KEY_REUSED_MESSAGE } from '../lib/idempotencyKey';
 import { verifyTransaction } from '../lib/chapaClient';
-import { salesSummary } from '../services/salesSummary';
 import { ORDER_BUSINESS_SQL, SELLER_TODOS, SELLER_TODO_SQL, isSellerTodo } from '../lib/sellerTodo';
+import { isAdminWithMfa } from '../lib/adminMfa';
+import rateLimit from 'express-rate-limit';
+import { buildRateLimitStore } from '../lib/rateLimitStore';
+
+/**
+ * Cash-on-delivery orders hold stock (audit NB-551). A pending one the seller
+ * has not confirmed expires after the same 7 days as an unpaid direct order
+ * (routes/directOrders.ts PAYMENT_WINDOW_DAYS) and gives the stock back. A
+ * buyer may hold at most 10 pending COD orders, 3 of them for one product,
+ * and create at most 20 an hour.
+ */
+const COD_MAX_QUANTITY = 1000;
+const COD_MAX_PENDING_PER_BUYER = 10;
+const COD_MAX_PENDING_PER_PRODUCT = 3;
+const codOrderLimiter = rateLimit({
+  // Shared through Redis when configured, so each instance does not get its own allowance (NB-085).
+  store: buildRateLimitStore('rl:orders:codOrder:', 'sensitive'),
+  windowMs: 60 * 60 * 1000, max: 20, skip: () => process.env.NODE_ENV === 'test', skipFailedRequests: true,
+  keyGenerator: (req) => `user:${(req as Request).user?.id ?? 'anon'}`,
+  standardHeaders: true, legacyHeaders: false,
+  message: { error: 'Too many orders in a short time. Try again later.', code: 'RATE_LIMITED' },
+});
 
 const router = Router();
 
@@ -81,7 +104,7 @@ router.get('/', requireAuth, async (req: Request, res: Response) => {
     if (isNaN(cursorTs.getTime())) { res.status(400).json({ error: 'Invalid cursor value' }); return; }
     const conditions = ['o.created_at < $1'];
     const params: unknown[] = [cursorTs];
-    if (req.user!.role !== 'admin') {
+    if (!isAdminWithMfa(req.user)) {
       const reqBuyer  = buyer_id  === req.user!.id ? buyer_id  : null;
       const reqSeller = seller_id === req.user!.id ? seller_id : null;
       if (!reqBuyer && !reqSeller) { params.push(req.user!.id); conditions.push(`o.buyer_id=$${params.length}`); }
@@ -114,27 +137,11 @@ router.get('/', requireAuth, async (req: Request, res: Response) => {
   } catch { apiError.serverError(res, 'Failed to fetch orders'); }
 });
 
-// Totals for Business Analytics over all the signed-in seller's orders; ?business_id= narrows to one of their businesses.
-router.get('/sales-summary', requireAuth, async (req: Request, res: Response) => {
-  const businessId = req.query.business_id === undefined || req.query.business_id === '' ? null : req.query.business_id;
-  if (businessId !== null && (typeof businessId !== 'string' || !isUuid(businessId))) { res.status(400).json({ error: 'Invalid business_id' }); return; }
-  try {
-    if (businessId) {
-      const { rows } = await pool.query('SELECT 1 FROM businesses WHERE id=$1 AND owner_id=$2', [businessId, req.user!.id]);
-      if (!rows.length) { apiError.notFound(res, 'Business not found'); return; }
-    }
-    res.json(await salesSummary(req.user!.id, businessId));
-  } catch (err) {
-    logger.error({ err: (err as Error).message }, 'sales summary failed');
-    apiError.serverError(res, 'Failed to load the sales summary');
-  }
-});
-
 // Get by Stripe session ID (used by success page)
 router.get('/session/:sessionId', requireAuth, async (req: Request, res: Response) => {
   try {
     const { rows } = await pool.query(`SELECT id,product_title,total_price,currency,quantity,status,buyer_id,seller_id FROM orders WHERE stripe_session_id=$1`, [req.params.sessionId]);
-    res.json(rows.filter((o: Record<string,string>) => o.buyer_id===req.user!.id || o.seller_id===req.user!.id || req.user!.role==='admin'));
+    res.json(rows.filter((o: Record<string,string>) => o.buyer_id===req.user!.id || o.seller_id===req.user!.id || isAdminWithMfa(req.user)));
   } catch { apiError.serverError(res, 'Failed to fetch orders'); }
 });
 
@@ -143,7 +150,7 @@ router.get('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
     const order = await getRecord<Record<string,unknown>>('orders', req.params.id);
     if (!order) { apiError.notFound(res, 'Order not found'); return; }
-    if (order.buyer_id!==req.user!.id && order.seller_id!==req.user!.id && req.user!.role!=='admin') { res.status(403).json({ error:'Forbidden' }); return; }
+    if (order.buyer_id!==req.user!.id && order.seller_id!==req.user!.id && !isAdminWithMfa(req.user)) { res.status(403).json({ error:'Forbidden' }); return; }
     res.json(clientOrder(order));
   } catch { apiError.serverError(res, 'Failed to fetch order'); }
 });
@@ -168,6 +175,24 @@ const BUYER_TRANSITIONS: Record<string, Set<string>> = {
   shipped: new Set(['disputed']),
   delivered: new Set(['completed', 'disputed']),
 };
+/**
+ * What a site admin may do to someone else's order (audit NB-552). Admins
+ * settle disputes; they do not record payments or shipping for a party.
+ *  - Freeze any open order for review: → disputed.
+ *  - Close one: → cancelled (only orders paid outside Nodbusiness, as for buyers
+ *    and sellers; card and Chapa orders go through the refund process).
+ *  - Settle a dispute or a delivered order in the seller's favour: → completed.
+ * Every change needs a reason and writes an order.admin_override audit entry.
+ */
+const ADMIN_OPEN_STATUSES = ['pending', 'awaiting_payment', 'payment_reported', 'paid', 'confirmed', 'processing', 'shipped', 'delivered', 'return_requested'];
+const ADMIN_TRANSITIONS: Record<string, Set<string>> = Object.fromEntries([
+  ...ADMIN_OPEN_STATUSES.map((status) => [status, new Set(['disputed', 'cancelled'])]),
+  ['disputed', new Set(['cancelled', 'completed'])],
+]);
+ADMIN_TRANSITIONS.delivered.add('completed');
+ADMIN_TRANSITIONS.shipped.delete('cancelled');
+ADMIN_TRANSITIONS.delivered.delete('cancelled');
+
 const SELLER_TRANSITIONS: Record<string, Set<string>> = {
   pending: new Set(['confirmed', 'cancelled']),
   awaiting_payment: new Set(['cancelled']),
@@ -204,12 +229,12 @@ function pickAllowed(body: Record<string, unknown>, allowed: readonly string[]):
 // (audit NB-048): a crash between them can no longer leave a pending order
 // without a reservation. An optional Idempotency-Key header makes a retried
 // request return the first order instead of creating another (audit NB-047).
-router.post('/', requireAuth, async (req: Request, res: Response) => {
+router.post('/', requireAuth, codOrderLimiter, async (req: Request, res: Response) => {
   try {
     const body = req.body as Record<string, unknown>;
     const productId = typeof body.product_id === 'string' ? body.product_id : '';
     const quantity = body.quantity === undefined ? 1 : Number(body.quantity);
-    if (!productId || !Number.isInteger(quantity) || quantity < 1 || quantity > 10_000) {
+    if (!productId || !Number.isInteger(quantity) || quantity < 1 || quantity > COD_MAX_QUANTITY) {
       apiError.validationError(res, 'product_id and a valid quantity are required'); return;
     }
     const idempotency = readIdempotencyKey(req);
@@ -228,6 +253,16 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
       return true;
     };
     if (await replay()) return;
+
+    const { rows: [open] } = await pool.query<{ total: number; same: number }>(
+      `SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE product_id::text = $2)::int AS same
+         FROM orders WHERE buyer_id = $1 AND payment_provider = 'cod' AND status = 'pending'`,
+      [req.user!.id, productId],
+    );
+    if ((open?.total ?? 0) >= COD_MAX_PENDING_PER_BUYER || (open?.same ?? 0) >= COD_MAX_PENDING_PER_PRODUCT) {
+      res.status(429).json({ error: 'You have too many orders waiting for the seller. Wait for them to be confirmed or cancel some first.', code: 'TOO_MANY_PENDING_ORDERS' });
+      return;
+    }
 
     const { rows: products } = await pool.query(
       `SELECT id,seller_id,business_id,title,price,stock,status FROM products WHERE id=$1`,
@@ -266,6 +301,7 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
       status: 'pending',
       currency: 'ETB',
       payment_provider: 'cod',
+      payment_expires_at: new Date(Date.now() + COD_HOLD_DAYS * 24 * 60 * 60 * 1000),
       idempotency_key: idempotencyKey,
       profile_partnership_id: partner?.partnershipId ?? null,
       profile_owner_id: partner?.profileOwnerId ?? null,
@@ -306,7 +342,8 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
     } catch { /* order creation must not depend on notification delivery */ }
     try {
       const { rows: buyers } = await pool.query('SELECT email FROM users WHERE id=$1', [req.user!.id]);
-      if (buyers[0]?.email) sendOrderConfirmation(buyers[0].email as string, order as unknown as Parameters<typeof sendOrderConfirmation>[1]).catch(()=>undefined);
+      // Stored and retried until sent (lib/emailOutbox.ts, audit NB-086).
+      if (buyers[0]?.email) { const mail = orderConfirmationEmail(order as unknown as Parameters<typeof orderConfirmationEmail>[0]); void queueEmail(buyers[0].email as string, mail.subject, mail.html, 'order_confirmation'); }
     } catch { /* non-fatal */ }
   } catch (err) {
     if (err instanceof InventoryUnavailableError) { res.status(409).json({ error: 'Product inventory changed; please review your cart and try again' }); return; }
@@ -320,14 +357,31 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
     const existing = await getRecord<Record<string,unknown>>('orders', req.params.id);
     if (!existing) { apiError.notFound(res, 'Order not found'); return; }
-    const isAdmin = req.user!.role === 'admin';
-    if (!isAdmin && existing.buyer_id!==req.user!.id && existing.seller_id!==req.user!.id) { res.status(403).json({ error:'Forbidden' }); return; }
+    const isParty = existing.buyer_id === req.user!.id || existing.seller_id === req.user!.id;
+    // A buyer or seller who is also an admin acts as the buyer or seller.
+    const isAdmin = !isParty && isAdminWithMfa(req.user);
+    if (!isAdmin && !isParty) { res.status(403).json({ error:'Forbidden' }); return; }
 
     const body = req.body as Record<string, unknown>;
     let updates: Record<string, unknown>;
+    let adminReason: string | null = null;
     if (isAdmin) {
-      // Admins may manage operational fields but still cannot reassign ownership.
-      updates = pickAllowed(body, [...ORDER_UPDATE_FIELDS, 'stripe_payment_intent_id']);
+      // Admins cannot reassign ownership or attach a payment id (NB-552).
+      updates = pickAllowed(body, [...ORDER_UPDATE_FIELDS]);
+      adminReason = typeof body.reason === 'string' ? body.reason.trim() : '';
+      if (adminReason.length < 5 || adminReason.length > 500) {
+        apiError.validationError(res, 'Give a reason for changing this order (5 to 500 characters)'); return;
+      }
+      if (updates.status !== undefined) {
+        if (!ADMIN_TRANSITIONS[String(existing.status)]?.has(String(updates.status))) {
+          apiError.forbidden(res, `An admin cannot set this order from "${String(existing.status)}" to "${String(updates.status)}"`);
+          return;
+        }
+        if (updates.status === 'cancelled' && !['cod', 'direct'].includes(String(existing.payment_provider)) && existing.payment_provider !== null) {
+          apiError.forbidden(res, 'Online orders cannot be cancelled here; use the provider refund or return process');
+          return;
+        }
+      }
     } else {
       updates = pickAllowed(body, [...ORDER_UPDATE_FIELDS]);
       if (updates.status !== undefined) {
@@ -356,6 +410,17 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
       ? await cancelOrderAndReleaseInventory(pool, req.params.id, String(existing.status))
       : await updateRecord('orders', req.params.id, updates);
     if (!updated) { res.status(409).json({ error: 'Order changed; refresh and try again' }); return; }
+    if (isAdmin) {
+      const before: Record<string, unknown> = {};
+      for (const key of Object.keys(updates)) before[key] = existing[key] ?? null;
+      await auditLog({
+        actor_id: req.user!.id, actor_email: req.user!.email ?? null, action: 'order.admin_override',
+        entity_type: 'order', entity_id: String(req.params.id),
+        amount: existing.total_price != null ? Number(existing.total_price) : null, currency: String(existing.currency ?? 'ETB'),
+        metadata: { reason: adminReason, before, after: updates, buyer_id: existing.buyer_id ?? null, seller_id: existing.seller_id ?? null },
+        ip_address: req.ip ?? null, user_agent: req.get('user-agent') ?? null,
+      });
+    }
     if ((updates as {status?:string}).status === 'completed') {
       // Keep the commission write retryable if a previous request changed the
       // order state but failed while recording the ledger entry. This insert is
@@ -550,7 +615,7 @@ async function handleStripeEvent(event: Record<string,unknown>): Promise<void> {
       notifyUser(order.seller_id as string, `💰 <b>Payment Confirmed!</b>\n${order.product_title}\nAmount: ${order.total_price} ETB via Stripe ✅`).catch(()=>undefined);
       // Confirm email
       pool.query('SELECT email FROM users WHERE id=$1', [order.buyer_id]).then(({rows:buyers}) => {
-        if (buyers[0]?.email) sendOrderConfirmation(buyers[0].email as string, order as Parameters<typeof sendOrderConfirmation>[1]).catch(()=>undefined);
+        if (buyers[0]?.email) { const mail = orderConfirmationEmail(order as Parameters<typeof orderConfirmationEmail>[0]); void queueEmail(buyers[0].email as string, mail.subject, mail.html, 'order_confirmation'); }
       }).catch(()=>undefined);
     }
     return;
@@ -752,7 +817,7 @@ router.get('/chapa/status/:tx_ref', requireAuth, async (req: Request, res: Respo
       [req.params.tx_ref],
     );
     const order = rows[0];
-    const party = order && (order.buyer_id === req.user!.id || order.seller_id === req.user!.id || req.user!.role === 'admin');
+    const party = order && (order.buyer_id === req.user!.id || order.seller_id === req.user!.id || isAdminWithMfa(req.user));
     res.json({ status: party ? order.status : null });
   } catch { apiError.serverError(res, 'Failed to fetch payment status'); }
 });
@@ -788,9 +853,14 @@ router.get('/chapa/verify/:tx_ref', async (req: Request, res: Response) => {
       emitNotification(order.seller_id as string, sellerNotif as Record<string,unknown>);
     }
     if (req.headers.accept?.includes('text/html')) { res.redirect(`${frontendUrl}/orders/success?tx_ref=${encodeURIComponent(String(tx_ref))}&provider=chapa`); return; }
-    res.json({ success:true, tx_ref, order:rows[0]??null });
+    // Public callback: confirm only. Order details come from the authenticated
+    // order routes, which strip buyer contact and secrets (NB-553).
+    res.json({ success:true, tx_ref });
   } catch (err) { logger.error({err},'Chapa verify error'); apiError.serverError(res,'Failed to verify Chapa payment'); }
 });
 
+
 module.exports = router;
 module.exports.handleStripeEvent = handleStripeEvent;
+module.exports.expireStaleCodOrders = expireStaleCodOrders;
+module.exports.COD_HOLD_DAYS = COD_HOLD_DAYS;

@@ -138,3 +138,93 @@ describe('GET /api/feed/businesses', () => {
     expect(items.every((i) => i.relationship === null)).toBe(true);
   });
 });
+
+// Audit NB-014: nearest first used to consider only the newest 300 businesses
+// and 300 sites, so a near business stopped showing once 300 newer ones existed.
+describe('GET /api/feed/businesses nearest first with many newer businesses', () => {
+  let crowd;
+  beforeAll(async () => {
+    crowd = await createUser();
+    // 320 paid public businesses with published sites, all newer and ~52 km away.
+    const { rows } = await pool.query(
+      `INSERT INTO businesses (owner_id, business_name, business_category, visibility, latitude, longitude, created_at)
+       SELECT $1, 'DB Test Crowd ' || g || ' ' || $2, 'shop', 'public', 9.5, 38.75, NOW() + (g || ' seconds')::interval
+       FROM generate_series(1, 320) g RETURNING id`,
+      [crowd.id, tag()],
+    );
+    const ids = rows.map((r) => r.id);
+    await pool.query(
+      `INSERT INTO business_subscriptions (business_id, tier, status, current_period_start, current_period_end)
+       SELECT id, 'premium', 'active', NOW(), NOW() + INTERVAL '30 days' FROM unnest($1::uuid[]) id`,
+      [ids],
+    );
+    await pool.query(
+      `INSERT INTO showrooms (owner_id, business_id, title, category, sections, status, slug, created_at)
+       SELECT $1, id, 'DB Test Crowd Site ' || n, 'Business & Commerce', '[{"type":"hero"}]', 'published',
+              'db-test-crowd-' || $2 || '-' || n, NOW() + (n || ' seconds')::interval
+       FROM unnest($3::uuid[]) WITH ORDINALITY AS t(id, n)`,
+      [crowd.id, tag(), ids],
+    );
+  });
+  afterAll(async () => { await deleteUser(crowd.id); });
+
+  it('still finds the nearest business first', async () => {
+    const res = await request(app).get('/api/feed/businesses').query({ sort: 'nearest', ...HERE, limit: 10 }).set(auth(viewer));
+    expect(res.status).toBe(200);
+    const ids = res.body.items.map(bizIdOf);
+    expect(ids).toContain(nearBiz);
+    expect(res.body.items[0].distance_km).toBe(0.5);
+  });
+
+  it('applies the radius in the query, so near businesses are all found', async () => {
+    const ids = (await allItems({ sort: 'nearest', radius_km: 10, ...HERE }, auth(viewer))).map(bizIdOf);
+    expect(ids).toEqual(expect.arrayContaining([nearBiz, farBiz, siteLessBiz]));
+    expect(ids).toHaveLength(new Set(ids).size);
+  });
+});
+
+describe('GET /api/feed/businesses sends only what a card draws (audit NB-511)', () => {
+  let owner; let bizId;
+  const big = 'x'.repeat(60000);
+  beforeAll(async () => {
+    owner = await createUser();
+    ({ businessId: bizId } = await createPublicBusiness(owner.id));
+    await pool.query('UPDATE businesses SET latitude=9.0301, longitude=38.7501 WHERE id=$1', [bizId]);
+    const sections = [
+      { type: 'hero', title: 'Welcome' },
+      { type: 'contact', location: 'Bole' },
+      { type: 'products', title: 'Shop' },
+      { type: 'faq', body: big },
+      { type: 'team', body: big },
+      { type: 'testimonials', body: big },
+    ];
+    await pool.query(
+      `UPDATE showrooms SET sections=$2, spotlight_mode=NULL, removal_reason='old note', view_count=7 WHERE business_id=$1`,
+      [bizId, JSON.stringify(sections)],
+    );
+  });
+  afterAll(async () => { await deleteUser(owner.id); });
+
+  it('drops sections the card never draws and keeps the response small', async () => {
+    const res = await request(app).get('/api/feed/businesses').query({ sort: 'nearest', ...HERE, radius_km: 1, limit: 30 });
+    expect(res.status).toBe(200);
+    const item = res.body.items.find((i) => i.type === 'showroom' && i.record.business_id === bizId);
+    expect(item).toBeDefined();
+    const types = JSON.parse(item.record.sections).map((s) => s.type);
+    expect(types).toEqual(['hero', 'contact', 'products']);
+    // Whole rows carried ~180,000 characters for this one card.
+    expect(JSON.stringify(item).length).toBeLessThan(5000);
+    // Moderation and counter columns stay on the server.
+    expect(item.record).not.toHaveProperty('removal_reason');
+    expect(item.record).not.toHaveProperty('view_count');
+    expect(item.record).toHaveProperty('spotlight_mode');
+    expect(item.record).toHaveProperty('slug');
+  });
+
+  it('keeps the sections the owner chose for the Spotlight', async () => {
+    await pool.query(`UPDATE showrooms SET spotlight_mode='carousel', spotlight_section_ids='["faq"]'::jsonb WHERE business_id=$1`, [bizId]);
+    const res = await request(app).get('/api/feed/businesses').query({ sort: 'nearest', ...HERE, radius_km: 1, limit: 30 });
+    const item = res.body.items.find((i) => i.type === 'showroom' && i.record.business_id === bizId);
+    expect(JSON.parse(item.record.sections).map((s) => s.type)).toEqual(['hero', 'contact', 'products', 'faq']);
+  });
+});

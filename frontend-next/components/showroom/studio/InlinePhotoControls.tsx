@@ -10,6 +10,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ImagePlus, Loader2, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/studio';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import { uploadFile } from '@/lib/uploadFile';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';

@@ -1,0 +1,22 @@
+{
+  "title": "Bookmarks",
+  "all": "All",
+  "posts": "Posts",
+  "products": "Products",
+  "showrooms": "Showrooms",
+  "alerts": "Alerts",
+  "noPriceAlerts": "No price alerts",
+  "noPriceAlertsSubtitle": "Visit any product page and tap \"Set price drop alert\"",
+  "noBookmarks": "No bookmarks yet",
+  "priceDropped": "🎉 Price target reached!",
+  "priceAboveTarget": "{{pct}}% above target",
+  "priceAtTarget": "🏷️ Price already at/below target!",
+  "current": "Current:",
+  "target": "Target:",
+  "removeAlert": "Price alert removed",
+  "removeAlertFailed": "Failed to remove alert",
+  "untitled": "Untitled",
+  "removeAlertFor": "Remove price alert for {{title}}",
+  "signIn": "Sign in to see your bookmarks",
+  "loadFailed": "Could not load your bookmarks"
+}

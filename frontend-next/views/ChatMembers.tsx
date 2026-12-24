@@ -10,6 +10,10 @@ import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Users, Radio, UserPlus, Pencil, LogOut, Trash2, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/account';
+import '@/lib/english/checkout';
+import '@/lib/english/messages';
+import '@/lib/english/paymentAccounts';
 import { tx } from '@/lib/tx';
 import client from '@/lib/api/client';
 import { useAuth } from '@/lib/AuthContext';
@@ -21,6 +25,7 @@ import PeoplePicker, { PersonAvatar, type Person } from '@/components/messaging/
 import { MAX_GROUP_MEMBERS } from '@/components/messaging/CreateGroupDialog';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { token } from '@/lib/colorTokens';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 
 interface Member { user_id: string; role?: string | null; display_name?: string | null; avatar_url?: string | string[] | null }
 interface Group { id: string; type: string; name?: string | null; description?: string | null; my_role?: string | null; members?: Member[] }
@@ -42,6 +47,9 @@ function ChatMembers() {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [adding, setAdding] = useState(false);
+  const addDialog = useRef<HTMLDivElement | null>(null);
+  // Moves focus into "Add people", keeps Tab inside and returns it on close (audit NB-300).
+  useDialogFocus(addDialog, adding);
   const [toAdd, setToAdd] = useState<Person[]>([]);
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState<Confirm | null>(null);
@@ -159,7 +167,9 @@ function ChatMembers() {
             </span>
             {editing ? (
               <div className="w-full max-w-sm space-y-2">
-                <input value={name} onChange={(e) => setName(e.target.value.slice(0, 100))} aria-label={t('checkout.name')} autoFocus
+                <input value={name} onChange={(e) => setName(e.target.value.slice(0, 100))} aria-label={t('checkout.name')}
+                  // eslint-disable-next-line jsx-a11y/no-autofocus -- focus moves into the field the user just opened (audit NB-070)
+                  autoFocus
                   className="h-11 w-full rounded-xl border border-border bg-secondary px-4 text-sm outline-none focus:ring-2 focus:ring-primary/30" />
                 <textarea value={description} onChange={(e) => setDescription(e.target.value.slice(0, 500))} rows={3} aria-label={t('messages.description')} placeholder={t('messages.group.descriptionOptional')}
                   className="w-full resize-none rounded-xl border border-border bg-secondary px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/30" />
@@ -200,7 +210,7 @@ function ChatMembers() {
                     <PersonAvatar person={m} />
                     <span className="min-w-0 flex-1 truncate text-sm font-medium">{m.display_name || t('account.userFallback')}{m.user_id === me && <span className="text-muted-foreground"> {t('messages.group.youSuffix')}</span>}</span>
                     {m.role === 'admin' && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-success-subtle px-2 py-0.5 text-[11px] font-semibold text-success-subtle-foreground">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-success-subtle px-2 py-0.5 text-xs font-semibold text-success-subtle-foreground">
                         <ShieldCheck className="h-3 w-3" aria-hidden="true" />{t('messages.group.admin')}
                       </span>
                     )}
@@ -224,9 +234,9 @@ function ChatMembers() {
       )}
 
       {adding && group && (
-        <div className="fixed inset-0 z-chat-dialog flex items-stretch justify-center bg-black/50 sm:items-center sm:p-4" onClick={() => setAdding(false)}>
-          <div role="dialog" aria-modal="true" aria-labelledby="add-people-title" onClick={(e) => e.stopPropagation()}
-            className="flex h-full w-full flex-col overflow-hidden bg-card shadow-xl sm:h-auto sm:max-h-[85dvh] sm:max-w-md sm:rounded-2xl">
+        <div className="fixed inset-0 z-chat-dialog flex items-stretch justify-center bg-black/50 sm:items-center sm:p-4" role="presentation" onClick={(e) => { if (e.target === e.currentTarget) setAdding(false); }}>
+          <div ref={addDialog} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="add-people-title"
+            className="outline-none flex h-full w-full flex-col overflow-hidden bg-card shadow-xl sm:h-auto sm:max-h-[85dvh] sm:max-w-md sm:rounded-2xl">
             <div className="flex items-center justify-between border-b border-border px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-3">
               <h2 id="add-people-title" className="text-base font-semibold">{t('messages.group.addPeople')}</h2>
               <button type="button" onClick={() => setAdding(false)} className="h-9 rounded-full px-3 text-sm text-muted-foreground hover:bg-secondary">{t('common.cancel')}</button>

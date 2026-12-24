@@ -11,6 +11,7 @@ import { entities } from '@/lib/api/entities';
 import { cn } from '@/lib/utils';
 import { uniquePeople } from '@/lib/chatDisplay';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/messages';
 
 export interface Person { user_id: string; display_name?: string | null; avatar_url?: string | string[] | null; headline?: string | null }
 
@@ -87,7 +88,7 @@ export default function PeoplePicker({ me, exclude = [], selected, onChange, max
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('messages.searchPeopleByName')} aria-label={t('messages.searchPeopleLabel')}
             className="h-11 w-full rounded-xl border border-border bg-secondary pe-4 ps-10 text-sm outline-none focus:ring-2 focus:ring-primary/30" />
         </div>
-        <p className="px-1 pb-1 pt-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+        <p className="px-1 pb-1 pt-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">
           {results === null ? 'Suggested' : searching ? 'Searching…' : `Results · ${people.length}`}
         </p>
       </div>

@@ -21,7 +21,7 @@ jest.mock('../../utils/crud', () => ({
   updateRecord: jest.fn(),
   deleteRecord: jest.fn(),
 }));
-jest.mock('../../routes/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
+jest.mock('../../lib/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('../../socket', () => ({ emitNotification: jest.fn() }));
 
 const { getRecord, createRecord } = require('../../utils/crud');

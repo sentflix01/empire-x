@@ -14,17 +14,26 @@ import pool from '../db/pool';
 import { requireAuth, optionalAuth } from '../middleware/auth';
 import { announcementLiveSql, guestPostSql, SIGN_IN_REQUIRED } from '../lib/siteVisibility';
 import { getRecord, createRecord, updateRecord, deleteRecord } from '../utils/crud';
-import { syncHashtags, resyncHashtags, unlinkHashtags } from './hashtags';
+import { syncHashtags, resyncHashtags, unlinkHashtags } from '../lib/hashtags';
 import { emitNotification } from '../socket';
-import { sendPushToUser } from './push';
+import { sendPushToUser } from '../lib/push';
 import { cacheMiddleware, invalidateCache } from '../middleware/cache';
 import { attachPostViewerState, commentRefusal, feedFilterSql, isBlockedEitherWay, isReaction, notBlockedSql, authorVisibleSql } from '../lib/socialGraph';
 import { classify, decide } from '../lib/clef';
 import { flagContent } from '../lib/moderation';
+import { BLOCKED_TEXT_MESSAGE, screenText } from '../lib/contentGate';
+import { AUTHOR_DELETED, hasRetainedChildren, isRetained } from '../lib/moderationRetention';
 import { personProfileJoin } from '../lib/personProfile';
-import { uuidParams } from '../lib/uuidParams';
+import { uuidParams, isUuid } from '../lib/uuidParams';
+import { validationError } from '../lib/apiError';
+import { isAdminWithMfa } from '../lib/adminMfa';
+import { perUserLimit } from '../lib/perUserLimit';
+import { recordAdminOverride } from '../lib/adminOverride';
 
 const router = Router();
+
+/** Reported, held or under appeal: kept as moderators found it (NB-506, DECISIONS 2026-12-19). */
+const UNDER_REVIEW = { error: 'under_review', code: 'UNDER_REVIEW', message: 'This is being reviewed by our moderators, so it can’t be changed or deleted right now.' };
 // Malformed IDs answer 404 instead of reaching Postgres (audit F-034).
 uuidParams(router, ['id', 'postId', 'commentId']);
 // ── GET / — smart feed with scoring + keyset cursor ──────────────────────────
@@ -34,18 +43,46 @@ uuidParams(router, ['id', 'postId', 'commentId']);
 /** Guests may open only announcement posts of live, public business sites. */
 /**
  * The ranked feed orders by a score, not by time, so it cannot page by
- * created_at. Its cursor is "<snapshot ISO>|<offset>": every page scores posts
- * against the same snapshot time and only includes posts created before it, so
- * the order is stable and no post is skipped or repeated.
+ * created_at alone. It works in two phases (audit NB-013):
+ *
+ * 1. Ranked: only the newest RANKED_POOL visible posts from the last
+ *    RANKED_WINDOW_HOURS before a snapshot time are scored, so a request
+ *    reads a bounded number of rows however many posts exist. Its cursor is
+ *    "<snapshot ISO>|<offset>"; every page scores against the same snapshot,
+ *    so the order is stable and no post is skipped or repeated.
+ * 2. Older: once the ranked posts run out, the feed continues with every
+ *    older post, newest first, by keyset. Its cursor is
+ *    "k|<created_at in epoch microseconds>|<post id>".
+ *
+ * The window matches the recency score, which reaches 0 after 168 hours.
+ * DECISIONS 2026-12-18 ("Ranked feed scores a bounded window", Proposed).
  */
-export function parseFeedCursor(cursor: string | undefined, now = new Date()): { snapshot: Date; offset: number } | null {
+export const RANKED_POOL = 500;
+export const RANKED_WINDOW_HOURS = 168;
+
+export type FeedCursor =
+  | { snapshot: Date; offset: number }
+  | { after: { us: string; id: string } };
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function parseFeedCursor(cursor: string | undefined, now = new Date()): FeedCursor | null {
   if (!cursor) return { snapshot: now, offset: 0 };
+  if (cursor.startsWith('k|')) {
+    const [, us, id] = cursor.split('|');
+    if (!/^\d{1,17}$/.test(us ?? '') || !UUID_RE.test(id ?? '')) return null;
+    return { after: { us, id } };
+  }
   const [iso, rawOffset] = cursor.split('|');
   const snapshot = new Date(iso);
   const offset = rawOffset === undefined ? 0 : Number(rawOffset);
   if (Number.isNaN(snapshot.getTime()) || !Number.isInteger(offset) || offset < 0 || offset > 10_000) return null;
   return { snapshot, offset };
 }
+
+/** Epoch microseconds of a post's created_at, as text (exact; a JS Date keeps only milliseconds). */
+const CREATED_US_SQL = `(EXTRACT(EPOCH FROM p.created_at)*1000000)::bigint::text`;
+const NIL_UUID = '00000000-0000-0000-0000-000000000000';
 
 /** Visibility and blocks for one post (mutes and "not interested" only shape feeds). */
 async function viewerMaySeePost(postId: string, viewer?: string): Promise<boolean> {
@@ -75,30 +112,75 @@ router.get('/', optionalAuth, cacheMiddleware('posts:list', 60, { varyByUser: tr
     if (feed==='true' && !author_id && !post_type) {
       const page = parseFeedCursor(cursor);
       if (!page) { res.status(400).json({ error: 'Invalid cursor value' }); return; }
+      const viewerId = req.user?.id;
+
+      // Older posts, newest first, strictly below (us, id). The plain
+      // created_at bound lets the created_at index drive the scan.
+      const olderPosts = async (after: { us: string; id: string }, n: number) => {
+        const { rows } = await pool.query(
+          `SELECT p.*, ${CREATED_US_SQL} AS feed_cursor_us FROM posts p
+           WHERE p.created_at <= 'epoch'::timestamptz + $2::bigint * interval '1 microsecond'
+             AND (p.created_at, p.id) < ('epoch'::timestamptz + $2::bigint * interval '1 microsecond', $3::uuid)
+             ${realFilter} AND ${feedFilterSql(viewerId ? '$4' : null)}
+           ORDER BY p.created_at DESC, p.id DESC LIMIT $1`,
+          [n, after.us, after.id, ...(viewerId ? [viewerId] : [])],
+        );
+        return rows as Array<Record<string, unknown>>;
+      };
+      const keysetCursor = (row: Record<string, unknown>) => `k|${row.feed_cursor_us}|${row.id}`;
+      const send = async (rows: Array<Record<string, unknown>>, next: string | null) => {
+        for (const r of rows) delete r.feed_cursor_us;
+        await attachPostViewerState(viewerId, rows);
+        res.json({ posts: rows, next_cursor: next });
+      };
+
+      if ('after' in page) {
+        const rows = await olderPosts(page.after, lim);
+        await send(rows, rows.length === lim ? keysetCursor(rows[rows.length - 1]) : null);
+        return;
+      }
+
       let followedIds: string[] = [];
-      if (req.user?.id) {
-        const { rows: fw } = await pool.query('SELECT followed_id FROM follows WHERE follower_id=$1 LIMIT 500', [req.user.id]);
+      if (viewerId) {
+        const { rows: fw } = await pool.query('SELECT followed_id FROM follows WHERE follower_id=$1 LIMIT 500', [viewerId]);
         followedIds = fw.map((r: {followed_id:string}) => r.followed_id);
       }
       const idList = `{${followedIds.map(id=>`"${id}"`).join(',')}}`;
+      // The bounded candidate set: newest visible posts in the window before the snapshot.
+      const rankedPool = (snap: string, viewerParam: string | null) => `(SELECT p.* FROM posts p
+           WHERE p.created_at < ${snap} AND p.created_at >= ${snap}::timestamptz - interval '${RANKED_WINDOW_HOURS} hours'
+             ${realFilter} AND ${feedFilterSql(viewerParam)}
+           ORDER BY p.created_at DESC, p.id DESC LIMIT ${RANKED_POOL})`;
       const { rows } = await pool.query(
         `SELECT p.*,
            CASE WHEN p.author_id=ANY($3::uuid[]) THEN 30 ELSE 0 END AS social_boost,
            GREATEST(0, 168-EXTRACT(EPOCH FROM ($2::timestamptz-p.created_at))/3600.0) AS recency_score,
            (p.like_count*0.4 + p.comment_count*0.3) AS engagement_score
-         FROM posts p WHERE p.created_at < $2 ${realFilter} AND ${feedFilterSql(req.user?.id ? '$5' : null)}
+         FROM ${rankedPool('$2', viewerId ? '$5' : null)} p
          ORDER BY
            (CASE WHEN p.author_id=ANY($3::uuid[]) THEN 30 ELSE 0 END
             + GREATEST(0, 168-EXTRACT(EPOCH FROM ($2::timestamptz-p.created_at))/3600.0)
             + p.like_count*0.4 + p.comment_count*0.3) DESC,
            p.created_at DESC, p.id DESC LIMIT $1 OFFSET $4`,
-        [lim, page.snapshot, idList, page.offset, ...(req.user?.id ? [req.user.id] : [])],
+        [lim, page.snapshot, idList, page.offset, ...(viewerId ? [viewerId] : [])],
+      ) as { rows: Array<Record<string, unknown>> };
+      if (rows.length === lim) {
+        await send(rows, `${page.snapshot.toISOString()}|${page.offset + rows.length}`);
+        return;
+      }
+      // The ranked posts ran out on this page: continue below the oldest of
+      // them (or below the snapshot when there were none) and fill the page.
+      const { rows: [edge] } = await pool.query(
+        `SELECT ${CREATED_US_SQL} AS us, p.id FROM ${rankedPool('$1', viewerId ? '$2' : null)} p
+         ORDER BY p.created_at ASC, p.id ASC LIMIT 1`,
+        [page.snapshot, ...(viewerId ? [viewerId] : [])],
       );
-      await attachPostViewerState(req.user?.id, rows as Array<Record<string,unknown>>);
-      res.json({
-        posts: rows,
-        next_cursor: rows.length===lim ? `${page.snapshot.toISOString()}|${page.offset + rows.length}` : null,
-      });
+      const after = edge
+        ? { us: String(edge.us), id: String(edge.id) }
+        : { us: String(page.snapshot.getTime() * 1000), id: NIL_UUID };
+      const older = await olderPosts(after, lim - rows.length);
+      const all = [...rows, ...older];
+      await send(all, older.length === lim - rows.length ? keysetCursor(older[older.length - 1]) : null);
       return;
     }
 
@@ -158,7 +240,12 @@ router.get('/:id', optionalAuth, async (req: Request, res: Response) => {
   } catch { res.status(500).json({ error: 'Failed to fetch post' }); }
 });
 
-router.post('/', requireAuth, async (req: Request, res: Response) => {
+// Per-person limits (audit NB-092): lib/perUserLimit.ts.
+const postLimiter = perUserLimit('posts');
+const commentLimiter = perUserLimit('comments');
+const reactionLimiter = perUserLimit('reactions');
+
+router.post('/', requireAuth, postLimiter, async (req: Request, res: Response) => {
   const { content, image_url, post_type, poll_options, poll_ends_at } = req.body as Record<string,unknown>;
   if (typeof content !== 'string' || !content.trim()) { res.status(400).json({ error: 'Content is required' }); return; }
   if (post_type !== undefined && !['text', 'image', 'product', 'task', 'event', 'poll'].includes(String(post_type))) {
@@ -224,7 +311,9 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
     const existing = await getRecord<{author_id:string; image_url:string|null; removed_at?:string|null}>('posts', req.params.id);
     // A post removed by moderators stays as it was (evidence); it is hidden from everyone.
     if (!existing || existing.removed_at) { res.status(404).json({ error: 'Post not found' }); return; }
-    if (existing.author_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
+    if (existing.author_id !== req.user!.id && !isAdminWithMfa(req.user)) { res.status(403).json({ error: 'Forbidden' }); return; }
+    recordAdminOverride(req, existing.author_id);
+    if (await isRetained(pool, 'post', req.params.id)) { res.status(409).json(UNDER_REVIEW); return; }
     const body = req.body as Record<string, unknown>;
     const allowed = ['content', 'image_url', 'post_type'] as const;
     const updates = Object.fromEntries(allowed.filter(key => body[key] !== undefined).map(key => [key, body[key]]));
@@ -243,8 +332,12 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
     if (updates.post_type !== undefined && !['text', 'image', 'product', 'task', 'event', 'poll'].includes(String(updates.post_type))) {
       res.status(422).json({ error: 'Invalid post_type' }); return;
     }
+    // Edits get the same content check as new posts (NB-507).
+    const screened = typeof updates.content === 'string' ? await screenText(updates.content, { userId: req.user!.id, kind: 'post_edit' }) : null;
+    if (screened?.blocked) { res.status(400).json({ error: BLOCKED_TEXT_MESSAGE }); return; }
     if (updates.content !== undefined || updates.image_url !== undefined) (updates as Record<string, unknown>).edited_at = new Date().toISOString();
     const updated = await updateRecord('posts', req.params.id, updates);
+    if (screened && !screened.blocked && screened.flag) await flagContent('post', req.params.id, screened.flag);
     if (typeof updates.content === 'string') await resyncHashtags(req.params.id, updates.content).catch(() => undefined);
     invalidateCache('posts:list').catch(() => undefined);
     res.json(updated);
@@ -259,7 +352,22 @@ router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
     const existing = await getRecord<{author_id:string; removed_at?:string|null}>('posts', req.params.id);
     // Removed or hidden-for-review posts are evidence until the moderation purge (DECISIONS 2026-12-09, decision 8).
     if (!existing || existing.removed_at) { res.status(404).json({ error: 'Post not found' }); return; }
-    if (existing.author_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
+    if (existing.author_id !== req.user!.id && !isAdminWithMfa(req.user)) { res.status(403).json({ error: 'Forbidden' }); return; }
+    recordAdminOverride(req, existing.author_id);
+    if (await isRetained(pool, 'post', req.params.id)) { res.status(409).json(UNDER_REVIEW); return; }
+    // A comment under the post is still evidence: deleting the post would
+    // delete it too (ON DELETE CASCADE). The post is hidden and emptied
+    // instead, and the purge deletes it once nothing under it is kept (NB-506).
+    if (await hasRetainedChildren(pool, 'post', req.params.id)) {
+      await pool.query(
+        `UPDATE posts SET removed_at = NOW(), removed_by = $2, removal_reason = $3, content = '', image_url = NULL, updated_at = NOW()
+          WHERE id = $1 AND removed_at IS NULL`,
+        [req.params.id, req.user!.id, AUTHOR_DELETED],
+      );
+      invalidateCache('posts:list').catch(() => undefined);
+      res.json({ success: true });
+      return;
+    }
     // Likes and saves point at posts by target_id without a foreign key, and
     // hashtag post counts are denormalised, so tidy them before the delete.
     const { rows: tagRows } = await pool.query<{ hashtag_id: string }>('SELECT hashtag_id FROM post_hashtags WHERE post_id = $1', [req.params.id]);
@@ -284,7 +392,24 @@ router.get('/:id/like', optionalAuth, async (req: Request, res: Response) => {
   } catch { res.status(500).json({ error: 'Failed to fetch like status' }); }
 });
 
-router.post('/:id/like', requireAuth, async (req: Request, res: Response) => {
+/**
+ * One like notification per person and post (audit NB-514): liking, unliking and liking again, or
+ * reacting again, does not notify the author again. Returns the new notification, or null when this
+ * person's like of this post was already notified.
+ */
+async function notifyLikeOnce(authorId: string, actorId: string, postId: string, title: string): Promise<Record<string, unknown> | null> {
+  const { rows: [notif] } = await pool.query(
+    `INSERT INTO notifications (user_id, type, title, body, link, is_read, actor_id)
+     SELECT $1, 'like', $2, '', '/feed?post=' || $3, false, $4::uuid
+      WHERE NOT EXISTS (SELECT 1 FROM notifications
+                         WHERE user_id = $1 AND type = 'like' AND actor_id = $4::uuid AND link = '/feed?post=' || $3)
+     RETURNING *`,
+    [authorId, title, postId, actorId],
+  );
+  return (notif as Record<string, unknown> | undefined) ?? null;
+}
+
+router.post('/:id/like', requireAuth, reactionLimiter, async (req: Request, res: Response) => {
   const { id } = req.params;
   try {
     if (!(await viewerMaySeePost(id, req.user!.id))) { res.status(404).json({ error: 'Post not found' }); return; }
@@ -305,8 +430,9 @@ router.post('/:id/like', requireAuth, async (req: Request, res: Response) => {
       pool.query('SELECT display_name FROM user_profiles WHERE user_id=$1', [req.user!.id])
         .then(async ({rows:[liker]}) => {
           const name = (liker as Record<string,string>)?.display_name ?? 'Someone';
-          const { rows:[notif] } = await pool.query(`INSERT INTO notifications (user_id,type,title,body,link,is_read) VALUES ($1,'like',$2,'','/feed?post='||$3,false) RETURNING *`, [authorId, `${name} liked your post`, id]);
-          emitNotification(authorId, notif as Record<string,unknown>);
+          const notif = await notifyLikeOnce(authorId, req.user!.id, id, `${name} liked your post`);
+          if (!notif) return; // already told about this person's like (NB-514)
+          emitNotification(authorId, notif);
           sendPushToUser(authorId, `${name} liked your post`, '', `/feed?post=${id}`).catch(()=>undefined);
         }).catch(()=>undefined);
     }
@@ -331,7 +457,7 @@ async function reactionSummary(postId: string, viewer?: string) {
   };
 }
 
-router.put('/:id/reaction', requireAuth, async (req: Request, res: Response) => {
+router.put('/:id/reaction', requireAuth, reactionLimiter, async (req: Request, res: Response) => {
   const { reaction } = req.body as { reaction?: unknown };
   if (!isReaction(reaction)) { res.status(422).json({ error: 'invalid_reaction', message: 'React with a single emoji.' }); return; }
   try {
@@ -348,8 +474,8 @@ router.put('/:id/reaction', requireAuth, async (req: Request, res: Response) => 
       if (post && post.author_id !== req.user!.id && !post.notifications_off) {
         pool.query('SELECT display_name FROM user_profiles WHERE user_id=$1', [req.user!.id]).then(async ({ rows: [who] }) => {
           const name = (who as Record<string, string> | undefined)?.display_name ?? 'Someone';
-          const { rows: [notif] } = await pool.query(`INSERT INTO notifications (user_id,type,title,body,link,is_read) VALUES ($1,'like',$2,'','/feed?post='||$3,false) RETURNING *`, [post.author_id, `${name} reacted ${reaction} to your post`, req.params.id]);
-          emitNotification(post.author_id, notif as Record<string, unknown>);
+          const notif = await notifyLikeOnce(post.author_id, req.user!.id, req.params.id, `${name} reacted ${reaction} to your post`);
+          if (notif) emitNotification(post.author_id, notif);
         }).catch(() => undefined);
       }
     }
@@ -446,33 +572,107 @@ router.put('/:id/settings', requireAuth, async (req: Request, res: Response) => 
 });
 
 // Comments
+/** Root comments per page: default 20, at most 50 (NB-510). */
+const COMMENT_PAGE_DEFAULT = 20;
+const COMMENT_PAGE_MAX = 50;
+/** Replies returned under each root comment; `reply_count` still gives the full number. */
+const COMMENT_REPLY_CAP = 50;
+
+function commentPageLimit(raw: unknown): number {
+  const n = Number.parseInt(String(raw ?? ''), 10);
+  if (!Number.isFinite(n) || n < 1) return COMMENT_PAGE_DEFAULT;
+  return Math.min(n, COMMENT_PAGE_MAX);
+}
+
+/**
+ * GET /api/posts/:id/comments — one page of root comments (oldest first), each
+ * followed by up to COMMENT_REPLY_CAP of its replies.
+ *   ?limit=1..50 (default 20)  ?cursor=<id of the last root comment you have>
+ *   ?format=page → { comments, next_cursor }; without it, the bare array (older clients).
+ * Counts and reactions come from grouped CTEs over the page only, not from
+ * per-row subqueries (NB-510).
+ */
 router.get('/:id/comments', optionalAuth, async (req: Request, res: Response) => {
   try {
     if (!req.user && !(await guestMaySeePost(req.params.id))) { res.status(401).json({ error: 'Sign in to see these comments.', code: SIGN_IN_REQUIRED }); return; }
-    const realFilter = req.realOnly ? 'AND comment_author.is_seed=FALSE AND comment_author.is_demo=FALSE' : '';
-    const realReplyFilter = req.realOnly ? 'AND reply_author.is_seed=FALSE AND reply_author.is_demo=FALSE' : '';
+    const cursorRaw = req.query.cursor;
+    if (cursorRaw !== undefined && !isUuid(cursorRaw)) { validationError(res, 'cursor must be a comment id.', [{ field: 'cursor', message: 'Use next_cursor from the previous page.' }]); return; }
     if (!(await viewerMaySeePost(req.params.id, req.user?.id))) { res.status(404).json({ error: 'Post not found' }); return; }
     const viewer = req.user?.id ?? null;
-    const viewerFilter = viewer
-      ? `AND ${notBlockedSql('$2', 'c.author_id')}
-         AND (c.author_id=$2 OR p.author_id=$2 OR NOT EXISTS (SELECT 1 FROM user_restricts ur WHERE ur.owner_id=p.author_id AND ur.restricted_id=c.author_id))`
-      : 'AND NOT EXISTS (SELECT 1 FROM user_restricts ur WHERE ur.owner_id=p.author_id AND ur.restricted_id=c.author_id)';
+    const limit = commentPageLimit(req.query.limit);
+    const params: unknown[] = [req.params.id, viewer, limit + 1, COMMENT_REPLY_CAP];
+    let cursorSql = '';
+    if (typeof cursorRaw === 'string') {
+      params.push(cursorRaw);
+      cursorSql = 'AND (c.created_at, c.id) > (SELECT k.created_at, k.id FROM comments k WHERE k.id=$5 AND k.post_id=$1)';
+    }
+    // One visibility rule for roots and replies: author is real when realOnly,
+    // not blocked either way, not restricted by the post author (unless the
+    // viewer is the commenter or the post author), parent not removed.
+    const visible = (a: string, authorAlias: string) => `${a}.post_id=$1 AND ${a}.removed_at IS NULL
+         ${req.realOnly ? `AND ${authorAlias}.is_seed=FALSE AND ${authorAlias}.is_demo=FALSE` : ''}
+         AND ($2::uuid IS NULL OR ${notBlockedSql('$2', `${a}.author_id`)})
+         AND ($2::uuid IN (${a}.author_id, p.author_id) OR NOT EXISTS (SELECT 1 FROM user_restricts ur WHERE ur.owner_id=p.author_id AND ur.restricted_id=${a}.author_id))`;
     const { rows } = await pool.query(
-      `SELECT c.*,(SELECT COUNT(*)::int FROM comments r JOIN users reply_author ON reply_author.id=r.author_id WHERE r.parent_id=c.id AND r.removed_at IS NULL ${realReplyFilter}) AS reply_count,
-         (SELECT COUNT(*)::int FROM comment_reactions cr WHERE cr.comment_id=c.id) AS reaction_count,
-         (SELECT ARRAY(SELECT cr.reaction FROM comment_reactions cr WHERE cr.comment_id=c.id GROUP BY cr.reaction ORDER BY COUNT(*) DESC LIMIT 3)) AS top_reactions,
-         ${viewer ? '(SELECT cr.reaction FROM comment_reactions cr WHERE cr.comment_id=c.id AND cr.user_id=$2)' : 'NULL'} AS my_reaction
-       FROM comments c JOIN users comment_author ON comment_author.id=c.author_id JOIN posts p ON p.id=c.post_id
-       WHERE c.post_id=$1 AND c.removed_at IS NULL AND p.removed_at IS NULL
-         AND NOT EXISTS (SELECT 1 FROM comments pc WHERE pc.id=c.parent_id AND pc.removed_at IS NOT NULL) ${realFilter} ${viewerFilter}
-       ORDER BY COALESCE(c.parent_id,c.id) ASC, c.parent_id IS NOT NULL ASC, c.created_at ASC`,
-      viewer ? [req.params.id, viewer] : [req.params.id],
+      `WITH
+        roots AS (
+          SELECT c.* FROM comments c JOIN users ca ON ca.id=c.author_id JOIN posts p ON p.id=c.post_id
+          WHERE c.parent_id IS NULL AND p.removed_at IS NULL AND ${visible('c', 'ca')} ${cursorSql}
+          ORDER BY c.created_at ASC, c.id ASC LIMIT $3
+        ),
+        page_roots AS (SELECT * FROM roots ORDER BY created_at ASC, id ASC LIMIT $3 - 1),
+        replies AS (
+          SELECT r.* FROM page_roots pr CROSS JOIN LATERAL (
+            SELECT c.* FROM comments c JOIN users ca ON ca.id=c.author_id JOIN posts p ON p.id=c.post_id
+            WHERE c.parent_id=pr.id AND ${visible('c', 'ca')}
+            ORDER BY c.created_at ASC, c.id ASC LIMIT $4
+          ) r
+        ),
+        page AS (SELECT * FROM page_roots UNION ALL SELECT * FROM replies),
+        reply_counts AS (
+          SELECT r.parent_id, COUNT(*)::int AS n FROM comments r JOIN users ra ON ra.id=r.author_id
+          WHERE r.parent_id IN (SELECT id FROM page_roots) AND r.removed_at IS NULL
+            ${req.realOnly ? 'AND ra.is_seed=FALSE AND ra.is_demo=FALSE' : ''}
+          GROUP BY r.parent_id
+        ),
+        reaction_rows AS (
+          SELECT cr.comment_id, cr.reaction, COUNT(*)::int AS n FROM comment_reactions cr
+          WHERE cr.comment_id IN (SELECT id FROM page) GROUP BY cr.comment_id, cr.reaction
+        ),
+        reaction_agg AS (
+          SELECT comment_id, SUM(n)::int AS reaction_count,
+                 (ARRAY_AGG(reaction ORDER BY n DESC, reaction ASC))[1:3] AS top_reactions
+          FROM reaction_rows GROUP BY comment_id
+        ),
+        mine AS (
+          SELECT cr.comment_id, cr.reaction FROM comment_reactions cr
+          WHERE $2::uuid IS NOT NULL AND cr.user_id=$2 AND cr.comment_id IN (SELECT id FROM page)
+        )
+      SELECT page.*, COALESCE(rc.n, 0) AS reply_count, COALESCE(ra.reaction_count, 0) AS reaction_count,
+             COALESCE(ra.top_reactions, ARRAY[]::text[]) AS top_reactions, mine.reaction AS my_reaction,
+             (SELECT COUNT(*) FROM roots) > $3 - 1 AS has_more
+      FROM page
+      LEFT JOIN page_roots parent ON parent.id=page.parent_id
+      LEFT JOIN reply_counts rc ON rc.parent_id=page.id
+      LEFT JOIN reaction_agg ra ON ra.comment_id=page.id
+      LEFT JOIN mine ON mine.comment_id=page.id
+      ORDER BY COALESCE(parent.created_at, page.created_at) ASC, COALESCE(page.parent_id, page.id) ASC,
+               page.parent_id IS NOT NULL ASC, page.created_at ASC, page.id ASC`,
+      params,
     );
-    res.json(rows);
-  } catch { res.status(500).json({ error: 'Failed to fetch comments' }); }
+    const hasMore = Boolean((rows[0] as { has_more?: boolean } | undefined)?.has_more);
+    const comments = rows.map(({ has_more: _hasMore, ...row }) => row);
+    const roots = comments.filter((c) => !c.parent_id);
+    const nextCursor = hasMore && roots.length ? String(roots[roots.length - 1].id) : null;
+    if (req.query.format === 'page') { res.json({ comments, next_cursor: nextCursor }); return; }
+    res.json(comments);
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'Failed to fetch comments');
+    res.status(500).json({ error: 'Failed to fetch comments' });
+  }
 });
 
-router.post('/:id/comments', requireAuth, async (req: Request, res: Response) => {
+router.post('/:id/comments', requireAuth, commentLimiter, async (req: Request, res: Response) => {
   const { content, parent_id } = req.body as { content?: string; parent_id?: string };
   if (!content?.trim()) { res.status(400).json({ error: 'Content is required' }); return; }
   try {
@@ -489,6 +689,8 @@ router.post('/:id/comments', requireAuth, async (req: Request, res: Response) =>
     if (!postResult.rows.length || !(await viewerMaySeePost(req.params.id, req.user!.id))) { res.status(404).json({ error: 'Post not found' }); return; }
     const refusal = await commentRefusal(postResult.rows[0], req.user!.id);
     if (refusal) { res.status(403).json({ error: 'comments_not_allowed', message: refusal }); return; }
+    const screened = await screenText(content.trim(), { userId: req.user!.id, kind: 'comment' });
+    if (screened.blocked) { res.status(400).json({ error: BLOCKED_TEXT_MESSAGE }); return; }
     const profile = (profileResult.rows[0] ?? {}) as Record<string,string>;
     const [commentResult] = await Promise.all([
       pool.query(
@@ -497,6 +699,7 @@ router.post('/:id/comments', requireAuth, async (req: Request, res: Response) =>
       ),
       pool.query('UPDATE posts SET comment_count=comment_count+1 WHERE id=$1', [req.params.id]),
     ]);
+    if (screened.flag) await flagContent('comment', String(commentResult.rows[0].id), screened.flag);
     invalidateCache('posts:list').catch(()=>undefined);
     const commenterName = profile.display_name ?? 'Someone';
     if (postResult.rows.length && postResult.rows[0].author_id !== req.user!.id && !postResult.rows[0].notifications_off) {
@@ -531,8 +734,31 @@ router.delete('/:postId/comments/:commentId', requireAuth, async (req: Request, 
   try {
     const { rows } = await pool.query('SELECT c.author_id, c.parent_id, p.author_id AS post_author_id FROM comments c JOIN posts p ON p.id=c.post_id WHERE c.id=$1 AND c.post_id=$2 AND c.removed_at IS NULL AND p.removed_at IS NULL', [req.params.commentId, req.params.postId]);
     if (!rows.length) { res.status(404).json({ error: 'Comment not found' }); return; }
-    const mayDelete = rows[0].author_id === req.user!.id || rows[0].post_author_id === req.user!.id || req.user!.role === 'admin';
+    const mayDelete = rows[0].author_id === req.user!.id || rows[0].post_author_id === req.user!.id || isAdminWithMfa(req.user);
     if (!mayDelete) { res.status(403).json({ error: 'Forbidden' }); return; }
+    recordAdminOverride(req, [rows[0].author_id, rows[0].post_author_id]);
+    if (await isRetained(pool, 'comment', req.params.commentId)) { res.status(409).json(UNDER_REVIEW); return; }
+    // A reply under it is still evidence: hide and empty this comment instead of
+    // deleting it with its replies; the purge deletes it later (NB-506).
+    if (await hasRetainedChildren(pool, 'comment', req.params.commentId)) {
+      await pool.query(
+        `UPDATE comments SET removed_at = NOW(), removed_by = $2, removal_reason = $3, content = '', updated_at = NOW()
+          WHERE id = $1 AND removed_at IS NULL`,
+        [req.params.commentId, req.user!.id, AUTHOR_DELETED],
+      );
+      // Replies nobody needs to keep go now, as before.
+      const { rowCount: repliesGone } = await pool.query(
+        `DELETE FROM comments c WHERE c.parent_id = $1 AND c.removed_at IS NULL
+           AND NOT EXISTS (SELECT 1 FROM reports r WHERE r.target_type = 'comment' AND r.target_id = c.id AND r.status IN ('pending','reviewed'))
+           AND NOT EXISTS (SELECT 1 FROM evidence_holds h WHERE h.target_type = 'comment' AND h.target_id = c.id AND h.released_at IS NULL AND h.hold_until > NOW())`,
+        [req.params.commentId],
+      );
+      const gone = 1 + (repliesGone ?? 0);
+      await pool.query('UPDATE posts SET comment_count=GREATEST(0,comment_count-$1) WHERE id=$2', [gone, req.params.postId]);
+      invalidateCache('posts:list').catch(()=>undefined);
+      res.json({ success: true, deleted: gone });
+      return;
+    }
     const { rows: countRows } = await pool.query(`SELECT COUNT(*)::int AS n FROM comments WHERE id=$1 OR parent_id=$1`, [req.params.commentId]);
     await pool.query('DELETE FROM comments WHERE id=$1 OR parent_id=$1', [req.params.commentId]);
     await pool.query('UPDATE posts SET comment_count=GREATEST(0,comment_count-$1) WHERE id=$2', [countRows[0].n, req.params.postId]);
@@ -547,15 +773,22 @@ router.put('/:postId/comments/:commentId', requireAuth, async (req: Request, res
   if (!content) { res.status(422).json({ error: 'content must be a non-empty string' }); return; }
   if (content.length > 2000) { res.status(422).json({ error: 'content is too long' }); return; }
   try {
-    const { rows: [comment] } = await pool.query('SELECT author_id FROM comments WHERE id=$1 AND post_id=$2', [req.params.commentId, req.params.postId]);
+    // A comment moderators removed or hid for review stays as it was (NB-506).
+    const { rows: [comment] } = await pool.query(
+      'SELECT c.author_id FROM comments c JOIN posts p ON p.id = c.post_id WHERE c.id=$1 AND c.post_id=$2 AND c.removed_at IS NULL AND p.removed_at IS NULL',
+      [req.params.commentId, req.params.postId]);
     if (!comment) { res.status(404).json({ error: 'Comment not found' }); return; }
     if (comment.author_id !== req.user!.id) { res.status(403).json({ error: 'Forbidden' }); return; }
+    if (await isRetained(pool, 'comment', req.params.commentId)) { res.status(409).json(UNDER_REVIEW); return; }
+    const screened = await screenText(content, { userId: req.user!.id, kind: 'comment_edit' });
+    if (screened.blocked) { res.status(400).json({ error: BLOCKED_TEXT_MESSAGE }); return; }
     const { rows: [updated] } = await pool.query('UPDATE comments SET content=$1, edited_at=NOW(), updated_at=NOW() WHERE id=$2 RETURNING *', [content, req.params.commentId]);
+    if (screened.flag) await flagContent('comment', req.params.commentId, screened.flag);
     res.json(updated);
   } catch { res.status(500).json({ error: 'Failed to edit comment' }); }
 });
 
-router.put('/:postId/comments/:commentId/reaction', requireAuth, async (req: Request, res: Response) => {
+router.put('/:postId/comments/:commentId/reaction', requireAuth, reactionLimiter, async (req: Request, res: Response) => {
   const { reaction } = req.body as { reaction?: unknown };
   if (!isReaction(reaction)) { res.status(422).json({ error: 'invalid_reaction', message: 'React with a single emoji.' }); return; }
   try {
@@ -583,3 +816,8 @@ router.delete('/:postId/comments/:commentId/reaction', requireAuth, async (req: 
 
 module.exports = router;
 module.exports.parseFeedCursor = parseFeedCursor;
+module.exports.RANKED_POOL = RANKED_POOL;
+module.exports.RANKED_WINDOW_HOURS = RANKED_WINDOW_HOURS;
+module.exports.commentPageLimit = commentPageLimit;
+module.exports.COMMENT_PAGE_MAX = COMMENT_PAGE_MAX;
+module.exports.COMMENT_REPLY_CAP = COMMENT_REPLY_CAP;

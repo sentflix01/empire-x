@@ -14,6 +14,8 @@ Newly introduced as part of recent development; see source and git history for t
 
 ## 3. What does it do?
 
+**Admin audit (NB-056, 2026-12-21).** When an admin who is not the buyer or seller opens or acts on an order (`orderForUser`), an `admin.override` entry is written (`lib/adminOverride.ts`).
+
 
 ### Endpoints (13)
 

@@ -8,7 +8,12 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import jwt from 'jsonwebtoken';
+import { tokenKey } from '../lib/tokenKeys';
 import pool from '../db/pool';
+
+// These tests cover account linking, not the sign-in nonce (NB-330), which
+// test/db/auditMediumBatch5.db.test.js covers against a real database.
+process.env.GOOGLE_NONCE_REQUIRED = 'false';
 
 const mockVerifyIdToken = jest.fn();
 jest.mock('google-auth-library', () => ({
@@ -225,8 +230,9 @@ describe('Google sign-up', () => {
   });
 
   it('refuses a forged, expired or other-purpose token', async () => {
-    const secret = process.env.JWT_SECRET as string;
+    const secret = tokenKey('google_signup');
     const tokens = [
+      jwt.sign({ sub: 'g', email: 'a@b.c', type: 'google_signup' }, process.env.JWT_SECRET as string, { audience: 'nodbusiness-google-signup' }),
       jwt.sign({ sub: 'g', email: 'a@b.c', type: 'google_signup' }, 'wrong-secret', { audience: 'nodbusiness-google-signup' }),
       jwt.sign({ sub: 'g', email: 'a@b.c', type: 'google_signup' }, secret, { audience: 'nodbusiness-google-signup', expiresIn: -10 }),
       jwt.sign({ sub: 'g', type: 'access' }, secret),

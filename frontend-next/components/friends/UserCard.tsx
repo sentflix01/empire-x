@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/friendsPage';
 import UserIdentity from '@/components/ui/UserIdentity';
 
 export interface UserCardProps {

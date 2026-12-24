@@ -2,7 +2,7 @@
 
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
-> **Last Updated:** 2026-12-05 (rate-limit table quoted from the code)
+> **Last Updated:** 2026-12-21 (§5.3 points to the one policy); 2026-12-05 (rate-limit table quoted from the code)
 
 > **Built vs planned (checked against the code 2026-12-05).** Built: per-IP rate limits on auth
 > routes (login/register/Google/MFA 20 per 15 min; login code, demo, OTP and password routes 10;
@@ -218,6 +218,9 @@ search, and queue-for-review actions. **Tiered limits** (below) are planned.
 | **SEV-4 (Low Spam, Quality)** | Low | 24 hours | L1 |
 
 ### 5.3 Account Actions
+
+> **Outdated (2026-12-21, NB-120):** target ideas, not what the product does. The actions, reply targets and appeals that
+> exist are in [MODERATION_POLICY.md](MODERATION_POLICY.md).
 
 | Action | Trigger | Duration | Appeal |
 |--------|---------|----------|--------|

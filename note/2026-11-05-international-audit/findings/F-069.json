@@ -28,5 +28,8 @@
   "fix": "On logout remove keys with the prefixes nodbusiness_ai_history:, nodbusiness:chat-draft:, nodbusiness_builder_draft: (keep language/theme).",
   "effort": "S",
   "environment": "repository",
-  "found_on": "2026-11-11"
+  "found_on": "2026-11-11",
+  "resolution": "fixed",
+  "resolution_note": "Sign-out clears AI chat history (19a435b2), unsent message drafts and the offline message queue. The queue also records its owner, so messages left by an expired session are never sent by the next person. Builder drafts are kept on purpose (lib/clearUserLocalData.ts).",
+  "fixed_in": "frontend-next/test/messageSendQueue.test.ts, test/qaAuditHelpers.test.ts (2026-12-22, batch 31)"
 }

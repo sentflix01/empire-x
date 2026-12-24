@@ -16,8 +16,11 @@
  */
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import EmptyState from '@/components/ui/EmptyState';
+import LoadingState from '@/components/ui/LoadingState';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/myBusiness';
 import {
   Package, Search, Upload, Loader2, AlertTriangle, CheckCircle2,
   RefreshCw, TrendingDown, X,
@@ -28,6 +31,7 @@ import { Badge } from '@/components/ui/badge';
 import client from '@/lib/api/client';
 import { entities, type Business } from '@/lib/api/entities';
 import { useAuth } from '@/lib/AuthContext';
+import '@/lib/english/billing';
 import { toast } from 'sonner';
 import TierGatedSection from '@/components/subscription/TierGatedSection';
 import ErrorBoundary from '@/components/ErrorBoundary';
@@ -278,15 +282,10 @@ function BusinessInventory() {
 
       {/* Product table */}
       {loading ? (
-        <div className="flex justify-center py-16">
-          <Loader2 className="w-7 h-7 animate-spin text-primary" />
-        </div>
+        <LoadingState />
       ) : filtered.length === 0 ? (
-        <div className="text-center py-16 text-muted-foreground">
-          <Package className="w-10 h-10 mx-auto mb-3 opacity-30" />
-          <p className="font-medium">{search ? `No products matching "${search}"` : 'No products yet'}</p>
-          <p className="text-sm mt-1">Add products from the marketplace or use bulk import above.</p>
-        </div>
+        <EmptyState icon={Package} title={search ? `No products matching "${search}"` : 'No products yet'}
+          message="Add products from the marketplace or use bulk import above." />
       ) : (
         <div className="bg-card border border-border/50 rounded-2xl overflow-hidden">
           <div className="grid grid-cols-[1fr_auto_auto_auto_auto] gap-x-4 px-4 py-2 border-b border-border/30 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
@@ -309,7 +308,7 @@ function BusinessInventory() {
               </span>
               <Badge
                 variant="outline"
-                className={`text-[10px] ${
+                className={`text-xs ${
                   product.status === 'active' ? 'text-success border-success/30' :
                   product.status === 'sold_out' ? 'text-destructive border-destructive/30' :
                   'text-muted-foreground'

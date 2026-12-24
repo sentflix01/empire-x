@@ -29,5 +29,8 @@
   "fix": "Fix the stale specs (dismiss or disable tours via storage state, give checkout a business with a plan fixture, replace the CSS selector with a role/text locator, mock or skip Google when no client ID). Add a blocking CI job that runs the chromium project against a Postgres service, as the backend job already does. Add this audit's order-journey and account-lifecycle scripts as specs.",
   "effort": "M",
   "found_on": "2026-11-05",
-  "environment": "local"
+  "environment": "local",
+  "resolution": "fixed",
+  "fixed_in": "FIXES.md (F-032); job e2e in .github/workflows/ci.yml",
+  "resolution_note": "The E2E job is not in the required checks of main (checked 2026-12-21). Owner step."
 }

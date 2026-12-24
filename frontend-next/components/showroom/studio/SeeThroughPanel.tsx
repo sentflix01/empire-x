@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Eye, X } from 'lucide-react';
 import { Slider } from '@/components/ui/slider';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/studio';
 
 const OPACITY_KEY  = 'nb_studio_panel_opacity';
 export const MIN_OPACITY = 40;
@@ -115,7 +116,7 @@ export default function SeeThroughPanel({
       <div className="flex shrink-0 items-center gap-2 border-b border-border px-3 py-1.5">
         <p className="text-sm font-bold">{title}</p>
 
-        <label className="ml-auto hidden min-[360px]:flex w-28 items-center gap-2 text-[11px] text-muted-foreground">
+        <label className="ml-auto hidden min-[360px]:flex w-28 items-center gap-2 text-xs text-muted-foreground">
           <span className="shrink-0">{t('studio.see.opacity')}</span>
           <Slider
             min={MIN_OPACITY} max={100} step={10}

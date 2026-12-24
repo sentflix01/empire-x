@@ -24,7 +24,7 @@ describe('AI assistant responsive launcher', () => {
     localStorage.setItem('nodbusiness_ai_pos', JSON.stringify({ x: 1280, y: 900 }));
     render(<AiAssistant />);
 
-    const launcher = screen.getByRole('button', { name: 'ai.title' });
+    const launcher = screen.getByRole('button', { name: 'ai.launcherLabel' });
     // maxY = 667 - 56 (btn) - 0 (safe area) - 64 (mobile nav, viewport < 768px) - 8 (margin) = 539
     await waitFor(() => expect(launcher).toHaveStyle({ left: '311px', top: '539px' }));
     expect(JSON.parse(localStorage.getItem('nodbusiness_ai_pos') || '{}')).toEqual({ x: 311, y: 539 });
@@ -42,7 +42,7 @@ describe('AI assistant responsive launcher', () => {
     localStorage.setItem('nodbusiness_ai_pos', JSON.stringify({ x: 300, y: 640 }));
     render(<AiAssistant />);
 
-    const launcher = screen.getByRole('button', { name: 'ai.title' });
+    const launcher = screen.getByRole('button', { name: 'ai.launcherLabel' });
     // maxY = 667 - 56 (btn) - 24 (safe area) - 64 (mobile nav, viewport < 768px) - 8 (margin) = 515
     await waitFor(() => expect(launcher).toHaveStyle({ left: '300px', top: '515px' }));
   });
@@ -50,7 +50,7 @@ describe('AI assistant responsive launcher', () => {
   it('keeps the launcher and open panel within bounds after a viewport resize', async () => {
     localStorage.setItem('nodbusiness_ai_pos', JSON.stringify({ x: 300, y: 640 }));
     render(<AiAssistant />);
-    const launcher = screen.getByRole('button', { name: 'ai.title' });
+    const launcher = screen.getByRole('button', { name: 'ai.launcherLabel' });
 
     // maxY at 375×667 = 667 - 56 - 64 (mobile nav) - 8 = 539
     await waitFor(() => expect(launcher).toHaveStyle({ left: '300px', top: '539px' }));
@@ -69,7 +69,7 @@ describe('AI assistant responsive launcher', () => {
 
   it.each(['touch', 'mouse', 'pen'] as const)('supports %s pointer dragging without opening the assistant', async (pointerType) => {
     render(<AiAssistant />);
-    const launcher = screen.getByRole('button', { name: 'ai.title' });
+    const launcher = screen.getByRole('button', { name: 'ai.launcherLabel' });
 
     fireEvent.pointerDown(launcher, { pointerId: 7, pointerType, button: 0, clientX: 30, clientY: 30 });
     fireEvent.pointerMove(window, { pointerId: 7, pointerType, clientX: 180, clientY: 200 });

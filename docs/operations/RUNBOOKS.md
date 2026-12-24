@@ -3,7 +3,7 @@
 > Step-by-step response procedures for common incidents.
 > The goal is consistent, calm, fast recovery — not heroics.
 > When something goes wrong, open this document first.
-> **Last updated:** 2026-12-18 (Runbook 9: 429s from the edge challenge or our own limiter); 2026-12-09 (rewritten for the deployed stack)
+> **Last updated:** 2026-12-21 (one postmortem template); 2026-12-18 (Runbook 9: 429s from the edge challenge or our own limiter); 2026-12-09 (rewritten for the deployed stack)
 > **Stack:** Render (backend, Docker) · Vercel (frontend) · Supabase (PostgreSQL + Storage) ·
 > Upstash Redis (optional) · UptimeRobot + Sentry + Render/Vercel logs
 > (see [DEPLOYMENT.md](DEPLOYMENT.md) and [MONITORING.md](MONITORING.md))
@@ -82,7 +82,7 @@ The deploy workflow only sends a Telegram alert when the post-deploy health chec
 - Post a status update in the Telegram channel
 
 **Step 6 — Post-incident**
-- Write an incident report (template at the end of this file)
+- Write a postmortem within 72 hours for SEV-1 and SEV-2 ([POSTMORTEM_TEMPLATE.md](POSTMORTEM_TEMPLATE.md))
 - Add a TECHNICAL_DEBT.md item if a code change is needed
 
 ---
@@ -142,7 +142,7 @@ STRIPE_SECRET_KEY, STRIPE_SUBSCRIPTION_WEBHOOK_SECRET, plan price IDs
 - Render → backend service → **Environment** → set `FF_STRIPE_PAYMENTS=false` → save and deploy.
   The backend reads the value at start-up of the new instance, so the switch takes effect once
   that deploy is live (a few minutes), not instantly. Same for Chapa with `FF_CHAPA_PAYMENTS=false`.
-- Do **not** rely on Redis (`ff:stripe_payments`) or the admin flag panel: `render.yaml` pins `FF_STRIPE_PAYMENTS` and `FF_CHAPA_PAYMENTS` to `"true"`, and an env var beats Redis and the admin flag panel (`backend/lib/featureFlags.ts`: env var first). While those env vars are set, `ff:<name>` in Redis and the admin panel **do nothing** for these two flags (audit NB-015).
+- Do **not** rely on the admin flag panel (override `ff:stripe_payments` in `app_settings`): `render.yaml` pins `FF_STRIPE_PAYMENTS` and `FF_CHAPA_PAYMENTS` to `"true"`, and an env var beats the admin override (`backend/lib/featureFlags.ts`: env var first). While those env vars are set, the admin panel **does nothing** for these two flags (audit NB-015).
 - To re-enable, set the value back to `true` and deploy again. A Render Blueprint sync re-applies
   `render.yaml` (`"true"`), so a longer outage needs the change in `render.yaml` too.
 
@@ -204,12 +204,12 @@ curl -I https://<production-domain>
 
 ## Runbook 6: Redis (Upstash) is Down / Limit Hit
 
-Redis is optional. **Symptoms:** `/health` redis not `connected`; feature-flag changes made in Redis not taking effect
+Redis is optional. **Symptoms:** `/health` redis not `connected`. (Feature-flag overrides no longer use Redis: they are in the database since 2026-12-20, audit NB-310.)
 
 **Step 1 — Check Upstash** → database active? Monthly command limit reached?
 
 **Step 2 — Impact** (the app falls back to a no-op client, `backend/lib/redis.ts`)
-- Feature flags fall back to `FF_*` env vars and code defaults
+- Feature flags are not affected (overrides are in the database; `FF_*` env vars and code defaults as usual)
 - Queue producers are off by default; jobs run in-process
 - Rate limiting is always in-memory per instance (`backend/index.ts`), so it is unaffected
 - Token revocation falls back to Postgres
@@ -277,6 +277,13 @@ If Resend fails and SMTP is fully configured, the mailer falls back to SMTP (`ba
 
 ## Post-Incident Template
 
+Use **[POSTMORTEM_TEMPLATE.md](POSTMORTEM_TEMPLATE.md)**, the only current
+template: required after every SEV-1 and SEV-2, within **72 hours** of
+mitigation ([SEVERITY_LEVELS.md § Postmortems](SEVERITY_LEVELS.md#postmortems)).
+
+<details>
+<summary>Superseded short template (kept for reference, do not use)</summary>
+
 After every SEV-1 or SEV-2, write a brief report:
 
 ```markdown
@@ -304,3 +311,5 @@ After every SEV-1 or SEV-2, write a brief report:
 - [ ] Action item 1
 - [ ] Action item 2
 ```
+
+</details>

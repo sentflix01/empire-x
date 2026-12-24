@@ -1,6 +1,6 @@
 # Subscription Tiers — Engineering Decisions
 
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-22 (this line only, NB-318: the page was edited in a few lines on 2026-12-05, not checked in full)
 
 **Status:** Accepted for the tier *mechanism* (feature gating, `checkTierLimit`); **plan names and prices superseded** by `platform-model-decisions.md` (2026-10-16): Normal ETB 100 / Premium ETB 500 / Pro ETB 1,000 (USD $1/$5/$10), Enterprise custom, per `backend/lib/subscriptionPlans.ts`.  
 **Date:** recorded before 2026-11-23 (added to `docs/` on 2026-11-23)

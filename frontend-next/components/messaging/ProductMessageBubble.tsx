@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import SafeImage from '@/components/ui/SafeImage';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/messages';
 
 interface ProductMessageBubbleProps {
   metadata: Record<string, unknown>;

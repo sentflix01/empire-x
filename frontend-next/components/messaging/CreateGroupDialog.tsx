@@ -14,6 +14,8 @@ import { apiErrorMessage } from '@/lib/apiErrorMessage';
 import PeoplePicker, { type Person } from '@/components/messaging/PeoplePicker';
 import { token } from '@/lib/colorTokens';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/messages';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 
 export const MAX_GROUP_MEMBERS = 256;
 
@@ -31,6 +33,9 @@ export default function CreateGroupDialog({ type, onClose, onCreated }: {
   const [busy, setBusy] = useState(false);
   const close = useRef(onClose);
   close.current = onClose;
+  const panel = useRef<HTMLDivElement | null>(null);
+  // Moves focus in, keeps Tab inside and returns it on close (audit NB-300).
+  useDialogFocus(panel);
   const isChannel = type === 'channel';
 
   useEffect(() => {
@@ -60,9 +65,9 @@ export default function CreateGroupDialog({ type, onClose, onCreated }: {
   };
 
   return (
-    <div className="fixed inset-0 z-fullscreen flex items-stretch justify-center bg-black/60 sm:items-center sm:p-4" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-labelledby="create-group-title" onClick={(e) => e.stopPropagation()}
-        className="flex h-full w-full flex-col overflow-hidden bg-card text-foreground shadow-2xl sm:h-auto sm:max-h-[88dvh] sm:max-w-md sm:rounded-2xl">
+    <div className="fixed inset-0 z-fullscreen flex items-stretch justify-center bg-black/60 sm:items-center sm:p-4" role="presentation" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="create-group-title"
+        className="outline-none flex h-full w-full flex-col overflow-hidden bg-card text-foreground shadow-2xl sm:h-auto sm:max-h-[88dvh] sm:max-w-md sm:rounded-2xl">
         <div className="flex items-center justify-between border-b border-border px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-3">
           <h2 id="create-group-title" className="text-base font-bold">{isChannel ? t('messages.newChannelTitle') : t('messages.newGroupTitle')}</h2>
           <button type="button" onClick={onClose} aria-label={t('common.close')} className="inline-flex size-10 items-center justify-center rounded-full hover:bg-secondary">
@@ -78,7 +83,9 @@ export default function CreateGroupDialog({ type, onClose, onCreated }: {
             </span>
             <label className="flex-1">
               <span className="sr-only">{isChannel ? t('messages.channelNameLabel') : t('messages.groupNameLabel')}</span>
-              <input value={name} onChange={(e) => setName(e.target.value.slice(0, 100))} autoFocus placeholder={isChannel ? t('messages.channelNameLabel') : t('messages.groupNameLabel')}
+              <input value={name} onChange={(e) => setName(e.target.value.slice(0, 100))}
+                // eslint-disable-next-line jsx-a11y/no-autofocus -- focus moves into the dialog the user opened (audit NB-070)
+                autoFocus placeholder={isChannel ? t('messages.channelNameLabel') : t('messages.groupNameLabel')}
                 className="h-11 w-full rounded-xl border border-border bg-secondary px-4 text-sm outline-none focus:ring-2 focus:ring-primary/30" />
             </label>
           </div>

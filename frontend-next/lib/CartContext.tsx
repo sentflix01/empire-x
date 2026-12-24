@@ -15,6 +15,10 @@ import { useAuth } from '@/lib/AuthContext';
 type CartValue = {
   cart: { items: any[]; total: number; count: number };
   loading: boolean;
+  /** A cart fetch has finished (successfully or not). */
+  loaded: boolean;
+  /** The last cart fetch failed; `refetch` tries again. */
+  loadError: boolean;
   addItem: (productId: any, quantity?: number) => Promise<void> | void;
   removeItem: (cartItemId: any) => Promise<void> | void;
   updateQty: (cartItemId: any, quantity: number) => Promise<void> | void;
@@ -27,6 +31,8 @@ const selectItems = (s: AppStore) => s.items;
 const selectTotal = (s: AppStore) => s.total;
 const selectCount = (s: AppStore) => s.count;
 const selectLoading = (s: AppStore) => s.isLoading;
+const selectLoaded = (s: AppStore) => s.cartLoaded;
+const selectLoadError = (s: AppStore) => s.cartLoadError;
 const selectAddItem = (s: AppStore) => s.addItem;
 const selectRemoveItem = (s: AppStore) => s.removeItem;
 const selectUpdateQty = (s: AppStore) => s.updateQty;
@@ -38,6 +44,8 @@ function useCartValue(): CartValue {
   const total = useAppStore(selectTotal);
   const count = useAppStore(selectCount);
   const loading = useAppStore(selectLoading);
+  const loaded = useAppStore(selectLoaded);
+  const loadError = useAppStore(selectLoadError);
   const addItem = useAppStore(selectAddItem);
   const removeItem = useAppStore(selectRemoveItem);
   const updateQty = useAppStore(selectUpdateQty);
@@ -48,13 +56,15 @@ function useCartValue(): CartValue {
     () => ({
       cart: { items, total, count },
       loading,
+      loaded,
+      loadError,
       addItem,
       removeItem,
       updateQty,
       clearCart,
       refetch,
     }),
-    [items, total, count, loading, addItem, removeItem, updateQty, clearCart, refetch],
+    [items, total, count, loading, loaded, loadError, addItem, removeItem, updateQty, clearCart, refetch],
   );
 }
 

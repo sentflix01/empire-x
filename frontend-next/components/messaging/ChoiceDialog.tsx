@@ -5,6 +5,7 @@
  */
 import React, { useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 
 export interface Choice { label: string; value: string; destructive?: boolean }
 
@@ -18,6 +19,8 @@ export default function ChoiceDialog({ title, description, choices, onChoose, on
   const panel = useRef<HTMLDivElement | null>(null);
   const close = useRef(onClose);
   close.current = onClose;
+  // Keeps Tab inside the dialog (audit NB-300); this dialog picks its own first focus.
+  useDialogFocus(panel, true, { autoFocus: false });
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
     panel.current?.querySelector<HTMLElement>('button')?.focus();
@@ -27,10 +30,10 @@ export default function ChoiceDialog({ title, description, choices, onChoose, on
   }, []);
 
   return (
-    <div className="fixed inset-0 z-chat-choice flex items-end justify-center bg-black/50 sm:items-center sm:p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-chat-choice flex items-end justify-center bg-black/50 sm:items-center sm:p-4" role="presentation" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div ref={panel} role="dialog" aria-modal="true" aria-labelledby="choice-dialog-title"
         className="w-full max-w-sm overflow-hidden rounded-t-3xl bg-card text-foreground shadow-2xl sm:rounded-3xl"
-        onClick={(e) => e.stopPropagation()}>
+>
         <div className="px-5 pb-2 pt-5">
           <h2 id="choice-dialog-title" className="text-base font-semibold">{title}</h2>
           {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}

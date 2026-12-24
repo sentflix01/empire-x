@@ -1,0 +1,23 @@
+{
+  "updated": "Website updated",
+  "updateFailed": "Could not update your website. Try again.",
+  "loading": "Loading your website…",
+  "isDraft": "Your website is a draft",
+  "nonePublished": "No published website yet",
+  "loadFailed": "We could not load your website. Refresh to try again.",
+  "finishDraft": "Finish and publish it in Showroom Studio. Once it is live, you can edit its sections here.",
+  "buildHint": "Build your website in Showroom Studio. Once it is published, you can edit its sections here.",
+  "continueStudio": "Continue in Studio",
+  "build": "Build your website",
+  "yours": "Your website",
+  "published": "Published",
+  "sections_one": "{{count}} section",
+  "sections_other": "{{count}} sections",
+  "toEdit": "Website to edit",
+  "discardConfirm": "Discard your unsaved changes?",
+  "untitled": "Untitled website",
+  "noSections": "This website has no sections yet. Add them in Showroom Studio.",
+  "reorderInStudio": "Add, remove or reorder sections in Studio",
+  "discard": "Discard",
+  "save": "Save website"
+}

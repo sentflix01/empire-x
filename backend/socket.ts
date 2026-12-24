@@ -21,6 +21,8 @@ import { DEMO_SESSION_COOKIE, resolveDemoSession } from './middleware/demoEnviro
 import type { Redis as RedisClient } from 'ioredis';
 import { getBusinessSubscriptionAccess } from './lib/businessSubscriptionPolicy';
 import { canSeeLiveLocation } from './lib/locationPrivacy';
+import { isUuid } from './lib/uuidParams';
+import { createSocketBudget, SOCKET_DROPS_BEFORE_DISCONNECT } from './lib/socketRateLimit';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -301,8 +303,25 @@ export function initSocket(httpServer: HttpServer, corsOrigin: string | string[]
     socket.join(`user:${s.user.id}`);
     if (!s.user.is_demo) cacheFollowerIds(s.user.id, getRedis()).catch(() => undefined);
 
+    // A budget of events per connection (audit NB-303): over it, events are
+    // dropped; a connection that keeps going is closed.
+    const budget = createSocketBudget();
+    socket.use((_event, next) => {
+      if (budget.take()) { next(); return; }
+      next(new Error('rate_limited'));
+    });
+    socket.on('error', (err: Error) => {
+      if (err?.message !== 'rate_limited') return;
+      if (budget.dropped >= SOCKET_DROPS_BEFORE_DISCONNECT) {
+        logger.warn({ userId: s.user.id, dropped: budget.dropped }, 'socket: event budget exceeded, disconnecting');
+        socket.disconnect(true);
+      }
+    });
+    // Room access is checked on every join and typing event, not cached, so a
+    // removal or a block applies at once; the budget above bounds the queries.
+
     socket.on('join_conversation', async (conversationId: unknown) => {
-      if (!conversationId || typeof conversationId !== 'string') return;
+      if (!isUuid(conversationId)) return;
       try {
         const conv = await inSocketDb(s, () => getAuthorizedConversation(s.user.id, conversationId));
         if (conv) socket.join(`conv:${conversationId}`);
@@ -317,7 +336,7 @@ export function initSocket(httpServer: HttpServer, corsOrigin: string | string[]
 
     socket.on('typing', async (data: unknown) => {
       const { conversationId, isTyping } = (data ?? {}) as { conversationId?: string; isTyping?: boolean };
-      if (!conversationId || typeof conversationId !== 'string' || typeof isTyping !== 'boolean') return;
+      if (!isUuid(conversationId) || typeof isTyping !== 'boolean') return;
       // Throttle "is typing" repeats; "stopped typing" always goes through.
       const key = `${s.user.id}:${conversationId}`;
       const prev = lastTyping.get(key);
@@ -357,7 +376,7 @@ export function initSocket(httpServer: HttpServer, corsOrigin: string | string[]
 
     // ── Live location tracking room (Enterprise tier) ─────────────────────
     socket.on('join_business_tracking', async (businessId: unknown) => {
-      if (!businessId || typeof businessId !== 'string') return;
+      if (!isUuid(businessId)) return;
       try {
         // Only a business the viewer may see (not hidden after a lapsed
         // subscription, unless owner or admin; NB-207), and only on the pro tier.

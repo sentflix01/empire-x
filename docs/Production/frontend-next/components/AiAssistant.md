@@ -23,3 +23,5 @@ Extracted facts (auto):
 ## 4. What does it touch?
 
 **Source:** `frontend-next/components/AiAssistant.tsx`
+
+**Accessibility (audit NB-073, 2026-12-20):** the AI and page-guide launcher coins flip once (4.8 s; the page guide starts half-way) instead of for ever, and reduced motion stops them (WCAG 2.2.2). The AI launcher is named `ai.launcherLabel` ("Nodbusiness AI Assistant"), which contains the coin's visible words (WCAG 2.5.3). The signed-in axe scan (`e2e/signed-in-a11y.spec.ts`) now includes both launchers.

@@ -95,15 +95,15 @@ interface TypeConfig {
 }
 
 const TYPE_CONFIG: Record<string, TypeConfig> = {
-  contact:  { bar: 'from-primary to-primary',    badge: 'bg-primary',   text: 'text-primary-subtle-foreground',   bg: 'bg-primary-subtle/80',   border: 'border-primary/30',   label: 'CONTACT',  Icon: Phone },
-  promo:    { bar: 'from-primary to-primary', badge: 'bg-primary', text: 'text-primary-subtle-foreground', bg: 'bg-primary-subtle/80', border: 'border-primary/30', label: 'PROMO',    Icon: Tag },
-  news:     { bar: 'from-destructive to-destructive',     badge: 'bg-destructive',    text: 'text-destructive-subtle-foreground',    bg: 'bg-destructive-subtle/80',    border: 'border-destructive/30',    label: 'LIVE',     Icon: Newspaper },
-  location: { bar: 'from-primary to-primary',     badge: 'bg-primary',   text: 'text-primary-subtle-foreground',   bg: 'bg-primary-subtle/80',   border: 'border-primary/30',   label: 'LOCATION', Icon: MapPin },
-  custom:   { bar: 'from-brand-secondary to-brand-secondary',badge: 'bg-brand-secondary', text: 'text-brand-secondary-subtle-foreground', bg: 'bg-brand-secondary-subtle/80', border: 'border-brand-secondary/30', label: 'INFO',     Icon: Megaphone },
-  email:    { bar: 'from-brand-secondary to-brand-secondary',  badge: 'bg-brand-secondary', text: 'text-brand-secondary-subtle-foreground', bg: 'bg-brand-secondary-subtle/80', border: 'border-brand-secondary/30', label: 'EMAIL',    Icon: Mail },
-  update:   { bar: 'from-success to-success',badge: 'bg-success',  text: 'text-success-subtle-foreground',  bg: 'bg-success-subtle/80',  border: 'border-success/30',  label: 'NEW',      Icon: Zap },
-  auto:     { bar: 'from-primary to-primary', badge: 'bg-primary',  text: 'text-primary-subtle-foreground',  bg: 'bg-primary-subtle/80',  border: 'border-primary/30',  label: 'INFO',     Icon: Megaphone },
-  default:  { bar: 'from-primary to-primary',  badge: 'bg-primary',  text: 'text-primary-subtle-foreground',  bg: 'bg-primary-subtle/80',  border: 'border-primary/30',  label: 'INFO',     Icon: Megaphone },
+  contact:  { bar: 'bg-primary',    badge: 'bg-primary',   text: 'text-primary-subtle-foreground',   bg: 'bg-primary-subtle/80',   border: 'border-primary/30',   label: 'CONTACT',  Icon: Phone },
+  promo:    { bar: 'bg-primary', badge: 'bg-primary', text: 'text-primary-subtle-foreground', bg: 'bg-primary-subtle/80', border: 'border-primary/30', label: 'PROMO',    Icon: Tag },
+  news:     { bar: 'bg-destructive',     badge: 'bg-destructive',    text: 'text-destructive-subtle-foreground',    bg: 'bg-destructive-subtle/80',    border: 'border-destructive/30',    label: 'LIVE',     Icon: Newspaper },
+  location: { bar: 'bg-primary',     badge: 'bg-primary',   text: 'text-primary-subtle-foreground',   bg: 'bg-primary-subtle/80',   border: 'border-primary/30',   label: 'LOCATION', Icon: MapPin },
+  custom:   { bar: 'bg-brand-secondary',badge: 'bg-brand-secondary', text: 'text-brand-secondary-subtle-foreground', bg: 'bg-brand-secondary-subtle/80', border: 'border-brand-secondary/30', label: 'INFO',     Icon: Megaphone },
+  email:    { bar: 'bg-brand-secondary',  badge: 'bg-brand-secondary', text: 'text-brand-secondary-subtle-foreground', bg: 'bg-brand-secondary-subtle/80', border: 'border-brand-secondary/30', label: 'EMAIL',    Icon: Mail },
+  update:   { bar: 'bg-success',badge: 'bg-success',  text: 'text-success-subtle-foreground',  bg: 'bg-success-subtle/80',  border: 'border-success/30',  label: 'NEW',      Icon: Zap },
+  auto:     { bar: 'bg-primary', badge: 'bg-primary',  text: 'text-primary-subtle-foreground',  bg: 'bg-primary-subtle/80',  border: 'border-primary/30',  label: 'INFO',     Icon: Megaphone },
+  default:  { bar: 'bg-primary',  badge: 'bg-primary',  text: 'text-primary-subtle-foreground',  bg: 'bg-primary-subtle/80',  border: 'border-primary/30',  label: 'INFO',     Icon: Megaphone },
 };
 
 function autoDetectType(text: string): string {
@@ -137,12 +137,12 @@ export default function TickerBar({ text, type = 'auto' }: TickerBarProps) {
   return (
     <div className={`border-t overflow-hidden ${cfg.border} ${cfg.bg}`}>
       {/* Gradient top accent line */}
-      <div className={`h-[2px] w-full bg-gradient-to-r ${cfg.bar}`} />
+      <div className={`h-[2px] w-full ${cfg.bar}`} />
       <div className="flex items-center overflow-hidden">
         {/* Type badge */}
         <div className={`shrink-0 flex items-center gap-1 px-3 py-1.5 ${cfg.badge}`}>
           <Icon className="w-3 h-3 text-white" />
-          <span className="text-[10px] font-bold text-white tracking-widest">{cfg.label}</span>
+          <span className="text-xs font-bold text-white tracking-widest">{cfg.label}</span>
         </div>
         {/* Scrolling text */}
         <div className="overflow-hidden flex-1 py-1.5 min-w-0">

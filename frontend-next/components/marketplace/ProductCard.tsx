@@ -2,11 +2,12 @@
 
 import React from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import SafeImage from '@/components/ui/SafeImage';
 import { ShoppingBag } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import BookmarkButton from '@/components/ui/BookmarkButton';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/marketplace';
 import { formatAmount } from '@/lib/money';
 
 interface Product {
@@ -33,12 +34,11 @@ export default function ProductCard({ product, images }: ProductCardProps) {
         <div className="bg-card rounded-2xl border border-border/50 overflow-hidden hover:shadow-md transition-all">
           <div className="aspect-square bg-secondary/30 relative overflow-hidden">
             {images[0] ? (
-              <Image
+              <SafeImage
                 src={images[0]}
                 alt={product.title}
-                fill
+                sizes="(min-width: 1280px) 320px, (min-width: 768px) 33vw, 50vw"
                 className="object-cover group-hover:scale-105 transition-transform duration-300"
-                unoptimized
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-muted-foreground/30">
@@ -47,7 +47,7 @@ export default function ProductCard({ product, images }: ProductCardProps) {
             )}
             {product.status === 'sold_out' && (
               <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                <Badge variant="secondary" className="bg-white/90">
+                <Badge variant="secondary" className="bg-white/90 text-hero-ink">
                   {t('marketplace.outOfStock')}
                 </Badge>
               </div>

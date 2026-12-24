@@ -7,8 +7,26 @@ name: DB migrate -> PostgreSQL (manual)
 # Requires the DATABASE_URL secret. For Neon, use the direct (non-pooled)
 # connection string from the Console for migrations.
 
+# Guarded (audit NB-068, 2026-12-20): only from main, only with the confirmation
+# typed, and through the `production` environment, so its protection rules
+# (required reviewers, set by the owner in GitHub → Settings → Environments)
+# apply as they do to deploy.yml. One manual run at a time (its own concurrency
+# group: sharing deploy.yml's would let GitHub cancel a waiting deploy); the
+# runner holds a database advisory lock, so it never overlaps a deploy's
+# migration, and gives each migration a 5 s lock timeout (backend/db/migrationSafety.cjs).
+# deploy.yml already migrates before every backend deploy; use this only to apply
+# a migration without deploying.
 on:
   workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type MIGRATE PRODUCTION to run migrations on the production database'
+        required: true
+        type: string
+
+concurrency:
+  group: db-migrate-manual
+  cancel-in-progress: false
 
 # Least privilege for the workflow token (audit F-022); jobs ask for more only where needed.
 permissions:
@@ -18,6 +36,8 @@ jobs:
   migrate:
     name: Run migrations on PostgreSQL
     runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && inputs.confirm == 'MIGRATE PRODUCTION'
+    environment: production
 
     steps:
       - name: Checkout
@@ -41,7 +61,8 @@ jobs:
           echo "✅ DATABASE_URL is set."
 
       - name: Install dependencies
-        run: npm ci
+        # No install scripts while DATABASE_URL is in reach (audit NB-347).
+        run: npm ci --ignore-scripts --no-audit --no-fund
         working-directory: backend
 
       - name: Run all migrations

@@ -9,6 +9,7 @@ import { usePathname } from 'next/navigation';
 import Inbox from '@/components/messaging/Inbox';
 import { useSplitMessages } from '@/lib/useMediaQuery';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/messages';
 
 export default function MessagesShell({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation();

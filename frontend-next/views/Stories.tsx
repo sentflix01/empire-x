@@ -1,16 +1,23 @@
 'use client'
 import { token } from '@/lib/colorTokens';
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { entities } from '@/lib/api/entities';
 import client from '@/lib/api/client';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import { uploadFile } from '@/lib/uploadFile';
-import { X, Plus, Clock, Heart, MessageCircle, Send } from 'lucide-react';
+import { X, Plus, Clock, Heart, MessageCircle, Send, Pause, Play, Flag } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import '@/lib/english/stories';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 import SafeImage from '@/components/ui/SafeImage';
 import { resolveMediaUrl } from '@/lib/media';
 import ErrorBoundary from '@/components/ErrorBoundary';
+import { useAuth } from '@/lib/AuthContext';
+import ReportDialog from '@/components/feed/ReportDialog';
 
 const STORY_DURATION_MS = 5000; // 5 seconds per story
+/** A press longer than this pauses the story instead of moving to the next or previous one. */
+const HOLD_MS = 300;
 
 interface Story {
   id: string;
@@ -57,7 +64,8 @@ interface HexStoryProps {
 }
 
 function HexStory({ group, onClick, isAdd = false, uploading = false }: HexStoryProps) {
-  const name = isAdd ? 'Add Story' : (group?.display_name ?? 'User');
+  const { t } = useTranslation();
+  const name = isAdd ? t('stories.addStory') : (group?.display_name ?? t('stories.someone'));
   const thumbUrl = !isAdd ? group?.stories?.[0]?.media_url : undefined;
   const expiry = !isAdd ? expiryLabel(group?.stories?.[0]?.expires_at) : null;
   const [thumbnailFailed, setThumbnailFailed] = useState(false);
@@ -65,7 +73,7 @@ function HexStory({ group, onClick, isAdd = false, uploading = false }: HexStory
   useEffect(() => { setThumbnailFailed(false); }, [thumbUrl]);
 
   return (
-    <button onClick={onClick} className="flex flex-col items-center gap-1.5 shrink-0 group">
+    <button type="button" onClick={onClick} aria-label={isAdd ? name : t('stories.viewStoryOf', { name })} className="flex flex-col items-center gap-1.5 shrink-0 group">
       <div className="relative">
         <div
           className="clip-hexagon-outer flex items-center justify-center"
@@ -101,13 +109,13 @@ function HexStory({ group, onClick, isAdd = false, uploading = false }: HexStory
 
         {/* Expiry badge */}
         {expiry && (
-          <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 flex items-center gap-0.5 bg-black/70 text-white text-[9px] font-semibold px-1.5 py-0.5 rounded-full whitespace-nowrap">
+          <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 flex items-center gap-0.5 bg-black/70 text-white text-xs font-semibold px-1.5 py-0.5 rounded-full whitespace-nowrap">
             <Clock className="w-2.5 h-2.5" />
             {expiry}
           </div>
         )}
       </div>
-      <span className="text-[10px] text-muted-foreground max-w-[70px] truncate text-center mt-1">
+      <span className="text-xs text-muted-foreground max-w-[70px] truncate text-center mt-1">
         {name}
       </span>
     </button>
@@ -129,25 +137,42 @@ function Stories() {
   const [storyReply, setStoryReply] = useState('');
   const [sendingReply, setSendingReply] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const startTimeRef = useRef<number>(0);
+  const viewerRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  // The story being reported. The viewer closes first, so there is one dialog at a time.
+  const [reportingId, setReportingId] = useState<string | null>(null);
+  // Pause controls (WCAG 2.2.1 / 2.2.2, audit NB-299): the Pause button, and
+  // pressing and holding the story. Time already watched is kept on resume.
+  const [paused, setPaused] = useState(false);
+  const [holding, setHolding] = useState(false);
+  const elapsedRef = useRef(0);
+  const holdStartRef = useRef(0);
 
   useEffect(() => { loadStories(); }, []);
 
-  // Auto-advance timer
-  const startTimer = useCallback(() => {
-    if (timerRef.current) clearInterval(timerRef.current);
-    setProgress(0);
-    startTimeRef.current = Date.now();
-    const TICK = 50;
-    timerRef.current = setInterval(() => {
-      const elapsed = Date.now() - startTimeRef.current;
-      const pct = Math.min((elapsed / STORY_DURATION_MS) * 100, 100);
+  const storyId = viewing ? viewing.userStories[viewing.index]?.id ?? null : null;
+  // A new story starts from the beginning.
+  useEffect(() => { elapsedRef.current = 0; setProgress(0); }, [storyId]);
+  // Opening the viewer starts playing.
+  const isOpen = !!viewing;
+  useEffect(() => { if (isOpen) setPaused(false); }, [isOpen]);
+
+  // Auto-advance while the story is playing: not while paused, held, or while
+  // the replies panel is open.
+  const running = !!viewing && !storyCommentsOpen && !paused && !holding;
+  useEffect(() => {
+    if (!running) return;
+    let last = Date.now();
+    const timer = setInterval(() => {
+      const now = Date.now();
+      elapsedRef.current += now - last;
+      last = now;
+      const pct = Math.min((elapsedRef.current / STORY_DURATION_MS) * 100, 100);
       setProgress(pct);
       if (pct >= 100) {
-        clearInterval(timerRef.current!);
-        timerRef.current = null;
-        // advance to next
+        clearInterval(timer);
         setViewing(prev => {
           if (!prev) return null;
           if (prev.index < prev.userStories.length - 1) {
@@ -158,19 +183,17 @@ function Stories() {
           return null; // close viewer
         });
       }
-    }, TICK);
-  }, []);
+    }, 50);
+    return () => clearInterval(timer);
+  }, [running, storyId]);
 
-  // Restart timer whenever story index changes
+  // A video story pauses with the story.
   useEffect(() => {
-    if (viewing && !storyCommentsOpen) {
-      startTimer();
-    } else {
-      if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
-      setProgress(0);
-    }
-    return () => { if (timerRef.current) clearInterval(timerRef.current); };
-  }, [startTimer, viewing, storyCommentsOpen]);
+    const video = videoRef.current;
+    if (!video) return;
+    if (running) video.play().catch(() => {});
+    else video.pause();
+  }, [running, storyId]);
 
   const loadStories = async () => {
     const data = (await entities.Story.list('-created_at', 200).catch(() => [])) as unknown as Story[];
@@ -229,6 +252,30 @@ function Stories() {
       setViewing({ ...viewing, index: viewing.index - 1 });
     }
   };
+
+  // Keyboard: Escape closes; arrow keys move between stories (not while typing a reply).
+  useDialogFocus(viewerRef, isOpen);
+  const keys = useRef({ next: nextStory, prev: prevStory });
+  keys.current = { next: nextStory, prev: prevStory };
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.stopPropagation(); setViewing(null); return; }
+      const typing = e.target instanceof HTMLElement && e.target.closest('input, textarea, [contenteditable]');
+      if (typing) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); keys.current.next(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); keys.current.prev(); }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [isOpen]);
+
+  // Press and hold pauses; a long press does not also move to another story.
+  const startHold = () => { holdStartRef.current = Date.now(); setHolding(true); };
+  const endHold = () => setHolding(false);
+  const wasHold = () => holdStartRef.current > 0 && Date.now() - holdStartRef.current > HOLD_MS;
+  const tapPrev = () => { if (!wasHold()) prevStory(); holdStartRef.current = 0; };
+  const tapNext = () => { if (!wasHold()) nextStory(); holdStartRef.current = 0; };
 
   const active = viewing ? viewing.userStories[viewing.index] : null;
   const storyExpiry = active?.expires_at ? expiryLabel(active.expires_at) : null;
@@ -298,14 +345,30 @@ function Stories() {
       </div>
 
       {viewing && active && (
+        // The backdrop closes the viewer on a click outside the story (Escape
+        // and the close button are the keyboard ways); the story is the dialog.
         <div
+          role="presentation"
           className="fixed inset-0 z-fullscreen bg-black/95 flex items-center justify-center"
-          onClick={() => setViewing(null)}
+          onClick={(e) => { if (e.target === e.currentTarget) setViewing(null); }}
         >
           <div
-            className="relative w-full max-w-sm h-full max-h-[90vh]"
-            onClick={e => e.stopPropagation()}
+            ref={viewerRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('stories.viewerLabel', { name: viewing.group.display_name ?? t('stories.someone') })}
+            aria-roledescription={t('stories.viewerRole')}
+            className="relative w-full max-w-sm h-full max-h-[90vh] outline-none"
+            onPointerDown={startHold}
+            onPointerUp={endHold}
+            onPointerCancel={endHold}
+            onPointerLeave={endHold}
           >
+            <p className="sr-only" aria-live="polite">
+              {t('stories.position', { current: viewing.index + 1, total: viewing.userStories.length })}
+              {paused ? ` ${t('stories.pausedStatus')}` : ''}
+            </p>
             {/* Animated progress bars */}
             <div className="absolute top-4 left-4 right-4 flex gap-1 z-10">
               {viewing.userStories.map((_, i) => (
@@ -325,30 +388,58 @@ function Stories() {
             </div>
 
             {/* User info + expiry */}
-            <div className="absolute top-8 left-4 right-4 flex items-center gap-2 z-10 pt-3">
+            <div className="absolute top-8 left-4 right-40 flex items-center gap-2 z-10 pt-3">
               <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white text-sm font-bold shrink-0">
                 {viewing.group.display_name?.charAt(0) ?? '?'}
               </div>
-              <span className="text-white text-sm font-medium flex-1">{viewing.group.display_name}</span>
+              <span className="min-w-0 flex-1 truncate text-white text-sm font-medium">{viewing.group.display_name}</span>
               {storyExpiry && (
                 <div className="flex items-center gap-1 bg-black/40 rounded-full px-2 py-0.5">
                   <Clock className="w-3 h-3 text-white/70" />
-                  <span className="text-white/70 text-[10px] font-medium">{storyExpiry}</span>
+                  <span className="text-white/70 text-xs font-medium">{storyExpiry}</span>
                 </div>
               )}
             </div>
 
-            <button
-              onClick={() => setViewing(null)}
-              aria-label="Close story"
-              className="absolute top-8 right-4 z-10 p-1 mt-3"
-            >
-              <X className="w-5 h-5 text-white" aria-hidden="true" />
-            </button>
+            <div className="absolute top-8 right-4 z-10 mt-3 flex items-center gap-1">
+              {user && String(user.id) !== String(active.user_id) && (
+                <button
+                  type="button"
+                  onClick={() => { setReportingId(active.id); setViewing(null); }}
+                  onPointerDown={e => e.stopPropagation()}
+                  aria-label={t('stories.report')}
+                  className="flex h-11 w-11 items-center justify-center rounded-full text-white hover:bg-white/10"
+                >
+                  <Flag className="w-5 h-5" aria-hidden="true" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setPaused(v => !v)}
+                onPointerDown={e => e.stopPropagation()}
+                aria-label={paused ? t('stories.play') : t('stories.pause')}
+                className="flex h-11 w-11 items-center justify-center rounded-full text-white hover:bg-white/10"
+              >
+                {paused ? <Play className="w-5 h-5" aria-hidden="true" /> : <Pause className="w-5 h-5" aria-hidden="true" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewing(null)}
+                onPointerDown={e => e.stopPropagation()}
+                aria-label={t('stories.close')}
+                className="flex h-11 w-11 items-center justify-center rounded-full text-white hover:bg-white/10"
+              >
+                <X className="w-5 h-5" aria-hidden="true" />
+              </button>
+            </div>
 
             {/* Media */}
             {active.media_type === 'video' ? (
+              // Member stories have no caption track yet: the uploader adds none
+              // (recorded residual, audit NB-070; WCAG 1.2.1/1.2.2).
+              // eslint-disable-next-line jsx-a11y/media-has-caption
               <video
+                ref={videoRef}
                 key={active.id}
                 src={resolveMediaUrl(active.media_url) || undefined}
                 autoPlay
@@ -382,37 +473,40 @@ function Stories() {
               </div>
             )}
 
-            <div className="absolute bottom-4 left-4 right-4 z-20" onClick={e => e.stopPropagation()}>
+            <div role="presentation" className="absolute bottom-4 left-4 right-4 z-20" onClick={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()}>
               {storyCommentsOpen && (
                 <div className="mb-2 max-h-44 overflow-y-auto rounded-2xl bg-black/65 p-3 backdrop-blur-sm">
                   {storyComments.length === 0 ? (
-                    <p className="text-xs text-white/70">No replies yet. Start the conversation.</p>
+                    <p className="text-xs text-white/70">{t('stories.noReplies')}</p>
                   ) : storyComments.map(comment => (
                     <div key={comment.id} className="py-1.5 text-sm text-white">
-                      <span className="font-semibold">{comment.author_name || 'User'} </span>{comment.content}
+                      <span className="font-semibold">{comment.author_name || t('stories.someone')} </span>{comment.content}
                     </div>
                   ))}
                 </div>
               )}
               <div className="flex items-center gap-2">
-                <button type="button" onClick={toggleReaction} className={`flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold transition-colors ${active.reacted ? 'bg-destructive text-white' : 'bg-black/45 text-white hover:bg-black/65'}`}>
-                  <Heart className={`h-4 w-4 ${active.reacted ? 'fill-current' : ''}`} />{active.reaction_count ?? 0}
+                <button type="button" onClick={toggleReaction} aria-pressed={!!active.reacted} aria-label={t('stories.likeCount', { count: active.reaction_count ?? 0 })} className={`flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold transition-colors ${active.reacted ? 'bg-destructive text-white' : 'bg-black/45 text-white hover:bg-black/65'}`}>
+                  <Heart className={`h-4 w-4 ${active.reacted ? 'fill-current' : ''}`} aria-hidden="true" />{active.reaction_count ?? 0}
                 </button>
-                <button type="button" onClick={openStoryComments} className={`flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold transition-colors ${storyCommentsOpen ? 'bg-primary text-white' : 'bg-black/45 text-white hover:bg-black/65'}`}>
-                  <MessageCircle className="h-4 w-4" />{active.comment_count ?? 0}
+                <button type="button" onClick={openStoryComments} aria-expanded={storyCommentsOpen} aria-label={t('stories.repliesCount', { count: active.comment_count ?? 0 })} className={`flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold transition-colors ${storyCommentsOpen ? 'bg-primary text-white' : 'bg-black/45 text-white hover:bg-black/65'}`}>
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />{active.comment_count ?? 0}
                 </button>
-                <div className="flex h-10 flex-1 items-center rounded-full bg-white px-3 shadow-lg">
-                  <input value={storyReply} onFocus={() => setStoryCommentsOpen(true)} onChange={e => setStoryReply(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') sendStoryReply(); }} placeholder="Reply to story" className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none" />
-                  <button type="button" onClick={sendStoryReply} disabled={!storyReply.trim() || sendingReply} className="ml-2 rounded-full bg-primary p-1.5 text-white disabled:opacity-40" aria-label="Send story reply"><Send className="h-3.5 w-3.5" /></button>
+                <div className="flex h-10 min-w-0 flex-1 items-center rounded-full bg-card px-3 shadow-lg">
+                  <input value={storyReply} onFocus={() => setStoryCommentsOpen(true)} onChange={e => setStoryReply(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') sendStoryReply(); }} placeholder={t('stories.replyPlaceholder')} aria-label={t('stories.replyPlaceholder')} className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none" />
+                  <button type="button" onClick={sendStoryReply} disabled={!storyReply.trim() || sendingReply} className="ml-2 rounded-full bg-primary p-1.5 text-white disabled:opacity-40" aria-label={t('stories.sendReply')}><Send className="h-3.5 w-3.5" aria-hidden="true" /></button>
                 </div>
               </div>
             </div>
 
             {/* Tap zones */}
-            <button onClick={prevStory} className="absolute left-0 top-0 bottom-0 w-1/3" />
-            <button onClick={nextStory} className="absolute right-0 top-0 bottom-0 w-1/3" />
+            <button type="button" onClick={tapPrev} aria-label={t('stories.previous')} disabled={viewing.index === 0} className="absolute left-0 top-0 bottom-0 w-1/3 disabled:cursor-default" />
+            <button type="button" onClick={tapNext} aria-label={t('stories.next')} className="absolute right-0 top-0 bottom-0 w-1/3" />
           </div>
         </div>
+      )}
+      {reportingId && (
+        <ReportDialog open onOpenChange={(open) => { if (!open) setReportingId(null); }} targetType="story" targetId={reportingId} />
       )}
     </>
   );

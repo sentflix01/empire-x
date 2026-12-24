@@ -24,6 +24,19 @@ export function makeQueryClient() {
   });
 }
 
+/**
+ * Empties the cache when the signed-in person changes (lib/api/client.ts) or
+ * "Real users only" is switched (lib/RealModeContext.tsx): both change what the
+ * API answers. Query keys also carry the person's id, as a second guard.
+ * The event names are repeated here so this file does not import the client.
+ */
+const CLEARING_EVENTS = ['nb:viewer-changed', 'nb:real-mode-changed'];
+export function clearOnViewerChange(client: QueryClient): () => void {
+  const clear = () => client.clear();
+  CLEARING_EVENTS.forEach((e) => window.addEventListener(e, clear));
+  return () => CLEARING_EVENTS.forEach((e) => window.removeEventListener(e, clear));
+}
+
 // Browser singleton — reuse the same instance on the client
 let browserQueryClient: QueryClient | undefined;
 

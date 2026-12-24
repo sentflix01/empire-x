@@ -25,5 +25,8 @@
   "effort": "M",
   "found_on": "2026-11-06",
   "steps": [],
-  "environment": "repository"
+  "environment": "repository",
+  "resolution": "fixed",
+  "fixed_in": "docs/legal/REFUND_POLICY.md and the Refund Policy tab (frontend-next/views/ServiceAgreement.tsx); the rest in FIXES.md",
+  "resolution_note": "Legal texts still wait for a lawyer."
 }

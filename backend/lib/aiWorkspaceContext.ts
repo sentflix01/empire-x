@@ -17,6 +17,11 @@
  * so one missing table never breaks chat.
  *
  * Buyer and seller names, emails, phones and addresses are never selected.
+ *
+ * The snapshot goes to an outside AI company, so the user's own data is read
+ * and sent only when the question is about it (asksAboutOwnData) and the user
+ * has not switched it off in the assistant (audit NB-585). Notification titles
+ * can name other people, so only the unread count is sent.
  */
 import pool from '../db/pool';
 import { liveSubscriptionSql } from './liveBusinessSql';
@@ -40,6 +45,10 @@ export interface WorkspaceContextInput {
   page?: string;
   /** The id or slug in the current URL, already validated by the route. */
   entityId?: string;
+  /** Recent questions, so "and last week?" keeps its subject. Default: message. */
+  recentQuestions?: string;
+  /** False when the user switched account data off in the assistant. */
+  accountData?: boolean;
 }
 
 export interface WorkspaceContext {
@@ -63,6 +72,22 @@ const STOPWORDS = new Set([
   'nodbusiness', 'app', 'page', 'me', 'i', 'a', 'an', 'to', 'of', 'in', 'on', 'it', 'do', 'be', 'or', 'not',
   'summarize', 'summary', 'month', 'week', 'today', 'last', 'this', 'order', 'orders', 'sales', 'stock',
 ]);
+
+const OWN_THINGS = 'products?|shops?|stores?|business(?:es)?|sales?|orders?|purchases?|sites?|websites?|showrooms?|stock|inventory|items?|listings?|customers?|revenue|earnings|income|views|notifications?';
+const OWN_DATA_EN = new RegExp([
+  `\\b(?:my|our)\\b[^.?!]{0,40}\\b(?:${OWN_THINGS})\\b`,
+  '\\b(?:sales|revenue|earnings|purchases|restock(?:ing)?|unread|low on stock|low stock|out of stock|sold out)\\b',
+  '\\b(?:products|items|stock)\\b[^.?!]{0,20}\\b(?:low|running out)\\b',
+  '\\b(?:have|did|do) i (?:sell|sold|buy|bought|order|ordered|earn|earned|have|own)\\b',
+  '\\bi (?:sold|bought|ordered|earned)\\b',
+].join('|'), 'i');
+// Sales, order, purchase, stock, notification, and "my product / shop / business / mine".
+const OWN_DATA_AM = /ሽያጭ|ትዕዛዝ|ትእዛዝ|ግዢ|ገዛሁ|ሸጥኩ|ክምችት|ማሳወቂያ|ምርቴ|ምርቶቼ|ሱቄ|ንግዴ|የእኔ|የኔ/;
+
+/** Whether a question is about the user's own shop, orders or sales. */
+export function asksAboutOwnData(question: string): boolean {
+  return OWN_DATA_EN.test(question) || OWN_DATA_AM.test(question);
+}
 
 /** Up to four distinct search words from a question. */
 export function extractSearchTerms(message: string): string[] {
@@ -133,6 +158,9 @@ export async function buildWorkspaceContext(input: WorkspaceContextInput): Promi
     return key;
   };
 
+  const account = input.accountData !== false && asksAboutOwnData(input.recentQuestions ?? input.message);
+  const ownRows = (label: string, sql: string) => (account ? rows(label, sql, [userId]) : Promise.resolve([]));
+
   const terms = extractSearchTerms(input.message);
   const patterns = terms.map((t) => `%${t.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
   const realSeller = realOnly ? 'AND seller_u.is_seed = FALSE AND seller_u.is_demo = FALSE' : '';
@@ -143,26 +171,24 @@ export async function buildWorkspaceContext(input: WorkspaceContextInput): Promi
 
   const [
     businesses, sites, productStats, myProducts, salesByStatus, recentSales, recentPurchases,
-    unread, latestUnread, currentProduct, currentSite, foundProducts, foundBusinesses, foundSites,
+    unread, currentProduct, currentSite, foundProducts, foundBusinesses, foundSites,
   ] = await Promise.all([
-    rows('my_businesses', 'SELECT id, business_name, business_category FROM businesses WHERE owner_id = $1 ORDER BY created_at DESC LIMIT 5', [userId]),
-    rows('my_sites', 'SELECT id, title, slug, status, view_count, expires_at FROM showrooms WHERE owner_id = $1 ORDER BY created_at DESC LIMIT 5', [userId]),
-    rows('my_product_stats', `SELECT COUNT(*)::int AS total,
+    ownRows('my_businesses', 'SELECT id, business_name, business_category FROM businesses WHERE owner_id = $1 ORDER BY created_at DESC LIMIT 5'),
+    ownRows('my_sites', 'SELECT id, title, slug, status, view_count, expires_at FROM showrooms WHERE owner_id = $1 ORDER BY created_at DESC LIMIT 5'),
+    ownRows('my_product_stats', `SELECT COUNT(*)::int AS total,
         COUNT(*) FILTER (WHERE status = 'active')::int AS active,
         COUNT(*) FILTER (WHERE status = 'sold_out' OR stock = 0)::int AS out_of_stock,
         COUNT(*) FILTER (WHERE status = 'draft')::int AS drafts
-      FROM products WHERE seller_id = $1`, [userId]),
-    rows('my_products', `SELECT id, title, price, currency, stock, status, view_count, average_rating, review_count
-      FROM products WHERE seller_id = $1 ORDER BY (stock <= 3 AND status <> 'draft') DESC, created_at DESC LIMIT 8`, [userId]),
-    rows('sales_30d', `SELECT status, currency, COUNT(*)::int AS n, COALESCE(SUM(total_price), 0) AS total
-      FROM orders WHERE seller_id = $1 AND created_at > NOW() - INTERVAL '30 days' GROUP BY status, currency ORDER BY n DESC`, [userId]),
-    rows('recent_sales', `SELECT id, product_title, quantity, total_price, currency, status, created_at
-      FROM orders WHERE seller_id = $1 ORDER BY created_at DESC LIMIT 5`, [userId]),
-    rows('recent_purchases', `SELECT id, product_title, quantity, total_price, currency, status, created_at
-      FROM orders WHERE buyer_id = $1 ORDER BY created_at DESC LIMIT 5`, [userId]),
-    rows('unread_notifications', 'SELECT COUNT(*)::int AS n FROM notifications WHERE user_id = $1 AND is_read = FALSE', [userId]),
-    rows('latest_notifications', `SELECT title, created_at FROM notifications WHERE user_id = $1 AND is_read = FALSE
-      ORDER BY created_at DESC LIMIT 5`, [userId]),
+      FROM products WHERE seller_id = $1`),
+    ownRows('my_products', `SELECT id, title, price, currency, stock, status, view_count, average_rating, review_count
+      FROM products WHERE seller_id = $1 ORDER BY (stock <= 3 AND status <> 'draft') DESC, created_at DESC LIMIT 8`),
+    ownRows('sales_30d', `SELECT status, currency, COUNT(*)::int AS n, COALESCE(SUM(total_price), 0) AS total
+      FROM orders WHERE seller_id = $1 AND created_at > NOW() - INTERVAL '30 days' GROUP BY status, currency ORDER BY n DESC`),
+    ownRows('recent_sales', `SELECT id, product_title, quantity, total_price, currency, status, created_at
+      FROM orders WHERE seller_id = $1 ORDER BY created_at DESC LIMIT 5`),
+    ownRows('recent_purchases', `SELECT id, product_title, quantity, total_price, currency, status, created_at
+      FROM orders WHERE buyer_id = $1 ORDER BY created_at DESC LIMIT 5`),
+    ownRows('unread_notifications', 'SELECT COUNT(*)::int AS n FROM notifications WHERE user_id = $1 AND is_read = FALSE'),
     productId
       ? rows('current_product', `SELECT p.id, p.title, p.description, p.price, p.currency, p.stock, p.status, p.category,
             p.average_rating, p.review_count, p.seller_id = $2 AS is_mine
@@ -228,8 +254,13 @@ export async function buildWorkspaceContext(input: WorkspaceContextInput): Promi
       `Totals: ${stats.total} listed, ${stats.active} active, ${stats.out_of_stock} sold out or 0 stock, ${stats.drafts} drafts.`,
       ...myProducts.map((p) => `- [${cite('product', String(p.title), `/products/${p.id}`)}] ${clip(p.title, 80)} — ${money(p.price, p.currency)}; stock ${p.stock}${Number(p.stock) <= 3 && p.status !== 'draft' ? ' (LOW)' : ''}; ${p.status}; ${p.view_count ?? 0} views; rating ${Number(p.average_rating || 0).toFixed(1)} (${p.review_count ?? 0})`),
     ]);
-  } else {
+  } else if (account) {
     lines.push('## User\'s products', 'None listed yet.', '');
+  }
+  if (!account) {
+    lines.push('## User\'s account data', input.accountData === false
+      ? 'Switched off by the user in this assistant. If they ask about their own shop, orders or sales, say it can be switched on under this chat.'
+      : 'Not included: this question did not seem to be about it. If the user wants it, ask them to say "my sales", "my orders" or "my products".', '');
   }
 
   add('User\'s sales, last 30 days (by status and currency; do not add different currencies together)',
@@ -241,7 +272,7 @@ export async function buildWorkspaceContext(input: WorkspaceContextInput): Promi
 
   const unreadCount = Number(unread[0]?.n ?? 0);
   if (unreadCount) cite('page', 'Notifications', '/notifications');
-  add('Unread notifications', unreadCount ? [`${unreadCount} unread.`, ...latestUnread.map((n) => `- ${day(n.created_at)} ${clip(n.title, 90)}`)] : []);
+  add('Unread notifications', unreadCount ? [`${unreadCount} unread.`] : []);
 
   if (terms.length) {
     const found = [

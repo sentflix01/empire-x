@@ -15,6 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { LANGUAGE_DIR, LANGUAGES, LOCALES, STATUS, flatten, problem, readJson, setPath } from './shared.mjs';
+import { percent, progress } from './progress.mjs';
 import { readWorkbook } from './workbook.mjs';
 
 /** The locale object built from a workbook's approved rows, plus refused rows. */
@@ -69,7 +70,11 @@ async function main() {
     if (check) {
       const problems = await checkLanguage(lang, english);
       if (problems.length) { failed = true; console.error(`${lang.file}:\n  ${problems.slice(0, 30).join('\n  ')}${problems.length > 30 ? `\n  …and ${problems.length - 30} more` : ''}`); }
-      else console.log(`${lang.file}: in sync`);
+      else {
+        // How much people see in their language (NB-074); per journey: npm run language:progress.
+        const all = progress(english, await readWorkbook(path.join(LANGUAGE_DIR, lang.file))).at(-1);
+        console.log(`${lang.file}: in sync, ${percent(all)}% approved (${all.approved} of ${all.total})`);
+      }
       continue;
     }
     const { locale, count, refused } = await approvedLocale(lang, english);

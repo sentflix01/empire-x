@@ -83,7 +83,7 @@ Redis is already integrated in `lib/redis.ts`. Adding `REDIS_URL` activates:
 - Shared counts for the sensitive auth rate limiters (`RATE_LIMIT_STORE`, default `auth`; `all` also shares the global limiter)
 - Feed cache (5 min TTL)
 - Trending cache (5 min TTL)
-- Feature flag Redis overrides
+- ~~Feature flag Redis overrides~~ (moved to the database `app_settings` on 2026-12-20, audit NB-310)
 - Chat presence tracking
 
 **Result:** 60–80% reduction in DB queries for read-heavy endpoints. API response times drop significantly as email/push jobs move off the request path.

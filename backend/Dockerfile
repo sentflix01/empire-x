@@ -17,10 +17,11 @@ WORKDIR /app
 RUN addgroup --system --gid 1001 nodejs \
  && adduser  --system --uid 1001 expressjs
 
+# Alpine's security updates since the base image was made, then
 # pg_dump for the backup script. Pinned to the database's major version (17), which
 # restore-drill.yml also uses: plain `postgresql-client` follows the newest release.
 # Alpine 3.25 has no version 17, hence the Alpine version in the base image.
-RUN apk add --no-cache postgresql17-client
+RUN apk upgrade --no-cache && apk add --no-cache postgresql17-client
 
 # Copy compiled JS from build stage
 # Plain JS helpers in db/ first, then the compiled output on top, so a compiled
@@ -66,3 +67,14 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
   CMD wget -qO- http://localhost:10000/health || exit 1
 
 CMD ["node", "dist/index.js"]
+
+# ── Stage 3: What Render deploys (the last stage is the default target) ───────
+# The server only runs `node`. npm, npx, corepack and yarn come with the base image
+# and bring their own libraries with known vulnerabilities, so they are removed here
+# (found by the image scan, .github/workflows/security-scans.yml). Local development
+# needs npm: docker-compose.yml stops at the `runner` stage.
+FROM runner AS production
+USER root
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /opt/yarn-* \
+ && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg
+USER expressjs

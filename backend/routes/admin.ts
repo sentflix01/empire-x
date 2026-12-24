@@ -11,8 +11,9 @@ import { auditLog } from '../lib/auditLogger';
 import { approveDeletionRequest, rejectDeletionRequest, businessActivity, DeletionReviewError } from '../lib/businessDeletion';
 import { anonymizeAccount, deletionBlocker } from '../lib/accountData';
 import { OVERRIDE_REASON_MIN, cancelUnpaidOrdersForOverride, planDeletionOverride } from '../lib/adminDeletionOverride';
-import { sendCustomEmail } from '../utils/mailer';
+import { queueEmail } from '../lib/emailOutbox';
 import { deleteStoredFiles } from '../lib/storedFiles';
+import { deleteVerificationFolder } from '../lib/verificationRetention';
 import { revokeAllSessions } from '../lib/authSecurityStore';
 import { ModerationError, banAccountRow, cleanReason, endBannedSessions, removeContent, restoreSiteAsAdmin, takeDownSiteAsAdmin } from '../lib/moderation';
 import { EnterpriseError, endEnterprise, listForEnterprise, startEnterprise } from '../lib/enterprise';
@@ -195,12 +196,17 @@ router.delete('/users/:id', async (req: Request, res: Response) => {
   await revokeAllSessions(userId).catch((err) => logger.error({ err: (err as Error).message }, 'admin: revoke-all failed'));
   forceDisconnectUser(userId);
   // Files go only after the database change committed (same as self-delete).
+  // Only files this person uploaded; a URL they merely referenced stays (NB-576).
   const files = await deleteStoredFiles(fileRefs, { ownerId: userId });
+  // Also every verification upload, submitted or not (NB-472).
+  const idFiles = await deleteVerificationFolder(userId);
+  files.deleted += idFiles.deleted; files.failed += idFiles.failed;
   if (files.failed) logger.warn({ userId, ...files }, 'admin account deletion: some stored files could not be deleted');
   for (const email of new Set(guestEmails)) {
-    void sendCustomEmail(email, 'Your Nodbusiness order was cancelled',
-      '<p>An order you placed was cancelled because the seller\'s account was closed. Nothing was paid on it, so there is nothing to refund.</p>')
-      .catch(() => undefined);
+    // Stored and retried until sent (lib/emailOutbox.ts, audit NB-086).
+    void queueEmail(email, 'Your Nodbusiness order was cancelled',
+      '<p>An order you placed was cancelled because the seller\'s account was closed. Nothing was paid on it, so there is nothing to refund.</p>',
+      'order_cancelled');
   }
   if (overrideUsed) {
     await auditLog({
@@ -266,8 +272,21 @@ router.post('/verifications/:userId', async (req: Request, res: Response) => {
       [verification_type, verification_note || null, req.params.userId],
     );
     if (!rows.length) { res.status(404).json({ error: 'User profile not found' }); return; }
-    await pool.query('UPDATE users SET is_verified=TRUE WHERE id=$1', [req.params.userId]);
-    await auditLog({ ...actor(req), action: 'verification.grant', entity_type: 'user', entity_id: req.params.userId, metadata: { verification_type, note: verification_note || null } });
+    // The badge is on the profile only; users.is_verified is the email check
+    // that sign-in and password reset rely on, so it is not changed here.
+    // The admin screen reviews by granting the badge: that is the decision on
+    // the person's pending request, which starts its 30-day document
+    // retention (NB-472, lib/verificationRetention.ts).
+    const { rows: closed } = await pool.query(
+      `UPDATE verification_requests
+          SET status='approved', resolved_at=NOW(), reviewed_by=$2, reviewed_at=NOW(), updated_at=NOW()
+        WHERE user_id=$1 AND status='pending' RETURNING id`,
+      [req.params.userId, req.user!.id],
+    );
+    await auditLog({
+      ...actor(req), action: 'verification.grant', entity_type: 'user', entity_id: req.params.userId,
+      metadata: { verification_type, note: verification_note || null, request_id: (closed[0] as { id?: string } | undefined)?.id ?? null },
+    });
     res.json({ success: true, ...rows[0] });
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'Grant verification error');
@@ -281,7 +300,8 @@ router.delete('/verifications/:userId', async (req: Request, res: Response) => {
       `UPDATE user_profiles SET is_verified=FALSE,verification_type=NULL,verified_at=NULL,verification_note=NULL WHERE user_id=$1`,
       [req.params.userId],
     );
-    await pool.query('UPDATE users SET is_verified=FALSE WHERE id=$1', [req.params.userId]);
+    // Not users.is_verified: that is the email check, and clearing it sent the
+    // person back through email verification and blocked password reset.
     await auditLog({ ...actor(req), action: 'verification.revoke', entity_type: 'user', entity_id: req.params.userId });
     res.json({ success: true });
   } catch { res.status(500).json({ error: 'Failed to revoke verification' }); }
@@ -476,7 +496,7 @@ router.post('/showrooms/:id/restore', async (req: Request, res: Response) => {
 function enterpriseFailed(res: Response, err: unknown): void {
   if (err instanceof EnterpriseError) { res.status(err.status).json({ error: err.message, code: err.code }); return; }
   logger.error({ err: (err as Error).message }, 'Admin Enterprise error');
-  res.status(500).json({ error: 'Could not change the Enterprise agreement' });
+  apiError.serverError(res, 'Could not change the Enterprise agreement');
 }
 
 /** Running agreements, or any business when searching by name or owner email. */

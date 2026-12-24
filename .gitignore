@@ -25,6 +25,9 @@ frontend-next/*.tsbuildinfo
 # Uploaded files (store on cloud storage in production)
 # Private files (identity documents) in local development — never commit
 backend/private-uploads/
+# Test coverage reports (NB-094)
+backend/coverage/
+backend/coverage-db/
 backend/uploads-test-*/
 backend/uploads/*
 !backend/uploads/.gitkeep

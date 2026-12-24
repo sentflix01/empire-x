@@ -1,0 +1,22 @@
+{
+  "loadFailed": "Could not load payment accounts",
+  "added": "Payment account added",
+  "addFailed": "Could not add payment account",
+  "updateFailed": "Could not update payment account",
+  "deleteFailed": "Could not delete payment account",
+  "title": "Payment accounts",
+  "intro": "Buyers see these on the Buy screen and pay you directly. Nodbusiness never receives or holds the money.",
+  "loading": "Loading…",
+  "empty": "No payment accounts yet. Add at least one so buyers know how to pay you.",
+  "showToBuyers": "Show {{provider}} to buyers",
+  "delete": "Delete {{provider}}",
+  "method": "Method",
+  "provider": "Bank or service",
+  "providerPlaceholder": "e.g. CBE, telebirr",
+  "accountName": "Account name",
+  "accountNumber": "Account / phone number",
+  "instructions": "Instructions (optional)",
+  "instructionsPlaceholder": "e.g. Use your order number as the reference",
+  "adding": "Adding…",
+  "add": "Add payment account"
+}

@@ -1,6 +1,6 @@
 # Nodbusiness — Trust & Safety Framework
 
-> Last reviewed: 2026-12-09 — 2026-12-09: today's in-app appeal route stated (NB-012)
+> Last updated: 2026-12-22 (photo check exists, off); 2026-12-21 (§3.2 stories, §4 points to the one policy); 2026-12-09: today's in-app appeal route stated (NB-012)
 
 > **The platform-wide system for keeping Nodbusiness safe, fair, and trustworthy.**
 > Trust is Nodbusiness's most valuable product. Without it, the marketplace fails, the community disappears, and the platform dies. This framework is not optional — it is foundational.
@@ -95,6 +95,7 @@ We do NOT apply a zero-tolerance, instant-ban approach to everything. Different 
 ### 3.1 Automated Detection (Layer 1)
 Planned automated systems (not implemented — see the status note):
 
+> **Status (2026-12-22):** an optional photo check for nudity and violence is built and switched off (CONTENT_MODERATION_OPS.md §0). The rest:
 > **Status (2026-12-05): planned — not implemented.** No CSAM hash matching (PhotoDNA/PDQ), image/nudity classifier, malware scan, keyword blocklist, NLP classifier or URL-safety check exists in the code. Uploads are checked only for type (MIME × extension), file signature and size (`backend/middleware/upload.ts`). Today moderation relies on **user reports and admin review** (`backend/routes/moderation.ts`). CSAM reports to NCMEC/law enforcement are made manually. Gap recorded in `docs/architecture/THREAT_MODEL.md` (file upload scanning).
 
 
@@ -120,22 +121,31 @@ Transaction signals:
 ```
 
 ### 3.2 User Reporting (Layer 2)
-Every piece of content, every user profile, and every transaction has a report button.
+Posts, comments, stories, listings, chat messages, business reviews, websites and accounts have a report option
+(`reports.target_type`; see `docs/trust-safety/ABUSE_REPORTING.md` for where each one is).
 
 ```text
-Report categories:
+Report reasons (frontend-next/lib/socialApi.ts REPORT_REASONS, checked by reports_reason_check):
+  → Child sexual abuse or exploitation (child_safety)
+  → This person may be under 18 (underage)
+  → Suicide or self-harm
   → Spam
-  → Harassment / hate speech
-  → Scam / fraud
-  → Fake account / impersonation
-  → Copyright infringement
-  → Other (free text)
+  → Scam or fraud
+  → Fake business or pretending to be someone
+  → Hate or harassment
+  → Nudity or sexual content
+  → Violence or dangerous acts
+  → Something else
+Copyright: by email (see the Terms); there is no in-app copyright reason yet.
 
-SLA on user reports:
-  → Critical (CSAM, violence threat): 15 minutes
-  → High (hate speech, fraud): 4 hours
-  → Medium (spam, fake reviews): 24 hours
-  → Low (general): 72 hours
+Response to user reports (updated 2026-12-20, audit NB-026):
+  → Child safety and under 18: the item is hidden from everyone at once, an evidence hold
+    is placed and every admin is alerted (Telegram or email) at once. Review is best effort,
+    as soon as an admin sees the alert. These reports sort first in the queue.
+  → Everything else: reviewed at least once a day, most severe reason first.
+There is one operator before launch, so no round-the-clock response time is promised.
+Response targets for a staffed team are to be set before the production clone launches
+(for counsel review).
 ```
 
 ### 3.3 Human Review (Layer 3)
@@ -150,6 +160,10 @@ Trained moderators review:
 ## 4. Enforcement Actions
 
 ### Action Ladder (Progressive)
+
+> **Outdated (2026-12-21, NB-120):** target ideas, not what the product does. The actions, reply targets and appeals that
+> exist are in [MODERATION_POLICY.md](MODERATION_POLICY.md).
+
 ```text
 Level 1 — Warning:
   Content removed. User receives in-app notification explaining the rule violated.

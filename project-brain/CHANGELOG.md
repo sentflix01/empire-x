@@ -1,4 +1,432 @@
-# Project Brain Changelog
+# Changelog
+
+The one changelog of the project since 2026-12-21, newest first. Releases have no version numbers: a release is a
+deployed commit (`GET /health` → `commit`). Older deploys: `docs/operations/CHANGE_LOG.md`.
+
+## 2026-12-24 — Readiness audit branch brought up to date with main
+
+- Plan limits and billing periods follow the plan levels of 23 December; `lib/productAllowance.ts` is outdated and only
+  calls `lib/freeSite.ts`. A plan's end date moves only when an invoice is paid, and a subscription Stripe ends stops then.
+- Fixed: the Business feed still listed the website of an account deleted before 23 December. The nearest-first list
+  follows the same rule (`utils/crud.ts` `ownerActiveClause`).
+- A paid tool asked for with another person's business answers 404, a malformed `business_id` 400.
+
+## 2026-12-22 — The last Medium findings: private chats, AI data, plan limits, safer deletion (audit Medium batch 33)
+
+- Changed: admins can open a chat they are not in only while a message in it is reported or under review, only to read
+  it, and each time is logged. They can no longer forward from or write in it (NB-314).
+- Changed: the AI assistant gets a person's own shop, orders and sales only when the question is about them, and a new
+  switch under the chat turns that off. The Privacy Policy now says what is sent (NB-585).
+- Changed: plan product limits are enforced (50 / 10,000 / unlimited). Existing products stay (NB-483).
+- Fixed: removing an unpaid business on day 10 deleted its products and any reported content as evidence. It now archives
+  products, keeps receipts, writes an audit entry and waits while something is reported (NB-309).
+- `migrate128`: 50 indexes on foreign keys, with a test that catches new ones without (NB-308).
+- Separate signing keys for short-lived tokens (NB-313). System Health and the start-up log say when keys are weak,
+  payments use test keys, or the database ignores the 10-second query limit (NB-313, NB-449, NB-311).
+  Admins see these under "Server settings" on the Admin and DevOps pages.
+- Fixed: the first deploy with new migrations would have stopped, because it asked the older live backend for a backup job
+  it does not have. It now falls back to the daily backup job. Steps: `docs/operations/DEPLOY_2026-12-22.md`.
+- The deployed backend image has Alpine's security updates and no npm, whose bundled libraries had known vulnerabilities.
+- Fixed: on phones under 380 px wide, a wider fallback font pushed "Watch how it works" off the landing screen.
+- Owner steps written down: bucket lock and a read-only key for backups (NB-346), regions (NB-348), a second person on
+  alerts (NB-350).
+
+## 2026-12-22 — Photo check ready but off; staging blueprint; solid colours (audit Medium batch 32)
+
+- Fixed: in dark mode the frames around QR codes, switch knobs and white buttons turned dark. Decorative gradients are now
+  solid brand colours; the colour check covers `globals.css` and gradients (NB-337).
+- Fixed: a hashtag page and the price alerts that could not load said they were empty. They now show an error and "Try
+  again". Five screens share one cache that is emptied when the person changes (NB-090).
+- New, off by default: a check of uploaded photos for nudity and violence that only creates reports (`IMAGE_CHECK`, NB-093).
+- New: `render.staging.yaml` and the free limits to know before using it (NB-096).
+- Order expiry, order messages and chat search moved out of the route files, which may no longer grow (NB-051, TD-031).
+- Outdated law numbers replaced. Found: the data law asks for storage in Ethiopia, which is not met (NB-030).
+- `npm run language:progress` shows how much Amharic people see: 21% (NB-074). CI refuses date-only page changes (NB-318).
+- The team's Privacy Policy page no longer says order details go to sellers' own systems; that was never built (NB-003).
+
+## 2026-12-22 — The API is described and checked; real numbers for the targets (audit Medium batch 31)
+
+- Fixed: signing out now removes unsent message drafts and messages waiting to be sent. Before, on a shared phone, the
+  next person could read the drafts, and queued messages could be sent from the next person's account (F-069).
+- `openapi.json` shows request fields, real status codes and 56 answer formats; tests compare real answers with it
+  (NB-111, NB-182). `docs/backend/SOCKET_EVENTS.md` lists every live event (NB-183).
+- The API only grows: rules, a process for retiring endpoints, standard `Deprecation` and `Sunset` headers, a complete
+  changelog, and a CI check that stops breaking changes (NB-087, NB-185).
+- `npm run metrics` calculates the North Star and 27 other numbers. What nobody measures says so (NB-187).
+- `GET /api/metrics` shows requests, errors and response times of the last hour. Service targets fit the free plans and
+  have a source (NB-191).
+- Found: chat messages carry an internal search column (TD-038).
+
+## 2026-12-21 — Old documents say they are old; repository process (audit Medium batch 30)
+
+- 62 planning files from August 2026, the copied specs and two feature lists are marked historical. Open ideas are on one
+  page: `docs/strategy/OPEN_IDEAS.md` (NB-140, NB-149, NB-154). `note/README.md` lists every note with its status.
+- One changelog (this file) and one register of open documentation items (`docs/DOCUMENTATION_AUDIT.md`)
+  (NB-150, NB-152, NB-177).
+- The November audit says what happened to each finding: 48 fixed, 12 open. The validator refuses "fixed" without
+  evidence (NB-153).
+- The SOP separates rules from aims; `docs/best-practice/` is reference reading (NB-176, NB-190).
+- The messaging audit and the page-guide specification no longer point to a missing file or a retired wallet tour (NB-178).
+- New: pull request template and `CODEOWNERS` (NB-180).
+- Found: the page guide still opens by itself on the live site, against the decision of 2026-11-06 (F-059, owner step).
+  Unsent message drafts stay in the browser after sign-out (F-069; fixed on 2026-12-22).
+
+## 2026-12-21 — Stories can be reported; one moderation policy; an honest roadmap (audit Medium batch 29)
+
+- New: a Report button in the story viewer and on personal profiles. A removed story is hidden at once, can be appealed,
+  and is deleted after 180 days; a reported one is kept past its 24 hours as evidence. Needs `migrate127` (NB-116).
+- Fixed: on phones the story reply box ran off the screen and hid its Send button.
+- `docs/trust-safety/MODERATION_POLICY.md` is the one policy for actions, reply targets and appeals; the older
+  documents point to it (NB-120).
+- Block, mute, restrict, comment and message settings are explained for the team and for sellers (NB-121).
+- PRD-004 and PRD-005 say what shipped; PRD-007 to PRD-011 cover orders, ETB plans, closing a business, messages and
+  reviews (NB-133, NB-134).
+- The roadmap is Now / Next / Later. Lending, insurance and an own payment network are marked as conflicting with the
+  rule that Nodbusiness never holds customers' money (NB-135).
+- Seller handbook, partnership and strategy pages corrected (NB-137, NB-138, NB-139). Open: TD-037.
+
+## 2026-12-21 — Legal and privacy documents match the product (audit Medium batch 28)
+
+- Fixed: deleting an account now removes a child's name, age and date of birth, and a gift recipient's name, from the
+  person's orders. The published Privacy Policy now mentions these details and newsletter sign-ups.
+- Accounts deleted before this deploy are not changed. To count them (reads only):
+  `SELECT COUNT(*) FROM orders o JOIN users u ON u.id = o.buyer_id WHERE u.deleted_at IS NOT NULL AND (o.learner_name IS NOT NULL OR o.gift_recipient_name IS NOT NULL);`
+- Terms, Seller Agreement and DPA drafts promise only what exists and follow one governing law (NB-124, 125, 126, 129).
+- New: `docs/operations/DATA_REQUESTS.md`, how to answer a personal data request (NB-132).
+- Data governance: agreements "Not evidenced" until recorded; date of birth and storage described as they are (NB-186).
+- Accessibility rows follow the published WCAG 2.2 AA statement (NB-131).
+
+## 2026-12-21 — Lighter pages, translatable settings, shared page states (audit Medium batch 27)
+
+- Pages download only the English they show: about 190 KB less script per page before compression, 47 to 58 KB less
+  compressed (11 to 16%), measured on six pages. Tests check the split files and the imports (NB-333).
+- Privacy & Security, Telegram settings, business analytics, the share button and the last storefront texts come from
+  the language files, with Amharic drafts to approve (NB-098).
+- Loading, empty and failed screens use shared components; feed, marketplace, orders, messages, websites and
+  notifications have loading shapes in their own layout (NB-341).
+- Found: two switches on Privacy & Security are not connected to anything (TD-036, owner decision).
+
+## 2026-12-21 — Real dialogs, readable text, translatable pages (audit Medium batch 26)
+
+- The phone menu, quick profile view, business QR code, admin verification form and website full preview are named
+  dialogs: keyboard focus goes in, stays in and returns, and Escape closes them (NB-332).
+- No text is smaller than 12px, in charts and on maps too (NB-338).
+- The appeal pages, community guidelines, parcel tracking and the class, tour and delivery pages take their text from
+  the language files, with Amharic drafts waiting for approval in `language/amharic.xlsx` (NB-327, TD-035).
+- New tests stop all three from coming back: `test/a11y/uiFloors.test.ts`, `test/i18n/hardcodedEnglish.test.ts`.
+
+## 2026-12-21 — Docs that match the code, checked by tests (audit Medium batch 25)
+
+- Incident playbook: names the secrets in use today, points to `audit_logs`, and says how to rotate `JWT_SECRET`
+  without locking out everyone with two-step sign-in (NB-161). SECURITY.md lists the live secrets (NB-114).
+- One postmortem template with one deadline (72 hours), and SEV-1 to SEV-4 everywhere on the on-call page
+  (NB-163, NB-164).
+- The table inventory gains 27 tables and the feature-flag page the right state of `two_factor_auth`; tests now fail
+  when either page differs from the code (NB-104, NB-136).
+- New migrations are shown in the exported style with a rollback note; `migrate104`–`115` are listed (NB-106).
+- State management, CI/CD, current state and README describe what runs today: server data loading, queued (never
+  cancelled) deploys, queue workers off, Supabase Storage first (NB-101, NB-160, NB-172, NB-174).
+
+## 2026-12-21 — Ordered deploys, optimised product images, one confirmation pattern (audit Medium batch 24)
+
+- The frontend deploys only after the new backend is live; pushes to `main` no longer deploy straight from Vercel's Git
+  integration (`frontend-next/vercel.json`), so CI is the only production path; previews are unchanged (NB-343, NB-282).
+- Product page, cart, orders and marketplace cards load resized images; the product photo loads first; images fall
+  back to the original if the free optimiser quota is used up (NB-328, TD-034).
+- Every confirmation and text prompt uses the app's own translated dialog instead of the browser's; lint forbids
+  `alert`, `confirm` and `prompt` (NB-331).
+
+## 2026-12-21 — Faster maps, backup before migrations, proxy retry, job failure reasons (audit Medium batch 23)
+
+- Map searches filter on a latitude/longitude box first, so the location indexes are used (NB-513).
+- Deploys with pending migrations back up the database first and stop if the backup fails; an emergency override
+  variable exists (NB-344).
+- The frontend retries a GET once when the Vercel proxy cannot reach a sleeping backend; the sitemap gives up after
+  5 s (NB-352).
+- Failed scheduled jobs answer with a short reason code, shown in the workflow log; a `jobs_failed` alert lists them.
+  The daily `database-backup` 500s in Sentry are runs with no durable backup (NB-351).
+
+## 2026-12-21 — ID verification queue, lighter pages, safer deploy installs (audit Medium batch 22)
+
+- Admins review ID verification requests in Admin → Verification: documents through short-lived audited links,
+  approve, or reject with a note the person sees (NB-471).
+- PDF and chart libraries load only when needed; the feed card loads the profile overlay on demand (NB-335, TD-033).
+- Deploy, backup, restore-drill and migration workflows install packages without running install scripts (NB-347).
+- `render.yaml` lists the storage variables production needs and no longer sets the sandbox email sender; the
+  environment check enforces required variables (NB-349).
+
+## 2026-12-21 — Paged comments, bounded friend suggestions, Web Vitals (audit Medium batch 21)
+
+- Post comments load 20 threads at a time with "Load more comments"; each response is bounded and the per-comment
+  subqueries are gone (NB-510).
+- Mutual-friend suggestions read a bounded number of follows, with new indexes (NB-482, migrate126).
+- A 10% sample of real page loads reports LCP, INP, CLS, FCP and TTFB to `/api/vitals`; admins see p75 per route in
+  `/api/metrics` (NB-334).
+- SECURITY.md no longer claims a 24-hour age-refusal hold; it is off by default (NB-353).
+
+## 2026-12-21 — Order emails retried, public business pages, honest errors, labelled forms (audit Medium batch 20)
+
+- Order emails are stored and retried until sent (after 1 minute up to 6 hours, 6 tries); an alert names emails that
+  failed every try. Bodies are cleared once sent; rows are kept 7 days (sent) or 30 days (failed) (NB-086, migrate125).
+- Guests and search engines see a business's public page at `/profile/:ownerId` instead of a sign-in prompt, and
+  those pages can be indexed (NB-323).
+- Websites, Explore, Cart and the rooms, tours, classes and deliveries pages show an error with Retry when loading
+  fails, instead of an empty list; Cart shows a skeleton while loading (NB-324).
+- Profile, coupon, business, product and DevOps form fields are named by their labels, groups by their captions; lint
+  now fails on an unlinked label (NB-326).
+
+## 2026-12-21 — Lighter Business feed, Amharic font, clearer selected state (audit Medium batch 19)
+
+- The Business feed sends only the columns and sections a card draws; a site with 200,000 characters of sections no
+  longer sends them all for each card. View counts and removal details are no longer sent (NB-511).
+- The brand is spelt "Nodbusiness" everywhere, and a test keeps it so (NB-336).
+- Amharic text uses Noto Sans Ethiopic, downloaded only for pages that show Ethiopic text (NB-339, Proposed).
+- The current page in the navigation is announced (`aria-current`) and marked by a bar and bold text; the Orders
+  switch and the home-feed buttons say which side is on (`aria-pressed`) (NB-325).
+- The Google button shows the app's focus ring, is 44 px tall and speaks the user's language (NB-342).
+
+## 2026-12-21 — Clean module layers, punctual alerts, honest API docs (audit Medium batch 18)
+
+- Push, Telegram sending, hashtags, partner commissions and webhook signing moved from route files into `lib/`; the
+  old route files re-export them. A test fails when a lib module imports a route or one route imports another; the
+  order expiry jobs are the one known exception (TD-031) (NB-052).
+- `alert-checks` and `auth-state-cleanup` also run inside the backend every 15 minutes, behind their job leases,
+  because GitHub delays scheduled runs by hours; a `jobs_late` alert names a 15-minute job not run for 2 hours. The
+  Actions cost worry is gone: the repository is public, so the minutes are free (NB-069).
+- The API reference states the three error shapes in use with their counts, and gains generated Rate limits and
+  Pagination sections; rate-limit answers carry `code: RATE_LIMITED`; a test stops the number of non-standard error
+  responses from growing (NB-109, NB-110, NB-050 guard).
+- SECURITY.md's middleware order matches `index.ts`, and a test keeps it so (NB-113).
+
+## 2026-12-21 — Audit trail for admin actions, security scans, coverage floors (audit Medium batch 17)
+
+- Every admin, moderation, flag and money state change writes an audit entry: business-review hide/show, the DevOps
+  board, and `admin.override` when an admin acts on another person's direct order, business, product or website
+  link, or opens a chat they are not in. A test scans the routes and fails on an admin change without one (NB-056).
+  The board now sets `resolved_at` on `done` and answers 400 to an unknown status.
+- New `security-scans.yml`: CodeQL for the code and the workflows, CycloneDX SBOMs, and a Grype scan of the backend
+  image that fails on a fixable high or critical vulnerability; weekly and on every change, free on this public
+  repository. Grype instead of Trivy, whose action tags were hijacked in March 2026. A test keeps every action pinned
+  to a commit SHA (NB-097).
+- Backend unit, backend DB and frontend tests run with coverage in CI and fail below floors 1 point under today's
+  coverage (NB-094).
+
+## 2026-12-20 — Safe migrations and deploys (audit Medium batch 16)
+
+- Every migration connection has a 5 s lock timeout, so a migration waiting for a busy table fails instead of freezing
+  the app; `createIndexConcurrently` builds indexes without blocking writes; the expand/contract rule is in
+  DATABASE.md, and a test checks new migration files (NB-307).
+- The post-deploy health check polls for 5 minutes and fails the run when the backend or frontend stays unhealthy
+  (NB-065).
+- The manual production migration runs only from `main`, with a typed confirmation, through the `production`
+  environment (NB-068). The owner adds required reviewers to that environment.
+
+## 2026-12-20 — Ready for more than one backend instance (audit Medium batch 15)
+
+- Cache invalidation reaches every instance and survives restarts: each prefix has a version in Redis, and a change is
+  one `INCR` instead of deleting the keys one process remembered (NB-082).
+- Every rate limiter shares its counts through Redis when it is configured, so a second instance no longer doubles
+  each allowance; a test fails when a new limiter has no shared store (NB-085).
+- `API_PROXY_SECRET` is listed in `render.yaml`, and admins see on `/health` whether visitor addresses are forwarded
+  and whether limits are shared (NB-039). The owner still has to set the secret in Render and Vercel.
+- Batch 14 decision (account data map) recorded as Accepted.
+
+## 2026-12-20 — Complete data export and deletion, accurate privacy texts (audit Medium batch 14)
+
+- Every table that refers to an account is in one map with what the export and deletion do with it and why; a test
+  fails when a new one is missing (NB-037). The export gained the tables it missed, never includes two-step sign-in
+  keys, and names lists cut at 10,000 rows. Deletion now removes two-step sign-in, mutes, restricts, reactions, job
+  applications and business reviews, and stops the person's listings. DECISIONS 2026-12-20 (account data map), Proposed.
+- The in-app retention notice and the privacy policy say what the code does with removed content (180 days) and
+  evidence holds (1 year), also after account deletion (NB-316).
+- The Ethiopia data protection file no longer claims transfer consent, clauses or AML screening that do not exist
+  (NB-317); the DPA template and related pages no longer cite Supabase backups the free plan does not have (NB-319).
+- Batch 13 decision (per-person limits) recorded as Accepted.
+
+## 2026-12-20 — Abuse limits and data retention (audit Medium batch 13)
+
+- Posting, commenting, reacting and following have per-person hourly limits (NB-092). DECISIONS 2026-12-20
+  (per-person limits), Proposed.
+- Liking again, or reacting again, no longer notifies the author again (NB-514; migrate124 `notifications.actor_id`).
+- Daily `data-retention` job: audit logs and internal events after a year (except accounts under an evidence hold),
+  error events and payment webhook ids after 90 days; account deletion removes the person's email from audit logs
+  (NB-089, NB-218). Privacy notice §9 gaps closed.
+- The trust and safety framework lists the report reasons that exist and no longer promises a 15-minute response
+  (NB-026); the ERD lists every report target type (NB-105).
+- Batch 12 decision (hashtags) recorded as Accepted.
+
+## 2026-12-20 — Reviews, hashtags, the audit gate and socket floods (audit Medium batch 12)
+
+- A buyer can review every item of a paid cart order, not only the first one (NB-477).
+- Product reviews load 20 at a time with "Show more reviews"; the person's own review is fetched on its own (NB-478).
+- A post links at most 10 hashtags in one statement; trending counts different people over the last 7 days and leaves
+  out removed posts (NB-512). DECISIONS 2026-12-20 (hashtags), Proposed.
+- The npm audit gate fails closed when the audit report is empty or failed, so a registry outage no longer passes it
+  (NB-345).
+- Each live-chat connection has an event budget and a flooding connection is closed; ids are checked before any query
+  (NB-303).
+- Batch 11 decision (feature-flag overrides, NB-310) recorded as Accepted.
+
+## 2026-12-20 — Kill switches that stay off, real error counts, honest payment page (audit Medium batch 11)
+
+- Admin feature-flag overrides are kept in the database until changed or cleared, reach every instance within a
+  minute, show in the admin list and are audit-logged (NB-310; they were Redis keys that expired after one hour).
+- The error-spike alert counts every error, not distinct fingerprints (NB-304; migrate123 `error_counts_minute`).
+- The payment return page says paid only when the order is paid, and shows no currency the order lacks (NB-320).
+- `/` and the installed app open the feed when signed in (NB-321); `/p/<id>` opens that profile, not the viewer's own
+  (NB-322); Privacy & Security shows the real two-step sign-in status instead of "coming soon" (NB-329).
+- Batch 10 decision (accessibility lint) recorded as Accepted.
+
+## 2026-12-20 — Accessibility lint, field labels and launcher motion (audit Medium batch 10)
+
+- The frontend lint runs the jsx-a11y recommended rules as errors and fails on any warning (NB-070). Fixed what they
+  found: modal backdrops and sheets (the panel is the dialog; the backdrop is a mouse shortcut), Escape closes the
+  header menus, the mobile drawer and the guest sign-up sheet, keyboard buttons for the DevOps rows and the field-mapper
+  key chips, named pagination links and alert titles. DECISIONS 2026-12-20 (accessibility lint), Proposed.
+- Fields that showed only a placeholder have names: password change (visible labels, `autocomplete`, named eye
+  buttons), display name, header and map search, the Search page, the post composer, order updates, returns and refunds,
+  and the price alert (NB-072).
+- The page-guide and AI launchers flip once, in under five seconds, and the AI launcher's name contains its visible
+  words; the signed-in axe scan no longer leaves them out (NB-073).
+
+## 2026-12-20 — Search speed, scheduled jobs and strict types (audit Medium batch 9)
+
+- Scheduled jobs run on one instance at a time: in-process timers and the scheduled-jobs workflow share one lease per
+  job (NB-081; new `lib/jobLease.ts`).
+- Showroom and business search use indexes (NB-084; migrate122, built without locking tables).
+- The frontend's own `tsconfig.json` is strict; the last 11 strict errors (all in tests) are fixed (NB-057).
+- Batch 8 decision (sessions and sign-up) recorded as Accepted.
+
+## 2026-12-20 — Sessions, sign-up and outbound requests (audit Medium batch 8)
+
+- Refresh tokens work once (atomically); a reused token ends that whole sign-in and is audit-logged; a sign-in lasts at
+  most 30 days (NB-079; DECISIONS 2026-12-20 sessions, Accepted).
+- Sign-up answers the same whether or not an address has an account and emails the owner instead (NB-078; same entry).
+- Showroom data sources and webhooks are protected against DNS rebinding, with a body cap and deadline (NB-080).
+- Redis commands time out after 2 s (NB-083).
+- Batch 7 decision (billing) recorded as Accepted.
+
+## 2026-12-20 — Billing, privacy and reliability (audit Medium batch 7)
+
+- Stripe plans: a failed renewal no longer extends the paid period, unknown statuses count as unpaid, and a cancelled
+  plan ends when Stripe ended it (NB-570). A duplicate paid checkout is cancelled and refunded; checkout reuses the stored
+  customer (NB-571). DECISIONS 2026-12-20 (billing), Accepted.
+- Expired stories take their photo or video with them (NB-305); the privacy policy retention row is updated.
+- Browser error reports are scrubbed of emails, phone numbers and tokens on both sides, capped at 10 a page, and no
+  longer include `console.error` output (NB-340).
+- Email sending cannot hang: Resend 10 s timeout, pooled SMTP with timeouts (NB-312).
+- Batch 6 decision (money safety) recorded as Accepted.
+
+## 2026-12-20 — Money safety (audit Medium batch 6)
+
+- Withdrawals and payment-account changes need a fresh "confirm it is you" (password, authenticator code, or an
+  emailed code), are limited and checked, and the owner is emailed (NB-315, NB-575; DECISIONS 2026-12-20, Accepted).
+- Admin changes to someone else's order follow a short list of allowed moves, need a reason and are audit-logged (NB-552).
+- Cash-on-delivery orders are capped per buyer and product and expire after 7 days, giving the stock back (NB-551).
+- Batch 5 decision (lockout and Telegram linking) recorded as Accepted.
+
+## 2026-12-19 — Sign-in and integration safety (audit Medium batch 5)
+
+- Sign-in answers no longer show whether an account exists; a lockout from one network no longer locks the owner
+  out everywhere (NB-375; DECISIONS 2026-12-19, Accepted).
+- Google sign-in needs a one-time nonce from the server (NB-330).
+- Telegram is linked through the bot with a one-time link; typed chat ids are refused and earlier ones get no
+  alerts until linked again (NB-530; migrate121; DECISIONS 2026-12-19, Accepted).
+- Live location goes to the business the owner chose (NB-531). NB-499 was the same bug as NB-525, fixed earlier.
+
+## 2026-12-19 — Moderation cannot be bypassed (audit Medium batch 4)
+
+- Admin powers on someone else's data need two-factor sign-in, as the admin tools do, and are audit-logged (NB-505).
+- Reported, held or removed posts, comments and messages cannot be edited or deleted by their author until reviewed;
+  deleting a post or comment with a kept reply hides it instead of deleting the reply (NB-506, NB-550; DECISIONS
+  2026-12-19, Accepted).
+- Post edits, comments, comment edits and message edits get the content check (NB-507).
+
+## 2026-12-19 — Abuse limits on uploads, stories, push and polls (audit Medium batch 3)
+
+- Uploads record who sent them (`migrate120`). Deleting an account, or purging removed content, deletes only that
+  person's own files, so someone else's photo referenced in a post survives (NB-576). Older files used by two or
+  more accounts are kept (DECISIONS 2026-12-19, Accepted).
+- Stories take only the person's own uploads, an image or video type and one emoji per reaction (NB-532).
+- Push subscriptions only on browser push services, valid keys, at most 10 per account, a 10 s send timeout (NB-529).
+- Poll votes cast at the same moment all count, and counts match the total (NB-509).
+- Verification documents: 10 uploads an hour and at most 4 unsent files per account (NB-473).
+
+## 2026-12-18 — Who sees what (audit Medium batch 2)
+
+- Message search and pinned messages leave out messages deleted or cleared for the person (NB-549).
+- Mutual friends leaves out blocked people, and suggestions leave out people who turned off "appear in search"
+  (NB-481).
+- Trending holds only public authors' posts and, per viewer, drops blocked, hidden and muted ones; suggested
+  people respect "appear in search"; polls follow the author's "who sees my posts" and blocks (NB-504).
+- Browsing profiles respects "appear in search" and blocks and returns at most 60 (NB-508).
+
+## 2026-12-18 — Privacy and data-exposure fixes (audit Medium batch 1)
+
+- Saved messages need membership of the chat (NB-548); the public Chapa callback no longer returns the order with
+  buyer details (NB-553); order-confirmation and digest emails escape member text and subjects drop line breaks
+  (NB-306); cart, wishlist and price alerts only take and show visible products (NB-476).
+- Push: turning it off works (NB-527); a shared browser's subscription moves to the account signed in, and sign-out
+  drops it (NB-528). Found on the way: subscribing had always failed with 500 because the table had no unique
+  endpoint; `migrate119` adds it.
+- Verification decisions: approve only from pending, reject of an approved request removes the badge, one
+  transaction (NB-474). Found on the way: badge grant/revoke also changed `users.is_verified`, the email check,
+  so revoking a badge sent people back through email verification and blocked password reset; badge changes now
+  touch the profile only.
+
+## 2026-12-18 — Withdraw identity verification
+
+- The profile's verification card can withdraw a pending request or delete the ID photos after a review; the photos
+  are deleted at once (after an evidence hold, if one applies). The badge stays after a review (owner decision).
+
+## 2026-12-18 — Identity documents deleted 30 days after review (audit NB-472)
+
+- Verification selfies and ID documents are deleted 30 days after approval or rejection; uploads never submitted
+  after 24 hours; account deletion now removes every verification upload, not only the submitted pair. Admin
+  approvals, rejections and document views are audit-logged, and granting a badge from the admin screen closes the
+  pending request. Privacy Policy §9 and the in-app notice updated (DECISIONS 2026-12-18, Accepted).
+
+## 2026-12-18 — Accessibility: dialogs, Stories, quote form, page titles (audit NB-297 to NB-300)
+
+- Hand-built modal dialogs keep keyboard focus inside and return it on close (`useDialogFocus`), now also the
+  messaging dialogs, photo viewer and chat members. The Stories viewer can be paused (button, press and hold),
+  works with Escape and the arrow keys and is a labelled dialog. The public site's "Get a quote" form has labelled
+  fields, autofill hints, an Ethiopian phone example and a sign-in link back to the site. About 48 pages that all
+  read "Nodbusiness" now have their own title; signed-in pages are marked noindex.
+
+## 2026-12-18 — Feed performance (audit NB-013, NB-014)
+
+- The ranked home feed scores only the newest 500 visible posts of the last 7 days, then shows older posts newest
+  first by keyset, so each request reads a bounded number of rows (DECISIONS 2026-12-18, Proposed). The Business
+  feed's nearest first now finds the nearest businesses in SQL instead of among the newest 300.
+
+## 2026-12-18 — Backup and safety jobs no longer green when nothing ran (audit NB-296, NB-301)
+
+- The daily `database-backup` job now answers `500` when a run made no durable backup (skipped or left on local
+  disk), so the scheduled-jobs run goes red. The scheduled-jobs, storage-backup and restore-drill workflows fail
+  when their secrets are missing, unless the repository variable `ALLOW_UNCONFIGURED_SAFETY_JOBS` is `true`
+  (DECISIONS 2026-12-18, Proposed). The 50-hour backup page (owner decision 10) is unchanged; a 26-hour page is
+  recommended to the owner.
+
+## 2026-12-18 — Audit request-limit deviation accepted
+
+- The owner accepted the 26-vs-25 public request deviation of audit NB-AUDIT-20261218-0023 (DECISIONS
+  2026-12-18). The prompt's limit is unchanged, and the owner chose to keep it for future audits: 25 requests,
+  app hosts only, no provider pricing or terms pages.
+
+## 2026-12-18 — Audit scope: `folder/` excluded (owner instruction)
+
+- Audits and their QA runs no longer open or raise findings about `folder/`, which holds the owner's
+  production-ready documents; they cover the working app (nodbusiness.vercel.app and what it uses) only
+  (DECISIONS 2026-12-18, Accepted). Rule added to the audit prompt, the QA prompt (blocking test A0) and the prompt
+  README; nothing in `folder/` changed.
+
+## 2026-12-18 — Global audit prompt, report QA prompt and six proposed release gates
+
+- Added `note/2026-12-18-global-audit-prompt/`: a read-only, file-by-file and page-by-page audit prompt, a QA (test)
+  prompt for its report, and repository inventories at commit `0581839`. No application change.
+- Six release gates recorded as Proposed (DECISIONS 2026-12-18). Found while preparing: the repository is public on
+  GitHub, although the docs describe it as private.
 
 ## 2026-12-23 — My business: one place for owners
 

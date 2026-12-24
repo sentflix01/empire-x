@@ -5,7 +5,7 @@
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
 > **Status:** Aligned, with known gaps — not a legal opinion. The November 2026 audit found gaps (public identity documents, files kept after account deletion, guest order links in logs: findings F-013, F-014, F-015). Fixes are in the code on branch `claude/charming-lamport-n3ppii` but not yet deployed; legal review pending.
-> **Last Updated:** 2026-12-09 (several sections and the dashboard corrected to evidenced facts only; sections renumbered to remove duplicate numbers); other content from August 2026 — 2026-12-09: vendor table rebuilt from the code (NB-031)
+> **Last Updated:** 2026-12-21 (request procedure, NB-132) — 2026-12-09 (several sections and the dashboard corrected to evidenced facts only; sections renumbered to remove duplicate numbers); other content from August 2026 — 2026-12-09: vendor table rebuilt from the code (NB-031)
 >
 > **This is a gap assessment, not an audit result.** No external or internal audit has been carried out. Earlier versions reported measured DSR response times, completed DPIAs, signed DPAs with ten vendors (five of them unused) and an appointed EU representative, none of which is evidenced in the repository. Statuses below show only what can be verified; "Not evidenced" means the owner must supply proof or do the work.
 
@@ -151,34 +151,14 @@ the owner records each vendor's DPA/SCCs.
 
 ### 8.1 DSR Workflow
 
-```text
-1. REQUEST RECEIVED (Portal/Email)
-       │
-       ▼
-2. VERIFY IDENTITY (2FA / Email / ID)
-       │
-       ▼
-3. LOG IN DSR REGISTER (Automated)
-       │
-       ▼
-4. ROUTE TO OWNER (Privacy Team)
-       │
-       ▼
-5. EXECUTE (Automated + Manual)
-       │
-       ▼
-6. VERIFY COMPLETION (Automated checks)
-       │
-       ▼
-7. RESPOND TO USER (Portal + Email)
-       │
-       ▼
-8. CLOSE & LOG (Audit trail)
-```
+People with an account export or delete their data themselves. Everything else follows
+[../operations/DATA_REQUESTS.md](../operations/DATA_REQUESTS.md): log it, confirm the person with a code, act, answer
+within 30 days. There is no portal, no automated register and no privacy team (the diagram that showed them was
+removed on 2026-12-21, audit NB-132).
 
 ### 8.2 SLA Compliance
 
-Not measured. There is no DSR request log, so no response times or breach counts
+Not measured yet. The log is a private spreadsheet the owner keeps (columns in the procedure); until it exists, no response times or breach counts
 can be reported. (Earlier versions showed Q2 2026 averages with no data source.)
 
 ---
@@ -223,7 +203,7 @@ See §7 for the vendor list. Owner action: record each vendor's DPA with its dat
 
 | Metric | Target | Current | Status |
 |--------|--------|---------|--------|
-| **DSR Response Time** | <30 days | Not measured | ⬜ |
+| **DSR Response Time** | <30 days | Procedure written 2026-12-21; not measured | 🟡 |
 | **DPIA Coverage** | 100% high-risk | 0 recorded | 🔴 |
 | **ROPA Current** | Quarterly review | Draft in §5 | 🟡 |
 | **DPA Coverage** | 100% processors | 0 recorded | ⬜ |

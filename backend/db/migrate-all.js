@@ -163,14 +163,23 @@ function parseArgs(argv) {
   return opts;
 }
 
+/**
+ * The pool handed to an exported migration: every connection has lock_timeout
+ * (MIGRATION_LOCK_TIMEOUT, default 5s), so a migration waiting for a lock fails
+ * instead of making the live app queue behind it (audit NB-307, db/migrationSafety.cjs).
+ */
+function migrationPool(url = process.env.DATABASE_URL) {
+  const { Pool } = require('pg');
+  const shimOptions = require('./poolJsShim.cjs').poolOptions;
+  return require('./migrationSafety.cjs').applyLockTimeout(new Pool(shimOptions(url)));
+}
+
 async function runOne(file) {
   const full = path.join(__dirname, file);
   if (isExportedFunction(full)) {
     const migrateFn = require(full);
     if (typeof migrateFn !== 'function') throw new Error(`${file} module.exports is not a function`);
-    const { Pool } = require('pg');
-    const shimOptions = require('./poolJsShim.cjs').poolOptions;
-    const pool = new Pool(shimOptions(process.env.DATABASE_URL));
+    const pool = migrationPool();
     try { await migrateFn(pool); } finally { await pool.end().catch(() => {}); }
     return 'exported';
   }
@@ -250,7 +259,7 @@ async function main(argv) {
   }
 }
 
-module.exports = { discoverMigrationFiles, isExportedFunction, fileChecksum, planMigrations, parseArgs };
+module.exports = { discoverMigrationFiles, isExportedFunction, fileChecksum, planMigrations, parseArgs, migrationPool };
 
 // ── CLI entry point ────────────────────────────────────────────────────────────
 //   node db/migrate-all.js            run pending migrations and record them

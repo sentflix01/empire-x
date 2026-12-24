@@ -1,26 +1,34 @@
 ﻿'use client';
-import React, { useState, useEffect } from "react";
+import React from "react";
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
+import PageSkeleton from '@/components/ui/PageSkeleton';
+import EmptyState from '@/components/ui/EmptyState';
+import ErrorState from '@/components/ui/ErrorState';
 import client from "@/lib/api/client";
 import { useAuth } from "@/lib/AuthContext";
 
-import { Hash, ArrowLeft, Loader2 } from "lucide-react";
+import { Hash, ArrowLeft } from "lucide-react";
 import PostCard from "@/components/feed/PostCard";
 import ErrorBoundary from '@/components/ErrorBoundary';
+
+type FeedPost = React.ComponentProps<typeof PostCard>["post"];
 
 function HashtagFeed() {
   const { user } = useAuth();
   const { name } = useParams();
-  const [posts, setPosts] = useState<Array<React.ComponentProps<typeof PostCard>["post"]>>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    client.get(`/api/hashtags/${encodeURIComponent(name as string)}/posts`)
-      .then(r => setPosts(r.data))
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, [name]);
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const queryKey = ['hashtag-posts', name, user?.id ?? 'guest'];
+  const { data: posts = [], isPending, isError, refetch } = useQuery<FeedPost[]>({
+    queryKey,
+    queryFn: async () => {
+      const { data } = await client.get(`/api/hashtags/${encodeURIComponent(name as string)}/posts`);
+      return Array.isArray(data) ? data : [];
+    },
+  });
 
   return (
       <div data-page-guide="hashtag-header" className="max-w-2xl mx-auto">
@@ -40,22 +48,17 @@ function HashtagFeed() {
           </div>
         </div>
 
-        {loading ? (
-          <div className="flex justify-center py-16">
-            <Loader2 className="w-8 h-8 animate-spin text-primary" />
-          </div>
+        {isPending ? (
+          <PageSkeleton kind="feed" bare />
+        ) : isError && posts.length === 0 ? (
+          <ErrorState message={t('home.loadFailed')} onRetry={() => { void refetch(); }} />
         ) : posts.length === 0 ? (
-          <div className="text-center py-16">
-            <Hash className="w-12 h-12 text-muted-foreground/20 mx-auto mb-3" />
-            <h3 className="font-display text-lg font-bold">No posts yet</h3>
-            <p className="text-sm text-muted-foreground mt-1">
-              Be the first to use <span className="text-primary font-medium">#{name}</span>
-            </p>
-          </div>
+          <EmptyState icon={Hash} title="No posts yet"
+            message={<>Be the first to use <span className="text-primary font-medium">#{name}</span></>} />
         ) : (
           <div data-page-guide="hashtag-posts" className="space-y-3">
             {posts.map(p => (
-              <PostCard key={p.id} post={p} currentUserId={user?.id} onDeleted={(id) => setPosts(prev => prev.filter(x => x.id !== id))} />
+              <PostCard key={p.id} post={p} currentUserId={user?.id} onDeleted={(id) => queryClient.setQueryData<FeedPost[]>(queryKey, (prev) => prev?.filter(x => x.id !== id))} />
             ))}
           </div>
         )}

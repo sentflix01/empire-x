@@ -1,6 +1,6 @@
 # Previews, production and a staging backend
 
-> **Last updated:** 2026-12-09
+> **Last updated:** 2026-12-22 (ready blueprint, free limits, order of steps; NB-096); 2026-12-09
 > **Owner:** Project owner (Vercel, Render and Supabase dashboards)
 
 ## The two addresses
@@ -34,6 +34,21 @@ Do not add a preview origin to production's `FRONTEND_URL` to get sign-in
 working: the preview would then read and change real users' data, and a
 wildcard on `vercel.app` can be matched by projects other people create.
 
+## Free limits that decide how staging is set up (checked 2026-12-22)
+
+| Limit | What it means here |
+|---|---|
+| Render: 750 free hours a month **per workspace**. When they are used up, **all** free services in it are suspended until the next month | Production is kept awake and uses up to 744 hours. A staging service in the same workspace could take production offline. **Put staging in its own free workspace** (one person may have up to five) and add no keep-awake ping |
+| Supabase: two active free projects **per person**, counted over every organisation they own or administer | Production is one. If the demo database is a second, pause a project first, or let another team member own staging |
+| Supabase pauses a free project after about a week without use | Open it in the dashboard to wake it before a test round |
+
+**Order:** 1. staging database → 2. migrations → 3. branch `staging` → 4. Render workspace and blueprint → 5. Vercel
+(Preview address) → 6. the isolation check at the end. Until step 5, nothing changes for anybody.
+
+`render.staging.yaml` in the repository holds all settings for step 4. Render ignores it until you choose it.
+Checked in Vercel on 2026-12-22 (names only): `NEXT_PUBLIC_API_BASE_URL` still applies to all environments, so previews
+still talk to production.
+
 ## A staging backend for previews
 
 To try a whole change, sign-in and backend included, on test data only:
@@ -52,9 +67,15 @@ To try a whole change, sign-in and backend included, on test data only:
 
 ### 2. Staging backend on Render
 
+**With the blueprint (recommended):** in the **staging** workspace choose New → Blueprint → this repository, branch
+`staging`, and type `render.staging.yaml` in **Blueprint Path**. Render makes new secrets itself and asks for the
+database, email and storage values; it asks only this first time. It deploys each commit on `staging` after its checks pass.
+
+**By hand:**
+
 1. Render → **New** → **Web Service** → this repository, Docker,
    Dockerfile `./backend/Dockerfile`, context `./backend`, health check
-   `/health`. Name it `nodbusiness-backend-staging`.
+   `/livez`. Name it `nodbusiness-backend-staging`.
 2. Branch: the branch you want to test (or a long-lived `staging` branch you
    merge PR branches into). Turn auto-deploy on for this service only;
    production keeps `autoDeployTrigger: 'off'`.

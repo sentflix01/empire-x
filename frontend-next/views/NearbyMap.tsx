@@ -2,6 +2,7 @@
 import DistanceRange from '@/components/ui/DistanceRange';
 import { HEX, Z } from '@/lib/colorTokens';
 import Link from 'next/link';
+import LoadingState from '@/components/ui/LoadingState';
 import { markerLabelHtml } from "@/lib/mapLabel";
 import Image from 'next/image';
 import React, { useState, useEffect, useRef, useCallback } from "react";
@@ -90,7 +91,7 @@ function makeLabeledIcon(label: string, color: PinColor = "blue") {
   // Escaped: names come from the database and this HTML is set with innerHTML (audit F-057).
   const truncated = markerLabelHtml(label);
 
-  const bubbleHtml = `<div style="position:absolute;bottom:49px;left:50%;transform:translateX(-50%);background:#fff;color:${HEX.inverse};font-size:11px;font-weight:700;font-family:system-ui,sans-serif;white-space:nowrap;padding:5px 10px;border-radius:10px;box-shadow:0 3px 10px rgba(0,0,0,0.25);pointer-events:none;line-height:1.4;border:1.5px solid ${accent};z-index:2;">${truncated}<div style="position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:9px solid ${accent};"></div><div style="position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:8px solid #fff;"></div></div>`;
+  const bubbleHtml = `<div style="position:absolute;bottom:49px;left:50%;transform:translateX(-50%);background:#fff;color:${HEX.inverse};font-size:12px;font-weight:700;font-family:system-ui,sans-serif;white-space:nowrap;padding:5px 10px;border-radius:10px;box-shadow:0 3px 10px rgba(0,0,0,0.25);pointer-events:none;line-height:1.4;border:1.5px solid ${accent};z-index:2;">${truncated}<div style="position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:9px solid ${accent};"></div><div style="position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:8px solid #fff;"></div></div>`;
 
   const pinHtml = `<img loading="lazy" src="${pinIconUrl(color)}" alt="" width="25" height="41" style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);z-index:1;" />`;
 
@@ -192,7 +193,7 @@ function MarkerHoverCard({ data, onClose: _onClose }: { data: HoverCardData & { 
         </div>
 
         {loading ? (
-          <div className="px-3 pb-3 flex items-center gap-1.5 text-[10px] text-muted-foreground">
+          <div className="px-3 pb-3 flex items-center gap-1.5 text-xs text-muted-foreground">
             <div className="w-3 h-3 rounded-full animate-spin"
               style={{ border:`2px solid ${accentColor}33`, borderTopColor:accentColor }} />
             Loading feed…
@@ -200,16 +201,16 @@ function MarkerHoverCard({ data, onClose: _onClose }: { data: HoverCardData & { 
         ) : posts.length > 0 ? (
           <div className="border-t border-border/40 px-3 py-2 space-y-1">
             {posts.slice(0, 2).map((p) => (
-              <p key={p.id} className="text-[10px] text-muted-foreground leading-relaxed line-clamp-2">
+              <p key={p.id} className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
                 {p.content?.slice(0, 80)}{(p.content?.length ?? 0) > 80 ? "…" : ""}
               </p>
             ))}
           </div>
         ) : (
-          <div className="px-3 pb-3 text-[10px] text-muted-foreground">No posts yet</div>
+          <div className="px-3 pb-3 text-xs text-muted-foreground">No posts yet</div>
         )}
 
-        <div className="px-3 pb-2 text-[9px] text-center text-muted-foreground">
+        <div className="px-3 pb-2 text-xs text-center text-muted-foreground">
           Double-click to open full profile
         </div>
 
@@ -354,7 +355,7 @@ function NearbyMap() {
         {/* Hint badge */}
         <div className="absolute top-2 left-1/2 -translate-x-1/2 z-raised pointer-events-none">
           <span
-            className="flex items-center gap-1.5 px-3 py-1 bg-card text-card-foreground border border-border text-[11px] font-medium rounded-full shadow-lg whitespace-nowrap"
+            className="flex items-center gap-1.5 px-3 py-1 bg-card text-card-foreground border border-border text-xs font-medium rounded-full shadow-lg whitespace-nowrap"
             style={{ backgroundColor:"hsl(var(--card))", opacity:1 }}
           >
             <span className="text-primary">👆</span> Hover pin to preview · Double-click to open profile
@@ -476,9 +477,7 @@ function NearbyMap() {
 
       {/* List */}
       {loading ? (
-        <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
-        </div>
+        <LoadingState />
       ) : (
         products.length === 0 ? (
           <EmptyState icon={ShoppingBag} message={`No products within ${radiusKm} km`} />
@@ -502,7 +501,7 @@ function NearbyMap() {
                     <div className="p-3">
                       <p className="text-xs font-medium truncate">{p.title}</p>
                       <p className="text-xs text-primary font-bold mt-0.5">{formatAmount(p.price)} {p.currency}</p>
-                      <p className="text-[10px] text-muted-foreground mt-0.5 flex items-center gap-0.5">
+                      <p className="text-xs text-muted-foreground mt-0.5 flex items-center gap-0.5">
                         <MapPin className="w-2.5 h-2.5" />{p.distance_km?.toFixed(1)} km
                       </p>
                     </div>

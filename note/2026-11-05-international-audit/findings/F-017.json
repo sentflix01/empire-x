@@ -30,5 +30,7 @@
   ],
   "impact": "Account takeover via common passwords is easier, and business owners/admins who control payment details have no second factor.",
   "fix": "Reject the top ~10k common passwords (bundled list) and optionally check k-anonymity breach APIs; ship TOTP (and later passkeys) behind two_factor_auth, required for admins; refuse to start in production without OTP_SALT.",
-  "effort": "M"
+  "effort": "M",
+  "resolution": "fixed",
+  "fixed_in": "FIXES.md (F-017)"
 }

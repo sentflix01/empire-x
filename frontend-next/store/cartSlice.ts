@@ -17,6 +17,13 @@ export interface CartSlice {
   count: number;
   isLoading: boolean;
   error: string | null;
+  /**
+   * Whether a cart fetch has finished, and whether the last one failed (audit
+   * NB-324: the Cart page showed "empty" before and after a failed load).
+   * Named for the cart because the auth slice shares this store's isLoading.
+   */
+  cartLoaded: boolean;
+  cartLoadError: boolean;
   fetchCart: () => Promise<void>;
   addItem: (productId: string, quantity?: number) => Promise<void>;
   removeItem: (cartItemId: string) => Promise<void>;
@@ -36,15 +43,17 @@ export const createCartSlice: StateCreator<CartSlice, [], [], CartSlice> = (set,
   count: 0,
   isLoading: false,
   error: null,
+  cartLoaded: false,
+  cartLoadError: false,
 
   fetchCart: async () => {
-    set({ isLoading: true, error: null });
+    set({ isLoading: true, error: null, cartLoadError: false });
     try {
       const { data } = await client.get('/api/cart');
       const items = Array.isArray(data?.items) ? data.items : [];
-      set({ items, ...computeTotals(items), isLoading: false });
+      set({ items, ...computeTotals(items), isLoading: false, cartLoaded: true });
     } catch (err: any) {
-      set({ isLoading: false, error: err?.error || err?.message || 'Failed to load cart' });
+      set({ isLoading: false, cartLoaded: true, cartLoadError: true, error: err?.error || err?.message || 'Failed to load cart' });
     }
   },
 

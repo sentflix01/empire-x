@@ -1,10 +1,14 @@
 'use client';
 /**
  * GuestSignUpPrompt — Bottom sheet shown when a guest tries a write action.
- * Triggered by: like, comment, follow, post creation, bookmark.
+ * Written for: like, comment, follow, post creation, bookmark. No screen uses
+ * it at the moment (checked 2026-12-21).
  */
 import Link from 'next/link';
 import { X } from 'lucide-react';
+import DialogPanel from '@/components/ui/DialogPanel';
+
+const TITLE = 'Join Nodbusiness';
 
 interface GuestSignUpPromptProps {
   action?: string;
@@ -15,9 +19,9 @@ export default function GuestSignUpPrompt({ action = 'do this', onClose }: Guest
   return (
     <>
       {/* Backdrop */}
-      <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm" onClick={onClose} />
+      <div aria-hidden="true" className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm" onClick={onClose} />
       {/* Bottom sheet */}
-      <div className="fixed bottom-0 left-0 right-0 z-50 mx-auto max-w-lg animate-in slide-in-from-bottom-4 duration-300">
+      <DialogPanel label={TITLE} onClose={onClose} className="fixed bottom-0 left-0 right-0 z-50 mx-auto max-w-lg animate-in slide-in-from-bottom-4 duration-300">
         <div className="rounded-t-3xl bg-card border-t border-border shadow-2xl px-6 pt-6 pb-10">
           {/* Close */}
           <button
@@ -31,7 +35,7 @@ export default function GuestSignUpPrompt({ action = 'do this', onClose }: Guest
           {/* Content */}
           <div className="text-center">
             <div className="text-4xl mb-3">🚀</div>
-            <h3 className="text-lg font-bold mb-1">Join Nodbusiness</h3>
+            <h3 className="text-lg font-bold mb-1">{TITLE}</h3>
             <p className="text-sm text-muted-foreground mb-6">
               Create a free account to {action} and connect with thousands of Ethiopian businesses.
             </p>
@@ -54,7 +58,7 @@ export default function GuestSignUpPrompt({ action = 'do this', onClose }: Guest
             </p>
           </div>
         </div>
-      </div>
+      </DialogPanel>
     </>
   );
 }

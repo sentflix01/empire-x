@@ -52,7 +52,8 @@ jobs:
     needs: check-skip
     if: needs.check-skip.outputs.skip != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # 20, not 15: coverage adds about a fifth to the two test runs (NB-094).
+    timeout-minutes: 20
 
     # PostgreSQL comes preinstalled on GitHub's Ubuntu runners. Starting it
     # avoids pulling a container image: ECR Public returned "toomanyrequests:
@@ -97,13 +98,16 @@ jobs:
       # Same routes and migrations against this real Postgres (no mocked pool):
       # catches wrong columns, broken placeholders and migrations that would
       # fail on the next deploy.
+      # With coverage: the run fails if coverage falls below the floor in
+      # jest.db.config.js (audit NB-094).
       - name: Database-backed tests (blocking)
-        run: npm run test:db
+        run: npm run test:db:coverage
 
       # Jest unit/integration suites — the proven green gate (257 tests).
       # The live-server e2e script stays out of the blocking path.
+      # With coverage: fails below the floor in package.json "jest" (NB-094).
       - name: Run tests (blocking)
-        run: npx jest --runInBand --forceExit --testTimeout=10000
+        run: npm run test:coverage
 
   # ── Next.js Frontend ─────────────────────────────────────────────────────────
   frontend:
@@ -178,8 +182,9 @@ jobs:
       - name: Install dependencies
         run: npm ci --legacy-peer-deps
 
+      # With coverage: fails below the floor in vitest.config.mts (NB-094).
       - name: Vitest (blocking)
-        run: npm test
+        run: npm run test:coverage
 
   # ── Security audit ───────────────────────────────────────────────────────────
   # Hard gate at --audit-level=high for both packages and the pinned Vercel CLI.
@@ -213,6 +218,14 @@ jobs:
             echo "::error::docs/backend/API_REFERENCE.md or openapi.json is out of date. Run 'npm run docs:api' in backend/ and commit the result."
             exit 1
           fi
+
+      # The API only grows (docs/architecture/API_VERSIONING.md, audit NB-087):
+      # fails when an endpoint or a described field is removed, retyped or
+      # newly required compared with the base branch. Plain Node, no npm ci.
+      - name: No breaking API change
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: node backend/scripts/api-diff.js --check "origin/$BASE_REF"
 
       # docs/operations/ENVIRONMENT_VARIABLES.md must match the variables the
       # code reads, the workflow secrets and the .env templates (NB-159/NB-168).
@@ -484,6 +497,8 @@ jobs:
       # temporary-ignore list, which is empty (audit F-021, 2026-11-07).
       # A new entry needs the advisory ID, why it cannot be fixed yet, and a
       # review-by date at most 30 days out, in a comment next to it.
+      # `|| true` only keeps the report when npm exits 1 for findings: the
+      # script fails closed (exit 2) on an npm error or an empty report (NB-345).
       - name: Audit backend
         working-directory: backend
         run: |

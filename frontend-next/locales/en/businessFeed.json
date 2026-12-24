@@ -1,0 +1,16 @@
+{
+  "showQr": "Show QR code for {{name}}",
+  "scanQr": "Scan to open this business profile",
+  "closeQr": "Close QR code",
+  "visitProfile": "Visit Business Profile",
+  "messageName": "Message {{name}}",
+  "message": "Message",
+  "loadFailedServer": "Business profiles could not be loaded right now. Please try again in a moment.",
+  "loadFailedConnection": "We could not load business profiles. Check your connection and try again.",
+  "emptyTitle": "No published businesses yet",
+  "emptyBody": "Create a showroom and publish it to share it here.",
+  "buildShowroom": "Build a showroom",
+  "noProfileTitle": "No business profile set up",
+  "noProfileBody": "This user hasn't created a business showroom yet.",
+  "qrDialog": "QR code for {{name}}"
+}

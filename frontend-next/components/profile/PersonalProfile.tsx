@@ -1,6 +1,8 @@
 'use client'
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
+import LoadingState from '@/components/ui/LoadingState';
+import '@/lib/english/profile';
 import React, { useState, useEffect } from "react";
 import { entities, type UserProfile } from "@/lib/api/entities";
 import type { AuthUser } from "@/lib/AuthContext";
@@ -49,19 +51,19 @@ export default function PersonalProfile({ profile, user, isOwner, businesses }: 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <Link href="/business/create" className="bg-card rounded-xl border border-border/50 p-3 text-center hover:shadow-sm transition-shadow">
             <Store className="w-5 h-5 mx-auto text-primary mb-1" />
-            <p className="text-[10px] font-medium">{t('profile.addBusinessTile')}</p>
+            <p className="text-xs font-medium">{t('profile.addBusinessTile')}</p>
           </Link>
           <Link href="/products/create" className="bg-card rounded-xl border border-border/50 p-3 text-center hover:shadow-sm transition-shadow">
             <ShoppingBag className="w-5 h-5 mx-auto text-primary mb-1" />
-            <p className="text-[10px] font-medium">{t('profile.sellProduct')}</p>
+            <p className="text-xs font-medium">{t('profile.sellProduct')}</p>
           </Link>
           <Link href="/showroom/create" className="bg-card rounded-xl border border-border/50 p-3 text-center hover:shadow-sm transition-shadow">
             <BrandLogo className="w-5 h-5 mx-auto text-primary mb-1" />
-            <p className="text-[10px] font-medium">{t('profile.showroom')}</p>
+            <p className="text-xs font-medium">{t('profile.showroom')}</p>
           </Link>
           <Link href="/profile/edit" className="bg-card rounded-xl border border-border/50 p-3 text-center hover:shadow-sm transition-shadow">
             <Users className="w-5 h-5 mx-auto text-primary mb-1" />
-            <p className="text-[10px] font-medium">{t('profile.network')}</p>
+            <p className="text-xs font-medium">{t('profile.network')}</p>
           </Link>
         </div>
       )}
@@ -80,7 +82,7 @@ export default function PersonalProfile({ profile, user, isOwner, businesses }: 
       {tab === "posts" && (
         <div className="space-y-3">
           {loading ? (
-            <div className="flex justify-center py-12"><div className="w-6 h-6 border-2 border-primary/30 border-t-primary rounded-full animate-spin" /></div>
+            <LoadingState />
           ) : posts.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground text-sm">
               {isOwner ? t('profile.noPostsOwner') : t('profile.noPosts')}

@@ -463,12 +463,28 @@ function recordFailure(err) {
 }
 
 /**
+ * Thrown by runScheduledBackup when a run ended without a durable backup
+ * (audit NB-296): the dump was skipped (no DATABASE_URL, Neon quota, R2
+ * auth or network failure) or stayed on local disk (no private bucket). The
+ * outcome is already recorded; throwing makes the job answer 500, so the
+ * scheduled-jobs workflow run goes red instead of green.
+ */
+class BackupNotDurableError extends Error {
+  constructor(result) {
+    super(`backup not durable: ${result.reason || 'unknown'}`);
+    this.name = 'BackupNotDurableError';
+    this.result = result;
+    this.publicReason = result.reason;
+  }
+}
+
+/**
  * The `database-backup` scheduled job (routes/internalJobs.ts). Called once a
  * day; skips when the schedule is disabled or the last successful backup is
- * under `minAgeHours` old, so a second call the same day does nothing.
- *
- * Any run that leaves no copy in the private bucket throws, so the workflow
- * turns red (DECISIONS 2026-12-23): a green job must mean a permanent backup.
+ * under `minAgeHours` old, so a second call the same day does nothing. A
+ * failure is recorded and thrown, so the workflow run shows it. A run that
+ * made no durable backup throws BackupNotDurableError for the same reason;
+ * only 'already_running' (another instance is dumping now) is not an error.
  * The workflow log is public, so the result names neither bucket nor file.
  */
 async function runScheduledBackup({ minAgeHours = 23 } = {}) {
@@ -482,10 +498,14 @@ async function runScheduledBackup({ minAgeHours = 23 } = {}) {
     if (recordFailure(err)) throw Object.assign(err, { publicReason: failureReason(err) });
     result = { ok: false, reason: 'neon_compute_quota' };
   }
+  // Thrown outside the try so recordFailure does not overwrite the recorded
+  // 'skipped' / 'not_durable' outcome with 'failed'.
+  if (!result.ok && result.reason !== 'already_running') {
+    logger.error({ reason: result.reason, destination: result.destination }, 'backup: no durable backup was made');
+    throw new BackupNotDurableError(result);
+  }
   if (result.ok) return { ok: true, durationMs: result.durationMs };
-  if (result.reason === 'already_running') return { skipped: 'already_running' };
-  // The outcome itself is already recorded (not_durable or skipped).
-  throw Object.assign(new Error(`No permanent backup was stored: ${result.reason}`), { publicReason: result.reason });
+  return { skipped: 'already_running' };
 }
 
 function startBackupSchedule() {
@@ -493,20 +513,22 @@ function startBackupSchedule() {
     logger.info('backup: schedule disabled (non-production)');
     return;
   }
-  const tick = async () => {
+  // One instance at a time, shared with POST /internal/jobs (audit NB-081).
+  const { runExclusive } = require('../lib/jobLease');
+  const tick = () => runExclusive('database-backup', 3 * 60 * 60, async () => {
     try {
       if (await backupDue()) await runBackup();
     } catch (err) {
       recordFailure(err);
     }
-  };
+  });
   // Hourly check; the actual dump happens at most once per 24h (backupDue).
   setInterval(tick, 60 * 60 * 1000).unref();
   setTimeout(tick, 5_000).unref();
   logger.info('backup: daily schedule active (retention %s days)', RETENTION_DAYS);
 }
 
-module.exports = { runBackup, runScheduledBackup, startBackupSchedule, stripPgbouncerParam, pgDumpEnv, getBackupConnectionString, failureReason, backupTarget, selectExpired, pruneR2, uploadToR2 };
+module.exports = { runBackup, runScheduledBackup, BackupNotDurableError, startBackupSchedule, stripPgbouncerParam, pgDumpEnv, getBackupConnectionString, failureReason, backupTarget, selectExpired, pruneR2, uploadToR2 };
 
 // CLI entry point
 if (require.main === module) {

@@ -27,6 +27,7 @@
 ## 4. What does it touch?
 
 **Notes:**
+- `POST /` takes only the caller's own upload (`ownUpload`), with the type from the checked upload; reactions take one emoji (`isEmoji`) (audit NB-532).
 - All handlers follow the standard contract (see ../index.md): auth -> validation -> ownership -> consistent errors.
 - Full request/response conventions: docs/backend/API.md; machine catalog: backend/api-catalog.json.
 

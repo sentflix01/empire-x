@@ -4,8 +4,7 @@
  * Used to:
  * - delete only a person's own uploads when their account or their removed
  *   content is deleted (lib/storedFiles.ts, audit NB-576);
- * - accept story media only from the person's own uploads (NB-532, ownUpload;
- *   the story route starts using it with the readiness audit branch).
+ * - accept story media only from the person's own uploads (NB-532, ownUpload).
  *
  * A URL is stored without its query string or fragment: local demo uploads
  * carry a signed ?demo_asset token that changes, the file does not.

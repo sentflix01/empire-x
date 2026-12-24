@@ -13,6 +13,9 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { toast } from "sonner";
 import { fromNow } from "@/lib/date";
 import { useTranslation } from "react-i18next";
+import EmptyState from '@/components/ui/EmptyState';
+import '@/lib/english/marketplace';
+import '@/lib/english/search';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import UserIdentity from '@/components/ui/UserIdentity';
 import { useViewerLocation } from '@/hooks/useViewerLocation';
@@ -34,7 +37,7 @@ function DistanceBadge({ km }: { km?: number | null }) {
   if (km == null) return null;
   const label = km < 1 ? `${Math.round(km * 1000)} m` : `${km} km`;
   return (
-    <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-primary/80 bg-primary/10 border border-primary/20 px-1.5 py-0.5 rounded-full shrink-0">
+    <span className="inline-flex items-center gap-0.5 text-xs font-medium text-primary/80 bg-primary/10 border border-primary/20 px-1.5 py-0.5 rounded-full shrink-0">
       <Navigation className="w-2.5 h-2.5" /> {label}
     </span>
   );
@@ -152,7 +155,9 @@ function Search() {
         <div data-page-guide="search-input" className="relative mb-3">
           <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input value={query} onChange={e => setQuery(e.target.value)}
-            placeholder={t('search.placeholder')} className="pl-9 pr-24 rounded-full h-11" autoFocus />
+            aria-label={t('search.title')} placeholder={t('search.placeholder')} className="pl-9 pr-24 rounded-full h-11"
+              // eslint-disable-next-line jsx-a11y/no-autofocus -- the search page exists for this one field; the page heading is the field label (audit NB-070)
+              autoFocus />
           <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
             <button onClick={handleVoiceSearch}
               className={`p-1.5 rounded-full transition-colors ${listening ? "text-destructive animate-pulse" : "text-muted-foreground hover:text-foreground hover:bg-secondary"}`}
@@ -186,8 +191,8 @@ function Search() {
               )}
             </div>
             <div>
-              <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide block mb-1.5">{t('search.sortBy')}</label>
-              <div className="flex flex-wrap gap-1.5">
+              <p id="search-sort-label" className="text-xs font-semibold text-muted-foreground uppercase tracking-wide block mb-1.5">{t('search.sortBy')}</p>
+              <div role="group" aria-labelledby="search-sort-label" className="flex flex-wrap gap-1.5">
                 {SORT_OPTIONS.map(opt => (
                   <button key={opt.value} onClick={() => { setSort(opt.value); if (opt.value === "distance" && !locRequested.current) requestLocation(); }}
                     className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${sort === opt.value ? "bg-primary text-white border-primary" : "border-border/50 text-muted-foreground hover:bg-secondary"}`}>
@@ -224,11 +229,11 @@ function Search() {
                 </label>
                 <div className="flex items-center gap-2">
                   <div className="flex-1">
-                    <p className="text-[10px] text-muted-foreground mb-1">{t('search.from')}</p>
+                    <p className="text-xs text-muted-foreground mb-1">{t('search.from')}</p>
                     <Input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} className="h-8 text-xs" />
                   </div>
                   <div className="flex-1">
-                    <p className="text-[10px] text-muted-foreground mb-1">{t('search.to')}</p>
+                    <p className="text-xs text-muted-foreground mb-1">{t('search.to')}</p>
                     <Input type="date" value={dateTo} onChange={e => setDateTo(e.target.value)} className="h-8 text-xs" />
                   </div>
                 </div>
@@ -248,7 +253,7 @@ function Search() {
                 <Icon className="w-3.5 h-3.5" />
                 {tabItem.label}
                 {query.length > 1 && count > 0 && (
-                  <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${tab === tabItem.key ? "bg-white/20 text-white" : "bg-secondary text-muted-foreground"}`}>
+                  <span className={`text-xs font-bold px-1.5 py-0.5 rounded-full ${tab === tabItem.key ? "bg-white/20 text-white" : "bg-secondary text-muted-foreground"}`}>
                     {count}
                   </span>
                 )}
@@ -264,14 +269,11 @@ function Search() {
           </div>
         )}
         {query.length > 1 && !loading && totalResults === 0 && (
-          <div className="text-center py-16">
-            <SearchIcon className="w-12 h-12 text-muted-foreground/20 mx-auto mb-3" />
-            <p className="font-semibold">{t('search.noResults', { query })}</p>
-            <p className="text-sm text-muted-foreground mt-1">{t('search.noResultsSubtitle')}</p>
+          <EmptyState icon={SearchIcon} title={t('search.noResults', { query })} message={t('search.noResultsSubtitle')}>
             {hasActiveFilters && (
-              <button onClick={clearFilters} className="mt-3 text-sm text-primary hover:underline">{t('search.clearFilters')}</button>
+              <button onClick={clearFilters} className="text-sm text-primary hover:underline">{t('search.clearFilters')}</button>
             )}
-          </div>
+          </EmptyState>
         )}
 
         {/* ── Results sections ── */}
@@ -318,7 +320,7 @@ function Search() {
                       }
                       {p.status === 'sold_out' && (
                         <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                          <span className="text-[10px] font-bold text-white bg-black/60 px-2 py-0.5 rounded-full">{t('marketplace.outOfStock')}</span>
+                          <span className="text-xs font-bold text-white bg-black/60 px-2 py-0.5 rounded-full">{t('marketplace.outOfStock')}</span>
                         </div>
                       )}
                     </div>
@@ -327,7 +329,7 @@ function Search() {
                       <p className="text-xs text-primary font-bold">{p.price?.toLocaleString()} {p.currency}</p>
                       <div className="flex items-center gap-1.5 flex-wrap">
                         {Number(p.average_rating) > 0 && (
-                          <span className="text-[10px] text-primary flex items-center gap-0.5">
+                          <span className="text-xs text-primary flex items-center gap-0.5">
                             ★ {Number(p.average_rating).toFixed(1)}
                           </span>
                         )}
@@ -389,11 +391,11 @@ function Search() {
             {results.posts.map(p => (
               <div key={p.id} className="p-3 rounded-xl hover:bg-secondary/50 transition-colors border-b border-border/30 last:border-0">
                 <div className="flex items-center gap-2 mb-1.5">
-                  <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-white text-[10px] font-bold shrink-0">
+                  <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-white text-xs font-bold shrink-0">
                     {p.author_avatar ? <Image src={p.author_avatar} alt={p.author_name || ''} width={24} height={24} className="w-full h-full object-cover rounded-full" unoptimized /> : p.author_name?.charAt(0)}
                   </div>
                   <p className="text-xs font-medium">{p.author_name}</p>
-                  <p className="text-[10px] text-muted-foreground ml-auto">{fromNow(p.created_at)}</p>
+                  <p className="text-xs text-muted-foreground ml-auto">{fromNow(p.created_at)}</p>
                 </div>
                 <p className="text-sm line-clamp-2">{p.content}</p>
                 <p className="text-xs text-muted-foreground mt-1">❤️ {p.like_count} · 💬 {p.comment_count}</p>

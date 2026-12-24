@@ -2,7 +2,7 @@
 
 > Standards for building components in `frontend-next/`.
 > Follow these so any developer can read, contribute, and extend without asking questions.
-> Last updated: 2026-12-22
+> Last updated: 2026-12-22; 2026-12-21 (confirmations, images, dialogs, text size: NB-331, NB-328, NB-332, NB-338)
 
 ---
 
@@ -145,13 +145,47 @@ Before marking a component done:
 - [ ] Images have meaningful `alt` text (or `alt=""` for decorative images)
 - [ ] Form inputs have associated `<label>` elements
 - [ ] Error messages are associated with their input via `aria-describedby`
-- [ ] Modals/dialogs trap focus and close on Escape key (shadcn/ui Dialog handles this)
+- [ ] Modals/dialogs trap focus and close on Escape key (shadcn/ui Dialog handles this). Pick, in this order:
+      `confirmAction`/`ConfirmDialog` for a question; `ui/dialog` (or `ui/sheet`) for a new dialog;
+      `ui/DialogPanel` where the panel is drawn by hand (it adds the role, the name, the focus trap, the return of
+      focus and Escape); `useDialogFocus` alone only when the panel must be an animated element. `test/a11y/uiFloors.test.ts`
+      fails when a `fixed inset-0` layer is none of these (audit NB-332)
+- [ ] A screen that loads data shows one of the shared states (audit NB-341): `ui/PageSkeleton` (known layout) or
+      `ui/LoadingState` while loading, `ui/ErrorState` with a retry when it failed, `ui/EmptyState` when there is
+      nothing yet. Never show the empty state for a failed load. The busiest routes have their own `loading.tsx`
+- [ ] No text is smaller than 12px (`text-xs`); shorten the label instead (audit NB-338)
+- [ ] Words people read come from `locales/en.json`, not from the component (`docs/product/LOCALIZATION.md` §3)
 - [ ] Color is not the only indicator of state (also use text or icon)
 - [ ] Interactive elements are reachable by Tab key
+- [ ] A field has a name that stays when the user types (a `<label>` or `aria-label`, not only a placeholder) and an
+      `autoComplete` purpose where one exists (`current-password`, `new-password`, `name`, `tel`, …)
+- [ ] A click-to-close backdrop is `role="presentation"` (or `aria-hidden="true"`) and checks
+      `e.target === e.currentTarget`; the panel inside carries `role="dialog"`, and Escape closes it
+- [ ] A mouse-only shortcut (a clickable row or card) has a real `<button>` next to it for the keyboard
+- [ ] Nothing moves for more than five seconds on its own (WCAG 2.2.2), and reduced motion is respected
+- [ ] `npm run lint` passes: it runs the jsx-a11y recommended rules as errors and fails on any warning; an exception
+      needs an `eslint-disable-next-line` with its reason (DECISIONS 2026-12-20, accessibility lint)
 
 ---
 
 ## Common Patterns
+
+### Confirmations and text prompts (audit NB-331)
+Never `window.confirm`, `window.prompt` or `window.alert` (lint rule `no-alert`). Use `lib/confirmAction.ts`:
+```tsx
+import { confirmAction, promptText } from '@/lib/confirmAction';
+
+if (!(await confirmAction({ title: t('…'), description: t('…'), confirmLabel: t('confirmDialog.remove'), destructive: true }))) return;
+const reason = await promptText({ title: t('…'), label: t('…'), required: true, maxLength: 1000 });
+if (reason === null) return; // cancelled
+```
+`ConfirmHost` (mounted in `app/providers.tsx`) draws them. The text goes through `t()` (or `tx()` outside a component).
+A component that already holds open/close state can keep using `ConfirmDialog`.
+
+### Images (audit NB-328)
+Use `SafeImage` with `sizes` for photos from storage, and `priority` on the page's largest image (the LCP). It sends
+storage images through the optimizer and falls back to the original when the optimizer refuses one (the free Vercel
+plan allows 5,000 transformations a month). Do not add `unoptimized` by hand.
 
 ### Loading state
 ```tsx

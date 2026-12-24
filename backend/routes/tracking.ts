@@ -12,6 +12,7 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import rateLimit from 'express-rate-limit';
+import { buildRateLimitStore } from '../lib/rateLimitStore';
 import pool from '../db/pool';
 import * as apiError from '../lib/apiError';
 import { isEnabled } from '../lib/featureFlags';
@@ -23,6 +24,8 @@ import { REF_RE, TRACKING_LABELS, normaliseRef, type TrackingStatus } from '../l
 const router = Router();
 const isDev = process.env.NODE_ENV === 'development';
 const trackLimiter = rateLimit({
+  // Shared through Redis when configured, so each instance does not get its own allowance (NB-085).
+  store: buildRateLimitStore('rl:tracking:track:', 'sensitive'),
   windowMs: 15 * 60 * 1000, max: 60, skip: () => isDev, standardHeaders: true, legacyHeaders: false,
   message: { error: 'Too many lookups. Please try again later.' },
 });

@@ -13,7 +13,7 @@ jest.mock('../middleware/auth', () => ({
   },
 }));
 jest.mock('../socket', () => ({ emitNotification: jest.fn() }));
-jest.mock('../routes/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
+jest.mock('../lib/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
 
 const mockPool = pool as unknown as {
   query: jest.Mock;

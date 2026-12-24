@@ -15,9 +15,13 @@ import { canPublishBusinessSite, getBusinessSubscriptionAccess, getRequiredBusin
 import { announceShowroomPublished, type PublishedShowroom } from '../lib/showroomAnnouncement';
 import { businessViewGate, notPrivateBusinessSql, rejectViewGate } from '../lib/siteVisibility';
 import rateLimit from 'express-rate-limit';
+import { buildRateLimitStore } from '../lib/rateLimitStore';
 import { addSignup, hasNewsletterSection, listSignups, normaliseSignupEmail } from '../lib/newsletterSignups';
 import { uuidParams } from '../lib/uuidParams';
 import { checkShowroomInput, checkSpotlight, slugBase } from '../lib/showroomInput';
+import * as apiError from '../lib/apiError';
+import { isAdminWithMfa } from '../lib/adminMfa';
+import { recordAdminOverride } from '../lib/adminOverride';
 import { isEnabled } from '../lib/featureFlags';
 import { planLocked } from '../lib/planLock';
 import { itemAllowance, unassignedProductsOf } from '../lib/freeSite';
@@ -56,7 +60,7 @@ router.get('/', optionalAuth, cacheUnlessOwnList, async (req: Request, res: Resp
       res.status(423).json({ error: 'business_profile_blocked', message: 'This business profile is blocked until its subscription is renewed.' });
       return;
     }
-    if (status && status !== 'published' && owner_id !== req.user?.id && req.user?.role !== 'admin') {
+    if (status && status !== 'published' && !ownList && !isAdminWithMfa(req.user)) {
       res.status(404).json({ error: 'Showroom not found' });
       return;
     }
@@ -66,7 +70,7 @@ router.get('/', optionalAuth, cacheUnlessOwnList, async (req: Request, res: Resp
     if (category) filter.category = category;
     const sites = await listRecords<Record<string, unknown>>('showrooms', {
       filter, sort, limit, realOnly: req.realOnly,
-      paidBusinessGrace: status === 'published' && owner_id !== req.user?.id,
+      paidBusinessGrace: status === 'published' && !ownList,
       publicOnly: !req.user,
     });
     res.json(ownList ? sites : await withoutSectionsAbovePlan(sites));
@@ -127,9 +131,10 @@ router.post('/:id/recheck/:sectionKey', requireAuth, async (req: Request, res: R
   try {
     const showroom = await getRecord<Record<string, unknown>>('showrooms', req.params.id);
     if (!showroom) { res.status(404).json({ error: 'Showroom not found' }); return; }
-    if (showroom.owner_id !== req.user!.id && req.user!.role !== 'admin') {
+    if (showroom.owner_id !== req.user!.id && !isAdminWithMfa(req.user)) {
       res.status(403).json({ error: 'Forbidden' }); return;
     }
+    recordAdminOverride(req, showroom.owner_id);
     const { getRedis } = await import('../lib/redis');
     const { fetchSection, buildCacheKey } = await import('../services/proxyGateway');
     const redis = getRedis();
@@ -152,9 +157,10 @@ router.get('/:id/doctor', requireAuth, async (req: Request, res: Response) => {
   try {
     const showroom = await getRecord<Record<string, unknown>>('showrooms', req.params.id);
     if (!showroom) { res.status(404).json({ error: 'Showroom not found' }); return; }
-    if (showroom.owner_id !== req.user!.id && req.user!.role !== 'admin') {
+    if (showroom.owner_id !== req.user!.id && !isAdminWithMfa(req.user)) {
       res.status(403).json({ error: 'Forbidden' }); return;
     }
+    recordAdminOverride(req, showroom.owner_id);
     const result = await runDoctor(pool, req.params.id);
     if (!result) { res.status(404).json({ error: 'Showroom not found' }); return; }
     // Score history — every run is recorded so owners see trends over time.
@@ -229,6 +235,8 @@ router.get('/sitemap-data', async (req: Request, res: Response) => {
 
 // ── Newsletter section: visitors sign up, the owner reads the list ─────────────
 const newsletterLimiter = rateLimit({
+  // Shared through Redis when configured, so each instance does not get its own allowance (NB-085).
+  store: buildRateLimitStore('rl:showrooms:newsletter:', 'sensitive'),
   windowMs: 15 * 60 * 1000, max: 10, skip: () => process.env.NODE_ENV === 'test', standardHeaders: true, legacyHeaders: false,
   message: { error: 'Too many sign-ups. Please try again later.' },
 });
@@ -240,7 +248,7 @@ router.post('/:id/newsletter', newsletterLimiter, optionalAuth, async (req: Requ
     const showroom = await getRecord<Record<string, unknown>>('showrooms', req.params.id, { realOnly: req.realOnly });
     const live = showroom && showroom.status === 'published'
       && !(showroom.expires_at && new Date(String(showroom.expires_at)).getTime() <= Date.now());
-    if (!showroom || !live || !hasNewsletterSection((await withoutSectionsAbovePlan([showroom]))[0].sections)) { res.status(404).json({ error: 'Showroom not found' }); return; }
+    if (!showroom || !live || !hasNewsletterSection((await withoutSectionsAbovePlan([showroom]))[0].sections)) { apiError.notFound(res, 'Showroom not found'); return; }
     const access = showroom.business_id ? await getBusinessSubscriptionAccess(String(showroom.business_id)) : null;
     if (showroom.owner_id !== req.user?.id && rejectViewGate(res, businessViewGate(access, req), 'Showroom not found')) return;
     await addSignup(String(showroom.id), email);
@@ -268,16 +276,17 @@ router.patch('/:id/spotlight', requireAuth, async (req: Request, res: Response) 
   try {
     const showroom = await getRecord<Record<string, unknown>>('showrooms', req.params.id, { realOnly: req.realOnly });
     if (!showroom) { res.status(404).json({ error: 'Showroom not found' }); return; }
-    if (showroom.owner_id !== req.user!.id && req.user!.role !== 'admin') {
+    if (showroom.owner_id !== req.user!.id && !isAdminWithMfa(req.user)) {
       res.status(403).json({ error: 'Forbidden' }); return;
     }
+    recordAdminOverride(req, showroom.owner_id);
     const { spotlight_mode, spotlight_section_ids, spotlight_carousel_count } = req.body as Record<string, unknown>;
     // Shared with create/update (lib/showroomInput.ts checkSpotlight).
     const spot = checkSpotlight(spotlight_mode, spotlight_section_ids);
     if (!spot.ok) { res.status(422).json({ error: spot.error }); return; }
     const sectionIds = spot.ids;
     // Automatic and off are on every level; choosing the sections needs Premium.
-    if ((spotlight_mode === 'single' || spotlight_mode === 'carousel') && showroom.business_id && req.user!.role !== 'admin' && !req.user!.is_demo
+    if ((spotlight_mode === 'single' || spotlight_mode === 'carousel') && showroom.business_id && !isAdminWithMfa(req.user) && !req.user!.is_demo
       && await refuseWithoutFeature(res, String(showroom.business_id), 'spotlight_choice')) return;
     const count = spotlight_carousel_count !== undefined
       ? parseInt(String(spotlight_carousel_count), 10) : 1;
@@ -321,7 +330,7 @@ async function openHistory(req: Request, res: Response): Promise<boolean> {
   res.set('Cache-Control', 'private, no-store');
   const { rows: [site] } = await pool.query<{ owner_id: string; removed_at: Date | null }>('SELECT owner_id, removed_at FROM showrooms WHERE id=$1', [req.params.id]);
   if (!site || site.owner_id !== req.user!.id || !await isEnabled('website_history', req.user!.id)) {
-    res.status(404).json({ error: 'Showroom not found' });
+    apiError.notFound(res, 'Showroom not found');
     return false;
   }
   if (site.removed_at) { res.status(423).json(SITE_TAKEN_DOWN); return false; }
@@ -333,7 +342,7 @@ router.get('/:id/versions', requireAuth, async (req: Request, res: Response) => 
     if (await openHistory(req, res)) res.json({ versions: await listVersions(req.params.id) });
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'Failed to list website versions');
-    res.status(500).json({ error: 'Failed to fetch website history' });
+    apiError.serverError(res, 'Failed to fetch website history');
   }
 });
 
@@ -341,11 +350,11 @@ router.get('/:id/versions/:versionId', requireAuth, async (req: Request, res: Re
   try {
     if (!await openHistory(req, res)) return;
     const version = await getVersion(req.params.id, req.params.versionId);
-    if (!version) { res.status(404).json({ error: 'version_not_found', message: 'This version is no longer kept.' }); return; }
+    if (!version) { apiError.notFound(res, 'This version is no longer kept.'); return; }
     res.json(version);
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'Failed to fetch website version');
-    res.status(500).json({ error: 'Failed to fetch website history' });
+    apiError.serverError(res, 'Failed to fetch website history');
   }
 });
 
@@ -353,11 +362,11 @@ router.get('/:id/versions/:versionId', requireAuth, async (req: Request, res: Re
 router.delete('/:id/versions/:versionId', requireAuth, async (req: Request, res: Response) => {
   try {
     if (!await openHistory(req, res)) return;
-    if (!await deleteVersion(req.params.id, req.params.versionId)) { res.status(404).json({ error: 'version_not_found', message: 'This version is no longer kept.' }); return; }
+    if (!await deleteVersion(req.params.id, req.params.versionId)) { apiError.notFound(res, 'This version is no longer kept.'); return; }
     res.json({ success: true });
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'Failed to delete website version');
-    res.status(500).json({ error: 'Failed to delete this version' });
+    apiError.serverError(res, 'Failed to delete this version');
   }
 });
 
@@ -385,8 +394,10 @@ router.post('/', requireAuth, planLocked(publishing, async (req: Request, res: R
       else if (rows.length > 1 && requestedStatus === 'published') businessSelectionRequired = true;
     }
     if (businessId) {
-      const owned = await pool.query('SELECT id FROM businesses WHERE id=$1 AND owner_id=$2', [businessId, req.user!.id]);
-      if (!owned.rowCount && req.user!.role !== 'admin') { res.status(403).json({ error: 'You can only link a website to your own Business profile.' }); return; }
+      const owned = await pool.query<{ owner_id: string }>('SELECT owner_id FROM businesses WHERE id=$1', [businessId]);
+      const mine = owned.rows[0]?.owner_id === req.user!.id;
+      if (!mine && !isAdminWithMfa(req.user)) { res.status(403).json({ error: 'You can only link a website to your own Business profile.' }); return; }
+      if (!mine) recordAdminOverride(req, owned.rows[0]?.owner_id ?? null);
     }
     const businessProfileRequired = requestedStatus === 'published' && !req.user!.is_demo && !businessId && !businessSelectionRequired;
     const requestedSections = input.sections;
@@ -459,7 +470,8 @@ router.put('/:id', requireAuth, planLocked(publishing, async (req: Request, res:
     const { rows: currentRows } = await pool.query<{ owner_id: string; status: string; expires_at: Date | null; business_id: string | null; sections: unknown; cover_image: string | null; logo_url: string | null; removed_at: Date | null }>('SELECT owner_id, status, expires_at, business_id, sections, cover_image, logo_url, removed_at FROM showrooms WHERE id=$1', [req.params.id]);
     const existing = currentRows[0];
     if (!existing) { res.status(404).json({ error: 'Showroom not found' }); return; }
-    if (existing.owner_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
+    if (existing.owner_id !== req.user!.id && !isAdminWithMfa(req.user)) { res.status(403).json({ error: 'Forbidden' }); return; }
+    recordAdminOverride(req, existing.owner_id);
     if (existing.removed_at) { res.status(423).json(SITE_TAKEN_DOWN); return; }
     if (existing.status === 'draft' && existing.expires_at && new Date(existing.expires_at).getTime() <= Date.now()) {
       res.status(410).json({ error: 'draft_expired', message: 'This website draft expired after three days. Start a new draft to continue.' });
@@ -489,7 +501,7 @@ router.put('/:id', requireAuth, planLocked(publishing, async (req: Request, res:
     }
     if (businessId) {
       const owned = await pool.query('SELECT id FROM businesses WHERE id=$1 AND owner_id=$2', [businessId, req.user!.id]);
-      if (!owned.rowCount && req.user!.role !== 'admin') { res.status(403).json({ error: 'You can only link a website to your own Business profile.' }); return; }
+      if (!owned.rowCount && !isAdminWithMfa(req.user)) { res.status(403).json({ error: 'You can only link a website to your own Business profile.' }); return; }
     }
     updates.business_id = businessId ?? null;
     // Older products belong to a business only through their website, so they move with it.
@@ -573,7 +585,8 @@ router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
     const existing = await getRecord<{ owner_id: string; removed_at?: string | null }>('showrooms', req.params.id);
     if (!existing) { res.status(404).json({ error: 'Showroom not found' }); return; }
-    if (existing.owner_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
+    if (existing.owner_id !== req.user!.id && !isAdminWithMfa(req.user)) { res.status(403).json({ error: 'Forbidden' }); return; }
+    recordAdminOverride(req, existing.owner_id);
     // A taken-down site is evidence until the decision or an appeal is settled.
     if (existing.removed_at) { res.status(423).json(SITE_TAKEN_DOWN); return; }
     await deleteRecord('showrooms', req.params.id);

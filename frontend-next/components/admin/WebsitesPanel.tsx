@@ -10,6 +10,7 @@
  */
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import LoadingState from '@/components/ui/LoadingState';
 import { formatDistanceToNow } from 'date-fns';
 import { toast } from 'sonner';
 import { ExternalLink, Globe, Loader2, RefreshCw, Search } from 'lucide-react';
@@ -18,6 +19,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { fetchAdminSites, restoreSite, takeDownSite, type AdminSite, type AdminSiteFilter } from '@/lib/api/moderation';
+import { confirmAction } from '@/lib/confirmAction';
+import { tx } from '@/lib/tx';
 
 const FILTERS: Array<{ value: AdminSiteFilter; label: string }> = [
   { value: 'all', label: 'All' }, { value: 'published', label: 'Live' }, { value: 'taken_down', label: 'Taken down' },
@@ -34,7 +37,7 @@ function SiteRow({ site, onChanged }: { site: AdminSite; onChanged: () => void }
   const submit = async () => {
     const text = reason.trim();
     if (!text) { toast.error('Write the reason first; the owner is told why.'); return; }
-    if (!down && !window.confirm(`Take "${site.title}" down? Visitors see "This website is unavailable" until it is restored.`)) return;
+    if (!down && !(await confirmAction({ title: tx('confirmDialog.takeNamedSiteDown.title', 'Take “{{name}}” down?', { name: site.title }), description: tx('confirmDialog.takeSiteDown.body', 'Visitors see “This website is unavailable” until it is restored.'), confirmLabel: tx('confirmDialog.takeSiteDown.action', 'Take down'), destructive: true }))) return;
     setBusy(true);
     try {
       if (down) {
@@ -58,21 +61,21 @@ function SiteRow({ site, onChanged }: { site: AdminSite; onChanged: () => void }
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium truncate">{site.title}</p>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {site.owner_name || site.owner_email || 'Unknown owner'} · {site.category}
             {' · '}{formatDistanceToNow(new Date(site.created_at), { addSuffix: true })} · {site.view_count.toLocaleString()} views
           </p>
           <div className="mt-1 flex flex-wrap items-center gap-2">
             {down
-              ? <span className="text-[11px] px-2 py-0.5 rounded-full bg-destructive/10 text-destructive">taken down</span>
-              : <span className="text-[11px] px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">{STATUS_TEXT[site.status] ?? site.status}</span>}
+              ? <span className="text-xs px-2 py-0.5 rounded-full bg-destructive/10 text-destructive">taken down</span>
+              : <span className="text-xs px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">{STATUS_TEXT[site.status] ?? site.status}</span>}
             {site.open_reports > 0 && (
-              <span className="text-[11px] px-2 py-0.5 rounded-full bg-destructive/10 text-destructive">
+              <span className="text-xs px-2 py-0.5 rounded-full bg-destructive/10 text-destructive">
                 {site.open_reports} open report{site.open_reports === 1 ? '' : 's'}
               </span>
             )}
             {site.slug && (
-              <Link href={`/showroom/${encodeURIComponent(site.slug)}`} target="_blank" className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline">
+              <Link href={`/showroom/${encodeURIComponent(site.slug)}`} target="_blank" className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
                 /showroom/{site.slug} <ExternalLink className="w-3 h-3" aria-hidden />
               </Link>
             )}
@@ -90,7 +93,9 @@ function SiteRow({ site, onChanged }: { site: AdminSite; onChanged: () => void }
           <label htmlFor={reasonId} className="text-xs font-medium">
             {down ? 'Why are you restoring it? The owner is told.' : 'Why are you taking it down? The owner is told and can appeal.'}
           </label>
-          <Textarea id={reasonId} value={reason} onChange={(e) => setReason(e.target.value)} rows={2} maxLength={1000} className="mt-1 text-sm" autoFocus />
+          <Textarea id={reasonId} value={reason} onChange={(e) => setReason(e.target.value)} rows={2} maxLength={1000} className="mt-1 text-sm"
+            // eslint-disable-next-line jsx-a11y/no-autofocus -- focus moves into the field the user just opened (audit NB-070)
+            autoFocus />
           <div className="flex gap-2 mt-2">
             <Button size="sm" variant={down ? 'default' : 'destructive'} className="h-8 text-xs rounded-full" disabled={busy} onClick={submit}>
               {busy && <Loader2 className="w-3 h-3 mr-1 animate-spin" />}{down ? 'Restore website' : 'Take down website'}
@@ -145,7 +150,7 @@ export default function WebsitesPanel() {
         </Button>
       </div>
       <div className="bg-card rounded-2xl border border-border/50 overflow-hidden">
-        {loading && sites.length === 0 && <div className="flex justify-center py-10"><Loader2 className="w-5 h-5 animate-spin text-muted-foreground" aria-label="Loading" /></div>}
+        {loading && sites.length === 0 && <LoadingState className="py-10" />}
         {!loading && sites.length === 0 && (
           <div className="text-center py-10">
             <Globe className="w-8 h-8 text-muted-foreground/40 mx-auto mb-2" aria-hidden />

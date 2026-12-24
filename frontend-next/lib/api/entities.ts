@@ -425,6 +425,16 @@ export const entities = {
       const res = await client.get<Comment[]>(`/api/posts/${filterObj.post_id}/comments`, { params: { sort, limit } });
       return res.data;
     },
+    /**
+     * One page of root comments (oldest first) with their replies (NB-510).
+     * Pass the returned next_cursor to get the next page; null means no more.
+     */
+    async page(postId: string, cursor?: string | null, limit = 20) {
+      const res = await client.get<{ comments: Comment[]; next_cursor: string | null }>(`/api/posts/${postId}/comments`, {
+        params: { format: 'page', limit, ...(cursor ? { cursor } : {}) },
+      });
+      return { comments: res.data?.comments ?? [], next_cursor: res.data?.next_cursor ?? null };
+    },
     async create(data: { post_id: string; [key: string]: unknown }) {
       const { post_id, ...rest } = data;
       const res = await client.post<Comment>(`/api/posts/${post_id}/comments`, rest);

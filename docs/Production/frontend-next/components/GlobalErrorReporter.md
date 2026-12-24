@@ -14,6 +14,8 @@ Newly introduced as part of recent development; see source and git history for t
 
 ## 3. What does it do?
 
+Since audit NB-340 (Dec 2026): it reports uncaught errors and unhandled promise rejections only. It no longer wraps `console.error`, which also carried request bodies, form values and third-party noise. The message, stack and context are scrubbed with `scrubText` and the page path with `redactUrl` before sending. A page sends at most 10 reports (`MAX_REPORTS_PER_PAGE`), and a failed report is logged with `console.warn` so it cannot loop.
+
 Extracted facts (auto):
 - Lines: ~108
 - API references:

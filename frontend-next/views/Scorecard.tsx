@@ -7,9 +7,11 @@
  * paired with code-audit claims (each with its verification date).
  * Data: GET /api/devops/scorecard · auto-refresh 60s.
  */
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { RefreshCw, ShieldCheck, ChevronDown, ChevronUp, Lock, ExternalLink } from 'lucide-react';
 import client from '@/lib/api/client';
+import { useAuth } from '@/lib/AuthContext';
 
 interface Check { label: string; status: 'pass' | 'warn' | 'fail'; detail: string }
 interface Dimension { key: string; label: string; grade: string; score: number; checks: Check[] }
@@ -28,28 +30,18 @@ const checkIcon = (s: string) => s === 'pass' ? '✓' : s === 'warn' ? '⚠' : '
 const checkColor = (s: string) => s === 'pass' ? 'text-success' : s === 'warn' ? 'text-warning' : 'text-destructive';
 
 export default function Scorecard() {
-  const [data, setData] = useState<ScorecardData | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
   const [expanded, setExpanded] = useState<string | null>(null);
-  const [lastRefresh, setLastRefresh] = useState<Date>(new Date());
-
-  const refresh = useCallback(async () => {
-    setLoading(true);
-    try {
-      const { data } = await client.get('/api/devops/scorecard');
-      setData(data); setError(null); setLastRefresh(new Date());
-    } catch (err: unknown) {
-      const status = (err as { status?: number }).status;
-      setError(status === 403 ? 'Admin access required.' : 'Could not load the scorecard — is the backend running?');
-    } finally { setLoading(false); }
-  }, []);
-
-  useEffect(() => {
-    refresh();
-    const t = setInterval(refresh, 60_000);
-    return () => clearInterval(t);
-  }, [refresh]);
+  const { data, error: loadError, isFetching: loading, dataUpdatedAt, refetch } = useQuery<ScorecardData>({
+    queryKey: ['devops-scorecard', user?.id ?? 'guest'],
+    queryFn: async () => (await client.get('/api/devops/scorecard')).data,
+    refetchInterval: 60_000,
+    staleTime: 0,
+    retry: false,
+  });
+  const error = !loadError ? null
+    : (loadError as { status?: number }).status === 403 ? 'Admin access required.'
+      : 'Could not load the scorecard — is the backend running?';
 
   if (error) {
     return (
@@ -70,10 +62,10 @@ export default function Scorecard() {
           </h1>
           <p className="text-xs text-muted-foreground mt-1">
             Eleven dimensions graded from live signals + code audits · auto-refreshes every 60s
-            · last checked {lastRefresh.toLocaleTimeString()}
+            · last checked {dataUpdatedAt ? new Date(dataUpdatedAt).toLocaleTimeString() : '…'}
           </p>
         </div>
-        <button onClick={refresh} disabled={loading}
+        <button onClick={() => { void refetch(); }} disabled={loading}
           className="p-2 rounded-xl hover:bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors" title="Refresh now">
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
         </button>
@@ -89,11 +81,11 @@ export default function Scorecard() {
           <div className="rounded-2xl border border-border/50 bg-card p-5 flex items-center gap-6 flex-wrap">
             <div className={`w-24 h-24 rounded-2xl border-2 flex flex-col items-center justify-center ${gradeColor(data.overall.grade)}`}>
               <span className="text-4xl font-bold font-mono">{data.overall.grade}</span>
-              <span className="text-[10px] font-mono">{data.overall.score}/100</span>
+              <span className="text-xs font-mono">{data.overall.score}/100</span>
             </div>
             <div className="flex-1 min-w-[220px]">
               <p className="text-sm font-semibold mb-2">Live signals</p>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px] font-mono">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-mono">
                 {[
                   ['API endpoints', data.liveSignals.endpoints],
                   ['Migrations', data.liveSignals.migrationsApplied ?? '—'],
@@ -103,13 +95,13 @@ export default function Scorecard() {
                   ['Redis', data.liveSignals.redisUp ? 'up' : 'down'],
                 ].map(([label, v]) => (
                   <div key={String(label)} className="rounded-lg bg-secondary/40 px-2.5 py-1.5 border border-border/30">
-                    <p className="text-[9px] uppercase text-muted-foreground">{label}</p>
+                    <p className="text-xs uppercase text-muted-foreground">{label}</p>
                     <p className="text-xs font-bold">{String(v)}</p>
                   </div>
                 ))}
               </div>
             </div>
-            <a href="/admin/devops" className="text-[11px] font-semibold text-brand-secondary hover:underline inline-flex items-center gap-1">
+            <a href="/admin/devops" className="text-xs font-semibold text-brand-secondary hover:underline inline-flex items-center gap-1">
               Open Dev Ops console <ExternalLink className="w-3 h-3" />
             </a>
           </div>
@@ -140,7 +132,7 @@ export default function Scorecard() {
                   {isOpen && (
                     <div className="border-t border-border/30 px-4 py-3 space-y-1.5 bg-secondary/10">
                       {d.checks.map((c) => (
-                        <div key={c.label} className="flex items-start gap-2 text-[11px]">
+                        <div key={c.label} className="flex items-start gap-2 text-xs">
                           <span className={`font-mono font-bold shrink-0 ${checkColor(c.status)}`}>{checkIcon(c.status)}</span>
                           <span className="font-medium shrink-0">{c.label}</span>
                           <span className="text-muted-foreground truncate">— {c.detail}</span>

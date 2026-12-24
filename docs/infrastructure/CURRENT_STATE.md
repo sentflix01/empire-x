@@ -1,6 +1,6 @@
 # Nodbusiness — Current Infrastructure State
 
-> **Last updated:** 2026-12-23 (backup rows); 2026-12-09 (re-checked against `render.yaml`, `backend/Dockerfile`, `backend/lib/featureFlags.ts`, `backend/lib/subscriptionPlans.ts` and the live `/health` of 2026-12-04)
+> **Last updated:** 2026-12-23 (backup rows); 2026-12-21 (background workers, Redis quota, migration and test counts; audit NB-172); 2026-12-09 (re-checked against `render.yaml`, `backend/Dockerfile`, `backend/lib/featureFlags.ts`, `backend/lib/subscriptionPlans.ts` and the live `/health` of 2026-12-04)
 > Values that live only in provider dashboards (live email provider, flag overrides) can change without a commit: trust `/health` and the dashboards over this page.
 > **Status:** Live in production (development/demo phase)
 > **Monthly cost:** $0
@@ -56,7 +56,7 @@
 **What's running:**
 - Express HTTP server on port 10000
 - Socket.IO WebSocket server (real-time chat, presence, notifications)
-- BullMQ background workers (email, notifications, webhooks, usage recalc)
+- ~~BullMQ background workers (email, notifications, webhooks, usage recalc)~~ **Off by default.** They start only in production with `REDIS_URL`, `ENABLE_QUEUE_PRODUCERS=true` and `ENABLE_QUEUE_WORKERS=true` (ADR-008), none of which `render.yaml` sets. The work runs in the web process instead; order emails are retried from the `email_outbox` table
 - Scheduled jobs: in-process schedules (direct-order expiry, subscription lifecycle, showroom digests, story cleanup) plus `.github/workflows/scheduled-jobs.yml`, which calls `POST /api/internal/jobs/:name` every 15 minutes, and daily for the database backup and showroom digests (needs `JOBS_SECRET`)
 - Self-ping (built into `index.ts`); external keep-alive below
 
@@ -86,7 +86,7 @@
 | Project URL | https://your-project-ref.supabase.co |
 | Region | AWS eu-west-1 (Ireland) |
 | PostgreSQL version | 15 |
-| Migrations | `migrate.js` through `migrate92.js`, run in numeric order by `db/migrate-all.js` (ledger table `migration_ledger`) |
+| Migrations | `backend/db/migrate*.js`, run in numeric order by `db/migrate-all.js` (ledger table `migration_ledger`) |
 | Storage bucket | `uploads` (public) |
 | Connection (app) | Pooler port 6543 (transaction mode) |
 | Connection (migrations) | Session pooler, port 5432 (`migrate-all.js` uses a session advisory lock); the owner must confirm the GitHub `DATABASE_URL` secret uses it ([ENVIRONMENT_VARIABLES.md § Database](../operations/ENVIRONMENT_VARIABLES.md#database)) |
@@ -105,7 +105,7 @@
 | Port | 6379 |
 | Region | AWS eu-central-1 (Frankfurt) |
 | TLS | Enabled (`rediss://`) |
-| Free tier limit | 500K commands/day |
+| Free tier limit | 500K commands per **month**, 250 MB ([upstash.com/pricing/redis](https://upstash.com/pricing/redis), checked 2026-12-21; ~~500K a day~~) |
 | Used for (when `REDIS_URL` is set) | JWT revocation (Postgres fallback), user cache, shared counts for sensitive rate limiters (`RATE_LIMIT_STORE`, default `auth`), BullMQ queues, Socket.IO adapter. `render.yaml` leaves `REDIS_URL` commented out; check the Render dashboard |
 
 ---
@@ -165,7 +165,7 @@ app's 6543 pooler (audit NB-016).
 ## CI/CD Pipeline
 
 Every push to `main`:
-1. **Nodbusiness CI** (`ci.yml`) — backend typecheck, migrations, `test:db`, Jest (68 test files); frontend lint, typecheck (incl. strict), build, `check:css`, Vitest (140 test files); Playwright e2e; docs freshness
+1. **Nodbusiness CI** (`ci.yml`) — backend typecheck, migrations, `test:db`, Jest; frontend lint, typecheck (incl. strict), build, `check:css`, Vitest; Playwright e2e; docs freshness
 2. On CI pass → **Nodbusiness Deploy** fires automatically:
    - Runs DB migrations against Supabase
    - Triggers Render deploy via deploy hook

@@ -6,7 +6,7 @@
  */
 import client from './client';
 
-export type ReportTargetType = 'user' | 'post' | 'product' | 'comment' | 'message' | 'business_review' | 'showroom';
+export type ReportTargetType = 'user' | 'post' | 'product' | 'comment' | 'message' | 'business_review' | 'showroom' | 'story';
 export type ReportStatus = 'pending' | 'reviewed' | 'resolved' | 'dismissed';
 export type ModerationAction = 'remove_content' | 'warn' | 'ban' | 'dismiss';
 
@@ -29,6 +29,8 @@ export interface ModerationReport {
   target_removed: boolean;
   target_missing: boolean;
   target_link: string | null;
+  /** Photo or video of the reported thing; a story has no page of its own, so admins open this. */
+  target_media?: string | null;
   /** Hidden by a child-safety report until an admin confirms the removal or restores it. */
   target_pending_review?: boolean;
   /** Under an evidence hold (child safety: 1 year); the purge and account deletion keep it. */
@@ -37,7 +39,7 @@ export interface ModerationReport {
 }
 
 /** Targets the backend can hide; accounts take warn or ban. */
-export const REMOVABLE_TARGETS: ReadonlyArray<ReportTargetType> = ['post', 'product', 'comment', 'message', 'business_review', 'showroom'];
+export const REMOVABLE_TARGETS: ReadonlyArray<ReportTargetType> = ['post', 'product', 'comment', 'message', 'business_review', 'showroom', 'story'];
 
 /** Reasons the backend treats as child safety (top of the queue, hidden at once, admins alerted). */
 export const CHILD_SAFETY_REASONS: ReadonlyArray<string> = ['child_safety', 'underage'];

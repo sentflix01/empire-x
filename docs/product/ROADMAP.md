@@ -1,146 +1,88 @@
 # Nodbusiness — Product Roadmap
 
-> Launch roadmap for the local merchant showroom and order workflow. Profile-owner partnership rules are in [PROFILE_OWNER_PARTNERSHIPS.md](PROFILE_OWNER_PARTNERSHIPS.md); deferred feature plans are in [POST_LAUNCH_FEATURES.md](POST_LAUNCH_FEATURES.md).
-> Last updated: 2026-12-05
+> **Last updated:** 2026-12-21 (rewritten from the code: audit NB-135, batch 29)
 >
-> **Status corrections (2026-12-05):** the wallet and Stripe order/top-up payments were
-> retired on 2026-10-16 (0% commission, direct orders). Several items below marked open are
-> built: product variants (`routes/variants.ts`), returns (`returns.ts`), delivery tracking
-> (`delivery.ts`), coupons, referrals, wishlists, 2FA (`mfa.ts`), the backend TypeScript
-> migration. Business API keys and webhooks have tables and owner endpoints
-> (`businessApiKeys.ts`, `businessWebhooks.ts`) but nothing sends a webhook or accepts a key, so creating
-> them is off behind the `business_integrations` flag and plans list them as "coming soon" (2026-12-09).
-> Chapa is live for plan billing only. Check UI completeness before announcing any of them.
+> What exists, what comes next and what waits. "Now" was checked against the code. "Next" and "Later" were
+> confirmed by the owner on 2026-12-21 and carry no dates: the order matters, the calendar does not.
+> The earlier five-phase version: `git show 29e90896:docs/product/ROADMAP.md`.
+>
+> Related: [PRD.md](PRD.md) (what each feature is for) · [NORTH_STAR.md](NORTH_STAR.md) (how success is measured) ·
+> [POST_LAUNCH_FEATURES.md](POST_LAUNCH_FEATURES.md) (deferred areas) ·
+> [platform model decisions](../decisions/platform-model-decisions.md) (money rules).
+
+**Rule for every item:** Nodbusiness earns from business subscriptions, charges no commission and never holds a
+customer's money (decision 2026-10-16). An item that breaks this rule needs a new owner decision before any design work.
 
 ---
 
-## Guiding Principle
+## Now — built and in the app
 
-> Ship fast. Measure. Improve. Scale only what works.
+This deployment is the pre-launch reference app; production will be a clone of it (decision 2026-12-09).
 
----
-
-## Phase 1 — MVP Launch (2026 Q1–Q2)
-**Goal: First 1,000 paying users**
-
-### Shipped ✅
-- [x] User registration + OTP verification
-- [x] Social feed (posts, images, likes, comments)
-- [x] Stories (24hr)
-- [x] Marketplace (list, buy, sell products)
-- [x] Stripe payments (orders + wallet topup) — *retired 2026-10-16; Stripe now bills USD plans only*
-- [x] Showroom Studio (27 templates)
-- [x] Real-time chat (DM + groups)
-- [x] Nearby map (products, businesses)
-- [x] Push notifications + in-app notifications
-- [x] Wallet (balance, topup, withdraw) — *retired 2026-10-16 (only read and withdraw remain)*
-- [x] Basic admin panel
-- [x] AI product description generator
-- [x] Google OAuth (popup flow — no GIS script, COOP-safe, works in incognito)
-- [x] HttpOnly refresh token cookie (TD-001)
-- [x] JWT revocation blocklist via Redis (TD-005)
-- [x] Silent token refresh on page load — logout loop fixed (September 2026)
-- [x] **Personal / Business feed toggle** (September 2026)
-  - Independent `homeFeedMode` (feed) and `profileViewMode` (profile) states
-  - Personal/Business pills in sidebar under Home tab (feed mode) and Profile tab (profile mode)
-  - Pills show only when their parent tab is active (accordion behaviour)
-  - Business feed shows live showroom cards; Personal feed shows social posts
-- [x] **Port migration** — frontend moved from 3000 → 3002 (September 2026)
-- [x] **Redis quota resilience** — graceful no-op fallback when Upstash free-tier limit hit
-- [x] **Bookmark system** — end-to-end (September 2026)
-  - Double-click to save, double-click again to remove — fully independent per card
-  - `GET /api/saves` enriched with JOIN to return title + thumbnail
-  - Business showroom cards correctly save as `target_type='showroom'`
-  - Bookmarks page shows real titles and thumbnails
-  - Store hydrated on app boot so bookmark state is pre-loaded
-- [x] **Settings popup** — sidebar footer consolidates Language, Theme, Demo/Real, Account Settings, Analytics, Admin Panel (September 2026)
-- [x] **Showroom builder** — "Save / Bookmark Button" Pro section added; `inventory_catalog` and `live_location_tracking` sections now visible in builder UI (September 2026)
-
-### Infrastructure
-- [x] Render (backend) + Vercel (frontend) + Supabase (database)
-- [x] Cloudflare R2 (file storage)
-- [x] Resend (email)
-- [x] Sentry + Pino (observability)
-- [x] GitHub Actions CI/CD
-
----
-
-## Phase 2 — Growth (2026 Q3–Q4)
-**Goal: 10,000 active users, first significant GMV**
-
-### Product
-- [ ] Chapa payments (Ethiopian Birr, Telebirr, CBE Birr)
-- [ ] Product variants (size, color, stock per variant) *(migrate5.js done — UI pending)*
-- [ ] Return requests + refunds *(backend done — UI pending)*
-- [ ] Delivery tracking timeline *(backend done — UI pending)*
-- [ ] Order confirmation emails
-- [ ] Price drop alerts (wishlist) *(backend done — UI pending)*
-- [ ] Coupon codes *(backend done — UI pending)*
-- [ ] Business analytics dashboard
-- [ ] Referral program *(backend done — UI pending)*
-
-### Engineering
-- [ ] Redis + BullMQ activated (`REDIS_URL` configured in production)
-- [ ] Better Uptime monitoring
-- [ ] Cloudflare Web Analytics enabled (free, edge-based, no JS perf impact)
-- [x] Playwright E2E tests for critical flows (TD-003)
-
----
-
-## Phase 3 — Scale (2027)
-**Goal: 100,000 users, expand to Kenya and Nigeria**
-
-### Product
-- [ ] Multi-language (Swahili, Hausa, Yoruba alongside Amharic + English)
-- [ ] Multi-currency (KES, NGN alongside ETB)
-- [ ] Community groups
-- [ ] Live streaming (feature flag: `live_streaming`)
-- [ ] Video posts (feature flag: `video_posts`)
-- [ ] Personalized feed algorithm (feature flag: `personalized_feed`)
-- [x] 2FA authentication (TOTP + recovery codes, `routes/mfa.ts`)
-- [ ] Virtual gifts
-- [ ] Promoted posts / ads system
-
-### Engineering
-- [x] TypeScript migration (backend) — TD-004
-- [ ] Prisma ORM — TD-008
-- [ ] Meilisearch for full-text search
-- [ ] Read replicas (Supabase Pro plan)
-- [ ] Separate BullMQ worker containers
-
----
-
-## Phase 4 — Platform (2028–2029)
-**Goal: 1,000,000 users, public API platform**
-
-- [ ] Public REST API with API keys + developer portal
-- [ ] Webhooks (OrderCreated, PaymentCompleted, etc.)
-- [ ] Partner integrations (logistics, payments, identity)
-- [ ] API versioning (`/api/v2/`)
-- [ ] AWS ECS auto-scaling containers
-
----
-
-## Phase 5 — Global Superapp (2030+)
-**Goal: 10,000,000+ users, multi-continent**
-
-- [ ] Android + iOS native apps (React Native)
-- [ ] Offline mode (PWA + cached data)
-- [ ] Financial services (lending, insurance)
-- [ ] Nodbusiness Pay (proprietary payment network)
-- [ ] Multi-region deployment
-
----
-
-## CEO Dashboard Metrics (Track Weekly)
-
-| Metric | Target |
+| Area | What is there |
 |---|---|
-| Daily Active Users (DAU) | +5% week-over-week |
-| Monthly Active Users (MAU) | Growing |
-| New registrations | Trending up |
-| GMV (marketplace volume) | +10% month-over-month |
-| Payment success rate | >95% |
-| API uptime | >99.9% |
-| Avg API response time | <200ms |
-| Error rate (Sentry) | <0.1% of requests |
+| Selling | Websites from templates with the Studio builder, products with options and stock, services, rooms, classes, tours, deliveries, coupons, delivery tracking, returns, wishlists with price alerts |
+| Ordering | Direct and guest orders: the buyer pays the seller, the seller confirms (PRD-007) |
+| Billing | Prepaid ETB plans through Chapa, USD plans through Stripe (PRD-004, PRD-008) |
+| Community | Feed, comments, stories, polls, hashtags, follow, referral points |
+| Messages | One-to-one chats, requests, groups, channels, photos, live delivery (PRD-010) |
+| Trust | Verified-customer reviews (PRD-011), seller verification, reports, appeals, block, mute, restrict |
+| Insight | Business analytics with CSV export (PRD-005) |
+| Account | Two-step sign-in, minimum age 18, privacy settings, data export, account and business deletion (PRD-009) |
+| Reach | Nearby map, search, web push, installable web app with an offline page, English with Amharic being translated |
+
+---
+
+## Next — before the production clone launches
+
+1. **Finish the audit.** Close the open findings and the owner-only steps in `project-brain/CHANGELOG.md` and
+   `project-brain/DECISIONS.md`: rotated secrets, working daily backups, provider settings.
+2. **Legal review** of the Terms, Privacy Policy, Community Guidelines and moderation policy.
+3. **A company domain**, which order emails and the published addresses depend on.
+4. **Amharic** approved and complete on buyer screens (TD-035).
+5. **Real sellers in Addis Ababa** using it end to end, measured against the North Star.
+6. **Trust gaps that remain:** image checks for known abuse material, reporting a story reply on its own (TD-037),
+   the two unsaved privacy switches (TD-036).
+
+---
+
+## Later — only with evidence that people need it
+
+| Item | State today | Condition |
+|---|---|---|
+| Business API keys and webhooks | Tables and lists exist; nothing sends or accepts them; creating is off (`business_integrations`) | Build the sending and checking part first |
+| Personalised feed | Flag exists, off (`personalized_feed`) | Owner decision on the ranking rule |
+| Promoted posts | Flag, off (`promoted_posts`) | Advertising rules and labels |
+| Community groups, video posts, live streaming, swipe feed, virtual gifts | Flags, off; no working feature behind them | Moderation for images and video first |
+| Jobs, events, courses, tasks and gigs, group collections | Deferred | [Re-entry rules](POST_LAUNCH_FEATURES.md) |
+| More languages and currencies, other countries | Not started | Ethiopia works first |
+| Full-text search engine, read replicas, separate queue workers | Not needed at today's size | A measured limit is reached |
+| Native Android and iOS apps, public API | Not started | Repeated use of the web app |
+
+---
+
+## Needs a new decision — conflicts with the money rule
+
+These were in the earlier roadmap. They contradict the decision of 2026-10-16 and **must not be designed, announced
+or shown to investors as planned** unless the owner reopens that decision.
+
+| Item | Why it conflicts |
+|---|---|
+| Lending | Nodbusiness would provide or hold funds; needs a licence |
+| Insurance | Regulated financial service; needs a licence or a licensed partner |
+| "Nodbusiness Pay" (own payment network) | Would move or hold customers' money |
+| A wallet with real money, platform checkout for orders, escrow | Retired or rejected on 2026-10-16 |
+
+---
+
+## What we watch every week
+
+| Measure | Where it comes from |
+|---|---|
+| Weekly transacting pairs (North Star) | Orders that reached `completed`, distinct buyer and seller |
+| Orders placed, and the share confirmed as paid | `orders` status |
+| Websites published, and sellers with at least one product | `showrooms`, `products` |
+| Paying businesses, and renewals | `subscription_payments` |
+| Uptime, response time, errors | [Monitoring](../operations/MONITORING.md) |
+
+"GMV" here means the value of orders sellers confirmed as paid. It is not money Nodbusiness receives.

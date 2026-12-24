@@ -14,11 +14,64 @@ import { businessViewGate, isBusinessVisibility, rejectViewGate } from '../lib/s
 import { uuidParams } from '../lib/uuidParams';
 import { businessTypeFieldError } from '../lib/businessTaxonomy';
 import { auditLog } from '../lib/auditLogger';
+import rateLimit from 'express-rate-limit';
+import { buildRateLimitStore } from '../lib/rateLimitStore';
+import { requireStepUp } from '../lib/stepUp';
+import { escapeHtml, sendCustomEmail } from '../utils/mailer';
+import { isAdminWithMfa } from '../lib/adminMfa';
 import {
   businessActivity, isFresh, deleteBusinessRecord, closingNotice, CLOSING_DAYS, DELETION_REASONS, type DeletionReason,
 } from '../lib/businessDeletion';
+import { businessHasEvidence } from '../lib/moderationRetention';
 
-const canSeeAll = (req: Request, ownerId: unknown) => !!req.user && (req.user.id === ownerId || req.user.role === 'admin');
+// Admin overrides follow the admin two-factor rule, like requireAdmin (audit NB-574).
+const adminOverride = (req: Request) => isAdminWithMfa(req.user);
+const canSeeAll = (req: Request, ownerId: unknown) => !!req.user && (req.user.id === ownerId || adminOverride(req));
+/** Last 4 characters only: audit entries never hold a full account number. */
+const maskAccount = (v: unknown) => (typeof v === 'string' && v.length > 4 ? `…${v.slice(-4)}` : v ? '…' : null);
+/**
+ * Where buyers send money (audit NB-575): every change needs a fresh
+ * "confirm it's you" (lib/stepUp.ts), at most 20 changes an hour, an audit
+ * entry, and an email to the business owner with the masked number, so a
+ * change they did not make is seen before buyers pay the wrong account.
+ */
+const paymentAccountLimiter = rateLimit({
+  // Shared through Redis when configured, so each instance does not get its own allowance (NB-085).
+  store: buildRateLimitStore('rl:businesses:paymentAccount:', 'sensitive'),
+  windowMs: 60 * 60 * 1000, max: 20, skip: () => process.env.NODE_ENV === 'test',
+  keyGenerator: (req) => `user:${(req as Request).user?.id ?? 'anon'}`,
+  standardHeaders: true, legacyHeaders: false,
+  message: { error: 'Too many payment account changes. Try again later.', code: 'RATE_LIMITED' },
+});
+const PAYMENT_ACCOUNT_WRITE = [requireAuth, paymentAccountLimiter, requireStepUp];
+
+const PAYMENT_NOTICE: Record<string, string> = {
+  'payment_account.create': 'A payment account was added',
+  'payment_account.update': 'A payment account was changed',
+  'payment_account.delete': 'A payment account was removed',
+};
+async function notifyPaymentChange(businessId: string, action: string, details: Record<string, unknown>): Promise<void> {
+  const { rows } = await pool.query<{ email: string | null; business_name: string | null }>(
+    'SELECT u.email, b.business_name FROM businesses b JOIN users u ON u.id = b.owner_id WHERE b.id = $1', [businessId],
+  );
+  const owner = rows[0];
+  if (!owner?.email) return;
+  const number = details.after_account_number ?? details.account_number;
+  const what = [details.provider_name ?? details.after_provider_name, number ? maskAccount(number) : null].filter(Boolean).join(' ');
+  const title = PAYMENT_NOTICE[action] ?? 'Your payment accounts changed';
+  await sendCustomEmail(owner.email, `${title} on ${owner.business_name ?? 'your business'}`,
+    `<p>${escapeHtml(title)}${what ? `: ${escapeHtml(what)}` : ''} on <b>${escapeHtml(owner.business_name ?? 'your business')}</b>.</p>
+     <p>Buyers see these accounts when they pay you. If you did not make this change, sign in, check your payment accounts and change your password.</p>`);
+}
+
+function paymentAudit(req: Request, action: string, accountId: string | null, details: Record<string, unknown>): void {
+  const masked: Record<string, unknown> = { ...details };
+  for (const k of Object.keys(masked)) if (k.endsWith('account_number')) masked[k] = maskAccount(masked[k]);
+  void auditLog({ actor_id: req.user!.id, action, entity_type: 'business_payment_account', entity_id: accountId,
+    metadata: { business_id: req.params.id, by_admin: isAdminWithMfa(req.user), ...masked }, ip_address: req.ip ?? null });
+  notifyPaymentChange(String(req.params.id), action, details)
+    .catch((err) => logger.warn({ err: (err as Error).message }, 'payment account notice email failed'));
+}
 
 /**
  * Columns an owner may set when creating or editing a business (audit NB-038):
@@ -72,6 +125,7 @@ function privacyFieldError(updates: Record<string, unknown>): string | null {
 }
 
 import { parseUuidList } from '../lib/uuidList';
+import { recordAdminOverride } from '../lib/adminOverride';
 
 const router = Router();
 
@@ -181,7 +235,7 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
     const existing = await getRecord<{ owner_id: string }>('businesses', req.params.id);
     if (!existing) { res.status(404).json({ error: 'Business not found' }); return; }
-    if (existing.owner_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
+    if (existing.owner_id !== req.user!.id && !adminOverride(req)) { res.status(403).json({ error: 'Forbidden' }); return; }
     const updates = ownerBusinessFields(req.body, res);
     if (!updates) return;
     if (!Object.keys(updates).length) { res.status(400).json({ error: 'No updatable business fields provided' }); return; }
@@ -191,6 +245,9 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
     if (privacyError) { res.status(422).json({ error: privacyError }); return; }
     const updated = await updateRecord('businesses', req.params.id, updates);
     await invalidateCache('businesses:list').catch(() => undefined);
+    if (existing.owner_id !== req.user!.id) {
+      void auditLog({ actor_id: req.user!.id, action: 'business.admin_update', entity_type: 'business', entity_id: req.params.id, metadata: { fields: Object.keys(updates) }, ip_address: req.ip ?? null });
+    }
     res.json(updated);
   } catch { res.status(500).json({ error: 'Failed to update business' }); }
 });
@@ -209,7 +266,7 @@ router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
       'SELECT owner_id FROM businesses WHERE id = $1', [req.params.id],
     );
     if (!existing) { res.status(404).json({ error: 'Business not found' }); return; }
-    const isAdmin = req.user!.role === 'admin';
+    const isAdmin = adminOverride(req);
     if (existing.owner_id !== req.user!.id && !isAdmin) { res.status(403).json({ error: 'Forbidden' }); return; }
     if (!isAdmin) {
       const activity = await businessActivity(req.params.id, client);
@@ -221,6 +278,10 @@ router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
         });
         return;
       }
+    }
+    if (await businessHasEvidence(client, req.params.id)) {
+      apiError.underReview(res);
+      return;
     }
     await client.query('BEGIN');
     await deleteBusinessRecord(client, req.params.id, existing.owner_id);
@@ -249,7 +310,8 @@ async function loadOwnedBusiness(req: Request, res: Response): Promise<{ owner_i
     'SELECT owner_id, business_name FROM businesses WHERE id = $1', [req.params.id],
   );
   if (!biz) { res.status(404).json({ error: 'Business not found' }); return null; }
-  if (biz.owner_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return null; }
+  if (biz.owner_id !== req.user!.id && !adminOverride(req)) { res.status(403).json({ error: 'Forbidden' }); return null; }
+  recordAdminOverride(req, biz.owner_id);
   return biz;
 }
 
@@ -350,7 +412,8 @@ const PAYMENT_ACCOUNT_COLUMNS = 'id, business_id, method, provider_name, account
 async function loadManagedBusiness(req: Request, res: Response): Promise<Record<string, unknown> | null> {
   const biz = await getRecord<Record<string, unknown>>('businesses', req.params.id);
   if (!biz) { res.status(404).json({ error: 'Business not found' }); return null; }
-  if (biz.owner_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return null; }
+  if (biz.owner_id !== req.user!.id && !adminOverride(req)) { res.status(403).json({ error: 'Forbidden' }); return null; }
+  recordAdminOverride(req, biz.owner_id);
   return biz;
 }
 
@@ -395,7 +458,7 @@ router.get('/:id/payment-accounts', requireAuth, async (req: Request, res: Respo
   } catch { res.status(500).json({ error: 'Failed to load payment accounts' }); }
 });
 
-router.post('/:id/payment-accounts', requireAuth, async (req: Request, res: Response) => {
+router.post('/:id/payment-accounts', ...PAYMENT_ACCOUNT_WRITE, async (req: Request, res: Response) => {
   try {
     if (!await loadManagedBusiness(req, res)) return;
     const parsed = paymentAccountInput(req.body as Record<string, unknown>, false);
@@ -408,11 +471,12 @@ router.post('/:id/payment-accounts', requireAuth, async (req: Request, res: Resp
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING ${PAYMENT_ACCOUNT_COLUMNS}`,
       [req.params.id, v.method, v.provider_name, v.account_name, v.account_number, v.instructions ?? null, v.is_active ?? true, v.sort_order ?? 0],
     );
+    paymentAudit(req, 'payment_account.create', rows[0]?.id ?? null, { method: v.method, provider_name: v.provider_name, account_number: v.account_number });
     res.status(201).json(rows[0]);
   } catch { res.status(500).json({ error: 'Failed to add payment account' }); }
 });
 
-router.put('/:id/payment-accounts/:accountId', requireAuth, async (req: Request, res: Response) => {
+router.put('/:id/payment-accounts/:accountId', ...PAYMENT_ACCOUNT_WRITE, async (req: Request, res: Response) => {
   try {
     if (!await loadManagedBusiness(req, res)) return;
     const parsed = paymentAccountInput(req.body as Record<string, unknown>, true);
@@ -421,20 +485,25 @@ router.put('/:id/payment-accounts/:accountId', requireAuth, async (req: Request,
     if (!entries.length) { res.status(422).json({ error: 'No updatable fields provided' }); return; }
     // Keys come from paymentAccountInput's fixed list, never from the request.
     const sets = entries.map(([key], i) => `${key}=$${i + 3}`).join(', ');
+    const { rows: [before] } = await pool.query(`SELECT ${PAYMENT_ACCOUNT_COLUMNS} FROM business_payment_accounts WHERE id=$1 AND business_id=$2`, [req.params.accountId, req.params.id]);
     const { rows } = await pool.query(
       `UPDATE business_payment_accounts SET ${sets}, updated_at=NOW() WHERE id=$1 AND business_id=$2 RETURNING ${PAYMENT_ACCOUNT_COLUMNS}`,
       [req.params.accountId, req.params.id, ...entries.map(([, value]) => value)],
     );
     if (!rows.length) { res.status(404).json({ error: 'Payment account not found' }); return; }
+    const change: Record<string, unknown> = {};
+    for (const [key, value] of entries) { change[`before_${key}`] = before?.[key] ?? null; change[`after_${key}`] = value; }
+    paymentAudit(req, 'payment_account.update', req.params.accountId, change);
     res.json(rows[0]);
   } catch { res.status(500).json({ error: 'Failed to update payment account' }); }
 });
 
-router.delete('/:id/payment-accounts/:accountId', requireAuth, async (req: Request, res: Response) => {
+router.delete('/:id/payment-accounts/:accountId', ...PAYMENT_ACCOUNT_WRITE, async (req: Request, res: Response) => {
   try {
     if (!await loadManagedBusiness(req, res)) return;
-    const { rowCount } = await pool.query('DELETE FROM business_payment_accounts WHERE id=$1 AND business_id=$2', [req.params.accountId, req.params.id]);
-    if (!rowCount) { res.status(404).json({ error: 'Payment account not found' }); return; }
+    const { rows: [removed] } = await pool.query('DELETE FROM business_payment_accounts WHERE id=$1 AND business_id=$2 RETURNING method, provider_name, account_number', [req.params.accountId, req.params.id]);
+    if (!removed) { res.status(404).json({ error: 'Payment account not found' }); return; }
+    paymentAudit(req, 'payment_account.delete', req.params.accountId, removed);
     res.json({ success: true });
   } catch { res.status(500).json({ error: 'Failed to delete payment account' }); }
 });

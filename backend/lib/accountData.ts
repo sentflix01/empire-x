@@ -14,73 +14,18 @@
  */
 import type { PoolClient } from 'pg';
 import pool from '../db/pool';
-import { retainedSql, type RetainedTarget } from './moderationRetention';
+import { heldSql, retainedSql, type RetainedTarget } from './moderationRetention';
+import { DELETE_TABLES, EXPORT_TABLES } from './userDataMap';
 
 type Queryable = Pick<PoolClient, 'query'>;
 
-/** Tables whose rows are the user's own content: [table, owner column]. */
-const EXPORT_TABLES: Array<[string, string]> = [
-  ['user_profiles', 'user_id'],
-  ['posts', 'author_id'],
-  ['comments', 'author_id'],
-  ['likes', 'user_id'],
-  ['stories', 'user_id'],
-  ['follows', 'follower_id'],
-  ['saves', 'user_id'],
-  ['wishlists', 'user_id'],
-  ['price_alerts', 'user_id'],
-  ['cart_items', 'user_id'],
-  ['reviews', 'reviewer_id'],
-  ['messages', 'sender_id'],
-  ['notifications', 'user_id'],
-  ['poll_votes', 'user_id'],
-  ['point_transactions', 'user_id'],
-  ['verification_requests', 'user_id'],
-  ['businesses', 'owner_id'],
-  ['showrooms', 'owner_id'],
-  ['showroom_versions', 'owner_id'],
-  ['products', 'seller_id'],
-  ['coupons', 'seller_id'],
-  ['profile_partnerships', 'profile_owner_id'],
-  ['return_requests', 'buyer_id'],
-];
-
-/** Content removed on deletion: [table, owner column]. Order matters only for readability. */
-const DELETE_TABLES: Array<[string, string]> = [
-  ['posts', 'author_id'],
-  ['comments', 'author_id'],
-  ['likes', 'user_id'],
-  ['stories', 'user_id'],
-  ['story_comments', 'author_id'],
-  ['story_reactions', 'user_id'],
-  ['story_views', 'viewer_id'],
-  ['follows', 'follower_id'],
-  ['follows', 'followed_id'],
-  ['blocks', 'blocker_id'],
-  ['blocks', 'blocked_id'],
-  ['saves', 'user_id'],
-  ['wishlists', 'user_id'],
-  ['price_alerts', 'user_id'],
-  ['cart_items', 'user_id'],
-  ['push_subscriptions', 'user_id'],
-  ['notifications', 'user_id'],
-  ['poll_votes', 'user_id'],
-  ['dismissed_suggestions', 'requester_id'],
-  ['dismissed_suggestions', 'target_id'],
-  ['verification_requests', 'user_id'],
-  ['point_transactions', 'user_id'],
-  ['live_locations', 'user_id'],
-  ['messages', 'sender_id'],
-  ['conversation_participants', 'user_id'],
-  ['showroom_versions', 'owner_id'],
-  ['user_profiles', 'user_id'],
-];
-
+// What is exported and deleted is listed, with reasons, in lib/userDataMap.ts (audit NB-037).
 /** Content that may be evidence: [table, owner column, retention target]. Kept rows are skipped on deletion. */
 const RETAINED_TABLES: Record<string, { owner: string; type: RetainedTarget }> = {
   posts: { owner: 'author_id', type: 'post' },
   comments: { owner: 'author_id', type: 'comment' },
   messages: { owner: 'sender_id', type: 'message' },
+  stories: { owner: 'user_id', type: 'story' },
 };
 
 /** SQL filter for `alias` in `table`: the row is not kept as evidence (true for other tables). */
@@ -122,6 +67,11 @@ function assertIdentifier(name: string): void {
   if (!SAFE_IDENTIFIER.test(name)) throw new Error(`Unsafe identifier: ${name}`);
 }
 
+/** Rows per list in an export; a longer list is cut and named in export_notes.truncated. */
+export const EXPORT_ROW_LIMIT = 10000;
+/** Exported by their own queries below (orders as buyer or seller; the wallet and its ledger). */
+const SPECIAL_EXPORT = new Set(['orders', 'wallets']);
+
 export async function exportAccountData(userId: string): Promise<Record<string, unknown>> {
   const { rows: users } = await pool.query(
     `SELECT id, email, full_name, role, provider, is_verified, created_at, updated_at,
@@ -130,22 +80,38 @@ export async function exportAccountData(userId: string): Promise<Record<string, 
     [userId],
   );
   const data: Record<string, unknown> = { exported_at: new Date().toISOString(), account: users[0] ?? null };
-  for (const [table, column] of EXPORT_TABLES) {
+  const truncated: string[] = [];
+  for (const [table, column, columns] of EXPORT_TABLES) {
+    if (SPECIAL_EXPORT.has(table)) continue;
     assertIdentifier(table); assertIdentifier(column);
+    columns?.forEach(assertIdentifier);
     if (!(await tableExists(pool, table))) continue;
-    const { rows } = await pool.query(`SELECT * FROM ${table} WHERE ${column} = $1 LIMIT 10000`, [userId]);
-    data[table] = rows;
+    // A table listed twice (two owner columns) gets one key per column.
+    const key = EXPORT_TABLES.filter(([t]) => t === table).length > 1 ? `${table}_by_${column}` : table;
+    const { rows } = await pool.query(
+      `SELECT ${columns ? columns.join(', ') : '*'} FROM ${table} WHERE ${column} = $1 LIMIT ${EXPORT_ROW_LIMIT + 1}`,
+      [userId],
+    );
+    if (rows.length > EXPORT_ROW_LIMIT) { truncated.push(key); rows.length = EXPORT_ROW_LIMIT; }
+    data[key] = rows;
   }
   const { rows: orders } = await pool.query(
-    'SELECT * FROM orders WHERE buyer_id = $1 OR seller_id = $1 ORDER BY created_at DESC LIMIT 10000',
+    `SELECT * FROM orders WHERE buyer_id = $1 OR seller_id = $1 ORDER BY created_at DESC LIMIT ${EXPORT_ROW_LIMIT + 1}`,
     [userId],
   );
+  if (orders.length > EXPORT_ROW_LIMIT) { truncated.push('orders'); orders.length = EXPORT_ROW_LIMIT; }
   data.orders = orders;
   const { rows: wallet } = await pool.query('SELECT * FROM wallets WHERE user_id = $1', [userId]);
   data.wallet = wallet[0] ?? null;
   data.wallet_transactions = wallet[0]
-    ? (await pool.query('SELECT * FROM wallet_transactions WHERE wallet_id = $1 ORDER BY created_at DESC LIMIT 10000', [wallet[0].id])).rows
+    ? (await pool.query(`SELECT * FROM wallet_transactions WHERE wallet_id = $1 ORDER BY created_at DESC LIMIT ${EXPORT_ROW_LIMIT}`, [wallet[0].id])).rows
     : [];
+  // Lists cut at EXPORT_ROW_LIMIT are named here, so the person knows to ask for the rest (NB-037).
+  data.export_notes = {
+    row_limit_per_list: EXPORT_ROW_LIMIT,
+    truncated,
+    more: truncated.length ? 'Some lists were longer than the limit; ask support for a full copy.' : null,
+  };
   return data;
 }
 
@@ -183,6 +149,7 @@ const FILE_COLUMNS: Array<[string, string, string, string?]> = [
   ['posts', 'author_id', 'image_url'],
   ['stories', 'user_id', 'media_url'],
   ['messages', 'sender_id', 'content', "type IN ('image','file')"],
+  ['job_applications', 'applicant_id', 'resume_url'],
 ];
 
 async function columnExists(db: Queryable, table: string, column: string): Promise<boolean> {
@@ -238,11 +205,52 @@ export async function anonymizeAccount(db: Queryable, userId: string): Promise<s
   );
   await db.query(`UPDATE messages t SET sender_name = NULL WHERE t.sender_id = $1 AND ${retainedSql('message', 't')}`, [userId]);
 
+  // Business reviews: deleted unless reported, held or decided on (kept for the moderation purge), then
+  // the businesses' ratings are recalculated (NB-037).
+  if (await tableExists(db, 'business_reviews')) {
+    const { rows: gone } = await db.query(
+      `DELETE FROM business_reviews br WHERE br.reviewer_id = $1
+          AND NOT ${heldSql('business_review', 'br.id')}
+          AND NOT EXISTS (SELECT 1 FROM reports r WHERE r.target_type = 'business_review' AND r.target_id = br.id AND r.status IN ('pending','reviewed'))
+          AND NOT EXISTS (SELECT 1 FROM moderation_decisions d WHERE d.target_type = 'business_review' AND d.target_id = br.id)
+        RETURNING br.business_id`,
+      [userId],
+    );
+    for (const businessId of new Set((gone as Array<{ business_id: string }>).map((r) => r.business_id))) {
+      await db.query(
+        `UPDATE businesses SET
+           average_rating = COALESCE((SELECT ROUND(AVG(rating)::numeric, 2) FROM business_reviews WHERE business_id = $1 AND status = 'visible'), 0),
+           review_count = (SELECT COUNT(*) FROM business_reviews WHERE business_id = $1 AND status = 'visible')
+         WHERE id = $1`,
+        [businessId],
+      );
+    }
+  }
+  // Pending bids go; accepted or rejected ones stay for the task owner, without the bidder's name.
+  if (await tableExists(db, 'task_bids')) {
+    await db.query(`DELETE FROM task_bids WHERE bidder_id = $1 AND status = 'pending'`, [userId]);
+    await db.query('UPDATE task_bids SET bidder_name = NULL WHERE bidder_id = $1', [userId]);
+  }
+  // Listings the person published stop being offered; enrolments, tickets, applications and payments point at them.
+  const unlist: Array<[string, string]> = [
+    ['courses', `UPDATE courses SET is_published = FALSE, updated_at = NOW() WHERE creator_id = $1 AND is_published`],
+    ['events', `UPDATE events SET status = 'cancelled', updated_at = NOW() WHERE organizer_id = $1 AND status IN ('draft','published')`],
+    ['jobs', `UPDATE jobs SET status = 'closed', updated_at = NOW() WHERE poster_id = $1 AND status IN ('open','draft')`],
+    ['tasks', `UPDATE tasks SET status = 'cancelled', updated_at = NOW() WHERE requester_id = $1 AND status = 'open'`],
+  ];
+  for (const [table, sql] of unlist) if (await tableExists(db, table)) await db.query(sql, [userId]);
+
   for (const [table, column] of DELETE_TABLES) {
     assertIdentifier(table); assertIdentifier(column);
     if (!(await tableExists(db, table))) continue;
     // Removed, reported, appealed or held content stays until the purge (decision 8).
     await db.query(`DELETE FROM ${table} t WHERE t.${column} = $1 AND ${notRetained(table, 't')}`, [userId]);
+  }
+
+  // Audit logs stay for their year (security records), but without the person's email address
+  // (retention schedule gap, NB-089). The account id and the network data stay until the row expires.
+  if (await tableExists(db, 'audit_logs')) {
+    await db.query('UPDATE audit_logs SET actor_email = NULL WHERE actor_id = $1 AND actor_email IS NOT NULL', [userId]);
   }
 
   // Seller presence is unlisted, not deleted: past orders point at these rows.
@@ -267,10 +275,12 @@ export async function anonymizeAccount(db: Queryable, userId: string): Promise<s
   );
 
   // Orders stay for accounting; the buyer's contact details (and trip or parcel places, Transport audit;
-  // the area, job, site and property details, Construction audit) do not.
+  // the area, job, site and property details, Construction audit; a learner's name, age and date of birth,
+  // often a child's, and a gift recipient's name, audit batch 28) do not.
   await db.query(
     `UPDATE orders SET buyer_name = NULL, buyer_phone = NULL, buyer_email = NULL, delivery_address = NULL, notes = NULL,
-                      transport_details = NULL, job_details = NULL
+                      transport_details = NULL, job_details = NULL,
+                      learner_name = NULL, learner_age = NULL, learner_birth_date = NULL, gift_recipient_name = NULL
       WHERE buyer_id = $1`,
     [userId],
   );

@@ -15,6 +15,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslation } from "react-i18next";
+import '@/lib/english/businessType';
+import '@/lib/english/showroomWizard';
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, ArrowRight, Search, X, Check, Plus, Store, Heart, UtensilsCrossed, HardHat, Truck, GraduationCap, Briefcase, Sprout, Hotel, Sparkles, Monitor, Smartphone, PenLine } from "lucide-react";
 import BrandLogo from '@/components/brand/BrandLogo';
@@ -299,7 +301,7 @@ function ShowroomWizard() {
             </div>
             <div>
               <p className="font-display text-sm font-bold leading-tight">{t("showroomWizard.title")}</p>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 {t("showroomWizard.counts", { templates: TOTAL_TEMPLATES, categories: CATEGORIES.length })}
               </p>
             </div>
@@ -326,7 +328,7 @@ function ShowroomWizard() {
                 className="mx-auto max-w-5xl px-4 py-8"
               >
                 <div className="mb-6">
-                  <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+                  <p className="mb-1 text-xs font-bold uppercase tracking-[0.14em] text-primary">
                     {t("showroomWizard.stepCategory")} — 1/3
                   </p>
                   <h1 className="font-display text-2xl font-bold tracking-normal">{t("showroomWizard.step1Title")}</h1>
@@ -347,7 +349,7 @@ function ShowroomWizard() {
                         className={`group relative flex flex-col items-start gap-3 rounded-2xl border p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/10 ${
                           selected
                             ? "border-primary bg-primary-subtle shadow-md shadow-primary/15 ring-2 ring-primary/60"
-                            : "border-border/60 bg-white hover:border-border dark:bg-card"
+                            : "border-border/60 bg-card hover:border-border"
                         }`}
                       >
                         <div
@@ -358,7 +360,7 @@ function ShowroomWizard() {
                         </div>
                         <div>
                           <p className="text-sm font-semibold leading-snug">{cat.cat}</p>
-                          <p className="mt-0.5 text-[11px] text-muted-foreground">
+                          <p className="mt-0.5 text-xs text-muted-foreground">
                             {t("showroomWizard.templatesIn", { count: cat.templates.length })}
                           </p>
                         </div>
@@ -390,7 +392,7 @@ function ShowroomWizard() {
                   <button
                     type="button"
                     onClick={changeCategory}
-                    className="flex items-center gap-1.5 rounded-full border border-border/60 bg-white px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground dark:bg-card"
+                    className="flex items-center gap-1.5 rounded-full border border-border/60 bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
                   >
                     <ArrowLeft className="h-3.5 w-3.5" />
                     {t("showroomWizard.back")}
@@ -401,7 +403,7 @@ function ShowroomWizard() {
                         <activeCat.Icon className="h-3.5 w-3.5" style={{ color: activeCat.color }} />
                       </span>
                       <span className="text-xs font-bold text-primary-subtle-foreground">{activeCat.cat}</span>
-                      <button type="button" onClick={changeCategory} className="text-[11px] font-semibold text-primary underline-offset-2 hover:underline">
+                      <button type="button" onClick={changeCategory} className="text-xs font-semibold text-primary underline-offset-2 hover:underline">
                         {t("showroomWizard.changeCategory")}
                       </button>
                     </div>
@@ -409,7 +411,7 @@ function ShowroomWizard() {
                 </div>
 
                 <div className="mb-5">
-                  <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+                  <p className="mb-1 text-xs font-bold uppercase tracking-[0.14em] text-primary">
                     {t("showroomWizard.stepTemplate")} — 2/3
                   </p>
                   <h1 className="font-display text-2xl font-bold tracking-normal">{t("showroomWizard.step2Title")}</h1>
@@ -512,7 +514,7 @@ function ShowroomWizard() {
                             </h2>
                             <p className="mt-0.5 text-xs text-muted-foreground">{t("showroomWizard.previewHint")}</p>
                           </div>
-                          <div className="flex gap-1 rounded-full border border-border/60 bg-white p-1 dark:bg-card">
+                          <div className="flex gap-1 rounded-full border border-border/60 bg-card p-1">
                             {([["tablet", Monitor], ["mobile", Smartphone]] as const).map(([m, Icon]) => (
                               <button
                                 key={m}
@@ -540,12 +542,12 @@ function ShowroomWizard() {
                                     <h3 className="text-base font-bold">{sample.name}</h3>
                                   </div>
                                   <p className="mt-1 text-xs text-muted-foreground">{sample.desc}</p>
-                                  <p className="mt-1 text-[11px] font-semibold text-muted-foreground">
+                                  <p className="mt-1 text-xs font-semibold text-muted-foreground">
                                     {t("showroomWizard.sectionsIncluded", { count: sample.activeSections.length })}
                                     {" · "}{t(sample.id === "premium" ? "showroomWizard.needsPremium" : "showroomWizard.fitsFree")}
                                   </p>
                                   {sample.higher.length > 0 && (
-                                    <p className="mt-1 text-[11px] text-muted-foreground">
+                                    <p className="mt-1 text-xs text-muted-foreground">
                                       {t("showroomWizard.addWithPlan", { sections: sample.higher.map((key) => `${getSection(key)?.label ?? key} (${getSection(key)?.tierLabel ?? ""})`).join(", ") })}
                                     </p>
                                   )}

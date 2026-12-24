@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/billing';
 
 export default function PlanNote({ text, tier, businessId, testId }: { text: string; tier: 'premium' | 'pro'; businessId?: string | null; testId?: string }) {
   const { t } = useTranslation();

@@ -12,6 +12,7 @@ import {
   Home as HomeIcon, GraduationCap, LucideProps,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import DialogPanel from '@/components/ui/DialogPanel';
 import { useStartChat } from '@/lib/messaging';
 import { getCategoryByValue } from '@/lib/businessTemplates';
 import VerifiedBadge, { VerificationType } from '@/components/ui/VerifiedBadge';
@@ -21,6 +22,9 @@ import BusinessSpotlight from './BusinessSpotlight';
 import TickerBar from './TickerBar';
 import { businessToFeedBusiness, showroomToFeedBusiness, spotlightSectionsOf } from '@/lib/feedBusiness';
 import { useTranslation } from 'react-i18next';
+import LoadingState from '@/components/ui/LoadingState';
+import '@/lib/english/businessFeed';
+import '@/lib/english/feed';
 import i18n from 'i18next';
 import { RatingSummary } from '@/components/ui/Stars';
 import DistanceRange from '@/components/ui/DistanceRange';
@@ -198,7 +202,7 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
       <div className="relative h-24 overflow-hidden" inert={preview || undefined}>
         {coverUrl
           ? <NextImage src={coverUrl} alt={`${bizName}'s cover`} fill className="object-cover" unoptimized />
-          : <div className="w-full h-full" style={{ background: `linear-gradient(135deg, ${color}, ${color}99)` }}>
+          : <div className="w-full h-full" style={{ background: color }}>
               <div className="w-full h-full opacity-10" style={{
                 backgroundImage: 'repeating-linear-gradient(45deg,#fff 0,#fff 1px,transparent 0,transparent 50%)',
                 backgroundSize: '12px 12px',
@@ -233,7 +237,7 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
               <button
                 type="button"
                 onClick={() => setQrOpen(v => !v)}
-                className="w-14 h-14 rounded-xl border-4 border-white bg-white flex items-center justify-center hover:border-primary/60 transition-all shadow-sm overflow-hidden"
+                className="w-14 h-14 rounded-xl border-4 border-white bg-card flex items-center justify-center hover:border-primary/60 transition-all shadow-sm overflow-hidden"
                 aria-label={t('businessFeed.showQr', { name: bizName })}
                 title={t('businessFeed.scanQr')}
               >
@@ -250,11 +254,12 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
                 <>
                   <div
                     className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-6"
-                    onClick={() => setQrOpen(false)}
+                    role="presentation" onClick={(e) => { if (e.target === e.currentTarget) setQrOpen(false); }}
                   >
-                    <div
-                      className="relative bg-white rounded-3xl shadow-2xl p-6 max-w-xs w-full animate-in fade-in zoom-in-95 duration-200"
-                      onClick={e => e.stopPropagation()}
+                    <DialogPanel
+                      label={t('businessFeed.qrDialog', { name: bizName })}
+                      onClose={() => setQrOpen(false)}
+                      className="relative bg-card rounded-3xl shadow-2xl p-6 max-w-xs w-full animate-in fade-in zoom-in-95 duration-200"
                     >
                       <button
                         onClick={() => setQrOpen(false)}
@@ -302,7 +307,7 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
                       >
                         {t('businessFeed.visitProfile')}
                       </Link>
-                    </div>
+                    </DialogPanel>
                   </div>
                 </>
               )}
@@ -350,7 +355,7 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
                 unoptimized
               />
             ) : (
-              <span className="w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-bold text-white shrink-0"
+              <span className="w-4 h-4 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0"
                 style={{ backgroundColor: fillForWhiteText(color) }}>
                 {ownerName.charAt(0).toUpperCase()}
               </span>
@@ -364,7 +369,7 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
           </Link>
         )}
         {relationship && (
-          <span data-testid="biz-relationship" className={`ml-1 inline-flex h-4 items-center rounded-full px-1.5 text-[10px] font-bold leading-none ${relationship === 'friend' ? 'bg-brand-secondary-subtle text-brand-secondary-subtle-foreground' : 'bg-primary-subtle text-primary-subtle-foreground'}`}>
+          <span data-testid="biz-relationship" className={`ml-1 inline-flex h-4 items-center rounded-full px-1.5 text-xs font-bold leading-none ${relationship === 'friend' ? 'bg-brand-secondary-subtle text-brand-secondary-subtle-foreground' : 'bg-primary-subtle text-primary-subtle-foreground'}`}>
             {relationship === 'friend' ? t('feed.friend', 'Friend') : t('feed.following', 'Following')}
           </span>
         )}
@@ -727,9 +732,7 @@ export default function BusinessShowroomFeed({ profile, currentUser, businesses:
     return (
       <>
         {feedControls}
-        <div className="flex justify-center py-8">
-          <div className="w-6 h-6 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-        </div>
+        <LoadingState className="py-8" />
       </>
     );
   }
@@ -827,7 +830,7 @@ export default function BusinessShowroomFeed({ profile, currentUser, businesses:
       <div className="relative h-28 overflow-hidden">
         {coverUrl
           ? <NextImage src={coverUrl} alt={`${bizName}'s cover`} fill className="object-cover" unoptimized />
-          : <div className="w-full h-full" style={{ background: `linear-gradient(135deg, ${themeColor}, ${themeColor}99)` }}>
+          : <div className="w-full h-full" style={{ background: themeColor }}>
               <div className="w-full h-full opacity-10" style={{
                 backgroundImage: 'repeating-linear-gradient(45deg,#fff 0,#fff 1px,transparent 0,transparent 50%)',
                 backgroundSize: '12px 12px',
@@ -900,7 +903,7 @@ export default function BusinessShowroomFeed({ profile, currentUser, businesses:
             <div className="flex gap-1.5 overflow-x-auto pb-1 pt-1 no-scrollbar">
               {allBusinesses.map(b => (
                 <button key={b.id} onClick={() => setSelectedBizId(b.id)}
-                  className={`text-[10px] font-medium whitespace-nowrap shrink-0 px-2 py-0.5 rounded-full transition-all ${
+                  className={`text-xs font-medium whitespace-nowrap shrink-0 px-2 py-0.5 rounded-full transition-all ${
                     b.id === selectedBizId ? 'text-white' : 'bg-secondary/50 text-muted-foreground hover:bg-secondary'
                   }`}
                   style={b.id === selectedBizId ? { backgroundColor: (b.business_theme_color as string | undefined) ?? '#2563EB' } : {}}>

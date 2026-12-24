@@ -1,6 +1,7 @@
 // @ts-check
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/profile';
 
 /**
  * DemoBadge — small badge that marks AI-generated demo/seed accounts.

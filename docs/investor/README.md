@@ -7,7 +7,7 @@
 > Proposal to move these folders out of the code repository: `project-brain/DECISIONS.md`,
 > entry 2026-12-09 "Business-confidential documents" (Proposed, owner to confirm).
 
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-22 (this line only, NB-318: the page was edited in a few lines on 2026-12-05, not checked in full)
 
 > **Classification:** STRICTLY CONFIDENTIAL
 > **Purpose:** All documents related to raising investment for Nodbusiness Technologies.

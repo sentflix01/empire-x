@@ -1,0 +1,149 @@
+{
+  "preferences": "Landing page preferences",
+  "theme": "Theme",
+  "dark": "Dark",
+  "light": "Light",
+  "changeLanguage": "Change language",
+  "tryDemo": "Try the demo",
+  "openingDemo": "Opening demo…",
+  "demoUnavailable": "Demo access is temporarily unavailable. Please try again later.",
+  "navLabel": "Main",
+  "signIn": "Sign in",
+  "startFree": "Start free",
+  "videoDescription": "How Nodbusiness works, as an animation: a person shares a photo on the Personal feed, builds a website from a template or from sections by adding photos, pasting links and filling forms, publishes it to the Business feed, and customers order, message and pay them directly.",
+  "watch": "Watch",
+  "guideLength": "3 min",
+  "builderLength": "4 min",
+  "moreFeatures": "More features",
+  "sellingLength": "1 min",
+  "builtFor": "Built for every kind of organisation",
+  "howEyebrow": "How it works",
+  "howTitle": "One app to build, connect, buy and sell.",
+  "howLead": "Whether you are sharing your day or running a company, you use the same three steps, and everyone can reach everyone.",
+  "stepLabel": "Step",
+  "templatesNote": "{{n}} ready templates, one for each kind of business.",
+  "startBuilding": "Start building",
+  "platformEyebrow": "One connected platform",
+  "platformTitle": "Everything your business needs, connected.",
+  "platformLead": "Your website, your customers and your orders live in one account, next to the social feed where people discover you.",
+  "trustEyebrow": "Built for trust",
+  "trustTitle": "From showroom to payment, in one place.",
+  "trustLead": "Customers find you nearby, see your showroom, message you, pay you directly and leave a review once their order is complete.",
+  "dash": {
+    "title": "Business dashboard",
+    "showroom": "Showroom",
+    "live": "Live",
+    "orders": "Orders",
+    "messages": "Messages",
+    "rating": "Rating",
+    "tipTitle": "New booking request",
+    "tip": "Deluxe room · 2 nights · confirm to hold the dates."
+  },
+  "ctaTitle": "Start your showroom today.",
+  "ctaLead": "Build it in minutes, change it whenever you want, and sell to customers who find you.",
+  "footerAbout": "Business showrooms, social discovery and direct orders in one place.",
+  "rights": "All rights reserved.",
+  "audiences": {
+    "shops": {
+      "title": "Shops & restaurants",
+      "desc": "Menus, products and orders"
+    },
+    "hotels": {
+      "title": "Hotels & services",
+      "desc": "Rooms, bookings and prices"
+    },
+    "companies": {
+      "title": "Companies",
+      "desc": "Teams, branches and catalogues"
+    },
+    "government": {
+      "title": "Government offices",
+      "desc": "Services, hours and contacts"
+    },
+    "people": {
+      "title": "People & creators",
+      "desc": "Posts, followers and sales"
+    }
+  },
+  "steps": {
+    "build": {
+      "title": "Build it",
+      "desc": "Make your profile and your showroom website from a ready template or from scratch. Edit, move or delete any part at any time, with no code."
+    },
+    "sell": {
+      "title": "Buy or sell it",
+      "desc": "Anyone can buy and sell: products, services and bookings. Customers pay the seller directly, and Nodbusiness never holds the money."
+    },
+    "connect": {
+      "title": "Connect & share it",
+      "desc": "Post your moments and your products, follow people and businesses, and chat. Friends, creators and businesses find you in the feeds."
+    }
+  },
+  "modules": {
+    "showrooms": {
+      "title": "Showroom websites",
+      "desc": "A mini website for every business, built from sections you control."
+    },
+    "marketplace": {
+      "title": "Marketplace",
+      "desc": "Products, services and room bookings from local sellers."
+    },
+    "payments": {
+      "title": "Direct payments",
+      "desc": "Customers pay the seller directly. Nodbusiness never holds the money."
+    },
+    "social": {
+      "title": "Social feed",
+      "desc": "Posts, stories and a Business feed that shows what is near you first."
+    },
+    "messaging": {
+      "title": "Messaging",
+      "desc": "Direct chat, groups, channels and notifications."
+    },
+    "assistant": {
+      "title": "AI assistant",
+      "desc": "Help writing descriptions, finding things and answering questions."
+    }
+  },
+  "trust": {
+    "reviews": "Verified customer reviews",
+    "direct": "Direct payment to sellers",
+    "private": "Private contact details",
+    "nearby": "Nearby discovery"
+  },
+  "footer": {
+    "product": "Product",
+    "account": "Account",
+    "legal": "Legal",
+    "links": {
+      "marketplace": "Marketplace",
+      "showrooms": "Showrooms",
+      "businesses": "Businesses",
+      "login": "Sign in",
+      "register": "Create account",
+      "feed": "Explore as guest",
+      "service-agreement": "Service agreement",
+      "community-guidelines": "Community guidelines",
+      "service-agreement-refunds": "Refund policy"
+    }
+  },
+  "tryDemoShort": "Try demo",
+  "heroBuild": "Build it.",
+  "heroSell": "Buy or sell it.",
+  "heroLead": "Share your moments, build your showroom, and buy or sell with anyone: people, creators and businesses, in one app.",
+  "exploreLink": "Or explore as a guest",
+  "heroConnect": "Connect & share it.",
+  "contact": "Contact",
+  "switchToLight": "Switch to light",
+  "switchToDark": "Switch to dark",
+  "storyLength": "4 min",
+  "prevVideo": "Previous video",
+  "nextVideo": "Next video",
+  "slider": "slider",
+  "slide": "slide",
+  "videoOf": "Video {{n}} of {{total}}",
+  "previewGuide": "The real app: the Social feed, then the Business feed with shops near you.",
+  "previewBuilder": "The real app: a business owner changes the words, prices and photos of their website right on the page.",
+  "previewStory": "The real app: a customer fills a cart and pays the shop directly.",
+  "previewSelling": "The real app: a shop scans barcodes to add products and saves them."
+}

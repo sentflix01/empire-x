@@ -2,7 +2,9 @@
 
 > This folder holds the **improvement plans** for how Nodbusiness could evolve. It is not the source of truth for current behaviour: the code, `docs/decisions/` and `project-brain/` are. Where a plan here conflicts with `docs/decisions/platform-model-decisions.md` (2026-10-16), the decision wins.
 >
-> Every version has a dedicated folder. Every section of the app has a dedicated audit and improvement plan. Work through versions in order.
+> Every version has a dedicated folder. Every section of the app has a dedicated audit and improvement plan. ~~Work through versions in order.~~
+>
+> **Historical since 2026-12-21 (audit NB-140).** The version folders are planning notes from August 2026. Do not work through them. Next work: [roadmap](../product/ROADMAP.md). Ideas still open, on one page: [OPEN_IDEAS.md](OPEN_IDEAS.md).
 
 ---
 
@@ -42,14 +44,14 @@ See **[GO_TO_MARKET.md](./GO_TO_MARKET.md)** for the full 3-phase business strat
 | Phase | Theme | Trigger |
 |-------|-------|---------|
 | **Phase 1** | Community & Beta — free, invite-only showrooms | Launch → 10K users + 500 showrooms |
-| **Phase 2** | Developer Marketplace & Paid Plans — AI-priced templates | MRR > $10K + 50 developer templates |
+| **Phase 2** | Paid Plans (live) and a Developer Marketplace with AI-priced templates (**concept, not built**) | MRR > $10K + 50 developer templates |
 | **Phase 3** | Universal Builder — anyone builds anything | 500 paying businesses + stable platform |
 
 ---
 
 ## Version Roadmap
 
-Status is not tracked per version: many of these areas already exist in the code (feed, marketplace orders, showrooms, messaging, jobs/events/courses, admin, AI, business API keys and webhooks). Check the code before starting a version.
+Status is not tracked per version: many of these areas already exist in the code (feed, marketplace orders, showrooms, messaging, admin, AI). Check the code before starting a version. **Not available (corrected 2026-12-21, NB-139):** jobs, events, courses and tasks are deferred ([POST_LAUNCH_FEATURES.md](../product/POST_LAUNCH_FEATURES.md)); business API keys and webhooks have tables and lists, but nothing sends or accepts them and creating one is switched off (`business_integrations`). What exists today is in the [roadmap](../product/ROADMAP.md).
 
 | Version | Theme | Focus | Status |
 |---------|-------|-------|--------|
@@ -58,21 +60,23 @@ Status is not tracked per version: many of these areas already exist in the code
 | [v1.2 — Feed & Social](./v1.2-feed-social/README.md) | Core Loop | Feed quality, post composer, stories, likes, comments, hashtags | Not tracked |
 | [v1.3 — Marketplace](./v1.3-marketplace/README.md) | Commerce | Product listings, search/filter, cart, checkout, orders | Not tracked |
 | [v1.4 — Showrooms](./v1.4-showrooms/README.md) | Business Identity | Showroom builder, sections, templates, public view, SEO | Not tracked |
-| [v1.5 — Tasks & Gigs](./v1.5-tasks-gigs/README.md) | Service Economy | Task board, bidding, map view, task completion flow | Not tracked |
+| [v1.5 — Tasks & Gigs](./v1.5-tasks-gigs/README.md) | Service Economy | Task board, bidding, map view, task completion flow | Deferred, not active |
 | [v1.6 — Messaging](./v1.6-messaging/README.md) | Real-time Communication | DMs, groups, channels, presence, media, notifications | Not tracked |
 | [v1.7 — Discover](./v1.7-discover/README.md) | Content Discovery | Search, explore, hashtags, trending, nearby map, suggestions | Not tracked |
-| [v1.8 — Jobs, Events, Courses](./v1.8-jobs-events-courses/README.md) | Community Value | Job board, event listings, course pages, applications | Not tracked |
+| [v1.8 — Jobs, Events, Courses](./v1.8-jobs-events-courses/README.md) | Community Value | Job board, event listings, course pages, applications | Deferred, not active |
 | [v1.9 — Wallet & Payments](./v1.9-wallet-payments/README.md) | Money Flow | Wallet, top-up, withdraw, Stripe, Chapa, commissions, referral | Retired (wallet and commission removed 2026-10-16) |
 | [v2.0 — Performance & PWA](./v2.0-performance-pwa/README.md) | Speed & Installability | Core Web Vitals, PWA, offline, image optimization, code splitting | Not tracked |
 | [v2.1 — Accessibility & i18n](./v2.1-accessibility-i18n/README.md) | Inclusion | WCAG 2.1 AA, Amharic, keyboard nav, screen reader support | Not tracked |
 | [v2.2 — Admin & Analytics](./v2.2-admin-analytics/README.md) | Platform Health | Admin panel, seller analytics, moderation, feature flags | Not tracked |
 | [v2.3 — AI & Intelligence](./v2.3-ai-intelligence/README.md) | Smart Features | AI assistant, feed ranking, product descriptions, smart search | Not tracked |
-| [v2.4 — Developer Platform](./v2.4-developer-platform/README.md) | Open Infrastructure | Public API, webhooks, OAuth, embed widget, integration marketplace | Not tracked |
+| [v2.4 — Developer Platform](./v2.4-developer-platform/README.md) | Open Infrastructure | Public API, webhooks, OAuth, embed widget, integration marketplace | Not built |
 | [v3.0 — Scale & Growth](./v3.0-scale-growth/README.md) | Expansion | Mobile app, multi-language, partner APIs, monetization | Not tracked |
 
 ---
 
 ## How to Use This Folder
+
+> **Outdated (2026-12-21):** the steps below describe how the plans were used in August 2026. Read a folder only for its history.
 
 1. **Open the current version folder** — each has a `README.md` with scope, goals, and success criteria
 2. **Read the audit** — each section has an `audit.md` showing current state vs. target state
@@ -94,4 +98,4 @@ Every improvement in this strategy is measured against:
 
 ---
 
-*Last updated: 2026-12-05*
+*Last updated: 2026-12-21*

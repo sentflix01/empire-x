@@ -8,6 +8,10 @@
 
 Product reviews and star ratings: create/update with purchase-bias checks, per-product rating aggregates consumed by marketplace cards.
 
+Audit batch 12 (2026-12-20):
+- NB-477: the purchase check accepts any line of a paid cart order (`order_items`), not only the order's first product.
+- NB-478: `GET /product/:productId` returns 20 reviews at a time with a keyset cursor (`created_at DESC, id DESC`, base64url `iso|uuid`); `?paged=1` gives `{ reviews, next_cursor }`; without it the first page is a plain array. `GET /product/:productId/mine` returns the caller's own review.
+
 ## 3. What does it do?
 
 

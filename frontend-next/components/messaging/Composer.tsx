@@ -11,6 +11,8 @@ import EmojiInsertButton from '@/components/ui/EmojiInsertButton';
 import { cn } from '@/lib/utils';
 import { enterSends } from '@/lib/chatRules';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/businessFeed';
+import '@/lib/english/messages';
 
 const MAX_LENGTH = 4000;
 const draftKey = (id: string) => `nodbusiness:chat-draft:${id}`;

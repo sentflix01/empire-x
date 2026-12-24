@@ -16,6 +16,7 @@
 import React, { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/auth';
 import { Loader2, ShieldCheck } from 'lucide-react';
 import client from '@/lib/api/client';
 import { useAuth } from '@/lib/AuthContext';

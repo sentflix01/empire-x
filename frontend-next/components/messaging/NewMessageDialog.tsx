@@ -11,6 +11,9 @@ import { useStartChat } from '@/lib/messaging';
 import UserIdentity from '@/components/ui/UserIdentity';
 import { uniquePeople } from '@/lib/chatDisplay';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/messages';
+import '@/lib/english/postCard';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 
 interface Person { user_id: string; display_name?: string | null; avatar_url?: string | string[] | null; headline?: string | null; is_verified?: boolean }
 
@@ -24,9 +27,12 @@ export default function NewMessageDialog({ suggestions, me, onClose }: {
   const [results, setResults] = useState<Person[] | null>(null);
   const [searching, setSearching] = useState(false);
   const input = useRef<HTMLInputElement | null>(null);
+  const panel = useRef<HTMLDivElement | null>(null);
   const close = useRef(onClose);
   close.current = onClose;
   const chat = useStartChat();
+  // Keeps Tab inside the dialog and returns focus on close (audit NB-300).
+  useDialogFocus(panel, true, { autoFocus: false });
 
   useEffect(() => {
     input.current?.focus();
@@ -52,8 +58,8 @@ export default function NewMessageDialog({ suggestions, me, onClose }: {
   const people = uniquePeople(results ?? suggestions).filter((p) => String(p.user_id) !== String(me));
 
   return (
-    <div className="fixed inset-0 z-chat-dialog flex items-stretch justify-center bg-black/50 sm:items-center sm:p-4" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-labelledby="new-message-title" onClick={(e) => e.stopPropagation()}
+    <div className="fixed inset-0 z-chat-dialog flex items-stretch justify-center bg-black/50 sm:items-center sm:p-4" role="presentation" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div ref={panel} role="dialog" aria-modal="true" aria-labelledby="new-message-title"
         className="flex h-full w-full flex-col overflow-hidden bg-card shadow-xl sm:h-auto sm:max-h-[85dvh] sm:max-w-md sm:rounded-2xl">
         <div className="flex items-center justify-between border-b border-border/30 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-3">
           <h2 id="new-message-title" className="text-base font-semibold">{t('messages.newMessageLabel')}</h2>
@@ -67,7 +73,7 @@ export default function NewMessageDialog({ suggestions, me, onClose }: {
             <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('messages.searchPeopleByName')} aria-label={t('messages.searchPeopleLabel')}
               className="h-11 w-full rounded-xl border border-border bg-secondary ps-10 pe-4 text-sm outline-none focus:ring-2 focus:ring-primary/30" />
           </div>
-          <p className="px-1 pb-1 pt-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+          <p className="px-1 pb-1 pt-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">
             {results === null ? 'Suggested' : searching ? 'Searching…' : `Results · ${people.length}`}
           </p>
         </div>

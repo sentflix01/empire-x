@@ -19,6 +19,7 @@ import { useRouter } from 'next/navigation';
 import { Copy, EyeOff, Globe, Loader2, Pencil, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/site';
 import { tx } from '@/lib/tx';
 import { Button } from '@/components/ui/button';
 import {

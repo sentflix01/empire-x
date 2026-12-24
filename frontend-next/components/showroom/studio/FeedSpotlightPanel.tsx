@@ -16,6 +16,9 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Loader2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/billing';
+import '@/lib/english/orders';
+import '@/lib/english/studio';
 import { tx } from '@/lib/tx';
 import { apiFetch } from '@/lib/api/client';
 import { usePlanFeatures } from '@/lib/usePlanFeatures';
@@ -319,7 +322,7 @@ export default function FeedSpotlightPanel({
                   <span className="min-w-0 flex-1 text-sm font-medium">
                     {labelFor(type)}
                     {emptyChoices.has(type) && (
-                      <span className="block text-[11px] font-normal text-muted-foreground" data-testid={`spotlight-missing-${type}`}>
+                      <span className="block text-xs font-normal text-muted-foreground" data-testid={`spotlight-missing-${type}`}>
                         {t('studio.spotPanel.noContent')} {missing(type) ?? t('studio.spotPanel.addContent')}
                       </span>
                     )}
@@ -337,7 +340,7 @@ export default function FeedSpotlightPanel({
                   )}
                   {sectionIds.includes(type) && sectionIds.length > 1 && (
                     <span className="flex shrink-0 items-center gap-1">
-                      <span className="text-[11px] text-muted-foreground">{t('studio.spotPanel.tabN', { n: sectionIds.indexOf(type) + 1 })}</span>
+                      <span className="text-xs text-muted-foreground">{t('studio.spotPanel.tabN', { n: sectionIds.indexOf(type) + 1 })}</span>
                       <button type="button" onClick={(e) => { e.preventDefault(); move(type, -1); if (sectionIds.indexOf(type) <= 1) (e.currentTarget.nextElementSibling as HTMLElement | null)?.focus(); }} disabled={sectionIds.indexOf(type) === 0}
                         aria-label={t('studio.spotPanel.earlier', { name: labelFor(type) })} className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-secondary disabled:opacity-30">
                         <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
@@ -384,7 +387,9 @@ export default function FeedSpotlightPanel({
             <div className="mt-2 flex flex-wrap gap-2">
               <Button size="sm" onClick={() => { void save(); }} disabled={saving}>{t('common.save')}</Button>
               <Button size="sm" variant="outline" onClick={discard}>{t('studio.spotPanel.discard')}</Button>
-              <Button size="sm" variant="ghost" onClick={() => setConfirmClose(false)} autoFocus>{t('studio.spotPanel.keepEditing')}</Button>
+              <Button size="sm" variant="ghost" onClick={() => setConfirmClose(false)}
+                // eslint-disable-next-line jsx-a11y/no-autofocus -- focus moves to the safe choice in the confirmation the user opened (audit NB-070)
+                autoFocus>{t('studio.spotPanel.keepEditing')}</Button>
             </div>
           </div>
         )}

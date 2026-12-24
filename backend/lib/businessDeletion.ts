@@ -15,6 +15,8 @@
 import type { PoolClient } from 'pg';
 import pool from '../db/pool';
 import logger from './logger';
+import { runExclusive } from './jobLease';
+import { businessHasEvidence } from './moderationRetention';
 
 export const CLOSING_DAYS = 30;
 export const DELETION_REASONS = ['closing', 'duplicate', 'rebranding', 'moving', 'other'] as const;
@@ -149,7 +151,8 @@ export async function closingNotice(businessId: string, db: Db = pool): Promise<
 
 /**
  * Scheduled job: delete businesses whose closing period has ended. A business
- * that still has an unfinished order waits for the next run (and is logged).
+ * that still has an unfinished order, or a reported or held website or review
+ * (NB-309), waits for the next run (and is logged).
  */
 export async function runBusinessDeletions(): Promise<{ deleted: number; waiting: number }> {
   const { rows: due } = await pool.query<{ id: string; business_id: string | null; owner_id: string; business_name: string }>(
@@ -172,6 +175,12 @@ export async function runBusinessDeletions(): Promise<{ deleted: number; waiting
           await client.query('ROLLBACK');
           waiting += 1;
           logger.warn({ requestId: request.id, openOrders: activity.open_orders }, 'Business closing waits for unfinished orders');
+          continue;
+        }
+        if (await businessHasEvidence(client, request.business_id)) {
+          await client.query('ROLLBACK');
+          waiting += 1;
+          logger.warn({ requestId: request.id }, 'Business closing waits for a moderation decision');
           continue;
         }
         await deleteBusinessRecord(client, request.business_id, request.owner_id);
@@ -203,7 +212,8 @@ const INTERVAL_MS = 15 * 60 * 1000;
 export function startBusinessDeletions(): void {
   const enabled = process.env.NODE_ENV === 'production' || process.env.BUSINESS_DELETION_JOB_ENABLED === 'true';
   if (!enabled) return;
-  setInterval(() => { void runBusinessDeletions().catch(() => undefined); }, INTERVAL_MS).unref();
+  // One instance at a time, shared with POST /internal/jobs (audit NB-081).
+  setInterval(() => { void runExclusive('business-deletions', 30 * 60, runBusinessDeletions); }, INTERVAL_MS).unref();
 }
 
 export class DeletionReviewError extends Error {

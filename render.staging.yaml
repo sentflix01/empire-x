@@ -1,0 +1,71 @@
+# render.staging.yaml — a staging backend for previews (audit NB-096).
+#
+# Render never reads this file by itself: it looks for render.yaml only. Use it
+# once, by hand, after reading docs/operations/STAGING_PREVIEWS.md.
+#
+#   Create it in a SEPARATE free Render workspace, not in production's.
+#   Free hours (750 a month) are counted for a whole workspace, and production
+#   already uses almost all of them. When they run out, Render suspends every
+#   free service in that workspace until the next month.
+#
+#   Render (staging workspace) → New → Blueprint → this repository,
+#   branch: staging, Blueprint Path: render.staging.yaml
+#
+# Every secret here is new. Never copy a value from production.
+
+services:
+  - type: web
+    name: nodbusiness-backend-staging
+    runtime: docker
+    region: frankfurt           # cannot be changed after creation (NB-348)
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free                  # sleeps after 15 minutes; do not add a keep-awake ping
+    branch: staging
+    autoDeployTrigger: checksPass
+    healthCheckPath: /livez
+
+    envVars:
+      - key: NODE_ENV
+        value: production       # same security checks as production
+      - key: DATABASE_URL
+        sync: false             # the STAGING Supabase project, transaction pooler (port 6543)
+      - key: DB_SSL_CA_FILE
+        value: /app/certs/prod-ca-2021.crt
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MFA_ENCRYPTION_KEY
+        generateValue: true
+      - key: OTP_SALT
+        generateValue: true
+      - key: JOBS_SECRET
+        generateValue: true
+      - key: FRONTEND_URL       # branch previews of this Vercel project; test data only
+        value: https://nodbusiness-git-*-sentflixs-projects.vercel.app
+      - key: ADMIN_MFA_REQUIRED
+        value: "false"          # test admins only
+      # Email: a separate test mailbox (see "Email on staging" in the guide).
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_SECURE
+        value: "false"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      # Files: buckets of the STAGING Supabase project.
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_STORAGE_KEY
+        sync: false
+      - key: SUPABASE_BUCKET
+        value: uploads
+      - key: PRIVATE_SUPABASE_BUCKET
+        value: private-documents
+      # Payments stay off: no Stripe or Chapa key here means nobody can be charged.
+      - key: LOG_LEVEL
+        value: info

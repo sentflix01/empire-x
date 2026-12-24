@@ -13,6 +13,7 @@
 import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { ArrowDown, ArrowUp, GripVertical, PenLine, Plus, Search, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/studio';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import WordsMenu, { type WordsEntry } from '@/components/showroom/studio/WordsMenu';
@@ -196,7 +197,7 @@ function AddSectionPicker({ after, label, editing }: { after: string; label: str
           )}
           {groups.map((g) => (
             <section key={g.id} aria-label={t(g.title)}>
-              <h3 className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{t(g.title)}</h3>
+              <h3 className="px-3 pb-1 pt-2 text-xs font-bold uppercase tracking-wide text-muted-foreground">{t(g.title)}</h3>
               <ul>
                 {g.available.map((sec) => (
                   <li key={sec.key}>
@@ -780,6 +781,10 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
   };
 
   return (
+    // The studio's click-to-edit on the preview is a mouse shortcut; every
+    // action has a keyboard route through the section's Edit button, the item
+    // toolbars and the add-words chips (audit NB-070).
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
     <div
       ref={frameRef}
       onClickCapture={onClickCapture}
@@ -895,7 +900,7 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
         />
       )}
       {(missing.length > 0 || detailChips.length > 0) && (
-        <div onClick={(e) => e.stopPropagation()} data-add-chips="" className="relative z-20 flex flex-wrap gap-1.5 px-2 pb-2 pt-1 font-sans">
+        <div role="presentation" onClick={(e) => e.stopPropagation()} data-add-chips="" className="relative z-20 flex flex-wrap gap-1.5 px-2 pb-2 pt-1 font-sans">
           {missing.length > 0 && (
             <div role="group" aria-label={t('studio.addWords.group', { name: label })} data-add-words="" className="contents">
               {missing.map((f) => (

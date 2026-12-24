@@ -20,6 +20,8 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/feed';
+import '@/lib/english/promo';
 import PromoGuide from '@/components/promo/PromoGuide';
 import PromoVideo from '@/components/promo/PromoVideo';
 import { PROMO } from '@/lib/promoAssets';
@@ -57,7 +59,7 @@ export default function FeedPromoBanner({ isAuthenticated }: { isAuthenticated: 
           className="max-w-[250px] transition-opacity duration-200 motion-reduce:transition-none"
           style={{ opacity: level }}
         >
-          <div className="mb-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-white ring-1 ring-white/40">
+          <div className="mb-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-white ring-1 ring-white/40">
             <Sparkles className="h-3 w-3" aria-hidden="true" />
             {t('common.showroomStudio')}
           </div>
@@ -69,7 +71,7 @@ export default function FeedPromoBanner({ isAuthenticated }: { isAuthenticated: 
         </div>
         <div className="mt-4 flex items-center gap-3">
           <Link href={isAuthenticated ? "/showroom/create" : "/register"}
-            className="inline-flex h-10 shrink-0 items-center rounded-xl bg-white px-5 text-sm font-bold text-primary shadow-md shadow-black/10 transition-all duration-200 hover:bg-primary-subtle hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
+            className="inline-flex h-10 shrink-0 items-center rounded-xl bg-white px-5 text-sm font-bold text-brand-blue shadow-md shadow-black/10 transition-all duration-200 hover:bg-white/90 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
             {isAuthenticated ? t('feed.getStarted') : 'Join Free'}
           </Link>
           {bannerPlayable && (

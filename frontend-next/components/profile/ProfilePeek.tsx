@@ -12,8 +12,11 @@ import SafeImage from '@/components/ui/SafeImage';
  *     onClose={() => ...}
  *   />
  */
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import LoadingState from '@/components/ui/LoadingState';
+import '@/lib/english/profile';
+import '@/lib/english/spotlight';
 import Link from 'next/link';
 import { createPortal } from "react-dom";
 import { entities } from "@/lib/api/entities";
@@ -26,6 +29,7 @@ import {
   Minimize2, UserIcon, Store, MapPin,
 } from "lucide-react";
 import VerifiedBadge from "@/components/ui/VerifiedBadge";
+import { useDialogFocus } from "@/hooks/useDialogFocus";
 import { fillForWhiteText } from '@/lib/contrast';
 import { formatAmount } from '@/lib/money';
 import { loadUserProfiles, loadOwnerBusinesses } from '@/lib/api/batchedLookups';
@@ -165,9 +169,7 @@ function PersonalProfileEmbed({ profile }: any) {
       <div>
         <h3 className="font-semibold text-sm mb-3 px-1">{t('profile.tab.posts')}</h3>
         {loadingPosts ? (
-          <div className="flex justify-center py-8">
-            <div className="w-6 h-6 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-          </div>
+          <LoadingState className="py-8" />
         ) : posts.length === 0 ? (
           <div className="bg-card rounded-2xl border border-border/50 p-8 text-center text-sm text-muted-foreground">
             {t('profile.noPosts')}
@@ -211,7 +213,7 @@ function BusinessProfileEmbed({ profile, business, businesses, themeColor }: any
       <div className="bg-card rounded-2xl border border-border/50 overflow-hidden">
         <div
           className="h-28 relative"
-          style={{ background: `linear-gradient(135deg, ${themeColor}cc, ${themeColor}66)` }}
+          style={{ background: themeColor }}
         >
           {biz.business_cover_url && (
             <SafeImage fill={false} width={800} height={600} loading="lazy" src={biz.business_cover_url} alt={`${biz.business_name || 'Business'}'s cover`} className="w-full h-full object-cover" />
@@ -382,6 +384,10 @@ export default function ProfilePeek({
     setPeekView(initialView);
   }, [authorId, initialView]);
 
+  // Keyboard focus moves into the panel, stays there and returns to the opener (audit NB-332).
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(panelRef);
+
   useEffect(() => {
     const h = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     document.addEventListener("keydown", h);
@@ -395,12 +401,17 @@ export default function ProfilePeek({
     (profile as any)?.business_theme_color ??
     "#2563EB";
   const isOwner = currentUser?.id === (profile as any)?.user_id;
+  const peekTitle: string = peekView === "personal"
+    ? ((profile as any)?.display_name ?? authorName ?? t('nav.profile'))
+    : ((profile as any)?.business_name ?? primaryBiz?.business_name ?? t('postCardMenu.business'));
 
   return createPortal(
     <AnimatePresence>
       {/* Backdrop — maps are isolated (isolate), so the modal layer is enough */}
       <motion.div
-        className="fixed inset-0 z-modal flex items-start justify-center pt-16 px-4 bg-transparent pointer-events-none"
+        className="fixed inset-0 z-modal flex items-start justify-center pt-16 px-4 bg-black/40"
+        role="presentation"
+        onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
         initial={{ y: -8 }}
         animate={{ y: 0 }}
         exit={{ y: -8 }}
@@ -408,7 +419,12 @@ export default function ProfilePeek({
       >
         {/* Modal panel — drops from top */}
         <motion.div
-          className="relative flex flex-col bg-card text-card-foreground border border-border rounded-2xl shadow-2xl overflow-hidden w-full pointer-events-auto"
+          ref={panelRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label={peekTitle}
+          tabIndex={-1}
+          className="relative flex flex-col bg-card text-card-foreground border border-border rounded-2xl shadow-2xl overflow-hidden w-full outline-none"
           style={{
             maxWidth: "480px",
             maxHeight: "78vh",
@@ -419,7 +435,6 @@ export default function ProfilePeek({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ scale: 0.95, y: -20 }}
           transition={{ type: "spring", stiffness: 420, damping: 36 }}
-          onClick={e => e.stopPropagation()}
         >
           {/* Header */}
           <div
@@ -428,15 +443,13 @@ export default function ProfilePeek({
           >
             <div className="flex items-center gap-3 min-w-0">
               <p className="font-semibold text-sm truncate">
-                {peekView === "personal"
-                  ? ((profile as any)?.display_name ?? authorName ?? t('nav.profile'))
-                  : ((profile as any)?.business_name ?? primaryBiz?.business_name ?? t('postCardMenu.business'))}
+                {peekTitle}
               </p>
               {hasBusiness && (
                 <div className="flex bg-secondary/70 rounded-full p-0.5 gap-0.5 ring-1 ring-border/40 shrink-0">
                   <button
                     onClick={() => setPeekView("personal")}
-                    className={`px-3 py-1 rounded-full text-[11px] font-semibold flex items-center gap-1 transition-all ${
+                    className={`px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1 transition-all ${
                       peekView === "personal"
                         ? "bg-primary text-white shadow-sm"
                         : "text-muted-foreground hover:text-foreground"
@@ -446,7 +459,7 @@ export default function ProfilePeek({
                   </button>
                   <button
                     onClick={() => setPeekView("business")}
-                    className={`px-3 py-1 rounded-full text-[11px] font-semibold flex items-center gap-1 transition-all ${
+                    className={`px-3 py-1 rounded-full text-xs font-semibold flex items-center gap-1 transition-all ${
                       peekView === "business"
                         ? "text-white shadow-sm"
                         : "text-muted-foreground hover:text-foreground"

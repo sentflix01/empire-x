@@ -28,5 +28,7 @@
   "fix": "Add DB tests for directOrderExpiry (expire, release stock, idempotent re-run), wallet withdrawal (balance check, concurrency, 410 on retired routes), coupons validation; promote this audit's order-journey script to a test.",
   "effort": "M",
   "found_on": "2026-11-06",
-  "environment": "repository"
+  "environment": "repository",
+  "resolution": "fixed",
+  "fixed_in": "FIXES.md (F-051)"
 }

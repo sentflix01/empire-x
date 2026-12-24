@@ -163,6 +163,22 @@
         "documentation",
         "positive"
       ]
+    },
+    "resolution": {
+      "description": "Required for every finding that is not POSITIVE. fixed needs fixed_in; open and accepted need resolution_note.",
+      "enum": [
+        "open",
+        "fixed",
+        "accepted"
+      ]
+    },
+    "fixed_in": {
+      "description": "Evidence of the fix: commit, pull request, test, or a row in FIXES.md.",
+      "type": "string"
+    },
+    "resolution_note": {
+      "description": "open: what is missing. accepted: who accepted the risk, when and why.",
+      "type": "string"
     }
   }
 }

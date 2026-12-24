@@ -3,7 +3,7 @@
 > **Published in the app** at `/community-guidelines` and in the Service
 > Agreement's "Community Guidelines" tab (`frontend-next/views/CommunityGuidelines.tsx`).
 > This page is the source text: change both together.
-> **Last updated:** 2026-12-09 (rewritten from the product's real enforcement:
+> **Last updated:** 2026-12-21 (team notes only: report targets, restore; the published text is unchanged). 2026-12-09 (rewritten from the product's real enforcement:
 > audit NB-117, NB-118, NB-119; decision 2026-12-09 "Legal texts and community
 > guidelines aligned with the code"). A lawyer should review it before the
 > production clone launches.
@@ -136,9 +136,9 @@ email nodbusinesses@gmail.com; for anything involving a child's safety, put
 
 | Text above | Implementation |
 |---|---|
-| Automatic check of posts and messages | `backend/lib/clef.ts` (Cloudflare Workers AI classifier), called from `backend/routes/posts.ts` and `backend/routes/messages.ts`. Blocks clear spam or policy hits with a 400; flags doubtful content into the report queue (`flagContent` in `backend/lib/moderation.ts`). Fails open when unconfigured. |
-| Report button | `POST /api/moderation/report` (`backend/routes/moderation.ts`); targets: user, post, product, comment, message, business review. The feed's post, comment and person menus and the chat room have the button. |
-| Remove, warn, suspend | `POST /api/moderation/reports/:id/action` with `remove_content`, `warn`, `ban` or `dismiss` and a reason. Removal is soft (`removed_at`, `removal_reason`); a ban sets `users.is_banned` and ends all sessions. Admins can lift a ban (`POST /api/admin/users/:id/unban`). There is no route to restore removed content; that needs a database change today. |
+| Automatic check of posts, comments and messages | `backend/lib/clef.ts` (Cloudflare Workers AI classifier), called from `backend/routes/posts.ts` and `backend/routes/messages.ts`. Blocks clear spam or policy hits with a 400; flags doubtful content into the report queue (`flagContent` in `backend/lib/moderation.ts`). Fails open when unconfigured. |
+| Report button | `POST /api/moderation/report` (`backend/routes/moderation.ts`); targets: user, post, product, comment, story, message, business review, website. The list of buttons is in [MODERATION_POLICY.md §2](MODERATION_POLICY.md#2-what-can-be-reported). |
+| Remove, warn, suspend | `POST /api/moderation/reports/:id/action` with `remove_content`, `warn`, `ban` or `dismiss` and a reason. Removal is soft (`removed_at`, `removal_reason`); a ban sets `users.is_banned` and ends all sessions. Admins can lift a ban (`POST /api/admin/users/:id/unban`). Removed content comes back through a reversed appeal; admins can also restore a taken-down website (Admin → Websites). |
 | Notification with the reason | `notify()` in `backend/lib/moderation.ts` sends the owner a `moderation` notification; reporters get the outcome, and the owner is never told who reported. Every action is audit-logged. |
 | Appeals | `backend/lib/appeals.ts` and `routes/appeals.ts` (migrate101): one appeal per decision, 180 days (`APPEAL_WINDOW_DAYS` in `frontend-next/lib/legalIdentity.ts` and the backend), signed in at `/account/standing` or signed out at `/appeal` with an emailed code; reviewed in Admin → Appeals by an admin other than the decider unless no other admin exists (recorded; never for child safety). 14-day reply target is `APPEAL_REPLY_DAYS`, a target only. Decision: DECISIONS.md 2026-12-09 "App batch", decision 3. |
 
@@ -151,7 +151,8 @@ The rule set and the reply target are **Proposed (owner to confirm)**; the appea
 its 180-day window were accepted on 2026-12-09 (DECISIONS.md "App batch", decision 3).
 
 **Statement of reasons:** the moderation notification (`APPEAL_HINT` in `backend/lib/moderation.ts`)
-says how to appeal and links to Account standing. Operating procedures for moderators are in
+says how to appeal and links to Account standing. The enforcement policy is
+[MODERATION_POLICY.md](MODERATION_POLICY.md); operating procedures for moderators are in
 [CONTENT_MODERATION_OPS.md](CONTENT_MODERATION_OPS.md).
 
 **Legal basis for the rules** (see the decision entry for sources): Ethiopia's Hate Speech and

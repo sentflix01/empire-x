@@ -7,6 +7,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 
+vi.mock('react-i18next', async () => (await import('@/test/utils/i18nMock')).reactI18nextMock);
 vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams('tab=privacy'), useRouter: () => ({ push: vi.fn(), back: vi.fn() }) }));
 vi.mock('next/link', () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
 
@@ -108,5 +109,16 @@ describe('Service Agreement page', () => {
     expect(first.getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(first);
     expect(first.getAttribute('aria-expanded')).toBe('true');
+  });
+});
+
+describe('people named in orders (audit batch 28)', () => {
+  it('the privacy policy says a child\'s details can be in an order, who gives them and when they go', () => {
+    const { container } = render(<ServiceAgreement />);
+    openAll();
+    const text = container.textContent ?? '';
+    expect(text).toMatch(/parent or guardian gives the child’s first name and age or date of birth/);
+    expect(text).toMatch(/details of any child or other person you ordered for, are removed from your orders at once/);
+    expect(text).toMatch(/Newsletter sign-ups on a business website/);
   });
 });

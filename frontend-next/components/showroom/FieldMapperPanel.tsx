@@ -5,6 +5,7 @@ import { FieldMapping } from '../../types/externalApi';
 import { computePreview } from '../../lib/externalMappingPreview';
 import { apiFetch } from '@/lib/api/client';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/studio';
 import { tx } from '@/lib/tx';
 
 export interface FieldDef {
@@ -266,7 +267,7 @@ export default function FieldMapperPanel({
           </button>
 
           {testError && (
-            <p className="text-[11px] text-destructive font-medium">{testError}</p>
+            <p className="text-xs text-destructive font-medium">{testError}</p>
           )}
 
           {sampleKeys.length > 0 && (
@@ -274,7 +275,7 @@ export default function FieldMapperPanel({
               <button
                 type="button"
                 onClick={() => setSampleKeysOpen((o) => !o)}
-                className="w-full flex items-center justify-between px-3 py-2 text-[11px] font-semibold text-muted-foreground hover:bg-secondary/40 transition-colors"
+                className="w-full flex items-center justify-between px-3 py-2 text-xs font-semibold text-muted-foreground hover:bg-secondary/40 transition-colors"
               >
                 <span>{t('studio.mapper.detected', { count: sampleKeys.length })}</span>
                 {sampleKeysOpen ? (
@@ -288,7 +289,7 @@ export default function FieldMapperPanel({
                   {sampleKeys.map((k) => (
                     <span
                       key={k}
-                      className="text-[10px] font-mono bg-secondary/60 text-foreground px-2 py-0.5 rounded-lg border border-border/40"
+                      className="text-xs font-mono bg-secondary/60 text-foreground px-2 py-0.5 rounded-lg border border-border/40"
                     >
                       {k}
                     </span>
@@ -304,7 +305,7 @@ export default function FieldMapperPanel({
           <button
             type="button"
             onClick={() => setPasteOpen((o) => !o)}
-            className="w-full flex items-center justify-between px-3 py-2 text-[11px] font-semibold text-muted-foreground hover:bg-secondary/40 transition-colors"
+            className="w-full flex items-center justify-between px-3 py-2 text-xs font-semibold text-muted-foreground hover:bg-secondary/40 transition-colors"
           >
             <span className="flex items-center gap-1.5">
               <ClipboardPaste className="w-3.5 h-3.5" />
@@ -320,32 +321,33 @@ export default function FieldMapperPanel({
                 rows={5}
                 spellCheck={false}
                 placeholder={t('studio.mapper.pastePlaceholder', { a: '[{"name": "Widget", "price": 10}]', b: '{"items": [{"title": "Hat"}]}' })}
-                className="w-full text-[11px] font-mono px-2.5 py-2 rounded-lg border border-border/60 bg-card dark:bg-background focus:outline-none focus:ring-1 focus:ring-primary resize-y"
+                className="w-full text-xs font-mono px-2.5 py-2 rounded-lg border border-border/60 bg-card dark:bg-background focus:outline-none focus:ring-1 focus:ring-primary resize-y"
               />
               {preview.parseError && (
-                <p className="text-[11px] text-destructive font-medium">{preview.parseError}</p>
+                <p className="text-xs text-destructive font-medium">{preview.parseError}</p>
               )}
               {!preview.parseError && rawSample.trim() && preview.mappedSample && (
                 <div>
-                  <p className="text-[10px] font-semibold text-muted-foreground mb-1">
+                  <p className="text-xs font-semibold text-muted-foreground mb-1">
                     {t('studio.mapper.live')}
                   </p>
-                  <pre className="text-[10px] font-mono bg-secondary/60 rounded-lg p-2 overflow-auto max-h-40 border border-border/40">
+                  <pre className="text-xs font-mono bg-secondary/60 rounded-lg p-2 overflow-auto max-h-40 border border-border/40">
                     {JSON.stringify(preview.mappedSample, null, 2)}
                   </pre>
                 </div>
               )}
               {!preview.parseError && rawSample.trim() && !preview.mappedSample && (
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   {t('studio.mapper.typePath')}
                 </p>
               )}
               {preview.detectedKeys.length > 0 && (
                 <div className="flex flex-wrap gap-1.5">
                   {preview.detectedKeys.map((k) => (
-                    <span
+                    <button
+                      type="button"
                       key={k}
-                      className="text-[10px] font-mono bg-secondary/60 text-foreground px-2 py-0.5 rounded-lg border border-border/40 cursor-pointer hover:bg-secondary"
+                      className="text-xs font-mono bg-secondary/60 text-foreground px-2 py-0.5 rounded-lg border border-border/40 cursor-pointer hover:bg-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
                       onClick={() => {
                         // Clicking a detected key fills the first empty row — quick mapping.
                         const empty = rows.find((r) => !r.sourcePath.trim());
@@ -353,7 +355,7 @@ export default function FieldMapperPanel({
                       }}
                     >
                       {k}
-                    </span>
+                    </button>
                   ))}
                 </div>
               )}
@@ -369,7 +371,7 @@ export default function FieldMapperPanel({
               className="flex items-center gap-2 p-2.5 bg-secondary/40 rounded-xl border border-border/50"
             >
               {/* Target field label */}
-              <span className="text-[11px] font-semibold text-muted-foreground w-28 shrink-0 truncate">
+              <span className="text-xs font-semibold text-muted-foreground w-28 shrink-0 truncate">
                 {row.label}
               </span>
 
@@ -386,7 +388,7 @@ export default function FieldMapperPanel({
               {rawSample.trim() && !preview.parseError && (
                 <span
                   title={preview.values[row.targetField] || t('studio.mapper.noMatchSample')}
-                  className={`text-[10px] font-mono max-w-[7rem] truncate px-2 py-0.5 rounded-lg border shrink-0 ${
+                  className={`text-xs font-mono max-w-[7rem] truncate px-2 py-0.5 rounded-lg border shrink-0 ${
                     row.sourcePath.trim() && preview.values[row.targetField]
                       ? 'bg-success-subtle text-success border-success/30'
                       : row.sourcePath.trim()
@@ -437,13 +439,13 @@ export default function FieldMapperPanel({
           </button>
 
           {saveError && (
-            <p className="text-[11px] text-destructive font-medium">{saveError}</p>
+            <p className="text-xs text-destructive font-medium">{saveError}</p>
           )}
           {saveSuccess && (
-            <p className="text-[11px] text-success font-medium">{t('studio.mapper.saved')}</p>
+            <p className="text-xs text-success font-medium">{t('studio.mapper.saved')}</p>
           )}
           {deleteError && (
-            <p className="text-[11px] text-destructive font-medium">{deleteError}</p>
+            <p className="text-xs text-destructive font-medium">{deleteError}</p>
           )}
         </div>
       </div>

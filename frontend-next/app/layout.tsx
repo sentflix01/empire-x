@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
-import { Inter } from 'next/font/google';
+import { Inter, Noto_Sans_Ethiopic } from 'next/font/google';
 import './globals.css';
 import Providers from './providers';
 import GoogleSignInInit from '@/components/GoogleSignInInit';
+import WebVitals from '@/components/WebVitals';
 import { BRAND } from '@/lib/brandAssets';
 
 // Load Inter via next/font so the --font-body CSS variable is backed by a
@@ -13,6 +14,19 @@ const inter = Inter({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-body',
+});
+
+// Amharic (and Tigrinya, Ge'ez) text in Noto Sans Ethiopic (audit NB-339):
+// Inter has no Ethiopic letters, so each phone drew them in whatever system
+// font it had, or as boxes. The font's unicode-range limits it to Ethiopic
+// characters, so a browser downloads it only for a page that shows Ethiopic
+// text; it is not preloaded, so English pages pay nothing. Proposed, owner to
+// confirm (project-brain/DECISIONS.md, 2026-12-21).
+const ethiopic = Noto_Sans_Ethiopic({
+  subsets: ['ethiopic'],
+  display: 'swap',
+  preload: false,
+  variable: '--font-ethiopic',
 });
 
 export const metadata: Metadata = {
@@ -72,7 +86,7 @@ export default async function RootLayout({
       lang="en"
       data-scroll-behavior="smooth"
       suppressHydrationWarning // needed for next-themes dark mode
-      className={inter.variable}
+      className={`${inter.variable} ${ethiopic.variable}`}
     >
       <body className="min-h-screen bg-background text-foreground antialiased" suppressHydrationWarning>
         <a
@@ -82,6 +96,7 @@ export default async function RootLayout({
           Skip to main content
         </a>
         <GoogleSignInInit />
+        <WebVitals />
         <Providers nonce={nonce}>{children}</Providers>
       </body>
     </html>

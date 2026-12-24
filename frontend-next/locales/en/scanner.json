@@ -1,0 +1,16 @@
+{
+  "noBarcodeInPhoto": "No barcode found in that photo. Try a closer, sharper picture.",
+  "cameraView": "Camera view",
+  "holdInBox": "Hold the barcode inside the box",
+  "lightOff": "Turn light off",
+  "lightOn": "Turn light on",
+  "opening": "Opening the camera…",
+  "start": "Start camera",
+  "denied": "Camera access is off. Allow the camera for this site in your browser settings, or type the number below.",
+  "noCamera": "No camera found. Type the number or pick a photo of the barcode.",
+  "typeNumber": "Type the number",
+  "fromPhoto": "Scan from a photo",
+  "numberPlaceholder": "e.g. 6 290000 000000",
+  "number": "Barcode number",
+  "find": "Find"
+}

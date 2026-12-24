@@ -1,6 +1,6 @@
 # Nodbusiness — API Documentation
 
-Last reviewed: 2026-12-23
+Last updated: 2026-12-22 (live events; admin access to chats, product limits; sales summary; payment alerts); last reviewed: 2026-12-23
 
 > **Scope:** this guide explains the main flows with examples. It does not
 > list every endpoint. The complete, generated list is
@@ -40,18 +40,15 @@ version answers `422 TERMS_NOT_ACCEPTED` / `TERMS_VERSION_OUTDATED` with `curren
 `users.birth_year`, `age_confirmed_at`, `terms_version_accepted` and `terms_accepted_at` are stored; the
 full date is never stored or logged.
 **Password rules** (also for `reset-password` and `change-password`; `backend/lib/passwordPolicy.ts`, audit F-017): 8–128 characters, not one of 17,950 common passwords (`backend/data/common-passwords.txt`, case-insensitive), not the email address or its local part. A failing password answers `422 VALIDATION_ERROR` with a message to show.
-**Response 201:**
+**Response 201** (every valid request, whether or not the address has an account; audit NB-078):
 ```json
-{ "message": "Registration successful. Check your email for the verification code.", "userId": "uuid" }
+{ "message": "Check your email. If the address can be used, we sent a 6-digit verification code. If it already has an account, we sent a note on how to sign in." }
 ```
-**Response 200** (email already registered but never verified):
-```json
-{ "message": "Your account is awaiting verification. A new verification code has been sent.", "pendingVerification": true }
-```
-Re-registering an unverified email replaces its password and name with the new request's,
-so only the person who can read the inbox ends up controlling the account.
+A new address gets a code. A never-verified one gets a new code, and its password and name are
+replaced with the new request's, so only the person who can read the inbox ends up controlling the
+account. A verified or suspended account is not changed; its owner is emailed a note (at most once an hour).
 
-**Errors:** 422 (missing fields, password rules, date of birth, Terms, `AGE_REQUIREMENT`), 403 (account suspended), 409 (verified account with this email exists), 503 (`OTP_DELIVERY_FAILED`)
+**Errors:** 422 (missing fields, password rules, date of birth, Terms, `AGE_REQUIREMENT`), 503 (`OTP_DELIVERY_FAILED`). Older servers answered 403 (suspended) and 409 (verified account exists); the app still handles a 409.
 
 ---
 
@@ -117,6 +114,7 @@ Authenticator-app codes (TOTP, RFC 6238: 6 digits, 30 s) with 10 one-time recove
 | `POST /api/auth/mfa/recovery-codes` | yes | `{ code }` | `{ recovery_codes }` (old ones stop working) |
 
 **Admins:** while `ADMIN_MFA_REQUIRED` is on (default in production), admin-only routes answer `403 { code: "MFA_SETUP_REQUIRED" }` until the admin turns it on in Settings. Not available in Demo.
+The same rule applies where an admin acts on someone else's business (`PUT`/`DELETE /api/businesses/:id`, deletion requests, payment accounts): an admin without two-factor sign-in gets `403 Forbidden`, as any non-owner does (audit NB-574). Admin edits of a business are written to `audit_logs` (`business.admin_update`, the changed field names only).
 
 ---
 
@@ -200,10 +198,25 @@ longer accepts money.
 (without password hash, OTP or tokens), profile, content, orders, reviews,
 messages sent, seller data, partnerships and wallet ledger.
 
+Which tables are exported and what deletion does with each one is listed, with
+reasons, in `backend/lib/userDataMap.ts` (audit NB-037); a database test fails
+when a table that refers to an account is not listed. Since 2026-12-20 the
+export also has business reviews, job applications and listings (jobs, events,
+courses, tasks and bids), tickets and enrolments, savings group records, plan
+payments, commissions and payouts, the person's own reports (without staff
+notes) and appeals, blocks, mutes and restricts, hidden posts and messages,
+reactions and saved messages, live location, and whether two-step sign-in was
+on (never the key or recovery codes). Each list holds at most 10,000 rows; a
+list that was cut is named in `export_notes.truncated`.
+
 ### DELETE /api/auth/me
 "Delete my account". Requires auth. Body `{ confirm: "DELETE", password? }`;
 `password` is required when the account has one. Anonymizes the account and
 keeps financial records (see `docs/decisions/account-deletion-decisions.md`).
+Also deletes two-step sign-in, mutes, restricts, hidden items, reactions, saved
+messages, job applications (and their CV file), pending bids and business
+reviews (unless reported, held or decided on; ratings are recalculated), and
+stops offering the person's courses, events, jobs and open tasks (NB-037).
 Errors: 422 without the confirmation or with a wrong password, 403 demo account,
 409 `WALLET_BALANCE` / `OPEN_ORDERS` / last admin.
 The person's files are deleted after the change is saved: only files they
@@ -305,7 +318,11 @@ Follow or unfollow a user. Requires auth.
 
 ### GET /api/posts
 List posts. Optional query params:
-- `feed=true` — smart feed (recent + popular + random)
+- `feed=true` — ranked home feed. It scores only the newest 500 visible posts from the 7 days before a
+  snapshot time (recency, likes and comments, +30 for people the viewer follows), then continues with every
+  older post, newest first (audit NB-013; DECISIONS 2026-12-18, Proposed). `next_cursor` is opaque: pass it
+  back as `cursor`. It is `"<snapshot ISO>|<offset>"` while ranked posts last and `"k|<µs>|<post id>"` after
+  them; a short ranked page is filled with older posts. A malformed cursor gives `400`.
 - `author_id=uuid` — filter by author
 - `post_type=text|image|product|task|event|poll`
 - `sort=-created_at` · `limit=30`
@@ -329,6 +346,23 @@ Edit a post. Only the author or an admin; others get `403`.
 Accepts `content`, `image_url` (string or `null` to remove the photo) and `post_type`. A post with a photo may have an empty caption; a post must keep text or a photo (`422` otherwise).
 Changing `content` or `image_url` sets `edited_at`, which the feed shows as "Edited", and re-syncs the post's hashtags.
 
+Per-person limits (audit NB-092, `backend/lib/perUserLimit.ts`): per signed-in account and hour, 30 new posts
+(`POST /api/posts`), 60 comments (`POST /api/posts/:id/comments`), 300 likes and reactions together (`POST
+/api/posts/:id/like`, `PUT /api/posts/:id/reaction`, `PUT /api/posts/:postId/comments/:commentId/reaction`) and 60
+follows or unfollows (`POST /api/profiles/follow/:targetUserId`). Over the limit: `429 { error: 'rate_limited',
+message }` with `RateLimit-*` headers. Counts are shared through Redis when it is configured.
+
+Like notifications (audit NB-514): a like or reaction notifies the post's author once per person and post. Liking
+again after unliking, or reacting again, does not notify again (`notifications.actor_id`, migrate124).
+
+Hashtags (audit NB-512): a post links at most 10 different hashtags of up to
+64 characters; further tags stay in the text but are not linked or counted.
+`GET /api/hashtags/trending` returns up to 30 `{ name, post_count, people }`,
+counting only posts of the last 7 days that are not removed, ranked by the
+number of different authors (`people`), then by posts. One account posting a
+tag many times cannot push it to the top. Proposed rule: see DECISIONS.md
+(2026-12-20).
+
 ### DELETE /api/posts/:id
 Delete a post. Only the author or an admin. This is a hard delete. Comments, hashtag links and poll votes cascade. Likes and saves (bookmarks) of the post are removed, and hashtag post counts are decremented.
 **Response:** `{ "success": true }`
@@ -343,7 +377,18 @@ Like or unlike a post. Requires auth.
 - **`DELETE`** on the same paths removes yours. **`GET /api/posts/:id/reactions`** lists counts and the people who reacted, except people who hide their reactions.
 
 ### GET /api/posts/:id/comments
-Get comments for a post. Public.
+Get comments for a post. Public (guests only for posts guests may see).
+
+Paged since 21 Dec 2026 (NB-510): one page of root comments, oldest first, each followed by up to 50 of its
+replies (`reply_count` is the full number). ~~Every comment of the post in one response.~~
+
+| Query | Meaning |
+|---|---|
+| `limit` | Root comments per page, 1–50, default 20. |
+| `cursor` | The `next_cursor` of the previous page (a comment id). Anything else is `422 VALIDATION_ERROR`. |
+| `format=page` | Answer `{ "comments": [...], "next_cursor": "<id>" \| null }`. Without it, the bare array (older clients). |
+
+Each comment carries `reply_count`, `reaction_count`, `top_reactions` (up to 3) and `my_reaction` (null for guests).
 
 ### POST /api/posts/:id/comments
 Add a comment. Requires auth.
@@ -509,7 +554,7 @@ processing, shipped, delivered and completed orders; currencies are never added 
 `product_views`, `product_saves`, `paid_product_orders`, `products` (the 100 most viewed), `by_business`
 (products and views of every business), `recent_orders` (10) and `full`. On a plan without the full analytics
 `full` is `false` and `by_status`, `last_7_days` and `products` are empty.
-**400:** malformed `business_id`. **404:** not a business of this account.
+**422:** malformed `business_id`. **404:** not a business of this account.
 
 ### PUT /api/orders/:id
 Update order status. Requires auth (buyer, seller, or admin).
@@ -1015,12 +1060,14 @@ A business is `public` (default) or `private`, set with `visibility` on
 Signed-in users, owners and admins see private businesses as usual.
 
 **Personal content needs sign-in.** For a signed-out request:
-- `/api/posts` (feed, post, comments) and hashtag posts return only announcement posts of live, public business sites. Any other post returns `401 SIGN_IN_REQUIRED`.
+- `/api/posts` (feed, post, comments) and hashtag posts (`/api/hashtags/:name` and `/api/hashtags/:name/posts`) return only announcement posts of live, public business sites. Any other post returns `401 SIGN_IN_REQUIRED`.
 - Profiles return only business profiles whose owner has a public business. Personal profiles return `401`, and lists leave them out.
 - Search, maps and trending return no people or personal posts.
 - Stories, poll results and `/api/profile-partnerships/profile/:userId` return `401`.
 
 For everyone, an announcement post is hidden once its site is unpublished, expired or hidden by a lapsed subscription.
+
+Hashtag posts and post search follow the feed's rules for signed-in users too: the author's "who sees my posts", blocks either way, the viewer's mutes and hidden posts, and a like count the author hid (`like_count: null` for everyone but the author) (audit NB-502, NB-503). `GET /api/showrooms` lists only published sites unless a signed-in user asks for their own (`owner_id` = their id); a guest asking for `status=draft` or `archived` gets `404` (audit NB-524). People suggestions (`GET /api/suggestions/people`) never show an email address: a member with no name shows as "Member" (audit NB-525).
 
 ## Maps
 
@@ -1105,7 +1152,7 @@ address is public").
 ### GET /api/feed/businesses?sort=nearest|recent&lat=&lon=&radius_km=&limit=20&offset=0
 The Business feed, merged and ordered on the server. Optional auth.
 - Same visibility as `/api/showrooms` and `/api/businesses`: real/demo, paid plan, unexpired sites, guests see public businesses only. A business with its own published site appears once, as the site: linked by `business_id`, or with the same name. (A second card would show the business profile's template sample sections instead of the site the owner keeps up to date.)
-- `sort=nearest` needs `lat` and `lon` (`400` otherwise): businesses with a map pin by distance, then those without a pin, newest first. `sort=recent` (default): newest first.
+- `sort=nearest` needs `lat` and `lon` (`400` otherwise): businesses with a map pin by distance, then those without a pin, newest first. The database picks the nearest 300 sites and 300 business profiles with the same privacy distance (and radius), so a near business is found however many newer ones exist (audit NB-014). `sort=recent` (default): newest first, from the newest 300 of each kind.
 - `radius_km` (with `sort=nearest`, 1–100, chosen by the viewer): only businesses whose pin is within that distance; businesses without a pin drop out. Values outside 0 < x ≤ 100 give `400`; others are rounded to a 0.5 km step and raised to at least 1 km. Without it, nearest first has no distance limit. A business with a private street address is measured between grid cells (see Location grid); ties keep the newest first.
 - `limit` 1–30 (default 20). `next_offset` is `null` on the last page.
 
@@ -1172,10 +1219,10 @@ unpublishes it, the version it replaces is kept: the last 10 per site. An update
 update and draft edits keep nothing.
 - **List:** `{ versions: [{ id, title, replaced_at }] }`, newest first. `replaced_at` is when that version stopped being live.
 - **One version:** `{ id, replaced_at, title, description, category, template, sections, theme_color, cover_image, logo_url }`.
-  `sections` is a JSON string without section types retired since, otherwise as it was; `PUT` checks it against today's rules. A version no longer kept: `404 { error: 'version_not_found', message }`.
+  `sections` is a JSON string without section types retired since, otherwise as it was; `PUT` checks it against today's rules. A version no longer kept: `404` with code `NOT_FOUND`.
 - The site's owner only: `404` for everyone else, admins included, and when the flag is off. `401` signed out; `423 site_taken_down`
   while the site is taken down. Answers are never cached.
-- **Delete one:** `DELETE /api/showrooms/:id/versions/:versionId` → `{ success: true }`, for good; `404 version_not_found` when it is gone. Same access rules.
+- **Delete one:** `DELETE /api/showrooms/:id/versions/:versionId` → `{ success: true }`, for good; `404` when it is gone. Same access rules.
 - There is no restore route. To bring a version back, send its content with `PUT /api/showrooms/:id`; every publishing check applies.
 
 ### Taken-down websites
@@ -1186,6 +1233,11 @@ for everyone, the owner and admins included; a moderator restores it instead.
 Reports a website (its id). Admin → Reports shows it as **Website** with a link to its address; **Take down website**
 is the `remove_content` action. A child-safety reason holds the evidence and alerts admins but does not hide the site
 by itself.
+
+### POST /api/moderation/report with `target_type: "story"`
+Reports a story (its id), since 2026-12-21. Admin → Reports shows it as **Story** with its caption and a link to the photo
+or video. A child-safety reason hides it at once; `remove_content` hides it and keeps it as evidence. All target types:
+`user`, `post`, `product`, `comment`, `message`, `business_review`, `showroom`, `story`.
 
 ### GET /api/admin/showrooms?q=&filter=all|published|taken_down&limit=50&cursor=
 Admin only. Websites newest first, searched by title, address or owner email: `{ showrooms: [{ id, title, slug,
@@ -1296,6 +1348,7 @@ Optional auth. `q` needs at least 2 characters.
 - Every `distance_km` is rounded **up** to the next 0.5 km (never below 0.5) or `null`; no coordinates are returned. `radius_km` and `sort=distance` use the distance between grid cells (see Location grid under Maps), exact only for a business or site whose street address is public.
 - `lat` (−90 to 90) and `lon` (−180 to 180) may be negative or 0; values out of range are ignored. They and `radius_km` are bound as query parameters.
 - **People** (`users`) also get `distance_approx: true` when they have a distance. Left out: people who turned off "appear in search" (the viewer still finds their own profile) and anyone the viewer blocked or who blocked the viewer. See [DECISIONS.md](../../project-brain/DECISIONS.md) (2026-11-12).
+- **Posts** follow the feed's rules for the signed-in viewer (see "Personal content needs sign-in" above); a hidden like count is `null`.
 - Guests get no people or posts, and no private businesses.
 
 ## Scheduled jobs (internal)
@@ -1307,13 +1360,17 @@ backend host sleeps when idle:
 | Cadence | Jobs |
 |---|---|
 | Every 15 minutes | `subscription-lifecycle`, `direct-order-expiry`, `stories-cleanup`, `auth-state-cleanup`, `business-deletions`, `alert-checks` (evaluate alert thresholds; page every admin about SEV1 hourly and about a stale or missing backup daily) |
-| Daily, 01:23 UTC | `database-backup` (skips when the last successful backup is under 23 h old), `showroom-digests`, `moderation-purge` (deletes moderator-removed content 180 days after the decision or a closed appeal, unless an evidence hold keeps it) |
+| Daily, 01:23 UTC | `database-backup` (skips when the last successful backup is under 23 h old; answers `500` when a run made no durable backup, audit NB-296), `showroom-digests`, `moderation-purge` (deletes moderator-removed content 180 days after the decision or a closed appeal, unless an evidence hold keeps it), `verification-cleanup` (deletes identity-verification images `VERIFICATION_DOC_RETENTION_DAYS` (30) days after approval or rejection and uploads never submitted after 24 hours, unless an evidence hold covers the user; audit NB-472), `data-retention` (deletes audit logs and internal telemetry after 365 days, except rows about an account under an evidence hold, and error events and payment webhook ids after 90 days, at most 100,000 rows per table per run; audit NB-089) |
 | By hand | `feed-ticker-backfill`, `demo-spotlight-carousel`, `demo-spotlight-refresh` |
+| Before migrations (deploy.yml) | `pre-migration-backup`: the same backup with a 1-hour freshness window, called by `scripts/pre-migration-backup.sh` only when migrations are pending (audit NB-344) |
 
 Returns `404` unless `JOBS_SECRET` (32+ characters) is set; needs
 `Authorization: Bearer <JOBS_SECRET>` (otherwise `401`). A run holds a lease row in
 `job_leases` (migrate98) that expires on its own; while it is held, another call answers
-`409 { status: "already_running", running_for_s }`. `500` without details on failure.
+`409 { status: "already_running", running_for_s }`. ~~`500` without details on failure.~~
+On failure: `500 { job, status: "failed", reason }` (audit NB-351). `reason` is a short code only, never an
+error message: the backup's own reason (`auth_failure`, `network_failure`, `no_backup_bucket`,
+`neon_compute_quota`, …), else the error code (`ECONNREFUSED`) or class (`TypeError`), else `unknown`.
 
 ## Share previews
 
@@ -1476,7 +1533,7 @@ Changes a group's `name`, `description` or `avatar_url` (admins only). One-to-on
 
 ### GET /api/messages/conversations/:id/messages
 Members only. `limit` (1–500, default 100) and `before` (an ISO date) page back through older messages. Messages come oldest-first.
-A privately stored photo comes back with `content` set to a link signed at read time and `media_expires_at`: valid 1 hour for members, 60 seconds for a site admin who is not in the chat (moderator view). If a link cannot be made, the message has `content: null` and `media_unavailable: true`. The `private:` reference never leaves the server. Photos sent before private chat photos may still be public `https` links until `npm run migrate:chat-photos` moves them.
+A privately stored photo comes back with `content` set to a link signed at read time and `media_expires_at`: valid 1 hour for members, 60 seconds for a site admin who is not in the chat (moderator view, only while a message in the chat is reported, held, removed or under appeal; read-only and logged, otherwise **403**). If a link cannot be made, the message has `content: null` and `media_unavailable: true`. The `private:` reference never leaves the server. Photos sent before private chat photos may still be public `https` links until `npm run migrate:chat-photos` moves them.
 
 ### POST /api/messages/conversations/:id/attachments
 Multipart, one photo in the field `file` (JPEG, PNG, WebP or HEIC, at most 10 MB; the bytes must match the type). Members who may post in the chat only. Stored in private storage under `messages/<chat>/<sender>/`. Answers **201** `{ "ref": "private:messages/…", "url": "<1-hour link>", "expires_at": "…" }`; send `ref` as the `content` of an `image` message. **503** `PRIVATE_STORAGE_UNAVAILABLE` when production has no private bucket (`PRIVATE_SUPABASE_BUCKET`); the server log names the missing setting. See [DECISIONS.md](../../project-brain/DECISIONS.md) (2026-12-09, decision 5).
@@ -1520,9 +1577,11 @@ The older `/api/messages/messages/:id…` paths still work.
 - **`GET /api/messages/block/:userId`** returns `{ blocked, blocked_me }`.
 
 ### Live events (Socket.IO)
+Every event with its contents and rooms: [SOCKET_EVENTS.md](SOCKET_EVENTS.md). In short:
 - **Connecting:** use an access token (`auth.token`). A demo session's socket uses the demo database. A ban closes the connection, and a recovered connection is checked again.
 - **Joining:** `join_conversation` (members only).
 - **Typing:** `typing { conversationId, isTyping }` reaches only the chat and respects blocks. Repeats are sent at most once every 3 s.
+- **Event budget (audit NB-303):** each connection may send 30 events at once, refilled at 3 per second. Events over the budget are dropped; after 100 dropped events the server closes the connection (`io server disconnect`). Conversation and business ids must be UUIDs, otherwise the event is ignored without a database query.
 - **Server events, to the chat room:** `new_message`, `message_edited`, `message_deleted`, `typing_updated`.
 - **Server events, to each person's own room (all their devices):** `conversation_updated` (the new list summary), `unread_changed`, `conversation_read`, `conversation_delivered`, `message_hidden`, `presence_updated`, `new_notification`.
 
@@ -1538,14 +1597,25 @@ List reviews. Optional: `product_id`, `reviewer_id`, `sort`, `limit`
 - Here, in `GET /api/posts` and in `GET /api/admin/users`, a parameter sent twice (`?sort=a&sort=b`) counts as not sent.
 
 ### GET /api/reviews/product/:productId
-Get all reviews for a product.
+Reviews of a product, newest first, a page at a time (audit NB-478).
+
+- Without query parameters: a plain array of the first 20 reviews (the older
+  answer, kept for existing clients).
+- With `paged=1`, `cursor` or `limit`: `{ reviews, next_cursor }`. `limit` is
+  1–100 (default 20). Pass `next_cursor` back as `cursor` for the next page;
+  it is `null` on the last page. An invalid cursor returns `400`.
+
+### GET /api/reviews/product/:productId/mine
+Requires auth. The caller's own review of the product, or `null`. The product
+page uses it because the person's review may not be on the first page.
 
 ### POST /api/reviews
 Create or update a review. Requires auth (one review per user per product).
 Verified purchase only: the reviewer needs an order for the product in status
 `paid`, `confirmed`, `processing`, `shipped`, `delivered` or `completed`,
-otherwise `403 REVIEW_REQUIRES_PURCHASE`. The order's id is stored with the
-review. See [DECISIONS.md](../../project-brain/DECISIONS.md) (2026-11-23).
+otherwise `403 REVIEW_REQUIRES_PURCHASE`. The product may be the order's own
+product or any line of a cart order (`order_items`, audit NB-477). The order's
+id is stored with the review. See [DECISIONS.md](../../project-brain/DECISIONS.md) (2026-11-23).
 
 **Request:**
 ```json
@@ -1571,6 +1641,15 @@ code, 409 when a code was already applied.
 
 ## Verification
 
+### GET /api/verification
+Admin only (two-factor sign-in): the review queue (NB-471), shown in Admin → Verification. Query `status`
+(`pending` default, `approved`, `rejected`, `withdrawn`; anything else `422 VALIDATION_ERROR`), `limit` 1–100
+(default 50), `offset`. Waiting requests come oldest first; decided ones newest first. Each row has the request
+(`id, user_id, status, verification_type, reason, supporting_docs, admin_note, created_at, reviewed_at`,
+`documents_deleted_at`), the person (`email, display_name, avatar_url`), `reviewed_by_email`, `has_selfie`,
+`has_id_document` and `pending_total` (all waiting requests). Never the document references: open them with
+`GET /api/verification/:id/documents`.
+
 ### GET /api/verification/status
 Returns `{ is_verified, verification_type, verified_at, request }`, where
 `request` is the caller's latest request (`id, status, verification_type,
@@ -1579,6 +1658,15 @@ admin_note, created_at, reviewed_at`) or `null`.
 Identity documents are private (audit F-013): they are stored outside public
 media and are never returned as URLs in lists. Only the owner and admins can
 view them, through links that expire after 5 minutes.
+
+Retention (audit NB-472, owner decision 2026-12-18): the daily
+`verification-cleanup` job deletes a request's images
+`VERIFICATION_DOC_RETENTION_DAYS` (30) days after approval or rejection,
+unless an evidence hold covers the user, and deletes uploads no request points
+at once they are 24 hours old. The row stays with `selfie_url` and
+`id_document_url` set to `null` and `documents_deleted_at` set; the documents
+endpoint then answers `{ selfie: null, id_document: null }`. Account deletion
+removes the row and every file under `verification/<user id>/`.
 
 ### POST /api/verification/documents
 Stores one document privately. Requires auth. `multipart/form-data` with
@@ -1595,16 +1683,279 @@ re-opens the same row (`verification_requests` has `UNIQUE(user_id)`), resetting
 it to `pending`, and the replaced documents are deleted. Responses include
 `has_selfie` / `has_id_document` instead of the references.
 
+### POST /api/verification/withdraw
+Requires auth; no body. The caller withdraws consent (owner decision
+2026-12-18). A `pending` request becomes `withdrawn` (admins can no longer
+approve or reject it: `409`); for an `approved` or `rejected` request the
+status and badge stay. Either way the selfie, ID document and every other file
+under `verification/<user id>/` are deleted at once and a
+`verification.withdraw` audit row is written. Answers
+`200 { success, outcome: 'withdrawn' | 'documents_deleted', documents_deleted }`;
+`documents_deleted` is `false` only while an evidence hold covers the account,
+and the daily job deletes the files as soon as it is released. `409` when there
+is no pending request and no stored image. `GET /api/verification/status`
+returns `request.has_documents` so the app knows when to offer this.
+
 ### GET /api/verification/:id/documents
 For the request's owner or an admin (everyone else gets 404). Answers
 `{ selfie, id_document }`, each `{ url, expires_in: 300 }` (or
 `{ url, legacy: true }` for a public URL not yet moved by
 `npm run migrate:verification-docs`), with `Cache-Control: private, no-store`.
+Each `null` once the documents were deleted. When an admin (not the owner)
+opens them, a `verification.documents_view` audit row records who, when and
+whose documents, without file references.
+
+### PUT /api/verification/:id/approve, PUT /api/verification/:id/reject
+Admin only. Body `{ note? }`. Sets the status, `admin_note`, `resolved_at`,
+`reviewed_at` and `reviewed_by` (the admin), and writes a `verification.approve`
+or `verification.reject` audit row, all in one transaction (NB-474). Approve
+works only on a `pending` request; reject on a `pending` or `approved` one, and
+rejecting an approved request removes the badge (`badge_revoked: true` in the
+answer and the audit row). Anything else answers `409` with the current
+`status`. The badge is `user_profiles.is_verified`; `users.is_verified` is the
+email check used by sign-in and password reset and is never changed by a badge
+decision (before 18 Dec 2026, revoking a badge cleared it). `resolved_at` starts
+the 30-day document retention. Granting a badge from the
+admin screen (`POST /api/admin/verifications/:userId`) also approves that user's
+pending request the same way.
 
 ### GET /api/private-files/*
 Local development only: serves a private file for a signed, unexpired link
 issued by the endpoint above. With a private Supabase bucket configured the
 links point at Supabase and this route answers 404.
+
+---
+
+## Access rules for saved messages, cart, wishlist, push and the Chapa callback
+
+Audit 2026-12-18, Medium batch 1:
+
+- **Saved messages** (`POST /api/messages/saved/:id`, `GET /api/messages/saved`,
+  NB-548): only a member of the message's chat who can still see it (not
+  deleted or cleared for them) may save it; the list leaves out messages from
+  chats the person left and messages they hid. Others get `404`.
+- **Cart, wishlist, price alerts** (`POST /api/cart/add`, `POST /api/wishlists`,
+  `POST /api/wishlists/price-alerts` and their `GET` lists, NB-476): only
+  products a buyer may see — `active` or `sold_out` and not removed by a
+  moderator, or the caller's own — can be added (`404` otherwise, also for a
+  malformed id). Items whose product later goes private are left out of the
+  lists and come back if it is published again.
+- **Push** (NB-527, NB-528): `POST /api/push/subscribe` stores one row per
+  browser endpoint and gives it to whoever subscribed last on that browser.
+  `DELETE /api/push/unsubscribe` (body `{ endpoint }`) turns push off;
+  `DELETE /api/push/subscribe` is kept as an alias for app versions already
+  deployed. Signing out drops the browser's subscription. Until `migrate119`
+  every subscribe answered `500` (the table had no unique endpoint).
+- **Chapa callback** `GET /api/orders/chapa/verify/:tx_ref` (public, NB-553):
+  answers `{ success: true, tx_ref }` only; order details come from the
+  authenticated order routes.
+
+## Who sees what: message search, pins, mutual friends, trending, polls, profile browse
+
+Audit 2026-12-18, Medium batch 2:
+
+- **Message search and pins** (`GET /api/messages/search`,
+  `GET /api/messages/conversations/:convId/pins`, NB-549): follow the same rule
+  as the chat itself. Messages deleted for the caller, from before they cleared
+  the chat, or from chats they left are not found and not listed as pinned.
+  The `total` count matches.
+- **Mutual friends** (`GET /api/friends/mutual`, NB-481): people who blocked
+  the caller, or whom the caller blocked, are left out of both lists. The
+  suggestion list (`combined`) also leaves out people who turned off "appear in
+  search" (`user_profiles.searchable = false`). Suggestions are bounded (NB-482):
+  only the caller's 200 newest follows, and the 500 newest followers of each of
+  those accounts, are read (migrate126 indexes), so they favour recent
+  connections. At most 50 people are returned.
+- **Trending** (`GET /api/trending`, NB-504): the shared, cached list holds only
+  posts by authors whose posts are public. Each signed-in viewer then loses
+  posts by people blocked either way, posts they hid and authors they muted.
+  Suggested people leave out people out of search, blocked people and the
+  viewer. At most 10 posts and 8 people.
+- **Polls** (`POST /api/polls/:postId/vote`, `GET /api/polls/:postId/results`,
+  NB-504): only someone who may see the poll post may vote or read results:
+  the author's "who sees my posts" setting and blocks apply. Others get `404`.
+- **Browsing profiles** (`GET /api/profiles` without `user_id` / `user_ids`,
+  NB-508): leaves out people who turned off "appear in search" and people
+  blocked either way, and returns at most 60 rows whatever `limit` asks for.
+  A lookup by `user_id` or `user_ids` is unchanged.
+
+## Abuse limits: uploads, stories, push, polls, verification documents
+
+Audit 2026-12-18, Medium batch 3:
+
+- **Who uploaded a file** (NB-576): `POST /api/upload` and `/api/upload/multiple`
+  record each public file's uploader (`uploaded_files`, `migrate120`). If that
+  record cannot be written, the upload fails with `500` and the file is removed.
+  Deleting an account (`DELETE /api/auth/me`, `DELETE /api/admin/users/:id`)
+  and the removed-content purge delete only files that the person (or the
+  removed content's author) uploaded. A URL they only referenced, such as
+  someone else's photo in a post, is kept.
+- **Stories** (`POST /api/stories`, NB-532): `media_url` must be a file the
+  caller uploaded with `POST /api/upload`. Otherwise `400`
+  `STORY_MEDIA_NOT_UPLOADED`. `media_type`, if sent, must be `image` or `video`.
+  The stored type comes from the checked upload. `caption` must be text.
+  `POST /api/stories/:id/reactions` takes one emoji (`400` otherwise; default ❤️).
+- **Push** (`POST /api/push/subscribe`, NB-529): the endpoint must be an `https`
+  URL on a browser push service: `fcm.googleapis.com`,
+  `updates.push.services.mozilla.com`, `*.push.apple.com` or
+  `*.notify.windows.com` (more with `PUSH_EXTRA_HOSTS`). Otherwise `400`
+  `PUSH_ENDPOINT_NOT_ALLOWED`. Keys must have the browser's shape (`400`
+  `PUSH_KEYS_INVALID`). Each account keeps at most 10 browsers; the oldest go.
+  Sending waits at most 10 s per browser, and rows stored before the check are
+  dropped instead of being sent to.
+- **Polls** (`POST /api/polls/:postId/vote`, NB-509): one transaction that locks
+  the poll. Counts come from the votes themselves, so votes cast at the same
+  moment all count. A second vote is `409` (it was sometimes `500`).
+  `GET /api/polls/:postId/results` counts from the votes in every mode, so
+  `poll_options` adds up to `total_votes`.
+- **Verification documents** (`POST /api/verification/documents`, NB-473): at
+  most 10 uploads an hour per account (`429` `DOCUMENT_UPLOAD_LIMIT`), and at most
+  4 uploaded files that no request uses yet (`429`
+  `TOO_MANY_UNSUBMITTED_DOCUMENTS`). Unsent files are deleted after 24 hours,
+  which frees the allowance.
+
+## Moderation cannot be bypassed: admin overrides, edits, deletes
+
+Audit 2026-12-18, Medium batch 4:
+
+- **Admin overrides** (NB-505): wherever an admin may act on someone else's
+  post, comment, profile, notification, product, variant, coupon, showroom,
+  order, delivery, return, review, story, gift offer or business data, the
+  admin needs two-factor sign-in where `requireAdmin` needs it
+  (`lib/adminMfa.ts`, on by default in production). Without it, the route
+  answers as for any other member (`403` or `404`). Each such action writes an
+  `admin.override` audit entry with the route, method and owners
+  (`lib/adminOverride.ts`).
+- **Content under review** (NB-506, NB-550): a post, comment or chat message
+  that is reported and not yet decided, under an evidence hold or under appeal
+  cannot be edited or deleted by its author. The answer is `409`
+  `{ code: 'UNDER_REVIEW' }`. A removed comment answers `404` to edits. Deleting
+  a chat (`DELETE /api/messages/conversations/:id`) is refused (`409`) while a
+  message in it is kept. "Delete for me" still works.
+- **Deleting a post or comment with a kept comment under it** (NB-506): the
+  post or comment is hidden and emptied (`removed_at`,
+  `removal_reason = 'author_deleted'`, text and photo cleared) instead of being
+  deleted with the kept comment. Other replies go as before. The purge deletes
+  it once nothing under it is kept.
+- **Content check** (NB-507): post edits, new comments, comment edits and chat
+  message edits get the same Clef check as new posts. Blocked text is `400`;
+  flagged text is saved and an automated report is queued. If Clef is
+  unavailable, the write goes through, as before.
+
+---
+
+## Search speed and scheduled jobs
+
+Audit 2026-12-18, Medium batch 9 (no request or response changes):
+
+- **Search** (NB-084): `GET /api/search` showroom and business results are
+  served by indexes (migrate122) instead of reading whole tables.
+- **Scheduled jobs** (NB-081): `POST /internal/jobs/:name` and the in-process
+  timers share one lease per job, so a job runs on one instance at a time;
+  a run already going answers `409 already_running` as before.
+
+---
+
+## Sessions, sign-up and outbound requests
+
+Audit 2026-12-18, Medium batch 8:
+
+- **Refresh rotation** (NB-079): `POST /api/auth/refresh` accepts each refresh
+  token once, atomically. A token used again within 60 s answers `401`; used
+  again later, it also revokes every token of that sign-in (logged as
+  `auth.refresh_token_reused`). A sign-in lasts at most 30 days, then `401 {
+  code: 'SESSION_EXPIRED' }`; the new cookie never outlives that limit.
+- **Sign-up** (NB-078): `POST /api/auth/register` answers `201` with one
+  message for every valid request (see the endpoint above).
+- **Outbound requests** (NB-080): showroom data sources and business webhooks
+  connect only to the address that passed the SSRF check (no DNS rebinding),
+  never follow redirects, stop after 10 s and read at most 1 MiB (webhooks read
+  only the status).
+- **Redis** (NB-083): every command fails after 2 s instead of waiting.
+
+---
+
+## Billing, error reports, stories and email
+
+Audit 2026-12-18, Medium batch 7:
+
+- **Stripe plans** (NB-570): `customer.subscription.updated` moves the paid
+  period on only for `active` or `trialing`. A failed renewal (`past_due`,
+  `unpaid`) and any status the server does not know (`paused`, `incomplete`)
+  keep the period that was paid for and read as `past_due`.
+  `customer.subscription.deleted` ends the period at Stripe's `ended_at`.
+- **Duplicate checkout** (NB-571): `POST /api/subscriptions/create` reuses the
+  business's stored Stripe customer. A second subscription that completes while
+  the business already pays is cancelled and refunded (reason `duplicate`) and
+  audit-logged as `subscription.duplicate_cancelled`; the first is kept.
+- **Error reports** (NB-340): `POST /api/devops/errors/report` scrubs emails,
+  9+ digit numbers, JWTs, `Bearer`/`Basic` tokens and URL secrets from
+  `message`, `name`, `stack`, `path` and `context` before storing. The browser
+  reports uncaught errors and rejections only (not `console.error`), at most
+  10 a page, already scrubbed.
+- **Stories** (NB-305): an expired story's photo or video is deleted with it.
+  A story that is reported, removed, under appeal or on hold, or that led to a
+  warning or suspension in the last 180 days, is kept but no longer listed
+  (NB-116). While it is kept, `DELETE /api/stories/:id` by its owner answers
+  `409` `UNDER_REVIEW`; a removed story answers `404` to everyone.
+- **Email** (NB-312): a Resend call is aborted after 10 s; SMTP uses one pooled
+  transport with 10 s connect and 20 s socket timeouts.
+
+---
+
+## Money safety: confirm it is you, admin order changes, cash on delivery
+
+Audit 2026-12-18, Medium batch 6:
+
+- **Confirm it is you** (NB-315, NB-575): `GET /api/auth/step-up` → `{ method:
+  'totp' | 'password' | 'email_code' }`; `POST /api/auth/step-up/email-code`
+  (email-code accounts); `POST /api/auth/step-up { password } | { code }` →
+  `{ step_up_token, expires_in: 600 }`. Five wrong answers: `429
+  STEP_UP_LOCKED` for 15 minutes. Send the token as `X-Step-Up-Token`.
+- **Withdrawals** (NB-315): `POST /api/wallet/withdraw` needs the token
+  (`403 STEP_UP_REQUIRED`), `bank_name` (2–80 letters or digits) and
+  `account_number` (6–30 digits); at most 5 a day. The person is emailed.
+- **Payment accounts** (NB-575): `POST`/`PUT`/`DELETE
+  /api/businesses/:id/payment-accounts…` need the token; at most 20 changes an
+  hour; audit-logged; the owner is emailed the masked number.
+- **Admin order changes** (NB-552): an admin who is not a party sends
+  `reason` (5–500 characters) and may only set `disputed`, `cancelled`
+  (offline-paid, not shipped) or `completed` (from delivered or disputed).
+  Logged as `order.admin_override`.
+- **Cash on delivery** (NB-551): `POST /api/orders` quantity 1–1000; at most
+  10 pending per buyer and 3 per product (`429 TOO_MANY_PENDING_ORDERS`); 20 an
+  hour. Pending orders not confirmed in 7 days expire and give the stock back.
+
+---
+
+## Sign-in and integration safety
+
+Audit 2026-12-18, Medium batch 5:
+
+- **Account enumeration** (NB-375): `POST /api/auth/verify-otp` answers an
+  unknown address exactly like a wrong or expired code (`400`). `POST
+  /api/auth/login` counts and locks unknown addresses like real ones, and says
+  an account is suspended (`403`) only after the right password.
+- **Lockout** (NB-375): five wrong passwords lock the address for that network
+  for 15 minutes (`429`); the owner can still sign in from another network.
+  Twenty wrong passwords from anywhere lock it everywhere for 15 minutes and
+  email the owner. Demo and seed accounts are not locked.
+- **Google sign-in nonce** (NB-330): the app first calls `POST
+  /api/auth/google/nonce` → `{ nonce, expires_in: 600 }` and passes the nonce to
+  Google. `POST /api/auth/google` takes `{ id_token, nonce }`; the token must
+  carry the same nonce, issued by this server and not used before, else `401
+  { code: 'GOOGLE_NONCE_INVALID' }`. Env `GOOGLE_NONCE_REQUIRED` (default on).
+- **Telegram linking** (NB-530): `POST /api/telegram/link` → `{ url,
+  expires_in: 900 }`, a one-time `t.me` link. Telegram calls `POST
+  /api/telegram/webhook` (header `X-Telegram-Bot-Api-Secret-Token`, else
+  `401`); only private chats are linked. `POST /api/telegram/connect` with a
+  typed chat id answers `410 { code: 'TELEGRAM_LINK_REQUIRED' }`. `GET
+  /api/telegram/status` adds `linking_available`, `bot_username` and
+  `needs_relink`.
+- **Live location** (NB-531): `POST /api/locations/update` takes `business_id`;
+  an owner of several businesses must send it (`400 BUSINESS_ID_REQUIRED`), it
+  must be theirs (`404`) and its own plan is checked. Other tier-gated routes
+  accept the same optional `business_id`.
 
 ---
 
@@ -1619,9 +1970,20 @@ Check a single flag for current user. Requires auth.
 **Response:** `{ "flag": "personalized_feed", "enabled": false }`
 
 ### PUT /api/flags/:name
-Update a flag in Redis. **Requires admin.**
+Set an admin override. **Requires admin.** Stored in the database (`app_settings` key `ff:<name>`) and kept until it is
+changed or cleared; it applies on the instance that saved it at once and on every other instance within a minute
+(audit NB-310; it used to live in Redis for one hour). An `FF_<NAME>` env var still wins. Audit-logged
+(`feature_flag.set`).
 
-**Request:** `{ "enabled": true, "rollout": 10 }`
+**Request:** `{ "enabled": true, "rollout": 10 }` (`rollout` optional, a whole number 0–100).
+**Errors:** `400` bad body; `404` unknown flag name (nothing is stored).
+
+### DELETE /api/flags/:name
+Clear the admin override, so the flag follows its default again. **Requires admin.** `404` for an unknown flag.
+Audit-logged (`feature_flag.cleared`).
+
+`GET /api/flags` returns, per flag, `env_override`, `admin_override` (`{enabled, rollout, updated_at}` or `null`) and
+`effective`.
 
 ---
 
@@ -1706,8 +2068,9 @@ when the database answers (3 s limit) and, if `REDIS_URL` is set, Redis is
 connected; otherwise `503` with `"status":"unavailable"` and the same `checks`.
 
 ### GET /health
-Public status check (kept for uptime monitors and tools). `ai`, `email` and
-`storage` are included only for a signed-in admin (Bearer access token);
+Public status check (kept for uptime monitors and tools). `ai`, `email`,
+`storage`, `client_ip_forwarding` and `rate_limit_counts` are included only for
+a signed-in admin (Bearer access token);
 other callers get `status`, `timestamp`, `version`, `commit`, `database` and `redis`.
 
 `commit` is the Git commit SHA this instance was built from: Render's
@@ -1736,7 +2099,12 @@ deploy workflow reads it to confirm Render switched to the commit it deployed
 Possible values (`backend/lib/health.ts`): `database` `connected` | `error`;
 `redis` `connected` | `not configured` | the client status; `ai` the provider
 name (`gemini`, `openai`, `anthropic`) or `not configured`; `email` `resend` |
-`smtp` | `misconfigured` | `console`; `storage` `supabase` | `r2` | `local`.
+`smtp` | `misconfigured` | `console`; `storage` `supabase` | `r2` | `local`;
+`client_ip_forwarding` `configured` | `not configured` (whether `API_PROXY_SECRET`
+is set, so rate limits see each visitor and not Vercel's address, audit NB-039);
+`rate_limit_counts` `shared (Redis)` | `per instance` (with more than one
+instance, `per instance` multiplies every limit by the number of instances,
+NB-085).
 
 When the database query fails the endpoint answers **503** with
 `"status": "degraded"` and `"database": "error"`, so uptime monitors alert.

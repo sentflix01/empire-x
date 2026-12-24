@@ -1,5 +1,6 @@
 'use client';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/site';
 
 /** The round "chat on WhatsApp" button owners switch on in Studio's Style menu. */
 export default function WhatsAppFloat({ number }: { number: string }) {

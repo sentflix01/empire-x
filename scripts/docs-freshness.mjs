@@ -9,7 +9,8 @@
  * date (2026-11-08, 8 November 2026, November 8, 2026 or November 2026; bold allowed).
  * Report mode lists undated and stale (older than 12 months) docs. --changed mode
  * fails when a changed doc has no date, or a date older than 31 days, so every edit
- * re-dates the page and coverage grows without a big-bang edit.
+ * re-dates the page and coverage grows without a big-bang edit. A change that only
+ * moves the date fails too, unless the line says what was checked (audit NB-318).
  * Skipped: generated docs (API_REFERENCE.md, the local DOCS_FRESHNESS.md report) and the
  * frozen notes in docs/Production/ (its README.md is still checked) and the per-commit
  * reports in docs/log-report/ (restored 2026-12-10, no longer generated).
@@ -35,6 +36,12 @@ const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 
 const DATE_LINE = /last (?:updated|reviewed)[*_\s]*:[*_\s]*([^\n·|]+)/i;
 const STALE_DAYS = 365;
 const CHANGED_MAX_DAYS = 31;
+
+/** True when a change touches nothing but the date line and does not say the page was checked (NB-318). */
+export function onlyDateChanged(diff) {
+  const lines = diff.split('\n').filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---)/.test(l) && l.slice(1).replace(/[>\s]/g, ''));
+  return lines.length > 0 && lines.every((l) => DATE_LINE.test(l)) && !lines.some((l) => l.startsWith('+') && /checked/i.test(l));
+}
 
 /** The date a doc declares, or null. Month-only dates count as the 1st. */
 export function docDate(text) {
@@ -69,6 +76,10 @@ function changedMode(base) {
     const d = docDate(fs.readFileSync(path.join(ROOT, f), 'utf8'));
     if (!d) problems.push(`${f}: add a "Last reviewed: YYYY-MM-DD" line`);
     else if (ageDays(d) > CHANGED_MAX_DAYS) problems.push(`${f}: dated ${d.toISOString().slice(0, 10)}; update its "Last reviewed" date`);
+  }
+  for (const f of changed) {
+    const diff = execFileSync('git', ['diff', '-U0', `${base}...HEAD`, '--', f], { cwd: ROOT, encoding: 'utf8' });
+    if (onlyDateChanged(diff)) problems.push(`${f}: only the date changed; say what was checked on that line ("checked against the code"), or leave the date`);
   }
   if (problems.length) {
     console.error(`docs-freshness: ${problems.length} changed doc(s) need a current date:`);

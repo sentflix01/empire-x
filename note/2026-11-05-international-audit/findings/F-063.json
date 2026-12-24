@@ -28,5 +28,8 @@
   "fix": "Owner/counsel: add the missing recipients and a \"Device storage\" section (what is stored, why, how long, how to clear), and cite the applicable law once counsel confirms (F-054). Update POLICIES_UPDATED to a full date.",
   "effort": "S",
   "environment": "repository",
-  "found_on": "2026-11-11"
+  "found_on": "2026-11-11",
+  "resolution": "fixed",
+  "fixed_in": "a3601af8; docs/legal/PRIVACY_POLICY.md (recipients, data on the device)",
+  "resolution_note": "The law citation is F-054."
 }

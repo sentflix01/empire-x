@@ -26,6 +26,7 @@ function buildApp() {
   a.use('/api/direct-orders', require('../../routes/directOrders'));
   a.use('/api/coupons', require('../../routes/coupons'));
   a.use('/api/subscriptions', require('../../routes/subscriptions'));
+  a.use('/api/orders', require('../../routes/salesSummary'));
   a.use('/api/orders', require('../../routes/orders'));
   a.use('/api/businesses/:businessId/rooms', require('../../routes/businessRooms'));
   a.use('/api/businesses/:businessId', require('../../routes/businessAppointments'));
@@ -197,7 +198,7 @@ describe('products', () => {
     expect((await into(free)).status).toBe(403);
     expect((await into(paid)).status).toBe(200);
     expect((await into(null)).status).toBe(200);
-    expect((await into(people.pro.business)).status).toBe(403); // someone else's
+    expect((await into(people.pro.business)).status).toBe(404); // someone else's
     const { rows } = await pool.query('SELECT business_id, COUNT(*)::int AS n FROM products WHERE seller_id = $1 GROUP BY 1', [owner.id]);
     expect(rows).toEqual([{ business_id: paid, n: 2 }]);
   });

@@ -20,16 +20,19 @@ import { requireAuth, optionalAuth } from '../middleware/auth';
 import { checkTierLimit } from '../middleware/tierLimit';
 import { getRecord, createRecord, updateRecord, deleteRecord } from '../utils/crud';
 import { emitNotification } from '../socket';
-import { sendPushToUser } from './push';
+import { sendPushToUser } from '../lib/push';
 import { cacheMiddleware, invalidateCache } from '../middleware/cache';
 import { getBusinessSubscriptionAccess } from '../lib/businessSubscriptionPolicy';
 import { businessViewGate, productNotPrivateSql, rejectViewGate } from '../lib/siteVisibility';
 import rateLimit from 'express-rate-limit';
+import { buildRateLimitStore } from '../lib/rateLimitStore';
 import { parseProductCode } from '../lib/barcode';
 import { gtinVariants, importProductImage, lookupBarcode } from '../lib/productLookup';
 import { checkoutReadiness, resolveProductBusiness, soleBusinessOf } from '../lib/productBusiness';
 import { isUuid, uuidParams } from '../lib/uuidParams';
 import * as apiError from '../lib/apiError';
+import { isAdminWithMfa } from '../lib/adminMfa';
+import { recordAdminOverride } from '../lib/adminOverride';
 import { planLocked } from '../lib/planLock';
 
 const router = Router();
@@ -147,7 +150,7 @@ router.get('/', optionalAuth, cacheMiddleware('products:list', 90, { varyByQuery
     // Drafts are private. Only a seller explicitly viewing their own listings
     // (or an admin) may request them; public feeds include active and sold-out.
     const viewingOwnListings = !!seller_id && !!req.user?.id && seller_id === req.user.id;
-    const mayViewDrafts = req.user?.role === 'admin' || viewingOwnListings;
+    const mayViewDrafts = isAdminWithMfa(req.user) || viewingOwnListings;
     if (!mayViewDrafts) conditions.push("p.status IN ('active','sold_out')");
     // Paid-plan rule (decision 2026-10-24): only a signed-in owner viewing their
     // own seller_id is exempt. Guests are never exempt, with or without seller_id.
@@ -181,7 +184,7 @@ router.get('/', optionalAuth, cacheMiddleware('products:list', 90, { varyByQuery
       values,
     );
     const products = rows.map(product => {
-      const visibleProduct = (!!req.user?.id && product.seller_id === req.user.id) || req.user?.role === 'admin'
+      const visibleProduct = (!!req.user?.id && product.seller_id === req.user.id) || isAdminWithMfa(req.user)
         ? normalizeProduct(product)
         : publicProduct(product);
       delete visibleProduct.__cursor_created_at;
@@ -216,6 +219,8 @@ router.get('/mine', requireAuth, async (req: Request, res: Response) => {
 
 // ── Scan to add products ─────────────────────────────────────────────────────
 const scanLimiter = rateLimit({
+  // Shared through Redis when configured, so each instance does not get its own allowance (NB-085).
+  store: buildRateLimitStore('rl:products:scan:', 'sensitive'),
   windowMs: 60 * 1000, max: 60, skip: () => process.env.NODE_ENV === 'test', standardHeaders: true, legacyHeaders: false,
   message: { error: 'Too many scans. Wait a moment and try again.' },
 });
@@ -273,7 +278,7 @@ async function requireSellingBusiness(
  * Quick scan mode: save the whole list in one transaction. Items are either
  * { product_id, add_stock } (one of mine) or a new product with title + price.
  */
-router.post('/scan-batch', requireAuth, planLocked(() => true, async (req: Request, res: Response) => {
+router.post('/scan-batch', requireAuth, scanLimiter, planLocked(() => true, async (req: Request, res: Response) => {
   const items = Array.isArray(req.body?.items) ? req.body.items as Array<Record<string, unknown>> : null;
   const businessId = typeof req.body?.business_id === 'string' ? req.body.business_id : null;
   if (!items || items.length === 0) { res.status(422).json({ error: 'items must be a non-empty list' }); return; }
@@ -348,7 +353,7 @@ router.get('/:id', optionalAuth, async (req: Request, res: Response) => {
     const product = await getRecord('products', req.params.id, { realOnly: req.realOnly });
     if (!product) { res.status(404).json({ error: 'Product not found' }); return; }
     const record = product as Record<string, unknown>;
-    if (!['active', 'sold_out'].includes(String(record.status)) && (!req.user?.id || record.seller_id !== req.user.id) && req.user?.role !== 'admin') {
+    if (!['active', 'sold_out'].includes(String(record.status)) && (!req.user?.id || record.seller_id !== req.user.id) && !isAdminWithMfa(req.user)) {
       res.status(404).json({ error: 'Product not found' }); return;
     }
     let businessId = typeof record.business_id === 'string' ? record.business_id : null;
@@ -367,7 +372,7 @@ router.get('/:id', optionalAuth, async (req: Request, res: Response) => {
     if (req.query.count_view !== 'false') {
       await pool.query('UPDATE products SET view_count=view_count+1 WHERE id=$1', [req.params.id]).catch(()=>undefined);
     }
-    res.json((!!req.user?.id && record.seller_id === req.user.id) || req.user?.role === 'admin' ? normalizeProduct(record) : publicProduct(record));
+    res.json((!!req.user?.id && record.seller_id === req.user.id) || isAdminWithMfa(req.user) ? normalizeProduct(record) : publicProduct(record));
   } catch { res.status(500).json({ error: 'Failed to fetch product' }); }
 });
 
@@ -398,8 +403,10 @@ router.post('/', requireAuth, planLocked(() => true, async (req: Request, res: R
     for (const key of ['business_id', 'showroom_id'] as const) {
       if (data[key] != null) {
         const table = key === 'business_id' ? 'businesses' : 'showrooms';
-        const { rows } = await pool.query(`SELECT id FROM ${table} WHERE id=$1 AND owner_id=$2`, [data[key], req.user!.id]);
-        if (!rows.length && req.user!.role !== 'admin') { res.status(403).json({ error: `You cannot attach a product to this ${key === 'business_id' ? 'business' : 'showroom'}` }); return; }
+        const { rows } = await pool.query<{ owner_id: string }>(`SELECT owner_id FROM ${table} WHERE id=$1`, [data[key]]);
+        const mine = rows[0]?.owner_id === req.user!.id;
+        if (!mine && !isAdminWithMfa(req.user)) { res.status(403).json({ error: `You cannot attach a product to this ${key === 'business_id' ? 'business' : 'showroom'}` }); return; }
+        if (!mine) recordAdminOverride(req, rows[0]?.owner_id ?? null);
       }
     }
     // A product with no business or showroom belongs to the seller's only
@@ -433,9 +440,10 @@ router.put('/:id', requireAuth, planLocked((req) => 'business_id' in (req.body ?
   try {
     const existing = await getRecord<Record<string,unknown>>('products', req.params.id);
     if (!existing) { res.status(404).json({ error: 'Product not found' }); return; }
-    if (existing.seller_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
+    if (existing.seller_id !== req.user!.id && !isAdminWithMfa(req.user)) { res.status(403).json({ error: 'Forbidden' }); return; }
+    recordAdminOverride(req, existing.seller_id);
     // A listing removed by moderators cannot be edited or listed again by its seller (NB-005).
-    if (existing.removed_at && req.user!.role !== 'admin') {
+    if (existing.removed_at && !isAdminWithMfa(req.user)) {
       res.status(403).json({ error: 'This listing was removed by Nodbusiness moderators and cannot be changed.', code: 'REMOVED_BY_MODERATION' }); return;
     }
 
@@ -460,7 +468,7 @@ router.put('/:id', requireAuth, planLocked((req) => 'business_id' in (req.body ?
       if (updates[key] != null) {
         const table = key === 'business_id' ? 'businesses' : 'showrooms';
         const { rows } = await pool.query(`SELECT id FROM ${table} WHERE id=$1 AND owner_id=$2`, [updates[key], req.user!.id]);
-        if (!rows.length && req.user!.role !== 'admin') { res.status(403).json({ error: `You cannot attach a product to this ${key === 'business_id' ? 'business' : 'showroom'}` }); return; }
+        if (!rows.length && !isAdminWithMfa(req.user)) { res.status(403).json({ error: `You cannot attach a product to this ${key === 'business_id' ? 'business' : 'showroom'}` }); return; }
       }
     }
     // Moving a product to another business counts against its limit like adding one.
@@ -527,7 +535,8 @@ router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
     const existing = await getRecord<{ seller_id: string; removed_at?: string | null }>('products', req.params.id);
     // Removed or hidden-for-review listings are evidence until the moderation purge (DECISIONS 2026-12-09, decision 8).
     if (!existing || existing.removed_at) { res.status(404).json({ error: 'Product not found' }); return; }
-    if (existing.seller_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
+    if (existing.seller_id !== req.user!.id && !isAdminWithMfa(req.user)) { res.status(403).json({ error: 'Forbidden' }); return; }
+    recordAdminOverride(req, existing.seller_id);
     await deleteRecord('products', req.params.id);
     await invalidateCache('products:list').catch(()=>undefined);
     res.json({ success: true });

@@ -25,5 +25,7 @@
   ],
   "impact": "Hosting-layer settings (Vercel/Render headers, TLS, DNS) are unknown.",
   "fix": "Allow the two hosts, then re-run the passive checks.",
-  "effort": "S"
+  "effort": "S",
+  "resolution": "open",
+  "resolution_note": "TLS settings and email DNS were never checked; there is no own domain yet."
 }

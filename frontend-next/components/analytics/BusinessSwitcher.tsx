@@ -1,5 +1,8 @@
 'use client'
 import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
+import '@/lib/english/analytics';
+import '@/lib/english/business';
 import React, { useState, useRef, useEffect } from "react";
 
 import { ChevronDown, Plus, Store, Check } from "lucide-react";
@@ -18,6 +21,7 @@ interface BusinessSwitcherProps {
 }
 
 export default function BusinessSwitcher({ businesses, selectedId, onSelect }: BusinessSwitcherProps) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const selected = businesses.find(b => b.id === selectedId);
@@ -40,8 +44,8 @@ export default function BusinessSwitcher({ businesses, selectedId, onSelect }: B
           {selected?.business_name?.charAt(0) || "B"}
         </div>
         <div className="flex-1 text-left min-w-0">
-          <p className="text-sm font-semibold truncate">{selected?.business_name || "All Businesses"}</p>
-          <p className="text-xs text-muted-foreground">{selected?.business_category || "Overview"}</p>
+          <p className="text-sm font-semibold truncate">{selected?.business_name || t('analytics.allBusinesses')}</p>
+          <p className="text-xs text-muted-foreground">{selected?.business_category || t('business.overview')}</p>
         </div>
         <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
@@ -55,7 +59,7 @@ export default function BusinessSwitcher({ businesses, selectedId, onSelect }: B
             <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white shrink-0">
               <Store className="w-4 h-4" />
             </div>
-            <span className="text-sm font-medium flex-1">All Businesses</span>
+            <span className="text-sm font-medium flex-1">{t('analytics.allBusinesses')}</span>
             {!selectedId && <Check className="w-4 h-4 text-primary" />}
           </button>
           {businesses.map(b => (
@@ -78,7 +82,7 @@ export default function BusinessSwitcher({ businesses, selectedId, onSelect }: B
             <div className="w-8 h-8 rounded-lg bg-primary-subtle flex items-center justify-center shrink-0">
               <Plus className="w-4 h-4" />
             </div>
-            <span className="text-sm font-medium">Add New Business</span>
+            <span className="text-sm font-medium">{t('analytics.addNew')}</span>
           </Link>
         </div>
       )}

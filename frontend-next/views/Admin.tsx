@@ -23,7 +23,9 @@ import SafeImage from '@/components/ui/SafeImage';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import LoadingState from '@/components/ui/LoadingState';
 import { useAuth } from '@/lib/AuthContext';
+import ServerSettings from '@/components/admin/ServerSettings';
 import client from '@/lib/api/client';
 import { apiErrorBody } from '@/lib/apiErrorMessage';
 import DeleteUserBlockedDialog, { type BlockedOrder, type DeleteUserBlock } from '@/components/admin/DeleteUserBlockedDialog';
@@ -39,18 +41,26 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import DialogPanel from '@/components/ui/DialogPanel';
 import VerifiedBadge, { type VerificationType } from '@/components/ui/VerifiedBadge';
-import {
-  AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
-  PieChart, Pie, Cell,
-} from 'recharts';
+import dynamic from 'next/dynamic';
+
+// recharts loads only when the overview has a chart to draw (audit NB-335).
+const chartPlaceholder = (height: number) => function ChartLoading() {
+  return <div role="status" aria-label="Loading chart" className="w-full animate-pulse rounded-xl bg-secondary/50" style={{ height }} />;
+};
+const RevenueAreaChart = dynamic(() => import('@/components/admin/AdminCharts').then((m) => m.RevenueAreaChart), { ssr: false, loading: chartPlaceholder(200) });
+const OrdersDonut = dynamic(() => import('@/components/admin/AdminCharts').then((m) => m.OrdersDonut), { ssr: false, loading: chartPlaceholder(180) });
 import ErrorBoundary from '@/components/ErrorBoundary';
 import BusinessDeletionsPanel from '@/components/admin/BusinessDeletionsPanel';
 import ReportsQueue from '@/components/admin/ReportsQueue';
 import AppealsQueue from '@/components/admin/AppealsQueue';
+import VerificationRequestsQueue from '@/components/admin/VerificationRequestsQueue';
 import EnterprisePanel from '@/components/admin/EnterprisePanel';
 import WebsitesPanel from '@/components/admin/WebsitesPanel';
 import { fetchReports, removeAsAdmin, type ModerationReport } from '@/lib/api/moderation';
+import { promptText } from '@/lib/confirmAction';
+import { tx } from '@/lib/tx';
 
 // ── Tab definition ────────────────────────────────────────────────────────────
 const TABS = [
@@ -101,7 +111,7 @@ function MetricCard({ label, value, icon: Icon, color, bg, trend }: {
       <p className="text-2xl font-bold tabular-nums">{typeof value === 'number' ? value.toLocaleString() : value}</p>
       <p className="text-sm text-muted-foreground">{label}</p>
       {trend !== undefined && (
-        <p className={`text-[10px] font-mono mt-1 ${trend.up ? 'text-success' : 'text-destructive'}`}>
+        <p className={`text-xs font-mono mt-1 ${trend.up ? 'text-success' : 'text-destructive'}`}>
           {trend.up ? '↑' : '↓'} {Math.abs(trend.value)}% vs last month
         </p>
       )}
@@ -131,7 +141,7 @@ function DevOpsQuickLinks() {
             className="flex flex-col gap-1 p-3 rounded-xl bg-card/60 border border-border/40 hover:border-primary/40 hover:bg-secondary/30 transition-all group">
             <Icon className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
             <p className="text-xs font-semibold">{label}</p>
-            <p className="text-[10px] text-muted-foreground">{desc}</p>
+            <p className="text-xs text-muted-foreground">{desc}</p>
           </Link>
         ))}
       </div>
@@ -176,7 +186,7 @@ function PlatformPanel() {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>
+        <LoadingState className="py-8" />
       ) : !health ? (
         <div className="bg-destructive/10 border border-destructive/30 rounded-2xl p-4 text-sm text-destructive flex items-center gap-2">
           <XCircle className="w-4 h-4" /> Cannot reach backend. Check Render deployment.
@@ -201,12 +211,14 @@ function PlatformPanel() {
                     <StatusDot status={value} />
                     <p className="text-xs font-semibold">{label}</p>
                   </div>
-                  <p className="text-[10px] text-muted-foreground font-mono truncate">{value}</p>
-                  <p className="text-[9px] text-muted-foreground/60">{hint}</p>
+                  <p className="text-xs text-muted-foreground font-mono truncate">{value}</p>
+                  <p className="text-xs text-muted-foreground/60">{hint}</p>
                 </div>
               </div>
             ))}
           </div>
+
+          <ServerSettings services={health.services} />
 
           {/* Overall status */}
           <div className={`rounded-2xl border p-4 flex items-center gap-3 ${
@@ -242,7 +254,7 @@ function PlatformPanel() {
                 ].map(({ label, value }) => (
                   <div key={label} className="text-center p-3 bg-secondary/30 rounded-xl">
                     <p className="text-2xl font-bold tabular-nums">{value}</p>
-                    <p className="text-[11px] text-muted-foreground">{label}</p>
+                    <p className="text-xs text-muted-foreground">{label}</p>
                   </div>
                 ))}
               </div>
@@ -269,7 +281,7 @@ function PlatformPanel() {
                 ].map(({ label, value, color }) => (
                   <div key={label} className="text-center p-2 bg-secondary/20 rounded-xl">
                     <p className={`text-xl font-bold tabular-nums ${color}`}>{value}</p>
-                    <p className="text-[10px] text-muted-foreground">{label}</p>
+                    <p className="text-xs text-muted-foreground">{label}</p>
                   </div>
                 ))}
               </div>
@@ -333,7 +345,7 @@ function FeatureFlagsPanel() {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-8"><Loader2 className="w-5 h-5 animate-spin text-muted-foreground" /></div>
+        <LoadingState className="py-8" />
       ) : (
         Object.entries(GROUPS).map(([group, names]) => (
           <div key={group} className="bg-card border border-border/50 rounded-2xl overflow-hidden">
@@ -351,12 +363,12 @@ function FeatureFlagsPanel() {
                     <div className="flex items-center gap-2">
                       <p className={`text-sm font-medium font-mono ${FLAG_COLORS[name] ?? 'text-foreground'}`}>{name}</p>
                       {flag.env_override !== null && (
-                        <span className="text-[9px] font-mono bg-primary/15 text-primary border border-primary/30 px-1.5 py-0.5 rounded-full">ENV OVERRIDE</span>
+                        <span className="text-xs font-mono bg-primary/15 text-primary border border-primary/30 px-1.5 py-0.5 rounded-full">ENV OVERRIDE</span>
                       )}
                     </div>
-                    <p className="text-[11px] text-muted-foreground">{flag.description}</p>
+                    <p className="text-xs text-muted-foreground">{flag.description}</p>
                     {flag.rollout < 100 && flag.rollout > 0 && (
-                      <p className="text-[10px] text-muted-foreground mt-0.5 font-mono">{flag.rollout}% rollout</p>
+                      <p className="text-xs text-muted-foreground mt-0.5 font-mono">{flag.rollout}% rollout</p>
                     )}
                   </div>
                   <button
@@ -553,7 +565,16 @@ function Admin() {
 
   // Removal hides the post or listing everywhere but keeps it as evidence; the backend needs a reason.
   const removeContent = async (type: 'post' | 'product', id: string) => {
-    const reason = window.prompt(`Why are you removing this ${type === 'post' ? 'post' : 'listing'}? The owner is told.`)?.trim();
+    const reason = await promptText({
+      title: type === 'post' ? tx('confirmDialog.adminRemove.postTitle', 'Remove this post?') : tx('confirmDialog.adminRemove.listingTitle', 'Remove this listing?'),
+      description: tx('confirmDialog.adminRemove.body', 'It is hidden everywhere and kept as evidence. The owner is told the reason.'),
+      label: tx('confirmDialog.adminRemove.label', 'Reason'),
+      required: true,
+      maxLength: 1000,
+      multiline: true,
+      confirmLabel: tx('confirmDialog.remove', 'Remove'),
+      destructive: true,
+    });
     if (!reason) return;
     try {
       await removeAsAdmin(type, id, reason);
@@ -581,7 +602,6 @@ function Admin() {
   );
 
   // ── Donut data for order status ────────────────────────────────────────────
-  const ORDER_COLORS = { paid: HEX.success, processing: HEX.warning, completed: HEX.primary, cancelled: HEX.destructive, pending: HEX.muted };
   const orderDonut = Object.entries(
     orders.reduce((acc: any, o) => { acc[o.status] = (acc[o.status] || 0) + 1; return acc; }, {})
   ).map(([name, value]) => ({ name, value }));
@@ -641,7 +661,7 @@ function Admin() {
                 <Icon className={`w-3.5 h-3.5 ${tab === key ? '' : color}`} />
                 {label}
                 {badge > 0 && (
-                  <span className="bg-destructive text-white text-[9px] font-bold rounded-full px-1.5 py-0.5 min-w-[18px] text-center">
+                  <span className="bg-destructive text-white text-xs font-bold rounded-full px-1.5 py-0.5 min-w-[18px] text-center">
                     {badge}
                   </span>
                 )}
@@ -674,7 +694,7 @@ function Admin() {
                 <p className="text-3xl font-bold tabular-nums">{(stats.revenue_total ?? 0).toLocaleString()}</p>
                 <p className="text-xs text-white/70 mt-1">All paid orders</p>
               </div>
-              <div className="bg-gradient-to-br from-primary to-primary/80 rounded-2xl p-5 text-white">
+              <div className="bg-primary-hover rounded-2xl p-5 text-white">
                 <p className="text-xs text-white/70 font-medium mb-1">Revenue — 30 Days</p>
                 <p className="text-3xl font-bold tabular-nums">{(stats.revenue_last_30d ?? 0).toLocaleString()}</p>
                 <p className="text-xs text-white/70 mt-1">Last month</p>
@@ -687,21 +707,7 @@ function Admin() {
                 <p className="text-sm font-semibold mb-4 flex items-center gap-2">
                   <TrendingUp className="w-4 h-4 text-primary" /> Revenue — Last 30 Days
                 </p>
-                <ResponsiveContainer width="100%" height={200}>
-                  <AreaChart data={revenueChart} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%"  stopColor={HEX.primary} stopOpacity={0.3} />
-                        <stop offset="95%" stopColor={HEX.primary} stopOpacity={0}   />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke={HEX.border} />
-                    <XAxis dataKey="date" tick={{ fontSize: 10 }} tickFormatter={d => d?.slice(5)} />
-                    <YAxis tick={{ fontSize: 10 }} width={48} tickFormatter={v => v >= 1000 ? (v/1000).toFixed(0)+'k' : v} />
-                    <Tooltip formatter={(v, n) => [Number(v).toLocaleString(), n === 'revenue' ? 'Revenue' : 'Orders']} />
-                    <Area type="monotone" dataKey="revenue" stroke={HEX.primary} fill="url(#revGrad)" strokeWidth={2} dot={false} />
-                  </AreaChart>
-                </ResponsiveContainer>
+                <RevenueAreaChart data={revenueChart} />
               </div>
             )}
 
@@ -712,16 +718,7 @@ function Admin() {
                   <p className="text-sm font-semibold mb-3 flex items-center gap-2">
                     <Package className="w-4 h-4 text-success" /> Orders by Status
                   </p>
-                  <ResponsiveContainer width="100%" height={180}>
-                    <PieChart>
-                      <Pie data={orderDonut} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={70} label={({ name, percent }) => `${name} ${((percent ?? 0) * 100).toFixed(0)}%`} labelLine={false} fontSize={10}>
-                        {orderDonut.map((entry: any) => (
-                          <Cell key={entry.name} fill={(ORDER_COLORS as any)[entry.name] ?? HEX.muted} />
-                        ))}
-                      </Pie>
-                      <Tooltip />
-                    </PieChart>
-                  </ResponsiveContainer>
+                  <OrdersDonut data={orderDonut as Array<{ name: string; value: number }>} />
                 </div>
               )}
               {topSellers.length > 0 && (
@@ -732,10 +729,10 @@ function Admin() {
                   <div className="space-y-2.5">
                     {topSellers.slice(0, 5).map((s: any, i: number) => (
                       <div key={s.id} className="flex items-center gap-3">
-                        <span className="w-5 h-5 rounded-full bg-primary-subtle text-primary text-[10px] font-bold flex items-center justify-center shrink-0">{i+1}</span>
+                        <span className="w-5 h-5 rounded-full bg-primary-subtle text-primary text-xs font-bold flex items-center justify-center shrink-0">{i+1}</span>
                         <div className="flex-1 min-w-0">
                           <p className="text-xs font-medium truncate">{s.full_name || s.email}</p>
-                          <p className="text-[10px] text-muted-foreground">{s.order_count} orders</p>
+                          <p className="text-xs text-muted-foreground">{s.order_count} orders</p>
                         </div>
                         <p className="text-xs font-bold text-primary">{Number(s.revenue).toLocaleString()}</p>
                       </div>
@@ -765,13 +762,13 @@ function Admin() {
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <p className="text-sm font-medium truncate">{u.full_name || 'No name'}</p>
-                      {u.is_banned && <span className="text-[10px] bg-destructive/15 text-destructive border border-destructive/30 px-1.5 py-0.5 rounded-full font-mono">BANNED</span>}
-                      {u.is_verified && <span className="text-[10px] bg-primary/15 text-primary border border-primary/30 px-1.5 py-0.5 rounded-full">✓</span>}
+                      {u.is_banned && <span className="text-xs bg-destructive/15 text-destructive border border-destructive/30 px-1.5 py-0.5 rounded-full font-mono">BANNED</span>}
+                      {u.is_verified && <span className="text-xs bg-primary/15 text-primary border border-primary/30 px-1.5 py-0.5 rounded-full">✓</span>}
                     </div>
                     <p className="text-xs text-muted-foreground truncate">{u.email}</p>
                     <div className="flex gap-2 mt-1">
-                      <Badge variant="outline" className="text-[10px] font-mono">{u.role}</Badge>
-                      <span className="text-[10px] text-muted-foreground">{formatDistanceToNow(new Date(u.created_at), { addSuffix: true })}</span>
+                      <Badge variant="outline" className="text-xs font-mono">{u.role}</Badge>
+                      <span className="text-xs text-muted-foreground">{formatDistanceToNow(new Date(u.created_at), { addSuffix: true })}</span>
                     </div>
                   </div>
                   <div className="flex items-center gap-1 shrink-0 ml-2 flex-wrap justify-end">
@@ -819,7 +816,7 @@ function Admin() {
                   <div key={p.id} className="flex items-start justify-between p-4 border-b border-border/20 last:border-0 gap-3">
                     <div className="flex-1 min-w-0">
                       <p className="text-sm line-clamp-2">{p.content}</p>
-                      <p className="text-[11px] text-muted-foreground mt-1">
+                      <p className="text-xs text-muted-foreground mt-1">
                         {p.author_name} · {formatDistanceToNow(new Date(p.created_at), { addSuffix: true })} · {p.like_count} likes
                         {p.removed_at && <span className="text-destructive"> · removed</span>}
                       </p>
@@ -842,7 +839,7 @@ function Admin() {
                   <div key={p.id} className="flex items-center justify-between p-4 border-b border-border/20 last:border-0 gap-3">
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium truncate">{p.title}</p>
-                      <p className="text-[11px] text-muted-foreground">{p.price?.toLocaleString()} {p.currency} · <span className={p.status === 'active' ? 'text-success' : 'text-muted-foreground'}>{p.removed_at ? 'removed' : p.status}</span></p>
+                      <p className="text-xs text-muted-foreground">{p.price?.toLocaleString()} {p.currency} · <span className={p.status === 'active' ? 'text-success' : 'text-muted-foreground'}>{p.removed_at ? 'removed' : p.status}</span></p>
                     </div>
                     {!p.removed_at && (
                       <Button size="sm" variant="ghost" className="h-7 w-7 p-0 text-destructive shrink-0" onClick={() => removeContent('product', p.id)} aria-label="Remove listing" title="Remove listing">
@@ -874,10 +871,10 @@ function Admin() {
                 <div key={o.id} className="flex items-center gap-3 p-4 border-b border-border/20 last:border-0">
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate">{o.product_title}</p>
-                    <p className="text-[11px] text-muted-foreground">{o.total_price?.toLocaleString()} {o.currency} · {o.buyer_name || o.buyer_email}</p>
-                    <p className="text-[10px] text-muted-foreground">{formatDistanceToNow(new Date(o.created_at), { addSuffix: true })}</p>
+                    <p className="text-xs text-muted-foreground">{o.total_price?.toLocaleString()} {o.currency} · {o.buyer_name || o.buyer_email}</p>
+                    <p className="text-xs text-muted-foreground">{formatDistanceToNow(new Date(o.created_at), { addSuffix: true })}</p>
                   </div>
-                  <span className={`text-[10px] font-semibold font-mono px-2 py-1 rounded-full border shrink-0 ${
+                  <span className={`text-xs font-semibold font-mono px-2 py-1 rounded-full border shrink-0 ${
                     o.status === 'completed' ? 'text-success bg-success/10 border-success/30' :
                     o.status === 'paid'       ? 'text-primary bg-primary/10 border-primary/30'       :
                     o.status === 'processing' ? 'text-primary bg-primary/10 border-primary/30'   :
@@ -901,6 +898,9 @@ function Admin() {
         {/* ══ Verification ═════════════════════════════════════════════════ */}
         {tab === 'verify' && (
           <div className="space-y-4">
+            {/* Requests people sent with their ID documents (NB-471) */}
+            <VerificationRequestsQueue />
+            <h2 className="text-sm font-semibold pt-2">All accounts</h2>
             <div className="flex gap-2 flex-wrap">
               <div className="relative flex-1 min-w-48">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -927,7 +927,7 @@ function Admin() {
                       {u.is_verified && <VerifiedBadge type={u.verification_type} size="sm" />}
                     </div>
                     <p className="text-xs text-muted-foreground truncate">{u.email}</p>
-                    {u.follower_count > 0 && <p className="text-[10px] text-muted-foreground">{u.follower_count.toLocaleString()} followers</p>}
+                    {u.follower_count > 0 && <p className="text-xs text-muted-foreground">{u.follower_count.toLocaleString()} followers</p>}
                   </div>
                   <div className="shrink-0">
                     {u.is_verified ? (
@@ -961,8 +961,8 @@ function Admin() {
 
       {/* ══ Verify Modal ═════════════════════════════════════════════════ */}
       {verifyModal && (
-        <div className="fixed inset-0 z-modal bg-black/60 flex items-center justify-center p-4" onClick={() => setVerifyModal(null)}>
-          <div className="bg-card rounded-2xl w-full max-w-md p-6 shadow-2xl" onClick={e => e.stopPropagation()}>
+        <div className="fixed inset-0 z-modal bg-black/60 flex items-center justify-center p-4" role="presentation" onClick={(e) => { if (e.target === e.currentTarget) setVerifyModal(null); }}>
+          <DialogPanel label="Grant verification" onClose={() => setVerifyModal(null)} className="bg-card rounded-2xl w-full max-w-md p-6 shadow-2xl">
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-display text-lg font-bold">Grant Verification</h3>
               <button onClick={() => setVerifyModal(null)} className="p-1.5 rounded-full hover:bg-secondary" aria-label="Close verification modal"><X className="w-4 h-4" /></button>
@@ -990,7 +990,7 @@ function Admin() {
                   <VerifiedBadge type={vt.value as VerificationType} size="sm" />
                   <div>
                     <p className="text-xs font-semibold">{vt.label}</p>
-                    <p className="text-[10px] text-muted-foreground">{vt.desc}</p>
+                    <p className="text-xs text-muted-foreground">{vt.desc}</p>
                   </div>
                 </button>
               ))}
@@ -1001,7 +1001,7 @@ function Admin() {
               style={{ backgroundColor: VERIFY_TYPES.find(v => v.value === verifyType)?.color ?? HEX.primary }}>
               {saving ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Saving...</> : `Grant ${VERIFY_TYPES.find(v => v.value === verifyType)?.label} Badge`}
             </Button>
-          </div>
+          </DialogPanel>
         </div>
       )}
     </>

@@ -5,7 +5,7 @@
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
 > **Status:** Aligned, with known gaps — not a legal opinion. The November 2026 audit found gaps (public identity documents, files kept after account deletion, guest order links in logs: findings F-013, F-014, F-015). Fixes are in the code on branch `claude/charming-lamport-n3ppii` but not yet deployed; legal review pending.
-> **Last Updated:** 2026-12-09 (several sections corrected to evidenced facts only; sections renumbered to remove duplicate numbers); other content from August 2026 — 2026-12-09: law numbers sourced (NB-030); unsourced SCC and penalty rows marked unverified
+> **Last Updated:** 2026-12-22 (§1.1, §6.1, §9, §15 compared with the gazette text, NB-030; the rest was not re-checked) — 2026-12-21 (restriction and objection are by email, NB-132) — 2026-12-09 (several sections corrected to evidenced facts only; sections renumbered to remove duplicate numbers); other content from August 2026 — 2026-12-09: law numbers sourced (NB-030); unsourced SCC and penalty rows marked unverified — 2026-12-20: §6.1 and §6.3 transfer mechanisms marked as gaps, backup rows corrected (NB-317, NB-319)
 
 ---
 
@@ -33,7 +33,7 @@
 
 | Law | Status | Relevance |
 |-----|--------|-----------|
-| **Personal Data Protection Proclamation No. 1321/2024** (approved by Parliament April 2024; published in the Federal Negarit Gazette July 2024 per secondary sources — Proposed citation, counsel to confirm against the Gazette; this document earlier cited No. 1309/2024, which no source supports) | Enacted 2024 | Primary data protection law; Ethiopian Communications Authority supervises |
+| **Personal Data Protection Proclamation No. 1321/2024** (Federal Negarit Gazette No. 35, 24 July 2024, in force the same day, Art. 70; gazette text read 2026-12-22 in a hosted copy — counsel to confirm; this document earlier cited No. 1309/2024, which no source supports) | Enacted 2024 | Primary data protection law; Ethiopian Communications Authority supervises |
 | **Proclamation No. 1156/2019** (Labor) | Enacted | Employee data |
 | **Computer Crime Proclamation No. 958/2016** (this row earlier also cited No. 1247/2021; no source found for that number) | Enacted | Security incidents, cybercrime |
 | **Electronic Transactions Proclamation No. 1205/2020** (in force 30 June 2020; this row earlier cited No. 1234/2021, which no source supports) | Enacted | E-contracts, e-commerce consumer information, electronic receipts |
@@ -91,15 +91,15 @@
 | **Access** | Art. 13 | Dashboard export + email | 30 days |
 | **Rectification** | Art. 14 | Profile edit / API | 10 days |
 | **Erasure** | Art. 15 | Anonymize (retain legal) | 30 days |
-| **Restriction** | Art. 16 | Privacy flags / API | 10 days |
+| **Restriction** | Art. 16 | By email ([procedure](../operations/DATA_REQUESTS.md)); no switch in the app | 30 days |
 | **Portability** | Art. 17 | JSON export | 30 days |
-| **Objection** | Art. 18 | Opt-out flags | Immediate |
+| **Objection** | Art. 18 | By email (same procedure); no switch in the app | 30 days |
 | **Automated Decisions** | Art. 19 | Human review / appeal | 30 days |
 | **Compensation** | Art. 20 | Claims process | Per case |
 
 **How users exercise rights today:** signed in, **Privacy & Security** (`/privacy`) offers a
 data export (`GET /api/auth/me/export`, JSON) and account deletion (`DELETE /api/auth/me`,
-which anonymises the account). Other requests go to the legal contact in
+which anonymises the account). Every table that refers to an account is listed, with what the export and deletion do with it and why, in `backend/lib/userDataMap.ts`; a test fails when a new table is not listed (audit NB-037, 2026-12-20). An export names any list cut at 10,000 rows in `export_notes.truncated`. Other requests go to the legal contact in
 `frontend-next/lib/legalIdentity.ts`. There is no separate DSR portal; the app has an Amharic locale (`frontend-next/locales/am.json`).
 
 ---
@@ -108,7 +108,7 @@ which anonymises the account). Other requests go to the legal contact in
 
 | Data Type | Collected? | Legal Basis | Safeguards |
 |-----------|------------|-------------|------------|
-| **Biometric** | No biometric processing: a selfie photo is uploaded for manual admin review only (no liveness, no face templates). Counsel to confirm whether a selfie counts as biometric data | Explicit consent if it does | Private bucket, 5-minute signed links, owner and admins only; kept until account deletion (no auto-delete after review — gap) |
+| **Biometric** | No biometric processing: a selfie photo is uploaded for manual admin review only (no liveness, no face templates). Counsel to confirm whether a selfie counts as biometric data | Explicit consent if it does | Private bucket, 5-minute signed links, owner and admins only; deleted 30 days after the review decision, uploads never submitted after 24 h (daily `verification-cleanup` job, audit NB-472, owner decision 2026-12-18); a text record of the decision stays until account deletion |
 | **Health** | No (see note) | — | Booking at a health business asks no health details and its note field warns not to add any (DECISIONS 2026-11-28). **Open:** the booking itself (e.g. at an addiction-treatment centre) can reveal health information and orders have no retention period yet — owner decision pending. The same applies to bookings at Weight Loss, Body Sculpting and Cosmetic Dentistry businesses (Beauty & Personal Care, DECISIONS 2026-11-28) |
 | **Client photos (beauty)** | Not by the platform (see note) | — | Before & after and gallery photos are posted by the owner; the editors remind them to post client photos only with permission and to remove them on request (Beauty & Personal Care audit F-008, 2026-11-28). The platform does not record that consent; owner decision pending. Staff for booking hold a display name only |
 | **Racial/Ethnic** | No | — | — |
@@ -123,15 +123,30 @@ which anonymises the account). Other requests go to the legal contact in
 
 ### 6.1 Localization Requirement
 
-**EDP Art. 24:** "Personal data shall be stored within Ethiopia unless..."
+~~**EDP Art. 24:** "Personal data shall be stored within Ethiopia unless..."~~
+
+> **Corrected 2026-12-20 (audit NB-317).** The quotation above has no source in the
+> repository and its wording is not confirmed against Proclamation No. 1321/2024; it is
+> struck through, not removed. The table below said consent, SCCs and a documented
+> legal basis exist. None of them exists in the app or in the documents: there is no
+> cross-border consent screen, no signed transfer clauses and no AML screening. Every
+> row is now a gap for counsel, tracked in
+> [LEGAL_COMPLIANCE_CHECKLIST.md](LEGAL_COMPLIANCE_CHECKLIST.md).
 
 | Exception | Applies? | Mechanism |
 |-----------|----------|-----------|
-| **Data Subject Consent** | Yes (explicit) | Explicit opt-in for cross-border |
-| **Contract Performance** | Yes (payments) | SCCs + supplementary measures |
-| **Legal Obligation** | Yes (AML) | Legal basis documented |
+| **Data Subject Consent** | Not assessed | None — gap (counsel). The app asks for no consent to transfers. Earlier text: "Yes (explicit) — Explicit opt-in for cross-border" (not true) |
+| **Contract Performance** | Not assessed | None — gap (counsel). No transfer clauses are signed with any provider. Earlier text: "Yes (payments) — SCCs + supplementary measures" (not true) |
+| **Legal Obligation** | No | None. No AML or sanctions screening is implemented (§4). Earlier text: "Yes (AML) — Legal basis documented" (not true) |
 | **Vital Interests** | No | — |
 | **Public Interest** | No | — |
+
+> **Gazette text read 2026-12-22 (NB-030), hosted copy; counsel to confirm.** The rule is **Art. 22**, not Art. 24:
+> controllers "shall ensure the storage, on a server or data center located in Ethiopia, of personal data collected or
+> obtained locally". Sensitive data needs the Authority's prior approval to leave. Arts. 18–21 allow transfers with an
+> appropriate level of protection decided by the Authority, explicit informed consent, listed necessity, or from a public
+> register. How Art. 22 and Arts. 18–21 work together is a question for counsel. **Status: not met.** No free hosting
+> inside Ethiopia is known to this project, so this may need a paid provider.
 
 ### 6.2 Current Data Locations
 
@@ -144,7 +159,7 @@ which anonymises the account). Other requests go to the legal contact in
 
 | Data Category | Primary Location | Backup | Legal Basis |
 |---------------|------------------|--------|-------------|
-| **User accounts and app data (all users)** | Supabase PostgreSQL, EU (AWS eu-west-1, per the documented connection host) | Supabase backups; `backend/scripts/verify-backup.js` checks them | Unassessed (counsel) |
+| **User accounts and app data (all users)** | Supabase PostgreSQL, EU (AWS eu-west-1, per the documented connection host) | Daily `pg_dump` to a private R2 bucket when configured (no Supabase backups on the free plan; NB-319); `backend/scripts/verify-backup.js` checks a dump | Unassessed (counsel) |
 | **Uploaded files** | Supabase Storage (same project); Cloudflare R2 only as a fallback when configured | Provider-managed | Unassessed (counsel) |
 | **Subscription payments (Chapa)** | Chapa, Ethiopia | Chapa | Contract |
 | **Subscription payments (Stripe, businesses outside Ethiopia)** | Stripe, US/EU | Stripe | Contract |
@@ -156,8 +171,8 @@ which anonymises the account). Other requests go to the legal contact in
 | Transfer | Mechanism | Safeguards | Review |
 |----------|-----------|------------|--------|
 | **Ethiopia → EU/US** | None recorded. "SCCs (Ethiopia DPA approved)" was stated here without a source; no approved Ethiopian clauses are known (2026-12-09) | Encryption, access controls, no bulk access | Counsel |
-| **Ethiopia → Kenya/Nigeria/Ghana** | Bilateral adequacy / SCCs | Encryption, local compliance | Annual |
-| **Intra-Africa** | AU Convention / SCCs | Local law compliance | Annual |
+| **Ethiopia → Kenya/Nigeria/Ghana** | None — gap (counsel). No data is sent to these countries today; "Bilateral adequacy / SCCs" was stated without a source (corrected 2026-12-20, NB-317) | Encryption, local compliance | Counsel |
+| **Intra-Africa** | None — gap (counsel). "AU Convention / SCCs" was stated without a source; no transfer happens today (NB-317) | Local law compliance | Counsel |
 
 ---
 
@@ -201,6 +216,9 @@ which anonymises the account). Other requests go to the legal contact in
 ---
 
 ## 9. Data Breach Notification (Art. 26-27)
+
+> **Gazette text read 2026-12-22 (NB-030):** the articles are 43 (the Authority, "within 72 hours after having become
+> aware") and 44 (the people affected, also 72 hours), not 26 and 27. Plan for 72 hours for both.
 
 ### 9.1 Notification Timeline
 
@@ -286,7 +304,7 @@ Owner action: record each vendor's DPA (click-through or signed) with its date.
 | **Access Control** | Roles (user/admin), ownership checks, optional TOTP MFA (required for admins in production) | RBAC + MFA |
 | **Vulnerability Mgmt** | Dependabot and `npm audit` in CI; no SAST/DAST job and no pen test yet | — |
 | **Incident Response** | Runbooks (`docs/operations/RUNBOOKS.md`); no drills recorded | — |
-| **Backup/Recovery** | Supabase backups plus the backup script (`npm run backup`); restore tests manual (`scripts/verify-backup.js`), none recorded | Targets not yet validated |
+| **Backup/Recovery** | No Supabase backups on the plan in use (Supabase Free has no restorable backups or point-in-time recovery, `docs/operations/BACKUPS.md`; live plan NOT VERIFIED). Daily `pg_dump` to a private R2 bucket (`npm run backup`, kept 14 days) when configured; manual restore check (`scripts/verify-backup.js`). Paid option for the production clone: Supabase Pro daily backups or PITR (corrected 2026-12-20, audit NB-319); no restore test recorded | Targets not yet validated |
 | **Staff Training** | Not evidenced | — |
 
 ---
@@ -305,7 +323,7 @@ Owner action: record each vendor's DPA (click-through or signed) with its date.
 | **DPIAs Completed** | ⬜ Not evidenced | — | Founder |
 | **DPA with Processors** | ⬜ Not evidenced | §10 | Legal |
 | **Cross-Border Transfer Basis** | 🔴 Gap | §6.2: data is stored outside Ethiopia | Legal |
-| **DSR Process** | 🟡 Partial | Self-service export `GET /api/auth/me/export` and deletion `DELETE /api/auth/me` (`backend/routes/auth.ts`); no request log | Founder |
+| **DSR Process** | 🟡 Partial | Self-service export `GET /api/auth/me/export` and deletion `DELETE /api/auth/me` (`backend/routes/auth.ts`); procedure for email requests [DATA_REQUESTS.md](../operations/DATA_REQUESTS.md); the private log is the owner's to create | Founder |
 | **Breach Response Plan** | 🟡 Partial | §9 of this document; `docs/operations/RUNBOOKS.md` | Security |
 | **Staff Training** | ⬜ Not evidenced | — | Founder |
 | **Annual Audit** | ⬜ Not scheduled | — | Founder |
@@ -318,6 +336,12 @@ Owner action: record each vendor's DPA (click-through or signed) with its date.
 > figures with no source in the Proclamation text we could check. Do not rely on them or quote them;
 > counsel to replace with the Proclamation's actual penalty articles. Article numbers elsewhere in
 > this document are also unverified.
+
+> **From the gazette text (read 2026-12-22, hosted copy; counsel to confirm).** Art. 64: not reporting a breach, or
+> unlawful processing: 1–3 years and/or 60,000–100,000 birr. Violating rights to erasure, objection, restriction or
+> about automated decisions: 3–5 years and/or 100,000–200,000 birr. Selling data, re-identification or unlawful transfer
+> abroad: 5–10 years and/or 200,000–600,000 birr. Arts. 60 and 64(4): up to 4% of worldwide turnover where an institution,
+> sensitive data or a minor's data is involved. The table below is the earlier, unsourced one; do not use it.
 
 | Violation | Administrative Fine | Criminal Penalty |
 |-----------|---------------------|------------------|

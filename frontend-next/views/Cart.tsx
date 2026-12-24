@@ -1,7 +1,7 @@
 ﻿
 'use client';
 import Link from 'next/link';
-import Image from 'next/image';
+import SafeImage from '@/components/ui/SafeImage';
 import React, { useMemo, useState } from "react";
 import { useCart } from "@/lib/CartContext";
 import { ShoppingCart, Trash2, Plus, Minus, ArrowRight, ShoppingBag } from "lucide-react";
@@ -9,9 +9,13 @@ import { useAuth } from "@/lib/AuthContext";
 import PurchaseModal from "@/components/checkout/PurchaseModal";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "react-i18next";
+import EmptyState from '@/components/ui/EmptyState';
+import '@/lib/english/cart';
 import { useFeatureFlag } from "@/lib/useFeatureFlag";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import ErrorState from '@/components/ui/ErrorState';
+import { Skeleton } from '@/components/ui/skeleton';
 
 type CartRow = { id: string; product_id: string; title: string; price: string; currency?: string; quantity: number; seller_id: string; business_id?: string | null; shop_name?: string | null; images?: string; stock?: number | null };
 type CartGroup = { key: string; name: string | null; items: CartRow[] };
@@ -30,10 +34,12 @@ function groupByShop(items: CartRow[]): CartGroup[] {
 
 function Cart() {
   const { t } = useTranslation();
-  const { cart, updateQty, removeItem, clearCart } = useCart();
+  // loaded/loadError: a skeleton until the cart arrives and an error with Retry
+  // when it fails, instead of "Your cart is empty" (audit NB-324).
+  const { cart, updateQty, removeItem, clearCart, loaded = true, loadError = false, refetch } = useCart();
   const [confirmClear, setConfirmClear] = useState(false);
   const { user } = useAuth();
-  // Each seller is paid directly (NodBusiness never holds funds), so items are
+  // Each seller is paid directly (Nodbusiness never holds funds), so items are
   // checked out one at a time through the Buy view; ordered items leave the cart.
   const [buying, setBuying] = useState<null | { id: string; product_id: string; title: string; price: string; currency?: string; quantity: number; seller_id: string }>(null);
 
@@ -60,17 +66,20 @@ function Cart() {
           )}
         </div>
 
-        {items.length === 0 ? (
-          <div className="text-center py-20 bg-card rounded-2xl border border-border/50">
-            <ShoppingBag className="w-16 h-16 text-muted-foreground/20 mx-auto mb-4" />
-            <h3 className="font-display text-xl font-bold mb-2">{t('cart.empty')}</h3>
-            <p className="text-sm text-muted-foreground mb-6">{t('cart.emptySubtitle')}</p>
+        {user && !loaded ? (
+          <div role="status" aria-label={t('cart.loading')} className="space-y-3">
+            {[1, 2, 3].map((i) => <Skeleton key={i} className="h-24 w-full rounded-2xl" />)}
+          </div>
+        ) : loadError && items.length === 0 ? (
+          <ErrorState message={t('cart.loadFailed')} onRetry={() => { void refetch?.(); }} retryLabel={t('common.retry')} />
+        ) : items.length === 0 ? (
+          <EmptyState card icon={ShoppingBag} title={t('cart.empty')} message={t('cart.emptySubtitle')}>
             <Link href="/marketplace">
               <Button className="rounded-full bg-primary hover:bg-primary-hover">
                 {t('cart.browseMarketplace')} <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
             </Link>
-          </div>
+          </EmptyState>
         ) : (
           <div className="space-y-3">
             {/* Cart items, grouped by shop: each shop is paid directly, so a shop's
@@ -98,7 +107,7 @@ function Cart() {
                   {/* Thumbnail */}
                   <Link href={`/products/${item.product_id}`} className="w-20 h-20 rounded-xl overflow-hidden bg-secondary/30 shrink-0 relative">
                     {imgs[0] ? (
-                      <Image src={imgs[0]} alt={item.title} fill className="object-cover" unoptimized />
+                      <SafeImage src={imgs[0]} alt={item.title} className="object-cover" sizes="80px" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center"><ShoppingBag className="w-6 h-6 text-muted-foreground/30" /></div>
                     )}

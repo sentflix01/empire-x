@@ -17,6 +17,7 @@ import React, { Suspense, useEffect, useRef, useState } from "react";
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/auth';
 import { Eye, EyeOff, Loader2, Mail } from "lucide-react";
 import client, { storeToken } from "@/lib/api/client";
 import { Button } from "@/components/ui/button";
@@ -76,11 +77,18 @@ function Register() {
     router.replace(await destinationAfterSignIn(signedIn?.id));
   };
 
+  // The Google button is built outside React, so a language change relabels it here.
+  useEffect(() => {
+    const span = googleRef.current?.querySelector('.google-signin-button span');
+    if (span) span.textContent = String(t('auth.signUpWithGoogle', 'Sign up with Google'));
+  }, [t, googleReady]);
+
   useEffect(() => {
     // renderGoogleSignInButton is synchronous — no GIS script dependency.
     if (!googleRef.current || googleReady) return;
     const ok = renderGoogleSignInButton(googleRef.current, {
       buttonText: 'signup_with',
+      label: String(t('auth.signUpWithGoogle', 'Sign up with Google')),
       onSuccess: (result) => {
         if (result.is_demo) {
           setError(t('auth.legacyDemo', 'This legacy Demo login needs to be linked to a Real account before it can be used here.'));
@@ -271,6 +279,11 @@ function Register() {
         {error && (
           <div id="otp-error" role="alert" className="mb-4 rounded-lg bg-destructive/10 px-3 py-2.5 text-sm text-destructive">{error}</div>
         )}
+        {/* Sign-up answers the same whether or not the address has an account (audit NB-078). */}
+        <p id="otp-existing-account" className="mb-4 text-center text-sm text-muted-foreground">
+          {t('auth.existingAccountNote', 'Already have an account with this email? We sent a note instead of a code.')}{' '}
+          <Link href={`/login?email=${encodeURIComponent(email)}`} className="font-medium text-primary underline">{t('auth.signIn', 'Sign in')}</Link>
+        </p>
         <div data-page-guide="register-otp" className="flex flex-col items-center gap-4 mb-6">
           <InputOTP
             maxLength={6}
@@ -279,7 +292,8 @@ function Register() {
             onComplete={(code: string) => { void handleVerify(code); }}
             autoComplete="one-time-code"
             inputMode="numeric"
-            autoFocus
+              // eslint-disable-next-line jsx-a11y/no-autofocus -- focus moves to the code field after the user asks for a code (audit NB-070)
+              autoFocus
             aria-label={t('auth.verificationCode', 'Verification code')}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? 'otp-error' : undefined}
@@ -342,7 +356,7 @@ function Register() {
               <span>{t('auth.googleLoading', 'Setting up Google Sign-Up…')}</span>
             </div>
           )}
-          <div ref={googleRef} data-page-guide="register-google" className="flex min-h-10 w-full justify-center" role="group" aria-label={t('auth.signUpWithGoogle', 'Sign up with Google')} />
+          <div ref={googleRef} data-page-guide="register-google" className="flex min-h-11 w-full justify-center" role="group" aria-label={t('auth.signUpWithGoogle', 'Sign up with Google')} />
         </div>
       )}
       {googleUnavailable && <div ref={googleRef} className="hidden" aria-hidden="true" />}

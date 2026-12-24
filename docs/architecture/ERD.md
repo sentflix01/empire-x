@@ -3,8 +3,9 @@
 > Last updated: 2026-12-23
 > Database conventions and useful queries live in `docs/backend/DATABASE.md`.
 > The diagram shows the main relationships; the **complete table inventory**
-> below lists all 97 tables created by `backend/db/migrate*.js` (through
-> `migrate92.js`). When a migration adds a table, add it to the inventory.
+> below lists every table created by `backend/db/migrate*.js`. When a
+> migration adds a table, add it to the inventory in the same change:
+> `backend/__tests__/docsMatchCode.test.ts` fails until you do.
 
 ---
 
@@ -103,15 +104,17 @@ These tables store references to different entity types:
 
 | Table | `target_type` values | Used for |
 |---|---|---|
-| `likes` | `post`, `product`, `showroom` | Unified like system |
-| `saves` | `post`, `product`, `showroom` (`backend/routes/saves.ts`) | Bookmarks |
-| `reports` | `user`, `post`, `product`, `comment`, `message` | Content moderation |
+| `likes` | `post`, `product`, `showroom` (CHECK) | Unified like system |
+| `saves` | `post`, `product`, `showroom`, `task` (CHECK; `backend/routes/saves.ts`) | Bookmarks |
+| `reports` | `user`, `post`, `product`, `comment`, `message`, `business_review`, `showroom` (CHECK; `REPORT_TARGET_TYPES` in `backend/lib/moderation.ts`) | Content moderation |
+| `evidence_holds` | the same as `reports` (CHECK) | Evidence kept for a report or a legal request |
 
 ---
 
 ## Complete Table Inventory
 
-Built from a `CREATE TABLE` scan of `backend/db/migrate*.js` on 2026-12-05.
+Checked against a `CREATE TABLE` scan of `backend/db/migrate*.js` by a test on
+every run (`backend/__tests__/docsMatchCode.test.ts`, audit NB-104).
 "References" lists foreign keys declared in the creating migration or added
 later with `ALTER TABLE … ADD COLUMN … REFERENCES`.
 
@@ -128,6 +131,7 @@ later with `ALTER TABLE … ADD COLUMN … REFERENCES`.
 | `dismissed_suggestions` | `migrate12.js` | `users` |
 | `demo_sessions` | `migrate40.js` | — |
 | `demo_session_ai_usage` | `migrate40.js` | — |
+| `telegram_link_tokens` | `migrate121.js` | `users` |
 
 ### Businesses, showrooms and billing
 
@@ -139,6 +143,8 @@ later with `ALTER TABLE … ADD COLUMN … REFERENCES`.
 | `subscription_payments` | `migrate63.js` | `businesses`, `showrooms`, `users` |
 | `business_subscription_notices` | `migrate49.js` | — |
 | `business_creation_blocks` | `migrate49.js` | `users` |
+| `business_deletion_requests` | `migrate96.js` | `businesses`, `users` |
+| `publish_acknowledgements` | `migrate108.js` | `businesses`, `users` |
 | `business_api_keys` | `migrate37.js` | `businesses` |
 | `business_webhooks` | `migrate37.js` | `businesses` |
 | `business_quick_replies` | `migrate81.js` | `businesses` |
@@ -146,6 +152,7 @@ later with `ALTER TABLE … ADD COLUMN … REFERENCES`.
 | `showrooms` | `migrate.js` | `businesses`, `users` |
 | `showroom_draft_notices` | `migrate50.js` | `showrooms` |
 | `showroom_newsletter_signups` | `migrate66.js` | `showrooms` |
+| `showroom_versions` | `migrate129.js` | `showrooms`, `users` |
 | `live_locations` | `migrate37.js` | `businesses`, `users` |
 | `external_data_sources` | `migrate10.js` | `showrooms` |
 | `external_health_records` | `migrate10.js` | `external_data_sources`, `showrooms` |
@@ -165,10 +172,26 @@ later with `ALTER TABLE … ADD COLUMN … REFERENCES`.
 | `barcode_lookups` | `migrate68.js` | — |
 | `orders` | `migrate.js` | `businesses`, `products`, `profile_partnerships`, `room_types`, `users` |
 | `order_inventory_reservations` | `migrate42.js` | `orders`, `products` |
+| `order_items` | `migrate104.js` | `orders`, `product_variants`, `products` |
+| `order_variant_reservations` | `migrate104.js` | `orders`, `product_variants` |
+| `business_delivery_zones` | `migrate104.js` | `businesses` |
+| `parcel_trackings` | `migrate112.js` | `businesses`, `orders` |
 | `delivery_updates` | `migrate5.js` | `orders`, `users` |
 | `return_requests` | `migrate5.js` | `orders`, `users` |
 | `room_types` | `migrate90.js` | `businesses` |
 | `room_blocks` | `migrate90.js` | `room_types` |
+| `appointment_services` | `migrate105.js` | `businesses` |
+| `availability_rules` | `migrate105.js` | `businesses` |
+| `availability_blocks` | `migrate105.js` | `businesses` |
+| `appointment_staff` | `migrate106.js` | `businesses` |
+| `appointment_staff_services` | `migrate106.js` | `appointment_services`, `appointment_staff` |
+| `staff_availability_rules` | `migrate106.js` | `appointment_staff` |
+| `gift_offers` | `migrate106.js` | `appointment_services`, `businesses` |
+| `gift_codes` | `migrate106.js` | `businesses`, `gift_offers`, `orders` |
+| `gift_redemptions` | `migrate106.js` | `gift_codes`, `users` |
+| `tours` | `migrate109.js` | `businesses` |
+| `tour_departures` | `migrate109.js` | `tours` |
+| `classes` | `migrate111.js` | `businesses` |
 
 ### Profile partnerships
 
@@ -222,12 +245,20 @@ later with `ALTER TABLE … ADD COLUMN … REFERENCES`.
 | Table | Created in | References |
 |---|---|---|
 | `reports` | `migrate2.js` | `users` |
+| `evidence_holds` | `migrate100.js` | `reports`, `users` |
+| `moderation_decisions` | `migrate100.js` | `reports`, `users` |
+| `appeals` | `migrate101.js` | `moderation_decisions`, `users` |
+| `appeal_codes` | `migrate101.js` | `users` |
 | `audit_logs` | `migrate36.js` | — |
 | `webhook_events` | `migrate20.js` | — |
 | `telemetry_events` | `migrate34.js` | — |
 | `error_events` | `migrate30.js` | `devops_items` |
+| `error_counts_minute` | `migrate123.js` | — |
 | `devops_items` | `migrate21.js` | `users` |
 | `app_settings` | `migrate29.js` | — |
+| `job_leases` | `migrate98.js` | — |
+| `email_outbox` | `migrate125.js` | — |
+| `uploaded_files` | `migrate120.js` | — |
 | `migration_ledger` | `migrate-all.js` | — |
 
 ### Legacy money tables (platform collection retired)
@@ -256,7 +287,6 @@ later with `ALTER TABLE … ADD COLUMN … REFERENCES`.
 | `mewacho_contributions` | `migrate26.js` | `mewacho_groups`, `users` |
 | `mewacho_withdrawals` | `migrate26.js` | `mewacho_groups`, `users` |
 | `mewacho_activity` | `migrate26.js` | `mewacho_groups`, `users` |
-| `uploaded_files` | `migrate120.js` | — |
 
 ---
 

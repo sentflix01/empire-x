@@ -15,6 +15,7 @@
 import React, { useCallback, useEffect, useId, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/businessForm';
 import { toast } from 'sonner';
 import { Trash2 } from 'lucide-react';
 import client from '@/lib/api/client';

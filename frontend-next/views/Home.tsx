@@ -16,6 +16,8 @@ import {
   Megaphone, Eye, X,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import PageSkeleton from '@/components/ui/PageSkeleton';
+import '@/lib/english/feed';
 import ErrorBoundary from "@/components/ErrorBoundary";
 import FeedPromoBanner from "@/components/feed/FeedPromoBanner";
 import BusinessShowroomFeed from "@/components/feed/BusinessShowroomFeed";
@@ -53,7 +55,7 @@ function CompanyAnnouncementTicker() {
     return (
       <div className="flex justify-end">
         <button type="button" onClick={showTicker}
-          className="inline-flex h-8 items-center gap-1.5 rounded-full border border-primary/30 bg-white px-3 text-xs font-bold text-primary shadow-sm shadow-primary/5 transition-colors hover:bg-primary-subtle"
+          className="inline-flex h-8 items-center gap-1.5 rounded-full border border-primary/30 bg-card px-3 text-xs font-bold text-primary shadow-sm shadow-primary/5 transition-colors hover:bg-primary-subtle"
           title={t('home.showAnnouncements')} aria-label={t('home.showAnnouncements')}>
           <Eye className="h-3.5 w-3.5" />
           {t('feed.showNews')}
@@ -63,12 +65,12 @@ function CompanyAnnouncementTicker() {
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-primary/30 bg-white shadow-sm shadow-primary/5">
+    <div className="overflow-hidden rounded-2xl border border-primary/30 bg-card shadow-sm shadow-primary/5">
       <div className="h-[2px] bg-primary" />
       <div className="flex min-h-10 items-center overflow-hidden">
         <div className="flex h-10 shrink-0 items-center gap-1.5 bg-inverse px-3 text-white">
           <Megaphone className="h-3.5 w-3.5" />
-          <span className="text-[10px] font-black uppercase tracking-widest">Nodbusiness</span>
+          <span className="text-xs font-black uppercase tracking-widest">Nodbusiness</span>
         </div>
         <div className="min-w-0 flex-1 overflow-hidden">
           <div className="flex w-max animate-marquee whitespace-nowrap py-2 text-primary-subtle-foreground">
@@ -149,6 +151,8 @@ function Home() {
 
   useEffect(() => {
     loadPosts(true);
+    // Mount-only first page; loadPosts reads refs and state setters, so a later render's copy behaves the same.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const loadPosts = async (reset = false) => {
@@ -310,9 +314,7 @@ function Home() {
           {feedMode === "personal" && (
             <>
               {loading ? (
-                <div className="flex justify-center py-12">
-                  <Loader2 className="w-8 h-8 animate-spin" style={{ color: accentTokens.primary }} />
-                </div>
+                <PageSkeleton kind="feed" bare />
               ) : feedError ? (
                 <div className="text-center py-12 rounded-2xl border border-destructive/20 bg-destructive/5">
                   <p className="text-sm text-destructive font-medium">{feedError}</p>

@@ -7,11 +7,14 @@
 import type { Request, Response, NextFunction } from 'express';
 import logger from '../lib/logger';
 import { redactUrl } from '../lib/redact';
+import { recordRequest } from '../lib/requestStats';
 
 export default function httpLogger(req: Request, res: Response, next: NextFunction): void {
   const start = Date.now();
 
   res.on('finish', () => {
+    // Health probes are fast and frequent; counting them would hide slow pages.
+    if (!/^\/(?:livez|readyz|health|api\/health)\/?$/.test(req.path)) recordRequest(res.statusCode, Date.now() - start);
     logger.info({
       method: req.method,
       // Guest order tokens and signed-link signatures are credentials (F-015).

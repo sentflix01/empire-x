@@ -7,9 +7,9 @@ import { test, expect, type Page } from '@playwright/test';
  * and an every-page "label in name" mismatch on the header logo went unseen.
  *
  * The two floating launchers ([data-floating-launcher]: page guide and AI
- * assistant) are left out until the AI assistant work resumes: their visible
- * text does not match their names (WCAG 2.5.3) and they animate without end
- * (re-audit F-061). Remove the exclusion when they are fixed.
+ * assistant) are scanned too: their names contain their visible words
+ * (WCAG 2.5.3) and their coins flip once, in under five seconds (WCAG 2.2.2;
+ * re-audit F-061, audit NB-073).
  */
 const AXE = require.resolve('axe-core/axe.min.js');
 const EMAIL = process.env.E2E_ADMIN_EMAIL ?? process.env.E2E_TEST_EMAIL ?? 'e2e-seller@example.test';
@@ -48,7 +48,7 @@ for (const theme of ['light', 'dark'] as const) {
       await page.addScriptTag({ path: AXE });
       const violations = await page.evaluate(async () => {
         const axe = (window as unknown as { axe: { run(ctx: unknown, opts: unknown): Promise<{ violations: Array<{ id: string; nodes: Array<{ target: string[] }> }> }> } }).axe;
-        const res = await axe.run({ exclude: [['[data-floating-launcher]']] }, {
+        const res = await axe.run(document, {
           runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
         });
         return res.violations.map((v) => `${v.id} (${v.nodes.length}): ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(' | ')}`);

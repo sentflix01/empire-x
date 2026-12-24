@@ -9,6 +9,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { BedDouble, Car, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/rooms';
 import SafeImage from '@/components/ui/SafeImage';
 import { listRooms, type RoomType } from '@/lib/api/rooms';
 import { useAuth } from '@/lib/AuthContext';

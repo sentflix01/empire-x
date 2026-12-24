@@ -31,5 +31,7 @@
   ],
   "impact": "Someone who can derive a reference can read a pending order's status or mark a buyer's in-progress Chapa payment as failed. Rated Low because new Chapa order checkout returns 410 (platform no longer collects funds), so only legacy in-flight orders are exposed; CVSS base 6.3 does not account for that.",
   "fix": "Use crypto.randomUUID() for tx_ref; require auth (buyer or seller) for status; make verify idempotent and non-destructive (only transition to paid on verified success; leave failures to the webhook/expiry job). Retire the routes once legacy orders settle.",
-  "effort": "S"
+  "effort": "S",
+  "resolution": "fixed",
+  "fixed_in": "FIXES.md (F-019)"
 }

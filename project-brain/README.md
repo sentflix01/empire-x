@@ -26,8 +26,8 @@ them from an old overview.
    record a decision. Do not silently treat a stale document or a bug as the
    intended behavior.
 5. Update the relevant source document when behavior changes. Add durable
-   decisions to [DECISIONS.md](DECISIONS.md); add a line to
-   [CHANGELOG.md](CHANGELOG.md) when this brain's contents or structure changes.
+   decisions to [DECISIONS.md](DECISIONS.md); add an entry to
+   [CHANGELOG.md](CHANGELOG.md), the project's one changelog, for every change people should know about.
 
 Use [GLOSSARY.md](GLOSSARY.md) for project vocabulary. Read the repository
 instructions in [../AGENTS.md](../AGENTS.md) and the Next.js-specific generated
@@ -45,8 +45,8 @@ the source appropriate to the question:
 | Why was an architecture choice made? | `docs/architecture/ADR.md` and accepted decisions in this folder |
 | What does the application currently do? | Current implementation and its tests; treat an implementation/requirement mismatch as a defect or unresolved question, not as automatic approval |
 | What is deployed or configured live? | Current deployment configuration and the provider's live settings; never assume local files prove production state |
-| How should code be changed, tested, or released? | `CONTRIBUTING.md`, `docs/ENGINEERING_STANDARDS.md`, relevant `docs/best-practice/` guides, and package scripts |
-| What is exploratory or historical? | `note/` and dated work notes; these are not requirements unless adopted into an approved product/engineering document |
+| How should code be changed, tested, or released? | `CONTRIBUTING.md`, `docs/ENGINEERING_STANDARDS.md` and package scripts (`docs/best-practice/` is reference reading, not a rule) |
+| What is exploratory or historical? | `note/`, `implementation plan/`, `.kiro/specs/`, `.agents/tasks/`, the version folders in `docs/strategy/` and dated work notes; these are not requirements unless adopted into an approved product/engineering document |
 
 An explicit instruction from the project owner for the current task can refine
 scope, but it does not make unsafe handling of secrets or user data acceptable.
@@ -81,19 +81,25 @@ maintains them.
 | Agriculture & Farming: units and minimums, availability, repeat requests, export lots, animals for sale, farm visits | `project-brain/DECISIONS.md` (2026-12-10, Agriculture) | `note/2026-12-10-agriculture-farming-audit/`, `docs/backend/API.md` (Farm units, repeat orders, export lots, animals and farm visits), `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a |
 | Before you publish: legal and sensitive topics, seller guide | `project-brain/DECISIONS.md` (2026-11-30, Before you publish) | `note/2026-11-30-publish-acknowledgements/`, `/guide` pages (`frontend-next/lib/sellerGuide.ts`), `docs/backend/API.md` (publish-check, acknowledgements), `docs/compliance/LEGAL_COMPLIANCE_CHECKLIST.md`, `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a |
 | System architecture | `docs/architecture/C4.md` | `docs/architecture/ADR.md`, `docs/architecture/SEQUENCE_DIAGRAMS.md`, `docs/architecture/ERD.md`, `docs/architecture/DATA_FLOW.md` |
-| Security and privacy | `SECURITY.md` | `docs/architecture/THREAT_MODEL.md`, `docs/backend/SECURITY.md`, `docs/best-practice/security.md` |
+| Security and privacy | `SECURITY.md` | `docs/architecture/THREAT_MODEL.md`, `docs/backend/SECURITY.md` |
 | Backend/API | `docs/backend/API_REFERENCE.md` | `docs/backend/API.md`, `docs/backend/DATABASE.md`, `docs/backend/PAYMENT_INTEGRATION.md`, `backend/` source and tests |
 | Frontend/UI | `docs/frontend/COMPONENTS.md` | `docs/frontend/STATE_MANAGEMENT.md`, `frontend-next/` source and tests |
 | Local setup | `docs/ONBOARDING.md` | Root `README.md`, package manifests, `.env.example` files |
-| Engineering and quality | `CONTRIBUTING.md` | `docs/ENGINEERING_STANDARDS.md`, `docs/best-practice/quality.md`, package scripts, `.github/workflows/` |
+| Engineering and quality | `CONTRIBUTING.md` | `docs/ENGINEERING_STANDARDS.md`, package scripts, `.github/workflows/` |
 | Operations/release | `docs/operations/DEPLOYMENT.md` | `docs/operations/ENVIRONMENT_VARIABLES.md`, `docs/operations/RUNBOOKS.md`, `docs/operations/BACKUPS.md`, `docs/operations/MONITORING.md` |
-| Performance and reliability | `docs/best-practice/performance.md` | `docs/best-practice/observability.md`, `docs/PRODUCTION_READINESS_SCORECARD.md` |
+| Performance and reliability | `docs/PRODUCTION_READINESS_SCORECARD.md` | `docs/operations/MONITORING.md`, `docs/ENGINEERING_STANDARDS.md` |
+| General engineering reading (not rules) | `docs/best-practice/README.md` | — |
+| Messaging audit and target design | `project-brain/MESSAGING_AUDIT.md` (partly superseded) | `backend/routes/messages.ts`, `backend/socket.ts` |
+| Original page-guide specification | `project-brain/MASTER_TOUR_PROMPT.md` (partly outdated; wallet tour retired) | `docs/product/PAGE_GUIDED_TOURS.md` |
+| Open documentation items | `docs/DOCUMENTATION_AUDIT.md` | `DOCS_AUDIT_REPORT.md` and `audit-report/` (dated, historical) |
+| Changelog | `project-brain/CHANGELOG.md` (the one changelog) | `docs/operations/CHANGE_LOG.md` (history up to August 2026) |
+| Ideas kept from the 2026 plans | `docs/strategy/OPEN_IDEAS.md` | `docs/strategy/v*/` (historical) |
 | Current known work | `docs/operations/TECHNICAL_DEBT.md` | `docs/PRODUCTION_READINESS_SCORECARD.md`; verify each item is still current |
 | Generated docs and change history | `docs/backend/API_REFERENCE.md` (generated by `npm run docs:api`; CI fails a PR when it is stale) | `docs/Production/INDEX.md` (module notes, restored 2026-12-10 and no longer regenerated; the code wins). Change history: git log and pull requests; the per-commit `docs/log-report/` pages (up to 2026-11-24) were restored 2026-12-10. Decisions 2026-12-09 "Generated documentation" and 2026-12-10 "Keep everything" in `DECISIONS.md` |
 | Investor, patent, people, finance material | `docs/investor/`, `docs/patent/`, `docs/people/`, `docs/finance/` (**confidential: do not copy to the production clone**) | Decision 2026-12-09 "Business-confidential documents" in `DECISIONS.md` (proposed: move to private storage; owner steps) |
 | Exploratory notes | `note/README.md` | Contents of `note/` are non-authoritative until adopted into a maintained spec |
 | Agent tooling | `.claude/settings.json`, `.claude/skills/` | `CONTRIBUTING.md` (Agent tooling), decision 2026-11-05 in `DECISIONS.md` |
-| Current audit (2026-11) | `note/2026-11-05-international-audit/README.md` | Findings in `findings/`, validated by `scripts/validate-findings.mjs`; non-authoritative until adopted |
+| Audit of November 2026 | `note/2026-11-05-international-audit/README.md` | Findings in `findings/` with their resolution, validated by `scripts/validate-findings.mjs`; table in `SUMMARY.md`. Non-authoritative until adopted |
 
 ## Keep this brain trustworthy
 

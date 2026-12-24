@@ -22,6 +22,7 @@
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/showroomWizard';
 import { Check, ImageIcon } from 'lucide-react';
 import { BusinessFeedCard } from '@/components/feed/BusinessShowroomFeed';
 import { canonicalTypeName, getShowroomTemplateSamples, type SampleOptions, type ShowroomSampleId } from '@/lib/showroomTemplateSamples';
@@ -123,6 +124,9 @@ export default function TemplateFeedTile({ template, selected, onSelect, sampleO
   };
 
   return (
+    // The card click is a mouse shortcut; the name button below selects the
+    // template for keyboard and screen-reader users (audit NB-070).
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
     <div
       data-testid="template-tile"
       onClick={(e) => {
@@ -130,7 +134,7 @@ export default function TemplateFeedTile({ template, selected, onSelect, sampleO
         if ((e.target as Element).closest?.('[data-testid="template-feed-card"] button')) return;
         onSelect();
       }}
-      className={`relative flex cursor-pointer flex-col overflow-hidden rounded-xl border bg-white transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md dark:bg-card ${
+      className={`relative flex cursor-pointer flex-col overflow-hidden rounded-xl border bg-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${
         selected ? 'border-primary shadow-md ring-2 ring-primary/70' : 'border-border/50 hover:border-primary/40'
       }`}
     >
@@ -147,8 +151,8 @@ export default function TemplateFeedTile({ template, selected, onSelect, sampleO
               type="button"
               aria-pressed={sampleId === id}
               onClick={(e) => { e.stopPropagation(); setSampleId(id); }}
-              className={`truncate rounded-full py-0.5 font-bold transition-colors ${
-                narrow ? 'px-0.5 text-[9px] tracking-tight' : 'px-2 text-[10px] uppercase tracking-wide'
+              className={`truncate rounded-full py-0.5 text-xs font-bold transition-colors ${
+                narrow ? 'px-0.5 tracking-tight' : 'px-2 uppercase tracking-wide'
               } ${sampleId === id ? 'bg-primary text-white' : 'text-muted-foreground hover:text-foreground'}`}
             >
               {labels[id]}
@@ -158,7 +162,7 @@ export default function TemplateFeedTile({ template, selected, onSelect, sampleO
         {narrow ? (
           <span className="sr-only">{t('showroomWizard.samplePhotos', 'Sample photos')}</span>
         ) : (
-          <span className="inline-flex shrink-0 items-center gap-1 text-[10px] text-muted-foreground">
+          <span className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
             <ImageIcon className="h-3 w-3" aria-hidden="true" />
             {t('showroomWizard.samplePhotos', 'Sample photos')}
           </span>
@@ -186,8 +190,8 @@ export default function TemplateFeedTile({ template, selected, onSelect, sampleO
       </div>
 
       {/* Credits for the sample photos on the card; its links open the photographer's page, not the template. */}
-      <div onClick={(e) => e.stopPropagation()} className="px-2 pt-1">
-        <SamplePhotoCreditLine urls={shownPhotos} className={`line-clamp-2 leading-snug ${narrow ? 'text-[9px]' : 'text-[10px]'}`} />
+      <div role="presentation" onClick={(e) => e.stopPropagation()} className="px-2 pt-1">
+        <SamplePhotoCreditLine urls={shownPhotos} className="line-clamp-2 text-xs leading-snug" />
       </div>
 
       {/* The name row: selects the template (keyboard and screen readers). */}
@@ -201,7 +205,7 @@ export default function TemplateFeedTile({ template, selected, onSelect, sampleO
           {selected && <Check className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />}
           <span className="truncate text-xs font-semibold leading-tight">{template.name}</span>
         </span>
-        <span className="mt-0.5 block truncate text-[10px] text-muted-foreground">
+        <span className="mt-0.5 block truncate text-xs text-muted-foreground">
           {t('showroomWizard.samplesReady', { count: 2 })}
         </span>
       </button>

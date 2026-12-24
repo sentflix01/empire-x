@@ -13,6 +13,7 @@ const { pool, createUser, createPublicBusiness, accessToken, deleteUser } = requ
 function buildApp() {
   const app = express();
   app.use(express.json());
+  app.use('/api/orders', require('../../routes/salesSummary'));
   app.use('/api/orders', require('../../routes/orders'));
   return app;
 }
@@ -111,7 +112,7 @@ describe('GET /api/orders/sales-summary', () => {
 
   it("refuses strangers, malformed ids and another seller's business", async () => {
     expect((await request(app).get('/api/orders/sales-summary')).status).toBe(401);
-    expect((await summary(seller, { business_id: 'nope' })).status).toBe(400);
+    expect((await summary(seller, { business_id: 'nope' })).status).toBe(422);
     expect((await summary(seller, { business_id: theirs.businessId })).status).toBe(404);
   });
 

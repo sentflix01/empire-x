@@ -2,10 +2,15 @@
  * Offline send queue — persists pending (unsent) messages in IndexedDB so
  * they survive page refreshes.  The database is named 'msgQueue', version 1,
  * with a single object store 'pending' whose key is the message's UUID id.
+ *
+ * Each message belongs to the person who wrote it: only they get it back and
+ * send it, and signing out empties the queue (lib/clearUserLocalData.ts, F-069).
  */
 
 export interface PendingMessage {
   id: string;
+  /** Who wrote it. Missing on messages queued before 2026-12-22. */
+  userId?: string;
   conversationId: string;
   content: string;
   type: string;
@@ -38,6 +43,9 @@ function openDB(): Promise<IDBDatabase> {
     };
   });
 }
+
+/** A message with no owner recorded is never sent on: it could be someone else's. */
+const isOwn = (m: PendingMessage, userId: string | null) => Boolean(userId) && m.userId === userId;
 
 /** Generates a RFC-4122 v4 UUID using the Web Crypto API. */
 export function generateUUID(): string {
@@ -81,6 +89,7 @@ export function enqueuePendingMessage(
  */
 export function getPendingMessages(
   conversationId: string,
+  userId: string | null,
 ): Promise<PendingMessage[]> {
   return openDB().then(
     (db) =>
@@ -92,7 +101,7 @@ export function getPendingMessages(
         request.onsuccess = (event: Event) => {
           const all = (event.target as IDBRequest<PendingMessage[]>).result;
           const filtered = all
-            .filter((m) => m.conversationId === conversationId)
+            .filter((m) => m.conversationId === conversationId && isOwn(m, userId))
             .sort(
               (a, b) =>
                 new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
@@ -127,10 +136,10 @@ export function removePendingMessage(id: string): Promise<void> {
 }
 
 /**
- * Returns every pending message across all conversations (used on reconnect
- * to flush the entire queue).
+ * Returns this person's pending messages across all conversations (used on
+ * reconnect to send them).
  */
-export function getAllPendingMessages(): Promise<PendingMessage[]> {
+export function getAllPendingMessages(userId: string | null): Promise<PendingMessage[]> {
   return openDB().then(
     (db) =>
       new Promise<PendingMessage[]>((resolve, reject) => {
@@ -141,7 +150,7 @@ export function getAllPendingMessages(): Promise<PendingMessage[]> {
         request.onsuccess = (event: Event) => {
           const all = (event.target as IDBRequest<PendingMessage[]>).result;
           resolve(
-            all.sort(
+            all.filter((m) => isOwn(m, userId)).sort(
               (a, b) =>
                 new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
             ),
@@ -153,4 +162,17 @@ export function getAllPendingMessages(): Promise<PendingMessage[]> {
         };
       }),
   );
+}
+
+/** Empties the queue on this device (sign-out). Never rejects. */
+export function clearPendingMessages(): Promise<void> {
+  if (typeof indexedDB === 'undefined') return Promise.resolve();
+  return openDB().then(
+    (db) =>
+      new Promise<void>((resolve) => {
+        const request = db.transaction(STORE, 'readwrite').objectStore(STORE).clear();
+        request.onsuccess = () => resolve();
+        request.onerror = () => resolve();
+      }),
+  ).catch(() => undefined);
 }

@@ -17,4 +17,8 @@ module.exports = {
   testEnvironment: '<rootDir>/test/db/environment.js',
   setupFilesAfterEnv: ['<rootDir>/test/db/setup.js'],
   testTimeout: 120000,
+  // NB-094: this suite's own floor, 1 point under its coverage on 2026-12-21
+  // (statements 56.2, branches 67.2, functions 73.2). Raise it as tests land.
+  coverageDirectory: 'coverage-db',
+  coverageThreshold: { global: { statements: 55, branches: 66, functions: 72, lines: 55 } },
 };

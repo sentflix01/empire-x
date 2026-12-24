@@ -8,6 +8,7 @@
  */
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/appointments';
 import AppointmentSheet from '@/components/appointments/AppointmentSheet';
 import { matchService, useBookableServices } from '@/lib/useBookableServices';
 

@@ -22,6 +22,10 @@ Extracted facts (auto):
   - `/api/reviews`
   - `/api/reviews/${myReview.id}`
 
+### Paging (audit NB-478, 2026-12-20)
+
+Reviews load 20 at a time (`?paged=1`, then `cursor`), with a "Show more reviews" button while `next_cursor` is set. The signed-in person's own review is read from `/api/reviews/product/:id/mine`, so it is found even when it is not on the first page. The older plain-array answer still works. Test: `frontend-next/test/batch12/reviewsPaging.test.tsx`.
+
 ## 4. What does it touch?
 
 **Source:** `frontend-next/components/product/ReviewsSection.tsx`

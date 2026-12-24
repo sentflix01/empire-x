@@ -8,6 +8,7 @@
  * admin exists (never allowed for child safety); the card says so up front.
  */
 import React, { useCallback, useEffect, useState } from 'react';
+import LoadingState from '@/components/ui/LoadingState';
 import { formatDistanceToNow } from 'date-fns';
 import { toast } from 'sonner';
 import { CheckCircle2, Loader2, RefreshCw } from 'lucide-react';
@@ -15,10 +16,12 @@ import { apiErrorBody } from '@/lib/apiErrorMessage';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { decideAppeal, fetchAppealQueue, type AdminAppeal, type AppealStatus } from '@/lib/api/appeals';
+import { confirmAction } from '@/lib/confirmAction';
+import { tx } from '@/lib/tx';
 
 const ACTION_LABELS: Record<string, string> = { remove_content: 'Content removed', warn: 'Warning', ban: 'Account suspended' };
 const TARGET_LABELS: Record<string, string> = {
-  post: 'post', product: 'listing', comment: 'comment', message: 'message', business_review: 'review', showroom: 'website', user: 'account',
+  post: 'post', product: 'listing', comment: 'comment', message: 'message', business_review: 'review', showroom: 'website', story: 'story', user: 'account',
 };
 const FILTERS: Array<{ value: AppealStatus | 'all'; label: string }> = [
   { value: 'pending', label: 'Waiting' }, { value: 'upheld', label: 'Upheld' }, { value: 'reversed', label: 'Reversed' }, { value: 'all', label: 'All' },
@@ -32,7 +35,7 @@ function AppealCard({ appeal, onDone }: { appeal: AdminAppeal; onDone: () => voi
 
   const act = async (outcome: 'upheld' | 'reversed') => {
     if (!note.trim()) { toast.error('Write the note first; the person is told why.'); return; }
-    if (appeal.would_be_same_reviewer && !window.confirm('You made the original decision and no other admin is available. Your review will be recorded as made by the same admin. Continue?')) return;
+    if (appeal.would_be_same_reviewer && !(await confirmAction({ title: tx('confirmDialog.sameReviewer.title', 'Review your own decision?'), description: tx('confirmDialog.sameReviewer.body', 'You made the original decision and no other admin is available. Your review will be recorded as made by the same admin.'), confirmLabel: tx('confirmDialog.continue', 'Continue') }))) return;
     setBusy(outcome);
     try {
       await decideAppeal(appeal.id, outcome, note.trim());
@@ -51,12 +54,12 @@ function AppealCard({ appeal, onDone }: { appeal: AdminAppeal; onDone: () => voi
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-sm font-semibold">{what}</p>
         {appeal.report_reason === 'child_safety' && (
-          <span className="text-[11px] px-2 py-0.5 rounded-full border bg-destructive/10 text-destructive border-destructive/30">Child safety</span>
+          <span className="text-xs px-2 py-0.5 rounded-full border bg-destructive/10 text-destructive border-destructive/30">Child safety</span>
         )}
-        {!pending && <span className="text-[11px] px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">{appeal.status}</span>}
-        {appeal.same_reviewer && <span className="text-[11px] px-2 py-0.5 rounded-full bg-secondary text-warning">reviewed by the deciding admin</span>}
+        {!pending && <span className="text-xs px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">{appeal.status}</span>}
+        {appeal.same_reviewer && <span className="text-xs px-2 py-0.5 rounded-full bg-secondary text-warning">reviewed by the deciding admin</span>}
       </div>
-      <p className="text-[11px] text-muted-foreground mt-1">
+      <p className="text-xs text-muted-foreground mt-1">
         By {appeal.appellant_name || appeal.appellant_email || 'a deleted account'}{appeal.appellant_banned ? ' (suspended)' : ''}
         {' · '}decided by {appeal.decided_by_email ?? 'unknown'} {formatDistanceToNow(new Date(appeal.decided_at), { addSuffix: true })}
         {' · '}appealed {formatDistanceToNow(new Date(appeal.created_at), { addSuffix: true })}
@@ -128,7 +131,7 @@ export default function AppealsQueue() {
         </Button>
       </div>
       {appeals === null ? (
-        <div className="flex justify-center py-10"><Loader2 className="w-5 h-5 animate-spin text-muted-foreground" aria-label="Loading" /></div>
+        <LoadingState className="py-10" />
       ) : appeals.length === 0 ? (
         <div className="text-center py-16">
           <CheckCircle2 className="w-10 h-10 text-success mx-auto mb-3" aria-hidden />

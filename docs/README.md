@@ -2,7 +2,7 @@
 
 > This is the operating manual for Nodbusiness. Treat it as seriously as the source code.
 > Every important decision, system design, and operational procedure lives here.
-> **Last updated:** 2026-12-10
+> **Last updated:** 2026-12-22
 > **Live stack:** Render (backend) · Vercel (frontend) · Supabase (PostgreSQL + Storage) · Upstash Redis (optional) · Gmail SMTP email (Resend when configured) · Gemini AI (OpenAI or Anthropic selectable with `AI_PROVIDER`; backup via `AI_FALLBACK_PROVIDER`). Check `GET /health` → `services` for what is active; see [infrastructure/CURRENT_STATE.md](infrastructure/CURRENT_STATE.md).
 
 For a task-oriented index, document register, source precedence, glossary, and
@@ -37,8 +37,8 @@ The docs freshness report (`DOCS_FRESHNESS.md`) is no longer committed: run
 | [`Production/`](Production/) | Module notes: about 142 hand-written, the rest generated placeholders. Restored 2026-12-10, no longer regenerated; the code wins (see its README) | 779 |
 | [`log-report/`](log-report/) | One generated page per commit up to 2026-11-24. Restored 2026-12-10, no longer generated; use `git log` for later history | 862 |
 | [`architecture/`](architecture/) | ADRs, C4, sequence diagrams, ERD, threat model, data flow | 10 |
-| [`backend/`](backend/) | API reference (generated), API conventions, database, security | 6 |
-| [`best-practice/`](best-practice/) | Engineering best-practice notes | 7 |
+| [`backend/`](backend/) | API reference (generated), API conventions, live events, database, security | 7 |
+| [`best-practice/`](best-practice/) | Engineering reading, not rules (the rules are in `ENGINEERING_STANDARDS.md`) | 7 |
 | [`brand/`](brand/) | Brand and voice guidelines | 5 |
 | [`compliance/`](compliance/) | Privacy, data governance, SOC 2 roadmap (draft; counsel review pending) | 9 |
 | [`decisions/`](decisions/) | Product and platform decision records | 8 |
@@ -148,19 +148,23 @@ Before implementing a major feature, answer these:
 | See how login/payment/chat works | `architecture/SEQUENCE_DIAGRAMS.md` |
 | Understand the database | `architecture/ERD.md` |
 | Know the security model | `architecture/THREAT_MODEL.md` |
-| Look up an API endpoint | `backend/API.md` |
+| Look up an API endpoint | `backend/API_REFERENCE.md`; examples in `backend/API.md` |
+| Look up a live (Socket.IO) event | `backend/SOCKET_EVENTS.md` |
+| Change or retire an endpoint | `architecture/API_VERSIONING.md` |
+| Read the product numbers | `product/NORTH_STAR.md` (`npm run metrics`) |
 | Add a new migration | `backend/DATABASE.md` |
 | Know the frontend patterns | `frontend/COMPONENTS.md` |
 | Understand state management | `frontend/STATE_MANAGEMENT.md` |
 | Know why Nodbusiness exists | `product/NORTH_STAR.md` |
 | Know what to build next | `product/ROADMAP.md` |
 | Write a feature spec | `product/PRD.md` |
-| Deploy to production | `operations/DEPLOYMENT.md` |
+| Deploy to production | `operations/DEPLOYMENT.md` (one-time steps for audit batches 2–33: `operations/DEPLOY_2026-12-22.md`) |
 | See current live state | `infrastructure/CURRENT_STATE.md` |
 | See all cloud providers | `infrastructure/CLOUD_PROVIDERS.md` |
 | See all env variables | `operations/ENVIRONMENT_VARIABLES.md` |
 | Set up monitoring | `operations/MONITORING.md` |
 | Respond to an incident | `operations/RUNBOOKS.md` |
+| Answer a personal data request | `operations/DATA_REQUESTS.md` |
 | Disaster recovery | `infrastructure/DISASTER_RECOVERY.md` |
 | Set up backups | `operations/BACKUPS.md` |
 | See CI/CD pipeline | `infrastructure/CI_CD_PIPELINE.md` |

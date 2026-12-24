@@ -12,6 +12,8 @@ import { useLocalizedSections } from '@/lib/useLocalizedSections';
 import { Trans, useTranslation } from 'react-i18next';
 import LeftToDo, { type LeftToDoData } from '@/components/showroom/studio/LeftToDo';
 import type { TodoPlace } from '@/lib/studioTodo';
+import '@/lib/english/billing';
+import '@/lib/english/studio';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 // Section icons by the names the catalogue uses (lib/builderSections.ts).
@@ -42,7 +44,7 @@ export function TierBadge({ tier }: { tier: SectionType['tier'] }) {
   const { t } = useTranslation();
   if (tier !== 'premium' && tier !== 'pro') return null;
   return (
-    <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${tier === 'pro'
+    <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${tier === 'pro'
       ? 'bg-brand-secondary-subtle text-brand-secondary'
       : 'bg-primary-subtle text-primary'}`}>
       {tier === 'pro' ? t('billing.tier.pro') : t('billing.tier.premium')}
@@ -217,7 +219,7 @@ export default function SectionsPanel({ activeSections, onToggle, onMove, comple
           : <span className="text-xs text-muted-foreground">{t('studio.sectionsFilled', { count: onPage.length, pct: completion })}</span>}
         <Popover>
           <PopoverTrigger asChild>
-            <button type="button" className="ml-auto inline-flex min-h-8 items-center rounded-full border border-primary/30 bg-primary-subtle px-2.5 text-[11px] font-semibold text-primary-subtle-foreground">
+            <button type="button" className="ml-auto inline-flex min-h-8 items-center rounded-full border border-primary/30 bg-primary-subtle px-2.5 text-xs font-semibold text-primary-subtle-foreground">
               {plan.price ? t('studio.needsPlan', { plan: plan.label, price: plan.price.toLocaleString() }) : t('studio.fitsFree')}
             </button>
           </PopoverTrigger>
@@ -230,7 +232,7 @@ export default function SectionsPanel({ activeSections, onToggle, onMove, comple
 
       <div ref={scrollBox} className={`min-h-0 flex-1 overflow-y-auto overscroll-contain ${drag ? 'select-none' : ''}`}>
         <section aria-label={t('studio.onPage')} className={`border-b ${line}`}>
-          <h3 className="px-3 pb-1 pt-3 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{t('studio.onPageOrder')}</h3>
+          <h3 className="px-3 pb-1 pt-3 text-xs font-bold uppercase tracking-wide text-muted-foreground">{t('studio.onPageOrder')}</h3>
           {onPage.length === 0 && <p className="px-3 pb-3 text-sm text-muted-foreground">{t('studio.nothingYet')}</p>}
           <ol ref={rowList}>
             {onPage.map((sec, i) => (
@@ -297,7 +299,7 @@ export default function SectionsPanel({ activeSections, onToggle, onMove, comple
           return (
             <section key={group.id} aria-label={t('studio.addTo', { area: t(group.title).toLowerCase() })} className={`border-b last:border-b-0 ${line}`}>
               <div className="px-3 pb-1 pt-3">
-                <h3 className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{t('studio.addArea', { area: t(group.title) })}</h3>
+                <h3 className="text-xs font-bold uppercase tracking-wide text-muted-foreground">{t('studio.addArea', { area: t(group.title) })}</h3>
                 <p className="text-xs text-muted-foreground">{t(group.desc)}</p>
               </div>
               <ul>

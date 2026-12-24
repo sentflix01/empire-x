@@ -30,7 +30,7 @@ jest.mock('../socket', () => ({
   emitNewMessage: jest.fn(), emitMessageEdited: jest.fn(), emitMessageDeleted: jest.fn(),
   emitNotification: jest.fn(), emitPresenceUpdated: jest.fn(), removeUserFromConversationRoom: jest.fn(), emitToUser: jest.fn(),
 }));
-jest.mock('../routes/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
+jest.mock('../lib/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('../lib/redis', () => ({ getRedis: () => null }));
 // Product options are behind product_variants (audit 2026-11-27); on here. Webhooks and API keys keep the
 // real business_integrations check, which the FF_BUSINESS_INTEGRATIONS tests below switch off.

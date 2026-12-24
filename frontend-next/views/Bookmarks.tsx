@@ -1,5 +1,6 @@
 ﻿'use client';
 import React, { useState, useEffect } from "react";
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import NextImage from 'next/image';
 import client from "@/lib/api/client";
@@ -7,6 +8,9 @@ import { Bookmark, ShoppingBag, FileText, Bell, Trash2 } from "lucide-react";
 import BrandLogo from '@/components/brand/BrandLogo';
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
+import '@/lib/english/bookmarks';
+import EmptyState from '@/components/ui/EmptyState';
+import LoadingState from '@/components/ui/LoadingState';
 import ErrorState from "@/components/ui/ErrorState";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import BookmarkButton from "@/components/ui/BookmarkButton";
@@ -45,8 +49,16 @@ function Bookmarks() {
   const { user, authChecked } = useAuth();
 
   const [tab, setTab] = useState("all");
-  const [alerts, setAlerts] = useState<PriceAlert[]>([]);
-  const [alertsLoading, setAlertsLoading] = useState(false);
+  const queryClient = useQueryClient();
+  const alertsKey = ['price-alerts', user?.id ?? 'guest'];
+  const { data: alerts = [], isPending: alertsLoading, error: alertsError, refetch: reloadAlerts } = useQuery<PriceAlert[]>({
+    queryKey: alertsKey,
+    queryFn: async () => {
+      const { data } = await client.get("/api/wishlists/price-alerts");
+      return Array.isArray(data) ? data : [];
+    },
+    enabled: tab === "alerts",
+  });
 
   // Load bookmarks once. Keying this on savedIds re-ran it after every empty
   // result (a new `{}` each time) and requested /api/saves in a loop (F-040).
@@ -56,25 +68,10 @@ function Bookmarks() {
     if (!hasHydrated) hydrate();
   }, [hasHydrated, hydrate]);
 
-  useEffect(() => {
-    if (tab === "alerts") loadAlerts();
-  }, [tab]);
-
-  const loadAlerts = async () => {
-    setAlertsLoading(true);
-    try {
-      const { data } = await client.get("/api/wishlists/price-alerts");
-      setAlerts(Array.isArray(data) ? data : []);
-    } catch (err: any) {
-      toast.error(apiErrorMessage(err, "Failed to load price alerts"));
-    }
-    setAlertsLoading(false);
-  };
-
   const handleRemoveAlert = async (productId: string) => {
     try {
       await client.delete(`/api/wishlists/price-alerts/${productId}`);
-      setAlerts(prev => prev.filter(a => a.product_id !== productId));
+      queryClient.setQueryData<PriceAlert[]>(alertsKey, (prev) => prev?.filter(a => a.product_id !== productId));
       toast.success(t('bookmarks.removeAlert'));
     } catch { toast.error(t('bookmarks.removeAlertFailed')); }
   };
@@ -103,13 +100,11 @@ function Bookmarks() {
         {/* Price Alerts tab */}
         {tab === "alerts" && (
           alertsLoading ? (
-            <div className="flex justify-center py-12"><div className="w-8 h-8 border-3 border-primary/30 border-t-primary rounded-full animate-spin"/></div>
+            <LoadingState />
+          ) : alertsError && alerts.length === 0 ? (
+            <ErrorState message={apiErrorMessage(alertsError, "Failed to load price alerts")} onRetry={() => { void reloadAlerts(); }} />
           ) : alerts.length === 0 ? (
-            <div className="text-center py-16">
-              <Bell className="w-12 h-12 text-muted-foreground/20 mx-auto mb-3"/>
-              <p className="font-semibold">{t('bookmarks.noPriceAlerts')}</p>
-              <p className="text-sm text-muted-foreground mt-1">{t('bookmarks.noPriceAlertsSubtitle')}</p>
-            </div>
+            <EmptyState icon={Bell} title={t('bookmarks.noPriceAlerts')} message={t('bookmarks.noPriceAlertsSubtitle')} />
           ) : (
             <div className="space-y-3">
               {alerts.map(a => {
@@ -133,13 +128,13 @@ function Bookmarks() {
                         {" · "}Target: <span className="font-medium text-primary">{formatAmount(a.target_price)}</span>
                       </p>
                       {dropped ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-success bg-success-subtle px-2 py-0.5 rounded-full mt-1">
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-success bg-success-subtle px-2 py-0.5 rounded-full mt-1">
                           {t('bookmarks.priceDropped')}
                         </span>
                       ) : pct > 0 ? (
-                        <span className="text-[10px] text-muted-foreground mt-0.5 block">{t('bookmarks.priceAboveTarget', { pct })}</span>
+                        <span className="text-xs text-muted-foreground mt-0.5 block">{t('bookmarks.priceAboveTarget', { pct })}</span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-primary bg-primary-subtle px-2 py-0.5 rounded-full mt-1">
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-primary bg-primary-subtle px-2 py-0.5 rounded-full mt-1">
                           {t('bookmarks.priceAtTarget')}
                         </span>
                       )}
@@ -159,17 +154,14 @@ function Bookmarks() {
         {/* Bookmarks tabs */}
         {tab !== "alerts" && (
           isHydrating ? (
-            <div className="flex justify-center py-12"><div className="w-8 h-8 border-3 border-primary/30 border-t-primary rounded-full animate-spin"/></div>
+            <LoadingState />
           ) : (storeError || (!user && authChecked)) && filtered.length === 0 ? (
             <ErrorState
-              message={!user ? 'Sign in to see your bookmarks' : (storeError || 'Could not load your bookmarks')}
+              message={!user ? t('bookmarks.signIn') : (storeError || t('bookmarks.loadFailed'))}
               onRetry={!user ? () => { window.location.href = '/login?return=/bookmarks'; } : () => hydrate()}
             />
           ) : filtered.length === 0 ? (
-            <div className="text-center py-16">
-              <Bookmark className="w-12 h-12 text-muted-foreground/20 mx-auto mb-3"/>
-              <p className="text-muted-foreground">{t('bookmarks.noBookmarks')}</p>
-            </div>
+            <EmptyState icon={Bookmark} title={t('bookmarks.noBookmarks')} />
           ) : (
             <div className="space-y-3">
               {filtered.map(savedItem => {
@@ -195,7 +187,7 @@ function Bookmarks() {
                           <p className="text-sm font-medium">{title || t('bookmarks.untitled')}</p>
                         </Link>
                       )}
-                      <p className="text-[10px] text-muted-foreground mt-1 capitalize">{target_type}</p>
+                      <p className="text-xs text-muted-foreground mt-1 capitalize">{target_type}</p>
                     </div>
                     <BookmarkButton
                       targetId={target_id}

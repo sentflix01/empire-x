@@ -257,7 +257,7 @@
 
 | Acronym | Full Form | Context |
 |---------|-----------|---------|
-| WCAG | Web Content Accessibility Guidelines | Accessibility — international standard for web accessibility (e.g., WCAG 2.1 AA) |
+| WCAG | Web Content Accessibility Guidelines | Accessibility — international standard for web accessibility (we aim for WCAG 2.2 AA) |
 | WIPO | World Intellectual Property Organization | Legal — UN agency managing international IP treaties (Madrid Protocol, PCT) |
 | WYSIWYG | What You See Is What You Get | Technology — editor where screen output matches final result |
 
@@ -286,4 +286,4 @@
 
 ---
 
-*Last updated: 2026-12-05*
+*Last updated: 2026-12-21*

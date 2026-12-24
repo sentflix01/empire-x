@@ -22,6 +22,7 @@ import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { BedDouble, Car, Check, Construction as Machine, Loader2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/rooms';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -153,11 +154,10 @@ export default function BookingSheet({ room, businessName, buyer, onClose, polic
   if (!mounted) return null;
   return createPortal(
     <div
-      className="outline-none fixed inset-0 z-modal flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4"
-      ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="booking-title"
-      onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      className="fixed inset-0 z-modal flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4"
+      role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="w-full sm:max-w-md max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-card text-card-foreground p-5 space-y-4 shadow-xl">
+      <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="booking-title" className="outline-none w-full sm:max-w-md max-h-[92vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-card text-card-foreground p-5 space-y-4 shadow-xl">
         <div className="flex items-center justify-between">
           <h2 id="booking-title" className="font-semibold flex items-center gap-2">
             {done ? <Check className="w-5 h-5 text-success" aria-hidden="true" /> : machine ? <Machine className="w-5 h-5 text-primary" aria-hidden="true" /> : car ? <Car className="w-5 h-5 text-primary" aria-hidden="true" /> : <BedDouble className="w-5 h-5 text-primary" aria-hidden="true" />}
@@ -281,7 +281,7 @@ export default function BookingSheet({ room, businessName, buyer, onClose, polic
             <Button className="w-full rounded-full h-11" onClick={send} disabled={!canSend}>
               {sending ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : t('rooms.sendRequest', 'Send booking request')}
             </Button>
-            <p className="text-xs text-muted-foreground">{car ? 'Nothing is charged now. The business confirms first; NodBusiness never receives your money.' : t('rooms.noPayment', 'Nothing is charged now. The hotel confirms first; NodBusiness never receives your money.')}</p>
+            <p className="text-xs text-muted-foreground">{car ? 'Nothing is charged now. The business confirms first; Nodbusiness never receives your money.' : t('rooms.noPayment', 'Nothing is charged now. The hotel confirms first; Nodbusiness never receives your money.')}</p>
           </>
         )}
       </div>

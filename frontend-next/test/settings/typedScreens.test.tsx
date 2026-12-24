@@ -11,7 +11,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock('react-i18next', async () => (await import('@/test/utils/i18nMock')).reactI18nextMock);
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 vi.mock('@/lib/api/client', () => ({
   default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() },
@@ -22,7 +22,9 @@ vi.mock('@/lib/api/client', () => ({
 
 import client from '@/lib/api/client';
 import TelegramSettings from '@/components/settings/TelegramSettings';
+vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ user: { id: 'user-1' }, authChecked: true, isAuthenticated: true }) }));
 import Referral from '@/views/Referral';
+import { renderWithQuery } from '@/test/utils/renderWithQuery';
 import Wallet from '@/views/Wallet';
 import ShareButton from '@/components/ui/ShareButton';
 
@@ -50,6 +52,18 @@ describe('Telegram settings', () => {
     expect(link.getAttribute('href')).toBe('https://t.me/example_bot?start=abc');
   });
 
+  it('asks the API for a one-time link and never takes a typed chat id (NB-530)', async () => {
+    answer({ '/api/telegram/status': { connected: false, notifications_enabled: false, bot_configured: true, linking_available: true, needs_relink: true } });
+    vi.mocked(client.post).mockResolvedValueOnce({ data: { url: 'https://t.me/example_bot?start=one-time-token-123', expires_in: 900 } } as never);
+    render(<TelegramSettings />);
+    expect(await screen.findByText(/earlier Telegram connection needs to be confirmed/)).toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Connect Telegram/ }));
+    const link = await screen.findByRole('link', { name: /Open Telegram Bot/ });
+    expect(link.getAttribute('href')).toBe('https://t.me/example_bot?start=one-time-token-123');
+    expect(client.post).toHaveBeenCalledWith('/api/telegram/link', {});
+  });
+
   it('never says "@undefined" when connected', async () => {
     answer({ '/api/telegram/status': { connected: true, notifications_enabled: true } });
     render(<TelegramSettings />);
@@ -64,7 +78,7 @@ describe('Referral', () => {
       '/api/referral/my-code': { code: 'ABCD1234', referral_link: 'https://example.test/register?ref=ABCD1234', referrals: 3, total_referred: 3, earned: 100 },
       '/api/profiles/me': { points: 120 },
     });
-    render(<Referral />);
+    renderWithQuery(<Referral />);
     expect(await screen.findByText('ABCD1234')).toBeInTheDocument();
     expect(screen.getByText('100')).toBeInTheDocument();
     expect(screen.queryByText('150')).toBeNull();

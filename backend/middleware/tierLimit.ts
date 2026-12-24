@@ -26,6 +26,7 @@ import type { Redis as RedisClient } from 'ioredis';
 import pool from '../db/pool';
 import { getRedis } from '../lib/redis';
 import logger from '../lib/logger';
+import { isUuid } from '../lib/uuidParams';
 import {
   type Tier,
   type TierFeature,
@@ -67,7 +68,7 @@ function localSubSet(businessId: string, value: CachedSub): void {
  * The caller's businesses, oldest first; only the named one when the request
  * says which business it is for (?business_id= or a body field).
  */
-async function callerBusinesses(req: Request): Promise<string[] | null> {
+async function callerBusinesses(req: Request): Promise<string[] | 'invalid' | null> {
   const body = req.body as Record<string, unknown> | undefined;
   const wanted = req.query?.business_id ?? (body && !Array.isArray(body) ? body.business_id : undefined);
   const { rows } = await pool.query<{ id: string }>(
@@ -76,7 +77,8 @@ async function callerBusinesses(req: Request): Promise<string[] | null> {
   );
   const ids = rows.map((r) => r.id);
   if (wanted === undefined || wanted === null || wanted === '') return ids;
-  return ids.includes(String(wanted)) ? [String(wanted)] : null;
+  if (typeof wanted !== 'string' || !isUuid(wanted)) return 'invalid';
+  return ids.includes(wanted) ? [wanted] : null;
 }
 
 async function getTierForBusiness(businessId: string): Promise<CachedSub> {
@@ -190,7 +192,10 @@ export async function refuseWithoutFeature(res: Response, businessId: string, fe
 /**
  * Express middleware factory that gates a route behind a minimum subscription tier.
  */
-export function checkTierLimit(feature: TierFeature): RequestHandler {
+export function checkTierLimit(
+  feature: TierFeature,
+  { requireChoiceWhenSeveral = false }: { requireChoiceWhenSeveral?: boolean } = {},
+): RequestHandler {
   return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       if (!req.user?.id) {
@@ -199,8 +204,18 @@ export function checkTierLimit(feature: TierFeature): RequestHandler {
       }
 
       const businesses = await callerBusinesses(req);
+      if (businesses === 'invalid') {
+        res.status(400).json({ error: 'business_id must be a business id', code: 'VALIDATION_ERROR' });
+        return;
+      }
       if (!businesses) {
-        res.status(403).json({ error: 'forbidden', message: 'This business is not yours.' });
+        res.status(404).json({ error: 'Business not found', code: 'BUSINESS_NOT_FOUND' });
+        return;
+      }
+      // For a feature whose effect is public (live location), an owner of
+      // several businesses must say which one (audit NB-531).
+      if (requireChoiceWhenSeveral && businesses.length > 1) {
+        res.status(400).json({ error: 'Choose which business this is for.', code: 'BUSINESS_ID_REQUIRED' });
         return;
       }
 

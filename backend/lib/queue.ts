@@ -198,7 +198,7 @@ export async function queueNotification(data: NotificationJobData): Promise<void
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const pool = loadPool();
     const { emitNotification } = require('../socket') as typeof import('../socket');
-    const { sendPushToUser } = require('../routes/push') as { sendPushToUser: (uid: string, title: string, body: string, link: string) => Promise<void> };
+    const { sendPushToUser } = require('./push') as { sendPushToUser: (uid: string, title: string, body: string, link: string) => Promise<void> };
     const { userId, title, body = '', link = '/notifications', type = 'info' } = data;
 
     const { rows } = await pool.query(
@@ -300,7 +300,7 @@ async function deliverWebhook(
   attemptNumber: number,
 ): Promise<void> {
   const pool = loadPool();
-  const { signWebhookPayload } = require('../routes/businessWebhooks') as typeof import('../routes/businessWebhooks');
+  const { signWebhookPayload } = require('./webhookSignature') as typeof import('./webhookSignature');
 
   // Fetch webhook details
   const { rows } = await pool.query(
@@ -318,31 +318,37 @@ async function deliverWebhook(
   }
 
   const payloadStr = JSON.stringify(payload);
-  const signature = require('crypto').createHmac('sha256', webhook.secret).update(payloadStr).digest('hex');
+  const signature = signWebhookPayload(payloadStr, webhook.secret);
 
   try {
     // Revalidate at delivery time: persisted URLs may predate URL validation,
     // and DNS can change between webhook creation and this outbound request.
-    const { validateUrl } = require('../services/ssrfValidator') as typeof import('../services/ssrfValidator');
-    const urlCheck = await validateUrl(webhook.url);
-    if (!urlCheck.ok) {
-      logger.warn({ webhookId, reason: urlCheck.error }, 'Webhook delivery blocked by URL safety policy');
-      return;
+    // safeFetch checks the address it actually connects to, so DNS that
+    // changes after this check cannot point the delivery at a private address
+    // (audit NB-080). Only the receiver's status is read; its body is not.
+    const { safeFetch, SsrfBlockedError } = require('../services/safeFetch') as typeof import('../services/safeFetch');
+    let response: Awaited<ReturnType<typeof safeFetch>>;
+    try {
+      response = await safeFetch(webhook.url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Nodbusiness-Signature': signature,
+          'X-Nodbusiness-Event': event,
+          'X-Nodbusiness-Delivery': webhookId,
+          'User-Agent': 'Nodbusiness-Webhook/1.0',
+        },
+        body: payloadStr,
+        timeoutMs: 10_000,
+        readBody: false,
+      });
+    } catch (err) {
+      if (err instanceof SsrfBlockedError) {
+        logger.warn({ webhookId, reason: err.message }, 'Webhook delivery blocked by URL safety policy');
+        return;
+      }
+      throw err;
     }
-    const signal = (AbortSignal as unknown as { timeout?: (ms: number) => AbortSignal }).timeout?.(10_000);
-    const response = await fetch(webhook.url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Nodbusiness-Signature': signature,
-        'X-Nodbusiness-Event': event,
-        'X-Nodbusiness-Delivery': webhookId,
-        'User-Agent': 'Nodbusiness-Webhook/1.0',
-      },
-      body: payloadStr,
-      redirect: 'error',
-      ...(signal ? { signal } : {}),
-    });
 
     if (!response.ok) {
       throw new Error(`Webhook delivery failed: ${response.status} ${response.statusText}`);
@@ -448,7 +454,7 @@ export async function startWorkers(): Promise<void> {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const pool = loadPool();
     const { emitNotification } = require('../socket') as typeof import('../socket');
-    const { sendPushToUser } = require('../routes/push') as { sendPushToUser: (uid: string, title: string, body: string, link: string) => Promise<void> };
+    const { sendPushToUser } = require('./push') as { sendPushToUser: (uid: string, title: string, body: string, link: string) => Promise<void> };
     const { userId, title, body = '', link = '/notifications', type = 'info' } = job.data;
     const { rows } = await pool.query(
       `INSERT INTO notifications (user_id, type, title, body, link)

@@ -9,6 +9,7 @@
 import React, { useState } from 'react';
 import { Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/reviews';
 
 interface StarRatingProps {
   value: number;

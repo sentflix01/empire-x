@@ -9,6 +9,8 @@
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/orders';
+import '@/lib/english/studio';
 import { ArrowLeft, History, ImageOff, Info, Loader2, RotateCcw, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api/client';
@@ -191,6 +193,8 @@ export default function WebsiteHistoryDialog({ showroomId, phone, previewMode, b
 
   const preview = opened && (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      {/* The preview scrolls, so it takes keyboard focus (WCAG 2.1.1). */}
+      {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
       <div role="region" tabIndex={0} aria-busy={!site && !openFailed} aria-label={t('studio.history.previewOf', { date: when(opened.replaced_at) })}
         onErrorCapture={onPhotoError}
         className="min-h-0 flex-1 overflow-auto bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary">
@@ -230,6 +234,7 @@ export default function WebsiteHistoryDialog({ showroomId, phone, previewMode, b
           className={`flex flex-col gap-0 overflow-hidden p-0 ${phone ? 'h-dvh max-w-none' : 'h-[88dvh] w-[calc(100vw-2rem)] max-w-6xl'}`}>
           <div className="flex shrink-0 items-start gap-2 border-b border-border p-4 pr-12">
             {phone && opened && (
+              // eslint-disable-next-line jsx-a11y/no-autofocus -- focus moves into the preview the user opened (audit NB-070)
               <button type="button" autoFocus onClick={back} aria-label={t('studio.history.back')}
                 className="-ml-2 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 <ArrowLeft className="h-5 w-5" aria-hidden="true" />

@@ -1,5 +1,8 @@
 # frontend-next/lib/spotlight
 
+> Note (21 Dec 2026, audit NB-511): `backend/lib/feedSections.ts` copies `SPOTLIGHT_PRIORITY` and `ON_CARD_TYPES` to trim
+> the feed's sections on the server. Change both together; `backend/__tests__/feedSections.test.ts` fails when they differ.
+
 <!-- AUTO-STUB  2026-11-23 — curate narrative below -->
 
 ## 1. What is this?

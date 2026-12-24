@@ -1,6 +1,6 @@
 # Nodbusiness — Backend Security
 
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-22 (signing keys per purpose); 2026-12-21
 
 > Security is built in from the start. This document explains every layer of protection.
 > For known threats and their mitigations, see `docs/architecture/THREAT_MODEL.md`.
@@ -76,7 +76,11 @@ Account pre-hijacking (an attacker registering a victim's email first) is closed
 Minimum age 18 (decision 2026-12-09 "App batch", part 1; NB-011, NB-201): both signup paths need a
 date of birth checked on the server; a new Google account is not created until
 `POST /api/auth/google/complete` passes the check. Only the birth year is stored, the date of birth
-is in the logger's redact list, and a refusal holds for 24 hours per hashed email or Google account.
+is in the logger's redact list. ~~A refusal holds for 24 hours per hashed email or Google account.~~
+(Outdated since 9 Dec 2026, NB-353.) There is no refusal hold by default, so a mistyped year can be
+corrected at once (owner decision); it can be turned on with `AGE_REFUSAL_HOLD_SECONDS` (e.g. `86400`
+for 24 hours, capped at 30 days), keyed to the hashed email or Google account. See
+[ENVIRONMENT_VARIABLES.md](../operations/ENVIRONMENT_VARIABLES.md).
 `requireAuth` answers `AGE_CONFIRMATION_REQUIRED` / `AGE_RESTRICTED` (see `docs/backend/API.md`).
 This is a self-declaration, the weakest age-assurance method: the backstop is reporting and admin action.
 
@@ -86,6 +90,38 @@ Socket.IO handshakes run the same access-type check plus revocation and ban chec
 ---
 
 ## Middleware Stack (actual order in `index.ts`)
+
+~~The list here before 2026-12-21 put the realMode filter before the body parsers and left out the client-address,
+origin and Demo steps (audit NB-113).~~ The list below is checked against `backend/index.ts` by
+`backend/__tests__/middlewareOrder.test.ts`: each step names the code it matches, in order, so a reordering or a
+removed step fails the test until this list is updated.
+
+<!-- middleware-order:start -->
+1. Trust one proxy hop, then the web app's signed client address becomes `req.ip`: `app.use(trustedClientIp())` (NB-039)
+2. Sentry request handlers: `attachSentryToApp(app)`
+3. Compression and strong ETags: `app.use(compression())`
+4. `Response-Time` and `Vary: Accept-Encoding`: `app.use(responseTime)`
+5. COOP relaxed for the Google sign-in popup on `/api/auth/google` and refresh: `same-origin-allow-popups`
+6. Request id, access log, API version header: `app.use(requestId)` → `app.use(httpLogger)` → `app.use(apiVersion)`
+7. Liveness and readiness probes, before CORS and body parsing so they stay cheap: `app.get('/livez'`
+8. Environment check, exits unless `DATABASE_URL` and `JWT_SECRET` are set: `checkEnv();`
+9. Security headers, strict CSP in production: `app.use(helmet(`
+10. Server identification headers removed: `res.removeHeader('Server')`
+11. CORS origin allowlist with credentials: `app.use(cors(`
+12. Own-origin check on the cookie routes (refresh, logout, logout-all, Demo): `requireTrustedOrigin(isTrustedOrigin)`
+13. Global limiter on `/api/`, then per-route limiters for sign-in, MFA, appeals and coupon checks (skipped in development): `rateLimit(rlOpts(500`
+14. Raw bodies for the Stripe webhooks: `express.raw(`
+15. JSON and form bodies (2 MB): `app.use(express.json(`, then `{}` when nothing parsed: `app.use(defaultBody)`, then per-field text limits: `app.use(textLimits)`
+16. Cookies: `app.use(cookieParser())`
+17. Demo session selects the isolated Demo database: `app.use(demoEnvironmentMiddleware)`, then the realMode filter: `app.use(realModeMiddleware)`
+18. Uploaded files: `app.use('/uploads'`
+19. Health with admin-only details: `'/api/health']`
+20. Route modules (count with `grep -c "require('./routes" backend/index.ts`), first `require('./routes/auth')`
+21. Admin-only metrics: `'/api/metrics']`
+22. Errors: `app.use(sentryHandler)` → `app.use(errorMiddleware)` → 404 catch-all `app.all('/{*path}'`
+<!-- middleware-order:end -->
+
+<details><summary>Outdated list (before 2026-12-21, kept for the record)</summary>
 
 ```text
 1.  Sentry init (error capture)
@@ -103,6 +139,8 @@ Socket.IO handshakes run the same access-type check plus revocation and ban chec
 13. routes (57 route modules in backend/index.ts; re-count with `grep -c "require('./routes" backend/index.ts`) → admin-only /metrics
 14. Sentry error handler → errorMiddleware → 404 catch-all
 ```
+
+</details>
 
 ---
 
@@ -280,10 +318,28 @@ Details: `docs/backend/PAYMENT_INTEGRATION.md`.
 |---|---|---|
 | `JWT_SECRET` | Render env vars | Git, logs, client bundle |
 | `DATABASE_URL` | Render env vars | Git, logs, client bundle |
-| `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | Render env vars | Git, logs, client bundle |
-| `CHAPA_SECRET_KEY` | Render env vars | Git, logs, client bundle |
+| `OTP_SALT` | Render env vars | Git, logs, client bundle |
+| `MFA_ENCRYPTION_KEY` (two-step sign-in; falls back to `JWT_SECRET`) | Render env vars | Git, logs, client bundle |
+| `EXTERNAL_API_ENCRYPTION_KEY` | Render env vars | Git, logs, client bundle |
+| `API_PROXY_SECRET` | Render and Vercel (Sensitive, server-only) | Git, logs, client bundle; never `NEXT_PUBLIC_` |
+| `JOBS_SECRET` | Render env vars and GitHub Actions secrets | Git, logs, client bundle |
+| `STRIPE_SECRET_KEY` / `STRIPE_SUBSCRIPTION_WEBHOOK_SECRET` (plan billing) | Render env vars | Git, logs, client bundle |
+| ~~`STRIPE_WEBHOOK_SECRET`~~ (retired: the order-checkout webhook answers 410 since 2026-10-16) | — | Git, logs, client bundle |
+| `CHAPA_SECRET_KEY` / `CHAPA_WEBHOOK_SECRET` (plan billing) | Render env vars | Git, logs, client bundle |
+| `SUPABASE_STORAGE_KEY` (full access to storage) | Render env vars; GitHub Actions secret for the storage backup | Git, logs, client bundle |
+| `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `BACKUP_R2_ACCESS_KEY_ID`, `BACKUP_R2_SECRET_ACCESS_KEY` | Render env vars and GitHub Actions secrets | Git, logs, client bundle |
+| `TELEGRAM_BOT_TOKEN` / `TELEGRAM_WEBHOOK_SECRET` | Render env vars (the bot token also in GitHub Actions secrets) | Git, logs, client bundle |
+| `VAPID_PRIVATE_KEY`, `REDIS_URL`, AI provider keys | Render env vars | Git, logs, client bundle |
+| `RENDER_DEPLOY_HOOK_URL`, `VERCEL_TOKEN` | GitHub Actions secrets | Git, logs |
+| `SENTRY_AUTH_TOKEN` | Vercel (build only) | Git, logs, client bundle |
+| `DEMO_*` secrets | As their real counterparts, with different values | Git, logs, client bundle |
 | `RESEND_API_KEY` / SMTP creds | Render env vars | Git, logs, client bundle |
-| `NEXT_PUBLIC_*` | Vercel env vars | Server-only code |
+| `NEXT_PUBLIC_*` (not secret: shipped to every browser) | Vercel env vars | Must never hold a secret |
+
+The full list, with formats and who needs each one, is
+[ENVIRONMENT_VARIABLES.md](../operations/ENVIRONMENT_VARIABLES.md). What to
+rotate after a leak, and in which order:
+[INCIDENT_RESPONSE.md](../operations/INCIDENT_RESPONSE.md#sev-1-response-security-breach).
 
 `.env` is gitignored; `.env.example` contains placeholders only.
 `backend/db/dev-credentials.json` is no longer in Git (checked 2026-12-05 with `git ls-files`). Local seed passwords come from environment variables; never seed a hosted database.
@@ -294,3 +350,10 @@ Details: `docs/backend/PAYMENT_INTEGRATION.md`.
 
 Live register: `docs/architecture/THREAT_MODEL.md § Remaining Security Work`
 (highest items: audit-log coverage, DNS-rebinding protection in the SSRF validator).
+
+## Signing keys per purpose (NB-313)
+
+`backend/lib/tokenKeys.ts` derives a separate key from `JWT_SECRET` (HKDF-SHA-256) for each kind of short-lived token:
+two-step challenge, "confirm it's you", Google sign-up and appeal. One kind can never pass as another. Access and refresh
+tokens still use `JWT_SECRET` itself, so nobody was signed out. Admin → System Health shows `jwt_secret` (ok or too
+short) and `mfa_key` (set or not set), never a value.

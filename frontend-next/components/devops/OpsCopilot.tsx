@@ -65,11 +65,11 @@ export default function OpsCopilot() {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <p className="text-sm font-semibold">Ops Copilot</p>
-            <span className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-mono bg-brand-secondary/10 text-brand-secondary border-brand-secondary/30">
+            <span className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-mono bg-brand-secondary/10 text-brand-secondary border-brand-secondary/30">
               <span className="w-1.5 h-1.5 rounded-full bg-brand-secondary animate-pulse" /> live
             </span>
           </div>
-          <p className="text-[10px] text-muted-foreground">Command the platform from chat — flags, errors, backups, board</p>
+          <p className="text-xs text-muted-foreground">Command the platform from chat — flags, errors, backups, board</p>
         </div>
         {open ? <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />}
       </div>
@@ -86,7 +86,7 @@ export default function OpsCopilot() {
                     : 'bg-secondary/60 border border-border/40 rounded-bl-md'
                 }`}>
                   {m.action && m.role === 'assistant' && (
-                    <span className="inline-flex items-center gap-1 text-[9px] font-mono uppercase text-muted-foreground mb-1">
+                    <span className="inline-flex items-center gap-1 text-xs font-mono uppercase text-muted-foreground mb-1">
                       <Sparkles className="w-2.5 h-2.5" /> {m.action}
                     </span>
                   )}
@@ -107,7 +107,7 @@ export default function OpsCopilot() {
           <div className="px-4 pt-2 pb-1 flex flex-wrap gap-1.5 border-t border-border/30">
             {QUICK.map((q) => (
               <button key={q} onClick={() => send(q)} disabled={busy}
-                className="text-[10px] font-mono px-2 py-0.5 rounded-lg border border-border/40 bg-secondary/40 hover:bg-secondary text-muted-foreground hover:text-foreground disabled:opacity-50 transition-colors">
+                className="text-xs font-mono px-2 py-0.5 rounded-lg border border-border/40 bg-secondary/40 hover:bg-secondary text-muted-foreground hover:text-foreground disabled:opacity-50 transition-colors">
                 {q}
               </button>
             ))}
@@ -118,7 +118,7 @@ export default function OpsCopilot() {
             <select
               value={mode}
               onChange={(e) => setMode(e.target.value as 'agent' | 'ask')}
-              className="text-[11px] font-mono bg-secondary/50 border border-border/50 rounded-lg px-2 py-2 focus:outline-none"
+              className="text-xs font-mono bg-secondary/50 border border-border/50 rounded-lg px-2 py-2 focus:outline-none"
               title="Agent executes commands · Ask only explains them"
             >
               <option value="agent">⚡ Agent</option>

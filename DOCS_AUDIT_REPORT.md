@@ -1,5 +1,9 @@
 # Documentation Audit Report: `docs/`
 
+> **Historical work note (audit of 2026-12-05).** It is not updated. The living list of open documentation items is
+> [`docs/DOCUMENTATION_AUDIT.md`](docs/DOCUMENTATION_AUDIT.md); later findings are the `NB-…` numbers in
+> [`audit-report/`](audit-report/) and `project-brain/CHANGELOG.md` (audit NB-152, NB-177).
+
 | | |
 |---|---|
 | Audit date | 2026-12-05 (round 2) |

@@ -1,7 +1,7 @@
 # Nodbusiness — Design System
 
 > The visual language of Nodbusiness. Consistent design = trusted product.
-> Last updated: 2026-12-05
+> Last updated: 2026-12-22 (gradients are retired); 2026-12-21
 >
 > **Token values:** the CSS blocks below are an early sketch. `--ex-gold`, `--ex-blue` and
 > `--ex-purple` do not exist, the dark-mode values differ, and the display font is Georgia,
@@ -92,6 +92,10 @@
 | `text-muted-foreground` | Secondary text, metadata, timestamps | Primary headings |
 
 ### Gradient Palette
+
+> **Retired (2026-11-07, applied everywhere 2026-12-22, NB-337).** The app uses solid fills:
+> [COLOR_SYSTEM.md](../brand/COLOR_SYSTEM.md), rule 4. The gradient classes on this page are kept as history.
+
 ```css
 /* Marketplace CTAs and banners */
 .bg-empire-gradient {
@@ -129,8 +133,8 @@ font-family: 'JetBrains Mono', 'Courier New', monospace;
 | `text-xl font-semibold` | 20px | Card titles |
 | `text-base` | 16px | Body text |
 | `text-sm` | 14px | Secondary text, form labels |
-| `text-xs` | 12px | Metadata, timestamps, badges |
-| `text-[10px]` | 10px | Only for badge labels |
+| `text-xs` | 12px | Metadata, timestamps, badges. **The smallest size allowed** (audit NB-338) |
+| ~~`text-[10px]`~~ | ~~10px~~ | ~~Only for badge labels~~ Not used since 2026-12-21; `test/a11y/uiFloors.test.ts` fails on anything below 12px, chart and map labels included |
 
 ### Amharic Typography
 - Amharic uses the **Ge'ez script** — ensure fonts support Unicode range `U+1200–U+137F`

@@ -3,7 +3,7 @@
 > **Classification:** Public policy (draft until published)
 > **Version:** 1.0
 > **Effective Date:** to be set on publication (owner action; the earlier "October 2026" was never confirmed)
-> **Last Updated:** 2026-12-09 (in-app Cookie tab now shows this table, audit NB-123; §7 no longer points to a cookie settings page or "Clear All Data" button that do not exist). A lawyer should review it before the production clone launches.
+> **Last Updated:** 2026-12-22 (§4: AI account-data choice); 2026-12-22 (§4: message drafts, and what signing out removes); 2026-12-09 (in-app Cookie tab now shows this table, audit NB-123; §7 no longer points to a cookie settings page or "Clear All Data" button that do not exist). A lawyer should review it before the production clone launches.
 
 ---
 
@@ -64,16 +64,17 @@ company's site, which applies its own cookie policy there:
 ## 4. Local Storage & Similar Technologies
 
 These are not cookies and are never sent to our servers automatically. They
-stay in your browser until you clear them.
+stay in your browser until you clear them or, for the items named below, sign out.
 
 | Technology | What we keep there |
 |------------|--------------------|
-| **localStorage** | Preferences (theme, language `empire_lang`, guide/tour seen, AI assistant position and chat history, builder drafts, studio panel settings) |
+| **localStorage** | Preferences (theme, language `empire_lang`, guide/tour seen, AI assistant position, chat history and account-data choice (`nod_ai_account_data`), unsent message drafts, builder drafts, studio panel settings) |
 | **sessionStorage** | Your signed-in user's basic profile for this tab (`nodbusiness-auth`), dismissed banners, splash screen seen |
 | **IndexedDB / local queue** | Messages waiting to be sent while offline (`lib/messageSendQueue.ts`) |
 | **Service worker cache** (`sw.js`) | App files for offline use and push notifications |
 
-You can clear all of them in your browser settings (site data).
+Signing out removes your AI assistant chat history, unsent message drafts and messages waiting to be
+sent. Builder drafts stay on the device. You can clear all of them in your browser settings (site data).
 
 ---
 

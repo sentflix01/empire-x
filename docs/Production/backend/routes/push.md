@@ -6,7 +6,7 @@
 
 ## 2. Why does it exist?
 
-Web Push: stores browser push_subscriptions, dispatches sendPushToUser used by order/payment/social events.
+Web Push: stores browser push_subscriptions, dispatches sendPushToUser used by order/payment/social events. One row per browser endpoint, owned by whoever subscribed last on it (NB-528, `migrate119`); `DELETE /unsubscribe` and its alias `DELETE /subscribe` turn it off (NB-527).
 
 ## 3. What does it do?
 
@@ -22,6 +22,7 @@ Web Push: stores browser push_subscriptions, dispatches sendPushToUser used by o
 ## 4. What does it touch?
 
 **Notes:**
+- Endpoints and keys are checked with `lib/pushEndpoint.ts`; at most 10 per account; sends time out after 10 s; rows stored before the check are dropped (audit NB-529).
 - All handlers follow the standard contract (see ../index.md): auth -> validation -> ownership -> consistent errors.
 - Full request/response conventions: docs/backend/API.md; machine catalog: backend/api-catalog.json.
 

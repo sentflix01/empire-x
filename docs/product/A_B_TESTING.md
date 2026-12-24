@@ -5,7 +5,7 @@
 > Last updated: 2026-12-05
 >
 > **⚠ Not built yet.** There is no `backend/lib/experiments.ts`, no `useExperiment` hook, no
-> `feature_flags` table and no PostHog or Mixpanel install. Flags live in code and Redis
+> `feature_flags` table and no PostHog or Mixpanel install. Flags live in code and the database (`app_settings`)
 > (`backend/lib/featureFlags.ts`; see [FEATURE_FLAGS.md](FEATURE_FLAGS.md)). The code below is a
 > design for a future experiment service, not something you can run today.
 

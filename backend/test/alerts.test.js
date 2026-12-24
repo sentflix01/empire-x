@@ -31,3 +31,28 @@ describe('evaluate()', () => {
     expect(evaluate({ ...base, redisConfigured: false })[0]).toMatchObject({ key: 'redis_down', severity: 'SEV3' });
   });
 });
+
+describe('late scheduled jobs (NB-069)', () => {
+  test('no late jobs -> no alert; 2 h late -> SEV3; 6 h late -> SEV2', () => {
+    expect(evaluate({ ...base, lateJobs: [] })).toEqual([]);
+    expect(evaluate({ ...base, lateJobs: [{ name: 'auth-state-cleanup', minutes: 130 }] })[0])
+      .toMatchObject({ key: 'jobs_late', severity: 'SEV3', message: expect.stringContaining('auth-state-cleanup (2h)') });
+    expect(evaluate({ ...base, lateJobs: [{ name: 'a', minutes: 130 }, { name: 'b', minutes: 400 }] })[0].severity).toBe('SEV2');
+  });
+});
+
+describe('failed scheduled jobs (NB-351)', () => {
+  test('none -> no alert; one failed -> SEV3 naming the job', () => {
+    expect(evaluate({ ...base, failedJobs: [] })).toEqual([]);
+    expect(evaluate({ ...base, failedJobs: [{ name: 'database-backup' }] })[0])
+      .toMatchObject({ key: 'jobs_failed', severity: 'SEV3', message: expect.stringContaining('database-backup') });
+  });
+});
+
+describe('emails that failed every retry (NB-086)', () => {
+  test('none -> no alert; one -> SEV3; ten -> SEV2', () => {
+    expect(evaluate({ ...base, emailsFailed24h: 0 })).toEqual([]);
+    expect(evaluate({ ...base, emailsFailed24h: 1 })[0]).toMatchObject({ key: 'email_outbox_failed', severity: 'SEV3', message: expect.stringContaining('1 email could not') });
+    expect(evaluate({ ...base, emailsFailed24h: 10 })[0].severity).toBe('SEV2');
+  });
+});

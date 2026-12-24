@@ -1,0 +1,16 @@
+{
+  "title": "Gift cards",
+  "ownerEmpty": "Add gift cards and packages on Edit Business to show them here.",
+  "valueLine": "{{value}} {{currency}} to spend",
+  "visitsLine": "{{count}} visits",
+  "validFor": "valid {{days}} days",
+  "buy": "Buy",
+  "ordered": "Ordered",
+  "next": "Pay the business with the details on your order page. When they confirm your payment, we email you the code.",
+  "openOrder": "Open my order",
+  "how": "No account needed. You pay the business directly; the code is emailed to you once they confirm.",
+  "for": "For (optional)",
+  "order": "Order and pay the business",
+  "error": "Could not place the order. Please try again.",
+  "howSignedIn": "You pay the business directly; the code is emailed to you once they confirm. The order also shows in your Orders."
+}

@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { Share2, Check, Link as LinkIcon } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslation } from 'react-i18next';
 
 /**
  * Universal share button using Web Share API on mobile,
@@ -23,6 +24,7 @@ interface ShareButtonProps {
 }
 
 export default function ShareButton({ title, text, url, size = "sm", label }: ShareButtonProps) {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
 
   const canNativeShare = typeof navigator !== "undefined" && !!navigator.share;
@@ -47,10 +49,10 @@ export default function ShareButton({ title, text, url, size = "sm", label }: Sh
     try {
       await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
-      toast.success("Link copied to clipboard!");
+      toast.success(t('common.linkCopied'));
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error("Could not copy link");
+      toast.error(t('common.linkCopyFailed'));
     }
   };
 
@@ -62,7 +64,7 @@ export default function ShareButton({ title, text, url, size = "sm", label }: Sh
   }`;
 
   return (
-    <button onClick={handleShare} className={btnClass} title="Share" aria-label="Share">
+    <button onClick={handleShare} className={btnClass} title={t('common.share')} aria-label={t('common.share')}>
       {copied ? (
         <Check className={iconSize} />
       ) : canNativeShare ? (
@@ -70,7 +72,7 @@ export default function ShareButton({ title, text, url, size = "sm", label }: Sh
       ) : (
         <LinkIcon className={iconSize} />
       )}
-      {label && <span className="font-medium">{copied ? "Copied!" : label}</span>}
+      {label && <span className="font-medium">{copied ? t('common.copied') : label}</span>}
     </button>
   );
 }

@@ -106,3 +106,61 @@ describe('R2 operations', () => {
     }
   });
 });
+
+// Audit NB-296: the daily job must not answer "done" when no durable backup
+// was made, or the scheduled-jobs workflow stays green while backups are missing.
+describe('runScheduledBackup', () => {
+  const pool = require('../db/poolJsShim.cjs');
+  const { runScheduledBackup, BackupNotDurableError } = require('../scripts/backup-database');
+  const saved = { ...process.env };
+
+  // claimed: whether the run claim (database_backup_lock) succeeds.
+  // last: the stored last_database_backup value, if any.
+  function mockDb({ claimed = true, last } = {}) {
+    pool.query.mockImplementation(async (sql) => {
+      if (/SELECT value FROM app_settings/.test(sql)) return { rows: last ? [{ value: last }] : [] };
+      if (/database_backup_lock/.test(sql) && /INSERT/.test(sql)) return { rows: claimed ? [{ key: 'database_backup_lock' }] : [] };
+      return { rows: [] };
+    });
+  }
+  const outcomes = () => pool.query.mock.calls
+    .filter(([sql]) => /'last_database_backup'/.test(sql) && /INSERT/.test(sql))
+    .map(([, params]) => JSON.parse(params[0]).status);
+
+  beforeEach(() => {
+    pool.query.mockReset();
+    process.env.BACKUP_SCHEDULE_ENABLED = 'true';
+    delete process.env.DATABASE_URL;
+  });
+  afterAll(() => { process.env = saved; pool.query.mockResolvedValue({ rows: [] }); });
+
+  test('throws when the run made no backup, keeping the recorded reason', async () => {
+    mockDb();
+    const err = await runScheduledBackup().catch((e) => e);
+    expect(err).toBeInstanceOf(BackupNotDurableError);
+    expect(err.result).toEqual({ ok: false, reason: 'no_database_url' });
+    // Recorded once as 'skipped', never overwritten with 'failed'.
+    expect(outcomes()).toEqual(['skipped']);
+  });
+
+  test('does not throw when another instance is already running the backup', async () => {
+    mockDb({ claimed: false });
+    await expect(runScheduledBackup()).resolves.toEqual({ skipped: 'already_running' });
+  });
+
+  test('skips without throwing when the last good backup is recent', async () => {
+    mockDb({ last: { status: 'ok', at: new Date(Date.now() - 2 * 3_600_000).toISOString() } });
+    await expect(runScheduledBackup()).resolves.toMatchObject({ skipped: 'recent' });
+  });
+
+  test('a recent backup that was not durable does not count as recent', async () => {
+    mockDb({ last: { status: 'not_durable', at: new Date(Date.now() - 2 * 3_600_000).toISOString() } });
+    await expect(runScheduledBackup()).rejects.toBeInstanceOf(BackupNotDurableError);
+  });
+
+  test('does nothing when the schedule is disabled', async () => {
+    delete process.env.BACKUP_SCHEDULE_ENABLED;
+    process.env.NODE_ENV = 'test';
+    await expect(runScheduledBackup()).resolves.toEqual({ skipped: 'disabled' });
+  });
+});

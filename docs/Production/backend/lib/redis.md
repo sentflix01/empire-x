@@ -10,6 +10,7 @@ Single place that decides how the platform talks to Upstash/Redis and what happe
 
 ## 3. What does it do?
 
+- Every command fails after 2 s (`REDIS_COMMAND_TIMEOUT_MS`) and a connection attempt after 5 s (audit NB-083, Dec 2026), so a slow Redis cannot hang requests; callers already fall back (in-process rate limits, Postgres token checks, no cache).
 - Reads `REDIS_URL`; creates an ioredis connection (TLS when `rediss://`, retry strategy tuned).
 - If no URL: returns a **no-op client** (`isNoOp = true`) whose commands resolve harmlessly - feature flags fall back to defaults, revocation checks fail-open, rate limiters skip.
 - Exposes `closeRedis()` used by graceful shutdown.

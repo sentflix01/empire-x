@@ -2,8 +2,8 @@
 
 > How Nodbusiness ships features safely: the real flag registry, how evaluation works, and the
 > rollout rules every engineer follows.
-> **This page is generated against `backend/lib/featureFlags.ts` — the code is the source of
-> truth. Update this doc in the same PR that changes `DEFAULT_FLAGS`.**
+> **The code (`backend/lib/featureFlags.ts`) is the source of truth. This page is kept by hand: update it in the
+> same PR that changes `DEFAULT_FLAGS`; `backend/__tests__/docsMatchCode.test.ts` compares the two (audit NB-136).**
 > Last updated: 2026-12-23
 
 ---
@@ -23,7 +23,7 @@
 Priority order — highest wins:
 
 1. **Environment variable** `FF_<FLAG_NAME>` (`true` / `1` → on; anything else → off)
-2. **Redis** key `ff:<flag_name>` holding a JSON `{enabled, rollout}` payload — lets admins flip flags live without a redeploy (`setFlag()`)
+2. **Admin override** in the database: `app_settings` key `ff:<flag_name>` holding `{enabled, rollout}`, set with `PUT /api/flags/:name` or `setFlag()` and kept until changed or cleared (`DELETE /api/flags/:name`, `clearFlag()`). Each instance reads all overrides in one query at most once a minute and keeps the last ones read if a read fails (audit NB-310; until 2026-12-20 this was a Redis key that expired after one hour, so a kill switch silently turned itself back on)
 3. **Hardcoded defaults** in `DEFAULT_FLAGS` (`backend/lib/featureFlags.ts`)
 
 Evaluation semantics:
@@ -32,10 +32,10 @@ Evaluation semantics:
 - `rollout: 100` → on for everyone.
 - Otherwise → deterministic per-user hash of `userId % 100 < rollout`, so a user's assignment never flips between requests.
 
-API: `isEnabled(flagName, userId?)`. There is no PostgreSQL table and no frontend flag SDK;
+API: `isEnabled(flagName, userId?)`. There is no flags table of its own (overrides are rows in `app_settings`) and no frontend flag SDK;
 the frontend consumes flags through `/api/flags` when needed.
 
-**Emergency kill switch:** set the Redis key via `setFlag(name, false)` (or `redis-cli SET ff:<name> '<{"enabled":false,"rollout":0}>' EX 3600`). This takes effect immediately with no redeploy, **unless an `FF_<NAME>` env var is set for that flag**: the env var wins, and Redis or the admin panel then change nothing. `render.yaml` sets `FF_STRIPE_PAYMENTS` and `FF_CHAPA_PAYMENTS`, so those two are switched off only by changing the env var in Render and deploying (audit NB-015).
+**Emergency kill switch:** turn the flag off in the admin flag panel (`PUT /api/flags/<name>` with `{"enabled": false}`), or in SQL `INSERT INTO app_settings (key, value) VALUES ('ff:<name>', '{"enabled":false,"rollout":0}') ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW();`. It is kept until someone changes it, applies on the instance that saved it at once and everywhere within a minute, with no redeploy, **unless an `FF_<NAME>` env var is set for that flag**: the env var wins, and the admin panel then changes nothing. `render.yaml` sets `FF_STRIPE_PAYMENTS` and `FF_CHAPA_PAYMENTS`, so those two are switched off only by changing the env var in Render and deploying (audit NB-015).
 Changing an `FF_*` env var in Render triggers a redeploy — it is *not* the fast path.
 
 ---
@@ -87,7 +87,7 @@ The public page guide checks only `GET /api/flags/page-guided-tours`; its comple
 ### Account & platform
 | Flag | Default | Description |
 |------|---------|-------------|
-| `two_factor_auth` | ❌ off | TOTP two-factor authentication |
+| `two_factor_auth` | ✅ on (100%) | TOTP two-factor authentication |
 | ~~`business_hours`~~ | removed 2026-11-28 | Was never checked by any code; replaced by `appointment_booking` (Health & Medical audit) |
 | `business_type_picker` | ✅ on (100%) | Create/Edit Business picks Category › Subcategory › Type, and Showroom Studio's template step shows the same groups. Off: the older 9-category grid comes back; saved data is kept. Public check: `GET /api/flags/business-type-picker`. Decision 2026-11-25 |
 | `studio_add_missing_words` | ✅ on (100%) | Showroom Studio Live preview: the chosen section shows an "Add …" chip for each of its empty words (a subtitle, button words, a heading …; not phone, email or link fields). A tap opens the typing box, empty, where the words will show; Esc or leaving it empty keeps the field empty with no Undo step, and a stand-in is never saved. Words a section does not draw on its own open the form at that section; with `studio_page_words` on, the words a section never shows get no chip and are in its Settings panel instead. Off: empty words are filled in on the form only. Public check: `GET /api/flags/studio-add-missing-words`. Decision 2026-12-18 (Step 5) |

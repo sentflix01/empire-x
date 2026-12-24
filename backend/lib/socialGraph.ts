@@ -105,3 +105,19 @@ export async function attachPostViewerState(viewer: string | undefined, rows: Ar
     if (r.hide_like_count && !isAuthor) r.like_count = null;
   }
 }
+
+/**
+ * Of `userIds`, the ones blocked either way with `viewer` — one query, for
+ * lists read from a shared cache and filtered per viewer afterwards
+ * (NB-504, NB-508).
+ */
+export async function blockedEitherWay(viewer: string, userIds: string[]): Promise<Set<string>> {
+  const ids = [...new Set(userIds.filter((id) => typeof id === 'string' && /^[0-9a-f-]{36}$/i.test(id)))];
+  if (!ids.length) return new Set();
+  const { rows } = await pool.query<{ id: string }>(
+    `SELECT CASE WHEN blocker_id = $1 THEN blocked_id ELSE blocker_id END::text AS id
+       FROM blocks WHERE (blocker_id = $1 AND blocked_id = ANY($2::uuid[])) OR (blocked_id = $1 AND blocker_id = ANY($2::uuid[]))`,
+    [viewer, ids],
+  );
+  return new Set(rows.map((r) => r.id));
+}

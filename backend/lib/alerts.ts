@@ -19,6 +19,11 @@ import { recordEvent } from './telemetry';
 
 /** The same alert is sent again only after this long while it stays active. */
 export const ALERT_REPEAT_MINUTES = 60;
+/** A 15-minute (or hourly) job counts as late after this long without a finished run. */
+export const JOB_LATE_MINUTES = 120;
+export const JOB_LATE_SEV2_MINUTES = 360;
+/** The jobs that run every 15 minutes or hourly (lib/inProcessJobs.ts FREQUENT_JOBS, without this one). */
+const WATCHED_JOBS = ['subscription-lifecycle', 'direct-order-expiry', 'stories-cleanup', 'auth-state-cleanup', 'business-deletions', 'appointment-reminders', 'email-outbox'];
 
 export interface AlertInput {
   errorsLastHour: number;
@@ -26,6 +31,12 @@ export interface AlertInput {
   paymentFailures24h: number;
   lastBackupAt: string | Date | null;
   redisConfigured: boolean;
+  /** 15-minute jobs whose last finished run is older than JOB_LATE_MINUTES (NB-069). */
+  lateJobs?: Array<{ name: string; minutes: number }>;
+  /** Emails that failed every try in the last 24 hours (lib/emailOutbox.ts, NB-086). */
+  emailsFailed24h?: number;
+  /** Jobs whose last run, finished in the last 25 hours, failed (NB-351). */
+  failedJobs?: Array<{ name: string }>;
 }
 export interface Alert { key: string; severity: 'SEV1'|'SEV2'|'SEV3'; message: string }
 
@@ -49,11 +60,45 @@ export function evaluate(i: AlertInput): Alert[] {
   }
 
   if (!i.redisConfigured) out.push({ key: 'redis_down', severity: 'SEV3', message: 'Redis unavailable — revocation/rate-limit paths failing open' });
+
+  const failedEmails = i.emailsFailed24h ?? 0;
+  if (failedEmails > 0) {
+    out.push({ key: 'email_outbox_failed', severity: failedEmails >= 10 ? 'SEV2' : 'SEV3',
+      message: `${failedEmails} email${failedEmails === 1 ? '' : 's'} could not be sent after every retry in the last 24h — check the mail provider (email_outbox)` });
+  }
+
+  const late = i.lateJobs ?? [];
+  if (late.length) {
+    const worst = Math.max(...late.map((j) => j.minutes));
+    const list = late.map((j) => `${j.name} (${Math.round(j.minutes / 60)}h)`).join(', ');
+    out.push({ key: 'jobs_late', severity: worst >= JOB_LATE_SEV2_MINUTES ? 'SEV2' : 'SEV3', message: `Scheduled jobs not run recently: ${list}` });
+  }
+
+  const failed = i.failedJobs ?? [];
+  if (failed.length) {
+    out.push({ key: 'jobs_failed', severity: 'SEV3',
+      message: `Scheduled jobs whose last run failed: ${failed.map((j) => j.name).join(', ')} — the scheduled-jobs workflow log names the reason` });
+  }
   return out;
 }
 
+/** Errors captured in the last hour, every occurrence counted (audit NB-304). */
+export async function errorsLastHour(pool: import('pg').Pool): Promise<number> {
+  try {
+    const r = await pool.query(`SELECT COALESCE(SUM(n), 0)::int AS n FROM error_counts_minute WHERE minute > NOW() - INTERVAL '1 hour'`);
+    // Minutes older than 7 days are not needed by any alert.
+    await pool.query(`DELETE FROM error_counts_minute WHERE minute < NOW() - INTERVAL '7 days'`).catch(() => undefined);
+    return r.rows[0]?.n ?? 0;
+  } catch (e) {
+    // Before migrate123: fall back to counting the fingerprints seen this hour.
+    if ((e as { code?: string }).code !== '42P01') throw e;
+    const r = await pool.query(`SELECT COUNT(*)::int AS n FROM error_events WHERE last_seen_at > NOW() - INTERVAL '1 hour'`);
+    return r.rows[0]?.n ?? 0;
+  }
+}
+
 export async function assembleInputs(pool: import('pg').Pool): Promise<AlertInput> {
-  const err = await pool.query(`SELECT COUNT(*)::int AS n FROM error_events WHERE last_seen_at > NOW() - INTERVAL '1 hour'`);
+  const errors = await errorsLastHour(pool);
   const pay = await pool.query(
     `SELECT COUNT(*) FILTER (WHERE payload->>'outcome'='paid')::int AS paid,
             COUNT(*) FILTER (WHERE payload->>'outcome'<>'paid')::int AS failed
@@ -63,17 +108,39 @@ export async function assembleInputs(pool: import('pg').Pool): Promise<AlertInpu
   const bak = await pool.query(`SELECT value FROM app_settings WHERE key='last_database_backup'`).catch(() => ({ rows: [] }));
   const lastBackup = bak.rows[0]?.value?.status === 'ok' ? bak.rows[0]?.value?.at ?? null : null;
 
+  // Only jobs that have run at least once: a new database has no rows yet.
+  const jobs = await pool.query<{ name: string; minutes: number }>(
+    `SELECT name, (EXTRACT(EPOCH FROM NOW() - last_finished_at) / 60)::int AS minutes
+       FROM job_leases WHERE name = ANY($1::text[]) AND last_finished_at < NOW() - make_interval(mins => $2)
+      ORDER BY name`, [WATCHED_JOBS, JOB_LATE_MINUTES],
+  ).catch(() => ({ rows: [] as Array<{ name: string; minutes: number }> }));
+
+  // Any job, daily ones included, whose latest run failed in the last 25 h.
+  const failedJobs = await pool.query<{ name: string }>(
+    `SELECT name FROM job_leases
+      WHERE last_status = 'failed' AND last_finished_at > NOW() - INTERVAL '25 hours'
+      ORDER BY name`,
+  ).catch(() => ({ rows: [] as Array<{ name: string }> }));
+
+  // Before migrate125 the table does not exist: no failed emails to report.
+  const mail = await pool.query<{ n: number }>(
+    `SELECT COUNT(*)::int AS n FROM email_outbox WHERE status = 'failed' AND created_at > NOW() - INTERVAL '24 hours'`,
+  ).catch(() => ({ rows: [{ n: 0 }] }));
+
   let redisOk = false;
   const redis = getRedis();
   if (!redis.isNoOp) {
     try { await (redis as RedisClient).ping(); redisOk = true; } catch { redisOk = false; }
   }
   return {
-    errorsLastHour: err.rows[0]?.n ?? 0,
+    errorsLastHour: errors,
     paymentAttempts24h: (pay.rows[0]?.paid ?? 0) + (pay.rows[0]?.failed ?? 0),
     paymentFailures24h: pay.rows[0]?.failed ?? 0,
     lastBackupAt: lastBackup,
     redisConfigured: redisOk,
+    lateJobs: jobs.rows,
+    emailsFailed24h: mail.rows[0]?.n ?? 0,
+    failedJobs: failedJobs.rows,
   };
 }
 

@@ -21,6 +21,8 @@
  * 'following' when only the viewer follows). Owners' display details come in
  * one map, so the client makes no per-owner requests. `rating_avg`/
  * `rating_count` come from verified customers' reviews (routes/businessReviews.ts).
+ * Records carry only the columns and sections a card draws (lib/feedSections.ts,
+ * audit NB-511); the site page loads the full site.
  */
 import { Router } from 'express';
 import type { Request, Response } from 'express';
@@ -28,13 +30,15 @@ import pool from '../db/pool';
 import logger from '../lib/logger';
 import { optionalAuth } from '../middleware/auth';
 import { withoutSectionsAbovePlan } from '../lib/businessSubscriptionPolicy';
-import { listRecords } from '../utils/crud';
+import { listRecords, listNearestRecords } from '../utils/crud';
 import { redactContactFields } from '../lib/contactPrivacy';
 import { clampRadiusKm, privacyDistanceKm, roundedDistanceKm } from '../lib/locationPrivacy';
+import { isAdminWithMfa } from '../lib/adminMfa';
+import { feedCardSections, FEED_BUSINESS_COLUMNS, FEED_SHOWROOM_COLUMNS } from '../lib/feedSections';
 
 const router = Router();
 
-/** How many rows of each kind are considered before ordering. */
+/** How many rows of each kind are considered before ordering (the nearest or the newest of each kind). */
 const POOL_SIZE = 300;
 
 const nameKey = (value: unknown) => String(value ?? '').trim().toLocaleLowerCase();
@@ -62,10 +66,24 @@ router.get('/businesses', optionalAuth, async (req: Request, res: Response) => {
   const viewerId = req.user?.id ?? null;
 
   try {
-    const [businessRows, siteRows] = await Promise.all([
-      listRecords<Record<string, unknown>>('businesses', { sort: '-created_at', limit: POOL_SIZE, realOnly: req.realOnly, paidBusinessGrace: true, publicOnly: !req.user }),
-      listRecords<Record<string, unknown>>('showrooms', { filter: { status: 'published' }, sort: '-created_at', limit: POOL_SIZE, realOnly: req.realOnly, paidBusinessGrace: true, publicOnly: !req.user }),
-    ]);
+    const scope = { realOnly: req.realOnly, paidBusinessGrace: true, publicOnly: !req.user };
+    // Only the columns a card draws (audit NB-511: whole rows, with up to
+    // 200,000 characters of site sections each, went out for every card).
+    const businessScope = { ...scope, columns: FEED_BUSINESS_COLUMNS };
+    const showroomScope = { ...scope, columns: FEED_SHOWROOM_COLUMNS };
+    // Nearest first picks its candidates by distance in SQL, with the same
+    // privacy distance the sort below uses, so a near business is found
+    // however many newer ones exist (audit NB-014: it used to look only at
+    // the newest 300). Newest first takes the newest of each kind.
+    const [businessRows, siteRows] = sort === 'nearest'
+      ? await Promise.all([
+        listNearestRecords<Record<string, unknown>>('businesses', { lat, lon }, { limit: POOL_SIZE, maxKm: radiusKm, ...businessScope }),
+        listNearestRecords<Record<string, unknown>>('showrooms', { lat, lon }, { filter: { status: 'published' }, limit: POOL_SIZE, maxKm: radiusKm, ...showroomScope }),
+      ])
+      : await Promise.all([
+        listRecords<Record<string, unknown>>('businesses', { sort: '-created_at', limit: POOL_SIZE, ...businessScope }),
+        listRecords<Record<string, unknown>>('showrooms', { filter: { status: 'published' }, sort: '-created_at', limit: POOL_SIZE, ...showroomScope }),
+      ]);
     const showroomRows = await withoutSectionsAbovePlan(siteRows);
 
     // Exact pins stay on the server: they only feed the distance.
@@ -150,12 +168,15 @@ router.get('/businesses', optionalAuth, async (req: Request, res: Response) => {
       }
     }
 
-    const canSeeAll = (ownerId: string) => !!req.user && (req.user.id === ownerId || req.user.role === 'admin');
+    const canSeeAll = (ownerId: string) => !!req.user && (req.user.id === ownerId || isAdminWithMfa(req.user));
     res.set('Cache-Control', 'private, no-store');
     res.json({
       items: page.map((i) => ({
         type: i.type,
-        record: i.type === 'business' ? redactContactFields(i.record, canSeeAll(i.ownerId)) : i.record,
+        // Sections trimmed to what the card draws (lib/feedSections.ts).
+        record: i.type === 'business'
+          ? { ...redactContactFields(i.record, canSeeAll(i.ownerId)), business_sections: feedCardSections(i.record.business_sections, null) }
+          : { ...i.record, sections: feedCardSections(i.record.sections, { mode: i.record.spotlight_mode, chosen: i.record.spotlight_section_ids }) },
         distance_km: roundedDistanceKm(i.distance),
         relationship: relationship[i.ownerId] ?? null,
         rating_avg: ratings.get(i.businessId)?.avg ?? null,

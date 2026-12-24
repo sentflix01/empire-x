@@ -1,4 +1,9 @@
 # Nodbusiness — Master Tour Prompt
+
+> **Partly outdated (2026-12-21, audit NB-178).** This is the original specification, kept for its wording. What the
+> page guide does today: [`docs/product/PAGE_GUIDED_TOURS.md`](../docs/product/PAGE_GUIDED_TOURS.md).
+> **The wallet was retired on 2026-10-16:** do not build `TOUR-WALLET`, and leave "wallet" out of every tour text below.
+> Buyers pay sellers directly.
 ## Stages 1–5: Coverage Report · Gap Report · Full Specification
 
 ---
@@ -53,7 +58,7 @@
 | 42 | `/orders/cancel` | `views/OrderStatus.tsx` | auth | TOUR-ORDER-CANCEL |
 | 43 | `/order/[token]` | `views/OrderStatus.tsx` | public | TOUR-ORDER-TOKEN |
 | 44 | `/cart` | `views/Cart.tsx` | auth | TOUR-CART |
-| 45 | `/wallet` | `views/Wallet.tsx` | auth | TOUR-WALLET |
+| 45 | `/wallet` | `views/Wallet.tsx` | auth | ~~TOUR-WALLET~~ (retired) |
 | 46 | `/bookmarks` | `views/Bookmarks.tsx` | auth | TOUR-BOOKMARKS |
 | 47 | `/nearby` | `views/NearbyMap.tsx` | auth | TOUR-NEARBY |
 | 48 | `/hashtag/[name]` | `views/HashtagFeed.tsx` | auth | TOUR-HASHTAG |
@@ -615,7 +620,10 @@ Hooks to add are marked **[ADD HOOK]** with the file path.
 
 ---
 
-### TOUR-WALLET — Wallet Page
+### ~~TOUR-WALLET — Wallet Page~~
+
+> **Retired (2026-10-16).** Do not build this tour: top-up, transfer, checkout from a balance and payout do not exist.
+
 **Route:** `/wallet`  
 **Purpose:** Wallet balance, transaction history, top-up, and payout  
 **Roles:** Authenticated  

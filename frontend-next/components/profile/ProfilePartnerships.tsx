@@ -15,7 +15,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Store, Handshake, ShoppingBag, Clock, Copy, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/billing';
+import '@/lib/english/partners';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
+import { promptText } from '@/lib/confirmAction';
 
 type ProfileData = { user_id: string; display_name?: string };
 type BusinessData = { id: string; business_name: string };
@@ -122,8 +125,14 @@ export default function ProfilePartnerships({ profile }: { profile: ProfileData 
   const recordPayout = async (partnershipId: string) => {
     const eligible = commissionRows.filter(row => row.partnership_id === partnershipId && row.status === 'earned');
     if (!eligible.length) return;
-    if (!window.confirm(t('partners.confirmPayout', { amount: eligible.reduce((sum, row) => sum + Number(row.amount || 0), 0).toLocaleString(), currency: String(eligible[0].currency || 'ETB'), count: eligible.length }))) return;
-    const reference = window.prompt(t('partners.referencePrompt')) || '';
+    // One dialog: the confirmation and the optional payment reference (audit NB-331).
+    const reference = await promptText({
+      title: t('partners.confirmPayout', { amount: eligible.reduce((sum, row) => sum + Number(row.amount || 0), 0).toLocaleString(), currency: String(eligible[0].currency || 'ETB'), count: eligible.length }),
+      label: t('partners.referencePrompt'),
+      maxLength: 200,
+      confirmLabel: t('confirmDialog.recordPayout'),
+    });
+    if (reference === null) return;
     setBusy(true);
     try {
       await profilePartnershipsApi.recordPayout(partnershipId, eligible.map(row => String(row.id)), reference);
@@ -187,7 +196,7 @@ export default function ProfilePartnerships({ profile }: { profile: ProfileData 
             <div key={deal.id} className="rounded-2xl border border-border/50 bg-card overflow-hidden">
               <div className="flex items-center gap-3 border-b border-border/50 bg-secondary/30 p-4">
                 {deal.business_logo_url ? <SafeImage src={deal.business_logo_url} alt="" className="w-10 h-10 rounded-xl object-cover" /> : <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary flex items-center justify-center"><Store className="w-5 h-5" /></div>}
-                <div className="min-w-0 flex-1"><p className="text-[10px] uppercase tracking-wide text-muted-foreground">{t('partners.storefrontBy', { name: deal.profile_owner_name })}</p><h3 className="font-semibold truncate">{deal.business_name}</h3><p className="text-xs text-muted-foreground">{(Number(deal.commission_rate) * 100).toFixed(1)}% {t('partners.commissionUntil', { date: new Date(deal.ends_at).toLocaleDateString() })}</p></div>
+                <div className="min-w-0 flex-1"><p className="text-xs uppercase tracking-wide text-muted-foreground">{t('partners.storefrontBy', { name: deal.profile_owner_name })}</p><h3 className="font-semibold truncate">{deal.business_name}</h3><p className="text-xs text-muted-foreground">{(Number(deal.commission_rate) * 100).toFixed(1)}% {t('partners.commissionUntil', { date: new Date(deal.ends_at).toLocaleDateString() })}</p></div>
                 <Button size="icon" variant="ghost" aria-label={t('partners.copyLink')} onClick={() => { void navigator.clipboard.writeText(`${window.location.origin}/profile/${profile.user_id}?partner=${deal.share_code}`); toast.success(t('partners.linkCopied')); }}><Copy className="w-4 h-4" /></Button>
               </div>
               {deal.business_description && <p className="px-4 pt-3 text-sm text-muted-foreground">{deal.business_description}</p>}

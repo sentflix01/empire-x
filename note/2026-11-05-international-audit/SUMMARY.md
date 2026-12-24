@@ -4,70 +4,88 @@
 
 **73 findings:** 0 Critical · 5 High · 25 Medium · 29 Low · 1 Info · 13 positive · 1 unverified
 
+**Resolution:** 49 fixed · 11 open · 0 accepted
+
+## Still open
+
+| ID | Severity | Title | What is missing |
+|---|---|---|---|
+| F-013 | High | Identity documents and selfies are stored at public, non-expiring URLs | New identity documents are private in code (FIXES.md). Not closed: whether the private bucket is set in Render and the older files were moved is not recorded. Owner step. |
+| F-030 | High | Production API did not respond for at least seven minutes | The API still runs on the free hosting plan. An uptime monitor is documented in docs/operations/MONITORING.md. Owner decision (paid plan). |
+| F-054 | Medium | Compliance docs claim 'Compliant' and may cite the wrong Ethiopian law number | The documents no longer claim compliance. The proclamation number still needs a lawyer (NB-030). |
+| F-059 | Medium | Production opens the page guide by itself for new visitors, contrary to the recorded decision | Off by default in code, but production still answers enabled_for_user: true on GET /api/flags/page-guided-tours (checked 2026-12-21). Owner: turn it off in Admin, or record a new decision. |
+| F-062 | Medium | With Amharic selected, most core screens stay in English | About 1,060 of 4,911 English texts have an Amharic text in locales/am.json (2026-12-21). Drafts wait for the owner (TD-035). |
+| F-053 | Low | A frontend unit test file fails intermittently in the full parallel run | Cause not found; tracked as TD-025. |
+| F-066 | Low | Product page sends a failing view-count update; views include the owner's own visits | The refused update is gone (61649f26). Still open: a seller opening their own product page counts as a view (backend/routes/products.ts, GET /:id). |
+| F-067 | Low | Showroom sections sent as a JSON array are saved in a format the site cannot read | No normalising of a sections array was found in backend/routes/showrooms.ts (2026-12-21). The Studio sends text, so members are not affected. |
+| F-070 | Low | Responsive and consistency gaps on core screens | Not re-checked item by item since 2026-11-11. |
+| F-072 | Low | No record of a tested backup restore; recovery targets undefined; key docs undated | RTO and RPO targets are in docs/infrastructure/DISASTER_RECOVERY.md. No restore has been proven: the scheduled drill of 2026-12-21 was skipped because its backup secrets are missing. |
+| F-029 | Info | Production passive checks: frontend verified; API, TLS and email DNS not verifiable | TLS settings and email DNS were never checked; there is no own domain yet. |
+
 ## Issues by severity
 
-| ID | Severity | Kind | Area | Title | Status | CVSS v4.0 | Effort |
-|---|---|---|---|---|---|---|---|
-| F-001 | High | defect | P2-functional | Product photos cannot be uploaded: frontend calls a missing /api/upload/multiple route | CONFIRMED | — | S |
-| F-013 | High | vulnerability | P5-security | Identity documents and selfies are stored at public, non-expiring URLs | CONFIRMED | 8.2 | M |
-| F-030 | High | defect | P7-performance | Production API did not respond for at least seven minutes | CONFIRMED | — | M |
-| F-040 | High | defect | P7-performance | Bookmarks page requests /api/saves in an endless loop for users with no bookmarks | CONFIRMED | — | S |
-| F-058 | High | vulnerability | P5-security | No length limits on user text: one member can make the public marketplace 20 times slower | CONFIRMED | 5.3 | M |
-| F-002 | Medium | defect | P2-functional | AI product description button calls a missing route and shows a developer message to users | CONFIRMED | — | S |
-| F-003 | Medium | defect | P2-functional | Delivery timeline uses wrong API paths, so tracking never loads or saves | CONFIRMED | — | S |
-| F-009 | Medium | hardening | P10-architecture | No migration ledger: CONTRIBUTING describes schema_migrations, which does not exist | CONFIRMED | — | M |
-| F-014 | Medium | defect | P6-privacy | Deleting an account or content never deletes the stored files | CONFIRMED | — | M |
-| F-015 | Medium | vulnerability | P6-privacy | Guest order access tokens are written to logs and error tracking | CONFIRMED | 5.9 | S |
-| F-016 | Medium | hardening | P5-security | Frontend content policy allows inline scripts in production | CONFIRMED | — | M |
-| F-017 | Medium | hardening | P5-security | Password policy has no common-password check and MFA is unavailable | CONFIRMED | — | M |
-| F-031 | Medium | defect | P3-ux | Guided tour opens over every page for new visitors; its default contradicts the flag docs | CONFIRMED | — | S |
-| F-032 | Medium | hardening | P10-architecture | Most journey tests never run in CI and 20 of 51 fail on a clean local stack | CONFIRMED | — | M |
-| F-034 | Medium | hardening | P10-architecture | Malformed input returns 500 errors instead of 400/404 | CONFIRMED | — | S |
-| F-041 | Medium | defect | P4-a11y | Brand amber and gold text fail colour contrast across most pages | CONFIRMED | — | M |
-| F-042 | Medium | defect | P4-a11y | Skip link goes nowhere and several pages lack a main landmark or heading | CONFIRMED | — | S |
-| F-043 | Medium | defect | P4-a11y | Unnamed buttons, links and fields, and nested interactive controls | CONFIRMED | — | M |
-| F-045 | Medium | defect | P7-performance | Mobile load is slow: 1 MB intro video on every page, up to 4 s splash, heavy JavaScript | CONFIRMED | — | M |
-| F-046 | Medium | hardening | P13-polish | Design tokens are bypassed widely and the brand colour is inconsistent | CONFIRMED | — | L |
-| F-048 | Medium | defect | P7-performance | Service worker never installs, so push notifications and offline support cannot work | CONFIRMED | — | S |
-| F-051 | Medium | hardening | P10-architecture | Money-path code lacks tests where CONTRIBUTING.md requires them | CONFIRMED | — | M |
-| F-054 | Medium | documentation | P8-legal | Compliance docs claim 'Compliant' and may cite the wrong Ethiopian law number | CONFIRMED | — | S |
-| F-057 | Medium | vulnerability | P5-security | Map labels insert product, business and user names as HTML (stored XSS) | CONFIRMED | 6.3 | S |
-| F-059 | Medium | defect | P3-ux | Production opens the page guide by itself for new visitors, contrary to the recorded decision | CONFIRMED | — | S |
-| F-060 | Medium | defect | P4-a11y | Signed-in seller pages have unnamed controls, an unlabelled field, low contrast and small targets | CONFIRMED | — | S |
-| F-061 | Medium | defect | P4-a11y | Floating help and AI buttons animate without end and cover content on phones and tablets | CONFIRMED | — | S |
-| F-062 | Medium | defect | P9-i18n-seo | With Amharic selected, most core screens stay in English | CONFIRMED | — | L |
-| F-063 | Medium | documentation | P6-privacy | Privacy and Cookie policies omit some processors, browser storage and the Ethiopian law | CONFIRMED | — | S |
-| F-064 | Medium | defect | P8-legal | Public landing footer has no links to Terms, Privacy, Cookies, Accessibility or contact | CONFIRMED | — | S |
-| F-004 | Low | defect | P2-functional | Name change calls a missing route and silently ignores the failure | CONFIRMED | — | S |
-| F-005 | Low | defect | P2-functional | Telegram notification toggle calls a missing route | CONFIRMED | — | S |
-| F-006 | Low | defect | P2-functional | Admin DevOps console calls 11 routes the backend does not have | CONFIRMED | — | M |
-| F-007 | Low | defect | P10-architecture | Authentication errors do not follow the documented error shape | CONFIRMED | — | S |
-| F-008 | Low | documentation | P12-docs | Engineering docs describe controls that no longer match the code | CONFIRMED | — | S |
-| F-012 | Low | hardening | P2-functional | Guests are not redirected from product builder pages at the edge | CONFIRMED | — | S |
-| F-018 | Low | hardening | P5-security | Revoked access tokens stay valid while Redis is unavailable | CONFIRMED | — | S |
-| F-019 | Low | vulnerability | P5-security | Public Chapa verify route changes order state from a guessable reference | CONFIRMED | 6.3 | S |
-| F-020 | Low | vulnerability | P5-security | Sandbox payment pages place an unchecked return_url into page script (non-production) | CONFIRMED | 2.1 | S |
-| F-021 | Low | hardening | P5-security | Dependency-audit ignore list is stale and one justification is inaccurate | CONFIRMED | — | S |
-| F-022 | Low | hardening | P5-security | Workflows lack least-privilege token permissions and SHA-pinned actions | CONFIRMED | — | S |
-| F-023 | Low | hardening | P5-security | Some public endpoints return internal data or lack specific rate limits | CONFIRMED | — | S |
-| F-024 | Low | hardening | P5-security | No secret scanning in CI; stop-gap history scan found no live secrets | CONFIRMED | — | S |
-| F-033 | Low | defect | P2-functional | A product with no business is accepted but invisible to everyone else | CONFIRMED | — | S |
-| F-035 | Low | defect | P4-a11y | Email verification code field has no accessible name | CONFIRMED | — | S |
-| F-036 | Low | defect | P9-i18n-seo | Unknown URLs send guests to sign-in instead of a 404 page | CONFIRMED | — | S |
-| F-044 | Low | defect | P4-a11y | Small reflow, target-size and forced-colours gaps | CONFIRMED | — | S |
-| F-047 | Low | documentation | P8-legal | Landing page and menu still promote wallet and payments the platform no longer offers | CONFIRMED | — | S |
-| F-052 | Low | hardening | P10-architecture | Unused and undeclared packages; TypeScript strict mode off | CONFIRMED | — | S |
-| F-053 | Low | defect | P10-architecture | A frontend unit test file fails intermittently in the full parallel run | CONFIRMED | — | S |
-| F-055 | Low | documentation | P12-docs | No accessibility statement, licence file or OpenAPI spec; most docs undated | CONFIRMED | — | M |
-| F-065 | Low | defect | P2-functional | Out-of-range numbers and bad bookmark requests return 500 instead of a validation error | CONFIRMED | — | S |
-| F-066 | Low | defect | P2-functional | Product page sends a failing view-count update; views include the owner's own visits | CONFIRMED | — | S |
-| F-067 | Low | defect | P10-architecture | Showroom sections sent as a JSON array are saved in a format the site cannot read | CONFIRMED | — | S |
-| F-068 | Low | hardening | P11-integrations | Maps load styles from unpkg and pin images from a third-party GitHub repository at run time | CONFIRMED | — | S |
-| F-069 | Low | hardening | P6-privacy | AI chat history and drafts stay in the browser after signing out | CONFIRMED | — | S |
-| F-070 | Low | defect | P13-polish | Responsive and consistency gaps on core screens | CONFIRMED | — | M |
-| F-071 | Low | hardening | P5-security | Production content policy still allows images from localhost | CONFIRMED | — | S |
-| F-072 | Low | documentation | P12-docs | No record of a tested backup restore; recovery targets undefined; key docs undated | CONFIRMED | — | S |
-| F-029 | Info | hardening | P5-security | Production passive checks: frontend verified; API, TLS and email DNS not verifiable | UNVERIFIED | — | S |
+| ID | Severity | Kind | Area | Title | Evidence status | Resolution | Fixed in / note | CVSS v4.0 | Effort |
+|---|---|---|---|---|---|---|---|---|---|
+| F-001 | High | defect | P2-functional | Product photos cannot be uploaded: frontend calls a missing /api/upload/multiple route | CONFIRMED | fixed | FIXES.md (F-001) | — | S |
+| F-013 | High | vulnerability | P5-security | Identity documents and selfies are stored at public, non-expiring URLs | CONFIRMED | open | New identity documents are private in code (FIXES.md). Not closed: whether the private bucket is set in Render and the older files were moved is not recorded. Owner step. | 8.2 | M |
+| F-030 | High | defect | P7-performance | Production API did not respond for at least seven minutes | CONFIRMED | open | The API still runs on the free hosting plan. An uptime monitor is documented in docs/operations/MONITORING.md. Owner decision (paid plan). | — | M |
+| F-040 | High | defect | P7-performance | Bookmarks page requests /api/saves in an endless loop for users with no bookmarks | CONFIRMED | fixed | FIXES.md (F-040) | — | S |
+| F-058 | High | vulnerability | P5-security | No length limits on user text: one member can make the public marketplace 20 times slower | CONFIRMED | fixed | FIXES.md (F-058) | 5.3 | M |
+| F-002 | Medium | defect | P2-functional | AI product description button calls a missing route and shows a developer message to users | CONFIRMED | fixed | FIXES.md (F-002) | — | S |
+| F-003 | Medium | defect | P2-functional | Delivery timeline uses wrong API paths, so tracking never loads or saves | CONFIRMED | fixed | FIXES.md (F-003) | — | S |
+| F-009 | Medium | hardening | P10-architecture | No migration ledger: CONTRIBUTING describes schema_migrations, which does not exist | CONFIRMED | fixed | FIXES.md (F-009) | — | M |
+| F-014 | Medium | defect | P6-privacy | Deleting an account or content never deletes the stored files | CONFIRMED | fixed | FIXES.md (F-014) | — | M |
+| F-015 | Medium | vulnerability | P6-privacy | Guest order access tokens are written to logs and error tracking | CONFIRMED | fixed | FIXES.md (F-015) | 5.9 | S |
+| F-016 | Medium | hardening | P5-security | Frontend content policy allows inline scripts in production | CONFIRMED | fixed | FIXES.md (F-016) | — | M |
+| F-017 | Medium | hardening | P5-security | Password policy has no common-password check and MFA is unavailable | CONFIRMED | fixed | FIXES.md (F-017) | — | M |
+| F-031 | Medium | defect | P3-ux | Guided tour opens over every page for new visitors; its default contradicts the flag docs | CONFIRMED | fixed | FIXES.md (F-031) | — | S |
+| F-032 | Medium | hardening | P10-architecture | Most journey tests never run in CI and 20 of 51 fail on a clean local stack | CONFIRMED | fixed | FIXES.md (F-032); job e2e in .github/workflows/ci.yml. The E2E job is not in the required checks of main (checked 2026-12-21). Owner step. | — | M |
+| F-034 | Medium | hardening | P10-architecture | Malformed input returns 500 errors instead of 400/404 | CONFIRMED | fixed | FIXES.md (F-034) | — | S |
+| F-041 | Medium | defect | P4-a11y | Brand amber and gold text fail colour contrast across most pages | CONFIRMED | fixed | FIXES.md (F-041) | — | M |
+| F-042 | Medium | defect | P4-a11y | Skip link goes nowhere and several pages lack a main landmark or heading | CONFIRMED | fixed | FIXES.md (F-042) | — | S |
+| F-043 | Medium | defect | P4-a11y | Unnamed buttons, links and fields, and nested interactive controls | CONFIRMED | fixed | FIXES.md (F-043) | — | M |
+| F-045 | Medium | defect | P7-performance | Mobile load is slow: 1 MB intro video on every page, up to 4 s splash, heavy JavaScript | CONFIRMED | fixed | FIXES.md (F-045) | — | M |
+| F-046 | Medium | hardening | P13-polish | Design tokens are bypassed widely and the brand colour is inconsistent | CONFIRMED | fixed | FIXES.md (F-046) | — | L |
+| F-048 | Medium | defect | P7-performance | Service worker never installs, so push notifications and offline support cannot work | CONFIRMED | fixed | FIXES.md (F-048) | — | S |
+| F-051 | Medium | hardening | P10-architecture | Money-path code lacks tests where CONTRIBUTING.md requires them | CONFIRMED | fixed | FIXES.md (F-051) | — | M |
+| F-054 | Medium | documentation | P8-legal | Compliance docs claim 'Compliant' and may cite the wrong Ethiopian law number | CONFIRMED | open | The documents no longer claim compliance. The proclamation number still needs a lawyer (NB-030). | — | S |
+| F-057 | Medium | vulnerability | P5-security | Map labels insert product, business and user names as HTML (stored XSS) | CONFIRMED | fixed | FIXES.md (F-057) | 6.3 | S |
+| F-059 | Medium | defect | P3-ux | Production opens the page guide by itself for new visitors, contrary to the recorded decision | CONFIRMED | open | Off by default in code, but production still answers enabled_for_user: true on GET /api/flags/page-guided-tours (checked 2026-12-21). Owner: turn it off in Admin, or record a new decision. | — | S |
+| F-060 | Medium | defect | P4-a11y | Signed-in seller pages have unnamed controls, an unlabelled field, low contrast and small targets | CONFIRMED | fixed | 3652031e; frontend-next/e2e/signed-in-a11y.spec.ts | — | S |
+| F-061 | Medium | defect | P4-a11y | Floating help and AI buttons animate without end and cover content on phones and tablets | CONFIRMED | fixed | 6aa68fc4 (coins flip once); launchers hidden over the landing hero (frontend-next/components/AiAssistant.tsx). Phones: the launcher can be moved and stays above the bottom bar. | — | S |
+| F-062 | Medium | defect | P9-i18n-seo | With Amharic selected, most core screens stay in English | CONFIRMED | open | About 1,060 of 4,911 English texts have an Amharic text in locales/am.json (2026-12-21). Drafts wait for the owner (TD-035). | — | L |
+| F-063 | Medium | documentation | P6-privacy | Privacy and Cookie policies omit some processors, browser storage and the Ethiopian law | CONFIRMED | fixed | a3601af8; docs/legal/PRIVACY_POLICY.md (recipients, data on the device). The law citation is F-054. | — | S |
+| F-064 | Medium | defect | P8-legal | Public landing footer has no links to Terms, Privacy, Cookies, Accessibility or contact | CONFIRMED | fixed | bf306b56; frontend-next/test/landing/landingContent.test.tsx | — | S |
+| F-004 | Low | defect | P2-functional | Name change calls a missing route and silently ignores the failure | CONFIRMED | fixed | FIXES.md (F-004) | — | S |
+| F-005 | Low | defect | P2-functional | Telegram notification toggle calls a missing route | CONFIRMED | fixed | FIXES.md (F-005) | — | S |
+| F-006 | Low | defect | P2-functional | Admin DevOps console calls 11 routes the backend does not have | CONFIRMED | fixed | FIXES.md (F-006) | — | M |
+| F-007 | Low | defect | P10-architecture | Authentication errors do not follow the documented error shape | CONFIRMED | fixed | FIXES.md (F-007) | — | S |
+| F-008 | Low | documentation | P12-docs | Engineering docs describe controls that no longer match the code | CONFIRMED | fixed | FIXES.md (F-008) | — | S |
+| F-012 | Low | hardening | P2-functional | Guests are not redirected from product builder pages at the edge | CONFIRMED | fixed | FIXES.md (F-012) | — | S |
+| F-018 | Low | hardening | P5-security | Revoked access tokens stay valid while Redis is unavailable | CONFIRMED | fixed | FIXES.md (F-018) | — | S |
+| F-019 | Low | vulnerability | P5-security | Public Chapa verify route changes order state from a guessable reference | CONFIRMED | fixed | FIXES.md (F-019) | 6.3 | S |
+| F-020 | Low | vulnerability | P5-security | Sandbox payment pages place an unchecked return_url into page script (non-production) | CONFIRMED | fixed | FIXES.md (F-020) | 2.1 | S |
+| F-021 | Low | hardening | P5-security | Dependency-audit ignore list is stale and one justification is inaccurate | CONFIRMED | fixed | FIXES.md (F-021) | — | S |
+| F-022 | Low | hardening | P5-security | Workflows lack least-privilege token permissions and SHA-pinned actions | CONFIRMED | fixed | FIXES.md (F-022) | — | S |
+| F-023 | Low | hardening | P5-security | Some public endpoints return internal data or lack specific rate limits | CONFIRMED | fixed | FIXES.md (F-023) | — | S |
+| F-024 | Low | hardening | P5-security | No secret scanning in CI; stop-gap history scan found no live secrets | CONFIRMED | fixed | FIXES.md (F-024); gitleaks in .github/workflows/ci.yml. GitHub secret scanning is still off (checked 2026-12-21). Owner step, free on a public repository. | — | S |
+| F-033 | Low | defect | P2-functional | A product with no business is accepted but invisible to everyone else | CONFIRMED | fixed | FIXES.md (F-033) | — | S |
+| F-035 | Low | defect | P4-a11y | Email verification code field has no accessible name | CONFIRMED | fixed | FIXES.md (F-035) | — | S |
+| F-036 | Low | defect | P9-i18n-seo | Unknown URLs send guests to sign-in instead of a 404 page | CONFIRMED | fixed | FIXES.md (F-036) | — | S |
+| F-044 | Low | defect | P4-a11y | Small reflow, target-size and forced-colours gaps | CONFIRMED | fixed | FIXES.md (F-044) | — | S |
+| F-047 | Low | documentation | P8-legal | Landing page and menu still promote wallet and payments the platform no longer offers | CONFIRMED | fixed | FIXES.md (F-047) | — | S |
+| F-052 | Low | hardening | P10-architecture | Unused and undeclared packages; TypeScript strict mode off | CONFIRMED | fixed | FIXES.md (F-052) | — | S |
+| F-053 | Low | defect | P10-architecture | A frontend unit test file fails intermittently in the full parallel run | CONFIRMED | open | Cause not found; tracked as TD-025. | — | S |
+| F-055 | Low | documentation | P12-docs | No accessibility statement, licence file or OpenAPI spec; most docs undated | CONFIRMED | fixed | docs/legal/REFUND_POLICY.md and the Refund Policy tab (frontend-next/views/ServiceAgreement.tsx); the rest in FIXES.md. Legal texts still wait for a lawyer. | — | M |
+| F-065 | Low | defect | P2-functional | Out-of-range numbers and bad bookmark requests return 500 instead of a validation error | CONFIRMED | fixed | 28686330; backend/lib/productLimits.ts, backend/routes/saves.ts | — | S |
+| F-066 | Low | defect | P2-functional | Product page sends a failing view-count update; views include the owner's own visits | CONFIRMED | open | The refused update is gone (61649f26). Still open: a seller opening their own product page counts as a view (backend/routes/products.ts, GET /:id). | — | S |
+| F-067 | Low | defect | P10-architecture | Showroom sections sent as a JSON array are saved in a format the site cannot read | CONFIRMED | open | No normalising of a sections array was found in backend/routes/showrooms.ts (2026-12-21). The Studio sends text, so members are not affected. | — | S |
+| F-068 | Low | hardening | P11-integrations | Maps load styles from unpkg and pin images from a third-party GitHub repository at run time | CONFIRMED | fixed | d13f8ca9; frontend-next/test/vendorLeaflet.test.ts | — | S |
+| F-069 | Low | hardening | P6-privacy | AI chat history and drafts stay in the browser after signing out | CONFIRMED | fixed | frontend-next/test/messageSendQueue.test.ts, test/qaAuditHelpers.test.ts (2026-12-22, batch 31). Sign-out clears AI chat history (19a435b2), unsent message drafts and the offline message queue. The queue also records its owner, so messages left by an expired session are never sent by the next person. Builder drafts are kept on purpose (lib/clearUserLocalData.ts). | — | S |
+| F-070 | Low | defect | P13-polish | Responsive and consistency gaps on core screens | CONFIRMED | open | Not re-checked item by item since 2026-11-11. | — | M |
+| F-071 | Low | hardening | P5-security | Production content policy still allows images from localhost | CONFIRMED | fixed | d13f8ca9; frontend-next/test/csp.test.ts | — | S |
+| F-072 | Low | documentation | P12-docs | No record of a tested backup restore; recovery targets undefined; key docs undated | CONFIRMED | open | RTO and RPO targets are in docs/infrastructure/DISASTER_RECOVERY.md. No restore has been proven: the scheduled drill of 2026-12-21 was skipped because its backup secrets are missing. | — | S |
+| F-029 | Info | hardening | P5-security | Production passive checks: frontend verified; API, TLS and email DNS not verifiable | UNVERIFIED | open | TLS settings and email DNS were never checked; there is no own domain yet. | — | S |
 
 ## Positive findings (keep these from regressing)
 

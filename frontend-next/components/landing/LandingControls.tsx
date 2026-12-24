@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useTheme } from 'next-themes';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/landing';
 import { Languages, Moon, Sun } from 'lucide-react';
 import { toggleLanguage } from '@/lib/i18n';
 

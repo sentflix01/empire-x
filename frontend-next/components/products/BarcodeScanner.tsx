@@ -8,6 +8,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Camera, CameraOff, Flashlight, ImageUp, Keyboard, Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/orders';
+import '@/lib/english/scanner';
 
 type Detector = { detect: (source: CanvasImageSource | Blob | ImageBitmap) => Promise<Array<{ rawValue: string }>> };
 const FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'qr_code', 'code_128', 'itf'];
@@ -187,7 +189,9 @@ export default function BarcodeScanner({ onCode, continuous = false, autoStart =
       </div>
       {typing && (
         <form onSubmit={(e) => { e.preventDefault(); emit(typed, false); setTyped(''); if (!continuous) setTyping(false); }} className="flex gap-2">
-          <input value={typed} onChange={(e) => setTyped(e.target.value.replace(/[^\d\s-]/g, ''))} inputMode="numeric" autoFocus
+          <input value={typed} onChange={(e) => setTyped(e.target.value.replace(/[^\d\s-]/g, ''))} inputMode="numeric"
+            // eslint-disable-next-line jsx-a11y/no-autofocus -- focus moves into the field the user just opened (audit NB-070)
+            autoFocus
             placeholder={t('scanner.numberPlaceholder')} aria-label={t('scanner.number')}
             className="min-h-11 flex-1 rounded-full border border-border bg-background px-4 font-mono text-sm" />
           <button type="submit" disabled={!typed.trim()} className="min-h-11 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-50">{t('scanner.find')}</button>

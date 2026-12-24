@@ -8,6 +8,11 @@
 
 Hashtag engine: extracts/syncs post hashtags into hashtags/post_hashtags, hashtag page feeds, trending tag computation.
 
+Audit batch 12 (NB-512, 2026-12-20):
+- `extractHashtags` keeps at most `MAX_HASHTAGS_PER_POST` (10) different tags of up to `HASHTAG_MAX_LENGTH` (64) characters.
+- `linkHashtags` writes all tags of a post in one statement (upsert into `hashtags`, then `post_hashtags`), instead of two queries per tag.
+- `/trending` counts posts of the last `TRENDING_DAYS` (7) days that are not removed (seed/demo authors excluded when real-only), and ranks by distinct authors, then posts. Proposed rule: `project-brain/DECISIONS.md`, 2026-12-20.
+
 ## 3. What does it do?
 
 

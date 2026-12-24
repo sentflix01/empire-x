@@ -37,6 +37,8 @@ jest.mock('../../lib/authSecurityStore', () => {
     clearValue: jest.fn(async (key) => { rows.delete(key); }),
     revokeTokenId: jest.fn(async (jti, exp) => { rows.set('revoked:' + jti, { count: 1, expires: exp * 1000 }); }),
     revokeAllSessions: jest.fn(async (userId) => { rows.set('revoke_before:' + userId, { count: Math.floor(Date.now() / 1000), expires: Date.now() + 7 * 864e5 }); }),
+    useTokenIdOnce: jest.fn(async (jti, exp) => { const r = live('revoked:' + jti); if (r) return r.count > 1 ? r.count : 0; rows.set('revoked:' + jti, { count: Math.floor(Date.now() / 1000), expires: exp * 1000 }); return null; }),
+    revokeSessionFamily: jest.fn(async (fam, ttl) => { rows.set('revoked_family:' + fam, { count: 1, expires: Date.now() + ttl * 1000 }); }),
     isTokenRevoked: jest.fn(async (jti, userId, iat) => { if (jti && live('revoked:' + jti)) return true; const b = userId ? live('revoke_before:' + userId) : null; return !!(b && iat !== undefined && iat < b.count); }),
   };
 });
@@ -56,6 +58,7 @@ jest.mock('../../lib/redis', () => {
 jest.mock('../../utils/mailer', () => ({
   sendOtpEmail: jest.fn().mockResolvedValue(undefined),
   sendPasswordResetEmail: jest.fn().mockResolvedValue(undefined),
+  sendCustomEmail: jest.fn().mockResolvedValue(undefined),
 }));
 jest.mock('google-auth-library', () => ({
   OAuth2Client: jest.fn().mockImplementation(() => ({
@@ -67,7 +70,7 @@ const authRouter = require('../../routes/auth');
 const { TERMS_VERSION } = require('../../lib/legalVersions');
 // Signup needs an adult date of birth and the current Terms version (decision 2026-12-09).
 const ADULT = { date_of_birth: '1990-05-01', accepted_terms_version: TERMS_VERSION };
-const { sendOtpEmail } = require('../../utils/mailer');
+const { sendOtpEmail, sendCustomEmail } = require('../../utils/mailer');
 const { getRedis } = require('../../lib/redis');
 
 // Build a minimal Express app with only the auth router
@@ -128,12 +131,15 @@ describe('POST /api/auth/register', () => {
     expect(res.body).toHaveProperty('code', 'VALIDATION_ERROR');
   });
 
-  it('returns 409 when a verified email already exists', async () => {
+  it('answers a verified email exactly like a new sign-up and emails the owner instead (NB-078)', async () => {
     mockPool.query.mockResolvedValueOnce({ rows: [{ id: 'existing-id', is_verified: true }] }); // SELECT check
     const app = buildApp();
     const res = await request(app).post('/api/auth/register').send({ email: 'exists@b.com', password: 'violet-harbour-tram-91' , ...ADULT });
-    expect(res.status).toBe(409);
-    expect(res.body).toHaveProperty('error');
+    expect(res.status).toBe(201);
+    expect(res.body).toEqual({ message: expect.stringMatching(/check your email/i) });
+    expect(sendCustomEmail).toHaveBeenCalledWith('exists@b.com', expect.stringMatching(/tried to create/i), expect.any(String));
+    expect(sendOtpEmail).not.toHaveBeenCalled();
+    expect(mockPool.query.mock.calls.some(([sql]) => /^\s*(UPDATE|INSERT INTO) users/.test(sql))).toBe(false);
   });
 
   it('resends an OTP and resumes signup when the existing account is unverified', async () => {
@@ -142,8 +148,8 @@ describe('POST /api/auth/register', () => {
       .mockResolvedValueOnce({ rows: [] }); // UPDATE OTP
     const app = buildApp();
     const res = await request(app).post('/api/auth/register').send({ email: ' Pending@b.com ', password: 'violet-harbour-tram-91' , ...ADULT });
-    expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({ pendingVerification: true });
+    expect(res.status).toBe(201);
+    expect(res.body.pendingVerification).toBeUndefined();
     expect(mockPool.query).toHaveBeenCalledWith(
       'SELECT id, is_verified, is_banned FROM users WHERE email = $1',
       ['pending@b.com']
@@ -419,12 +425,15 @@ describe('POST /api/auth/verify-otp', () => {
     expect(res.body).toHaveProperty('code', 'VALIDATION_ERROR');
   });
 
-  it('returns 404 when user not found', async () => {
+  // NB-375: an unknown address gets the same answer as a wrong code, so the
+  // answer does not show whether an account exists.
+  it('answers an unknown address like a wrong code', async () => {
     mockPool.query.mockResolvedValueOnce({ rows: [] });
     const app = buildApp();
     const res = await request(app).post('/api/auth/verify-otp').send({ email: 'x@x.com', otpCode: '123456' });
-    expect(res.status).toBe(404);
-    expect(res.body).toHaveProperty('code', 'NOT_FOUND');
+    expect(res.status).toBe(422);
+    expect(res.body).toHaveProperty('code', 'VALIDATION_ERROR');
+    expect(res.body.error).toMatch(/not valid or has expired/);
   });
 });
 

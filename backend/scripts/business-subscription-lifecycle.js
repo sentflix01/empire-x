@@ -277,8 +277,11 @@ async function sendNotice(row, day) {
 }
 
 async function permanentlyRemoveBusiness(row) {
-  // Keep the owner's account and order snapshots. Remove the actual storefront,
-  // products, and business-specific data after the final notice succeeds.
+  // Keep the owner's account and order snapshots. The storefront and business
+  // data go after the final notice succeeds, the same way as every other
+  // business deletion (lib/businessDeletion.ts): receipts keep the name, and
+  // products are archived, which keeps reported ones as evidence (NB-309).
+  const { deleteBusinessRecord } = require('../lib/businessDeletion');
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -290,8 +293,7 @@ async function permanentlyRemoveBusiness(row) {
          reason = EXCLUDED.reason`,
       [row.owner_id],
     );
-    await client.query('DELETE FROM products WHERE business_id=$1', [row.business_id]);
-    await client.query('DELETE FROM businesses WHERE id=$1', [row.business_id]);
+    await deleteBusinessRecord(client, row.business_id, row.owner_id);
     const remaining = await client.query('SELECT 1 FROM businesses WHERE owner_id=$1 LIMIT 1', [row.owner_id]);
     if (!remaining.rowCount) {
       await client.query(
@@ -306,6 +308,10 @@ async function permanentlyRemoveBusiness(row) {
       );
     }
     await client.query('COMMIT');
+    void require('../lib/auditLogger').auditLog({
+      action: 'business.expired_delete', entity_type: 'business', entity_id: row.business_id,
+      metadata: { owner_id: row.owner_id, period_end: row.current_period_end },
+    });
   } catch (err) {
     await client.query('ROLLBACK').catch(() => undefined);
     throw err;
@@ -398,6 +404,12 @@ async function runBusinessSubscriptionLifecycle(now = new Date(), options = {}) 
       }
       if (pending.paid) continue; // The period was extended; nothing is overdue now.
       if (pending.pending) { postponed++; continue; }
+      // Nor while its website or a review is reported, held or under appeal: deleting would
+      // destroy that evidence. The site stays hidden; the next run tries again (NB-309).
+      if (await require('../lib/moderationRetention').businessHasEvidence(pool, row.business_id)) {
+        logger.warn({ businessId: row.business_id }, 'Removal of an unpaid business waits for a moderation decision');
+        postponed++; continue;
+      }
     }
     // A website that fits Free stays online there instead of being hidden and removed.
     try {
@@ -450,7 +462,9 @@ async function runBusinessSubscriptionLifecycle(now = new Date(), options = {}) 
 function startBusinessSubscriptionLifecycle() {
   const enabled = process.env.NODE_ENV === 'production' || process.env.BUSINESS_SUBSCRIPTION_SCHEDULE_ENABLED === 'true';
   if (!enabled) return;
-  const tick = () => runBusinessSubscriptionLifecycle().catch(err => logger.error({ err: err.message }, 'Business subscription lifecycle tick failed'));
+  // One instance at a time, shared with POST /internal/jobs (audit NB-081).
+  const { runExclusive } = require('../lib/jobLease');
+  const tick = () => runExclusive('subscription-lifecycle', 30 * 60, runBusinessSubscriptionLifecycle);
   setInterval(tick, LIFECYCLE_CHECK_INTERVAL).unref();
   setTimeout(tick, 15_000).unref();
 }

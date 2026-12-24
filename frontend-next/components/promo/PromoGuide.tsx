@@ -24,6 +24,8 @@ import Link from 'next/link';
 import * as Dialog from '@radix-ui/react-dialog';
 import { ArrowRight, Play, RotateCcw, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/landing';
+import '@/lib/english/promo';
 import { PROMO, pickRendition, type PromoClip, type PromoRendition } from '@/lib/promoAssets';
 import { cn } from '@/lib/utils';
 
@@ -164,7 +166,7 @@ export default function PromoGuide({ variant = 'pill', video = 'guide', meta, cl
               className,
             )}
           >
-            <span className={cn('inline-flex items-center justify-center rounded-full', variant === 'pill' ? 'h-8 w-8 bg-white text-primary' : 'h-5 w-5 text-white')}>
+            <span className={cn('inline-flex items-center justify-center rounded-full', variant === 'pill' ? 'h-8 w-8 bg-white text-brand-blue' : 'h-5 w-5 text-white')}>
               <Play className="h-4 w-4 translate-x-px fill-current" aria-hidden="true" />
             </span>
             {variant === 'pill' && label}
@@ -230,7 +232,7 @@ export default function PromoGuide({ variant = 'pill', video = 'guide', meta, cl
             </Link>
           )}
           <Dialog.Close
-            className="absolute -right-14 top-0 inline-flex h-11 w-11 items-center justify-center rounded-full bg-white text-foreground shadow-lg transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="absolute -right-14 top-0 inline-flex h-11 w-11 items-center justify-center rounded-full bg-white text-hero-ink shadow-lg transition hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             aria-label={t('promo.close', 'Close')}
           >
             <X className="h-5 w-5" aria-hidden="true" />

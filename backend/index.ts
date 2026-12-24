@@ -35,7 +35,7 @@ import http from 'http';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
-import { buildRateLimitStore } from './lib/rateLimitStore';
+import { buildRateLimitStore, sharesCounts } from './lib/rateLimitStore';
 import cookieParser from 'cookie-parser';
 import compression from 'compression';
 import path from 'path';
@@ -48,16 +48,21 @@ import { attachSentryToApp, getSentryErrorHandler } from './lib/sentry';
 import { errorMiddleware, installProcessHandlers } from './lib/errorCollector';
 import { getRedis, cached } from './lib/redis';
 import { allowedOrigins, originMatcher, refuseCrossSiteCookieWrites, requireTrustedOrigin } from './lib/corsOrigins';
+import { vitalsSummary } from './lib/webVitals';
 import { isConfigured as aiIsConfigured, provider as aiProvider } from './lib/ai';
 import requestId from './middleware/requestId';
 import httpLogger from './middleware/httpLogger';
 import apiVersion from './middleware/apiVersion';
+import deprecation from './middleware/deprecation';
+import { requestStats } from './lib/requestStats';
 import responseTime from './middleware/responseTime';
 import { realModeMiddleware } from './middleware/realMode';
 import { DEMO_SESSION_COOKIE, demoEnvironmentMiddleware } from './middleware/demoEnvironment';
 import { requireAuth, requireAdmin, optionalAuth } from './middleware/auth';
 import { activeStorageProvider, getSupabaseStorageAuthHeaders, isSupabaseConfigured, verifyDemoStorageIsolation } from './middleware/upload';
 import { livez, buildReadyz, buildHealth, deployedCommit, type HealthDeps } from './lib/health';
+import { securitySettings, securityWarnings } from './lib/securitySettings';
+import { checkDatabaseSettings, statementTimeoutStatus } from './lib/databaseSettings';
 import { appVersion } from './lib/appVersion';
 import { adminMfaRequired } from './lib/adminMfa';
 import pool, { closeAllPools, runWithDatabaseEnvironment, verifySharedDatabaseIsolation } from './db/pool';
@@ -111,6 +116,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 app.use(requestId);
 app.use(httpLogger);
 app.use(apiVersion);
+app.use(deprecation);
 
 // ── Liveness / readiness (audit NB-049, lib/health.ts) ────────────────────────
 // Registered before CORS, body parsing and the Demo/Real middleware so the
@@ -124,6 +130,11 @@ const healthDeps: HealthDeps = {
     ai:      aiIsConfigured() ? aiProvider : 'not configured',
     email:   emailServiceStatus(),
     storage: activeStorageProvider(),
+    // Admin-only: settings that matter once there is more than one instance or real traffic (NB-039, NB-085).
+    client_ip_forwarding: (process.env.API_PROXY_SECRET ?? '').length >= 32 ? 'configured' : 'not configured',
+    rate_limit_counts: sharesCounts('sensitive') && !getRedis().isNoOp ? 'shared (Redis)' : 'per instance',
+    ...securitySettings(),
+    statement_timeout: statementTimeoutStatus(),
   }),
   isAdmin: (req) => req.user?.role === 'admin' && (!adminMfaRequired() || Boolean(req.user.mfa_enabled)),
 };
@@ -183,6 +194,14 @@ function checkEnv(): void {
   if ((process.env.API_PROXY_SECRET ?? '').length < 32) {
     warnings.push('API_PROXY_SECRET missing or under 32 characters — all visitors behind the web app share one rate-limit bucket. Set the same value in Render and Vercel (docs/operations/ENVIRONMENT_VARIABLES.md).');
   }
+  // Resend's sandbox sender delivers only to the Resend account owner, so a
+  // production server without EMAIL_FROM sends nobody their codes or order
+  // emails (audit NB-349).
+  if (process.env.RESEND_API_KEY && !process.env.EMAIL_FROM?.trim()) {
+    warnings.push('EMAIL_FROM not set — emails go from Resend\'s sandbox sender, which delivers only to the Resend account owner. Set a sender on a verified domain (docs/operations/ENVIRONMENT_VARIABLES.md).');
+  }
+  // Weak or shared keys and test payments (NB-313, NB-449).
+  warnings.push(...securityWarnings());
   // A missing password blocklist must fail the deploy, not a sign-up.
   assertPasswordPolicyReady();
   const r2  = ['R2_ACCOUNT_ID','R2_ACCESS_KEY_ID','R2_SECRET_ACCESS_KEY','R2_BUCKET_NAME','R2_PUBLIC_URL'];
@@ -265,6 +284,8 @@ app.use(cors({
     cb(null, isTrustedOrigin(origin));
   },
   credentials: true,
+  // Readable by the web app, which is on another origin (NB-087).
+  exposedHeaders: ['API-Version', 'Deprecation', 'Sunset', 'Link', 'X-Request-ID', 'Retry-After'],
 }));
 // The refresh cookie is SameSite=None in production: a foreign page must not rotate it.
 // Every auth route that acts on a cookie (the refresh cookie is SameSite=None in
@@ -281,7 +302,7 @@ for (const path of ['/api/auth/refresh', '/api/auth/logout', '/api/auth/logout-a
 // Redis every limiter counts in this process's memory, as before.
 const isDev = process.env.NODE_ENV !== 'production';
 
-const rlOpts = (max: number, prefix: string, kind: 'global' | 'sensitive' = 'sensitive') => ({ windowMs: 15 * 60 * 1000, max, skip: () => isDev, store: buildRateLimitStore(prefix, kind), message: { error: 'Too many requests, try again later' }, standardHeaders: true, legacyHeaders: false });
+const rlOpts = (max: number, prefix: string, kind: 'global' | 'sensitive' = 'sensitive') => ({ windowMs: 15 * 60 * 1000, max, skip: () => isDev, store: buildRateLimitStore(prefix, kind), message: { error: 'Too many requests, try again later', code: 'RATE_LIMITED' }, standardHeaders: true, legacyHeaders: false });
 
 app.use('/api/', rateLimit(rlOpts(500, 'rl:global:', 'global')));
 app.use('/api/auth/login',            rateLimit(rlOpts(20,  'rl:login:')));
@@ -299,6 +320,7 @@ app.use('/api/auth/mfa',              rateLimit(rlOpts(20,  'rl:mfa:')));   // p
 app.use('/api/appeals/start',        rateLimit(rlOpts(10,  'rl:appeal-start:')));   // per IP; per address in lib/appeals.ts
 app.use('/api/appeals/verify',       rateLimit(rlOpts(20,  'rl:appeal-verify:')));
 app.use('/api/coupons/validate',      rateLimit(rlOpts(30,  'rl:coupon-validate:')));  // slows code guessing (F-023)
+app.use('/api/vitals',                rateLimit(rlOpts(60,  'rl:vitals:', 'global'))); // Web Vitals beacons (NB-334)
 
 // ── Body parsing ──────────────────────────────────────────────────────────────
 app.use('/api/orders/webhook',        express.raw({ type: 'application/json' }));
@@ -360,6 +382,7 @@ app.use('/api/auth/mfa',     require('./routes/mfa'));
 app.use('/api/profiles',     require('./routes/profiles'));
 app.use('/api/posts',        require('./routes/posts'));
 app.use('/api/products',     require('./routes/products'));
+app.use('/api/orders',       require('./routes/salesSummary')); // before /orders/:id
 app.use('/api/orders',       require('./routes/orders'));
 app.use('/api/profile-partnerships', require('./routes/profilePartnerships'));
 app.use('/api/messages',     require('./routes/messages'));
@@ -397,6 +420,7 @@ app.use('/api/push',         require('./routes/push'));
 app.use('/api/trending',     require('./routes/trending'));
 app.use('/api/suggestions',  require('./routes/suggestions'));
 app.use('/api/friends',      require('./routes/friends'));
+app.use('/api/vitals',       requireTrustedOrigin(isTrustedOrigin), require('./routes/vitals')); // Core Web Vitals (NB-334)
 app.use('/api/verification', require('./routes/verification'));
 app.use('/api/private-files', require('./routes/privateFiles')); // signed local links for private files (dev only)
 app.use('/api/ai',           require('./routes/ai'));
@@ -436,6 +460,10 @@ app.get(['/metrics', '/api/metrics'], requireAuth, requireAdmin, (_req: Request,
       idleCount:    pool.idleCount,
       waitingCount: pool.waitingCount,
     },
+    // p75 per metric and route from this instance's recent beacons (NB-334)
+    web_vitals: vitalsSummary(),
+    // Request counts, 5xx share and p50/p95/p99 of the last hour on this instance (NB-191)
+    requests: requestStats(),
   });
 });
 
@@ -460,6 +488,7 @@ const { startDigestSchedule } = require('./scripts/showroom-digests') as { start
 const { startBusinessSubscriptionLifecycle } = require('./scripts/business-subscription-lifecycle') as { startBusinessSubscriptionLifecycle: () => void };
 import { startDirectOrderExpiry } from './lib/directOrderExpiry';
 import { startBusinessDeletions } from './lib/businessDeletion';
+import { startInProcessJobs } from './lib/inProcessJobs';
 
 initSocket(server, trustedOrigins);
 
@@ -467,6 +496,7 @@ void verifySharedDatabaseIsolation().then(verifyDemoStorageIsolation).then(() =>
   logger.info(`👑 Nodbusiness backend running on http://localhost:${PORT}`);
   logger.info(`   Health: http://localhost:${PORT}/health`);
   logger.info('   WebSocket: enabled for real-time chat');
+  void checkDatabaseSettings(pool); // NB-311
   startStoriesCleanup();
   startWorkers();
   startBackupSchedule();
@@ -474,6 +504,9 @@ void verifySharedDatabaseIsolation().then(verifyDemoStorageIsolation).then(() =>
   startBusinessSubscriptionLifecycle();
   startDirectOrderExpiry();
   startBusinessDeletions();
+  // alert-checks and auth-state-cleanup, which had no in-process timer (NB-069).
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  startInProcessJobs((require('./routes/internalJobs') as { JOBS: Parameters<typeof startInProcessJobs>[0] }).JOBS);
 
   // Data patches (migrate83–85) used to re-run here on every start; they now
   // run once through db/migrate-all.js and its migration_ledger ledger (F-009).

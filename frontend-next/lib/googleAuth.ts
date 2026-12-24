@@ -51,10 +51,10 @@ export interface GoogleAuthResult {
   name?: string | null;
 }
 
-async function sendToBackend(idToken: string): Promise<GoogleAuthResult> {
+async function sendToBackend(idToken: string, nonce: string): Promise<GoogleAuthResult> {
   const res = await client.post<GoogleAuthResult>(
     '/api/auth/google',
-    { id_token: idToken },
+    { id_token: idToken, nonce },
     { headers: { 'X-Account-Mode': 'real' } },
   );
   if (res.data.access_token) storeToken(res.data.access_token);
@@ -75,7 +75,13 @@ async function sendToBackend(idToken: string): Promise<GoogleAuthResult> {
  * A 5-minute timeout covers abandoned popups and Google-side errors (such as
  * invalid_client) that are rendered by Google without redirecting to callback.
  */
-function openGooglePopup(): Promise<string> {
+/**
+ * The nonce comes from the server (POST /api/auth/google/nonce, audit NB-330):
+ * the server accepts the ID token only when it carries a nonce it issued and
+ * that was not used before. The popup opens blank on the click itself (browsers
+ * block popups opened later) and goes to Google once the nonce arrives.
+ */
+function openGooglePopup(): Promise<{ idToken: string; nonce: string }> {
   return new Promise((resolve, reject) => {
     const clientId = getClientId();
     if (!clientId) {
@@ -83,27 +89,17 @@ function openGooglePopup(): Promise<string> {
       return;
     }
 
-    const nonce     = randomHex(16);
     const state     = randomHex(16);
     const channelId = `google_oauth_${state}`;
     const redirectUri = `${window.location.origin}${CALLBACK_PATH}`;
-
-    const params = new URLSearchParams({
-      client_id:     clientId,
-      redirect_uri:  redirectUri,
-      response_type: 'id_token',
-      scope:         'openid email profile',
-      nonce,
-      state,
-      prompt:        'select_account',
-    });
+    let nonce = '';
 
     const W = 500, H = 600;
     const left = Math.round(window.screenX + (window.outerWidth  - W) / 2);
     const top  = Math.round(window.screenY + (window.outerHeight - H) / 2);
 
     const popup = window.open(
-      `${GOOGLE_AUTH}?${params}`,
+      '',
       'google_oauth',
       `width=${W},height=${H},left=${left},top=${top},` +
       'toolbar=no,menubar=no,location=no,status=no,scrollbars=yes,resizable=yes',
@@ -113,6 +109,24 @@ function openGooglePopup(): Promise<string> {
       reject(new Error('Sign-in popup was blocked. Please allow popups for this site and try again.'));
       return;
     }
+
+    client.post<{ nonce: string }>('/api/auth/google/nonce', {}).then(({ data }) => {
+      if (settled) return;
+      nonce = data.nonce;
+      const params = new URLSearchParams({
+        client_id:     clientId,
+        redirect_uri:  redirectUri,
+        response_type: 'id_token',
+        scope:         'openid email profile',
+        nonce,
+        state,
+        prompt:        'select_account',
+      });
+      (popup as { location: unknown }).location = `${GOOGLE_AUTH}?${params}`;
+    }).catch(() => {
+      try { popup.close(); } catch { /* COOP may block this */ }
+      settle({ error: 'Google sign-in could not start. Check your connection and try again.' });
+    });
 
     let settled = false;
 
@@ -125,8 +139,8 @@ function openGooglePopup(): Promise<string> {
       if (settled) return;
       settled = true;
       cleanup();
-      if (data.id_token) {
-        resolve(data.id_token);
+      if (data.id_token && nonce) {
+        resolve({ idToken: data.id_token, nonce });
       } else {
         reject(new Error(data.error ? `Google Sign-In failed: ${describeGoogleOAuthError(data.error)}` : 'Google Sign-In did not return an ID token.'));
       }
@@ -140,7 +154,7 @@ function openGooglePopup(): Promise<string> {
 
     if (channel) {
       channel.onmessage = (event: MessageEvent) => {
-        if (event.data?.type === 'GOOGLE_OAUTH_CALLBACK') {
+        if (event.data?.type === 'GOOGLE_OAUTH_CALLBACK' && event.data.state === state) {
           settle(event.data);
         }
       };
@@ -152,6 +166,8 @@ function openGooglePopup(): Promise<string> {
       // Allow same origin or empty origin (jsdom / test environments)
       if (event.origin && event.origin !== ownOrigin) return;
       if (!event.data || event.data.type !== 'GOOGLE_OAUTH_CALLBACK') return;
+      // Only the answer to this sign-in (the state it sent to Google).
+      if (event.data.state !== state) return;
       settle(event.data);
     }
     window.addEventListener('message', onMessage);
@@ -180,6 +196,8 @@ export interface RenderGoogleButtonOptions {
   onError:   (error: Error) => void;
   width?:      number;
   buttonText?: 'signin_with' | 'signup_with' | 'continue_with' | 'signin';
+  /** The visible label in the page's language (t('auth.signInWithGoogle') etc.); English when absent. */
+  label?: string;
 }
 
 export function renderGoogleSignInButton(
@@ -188,24 +206,30 @@ export function renderGoogleSignInButton(
 ): boolean {
   if (!getClientId() || !element) return false;
 
-  const label = options.buttonText === 'signup_with' ? 'Sign up with Google' : 'Sign in with Google';
+  const fallback = options.buttonText === 'signup_with' ? 'Sign up with Google' : 'Sign in with Google';
+  const label = options.label?.trim() || fallback;
 
   element.replaceChildren();
 
   const btn = document.createElement('button');
   btn.type = 'button';
-  btn.setAttribute('aria-label', label);
+  // The visible text is the name, so no aria-label (WCAG 2.5.3).
+  // Google's branding look (white, #dadce0 border, coloured "G"), 44 px tall
+  // (WCAG 2.5.8 and the app's touch-target size) and the app's own
+  // focus ring from globals.css :focus-visible (audit NB-342: the inline
+  // outline:none and a 1.4:1 focus shadow hid keyboard focus).
+  btn.className = 'google-signin-button';
 
   Object.assign(btn.style, {
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    gap: '10px', width: '100%', height: '40px',
+    gap: '10px', width: '100%', minHeight: '44px',
     border: '1px solid #dadce0', borderRadius: '6px',
     background: '#ffffff', color: '#3c4043',
     fontFamily: "'Google Sans', Roboto, Arial, sans-serif",
     fontSize: '14px', fontWeight: '500', cursor: 'pointer',
     padding: '0 16px', boxSizing: 'border-box',
     transition: 'background 0.15s, box-shadow 0.15s',
-    outline: 'none', userSelect: 'none',
+    userSelect: 'none',
   } as Partial<CSSStyleDeclaration>);
 
   btn.innerHTML = `
@@ -215,13 +239,13 @@ export function renderGoogleSignInButton(
       <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
       <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
     </svg>
-    <span>${label}</span>
+    <span></span>
   `;
+  // textContent, not HTML: the label comes from translation files.
+  btn.querySelector('span')!.textContent = label;
 
   btn.addEventListener('mouseenter', () => { btn.style.background = '#f8f9fa'; btn.style.boxShadow = '0 1px 3px rgba(0,0,0,.15)'; });
   btn.addEventListener('mouseleave', () => { btn.style.background = '#ffffff'; btn.style.boxShadow = 'none'; });
-  btn.addEventListener('focus',      () => { btn.style.boxShadow = '0 0 0 3px rgba(66,133,244,.3)'; });
-  btn.addEventListener('blur',       () => { btn.style.boxShadow = 'none'; });
 
   let pending = false;
 
@@ -231,8 +255,8 @@ export function renderGoogleSignInButton(
     btn.style.opacity = '0.7';
     btn.style.pointerEvents = 'none';
     try {
-      const idToken = await openGooglePopup();
-      const result  = await sendToBackend(idToken);
+      const { idToken, nonce } = await openGooglePopup();
+      const result  = await sendToBackend(idToken, nonce);
       options.onSuccess(result);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Google Sign-In failed.';

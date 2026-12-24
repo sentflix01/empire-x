@@ -2,7 +2,7 @@
 import BusinessReviews from '@/components/business/BusinessReviews';
 import OwnerSiteActions from '@/components/showroom/OwnerSiteActions';
 import { RatingSummary } from '@/components/ui/Stars';
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useCallback, useRef, useId } from "react";
 import { useParams, usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { entities, type Product, type Showroom } from "@/lib/api/entities";
@@ -32,15 +32,18 @@ import ErrorBoundary from '@/components/ErrorBoundary';
 import SignInRequired, { isSignInRequired } from '@/components/auth/SignInRequired';
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
+import LoadingState from '@/components/ui/LoadingState';
+import '@/lib/english/site';
 import { tx } from "@/lib/tx";
 import { apiErrorMessage } from "@/lib/apiErrorMessage";
 import { fillForWhiteText } from '@/lib/contrast';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import ProSheet from '@/components/professional/ProSheet';
 import QuoteRequestForm from '@/components/professional/QuoteRequestForm';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 
 /* ── Lightweight inquiry / "Get Quote" modal ─────────────────────────────── */
-function GetQuoteModal({ serviceName, serviceDesc, businessName, ownerId, businessId, isAuthenticated, onClose }: {
+export function GetQuoteModal({ serviceName, serviceDesc, businessName, ownerId, businessId, isAuthenticated, onClose }: {
   serviceName: string;
   serviceDesc?: string;
   businessName: string;
@@ -55,6 +58,22 @@ function GetQuoteModal({ serviceName, serviceDesc, businessName, ownerId, busine
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState(() => tx('site.quote.defaultMessage', "Hi, I'm interested in {{service}}. Please share availability and next steps.", { service: serviceName }));
   const [sending, setSending] = useState(false);
+  // A modal dialog (WAI-ARIA APG; audit NB-298): focus moves in, stays inside
+  // and returns to the "Get a quote" button; Escape closes.
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(panelRef);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') closeRef.current(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+  const ids = useId();
+  const fieldId = (name: string) => `${ids}-${name}`;
+  // Signing in brings the visitor back to this site, not to the feed.
+  const pathname = usePathname();
+  const loginHref = `/login?return=${encodeURIComponent(pathname || '/')}`;
 
   const handleSend = async () => {
     if (!isAuthenticated) return;
@@ -82,19 +101,24 @@ function GetQuoteModal({ serviceName, serviceDesc, businessName, ownerId, busine
   };
 
   return (
-    <div className="fixed inset-0 z-modal flex items-end sm:items-center justify-center bg-black/60" onClick={onClose}>
+    <div className="fixed inset-0 z-modal flex items-end sm:items-center justify-center bg-black/60" role="presentation" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div
-        className="rounded-t-3xl sm:rounded-3xl w-full max-w-md shadow-2xl overflow-hidden"
+        ref={panelRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={fieldId('title')}
+        aria-describedby={fieldId('service')}
+        className="rounded-t-3xl sm:rounded-3xl w-full max-w-md shadow-2xl overflow-hidden outline-none"
         style={{ backgroundColor: 'hsl(var(--card))' }}
-        onClick={e => e.stopPropagation()}
       >
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-border/50" style={{ backgroundColor: 'hsl(var(--card))' }}>
           <div>
-            <h2 className="font-display text-base font-bold">{t('site.quote.title')}</h2>
-            <p className="text-xs text-muted-foreground mt-0.5">{serviceName} · {businessName}</p>
+            <h2 id={fieldId('title')} className="font-display text-base font-bold">{t('site.quote.title')}</h2>
+            <p id={fieldId('service')} className="text-xs text-muted-foreground mt-0.5">{serviceName} · {businessName}</p>
           </div>
-          <button onClick={onClose} aria-label={t('site.close')} className="p-1.5 rounded-full hover:bg-secondary transition-colors">
+          <button type="button" onClick={onClose} aria-label={t('site.close')} className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-secondary transition-colors">
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
@@ -102,7 +126,7 @@ function GetQuoteModal({ serviceName, serviceDesc, businessName, ownerId, busine
         {!isAuthenticated ? (
           <div className="p-5 space-y-3">
             <p className="text-sm text-muted-foreground">{t('site.quote.signInFirst')}</p>
-            <Link href="/login" className="inline-flex h-10 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">
+            <Link href={loginHref} className="inline-flex h-10 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">
               {t('site.quote.signIn')}
             </Link>
           </div>
@@ -111,23 +135,25 @@ function GetQuoteModal({ serviceName, serviceDesc, businessName, ownerId, busine
           {serviceDesc && (
             <p className="text-xs text-muted-foreground bg-secondary/40 rounded-xl px-3 py-2">{serviceDesc}</p>
           )}
+          <p className="text-xs text-muted-foreground">{t('site.quote.requiredNote')}</p>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label className="text-xs">{t('site.quote.name')} *</Label>
-              <Input value={name} onChange={e => setName(e.target.value)} placeholder={t('site.quote.namePlaceholder')} className="mt-1 h-10" />
+              <Label htmlFor={fieldId('name')} className="text-xs">{t('site.quote.name')} <span aria-hidden="true">*</span></Label>
+              <Input id={fieldId('name')} value={name} onChange={e => setName(e.target.value)} placeholder={t('site.quote.namePlaceholder')} autoComplete="name" required aria-required="true" className="mt-1 h-10" />
             </div>
             <div>
-              <Label className="text-xs">{t('site.quote.phone')} *</Label>
-              <Input value={phone} onChange={e => setPhone(e.target.value)} placeholder="+1 234 567 8900..." className="mt-1 h-10" />
+              <Label htmlFor={fieldId('phone')} className="text-xs">{t('site.quote.phone')} <span aria-hidden="true">*</span></Label>
+              <Input id={fieldId('phone')} type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder={t('site.quote.phonePlaceholder')} required aria-required="true" className="mt-1 h-10" />
             </div>
           </div>
           <div>
-            <Label className="text-xs">{t('site.quote.email')}</Label>
-            <Input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@email.com" className="mt-1 h-10" />
+            <Label htmlFor={fieldId('email')} className="text-xs">{t('site.quote.email')}</Label>
+            <Input id={fieldId('email')} type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@email.com" className="mt-1 h-10" />
           </div>
           <div>
-            <Label className="text-xs">{t('site.quote.message')}</Label>
+            <Label htmlFor={fieldId('message')} className="text-xs">{t('site.quote.message')}</Label>
             <textarea
+              id={fieldId('message')}
               value={message}
               onChange={e => setMessage(e.target.value)}
               rows={3}
@@ -292,7 +318,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
     }
   }, [showroom?.owner_id, siteBusinessId, nextProductCursor, productsLoadingMore, productSearch, productCategory]);
 
-  if (loading) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-3 border-primary/30 border-t-primary rounded-full animate-spin" /></div>;
+  if (loading) return <LoadingState />;
   if (takenDown) return <TakenDownNotice down={takenDown} />;
   if (!showroom && signInRequired) return <SignInRequired />;
   if (!showroom) return <UnavailableNotice title={t('site.view.notFound')} message={t('site.view.notFoundBody')} />;
@@ -308,7 +334,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
   const showWhatsappFloat = hero.whatsappButton !== false && Boolean(whatsappNumber);
 
   if (showroom.status !== "published" && !(authResolved && isOwner)) {
-    if (!authResolved) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-3 border-primary/30 border-t-primary rounded-full animate-spin" /></div>;
+    if (!authResolved) return <LoadingState />;
     return <UnavailableNotice title={t('site.view.unavailable')} message={t('site.view.unavailableBody')} />;
   }
 
@@ -362,7 +388,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
         {!sections.some(sec => sec?.type === "hero" || sec?.type === "banner") && <h1 className="sr-only">{showroom.title}</h1>}
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <button type="button" onClick={handleGoBack} className="tap-target flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
-            <ArrowLeft className="w-4 h-4" /> Go back
+            <ArrowLeft className="w-4 h-4" /> {t('site.view.goBack')}
           </button>
           <div className="flex items-center gap-2">
             {!user && <TryDemoButton className="inline-flex h-8 items-center justify-center gap-1.5 rounded-full border border-border px-3 text-xs font-semibold text-foreground transition hover:bg-secondary disabled:cursor-wait disabled:opacity-70" />}
@@ -381,12 +407,12 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
               <>
                 <Badge variant="outline">{showroom.status === 'archived' ? 'unpublished' : showroom.status}</Badge>
                 <Button size="sm" variant="outline" className="rounded-full h-8" onClick={() => setShowQr(v => !v)}>
-                  <QrCode className="w-3 h-3 mr-1" /> QR Code
+                  <QrCode className="w-3 h-3 mr-1" /> {t('site.view.qrCode')}
                 </Button>
                 {showroom.status === "published" && (
                   <Link href={`/profile/${showroom.owner_id}?view=business`}>
                     <Button size="sm" className="rounded-full h-8 bg-primary text-white hover:bg-primary-hover">
-                      <Check className="w-3 h-3 mr-1" /> Finish
+                      <Check className="w-3 h-3 mr-1" /> {t('site.view.finish')}
                     </Button>
                   </Link>
                 )}
@@ -409,7 +435,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
           <div className="bg-card rounded-2xl border border-border/50 p-6 mb-4 flex flex-col items-center gap-3">
             <h3 className="font-semibold text-sm">{t('site.view.qr')}</h3>
             <QRCodeSVG value={showroomUrl} size={180} level="H" includeMargin />
-            <p className="text-xs text-muted-foreground text-center">Scan to visit {showroom.title}</p>
+            <p className="text-xs text-muted-foreground text-center">{t('site.view.scan', { name: showroom.title })}</p>
           </div>
         )}
 
@@ -496,7 +522,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
             <div className="max-w-2xl mx-auto flex items-center justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold">{t('site.view.like')}</p>
-                <p className="text-[11px] text-muted-foreground">{t('site.view.join')}</p>
+                <p className="text-xs text-muted-foreground">{t('site.view.join')}</p>
               </div>
               <div className="flex gap-2 shrink-0">
                 <Link

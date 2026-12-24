@@ -15,7 +15,7 @@ import logger from './logger';
 import { isEnabled } from './featureFlags';
 import { sendCustomEmail } from '../utils/mailer';
 import { emitNotification } from '../socket';
-import { notifyUser as telegramNotify } from '../routes/telegram';
+import { notifyUser as telegramNotify } from './telegram';
 import { BOOKING_TIME_ZONE } from './roomAvailability';
 
 export const REMINDER_HOURS_BEFORE = 24;

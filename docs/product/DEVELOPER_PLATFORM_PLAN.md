@@ -1,6 +1,6 @@
 # Developer platform plan: apps and landing pages from skilled developers
 
-Last updated: 2026-12-22
+Last updated: 2026-12-22 (webhooks: how to build them, NB-003; the rest 2026-12-14)
 
 > **Status: planned, not built.** This is a plan for owner review. Nothing here
 > is decided until the open questions in §7 have answers recorded in
@@ -39,6 +39,11 @@ API instead.
 | Feed placement | Every business card has a spotlight strip that shows selling sections. Apps have no slot in it. | `frontend-next/components/feed/BusinessSpotlight.tsx` |
 | Custom domains | None found. | Searched backend and frontend for `custom_domain` |
 | Public API docs | An internal catalogue exists (`docs/backend/openapi.json`, `docs/backend/API.md`), but there is no versioned public API or developer portal. | — |
+
+**Still true on 2026-12-22 (audit NB-003).** Webhooks and API keys stay hidden (`business_integrations` is off) and the
+Pro plan lists them as "coming soon". When they are built (step B0): write the event in the same transaction as the
+order change (an outbox table, like `email_outbox`), send it from a job with retries, sign it, encrypt the stored
+secret, and send only ids and states, so a seller's server fetches details with its own key and rights.
 
 ## 3. How others do it (sources, read 2026-11-28)
 

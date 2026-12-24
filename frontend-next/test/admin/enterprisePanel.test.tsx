@@ -3,14 +3,16 @@ import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
-const { get, put, del, toastError } = vi.hoisted(() => ({ get: vi.fn(), put: vi.fn(), del: vi.fn(), toastError: vi.fn() }));
+const { get, put, del, toastError, confirmAction } = vi.hoisted(() => ({ confirmAction: vi.fn(), get: vi.fn(), put: vi.fn(), del: vi.fn(), toastError: vi.fn() }));
 vi.mock('@/lib/api/client', () => ({ default: { get, put, delete: del } }));
+vi.mock('@/lib/confirmAction', () => ({ confirmAction }));
 vi.mock('sonner', () => ({ toast: { error: toastError, success: vi.fn() } }));
 
+import '@/lib/i18n';
 import EnterprisePanel from '@/components/admin/EnterprisePanel';
 
 const shop = { id: 'b1', business_name: 'Big Shop', owner_email: 'o@example.test', tier: 'pro', current_period_end: null, enterprise_until: null };
-beforeEach(() => { vi.clearAllMocks(); vi.spyOn(window, 'confirm').mockReturnValue(true); });
+beforeEach(() => { vi.clearAllMocks(); confirmAction.mockResolvedValue(true); });
 
 describe('EnterprisePanel', () => {
   it('finds a business and saves the agreement', async () => {
@@ -33,7 +35,7 @@ describe('EnterprisePanel', () => {
     expect(await screen.findByText(/Enterprise until/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'End' }));
     await waitFor(() => expect(toastError).toHaveBeenCalledWith('This business has no Enterprise agreement'));
-    expect(window.confirm).toHaveBeenCalled();
+    expect(confirmAction).toHaveBeenCalled();
     expect(del).toHaveBeenCalledWith('/api/admin/enterprise/b1');
   });
 });

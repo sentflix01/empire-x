@@ -71,6 +71,7 @@ export function RealModeProvider({ children }: { children: ReactNode }) {
     // Update Axios synchronously so a query started by the same interaction
     // cannot escape before a passive effect installs the filter header.
     syncInterceptor(enabled);
+    window.dispatchEvent(new Event('nb:real-mode-changed')); // empties the query cache (lib/query-client.ts)
     invalidateLookups(); // cached people and businesses were fetched in the other mode
     try { localStorage.setItem(STORAGE_KEY, String(enabled)); } catch { /* state still works for this page */ }
     setRealModeState(enabled);

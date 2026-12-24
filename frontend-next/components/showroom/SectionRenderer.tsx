@@ -24,6 +24,7 @@ interface StepItem { name?: string; title?: string; desc?: string }
 interface FaqItem { question?: string; title?: string; answer?: string; desc?: string }
 import client from "@/lib/api/client";
 import { useTranslation } from "react-i18next";
+import '@/lib/english/site';
 import { tx } from "@/lib/tx";
 import { apiErrorMessage } from "@/lib/apiErrorMessage";
 import LiveLocationSection from "@/components/showroom/LiveLocationSection";
@@ -291,7 +292,7 @@ export default function SectionRenderer({
             <div className={`flex flex-wrap justify-center gap-2 ${s.cta && ctaTarget ? 'mt-3' : ''}`} data-testid="hero-contact">
               {heroPhone && (
                 <a href={`tel:${heroPhone}`} className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-5 text-sm font-semibold ${hasCustomBg ? 'border-white/80 text-white hover:bg-white/10' : 'border-border bg-card hover:bg-secondary'}`}>
-                  <Phone className="w-4 h-4" aria-hidden="true" /> Call now
+                  <Phone className="w-4 h-4" aria-hidden="true" /> {t('site.section.callNow')}
                 </a>
               )}
               {heroWa && (
@@ -570,7 +571,7 @@ export default function SectionRenderer({
             {builderImages.map((img, i) => (
               <figure key={i} className="relative">
                 <SafeImage fill={false} width={800} height={600} loading="lazy" src={img.url} alt={img.caption || ""} className="w-full aspect-square object-cover rounded-lg" />
-                {img.caption && <figcaption className="absolute bottom-0 inset-x-0 bg-black/75 text-white text-[11px] px-1.5 py-0.5 rounded-b-lg truncate">{img.caption}</figcaption>}
+                {img.caption && <figcaption className="absolute bottom-0 inset-x-0 bg-black/75 text-white text-xs px-1.5 py-0.5 rounded-b-lg truncate">{img.caption}</figcaption>}
               </figure>
             ))}
           </div>
@@ -662,7 +663,7 @@ export default function SectionRenderer({
             {digits(s.whatsapp) && (
               <a href={`https://wa.me/${digits(s.whatsapp)}`} target="_blank" rel="noopener noreferrer"
                 className="mx-auto mt-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#127a45] px-5 text-sm font-semibold text-white">
-                <WhatsAppIcon /> Chat on WhatsApp
+                <WhatsAppIcon /> {t('site.whatsappChat')}
               </a>
             )}
           </div>
@@ -1228,7 +1229,7 @@ export default function SectionRenderer({
                 <Tag className="biz-text w-6 h-6" style={{ ...themeTextStyle(themeColor) }} />
               )}
               <p className="text-xs font-semibold text-center">{b.name}</p>
-              {b.note && <p className="text-[10px] text-muted-foreground text-center">{b.note}</p>}
+              {b.note && <p className="text-xs text-muted-foreground text-center">{b.note}</p>}
             </div>
           ))}
         </div>
@@ -1286,13 +1287,13 @@ export default function SectionRenderer({
                   {p.before
                     ? <SafeImage fill={false} width={400} height={400} src={p.before} alt={t('site.section.before')} className="w-full h-full object-cover" />
                     : <div className="w-full h-full flex items-center justify-center text-xs text-muted-foreground">{t('site.section.before')}</div>}
-                  <span className="absolute bottom-1 left-1 rounded-full bg-black/50 px-2 py-0.5 text-[10px] font-semibold text-white">{t('site.section.before')}</span>
+                  <span className="absolute bottom-1 left-1 rounded-full bg-black/50 px-2 py-0.5 text-xs font-semibold text-white">{t('site.section.before')}</span>
                 </div>
                 <div className="relative rounded-lg overflow-hidden aspect-square bg-secondary/30">
                   {p.after
                     ? <SafeImage fill={false} width={400} height={400} src={p.after} alt={t('site.section.after')} className="w-full h-full object-cover" />
                     : <div className="w-full h-full flex items-center justify-center text-xs text-muted-foreground">{t('site.section.after')}</div>}
-                  <span className="absolute bottom-1 right-1 rounded-full px-2 py-0.5 text-[10px] font-semibold text-white" style={{ backgroundColor: fillForWhiteText(themeColor) }}>{t('site.section.after')}</span>
+                  <span className="absolute bottom-1 right-1 rounded-full px-2 py-0.5 text-xs font-semibold text-white" style={{ backgroundColor: fillForWhiteText(themeColor) }}>{t('site.section.after')}</span>
                 </div>
               </div>
             </div>
@@ -1316,7 +1317,7 @@ export default function SectionRenderer({
             <div key={i} className="rounded-xl border border-border/40 bg-card p-4">
               <div className="flex items-start justify-between gap-3 mb-1">
                 <p className="text-sm font-semibold">{j.title}</p>
-                {j.type && <span className="shrink-0 rounded-full border border-border/60 px-2 py-0.5 text-[11px] text-muted-foreground">{j.type}</span>}
+                {j.type && <span className="shrink-0 rounded-full border border-border/60 px-2 py-0.5 text-xs text-muted-foreground">{j.type}</span>}
               </div>
               {j.desc && <p className="text-xs text-muted-foreground mb-2 line-clamp-2">{j.desc}</p>}
               <div className="flex items-center justify-between gap-2">
@@ -1345,7 +1346,7 @@ export default function SectionRenderer({
           <div className="flex items-center gap-2 mb-3">
             <span className="text-sm font-semibold">📢 {t('site.ticker.title')}</span>
             {preview && (
-              <span className="ml-auto rounded-full bg-primary-subtle px-2 py-0.5 text-[10px] font-semibold text-primary">
+              <span className="ml-auto rounded-full bg-primary-subtle px-2 py-0.5 text-xs font-semibold text-primary">
                 {t('site.ticker.previewOnly')}
               </span>
             )}
@@ -1356,7 +1357,7 @@ export default function SectionRenderer({
             <div className="rounded-lg overflow-hidden border border-border/40">
               {/* Inline mini ticker — same colours as the real TickerBar */}
               <div className="flex items-center overflow-hidden bg-card">
-                <div className={`shrink-0 flex items-center gap-1 px-3 py-2 text-white text-[10px] font-bold tracking-widest uppercase ${
+                <div className={`shrink-0 flex items-center gap-1 px-3 py-2 text-white text-xs font-bold tracking-widest uppercase ${
                   type === 'promo' ? 'bg-primary' :
                   type === 'news'  ? 'bg-destructive' :
                   type === 'contact' ? 'bg-primary' :
@@ -1373,7 +1374,7 @@ export default function SectionRenderer({
               {t('site.ticker.empty')}
             </p>
           )}
-          <p className="mt-2 text-[11px] text-muted-foreground">
+          <p className="mt-2 text-xs text-muted-foreground">
             {t('site.ticker.where')}
           </p>
         </div>
@@ -1441,7 +1442,7 @@ function CardBuyButton({ themeColor, onClick, label }: { themeColor: string; onC
     <button
       type="button"
       onClick={onClick}
-      className="text-[11px] font-semibold px-2.5 py-1 rounded-full text-white transition-opacity hover:opacity-90 active:scale-95"
+      className="text-xs font-semibold px-2.5 py-1 rounded-full text-white transition-opacity hover:opacity-90 active:scale-95"
       style={{ backgroundColor: fillForWhiteText(themeColor) }}
     >
       {label || t('site.section.buyNow')}

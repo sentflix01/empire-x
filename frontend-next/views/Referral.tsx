@@ -1,12 +1,15 @@
 ﻿'use client'
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
+import { useQuery } from '@tanstack/react-query';
 import client from "@/lib/api/client";
 import { Copy, Check, Gift, Users, Star, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { useTranslation } from 'react-i18next';
+import LoadingState from '@/components/ui/LoadingState';
 import ErrorBoundary from '@/components/ErrorBoundary';
+import { useAuth } from '@/lib/AuthContext';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
 
 /** GET /api/referral/my-code (backend routes/referral.ts). */
@@ -21,32 +24,27 @@ interface ReferralData {
 
 function Referral() {
   const { t } = useTranslation();
-  const [referralData, setReferralData] = useState<ReferralData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [codeCopied, setCodeCopied] = useState(false);
-  const [linkCopied, setLinkCopied] = useState(false);
-  const [applyCode, setApplyCode] = useState("");
-  const [applying, setApplying] = useState(false);
-  const [points, setPoints] = useState<number | null>(null);
-
-  useEffect(() => {
-    loadData();
-  }, []);
-
-  const loadData = async () => {
-    setLoading(true);
-    try {
+  const { user } = useAuth();
+  // Both answers are shown when they arrive; one failing never hides the other.
+  const { data, isPending: loading, refetch } = useQuery<{ referral: ReferralData | null; points: number | null }>({
+    queryKey: ['referral', user?.id ?? 'guest'],
+    queryFn: async () => {
       const [refRes, profileRes] = await Promise.allSettled([
         client.get("/api/referral/my-code"),
         client.get("/api/profiles/me"),
       ]);
-      if (refRes.status === "fulfilled") setReferralData(refRes.value.data);
-      if (profileRes.status === "fulfilled") setPoints(profileRes.value.data?.points ?? null);
-    } catch (err: any) {
-      toast.error(apiErrorMessage(err, "Failed to load referral data"));
-    }
-    setLoading(false);
-  };
+      return {
+        referral: refRes.status === "fulfilled" ? refRes.value.data : null,
+        points: profileRes.status === "fulfilled" ? profileRes.value.data?.points ?? null : null,
+      };
+    },
+  });
+  const referralData = data?.referral ?? null;
+  const points = data?.points ?? null;
+  const [codeCopied, setCodeCopied] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
+  const [applyCode, setApplyCode] = useState("");
+  const [applying, setApplying] = useState(false);
 
   const copyCode = async () => {
     if (!referralData?.code) return;
@@ -89,7 +87,7 @@ function Referral() {
       const { data } = await client.post("/api/referral/apply", { code: applyCode.trim() });
       toast.success(data.message || "Referral applied! You earned 20 points 🎉");
       setApplyCode("");
-      loadData();
+      void refetch();
     } catch (e) {
       toast.error(apiErrorMessage(e, "Failed to apply referral code"));
     }
@@ -98,9 +96,7 @@ function Referral() {
 
   if (loading) {
     return (
-      <div className="flex justify-center py-20">
-        <div className="w-8 h-8 border-3 border-primary/30 border-t-primary rounded-full animate-spin" />
-      </div>
+      <LoadingState />
     );
   }
 

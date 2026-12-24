@@ -5,6 +5,7 @@ import logger from '../lib/logger';
 import { requireAuth } from '../middleware/auth';
 import upload, { uploadFile, isCloudStorageConfigured, validateFileBytes, SIGNATURE_BYTES, deletePublicUpload, ownUploadPath } from '../middleware/upload';
 import { recordUploadOrDiscard } from '../lib/uploadLedger';
+import { queueImageCheck } from '../lib/imageCheck';
 import { signDemoAssetToken } from '../middleware/demoEnvironment';
 
 const router = Router();
@@ -65,7 +66,11 @@ async function storeFile(req: Request, file: Express.Multer.File): Promise<Store
   } else {
     throw Object.assign(new Error('Upload failed — no storage configured'), { statusCode: 500 });
   }
+  // Who uploaded it: account deletion deletes only the person's own files, and
+  // stories take only the person's own uploads (NB-576, NB-532).
   await recordUploadOrDiscard(req.user!.id, url, file.mimetype, file.size ?? null, deletePublicUpload);
+  // Optional photo check for the report queue (NB-093); off by default, never holds up the upload.
+  if (file.buffer && !req.demoSession) queueImageCheck({ ownerId: req.user!.id, url, data: file.buffer, mimeType: file.mimetype });
   return { url, filename: file.originalname, mimetype: file.mimetype, size: file.size };
 }
 

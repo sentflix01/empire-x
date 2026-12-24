@@ -12,12 +12,18 @@ import SafeImage from '@/components/ui/SafeImage';
  *      file on the device, so the document is never fetched back to show it.
  *   4. The references are submitted for admin review
  *   5. Admin approves → user gets a verified badge
+ *
+ * Withdrawing (owner, 18 Dec 2026, audit NB-472): a pending request can be
+ * withdrawn, and a reviewed person can delete their ID photos before the
+ * 30-day deletion (POST /api/verification/withdraw). Both ask first.
  */
 import React, { useState, useRef, useEffect } from 'react';
 import { Camera, Upload, Clock, XCircle, ShieldCheck, X, AlertTriangle } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/verification';
 import client from '@/lib/api/client';
+import ConfirmDialog from '@/components/ui/ConfirmDialog';
 
 type DocumentKind = 'selfie' | 'id';
 
@@ -37,11 +43,13 @@ interface VerificationStatus {
   verified_at: string | null;
   request: {
     id: string;
-    status: 'pending' | 'approved' | 'rejected';
+    status: 'pending' | 'approved' | 'rejected' | 'withdrawn';
     verification_type: string;
     admin_note: string | null;
     created_at: string;
     reviewed_at: string | null;
+    /** The selfie and ID photos are still stored. */
+    has_documents?: boolean;
   } | null;
 }
 
@@ -51,6 +59,8 @@ export default function VerificationRequest() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [showForm, setShowForm] = useState(false);
+  const [confirmWithdraw, setConfirmWithdraw] = useState(false);
+  const [withdrawing, setWithdrawing] = useState(false);
 
   // Form state
   // Previews are local blob: URLs; refs are the private storage references sent on submit.
@@ -191,6 +201,44 @@ export default function VerificationRequest() {
     }
   }
 
+  async function handleWithdraw() {
+    setWithdrawing(true);
+    try {
+      const { data } = await client.post<{ outcome: 'withdrawn' | 'documents_deleted'; documents_deleted: boolean }>('/api/verification/withdraw');
+      if (!data.documents_deleted) toast.success(t('verification.withdrawKept'));
+      else toast.success(data.outcome === 'withdrawn' ? t('verification.withdrawn') : t('verification.photosDeleted'));
+      await fetchStatus();
+    } catch {
+      toast.error(t('verification.withdrawFailed'));
+    } finally {
+      setWithdrawing(false);
+    }
+  }
+
+  const isPending = status?.request?.status === 'pending';
+  const canDeletePhotos = !isPending && Boolean(status?.request?.has_documents);
+  const withdrawControls = (isPending || canDeletePhotos) && (
+    <>
+      <button
+        type="button"
+        onClick={() => setConfirmWithdraw(true)}
+        className="mt-2 text-xs font-semibold text-destructive hover:underline"
+      >
+        {isPending ? t('verification.withdraw') : t('verification.deletePhotos')}
+      </button>
+      <ConfirmDialog
+        open={confirmWithdraw}
+        onOpenChange={setConfirmWithdraw}
+        title={isPending ? t('verification.withdrawTitle') : t('verification.deletePhotosTitle')}
+        description={isPending ? t('verification.withdrawBody') : t('verification.deletePhotosBody')}
+        confirmLabel={isPending ? t('verification.withdrawConfirm') : t('verification.deletePhotosConfirm')}
+        cancelLabel={t('common.cancel')}
+        busy={withdrawing}
+        onConfirm={handleWithdraw}
+      />
+    </>
+  );
+
   if (loading) {
     return (
       <div className="bg-card rounded-2xl border border-border/50 p-4 animate-pulse">
@@ -212,6 +260,7 @@ export default function VerificationRequest() {
         <p className="text-xs text-muted-foreground">
           {t('verification.verifiedBody')}
         </p>
+        {withdrawControls}
       </div>
     );
   }
@@ -227,6 +276,7 @@ export default function VerificationRequest() {
         <p className="text-xs text-muted-foreground">
           {t('verification.pendingBody')}
         </p>
+        {withdrawControls}
       </div>
     );
   }
@@ -263,11 +313,17 @@ export default function VerificationRequest() {
         </div>
       )}
 
+      {status?.request?.status === 'withdrawn' && !showForm && (
+        <p className="mb-2 text-xs text-muted-foreground">{t('verification.withdrawnNote')}</p>
+      )}
+
       {!showForm && (
         <p className="text-xs text-muted-foreground">
           {t('verification.intro')}
         </p>
       )}
+
+      {!showForm && withdrawControls}
 
       {showForm && (
         <div className="space-y-4">
@@ -330,7 +386,7 @@ export default function VerificationRequest() {
                       <button
                         onClick={capturePhoto}
                         disabled={uploadingType === 'selfie'}
-                        className="flex-1 bg-white text-foreground font-semibold text-xs py-2 rounded-full hover:bg-secondary transition-colors"
+                        className="flex-1 bg-card text-foreground font-semibold text-xs py-2 rounded-full hover:bg-secondary transition-colors"
                       >
                         {uploadingType === 'selfie' ? t('verification.uploading') : t('verification.capture')}
                       </button>
@@ -416,7 +472,7 @@ export default function VerificationRequest() {
             </button>
           </div>
 
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {t('verification.privacy')}
           </p>
         </div>

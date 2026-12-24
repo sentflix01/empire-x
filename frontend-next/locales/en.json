@@ -275,7 +275,8 @@
     "loginCodeInvalid": "That code is wrong or has expired. Request a new one.",
     "signingIn": "Signing in…",
     "signInTitle": "Sign in",
-    "signInSubtitle": "Welcome back to Nodbusiness"
+    "signInSubtitle": "Welcome back to Nodbusiness",
+    "existingAccountNote": "Already have an account with this email? We sent a note instead of a code."
   },
   "onboarding": {
     "chooseType": "Choose Your Account Type",
@@ -786,7 +787,12 @@
     "closeEsc": "Close (Esc)",
     "demoAccountShort": "AI-generated demo account",
     "addBusinessTile": "Add Business",
-    "createBusinessProfile": "Create Business Profile"
+    "createBusinessProfile": "Create Business Profile",
+    "publicVisitWebsite": "Visit website",
+    "publicCall": "Call {{phone}}",
+    "publicRating_one": "{{average}} from {{count}} review",
+    "publicRating_other": "{{average}} from {{count}} reviews",
+    "publicSignInPrompt": "Sign in to message this business, see its posts and order."
   },
   "orders": {
     "title": "Orders",
@@ -928,7 +934,9 @@
     "fromShop": "From {{shop}}",
     "otherItems": "Other items",
     "checkoutShop_one": "Check out {{count}} item",
-    "checkoutShop_other": "Check out these {{count}} items"
+    "checkoutShop_other": "Check out these {{count}} items",
+    "loadFailed": "Your cart could not be loaded. Check your connection and try again.",
+    "loading": "Loading your cart"
   },
   "wallet": {
     "title": "My Wallet",
@@ -963,7 +971,7 @@
     "topupCancelledText": "You were not charged. Try again whenever you're ready.",
     "topupFailedTitle": "Top-up Failed",
     "topupFailedText": "Payment was not completed. Please try again.",
-    "noTopups": "The wallet no longer accepts top-ups. NodBusiness never holds your money; buyers pay sellers directly. You can withdraw any existing balance."
+    "noTopups": "The wallet no longer accepts top-ups. Nodbusiness never holds your money; buyers pay sellers directly. You can withdraw any existing balance."
   },
   "bookmarks": {
     "title": "Bookmarks",
@@ -983,7 +991,9 @@
     "removeAlert": "Price alert removed",
     "removeAlertFailed": "Failed to remove alert",
     "untitled": "Untitled",
-    "removeAlertFor": "Remove price alert for {{title}}"
+    "removeAlertFor": "Remove price alert for {{title}}",
+    "signIn": "Sign in to see your bookmarks",
+    "loadFailed": "Could not load your bookmarks"
   },
   "search": {
     "title": "Search",
@@ -1031,7 +1041,8 @@
     "trendingPosts": "Trending Posts",
     "topProducts": "Top Products",
     "featuredShowrooms": "Featured Showrooms",
-    "peopleToFollow": "People to Follow"
+    "peopleToFollow": "People to Follow",
+    "loadFailed": "Trending could not be loaded. Check your connection and try again."
   },
   "showrooms": {
     "title": "Showrooms",
@@ -1137,9 +1148,39 @@
     "watch": "Watch",
     "noStories": "No stories yet",
     "viewStory": "View story",
-    "storyExpired": "Story expired"
+    "storyExpired": "Story expired",
+    "someone": "Someone",
+    "viewStoryOf": "View {{name}}'s story",
+    "viewerLabel": "{{name}}'s story",
+    "viewerRole": "story viewer",
+    "position": "Story {{current}} of {{total}}.",
+    "pausedStatus": "Paused.",
+    "pause": "Pause story",
+    "play": "Play story",
+    "close": "Close story",
+    "previous": "Previous story",
+    "next": "Next story",
+    "noReplies": "No replies yet. Start the conversation.",
+    "likeCount_one": "Like ({{count}} like)",
+    "likeCount_other": "Like ({{count}} likes)",
+    "repliesCount_one": "Replies ({{count}} reply)",
+    "repliesCount_other": "Replies ({{count}} replies)",
+    "replyPlaceholder": "Reply to story",
+    "sendReply": "Send story reply",
+    "report": "Report this story"
   },
   "admin": {
+    "serverSettings": {
+      "title": "Server settings",
+      "payments": "Payments",
+      "paymentsFix": "Right for the test period. Use live keys before launch.",
+      "mfa_key": "Two-step sign-in key",
+      "mfa_keyFix": "Set MFA_ENCRYPTION_KEY to the current JWT_SECRET value.",
+      "jwt_secret": "Session secret",
+      "jwt_secretFix": "Read INCIDENT_RESPONSE.md, then replace JWT_SECRET.",
+      "statement_timeout": "Database query limit",
+      "statement_timeoutFix": "See “Statement timeout” in DEPLOYMENT.md."
+    },
     "title": "Admin Panel",
     "users": "Users",
     "posts": "Posts",
@@ -1157,10 +1198,33 @@
     "remove": "Remove",
     "approve": "Approve",
     "loading": "Loading data...",
-    "noData": "No data available"
+    "noData": "No data available",
+    "enterprise": {
+      "failed": "Action failed",
+      "saved": "Enterprise agreement saved",
+      "ended": "Enterprise agreement ended",
+      "endTitle": "End the Enterprise agreement of \"{{name}}\" now?",
+      "endBody": "It keeps Pro until the agreed day.",
+      "endConfirm": "End agreement",
+      "end": "End",
+      "until": "Enterprise until {{date}}",
+      "change": "Change",
+      "put": "Put on Enterprise",
+      "lastDay": "Last day of the agreement",
+      "note": "What was agreed (contract or payment reference)",
+      "loadFailed": "Could not load businesses",
+      "intro": "Enterprise is Pro with no limit on products and services. Agree the price with the customer first, then set the last day here.",
+      "search": "Search businesses",
+      "searchHint": "Search by business name or owner email",
+      "loading": "Loading",
+      "noneFound": "No business found",
+      "none": "No Enterprise agreements yet. Search for a business to add one.",
+      "list": "Businesses"
+    }
   },
   "ai": {
     "title": "Nodbusiness AI",
+    "launcherLabel": "Nodbusiness AI Assistant",
     "online": "Online",
     "offlineMode": "Offline mode",
     "clearHistory": "Clear history",
@@ -1190,7 +1254,9 @@
     "copy": "Copy",
     "copied": "Copied",
     "send": "Send message",
-    "stop": "Stop"
+    "stop": "Stop",
+    "accountData": "Use my account data in answers",
+    "accountDataHint": "When you ask about your own shop, orders or sales, a short summary is sent to the AI service. Never other people’s names or contact details."
   },
   "push": {
     "title": "Enable notifications",
@@ -1275,7 +1341,11 @@
     "quickLinks": "Quick Links",
     "promoteNow": "Promote Now",
     "seeAllTrending": "See all trending →",
-    "verifiedBadge": "Verified"
+    "verifiedBadge": "Verified",
+    "linkCopied": "Link copied to clipboard!",
+    "linkCopyFailed": "Could not copy link",
+    "tryAgain": "Try again",
+    "loadingPage": "Loading"
   },
   "showroomWizard": {
     "title": "Showroom Studio",
@@ -1408,7 +1478,7 @@
     "email": "Email",
     "notes": "Anything the hotel should know (optional)",
     "sendRequest": "Send booking request",
-    "noPayment": "Nothing is charged now. The hotel confirms first; NodBusiness never receives your money.",
+    "noPayment": "Nothing is charged now. The hotel confirms first; Nodbusiness never receives your money.",
     "manage": "Manage rooms",
     "emptyOwner": "No rooms yet. Add your rooms and prices on the Rooms page.",
     "empty": "Rooms will be listed here soon.",
@@ -1724,7 +1794,7 @@
     "report": "Report post",
     "delete": "Delete post",
     "commentsOffNote": "Comments are off for this post.",
-    "shareTitle": "{{name}} on NodBusiness"
+    "shareTitle": "{{name}} on Nodbusiness"
   },
   "commentMenu": {
     "moreOptions": "More options for {{name}}'s comment",
@@ -1771,7 +1841,9 @@
     "details": "More details",
     "sending": "Sending…",
     "send": "Send report",
-    "guidelinesLink": "Read the Community Guidelines"
+    "guidelinesLink": "Read the Community Guidelines",
+    "titleStory": "Report story",
+    "buttonUser": "Report this person"
   },
   "editPost": {
     "chooseImage": "Choose an image file.",
@@ -1864,7 +1936,10 @@
     "deleteTitle": "Delete post?",
     "deleteBody": "This removes the post with its likes and comments. It can’t be undone.",
     "viewComments": "View comments, {{count}}",
-    "hideComments": "Hide comments, {{count}}"
+    "hideComments": "Hide comments, {{count}}",
+    "loadMoreComments": "Load more comments",
+    "loadingMoreComments": "Loading comments…",
+    "loadMoreCommentsFailed": "Could not load more comments. Try again."
   },
   "spotlight": {
     "labels": {
@@ -1963,7 +2038,8 @@
     "emptyBody": "Create a showroom and publish it to share it here.",
     "buildShowroom": "Build a showroom",
     "noProfileTitle": "No business profile set up",
-    "noProfileBody": "This user hasn't created a business showroom yet."
+    "noProfileBody": "This user hasn't created a business showroom yet.",
+    "qrDialog": "QR code for {{name}}"
   },
   "verification": {
     "cameraDenied": "Camera access denied. Please allow camera access or upload a photo instead.",
@@ -2007,7 +2083,20 @@
     "uploadId": "Upload ID Document",
     "submitting": "Submitting...",
     "submit": "Submit for Review",
-    "privacy": "🔒 Your documents are stored securely and only visible to Nodbusiness admins. We do not share your personal data with third parties."
+    "privacy": "🔒 Your documents are stored securely and only visible to Nodbusiness admins. We delete them 30 days after the review, or sooner if you withdraw. We do not share your personal data with third parties.",
+    "withdraw": "Withdraw request",
+    "withdrawTitle": "Withdraw your verification request?",
+    "withdrawBody": "Your request is cancelled and your selfie and ID photos are deleted now. You can apply again later.",
+    "withdrawConfirm": "Withdraw",
+    "deletePhotos": "Delete my ID photos now",
+    "deletePhotosTitle": "Delete your ID photos now?",
+    "deletePhotosBody": "Your selfie and ID photos are deleted now instead of 30 days after the review. The result of the review stays.",
+    "deletePhotosConfirm": "Delete photos",
+    "withdrawn": "Request withdrawn. Your photos were deleted.",
+    "photosDeleted": "Your ID photos were deleted.",
+    "withdrawKept": "Done. We have to keep your photos a little longer for legal or safety reasons, and delete them as soon as that ends.",
+    "withdrawFailed": "Could not withdraw. Please try again.",
+    "withdrawnNote": "You withdrew your last request."
   },
   "partners": {
     "loadOfferingsFailed": "Could not load this business’s active offerings",
@@ -2251,7 +2340,7 @@
     "howToPay": "How to pay",
     "payDirectly": "Pay the business directly",
     "loadingPayment": "Loading payment details…",
-    "neverHolds": "NodBusiness never receives your money. You pay {{seller}} and they confirm it.",
+    "neverHolds": "Nodbusiness never receives your money. You pay {{seller}} and they confirm it.",
     "ownNoPayment": "Buyers can't order this yet because your business has no payment method.",
     "addPaymentMethod": "Add a payment method",
     "createBusiness": "Create your business",
@@ -2308,7 +2397,7 @@
     "loadFailed": "Could not load your order. Please try again.",
     "reportFailed": "Could not report the payment",
     "reported": "Thanks — the business has been told you paid",
-    "goHome": "Go to NodBusiness",
+    "goHome": "Go to Nodbusiness",
     "titleBooking": "Your booking",
     "titleRequest": "Your request",
     "titleOrder": "Your order",
@@ -2328,7 +2417,7 @@
     "requestWait": "Nothing is charged now. When the business confirms the price, this page shows how to pay them.",
     "requestWaitUntil": "Nothing is charged now. When the business confirms the price, this page shows how to pay them. Without an answer, the request expires on {{date}}.",
     "expiresOn": "Expires on {{date}} unless the business confirms your payment.",
-    "neverHolds": "NodBusiness never receives your money.",
+    "neverHolds": "Nodbusiness never receives your money.",
     "reference": "Transaction reference (optional)",
     "referencePlaceholder": "e.g. the transfer ID",
     "receipt": "Receipt photo or PDF (optional, private)",
@@ -2485,7 +2574,7 @@
     "addPrice": "Add price",
     "priceFor": "Price for {{name}}",
     "from": "From {{source}}",
-    "newHere": "New to NodBusiness: type its name once",
+    "newHere": "New to Nodbusiness: type its name once",
     "remove": "Remove {{name}}",
     "fewer": "One fewer {{name}}",
     "quantity": "Quantity {{qty}}",
@@ -2624,7 +2713,7 @@
     "updateFailed": "Could not update payment account",
     "deleteFailed": "Could not delete payment account",
     "title": "Payment accounts",
-    "intro": "Buyers see these on the Buy screen and pay you directly. NodBusiness never receives or holds the money.",
+    "intro": "Buyers see these on the Buy screen and pay you directly. Nodbusiness never receives or holds the money.",
     "loading": "Loading…",
     "empty": "No payment accounts yet. Add at least one so buyers know how to pay you.",
     "showToBuyers": "Show {{provider}} to buyers",
@@ -3211,7 +3300,10 @@
       },
       "history": "Score history",
       "advisor": "AI Advisor",
-      "noIssues": "No issues found — excellent showroom!"
+      "noIssues": "No issues found — excellent showroom!",
+      "fix": "Fix",
+      "recheck": "Re-check",
+      "openBuilder": "Open in builder to apply fixes"
     },
     "signups": {
       "copied": "Emails copied.",
@@ -4227,18 +4319,6 @@
         "title": "Track usage",
         "description": "See how many times each code has been used and how much discount was given."
       },
-      "myBusinessSummary": {
-        "title": "Your business",
-        "description": "See whether customers can see your website, and open or edit it."
-      },
-      "myBusinessWaiting": {
-        "title": "What waits for you",
-        "description": "Payments to confirm come first. Tap a line to open exactly those orders."
-      },
-      "myBusinessTools": {
-        "title": "Everything else",
-        "description": "Orders, products, analytics, payment accounts and your plan are all here."
-      },
       "analyticsHeader": {
         "title": "Business analytics",
         "description": "See how your posts, showroom, and products are performing."
@@ -4342,6 +4422,18 @@
       "devopsHealth": {
         "title": "Health checks",
         "description": "Service status for the API, database, Redis, and storage are shown here."
+      },
+      "myBusinessSummary": {
+        "title": "Your business",
+        "description": "See whether customers can see your website, and open or edit it."
+      },
+      "myBusinessWaiting": {
+        "title": "What waits for you",
+        "description": "Payments to confirm come first. Tap a line to open exactly those orders."
+      },
+      "myBusinessTools": {
+        "title": "Everything else",
+        "description": "Orders, products, analytics, payment accounts and your plan are all here."
       }
     }
   },
@@ -6016,8 +6108,8 @@
     "pay": {
       "copy": "Copy {{label}}",
       "title": "How to pay",
-      "ownerNote": "Buyers pay you directly. NodBusiness never holds the money.",
-      "visitorNote": "Pay us directly. NodBusiness never holds the money.",
+      "ownerNote": "Buyers pay you directly. Nodbusiness never holds the money.",
+      "visitorNote": "Pay us directly. Nodbusiness never holds the money.",
       "addAccounts": "Add your telebirr, CBE or bank account once in Business settings. It shows here and on every order, always up to date.",
       "addLink": "Add payment accounts",
       "chooseBusiness": "Choose your business in More, then add accounts.",
@@ -6082,7 +6174,8 @@
       "health": "Health",
       "none": "No showrooms found",
       "beFirst": "Be the first to create one!",
-      "showroom": "Showroom"
+      "showroom": "Showroom",
+      "loadFailed": "Websites could not be loaded. Check your connection and try again."
     },
     "quote": {
       "defaultMessage": "Hi, I'm interested in {{service}}. Please share availability and next steps.",
@@ -6099,7 +6192,9 @@
       "message": "Message",
       "sending": "Sending...",
       "send": "Send Request",
-      "requestTitle": "Request a quote"
+      "requestTitle": "Request a quote",
+      "phonePlaceholder": "e.g. 0911 234 567",
+      "requiredNote": "Fields marked * are required."
     },
     "close": "Close",
     "view": {
@@ -6123,7 +6218,11 @@
       "join": "Join Nodbusiness to buy, follow, and sell.",
       "signIn": "Sign In",
       "joinFree": "Join Free",
-      "goHome": "Go Home"
+      "goHome": "Go Home",
+      "goBack": "Go back",
+      "qrCode": "QR Code",
+      "finish": "Finish",
+      "scan": "Scan to visit {{name}}"
     },
     "section": {
       "tyreFilter": "Filter by tyre size",
@@ -6185,7 +6284,8 @@
       "beforeAfter": "Before & After",
       "before": "Before",
       "after": "After",
-      "hiring": "We're Hiring"
+      "hiring": "We're Hiring",
+      "callNow": "Call now"
     },
     "ticker": {
       "title": "Feed announcement bar",
@@ -6205,6 +6305,545 @@
       "label": "Email address",
       "later": "Sign-ups start once your website is published."
     }
+  },
+  "stepUp": {
+    "title": "Confirm it is you",
+    "intro": "This changes where money goes, so we check it is really you. You will not be asked again for 10 minutes.",
+    "passwordLabel": "Your password",
+    "totpLabel": "Code from your authenticator app, or a recovery code",
+    "emailLabel": "Code we emailed you",
+    "sendCode": "Email me a code",
+    "codeSent": "We sent a 6-digit code to your email. It works for 10 minutes.",
+    "confirm": "Confirm",
+    "startFailed": "Could not start the confirmation. Try again.",
+    "sendFailed": "We could not send the code. Try again shortly.",
+    "failed": "That did not match. Try again."
+  },
+  "orderSuccess": {
+    "checking": "Checking your payment…",
+    "paidTitle": "Payment received",
+    "paidBody": "Your order is paid and the seller has been told.",
+    "pendingTitle": "Payment is being confirmed",
+    "pendingBody": "We have not had confirmation from the payment provider yet. This usually takes a minute. You will get a notification when it is confirmed.",
+    "notPaidTitle": "Payment not completed",
+    "notPaidBody": "This order was cancelled or expired, so no payment was taken for it. Check your orders for details.",
+    "notFoundTitle": "We could not find this payment",
+    "notFoundBody": "There is no order for this payment on your account. If you were charged, contact us with the receipt from the payment provider.",
+    "noReferenceTitle": "No payment to show",
+    "noReferenceBody": "This page shows a payment after you return from the payment provider. Your orders are on the Orders page.",
+    "errorTitle": "We could not check your payment",
+    "errorBody": "Check your connection and try again. Nothing is charged twice.",
+    "checkAgain": "Check again",
+    "summary": "Order summary",
+    "quantity": "Quantity: {{count}}",
+    "total": "Total",
+    "nextTitle": "What happens next?",
+    "next1": "The seller has been told about your order and payment.",
+    "next2": "They will contact you to arrange delivery.",
+    "next3": "You can follow your order on the Orders page.",
+    "viewOrders": "View my orders",
+    "continueShopping": "Continue shopping"
+  },
+  "confirmDialog": {
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "ok": "OK",
+    "keep": "Keep it",
+    "remove": "Remove",
+    "delete": "Delete",
+    "discard": "Discard changes",
+    "continue": "Continue",
+    "recordPayout": "Record payout",
+    "cannotUndo": "This cannot be undone.",
+    "fieldRequired": "Write an answer first.",
+    "tooLong": "Keep this to {{max}} characters or fewer.",
+    "removeClass": {
+      "title": "Remove “{{name}}”?",
+      "body": "Classes with enrolments are hidden from your site instead."
+    },
+    "removeRoom": {
+      "title": "Remove “{{name}}”?",
+      "body": "Rooms with bookings are hidden from your site instead."
+    },
+    "removeTour": {
+      "title": "Remove “{{name}}”?",
+      "body": "Tours with bookings are hidden from your site instead."
+    },
+    "removeDeparture": {
+      "title": "Remove this departure?",
+      "body": "Dates with bookings are closed instead."
+    },
+    "removeDelivery": {
+      "title": "Remove {{ref}}?",
+      "body": "The number will stop working for your customer."
+    },
+    "cancelBooking": {
+      "title": "Cancel this booking?",
+      "action": "Cancel booking"
+    },
+    "cancelEnrolment": {
+      "title": "Cancel this enrolment?"
+    },
+    "leaveWaitlist": {
+      "title": "Leave the waiting list?"
+    },
+    "adminRemove": {
+      "postTitle": "Remove this post?",
+      "listingTitle": "Remove this listing?",
+      "body": "It is hidden everywhere and kept as evidence. The owner is told the reason.",
+      "label": "Reason"
+    },
+    "takeSiteDown": {
+      "title": "Take this website down?",
+      "body": "Visitors see “This website is unavailable” until it is restored.",
+      "action": "Take down"
+    },
+    "takeNamedSiteDown": {
+      "title": "Take “{{name}}” down?"
+    },
+    "suspend": {
+      "title": "Suspend this account?",
+      "body": "They are signed out right away.",
+      "action": "Suspend"
+    },
+    "restore": {
+      "title": "Restore this content?",
+      "body": "Everyone can see it again and the evidence hold ends.",
+      "action": "Restore"
+    },
+    "sameReviewer": {
+      "title": "Review your own decision?",
+      "body": "You made the original decision and no other admin is available. Your review will be recorded as made by the same admin."
+    },
+    "rejectApproved": {
+      "title": "Reject {{name}}’s approved request?",
+      "body": "Their badge is removed.",
+      "action": "Reject"
+    }
+  },
+  "appeals": {
+    "badEmail": "Enter an email like name@example.com.",
+    "sendFailed": "Could not send the code. Try again.",
+    "badCode": "Enter the 6-digit code from the email.",
+    "codeFailed": "That code did not work. Try again.",
+    "sessionEnded": "Your session ended. Request a new code to continue.",
+    "sentEmail": "Appeal sent. We will email you the outcome.",
+    "pageTitle": "Appeal a moderation decision",
+    "pageIntro": "If we removed your content, warned you or suspended your account and you think we got it wrong, you can appeal each decision once within {{days}} days. Where possible, a different person reviews it. This page works while your account is suspended. If you can sign in, you can also appeal from Privacy & Security → Account standing.",
+    "emailLabel": "Email address of your account",
+    "emailCode": "Email me a code",
+    "codeSent": "If an appeal is possible for this address, we have emailed a 6-digit code to <b>{{email}}</b>. It expires in 10 minutes.",
+    "code": "Code",
+    "continue": "Continue",
+    "otherEmail": "Use another email",
+    "rights": "Read how we enforce the rules in the <a>Community Guidelines</a>. Appealing does not affect your right to go to court or to a regulator.",
+    "loadFailed": "Could not load your decisions.",
+    "submitFailed": "The appeal could not be sent. Try again.",
+    "sentApp": "Appeal sent. We will tell you the outcome.",
+    "standingTitle": "Account standing",
+    "standingIntro": "Decisions our team made about your content or account. If you think one is wrong, you can appeal it once within {{days}} days. Where possible, a different person reviews it, and we tell you the outcome. See the <a>Community Guidelines</a>.",
+    "action": {
+      "remove_content": "Content removed",
+      "warn": "Warning",
+      "ban": "Account suspended"
+    },
+    "removed": {
+      "post": "Content removed (post)",
+      "product": "Content removed (listing)",
+      "comment": "Content removed (comment)",
+      "message": "Content removed (message)",
+      "business_review": "Content removed (review)",
+      "showroom": "Content removed (website)",
+      "user": "Content removed (account)",
+      "story": "Content removed (story)"
+    },
+    "status": {
+      "pending": "Appeal sent: waiting for review",
+      "upheld": "Appeal reviewed: the decision stands",
+      "reversed": "Appeal successful: the decision was reversed"
+    },
+    "tooShort": "Write at least {{min}} characters.",
+    "decided": "Decided {{date}}",
+    "reason": "Reason:",
+    "sentOn": "Sent {{date}}",
+    "reviewedOn": "reviewed {{date}}",
+    "reviewerNote": "Reviewer's note: {{note}}",
+    "why": "Why was this decision wrong?",
+    "onceNote": "You can appeal each decision once; where possible, a different person reviews it.",
+    "send": "Send appeal",
+    "start": "Appeal this decision",
+    "until": "Until {{date}}",
+    "ended": "The {{days}}-day appeal period ended on {{date}}.",
+    "none": "No moderation decisions about you.",
+    "listLabel": "Moderation decisions about you"
+  },
+  "track": {
+    "step": {
+      "booked": "Booked",
+      "picked_up": "Picked up",
+      "on_the_way": "On the way",
+      "delivered": "Delivered"
+    },
+    "number": "Tracking number",
+    "hint": "The 10-letter number the business gave you.",
+    "button": "Track",
+    "wrong": "A tracking number has 10 letters and numbers, never O, 0, I or 1.",
+    "notANumber": "This is not a tracking number. Check it and try again.",
+    "lookupFailed": "Could not look up the delivery.",
+    "title": "Track a delivery",
+    "looking": "Looking up {{ref}}…",
+    "numberIs": "Number <b>{{ref}}</b>",
+    "done": "(done)",
+    "notYet": "(not yet)",
+    "callName": "Call {{name}}",
+    "call": "Call the business",
+    "byHand": "The business updates this page by hand. For an exact time, call them."
+  },
+  "ownerPages": {
+    "businessesFailed": "Your businesses could not be loaded. Check your connection and try again.",
+    "createBusiness": "Create a business",
+    "priceEtb": "Price (ETB)",
+    "fewWords": "A few words (optional)",
+    "business": "Business",
+    "hidden": "(hidden)",
+    "showAgain": "Show again",
+    "edit": "Edit {{name}}",
+    "remove": "Remove {{name}}"
+  },
+  "classes": {
+    "name": "Class or course name",
+    "namePh": "English for beginners",
+    "startsOn": "Starts on",
+    "weeks": "Weeks (optional)",
+    "schedule": "Days and times (optional)",
+    "schedulePh": "Mon and Wed, 5:30 to 7 pm",
+    "size": "Class size",
+    "descPh": "Books included. Bring a notebook.",
+    "forChildren": "This class is for children. A parent or guardian enrols them and confirms they may share the child's first name and age.",
+    "save": "Save class",
+    "loadFailed": "Could not load your classes",
+    "saved": "Class saved",
+    "saveFailed": "Could not save the class",
+    "unavailable": "Classes are not available right now.",
+    "title": "Classes",
+    "needBusiness": "Create your Business profile first, then add your classes.",
+    "intro": "Learners enrol on your site's \"Classes & courses\" section. A paid place is held for 7 days (never past the start) while you confirm; when a class is full, learners join the waiting list. Confirm enrolments and offer freed places on <a>Orders</a>.",
+    "add": "Add a class",
+    "empty": "No classes yet. Add a class with its start date and class size.",
+    "children": "(children)",
+    "starts": "Starts {{date}}",
+    "weeksCount_one": "{{count}} week",
+    "weeksCount_other": "{{count}} weeks",
+    "seats": "{{held}} of {{size}} places taken · <b>{{left}} left</b>",
+    "waiting": "{{n}} on the waiting list",
+    "showFailed": "Could not show the class again",
+    "hiddenKept": "Hidden from your site (it has enrolments)",
+    "removed": "Class removed",
+    "removeFailed": "Could not remove the class"
+  },
+  "toursOwner": {
+    "name": "Tour name",
+    "namePh": "4-day Simien trek",
+    "days": "Days",
+    "price": "Price per person (ETB)",
+    "descPh": "Camps, scout, cook and mules",
+    "included": "Included (optional)",
+    "includedPh": "Guide, park fees, meals",
+    "notIncluded": "Not included (optional)",
+    "notIncludedPh": "Flights, tips",
+    "itinerary": "Day by day (optional)",
+    "itineraryPh": "Day 1: Debark to Sankaber\nDay 2: Sankaber to Geech",
+    "photo": "Tour photo (optional)",
+    "save": "Save tour",
+    "depAdded": "Departure added",
+    "depAddFailed": "Could not add the departure",
+    "noDates": "No departure dates yet. Visitors can book once you add one.",
+    "booked": "{{booked}} of {{seats}} booked · <b>{{left}} left</b>",
+    "closed": "closed",
+    "dateUpdateFailed": "Could not update the date",
+    "openDate": "Open",
+    "closeDate": "Close",
+    "closedKept": "Closed (it has bookings)",
+    "depRemoved": "Departure removed",
+    "dateRemoveFailed": "Could not remove the date",
+    "depDate": "Departure date",
+    "seats": "Seats",
+    "addDate": "Add date",
+    "loadFailed": "Could not load your tours",
+    "saved": "Tour saved",
+    "saveFailed": "Could not save the tour",
+    "unavailable": "Tours are not available right now.",
+    "title": "Tours",
+    "needBusiness": "Create your Business profile first, then add your tours.",
+    "intro": "Travellers book seats on your site's \"Tours & departures\" section. Requests hold the seats for 48 hours; confirm them on <a>Orders</a>.",
+    "add": "Add a tour",
+    "empty": "No tours yet. Add a tour, then its departure dates with seats.",
+    "daysCount_one": "{{count}} day",
+    "daysCount_other": "{{count}} days",
+    "perPerson": "{{price}} per person",
+    "showFailed": "Could not show the tour again",
+    "hiddenKept": "Hidden from your site (it has bookings)",
+    "removed": "Tour removed",
+    "removeFailed": "Could not remove the tour"
+  },
+  "deliveries": {
+    "loadFailed": "Could not load your deliveries",
+    "created": "Tracking number {{ref}} created",
+    "createFailed": "Could not create the tracking number",
+    "updateFailed": "Could not update",
+    "removeFailed": "Could not remove it",
+    "linkCopied": "Tracking link copied",
+    "unavailable": "Parcel tracking is not available right now.",
+    "title": "Deliveries",
+    "needBusiness": "Create your Business profile first, then add tracking numbers.",
+    "intro": "Give each customer a tracking number. Move it on as the parcel travels; they see the step at /track and on your site.",
+    "note": "Your note (only you see it)",
+    "notePh": "Bole → Adama, 2 boxes, for Hana",
+    "new": "New tracking number",
+    "showDone": "Show delivered ({{n}})",
+    "empty": "No open deliveries. Create a tracking number when you take a parcel.",
+    "copyLink": "Copy link",
+    "statusOf": "Status of {{ref}}"
+  },
+  "guidelines": {
+    "intro": {
+      "title": "1. Who these rules are for",
+      "p1": "These guidelines apply to everything on Nodbusiness: posts, comments, stories, messages, reviews, product and service listings, business profiles and business websites. They apply to everyone, in every language, together with the <a>Terms of Service</a> and the <a2>Seller Agreement</a2>. Ethiopian law applies too."
+    },
+    "safe": {
+      "title": "2. Keep people safe",
+      "l1": "No threats of violence, calls for violence, or praise for violent attacks.",
+      "l2": "No content that sexualises anyone under 18, and no contact with a child for sexual purposes. We remove it, suspend the account and report it to the authorities.",
+      "l3": "No encouraging or explaining suicide or self-harm. Talking about mental health and recovery is welcome.",
+      "p1": "If someone is in immediate danger, call your local emergency services first."
+    },
+    "respect": {
+      "title": "3. Respect people",
+      "l1": "No hate speech: no attacks on people because of their ethnicity, nationality, religion, sex, gender, disability, illness or age.",
+      "l2": "No harassment or bullying: no repeated unwanted contact, insults aimed at a person, or sexual messages nobody asked for.",
+      "l3": "No sharing someone’s private information (phone number, home address, ID documents, private photos or private messages) to expose or harm them.",
+      "l4": "No intimate images of anyone without their consent, and no photos or videos that identify a private person against their wishes.",
+      "l5": "No groups or accounts that promote hatred, terrorism or violence."
+    },
+    "honest": {
+      "title": "4. Be honest",
+      "l1": "No pretending to be another person, business or organisation, and no fake accounts.",
+      "l2": "No false information that can cause real harm, such as fake cures, fake emergencies or false claims meant to stir up violence.",
+      "l3": "Reviews must describe a real experience. Do not review your own business, buy reviews, or organise attacks with bad reviews.",
+      "l4": "You may use AI to help you write, but not to fake reviews, fake businesses or real people.",
+      "p1": "We do not remove posts just because they are controversial, unpopular or critical, including criticism of Nodbusiness."
+    },
+    "trade": {
+      "title": "5. Buy and sell fairly",
+      "l1": "Weapons, ammunition and explosives",
+      "l2": "Illegal drugs, and medicines that need a prescription or licence",
+      "l3": "Counterfeit or pirated goods, and stolen goods",
+      "l4": "Fake documents, such as IDs, certificates or licences",
+      "l5": "Protected wildlife and products made from it",
+      "l6": "Sexually explicit material",
+      "l7": "Investments, securities or financial advice that need a licence you do not have",
+      "l8": "People: no human trafficking, forced labour or sexual services",
+      "l9": "Anything else that is illegal in Ethiopia or where the buyer lives",
+      "p1": "These must never be listed or sold:",
+      "p2": "Listings must be accurate: real photos, the real price with no hidden charges, and honest stock and delivery times. No fake countdowns or fake “limited stock”, and no agreeing prices with other sellers.",
+      "p3": "<b>Nodbusiness never holds your money.</b> Pay only to the payment accounts shown on the seller’s business page. Sellers: never mark an order paid before the money arrives, and never ask a buyer to pay an account that is not on your business page."
+    },
+    "integrity": {
+      "title": "6. Keep Nodbusiness working",
+      "l1": "No spam: no mass unsolicited messages, repeated posts or fake likes, follows or views.",
+      "l2": "No scams, phishing links or harmful software.",
+      "l3": "No trying to get into other people’s accounts or our systems, and no bots or scraping without our written permission.",
+      "l4": "Apps and integrations that use Nodbusiness must follow these rules, and may use the data they get only for the purpose they told people about.",
+      "l5": "Post only photos, videos and text that you own or have permission to use."
+    },
+    "enforce": {
+      "title": "7. How we enforce these rules",
+      "l1": "Posts and messages are checked automatically when you send them. Obvious spam or rule-breaking text can be blocked before it is posted, and doubtful content is sent to our team.",
+      "l2": "Anyone can report a post, comment, message or person with the Report button. People on our team, not a machine, review every report.",
+      "l3": "Depending on how serious it is and what happened before, we may remove the content, warn you, or suspend your account. A suspended account cannot sign in.",
+      "l4": "When we act, we send you a notification that says what we did and why. If you reported something, we tell you the outcome. We never tell anyone who reported them.",
+      "l5": "We report child sexual abuse material and credible threats to life to the authorities.",
+      "l6": "Reporting people falsely to harm them also breaks these rules."
+    },
+    "appeal": {
+      "title": "8. If you think we got it wrong",
+      "p1": "You can appeal each decision once, within {{days}} days of it. If you can sign in, open <a>Privacy & Security → Account standing</a>, choose the decision and tell us why you think it was wrong; the notification about the decision links there too.",
+      "p2": "If your account is suspended, go to the <a>appeal page</a>, enter the email address of your account, and type the code we email you. You can then see the decisions about your account and appeal them without signing in.",
+      "p3": "Someone other than the person who made the decision reviews your appeal whenever our team has another reviewer (always for child-safety decisions). We aim to reply within {{reply}} days. If we got it wrong, we restore the content, lift the suspension or withdraw the warning, and we tell you the outcome either way. If you cannot use the appeal page, email <mail>{{email}}</mail> with the subject “Appeal”. This does not affect your right to go to court or to a regulator."
+    },
+    "report": {
+      "title": "9. Report a problem",
+      "p1": "Use the Report button on the post, comment, message or profile. You can also email {{email}}; for anything involving a child’s safety, put “URGENT child safety” in the subject."
+    },
+    "title": "Community Guidelines",
+    "updated": "Last updated {{date}}",
+    "other": "Other policies: <a>Service Agreement</a>"
+  },
+  "privacyPage": {
+    "everyone": "Everyone",
+    "nobody": "Nobody",
+    "followers": "My followers",
+    "lastSeen": "Last Seen & Online",
+    "lastSeenHelp": "Who can see when you were last active",
+    "receipts": "Read receipts",
+    "receiptsHelp": "Show “Seen” when you read a message. If you turn this off, you won’t see when others read yours either.",
+    "whoMessage": "Who can message me",
+    "whoMessageHelp": "People who can start a new chat with you",
+    "whoPosts": "Who can see my posts",
+    "whoPostsHelp": "Your name and photo stay visible so people can find you",
+    "whoComment": "Who can comment on my new posts",
+    "whoCommentHelp": "You can change it for any single post from its More menu",
+    "inSearch": "Appear in Search",
+    "inSearchHelp": "Let other people find you by name",
+    "showReactions": "Show my reactions",
+    "showReactionsHelp": "Show your name in a post's “who reacted” list",
+    "changePassword": "Change Password",
+    "changePasswordHelp": "Update your account password regularly",
+    "standing": "Account standing",
+    "standingHelp": "Moderation decisions about you, and how to appeal them",
+    "usage": "Usage Analytics",
+    "usageHelp": "Help improve Nodbusiness by sharing anonymous usage data",
+    "marketing": "Marketing Emails",
+    "marketingHelp": "Receive product updates, offers, and announcements",
+    "export": "Export My Data",
+    "exportHelp": "Download a copy of your account data (JSON)",
+    "deactivate": "Deactivate Account",
+    "deactivateHelp": "Temporarily hide your profile and content",
+    "delete": "Delete Account",
+    "deleteHelp": "Remove your personal data. Orders and payment records are kept for accounting with your identity removed.",
+    "policy": "Privacy Policy",
+    "policyHelp": "How we collect, use and protect your data",
+    "terms": "Terms of Service",
+    "termsHelp": "Rules and conditions for using Nodbusiness",
+    "cookies": "Cookie Policy",
+    "cookiesHelp": "The cookies we use and why",
+    "guidelines": "Community Guidelines",
+    "guidelinesHelp": "What is allowed, how we enforce it and how to appeal",
+    "messagingSection": "Messaging Privacy",
+    "postsSection": "Posts & Profile",
+    "peopleSection": "Blocked, Muted & Restricted",
+    "securitySection": "Account Security",
+    "dataSection": "Data & Analytics",
+    "legalSection": "Legal",
+    "dangerSection": "Danger Zone",
+    "lastSeenSaved": "Last seen setting saved",
+    "receiptsOn": "Read receipts on",
+    "receiptsOff": "Read receipts off",
+    "messageSaved": "Message setting saved",
+    "postsSaved": "Post visibility saved",
+    "commentSaved": "Comment setting saved",
+    "searchOn": "You appear in search",
+    "searchOff": "You no longer appear in search",
+    "reactionSaved": "Reaction setting saved",
+    "saveFailed": "Could not save this setting",
+    "exported": "Data exported successfully",
+    "exportFailed": "Export failed",
+    "deleted": "Account deleted",
+    "deleteFailed": "Could not delete account. Contact support.",
+    "deactivateSoon": "Account deactivation coming soon. Contact support for now.",
+    "updateFailed": "Could not update",
+    "member": "Member",
+    "twoFactorOn": "On: an authenticator code is asked at sign-in. Manage it in Account settings",
+    "twoFactorOff": "Off: add an authenticator app code at sign-in, in Account settings",
+    "onlyMe": "Only me",
+    "noOne": "No one",
+    "deleting": "Deleting…",
+    "deleteMine": "Delete my account",
+    "title": "Privacy & Security",
+    "subtitle": "Control your data and account safety",
+    "protected": "Your account is protected. Data encrypted at rest and in transit.",
+    "deleteTitle": "Delete your account?",
+    "typeDelete": "Type DELETE to confirm",
+    "password": "Password",
+    "twoFactor": "Two-Factor Authentication",
+    "passwordHint": "Leave empty if you sign in with Google",
+    "twoFactorAdvice": "We recommend turning on Two-Factor Authentication to protect your wallet and business data.",
+    "deleteBody": "Your profile, posts, messages, follows and other personal data are deleted. Orders and payment records are kept without your name or contact details, as required for accounting. Withdraw any wallet balance and finish open orders first. This cannot be undone.",
+    "questions": "Privacy questions? Contact us at <mail>{{email}}</mail>",
+    "updated": "Last updated {{date}}",
+    "blocked": {
+      "title": "Blocked",
+      "undo": "Unblock",
+      "done": "Unblock done",
+      "empty": "You haven’t blocked anyone."
+    },
+    "muted": {
+      "title": "Muted",
+      "undo": "Unmute",
+      "done": "Unmute done",
+      "empty": "You haven’t muted anyone."
+    },
+    "restricted": {
+      "title": "Restricted",
+      "undo": "Unrestrict",
+      "done": "Unrestrict done",
+      "empty": "You haven’t restricted anyone."
+    }
+  },
+  "analytics": {
+    "noProducts": "No products yet",
+    "back": "Back to Profile",
+    "title": "Business Analytics",
+    "subtitle": "Monitor growth across your businesses",
+    "exportCsv": "Export CSV",
+    "sheets": "Google Sheets",
+    "sheetsTitle": "Google Sheets Export",
+    "sheetsBody": "Sending straight to Google Sheets is not available yet. Use Export CSV to download your report, then open it in Google Sheets.",
+    "allBusinesses": "All Businesses",
+    "paidOnly": "Paid orders only",
+    "productSaves": "Product Saves",
+    "conversion": "Conversion",
+    "sales7": "Sales Performance — Last 7 Days",
+    "noSales": "No sales data yet",
+    "noSalesHint": "Sales will appear here once you receive orders",
+    "trend": "Engagement Trend",
+    "noEngagement": "No engagement data yet",
+    "viewCounts": "Product View Counts",
+    "addFirst": "Add your first product →",
+    "views": "Views",
+    "saves": "Saves",
+    "statusTitle": "Order Status Breakdown",
+    "performance": "Product Performance",
+    "stock": "{{n}} stock",
+    "recent": "Recent Orders",
+    "manage": "Manage Businesses",
+    "add": "Add Business",
+    "none": "You haven't created any businesses yet",
+    "createFirst": "Create Your First Business",
+    "edit": "Edit {{name}}",
+    "aBusiness": "business",
+    "addNew": "Add New Business",
+    "updated": "Updated {{time}}",
+    "loadFailed": "Your sales figures could not be loaded. Your orders are safe."
+  },
+  "telegram": {
+    "linkFailed": "Could not create a Telegram link. Try again.",
+    "enabled": "Telegram notifications enabled!",
+    "disabled": "Telegram notifications disabled",
+    "updateFailed": "Failed to update notification settings",
+    "disconnected": "Telegram disconnected",
+    "disconnectFailed": "Failed to disconnect Telegram",
+    "connected": "Connected",
+    "notConnected": "Not connected",
+    "disconnecting": "Disconnecting...",
+    "disconnect": "Disconnect Telegram",
+    "loading": "Loading Telegram settings...",
+    "title": "Telegram Notifications",
+    "how": "How to connect:",
+    "step3": "Come back here and refresh",
+    "expires": "The link works once and expires in 15 minutes.",
+    "open": "Open Telegram Bot",
+    "receive": "Receive Notifications",
+    "receiveHelp": "Orders, messages, task bids",
+    "relink": "Your earlier Telegram connection needs to be confirmed. Connect again with the link below to keep getting alerts.",
+    "unavailable": "Connecting Telegram is not available yet. We will let you know when it is.",
+    "subtitle": "Get order & message alerts on Telegram",
+    "connect": "Connect Telegram",
+    "refresh": "Refresh",
+    "step1": "Click <b>Open Telegram Bot</b> below",
+    "step2": "Press <b>Start</b> in the Telegram chat",
+    "connectedTo": "Connected to @{{bot}}. Type /stop in Telegram to disable anytime.",
+    "connectedStop": "Connected. Type /stop in Telegram to disable anytime."
   },
   "myBusiness": {
     "title": "My business",

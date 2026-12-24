@@ -28,6 +28,7 @@ beforeAll(() => {
   app.use('/api/showrooms', require('../../routes/showrooms'));
   app.use('/api/products', require('../../routes/products'));
   app.use('/api/feed', require('../../routes/feed'));
+  app.use('/api/orders', require('../../routes/salesSummary'));
   app.use('/api/orders', require('../../routes/orders'));
 });
 afterAll(async () => { for (const id of owners) await deleteUser(id); });
@@ -241,7 +242,9 @@ it('many accounts publishing at once do not use up the database connections', as
 it('the feed leaves out sections above the plan, like the website does', async () => {
   const p = await seller('pro');
   const site = await publish(p.owner, p.business, [{ type: 'hero' }, { type: 'live_location_tracking' }]);
-  const inFeed = async () => JSON.stringify((await request(app).get('/api/feed/businesses?limit=30')).body.items?.find((i) => JSON.stringify(i).includes(site.body.id)) ?? '');
+  // The feed sends only sections a card can draw, so the owner puts this one in the Spotlight.
+  await pool.query(`UPDATE showrooms SET spotlight_mode = 'single', spotlight_section_ids = '["live_location_tracking"]' WHERE id = $1`, [site.body.id]);
+  const inFeed = async () => String((await request(app).get('/api/feed/businesses?limit=30')).body.items?.find((i) => i.record.id === site.body.id)?.record.sections ?? '');
   expect(await inFeed()).toContain('live_location_tracking');
   await pool.query(`UPDATE business_subscriptions SET tier = 'premium' WHERE business_id = $1`, [p.business]);
   const card = await inFeed();

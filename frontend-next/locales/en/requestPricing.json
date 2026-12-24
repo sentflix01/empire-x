@@ -1,0 +1,17 @@
+{
+  "perNight": "Price per night",
+  "perItem": "Price per item",
+  "confirmed": "Price confirmed. The buyer can now pay you.",
+  "setFailed": "Could not set the price",
+  "declined": "Request declined. The buyer has been told.",
+  "declineFailed": "Could not decline the request",
+  "intro": "Set the price to confirm this request.",
+  "introStay": "Confirm this booking at the price per night, or lower it.",
+  "introListed": "Set the price to confirm this request (your website lists <b>{{price}}</b>).",
+  "introStayListed": "Confirm this booking at the price per night, or lower it (your website lists <b>{{price}}</b>).",
+  "inCurrency": "{{label}} in {{currency}}",
+  "total": "Total {{amount}}",
+  "confirm": "Confirm at this price",
+  "decline": "Decline",
+  "needsAccount": "Buyers need to know how to pay you. <a>Add a payment account</a>, then confirm the price."
+}

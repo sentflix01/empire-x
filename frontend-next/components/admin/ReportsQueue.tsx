@@ -22,6 +22,9 @@ import { apiErrorBody } from '@/lib/apiErrorMessage';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { CHILD_SAFETY_REASONS, REMOVABLE_TARGETS, actOnReport, type ModerationAction, type ModerationReport } from '@/lib/api/moderation';
+import { confirmAction } from '@/lib/confirmAction';
+import { tx } from '@/lib/tx';
+import { resolveMediaUrl } from '@/lib/media';
 
 const REASON_LABELS: Record<string, string> = {
   child_safety: 'Child safety', underage: 'May be under 18', self_harm: 'Suicide or self-harm',
@@ -30,7 +33,7 @@ const REASON_LABELS: Record<string, string> = {
   inappropriate: 'Inappropriate', auto_flagged: 'Flagged automatically', spam: 'Spam', other: 'Something else',
 };
 const TARGET_LABELS: Record<string, string> = {
-  post: 'Post', product: 'Listing', comment: 'Comment', message: 'Message', business_review: 'Business review', showroom: 'Website', user: 'Account',
+  post: 'Post', product: 'Listing', comment: 'Comment', message: 'Message', business_review: 'Business review', showroom: 'Website', story: 'Story', user: 'Account',
 };
 const RESTORED = 'Content restored';
 const ACTION_DONE: Record<ModerationAction, string> = {
@@ -45,13 +48,15 @@ function ReportCard({ report, onDone }: { report: ModerationReport; onDone: (id:
   const pending = Boolean(report.target_pending_review);
   const canRemove = REMOVABLE_TARGETS.includes(report.target_type) && !report.target_missing && (pending || !report.target_removed);
   const isSite = report.target_type === 'showroom';
+  // A story has no page of its own: open its photo or video.
+  const openLink = report.target_link ?? (report.target_type === 'story' ? resolveMediaUrl(report.target_media) : null);
   const reasonId = `report-reason-${report.id}`;
 
   const act = async (action: ModerationAction) => {
     if (action !== 'dismiss' && !reason.trim()) { toast.error('Write the reason first; the owner is told why.'); return; }
-    if (action === 'remove_content' && isSite && !window.confirm('Take this website down? Visitors see "This website is unavailable" until it is restored.')) return;
-    if (action === 'ban' && !window.confirm('Suspend this account? They are signed out right away.')) return;
-    if (action === 'dismiss' && pending && !window.confirm('Restore this content? Everyone can see it again and the evidence hold ends.')) return;
+    if (action === 'remove_content' && isSite && !(await confirmAction({ title: tx('confirmDialog.takeSiteDown.title', 'Take this website down?'), description: tx('confirmDialog.takeSiteDown.body', 'Visitors see “This website is unavailable” until it is restored.'), confirmLabel: tx('confirmDialog.takeSiteDown.action', 'Take down'), destructive: true }))) return;
+    if (action === 'ban' && !(await confirmAction({ title: tx('confirmDialog.suspend.title', 'Suspend this account?'), description: tx('confirmDialog.suspend.body', 'They are signed out right away.'), confirmLabel: tx('confirmDialog.suspend.action', 'Suspend'), destructive: true }))) return;
+    if (action === 'dismiss' && pending && !(await confirmAction({ title: tx('confirmDialog.restore.title', 'Restore this content?'), description: tx('confirmDialog.restore.body', 'Everyone can see it again and the evidence hold ends.'), confirmLabel: tx('confirmDialog.restore.action', 'Restore') }))) return;
     setBusy(action);
     try {
       await actOnReport(report.id, action, reason.trim());
@@ -68,25 +73,25 @@ function ReportCard({ report, onDone }: { report: ModerationReport; onDone: (id:
     <li className="bg-card border border-border/50 rounded-2xl p-4">
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-sm font-semibold">{TARGET_LABELS[report.target_type] ?? report.target_type}</p>
-        <span className={`text-[11px] px-2 py-0.5 rounded-full border ${severe ? 'bg-destructive/10 text-destructive border-destructive/30' : 'bg-secondary text-muted-foreground border-border/30'}`}>
+        <span className={`text-xs px-2 py-0.5 rounded-full border ${severe ? 'bg-destructive/10 text-destructive border-destructive/30' : 'bg-secondary text-muted-foreground border-border/30'}`}>
           {REASON_LABELS[report.reason] ?? report.reason}
         </span>
-        {pending && <span className="text-[11px] px-2 py-0.5 rounded-full bg-destructive/10 text-destructive">hidden until you decide</span>}
-        {report.target_removed && !pending && <span className="text-[11px] px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">{isSite ? 'already taken down' : 'already removed'}</span>}
+        {pending && <span className="text-xs px-2 py-0.5 rounded-full bg-destructive/10 text-destructive">hidden until you decide</span>}
+        {report.target_removed && !pending && <span className="text-xs px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">{isSite ? 'already taken down' : 'already removed'}</span>}
         {report.target_held && (
-          <span className="text-[11px] px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">
+          <span className="text-xs px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">
             evidence kept{report.target_held_until ? ` until ${new Date(report.target_held_until).toLocaleDateString()}` : ''}
           </span>
         )}
-        {report.target_owner_banned && <span className="text-[11px] px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">owner suspended</span>}
+        {report.target_owner_banned && <span className="text-xs px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">owner suspended</span>}
       </div>
 
       <blockquote className="mt-2 rounded-xl bg-secondary/60 px-3 py-2 text-sm whitespace-pre-wrap break-words line-clamp-4">
         {report.target_missing ? <span className="text-muted-foreground">The reported content no longer exists.</span>
           : report.target_preview || <span className="text-muted-foreground">No text preview.</span>}
       </blockquote>
-      {report.target_link && (
-        <Link href={report.target_link} target="_blank" className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
+      {openLink && (
+        <Link href={openLink} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
           Open the reported {(TARGET_LABELS[report.target_type] ?? 'item').toLowerCase()} <ExternalLink className="w-3 h-3" aria-hidden />
         </Link>
       )}
@@ -97,7 +102,7 @@ function ReportCard({ report, onDone }: { report: ModerationReport; onDone: (id:
         </p>
       )}
       {report.details && <p className="text-xs text-muted-foreground mt-2">Reporter&apos;s note: {report.details}</p>}
-      <p className="text-[11px] text-muted-foreground mt-1">
+      <p className="text-xs text-muted-foreground mt-1">
         Owner: {report.target_owner_name || report.target_owner_email || 'unknown'}
         {' · '}Reported by {report.is_automated ? 'the automatic content check' : report.reporter_email ?? 'a deleted account'}
         {' · '}{formatDistanceToNow(new Date(report.created_at), { addSuffix: true })}

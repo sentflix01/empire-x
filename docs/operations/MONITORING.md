@@ -1,6 +1,6 @@
 # Nodbusiness — Monitoring
 
-> **Last updated:** 2026-12-23
+> **Last updated:** 2026-12-23 (backup failure reason); 2026-12-22 (alerts checked in Sentry, NB-350)
 > **Current monitoring stack:** cron-job.org + UptimeRobot + Sentry + Render Logs
 
 ---
@@ -247,8 +247,27 @@ Features:
 
 ### Alert checks (every 15 minutes)
 
+**Since 2026-12-21 (audit NB-069):** `alert-checks` also runs inside the backend every 15 minutes
+(`backend/lib/inProcessJobs.ts`, behind its job lease), because GitHub delays scheduled workflows by hours. A new
+`jobs_late` alert lists the 15-minute jobs (and hourly stories cleanup) whose last finished run in `job_leases` is
+over 2 hours old (SEV3) or over 6 hours old (SEV2). It shows on the DevOps page; like other SEV2/SEV3 alerts it is not
+paged.
+
+**Since 2026-12-21 (audit NB-086):** order emails go through the `email_outbox` table (`backend/lib/emailOutbox.ts`).
+The `email_outbox_failed` alert counts emails that failed all 6 tries in the last 24 hours: SEV3 from 1, SEV2 from 10.
+It usually means the mail provider (Resend or SMTP) is down or rejecting mail. To look:
+`SELECT kind, status, attempts, last_error, created_at FROM email_outbox WHERE status <> 'sent' ORDER BY created_at DESC LIMIT 50;`
+To send a failed email again once the provider works: `UPDATE email_outbox SET status='pending', attempts=0, next_attempt_at=NOW() WHERE id = '…';`
+(the next `email-outbox` run sends it). `email-outbox` is also watched by `jobs_late`.
+
+**Since 2026-12-21 (audit NB-351):** the `jobs_failed` alert (SEV3) lists every job, daily ones included, whose
+latest run in `job_leases` failed in the last 25 hours. A failed job answers `500 { reason }` with a short code
+(never a message); the scheduled-jobs annotation shows it, e.g. `database-backup answered HTTP 500 (reason:
+auth_failure)`. To look: `SELECT name, last_status, last_finished_at FROM job_leases WHERE last_status = 'failed';`
+
 The thresholds in `backend/lib/alerts.ts` (error spike, payment success rate, backup age,
-Redis) are evaluated by the `alert-checks` scheduled job every 15 minutes
+Redis; the error spike counts every captured error in the last 60 minutes from
+`error_counts_minute`, not distinct fingerprints, audit NB-304, migrate123) are evaluated by the `alert-checks` scheduled job every 15 minutes
 (`.github/workflows/scheduled-jobs.yml` → `POST /api/internal/jobs/alert-checks`), not only
 when an admin opens the DevOps page (audit NB-055). Each **SEV1** alert, and a backup older
 than 50 hours or missing (`backup_stale` / `backup_missing` at SEV2, DECISIONS 2026-12-09
@@ -266,6 +285,10 @@ only. Urgent child-safety reports use the same channels and claim rows
 This still depends on GitHub Actions running the schedule and on the backend answering; keep
 the external uptime monitor (UptimeRobot, section 2) as the check that does not.
 
+**Checked in Sentry on 2026-12-22 (read-only):** the rule "Send a notification for high priority issues" is on in both
+projects and last fired on 9 and 10 December; one uptime monitor checks the backend's `/health` every 5 minutes. There are
+no metric alerts, for example on the error rate; the free plan includes 20 metric monitors.
+
 ---
 
 ## Metrics Endpoint (Admin Only)
@@ -282,9 +305,33 @@ Returns:
     "totalCount": 3,
     "idleCount": 2,
     "waitingCount": 0
+  },
+  "web_vitals": [
+    { "metric": "LCP", "route": "/feed", "samples": 120, "p75": 2300 }
+  ],
+  "requests": {
+    "window_minutes": 60, "uptime_seconds": 86400, "requests": 1200,
+    "errors_5xx": 2, "too_many_requests": 5, "success_rate": 0.9983,
+    "p50_ms": 100, "p95_ms": 500, "p99_ms": 1500
   }
 }
 ```
+
+`requests` (audit NB-191) covers the last hour on this instance, without health checks, and starts again after a restart.
+Targets and how to read it: [SLO.md](../infrastructure/SLO.md).
+
+### Core Web Vitals (NB-334)
+
+A sample of real page loads (`NEXT_PUBLIC_WEB_VITALS_SAMPLE_RATE`, default 10% in production) sends LCP, INP, CLS,
+FCP and TTFB to `POST /api/vitals` when the page is hidden (`frontend-next/components/WebVitals.tsx`). The backend
+writes one log line per metric (`event: "web_vital"`, with `metric`, `value`, `rating`, `route`) and keeps the last 200
+values per metric and route in memory (`web_vitals` above: p75 per instance, reset on restart; at most 100 routes per
+metric). No personal data: routes are patterns (`/profile/:id`), with no query, user id or IP.
+
+- **Read p75:** `GET /api/metrics` as an admin, or search Render logs for `web_vital` and the route.
+- **Targets (p75, Google):** LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1; FCP ≤ 1.8 s and TTFB ≤ 0.8 s are diagnostics.
+- **Long-term trends** need the log drain (or a paid tool such as Vercel Speed Insights); see DECISIONS 2026-12-21
+  (batch 21).
 
 ---
 
@@ -293,6 +340,9 @@ Returns:
 Set these up before real users arrive:
 
 - [ ] UptimeRobot email alert configured ✅
+- [ ] A **second person or address** on both alerts (NB-350, owner step): with one inbox, one missed email means nobody knows.
+      UptimeRobot Free also sends to Google Chat, Discord or Pushover. Sentry's free plan has one user and email only,
+      so forward its emails to a second address.
 - [ ] Sentry alert rule: >10 new errors/hour
 - [ ] Telegram bot set up (`TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`) for deploy failure alerts
 - [ ] cron-job.org keep-alive job running ✅
@@ -303,4 +353,4 @@ Set these up before real users arrive:
 
 - **No structured log aggregation yet** — logs live in Render's built-in log viewer (7 day retention on free tier). When ready for production, add Render Log Drain → Papertrail or Logtail.
 - **No APM yet** — Sentry performance monitoring is configured but not fully instrumented. Add `@sentry/profiling-node` for production APM.
-- **Upstash free tier quota** — when Redis stops answering, BullMQ jobs run in-process, the sensitive auth rate limiters fall back to per-instance memory counts (the global limiter already counts in memory), token revocation falls back to Postgres (`auth_security_state`) and the Socket.IO adapter stops sharing rooms across instances. Monitor the Upstash dashboard and upgrade if needed.
+- **Upstash free tier quota** — when Redis stops answering, BullMQ jobs run in-process, the sensitive auth rate limiters fall back to per-instance memory counts (the global limiter already counts in memory), token revocation falls back to Postgres (`auth_security_state`) and the Socket.IO adapter stops sharing rooms across instances. A Redis command that takes longer than 2 s fails rather than waiting (audit NB-083), so a slow Redis shows up as these fallbacks, not as slow requests. Monitor the Upstash dashboard and upgrade if needed.

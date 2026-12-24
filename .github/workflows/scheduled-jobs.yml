@@ -6,13 +6,23 @@ name: Scheduled jobs
 # instead; the request also wakes the server. Jobs are idempotent and each run
 # holds a lease row (job_leases), so the in-process timers can keep running too.
 #
+# GitHub runs schedules best-effort: 15-minute runs have arrived hours apart.
+# Every 15-minute job therefore also has an in-process timer (NB-069,
+# backend/lib/inProcessJobs.ts for alert-checks, auth-state-cleanup and
+# email-outbox), and
+# the jobs_late alert names a job whose last run is over 2 hours old. This
+# repository is public, so these runs cost no Actions minutes.
+#
 #   every 15 minutes  subscription-lifecycle direct-order-expiry stories-cleanup
 #                     auth-state-cleanup business-deletions alert-checks
+#                     appointment-reminders email-outbox (retries order emails, NB-086)
 #   daily 01:23 UTC   database-backup (skips if the last successful backup is
 #                     under 23 h old), showroom-digests (7-day throttle per
-#                     showroom) and moderation-purge (deletes moderator-removed
+#                     showroom), moderation-purge (deletes moderator-removed
 #                     content 180 days after the decision or a closed appeal,
-#                     unless an evidence hold keeps it)
+#                     unless an evidence hold keeps it) and verification-cleanup
+#                     (deletes identity images 30 days after the review
+#                     decision and uploads never submitted after 24 h, NB-472)
 #
 # A 409 means the previous run of that job still holds its lease. It is shown
 # as a warning; once that run has been going for over an hour it fails the run,
@@ -21,7 +31,11 @@ name: Scheduled jobs
 # Setup (GitHub → Settings → Secrets and variables → Actions):
 #   JOBS_SECRET   the same 32+ character value as JOBS_SECRET on the backend
 #   BACKEND_URL   e.g. https://nodbusiness-backend-9psf.onrender.com
-# Until both are set the workflow does nothing.
+# Until both are set the workflow fails with an error annotation.
+# Missing secrets FAIL the run (audit NB-301), so a green run always means the
+# job really ran. To go back to a warning-only skip, set the repository
+# variable ALLOW_UNCONFIGURED_SAFETY_JOBS=true (Settings → Secrets and
+# variables → Actions → Variables). Decision: project-brain/DECISIONS.md, 2026-12-18.
 
 on:
   schedule:
@@ -49,23 +63,29 @@ jobs:
   run:
     name: Run backend jobs
     runs-on: ubuntu-latest
-    # Wake-up (up to ~9 min with retries) plus 7 jobs x 300 s, or 3 daily jobs x 1200 s, must fit.
-    timeout-minutes: 75
+    # Wake-up (up to ~9 min with retries) plus 7 jobs x 300 s, or 5 daily jobs x 1200 s (each normally takes far
+    # less), must fit.
+    timeout-minutes: 110
     steps:
       - name: Call each job
         env:
           JOBS_SECRET: ${{ secrets.JOBS_SECRET }}
           BACKEND_URL: ${{ secrets.BACKEND_URL }}
           JOB_SET: ${{ github.event.schedule == '23 1 * * *' && 'daily' || inputs.set || 'frequent' }}
+          ALLOW_UNCONFIGURED: ${{ vars.ALLOW_UNCONFIGURED_SAFETY_JOBS }}
         run: |
           if [ -z "$JOBS_SECRET" ] || [ -z "$BACKEND_URL" ]; then
-            echo "JOBS_SECRET or BACKEND_URL is not set; skipping."
-            exit 0
+            if [ "$ALLOW_UNCONFIGURED" = "true" ]; then
+              echo "::warning title=Scheduled jobs SKIPPED::JOBS_SECRET or BACKEND_URL is not set; no job ran (ALLOW_UNCONFIGURED_SAFETY_JOBS=true)."
+              exit 0
+            fi
+            echo "::error title=Scheduled jobs NOT RUN::JOBS_SECRET or BACKEND_URL is not set, so no job ran (backups, expiry, alerts). Set both secrets (audit NB-301)."
+            exit 1
           fi
           if [ "$JOB_SET" = "daily" ]; then
-            jobs="database-backup showroom-digests moderation-purge"; max_time=1200
+            jobs="database-backup showroom-digests moderation-purge verification-cleanup data-retention"; max_time=1200
           else
-            jobs="subscription-lifecycle direct-order-expiry stories-cleanup auth-state-cleanup business-deletions alert-checks appointment-reminders"; max_time=300
+            jobs="subscription-lifecycle direct-order-expiry stories-cleanup auth-state-cleanup business-deletions alert-checks appointment-reminders email-outbox"; max_time=300
           fi
           # Wake a sleeping instance first (cold starts can take ~60 s).
           curl -s -o /dev/null --max-time 120 --retry 3 --retry-delay 10 "$BACKEND_URL/health" || true
@@ -87,7 +107,8 @@ jobs:
                 echo "::warning title=$job skipped::$job is still running from an earlier call (${running}s); skipped this time."
               fi
             elif [ "$code" != "200" ]; then
-              echo "::error title=$job failed::$job answered HTTP $code"
+              reason=$(jq -r '.reason // empty' response.json 2>/dev/null || true)
+              echo "::error title=$job failed::$job answered HTTP $code${reason:+ (reason: $reason)}"
               failed=1
             fi
           done

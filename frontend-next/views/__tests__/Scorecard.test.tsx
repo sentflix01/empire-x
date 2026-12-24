@@ -1,7 +1,9 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ user: { id: 'user-1' }, authChecked: true, isAuthenticated: true }) }));
 import Scorecard from '@/views/Scorecard';
+import { renderWithQuery } from '@/test/utils/renderWithQuery';
 
 const { api } = vi.hoisted(() => ({ api: { get: vi.fn() } }));
 vi.mock('@/lib/api/client', () => ({ default: api }));
@@ -27,7 +29,7 @@ describe('Scorecard', () => {
   });
 
   it('shows the live signals without the removed generated-docs tiles', async () => {
-    render(<Scorecard />);
+    renderWithQuery(<Scorecard />);
 
     expect(await screen.findByText('API endpoints')).toBeInTheDocument();
     expect(screen.getByText('392')).toBeInTheDocument();

@@ -26,5 +26,8 @@
   ],
   "impact": "A future committed key would not be caught before reaching main.",
   "fix": "Enable GitHub secret scanning + push protection and add a gitleaks job (pinned by SHA) with fetch-depth: 0; replace the real project hostname in docs with a placeholder.",
-  "effort": "S"
+  "effort": "S",
+  "resolution": "fixed",
+  "fixed_in": "FIXES.md (F-024); gitleaks in .github/workflows/ci.yml",
+  "resolution_note": "GitHub secret scanning is still off (checked 2026-12-21). Owner step, free on a public repository."
 }

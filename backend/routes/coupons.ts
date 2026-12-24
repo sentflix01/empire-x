@@ -4,6 +4,8 @@ import pool from '../db/pool';
 import { requireAuth } from '../middleware/auth';
 import { checkTierLimit } from '../middleware/tierLimit';
 import { isUuid } from '../lib/uuidParams';
+import { isAdminWithMfa } from '../lib/adminMfa';
+import { recordAdminOverride } from '../lib/adminOverride';
 
 const router = Router();
 
@@ -84,7 +86,8 @@ router.patch('/:id/toggle', requireAuth, async (req: Request, res: Response) => 
   try {
     const { rows } = await pool.query('SELECT seller_id, is_active FROM coupons WHERE id=$1', [req.params.id]);
     if (!rows.length) { res.status(404).json({ error: 'Coupon not found' }); return; }
-    if (rows[0].seller_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
+    if (rows[0].seller_id !== req.user!.id && !isAdminWithMfa(req.user)) { res.status(403).json({ error: 'Forbidden' }); return; }
+    recordAdminOverride(req, rows[0].seller_id);
     const { rows: updated } = await pool.query('UPDATE coupons SET is_active=NOT is_active,updated_at=NOW() WHERE id=$1 RETURNING *', [req.params.id]);
     res.json(updated[0]);
   } catch { res.status(500).json({ error: 'Failed to toggle coupon' }); }
@@ -94,7 +97,8 @@ router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
     const { rows } = await pool.query('SELECT seller_id FROM coupons WHERE id=$1', [req.params.id]);
     if (!rows.length) { res.status(404).json({ error: 'Coupon not found' }); return; }
-    if (rows[0].seller_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
+    if (rows[0].seller_id !== req.user!.id && !isAdminWithMfa(req.user)) { res.status(403).json({ error: 'Forbidden' }); return; }
+    recordAdminOverride(req, rows[0].seller_id);
     await pool.query('DELETE FROM coupons WHERE id=$1', [req.params.id]);
     res.json({ success: true });
   } catch { res.status(500).json({ error: 'Failed to delete coupon' }); }

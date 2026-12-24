@@ -1,17 +1,20 @@
 'use client';
 
 import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from "react";
-import { X, Send, RotateCcw, Wifi, WifiOff, Compass, Square, Copy, Check, Package, Store, Globe, FileText, Sparkles } from "lucide-react";
+import { BookOpen, X, Send, RotateCcw, Wifi, WifiOff, Compass, Square, Copy, Check, Package, Store, Globe, FileText, Sparkles } from "lucide-react";
 import Link from "next/link";
 import AssistantMarkdown, { isSafeAppHref } from "@/components/ai/AssistantMarkdown";
 import client from "@/lib/api/client";
 import { streamAiChat, StreamFailedError } from "@/lib/ai/streamChat";
 import { offlineAnswer } from "@/lib/aiOffline";
 import { useTranslation } from "react-i18next";
+import '@/lib/english/ai';
 import { useAuth } from "@/lib/AuthContext";
 import { usePathname } from "next/navigation";
 import { apiErrorBody, apiErrorMessage } from '@/lib/apiErrorMessage';
 import { BRAND } from '@/lib/brandAssets';
+import { accountDataAllowed } from '@/lib/aiAccountData';
+import AiAccountDataSwitch from '@/components/AiAccountDataSwitch';
 
 interface AssistantSourceLink {
   label: string;
@@ -131,8 +134,7 @@ function AssistantFlipCoin() {
           <img src={BRAND.iconOnBlue} alt="" width={48} height={48} className="h-10 w-10 rounded-full object-contain" />
         </span>
         <span className="ai-flip-coin-face ai-flip-coin-back">
-          <span className="text-[10px] font-black leading-none text-white">AI</span>
-          <span className="mt-0.5 text-[7px] font-bold uppercase leading-none tracking-wide text-white/80">Assistant</span>
+          <span className="text-lg font-black leading-none text-white">AI</span>
         </span>
       </span>
     </span>
@@ -146,11 +148,10 @@ function PageGuideFlipCoin() {
       <span className="pg-flip-coin-inner">
         <span className="pg-flip-coin-face pg-flip-coin-front">
           {/* Question mark face — white background, same as AI coin front */}
-          <span className="text-2xl font-black leading-none text-primary">?</span>
+          <span className="text-2xl font-black leading-none text-brand-blue">?</span>
         </span>
         <span className="pg-flip-coin-face pg-flip-coin-back">
-          <span className="text-[10px] font-black leading-none text-white">Page</span>
-          <span className="mt-0.5 text-[7px] font-bold uppercase leading-none tracking-wide text-white/80">Guide</span>
+          <BookOpen className="h-6 w-6 text-white" />
         </span>
       </span>
     </span>
@@ -549,6 +550,7 @@ function AiAssistantWidget() {
         viewport: getViewportClass(),
         language: guideLanguage,
         tourMode: isTourRequest,
+        accountData: accountDataAllowed(),
       },
     };
     const tourMovedOn = () => isTourRequest && (!tourActiveRef.current || previousPathname.current !== requestPath);
@@ -705,8 +707,9 @@ function AiAssistantWidget() {
             : "bg-primary hover:scale-110 hover:shadow-primary/30 hover:shadow-xl"
           }`}
         style={btnStyle}
-        title={t('ai.title') + ' (drag to move)'}
-        aria-label={t('ai.title')}
+        title={t('ai.launcherLabel') + ' (drag to move)'}
+        // The name contains the coin's visible words "AI Assistant" (audit NB-073; WCAG 2.5.3 Label in Name).
+        aria-label={t('ai.launcherLabel')}
         data-floating-launcher="">
         {open ? <X className="w-5 h-5 text-white" /> : <AssistantFlipCoin />}
         {!open && visibleMessages.length > 0 && (
@@ -729,8 +732,8 @@ function AiAssistantWidget() {
               <p className="text-white font-semibold text-sm leading-none">{t('ai.title')}</p>
               <div className="flex items-center gap-1 mt-0.5">
                 {online
-                  ? <><Wifi className="w-2.5 h-2.5 text-white/70" /><p className="text-white/70 text-[10px]">{t('ai.online')}</p></>
-                  : <><WifiOff className="w-2.5 h-2.5 text-white/60" /><p className="text-white/60 text-[10px]">{t('ai.offlineMode')}</p></>
+                  ? <><Wifi className="w-2.5 h-2.5 text-white/70" /><p className="text-white/70 text-xs">{t('ai.online')}</p></>
+                  : <><WifiOff className="w-2.5 h-2.5 text-white/60" /><p className="text-white/60 text-xs">{t('ai.offlineMode')}</p></>
                 }
               </div>
             </div>
@@ -739,7 +742,7 @@ function AiAssistantWidget() {
                 onClick={endTour}
                 title={t("ai.endTour")}
                 aria-label={t("ai.endTour")}
-                className="min-h-11 min-w-11 shrink-0 rounded-full border border-white/35 px-2 text-[11px] font-medium text-white hover:bg-white/10 transition-colors"
+                className="min-h-11 min-w-11 shrink-0 rounded-full border border-white/35 px-2 text-xs font-medium text-white hover:bg-white/10 transition-colors"
               >
                 <span className="flex items-center justify-center gap-1.5"><Square className="h-3.5 w-3.5 shrink-0" /><span className="hidden sm:inline">{t("ai.endTour")}</span></span>
               </button>
@@ -759,7 +762,7 @@ function AiAssistantWidget() {
               <div className="space-y-3 pt-1">
                 <div className="flex items-start gap-2">
                   <span className="mt-0.5 shrink-0"><AssistantLogo size="sm" animated /></span>
-                  <div className="bg-white border border-primary/30 rounded-2xl rounded-tl-sm px-3 py-2.5 max-w-[88%] shadow-sm">
+                  <div className="bg-card border border-primary/30 rounded-2xl rounded-tl-sm px-3 py-2.5 max-w-[88%] shadow-sm">
                     <p className="text-sm text-foreground leading-relaxed">
                       {t(user ? 'ai.welcomeMessage' : 'ai.welcomeGuest')}
                     </p>
@@ -770,7 +773,7 @@ function AiAssistantWidget() {
                     <button
                       key={s}
                       onClick={() => sendMessage(s)}
-                      className="px-2.5 py-1 rounded-full border border-primary/30 text-primary text-[11px] font-medium hover:bg-primary-subtle transition-colors"
+                      className="px-2.5 py-1 rounded-full border border-primary/30 text-primary text-xs font-medium hover:bg-primary-subtle transition-colors"
                     >
                       {s}
                     </button>
@@ -782,7 +785,7 @@ function AiAssistantWidget() {
                       type="button"
                       onClick={startTour}
                       disabled={loading}
-                      className="min-h-11 w-full rounded-xl border border-primary/30 bg-white px-3 py-2 text-left text-sm font-semibold text-primary-subtle-foreground shadow-sm transition-colors hover:bg-primary-subtle disabled:opacity-50"
+                      className="min-h-11 w-full rounded-xl border border-primary/30 bg-card px-3 py-2 text-left text-sm font-semibold text-primary-subtle-foreground shadow-sm transition-colors hover:bg-primary-subtle disabled:opacity-50"
                     >
                       <span className="flex items-center gap-2"><Compass className="h-4 w-4 shrink-0" />{t("ai.startTour")}</span>
                     </button>
@@ -802,7 +805,7 @@ function AiAssistantWidget() {
                     <div className={`px-3 py-2.5 rounded-2xl text-sm leading-relaxed
                       ${m.role === "user"
                         ? "bg-primary text-white rounded-br-sm whitespace-pre-wrap"
-                        : "bg-white text-foreground border border-primary/30 rounded-bl-sm shadow-sm"
+                        : "bg-card text-foreground border border-primary/30 rounded-bl-sm shadow-sm"
                       }`}>
                       {isAssistant ? <AssistantMarkdown text={m.content} /> : m.content}
                       {m.streaming && <span className="ml-0.5 inline-block h-3.5 w-1.5 translate-y-0.5 animate-pulse rounded-sm bg-primary/60 align-baseline" aria-hidden="true" />}
@@ -814,7 +817,7 @@ function AiAssistantWidget() {
                           const Icon = SOURCE_ICONS[source.kind] ?? FileText;
                           return (
                             <Link key={source.href} href={source.href}
-                              className="inline-flex max-w-[11rem] items-center gap-1 rounded-full border border-primary/25 bg-white px-2 py-0.5 text-[11px] text-primary-subtle-foreground hover:bg-primary-subtle">
+                              className="inline-flex max-w-[11rem] items-center gap-1 rounded-full border border-primary/25 bg-card px-2 py-0.5 text-xs text-primary-subtle-foreground hover:bg-primary-subtle">
                               <Icon className="h-3 w-3 shrink-0" aria-hidden="true" />
                               <span className="truncate">{source.label}</span>
                             </Link>
@@ -824,16 +827,16 @@ function AiAssistantWidget() {
                     )}
                     {/* Timestamp, offline badge, copy */}
                     <div className="flex items-center gap-1 px-1">
-                      <span className="text-[10px] text-muted-foreground/60">{fmtTime(m.ts)}</span>
+                      <span className="text-xs text-muted-foreground/60">{fmtTime(m.ts)}</span>
                       {m.offline && isAssistant && (
-                        <span className="text-[9px] text-muted-foreground/50 flex items-center gap-0.5">
+                        <span className="text-xs text-muted-foreground/50 flex items-center gap-0.5">
                           <WifiOff className="w-2 h-2" /> {t('ai.offline')}
                         </span>
                       )}
                       {isAssistant && !m.offline && !m.streaming && (
                         <button type="button" onClick={() => copyReply(m)}
                           aria-label={copiedTs === m.ts ? t('ai.copied') : t('ai.copy')} title={copiedTs === m.ts ? t('ai.copied') : t('ai.copy')}
-                          className="ml-1 inline-flex h-6 items-center gap-1 rounded-full px-1.5 text-[10px] text-muted-foreground hover:bg-secondary hover:text-foreground">
+                          className="ml-1 inline-flex h-6 items-center gap-1 rounded-full px-1.5 text-xs text-muted-foreground hover:bg-secondary hover:text-foreground">
                           {copiedTs === m.ts ? <Check className="h-3 w-3" aria-hidden="true" /> : <Copy className="h-3 w-3" aria-hidden="true" />}
                           {copiedTs === m.ts ? t('ai.copied') : t('ai.copy')}
                         </button>
@@ -844,7 +847,7 @@ function AiAssistantWidget() {
                       <div className="flex flex-wrap gap-1.5 pt-0.5">
                         {m.suggestions.map((q) => (
                           <button key={q} type="button" onClick={() => sendMessage(q)}
-                            className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-white/80 px-2.5 py-1 text-left text-[11px] font-medium text-primary hover:bg-primary-subtle">
+                            className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-card/80 px-2.5 py-1 text-left text-xs font-medium text-primary hover:bg-primary-subtle">
                             <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />{q}
                           </button>
                         ))}
@@ -860,7 +863,7 @@ function AiAssistantWidget() {
             {loading && !visibleMessages.some(m => m.streaming && m.content) && (
               <div className="flex items-end gap-2">
                 <span className="shrink-0"><AssistantLogo size="xs" animated /></span>
-                <div className="bg-white border border-primary/30 rounded-2xl rounded-bl-sm px-4 py-3 shadow-sm">
+                <div className="bg-card border border-primary/30 rounded-2xl rounded-bl-sm px-4 py-3 shadow-sm">
                   <div className="flex gap-1">
                     {[0, 1, 2].map(i => (
                       <div key={i} className="w-1.5 h-1.5 rounded-full bg-muted-foreground/50 animate-bounce"
@@ -873,8 +876,10 @@ function AiAssistantWidget() {
             <div ref={bottomRef} />
           </div>
 
+          {user && <AiAccountDataSwitch />}
+
           {/* Input */}
-          <div className="shrink-0 px-3 py-3 border-t border-primary/30 bg-white/95 flex items-center gap-2">
+          <div className="shrink-0 px-3 py-3 border-t border-primary/30 bg-card/95 flex items-center gap-2">
             <input ref={inputRef} value={input} onChange={e => setInput(e.target.value)}
               onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); } }}
               placeholder={online ? t('ai.placeholder') : t('ai.placeholderOffline')}

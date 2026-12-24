@@ -3,6 +3,10 @@ import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import pool from '../db/pool';
 
+// These tests cover account linking, not the sign-in nonce (NB-330), which
+// test/db/auditMediumBatch5.db.test.js covers against a real database.
+process.env.GOOGLE_NONCE_REQUIRED = 'false';
+
 // Audit 2026-10-15 F-H1: an attacker who registers a victim's email first must
 // not keep a working password after the victim registers or uses Google.
 
@@ -55,8 +59,9 @@ describe('POST /register on an existing unverified account', () => {
     mockPool.query.mockResolvedValueOnce({ rows: [{ id: 'user-1', is_verified: false, is_banned: false }] });
     const response = await request(app).post('/api/auth/register')
       .send({ email: 'Victim@Example.com', password: 'victim-password', full_name: 'Victim', ...ADULT });
-    expect(response.status).toBe(200);
-    expect(response.body.pendingVerification).toBe(true);
+    // Same answer as a brand-new sign-up (audit NB-078).
+    expect(response.status).toBe(201);
+    expect(response.body.pendingVerification).toBeUndefined();
     const update = findCall(/^UPDATE users SET/);
     expect(update![0]).toContain('password_hash = $1');
     expect(update![0]).toContain('is_verified = FALSE');
@@ -68,10 +73,10 @@ describe('POST /register on an existing unverified account', () => {
     expect(update![1].slice(5)).toEqual([1990, TERMS_VERSION]);
   });
 
-  it('still refuses to touch a verified account', async () => {
+  it('still refuses to touch a verified account, without saying it exists', async () => {
     mockPool.query.mockResolvedValueOnce({ rows: [{ id: 'user-1', is_verified: true, is_banned: false }] });
     const response = await request(app).post('/api/auth/register').send({ email: 'a@example.com', password: 'whatever-123', ...ADULT });
-    expect(response.status).toBe(409);
+    expect(response.status).toBe(201);
     expect(findCall(/^UPDATE users/)).toBeUndefined();
   });
 });

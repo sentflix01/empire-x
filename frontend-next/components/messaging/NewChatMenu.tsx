@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Menu, Users, Radio, ShieldCheck } from "lucide-react";
 import CreateGroupDialog from "@/components/messaging/CreateGroupDialog";
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/messages';
 
 export default function NewChatMenu({ onCreated }: { user?: unknown; contacts?: unknown; onCreated?: () => void }) {
   const { t } = useTranslation();

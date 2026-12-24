@@ -1,7 +1,7 @@
 ﻿'use client'
 import RateBusinessPrompt from '@/components/orders/RateBusinessPrompt';
 import React, { useState, useEffect } from "react";
-import Image from "next/image";
+import SafeImage from '@/components/ui/SafeImage';
 import Link from "next/link";
 import { entities, type Order } from "@/lib/api/entities";
 import { useAuth } from "@/lib/AuthContext";
@@ -15,6 +15,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { fromNow } from "@/lib/date";
 import { useTranslation } from 'react-i18next';
+import PageSkeleton from '@/components/ui/PageSkeleton';
+import ErrorState from '@/components/ui/ErrorState';
+import EmptyState from '@/components/ui/EmptyState';
+import LoadingState from '@/components/ui/LoadingState';
+import '@/lib/english/checkout';
+import '@/lib/english/orderStatus';
+import '@/lib/english/orders';
 import { generateInvoice } from "@/lib/generateInvoice";
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
@@ -32,6 +39,7 @@ import { MEETING_MODE_LABEL, type MeetingMode } from '@/lib/professional';
 import { MessageCircle, type LucideIcon } from 'lucide-react';
 import { useStartChat } from '@/lib/messaging';
 import OrderBreakdown from '@/components/orders/OrderBreakdown';
+import { confirmAction } from '@/lib/confirmAction';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { TODO_NAMES, type TodoName } from '@/lib/api/businessOverview';
 
@@ -91,13 +99,17 @@ function DeliveryTimeline({ orderId, isSeller }: { orderId: string; isSeller: bo
   const [loadFailed, setLoadFailed] = useState(false);
 
   // Backend contract (audit F-003): GET /api/delivery/order/:orderId, POST /api/delivery.
+  // No state updates after the timeline closes (a late answer used to set
+  // state on an unmounted component).
+  const live = React.useRef(true);
+  React.useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
   const load = React.useCallback(() => {
     setLoading(true);
     setLoadFailed(false);
     client.get(`/api/delivery/order/${orderId}`)
-      .then(r => setUpdates(Array.isArray(r.data) ? r.data : []))
-      .catch(() => setLoadFailed(true))
-      .finally(() => setLoading(false));
+      .then(r => { if (live.current) setUpdates(Array.isArray(r.data) ? r.data : []); })
+      .catch(() => { if (live.current) setLoadFailed(true); })
+      .finally(() => { if (live.current) setLoading(false); });
   }, [orderId]);
 
   useEffect(() => { load(); }, [load]);
@@ -120,9 +132,7 @@ function DeliveryTimeline({ orderId, isSeller }: { orderId: string; isSeller: bo
   };
 
   if (loading) return (
-    <div className="flex justify-center py-4">
-      <Loader2 className="w-4 h-4 animate-spin text-primary" />
-    </div>
+    <LoadingState className="py-4" />
   );
 
   const latestStatus = updates[updates.length - 1]?.status;
@@ -146,10 +156,10 @@ function DeliveryTimeline({ orderId, isSeller }: { orderId: string; isSeller: bo
           const done = i <= latestIdx;
           return (
             <div key={step} className="relative flex flex-col items-center gap-1 z-10">
-              <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold transition-all ${done ? "bg-primary text-white" : "bg-border/40 text-muted-foreground"}`}>
+              <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition-all ${done ? "bg-primary text-white" : "bg-border/40 text-muted-foreground"}`}>
                 {done ? "✓" : i + 1}
               </div>
-              <span className="text-[9px] text-muted-foreground whitespace-nowrap hidden sm:block">{stepLabel(step)}</span>
+              <span className="text-xs text-muted-foreground whitespace-nowrap hidden sm:block">{stepLabel(step)}</span>
             </div>
           );
         })}
@@ -164,11 +174,11 @@ function DeliveryTimeline({ orderId, isSeller }: { orderId: string; isSeller: bo
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold">{stepLabel(u.status)}</span>
-                  <span className="text-[10px] text-muted-foreground shrink-0">{fromNow(u.created_at)}</span>
+                  <span className="text-xs text-muted-foreground shrink-0">{fromNow(u.created_at)}</span>
                 </div>
-                {u.note && <p className="text-[11px] text-muted-foreground">{u.note}</p>}
+                {u.note && <p className="text-xs text-muted-foreground">{u.note}</p>}
                 {u.location && (
-                  <p className="text-[11px] text-muted-foreground flex items-center gap-1">
+                  <p className="text-xs text-muted-foreground flex items-center gap-1">
                     <MapPin className="w-2.5 h-2.5" />{u.location}
                   </p>
                 )}
@@ -209,12 +219,14 @@ function DeliveryTimeline({ orderId, isSeller }: { orderId: string; isSeller: bo
                 {DELIVERY_STEPS.map(s => <option key={s} value={s}>{stepLabel(s)}</option>)}
               </select>
               <input
+                aria-label={t('orders.notePlaceholder')}
                 placeholder={t('orders.notePlaceholder')}
                 value={note}
                 onChange={e => setNote(e.target.value)}
                 className="w-full text-xs border border-border/50 rounded-lg px-2.5 py-1.5 bg-card outline-none focus:ring-1 focus:ring-primary/40"
               />
               <input
+                aria-label={t('orders.locationPlaceholder')}
                 placeholder={t('orders.locationPlaceholder')}
                 value={location}
                 onChange={e => setLocation(e.target.value)}
@@ -269,7 +281,8 @@ function ReturnRequestForm({ order, onSubmitted }: { order: any; onSubmitted: ()
         {RETURN_REASONS.map(([value, key]) => <option key={value} value={value}>{t(`orders.returnReason.${key}`)}</option>)}
       </select>
       <textarea
-        placeholder={t('orders.additionalDetails')}
+        aria-label={t('orders.additionalDetails')}
+                placeholder={t('orders.additionalDetails')}
         value={details}
         onChange={e => setDetails(e.target.value)}
         rows={2}
@@ -320,7 +333,7 @@ function ReturnBadge({ orderId, isSeller }: { orderId: string; isSeller: boolean
   };
 
   return (
-    <Badge variant="outline" className={`text-[10px] ${returnStatusColors[latest.status] ?? ""}`}>
+    <Badge variant="outline" className={`text-xs ${returnStatusColors[latest.status] ?? ""}`}>
       <RotateCcw className="w-2.5 h-2.5 mr-1" />
       {t('orders.returnBadge', { status: returnStatusColors[latest.status] ? t(`orders.returnStatus.${latest.status}`) : latest.status })}
     </Badge>
@@ -371,6 +384,7 @@ function SellerReturnActions({ orderId, onActioned }: { orderId: string; onActio
       {rr.details && <p className="text-xs text-muted-foreground mb-2">{rr.details}</p>}
       <input
         type="number"
+        aria-label={t('orders.refundPlaceholder', { amount: `${rr.total_price} ${rr.currency || "USD"}` })}
         placeholder={t('orders.refundPlaceholder', { amount: `${rr.total_price} ${rr.currency || "USD"}` })}
         value={refundAmount}
         onChange={e => setRefundAmount(e.target.value)}
@@ -386,7 +400,7 @@ function SellerReturnActions({ orderId, onActioned }: { orderId: string; onActio
           {t('orders.reject')}
         </Button>
       </div>
-      <p className="mt-2 text-[10px] text-muted-foreground">{t('orders.approvalNote')}</p>
+      <p className="mt-2 text-xs text-muted-foreground">{t('orders.approvalNote')}</p>
     </div>
   );
 }
@@ -504,9 +518,9 @@ function Orders() {
   };
 
   // Booking actions (Health & Medical audit F-003).
-  const bookingAction = async (orderId: string, action: "attended" | "no-show" | "cancel-booking", ask?: string) => {
+  const bookingAction = async (orderId: string, action: "attended" | "no-show" | "cancel-booking", ask?: { title: string; description?: string }) => {
     // The customer's cancel asks once more, as on the private order page (300-type run).
-    if (ask && !window.confirm(ask)) return;
+    if (ask && !(await confirmAction({ ...ask, confirmLabel: t('confirmDialog.cancelBooking.action'), cancelLabel: t('confirmDialog.keep'), destructive: true }))) return;
     try {
       const { data } = await client.post(`/api/direct-orders/${orderId}/${action}`, {});
       setOrders(prev => prev.map(o => o.id === orderId ? { ...o, ...data.order } : o));
@@ -537,11 +551,13 @@ function Orders() {
         <h1 className="font-display text-2xl font-bold">{t('orders.title')}</h1>
       </div>
 
-      <div data-page-guide="orders-tabs" className="flex gap-1 bg-card rounded-xl border border-border/50 p-1 mb-5">
+      {/* A two-way switch for the list below: aria-pressed says which side is on,
+          and the chosen side is bold with a shadow, not only coloured (audit NB-325). */}
+      <div data-page-guide="orders-tabs" role="group" aria-label={t('orders.title')} className="flex gap-1 bg-card rounded-xl border border-border/50 p-1 mb-5">
         {/* Loop var is `mode` — `t` would shadow the translation function */}
         {(["selling", "buying"] as const).map(mode => (
-          <button key={mode} onClick={() => switchTab(mode)}
-            className={`flex-1 py-2 rounded-lg text-sm font-medium capitalize transition-all ${tab === mode ? "bg-primary text-white" : "text-muted-foreground hover:bg-secondary"}`}>
+          <button key={mode} type="button" onClick={() => switchTab(mode)} aria-pressed={tab === mode}
+            className={`flex-1 py-2 rounded-lg text-sm capitalize transition-all ${tab === mode ? "bg-primary text-white font-semibold shadow-sm" : "font-medium text-muted-foreground hover:bg-secondary"}`}>
             {mode === "selling" ? t('orders.mySales') : t('orders.myPurchases')}
           </button>
         ))}
@@ -555,19 +571,11 @@ function Orders() {
       )}
 
       {loading ? (
-        <div className="flex justify-center py-12">
-          <div className="w-8 h-8 border-3 border-primary/30 border-t-primary rounded-full animate-spin" />
-        </div>
+        <PageSkeleton kind="list" bare />
       ) : loadError ? (
-        <div className="text-center py-12 rounded-2xl border border-destructive/20 bg-destructive/5">
-          <p className="text-sm text-destructive font-medium">{loadError}</p>
-          <button onClick={() => user && loadOrders(user, tab)} className="mt-3 text-xs text-primary hover:underline font-medium">{t('common.retry')}</button>
-        </div>
+        <ErrorState message={loadError} onRetry={() => { if (user) void loadOrders(user, tab); }} retryLabel={t('common.retry')} />
       ) : orders.length === 0 ? (
-        <div className="text-center py-16">
-          <ShoppingBag className="w-12 h-12 text-muted-foreground/20 mx-auto mb-3" />
-          <p className="text-muted-foreground text-sm">{isSelling ? (filtered ? t('orders.noneMatching') : t('orders.noSales')) : t('orders.noPurchases')}</p>
-        </div>
+        <EmptyState icon={ShoppingBag} title={isSelling ? (filtered ? t('orders.noneMatching') : t('orders.noSales')) : t('orders.noPurchases')} />
       ) : (
         <div data-page-guide="orders-list" className="space-y-3">
           {orders.map(order => {
@@ -595,12 +603,11 @@ function Orders() {
                         <Link href={`/products/${order.product_id}`} className="shrink-0" aria-label={order.product_title ? t('orders.viewProduct', { title: order.product_title }) : t('orders.viewProductGeneric')}>
                           <div className="w-14 h-14 rounded-xl bg-secondary/30 overflow-hidden relative">
                             {order.product_images ? (
-                              <Image
+                              <SafeImage
                                 src={(() => { try { const imgs = JSON.parse(order.product_images); return Array.isArray(imgs) ? imgs[0] : imgs; } catch { return order.product_images; } })()}
                                 alt={order.product_title}
-                                fill
+                                sizes="56px"
                                 className="object-cover"
-                                unoptimized
                               />
                             ) : (
                               <div className="w-full h-full flex items-center justify-center">
@@ -770,12 +777,12 @@ function Orders() {
                         </Button>
                       )}
                       {isBooking && !isSelling && !started && ["requested", "awaiting_payment", "payment_reported", "confirmed"].includes(order.status) && (
-                        <Button size="sm" variant="ghost" className="h-7 text-xs rounded-full text-destructive" onClick={() => bookingAction(order.id, "cancel-booking", "Cancel this booking? This cannot be undone.")}>Cancel booking</Button>
+                        <Button size="sm" variant="ghost" className="h-7 text-xs rounded-full text-destructive" onClick={() => bookingAction(order.id, "cancel-booking", { title: t('confirmDialog.cancelBooking.title'), description: t('confirmDialog.cannotUndo') })}>Cancel booking</Button>
                       )}
 
                       {order.product_type === "enrolment" && !isSelling && ["requested", "awaiting_payment", "confirmed"].includes(order.status)
                         && (!order.event_date || String(order.event_date).slice(0, 10) >= new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Addis_Ababa" })) && (
-                        <Button size="sm" variant="ghost" className="h-7 text-xs rounded-full text-destructive" data-testid="cancel-enrolment" onClick={() => bookingAction(order.id, "cancel-booking", order.waitlisted ? "Leave the waiting list?" : "Cancel this enrolment? This cannot be undone.")}>
+                        <Button size="sm" variant="ghost" className="h-7 text-xs rounded-full text-destructive" data-testid="cancel-enrolment" onClick={() => bookingAction(order.id, "cancel-booking", order.waitlisted ? { title: t('confirmDialog.leaveWaitlist.title') } : { title: t('confirmDialog.cancelEnrolment.title'), description: t('confirmDialog.cannotUndo') })}>
                           {order.waitlisted ? "Leave the waiting list" : "Cancel enrolment"}
                         </Button>
                       )}

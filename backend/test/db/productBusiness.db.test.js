@@ -90,6 +90,35 @@ describe('product to business link (FUNC-03)', () => {
     expect(res.body.checkout_blocker).toBe('no_plan');
   });
 
+  it('stops adding at the plan limit, but keeps and edits what is there (NB-483)', async () => {
+    const add = (extra) => request(app).post('/api/products').set(auth(unpaidSeller)).send(product(extra));
+    // Online on Free: 50 products and services, archived ones included (lib/freeSite.ts).
+    await pool.query("INSERT INTO business_subscriptions (business_id, tier, status, free_site_since) VALUES ($1, 'freemium', 'active', NOW())", [unpaidBiz]);
+    await pool.query(
+      `INSERT INTO showrooms (owner_id, business_id, title, category, sections, status, slug)
+       VALUES ($1, $2, 'Free site', 'Business & Commerce', '[{"type":"hero"}]', 'published', $3)`,
+      [unpaidSeller.id, unpaidBiz, `free-limit-${unpaidBiz}`]);
+    await pool.query(
+      `INSERT INTO products (seller_id, business_id, title, price, status)
+       SELECT $1, $2, 'Filler ' || n, 10, 'active' FROM generate_series(1, 50 - (SELECT COUNT(*)::int FROM products WHERE business_id = $2)) n`,
+      [unpaidSeller.id, unpaidBiz]);
+    const refused = await add();
+    expect(refused.status).toBe(403);
+    expect(refused.body).toMatchObject({ error: 'product_limit', limit: 50 });
+    const scan = await request(app).post('/api/products/scan-batch').set(auth(unpaidSeller)).send({ items: [{ title: 'Scanned', price: 5, stock: 1 }] });
+    expect([scan.status, scan.body.error]).toEqual([403, 'product_limit']);
+
+    const { rows: [one] } = await pool.query("SELECT id FROM products WHERE business_id = $1 AND title LIKE 'Filler%' LIMIT 1", [unpaidBiz]);
+    const put = (body) => request(app).put(`/api/products/${one.id}`).set(auth(unpaidSeller)).send(body);
+    expect((await put({ price: 12 })).status).toBe(200);
+    expect((await put({ status: 'archived' })).status).toBe(200);
+    expect((await add()).status).toBe(403); // an archived product still counts
+    expect((await put({ status: 'active' })).status).toBe(200);
+    // Back to a business without a plan for the tests below.
+    await pool.query('DELETE FROM showrooms WHERE business_id = $1', [unpaidBiz]);
+    await pool.query('DELETE FROM business_subscriptions WHERE business_id = $1', [unpaidBiz]);
+  });
+
   it('makes a seller with several businesses choose one (F-033)', async () => {
     const unchosen = await request(app).post('/api/products').set(auth(multiSeller)).send(product());
     expect(unchosen.status).toBe(422);

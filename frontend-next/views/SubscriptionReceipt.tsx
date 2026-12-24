@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { ArrowLeft, Download, Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import LoadingState from '@/components/ui/LoadingState';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import BrandLogo from '@/components/brand/BrandLogo';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
@@ -32,7 +33,7 @@ function SubscriptionReceipt() {
     );
   }
   if (!receipt) {
-    return <div className="flex justify-center py-20"><Loader2 className="h-7 w-7 animate-spin text-primary" aria-label={t('receipt.loading')} /></div>;
+    return <LoadingState />;
   }
 
   const rows: Array<[string, string]> = [

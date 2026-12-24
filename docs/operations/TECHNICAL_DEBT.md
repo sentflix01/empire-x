@@ -3,7 +3,7 @@
 > A living document. Track what needs to improve and why.
 > Add items when you notice them. Resolve them intentionally, not reactively.
 > Priority: High (fix before Phase 2) · Medium (fix in Phase 2) · Low (nice to have)
-> **Last updated:** November 13, 2026
+> **Last updated:** December 22, 2026 (TD-031 fixed, TD-038 added)
 
 ---
 
@@ -82,7 +82,7 @@
 **Impact:** Occasional false-red CI runs; no real test regressions found.
 
 ### TD-004: TypeScript migration (backend)
-**Status:** Done (corrected 2026-11-07, audit F-008) — the backend is TypeScript and `tsc --noEmit` runs in CI. Since 2026-11-08 the backend runs with `"strict": true`. Since 2026-11-09 the whole frontend is checked strictly (`frontend-next/tsconfig.strict.json`) with a ratchet: `npm run typecheck:strict` (in CI) fails when any file has more strict errors than `frontend-next/strict-baseline.json` records, and new files must have none; `-- --update` lowers the baseline after a fix and refuses to raise it. The feed, marketplace, messaging, Orders, Business Analytics, Profile, public showroom and coupon screens are clean. Remaining: 0 errors: every frontend file is strict-clean (the map screens since 2026-11-10, with the `@types/leaflet` dev dependency the owner approved). The ratchet now fails CI on any new strict error; some migrations and tests are still JavaScript.  
+**Status:** Done (corrected 2026-11-07, audit F-008) — the backend is TypeScript and `tsc --noEmit` runs in CI. Since 2026-11-08 the backend runs with `"strict": true`. Since 2026-11-09 the whole frontend is checked strictly (`frontend-next/tsconfig.strict.json`) with a ratchet: `npm run typecheck:strict` (in CI) fails when any file has more strict errors than `frontend-next/strict-baseline.json` records, and new files must have none; `-- --update` lowers the baseline after a fix and refuses to raise it. The feed, marketplace, messaging, Orders, Business Analytics, Profile, public showroom and coupon screens are clean. Remaining: 0 errors: every frontend file is strict-clean (the map screens since 2026-11-10, with the `@types/leaflet` dev dependency the owner approved). The ratchet now fails CI on any new strict error; some migrations and tests are still JavaScript. Since 2026-12-20 (audit NB-057) `frontend-next/tsconfig.json` itself has `"strict": true`, so the editor, `npx tsc --noEmit` and `next build` check app code and tests strictly; the ratchet (`tsconfig.strict.json`, app code only) is kept as a second gate.  
 **File:** All `backend/` files  
 **Problem:** Backend was JavaScript — no type checking, autocomplete is limited, refactoring is risky.  
 **Fix:** Rename `.js` to `.ts`, add `tsconfig.json`, fix type errors incrementally. Add Prisma for type-safe DB queries.  
@@ -161,6 +161,72 @@
 **Impact:** SSRF into private ranges is possible for an attacker who controls a registered source's DNS. Redirects are already refused.
 ---
 
+### TD-031: Order expiry jobs still live in route files
+**Status:** ✅ Fixed 2026-12-22 (audit batch 32): both functions are in `backend/services/orderExpiry.ts`; the two exceptions are gone from the test
+**Problem:** `lib/directOrderExpiry.ts` imported `expireStaleDirectOrders` from `routes/directOrders.ts` and `expireStaleCodOrders` from `routes/orders.ts`. Both use helpers private to those files (notifications, buyer emails, hold windows), so they were not moved with the other shared helpers in batch 18. They are the only allowed exceptions in `backend/__tests__/moduleLayers.test.ts`.
+**Fix:** move both functions and the helpers they use into `lib/orderExpiry.ts`, re-export them from the route files, and delete the two `KNOWN` entries in the test.
+**Impact:** maintainability only; behaviour is correct.
+
+### TD-032: Store slices share `isLoading` and `error`
+**Status:** Open (recorded 2026-12-21, audit NB-324)
+**Problem:** `frontend-next/store/index.ts` combines the auth, cart, feed and notifications slices into one zustand store, and each slice defines `isLoading` and `error`. They are the same two fields, so one slice's loading state overwrites another's: the cart's `loading` can show the auth or feed value. Batch 20 added cart-only `cartLoaded` and `cartLoadError` so the Cart page no longer depends on them.
+**Fix:** give each slice prefixed fields (`authLoading`, `feedLoading`, ...) and update their readers, or move server data to React Query (NB-090).
+**Impact:** wrong loading indicators where a page reads a shared field; data is not affected.
+
+### TD-033: framer-motion is loaded in full by 11 files
+**Status:** Open (recorded 2026-12-21, audit NB-335)
+**Problem:** `motion` and `AnimatePresence` are imported directly in the feed card, Home, Profile, Orders, Nearby map, chat and the website wizard, so every page that shows them downloads the whole animation library (about 34 KB gzipped). Batch 22 moved jspdf and recharts out of the first download and loads the feed card's profile overlay on demand; this one is larger.
+**Fix:** wrap the app in `LazyMotion` with `domAnimation` (loaded with `features={() => import(...)}`) and change `motion.*` to `m.*`; or replace the simple fades with CSS transitions. Check the exit animations afterwards.
+**Impact:** page weight on slow mobile networks; no behaviour change.
+
+### TD-034: Images are resized on request, within the free Vercel quota
+**Status:** Open (recorded 2026-12-21, audit NB-328)
+**Problem:** product photos are stored as uploaded (up to 10 MB). Batch 24 sends them through the Next.js optimizer
+with `sizes`, but Vercel Hobby includes 5,000 image transformations a month; past that, new images load at full size
+(SafeImage falls back to the original). Supabase image transformations are a paid feature.
+**Fix (free):** make 2–3 resized WebP copies at upload time in the backend with `sharp` (already a dependency), store
+their URLs next to the original and serve them with `srcset`; keep the optimizer for older uploads.
+**Paid option:** Vercel Pro (more transformations) or Supabase Pro image transformations; not bought.
+**Impact:** data cost and LCP on mobile once the monthly quota is used up.
+
+### TD-035: Some screens still have English written in the code
+**Status:** Open (recorded 2026-12-21, audit NB-327)
+**Problem:** batch 26 moved the appeal pages, community guidelines, parcel tracking and the class, tour and delivery
+pages into the language files. Other files still hold English text (the list with counts is
+`frontend-next/test/i18n/hardcodedEnglish.baseline.json`; admin and operations screens are part of it). The seller guide
+(`frontend-next/lib/sellerGuide.ts`, `/guide`) is also English only: it is a draft awaiting legal review, and its 28 KB
+would be added to the English text every page downloads.
+**Fix:** move the text file by file, buyer-facing screens first; a test stops the number from growing. Translate the
+guide after the legal review, in its own language file loaded only on `/guide`.
+**Impact:** people who read Amharic see English on those screens.
+
+### TD-036: Two switches on Privacy & Security do nothing
+**Status:** Open. Owner decision 2026-12-21: keep the switches visible for now (recorded 2026-12-21, found in batch 27)
+**Problem:** "Usage Analytics" and "Marketing Emails" (`frontend-next/views/PrivacyAndSecurity.tsx`) only change on
+screen. They are not saved, the server never sees them, and they return to their first position on reload. Somebody who
+turns one off believes they opted out. "Deactivate Account" only says it is coming soon.
+**Fix (recommended):** hide the two switches until there is something behind them, or save them with the other privacy
+settings and check them before any marketing email or usage measurement. The second is needed before marketing emails
+are ever sent.
+**Impact:** trust, and consent under data protection law; a lawyer should confirm.
+
+### TD-037: Moderation gaps around stories
+**Status:** Open (recorded 2026-12-21, found in batch 29)
+**Problem:** a reply to a story (`story_comments`) cannot be reported on its own; people report the story or the person.
+Story captions and replies are not read by the text check (Clef), and nothing checks photos or video.
+**Fix:** add `story_comment` as a report target (one migration and the same table map in `backend/lib/moderation.ts`);
+pass captions and replies through `screenText()` in `backend/routes/stories.ts`.
+**Impact:** an abusive reply takes longer to describe and to remove.
+
+### TD-038: Chat messages carry an internal search column
+**Status:** Open (recorded 2026-12-22, found in batch 31)
+**Problem:** the message answers and the `new_message` and `message_edited` events select the whole row, so they include
+`search_vector`, the database's word index of the same text. Only members of the chat receive it, so nothing leaks, but
+it makes every message larger.
+**Fix:** name the columns in the message queries (`backend/routes/messages.ts`), then drop the field from
+`ChatMessage` in `backend/scripts/api-schemas.js`, where it is marked deprecated.
+**Impact:** wasted data on slow connections.
+
 ## Low Priority
 
 ### TD-010: ~~Remove `frontend/` (Vite)~~ ✅ DONE
@@ -180,9 +246,10 @@ Removed the old Vite frontend folder entirely. `frontend-next/` is the only fron
 ---
 
 ### TD-012: Audit logging for financial transactions
-**Status:** Partial (re-checked 2026-12-05)  
-**Problem:** The `audit_logs` table exists (`backend/db/migrate36.js`) and `backend/lib/auditLogger.ts` writes to it, but only from `routes/orders.ts` and `routes/wallet.ts`. Admin actions, subscription payments and direct-order payment confirmations are not logged there, and the table is not append-only (no trigger or role preventing UPDATE/DELETE). Wallet and commission flows are retired since 2026-10-16.  
-**Fix:** Call `auditLog()` from admin, subscription and direct-order confirmation routes; revoke UPDATE/DELETE on `audit_logs` for the application role.  
+**Status:** Partial (re-checked 2026-12-21)  
+**Problem:** The `audit_logs` table exists (`backend/db/migrate36.js`) and `backend/lib/auditLogger.ts` writes to it. ~~Only from `routes/orders.ts` and `routes/wallet.ts`.~~ Since 2026-12-21 admin, moderation, appeal, identity-check and feature-flag actions are logged as well. Plan payments and direct-order payment confirmations are still not logged there, and the table is not append-only (no trigger or role preventing UPDATE/DELETE). Wallet and commission flows are retired since 2026-10-16.  
+**Fix:** Call `auditLog()` from ~~admin,~~ subscription and direct-order confirmation routes; revoke UPDATE/DELETE on `audit_logs` for the application role.
+**Update 2026-12-21 (audit NB-056):** the first half is done: every admin, moderation, flag and money state change writes an entry, and `backend/__tests__/adminAuditCoverage.test.ts` keeps it that way. Still open: the table is not append-only.  
 **Impact:** Compliance, fraud investigation.
 
 ---
@@ -193,6 +260,15 @@ Removed the old Vite frontend folder entirely. `frontend-next/` is the only fron
 **What was done:**
 - Backend (API-only): strict CSP in production — `default-src 'none'`, allows only `connect-src 'self'`
 - Frontend (Next.js): full CSP with `script-src`, `img-src`, `connect-src`, `frame-src` for Stripe. Since 6 Nov 2026 (audit F-016) `script-src` uses a per-request nonce with `'strict-dynamic'` and no `'unsafe-inline'` (it was allowed in production before); `unsafe-eval` only in dev for HMR. Set in `frontend-next/proxy.ts` via `lib/csp.ts`.
+
+---
+
+### TD-014: Story videos have no captions
+**Status:** Open (recorded 2026-12-20, audit NB-070)
+**Problem:** members upload story videos without a caption track, so the story viewer's `<video>` has none (WCAG 2.2
+SC 1.2.1, 1.2.2). The lint exception is marked in `frontend-next/views/Stories.tsx`.
+**Fix:** a caption (WebVTT) or text-alternative field on story upload, shown as a `<track kind="captions">`. A product
+feature for the owner to schedule; free (no paid captioning service needed for uploader-written captions).
 
 ---
 

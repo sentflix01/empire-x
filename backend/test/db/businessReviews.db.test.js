@@ -95,6 +95,11 @@ describe('business reviews', () => {
     const hide = await request(app).put(`/api/businesses/${bizId}/reviews/${low.id}/status`).set(auth(admin)).send({ status: 'hidden' });
     expect(hide.status).toBe(200);
     expect(hide.body).toMatchObject({ average_rating: 5, review_count: 1 });
+    // NB-056: the decision is in the audit log, with who and what changed.
+    const { rows: audit } = await pool.query(
+      "SELECT actor_id, metadata FROM audit_logs WHERE action = 'business_review.hide' AND entity_id = $1", [low.id]);
+    expect(audit).toHaveLength(1);
+    expect(audit[0]).toMatchObject({ actor_id: admin.id, metadata: { business_id: bizId, from: 'visible', to: 'hidden' } });
     const after = await request(app).get(`/api/businesses/${bizId}/reviews`);
     expect(after.body.reviews.map((r) => r.id)).not.toContain(low.id);
   });

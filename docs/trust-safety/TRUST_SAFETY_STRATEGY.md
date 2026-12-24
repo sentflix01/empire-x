@@ -2,7 +2,7 @@
 
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
-> **Last Updated:** 2026-12-09 — 2026-12-09: unregistered addresses removed (NB-119)
+> **Last Updated:** 2026-12-21 (§3.3 points to the one policy); 2026-12-09: unregistered addresses removed (NB-119)
 
 > **Built vs planned (checked against the code 2026-12-05).** Built: per-IP rate limits on auth
 > routes (login/register/Google/MFA 20 per 15 min; login code, demo, OTP and password routes 10;
@@ -87,6 +87,9 @@
 | **Proactive Detection** | Pattern analysis, network analysis | Emerging threats | Continuous |
 
 ### 3.3 Moderation Actions
+
+> **Outdated (2026-12-21, NB-120):** target ideas, not what the product does. The actions, reply targets and appeals that
+> exist are in [MODERATION_POLICY.md](MODERATION_POLICY.md).
 
 | Action | Trigger | Appeal |
 |--------|---------|--------|

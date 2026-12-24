@@ -17,6 +17,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import LoadingState from '@/components/ui/LoadingState';
 import { useSearchParams } from 'next/navigation';
 import { BedDouble, Car, Construction as Machine, ChevronLeft, ChevronRight, Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -32,6 +33,10 @@ import {
 } from '@/lib/api/rooms';
 import { addDays, formatDay, todayDay } from '@/lib/roomDates';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
+import ErrorState from '@/components/ui/ErrorState';
+import { confirmAction } from '@/lib/confirmAction';
+import { tx } from '@/lib/tx';
+import '@/lib/english/billing';
 import PlanNote from '@/components/subscription/PlanNote';
 import { usePlanFeatures } from '@/lib/usePlanFeatures';
 import { useTranslation } from 'react-i18next';
@@ -139,7 +144,7 @@ function RoomEditor({ initial, saving, onSave, onCancel, kind = 'room', rental =
               <input type="checkbox" checked={f.licence_required} onChange={(e) => setF({ ...f, licence_required: e.target.checked })} /> {machine ? 'Ask customers to confirm their operator holds a valid licence' : 'Ask renters to confirm they have a valid driving licence'}
             </label>
           )}
-          <p className="text-xs text-muted-foreground">You check the licence {machine ? 'on site' : 'at pick-up'}. NodBusiness never asks for the licence number.</p>
+          <p className="text-xs text-muted-foreground">You check the licence {machine ? 'on site' : 'at pick-up'}. Nodbusiness never asks for the licence number.</p>
         </fieldset>
       )}
       {machine && (
@@ -208,7 +213,7 @@ export function RoomCalendar({ room }: { room: RoomType }) {
         <p className="text-sm font-semibold" aria-live="polite">{monthLabel}</p>
         <button type="button" onClick={() => shift(1)} className="rounded-full p-2 hover:bg-secondary" aria-label="Next month"><ChevronRight className="w-4 h-4" /></button>
       </div>
-      <div className="grid grid-cols-7 gap-1 text-center text-[11px] text-muted-foreground" aria-hidden="true">
+      <div className="grid grid-cols-7 gap-1 text-center text-xs text-muted-foreground" aria-hidden="true">
         {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => <span key={d}>{d}</span>)}
       </div>
       <div className="grid grid-cols-7 gap-1">
@@ -228,7 +233,7 @@ export function RoomCalendar({ room }: { room: RoomType }) {
               aria-label={label} aria-pressed={blocked > 0} title={label}
               className={`h-12 rounded-lg text-xs leading-tight flex flex-col items-center justify-center ${tone} disabled:cursor-default`}>
               <span className="font-semibold">{Number(day.slice(8))}</span>
-              {n && !past && <span className="text-[10px]">{blocked > 0 ? 'closed' : `${n.free} free`}</span>}
+              {n && !past && <span className="text-xs">{blocked > 0 ? 'closed' : `${n.free} free`}</span>}
             </button>
           );
         })}
@@ -242,6 +247,9 @@ export default function BusinessRooms() {
   const { user } = useAuth();
   const params = useSearchParams();
   const [businesses, setBusinesses] = useState<Business[] | null>(null);
+  // A failed load shows an error with Retry, not "add a business first" (audit NB-324).
+  const [bizLoadFailed, setBizLoadFailed] = useState(false);
+  const [bizAttempt, setBizAttempt] = useState(0);
   const [businessId, setBusinessId] = useState<string>('');
   const { t } = useTranslation();
   const plan = usePlanFeatures(businessId || null);
@@ -264,8 +272,8 @@ export default function BusinessRooms() {
       setBusinesses(list);
       const wanted = params?.get('business');
       setBusinessId(String((list.find((b) => String(b.id) === wanted) ?? list[0])?.id ?? ''));
-    }).catch(() => setBusinesses([]));
-  }, [user?.id, params]);
+    }).catch(() => setBizLoadFailed(true));
+  }, [user?.id, params, bizAttempt]);
 
   const load = useCallback(async () => {
     if (!businessId) return;
@@ -293,7 +301,7 @@ export default function BusinessRooms() {
   };
 
   const remove = async (room: RoomType) => {
-    if (!window.confirm(`Remove "${room.name}"? Rooms with bookings are hidden from your site instead.`)) return;
+    if (!(await confirmAction({ title: tx('confirmDialog.removeRoom.title', 'Remove “{{name}}”?', { name: room.name }), description: tx('confirmDialog.removeRoom.body', 'Rooms with bookings are hidden from your site instead.'), confirmLabel: tx('confirmDialog.remove', 'Remove'), destructive: true }))) return;
     try {
       const res = await removeRoom(businessId, room.id);
       toast.success(res.hidden ? 'Hidden from your site (it has bookings)' : 'Room removed');
@@ -303,7 +311,8 @@ export default function BusinessRooms() {
 
   const roomName = (id: string) => rooms.find((r) => r.id === id)?.name ?? 'Room';
 
-  if (businesses === null) return <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-primary" aria-label="Loading" /></div>;
+  if (bizLoadFailed) return <ErrorState message="Your businesses could not be loaded. Check your connection and try again." onRetry={() => { setBizLoadFailed(false); setBusinesses(null); setBizAttempt((n) => n + 1); }} retryLabel="Retry" />;
+  if (businesses === null) return <LoadingState />;
   if (!businesses.length) {
     return (
       <div className="max-w-xl mx-auto text-center space-y-3 py-12">

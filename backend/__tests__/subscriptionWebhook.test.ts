@@ -19,7 +19,7 @@ jest.mock('../lib/stripeClient', () => ({
   ) => handler(mockEvent.current, 'real'),
 }));
 jest.mock('../middleware/tierLimit', () => ({ invalidateSubCache: jest.fn().mockResolvedValue(undefined) }));
-jest.mock('../routes/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
+jest.mock('../lib/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const subscriptionsRouter = require('../routes/subscriptions');
@@ -177,7 +177,9 @@ describe('subscription billing periods in the webhook (F-C2)', () => {
     });
 
     const [update] = callsMatching('UPDATE business_subscriptions SET');
-    expect(update[0]).toContain('current_period_end   = COALESCE(current_period_end, $4)');
+    // Only an active or trialing update may set a missing end; invoice.paid moves it on (audit NB-570).
+    expect(update[0]).toContain('current_period_end   = CASE WHEN $6 THEN COALESCE(current_period_end, $4) ELSE current_period_end END');
+    expect(update[1][5]).toBe(true);
     const [status, cancel, start, end, subId] = update[1] as [string, boolean, Date, Date, string];
     expect([status, cancel, subId]).toEqual(['active', false, 'sub_1']);
     expect(start.toISOString()).toBe('2026-11-15T00:00:00.000Z');

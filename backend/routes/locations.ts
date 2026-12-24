@@ -2,6 +2,8 @@
  * routes/locations.ts — Live GPS location for Enterprise businesses
  *
  * POST /api/locations/update
+ *   - Body business_id: which of the caller's businesses (required when they
+ *     own several, audit NB-531); its own tier is checked
  *   - Requires auth + Enterprise ('pro') tier via checkTierLimit
  *   - Upserts the business's live location in the live_locations table
  *   - Broadcasts to Socket.IO room  business:{business_id}:tracking
@@ -36,7 +38,9 @@ uuidParams(router, ['businessId']);
 router.post(
   '/update',
   requireAuth,
-  checkTierLimit('live_location_tracking'),
+  // The GPS position is shown publicly on that business: an owner of several
+  // must name it (audit NB-531).
+  checkTierLimit('live_location_tracking', { requireChoiceWhenSeveral: true }),
   async (req: Request & { businessId?: string }, res: Response) => {
     const { lat, lng, label, accuracy_m, heading, speed_kmh } = req.body as Record<string, unknown>;
 

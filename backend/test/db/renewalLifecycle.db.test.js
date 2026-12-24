@@ -109,6 +109,26 @@ it('removes a business ten days overdue when nothing is pending', async () => {
   expect((await notifications('Business profile removed')).length).toBeGreaterThanOrEqual(1);
 });
 
+it('keeps receipts, archives products and logs the removal; waits while the website is reported (NB-309)', async () => {
+  const now = new Date();
+  const id = await business('Evidence', { end: new Date(now.getTime() - 11 * DAY) });
+  const { rows: [site] } = await pool.query(
+    "INSERT INTO showrooms (owner_id, business_id, title, category, sections, status, slug) VALUES ($1, $2, 'Evidence', 'shop', '[{\"type\":\"portfolio\"}]', 'published', $3) RETURNING id", [owner.id, id, `evidence-${tag()}`]);
+  const { rows: [product] } = await pool.query(
+    "INSERT INTO products (seller_id, business_id, title, price, status) VALUES ($1, $2, 'Kept', 10, 'active') RETURNING id", [owner.id, id]);
+  const { rows: [report] } = await pool.query(
+    "INSERT INTO reports (reporter_id, target_type, target_id, reason) VALUES ($1, 'showroom', $2, 'scam') RETURNING id", [owner.id, site.id]);
+  await runBusinessSubscriptionLifecycle(now, { sendEmail: okEmail() });
+  expect(await exists(id)).toBe(true);
+
+  await pool.query("UPDATE reports SET status = 'dismissed', resolved_at = NOW() WHERE id = $1", [report.id]);
+  await runBusinessSubscriptionLifecycle(now, { sendEmail: okEmail() });
+  expect(await exists(id)).toBe(false);
+  expect((await pool.query('SELECT status FROM products WHERE id = $1', [product.id])).rows[0].status).toBe('archived');
+  await new Promise((r) => { setTimeout(r, 200); });
+  expect((await pool.query("SELECT 1 FROM audit_logs WHERE action = 'business.expired_delete' AND entity_id::text = $1", [id])).rowCount).toBe(1);
+});
+
 it('gives abandoned checkouts a last check, then expires them', async () => {
   const id = await business('Checkout Probe', { end: new Date(Date.now() + 40 * DAY) });
   const abandoned = await pendingPayment(id, { ageDays: 2 });

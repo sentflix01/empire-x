@@ -14,6 +14,7 @@
 import { bookingMode } from '@/lib/transport';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/billing';
 import { CalendarClock, Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';

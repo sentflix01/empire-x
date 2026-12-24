@@ -13,6 +13,9 @@
 const path = require('path');
 require('dotenv').config({ quiet: true, path: path.join(__dirname, '..', '.env') });
 const logger = require('../lib/logger');
+// Site names and finding messages come from members: escape them (NB-306).
+// Same rule as escapeHtml in utils/mailer.ts, which this script loads lazily.
+const escapeHtml = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Links in emails only ever point at a configured frontend (audit SEC-08).
 const { getPrimaryFrontendUrl } = require('../lib/frontendUrl');
 const pool = require('../db/poolJsShim.cjs');
@@ -48,12 +51,12 @@ function buildDigestHtml(report, showroomTitle, builderUrl) {
     <div style="background:${v >= 80 ? '#10b981' : v >= 50 ? '#f59e0b' : '#dc2626'};height:8px;border-radius:99px;width:${v}%;"></div>
     </div> <b style="font-size:12px;">${v}</b></td></tr>`;
   const findings = report.findings.slice(0, 5).map((f) =>
-    `<li style="margin:4px 0;color:${sevColor[f.severity]};"><b>${f.severity.toUpperCase()}</b> ? <span style="color:#18181b;">${f.message}</span></li>`).join('');
+    `<li style="margin:4px 0;color:${sevColor[f.severity]};"><b>${escapeHtml(String(f.severity).toUpperCase())}</b> ? <span style="color:#18181b;">${escapeHtml(f.message)}</span></li>`).join('');
   return `
   <div style="font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;border:1px solid #e4e4e7;border-radius:16px;overflow:hidden;">
     <div style="background:linear-gradient(90deg,#f59e0b,#d97706);padding:14px 20px;">
       <h2 style="color:#fff;margin:0;font-size:16px;">?? Showroom Health Report</h2>
-      <p style="color:#fffbeb;margin:2px 0 0;font-size:12px;">${showroomTitle} ? sector: ${report.sector}</p>
+      <p style="color:#fffbeb;margin:2px 0 0;font-size:12px;">${escapeHtml(showroomTitle)} ? sector: ${escapeHtml(report.sector)}</p>
     </div>
     <div style="padding:18px 20px;">
       <p style="margin:0 0 10px;font-size:30px;font-weight:700;color:${report.score >= 80 ? '#10b981' : report.score >= 55 ? '#f59e0b' : '#dc2626'};">
@@ -148,10 +151,12 @@ async function runScheduledDigests() {
 
 function startDigestSchedule() {
   if (!digestScheduleEnabled()) { logger.info('digest: schedule disabled (non-production)'); return; }
-  const tick = async () => {
+  // One instance at a time, shared with POST /internal/jobs (audit NB-081).
+  const { runExclusive } = require('../lib/jobLease');
+  const tick = () => runExclusive('showroom-digests', 2 * 60 * 60, async () => {
     try { await runDigests(); }
     catch (err) { logger.warn({ err: err.message }, 'digest: run failed'); }
-  };
+  });
   // Weekly cadence via hourly ticks + per-showroom 7-day throttle.
   setInterval(tick, 60 * 60 * 1000).unref();
   setTimeout(tick, 10_000).unref();

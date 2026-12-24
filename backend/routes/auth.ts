@@ -29,16 +29,20 @@ import {
   clearDemoSessionCookie, clearDemoTrack1Cookie, setDemoSessionCookie, setDemoTrack1Cookie,
   signDemoAccessToken, signDemoSessionCookie, verifyDemoTrack1Cookie, isDemoSessionSecretValid,
 } from '../middleware/demoEnvironment';
-import { sendOtpEmail, sendPasswordResetEmail } from '../utils/mailer';
+import { sendCustomEmail, sendOtpEmail, sendPasswordResetEmail } from '../utils/mailer';
 import { requireAuth, invalidateUserCache, UNDER_AGE_BAN_REASON } from '../middleware/auth';
 import { evictSocketUser, forceDisconnectUser } from '../socket';
 import { anonymizeAccount, deletionBlocker, exportAccountData } from '../lib/accountData';
 import { deleteStoredFiles } from '../lib/storedFiles';
-import { clearValue, getValue, incrementCounter, isTokenRevoked, revokeAllSessions, revokeTokenId, setValue } from '../lib/authSecurityStore';
+import { tokenKey } from '../lib/tokenKeys';
+import { deleteVerificationFolder } from '../lib/verificationRetention';
+import { auditLog } from '../lib/auditLogger';
+import { clearValue, getValue, incrementCounter, isTokenRevoked, revokeAllSessions, revokeSessionFamily, revokeTokenId, setValue, takeValue, useTokenIdOnce } from '../lib/authSecurityStore';
 import * as apiError from '../lib/apiError';
 import logger from '../lib/logger';
 import { newPasswordProblem } from '../lib/passwordPolicy';
 import { checkSecondFactor, isMfaEnabled } from '../lib/mfa';
+import { signStepUpToken, STEP_UP_TTL_SECONDS, type StepUpMethod } from '../lib/stepUp';
 import {
   AGE_MESSAGES, ageRefusalHoldSeconds, UNDER_AGE_MESSAGE, checkDateOfBirth, checkTermsAcceptance,
 } from '../lib/ageRequirement';
@@ -143,12 +147,37 @@ function signAccessToken(userId: string, isDemo = false): string {
   );
 }
 
-function signRefreshToken(userId: string, isDemo = false): string {
+/**
+ * One sign-in session (audit NB-079): `fam` names it and stays the same
+ * through every rotation, `auth_time` is when the person signed in. A sign-in
+ * starts a new session; a refresh carries the old one on.
+ */
+interface RefreshSession { family: string; authTime: number }
+
+/** A session lasts at most this long after sign-in, however often it is refreshed (Proposed, DECISIONS 2026-12-20). */
+export const SESSION_ABSOLUTE_LIFETIME_SECONDS = 30 * 24 * 60 * 60;
+/** A refresh token used again within this window is a lost answer or a race, not theft. */
+const REFRESH_REUSE_GRACE_SECONDS = 60;
+
+function signRefreshToken(userId: string, isDemo = false, session?: RefreshSession): string {
+  const now = Math.floor(Date.now() / 1000);
+  const authTime = session?.authTime ?? now;
+  // Never outlive the absolute lifetime.
+  const maxSeconds = Math.max(60, authTime + SESSION_ABSOLUTE_LIFETIME_SECONDS - now);
+  const configured = process.env.JWT_REFRESH_EXPIRES_IN ?? '7d';
   return jwt.sign(
-    { sub: userId, type: 'refresh', demo: isDemo },
+    { sub: userId, type: 'refresh', demo: isDemo, fam: session?.family ?? uuidv4(), auth_time: authTime },
     process.env.JWT_SECRET as string,
-    { expiresIn: (process.env.JWT_REFRESH_EXPIRES_IN ?? '7d') as '7d', jwtid: uuidv4() },
+    { expiresIn: Math.min(maxSeconds, durationSeconds(configured)), jwtid: uuidv4() },
   );
+}
+
+/** '7d', '12h', '30m', '45s' or a number of seconds. */
+function durationSeconds(value: string): number {
+  const m = /^(\d+)\s*([smhd]?)$/.exec(value.trim());
+  if (!m) return 7 * 24 * 60 * 60;
+  const n = Number(m[1]);
+  return n * ({ s: 1, m: 60, h: 3600, d: 86400, '': 1 } as Record<string, number>)[m[2]];
 }
 
 function refreshCookieSameSite(): 'lax' | 'none' {
@@ -158,9 +187,9 @@ function refreshCookieSameSite(): 'lax' | 'none' {
   return process.env.NODE_ENV === 'production' ? 'none' : 'lax';
 }
 
-function signToken(userId: string, res: Response, isDemo = false): string {
+function signToken(userId: string, res: Response, isDemo = false, session?: RefreshSession): string {
   const accessToken = signAccessToken(userId, isDemo);
-  const refreshToken = signRefreshToken(userId, isDemo);
+  const refreshToken = signRefreshToken(userId, isDemo, session);
   const isProd = process.env.NODE_ENV === 'production';
   res.cookie('refresh_token', refreshToken, {
     httpOnly: true,
@@ -191,7 +220,7 @@ const MFA_LOCK_SECONDS = 15 * 60;
 async function respondWithMfaChallenge(userId: string, res: Response): Promise<boolean> {
   if (getCurrentDatabaseEnvironment() !== 'real') return false;
   if (!(await isMfaEnabled(userId))) return false;
-  const mfaToken = jwt.sign({ sub: userId, type: 'mfa' }, process.env.JWT_SECRET as string, { expiresIn: MFA_TOKEN_TTL, jwtid: uuidv4() });
+  const mfaToken = jwt.sign({ sub: userId, type: 'mfa' }, tokenKey('mfa'), { expiresIn: MFA_TOKEN_TTL, jwtid: uuidv4() });
   res.json({ mfa_required: true, mfa_token: mfaToken, methods: ['totp', 'recovery_code'] });
   return true;
 }
@@ -232,11 +261,11 @@ async function revokeToken(jti: string, expiresAt: number): Promise<void> {
   await revokeTokenId(jti, expiresAt);
 }
 
-async function isRevoked(jti: string | undefined, userId?: string | undefined, iat?: number | undefined, isDemo = false): Promise<boolean> {
+async function isRevoked(jti: string | undefined, userId?: string | undefined, iat?: number | undefined, isDemo = false, family?: string): Promise<boolean> {
   if (!jti && !userId) return false;
   if (isDemo) return false;
   try {
-    return await isTokenRevoked(jti, userId, iat);
+    return await isTokenRevoked(jti, userId, iat, family);
   } catch (err) {
     // Fail closed: if revocation cannot be checked, do not issue new tokens.
     logger.error({ err: (err as Error).message }, 'auth: revocation check failed');
@@ -335,8 +364,19 @@ router.post('/register', async (req: Request, res: Response) => {
     );
 
     if (existing.rows.length) {
-      if (existing.rows[0].is_banned) {
-        res.status(403).json({ error: 'Account suspended. Contact support.' });
+      // An address that already has an account gets the same answer as a new
+      // one, so sign-up cannot be used to find out who has an account (audit
+      // NB-078; Proposed, DECISIONS 2026-12-20). The owner is emailed instead,
+      // at most once an hour, and nothing about the account changes.
+      if (existing.rows[0].is_banned || existing.rows[0].is_verified) {
+        await bcrypt.hash(password, 12); // same work as a new sign-up
+        try {
+          const sent = await incrementCounter(`register_notice:${normalizedEmail}`, 60 * 60);
+          if (sent === 1) await sendCustomEmail(normalizedEmail, 'Someone tried to create a Nodbusiness account with your email', ACCOUNT_EXISTS_NOTICE_HTML);
+        } catch (err) {
+          logger.warn({ err: (err as Error).message }, 'Register: account-exists notice not sent');
+        }
+        res.status(201).json({ message: REGISTER_ACCEPTED_MESSAGE });
         return;
       }
       if (!existing.rows[0].is_verified) {
@@ -361,11 +401,9 @@ router.post('/register', async (req: Request, res: Response) => {
           res.status(503).json({ error: 'We could not send a verification email. Please try again shortly.', code: 'OTP_DELIVERY_FAILED' });
           return;
         }
-        res.status(200).json({ message: 'Your account is awaiting verification. A new verification code has been sent.', pendingVerification: true });
+        res.status(201).json({ message: REGISTER_ACCEPTED_MESSAGE });
         return;
       }
-      res.status(409).json({ error: 'An account with this email already exists' });
-      return;
     }
 
     const passwordHash = await bcrypt.hash(password, 12);
@@ -389,7 +427,7 @@ router.post('/register', async (req: Request, res: Response) => {
       return;
     }
 
-    res.status(201).json({ message: 'Registration successful. Check your email for the verification code.' });
+    res.status(201).json({ message: REGISTER_ACCEPTED_MESSAGE });
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'Register error');
     apiError.serverError(res, 'Registration failed');
@@ -403,6 +441,7 @@ router.post('/register', async (req: Request, res: Response) => {
 // 900,000-value space within the 15-minute OTP window.
 const OTP_ATTEMPT_MAX = 10;
 const OTP_ATTEMPT_TTL = 15 * 60; // matches OTP expiry
+const OTP_REFUSED = 'This code is not valid or has expired. Check it, or request a new code.';
 
 router.post('/verify-otp', async (req: Request, res: Response) => {
   const { email, otpCode } = req.body as { email?: string; otpCode?: string };
@@ -417,44 +456,28 @@ router.post('/verify-otp', async (req: Request, res: Response) => {
       is_demo: boolean; is_seed: boolean; onboarding_mode: 'demo' | 'real' | null;
     }>('SELECT id, otp_code, otp_expires, is_demo, is_seed FROM users WHERE email = $1', [email.toLowerCase()]);
 
-    if (!rows.length) {
-      apiError.notFound(res, 'User not found');
-      return;
-    }
-    const user = rows[0];
-
-    if (!user.otp_code || !user.otp_expires) {
-      apiError.validationError(res, 'No verification code is pending. Request a new code.');
-      return;
-    }
-
-    // Check expiry before OTP to prevent timing side-channel
-    if (new Date() > new Date(user.otp_expires)) {
-      apiError.validationError(res, 'Verification code has expired');
-      return;
-    }
-
-    // ── Brute-force protection: per-email attempt counter ─────────────────
-    // Counted in Postgres so the limit holds when Redis is unavailable.
-    const trackAttempts = !(user.is_demo || user.is_seed);
+    // Unknown address, no code, expired code and wrong code all get the same
+    // answer, and attempts are counted for every address, so the answers do
+    // not show whether an account exists (NB-375).
+    const user: (typeof rows)[number] | null = rows[0] ?? null;
+    const trackAttempts = !(user?.is_demo || user?.is_seed);
     const attemptKey = `otp_attempts:${email.toLowerCase()}`;
     if (trackAttempts) {
+      // Counted in Postgres so the limit holds when Redis is unavailable.
       const attempts = await incrementCounter(attemptKey, OTP_ATTEMPT_TTL);
       if (attempts > OTP_ATTEMPT_MAX) {
         // Invalidate the OTP so the user must request a fresh code
-        await pool.query(
-          'UPDATE users SET otp_code = NULL, otp_expires = NULL WHERE id = $1',
-          [user.id],
-        );
+        if (user) await pool.query('UPDATE users SET otp_code = NULL, otp_expires = NULL WHERE id = $1', [user.id]);
         await clearValue(attemptKey);
         apiError.validationError(res, 'Too many failed attempts. Please request a new verification code.');
         return;
       }
     }
-    // ─────────────────────────────────────────────────────────────────────
-
-    if (!verifyOtp(otpCode, user.otp_code)) {
-      apiError.validationError(res, 'Invalid verification code');
+    const usable = Boolean(user?.otp_code && user.otp_expires && new Date() <= new Date(user.otp_expires));
+    // The comparison runs either way, so timing does not tell the cases apart.
+    const matches = verifyOtp(otpCode, usable ? user!.otp_code! : hashOtp(crypto.randomUUID()));
+    if (!user || !usable || !matches) {
+      apiError.validationError(res, OTP_REFUSED);
       return;
     }
 
@@ -652,6 +675,32 @@ router.post('/onboarding-mode', (_req: Request, res: Response) => {
 
 const LOCKOUT_THRESHOLD = 5;
 const LOCKOUT_TTL_SECONDS = 15 * 60; // 15 minutes
+/**
+ * Wrong passwords for one address from all networks before it is locked
+ * everywhere (and its owner is emailed). Five wrong passwords lock the
+ * address only for the network they came from, so a stranger cannot lock
+ * someone out of their own account (NB-375, DECISIONS 2026-12-19).
+ */
+const ACCOUNT_LOCKOUT_THRESHOLD = 20;
+/** Sent to the owner when the everywhere lock starts; holds no link or personal data. */
+const REGISTER_ACCEPTED_MESSAGE = 'Check your email. If the address can be used, we sent a 6-digit verification code. If it already has an account, we sent a note on how to sign in.';
+const ACCOUNT_EXISTS_NOTICE_HTML = `
+  <div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:32px;background:#fff;">
+    <h1 style="color:#d97706;font-size:24px;margin:0 0 16px;">Nodbusiness</h1>
+    <p>Someone tried to create a new Nodbusiness account with this email address. You already have an account, so nothing was changed.</p>
+    <p>If this was you, sign in instead, or reset your password from the sign-in page if you have forgotten it.
+       If it was not you, you can ignore this email.</p>
+  </div>`;
+const LOCKOUT_ALERT_HTML = `
+  <div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:32px;background:#fff;">
+    <h1 style="color:#d97706;font-size:24px;margin:0 0 16px;">Nodbusiness</h1>
+    <p>Someone tried to sign in to your account with a wrong password many times, from more than one network.
+       Sign-in with a password is paused for 15 minutes.</p>
+    <p>If this was you, wait and try again, or reset your password from the sign-in page.
+       If it was not you, reset your password from the sign-in page.</p>
+  </div>`;
+/** Network part of a lockout key: a hash, so no IP address is stored. */
+const networkKey = (req: Request) => crypto.createHash('sha256').update(String(req.ip ?? 'unknown')).digest('hex').slice(0, 16);
 
 // ── Sign in with an emailed code, no password (new-user audit NU-18) ─────────
 // POST /api/auth/login-code        { email }        → always { sent: true }
@@ -795,47 +844,45 @@ router.post('/login', async (req: Request, res: Response) => {
       'SELECT id, email, password_hash, is_verified, role, is_banned, ban_reason, is_demo, is_seed, onboarding_mode FROM users WHERE email = $1',
       [email.toLowerCase()],
     );
-    if (!rows.length) {
-      await bcrypt.compare(password, DUMMY_BCRYPT_HASH);
-      res.status(401).json({ error: 'Invalid email or password' });
-      return;
-    }
-    const user = rows[0];
-    if (blocksSignIn(user)) {
-      res.status(403).json({ error: 'Account suspended. Contact support.' });
-      return;
-    }
+    const user: (typeof rows)[number] | null = rows[0] ?? null;
 
-    // ── Account lockout check ────────────────────────────────────────────
-    // Lockout state lives in Postgres so it holds when Redis is unavailable.
-    const trackLogin = !(user.is_demo || user.is_seed);
-    const lockoutKey = `lockout:${user.email}`;
-    const failedKey = `failed_login:${user.email}`;
+    // ── Lockout (NB-375) ─────────────────────────────────────────────────
+    // State lives in Postgres so it holds when Redis is unavailable. Unknown
+    // addresses are counted and locked exactly like accounts, so neither the
+    // 401 nor the 429 shows whether an account exists. Five wrong passwords
+    // lock the address for this network; twenty from anywhere lock it
+    // everywhere (the same key the emailed sign-in code uses).
+    const address = email.toLowerCase();
+    const trackLogin = !(user?.is_demo || user?.is_seed);
+    const net = networkKey(req);
+    const accountLockKey = `lockout:${address}`;
+    const networkLockKey = `lockout:${address}:${net}`;
+    const accountFailedKey = `failed_login:${address}`;
+    const networkFailedKey = `failed_login:${address}:${net}`;
 
-    if (trackLogin && (await getValue(lockoutKey)) !== null) {
+    if (trackLogin && ((await getValue(accountLockKey)) !== null || (await getValue(networkLockKey)) !== null)) {
       res.status(429).json({ error: 'Too many failed attempts. Please try again in 15 minutes.' });
       return;
     }
 
-    if (!user.password_hash) {
-      await bcrypt.compare(password, DUMMY_BCRYPT_HASH);
-      res.status(401).json({ error: 'Invalid email or password' });
-      return;
-    }
-    const match = await bcrypt.compare(password, user.password_hash);
+    const match = user?.password_hash
+      ? await bcrypt.compare(password, user.password_hash)
+      : (await bcrypt.compare(password, DUMMY_BCRYPT_HASH), false);
     if (!match) {
-      // ── Increment failed login counter ───────────────────────────────
       if (trackLogin) {
         try {
-          const attempts = await incrementCounter(failedKey, LOCKOUT_TTL_SECONDS);
-          if (attempts >= LOCKOUT_THRESHOLD) {
-            await setValue(lockoutKey, 1, LOCKOUT_TTL_SECONDS);
-            await clearValue(failedKey);
-            logger.warn({ userId: user.id, email: user.email }, 'Account locked after 5 failed login attempts');
-            try {
-              await sendPasswordResetEmail(user.email, 'lockout-alert');
-            } catch {
-              // Best-effort alert — don't fail the response
+          const fromHere = await incrementCounter(networkFailedKey, LOCKOUT_TTL_SECONDS);
+          const everywhere = await incrementCounter(accountFailedKey, LOCKOUT_TTL_SECONDS);
+          if (fromHere >= LOCKOUT_THRESHOLD) {
+            await setValue(networkLockKey, 1, LOCKOUT_TTL_SECONDS);
+            await clearValue(networkFailedKey);
+          }
+          if (everywhere >= ACCOUNT_LOCKOUT_THRESHOLD) {
+            await setValue(accountLockKey, 1, LOCKOUT_TTL_SECONDS);
+            await clearValue(accountFailedKey);
+            if (user) {
+              logger.warn({ userId: user.id }, 'Account locked after repeated failed sign-ins from several networks');
+              try { await sendCustomEmail(user.email, 'Sign-in to your Nodbusiness account was paused', LOCKOUT_ALERT_HTML); } catch { /* best-effort alert */ }
             }
           }
         } catch (err) {
@@ -845,9 +892,18 @@ router.post('/login', async (req: Request, res: Response) => {
       res.status(401).json({ error: 'Invalid email or password' });
       return;
     }
+    if (!user) { res.status(401).json({ error: 'Invalid email or password' }); return; }
+    // Only someone with the right password learns that the account is suspended.
+    if (blocksSignIn(user)) {
+      res.status(403).json({ error: 'Account suspended. Contact support.' });
+      return;
+    }
 
     // ── Successful login — clear failed attempts ─────────────────────────
-    if (trackLogin) await clearValue(failedKey).catch(() => undefined);
+    if (trackLogin) {
+      await clearValue(networkFailedKey).catch(() => undefined);
+      await clearValue(accountFailedKey).catch(() => undefined);
+    }
 
     if (!user.is_verified) {
       const otp = generateOtp();
@@ -906,7 +962,7 @@ router.post('/mfa/verify', async (req: Request, res: Response) => {
   }
   let payload: jwt.JwtPayload;
   try {
-    payload = jwt.verify(mfa_token, process.env.JWT_SECRET as string) as jwt.JwtPayload;
+    payload = jwt.verify(mfa_token, tokenKey('mfa')) as jwt.JwtPayload;
   } catch {
     res.status(401).json({ error: 'This sign-in step has expired. Sign in again.', code: 'MFA_CHALLENGE_EXPIRED' });
     return;
@@ -959,10 +1015,140 @@ router.post('/mfa/verify', async (req: Request, res: Response) => {
   }
 });
 
+// ── Step-up: confirm it is you before money moves (audit NB-315, NB-575) ─────
+// GET  /api/auth/step-up             → { method }  which proof this account gives
+// POST /api/auth/step-up/email-code  → { sent: true }  (email_code accounts only)
+// POST /api/auth/step-up { password } | { code } → { step_up_token, expires_in }
+// The strongest factor the person has is required: an authenticator or
+// recovery code when two-step sign-in is on, else the password, else a code
+// emailed to them (accounts that only use Google). Five wrong answers lock
+// step-up for 15 minutes. See lib/stepUp.ts.
+const STEP_UP_MAX_FAILURES = 5;
+const STEP_UP_LOCK_SECONDS = 15 * 60;
+const STEP_UP_CODE_TTL_SECONDS = 10 * 60;
+const STEP_UP_CODES_PER_WINDOW = 3;
+
+async function stepUpMethod(userId: string): Promise<{ method: StepUpMethod; email: string; passwordHash: string | null } | null> {
+  const { rows } = await pool.query<{ email: string; password_hash: string | null }>(
+    'SELECT email, password_hash FROM users WHERE id = $1', [userId],
+  );
+  if (!rows[0]) return null;
+  const method: StepUpMethod = (await isMfaEnabled(userId)) ? 'totp' : rows[0].password_hash ? 'password' : 'email_code';
+  return { method, email: rows[0].email, passwordHash: rows[0].password_hash };
+}
+
+router.get('/step-up', requireAuth, async (req: Request, res: Response) => {
+  try {
+    const found = await stepUpMethod(req.user!.id);
+    if (!found) { res.status(401).json({ error: 'User not found', code: 'USER_NOT_FOUND' }); return; }
+    res.set('Cache-Control', 'no-store');
+    res.json({ method: found.method, expires_in: STEP_UP_TTL_SECONDS });
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'step-up method lookup failed');
+    apiError.serverError(res, 'Could not start the confirmation');
+  }
+});
+
+router.post('/step-up/email-code', requireAuth, async (req: Request, res: Response) => {
+  const userId = req.user!.id;
+  try {
+    const found = await stepUpMethod(userId);
+    if (!found) { res.status(401).json({ error: 'User not found', code: 'USER_NOT_FOUND' }); return; }
+    if (found.method !== 'email_code') {
+      res.status(409).json({ error: 'Confirm with your password or authenticator code instead.', code: 'STEP_UP_METHOD_MISMATCH', method: found.method });
+      return;
+    }
+    if ((await incrementCounter(`step_up_codes:${userId}`, STEP_UP_LOCK_SECONDS)) > STEP_UP_CODES_PER_WINDOW) {
+      res.status(429).json({ error: 'Too many codes requested. Try again in 15 minutes.', code: 'RATE_LIMITED' });
+      return;
+    }
+    const code = generateOtp();
+    // The same column the emailed sign-in code uses: both prove the person reads this inbox.
+    await pool.query('UPDATE users SET otp_code = $1, otp_expires = $2 WHERE id = $3',
+      [hashOtp(code), new Date(Date.now() + STEP_UP_CODE_TTL_SECONDS * 1000), userId]);
+    await sendOtpEmail(found.email, code);
+    res.json({ sent: true, expires_in: STEP_UP_CODE_TTL_SECONDS });
+  } catch (err) {
+    logger.error({ err: (err as Error).message, userId }, 'step-up code could not be sent');
+    res.status(503).json({ error: 'We could not send the code. Try again shortly.', code: 'OTP_DELIVERY_FAILED' });
+  }
+});
+
+router.post('/step-up', requireAuth, async (req: Request, res: Response) => {
+  const userId = req.user!.id;
+  const { password, code } = req.body as { password?: unknown; code?: unknown };
+  const lockKey = `step_up_lock:${userId}`;
+  const failedKey = `step_up_failed:${userId}`;
+  try {
+    if ((await getValue(lockKey)) !== null) {
+      res.status(429).json({ error: 'Too many wrong answers. Try again in 15 minutes.', code: 'STEP_UP_LOCKED' });
+      return;
+    }
+    const found = await stepUpMethod(userId);
+    if (!found) { res.status(401).json({ error: 'User not found', code: 'USER_NOT_FOUND' }); return; }
+
+    let ok = false;
+    if (found.method === 'totp') {
+      ok = typeof code === 'string' && code.trim().length > 0 && code.length <= 64
+        && (await checkSecondFactor(userId, code, { allowRecovery: true, requireEnabled: true })) !== null;
+    } else if (found.method === 'password') {
+      ok = typeof password === 'string' && password.length > 0 && password.length <= 1024
+        && await bcrypt.compare(password, found.passwordHash as string);
+    } else if (typeof code === 'string' && /^\d{6}$/.test(code.trim())) {
+      const { rows } = await pool.query<{ ok: boolean }>(
+        `UPDATE users SET otp_code = NULL, otp_expires = NULL
+          WHERE id = $1 AND otp_code IS NOT NULL AND otp_expires > NOW() AND otp_code = $2
+          RETURNING TRUE AS ok`, [userId, hashOtp(code.trim())],
+      );
+      ok = rows.length > 0;
+    }
+
+    if (!ok) {
+      const failures = await incrementCounter(failedKey, STEP_UP_LOCK_SECONDS);
+      if (failures >= STEP_UP_MAX_FAILURES) {
+        await setValue(lockKey, 1, STEP_UP_LOCK_SECONDS);
+        await clearValue(failedKey);
+        logger.warn({ userId }, 'Step-up locked after repeated wrong answers');
+      }
+      res.status(401).json({ error: found.method === 'password' ? 'That password is not correct.' : 'That code is not correct.', code: 'STEP_UP_INVALID', method: found.method });
+      return;
+    }
+    await clearValue(failedKey).catch(() => undefined);
+    res.set('Cache-Control', 'no-store');
+    res.json({ step_up_token: signStepUpToken(userId, found.method), expires_in: STEP_UP_TTL_SECONDS });
+  } catch (err) {
+    logger.error({ err: (err as Error).message, userId }, 'step-up check failed');
+    apiError.serverError(res, 'Could not confirm it is you');
+  }
+});
+
+// ── POST /api/auth/google/nonce ───────────────────────────────────────────────
+// Google sign-in nonce (audit NB-330). The app asks for one before opening the
+// Google window; Google copies it into the ID token; POST /google accepts a
+// token only when its nonce is one this server issued in the last 10 minutes
+// and not used before. A token from a sign-in this server did not start, or a
+// token replayed after use, is refused. Only a hash of the nonce is stored.
+const GOOGLE_NONCE_TTL_SECONDS = 10 * 60;
+const googleNonceKey = (nonce: string) => `google_nonce:${crypto.createHash('sha256').update(nonce).digest('hex')}`;
+/** GOOGLE_NONCE_REQUIRED=false accepts tokens without a nonce, for an app version deployed before this check. */
+const googleNonceRequired = () => process.env.GOOGLE_NONCE_REQUIRED !== 'false';
+
+router.post('/google/nonce', async (_req: Request, res: Response) => {
+  try {
+    const nonce = crypto.randomBytes(32).toString('base64url');
+    await setValue(googleNonceKey(nonce), 1, GOOGLE_NONCE_TTL_SECONDS);
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ nonce, expires_in: GOOGLE_NONCE_TTL_SECONDS });
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'google nonce could not be stored');
+    apiError.serverError(res, 'Google sign-in is temporarily unavailable. Please try again in a moment.');
+  }
+});
+
 // ── POST /api/auth/google ─────────────────────────────────────────────────────
 
 router.post('/google', async (req: Request, res: Response) => {
-  const { id_token } = req.body as { id_token?: string };
+  const { id_token, nonce } = req.body as { id_token?: string; nonce?: unknown };
   if (!id_token) {
     apiError.validationError(res, 'id_token is required');
     return;
@@ -1020,6 +1206,17 @@ router.post('/google', async (req: Request, res: Response) => {
   if (!payload) {
     res.status(401).json({ error: 'Google sign-in could not be verified.' });
     return;
+  }
+
+  // The token must carry the nonce the app sent, issued here and unused (NB-330).
+  const sentNonce = typeof nonce === 'string' && nonce.length <= 128 ? nonce : null;
+  if (sentNonce || googleNonceRequired()) {
+    const bound = Boolean(sentNonce && payload.nonce === sentNonce) && await takeValue(googleNonceKey(sentNonce!));
+    if (!bound) {
+      logger.warn({ hasNonce: Boolean(payload.nonce), sentNonce: Boolean(sentNonce) }, 'Google ID token refused: nonce missing, different or already used');
+      res.status(401).json({ error: 'Google sign-in could not be verified. Please try again.', code: 'GOOGLE_NONCE_INVALID' });
+      return;
+    }
   }
 
   try {
@@ -1083,7 +1280,7 @@ router.post('/google', async (req: Request, res: Response) => {
         }
         const signupToken = jwt.sign(
           { sub: googleId, email: email.toLowerCase(), name: name ?? null, type: GOOGLE_SIGNUP_TOKEN_TYPE },
-          process.env.JWT_SECRET as string,
+          tokenKey('google_signup'),
           { expiresIn: GOOGLE_SIGNUP_TOKEN_TTL, audience: GOOGLE_SIGNUP_AUDIENCE, jwtid: uuidv4() },
         );
         res.json({ signup_required: true, signup_token: signupToken, email: email.toLowerCase(), name: name ?? null, terms_version: TERMS_VERSION });
@@ -1152,7 +1349,7 @@ router.post('/google/complete', async (req: Request, res: Response) => {
   };
   let claims: jwt.JwtPayload;
   try {
-    claims = jwt.verify(body.signup_token, process.env.JWT_SECRET as string, { audience: GOOGLE_SIGNUP_AUDIENCE }) as jwt.JwtPayload;
+    claims = jwt.verify(body.signup_token, tokenKey('google_signup'), { audience: GOOGLE_SIGNUP_AUDIENCE }) as jwt.JwtPayload;
   } catch {
     expired();
     return;
@@ -1372,7 +1569,11 @@ router.delete('/me', requireAuth, async (req: Request, res: Response) => {
   forceDisconnectUser(userId);
   // Files go only after the database change committed, so a refused or failed
   // deletion never loses them. Failures are logged; the account stays deleted.
+  // Only files this person uploaded; a URL they merely referenced stays (NB-576).
   const files = await deleteStoredFiles(fileRefs, { ownerId: userId });
+  // Also every verification upload, submitted or not (NB-472).
+  const idFiles = await deleteVerificationFolder(userId);
+  files.deleted += idFiles.deleted; files.failed += idFiles.failed;
   if (files.failed) logger.warn({ userId, ...files }, 'account deletion: some stored files could not be deleted');
   res.clearCookie('refresh_token', {
     httpOnly: true,
@@ -1582,7 +1783,8 @@ router.post('/refresh', async (req: Request, res: Response) => {
       'SELECT id, is_banned, ban_reason, is_demo, is_seed FROM users WHERE id = $1',
       [payload.sub],
     ),
-    payload.demo === true ? Promise.resolve(false) : isRevoked(payload.jti, payload.sub as string, payload.iat),
+    // The token's own id is checked below, atomically, to catch reuse.
+    payload.demo === true ? Promise.resolve(false) : isRevoked(undefined, payload.sub as string, payload.iat, false, typeof payload.fam === 'string' ? payload.fam : undefined),
   ]);
   if (!rows.length) {
     res.status(401).json({ error: 'User not found' });
@@ -1615,8 +1817,43 @@ router.post('/refresh', async (req: Request, res: Response) => {
     return;
   }
 
-  await revokeToken(payload.jti as string, payload.exp as number).catch(() => undefined);
-  const accessToken = signToken(payload.sub as string, res);
+  // Tokens from before sessions had a family carry their issue time instead.
+  const session: RefreshSession = {
+    family: typeof payload.fam === 'string' ? payload.fam : uuidv4(),
+    authTime: typeof payload.auth_time === 'number' ? payload.auth_time : (payload.iat as number),
+  };
+  const nowUnix = Math.floor(Date.now() / 1000);
+  if (nowUnix - session.authTime > SESSION_ABSOLUTE_LIFETIME_SECONDS) {
+    res.status(401).json({ error: 'Your session has ended. Please sign in again.', code: 'SESSION_EXPIRED' });
+    return;
+  }
+
+  // Rotation (audit NB-079): each refresh token works once, checked and marked
+  // in one statement. A token used again later than a lost-answer retry means
+  // a copy of it exists elsewhere, so every token of that sign-in is revoked.
+  let firstUse: number | null;
+  try {
+    firstUse = await useTokenIdOnce(payload.jti as string, payload.exp as number);
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'auth: refresh rotation failed');
+    res.status(503).json({ error: 'Please try again shortly.' });
+    return;
+  }
+  if (firstUse !== null) {
+    if (nowUnix - firstUse > REFRESH_REUSE_GRACE_SECONDS && typeof payload.fam === 'string') {
+      await revokeSessionFamily(payload.fam, SESSION_ABSOLUTE_LIFETIME_SECONDS)
+        .catch((err) => logger.error({ err: (err as Error).message }, 'auth: session revoke failed'));
+      logger.warn({ userId: payload.sub }, 'auth: refresh token reused; session revoked');
+      await auditLog({
+        actor_id: payload.sub as string, action: 'auth.refresh_token_reused', entity_type: 'user', entity_id: payload.sub as string,
+        metadata: { first_used_at: firstUse }, ip_address: req.ip ?? null, user_agent: req.get('user-agent') ?? null,
+      }).catch(() => undefined);
+    }
+    res.status(401).json({ error: 'Token has been revoked' });
+    return;
+  }
+
+  const accessToken = signToken(payload.sub as string, res, false, session);
   res.json({ access_token: accessToken });
 });
 

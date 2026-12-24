@@ -9,6 +9,7 @@ import { showroomSlugPreview } from "@/lib/showroomSlug";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
+import '@/lib/english/site';
 import BrandLogo from "@/components/brand/BrandLogo";
 import { entities } from "@/lib/api/entities";
 import { useAuth } from "@/lib/AuthContext";
@@ -172,7 +173,7 @@ function BuilderPreview({ formData: d, activeSections, mode, showWhatsapp, fontF
       <div className="px-5 py-6 bg-secondary text-center">
         <p className="inline-flex items-center justify-center gap-1.5 text-xs text-muted-foreground">© {new Date().getFullYear()} {title}. {t("site.poweredBy")} <BrandLogo className="w-3.5 h-3.5" /> Nodbusiness</p>
         {/* Credits for the sample photos still on the page (only in Studio: a site with one cannot be published). */}
-        <SamplePhotoCreditLine urls={samplePhotosIn(sections)} className="mx-auto mt-2 max-w-2xl text-[11px] leading-relaxed" />
+        <SamplePhotoCreditLine urls={samplePhotosIn(sections)} className="mx-auto mt-2 max-w-2xl text-xs leading-relaxed" />
       </div>
     </div>
   );
@@ -193,7 +194,7 @@ function BuilderPreview({ formData: d, activeSections, mode, showWhatsapp, fontF
         <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#e74c3c", display: "inline-block" }} />
         <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#f39c12", display: "inline-block" }} />
         <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#27ae60", display: "inline-block" }} />
-        <span style={{ flex: 1, background: "#fff", borderRadius: 8, padding: "2px 8px", fontSize: 10, color: "#64748b", textAlign: "center", marginLeft: 4 }}>
+        <span style={{ flex: 1, background: "#fff", borderRadius: 8, padding: "2px 8px", fontSize: 12, color: "#64748b", textAlign: "center", marginLeft: 4 }}>
           nodbusiness.vercel.app/showroom/{showroomSlugPreview(title)}
         </span>
       </div>

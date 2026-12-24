@@ -25,5 +25,7 @@
   "fix": "Add the localhost sources only when NODE_ENV !== \"production\".",
   "effort": "S",
   "environment": "production-passive",
-  "found_on": "2026-11-11"
+  "found_on": "2026-11-11",
+  "resolution": "fixed",
+  "fixed_in": "d13f8ca9; frontend-next/test/csp.test.ts"
 }

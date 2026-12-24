@@ -29,5 +29,7 @@
   "fix": "Add one router-level param validator (the existing onlyUuid helper in routes/messages.ts) for every :id/…Id param, and guard req.body being undefined before destructuring. Add the malformed-ID probe as a Jest test over the endpoint inventory.",
   "effort": "S",
   "found_on": "2026-11-05",
-  "environment": "local"
+  "environment": "local",
+  "resolution": "fixed",
+  "fixed_in": "FIXES.md (F-034)"
 }

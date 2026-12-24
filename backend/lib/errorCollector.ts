@@ -124,6 +124,14 @@ export async function captureError(err: Error | string, opts: CaptureOptions = {
         logger.warn({ err: dbErr.message }, 'errorCollector: DB write failed');
       }
     });
+    // Count every occurrence for the error-spike alert (audit NB-304; migrate123).
+    // Separate from the upsert above so an error is still stored before the migration runs.
+    await getPool().query(
+      `INSERT INTO error_counts_minute (minute, n) VALUES (date_trunc('minute', NOW()), 1)
+       ON CONFLICT (minute) DO UPDATE SET n = error_counts_minute.n + 1`,
+    ).catch((dbErr: Error & { code?: string }) => {
+      if (dbErr.code !== '42P01') logger.warn({ err: dbErr.message }, 'errorCollector: error count write failed');
+    });
   } catch (collectorErr) {
     logger.warn({ err: (collectorErr as Error).message }, 'errorCollector: unexpected failure');
   }

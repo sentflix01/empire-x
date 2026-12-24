@@ -10,7 +10,7 @@ import React, { useState } from 'react';
 import { ThemeProvider } from 'next-themes';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { I18nextProvider } from 'react-i18next';
-import { makeQueryClient } from '@/lib/query-client';
+import { clearOnViewerChange, makeQueryClient } from '@/lib/query-client';
 import { AuthProvider } from '@/lib/AuthContext';
 import { CartProvider } from '@/lib/CartContext';
 import { Toaster } from '@/components/ui/toaster';
@@ -26,6 +26,8 @@ import NavigationProgress from '@/components/NavigationProgress';
 import DeferredMount from '@/components/DeferredMount';
 import ServiceWorkerRegistrar from '@/components/pwa/ServiceWorkerRegistrar';
 import AgeGate from '@/components/auth/AgeGate';
+import StepUpDialog from '@/components/auth/StepUpDialog';
+import ConfirmHost from '@/components/ui/ConfirmHost';
 // Initialize i18n — must be imported here so it runs before any component renders
 import i18n, { applySavedLanguage } from '@/lib/i18n';
 
@@ -33,6 +35,9 @@ export default function Providers({ children, nonce }: { children: React.ReactNo
   // useState ensures the QueryClient is created once per component instance
   // and not recreated on every render
   const [queryClient] = useState(() => makeQueryClient());
+
+  // Nothing one person loaded may be shown to the next one (sign-out, account switch).
+  React.useEffect(() => clearOnViewerChange(queryClient), [queryClient]);
 
   // The saved language is applied after hydration, so the first render matches the server's English.
   React.useEffect(() => { void applySavedLanguage(); }, []);
@@ -56,6 +61,10 @@ export default function Providers({ children, nonce }: { children: React.ReactNo
               <ServiceWorkerRegistrar />
               {/* Minimum age 18 (decision 2026-12-09): the age screens replace the page when needed. */}
               <AgeGate>{children}</AgeGate>
+              {/* "Confirm it's you" before money moves (audit NB-315, NB-575; lib/stepUp.ts). */}
+              <StepUpDialog />
+              {/* Confirmations and text prompts in place of window.confirm/prompt/alert (audit NB-331; lib/confirmAction.ts). */}
+              <ConfirmHost />
               <DeferredMount>
                 <AiAssistant />
                 <PageGuide />

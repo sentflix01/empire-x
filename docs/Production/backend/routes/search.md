@@ -10,6 +10,8 @@ Global search: keyword queries across products/posts/users/businesses using FTS 
 
 ## 3. What does it do?
 
+Since audit NB-084 (Dec 2026) the showroom and business searches are served by indexes (migrate122): an expression GIN index on the showroom text vector and trigram indexes on the columns matched with ILIKE. Products, profiles and posts already use their indexed `search_vector`.
+
 
 ### Endpoints (1)
 

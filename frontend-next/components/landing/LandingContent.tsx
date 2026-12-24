@@ -41,6 +41,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/landing';
 import { HERO_PREVIEWS, PROMO } from '@/lib/promoAssets';
 import GlobeLogo from '@/components/brand/GlobeLogo';
 import BrandLogo from '@/components/brand/BrandLogo';
@@ -300,7 +301,8 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
             <p className="mt-[clamp(0.5rem,2.2svh,1.5rem)] max-w-xl text-[clamp(0.95rem,min(4.2vw,2.4svh),1.25rem)] leading-relaxed text-white/85 [@media(max-height:419px)]:hidden">
               {tr('heroLead', 'Share your moments, build your showroom, and buy or sell with anyone: people, creators and businesses, in one app.')}
             </p>
-            <div className="mt-[clamp(0.75rem,3.5svh,2.25rem)] flex flex-wrap items-center gap-3">
+            <div className="mt-[clamp(0.75rem,3.5svh,2.25rem)] flex flex-wrap items-center gap-3 max-[379px]:gap-2 max-[379px]:[&>*]:px-3">
+              {/* Under 380 px wide: slimmer buttons, so both stay on one line in a wider fallback font. */}
               <Link href="/register" data-testid="hero-start" className={PRIMARY}>
                 {tr('startFree', 'Start free')}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -478,7 +480,7 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
       </section>
 
       {/* ── Final call to action ── */}
-      <section data-page-guide="landing-cta-section" aria-labelledby="landing-cta" className="bg-[linear-gradient(135deg,#1d4ed8_0%,#7c3aed_100%)] py-20 text-white sm:py-24">
+      <section data-page-guide="landing-cta-section" aria-labelledby="landing-cta" className="bg-brand-blue py-20 text-white sm:py-24">
         <div className={`${CONTAINER} text-center`}>
           <h2 id="landing-cta" className={H2}>{tr('ctaTitle', 'Start your showroom today.')}</h2>
           <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-white/85">

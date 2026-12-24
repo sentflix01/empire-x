@@ -3,6 +3,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Users, UserCheck, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/friendsPage';
 import { tx } from '@/lib/tx';
 import client from '@/lib/api/client';
 import { friendsApi } from '@/lib/api/friends';
@@ -86,7 +87,7 @@ function FriendsSection({
 
       {/* Error state */}
       {!loading && error && (
-        <div className="bg-destructive/10 border border-destructive/20 rounded-xl px-4 py-3 text-sm text-destructive">
+        <div role="alert" className="bg-destructive/10 border border-destructive/20 rounded-xl px-4 py-3 text-sm text-destructive">
           {t(error)}
         </div>
       )}

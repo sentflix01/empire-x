@@ -15,7 +15,8 @@ function buildApp() {
   return app;
 }
 
-beforeEach(() => { pool.query.mockReset(); policy.getBusinessSubscriptionAccess.mockReset(); });
+// Queries a test does not set up (the business preview's site lookup) find nothing.
+beforeEach(() => { pool.query.mockReset(); pool.query.mockResolvedValue({ rows: [] }); policy.getBusinessSubscriptionAccess.mockReset(); });
 
 describe('share previews', () => {
   it('returns only public showroom fields and never counts a view', async () => {
@@ -61,6 +62,25 @@ describe('share previews', () => {
     expect(res.body).toMatchObject({ title: 'Abebe Coffee', image: 'https://cdn.example/l.png', rating: null });
     expect(pool.query.mock.calls[0][0]).toMatch(/visibility <> 'private'/);
     expect(res.body).not.toHaveProperty('business_contact_email');
+  });
+
+  it('gives the guest view the logo and the published site, if any (audit NB-323)', async () => {
+    pool.query.mockResolvedValueOnce({ rows: [{ id: 'b1', business_name: 'Abebe Coffee', business_logo_url: 'https://cdn.example/l.png', business_cover_url: 'https://cdn.example/c.jpg', review_count: 0 }] });
+    pool.query.mockResolvedValueOnce({ rows: [{ slug: 'abebe-coffee', id: 's1' }] });
+    policy.getBusinessSubscriptionAccess.mockResolvedValueOnce({ hiddenFromPublic: false, visibility: 'public' });
+    const res = await request(buildApp()).get('/api/share-preview/business/b78f5766-11ec-46f9-8af3-ca654c22172a');
+    expect(res.body).toMatchObject({ image: 'https://cdn.example/c.jpg', logo: 'https://cdn.example/l.png', site_path: '/showroom/abebe-coffee' });
+    expect(pool.query.mock.calls[1][0]).toMatch(/status = 'published'/);
+    expect(pool.query.mock.calls[1][0]).toMatch(/expires_at > NOW\(\)/);
+    expect(pool.query.mock.calls[1][1]).toEqual(['b1']);
+  });
+
+  it('links a site with an old, invalid slug by its id', async () => {
+    pool.query.mockResolvedValueOnce({ rows: [{ id: 'b1', business_name: 'Shop', review_count: 0 }] });
+    pool.query.mockResolvedValueOnce({ rows: [{ slug: '-', id: 's9' }] });
+    policy.getBusinessSubscriptionAccess.mockResolvedValueOnce({ hiddenFromPublic: false, visibility: 'public' });
+    const res = await request(buildApp()).get('/api/share-preview/business/b78f5766-11ec-46f9-8af3-ca654c22172a');
+    expect(res.body.site_path).toBe('/showrooms/s9');
   });
 
   describe('place details for search engines (audit F-008)', () => {

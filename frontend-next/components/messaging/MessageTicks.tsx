@@ -1,6 +1,7 @@
 'use client';
 import { AlertCircle, Check, CheckCheck, Clock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/messages';
 import { TICK_LABEL, type Tick } from '@/lib/readReceipts';
 
 /** ✓ sent · ✓✓ delivered · blue ✓✓ seen. Labelled for screen readers. */

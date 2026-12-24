@@ -1,6 +1,11 @@
 # v2.1 — Accessibility & Internationalization
 
-> Last reviewed: 2026-12-05
+> **Historical planning note (August 2026). Do not build from it.** Part of this already exists, part was dropped.
+> The code says what exists; the [roadmap](../../product/ROADMAP.md) and [decisions](../../../project-brain/DECISIONS.md) say what comes next.
+> Ideas from these plans that are still open: [OPEN_IDEAS.md](../../strategy/OPEN_IDEAS.md).
+>
+> Last reviewed: 2026-12-21 (this banner only; the text below was not re-checked)
+
 
 > **Theme:** Inclusion
 > **Goal:** Nodbusiness is usable by everyone — people with visual impairments, motor disabilities, and those who prefer Amharic over English. WCAG 2.1 Level AA compliance and full Amharic translation.

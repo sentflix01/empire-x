@@ -8,6 +8,7 @@
 import React, { useState } from 'react';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/postMenu';
 import { Ban, Copy, Flag, MoreHorizontal, Pencil, Reply, ShieldOff, Trash2, VolumeX } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import ReportDialog from '@/components/feed/ReportDialog';

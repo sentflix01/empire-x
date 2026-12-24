@@ -13,6 +13,7 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/spotlight';
 import { ChevronLeft, ChevronRight, ShoppingBag, ArrowRight, Play } from 'lucide-react';
 import client from '@/lib/api/client';
 import SafeImage from '@/components/ui/SafeImage';
@@ -202,6 +203,8 @@ export default function BusinessSpotlight({
     <section ref={rootRef} aria-label={t('spotlight.named', { label: label(current.section) })} className={frame} style={{ height: SPOTLIGHT_HEIGHT }}>
       <div className="flex h-9 items-center justify-between gap-2 px-4">
         {slides.length > 1 ? (
+          // WAI-ARIA APG tabs: the tablist handles the arrow keys for its tabs, which hold the focus.
+          // eslint-disable-next-line jsx-a11y/interactive-supports-focus
           <div ref={tablistRef} role="tablist" aria-label={t('spotlight.sections')} className="no-scrollbar flex min-w-0 gap-1 overflow-x-auto"
             onKeyDown={(e) => {
               // WAI-ARIA tabs: arrows move between tabs, Home/End jump to the ends.
@@ -315,6 +318,8 @@ export function TileStrip({ tiles, label, themeColor, onBuy, onFillSection, visi
           ref={row}
           onScroll={measure}
           inert={displayOnly || undefined}
+          // A scrollable region must be reachable by keyboard so it can be scrolled (WCAG 2.1.1; axe scrollable-region-focusable).
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
           tabIndex={0}
           aria-label={t('spotlight.stripLabel', { label, count: tiles.length })}
           className="no-scrollbar flex h-full snap-x snap-mandatory gap-2 overflow-x-auto scroll-px-4 px-4 py-1 outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
@@ -401,7 +406,7 @@ function Tile({ tile, themeColor, onBuy, onFillSection, visitHref }: { tile: Spo
       <li className="flex h-full w-full shrink-0 snap-start flex-col items-start justify-center gap-2 rounded-xl border-2 border-dashed border-border px-4" data-testid={`spotlight-todo-${tile.section}`}>
         <p className="text-sm font-semibold">{tile.title}</p>
         <p className="text-xs text-muted-foreground">{tile.subtitle}</p>
-        <p className="text-[11px] text-muted-foreground">{t('spotlight.placeholderNote')}</p>
+        <p className="text-xs text-muted-foreground">{t('spotlight.placeholderNote')}</p>
         {onFillSection && tile.section && (
           <button type="button" onClick={() => onFillSection(tile.section!)} aria-label={t('spotlight.fillInNamed', { title: tile.title })}
             className="rounded-full border border-primary/40 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10">
@@ -431,7 +436,7 @@ function Tile({ tile, themeColor, onBuy, onFillSection, visitHref }: { tile: Spo
         {(tile.title || tile.subtitle) && (
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-2 pb-1.5 pt-4 text-white">
             {tile.title && <p className="truncate text-xs font-semibold">{tile.title}</p>}
-            {tile.subtitle && <p className="truncate text-[11px] opacity-90">{tile.subtitle}</p>}
+            {tile.subtitle && <p className="truncate text-xs opacity-90">{tile.subtitle}</p>}
           </div>
         )}
       </li>

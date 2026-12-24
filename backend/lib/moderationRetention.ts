@@ -31,7 +31,7 @@ import { deleteStoredFiles } from './storedFiles';
 import { PENDING_REVIEW, REMOVED_CONTENT_RETENTION_DAYS, fileRefsOf } from './moderation';
 
 type Queryable = Pick<PoolClient, 'query'>;
-export type RetainedTarget = 'post' | 'comment' | 'message' | 'product';
+export type RetainedTarget = 'post' | 'comment' | 'message' | 'product' | 'story';
 
 /** A file reference and the account whose content held it (NB-576). */
 interface OwnedRef { ref: string; owner: string | null }
@@ -61,10 +61,75 @@ function underReviewSql(type: string, idExpr: string): string {
  * the post would cascade to that comment.
  */
 export function retainedSql(type: RetainedTarget, alias: string): string {
-  const own = `(${alias}.removed_at IS NOT NULL OR ${heldSql(type, `${alias}.id`)} OR ${underReviewSql(type, `${alias}.id`)})`;
+  const own = ownRetainedSql(type, alias);
   if (type !== 'post') return own;
   return `(${own} OR EXISTS (SELECT 1 FROM comments rc WHERE rc.post_id = ${alias}.id AND ${retainedSql('comment', 'rc')}))`;
 }
+
+/** SQL: row `alias` itself is removed, held, reported or under appeal (not counting its comments). */
+export function ownRetainedSql(type: RetainedTarget, alias: string): string {
+  return `(${alias}.removed_at IS NOT NULL OR ${heldSql(type, `${alias}.id`)} OR ${underReviewSql(type, `${alias}.id`)})`;
+}
+
+const RETAINED_TABLES: Record<RetainedTarget, string> = { post: 'posts', comment: 'comments', message: 'messages', product: 'products', story: 'stories' };
+
+/**
+ * True when the row is evidence moderators still need (audit NB-506, NB-550):
+ * removed or hidden for review, under an evidence hold, reported and not yet
+ * decided, or under appeal. Its author may not edit or delete it until then.
+ */
+export async function isRetained(db: Queryable, type: RetainedTarget, id: string): Promise<boolean> {
+  const { rows } = await db.query(
+    `SELECT 1 FROM ${RETAINED_TABLES[type]} t WHERE t.id = $1 AND ${ownRetainedSql(type, 't')}`, [id],
+  );
+  return rows.length > 0;
+}
+
+/**
+ * SQL: story `alias` must outlive its 24 hours (audit NB-116): evidence as
+ * above, or a warning or suspension about it was decided within the appeal
+ * window. Without the second part the hourly cleanup would delete a warned
+ * story, and its owner could no longer find the decision to appeal it.
+ */
+export function storyKeptSql(alias: string): string {
+  return `(${ownRetainedSql('story', alias)}
+        OR EXISTS (SELECT 1 FROM moderation_decisions d WHERE d.target_type = 'story' AND d.target_id = ${alias}.id
+                    AND d.action IN ('warn','ban') AND d.decided_at > NOW() - make_interval(days => ${REMOVED_CONTENT_RETENTION_DAYS})))`;
+}
+
+/** True when a reply under this comment, or a comment under this post, must be kept. */
+export async function hasRetainedChildren(db: Queryable, type: 'post' | 'comment', id: string): Promise<boolean> {
+  const where = type === 'post' ? 'c.post_id = $1' : 'c.parent_id = $1';
+  const { rows } = await db.query(`SELECT 1 FROM comments c WHERE ${where} AND ${ownRetainedSql('comment', 'c')} LIMIT 1`, [id]);
+  return rows.length > 0;
+}
+
+/** True when a message in this chat must be kept. */
+export async function chatHasRetainedMessages(db: Queryable, conversationId: string): Promise<boolean> {
+  const { rows } = await db.query(
+    `SELECT 1 FROM messages m WHERE m.conversation_id = $1 AND ${ownRetainedSql('message', 'm')} LIMIT 1`, [conversationId],
+  );
+  return rows.length > 0;
+}
+
+/**
+ * True when a website or customer review of this business is held, reported or
+ * under appeal. Deleting the business would delete that evidence with it, so
+ * the deletion waits (audit NB-309). Its products are archived, not deleted.
+ */
+export async function businessHasEvidence(db: Queryable, businessId: string): Promise<boolean> {
+  const kept = (type: string, id: string) => `(${heldSql(type, id)} OR ${underReviewSql(type, id)})`;
+  const { rows } = await db.query(
+    `SELECT 1 FROM showrooms s WHERE s.business_id = $1 AND ${kept('showroom', 's.id')}
+     UNION ALL
+     SELECT 1 FROM business_reviews br WHERE br.business_id = $1 AND ${kept('business_review', 'br.id')} LIMIT 1`,
+    [businessId],
+  );
+  return rows.length > 0;
+}
+
+/** removal_reason of a post or comment its author deleted while a reply under it was still evidence. */
+export const AUTHOR_DELETED = 'author_deleted';
 
 /** SQL: removed row `alias` of `type` is due for purge. */
 function dueSql(type: RetainedTarget, alias: string): string {
@@ -83,7 +148,7 @@ function leftoverSql(type: RetainedTarget, alias: string, ownerColumn: string): 
 }
 
 export interface PurgeResult {
-  posts: number; comments: number; messages: number; products: number; business_reviews: number;
+  posts: number; comments: number; messages: number; products: number; business_reviews: number; stories: number;
   leftovers: { posts: number; comments: number; messages: number };
   files: { deleted: number; external: number; failed: number };
 }
@@ -139,7 +204,7 @@ export async function purgeRemovedContent(db: import('pg').Pool = pool): Promise
   const client = await db.connect();
   const refs: OwnedRef[] = [];
   const result: PurgeResult = {
-    posts: 0, comments: 0, messages: 0, products: 0, business_reviews: 0,
+    posts: 0, comments: 0, messages: 0, products: 0, business_reviews: 0, stories: 0,
     leftovers: { posts: 0, comments: 0, messages: 0 }, files: { deleted: 0, external: 0, failed: 0 },
   };
   let purgedTargets: Array<[string, string]> = [];
@@ -148,7 +213,10 @@ export async function purgeRemovedContent(db: import('pg').Pool = pool): Promise
     const limit = `LIMIT ${PURGE_BATCH}`;
 
     // Removed by a moderator, due, nothing keeps them.
-    const comments = await idsOf(client, `SELECT c.id FROM comments c WHERE ${dueSql('comment', 'c')} ${limit}`);
+    // A comment goes only once no reply under it is still kept (deleting it would cascade to them).
+    const comments = await idsOf(client, `SELECT c.id FROM comments c WHERE ${dueSql('comment', 'c')}
+      AND NOT EXISTS (SELECT 1 FROM comments rc WHERE rc.parent_id = c.id AND rc.id <> c.id AND ${ownRetainedSql('comment', 'rc')}
+                        AND NOT (${dueSql('comment', 'rc')})) ${limit}`);
     result.comments = await deleteComments(client, comments, false);
     const messages = await idsOf(client, `SELECT m.id FROM messages m WHERE ${dueSql('message', 'm')} ${limit}`);
     result.messages = await deleteMessages(client, messages, refs);
@@ -182,6 +250,14 @@ export async function purgeRemovedContent(db: import('pg').Pool = pool): Promise
     );
     result.business_reviews = reviews.length;
 
+    // Removed stories. Expired ones that were never removed go with the hourly cleanup (db/cleanupStories.ts).
+    const { rows: stories } = await client.query(
+      `DELETE FROM stories s WHERE s.id IN (SELECT st.id FROM stories st WHERE ${dueSql('story', 'st')} ${limit})
+        RETURNING s.id, s.media_url, s.user_id`,
+    );
+    for (const r of stories) refs.push(...owned(fileRefsOf('story', r), r.user_id));
+    result.stories = stories.length;
+
     // Leftovers of deleted accounts that no report, hold or appeal keeps any more.
     const leftComments = await idsOf(client, `SELECT c.id FROM comments c WHERE ${leftoverSql('comment', 'c', 'author_id')} ${limit}`);
     result.leftovers.comments = await deleteComments(client, leftComments, true);
@@ -196,6 +272,7 @@ export async function purgeRemovedContent(db: import('pg').Pool = pool): Promise
       ...posts.map((id) => ['post', id] as [string, string]),
       ...products.map((r) => ['product', String(r.id)] as [string, string]),
       ...reviews.map((r) => ['business_review', String(r.id)] as [string, string]),
+      ...stories.map((r) => ['story', String(r.id)] as [string, string]),
     ];
     for (const [type, id] of purgedTargets) {
       await client.query(
@@ -220,14 +297,15 @@ export async function purgeRemovedContent(db: import('pg').Pool = pool): Promise
   const stillUsed = unique.length
     ? new Set((await db.query(
       `SELECT content AS ref FROM messages WHERE content = ANY($1::text[])
-        UNION SELECT image_url FROM posts WHERE image_url = ANY($1::text[])`,
+        UNION SELECT image_url FROM posts WHERE image_url = ANY($1::text[])
+        UNION SELECT media_url FROM stories WHERE media_url = ANY($1::text[])`,
       [unique],
     )).rows.map((r) => String(r.ref)))
     : new Set<string>();
   const toDelete = unique.filter((r) => !stillUsed.has(r));
   if (toDelete.length) result.files = await deleteStoredFiles(toDelete, { owners });
 
-  const total = result.posts + result.comments + result.messages + result.products + result.business_reviews
+  const total = result.posts + result.comments + result.messages + result.products + result.business_reviews + result.stories
     + result.leftovers.posts + result.leftovers.comments + result.leftovers.messages;
   if (total > 0) {
     logger.info({ ...result }, 'moderation purge: removed content past its retention deleted');

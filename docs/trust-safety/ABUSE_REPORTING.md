@@ -2,7 +2,7 @@
 
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
-> **Last Updated:** 2026-12-09 — 2026-12-09: templates use the in-app and `/appeal` route, 180 days (NB-012); child-safety reports, evidence holds and the 180-day purge of removed content (DECISIONS 2026-12-09, decisions 2 and 8)
+> **Last Updated:** 2026-12-22 (photo check exists, off); 2026-12-21 (§0 and §1.1: stories and websites; actions and targets are in MODERATION_POLICY.md) — 2026-12-09: templates use the in-app and `/appeal` route, 180 days (NB-012); child-safety reports, evidence holds and the 180-day purge of removed content (DECISIONS 2026-12-09, decisions 2 and 8)
 
 ---
 
@@ -28,11 +28,11 @@
 > Added 2026-12-05. Much of this document is the **target** design. The
 > implemented reporting flow is:
 >
-> 1. A signed-in user reports a user, post, product, comment, message or
->    business review: `POST /api/moderation/report` (`backend/routes/moderation.ts`),
+> 1. A signed-in user reports a user, post, product, comment, story, message,
+>    business review or website: `POST /api/moderation/report` (`backend/routes/moderation.ts`),
 >    from the report actions in the app (for example `lib/socialApi.ts`, `views/ChatRoom.tsx`).
 > 2. The report is stored in the `reports` table (one per reporter and target).
->    Text posts and chat messages also pass the Clef text classifier
+>    Posts, comments and chat messages also pass the Clef text classifier
 >    (`backend/lib/clef.ts`): clear breaches are blocked, uncertain ones are
 >    published and queued as an **automated** report (`reason = 'auto_flagged'`,
 >    `is_automated = TRUE`, no reporter, one open flag per target).
@@ -46,9 +46,9 @@
 >    exploitation", `underage` "This person may be under 18"; DECISIONS
 >    2026-12-09, decision 2, audit NB-026), in one transaction with the report:
 >    the item is **hidden from everyone at once** pending review (posts,
->    listings, comments, chat messages: `removed_at` set, `removed_by` NULL,
+>    listings, comments, stories, chat messages: `removed_at` set, `removed_by` NULL,
 >    `removal_reason = 'pending_child_safety_review'`; a business review is
->    set `hidden`; an account cannot be hidden), and an **evidence hold** is
+>    set `hidden`; an account or website is not hidden by a report), and an **evidence hold** is
 >    placed for **1 year** (`evidence_holds`: a JSON snapshot of the row and of
 >    the owner's email and name at that moment, and the stored file
 >    references). After commit **every admin is alerted** on Telegram, or by
@@ -60,7 +60,7 @@
 >    hides nothing and alerts nobody (abuse limit, `URGENT_REPORTS_PER_DAY`).
 >    `self_harm` sorts near the top but triggers nothing automatic.
 > 4. The admin picks an action with a reason (`POST /api/moderation/reports/:id/action`):
->    `remove_content` (posts, listings, comments, chat messages, business reviews), `warn`,
+>    `remove_content` (posts, listings, comments, stories, chat messages, business reviews, websites), `warn`,
 >    `ban` (the owner is signed out at once) or `dismiss`. The action closes the
 >    report and every other open report on the same target, records who
 >    resolved it (`resolved_by`, `resolution_action`, `resolution_note`), writes
@@ -76,7 +76,7 @@
 >    `moderation_decisions` row (report, target, action, reason, who, when,
 >    `purge_after`, and `appeal_pending`/`appeal_closed_at` for appeals).
 > 5. Removed content is **hidden, not deleted**: `removed_at`, `removed_by` and
->    `removal_reason` on `posts`, `products`, `comments` and `messages` (a removed listing is
+>    `removal_reason` on `posts`, `products`, `comments`, `stories` and `messages` (a removed listing is
 >    also archived and its seller cannot list it again; a removed review is
 >    `hidden`; a removed chat message disappears for both people and cannot be
 >    edited, deleted, forwarded, pinned or saved). Public reads leave it out,
@@ -93,19 +93,19 @@
 >    whichever is later**; an active evidence hold (child safety: 1 year)
 >    overrides both, and nothing is purged while an appeal is open. The daily
 >    `moderation-purge` job (`lib/moderationRetention.ts`) deletes the posts,
->    comments, messages and hidden business reviews and their stored files
+>    comments, stories, messages and hidden business reviews and their stored files
 >    (a listing that orders point at is blanked and marked `purged_at`),
 >    marks the decision `purged_at` and writes one `moderation.purge` audit row
 >    with counts. Content removed with the admin Content tab buttons has no
 >    decision row and counts from `removed_at`. Purged content cannot be restored.
-> 8. **Account deletion keeps evidence:** posts, comments and messages that
+> 8. **Account deletion keeps evidence:** posts, comments, stories and messages that
 >    were removed, are hidden pending review, are reported (open report), are
 >    under appeal or under an evidence hold stay after "Delete my account" or
 >    an admin deletion (the copies of the author's name on them are cleared;
 >    the account itself is anonymized). Everything else is erased at once.
 >    The purge job deletes the kept rows once nothing keeps them.
 >
-> **Not implemented:** automatic action beyond blocking clear text breaches, image classification, PhotoDNA/PDQ
+> **Not implemented:** automatic action beyond blocking clear text breaches, image classification (built 2026-12-22 but switched off: CONTENT_MODERATION_OPS.md §0), PhotoDNA/PDQ
 > or any CSAM hash matching (Cloudflare's free CSAM Scanning Tool needs media served through a
 > Cloudflare-proxied domain; a later item), SHA-256 hashes of held files, CAPTCHA, breached-password (HIBP) checks, a SIEM,
 > a Safety Center site, a phone line, an NCMEC API integration and end-to-end
@@ -118,13 +118,16 @@
 > a company domain exists. Addresses on `nodbusiness.app` do not work: the
 > project does not own that domain.
 
+> **One policy (2026-12-21, NB-120):** wherever §2 onward names SEV levels, timed suspensions or other reply times, it is
+> a target idea. What applies is [MODERATION_POLICY.md](MODERATION_POLICY.md).
+
 ## 1. Reporting Channels
 
 ### 1.1 User-Facing Channels
 
 | Channel | Access | Use Case | SLA (Ack) |
 |---------|--------|----------|-----------|
-| **In-App Report** | Users, posts, products, comments, messages, business reviews | Content, user, message abuse | Stored immediately; reviewed by an admin |
+| **In-App Report** | Users, posts, products, comments, stories, messages, business reviews, websites | Content, user, message abuse | Stored immediately; reviewed by an admin |
 | **Email** | nodbusinesses@gmail.com (subject "Abuse report") | Complex reports, legal, law enforcement | Target: 1 business day |
 | **Emergency** | Local emergency services (Ethiopia: police 991) | Imminent harm | Immediate — then email us |
 

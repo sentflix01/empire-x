@@ -4,7 +4,7 @@ import pool from '../db/pool';
 import { optionalAuth } from '../middleware/auth';
 import { ownerActiveSql, productNotPrivateSql } from '../lib/siteVisibility';
 import {
-  clampRadiusKm, gridDistanceKm, privacyDistanceKm, protectCoordinates, roundedDistanceKm, snapPoint, snappedCoordinateSql,
+  boundingBox, boundingBoxSql, clampRadiusKm, gridDistanceKm, privacyDistanceKm, protectCoordinates, roundedDistanceKm, snapPoint, snappedCoordinateSql,
   type GeoPoint,
 } from '../lib/locationPrivacy';
 
@@ -82,6 +82,8 @@ router.get('/nearby/product-search', optionalAuth, async (req: Request, res: Res
   const radiusKm = clampRadiusKm(requestedRadius, MAPS_MAX_RADIUS_KM) as number;
   const viewer = { lat: latitude, lon: longitude };
   const cell = snapPoint(viewer);
+  // Only rows that can be within the radius are read (NB-513); the distance filter below decides.
+  const box = boundingBox(cell, radiusKm);
 
   // Guests never see private businesses (decision §7).
   const realOnlyProductFilter = (req.realOnly
@@ -98,6 +100,7 @@ router.get('/nearby/product-search', optionalAuth, async (req: Request, res: Res
        FROM ${PRODUCTS_WITH_PLACE}
        WHERE status='active'
          AND latitude IS NOT NULL AND longitude IS NOT NULL
+         AND ${boundingBoxSql('latitude', 'longitude', box)}
          AND (title ILIKE $1 OR COALESCE(description,'') ILIKE $1 OR COALESCE(category,'') ILIKE $1)
          AND ($4 = '' OR COALESCE(category,'') ILIKE $4)
          ${realOnlyProductFilter}
@@ -118,6 +121,7 @@ router.get('/nearby/product-search', optionalAuth, async (req: Request, res: Res
          FROM businesses
          WHERE owner_id = ANY($1::uuid[])
            AND latitude IS NOT NULL AND longitude IS NOT NULL
+           AND ${boundingBoxSql('latitude', 'longitude', box)}
            AND ${ownerActiveSql('businesses.owner_id')}
            ${realOnlyBusinessFilter}
          LIMIT 200`,
@@ -153,6 +157,8 @@ router.get('/nearby', optionalAuth, async (req: Request, res: Response) => {
   const radiusKm = clampRadiusKm(radius, MAPS_MAX_RADIUS_KM) ?? DEFAULT_RADIUS_KM;
   const viewer = { lat: uLat, lon: uLon };
   const cell = snapPoint(viewer);
+  // Only rows that can be within the radius are read (NB-513); the distance filter below decides.
+  const box = boundingBox(cell, radiusKm);
   const lim = Math.min(parseInt(limit) || 50, 200);
   const results: Record<string, unknown[]> = {};
   const realProductFilter = (req.realOnly ? 'AND seller_id IN (SELECT id FROM users WHERE is_seed=FALSE AND is_demo=FALSE)' : '') + (req.user ? '' : ` AND ${productNotPrivateSql('products')}`);
@@ -162,14 +168,14 @@ router.get('/nearby', optionalAuth, async (req: Request, res: Response) => {
   try {
     if (type === 'all' || type === 'products') {
       const { rows } = await pool.query(
-        `SELECT id,seller_id,title,price,currency,images,category,latitude,longitude FROM ${PRODUCTS_WITH_PLACE} WHERE status='active' AND latitude IS NOT NULL AND longitude IS NOT NULL ${realProductFilter} ORDER BY ABS(${snappedLat} - $2::float) + ABS(${snappedLon} - $3::float), id LIMIT $1`,
+        `SELECT id,seller_id,title,price,currency,images,category,latitude,longitude FROM ${PRODUCTS_WITH_PLACE} WHERE status='active' AND latitude IS NOT NULL AND longitude IS NOT NULL AND ${boundingBoxSql('latitude', 'longitude', box)} ${realProductFilter} ORDER BY ABS(${snappedLat} - $2::float) + ABS(${snappedLon} - $3::float), id LIMIT $1`,
         [lim * 3, cell.lat, cell.lon],
       );
       results.products = protectRows(attachDistances(rows, viewer).filter((r) => r.distance_km <= radiusKm).slice(0, lim));
     }
     if (type === 'all' || type === 'businesses') {
       const { rows } = await pool.query(
-        `SELECT id,owner_id,business_name AS name,business_name,business_category AS category,business_category,business_logo_url AS logo_url,CASE WHEN 'business_address' = ANY(public_contact_fields) THEN business_address END AS address,('business_address' = ANY(COALESCE(public_contact_fields,'{}'))) AS address_public,latitude,longitude FROM businesses WHERE latitude IS NOT NULL AND longitude IS NOT NULL AND ${ownerActiveSql('businesses.owner_id')} ${realBusinessFilter} ORDER BY ABS(${snappedLat} - $2::float) + ABS(${snappedLon} - $3::float), id LIMIT $1`,
+        `SELECT id,owner_id,business_name AS name,business_name,business_category AS category,business_category,business_logo_url AS logo_url,CASE WHEN 'business_address' = ANY(public_contact_fields) THEN business_address END AS address,('business_address' = ANY(COALESCE(public_contact_fields,'{}'))) AS address_public,latitude,longitude FROM businesses WHERE latitude IS NOT NULL AND longitude IS NOT NULL AND ${boundingBoxSql('latitude', 'longitude', box)} AND ${ownerActiveSql('businesses.owner_id')} ${realBusinessFilter} ORDER BY ABS(${snappedLat} - $2::float) + ABS(${snappedLon} - $3::float), id LIMIT $1`,
         [lim * 3, cell.lat, cell.lon],
       );
       results.businesses = protectRows(attachDistances(rows, viewer).filter((r) => r.distance_km <= radiusKm).slice(0, lim));
@@ -185,6 +191,7 @@ router.get('/nearby', optionalAuth, async (req: Request, res: Response) => {
         `SELECT up.user_id,up.display_name,up.avatar_url,up.headline,up.is_verified,up.latitude,up.longitude
          FROM user_profiles up ${realPeopleJoin}
          WHERE up.latitude IS NOT NULL AND up.longitude IS NOT NULL
+           AND ${boundingBoxSql('up.latitude', 'up.longitude', box)}
            AND up.user_id <> $2
            AND COALESCE(up.searchable, TRUE)
            AND NOT EXISTS (SELECT 1 FROM blocks sb WHERE (sb.blocker_id=$2 AND sb.blocked_id=up.user_id) OR (sb.blocker_id=up.user_id AND sb.blocked_id=$2))

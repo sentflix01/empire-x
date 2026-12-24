@@ -40,6 +40,12 @@ jest.mock('../services/rateLimiter', () => ({
 jest.mock('../services/ssrfValidator', () => ({
   validateUrl: jest.fn().mockResolvedValue({ ok: true }),
 }));
+// The gateway fetches through services/safeFetch (audit NB-080); these tests
+// drive it through global.fetch as before.
+jest.mock('../services/safeFetch', () => ({
+  safeFetch: (url, opts) => global.fetch(url, opts),
+  SsrfBlockedError: class SsrfBlockedError extends Error {},
+}));
 jest.mock('../services/credentialEncryption', () => ({
   decrypt: () => 'secret',
   encrypt: () => ({}),

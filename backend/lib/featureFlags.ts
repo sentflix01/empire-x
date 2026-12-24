@@ -3,7 +3,10 @@
  *
  * Priority:
  *   1. Env var  FF_<FLAG_NAME>=true|false   (highest)
- *   2. Redis    ff:<flag_name>               (real-time admin updates)
+ *   2. Admin override, stored in app_settings key 'ff:<flag_name>' with no
+ *      expiry (audit NB-310: it used to live in Redis for one hour, so a kill
+ *      switch silently turned itself back on). Every instance reads all
+ *      overrides in one query at most once a minute.
  *   3. Hardcoded defaults
  *
  * Supports percentage rollouts keyed on userId (deterministic hash).
@@ -12,8 +15,8 @@
  *   import { isEnabled } from './lib/featureFlags';
  *   if (await isEnabled('stripe_payments', userId)) { ... }
  */
+import pool from '../db/pool';
 import logger from './logger';
-import { getRedis } from './redis';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -25,6 +28,8 @@ export interface FlagDefinition {
 
 export interface FlagStatus extends FlagDefinition {
   env_override: boolean | null;
+  /** The admin override, or null when none is set. */
+  admin_override: { enabled: boolean; rollout: number; updated_at: string | null } | null;
   effective: boolean;
 }
 
@@ -137,25 +142,6 @@ const DEFAULT_FLAGS = {
   business_integrations: { enabled: false, rollout: 0,   description: 'Business webhooks and API keys: create and update endpoints. Off: they answer 503 FEATURE_DISABLED; existing rows are kept and can still be listed and revoked' },
 } as const satisfies Record<string, FlagDefinition>;
 
-// ── In-process flag cache ─────────────────────────────────────────────────────
-// Flag definitions change very rarely (only via setFlag() or a redeploy).
-// Cache them in-process for 60s to avoid a Redis GET on every isEnabled() call.
-// setFlag() busts this cache so real-time admin updates still propagate quickly.
-
-const FLAG_LOCAL_TTL = 60_000; // ms
-const localFlagCache = new Map<string, { flag: FlagDefinition; expiresAt: number }>();
-
-function localFlagGet(flagName: string): FlagDefinition | undefined {
-  const entry = localFlagCache.get(flagName);
-  if (!entry) return undefined;
-  if (Date.now() > entry.expiresAt) { localFlagCache.delete(flagName); return undefined; }
-  return entry.flag;
-}
-
-function localFlagSet(flagName: string, flag: FlagDefinition): void {
-  localFlagCache.set(flagName, { flag, expiresAt: Date.now() + FLAG_LOCAL_TTL });
-}
-
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 function simpleHash(str: string): number {
@@ -175,95 +161,134 @@ function evaluateFlag(flag: FlagDefinition, userId: string | null): boolean {
   return (simpleHash(userId) % 100) < flag.rollout;
 }
 
+// ── Admin overrides ───────────────────────────────────────────────────────────
+// Stored in app_settings (key 'ff:<name>', value {enabled, rollout}) with no
+// expiry. All overrides are read in one query and kept for OVERRIDE_TTL_MS, so a
+// change made on one instance reaches the others within a minute. If the read
+// fails, the last overrides read stay in force (a kill switch must not turn
+// itself back on because the database blinked).
+
+const OVERRIDE_TTL_MS = 60_000;
+const OVERRIDE_PREFIX = 'ff:';
+
+interface StoredOverride { enabled: boolean; rollout: number; updated_at: string | null }
+
+let overrides = new Map<string, StoredOverride>();
+let overridesLoadedAt = 0;
+let overridesLoading: Promise<void> | null = null;
+
+function parseOverride(value: unknown, updatedAt: unknown): StoredOverride | null {
+  if (!value || typeof value !== 'object') return null;
+  const v = value as { enabled?: unknown; rollout?: unknown };
+  if (typeof v.enabled !== 'boolean') return null;
+  const rollout = typeof v.rollout === 'number' && Number.isFinite(v.rollout) ? Math.min(100, Math.max(0, v.rollout)) : 100;
+  return { enabled: v.enabled, rollout, updated_at: updatedAt instanceof Date ? updatedAt.toISOString() : (typeof updatedAt === 'string' ? updatedAt : null) };
+}
+
+async function loadOverrides(): Promise<void> {
+  try {
+    const result = await pool.query<{ key: string; value: unknown; updated_at: unknown }>(
+      `SELECT key, value, updated_at FROM app_settings WHERE key LIKE 'ff:%'`,
+    );
+    const next = new Map<string, StoredOverride>();
+    for (const row of result?.rows ?? []) {
+      const parsed = parseOverride(row.value, row.updated_at);
+      if (parsed && typeof row.key === 'string') next.set(row.key.slice(OVERRIDE_PREFIX.length), parsed);
+    }
+    overrides = next;
+  } catch (err) {
+    logger.warn({ err: (err as Error).message }, 'Feature flag overrides read failed; keeping the last ones read');
+  }
+  overridesLoadedAt = Date.now();
+}
+
+async function currentOverrides(): Promise<Map<string, StoredOverride>> {
+  if (Date.now() - overridesLoadedAt > OVERRIDE_TTL_MS) {
+    overridesLoading ??= loadOverrides().finally(() => { overridesLoading = null; });
+    await overridesLoading;
+  }
+  return overrides;
+}
+
+/** Test hook: forget the overrides read, so the next check reads them again. */
+export function resetFlagOverrideCache(): void {
+  overrides = new Map();
+  overridesLoadedAt = 0;
+  overridesLoading = null;
+}
+
+function isKnownFlag(flagName: string): flagName is FlagName {
+  return Object.prototype.hasOwnProperty.call(DEFAULT_FLAGS, flagName);
+}
+
 // ── Public API ────────────────────────────────────────────────────────────────
 
 /**
  * Check if a feature flag is enabled for the given user.
  * userId is used for percentage rollouts — pass null for anonymous checks.
- *
- * Priority:
- *   1. Env var  FF_<FLAG_NAME>=true|false   (zero Redis commands)
- *   2. In-process cache (60s TTL)           (zero Redis commands on cache hit)
- *   3. Redis    ff:<flag_name>              (real-time admin updates)
- *   4. Hardcoded defaults
+ * Priority: env var FF_<NAME>, then the admin override, then the default.
  */
 export async function isEnabled(flagName: string, userId: string | null = null): Promise<boolean> {
-  // 1. Env var override (highest priority, zero Redis)
   const envKey = `FF_${flagName.toUpperCase()}`;
   if (process.env[envKey] !== undefined) {
     return process.env[envKey] === 'true' || process.env[envKey] === '1';
   }
-
-  // 2. In-process cache (avoids a Redis round-trip on every call)
-  const localFlag = localFlagGet(flagName);
-  if (localFlag !== undefined) {
-    return evaluateFlag(localFlag, userId);
-  }
-
-  // 3. Redis override (real-time; only reached on cache miss ~once per 60s)
-  const redis = getRedis();
-  if (!redis.isNoOp) {
-    try {
-      const cached = await (redis as import('ioredis').default).get(`ff:${flagName}`);
-      if (cached !== null) {
-        const flag = JSON.parse(cached) as FlagDefinition;
-        localFlagSet(flagName, flag);
-        return evaluateFlag(flag, userId);
-      }
-    } catch (err) {
-      logger.warn({ err: (err as Error).message }, 'Feature flag Redis read failed');
-    }
-  }
-
-  // 4. Hardcoded defaults
-  const flag = (DEFAULT_FLAGS as Record<string, FlagDefinition>)[flagName];
-  if (!flag) {
+  if (!isKnownFlag(flagName)) {
     logger.warn({ flagName }, 'Unknown feature flag — defaulting to false');
     return false;
   }
-  // Cache the hardcoded default too so repeated calls don't fall through every time
-  localFlagSet(flagName, flag);
-  return evaluateFlag(flag, userId);
+  const flag: FlagDefinition = DEFAULT_FLAGS[flagName];
+  const override = (await currentOverrides()).get(flagName);
+  return evaluateFlag(override ? { ...flag, enabled: override.enabled, rollout: override.rollout } : flag, userId);
 }
 
 /** Returns all flags with their effective values — used by admin panel. */
 export async function getAllFlags(): Promise<Record<string, FlagStatus>> {
+  const stored = await currentOverrides();
   const result: Record<string, FlagStatus> = {};
-  for (const [name, defaults] of Object.entries(DEFAULT_FLAGS)) {
-    const envKey = `FF_${name.toUpperCase()}`;
-    const envOverride = process.env[envKey];
+  for (const [name, defaults] of Object.entries(DEFAULT_FLAGS) as Array<[string, FlagDefinition]>) {
+    const envOverride = process.env[`FF_${name.toUpperCase()}`];
+    const override = stored.get(name) ?? null;
     result[name] = {
       ...defaults,
-      env_override: envOverride !== undefined ? envOverride === 'true' : null,
-      effective: envOverride !== undefined ? envOverride === 'true' : defaults.enabled,
+      env_override: envOverride !== undefined ? (envOverride === 'true' || envOverride === '1') : null,
+      admin_override: override,
+      effective: envOverride !== undefined ? (envOverride === 'true' || envOverride === '1') : (override ? override.enabled : defaults.enabled),
     };
   }
   return result;
 }
 
-/** Update a flag in Redis for real-time changes without a redeploy. */
+/**
+ * Set an admin override (kept until changed or cleared). Returns false for an
+ * unknown flag name. The change applies on this instance at once and on the
+ * others within a minute. An FF_<NAME> env var still wins over it.
+ */
 export async function setFlag(
   flagName: string,
   enabled: boolean,
   rollout: number | null = null,
 ): Promise<boolean> {
-  const redis = getRedis();
-  if (redis.isNoOp) {
-    logger.warn('Cannot set flag — Redis not configured');
-    return false;
-  }
-  const current = (DEFAULT_FLAGS as Record<string, FlagDefinition>)[flagName] ?? {};
-  const updated: FlagDefinition = {
-    ...(current as FlagDefinition),
-    enabled,
-    rollout: rollout ?? (current as FlagDefinition).rollout ?? 0,
-    description: (current as FlagDefinition).description ?? '',
-  };
-  await (redis as import('ioredis').default).setex(`ff:${flagName}`, 3600, JSON.stringify(updated));
-  // Bust the in-process cache so the new value takes effect immediately on this pod
-  localFlagCache.delete(flagName);
-  logger.info({ flagName, enabled, rollout }, 'Feature flag updated');
+  if (!isKnownFlag(flagName)) return false;
+  const defaults: FlagDefinition = DEFAULT_FLAGS[flagName];
+  const value = { enabled, rollout: rollout ?? defaults.rollout };
+  await pool.query(
+    `INSERT INTO app_settings (key, value, updated_at) VALUES ($1, $2::jsonb, NOW())
+     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`,
+    [OVERRIDE_PREFIX + flagName, JSON.stringify(value)],
+  );
+  overrides = new Map(overrides).set(flagName, { ...value, updated_at: new Date().toISOString() });
+  logger.info({ flagName, enabled, rollout: value.rollout }, 'Feature flag updated');
   return true;
 }
 
-module.exports = { isEnabled, getAllFlags, setFlag };
+/** Remove an admin override, so the flag follows its default again. */
+export async function clearFlag(flagName: string): Promise<boolean> {
+  if (!isKnownFlag(flagName)) return false;
+  await pool.query(`DELETE FROM app_settings WHERE key = $1`, [OVERRIDE_PREFIX + flagName]);
+  const next = new Map(overrides); next.delete(flagName); overrides = next;
+  logger.info({ flagName }, 'Feature flag override cleared');
+  return true;
+}
+
+module.exports = { isEnabled, getAllFlags, setFlag, clearFlag, resetFlagOverrideCache };

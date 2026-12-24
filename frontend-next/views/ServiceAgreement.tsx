@@ -111,15 +111,18 @@ function TermsContent() {
 /** One retention schedule: the same as docs/legal/PRIVACY_POLICY.md §9. */
 const RETENTION: [string, string][] = [
   ['Account and profile', 'Until you delete your account. Then it is deleted or anonymised at once.'],
-  ['Posts, comments, stories, reactions, follows, saved items and notifications', 'Until you delete them or your account. Stories are shown for 24 hours. Content our team removes is hidden at once and kept until the account is deleted, in case you appeal.'],
+  ['Posts, comments, stories, reactions, follows, saved items and notifications', 'Until you delete them or your account. Stories are shown for 24 hours, then deleted. Something that was reported, or that led to a decision by our team, can be kept longer: see the next row.'],
+  ['Content that is reported or that our team removes', 'Reported content is kept at least until we decide. A story we warn you about, or suspend you for, is kept for 180 days and shown to nobody else. Removed content is hidden at once, then deleted 180 days after the decision, or when an appeal closes if that is later. It is kept for that time even if you delete your account, so that an appeal or a legal request can still be answered.'],
+  ['Evidence for a child-safety report or a legal request', '1 year, or longer only while an investigation or legal hold needs it. Kept even if the account is deleted.'],
   ['Messages', 'Until you delete them or your account. Messages other people sent you stay in their account.'],
-  ['Identity document and selfie (verification)', 'Until you delete your account.'],
-  ['Orders and payment receipts', '10 years, for tax and commercial records. If you delete your account, your name, phone, email, address and notes are removed from your orders at once.'],
+  ['Identity document and selfie (verification)', '30 days after our team approves or rejects your request, then deleted. You can withdraw your request or delete the photos sooner from your profile. Photos you upload but never submit are deleted after 24 hours. We keep a short record that you were verified (type, result and date) until you delete your account.'],
+  ['Orders and payment receipts', '10 years, for tax and commercial records. If you delete your account, your name, phone, email, address, notes and trip or job details, and the details of any child or other person you ordered for, are removed from your orders at once.'],
+  ['Newsletter sign-ups on a business website', 'Until that website is deleted, or until you ask the business or us to remove your address.'],
   ['Plan payment records', '10 years, for tax records.'],
   ['Earlier versions of your published website', 'The last 10 for each website, which only you can open. You can delete any of them in Studio, and all are deleted with the website or your account.'],
   ['Live location (businesses that share it)', 'Only the latest position, replaced at each update and deleted with your account.'],
   ['Reports and moderation decisions', '2 years after the decision.'],
-  ['Security and admin activity logs (including IP address)', '1 year.'],
+  ['Security and admin activity logs (including IP address)', '1 year. Your email address is removed from them when you delete your account.'],
   ['Server logs (IP address, pages requested)', 'Up to 30 days, kept by our hosting providers.'],
   ['Error reports', 'Up to 90 days, kept by Sentry.'],
   ['Backups', '14 days. Deleted data can remain in a backup until it expires.'],
@@ -135,7 +138,9 @@ function PrivacyContent() {
         <p><strong>Account:</strong> email address, name, password (stored only as a hash), your Google account ID if you sign in with Google, two-step sign-in settings.</p>
         <p><strong>Profile and business:</strong> photo, bio, the city or address you add, business name and contact details, and the bank or mobile-money accounts you choose to show buyers.</p>
         <p><strong>What you post and send:</strong> posts, comments, stories, reviews, listings, photos and messages. Messages are stored on our servers and are not end-to-end encrypted. Our team reads a message only when it is reported or when we must investigate abuse or answer a legal request.</p>
-        <p><strong>Orders:</strong> name, phone, email, delivery address and notes, plus a payment reference and any receipt photo you upload. Receipts are private: only the buyer and the seller can open them.</p>
+        <p><strong>Orders:</strong> name, phone, email, delivery address and notes, plus a payment reference and any receipt photo you upload. Receipts are private: only the buyer and the seller can open them. Some businesses also ask for what the job needs, such as trip places and times or the area and details of the work.</p>
+        <p><strong>Other people you order for:</strong> the name of a gift&rsquo;s recipient, or of the person a class or lesson is for. For a child, a parent or guardian gives the child&rsquo;s first name and age or date of birth, and confirms they may share them. Of other users, only that business sees these details.</p>
+        <p><strong>Newsletters:</strong> if you leave your email address on a business&rsquo;s website, that business gets it.</p>
         <p><strong>Identity verification (optional):</strong> a photo of your ID document and a selfie. Our team checks them by eye; we do not use face recognition. They are kept in private storage.</p>
         <p><strong>Location:</strong> your device location only when you allow it, to show what is near you; it is not saved to your account. Businesses on the Enterprise plan can share a live location, which anyone viewing that business can see.</p>
         <p><strong>Plan payments:</strong> plan, amount, provider reference and status. Card details go to Stripe or Chapa, never to us.</p>
@@ -168,7 +173,7 @@ function PrivacyContent() {
           <li><strong>Plan payments:</strong> Chapa (ETB) and Stripe (USD) receive the payer&rsquo;s details and the amount</li>
           <li><strong>Email:</strong> our email provider (Resend, or Google Gmail) sends sign-in codes, receipts and order emails</li>
           <li><strong>Sign-in:</strong> Google, if you choose &ldquo;Sign in with Google&rdquo;</li>
-          <li><strong>AI features:</strong> what you type into the AI assistant or AI writing tools goes to the AI provider we have switched on: OpenAI, Google Gemini or Anthropic</li>
+          <li><strong>AI features:</strong> what you type into the AI assistant or AI writing tools goes to the AI provider we have switched on: OpenAI, Google Gemini or Anthropic. If you ask the assistant about your own shop, orders or sales, a short summary of them is sent too, without other people&rsquo;s names or contact details. You can switch this off under the chat</li>
           <li><strong>Notifications:</strong> your browser&rsquo;s push service (for example Google, Apple or Mozilla) and Telegram, if you turn them on</li>
           <li><strong>Maps and videos:</strong> OpenStreetMap tile servers and YouTube see your IP address when you view a map or play a video</li>
           <li><strong>Barcode lookups:</strong> Open Food Facts receives the scanned barcode only</li>
@@ -201,7 +206,7 @@ function PrivacyContent() {
         </ul>
       </Accordion>
       <Accordion title="11. Children">
-        <p>Nodbusiness is for people aged 18 and over. We ask for your date of birth at sign-up and use it only to check your age: we keep the year of birth, when you confirmed it and which Terms you accepted, never the full date. If the date shows someone is under 18, no account is created, or an existing account is restricted so it can only be downloaded or deleted. We do not knowingly collect data from children. If you think a child has an account, tell us and we will delete it.</p>
+        <p>Nodbusiness is for people aged 18 and over. We ask for your date of birth at sign-up and use it only to check your age: we keep the year of birth, when you confirmed it and which Terms you accepted, never the full date. If the date shows someone is under 18, no account is created, or an existing account is restricted so it can only be downloaded or deleted. We do not knowingly collect data from children. A parent or guardian may give a child&rsquo;s first name and age or date of birth when they book a class or apply for a school place (section 2). If you think a child has an account, tell us and we will delete it.</p>
       </Accordion>
       <Accordion title="12. Contact and Changes">
         <p>Email: <A subject="Privacy request" /><br />Operator: {LEGAL_NAME} · {LEGAL_ADDRESS}<br />{LEGAL_REGISTRATION}</p>
@@ -232,7 +237,7 @@ function CookieContent() {
                 <p className="text-xs font-semibold font-mono">{c.name}</p>
                 <p className="text-xs text-muted-foreground">{c.purpose} ({c.duration})</p>
               </div>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary-subtle text-primary shrink-0">Required</span>
+              <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-primary-subtle text-primary shrink-0">Required</span>
             </div>
           ))}
         </div>
@@ -409,7 +414,7 @@ function ServiceAgreementView() {
       {/* ── Content ── */}
       {CONTENT[activeTab]}
 
-      <p className="text-center text-[10px] text-muted-foreground">
+      <p className="text-center text-xs text-muted-foreground">
         Questions? <A subject="Legal question" />
       </p>
     </div>

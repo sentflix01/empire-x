@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Lock, Loader2, AlertTriangle } from "lucide-react";
 import AuthLayout from "@/components/AuthLayout";
 import { useTranslation } from "react-i18next";
+import '@/lib/english/auth';
 import ErrorBoundary from '@/components/ErrorBoundary';
 
 function ResetPassword() {
@@ -57,7 +58,9 @@ function ResetPassword() {
           <Label htmlFor="password">{t('auth.newPassword')}</Label>
           <div className="relative">
             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
-            <Input id="password" type="password" autoComplete="new-password" autoFocus placeholder="••••••••"
+            <Input id="password" type="password" autoComplete="new-password"
+              // eslint-disable-next-line jsx-a11y/no-autofocus -- the reset link opens a page with this one field (audit NB-070)
+              autoFocus placeholder="••••••••"
               value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="pl-10 h-12" required />
           </div>
         </div>

@@ -10,6 +10,10 @@ import { connectSocket, getSocket } from "@/lib/socket";
 import { fromNow, fmtLongDate } from "@/lib/date";
 import { isToday, isYesterday, parseISO } from "date-fns";
 import { useTranslation } from "react-i18next";
+import EmptyState from '@/components/ui/EmptyState';
+import LoadingState from '@/components/ui/LoadingState';
+import '@/lib/english/notifications';
+import '@/lib/english/paymentAccounts';
 import { tx } from '@/lib/tx';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
@@ -206,7 +210,7 @@ function NotificationsView() {
         )}
       </div>
       {loading ? (
-        <div className="flex justify-center py-12"><div className="w-8 h-8 border-3 border-primary/30 border-t-primary rounded-full animate-spin" /></div>
+        <LoadingState />
       ) : !user ? (
         <div className="flex flex-col items-center justify-center py-16 gap-4 text-center px-6">
           <div className="w-14 h-14 rounded-full bg-primary-subtle flex items-center justify-center">
@@ -219,17 +223,14 @@ function NotificationsView() {
           <a href="/login" className="h-10 px-6 rounded-xl bg-primary text-white font-semibold text-sm flex items-center hover:bg-primary-hover transition-colors">{t('notifications.signIn')}</a>
         </div>
       ) : notifications.length === 0 ? (
-        <div className="text-center py-16">
-          <Bell className="w-12 h-12 text-muted-foreground/30 mx-auto mb-3" />
-          <h3 className="font-display text-lg font-bold">{t('notifications.allCaughtUp')}</h3>
-          <p className="text-sm text-muted-foreground mt-1">{t('notifications.noNotifications')}</p>
+        <EmptyState icon={Bell} title={t('notifications.allCaughtUp')} message={t('notifications.noNotifications')}>
           {!noOlder && (
-            <Button size="sm" variant="outline" onClick={() => void loadOlder()} disabled={loadingOlder} className="mt-4 rounded-full text-xs">
+            <Button size="sm" variant="outline" onClick={() => void loadOlder()} disabled={loadingOlder} className="rounded-full text-xs">
               {loadingOlder ? t('paymentAccounts.loading') : t('notifications.showOlder')}
             </Button>
           )}
-          {noOlder && <p className="mt-4 text-xs text-muted-foreground">{t('notifications.noOlder')}</p>}
-        </div>
+          {noOlder && <p className="text-xs text-muted-foreground">{t('notifications.noOlder')}</p>}
+        </EmptyState>
       ) : (
         <div className="space-y-1">
           {notifications.map((n, i) => {
@@ -274,7 +275,7 @@ function NotificationsView() {
                     <span className="block text-sm font-medium leading-snug">{n.title}</span>
                     {/* Group count badge — e.g. "5 people liked your post" */}
                     {(n.group_count ?? 0) > 1 && (
-                      <span className="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-primary-subtle text-primary">
+                      <span className="shrink-0 text-xs font-bold px-1.5 py-0.5 rounded-full bg-primary-subtle text-primary">
                         ×{n.group_count}
                       </span>
                     )}

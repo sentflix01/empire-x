@@ -1,5 +1,9 @@
 # Nodbusiness — Future Features
 
+> **Historical (August 2026). Replaced by [`docs/product/ROADMAP.md`](../docs/product/ROADMAP.md)** (audit NB-154).
+> The ticks below are wrong for today: the wallet, top-ups and the platform commission shown as built were retired on
+> 2026-10-16, and buyers pay sellers directly.
+
 > Updated: August 2026 — reflects full codebase state after major engineering sprint.
 > ✅ = Built & confirmed in code | ⚠️ = Partially built | ❌ = Not yet built
 

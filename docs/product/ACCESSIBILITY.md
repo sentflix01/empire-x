@@ -2,7 +2,7 @@
 
 > Making Nodbusiness usable by everyone, including users with disabilities and users on low-end devices.
 > Standard: WCAG 2.2 Level AA (as used by the a11y-audit skill, `.claude/skills/a11y-audit/SKILL.md`)
-> Last updated: 2026-11-12
+> Last updated: 2026-12-18
 
 ---
 
@@ -108,6 +108,15 @@ All interactive elements must be reachable and operable via keyboard:
 
 **Tab order:** Must follow logical reading order. Check by pressing Tab through the page.
 
+**Modal dialogs keep focus inside (audit NB-300).** Prefer the Radix `Dialog`
+(`components/ui/dialog.tsx`), which does this itself. A hand-built modal
+(`role="dialog" aria-modal="true"`) calls `useDialogFocus(panelRef)`
+(`hooks/useDialogFocus.ts`): focus moves in on open, Tab and Shift+Tab wrap
+inside the dialog, focus that lands on the page behind is brought back, and
+focus returns to the opener on close. Only the innermost open dialog traps.
+A dialog that focuses a field itself passes `{ autoFocus: false }`. Escape
+closes it. Test: `test/a11y/useDialogFocus.test.tsx`.
+
 #### Focus Indicators
 Focus ring must be visible. Never do:
 ```css
@@ -139,10 +148,25 @@ Minimum 44×44px for all tap targets on mobile:
 ```
 
 #### No Timing Pressure
-- Stories auto-advance (5 seconds) must have pause controls
+- Stories auto-advance (5 seconds) must have pause controls. Done (audit
+  NB-299, `views/Stories.tsx`): a Pause/Play button, press and hold to pause
+  (a long press does not also skip), the replies panel pauses it, time already
+  watched is kept on resume; Escape closes, ← and → move between stories; the
+  viewer is a labelled modal dialog that announces "Story 1 of 3". Test:
+  `test/stories/storiesViewer.a11y.test.tsx`.
 - Session timeouts must warn users with sufficient time to respond
 
 ### 3. Understandable
+
+#### Page Titles
+Every page has a title of its own, "<Page> | Nodbusiness" (WCAG 2.4.2, audit
+NB-297). A client `page.tsx` cannot export metadata, so a `layout.tsx` in the
+same folder does (`export const metadata = { title: 'Cart' }`); the root
+layout's template adds " | Nodbusiness". Signed-in and utility pages also set
+`robots: { index: false, follow: false }`. `test/a11y/pageTitles.test.ts`
+fails for any new page without its own title. Titles are English for now:
+Next.js metadata is rendered on the server, before the viewer's language is
+known (the app language lives in the browser).
 
 #### Language Declaration
 ```html
@@ -200,9 +224,13 @@ Key patterns:
   <Heart className="w-4 h-4" aria-hidden="true" />
 </button>
 
-// Modal dialogs
-<div role="dialog" aria-modal="true" aria-labelledby="modal-title">
+// Modal dialogs (and useDialogFocus(ref) for focus, see Keyboard Navigation)
+<div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="modal-title">
   <h2 id="modal-title">Create Post</h2>
+
+// Form fields: a label tied to each field, and autofill hints (WCAG 1.3.1, 1.3.5)
+<Label htmlFor="quote-phone">Phone</Label>
+<Input id="quote-phone" type="tel" inputMode="tel" autoComplete="tel" required />
 ```
 
 ---

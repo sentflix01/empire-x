@@ -69,9 +69,27 @@ describe('wallet no longer accepts money (NodBusiness never holds funds)', () =>
   });
 });
 
+// Withdrawals need a fresh "confirm it's you" (audit NB-315, lib/stepUp.ts).
+const { signStepUpToken } = require('../../lib/stepUp');
+const stepUp = () => ({ 'X-Step-Up-Token': signStepUpToken('user-1', 'password') });
+
 describe('POST /api/wallet/withdraw', () => {
+  it('returns 403 STEP_UP_REQUIRED without a confirmation, or with another account\'s', async () => {
+    const other = await request(buildApp()).post('/api/wallet/withdraw')
+      .set('X-Step-Up-Token', signStepUpToken('someone-else', 'password')).send({ amount: 200, bank_name: 'CBE', account_number: '1234567890' });
+    expect(other.status).toBe(403);
+    const res = await request(buildApp()).post('/api/wallet/withdraw').send({ amount: 200, bank_name: 'CBE', account_number: '1234567890' });
+    expect(res.status).toBe(403);
+    expect(res.body).toHaveProperty('code', 'STEP_UP_REQUIRED');
+  });
+
+  it('rejects payout details that are not a bank name and account number', async () => {
+    const res = await request(buildApp()).post('/api/wallet/withdraw').set(stepUp()).send({ amount: 200, bank_name: '<script>', account_number: '12ab' });
+    expect(res.status).toBe(422);
+  });
+
   it('returns 422 VALIDATION_ERROR when amount is missing', async () => {
-    const res = await request(buildApp()).post('/api/wallet/withdraw').send({});
+    const res = await request(buildApp()).post('/api/wallet/withdraw').set(stepUp()).send({});
     expect(res.status).toBe(422);
     expect(res.body).toHaveProperty('code', 'VALIDATION_ERROR');
   });
@@ -83,7 +101,7 @@ describe('POST /api/wallet/withdraw', () => {
       if (sql.includes('FOR UPDATE')) return { rows: [{ id: 'wallet-1', balance: '50' }] };
       return { rows: [] };
     });
-    const res = await request(buildApp()).post('/api/wallet/withdraw').send({
+    const res = await request(buildApp()).post('/api/wallet/withdraw').set(stepUp()).send({
       amount: 500,
       bank_name: 'CBE',
       account_number: '1234567890',
@@ -102,7 +120,7 @@ describe('POST /api/wallet/withdraw', () => {
       if (sql.includes('INSERT INTO wallet_transactions')) return { rows: [{ id: 'tx-2' }] };
       return { rows: [] };
     });
-    const res = await request(buildApp()).post('/api/wallet/withdraw').send({
+    const res = await request(buildApp()).post('/api/wallet/withdraw').set(stepUp()).send({
       amount: 200,
       bank_name: 'CBE',
       account_number: '1234567890',

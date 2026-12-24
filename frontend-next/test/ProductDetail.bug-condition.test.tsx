@@ -83,6 +83,9 @@ vi.mock('@/components/ui/ShareButton', () => ({
 
 // ─── Mock lucide-react ────────────────────────────────────────────────────────
 vi.mock('lucide-react', () => ({
+  AlertCircle: () => <svg />,
+  RefreshCw: () => <svg />,
+  Loader2: () => <svg />,
   ArrowLeft: () => <svg data-testid="icon-arrow-left" />,
   Flag: () => <svg data-testid="icon-flag" />,
   Heart: () => <svg data-testid="icon-heart" />,
@@ -185,7 +188,7 @@ describe('Bug Condition Exploration: Reviews Section Absent Before Fix', () => {
     // Assert: client.get was called with a reviews URL
     await waitFor(() => {
       const reviewsCalls = (client.get as ReturnType<typeof vi.fn>).mock.calls.filter(
-        ([url]: [string]) => url && url.includes('/api/reviews/product/')
+        (call: unknown[]) => String(call[0] ?? '').includes('/api/reviews/product/')
       );
       expect(reviewsCalls.length).toBeGreaterThan(0);
     }, { timeout: 3000 });
@@ -318,7 +321,7 @@ describe('Bug Condition Exploration: Reviews Section Absent Before Fix', () => {
             // Assert API was called
             await waitFor(() => {
               const calls = (client.get as ReturnType<typeof vi.fn>).mock.calls.filter(
-                ([url]: [string]) => url && url.includes('/api/reviews/product/')
+                (call: unknown[]) => String(call[0] ?? '').includes('/api/reviews/product/')
               );
               expect(calls.length).toBeGreaterThan(0);
             }, { timeout: 3000 });

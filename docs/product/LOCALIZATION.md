@@ -2,7 +2,7 @@
 
 > How Nodbusiness supports multiple languages, currencies, and regional contexts.
 > i18n (internationalization) is built into the platform from day one — not retrofitted later.
-> Last updated: 2026-12-05
+> Last updated: 2026-12-22 (how much Amharic people see: 21% approved; order to approve in `language/README.md`, NB-074); 2026-12-21
 
 ---
 
@@ -87,6 +87,24 @@ Each file is one flat-namespace JSON object with nested keys (for example `nav.h
    ```
 4. If Amharic or other locale string is not yet translated, it falls back to English automatically
 
+### Each page loads only its own English
+`locales/en.json` is the one file to edit. `npm run language:split` (also run by `language:export`) writes from it
+`locales/en/core.json`, which every page gets, and one file per larger group with a small module in `lib/english/`
+(both generated; do not edit). A file that uses keys of a group imports that module:
+```typescript
+import '@/lib/english/orders';   // this file uses t('orders.…')
+```
+`node scripts/language/englishImports.mjs --fix` adds missing imports. `test/i18n/englishSplit.test.ts` fails when the
+files are out of date or an import is missing. If one still slips through, the browser fetches the whole English file
+once and redraws, so people never stay on raw keys. After a merge conflict in the generated files, run the split again.
+
+### No new hard-coded English
+`frontend-next/test/i18n/hardcodedEnglish.test.ts` counts the English words written straight into components and
+views, and compares them with `hardcodedEnglish.baseline.json` (150 files, 1,407 pieces of text on 2026-12-21).
+A file may only go down. After moving text out of a file, lower its number with
+`UPDATE_HARDCODED_ENGLISH=1 npx vitest run test/i18n/hardcodedEnglish.test.ts`. The remaining files, and the seller
+guide, are TD-035.
+
 ### Translation Process
 ```text
 Developer adds the English string to locales/en.json
@@ -153,7 +171,12 @@ RTL languages require:
 
 Amharic support specifics:
 - **Character set:** Ethiopic script (Ge'ez), unique Unicode block U+1200–U+137F
-- **Font:** Noto Serif Ethiopic or similar (ensure it's loaded for Amharic users)
+- ~~**Font:** Noto Serif Ethiopic or similar (ensure it's loaded for Amharic users)~~
+- **Font (21 Dec 2026, audit NB-339, Proposed):** Noto Sans Ethiopic, loaded with `next/font/google` in
+  `frontend-next/app/layout.tsx` (ethiopic subset, `display: swap`, not preloaded) and listed after Inter in the body
+  font stack (`app/globals.css`). Its `unicode-range` means a browser downloads it only for a page that shows Ethiopic
+  text, in any language setting (for example an Amharic business name on an English page). Elements with Tailwind's
+  `font-sans` use the system stack instead. Guarded by `test/i18n/ethiopicFont.test.ts`.
 - **Text direction:** Left-to-right (same as English)
 - **Number system:** Users are familiar with Western Arabic numerals (0–9)
 - **Date format:** Ethiopian calendar (EC) uses different epoch; display both EC and Gregorian where possible

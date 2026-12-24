@@ -50,7 +50,7 @@ export default function PushPermissionBanner() {
 
   return (
     <div className="fixed bottom-20 left-4 right-4 md:left-auto md:right-6 md:w-[22rem] z-50 animate-in slide-in-from-bottom-4 duration-300">
-      <div className="rounded-2xl border border-primary/30 bg-white p-4 shadow-2xl shadow-foreground/10">
+      <div className="rounded-2xl border border-primary/30 bg-card p-4 shadow-2xl shadow-foreground/10">
         <div className="flex items-start gap-3">
           <div className="w-10 h-10 rounded-2xl bg-primary-subtle flex items-center justify-center shrink-0">
             <Bell className="w-5 h-5 text-primary" />
@@ -69,7 +69,7 @@ export default function PushPermissionBanner() {
             {loading ? t('push.enabling') : t('push.enable')}
           </Button>
           <Button size="sm" variant="outline" onClick={dismiss}
-            className="h-9 rounded-xl border-border bg-white text-xs font-semibold text-foreground hover:bg-secondary">
+            className="h-9 rounded-xl border-border bg-card text-xs font-semibold text-foreground hover:bg-secondary">
             {t('push.notNow')}
           </Button>
         </div>

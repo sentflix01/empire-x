@@ -140,7 +140,7 @@ export default function CoverPositionEditor({
 
       {/* Hint pill */}
       <div className={cn(
-        'pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold backdrop-blur-sm shadow-sm',
+        'pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold backdrop-blur-sm shadow-sm',
         t.hint
       )}>
         <Move className="w-3 h-3" />
@@ -180,7 +180,7 @@ export function CoverPositionTrigger({ theme, onClick, className }: {
       type="button"
       onClick={onClick}
       className={cn(
-        'flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold backdrop-blur-sm shadow-sm transition-colors',
+        'flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold backdrop-blur-sm shadow-sm transition-colors',
         t.trigger,
         className
       )}

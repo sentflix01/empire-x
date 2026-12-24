@@ -14,6 +14,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/promo';
 import { useBrandMotion } from '@/lib/brandMotion';
 import { pickRendition, posterSrcSet, type PromoClip, type PromoRendition } from '@/lib/promoAssets';
 import { cn } from '@/lib/utils';

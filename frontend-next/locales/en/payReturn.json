@@ -1,0 +1,18 @@
+{
+  "noRef": "This page needs a payment reference.",
+  "checkFailed": "We could not check this payment yet.",
+  "unfinished": "Didn't finish on Chapa's page? Go back and tap Pay; you won't be charged twice.",
+  "checkAgain": "Check again",
+  "received": "Payment received",
+  "activeUntil": "Your {{plan}} plan is active until <b>{{date}}</b>.",
+  "amount": "Amount",
+  "published": "Your website has been published.",
+  "viewWebsite": "View your website",
+  "failedTitle": "Payment didn't go through",
+  "failedText": "No plan was charged to your business. You can try again.",
+  "failedTextDraft": "No plan was charged to your business. Your website draft is still saved. You can try again.",
+  "waitingTitle": "Still waiting for Chapa",
+  "waitingText": "If you completed the payment, your plan activates automatically as soon as Chapa confirms it, and you'll get a notification. You don't need to pay again.",
+  "checkingTitle": "Checking your payment…",
+  "checkingText": "We're confirming your payment with Chapa. This usually takes a few seconds. Please keep this page open."
+}

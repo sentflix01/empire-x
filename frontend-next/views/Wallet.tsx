@@ -2,6 +2,7 @@
 'use client';
 import React, { useState, useEffect } from "react";
 import client from "@/lib/api/client";
+import { StepUpCancelled, withStepUp } from '@/lib/stepUp';
 import { Wallet as WalletIcon, ArrowUpRight, ArrowDownLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,6 +10,8 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { fromNow } from "@/lib/date";
 import { useTranslation } from "react-i18next";
+import LoadingState from '@/components/ui/LoadingState';
+import '@/lib/english/wallet';
 import { tx } from '@/lib/tx';
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { apiErrorMessage } from "@/lib/apiErrorMessage";
@@ -86,17 +89,18 @@ function Wallet() {
     if (!withdrawAmount || !bankName || !accountNum) return;
     setProcessing(true);
     try {
-      const { data } = await client.post("/api/wallet/withdraw", {
+      // A withdrawal needs a fresh "confirm it's you" (audit NB-315).
+      const { data } = await withStepUp((headers) => client.post("/api/wallet/withdraw", {
         amount: parseFloat(withdrawAmount), bank_name: bankName, account_number: accountNum
-      });
+      }, { headers }));
       setWithdrawAmount(""); setBankName(""); setAccountNum("");
       await loadWallet();
       toast.success(data.message || t('wallet.withdrawSuccess'));
-    } catch (e) { toast.error(apiErrorMessage(e, t('wallet.withdrawFailed'))); }
+    } catch (e) { if (!(e instanceof StepUpCancelled)) toast.error(apiErrorMessage(e, t('wallet.withdrawFailed'))); }
     setProcessing(false);
   };
 
-  if (loading) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-3 border-primary/30 border-t-primary rounded-full animate-spin"/></div>;
+  if (loading) return <LoadingState />;
 
   if (loadError) return (
     <div className="max-w-lg mx-auto text-center py-20">
@@ -181,7 +185,7 @@ function Wallet() {
           </div>
         )}
 
-        {/* NodBusiness never holds funds (docs/decisions/platform-model-decisions.md §1):
+        {/* Nodbusiness never holds funds (docs/decisions/platform-model-decisions.md §1):
             the wallet no longer accepts money. Existing balances can still be withdrawn. */}
         <p data-page-guide="wallet-topup" className="text-xs text-muted-foreground px-1">{t('wallet.noTopups')}</p>
         {tab === "withdraw" && (

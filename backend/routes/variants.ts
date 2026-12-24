@@ -5,6 +5,8 @@ import { requireAuth, optionalAuth } from '../middleware/auth';
 import { productNotPrivateSql } from '../lib/siteVisibility';
 import { uuidParams } from '../lib/uuidParams';
 import { isEnabled } from '../lib/featureFlags';
+import { isAdminWithMfa } from '../lib/adminMfa';
+import { recordAdminOverride } from '../lib/adminOverride';
 
 const router = Router();
 
@@ -18,7 +20,8 @@ async function checkVariantOwner(req: Request): Promise<'ok' | 404 | 403> {
     [req.params.id],
   );
   if (!rows.length) return 404;
-  if (rows[0].seller_id !== req.user!.id && req.user!.role !== 'admin') return 403;
+  if (rows[0].seller_id !== req.user!.id && !isAdminWithMfa(req.user)) return 403;
+  recordAdminOverride(req, rows[0].seller_id);
   return 'ok';
 }
 
@@ -85,7 +88,8 @@ router.post('/product/:productId', requireAuth, async (req: Request, res: Respon
     if (await variantsOff(req, res)) return;
     const { rows: products } = await pool.query('SELECT seller_id FROM products WHERE id=$1', [req.params.productId]);
     if (!products.length) { res.status(404).json({ error: 'Product not found' }); return; }
-    if (products[0].seller_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
+    if (products[0].seller_id !== req.user!.id && !isAdminWithMfa(req.user)) { res.status(403).json({ error: 'Forbidden' }); return; }
+    recordAdminOverride(req, products[0].seller_id);
     const { rows: [count] } = await pool.query('SELECT COUNT(*)::int AS n FROM product_variants WHERE product_id=$1', [req.params.productId]);
     if (count.n >= 100) { res.status(409).json({ error: 'A product can have up to 100 options' }); return; }
     const { rows } = await pool.query(

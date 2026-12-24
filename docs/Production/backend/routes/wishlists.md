@@ -6,7 +6,7 @@
 
 ## 2. Why does it exist?
 
-Wishlists plus price-alert sub-routes mounted under /api/price-alerts: save products to wishlist, target-price alerts checked on price changes.
+Wishlists plus price-alert sub-routes mounted under /api/price-alerts: save products to wishlist, target-price alerts checked on price changes. Only products a buyer may see can be added or listed (`lib/productVisibility.ts`, NB-476).
 
 ## 3. What does it do?
 

@@ -28,5 +28,7 @@
   "effort": "S",
   "environment": "local",
   "regression_test": "reaudit-new-endpoints.mjs cases in Jest.",
-  "found_on": "2026-11-11"
+  "found_on": "2026-11-11",
+  "resolution": "fixed",
+  "fixed_in": "28686330; backend/lib/productLimits.ts, backend/routes/saves.ts"
 }

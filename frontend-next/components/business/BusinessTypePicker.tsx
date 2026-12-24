@@ -5,6 +5,7 @@ import {
   Search, Check, ChevronRight, X, type LucideIcon,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/businessType';
 import { Input } from '@/components/ui/input';
 import SubcategoryChips from '@/components/business/SubcategoryChips';
 import { TEXT_LIMITS } from '@/lib/textLimits';
@@ -158,6 +159,9 @@ export default function BusinessTypePicker({ value, onChange }: Props) {
             {results.map((r, i) => {
               const active = i === activeIndex;
               return (
+                // Combobox pattern (WAI-ARIA APG): focus stays in the search box, which
+                // handles the arrows and Enter; a click on an option is the mouse route.
+                // eslint-disable-next-line jsx-a11y/click-events-have-key-events
                 <li
                   key={`${r.category}/${r.type}`}
                   id={optionId(i)}
@@ -201,7 +205,7 @@ export default function BusinessTypePicker({ value, onChange }: Props) {
                 </span>
                 <span className="min-w-0">
                   <span className="block text-xs font-semibold leading-tight">{cat.name}</span>
-                  <span className="block text-[11px] text-muted-foreground">{t('businessType.typeCount', { count })}</span>
+                  <span className="block text-xs text-muted-foreground">{t('businessType.typeCount', { count })}</span>
                 </span>
                 {checked && <Check className="absolute right-2 top-2 h-3.5 w-3.5 text-primary" aria-hidden />}
               </label>

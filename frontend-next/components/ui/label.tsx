@@ -18,5 +18,16 @@ const Label = React.forwardRef<HTMLLabelElement, LabelProps>(({ className, ...pr
 ))
 Label.displayName = "Label"
 
-export { Label }
+/**
+ * The caption of a group of controls (colour swatches, picker grids, image
+ * uploads): looks like a Label but is not a <label>, which may only name one
+ * control. Give it an id and put role="group" aria-labelledby={id} on the
+ * group (audit NB-326, WCAG 1.3.1).
+ */
+const GroupLabel = React.forwardRef<HTMLSpanElement, React.HTMLAttributes<HTMLSpanElement>>(({ className, ...props }, ref) => (
+  <span ref={ref} className={cn(labelVariants(), "block", className)} {...props} />
+))
+GroupLabel.displayName = "GroupLabel"
+
+export { Label, GroupLabel }
 

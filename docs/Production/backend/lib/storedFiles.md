@@ -7,8 +7,9 @@ private refs (`private:…`) and public upload URLs.
 
 ## 2. Why does it exist?
 
-Account deletion must delete the person's files (audit F-014), and the daily purge deletes files of removed content. Rows such as a post's `image_url` accept any URL, so a URL in a
-person's rows does not prove they uploaded it. Before this check, deleting an account could delete someone else's
+Account deletion must delete the person's files (audit F-014), and the retention jobs delete files of reviewed
+verification requests and of purged removed content. Rows such as a post's `image_url` accept any URL, so a URL in a
+person's rows does not prove they uploaded it. Until 19 Dec 2026, deleting an account could delete someone else's
 photo that the person had referenced (audit NB-576).
 
 ## 3. What does it do?
@@ -27,5 +28,6 @@ photo that the person had referenced (audit NB-576).
 ## 4. What does it touch?
 
 **Source:** `backend/lib/storedFiles.ts`. **Used by:** `routes/auth.ts` and `routes/admin.ts` (account deletion,
-`ownerId`), `lib/moderationRetention.ts` (`owners`: the authors of the removed content), `routes/verification.ts`.
-**Tests:** `backend/__tests__/accountFileDeletion.test.ts`, `backend/test/db/uploadOwnership.db.test.js`.
+`ownerId`), `lib/moderationRetention.ts` (`owners`: the authors of the removed content), `lib/verificationRetention.ts`,
+`routes/verification.ts`. **Tests:** `backend/__tests__/accountFileDeletion.test.ts`,
+`backend/test/db/auditMediumBatch3.db.test.js`, `backend/test/db/uploadOwnership.db.test.js`.

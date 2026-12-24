@@ -24,6 +24,7 @@
  *   UNAUTHORIZED       — 401: not authenticated
  *   FORBIDDEN          — 403: authenticated but not authorized
  *   METHOD_NOT_ALLOWED — 405: wrong HTTP verb
+ *   UNDER_REVIEW       — 409: reported or held content cannot be changed
  *   INTERNAL_ERROR     — 500: unexpected server error
  */
 import type { Response } from 'express';
@@ -86,6 +87,14 @@ export function methodNotAllowed(res: Response): Response {
   );
 }
 
+// ── 409 Under review ──────────────────────────────────────────────────────────
+/** The item is reported, held or under appeal, so its owner cannot change it now. */
+export function underReview(res: Response): Response {
+  return res.status(409).json(
+    errorBody('This is being reviewed by our moderators, so it can’t be changed or deleted right now.', 'UNDER_REVIEW', res)
+  );
+}
+
 // ── 500 Internal Server Error ─────────────────────────────────────────────────
 export function serverError(res: Response, msg?: string): Response {
   return res.status(500).json(
@@ -101,5 +110,6 @@ module.exports = {
   unauthorized,
   forbidden,
   methodNotAllowed,
+  underReview,
   serverError,
 };

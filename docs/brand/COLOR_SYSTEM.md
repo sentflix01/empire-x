@@ -1,6 +1,6 @@
 # Colour system
 
-**Owner:** Project owner · **Decided:** 2026-11-07 (audit F-046) · **Last reviewed:** 2026-11-08 · **Source of truth for colour**
+**Owner:** Project owner · **Decided:** 2026-11-07 (audit F-046) · **Last reviewed:** 2026-12-22 (gradients, white surfaces and the check, NB-337) · **Source of truth for colour**
 
 This page replaces the colour sections of `BRAND_BOOK.md` and `BRAND_GUIDELINES.md`,
 which contradicted each other (blue vs amber as the primary colour).
@@ -30,7 +30,9 @@ Every status colour has `-subtle` (tint background) and `-subtle-foreground`
 1. **Most of the screen is neutral.** Colour marks what matters.
 2. **One primary action per screen** uses `bg-primary`. Other actions are outline or ghost buttons.
 3. **Status colours never decorate.** Green means success, amber means warning, red means error or an unread count.
-4. **Solid fills, no gradients** in the app. (The landing-page hero is the one marketing exception.)
+4. **Solid fills, no gradients** in the app. The landing-page hero is the one marketing exception. Not decoration, so
+   allowed: a black fade under text on a photo, the faint grid or stripe texture, and gradients an owner picks for
+   their own site.
 5. **Text on a coloured fill is solid white** (`text-white` / `-foreground`), never translucent white.
 6. **Colour is never the only signal** (WCAG 1.4.1): pair it with a label, icon or shape.
 7. **Contrast:** text ≥ 4.5:1, icons and control borders ≥ 3:1 (WCAG 1.4.3, 1.4.11). Every token pair above was measured.
@@ -46,6 +48,11 @@ Every status colour has `-subtle` (tint background) and `-subtle-foreground`
   (`bg-amber-500`), arbitrary colour classes (`bg-[#f59e0b]`) and hex literals outside
   the documented exemptions (business-chosen theme colours, Google/Telegram/WhatsApp brand
   colours, pages rendered without app CSS).
+
+- **White:** a panel is `bg-card`. `bg-white` means white in both themes: QR codes, switch knobs, and buttons on a photo
+  or on blue, with `text-hero-ink` or `text-brand-blue`. (Until 2026-12-22 dark mode turned every `bg-white` dark, QR code
+  frames included.)
+- The check also reads `app/globals.css` and refuses new gradients anywhere (audit NB-337).
 
 ## Layering (z-index)
 

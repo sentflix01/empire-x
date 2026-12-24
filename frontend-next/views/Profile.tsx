@@ -4,6 +4,8 @@ import React, { useState, useEffect } from "react";
 import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/businessForm';
+import '@/lib/english/profile';
 import { useAuth } from "@/lib/AuthContext";
 import { entities, type Business, type UserProfile } from "@/lib/api/entities";
 import { resolveMediaUrl } from "@/lib/media";
@@ -26,8 +28,11 @@ import { DemoBadge } from "@/components/profile/DemoBadge";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { useProfileView } from '@/lib/ProfileViewContext';
 import PhotoViewer, { type ViewerPhoto } from '@/components/feed/PhotoViewer';
+import ReportButton from '@/components/feed/ReportButton';
+import PublicBusinessView from '@/components/profile/PublicBusinessView';
+import type { PublicBusinessProfile } from '@/lib/sharePreview';
 
-function Profile() {
+function Profile({ publicBusiness = null }: { publicBusiness?: PublicBusinessProfile | null } = {}) {
   const { t } = useTranslation();
   const { id } = useParams();
   const router = useRouter();
@@ -161,6 +166,11 @@ function Profile() {
   const bizCoverPosition = selectedBusiness?.business_cover_url ? 'center' : (profile?.business_cover_position || 'center');
   const bizName = selectedBusiness?.business_name || profile?.business_name;
 
+  // A guest, or a search engine, sees the public business from the server
+  // instead of a sign-in prompt (audit NB-323); signed-in people get the full
+  // profile once their session is known.
+  if (!user && publicBusiness) return <PublicBusinessView business={publicBusiness} returnPath={pathname || '/'} />;
+
   if (loading) return (
     <div data-page-guide="profile-header" className="max-w-2xl mx-auto space-y-3">
       {/* Cover skeleton */}
@@ -280,7 +290,7 @@ function Profile() {
                     <button
                       onClick={() => view !== 'personal' && handleFlip()}
                       aria-pressed={view === 'personal'}
-                      className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all"
+                      className="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold transition-all"
                       style={view === 'personal' ? { background: IDENTITY.personal.css, color: 'white' } : { color: token.muted }}
                     >
                       <User className="w-3 h-3" /> Personal
@@ -288,7 +298,7 @@ function Profile() {
                     <button
                       onClick={() => view !== 'business' && handleFlip()}
                       aria-pressed={view === 'business'}
-                      className="flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all"
+                      className="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold transition-all"
                       style={view === 'business' ? { background: IDENTITY.business.css, color: 'white' } : { color: token.muted }}
                     >
                       <Store className="w-3 h-3" /> Business
@@ -302,6 +312,10 @@ function Profile() {
                     onClick={() => void chat.start({ userId: profile.user_id })}>
                     <MessageCircle className="w-3 h-3 mr-1" aria-hidden="true" /> Message
                   </Button>
+                )}
+                {/* The business view has its own Report button (BusinessProfile). */}
+                {!isOwner && view !== 'business' && (
+                  <ReportButton targetType="user" targetId={profile?.user_id} ownerId={profile?.user_id} iconOnly />
                 )}
                 {isOwner && (
                   <div className="flex gap-2 items-center">
@@ -350,7 +364,7 @@ function Profile() {
                         {profile.is_verified && (
                           <VerifiedBadge type={profile.verification_type} size="lg" />
                         )}
-                        <Badge variant="outline" className="text-primary border-primary/30 text-[10px]">{selectedBusiness?.business_category || profile.business_category}</Badge>
+                        <Badge variant="outline" className="text-primary border-primary/30 text-xs">{selectedBusiness?.business_category || profile.business_category}</Badge>
                       </div>
                       {(selectedBusiness?.business_description || profile.business_description) && (
                         <p className="text-sm text-muted-foreground mt-1">{selectedBusiness?.business_description || profile.business_description}</p>
@@ -362,9 +376,9 @@ function Profile() {
                       {businesses.length > 0 && (
                         <div className="mt-3">
                           <div className="flex items-center gap-2 mb-1.5">
-                            <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">{t('profile.myBusinesses')}</span>
+                            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t('profile.myBusinesses')}</span>
                             {isOwner && (
-                              <Link href="/business/create" className="text-[10px] text-primary hover:underline flex items-center gap-0.5">
+                              <Link href="/business/create" className="text-xs text-primary hover:underline flex items-center gap-0.5">
                                 <Plus className="w-2.5 h-2.5" /> Add
                               </Link>
                             )}
@@ -373,7 +387,7 @@ function Profile() {
                               // A website with no business record behind it opens in the Studio.
                               <Link href={selectedBizId.startsWith('showroom-')
                                 ? `/showroom/create?edit=${encodeURIComponent(selectedBizId.slice('showroom-'.length))}`
-                                : `/business/edit?id=${encodeURIComponent(selectedBizId)}`} className="text-[10px] text-primary hover:underline flex items-center gap-0.5">
+                                : `/business/edit?id=${encodeURIComponent(selectedBizId)}`} className="text-xs text-primary hover:underline flex items-center gap-0.5">
                                 <Settings className="w-2.5 h-2.5" aria-hidden="true" /> {t('businessForm.settings')}
                               </Link>
                             )}
@@ -448,6 +462,6 @@ function Profile() {
 /** A business on the profile: a business record, or one built from a published site. */
 type ProfileBusiness = Business & { showroom_id?: string; showroom_slug?: string };
 
-export default function ProfilePage() {
-  return <ErrorBoundary><Profile /></ErrorBoundary>;
+export default function ProfilePage({ publicBusiness = null }: { publicBusiness?: PublicBusinessProfile | null } = {}) {
+  return <ErrorBoundary><Profile publicBusiness={publicBusiness} /></ErrorBoundary>;
 }

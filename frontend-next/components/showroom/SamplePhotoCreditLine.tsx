@@ -9,6 +9,7 @@
  */
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/site';
 import { tx } from '@/lib/tx';
 import { samplePhotoCredits, type SamplePhotoCredit } from '@/lib/samplePhotoCredit';
 

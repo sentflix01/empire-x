@@ -17,6 +17,7 @@ import { isAddressPublic } from '../lib/locationPrivacy';
 import { isEnabled } from '../lib/featureFlags';
 import { ownerActiveSql } from '../lib/siteVisibility';
 
+import { SLUG_RE } from '../lib/showroomInput';
 const router = Router();
 
 // Malformed IDs answer 404 instead of reaching Postgres (audit F-034).
@@ -187,6 +188,8 @@ router.get('/product/:id', async (req: Request, res: Response) => {
  * (title, description, image and LocalBusiness structured data). The newest
  * public, visible business of that owner; 404 for people without one, so
  * personal profiles (sign-in only) get no preview and are not indexed.
+ * Also feeds the server-rendered guest view of that page (audit NB-323):
+ * `logo` and `site_path` (the published site, if any) are for that view.
  */
 router.get('/business/:ownerId', async (req: Request, res: Response) => {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(req.params.ownerId)) {
@@ -205,11 +208,22 @@ router.get('/business/:ownerId', async (req: Request, res: Response) => {
     );
     if (!rows.length || !(await isPubliclyVisible(rows[0].id))) { res.status(404).json({ error: 'Not found' }); return; }
     const b = rows[0];
+    // The business's published site, for the guest view's "Visit website"
+    // (audit NB-323): the same rule as the site preview (published, not expired).
+    const { rows: sites } = await pool.query(
+      `SELECT slug, id FROM showrooms
+        WHERE business_id = $1 AND status = 'published' AND (expires_at IS NULL OR expires_at > NOW())
+        ORDER BY updated_at DESC LIMIT 1`,
+      [b.id],
+    );
+    const site = sites[0];
     res.set('Cache-Control', 'public, max-age=300');
     res.json({
       title: clip(b.business_name, 90),
       description: clip(b.business_description, 200),
       image: b.business_cover_url || b.business_logo_url || null,
+      logo: b.business_logo_url || null,
+      site_path: site ? (site.slug && SLUG_RE.test(site.slug) ? `/showroom/${site.slug}` : `/showrooms/${site.id}`) : null,
       category: clip(b.business_category, 60),
       business_name: clip(b.business_name, 90),
       ...placeFields(b, { address: null, telephone: null, hours: [] }),

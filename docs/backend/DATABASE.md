@@ -2,8 +2,8 @@
 
 > Full ERD: `docs/architecture/ERD.md`
 > Migration files: `backend/db/migrate*.js`
-> Current migrations: **96** numbered files (`migrate.js`, then `migrate2.js` to `migrate97.js`; there is no `migrate52.js`). `migrate-all.js` runs them in numeric order; `migrate-demo.js` prepares the demo database
-> Last updated: 2026-12-23
+> Current migrations: `migrate.js`, then `migrate2.js` and up (list them with `ls backend/db/migrate*.js`; a few numbers were never used). `migrate-all.js` runs them in numeric order; `migrate-demo.js` prepares the demo database
+> Last updated: 2026-12-23 (migrate131); 2026-12-21
 
 ---
 
@@ -16,7 +16,9 @@ cd backend && npm run migrate
 # Run a specific migration
 node db/migrate7.js
 
-# Check migration status (no built-in tracker — each migration uses IF NOT EXISTS)
+# See which migrations ran and which are pending (the migration_ledger table)
+npm run migrate:status
+
 psql $DATABASE_URL -c "\dt"  # list all tables
 ```
 
@@ -127,9 +129,32 @@ psql $DATABASE_URL -c "\dt"  # list all tables
 | `migrate100.js` | Child safety and evidence (DECISIONS 2026-12-09, decisions 2 and 8): `reports_reason_check` (NOT VALID: new rows only) with `child_safety`, `underage`, `self_harm` and the existing reasons, `reports.alerted_at`; `removed_at`/`removed_by`/`removal_reason` on `messages` (hidden chat messages; `removal_reason = 'pending_child_safety_review'` with `removed_by` NULL while a child-safety report waits); `products.purged_at`; `evidence_holds` (one active hold per target, `hold_until`, snapshot, file refs); `moderation_decisions` (one row per moderator action: `purge_after`, `appeal_pending`, `appeal_closed_at`, `purged_at`). Idempotent. |
 | `migrate101.js` | Appeals (DECISIONS 2026-12-09 App batch, part 3; NB-012): `moderation_decisions` (created if missing, same columns as `migrate100.js`), `appeals` (one per decision; `pending`/`upheld`/`reversed`; `same_reviewer`), `appeal_codes` (salted hashes of emailed sign-in-free appeal codes). Idempotent. |
 | `migrate103.js` | Guest `Idempotency-Key` on direct orders (DECISIONS 2026-12-09 App batch, decision 9): unique index `uq_orders_guest_idempotency_key` on `orders(idempotency_key) WHERE buyer_id IS NULL`, and check `orders_guest_idempotency_key_length` (a guest key is at least 32 characters). The 24-hour window is enforced in code from `created_at`. Idempotent. |
+| `migrate104.js` | Checkout (Business & Commerce audit): `order_items`, `business_delivery_zones`, `order_variant_reservations`; `businesses.pickup_enabled`; `orders` subtotal, coupon discount, delivery method, zone, fee and chosen option. Idempotent; rollback in the file header. |
+| `migrate105.js` | Appointments (Health & Medical audit): `appointment_services`, `availability_rules`, `availability_blocks`; a booking is an `orders` row. Idempotent; rollback in the file header. |
+| `migrate106.js` | Staff, deposits and gifts (Beauty audit): `appointment_staff`, `appointment_staff_services`, `staff_availability_rules`, `gift_offers`, `gift_codes`, `gift_redemptions`; `orders.staff_id`; `appointment_services.deposit_amount` and `deposit_hold_hours`. Idempotent; rollback in the file header. |
+| `migrate107.js` | Food & Beverage audit: the type "Shisha Lounge" becomes "Lounge & Café"; `orders.ready_at`, `event_date`, `guest_count`, `showroom_id`; `businesses.order_prep_minutes`; `appointment_services.is_free`. Idempotent; rollback in the file header. |
+| `migrate108.js` | `publish_acknowledgements`: per business and topic, the owner confirmed the "Before you publish" guide, with its version. Idempotent; rollback in the file header. |
+| `migrate109.js` | Hospitality & Tourism audit: `room_types.kind` (room or vehicle), `tours`, `tour_departures`. Idempotent; rollback in the file header. |
+| `migrate110.js` | Professional Services audit: `appointment_services.meeting_modes`; `orders.meeting_mode`, `budget_text`, `needed_by`. Idempotent; rollback in the file header. |
+| `migrate111.js` | Education audit: `classes`; `orders.class_id` and `waitlisted` (enrolments). Idempotent; rollback in the file header. |
+| `migrate112.js` | Transport & Logistics audit: `orders.transport_details`, `parcel_trackings`. Idempotent; rollback in the file header. |
+| `migrate113.js` | Construction & Trade audit: `orders.job_details` (home visits, project, solar, guards and equipment quotes). Idempotent; rollback in the file header. |
+| `migrate114.js` | Agriculture & Farming audit: `orders.amount` and `orders.unit` (sold by the kg, quintal, tray, litre and so on). Idempotent; rollback in the file header. |
+| `migrate115.js` | One tracking number per order: unique index `idx_parcel_trackings_order_unique`; later duplicates are kept but untied from the order. Idempotent; rollback in the file header. |
 | `migrate116.js` | Website reports and takedown (DECISIONS 2026-12-18): `removed_at`/`removed_by`/`removal_reason`/`status_before_removal` on `showrooms`; `showrooms_removed_not_published` (a taken-down site cannot be published); `'showroom'` added to the `target_type` checks of `reports`, `evidence_holds` and `moderation_decisions`. Idempotent; rollback in the file header. |
-| `migrate120.js` | Upload ledger (audit NB-576): `uploaded_files` (URL, uploader, type, size), filled for earlier files that exactly one account uses in its profile, posts, stories, chat files or verification documents. The same file is on the open readiness branch |
-| `migrate129.js` | Website history (DECISIONS 2026-12-22): `showroom_versions`, the content a published website had before an update replaced it, last 10 per site (`lib/showroomHistory.ts`). Removed with the website, and with the owner's account. Indexed by site and date, and by owner. Numbers 117 to 128 are taken on an open branch |
+| `migrate117.js` | Identity document retention (audit NB-472): `verification_requests.documents_deleted_at`; `selfie_url`/`id_document_url` may be NULL once the files are deleted; partial index `idx_verification_requests_docs_due`. Idempotent; rollback in the file header. |
+| `migrate118.js` | Withdraw verification (NB-472 follow-up): `'withdrawn'` status on `verification_requests`, `consent_withdrawn_at`. Idempotent; rollback in the file header. |
+| `migrate119.js` | Push subscriptions (NB-528): `push_subscriptions.updated_at`, one row per endpoint (older duplicates removed), `UNIQUE (endpoint)`. Idempotent; rollback in the file header. |
+| `migrate120.js` | Upload ledger (NB-576, NB-532): `uploaded_files` (URL, uploader, type, size), backfilled for URLs exactly one account references. Idempotent; rollback in the file header. |
+| `migrate121.js` | Telegram linking (NB-530): `telegram_link_tokens` (SHA-256 of the one-time token, 15 minutes), `users.telegram_verified_at`. Idempotent; rollback in the file header. |
+| `migrate122.js` | Search indexes (NB-084): expression GIN `idx_showrooms_search_fts` on the showroom text vector the search uses; trigram GIN indexes on `showrooms.title`/`description`, `user_profiles.display_name` and the five `businesses` search columns. Built `CONCURRENTLY` (tables stay writable); an index left invalid by an interrupted run is rebuilt. Idempotent; rollback: drop the indexes. |
+| `migrate123.js` | `error_counts_minute` (minute, n): every captured server error adds 1 to its minute, so the error-spike alert counts occurrences (NB-304); the alert check deletes minutes older than 7 days. Idempotent; rollback: drop the table (the alert then counts fingerprints again). |
+| `migrate124.js` | `notifications.actor_id` (UUID, nullable, no foreign key) and the partial index `idx_notifications_actor_like` (`user_id, actor_id, link` where `type = 'like'`), so a like or reaction notifies the author once per person and post (NB-514). The column is added under `lock_timeout = 5s` (catalogue change only); the index is built `CONCURRENTLY`. Idempotent; rollback: drop the index, then the column. |
+| `migrate125.js` | New table `email_outbox` (to_email, subject, html, kind, status pending/sending/sent/failed, attempts, last_error, next_attempt_at, claimed_at, sent_at) with a partial index on due rows and one on `(status, created_at)`: order emails are stored, tried at once and retried by the `email-outbox` job (NB-086). The body is cleared once sent; sent rows are kept 7 days, failed rows 30. `kind` must match `^[a-z_]{1,40}$`, so it cannot carry personal data. Idempotent; rollback: `DROP TABLE IF EXISTS email_outbox` (the order routes then need the direct sends back). |
+| `migrate126.js` | Two indexes on `follows`, built CONCURRENTLY with `createIndexConcurrently`: `idx_follows_follower_recent (follower_id, created_at DESC)` and `idx_follows_followed_recent (followed_id, created_at DESC)`, for the bounded mutual-friends query (NB-482). Idempotent; rollback: `DROP INDEX CONCURRENTLY IF EXISTS` each (the query still works, only slower). |
+| `migrate127.js` | Stories can be reported and removed (NB-116): `stories.removed_at`, `removed_by`, `removal_reason`; `'story'` added to the `target_type` checks of `reports`, `evidence_holds` and `moderation_decisions` (added `NOT VALID`, then validated). Idempotent; rollback in the file header |
+| `migrate128.js` | Indexes for 50 foreign keys on tables that grow (NB-308), partial where the column can be empty. `test/db/foreignKeyIndexes.db.test.js` fails when a new foreign key has no index and is not on its list. |
+| `migrate129.js` | Website history (DECISIONS 2026-12-22): `showroom_versions`, the content a published website had before an update replaced it, last 10 per site (`lib/showroomHistory.ts`). Removed with the website, and with the owner's account. Indexed by site and date, and by owner |
 | `migrate130.js` | `orders.payment_reminder_sent_at`: the seller was told the closing time of an order with a reported payment (DECISIONS 2026-12-22, `lib/paymentReportAlerts.ts`). Nullable, no table rewrite |
 | `migrate131.js` | Upload ledger, shop photos (DECISIONS 2026-12-23): also looks at websites, businesses, products, rooms, tours, events and courses. Attributes files one account uses, and withdraws a `migrate120` attribution when another account uses the file. Never changes a record made at upload |
 | `migrate132.js` | Free level (DECISIONS 2026-12-22): `free_site_since` on `business_subscriptions`, set when a business is live on Free with one small website, and `paid_tier_before_free`, so a late card payment gives the plan back. Idempotent; rollback in the file header. Also marks USD card plans wrongly stored as `chapa` as `stripe`. |
@@ -143,8 +168,34 @@ Mewacho and the other deferred areas are not mounted in the launch app. Their hi
 
 When you need to add a new column, table, or index:
 
-1. Create `backend/db/migrateN.js` with the next free number (after `migrate133.js`; 117 to 128 are taken on an open branch; check `ls backend/db/migrate*.js`). Never reuse a number
-2. Follow the existing pattern:
+1. Create `backend/db/migrateN.js` with the highest number + 1 (`ls backend/db/migrate*.js | sort -V | tail -3`). Never reuse a number
+2. Export one async function that takes the pool, with the rollback in the header
+   (the runner gives exported migrations its safe connection pool, audit NB-307):
+```js
+/**
+ * migrateN.js: products.sku, the seller's own item code (<audit id or decision>).
+ *
+ * Idempotent. Rollback: DROP INDEX CONCURRENTLY IF EXISTS idx_products_sku;
+ * ALTER TABLE products DROP COLUMN IF EXISTS sku;
+ */
+const { createIndexConcurrently } = require('./migrationSafety.cjs');
+
+module.exports = async function migrateN(pool) {
+  await pool.query('ALTER TABLE products ADD COLUMN IF NOT EXISTS sku TEXT'); // fails after 5 s if it cannot get its lock
+  await createIndexConcurrently(pool, 'idx_products_sku', 'products', '(sku) WHERE sku IS NOT NULL');
+};
+```
+3. Nothing to register: `migrate-all.js` finds `migrate<N>.js` by number, runs it once and records it in `migration_ledger` (`npm run migrate:status` shows what is pending)
+4. Always use `IF NOT EXISTS` for idempotency (safe to run twice; `--rerun` and `--all` run migrations again)
+5. Write a backwards-compatible migration (don't drop columns — mark as deprecated)
+
+<details>
+<summary>Legacy style (older migrations only; do not copy)</summary>
+
+The older migrations (none after `migrate44.js`) run themselves and call `process.exit`.
+They stay as they are; the runner still supports them, but cannot give them the
+lock timeout.
+
 ```js
 require('dotenv').config({ path: require('path').join(__dirname, '../.env') });
 const pool = require('./pool');
@@ -169,9 +220,31 @@ async function migrate() {
 }
 migrate();
 ```
-3. Nothing to register: `migrate-all.js` finds `migrate<N>.js` by number, runs it once and records it in `migration_ledger` (`npm run migrate:status` shows what is pending)
-4. Always use `IF NOT EXISTS` for idempotency (safe to run twice; `--rerun` and `--all` run migrations again)
-5. Write a backwards-compatible migration (don't drop columns — mark as deprecated)
+
+</details>
+
+### Migrations must not stall the live app (audit NB-307)
+
+- **Lock timeout.** `migrate-all.js` gives every connection of an exported
+  migration `lock_timeout` = `MIGRATION_LOCK_TIMEOUT` (default `5s`,
+  `backend/db/migrationSafety.cjs`). A schema change that cannot get its lock
+  within that time fails instead of making every query queue behind it. Nothing
+  is recorded, so re-run the deploy (or the manual migration workflow) when the
+  database is quieter.
+- **Indexes on existing tables** are built with `createIndexConcurrently(pool,
+  name, table, definition)`: writes continue during the build, and an INVALID
+  index left by an interrupted run is rebuilt. A plain `CREATE INDEX` is fine
+  only on a table the same migration creates. `test/db/migrationSafety.db.test.js`
+  fails when a migration from `migrate125.js` on breaks this rule.
+- **Expand, then contract.** Add a column or table (nullable or with a constant
+  default), deploy code that writes and reads both old and new, then remove the
+  old in a later migration after no deployed code uses it. Never rename or drop
+  in the same release that starts using the replacement.
+- **No long transactions.** Keep data backfills in batches outside the schema
+  change; `CREATE INDEX CONCURRENTLY` cannot run inside `BEGIN`.
+- Migrations up to ~~`migrate124.js`~~ ~~`migrate125.js`~~ `migrate126.js` (21 Dec 2026) are applied and their files cannot change
+  (the ledger checks a checksum); the older ones that build indexes inside a
+  transaction ran when the tables were small.
 
 ---
 

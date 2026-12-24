@@ -8,6 +8,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/myBusiness';
 import { ChevronRight, Store, X } from 'lucide-react';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import { fetchBusinessOverview, urgentCount, type BusinessOverview } from '@/lib/api/businessOverview';

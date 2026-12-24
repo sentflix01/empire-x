@@ -1,6 +1,7 @@
 'use client';
 import React, { useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/businessType';
 import type { BusinessSubcategory } from '@/lib/businessTaxonomy';
 
 /** Value used by the optional "All" chip. */

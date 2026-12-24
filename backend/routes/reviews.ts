@@ -6,6 +6,8 @@ import { requireAuth, optionalAuth } from '../middleware/auth';
 import { productNotPrivateSql } from '../lib/siteVisibility';
 import { personProfileJoin } from '../lib/personProfile';
 import { uuidParams } from '../lib/uuidParams';
+import { isAdminWithMfa } from '../lib/adminMfa';
+import { recordAdminOverride } from '../lib/adminOverride';
 import { queryStrings } from '../lib/queryStrings';
 
 const router = Router();
@@ -44,21 +46,65 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
   } catch { res.status(500).json({ error: 'Failed to fetch reviews' }); }
 });
 
+/** Reviews per page of GET /product/:productId (audit NB-478: it returned every review). */
+export const REVIEWS_PAGE_DEFAULT = 20;
+export const REVIEWS_PAGE_MAX = 100;
+
+/** An opaque cursor: the last review's created_at and id. */
+export function encodeReviewCursor(createdAt: Date | string, id: string): string {
+  return Buffer.from(`${new Date(createdAt).toISOString()}|${id}`).toString('base64url');
+}
+export function decodeReviewCursor(cursor: unknown): { createdAt: string; id: string } | null {
+  if (typeof cursor !== 'string' || cursor.length > 200) return null;
+  const [createdAt, id] = Buffer.from(cursor, 'base64url').toString('utf8').split('|');
+  if (!createdAt || Number.isNaN(Date.parse(createdAt)) || !/^[0-9a-f-]{36}$/i.test(id ?? '')) return null;
+  return { createdAt, id };
+}
+
+/**
+ * Newest first, REVIEWS_PAGE_DEFAULT a page (`limit` up to REVIEWS_PAGE_MAX).
+ * With `paged=1` (or a `cursor`) the answer is `{ reviews, next_cursor }`;
+ * without, the plain array of the first page, as before (older clients).
+ */
 router.get('/product/:productId', optionalAuth, async (req: Request, res: Response) => {
+  const q = req.query as Record<string, unknown>;
+  const limit = Math.min(Math.max(parseInt(String(q.limit ?? REVIEWS_PAGE_DEFAULT), 10) || REVIEWS_PAGE_DEFAULT, 1), REVIEWS_PAGE_MAX);
+  const paged = q.paged === '1' || q.cursor !== undefined;
+  const cursor = q.cursor !== undefined ? decodeReviewCursor(q.cursor) : null;
+  if (q.cursor !== undefined && !cursor) { res.status(400).json({ error: 'Invalid cursor', code: 'VALIDATION_ERROR' }); return; }
   try {
     const realFilter = (req.realOnly ? 'AND reviewer.is_seed=FALSE AND reviewer.is_demo=FALSE AND seller.is_seed=FALSE AND seller.is_demo=FALSE' : '')
       + (req.user ? '' : ` AND (product.id IS NULL OR (${productNotPrivateSql('product')}))`);
+    const params: unknown[] = [req.params.productId];
+    let cursorFilter = '';
+    if (cursor) { params.push(cursor.createdAt, cursor.id); cursorFilter = 'AND (r.created_at, r.id) < ($2::timestamptz, $3::uuid)'; }
+    params.push(limit + 1);
     const { rows } = await pool.query(
       `SELECT r.*, up.display_name, up.avatar_url FROM reviews r
        LEFT JOIN users reviewer ON reviewer.id=r.reviewer_id
        LEFT JOIN products product ON product.id=r.product_id
        LEFT JOIN users seller ON seller.id=product.seller_id
        ${personProfileJoin('r.reviewer_id', 'up')}
-       WHERE r.product_id=$1 ${realFilter} ORDER BY r.created_at DESC`,
-      [req.params.productId],
+       WHERE r.product_id=$1 ${realFilter} ${cursorFilter}
+       ORDER BY r.created_at DESC, r.id DESC LIMIT $${params.length}`,
+      params,
     );
-    res.json(rows);
+    const page = rows.slice(0, limit);
+    if (!paged) { res.json(page); return; }
+    const last = page[page.length - 1];
+    res.json({ reviews: page, next_cursor: rows.length > limit && last ? encodeReviewCursor(last.created_at, last.id) : null });
   } catch { res.status(500).json({ error: 'Failed to fetch reviews' }); }
+});
+
+/** The signed-in person's own review of a product, or null (so the form works on any page). */
+router.get('/product/:productId/mine', requireAuth, async (req: Request, res: Response) => {
+  try {
+    const { rows } = await pool.query(
+      'SELECT * FROM reviews WHERE product_id=$1 AND reviewer_id=$2 LIMIT 1',
+      [req.params.productId, req.user!.id],
+    );
+    res.json(rows[0] ?? null);
+  } catch { res.status(500).json({ error: 'Failed to fetch your review' }); }
 });
 
 router.post('/', requireAuth, async (req: Request, res: Response) => {
@@ -71,12 +117,16 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
     if (product[0].seller_id === req.user!.id) { res.status(403).json({ error: 'You cannot review your own product' }); return; }
     // Verified purchase only (docs/trust-safety/CONTENT_POLICY.md, SPAM_PREVENTION.md):
     // the reviewer must hold an order for this product that reached a paid state.
+    // A cart order names its first item in orders.product_id and every item in
+    // order_items, so both count (audit NB-477).
     const orderParams: unknown[] = [req.user!.id, product_id, PURCHASED_ORDER_STATUSES];
     let orderFilter = '';
-    if (order_id != null) { orderParams.push(order_id); orderFilter = `AND id=$${orderParams.length}`; }
+    if (order_id != null) { orderParams.push(order_id); orderFilter = `AND o.id=$${orderParams.length}`; }
     const { rows: order } = await pool.query(
-      `SELECT id FROM orders WHERE buyer_id=$1 AND product_id=$2 AND status = ANY($3::text[]) ${orderFilter}
-       ORDER BY created_at DESC LIMIT 1`,
+      `SELECT o.id FROM orders o
+        WHERE o.buyer_id=$1 AND o.status = ANY($3::text[]) ${orderFilter}
+          AND (o.product_id=$2 OR EXISTS (SELECT 1 FROM order_items oi WHERE oi.order_id=o.id AND oi.product_id=$2))
+        ORDER BY o.created_at DESC LIMIT 1`,
       orderParams,
     );
     if (!order.length) {
@@ -109,7 +159,8 @@ router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
     const { rows } = await pool.query('SELECT reviewer_id, product_id FROM reviews WHERE id=$1', [req.params.id]);
     if (!rows.length) { res.status(404).json({ error: 'Review not found' }); return; }
-    if (rows[0].reviewer_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
+    if (rows[0].reviewer_id !== req.user!.id && !isAdminWithMfa(req.user)) { res.status(403).json({ error: 'Forbidden' }); return; }
+    recordAdminOverride(req, rows[0].reviewer_id);
     await pool.query('DELETE FROM reviews WHERE id=$1', [req.params.id]);
     await pool.query(
       `UPDATE products SET average_rating=COALESCE((SELECT AVG(rating) FROM reviews WHERE product_id=$1),0), review_count=(SELECT COUNT(*) FROM reviews WHERE product_id=$1) WHERE id=$1`,

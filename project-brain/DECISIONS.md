@@ -787,7 +787,7 @@ items in the open list until confirmed.
   2. **Skills:** `.claude/skills/` holds `local-stack`, `audit-finding`, `security-audit` and `a11y-audit`. Skills link to existing docs instead of repeating them; `AGENTS.md` stays the single source of working rules.
   3. **MCP servers:** none added. Reproducible scripts and Playwright are used instead. A server may be added later only if it is official or well maintained, pinned to an exact version, least-privilege, pointed at the local stack, and documented in `.mcp.json` and `docs/`.
 - **Consequences:** Every Claude Code session in this repo gets the same rules. Custom guard hooks (production, local-database and secret checks) are not part of this change; secret scanning in CI is tracked as an audit finding.
-- **Open:** whether to consolidate `.kiro/specs/`, `.agents/tasks/` and `implementation plan/` into one location (owner decision).
+- **Open:** ~~whether to consolidate `.kiro/specs/`, `.agents/tasks/` and `implementation plan/` into one location (owner decision).~~ Answered 2026-12-21 (batch 30, Proposed): they stay where they are, each with a README that marks it historical.
 - **Related documentation:** `CONTRIBUTING.md` (Agent tooling), `note/2026-11-05-international-audit/README.md`
 
 ### 2026-11-06 — Identity documents are private; viewable by admins only; kept until account deletion
@@ -802,6 +802,8 @@ items in the open list until confirmed.
   4. **Erasure:** deleting an account deletes the person's stored files (identity documents, profile images, post and story media, chat files) after the database change commits.
 - **Consequences:** Production must set `PRIVATE_SUPABASE_BUCKET` (a bucket with public access disabled) and run `npm run migrate:verification-docs -- --apply` once to move existing documents. No admin screen shows the documents yet; admins use the API endpoint.
 - **Open:** retention after review (delete on decision, or after N days) — owner and counsel.
+  **Answered 2026-12-18:** images are deleted 30 days after the review decision; see "Identity documents are deleted
+  30 days after the review decision (NB-472)". Point 3 above is replaced by that entry.
 - **Related documentation:** `docs/backend/API.md` (Verification), `docs/operations/ENVIRONMENT_VARIABLES.md`, `note/2026-11-05-international-audit/FIXES.md`
 
 ### 2026-11-06 — Accessible colour shades for text and white-on-colour fills
@@ -1462,6 +1464,56 @@ items in the open list until confirmed.
 - **How to reverse:** cover order: remove the hero line in `coverCandidates` (`lib/showroomCover.ts`) and restore
   the label in `backend/lib/samplePhotos.ts`. Template cards: render the previous `WizardTemplateCard` mini panes
   (git history of `views/ShowroomWizard.tsx` before this change).
+
+### 2026-12-18 — Audit NB-AUDIT-20261218-0023: request-limit deviation accepted
+
+- **Status:** Accepted (owner, 18 Dec 2026; owner action 12 of the audit report)
+- **Decision owner:** Project owner
+- **Decision:** The audit made 26 public requests against the prompt's limit of 25: 22 to the app and 4 reads of
+  public Vercel terms and Vercel, Render and Supabase pricing pages (for owner action 10). The owner accepts the
+  deviation. No gate depends on the 4 extra reads, which are marked NOT VERIFIED in the report.
+- **Future audits (owner answer, 18 Dec 2026):** keep the limit. At most 25 public requests, to the app's own hosts
+  only; no provider pricing or terms pages. Written into `note/2026-12-18-global-audit-prompt/AUDIT_PROMPT.md` §3.
+- **How to reverse:** not applicable (a record of an accepted deviation for one audit run).
+
+### 2026-12-18 — Audit scope excludes `folder/`; audits cover the working app only
+
+- **Status:** Accepted (owner instruction, 18 Dec 2026)
+- **Decision owner:** Project owner
+- **Decision:** `folder/` holds the owner's production-ready documents. Audits and their QA runs do not open,
+  read, quote, list, rate, rename, move or link to anything in it, and do not connect to any service it describes.
+  The audit covers the working app: nodbusiness.vercel.app, the backend API it calls, the providers it uses, and the
+  repository code and docs that build and describe that app. Nothing in `folder/` is changed by this decision.
+- **Effect on the 2026-12-18 audit (NB-AUDIT-20261218-0023, v7):** `folder/` is recorded once as out of scope;
+  NB-148 (about `folder/`) is ACCEPTED with this decision as its reason; NB-189 no longer lists `folder/`.
+- **Where it is applied:** `note/2026-12-18-global-audit-prompt/AUDIT_PROMPT.md` §2 rules and §7.1 tiers,
+  `REPORT_QA_PROMPT.md` test A0, the prompt `README.md`, and a scope note in `inventory/docs.md`.
+- **How to reverse:** owner instruction only; remove the rule and the A0 test from the prompt files.
+
+### 2026-12-18 — Six release gates and a repeatable read-only audit ("Audit Center")
+
+- **Status:** Proposed (owner to confirm)
+- **Decision owner:** Project owner
+- **Context:** The owner asked for a global-standard, read-only audit that compares against the previous
+  "Audit Center" snapshot and updates six release gates. No gate model and no Audit Center existed; the latest
+  snapshot is `audit-report/` (2026-12-09, NB-001…NB-293), and its register has no status column.
+- **Proposal:**
+  1. Six gates, each PASS, CONDITIONAL (signed, dated risk acceptance), FAIL or NOT VERIFIED: **G1 Security**,
+     **G2 Privacy, legal & trust-and-safety**, **G3 Reliability & data protection**, **G4 Performance &
+     scalability**, **G5 Accessibility, UX & brand consistency**, **G6 Engineering, release & documentation**.
+     Mandatory criteria are in `note/2026-12-18-global-audit-prompt/AUDIT_PROMPT.md` §6. A gate never passes while a
+     mandatory criterion is NOT VERIFIED. Overall GO only when all six pass.
+  2. Each audit run is a private artifact "Nodbusiness Audit Center — <AUDIT_ID>" and becomes the next run's
+     snapshot. Finding IDs continue the NB series and never change; every earlier finding gets a delta status
+     (FIXED, IMPROVED, OPEN, WORSENED, REOPENED, ACCEPTED, NOT VERIFIED, OBSOLETE).
+  3. A separate QA prompt (`REPORT_QA_PROMPT.md`) must ACCEPT a report before it is used for a release decision.
+- **Sources:** `.claude/skills/audit-finding/SKILL.md` (severity and release impact); OWASP Top 10:2025, ASVS 5.0,
+  WCAG 2.2, Core Web Vitals, Google SRE golden signals, OpenSSF Scorecard; the baseline `audit-report/`.
+- **Options rejected:** reuse the 2026-11 GO / NO-GO single verdict (too coarse to show what blocks release);
+  gates per team or per package (do not match the owner's dimensions); scores only (a score can rise while a
+  blocking issue stays open).
+- **How to reverse:** the proposal is only text in `note/2026-12-18-global-audit-prompt/`; change §6 of the prompt or
+  drop this entry. Nothing in the application depends on it.
 
 ### 2026-12-15 — Owner answers on the open Proposed items
 
@@ -2124,7 +2176,7 @@ items in the open list until confirmed.
   - Moderation is described as built: automatic text check, human review of reports, remove / warn / suspend with a reason notification (`backend/lib/moderation.ts`), appeals by email; no in-app appeal or portal is promised.
 - **Added:** a public Community Guidelines page (`/community-guidelines`, `frontend-next/views/CommunityGuidelines.tsx`, source text `docs/trust-safety/COMMUNITY_STANDARDS.md`), also a Service Agreement tab, linked from the landing footer, Privacy & Security settings and the report dialog (NB-117); a Refund Policy tab from `docs/legal/REFUND_POLICY.md` (NB-127). Each tab shows its own "Last updated" date (`POLICY_DATES` in `frontend-next/lib/legalIdentity.ts`).
 - **Proposed (owner to confirm) (answered 9 Dec 2026, see "Owner answers on the Proposed items of the docs and app batches"):**
-  1. **Retention schedule** (NB-025), one schedule in the app and in `PRIVACY_POLICY.md` §9: account deleted/anonymised at once on deletion; content and messages until deleted; ID documents until account deletion (owner decision 2026-11-06 kept); orders, receipts and plan payments **10 years**; reports **2 years**; security/audit logs and internal events **1 year**; server logs up to 30 days; error reports up to 90 days; backups **14 days**. Why: the code already deletes on request and keeps backups 14 days; the Federal Tax Administration Proclamation No. 983/2016 requires records for at least 5 years from the declaration, or the Commercial Code period if longer, which we could not confirm, so 10 years covers both; 1 year for security logs follows PCI DSS 10.5.1; 2 years for reports keeps repeat-abuse history. Rejected: the 7-year figure (no Ethiopian source), "account + 90 days" and 30-day backups (contradict the code), keeping logs and reports indefinitely (storage limitation, GDPR Art. 5(1)(e)). **Gaps where the code keeps data longer** (no purge job yet): orders/receipts/plan payments past 10 years; `reports` past 2 years; `audit_logs` and `telemetry_events` past 1 year; `audit_logs.actor_email` survives account deletion. Not built here; to be scheduled as backend work.
+  1. **Retention schedule** (NB-025), one schedule in the app and in `PRIVACY_POLICY.md` §9: account deleted/anonymised at once on deletion; content and messages until deleted; ID documents until account deletion (owner decision 2026-11-06 kept); orders, receipts and plan payments **10 years**; reports **2 years**; security/audit logs and internal events **1 year**; server logs up to 30 days; error reports up to 90 days; backups **14 days**. Why: the code already deletes on request and keeps backups 14 days; the Federal Tax Administration Proclamation No. 983/2016 requires records for at least 5 years from the declaration, or the Commercial Code period if longer, which we could not confirm, so 10 years covers both; 1 year for security logs follows PCI DSS 10.5.1; 2 years for reports keeps repeat-abuse history. Rejected: the 7-year figure (no Ethiopian source), "account + 90 days" and 30-day backups (contradict the code), keeping logs and reports indefinitely (storage limitation, GDPR Art. 5(1)(e)). **Gaps where the code keeps data longer** (no purge job yet): orders/receipts/plan payments past 10 years; `reports` past 2 years; `audit_logs` and `telemetry_events` past 1 year; `audit_logs.actor_email` survives account deletion. Not built here; to be scheduled as backend work. *Update 20 Dec 2026 (audit NB-089):* the `audit_logs`/`telemetry_events` 1-year purge and the removal of `actor_email` on account deletion are built (`backend/lib/dataRetention.ts`, `anonymizeAccount`); the order, payment and report gaps remain.
   2. **Governing law and venue** (NB-124): Ethiopian law, courts of Addis Ababa, consumers keep their mandatory home-country protections — the text already published in the app; `TERMS_OF_SERVICE.md` §14 now matches. Rejected: per-country law (Ethiopia/Kenya/Nigeria/England) with ICC mediation and arbitration — the operator is one Ethiopian business, ICC fees are out of proportion to consumer claims, and the EU-style consumer rule is kept anyway. Old wording: `git show 0a49d138:docs/legal/TERMS_OF_SERVICE.md`.
   3. **Appeal route**: email nodbusinesses@gmail.com, subject "Appeal", within **30 days**, reviewed again by a person (where possible not the first decider), reply target **14 days**; works for suspended accounts (they cannot sign in). Constants `APPEAL_WINDOW_DAYS` / `APPEAL_REPLY_DAYS`. Rejected: 14-day window (old seller draft; too short), 48 h / 72 h SLAs and an in-app form (not built; would over-promise). Benchmark: Santa Clara Principles (notice with reason, timely human appeal). Follow-up outside this change: the moderation notification text in `backend/lib/moderation.ts` should state the appeal route.
   4. **Guideline rules**: every rule in the earlier Community Standards is kept, in plain language; removed only what is false (in-app appeal process, placeholders). Old wording: `git show 0a49d138:docs/trust-safety/COMMUNITY_STANDARDS.md`. The in-app Seller Agreement keeps its 24 h / 48 h duties.
@@ -2558,6 +2610,43 @@ items in the open list until confirmed.
   converted to webp/avif, which only matters for local testing.
 - **How to reverse:** remove the `isLocalNetworkHost` check from `isOptimizableImageUrl`.
 
+### 2026-12-18 — Safety jobs go red when they did not really run (audit NB-296, NB-301)
+
+- **Status:** Proposed (owner to confirm). The part for NB-296 (the backup job answers `500` when no durable backup was
+  made) follows the existing rule "a failure is recorded and fails the workflow run" and needs no new decision; the
+  part for NB-301 (missing secrets fail the run) is new behaviour and is Proposed.
+- **Decision owner:** Project owner
+- **Context:** The 2026-12-18 audit found two ways the safety workflows stay green while nothing is protected.
+  (1) `runScheduledBackup()` returned `{ ok: false, reason }` for a skipped or local-only dump (no `DATABASE_URL`,
+  Neon quota, R2 auth/network failure, no private bucket), and the job route answered `200 done`. (2) The
+  scheduled-jobs, storage-backup and restore-drill workflows exit green with only a warning when their secrets are
+  missing. Read-only check of the latest runs (18 Dec 2026): the storage backup (daily) and the restore drill
+  (14 Dec) both reported "SKIPPED" for missing secrets and finished green; the 15-minute `alert-checks` job reported
+  `backup_missing` (SEV2). GitHub e-mails only on failed scheduled runs, so a green skip alerts no one.
+- **Decision:** *Proposed:* (1) `runScheduledBackup()` throws `BackupNotDurableError` when a run made no durable
+  backup, after the outcome is recorded, so the job answers `500` and the workflow fails; `already_running` still
+  answers `200`. (2) The three workflows fail with an `::error` annotation ("… NOT RUN") when their secrets are
+  missing. The repository variable `ALLOW_UNCONFIGURED_SAFETY_JOBS=true` restores the old warning-only skip for all
+  three.
+- **Expected effect until the owner sets the secrets:** the storage-backup run fails daily and the restore drill fails
+  weekly, each with a GitHub failure e-mail. That is the intended signal; it costs no extra Actions minutes (the
+  failing step stops the job sooner than a full run would).
+- **Options rejected:** keeping the warning (a green run that proves nothing is the finding); failing only on
+  schedule and not on manual dispatch (the same false comfort); a separate "configured" status check (more moving
+  parts for the same result).
+- **Not changed (owner decision 10, 2026-12-09):** the Telegram page for a missing or stale backup stays at 50 hours.
+  Recommendation for the owner: page at 26 hours (one missed daily run plus margin), matching the SEV3 dashboard
+  threshold, because with 50 hours a second missed backup is noticed only on day three. Not applied without the
+  owner's confirmation.
+- **Sources:** NIST SP 800-34 Rev. 1 (contingency plan testing); CIS Controls v8.1 safeguard 11.5 (test data
+  recovery); Google SRE Book ch. 26 "Data Integrity" (a backup is proven only by a restore); GitHub Docs,
+  "Notifications for workflow runs" (scheduled-run failure e-mails).
+- **Consequences:** Code: `backend/scripts/backup-database.js`; tests: `backend/test/backupDatabase.test.js`.
+  Workflows: `scheduled-jobs.yml`, `storage-backup.yml`, `restore-drill.yml`. Docs: `docs/operations/BACKUPS.md`,
+  `docs/infrastructure/CI_CD_PIPELINE.md`, `docs/infrastructure/DISASTER_RECOVERY.md`, `docs/backend/API.md`.
+- **How to reverse:** (2) set the repository variable `ALLOW_UNCONFIGURED_SAFETY_JOBS=true`, or revert the three
+  workflow edits; (1) revert the `BackupNotDurableError` throw in `runScheduledBackup()`.
+
 ### 2026-12-18 — Websites can be reported and taken down; a taken-down site shows "unavailable"
 
 - **Status:** Accepted (owner, 18 Dec 2026: "yes build both, show unavailable page") for reporting, admin takedown
@@ -2620,6 +2709,39 @@ items in the open list until confirmed.
   takedown and appeal wording before the production clone launches.
 - **How to reverse:** hide the Websites tab and the "Take down website" button; restore any taken-down sites from
   Admin → Websites; then the rollback in `migrate116.js`.
+
+### 2026-12-18 — Ranked feed scores a bounded window; Business feed finds the nearest in SQL (audit NB-013, NB-014)
+
+- **Status:** Proposed (owner to confirm) for the ranked home feed (NB-013), because it changes which posts can rank.
+  The Business feed change (NB-014) only makes "nearest first" do what it already promised and needs no decision.
+- **Decision owner:** Project owner
+- **Context:** The ranked home feed (`GET /api/posts?feed=true`) scored and sorted every visible post on each request,
+  then paged with OFFSET, so its cost grew with the whole posts table. The Business feed's nearest first looked only at
+  the newest 300 sites and 300 business profiles, so once 300 newer businesses existed a near one could not appear.
+- **Decision:** *Proposed:* the ranked feed scores only the newest 500 visible posts from the 7 days before the
+  snapshot (`RANKED_POOL`, `RANKED_WINDOW_HOURS` in `backend/routes/posts.ts`); after them it continues with every older
+  post, newest first, by a keyset cursor (`k|<µs>|<id>`). The 7 days match the recency score, which is already 0 after
+  168 hours. Effect on users: a post older than 7 days (or past the newest 500) no longer outranks newer posts because of
+  many likes or because the viewer follows its author; it still appears, in time order, after the ranked posts. No post
+  is skipped or repeated. The Business feed picks its candidates by privacy distance in SQL (`listNearestRecords`,
+  `privacyDistanceSql`), with the radius applied in the query, keeping the location-privacy grid of 2026-12-09
+  decision 4.
+- **How similar platforms do it:** ranked feeds rank a bounded candidate set rather than the whole corpus (Instagram,
+  X and LinkedIn describe candidate generation followed by ranking); Facebook's and X's feeds also fall back to
+  chronological content once ranked candidates are used up.
+- **Options rejected:** an index on the score expression (the score depends on the request time and the viewer's
+  follows, so it cannot be indexed); a materialised score table refreshed by a job (more moving parts; worth it only at
+  far larger scale); keeping popular old posts in the window (a second candidate query; can be added later if the owner
+  wants old popular posts to resurface).
+- **Sources:** Use the Index, Luke, "Paging Through Results" (keyset instead of OFFSET); PostgreSQL 16 docs, row
+  constructor comparison; OWASP API Security Top 10 2023 API4 (unrestricted resource consumption).
+- **Consequences:** Code: `backend/routes/posts.ts`, `backend/routes/feed.ts`, `backend/utils/crud.ts`,
+  `backend/lib/locationPrivacy.ts`. Tests: `backend/test/integration/feedPaging.test.js`,
+  `backend/test/db/feedRanking.db.test.js`, `backend/test/db/businessFeed.db.test.js`. Docs: `docs/backend/API.md`,
+  `docs/Production/backend/routes/posts.md`, `feed.md`, `utils/crud.md`, `lib/locationPrivacy.md`. Old cursors
+  (`<ISO>|<offset>`) still work. No migration: the existing `idx_posts_created_at` index drives both phases.
+- **How to reverse:** raise `RANKED_POOL` and `RANKED_WINDOW_HOURS` (a very large window restores scoring of every post),
+  or revert the ranked-feed block in `backend/routes/posts.ts`.
 
 ### 2026-12-18 — Studio: move, copy and delete list items on the page (Step 3, parts 1–3)
 
@@ -2691,8 +2813,8 @@ items in the open list until confirmed.
      newer one that contains it, and fails (with a Telegram alert when configured) if it does not. A present but
      `null` `commit` fails at once, because the deploy cannot be confirmed. Details in
      `docs/infrastructure/CI_CD_PIPELINE.md` § deploy-backend.
-- **Disclosure:** the SHA is public on `/health`. The repository is private, so it reveals nothing an outsider can
-  look up; Vercel and most hosts show the deployed commit the same way. `version` was already public.
+- **Disclosure:** the SHA is public on `/health`. ~~The repository is private, so it reveals nothing an outsider can
+  look up;~~ (corrected 2026-12-21: the repository is **public**, so the SHA leads to the exact source; the source is readable without it anyway.) Vercel and most hosts show the deployed commit the same way. `version` was already public.
 - **Options rejected:** polling Render's API for the deploy status (needs a Render API key as a new secret, and
   ties the check to one host); a fixed longer wait before the health check (still cannot tell old code from new);
   a Render-side health check only (`/livez` keeps a broken new instance from taking traffic, but cannot make the
@@ -2701,6 +2823,47 @@ items in the open list until confirmed.
 - **To reverse:** delete the "Wait until Render runs this commit" and "Notify Telegram when Render did not switch"
   steps and the job's `timeout-minutes` in `.github/workflows/deploy.yml`. The `commit` field can stay; remove it
   from `lib/health.ts`, `index.ts` and the `Dockerfile` only if it is not wanted.
+
+### 2026-12-18 — Identity documents are deleted 30 days after the review decision (NB-472)
+
+- **Status:** Accepted (owner, 18 Dec 2026: "Fix and use 30 days"). Counsel to confirm the period before the
+  production clone launches.
+- **Decision owner:** Project owner
+- **Context:** Audit NB-472. Selfies and ID documents were kept until account deletion (2026-11-06, point 3, with
+  retention after review left open). Uploads that were never submitted were never deleted, and account deletion
+  removed only the two files the request row pointed at, so those uploads stayed after erasure. Ethiopia's Personal
+  Data Protection Proclamation 1321/2024 treats facial images as biometric, sensitive data and requires storage
+  limitation. Comparable platforms keep uploaded IDs briefly (Meta: 30 days; Airbnb deletes face-matching data right
+  after the match). Advice, options and sources: `note/2026-12-18-nb472-verification-retention/README.md`.
+- **Decision:**
+  1. A request's selfie and ID document are deleted `VERIFICATION_DOC_RETENTION_DAYS` (30) days after approval or
+     rejection (`resolved_at`). Pending requests keep them until the decision.
+  2. An active evidence hold on the user (`evidence_holds`, `target_type = 'user'`) keeps them until it is released.
+  3. The row stays as the text record (type, status, dates, reviewer) with `documents_deleted_at`; it goes with the
+     account. A new request clears `documents_deleted_at` and the reviewer.
+  4. Uploads that no request points at are deleted once they are 24 hours old. This also retries files whose earlier
+     deletion failed (references are cleared before files are deleted).
+  5. Account deletion deletes every file under `verification/<user id>/`, submitted or not, after the commit.
+  6. Approval and rejection record `reviewed_by` and `reviewed_at` and write `verification.approve` /
+     `verification.reject` audit rows; an admin opening someone's documents writes `verification.documents_view`.
+     Granting a badge from the admin screen also approves the user's pending request, so its 30-day clock starts
+     (the admin screen reviews by badge and never closed requests before).
+  7. The daily `verification-cleanup` job (`backend/lib/verificationRetention.ts`, `scheduled-jobs.yml`) does 1 and
+     4 and writes one `verification.documents_purge` audit row with counts.
+- **Options rejected:** delete at the decision (no time to handle an appeal or a mistaken rejection); keep until
+  account deletion (no storage limitation for sensitive data); 90 days or longer (no need shown; the text record is
+  what later checks use). A table of uploads was not added: the storage folder is listed instead, so nothing new
+  must be kept in step.
+- **Open for the owner:** ~~a "Withdraw verification" button~~ built 18 Dec 2026, see "People can withdraw identity
+  verification". Pending requests that nobody reviews keep their images; a
+  limit for those (for example 90 days) is a separate decision.
+- **Cost:** free. One storage list call per person with a verification folder per day.
+- **To reverse:** remove `verification-cleanup` from `JOBS` in `backend/routes/internalJobs.ts` and from the daily
+  list in `.github/workflows/scheduled-jobs.yml`, or set `VERIFICATION_DOC_RETENTION_DAYS` very high. Images already
+  deleted cannot be restored. `migrate117.js` can stay (its rollback is in its header).
+- **Related documentation:** `docs/legal/PRIVACY_POLICY.md` §9, in-app notice (`frontend-next/views/ServiceAgreement.tsx`),
+  `docs/backend/API.md` (Verification), `docs/operations/ENVIRONMENT_VARIABLES.md`, `docs/compliance/DATA_GOVERNANCE.md`,
+  `docs/compliance/ETHIOPIA_DATA_PROTECTION.md`, `docs/compliance/AML_KYC_POLICY.md`
 
 ### 2026-12-18 — Studio: drag sections to a new place (Step 4, parts 1–3: the Sections list and the Live preview)
 
@@ -2767,6 +2930,36 @@ items in the open list until confirmed.
   picker, on a computer and a phone. Tests check that each badged button's name ends with its visible text.
 - **How to reverse:** turn the flag off (`FF_STUDIO_SECTION_DRAG=false` or the admin flag route): the grips go
   from the list and the preview, and sections move with the arrows only, as before.
+
+### 2026-12-18 — People can withdraw identity verification (NB-472 follow-up)
+
+- **Status:** Accepted (owner, 18 Dec 2026: "Add withdraw button"; point 2, the badge stays: "Keep the badge").
+  Counsel to confirm the wording before the production clone launches.
+- **Decision owner:** Project owner
+- **Context:** Consent is the legal basis for verification images (Privacy Policy §3), and consent must be as easy to
+  withdraw as to give (Proclamation 1321/2024; GDPR Art. 7(3) as the reference standard). Advice:
+  `note/2026-12-18-nb472-verification-retention/README.md`.
+- **Decision:**
+  1. The profile's verification card offers **Withdraw request** while a request is pending, and **Delete my ID photos
+     now** after a review while the photos are still stored. Both ask for confirmation. `POST /api/verification/withdraw`.
+  2. A pending request becomes `withdrawn` (`migrate118.js`); admins can no longer decide it. An approved or rejected
+     request keeps its result: **the badge stays**, because the check was done lawfully while consent was given and
+     the text record still supports it. (Owner chose this over removing the badge, 18 Dec 2026.)
+  3. The images and every other file in the person's verification folder are deleted at once, and a
+     `verification.withdraw` audit row is written. While an evidence hold covers the account the images stay, the
+     person is told they are kept "for legal or safety reasons" (the hold itself is not revealed, so a fraud subject is
+     not tipped off), and the daily job deletes them as soon as the hold is released (`consent_withdrawn_at`).
+  4. A new request later clears the withdrawal.
+- **Options rejected:** deleting the whole request row (loses the record that a request existed and was withdrawn);
+  withdrawing only before review (a reviewed person could not get their photos deleted sooner than 30 days); saying
+  "a safety review is open" (reveals a hold).
+- **To reverse point 2 (remove the badge on withdrawal):** in `withdrawVerification` (`backend/lib/verificationRetention.ts`)
+  also run the `DELETE /api/admin/verifications/:userId` updates for the user, and change the confirmation text
+  `verification.deletePhotosBody`. **To remove the feature:** drop the button from
+  `frontend-next/components/profile/VerificationRequest.tsx` and the route from `backend/routes/verification.ts`;
+  `migrate118.js` can stay.
+- **Cost:** free.
+- **Related documentation:** `docs/backend/API.md` (Verification), `docs/legal/PRIVACY_POLICY.md` §9, in-app notice.
 
 ### 2026-12-18 — Studio: fill in what is missing, on the page (Step 5, part 1: empty words)
 
@@ -2919,6 +3112,403 @@ items in the open list until confirmed.
      shows its icon only (36 px, with its full name for screen readers and as a tooltip).
   Not checked: a real screen reader (VoiceOver, TalkBack, NVDA); listed for the owner. A production build right after
   the local dev server failed on unrelated pages with stale dev files in `.next`; with a clean `.next` it passes.
+
+### 2026-12-19 — Files are deleted with an account only if the person uploaded them (NB-576)
+
+- **Status:** Accepted (owner, 19 Dec 2026: "Accept and continue", option 1 and the limits below). Counsel to
+  confirm before the production clone launches.
+- **Decision owner:** Project owner
+- **Context:** account deletion deleted every app storage URL in the person's rows. Rows such as a post's image
+  take any URL, so a member could point a post at someone else's photo, delete their own account, and that photo
+  was deleted. Uploads now record their uploader (`uploaded_files`, `migrate120`), and deletion and the
+  removed-content purge delete only the uploader's own files. For files uploaded **before** this change, the
+  uploader was never recorded. `migrate120` attributes a file to the only account that uses it.
+- **Proposed rule for older files:** a file used by **two or more** accounts before 19 Dec 2026 is **kept** when
+  one of them deletes their account, because the uploader cannot be told apart. New uploads are always deleted with
+  their uploader's account.
+- **Options considered:**
+  1. Keep shared older files (recommended). No one can delete another person's file. The cost: a few older
+     files the deleting person did upload, and someone else also used, stay in storage.
+  2. Delete shared older files, as before. Full erasure for the deleting person, but the attack in NB-576 stays
+     open for every file uploaded before today.
+  3. Ask an admin to review shared older files at each deletion. Accurate, but manual work with no screen for it
+     yet.
+- **Why option 1:** GDPR Art. 17 and Ethiopia's Personal Data Protection Proclamation No. 1321/2024 (erasure)
+  apply to the person's own data. A file another account also uses is not clearly theirs, and deleting it harms
+  the other person (integrity, OWASP A01 broken access control). Large platforms keep media another account still
+  uses (for example, a forwarded chat photo stays for the recipient). The purge already keeps files other rows still
+  use.
+- **Also chosen, easy to change:**
+  - At most 10 push browsers per account (`MAX_SUBSCRIPTIONS_PER_USER`).
+  - Verification documents: 10 uploads an hour and 4 unsent files.
+  - Product photos in a purge count as the seller's.
+- **How to reverse:**
+  - Option 2: insert the shared URLs into `uploaded_files` with the owner of your choice, or call
+    `deleteStoredFiles` without `ownerId` in `routes/auth.ts` and `routes/admin.ts`.
+  - The limits are constants in `lib/pushEndpoint.ts` and `routes/verification.ts`.
+- **Cost:** free.
+- **Related documentation:** `docs/backend/API.md` (Abuse limits), `docs/Production/backend/lib/uploadLedger.md`,
+  `docs/Production/backend/lib/storedFiles.md`.
+
+### 2026-12-19 — Reported content is kept until it is reviewed (NB-506, NB-550)
+
+- **Status:** Accepted (owner, 19 Dec 2026: "Accept and continue", option 1). Counsel to confirm before the
+  production clone launches.
+- **Decision owner:** Project owner
+- **Context:** moderators review reports after they are filed. Until now, the author of a reported chat message
+  could delete it for everyone (24 hours), a group admin could delete the whole chat, and a post author could delete
+  the post with every comment under it, including comments moderators had removed and keep as evidence (DECISIONS
+  2026-12-09, decision 8). The report then pointed at nothing. Only child-safety reports took a snapshot.
+- **Proposed rule:**
+  1. Content that is reported and not yet decided, under an evidence hold, or under appeal cannot be edited or
+     deleted by its author (`409 UNDER_REVIEW`). The author can still hide a message for themselves.
+  2. A chat holding such a message cannot be deleted.
+  3. When the author deletes a post or comment that has such a comment under it, the post or comment is hidden
+     at once and its text and photo cleared. The row stays until the purge, so the kept comment is not deleted.
+  4. This applies to admins too: moderators act through the moderation tools, which record a decision.
+- **Options considered:**
+  1. Refuse while under review, and hide-and-empty parents (recommended). Simple, nothing extra is stored,
+     and the author's own text still goes at once.
+  2. Snapshot every reported item into `evidence_holds` and let the delete go ahead. Keeps deletes instant,
+     but stores a copy of every reported message for a year (the hold length), for every report reason. That is
+     a larger privacy footprint (GDPR Art. 5(1)(c) data minimisation).
+  3. Turn every delete into a soft delete kept for the retention period. The widest change: every list and
+     search would need a new filter.
+- **Why option 1:**
+  - Reports are reviewed within days, so the wait is short.
+  - Messaging and social apps keep reported content for review (WhatsApp sends reported messages to its
+    moderators; Meta keeps reported content for review).
+  - The DSA Art. 16 notice-and-action process and Ethiopia's Hate Speech and Disinformation Prevention
+    Proclamation No. 1185/2020 both expect reported content to be reviewable.
+- **How to reverse:**
+  - Remove the `isRetained` / `hasRetainedChildren` / `chatHasRetainedMessages` checks in `routes/posts.ts` and
+    `routes/messages.ts`.
+  - Rows already hidden with `removal_reason = 'author_deleted'` are purged on the normal schedule.
+- **Cost:** free.
+- **Related documentation:** `docs/backend/API.md` (Moderation cannot be bypassed).
+
+### 2026-12-19 — Sign-in lockout per network, and Telegram linking through the bot (NB-375, NB-530)
+
+- **Status:** Accepted (owner, 20 Dec 2026: "Accept and continue"). Counsel to confirm before the production clone launches.
+- **Decision owner:** Project owner
+- **Context:**
+  - NB-375: the login lockout was per account. Five wrong passwords from anyone locked the owner out for
+    15 minutes, so anyone who knew an address could keep its owner out. Unknown addresses were never locked and
+    some answers differed (`verify-otp` said 404 for an unknown address), which showed whether an account exists.
+  - NB-530: Telegram alerts went to any chat id the person typed. Anyone could have another person's chat, or a
+    group, sent their order, message and appointment alerts. Telegram cannot check a typed id.
+- **Proposed rule:**
+  1. Five wrong passwords lock the address for that network (hash of the IP) for 15 minutes. Twenty wrong
+     passwords from anywhere lock it everywhere for 15 minutes and email the owner. Unknown addresses are counted
+     and answered exactly like accounts.
+  2. A Telegram chat is linked only through the bot: a one-time `t.me` link (15 minutes), Start in Telegram,
+     and the bot's webhook (shared secret header) stores the chat Telegram names. Private chats only.
+  3. Chats typed in before this change are kept in the database but get no alerts until the person links
+     again; the settings screen asks them to.
+- **Options considered (lockout):**
+  1. Per network plus a higher everywhere limit (recommended). The owner can still sign in from their own
+     network during an attack from elsewhere; a spread-out attack is still stopped at 20.
+  2. Per account only (before). Simple, but lets anyone lock any owner out.
+  3. Per IP only. Never locks owners out, but a botnet with many IPs is never stopped.
+  4. CAPTCHA after a few failures. Stronger, but the free options add a third-party script and data transfer;
+     can be added later.
+- **Options considered (Telegram):**
+  1. Deep link plus webhook (recommended; Telegram's documented bot-linking pattern).
+  2. Telegram Login Widget. Also verified, but needs the bot's domain set in BotFather and an extra script.
+  3. Typed chat id (before). Unverifiable.
+- **Sources:** OWASP Authentication Cheat Sheet (account lockout, avoiding user enumeration); OWASP ASVS 5.0 V6
+  (authentication); NIST SP 800-63B §5.2.2 (rate limiting, at most 100 failed attempts); Telegram Bot API
+  (`setWebhook` `secret_token`, deep linking `/start` parameter).
+- **Owner steps (Telegram):** set `TELEGRAM_BOT_USERNAME` and `TELEGRAM_WEBHOOK_SECRET` on Render, then register
+  the webhook once with Telegram's `setWebhook` (`url` = `<API>/api/telegram/webhook`, `secret_token` = the same
+  secret, `allowed_updates` = `["message"]`). Until then the card says Telegram is not available yet.
+- **How to reverse:**
+  - Lockout: in the `routes/auth.ts` login handler, count and lock only the `lockout:<address>` key at five
+    failures (the code before NB-375, in git history).
+  - Telegram: `notifyUser` and `/status` stop requiring `telegram_verified_at`; restore the `/connect` handler
+    from git history. migrate121 can stay (it only adds a table and a column).
+- **Cost:** free.
+- **Related documentation:** `docs/backend/API.md` (Sign-in and integration safety),
+  `docs/Production/backend/routes/telegram.md`, `docs/operations/ENVIRONMENT_VARIABLES.md`.
+
+### 2026-12-20 — Account data map: what the export and deletion do with every table (NB-037, NB-316)
+
+- **Status:** Accepted (owner, 20 Dec 2026: "Accept and continue"). For counsel review before the production clone launches.
+- **Context:** "Download my data" and "Delete my account" used two hand-written lists that had missed tables:
+  business reviews, job applications, plan payments, two-step sign-in secrets, mutes and restricts, reactions, saved and
+  hidden messages, and more. Deletion keeps the users row (anonymized, decision 2026-10-15), so `ON DELETE CASCADE`
+  never runs. Separately, the in-app retention notice and the privacy policy said removed content is kept until the
+  account is deleted, while the code deletes it 180 days after the decision and keeps it past account deletion.
+- **Sources (checked 20 Dec 2026):** GDPR Art. 15 and 20 (access and portability: the person's data, without
+  adversely affecting others), Art. 17 (erasure, with exceptions for legal claims and legal obligations) and
+  Art. 5(1)(c) (minimisation); Ethiopia's Personal Data Protection Proclamation No. 1321/2024 (rights of access and
+  erasure; wording to be confirmed by counsel); the existing decision 2026-10-15 (anonymize, keep financial records)
+  and Part G of 2026-12-09 (retention schedule); how large platforms export (Facebook "Download your information"
+  and Instagram's export include the person's own activity and settings, not who blocked or muted them).
+- **Decision (in code, easy to reverse):** one map, `backend/lib/userDataMap.ts`, checked by a test against the
+  database catalogue. The judgement calls:
+  1. **Deleted:** two-step sign-in (and never exported: only whether it was on), mutes, restricts, hidden items,
+     reactions, saved messages and pins, job applications and their CV file, pending bids, short-lived codes.
+  2. **Deleted unless kept as evidence:** business reviews (reported, held or decided on stay for the moderation
+     purge); ratings are recalculated.
+  3. **Stopped, not deleted:** the person's courses (unpublished), draft and published events (cancelled), open jobs
+     (closed) and open tasks (cancelled), as products are set to draft today: other people's tickets, enrolments,
+     applications and payments point at them.
+  4. **Kept, anonymized:** tickets, enrolments, savings group (mewacho) memberships, contributions and withdrawals,
+     plan payments, commissions and payouts, accepted or rejected bids (without the bidder's name), return requests,
+     delivery history, reports and appeals the person filed (moderation records, 2 years).
+  5. **Not exported:** who follows, blocked, muted or restricted the person (other people's data), push addresses,
+     views and app state; staff notes on reports and appeals.
+  6. An export names any list cut at 10,000 rows (`export_notes.truncated`).
+  7. The retention notice in the app and §9 of the privacy policy now say: removed content is deleted 180 days after
+     the decision (or when an appeal closes), and evidence for a child-safety report or legal request is kept 1 year,
+     both even after account deletion. A test compares them with the code's constants.
+- **Options considered:**
+  1. One map checked against the catalogue (recommended): reviewable in one place, and a new table cannot be missed.
+  2. Generate the lists from foreign keys at run time: nothing to maintain, but every table would be exported whole
+     (secrets, other people's data) and deleted blindly (accounting records).
+  3. Delete the users row and rely on cascades: simplest, but deletes orders, payments and ledgers that tax and
+     disputes need (rejected by decision 2026-10-15).
+  4. Delete savings group and ticket records as well: removes more personal data, but breaks other members' ledgers
+     and the organiser's attendee list.
+- **Cost:** free.
+- **How to reverse:** change an entry's `erase` or `export` in `backend/lib/userDataMap.ts` (and its step in
+  `anonymizeAccount` for `custom`); restore the old retention text in `frontend-next/views/ServiceAgreement.tsx` and
+  `PRIVACY_POLICY.md` §9 from git history. Rows already deleted for deleted accounts cannot be brought back, so confirm
+  points 1 and 2 before many real deletions. Tests: `backend/test/db/auditMediumBatch14.db.test.js`,
+  `backend/__tests__/retentionSchedule.test.ts`.
+
+### 2026-12-20 — Per-person limits on posting, commenting, reacting and following; one like notification (NB-092, NB-514)
+
+- **Status:** Accepted (owner, 20 Dec 2026: "Accept and continue").
+- **Context:** these actions had only the global limit (500 requests per 15 minutes per network), so one account could
+  post hundreds of times a minute, and liking, unliking and liking again sent the author a new notification and push
+  each time. A per-person limit also works when many people share one network address (mobile carriers, offices),
+  where a per-network limit would block them all.
+- **Sources (checked 20 Dec 2026):** OWASP API Security Top 10 2023, API4 (unrestricted resource consumption) and
+  API6 (unrestricted access to sensitive business flows); OWASP Automated Threats OAT-017 (spamming); X's published
+  limits ([About X limits](https://help.x.com/en/rules-and-policies/x-limits), [follow limit](https://help.x.com/en/using-x/x-follow-limit)):
+  400 follows a day; 50 original posts and 200 replies a day for unverified accounts (older pages still say 2,400
+  posts a day); Facebook and Instagram do not notify again when someone re-likes.
+- **Decision (in code, easy to reverse):**
+  1. Per signed-in account and rolling hour (`backend/lib/perUserLimit.ts`, `PER_USER_LIMITS`): 30 posts, 60
+     comments, 300 likes and reactions together, 60 follows or unfollows. Over the limit: `429` with a plain message
+     the app shows. Counts are shared through Redis when it is configured, otherwise per instance.
+  2. A like or reaction notifies the author once per person and post (`notifications.actor_id`, migrate124).
+- **Options considered:**
+  1. Hourly limits at these numbers (recommended): far above what a person or a busy business posts, and stops
+     scripts within the hour. More generous than X (whose free daily limits are lower) because businesses post
+     announcements and replies in bursts.
+  2. Daily limits as well, like X (for example 100 posts and 400 follows a day): stops slow spam too, but needs one
+     more limiter per action; can be added later if the reports show slow spam.
+  3. A bot challenge (Cloudflare Turnstile, free) on sign-up and posting: stronger against scripted accounts, but
+     adds a third-party script that sees each visitor (privacy notice and consent review) and needs the owner's
+     Cloudflare account and keys. Not built; recommended for sign-up and resend-code before launch.
+  4. Per-network limits only (before): blocks shared networks and does not stop one account.
+- **Cost:** free; one Redis command per limited request when Redis is used (within the free quota at current use).
+- **How to reverse:** change the numbers in `PER_USER_LIMITS`, or remove the limiter from a route in
+  `backend/routes/posts.ts` / `backend/routes/profiles.ts`. For notifications, restore the plain INSERT in the like and
+  reaction handlers (git history); migrate124's column can stay. Tests: `backend/test/db/auditMediumBatch13.db.test.js`.
+- **Related, already decided:** the `data-retention` job (NB-089) carries out the accepted retention schedule
+  (Part G, `PRIVACY_POLICY.md` §9: audit logs and internal events 1 year, error reports 90 days); payment webhook
+  ids (no personal data) are kept 90 days, well past the providers' retry windows.
+
+### 2026-12-20 — Hashtags: at most 10 linked per post; trending counts people, over 7 days (NB-512)
+
+- **Status:** Accepted (owner, 20 Dec 2026: "Accept and continue").
+- **Context:** a post could link any number of hashtags (two queries each), and `/api/hashtags/trending` ranked tags by
+  their all-time `post_count`. One account posting the same tag many times, or one post with hundreds of tags, could
+  fill the trending list and load the database. Tags of removed posts and old tags stayed on top for ever.
+- **Sources (checked 20 Dec 2026):** Instagram began capping posts and Reels at 5 hashtags in December 2025 (reported
+  by Social Media Today and Business Today; some guides still quote the older help-centre limit of 30, which we could
+  not confirm either way); most platform guidance recommends 3–5 relevant tags; X/Twitter and TikTok trends weigh how
+  many different accounts use a term recently, not raw post counts, to resist spam; OWASP API Security Top 10 2023
+  API4 (unrestricted resource consumption).
+- **Decision (in code, easy to reverse):**
+  1. A post links at most `MAX_HASHTAGS_PER_POST` = 10 different tags of up to `HASHTAG_MAX_LENGTH` = 64 characters,
+     in one statement. Further tags stay in the text, as written, but are not linked or counted. Posting is never
+     refused because of tags.
+  2. Trending (`TRENDING_DAYS` = 7) counts posts of the last 7 days that are not removed, and ranks by different
+     authors, then posts, then name. The answer adds `people`; `name` and `post_count` stay.
+- **Options considered:**
+  1. 10 tags, people over 7 days (recommended): generous for marketplace sellers (product, place, category tags) and
+     still stops tag stuffing.
+  2. 5 tags (Instagram's new cap): stricter; sellers with several product and city tags may lose some.
+  3. 30 tags (Instagram's old cap): allows stuffing and 60 queries per post before this change.
+  4. Refusing a post with too many tags: clearer, but breaks pasted text and gives spammers feedback.
+  5. Trending by all-time `post_count` (before): easy to game and never changes.
+- **Cost:** free; fewer queries than before.
+- **How to reverse:** change the three constants at the top of `backend/routes/hashtags.ts` (for example 5 or 30 tags,
+  or 30 days); for the old ranking restore the `/trending` query from git history. Existing links stay. Tests:
+  `backend/test/db/auditMediumBatch12.db.test.js`.
+- **Related, not product decisions (recorded in the docs):** reviews load 20 at a time with a cursor (NB-478); each
+  Socket.IO connection may send 30 events at once and 3 per second, and is closed after 100 dropped events (NB-303,
+  `docs/Production/backend/lib/socketRateLimit.md`).
+
+### 2026-12-20 — Feature-flag overrides live in the database and are kept until changed (NB-310)
+
+- **Status:** Accepted (owner, 20 Dec 2026: "Accept and continue").
+- **Context:** an admin override (the "kill switch" in the admin flag panel and the DevOps copilot) was a Redis key
+  with a one-hour expiry, so a feature switched off in an incident switched itself back on an hour later without
+  anyone being told. Without Redis the switch did not work at all, and the admin list did not show overrides.
+- **Sources (checked 20 Dec 2026):** OWASP ASVS 5.0 V16 (security events such as configuration changes are logged);
+  Martin Fowler, "Feature Toggles" (ops toggles are long-lived kill switches); the most similar setups (LaunchDarkly,
+  Unleash, GitLab feature flags) keep a flag's state until someone changes it and log every change.
+- **Decision (in code, easy to reverse):** overrides are `app_settings` rows `ff:<name>` with `{enabled, rollout}`
+  and no expiry; each instance reads all of them in one query at most once a minute (so a change made on one instance
+  reaches the others within a minute) and keeps the last ones read if a read fails. `PUT /api/flags/:name` refuses
+  unknown names (404) and a rollout outside 0–100; `DELETE /api/flags/:name` clears an override. Both and the copilot
+  command are audit-logged. An `FF_<NAME>` env var still wins. Overrides set in Redis before the deploy are not read
+  (they expired within the hour anyway).
+- **Rejected:** Redis without an expiry (Redis is optional here and its free quota is small; a lost Redis would lose
+  the switch); a new flags table (one key-value table already exists for settings); reading on every check (one
+  query per request); a paid flag service (free first, not needed).
+- **Cost:** free; one small query per instance per minute.
+- **How to reverse:** restore `setex(ff:<name>, 3600, …)` and the Redis read in `backend/lib/featureFlags.ts` (git
+  history), and delete the rows: `DELETE FROM app_settings WHERE key LIKE 'ff:%'`. Tests:
+  `backend/test/db/auditMediumBatch11.db.test.js`.
+
+### 2026-12-20 — Accessibility lint is a gate; autofocus only where the user moved there (NB-070, NB-072, NB-073)
+
+- **Status:** Accepted (owner, 20 Dec 2026: "Accept and continue").
+- **Context:** the frontend lint had no accessibility rules and allowed unlimited warnings, so click-only controls,
+  placeholder-only fields and dialogs on full-screen backdrops reached the app unseen. The two floating launchers
+  flipped for ever and were left out of the axe scan.
+- **Sources (checked 20 Dec 2026):** WCAG 2.2 SC 1.3.1, 2.1.1, 2.2.2 (moving content that starts on its own and lasts
+  more than five seconds needs a pause, unless it lasts five seconds or less), 2.5.3 (the name contains the visible
+  label), 3.2.1, 3.3.2, 4.1.2; WAI-ARIA Authoring Practices: dialog (move focus into the dialog when it opens),
+  combobox and tabs patterns; eslint-plugin-jsx-a11y 6.10 recommended rules (MIT, already installed with
+  eslint-config-next).
+- **Decision (in code, easy to reverse):**
+  1. `frontend-next/eslint.config.mjs` turns on `jsxA11y.flatConfigs.recommended` as errors for `*.jsx`/`*.tsx`;
+     `npm run lint` uses `--max-warnings=0`. Labels may sit four elements deep and the design-system `Input`,
+     `Textarea`, `Checkbox`, `Select` and `Switch` count as controls.
+  2. A remaining exception carries an `eslint-disable-next-line` with its reason in the code: the combobox options and
+     tablist (APG patterns), dialogs that handle Escape, mouse shortcuts that have a keyboard button next to them, a
+     scrollable strip that must take focus, and the translated links inside `Trans`.
+  3. `jsx-a11y/no-autofocus` stays on. The 17 existing uses each move focus where the user just went (a dialog,
+     an inline editor, the search box they opened, the code field after asking for a code). Two are on page load:
+     the Search page (its only purpose) and the password-reset page (one field, opened from the email). Each says why.
+  4. The launcher coins flip once (4.8 s, and 2.4 s for the page guide); reduced motion already stops them.
+- **Rejected:** warnings instead of errors (they were allowed without limit, which is how the gaps got in); turning
+  `no-autofocus` off (new page-load autofocus would go unseen); removing autofocus from the Search and reset pages
+  (one more tap on a phone for no gain on a single-purpose page; the field is named); a pause button on the coins
+  (a five-second single flip needs none).
+- **Residual:** member story videos have no captions (WCAG 1.2.1/1.2.2): uploads carry no caption track; a caption
+  field for stories is a product feature for the owner to schedule. Recorded in `docs/operations/TECHNICAL_DEBT.md`.
+- **How to reverse:** remove the jsx-a11y block from `frontend-next/eslint.config.mjs` and set `--max-warnings=-1` in
+  `frontend-next/package.json`; change `ai-coin-flip 4.8s ease-in-out 1` back to `infinite` in `app/globals.css` (and
+  restore the axe `exclude` in `e2e/signed-in-a11y.spec.ts`). Tests: `frontend-next/test/a11y/formLabels.test.tsx`,
+  `frontend-next/test/a11y/motionAndLint.test.ts`.
+
+### 2026-12-20 — Sessions last at most 30 days; a reused refresh token ends the sign-in; sign-up does not reveal accounts (NB-079, NB-078)
+
+- **Status:** Accepted (owner, 20 Dec 2026: "Accept and continue").
+- **Context:** a refresh token could be refreshed for ever, two requests with one token could both succeed, and a stolen
+  token kept working alongside the owner's. Sign-up answered "An account with this email already exists" (409),
+  "Account suspended" (403) or "awaiting verification" (200), so anyone could check whether an address has an account,
+  while login and the code check were already made non-revealing (batch 5, NB-375).
+- **Sources (checked 20 Dec 2026):** OWASP Authentication Cheat Sheet, "Authentication Responses" (for account creation
+  "a generic error message can be applied regarding the case in which the user exists"; the same work either way so
+  timing does not leak). RFC 9700 (OAuth 2.0 Security BCP) §2.2.2: refresh tokens for public clients "MUST be
+  sender-constrained or use refresh token rotation as described in Section 4.14". NIST SP 800-63B-4 §2 Reauthentication:
+  overall timeout "SHOULD be no more than 30 days at AAL1"; "no more than 24 hours at AAL2" with 1 hour inactivity.
+- **Decision (in code, easy to reverse):**
+  1. A sign-in lasts at most **30 days** however often it is refreshed (NIST AAL1 upper bound; most members sign in with
+     a password only). Money actions already need a fresh "confirm it is you" within 10 minutes (batch 6), which covers
+     the AAL2-style risk without signing everyone out daily. No inactivity timeout beyond the 7-day refresh token.
+  2. Each refresh token works once, checked and marked in one statement. Used again within 60 s (a lost answer, a tab
+     race) it is refused only; used again later, every token of that sign-in is revoked and the event is audit-logged.
+     The other sign-ins of the same person continue. Access tokens already issued live out their 15 minutes.
+  3. Sign-up answers every valid request with the same `201` message. A verified or suspended account is not changed and
+     its owner is emailed "someone tried to create an account with your email" at most once an hour. The code screen
+     tells the person that an existing account got a note instead of a code, with a Sign in link.
+- **Rejected:** 24-hour sessions for everyone (AAL2 bound; members would sign in daily on their phones); no absolute
+  limit (a stolen cookie works for ever); revoking all the person's sessions on reuse (signs out every device for one
+  stolen cookie); no grace window (a lost answer would sign people out); keeping the 409 message (enumeration);
+  a CAPTCHA on sign-up instead (costs money or adds a third party, and does not stop slow checking).
+- **Residual:** the once-an-hour notice limit means a repeat attempt sends no email and answers slightly faster.
+- **How to reverse:** in `backend/routes/auth.ts`, change `SESSION_ABSOLUTE_LIFETIME_SECONDS` (or set it very large);
+  set `REFRESH_REUSE_GRACE_SECONDS` larger; restore the 409/403 answers in `POST /register` (the frontend still shows
+  the "already has an account" message on a 409). Tests: `backend/test/db/auditMediumBatch8.db.test.js`.
+
+### 2026-12-20 — Stripe plans: a failed renewal ends access with the paid period; duplicate checkouts are refunded; browser errors are scrubbed (NB-570, NB-571, NB-340)
+
+- **Status:** Accepted (owner, 20 Dec 2026: "Accept and continue"). Counsel to confirm the refund and billing wording before the production clone launches.
+- **Context:** Stripe moves a subscription's period on when it tries to renew, paid or not, and the webhook copied that
+  period, so a business whose card failed kept Premium for a month free while Stripe retried. Unknown statuses were not
+  handled, `customer.subscription.deleted` did not end the period, and two checkouts in two tabs created two paid
+  subscriptions. Separately, the browser error reporter forwarded every `console.error` and sent messages unscrubbed.
+- **Sources (checked 20 Dec 2026):** Stripe docs — subscription object `status` (past_due while retrying; canceled or
+  unpaid after retries, depending on settings; `paused`); "How subscriptions work" (failed renewal → past_due; failed
+  payment settings decide the end state); Smart Retries (custom retry schedule; after recovery fails: cancel, mark
+  unpaid, leave past due or pause). OWASP Logging Cheat Sheet (do not log personal data or tokens).
+- **Decision (in code, easy to reverse):**
+  1. Only `active` or `trialing` moves the paid period on. `past_due`, `unpaid` and any status the code does not know
+     keep the paid period and read as `past_due`. There is no extra grace in code: access ends with the paid period, then
+     the existing 24-hour public grace and Day-10 lifecycle apply. A renewal that succeeds on a retry extends the period
+     as before (`invoice.paid`).
+  2. `customer.subscription.deleted` ends the period at Stripe's `ended_at`, never later than the stored end.
+  3. A second subscription that completes while the business already pays is cancelled at once and its payment refunded
+     in full (reason `duplicate`); the first is kept and the event is audit-logged. Checkout reuses the stored customer.
+  4. The browser reports only uncaught errors and unhandled rejections, at most 10 a page, scrubbed; the server scrubs
+     again because anyone can call the endpoint.
+- **Rejected:** a code-side grace period while past_due (gives paid features away during retries; Stripe's retry window
+  already is the grace); keeping both subscriptions and refunding by hand (the buyer is charged twice until someone
+  notices); crediting the duplicate as an extra month (not what the buyer chose); keeping `console.error` reports
+  (carried request bodies and form values).
+- **Owner step (Stripe dashboard, not code):** Billing → Subscriptions and emails → Manage failed payments: set a retry
+  schedule of 7 days or less and "Cancel the subscription" after all retries fail, in test and live mode.
+- **How to reverse:** in `backend/routes/subscriptions.ts`, pass `true` for `$6` in the `customer.subscription.updated`
+  update (period always moves on); remove the duplicate check in `checkout.session.completed`; restore the
+  `console.error` wrapper in `frontend-next/components/GlobalErrorReporter.tsx`. Tests in
+  `backend/test/db/auditMediumBatch7.db.test.js` record the current rules.
+
+### 2026-12-20 — Confirm it is you before money moves; admin order rules; cash-on-delivery holds (NB-315, NB-575, NB-552, NB-551)
+
+- **Status:** Accepted (owner, 20 Dec 2026: "Accept and continue"). Counsel to confirm before the production clone launches.
+- **Decision owner:** Project owner
+- **Context:**
+  - A signed-in session alone could withdraw wallet money (NB-315) or change the account buyers pay a seller
+    (NB-575). A stolen or left-open session could redirect a seller's income, and the owner was not told.
+  - A site admin could set any order to any status, including `paid`, `completed` and `refunded`, with no reason
+    and no audit entry (NB-552).
+  - Cash-on-delivery orders took stock at once and never expired, with no per-buyer cap (NB-551). One buyer could
+    hold a seller's whole stock.
+- **Proposed rule:**
+  1. **Confirm it is you** for withdrawals and payment-account changes: the strongest factor the person has (an
+     authenticator or recovery code when two-step sign-in is on, else the password, else a code emailed to them).
+     It lasts 10 minutes for that account. Five wrong answers lock it for 15 minutes. The person or business owner
+     is emailed every withdrawal and payment-account change, with only the last four digits.
+  2. **Limits:** 5 withdrawals a day; 20 payment-account changes an hour; payout details checked (bank name,
+     6–30 digit account).
+  3. **Admin order changes** on someone else's order: only freeze (`disputed`), cancel an order paid outside
+     Nodbusiness before it ships, or settle a delivered or disputed order (`completed`). A reason is required,
+     and every change is audit-logged with before and after. Admins never record payments, shipping or refunds
+     for a party.
+  4. **Cash on delivery:** quantity up to 1000; at most 10 pending orders per buyer and 3 per product; 20 an hour;
+     a pending order the seller does not confirm in 7 days expires and gives the stock back (as direct orders do).
+- **Options considered (confirmation):**
+  1. Re-check with the strongest factor, 10-minute window (recommended; GitHub sudo mode, banks).
+  2. Always require two-step sign-in for sellers. Stronger, but would block sellers without an authenticator app,
+     which is common for small Ethiopian businesses today.
+  3. Email or SMS confirmation link for each change. SMS costs money (not free); email-only adds a step to every change.
+  4. Delay payout changes by 24–72 hours (some marketplaces do). Could be added later on top of option 1.
+- **Options considered (COD):** retire the cash-on-delivery route (the app now uses direct orders and no screen
+  calls it), or keep it with limits and expiry (recommended: easy to reverse and keeps existing integrations).
+- **Sources:** OWASP ASVS 5.0 (re-authentication before sensitive operations; business-logic limits); OWASP
+  Authentication Cheat Sheet (re-authentication); NIST SP 800-63B §4 (reauthentication); PCI DSS v4.0 §10
+  (audit trails for administrative actions on payment data). GitHub sudo mode; marketplaces such as Stripe
+  Connect and eBay email the account holder when payout details change. National Bank of Ethiopia rules were not
+  checked for this item; counsel to confirm.
+- **How to reverse:**
+  - Confirmation: drop `requireStepUp` from the routes in `routes/wallet.ts` and `routes/businesses.ts`.
+    The dialog then never opens.
+  - Admin rules: in `routes/orders.ts`, change `ADMIN_TRANSITIONS` or remove the reason check.
+  - COD: change the `COD_*` constants in `routes/orders.ts`, or remove `expireStaleCodOrders` from
+    `lib/directOrderExpiry.ts`.
+- **Cost:** free.
+- **Related documentation:** `docs/backend/API.md` (Money safety), `docs/Production/backend/lib/stepUp.md`.
 
 ### 2026-12-20 — Studio: typing on a large page stays fast, and on-page editing is guarded by browser tests (Step 7)
 
@@ -3272,6 +3862,539 @@ items in the open list until confirmed.
 - **Cost:** free. Render's paid plans do not change its edge protection as far as its docs say.
 - **To reverse:** revert the commit; the client, reporter and flag hook go back to one request per call.
 - **Runbook:** `docs/operations/RUNBOOKS.md` Runbook 9.
+
+### 2026-12-21 — Feed sends only what a card draws; Amharic font; selected state not by colour alone; Google button (audit Medium batch 19: NB-511, NB-336, NB-339, NB-325, NB-342)
+
+- **Status:** Proposed (owner to confirm). Each part is in code and easy to reverse.
+- **Context:** The Business feed sent whole site rows (up to 200,000 characters of sections each, 30 cards a page). The
+  brand was spelt "NodBusiness" in 21 places. Inter has no Ethiopic letters, so Amharic used whatever font each phone
+  had. The Orders sales/purchases switch and the navigation showed the current choice only by colour, with no state for
+  screen readers. The Google button hid keyboard focus (`outline: none`, a 1.4:1 shadow), was 40 px tall and always
+  English.
+- **Sources (checked 21 Dec 2026):** WCAG 2.2 SC 1.4.1 Use of Color, 2.4.7 Focus Visible, 2.5.3 Label in Name, 2.5.8
+  Target Size, 3.1.2 Language of Parts, 4.1.2 Name, Role, Value; WAI-ARIA 1.2 `aria-current` and `aria-pressed`, and the
+  APG note that a tabs widget needs arrow-key movement between tabs; the installed Next.js `next/font` reference
+  (`subsets`, `preload`, `display`, `variable`); Google Fonts' Noto Sans Ethiopic (ethiopic subset, variable weight);
+  Google Identity "Sign in with Google" branding guidelines (white or dark button, the standard "G", the text "Sign in
+  with Google" or its translation).
+- **Decision:**
+  1. **Feed (NB-511):** the feed selects named columns and keeps only the hero, contact, social, map and feed_ticker
+     sections plus the Spotlight candidates (`backend/lib/feedSections.ts`); view counts and removal details are no
+     longer sent. A test fails when the lists drift from the frontend's Spotlight rules.
+  2. **Brand (NB-336):** "Nodbusiness" everywhere; a test fails on the other spelling. The glossary keeps both so
+     translators leave either untranslated.
+  3. **Font (NB-339):** Noto Sans Ethiopic (the sans companion of Inter, rather than the Serif the old doc named),
+     ethiopic subset, `display: swap`, **not preloaded**: its `unicode-range` makes a browser fetch it only for a page
+     with Ethiopic text, so English pages pay nothing, and Amharic text in any language setting gets it. Cost: on an
+     Amharic page the first view may briefly show the system font before the swap.
+  4. **Selected state (NB-325):** navigation links carry `aria-current="page"` and, in the sidebar and the drawer, a bar
+     at the start edge and bold text; the two home-feed buttons and the Orders switch carry `aria-pressed`, and the
+     Orders switch's chosen side is bold with a shadow. The Orders switch stays a two-button toggle (`role="group"`)
+     rather than a tablist: it switches one list in place, and a tablist would also need arrow-key handling.
+  5. **Google button (NB-342):** Google's branding look stays (the guidelines ask for it); the label is translated,
+     the button is 44 px tall and uses the app's focus ring.
+- **Rejected:** dropping `sections` from the feed (the card's Spotlight and contact line need them); a byte cap per
+  section (would cut a product list mid-way); preloading the Ethiopic font (every English page would download it);
+  `:lang(am)` only (misses Amharic names on English pages); shadcn Tabs for Orders (more change for the same result);
+  a shadcn outline button for Google (off Google's branding rules).
+- **How to reverse:** (1) remove `columns` and the `feedCardSections` calls in `backend/routes/feed.ts`; (3) remove the
+  `Noto_Sans_Ethiopic` call in `frontend-next/app/layout.tsx` and the `--font-ethiopic` entries in `app/globals.css`,
+  or set `preload: true` to preload it; (4) the attributes and classes are additive and can be removed one by one;
+  (5) `renderGoogleSignInButton` falls back to English when no `label` is passed. Tests:
+  `backend/__tests__/feedSections.test.ts`, `backend/test/db/businessFeed.db.test.js`,
+  `frontend-next/test/brand/brandSpelling.test.ts`, `test/i18n/ethiopicFont.test.ts`,
+  `test/layout/navigationV2.test.tsx`, `test/orders/ownerOrderCards.test.tsx`, `test/googleAuth.test.ts`.
+
+### 2026-12-21 — Order emails through an outbox; public business pages for guests; errors are not "empty"; labels tied to fields (audit Medium batch 20: NB-086, NB-323, NB-324, NB-326)
+
+- **Status:** Proposed (owner to confirm). Each part is in code and easy to reverse. Counsel to confirm the email
+  retention periods before the production clone launches.
+- **Context:**
+  - **Order emails (NB-086):** sent straight to the mail provider with `.catch(() => undefined)`, so an outage lost
+    them silently. BullMQ is off (no Redis on the free plan).
+  - **Business profiles (NB-323):** in the sitemap, yet guests and crawlers got "Sign in to view profiles", and the
+    profile layout's `noindex` applied to them too.
+  - **Load failures (NB-324):** shown as empty lists.
+  - **Labels (NB-326):** visible labels on the profile, coupon, business, product and DevOps forms named no field.
+- **Sources (checked 21 Dec 2026):**
+  - Transactional outbox pattern (microservices.io, "Transactional outbox"); Resend and SMTP retry guidance (retry on
+    5xx/timeouts with backoff).
+  - GDPR Art. 5(1)(c) and (e) (data minimisation, storage limitation); Ethiopia's personal data protection proclamation (purpose and
+    retention limits; its number is still to be confirmed by counsel, NB-030).
+  - Google Search Central: a page in a sitemap should be indexable and show the same content to Googlebot as to
+    users, and noindex pages should not be in sitemaps.
+  - Next.js metadata merging (shallow; the installed `generate-metadata` reference).
+  - WCAG 2.2 SC 1.3.1, 1.3.5, 3.3.2, 4.1.2 and 4.1.3; WAI-ARIA `group` with `aria-labelledby`; jsx-a11y
+    `label-has-associated-control` (`labelComponents`).
+  - How similar platforms do it: Etsy, Facebook Pages and Google Business Profiles show a business page to signed-out
+    visitors, and ask for sign-in only to message or buy.
+- **Decision:**
+  1. **Outbox:** order emails (confirmations, direct and guest order emails, the cancellation notice when an admin
+     closes a seller account) are stored in `email_outbox` (migrate125), tried at once, and retried every 15 minutes by
+     `email-outbox` after 1, 5, 30, 120 and 360 minutes; after 6 tries they are `failed` and the
+     `email_outbox_failed` alert fires. The body is cleared once sent. **Retention: sent rows 7 days, failed rows 30
+     days.** A row's `kind` is a fixed label, never personal data. Sign-in codes, admin alerts and digests still send
+     directly.
+  2. **Guest business page:** `/profile/:ownerId` renders, on the server for guests, the public business: name, kind,
+     rating, description, cover, logo, a link to its published site, and the address and phone only when the owner made
+     them public. Messaging, posts and ordering still need an account. Such pages say `index, follow`; personal
+     profiles keep the sign-in prompt and `noindex`.
+  3. **Errors:** Websites, Explore and Cart, and the rooms, tours, classes and deliveries pages, show an error with
+     Retry when loading fails (`lib/useLoader.ts`, `ErrorState`); Cart shows a skeleton until it has loaded.
+  4. **Labels:** every `<Label>` names its field (`htmlFor`/`id`, with `autocomplete` and input types on the profile
+     form); groups of buttons get `role="group"` named by a new `GroupLabel`; the jsx-a11y label rule now checks the
+     design-system `<Label>`, so a new unlinked label fails lint.
+- **Rejected:** enabling BullMQ (needs a paid or extra Redis; free first); keeping email bodies after sending (personal
+  data with no further use); retrying sign-in codes (they expire in minutes); dropping business profiles from the
+  sitemap instead (hides real businesses from search); a separate public `/b/:id` page (a second URL for the same
+  business); React Query for the error states (NB-090, a larger change).
+- **How to reverse:**
+  1. Put the direct `sendCustomEmail`/`sendOrderConfirmation` calls back in `routes/orders.ts`, `directOrders.ts` and
+     `admin.ts`, remove `email-outbox` from `JOBS`, `FREQUENT_JOBS` and `scheduled-jobs.yml`, and
+     `DROP TABLE email_outbox`. Change the retention in `SENT_RETENTION_DAYS` / `FAILED_RETENTION_DAYS`.
+  2. Remove the `publicBusiness` prop in `app/(app)/profile/[id]/page.tsx` and the `robots` override in
+     `profileMetadata`.
+  3. and 4. are additive.
+- **Owner steps:** run `migrate125` with the other pending migrations before the backend deploy.
+
+### 2026-12-22 — When admins may open a chat; what the AI sees; plan limits; deletion waits for moderation (audit Medium batch 33: NB-308, NB-309, NB-311, NB-313, NB-314, NB-346, NB-348, NB-350, NB-449, NB-483, NB-585)
+
+- **Status:** Proposed (owner to confirm)
+- **Context:** the last eleven Medium findings of the December audit. About 270 Low and 5 Info findings remain.
+- **Decision:**
+  1. **Private chats** (NB-314): an admin outside a chat may open it only while a message in it is reported, held, removed
+     or under appeal; read-only; logged. This is what the Privacy Policy already promised. A site admin can still delete a
+     message for everyone (moderation).
+  2. **AI assistant** (NB-585): own shop, orders, sales and unread count go to the AI provider only when one of the last
+     three questions is about them and the person has not switched it off. On by default, because the person asked for it.
+  3. **Product limits** (NB-483; the numbers and the way of counting are replaced by the plan levels of 2026-12-23): 50 / 50 / 10,000 / unlimited, as on the plan page. Existing products over the limit stay
+     and can be edited; only adding is refused. Archived products do not count.
+  4. **Day-10 removal** (NB-309): waits while the website or a review is reported, held or under appeal. The same applies
+     to closing a business by request and to direct deletion. Products are archived.
+  5. **Indexes** (NB-308): `migrate128`. Staff columns and switched-off features stay without, listed in a test.
+  6. **Keys** (NB-313): short-lived tokens get their own key derived from `JWT_SECRET`. Sessions are not touched.
+  7. **Warnings, not refusals** (NB-313, NB-449, NB-311): a missing `MFA_ENCRYPTION_KEY`, a short `JWT_SECRET`, test payment
+     keys and a missing query limit are logged at start and shown in System Health. They do not stop a deploy.
+  8. **Test payment keys stay** until launch, as decided for 2026-10 to 2027-04 (NB-449).
+- **Owner steps:** the bucket lock and read-only drill key (`docs/operations/BACKUPS.md`), the query limit on the database
+  role (`docs/operations/DEPLOYMENT.md`), a second alert contact (`docs/operations/MONITORING.md`), and which AI provider and
+  plan is live. A lawyer reviews the changed privacy text and how long evidence is kept.
+- **Sources (checked 22 Dec 2026):** Supabase docs, "Timeouts" (default up to 2 minutes; set it on the role), and the
+  Supavisor source (`startup_options.ex`: `statement_timeout` in startup options is ignored); Cloudflare R2 docs on bucket
+  locks and API tokens; Render blueprint reference (`region`, default `oregon`, cannot be changed); Sentry and UptimeRobot
+  plan pages; OpenAI "Your data" (no training on API data by default); Gemini API terms (free tier may be used to improve
+  products and read by people; only paid in the EEA, Switzerland and the UK). Chats elsewhere: Airbnb says it may review
+  messages for safety; press reports say Discord staff read direct messages only for reports, with logged access; UK
+  NCSC: only those with a real need, with a record of access.
+- **Options rejected:** no admin access at all (reports could not be judged in context); a written reason per opening (the
+  report is the reason; can be added); AI switch off by default (the assistant's own suggestions, such as "Summarize my
+  sales", would fail); hiding products over the limit (punishes sellers for our missing check); refusing to start with test
+  keys (breaks the agreed test period); moving the database to Frankfurt now (the lawyer's answer on Art. 22 comes first).
+- **Paid options, not bought:** Sentry Team (more users, Slack), UptimeRobot Solo (Telegram), a paid AI plan.
+- **How to reverse:** 1 to 4, 6, 7: revert the commit; no data changes. 5: `DROP INDEX CONCURRENTLY idx_fk_…`.
+
+### 2026-12-22 — Photo check ready but off; staging blueprint; services instead of longer routes; solid colours; law numbers (audit Medium batch 32: NB-003, NB-030, NB-051, NB-074, NB-090, NB-093, NB-096, NB-318, NB-337)
+
+- **Status:** Accepted by the owner, 2026-12-22 (the photo check stays off until the owner turns it on)
+- **Context:** nine Medium findings of the December audit. Eleven more are open: NB-308, 309, 311, 313, 314, 346, 348, 350, 449, 483, 585.
+- **Decision:**
+  1. **Business webhooks and API keys stay "coming soon"** (NB-003). Nothing is sold or switched on; a test keeps the plan
+     text honest until sending is built.
+  2. **Law numbers** (NB-030): 652/2009 → 1176/2020, 590/2008 → 1238/2021 and 1427/2026, 1067/2018 → 1072/2018, ERCA →
+     Ministry of Revenues, VAT → 1341/2024. 1321/2024 is confirmed in the gazette text. Counsel still confirms all.
+  3. **Large route files only shrink** (NB-051). Order expiry, order messages, order records and chat search moved to
+     `backend/services/`. No rewrite.
+  4. **TanStack Query on five screens** (NB-090), with the cache emptied when the person changes. No rewrite of the rest.
+  5. **Photo check** (NB-093): built, **off**. It only makes reports for a person to review.
+  6. **Staging** (NB-096): `render.staging.yaml`, in a separate free Render workspace. Creating it is an owner step.
+  7. **Dates on pages** (NB-318): CI refuses a change that only moves the date.
+  8. **Colours** (NB-337): decorative gradients are solid, `bg-white` stays white in dark mode, and the check covers CSS.
+  9. **Amharic** (NB-074): the share people see is printed in CI, with an order for approving.
+- **Needs a decision before launch, not taken here:** Art. 22 of Proclamation 1321/2024 asks for personal data collected in
+  Ethiopia to be stored on a server in Ethiopia. All data is in the EU. Recommendation: ask a lawyer first, before moving
+  anything; it may need paid hosting.
+- **Sources (checked 22 Dec 2026):** gazette texts (hosted copies): 1321/2024 (lawethiopiacomment.wordpress.com), 1176/2020
+  (bwcimplementation.org), 1238/2021 (assets.tobaccocontrollaws.org), 1427/2026 and 1185/2020 (justice.gov.et), 1097/2018
+  (faolex.fao.org). Second-hand: metaappz.com index, EY tax alert on VAT 1341/2024, afriwise.com and thereporterethiopia.com on 1440/2026.
+  Cloudflare Workers AI (`clef-flash` takes images; 10,000 free neurons a day), Cloudflare CSAM Scanning Tool, Microsoft
+  PhotoDNA, IWF Image Intercept, OpenAI moderation guide; Render free plan and blueprint pages; Supabase billing pages.
+- **Options rejected:** building webhooks now (no seller can use them yet, and they would send buyers' data out); OpenAI's
+  free image moderation (a new company would receive photos; Cloudflare already checks text); nsfwjs on our server (too much
+  memory for 512 MB, no violence class); blocking photos automatically (false alarms, no appeal at upload); staging in
+  production's Render workspace (shared hours could suspend production); approving Amharic drafts ourselves (the owner's rule).
+- **Paid options, not bought:** a paid Render staging service, IWF full membership (£5,000+ a year), Google SafeSearch.
+- **How to reverse:** 1, 3, 4, 7, 8, 9: revert the commit; no data changes. 5: leave `IMAGE_CHECK` unset. 6: delete the
+  Render workspace.
+- **For the owner:** confirm points 1 to 9; decide on the photo check; ask a lawyer about Art. 22.
+
+### 2026-12-22 — The API only grows; service targets that fit the free plans; who reads the numbers (audit Medium batch 31: NB-087, NB-111, NB-182, NB-183, NB-185, NB-187, NB-191)
+
+- **Status:** Accepted (owner, 22 Dec 2026: "Accept, start batch 32"). Earlier status: Proposed.
+- **Context:** the generated API document listed paths only, no document listed the live events, the versioning page
+  showed a `Deprecation` header that is not valid and version numbers that never existed, no number in NORTH_STAR.md was
+  calculated anywhere, and the service targets (99.9%) had no measurement, no owner and could not be met on free hosting.
+- **Decision:**
+  1. **The API only grows.** Endpoints and described fields are added, not removed, renamed, retyped or newly required.
+     CI compares each pull request with its base (`backend/scripts/api-diff.js --check`). Accepted exceptions go into
+     `backend/scripts/api-breaking-allowed.json` with a reason. Security fixes may break the rule.
+  2. **Notice before an endpoint stops:** 90 days, or 30 days when only our own web app used it, with the `Deprecation`
+     and `Sunset` headers; then `410`.
+  3. **Service targets:** availability 99.5% (was 99.9%), 95% of requests within 500 ms (was 99%), plan payments 95%
+     until there are 100 of them (was 99.5%), a good backup within 26 hours and a restore proven each quarter. No target
+     for chat delivery, which nothing measures.
+  4. **The product owner reads the numbers once a week** (`npm run metrics`, `GET /api/metrics`, UptimeRobot) and keeps a
+     dated copy, until somebody is hired for it.
+  5. **No visitor tracking is added.** Visit, click and cart rates stay "not measured".
+- **Sources (checked 22 Dec 2026):** RFC 9745 (Deprecation header), RFC 8594 (Sunset header), OpenAPI 3.1; Google SRE
+  Book, "Service Level Objectives" (start with a loose target and tighten it; have few targets); Render's free-plan page
+  (sleeps after 15 minutes, about a minute to wake). How others do it: GitHub counts a new answer field as non-breaking
+  and removing or renaming one as breaking, answers `410` after an old version ends, and supports old versions for 24
+  months. Our notice is shorter because the only known client is our own web app; make it longer before a public API.
+- **Options rejected:** `/api/v2` now (two versions to maintain, one client); writing openapi.json by hand (it would go
+  out of date); PostHog or Google Analytics (consent, and personal data sent abroad); keeping 99.9% (always missed, so
+  ignored).
+- **Paid option, not bought:** 99.9% needs a Render instance that does not sleep, ideally two, a Supabase plan with
+  point-in-time recovery and checks every minute (`docs/infrastructure/SLO.md` §2).
+- **How to reverse:** remove the CI step "No breaking API change" and the rule in `docs/architecture/API_VERSIONING.md`;
+  the earlier targets are struck out beside the new ones in `docs/infrastructure/SLO.md`.
+- **For the owner:** confirm points 1 to 4. Point 5 is today's situation; changing it needs consent and a lawyer.
+
+### 2026-12-21 — One place for each kind of document; one changelog; no version numbers (audit Medium batch 30: NB-140, NB-149, NB-150, NB-152, NB-153, NB-154, NB-176, NB-177, NB-178, NB-180, NB-190)
+
+- **Status:** Accepted (owner, 22 Dec 2026: "Accept, start batch 31"). Earlier status: Proposed.
+- **Context:** old plans, feature lists and audits looked current. 62 planning files had no status, two feature lists
+  showed the retired wallet and commission as built, two documentation audits and two changelogs competed, the SOP
+  stated rules the code never followed, and the November audit did not say which findings were fixed.
+- **Decision:**
+  1. Old plans stay in place and are marked historical: `docs/strategy/v*/`, `implementation plan/`, `.kiro/specs/`,
+     `.agents/tasks/` and the two feature lists in `note/`. Ideas still open are on one page,
+     `docs/strategy/OPEN_IDEAS.md`. Work to do next is only in `docs/product/ROADMAP.md`.
+  2. `project-brain/CHANGELOG.md` is the one changelog. `docs/operations/CHANGE_LOG.md` is history.
+  3. No version numbers and no release tags. A release is a deployed commit; `GET /health` → `commit` shows it. The
+     `version` in the package files does not describe a release.
+  4. `docs/DOCUMENTATION_AUDIT.md` is the one register of open documentation items.
+  5. Audit findings carry `resolution` (open, fixed, accepted). "Fixed" needs evidence; the validator refuses it without.
+  6. `docs/best-practice/` is reference reading. The rules are in `docs/ENGINEERING_STANDARDS.md`.
+  7. In the SOP, no `any`, 300 lines per file and no duplicate code are aims. React Hook Form and Zod are not required:
+     no form uses them.
+  8. A pull request template and `CODEOWNERS` exist. The owner is asked to review every pull request; nothing blocks a merge yet.
+- **Sources:** the code and `eslint.config.mjs`; GitHub documentation on pull request templates and code owners;
+  Keep a Changelog (one changelog, newest first); the decision of 2026-12-10 "Keep everything".
+- **Rejected:** deleting or moving the old plans (the owner keeps everything, and decision records link to them); making
+  the SOP rules true by lint now (about 210 uses of `any` and about 100 long files would fail at once); a tag on each
+  deploy (the deploy workflow would need write access to the repository, and the commit already identifies a release).
+- **How to reverse:** the texts with `git show 228e0584:<path>`; delete `.github/CODEOWNERS` to stop review requests.
+- **For the owner:** points 2, 3 and 7 were confirmed with the acceptance above. The November audit still has 12 open findings, listed at the top of
+  `note/2026-11-05-international-audit/SUMMARY.md`. One contradicts a decision: the page guide still opens by itself on
+  the live site (F-059), although it was decided on 2026-11-06 that it should not.
+- **Corrected here:** an earlier entry called this repository private. It is public.
+
+### 2026-12-21 — One moderation policy; stories can be reported; product documents match the product (audit Medium batch 29: NB-116, NB-120, NB-121, NB-133, NB-134, NB-135, NB-137, NB-138, NB-139)
+
+- **Status:** Accepted (owner, 21 Dec 2026: "Accept, start batch 30"). Earlier status: Proposed. The appeal rules inside it were accepted on 2026-12-09 ("App batch" decision 3).
+- **Context:** four documents (and three more found now) described different suspensions, reply times and appeal
+  routes, and none matched the code. Stories were the only public content nobody could report, and a person's own
+  profile had no Report button. The roadmap planned lending, insurance and an own payment network, which contradict
+  the decision of 2026-10-16. Shipped features had no product requirements.
+- **Decision:**
+  1. `docs/trust-safety/MODERATION_POLICY.md` is the one enforcement policy and says only what the code does: remove,
+     warn, suspend without an end date, dismiss. No timed suspensions, shadow bans, single-feature blocks or strikes. The
+     other documents keep their text, marked outdated, and point to it.
+  2. One set of reply targets, stated as aims: child safety as soon as an admin sees the alert (15 minutes where
+     possible), other reports at least once a day, appeals within 14 days, emailed reports within 1 working day.
+  3. Stories are a report target with the same rules as posts: hidden at once for child safety, removable, appealable,
+     purged after 180 days. A reported or decided story outlives its 24 hours as evidence but is shown to nobody else, and
+     its owner cannot delete it meanwhile.
+  4. The Report button is on personal profiles and in the story viewer.
+  5. The roadmap is Now / Next / Later without dates. Lending, insurance, an own payment network, a money wallet, platform
+     checkout and escrow need a new owner decision before any design work.
+  6. PRD-007 to PRD-011 describe features already shipped; their success numbers are proposed.
+- **Sources:** the code; EU Digital Services Act Art. 16, 17 and 20 and the Santa Clara Principles as the benchmark
+  already used for notices, reasons and appeals (2026-12-09).
+- **Rejected:** building timed suspensions to match the old documents (more states to get wrong; an admin can lift a
+  suspension any time, and it can be added later); deleting the older policies (docs are kept); deleting a reported story
+  after 24 hours (the evidence would be gone before anyone looks); copying each story into the report instead of keeping
+  the row (a second copy of personal media).
+- **How to reverse:** the texts with `git show 29e90896:<path>`; the story target by removing `'story'` from
+  `REPORT_TARGET_TYPES` in `backend/lib/moderation.ts` (new reports stop, old decisions stay readable). Migration 127 can stay.
+- **For the owner:** points 1, 2, 5 and the PRD success numbers were confirmed with the acceptance above. A lawyer reviews the policy before the
+  production clone launches. Known gaps: TD-037.
+- **Code/tests:** `backend/db/migrate127.js`, `backend/lib/{moderation,moderationRetention,appeals,accountData}.ts`,
+  `backend/routes/stories.ts`, `backend/db/cleanupStories.ts`, `frontend-next/views/{Stories,Profile}.tsx`,
+  `frontend-next/components/feed/{ReportButton,ReportDialog}.tsx`; `backend/test/db/auditMediumBatch29.db.test.js`,
+  `frontend-next/test/{reportButton,stories/storiesViewer.a11y,admin/reportsQueue}.test.tsx`.
+
+### 2026-12-21 — Legal and privacy documents match the product; child details leave with the account (audit Medium batch 28: NB-124, NB-125, NB-126, NB-129, NB-131, NB-132, NB-186)
+
+- **Status:** Proposed (owner to confirm; a lawyer reviews all legal texts before the production clone launches).
+- **Context:** the contract drafts promised things the product does not do, two documents contradicted the published
+  Terms, seven data processing agreements were marked "Yes" without a record, and requests by email had no procedure.
+  Checking the texts against the code also showed that deleting an account left a child's first name, age and date of
+  birth (and a gift recipient's name) on the buyer's old orders, and that the privacy notice did not mention them.
+- **Decision:**
+  1. Account deletion also clears `learner_name`, `learner_age`, `learner_birth_date` and `gift_recipient_name` on the
+     person's orders. This applies the existing rule (2026-10-15: identity removed, orders kept) to columns added later.
+  2. The published Privacy Policy names these details, trip and job details and newsletter sign-ups. No new data is collected.
+  3. Drafts promise only what exists; the Terms draft ends with a list of what may not be promised yet.
+  4. The DPA template follows Terms §14 (Ethiopian law, Addis Ababa courts) and claims no EU adequacy for Africa.
+  5. "DPA recorded" says "Not evidenced" until the owner fills in a date.
+  6. One procedure for data requests: free, 30 days, identity by a code to the address on file, never an ID photo,
+     a private log outside Git.
+- **Sources:** GDPR Art. 12, 15 to 22, 28; European Commission adequacy list (read 2026-12-21, no African country);
+  5A Law Firm guide to Proclamation No. 1321/2024 (30 March 2026, legal500.com). The Proclamation's own text was not checked.
+- **Rejected:** asking for an ID photo to answer a request (collects more than it protects); building a request portal
+  now (few requests, self-service covers accounts); deleting orders with a child's details at once (they are the
+  school's record and a tax record); foreign-currency listings banned in the text while the app allows them.
+- **How to reverse:** restore the texts from `bee82d9f`; the deletion change is one line in `backend/lib/accountData.ts`
+  (details already cleared cannot come back, by design).
+- **For the owner or counsel:** how long to keep a child's details in an order (recommended: 1 year after the
+  application closes or the class ends); accounts deleted between 2026-12-09 and this deploy may still have them
+  (query in the changelog entry); registration with the Ethiopian Communications Authority; controller or processor role;
+  pricing in foreign currency.
+
+### 2026-12-21 — English split per page; shared page states (audit Medium batch 27: NB-333, NB-098, NB-341)
+
+- **Status:** Proposed (owner to confirm).
+- **Context:** all 270 KB of English text was in the first download of every page.
+- **Decision:**
+  1. `locales/en.json` stays the only file people edit. A script splits it into a small core and one file per group;
+     each source file imports the groups it uses, so the bundler ships them with that screen.
+  2. The import is synchronous. Server and browser start with the same words: no loading state, no hydration mismatch.
+  3. A missing import is caught by a test, and in the browser by fetching the full file once.
+  4. Page states: `PageSkeleton`/`LoadingState`, `EmptyState`, `ErrorState`.
+- **Result:** first-load script, compressed: /login 371 to 313 KB, /marketplace 428 to 372, /feed 423 to 366,
+  /landing 382 to 326 (local production build).
+- **Rejected:** an i18next backend that fetches groups on demand (extra requests, text appearing late, and server
+  rendering would need the words anyway); splitting by route by hand (drifts); hand-editing 60 small files (the
+  translation workbooks and tests read one file).
+- **How to reverse:** in `lib/i18n.ts` pass `en.json` as the English resource again; the imports then do no harm.
+- **Owner decision (2026-12-21):** keep the two privacy switches of TD-036 visible for now.
+
+### 2026-12-21 — One dialog behaviour, a 12px floor, and no new hard-coded English (audit Medium batch 26: NB-332, NB-338, NB-327)
+
+- **Status:** Proposed (owner to confirm).
+- **Context:** several full-screen layers were not dialogs to a screen reader and let keyboard focus wander behind
+  them; labels went down to 7px; whole pages, including the appeal and guideline pages people need when something
+  goes wrong, were English only.
+- **Sources:** WCAG 2.2 SC 2.4.3, 4.1.2 and 3.1.2; WAI-ARIA Authoring Practices, modal dialog
+  pattern. WCAG sets no minimum text size; 12px is our own floor, the smallest step of the existing type scale.
+- **Decision:**
+  1. Every full-screen layer is a Radix dialog, a `DialogPanel`, or a named modal using `useDialogFocus`. Exceptions
+     are listed with a reason in `test/a11y/uiFloors.test.ts`.
+  2. No text below 12px anywhere, badges, charts and map labels included.
+  3. English written in components may only go down, file by file (a baseline test); the pages above moved now.
+  4. Amharic is supplied as **drafts**. The app shows English for these lines until the owner approves them.
+     The English guidelines text stays the reference text.
+  5. The seller guide stays English until its legal review (TD-035).
+- **Rejected:** approving the machine-written Amharic directly (guidelines and appeal text need a person and a lawyer);
+  translating all remaining files in one change (too large to check); a paid translation service.
+- **How to reverse:** revert the commit; for the checks alone, delete the two test files.
+- **Owner steps:** read the Amharic drafts for areas *appeals*, *guidelines* and *track* first, mark them Approved,
+  then run `npm run language:import`. A lawyer should review the guidelines text in both languages before launch.
+
+### 2026-12-21 — Docs match the code; how server data is loaded; one postmortem template (audit Medium batch 25: NB-101, NB-104, NB-106, NB-114, NB-136, NB-160, NB-161, NB-163, NB-164, NB-172, NB-174)
+
+- **Status:** Proposed (owner to confirm). Documentation, one code comment and tests; no behaviour change.
+- **Context:** eleven pages said something the code does not do. The most dangerous one: the breach playbook told
+  people to rotate `JWT_SECRET` at once, but without `MFA_ENCRYPTION_KEY` the authenticator secrets **and** recovery
+  codes are tied to it (`backend/lib/mfa.ts`), so everyone with two-step sign-in would be locked out.
+- **Sources (checked 21 Dec 2026):** the code and workflows named in each page; Upstash pricing page (Free: 500K
+  commands a month, 250 MB).
+- **Decision:**
+  1. **Server data:** the docs describe today's pattern (API module + effect + state, with rules for errors and late
+     answers). TanStack Query stays the target for new screens that share or often reload data; no rewrite of existing
+     screens. This is part of the open finding NB-090.
+  2. **Postmortems:** `docs/operations/POSTMORTEM_TEMPLATE.md` is the only current template, due within 72 hours; the
+     two older ones stay on their pages, folded and marked superseded.
+  3. **Breach order:** set `MFA_ENCRYPTION_KEY` to the old `JWT_SECRET` in the same save that rotates `JWT_SECRET`.
+  4. **Drift tests:** `backend/__tests__/docsMatchCode.test.ts` compares the table inventory, the flag table and the
+     deploy concurrency setting with the code.
+- **Rejected:** removing TanStack Query (it is installed, small and wanted by NB-090); rewriting every screen to it now
+  (large, risky, no user benefit by itself); generating the pages (they carry hand-written explanations; a comparing
+  test is enough).
+- **How to reverse:** revert the pages; delete the test file.
+- **Owner steps:** recommended before any incident: set `MFA_ENCRYPTION_KEY` in Render to the **current** `JWT_SECRET`
+  value. Existing two-step sign-ins keep working, and `JWT_SECRET` can then be rotated at any time.
+
+### 2026-12-21 — Frontend deploys after the backend and only from CI; product images optimised; one confirmation pattern (audit Medium batch 24: NB-343, NB-282, NB-328, NB-331)
+
+- **Status:** Proposed (owner to confirm). Each part is in code and easy to reverse.
+- **Context:**
+  - **NB-343 / NB-282:** `deploy-frontend` did not wait for `deploy-backend`, so Vercel went live minutes before the new
+    backend. Read-only check of Vercel (21 Dec 2026): the Git integration is connected and deploys production on every
+    push to `main` (branch `main`), seconds after the merge and before migrations; the CI deploy follows (branch
+    `HEAD`). `VERCEL_SETUP.md` said the push does not deploy.
+  - **NB-328:** the product page's main image and 15 others were `unoptimized`: phones downloaded the original upload.
+  - **NB-331:** 18 `window.confirm` / `prompt` / `alert` calls in 14 files, including the moderator ban and the partner
+    payout reference; most were hard-coded English.
+- **Sources (checked 21 Dec 2026):** Vercel docs: project configuration `git.deploymentEnabled` (per-branch), Image
+  Optimization limits and pricing (Hobby: 5K transformations, 300K cache reads, 100K cache writes a month; past the
+  limit new images answer 402, cached ones keep working, no charge); installed Next.js 16 `image.md` (`priority`
+  deprecated; `loading="eager"` / `fetchPriority="high"` for the LCP image); WCAG 2.2 SC 3.3.1, 3.3.2, 4.1.2; Nielsen
+  heuristics 4 and 5; Radix AlertDialog; the expand → migrate → contract release order.
+- **Decision:**
+  1. **Order:** `deploy-frontend` needs `deploy-backend` and runs only when it succeeded (the backend job already waits
+     until Render runs the commit).
+  2. **One production path:** `frontend-next/vercel.json` turns off Git deploys for `main`; previews stay on.
+  3. **Images:** ProductDetail, Cart, Orders and ProductCard use `SafeImage` with `sizes`; the hero is eager and high
+     priority. SafeImage optimises only our storage hosts and falls back to the original when the optimiser fails.
+     Upload-time renditions are TD-034.
+  4. **Confirmations:** `confirmAction` / `promptText` / `showNotice` (`lib/confirmAction.ts`) drawn by `ConfirmHost`;
+     strings under `confirmDialog.*`; lint rule `no-alert`. The payout dialog asks the confirmation and the optional
+     reference together, and cancelling it records nothing (before, cancelling the reference still recorded the payout).
+- **Rejected:** turning off the Vercel Git integration entirely (previews would stop; the owner would have to do it in
+  the dashboard); a Vercel "Ignored Build Step" script (still queues a build per push and is easier to get wrong);
+  optimising every image in the app at once (would use the free quota faster; the remaining views follow when TD-034
+  lands); a confirm hook per component (more state in 14 files for the same result).
+- **Free first:** the Hobby image quota is the gap; the paid options (Vercel Pro, Supabase image transformations) are
+  recorded in TD-034; nothing bought.
+- **How to reverse:** 1. drop `deploy-backend` from `deploy-frontend`'s `needs` and `if`; 2. delete
+  `frontend-next/vercel.json`; 3. put `unoptimized` back on the four views; 4. remove `no-alert` and call
+  `window.confirm` again (not recommended).
+- **Owner steps:** none required. Optional: in Vercel → Project → Settings → Git, confirm that pushes to `main` no
+  longer create production deployments after this change is merged.
+
+### 2026-12-21 — Faster map queries; backup before migrations; proxy retry; job failures name a reason (audit Medium batch 23: NB-513, NB-344, NB-352, NB-351)
+
+- **Status:** Proposed (owner to confirm). Each part is in code and easy to reverse.
+- **Context:**
+  - **NB-513:** map searches computed the distance for every product, business and profile with a location.
+  - **NB-344:** `deploy.yml` ran migrations with no fresh backup; Supabase free has no point-in-time recovery.
+  - **NB-352:** Vercel runtime errors (7 days to 21 Dec 2026): 11 × `TypeError: fetch failed`, socket closed or
+    write timeout to the Render backend, on page renders and `.rsc` requests. Cause: the free Render backend sleeps
+    (NB-009).
+  - **NB-351:** Sentry EMPIRE-X-BACKEND-F: 10 × `500` on `POST /api/internal/jobs/database-backup`, once a day from
+    10 to 21 Dec 2026. Each is the NB-296 check refusing to call a run without a durable backup "done"; the body gave
+    no reason.
+- **Sources (checked 21 Dec 2026):** PostgreSQL docs on B-tree index use for range conditions; the backend-design
+  migration-safety practice (back up before schema change); Supabase docs (daily backups on paid plans only, PITR is
+  paid); OWASP ASVS 5.0 V16 (log enough to act, no secrets in logs or responses); Vercel function error docs.
+- **Decision:**
+  1. **Maps:** a bounding box on latitude and longitude before the exact distance check, built from numbers only.
+  2. **Backup gate:** with migrations pending, deploy calls the `pre-migration-backup` job (1-hour freshness) and
+     stops unless it succeeds. The repository variable `ALLOW_MIGRATE_WITHOUT_BACKUP=true` turns the stop into a
+     warning for an emergency.
+  3. **Proxy retry:** a `500` with an empty or non-JSON body is treated as "service busy"; a GET retries once after
+     1.5–3 s. The sitemap waits at most 5 s for the backend.
+  4. **Job failures:** the `500` body and log carry a short reason code (never a message); the workflow annotation
+     shows it; a new `jobs_failed` SEV3 alert lists jobs whose last run failed in 25 h.
+- **Rejected:** PostGIS (an extension and migration for a gain the box already gives at this size); always backing up
+  on every deploy (slow, and most deploys have no migration); retrying every `500` (would repeat real server errors
+  and non-idempotent work; only GETs and only body-less 500s retry); returning the error message (can carry hosts or
+  connection details); paging admins for job failures (SEV3 on the DevOps page; the stale-backup page already pages
+  daily).
+- **Free first:** the lasting fix for NB-352 and the cold starts behind the backup timeouts is an always-on backend
+  (Render paid instance, NB-009). Recorded as a gap; nothing bought. The scheduled `/health` ping and this retry are
+  the free mitigation.
+- **How to reverse:** 1. drop the `AND …` box conditions in `routes/maps.ts`; 2. remove the "Back up the database
+  before migrating" step from `deploy.yml` (or set the variable); 3. remove `isProxyFailure` from
+  `isServiceBusyResponse` and `busyRetryDelayMs`; 4. return `{ job, status }` only and drop the `jobs_failed` rule.
+- **Owner steps:** read the `reason` in the next daily scheduled-jobs run for `database-backup` and fix the R2 backup
+  bucket or keys in Render (`BACKUP_R2_*`); until then each deploy with a migration stops at the backup step (or set
+  `ALLOW_MIGRATE_WITHOUT_BACKUP=true` once, knowingly).
+
+### 2026-12-21 — ID verification review queue; lighter pages; no install scripts near secrets; required variables in render.yaml (audit Medium batch 22: NB-471, NB-335, NB-347, NB-349)
+
+- **Status:** Proposed (owner to confirm). Each part is in code and easy to reverse. Counsel to review the ID
+  verification flow (what is collected, who sees it, retention) before the production clone launches.
+- **Context:**
+  - **NB-471:** people sent a selfie and an ID document, but no admin screen listed the requests, so they stayed
+    pending forever. The approve, reject and audited document-link endpoints already existed (NB-472, NB-474).
+  - **NB-335:** jspdf and recharts were in the Orders, Subscription receipt and Admin first downloads; the feed card
+    shipped the profile overlay with every card.
+  - **NB-347:** deploy, storage backup, restore drill and the Supabase migration ran `npm ci` with install scripts
+    while production database, storage and R2 keys were in the environment.
+  - **NB-349:** `render.yaml` set `EMAIL_FROM` to Resend's sandbox sender (it delivers only to the Resend account
+    owner) and did not list the four storage variables production requires; the production template lacked
+    `API_PROXY_SECRET`.
+- **Sources (checked 21 Dec 2026):**
+  - GDPR Art. 5(1)(c), (e) and (f), Art. 9 (identity documents with a face photo); Ethiopia's personal data
+    protection proclamation (number still to be confirmed by counsel, NB-030); OWASP ASVS 5.0 V8 (authorisation) and
+    V16 (security logging).
+  - How similar platforms do it: Instagram, X and Meta Verified review ID requests in an internal queue, tell the
+    person the outcome and why, and do not show the documents beyond the reviewers.
+  - npm `ignore-scripts`; OpenSSF and GitHub Actions hardening guidance (no secrets in reach of untrusted code);
+    the 2025 npm worm incidents spread through install scripts.
+  - Next.js `next/dynamic` and lazy loading (installed `01-app/02-guides/lazy-loading.md`).
+  - Resend docs: `onboarding@resend.dev` is for testing and sends only to the account's own address.
+- **Decision:**
+  1. **Queue:** Admin → Verification starts with "ID verification requests": waiting requests oldest first, with
+     the count, the person, type and reason. The reviewer opens the documents through 5-minute links (each opening
+     is audited), approves, or rejects with a required note that the person sees on their verification page. An
+     approved request can be rejected later, removing the badge (confirmation asked). `GET /api/verification`
+     now validates `status` and caps `limit` at 100.
+  2. **Pages:** jspdf loads when a PDF is downloaded; Admin charts load with `next/dynamic`; the feed card loads the
+     profile overlay when opened. framer-motion everywhere is TD-033.
+  3. **CI:** `npm ci --ignore-scripts` in the four workflows, enforced by `workflowSecurity.test.ts`.
+  4. **render.yaml:** `EMAIL_FROM` is `sync: false` (no sandbox default); `SUPABASE_URL`, `SUPABASE_STORAGE_KEY`
+     (`sync: false`), `SUPABASE_BUCKET` (`uploads`) and `PRIVATE_SUPABASE_BUCKET` (`private-documents`) are listed;
+     the backend warns at start-up when Resend is set without `EMAIL_FROM`; `check-env-reference.cjs` fails when a
+     variable the reference marks required in production is missing from `render.yaml` or
+     `backend/.env.production.example`.
+- **Rejected:** hiding the request flow behind a flag until later (people would still have no answer; the queue is
+  small); showing the ID images inline (they would stay in the page and the browser cache; links open on demand);
+  notifying the person by email on each decision (the outcome is on their verification page; an email can be added
+  with the outbox later); moving secrets from job to step env instead (more churn for the same protection, since no
+  package code runs during install now); a separate package for the backup scripts (later, if needed).
+- **Free first:** a sender on a verified domain needs a domain. Resend's free plan allows one verified domain, but
+  registering a domain costs money; until the owner has one, emails reach only the Resend account owner. This gap and
+  the paid option (a domain, about USD 10–15 a year) are recorded here; nothing was bought.
+- **How to reverse:** 1. remove `<VerificationRequestsQueue />` from `views/Admin.tsx`; 2. put the static imports
+  back; 3. drop `--ignore-scripts` and the test; 4. restore the `EMAIL_FROM` value and remove the storage keys from
+  `render.yaml` (Render keeps dashboard values either way).
+- **Owner steps:** in Render, check that `SUPABASE_URL`, `SUPABASE_STORAGE_KEY`, `SUPABASE_BUCKET`,
+  `PRIVATE_SUPABASE_BUCKET` and `EMAIL_FROM` hold real values (a Blueprint sync asks for `sync: false` keys only when
+  they are new); set `EMAIL_FROM` to a sender on a domain verified in Resend when one exists. Review the waiting ID
+  requests in Admin → Verification after the deploy.
+
+### 2026-12-21 — Comments come a page at a time; bounded friend suggestions; Web Vitals measured for free; age-hold doc (audit Medium batch 21: NB-510, NB-482, NB-334, NB-353)
+
+- **Status:** Proposed (owner to confirm). Each part is in code and easy to reverse.
+- **Context:**
+  - **Comments (NB-510):** `GET /api/posts/:id/comments` returned every comment of a post, with four correlated
+    subqueries per comment; a popular post meant a large, slow response.
+  - **Mutual friends (NB-482):** the suggestion query joined every follower of every account the caller follows, with
+    no bound; following one very popular account made it scan all its followers.
+  - **Web Vitals (NB-334):** no field measurement of page speed at all.
+  - **Age hold (NB-353):** SECURITY.md still said a refusal holds 24 hours; the owner turned the hold off (9 Dec) and
+    the code defaults to 0.
+- **Sources (checked 21 Dec 2026):**
+  - OWASP API Security Top 10 2023, API4 (unrestricted resource consumption): paginate and cap list endpoints.
+  - Keyset (cursor) pagination over `(created_at, id)` instead of OFFSET (Postgres docs on row comparison; the
+    Supabase Postgres best-practices skill used in this repo).
+  - How similar apps do it: Facebook, Instagram and YouTube show the first comments and a "View more comments" link,
+    loading a page at a time; replies are collapsed with a count.
+  - Next.js `useReportWebVitals` (installed reference `01-app/03-api-reference/04-functions/use-report-web-vitals.md`);
+    web.dev Core Web Vitals thresholds at p75 (LCP 2.5 s, INP 200 ms, CLS 0.1).
+  - GDPR Art. 5(1)(c) (data minimisation): the metrics carry no user id, IP address, query string or page content.
+- **Decision:**
+  1. **Comments:** pages of 20 root comments (at most 50), oldest first, each with up to 50 replies and the full
+     `reply_count`; keyset cursor = the last root comment's id; counts and reactions from grouped CTEs over the page.
+     `format=page` returns `{ comments, next_cursor }`; without it the bare array (older clients, now bounded too). The
+     feed card shows "Load more comments" once the shown comments are expanded.
+  2. **Mutual friends:** only the caller's 200 newest follows and the 500 newest followers of each are read
+     (worst case 100,000 index rows), with `(user, created_at DESC)` indexes (migrate126). Suggestions therefore
+     favour recent connections. No cache: a cached list could show someone after they blocked the caller.
+  3. **Web Vitals:** a `WebVitals` client component in the root layout sends LCP, INP, CLS, FCP and TTFB for 10% of
+     production page loads (`NEXT_PUBLIC_WEB_VITALS_SAMPLE_RATE`) to a new `POST /api/vitals` (same origin only, 60
+     requests per address per 15 minutes, always 204). The backend logs one line per metric and keeps p75 per route in
+     memory, shown in `GET /api/metrics`. Nothing is stored in the database.
+  4. **Doc:** SECURITY.md now says there is no hold by default and links `AGE_REFUSAL_HOLD_SECONDS`.
+- **Rejected:** OFFSET paging (slower and skips or repeats rows when comments are added); returning all replies
+  (unbounded again); caching mutual friends per person (stale after a block); Vercel Speed Insights (an account
+  setting for the owner and billed beyond the free allowance; free first, recorded as the paid option for long-term
+  trends); Sentry performance tracing for vitals (uses the free plan's span quota and needs `SENTRY_ENABLE_TRACING`,
+  about 20 KB more script); storing every metric in Postgres (grows the free database for little gain).
+- **How to reverse:**
+  1. Change `COMMENT_PAGE_DEFAULT`, `COMMENT_PAGE_MAX` or `COMMENT_REPLY_CAP` in `routes/posts.ts`; the client asks
+     with `entities.Comment.page`.
+  2. Change `MUTUAL_FOLLOWS_SCANNED` / `MUTUAL_FOLLOWERS_PER_ACCOUNT` in `routes/friends.ts`; the indexes can stay.
+  3. Set `NEXT_PUBLIC_WEB_VITALS_SAMPLE_RATE=0` (sends nothing), or remove `<WebVitals />` from `app/layout.tsx` and
+     the `/api/vitals` mount in `index.ts`.
+  4. Text only.
+- **Owner steps:** run `migrate126` with the other pending migrations (117–126) before the backend deploy; deploy the
+  frontend with the backend (the feed card asks for `format=page`). Optional: decide whether to pay for long-term Web
+  Vitals history later (Vercel Speed Insights or a log drain).
 
 ### 2026-12-21 — Sample photos: the clearest photo wins, whatever the source
 
@@ -4102,8 +5225,8 @@ items in the open list until confirmed.
   each time the buyer adds a reference (could be used to flood the seller).
 - **Open question for the owner:** should an order with a reported payment stay open until the seller answers? It would
   protect paid orders, but one false report could then hold stock for as long as the seller is silent.
-- **Limit:** a push needs the seller's permission in the browser, and a failed email is logged, not retried, until the
-  stored email queue on the open readiness branch is merged.
+- **Limit:** a push needs the seller's permission in the browser. A failed email is retried by the stored email queue
+  (`backend/lib/emailOutbox.ts`).
 - **How to reverse:** remove the three calls to `paymentReportAlerts.ts`; the column may stay.
 - **Sources:** the project's own code and the 2026-10-16 decision; OWASP API Security Top 10 2023, API6 (sensitive
   business flows, for the repeat limit).

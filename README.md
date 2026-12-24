@@ -2,7 +2,11 @@
 
 A guided digital storefront and ordering platform that helps local merchants build an online presence and connect with customers.
 
-> **Status (September 2026):** Production-ready. 75+ features built, TypeScript 0 errors, full Stripe + Chapa payment integration, real-time chat, admin panel, Personal/Business feed toggle, Google OAuth popup flow.
+> **Status (checked 2026-12-21):** the reference app: live for development and testing before launch, not yet open to
+> the public. What runs where: [docs/infrastructure/CURRENT_STATE.md](docs/infrastructure/CURRENT_STATE.md). What is
+> still open: [docs/operations/TECHNICAL_DEBT.md](docs/operations/TECHNICAL_DEBT.md) and
+> [docs/PRODUCTION_READINESS_SCORECARD.md](docs/PRODUCTION_READINESS_SCORECARD.md).
+> Stripe and Chapa bill business plans only; buyers pay sellers directly.
 
 ## Project Structure
 
@@ -106,12 +110,12 @@ signs in with a seeded account; CI runs it in `.github/workflows/onboarding.yml`
 | `docs/backend/DATABASE.md` | Schema, migrations, conventions, useful queries |
 | `docs/backend/SECURITY.md` | Auth layers, input validation, rate limiting |
 | `docs/frontend/COMPONENTS.md` | Component standards, accessibility, patterns |
-| `docs/frontend/STATE_MANAGEMENT.md` | Auth context, cart context, TanStack Query |
+| `docs/frontend/STATE_MANAGEMENT.md` | Auth context, cart context, how server data is loaded |
 | `docs/operations/DEPLOYMENT.md` | Deploy architecture + env vars reference |
 | `docs/operations/MONITORING.md` | Sentry, Pino, health checks, CEO dashboard |
-| `docs/operations/RUNBOOKS.md` | 8 step-by-step incident response guides |
+| `docs/operations/RUNBOOKS.md` | Step-by-step incident response guides |
 | `docs/operations/BACKUPS.md` | Database backup, disaster recovery scenarios |
-| `docs/operations/TECHNICAL_DEBT.md` | 13 known issues, prioritized |
+| `docs/operations/TECHNICAL_DEBT.md` | Known issues, prioritized |
 | `note/` | Non-authoritative product research and exploratory notes |
 
 ## Tech Stack
@@ -119,14 +123,14 @@ signs in with a seeded account; CI runs it in `.github/workflows/onboarding.yml`
 | Layer | Technology |
 |---|---|
 | Frontend | **Next.js 16** (App Router), TypeScript, TailwindCSS, shadcn/ui |
-| State | TanStack Query, React context |
+| State | React context, Zustand (cart, bookmarks); server data through API modules; TanStack Query set up for new screens |
 | Backend | Node.js, Express 5 |
 | Database | PostgreSQL 14+ (Supabase Postgres) |
 | Cache / Queue | Redis (Upstash) + BullMQ |
 | Real-time | Socket.IO |
-| File storage | Cloudflare R2 (local disk fallback in dev) |
+| File storage | Supabase Storage (Cloudflare R2 as fallback; local disk in dev) |
 | Auth | JWT + Google OAuth (popup flow, no GIS script, incognito-safe) |
-| Payments | Stripe + Chapa (Ethiopia) |
+| Payments | Stripe + Chapa (Ethiopia) for business plans; orders are paid to the seller directly |
 | Email | Resend (SMTP fallback) |
 | AI | OpenAI / Gemini / Anthropic (switchable via env) |
 | Hosting | **Render** (backend) · **Vercel** (frontend) · Supabase (database) |
@@ -152,10 +156,12 @@ Returns:
     "database": "connected",
     "redis": "connected | not configured",
     "ai": "openai | gemini | anthropic | not configured",
-    "email": "resend | smtp | console",
-    "storage": "r2 | local"
+    "email": "resend | smtp | console | misconfigured",
+    "storage": "supabase | r2 | local"
   }
 }
 ```
 
-For a staging simulation, `redis`, `ai`, and `storage` may be `not configured` or `local`. For public launch, use managed Redis, configured AI keys if AI features are enabled, and R2 storage.
+The AI, email and storage providers are shown to signed-in admins only (`backend/lib/health.ts`); other callers see the database and Redis state.
+
+For a staging simulation, `redis`, `ai`, and `storage` may be `not configured` or `local`. For public launch, use managed Redis, configured AI keys if AI features are enabled, and Supabase Storage (or R2).

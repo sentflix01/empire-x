@@ -98,3 +98,25 @@ export function scrubSentrySpan<T extends Loose>(span: T): T {
   }
   return span;
 }
+
+// ── Free text (audit NB-340) ─────────────────────────────────────────────────
+// Error messages and stacks can carry what a person typed or was shown: an
+// email address, a phone number, a token. They are replaced before an error
+// report leaves the browser and again when the API stores it.
+const EMAIL_IN_TEXT = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
+const JWT_IN_TEXT = /\beyJ[\w-]{5,}\.[\w-]{5,}\.[\w-]{5,}/g;
+const BEARER_IN_TEXT = /\b(Bearer|Basic)\s+[\w.~+/=-]{8,}/gi;
+/** 9 or more digits, spaces or dashes allowed between: phone, account or card numbers. */
+const LONG_NUMBER_IN_TEXT = /(?<![\w.])\+?\d(?:[\s-]?\d){8,}(?![\w.])/g;
+const URL_IN_TEXT = /https?:\/\/[^\s"'<>()]+/gi;
+
+/** Returns `text` with emails, tokens, long numbers and URL secrets replaced. */
+export function scrubText(text: string | null | undefined): string {
+  if (typeof text !== 'string' || !text) return text ?? '';
+  return text
+    .replace(URL_IN_TEXT, (url) => redactUrl(url))
+    .replace(JWT_IN_TEXT, REDACTED)
+    .replace(BEARER_IN_TEXT, `$1 ${REDACTED}`)
+    .replace(EMAIL_IN_TEXT, '[email]')
+    .replace(LONG_NUMBER_IN_TEXT, '[number]');
+}

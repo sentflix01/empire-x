@@ -1,8 +1,10 @@
 # Profile-owner business partnerships
 
+> Last updated: 2026-12-21 (platform commission and Stripe disputes marked as history, audit NB-138)
+
 ## Scope
 
-A merchant can invite another real user to promote selected active products or services on that user’s profile. The profile owner must accept before the storefront becomes active. This is an opt-in profile-owner commission arrangement; it is separate from Nodbusiness’s platform commission on commerce.
+A merchant can invite another real user to promote selected active products or services on that user’s profile. The profile owner must accept before the storefront becomes active. This is an opt-in profile-owner commission arrangement; the commission here is an agreement between the merchant and the profile owner. **Nodbusiness charges no commission of its own** (0% since 2026-10-16; its revenue is business subscriptions).
 
 ## Agreement and attribution
 
@@ -15,8 +17,9 @@ A merchant can invite another real user to promote selected active products or s
 
 ## Accounting and settlement
 
-- Platform commissions remain in the existing platform `commissions` ledger. Profile-owner amounts are recorded independently in `profile_owner_commissions` and its adjustment ledger.
-- Refunds and Stripe disputes create auditable signed adjustment entries. A dispute that is won restores a previously recorded paid state when payout history proves that the commission was paid.
+- **Legacy:** the platform's own `commissions` ledger is read-only history from before 2026-10-16; nothing is added to it. Profile-owner amounts are recorded independently in `profile_owner_commissions` and its adjustment ledger.
+- **Legacy:** Stripe checkout for orders was retired on 2026-10-16, so no new order can have a Stripe refund or dispute. The handling below stays for orders paid before that date. Buyers now pay the seller directly; if the two agree on a refund after a commission was recorded, they settle the commission between themselves.
+- Stripe refunds and disputes create auditable signed adjustment entries. A dispute that is won restores a previously recorded paid state when payout history proves that the commission was paid.
 - The merchant records a payout only after paying the profile owner outside the app. The record stores currency, amount, optional payment reference, payer, recipient, partnership, and included commission rows.
 - This record is a reconciliation ledger, not a payment instruction, withdrawable wallet balance, or provider transfer. Nodbusiness does not initiate profile-owner payouts.
 - If a refund or dispute reverses commission after a manual payout, the adjustment remains visible against the commission and the original payout record is preserved. The parties must reconcile any overpayment outside the app.

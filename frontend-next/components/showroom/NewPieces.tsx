@@ -17,6 +17,8 @@ import { ALCOHOL_TAG, FASTING_TAG, dishTags } from '@/lib/dishTags';
 import { addToBasket, basketCount, basketTotal, plainPrice, type BasketLine } from '@/lib/menuBasket';
 import MenuOrderSheet from '@/components/food/MenuOrderSheet';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/site';
+import '@/lib/english/studio';
 
 interface Account { id: string; method: 'bank' | 'mobile_money' | 'other'; provider_name: string; account_name: string; account_number: string; instructions?: string | null }
 
@@ -194,7 +196,7 @@ export function MenuSection({ s, sectionIndex, onBuy, themeColor, showroomId = n
                       {d.desc && <p className="text-xs text-muted-foreground">{d.desc}</p>}
                       {tags.length > 0 && (
                         <ul className="mt-1 flex flex-wrap gap-1" aria-label={t('site.menu.labels')}>
-                          {tags.map((tag) => <li key={tag} data-testid="dish-tag" className="rounded-full bg-secondary px-2 py-0.5 text-[11px] text-muted-foreground">{tag}</li>)}
+                          {tags.map((tag) => <li key={tag} data-testid="dish-tag" className="rounded-full bg-secondary px-2 py-0.5 text-xs text-muted-foreground">{tag}</li>)}
                         </ul>
                       )}
                     </div>
@@ -262,7 +264,7 @@ export function OfferSection({ s, sectionIndex, ctaTarget, isOwner, preview, the
       <div className="overflow-hidden rounded-2xl border-2" style={{ borderColor: themeColor }}>
         {s.offerPhoto && <SafeImage fill={false} width={800} height={400} loading="lazy" src={s.offerPhoto} alt="" className="h-40 w-full object-cover" />}
         <div className="p-4">
-          <p className="mb-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white" style={{ backgroundColor: fillForWhiteText(themeColor) }}>
+          <p className="mb-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-white" style={{ backgroundColor: fillForWhiteText(themeColor) }}>
             <Tag className="h-3 w-3" aria-hidden="true" /> {t('site.offer.badge')}
           </p>
           <h2 className="font-display text-lg font-bold">{s.offerTitle || t('site.offer.title')}</h2>

@@ -1,5 +1,5 @@
 /**
- * Wallet is withdraw-only: NodBusiness never takes money in
+ * Wallet is withdraw-only: Nodbusiness never takes money in
  * (docs/decisions/platform-model-decisions.md, decision 7). Existing balances
  * can still be withdrawn; there is no top-up.
  */
