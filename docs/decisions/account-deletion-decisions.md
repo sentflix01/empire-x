@@ -72,6 +72,11 @@ Privacy & Security → Delete Account (`frontend-next/components/account/`) show
 The figures come from `GET /api/auth/me/deletion-summary`. If they cannot be loaded, the window says so and still names
 gift cards. The under-18 screen shows the same facts.
 
+## Accounts deleted earlier
+
+Admin → Deletions → "Data left from deleted accounts" shows totals only (`GET /api/admin/deleted-accounts`, since
+2026-12-24). It changes nothing: the clean-up of accounts deleted before the shop eraser needs the owner's approval first.
+
 ## Guards
 
 - The request must include `confirm: "DELETE"`. Accounts with a password must also send it; Google-only accounts confirm by typing only.

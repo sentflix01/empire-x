@@ -1202,6 +1202,12 @@ Admin only. Websites newest first, searched by title, address or owner email: `{
 category, status, created_at, view_count, removed_at, removal_reason, status_before_removal, owner_id, owner_email,
 owner_name, open_reports }], next_cursor }`.
 
+### GET /api/admin/deleted-accounts
+Admin only, read only. Totals of what deleted accounts still have, with no names or ids: `{ deleted_accounts, old: { accounts,
+stripe_plans, businesses, websites, products, payment_accounts, newsletter_emails, files, … }, waiting: { shops, files,
+stripe_plans } }`. `old` is accounts deleted before the shop eraser (`migrate134.js`), which the `account-erasure` job does
+not touch; `waiting` is what that job still has to finish. Shown in Admin → Deletions.
+
 ### GET /api/admin/enterprise?q= · PUT /api/admin/enterprise/:id `{ "last_day": "2027-12-31", "note" }` · DELETE /api/admin/enterprise/:id
 
 Admin only. Enterprise agreements: the running ones, or any business when searching by name or owner email. `PUT` starts or

@@ -46,6 +46,7 @@ import {
 } from 'recharts';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import BusinessDeletionsPanel from '@/components/admin/BusinessDeletionsPanel';
+import DeletedAccountsPanel from '@/components/admin/DeletedAccountsPanel';
 import ReportsQueue from '@/components/admin/ReportsQueue';
 import AppealsQueue from '@/components/admin/AppealsQueue';
 import EnterprisePanel from '@/components/admin/EnterprisePanel';
@@ -956,7 +957,12 @@ function Admin() {
         {tab === 'platform' && <PlatformPanel />}
 
         {/* ══ Business deletion requests ═══════════════════════════════════ */}
-        {tab === 'deletions' && <BusinessDeletionsPanel />}
+        {tab === 'deletions' && (
+          <div className="space-y-6">
+            <BusinessDeletionsPanel />
+            <DeletedAccountsPanel />
+          </div>
+        )}
       </div>
 
       {/* ══ Verify Modal ═════════════════════════════════════════════════ */}

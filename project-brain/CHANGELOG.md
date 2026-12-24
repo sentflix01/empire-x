@@ -1,5 +1,10 @@
 # Project Brain Changelog
 
+## 2026-12-24 — Admins see how much data deleted accounts still have
+
+- Admin → Deletions shows totals for accounts deleted before the shop eraser, and what the `account-erasure` job still
+  has to finish. Read only, no names. `GET /api/admin/deleted-accounts`. The clean-up itself waits for the owner.
+
 ## 2026-12-24 — The deletion window tells people what they lose, and offers a copy first
 
 - Delete Account shows what stops it, unused gift cards of customers, what is deleted and kept, and a data download.
