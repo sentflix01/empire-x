@@ -1,5 +1,10 @@
 # Project Brain Changelog
 
+## 2026-12-24 — Admins see how much data deleted accounts still have
+
+- Admin → Deletions shows totals for accounts deleted before the shop eraser, and what the `account-erasure` job still
+  has to finish. Read only, no names. `GET /api/admin/deleted-accounts`. The clean-up itself waits for the owner.
+
 ## 2026-12-24 — Owner answers on the last Proposed items
 
 - DECISIONS: the owner confirmed the 24-hour payment reminder (a reported payment does not hold an order open), the plan
