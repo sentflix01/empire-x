@@ -178,8 +178,8 @@ A = {
   # "Teacher Training" / "Classroom management workshop" was "NGxk5h3fVYQ", a maths board with no class: now a class of students at their desks, seen from behind (batch 92).
   "Teacher Training": {"Early childhood teaching": "id:S76pM9zZrAE", "Classroom management workshop": "id:wjCYyd_KppE"},
   # "Canteen Service" / "Tea or coffee" was the same photo as Coffee Shop's "Black coffee": now a glass of tea on a saucer with sugar cubes (batch 41).
-  # "Canteen Service" / "Lunch plate" was "YSOxjhUWZP0", a dull tray of food: now a bowl of rice and chicken on a tray (batch 98).
-  "Canteen Service": {"Tea or coffee": "id:qTJqZFWyqoI", "Lunch plate": "id:gM1f9RI-eIo"},
+  # "Canteen Service" / "Lunch plate" was "YSOxjhUWZP0", a dull tray of food: now a canteen tray with stews and flatbread (batch 98).
+  "Canteen Service": {"Tea or coffee": "id:qTJqZFWyqoI", "Lunch plate": "id:9iDRF3gVngk"},
   # "Waterproofing" / "Leak inspection" was the same photo as Roofing Contractor's "Roof repair and leaks": now water damage at a ceiling corner (batch 41).
   "Waterproofing": {"Leak inspection": "id:aRUdvi4lFC4"},
   # "Cattle Ranch" / "Fattening on contract" was the same photo as Veterinary Services's "Farm visit and check-up": now a herd feeding on hay (batch 40).
