@@ -59,6 +59,19 @@ owner's separate approval.
 **The plan-expiry job** (`subscription-lifecycle`) skips deleted accounts. It would have deleted the business ten days
 after its plan ended, with its gift cards and the name buyers see on their orders.
 
+## The deletion window (part 4, 2026-12-23)
+
+Privacy & Security → Delete Account (`frontend-next/components/account/`) shows, for this account:
+
+1. what stops the deletion (wallet balance, open orders);
+2. a warning when customers still have unused gift cards or packages: how many, and the money and visits left. It is a
+   warning, not a block: the seller decides;
+3. what is deleted, what is kept, and that a paid plan ends without an automatic refund;
+4. "Download my data", with a note that links to photos in the file stop working after deletion.
+
+The figures come from `GET /api/auth/me/deletion-summary`. If they cannot be loaded, the window says so and still names
+gift cards. The under-18 screen shows the same facts.
+
 ## Guards
 
 - The request must include `confirm: "DELETE"`. Accounts with a password must also send it; Google-only accounts confirm by typing only.
@@ -69,7 +82,7 @@ after its plan ended, with its gift cards and the name buyers see on their order
 
 ## Export
 
-`GET /api/auth/me/export` returns JSON with the account (no password hash, OTP or tokens), profile, content, orders as buyer or seller, reviews, messages sent, businesses, showrooms, products, coupons, partnerships, return requests, the list of uploaded files, wallet and wallet transactions, served as a download.
+`GET /api/auth/me/export` returns JSON with the account (no password hash, OTP or tokens), profile, content, orders as buyer or seller, reviews, messages sent, businesses, showrooms, products, coupons, partnerships, return requests, the list of uploaded files, the rest of the shop (rooms, tours, classes, services, staff, opening times, delivery zones, payment accounts, gift cards sold without their code hash; since 2026-12-24), wallet and wallet transactions, served as a download.
 
 ## Not done
 

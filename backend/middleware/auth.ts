@@ -205,6 +205,7 @@ const AGE_PENDING_ALLOWED = new Set([
   'GET /api/auth/me',
   'POST /api/auth/confirm-age',
   'GET /api/auth/me/export',
+  'GET /api/auth/me/deletion-summary',
   'DELETE /api/auth/me',
   'POST /api/auth/logout-all',
 ]);
@@ -217,6 +218,7 @@ const AGE_PENDING_ALLOWED = new Set([
 const AGE_RESTRICTED_ALLOWED = new Set([
   'GET /api/auth/me',
   'GET /api/auth/me/export',
+  'GET /api/auth/me/deletion-summary',
   'DELETE /api/auth/me',
   'POST /api/auth/logout-all',
 ]);
