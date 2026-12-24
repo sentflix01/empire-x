@@ -3,6 +3,14 @@
 The one changelog of the project since 2026-12-21, newest first. Releases have no version numbers: a release is a
 deployed commit (`GET /health` → `commit`). Older deploys: `docs/operations/CHANGE_LOG.md`.
 
+## 2026-12-24 — Readiness audit branch brought up to date with main
+
+- Plan limits and billing periods follow the plan levels of 23 December; `lib/productAllowance.ts` is outdated and only
+  calls `lib/freeSite.ts`. A plan's end date moves only when an invoice is paid, and a subscription Stripe ends stops then.
+- Fixed: the Business feed still listed the website of an account deleted before 23 December. The nearest-first list
+  follows the same rule (`utils/crud.ts` `ownerActiveClause`).
+- A paid tool asked for with another person's business answers 404, a malformed `business_id` 400.
+
 ## 2026-12-22 — The last Medium findings: private chats, AI data, plan limits, safer deletion (audit Medium batch 33)
 
 - Changed: admins can open a chat they are not in only while a message in it is reported or under review, only to read
@@ -419,6 +427,15 @@ deployed commit (`GET /health` → `commit`). Older deploys: `docs/operations/CH
   prompt for its report, and repository inventories at commit `0581839`. No application change.
 - Six release gates recorded as Proposed (DECISIONS 2026-12-18). Found while preparing: the repository is public on
   GitHub, although the docs describe it as private.
+
+## 2026-12-23 — My business: one place for owners
+
+- New owner page `/business`: what waits for the owner, whether customers can see the website, the last 7 days and every
+  tool. A menu entry ("Start a business" without one) and a card on the own profile lead to it; Analytics shows in
+  Settings for owners only. Flag `my_business` (DECISIONS 2026-12-23).
+- Phone bottom bar: More, Businesses, Marketplace, My business. Settings sits beside Log out in the More menu, Friends is
+  under More → Discover, and the profile has no log-out icon.
+- `GET /api/businesses/mine/overview`, `todo` and `business_id` on `GET /api/orders`, `has_business` on `/api/auth/me`.
 
 ## 2026-12-22 — Plan for companies that already have a website
 

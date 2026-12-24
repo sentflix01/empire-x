@@ -8,6 +8,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/admin';
 import { Building2, Loader2, Search } from 'lucide-react';
 import { apiErrorBody } from '@/lib/apiErrorMessage';
 import { formatDate } from '@/lib/etbBilling';

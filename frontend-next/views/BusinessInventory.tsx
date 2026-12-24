@@ -18,6 +18,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import EmptyState from '@/components/ui/EmptyState';
 import LoadingState from '@/components/ui/LoadingState';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useTranslation } from 'react-i18next';
+import '@/lib/english/myBusiness';
 import {
   Package, Search, Upload, Loader2, AlertTriangle, CheckCircle2,
   RefreshCw, TrendingDown, X,
@@ -28,7 +31,6 @@ import { Badge } from '@/components/ui/badge';
 import client from '@/lib/api/client';
 import { entities, type Business } from '@/lib/api/entities';
 import { useAuth } from '@/lib/AuthContext';
-import { useTranslation } from 'react-i18next';
 import '@/lib/english/billing';
 import { toast } from 'sonner';
 import TierGatedSection from '@/components/subscription/TierGatedSection';
@@ -65,22 +67,30 @@ function BusinessInventory() {
   const [showImport, setShowImport] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => { loadProducts(); }, []);
+  // My business opens one shop's products, or the ones it counted as out of stock.
+  const router = useRouter();
+  const query = useSearchParams();
+  const business = query.get('business');
+  const onlyOut = query.get('stock') === 'out';
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { loadProducts(); }, [business, onlyOut]);
   useEffect(() => {
     if (!user?.id) return;
     let live = true;
     entities.Business.filter({ owner_id: user.id }, '-created_at', 50).catch(() => [] as Business[]).then((list) => {
       if (!live) return;
       setBusinesses(list);
-      setBusinessId((id) => id || String(list[0]?.id ?? ''));
+      // Opened from My business: import into that business.
+      setBusinessId((id) => id || String((list.find((b) => b.id === business) ?? list[0])?.id ?? ''));
     });
     return () => { live = false; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id]);
 
   async function loadProducts() {
     setLoading(true);
     try {
-      const { data } = await client.get('/api/products/mine');
+      const { data } = await client.get('/api/products/mine', { params: { ...(business ? { business_id: business } : {}), ...(onlyOut ? { stock: 'out' } : {}) } });
       setProducts(data.products ?? data ?? []);
     } catch {
       toast.error('Failed to load products');
@@ -167,6 +177,13 @@ function BusinessInventory() {
           </TierGatedSection>
         </div>
       </div>
+
+      {(business || onlyOut) && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-primary-subtle px-4 py-2 text-sm text-primary-subtle-foreground">
+          <span className="font-medium">{onlyOut ? t('myBusiness.showingOutOfStock') : t('myBusiness.showingOneBusiness')}</span>
+          <button type="button" onClick={() => router.replace('/business/inventory')} className="min-h-8 font-semibold underline underline-offset-2">{t('myBusiness.showAllProducts')}</button>
+        </div>
+      )}
 
       {businesses.length > 1 && (
         <div className="space-y-1">

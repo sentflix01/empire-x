@@ -52,9 +52,9 @@ function paidBusinessClause(table: string, enabled: boolean): string {
   return '';
 }
 
-/** A deleted account's business is never listed (DECISIONS 2026-12-23). */
+/** A deleted account's business and its website are never listed (DECISIONS 2026-12-23). */
 function ownerActiveClause(table: string): string {
-  return table === 'businesses' ? ` AND ${ownerActiveSql('businesses.owner_id')}` : '';
+  return table === 'businesses' || table === 'showrooms' ? ` AND ${ownerActiveSql(`${table}.owner_id`)}` : '';
 }
 
 function publicOnlyClause(table: string, enabled: boolean): string {

@@ -98,5 +98,14 @@
   "hideDetails": "Hide order details",
   "showDetails": "Show order details",
   "paymentReference": "Payment reference:",
-  "contact": "Contact: {{contact}}"
+  "contact": "Contact: {{contact}}",
+  "showingTodo": {
+    "payments": "Payments to confirm",
+    "requests": "Requests to answer",
+    "to_complete": "Orders to finish",
+    "bookings": "Bookings coming up"
+  },
+  "oneBusiness": "Orders of one business",
+  "showAll": "Show all orders",
+  "noneMatching": "Nothing is waiting here."
 }

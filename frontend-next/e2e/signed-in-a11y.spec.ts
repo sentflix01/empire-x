@@ -14,7 +14,7 @@ import { test, expect, type Page } from '@playwright/test';
 const AXE = require.resolve('axe-core/axe.min.js');
 const EMAIL = process.env.E2E_ADMIN_EMAIL ?? process.env.E2E_TEST_EMAIL ?? 'e2e-seller@example.test';
 const PASSWORD = process.env.E2E_ADMIN_PASSWORD ?? process.env.E2E_TEST_PASSWORD ?? '';
-const PAGES = ['/feed', '/analytics', '/referral', '/profile', '/orders', '/cart', '/messages', '/notifications', '/bookmarks', '/privacy-security', '/my-business'];
+const PAGES = ['/feed', '/analytics', '/referral', '/profile', '/orders', '/cart', '/messages', '/notifications', '/bookmarks', '/privacy-security', '/business'];
 
 async function signIn(page: Page) {
   await page.goto('/login', { waitUntil: 'networkidle' });

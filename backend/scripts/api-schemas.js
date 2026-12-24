@@ -70,7 +70,7 @@ const SCHEMAS = {
     id: uuid, email: text, full_name: nul(text), role: text, is_verified: bool, is_demo: bool, onboarding_mode: nul(oneOf('demo', 'real')),
     created_at: time, avatar_url: nul(text), cover_url: nul(text),
     needs_age_confirmation: d(bool, 'true: most routes answer 403 until POST /api/auth/confirm-age.'), age_restricted: bool,
-    has_wallet_balance: bool, demo_track: nul(int), demo_session_active: bool, demo_session_anonymous: bool, demo_expires_at: nul(time), demo_workspace_available: bool,
+    has_wallet_balance: bool, demo_track: nul(int), demo_session_active: bool, demo_session_anonymous: bool, demo_expires_at: nul(time), demo_workspace_available: bool, has_business: bool,
   }),
 
   OrderItem: obj({ product_id: nul(uuid), variant_id: nul(uuid), title: text, variant_label: nul(text), quantity: int, unit_price: num, line_total: num }),
@@ -181,7 +181,9 @@ const SCHEMAS = {
     tier: oneOf('freemium', 'normal', 'premium', 'pro'), status: oneOf('active', 'cancelled', 'past_due', 'trialing', 'unsubscribed'), currency: nul(currency), businessId: nul(uuid),
     current_period_end: nul(time), current_period_start: nul(time), billing_provider: nul(text), cancel_at_period_end: bool, product_count: int,
     storage_used_bytes: d(text, 'Whole number as text.'),
-  }, ['current_period_start', 'billing_provider', 'cancel_at_period_end', 'product_count', 'storage_used_bytes']),
+    free_site_since: nul(time), enterprise_until: nul(time), item_count: d(int, 'Products and bookable services together.'),
+    first_seller_prices: d(nul(obj({ premium: num, pro: num, until: text })), 'The lower ETB prices this business keeps from before, or null.'),
+  }, ['free_site_since', 'enterprise_until', 'item_count', 'first_seller_prices', 'current_period_start', 'billing_provider', 'cancel_at_period_end', 'product_count', 'storage_used_bytes']),
   PlanPayment: obj({
     id: uuid, kind: oneOf('new', 'renewal', 'upgrade'), tier: paidTier, months: int, amount: decimal, currency, status: oneOf('pending', 'paid', 'failed', 'expired'),
     provider: oneOf('chapa', 'telebirr', 'stripe'), receipt_number: nul(text), checkout_url: nul(text), period_start: nul(time), period_end: nul(time), paid_at: nul(time), created_at: time,

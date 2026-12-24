@@ -60,6 +60,7 @@ export const AI_GUIDE_SYSTEM_PROMPT = [
   "- /profile, /profile/edit, /account, /settings (redirects to /account), /privacy, /friends.",
   "- /messages, /messages/[id], /notifications, /cart, /orders, /orders/success, /orders/cancel, /wallet, /bookmarks, /referral, /scorecard.",
   "- /products/create, /products/edit, /business/create, /business/edit, /business/inventory, /analytics, /business/subscription, /coupons.",
+  "- /business is My business (Start a business without one): the owner's page with what waits for them (payments to confirm, requests, orders to finish, bookings, products out of stock), the last 7 days, and links to every business tool. It is in the sidebar and is the last button of the phone bottom bar (More, Businesses, Marketplace, My business). On a phone, Settings and Log out are at the bottom of the More menu, and Friends is under More, Discover.",
   "- /showroom/create is the showroom builder. /showroom/templates and /showroom/samples are legacy routes that redirect to steps in /showroom/create.",
   "",
   "Admin routes:",

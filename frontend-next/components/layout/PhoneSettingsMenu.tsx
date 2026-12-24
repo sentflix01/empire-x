@@ -1,9 +1,8 @@
 'use client';
 /**
- * Settings on phones (navigation_v2, owner request 27 Nov 2026): the bottom
- * bar's Settings item opens this menu, which used to sit behind a second
- * Settings button in the More drawer's footer. One Settings entry point on
- * phones; the drawer's footer keeps only Log out.
+ * Settings on phones: the button in the More menu's footer, beside Log out,
+ * and the menu it opens (owner request 23 Dec 2026; from 27 Nov it was on the
+ * bottom bar). The one Settings entry point on phones.
  *
  * Contents match the desktop sidebar's settings popup: Language (opens the
  * language picker), Theme, and
@@ -23,13 +22,17 @@ const VALUE = 'rounded-full border border-border bg-secondary px-2 py-0.5 text-x
 export default function PhoneSettingsMenu({
   signedIn,
   isAdmin,
+  showAnalytics,
   active,
   mounted,
   language,
   onLanguage,
+  onNavigate,
 }: {
   signedIn: boolean;
   isAdmin: boolean;
+  /** False for someone without a business (My business, DECISIONS 2026-12-23). */
+  showAnalytics: boolean;
   /** The current page is one of the menu's pages. */
   active: boolean;
   /** Client-rendered, so the theme is known. */
@@ -38,13 +41,15 @@ export default function PhoneSettingsMenu({
   language: string;
   /** Settings → Language: opens the language picker (the menu closes first). */
   onLanguage: () => void;
+  /** A link was chosen: the More menu closes too. */
+  onNavigate: () => void;
 }) {
   const { t } = useTranslation();
   const { theme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
-  const highlighted = open || active;
   const dark = mounted && theme === 'dark';
   const close = () => setOpen(false);
+  const leave = () => { close(); onNavigate(); };
 
   return (
     // Modal: focus stays in the menu and the page behind is inert, as in a
@@ -53,20 +58,21 @@ export default function PhoneSettingsMenu({
       <PopoverTrigger asChild>
         <button
           type="button"
-          aria-label={String(t('nav.settings'))}
-          className={`flex flex-1 flex-col items-center gap-0.5 rounded-xl py-1 transition-all ${highlighted ? 'text-primary' : 'text-muted-foreground'}`}
+          className={`flex flex-1 items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors hover:bg-secondary hover:text-foreground ${open ? 'bg-secondary text-foreground' : active ? 'text-primary' : 'text-muted-foreground'}`}
         >
-          <Settings className={`h-5 w-5 ${highlighted ? 'stroke-[2.5]' : ''}`} />
-          <span className="text-xs font-medium">{t('nav.settings')}</span>
+          <Settings className="h-4 w-4 shrink-0" />
+          <span>{t('nav.settings')}</span>
         </button>
       </PopoverTrigger>
       <PopoverContent
         side="top"
-        align="end"
+        align="start"
         sideOffset={10}
         collisionPadding={12}
         aria-label={String(t('nav.settings'))}
         aria-modal="true"
+        // Inline: PopoverContent's own z-overlay class wins over z-drawer, which put the menu behind the More menu.
+        style={{ zIndex: 'var(--z-index-drawer)' }}
         className="w-64 overflow-hidden rounded-2xl bg-card p-0 shadow-2xl"
       >
         <p className="px-3 pb-1 pt-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">{t('nav.settings')}</p>
@@ -86,9 +92,9 @@ export default function PhoneSettingsMenu({
         {signedIn && (
           <>
             <div className="mx-3 my-1 border-t border-border/40" />
-            <Link href="/account" onClick={close} className={ROW}><Lock className="h-4 w-4 shrink-0" />{t('shell.accountSettings')}</Link>
-            <Link href="/analytics" onClick={close} className={ROW}><BarChart3 className="h-4 w-4 shrink-0" />{t('common.analytics')}</Link>
-            {isAdmin && <Link href="/admin" onClick={close} className={ROW}><ShieldAlert className="h-4 w-4 shrink-0" />{t('common.adminPanel')}</Link>}
+            <Link href="/account" onClick={leave} className={ROW}><Lock className="h-4 w-4 shrink-0" />{t('shell.accountSettings')}</Link>
+            {showAnalytics && <Link href="/analytics" onClick={leave} className={ROW}><BarChart3 className="h-4 w-4 shrink-0" />{t('common.analytics')}</Link>}
+            {isAdmin && <Link href="/admin" onClick={leave} className={ROW}><ShieldAlert className="h-4 w-4 shrink-0" />{t('common.adminPanel')}</Link>}
           </>
         )}
         <div className="h-1" />

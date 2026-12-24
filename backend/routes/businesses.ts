@@ -7,6 +7,7 @@ import { listRecords, getRecord, createRecord, updateRecord } from '../utils/cru
 import * as apiError from '../lib/apiError';
 import { getBusinessSubscriptionAccess, isBusinessOwnerBlocked } from '../lib/businessSubscriptionPolicy';
 import pool from '../db/pool';
+import { businessOverview } from '../services/businessOverview';
 import { redactContactFields, parsePublicContactFields } from '../lib/contactPrivacy';
 import { locationFieldError } from '../lib/locationPrivacy';
 import { businessViewGate, isBusinessVisibility, rejectViewGate } from '../lib/siteVisibility';
@@ -168,6 +169,17 @@ router.get('/', optionalAuth, cacheUnlessOwnList, async (req: Request, res: Resp
     }) as Array<Record<string, unknown>>;
     res.json(rows.map((row) => redactContactFields(row, canSeeAll(req, row.owner_id))));
   } catch { res.status(500).json({ error: 'Failed to fetch businesses' }); }
+});
+
+// My business (/business): the signed-in owner's businesses and what waits for them.
+router.get('/mine/overview', requireAuth, async (req: Request, res: Response) => {
+  try {
+    res.set('Cache-Control', 'private, no-store');
+    res.json(await businessOverview(req.user!.id));
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'business overview failed');
+    apiError.serverError(res, 'Failed to load your businesses');
+  }
 });
 
 router.get('/:id', optionalAuth, async (req: Request, res: Response) => {

@@ -8,6 +8,7 @@ vi.mock('@/lib/api/client', () => ({ default: { get, put, delete: del } }));
 vi.mock('@/lib/confirmAction', () => ({ confirmAction }));
 vi.mock('sonner', () => ({ toast: { error: toastError, success: vi.fn() } }));
 
+import '@/lib/i18n';
 import EnterprisePanel from '@/components/admin/EnterprisePanel';
 
 const shop = { id: 'b1', business_name: 'Big Shop', owner_email: 'o@example.test', tier: 'pro', current_period_end: null, enterprise_until: null };

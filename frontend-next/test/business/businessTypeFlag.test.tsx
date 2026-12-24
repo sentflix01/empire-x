@@ -14,7 +14,7 @@ const biz = vi.hoisted(() => ({ create: vi.fn(), update: vi.fn(), get: vi.fn() }
 vi.mock('@/lib/api/entities', () => ({
   entities: { Business: biz, UserProfile: { filter: vi.fn().mockResolvedValue([]), update: vi.fn() } },
 }));
-vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
+vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ refreshHasBusiness: vi.fn(), user: { id: 'u1' } }) }));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), back: vi.fn(), replace: vi.fn() }),
   useParams: () => ({}),

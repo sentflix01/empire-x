@@ -19,6 +19,7 @@ import '@/lib/english/businessForm';
 import { toast } from 'sonner';
 import { Trash2 } from 'lucide-react';
 import client from '@/lib/api/client';
+import { useAuth } from '@/lib/AuthContext';
 import { apiErrorBody } from '@/lib/apiErrorMessage';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -82,6 +83,7 @@ function errorFields(err: unknown): Record<string, string> {
 export default function DeleteBusinessSection({ businessId, businessName }: Props) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
+  const { refreshHasBusiness } = useAuth();
   const id = useId();
   const [status, setStatus] = useState<DeletionStatus | null>(null);
   const [loadError, setLoadError] = useState(false);
@@ -117,6 +119,7 @@ export default function DeleteBusinessSection({ businessId, businessName }: Prop
       await client.delete(`/api/businesses/${businessId}`);
       toast.success(t('businessForm.deleted'));
       setConfirmOpen(false);
+      void refreshHasBusiness(); // the menu may say Start a business again
       router.replace('/profile?view=business');
       router.refresh();
     } catch {

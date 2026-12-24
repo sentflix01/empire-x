@@ -92,7 +92,7 @@ export default function TierGatedSection({
           <p className="text-sm font-medium text-primary">
             {feature.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}
           </p>
-          <p className="text-xs text-primary/70 mt-0.5">
+          <p className="text-xs text-primary mt-0.5">
             Requires the {requiredTier === 'pro' ? 'Pro' : 'Premium'} plan. Click to upgrade
           </p>
         </button>

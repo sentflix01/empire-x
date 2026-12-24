@@ -29,7 +29,8 @@ import { buildRateLimitStore } from '../lib/rateLimitStore';
 import { parseProductCode } from '../lib/barcode';
 import { gtinVariants, importProductImage, lookupBarcode } from '../lib/productLookup';
 import { checkoutReadiness, resolveProductBusiness, soleBusinessOf } from '../lib/productBusiness';
-import { uuidParams } from '../lib/uuidParams';
+import { isUuid, uuidParams } from '../lib/uuidParams';
+import * as apiError from '../lib/apiError';
 import { isAdminWithMfa } from '../lib/adminMfa';
 import { recordAdminOverride } from '../lib/adminOverride';
 import { planLocked } from '../lib/planLock';
@@ -200,10 +201,14 @@ router.get('/', optionalAuth, cacheMiddleware('products:list', 90, { varyByQuery
 });
 
 router.get('/mine', requireAuth, async (req: Request, res: Response) => {
+  const { business_id: businessId, stock } = req.query;
+  if (businessId !== undefined && !isUuid(businessId)) { apiError.validationError(res, 'business_id must be a business ID'); return; }
   try {
+    // ?stock=out is what My business counts as out of stock (services/businessOverview.ts).
     const { rows } = await pool.query(
-      'SELECT * FROM products WHERE seller_id=$1 ORDER BY created_at DESC LIMIT 100',
-      [req.user!.id],
+      `SELECT * FROM products WHERE seller_id=$1 AND ($2::uuid IS NULL OR business_id=$2)
+          AND (NOT $3::boolean OR (stock = 0 AND status = 'active')) ORDER BY created_at DESC LIMIT 100`,
+      [req.user!.id, businessId ?? null, stock === 'out'],
     );
     res.json({ products: rows.map(normalizeProduct) });
   } catch (err) {

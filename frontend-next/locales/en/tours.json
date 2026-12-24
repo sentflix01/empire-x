@@ -884,6 +884,18 @@
     "devopsHealth": {
       "title": "Health checks",
       "description": "Service status for the API, database, Redis, and storage are shown here."
+    },
+    "myBusinessSummary": {
+      "title": "Your business",
+      "description": "See whether customers can see your website, and open or edit it."
+    },
+    "myBusinessWaiting": {
+      "title": "What waits for you",
+      "description": "Payments to confirm come first. Tap a line to open exactly those orders."
+    },
+    "myBusinessTools": {
+      "title": "Everything else",
+      "description": "Orders, products, analytics, payment accounts and your plan are all here."
     }
   }
 }

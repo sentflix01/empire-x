@@ -40,6 +40,15 @@ async function seller() {
 /** Where a business can be seen: each answers "is this one there?". */
 const get = (path, user) => { const r = request(app).get(path); return user ? r.set(auth(user)) : r; };
 const has = (list, s) => (list ?? []).some((row) => row.id === s.businessId || row.owner_id === s.user.id);
+/** The newest and the nearest list are separate queries (utils/crud.ts). */
+const inFeed = async (s, query) => {
+  for (let offset = 0; offset !== null;) {
+    const { body } = await get(`/api/feed/businesses?${query}&limit=30&offset=${offset}`, viewer);
+    if (body.items.some((i) => i.record.owner_id === s.user.id)) return true;
+    offset = body.next_offset ?? null;
+  }
+  return false;
+};
 const PLACES = {
   'business page, guest': async (s) => (await get(`/api/businesses/${s.businessId}`)).status === 200,
   'business page, signed in': async (s) => (await get(`/api/businesses/${s.businessId}`, viewer)).status === 200,
@@ -48,6 +57,8 @@ const PLACES = {
   'business list, several owners': async (s) => has((await get(`/api/businesses?owner_ids=${s.user.id},${viewer.id}`)).body, s),
   search: async (s) => has((await get(`/api/search?q=${WORD}&type=businesses`, viewer)).body.businesses, s),
   map: async (s) => has((await get(`/api/maps/nearby?lat=${LAT}&lon=${LON}&type=businesses&radius=1&limit=200`, viewer)).body.businesses, s),
+  feed: async (s) => inFeed(s, 'sort=recent'),
+  'feed, nearest first': async (s) => inFeed(s, `sort=nearest&lat=${LAT}&lon=${LON}&radius_km=1`),
   'link preview': async (s) => (await get(`/api/share-preview/business/${s.user.id}`)).status === 200,
   sitemap: async (s) => has((await get('/api/share-preview/sitemap/businesses')).body, s),
   website: async (s) => (await get(`/api/showrooms/${s.siteId}`)).status === 200,
@@ -73,6 +84,7 @@ beforeAll(async () => {
   app.use('/api/businesses/:businessId/reviews', require('../../routes/businessReviews'));
   app.use('/api/search', require('../../routes/search'));
   app.use('/api/maps', require('../../routes/maps'));
+  app.use('/api/feed', require('../../routes/feed'));
   app.use('/api/share-preview', require('../../routes/sharePreview'));
   app.use('/api/showrooms', require('../../routes/showrooms'));
   app.use('/api/messages', require('../../routes/messages'));

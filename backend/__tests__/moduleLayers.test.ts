@@ -59,9 +59,9 @@ const MAX_LINES: Record<string, number> = {
   'routes/directOrders.ts': 2400,
   'routes/auth.ts': 1930,
   'routes/messages.ts': 1420,
-  'routes/orders.ts': 860,
+  'routes/orders.ts': 870, // the My business filters, 2026-12-23
   'routes/posts.ts': 830,
-  'routes/products.ts': 760, // plan limits and the plan lock, 2026-12-23
+  'routes/products.ts': 770, // plan limits, the plan lock and the My business filters, 2026-12-23
 };
 const DEFAULT_MAX_LINES = 700;
 

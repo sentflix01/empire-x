@@ -45,7 +45,7 @@ describe('product visibility and field authorization', () => {
 
     expect(response.status).toBe(200);
     expect(pool.query.mock.calls[0][0]).toContain('WHERE seller_id=$1');
-    expect(pool.query.mock.calls[0][1]).toEqual(['seller-1']);
+    expect(pool.query.mock.calls[0][1]).toEqual(['seller-1', null, false]); // no filter
     expect(response.body.products[0].status).toBe('draft');
   });
 

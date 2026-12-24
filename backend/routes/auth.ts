@@ -1475,7 +1475,9 @@ router.get('/me', requireAuth, async (req: Request, res: Response) => {
               (u.age_confirmed_at IS NULL AND NOT (u.is_demo OR u.is_seed) AND NOT u.is_banned) AS needs_age_confirmation,
               (u.is_banned AND u.ban_reason IS NOT DISTINCT FROM '${UNDER_AGE_BAN_REASON}') AS age_restricted,
               -- The wallet only pays out old balances now (audit F-047); menus show it only then.
-              EXISTS (SELECT 1 FROM wallets w WHERE w.user_id = u.id AND w.balance > 0) AS has_wallet_balance
+              EXISTS (SELECT 1 FROM wallets w WHERE w.user_id = u.id AND w.balance > 0) AS has_wallet_balance,
+              -- A real business record, not the older profile flag: the menu says My business or Start a business.
+              EXISTS (SELECT 1 FROM businesses b WHERE b.owner_id = u.id) AS has_business
        FROM users u
        LEFT JOIN LATERAL (
          SELECT display_name, avatar_url, cover_url FROM user_profiles

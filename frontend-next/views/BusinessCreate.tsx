@@ -50,7 +50,7 @@ function BusinessCreate() {
   const idValue = searchParams.get("id") || paramId;
   const id = typeof idValue === 'string' ? idValue : '';
   const isEdit = !!id;
-  const { user } = useAuth();
+  const { user, refreshHasBusiness } = useAuth();
   const [saving, setSaving] = useState(false);
   // A second tap before React re-renders the disabled button must not send a
   // second create (owners ended up with two identical businesses).
@@ -170,6 +170,7 @@ function BusinessCreate() {
         }
       }
       router.push(draftId && !isEdit ? `/showroom/create?edit=${encodeURIComponent(draftId)}` : "/profile?view=business");
+      if (!isEdit) void refreshHasBusiness(); // the menu now says My business
     } catch (e) {
       toast.error(e instanceof Error ? e.message : t('businessForm.saveFailed'));
     } finally {
