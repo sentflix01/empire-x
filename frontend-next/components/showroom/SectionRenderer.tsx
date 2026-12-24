@@ -28,6 +28,7 @@ import { tx } from "@/lib/tx";
 import { apiErrorMessage } from "@/lib/apiErrorMessage";
 import LiveLocationSection from "@/components/showroom/LiveLocationSection";
 import { MenuSection, OfferSection, OpeningHoursSection, PaymentInfoSection } from "@/components/showroom/NewPieces";
+import { LoyaltySection } from "@/components/showroom/LoyaltyCard";
 import { WaitingListSection } from "@/components/showroom/WaitingListSection";
 import ExtraSection, { isExtraSection } from "@/components/showroom/ExtraSections";
 import { themeTextStyle, fillForWhiteText } from '@/lib/contrast';
@@ -889,6 +890,10 @@ export default function SectionRenderer({
 
   if (isExtraSection(s.type)) {
     return <ExtraSection s={s} sectionIndex={sectionIndex} themeColor={themeColor} ownerView={isOwner || preview} preview={preview} showroomId={showroomId} ctaTarget={ctaTarget} />;
+  }
+
+  if (s.type === "loyalty_card") {
+    return <LoyaltySection s={s} sectionIndex={sectionIndex} themeColor={themeColor} showroomId={showroomId} isOwner={Boolean(isOwner)} preview={preview} />;
   }
 
   if (s.type === "waiting_list") {

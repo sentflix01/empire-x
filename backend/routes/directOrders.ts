@@ -44,6 +44,7 @@ import { BOOKING_TIME_ZONE, HOLDS_ROOMS_SQL, ROOM_REQUEST_HOLD_HOURS, nightlyAva
 import { freeSlots, freeStaffSlots, staffForService, type ServiceRow } from '../lib/slotAvailability';
 import { issueGiftCode, replaceGiftCode, type GiftCodeView } from '../lib/giftCodes';
 import { loadSiteMenu, priceMenuOrder, readyTimes, type PricedMenuOrder } from '../lib/menuOrders';
+import { tellWhenFull } from '../lib/loyalty';
 import { isEnabled } from '../lib/featureFlags';
 import { MAX_PEOPLE_PER_BOOKING, departuresFor } from '../lib/tours';
 import { ENROLMENT_HOLD_DAYS, classOrderTitle } from '../lib/classes';
@@ -982,6 +983,7 @@ router.post('/:id/confirm-payment', requireAuth, async (req: Request, res: Respo
     // A gift card or package gets its code now that the money arrived (Beauty audit F-005).
     const gift = order.product_type === 'gift' ? await issueGiftCode(pool, String(order.id)) : null;
     res.json({ order: publicOrder(order), ...(order.product_type === 'gift' ? { gift_code_issued: !!gift } : {}) });
+    void tellWhenFull(access.order);
     void notifyUser(order.buyer_id as string | null, `Payment confirmed: ${String(order.product_title)}`, 'The seller confirmed your payment.', '/orders');
     if (gift) void emailGiftCode(order, gift.code, gift.view);
     else void emailBuyer(order, `Payment confirmed: ${String(order.product_title)}`, `<p>The seller confirmed your payment for ${escapeHtml(order.product_title)}.</p>`);
@@ -2328,6 +2330,7 @@ router.post('/:id/attended', requireAuth, async (req: Request, res: Response) =>
     );
     if (!rows.length) { res.status(409).json({ error: 'Only a booking that has started can be marked attended' }); return; }
     res.json({ order: publicOrder(rows[0] as Record<string, unknown>) });
+    void tellWhenFull(access.order);
   } catch { apiError.serverError(res, 'Could not update the booking'); }
 });
 

@@ -44,6 +44,7 @@ const EXPORT_TABLES: Array<[string, string]> = [
   ['profile_partnerships', 'profile_owner_id'],
   ['return_requests', 'buyer_id'],
   ['waiting_list_entries', 'user_id'],
+  ['loyalty_cards', 'user_id'],
 ];
 
 /** Content removed on deletion: [table, owner column]. Order matters only for readability. */
@@ -75,6 +76,7 @@ const DELETE_TABLES: Array<[string, string]> = [
   ['conversation_participants', 'user_id'],
   ['showroom_versions', 'owner_id'],
   ['waiting_list_entries', 'user_id'],
+  ['loyalty_cards', 'user_id'],
   ['user_profiles', 'user_id'],
 ];
 
@@ -107,7 +109,7 @@ const SETTLED_ORDER_STATUSES = ['completed', 'cancelled', 'refunded', 'payment_f
  * stay, because the business and website rows do: [table, SQL condition].
  */
 const BUSINESS_CONNECTIONS: Array<[string, string]> = [
-  ...['business_payment_accounts', 'business_api_keys', 'business_webhooks'].map((table): [string, string] =>
+  ...['business_payment_accounts', 'business_api_keys', 'business_webhooks', 'loyalty_cards'].map((table): [string, string] =>
     [table, 't.business_id IN (SELECT id FROM businesses WHERE owner_id = $1)']),
   ...['external_health_records', 'external_data_sources', 'showroom_newsletter_signups', 'waiting_list_entries'].map((table): [string, string] =>
     [table, 't.showroom_id IN (SELECT id FROM showrooms WHERE owner_id = $1)']),

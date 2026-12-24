@@ -40,6 +40,7 @@ const ROUTES = {
   'quote-requests': 'quote_requests',
   'latest-news': 'latest_news',
   'waiting-list': 'waiting_list',
+  'loyalty-card': 'loyalty_card',
   'job-applications': 'job_applications',
   'meeting-modes': 'meeting_modes',
   'appointment-reminders': 'appointment_reminders',

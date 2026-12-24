@@ -7,6 +7,8 @@
   owner accepted showing Latest news to everyone).
 - Pro: Waiting list. Visitors ask to be told once when something is back or a place is free (`waiting_list_entries`,
   migrate135, flag `waiting_list`, daily job `waiting-list-cleanup`; DECISIONS 2026-12-24).
+- Pro: Loyalty card. A stamp for each order the seller confirmed as paid, and a reward the owner gives (`loyalty_cards`,
+  migrate136, flag `loyalty_card`; DECISIONS 2026-12-24).
 
 ## 2026-12-22 — Plan for companies that already have a website
 

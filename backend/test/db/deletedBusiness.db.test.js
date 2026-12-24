@@ -35,6 +35,7 @@ async function seller() {
   await pool.query("INSERT INTO external_health_records (showroom_id, section_key, source_id, success) VALUES ($1, 'menu', $2, TRUE)", [siteId, source.id]);
   await pool.query("INSERT INTO waiting_list_entries (showroom_id, name, phone, contact_key) VALUES ($1, 'Visitor', '0911223344', 'p:911223344')", [siteId]);
   await pool.query('INSERT INTO showroom_newsletter_signups (showroom_id, email) VALUES ($1, $2)', [siteId, 'visitor@example.test']);
+  await pool.query("INSERT INTO loyalty_cards (business_id, user_id, needed, reward) VALUES ($1, $2, 9, 'Free coffee')", [businessId, viewer.id]);
   return { user, ...shop };
 }
 
@@ -63,6 +64,7 @@ const CONNECTIONS = [
   ['business_payment_accounts', 'business_id', 'businessId'], ['business_api_keys', 'business_id', 'businessId'],
   ['business_webhooks', 'business_id', 'businessId'], ['external_data_sources', 'showroom_id', 'siteId'],
   ['external_health_records', 'showroom_id', 'siteId'], ['showroom_newsletter_signups', 'showroom_id', 'siteId'], ['waiting_list_entries', 'showroom_id', 'siteId'],
+  ['loyalty_cards', 'business_id', 'businessId'],
 ];
 const connections = async (s) => Object.fromEntries(await Promise.all(CONNECTIONS.map(async ([t, c, k]) => [t, await count(t, c, s[k])])));
 
@@ -78,7 +80,8 @@ beforeAll(async () => {
   app.use('/api/showrooms', require('../../routes/showrooms'));
   app.use('/api/messages', require('../../routes/messages'));
   app.use('/api/orders', require('../../routes/orders'));
-  [viewer, gone, other, earlier] = [await createUser(), await seller(), await seller(), await seller()];
+  viewer = await createUser();
+  [gone, other, earlier] = [await seller(), await seller(), await seller()];
   orderId = (await pool.query(
     `INSERT INTO orders (buyer_id, seller_id, business_id, product_id, product_title, total_price, status)
      VALUES ($1, $2, $3, $4, 'Cup', 250, 'completed') RETURNING id`, [viewer.id, gone.user.id, gone.businessId, gone.productId])).rows[0].id;
@@ -93,13 +96,13 @@ afterAll(async () => {
 
 test('the business disappears everywhere, its connections are deleted, and orders stay', async () => {
   expect(await look(gone)).toEqual(everywhere(true));
-  expect(Object.values(await connections(gone))).toEqual([1, 1, 1, 1, 1, 1, 1]);
+  expect(Object.values(await connections(gone))).toEqual([1, 1, 1, 1, 1, 1, 1, 1]);
 
   const res = await request(app).delete('/api/auth/me').set(auth(gone.user)).send({ confirm: 'DELETE' });
   expect(res.body).toEqual({ success: true });
 
   expect(await look(gone)).toEqual(everywhere(false));
-  expect(Object.values(await connections(gone))).toEqual([0, 0, 0, 0, 0, 0, 0]);
+  expect(Object.values(await connections(gone))).toEqual([0, 0, 0, 0, 0, 0, 0, 0]);
   const { rows: [row] } = await pool.query(
     'SELECT latitude, longitude, pickup_address, business_address, business_contact_email, business_contact_phone FROM businesses WHERE id = $1', [gone.businessId]);
   expect(Object.values(row)).toEqual([null, null, null, null, null, null]);
@@ -111,14 +114,14 @@ test('the business disappears everywhere, its connections are deleted, and order
 
   // Another seller keeps everything.
   expect(await look(other)).toEqual(everywhere(true));
-  expect(Object.values(await connections(other))).toEqual([1, 1, 1, 1, 1, 1, 1]);
+  expect(Object.values(await connections(other))).toEqual([1, 1, 1, 1, 1, 1, 1, 1]);
 });
 
 test('the business of an account deleted before this rule is hidden too, and its data is not touched', async () => {
   // Such accounts still have their map position and connections.
   await pool.query('UPDATE users SET deleted_at = NOW(), is_banned = TRUE WHERE id = $1', [earlier.user.id]);
   expect(await look(earlier)).toEqual(everywhere(false));
-  expect(Object.values(await connections(earlier))).toEqual([1, 1, 1, 1, 1, 1, 1]);
+  expect(Object.values(await connections(earlier))).toEqual([1, 1, 1, 1, 1, 1, 1, 1]);
 });
 
 test('nobody can send an order request to a deleted seller', async () => {

@@ -3465,6 +3465,21 @@
       "toldCount_one": "{{count}} person told in the last 30 days.",
       "toldCount_other": "{{count}} people told in the last 30 days.",
       "failed": "That did not work. Please try again."
+    },
+    "loyalty": {
+      "title": "Loyalty cards",
+      "ready_one": "{{count}} to give",
+      "ready_other": "{{count}} to give",
+      "loadFailed": "Could not load the cards. Refresh to try again.",
+      "empty": "No cards yet. Customers get one on your website.",
+      "how": "Press \"Give reward\" when you hand it over. The card then starts again.",
+      "noName": "Customer",
+      "given_one": "{{count}} reward given",
+      "given_other": "{{count}} rewards given",
+      "give": "Give reward",
+      "givenToast": "Reward given to {{name}}.",
+      "undo": "Undo last reward",
+      "undone": "The stamps are back on the card."
     }
   },
   "tours": {
@@ -6160,6 +6175,35 @@
           }
         }
       },
+      "loyalty_card": {
+        "label": "Loyalty card",
+        "purpose": "Customers collect a stamp for each paid order and get a reward, such as buy 9, get 1 free.",
+        "tierLabel": "Pro feature",
+        "fields": {
+          "loyTitle": {
+            "label": "Section heading",
+            "placeholder": "Our loyalty card"
+          },
+          "loyDesc": {
+            "label": "A few words (optional)",
+            "placeholder": "Thank you for coming back."
+          },
+          "loyCount": {
+            "label": "Orders needed",
+            "placeholder": "9",
+            "hint": "From 2 to 20. Each order you confirm as paid is one stamp."
+          },
+          "loyReward": {
+            "label": "Reward",
+            "placeholder": "1 free coffee",
+            "hint": "You give the reward yourself. If you change this or the number, customers keep the old rule until their next card."
+          },
+          "loyMin": {
+            "label": "Smallest order that counts (optional)",
+            "placeholder": "100 ETB"
+          }
+        }
+      },
       "payment_info": {
         "label": "How to pay me",
         "purpose": "Your telebirr, CBE or bank accounts from your Business settings, with Copy buttons. Always up to date.",
@@ -6610,6 +6654,25 @@
       "onList": "You are on the list.",
       "leave": "Leave the list",
       "left": "You left the list."
+    },
+    "loyalty": {
+      "title": "Loyalty card",
+      "unfinished": "Write the number of orders and the reward to show your card.",
+      "after_one": "After {{count}} order",
+      "after_other": "After {{count}} orders",
+      "progress": "{{stamps}} of {{needed}} stamps",
+      "full": "Your card is full. Ask the business for your reward.",
+      "left_one": "{{count}} more order to your reward.",
+      "left_other": "{{count}} more orders to your reward.",
+      "how": "One stamp for each order you make after you get your card, once the business confirms your payment.",
+      "min": "The smallest order that counts is {{amount}}.",
+      "ownerNote": "Customers press \"Get my card\" here.",
+      "privacy": "The business sees your name and your number of stamps.",
+      "take": "Get my card",
+      "signIn": "Sign in to get your card",
+      "drop": "Give my card back",
+      "dropConfirm": "Give your card back? Your stamps are lost.",
+      "failed": "Something went wrong. Please try again."
     }
   }
 }

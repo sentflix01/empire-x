@@ -938,6 +938,18 @@ export const SECTION_TYPES: SectionType[] = [
       },
     ],
   },
+  {
+    key: "loyalty_card", label: "Loyalty card", icon: "Stamp", tier: "pro",
+    purpose: "Customers collect a stamp for each paid order and get a reward, such as buy 9, get 1 free.",
+    tierLabel: "Pro feature",
+    fields: [
+      { ...TITLE("Our loyalty card"), key: "loyTitle" },
+      { key: "loyDesc",   label: "A few words (optional)", type: "textarea", placeholder: "Thank you for coming back." },
+      { key: "loyCount",  label: "Orders needed", type: "text", placeholder: "9", hint: "From 2 to 20. Each order you confirm as paid is one stamp." },
+      { key: "loyReward", label: "Reward", type: "text", placeholder: "1 free coffee", hint: "You give the reward yourself. If you change this or the number, customers keep the old rule until their next card." },
+      { key: "loyMin",    label: "Smallest order that counts (optional)", type: "text", placeholder: "100 ETB" },
+    ],
+  },
   // ── Living sections: fill themselves from the business's real data ─────────
   {
     key: "payment_info", label: "How to pay me", icon: "Wallet", tier: "freemium",

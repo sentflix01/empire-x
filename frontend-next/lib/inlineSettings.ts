@@ -54,6 +54,8 @@ export const OFF_PAGE_WORDS: Readonly<Record<string, readonly string[]>> = {
   feed_ticker: ['tickerType'],
   // Shown only after the day has passed.
   countdown: ['countDone'],
+  // The card shows these as stamps and in a sentence.
+  loyalty_card: ['loyCount', 'loyMin'],
   // The numbers behind the calculator.
   payment_plan: ['ppPrice', 'ppDeposit', 'ppMonths', 'ppExtra'],
   // Drawn only once gift cards are on sale (Edit Business); until then the section shows a note.

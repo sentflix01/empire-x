@@ -18,7 +18,7 @@ const BUILDER_SECTION_TIERS = Object.freeze({
     'caseStudies', 'partners', 'awards', 'industries', 'save_showroom',
     'info_table', 'downloads', 'countdown', 'compare', 'journey', 'payment_plan',
   ]),
-  pro: Object.freeze(['rooms', 'tours', 'rentals', 'classes', 'parcel_tracking', 'live_location_tracking', 'waiting_list']),
+  pro: Object.freeze(['rooms', 'tours', 'rentals', 'classes', 'parcel_tracking', 'live_location_tracking', 'waiting_list', 'loyalty_card']),
 });
 // Types that moved up on 23 Dec 2026, with the level they had before. A website
 // that already had one keeps it at that level: showrooms.kept_sections (migrate133).

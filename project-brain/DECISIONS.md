@@ -4213,7 +4213,7 @@ items in the open list until confirmed.
 ### 2026-12-24 — Waiting list section (Pro)
 
 - **Status:** The section and its level: Accepted by the owner (2026-12-23, "Keep all 12"). How it works, below:
-  **Proposed (owner to confirm)**.
+  Accepted by the owner (2026-12-24, "Rules OK").
 - **Decision:**
   1. A visitor leaves a name and a phone number or email; no account is needed. A signed-in visitor needs only a name.
      The form says who sees it, why, and when it is deleted.
@@ -4231,3 +4231,26 @@ items in the open list until confirmed.
 - **Paid option, not bought:** a larger email plan would lift the limit in point 3.
 - **How to reverse:** turn off the flag `waiting_list`; nobody can join and nothing is sent. The table may stay.
 - **Related documentation:** `backend/lib/waitingList.ts`, `docs/legal/PRIVACY_POLICY.md` §9, `docs/backend/DATABASE.md`.
+
+### 2026-12-24 — Loyalty card section (Pro)
+
+- **Status:** The section, its level and "counted from confirmed orders": Accepted by the owner (2026-12-23, "Keep all
+  12"). How it works, below: **Proposed (owner to confirm)**.
+- **Decision:**
+  1. A customer with an account presses "Get my card". Orders made after that count; earlier orders do not.
+  2. One order is one stamp, whatever its size, when the seller confirmed the payment or the order was completed. The
+     owner can set a smallest order. Cancelled, disputed and refunded orders lose their stamp, because stamps are counted
+     from the orders and never stored. Buying a gift card or package gives no stamp.
+  3. The customer gets one notification when the card is full. The owner presses "Give reward" when handing it over, and
+     can undo that for 24 hours. Extra stamps stay for the next card.
+  4. The card keeps the number and the reward the customer saw until that reward is given, also when the owner changes
+     the section.
+  5. When Pro ends, nobody can take a new card, but earlier cards still count and the owner can still give rewards.
+  6. The business sees the customer's name and number of stamps. Owners cannot collect stamps at their own business.
+- **Options rejected:** stamps the owner adds by hand (easy to forget or misuse); a stamp for each item (a refund of part
+  of an order cannot be followed); points with a money value (closer to stored money, and harder to explain); an automatic
+  discount at checkout (the reward is often not something in the list).
+- **Limit to know:** guest orders do not count, because nothing safe links them to a person. Cash sales at the counter
+  count only when they are orders in the app.
+- **How to reverse:** turn off the flag `loyalty_card`; no new cards. The tables may stay.
+- **Related documentation:** `backend/lib/loyalty.ts`, `docs/legal/PRIVACY_POLICY.md` §9, `docs/backend/DATABASE.md`.

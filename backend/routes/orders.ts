@@ -10,6 +10,7 @@
  */
 import { Router } from 'express';
 import type { Request, Response } from 'express';
+import { tellWhenFull } from '../lib/loyalty';
 import logger from '../lib/logger';
 import pool from '../db/pool';
 import { requireAuth } from '../middleware/auth';
@@ -358,6 +359,7 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
       await commitOrderInventory(pool, [req.params.id]).catch(err => logger.error({ err }, 'Failed to commit inventory for completed COD order'));
       notifyUser(existing.seller_id as string, `✅ <b>Order Completed</b>\n${existing.product_title}\nAmount: ${existing.total_price} ${existing.currency}`).catch(()=>undefined);
       const buyerId = (existing.buyer_id as string | null) ?? null; // null for guest orders
+      void tellWhenFull(existing);
       if (buyerId) notifyUser(buyerId, `📦 <b>Your order is complete!</b>\n${existing.product_title}\nThank you for shopping on Nodbusiness 👑`).catch(()=>undefined);
       const [buyerNotifResult, sellerNotifResult] = await Promise.all([
         buyerId
