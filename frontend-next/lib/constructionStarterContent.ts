@@ -34,7 +34,7 @@ const Q = 'Get Quote';
 const LINES: Record<string, Line[]> = {
   // Builders & Contractors
   'Construction Company': [L('House construction', 'From the foundation to the finishing; tell us the size and floors', Q), L('Commercial and apartment buildings', 'Add the building types you take on', Q), L('Renovation and extensions', 'Add the kind of work you do', Q)],
-  'Real Estate Developer': [L('Apartments for sale', 'See the units below and ask about one', 'Ask us'), L('Site visits', 'Visit the show flat or the site with our sales team', 'Free'), L('Payment plans', 'Ask about the payment plan for each unit', 'Ask us')],
+  'Real Estate Developer': [L('Apartments for sale', 'Ask us which units are free', 'Ask us'), L('Site visits', 'Visit the show flat or the site with our sales team', 'Free'), L('Payment plans', 'Ask about the payment plan for each unit', 'Ask us')],
   'Roofing Contractor': [L('New roof', 'Tin, tile or concrete; priced per m² after a site visit', 'From 1,200 ETB per m²'), L('Roof repair and leaks', 'We find and fix the leak', Q), L('Gutters and downpipes', 'Add the materials you use', 'From 450 ETB per metre')],
   'Prefab Buildings': [L('Prefab site office', 'Add the sizes you build', Q), L('Prefab house', 'Add the sizes and the finishing', Q), L('Delivery and assembly', 'Price depends on the distance', Q)],
   'Pool Construction': [L('New swimming pool', 'Priced after a site visit and the design', Q), L('Pool repair and tiling', 'Add the work you do', Q), L('Pumps and filters', 'Supply and fitting', Q)],

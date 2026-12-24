@@ -605,6 +605,7 @@
     "branches": {
       "label": "Our branches",
       "purpose": "Each branch with its address, hours and phone. Visitors tap Call or Directions for the one near them.",
+      "tierLabel": "Premium feature",
       "fields": {
         "branchesTitle": {
           "label": "Section heading",
@@ -740,6 +741,7 @@
     "catering": {
       "label": "Catering request",
       "purpose": "A form for events: the date, the number of guests and what they want. You get a request and send the price.",
+      "tierLabel": "Premium feature",
       "fields": {
         "cateringTitle": {
           "label": "Section heading",
@@ -774,7 +776,7 @@
     "rooms": {
       "label": "Rooms & booking",
       "purpose": "Your rooms with prices; guests pick dates and you get a booking request. Booked nights close by themselves.",
-      "tierLabel": "Premium feature",
+      "tierLabel": "Pro feature",
       "tierFeatures": {
         "0": "Availability calendar",
         "1": "No double-booking",
@@ -807,7 +809,7 @@
     "tours": {
       "label": "Tours & departures",
       "purpose": "Your tours with days, a price per person and departure dates; travellers book seats and you confirm.",
-      "tierLabel": "Premium feature",
+      "tierLabel": "Pro feature",
       "tierFeatures": {
         "0": "Departure dates with seats",
         "1": "Price per person",
@@ -832,7 +834,7 @@
     "rentals": {
       "label": "Rentals by day",
       "purpose": "Your cars with a price per day; visitors choose pick-up and return dates and you get a request. Booked days close by themselves.",
-      "tierLabel": "Premium feature",
+      "tierLabel": "Pro feature",
       "tierFeatures": {
         "0": "Pick-up and return dates",
         "1": "Price per day",
@@ -857,6 +859,7 @@
     "event_request": {
       "label": "Check a date",
       "purpose": "Visitors ask about a date: the kind of event, the date and the number of guests. You get a request and send the price.",
+      "tierLabel": "Premium feature",
       "fields": {
         "eventTitle": {
           "label": "Section heading",
@@ -871,6 +874,7 @@
     "vehicles_for_sale": {
       "label": "Vehicles for sale",
       "purpose": "Cars you sell, with the year, mileage, fuel, gearbox and duty. Visitors ask about a car or book a viewing; nothing is paid on the website.",
+      "tierLabel": "Premium feature",
       "fields": {
         "vehiclesTitle": {
           "label": "Section heading",
@@ -926,6 +930,7 @@
     "animals": {
       "label": "Animals for sale",
       "purpose": "Cattle, sheep, goats or other animals you sell, with the breed, age, sex, weight and vaccinations. Visitors ask about an animal or book a viewing; nothing is paid on the website.",
+      "tierLabel": "Premium feature",
       "fields": {
         "animalsTitle": {
           "label": "Section heading",
@@ -981,6 +986,7 @@
     "properties": {
       "label": "Properties",
       "purpose": "Flats, houses or plots you sell, with the size, bedrooms, ready date, payment plan and title status. Visitors ask a question or book a site visit; nothing is paid on the website.",
+      "tierLabel": "Premium feature",
       "fields": {
         "unitsTitle": {
           "label": "Section heading",
@@ -1044,6 +1050,7 @@
     "parcel_tracking": {
       "label": "Track a delivery",
       "purpose": "A box where customers type their tracking number and see whether their delivery is booked, picked up, on the way or delivered.",
+      "tierLabel": "Pro feature",
       "fields": {
         "trackTitle": {
           "label": "Section heading",
@@ -1078,7 +1085,7 @@
     "classes": {
       "label": "Classes & courses",
       "purpose": "Your classes with a start date, days and times, a price and a class size; learners enrol and you confirm. Full classes get a waiting list.",
-      "tierLabel": "Premium feature",
+      "tierLabel": "Pro feature",
       "tierFeatures": {
         "0": "Places left on every class",
         "1": "No overbooking",
@@ -1099,6 +1106,7 @@
     "school_application": {
       "label": "Apply for a place",
       "purpose": "Parents apply for a place for their child: the program, when they would start, the child's first name and date of birth. You reply from Orders.",
+      "tierLabel": "Premium feature",
       "fields": {
         "applyTitle": {
           "label": "Section heading",
@@ -1123,7 +1131,7 @@
     "caseStudies": {
       "label": "Success stories",
       "purpose": "Short stories of how you helped a customer, with the result.",
-      "tierLabel": "Pro feature",
+      "tierLabel": "Premium feature",
       "tierFeatures": {
         "0": "Detailed metrics",
         "1": "Client quotes",
@@ -1157,7 +1165,7 @@
     "partners": {
       "label": "Partners & clients",
       "purpose": "Logos of businesses you work with.",
-      "tierLabel": "Pro feature",
+      "tierLabel": "Premium feature",
       "tierFeatures": {
         "0": "Logo grid",
         "1": "Partner categories",
@@ -1190,7 +1198,7 @@
     "awards": {
       "label": "Awards & certificates",
       "purpose": "Prizes, licences and certificates that show you're trusted.",
-      "tierLabel": "Pro feature",
+      "tierLabel": "Premium feature",
       "tierFeatures": {
         "0": "Award showcase",
         "1": "Year filtering",
@@ -1220,7 +1228,7 @@
     "industries": {
       "label": "Who we serve",
       "purpose": "The kinds of customers you work with.",
-      "tierLabel": "Pro feature",
+      "tierLabel": "Premium feature",
       "tierFeatures": {
         "0": "Industry filtering",
         "1": "Case study links",
@@ -1425,6 +1433,7 @@
     "offer": {
       "label": "Today's offer",
       "purpose": "A short special offer with an end date. It disappears by itself when it ends.",
+      "tierLabel": "Premium feature",
       "fields": {
         "offerTitle": {
           "label": "The offer",
@@ -1478,7 +1487,7 @@
     "inventory_catalog": {
       "label": "Product catalogue",
       "purpose": "All your products from My Products, with search and categories. Updates by itself.",
-      "tierLabel": "Pro feature",
+      "tierLabel": "Premium feature",
       "tierFeatures": {
         "0": "Your live products",
         "1": "Search and categories",
@@ -1513,7 +1522,7 @@
     "save_showroom": {
       "label": "Save button",
       "purpose": "A button visitors tap to save your website and find it again in their Saved items.",
-      "tierLabel": "Pro feature",
+      "tierLabel": "Premium feature",
       "tierFeatures": {
         "0": "Let visitors bookmark your showroom",
         "1": "Appears on their Bookmarks page",
@@ -1533,6 +1542,7 @@
     "feed_ticker": {
       "label": "Feed announcement bar",
       "purpose": "A scrolling announcement bar shown at the bottom of your business card in the feed. Use it for promotions, news, contact info, or any message you want people to see.",
+      "tierLabel": "Premium feature",
       "fields": {
         "tickerText": {
           "label": "Your message",

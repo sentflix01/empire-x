@@ -220,11 +220,11 @@ export default function SectionsPanel({ activeSections, onToggle, onMove, comple
         <Popover>
           <PopoverTrigger asChild>
             <button type="button" className="ml-auto inline-flex min-h-8 items-center rounded-full border border-primary/30 bg-primary-subtle px-2.5 text-xs font-semibold text-primary-subtle-foreground">
-              {t('studio.needsPlan', { plan: plan.label, price: plan.price.toLocaleString() })}
+              {plan.price ? t('studio.needsPlan', { plan: plan.label, price: plan.price.toLocaleString() }) : t('studio.fitsFree')}
             </button>
           </PopoverTrigger>
           <PopoverContent align="end" className="w-[min(18rem,calc(100vw-2rem))] text-sm">
-            <p><Trans i18nKey="studio.planNeeded" values={{ plan: plan.label, price: plan.price.toLocaleString() }} components={{ b: <strong /> }} /></p>
+            <p><Trans i18nKey={plan.price ? 'studio.planNeeded' : 'studio.freeEnough'} values={{ plan: plan.label, price: plan.price.toLocaleString() }} components={{ b: <strong /> }} /></p>
             <p className="mt-2 text-xs text-muted-foreground">{t('studio.planRules')}</p>
           </PopoverContent>
         </Popover>

@@ -8,9 +8,13 @@
 import React, { useEffect, useState } from 'react';
 import { Plus, Trash2, Users } from 'lucide-react';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
+import '@/lib/english/billing';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import PlanNote from '@/components/subscription/PlanNote';
+import { usePlanFeatures } from '@/lib/usePlanFeatures';
 import HoursField from '@/components/showroom/HoursField';
 import { WEEK, type DayHours } from '@/lib/openingHours';
 import { createStaff, deleteStaff, listStaff, updateStaff, type AppointmentService, type AvailabilityRule, type StaffMember } from '@/lib/api/appointments';
@@ -24,6 +28,9 @@ const rulesFromWeek = (week: DayHours[] | null): AvailabilityRule[] => (week ?? 
 
 export default function StaffManager({ businessId, services }: { businessId: string; services: AppointmentService[] }) {
   const [staff, setStaff] = useState<StaffMember[]>([]);
+  const { t } = useTranslation();
+  // People already listed stay bookable; adding someone needs the plan.
+  const locked = usePlanFeatures(businessId).locked('staff_booking');
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
@@ -108,10 +115,12 @@ export default function StaffManager({ businessId, services }: { businessId: str
           ))}
         </p>
       )}
+      {locked ? <PlanNote text={t('billing.toolNeeds.staff')} tier="pro" businessId={businessId} testId="staff-plan-note" /> : (
       <div className="flex items-end gap-2">
         <div className="flex-1"><Label htmlFor="staff-name">Name clients see</Label><Input id="staff-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Hana" maxLength={60} className="mt-1 h-10" /></div>
         <Button type="button" variant="outline" className="rounded-full" onClick={add} disabled={busy || !name.trim()}><Plus className="w-4 h-4 mr-1" aria-hidden="true" /> Add</Button>
       </div>
+      )}
     </div>
   );
 }

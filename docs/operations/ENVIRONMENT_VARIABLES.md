@@ -195,12 +195,12 @@ database backups; see [BACKUPS.md § Storage files](BACKUPS.md#storage-files).
 | `STRIPE_TEST_SECRET_KEY` | `sk_test_...` | No | Demo workspace / non-production checkout; fails closed without it. |
 | `STRIPE_TEST_WEBHOOK_SECRET` | `whsec_...` | No | |
 | `STRIPE_TEST_SUBSCRIPTION_WEBHOOK_SECRET` | `whsec_...` | No | |
-| `STRIPE_PRICE_NORMAL_MONTHLY_ETB` | `price_...` | No | Monthly Normal (ETB 100). The six price IDs are checked for currency, amount and interval before checkout; without them USD checkout uses the published price. |
-| `STRIPE_PRICE_NORMAL_MONTHLY_USD` | `price_...` | No | Normal (USD 1). |
-| `STRIPE_PRICE_PREMIUM_MONTHLY_ETB` | `price_...` | No | Premium (ETB 500). |
-| `STRIPE_PRICE_PREMIUM_MONTHLY_USD` | `price_...` | No | Premium (USD 5). |
-| `STRIPE_PRICE_PRO_MONTHLY_ETB` | `price_...` | No | Pro (ETB 1,000). |
-| `STRIPE_PRICE_PRO_MONTHLY_USD` | `price_...` | No | Pro (USD 10). |
+| `STRIPE_PRICE_NORMAL_MONTHLY_ETB` | `price_...` | No | Monthly Normal (ETB 100), no longer sold since 2026-12-22; not needed. The six price IDs are checked for currency, amount and interval before checkout; without them USD checkout uses the published price. |
+| `STRIPE_PRICE_NORMAL_MONTHLY_USD` | `price_...` | No | Normal (USD 1), no longer sold; not needed. |
+| `STRIPE_PRICE_PREMIUM_MONTHLY_ETB` | `price_...` | No | Premium (ETB 700). |
+| `STRIPE_PRICE_PREMIUM_MONTHLY_USD` | `price_...` | No | Premium (USD 9). |
+| `STRIPE_PRICE_PRO_MONTHLY_ETB` | `price_...` | No | Pro (ETB 1,500). |
+| `STRIPE_PRICE_PRO_MONTHLY_USD` | `price_...` | No | Pro (USD 19). |
 
 ### Notifications
 

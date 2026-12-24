@@ -6,7 +6,7 @@
   "exportCsv": "Export CSV",
   "sheets": "Google Sheets",
   "sheetsTitle": "Google Sheets Export",
-  "sheetsBody": "Direct Google Sheets export requires a Builder+ plan. Use Export CSV to download your report, then import it into Google Sheets.",
+  "sheetsBody": "Sending straight to Google Sheets is not available yet. Use Export CSV to download your report, then open it in Google Sheets.",
   "allBusinesses": "All Businesses",
   "paidOnly": "Paid orders only",
   "productSaves": "Product Saves",

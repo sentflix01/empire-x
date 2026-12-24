@@ -121,8 +121,12 @@ describe('NB-570 / NB-571: Stripe subscriptions', () => {
     expect(Math.floor(new Date(row.current_period_end).getTime() / 1000)).toBe(paidEnd);
   });
 
-  it('a paid renewal does extend the period', async () => {
+  it('a paid renewal does extend the period, when its invoice is paid', async () => {
     expect((await updated(subId, 'active', paidEnd + 2_592_000)).status).toBe(200);
+    expect(Math.floor(new Date((await sub()).current_period_end).getTime() / 1000)).toBe(paidEnd); // not collected yet
+    expect((await webhook({ id: `evt_${tag()}`, type: 'invoice.paid', data: { object: {
+      subscription: subId, lines: { data: [{ period: { start: paidEnd, end: paidEnd + 2_592_000 } }] },
+    } } })).status).toBe(200);
     const row = await sub();
     expect(row.status).toBe('active');
     expect(Math.floor(new Date(row.current_period_end).getTime() / 1000)).toBe(paidEnd + 2_592_000);

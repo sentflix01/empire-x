@@ -2,6 +2,7 @@
   "usageUnlimited": "{{used}} / Unlimited",
   "usageHigh": "{{pct}}% used — consider upgrading",
   "tier": {
+    "freemium": "Free",
     "normal": "Normal",
     "premium": "Premium",
     "pro": "Pro"
@@ -18,7 +19,44 @@
   "subtitle": "Manage your plan and usage",
   "requiredTitle": "Your selected website sections require the {{plan}} plan.",
   "perMonth": "{{price}} per month.",
+  "yearly": "12 months for {{price}}: 2 months free",
+  "keptPrice": "Your earlier price until {{date}}. New price: {{price}} per month.",
+  "payEvery": "Pay every",
+  "every": {
+    "month": "Month",
+    "year": "Year (2 months free)"
+  },
+  "freeReason": {
+    "products": "Free includes up to 50 products and services. Remove some, or choose Premium.",
+    "account": "Your account already has a business on Free. Choose Premium for this one.",
+    "card_subscription": "This business has a card subscription waiting for payment. Update your card or cancel it first."
+  },
+  "premiumItems": "Premium includes up to 10,000 products and services. Remove some, or choose Pro.",
+  "proItems": "Pro includes up to 20,000 products and services. Remove some, or contact us about Enterprise.",
+  "toolTitle": "This tool comes with the {{plan}} plan",
+  "toolNeeds": {
+    "coupons": "New coupon codes come with the Premium plan. Codes you already have keep working.",
+    "spotlight": "Choosing the sections comes with the Premium plan. On Free your card picks the best one by itself.",
+    "staff": "Adding people clients can choose comes with the Pro plan. People already on your list can still be booked.",
+    "deposits": "Asking for a deposit comes with the Pro plan.",
+    "partners": "Inviting partners who sell for a commission comes with the Pro plan. Partners you already have can go on.",
+    "report": "Downloading this report comes with the Pro plan.",
+    "bookings": "You can prepare this now. Visitors can book online when this business has the Pro plan."
+  },
+  "sectionList": {
+    "freemium": "See the {{count}} sections on Free",
+    "premium": "See the {{count}} sections Premium adds",
+    "pro": "See the {{count}} sections Pro adds"
+  },
+  "bookingNeedsPlan": "You can prepare this now. Visitors can book online when this business has the Premium plan.",
+  "seePlans": "See plans",
+  "importInto": "Bulk import adds products to",
+  "analyticsLockedTitle": "Charts and saves come with Premium",
+  "analyticsLockedText": "Free shows your sales, orders and views above, and your latest orders below.",
+  "freeHow": "No payment needed: build your website in Studio with basic sections and press Publish. One business per account.",
   "requiredText": "The plan is required to publish this website.",
+  "publishFree": "Want to publish free? Keep the basic sections and remove the ones marked Premium or Pro.",
+  "makeSmaller": "Edit my website",
   "businessWebsite": "Business website",
   "selectBusiness": "Select a business to view its subscription and available plans.",
   "noBusiness": "Create a Business profile before choosing a monthly plan.",
@@ -34,12 +72,10 @@
   "cancelsOn": "Cancels {{date}}",
   "cancelsSoon": "Cancels soon",
   "paymentFailed": "Payment failed",
-  "storageWarning": "Storage at {{pct}}% — upgrade to avoid interruption",
-  "products": "Products",
-  "storage": "Storage",
+  "items": "Products and services",
   "cancel": "Cancel subscription",
   "cancelConfirmTitle": "Cancel subscription?",
-  "cancelConfirmText": "Your site stays public through the paid period. After expiry, it is hidden after 24 hours and the overdue recovery schedule begins.",
+  "cancelConfirmText": "Your site stays public through the paid period. After that, a small website moves to Free. A bigger one is hidden after 24 hours and deleted after 10 days.",
   "yesCancel": "Yes, cancel",
   "keepPlan": "Keep plan",
   "choosePlanHeading": "Choose a plan",
@@ -52,9 +88,10 @@
   "requiredBadge": "Required by your sections",
   "renew": "Renew",
   "choosePlan": "Choose plan",
+  "planClosed": "The {{plan}} plan is no longer sold, because Free now includes the same. When your paid time ends, your website moves to Free and stays online.",
   "notConfigured": "Checkout is not configured for {{currency}} on this plan yet.",
   "enterprise": "Enterprise",
-  "enterpriseText": "Custom pricing in ETB or USD, with tailored plan and service terms.",
+  "enterpriseText": "For large businesses. We agree the price and terms with you.",
   "comingSoon": "Coming soon, not included yet",
   "contact": "Contact Nodbusiness"
 }

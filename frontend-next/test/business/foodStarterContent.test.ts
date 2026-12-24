@@ -70,7 +70,8 @@ describe('Food & Beverage starter content', () => {
   });
 
   it('caterers get a catering request; food shops and suppliers sell products', () => {
-    expect(getShowroomTemplateSamples('Catering Business', CAT)[0].activeSections).toContain('catering');
+    expect(getShowroomTemplateSamples('Catering Business', CAT)[0].higher).toContain('catering');
+    expect(getShowroomTemplateSamples('Catering Business', CAT)[0].activeSections).toContain('quote_request');
     expect(getShowroomTemplateSamples('Butcher Shop', CAT)[0].activeSections).toContain('items');
     expect(getShowroomTemplateSamples('Coffee Export', CAT)[0].activeSections).toContain('items');
   });
@@ -98,7 +99,7 @@ describe('Food & Beverage starter content', () => {
       ['Meal Prep Service', 1, 'process'], ['Canteen Service', 1, 'quote_request'], ['Cooking Classes', 1, 'gift_cards'],
       ['Juice Bar', 1, 'gift_cards'], ['Snacks Brand', 1, 'branches'], ['Beverage Distributor', 1, 'brands'],
     ] as const)('%s (%s) has %s', (type, i, section) => {
-      expect(sample(type, i).activeSections).toContain(section);
+      expect([...sample(type, i).activeSections, ...sample(type, i).higher]).toContain(section);
     });
     it('no offer next to alcohol, even with the new sections', () => {
       for (const t of ['Craft Brewery', 'Tej & Traditional', 'Beverage Distributor']) expect(sample(t, 1).activeSections).not.toContain('offer');

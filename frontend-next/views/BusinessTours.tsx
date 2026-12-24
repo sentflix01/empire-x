@@ -14,6 +14,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Trans, useTranslation } from 'react-i18next';
+import '@/lib/english/billing';
 import LoadingState from '@/components/ui/LoadingState';
 import '@/lib/english/toursOwner';
 import { CalendarPlus, Loader2, Map as MapIcon, Pencil, Plus, Trash2 } from 'lucide-react';
@@ -30,6 +31,8 @@ import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import ErrorState from '@/components/ui/ErrorState';
 import { confirmAction } from '@/lib/confirmAction';
 import { tx } from '@/lib/tx';
+import PlanNote from '@/components/subscription/PlanNote';
+import { usePlanFeatures } from '@/lib/usePlanFeatures';
 
 const EMPTY = { name: '', days: '1', price_per_person: '', description: '', included: '', not_included: '', itinerary: '', photo_url: '' };
 type TourForm = typeof EMPTY;
@@ -153,6 +156,7 @@ export default function BusinessTours() {
   const [bizLoadFailed, setBizLoadFailed] = useState(false);
   const [bizAttempt, setBizAttempt] = useState(0);
   const [businessId, setBusinessId] = useState('');
+  const plan = usePlanFeatures(businessId || null);
   const [tours, setTours] = useState<Tour[]>([]);
   const [editing, setEditing] = useState<string | 'new' | null>(null);
   const [saving, setSaving] = useState(false);
@@ -211,6 +215,7 @@ export default function BusinessTours() {
           </div>
         )}
       </div>
+      {plan.bookingClosed('tours') && <PlanNote text={t('billing.toolNeeds.bookings')} tier="pro" businessId={businessId} testId="bookings-plan-note" />}
 
       {editing === 'new'
         ? <TourEditor initial={EMPTY} saving={saving} onSave={save} onCancel={() => setEditing(null)} />

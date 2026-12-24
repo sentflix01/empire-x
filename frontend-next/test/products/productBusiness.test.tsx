@@ -103,7 +103,7 @@ describe('listing a product for a business', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Publish Product' }));
     await waitFor(() => expect(toast.warning).toHaveBeenCalled());
     const [, options] = toast.warning.mock.calls[0];
-    expect(options.description).toMatch(/needs an active plan/);
+    expect(options.description).toMatch(/A small website is free/);
     options.action.onClick();
     expect(nav.push).toHaveBeenCalledWith('/business/subscription');
   });

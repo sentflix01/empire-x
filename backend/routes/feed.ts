@@ -29,6 +29,7 @@ import type { Request, Response } from 'express';
 import pool from '../db/pool';
 import logger from '../lib/logger';
 import { optionalAuth } from '../middleware/auth';
+import { withoutSectionsAbovePlan } from '../lib/businessSubscriptionPolicy';
 import { listRecords, listNearestRecords } from '../utils/crud';
 import { redactContactFields } from '../lib/contactPrivacy';
 import { clampRadiusKm, privacyDistanceKm, roundedDistanceKm } from '../lib/locationPrivacy';
@@ -74,7 +75,7 @@ router.get('/businesses', optionalAuth, async (req: Request, res: Response) => {
     // privacy distance the sort below uses, so a near business is found
     // however many newer ones exist (audit NB-014: it used to look only at
     // the newest 300). Newest first takes the newest of each kind.
-    const [businessRows, showroomRows] = sort === 'nearest'
+    const [businessRows, siteRows] = sort === 'nearest'
       ? await Promise.all([
         listNearestRecords<Record<string, unknown>>('businesses', { lat, lon }, { limit: POOL_SIZE, maxKm: radiusKm, ...businessScope }),
         listNearestRecords<Record<string, unknown>>('showrooms', { lat, lon }, { filter: { status: 'published' }, limit: POOL_SIZE, maxKm: radiusKm, ...showroomScope }),
@@ -83,6 +84,7 @@ router.get('/businesses', optionalAuth, async (req: Request, res: Response) => {
         listRecords<Record<string, unknown>>('businesses', { sort: '-created_at', limit: POOL_SIZE, ...businessScope }),
         listRecords<Record<string, unknown>>('showrooms', { filter: { status: 'published' }, sort: '-created_at', limit: POOL_SIZE, ...showroomScope }),
       ]);
+    const showroomRows = await withoutSectionsAbovePlan(siteRows);
 
     // Exact pins stay on the server: they only feed the distance.
     const pinIds = [...new Set([...businessRows.map((b) => b.id), ...showroomRows.map((s) => s.business_id)].filter(Boolean).map(String))];

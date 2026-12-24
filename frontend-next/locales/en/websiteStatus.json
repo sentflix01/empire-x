@@ -1,6 +1,7 @@
 {
   "draftTitle": "\"{{title}}\" is a draft: customers can't see it yet",
   "draftPaid": "Your plan is active. Publish it to put it online and in your followers' and the Business feed.",
+  "draftFree": "Your website is small enough for Free. Publish it to put it online and in your followers' and the Business feed.",
   "draftUnpaid": "Publishing needs the {{plan}} plan ({{price}} ETB/month). Your website goes live and appears in feeds as soon as it is paid.",
   "draftExpires": "Unpublished drafts are deleted on {{date}}.",
   "publish": "Publish",

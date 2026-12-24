@@ -29,6 +29,8 @@ interface Props {
   phone: boolean;
   previewMode: PreviewMode;
   businessId: string | null;
+  /** Section types this website keeps at their earlier level. */
+  keptSections?: readonly string[];
   /** Demo websites need no plan. */
   demo: boolean;
   /** "Update" or "Publish": the button that puts a restored version live. */
@@ -43,7 +45,7 @@ interface Props {
 
 const when = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
-export default function WebsiteHistoryDialog({ showroomId, phone, previewMode, businessId, demo, publishWord, toCopy, onRestore, onClose, returnFocus }: Props) {
+export default function WebsiteHistoryDialog({ showroomId, phone, previewMode, businessId, keptSections, demo, publishWord, toCopy, onRestore, onClose, returnFocus }: Props) {
   const { t } = useTranslation();
   const base = `/api/showrooms/${showroomId}/versions`;
   const [versions, setVersions] = useState<VersionRow[] | null>(null);
@@ -147,7 +149,7 @@ export default function WebsiteHistoryDialog({ showroomId, phone, previewMode, b
 
   const opened = versions?.find((v) => v.id === openId) ?? null;
   const site = opened && copy?.id === opened.id ? copy.site : null;
-  const needsPlan = site && plan ? planShort(site.activeSections, plan) : null;
+  const needsPlan = site && plan ? planShort(site.activeSections, plan, undefined, keptSections) : null;
   const photosGone = site && missing.id === openId ? missing.srcs.length : 0;
   const showList = !phone || !opened;
   const back = () => { setOpenId(null); window.setTimeout(() => headingRef.current?.focus(), 0); };
@@ -212,7 +214,7 @@ export default function WebsiteHistoryDialog({ showroomId, phone, previewMode, b
       </div>
       {/* Always here, so a screen reader hears a note that arrives later. */}
       <div role="status" className={needsPlan || photosGone ? 'shrink-0 space-y-1.5 border-t border-warning/30 bg-warning-subtle px-3 py-2 text-sm text-warning-subtle-foreground' : 'sr-only'}>
-        {needsPlan && <p className="flex gap-2"><Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />{needsPlan === 'Normal' ? t('studio.history.needsAnyPlan') : t('studio.history.needsPlan', { plan: needsPlan })}</p>}
+        {needsPlan && <p className="flex gap-2"><Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />{t('studio.history.needsPlan', { plan: needsPlan })}</p>}
         {photosGone > 0 && <p className="flex gap-2"><ImageOff className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />{t('studio.history.photosGone', { count: photosGone })}</p>}
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-3 border-t border-border p-3">

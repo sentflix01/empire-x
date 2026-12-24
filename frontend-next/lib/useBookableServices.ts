@@ -2,7 +2,7 @@
 /**
  * useBookableServices — a business's active bookable services, loaded once per
  * page for the booking section and every service card (Beauty audit F-007).
- * null while loading; [] when booking is off, the business lists none, or in
+ * null while loading; [] when booking is off, the plan does not include it, the business lists none, or in
  * the Studio preview.
  */
 import { useEffect, useState } from 'react';
@@ -14,7 +14,7 @@ function load(businessId: string): Promise<AppointmentService[]> {
   let p = cache.get(businessId);
   if (!p) {
     p = listServices(businessId)
-      .then(({ enabled, services }) => (enabled ? services.filter((s) => s.active) : []))
+      .then(({ enabled, planRequired, services }) => (enabled && !planRequired ? services.filter((s) => s.active) : []))
       .catch(() => { cache.delete(businessId); return []; });
     cache.set(businessId, p);
     // Fresh again on the next page view.

@@ -162,7 +162,7 @@ describe('subscription billing periods in the webhook (F-C2)', () => {
     expect((insert[1] as unknown[]).slice(5)).toEqual([null, null]);
   });
 
-  it('customer.subscription.updated takes the item period and never moves the end back', async () => {
+  it('customer.subscription.updated keeps the paid end date: only a paid invoice extends the plan', async () => {
     await postEvent({
       id: 'evt_updated',
       type: 'customer.subscription.updated',
@@ -177,8 +177,8 @@ describe('subscription billing periods in the webhook (F-C2)', () => {
     });
 
     const [update] = callsMatching('UPDATE business_subscriptions SET');
-    // Only a paid (active/trialing) update moves the period on (audit NB-570).
-    expect(update[0]).toContain('current_period_end   = CASE WHEN $6 THEN GREATEST(COALESCE($4, current_period_end), current_period_end) ELSE current_period_end END');
+    // Only an active or trialing update may set a missing end; invoice.paid moves it on (audit NB-570).
+    expect(update[0]).toContain('current_period_end   = CASE WHEN $6 THEN COALESCE(current_period_end, $4) ELSE current_period_end END');
     expect(update[1][5]).toBe(true);
     const [status, cancel, start, end, subId] = update[1] as [string, boolean, Date, Date, string];
     expect([status, cancel, subId]).toEqual(['active', false, 'sub_1']);

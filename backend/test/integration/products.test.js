@@ -142,8 +142,8 @@ describe('product visibility and field authorization', () => {
 
   it('rejects fractional stock instead of truncating it during bulk import', async () => {
     const client = { query: jest.fn().mockResolvedValue({ rows: [] }), release: jest.fn() };
-    pool.connect.mockResolvedValueOnce(client);
-    pool.query.mockResolvedValueOnce({ rows: [{ tier: 'freemium', used: 0 }] }); // the plan's product limit
+    pool.connect.mockResolvedValueOnce(client).mockResolvedValueOnce(client); // the plan lock, then the import
+    pool.query.mockResolvedValueOnce({ rows: [{ tier: 'pro', enterprise: true }] }); // no product limit
 
     const response = await request(buildApp({ id: 'seller-1', role: 'user' }))
       .post('/api/products/bulk-import')
@@ -157,8 +157,8 @@ describe('product visibility and field authorization', () => {
 
   it('inserts the complete supported inventory schema including tax_rate', async () => {
     const client = { query: jest.fn().mockResolvedValue({ rows: [] }), release: jest.fn() };
-    pool.connect.mockResolvedValueOnce(client);
-    pool.query.mockResolvedValueOnce({ rows: [{ tier: 'freemium', used: 0 }] }); // the plan's product limit
+    pool.connect.mockResolvedValueOnce(client).mockResolvedValueOnce(client); // the plan lock, then the import
+    pool.query.mockResolvedValueOnce({ rows: [{ tier: 'pro', enterprise: true }] }); // no product limit
 
     const response = await request(buildApp({ id: 'seller-1', role: 'user' }))
       .post('/api/products/bulk-import')

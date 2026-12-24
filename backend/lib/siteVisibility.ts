@@ -6,11 +6,15 @@
  * - A 'private' business is visible to signed-in users only. Guests get
  *   401 SIGN_IN_REQUIRED for direct reads and never see it in lists, feeds,
  *   search, the sitemap or link previews.
+ * - A business whose owner deleted their account is hidden from everyone but
+ *   admins (hiddenFromPublic, ownerActiveSql; DECISIONS 2026-12-23). Its row
+ *   stays because past orders point at it.
  * - Personal content (posts other than business announcements, stories and
  *   personal profiles) needs sign-in.
  * See docs/decisions/platform-model-decisions.md §2 and §7.
  */
 import type { Request, Response, NextFunction } from 'express';
+import { liveSubscriptionSql } from './liveBusinessSql';
 import type { BusinessSubscriptionAccess } from './businessSubscriptionPolicy';
 import { isAdminWithMfa } from './adminMfa';
 
@@ -53,6 +57,14 @@ export function notPrivateBusinessSql(businessIdExpr: string): string {
   return `NOT EXISTS (SELECT 1 FROM businesses vis_b WHERE vis_b.id = ${businessIdExpr} AND vis_b.visibility = 'private')`;
 }
 
+/**
+ * SQL that is true unless the account at `ownerIdExpr` was deleted. Add it to
+ * every query that lists businesses to other people.
+ */
+export function ownerActiveSql(ownerIdExpr: string): string {
+  return `NOT EXISTS (SELECT 1 FROM users vis_u WHERE vis_u.id = ${ownerIdExpr} AND vis_u.deleted_at IS NOT NULL)`;
+}
+
 /** SQL for a product (alias `p`) whose business is not private, directly or through its site. */
 export function productNotPrivateSql(alias = 'p'): string {
   return `${notPrivateBusinessSql(`${alias}.business_id`)} AND ${notPrivateBusinessSql(
@@ -71,8 +83,7 @@ export function announcementLiveSql(alias = 'p'): string {
        AND (ann_s.expires_at IS NULL OR ann_s.expires_at > NOW())
        AND (ann_s.business_id IS NULL OR EXISTS (
          SELECT 1 FROM business_subscriptions ann_sub
-          WHERE ann_sub.business_id = ann_s.business_id AND ann_sub.tier <> 'freemium'
-            AND ann_sub.current_period_end > NOW() - INTERVAL '24 hours'))))`;
+          WHERE ann_sub.business_id = ann_s.business_id AND ${liveSubscriptionSql('ann_sub')}))))`;
 }
 
 /** SQL for posts a guest may see: announcements of live sites of public businesses. */

@@ -80,4 +80,5 @@ export const FEED_SHOWROOM_COLUMNS: readonly string[] = [
   'id', 'owner_id', 'business_id', 'title', 'description', 'slug', 'category', 'template', 'sections',
   'cover_image', 'logo_url', 'status', 'theme_color', 'spotlight_mode', 'spotlight_section_ids',
   'spotlight_carousel_count', 'created_at', 'updated_at', 'expires_at',
+  'kept_sections', // read by withoutSectionsAbovePlan (lib/businessSubscriptionPolicy.ts)
 ];

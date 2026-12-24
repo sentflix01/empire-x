@@ -9,7 +9,7 @@ import { useAuth } from "@/lib/AuthContext";
 
 import {
   ArrowLeft, TrendingUp, ShoppingBag, Eye, BarChart3, Bookmark,
-  Store, Plus, Pencil, Activity, DollarSign, Package, Download, FileSpreadsheet
+  Store, Plus, Pencil, Activity, DollarSign, Package, Download, FileSpreadsheet, Lock
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,11 +19,13 @@ import {
 import { fromNow } from "@/lib/date";
 import { format as dfFormat } from "date-fns";
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/billing';
 import LoadingState from '@/components/ui/LoadingState';
 import '@/lib/english/business';
 import '@/lib/english/analytics';
 import BusinessSwitcher from "@/components/analytics/BusinessSwitcher";
 import StatCard from "@/components/analytics/StatCard";
+import PlanNote from "@/components/subscription/PlanNote";
 import { downloadCSV, buildAnalyticsReport, revenueText } from "@/lib/exportReport";
 import { toast } from "@/components/ui/use-toast";
 import ErrorBoundary from '@/components/ErrorBoundary';
@@ -91,7 +93,7 @@ function BusinessAnalytics() {
   const bizName = selectedBusiness?.business_name || t('analytics.allBusinesses');
 
   // Counted by the server over all orders (routes/orders.ts, sales-summary).
-  const { products, recent_orders: recentOrders, total_orders: totalOrders, product_views: totalViews, product_saves: totalSaves } = summary;
+  const { full, report: canDownload, products, recent_orders: recentOrders, total_orders: totalOrders, product_views: totalViews, product_saves: totalSaves } = summary;
   const totalEngagement = totalViews + totalSaves + totalOrders;
   // Paid orders of products per product view; rooms, tours and menus have no product views.
   const conversionRate = totalViews > 0 ? ((summary.paid_product_orders / totalViews) * 100).toFixed(1) : 0;
@@ -132,7 +134,7 @@ function BusinessAnalytics() {
             <p className="text-sm text-muted-foreground">{t('analytics.subtitle')}</p>
             <p className="text-xs text-muted-foreground">{t('analytics.updated', { time: dfFormat(new Date(summary.generated_at), 'HH:mm') })}</p>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          {canDownload && <div className="flex items-center gap-2 shrink-0">
             <Button
               size="sm"
               variant="outline"
@@ -159,7 +161,7 @@ function BusinessAnalytics() {
             >
               <FileSpreadsheet className="w-4 h-4 mr-1" /> {t('analytics.sheets')}
             </Button>
-          </div>
+          </div>}
         </div>
 
         {/* Business Switcher */}
@@ -178,6 +180,18 @@ function BusinessAnalytics() {
           ))}
         </div>
 
+        {full && !canDownload && <div className="mb-6"><PlanNote text={t('billing.toolNeeds.report')} tier="pro" businessId={selectedBizId || null} testId="report-plan-note" /></div>}
+        {!full && (
+          <div data-testid="analytics-locked" className="mb-6 rounded-2xl border border-primary/50 bg-primary/10 p-5">
+            <p className="flex items-center gap-2 font-semibold"><Lock className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" /> {t('billing.analyticsLockedTitle')}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{t('billing.analyticsLockedText')}</p>
+            <Button asChild size="sm" className="mt-3 rounded-full">
+              <Link href={`/business/subscription?requiredTier=premium${selectedBizId ? `&businessId=${encodeURIComponent(selectedBizId)}` : ''}`}>{t('billing.seePlans')}</Link>
+            </Button>
+          </div>
+        )}
+
+        {full && <>
         {/* Secondary stats */}
         <div className="grid grid-cols-3 gap-3 mb-6">
           <div className="bg-card rounded-2xl border border-border/50 p-3 text-center">
@@ -333,6 +347,8 @@ function BusinessAnalytics() {
             </div>
           )}
         </div>
+
+        </>}
 
         {/* Recent Orders */}
         {totalOrders > 0 && (

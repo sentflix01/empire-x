@@ -2,7 +2,7 @@ import { Router } from 'express';
 import type { Request, Response } from 'express';
 import pool from '../db/pool';
 import { optionalAuth } from '../middleware/auth';
-import { productNotPrivateSql } from '../lib/siteVisibility';
+import { ownerActiveSql, productNotPrivateSql } from '../lib/siteVisibility';
 import {
   boundingBox, boundingBoxSql, clampRadiusKm, gridDistanceKm, privacyDistanceKm, protectCoordinates, roundedDistanceKm, snapPoint, snappedCoordinateSql,
   type GeoPoint,
@@ -122,6 +122,7 @@ router.get('/nearby/product-search', optionalAuth, async (req: Request, res: Res
          WHERE owner_id = ANY($1::uuid[])
            AND latitude IS NOT NULL AND longitude IS NOT NULL
            AND ${boundingBoxSql('latitude', 'longitude', box)}
+           AND ${ownerActiveSql('businesses.owner_id')}
            ${realOnlyBusinessFilter}
          LIMIT 200`,
         [ownerIds],
@@ -174,7 +175,7 @@ router.get('/nearby', optionalAuth, async (req: Request, res: Response) => {
     }
     if (type === 'all' || type === 'businesses') {
       const { rows } = await pool.query(
-        `SELECT id,owner_id,business_name AS name,business_name,business_category AS category,business_category,business_logo_url AS logo_url,CASE WHEN 'business_address' = ANY(public_contact_fields) THEN business_address END AS address,('business_address' = ANY(COALESCE(public_contact_fields,'{}'))) AS address_public,latitude,longitude FROM businesses WHERE latitude IS NOT NULL AND longitude IS NOT NULL AND ${boundingBoxSql('latitude', 'longitude', box)} ${realBusinessFilter} ORDER BY ABS(${snappedLat} - $2::float) + ABS(${snappedLon} - $3::float), id LIMIT $1`,
+        `SELECT id,owner_id,business_name AS name,business_name,business_category AS category,business_category,business_logo_url AS logo_url,CASE WHEN 'business_address' = ANY(public_contact_fields) THEN business_address END AS address,('business_address' = ANY(COALESCE(public_contact_fields,'{}'))) AS address_public,latitude,longitude FROM businesses WHERE latitude IS NOT NULL AND longitude IS NOT NULL AND ${boundingBoxSql('latitude', 'longitude', box)} AND ${ownerActiveSql('businesses.owner_id')} ${realBusinessFilter} ORDER BY ABS(${snappedLat} - $2::float) + ABS(${snappedLon} - $3::float), id LIMIT $1`,
         [lim * 3, cell.lat, cell.lon],
       );
       results.businesses = protectRows(attachDistances(rows, viewer).filter((r) => r.distance_km <= radiusKm).slice(0, lim));

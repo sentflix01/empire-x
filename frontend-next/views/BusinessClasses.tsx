@@ -14,6 +14,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Trans, useTranslation } from 'react-i18next';
+import '@/lib/english/billing';
 import LoadingState from '@/components/ui/LoadingState';
 import '@/lib/english/classes';
 import { GraduationCap, Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
@@ -30,6 +31,8 @@ import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import ErrorState from '@/components/ui/ErrorState';
 import { confirmAction } from '@/lib/confirmAction';
 import { tx } from '@/lib/tx';
+import PlanNote from '@/components/subscription/PlanNote';
+import { usePlanFeatures } from '@/lib/usePlanFeatures';
 
 const EMPTY = { name: '', description: '', starts_on: addDays(todayDay(), 14), schedule_text: '', weeks: '', price: '', is_free: false, capacity: '12', for_children: false };
 type ClassForm = typeof EMPTY;
@@ -106,6 +109,7 @@ export default function BusinessClasses() {
   const [bizLoadFailed, setBizLoadFailed] = useState(false);
   const [bizAttempt, setBizAttempt] = useState(0);
   const [businessId, setBusinessId] = useState('');
+  const plan = usePlanFeatures(businessId || null);
   const [classes, setClasses] = useState<SchoolClass[]>([]);
   const [editing, setEditing] = useState<string | 'new' | null>(null);
   const [saving, setSaving] = useState(false);
@@ -164,6 +168,7 @@ export default function BusinessClasses() {
           </div>
         )}
       </div>
+      {plan.bookingClosed('classes') && <PlanNote text={t('billing.toolNeeds.bookings')} tier="pro" businessId={businessId} testId="bookings-plan-note" />}
 
       {editing === 'new'
         ? <ClassEditor initial={EMPTY} saving={saving} onSave={save} onCancel={() => setEditing(null)} />

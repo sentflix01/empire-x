@@ -16,6 +16,7 @@ import { deleteStoredFiles } from '../lib/storedFiles';
 import { deleteVerificationFolder } from '../lib/verificationRetention';
 import { revokeAllSessions } from '../lib/authSecurityStore';
 import { ModerationError, banAccountRow, cleanReason, endBannedSessions, removeContent, restoreSiteAsAdmin, takeDownSiteAsAdmin } from '../lib/moderation';
+import { EnterpriseError, endEnterprise, listForEnterprise, startEnterprise } from '../lib/enterprise';
 import { isUuid, uuidParams } from '../lib/uuidParams';
 
 const router = Router();
@@ -489,6 +490,40 @@ router.post('/showrooms/:id/restore', async (req: Request, res: Response) => {
     logger.error({ err: (err as Error).message }, 'Admin restore showroom error');
     res.status(500).json({ error: 'Failed to restore the website' });
   }
+});
+
+// ── Enterprise agreements (lib/enterprise.ts) ─────────────────────────────────
+function enterpriseFailed(res: Response, err: unknown): void {
+  if (err instanceof EnterpriseError) { res.status(err.status).json({ error: err.message, code: err.code }); return; }
+  logger.error({ err: (err as Error).message }, 'Admin Enterprise error');
+  apiError.serverError(res, 'Could not change the Enterprise agreement');
+}
+
+/** Running agreements, or any business when searching by name or owner email. */
+router.get('/enterprise', async (req: Request, res: Response) => {
+  try { res.json({ businesses: await listForEnterprise(typeof req.query.q === 'string' ? req.query.q : '') }); }
+  catch (err) { enterpriseFailed(res, err); }
+});
+
+/** Starts or changes an agreement: `{ last_day: "2027-12-31", note }`. The note says what was agreed and goes to the audit log. */
+router.put('/enterprise/:id', async (req: Request, res: Response) => {
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  const note = cleanReason(body.note);
+  if (!note) { res.status(422).json({ error: 'Write what was agreed (contract or payment reference).', code: 'NOTE_REQUIRED' }); return; }
+  try {
+    const result = await startEnterprise(req.params.id, body.last_day);
+    await auditLog({ ...actor(req), action: 'enterprise.set', entity_type: 'business', entity_id: req.params.id, metadata: { last_day: body.last_day, note } });
+    res.json(result);
+  } catch (err) { enterpriseFailed(res, err); }
+});
+
+/** Ends an agreement now. The business keeps Pro until the day that was agreed. */
+router.delete('/enterprise/:id', async (req: Request, res: Response) => {
+  try {
+    const result = await endEnterprise(req.params.id);
+    await auditLog({ ...actor(req), action: 'enterprise.end', entity_type: 'business', entity_id: req.params.id });
+    res.json(result);
+  } catch (err) { enterpriseFailed(res, err); }
 });
 
 // ── Orders ────────────────────────────────────────────────────────────────────

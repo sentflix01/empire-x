@@ -13,7 +13,7 @@ const BIZ = '00000000-0000-4000-8000-0000000000b1';
 const PRODUCT = '00000000-0000-4000-8000-0000000000c1';
 const today = new Date().toISOString();
 const SUMMARY = {
-  generated_at: today, total_orders: 240, revenue: [{ currency: 'ETB', amount: 350 }, { currency: 'USD', amount: 40 }],
+  generated_at: today, full: true, total_orders: 240, revenue: [{ currency: 'ETB', amount: 350 }, { currency: 'USD', amount: 40 }],
   by_status: [{ status: 'paid', count: 200 }, { status: 'payment_reported', count: 40 }],
   last_7_days: [6, 5, 4, 3, 2, 1, 0].map((back) => ({ date: new Date(Date.now() - back * 86_400_000).toISOString().slice(0, 10), orders: 1, saves: 0, revenue: [{ currency: 'ETB', amount: 50 }] })),
   product_count: 130, product_views: 10, product_saves: 3, paid_product_orders: 2,

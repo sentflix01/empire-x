@@ -30,7 +30,7 @@ import { entities } from '@/lib/api/entities';
 import client from '@/lib/api/client';
 import PublishChecklistDialog, { type ChecklistTopic } from '@/components/showroom/PublishChecklistDialog';
 
-type ApiError = { error?: string; message?: string; businessId?: string; requiredTier?: string; draftId?: string } | null;
+type ApiError = { error?: string; message?: string; businessId?: string; requiredTier?: string; reason?: string; draftId?: string } | null;
 
 interface Props {
   site: { id: string; title?: string | null; status?: string | null; slug?: string | null };
@@ -63,6 +63,7 @@ export default function OwnerSiteActions({ site, publicUrl, onStatusChange }: Pr
       if (e?.error === 'subscription_required' && e.businessId) {
         const q = new URLSearchParams({ businessId: e.businessId, draftId: site.id });
         if (e.requiredTier) q.set('requiredTier', e.requiredTier);
+        if (e.reason) q.set('reason', e.reason);
         router.push(`/business/subscription?${q.toString()}`);
         return;
       }

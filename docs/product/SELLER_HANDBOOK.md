@@ -271,7 +271,7 @@ You decide who can reach you. The other person gets no notification.
 | Item | Rate |
 |------|------|
 | **Commission on sales** | **None (0%)** |
-| **Subscription** | Your plan fee: Normal ETB 100, Premium ETB 500, Pro ETB 1,000 per month; Enterprise on custom terms (`backend/lib/subscriptionPlans.ts`) |
+| **Subscription** | Your plan fee: Premium ETB 700, Pro ETB 1,500 per month; Enterprise on custom terms (`backend/lib/subscriptionPlans.ts`) |
 | Payment processing | Whatever your own bank or mobile-money provider charges you; Nodbusiness charges nothing |
 
 The 3% commission and wallet payouts described in older versions of this handbook

@@ -4,7 +4,7 @@
 > (`frontend-next/views/ServiceAgreement.tsx`). That text is what users see; this
 > page carries the same facts with the detail the team and counsel need. Change
 > both together.
-> **Last updated:** 2026-12-22 (§4 what the AI provider receives, NB-585; when admins can open a chat, NB-314); 2026-12-22 (§4 business webhooks do not exist, §5 photos are not sent to the classifier; audit batch 32). 2026-12-21 (§9: a reported story is kept longer than 24 h, audit batch 29; §2, §9, §11: trip and job details, other people and children named in
+> **Last updated:** 2026-12-23 (§9 what account deletion hides and deletes); 2026-12-22 (§4 what the AI provider receives, NB-585; when admins can open a chat, NB-314); 2026-12-22 (§4 business webhooks do not exist, §5 photos are not sent to the classifier; audit batch 32). 2026-12-21 (§9: a reported story is kept longer than 24 h, audit batch 29; §2, §9, §11: trip and job details, other people and children named in
 > orders, newsletter sign-ups; audit batch 28). 2026-12-18 (§9 identity documents: deleted 30 days after the review
 > decision, audit NB-472, decision 2026-12-18). Rebuilt from the code on 2026-12-09
 > (audit NB-024, NB-025, NB-030, NB-031; decision 2026-12-09 "Legal texts and community
@@ -136,7 +136,7 @@ decision entry and must be built before launch.
 
 | Data | Period | What the code does | Gap |
 |---|---|---|---|
-| Account and profile | Until the account is deleted; then deleted or anonymised at once | `anonymizeAccount` in `backend/lib/accountData.ts` runs immediately on `DELETE /api/auth/me` | — |
+| Account and profile | Until the account is deleted; then deleted or anonymised at once | `anonymizeAccount` in `backend/lib/accountData.ts` runs immediately on `DELETE /api/auth/me`. The business page is hidden, and bank details, keys, connections and newsletter sign-ups are deleted | **Gap:** the words and photos of the website, business and products stay (hidden) until part 3 of DECISIONS 2026-12-23 |
 | Posts, comments, stories, reactions, follows, saves, notifications, push subscriptions | Until deleted by the person or the account is deleted. Stories: deleted, with their photo or video, about 24 h after posting. Content a moderator removes: see the next row | Deleted in `DELETE_TABLES`; files removed after commit. Expired stories are deleted within an hour of expiry, with their photo or video (`backend/db/cleanupStories.ts`, audit NB-305), unless the story has an open report or an open appeal, was removed, was the reason for a warning or suspension in the last 180 days, or is under an evidence hold (`storyKeptSql`, audit NB-116). A kept story is not shown to anyone but the reviewing admins | — |
 | Content that is reported or that a moderator removes | Reported: kept at least until the decision. Removed: hidden at once; deleted 180 days after the decision (`REMOVED_CONTENT_RETENTION_DAYS`), or when an appeal closes if later. Kept for that time even after account deletion (audit NB-316) | Daily `moderation-purge` job (`backend/lib/moderationRetention.ts`); `anonymizeAccount` skips kept rows and clears the author's name copies | — |
 | Evidence for a child-safety report or a legal request | 1 year (`EVIDENCE_HOLD_DAYS`), longer only while a hold is extended; kept after account deletion | `evidence_holds` with a snapshot and file references; purge and deletion skip held items until the hold ends | — |

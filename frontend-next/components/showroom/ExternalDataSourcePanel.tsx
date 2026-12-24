@@ -199,7 +199,7 @@ export default function ExternalDataSourcePanel({
       if (!res.ok) {
         const json = await res.json().catch(() => ({}));
         setServerError(json.error === 'upgrade_required'
-          ? tx('studio.source.needsPro', 'External data sources need the Pro plan ($12/month). Upgrade under Business › Subscription.')
+          ? tx('studio.source.needsPro', 'External data sources are coming soon, for Enterprise businesses only. You can still turn off or delete a source you already have.')
           : json.error || `Request failed (${res.status})`);
         return;
       }
@@ -260,6 +260,16 @@ export default function ExternalDataSourcePanel({
   const needsCredential = authMethod !== 'none';
   const isEditMode = !!existingSource;
 
+  // Enterprise only and not live yet (owner, 22 Dec 2026): no new sources, and
+  // the server refuses them. A source saved earlier can still be turned off or deleted.
+  if (!isEditMode) {
+    return (
+      <p role="note" className="mt-3 text-xs text-muted-foreground">
+        <strong>{t('studio.source.title')}:</strong> {t('studio.source.comingSoon')}
+      </p>
+    );
+  }
+
   return (
     <div className="mt-3 rounded-xl border border-border/60 bg-card dark:bg-background overflow-hidden">
       {/* Header */}
@@ -314,6 +324,8 @@ export default function ExternalDataSourcePanel({
 
       {/* Form body */}
       <div className="p-3 space-y-3">
+        {/* Published sites and feed cards do not load this data yet (DECISIONS 2026-12-22). */}
+        <p role="note" className="text-xs text-muted-foreground">{t('studio.source.comingSoon')}</p>
 
         {/* URL input */}
         <div>

@@ -11,8 +11,8 @@
  *   states facts for the owner (delivery times, guarantees, customer counts,
  *   discounts, opening days) — test/businessTemplateClaims.test.ts checks every
  *   type (audit F-002, LEGAL-01).
- * - Starter samples use at most 5 sections so they publish on every paid plan
- *   (backend/lib/builderSectionRequirements.js: more than 5 needs Premium).
+ * - Starter samples stay short (at most 5 sections) and publish on Free;
+ *   lib/sampleLevels.ts replaces a section above the level of the sample.
  * - Only freemium sections in Starter; Premium samples may use Premium sections
  *   (map, booking), never Pro ones.
  * - Behind the flag commerce_starter_content (docs/product/FEATURE_FLAGS.md).

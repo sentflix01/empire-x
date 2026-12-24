@@ -58,7 +58,7 @@ When you deploy, add an entry at the top of the DEPLOYED section:
 **Impact:** Nodbusiness became a subscription-only platform where buyers pay sellers directly
 - **Platform model (2026-10-16):** Nodbusiness no longer holds buyer money. Commission is 0%; wallet top-up, debit, refund and order checkout return 410 (`docs/decisions/platform-model-decisions.md`)
 - **Direct orders:** guest or signed-in orders paid straight to the seller's listed accounts; "I've paid" / confirm / reject flow, receipts in private storage, 7-day expiry
-- **Business subscriptions:** Normal / Premium / Pro (ETB 100 / 500 / 1,000; USD $1 / $5 / $10 outside Ethiopia) billed through Chapa (ETB) and Stripe (USD); draft deletion after 3 days, 24 h grace and day-10 deletion after expiry
+- **Business subscriptions:** Premium / Pro (ETB 700 / 1,500; USD $9 / $19 outside Ethiopia; one small website is free; Normal no longer sold since 2026-12-22) billed through Chapa (ETB) and Stripe (USD); draft deletion after 3 days, 24 h grace and day-10 deletion after expiry
 - **Security:** optional TOTP two-factor sign-in with recovery codes (required for admins in production), access token held in memory only, upload magic-byte checks, shared Redis rate-limit counts for sensitive endpoints
 - **Commerce:** bookable rooms (room types and blocked dates), business reviews, payment accounts, quick replies
 - **Infra:** Supabase Storage as the primary file store (ADR-017); migrations through `migrate92.js`; docs-freshness CI gate

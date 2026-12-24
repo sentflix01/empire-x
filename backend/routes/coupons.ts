@@ -2,13 +2,15 @@ import { Router } from 'express';
 import type { Request, Response } from 'express';
 import pool from '../db/pool';
 import { requireAuth } from '../middleware/auth';
+import { checkTierLimit } from '../middleware/tierLimit';
 import { isUuid } from '../lib/uuidParams';
 import { isAdminWithMfa } from '../lib/adminMfa';
 import { recordAdminOverride } from '../lib/adminOverride';
 
 const router = Router();
 
-router.post('/', requireAuth, async (req: Request, res: Response) => {
+// New codes need Premium; codes a seller already has keep working.
+router.post('/', requireAuth, checkTierLimit('coupons'), async (req: Request, res: Response) => {
   const { code, discount_type, discount_value, min_order, usage_limit, expires_at } = req.body as Record<string, unknown>;
   if (!code || !discount_type || discount_value == null) {
     res.status(400).json({ error: 'code, discount_type, and discount_value are required' }); return;

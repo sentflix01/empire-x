@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **565** across **67** mounted modules · Generated: 2026-12-23
+> Endpoints: **569** across **67** mounted modules · Generated: 2026-12-24
 
 | Legend | Meaning |
 |---|---|
@@ -18,8 +18,8 @@ Every error is JSON with an `error` field. Three shapes are in use (counted from
 
 | Shape | Example | Where | Count |
 |---|---|---|---|
-| A, standard | `{ "error": "Order not found", "code": "NOT_FOUND", "request_id": "…" }` | `lib/apiError.ts` helpers, sign-in checks, some handlers | 578 helper calls + 143 direct |
-| B, message only | `{ "error": "Forbidden" }` | older handlers that write `res.status(…).json` directly | 716 |
+| A, standard | `{ "error": "Order not found", "code": "NOT_FOUND", "request_id": "…" }` | `lib/apiError.ts` helpers, sign-in checks, some handlers | 590 helper calls + 144 direct |
+| B, message only | `{ "error": "Forbidden" }` | older handlers that write `res.status(…).json` directly | 715 |
 | C, code in `error` | `{ "error": "messages_not_allowed", "code": "MESSAGES_NOT_ALLOWED", "message": "…" }` | a few handlers that also return a readable `message` | 64 |
 
 Direct `res.status(4xx/5xx).json` calls in routes: 923. Clients should show `message` when `error` is a snake_case code, else `error`, and branch on `code` when present (`frontend-next/lib/apiErrorMessage.ts` does this). New code uses shape A; `backend/__tests__/errorEnvelope.test.ts` fails when the number of direct calls grows (audit NB-050). Common codes: `422 VALIDATION_ERROR`, `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND`, `429 RATE_LIMITED`, `500 INTERNAL_ERROR`. Every response also carries `API-Version: 1`.
@@ -67,7 +67,7 @@ List endpoints cap the page size: a requested `limit` above the endpoint's maxim
 The files are found by the generator (handlers that read `cursor` or `offset` from the query); an endpoint's own section and handler give its maximum.
 
 ## Contents
-- [`admin`](#admin--admin) (23)
+- [`admin`](#admin--admin) (26)
 - [`ai`](#ai--ai) (4)
 - [`appeals`](#appeals--appeals-against-moderation-decisions-audit-nb-012) (6)
 - [`auth`](#auth--authentication-endpoints) (29)
@@ -123,7 +123,7 @@ The files are found by the generator (handlers that read `cursor` or `offset` fr
 - [`showrooms`](#showrooms--showrooms) (15)
 - [`social`](#social--how-you-relate-to-another-person-and-your-privacy) (10)
 - [`stories`](#stories--stories) (8)
-- [`subscriptions`](#subscriptions--business-subscription-lifecycle) (5)
+- [`subscriptions`](#subscriptions--business-subscription-lifecycle) (6)
 - [`subscriptionsEtb`](#subscriptionsetb--prepaid-etb-subscriptions-through-chapa-phase-1) (10)
 - [`suggestions`](#suggestions--suggestions) (2)
 - [`telegram`](#telegram--telegram) (8)
@@ -140,38 +140,41 @@ The files are found by the generator (handlers that read `cursor` or `offset` fr
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/admin/stats` | 👑 admin | routes/admin.ts:41 |
-| `GET` | `/api/admin/users` | 👑 admin | routes/admin.ts:69 |
-| `PUT` | `/api/admin/users/:id/role` | 👑 admin | routes/admin.ts:102 |
-| `DELETE` | `/api/admin/users/:id` | 👑 admin | routes/admin.ts:141 |
-| `POST` | `/api/admin/users/:id/ban` | 👑 admin | routes/admin.ts:221 |
-| `POST` | `/api/admin/users/:id/unban` | 👑 admin | routes/admin.ts:233 |
-| `GET` | `/api/admin/verifications` | 👑 admin | routes/admin.ts:248 |
-| `POST` | `/api/admin/verifications/:userId` | 👑 admin | routes/admin.ts:263 |
-| `DELETE` | `/api/admin/verifications/:userId` | 👑 admin | routes/admin.ts:296 |
-| `GET` | `/api/admin/business-deletions` | 👑 admin | routes/admin.ts:313 |
-| `POST` | `/api/admin/business-deletions/:id/approve` | 👑 admin | routes/admin.ts:345 |
-| `POST` | `/api/admin/business-deletions/:id/reject` | 👑 admin | routes/admin.ts:353 |
-| `GET` | `/api/admin/posts` | 👑 admin | routes/admin.ts:364 |
-| `DELETE` | `/api/admin/posts/:id` | 👑 admin | routes/admin.ts:399 |
-| `GET` | `/api/admin/products` | 👑 admin | routes/admin.ts:409 |
-| `DELETE` | `/api/admin/products/:id` | 👑 admin | routes/admin.ts:423 |
-| `GET` | `/api/admin/showrooms` | 👑 admin | routes/admin.ts:432 |
-| `POST` | `/api/admin/showrooms/:id/takedown` | 👑 admin | routes/admin.ts:463 |
-| `POST` | `/api/admin/showrooms/:id/restore` | 👑 admin | routes/admin.ts:480 |
-| `GET` | `/api/admin/orders` | 👑 admin | routes/admin.ts:495 |
-| `PUT` | `/api/admin/users/:id/verify` | 👑 admin | routes/admin.ts:513 |
-| `GET` | `/api/admin/stats/revenue` | 👑 admin | routes/admin.ts:522 |
-| `GET` | `/api/admin/audit-logs` | 👑 admin | routes/admin.ts:542 |
+| `GET` | `/api/admin/stats` | 👑 admin | routes/admin.ts:42 |
+| `GET` | `/api/admin/users` | 👑 admin | routes/admin.ts:70 |
+| `PUT` | `/api/admin/users/:id/role` | 👑 admin | routes/admin.ts:103 |
+| `DELETE` | `/api/admin/users/:id` | 👑 admin | routes/admin.ts:142 |
+| `POST` | `/api/admin/users/:id/ban` | 👑 admin | routes/admin.ts:222 |
+| `POST` | `/api/admin/users/:id/unban` | 👑 admin | routes/admin.ts:234 |
+| `GET` | `/api/admin/verifications` | 👑 admin | routes/admin.ts:249 |
+| `POST` | `/api/admin/verifications/:userId` | 👑 admin | routes/admin.ts:264 |
+| `DELETE` | `/api/admin/verifications/:userId` | 👑 admin | routes/admin.ts:297 |
+| `GET` | `/api/admin/business-deletions` | 👑 admin | routes/admin.ts:314 |
+| `POST` | `/api/admin/business-deletions/:id/approve` | 👑 admin | routes/admin.ts:346 |
+| `POST` | `/api/admin/business-deletions/:id/reject` | 👑 admin | routes/admin.ts:354 |
+| `GET` | `/api/admin/posts` | 👑 admin | routes/admin.ts:365 |
+| `DELETE` | `/api/admin/posts/:id` | 👑 admin | routes/admin.ts:400 |
+| `GET` | `/api/admin/products` | 👑 admin | routes/admin.ts:410 |
+| `DELETE` | `/api/admin/products/:id` | 👑 admin | routes/admin.ts:424 |
+| `GET` | `/api/admin/showrooms` | 👑 admin | routes/admin.ts:433 |
+| `POST` | `/api/admin/showrooms/:id/takedown` | 👑 admin | routes/admin.ts:464 |
+| `POST` | `/api/admin/showrooms/:id/restore` | 👑 admin | routes/admin.ts:481 |
+| `GET` | `/api/admin/enterprise` | 👑 admin | routes/admin.ts:503 |
+| `PUT` | `/api/admin/enterprise/:id` | 👑 admin | routes/admin.ts:509 |
+| `DELETE` | `/api/admin/enterprise/:id` | 👑 admin | routes/admin.ts:521 |
+| `GET` | `/api/admin/orders` | 👑 admin | routes/admin.ts:530 |
+| `PUT` | `/api/admin/users/:id/verify` | 👑 admin | routes/admin.ts:548 |
+| `GET` | `/api/admin/stats/revenue` | 👑 admin | routes/admin.ts:557 |
+| `GET` | `/api/admin/audit-logs` | 👑 admin | routes/admin.ts:577 |
 
 ## ai — ai
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/ai/status` | 🌐 public | routes/ai.ts:56 |
-| `POST` | `/api/ai/generate-description` | 🔒 auth | routes/ai.ts:82 |
-| `POST` | `/api/ai/chat` | 🔒 auth | routes/ai.ts:205 |
-| `POST` | `/api/ai/chat/stream` | 🔒 auth | routes/ai.ts:231 |
+| `GET` | `/api/ai/status` | 🌐 public | routes/ai.ts:36 |
+| `POST` | `/api/ai/generate-description` | 🔒 auth | routes/ai.ts:62 |
+| `POST` | `/api/ai/chat` | 🔒 auth | routes/ai.ts:186 |
+| `POST` | `/api/ai/chat/stream` | 🔒 auth | routes/ai.ts:212 |
 
 ## appeals — appeals against moderation decisions (audit NB-012).
 
@@ -230,29 +233,29 @@ The files are found by the generator (handlers that read `cursor` or `offset` fr
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/businesses/:businessId/services` | ⚪ optional | routes/businessAppointments.ts:176 |
-| `POST` | `/api/businesses/:businessId/services` | 🔒 auth | routes/businessAppointments.ts:208 |
-| `PUT` | `/api/businesses/:businessId/services/:serviceId` | 🔒 auth | routes/businessAppointments.ts:230 |
-| `DELETE` | `/api/businesses/:businessId/services/:serviceId` | 🔒 auth | routes/businessAppointments.ts:252 |
-| `GET` | `/api/businesses/:businessId/services/:serviceId/slots` | ⚪ optional | routes/businessAppointments.ts:269 |
-| `GET` | `/api/businesses/:businessId/availability` | 🔒 auth | routes/businessAppointments.ts:312 |
-| `PUT` | `/api/businesses/:businessId/availability` | 🔒 auth | routes/businessAppointments.ts:320 |
-| `POST` | `/api/businesses/:businessId/availability/blocks` | 🔒 auth | routes/businessAppointments.ts:354 |
-| `DELETE` | `/api/businesses/:businessId/availability/blocks/:blockId` | 🔒 auth | routes/businessAppointments.ts:372 |
-| `GET` | `/api/businesses/:businessId/appointments` | 🔒 auth | routes/businessAppointments.ts:384 |
-| `GET` | `/api/businesses/:businessId/staff` | 🔒 auth | routes/businessAppointments.ts:472 |
-| `POST` | `/api/businesses/:businessId/staff` | 🔒 auth | routes/businessAppointments.ts:480 |
-| `PUT` | `/api/businesses/:businessId/staff/:staffId` | 🔒 auth | routes/businessAppointments.ts:514 |
-| `DELETE` | `/api/businesses/:businessId/staff/:staffId` | 🔒 auth | routes/businessAppointments.ts:547 |
+| `GET` | `/api/businesses/:businessId/services` | ⚪ optional | routes/businessAppointments.ts:179 |
+| `POST` | `/api/businesses/:businessId/services` | 🔒 auth | routes/businessAppointments.ts:213 |
+| `PUT` | `/api/businesses/:businessId/services/:serviceId` | 🔒 auth | routes/businessAppointments.ts:237 |
+| `DELETE` | `/api/businesses/:businessId/services/:serviceId` | 🔒 auth | routes/businessAppointments.ts:264 |
+| `GET` | `/api/businesses/:businessId/services/:serviceId/slots` | ⚪ optional | routes/businessAppointments.ts:281 |
+| `GET` | `/api/businesses/:businessId/availability` | 🔒 auth | routes/businessAppointments.ts:326 |
+| `PUT` | `/api/businesses/:businessId/availability` | 🔒 auth | routes/businessAppointments.ts:334 |
+| `POST` | `/api/businesses/:businessId/availability/blocks` | 🔒 auth | routes/businessAppointments.ts:368 |
+| `DELETE` | `/api/businesses/:businessId/availability/blocks/:blockId` | 🔒 auth | routes/businessAppointments.ts:386 |
+| `GET` | `/api/businesses/:businessId/appointments` | 🔒 auth | routes/businessAppointments.ts:398 |
+| `GET` | `/api/businesses/:businessId/staff` | 🔒 auth | routes/businessAppointments.ts:486 |
+| `POST` | `/api/businesses/:businessId/staff` | 🔒 auth | routes/businessAppointments.ts:494 |
+| `PUT` | `/api/businesses/:businessId/staff/:staffId` | 🔒 auth | routes/businessAppointments.ts:529 |
+| `DELETE` | `/api/businesses/:businessId/staff/:staffId` | 🔒 auth | routes/businessAppointments.ts:562 |
 
 ## businessClasses — a school's course intakes and classes with a
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/businesses/:businessId/classes/` | ⚪ optional | routes/businessClasses.ts:49 |
-| `POST` | `/api/businesses/:businessId/classes/` | 🔒 auth | routes/businessClasses.ts:65 |
-| `PUT` | `/api/businesses/:businessId/classes/:classId` | 🔒 auth | routes/businessClasses.ts:86 |
-| `DELETE` | `/api/businesses/:businessId/classes/:classId` | 🔒 auth | routes/businessClasses.ts:149 |
+| `GET` | `/api/businesses/:businessId/classes/` | ⚪ optional | routes/businessClasses.ts:51 |
+| `POST` | `/api/businesses/:businessId/classes/` | 🔒 auth | routes/businessClasses.ts:67 |
+| `PUT` | `/api/businesses/:businessId/classes/:classId` | 🔒 auth | routes/businessClasses.ts:89 |
+| `DELETE` | `/api/businesses/:businessId/classes/:classId` | 🔒 auth | routes/businessClasses.ts:152 |
 
 ## businessDeliveries — parcel tracking by reference number
 
@@ -303,23 +306,23 @@ The files are found by the generator (handlers that read `cursor` or `offset` fr
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/businesses/:businessId/rooms/` | ⚪ optional | routes/businessRooms.ts:38 |
-| `POST` | `/api/businesses/:businessId/rooms/` | 🔒 auth | routes/businessRooms.ts:82 |
-| `PUT` | `/api/businesses/:businessId/rooms/:roomId` | 🔒 auth | routes/businessRooms.ts:106 |
-| `DELETE` | `/api/businesses/:businessId/rooms/:roomId` | 🔒 auth | routes/businessRooms.ts:133 |
-| `GET` | `/api/businesses/:businessId/rooms/bookings` | 🔒 auth | routes/businessRooms.ts:148 |
+| `GET` | `/api/businesses/:businessId/rooms/` | ⚪ optional | routes/businessRooms.ts:40 |
+| `POST` | `/api/businesses/:businessId/rooms/` | 🔒 auth | routes/businessRooms.ts:84 |
+| `PUT` | `/api/businesses/:businessId/rooms/:roomId` | 🔒 auth | routes/businessRooms.ts:109 |
+| `DELETE` | `/api/businesses/:businessId/rooms/:roomId` | 🔒 auth | routes/businessRooms.ts:136 |
+| `GET` | `/api/businesses/:businessId/rooms/bookings` | 🔒 auth | routes/businessRooms.ts:151 |
 
 ## businessTours — a business's tours and their departure dates
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/businesses/:businessId/tours/` | ⚪ optional | routes/businessTours.ts:52 |
-| `POST` | `/api/businesses/:businessId/tours/` | 🔒 auth | routes/businessTours.ts:78 |
-| `PUT` | `/api/businesses/:businessId/tours/:tourId` | 🔒 auth | routes/businessTours.ts:98 |
-| `DELETE` | `/api/businesses/:businessId/tours/:tourId` | 🔒 auth | routes/businessTours.ts:118 |
-| `POST` | `/api/businesses/:businessId/tours/:tourId/departures` | 🔒 auth | routes/businessTours.ts:134 |
-| `PUT` | `/api/businesses/:businessId/tours/:tourId/departures/:departureId` | 🔒 auth | routes/businessTours.ts:159 |
-| `DELETE` | `/api/businesses/:businessId/tours/:tourId/departures/:departureId` | 🔒 auth | routes/businessTours.ts:191 |
+| `GET` | `/api/businesses/:businessId/tours/` | ⚪ optional | routes/businessTours.ts:54 |
+| `POST` | `/api/businesses/:businessId/tours/` | 🔒 auth | routes/businessTours.ts:80 |
+| `PUT` | `/api/businesses/:businessId/tours/:tourId` | 🔒 auth | routes/businessTours.ts:101 |
+| `DELETE` | `/api/businesses/:businessId/tours/:tourId` | 🔒 auth | routes/businessTours.ts:121 |
+| `POST` | `/api/businesses/:businessId/tours/:tourId/departures` | 🔒 auth | routes/businessTours.ts:137 |
+| `PUT` | `/api/businesses/:businessId/tours/:tourId/departures/:departureId` | 🔒 auth | routes/businessTours.ts:162 |
+| `DELETE` | `/api/businesses/:businessId/tours/:tourId/departures/:departureId` | 🔒 auth | routes/businessTours.ts:194 |
 
 ## businessWebhooks — Business webhook management
 
@@ -351,12 +354,12 @@ The files are found by the generator (handlers that read `cursor` or `offset` fr
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `POST` | `/api/coupons/` | 🔒 auth | routes/coupons.ts:11 |
-| `GET` | `/api/coupons/mine` | 🔒 auth | routes/coupons.ts:40 |
-| `POST` | `/api/coupons/validate` | 🌐 public | routes/coupons.ts:47 |
-| `POST` | `/api/coupons/use` | 🔒 auth | routes/coupons.ts:77 |
-| `PATCH` | `/api/coupons/:id/toggle` | 🔒 auth | routes/coupons.ts:83 |
-| `DELETE` | `/api/coupons/:id` | 🔒 auth | routes/coupons.ts:94 |
+| `POST` | `/api/coupons/` | 🔒 auth | routes/coupons.ts:13 |
+| `GET` | `/api/coupons/mine` | 🔒 auth | routes/coupons.ts:42 |
+| `POST` | `/api/coupons/validate` | 🌐 public | routes/coupons.ts:49 |
+| `POST` | `/api/coupons/use` | 🔒 auth | routes/coupons.ts:79 |
+| `PATCH` | `/api/coupons/:id/toggle` | 🔒 auth | routes/coupons.ts:85 |
+| `DELETE` | `/api/coupons/:id` | 🔒 auth | routes/coupons.ts:96 |
 
 ## delivery — delivery
 
@@ -396,42 +399,42 @@ The files are found by the generator (handlers that read `cursor` or `offset` fr
 | `GET` | `/api/direct-orders/checkout-info` | ⚪ optional | routes/directOrders.ts:102 |
 | `POST` | `/api/direct-orders/requests` | ⚪ optional | routes/directOrders.ts:234 |
 | `POST` | `/api/direct-orders/bookings` | ⚪ optional | routes/directOrders.ts:340 |
-| `POST` | `/api/direct-orders/tour-bookings` | ⚪ optional | routes/directOrders.ts:473 |
-| `POST` | `/api/direct-orders/` | ⚪ optional | routes/directOrders.ts:732 |
-| `POST` | `/api/direct-orders/cart` | ⚪ optional | routes/directOrders.ts:745 |
-| `POST` | `/api/direct-orders/quote` | ⚪ optional | routes/directOrders.ts:770 |
-| `GET` | `/api/direct-orders/:id/items` | 🔒 auth | routes/directOrders.ts:804 |
-| `GET` | `/api/direct-orders/link/:token` | 🌐 public | routes/directOrders.ts:833 |
-| `POST` | `/api/direct-orders/link/:token/report-payment` | 🌐 public | routes/directOrders.ts:871 |
-| `POST` | `/api/direct-orders/:id/report-payment` | 🔒 auth | routes/directOrders.ts:879 |
-| `POST` | `/api/direct-orders/:id/confirm-payment` | 🔒 auth | routes/directOrders.ts:889 |
-| `POST` | `/api/direct-orders/:id/reject-payment` | 🔒 auth | routes/directOrders.ts:916 |
-| `GET` | `/api/direct-orders/menu/times` | 🌐 public | routes/directOrders.ts:953 |
-| `POST` | `/api/direct-orders/menu/quote` | ⚪ optional | routes/directOrders.ts:967 |
-| `POST` | `/api/direct-orders/menu` | ⚪ optional | routes/directOrders.ts:985 |
-| `POST` | `/api/direct-orders/catering` | ⚪ optional | routes/directOrders.ts:1139 |
-| `POST` | `/api/direct-orders/event-request` | ⚪ optional | routes/directOrders.ts:1140 |
-| `POST` | `/api/direct-orders/quote-request` | ⚪ optional | routes/directOrders.ts:1177 |
-| `POST` | `/api/direct-orders/job-application` | ⚪ optional | routes/directOrders.ts:1265 |
-| `POST` | `/api/direct-orders/vehicle-enquiry` | ⚪ optional | routes/directOrders.ts:1329 |
-| `POST` | `/api/direct-orders/unit-enquiry` | ⚪ optional | routes/directOrders.ts:1403 |
-| `POST` | `/api/direct-orders/animal-enquiry` | ⚪ optional | routes/directOrders.ts:1544 |
-| `POST` | `/api/direct-orders/item-enquiry` | ⚪ optional | routes/directOrders.ts:1552 |
-| `POST` | `/api/direct-orders/lot-request` | ⚪ optional | routes/directOrders.ts:1566 |
-| `POST` | `/api/direct-orders/enrolments` | ⚪ optional | routes/directOrders.ts:1658 |
-| `POST` | `/api/direct-orders/:id/offer-place` | 🔒 auth | routes/directOrders.ts:1777 |
-| `POST` | `/api/direct-orders/school-application` | ⚪ optional | routes/directOrders.ts:1825 |
-| `POST` | `/api/direct-orders/gifts` | ⚪ optional | routes/directOrders.ts:1905 |
-| `POST` | `/api/direct-orders/:id/resend-gift-code` | 🔒 auth | routes/directOrders.ts:1953 |
-| `POST` | `/api/direct-orders/appointments` | ⚪ optional | routes/directOrders.ts:2001 |
-| `POST` | `/api/direct-orders/link/:token/cancel` | 🌐 public | routes/directOrders.ts:2215 |
-| `POST` | `/api/direct-orders/:id/cancel-booking` | 🔒 auth | routes/directOrders.ts:2223 |
-| `POST` | `/api/direct-orders/:id/attended` | 🔒 auth | routes/directOrders.ts:2237 |
-| `POST` | `/api/direct-orders/:id/no-show` | 🔒 auth | routes/directOrders.ts:2252 |
-| `POST` | `/api/direct-orders/:id/set-price` | 🔒 auth | routes/directOrders.ts:2270 |
-| `POST` | `/api/direct-orders/:id/decline-request` | 🔒 auth | routes/directOrders.ts:2332 |
-| `GET` | `/api/direct-orders/link/:token/receipt` | 🌐 public | routes/directOrders.ts:2374 |
-| `GET` | `/api/direct-orders/:id/receipt` | 🔒 auth | routes/directOrders.ts:2382 |
+| `POST` | `/api/direct-orders/tour-bookings` | ⚪ optional | routes/directOrders.ts:474 |
+| `POST` | `/api/direct-orders/` | ⚪ optional | routes/directOrders.ts:734 |
+| `POST` | `/api/direct-orders/cart` | ⚪ optional | routes/directOrders.ts:747 |
+| `POST` | `/api/direct-orders/quote` | ⚪ optional | routes/directOrders.ts:772 |
+| `GET` | `/api/direct-orders/:id/items` | 🔒 auth | routes/directOrders.ts:806 |
+| `GET` | `/api/direct-orders/link/:token` | 🌐 public | routes/directOrders.ts:835 |
+| `POST` | `/api/direct-orders/link/:token/report-payment` | 🌐 public | routes/directOrders.ts:873 |
+| `POST` | `/api/direct-orders/:id/report-payment` | 🔒 auth | routes/directOrders.ts:881 |
+| `POST` | `/api/direct-orders/:id/confirm-payment` | 🔒 auth | routes/directOrders.ts:891 |
+| `POST` | `/api/direct-orders/:id/reject-payment` | 🔒 auth | routes/directOrders.ts:918 |
+| `GET` | `/api/direct-orders/menu/times` | 🌐 public | routes/directOrders.ts:955 |
+| `POST` | `/api/direct-orders/menu/quote` | ⚪ optional | routes/directOrders.ts:969 |
+| `POST` | `/api/direct-orders/menu` | ⚪ optional | routes/directOrders.ts:987 |
+| `POST` | `/api/direct-orders/catering` | ⚪ optional | routes/directOrders.ts:1141 |
+| `POST` | `/api/direct-orders/event-request` | ⚪ optional | routes/directOrders.ts:1142 |
+| `POST` | `/api/direct-orders/quote-request` | ⚪ optional | routes/directOrders.ts:1179 |
+| `POST` | `/api/direct-orders/job-application` | ⚪ optional | routes/directOrders.ts:1267 |
+| `POST` | `/api/direct-orders/vehicle-enquiry` | ⚪ optional | routes/directOrders.ts:1331 |
+| `POST` | `/api/direct-orders/unit-enquiry` | ⚪ optional | routes/directOrders.ts:1405 |
+| `POST` | `/api/direct-orders/animal-enquiry` | ⚪ optional | routes/directOrders.ts:1546 |
+| `POST` | `/api/direct-orders/item-enquiry` | ⚪ optional | routes/directOrders.ts:1554 |
+| `POST` | `/api/direct-orders/lot-request` | ⚪ optional | routes/directOrders.ts:1568 |
+| `POST` | `/api/direct-orders/enrolments` | ⚪ optional | routes/directOrders.ts:1660 |
+| `POST` | `/api/direct-orders/:id/offer-place` | 🔒 auth | routes/directOrders.ts:1780 |
+| `POST` | `/api/direct-orders/school-application` | ⚪ optional | routes/directOrders.ts:1828 |
+| `POST` | `/api/direct-orders/gifts` | ⚪ optional | routes/directOrders.ts:1908 |
+| `POST` | `/api/direct-orders/:id/resend-gift-code` | 🔒 auth | routes/directOrders.ts:1957 |
+| `POST` | `/api/direct-orders/appointments` | ⚪ optional | routes/directOrders.ts:2005 |
+| `POST` | `/api/direct-orders/link/:token/cancel` | 🌐 public | routes/directOrders.ts:2220 |
+| `POST` | `/api/direct-orders/:id/cancel-booking` | 🔒 auth | routes/directOrders.ts:2228 |
+| `POST` | `/api/direct-orders/:id/attended` | 🔒 auth | routes/directOrders.ts:2242 |
+| `POST` | `/api/direct-orders/:id/no-show` | 🔒 auth | routes/directOrders.ts:2257 |
+| `POST` | `/api/direct-orders/:id/set-price` | 🔒 auth | routes/directOrders.ts:2275 |
+| `POST` | `/api/direct-orders/:id/decline-request` | 🔒 auth | routes/directOrders.ts:2337 |
+| `GET` | `/api/direct-orders/link/:token/receipt` | 🌐 public | routes/directOrders.ts:2379 |
+| `GET` | `/api/direct-orders/:id/receipt` | 🔒 auth | routes/directOrders.ts:2387 |
 
 ## docs — docs
 
@@ -457,7 +460,7 @@ The files are found by the generator (handlers that read `cursor` or `offset` fr
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/feed/businesses` | ⚪ optional | routes/feed.ts:48 |
+| `GET` | `/api/feed/businesses` | ⚪ optional | routes/feed.ts:49 |
 
 ## flags — flags
 
@@ -567,12 +570,12 @@ The files are found by the generator (handlers that read `cursor` or `offset` fr
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/livez` | 🌐 public | index.ts:140 |
-| `GET` | `/readyz` | 🌐 public | index.ts:141 |
-| `GET` | `/api/health` | ⚪ optional | index.ts:376 |
-| `GET` | `/health` | ⚪ optional | index.ts:376 |
-| `GET` | `/api/metrics` | 👑 admin | index.ts:455 |
-| `GET` | `/metrics` | 👑 admin | index.ts:455 |
+| `GET` | `/livez` | 🌐 public | index.ts:141 |
+| `GET` | `/readyz` | 🌐 public | index.ts:142 |
+| `GET` | `/api/health` | ⚪ optional | index.ts:377 |
+| `GET` | `/health` | ⚪ optional | index.ts:377 |
+| `GET` | `/api/metrics` | 👑 admin | index.ts:456 |
+| `GET` | `/metrics` | 👑 admin | index.ts:456 |
 
 ## internalJobs — run scheduled jobs on request.
 
@@ -592,7 +595,7 @@ The files are found by the generator (handlers that read `cursor` or `offset` fr
 | Method | Path | Auth | Source |
 |---|---|---|---|
 | `GET` | `/api/maps/nearby/product-search` | ⚪ optional | routes/maps.ts:62 |
-| `GET` | `/api/maps/nearby` | ⚪ optional | routes/maps.ts:150 |
+| `GET` | `/api/maps/nearby` | ⚪ optional | routes/maps.ts:151 |
 
 ## messages — Conversations and real-time messaging
 
@@ -608,47 +611,47 @@ The files are found by the generator (handlers that read `cursor` or `offset` fr
 | `POST` | `/api/messages/conversations/:id/accept` | 🔒 auth | routes/messages.ts:367 |
 | `DELETE` | `/api/messages/conversations/:id/for-me` | 🔒 auth | routes/messages.ts:391 |
 | `POST` | `/api/messages/conversations/find-or-create` | 🔒 auth | routes/messages.ts:394 |
-| `POST` | `/api/messages/conversations/business` | 🔒 auth | routes/messages.ts:498 |
-| `GET` | `/api/messages/quick-replies` | 🔒 auth | routes/messages.ts:516 |
-| `PUT` | `/api/messages/quick-replies` | 🔒 auth | routes/messages.ts:525 |
-| `POST` | `/api/messages/conversations` | 🔒 auth | routes/messages.ts:553 |
-| `PUT` | `/api/messages/conversations/:id` | 🔒 auth | routes/messages.ts:579 |
-| `GET` | `/api/messages/conversations/:convId/messages` | 🔒 auth | routes/messages.ts:604 |
-| `POST` | `/api/messages/conversations/:convId/messages` | 🔒 auth | routes/messages.ts:630 |
-| `POST` | `/api/messages/conversations/:convId/attachments` | 🔒 auth | routes/messages.ts:674 |
-| `GET` | `/api/messages/messages/:id/media` | 🔒 auth | routes/messages.ts:704 |
-| `PUT` | `/api/messages/messages/:id` | 🔒 auth | routes/messages.ts:798 |
-| `DELETE` | `/api/messages/messages/:id` | 🔒 auth | routes/messages.ts:799 |
-| `DELETE` | `/api/messages/messages/:id/for-me` | 🔒 auth | routes/messages.ts:800 |
-| `DELETE` | `/api/messages/conversations/:id/history` | 🔒 auth | routes/messages.ts:803 |
-| `POST` | `/api/messages/conversations/:id/leave` | 🔒 auth | routes/messages.ts:805 |
-| `POST` | `/api/messages/conversations/:id/members` | 🔒 auth | routes/messages.ts:834 |
-| `DELETE` | `/api/messages/conversations/:id/members/:userId` | 🔒 auth | routes/messages.ts:852 |
-| `PUT` | `/api/messages/conversations/:id/members/:userId` | 🔒 auth | routes/messages.ts:866 |
-| `DELETE` | `/api/messages/conversations/:id` | 🔒 auth | routes/messages.ts:892 |
-| `PUT` | `/api/messages/presence` | 🔒 auth | routes/messages.ts:909 |
-| `GET` | `/api/messages/presence/:userId` | 🔒 auth | routes/messages.ts:926 |
-| `PUT` | `/api/messages/presence/settings` | 🔒 auth | routes/messages.ts:952 |
-| `POST` | `/api/messages/block/:targetId` | 🔒 auth | routes/messages.ts:988 |
-| `DELETE` | `/api/messages/block/:targetId` | 🔒 auth | routes/messages.ts:989 |
-| `GET` | `/api/messages/block/:targetId` | 🔒 auth | routes/messages.ts:994 |
-| `POST` | `/api/messages/messages/:id/forward` | 🔒 auth | routes/messages.ts:1027 |
-| `POST` | `/api/messages/inquiry` | 🔒 auth | routes/messages.ts:1031 |
-| `POST` | `/api/messages/messages/:id/reactions` | 🔒 auth | routes/messages.ts:1101 |
-| `DELETE` | `/api/messages/messages/:id/reactions` | 🔒 auth | routes/messages.ts:1126 |
-| `GET` | `/api/messages/messages/:id/reactions` | 🔒 auth | routes/messages.ts:1153 |
-| `GET` | `/api/messages/search` | 🔒 auth | routes/messages.ts:1185 |
-| `POST` | `/api/messages/messages/:id/pin` | 🔒 auth | routes/messages.ts:1224 |
-| `DELETE` | `/api/messages/messages/:id/pin` | 🔒 auth | routes/messages.ts:1250 |
-| `GET` | `/api/messages/conversations/:convId/pins` | 🔒 auth | routes/messages.ts:1272 |
-| `POST` | `/api/messages/saved/:id` | 🔒 auth | routes/messages.ts:1294 |
-| `DELETE` | `/api/messages/saved/:id` | 🔒 auth | routes/messages.ts:1316 |
-| `GET` | `/api/messages/saved` | 🔒 auth | routes/messages.ts:1328 |
-| `POST` | `/api/messages/share-product` | 🔒 auth | routes/messages.ts:1357 |
-| `PUT` | `/api/messages/:id` | 🔒 auth | routes/messages.ts:1410 |
-| `DELETE` | `/api/messages/:id` | 🔒 auth | routes/messages.ts:1411 |
-| `DELETE` | `/api/messages/:id/for-me` | 🔒 auth | routes/messages.ts:1412 |
-| `POST` | `/api/messages/:id/forward` | 🔒 auth | routes/messages.ts:1413 |
+| `POST` | `/api/messages/conversations/business` | 🔒 auth | routes/messages.ts:499 |
+| `GET` | `/api/messages/quick-replies` | 🔒 auth | routes/messages.ts:517 |
+| `PUT` | `/api/messages/quick-replies` | 🔒 auth | routes/messages.ts:526 |
+| `POST` | `/api/messages/conversations` | 🔒 auth | routes/messages.ts:554 |
+| `PUT` | `/api/messages/conversations/:id` | 🔒 auth | routes/messages.ts:580 |
+| `GET` | `/api/messages/conversations/:convId/messages` | 🔒 auth | routes/messages.ts:605 |
+| `POST` | `/api/messages/conversations/:convId/messages` | 🔒 auth | routes/messages.ts:631 |
+| `POST` | `/api/messages/conversations/:convId/attachments` | 🔒 auth | routes/messages.ts:675 |
+| `GET` | `/api/messages/messages/:id/media` | 🔒 auth | routes/messages.ts:705 |
+| `PUT` | `/api/messages/messages/:id` | 🔒 auth | routes/messages.ts:799 |
+| `DELETE` | `/api/messages/messages/:id` | 🔒 auth | routes/messages.ts:800 |
+| `DELETE` | `/api/messages/messages/:id/for-me` | 🔒 auth | routes/messages.ts:801 |
+| `DELETE` | `/api/messages/conversations/:id/history` | 🔒 auth | routes/messages.ts:804 |
+| `POST` | `/api/messages/conversations/:id/leave` | 🔒 auth | routes/messages.ts:806 |
+| `POST` | `/api/messages/conversations/:id/members` | 🔒 auth | routes/messages.ts:835 |
+| `DELETE` | `/api/messages/conversations/:id/members/:userId` | 🔒 auth | routes/messages.ts:853 |
+| `PUT` | `/api/messages/conversations/:id/members/:userId` | 🔒 auth | routes/messages.ts:867 |
+| `DELETE` | `/api/messages/conversations/:id` | 🔒 auth | routes/messages.ts:893 |
+| `PUT` | `/api/messages/presence` | 🔒 auth | routes/messages.ts:910 |
+| `GET` | `/api/messages/presence/:userId` | 🔒 auth | routes/messages.ts:927 |
+| `PUT` | `/api/messages/presence/settings` | 🔒 auth | routes/messages.ts:953 |
+| `POST` | `/api/messages/block/:targetId` | 🔒 auth | routes/messages.ts:989 |
+| `DELETE` | `/api/messages/block/:targetId` | 🔒 auth | routes/messages.ts:990 |
+| `GET` | `/api/messages/block/:targetId` | 🔒 auth | routes/messages.ts:995 |
+| `POST` | `/api/messages/messages/:id/forward` | 🔒 auth | routes/messages.ts:1028 |
+| `POST` | `/api/messages/inquiry` | 🔒 auth | routes/messages.ts:1032 |
+| `POST` | `/api/messages/messages/:id/reactions` | 🔒 auth | routes/messages.ts:1102 |
+| `DELETE` | `/api/messages/messages/:id/reactions` | 🔒 auth | routes/messages.ts:1127 |
+| `GET` | `/api/messages/messages/:id/reactions` | 🔒 auth | routes/messages.ts:1154 |
+| `GET` | `/api/messages/search` | 🔒 auth | routes/messages.ts:1186 |
+| `POST` | `/api/messages/messages/:id/pin` | 🔒 auth | routes/messages.ts:1225 |
+| `DELETE` | `/api/messages/messages/:id/pin` | 🔒 auth | routes/messages.ts:1251 |
+| `GET` | `/api/messages/conversations/:convId/pins` | 🔒 auth | routes/messages.ts:1273 |
+| `POST` | `/api/messages/saved/:id` | 🔒 auth | routes/messages.ts:1295 |
+| `DELETE` | `/api/messages/saved/:id` | 🔒 auth | routes/messages.ts:1317 |
+| `GET` | `/api/messages/saved` | 🔒 auth | routes/messages.ts:1329 |
+| `POST` | `/api/messages/share-product` | 🔒 auth | routes/messages.ts:1358 |
+| `PUT` | `/api/messages/:id` | 🔒 auth | routes/messages.ts:1411 |
+| `DELETE` | `/api/messages/:id` | 🔒 auth | routes/messages.ts:1412 |
+| `DELETE` | `/api/messages/:id/for-me` | 🔒 auth | routes/messages.ts:1413 |
+| `POST` | `/api/messages/:id/forward` | 🔒 auth | routes/messages.ts:1414 |
 
 ## mfa — managing two-factor sign-in (audit F-017). Mounted at
 
@@ -737,31 +740,31 @@ The files are found by the generator (handlers that read `cursor` or `offset` fr
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/products/` | ⚪ optional | routes/products.ts:82 |
-| `GET` | `/api/products/mine` | 🔒 auth | routes/products.ts:199 |
-| `GET` | `/api/products/lookup/:code` | 🔒 auth | routes/products.ts:221 |
-| `POST` | `/api/products/import-image` | 🔒 auth | routes/products.ts:235 |
-| `POST` | `/api/products/scan-batch` | 🔒 auth | routes/products.ts:273 |
-| `GET` | `/api/products/:id` | ⚪ optional | routes/products.ts:341 |
-| `POST` | `/api/products/` | 🔒 auth | routes/products.ts:369 |
-| `PUT` | `/api/products/:id` | 🔒 auth | routes/products.ts:426 |
-| `DELETE` | `/api/products/:id` | 🔒 auth | routes/products.ts:518 |
-| `POST` | `/api/products/bulk-import` | 🔒 auth | routes/products.ts:532 |
+| `GET` | `/api/products/` | ⚪ optional | routes/products.ts:86 |
+| `GET` | `/api/products/mine` | 🔒 auth | routes/products.ts:202 |
+| `GET` | `/api/products/lookup/:code` | 🔒 auth | routes/products.ts:224 |
+| `POST` | `/api/products/import-image` | 🔒 auth | routes/products.ts:238 |
+| `POST` | `/api/products/scan-batch` | 🔒 auth | routes/products.ts:276 |
+| `GET` | `/api/products/:id` | ⚪ optional | routes/products.ts:346 |
+| `POST` | `/api/products/` | 🔒 auth | routes/products.ts:374 |
+| `PUT` | `/api/products/:id` | 🔒 auth | routes/products.ts:434 |
+| `DELETE` | `/api/products/:id` | 🔒 auth | routes/products.ts:528 |
+| `POST` | `/api/products/bulk-import` | 🔒 auth | routes/products.ts:542 |
 
 ## profilePartnerships — profilePartnerships
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/profile-partnerships/mine` | 🔒 auth | routes/profilePartnerships.ts:22 |
-| `GET` | `/api/profile-partnerships/business/:businessId/products` | 🔒 auth | routes/profilePartnerships.ts:35 |
-| `GET` | `/api/profile-partnerships/profile/:userId` | ⚪ optional | routes/profilePartnerships.ts:52 |
-| `POST` | `/api/profile-partnerships/` | 🔒 auth | routes/profilePartnerships.ts:80 |
-| `PUT` | `/api/profile-partnerships/:id/accept` | 🔒 auth | routes/profilePartnerships.ts:126 |
-| `PUT` | `/api/profile-partnerships/:id/decline` | 🔒 auth | routes/profilePartnerships.ts:136 |
-| `PUT` | `/api/profile-partnerships/:id/terminate` | 🔒 auth | routes/profilePartnerships.ts:146 |
-| `GET` | `/api/profile-partnerships/my-commissions` | 🔒 auth | routes/profilePartnerships.ts:156 |
-| `GET` | `/api/profile-partnerships/payouts` | 🔒 auth | routes/profilePartnerships.ts:186 |
-| `POST` | `/api/profile-partnerships/:id/payouts` | 🔒 auth | routes/profilePartnerships.ts:208 |
+| `GET` | `/api/profile-partnerships/mine` | 🔒 auth | routes/profilePartnerships.ts:24 |
+| `GET` | `/api/profile-partnerships/business/:businessId/products` | 🔒 auth | routes/profilePartnerships.ts:37 |
+| `GET` | `/api/profile-partnerships/profile/:userId` | ⚪ optional | routes/profilePartnerships.ts:54 |
+| `POST` | `/api/profile-partnerships/` | 🔒 auth | routes/profilePartnerships.ts:82 |
+| `PUT` | `/api/profile-partnerships/:id/accept` | 🔒 auth | routes/profilePartnerships.ts:136 |
+| `PUT` | `/api/profile-partnerships/:id/decline` | 🔒 auth | routes/profilePartnerships.ts:146 |
+| `PUT` | `/api/profile-partnerships/:id/terminate` | 🔒 auth | routes/profilePartnerships.ts:156 |
+| `GET` | `/api/profile-partnerships/my-commissions` | 🔒 auth | routes/profilePartnerships.ts:166 |
+| `GET` | `/api/profile-partnerships/payouts` | 🔒 auth | routes/profilePartnerships.ts:196 |
+| `POST` | `/api/profile-partnerships/:id/payouts` | 🔒 auth | routes/profilePartnerships.ts:218 |
 
 ## profiles — profiles
 
@@ -847,45 +850,45 @@ The files are found by the generator (handlers that read `cursor` or `offset` fr
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/saves/` | 🔒 auth | routes/saves.ts:9 |
-| `POST` | `/api/saves/toggle` | 🔒 auth | routes/saves.ts:65 |
-| `GET` | `/api/saves/my-products` | 🔒 auth | routes/saves.ts:87 |
-| `GET` | `/api/saves/check/:targetId` | 🔒 auth | routes/saves.ts:107 |
+| `GET` | `/api/saves/` | 🔒 auth | routes/saves.ts:10 |
+| `POST` | `/api/saves/toggle` | 🔒 auth | routes/saves.ts:66 |
+| `GET` | `/api/saves/my-products` | 🔒 auth | routes/saves.ts:89 |
+| `GET` | `/api/saves/check/:targetId` | 🔒 auth | routes/saves.ts:112 |
 
 ## search — Cross-entity full-text search
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/search/` | ⚪ optional | routes/search.ts:71 |
+| `GET` | `/api/search/` | ⚪ optional | routes/search.ts:72 |
 
 ## sharePreview — Link-preview data for shared business and product links.
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/share-preview/showroom/:slug` | 🌐 public | routes/sharePreview.ts:124 |
-| `GET` | `/api/share-preview/product/:id` | 🌐 public | routes/sharePreview.ts:153 |
-| `GET` | `/api/share-preview/business/:ownerId` | 🌐 public | routes/sharePreview.ts:191 |
-| `GET` | `/api/share-preview/sitemap/businesses` | 🌐 public | routes/sharePreview.ts:237 |
+| `GET` | `/api/share-preview/showroom/:slug` | 🌐 public | routes/sharePreview.ts:126 |
+| `GET` | `/api/share-preview/product/:id` | 🌐 public | routes/sharePreview.ts:156 |
+| `GET` | `/api/share-preview/business/:ownerId` | 🌐 public | routes/sharePreview.ts:194 |
+| `GET` | `/api/share-preview/sitemap/businesses` | 🌐 public | routes/sharePreview.ts:240 |
 
 ## showrooms — showrooms
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/showrooms/` | ⚪ optional | routes/showrooms.ts:45 |
-| `GET` | `/api/showrooms/slug/:slug` | ⚪ optional | routes/showrooms.ts:82 |
-| `POST` | `/api/showrooms/:id/recheck/:sectionKey` | 🔒 auth | routes/showrooms.ts:122 |
-| `GET` | `/api/showrooms/:id/doctor` | 🔒 auth | routes/showrooms.ts:148 |
-| `GET` | `/api/showrooms/sitemap-data` | 🌐 public | routes/showrooms.ts:206 |
-| `POST` | `/api/showrooms/:id/newsletter` | ⚪ optional | routes/showrooms.ts:237 |
-| `GET` | `/api/showrooms/:id/newsletter` | 🔒 auth | routes/showrooms.ts:255 |
-| `PATCH` | `/api/showrooms/:id/spotlight` | 🔒 auth | routes/showrooms.ts:268 |
-| `GET` | `/api/showrooms/:id` | ⚪ optional | routes/showrooms.ts:303 |
-| `GET` | `/api/showrooms/:id/versions` | 🔒 auth | routes/showrooms.ts:330 |
-| `GET` | `/api/showrooms/:id/versions/:versionId` | 🔒 auth | routes/showrooms.ts:339 |
-| `DELETE` | `/api/showrooms/:id/versions/:versionId` | 🔒 auth | routes/showrooms.ts:352 |
-| `POST` | `/api/showrooms/` | 🔒 auth | routes/showrooms.ts:363 |
-| `PUT` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:453 |
-| `DELETE` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:557 |
+| `GET` | `/api/showrooms/` | ⚪ optional | routes/showrooms.ts:51 |
+| `GET` | `/api/showrooms/slug/:slug` | ⚪ optional | routes/showrooms.ts:89 |
+| `POST` | `/api/showrooms/:id/recheck/:sectionKey` | 🔒 auth | routes/showrooms.ts:130 |
+| `GET` | `/api/showrooms/:id/doctor` | 🔒 auth | routes/showrooms.ts:156 |
+| `GET` | `/api/showrooms/sitemap-data` | 🌐 public | routes/showrooms.ts:214 |
+| `POST` | `/api/showrooms/:id/newsletter` | ⚪ optional | routes/showrooms.ts:244 |
+| `GET` | `/api/showrooms/:id/newsletter` | 🔒 auth | routes/showrooms.ts:262 |
+| `PATCH` | `/api/showrooms/:id/spotlight` | 🔒 auth | routes/showrooms.ts:275 |
+| `GET` | `/api/showrooms/:id` | ⚪ optional | routes/showrooms.ts:313 |
+| `GET` | `/api/showrooms/:id/versions` | 🔒 auth | routes/showrooms.ts:340 |
+| `GET` | `/api/showrooms/:id/versions/:versionId` | 🔒 auth | routes/showrooms.ts:349 |
+| `DELETE` | `/api/showrooms/:id/versions/:versionId` | 🔒 auth | routes/showrooms.ts:362 |
+| `POST` | `/api/showrooms/` | 🔒 auth | routes/showrooms.ts:375 |
+| `PUT` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:468 |
+| `DELETE` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:584 |
 
 ## social — how you relate to another person, and your privacy.
 
@@ -919,11 +922,12 @@ The files are found by the generator (handlers that read `cursor` or `offset` fr
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/subscriptions/plans` | 🌐 public | routes/subscriptions.ts:88 |
-| `GET` | `/api/subscriptions/my` | 🔒 auth | routes/subscriptions.ts:124 |
-| `POST` | `/api/subscriptions/create` | 🔒 auth | routes/subscriptions.ts:159 |
-| `POST` | `/api/subscriptions/cancel` | 🔒 auth | routes/subscriptions.ts:263 |
-| `POST` | `/api/subscriptions/webhook` | 🌐 public | routes/subscriptions.ts:307 |
+| `GET` | `/api/subscriptions/plans` | 🌐 public | routes/subscriptions.ts:98 |
+| `GET` | `/api/subscriptions/my` | 🔒 auth | routes/subscriptions.ts:134 |
+| `GET` | `/api/subscriptions/features` | 🔒 auth | routes/subscriptions.ts:181 |
+| `POST` | `/api/subscriptions/create` | 🔒 auth | routes/subscriptions.ts:203 |
+| `POST` | `/api/subscriptions/cancel` | 🔒 auth | routes/subscriptions.ts:320 |
+| `POST` | `/api/subscriptions/webhook` | 🌐 public | routes/subscriptions.ts:364 |
 
 ## subscriptionsEtb — Prepaid ETB subscriptions through Chapa (Phase 1).
 

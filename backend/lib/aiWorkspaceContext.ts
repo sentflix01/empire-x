@@ -24,6 +24,7 @@
  * can name other people, so only the unread count is sent.
  */
 import pool from '../db/pool';
+import { liveSubscriptionSql } from './liveBusinessSql';
 import logger from './logger';
 
 export interface AssistantSource {
@@ -135,15 +136,13 @@ async function rows<T = Record<string, unknown>>(label: string, sql: string, par
 const PAID_PRODUCT_SQL = `((p.business_id IS NULL AND p.showroom_id IS NULL) OR EXISTS (
   SELECT 1 FROM business_subscriptions paid_sub
    WHERE paid_sub.business_id = COALESCE(p.business_id, (SELECT s.business_id FROM showrooms s WHERE s.id = p.showroom_id))
-     AND paid_sub.tier <> 'freemium'
-     AND paid_sub.current_period_end > NOW() - INTERVAL '24 hours'))`;
+     AND ${liveSubscriptionSql('paid_sub')}))`;
 
 /** A site visitors can open: published, not expired, and (if it has a business) paid. */
 const LIVE_SITE_SQL = `s.status = 'published' AND (s.expires_at IS NULL OR s.expires_at > NOW())
   AND (s.business_id IS NULL OR EXISTS (
     SELECT 1 FROM business_subscriptions live_sub
-     WHERE live_sub.business_id = s.business_id AND live_sub.tier <> 'freemium'
-       AND live_sub.current_period_end > NOW() - INTERVAL '24 hours'))`;
+     WHERE live_sub.business_id = s.business_id AND ${liveSubscriptionSql('live_sub')}))`;
 
 export async function buildWorkspaceContext(input: WorkspaceContextInput): Promise<WorkspaceContext> {
   const { userId, realOnly } = input;
@@ -213,6 +212,7 @@ export async function buildWorkspaceContext(input: WorkspaceContextInput): Promi
       ? rows('search_businesses', `SELECT b.id, b.owner_id, b.business_name, b.business_category, b.business_description, b.average_rating
           FROM businesses b JOIN users owner_u ON owner_u.id = b.owner_id
          WHERE (b.business_name ILIKE ANY($1) OR b.business_category ILIKE ANY($1) OR b.business_description ILIKE ANY($1))
+           AND owner_u.deleted_at IS NULL
            ${realOnly ? 'AND owner_u.is_seed = FALSE AND owner_u.is_demo = FALSE' : ''}
          ORDER BY (b.business_name ILIKE ANY($1)) DESC LIMIT 4`, [patterns])
       : Promise.resolve([]),

@@ -24,6 +24,7 @@ import 'dotenv/config';
 
 // ── Sentry core (MUST be before ANY other imports, especially express) ──────────
 import { initSentryCore } from './lib/sentry';
+import { liveSubscriptionSql } from './lib/liveBusinessSql';
 initSentryCore();
 
 import express, { type Request, type Response, type NextFunction } from 'express';
@@ -549,7 +550,7 @@ void verifySharedDatabaseIsolation().then(verifyDemoStorageIsolation).then(() =>
             pool.query(`SELECT DISTINCT s.id,s.owner_id,s.title,s.category,s.cover_image,s.logo_url,s.view_count
               FROM showrooms s JOIN business_subscriptions bs ON bs.business_id=s.business_id
               WHERE s.status='published' AND (s.expires_at IS NULL OR s.expires_at>NOW())
-                AND bs.tier <> 'freemium' AND bs.current_period_end>NOW()-INTERVAL '24 hours'
+                AND ${liveSubscriptionSql('bs')}
               ORDER BY s.view_count DESC LIMIT 6`),
             pool.query(`SELECT user_id,display_name,avatar_url,headline,follower_count FROM user_profiles ORDER BY follower_count DESC LIMIT 8`),
           ]);

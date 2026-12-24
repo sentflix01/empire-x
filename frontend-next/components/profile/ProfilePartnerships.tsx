@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import PlanNote from '@/components/subscription/PlanNote';
+import { usePlanFeatures } from '@/lib/usePlanFeatures';
 import { profilePartnershipsApi, type ProfilePartnership } from '@/lib/api/profilePartnerships';
 import { entities } from '@/lib/api/entities';
 import { useAuth } from '@/lib/AuthContext';
@@ -13,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Store, Handshake, ShoppingBag, Clock, Copy, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import '@/lib/english/billing';
 import '@/lib/english/partners';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
 import { promptText } from '@/lib/confirmAction';
@@ -40,6 +43,7 @@ export default function ProfilePartnerships({ profile }: { profile: ProfileData 
   const [payoutRows, setPayoutRows] = useState<Array<Record<string, unknown>>>([]);
   const [earned, setEarned] = useState<Record<string, number>>({});
   const [selectedBusiness, setSelectedBusiness] = useState('');
+  const partnersLocked = usePlanFeatures(selectedBusiness || null).locked('partner_sales');
   const [rate, setRate] = useState('10');
   const [endsAt, setEndsAt] = useState(defaultEndDate);
   const [busy, setBusy] = useState(false);
@@ -174,14 +178,15 @@ export default function ProfilePartnerships({ profile }: { profile: ProfileData 
             <Input aria-label={t('partners.commissionPercent')} type="number" min="0.01" max="50" step="0.01" value={rate} onChange={e => setRate(e.target.value)} placeholder={t('partners.commissionPlaceholder')} />
             <Input aria-label={t('partners.expiry')} type="date" value={endsAt} min={new Date().toISOString().slice(0, 10)} onChange={e => setEndsAt(e.target.value)} />
           </div>
-          {selectedBusiness && <fieldset className="rounded-xl border p-3 space-y-2" disabled={busy}>
+          {partnersLocked && <PlanNote text={t('billing.toolNeeds.partners')} tier="pro" businessId={selectedBusiness} testId="partners-plan-note" />}
+          {selectedBusiness && !partnersLocked && <fieldset className="rounded-xl border p-3 space-y-2" disabled={busy}>
             <legend className="px-1 text-sm font-medium">{t('partners.chooseOfferings')}</legend>
             {offerings.length === 0 ? <p className="text-xs text-muted-foreground">{t('partners.noOfferings')}</p> : offerings.map(product => <label key={product.id} className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={selectedProductIds.includes(product.id)} onChange={event => setSelectedProductIds(current => event.target.checked ? [...current, product.id] : current.filter(id => id !== product.id))} />
               <span className="flex-1">{product.title}</span><span className="text-muted-foreground">{Number(product.price).toLocaleString()} {product.currency}</span>
             </label>)}
           </fieldset>}
-          <Button disabled={busy || !selectedBusiness || !rate || !endsAt || selectedProductIds.length === 0} onClick={() => void invite()}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : t('partners.sendOffer')}</Button>
+          <Button disabled={busy || partnersLocked || !selectedBusiness || !rate || !endsAt || selectedProductIds.length === 0} onClick={() => void invite()}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : t('partners.sendOffer')}</Button>
         </div>
       )}
 

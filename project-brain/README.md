@@ -68,6 +68,7 @@ maintains them.
 | AI assistant guidance | `docs/product/AI_ASSISTANT.md` | `backend/lib/aiGuidePrompt.ts` (canonical runtime prompt), dated discovery report in `note/` |
 | Page Guided Tours | `docs/product/PAGE_GUIDED_TOURS.md` | `docs/product/FEATURE_FLAGS.md`, frontend component and backend flag route |
 | Developer platform (planned, not built) | `docs/product/DEVELOPER_PLATFORM_PLAN.md` | `note/2026-11-27-business-commerce-audit/REPORT.md`, `backend/routes/businessApiKeys.ts`, `backend/routes/businessWebhooks.ts` |
+| Connected businesses: companies with an existing website or system (planned, not built) | `docs/product/CONNECTED_BUSINESS_PLAN.md` | `docs/product/DEVELOPER_PLATFORM_PLAN.md`, `backend/services/proxyGateway.ts`, `project-brain/DECISIONS.md` (2026-12-22) |
 | Business & Commerce selling (starter content, checkout) | `project-brain/DECISIONS.md` (2026-11-28) | `note/2026-11-27-business-commerce-audit/`, `docs/backend/API.md` (direct orders), `docs/product/FEATURE_FLAGS.md` |
 | Health & Medical: appointment booking, service-only reviews | `project-brain/DECISIONS.md` (2026-11-28, Health & Medical) | `note/2026-11-28-health-medical-audit/`, `docs/backend/API.md` (Appointments), `docs/product/FEATURE_FLAGS.md` |
 | Beauty & Personal Care: stylists, deposits, gift cards and packages | `project-brain/DECISIONS.md` (2026-11-28, Beauty & Personal Care; two kinds of builder) | `note/2026-11-28-beauty-personal-care-audit/`, `docs/backend/API.md` (Staff and deposits; Gift cards), `docs/product/DEVELOPER_PLATFORM_PLAN.md` §7a |

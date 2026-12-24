@@ -10,8 +10,9 @@
  *     continue to work unchanged because tsconfig has allowJs + commonjs
  */
 import pool from '../db/pool';
+import { liveSubscriptionSql } from '../lib/liveBusinessSql';
 import type { FilterObject, WhereResult, SortResult, ListOptions } from '../lib/types';
-import { notPrivateBusinessSql, productNotPrivateSql } from '../lib/siteVisibility';
+import { notPrivateBusinessSql, ownerActiveSql, productNotPrivateSql } from '../lib/siteVisibility';
 import { privacyDistanceSql, snapPoint, type GeoPoint } from '../lib/locationPrivacy';
 
 /** publicOnly: hide rows that belong to a private business (anonymous readers). */
@@ -42,15 +43,18 @@ function paidBusinessClause(table: string, enabled: boolean): string {
   if (!enabled) return '';
   if (table === 'businesses') {
     return ` AND EXISTS (SELECT 1 FROM business_subscriptions paid_sub
-      WHERE paid_sub.business_id=businesses.id AND paid_sub.tier <> 'freemium'
-        AND paid_sub.current_period_end > NOW() - INTERVAL '24 hours')`;
+      WHERE paid_sub.business_id=businesses.id AND ${liveSubscriptionSql('paid_sub')})`;
   }
   if (table === 'showrooms') {
     return ` AND EXISTS (SELECT 1 FROM business_subscriptions paid_sub
-      WHERE paid_sub.business_id=showrooms.business_id AND paid_sub.tier <> 'freemium'
-        AND paid_sub.current_period_end > NOW() - INTERVAL '24 hours')`;
+      WHERE paid_sub.business_id=showrooms.business_id AND ${liveSubscriptionSql('paid_sub')})`;
   }
   return '';
+}
+
+/** A deleted account's business is never listed (DECISIONS 2026-12-23). */
+function ownerActiveClause(table: string): string {
+  return table === 'businesses' ? ` AND ${ownerActiveSql('businesses.owner_id')}` : '';
 }
 
 function publicOnlyClause(table: string, enabled: boolean): string {
@@ -177,7 +181,7 @@ export async function listRecords<T extends Record<string, unknown>>(
   const { col, dir } = parseSort(sort);
   const lim = Math.min(parseInt(String(limit), 10) || 50, 500);
   const { rows } = await pool.query(
-    `SELECT ${selectList(table, columns)} FROM ${table} ${clause}${clause ? '' : 'WHERE TRUE'}${realModeClause(table, realOnly)}${unexpiredShowroomClause(table)}${paidBusinessClause(table, paidBusinessGrace)}${publicOnlyClause(table, publicOnly)} ORDER BY ${col} ${dir} LIMIT $${values.length + 1}`,
+    `SELECT ${selectList(table, columns)} FROM ${table} ${clause}${clause ? '' : 'WHERE TRUE'}${realModeClause(table, realOnly)}${unexpiredShowroomClause(table)}${paidBusinessClause(table, paidBusinessGrace)}${publicOnlyClause(table, publicOnly)}${ownerActiveClause(table)} ORDER BY ${col} ${dir} LIMIT $${values.length + 1}`,
     [...values, lim]
   );
   return rows as T[];
@@ -210,7 +214,7 @@ export async function listNearestRecords<T extends Record<string, unknown>>(
   if (maxKm !== null) { params.push(maxKm); within = ` AND ${distance} <= $${params.length}::float8 + 1e-9`; }
   params.push(lim);
   const { rows } = await pool.query(
-    `SELECT ${selectList(table, columns)} FROM ${table} ${clause}${clause ? '' : 'WHERE TRUE'}${realModeClause(table, realOnly)}${unexpiredShowroomClause(table)}${paidBusinessClause(table, paidBusinessGrace)}${publicOnlyClause(table, publicOnly)}${within}
+    `SELECT ${selectList(table, columns)} FROM ${table} ${clause}${clause ? '' : 'WHERE TRUE'}${realModeClause(table, realOnly)}${unexpiredShowroomClause(table)}${paidBusinessClause(table, paidBusinessGrace)}${publicOnlyClause(table, publicOnly)}${ownerActiveClause(table)}${within}
      ORDER BY ${distance} ASC NULLS LAST, ${table}.created_at DESC LIMIT $${params.length}`,
     params,
   );

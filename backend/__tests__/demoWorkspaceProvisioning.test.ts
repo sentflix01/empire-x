@@ -28,7 +28,7 @@ describe('Demo workspace provisioning', () => {
   });
 
   it('gives sample Demo showcases non-billable public visibility', () => {
-    expect(seed).toContain("VALUES ($1, 'premium', 'active', NOW(), NOW() + INTERVAL '365 days')");
+    expect(seed).toContain("VALUES ($1, 'pro', 'active', NOW(), NOW() + INTERVAL '365 days')");
     expect(seed).toContain('WHERE business_subscriptions.stripe_subscription_id IS NULL');
     expect(seed).toContain('INSERT INTO showrooms');
   });

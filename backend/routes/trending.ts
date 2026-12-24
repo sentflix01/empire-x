@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { liveSubscriptionSql } from '../lib/liveBusinessSql';
 import type { Request, Response } from 'express';
 import logger from '../lib/logger';
 import pool from '../db/pool';
@@ -26,8 +27,7 @@ async function loadTrending(isReal: boolean, guest: boolean): Promise<Record<str
   const realProdWhere = isReal ? `AND seller_id IN (SELECT id FROM users WHERE is_seed=FALSE AND is_demo=FALSE)` : '';
   const realShowWhere = isReal ? `AND owner_id IN (SELECT id FROM users WHERE is_seed=FALSE AND is_demo=FALSE)
        AND EXISTS (SELECT 1 FROM business_subscriptions paid_sub
-         WHERE paid_sub.business_id=showrooms.business_id AND paid_sub.tier <> 'freemium'
-           AND paid_sub.current_period_end > NOW() - INTERVAL '24 hours')` : '';
+         WHERE paid_sub.business_id=showrooms.business_id AND ${liveSubscriptionSql('paid_sub')})` : '';
   const realUserJoin  = isReal ? 'JOIN users _uu ON _uu.id=up.user_id AND _uu.is_seed=FALSE AND _uu.is_demo=FALSE' : '';
 
   const [posts, products, showrooms, users] = await Promise.all([

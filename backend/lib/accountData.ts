@@ -43,6 +43,19 @@ function notRetained(table: string, alias: string): string {
  */
 const SETTLED_ORDER_STATUSES = ['completed', 'cancelled', 'refunded', 'payment_failed'];
 
+/**
+ * The seller's payment details, keys and connections to other services, and
+ * the addresses visitors left on their websites (DECISIONS 2026-12-23, part 2).
+ * Nothing needs them once the account is gone, and the rows would otherwise
+ * stay, because the business and website rows do: [table, SQL condition].
+ */
+const BUSINESS_CONNECTIONS: Array<[string, string]> = [
+  ...['business_payment_accounts', 'business_api_keys', 'business_webhooks'].map((table): [string, string] =>
+    [table, 't.business_id IN (SELECT id FROM businesses WHERE owner_id = $1)']),
+  ...['external_health_records', 'external_data_sources', 'showroom_newsletter_signups'].map((table): [string, string] =>
+    [table, 't.showroom_id IN (SELECT id FROM showrooms WHERE owner_id = $1)']),
+];
+
 const SAFE_IDENTIFIER = /^[a-z_][a-z0-9_]*$/;
 
 async function tableExists(db: Queryable, table: string): Promise<boolean> {
@@ -241,14 +254,20 @@ export async function anonymizeAccount(db: Queryable, userId: string): Promise<s
   }
 
   // Seller presence is unlisted, not deleted: past orders point at these rows.
+  // The business page is hidden by users.deleted_at (lib/siteVisibility.ts ownerActiveSql).
   await db.query(`UPDATE products SET status = 'draft' WHERE seller_id = $1`, [userId]);
   await db.query(`UPDATE showrooms SET status = 'archived' WHERE owner_id = $1`, [userId]);
   await db.query('UPDATE coupons SET is_active = FALSE WHERE seller_id = $1', [userId]);
   await db.query(
-    `UPDATE businesses SET business_contact_email = NULL, business_contact_phone = NULL, business_address = NULL
+    `UPDATE businesses SET business_contact_email = NULL, business_contact_phone = NULL, business_address = NULL,
+            pickup_address = NULL, latitude = NULL, longitude = NULL
       WHERE owner_id = $1`,
     [userId],
   );
+  for (const [table, condition] of BUSINESS_CONNECTIONS) {
+    assertIdentifier(table);
+    if (await tableExists(db, table)) await db.query(`DELETE FROM ${table} t WHERE ${condition}`, [userId]);
+  }
   await db.query(
     `UPDATE profile_partnerships SET status = 'terminated'
       WHERE (profile_owner_id = $1 OR business_owner_id = $1) AND status IN ('pending','active')`,

@@ -1,4 +1,6 @@
 import { publishCheck } from '../lib/publishAcknowledgements';
+import { activateFreeSite } from '../lib/freeSite';
+import { liveSubscriptionSql } from '../lib/liveBusinessSql';
 import { findSamplePhotos, findSampleSiteImages } from '../lib/samplePhotos';
 import { Router } from 'express';
 import type { Request, Response } from 'express';
@@ -9,7 +11,7 @@ import { requireAuth, optionalAuth } from '../middleware/auth';
 import { listRecords, getRecord, createRecord, updateRecord, deleteRecord } from '../utils/crud';
 import { runDoctor } from '../lib/showroomDoctor';
 import { recordEvent } from '../lib/telemetry';
-import { canPublishBusinessSite, getBusinessSubscriptionAccess, getRequiredBusinessTier, isBusinessOwnerBlocked } from '../lib/businessSubscriptionPolicy';
+import { canPublishBusinessSite, getBusinessSubscriptionAccess, getRequiredBusinessTier, isBusinessOwnerBlocked, publishRefusal, withoutSectionsAbovePlan } from '../lib/businessSubscriptionPolicy';
 import { announceShowroomPublished, type PublishedShowroom } from '../lib/showroomAnnouncement';
 import { businessViewGate, notPrivateBusinessSql, rejectViewGate } from '../lib/siteVisibility';
 import rateLimit from 'express-rate-limit';
@@ -21,6 +23,10 @@ import * as apiError from '../lib/apiError';
 import { isAdminWithMfa } from '../lib/adminMfa';
 import { recordAdminOverride } from '../lib/adminOverride';
 import { isEnabled } from '../lib/featureFlags';
+import { planLocked } from '../lib/planLock';
+import { itemAllowance, unassignedProductsOf } from '../lib/freeSite';
+import { takeAiHour } from '../lib/aiHourlyLimit';
+import { refuseWithoutFeature } from '../middleware/tierLimit';
 import { deleteVersion, getVersion, listVersions, updateShowroomKeepingHistory } from '../lib/showroomHistory';
 
 const router = Router();
@@ -62,11 +68,12 @@ router.get('/', optionalAuth, cacheUnlessOwnList, async (req: Request, res: Resp
     if (owner_id) filter.owner_id = owner_id;
     if (status)   filter.status   = status;
     if (category) filter.category = category;
-    res.json(await listRecords('showrooms', {
+    const sites = await listRecords<Record<string, unknown>>('showrooms', {
       filter, sort, limit, realOnly: req.realOnly,
       paidBusinessGrace: status === 'published' && !ownList,
       publicOnly: !req.user,
-    }));
+    });
+    res.json(ownList ? sites : await withoutSectionsAbovePlan(sites));
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'Failed to fetch showrooms');
     res.status(500).json({ error: 'Failed to fetch showrooms' });
@@ -83,8 +90,7 @@ router.get('/slug/:slug', optionalAuth, async (req: Request, res: Response) => {
   try {
     const realFilter = req.realOnly ? `AND owner_id IN (SELECT id FROM users WHERE is_seed=FALSE AND is_demo=FALSE)
       AND EXISTS (SELECT 1 FROM business_subscriptions paid_sub
-        WHERE paid_sub.business_id=showrooms.business_id AND paid_sub.tier <> 'freemium'
-          AND paid_sub.current_period_end > NOW() - INTERVAL '24 hours')` : '';
+        WHERE paid_sub.business_id=showrooms.business_id AND ${liveSubscriptionSql('paid_sub')})` : '';
     // business_type (public, as in link previews) lets the page pick
     // type-specific wording, e.g. the confidentiality note for legal and
     // financial sites (Professional Services audit F-003).
@@ -111,9 +117,11 @@ router.get('/slug/:slug', optionalAuth, async (req: Request, res: Response) => {
     // The owner looking at their own site is not a visitor. Neither is the
     // server render of the public page (search engines and link previews fetch
     // it too): it passes ?count_view=false and the browser's request counts.
-    if (isOwner || req.query.count_view === 'false') { res.json(rows[0]); return; }
+    if (isOwner) { res.json(rows[0]); return; }
+    const [site] = await withoutSectionsAbovePlan(rows);
+    if (req.query.count_view === 'false') { res.json(site); return; }
     await pool.query('UPDATE showrooms SET view_count=view_count+1 WHERE id=$1', [rows[0].id]);
-    res.json({ ...rows[0], view_count: rows[0].view_count + 1 });
+    res.json({ ...site, view_count: rows[0].view_count + 1 });
   } catch { res.status(500).json({ error: 'Failed to fetch showroom' }); }
 });
 
@@ -165,7 +173,7 @@ router.get('/:id/doctor', requireAuth, async (req: Request, res: Response) => {
     if (req.query.narrate === '1') {
       try {
         const { chat, isConfigured } = await import('../lib/ai');
-        if (isConfigured()) {
+        if (isConfigured() && (await takeAiHour(req.user!.id, 'generate')).ok) {
           const { findings, score, grades, sector } = result.report;
           const system = 'You are a Showroom Growth Advisor for a social-commerce platform. ' +
             'You receive a deterministic audit (score, grades, findings) for a tenant showroom and write a concise, encouraging, actionable report. ' +
@@ -207,8 +215,7 @@ router.get('/sitemap-data', async (req: Request, res: Response) => {
   try {
     const realFilter = req.realOnly ? `AND owner_id IN (SELECT id FROM users WHERE is_seed=FALSE AND is_demo=FALSE)
       AND EXISTS (SELECT 1 FROM business_subscriptions paid_sub
-        WHERE paid_sub.business_id=showrooms.business_id AND paid_sub.tier <> 'freemium'
-          AND paid_sub.current_period_end > NOW() - INTERVAL '24 hours')` : '';
+        WHERE paid_sub.business_id=showrooms.business_id AND ${liveSubscriptionSql('paid_sub')})` : '';
     // One URL per distinct page: an owner who publishes the same template several times
     // gets copies with identical content and timestamped slugs. Search engines treat those
     // as duplicates, so list one of them: a clean slug first, then the oldest copy.
@@ -241,7 +248,7 @@ router.post('/:id/newsletter', newsletterLimiter, optionalAuth, async (req: Requ
     const showroom = await getRecord<Record<string, unknown>>('showrooms', req.params.id, { realOnly: req.realOnly });
     const live = showroom && showroom.status === 'published'
       && !(showroom.expires_at && new Date(String(showroom.expires_at)).getTime() <= Date.now());
-    if (!showroom || !live || !hasNewsletterSection(showroom.sections)) { res.status(404).json({ error: 'Showroom not found' }); return; }
+    if (!showroom || !live || !hasNewsletterSection((await withoutSectionsAbovePlan([showroom]))[0].sections)) { apiError.notFound(res, 'Showroom not found'); return; }
     const access = showroom.business_id ? await getBusinessSubscriptionAccess(String(showroom.business_id)) : null;
     if (showroom.owner_id !== req.user?.id && rejectViewGate(res, businessViewGate(access, req), 'Showroom not found')) return;
     await addSignup(String(showroom.id), email);
@@ -278,6 +285,9 @@ router.patch('/:id/spotlight', requireAuth, async (req: Request, res: Response) 
     const spot = checkSpotlight(spotlight_mode, spotlight_section_ids);
     if (!spot.ok) { res.status(422).json({ error: spot.error }); return; }
     const sectionIds = spot.ids;
+    // Automatic and off are on every level; choosing the sections needs Premium.
+    if ((spotlight_mode === 'single' || spotlight_mode === 'carousel') && showroom.business_id && !isAdminWithMfa(req.user) && !req.user!.is_demo
+      && await refuseWithoutFeature(res, String(showroom.business_id), 'spotlight_choice')) return;
     const count = spotlight_carousel_count !== undefined
       ? parseInt(String(spotlight_carousel_count), 10) : 1;
     if (isNaN(count) || count < 1) {
@@ -309,7 +319,7 @@ router.get('/:id', optionalAuth, async (req: Request, res: Response) => {
     if (showroom.status === 'published' && !isOwner && rejectViewGate(res, businessViewGate(access, req), 'Showroom not found')) return;
     if (showroom.status !== 'published' && showroom.owner_id !== req.user?.id) { res.status(404).json({ error: 'Showroom not found' }); return; }
     if (showroom.expires_at && new Date(String(showroom.expires_at)).getTime() <= Date.now()) { res.status(404).json({ error: 'Showroom not found' }); return; }
-    res.json(showroom);
+    res.json(isOwner ? showroom : (await withoutSectionsAbovePlan([showroom]))[0]);
   } catch { res.status(500).json({ error: 'Failed to fetch showroom' }); }
 });
 
@@ -360,7 +370,9 @@ router.delete('/:id/versions/:versionId', requireAuth, async (req: Request, res:
   }
 });
 
-router.post('/', requireAuth, async (req: Request, res: Response) => {
+const publishing = (req: Request) => !req.user!.is_demo && (req.body?.status === 'published' || req.body?.business_id !== undefined);
+
+router.post('/', requireAuth, planLocked(publishing, async (req: Request, res: Response) => {
   try {
     const checked = checkShowroomInput(req.body);
     if (!checked.ok) { res.status(checked.status).json({ error: checked.error, message: checked.message, field: checked.field }); return; }
@@ -418,6 +430,8 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
     } else if (!req.user!.is_demo && fields.status === 'draft') {
       fields.expires_at = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
     }
+    // Without a paid plan this business publishes on Free; nothing changes while a plan runs.
+    if (fields.status === 'published' && businessId && !req.user!.is_demo) await activateFreeSite(businessId);
     const showroom = await createRecord('showrooms', { ...fields, slug: finalSlug, owner_id: req.user!.id });
     if (businessProfileRequired) {
       res.status(409).json({ error: 'business_profile_required', draftId: showroom.id, message: 'Your draft is saved. Create a Business profile, then link it before publishing.' });
@@ -428,7 +442,8 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
       return;
     }
     if (subscriptionRequired) {
-      res.status(402).json({ error: 'subscription_required', businessId, draftId: showroom.id, requiredTier, message: `Your selected sections require the ${requiredTier === 'pro' ? 'Pro' : requiredTier === 'premium' ? 'Premium' : 'Normal'} plan to publish.` });
+      const refusal = await publishRefusal(businessId!, req.user!.id, String(showroom.id), requestedSections);
+      res.status(refusal.status).json(refusal.body);
       return;
     }
     if (samplePhotosLeft.length) {
@@ -448,9 +463,9 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
     logger.error({ err: (err as Error).message }, 'Create showroom error');
     res.status(500).json({ error: 'Failed to create showroom: ' + (err as Error).message });
   }
-});
+}));
 
-router.put('/:id', requireAuth, async (req: Request, res: Response) => {
+router.put('/:id', requireAuth, planLocked(publishing, async (req: Request, res: Response) => {
   try {
     const { rows: currentRows } = await pool.query<{ owner_id: string; status: string; expires_at: Date | null; business_id: string | null; sections: unknown; cover_image: string | null; logo_url: string | null; removed_at: Date | null }>('SELECT owner_id, status, expires_at, business_id, sections, cover_image, logo_url, removed_at FROM showrooms WHERE id=$1', [req.params.id]);
     const existing = currentRows[0];
@@ -476,6 +491,8 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
       }
     }
     const currentAccess = existing.business_id ? await getBusinessSubscriptionAccess(existing.business_id) : null;
+    // Moving a live site to another business must fit that business's level too.
+    const movesBusiness = typeof updates.business_id === 'string' && updates.business_id !== existing.business_id;
     let businessId = typeof updates.business_id === 'string' ? updates.business_id : existing.business_id ?? undefined;
     if (!businessId && !req.user!.is_demo) {
       const { rows } = await pool.query<{ id: string }>('SELECT id FROM businesses WHERE owner_id=$1 ORDER BY created_at ASC LIMIT 2', [req.user!.id]);
@@ -487,11 +504,20 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
       if (!owned.rowCount && !isAdminWithMfa(req.user)) { res.status(403).json({ error: 'You can only link a website to your own Business profile.' }); return; }
     }
     updates.business_id = businessId ?? null;
+    // Older products belong to a business only through their website, so they move with it.
+    if (businessId && businessId !== existing.business_id && !req.user!.is_demo) {
+      const allowance = await itemAllowance(businessId);
+      if (allowance && await unassignedProductsOf(req.params.id) > allowance.room) {
+        res.status(403).json({ error: 'product_limit', limit: allowance.limit, businessId,
+          message: `This website's products do not fit the plan of the other business (up to ${allowance.limit.toLocaleString('en-US')} products and services). Remove some, or choose a higher plan.` });
+        return;
+      }
+    }
     // Re-check entitlements whenever the result is a published site with new
     // sections, not only when status:'published' is sent: otherwise a live
     // site could be edited to add sections above its plan.
     const publishesSections = updates.status === 'published'
-      || (updates.status === undefined && existing.status === 'published' && updates.sections !== undefined);
+      || (updates.status === undefined && existing.status === 'published' && (updates.sections !== undefined || movesBusiness));
     // Template photos are examples only (owner decision 10 Dec 2026), for every account.
     const samplePhotosLeft = publishesSections ? [...findSamplePhotos(updates.sections ?? existing.sections), ...findSampleSiteImages({
       cover_image: updates.cover_image !== undefined ? updates.cover_image : existing.cover_image,
@@ -510,15 +536,15 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
     if (publishesSections && !req.user!.is_demo) {
       if (!businessId) { res.status(409).json({ error: 'business_profile_required', draftId: req.params.id, message: 'Create a Business profile before publishing this website.' }); return; }
       const requestedSections = updates.sections ?? existing.sections;
-      const requiredTier = getRequiredBusinessTier(requestedSections);
-      if (!requiredTier) { res.status(400).json({ error: 'invalid_showroom_sections', message: 'Website sections must be a valid JSON array before publishing.' }); return; }
-      if (!await canPublishBusinessSite(businessId, req.user!.id, requestedSections)) {
+      if (!getRequiredBusinessTier(requestedSections)) { res.status(400).json({ error: 'invalid_showroom_sections', message: 'Website sections must be a valid JSON array before publishing.' }); return; }
+      if (!await canPublishBusinessSite(businessId, req.user!.id, requestedSections, req.params.id)) {
         if (existing.status === 'draft') {
           updates.status = 'draft';
           updates.expires_at = existing.expires_at ?? new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
           await updateRecord('showrooms', req.params.id, updates);
         }
-        res.status(402).json({ error: 'subscription_required', businessId, draftId: req.params.id, requiredTier, message: `Your selected sections require the ${requiredTier === 'pro' ? 'Pro' : requiredTier === 'premium' ? 'Premium' : 'Normal'} plan to publish.` });
+        const refusal = await publishRefusal(businessId, req.user!.id, req.params.id, requestedSections);
+        res.status(refusal.status).json(refusal.body);
         return;
       }
       // Before you publish (owner decision 29 Nov 2026): every topic the site touches must be acknowledged.
@@ -534,6 +560,7 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
           message: 'Read and confirm the topics your website touches, then publish.' });
         return;
       }
+      await activateFreeSite(businessId); // Free level; nothing changes while a paid plan runs.
       updates.expires_at = null;
     } else if (!req.user!.is_demo && updates.status === 'draft' && existing.status !== 'draft') {
       updates.expires_at = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
@@ -552,7 +579,7 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
     siteListChanged();
     res.json(updated);
   } catch { res.status(500).json({ error: 'Failed to update showroom' }); }
-});
+}));
 
 router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
   try {

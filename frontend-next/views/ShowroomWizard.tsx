@@ -30,6 +30,7 @@ import { getMainCategory } from '@/lib/businessTaxonomy';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import { useAuth } from '@/lib/AuthContext';
 import TemplateFeedTile from '@/components/showroom/TemplateFeedTile';
+import { useLocalizedSections } from '@/lib/useLocalizedSections';
 import { GridSizeControl, useTemplateGridColumns } from '@/components/showroom/TemplateGridSize';
 
 
@@ -114,6 +115,7 @@ function WizardStepper({ step, canGoTo, onGoTo, labels }: {
 /* ── Main wizard ─────────────────────────────────────────────────────────── */
 function ShowroomWizard() {
   const { t } = useTranslation();
+  const { getSection } = useLocalizedSections();
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -542,7 +544,13 @@ function ShowroomWizard() {
                                   <p className="mt-1 text-xs text-muted-foreground">{sample.desc}</p>
                                   <p className="mt-1 text-xs font-semibold text-muted-foreground">
                                     {t("showroomWizard.sectionsIncluded", { count: sample.activeSections.length })}
+                                    {" · "}{t(sample.id === "premium" ? "showroomWizard.needsPremium" : "showroomWizard.fitsFree")}
                                   </p>
+                                  {sample.higher.length > 0 && (
+                                    <p className="mt-1 text-xs text-muted-foreground">
+                                      {t("showroomWizard.addWithPlan", { sections: sample.higher.map((key) => `${getSection(key)?.label ?? key} (${getSection(key)?.tierLabel ?? ""})`).join(", ") })}
+                                    </p>
+                                  )}
                                 </div>
                                 <button
                                   type="button"

@@ -28,7 +28,7 @@
 
 | Concern | Decision |
 |---------|----------|
-| **Billing currency** | **ETB.** Subscription prices are ETB 100 / 500 / 1,000 per month (`backend/lib/subscriptionPlans.ts`). |
+| **Billing currency** | **ETB.** Subscription prices are Premium ETB 700 and Pro ETB 1,500 per month; one small website is free; Normal is no longer sold (`backend/lib/subscriptionPlans.ts`). |
 | **USD** | $1 / $5 / $10 equivalents exist only for billing businesses outside Ethiopia (Stripe). |
 | **Order prices** | Sellers price products in ETB; the buyer pays the seller directly, so Nodbusiness converts nothing. |
 | **Display** | Buyers see ETB. Multi-currency display is a roadmap item; it never changes a stored amount. |

@@ -171,11 +171,12 @@ const SCHEMAS = {
 
   Plan: obj({
     tier: oneOf('freemium', 'normal', 'premium', 'pro'), label: text, interval: text, prices: obj({ ETB: nul(num), USD: nul(num) }),
+    yearlyPrices: obj({ ETB: nul(num), USD: nul(num) }), closed: d(bool, 'No longer sold.'),
     currencyAvailability: obj({ ETB: bool, USD: bool }), features: list(text), comingSoon: list(text),
-    limits: d(obj({ maxSections: nul(int), maxShowrooms: nul(int), maxProducts: nul(int), maxStorageGB: nul(int) }), 'null: no limit.'),
+    limits: d(obj({ maxShowrooms: nul(int), maxItems: nul(int) }), 'null: no limit.'),
     providers: obj({ ETB: nul(oneOf('chapa', 'stripe')), USD: nul(oneOf('stripe')) }), prepayMonths: list(int), testMode: obj({ ETB: bool, USD: bool }),
     pricingCurrencies: list(currency), contactRequired: bool,
-  }, ['interval', 'currencyAvailability', 'comingSoon', 'limits', 'providers', 'prepayMonths', 'testMode', 'pricingCurrencies', 'contactRequired']),
+  }, ['interval', 'yearlyPrices', 'closed', 'currencyAvailability', 'comingSoon', 'limits', 'providers', 'prepayMonths', 'testMode', 'pricingCurrencies', 'contactRequired']),
   MySubscription: obj({
     tier: oneOf('freemium', 'normal', 'premium', 'pro'), status: oneOf('active', 'cancelled', 'past_due', 'trialing', 'unsubscribed'), currency: nul(currency), businessId: nul(uuid),
     current_period_end: nul(time), current_period_start: nul(time), billing_provider: nul(text), cancel_at_period_end: bool, product_count: int,
