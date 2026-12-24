@@ -11,9 +11,9 @@ export const SELLER_TODO_SQL = {
   payments: "o.status = 'payment_reported'",
   /** The seller must give a price, accept or decline. */
   requests: "o.status = 'requested'",
-  /** Paid or accepted, not finished. Bookings are attended, not sent; a paid gift card, class place or school place is finished. */
+  /** Paid or accepted, not finished. Bookings are attended, not sent; a paid gift card, class place or school place is finished, and a membership completes when its time ends. */
   to_complete: `(o.status IN ('paid','confirmed','processing')
-    AND COALESCE(o.product_type, 'product') NOT IN ('appointment','gift','enrolment','admission'))`,
+    AND COALESCE(o.product_type, 'product') NOT IN ('appointment','gift','enrolment','admission','membership'))`,
   /** Visits still to come. An unpaid one whose hold has run out is not a booking any more. */
   bookings: `(o.product_type = 'appointment' AND o.starts_at >= NOW()
     AND o.status IN ('requested','awaiting_payment','payment_reported','paid','confirmed')

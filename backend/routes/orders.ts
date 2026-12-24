@@ -10,6 +10,8 @@
  */
 import { Router } from 'express';
 import type { Request, Response } from 'express';
+import { tellMembershipEnded } from '../lib/memberships';
+import { tellWhenFull } from '../lib/loyalty';
 import logger from '../lib/logger';
 import pool from '../db/pool';
 import { requireAuth } from '../middleware/auth';
@@ -107,6 +109,7 @@ router.get('/', requireAuth, async (req: Request, res: Response) => {
     const { rows } = await pool.query(`SELECT o.*, p.images AS product_images,
       (SELECT st.display_name FROM appointment_staff st WHERE st.id = o.staff_id) AS staff_name,
       (SELECT g.kind FROM gift_offers g WHERE g.id = o.gift_offer_id) AS gift_kind,
+      (SELECT m.ends_at FROM memberships m WHERE m.order_id = o.id) AS membership_ends_at,
       (SELECT bz.business_name FROM businesses bz WHERE bz.id = o.business_id) AS business_name
       FROM orders o LEFT JOIN products p ON p.id = o.product_id
       WHERE ${conditions.join(' AND ')} ORDER BY ${orderBy} LIMIT $${params.length}`, params);
@@ -356,6 +359,7 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
       ? await cancelOrderAndReleaseInventory(pool, req.params.id, String(existing.status))
       : await updateRecord('orders', req.params.id, updates);
     if (!updated) { res.status(409).json({ error: 'Order changed; refresh and try again' }); return; }
+    if ((updates as {status?:string}).status === 'cancelled' && existing.product_type === 'membership' && existing.buyer_id !== req.user!.id) void tellMembershipEnded(req.params.id);
     if ((updates as {status?:string}).status === 'completed') {
       // Keep the commission write retryable if a previous request changed the
       // order state but failed while recording the ledger entry. This insert is
@@ -366,6 +370,7 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
       await commitOrderInventory(pool, [req.params.id]).catch(err => logger.error({ err }, 'Failed to commit inventory for completed COD order'));
       notifyUser(existing.seller_id as string, `✅ <b>Order Completed</b>\n${existing.product_title}\nAmount: ${existing.total_price} ${existing.currency}`).catch(()=>undefined);
       const buyerId = (existing.buyer_id as string | null) ?? null; // null for guest orders
+      void tellWhenFull(existing);
       if (buyerId) notifyUser(buyerId, `📦 <b>Your order is complete!</b>\n${existing.product_title}\nThank you for shopping on Nodbusiness 👑`).catch(()=>undefined);
       const [buyerNotifResult, sellerNotifResult] = await Promise.all([
         buyerId

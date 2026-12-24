@@ -12,7 +12,8 @@ Deletion happens at once and cannot be undone. A seller should know that custome
 ## 3. What does it do?
 
 `accountDeletionSummary(userId)` reads and changes nothing. It returns what stops the deletion, how many businesses,
-websites and listings go, whether a paid plan is running, and totals of gift cards that are not expired or used up.
+websites and listings go, whether a paid plan is running, the person's own running memberships and loyalty
+cards, and totals of gift cards that are not expired or used up.
 
 ## 4. What does it touch?
 

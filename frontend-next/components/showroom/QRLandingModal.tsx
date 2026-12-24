@@ -124,7 +124,7 @@ export default function QRLandingModal({
             </div>
             <div className="text-left">
               <p className="text-sm font-semibold">{t('site.qr.create')}</p>
-              <p className="text-xs text-white/80">{t('site.qr.createHint')}</p>
+              <p className="text-xs text-white">{t('site.qr.createHint')}</p>
             </div>
           </Link>
 

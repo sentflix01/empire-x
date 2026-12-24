@@ -44,7 +44,7 @@ const REASONS: Record<string, string> = {
 };
 const ACTIVITY_LABELS: Record<string, string> = {
   orders: 'Orders', open_orders: 'Unfinished orders', reviews: 'Reviews', listings: 'Listings', paid_plan: 'Paid plan',
-  customer_messages: 'Customer messages', newsletter_signups: 'Newsletter', wishlist_saves: 'Wishlist saves',
+  customer_messages: 'Customer messages', newsletter_signups: 'Newsletter', waiting_list: 'Waiting list', wishlist_saves: 'Wishlist saves',
   partnerships: 'Partnerships', integrations: 'API keys / webhooks',
 };
 

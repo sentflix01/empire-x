@@ -13,7 +13,7 @@ import client from '@/lib/api/client';
 import DeleteAccountDialog from '@/components/account/DeleteAccountDialog';
 
 const SELLER = {
-  block: null, has_password: true, businesses: 1, websites: 2, listings: 14, shop_erased: true, plan_running: true,
+  block: null, has_password: true, businesses: 1, websites: 2, listings: 14, shop_erased: true, plan_running: true, memberships: 0, loyalty_cards: 0,
   unused_gift_cards: { cards: 3, visits: 4, amounts: [{ currency: 'ETB', total: 1250 }] },
 };
 const PERSON = {
@@ -47,6 +47,15 @@ describe('DeleteAccountDialog', () => {
     await screen.findByText(/Photos you uploaded/);
     expect(screen.queryByText(/shop/i)).toBeNull();
     expect(screen.queryByText(/gift/i)).toBeNull();
+  });
+
+  it('tells a member that paid memberships and loyalty cards are lost', async () => {
+    answer({ ...PERSON, memberships: 2, loyalty_cards: 1 });
+    open();
+    expect(await screen.findByText(/paid memberships at businesses end now: 2\. There is no automatic refund/)).toBeTruthy();
+    expect(screen.getByText(/loyalty cards and their stamps are lost: 1/)).toBeTruthy();
+    typeDelete();
+    expect(button().disabled).toBe(false);
   });
 
   it('says hidden, not deleted, while the switch is off', async () => {

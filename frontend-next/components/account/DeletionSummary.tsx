@@ -86,6 +86,8 @@ export default function DeletionSummary({ check }: { check: DeletionCheck }) {
         <li>{shop
           ? t('accountDeletion.ordersShop', 'Orders and payment records are kept for accounting, without your name or contact details. Your buyers still see the name of your business on their orders.')
           : t('accountDeletion.orders', 'Orders and payment records are kept for accounting, without your name or contact details.')}</li>
+        {Boolean(s?.memberships) && <li>{t('accountDeletion.memberships', { defaultValue: 'Your paid memberships at businesses end now: {{memberships}}. There is no automatic refund; ask the business first.', memberships: s?.memberships })}</li>}
+        {Boolean(s?.loyalty_cards) && <li>{t('accountDeletion.loyaltyCards', { defaultValue: 'Your loyalty cards and their stamps are lost: {{cards}}.', cards: s?.loyalty_cards })}</li>}
         {s?.plan_running && (
           <li>{t('accountDeletion.plan', 'Your paid plan ends now. There is no automatic refund.')}{' '}
             <Link href="/service-agreement?tab=refunds" className={link}>{t('accountDeletion.refundPolicy', 'Read the Refund Policy')}</Link></li>

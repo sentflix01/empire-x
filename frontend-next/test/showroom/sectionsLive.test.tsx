@@ -27,6 +27,18 @@ import PhotoField from '@/components/showroom/PhotoField';
 /** What an owner might type into every section, keyed by field. */
 const FILLED: Record<string, unknown> = {
   title: 'Selam Bakery', subtitle: 'Fresh bread every morning', cta: 'See our bread',
+  memPlans: [{ name: 'Bread club', fee: '900 ETB', months: '1', includes: 'A loaf a day' }],
+  loyTitle: 'Our card', loyCount: '9', loyReward: '1 free loaf',
+  waitTitle: 'Tell me when it is back', waitItems: [{ name: 'Honey cake' }],
+  freeTitle: 'Our oven', freeText: 'Built by hand in 2010', freeBtn: 'See more', freeLink: 'https://selam.test',
+  goodTitle: 'Good to know', goodFacts: [{ name: 'Free parking', kind: 'parking' }],
+  latestTitle: 'Bakery news',
+  tableTitle: 'Bread sizes', tableCol1: 'Size', tableCol2: 'Weight', tableRows: [{ c1: 'Large', c2: '900 g' }],
+  filesTitle: 'Our papers', files: [{ name: 'Price list 2027', file: 'https://cdn.example.test/prices.pdf' }],
+  countTitle: 'Second shop opens', countDate: '2099-01-07',
+  compareTitle: 'Boxes', compareName1: 'Small box', compareName2: 'Big box', compareRows: [{ name: 'Loaves', a: '3', b: '7' }],
+  journeyTitle: 'Our journey', journey: [{ year: '2010', title: 'First shop' }],
+  ppTitle: 'Pay in parts', ppPrice: '12,000 ETB', ppDeposit: '25', ppMonths: '9',
   aboutTitle: 'Our story', aboutDesc: 'Baking since 2010', aboutImage: 'https://cdn.example.test/shop.jpg',
   itemsTitle: 'Bread', items: [{ name: 'Sourdough', desc: 'Slow risen', price: '120 ETB' }],
   galleryTitle: 'Photos', galleryImages: [{ url: 'https://cdn.example.test/oven.jpg', caption: 'Our oven' }],
@@ -91,6 +103,8 @@ const SHOWS: Record<string, string> = {
   menu: 'Special Firfir', offer: '20% off all cakes', hours: 'Closed', payment_info: 'Send the receipt on WhatsApp',
   // New sections
   delivery: 'Bole', certifications: 'Food Safety Licence', brands: 'Anchor',
+  waiting_list: 'Honey cake', loyalty_card: '1 free loaf', memberships: 'Bread club', free_text: 'Built by hand in 2010', good_to_know: 'Free parking', latest_news: 'New rye bread', info_table: '900 g', downloads: 'Price list 2027',
+  countdown: 'days left', compare: 'Big box', journey: 'First shop', payment_plan: '1,000 ETB',
   event_schedule: 'Sourdough Workshop', before_after: 'Kitchen renovation', job_openings: 'Baker',
   feed_ticker: 'New arrivals this week — browse now!',
   // Gift cards and packages (Beauty audit F-005): the title, once the business has offers.
@@ -116,7 +130,9 @@ const product = { id: 'p1', title: 'Injera pack', price: 80, currency: 'ETB', st
 
 beforeEach(() => {
   http.get.mockReset(); http.post.mockReset(); productsApi.filterPage.mockReset(); upload.uploadFile.mockReset();
-  http.get.mockImplementation(async (url: string) => url.includes('checkout-info')
+  http.get.mockImplementation(async (url: string) => url.endsWith('/news')
+    ? { data: { posts: [{ id: 'p1', content: 'New rye bread', created_at: '2026-12-20T08:00:00Z' }] } }
+    : url.includes('checkout-info')
     ? { data: { payment_accounts: [{ id: 'a1', method: 'bank', provider_name: 'CBE', account_name: 'Selam Bakery', account_number: '1000123456789' }] } }
     : url.endsWith('/gift-offers')
       ? { data: { enabled: true, offers: [{ id: 'g1', kind: 'gift_card', name: 'Bread card', price: 500, currency: 'ETB', value: 500, visits: null, valid_days: 365, active: true }] } }

@@ -3618,6 +3618,7 @@ items in the open list until confirmed.
        Done as `safe-v1` (24 Dec 2026); see item 7.
      - Social: Stories, groups and channels, hashtags and directories.
      - Track an order: parcel tracking and the guest order link.
+       Done as `track-v1` (24 Dec 2026); see item 9.
      - More kinds of business: tours, classes, rentals, gift cards, quotes, jobs.
        Done as `kinds-v1` (24 Dec 2026); see item 8.
   3. **Selling tools** (`scripts/promo/real/capture-selling.mjs`, `scenes/selling.html`):
@@ -3694,6 +3695,19 @@ items in the open list until confirmed.
     business. The four new businesses, the gift card and the job are fictional and deleted after the capture.
   - The clip runs about 1 min 15 s, longer than the 1 min aimed for: six kinds with a title card each. To shorten
     it, drop a kind from `kinds.html`.
+  - **Found while recording:** nothing that needed a fix.
+- **9. Track an order** (owner, 24 Dec 2026: "Track an order (Recommended)"). The wording is Claude's; its Amharic
+  captions and the three new player lines were approved by Claude under the owner's standing instruction of 21 Dec
+  2026. With it, all the clips listed in item 2 are done.
+  - `scripts/promo/real/capture-track.mjs`, `scenes/track.html`, `scenes/trackShots.js`, rendered as `track-v1` (en
+    and am subtitles, about 1 min). `PROMO.track`, `PromoGuide video="track"`, a fourth "More features" row.
+  - **Tracking number:** a courier (Bole Express) makes a number on Deliveries with a private note and moves it to
+    Picked up and On the way; a guest types it on the courier's website and sees `/track/NUMBER`, which shows only
+    the steps and times (no sender or receiver).
+  - **Guest order link:** a guest books a tour with no account, opens View my booking (`/order/<token>`), and after
+    the owner confirms the price pays directly (a telebirr reference, I've paid); the owner confirms the payment and
+    the guest's page says "Payment confirmed by the business". The capture checks the delivery's status and that the
+    order is paid. The courier, the tour and the guest's details are fictional and deleted after the capture.
   - **Found while recording:** nothing that needed a fix.
 
 ### 2026-12-22 — AI assistant provider: options for when Gemini's free tier is not enough
@@ -4272,6 +4286,112 @@ items in the open list until confirmed.
   owner entry); WCAG 2.2 3.2.3 Consistent Navigation; OWASP API Security Top 10 2023, API1 (only the owner's rows).
 - **Related documentation:** `docs/backend/API.md`, `docs/product/SELLER_HANDBOOK.md`, `docs/product/FEATURE_FLAGS.md`.
   Tests: `backend/test/db/businessOverview.db.test.js`, `frontend-next/test/business/myBusiness.test.tsx`.
+
+### 2026-12-24 — Twelve new website sections; the first nine are built
+
+- **Status:** The list and the levels: Accepted by the owner (2026-12-23, "Keep all 12, start after the merge"). The
+  privacy of Latest news: Accepted by the owner (2026-12-24, "Show to everyone"). The other choices under "Proposed"
+  below: **Proposed (owner to confirm)**.
+- **Decision:** nine sections that need no new tables. Free: Text & photo, Good to know, Latest news. Premium: Table or
+  size guide, Downloads, Countdown, Compare, Our journey, Payment plan. That makes 23 on Free, 54 on Premium and 60 on
+  Pro. Waiting list, Loyalty card and Memberships (Pro) follow one at a time.
+- **Accepted, privacy of Latest news:** the recorded rule is that guests do not see personal posts (`docs/decisions/platform-model-decisions.md`
+  §7.1), and a feed post belongs to a person, not to a business. Adding the section is the owner's choice to
+  show their 3 newest posts on their own website to everyone; Studio says so in the section's purpose and in the preview.
+  Only words, one photo and the date are sent. Left out: polls, removed posts, "website is live" announcements, likes,
+  comments and every post while the owner's profile is not public. `GET /api/showrooms/:id/news` answers 404 for a site
+  without the section, a draft or an expired site, and asks for sign-in on a private business.
+  - *Rejected:* showing posts only to signed-in visitors (most website visitors have no account, so the section would look
+    empty); a separate "share on my website" switch on each post (safer, but one more step for every post).
+  - *How to reverse:* turn off the flag `latest_news`; the section then shows nothing, at once.
+- **Proposed 2, Payment plan is an example, not credit:** the business sets the price, smallest deposit, longest time and one
+  extra charge in %. The extra is added once to the amount left, and visitors see it and the total before they ask. The
+  section says "An example, not an offer of credit". A lawyer should read this text before the production clone launches.
+  - *Rejected:* a yearly interest rate (easy to misread, and closer to a regulated loan offer).
+- **Proposed 3, Countdown cannot be faked:** it counts days to a real date in Ethiopian time, never restarts, and hides
+  after the day unless the owner wrote words for after it.
+- **Downloads:** PDF or photo, 10 MB at most, through the existing upload check. The form says that anyone can open the files.
+- **Consequence:** the new sections are not offered for the feed card yet.
+- **How to reverse:** remove a type from the catalogue; saved words stay in the website's data.
+- **Sources** (from general knowledge, not read again for this entry; the lawyer should check them): GDPR Art. 5 and 25 (only the data needed, private by default); EU Consumer Credit Directive 2023/2225
+  (show the total cost) and Unfair Commercial Practices Directive, Annex I point 7 (no false time limits), both as good
+  practice, not as law in Ethiopia; WCAG 2.2 (1.3.1 tables, 1.4.10 reflow, 2.1.1 keyboard).
+- **Related documentation:** `docs/backend/SUBSCRIPTIONS.md`, `docs/backend/API.md`, `docs/product/FEATURE_FLAGS.md`.
+
+### 2026-12-24 — Waiting list section (Pro)
+
+- **Status:** The section and its level: Accepted by the owner (2026-12-23, "Keep all 12"). How it works, below:
+  Accepted by the owner (2026-12-24, "Rules OK").
+- **Decision:**
+  1. A visitor leaves a name and a phone number or email; no account is needed. A signed-in visitor needs only a name.
+     The form says who sees it, why, and when it is deleted.
+  2. Only the website's owner sees the list. "Tell them" sends one message to each person waiting for that item: a
+     notification for people with an account, an email for the others. For a phone number the owner calls or uses
+     WhatsApp and presses the tick. No text messages, because they cost money.
+  3. The whole platform sends at most 30 waiting-list emails in 24 hours (`EMAILS_PER_DAY`). The free email service has a
+     small daily allowance that sign-in codes also need. People over the limit stay on the list for the owner to contact.
+  4. Contact details are deleted 30 days after the person was told, or 12 months after joining (daily job
+     `waiting-list-cleanup`). The same browser can leave the list at any time.
+  5. When Pro ends, the form and the button stop, but the owner still sees the list and can contact people.
+- **Options rejected:** telling people automatically when stock changes (services and places have no stock, and a wrong
+  message cannot be taken back); SMS (paid); confirming each email first (safer against a stranger's address, but one more
+  email from the small allowance, and each address gets one message at most).
+- **Paid option, not bought:** a larger email plan would lift the limit in point 3.
+- **How to reverse:** turn off the flag `waiting_list`; nobody can join and nothing is sent. The table may stay.
+- **Related documentation:** `backend/lib/waitingList.ts`, `docs/legal/PRIVACY_POLICY.md` §9, `docs/backend/DATABASE.md`.
+
+### 2026-12-24 — Loyalty card section (Pro)
+
+- **Status:** The section, its level and "counted from confirmed orders": Accepted by the owner (2026-12-23, "Keep all
+  12"). How it works, below: Accepted by the owner (2026-12-24, "Rules OK").
+- **Decision:**
+  1. A customer with an account presses "Get my card". Orders made after that count; earlier orders do not.
+  2. One order is one stamp, whatever its size, when the seller confirmed the payment or the order was completed. The
+     owner can set a smallest order. Cancelled, disputed and refunded orders lose their stamp, because stamps are counted
+     from the orders and never stored. Buying a gift card or package gives no stamp.
+  3. The customer gets one notification when the card is full. The owner presses "Give reward" when handing it over, and
+     can undo that for 24 hours. Extra stamps stay for the next card; if they already fill it, the customer is told at once.
+  4. The card keeps the number and the reward the customer saw until that reward is given, also when the owner changes
+     the section.
+  5. When Pro ends, nobody can take a new card, but earlier cards still count and the owner can still give rewards.
+  6. The business sees the customer's name and number of stamps. Owners cannot collect stamps at their own business.
+- **Options rejected:** stamps the owner adds by hand (easy to forget or misuse); a stamp for each item (a refund of part
+  of an order cannot be followed); points with a money value (closer to stored money, and harder to explain); an automatic
+  discount at checkout (the reward is often not something in the list).
+- **Limit to know:** guest orders do not count, because nothing safe links them to a person. Cash sales at the counter
+  count only when they are orders in the app.
+- **How to reverse:** turn off the flag `loyalty_card`; no new cards. The tables may stay.
+- **Related documentation:** `backend/lib/loyalty.ts`, `docs/legal/PRIVACY_POLICY.md` §9, `docs/backend/DATABASE.md`.
+
+### 2026-12-24 — Memberships section (Pro)
+
+- **Status:** The section, its level and "customers pay the business directly": Accepted by the owner (2026-12-23, "Keep
+  all 12"). How it works, below: Accepted by the owner (2026-12-24, "Rules OK").
+- **Decision:**
+  1. The owner lists plans with a name, one price in birr and 1 to 12 months. A customer with an account orders one; it is
+     an ordinary order (`product_type` `membership`), paid directly to the business.
+  2. The time starts when the seller confirms the payment, never when the customer says it is paid.
+  3. Nothing renews or is charged by itself. Paying early adds the next period after the current one, so no days are lost.
+  4. The member gets one notification 3 days before the end, not when the next period is already paid. No email: the free
+     email allowance is shared with sign-in codes.
+  5. The owner sees the name, plan and end date, and for 30 days those who ended, also after taking the section off the
+     website. "End" cancels the orders of all running and coming periods of that member and plan and tells the member
+     once; the business gives money back itself, because the platform never holds it. An approved return also ends the
+     period. While a customer's reported problem is open, "End" is refused until it is settled.
+  6. When Pro ends, nobody can order a plan, but paid periods go on and their reminders are still sent.
+  7. The customer sends the price and length they saw; a plan changed in between is refused, not sold at another price.
+     A plan changed or removed later does not touch periods already paid.
+  8. Buying a membership gives no loyalty stamp, as for gift cards and packages.
+  9. The end date also shows on the order page and in Orders, so a member never depends on the website to see it.
+  10. A paid membership does not stop a member from deleting their account (privacy: they cannot cancel a paid order). The
+      membership goes with the account and its order is completed. The deletion window says how many running memberships
+      and loyalty cards are lost, and that there is no automatic refund. It still blocks the seller's account.
+- **Options rejected:** automatic monthly charges (needs stored cards or a wallet, and consent and cancellation rules; the
+  platform does not hold customers' money); a start date chosen by the customer (more to explain, and disputes before the
+  payment arrives); members without an account (no safe way to show the end date or renew).
+- **Limit to know:** there is no code or gate at the door; the business checks the name in its list.
+- **How to reverse:** turn off the flag `memberships`; no new orders for plans. The table may stay.
+- **Related documentation:** `backend/lib/memberships.ts`, `docs/legal/PRIVACY_POLICY.md` §9, `docs/backend/DATABASE.md`.
 
 ### 2026-12-24 — Landing hero: the line under the headline says two everyday skills are enough
 

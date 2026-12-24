@@ -21,7 +21,9 @@ so the hero stays exactly one screen tall. See `project-brain/DECISIONS.md`,
 slider does not carry: "Try it first" (`video="try"`: as a guest, in Amharic,
 with the Page guide) and, since 24 Dec 2026, "Safe and private" (`video="safe"`:
 report, appeal, two-factor sign-in, your data) and "More kinds of business"
-(`video="kinds"`: tours, classes, rentals, gift cards, quotes, jobs). Selling tools moved into the slider and is not repeated.
+(`video="kinds"`: tours, classes, rentals, gift cards, quotes, jobs) and
+"Track an order" (`video="track"`: a tracking number, and a guest's private
+order link). Selling tools moved into the slider and is not repeated.
 
 ## 3. What does it do?
 

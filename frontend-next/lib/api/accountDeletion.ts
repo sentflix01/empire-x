@@ -10,6 +10,8 @@ export interface AccountDeletionSummary {
   shop_erased: boolean;
   unused_gift_cards: { cards: number; visits: number; amounts: Array<{ currency: string; total: number }> };
   plan_running: boolean;
+  memberships: number;
+  loyalty_cards: number;
 }
 
 /** Throws when it cannot be loaded, so the window never shows "nothing to worry about" instead. */

@@ -7,6 +7,7 @@ const BUILDER_SECTION_TIERS = Object.freeze({
     'hero', 'contact', 'about', 'services', 'items', 'menu', 'hours', 'payment_info',
     'gallery', 'pricing', 'faq', 'team', 'social', 'delivery', 'certifications',
     'quote_request', 'event_schedule', 'features', 'stats', 'brands',
+    'free_text', 'good_to_know', 'latest_news',
   ]),
   premium: Object.freeze([
     // bring customers
@@ -15,8 +16,9 @@ const BUILDER_SECTION_TIERS = Object.freeze({
     // promote and explain
     'offer', 'feed_ticker', 'branches', 'map', 'video', 'portfolio', 'before_after', 'process', 'cta',
     'caseStudies', 'partners', 'awards', 'industries', 'save_showroom',
+    'info_table', 'downloads', 'countdown', 'compare', 'journey', 'payment_plan',
   ]),
-  pro: Object.freeze(['rooms', 'tours', 'rentals', 'classes', 'parcel_tracking', 'live_location_tracking']),
+  pro: Object.freeze(['rooms', 'tours', 'rentals', 'classes', 'parcel_tracking', 'live_location_tracking', 'waiting_list', 'loyalty_card', 'memberships']),
 });
 // Types that moved up on 23 Dec 2026, with the level they had before. A website
 // that already had one keeps it at that level: showrooms.kept_sections (migrate133).

@@ -5,6 +5,19 @@
 - Admin → Deletions shows totals for accounts deleted before the shop eraser, and what the `account-erasure` job still
   has to finish. Read only, no names. `GET /api/admin/deleted-accounts`. The clean-up itself waits for the owner.
 
+## 2026-12-24 — Nine new website sections
+
+- Free: Text & photo, Good to know, Latest news. Premium: Table or size guide, Downloads, Countdown, Compare, Our journey,
+  Payment plan. New public route `GET /api/showrooms/:id/news` and flag `latest_news` (DECISIONS 2026-12-24; the
+  owner accepted showing Latest news to everyone).
+- Pro: Waiting list. Visitors ask to be told once when something is back or a place is free (`waiting_list_entries`,
+  migrate135, flag `waiting_list`, daily job `waiting-list-cleanup`; DECISIONS 2026-12-24).
+- Pro: Loyalty card. A stamp for each order the seller confirmed as paid, and a reward the owner gives (`loyalty_cards`,
+  migrate136, flag `loyalty_card`; DECISIONS 2026-12-24).
+- Pro: Memberships. Customers join a plan of 1 to 12 months and pay the business directly; the time starts when the seller
+  confirms the payment, and one reminder comes 3 days before the end (`memberships`, migrate137, flag `memberships`,
+  job `membership-reminders`; DECISIONS 2026-12-24). This was the last of the 12 new sections.
+
 ## 2026-12-24 — The deletion window tells people what they lose, and offers a copy first
 
 - Delete Account shows what stops it, unused gift cards of customers, what is deleted and kept, and a data download.
@@ -236,6 +249,8 @@
 - Sample photos batch 97: eight weak item photos replaced (law, HR, juice, water tanks, veneers, insecticide, team workshop).
 - Sample photos batch 98: nine weak item photos replaced after a full check of the item photos.
 - Sample photos batch 99: first full check of the About and gallery photos; ten weak photos replaced.
+- Sample photos batch 100: ten weak gallery photos replaced.
+- Sample photos batch 101: twelve weak gallery photos replaced.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

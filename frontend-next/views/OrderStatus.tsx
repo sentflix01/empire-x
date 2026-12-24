@@ -48,6 +48,8 @@ interface OrderView {
   } & Partial<BreakdownOrder>;
   /** Beauty audit F-005: a gift order's code, shown by its last 4 characters only. */
   gift?: { kind: 'gift_card' | 'package'; code_last4: string; currency: string; balance: number | null; visits_left: number | null; expires_at: string; expired: boolean } | null;
+  /** The paid period of a membership order; absent before it starts and after it was cancelled or given back. */
+  membership?: { starts_at: string; ends_at: string } | null;
   business: { business_name?: string; business_contact_phone?: string | null; business_contact_email?: string | null; pickup_address?: string | null } | null;
   payment_accounts: PaymentAccount[];
   receipt_uploads: boolean;
@@ -184,6 +186,7 @@ export default function OrderStatus() {
   const canCancelEnrolment = isEnrolment && ['requested', 'awaiting_payment', 'confirmed'].includes(order.status)
     && (!order.event_date || String(order.event_date).slice(0, 10) >= new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Addis_Ababa' }));
   const isGift = order.product_type === 'gift';
+  const isMembership = order.product_type === 'membership';
   // Food audit F-002, F-004, F-006: a menu order's ready time; a catering request's date and guests.
   const isMenu = order.product_type === 'menu';
   const isCatering = order.product_type === 'catering';
@@ -254,6 +257,8 @@ export default function OrderStatus() {
               : 'The code is emailed to you when the business confirms your payment.'}
           </p>
         )}
+        {isMembership && <p className="text-sm" data-testid="order-membership">{view.membership ? t('orderStatus.membershipPeriod', { from: dayText(view.membership.starts_at), to: dayText(view.membership.ends_at) })
+          : ['awaiting_payment', 'payment_reported'].includes(order.status) ? t('orderStatus.membership') : t('orderStatus.membershipOff')}</p>}
         {order.check_in && order.check_out && (
           <p className="text-sm" data-testid="order-stay">
             {isRental

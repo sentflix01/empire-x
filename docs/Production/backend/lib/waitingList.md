@@ -1,0 +1,13 @@
+# backend/lib/waitingList
+
+> Last reviewed: 2026-12-24
+
+**What:** the Waiting list website section (Pro). `checkJoin` checks a visitor's form, `join` and `leave` change the
+list, `stillWaiting` tells a browser which of its kept entries still wait, `listWaiting` is the owner's view, `tellWaiting` sends each person one message, `markTold` records a call by the
+owner, and `purgeWaitingList` is the daily job `waiting-list-cleanup`.
+
+**Rules:** one open wait per person and item; one message each, also when the button is pressed twice; at most 30
+waiting-list emails in 24 hours for the whole platform; details deleted 30 days after telling or after 12 months.
+
+**Table:** `waiting_list_entries` (`backend/db/migrate135.js`). **Routes:** `backend/routes/waitingList.ts`.
+**Test:** `backend/test/db/waitingList.db.test.js`. **Decision:** DECISIONS 2026-12-24, "Waiting list section".

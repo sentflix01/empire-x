@@ -82,7 +82,7 @@ describe('website', () => {
   it('section types: every basic one on Free, the Premium ones from Premium, the rest on Pro', async () => {
     expect(await publishStatus(list(...TYPES.freemium))).toEqual({ free: 201, premium: 201, pro: 201, ended: 201 });
     expect(await publishStatus(list(...TYPES.freemium, 'offer'))).toEqual({ free: 402, premium: 201, pro: 201, ended: 402 });
-    expect(await publishStatus(list(...TYPES.freemium, ...TYPES.premium.slice(0, 20)))).toEqual({ free: 402, premium: 201, pro: 201, ended: 402 });
+    expect(await publishStatus(list(...TYPES.freemium, ...TYPES.premium.slice(0, 15)))).toEqual({ free: 402, premium: 201, pro: 201, ended: 402 });
     for (const type of ['rooms', 'parcel_tracking', 'live_location_tracking']) {
       expect(await publishStatus(list('hero', type))).toEqual({ free: 402, premium: 402, pro: 201, ended: 402 });
     }

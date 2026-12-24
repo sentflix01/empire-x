@@ -137,8 +137,16 @@
       "description": "Live GPS location for Enterprise businesses"
     },
     {
+      "name": "loyalty",
+      "description": "the Loyalty card website section (Pro, DECISIONS"
+    },
+    {
       "name": "maps",
       "description": "maps"
+    },
+    {
+      "name": "memberships",
+      "description": "the Memberships website section (Pro, DECISIONS"
     },
     {
       "name": "messages",
@@ -271,6 +279,10 @@
     {
       "name": "verification",
       "description": "verification"
+    },
+    {
+      "name": "waitingList",
+      "description": "the Waiting list website section (Pro, DECISIONS"
     },
     {
       "name": "wallet",
@@ -6032,7 +6044,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:171"
+        "x-source": "backend/routes/directOrders.ts:174"
       }
     },
     "/api/direct-orders/requests": {
@@ -6060,7 +6072,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:303"
+        "x-source": "backend/routes/directOrders.ts:306"
       }
     },
     "/api/direct-orders/bookings": {
@@ -6088,7 +6100,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:409"
+        "x-source": "backend/routes/directOrders.ts:412"
       }
     },
     "/api/direct-orders/tour-bookings": {
@@ -6116,7 +6128,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:543"
+        "x-source": "backend/routes/directOrders.ts:546"
       }
     },
     "/api/direct-orders": {
@@ -6144,7 +6156,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:803"
+        "x-source": "backend/routes/directOrders.ts:806"
       }
     },
     "/api/direct-orders/cart": {
@@ -6172,7 +6184,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:816"
+        "x-source": "backend/routes/directOrders.ts:819"
       }
     },
     "/api/direct-orders/quote": {
@@ -6200,7 +6212,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:839"
+        "x-source": "backend/routes/directOrders.ts:842"
       }
     },
     "/api/direct-orders/{id}/items": {
@@ -6240,7 +6252,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:873"
+        "x-source": "backend/routes/directOrders.ts:876"
       }
     },
     "/api/direct-orders/link/{token}": {
@@ -6273,7 +6285,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/directOrders.ts:898"
+        "x-source": "backend/routes/directOrders.ts:901"
       }
     },
     "/api/direct-orders/link/{token}/report-payment": {
@@ -6309,7 +6321,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/directOrders.ts:946"
+        "x-source": "backend/routes/directOrders.ts:950"
       }
     },
     "/api/direct-orders/{id}/report-payment": {
@@ -6352,7 +6364,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:954"
+        "x-source": "backend/routes/directOrders.ts:958"
       }
     },
     "/api/direct-orders/{id}/confirm-payment": {
@@ -6395,7 +6407,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:964"
+        "x-source": "backend/routes/directOrders.ts:968"
       }
     },
     "/api/direct-orders/{id}/reject-payment": {
@@ -6438,7 +6450,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:991"
+        "x-source": "backend/routes/directOrders.ts:1000"
       }
     },
     "/api/direct-orders/menu/times": {
@@ -6458,7 +6470,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/directOrders.ts:1028"
+        "x-source": "backend/routes/directOrders.ts:1037"
       }
     },
     "/api/direct-orders/menu/quote": {
@@ -6486,7 +6498,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:1042"
+        "x-source": "backend/routes/directOrders.ts:1051"
       }
     },
     "/api/direct-orders/menu": {
@@ -6514,7 +6526,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:1060"
+        "x-source": "backend/routes/directOrders.ts:1069"
       }
     },
     "/api/direct-orders/catering": {
@@ -6542,7 +6554,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:1214"
+        "x-source": "backend/routes/directOrders.ts:1223"
       }
     },
     "/api/direct-orders/event-request": {
@@ -6570,7 +6582,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:1215"
+        "x-source": "backend/routes/directOrders.ts:1224"
       }
     },
     "/api/direct-orders/quote-request": {
@@ -6598,7 +6610,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:1254"
+        "x-source": "backend/routes/directOrders.ts:1263"
       }
     },
     "/api/direct-orders/job-application": {
@@ -6626,7 +6638,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:1342"
+        "x-source": "backend/routes/directOrders.ts:1351"
       }
     },
     "/api/direct-orders/vehicle-enquiry": {
@@ -6654,7 +6666,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:1406"
+        "x-source": "backend/routes/directOrders.ts:1415"
       }
     },
     "/api/direct-orders/unit-enquiry": {
@@ -6682,7 +6694,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:1480"
+        "x-source": "backend/routes/directOrders.ts:1489"
       }
     },
     "/api/direct-orders/animal-enquiry": {
@@ -6710,7 +6722,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:1621"
+        "x-source": "backend/routes/directOrders.ts:1630"
       }
     },
     "/api/direct-orders/item-enquiry": {
@@ -6738,7 +6750,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:1629"
+        "x-source": "backend/routes/directOrders.ts:1638"
       }
     },
     "/api/direct-orders/lot-request": {
@@ -6766,7 +6778,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:1643"
+        "x-source": "backend/routes/directOrders.ts:1652"
       }
     },
     "/api/direct-orders/enrolments": {
@@ -6794,7 +6806,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:1737"
+        "x-source": "backend/routes/directOrders.ts:1746"
       }
     },
     "/api/direct-orders/{id}/offer-place": {
@@ -6837,7 +6849,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:1857"
+        "x-source": "backend/routes/directOrders.ts:1866"
       }
     },
     "/api/direct-orders/school-application": {
@@ -6865,7 +6877,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:1905"
+        "x-source": "backend/routes/directOrders.ts:1914"
       }
     },
     "/api/direct-orders/gifts": {
@@ -6893,7 +6905,37 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:1985"
+        "x-source": "backend/routes/directOrders.ts:1994"
+      }
+    },
+    "/api/direct-orders/memberships": {
+      "post": {
+        "operationId": "post_direct_orders_memberships",
+        "tags": [
+          "directOrders"
+        ],
+        "summary": "POST /api/direct-orders/memberships",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/directOrders.ts:2049"
       }
     },
     "/api/direct-orders/{id}/resend-gift-code": {
@@ -6936,7 +6978,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:2034"
+        "x-source": "backend/routes/directOrders.ts:2110"
       }
     },
     "/api/direct-orders/appointments": {
@@ -6964,7 +7006,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/directOrders.ts:2082"
+        "x-source": "backend/routes/directOrders.ts:2158"
       }
     },
     "/api/direct-orders/link/{token}/cancel": {
@@ -7000,7 +7042,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/directOrders.ts:2297"
+        "x-source": "backend/routes/directOrders.ts:2373"
       }
     },
     "/api/direct-orders/{id}/cancel-booking": {
@@ -7043,7 +7085,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:2305"
+        "x-source": "backend/routes/directOrders.ts:2381"
       }
     },
     "/api/direct-orders/{id}/attended": {
@@ -7086,7 +7128,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:2319"
+        "x-source": "backend/routes/directOrders.ts:2395"
       }
     },
     "/api/direct-orders/{id}/no-show": {
@@ -7129,7 +7171,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:2334"
+        "x-source": "backend/routes/directOrders.ts:2411"
       }
     },
     "/api/direct-orders/{id}/set-price": {
@@ -7172,7 +7214,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:2352"
+        "x-source": "backend/routes/directOrders.ts:2429"
       }
     },
     "/api/direct-orders/{id}/decline-request": {
@@ -7215,7 +7257,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:2414"
+        "x-source": "backend/routes/directOrders.ts:2491"
       }
     },
     "/api/direct-orders/link/{token}/receipt": {
@@ -7248,7 +7290,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/directOrders.ts:2456"
+        "x-source": "backend/routes/directOrders.ts:2533"
       }
     },
     "/api/direct-orders/{id}/receipt": {
@@ -7288,7 +7330,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/directOrders.ts:2464"
+        "x-source": "backend/routes/directOrders.ts:2541"
       }
     },
     "/api/docs": {
@@ -8533,6 +8575,31 @@
         "x-source": "backend/routes/flags.ts:34"
       }
     },
+    "/api/flags/latest-news": {
+      "get": {
+        "operationId": "get_flags_latest_news",
+        "tags": [
+          "flags"
+        ],
+        "summary": "GET /api/flags/latest-news",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "optional",
+        "x-source": "backend/routes/flags.ts:34"
+      }
+    },
     "/api/flags/learner-details": {
       "get": {
         "operationId": "get_flags_learner_details",
@@ -8558,6 +8625,31 @@
         "x-source": "backend/routes/flags.ts:34"
       }
     },
+    "/api/flags/loyalty-card": {
+      "get": {
+        "operationId": "get_flags_loyalty_card",
+        "tags": [
+          "flags"
+        ],
+        "summary": "GET /api/flags/loyalty-card",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "optional",
+        "x-source": "backend/routes/flags.ts:34"
+      }
+    },
     "/api/flags/meeting-modes": {
       "get": {
         "operationId": "get_flags_meeting_modes",
@@ -8565,6 +8657,31 @@
           "flags"
         ],
         "summary": "GET /api/flags/meeting-modes",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "optional",
+        "x-source": "backend/routes/flags.ts:34"
+      }
+    },
+    "/api/flags/memberships": {
+      "get": {
+        "operationId": "get_flags_memberships",
+        "tags": [
+          "flags"
+        ],
+        "summary": "GET /api/flags/memberships",
         "security": [
           {},
           {
@@ -9408,6 +9525,31 @@
         "x-source": "backend/routes/flags.ts:34"
       }
     },
+    "/api/flags/waiting-list": {
+      "get": {
+        "operationId": "get_flags_waiting_list",
+        "tags": [
+          "flags"
+        ],
+        "summary": "GET /api/flags/waiting-list",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "optional",
+        "x-source": "backend/routes/flags.ts:34"
+      }
+    },
     "/api/flags/website-history": {
       "get": {
         "operationId": "get_flags_website_history",
@@ -9480,7 +9622,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/flags.ts:107"
+        "x-source": "backend/routes/flags.ts:111"
       }
     },
     "/api/flags/language-picker": {
@@ -9505,7 +9647,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/flags.ts:114"
+        "x-source": "backend/routes/flags.ts:118"
       }
     },
     "/api/flags": {
@@ -9532,7 +9674,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/flags.ts:120"
+        "x-source": "backend/routes/flags.ts:124"
       }
     },
     "/api/flags/{name}": {
@@ -9572,7 +9714,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/flags.ts:134"
+        "x-source": "backend/routes/flags.ts:138"
       },
       "put": {
         "operationId": "put_flags_name",
@@ -9616,7 +9758,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/flags.ts:141"
+        "x-source": "backend/routes/flags.ts:145"
       }
     },
     "/api/friends/mutual": {
@@ -10161,7 +10303,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/index.ts:432"
+        "x-source": "backend/index.ts:435"
       }
     },
     "/metrics": {
@@ -10191,7 +10333,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/index.ts:432"
+        "x-source": "backend/index.ts:435"
       }
     },
     "/api/internal/jobs/{name}": {
@@ -10227,7 +10369,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/internalJobs.ts:118"
+        "x-source": "backend/routes/internalJobs.ts:124"
       }
     },
     "/api/locations/update": {
@@ -10298,6 +10440,262 @@
         "x-source": "backend/routes/locations.ts:110"
       }
     },
+    "/api/showrooms/{id}/loyalty": {
+      "get": {
+        "operationId": "get_showrooms_id_loyalty",
+        "tags": [
+          "loyalty"
+        ],
+        "summary": "GET /api/showrooms/{id}/loyalty",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/loyalty.ts:47"
+      },
+      "post": {
+        "operationId": "post_showrooms_id_loyalty",
+        "tags": [
+          "loyalty"
+        ],
+        "summary": "POST /api/showrooms/{id}/loyalty",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/loyalty.ts:51"
+      },
+      "delete": {
+        "operationId": "delete_showrooms_id_loyalty",
+        "tags": [
+          "loyalty"
+        ],
+        "summary": "DELETE /api/showrooms/{id}/loyalty",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/loyalty.ts:60"
+      }
+    },
+    "/api/showrooms/{id}/loyalty/cards": {
+      "get": {
+        "operationId": "get_showrooms_id_loyalty_cards",
+        "tags": [
+          "loyalty"
+        ],
+        "summary": "GET /api/showrooms/{id}/loyalty/cards",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/loyalty.ts:65"
+      }
+    },
+    "/api/showrooms/{id}/loyalty/cards/{cardId}/reward": {
+      "post": {
+        "operationId": "post_showrooms_id_loyalty_cards_cardId_reward",
+        "tags": [
+          "loyalty"
+        ],
+        "summary": "POST /api/showrooms/{id}/loyalty/cards/{cardId}/reward",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cardId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/loyalty.ts:70"
+      },
+      "delete": {
+        "operationId": "delete_showrooms_id_loyalty_cards_cardId_reward",
+        "tags": [
+          "loyalty"
+        ],
+        "summary": "DELETE /api/showrooms/{id}/loyalty/cards/{cardId}/reward",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cardId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/loyalty.ts:77"
+      }
+    },
     "/api/maps/nearby/product-search": {
       "get": {
         "operationId": "get_maps_nearby_product_search",
@@ -10346,6 +10744,137 @@
         },
         "x-auth": "optional",
         "x-source": "backend/routes/maps.ts:147"
+      }
+    },
+    "/api/showrooms/{id}/memberships": {
+      "get": {
+        "operationId": "get_showrooms_id_memberships",
+        "tags": [
+          "memberships"
+        ],
+        "summary": "GET /api/showrooms/{id}/memberships",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/memberships.ts:30"
+      }
+    },
+    "/api/showrooms/{id}/memberships/members": {
+      "get": {
+        "operationId": "get_showrooms_id_memberships_members",
+        "tags": [
+          "memberships"
+        ],
+        "summary": "GET /api/showrooms/{id}/memberships/members",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/memberships.ts:32"
+      }
+    },
+    "/api/showrooms/{id}/memberships/members/{orderId}/end": {
+      "post": {
+        "operationId": "post_showrooms_id_memberships_members_orderId_end",
+        "tags": [
+          "memberships"
+        ],
+        "summary": "POST /api/showrooms/{id}/memberships/members/{orderId}/end",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/memberships.ts:35"
       }
     },
     "/api/messages/conversations": {
@@ -12823,7 +13352,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/orders.ts:76"
+        "x-source": "backend/routes/orders.ts:78"
       },
       "post": {
         "operationId": "post_orders",
@@ -12851,7 +13380,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/orders.ts:207"
+        "x-source": "backend/routes/orders.ts:210"
       }
     },
     "/api/orders/sales-summary": {
@@ -12878,7 +13407,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/orders.ts:118"
+        "x-source": "backend/routes/orders.ts:121"
       }
     },
     "/api/orders/session/{sessionId}": {
@@ -12918,7 +13447,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/orders.ts:134"
+        "x-source": "backend/routes/orders.ts:137"
       }
     },
     "/api/orders/{id}": {
@@ -12958,7 +13487,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/orders.ts:142"
+        "x-source": "backend/routes/orders.ts:145"
       },
       "put": {
         "operationId": "put_orders_id",
@@ -12999,7 +13528,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/orders.ts:319"
+        "x-source": "backend/routes/orders.ts:322"
       }
     },
     "/api/orders/checkout/session": {
@@ -13029,7 +13558,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/orders.ts:391"
+        "x-source": "backend/routes/orders.ts:396"
       }
     },
     "/api/orders/webhook": {
@@ -13052,7 +13581,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/orders.ts:705"
+        "x-source": "backend/routes/orders.ts:710"
       }
     },
     "/api/orders/checkout/chapa": {
@@ -13075,7 +13604,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/orders.ts:741"
+        "x-source": "backend/routes/orders.ts:746"
       }
     },
     "/api/orders/chapa/status/{tx_ref}": {
@@ -13115,7 +13644,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/orders.ts:748"
+        "x-source": "backend/routes/orders.ts:753"
       }
     },
     "/api/orders/chapa/verify/{tx_ref}": {
@@ -13148,7 +13677,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/orders.ts:761"
+        "x-source": "backend/routes/orders.ts:766"
       }
     },
     "/api/polls/{postId}/vote": {
@@ -16092,7 +16621,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/showrooms.ts:47"
+        "x-source": "backend/routes/showrooms.ts:48"
       },
       "post": {
         "operationId": "post_showrooms",
@@ -16120,7 +16649,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/showrooms.ts:366"
+        "x-source": "backend/routes/showrooms.ts:385"
       }
     },
     "/api/showrooms/slug/{slug}": {
@@ -16158,7 +16687,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/showrooms.ts:85"
+        "x-source": "backend/routes/showrooms.ts:86"
       }
     },
     "/api/showrooms/{id}/recheck/{sectionKey}": {
@@ -16209,7 +16738,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/showrooms.ts:126"
+        "x-source": "backend/routes/showrooms.ts:127"
       }
     },
     "/api/showrooms/{id}/doctor": {
@@ -16249,7 +16778,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/showrooms.ts:151"
+        "x-source": "backend/routes/showrooms.ts:152"
       }
     },
     "/api/showrooms/sitemap-data": {
@@ -16269,7 +16798,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/showrooms.ts:208"
+        "x-source": "backend/routes/showrooms.ts:209"
       }
     },
     "/api/showrooms/{id}/newsletter": {
@@ -16310,7 +16839,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/showrooms.ts:236"
+        "x-source": "backend/routes/showrooms.ts:237"
       },
       "get": {
         "operationId": "get_showrooms_id_newsletter",
@@ -16348,7 +16877,45 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/showrooms.ts:254"
+        "x-source": "backend/routes/showrooms.ts:255"
+      }
+    },
+    "/api/showrooms/{id}/news": {
+      "get": {
+        "operationId": "get_showrooms_id_news",
+        "tags": [
+          "showrooms"
+        ],
+        "summary": "GET /api/showrooms/{id}/news",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "optional",
+        "x-source": "backend/routes/showrooms.ts:268"
       }
     },
     "/api/showrooms/{id}/spotlight": {
@@ -16391,7 +16958,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/showrooms.ts:267"
+        "x-source": "backend/routes/showrooms.ts:286"
       }
     },
     "/api/showrooms/{id}": {
@@ -16429,7 +16996,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/showrooms.ts:304"
+        "x-source": "backend/routes/showrooms.ts:323"
       },
       "put": {
         "operationId": "put_showrooms_id",
@@ -16470,7 +17037,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/showrooms.ts:457"
+        "x-source": "backend/routes/showrooms.ts:476"
       },
       "delete": {
         "operationId": "delete_showrooms_id",
@@ -16508,7 +17075,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/showrooms.ts:572"
+        "x-source": "backend/routes/showrooms.ts:591"
       }
     },
     "/api/showrooms/{id}/versions": {
@@ -16548,7 +17115,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/showrooms.ts:331"
+        "x-source": "backend/routes/showrooms.ts:350"
       }
     },
     "/api/showrooms/{id}/versions/{versionId}": {
@@ -16596,7 +17163,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/showrooms.ts:340"
+        "x-source": "backend/routes/showrooms.ts:359"
       },
       "delete": {
         "operationId": "delete_showrooms_id_versions_versionId",
@@ -16642,7 +17209,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/showrooms.ts:353"
+        "x-source": "backend/routes/showrooms.ts:372"
       }
     },
     "/api/social/relationship/{userId}": {
@@ -18561,6 +19128,256 @@
         },
         "x-auth": "admin",
         "x-source": "backend/routes/verification.ts:212"
+      }
+    },
+    "/api/showrooms/{id}/waiting-list": {
+      "post": {
+        "operationId": "post_showrooms_id_waiting_list",
+        "tags": [
+          "waitingList"
+        ],
+        "summary": "POST /api/showrooms/{id}/waiting-list",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "optional",
+        "x-source": "backend/routes/waitingList.ts:47"
+      },
+      "get": {
+        "operationId": "get_showrooms_id_waiting_list",
+        "tags": [
+          "waitingList"
+        ],
+        "summary": "GET /api/showrooms/{id}/waiting-list",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/waitingList.ts:88"
+      }
+    },
+    "/api/showrooms/{id}/waiting-list/check": {
+      "post": {
+        "operationId": "post_showrooms_id_waiting_list_check",
+        "tags": [
+          "waitingList"
+        ],
+        "summary": "POST /api/showrooms/{id}/waiting-list/check",
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "public",
+        "x-source": "backend/routes/waitingList.ts:71"
+      }
+    },
+    "/api/showrooms/{id}/waiting-list/{entryId}": {
+      "delete": {
+        "operationId": "delete_showrooms_id_waiting_list_entryId",
+        "tags": [
+          "waitingList"
+        ],
+        "summary": "DELETE /api/showrooms/{id}/waiting-list/{entryId}",
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "public",
+        "x-source": "backend/routes/waitingList.ts:81"
+      }
+    },
+    "/api/showrooms/{id}/waiting-list/tell": {
+      "post": {
+        "operationId": "post_showrooms_id_waiting_list_tell",
+        "tags": [
+          "waitingList"
+        ],
+        "summary": "POST /api/showrooms/{id}/waiting-list/tell",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/waitingList.ts:97"
+      }
+    },
+    "/api/showrooms/{id}/waiting-list/{entryId}/told": {
+      "post": {
+        "operationId": "post_showrooms_id_waiting_list_entryId_told",
+        "tags": [
+          "waitingList"
+        ],
+        "summary": "POST /api/showrooms/{id}/waiting-list/{entryId}/told",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/waitingList.ts:110"
       }
     },
     "/api/wallet/me": {
