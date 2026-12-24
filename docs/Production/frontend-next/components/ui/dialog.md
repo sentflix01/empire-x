@@ -17,6 +17,13 @@ Newly introduced as part of recent development; see source and git history for t
 Extracted facts (auto):
 - Lines: ~100
 
+**Height (24 Dec 2026):** `DialogContent` is at most `90dvh` tall and scrolls
+inside (`max-h-[90dvh] overflow-y-auto`), so a dialog taller than a small
+phone screen does not run off it (WCAG 2.2 SC 1.4.10 Reflow). Before, the
+Report dialog's "Send report" button was out of reach at 360 × 640. A dialog
+can still set its own height (`className`, merged with `cn`). Test:
+`test/ui/dialog.test.tsx`.
+
 ## 4. What does it touch?
 
 **Source:** `frontend-next/components/ui/dialog.tsx`

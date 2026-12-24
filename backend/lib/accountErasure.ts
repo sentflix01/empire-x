@@ -149,3 +149,13 @@ export async function runAccountErasure(): Promise<Record<string, unknown>> {
   if (queue?.stuck) logger.error({ stuck: queue.stuck }, 'account erasure: files of deleted accounts still cannot be deleted from storage');
   return { plans, shops, files, waiting: queue?.waiting ?? 0, stuck: queue?.stuck ?? 0 };
 }
+
+const INTERVAL_MS = 15 * 60 * 1000;
+
+/** In-process timer, as for the other jobs: GitHub often starts the scheduled-jobs workflow hours late. */
+export function startAccountErasure(): void {
+  if (process.env.NODE_ENV !== 'production') return;
+  setInterval(() => {
+    void runAccountErasure().catch((err) => logger.error({ err: (err as Error).message }, 'account erasure: run failed, will be tried again'));
+  }, INTERVAL_MS).unref();
+}

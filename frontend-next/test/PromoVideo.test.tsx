@@ -169,6 +169,16 @@ describe('PromoGuide', () => {
       expect.arrayContaining([expect.stringMatching(/^\/promo\/try-v\d+\.en\.vtt$/), expect.stringMatching(/^\/promo\/try-v\d+\.am\.vtt$/)]));
   });
 
+  it('opens the Safe and private clip with its own title, file and both subtitle tracks', () => {
+    render(<PromoGuide video="safe" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Safe and private' }));
+    screen.getByRole('dialog', { name: 'Safe and private: report, appeal, two-factor sign-in, your data' });
+    const video = screen.getByTestId('promo-guide-video');
+    expect(video.querySelector('source')?.getAttribute('src')).toMatch(/^\/promo\/safe-\d+x\d+-v\d+\.mp4$/);
+    expect([...video.querySelectorAll('track')].map((t) => t.getAttribute('src'))).toEqual(
+      expect.arrayContaining([expect.stringMatching(/^\/promo\/safe-v\d+\.en\.vtt$/), expect.stringMatching(/^\/promo\/safe-v\d+\.am\.vtt$/)]));
+  });
+
   it('offers Start free under the player and when the video ends, only with cta', () => {
     const { unmount } = render(<PromoGuide />);
     fireEvent.click(screen.getByRole('button', { name: 'Watch how it works' }));
