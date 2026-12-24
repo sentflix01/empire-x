@@ -1348,7 +1348,10 @@
     "watchTry": "Try it first",
     "tryTitle": "Try it first: as a guest, in Amharic, with a guide",
     "tryDescription": "The real Nodbusiness app, with subtitles, before you make an account: explore as a guest from the landing page, scroll the businesses near you, tap Visit and continue as a guest to see a shop's website, products and prices; switch the whole app to Amharic in Settings, Language, with one tap; and open the Page guide, the ? button, which shows each part of a page step by step and closes any time.",
-    "filmCredit": "The film in the video is Big Buck Bunny, © 2008 Blender Foundation, www.bigbuckbunny.org, licensed under CC BY 3.0 (creativecommons.org/licenses/by/3.0)."
+    "filmCredit": "The film in the video is Big Buck Bunny, © 2008 Blender Foundation, www.bigbuckbunny.org, licensed under CC BY 3.0 (creativecommons.org/licenses/by/3.0).",
+    "watchSafe": "Safe and private",
+    "safeTitle": "Safe and private: report, appeal, two-factor sign-in, your data",
+    "safeDescription": "The real Nodbusiness app, with subtitles, about keeping you safe: report a post from its menu and say why, and the person is not told who reported; see a moderation decision about your post in Account standing and appeal it, and you hear the outcome; turn on two-factor sign-in with an authenticator app and keep your recovery codes; and download a copy of all your account data with Export My Data."
   },
   "reviews": {
     "title": "Customer reviews",

@@ -92,7 +92,8 @@ export default function PostMoreMenu({ post, isAuthor, isAdmin, signedIn, onRepl
           </button>
         </PopoverTrigger>
         <PopoverContent side="top" align="end" className="w-[min(20rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl p-0">
-          <div role="menu" aria-label={t('postMenu.actions')} className="max-h-[60dvh] overflow-y-auto py-1">
+          {/* Never taller than the room Radix measured on the side it opened, so the last items (Report) stay on screen. */}
+          <div role="menu" aria-label={t('postMenu.actions')} className="max-h-[min(60dvh,var(--radix-popover-content-available-height,60dvh))] overflow-y-auto py-1">
             {isAuthor ? (
               <>
                 {onEdit && <button role="menuitem" type="button" className={item} onClick={() => { close(); onEdit(); }}><Pencil className="h-4 w-4" aria-hidden="true" />{t('postMenu.edit')}</button>}

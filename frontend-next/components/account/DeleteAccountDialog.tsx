@@ -54,7 +54,7 @@ export default function DeleteAccountDialog({ open, onOpenChange }: { open: bool
   return (
     <Dialog open={open} onOpenChange={(next: boolean) => { if (!deleting) onOpenChange(next); }}>
       {/* Room at the bottom on phones, so the floating guide and assistant buttons never cover the last controls. */}
-      <DialogContent className="max-h-[90dvh] overflow-y-auto pb-48 sm:pb-6">
+      <DialogContent className="pb-48 sm:pb-6">
         <DialogHeader>
           <DialogTitle>{t('accountDeletion.title', 'Delete your account?')}</DialogTitle>
           <DialogDescription>{t('accountDeletion.intro', 'This happens at once and cannot be undone.')}</DialogDescription>

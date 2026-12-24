@@ -3614,6 +3614,7 @@ items in the open list until confirmed.
      - Try it first: guest and demo, the Amharic switch, install like an app, the AI assistant and Page guide.
        Done as `try-v1` with the guest, the Amharic switch and the Page guide; see item 6 for what was left out.
      - Safe and private: reporting, appeals, two-factor sign-in, data export.
+       Done as `safe-v1` (24 Dec 2026); see item 7.
      - Social: Stories, groups and channels, hashtags and directories.
      - Track an order: parcel tracking and the guest order link.
      - More kinds of business: tours, classes, rentals, gift cards, quotes, jobs.
@@ -3656,6 +3657,29 @@ items in the open list until confirmed.
       the screen changes. The clip films the in-app switch instead.
   - **Found while recording, not fixed (for the owner):** the landing page shows English after switching to አማ,
     because its `landing.*` rows in `language/amharic.xlsx` are not approved yet.
+- **7. Safe and private** (owner, 24 Dec 2026: "Safe and private (Recommended)"). The wording is Claude's; its
+  Amharic captions and the three new player lines were approved by Claude under the owner's standing instruction
+  of 21 Dec 2026.
+  - `scripts/promo/real/capture-safe.mjs`, `scenes/safe.html`, `scenes/safeShots.js`, rendered as `safe-v1` (en and
+    am subtitles). `PROMO.safe`, `PromoGuide video="safe"`, a second "More features" row.
+  - **Report:** a friend's spam post, ⋯, Report post, Spam, Send report, and the "not told who reported" toast.
+  - **Appeal:** Privacy & Security, Account standing, a post removed as spam, Appeal this decision, a short
+    statement, Send appeal. The removed post and its moderation decision are seeded by the capture script (the
+    clip does not film a moderator), then deleted.
+  - **Two-factor sign-in:** Privacy & Security, Two-Factor Authentication, Account, Turn on, password, the QR code,
+    the 6-digit code, and the recovery codes. The code is worked out from the secret the app returns, as an
+    authenticator app would. The account, its secret and its recovery codes are local and thrown away.
+  - **Your data:** Privacy & Security, Export My Data, the "Data exported successfully" toast.
+  - **Found while recording, and fixed in the same change** (easy to reverse, each with a test):
+    - The Privacy & Security page showed a "Two-Factor Authentication (coming soon)" switch that only said "2FA
+      is coming in the next update", although two-factor sign-in works on the Account page. It is now a link to
+      `/account` (`views/PrivacyAndSecurity.tsx`).
+    - Dialogs had no height limit: on a 360 × 640 phone the Report dialog ran off the screen and "Send report"
+      could not be reached (WCAG 2.2 SC 1.4.10 Reflow). `components/ui/dialog.tsx` now caps every dialog at
+      `90dvh` and scrolls inside.
+    - The post ⋯ menu could open below a post at its full height and run off a small screen, hiding "Report post".
+      It is now capped at the room Radix measures on its side (`components/feed/PostMoreMenu.tsx`).
+    - To reverse any of them: revert that file's change.
 
 ### 2026-12-22 — AI assistant provider: options for when Gemini's free tier is not enough
 
