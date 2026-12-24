@@ -4337,7 +4337,7 @@ items in the open list until confirmed.
 ### 2026-12-24 — Memberships section (Pro)
 
 - **Status:** The section, its level and "customers pay the business directly": Accepted by the owner (2026-12-23, "Keep
-  all 12"). How it works, below: **Proposed (owner to confirm)**.
+  all 12"). How it works, below: Accepted by the owner (2026-12-24, "Rules OK").
 - **Decision:**
   1. The owner lists plans with a name, one price in birr and 1 to 12 months. A customer with an account orders one; it is
      an ordinary order (`product_type` `membership`), paid directly to the business.
