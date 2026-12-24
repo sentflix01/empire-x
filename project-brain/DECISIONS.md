@@ -3618,6 +3618,7 @@ items in the open list until confirmed.
        Done as `safe-v1` (24 Dec 2026); see item 7.
      - Social: Stories, groups and channels, hashtags and directories.
      - Track an order: parcel tracking and the guest order link.
+       Done as `track-v1` (24 Dec 2026); see item 9.
      - More kinds of business: tours, classes, rentals, gift cards, quotes, jobs.
        Done as `kinds-v1` (24 Dec 2026); see item 8.
   3. **Selling tools** (`scripts/promo/real/capture-selling.mjs`, `scenes/selling.html`):
@@ -3694,6 +3695,19 @@ items in the open list until confirmed.
     business. The four new businesses, the gift card and the job are fictional and deleted after the capture.
   - The clip runs about 1 min 15 s, longer than the 1 min aimed for: six kinds with a title card each. To shorten
     it, drop a kind from `kinds.html`.
+  - **Found while recording:** nothing that needed a fix.
+- **9. Track an order** (owner, 24 Dec 2026: "Track an order (Recommended)"). The wording is Claude's; its Amharic
+  captions and the three new player lines were approved by Claude under the owner's standing instruction of 21 Dec
+  2026. With it, all the clips listed in item 2 are done.
+  - `scripts/promo/real/capture-track.mjs`, `scenes/track.html`, `scenes/trackShots.js`, rendered as `track-v1` (en
+    and am subtitles, about 1 min). `PROMO.track`, `PromoGuide video="track"`, a fourth "More features" row.
+  - **Tracking number:** a courier (Bole Express) makes a number on Deliveries with a private note and moves it to
+    Picked up and On the way; a guest types it on the courier's website and sees `/track/NUMBER`, which shows only
+    the steps and times (no sender or receiver).
+  - **Guest order link:** a guest books a tour with no account, opens View my booking (`/order/<token>`), and after
+    the owner confirms the price pays directly (a telebirr reference, I've paid); the owner confirms the payment and
+    the guest's page says "Payment confirmed by the business". The capture checks the delivery's status and that the
+    order is paid. The courier, the tour and the guest's details are fictional and deleted after the capture.
   - **Found while recording:** nothing that needed a fix.
 
 ### 2026-12-22 — AI assistant provider: options for when Gemini's free tier is not enough

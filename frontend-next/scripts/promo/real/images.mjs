@@ -54,6 +54,8 @@ const IMAGES = [
   // Feature clip "More kinds of business" (24 Dec): a trek, a school, cars for hire, an architect
   ['trek', '🥾', '#14532d', '#bbf7d0'], ['simien', '🏔️', '#334155', '#e2e8f0'], ['classroom', '📖', '#1e3a8a', '#bfdbfe'],
   ['car1', '🚙', '#0f172a', '#93c5fd'], ['car2', '🚐', '#1e293b', '#e2e8f0'], ['plans', '📐', '#78350f', '#fde68a'],
+  // Feature clip "Track an order" (24 Dec)
+  ['parcel', '📦', '#7c2d12', '#fed7aa'],
 ];
 
 export async function makeImages(chromium) {

@@ -1356,7 +1356,10 @@
     "safeDescription": "The real Nodbusiness app, with subtitles, about keeping you safe: report a post from its menu and say why, and the person is not told who reported; see a moderation decision about your post in Account standing and appeal it, and you hear the outcome; turn on two-factor sign-in with an authenticator app and keep your recovery codes; and download a copy of all your account data with Export My Data.",
     "watchKinds": "More kinds of business",
     "kindsTitle": "More kinds of business: tours, classes, rentals, gift cards, quotes, jobs",
-    "kindsDescription": "The real Nodbusiness app, with subtitles, on six businesses' own websites: book seats on a tour with fixed dates, enrol in a class (a full class takes a waiting list), hire a car by the day, buy a gift card for a friend, ask an architect for a quote with a budget and a deadline, and apply for a job with no CV upload. Each request goes to the business, and nothing is paid until it confirms."
+    "kindsDescription": "The real Nodbusiness app, with subtitles, on six businesses' own websites: book seats on a tour with fixed dates, enrol in a class (a full class takes a waiting list), hire a car by the day, buy a gift card for a friend, ask an architect for a quote with a budget and a deadline, and apply for a job with no CV upload. Each request goes to the business, and nothing is paid until it confirms.",
+    "watchTrack": "Track an order",
+    "trackTitle": "Track an order: a tracking number, and your order's private link",
+    "trackDescription": "The real Nodbusiness app, with subtitles: a courier gives a parcel a tracking number and moves it on, picked up and on the way, and the customer types the number on the courier's website and sees the steps and times, with no account and no names shown; a guest books a tour with no account and follows it from the private link they are emailed, pays the business directly and types the reference, and the page says confirmed once the business confirms the payment."
   },
   "reviews": {
     "title": "Customer reviews",

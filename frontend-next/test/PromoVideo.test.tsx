@@ -189,6 +189,16 @@ describe('PromoGuide', () => {
       expect.arrayContaining([expect.stringMatching(/^\/promo\/kinds-v\d+\.en\.vtt$/), expect.stringMatching(/^\/promo\/kinds-v\d+\.am\.vtt$/)]));
   });
 
+  it('opens the Track an order clip with its own title, file and both subtitle tracks', () => {
+    render(<PromoGuide video="track" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Track an order' }));
+    screen.getByRole('dialog', { name: "Track an order: a tracking number, and your order's private link" });
+    const video = screen.getByTestId('promo-guide-video');
+    expect(video.querySelector('source')?.getAttribute('src')).toMatch(/^\/promo\/track-\d+x\d+-v\d+\.mp4$/);
+    expect([...video.querySelectorAll('track')].map((t) => t.getAttribute('src'))).toEqual(
+      expect.arrayContaining([expect.stringMatching(/^\/promo\/track-v\d+\.en\.vtt$/), expect.stringMatching(/^\/promo\/track-v\d+\.am\.vtt$/)]));
+  });
+
   it('offers Start free under the player and when the video ends, only with cta', () => {
     const { unmount } = render(<PromoGuide />);
     fireEvent.click(screen.getByRole('button', { name: 'Watch how it works' }));

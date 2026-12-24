@@ -701,10 +701,26 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "2LJ4rqK2qfU", a row of coloured pencils: now an adult writing in a lined notebook (batch 100).
+  "Adult Literacy": {"2LJ4rqK2qfU": "id:xcvXS6wDCAY"},
+  # Was "GsocPx8ziyg", a cluttered workshop: now a crashed red car on a recovery truck (batch 100).
+  "Auto Body Repair": {"GsocPx8ziyg": "id:kE__1vnDxg4"},
+  # Was "yg8Cz-i5U30", a paper map: now a row of plain white vans seen from above (batch 100).
+  "Vehicle Tracking": {"yg8Cz-i5U30": "id:fa0W_PffNd4"},
+  # Was "kubiNW8MceM", flowers beside a computer: now two armchairs in a quiet room with a tissue box and a clock (batch 100).
+  "Addiction Treatment": {"kubiNW8MceM": "id:EClL92YshcE"},
+  # Was "-olz676A3IU", an empty white corridor: now a yellow waste bin beside an oxygen cylinder (batch 100).
+  "Medical Waste": {"-olz676A3IU": "id:J4OQbHc1p_0"},
+  # Was "0sT9YhNgSEs", an empty meeting room: now rows of desks with computers (batch 100).
+  "Call Center": {"0sT9YhNgSEs": "id:pYlBAu3de0w"},
+  # Was "avvyNj7FWb8", rows of empty cabin seats: now the cockpit of an airliner on the ground (batch 100).
+  # Was "_EIwgIWQh7A", a cabin ceiling: now a small plane's cockpit above the clouds (batch 100).
+  "Aviation Training": {"avvyNj7FWb8": "id:AuThlmVTXU0", "_EIwgIWQh7A": "id:hRz5UOB5nxw"},
   # Was "3nXJMnItoNg", nearly the same toaster shelf as the About photo: now a television in a bright living room (batch 99).
   "Electronics & Appliances": {"3nXJMnItoNg": "id:Wx23XPAlseI"},
   # Was "6wSevhW1Dzc", a sewage treatment plant from above: now water drops standing on a sealed surface (batch 99).
-  "Waterproofing": {"6wSevhW1Dzc": "id:nbwmNehHvis"},
+  # Was "PqRvLsjD_TU", a building site from above: now a coated flat roof seen from above (batch 100).
+  "Waterproofing": {"6wSevhW1Dzc": "id:nbwmNehHvis", "PqRvLsjD_TU": "id:nmIpX-OGCG0"},
   # Was "JQCcN6BGIvE", plain pink and grey tiles: now wood-look floor planks close up (batch 99).
   "Flooring Install": {"JQCcN6BGIvE": "id:j739OjALANg"},
   # Was "j7q-Z9DV3zw", a building site at night: now insulation wool between ceiling beams (batch 99).
@@ -743,7 +759,8 @@ G = {
   # Was "qIRQSs-ziyc", a photo credited to the business account "Waves Barbershop": now a salon trolley with a hair dryer, brushes, combs and a spray bottle (batch 62).
   "Hair Salon": {"qIRQSs-ziyc": "id:sLMppPKdmkU"},
   # Was "lPfKACLdX2c", a photo credited to the studio account "Ambitious Studio": now a rail of colourful sports jerseys on white hangers (batch 62).
-  "Fitness Wear": {"lPfKACLdX2c": "id:94Tvp4AhlUU"},
+  # Was "JD5eR11AMMY", a close-up of a leg: now a runner in leggings and a sports jacket in a forest (batch 100).
+  "Fitness Wear": {"lPfKACLdX2c": "id:94Tvp4AhlUU", "JD5eR11AMMY": "id:eRINBXKOqIA"},
   # Was "0-HAIyTj7Xw", a photo credited to the brand account "freestocks": now a hand holding three blister packs of white tablets (batch 61).
   # Was "nss2eRzQwgw", a photo credited to the brand account "freestocks": now two blister packs of white tablets on a grey table (batch 61).
   "Pharmacy & Drugstore": {"0-HAIyTj7Xw": "id:dWUCuIEKjeg", "nss2eRzQwgw": "id:IyBoSN9dPhY"},
