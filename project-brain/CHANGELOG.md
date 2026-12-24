@@ -1,5 +1,11 @@
 # Project Brain Changelog
 
+## 2026-12-24 — Owner answers on the last Proposed items
+
+- DECISIONS: the owner confirmed the 24-hour payment reminder (a reported payment does not hold an order open), the plan
+  level rules of 23 Dec and the AI report limit, no notice or compensation for Premium's API data before launch, and the
+  Connected businesses plan as the direction, built only with a pilot company. Nothing in the code changes.
+
 ## 2026-12-24 — Nine new website sections
 
 - Free: Text & photo, Good to know, Latest news. Premium: Table or size guide, Downloads, Countdown, Compare, Our journey,

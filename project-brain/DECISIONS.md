@@ -3891,6 +3891,8 @@ items in the open list until confirmed.
 - **Status:** Writing the plan: Accepted (owner, 22 Dec 2026: "Yes, write the plan"). The idea is the owner's: Enterprise
   companies connect by our documentation, manage and publish without code, and pay by number of endpoints. The design
   below is **Proposed (owner to confirm)**. Nothing is built.
+- **Owner answer (24 Dec 2026, "Keep it as a plan"):** the design is Accepted as the direction. Nothing is built until
+  there is a pilot company.
 - **Decision owner:** Project owner
 - **Context:** Companies with a finished website or system will not rebuild it in Studio. Of the 600 reference sites, 486
   loaded, and 296 of those (61%) forbid being shown in a frame.
@@ -3907,6 +3909,9 @@ items in the open list until confirmed.
 
 - **Status:** Accepted (owner, 22 Dec 2026: "Mark it coming soon"). **Partly replaced the same day:** the feature belongs
   to Enterprise, not Premium or Pro; see the next entry.
+- **Owner answer (24 Dec 2026, "No action yet"):** the "Not decided" point below is answered: no notice and no
+  compensation now. This is the pre-launch reference app with no real paying customers, and the production clone
+  launches with the corrected plan text.
 - **Decision owner:** Project owner
 - **Context:** Premium listed "External API data sources" as included. An owner can connect and test a source in Studio,
   but no published site or feed card loads the data. Plans may list only what works (DECISIONS 2026-12-09 App batch,
@@ -4002,6 +4007,7 @@ items in the open list until confirmed.
 - **Status:** Accepted for enforcing what the plan page and Terms already promise (owner, 23 Dec 2026: "ensure those
   service are realy separated based on such level of subscriptions"). The points under "Chosen here" are
   **Proposed (owner to confirm)**.
+- **Owner answer (24 Dec 2026, "Confirm all five"):** the points under "Chosen here" are Accepted.
 - **Decision owner:** Project owner
 - **Finding:** a test with one real account per level found 8 gaps. Premium could publish any number of websites and
   products; Premium could not publish the product catalogue its plan lists; Free visitors could book online through a
@@ -4061,6 +4067,8 @@ items in the open list until confirmed.
   "in pro make Products and services together up to 20,000 and 'no-limit' only for enterprise level", and the Studio section
   list stays grouped by place on the page with a small Premium or Pro label). The points under "Chosen here":
   Accepted (owner, 23 Dec 2026: "Rules are OK"), except the last one, which is **Proposed (owner to confirm)**.
+- **Owner answer (24 Dec 2026, "Confirm all five"):** the last point under "Chosen here" (the AI-written website report,
+  `?narrate=1`, counts in the same hourly limit) is Accepted.
 - **Decision owner:** Project owner
 - **Decision:** no plan names or counts AI requests. The hourly limits stay the same for everyone (30 texts, 50 chat
   messages), because one person could otherwise use up the shared Gemini free quota. Pro has 20,000 products and services
@@ -4142,6 +4150,9 @@ items in the open list until confirmed.
 ### 2026-12-22 — Payment reports reach the seller by push and email
 
 - **Status:** Accepted (owner, 22 Dec 2026, "Fix first"). **Proposed (owner to confirm):** one reminder, 24 hours before.
+- **Owner answer (24 Dec 2026, "Keep as built"):** the one reminder 24 hours before is Accepted. The open question below
+  is answered no: the order still closes after its window, and a reported payment does not hold it open, because a false
+  report would hold the stock.
 - **Decision owner:** Project owner
 - **Context:** Only the seller can confirm a direct payment, and an unconfirmed order closes after its window
   (2026-10-16). "The buyer says they paid" was shown in the app only, so a seller who did not open the app in time
