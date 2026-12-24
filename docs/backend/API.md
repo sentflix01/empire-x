@@ -434,6 +434,9 @@ open-database image hosts, https, no redirects, JPEG/PNG/WebP up to 5 MB, bytes 
 Any other link: 422.
 
 ### POST /api/products/scan-batch
+
+A business on the Free level holds 50 products and bookable services together, drafts included. Going over answers `403 product_limit`, here and on
+`POST /api/products`.
 Quick scan mode's "Save all". `{ "items": [...], "business_id"? }`, up to 200 items, each either
 `{ "product_id", "add_stock" }` (one of yours) or a new product (`title`, `price`, `stock`, `barcode`,
 optional `description`, `category`, `manufacturer`, `unit`, `images`). All or nothing in one
@@ -488,7 +491,7 @@ kind of order answers `422`.
 Requires auth; never cached. The signed-in owner's businesses (up to 50) and what waits for them, for My business.
 **Response 200:** `generated_at`; `businesses`: `id`, `name`, `logo_url`, `theme_color`, `category`, `main_category`, `type`,
 `visibility`, `website` (`{ id, slug, section_types }` or `null`), `website_state` (`no_website` · `draft` · `live` ·
-`members_only` · `hidden`: the plan ended a day or more ago), `plan` (`{ tier, active, ends_at }`), `todo`
+`members_only` · `hidden`: neither a running plan, its day of grace, nor the Free level covers it), `plan` (`{ tier, active, ends_at }`), `todo`
 (`{ payments, requests, to_complete, bookings }`) and `out_of_stock`; `other_orders`: the same four counts for orders
 that belong to no business. Each count equals `GET /api/orders?seller_id=…&todo=…&business_id=…`, and `out_of_stock`
 equals `GET /api/products/mine?stock=out&business_id=…`.
@@ -504,7 +507,8 @@ Requires auth. The figures of Business Analytics, counted over **all** the signe
 processing, shipped, delivered and completed orders; currencies are never added together),
 `by_status`, `last_7_days` (Addis Ababa days, oldest first: `date`, `orders`, `saves`, `revenue`), `product_count`,
 `product_views`, `product_saves`, `paid_product_orders`, `products` (the 100 most viewed), `by_business`
-(products and views of every business) and `recent_orders` (10).
+(products and views of every business), `recent_orders` (10) and `full`. On a plan without the full analytics
+`full` is `false` and `by_status`, `last_7_days` and `products` are empty.
 **400:** malformed `business_id`. **404:** not a business of this account.
 
 ### PUT /api/orders/:id
@@ -1187,6 +1191,12 @@ by itself.
 Admin only. Websites newest first, searched by title, address or owner email: `{ showrooms: [{ id, title, slug,
 category, status, created_at, view_count, removed_at, removal_reason, status_before_removal, owner_id, owner_email,
 owner_name, open_reports }], next_cursor }`.
+
+### GET /api/admin/enterprise?q= · PUT /api/admin/enterprise/:id `{ "last_day": "2027-12-31", "note" }` · DELETE /api/admin/enterprise/:id
+
+Admin only. Enterprise agreements: the running ones, or any business when searching by name or owner email. `PUT` starts or
+changes one (`422 NOTE_REQUIRED`, `422 INVALID_DATE`, `409 CARD_SUBSCRIPTION`, `409 PAID_LONGER`); `DELETE` ends it and the
+business keeps Pro until the agreed day. Audit-logged as `enterprise.set` and `enterprise.end`. See `SUBSCRIPTIONS.md`.
 
 ### POST /api/admin/showrooms/:id/takedown `{ "reason", "report_id"? }` · POST /api/admin/showrooms/:id/restore `{ "reason" }`
 Admin only. Takedown hides the site everywhere and keeps it (`422 REASON_REQUIRED` without a reason; `404` unknown

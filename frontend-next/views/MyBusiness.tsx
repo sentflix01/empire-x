@@ -197,15 +197,17 @@ function LastSevenDays({ businessId }: { businessId: string }) {
     return () => { current = false; };
   }, [businessId]);
 
+  // On Free the daily figures are not sent (full is false): show the totals, never zeros.
+  const daily = sales?.full !== false;
   const sums = new Map<string, number>();
   for (const day of sales?.last_7_days ?? []) for (const r of day.revenue) sums.set(r.currency, (sums.get(r.currency) ?? 0) + r.amount);
-  const revenue = [...sums].map(([currency, amount]) => ({ currency, amount })).sort((a, b) => b.amount - a.amount);
-  const orders = (sales?.last_7_days ?? []).reduce((n, day) => n + day.orders, 0);
+  const revenue = !daily ? sales?.revenue ?? [] : [...sums].map(([currency, amount]) => ({ currency, amount })).sort((a, b) => b.amount - a.amount);
+  const orders = !daily ? sales?.total_orders ?? 0 : (sales?.last_7_days ?? []).reduce((n, day) => n + day.orders, 0);
 
   return (
     <section aria-labelledby="my-business-week" className={CARD}>
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 id="my-business-week" className="font-semibold">{t('myBusiness.lastSevenDays')}</h2>
+        <h2 id="my-business-week" className="font-semibold">{daily ? t('myBusiness.lastSevenDays') : t('myBusiness.allTime')}</h2>
         <Link href={`/analytics?business=${encodeURIComponent(businessId)}`} className="inline-flex min-h-6 items-center text-sm font-medium text-primary underline-offset-2 hover:underline">
           {t('myBusiness.openAnalytics')}
         </Link>

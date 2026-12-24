@@ -90,7 +90,7 @@ describe('unpaid website draft reminders', () => {
       title: '<Shop & Co>',
       sections: [{ type: 'hero' }, { type: 'portfolio' }],
     }, 48, 'https://example.test/draft');
-    expect(html).toContain('Premium plan (500 ETB or USD $5 per month)');
+    expect(html).toContain('Premium plan (700 ETB or USD $9 per month)');
     expect(html).toContain('&lt;Shop &amp; Co&gt;');
     expect(html).not.toContain('<Shop & Co>');
   });

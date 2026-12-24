@@ -325,7 +325,7 @@ At this scale, migrate from Render to AWS:
 Total cost: ~$15,000–40,000/month
 
 Revenue: subscriptions only (0% commission since 2026-10-16). For example,
-10K paying businesses at an average of ETB 500/month = ETB 5M/month. Convert
+10K paying businesses at an average of ETB 700/month = ETB 7M/month. Convert
 at the current rate; the owner's financial model is the source of truth.
 → Compare infrastructure cost with that figure before this stage
 ```

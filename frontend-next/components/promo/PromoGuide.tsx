@@ -72,7 +72,7 @@ const VIDEOS: Record<NonNullable<Props['video']>, { clip: PromoClip; label: Word
     clip: PROMO.selling,
     label: ['promo.watchSelling', 'Selling tools'],
     title: ['promo.sellingTitle', 'Selling tools: stock, coupons and sales'],
-    description: ['promo.sellingDescription', 'The real Nodbusiness app, with subtitles, for shop owners: add products by scanning or typing their barcode, give a new one a name and a price and a count, and add stock to a product you already sell; save them all at once; lower a product\'s stock and get a low-stock notification, and see it in Inventory; make a 10% coupon that a customer types at checkout to save 45 ETB; and read the week\'s sales, orders and views in Business Analytics. Free to start; plans from 100 ETB a month.'],
+    description: ['promo.sellingDescription', 'The real Nodbusiness app, with subtitles, for shop owners: add products by scanning or typing their barcode, give a new one a name and a price and a count, and add stock to a product you already sell; save them all at once; lower a product\'s stock and get a low-stock notification, and see it in Inventory; make a 10% coupon that a customer types at checkout to save 45 ETB; and read the week\'s sales, orders and views in Business Analytics. Free to start.'],
   },
   try: {
     clip: PROMO.tryFirst,

@@ -99,6 +99,11 @@ test('says whether customers can see the website', async () => {
   expect(await state()).toEqual(['members_only', false]); // the day of grace
   await pool.query("UPDATE business_subscriptions SET current_period_end = NOW() - INTERVAL '2 days' WHERE business_id = $1", [salon.businessId]);
   expect(await state()).toEqual(['hidden', false]);
+  // The Free level keeps one small website online without a paid period.
+  await pool.query("UPDATE business_subscriptions SET tier = 'freemium', free_site_since = NOW() WHERE business_id = $1", [salon.businessId]);
+  expect(await state()).toEqual(['members_only', false]);
+  await pool.query("UPDATE businesses SET visibility = 'public' WHERE id = $1", [salon.businessId]);
+  expect(await state()).toEqual(['live', false]);
   await pool.query("UPDATE showrooms SET status = 'draft' WHERE id = $1", [salon.siteId]);
   expect(await state()).toEqual(['draft', false]);
   // A draft with no link to its business is found by its name.

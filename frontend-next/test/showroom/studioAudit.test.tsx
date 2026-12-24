@@ -106,7 +106,7 @@ describe('Business list failure', () => {
 });
 
 describe('Sections panel search', () => {
-  const plan = { label: 'Normal', price: 100, tier: 'normal' };
+  const plan = { label: 'Premium', price: 500, tier: 'premium' };
   it('finds a section by name or purpose, and says when nothing matches', () => {
     const onToggle = vi.fn();
     render(<SectionsPanel activeSections={['hero']} onToggle={onToggle} onMove={vi.fn()} completion={0} plan={plan} />);

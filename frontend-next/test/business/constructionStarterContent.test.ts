@@ -88,10 +88,10 @@ describe('Construction & Trade starter content', () => {
   });
 
   it('each kind starts with what its customers need (F-003, F-005, F-007 to F-010)', () => {
-    expect(sample('Real Estate Developer', 'starter').activeSections).toContain('properties');
+    expect(sample('Real Estate Developer', 'starter').higher).toContain('properties');
     expect(JSON.stringify(sample('Real Estate Developer', 'premium').formData.faqs)).toMatch(/title/);
     for (const t of ['Solar Energy', 'Security Services', 'Cleaning Services']) expect(sample(t, 'starter').activeSections, t).toContain('quote_request');
-    expect(sample('Heavy Equipment', 'premium').activeSections).toContain('rentals');
+    expect(sample('Heavy Equipment', 'premium').higher).toContain('rentals');
     const tiles = sample('Tile & Flooring', 'starter');
     expect(tiles.activeSections).toContain('items');
     const perM2 = (tiles.formData.items as Array<{ price: string; boxCoverage?: string }>).filter((i) => /per m²/.test(i.price));
@@ -112,7 +112,7 @@ describe('Construction & Trade starter content', () => {
   });
 
   it('suggests the new sections when no starter applies (F-013)', () => {
-    expect(CATEGORY_DEFAULT_SECTIONS[CAT]).toEqual(expect.arrayContaining(['quote_request', 'booking', 'properties', 'rentals', 'certifications']));
+    expect(CATEGORY_DEFAULT_SECTIONS[CAT]).toEqual(expect.arrayContaining(['quote_request', 'booking', 'properties', 'certifications']));
   });
 
   it('has search data for every type (F-011)', () => {
@@ -138,7 +138,7 @@ describe('Construction & Trade starter content', () => {
       ['Pool Construction', 'booking'], ['Prefab Buildings', 'pricing'], ['Building Inspection', 'pricing'],
       ['Event Equipment', 'rentals'], ['Generator Supply', 'rentals'], ['Waste Management', 'branches'], ['Paint Shop', 'branches'],
     ] as const)('%s premium has %s', (type, section) => {
-      expect(sample(type, 'premium').activeSections).toContain(section);
+      expect([...sample(type, 'premium').activeSections, ...sample(type, 'premium').higher]).toContain(section);
     });
     it('paint comes in sizes, each with its price, and colours; tiles can be tried with a sample', () => {
       const paint = sample('Paint Shop', 'starter').formData.items as Array<Record<string, unknown>>;

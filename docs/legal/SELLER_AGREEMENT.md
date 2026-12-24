@@ -2,7 +2,7 @@
 
 > The contractual relationship between Nodbusiness and sellers on the platform.
 > **Status:** Internal draft — requires legal review before publication.
-> **Last updated:** 2026-12-09 (Sections 8, 12 and 13 corrected to what the product does — no admin auto-refunds, no platform evidence or "final and binding" mediation, appeals in the app or at `/appeal` within 180 days (NB-012) — audit NB-027; the in-app Seller Agreement tab was corrected the same way. Earlier wording: `git show 0a49d138:docs/legal/SELLER_AGREEMENT.md`.) The in-app agreement in `frontend-next/views/ServiceAgreement.tsx` is what users see. A lawyer should review it before the production clone launches.
+> **Last updated:** 2026-12-22 (plan names). Earlier: 2026-12-09 (Sections 8, 12 and 13 corrected to what the product does — no admin auto-refunds, no platform evidence or "final and binding" mediation, appeals in the app or at `/appeal` within 180 days (NB-012) — audit NB-027; the in-app Seller Agreement tab was corrected the same way. Earlier wording: `git show 0a49d138:docs/legal/SELLER_AGREEMENT.md`.) The in-app agreement in `frontend-next/views/ServiceAgreement.tsx` is what users see. A lawyer should review it before the production clone launches.
 
 ---
 
@@ -70,7 +70,7 @@ When a buyer places an order, you must:
 | Item | Rate |
 |---|---|
 | **Platform commission on orders** | **None (0%).** Nodbusiness takes nothing from customer purchases |
-| **Subscription** | Your Business profile's plan fee (Normal, Premium, Pro or Enterprise), per the Terms of Service Section 4 |
+| **Subscription** | Your Business profile's plan fee (Premium, Pro or Enterprise; one small website is free), per the Terms of Service Section 4 |
 | Payment processing | Charged by whichever bank, mobile-money or payment provider you use to receive money, not by Nodbusiness |
 
 ---

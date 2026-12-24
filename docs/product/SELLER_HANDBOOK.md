@@ -69,10 +69,10 @@ Nodbusiness is the global superapp for business. In 30 minutes, you can have:
 Open **My business** in the side menu (on a phone: the last button of the bottom bar). Your own profile also has a card for it.
 Before you make a business, the same entry says **Start a business** (**Start business** on a phone).
 
-- **Is my website visible?** Live, Signed-in people only, Draft, No website yet, or Hidden from customers (no active plan)
+- **Is my website visible?** Live, Signed-in people only, Draft, No website yet, or Hidden from customers (your plan ended)
 - **Waiting for you:** payments to confirm, requests to answer, orders to finish, bookings coming up, products out of
   stock. Tap a line to see exactly those orders or products
-- **Last 7 days:** your orders and the sales you confirmed
+- **Last 7 days:** your orders and the sales you confirmed (on Free: the totals of all time)
 - **Manage:** orders, products, messages, analytics, business details, payment accounts, coupons and your plan. Hotels,
   schools and transport businesses also see rooms, tours, classes and deliveries
 
@@ -264,7 +264,7 @@ For the full list: see `docs/legal/CONTENT_POLICY.md` and `docs/trust-safety/COM
 | Item | Rate |
 |------|------|
 | **Commission on sales** | **None (0%)** |
-| **Subscription** | Your plan fee: Normal ETB 100, Premium ETB 500, Pro ETB 1,000 per month; Enterprise on custom terms (`backend/lib/subscriptionPlans.ts`) |
+| **Subscription** | Your plan fee: Premium ETB 700, Pro ETB 1,500 per month; Enterprise on custom terms (`backend/lib/subscriptionPlans.ts`) |
 | Payment processing | Whatever your own bank or mobile-money provider charges you; Nodbusiness charges nothing |
 
 The 3% commission and wallet payouts described in older versions of this handbook

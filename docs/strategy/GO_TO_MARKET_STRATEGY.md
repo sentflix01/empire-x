@@ -3,7 +3,7 @@
 > **SUPERSEDED — do not use for pricing or sales (2026-12-05).** This file duplicates
 > [GO_TO_MARKET.md](GO_TO_MARKET.md), which is canonical. Its Free/$19/$49/$99 tiers,
 > 3% commission, 1% wallet fee, M-Pesa rail and wallet escrow are all retired or never
-> built: live plans are Normal ETB 100 / Premium ETB 500 / Pro ETB 1,000 (USD $1/$5/$10),
+> built: live plans are Premium ETB 700 / Pro ETB 1,500 (USD $9/$19),
 > 0% commission, no wallet, no M-Pesa (`backend/lib/subscriptionPlans.ts`,
 > `docs/decisions/platform-model-decisions.md`). Deleting this file after merging
 > anything unique into GO_TO_MARKET.md is an owner decision.

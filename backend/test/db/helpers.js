@@ -23,7 +23,7 @@ async function createUser({ demo = false, ageConfirmed = true } = {}) {
 }
 
 /** A paid public business with a published site and an active product. */
-async function createPublicBusiness(ownerId, { visibility = 'public' } = {}) {
+async function createPublicBusiness(ownerId, { visibility = 'public', tier = 'pro' } = {}) {
   const t = tag();
   const { rows: [biz] } = await pool.query(
     `INSERT INTO businesses (owner_id, business_name, business_category, visibility) VALUES ($1, $2, 'shop', $3) RETURNING id`,
@@ -31,7 +31,7 @@ async function createPublicBusiness(ownerId, { visibility = 'public' } = {}) {
   );
   await pool.query(
     `INSERT INTO business_subscriptions (business_id, tier, status, current_period_start, current_period_end)
-     VALUES ($1, 'premium', 'active', NOW(), NOW() + INTERVAL '30 days')`,
+     VALUES ($1, '${tier}', 'active', NOW(), NOW() + INTERVAL '30 days')`,
     [biz.id],
   );
   const { rows: [site] } = await pool.query(

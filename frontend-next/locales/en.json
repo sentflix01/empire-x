@@ -1298,6 +1298,9 @@
     "changeCategory": "Change",
     "back": "Back",
     "livePreview": "Live preview",
+    "fitsFree": "Publishes on Free",
+    "needsPremium": "Needs the Premium plan",
+    "addWithPlan": "With a higher plan you can also add: {{sections}}",
     "previewHint": "Compare the Starter and Premium structures, then customize the one that fits your business.",
     "sectionsIncluded": "{{count}} sections included",
     "sectionsIncluded_one": "{{count}} section included",
@@ -1341,7 +1344,7 @@
     "endTitle": "Ready to try it?",
     "watchSelling": "Selling tools",
     "sellingTitle": "Selling tools: stock, coupons and sales",
-    "sellingDescription": "The real Nodbusiness app, with subtitles, for shop owners: add products by scanning or typing their barcode, give a new one a name and a price and a count, and add stock to a product you already sell; save them all at once; lower a product's stock and get a low-stock notification, and see it in Inventory; make a 10% coupon that a customer types at checkout to save 45 ETB; and read the week's sales, orders and views in Business Analytics. Free to start; plans from 100 ETB a month.",
+    "sellingDescription": "The real Nodbusiness app, with subtitles, for shop owners: add products by scanning or typing their barcode, give a new one a name and a price and a count, and add stock to a product you already sell; save them all at once; lower a product's stock and get a low-stock notification, and see it in Inventory; make a 10% coupon that a customer types at checkout to save 45 ETB; and read the week's sales, orders and views in Business Analytics. Free to start.",
     "watchTry": "Try it first",
     "tryTitle": "Try it first: as a guest, in Amharic, with a guide",
     "tryDescription": "The real Nodbusiness app, with subtitles, before you make an account: explore as a guest from the landing page, scroll the businesses near you, tap Visit and continue as a guest to see a shop's website, products and prices; switch the whole app to Amharic in Settings, Language, with one tap; and open the Page guide, the ? button, which shows each part of a page step by step and closes any time.",
@@ -2079,6 +2082,7 @@
   "websiteStatus": {
     "draftTitle": "\"{{title}}\" is a draft: customers can't see it yet",
     "draftPaid": "Your plan is active. Publish it to put it online and in your followers' and the Business feed.",
+    "draftFree": "Your website is small enough for Free. Publish it to put it online and in your followers' and the Business feed.",
     "draftUnpaid": "Publishing needs the {{plan}} plan ({{price}} ETB/month). Your website goes live and appears in feeds as soon as it is paid.",
     "draftExpires": "Unpublished drafts are deleted on {{date}}.",
     "publish": "Publish",
@@ -2383,7 +2387,7 @@
   },
   "productForm": {
     "blocker": {
-      "noPlan": "Your business needs an active plan before buyers can see and order its products.",
+      "noPlan": "Publish your business website before buyers can see and order its products. A small website is free.",
       "choosePlan": "Choose a plan",
       "noPayment": "Add a payment method so buyers know how to pay you.",
       "addPayment": "Add payment method",
@@ -2648,6 +2652,7 @@
     "usageUnlimited": "{{used}} / Unlimited",
     "usageHigh": "{{pct}}% used — consider upgrading",
     "tier": {
+      "freemium": "Free",
       "normal": "Normal",
       "premium": "Premium",
       "pro": "Pro"
@@ -2664,7 +2669,44 @@
     "subtitle": "Manage your plan and usage",
     "requiredTitle": "Your selected website sections require the {{plan}} plan.",
     "perMonth": "{{price}} per month.",
+    "yearly": "12 months for {{price}}: 2 months free",
+    "keptPrice": "Your earlier price until {{date}}. New price: {{price}} per month.",
+    "payEvery": "Pay every",
+    "every": {
+      "month": "Month",
+      "year": "Year (2 months free)"
+    },
+    "freeReason": {
+      "products": "Free includes up to 50 products and services. Remove some, or choose Premium.",
+      "account": "Your account already has a business on Free. Choose Premium for this one.",
+      "card_subscription": "This business has a card subscription waiting for payment. Update your card or cancel it first."
+    },
+    "premiumItems": "Premium includes up to 10,000 products and services. Remove some, or choose Pro.",
+    "proItems": "Pro includes up to 20,000 products and services. Remove some, or contact us about Enterprise.",
+    "toolTitle": "This tool comes with the {{plan}} plan",
+    "toolNeeds": {
+      "coupons": "New coupon codes come with the Premium plan. Codes you already have keep working.",
+      "spotlight": "Choosing the sections comes with the Premium plan. On Free your card picks the best one by itself.",
+      "staff": "Adding people clients can choose comes with the Pro plan. People already on your list can still be booked.",
+      "deposits": "Asking for a deposit comes with the Pro plan.",
+      "partners": "Inviting partners who sell for a commission comes with the Pro plan. Partners you already have can go on.",
+      "report": "Downloading this report comes with the Pro plan.",
+      "bookings": "You can prepare this now. Visitors can book online when this business has the Pro plan."
+    },
+    "sectionList": {
+      "freemium": "See the {{count}} sections on Free",
+      "premium": "See the {{count}} sections Premium adds",
+      "pro": "See the {{count}} sections Pro adds"
+    },
+    "bookingNeedsPlan": "You can prepare this now. Visitors can book online when this business has the Premium plan.",
+    "seePlans": "See plans",
+    "importInto": "Bulk import adds products to",
+    "analyticsLockedTitle": "Charts and saves come with Premium",
+    "analyticsLockedText": "Free shows your sales, orders and views above, and your latest orders below.",
+    "freeHow": "No payment needed: build your website in Studio with basic sections and press Publish. One business per account.",
     "requiredText": "The plan is required to publish this website.",
+    "publishFree": "Want to publish free? Keep the basic sections and remove the ones marked Premium or Pro.",
+    "makeSmaller": "Edit my website",
     "businessWebsite": "Business website",
     "selectBusiness": "Select a business to view its subscription and available plans.",
     "noBusiness": "Create a Business profile before choosing a monthly plan.",
@@ -2680,12 +2722,10 @@
     "cancelsOn": "Cancels {{date}}",
     "cancelsSoon": "Cancels soon",
     "paymentFailed": "Payment failed",
-    "storageWarning": "Storage at {{pct}}% — upgrade to avoid interruption",
-    "products": "Products",
-    "storage": "Storage",
+    "items": "Products and services",
     "cancel": "Cancel subscription",
     "cancelConfirmTitle": "Cancel subscription?",
-    "cancelConfirmText": "Your site stays public through the paid period. After expiry, it is hidden after 24 hours and the overdue recovery schedule begins.",
+    "cancelConfirmText": "Your site stays public through the paid period. After that, a small website moves to Free. A bigger one is hidden after 24 hours and deleted after 10 days.",
     "yesCancel": "Yes, cancel",
     "keepPlan": "Keep plan",
     "choosePlanHeading": "Choose a plan",
@@ -2698,9 +2738,10 @@
     "requiredBadge": "Required by your sections",
     "renew": "Renew",
     "choosePlan": "Choose plan",
+    "planClosed": "The {{plan}} plan is no longer sold, because Free now includes the same. When your paid time ends, your website moves to Free and stays online.",
     "notConfigured": "Checkout is not configured for {{currency}} on this plan yet.",
     "enterprise": "Enterprise",
-    "enterpriseText": "Custom pricing in ETB or USD, with tailored plan and service terms.",
+    "enterpriseText": "For large businesses. We agree the price and terms with you.",
     "comingSoon": "Coming soon, not included yet",
     "contact": "Contact Nodbusiness"
   },
@@ -3045,8 +3086,7 @@
       "deleteFailed": "Could not delete this version. Try again.",
       "needsPlan": "This version needs the {{plan}} plan. You can still restore it; before it goes live, remove the sections that need that plan, or change your plan.",
       "photosGone_one": "{{count}} photo in this version could not be loaded, so the page leaves it out. If it is gone, add a new one after you restore.",
-      "photosGone_other": "{{count}} photos in this version could not be loaded, so the page leaves them out. If they are gone, add new ones after you restore.",
-      "needsAnyPlan": "This business has no active plan. You can still restore this version, but it needs a plan before it goes live."
+      "photosGone_other": "{{count}} photos in this version could not be loaded, so the page leaves them out. If they are gone, add new ones after you restore."
     },
     "groups": {
       "top": "Top of the page",
@@ -3075,8 +3115,10 @@
     "sectionsFilled_one": "{{count}} section · {{pct}}% filled",
     "sectionsFilled_other": "{{count}} sections · {{pct}}% filled",
     "needsPlan": "Needs {{plan}} · {{price}} ETB",
+    "fitsFree": "Fits Free",
+    "freeEnough": "You can publish these sections on <b>Free</b>: one website, with up to 50 products and services.",
     "planNeeded": "To publish these sections you need the <b>{{plan}} plan</b> ({{price}} ETB a month).",
-    "planRules": "More than 5 sections needs Premium, more than 25 needs Pro. Sections marked Premium or Pro also raise the plan.",
+    "planRules": "The type of each section decides the plan, not how many you use. Remove the sections marked Premium or Pro to publish for free.",
     "onPage": "On your page",
     "onPageOrder": "On your page, top to bottom",
     "nothingYet": "Nothing yet. Add a section below.",
@@ -3293,7 +3335,7 @@
       "credBeforeSave": "Please enter the credential before saving",
       "credRequired": "Credential is required for the selected auth method",
       "validationFailed": "Validation failed",
-      "needsPro": "External data sources need the Pro plan ($12/month). Upgrade under Business › Subscription.",
+      "needsPro": "External data sources are coming soon, for Enterprise businesses only. You can still turn off or delete a source you already have.",
       "network": "Network error — please try again",
       "deleteFailed": "Delete failed ({{status}})",
       "disable": "Disable external source",
@@ -3301,6 +3343,7 @@
       "willEnable": "Will be enabled",
       "willDisable": "Will be disabled",
       "title": "External Data Source",
+      "comingSoon": "Coming soon, for Enterprise businesses only. Visitors do not see this data yet.",
       "enableOnSave": "Enable on save",
       "apiUrl": "API URL",
       "authMethod": "Authentication Method",
@@ -4114,7 +4157,7 @@
       },
       "subHeader": {
         "title": "Nodbusiness Pro",
-        "description": "Upgrade to unlock promoted posts, priority support, and advanced analytics."
+        "description": "Compare the levels: which website sections and tools each one includes."
       },
       "subFeatures": {
         "title": "What's included",
@@ -4909,6 +4952,7 @@
       "branches": {
         "label": "Our branches",
         "purpose": "Each branch with its address, hours and phone. Visitors tap Call or Directions for the one near them.",
+        "tierLabel": "Premium feature",
         "fields": {
           "branchesTitle": {
             "label": "Section heading",
@@ -5044,6 +5088,7 @@
       "catering": {
         "label": "Catering request",
         "purpose": "A form for events: the date, the number of guests and what they want. You get a request and send the price.",
+        "tierLabel": "Premium feature",
         "fields": {
           "cateringTitle": {
             "label": "Section heading",
@@ -5078,7 +5123,7 @@
       "rooms": {
         "label": "Rooms & booking",
         "purpose": "Your rooms with prices; guests pick dates and you get a booking request. Booked nights close by themselves.",
-        "tierLabel": "Premium feature",
+        "tierLabel": "Pro feature",
         "tierFeatures": {
           "0": "Availability calendar",
           "1": "No double-booking",
@@ -5111,7 +5156,7 @@
       "tours": {
         "label": "Tours & departures",
         "purpose": "Your tours with days, a price per person and departure dates; travellers book seats and you confirm.",
-        "tierLabel": "Premium feature",
+        "tierLabel": "Pro feature",
         "tierFeatures": {
           "0": "Departure dates with seats",
           "1": "Price per person",
@@ -5136,7 +5181,7 @@
       "rentals": {
         "label": "Rentals by day",
         "purpose": "Your cars with a price per day; visitors choose pick-up and return dates and you get a request. Booked days close by themselves.",
-        "tierLabel": "Premium feature",
+        "tierLabel": "Pro feature",
         "tierFeatures": {
           "0": "Pick-up and return dates",
           "1": "Price per day",
@@ -5161,6 +5206,7 @@
       "event_request": {
         "label": "Check a date",
         "purpose": "Visitors ask about a date: the kind of event, the date and the number of guests. You get a request and send the price.",
+        "tierLabel": "Premium feature",
         "fields": {
           "eventTitle": {
             "label": "Section heading",
@@ -5175,6 +5221,7 @@
       "vehicles_for_sale": {
         "label": "Vehicles for sale",
         "purpose": "Cars you sell, with the year, mileage, fuel, gearbox and duty. Visitors ask about a car or book a viewing; nothing is paid on the website.",
+        "tierLabel": "Premium feature",
         "fields": {
           "vehiclesTitle": {
             "label": "Section heading",
@@ -5230,6 +5277,7 @@
       "animals": {
         "label": "Animals for sale",
         "purpose": "Cattle, sheep, goats or other animals you sell, with the breed, age, sex, weight and vaccinations. Visitors ask about an animal or book a viewing; nothing is paid on the website.",
+        "tierLabel": "Premium feature",
         "fields": {
           "animalsTitle": {
             "label": "Section heading",
@@ -5285,6 +5333,7 @@
       "properties": {
         "label": "Properties",
         "purpose": "Flats, houses or plots you sell, with the size, bedrooms, ready date, payment plan and title status. Visitors ask a question or book a site visit; nothing is paid on the website.",
+        "tierLabel": "Premium feature",
         "fields": {
           "unitsTitle": {
             "label": "Section heading",
@@ -5348,6 +5397,7 @@
       "parcel_tracking": {
         "label": "Track a delivery",
         "purpose": "A box where customers type their tracking number and see whether their delivery is booked, picked up, on the way or delivered.",
+        "tierLabel": "Pro feature",
         "fields": {
           "trackTitle": {
             "label": "Section heading",
@@ -5382,7 +5432,7 @@
       "classes": {
         "label": "Classes & courses",
         "purpose": "Your classes with a start date, days and times, a price and a class size; learners enrol and you confirm. Full classes get a waiting list.",
-        "tierLabel": "Premium feature",
+        "tierLabel": "Pro feature",
         "tierFeatures": {
           "0": "Places left on every class",
           "1": "No overbooking",
@@ -5403,6 +5453,7 @@
       "school_application": {
         "label": "Apply for a place",
         "purpose": "Parents apply for a place for their child: the program, when they would start, the child's first name and date of birth. You reply from Orders.",
+        "tierLabel": "Premium feature",
         "fields": {
           "applyTitle": {
             "label": "Section heading",
@@ -5427,7 +5478,7 @@
       "caseStudies": {
         "label": "Success stories",
         "purpose": "Short stories of how you helped a customer, with the result.",
-        "tierLabel": "Pro feature",
+        "tierLabel": "Premium feature",
         "tierFeatures": {
           "0": "Detailed metrics",
           "1": "Client quotes",
@@ -5461,7 +5512,7 @@
       "partners": {
         "label": "Partners & clients",
         "purpose": "Logos of businesses you work with.",
-        "tierLabel": "Pro feature",
+        "tierLabel": "Premium feature",
         "tierFeatures": {
           "0": "Logo grid",
           "1": "Partner categories",
@@ -5494,7 +5545,7 @@
       "awards": {
         "label": "Awards & certificates",
         "purpose": "Prizes, licences and certificates that show you're trusted.",
-        "tierLabel": "Pro feature",
+        "tierLabel": "Premium feature",
         "tierFeatures": {
           "0": "Award showcase",
           "1": "Year filtering",
@@ -5524,7 +5575,7 @@
       "industries": {
         "label": "Who we serve",
         "purpose": "The kinds of customers you work with.",
-        "tierLabel": "Pro feature",
+        "tierLabel": "Premium feature",
         "tierFeatures": {
           "0": "Industry filtering",
           "1": "Case study links",
@@ -5729,6 +5780,7 @@
       "offer": {
         "label": "Today's offer",
         "purpose": "A short special offer with an end date. It disappears by itself when it ends.",
+        "tierLabel": "Premium feature",
         "fields": {
           "offerTitle": {
             "label": "The offer",
@@ -5782,7 +5834,7 @@
       "inventory_catalog": {
         "label": "Product catalogue",
         "purpose": "All your products from My Products, with search and categories. Updates by itself.",
-        "tierLabel": "Pro feature",
+        "tierLabel": "Premium feature",
         "tierFeatures": {
           "0": "Your live products",
           "1": "Search and categories",
@@ -5817,7 +5869,7 @@
       "save_showroom": {
         "label": "Save button",
         "purpose": "A button visitors tap to save your website and find it again in their Saved items.",
-        "tierLabel": "Pro feature",
+        "tierLabel": "Premium feature",
         "tierFeatures": {
           "0": "Let visitors bookmark your showroom",
           "1": "Appears on their Bookmarks page",
@@ -5837,6 +5889,7 @@
       "feed_ticker": {
         "label": "Feed announcement bar",
         "purpose": "A scrolling announcement bar shown at the bottom of your business card in the feed. Use it for promotions, news, contact info, or any message you want people to see.",
+        "tierLabel": "Premium feature",
         "fields": {
           "tickerText": {
             "label": "Your message",
@@ -6177,6 +6230,7 @@
     "otherOrders_one": "{{count}} waiting order without a business",
     "otherOrders_other": "{{count}} waiting orders without a business",
     "lastSevenDays": "Last 7 days",
+    "allTime": "All time",
     "openAnalytics": "Open analytics",
     "confirmedSales": "Sales you confirmed",
     "salesFailed": "The sales figures could not be loaded. Your orders are safe.",
@@ -6204,7 +6258,7 @@
       "members_only": "Only people signed in to Nodbusiness can see your website.",
       "draft": "Your website is not published. Customers cannot see it yet.",
       "no_website": "Make a website so customers can find you and order.",
-      "hidden": "There is no active plan, so customers cannot see your website. Your content is kept."
+      "hidden": "Your plan has ended, so customers cannot see your website. Your content is kept."
     },
     "startTitle": "Start your business on Nodbusiness",
     "startBody": "Make a business to get a website, take orders and see your sales in one place.",

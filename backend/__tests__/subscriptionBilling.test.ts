@@ -11,10 +11,26 @@ const inDays = (days: number) => new Date(now.getTime() + days * 86_400_000);
 describe('quote', () => {
   it('prices a new plan for the chosen months, starting now', () => {
     const q = quote(null, 'premium', 3, now);
-    expect(q).toMatchObject({ kind: 'new', tier: 'premium', months: 3, amount: 1500 });
+    expect(q).toMatchObject({ kind: 'new', tier: 'premium', months: 3, amount: 2100 });
     if ('error' in q) throw new Error('unexpected');
     expect(q.periodStart).toEqual(now);
     expect(q.periodEnd).toEqual(new Date('2027-02-01T00:00:00Z'));
+  });
+
+  it('sells 12 months for the price of 10, also when renewing or upgrading', () => {
+    expect(quote(null, 'premium', 12, now)).toMatchObject({ months: 12, amount: 7000 });
+    expect(quote(null, 'pro', 12, now)).toMatchObject({ months: 12, amount: 15000 });
+    expect(quote(null, 'premium', 6, now)).toMatchObject({ amount: 4200 });
+    const premium = { tier: 'premium' as const, status: 'active', current_period_end: inDays(15) };
+    expect(quote(premium, 'premium', 12, now)).toMatchObject({ kind: 'renewal', amount: 7000 });
+    expect(quote(premium, 'pro', 12, now)).toMatchObject({ kind: 'upgrade', amount: 400 + 15000 });
+  });
+
+  it('uses the earlier prices for a first seller', () => {
+    expect(quote(null, 'premium', 1, now, true)).toMatchObject({ amount: 500 });
+    expect(quote(null, 'pro', 12, now, true)).toMatchObject({ amount: 10000 });
+    const premium = { tier: 'premium' as const, status: 'active', current_period_end: inDays(15) };
+    expect(quote(premium, 'pro', 0, now, true)).toMatchObject({ amount: 250 });
   });
 
   it('accepts plan keys as well as tiers', () => {
@@ -29,29 +45,29 @@ describe('quote', () => {
 
   it('renews the same plan from the current end date', () => {
     const q = quote({ tier: 'normal', status: 'active', current_period_end: inDays(10) }, 'normal', 12, now);
-    expect(q).toMatchObject({ kind: 'renewal', amount: 1200 });
+    expect(q).toMatchObject({ kind: 'renewal', amount: 1000 });
     if ('error' in q) throw new Error('unexpected');
     expect(q.periodStart).toEqual(inDays(10));
     expect(q.periodEnd).toEqual(addMonths(inDays(10), 12));
   });
 
   it('charges the prorated difference to upgrade and keeps the end date', () => {
-    // Normal (100) -> Pro (1000) with 15 of 30 days left: 900 * 15 / 30 = 450.
+    // Normal (100) -> Pro (1500) with 15 of 30 days left: 1400 * 15 / 30 = 700.
     const q = quote({ tier: 'normal', status: 'active', current_period_end: inDays(15) }, 'pro', 0, now);
-    expect(q).toMatchObject({ kind: 'upgrade', tier: 'pro', months: 0, amount: 450 });
+    expect(q).toMatchObject({ kind: 'upgrade', tier: 'pro', months: 0, amount: 700 });
     if ('error' in q) throw new Error('unexpected');
     expect(q.periodEnd).toEqual(inDays(15));
   });
 
   it('adds months at the new price when upgrading with an extension', () => {
     const q = quote({ tier: 'normal', status: 'active', current_period_end: inDays(15) }, 'premium', 1, now);
-    // 400 * 15 / 30 = 200, plus one Premium month (500).
-    expect(q).toMatchObject({ kind: 'upgrade', amount: 700 });
+    // 600 * 15 / 30 = 300, plus one Premium month (700).
+    expect(q).toMatchObject({ kind: 'upgrade', amount: 1000 });
   });
 
   it('rounds a partial-day upgrade up to whole birr', () => {
     const q = quote({ tier: 'normal', status: 'active', current_period_end: new Date(now.getTime() + 3_600_000) }, 'premium', 0, now);
-    expect(q).toMatchObject({ kind: 'upgrade', amount: 14 }); // 1 day: ceil(400 / 30)
+    expect(q).toMatchObject({ kind: 'upgrade', amount: 20 }); // 1 day: 600 / 30
   });
 
   it('does not sell a downgrade during a paid period', () => {

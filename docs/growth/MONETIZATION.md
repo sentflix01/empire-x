@@ -57,17 +57,18 @@ need a payment-institution licence). Do not plan revenue on it.
 
 ## Stream 2: Business Subscriptions (LIVE)
 
-**What:** A business must hold a paid plan to publish its profile and showroom.
+**What:** Free publishes one small website; a bigger one needs a paid plan.
 
 Prices come from `backend/lib/subscriptionPlans.ts` and the platform-model
 decision. USD prices apply only to businesses outside Ethiopia.
 
 | Plan | Price / month | Main limits and features |
 |---|---|---|
-| **Normal** | ETB 100 (USD $1) | 1 showroom, 50 products, 5 builder sections |
-| **Premium** | ETB 500 (USD $5) | 3 showrooms, 10,000 products, 25 sections; analytics, bulk import |
-| **Pro** | ETB 1,000 (USD $10) | Unlimited showrooms and products; everything in Premium plus live location tracking |
+| **Free** | 0 | 1 website, 5 basic sections, 50 products, one Free business per account |
+| **Premium** | ETB 700 (USD $9) | 3 showrooms, 10,000 products, 25 sections; online booking, analytics, bulk import |
+| **Pro** | ETB 1,500 (USD $19) | Unlimited showrooms and products; everything in Premium plus live location tracking |
 | **Enterprise** | Custom | Negotiated |
+| **Normal** (closed 2026-12-22) | ETB 100 (USD $1) | No longer sold; moves to Free when the paid time ends |
 
 Coming soon, not included in any plan yet: outbound webhooks, business API
 keys, custom domains and a white-label option (DECISIONS 2026-12-09 App
@@ -174,7 +175,7 @@ The wallet accepts no new money; only legacy balances can be withdrawn.
 - Our referral system already awards 50 points to referrers + 20 points to new users
 
 **Lifetime Value (LTV) target:**
-- Average business: ETB 1,200–12,000/year in subscription fees (ETB 100–1,000 per month), no commission
+- Average business: ETB 7,000–15,000/year in subscription fees (ETB 700–1,500 per month), no commission
 - LTV/CAC ratio target: 10:1
 
 **Gross margin:**
@@ -189,13 +190,13 @@ The wallet accepts no new money; only legacy balances can be withdrawn.
 |---|---|---|
 | Stripe | 2.9% + $0.30 per payment | USD subscription payments |
 | Chapa | 1.5–2% | ETB subscription payments (banks, Telebirr) |
-| Example: Premium plan ETB 500 | minus ~ETB 10 Chapa fee = **~ETB 490 net** | |
+| Example: Premium plan ETB 700 | minus ~ETB 14 Chapa fee = **~ETB 686 net** | |
 
 ---
 
 ## Revenue Integrity Rules
 
-1. **Plans gate publishing** — a business without an active plan is not shown (draft deletion after 3 days; hidden after the 24-hour grace period)
+1. **Plans gate publishing** — a business is shown with an active plan or on Free with one small website (draft deletion after 3 days; hidden after the 24-hour grace period)
 2. **Webhook idempotency** — Stripe and Chapa events are claimed once in `webhook_events`, so a payment never activates a plan twice
 3. **Signed webhooks** — Stripe signature and Chapa HMAC are verified before a plan changes
 4. **Buyer–seller payments stay direct** — the platform never asks buyers to pay Nodbusiness for an order

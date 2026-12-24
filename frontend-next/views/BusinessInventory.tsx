@@ -4,7 +4,7 @@
  *
  * Features:
  *   - Product table with search, filter by category, sort by stock/price
- *   - Bulk CSV/JSON import (Pro+ tier gated via TierGatedSection)
+ *   - Bulk CSV/JSON import (from Premium, for the chosen business; the server checks it too)
  *   - Per-row import results (created count + error details)
  *   - Quick edit: stock, price, status inline
  *
@@ -26,6 +26,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import client from '@/lib/api/client';
+import { entities, type Business } from '@/lib/api/entities';
+import { useAuth } from '@/lib/AuthContext';
 import { toast } from 'sonner';
 import TierGatedSection from '@/components/subscription/TierGatedSection';
 import ErrorBoundary from '@/components/ErrorBoundary';
@@ -47,6 +49,11 @@ interface ImportResult {
 }
 
 function BusinessInventory() {
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  const [businesses, setBusinesses] = useState<Business[]>([]);
+  /** Bulk import adds to this business, on its plan. */
+  const [businessId, setBusinessId] = useState('');
   const [products, setProducts]     = useState<Product[]>([]);
   const [loading, setLoading]       = useState(true);
   const [search, setSearch]         = useState('');
@@ -57,13 +64,24 @@ function BusinessInventory() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   // My business opens one shop's products, or the ones it counted as out of stock.
-  const { t } = useTranslation();
   const router = useRouter();
   const query = useSearchParams();
   const business = query.get('business');
   const onlyOut = query.get('stock') === 'out';
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadProducts(); }, [business, onlyOut]);
+  useEffect(() => {
+    if (!user?.id) return;
+    let live = true;
+    entities.Business.filter({ owner_id: user.id }, '-created_at', 50).catch(() => [] as Business[]).then((list) => {
+      if (!live) return;
+      setBusinesses(list);
+      // Opened from My business: import into that business.
+      setBusinessId((id) => id || String((list.find((b) => b.id === business) ?? list[0])?.id ?? ''));
+    });
+    return () => { live = false; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
 
   async function loadProducts() {
     setLoading(true);
@@ -89,7 +107,7 @@ function BusinessInventory() {
     setImporting(true);
     setImportResult(null);
     try {
-      const { data } = await client.post('/api/products/bulk-import', rows);
+      const { data } = await client.post('/api/products/bulk-import', rows, { params: businessId ? { business_id: businessId } : {} });
       setImportResult(data as ImportResult);
       if (data.created > 0) {
         toast.success(`Imported ${data.created} products`);
@@ -99,8 +117,8 @@ function BusinessInventory() {
         toast.warning(`${data.errors.length} rows had errors`);
       }
     } catch (err: unknown) {
-      const e = err as { error?: string };
-      toast.error(e?.error ?? 'Import failed');
+      const e = err as { error?: string; message?: string };
+      toast.error(e?.message ?? e?.error ?? 'Import failed');
     }
     setImporting(false);
   }
@@ -142,12 +160,12 @@ function BusinessInventory() {
           <h1 className="font-display text-2xl font-bold">Inventory</h1>
           <p className="text-sm text-muted-foreground mt-0.5">Manage your product catalog</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Link href="/products/scan" className="inline-flex shrink-0 h-9 items-center rounded-full bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover">Scan products</Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/products/scan" className="inline-flex h-9 items-center whitespace-nowrap rounded-full bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover">Scan products</Link>
           <Button variant="outline" size="sm" onClick={loadProducts} aria-label="Refresh products">
             <RefreshCw className="w-4 h-4" aria-hidden="true" />
           </Button>
-          <TierGatedSection feature="bulk_import">
+          <TierGatedSection feature="bulk_import" businessId={businessId || null}>
             <Button size="sm" onClick={() => setShowImport(v => !v)} className="gap-2">
               <Upload className="w-4 h-4" />
               Bulk Import
@@ -160,6 +178,16 @@ function BusinessInventory() {
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-primary-subtle px-4 py-2 text-sm text-primary-subtle-foreground">
           <span className="font-medium">{onlyOut ? t('myBusiness.showingOutOfStock') : t('myBusiness.showingOneBusiness')}</span>
           <button type="button" onClick={() => router.replace('/business/inventory')} className="min-h-8 font-semibold underline underline-offset-2">{t('myBusiness.showAllProducts')}</button>
+        </div>
+      )}
+
+      {businesses.length > 1 && (
+        <div className="space-y-1">
+          <label htmlFor="import-business" className="text-sm font-medium">{t('billing.importInto')}</label>
+          <select id="import-business" value={businessId} onChange={(e) => setBusinessId(e.target.value)}
+            className="h-11 w-full rounded-xl border border-input bg-background px-3 text-sm sm:max-w-xs">
+            {businesses.map((b) => <option key={b.id} value={b.id}>{b.business_name}</option>)}
+          </select>
         </div>
       )}
 

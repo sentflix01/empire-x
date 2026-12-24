@@ -27,6 +27,7 @@ import type { Request, Response } from 'express';
 import pool from '../db/pool';
 import logger from '../lib/logger';
 import { optionalAuth } from '../middleware/auth';
+import { withoutSectionsAbovePlan } from '../lib/businessSubscriptionPolicy';
 import { listRecords } from '../utils/crud';
 import { redactContactFields } from '../lib/contactPrivacy';
 import { clampRadiusKm, privacyDistanceKm, roundedDistanceKm } from '../lib/locationPrivacy';
@@ -61,10 +62,11 @@ router.get('/businesses', optionalAuth, async (req: Request, res: Response) => {
   const viewerId = req.user?.id ?? null;
 
   try {
-    const [businessRows, showroomRows] = await Promise.all([
+    const [businessRows, siteRows] = await Promise.all([
       listRecords<Record<string, unknown>>('businesses', { sort: '-created_at', limit: POOL_SIZE, realOnly: req.realOnly, paidBusinessGrace: true, publicOnly: !req.user }),
       listRecords<Record<string, unknown>>('showrooms', { filter: { status: 'published' }, sort: '-created_at', limit: POOL_SIZE, realOnly: req.realOnly, paidBusinessGrace: true, publicOnly: !req.user }),
     ]);
+    const showroomRows = await withoutSectionsAbovePlan(siteRows);
 
     // Exact pins stay on the server: they only feed the distance.
     const pinIds = [...new Set([...businessRows.map((b) => b.id), ...showroomRows.map((s) => s.business_id)].filter(Boolean).map(String))];

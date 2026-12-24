@@ -12,6 +12,7 @@
  * the server is rounded to 0.5 km (lib/locationPrivacy.ts).
  */
 import { Router } from 'express';
+import { liveSubscriptionSql } from '../lib/liveBusinessSql';
 import type { Request, Response } from 'express';
 import logger from '../lib/logger';
 import pool from '../db/pool';
@@ -90,12 +91,10 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
     AND ((p.business_id IS NULL AND p.showroom_id IS NULL) OR EXISTS (
       SELECT 1 FROM business_subscriptions paid_sub
       WHERE paid_sub.business_id=COALESCE(p.business_id,(SELECT s.business_id FROM showrooms s WHERE s.id=p.showroom_id))
-        AND paid_sub.tier <> 'freemium'
-        AND paid_sub.current_period_end > NOW() - INTERVAL '24 hours'))`:'';
+        AND ${liveSubscriptionSql('paid_sub')}))`:'';
   const realShowroomFilter=req.realOnly?`AND s.owner_id IN (SELECT id FROM users WHERE is_seed=FALSE AND is_demo=FALSE)
     AND EXISTS (SELECT 1 FROM business_subscriptions paid_sub
-      WHERE paid_sub.business_id=s.business_id AND paid_sub.tier <> 'freemium'
-        AND paid_sub.current_period_end > NOW() - INTERVAL '24 hours')`:'';
+      WHERE paid_sub.business_id=s.business_id AND ${liveSubscriptionSql('paid_sub')})`:'';
   // Posts removed by moderators never show (NB-005).
   const realPostFilter='AND p.removed_at IS NULL '+(req.realOnly?'AND p.author_id IN (SELECT id FROM users WHERE is_seed=FALSE AND is_demo=FALSE)':'');
   // Guests search businesses only: no personal profiles or posts, and no private businesses (decision §7).
@@ -161,7 +160,7 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
         `SELECT b.id,b.owner_id,b.business_name,b.business_category,b.business_main_category,b.business_type,b.business_description,b.business_logo_url,b.created_at,b.average_rating,b.review_count${ds}
          FROM businesses b
          WHERE (b.business_name ILIKE $1 OR b.business_category ILIKE $1 OR b.business_main_category ILIKE $1 OR b.business_type ILIKE $1 OR b.business_description ILIKE $1)
-           AND EXISTS (SELECT 1 FROM business_subscriptions paid_sub WHERE paid_sub.business_id=b.id AND paid_sub.tier <> 'freemium' AND paid_sub.current_period_end > NOW() - INTERVAL '24 hours')
+           AND EXISTS (SELECT 1 FROM business_subscriptions paid_sub WHERE paid_sub.business_id=b.id AND ${liveSubscriptionSql('paid_sub')})
            AND ${ownerActiveSql('b.owner_id')}
            ${df} ${realBizFilter} ${guestBizFilter}
          ORDER BY ${ob} LIMIT $2`,

@@ -7,7 +7,7 @@ import { render, screen, waitFor, fireEvent, within } from '@testing-library/rea
 import React from 'react';
 import '@/lib/i18n';
 
-const state = vi.hoisted(() => ({ query: '', flag: true, overview: null as unknown, fail: false }));
+const state = vi.hoisted(() => ({ query: '', flag: true, overview: null as unknown, fail: false, free: false }));
 const replace = vi.hoisted(() => vi.fn());
 const get = vi.hoisted(() => vi.fn());
 const orderFilter = vi.hoisted(() => vi.fn());
@@ -18,7 +18,7 @@ vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ user: { id: 'u1' } }) })
 vi.mock('@/lib/api/client', () => ({ default: { get, post: vi.fn() } }));
 vi.mock('@/lib/api/entities', () => ({
   entities: { Order: { filter: orderFilter } },
-  fetchSalesSummary: vi.fn().mockResolvedValue({ last_7_days: [
+  fetchSalesSummary: vi.fn(async () => state.free ? { full: false, total_orders: 7, revenue: [{ currency: 'ETB', amount: 900 }], last_7_days: [] } : { full: true, last_7_days: [
     { orders: 2, revenue: [{ currency: 'ETB', amount: 100 }] },
     { orders: 1, revenue: [{ currency: 'ETB', amount: 50 }, { currency: 'USD', amount: 5 }] },
   ] }),
@@ -37,7 +37,7 @@ const biz = (id: string, name: string, extra = {}) => ({
 const answer = (businesses: unknown[], other = none) => ({ generated_at: '', businesses, other_orders: other });
 
 beforeEach(() => {
-  Object.assign(state, { query: '', flag: true, fail: false, overview: answer([]) });
+  Object.assign(state, { query: '', flag: true, fail: false, free: false, overview: answer([]) });
   vi.clearAllMocks();
   localStorage.clear();
   get.mockImplementation(async (url: string) => {
@@ -83,6 +83,15 @@ describe('My business page', () => {
     render(<MyBusiness />);
     expect(await screen.findByText('Hidden from customers')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Renew plan' })).toHaveAttribute('href', '/business/subscription?businessId=a');
+  });
+
+  it('on Free shows the totals, never false zeros for the last 7 days', async () => {
+    state.free = true;
+    state.overview = answer([biz('a', 'Small Shop')]);
+    render(<MyBusiness />);
+    expect(await screen.findByText('900 ETB')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'All time' })).toBeInTheDocument();
+    expect(screen.queryByText('Last 7 days')).toBeNull();
   });
 
   it('shows an error, never an empty page, when loading fails', async () => {

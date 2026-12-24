@@ -70,8 +70,16 @@ describe('Stripe USD plans in test mode', () => {
     expect(res.body.checkout_url).toContain('checkout.stripe.test');
     const [args] = fake.sessions;
     expect(args.mode).toBe('subscription');
-    expect(args.line_items).toEqual([{ quantity: 1, price_data: expect.objectContaining({ currency: 'usd', unit_amount: 500, recurring: { interval: 'month', interval_count: 1 } }) }]);
+    expect(args.line_items).toEqual([{ quantity: 1, price_data: expect.objectContaining({ currency: 'usd', unit_amount: 900, recurring: { interval: 'month', interval_count: 1 } }) }]);
     expect(args.metadata).toMatchObject({ business_id: businessId, tier: 'premium', currency: 'USD' });
+  });
+
+  it('charges a year at the price of 10 months, in USD only', async () => {
+    const buy = (body) => request(app).post('/api/subscriptions/create').set(auth(owner)).send({ plan: 'pro_monthly', business_id: businessId, ...body });
+    expect((await buy({ currency: 'USD', interval: 'year' })).status).toBe(200);
+    expect(fake.sessions.at(-1).line_items[0].price_data).toMatchObject({ unit_amount: 19_000, recurring: { interval: 'year', interval_count: 1 } });
+    expect((await buy({ currency: 'ETB', interval: 'year' })).status).toBe(400);
+    expect((await buy({ currency: 'USD', interval: 'week' })).status).toBe(400);
   });
 
   it('still refuses Stripe ETB without a price ID (ETB is prepaid through Chapa)', async () => {
@@ -125,5 +133,38 @@ describe('Stripe USD plans in test mode', () => {
     } } });
     expect(res.status).toBe(200);
     expect((await sub()).status).toBe('active');
+  });
+
+  // Stripe opens the next period before it has the money (audit 23 Dec 2026).
+  it('a renewal whose card payment failed does not extend the plan', async () => {
+    const before = (await sub()).current_period_end;
+    const next = { current_period_start: fake.period.end + 60 * 86400, current_period_end: fake.period.end + 90 * 86400 };
+    for (const status of ['active', 'past_due']) {
+      await webhook({ id: `evt_${tag()}`, type: 'customer.subscription.updated', data: { object: { id: 'sub_test_1', status, items: { data: [next] } } } });
+      expect(await sub()).toMatchObject({ status, current_period_end: before });
+    }
+  });
+
+  it('an old card subscription does not change a business that now pays in ETB', async () => {
+    await pool.query(`UPDATE business_subscriptions SET billing_provider = 'chapa', status = 'active' WHERE business_id = $1`, [businessId]);
+    for (const type of ['customer.subscription.updated', 'customer.subscription.deleted']) {
+      await webhook({ id: `evt_${tag()}`, type, data: { object: { id: 'sub_test_1', status: 'canceled', items: { data: [{}] } } } });
+      expect((await sub()).status).toBe('active');
+    }
+    await pool.query(`UPDATE business_subscriptions SET billing_provider = 'stripe' WHERE business_id = $1`, [businessId]);
+  });
+
+  it('gives the plan back when the card is paid after the site moved to Free', async () => {
+    await pool.query(
+      `UPDATE business_subscriptions SET tier = 'freemium', free_site_since = NOW(), paid_tier_before_free = 'premium', current_period_end = NULL
+        WHERE business_id = $1`, [businessId]);
+    const end = fake.period.end + 90 * 86400;
+    await webhook({ id: `evt_${tag()}`, type: 'invoice.paid', data: { object: {
+      parent: { subscription_details: { subscription: 'sub_test_1' } },
+      lines: { data: [{ period: { start: fake.period.end, end } }] },
+    } } });
+    const row = await sub();
+    expect(row).toMatchObject({ tier: 'premium', status: 'active' });
+    expect(new Date(row.current_period_end).getTime()).toBe(end * 1000);
   });
 });

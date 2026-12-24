@@ -7,12 +7,11 @@
  * (services/salesSummary.ts), so there is one place that counts revenue.
  */
 import pool from '../db/pool';
+import { liveSubscriptionSql } from '../lib/liveBusinessSql';
 import { ORDER_BUSINESS_SQL, SELLER_TODOS, SELLER_TODO_SQL, type SellerTodo } from '../lib/sellerTodo';
 
 /** An account has a few businesses; this only bounds the answer. */
 export const BUSINESS_LIMIT = 50;
-/** The plan's end hides the business from customers a day later (lib/businessSubscriptionPolicy.ts). */
-const HIDDEN_AFTER_MS = 24 * 60 * 60 * 1000;
 
 export type TodoCounts = Record<SellerTodo, number>;
 export interface BusinessOverviewItem {
@@ -27,7 +26,8 @@ export interface BusinessOverviewItem {
   website: { id: string; slug: string | null; section_types: string[] } | null;
   /**
    * no_website; draft: made, never published; live: customers see it;
-   * members_only: only signed-in people see it; hidden: the plan ended.
+   * members_only: only signed-in people see it; hidden: neither a running plan nor
+   * the Free level covers it (the shared rule, lib/liveBusinessSql.ts).
    */
   website_state: 'no_website' | 'draft' | 'live' | 'members_only' | 'hidden';
   plan: { tier: string; active: boolean; ends_at: string | null };
@@ -45,7 +45,7 @@ interface Row {
   id: string; business_name: string; business_logo_url: string | null; business_theme_color: string | null;
   business_category: string | null; business_main_category: string | null; business_type: string | null; visibility: string | null;
   site_id: string | null; site_slug: string | null; site_status: string | null; site_sections: string | null;
-  tier: string | null; current_period_end: Date | null; out_of_stock: number;
+  tier: string | null; current_period_end: Date | null; live: boolean; out_of_stock: number;
 }
 
 export async function businessOverview(ownerId: string): Promise<BusinessOverview> {
@@ -55,7 +55,7 @@ export async function businessOverview(ownerId: string): Promise<BusinessOvervie
       `SELECT b.id, b.business_name, b.business_logo_url, b.business_theme_color, b.business_category,
               b.business_main_category, b.business_type, b.visibility,
               site.id AS site_id, site.slug AS site_slug, site.status AS site_status, site.sections AS site_sections,
-              sub.tier, sub.current_period_end,
+              sub.tier, sub.current_period_end, COALESCE(${liveSubscriptionSql('sub')}, FALSE) AS live,
               (SELECT COUNT(*)::int FROM products p WHERE p.business_id = b.id AND p.status = 'active' AND p.stock = 0) AS out_of_stock
          FROM businesses b
          LEFT JOIN business_subscriptions sub ON sub.business_id = b.id
@@ -88,7 +88,6 @@ export async function businessOverview(ownerId: string): Promise<BusinessOvervie
       const end = b.current_period_end ? new Date(b.current_period_end) : null;
       const active = Boolean(end && end.getTime() > Date.now() && b.tier !== 'freemium');
       const visibility = b.visibility === 'private' ? 'private' as const : 'public' as const;
-      const hidden = !active && (!end || Date.now() - end.getTime() >= HIDDEN_AFTER_MS);
       return {
         id: b.id,
         name: b.business_name,
@@ -100,7 +99,7 @@ export async function businessOverview(ownerId: string): Promise<BusinessOvervie
         visibility,
         website: b.site_id ? { id: b.site_id, slug: b.site_slug, section_types: sectionTypes(b.site_sections) } : null,
         website_state: !b.site_id ? 'no_website' : b.site_status !== 'published' ? 'draft'
-          : hidden ? 'hidden' : visibility === 'private' ? 'members_only' : 'live',
+          : !b.live ? 'hidden' : visibility === 'private' ? 'members_only' : 'live',
         plan: { tier: active ? String(b.tier) : 'freemium', active, ends_at: end?.toISOString() ?? null },
         todo: byBusiness.get(b.id) ?? none(),
         out_of_stock: b.out_of_stock,

@@ -5,7 +5,8 @@
  *   router.post('/bulk-import', requireAuth, checkTierLimit('bulk_import'), handler)
  *
  * How it works:
- *   1. Looks up the caller's business_id from req.user.id (via businesses table)
+ *   1. Takes the business named in the request (?business_id= or body.business_id), which must be
+ *      the caller's; without one, the caller's oldest business that has the feature
  *   2. Reads sub:{business_id} from Redis (TTL 300s)
  *   3. On cache miss: queries business_subscriptions; writes to Redis
  *   4. If no row exists: treats as freemium (backward compatible)
@@ -29,7 +30,8 @@ import {
   type Tier,
   type TierFeature,
   FEATURE_MIN_TIER,
-  tierMeetsRequirement,
+  TIER_ORDER,
+  featureIncluded,
 } from '../lib/subscriptionPlans';
 
 const CACHE_TTL = 300; // Redis TTL in seconds (5 minutes)
@@ -39,6 +41,8 @@ interface CachedSub {
   tier: Tier;
   status: string;
   expiresAt: string | null;
+  /** businesses.earlier_features_until (lib/subscriptionPlans.ts EARLIER_FEATURE_TIERS). */
+  earlierUntil?: string | null;
 }
 
 // ── In-process tier cache (per pod, zero Redis commands on hit) ───────────────
@@ -59,23 +63,20 @@ function localSubSet(businessId: string, value: CachedSub): void {
   localSubCache.set(businessId, { value, expiresAt: Date.now() + LOCAL_TTL });
 }
 
-// ── Business-id lookup cache (avoids repeated DB SELECTs for the same user) ──
-// owner_id → business_id mapping never changes once a business is created.
-
-const localBizCache = new Map<string, { id: string | null; expiresAt: number }>();
-const BIZ_LOCAL_TTL = 300_000; // 5 minutes
-
-async function getBusinessId(userId: string): Promise<string | null> {
-  const cached = localBizCache.get(userId);
-  if (cached && Date.now() < cached.expiresAt) return cached.id;
-
-  const { rows } = await pool.query(
-    'SELECT id FROM businesses WHERE owner_id = $1 LIMIT 1',
-    [userId],
+/**
+ * The caller's businesses, oldest first; only the named one when the request
+ * says which business it is for (?business_id= or a body field).
+ */
+async function callerBusinesses(req: Request): Promise<string[] | null> {
+  const body = req.body as Record<string, unknown> | undefined;
+  const wanted = req.query?.business_id ?? (body && !Array.isArray(body) ? body.business_id : undefined);
+  const { rows } = await pool.query<{ id: string }>(
+    'SELECT id FROM businesses WHERE owner_id = $1 ORDER BY created_at, id',
+    [req.user!.id],
   );
-  const id = rows[0]?.id ?? null;
-  localBizCache.set(userId, { id, expiresAt: Date.now() + BIZ_LOCAL_TTL });
-  return id;
+  const ids = rows.map((r) => r.id);
+  if (wanted === undefined || wanted === null || wanted === '') return ids;
+  return ids.includes(String(wanted)) ? [String(wanted)] : null;
 }
 
 async function getTierForBusiness(businessId: string): Promise<CachedSub> {
@@ -102,9 +103,9 @@ async function getTierForBusiness(businessId: string): Promise<CachedSub> {
 
   // 3. Database
   const { rows } = await pool.query(
-    `SELECT tier, status, current_period_end
-     FROM business_subscriptions
-     WHERE business_id = $1
+    `SELECT bs.tier, bs.status, bs.current_period_end, b.earlier_features_until
+     FROM businesses b LEFT JOIN business_subscriptions bs ON bs.business_id = b.id
+     WHERE b.id = $1
      LIMIT 1`,
     [businessId],
   );
@@ -115,6 +116,7 @@ async function getTierForBusiness(businessId: string): Promise<CachedSub> {
           ? ((rows[0].tier as Tier) ?? 'freemium') : 'freemium',
         status: rows[0].status ?? 'active',
         expiresAt: rows[0].current_period_end ?? null,
+        earlierUntil: rows[0].earlier_features_until ?? null,
       }
     : { tier: 'freemium', status: 'active', expiresAt: null };
 
@@ -147,6 +149,44 @@ export async function invalidateSubCache(businessId: string): Promise<void> {
   } catch { /* non-fatal */ }
 }
 
+/** A cached plan can end while it is cached. */
+const activeTier = (tier: Tier, expiresAt: string | null): Tier => (expiresAt && new Date(expiresAt).getTime() > Date.now() ? tier : 'freemium');
+
+/** The level a business has now, and whether it includes the feature. */
+async function featureAccess(businessId: string, feature: TierFeature): Promise<{ tier: Tier; included: boolean }> {
+  const { tier, expiresAt, earlierUntil } = await getTierForBusiness(businessId);
+  const active = activeTier(tier, expiresAt);
+  return { tier: active, included: featureIncluded(feature, active, earlierUntil) };
+}
+
+const upgradeRequired = (feature: TierFeature, currentTier: Tier) => {
+  const requiredTier = FEATURE_MIN_TIER[feature][0] ?? 'enterprise';
+  return {
+    error: 'upgrade_required', currentTier, requiredTier, feature,
+    message: `This needs the ${requiredTier[0].toUpperCase()}${requiredTier.slice(1)} plan.`,
+  };
+};
+
+/** Every paid tool with whether these businesses have it (any of them), for showing or locking it on screen. */
+export async function featuresOf(businessIds: string[]): Promise<{ tier: Tier; features: Record<string, boolean> }> {
+  const plans = await Promise.all(businessIds.map(async (id) => {
+    const { tier, expiresAt, earlierUntil } = await getTierForBusiness(id);
+    return { tier: activeTier(tier, expiresAt), earlierUntil };
+  }));
+  const names = Object.keys(FEATURE_MIN_TIER) as TierFeature[];
+  return {
+    tier: plans.reduce<Tier>((top, p) => (TIER_ORDER.indexOf(p.tier) > TIER_ORDER.indexOf(top) ? p.tier : top), 'freemium'),
+    features: Object.fromEntries(names.map((f) => [f, plans.some((p) => featureIncluded(f, p.tier, p.earlierUntil))])),
+  };
+}
+
+/** For routes where only some requests use a paid tool. Answers 403 and returns true when this business does not have it. */
+export async function refuseWithoutFeature(res: Response, businessId: string, feature: TierFeature): Promise<boolean> {
+  const { tier, included } = await featureAccess(businessId, feature);
+  if (!included) res.status(403).json(upgradeRequired(feature, tier));
+  return !included;
+}
+
 /**
  * Express middleware factory that gates a route behind a minimum subscription tier.
  */
@@ -158,49 +198,30 @@ export function checkTierLimit(feature: TierFeature): RequestHandler {
         return;
       }
 
-      const businessId = await getBusinessId(req.user.id);
-      if (!businessId) {
-        // No business — default to freemium check
-        const required = FEATURE_MIN_TIER[feature];
-        if (!tierMeetsRequirement('freemium', required)) {
-          res.status(403).json({
-            error: 'upgrade_required',
-            currentTier: 'freemium',
-            requiredTier: required[0],
-            feature,
-          });
+      const businesses = await callerBusinesses(req);
+      if (!businesses) {
+        res.status(403).json({ error: 'forbidden', message: 'This business is not yours.' });
+        return;
+      }
+
+      // Each business has its own plan. Without a named business, the oldest
+      // one that has the feature is used, never one that does not.
+      let currentTier: Tier = 'freemium';
+      for (const businessId of businesses) {
+        const { tier, included } = await featureAccess(businessId, feature);
+        if (included) {
+          (req as Request & { businessId?: string }).businessId = businessId;
+          next();
           return;
         }
-        next();
-        return;
+        if (TIER_ORDER.indexOf(tier) > TIER_ORDER.indexOf(currentTier)) currentTier = tier;
       }
 
-      // Attach businessId to request for downstream handlers
-      (req as Request & { businessId?: string }).businessId = businessId;
-
-      const sub = await getTierForBusiness(businessId);
-      const required = FEATURE_MIN_TIER[feature];
-
-      if (!tierMeetsRequirement(sub.tier, required)) {
-        res.status(403).json({
-          error: 'upgrade_required',
-          currentTier: sub.tier,
-          requiredTier: required[0],
-          feature,
-        });
-        return;
-      }
-
-      next();
+      res.status(403).json(upgradeRequired(feature, currentTier));
     } catch (err) {
       logger.error({ err: (err as Error).message, feature }, 'tierLimit check failed');
       // Fail safe — default to most restrictive
-      res.status(403).json({
-        error: 'upgrade_required',
-        currentTier: 'freemium',
-        requiredTier: FEATURE_MIN_TIER[feature][0],
-        feature,
-      });
+      res.status(403).json(upgradeRequired(feature, 'freemium'));
     }
   };
 }

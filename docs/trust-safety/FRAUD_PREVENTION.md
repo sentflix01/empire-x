@@ -117,7 +117,7 @@ is managed with information and account actions instead:
 
 ```text
 Available today:
-  → Business subscription required to publish (paid through Chapa/Stripe)
+  → Publishing needs a paid plan (Chapa/Stripe) or the Free level: one small website and one Free business per account
   → Optional identity verification badge (manual admin review)
   → Buyer reviews tied to completed orders (business_reviews)
   → Payment receipts uploaded by buyers; the seller must confirm payment

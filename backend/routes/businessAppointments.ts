@@ -30,7 +30,10 @@ import pool from '../db/pool';
 import logger from '../lib/logger';
 import * as apiError from '../lib/apiError';
 import { optionalAuth, requireAuth } from '../middleware/auth';
-import { getBusinessSubscriptionAccess } from '../lib/businessSubscriptionPolicy';
+import { getBusinessSubscriptionAccess, takesOnlineBookings } from '../lib/businessSubscriptionPolicy';
+import { refuseOverItemLimit } from '../lib/freeSite';
+import { planLocked } from '../lib/planLock';
+import { refuseWithoutFeature } from '../middleware/tierLimit';
 import { businessViewGate, rejectViewGate } from '../lib/siteVisibility';
 import { isUuid } from '../lib/uuidParams';
 import { isOwnerOrAdmin } from '../lib/roomTypes';
@@ -180,6 +183,8 @@ router.get('/services', optionalAuth, async (req: Request, res: Response) => {
     const owner = isOwnerOrAdmin(req, access?.ownerId);
     if (!owner && rejectViewGate(res, businessViewGate(access, req), 'Business not found')) return;
     const userId = req.user?.id ?? null;
+    // Booking comes with a paid plan: on Free the owner prepares it and visitors see no bookable services.
+    const planRequired = !takesOnlineBookings(access);
     const [enabled, staffOn, depositsOn] = await Promise.all([
       isEnabled('appointment_booking', userId), isEnabled('appointment_staff', userId), isEnabled('appointment_deposits', userId),
     ]);
@@ -198,19 +203,21 @@ router.get('/services', optionalAuth, async (req: Request, res: Response) => {
       deposit_amount: depositsOn || owner ? s.deposit_amount : null,
       staff: links.filter((l) => l.service_id === s.id).map((l) => ({ id: l.id, display_name: l.display_name })),
     }));
-    res.json({ enabled, staff_enabled: staffOn, deposits_enabled: depositsOn, services: enabled || owner ? services : [] });
+    res.json({ enabled, staff_enabled: staffOn, deposits_enabled: depositsOn, services: (enabled && !planRequired) || owner ? services : [], ...(owner ? { plan_required: planRequired } : {}) });
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'List appointment services failed');
     apiError.serverError(res, 'Could not load the services');
   }
 });
 
-router.post('/services', requireAuth, async (req: Request, res: Response) => {
+router.post('/services', requireAuth, planLocked(() => true, async (req: Request, res: Response) => {
   if (!idsOk(req, res)) return;
   const fields = serviceFields((req.body ?? {}) as Record<string, unknown>, false);
   if ('error' in fields) { apiError.validationError(res, String(fields.error)); return; }
   try {
     if (await featureOff(req, res) || !(await ownedBusiness(req, res))) return;
+    if (fields.deposit_amount && await refuseWithoutFeature(res, req.params.businessId, 'booking_deposits')) return;
+    if (await refuseOverItemLimit(res, req.params.businessId, 1)) return;
     const { rows: [count] } = await pool.query('SELECT COUNT(*)::int AS n FROM appointment_services WHERE business_id=$1', [req.params.businessId]);
     if (count.n >= 50) { res.status(409).json({ error: 'A business can list up to 50 bookable services' }); return; }
     const keys = Object.keys(fields);
@@ -225,7 +232,7 @@ router.post('/services', requireAuth, async (req: Request, res: Response) => {
     logger.error({ err: (err as Error).message }, 'Create appointment service failed');
     apiError.serverError(res, 'Could not save the service');
   }
-});
+}));
 
 router.put('/services/:serviceId', requireAuth, async (req: Request, res: Response) => {
   if (!idsOk(req, res, 'serviceId')) return;
@@ -235,6 +242,11 @@ router.put('/services/:serviceId', requireAuth, async (req: Request, res: Respon
   if (!keys.length) { apiError.validationError(res, 'Nothing to change'); return; }
   try {
     if (await featureOff(req, res) || !(await ownedBusiness(req, res))) return;
+    if (fields.deposit_amount) {
+      // A deposit that is already there can be kept or changed; a new one needs Pro.
+      const { rowCount } = await pool.query('SELECT 1 FROM appointment_services WHERE id=$1 AND business_id=$2 AND deposit_amount IS NULL', [req.params.serviceId, req.params.businessId]);
+      if (rowCount && await refuseWithoutFeature(res, req.params.businessId, 'booking_deposits')) return;
+    }
     const { rows } = await pool.query(
       `UPDATE appointment_services SET ${keys.map((k, i) => `${k}=$${i + 3}`).join(', ')}, updated_at=NOW()
         WHERE id=$1 AND business_id=$2 RETURNING ${SERVICE_COLUMNS}`,
@@ -276,7 +288,9 @@ router.get('/services/:serviceId/slots', optionalAuth, async (req: Request, res:
   try {
     if (await featureOff(req, res)) return;
     const access = await getBusinessSubscriptionAccess(req.params.businessId);
-    if (!isOwnerOrAdmin(req, access?.ownerId) && rejectViewGate(res, businessViewGate(access, req), 'Business not found')) return;
+    const owner = isOwnerOrAdmin(req, access?.ownerId);
+    if (!owner && rejectViewGate(res, businessViewGate(access, req), 'Business not found')) return;
+    if (!owner && !takesOnlineBookings(access)) { apiError.notFound(res, 'Service not found'); return; }
     const { rows } = await pool.query<ServiceRow>(
       `SELECT ${SERVICE_COLUMNS} FROM appointment_services WHERE id=$1 AND business_id=$2`, [req.params.serviceId, req.params.businessId],
     );
@@ -474,9 +488,12 @@ router.post('/staff', requireAuth, async (req: Request, res: Response) => {
   if (!idsOk(req, res)) return;
   const fields = staffFields((req.body ?? {}) as Record<string, unknown>, false);
   if ('error' in fields) { apiError.validationError(res, String(fields.error)); return; }
-  const client = await pool.connect();
   try {
     if (await featureOff(req, res) || await staffOff(req, res) || !(await ownedBusiness(req, res))) return;
+    if (await refuseWithoutFeature(res, req.params.businessId, 'staff_booking')) return; // people already listed stay bookable
+  } catch { apiError.serverError(res, 'Could not save this person'); return; }
+  const client = await pool.connect();
+  try {
     await client.query('BEGIN');
     await client.query('SELECT id FROM businesses WHERE id=$1 FOR UPDATE', [req.params.businessId]);
     const { rows: [count] } = await client.query('SELECT COUNT(*)::int AS n FROM appointment_staff WHERE business_id=$1', [req.params.businessId]);

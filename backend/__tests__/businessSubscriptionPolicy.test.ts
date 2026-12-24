@@ -1,7 +1,8 @@
 import pool from '../db/pool';
 import { BUILDER_SECTION_TIERS, businessTierMeetsRequirement, getBusinessSubscriptionAccess, getRequiredBusinessTier } from '../lib/businessSubscriptionPolicy';
-import { COMING_SOON_FEATURES, getPublicPlan, isBillingCurrency, isPlanKey, matchesPlanStripePrice, PLANS } from '../lib/subscriptionPlans';
+import { COMING_SOON_FEATURES, ENTERPRISE_PLAN, FEATURE_MIN_TIER, getPublicPlan, isBillingCurrency, isPlanKey, isTierSold, matchesPlanStripePrice, PLANS } from '../lib/subscriptionPlans';
 import { SECTION_TYPES } from '../../frontend-next/lib/builderSections';
+import { getSectionPlanRequirement } from '../../frontend-next/lib/sectionPlanRequirement';
 
 jest.mock('../db/pool', () => ({ __esModule: true, default: { query: jest.fn() } }));
 
@@ -47,8 +48,8 @@ describe('business subscription access policy', () => {
 describe('monthly business plans', () => {
   it('matches the agreed Normal, Premium, and Pro prices in both currencies', () => {
     expect(PLANS.normal_monthly.prices).toEqual({ ETB: 100, USD: 1 });
-    expect(PLANS.premium_monthly.prices).toEqual({ ETB: 500, USD: 5 });
-    expect(PLANS.pro_monthly.prices).toEqual({ ETB: 1000, USD: 10 });
+    expect(PLANS.premium_monthly.prices).toEqual({ ETB: 700, USD: 9 });
+    expect(PLANS.pro_monthly.prices).toEqual({ ETB: 1500, USD: 19 });
     expect(Object.values(PLANS).every(plan => plan.interval === 'month')).toBe(true);
   });
 
@@ -98,25 +99,34 @@ describe('monthly business plans', () => {
 });
 
 describe('builder section subscription requirements', () => {
-  it('requires Normal for up to five base sections', () => {
-    expect(getRequiredBusinessTier([
-      { type: 'hero' }, { type: 'about' }, { type: 'items' }, { type: 'contact' }, { type: 'social' },
-    ])).toBe('normal');
+  const needs = (...types: string[]) => getRequiredBusinessTier(types.map(type => ({ type })));
+
+  it('publishes any number of basic sections on Free', () => {
+    expect(needs('hero', 'about', 'items', 'contact', 'social')).toBe('normal');
+    expect(needs(...BUILDER_SECTION_TIERS.freemium)).toBe('normal');
   });
 
-  it('requires Premium for a Premium section or more than five sections', () => {
-    expect(getRequiredBusinessTier([{ type: 'hero' }, { type: 'portfolio' }])).toBe('premium');
-    expect(getRequiredBusinessTier(SECTION_TYPES.slice(0, 6).map(section => ({ type: section.key })))).toBe('premium');
+  it('the highest section type decides the level', () => {
+    expect(needs('hero', 'portfolio')).toBe('premium');
+    expect(needs('hero', 'offer')).toBe('premium');
+    expect(needs(...BUILDER_SECTION_TIERS.freemium, ...BUILDER_SECTION_TIERS.premium)).toBe('premium');
+    for (const type of BUILDER_SECTION_TIERS.pro) expect(needs('hero', type)).toBe('pro');
   });
 
-  it('publishes the local-business pieces (pay, hours, menu, offer) on the Normal plan', () => {
-    expect(getRequiredBusinessTier([{ type: 'hero' }, { type: 'payment_info' }, { type: 'hours' }, { type: 'menu' }, { type: 'offer' }])).toBe('normal');
+  it('a website keeps the earlier level of a type it already had, and only that type', () => {
+    const page = [{ type: 'hero' }, { type: 'offer' }];
+    expect(getRequiredBusinessTier(page, ['offer'])).toBe('normal');
+    expect(getRequiredBusinessTier([...page, { type: 'catering' }], ['offer'])).toBe('premium');
+    expect(getRequiredBusinessTier([{ type: 'rooms' }], ['rooms'])).toBe('premium');
+    // A type that did not move cannot be "kept".
+    expect(getRequiredBusinessTier([{ type: 'live_location_tracking' }], ['live_location_tracking'])).toBe('pro');
   });
 
-  it('requires Pro if any Pro section is selected or section count exceeds Premium limits', () => {
-    expect(getRequiredBusinessTier([{ type: 'hero' }, { type: 'caseStudies' }])).toBe('pro');
-    expect(getRequiredBusinessTier(SECTION_TYPES.slice(0, 26).map(section => ({ type: section.key })))).toBe('pro');
-    expect(getRequiredBusinessTier([{ type: 'portfolio' }, { type: 'awards' }])).toBe('pro');
+  it('Studio names the same level as the server for every type, also when it is kept', () => {
+    const name = { normal: 'freemium', premium: 'premium', pro: 'pro' } as Record<string, string>;
+    for (const { key } of SECTION_TYPES) for (const kept of [[], [key]]) {
+      expect([key, getSectionPlanRequirement([key], kept).tier]).toEqual([key, name[getRequiredBusinessTier([{ type: key }], kept)!]]);
+    }
   });
 
   it('accepts the builder JSON payload and rejects malformed section data', () => {
@@ -145,7 +155,7 @@ describe('builder section subscription requirements', () => {
 
 // DECISIONS 2026-12-09 App batch, decision 6 (NB-003, NB-034, NB-112).
 describe('plan feature lists sell only what is built', () => {
-  const notBuilt = ['webhook', 'api key', 'custom domain', 'white-label'];
+  const notBuilt = ['webhook', 'api key', 'custom domain', 'white-label', 'external api'];
 
   it.each(Object.entries(PLANS))('%s lists no unbuilt feature as included', (_key, plan) => {
     const features = plan.features.map(f => f.toLowerCase());
@@ -157,8 +167,26 @@ describe('plan feature lists sell only what is built', () => {
     expect(getPublicPlan(PLANS.normal_monthly).comingSoon).toEqual([]);
   });
 
+  // DECISIONS 2026-12-22: visitors do not see external data yet.
+  it('shows external API data as coming soon on Enterprise only, and lets no plan add it', () => {
+    expect(ENTERPRISE_PLAN.comingSoon).toEqual(['External API data sources']);
+    for (const plan of Object.values(PLANS)) {
+      expect([...plan.features, ...(getPublicPlan(plan).comingSoon ?? [])].join()).not.toMatch(/external api/i);
+    }
+    expect(FEATURE_MIN_TIER.external_data_sources).toEqual([]);
+  });
+
   it('Pro includes everything in Premium, not "Everything in Pro"', () => {
     expect(PLANS.pro_monthly.features).toContain('Everything in Premium');
     expect(PLANS.pro_monthly.features).not.toContain('Everything in Pro');
   });
+});
+
+// Owner, 22 Dec 2026: "Remove the Normal plan"; Free now gives the same.
+it('sells Premium and Pro, and no longer sells Normal', () => {
+  expect(isTierSold('normal')).toBe(false);
+  expect(isTierSold('premium')).toBe(true);
+  expect(isTierSold('pro')).toBe(true);
+  expect(getPublicPlan(PLANS.normal_monthly).closed).toBe(true);
+  expect(getPublicPlan(PLANS.premium_monthly).closed).toBe(false);
 });

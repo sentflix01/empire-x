@@ -71,11 +71,12 @@ describe('Transport & Logistics starter content', () => {
 
   it('each kind starts with what its customers need', () => {
     for (const t of ['Courier Service', 'Air Cargo', 'Refrigerated Transport']) {
-      expect(sample(t, 'starter').activeSections, t).toEqual(expect.arrayContaining(['quote_request', 'parcel_tracking']));
+      expect(sample(t, 'starter').activeSections, t).toContain('quote_request');
+      expect(sample(t, 'starter').higher, t).toEqual(['parcel_tracking']);
     }
     expect(sample('Moving Service', 'starter').activeSections).toContain('quote_request');
-    expect(sample('Vehicle Import', 'starter').activeSections).toContain('vehicles_for_sale');
-    expect(sample('Car Rental', 'premium').activeSections).toContain('rentals');
+    expect(sample('Vehicle Import', 'starter').higher).toContain('vehicles_for_sale');
+    expect(sample('Car Rental', 'premium').higher).toContain('rentals');
     for (const t of ['Taxi Service', 'Airport Shuttle', 'Car Wash', 'Auto Body Repair']) expect(sample(t, 'premium').activeSections, t).toContain('booking');
     for (const t of ['Taxi Service', 'School Bus', 'Fuel Transport', 'License Assistance']) {
       expect(sample(t, 'starter').activeSections, t).toContain('certifications');
@@ -101,7 +102,7 @@ describe('Transport & Logistics starter content', () => {
   });
 
   it('suggests the new sections when no starter applies (F-010)', () => {
-    expect(CATEGORY_DEFAULT_SECTIONS[CAT]).toEqual(expect.arrayContaining(['booking', 'quote_request', 'parcel_tracking', 'vehicles_for_sale']));
+    expect(CATEGORY_DEFAULT_SECTIONS[CAT]).toEqual(expect.arrayContaining(['booking', 'quote_request', 'vehicles_for_sale']));
     expect(CATEGORY_DEFAULT_SECTIONS[CAT]).not.toContain('pricing');
   });
 
@@ -129,7 +130,7 @@ describe('Transport & Logistics starter content', () => {
       ['Car Wash', 'pricing'], ['Roadside Help', 'pricing'], ['Vehicle Tracking', 'pricing'], ['Truck Stop', 'items'],
       ['Travel Agency', 'gift_cards'], ['Bicycle Shop', 'gift_cards'], ['Bajaj Service', 'tours'],
     ] as const)('%s premium has %s', (type, section) => {
-      expect(pick(type, true).activeSections).toContain(section);
+      expect([...pick(type, true).activeSections, ...pick(type, true).higher]).toContain(section);
     });
     it('containers come new or used', () => {
       const items = (pick('Container Sales', false).formData as { items: Array<Record<string, string>> }).items;

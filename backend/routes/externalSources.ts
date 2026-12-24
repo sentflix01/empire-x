@@ -32,7 +32,7 @@ async function assertOwnership(req: Request, res: Response, next: NextFunction):
 }
 
 // ── Tier gate ─────────────────────────────────────────────────────────────────
-// External data sources are a Premium feature (lib/subscriptionPlans.ts). Only
+// External data sources belong to Enterprise (lib/subscriptionPlans.ts). Only
 // creating or changing a source is gated: listing, health, refresh, disabling
 // and deleting stay open so a downgraded owner can still clean up.
 const externalSourcesTier = checkTierLimit('external_data_sources');

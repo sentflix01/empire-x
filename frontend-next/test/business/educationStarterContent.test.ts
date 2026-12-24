@@ -6,7 +6,7 @@
  * Every one of the 30 types opens Studio on its own programs, courses or
  * lessons; a Starter that publishes on any paid plan; real builder sections
  * only; schools start with "Apply for a place"; courses with next start dates;
- * Premium adds classes with places left and lesson booking; children's photo
+ * Pro adds classes with places left and lesson booking; children's photo
  * rules are asked for; licensed schools start with a licence number to fill
  * in; the two shops start as shops.
  */
@@ -56,7 +56,7 @@ describe('Education starter content', () => {
 
   it('schools start with "Apply for a place" and their programs to choose from (F-004)', () => {
     for (const t of ['Kindergarten', 'Special Needs', 'Religious School']) {
-      expect(sample(t, 'starter').activeSections).toContain('school_application');
+      expect(sample(t, 'starter').higher).toContain('school_application');
       expect(String(sample(t, 'starter').formData.programs)).not.toBe('');
     }
     expect(sample('Kindergarten', 'starter').formData.programs).toBe('Nursery, KG 1 to KG 3');
@@ -67,7 +67,8 @@ describe('Education starter content', () => {
       expect(sample(t, 'starter').activeSections, t).toContain('event_schedule');
     }
     for (const t of ['Language School', 'Driving School', 'Exam Prep', 'Music School', 'Summer Camp', 'Computer Training']) {
-      expect(sample(t, 'premium').activeSections, t).toContain('classes');
+      expect(sample(t, 'premium').activeSections, t).toContain('event_schedule');
+      expect(sample(t, 'premium').higher, t).toContain('classes');
     }
     for (const t of ['Driving School', 'Music School', 'Language School']) expect(sample(t, 'premium').activeSections, t).toContain('booking');
   });
@@ -88,7 +89,8 @@ describe('Education starter content', () => {
 
   it('the shops start as shops', () => {
     for (const t of SHOPS) {
-      expect(sample(t, 'starter').activeSections).toEqual(expect.arrayContaining(['items', 'offer']));
+      expect(sample(t, 'starter').activeSections).toContain('items');
+      expect(sample(t, 'starter').higher).toEqual(['offer']);
       expect(sample(t, 'starter').activeSections).not.toContain('event_schedule');
     }
   });
@@ -104,8 +106,8 @@ describe('Education starter content', () => {
     expect(categoryStarterSample('Kindergarten', CAT, false, {})).not.toBeNull();
   });
 
-  it('suggested sections offer classes, the application, teachers, booking and licences (F-009)', () => {
-    expect(CATEGORY_DEFAULT_SECTIONS[CAT]).toEqual(expect.arrayContaining(['classes', 'school_application', 'team', 'booking', 'certifications', 'faq']));
+  it('suggested sections offer the application, teachers, booking and licences (F-009)', () => {
+    expect(CATEGORY_DEFAULT_SECTIONS[CAT]).toEqual(expect.arrayContaining(['school_application', 'team', 'booking', 'certifications', 'faq']));
     expect(CATEGORY_DEFAULT_SECTIONS[CAT]).not.toContain('features');
   });
 

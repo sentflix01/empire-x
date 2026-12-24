@@ -13,6 +13,7 @@
  */
 import { bookingMode } from '@/lib/transport';
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { CalendarClock, Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -20,6 +21,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import HoursField from '@/components/showroom/HoursField';
 import StaffManager from '@/components/appointments/StaffManager';
+import PlanNote from '@/components/subscription/PlanNote';
+import { usePlanFeatures } from '@/lib/usePlanFeatures';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import { MEETING_MODES, MEETING_MODE_LABEL, type MeetingMode } from '@/lib/professional';
 import { DEFAULT_WEEK, WEEK, type DayHours } from '@/lib/openingHours';
@@ -46,15 +49,18 @@ export const parseStartTimes = (text: string): string[] => [...new Set(text.spli
   .map((t) => (/^\d:\d\d$/.test(t) ? `0${t}` : t)).filter((t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t)))].sort();
 
 export default function AppointmentSetupManager({ businessId, businessType }: { businessId: string; businessType?: string | null }) {
+  const { t } = useTranslation();
   // Taxis and shuttles: each vehicle takes one ride at a time (Transport & Logistics audit F-002).
   const trips = bookingMode(businessType) === 'trip';
   const on = useFeatureFlag('appointment-booking', true);
   const depositsOn = useFeatureFlag('appointment-deposits', true);
   const staffOn = useFeatureFlag('appointment-staff', true);
+  const depositsLocked = usePlanFeatures(businessId).locked('booking_deposits');
   const fixedOn = useFeatureFlag('fixed-start-times', true);
   const modesOn = useFeatureFlag('meeting-modes', true);
   const weeklyOn = useFeatureFlag('weekly-lessons', true);
   const [services, setServices] = useState<AppointmentService[]>([]);
+  const [planRequired, setPlanRequired] = useState(false);
   const [week, setWeek] = useState<DayHours[] | null>(null);
   const [parallel, setParallel] = useState('1');
   const [draft, setDraft] = useState(EMPTY);
@@ -68,7 +74,7 @@ export default function AppointmentSetupManager({ businessId, businessType }: { 
     if (!on) return;
     let live = true;
     Promise.all([listServices(businessId), getAvailability(businessId)])
-      .then(([s, a]) => { if (!live) return; setServices(s.services); setWeek(rulesToWeek(a.rules)); setParallel(String(a.parallel)); })
+      .then(([s, a]) => { if (!live) return; setServices(s.services); setPlanRequired(s.planRequired); setWeek(rulesToWeek(a.rules)); setParallel(String(a.parallel)); })
       .catch(() => { if (live) setError('Could not load your booking settings.'); })
       .finally(() => { if (live) setLoading(false); });
     return () => { live = false; };
@@ -89,7 +95,7 @@ export default function AppointmentSetupManager({ businessId, businessType }: { 
       });
       setServices((list) => [...list, s]);
       setDraft(EMPTY);
-      toast.success(`${s.name} can now be booked`);
+      toast.success(planRequired ? `${s.name} saved` : `${s.name} can now be booked`);
     } catch (err) { setError((err as { error?: string })?.error ?? 'Could not add the service.'); }
     finally { setBusy(false); }
   };
@@ -166,6 +172,9 @@ export default function AppointmentSetupManager({ businessId, businessType }: { 
         <h2 id="appointments-heading" className="font-semibold">Online booking</h2>
       </div>
       <p className="text-sm text-muted-foreground">List what people can book and when. Visitors pick a free time from your website&apos;s booking section; bookings arrive in your Orders and each person gets a reminder a day before.</p>
+      {planRequired && (
+        <PlanNote text={t('billing.bookingNeedsPlan')} tier="premium" businessId={businessId} testId="booking-plan-note" />
+      )}
       {loading ? <p className="text-sm text-muted-foreground">Loading…</p> : (
         <>
           <div className="space-y-2">
@@ -233,7 +242,10 @@ export default function AppointmentSetupManager({ businessId, businessType }: { 
                   <p id="svc-weekly-hint" className="mt-1 text-xs text-muted-foreground">People can book the same time every week, for example 8 driving lessons or weekly therapy sessions. Every week must be free. Needs a price and no deposit.</p>
                 </div>
               )}
-              {depositsOn && !draft.free && (
+              {depositsOn && !draft.free && !draft.deposit && depositsLocked && (
+                <div className="col-span-2 sm:col-span-4"><PlanNote text={t('billing.toolNeeds.deposits')} tier="pro" businessId={businessId} testId="deposit-plan-note" /></div>
+              )}
+              {depositsOn && !draft.free && (draft.deposit || !depositsLocked) && (
                 <div className="col-span-2 sm:col-span-4">
                   <Label htmlFor="svc-deposit">Deposit (ETB, optional)</Label>
                   <div className="mt-1 flex flex-wrap items-center gap-2">

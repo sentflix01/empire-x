@@ -48,20 +48,21 @@ describe('Hospitality & Tourism starter content', () => {
 
   it('stays start on rooms with check-in, check-out and a cancellation sample (F-006)', () => {
     const premium = sample('Hotel & Guesthouse', 'premium');
-    expect(premium.activeSections).toEqual(expect.arrayContaining(['rooms', 'gallery', 'map', 'faq']));
+    expect(premium.activeSections).toEqual(expect.arrayContaining(['gallery', 'map', 'faq']));
+    expect(premium.higher).toEqual(['rooms']);
     expect(premium.formData).toMatchObject({ checkInTime: '14:00', checkOutTime: '11:00' });
     expect(String(premium.formData.stayPolicy)).toMatch(/cancellation/i);
     expect(JSON.stringify(sample('Hotel & Guesthouse', 'starter').formData.faqs)).toMatch(/VAT/);
   });
 
   it('multi-day tours start on departures; day trips on booking at set times; venues on a date request; car rental on rentals', () => {
-    for (const t of ['Tour Operator', 'Historical Tour', 'Pilgrimage Tour', 'Mountain Climb']) expect(sample(t, 'premium').activeSections).toContain('tours');
+    for (const t of ['Tour Operator', 'Historical Tour', 'Pilgrimage Tour', 'Mountain Climb']) expect(sample(t, 'premium').higher).toContain('tours');
     for (const t of ['Coffee Tour', 'Bird Watching', 'Rafting', 'Lake Cruise']) {
       expect(sample(t, 'premium').activeSections).toContain('booking');
       expect(sample(t, 'premium').formData.bookingBtn).toBe('Book a tour');
     }
-    expect(sample('Wedding Venue', 'starter').activeSections).toContain('event_request');
-    expect(sample('Tourist Car Rental', 'premium').activeSections).toContain('rentals');
+    expect(sample('Wedding Venue', 'starter').higher).toContain('event_request');
+    expect(sample('Tourist Car Rental', 'premium').higher).toContain('rentals');
     expect(sample('Souvenir Shop', 'starter').activeSections).toContain('items');
     expect(sample('Hotel Restaurant', 'starter').activeSections).toContain('menu');
   });
@@ -109,7 +110,7 @@ describe('Hospitality: what the reference websites do (comparison/09-hospitality
   });
   it('tours sell gift vouchers; multi-day tours show deals and take tailor-made requests', () => {
     for (const t of ['Tour Operator', 'Historical Tour', 'Mountain Climb', 'Cultural Guide', 'Balloon Tour', 'Bike Tour', 'Lake Cruise', 'Helicopter Tour']) expect(prem(t).activeSections).toContain('gift_cards');
-    for (const t of ['Tour Operator', 'Pilgrimage Tour']) expect(prem(t).activeSections).toEqual(expect.arrayContaining(['tours', 'offer', 'quote_request']));
+    for (const t of ['Tour Operator', 'Pilgrimage Tour']) expect([...prem(t).activeSections, ...prem(t).higher]).toEqual(expect.arrayContaining(['tours', 'offer', 'quote_request']));
     expect(prem('Bird Watching').formData.quoteTitle).toBe('Plan a private trip');
     expect(prem('Bike Tour').formData.bookingTitle).toBe('Book a tour');
   });

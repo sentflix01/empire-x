@@ -39,18 +39,27 @@ import crypto from 'crypto';
 import pool from '../db/pool';
 import logger from '../lib/logger';
 import { requireAuth } from '../middleware/auth';
-import { invalidateSubCache } from '../middleware/tierLimit';
+import { featuresOf, invalidateSubCache } from '../middleware/tierLimit';
+import { getBusinessSubscriptionAccess, takesBookingsFor, takesOnlineBookings } from '../lib/businessSubscriptionPolicy';
+import { itemCount } from '../lib/freeSite';
 import {
+  FIRST_SELLER_ETB,
+  FIRST_SELLER_UNTIL,
   PLANS,
+  FREE_FEATURES,
+  TIER_LIMITS,
   ENTERPRISE_PLAN,
   getPublicPlan,
   stripeInlinePrice,
   isBillingCurrency,
+  isTierSold,
   isPlanKey,
+  PLAN_CLOSED_MESSAGE,
   matchesPlanStripePrice,
   type BillingCurrency,
   type Tier,
 } from '../lib/subscriptionPlans';
+import { hasFirstSellerPrice } from '../lib/firstSellerPrice';
 import { getPrimaryFrontendUrl } from '../lib/frontendUrl';
 import { sendPushToUser } from './push';
 import { isStripeConfigured, isStripeTestMode, stripeClientFacade, withVerifiedStripeWebhook } from '../lib/stripeClient';
@@ -94,8 +103,8 @@ router.get('/plans', async (_req: Request, res: Response) => {
       interval: 'month',
       prices: { ETB: 0, USD: 0 },
       currencyAvailability: { ETB: true, USD: true },
-      limits: { maxSections: 5, maxShowrooms: 1, maxProducts: 50, maxStorageGB: 5 },
-      features: ['5 builder sections', '1 showroom', '50 products', '5GB storage', 'Basic sections'],
+      limits: TIER_LIMITS.freemium,
+      features: FREE_FEATURES,
     },
     ...Object.fromEntries(
       Object.entries(PLANS).map(([key, plan]) => {
@@ -136,7 +145,8 @@ router.get('/my', requireAuth, async (req: Request, res: Response) => {
 
     const { rows } = await pool.query(
       `SELECT tier, status, currency, billing_provider, current_period_start, current_period_end,
-              cancel_at_period_end, product_count, storage_used_bytes
+              cancel_at_period_end, free_site_since,
+              CASE WHEN tier = 'pro' AND enterprise_until > NOW() THEN enterprise_until END AS enterprise_until
        FROM business_subscriptions
        WHERE business_id = $1`,
       [businessId],
@@ -147,10 +157,43 @@ router.get('/my', requireAuth, async (req: Request, res: Response) => {
       return;
     }
 
-    res.json({ ...rows[0], businessId });
+    const [firstSeller, items] = await Promise.all([hasFirstSellerPrice(businessId), itemCount(businessId)]);
+    res.json({
+      ...rows[0],
+      businessId,
+      // Products and bookable services together.
+      item_count: items,
+      // The earlier monthly ETB prices, while this business keeps them.
+      first_seller_prices: firstSeller
+        ? { premium: FIRST_SELLER_ETB.premium, pro: FIRST_SELLER_ETB.pro, until: FIRST_SELLER_UNTIL }
+        : null,
+    });
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'GET /subscriptions/my failed');
     res.status(500).json({ error: 'Failed to fetch subscription' });
+  }
+});
+
+// ── GET /features — which paid tools the caller has, for showing or locking them ─
+// The routes that use a tool check again. Without a business it answers for all the caller's businesses together.
+router.get('/features', requireAuth, async (req: Request, res: Response) => {
+  try {
+    const { rows } = await pool.query<{ id: string }>('SELECT id FROM businesses WHERE owner_id = $1 ORDER BY created_at, id', [req.user!.id]);
+    const wanted = typeof req.query.business_id === 'string' && req.query.business_id ? req.query.business_id : null;
+    if (wanted && !rows.some((r) => r.id === wanted)) { res.status(404).json({ error: 'Business not found' }); return; }
+    const { tier, features } = await featuresOf(wanted ? [wanted] : rows.map((r) => r.id));
+    let bookings: Record<string, boolean> | undefined;
+    if (wanted) {
+      const access = await getBusinessSubscriptionAccess(wanted);
+      const kinds = ['rooms', 'tours', 'rentals', 'classes'] as const;
+      const open = await Promise.all(kinds.map((kind) => takesBookingsFor(access, kind)));
+      bookings = { appointments: takesOnlineBookings(access), ...Object.fromEntries(kinds.map((kind, i) => [kind, open[i]])) };
+    }
+    res.set('Cache-Control', 'private, no-store');
+    res.json({ tier, features, ...(bookings ? { bookings } : {}) });
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'GET /subscriptions/features failed');
+    res.status(500).json({ error: 'Failed to load your plan' });
   }
 });
 
@@ -158,7 +201,7 @@ router.get('/my', requireAuth, async (req: Request, res: Response) => {
 router.post('/create', requireAuth, requireIsolatedPaymentEnvironment, requireFeatureFlag('stripe_payments', 'Stripe payments temporarily disabled'), async (req: Request, res: Response) => {
   const requestedPlan = req.body?.plan;
   if (!isPlanKey(requestedPlan)) {
-    res.status(400).json({ error: 'Choose Normal, Premium, or Pro. Enterprise plans require a custom agreement.' });
+    res.status(400).json({ error: 'Choose Premium or Pro. Enterprise plans require a custom agreement.' });
     return;
   }
 
@@ -173,10 +216,19 @@ router.post('/create', requireAuth, requireIsolatedPaymentEnvironment, requireFe
     return;
   }
 
+  // USD can be paid by the month or by the year. ETB is prepaid through Chapa instead.
+  const requestedInterval: unknown = req.body?.interval ?? 'month';
+  if (requestedInterval !== 'month' && !(requestedInterval === 'year' && requestedCurrency === 'USD')) {
+    res.status(400).json({ error: 'Choose monthly or yearly billing. Yearly card billing is in USD.' });
+    return;
+  }
+  const interval = requestedInterval as 'month' | 'year';
+
   const plan = requestedPlan;
   const currency: BillingCurrency = requestedCurrency;
   const planDef = PLANS[plan];
-  const stripePriceId = planDef.stripePriceIds[currency];
+  // Configured price IDs are monthly; a year always uses the published price.
+  const stripePriceId = interval === 'month' ? planDef.stripePriceIds[currency] : '';
 
   // ETB is prepaid through Chapa; USD can use the published price without a Stripe price ID.
   if (!stripePriceId && currency !== 'USD') {
@@ -201,6 +253,10 @@ router.post('/create', requireAuth, requireIsolatedPaymentEnvironment, requireFe
       [businessId],
     );
     const activeSubscription = existingSub.rows[0];
+    if (!isTierSold(planDef.tier)) {
+      res.status(400).json({ error: 'plan_closed', message: PLAN_CLOSED_MESSAGE });
+      return;
+    }
     if (activeSubscription && ['active', 'trialing', 'past_due'].includes(String(activeSubscription.status))
       && activeSubscription.current_period_end && new Date(activeSubscription.current_period_end).getTime() > Date.now()) {
       res.status(409).json({
@@ -235,7 +291,7 @@ router.post('/create', requireAuth, requireIsolatedPaymentEnvironment, requireFe
       mode: 'subscription',
       line_items: [stripePriceId
         ? { price: stripePriceId, quantity: 1 }
-        : { price_data: stripeInlinePrice(planDef, currency), quantity: 1 }],
+        : { price_data: stripeInlinePrice(planDef, currency, interval), quantity: 1 }],
       success_url: `${frontendUrl}/business/subscription?upgraded=1&businessId=${encodeURIComponent(businessId)}${draftQuery}`,
       cancel_url:  `${frontendUrl}/business/subscription?cancelled=1&businessId=${encodeURIComponent(businessId)}${draftQuery}`,
       metadata: {
@@ -269,7 +325,7 @@ router.post('/cancel', requireAuth, requireIsolatedPaymentEnvironment, async (re
     }
 
     const { rows } = await pool.query(
-      'SELECT stripe_subscription_id FROM business_subscriptions WHERE business_id = $1',
+      `SELECT stripe_subscription_id FROM business_subscriptions WHERE business_id = $1 AND billing_provider IS DISTINCT FROM 'chapa'`,
       [businessId],
     );
 
@@ -353,23 +409,24 @@ async function handleSubscriptionEvent(
       // Retrieve subscription dates from Stripe if available
       let periodStart: Date | null = null;
       let periodEnd: Date | null = null;
+      // A failure here answers 500, so Stripe sends the event again.
       if (stripe && stripeSubId) {
-        try {
-          const period = subscriptionPeriod(await stripe.subscriptions.retrieve(stripeSubId));
-          periodStart = period.start;
-          periodEnd = period.end;
-        } catch { /* non-fatal: the dates arrive with customer.subscription.updated / invoice.paid */ }
+        const period = subscriptionPeriod(await stripe.subscriptions.retrieve(stripeSubId));
+        periodStart = period.start;
+        periodEnd = period.end;
       }
 
       await pool.query(
         `INSERT INTO business_subscriptions
-           (business_id, tier, currency, status, stripe_subscription_id, stripe_customer_id,
+           (business_id, tier, currency, status, billing_provider, stripe_subscription_id, stripe_customer_id,
             current_period_start, current_period_end, cancel_at_period_end)
-         VALUES ($1, $2, $3, 'active', $4, $5, $6, $7, FALSE)
+         VALUES ($1, $2, $3, 'active', 'stripe', $4, $5, $6, $7, FALSE)
          ON CONFLICT (business_id) DO UPDATE SET
            tier = EXCLUDED.tier,
            currency = EXCLUDED.currency,
            status = 'active',
+           billing_provider = 'stripe',
+           paid_tier_before_free = NULL,
            stripe_subscription_id = EXCLUDED.stripe_subscription_id,
            stripe_customer_id = EXCLUDED.stripe_customer_id,
            current_period_start = COALESCE(EXCLUDED.current_period_start, business_subscriptions.current_period_start),
@@ -405,15 +462,17 @@ async function handleSubscriptionEvent(
         unpaid: 'past_due',
       };
 
-      // Like invoice.paid, never move the end back: a late, out-of-order event
-      // would otherwise let the lifecycle job treat a paying business as lapsed.
+      // The end date moves only when an invoice is paid (invoice.paid below):
+      // Stripe opens the next period before it has collected the money, so a
+      // failed renewal must not extend the plan (audit 23 Dec 2026). A business
+      // that now pays in ETB is not changed by its old card subscription.
       await pool.query(
         `UPDATE business_subscriptions SET
            status = $1, cancel_at_period_end = $2,
            current_period_start = COALESCE($3, current_period_start),
-           current_period_end   = GREATEST(COALESCE($4, current_period_end), current_period_end),
+           current_period_end   = COALESCE(current_period_end, $4),
            updated_at = NOW()
-         WHERE stripe_subscription_id = $5`,
+         WHERE stripe_subscription_id = $5 AND billing_provider IS DISTINCT FROM 'chapa'`,
         [mappedStatus[status] ?? 'active', cancelAtPeriodEnd, periodStart, periodEnd, stripeSubId],
       );
 
@@ -435,7 +494,7 @@ async function handleSubscriptionEvent(
       await pool.query(
         `UPDATE business_subscriptions SET
            status = 'cancelled', updated_at = NOW()
-         WHERE stripe_subscription_id = $1`,
+         WHERE stripe_subscription_id = $1 AND billing_provider IS DISTINCT FROM 'chapa'`,
         [stripeSubId],
       );
 
@@ -450,8 +509,11 @@ async function handleSubscriptionEvent(
       if (!stripeSubId) break;
       const { start, end } = invoicePeriod(obj);
       const { rows } = await pool.query(
+        // A card paid late, after the site moved to Free, gets its plan back.
         `UPDATE business_subscriptions SET
-           status = 'active',
+           status = 'active', billing_provider = 'stripe',
+           tier = CASE WHEN tier = 'freemium' THEN COALESCE(paid_tier_before_free, tier) ELSE tier END,
+           paid_tier_before_free = NULL,
            current_period_start = COALESCE($1, current_period_start),
            current_period_end   = GREATEST(COALESCE($2, current_period_end), current_period_end),
            updated_at = NOW()
@@ -468,7 +530,7 @@ async function handleSubscriptionEvent(
     case 'invoice.payment_failed': {
       const stripeCustomerId = obj.customer as string;
       const { rows } = await pool.query(
-        'SELECT business_id, (SELECT owner_id FROM businesses WHERE id = business_id) AS user_id FROM business_subscriptions WHERE stripe_customer_id = $1',
+        'SELECT business_id, (SELECT owner_id FROM businesses WHERE id = business_id) AS user_id FROM business_subscriptions WHERE stripe_customer_id = $1 AND billing_provider IS DISTINCT FROM \'chapa\'',
         [stripeCustomerId],
       );
       if (!rows.length) break;

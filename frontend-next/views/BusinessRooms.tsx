@@ -32,6 +32,9 @@ import {
 } from '@/lib/api/rooms';
 import { addDays, formatDay, todayDay } from '@/lib/roomDates';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
+import PlanNote from '@/components/subscription/PlanNote';
+import { usePlanFeatures } from '@/lib/usePlanFeatures';
+import { useTranslation } from 'react-i18next';
 
 type Kind = 'room' | 'vehicle' | 'equipment';
 /** Words for rooms and for vehicles rented by the day. */
@@ -240,6 +243,8 @@ export default function BusinessRooms() {
   const params = useSearchParams();
   const [businesses, setBusinesses] = useState<Business[] | null>(null);
   const [businessId, setBusinessId] = useState<string>('');
+  const { t } = useTranslation();
+  const plan = usePlanFeatures(businessId || null);
   const [rooms, setRooms] = useState<RoomType[]>([]);
   const [bookings, setBookings] = useState<RoomBooking[]>([]);
   const [editing, setEditing] = useState<string | 'new' | null>(null);
@@ -331,6 +336,7 @@ export default function BusinessRooms() {
           </div>
         )}
       </div>
+      {plan.bookingClosed(kind === 'room' ? 'rooms' : 'rentals') && <PlanNote text={t('billing.toolNeeds.bookings')} tier="pro" businessId={businessId} testId="bookings-plan-note" />}
 
       {rentalsOn && (
         <div role="tablist" aria-label="What you rent out" className="inline-flex rounded-full border border-border p-1">
