@@ -17,7 +17,7 @@
  * page. Only facts the product supports are stated (no invented numbers).
  */
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import {
   ArrowRight,
@@ -142,6 +142,56 @@ function marked(text: string) {
     if (tag[1] === 'u') return <span key={i} className="font-bold text-white underline decoration-white/45 decoration-[0.09em] underline-offset-[0.18em]">{tag[2]}</span>;
     return <span key={i} className="font-bold text-white">{tag[2]}</span>;
   });
+}
+
+/** Typing takes this long, whatever the length of the text, and starts after the splash. */
+const TYPE_MS = 4000;
+const TYPE_DELAY_MS = 900;
+const TYPED_KEY = 'nodbusiness:landing-typed';
+
+/**
+ * Types a line out once per visit (per browser tab session), with a blinking cursor that fades
+ * a few seconds after the end. The full text is always in the page: it holds the line's space
+ * (so nothing below moves), it is what screen readers and search engines read, and it is what
+ * shows without JavaScript, with reduced motion, and on later visits in the same session. Only
+ * the typed copy on top of it moves, and it is hidden from screen readers.
+ */
+function TypeLine({ text }: { text: string }) {
+  const [shown, setShown] = useState<number | null>(null); // null: show the full text, no typing
+  const [caret, setCaret] = useState(false);
+  useEffect(() => {
+    let seen = false;
+    try { seen = sessionStorage.getItem(TYPED_KEY) === '1'; } catch { /* private mode: type */ }
+    if (seen || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    try { sessionStorage.setItem(TYPED_KEY, '1'); } catch { /* private mode */ }
+    let frame = 0;
+    let start = 0;
+    const timers: number[] = [];
+    setShown(0);
+    setCaret(true);
+    const step = (now: number) => {
+      if (!start) start = now;
+      const n = Math.min(text.length, Math.ceil(((now - start) / TYPE_MS) * text.length));
+      setShown(n);
+      if (n < text.length) frame = requestAnimationFrame(step);
+      else timers.push(window.setTimeout(() => setCaret(false), 3000));
+    };
+    timers.push(window.setTimeout(() => { frame = requestAnimationFrame(step); }, TYPE_DELAY_MS));
+    return () => { cancelAnimationFrame(frame); timers.forEach(clearTimeout); };
+  }, [text]);
+
+  const typing = shown !== null;
+  return (
+    <span className="relative block" data-testid="hero-type">
+      <span className={typing ? 'opacity-0' : undefined}>{text}</span>
+      {typing && (
+        <span aria-hidden="true" className="absolute inset-0">
+          {text.slice(0, shown)}
+          <span className={`ml-px inline-block h-[1.05em] w-[0.08em] translate-y-[0.15em] bg-white transition-opacity duration-700 ${caret ? 'animate-caret-blink' : 'opacity-0'}`} />
+        </span>
+      )}
+    </span>
+  );
 }
 
 function VideoSlider({ tr, desktop = false }: { tr: (key: string, fallback: string) => string; desktop?: boolean }) {
@@ -309,14 +359,13 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
             {/* Left-aligned with the headline; grows with the screen width (capped by its height). */}
             <GlobeLogo className="w-[clamp(4.5rem,min(30vw,24svh),16rem)] drop-shadow-2xl" />
             <h1 id="landing-title" className="mt-[clamp(0.75rem,3svh,2rem)] text-balance text-[clamp(1.5rem,min(8.5vw,7svh),4.25rem)] lg:text-[clamp(1.5rem,min(4.8vw,7svh),3.5rem)] font-extrabold leading-[1.08] tracking-tight">
-              <span className="block">{tr('heroBuildShowroom', 'Build your showroom.')}</span>{' '}
+              <span className="block">{tr('heroBuild', 'Build it.')}</span>{' '}
               <span className="block">{tr('heroConnect', 'Connect & share it.')}</span>{' '}
               <span className="block"><span className="underline decoration-white/45 decoration-[0.09em] underline-offset-[0.14em]">{tr('heroSell', 'Buy or sell it.')}</span></span>
             </h1>
-            <p className="mt-[clamp(0.5rem,2.2svh,1.5rem)] max-w-xl text-[clamp(1rem,min(4.4vw,2.5svh),1.3rem)] font-medium leading-[1.5] text-white/80 [@media(max-height:419px)]:hidden">
-              {/* The owner's line (decision 2026-12-24): two everyday skills are all it takes. It
-                  replaces the old lead ("Share your moments…", key heroLead, kept in the locales). */}
-              {marked(tr('heroSkillsMarked', 'If you can <u>post photos</u> and <u>write something</u>, you can build your business website, update or edit it anytime and run it.'))}
+            <p className="mt-[clamp(0.5rem,2.2svh,1.5rem)] max-w-xl text-[clamp(0.95rem,min(4.2vw,2.4svh),1.25rem)] leading-relaxed text-white/85 [@media(max-height:419px)]:hidden">
+              {/* The owner's line (decision 2026-12-24), typed out once per visit. */}
+              <TypeLine text={tr('heroTwoSkills', 'Two skills you already have, posting photos and writing, are all you need to build your business website, change any part of it, and run your business through your network.')} />
             </p>
             <div className="mt-[clamp(0.75rem,3.5svh,2.25rem)] flex flex-wrap items-center gap-3">
               <Link href="/register" data-testid="hero-start" className={PRIMARY}>
