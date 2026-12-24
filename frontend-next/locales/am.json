@@ -689,7 +689,10 @@
     "watchTry": "መጀመሪያ ይሞክሩት",
     "tryTitle": "መጀመሪያ ይሞክሩት፦ እንደ እንግዳ፣ በአማርኛ፣ ከመመሪያ ጋር",
     "tryDescription": "እውነተኛው የNodbusiness መተግበሪያ፣ ከንዑስ ጽሑፍ ጋር፣ መለያ ከመክፈትዎ በፊት፦ ከመነሻ ገጹ እንደ እንግዳ ይቃኙ፣ በአቅራቢያዎ ያሉትን ንግዶች ያሸብልሉ፣ Visit ን ነክተው እንደ እንግዳ በመቀጠል የአንድን ሱቅ ድረ-ገጽ፣ ምርቶች እና ዋጋዎች ይመልከቱ፤ በSettings፣ Language ውስጥ በአንድ ንክኪ መተግበሪያውን በሙሉ ወደ አማርኛ ይቀይሩ፤ የገጽ መመሪያውን (የ? ቁልፍ) ይክፈቱ፤ የገጹን እያንዳንዱን ክፍል ደረጃ በደረጃ ያሳይዎታል፣ በማንኛውም ጊዜም ይዘጋል።",
-    "filmCredit": "በቪዲዮው ውስጥ ያለው ፊልም Big Buck Bunny ነው፣ © 2008 Blender Foundation፣ www.bigbuckbunny.org፣ በCC BY 3.0 ፈቃድ (creativecommons.org/licenses/by/3.0)።"
+    "filmCredit": "በቪዲዮው ውስጥ ያለው ፊልም Big Buck Bunny ነው፣ © 2008 Blender Foundation፣ www.bigbuckbunny.org፣ በCC BY 3.0 ፈቃድ (creativecommons.org/licenses/by/3.0)።",
+    "watchSafe": "ደህንነቱ የተጠበቀ እና ግላዊ",
+    "safeTitle": "ደህንነቱ የተጠበቀ እና ግላዊ፦ መጠቆም፣ ይግባኝ፣ ባለሁለት ደረጃ መግቢያ፣ የእርስዎ መረጃ",
+    "safeDescription": "እውነተኛው የNodbusiness መተግበሪያ፣ ከንዑስ ጽሑፍ ጋር፣ ስለ ደህንነትዎ፦ አንድን ልጥፍ ከምናሌው ይጠቁሙ እና ምክንያቱን ይንገሩን፤ ማን እንደጠቆመ ለሰውየው አይነገረውም፤ ስለ ልጥፍዎ የተወሰነውን ውሳኔ በAccount standing ውስጥ ይመልከቱ እና ይግባኝ ይበሉ፤ ውጤቱንም እናሳውቅዎታለን፤ በማረጋገጫ መተግበሪያ ባለሁለት ደረጃ መግቢያን ያብሩ እና የመልሶ ማግኛ ኮዶችዎን ያስቀምጡ፤ በExport My Data የመለያዎን መረጃ ሁሉ ቅጂ ያውርዱ።"
   },
   "tours": {
     "launcher": "የገጽ መመሪያ",

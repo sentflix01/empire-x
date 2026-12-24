@@ -64,6 +64,11 @@ from the landing page's "More features" section.
 shop, switch the app to Amharic in Settings, and the Page guide. It plays from
 "More features" (the hero slider does not carry it).
 
+`PROMO.safe` (24 Dec 2026) is the third feature clip, "Safe and private"
+(`safe-v1`, about 1 min, en and am subtitles): report a post, appeal a
+moderation decision in Account standing, turn on two-factor sign-in, and
+Export My Data. It also plays from "More features".
+
 The three audience videos also name Amharic subtitles (`captionsAm`,
 `public/promo/<name>-v1.am.vtt`, added 14 Dec 2026). They have the same cues and
 timings as the English file. The English words drawn into the picture are unchanged;

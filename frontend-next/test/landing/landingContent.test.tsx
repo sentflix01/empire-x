@@ -160,6 +160,7 @@ describe('LandingContent', () => {
     const more = screen.getByTestId('landing-more-features');
     expect(more).not.toHaveClass('hidden');
     expect(within(more).getByRole('button', { name: /Try it first/ })).toBeInTheDocument();
+    expect(within(more).getByRole('button', { name: /Safe and private/ })).toBeInTheDocument();
     // Selling tools is the slider's 4th video, so it is not repeated here.
     expect(within(more).queryByRole('button', { name: /Selling tools/ })).toBeNull();
     expect(screen.queryByTestId('promo-guide-video')).toBeNull();
