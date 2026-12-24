@@ -1855,6 +1855,7 @@ items in the open list until confirmed.
 - **Safety:** Behind the `navigation_v2` flag (on by default); off restores the earlier layout without a deploy. Public check `GET /api/flags/navigation-v2`.
 - **Consequences:** Code: `frontend-next/components/layout/AppLayout.tsx`, `components/feed/FeedModeTabs.tsx`, `views/Home.tsx`, `components/PageGuide.tsx` (new "Social or Business" step); `backend/lib/featureFlags.ts`, `routes/flags.ts`. Tests: `frontend-next/test/layout/navigationV2.test.tsx`, `test/feed/feedModeTabs.test.tsx`, `backend/test/db/navigationFlag.db.test.js`. New labels' Amharic drafts: `frontend-next/locales/review/am-2026-11-26.csv`.
 - **Update 2026-11-27 (owner):** One Settings on phones. The bottom bar's **Settings** opens the settings menu (Language, Theme, Account Settings, Analytics, Admin Panel for admins; guests get Language and Theme) that used to sit behind a second Settings button in the More drawer's footer; the footer keeps only **Log out** (or Sign in). `/settings` already redirects to Account Settings, so nothing is lost. Code: `components/layout/PhoneSettingsMenu.tsx`. Flag off keeps the earlier drawer footer.
+- **Update 2026-12-23 (owner):** The bottom bar is **More, Businesses, Marketplace, My business**; Settings is back beside Log out in the More menu, still the one Settings entry on phones. See "My business", 2026-12-23.
 
 ### 2026-11-26 — Language picker: by country or by language, with flags and nearby suggestions
 
@@ -4178,3 +4179,34 @@ items in the open list until confirmed.
   server's own disk, or a run skipped for a login or network problem, answered `200` and the workflow was green.
 - **Consequence:** the daily workflow stays red until `BACKUP_R2_BUCKET_NAME` and its keys are set (`docs/operations/BACKUPS.md`).
 - **How to reverse:** return the result instead of throwing at the end of `runScheduledBackup()`.
+
+### 2026-12-23 — My business: one entry and one page for owners
+
+- **Status:** Owner asked for it (23 Dec 2026: build business owner access and management). **Proposed (owner to
+  confirm):** the details below.
+- **Decision owner:** Project owner
+- **Context:** Owners reached their business through a switch on their profile, which opens on the Personal view, so the
+  business looked missing. The invitation to start one sat inside the About tab. Analytics showed to everyone. Nothing
+  listed what needed an answer.
+- **Decision:**
+  1. One menu entry, always in the same place: **My business**, or **Start a business** without one. It opens `/business`.
+  2. The page shows tasks first (payments to confirm at the top), then the last 7 days, then every tool.
+  3. Each count opens exactly the orders it counted: `backend/lib/sellerTodo.ts` is the one definition for both.
+  4. A card on the person's own profile, seen only by them. The invitation can be closed (remembered on that device).
+  5. Analytics in Settings shows only to someone who owns a business.
+  6. An owner whose plan ended still opens the page and sees that the website is hidden, with a link to renew.
+  7. **Phones (Accepted, owner, 23 Dec 2026):** the bottom bar is More · Businesses · Marketplace · My business ("Start
+     business" without one). Friends moves to More → Discover. Settings, with its popup, moves beside Log out at the bottom
+     of the More menu; this replaces the 27 Nov placement on the bottom bar. The log-out icon leaves the profile, on
+     every screen size. Businesses gets its own icon, so the shop icon means My business only.
+     A visitor who is not signed in sees Friends in the last place.
+- **Options rejected:** an Analytics icon in the top bar for owners (figures only; it does not lead to orders, payment
+  accounts or the website, and the phone bar is full); a separate owner app or account mode (two sessions to keep
+  secure, too large now); opening the profile on the Business view (hides the person's own page).
+- **Limits:** orders of a deleted business count as orders without a business. The Orders list shows up to 100. New text
+  is in English until its Amharic is approved in `language/amharic.xlsx`. One person per business: staff accounts are not built.
+- **How to reverse:** turn off `my_business`: the menus and profile return to how they were. No data changed.
+- **Sources:** Meta Business Suite, Shopify admin home, Etsy Shop Manager, Amazon Seller Central (tasks before figures, one
+  owner entry); WCAG 2.2 3.2.3 Consistent Navigation; OWASP API Security Top 10 2023, API1 (only the owner's rows).
+- **Related documentation:** `docs/backend/API.md`, `docs/product/SELLER_HANDBOOK.md`, `docs/product/FEATURE_FLAGS.md`.
+  Tests: `backend/test/db/businessOverview.db.test.js`, `frontend-next/test/business/myBusiness.test.tsx`.

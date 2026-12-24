@@ -263,7 +263,7 @@ function ShowroomCreate({
   const starterOptions: SampleOptions = { commerceStarter: commerceStarterOn, healthStarter: healthStarterOn, beautyStarter: beautyStarterOn, foodStarter: foodStarterOn, hospitalityStarter: hospitalityStarterOn, professionalStarter: professionalStarterOn, educationStarter: educationStarterOn, transportStarter: transportStarterOn, constructionStarter: constructionStarterOn, agricultureStarter: agricultureStarterOn };
   sampleOptionsRef.current = starterOptions;
 
-  const { user } = useAuth();
+  const { user, refreshHasBusiness } = useAuth();
   // Each site being edited keeps its own device copy. One shared key let
   // changes to a live site land in the new-site draft (owner's return-visit
   // test, 15 Nov 2026), so "Create showroom" could reopen them as a new site.
@@ -1058,6 +1058,7 @@ function ShowroomCreate({
       setBusinesses(list => [...list, { id: String(created.id), business_name: created.business_name ?? business.business_name, visibility: business.visibility }]);
       setSelectedBusinessId(String(created.id));
       setBusinessDialog(null);
+      void refreshHasBusiness(); // the menu now says My business
       toast.success(tx('studio.businessCreated', 'Business profile created.'));
       // handlePublish sets "saving" again once it starts; a check that stops it early must not leave Studio stuck.
       setSaving(false);
