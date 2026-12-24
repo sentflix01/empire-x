@@ -298,8 +298,7 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
               <span className="block"><span className="underline decoration-white/45 decoration-[0.09em] underline-offset-[0.14em]">{tr('heroSell', 'Buy or sell it.')}</span></span>
             </h1>
             <p className="mt-[clamp(0.5rem,2.2svh,1.5rem)] max-w-xl text-[clamp(0.95rem,min(4.2vw,2.4svh),1.25rem)] leading-relaxed text-white/85 [@media(max-height:419px)]:hidden">
-              <span className="block font-semibold text-white">{tr('heroEasy', 'If you can post a photo, you can build a professional website for your business.')}</span>{' '}
-              <span className="mt-1 block text-[0.9em]">{tr('heroEasyDetail', 'Add, change or remove anything right on the page. No code, no designer, no tech skills.')}</span>
+              {tr('heroSkills', 'Two skills you already have, posting photos and writing, are all you need to build your business website, change any part of it, and run your business through your network.')}
             </p>
             <div className="mt-[clamp(0.75rem,3.5svh,2.25rem)] flex flex-wrap items-center gap-3">
               <Link href="/register" data-testid="hero-start" className={PRIMARY}>
