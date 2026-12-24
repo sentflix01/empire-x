@@ -130,16 +130,17 @@ const SWIPE = 40;
  */
 /**
  * Renders a translated line with marked words: <m>…</m> as a purple label in the colour of the
- * app's Business button (decision 2026-12-24), <b>…</b> as bold white. The tags live inside one
- * translation string, so a translator can move the marked words to fit their language.
+ * app's Business button, <b>…</b> as bold white, <u>…</u> as bold white with the headline's soft
+ * underline. The tags live inside one translation string, so a translator can move the marked
+ * words to fit their language.
  */
 function marked(text: string) {
-  return text.split(/(<[mb]>.*?<\/[mb]>)/g).map((part, i) => {
-    const tag = /^<([mb])>(.*)<\/\1>$/.exec(part);
+  return text.split(/(<[mbu]>.*?<\/[mbu]>)/g).map((part, i) => {
+    const tag = /^<([mbu])>(.*)<\/\1>$/.exec(part);
     if (!tag) return part;
-    return tag[1] === 'm'
-      ? <span key={i} className="whitespace-nowrap rounded-[0.22em] bg-brand-secondary px-[0.16em] text-white shadow-[0_0.06em_0.35em_rgba(0,0,0,0.28)] [box-decoration-break:clone]">{tag[2]}</span>
-      : <span key={i} className="font-bold text-white">{tag[2]}</span>;
+    if (tag[1] === 'm') return <span key={i} className="whitespace-nowrap rounded-[0.22em] bg-brand-secondary px-[0.16em] text-white shadow-[0_0.06em_0.35em_rgba(0,0,0,0.28)] [box-decoration-break:clone]">{tag[2]}</span>;
+    if (tag[1] === 'u') return <span key={i} className="font-bold text-white underline decoration-white/45 decoration-[0.09em] underline-offset-[0.18em]">{tag[2]}</span>;
+    return <span key={i} className="font-bold text-white">{tag[2]}</span>;
   });
 }
 
@@ -308,14 +309,14 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
             {/* Left-aligned with the headline; grows with the screen width (capped by its height). */}
             <GlobeLogo className="w-[clamp(4.5rem,min(30vw,24svh),16rem)] drop-shadow-2xl" />
             <h1 id="landing-title" className="mt-[clamp(0.75rem,3svh,2rem)] text-balance text-[clamp(1.5rem,min(8.5vw,7svh),4.25rem)] lg:text-[clamp(1.5rem,min(4.8vw,7svh),3.5rem)] font-extrabold leading-[1.08] tracking-tight">
-              <span className="block">{marked(tr('heroBuildUpdate', 'Build & <m>update it</m>.'))}</span>{' '}
-              <span className="block">{marked(tr('heroConnectMarked', 'Connect & <m>share it</m>.'))}</span>{' '}
-              <span className="block">{marked(tr('heroSellMarked', 'Buy or <m>sell it</m>.'))}</span>
+              <span className="block">{tr('heroBuildShowroom', 'Build your showroom.')}</span>{' '}
+              <span className="block">{tr('heroConnect', 'Connect & share it.')}</span>{' '}
+              <span className="block"><span className="underline decoration-white/45 decoration-[0.09em] underline-offset-[0.14em]">{tr('heroSell', 'Buy or sell it.')}</span></span>
             </h1>
             <p className="mt-[clamp(0.5rem,2.2svh,1.5rem)] max-w-xl text-[clamp(1rem,min(4.4vw,2.5svh),1.3rem)] font-medium leading-[1.5] text-white/80 [@media(max-height:419px)]:hidden">
               {/* The owner's line (decision 2026-12-24): two everyday skills are all it takes. It
                   replaces the old lead ("Share your moments…", key heroLead, kept in the locales). */}
-              {marked(tr('heroSkillsMarked', 'If you can <b>post photos</b> and <b>write something</b>, you can build your business website, update or edit it anytime and run it.'))}
+              {marked(tr('heroSkillsMarked', 'If you can <u>post photos</u> and <u>write something</u>, you can build your business website, update or edit it anytime and run it.'))}
             </p>
             <div className="mt-[clamp(0.75rem,3.5svh,2.25rem)] flex flex-wrap items-center gap-3">
               <Link href="/register" data-testid="hero-start" className={PRIMARY}>
