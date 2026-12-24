@@ -705,10 +705,10 @@ G = {
   "Adult Literacy": {"2LJ4rqK2qfU": "id:xcvXS6wDCAY"},
   # Was "GsocPx8ziyg", a cluttered workshop: now a crashed red car on a recovery truck (batch 100).
   "Auto Body Repair": {"GsocPx8ziyg": "id:kE__1vnDxg4"},
-  # Was "yg8Cz-i5U30", a paper map: now a hand pointing at a route on a phone map (batch 100).
-  "Vehicle Tracking": {"yg8Cz-i5U30": "id:evzaeJKXd6c"},
-  # Was "kubiNW8MceM", flowers beside a computer: now three armchairs around a small table (batch 100).
-  "Addiction Treatment": {"kubiNW8MceM": "id:dbNjwSG_CR0"},
+  # Was "yg8Cz-i5U30", a paper map: now a row of plain white vans seen from above (batch 100).
+  "Vehicle Tracking": {"yg8Cz-i5U30": "id:fa0W_PffNd4"},
+  # Was "kubiNW8MceM", flowers beside a computer: now two armchairs in a quiet room with a tissue box and a clock (batch 100).
+  "Addiction Treatment": {"kubiNW8MceM": "id:EClL92YshcE"},
   # Was "-olz676A3IU", an empty white corridor: now a yellow waste bin beside an oxygen cylinder (batch 100).
   "Medical Waste": {"-olz676A3IU": "id:J4OQbHc1p_0"},
   # Was "0sT9YhNgSEs", an empty meeting room: now rows of desks with computers (batch 100).
