@@ -205,7 +205,8 @@ A = {
   "Medical Tourism": {"Travel and stay arrangement": "id:t6ncbjktNZk", "Treatment planning call": "id:JyPAY9-WNE8"},
   # "Language School" / "Placement test" was the same photo as Exam Prep's "Grade 12 national exam preparation": now a student writing in a squared notebook (batch 38).
   # "Language School" / "English for beginners" was "POMpXtcVYHo", letter tiles that need English to read: now adults writing in a class (batch 89).
-  "Language School": {"Placement test": "id:itirDl7ETbI", "English for beginners": "id:hINQI_at1HM"},
+  # "Language School" / "Placement test" was "itirDl7ETbI", a blurry photo: now colourful letter tiles (batch 99).
+  "Language School": {"Placement test": "id:IhWYiwSxm8g", "English for beginners": "id:hINQI_at1HM"},
   # "Pilgrimage Tour" / "Lalibela pilgrimage" was the same photo as Historical Tour's hero: now pilgrims in white at Lalibela (batch 36).
   "Pilgrimage Tour": {"Lalibela pilgrimage": "id:H0J7-9_3Yms"},
   # "Agro-Processing" / "Edible oil" was the same photo as Oil Distributor's hero: now edible oil pouring from a press spout (batch 36).
@@ -584,6 +585,10 @@ H = {
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
 # batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
 B = {
+  # Was "iBDIsJLDaIQ", bare stems in a greenhouse: now rows of flowers in a greenhouse (batch 99).
+  "Flower Export": "id:7CMyXjVCFyI",
+  # Was "suH2bDfi8SU", a vegetable and fruit market: now a grassy path between rows of apple trees (batch 99).
+  "Fruit Orchard": "id:Mcwg75fwYkM",
   # Was "QfQW294I8sQ", a generic desk: now a small wooden house with measuring tapes (batch 83).
   "Quantity Surveyor": "id:PK6NDtsYy00",
   # Was "jSO8XUP6Di8", syringes in a travel bag: now a gloved hand dropping a used tube into a medical waste box (batch 83).
@@ -696,6 +701,19 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "3nXJMnItoNg", nearly the same toaster shelf as the About photo: now a television in a bright living room (batch 99).
+  "Electronics & Appliances": {"3nXJMnItoNg": "id:Wx23XPAlseI"},
+  # Was "6wSevhW1Dzc", a sewage treatment plant from above: now water drops standing on a sealed surface (batch 99).
+  "Waterproofing": {"6wSevhW1Dzc": "id:nbwmNehHvis"},
+  # Was "JQCcN6BGIvE", plain pink and grey tiles: now wood-look floor planks close up (batch 99).
+  "Flooring Install": {"JQCcN6BGIvE": "id:j739OjALANg"},
+  # Was "j7q-Z9DV3zw", a building site at night: now insulation wool between ceiling beams (batch 99).
+  "Insulation": {"j7q-Z9DV3zw": "id:XVERSa4O3Pk"},
+  # Was "qcBayvKvghM", a worker climbing scaffolding: now a yellow container building (batch 99).
+  # Was "7bzbyafVTYg", a black and white building site: now a small metal-clad house with lit windows (batch 99).
+  "Prefab Buildings": {"qcBayvKvghM": "id:NvRI_oL0hBY", "7bzbyafVTYg": "id:gVa3uv7dJoA"},
+  # Was "QOOuNXMZVzE", a garden with potted plants and tables: now red apples on a branch (batch 99).
+  "Fruit Orchard": {"QOOuNXMZVzE": "id:ux9s42fNbqQ"},
   # Was "9IcKPSQ9G5Q", twigs in a glass vase: now picture-and-letter puzzle pieces, an adult and a child holding up the apple (batch 79).
   "Speech Therapy": {"9IcKPSQ9G5Q": "id:aOfQSijWe9w"},
   # Was "RvPDe41lYBA", a photo credited to the brand account "Grovemade": now hands typing on a laptop at a window desk (batch 65).

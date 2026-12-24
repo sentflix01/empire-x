@@ -1,0 +1,29 @@
+<!doctype html>
+<!--
+  Feature clip "More kinds of business" (24 Dec 2026), about 1 min, 9:16
+  (360 x 640 units, rendered at 2x = 720 x 1280). On six businesses' own
+  websites: book a tour, enrol in a class, hire a car, buy a gift card, ask
+  for a quote, apply for a job. Real app screens only (kindsShots.js; stills
+  from scripts/promo/real/capture-kinds.mjs). A few big words per scene (copy.js).
+  Rendered by scripts/promo/render.mjs (?lang=en).
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts.css">
+<script src="../copy.js"></script>
+<script src="common.js"></script>
+<script src="engine.js"></script>
+<script src="../real/shots/taps.js"></script>
+<script src="real.js"></script>
+<script src="kindsShots.js"></script>
+</head>
+<body>
+<svg id="svg" width="360" height="640" viewBox="0 0 360 640" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+const S = window.KINDS_SHOTS;
+window.ENGINE.run([S.hook(), S.tour(), S.school(), S.rent(), S.gift(), S.quote(), S.job(), S.endCard()],
+  { titleCards: true, captions: 'full', cap: { size: 21, line: 26 }, cta: { at: 0.65, len: 4 } });
+</script>
+</body>
+</html>

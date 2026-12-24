@@ -69,6 +69,12 @@ shop, switch the app to Amharic in Settings, and the Page guide. It plays from
 moderation decision in Account standing, turn on two-factor sign-in, and
 Export My Data. It also plays from "More features".
 
+`PROMO.kinds` (24 Dec 2026) is the fourth feature clip, "More kinds of
+business" (`kinds-v1`, about 1 min 15 s, en and am subtitles): on six
+businesses' own websites a customer books seats on a tour, enrols in a class,
+hires a car by the day, buys a gift card, asks for a quote and applies for a
+job. It also plays from "More features".
+
 The three audience videos also name Amharic subtitles (`captionsAm`,
 `public/promo/<name>-v1.am.vtt`, added 14 Dec 2026). They have the same cues and
 timings as the English file. The English words drawn into the picture are unchanged;

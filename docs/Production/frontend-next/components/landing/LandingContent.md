@@ -20,7 +20,8 @@ so the hero stays exactly one screen tall. See `project-brain/DECISIONS.md`,
 2026-12-22 "Feature clips". Since 22 Dec 2026 it holds only the clips the hero
 slider does not carry: "Try it first" (`video="try"`: as a guest, in Amharic,
 with the Page guide) and, since 24 Dec 2026, "Safe and private" (`video="safe"`:
-report, appeal, two-factor sign-in, your data). Selling tools moved into the slider and is not repeated.
+report, appeal, two-factor sign-in, your data) and "More kinds of business"
+(`video="kinds"`: tours, classes, rentals, gift cards, quotes, jobs). Selling tools moved into the slider and is not repeated.
 
 ## 3. What does it do?
 
