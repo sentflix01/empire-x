@@ -115,6 +115,15 @@ describe('the card on the own profile', () => {
     expect(screen.queryByRole('link')).toBeNull();
   });
 
+  it('stays away, and does not break the profile, when the answer is incomplete', async () => {
+    state.overview = { success: true };
+    render(<><MyBusinessCard userId="u1" /><p>profile</p></>);
+    await waitFor(() => expect(get).toHaveBeenCalled());
+    await new Promise((r) => setTimeout(r, 0));
+    expect(screen.getByText('profile')).toBeInTheDocument();
+    expect(screen.queryByRole('link')).toBeNull();
+  });
+
   it('is not there when the flag is off', () => {
     state.flag = false;
     const { container } = render(<MyBusinessCard userId="u1" />);

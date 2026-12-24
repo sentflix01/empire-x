@@ -31,6 +31,8 @@ export interface BusinessOverview {
 /** Throws when it cannot be loaded, so a page never shows "nothing to do" instead. */
 export async function fetchBusinessOverview(): Promise<BusinessOverview> {
   const { data } = await client.get<BusinessOverview>('/api/businesses/mine/overview');
+  // An answer without the lists counts as a failure: the card on the profile must never break the profile.
+  if (!Array.isArray(data?.businesses) || !data.other_orders) throw new Error('unexpected business overview');
   return data;
 }
 
