@@ -232,6 +232,7 @@
 - Sample photos batch 98: nine weak item photos replaced after a full check of the item photos.
 - Sample photos batch 99: first full check of the About and gallery photos; ten weak photos replaced.
 - Sample photos batch 100: ten weak gallery photos replaced.
+- Sample photos batch 101: twelve weak gallery photos replaced.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

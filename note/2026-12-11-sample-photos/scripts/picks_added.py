@@ -701,6 +701,27 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "F2SrBdv9swk", a second photo of the same dark bed: now a bedside lamp and clock next to a bed (batch 101).
+  # Was "-R2uNyGmeM4", crumpled sheets: now a person asleep, seen from above, face hidden (batch 101).
+  "Sleep Clinic": {"F2SrBdv9swk": "id:NLSC3rBjYPg", "-R2uNyGmeM4": "id:Mw55efS-Ws0"},
+  # Was "CsqHFS6ZXfM", a water fountain: now a body measuring tape (batch 101).
+  "Body Sculpting": {"CsqHFS6ZXfM": "id:Q3t49sVquH0"},
+  # Was "yg-nrRoZcw0", a pale, almost blank floor: now a patterned stone tile floor (batch 101).
+  "Tile & Flooring": {"yg-nrRoZcw0": "id:vMBO4yopCFc"},
+  # Was "U5w3Z7fAy5Y", dark leaves without water: now young plants beside drip pipes (batch 101).
+  "Irrigation": {"U5w3Z7fAy5Y": "id:3f7AWW0YWAA"},
+  # Was "ZSPBhokqDMc", a notebook also used for Graphic Design: now a justice statue and a judge's gavel (batch 101).
+  "IP Lawyer": {"ZSPBhokqDMc": "id:SUp2xgMvyXQ"},
+  # Was "dww9tgI7x4Y", envelopes and scissors: now an Open sign on a shop door (batch 101).
+  "Business Registration": {"dww9tgI7x4Y": "id:5kCKpKHvWt4"},
+  # Was "wSTCaQpiLtc", a dark close-up of a machine: now a small robot car with camera eyes (batch 101).
+  "STEM Robotics": {"wSTCaQpiLtc": "id:lsZbAa6FsyQ"},
+  # Was "PqRvLsjD_TU", an empty building site from above: now hands laying a block wall with a trowel (batch 101).
+  "Construction Company": {"PqRvLsjD_TU": "id:i6V6diaf71A"},
+  # Was "0rHA9d_tS_U", dark shapes in murky water: now round fish-farm nets in the sea, from above (batch 101).
+  "Fish Farm": {"0rHA9d_tS_U": "id:udVjzhI9gXs"},
+  # Was "PG02K4OnvQo", a wall of hand tools: now raw steaks beside a cleaver (batch 101).
+  "Butcher Shop": {"PG02K4OnvQo": "id:b77VHP8osug"},
   # Was "2LJ4rqK2qfU", a row of coloured pencils: now an adult writing in a lined notebook (batch 100).
   "Adult Literacy": {"2LJ4rqK2qfU": "id:xcvXS6wDCAY"},
   # Was "GsocPx8ziyg", a cluttered workshop: now a crashed red car on a recovery truck (batch 100).
@@ -797,7 +818,8 @@ G = {
   # Was "c-KRSHct7Ho", a photo credited to the company account "Artboard Studio": now a hand writing formulas on a chalkboard (batch 56).
   "Teacher Training": {"c-KRSHct7Ho": "id:0uKaXrG9zaQ"},
   # Was "qg4bsLrwhl0", a photo credited to the company account "Etactics Inc": now a younger hand holding an elderly person's hands, in black and white (batch 56).
-  "Home Healthcare": {"qg4bsLrwhl0": "id:mwGrAl1X514"},
+  # Was "IJ0KiXl4uys", a second photo of a plain stethoscope: now a carer's hand checking a pulse beside a stethoscope (batch 101).
+  "Home Healthcare": {"qg4bsLrwhl0": "id:mwGrAl1X514", "IJ0KiXl4uys": "id:c5YrwCxEwlc"},
   # Was "ovGrEUgrkyE" (credit showed a review-site web address): now a close-up of a battery terminal post (batch 47).
   "Car Battery": {"ovGrEUgrkyE": "id:uOMG6m4-n1k"},
 }
