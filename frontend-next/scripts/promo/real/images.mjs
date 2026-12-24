@@ -51,6 +51,9 @@ const IMAGES = [
   ['medicine', '🩺', '#065f46', '#a7f3d0'], ['carfix', '🚗', '#1e293b', '#cbd5e1'],
   // The new user's own business (video 1) and Abebe's café (video 2)
   ['toys', '🧸', '#9a3412', '#fed7aa'], ['cafe', '☕', '#422006', '#fcd34d'], ['macchiato', '🥤', '#78350f', '#fde68a'],
+  // Feature clip "More kinds of business" (24 Dec): a trek, a school, cars for hire, an architect
+  ['trek', '🥾', '#14532d', '#bbf7d0'], ['simien', '🏔️', '#334155', '#e2e8f0'], ['classroom', '📖', '#1e3a8a', '#bfdbfe'],
+  ['car1', '🚙', '#0f172a', '#93c5fd'], ['car2', '🚐', '#1e293b', '#e2e8f0'], ['plans', '📐', '#78350f', '#fde68a'],
 ];
 
 export async function makeImages(chromium) {

@@ -163,6 +163,13 @@ export const PROMO = {
     captions: '/promo/safe-v1.en.vtt',
     captionsAm: '/promo/safe-v1.am.vtt',
   },
+  // Feature clip "More kinds of business" (24 Dec 2026): tours, classes, rentals, gift cards, quotes, jobs.
+  kinds: {
+    small: rendition('kinds', 480, 854, 'v1'),
+    large: rendition('kinds', 720, 1280, 'v1'),
+    captions: '/promo/kinds-v1.en.vtt',
+    captionsAm: '/promo/kinds-v1.am.vtt',
+  },
 } as const satisfies Record<string, PromoClip>;
 
 /**

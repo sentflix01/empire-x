@@ -179,6 +179,16 @@ describe('PromoGuide', () => {
       expect.arrayContaining([expect.stringMatching(/^\/promo\/safe-v\d+\.en\.vtt$/), expect.stringMatching(/^\/promo\/safe-v\d+\.am\.vtt$/)]));
   });
 
+  it('opens the More kinds of business clip with its own title, file and both subtitle tracks', () => {
+    render(<PromoGuide video="kinds" />);
+    fireEvent.click(screen.getByRole('button', { name: 'More kinds of business' }));
+    screen.getByRole('dialog', { name: 'More kinds of business: tours, classes, rentals, gift cards, quotes, jobs' });
+    const video = screen.getByTestId('promo-guide-video');
+    expect(video.querySelector('source')?.getAttribute('src')).toMatch(/^\/promo\/kinds-\d+x\d+-v\d+\.mp4$/);
+    expect([...video.querySelectorAll('track')].map((t) => t.getAttribute('src'))).toEqual(
+      expect.arrayContaining([expect.stringMatching(/^\/promo\/kinds-v\d+\.en\.vtt$/), expect.stringMatching(/^\/promo\/kinds-v\d+\.am\.vtt$/)]));
+  });
+
   it('offers Start free under the player and when the video ends, only with cta', () => {
     const { unmount } = render(<PromoGuide />);
     fireEvent.click(screen.getByRole('button', { name: 'Watch how it works' }));
