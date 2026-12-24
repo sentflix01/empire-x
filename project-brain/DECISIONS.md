@@ -4178,3 +4178,33 @@ items in the open list until confirmed.
   server's own disk, or a run skipped for a login or network problem, answered `200` and the workflow was green.
 - **Consequence:** the daily workflow stays red until `BACKUP_R2_BUCKET_NAME` and its keys are set (`docs/operations/BACKUPS.md`).
 - **How to reverse:** return the result instead of throwing at the end of `runScheduledBackup()`.
+
+### 2026-12-24 — Twelve new website sections; the first nine are built
+
+- **Status:** The list and the levels: Accepted by the owner (2026-12-23, "Keep all 12, start after the merge"). The
+  choices under "Proposed" below: **Proposed (owner to confirm)**.
+- **Decision:** nine sections that need no new tables. Free: Text & photo, Good to know, Latest news. Premium: Table or
+  size guide, Downloads, Countdown, Compare, Our journey, Payment plan. That makes 23 on Free, 54 on Premium and 60 on
+  Pro. Waiting list, Loyalty card and Memberships (Pro) follow one at a time.
+- **Proposed 1, privacy of Latest news:** the recorded rule is that guests do not see personal posts (`docs/decisions/platform-model-decisions.md`
+  §7.1), and a feed post belongs to a person, not to a business. Adding the section is the owner's choice to
+  show their 3 newest posts on their own website to everyone; Studio says so in the section's purpose and in the preview.
+  Only words, one photo and the date are sent. Left out: polls, removed posts, "website is live" announcements, likes,
+  comments and every post while the owner's profile is not public. `GET /api/showrooms/:id/news` answers 404 for a site
+  without the section, a draft or an expired site, and asks for sign-in on a private business.
+  - *Rejected:* showing posts only to signed-in visitors (most website visitors have no account, so the section would look
+    empty); a separate "share on my website" switch on each post (safer, but one more step for every post).
+  - *How to reverse:* turn off the flag `latest_news`; the section then shows nothing, at once.
+- **Proposed 2, Payment plan is an example, not credit:** the business sets the price, smallest deposit, longest time and one
+  extra charge in %. The extra is added once to the amount left, and visitors see it and the total before they ask. The
+  section says "An example, not an offer of credit". A lawyer should read this text before the production clone launches.
+  - *Rejected:* a yearly interest rate (easy to misread, and closer to a regulated loan offer).
+- **Proposed 3, Countdown cannot be faked:** it counts days to a real date in Ethiopian time, never restarts, and hides
+  after the day unless the owner wrote words for after it.
+- **Downloads:** PDF or photo, 10 MB at most, through the existing upload check. The form says that anyone can open the files.
+- **Consequence:** the new sections are not offered for the feed card yet.
+- **How to reverse:** remove a type from the catalogue; saved words stay in the website's data.
+- **Sources** (from general knowledge, not read again for this entry; the lawyer should check them): GDPR Art. 5 and 25 (only the data needed, private by default); EU Consumer Credit Directive 2023/2225
+  (show the total cost) and Unfair Commercial Practices Directive, Annex I point 7 (no false time limits), both as good
+  practice, not as law in Ethiopia; WCAG 2.2 (1.3.1 tables, 1.4.10 reflow, 2.1.1 keyboard).
+- **Related documentation:** `docs/backend/SUBSCRIPTIONS.md`, `docs/backend/API.md`, `docs/product/FEATURE_FLAGS.md`.

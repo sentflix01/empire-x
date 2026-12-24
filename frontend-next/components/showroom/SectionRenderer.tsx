@@ -28,6 +28,7 @@ import { tx } from "@/lib/tx";
 import { apiErrorMessage } from "@/lib/apiErrorMessage";
 import LiveLocationSection from "@/components/showroom/LiveLocationSection";
 import { MenuSection, OfferSection, OpeningHoursSection, PaymentInfoSection } from "@/components/showroom/NewPieces";
+import ExtraSection, { isExtraSection } from "@/components/showroom/ExtraSections";
 import { themeTextStyle, fillForWhiteText } from '@/lib/contrast';
 import { formatAmount } from '@/lib/money';
 import { RETIRED_SECTION_TYPES, getSectionType } from '@/lib/builderSections';
@@ -48,6 +49,7 @@ const OWNER_CONTENT_TYPES = new Set([
   "about", "gallery", "services", "menu", "delivery", "pricing", "team", "faq", "features", "stats",
   "portfolio", "before_after", "job_openings", "process", "caseStudies", "partners", "awards",
   "industries", "certifications", "brands", "event_schedule", "social", "offer", "video", "vehicles_for_sale", "properties", "animals", "branches",
+  "free_text", "good_to_know", "info_table", "downloads", "countdown", "compare", "journey", "payment_plan",
 ]);
 
 const filled = (v: unknown): boolean =>
@@ -882,6 +884,10 @@ export default function SectionRenderer({
         )}
       </div>
     );
+  }
+
+  if (isExtraSection(s.type)) {
+    return <ExtraSection s={s} sectionIndex={sectionIndex} themeColor={themeColor} ownerView={isOwner || preview} preview={preview} showroomId={showroomId} ctaTarget={ctaTarget} />;
   }
 
   if (s.type === "catering") {

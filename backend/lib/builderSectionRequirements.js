@@ -7,6 +7,7 @@ const BUILDER_SECTION_TIERS = Object.freeze({
     'hero', 'contact', 'about', 'services', 'items', 'menu', 'hours', 'payment_info',
     'gallery', 'pricing', 'faq', 'team', 'social', 'delivery', 'certifications',
     'quote_request', 'event_schedule', 'features', 'stats', 'brands',
+    'free_text', 'good_to_know', 'latest_news',
   ]),
   premium: Object.freeze([
     // bring customers
@@ -15,6 +16,7 @@ const BUILDER_SECTION_TIERS = Object.freeze({
     // promote and explain
     'offer', 'feed_ticker', 'branches', 'map', 'video', 'portfolio', 'before_after', 'process', 'cta',
     'caseStudies', 'partners', 'awards', 'industries', 'save_showroom',
+    'info_table', 'downloads', 'countdown', 'compare', 'journey', 'payment_plan',
   ]),
   pro: Object.freeze(['rooms', 'tours', 'rentals', 'classes', 'parcel_tracking', 'live_location_tracking']),
 });

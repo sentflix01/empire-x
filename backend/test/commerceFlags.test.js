@@ -38,6 +38,7 @@ const ROUTES = {
   'rentals-by-day': 'rentals_by_day',
   'professional-starter-content': 'professional_starter_content',
   'quote-requests': 'quote_requests',
+  'latest-news': 'latest_news',
   'job-applications': 'job_applications',
   'meeting-modes': 'meeting_modes',
   'appointment-reminders': 'appointment_reminders',

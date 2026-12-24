@@ -3433,6 +3433,15 @@
       "inSettings": "Not shown on the page: opens Settings",
       "none": "No words or links to change in this section.",
       "item": "Words in {{name}}"
+    },
+    "file": {
+      "add": "Add file",
+      "open": "Open {{kind}} file",
+      "change": "Change file",
+      "remove": "Remove file",
+      "wrongType": "Choose a PDF or a photo.",
+      "tooBig": "The file is too big. The limit is 10 MB.",
+      "failed": "The file could not be uploaded. Please try again."
     }
   },
   "tours": {
@@ -5796,6 +5805,304 @@
           }
         }
       },
+      "free_text": {
+        "label": "Text & photo",
+        "purpose": "Anything that fits no other section: a heading, your words, a photo and a button.",
+        "fields": {
+          "freeTitle": {
+            "label": "Section heading",
+            "placeholder": "How we make our coffee"
+          },
+          "freeText": {
+            "label": "Your words",
+            "placeholder": "We roast every Monday and Thursday…"
+          },
+          "freePhoto": {
+            "label": "Photo (optional)"
+          },
+          "freeBtn": {
+            "label": "Button words (optional)",
+            "placeholder": "See our menu"
+          },
+          "freeLink": {
+            "label": "Button link (optional)",
+            "placeholder": "https://…",
+            "hint": "Without a link, the button takes visitors to what you sell."
+          }
+        }
+      },
+      "good_to_know": {
+        "label": "Good to know",
+        "purpose": "Short facts before a visit: parking, Wi-Fi, wheelchair access, languages.",
+        "fields": {
+          "goodTitle": {
+            "label": "Section heading",
+            "placeholder": "Good to know"
+          },
+          "goodFacts": {
+            "label": "Facts",
+            "add": "Add fact",
+            "items": {
+              "name": {
+                "label": "Fact",
+                "placeholder": "Free parking"
+              },
+              "detail": {
+                "label": "A few words (optional)",
+                "placeholder": "Behind the building, 10 cars"
+              },
+              "kind": {
+                "label": "Picture"
+              }
+            }
+          }
+        }
+      },
+      "latest_news": {
+        "label": "Latest news",
+        "purpose": "Your 3 newest feed posts, updated by themselves. Everyone can read them here, also people without an account.",
+        "fields": {
+          "latestTitle": {
+            "label": "Section heading",
+            "placeholder": "Latest news",
+            "hint": "Shows posts only while Settings lets everyone see your posts. Polls are left out."
+          }
+        }
+      },
+      "info_table": {
+        "label": "Table or size guide",
+        "purpose": "A simple table: clothes sizes, technical details or a price for each quantity.",
+        "tierLabel": "Premium feature",
+        "fields": {
+          "tableTitle": {
+            "label": "Section heading",
+            "placeholder": "Size guide"
+          },
+          "tableNote": {
+            "label": "A few words (optional)",
+            "placeholder": "Measure around the widest part."
+          },
+          "tableCol1": {
+            "label": "Column 1 heading",
+            "placeholder": "Size"
+          },
+          "tableCol2": {
+            "label": "Column 2 heading",
+            "placeholder": "Chest"
+          },
+          "tableCol3": {
+            "label": "Column 3 heading (optional)",
+            "placeholder": "Waist"
+          },
+          "tableCol4": {
+            "label": "Column 4 heading (optional)",
+            "placeholder": "Length"
+          },
+          "tableCol5": {
+            "label": "Column 5 heading (optional)"
+          },
+          "tableRows": {
+            "label": "Rows",
+            "add": "Add row",
+            "items": {
+              "c1": {
+                "label": "Column 1",
+                "placeholder": "M"
+              },
+              "c2": {
+                "label": "Column 2",
+                "placeholder": "96 cm"
+              },
+              "c3": {
+                "label": "Column 3",
+                "placeholder": "80 cm"
+              },
+              "c4": {
+                "label": "Column 4",
+                "placeholder": "70 cm"
+              },
+              "c5": {
+                "label": "Column 5"
+              }
+            }
+          }
+        }
+      },
+      "downloads": {
+        "label": "Downloads",
+        "purpose": "Files visitors open or save: a PDF menu, a brochure, a catalogue or a form.",
+        "tierLabel": "Premium feature",
+        "fields": {
+          "filesTitle": {
+            "label": "Section heading",
+            "placeholder": "Downloads"
+          },
+          "files": {
+            "label": "Files",
+            "hint": "Anyone can open these files. Never add private papers.",
+            "add": "Add file",
+            "items": {
+              "name": {
+                "label": "Name",
+                "placeholder": "Our menu"
+              },
+              "note": {
+                "label": "A few words (optional)",
+                "placeholder": "Prices from January"
+              },
+              "file": {
+                "label": "File (PDF or photo)"
+              }
+            }
+          }
+        }
+      },
+      "countdown": {
+        "label": "Countdown",
+        "purpose": "Shows how many days are left until a sale, an opening or an event.",
+        "tierLabel": "Premium feature",
+        "fields": {
+          "countTitle": {
+            "label": "What is coming",
+            "placeholder": "Our new shop opens in Bole"
+          },
+          "countDesc": {
+            "label": "A few words (optional)",
+            "placeholder": "Coffee is free on the first day."
+          },
+          "countDate": {
+            "label": "The day",
+            "hint": "Use a real date. After this day the section hides by itself."
+          },
+          "countDone": {
+            "label": "Words to show after the day (optional)",
+            "placeholder": "We are open!"
+          }
+        }
+      },
+      "compare": {
+        "label": "Compare",
+        "purpose": "Two or three packages or models side by side, so visitors can choose.",
+        "tierLabel": "Premium feature",
+        "fields": {
+          "compareTitle": {
+            "label": "Section heading",
+            "placeholder": "Compare our packages"
+          },
+          "compareName1": {
+            "label": "First choice",
+            "placeholder": "Basic"
+          },
+          "compareName2": {
+            "label": "Second choice",
+            "placeholder": "Classic"
+          },
+          "compareName3": {
+            "label": "Third choice (optional)",
+            "placeholder": "Full"
+          },
+          "comparePrice1": {
+            "label": "First price (optional)",
+            "placeholder": "15,000 ETB"
+          },
+          "comparePrice2": {
+            "label": "Second price (optional)",
+            "placeholder": "25,000 ETB"
+          },
+          "comparePrice3": {
+            "label": "Third price (optional)",
+            "placeholder": "40,000 ETB"
+          },
+          "compareRows": {
+            "label": "Differences",
+            "hint": "Write Yes or No for a tick or a cross.",
+            "add": "Add difference",
+            "items": {
+              "name": {
+                "label": "What you compare",
+                "placeholder": "Photo album"
+              },
+              "a": {
+                "label": "First choice",
+                "placeholder": "No"
+              },
+              "b": {
+                "label": "Second choice",
+                "placeholder": "Yes"
+              },
+              "c": {
+                "label": "Third choice",
+                "placeholder": "Yes, 60 pages"
+              }
+            }
+          }
+        }
+      },
+      "journey": {
+        "label": "Our journey",
+        "purpose": "The history of your business, year by year.",
+        "tierLabel": "Premium feature",
+        "fields": {
+          "journeyTitle": {
+            "label": "Section heading",
+            "placeholder": "Our journey"
+          },
+          "journey": {
+            "label": "Moments",
+            "add": "Add moment",
+            "items": {
+              "year": {
+                "label": "Year",
+                "placeholder": "2015"
+              },
+              "title": {
+                "label": "What happened",
+                "placeholder": "First shop in Bole"
+              },
+              "desc": {
+                "label": "A few words (optional)",
+                "placeholder": "Two people and one oven."
+              },
+              "photo": {
+                "label": "Photo (optional)"
+              }
+            }
+          }
+        }
+      },
+      "payment_plan": {
+        "label": "Payment plan",
+        "purpose": "Visitors work out the deposit and the monthly amount for a car, a house or a course.",
+        "tierLabel": "Premium feature",
+        "fields": {
+          "ppTitle": {
+            "label": "Section heading",
+            "placeholder": "Pay in parts"
+          },
+          "ppDesc": {
+            "label": "A few words (optional)",
+            "placeholder": "Ask us about the papers you need."
+          },
+          "ppPrice": {
+            "label": "Price to start with",
+            "placeholder": "1,200,000 ETB",
+            "hint": "Write the full number. Visitors can change it."
+          },
+          "ppDeposit": {
+            "label": "Smallest deposit, in %",
+            "placeholder": "30"
+          },
+          "ppMonths": {
+            "label": "Longest time, in months",
+            "placeholder": "24"
+          },
+          "ppExtra": {
+            "label": "Extra for paying monthly, in % (optional)",
+            "placeholder": "0",
+            "hint": "Added once to the amount left after the deposit. Visitors see it."
+          }
+        }
+      },
       "payment_info": {
         "label": "How to pay me",
         "purpose": "Your telebirr, CBE or bank accounts from your Business settings, with Copy buttons. Always up to date.",
@@ -5904,7 +6211,19 @@
         "choose": "Choose…",
         "now": "Available now",
         "preorder": "Pre-order (from a date)",
-        "soldout": "Sold out"
+        "soldout": "Sold out",
+        "parking": "Parking",
+        "wifi": "Wi-Fi",
+        "access": "Wheelchair access",
+        "languages": "Languages",
+        "family": "Family",
+        "pets": "Pets",
+        "payment": "Payment",
+        "toilet": "Toilets",
+        "cooling": "Air conditioning",
+        "prayer": "Prayer room",
+        "smoking": "No smoking",
+        "food": "Food and drinks"
       },
       "group": {
         "choices": "Sizes, colours or other choices",
@@ -6183,6 +6502,38 @@
       "placeholder": "Enter your email",
       "label": "Email address",
       "later": "Sign-ups start once your website is published."
+    },
+    "extra": {
+      "goodToKnow": "Good to know",
+      "latestNews": "Latest news",
+      "newsPublic": "Everyone sees your 3 newest posts here, also people without an account. Only you see this note.",
+      "newsEmpty": "No news to show yet. Write a post in the feed, and it appears here.",
+      "table": "Table",
+      "compare": "Compare",
+      "price": "Price",
+      "downloads": "Downloads",
+      "file": "File",
+      "open": "Open",
+      "newTab": "opens in a new tab",
+      "noFile": "Add a file to show this to visitors.",
+      "countdown": "Coming soon",
+      "countPast": "This day has passed. Visitors no longer see this section.",
+      "countPastWords": "This day has passed. Visitors now see these words.",
+      "countNoDate": "Choose the day to start the countdown.",
+      "today": "Today",
+      "daysLeft_one": "day left",
+      "daysLeft_other": "days left",
+      "journey": "Our journey",
+      "payPlan": "Payment plan",
+      "planPrice": "Price ({{currency}})",
+      "planDeposit": "Deposit: {{percent}}%",
+      "planMonths_one": "Time: {{count}} month",
+      "planMonths_other": "Time: {{count}} months",
+      "planFirst": "Pay first",
+      "planMonthly": "Each month",
+      "planExtra": "Extra for paying monthly ({{percent}}%)",
+      "planTotal": "Total",
+      "planNote": "An example, not an offer of credit. The business confirms the price and the terms."
     }
   }
 }

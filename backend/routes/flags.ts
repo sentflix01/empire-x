@@ -56,6 +56,7 @@ router.get([
   '/rentals-by-day',
   '/professional-starter-content',
   '/quote-requests',
+  '/latest-news',
   '/job-applications',
   '/meeting-modes',
   '/education-starter-content',

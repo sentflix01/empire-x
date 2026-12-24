@@ -1,6 +1,6 @@
 # Backend — Subscription Tiers API Reference
 
-> Last reviewed: 2026-12-23
+> Last reviewed: 2026-12-24
 > Owner: backend lead (the founder until one is hired)
 
 > Covers the subscription lifecycle, tier enforcement, and all related endpoints.
@@ -35,8 +35,8 @@ Not how many there are (owner, 2026-12-23; a page holds 40 at most, a technical 
 
 | Level | Section types it adds |
 |-------|-----------------------|
-| Free (20) | hero, contact, about, services, items, menu, hours, payment_info, gallery, pricing, faq, team, social, delivery, certifications, quote_request, event_schedule, features, stats, brands |
-| Premium (25) | booking, gift_cards, inventory_catalog, catering, event_request, school_application, vehicles_for_sale, properties, animals, job_openings, newsletter, offer, feed_ticker, branches, map, video, portfolio, before_after, process, cta, caseStudies, partners, awards, industries, save_showroom |
+| Free (23) | hero, contact, about, services, items, menu, hours, payment_info, gallery, pricing, faq, team, social, delivery, certifications, quote_request, event_schedule, features, stats, brands, free_text, good_to_know, latest_news |
+| Premium (31) | booking, gift_cards, inventory_catalog, catering, event_request, school_application, vehicles_for_sale, properties, animals, job_openings, newsletter, offer, feed_ticker, branches, map, video, portfolio, before_after, process, cta, caseStudies, partners, awards, industries, save_showroom, info_table, downloads, countdown, compare, journey, payment_plan |
 | Pro (6) | rooms, tours, rentals, classes, parcel_tracking, live_location_tracking |
 
 **Websites from before 2026-12-23 keep what they had.** `showrooms.kept_sections` (migrate133) lists the types on that

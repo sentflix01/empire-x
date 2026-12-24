@@ -1,5 +1,11 @@
 # Project Brain Changelog
 
+## 2026-12-24 — Nine new website sections
+
+- Free: Text & photo, Good to know, Latest news. Premium: Table or size guide, Downloads, Countdown, Compare, Our journey,
+  Payment plan. New public route `GET /api/showrooms/:id/news` and flag `latest_news` (DECISIONS 2026-12-24; the
+  privacy of Latest news is Proposed, owner to confirm).
+
 ## 2026-12-22 — Plan for companies that already have a website
 
 - **AI is part of every plan; only Enterprise has no limit.** The monthly AI count is removed (hourly limits stay). Pro has

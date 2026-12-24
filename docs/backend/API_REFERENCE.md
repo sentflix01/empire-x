@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **559** across **66** mounted modules · Generated: 2026-12-23
+> Endpoints: **561** across **66** mounted modules · Generated: 2026-12-24
 
 | Legend | Meaning |
 |---|---|
@@ -41,7 +41,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`docs`](#docs--docs) (1)
 - [`externalSources`](#externalsources--external-data-sources) (9)
 - [`feed`](#feed--the-business-feed-built-on-the-server) (1)
-- [`flags`](#flags--flags) (72)
+- [`flags`](#flags--flags) (73)
 - [`friends`](#friends--friends) (1)
 - [`giftCards`](#giftcards--gift-cards-and-packages-a-business-sells-beauty-) (7)
 - [`hashtags`](#hashtags--hashtags) (3)
@@ -70,7 +70,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`saves`](#saves--saves) (4)
 - [`search`](#search--cross-entity-full-text-search) (1)
 - [`sharePreview`](#sharepreview--link-preview-data-for-shared-business-and-product-links) (4)
-- [`showrooms`](#showrooms--showrooms) (15)
+- [`showrooms`](#showrooms--showrooms) (16)
 - [`social`](#social--how-you-relate-to-another-person-and-your-privacy) (10)
 - [`stories`](#stories--stories) (8)
 - [`subscriptions`](#subscriptions--business-subscription-lifecycle) (6)
@@ -443,6 +443,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/api/flags/item-choices` | ⚪ optional | routes/flags.ts:34 |
 | `GET` | `/api/flags/job-applications` | ⚪ optional | routes/flags.ts:34 |
 | `GET` | `/api/flags/job-details` | ⚪ optional | routes/flags.ts:34 |
+| `GET` | `/api/flags/latest-news` | ⚪ optional | routes/flags.ts:34 |
 | `GET` | `/api/flags/learner-details` | ⚪ optional | routes/flags.ts:34 |
 | `GET` | `/api/flags/meeting-modes` | ⚪ optional | routes/flags.ts:34 |
 | `GET` | `/api/flags/menu-ordering` | ⚪ optional | routes/flags.ts:34 |
@@ -479,11 +480,11 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/api/flags/vehicle-enquiries` | ⚪ optional | routes/flags.ts:34 |
 | `GET` | `/api/flags/website-history` | ⚪ optional | routes/flags.ts:34 |
 | `GET` | `/api/flags/weekly-lessons` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/navigation-v2` | ⚪ optional | routes/flags.ts:106 |
-| `GET` | `/api/flags/language-picker` | ⚪ optional | routes/flags.ts:113 |
-| `GET` | `/api/flags/` | 🔒 auth | routes/flags.ts:119 |
-| `GET` | `/api/flags/:name` | 🔒 auth | routes/flags.ts:133 |
-| `PUT` | `/api/flags/:name` | 👑 admin | routes/flags.ts:140 |
+| `GET` | `/api/flags/navigation-v2` | ⚪ optional | routes/flags.ts:107 |
+| `GET` | `/api/flags/language-picker` | ⚪ optional | routes/flags.ts:114 |
+| `GET` | `/api/flags/` | 🔒 auth | routes/flags.ts:120 |
+| `GET` | `/api/flags/:name` | 🔒 auth | routes/flags.ts:134 |
+| `PUT` | `/api/flags/:name` | 👑 admin | routes/flags.ts:141 |
 
 ## friends — friends
 
@@ -812,21 +813,22 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/showrooms/` | ⚪ optional | routes/showrooms.ts:47 |
-| `GET` | `/api/showrooms/slug/:slug` | ⚪ optional | routes/showrooms.ts:85 |
-| `POST` | `/api/showrooms/:id/recheck/:sectionKey` | 🔒 auth | routes/showrooms.ts:126 |
-| `GET` | `/api/showrooms/:id/doctor` | 🔒 auth | routes/showrooms.ts:151 |
-| `GET` | `/api/showrooms/sitemap-data` | 🌐 public | routes/showrooms.ts:208 |
-| `POST` | `/api/showrooms/:id/newsletter` | ⚪ optional | routes/showrooms.ts:236 |
-| `GET` | `/api/showrooms/:id/newsletter` | 🔒 auth | routes/showrooms.ts:254 |
-| `PATCH` | `/api/showrooms/:id/spotlight` | 🔒 auth | routes/showrooms.ts:267 |
-| `GET` | `/api/showrooms/:id` | ⚪ optional | routes/showrooms.ts:304 |
-| `GET` | `/api/showrooms/:id/versions` | 🔒 auth | routes/showrooms.ts:331 |
-| `GET` | `/api/showrooms/:id/versions/:versionId` | 🔒 auth | routes/showrooms.ts:340 |
-| `DELETE` | `/api/showrooms/:id/versions/:versionId` | 🔒 auth | routes/showrooms.ts:353 |
-| `POST` | `/api/showrooms/` | 🔒 auth | routes/showrooms.ts:366 |
-| `PUT` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:457 |
-| `DELETE` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:572 |
+| `GET` | `/api/showrooms/` | ⚪ optional | routes/showrooms.ts:48 |
+| `GET` | `/api/showrooms/slug/:slug` | ⚪ optional | routes/showrooms.ts:86 |
+| `POST` | `/api/showrooms/:id/recheck/:sectionKey` | 🔒 auth | routes/showrooms.ts:127 |
+| `GET` | `/api/showrooms/:id/doctor` | 🔒 auth | routes/showrooms.ts:152 |
+| `GET` | `/api/showrooms/sitemap-data` | 🌐 public | routes/showrooms.ts:209 |
+| `POST` | `/api/showrooms/:id/newsletter` | ⚪ optional | routes/showrooms.ts:237 |
+| `GET` | `/api/showrooms/:id/newsletter` | 🔒 auth | routes/showrooms.ts:255 |
+| `GET` | `/api/showrooms/:id/news` | ⚪ optional | routes/showrooms.ts:268 |
+| `PATCH` | `/api/showrooms/:id/spotlight` | 🔒 auth | routes/showrooms.ts:286 |
+| `GET` | `/api/showrooms/:id` | ⚪ optional | routes/showrooms.ts:323 |
+| `GET` | `/api/showrooms/:id/versions` | 🔒 auth | routes/showrooms.ts:350 |
+| `GET` | `/api/showrooms/:id/versions/:versionId` | 🔒 auth | routes/showrooms.ts:359 |
+| `DELETE` | `/api/showrooms/:id/versions/:versionId` | 🔒 auth | routes/showrooms.ts:372 |
+| `POST` | `/api/showrooms/` | 🔒 auth | routes/showrooms.ts:385 |
+| `PUT` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:476 |
+| `DELETE` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:591 |
 
 ## social — how you relate to another person, and your privacy.
 
