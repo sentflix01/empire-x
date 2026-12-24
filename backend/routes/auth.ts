@@ -34,6 +34,7 @@ import { requireAuth, invalidateUserCache, UNDER_AGE_BAN_REASON } from '../middl
 import { evictSocketUser, forceDisconnectUser } from '../socket';
 import { anonymizeAccount, deletionBlocker, exportAccountData } from '../lib/accountData';
 import { finishErasure } from '../lib/accountErasure';
+import { accountDeletionSummary } from '../lib/accountDeletionSummary';
 import { clearValue, getValue, incrementCounter, isTokenRevoked, revokeAllSessions, revokeTokenId, setValue } from '../lib/authSecurityStore';
 import * as apiError from '../lib/apiError';
 import logger from '../lib/logger';
@@ -1325,6 +1326,18 @@ router.get('/me/export', requireAuth, async (req: Request, res: Response) => {
   } catch (err) {
     logger.error({ err }, 'Account export error');
     apiError.serverError(res, 'Failed to export account data');
+  }
+});
+
+// ── GET /api/auth/me/deletion-summary — shown before "Delete my account" ──────
+
+router.get('/me/deletion-summary', requireAuth, async (req: Request, res: Response) => {
+  try {
+    res.set('Cache-Control', 'private, no-store');
+    res.json(await accountDeletionSummary(req.user!.id));
+  } catch (err) {
+    logger.error({ err }, 'Account deletion summary error');
+    apiError.serverError(res, 'Failed to check your account');
   }
 });
 

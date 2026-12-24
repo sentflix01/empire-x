@@ -13,6 +13,14 @@
   confirms the payment, and one reminder comes 3 days before the end (`memberships`, migrate137, flag `memberships`,
   job `membership-reminders`; DECISIONS 2026-12-24). This was the last of the 12 new sections.
 
+## 2026-12-24 — The deletion window tells people what they lose, and offers a copy first
+
+- Delete Account shows what stops it, unused gift cards of customers, what is deleted and kept, and a data download.
+  The download now holds the whole shop. `GET /api/auth/me/deletion-summary`.
+- Privacy Policy: rows for the shop, bank details and gift cards; the period for removed content corrected.
+- `account-erasure` also runs on a timer in the server. Browser test of the whole flow: `e2e/delete-account.spec.ts`.
+- Part 4, the last of the plan in DECISIONS 2026-12-23.
+
 ## 2026-12-23 — Deleting an account erases its shop and cancels its Stripe plan
 
 - Websites, never-ordered products and uploaded photos are deleted; what past orders point at is emptied. Files are
@@ -234,6 +242,7 @@
 - Sample photos batch 95: seven misleading or unclear item photos replaced.
 - Sample photos batch 96: seven weak item photos replaced after a full check of the item photos.
 - Sample photos batch 97: eight weak item photos replaced (law, HR, juice, water tanks, veneers, insecticide, team workshop).
+- Sample photos batch 98: nine weak item photos replaced after a full check of the item photos.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

@@ -51,6 +51,17 @@ const EXPORT_TABLES: Array<[string, string]> = [
   ['uploaded_files', 'owner_id'],
 ];
 
+/**
+ * The rest of a shop, by business: [table, columns left out]. Deleting the
+ * account erases it, so the download must hold it first (DECISIONS 2026-12-23,
+ * part 4). Keys and gift card code hashes are secrets and stay out.
+ */
+const EXPORT_SHOP_TABLES: Array<[string, string[]]> = [
+  ['room_types', []], ['tours', []], ['classes', []], ['appointment_services', []], ['appointment_staff', []],
+  ['availability_rules', []], ['business_delivery_zones', []], ['business_quick_replies', []],
+  ['business_payment_accounts', []], ['gift_offers', []], ['gift_codes', ['code_hash']],
+];
+
 /** Content removed on deletion: [table, owner column]. Order matters only for readability. */
 const DELETE_TABLES: Array<[string, string]> = [
   ['posts', 'author_id'],
@@ -153,6 +164,14 @@ export async function exportAccountData(userId: string): Promise<Record<string, 
     if (!(await tableExists(pool, table))) continue;
     const { rows } = await pool.query(`SELECT * FROM ${table} WHERE ${column} = $1 LIMIT 10000`, [userId]);
     data[table] = rows;
+  }
+  for (const [table, secret] of EXPORT_SHOP_TABLES) {
+    assertIdentifier(table);
+    if (!(await tableExists(pool, table))) continue;
+    const { rows } = await pool.query(
+      `SELECT to_jsonb(t) - $2::text[] AS row FROM ${table} t
+        WHERE t.business_id IN (SELECT id FROM businesses WHERE owner_id = $1) LIMIT 10000`, [userId, secret]);
+    data[table] = rows.map((r) => r.row);
   }
   const { rows: orders } = await pool.query(
     'SELECT * FROM orders WHERE buyer_id = $1 OR seller_id = $1 ORDER BY created_at DESC LIMIT 10000',

@@ -3614,6 +3614,7 @@ items in the open list until confirmed.
      - Try it first: guest and demo, the Amharic switch, install like an app, the AI assistant and Page guide.
        Done as `try-v1` with the guest, the Amharic switch and the Page guide; see item 6 for what was left out.
      - Safe and private: reporting, appeals, two-factor sign-in, data export.
+       Done as `safe-v1` (24 Dec 2026); see item 7.
      - Social: Stories, groups and channels, hashtags and directories.
      - Track an order: parcel tracking and the guest order link.
      - More kinds of business: tours, classes, rentals, gift cards, quotes, jobs.
@@ -3656,6 +3657,29 @@ items in the open list until confirmed.
       the screen changes. The clip films the in-app switch instead.
   - **Found while recording, not fixed (for the owner):** the landing page shows English after switching to አማ,
     because its `landing.*` rows in `language/amharic.xlsx` are not approved yet.
+- **7. Safe and private** (owner, 24 Dec 2026: "Safe and private (Recommended)"). The wording is Claude's; its
+  Amharic captions and the three new player lines were approved by Claude under the owner's standing instruction
+  of 21 Dec 2026.
+  - `scripts/promo/real/capture-safe.mjs`, `scenes/safe.html`, `scenes/safeShots.js`, rendered as `safe-v1` (en and
+    am subtitles). `PROMO.safe`, `PromoGuide video="safe"`, a second "More features" row.
+  - **Report:** a friend's spam post, ⋯, Report post, Spam, Send report, and the "not told who reported" toast.
+  - **Appeal:** Privacy & Security, Account standing, a post removed as spam, Appeal this decision, a short
+    statement, Send appeal. The removed post and its moderation decision are seeded by the capture script (the
+    clip does not film a moderator), then deleted.
+  - **Two-factor sign-in:** Privacy & Security, Two-Factor Authentication, Account, Turn on, password, the QR code,
+    the 6-digit code, and the recovery codes. The code is worked out from the secret the app returns, as an
+    authenticator app would. The account, its secret and its recovery codes are local and thrown away.
+  - **Your data:** Privacy & Security, Export My Data, the "Data exported successfully" toast.
+  - **Found while recording, and fixed in the same change** (easy to reverse, each with a test):
+    - The Privacy & Security page showed a "Two-Factor Authentication (coming soon)" switch that only said "2FA
+      is coming in the next update", although two-factor sign-in works on the Account page. It is now a link to
+      `/account` (`views/PrivacyAndSecurity.tsx`).
+    - Dialogs had no height limit: on a 360 × 640 phone the Report dialog ran off the screen and "Send report"
+      could not be reached (WCAG 2.2 SC 1.4.10 Reflow). `components/ui/dialog.tsx` now caps every dialog at
+      `90dvh` and scrolls inside.
+    - The post ⋯ menu could open below a post at its full height and run off a small screen, hiding "Report post".
+      It is now capped at the room Radix measures on its side (`components/feed/PostMoreMenu.tsx`).
+    - To reverse any of them: revert that file's change.
 
 ### 2026-12-22 — AI assistant provider: options for when Gemini's free tier is not enough
 
@@ -4126,7 +4150,7 @@ items in the open list until confirmed.
   `lib/exportReport.ts` (one revenue row per currency). Tests: `test/db/salesSummary.db.test.js`,
   `test/exportReport.test.ts`, `e2e/business-analytics.spec.ts`.
 
-### 2026-12-23 — Account deletion erases the shop too (plan in four parts; parts 1 to 3 built)
+### 2026-12-23 — Account deletion erases the shop too (plan in four parts, all built)
 
 - **Status:** Accepted (owner, 23 Dec 2026: "Approve the plan with my recommended choices, starting with part 1").
   Counsel to confirm the legal reading before the production clone launches.
@@ -4169,6 +4193,17 @@ items in the open list until confirmed.
   products; a product a customer reviewed is emptied instead of deleted, so the review stays; staff names and shop
   settings are deleted; a product photo in an old chat's product card stops showing. Reverse: change
   `lib/shopErasure.ts`; data already erased cannot come back.
+- **Part 4, built:** the deletion window says what this account loses and keeps, offers the data download first, and
+  warns a seller about customers' unused gift cards (`lib/accountDeletionSummary.ts`,
+  `frontend-next/components/account/`). The download now also holds rooms, tours, classes, services, shop settings,
+  payment accounts and gift cards sold, because deletion erases them. The `account-erasure` job also runs on a timer in
+  the server: GitHub started its 15-minute workflow only every few hours on 23 and 24 December.
+- **Details of part 4 (Proposed, owner to confirm):** unused gift cards warn and do not block, because the law gives the
+  right to delete, and a block would hold a closed shop's account for up to three years (the longest a card is valid);
+  the download leaves out newsletter subscribers' addresses, which are other people's data.
+- **Privacy Policy corrected (24 Dec 2026):** it said removed content is kept "until the account is deleted"; the code
+  keeps it 180 days after the decision (2026-12-09, decision 8). New rows cover the shop, bank details and gift cards.
+  Counsel to review before the production clone launches.
 - **Options rejected:** a 30-day wait (protects against mistakes and stolen accounts, but the privacy notice promises
   "at once"); deleting shared earlier files (anyone could then delete another person's photo).
 - **Limit to know:** another person can keep a public photo in storage by using it in their own post. The
@@ -4320,7 +4355,8 @@ items in the open list until confirmed.
   8. Buying a membership gives no loyalty stamp, as for gift cards and packages.
   9. The end date also shows on the order page and in Orders, so a member never depends on the website to see it.
   10. A paid membership does not stop a member from deleting their account (privacy: they cannot cancel a paid order). The
-      membership goes with the account and its order is completed. It still blocks the seller's account.
+      membership goes with the account and its order is completed. The deletion window says how many running memberships
+      and loyalty cards are lost, and that there is no automatic refund. It still blocks the seller's account.
 - **Options rejected:** automatic monthly charges (needs stored cards or a wallet, and consent and cancellation rules; the
   platform does not hold customers' money); a start date chosen by the customer (more to explain, and disputes before the
   payment arrives); members without an account (no safe way to show the end date or renew).

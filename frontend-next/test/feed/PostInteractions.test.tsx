@@ -116,6 +116,13 @@ describe('More menu on someone else’s post', () => {
     expect(screen.queryByRole('menuitem', { name: 'Delete post' })).toBeNull();
   });
 
+  it('is never taller than the room on the side it opens, so Report post stays on a small phone screen', () => {
+    render(<PostCard post={others} />);
+    openMore();
+    expect(screen.getByRole('menu', { name: 'Post actions' }).className)
+      .toContain('max-h-[min(60dvh,var(--radix-popover-content-available-height,60dvh))]');
+  });
+
   it('Not interested hides the post with Undo', async () => {
     render(<PostCard post={others} />);
     openMore();
@@ -214,5 +221,12 @@ describe('Privacy page', () => {
     fireEvent.change(select, { target: { value: 'followers' } });
     await waitFor(() => expect(http.put).toHaveBeenCalledWith('/api/social/privacy', { profile_visibility: 'followers' }));
     expect(screen.getByText('You haven’t blocked anyone.')).toBeTruthy();
+  });
+
+  it('links Two-Factor Authentication to the Account page, where it is set up, instead of a "coming soon" switch', async () => {
+    render(<PrivacyAndSecurity />);
+    const row = await screen.findByRole('link', { name: /Two-Factor Authentication/ });
+    expect(row.getAttribute('href')).toBe('/account');
+    expect(screen.queryByText(/coming soon/i)).toBeNull();
   });
 });

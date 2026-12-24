@@ -6,7 +6,8 @@
  * "builder" (PROMO.builder, about 4 min: for business owners) or "story"
  * (PROMO.story, about 4 min: for customers); audience videos, 14 Dec 2026.
  * Feature clips (22 Dec 2026, about 1 min each): "selling" (PROMO.selling) and
- * "try" (PROMO.tryFirst: as a guest, in Amharic, with the Page guide).
+ * "try" (PROMO.tryFirst: as a guest, in Amharic, with the Page guide); 24 Dec 2026:
+ * "safe" (PROMO.safe: report, appeal, two-factor sign-in, your data).
  * All three show the real app with English titles and subtitles
  * (decision "Promo videos show the real app in the animated style").
  * Nothing is downloaded until the button is pressed (decision
@@ -38,7 +39,7 @@ type Props = {
   /** Second line of a "row", such as "3 min". */
   meta?: string;
   /** Which video the button opens. */
-  video?: 'guide' | 'builder' | 'story' | 'selling' | 'try';
+  video?: 'guide' | 'builder' | 'story' | 'selling' | 'try' | 'safe';
   className?: string;
   /** A "row" on a dark background in both themes (the landing hero): white meta text and play circle. */
   onDark?: boolean;
@@ -79,6 +80,12 @@ const VIDEOS: Record<NonNullable<Props['video']>, { clip: PromoClip; label: Word
     label: ['promo.watchTry', 'Try it first'],
     title: ['promo.tryTitle', 'Try it first: as a guest, in Amharic, with a guide'],
     description: ['promo.tryDescription', 'The real Nodbusiness app, with subtitles, before you make an account: explore as a guest from the landing page, scroll the businesses near you, tap Visit and continue as a guest to see a shop\'s website, products and prices; switch the whole app to Amharic in Settings, Language, with one tap; and open the Page guide, the ? button, which shows each part of a page step by step and closes any time.'],
+  },
+  safe: {
+    clip: PROMO.safe,
+    label: ['promo.watchSafe', 'Safe and private'],
+    title: ['promo.safeTitle', 'Safe and private: report, appeal, two-factor sign-in, your data'],
+    description: ['promo.safeDescription', 'The real Nodbusiness app, with subtitles, about keeping you safe: report a post from its menu and say why, and the person is not told who reported; see a moderation decision about your post in Account standing and appeal it, and you hear the outcome; turn on two-factor sign-in with an authenticator app and keep your recovery codes; and download a copy of all your account data with Export My Data.'],
   },
 
 };

@@ -156,6 +156,13 @@ export const PROMO = {
     captions: '/promo/try-v1.en.vtt',
     captionsAm: '/promo/try-v1.am.vtt',
   },
+  // Feature clip "Safe and private" (24 Dec 2026): report, appeal, two-factor sign-in, your data.
+  safe: {
+    small: rendition('safe', 480, 854, 'v1'),
+    large: rendition('safe', 720, 1280, 'v1'),
+    captions: '/promo/safe-v1.en.vtt',
+    captionsAm: '/promo/safe-v1.am.vtt',
+  },
 } as const satisfies Record<string, PromoClip>;
 
 /**

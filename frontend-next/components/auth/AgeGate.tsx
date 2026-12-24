@@ -21,6 +21,8 @@ import client from '@/lib/api/client';
 import { useAuth } from '@/lib/AuthContext';
 import { apiErrorBody } from '@/lib/apiErrorMessage';
 import { CONTACT_EMAIL, mailto } from '@/lib/legalIdentity';
+import { downloadMyData } from '@/lib/api/accountDeletion';
+import DeletionSummary, { useDeletionSummary } from '@/components/account/DeletionSummary';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -93,16 +95,13 @@ export function AgeRestrictedScreen() {
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [message, setMessage] = useState('');
+  const check = useDeletionSummary(true);
 
   const download = async () => {
     setExporting(true);
     setMessage('');
     try {
-      const res = await client.get('/api/auth/me/export');
-      const blob = new Blob([JSON.stringify(res.data, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = 'my-nodbusiness-data.json'; a.click();
-      URL.revokeObjectURL(url);
+      await downloadMyData();
     } catch {
       setMessage(t('age.exportFailed', 'The download did not work. Please try again.'));
     } finally {
@@ -141,6 +140,7 @@ export function AgeRestrictedScreen() {
         </Button>
         <form onSubmit={remove} className="space-y-3" aria-labelledby="age-delete-title">
           <h2 id="age-delete-title" className="text-sm font-semibold">{t('age.deleteTitle', 'Delete my account')}</h2>
+          <DeletionSummary check={check} />
           <div>
             <Label htmlFor="age-delete-password">{t('age.deletePassword', 'Password (leave empty if you sign in with Google)')}</Label>
             <Input id="age-delete-password" type="password" autoComplete="current-password" value={password}
@@ -150,7 +150,7 @@ export function AgeRestrictedScreen() {
             <Label htmlFor="age-delete-confirm">{t('age.deleteConfirm', 'Type DELETE to confirm')}</Label>
             <Input id="age-delete-confirm" value={confirm} autoComplete="off" onChange={(e) => setConfirm(e.target.value)} className="mt-1.5 h-11" />
           </div>
-          <Button type="submit" variant="destructive" className="w-full" disabled={confirm !== 'DELETE' || deleting}>
+          <Button type="submit" variant="destructive" className="w-full" disabled={confirm !== 'DELETE' || deleting || Boolean(check.summary?.block)}>
             {deleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
             {t('age.deleteButton', 'Delete my account')}
           </Button>
