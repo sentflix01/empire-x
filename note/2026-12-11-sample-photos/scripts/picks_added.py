@@ -2,6 +2,14 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Exam Prep" / "Practice exams" was "OfY1kmIlMC0", people writing at a table, much like the Adult Literacy photo: now a pocket watch on handwritten maths work (batch 98).
+  "Exam Prep": {"Practice exams": "id:evixqxe715k"},
+  # "Security Consulting" / "CCTV planning" was "KDdNjUQwzSw", small cameras on a dark wall: now a security camera with sensors and a phone (batch 98).
+  "Security Consulting": {"CCTV planning": "id:caEbYI9b9iA"},
+  # "School Bus" / "Morning trip only" was "_E49vZ1vYLw", a tiny bus on a mountain road: now the front of a yellow school bus (batch 98).
+  "School Bus": {"Morning trip only": "id:apP7443MXIQ"},
+  # "Heavy Equipment" / "Dump truck hire" was "EN1tF2EG-50", a quarry seen from high above: now a yellow dump truck crossing a stream (batch 98).
+  "Heavy Equipment": {"Dump truck hire": "id:mnHhOwTCBfU"},
   # "Cosmetic Dentistry" / "Veneers" was "W9YEY6G8LVM", a dental implant model: now four thin white dental veneers (batch 97).
   "Cosmetic Dentistry": {"Veneers": "id:WvVW7mRaZE8"},
   # "Juice Bar" / "Spris" was "CrK843Pl9a4", sundae-like desserts: now a tall glass of layered yellow and red juice (batch 97).
@@ -149,7 +157,8 @@ A = {
   # "Cleaning Services" / "Office cleaning" was "KPFNMyyokwk", an empty corridor: now two workers cleaning the windows of an office building (batch 93).
   "Cleaning Services": {"Move-in or move-out clean": "id:4YhNRgL59Fc", "Office cleaning": "id:z7cpGP-M-is"},
   # "Lake Cruise" / "Private boat" was the same photo as Boat Transport's "Boat hire for groups": now the bow of a wooden boat on a green mountain lake (batch 45).
-  "Lake Cruise": {"Private boat": "id:O453M2Liufs"},
+  # "Lake Cruise" / "Sunset cruise" was "tUvZdxl2to8", a tiny boat far out on a lake: now a covered tour boat on a lake at sunset (batch 98).
+  "Lake Cruise": {"Private boat": "id:O453M2Liufs", "Sunset cruise": "id:LNPMEcPdBcs"},
   # "Meal Prep Service" / "Vegetarian meal" was the same photo as Food Delivery's "Fasting lunch box": now a bowl of roasted vegetables, salad and couscous (batch 45).
   "Meal Prep Service": {"Vegetarian meal": "id:C1Gw9cnYGbE"},
   # "Educational Toys" / "Building blocks" was the same photo as Toys & Children's "Building blocks set": now a bowl of painted wooden house and car blocks (batch 45).
@@ -169,7 +178,8 @@ A = {
   # "Teacher Training" / "Classroom management workshop" was "NGxk5h3fVYQ", a maths board with no class: now a class of students at their desks, seen from behind (batch 92).
   "Teacher Training": {"Early childhood teaching": "id:S76pM9zZrAE", "Classroom management workshop": "id:wjCYyd_KppE"},
   # "Canteen Service" / "Tea or coffee" was the same photo as Coffee Shop's "Black coffee": now a glass of tea on a saucer with sugar cubes (batch 41).
-  "Canteen Service": {"Tea or coffee": "id:qTJqZFWyqoI"},
+  # "Canteen Service" / "Lunch plate" was "YSOxjhUWZP0", a dull tray of food: now a bowl of rice and chicken on a tray (batch 98).
+  "Canteen Service": {"Tea or coffee": "id:qTJqZFWyqoI", "Lunch plate": "id:gM1f9RI-eIo"},
   # "Waterproofing" / "Leak inspection" was the same photo as Roofing Contractor's "Roof repair and leaks": now water damage at a ceiling corner (batch 41).
   "Waterproofing": {"Leak inspection": "id:aRUdvi4lFC4"},
   # "Cattle Ranch" / "Fattening on contract" was the same photo as Veterinary Services's "Farm visit and check-up": now a herd feeding on hay (batch 40).
@@ -182,7 +192,7 @@ A = {
   # "Law Firm" / "Contract review" was the same photo as Business Registration's "Sole trader registration": now a pen resting on a notepad (batch 39).
   # "Law Firm" / "Contract review" was "OuTruf749dM", a blurry pen: now hands turning the pages of a document (batch 89).
   # "Law Firm" / "First consultation" was "tjd5CfdDPRA", empty office chairs: now two people going through documents at a table (batch 90).
-  # "Law Firm" / "Contract review" was "ecHGTPfjNfA", a blurry paper in a dark room: now reading glasses resting on a printed contract (batch 97).
+  # "Law Firm" / "Contract review" was "ecHGTPfjNfA", a blurry paper in a dark room: now reading glasses resting on a printed document (batch 97).
   # "Law Firm" / "Court representation" was "H5Lf0nGyetk", dark stone columns: now a justice statue with scales beside a judge's gavel (batch 97).
   "Law Firm": {"Contract review": "id:ilSnKT1IMxE", "First consultation": "id:Mqc-m8kgxkg", "Court representation": "id:YFz39MOmxnQ"},
   # "Waste Management" / "Business collection contract" was the same photo as Environmental's "Environmental impact assessment": now commercial bins in a car park (batch 39).
@@ -330,7 +340,8 @@ A = {
   # "Fashion & Clothing Store" / "Linen shirt" was "roHpoNuME1w", a rack of dresses: now a linen shirt being worn (batch 95).
   "Fashion & Clothing Store": {"Netela scarf": "id:hnCM87XGihE", "Hand-woven cotton dress": "id:2qud2wxDlyY", "Linen shirt": "id:Cm1u9QGDx0Q"},
   # "Fertility Clinic" / "First consultation" was a photo credited to the studio account "Bermix Studio": now a doctor's hands typing at a desk beside a stethoscope (batch 61).
-  "Fertility Clinic": {"Follow-up visit": "id:8WYkI3cEZm8", "First consultation": "id:FQQoUPVb_1c"},
+  # "Fertility Clinic" / "First consultation" was "FQQoUPVb_1c", hands on a keyboard: now a doctor writing notes beside a stethoscope (batch 98).
+  "Fertility Clinic": {"Follow-up visit": "id:8WYkI3cEZm8", "First consultation": "id:ai5uaJfRFxc"},
   # "Fish Farm" / "Tilapia, whole" was "mMRi4rf92D4", live orange fish crowded together: now a fresh catch of whole tilapia (batch 92).
   "Fish Farm": {"Tilapia fillet": "id:nwSCt6ImBZQ", "Tilapia, whole": "id:WkFEqQcynb4"},
   # "Fish Market" / "Nile perch fillet (1 kg)" was "GIpcS2IXsdc", blue-looking frozen fish: now fresh white fish fillets with lemons (batch 96).
@@ -385,7 +396,8 @@ A = {
   # "Oil Distributor" / "Cooking oil (5 L)" was "XV1CK2z5VYg", a red liquid: now cooking oil poured from a large bottle into a pan (batch 84).
   "Oil Distributor": {"Cooking oil (20 L)": "id:Ow9n0Nlv7EM", "Cooking oil (5 L)": "id:q7A80rzvIOQ"},
   # "Oilseed Farming" / "Sesame for local buyers" was "HlDtashlk_k", dark and unclear: now sesame seeds in close-up (batch 86).
-  "Oilseed Farming": {"Sesame for local buyers": "id:CLpOc3hwQfE"},
+  # "Oilseed Farming" / "Niger seed (noug)" was "fR3S1wqVPpA", sunflower seeds: now small black seeds in a wooden bowl (batch 98).
+  "Oilseed Farming": {"Sesame for local buyers": "id:CLpOc3hwQfE", "Niger seed (noug)": "id:9KxdouH-_lg"},
   # "Oncology Center" / "Follow-up visit" was the same photo as four other clinics' "Follow-up visit": now a patient's hand with an IV line (batch 37).
   # "Oncology Center" / "Second-opinion review" was "QsBfOwMoPNY", a heart trace: now a doctor looking at brain scans on a tablet (batch 96).
   "Oncology Center": {"Follow-up visit": "id:UF-wfL1A2x8", "Second-opinion review": "id:8Ls2cnZwAaM"},
@@ -423,7 +435,8 @@ A = {
   "Real Estate Appraisal": {"Machinery valuation": "id:SiA697XF2ds", "Property valuation": "id:IKI_Qboskl0"},
   "Religious Products": {"Baptism gift set": "id:JQ6r8SqY5iQ", "Prayer book": "id:9pw4TKvT3po"},
   "Restaurant Supply": {"Chef knives set": "id:tyDgjiJbz54", "Takeaway boxes (100)": "id:pxz1DfpNEs0"},
-  "Roofing Contractor": {"Gutters and downpipes": "id:uLFLi2fjhQk"},
+  # "Roofing Contractor" / "New roof" was "wmhhsI7GUQ8", the corner of a red roof against the sky: now a clay tile roof close up (batch 98).
+  "Roofing Contractor": {"Gutters and downpipes": "id:uLFLi2fjhQk", "New roof": "id:QxFmvKlsxas"},
   "Safari Lodge": {"Walking safari": "id:tekkcatH1V8"},
   # "Safety Training" / "First aid course" was the same photo as Public Health's "Health worker training": now hands tying a splint to a leg during first-aid practice (batch 43).
   # "Safety Training" / "Workplace safety briefing" was "PWOV__8cRpw", a fire extinguisher on a wall: now a row of yellow safety helmets (batch 96).

@@ -214,6 +214,7 @@
 - Sample photos batch 95: seven misleading or unclear item photos replaced.
 - Sample photos batch 96: seven weak item photos replaced after a full check of the item photos.
 - Sample photos batch 97: eight weak item photos replaced (law, HR, juice, water tanks, veneers, insecticide, team workshop).
+- Sample photos batch 98: nine weak item photos replaced after a full check of the item photos.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
