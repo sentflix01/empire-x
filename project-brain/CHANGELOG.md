@@ -1,5 +1,13 @@
 # Project Brain Changelog
 
+## 2026-12-24 — The deletion window tells people what they lose, and offers a copy first
+
+- Delete Account shows what stops it, unused gift cards of customers, what is deleted and kept, and a data download.
+  The download now holds the whole shop. `GET /api/auth/me/deletion-summary`.
+- Privacy Policy: rows for the shop, bank details and gift cards; the period for removed content corrected.
+- `account-erasure` also runs on a timer in the server. Browser test of the whole flow: `e2e/delete-account.spec.ts`.
+- Part 4, the last of the plan in DECISIONS 2026-12-23.
+
 ## 2026-12-23 — Deleting an account erases its shop and cancels its Stripe plan
 
 - Websites, never-ordered products and uploaded photos are deleted; what past orders point at is emptied. Files are

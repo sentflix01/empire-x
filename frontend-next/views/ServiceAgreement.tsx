@@ -111,10 +111,13 @@ function TermsContent() {
 /** One retention schedule: the same as docs/legal/PRIVACY_POLICY.md §9. */
 const RETENTION: [string, string][] = [
   ['Account and profile', 'Until you delete your account. Then it is deleted or anonymised at once.'],
-  ['Posts, comments, stories, reactions, follows, saved items and notifications', 'Until you delete them or your account. Stories are shown for 24 hours. Content our team removes is hidden at once and kept until the account is deleted, in case you appeal.'],
+  ['Posts, comments, stories, reactions, follows, saved items and notifications', 'Until you delete them or your account. Stories are shown for 24 hours. Content our team removes is hidden at once and kept for 180 days after the decision or a closed appeal (1 year for child safety), even if you delete your account. Reported content is kept until its case ends.'],
+  ['Your business page, website, products and uploaded photos', 'Until you delete them or your account. When you delete your account, they are erased at once. If a file cannot be deleted at that moment, we try again until it is gone. Anything in a past order, and products a customer reviewed, are emptied and hidden instead. A photo that another person also uses stays with their content. Reported or removed content stays hidden until its case ends.'],
+  ['Bank details for getting paid, connections to other services and newsletter sign-ups on your website', 'Until you remove them or delete your account.'],
   ['Messages', 'Until you delete them or your account. Messages other people sent you stay in their account.'],
   ['Identity document and selfie (verification)', 'Until you delete your account.'],
-  ['Orders and payment receipts', '10 years, for tax and commercial records. If you delete your account, your name, phone, email, address and notes are removed from your orders at once.'],
+  ['Orders and payment receipts', '10 years, for tax and commercial records. If you delete your account, your name, phone, email, address and notes are removed from your orders at once. If you sold something, the buyer and our team still see the name of your business on that order.'],
+  ['Gift cards and packages you sold', 'Kept with their orders, also after you delete your account, as proof for the customer who paid.'],
   ['Plan payment records', '10 years, for tax records.'],
   ['Earlier versions of your published website', 'The last 10 for each website, which only you can open. You can delete any of them in Studio, and all are deleted with the website or your account.'],
   ['Live location (businesses that share it)', 'Only the latest position, replaced at each update and deleted with your account.'],

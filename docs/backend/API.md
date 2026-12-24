@@ -198,7 +198,14 @@ longer accepts money.
 ### GET /api/auth/me/export
 "Download my data". Requires auth. Returns a JSON attachment with the account
 (without password hash, OTP or tokens), profile, content, orders, reviews,
-messages sent, seller data, partnerships and wallet ledger.
+messages sent, seller data (also rooms, tours, classes, services, staff, opening times, delivery zones, payment accounts
+and gift cards sold, without the code hash), partnerships and wallet ledger. API keys and newsletter addresses are not in it.
+
+### GET /api/auth/me/deletion-summary
+What the deletion window shows first. Requires auth; also open to accounts that must confirm their age or are under 18.
+Returns `{ block: { code, message } | null, has_password, businesses, websites, listings, shop_erased, plan_running,
+unused_gift_cards: { cards, visits, amounts: [{ currency, total }] } }`. Totals only, no customer details. It changes
+nothing, and `DELETE /api/auth/me` checks `block` again.
 
 ### DELETE /api/auth/me
 "Delete my account". Requires auth. Body `{ confirm: "DELETE", password? }`;
