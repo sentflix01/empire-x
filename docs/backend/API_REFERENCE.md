@@ -668,13 +668,13 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/api/orders/sales-summary` | 🔒 auth | routes/orders.ts:121 |
 | `GET` | `/api/orders/session/:sessionId` | 🔒 auth | routes/orders.ts:137 |
 | `GET` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:145 |
-| `POST` | `/api/orders/` | 🔒 auth | routes/orders.ts:210 |
-| `PUT` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:322 |
-| `POST` | `/api/orders/checkout/session` | 🔒 auth | routes/orders.ts:396 |
-| `POST` | `/api/orders/webhook` | 🌐 public | routes/orders.ts:710 |
-| `POST` | `/api/orders/checkout/chapa` | 🌐 public | routes/orders.ts:746 |
-| `GET` | `/api/orders/chapa/status/:tx_ref` | 🔒 auth | routes/orders.ts:753 |
-| `GET` | `/api/orders/chapa/verify/:tx_ref` | 🌐 public | routes/orders.ts:766 |
+| `POST` | `/api/orders/` | 🔒 auth | routes/orders.ts:217 |
+| `PUT` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:329 |
+| `POST` | `/api/orders/checkout/session` | 🔒 auth | routes/orders.ts:407 |
+| `POST` | `/api/orders/webhook` | 🌐 public | routes/orders.ts:721 |
+| `POST` | `/api/orders/checkout/chapa` | 🌐 public | routes/orders.ts:757 |
+| `GET` | `/api/orders/chapa/status/:tx_ref` | 🔒 auth | routes/orders.ts:764 |
+| `GET` | `/api/orders/chapa/verify/:tx_ref` | 🌐 public | routes/orders.ts:777 |
 
 ## polls — polls
 
@@ -978,12 +978,12 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `POST` | `/api/showrooms/:id/waiting-list` | ⚪ optional | routes/waitingList.ts:47 |
-| `POST` | `/api/showrooms/:id/waiting-list/check` | 🌐 public | routes/waitingList.ts:71 |
-| `DELETE` | `/api/showrooms/:id/waiting-list/:entryId` | 🌐 public | routes/waitingList.ts:81 |
-| `GET` | `/api/showrooms/:id/waiting-list` | 🔒 auth | routes/waitingList.ts:88 |
-| `POST` | `/api/showrooms/:id/waiting-list/tell` | 🔒 auth | routes/waitingList.ts:97 |
-| `POST` | `/api/showrooms/:id/waiting-list/:entryId/told` | 🔒 auth | routes/waitingList.ts:110 |
+| `POST` | `/api/showrooms/:id/waiting-list` | ⚪ optional | routes/waitingList.ts:48 |
+| `POST` | `/api/showrooms/:id/waiting-list/check` | 🌐 public | routes/waitingList.ts:75 |
+| `DELETE` | `/api/showrooms/:id/waiting-list/:entryId` | 🌐 public | routes/waitingList.ts:85 |
+| `GET` | `/api/showrooms/:id/waiting-list` | 🔒 auth | routes/waitingList.ts:92 |
+| `POST` | `/api/showrooms/:id/waiting-list/tell` | 🔒 auth | routes/waitingList.ts:101 |
+| `POST` | `/api/showrooms/:id/waiting-list/:entryId/told` | 🔒 auth | routes/waitingList.ts:115 |
 
 ## wallet — Wallet management
 

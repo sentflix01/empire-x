@@ -8,7 +8,7 @@ const express = require('express');
 const { pool, createUser, createPublicBusiness, accessToken, deleteUser } = require('./helpers');
 const { queueNotification } = require('../../lib/queue');
 const { sendCustomEmail } = require('../../utils/mailer');
-const { purgeWaitingList, EMAILS_PER_DAY } = require('../../lib/waitingList');
+const { purgeWaitingList, EMAILS_PER_DAY, SITE_EMAILS_PER_DAY, SITE_JOINS_PER_DAY } = require('../../lib/waitingList');
 
 const app = express();
 app.use(express.json());
@@ -38,6 +38,8 @@ describe('joining', () => {
     expect((await joinAs({})).body.error).toBe('contact_required');
     expect((await joinAs({ email: 'no' })).body.error).toBe('invalid_email');
     expect((await joinAs({ phone: 'call me' })).body.error).toBe('invalid_phone');
+    // 21 characters fit the pattern but not the column: a clear answer, not a server error (QA 24 Dec 2026).
+    expect((await joinAs({ phone: '+12345678901234567890' })).body.error).toBe('invalid_phone');
     expect(await rows()).toHaveLength(0);
   });
 
@@ -45,8 +47,12 @@ describe('joining', () => {
     const first = await joinAs({ phone: '0911 22 33 44' });
     expect(first.status).toBe(201);
     expect(first.body.entry_id).toMatch(/^[0-9a-f-]{36}$/);
+    // Someone already waiting gets an id too, so a join does not tell who is listed; it removes nothing.
     const again = await joinAs({ phone: '+251911223344' });
-    expect([again.status, again.body.entry_id]).toEqual([201, null]);
+    expect(again.status).toBe(201);
+    expect(again.body.entry_id).toMatch(/^[0-9a-f-]{36}$/);
+    expect(again.body.entry_id).not.toBe(first.body.entry_id);
+    expect((await request(app).delete(`${url}/${again.body.entry_id}`)).status).toBe(204);
     expect(await rows()).toHaveLength(1);
     expect(queueNotification).toHaveBeenCalledTimes(1); // the owner, for the first person only
     expect((await request(app).delete(`${url}/${first.body.entry_id}`)).status).toBe(204);
@@ -112,8 +118,62 @@ describe('the owner', () => {
     await pool.query(
       `INSERT INTO waiting_list_entries (showroom_id, choice, name, email, contact_key)
        SELECT $1, 'Bag', 'P', 'p' || n || '@example.test', 'e:p' || n FROM generate_series(1, $2::int) n`, [site.siteId, EMAILS_PER_DAY]);
-    expect((await request(app).post(`${url}/tell`).set(as(owner)).send({ choice: 'Bag' })).body).toEqual({ told: EMAILS_PER_DAY, left: 1 });
+    // One website uses at most its share of the platform's daily emails.
+    expect((await request(app).post(`${url}/tell`).set(as(owner)).send({ choice: 'Bag' })).body).toEqual({ told: SITE_EMAILS_PER_DAY, left: EMAILS_PER_DAY + 1 - SITE_EMAILS_PER_DAY });
+    expect((await request(app).post(`${url}/tell`).set(as(owner)).send({ choice: 'Bag' })).body).toEqual({ told: 0, left: EMAILS_PER_DAY + 1 - SITE_EMAILS_PER_DAY });
+  });
+
+  it('stops at the platform limit when other websites used the emails', async () => {
+    const elsewhere = await createPublicBusiness(other.id);
+    try {
+      await pool.query(
+        `INSERT INTO waiting_list_entries (showroom_id, choice, name, email, contact_key, told_at, told_by)
+         SELECT $1, 'Bag', 'P', 'q' || n || '@example.test', 'e:q' || n, NOW(), 'email' FROM generate_series(1, $2::int) n`,
+        [elsewhere.siteId, EMAILS_PER_DAY - 2]);
+      await pool.query(
+        `INSERT INTO waiting_list_entries (showroom_id, choice, name, email, contact_key)
+         SELECT $1, 'Bag', 'P', 'p' || n || '@example.test', 'e:p' || n FROM generate_series(1, 5) n`, [site.siteId]);
+      expect((await request(app).post(`${url}/tell`).set(as(owner)).send({ choice: 'Bag' })).body).toEqual({ told: 2, left: 3 });
+    } finally {
+      await pool.query('DELETE FROM waiting_list_entries WHERE showroom_id=$1', [elsewhere.siteId]);
+    }
+  });
+
+  it('takes at most a day’s new people per website, so made-up numbers cannot fill it', async () => {
+    await pool.query(
+      `INSERT INTO waiting_list_entries (showroom_id, choice, name, phone, contact_key)
+       SELECT $1, 'Bag', 'P', '09' || lpad(n::text, 8, '0'), 'p:9' || lpad(n::text, 8, '0') FROM generate_series(1, $2::int) n`, [site.siteId, SITE_JOINS_PER_DAY]);
+    const late = await joinAs({ phone: '0911000000' });
+    expect([late.status, late.body.error]).toEqual([429, 'list_busy']);
+    await pool.query(`UPDATE waiting_list_entries SET created_at = NOW() - INTERVAL '25 hours' WHERE showroom_id=$1`, [site.siteId]);
+    expect((await joinAs({ phone: '0911000000' })).status).toBe(201);
+  });
+
+  it('cannot reset the daily email limit by removing people already told (QA 24 Dec 2026)', async () => {
+    await pool.query(
+      `INSERT INTO waiting_list_entries (showroom_id, choice, name, email, contact_key)
+       SELECT $1, 'Bag', 'P', 'p' || n || '@example.test', 'e:p' || n FROM generate_series(1, $2::int) n`, [site.siteId, EMAILS_PER_DAY]);
+    expect((await request(app).post(`${url}/tell`).set(as(owner)).send({ choice: 'Bag' })).body.told).toBe(SITE_EMAILS_PER_DAY);
+    const told = (await rows()).filter((e) => e.told_at);
+    for (const e of told) expect((await request(app).delete(`${url}/${e.id}`)).status).toBe(204);
+    expect((await rows()).filter((e) => e.told_at)).toHaveLength(SITE_EMAILS_PER_DAY); // told rows stay until the cleanup job
+    await pool.query('DELETE FROM waiting_list_entries WHERE showroom_id=$1 AND told_at IS NULL', [site.siteId]);
+    await joinAs({ email: 'new@example.test' });
     expect((await request(app).post(`${url}/tell`).set(as(owner)).send({ choice: 'Bag' })).body).toEqual({ told: 0, left: 1 });
+  });
+
+  it('sends nothing once the paid plan is over, though the list stays (QA 24 Dec 2026)', async () => {
+    await joinAs({ email: 'late@example.test' });
+    const biz = (await pool.query('SELECT business_id FROM showrooms WHERE id=$1', [site.siteId])).rows[0].business_id;
+    const { rows: [before] } = await pool.query('SELECT current_period_end FROM business_subscriptions WHERE business_id=$1', [biz]);
+    await pool.query(`UPDATE business_subscriptions SET current_period_end = NOW() - INTERVAL '1 hour' WHERE business_id=$1`, [biz]);
+    try {
+      expect((await request(app).post(`${url}/tell`).set(as(owner)).send({ choice: 'Bag' })).status).toBe(403);
+      expect(sendCustomEmail).not.toHaveBeenCalled();
+      expect((await request(app).get(url).set(as(owner))).body.waiting).toBe(1);
+    } finally {
+      await pool.query('UPDATE business_subscriptions SET current_period_end=$2 WHERE business_id=$1', [biz, before.current_period_end]);
+    }
   });
 });
 

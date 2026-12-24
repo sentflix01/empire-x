@@ -187,6 +187,13 @@ const SELLER_TRANSITIONS: Record<string, Set<string>> = {
  */
 const SERVICE_ORDER_KINDS = new Set(['room', 'rental', 'tour', 'event', 'catering', 'quote']);
 
+/**
+ * A membership has no goods to send: it stays paid until its time ends, and the job
+ * membership-reminders completes it then. Processing, shipped or delivered would keep it an
+ * open order of the member for ever and block them from deleting their account (QA 24 Dec 2026).
+ */
+const NOT_FOR_MEMBERSHIPS = new Set(['processing', 'shipped', 'delivered']);
+
 /** Never send the order-link token hash or the private receipt key to clients. */
 function clientOrder<T extends Record<string, unknown> | null | undefined>(row: T): T {
   if (!row) return row;
@@ -343,6 +350,10 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
           && SERVICE_ORDER_KINDS.has(String(existing.product_type));
         if (!retryCompletedLedger && !sellerCompletesGuestOrder && !sellerCompletesPaidService && !transitions[String(existing.status)]?.has(String(updates.status))) {
           apiError.forbidden(res, `You cannot set this order to "${String(updates.status)}"`);
+          return;
+        }
+        if (existing.product_type === 'membership' && NOT_FOR_MEMBERSHIPS.has(String(updates.status))) {
+          apiError.forbidden(res, `A membership cannot be set to "${String(updates.status)}"; it ends by itself when its time is over`);
           return;
         }
         // Card/Chapa orders went through a provider; COD and direct-payment orders

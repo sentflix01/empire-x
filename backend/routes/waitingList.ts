@@ -2,6 +2,7 @@
  * routes/waitingList.ts — the Waiting list website section (Pro, DECISIONS
  * 2026-12-24). Mounted at /api/showrooms, after routes/showrooms.ts.
  */
+import { randomUUID } from 'crypto';
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import rateLimit from 'express-rate-limit';
@@ -56,6 +57,7 @@ router.post('/:id/waiting-list', joinLimiter, optionalAuth, async (req: Request,
     if ('error' in input) { res.status(422).json(input); return; }
     const id = await join(String(site.id), req.user?.id ?? null, input);
     if (id === 'full') { res.status(409).json({ error: 'list_full', message: 'This waiting list is full. Contact the business.' }); return; }
+    if (id === 'busy') { res.status(429).json({ error: 'list_busy', message: 'This waiting list takes no more people today. Try again tomorrow or contact the business.' }); return; }
     // The owner hears about the first person waiting, not about each one.
     if (id) {
       const { entries } = await listWaiting(String(site.id));
@@ -63,7 +65,9 @@ router.post('/:id/waiting-list', joinLimiter, optionalAuth, async (req: Request,
         await queueNotification({ userId: String(site.owner_id), type: 'business', title: 'Someone is waiting', body: input.choice || String(site.title ?? ''), link: `/showrooms/${site.id}` }).catch(() => undefined);
       }
     }
-    res.status(201).json({ ok: true, entry_id: id });
+    // Someone already waiting gets an id too, one that removes nothing, so that typing another
+    // person's email or phone does not tell whether they are on the list (owner, 24 Dec 2026).
+    res.status(201).json({ ok: true, entry_id: id ?? randomUUID() });
   } catch (err) { fail(res, err, 'join', 'Could not add you to the list'); }
 });
 
@@ -99,7 +103,8 @@ router.post('/:id/waiting-list/tell', tellLimiter, requireAuth, async (req: Requ
     const site = await ownSite(req, res);
     if (!site) return;
     // After the plan ends the owner still sees the list and can contact people; sending is part of Pro.
-    if (site.status !== 'published' || !(await liveSection(site)) || !(await isEnabled('waiting_list', req.user!.id))) {
+    const access = site.business_id ? await getBusinessSubscriptionAccess(String(site.business_id)) : null;
+    if (site.status !== 'published' || !access?.paid || !(await liveSection(site)) || !(await isEnabled('waiting_list', req.user!.id))) {
       res.status(403).json({ error: 'section_not_live', message: 'Publish your website with the Waiting list section to send messages.' }); return;
     }
     const choice = (req.body as Record<string, unknown> | undefined)?.choice;

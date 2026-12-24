@@ -13380,7 +13380,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/orders.ts:210"
+        "x-source": "backend/routes/orders.ts:217"
       }
     },
     "/api/orders/sales-summary": {
@@ -13528,7 +13528,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/orders.ts:322"
+        "x-source": "backend/routes/orders.ts:329"
       }
     },
     "/api/orders/checkout/session": {
@@ -13558,7 +13558,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/orders.ts:396"
+        "x-source": "backend/routes/orders.ts:407"
       }
     },
     "/api/orders/webhook": {
@@ -13581,7 +13581,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/orders.ts:710"
+        "x-source": "backend/routes/orders.ts:721"
       }
     },
     "/api/orders/checkout/chapa": {
@@ -13604,7 +13604,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/orders.ts:746"
+        "x-source": "backend/routes/orders.ts:757"
       }
     },
     "/api/orders/chapa/status/{tx_ref}": {
@@ -13644,7 +13644,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/orders.ts:753"
+        "x-source": "backend/routes/orders.ts:764"
       }
     },
     "/api/orders/chapa/verify/{tx_ref}": {
@@ -13677,7 +13677,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/orders.ts:766"
+        "x-source": "backend/routes/orders.ts:777"
       }
     },
     "/api/polls/{postId}/vote": {
@@ -19168,7 +19168,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/waitingList.ts:47"
+        "x-source": "backend/routes/waitingList.ts:48"
       },
       "get": {
         "operationId": "get_showrooms_id_waiting_list",
@@ -19206,7 +19206,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/waitingList.ts:88"
+        "x-source": "backend/routes/waitingList.ts:92"
       }
     },
     "/api/showrooms/{id}/waiting-list/check": {
@@ -19242,7 +19242,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/waitingList.ts:71"
+        "x-source": "backend/routes/waitingList.ts:75"
       }
     },
     "/api/showrooms/{id}/waiting-list/{entryId}": {
@@ -19283,7 +19283,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/waitingList.ts:81"
+        "x-source": "backend/routes/waitingList.ts:85"
       }
     },
     "/api/showrooms/{id}/waiting-list/tell": {
@@ -19326,7 +19326,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/waitingList.ts:97"
+        "x-source": "backend/routes/waitingList.ts:101"
       }
     },
     "/api/showrooms/{id}/waiting-list/{entryId}/told": {
@@ -19377,7 +19377,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/waitingList.ts:110"
+        "x-source": "backend/routes/waitingList.ts:115"
       }
     },
     "/api/wallet/me": {

@@ -4344,6 +4344,15 @@ items in the open list until confirmed.
   4. Contact details are deleted 30 days after the person was told, or 12 months after joining (daily job
      `waiting-list-cleanup`). The same browser can leave the list at any time.
   5. When Pro ends, the form and the button stop, but the owner still sees the list and can contact people.
+- **Added after the QA pass (owner, 24 Dec 2026: "Apply both"; `note/2026-12-24-qa-pass/README.md`, Q-1 to Q-6):**
+  6. One website uses at most 10 of the 30 daily emails (`SITE_EMAILS_PER_DAY`) and takes at most 200 new people in 24
+     hours (`SITE_JOINS_PER_DAY`; then "takes no more people today"), so one owner or made-up numbers cannot take everything.
+  7. Someone already waiting gets an id-shaped answer too, which removes nothing, so a join does not tell whether a
+     person is listed (OWASP API3:2023). The browser's "on the list" note for that answer goes on its next visit.
+  8. Leaving removes only people still waiting; those already told stay until the cleanup job, because they count toward
+     the daily email limit. Sending needs a running paid plan. A phone number is at most 20 characters.
+  - Reverse 6 by raising the two numbers in `backend/lib/waitingList.ts`; 7 by answering `id` instead of
+    `id ?? randomUUID()` in `backend/routes/waitingList.ts`.
 - **Options rejected:** telling people automatically when stock changes (services and places have no stock, and a wrong
   message cannot be taken back); SMS (paid); confirming each email first (safer against a stranger's address, but one more
   email from the small allowance, and each address gets one message at most).
