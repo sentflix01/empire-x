@@ -19138,7 +19138,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/waitingList.ts:47"
+        "x-source": "backend/routes/waitingList.ts:48"
       },
       "get": {
         "operationId": "get_showrooms_id_waiting_list",
@@ -19176,7 +19176,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/waitingList.ts:88"
+        "x-source": "backend/routes/waitingList.ts:92"
       }
     },
     "/api/showrooms/{id}/waiting-list/check": {
@@ -19212,7 +19212,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/waitingList.ts:71"
+        "x-source": "backend/routes/waitingList.ts:75"
       }
     },
     "/api/showrooms/{id}/waiting-list/{entryId}": {
@@ -19253,7 +19253,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/waitingList.ts:81"
+        "x-source": "backend/routes/waitingList.ts:85"
       }
     },
     "/api/showrooms/{id}/waiting-list/tell": {
@@ -19296,7 +19296,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/waitingList.ts:97"
+        "x-source": "backend/routes/waitingList.ts:101"
       }
     },
     "/api/showrooms/{id}/waiting-list/{entryId}/told": {
@@ -19347,7 +19347,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/waitingList.ts:111"
+        "x-source": "backend/routes/waitingList.ts:115"
       }
     },
     "/api/wallet/me": {

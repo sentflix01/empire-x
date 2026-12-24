@@ -25,8 +25,8 @@ the deletion summary and the data download.
 | Q-2 | Medium | **A seller could block a member from deleting their account.** `PUT /api/orders/:id {"status":"processing"}` was allowed on a paid membership. The deletion check and the job that completes finished memberships know only `paid`/`confirmed`, so the member's account stayed blocked by an "open order" forever. GDPR Art. 17, ISO/IEC 25010:2023 reliability. | **Fixed:** processing, shipped and delivered are refused for memberships (`backend/routes/orders.ts`). Test in `memberships.db.test.js`. |
 | Q-3 | Low | **Waiting list: sending worked after the paid plan ended.** `tell` checked the plan level but not the paid period. The comment in the code says sending is part of Pro. OWASP A01:2025. | **Fixed:** `tell` needs a running paid plan (`backend/routes/waitingList.ts`); the owner still sees the list. Test: "sends nothing once the paid plan is over…". |
 | Q-4 | Low | **Waiting list: a 21-character phone gave a server error.** The pattern allowed 21 characters, the column 20. ISO/IEC 25010:2023 reliability. | **Fixed:** the phone is checked for at most 20 characters, and the error now says "Enter a valid phone number". Test in "checks what is written". |
-| Q-5 | Medium | **Waiting list: one website or one owner can take everything.** 2000 made-up phone numbers fill a list, so real visitors see "list full". The join limit is 10 per 15 minutes per address, so this takes about 2 days from one address and less from a few. One owner can also use all 30 of the platform's daily emails. OWASP API6:2023. | **Needs the owner:** see below. |
-| Q-6 | Low | **Waiting list: joining tells whether someone is already listed.** A duplicate gets `entry_id: null`, a new person an id, so typing someone's email or phone shows whether they wait for this item. OWASP API3:2023. | **Needs the owner:** see below. |
+| Q-5 | Medium | **Waiting list: one website or one owner can take everything.** 2000 made-up phone numbers fill a list, so real visitors see "list full". The join limit is 10 per 15 minutes per address, so this takes about 2 days from one address and less from a few. One owner can also use all 30 of the platform's daily emails. OWASP API6:2023. | **Fixed** after the owner's answer ("Apply both"): see below. |
+| Q-6 | Low | **Waiting list: joining tells whether someone is already listed.** A duplicate gets `entry_id: null`, a new person an id, so typing someone's email or phone shows whether they wait for this item. OWASP API3:2023. | **Fixed** after the owner's answer ("Apply both"): see below. |
 
 Checked and fine: owner checks and scoping by business on all six areas (IDOR), unique keys and locks against double
 stamps, joins and starts, plan levels on joining, cards and membership orders, no mass assignment, site news shows no
@@ -34,7 +34,17 @@ author data, the deletion summary shows only the caller's own counts, and the da
 cards, memberships and waiting entries. The guest order link (`/api/direct-orders/link/:token`) uses hashed tokens with
 a length check and a rate limit. Tracking (`/api/track/:ref`) shows only the steps and the business, with a rate limit.
 
-## For the owner
+## Owner's answer (24 Dec 2026, "Apply both")
+
+- **Q-5:** one website uses at most 10 of the 30 daily emails (`SITE_EMAILS_PER_DAY`) and takes at most 200 new people
+  in 24 hours (`SITE_JOINS_PER_DAY`; then 429 `list_busy`). Tests: "stops at the platform limit when other websites used
+  the emails", "takes at most a day's new people per website…", and the per-website share in "…stops at the daily email
+  limit".
+- **Q-6:** someone already waiting gets an id-shaped answer that removes nothing. Test: "adds a person once…".
+- Recorded in `project-brain/DECISIONS.md`, "Waiting list section (Pro)", points 6 to 8.
+
+## Recommendations as first written
+
 
 - **Q-5, recommended:** a per-website share of the daily emails (for example at most 10 of the 30 per website a day)
   and at most 200 new people per website a day. Both are numbers in `lib/waitingList.ts` and easy to change. The other

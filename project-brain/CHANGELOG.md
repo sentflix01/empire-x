@@ -1,5 +1,12 @@
 # Project Brain Changelog
 
+## 2026-12-24 — QA pass: waiting list limits and memberships
+
+- QA pass on the local stack (`note/2026-12-24-qa-pass/README.md`): four bugs fixed with tests (the daily email limit
+  could be reset, a membership could block account deletion, sending after the plan ended, a long phone number).
+- Waiting list (owner: "Apply both"): at most 10 of the 30 daily emails and 200 new people a day per website; a join no
+  longer tells whether someone is listed (DECISIONS "Waiting list section (Pro)", points 6 to 8).
+
 ## 2026-12-24 — Owner answers on the last Proposed items
 
 - DECISIONS: the owner confirmed the 24-hour payment reminder (a reported payment does not hold an order open), the plan
