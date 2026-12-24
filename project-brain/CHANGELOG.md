@@ -1,5 +1,12 @@
 # Project Brain Changelog
 
+## 2026-12-23 — Deleting an account erases its shop and cancels its Stripe plan
+
+- Websites, never-ordered products and uploaded photos are deleted; what past orders point at is emptied. Files are
+  queued (`migrate134.js`) and retried by the new `account-erasure` job. Switch: `account_deletion_erase_shop`.
+- The plan-expiry job no longer removes the business of a deleted account, which orders and gift cards still need.
+- Part 3 of the plan in DECISIONS 2026-12-23.
+
 ## 2026-12-23 — My business: one place for owners
 
 - New owner page `/business`: what waits for the owner, whether customers can see the website, the last 7 days and every
