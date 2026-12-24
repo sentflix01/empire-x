@@ -920,6 +920,24 @@ export const SECTION_TYPES: SectionType[] = [
       { key: "ppExtra",   label: "Extra for paying monthly, in % (optional)", type: "text", placeholder: "0", hint: "Added once to the amount left after the deposit. Visitors see it." },
     ],
   },
+  {
+    key: "waiting_list", label: "Waiting list", icon: "BellRing", tier: "pro",
+    purpose: "Visitors ask to be told when something is back or a place is free. You tell them all with one button.",
+    tierLabel: "Pro feature",
+    fields: [
+      { ...TITLE("Tell me when it is back"), key: "waitTitle" },
+      { key: "waitDesc", label: "A few words (optional)", type: "textarea", placeholder: "We expect new stock in January." },
+      { key: "waitBtn",  label: "Button words (optional)", type: "text", placeholder: "Tell me" },
+      {
+        key: "waitItems", label: "What people can wait for (optional)", type: "repeater",
+        hint: "If you change a name here, people who chose the old name stay on the list under that name.",
+        itemFields: [
+          { key: "name", label: "Name", type: "text", placeholder: "Leather bag, brown" },
+          { key: "note", label: "A few words (optional)", type: "text", placeholder: "Back in about two weeks" },
+        ],
+      },
+    ],
+  },
   // ── Living sections: fill themselves from the business's real data ─────────
   {
     key: "payment_info", label: "How to pay me", icon: "Wallet", tier: "freemium",

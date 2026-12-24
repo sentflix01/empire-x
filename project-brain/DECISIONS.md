@@ -4182,11 +4182,12 @@ items in the open list until confirmed.
 ### 2026-12-24 — Twelve new website sections; the first nine are built
 
 - **Status:** The list and the levels: Accepted by the owner (2026-12-23, "Keep all 12, start after the merge"). The
-  choices under "Proposed" below: **Proposed (owner to confirm)**.
+  privacy of Latest news: Accepted by the owner (2026-12-24, "Show to everyone"). The other choices under "Proposed"
+  below: **Proposed (owner to confirm)**.
 - **Decision:** nine sections that need no new tables. Free: Text & photo, Good to know, Latest news. Premium: Table or
   size guide, Downloads, Countdown, Compare, Our journey, Payment plan. That makes 23 on Free, 54 on Premium and 60 on
   Pro. Waiting list, Loyalty card and Memberships (Pro) follow one at a time.
-- **Proposed 1, privacy of Latest news:** the recorded rule is that guests do not see personal posts (`docs/decisions/platform-model-decisions.md`
+- **Accepted, privacy of Latest news:** the recorded rule is that guests do not see personal posts (`docs/decisions/platform-model-decisions.md`
   §7.1), and a feed post belongs to a person, not to a business. Adding the section is the owner's choice to
   show their 3 newest posts on their own website to everyone; Studio says so in the section's purpose and in the preview.
   Only words, one photo and the date are sent. Left out: polls, removed posts, "website is live" announcements, likes,
@@ -4208,3 +4209,25 @@ items in the open list until confirmed.
   (show the total cost) and Unfair Commercial Practices Directive, Annex I point 7 (no false time limits), both as good
   practice, not as law in Ethiopia; WCAG 2.2 (1.3.1 tables, 1.4.10 reflow, 2.1.1 keyboard).
 - **Related documentation:** `docs/backend/SUBSCRIPTIONS.md`, `docs/backend/API.md`, `docs/product/FEATURE_FLAGS.md`.
+
+### 2026-12-24 — Waiting list section (Pro)
+
+- **Status:** The section and its level: Accepted by the owner (2026-12-23, "Keep all 12"). How it works, below:
+  **Proposed (owner to confirm)**.
+- **Decision:**
+  1. A visitor leaves a name and a phone number or email; no account is needed. A signed-in visitor needs only a name.
+     The form says who sees it, why, and when it is deleted.
+  2. Only the website's owner sees the list. "Tell them" sends one message to each person waiting for that item: a
+     notification for people with an account, an email for the others. For a phone number the owner calls or uses
+     WhatsApp and presses the tick. No text messages, because they cost money.
+  3. The whole platform sends at most 30 waiting-list emails in 24 hours (`EMAILS_PER_DAY`). The free email service has a
+     small daily allowance that sign-in codes also need. People over the limit stay on the list for the owner to contact.
+  4. Contact details are deleted 30 days after the person was told, or 12 months after joining (daily job
+     `waiting-list-cleanup`). The same browser can leave the list at any time.
+  5. When Pro ends, the form and the button stop, but the owner still sees the list and can contact people.
+- **Options rejected:** telling people automatically when stock changes (services and places have no stock, and a wrong
+  message cannot be taken back); SMS (paid); confirming each email first (safer against a stranger's address, but one more
+  email from the small allowance, and each address gets one message at most).
+- **Paid option, not bought:** a larger email plan would lift the limit in point 3.
+- **How to reverse:** turn off the flag `waiting_list`; nobody can join and nothing is sent. The table may stay.
+- **Related documentation:** `backend/lib/waitingList.ts`, `docs/legal/PRIVACY_POLICY.md` §9, `docs/backend/DATABASE.md`.

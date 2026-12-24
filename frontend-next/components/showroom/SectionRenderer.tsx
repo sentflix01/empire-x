@@ -28,6 +28,7 @@ import { tx } from "@/lib/tx";
 import { apiErrorMessage } from "@/lib/apiErrorMessage";
 import LiveLocationSection from "@/components/showroom/LiveLocationSection";
 import { MenuSection, OfferSection, OpeningHoursSection, PaymentInfoSection } from "@/components/showroom/NewPieces";
+import { WaitingListSection } from "@/components/showroom/WaitingListSection";
 import ExtraSection, { isExtraSection } from "@/components/showroom/ExtraSections";
 import { themeTextStyle, fillForWhiteText } from '@/lib/contrast';
 import { formatAmount } from '@/lib/money';
@@ -888,6 +889,10 @@ export default function SectionRenderer({
 
   if (isExtraSection(s.type)) {
     return <ExtraSection s={s} sectionIndex={sectionIndex} themeColor={themeColor} ownerView={isOwner || preview} preview={preview} showroomId={showroomId} ctaTarget={ctaTarget} />;
+  }
+
+  if (s.type === "waiting_list") {
+    return <WaitingListSection s={s} sectionIndex={sectionIndex} themeColor={themeColor} showroomId={showroomId} preview={preview} />;
   }
 
   if (s.type === "catering") {

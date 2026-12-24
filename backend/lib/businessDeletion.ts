@@ -32,6 +32,7 @@ export interface BusinessActivity {
   paid_plan: number;
   customer_messages: number;
   newsletter_signups: number;
+  waiting_list: number;
   wishlist_saves: number;
   partnerships: number;
   integrations: number;
@@ -40,7 +41,7 @@ export interface BusinessActivity {
 /** Counts that make a business active (open_orders is part of orders). */
 export const ACTIVITY_KEYS: Array<Exclude<keyof BusinessActivity, 'open_orders'>> = [
   'orders', 'reviews', 'listings', 'paid_plan', 'customer_messages',
-  'newsletter_signups', 'wishlist_saves', 'partnerships', 'integrations',
+  'newsletter_signups', 'waiting_list', 'wishlist_saves', 'partnerships', 'integrations',
 ];
 
 export function isFresh(activity: BusinessActivity): boolean {
@@ -77,6 +78,8 @@ export async function businessActivity(businessId: string, db: Db = pool): Promi
          WHERE c.business_id = $1 AND m.sender_id IS DISTINCT FROM (SELECT owner_id FROM biz))::int AS customer_messages,
        (SELECT COUNT(*) FROM showroom_newsletter_signups n
           JOIN showrooms s ON s.id = n.showroom_id WHERE s.business_id = $1)::int AS newsletter_signups,
+       (SELECT COUNT(*) FROM waiting_list_entries w
+          JOIN showrooms s ON s.id = w.showroom_id WHERE s.business_id = $1)::int AS waiting_list,
        (SELECT COUNT(*) FROM wishlists WHERE product_id IN (SELECT id FROM prod))::int AS wishlist_saves,
        (SELECT COUNT(*) FROM profile_partnerships WHERE business_id = $1)::int AS partnerships,
        ((SELECT COUNT(*) FROM business_api_keys WHERE business_id = $1)

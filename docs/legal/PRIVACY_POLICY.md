@@ -4,7 +4,7 @@
 > (`frontend-next/views/ServiceAgreement.tsx`). That text is what users see; this
 > page carries the same facts with the detail the team and counsel need. Change
 > both together.
-> **Last updated:** 2026-12-23 (rebuilt from the code: audit NB-024, NB-025, NB-030,
+> **Last updated:** 2026-12-24 (waiting lists added; rebuilt from the code: audit NB-024, NB-025, NB-030,
 > NB-031; decision 2026-12-09 "Legal texts and community guidelines aligned with the
 > code"). A lawyer should review it before the production clone launches.
 
@@ -135,6 +135,7 @@ decision entry and must be built before launch.
 | Orders and payment receipts | 10 years; buyer contact details removed at once on account deletion | Contact fields nulled on deletion; orders and receipt files kept with no end date | **Gap:** no 10-year purge |
 | Plan payment records | 10 years | `subscription_payments` kept with no end date | **Gap:** no 10-year purge |
 | Earlier versions of a published website | The last 10 per website, until the owner deletes them; deleted with the website or the account | `showroom_versions`, trimmed on each update (`backend/lib/showroomHistory.ts`); only the owner can open them | — |
+| Waiting lists on a business website (name, phone or email) | Until 30 days after the business tells the person, or 12 months after joining; sooner if they leave the list. Deleted with the website, or with the account of a person who joined signed in | `waiting_list_entries`; daily job `waiting-list-cleanup` (`backend/lib/waitingList.ts`); only the website's owner can read it | — |
 | Live location | Latest position only; deleted with the account | One row per business, overwritten (`backend/routes/locations.ts`) | — |
 | Reports and moderation decisions | 2 years after the decision | `reports` kept with no end date | **Gap:** no purge |
 | Security and admin audit logs, internal events | 1 year | `audit_logs` (with IP, user agent and actor email) and `telemetry_events` kept with no end date, also after account deletion | **Gap:** no purge; actor email stays after account deletion |

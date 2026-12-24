@@ -22,7 +22,7 @@ import DeleteBusinessSection from '@/components/business/DeleteBusinessSection';
 
 const NONE = {
   orders: 0, open_orders: 0, reviews: 0, listings: 0, paid_plan: 0, customer_messages: 0,
-  newsletter_signups: 0, wishlist_saves: 0, partnerships: 0, integrations: 0,
+  newsletter_signups: 0, waiting_list: 0, wishlist_saves: 0, partnerships: 0, integrations: 0,
 };
 const status = (over: Record<string, unknown> = {}) => ({ data: { fresh: true, activity: NONE, closing_days: 30, request: null, ...over } });
 

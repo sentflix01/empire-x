@@ -108,7 +108,7 @@ Days are counted from the moment the subscription expires.
 
 - A visitor without an account can browse **Real** public businesses, products, services and published showrooms **read-only**. Any write (follow, like, comment, message, post) requires signing in; buying works through guest checkout (§2.1).
 - **Guests see the business feed only** (updated 2026-10-16, §7.5). Personal posts, stories, people and personal profiles need sign-in; signed-in users see both the personal and the business feed.
-- **Proposed exception (2026-12-24, owner to confirm):** a business owner who adds the **Latest news** section shows their 3 newest feed posts (words and one photo only) on their own public website, also to guests. See `project-brain/DECISIONS.md`, 2026-12-24.
+- **Exception (2026-12-24, accepted by the owner):** a business owner who adds the **Latest news** section shows their 3 newest feed posts (words and one photo only) on their own public website, also to guests. See `project-brain/DECISIONS.md`, 2026-12-24.
 - **Guests never connect to Demo accounts or Demo data.** Demo is entered only through **Try Demo**.
 - This replaces the earlier rule "Explore as guest is read-only and shows Demo content only".
 

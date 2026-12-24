@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **561** across **66** mounted modules · Generated: 2026-12-24
+> Endpoints: **567** across **67** mounted modules · Generated: 2026-12-24
 
 | Legend | Meaning |
 |---|---|
@@ -41,7 +41,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`docs`](#docs--docs) (1)
 - [`externalSources`](#externalsources--external-data-sources) (9)
 - [`feed`](#feed--the-business-feed-built-on-the-server) (1)
-- [`flags`](#flags--flags) (73)
+- [`flags`](#flags--flags) (74)
 - [`friends`](#friends--friends) (1)
 - [`giftCards`](#giftcards--gift-cards-and-packages-a-business-sells-beauty-) (7)
 - [`hashtags`](#hashtags--hashtags) (3)
@@ -82,6 +82,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`upload`](#upload--upload) (2)
 - [`variants`](#variants--variants) (4)
 - [`verification`](#verification--verification) (8)
+- [`waitingList`](#waitinglist--the-waiting-list-website-section-pro-decisions) (5)
 - [`wallet`](#wallet--wallet-management) (9)
 - [`wishlists`](#wishlists--wishlists) (14)
 
@@ -478,13 +479,14 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/api/flags/transport-starter-content` | ⚪ optional | routes/flags.ts:34 |
 | `GET` | `/api/flags/unit-enquiries` | ⚪ optional | routes/flags.ts:34 |
 | `GET` | `/api/flags/vehicle-enquiries` | ⚪ optional | routes/flags.ts:34 |
+| `GET` | `/api/flags/waiting-list` | ⚪ optional | routes/flags.ts:34 |
 | `GET` | `/api/flags/website-history` | ⚪ optional | routes/flags.ts:34 |
 | `GET` | `/api/flags/weekly-lessons` | ⚪ optional | routes/flags.ts:34 |
-| `GET` | `/api/flags/navigation-v2` | ⚪ optional | routes/flags.ts:107 |
-| `GET` | `/api/flags/language-picker` | ⚪ optional | routes/flags.ts:114 |
-| `GET` | `/api/flags/` | 🔒 auth | routes/flags.ts:120 |
-| `GET` | `/api/flags/:name` | 🔒 auth | routes/flags.ts:134 |
-| `PUT` | `/api/flags/:name` | 👑 admin | routes/flags.ts:141 |
+| `GET` | `/api/flags/navigation-v2` | ⚪ optional | routes/flags.ts:108 |
+| `GET` | `/api/flags/language-picker` | ⚪ optional | routes/flags.ts:115 |
+| `GET` | `/api/flags/` | 🔒 auth | routes/flags.ts:121 |
+| `GET` | `/api/flags/:name` | 🔒 auth | routes/flags.ts:135 |
+| `PUT` | `/api/flags/:name` | 👑 admin | routes/flags.ts:142 |
 
 ## friends — friends
 
@@ -520,14 +522,14 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/readyz` | 🌐 public | index.ts:131 |
 | `GET` | `/api/health` | ⚪ optional | index.ts:355 |
 | `GET` | `/health` | ⚪ optional | index.ts:355 |
-| `GET` | `/api/metrics` | 👑 admin | index.ts:432 |
-| `GET` | `/metrics` | 👑 admin | index.ts:432 |
+| `GET` | `/api/metrics` | 👑 admin | index.ts:433 |
+| `GET` | `/metrics` | 👑 admin | index.ts:433 |
 
 ## internalJobs — run scheduled jobs on request.
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `POST` | `/api/internal/jobs/:name` | 🌐 public | routes/internalJobs.ts:115 |
+| `POST` | `/api/internal/jobs/:name` | 🌐 public | routes/internalJobs.ts:118 |
 
 ## locations — Live GPS location for Enterprise businesses
 
@@ -943,6 +945,16 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/api/verification/:id/documents` | 🔒 auth | routes/verification.ts:174 |
 | `PUT` | `/api/verification/:id/approve` | 👑 admin | routes/verification.ts:197 |
 | `PUT` | `/api/verification/:id/reject` | 👑 admin | routes/verification.ts:212 |
+
+## waitingList — the Waiting list website section (Pro, DECISIONS
+
+| Method | Path | Auth | Source |
+|---|---|---|---|
+| `POST` | `/api/showrooms/:id/waiting-list` | ⚪ optional | routes/waitingList.ts:42 |
+| `DELETE` | `/api/showrooms/:id/waiting-list/:entryId` | 🌐 public | routes/waitingList.ts:66 |
+| `GET` | `/api/showrooms/:id/waiting-list` | 🔒 auth | routes/waitingList.ts:73 |
+| `POST` | `/api/showrooms/:id/waiting-list/tell` | 🔒 auth | routes/waitingList.ts:82 |
+| `POST` | `/api/showrooms/:id/waiting-list/:entryId/told` | 🔒 auth | routes/waitingList.ts:95 |
 
 ## wallet — Wallet management
 

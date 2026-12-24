@@ -29,6 +29,7 @@ import { deleteExpiredStories } from '../db/cleanupStories';
 import { deleteExpiredAuthState } from '../lib/authSecurityStore';
 import { runBusinessDeletions } from '../lib/businessDeletion';
 import { runAlertChecks } from '../lib/alerts';
+import { purgeWaitingList } from '../lib/waitingList';
 import { purgeRemovedContent } from '../lib/moderationRetention';
 
 const { runBusinessSubscriptionLifecycle } = require('../scripts/business-subscription-lifecycle') as {
@@ -62,6 +63,8 @@ export const JOBS: Record<string, { leaseSeconds: number; run: () => Promise<unk
   'showroom-digests':          { leaseSeconds: 2 * 60 * 60, run: () => runScheduledDigests() },
   // Removed content past 180 days / a closed appeal, unless held (DECISIONS 2026-12-09, decision 8)
   'moderation-purge':          { leaseSeconds: LEASE_DEFAULT_S, run: () => purgeRemovedContent(pool) },
+  // Contact details 30 days after the person was told, or after 12 months (DECISIONS 2026-12-24)
+  'waiting-list-cleanup':      { leaseSeconds: LEASE_DEFAULT_S, run: () => purgeWaitingList() },
   // One-time data patches, run by hand
   'feed-ticker-backfill':      { leaseSeconds: LEASE_DEFAULT_S, run: () => migrate83(pool) },
   'demo-spotlight-carousel':   { leaseSeconds: LEASE_DEFAULT_S, run: () => migrate84(pool) },

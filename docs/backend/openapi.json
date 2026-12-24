@@ -273,6 +273,10 @@
       "description": "verification"
     },
     {
+      "name": "waitingList",
+      "description": "the Waiting list website section (Pro, DECISIONS"
+    },
+    {
       "name": "wallet",
       "description": "Wallet management"
     },
@@ -9324,6 +9328,31 @@
         "x-source": "backend/routes/flags.ts:34"
       }
     },
+    "/api/flags/waiting-list": {
+      "get": {
+        "operationId": "get_flags_waiting_list",
+        "tags": [
+          "flags"
+        ],
+        "summary": "GET /api/flags/waiting-list",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "optional",
+        "x-source": "backend/routes/flags.ts:34"
+      }
+    },
     "/api/flags/website-history": {
       "get": {
         "operationId": "get_flags_website_history",
@@ -9396,7 +9425,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/flags.ts:107"
+        "x-source": "backend/routes/flags.ts:108"
       }
     },
     "/api/flags/language-picker": {
@@ -9421,7 +9450,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/flags.ts:114"
+        "x-source": "backend/routes/flags.ts:115"
       }
     },
     "/api/flags": {
@@ -9448,7 +9477,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/flags.ts:120"
+        "x-source": "backend/routes/flags.ts:121"
       }
     },
     "/api/flags/{name}": {
@@ -9488,7 +9517,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/flags.ts:134"
+        "x-source": "backend/routes/flags.ts:135"
       },
       "put": {
         "operationId": "put_flags_name",
@@ -9532,7 +9561,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/flags.ts:141"
+        "x-source": "backend/routes/flags.ts:142"
       }
     },
     "/api/friends/mutual": {
@@ -10077,7 +10106,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/index.ts:432"
+        "x-source": "backend/index.ts:433"
       }
     },
     "/metrics": {
@@ -10107,7 +10136,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/index.ts:432"
+        "x-source": "backend/index.ts:433"
       }
     },
     "/api/internal/jobs/{name}": {
@@ -10143,7 +10172,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/internalJobs.ts:115"
+        "x-source": "backend/routes/internalJobs.ts:118"
       }
     },
     "/api/locations/update": {
@@ -18515,6 +18544,220 @@
         },
         "x-auth": "admin",
         "x-source": "backend/routes/verification.ts:212"
+      }
+    },
+    "/api/showrooms/{id}/waiting-list": {
+      "post": {
+        "operationId": "post_showrooms_id_waiting_list",
+        "tags": [
+          "waitingList"
+        ],
+        "summary": "POST /api/showrooms/{id}/waiting-list",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "optional",
+        "x-source": "backend/routes/waitingList.ts:42"
+      },
+      "get": {
+        "operationId": "get_showrooms_id_waiting_list",
+        "tags": [
+          "waitingList"
+        ],
+        "summary": "GET /api/showrooms/{id}/waiting-list",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/waitingList.ts:73"
+      }
+    },
+    "/api/showrooms/{id}/waiting-list/{entryId}": {
+      "delete": {
+        "operationId": "delete_showrooms_id_waiting_list_entryId",
+        "tags": [
+          "waitingList"
+        ],
+        "summary": "DELETE /api/showrooms/{id}/waiting-list/{entryId}",
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "public",
+        "x-source": "backend/routes/waitingList.ts:66"
+      }
+    },
+    "/api/showrooms/{id}/waiting-list/tell": {
+      "post": {
+        "operationId": "post_showrooms_id_waiting_list_tell",
+        "tags": [
+          "waitingList"
+        ],
+        "summary": "POST /api/showrooms/{id}/waiting-list/tell",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/waitingList.ts:82"
+      }
+    },
+    "/api/showrooms/{id}/waiting-list/{entryId}/told": {
+      "post": {
+        "operationId": "post_showrooms_id_waiting_list_entryId_told",
+        "tags": [
+          "waitingList"
+        ],
+        "summary": "POST /api/showrooms/{id}/waiting-list/{entryId}/told",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/waitingList.ts:95"
       }
     },
     "/api/wallet/me": {

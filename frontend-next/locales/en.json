@@ -2552,6 +2552,8 @@
         "customer_messages_other": "{{count}} messages from customers",
         "newsletter_signups_one": "{{count}} newsletter subscriber",
         "newsletter_signups_other": "{{count}} newsletter subscribers",
+        "waiting_list_one": "{{count}} person on a waiting list",
+        "waiting_list_other": "{{count}} people on a waiting list",
         "wishlist_saves_one": "{{count}} saved to a wishlist",
         "wishlist_saves_other": "{{count}} saved to wishlists",
         "partnerships_one": "{{count}} partnership",
@@ -3442,6 +3444,27 @@
       "wrongType": "Choose a PDF or a photo.",
       "tooBig": "The file is too big. The limit is 10 MB.",
       "failed": "The file could not be uploaded. Please try again."
+    },
+    "waiting": {
+      "title": "Waiting list",
+      "loadFailed": "Could not load the list. Refresh to try again.",
+      "empty": "Nobody is waiting yet. People appear here when they join on your website.",
+      "how": "\"Tell them\" sends one message in the app or by email. Call or write to people who left only a phone number, then press the tick.",
+      "general": "Your business",
+      "tell": "Tell them",
+      "toldToast_one": "{{count}} person told.",
+      "toldToast_other": "{{count}} people told.",
+      "leftToast_one": "{{count}} person still needs a call or message from you.",
+      "leftToast_other": "{{count}} people still need a call or message from you.",
+      "viaApp": "Told in the app",
+      "call": "Call {{name}}",
+      "whatsapp": "WhatsApp {{name}}",
+      "mail": "Email {{name}}",
+      "mark": "I told {{name}}",
+      "remove": "Remove {{name}}",
+      "toldCount_one": "{{count}} person told in the last 30 days.",
+      "toldCount_other": "{{count}} people told in the last 30 days.",
+      "failed": "That did not work. Please try again."
     }
   },
   "tours": {
@@ -6103,6 +6126,40 @@
           }
         }
       },
+      "waiting_list": {
+        "label": "Waiting list",
+        "purpose": "Visitors ask to be told when something is back or a place is free. You tell them all with one button.",
+        "tierLabel": "Pro feature",
+        "fields": {
+          "waitTitle": {
+            "label": "Section heading",
+            "placeholder": "Tell me when it is back"
+          },
+          "waitDesc": {
+            "label": "A few words (optional)",
+            "placeholder": "We expect new stock in January."
+          },
+          "waitBtn": {
+            "label": "Button words (optional)",
+            "placeholder": "Tell me"
+          },
+          "waitItems": {
+            "label": "What people can wait for (optional)",
+            "hint": "If you change a name here, people who chose the old name stay on the list under that name.",
+            "add": "Add what people can wait for (optional)",
+            "items": {
+              "name": {
+                "label": "Name",
+                "placeholder": "Leather bag, brown"
+              },
+              "note": {
+                "label": "A few words (optional)",
+                "placeholder": "Back in about two weeks"
+              }
+            }
+          }
+        }
+      },
       "payment_info": {
         "label": "How to pay me",
         "purpose": "Your telebirr, CBE or bank accounts from your Business settings, with Copy buttons. Always up to date.",
@@ -6534,6 +6591,25 @@
       "planExtra": "Extra for paying monthly ({{percent}}%)",
       "planTotal": "Total",
       "planNote": "An example, not an offer of credit. The business confirms the price and the terms."
+    },
+    "waiting": {
+      "title": "Waiting list",
+      "which": "What are you waiting for?",
+      "name": "Your name",
+      "phone": "Phone",
+      "email": "Email",
+      "inApp": "We will tell you in your Nodbusiness notifications.",
+      "privacy": "Only this business sees your details, and only to tell you once. They are deleted 30 days after that, or after 12 months.",
+      "button": "Tell me",
+      "later": "People can join once your website is published.",
+      "done": "Done. The business will tell you.",
+      "another": "Wait for something else",
+      "chooseFirst": "Choose what you are waiting for.",
+      "needContact": "Write your phone number or email.",
+      "failed": "Something went wrong. Please try again.",
+      "onList": "You are on the list.",
+      "leave": "Leave the list",
+      "left": "You left the list."
     }
   }
 }

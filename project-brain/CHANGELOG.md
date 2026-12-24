@@ -4,7 +4,9 @@
 
 - Free: Text & photo, Good to know, Latest news. Premium: Table or size guide, Downloads, Countdown, Compare, Our journey,
   Payment plan. New public route `GET /api/showrooms/:id/news` and flag `latest_news` (DECISIONS 2026-12-24; the
-  privacy of Latest news is Proposed, owner to confirm).
+  owner accepted showing Latest news to everyone).
+- Pro: Waiting list. Visitors ask to be told once when something is back or a place is free (`waiting_list_entries`,
+  migrate135, flag `waiting_list`, daily job `waiting-list-cleanup`; DECISIONS 2026-12-24).
 
 ## 2026-12-22 — Plan for companies that already have a website
 

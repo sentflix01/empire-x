@@ -1,0 +1,119 @@
+'use strict';
+
+/** Waiting list section (DECISIONS 2026-12-24): who can join, who can see, and one message each. */
+jest.mock('../../lib/queue', () => ({ queueNotification: jest.fn().mockResolvedValue(undefined) }));
+jest.mock('../../utils/mailer', () => ({ sendCustomEmail: jest.fn().mockResolvedValue(undefined) }));
+const request = require('supertest');
+const express = require('express');
+const { pool, createUser, createPublicBusiness, accessToken, deleteUser } = require('./helpers');
+const { queueNotification } = require('../../lib/queue');
+const { sendCustomEmail } = require('../../utils/mailer');
+const { purgeWaitingList, EMAILS_PER_DAY } = require('../../lib/waitingList');
+
+const app = express();
+app.use(express.json());
+app.use('/api/showrooms', require('../../routes/showrooms'));
+app.use('/api/showrooms', require('../../routes/waitingList'));
+
+let owner; let visitor; let other; let site; let url;
+const as = (u) => ({ Authorization: `Bearer ${accessToken(u.id)}` });
+const joinAs = (body, u) => { const r = request(app).post(url); return (u ? r.set(as(u)) : r).send({ choice: 'Bag', name: 'Abel', ...body }); };
+const rows = async () => (await pool.query('SELECT * FROM waiting_list_entries WHERE showroom_id=$1 ORDER BY created_at', [site.siteId])).rows;
+const tier = (t) => pool.query(`UPDATE business_subscriptions SET tier=$2 WHERE business_id=(SELECT business_id FROM showrooms WHERE id=$1)`, [site.siteId, t]);
+
+beforeAll(async () => {
+  [owner, visitor, other] = [await createUser(), await createUser(), await createUser()];
+  site = await createPublicBusiness(owner.id);
+  url = `/api/showrooms/${site.siteId}/waiting-list`;
+  await pool.query(`UPDATE showrooms SET sections=$2 WHERE id=$1`, [site.siteId, JSON.stringify([{ type: 'hero' }, { type: 'waiting_list', waitItems: [{ name: 'Bag' }, { name: 'Shoes <b>' }] }])]);
+  await tier('pro');
+});
+beforeEach(async () => { jest.clearAllMocks(); await pool.query('DELETE FROM waiting_list_entries'); });
+afterAll(async () => { for (const u of [owner, visitor, other]) await deleteUser(u.id); });
+
+describe('joining', () => {
+  it('checks what is written', async () => {
+    expect((await joinAs({ choice: 'Car', phone: '0911223344' })).body.error).toBe('invalid_choice');
+    expect((await joinAs({ name: ' ', phone: '0911223344' })).body.error).toBe('name_required');
+    expect((await joinAs({})).body.error).toBe('contact_required');
+    expect((await joinAs({ email: 'no' })).body.error).toBe('invalid_email');
+    expect((await joinAs({ phone: 'call me' })).body.error).toBe('invalid_phone');
+    expect(await rows()).toHaveLength(0);
+  });
+
+  it('adds a person once, however they write the number, and gives no key for someone else’s entry', async () => {
+    const first = await joinAs({ phone: '0911 22 33 44' });
+    expect(first.status).toBe(201);
+    expect(first.body.entry_id).toMatch(/^[0-9a-f-]{36}$/);
+    const again = await joinAs({ phone: '+251911223344' });
+    expect([again.status, again.body.entry_id]).toEqual([201, null]);
+    expect(await rows()).toHaveLength(1);
+    expect(queueNotification).toHaveBeenCalledTimes(1); // the owner, for the first person only
+    expect((await request(app).delete(`${url}/${first.body.entry_id}`)).status).toBe(204);
+    expect(await rows()).toHaveLength(0);
+  });
+
+  it('is closed on a draft, without the section and below Pro', async () => {
+    await pool.query(`UPDATE showrooms SET status='draft' WHERE id=$1`, [site.siteId]);
+    expect((await joinAs({ phone: '0911223344' })).status).toBe(404);
+    await pool.query(`UPDATE showrooms SET status='published' WHERE id=$1`, [site.siteId]);
+    await tier('premium');
+    expect((await joinAs({ phone: '0911223344' })).status).toBe(404);
+    expect((await request(app).post(`${url}/tell`).set(as(owner)).send({ choice: 'Bag' })).status).toBe(403);
+    expect((await request(app).get(url).set(as(owner))).status).toBe(200); // the owner keeps the list
+    await tier('pro');
+  });
+});
+
+describe('the owner', () => {
+  it('is the only one who sees the list or acts on it', async () => {
+    const { body } = await joinAs({ phone: '0911223344' });
+    for (const call of [request(app).get(url), request(app).post(`${url}/tell`).send({ choice: 'Bag' }), request(app).post(`${url}/${body.entry_id}/told`)]) {
+      expect((await call.set(as(other))).status).toBe(404);
+    }
+    expect((await request(app).get(url)).status).toBe(401);
+    const list = await request(app).get(url).set(as(owner));
+    expect(list.body).toMatchObject({ waiting: 1, entries: [{ name: 'Abel', phone: '0911223344', has_account: false }] });
+    expect(JSON.stringify(list.body)).not.toMatch(/user_id|contact_key/);
+  });
+
+  it('tells each person once: account in the app, else by email; a phone stays for the owner', async () => {
+    await joinAs({}, visitor); await joinAs({ email: 'a@example.test' }); await joinAs({ phone: '0911223344' });
+    await joinAs({ choice: 'Shoes <b>', email: 'b@example.test' });
+    jest.clearAllMocks();
+    const results = await Promise.all([1, 2].map(() => request(app).post(`${url}/tell`).set(as(owner)).send({ choice: 'Bag' })));
+    expect(results.map((r) => r.body.told).sort()).toEqual([0, 2]);
+    expect(queueNotification).toHaveBeenCalledTimes(1);
+    expect(queueNotification.mock.calls[0][0]).toMatchObject({ userId: visitor.id, title: 'Bag is available now' });
+    expect(sendCustomEmail.mock.calls.map((c) => c[0])).toEqual(['a@example.test']);
+    const left = (await rows()).filter((r) => !r.told_at);
+    expect(left.map((r) => r.phone ?? r.email).sort()).toEqual(['0911223344', 'b@example.test']);
+    const phone = left.find((r) => r.phone);
+    expect((await request(app).post(`${url}/${phone.id}/told`).set(as(owner))).status).toBe(200);
+    // They can wait again after being told.
+    expect((await joinAs({ phone: '0911223344' })).body.entry_id).toBeTruthy();
+    await request(app).post(`${url}/tell`).set(as(owner)).send({ choice: 'Shoes <b>' });
+    expect(sendCustomEmail.mock.calls[1][2]).not.toContain('<b>');
+  });
+
+  it('keeps people waiting when the email fails, and stops at the daily email limit', async () => {
+    await joinAs({ email: 'a@example.test' });
+    sendCustomEmail.mockRejectedValueOnce(new Error('mail down'));
+    expect((await request(app).post(`${url}/tell`).set(as(owner)).send({ choice: 'Bag' })).body).toEqual({ told: 0, left: 1 });
+    await pool.query(
+      `INSERT INTO waiting_list_entries (showroom_id, choice, name, email, contact_key)
+       SELECT $1, 'Bag', 'P', 'p' || n || '@example.test', 'e:p' || n FROM generate_series(1, $2::int) n`, [site.siteId, EMAILS_PER_DAY]);
+    expect((await request(app).post(`${url}/tell`).set(as(owner)).send({ choice: 'Bag' })).body).toEqual({ told: EMAILS_PER_DAY, left: 1 });
+    expect((await request(app).post(`${url}/tell`).set(as(owner)).send({ choice: 'Bag' })).body).toEqual({ told: 0, left: 1 });
+  });
+});
+
+it('deletes contact details 30 days after telling and after 12 months', async () => {
+  await pool.query(
+    `INSERT INTO waiting_list_entries (showroom_id, name, phone, contact_key, told_at, told_by, created_at) VALUES
+     ($1,'told long ago','0911','p:1',NOW()-INTERVAL '31 days','owner',NOW()-INTERVAL '40 days'),
+     ($1,'told','0911','p:2',NOW()-INTERVAL '29 days','owner',NOW()-INTERVAL '40 days'),
+     ($1,'old','0911','p:3',NULL,NULL,NOW()-INTERVAL '13 months'), ($1,'new','0911','p:4',NULL,NULL,NOW())`, [site.siteId]);
+  expect(await purgeWaitingList()).toEqual({ deleted: 2 });
+  expect((await rows()).map((r) => r.name).sort()).toEqual(['new', 'told']);
+});
