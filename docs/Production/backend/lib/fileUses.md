@@ -14,7 +14,9 @@ Deleting an account must not break another person's post, shop or chat, or remov
 only the person's own kept evidence does). Call it after the account's own content was deleted.
 - Posts, stories and photo or file messages count whoever wrote them: what is left of the person's own was kept on
   purpose.
-- Profiles, businesses, websites, products, events, courses, rooms and tours count only when they are someone else's.
+- Profiles, businesses, websites, products, events, courses, rooms and tours count only when they are someone else's,
+  or when a report, removal or hold keeps that website or product.
+- Return request photos, group photos and files of an active evidence hold always count.
 
 It reads whole tables, which is acceptable because account deletion is rare. Add a new photo column here and to the
 next ledger migration.

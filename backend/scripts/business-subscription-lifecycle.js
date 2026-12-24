@@ -96,7 +96,7 @@ async function processDraftNotices(now, sendEmail) {
     `SELECT s.id, s.title, s.sections, s.kept_sections, s.expires_at, u.email
        FROM showrooms s
        JOIN users u ON u.id=s.owner_id
-      WHERE s.status='draft' AND s.expires_at IS NOT NULL
+      WHERE s.status='draft' AND s.expires_at IS NOT NULL AND u.deleted_at IS NULL
         -- Cast: an untyped $1 + INTERVAL makes Postgres read $1 as an interval.
         AND s.expires_at <= $1::timestamptz + INTERVAL '48 hours'
       ORDER BY s.expires_at ASC`,
@@ -199,7 +199,7 @@ async function processRenewalReminders(now, sendEmail, free) {
       WHERE bs.tier <> 'freemium'
         AND bs.current_period_end > $1::timestamptz
         AND bs.current_period_end <= $1::timestamptz + make_interval(days => $2)
-        AND (bs.stripe_subscription_id IS NULL OR bs.billing_provider = 'chapa')`,
+        AND (bs.stripe_subscription_id IS NULL OR bs.billing_provider = 'chapa') AND u.deleted_at IS NULL`,
     [now, RENEW_REMINDER_DAYS],
   );
   let sent = 0;
@@ -334,7 +334,7 @@ async function processLegacyGrantNotices(sendEmail) {
        FROM businesses b
        JOIN users u ON u.id = b.owner_id
        JOIN business_subscriptions bs ON bs.business_id = b.id
-      WHERE b.legacy_migrated_at IS NOT NULL AND u.email IS NOT NULL
+      WHERE b.legacy_migrated_at IS NOT NULL AND u.email IS NOT NULL AND u.deleted_at IS NULL
         AND NOT EXISTS (SELECT 1 FROM business_subscription_notices n
                          WHERE n.business_id = b.id AND n.notice_key = 'legacy_grant')`,
   );
@@ -380,6 +380,8 @@ async function runBusinessSubscriptionLifecycle(now = new Date(), options = {}) 
       WHERE bs.tier <> 'freemium'
         AND bs.current_period_end IS NOT NULL
         AND bs.current_period_end <= $1
+        -- A deleted account's business keeps its name for past orders (DECISIONS 2026-12-23).
+        AND u.deleted_at IS NULL
       ORDER BY bs.current_period_end ASC`,
     [now],
   );

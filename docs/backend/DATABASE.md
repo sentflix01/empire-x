@@ -134,6 +134,7 @@ psql $DATABASE_URL -c "\dt"  # list all tables
 | `migrate131.js` | Upload ledger, shop photos (DECISIONS 2026-12-23): also looks at websites, businesses, products, rooms, tours, events and courses. Attributes files one account uses, and withdraws a `migrate120` attribution when another account uses the file. Never changes a record made at upload |
 | `migrate132.js` | Free level (DECISIONS 2026-12-22): `free_site_since` on `business_subscriptions`, set when a business is live on Free with one small website, and `paid_tier_before_free`, so a late card payment gives the plan back. Idempotent; rollback in the file header. Also marks USD card plans wrongly stored as `chapa` as `stripe`. |
 | `migrate133.js` | Levels by section type (DECISIONS 2026-12-23): `showrooms.kept_sections` (section types a website from before keeps at their earlier level), `businesses.earlier_features_until` (notice period for tools that now need a plan) and `business_subscriptions.enterprise_until` (last day of an Enterprise agreement). The first two are filled only when first added. Idempotent; rollback in the file header. |
+| `migrate134.js` | Account deletion, part 3 (DECISIONS 2026-12-23): `account_erasures` (one row per account deleted since, `shop_state` kept/pending/done) and `account_erasure_files` (files still to delete from storage, with attempts and next try; written in the deletion's transaction). New tables only |
 | `migrate135.js` | Waiting list section (DECISIONS 2026-12-24): `waiting_list_entries`, one open wait per person and item. Goes with the website and with the visitor's account; `lib/waitingList.ts` deletes entries 30 days after the person was told, or after 12 months. New table only; rollback in the file header. |
 | `migrate136.js` | Loyalty card section (DECISIONS 2026-12-24): `loyalty_cards` (one per customer and business, with the rule the customer saw), `loyalty_rewards` (rewards given) and `loyalty_used_orders` (orders a reward used). Stamps are counted from `orders`, not stored. New tables only; rollback in the file header. |
 | `migrate137.js` | Memberships section (DECISIONS 2026-12-24): `memberships`, one row per paid period, made with its order and dated when the seller confirms the payment. New table only; rollback in the file header. |
@@ -146,7 +147,7 @@ Mewacho and the other deferred areas are not mounted in the launch app. Their hi
 
 When you need to add a new column, table, or index:
 
-1. Create `backend/db/migrateN.js` with the next free number (after `migrate137.js`; 117 to 128 and 134 are taken on an open branch; check `ls backend/db/migrate*.js`). Never reuse a number
+1. Create `backend/db/migrateN.js` with the next free number (after `migrate137.js`; 117 to 128 are taken on an open branch; check `ls backend/db/migrate*.js`). Never reuse a number
 2. Follow the existing pattern:
 ```js
 require('dotenv').config({ path: require('path').join(__dirname, '../.env') });

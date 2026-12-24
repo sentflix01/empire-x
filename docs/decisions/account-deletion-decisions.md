@@ -17,8 +17,15 @@ Deleting an account **anonymizes** it instead of removing the `users` row. Order
 | Profile, posts, comments, likes, stories, follows, blocks, saves, wishlists, cart, notifications, push subscriptions, poll votes, verification requests, points, live location, messages sent, conversation membership | Deleted, except evidence (next row) |
 | Posts, comments and messages sent that a moderator removed, that are hidden pending a child-safety review, reported (open report), under appeal or under an evidence hold | Kept with their files until the moderation purge (180 days after the decision or a closed appeal; 1 year under a child-safety hold); the author name copies on them are cleared. Changed 2026-12-09 (DECISIONS "App batch", decision 8) |
 | Reviews | Deleted; ratings of the affected products are recalculated |
-| Products, showrooms, coupons | Unlisted (`draft` / `archived` / inactive), not deleted, because past orders point at them |
-| Business page | Hidden from everyone but admins (since 2026-12-23), also for accounts deleted earlier. The row stays for past orders, with its name |
+| Websites, with their history | Deleted (part 3, since 2026-12-23) |
+| Products, rooms, tours, classes and bookable services nobody ordered | Deleted (part 3) |
+| The same in a past order, and products a customer reviewed | Emptied and hidden: words, photos and codes go. The order keeps its own title and price |
+| A reported, removed or held website or product | Kept, hidden, with its photos until the case ends; then erased by the `account-erasure` job |
+| Staff names, opening times, delivery zones, quick replies, open requests to close the business | Deleted (part 3) |
+| Gift cards sold | Kept with their offer, as proof for the customer. Offers never sold are deleted |
+| Coupons | Switched off |
+| Stripe plan | Cancelled at once, without a refund; tried again every 15 minutes when Stripe does not answer |
+| Business page | Hidden from everyone but admins (since 2026-12-23), also for accounts deleted earlier. Emptied (part 3): only its name, category and type stay, for past orders |
 | Business contact email, phone and address, pickup address and map position | Cleared |
 | Payment accounts (bank details), API keys, webhooks, connected data sources and their checks, newsletter sign-ups on the person's websites | Deleted (since 2026-12-23) |
 | Active or pending profile partnerships | Set to `terminated` |
@@ -37,10 +44,20 @@ After the database change is saved, a file named in the person's rows is deleted
 - Identity documents always go.
 - For files uploaded before the record existed, the uploader is the only account that uses the file. If two or more
   use it, it stays.
-- If either check cannot run, the files stay and the log says so.
+- If either check cannot run, the files stay queued and are tried again.
 
-Not yet covered: the photos and words of the person's website, business and products (part 3 of the plan,
-DECISIONS 2026-12-23).
+**Part 3 (2026-12-23):** every file the person uploaded is covered, also shop photos and photos no page uses any more.
+The files are listed in `account_erasure_files` in the same transaction as the deletion, so none is lost. The request
+deletes them for up to 5 seconds; the `account-erasure` job (every 15 minutes) does the rest and retries failures, each
+time later (15 minutes up to a day). A file that failed 5 times is logged as an error on every run.
+
+**Switch:** `account_deletion_erase_shop`. Off: the shop is hidden as in part 2 and nothing in it is erased.
+
+**Accounts deleted earlier** have no `account_erasures` row, so the job does not touch them. Their clean-up needs the
+owner's separate approval.
+
+**The plan-expiry job** (`subscription-lifecycle`) skips deleted accounts. It would have deleted the business ten days
+after its plan ended, with its gift cards and the name buyers see on their orders.
 
 ## Guards
 
@@ -52,7 +69,7 @@ DECISIONS 2026-12-23).
 
 ## Export
 
-`GET /api/auth/me/export` returns JSON with the account (no password hash, OTP or tokens), profile, content, orders as buyer or seller, reviews, messages sent, businesses, showrooms, products, coupons, partnerships, return requests, wallet and wallet transactions, served as a download.
+`GET /api/auth/me/export` returns JSON with the account (no password hash, OTP or tokens), profile, content, orders as buyer or seller, reviews, messages sent, businesses, showrooms, products, coupons, partnerships, return requests, the list of uploaded files, wallet and wallet transactions, served as a download.
 
 ## Not done
 

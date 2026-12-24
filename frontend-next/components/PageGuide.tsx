@@ -41,6 +41,7 @@ function getTourId(pathname: string): string {
   if (pathname === '/products/scan') return 'PRODUCT-SCAN';
   if (pathname.startsWith('/products/')) return 'PRODUCT-DETAIL';
   if (pathname === '/businesses') return 'BUSINESSES';
+  if (pathname === '/business') return 'MY-BUSINESS';
   if (pathname === '/business/create') return 'BIZ-CREATE';
   if (pathname === '/business/edit') return 'BIZ-EDIT';
   if (pathname === '/business/inventory') return 'INVENTORY';
@@ -395,6 +396,12 @@ function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideSte
         make('couponsList',     '[data-page-guide="coupons-list"]'),
         make('couponsCreateBtn','[data-page-guide="coupons-create-btn"]'),
         make('couponsUsage',    '[data-page-guide="coupons-usage"]'),
+      ];
+    case 'MY-BUSINESS':
+      return [
+        make('myBusinessSummary', '[data-page-guide="my-business-summary"]'),
+        make('myBusinessWaiting', '[data-page-guide="my-business-waiting"]'),
+        make('myBusinessTools',   '[data-page-guide="my-business-tools"]'),
       ];
     case 'ANALYTICS':
       return [

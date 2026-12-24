@@ -15,6 +15,8 @@
 import type { PoolClient } from 'pg';
 import pool from '../db/pool';
 import { retainedSql, type RetainedTarget } from './moderationRetention';
+import { isEnabled } from './featureFlags';
+import { ERASE_SHOP_FLAG, eraseShop } from './shopErasure';
 
 type Queryable = Pick<PoolClient, 'query'>;
 
@@ -46,6 +48,7 @@ const EXPORT_TABLES: Array<[string, string]> = [
   ['waiting_list_entries', 'user_id'],
   ['loyalty_cards', 'user_id'],
   ['memberships', 'user_id'],
+  ['uploaded_files', 'owner_id'],
 ];
 
 /** Content removed on deletion: [table, owner column]. Order matters only for readability. */
@@ -219,10 +222,10 @@ export async function collectUserFileRefs(db: Queryable, userId: string): Promis
 /**
  * Anonymizes the account inside the caller's transaction. Keeps the users row
  * (orders, wallets and commissions reference it) but removes every identifier.
- * Returns the person's file references; the caller deletes those files from
- * storage only after the transaction commits (see lib/storedFiles.ts).
+ * The person's files are queued in the same transaction; after the commit the
+ * caller runs finishErasure() (lib/accountErasure.ts), which deletes them.
  */
-export async function anonymizeAccount(db: Queryable, userId: string): Promise<string[]> {
+export async function anonymizeAccount(db: Queryable, userId: string): Promise<void> {
   const fileRefs = await collectUserFileRefs(db, userId);
   // Product ratings are recomputed for anything this user reviewed.
   const { rows: reviewed } = await db.query('SELECT DISTINCT product_id FROM reviews WHERE reviewer_id = $1', [userId]);
@@ -251,7 +254,7 @@ export async function anonymizeAccount(db: Queryable, userId: string): Promise<s
     await db.query(`DELETE FROM ${table} t WHERE t.${column} = $1 AND ${notRetained(table, 't')}`, [userId]);
   }
 
-  // Seller presence is unlisted, not deleted: past orders point at these rows.
+  // Seller presence is unlisted first; eraseShop() below then deletes or empties it.
   // The business page is hidden by users.deleted_at (lib/siteVisibility.ts ownerActiveSql).
   await db.query(`UPDATE products SET status = 'draft' WHERE seller_id = $1`, [userId]);
   await db.query(`UPDATE showrooms SET status = 'archived' WHERE owner_id = $1`, [userId]);
@@ -266,6 +269,19 @@ export async function anonymizeAccount(db: Queryable, userId: string): Promise<s
     assertIdentifier(table);
     if (await tableExists(db, table)) await db.query(`DELETE FROM ${table} t WHERE ${condition}`, [userId]);
   }
+  const eraseShopNow = await isEnabled(ERASE_SHOP_FLAG);
+  const shopState = eraseShopNow ? await eraseShop(db, userId) : 'kept';
+  await db.query(
+    `INSERT INTO account_erasures (user_id, shop_state) VALUES ($1, $2)
+     ON CONFLICT (user_id) DO UPDATE SET shop_state = EXCLUDED.shop_state, updated_at = NOW()`,
+    [userId, shopState],
+  );
+  await db.query(
+    `INSERT INTO account_erasure_files (user_id, ref)
+     SELECT $1::uuid, unnest($2::text[])${eraseShopNow ? ' UNION SELECT $1::uuid, url FROM uploaded_files WHERE owner_id = $1' : ''}
+     ON CONFLICT DO NOTHING`,
+    [userId, fileRefs],
+  );
   await db.query(
     `UPDATE profile_partnerships SET status = 'terminated'
       WHERE (profile_owner_id = $1 OR business_owner_id = $1) AND status IN ('pending','active')`,
@@ -292,5 +308,4 @@ export async function anonymizeAccount(db: Queryable, userId: string): Promise<s
       WHERE id = $1`,
     [userId],
   );
-  return fileRefs;
 }

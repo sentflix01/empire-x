@@ -3,8 +3,8 @@
 > Everything a seller needs to know to succeed on Nodbusiness.
 > This handbook is the basis for seller onboarding emails, help articles, and workshop content.
 > Ethiopian context is included as a reference for the launch market — the guide applies globally.
-> Last reviewed: 2026-12-05. The project does not own nodbusiness.app yet; use the deployed frontend URL (https://nodbusiness.vercel.app).
-> Last updated: 2026-12-05 (Payment alerts and Showroom Analytics updated 2026-12-22; Accepting Payment, Order Status Guide and Fees rewritten for the direct-payment model; other sections from August 2026)
+> Last reviewed: 2026-12-23. The project does not own nodbusiness.app yet; use the deployed frontend URL (https://nodbusiness.vercel.app).
+> Last updated: 2026-12-05 (My business added 2026-12-23; Payment alerts and Showroom Analytics updated 2026-12-22; Accepting Payment, Order Status Guide and Fees rewritten for the direct-payment model; other sections from August 2026)
 
 ---
 
@@ -61,6 +61,23 @@ Nodbusiness is the global superapp for business. In 30 minutes, you can have:
 - Set a fair price in your preferred currency
 - Set your stock count
 - Click "List"
+
+---
+
+## My Business: Your Daily Page
+
+Open **My business** in the side menu (on a phone: the last button of the bottom bar). Your own profile also has a card for it.
+Before you make a business, the same entry says **Start a business** (**Start business** on a phone).
+
+- **Is my website visible?** Live, Signed-in people only, Draft, No website yet, or Hidden from customers (your plan ended)
+- **Waiting for you:** payments to confirm, requests to answer, orders to finish, bookings coming up, products out of
+  stock. Tap a line to see exactly those orders or products
+- **Last 7 days:** your orders and the sales you confirmed (on Free: the totals of all time)
+- **Manage:** orders, products, messages, analytics, business details, payment accounts, coupons and your plan. Hotels,
+  schools and transport businesses also see rooms, tours, classes and deliveries
+
+If you have several businesses, choose one at the top. Check **Payments to confirm** every day: an order that is not
+confirmed in time closes.
 
 ---
 

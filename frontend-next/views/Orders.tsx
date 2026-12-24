@@ -32,6 +32,8 @@ import { MEETING_MODE_LABEL, type MeetingMode } from '@/lib/professional';
 import { MessageCircle, type LucideIcon } from 'lucide-react';
 import { useStartChat } from '@/lib/messaging';
 import OrderBreakdown from '@/components/orders/OrderBreakdown';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { TODO_NAMES, type TodoName } from '@/lib/api/businessOverview';
 
 const STATUS_CONFIG: Record<string, { label: string; icon: LucideIcon; color: string }> = {
   pending:    { label: 'orders.status.pending',    icon: Clock,        color: "text-warning bg-warning-subtle border-warning/30" },
@@ -403,6 +405,13 @@ function Orders() {
   // Map of user_id → display_name for orders counterparty
   const [nameMap, setNameMap] = useState<Record<string, string>>({});
   const chat = useStartChat();
+  // My business opens the orders it counted: ?tab=selling&todo=payments&business=<id>.
+  const router = useRouter();
+  const query = useSearchParams();
+  const salesLink = query.get('tab') === 'selling';
+  const todo: TodoName | undefined = salesLink ? TODO_NAMES.find((name) => name === query.get('todo')) : undefined;
+  const onlyBusiness = (salesLink && query.get('business')) || undefined;
+  const filtered = Boolean(todo || onlyBusiness);
   // An order card in a chat links to /orders?order=<id>: show it.
   const [focusOrder] = useState(() => (typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('order')));
   useEffect(() => {
@@ -427,10 +436,10 @@ function Orders() {
     // Someone who sells nothing (most visitors) opens on their purchases, not an empty "My Sales" (300-type run, 14 Dec).
     // Also with an order link (?order=…): the focus effect below only runs once a list has orders (video 3 capture, 14 Dec).
     void loadOrders({ id: userId }, "selling").then((count) => {
-      if (count === 0) { setTab("buying"); void loadOrders({ id: userId }, "buying"); }
+      if (count === 0 && !salesLink) { setTab("buying"); void loadOrders({ id: userId }, "buying"); }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userId]);
+  }, [userId, salesLink, todo, onlyBusiness]);
 
   /** Loads one tab; returns how many orders it has (-1 when loading failed). */
   const loadOrders = async (u: { id?: string } | null, mode: OrderTab): Promise<number> => {
@@ -439,7 +448,9 @@ function Orders() {
     setLoading(true);
     setLoadError('');
     try {
-      const filter = mode === "selling" ? { seller_id: u.id } : { buyer_id: u.id };
+      const filter = mode === "selling"
+        ? { seller_id: u.id, ...(todo ? { todo } : {}), ...(onlyBusiness ? { business_id: onlyBusiness } : {}) }
+        : { buyer_id: u.id };
       const data = await entities.Order.filter(filter, "-created_at", 100);
       setOrders(data);
       count = data.length;
@@ -536,6 +547,13 @@ function Orders() {
         ))}
       </div>
 
+      {isSelling && filtered && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-primary-subtle px-4 py-2 text-sm text-primary-subtle-foreground">
+          <span className="font-medium">{todo ? t(`orders.showingTodo.${todo}`) : t('orders.oneBusiness')}</span>
+          <button type="button" onClick={() => router.replace('/orders?tab=selling')} className="min-h-8 font-semibold underline underline-offset-2">{t('orders.showAll')}</button>
+        </div>
+      )}
+
       {loading ? (
         <div className="flex justify-center py-12">
           <div className="w-8 h-8 border-3 border-primary/30 border-t-primary rounded-full animate-spin" />
@@ -548,7 +566,7 @@ function Orders() {
       ) : orders.length === 0 ? (
         <div className="text-center py-16">
           <ShoppingBag className="w-12 h-12 text-muted-foreground/20 mx-auto mb-3" />
-          <p className="text-muted-foreground text-sm">{isSelling ? t('orders.noSales') : t('orders.noPurchases')}</p>
+          <p className="text-muted-foreground text-sm">{isSelling ? (filtered ? t('orders.noneMatching') : t('orders.noSales')) : t('orders.noPurchases')}</p>
         </div>
       ) : (
         <div data-page-guide="orders-list" className="space-y-3">

@@ -82,6 +82,12 @@ it('starts when the seller confirms, not when the buyer says it is paid', async 
   expect(days).toBeGreaterThan(27.9); expect(days).toBeLessThan(31.1);
 });
 
+it('a running membership is not an order the owner still has to complete', async () => {
+  const id = await member();
+  const { rows } = await pool.query(`SELECT o.id FROM orders o WHERE o.id=$1 AND ${require('../../lib/sellerTodo').SELLER_TODO_SQL.to_complete}`, [id]);
+  expect(rows).toEqual([]);
+});
+
 it('paying early adds the next period after the current one', async () => {
   const [a, b] = [await row(await member()), await row(await member())];
   expect(b.starts_at).toEqual(a.ends_at);

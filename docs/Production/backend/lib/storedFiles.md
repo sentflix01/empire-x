@@ -19,13 +19,15 @@ photo that the person had referenced (audit NB-576).
   only if `uploaded_files` names that account (`lib/uploadLedger.ts`). Anything else is kept and counted as `external`.
 - With `ownerId`, a file that other content still uses also stays (`lib/fileUses.ts`), and its record moves to the
   account that uses it. Identity documents (`private:verification/…`) skip this check and always go.
-- If the ledger cannot be read, every public file is kept. If the check for other uses fails, those files are kept
+- If the ledger cannot be read, every public file is kept and counted as `failed`. If the check for other uses fails, those files are kept
   and counted as `failed`.
 - The ledger row of each deleted file is removed, so no link to an erased account stays behind.
+- `onResult` tells the caller what happened to each reference: `deleted`, `kept`, `evidence` (only a kept record of the
+  person needs it, for now) or `failed`.
 - Without `ownership` (a replaced verification document), files are deleted without these checks.
 
 ## 4. What does it touch?
 
-**Source:** `backend/lib/storedFiles.ts`. **Used by:** `routes/auth.ts` and `routes/admin.ts` (account deletion,
+**Source:** `backend/lib/storedFiles.ts`. **Used by:** `lib/accountErasure.ts` (account deletion,
 `ownerId`), `lib/moderationRetention.ts` (`owners`: the authors of the removed content), `routes/verification.ts`.
 **Tests:** `backend/__tests__/accountFileDeletion.test.ts`, `backend/test/db/uploadOwnership.db.test.js`.

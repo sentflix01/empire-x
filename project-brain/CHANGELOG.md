@@ -13,6 +13,22 @@
   confirms the payment, and one reminder comes 3 days before the end (`memberships`, migrate137, flag `memberships`,
   job `membership-reminders`; DECISIONS 2026-12-24). This was the last of the 12 new sections.
 
+## 2026-12-23 — Deleting an account erases its shop and cancels its Stripe plan
+
+- Websites, never-ordered products and uploaded photos are deleted; what past orders point at is emptied. Files are
+  queued (`migrate134.js`) and retried by the new `account-erasure` job. Switch: `account_deletion_erase_shop`.
+- The plan-expiry job no longer removes the business of a deleted account, which orders and gift cards still need.
+- Part 3 of the plan in DECISIONS 2026-12-23.
+
+## 2026-12-23 — My business: one place for owners
+
+- New owner page `/business`: what waits for the owner, whether customers can see the website, the last 7 days and every
+  tool. A menu entry ("Start a business" without one) and a card on the own profile lead to it; Analytics shows in
+  Settings for owners only. Flag `my_business` (DECISIONS 2026-12-23).
+- Phone bottom bar: More, Businesses, Marketplace, My business. Settings sits beside Log out in the More menu, Friends is
+  under More → Discover, and the profile has no log-out icon.
+- `GET /api/businesses/mine/overview`, `todo` and `business_id` on `GET /api/orders`, `has_business` on `/api/auth/me`.
+
 ## 2026-12-22 — Plan for companies that already have a website
 
 - **AI is part of every plan; only Enterprise has no limit.** The monthly AI count is removed (hourly limits stay). Pro has
@@ -217,6 +233,7 @@
 - Sample photos batch 94: eight misleading or unclear item photos replaced.
 - Sample photos batch 95: seven misleading or unclear item photos replaced.
 - Sample photos batch 96: seven weak item photos replaced after a full check of the item photos.
+- Sample photos batch 97: eight weak item photos replaced (law, HR, juice, water tanks, veneers, insecticide, team workshop).
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

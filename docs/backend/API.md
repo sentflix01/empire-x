@@ -209,6 +209,9 @@ Errors: 422 without the confirmation or with a wrong password, 403 demo account,
 The person's files are deleted after the change is saved: only files they
 uploaded (`uploaded_files`) and that no other person's content uses. A photo
 they only linked to is kept.
+The shop goes too: websites, products nobody ordered and the business page's content are erased, items in past orders
+are emptied, and a Stripe plan is cancelled at once. Files that storage refuses to delete are retried by the
+`account-erasure` job, so `success: true` can come before the last file is gone.
 
 ### DELETE /api/admin/users/:id
 Admin "delete user": anonymizes the account like `DELETE /api/auth/me`. Body
@@ -452,7 +455,9 @@ Delete product. Requires auth (must be seller or admin).
 
 ### GET /api/orders
 List orders (buyer or seller's orders). Requires auth.
-Optional: `buyer_id`, `seller_id`, `status`
+Optional: `buyer_id`, `seller_id`, `status`, and for the seller's own list `todo` (`payments` · `requests` ·
+`to_complete` · `bookings`: what waits for the seller, as counted by `GET /api/businesses/mine/overview`) and
+`business_id` (an order without one belongs to its product's business). **422:** unknown `todo` or malformed `business_id`.
 Returns `{ orders, next_cursor }`. Each order has its columns plus `product_images` and, for a booking with a chosen
 person, `staff_name` (the display name clients see), for a gift order `gift_kind` (`gift_card` or `package`), and `business_name` (the seller's business, for the buyer's card).
 
@@ -484,6 +489,18 @@ it answers the same status (`201`) with the order the first request made and the
 `Idempotent-Replayed: true`. Concurrent duplicates are resolved by the unique index, so exactly
 one order and one stock reservation exist. Reusing a key for a different product, quantity or
 kind of order answers `422`.
+
+### GET /api/businesses/mine/overview
+Requires auth; never cached. The signed-in owner's businesses (up to 50) and what waits for them, for My business.
+**Response 200:** `generated_at`; `businesses`: `id`, `name`, `logo_url`, `theme_color`, `category`, `main_category`, `type`,
+`visibility`, `website` (`{ id, slug, section_types }` or `null`), `website_state` (`no_website` · `draft` · `live` ·
+`members_only` · `hidden`: neither a running plan, its day of grace, nor the Free level covers it), `plan` (`{ tier, active, ends_at }`), `todo`
+(`{ payments, requests, to_complete, bookings }`) and `out_of_stock`; `other_orders`: the same four counts for orders
+that belong to no business. Each count equals `GET /api/orders?seller_id=…&todo=…&business_id=…`, and `out_of_stock`
+equals `GET /api/products/mine?stock=out&business_id=…`.
+
+`GET /api/products/mine` takes `business_id` and `stock=out` (active products with 0 left); both are optional.
+`GET /api/auth/me` answers `has_business`: whether the account owns a business.
 
 ### GET /api/orders/sales-summary
 Requires auth. The figures of Business Analytics, counted over **all** the signed-in seller's orders.
@@ -1292,7 +1309,7 @@ backend host sleeps when idle:
 
 | Cadence | Jobs |
 |---|---|
-| Every 15 minutes | `subscription-lifecycle`, `direct-order-expiry`, `stories-cleanup`, `auth-state-cleanup`, `business-deletions`, `membership-reminders` (tells members once, 3 days before a paid membership ends; starts paid periods left without dates; completes orders of periods that are over), `alert-checks` (evaluate alert thresholds; page every admin about SEV1 hourly and about a stale or missing backup daily) |
+| Every 15 minutes | `subscription-lifecycle`, `direct-order-expiry`, `stories-cleanup`, `auth-state-cleanup`, `business-deletions`, `membership-reminders` (tells members once, 3 days before a paid membership ends; starts paid periods left without dates; completes orders of periods that are over), `alert-checks` (evaluate alert thresholds; page every admin about SEV1 hourly and about a stale or missing backup daily), `appointment-reminders`, `account-erasure` (deleted accounts: files still in storage, Stripe plans, and shop content whose moderation case ended) |
 | Daily, 01:23 UTC | `database-backup` (skips when the last successful backup is under 23 h old), `showroom-digests`, `moderation-purge` (deletes moderator-removed content 180 days after the decision or a closed appeal, unless an evidence hold keeps it), `waiting-list-cleanup` (deletes waiting-list contact details 30 days after the person was told, or after 12 months) |
 | By hand | `feed-ticker-backfill`, `demo-spotlight-carousel`, `demo-spotlight-refresh` |
 

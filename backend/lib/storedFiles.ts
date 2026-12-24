@@ -24,11 +24,16 @@ import { filesInUse } from './fileUses';
 
 export interface FileDeletionReport { deleted: number; external: number; failed: number }
 
+/** 'kept': not theirs, or someone else uses it. 'evidence': only a kept record of their own uses it, for now. */
+export type FileOutcome = 'deleted' | 'kept' | 'evidence' | 'failed';
+
 export interface FileOwnership {
   /** Every reference belongs to this account, which is being deleted. */
   ownerId?: string;
   /** The account, or accounts, whose removed content held each reference (moderation purge); null = unknown. */
   owners?: Map<string, string | string[] | null>;
+  /** Told what happened to each reference. */
+  onResult?: (ref: string, outcome: FileOutcome) => void;
 }
 
 /** Folders whose files are never shared content: identity documents always go with the account. */
@@ -40,13 +45,16 @@ export async function deleteStoredFiles(
   const report: FileDeletionReport = { deleted: 0, external: 0, failed: 0 };
   let unique = [...new Set(refs.filter((r): r is string => typeof r === 'string' && r.trim() !== ''))];
   if (!unique.length) return report;
+  const settle = (ref: string, outcome: FileOutcome): void => ownership.onResult?.(ref, outcome);
 
   if (ownership.ownerId || ownership.owners) {
     let records = new Map<string, { owner_id: string }>();
+    let ledgerDown = false;
     try {
       records = await uploadRecords(unique.filter((r) => !isPrivateRef(r)));
     } catch (err) {
       // Without the ledger no public file can be shown to be the person's: keep them all.
+      ledgerDown = true;
       logger.error({ err: (err as Error).message }, 'stored file deletion: upload ledger unavailable, public files kept');
     }
     const own = unique.filter((ref) => {
@@ -57,7 +65,8 @@ export async function deleteStoredFiles(
     });
     const notOwned = unique.length - own.length;
     if (notOwned) logger.info({ not_owned: notOwned }, 'stored file deletion: kept files the person did not upload');
-    report.external += notOwned;
+    if (ledgerDown) report.failed += notOwned; else report.external += notOwned;
+    for (const ref of unique) if (!own.includes(ref)) settle(ref, ledgerDown ? 'failed' : 'kept');
     unique = own;
   }
 
@@ -67,6 +76,7 @@ export async function deleteStoredFiles(
       const inUse = await filesInUse(shareable, ownership.ownerId);
       for (const [ref, user] of inUse) {
         report.external++;
+        settle(ref, user ? 'kept' : 'evidence');
         // The file now goes with the account that still uses it.
         if (user && !isPrivateRef(ref)) await handOverUpload(ref, user);
       }
@@ -75,6 +85,7 @@ export async function deleteStoredFiles(
       // Deleting cannot be undone: when the check fails, keep the files and report them.
       logger.error({ err: (err as Error).message }, 'stored file deletion: could not check for other uses, files kept');
       report.failed += shareable.length;
+      for (const ref of shareable) settle(ref, 'failed');
       unique = unique.filter((r) => r.startsWith(ALWAYS_PERSONAL));
     }
   }
@@ -82,10 +93,11 @@ export async function deleteStoredFiles(
   const gone: string[] = [];
   for (const ref of unique) {
     try {
-      if (isPrivateRef(ref)) { await deletePrivateFile(ref); report.deleted++; continue; }
-      if (await deletePublicUpload(ref)) { report.deleted++; gone.push(ref); } else report.external++;
+      if (isPrivateRef(ref)) { await deletePrivateFile(ref); report.deleted++; settle(ref, 'deleted'); continue; }
+      if (await deletePublicUpload(ref)) { report.deleted++; gone.push(ref); settle(ref, 'deleted'); } else { report.external++; settle(ref, 'kept'); }
     } catch (err) {
       report.failed++;
+      settle(ref, 'failed');
       // Log the kind of reference, never the URL itself (it may grant access).
       logger.error({ err: (err as Error).message, private: isPrivateRef(ref) }, 'stored file deletion failed');
     }
