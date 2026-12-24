@@ -3618,6 +3618,7 @@ items in the open list until confirmed.
      - Social: Stories, groups and channels, hashtags and directories.
      - Track an order: parcel tracking and the guest order link.
      - More kinds of business: tours, classes, rentals, gift cards, quotes, jobs.
+       Done as `kinds-v1` (24 Dec 2026); see item 8.
   3. **Selling tools** (`scripts/promo/real/capture-selling.mjs`, `scenes/selling.html`):
      - Scan many products. The barcode is typed, the app's own fallback when there is no camera; the caption says
        "Scan a barcode, or type its number".
@@ -3680,6 +3681,19 @@ items in the open list until confirmed.
     - The post ⋯ menu could open below a post at its full height and run off a small screen, hiding "Report post".
       It is now capped at the room Radix measures on its side (`components/feed/PostMoreMenu.tsx`).
     - To reverse any of them: revert that file's change.
+- **8. More kinds of business** (owner, 24 Dec 2026: "More kinds of business (tours, classes, rentals, gift cards,
+  quotes, jobs)"). The wording is Claude's; its Amharic captions and the three new player lines were approved by
+  Claude under the owner's standing instruction of 21 Dec 2026.
+  - `scripts/promo/real/capture-kinds.mjs`, `scenes/kinds.html`, `scenes/kindsShots.js`, rendered as `kinds-v1` (en
+    and am subtitles, about 1 min 15 s). `PROMO.kinds`, `PromoGuide video="kinds"`, a third "More features" row.
+  - Filmed from the customer's side, one business's own website per kind, each ending on the app's own answer:
+    **Tours** (Book seats, a departure, people), **Classes** (Enrol, for me or for my child), **Rentals** (a car by
+    the day, pick-up and return dates), **Gift cards** (Buy, for a friend), **Quotes** (what is needed, a budget,
+    by when) and **Jobs** (Apply, no CV upload). The capture checks each request is saved as an order of that
+    business. The four new businesses, the gift card and the job are fictional and deleted after the capture.
+  - The clip runs about 1 min 15 s, longer than the 1 min aimed for: six kinds with a title card each. To shorten
+    it, drop a kind from `kinds.html`.
+  - **Found while recording:** nothing that needed a fix.
 
 ### 2026-12-22 — AI assistant provider: options for when Gemini's free tier is not enough
 
