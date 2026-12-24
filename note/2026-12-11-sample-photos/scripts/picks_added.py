@@ -707,8 +707,6 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
-  # Was "TuXr0bG9S54", an old metal gate: now a uniformed guard seen from behind (batch 106).
-  "Security Services": {"TuXr0bG9S54": "id:ni0tJgXpszA"},
   # Was "6gx17HUt3Cg", a small first aid sign on a brick wall: now a safety helmet, gloves, mask and vest (batch 106).
   "Safety Training": {"6gx17HUt3Cg": "id:IjFnqf3dPCM"},
   # Was "4uN0JxJGRQE", a smear of cream: now cream on fingertips (batch 106).

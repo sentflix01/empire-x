@@ -1774,7 +1774,6 @@ export const SAMPLE_PHOTO_CREDITS: Record<string, { name: string; username: stri
   "photo-1688999991151-d797021df975": { name: "Ultimate Safaris Namibia", username: "ultimate_safaris_namibia" },
   "photo-1689083591567-9376f5b05110": { name: "Esra Korkmaz", username: "esrakorkmaz" },
   "photo-1689127903369-aef916b0c40d": { name: "Nellie Adamyan", username: "nellie_adamyan" },
-  "photo-1689150061904-9c5c0d5ab271": { name: "Alireza Akhlaghi", username: "alirezaakhlaghiofficial" },
   "photo-1689771455000-7ca175aa03fe": { name: "Tom M", username: "t_mac" },
   "photo-1689877020200-403d8542d95d": { name: "Ambitious Studio* | Rick Barrett", username: "weareambitious" },
   "photo-1689942010216-dc412bb1e7a9": { name: "AFINIS Group ® - AFINIS GASKET® Production", username: "afinisgroup" },
