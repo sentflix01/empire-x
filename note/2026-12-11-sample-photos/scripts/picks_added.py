@@ -2,6 +2,10 @@
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
 A = {
+  # "Cosmetic Dentistry" / "Veneers" was "W9YEY6G8LVM", a dental implant model: now four thin white dental veneers (batch 97).
+  "Cosmetic Dentistry": {"Veneers": "id:WvVW7mRaZE8"},
+  # "Juice Bar" / "Spris" was "CrK843Pl9a4", sundae-like desserts: now a tall glass of layered yellow and red juice (batch 97).
+  "Juice Bar": {"Spris": "id:Y0K2yZqLryk"},
   # "Ambulance Service" / "Event standby" was "UmqF84xPUX4", a badly blurred ambulance: now a parked ambulance with its blue light (batch 96).
   "Ambulance Service": {"Event standby": "id:pdo8pNoGKDM"},
   # "Souvenir Shop" / "Handwoven scarf" was "OlaxpKIm4Ew", a whole shop front: now a row of colourful scarves (batch 96).
@@ -23,7 +27,8 @@ A = {
   # "Marketing Agency" / "Campaign" was "U33fHryBYBU", the English word AUDIENCE on a whiteboard: now a loudspeaker against a blue sky (batch 93).
   "Marketing Agency": {"Social media management": "id:AJRZMx9XV7M", "Campaign": "id:f6kLn8GplMQ"},
   # "HR & Recruitment" / "Recruitment" was "tAPxuPCThxY", someone signing papers: now a handshake across an interview table (batch 91).
-  "HR & Recruitment": {"Recruitment": "id:qFSQFSmfZkA"},
+  # "HR & Recruitment" / "HR policies" was "UgA3Xvi3SkA", a laptop and glasses: now a full office binder on a desk (batch 97).
+  "HR & Recruitment": {"Recruitment": "id:qFSQFSmfZkA", "HR policies": "id:xQsoV7Zf5iw"},
   # "STEM Robotics" / "Coding for kids" was "_t-l5FFH8VA", a code symbol on a plain background: now a child's hands on a laptop (batch 91).
   # "STEM Robotics" / "Holiday tech camp" was "_7ceGXTAtyQ", an adult touching a robot hand: now toy-brick robots on the floor with children behind (batch 91).
   "STEM Robotics": {"Coding for kids": "id:zniM2Qqaxv4", "Holiday tech camp": "id:dFpMNW0Z4FU"},
@@ -177,7 +182,9 @@ A = {
   # "Law Firm" / "Contract review" was the same photo as Business Registration's "Sole trader registration": now a pen resting on a notepad (batch 39).
   # "Law Firm" / "Contract review" was "OuTruf749dM", a blurry pen: now hands turning the pages of a document (batch 89).
   # "Law Firm" / "First consultation" was "tjd5CfdDPRA", empty office chairs: now two people going through documents at a table (batch 90).
-  "Law Firm": {"Contract review": "id:ecHGTPfjNfA", "First consultation": "id:Mqc-m8kgxkg"},
+  # "Law Firm" / "Contract review" was "ecHGTPfjNfA", a blurry paper in a dark room: now reading glasses resting on a printed contract (batch 97).
+  # "Law Firm" / "Court representation" was "H5Lf0nGyetk", dark stone columns: now a justice statue with scales beside a judge's gavel (batch 97).
+  "Law Firm": {"Contract review": "id:ilSnKT1IMxE", "First consultation": "id:Mqc-m8kgxkg", "Court representation": "id:YFz39MOmxnQ"},
   # "Waste Management" / "Business collection contract" was the same photo as Environmental's "Environmental impact assessment": now commercial bins in a car park (batch 39).
   "Waste Management": {"Business collection contract": "id:R65Kmc1bB6s"},
   # "Wedding Venue" / "Decoration and lighting" was the same photo as Event Management's "Day coordination": now a long candle-lit table under string lights (batch 39).
@@ -248,7 +255,8 @@ A = {
   # "Mental Health" / "First counselling session" was "X5BWooeO4Cw", a pale, almost empty room: now two chairs facing the room, ready for a talk (batch 87).
   "Mental Health": {"Family session": "id:Cp8A9ankh18", "First counselling session": "id:sgD7KEe9Zs8"},
   "Agri Training": {"Vegetable growing": "id:q13Zq1Jufks"},
-  "Agrochemical": {"Fungicide, 1 kg": "id:792-GkRUtes"},
+  # "Agrochemical" / "Insecticide, 1 L" was "lRtzMCnbWSk", a tiny person in a wide field: now beetle larvae eating holes in a potato leaf (batch 97).
+  "Agrochemical": {"Fungicide, 1 kg": "id:792-GkRUtes", "Insecticide, 1 L": "id:DXQ4ZGzGN5I"},
   # "Auto Parts & Garage" / "Car battery 70Ah" was the same photo as its earlier photo, whose credit showed a review-site web address: now a clamp on the terminal of a plain car battery on grass (batch 47).
   # "Auto Parts & Garage" / "Car service" was "i2kOA2p0DTo", an engine with nobody working on it: now a mechanic checking a car's oil (batch 91).
   "Auto Parts & Garage": {"Brake check": "id:ii4XEyJEm_I", "Car battery 70Ah": "id:ID7LtHknZEQ", "Car service": "id:xro1U863p64"},
@@ -354,7 +362,8 @@ A = {
   "IT Support": {"Computer repair": "id:7x0dGJqbfgk", "Network setup": "id:_MauPmUJJ08"},
   # Batch 17: "Block ice" was "id:eYsLYe6ePGE" (a rendered cube); record kept in added_photos.json.
   "Ice Supply": {"Block ice": "id:XXtIJuB2XGE", "Event supply": "id:_R_5e0nwBH8"},
-  "Image Consultant": {"Team workshop": "id:ZEVl7apdxrA"},
+  # "Image Consultant" / "Team workshop" was "ZEVl7apdxrA", a blurry meeting: now a team touching fists over a table of notebooks (batch 97).
+  "Image Consultant": {"Team workshop": "id:nil1zgH28dc"},
   # "Import/Export" / "Customs paperwork" was "nKM7Z36eGY4", dark shelves of old binders: now a tall stack of papers with coloured markers (batch 95).
   "Import/Export": {"Customs paperwork": "id:81ikZZG7_AA"},
   "Insulation": {"Wall insulation": "id:aCshJn3y93s"},
@@ -482,7 +491,8 @@ A = {
   "Vocational Training": {"Electrical installation": "id:39Npb2siceI"},
   "Beauty Equipment": {"Facial steamer": "id:5RzO9Ne1Avo"},
   # "Water & Sanitation" / "Borehole and pump service" was "4CNNH2KEjhc", pipes on an indoor wall: now a hand pump on a well (batch 92).
-  "Water & Sanitation": {"Emergency septic emptying": "id:4BJKhAkikQI", "Borehole and pump service": "id:woy8U7SnWCo"},
+  # "Water & Sanitation" / "Water tank cleaning" was "XvvjazFZsaM", a red tank in plastic wrap: now two green water tanks on stands beside a house (batch 97).
+  "Water & Sanitation": {"Emergency septic emptying": "id:4BJKhAkikQI", "Borehole and pump service": "id:woy8U7SnWCo", "Water tank cleaning": "id:gRRFvq0ewaI"},
   # "Waxing Salon" / "Aftercare products you use in the salon" was the same photo as Skin Care's "Cleansers and creams you use in the salon": now an amber cream jar with a blank label on a wooden board (batch 46).
   "Waxing Salon": {"Gift set": "id:c7ep_zsHDk4", "Full leg wax": "id:uVr9DOk15hU", "Underarm wax": "id:k8lvbvqCc6w", "Aftercare products you use in the salon": "id:dYPo3uV-wNg"},
   # "Weight Loss" / "Meal planning session" was the same photo as Food Delivery's "Fasting lunch box": now fresh vegetables and herbs laid out on a grey table (batch 42).
