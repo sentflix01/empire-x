@@ -7,6 +7,15 @@
 - The plan-expiry job no longer removes the business of a deleted account, which orders and gift cards still need.
 - Part 3 of the plan in DECISIONS 2026-12-23.
 
+## 2026-12-23 — My business: one place for owners
+
+- New owner page `/business`: what waits for the owner, whether customers can see the website, the last 7 days and every
+  tool. A menu entry ("Start a business" without one) and a card on the own profile lead to it; Analytics shows in
+  Settings for owners only. Flag `my_business` (DECISIONS 2026-12-23).
+- Phone bottom bar: More, Businesses, Marketplace, My business. Settings sits beside Log out in the More menu, Friends is
+  under More → Discover, and the profile has no log-out icon.
+- `GET /api/businesses/mine/overview`, `todo` and `business_id` on `GET /api/orders`, `has_business` on `/api/auth/me`.
+
 ## 2026-12-22 — Plan for companies that already have a website
 
 - **AI is part of every plan; only Enterprise has no limit.** The monthly AI count is removed (hourly limits stay). Pro has

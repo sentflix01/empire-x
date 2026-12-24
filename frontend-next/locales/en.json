@@ -888,7 +888,16 @@
     "hideDetails": "Hide order details",
     "showDetails": "Show order details",
     "paymentReference": "Payment reference:",
-    "contact": "Contact: {{contact}}"
+    "contact": "Contact: {{contact}}",
+    "showingTodo": {
+      "payments": "Payments to confirm",
+      "requests": "Requests to answer",
+      "to_complete": "Orders to finish",
+      "bookings": "Bookings coming up"
+    },
+    "oneBusiness": "Orders of one business",
+    "showAll": "Show all orders",
+    "noneMatching": "Nothing is waiting here."
   },
   "cart": {
     "title": "Cart",
@@ -4218,6 +4227,18 @@
         "title": "Track usage",
         "description": "See how many times each code has been used and how much discount was given."
       },
+      "myBusinessSummary": {
+        "title": "Your business",
+        "description": "See whether customers can see your website, and open or edit it."
+      },
+      "myBusinessWaiting": {
+        "title": "What waits for you",
+        "description": "Payments to confirm come first. Tap a line to open exactly those orders."
+      },
+      "myBusinessTools": {
+        "title": "Everything else",
+        "description": "Orders, products, analytics, payment accounts and your plan are all here."
+      },
       "analyticsHeader": {
         "title": "Business analytics",
         "description": "See how your posts, showroom, and products are performing."
@@ -6184,5 +6205,73 @@
       "label": "Email address",
       "later": "Sign-ups start once your website is published."
     }
+  },
+  "myBusiness": {
+    "title": "My business",
+    "start": "Start a business",
+    "startShort": "Start business",
+    "choose": "Business",
+    "optionWaiting": "{{name}} ({{count}} waiting)",
+    "loadFailed": "Your businesses could not be loaded. Nothing is lost.",
+    "waiting": "Waiting for you",
+    "nothingWaiting": "Nothing is waiting for you.",
+    "todo": {
+      "payments_one": "{{count}} payment to confirm",
+      "payments_other": "{{count}} payments to confirm",
+      "requests_one": "{{count}} request to answer",
+      "requests_other": "{{count}} requests to answer",
+      "to_complete_one": "{{count}} order to finish",
+      "to_complete_other": "{{count}} orders to finish",
+      "bookings_one": "{{count}} booking coming up",
+      "bookings_other": "{{count}} bookings coming up"
+    },
+    "outOfStock_one": "{{count}} product out of stock",
+    "outOfStock_other": "{{count}} products out of stock",
+    "otherOrders_one": "{{count}} waiting order without a business",
+    "otherOrders_other": "{{count}} waiting orders without a business",
+    "lastSevenDays": "Last 7 days",
+    "allTime": "All time",
+    "openAnalytics": "Open analytics",
+    "confirmedSales": "Sales you confirmed",
+    "salesFailed": "The sales figures could not be loaded. Your orders are safe.",
+    "manage": "Manage",
+    "tours": "Tours",
+    "deliveries": "Deliveries",
+    "classes": "Classes",
+    "details": "Business details",
+    "paymentAccounts": "Payment accounts",
+    "plan": "Plan and billing",
+    "addAnother": "Add another business",
+    "editWebsite": "Edit website",
+    "makeWebsite": "Make a website",
+    "viewProfile": "Business profile",
+    "renewPlan": "Renew plan",
+    "state": {
+      "live": "Live",
+      "members_only": "Signed-in people only",
+      "draft": "Draft",
+      "no_website": "No website yet",
+      "hidden": "Hidden from customers"
+    },
+    "stateHelp": {
+      "live": "Customers can see your website.",
+      "members_only": "Only people signed in to Nodbusiness can see your website.",
+      "draft": "Your website is not published. Customers cannot see it yet.",
+      "no_website": "Make a website so customers can find you and order.",
+      "hidden": "Your plan has ended, so customers cannot see your website. Your content is kept."
+    },
+    "startTitle": "Start your business on Nodbusiness",
+    "startBody": "Make a business to get a website, take orders and see your sales in one place.",
+    "step1": "Add your business name and type.",
+    "step2": "Add what you sell and how customers pay you.",
+    "step3": "Publish your website and share it.",
+    "showingOutOfStock": "Products out of stock",
+    "showingOneBusiness": "Products of one business",
+    "showAllProducts": "Show all products",
+    "cardInvite": "Do you sell something or offer a service?",
+    "cardMore_one": "{{name}} and {{count}} more",
+    "cardMore_other": "{{name}} and {{count}} more",
+    "cardWaiting_one": "{{count}} thing waiting for you",
+    "cardWaiting_other": "{{count}} things waiting for you"
   }
 }

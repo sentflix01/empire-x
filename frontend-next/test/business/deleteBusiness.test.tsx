@@ -10,11 +10,13 @@ import React from 'react';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 
+const refreshHasBusiness = vi.hoisted(() => vi.fn());
 const { get, post, del, replace, refresh, toastError, toastSuccess } = vi.hoisted(() => ({
   get: vi.fn(), post: vi.fn(), del: vi.fn(), replace: vi.fn(), refresh: vi.fn(), toastError: vi.fn(), toastSuccess: vi.fn(),
 }));
 vi.mock('react-i18next', async () => (await import('@/test/utils/i18nMock')).reactI18nextMock);
 vi.mock('next/navigation', () => ({ useRouter: () => ({ replace, refresh, push: vi.fn() }) }));
+vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ refreshHasBusiness }) }));
 vi.mock('@/lib/api/client', () => ({ default: { get, post, delete: del } }));
 vi.mock('sonner', () => ({ toast: { error: toastError, success: toastSuccess } }));
 
@@ -46,6 +48,7 @@ describe('DeleteBusinessSection — fresh business', () => {
     del.mockResolvedValueOnce({ data: { success: true } });
     fireEvent.click(confirm);
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/profile?view=business'));
+    expect(refreshHasBusiness).toHaveBeenCalledTimes(1); // the menu follows
     expect(del).toHaveBeenCalledTimes(1);
     expect(del).toHaveBeenCalledWith('/api/businesses/biz-1');
     expect(toastSuccess).toHaveBeenCalledWith('Business deleted');

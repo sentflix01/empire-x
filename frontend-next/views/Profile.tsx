@@ -5,13 +5,13 @@ import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigat
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from "@/lib/AuthContext";
-import { auth } from "@/lib/api/auth";
 import { entities, type Business, type UserProfile } from "@/lib/api/entities";
 import { resolveMediaUrl } from "@/lib/media";
+import MyBusinessCard from "@/components/profile/MyBusinessCard";
 import SafeImage from "@/components/ui/SafeImage";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { Edit2, LogOut, MapPin, Store, Plus, ArrowLeft, User, MessageCircle, Settings } from "lucide-react";
+import { Edit2, MapPin, Store, Plus, ArrowLeft, User, MessageCircle, Settings } from "lucide-react";
 import { useStartChat } from "@/lib/messaging";
 import BrandLogo from '@/components/brand/BrandLogo';
 import { Button } from "@/components/ui/button";
@@ -130,7 +130,9 @@ function Profile() {
         }
       }
       setBusinesses(mergedBusinesses);
-      if (mergedBusinesses.length > 0) setSelectedBizId(mergedBusinesses[0].id);
+      // My business links to one business: /profile?view=business&business=<id>.
+      const linked = mergedBusinesses.find(b => b.id === searchParams.get('business'));
+      if (mergedBusinesses.length > 0) setSelectedBizId((linked ?? mergedBusinesses[0]).id);
     } catch (err) {
       const message = err instanceof Error ? err.message : String((err as { error?: unknown })?.error ?? '');
       if (message.includes("Authentication required") || message.includes("auth")) {
@@ -242,7 +244,7 @@ function Profile() {
             )}
           </div>
           <div className="px-5 pb-4">
-            {/* Row 1: Avatar (left) + Toggle + Edit/Logout buttons (right) */}
+            {/* Row 1: Avatar (left) + Toggle + Edit button (right) */}
             <div className="flex items-end justify-between -mt-12">
               <div className="relative">
                 <div data-page-guide="profile-avatar" className="relative w-24 h-24 rounded-2xl bg-card p-0.5 shadow-lg">
@@ -305,9 +307,6 @@ function Profile() {
                   <div className="flex gap-2 items-center">
                     <Button asChild variant="outline" size="sm" className="rounded-full h-8">
                       <Link data-page-guide="profile-edit-btn" href="/profile/edit"><Edit2 className="w-3 h-3 mr-1" aria-hidden="true" /> {t('common.edit')}</Link>
-                    </Button>
-                    <Button type="button" variant="ghost" size="sm" className="rounded-full h-8 text-muted-foreground" onClick={() => auth.logout("/")} aria-label={t('profile.signOut')} title={t('profile.signOut')}>
-                      <LogOut className="w-3 h-3" aria-hidden="true" />
                     </Button>
                   </div>
                 )}
@@ -411,6 +410,7 @@ function Profile() {
           </div>
         </div>
 
+        {isOwner && user?.id && <MyBusinessCard userId={user.id} />}
         {/* Ticker preview strip — visible when ticker is on (owner sees live preview; visitors see the ticker) */}
         {tickerOn && profile.ticker_text && profile.ticker_type && profile.ticker_type !== 'none' && (
           <div className="mb-4 rounded-2xl overflow-hidden border border-border/50 shadow-sm">

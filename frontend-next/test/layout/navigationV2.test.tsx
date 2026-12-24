@@ -3,7 +3,7 @@
  * - sidebar top section Home, Profile, Messages; Friends, Businesses and
  *   Marketplace under Discover; Explore and the Personal | Business pills gone;
  * - phone bottom bar More (with the unread-messages count), Businesses,
- *   Friends, Marketplace, Settings;
+ *   Marketplace, My business; Settings beside Log out in the More menu;
  * - no Messages icon in the phone top bar;
  * - one Settings on phones: the bottom bar's Settings opens the settings
  *   menu, and the More drawer's footer keeps only Log out (27 Nov 2026);
@@ -16,12 +16,12 @@ import { render, screen, within, waitFor, fireEvent } from '@testing-library/rea
 import React from 'react';
 import '@/lib/i18n';
 
-const flagState = vi.hoisted(() => ({ navV2: true }));
-vi.mock('@/lib/useFeatureFlag', () => ({ useFeatureFlag: (route: string) => (route === 'navigation-v2' ? flagState.navV2 : true) }));
+const flagState = vi.hoisted(() => ({ navV2: true, myBusiness: true, hasBusiness: true as boolean | undefined }));
+vi.mock('@/lib/useFeatureFlag', () => ({ useFeatureFlag: (route: string) => (route === 'navigation-v2' ? flagState.navV2 : route === 'my-business' ? flagState.myBusiness : true) }));
 vi.mock('next/navigation', () => ({ usePathname: () => '/feed', useRouter: () => ({ push: vi.fn(), prefetch: vi.fn(), replace: vi.fn() }) }));
 vi.mock('next-themes', () => ({ useTheme: () => ({ theme: 'light', setTheme: vi.fn() }) }));
 vi.mock('@/lib/AuthContext', () => ({
-  useAuth: () => ({ user: { id: 'u1', full_name: 'Abebe', email: 'a@example.test' }, isAuthenticated: true, authChecked: true, isLoadingAuth: false, logout: vi.fn() }),
+  useAuth: () => ({ user: { id: 'u1', full_name: 'Abebe', email: 'a@example.test', has_business: flagState.hasBusiness }, isAuthenticated: true, authChecked: true, isLoadingAuth: false, logout: vi.fn() }),
 }));
 vi.mock('@/lib/CartContext', () => ({ useCart: () => ({ cart: { count: 0 } }) }));
 vi.mock('@/lib/useMessagesBadge', () => ({ useMessagesBadge: () => ({ chats: 3 }) }));
@@ -42,7 +42,46 @@ import AppLayout from '@/components/layout/AppLayout';
 
 const names = (el: HTMLElement) => within(el).getAllByRole('link').map((a) => a.getAttribute('href'));
 
-beforeEach(() => { flagState.navV2 = true; });
+beforeEach(() => { Object.assign(flagState, { navV2: true, myBusiness: true, hasBusiness: true }); });
+
+describe('My business entry (DECISIONS 2026-12-23)', () => {
+  const sidebar = () => within(screen.getByRole('navigation', { name: 'Main navigation' }));
+  const openSettings = () => fireEvent.click(sidebar().getByRole('button', { name: 'Settings' }));
+
+  it('is My business for an owner, right after Messages, in the sidebar and on the phone bottom bar', () => {
+    render(<AppLayout><p>page</p></AppLayout>);
+    const hrefs = names(screen.getByRole('navigation', { name: 'Main navigation' }));
+    expect(hrefs[hrefs.indexOf('/messages') + 1]).toBe('/business');
+    openSettings();
+    expect(sidebar().getByRole('link', { name: 'Analytics' })).toBeInTheDocument();
+    const bar = screen.getByRole('navigation', { name: 'Mobile navigation' });
+    expect(within(bar).getByRole('link', { name: 'My business' })).toHaveAttribute('href', '/business');
+    // The More menu does not repeat it, and still leads to Friends.
+    fireEvent.click(within(bar).getByRole('button', { name: /^More/ }));
+    expect(screen.getAllByRole('link', { name: 'My business' })).toHaveLength(2);
+    expect(within(bar).queryByRole('link', { name: 'Friends' })).toBeNull();
+    expect(screen.getAllByRole('link', { name: 'Friends' })).toHaveLength(2);
+  });
+
+  it('is Start a business without one, and Settings has no Analytics', () => {
+    flagState.hasBusiness = false;
+    render(<AppLayout><p>page</p></AppLayout>);
+    expect(sidebar().getByRole('link', { name: 'Start a business' })).toHaveAttribute('href', '/business');
+    const bar = within(screen.getByRole('navigation', { name: 'Mobile navigation' }));
+    expect(bar.getByRole('link', { name: 'Start business' })).toHaveAttribute('href', '/business');
+    openSettings();
+    expect(sidebar().queryByRole('link', { name: 'Analytics' })).toBeNull();
+  });
+
+  it('flag off: no entry, and Analytics for everyone as before', () => {
+    Object.assign(flagState, { myBusiness: false, hasBusiness: false });
+    render(<AppLayout><p>page</p></AppLayout>);
+    expect(names(screen.getByRole('navigation', { name: 'Main navigation' }))).not.toContain('/business');
+    expect(names(screen.getByRole('navigation', { name: 'Mobile navigation' }))).toEqual(['/businesses', '/marketplace', '/friends']);
+    openSettings();
+    expect(sidebar().getByRole('link', { name: 'Analytics' })).toBeInTheDocument();
+  });
+});
 
 describe('navigation_v2 on', () => {
   it('keeps Home, Profile and Messages at the top of the sidebar, the rest under Discover', async () => {
@@ -60,21 +99,24 @@ describe('navigation_v2 on', () => {
     await waitFor(() => expect(screen.getByText('page')).toBeInTheDocument());
   });
 
-  it('gives phones More, Businesses, Friends, Marketplace, Settings, with the unread count on More', () => {
+  it('gives phones More, Businesses, Marketplace, My business, with the unread count on More', () => {
     render(<AppLayout><p>page</p></AppLayout>);
     const bar = screen.getByRole('navigation', { name: 'Mobile navigation' });
     const items = Array.from(bar.querySelectorAll('a, button')).map((el) => el.textContent?.replace(/\d+/g, '').trim());
-    expect(items).toEqual(['More', 'Businesses', 'Friends', 'Marketplace', 'Settings']);
+    expect(items).toEqual(['More', 'Businesses', 'Marketplace', 'My business']);
     expect(within(bar).getByRole('button', { name: 'More, 3 unread messages' })).toBeInTheDocument();
     expect(within(bar).queryByRole('button', { name: /Social Feed|Business Feed/ })).toBeNull();
   });
 
-  it("opens the settings menu from the bottom bar's Settings", async () => {
+  it("opens the settings menu from the More menu's Settings", async () => {
     render(<AppLayout><p>page</p></AppLayout>);
     const bar = screen.getByRole('navigation', { name: 'Mobile navigation' });
-    fireEvent.click(within(bar).getByRole('button', { name: 'Settings' }));
+    fireEvent.click(within(bar).getByRole('button', { name: /^More/ }));
+    const footer = screen.getAllByRole('button', { name: /Log out/ }).at(-1)!.parentElement!;
+    fireEvent.click(within(footer).getByRole('button', { name: 'Settings' }));
     const menu = await screen.findByRole('dialog', { name: 'Settings' });
     expect(menu).toHaveAttribute('aria-modal', 'true'); // hides the floating launchers
+    expect(menu.style.zIndex).toBe('var(--z-index-drawer)'); // above the More menu it opens from
     expect(within(menu).getByRole('button', { name: /Language/ })).toBeInTheDocument();
     expect(within(menu).getByRole('button', { name: /Theme/ })).toBeInTheDocument();
     expect(within(menu).getByRole('link', { name: 'Account Settings' })).toHaveAttribute('href', '/account');
@@ -98,7 +140,7 @@ describe('navigation_v2 on', () => {
     expect(await screen.findByRole('dialog', { name: 'Choose your language' })).toBeInTheDocument();
   });
 
-  it("keeps only Log out in the More drawer's footer", () => {
+  it("has Settings and Log out side by side in the More menu's footer", () => {
     render(<AppLayout><p>page</p></AppLayout>);
     const bar = screen.getByRole('navigation', { name: 'Mobile navigation' });
     const logOuts = () => screen.getAllByRole('button', { name: /Log out/ });
@@ -106,7 +148,7 @@ describe('navigation_v2 on', () => {
     fireEvent.click(within(bar).getByRole('button', { name: /^More/ }));
     expect(logOuts().length).toBe(before + 1);
     const footer = logOuts().at(-1)!.parentElement!;
-    expect(within(footer).getAllByRole('button').map((b) => b.textContent?.trim())).toEqual(['Log out']);
+    expect(within(footer).getAllByRole('button').map((b) => b.textContent?.trim())).toEqual(['Settings', 'Log out']);
   });
 
   it('has neither a Messages icon nor a language button in the top bar', () => {

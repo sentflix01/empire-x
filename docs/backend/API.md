@@ -455,7 +455,9 @@ Delete product. Requires auth (must be seller or admin).
 
 ### GET /api/orders
 List orders (buyer or seller's orders). Requires auth.
-Optional: `buyer_id`, `seller_id`, `status`
+Optional: `buyer_id`, `seller_id`, `status`, and for the seller's own list `todo` (`payments` · `requests` ·
+`to_complete` · `bookings`: what waits for the seller, as counted by `GET /api/businesses/mine/overview`) and
+`business_id` (an order without one belongs to its product's business). **422:** unknown `todo` or malformed `business_id`.
 Returns `{ orders, next_cursor }`. Each order has its columns plus `product_images` and, for a booking with a chosen
 person, `staff_name` (the display name clients see), for a gift order `gift_kind` (`gift_card` or `package`), and `business_name` (the seller's business, for the buyer's card).
 
@@ -487,6 +489,18 @@ it answers the same status (`201`) with the order the first request made and the
 `Idempotent-Replayed: true`. Concurrent duplicates are resolved by the unique index, so exactly
 one order and one stock reservation exist. Reusing a key for a different product, quantity or
 kind of order answers `422`.
+
+### GET /api/businesses/mine/overview
+Requires auth; never cached. The signed-in owner's businesses (up to 50) and what waits for them, for My business.
+**Response 200:** `generated_at`; `businesses`: `id`, `name`, `logo_url`, `theme_color`, `category`, `main_category`, `type`,
+`visibility`, `website` (`{ id, slug, section_types }` or `null`), `website_state` (`no_website` · `draft` · `live` ·
+`members_only` · `hidden`: neither a running plan, its day of grace, nor the Free level covers it), `plan` (`{ tier, active, ends_at }`), `todo`
+(`{ payments, requests, to_complete, bookings }`) and `out_of_stock`; `other_orders`: the same four counts for orders
+that belong to no business. Each count equals `GET /api/orders?seller_id=…&todo=…&business_id=…`, and `out_of_stock`
+equals `GET /api/products/mine?stock=out&business_id=…`.
+
+`GET /api/products/mine` takes `business_id` and `stock=out` (active products with 0 left); both are optional.
+`GET /api/auth/me` answers `has_business`: whether the account owns a business.
 
 ### GET /api/orders/sales-summary
 Requires auth. The figures of Business Analytics, counted over **all** the signed-in seller's orders.
