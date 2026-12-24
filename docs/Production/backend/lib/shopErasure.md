@@ -13,7 +13,7 @@ Hiding the shop left its words and photos stored. Past orders, sold gift cards a
 `eraseShop(db, userId)` runs in the caller's transaction and can run again. It deletes websites and listings nobody
 ordered, empties the business and the listings orders point at, and skips reported, removed or held items. It returns
 `pending` when something was skipped, otherwise `done`. The full list is in
-[account deletion decisions](../../../../decisions/account-deletion-decisions.md).
+[account deletion decisions](../../../decisions/account-deletion-decisions.md).
 
 A new table with shop content must be added here.
 
