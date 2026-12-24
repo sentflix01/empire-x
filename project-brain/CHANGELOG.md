@@ -7,6 +7,11 @@
 - Waiting list (owner: "Apply both"): at most 10 of the 30 daily emails and 200 new people a day per website; a join no
   longer tells whether someone is listed (DECISIONS "Waiting list section (Pro)", points 6 to 8).
 
+## 2026-12-24 — Admins see how much data deleted accounts still have
+
+- Admin → Deletions shows totals for accounts deleted before the shop eraser, and what the `account-erasure` job still
+  has to finish. Read only, no names. `GET /api/admin/deleted-accounts`. The clean-up itself waits for the owner.
+
 ## 2026-12-24 — Owner answers on the last Proposed items
 
 - DECISIONS: the owner confirmed the 24-hour payment reminder (a reported payment does not hold an order open), the plan
@@ -261,6 +266,7 @@
 - Sample photos batch 101: twelve weak gallery photos replaced.
 - Sample photos batch 102: nine weak About and gallery photos replaced.
 - Sample photos batch 103: nine weak About and gallery photos replaced.
+- Sample photos batch 104: eight weak About and gallery photos replaced.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

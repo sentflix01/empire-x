@@ -12,6 +12,7 @@ import { approveDeletionRequest, rejectDeletionRequest, businessActivity, Deleti
 import { anonymizeAccount, deletionBlocker } from '../lib/accountData';
 import { OVERRIDE_REASON_MIN, cancelUnpaidOrdersForOverride, planDeletionOverride } from '../lib/adminDeletionOverride';
 import { sendCustomEmail } from '../utils/mailer';
+import { deletedAccountsCount } from '../lib/deletedAccountsCount';
 import { finishErasure } from '../lib/accountErasure';
 import { revokeAllSessions } from '../lib/authSecurityStore';
 import { ModerationError, banAccountRow, cleanReason, endBannedSessions, removeContent, restoreSiteAsAdmin, takeDownSiteAsAdmin } from '../lib/moderation';
@@ -284,6 +285,16 @@ router.delete('/verifications/:userId', async (req: Request, res: Response) => {
     await auditLog({ ...actor(req), action: 'verification.revoke', entity_type: 'user', entity_id: req.params.userId });
     res.json({ success: true });
   } catch { res.status(500).json({ error: 'Failed to revoke verification' }); }
+});
+
+// ── Data left from deleted accounts (DECISIONS 2026-12-23): totals only, changes nothing ──
+router.get('/deleted-accounts', async (_req: Request, res: Response) => {
+  try {
+    res.set('Cache-Control', 'no-store').json(await deletedAccountsCount());
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'admin: could not count data of deleted accounts');
+    res.status(500).json({ error: 'Could not count the data of deleted accounts' });
+  }
 });
 
 // ── Business deletion requests (decision 2026-12-08) ──────────────────────────
