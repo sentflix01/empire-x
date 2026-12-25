@@ -264,7 +264,8 @@ Payment providers are used only for **business subscriptions**.
 
 **Stripe (USD plans, `backend/routes/subscriptions.ts`):** webhook signature verified against
 the raw body with `STRIPE_SUBSCRIPTION_WEBHOOK_SECRET` (`express.raw()` mounted before
-`express.json()`); events deduplicated by an atomic claim on `webhook_events`.
+`express.json()`); events deduplicated by an atomic claim on `webhook_events`, one record per event and endpoint (`orders`,
+`subscriptions`; migrate141), so one endpoint's claim never makes the other skip the event.
 
 **Chapa (ETB plans, `backend/routes/subscriptionsEtb.ts`):** `POST …/webhook/chapa` requires an
 HMAC-SHA256 signature of the raw body with `CHAPA_WEBHOOK_SECRET` (`x-chapa-signature` or

@@ -140,6 +140,7 @@ psql $DATABASE_URL -c "\dt"  # list all tables
 | `migrate137.js` | Memberships section (DECISIONS 2026-12-24): `memberships`, one row per paid period, made with its order and dated when the seller confirms the payment. New table only; rollback in the file header. |
 | `migrate138.js` | Limits on free holds by guests (DECISIONS 2026-12-25): `orders.unconfirmed_until` (a guest's booking holds its place only until then, unless confirmed from the email) and `orders.contact_code_hash` (SHA-256 of the emailed code), plus an index on `(business_id, lower(buyer_email))` for open orders. Additive; rollback in the file header. |
 | `migrate139.js` | Gift terms are saved on the order (DECISIONS 2026-12-25): `orders.gift_kind`, `gift_value`, `gift_visits` and `gift_valid_days`, written when a gift order is placed and used to issue its code, so an offer edited later does not change what the buyer paid for. Backfills open gift orders without a code from their offer. Additive; rollback in the file header. |
+| `migrate141.js` | QA pass 2 smaller fixes (DECISIONS 2026-12-25, D-6): `gift_redemptions.idempotency_key` with a unique index per code, so a retried redemption is taken once; `webhook_events.endpoint` (`orders`, `subscriptions`; old rows `legacy`) with the primary key `(id, endpoint)`, so the two Stripe webhooks keep separate records. Rollback in the file header. |
 
 Mewacho and the other deferred areas are not mounted in the launch app. Their historical schemas and records are retained; see `docs/product/POST_LAUNCH_FEATURES.md` before considering data cleanup or a future rebuild.
 
@@ -149,7 +150,7 @@ Mewacho and the other deferred areas are not mounted in the launch app. Their hi
 
 When you need to add a new column, table, or index:
 
-1. Create `backend/db/migrateN.js` with the next free number (after `migrate139.js`; 117 to 128 are taken on an open branch; check `ls backend/db/migrate*.js`). Never reuse a number
+1. Create `backend/db/migrateN.js` with the next free number (after `migrate141.js`; 117 to 128 are taken on an open branch; check `ls backend/db/migrate*.js`). Never reuse a number
 2. Follow the existing pattern:
 ```js
 require('dotenv').config({ path: require('path').join(__dirname, '../.env') });

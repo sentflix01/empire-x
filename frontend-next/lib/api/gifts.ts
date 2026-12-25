@@ -44,8 +44,9 @@ export async function lookupGiftCode(businessId: string, code: string) {
   const { data } = await client.post(`${base(businessId)}/gift-codes/lookup`, { code });
   return data as { code: GiftCode; uses: Array<{ amount: number | null; visits: number | null; note: string | null; created_at: string }> };
 }
-export async function redeemGiftCode(businessId: string, body: { code: string; amount?: number; visits?: number; note?: string }) {
-  const { data } = await client.post(`${base(businessId)}/gift-codes/redeem`, body);
+/** `idempotencyKey`: the same key for a retry of the same use, so it is taken once (QA pass 2 D-6). */
+export async function redeemGiftCode(businessId: string, body: { code: string; amount?: number; visits?: number; note?: string }, idempotencyKey?: string) {
+  const { data } = await client.post(`${base(businessId)}/gift-codes/redeem`, body, idempotencyKey ? { headers: { 'Idempotency-Key': idempotencyKey } } : undefined);
   return data.code as GiftCode;
 }
 export async function listGiftCodes(businessId: string): Promise<GiftCode[]> {

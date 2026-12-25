@@ -35,6 +35,7 @@ import http from 'http';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
+import { COUPON_GUESS_PATHS, countsAsCouponGuess } from './lib/couponGuessLimit';
 import { buildRateLimitStore } from './lib/rateLimitStore';
 import cookieParser from 'cookie-parser';
 import compression from 'compression';
@@ -298,13 +299,16 @@ app.use('/api/auth/refresh',          rateLimit(rlOpts(60,  'rl:refresh:')));
 app.use('/api/auth/mfa',              rateLimit(rlOpts(20,  'rl:mfa:')));   // per IP; per-person lock in auth.ts
 app.use('/api/appeals/start',        rateLimit(rlOpts(10,  'rl:appeal-start:')));   // per IP; per address in lib/appeals.ts
 app.use('/api/appeals/verify',       rateLimit(rlOpts(20,  'rl:appeal-verify:')));
-app.use('/api/coupons/validate',      rateLimit(rlOpts(30,  'rl:coupon-validate:')));  // slows code guessing (F-023)
 
 // ── Body parsing ──────────────────────────────────────────────────────────────
 app.use('/api/orders/webhook',        express.raw({ type: 'application/json' }));
 app.use('/api/subscriptions/webhook', express.raw({ type: 'application/json' }));
 // 2 MB is well above the largest legitimate body (website sections are capped at 200,000 characters).
 app.use(express.json({ limit: '2mb' }));
+// Slows coupon-code guessing (F-023). One limit for the coupon check and for quotes that carry a code, so a quote
+// cannot be used to test codes faster than the check allows (QA pass 2 D-6). Quotes without a code are not counted.
+const couponGuessLimiter = rateLimit({ ...rlOpts(30, 'rl:coupon-validate:'), skip: (req) => isDev || !countsAsCouponGuess(req) });
+app.use(COUPON_GUESS_PATHS, couponGuessLimiter);
 app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 app.use(defaultBody); // req.body is {} when no parser matched (audit F-034)
 app.use(textLimits); // 422 for text longer than its limit (audit F-058, lib/textLimits.ts)

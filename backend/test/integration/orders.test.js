@@ -30,6 +30,9 @@ jest.mock('../../socket', () => ({ emitNotification: jest.fn() }));
 jest.mock('../../routes/push', () => ({ sendPushToUser: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('../../utils/mailer', () => ({ sendOrderConfirmation: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('../../lib/featureFlags', () => ({ isEnabled: jest.fn().mockResolvedValue(true) }));
+// A public, paid business: the cash-on-delivery route checks it like the direct checkout (QA pass 2 D-6).
+jest.mock('../../lib/businessSubscriptionPolicy', () => ({ ...jest.requireActual('../../lib/businessSubscriptionPolicy'), getBusinessSubscriptionAccess: jest.fn().mockResolvedValue({}) }));
+jest.mock('../../lib/siteVisibility', () => ({ ...jest.requireActual('../../lib/siteVisibility'), businessViewGate: jest.fn(() => null), rejectViewGate: jest.fn(() => false) }));
 
 const { getRecord, updateRecord } = require('../../utils/crud');
 const ordersRouter = require('../../routes/orders');
@@ -101,6 +104,7 @@ describe('POST /api/orders/ (cash on delivery)', () => {
     }));
     mockPool.query
       .mockResolvedValueOnce({ rows: [{ id: 'product-1', seller_id: 'seller-1', business_id: 'business-1', title: 'Test Product', price: '12', stock: 5, status: 'active' }] })
+      .mockResolvedValueOnce({ rows: [] }) // no options on the product (QA pass 2 D-6)
       .mockResolvedValueOnce({ rows: [{ email: 'u@b.com' }] }); // buyer email lookup
     const res = await request(buildApp()).post('/api/orders/').send({
       product_id: 'product-1',

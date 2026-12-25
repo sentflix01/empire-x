@@ -294,26 +294,27 @@ export async function verifyCode(email: string, code: string): Promise<{ token: 
   if (((await getValue(failureKey)) ?? 0) >= FAILURES_PER_HOUR) {
     throw new AppealError(429, 'Too many wrong codes. Try again in an hour.', 'TOO_MANY_ATTEMPTS');
   }
-  const { rows: [row] } = await pool.query(
-    `SELECT u.id, c.code_hash, c.expires_at > NOW() AS live, c.attempts
-       FROM users u LEFT JOIN appeal_codes c ON c.user_id = u.id
-      WHERE u.email = $1 AND u.deleted_at IS NULL AND NOT u.is_demo AND NOT u.is_seed`,
-    [email],
+  const { rows: [user] } = await pool.query(
+    'SELECT u.id FROM users u WHERE u.email = $1 AND u.deleted_at IS NULL AND NOT u.is_demo AND NOT u.is_seed', [email],
   );
-  if (!row || !row.code_hash || !row.live || !codeMatches(code, String(row.code_hash))) {
-    if (row?.code_hash) {
-      const { rows: [bumped] } = await pool.query(
-        'UPDATE appeal_codes SET attempts = attempts + 1 WHERE user_id = $1 RETURNING attempts', [row.id],
-      );
-      if (bumped && Number(bumped.attempts) >= CODE_ATTEMPT_MAX) await pool.query('DELETE FROM appeal_codes WHERE user_id = $1', [row.id]);
-    }
-    await incrementCounter(failureKey, HOUR);
+  // Each try is counted before the code is compared, in one UPDATE, so tries sent at the same moment cannot
+  // all be compared before any is counted (QA pass 2 D-6). A code already at its limit is not compared at all.
+  const { rows: [row] } = user ? await pool.query(
+    `UPDATE appeal_codes SET attempts = attempts + 1
+      WHERE user_id = $1 AND attempts < $2
+      RETURNING code_hash, expires_at > NOW() AS live, attempts`,
+    [user.id, CODE_ATTEMPT_MAX],
+  ) : { rows: [] as Array<{ code_hash: string; live: boolean; attempts: number }> };
+  if (!user || !row || !row.live || !codeMatches(code, String(row.code_hash))) {
+    if (user && row && Number(row.attempts) >= CODE_ATTEMPT_MAX) await pool.query('DELETE FROM appeal_codes WHERE user_id = $1', [user.id]);
+    const failures = await incrementCounter(failureKey, HOUR);
+    if (failures > FAILURES_PER_HOUR) throw new AppealError(429, 'Too many wrong codes. Try again in an hour.', 'TOO_MANY_ATTEMPTS');
     throw new AppealError(401, 'That code is wrong or has expired. Request a new one.', 'INVALID_CODE');
   }
-  await pool.query('DELETE FROM appeal_codes WHERE user_id = $1', [row.id]);
+  await pool.query('DELETE FROM appeal_codes WHERE user_id = $1', [user.id]);
   await clearValue(failureKey).catch(() => undefined);
   const token = jwt.sign(
-    { sub: row.id, type: 'appeal', scope: 'appeals' },
+    { sub: user.id, type: 'appeal', scope: 'appeals' },
     process.env.JWT_SECRET as string,
     { expiresIn: APPEAL_TOKEN_TTL_SECONDS, audience: APPEAL_TOKEN_AUDIENCE, jwtid: uuidv4() },
   );

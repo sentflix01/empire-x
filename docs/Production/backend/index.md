@@ -37,3 +37,10 @@ Rate limits are enforced ONLY outside development - see ENVIRONMENT_VARIABLES.md
 
 **Related docs:**
 operations/DEPLOYMENT.md, infrastructure/CI_CD_PIPELINE.md, backend/SECURITY.md
+
+## Coupon guessing limit (25 Dec 2026, QA pass 2 D-6)
+
+`POST /api/coupons/validate`, `POST /api/direct-orders/quote` and `POST /api/direct-orders/menu/quote` share one limit of
+30 per 15 minutes (`rl:coupon-validate:`). It runs after body parsing; a quote counts only when it carries a
+`coupon_code` (`lib/couponGuessLimit.ts`, tested in `__tests__/couponGuessLimit.test.ts`), so a quote cannot test
+codes faster than the coupon check.

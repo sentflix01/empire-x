@@ -6,7 +6,7 @@
  * "Gift cards & packages" section. Orders arrive in Orders; confirming the
  * payment emails the code to the buyer.
  */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Gift, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import { listServices, type AppointmentService } from '@/lib/api/appointments';
+import { newIdempotencyKey } from '@/lib/idempotencyKey';
 import { createGiftOffer, deleteGiftOffer, updateGiftOffer, listGiftCodes, listGiftOffers, lookupGiftCode, redeemGiftCode, type GiftCode, type GiftOffer } from '@/lib/api/gifts';
 
 const EMPTY = { kind: 'gift_card' as 'gift_card' | 'package', name: '', price: '', visits: '5', serviceId: '' };
@@ -34,6 +35,7 @@ export default function GiftManager({ businessId }: { businessId: string }) {
   // Shown next to the Use button, not at the bottom of the section (300-type run, 12 Dec).
   const [counterError, setCounterError] = useState('');
   const [sold, setSold] = useState<GiftCode[]>([]);
+  const useAttempt = useRef<{ signature: string; key: string } | null>(null);
 
   useEffect(() => {
     if (!on) return;
@@ -81,8 +83,14 @@ export default function GiftManager({ businessId }: { businessId: string }) {
   const redeem = async () => {
     if (!found) return;
     setCounterError('');
+    const body = found.kind === 'gift_card' ? { code, amount: Number(use) } : { code, visits: Number(use || 1) };
+    // One key per use: a second tap or a retry after a dropped connection sends the same key, so the
+    // amount is taken once (QA pass 2 D-6). A changed code or amount is a new use.
+    const signature = JSON.stringify(body);
+    if (useAttempt.current?.signature !== signature) useAttempt.current = { signature, key: newIdempotencyKey() };
     try {
-      const c = await redeemGiftCode(businessId, found.kind === 'gift_card' ? { code, amount: Number(use) } : { code, visits: Number(use || 1) });
+      const c = await redeemGiftCode(businessId, body, useAttempt.current.key);
+      useAttempt.current = null;
       setFound(c);
       setSold((list) => list.map((x) => (x.id === c.id ? { ...x, ...c } : x)));
       setUse('');
