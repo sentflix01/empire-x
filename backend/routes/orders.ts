@@ -35,6 +35,8 @@ import {
 } from '../services/orderInventory';
 import { isUuid, uuidParams } from '../lib/uuidParams';
 import { readIdempotencyKey, isIdempotencyConflict, sameOrderRequest, KEY_REUSED_MESSAGE } from '../lib/idempotencyKey';
+import { getBusinessSubscriptionAccess } from '../lib/businessSubscriptionPolicy';
+import { businessViewGate, rejectViewGate } from '../lib/siteVisibility';
 import { verifyTransaction } from '../lib/chapaClient';
 import { salesSummary } from '../services/salesSummary';
 import { ORDER_BUSINESS_SQL, SELLER_TODOS, SELLER_TODO_SQL, isSellerTodo } from '../lib/sellerTodo';
@@ -160,6 +162,12 @@ const ORDER_UPDATE_FIELDS = new Set([
   'status', 'buyer_name', 'buyer_email', 'buyer_phone', 'delivery_address', 'notes',
 ]);
 
+/** Fields only the buyer (or an admin) may change. */
+const BUYER_CONTACT_FIELDS = ['buyer_name', 'buyer_email', 'buyer_phone', 'delivery_address'] as const;
+
+/** An unconfirmed cash-on-delivery order holds its stock this long (QA pass 2 D-6; DECISIONS 2026-12-25, Proposed). */
+export const COD_PENDING_DAYS = 7;
+
 /** State transitions allowed for each order party, indexed by current state. */
 // Direct-payment orders are confirmed through /api/direct-orders/:id/confirm-payment.
 const BUYER_TRANSITIONS: Record<string, Set<string>> = {
@@ -249,6 +257,14 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
     const product = products[0] as Record<string, unknown>;
     if (product.seller_id === req.user!.id) { apiError.validationError(res, 'You cannot purchase your own product'); return; }
     if (product.status !== 'active') { apiError.validationError(res, 'This product is not available'); return; }
+    // The same checks as the direct checkout (QA pass 2 D-6): a product with options needs one chosen, which
+    // this older route cannot take, and a hidden or unpaid business does not sell.
+    const { rows: [options] } = await pool.query('SELECT 1 FROM product_variants WHERE product_id = $1 LIMIT 1', [product.id]);
+    if (options) { res.status(422).json({ error: 'Choose an option for this product at checkout.', code: 'OPTION_REQUIRED' }); return; }
+    if (product.business_id) {
+      const access = await getBusinessSubscriptionAccess(String(product.business_id));
+      if (rejectViewGate(res, businessViewGate(access, req), 'This product is not available')) return;
+    }
     if (product.stock !== null && product.stock !== undefined && Number(product.stock) < quantity) {
       apiError.validationError(res, `Only ${product.stock} of this product are in stock`); return;
     }
@@ -278,6 +294,8 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
       status: 'pending',
       currency: 'ETB',
       payment_provider: 'cod',
+      // Closed by the expiry job if the seller has not confirmed it by then, so the stock is not held forever.
+      payment_expires_at: new Date(Date.now() + COD_PENDING_DAYS * 86_400_000).toISOString(),
       idempotency_key: idempotencyKey,
       profile_partnership_id: partner?.partnershipId ?? null,
       profile_owner_id: partner?.profileOwnerId ?? null,
@@ -342,6 +360,11 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
       updates = pickAllowed(body, [...ORDER_UPDATE_FIELDS, 'stripe_payment_intent_id']);
     } else {
       updates = pickAllowed(body, [...ORDER_UPDATE_FIELDS]);
+      // The buyer's contact details are the buyer's: the seller cannot rewrite where the order goes or who it is for
+      // (QA pass 2 D-6).
+      if (existing.buyer_id !== req.user!.id && BUYER_CONTACT_FIELDS.some((f) => updates[f] !== undefined)) {
+        apiError.forbidden(res, 'Only the buyer can change their contact details'); return;
+      }
       if (updates.status !== undefined) {
         const isBuyer = existing.buyer_id === req.user!.id;
         const transitions = isBuyer ? BUYER_TRANSITIONS : SELLER_TRANSITIONS;
@@ -737,8 +760,12 @@ router.post('/webhook', async (req: Request, res: Response) => {
       async (event: Record<string, unknown>) => {
     // Atomic claim: only ONE concurrent delivery can insert the event id.
     // (A check-then-insert race allowed duplicate deliveries to both process.)
+    // Each Stripe endpoint keeps its own record (migrate141), so an event sent to both is handled by both;
+    // a row from before that ('legacy') counts as handled (QA pass 2 D-6).
     const claimed = await pool.query(
-      'INSERT INTO webhook_events (id,type) VALUES ($1,$2) ON CONFLICT (id) DO NOTHING RETURNING id',
+      `INSERT INTO webhook_events (id, type, endpoint) SELECT $1, $2, 'orders'
+        WHERE NOT EXISTS (SELECT 1 FROM webhook_events WHERE id = $1 AND endpoint = 'legacy')
+       ON CONFLICT (id, endpoint) DO NOTHING RETURNING id`,
       [event.id, event.type],
     );
     if (!claimed.rows.length) { res.json({ received:true, duplicate:true }); return; }
@@ -747,7 +774,7 @@ router.post('/webhook', async (req: Request, res: Response) => {
     } catch (processErr) {
       // Release the claim so Stripe's redelivery is processed instead of
       // being misread as a duplicate.
-      await pool.query('DELETE FROM webhook_events WHERE id=$1', [event.id]).catch(()=>undefined);
+      await pool.query("DELETE FROM webhook_events WHERE id=$1 AND endpoint='orders'", [event.id]).catch(()=>undefined);
       throw processErr;
     }
     res.json({ received: true });

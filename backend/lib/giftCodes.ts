@@ -87,7 +87,7 @@ export async function findGiftCode(db: Queryable, businessId: string, code: stri
 }
 
 export type RedeemResult =
-  | { ok: true; view: GiftCodeView }
+  | { ok: true; view: GiftCodeView; replayed?: boolean }
   | { ok: false; status: 404 | 409 | 422; error: string };
 
 /**
@@ -96,10 +96,15 @@ export type RedeemResult =
  * code has not expired.
  */
 export async function redeemGiftCode(
-  db: Queryable, businessId: string, code: string, use: { amount?: number; visits?: number; note?: string | null }, userId: string,
+  db: Queryable, businessId: string, code: string, use: { amount?: number; visits?: number; note?: string | null; idempotencyKey?: string | null }, userId: string,
 ): Promise<RedeemResult> {
   const found = await findGiftCode(db, businessId, code);
   if (!found) return { ok: false, status: 404, error: 'No gift card or package with that code at this business' };
+  // A retried request with the same key answers with the code as it is now and takes nothing again (QA pass 2 D-6).
+  if (use.idempotencyKey) {
+    const { rows: [done] } = await db.query('SELECT 1 FROM gift_redemptions WHERE gift_code_id=$1 AND idempotency_key=$2', [found.id, use.idempotencyKey]);
+    if (done) return { ok: true, view: found, replayed: true };
+  }
   if (found.expired) return { ok: false, status: 409, error: 'This code has expired' };
   const isCard = found.kind === 'gift_card';
   const amount = isCard ? Number(use.amount) : null;
@@ -117,8 +122,8 @@ export async function redeemGiftCode(
     return { ok: false, status: 409, error: isCard ? `Only ${Number(found.balance ?? 0).toLocaleString('en-US')} ${found.currency} is left on this card` : `Only ${found.visits_left ?? 0} visit${found.visits_left === 1 ? '' : 's'} left in this package` };
   }
   await db.query(
-    'INSERT INTO gift_redemptions (gift_code_id, amount, visits, note, redeemed_by) VALUES ($1,$2,$3,$4,$5)',
-    [found.id, rounded, visits, use.note ? String(use.note).trim().slice(0, 200) : null, userId],
+    'INSERT INTO gift_redemptions (gift_code_id, amount, visits, note, redeemed_by, idempotency_key) VALUES ($1,$2,$3,$4,$5,$6)',
+    [found.id, rounded, visits, use.note ? String(use.note).trim().slice(0, 200) : null, userId, use.idempotencyKey ?? null],
   );
   return { ok: true, view: rows[0] };
 }

@@ -4654,3 +4654,79 @@ items in the open list until confirmed.
   `locales/en.json`, `locales/am.json`, `language/*.xlsx`, `test/app/rootPage.test.ts`,
   `test/feed/feedModeTabs.test.tsx`, `test/landing/landingContent.test.tsx`, the module notes and
   `docs/Production/frontend-next/app-routes.md`. Amends 2026-10-16 (guests) and 2026-11-26 (navigation).
+
+### 2026-12-25 — Appeal reversals undo only their own decision (QA pass 2, D-5)
+
+- **Status:** Accepted (owner, 25 Dec 2026, chose "Appeal reversals", the fix recommended in
+  `note/2026-12-24-qa-pass/README.md` D-5).
+- **Context:**
+  - A reversed appeal against a suspension lifted the ban unless another moderation decision still banned the
+    person. That lifted an admin's separate direct ban, or the under-age restriction, too.
+  - A warning or suspension on content hidden for review also removed that content, but reversing it did not give
+    the content back.
+  - The moderation purge deleted a stored file when no chat message or post used it, even if an active evidence hold
+    or a product or website still did.
+- **Decision:**
+  - `users.ban_decision_id` (`migrate140`) records which decision caused a ban. It is set by `actOnReport`, and is
+    NULL for an admin's direct ban and the under-age restriction.
+  - `liftBan` (`backend/lib/appeals.ts`) unbans only when the reversed decision is that source. When another
+    suspension decision still stands, the ban stays and is recorded as coming from it.
+  - A reversed `warn` or `ban` that removed content (its `purge_after` is set only then) restores it, like
+    `remove_content`.
+  - `purgeRemovedContent` (`lib/moderationRetention.ts`) keeps a file that an active evidence hold, a product or a
+    website still uses.
+  - Existing bans are backfilled conservatively. One with no matching decision stays NULL, so a reversal never lifts
+    it; an admin can unban by hand.
+- **Sources:** `docs/trust-safety/ABUSE_REPORTING.md` (appeals and retention); EU Digital Services Act Art. 20(4)
+  (decisions found unfounded are reversed "without undue delay", which covers restoring content); the platform's
+  2026-12-09 decision 8 (evidence holds override purges).
+- **Rejected:** lifting every ban on a reversal (it undoes unrelated sanctions); never lifting bans automatically
+  (a person who wins an appeal would stay locked out until an admin acts).
+- **How to reverse:** restore the old `liftBan` query and the `remove_content`-only restore in `decideAppeal`, and drop
+  the extra still-used checks in `purgeRemovedContent`. The column can stay, or be dropped with the rollback in the
+  `migrate140.js` header.
+
+### 2026-12-25 — QA pass 2 smaller fixes (D-6)
+
+- **Status:** Accepted (owner, 25 Dec 2026, "Start the smaller fixes", the D-6 items in
+  `note/2026-12-24-qa-pass/README.md`). Two product choices inside it, the 7-day cash-on-delivery window and the
+  seller not editing the buyer's contact details, are **Proposed (owner to confirm)**.
+- **Decision:**
+  1. **Gift redemptions take an optional `Idempotency-Key`.** A repeat with the same key for the same code takes
+     nothing again and answers with the code as it is now (`gift_redemptions.idempotency_key`, unique per code,
+     migrate141). The owner screen sends one key per use and reuses it on a retry.
+  2. **One coupon-guessing limit.** `POST /api/coupons/validate` and quotes that carry a `coupon_code`
+     (`/api/direct-orders/quote`, `/menu/quote`) share 30 per 15 minutes (`lib/couponGuessLimit.ts`). Quotes without
+     a code keep only their own 120 per 15 minutes.
+  3. **Cash-on-delivery orders** (`POST /api/orders`) refuse a product with options (422 `OPTION_REQUIRED`; the
+     direct checkout takes the option and its price) and a product of a business hidden from the public (404). They
+     expire after 7 days unless the seller confirms them; the expiry job frees the stock and tells both sides.
+     *Proposed:* 7 days.
+  4. **Only the buyer (or an admin) changes the buyer's contact details** on an order (`buyer_name`, `buyer_email`,
+     `buyer_phone`, `delivery_address`); the seller gets 403 and can still write `notes`. *Proposed.*
+  5. **Each Stripe webhook keeps its own event record** (`webhook_events.endpoint`, primary key `(id, endpoint)`,
+     migrate141), so an event sent to both endpoints is handled by both. Rows from before are `legacy` and count as
+     handled for either, so nothing already processed runs again.
+  6. **Appeal-code tries are counted before the code is compared**, in one `UPDATE ... WHERE attempts < 5 RETURNING`,
+     so tries sent together can never compare more than 5 times against one code; the hourly counter answers 429 as
+     soon as it passes 10.
+- **Sources:** IETF draft "The Idempotency-Key HTTP Header Field" (httpapi WG); Stripe API docs on idempotent
+  requests and on webhook best practices (record processed event ids; one endpoint per purpose); OWASP ASVS 5.0 V2.4
+  and V6.3 (anti-automation, attempt limits applied before verification); OWASP API Security Top 10:2023 API4
+  (unrestricted resource consumption) and API6 (unrestricted access to sensitive business flows); OWASP Top 10:2025 A01
+  (access control: the counterparty must not change the other party's data); GDPR Art. 5(1)(d) (accuracy: the buyer
+  keeps their own details right). The two Proposed choices follow the common marketplace pattern (the buyer, not the
+  seller, changes where an order goes; an order nobody confirms is closed after a few days). The exact windows other
+  platforms use were not checked for this entry; 7 days was chosen to leave room for a phone call before delivery and
+  can be changed with one constant.
+- **Rejected:** a required key on redemption (would break older app versions); a lower limit on all quotes (quotes
+  without a code are needed for every basket change); keeping COD for products with options and pricing the option
+  there (a second checkout to keep in step with the direct one); letting the seller fix a typo in the address (a
+  seller could redirect an order; they can message the buyer instead); one shared event table with a check on event
+  type (types overlap: `checkout.session.completed` arrives at both); counting the try after the check (the race).
+- **How to reverse:** (1) stop sending the header and drop the column (rollback in migrate141); (2) restore the old
+  `app.use('/api/coupons/validate', ...)` line in `index.ts`; (3) remove the two checks and `payment_expires_at` in
+  `routes/orders.ts` POST `/` and the `cod` clause in `expireStaleDirectOrders`; change `COD_PENDING_DAYS` to change the
+  window; (4) remove the `BUYER_CONTACT_FIELDS` check in PUT `/:id`; (5) the migrate141 rollback (keeps one row per
+  event id); (6) the old `verifyCode` in `lib/appeals.ts`. Tests: `backend/test/db/qaPass2SmallFixes.db.test.js`,
+  `backend/__tests__/couponGuessLimit.test.ts`, `frontend-next/test/gifts/giftCards.test.tsx`.

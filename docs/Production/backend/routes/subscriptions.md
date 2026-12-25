@@ -28,3 +28,9 @@ Newly introduced as part of recent development; see source and git history for t
 ## 4. What does it touch?
 
 **Source:** `backend/routes/subscriptions.ts`
+
+## Event records (25 Dec 2026, QA pass 2 D-6)
+
+The webhook claims each event in `webhook_events` with `endpoint = 'subscriptions'` and releases only its own claim
+when handling fails. The order webhook keeps its own (`orders`), so an event sent to both is handled by both; rows
+from before migrate141 (`legacy`) count as handled. Checked in `backend/__tests__/subscriptionWebhook.test.ts`.

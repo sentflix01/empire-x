@@ -57,3 +57,9 @@ The four capacity bookings (`/bookings`, `/tour-bookings`, `/enrolments` for a c
 customer per business, otherwise 429 `HOLD_LIMIT`. A guest's booking is marked `unconfirmed_until` (30 minutes), and the
 emailed link carries a code. `POST /link/:token/confirm-contact` clears the mark and tells the business. The expiry job
 closes unconfirmed bookings quietly, and when the email cannot be sent the mark is cleared.
+
+## Cash-on-delivery expiry (25 Dec 2026, QA pass 2 D-6)
+
+`expireStaleDirectOrders` also closes a cash-on-delivery order (`payment_provider = 'cod'`) still `pending` after its
+`payment_expires_at` (7 days after it was placed; `routes/orders.ts`), frees its stock and tells the seller and the
+buyer that it was not confirmed. Nothing was charged.

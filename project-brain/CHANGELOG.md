@@ -1,5 +1,18 @@
 # Project Brain Changelog
 
+## 2026-12-25 — QA pass 2 smaller fixes
+
+- Owner request (DECISIONS 2026-12-25, QA pass 2 D-6): a retried gift redemption is taken once; quotes with a coupon
+  code share the coupon check's limit; cash-on-delivery orders check options and the business and expire after 7 days
+  (Proposed); only the buyer changes their contact details on an order (Proposed); each Stripe webhook keeps its own
+  event record; appeal-code tries are counted before the check. Migration 141.
+
+## 2026-12-25 — Appeal reversals undo only their own decision
+
+- Owner decision (DECISIONS 2026-12-25, QA pass 2 D-5): a reversed appeal lifts only the ban its decision caused
+  (`migrate140`, `users.ban_decision_id`) and gives back content a reversed warning or suspension removed. The
+  moderation purge keeps files that an evidence hold, a product or a website still uses.
+
 ## 2026-12-25 — Admin actions are audited; admin deletions are soft removals
 
 - Owner decision (DECISIONS 2026-12-25, QA pass 2 D-4): verification approve and reject, review hide and show,
@@ -304,6 +317,7 @@
 - Sample photos batch 107: eight weak gallery photos and one About photo replaced; the photo review scripts are now kept in the repository.
 - Sample photos batch 108: four weak top photos, two About photos and three gallery photos replaced.
 - Sample photos batch 109: five weak top photos, one About photo and three gallery photos replaced.
+- Sample photos batch 110: one weak top photo, three About photos and four gallery photos replaced.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

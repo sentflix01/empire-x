@@ -487,8 +487,13 @@ product on the server; client values for them are ignored.
 }
 ```
 **201:** the order (`pending`). The order row and its stock reservation are written in one
-transaction: either both exist or neither does.
-**409:** the stock changed while ordering. **422:** invalid quantity, your own product, not in stock.
+transaction: either both exist or neither does. An order the seller has not confirmed within 7 days expires
+(`payment_expires_at`; the expiry job sets it to `expired`, frees the stock and tells both sides; DECISIONS 2026-12-25,
+Proposed).
+**404:** the product's business is hidden from the public (its plan lapsed or its owner's account was deleted).
+**409:** the stock changed while ordering. **422:** invalid quantity, your own product, not in stock;
+**422 `OPTION_REQUIRED`:** the product has options (size, colour), which this route cannot take: order it through
+`POST /api/direct-orders` with a `variant_id` (QA pass 2 D-6).
 
 **Optional header `Idempotency-Key`** (audit NB-047): 8–128 characters of `A-Z a-z 0-9 . _ : -`,
 for example a UUID; a malformed key answers `422`. The client generates one key per checkout
@@ -529,6 +534,10 @@ Update order status. Requires auth (buyer, seller, or admin).
 **Request:** `{ "status": "completed" }`
 **Status values:** `pending | awaiting_payment | payment_reported | paid | confirmed | processing | shipped | delivered | completed | cancelled | expired`
 
+Other fields: `notes`, and the buyer's contact details `buyer_name`, `buyer_email`, `buyer_phone` and
+`delivery_address`. Only the buyer (or an admin) changes the contact details; the seller gets **403** "Only the buyer
+can change their contact details" (QA pass 2 D-6, DECISIONS 2026-12-25, Proposed).
+
 The seller moves goods `paid`/`confirmed` → `processing` → `shipped` → `delivered`. For service orders (`product_type` `room`, `rental`, `tour`, `event`, `catering`, `quote`) the seller may also set a `paid` or `confirmed` order straight to `completed`; the buyer cannot. Other changes return `403`.
 
 Order responses never include the private-link token hash or the receipt storage key; they include `has_receipt` instead.
@@ -558,7 +567,9 @@ Since the Business & Commerce audit (2026-11-27) it also returns what checkout c
 business set no zones) and, for a product, `options` (`[{ id, name, value, price, in_stock }]`).
 
 ### POST /api/direct-orders/quote
-Public (optional auth), 120 per 15 minutes. The full price before ordering, nothing stored.
+Public (optional auth), 120 per 15 minutes. A quote that carries a `coupon_code` also counts against the coupon
+check's limit (30 per 15 minutes, shared with `POST /api/coupons/validate` and `POST /api/direct-orders/menu/quote`),
+so quotes cannot test codes faster than the check (QA pass 2 D-6). The full price before ordering, nothing stored.
 Same body as `POST /api/direct-orders` or `POST /api/direct-orders/cart` (without buyer details).
 **200:** `{ currency, items: [{ product_id, variant_id, title, variant_label, quantity, unit_price,
 line_total }], subtotal, coupon_code, discount, delivery_method, delivery_zone, delivery_fee, total }`.
@@ -968,6 +979,10 @@ Offers and codes live under `/api/businesses/:businessId` (`backend/routes/giftC
 - `GET /gift-codes`: owner list (last 4 characters, balance or visits left, buyer and recipient name; never the code).
 - `POST /gift-codes/lookup` `{ code }` and `POST /gift-codes/redeem` `{ code, amount | visits, note? }`: owner, 20 tries a
   minute. A use never takes more than is left (409 with what is left), even when two run at once; expired codes answer 409.
+  `redeem` takes an optional `Idempotency-Key` header (8–128 of `A-Z a-z 0-9 . _ : -`; a malformed key answers 422): a
+  repeat with the same key for the same code takes nothing again and answers 200 with the code as it is now and
+  `Idempotent-Replayed: true`, even when the two arrive at once (`gift_redemptions.idempotency_key`, migrate141). The
+  owner screen sends one key per use and reuses it on a retry (QA pass 2 D-6).
 
 Buying is on the direct-order flow:
 - `POST /api/direct-orders/gifts` `{ offer_id, buyer_name, buyer_phone, buyer_email, recipient_name?, notes? }`: guests
@@ -1669,7 +1684,8 @@ Auth: a normal access token, **or** an appeal token from the signed-out flow (su
 Signed out. `start` always answers `200 { "sent": true }`; a 6-digit code (10 minutes) is emailed only when the
 address has an account with an appealable decision, at most 5 an hour per address (and 10 requests per 15 minutes per IP).
 `verify` answers `200 { appeal_token, expires_in: 1800 }` or `401 INVALID_CODE`; 5 wrong tries cancel a code, and
-10 wrong codes in an hour answer `429 TOO_MANY_ATTEMPTS`. The appeal token is accepted only by the two routes above;
+10 wrong codes in an hour answer `429 TOO_MANY_ATTEMPTS`. Each try is counted before the code is compared, in one update,
+so tries sent at the same moment can never compare more than 5 times against one code (QA pass 2 D-6). The appeal token is accepted only by the two routes above;
 every other route refuses it (`401 INVALID_TOKEN`).
 
 ### GET /api/appeals/queue?status=pending|upheld|reversed|all · POST /api/appeals/:id/decide `{ "outcome": "upheld" | "reversed", "note" }`
@@ -1677,7 +1693,10 @@ Admin only. Each queue row has `can_review` and `review_blocked_reason`. The adm
 review its appeal (`403 DIFFERENT_ADMIN_REQUIRED`) unless no other admin exists; that exception is stored as
 `same_reviewer: true` and in the audit log, and never applies to a `child_safety` decision. A note is required
 (`422 NOTE_REQUIRED`) and is sent to the person. `reversed` restores removed content (a listing comes back as a draft)
-or lifts the suspension (unless another suspension still stands) or withdraws the warning. The decision gets
+or lifts the suspension or withdraws the warning. A reversed suspension is lifted only when that decision caused the
+ban (`users.ban_decision_id`): an admin's direct ban or the under-age restriction stays, and when another suspension
+decision still stands the ban stays and is recorded as coming from it. A reversed warning or suspension that also
+removed content held for review gives the content back (DECISIONS 2026-12-25). The decision gets
 `appeal_pending = false`, `appeal_closed_at`, and `purge_after` = the later of 180 days after the decision and now
 (none after a reversal). Audit actions: `appeal.submit`, `appeal.upheld`, `appeal.reversed`.
 

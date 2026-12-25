@@ -66,8 +66,10 @@ describe('subscription webhook idempotency claim (F-C1)', () => {
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ received: true });
     const [claim] = callsMatching('INSERT INTO webhook_events');
-    expect(claim[0]).toContain('INSERT INTO webhook_events (id, type, processed_at)');
-    expect(claim[0]).toContain('ON CONFLICT (id) DO NOTHING RETURNING id');
+    // Its own record per endpoint (migrate141): an event the orders webhook also got is still handled here.
+    expect(claim[0]).toContain("INSERT INTO webhook_events (id, type, processed_at, endpoint) SELECT $1, $2, NOW(), 'subscriptions'");
+    expect(claim[0]).toContain("endpoint = 'legacy'");
+    expect(claim[0]).toContain('ON CONFLICT (id, endpoint) DO NOTHING RETURNING id');
     expect(claim[1]).toEqual(['evt_1', 'customer.subscription.deleted']);
     expect(callsMatching('event_id')).toHaveLength(0);
   });
@@ -90,7 +92,7 @@ describe('subscription webhook idempotency claim (F-C1)', () => {
 
     expect(response.status).toBe(500);
     const [release] = callsMatching('DELETE FROM webhook_events');
-    expect(release).toEqual(['DELETE FROM webhook_events WHERE id=$1', ['evt_fail']]);
+    expect(release).toEqual(["DELETE FROM webhook_events WHERE id=$1 AND endpoint='subscriptions'", ['evt_fail']]);
   });
 });
 

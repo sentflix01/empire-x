@@ -26,6 +26,7 @@ import { isUuid } from '../lib/uuidParams';
 import { isOwnerOrAdmin } from '../lib/roomTypes';
 import { isEnabled } from '../lib/featureFlags';
 import { findGiftCode, redeemGiftCode } from '../lib/giftCodes';
+import { readIdempotencyKey } from '../lib/idempotencyKey';
 
 const router = Router({ mergeParams: true });
 
@@ -230,22 +231,30 @@ router.post('/gift-codes/lookup', requireAuth, codeLimiter, async (req: Request,
 router.post('/gift-codes/redeem', requireAuth, codeLimiter, async (req: Request, res: Response) => {
   if (!idsOk(req, res)) return;
   const body = (req.body ?? {}) as Record<string, unknown>;
+  // An optional Idempotency-Key: a retried tap takes the amount once (QA pass 2 D-6).
+  const idempotency = readIdempotencyKey(req);
+  if (!idempotency.ok) { apiError.validationError(res, idempotency.error); return; }
+  const use = { amount: body.amount === undefined ? undefined : Number(body.amount), visits: body.visits === undefined ? undefined : Number(body.visits), note: (body.note as string) ?? null, idempotencyKey: idempotency.key };
   const client = await pool.connect();
   try {
     if (await featureOff(req, res) || !(await ownedBusiness(req, res))) return;
     await client.query('BEGIN');
-    const result = await redeemGiftCode(client as never, req.params.businessId, String(body.code ?? ''),
-      { amount: body.amount === undefined ? undefined : Number(body.amount), visits: body.visits === undefined ? undefined : Number(body.visits), note: (body.note as string) ?? null },
-      req.user!.id);
+    const result = await redeemGiftCode(client as never, req.params.businessId, String(body.code ?? ''), use, req.user!.id);
     if (!result.ok) {
       await client.query('ROLLBACK');
       res.status(result.status).json({ error: result.error });
       return;
     }
     await client.query('COMMIT');
+    if (result.replayed) res.set('Idempotent-Replayed', 'true');
     res.json({ code: result.view });
   } catch (err) {
     await client.query('ROLLBACK').catch(() => undefined);
+    // The same key arrived twice at once: the other request took the amount; answer with the code as it is now.
+    if ((err as { code?: string }).code === '23505' && use.idempotencyKey) {
+      const found = await findGiftCode(pool, req.params.businessId, String(body.code ?? '')).catch(() => null);
+      if (found) { res.set('Idempotent-Replayed', 'true').json({ code: found }); return; }
+    }
     logger.error({ err: (err as Error).message }, 'Redeem gift code failed');
     apiError.serverError(res, 'Could not use the code');
   } finally {

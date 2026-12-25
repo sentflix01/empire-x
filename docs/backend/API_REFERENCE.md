@@ -508,13 +508,13 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/businesses/:businessId/gift-offers` | ⚪ optional | routes/giftCards.ts:122 |
-| `POST` | `/api/businesses/:businessId/gift-offers` | 🔒 auth | routes/giftCards.ts:140 |
-| `PUT` | `/api/businesses/:businessId/gift-offers/:offerId` | 🔒 auth | routes/giftCards.ts:162 |
-| `DELETE` | `/api/businesses/:businessId/gift-offers/:offerId` | 🔒 auth | routes/giftCards.ts:185 |
-| `GET` | `/api/businesses/:businessId/gift-codes` | 🔒 auth | routes/giftCards.ts:200 |
-| `POST` | `/api/businesses/:businessId/gift-codes/lookup` | 🔒 auth | routes/giftCards.ts:216 |
-| `POST` | `/api/businesses/:businessId/gift-codes/redeem` | 🔒 auth | routes/giftCards.ts:230 |
+| `GET` | `/api/businesses/:businessId/gift-offers` | ⚪ optional | routes/giftCards.ts:123 |
+| `POST` | `/api/businesses/:businessId/gift-offers` | 🔒 auth | routes/giftCards.ts:141 |
+| `PUT` | `/api/businesses/:businessId/gift-offers/:offerId` | 🔒 auth | routes/giftCards.ts:163 |
+| `DELETE` | `/api/businesses/:businessId/gift-offers/:offerId` | 🔒 auth | routes/giftCards.ts:186 |
+| `GET` | `/api/businesses/:businessId/gift-codes` | 🔒 auth | routes/giftCards.ts:201 |
+| `POST` | `/api/businesses/:businessId/gift-codes/lookup` | 🔒 auth | routes/giftCards.ts:217 |
+| `POST` | `/api/businesses/:businessId/gift-codes/redeem` | 🔒 auth | routes/giftCards.ts:231 |
 
 ## hashtags — hashtags
 
@@ -528,12 +528,12 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/livez` | 🌐 public | index.ts:130 |
-| `GET` | `/readyz` | 🌐 public | index.ts:131 |
-| `GET` | `/api/health` | ⚪ optional | index.ts:355 |
-| `GET` | `/health` | ⚪ optional | index.ts:355 |
-| `GET` | `/api/metrics` | 👑 admin | index.ts:435 |
-| `GET` | `/metrics` | 👑 admin | index.ts:435 |
+| `GET` | `/livez` | 🌐 public | index.ts:131 |
+| `GET` | `/readyz` | 🌐 public | index.ts:132 |
+| `GET` | `/api/health` | ⚪ optional | index.ts:359 |
+| `GET` | `/health` | ⚪ optional | index.ts:359 |
+| `GET` | `/api/metrics` | 👑 admin | index.ts:439 |
+| `GET` | `/metrics` | 👑 admin | index.ts:439 |
 
 ## internalJobs — run scheduled jobs on request.
 
@@ -665,17 +665,17 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/orders/` | 🔒 auth | routes/orders.ts:78 |
-| `GET` | `/api/orders/sales-summary` | 🔒 auth | routes/orders.ts:121 |
-| `GET` | `/api/orders/session/:sessionId` | 🔒 auth | routes/orders.ts:137 |
-| `GET` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:145 |
-| `POST` | `/api/orders/` | 🔒 auth | routes/orders.ts:219 |
-| `PUT` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:331 |
-| `POST` | `/api/orders/checkout/session` | 🔒 auth | routes/orders.ts:417 |
-| `POST` | `/api/orders/webhook` | 🌐 public | routes/orders.ts:731 |
-| `POST` | `/api/orders/checkout/chapa` | 🌐 public | routes/orders.ts:767 |
-| `GET` | `/api/orders/chapa/status/:tx_ref` | 🔒 auth | routes/orders.ts:774 |
-| `GET` | `/api/orders/chapa/verify/:tx_ref` | 🌐 public | routes/orders.ts:787 |
+| `GET` | `/api/orders/` | 🔒 auth | routes/orders.ts:80 |
+| `GET` | `/api/orders/sales-summary` | 🔒 auth | routes/orders.ts:123 |
+| `GET` | `/api/orders/session/:sessionId` | 🔒 auth | routes/orders.ts:139 |
+| `GET` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:147 |
+| `POST` | `/api/orders/` | 🔒 auth | routes/orders.ts:227 |
+| `PUT` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:349 |
+| `POST` | `/api/orders/checkout/session` | 🔒 auth | routes/orders.ts:440 |
+| `POST` | `/api/orders/webhook` | 🌐 public | routes/orders.ts:754 |
+| `POST` | `/api/orders/checkout/chapa` | 🌐 public | routes/orders.ts:794 |
+| `GET` | `/api/orders/chapa/status/:tx_ref` | 🔒 auth | routes/orders.ts:801 |
+| `GET` | `/api/orders/chapa/verify/:tx_ref` | 🌐 public | routes/orders.ts:814 |
 
 ## polls — polls
 
