@@ -288,12 +288,17 @@
       },
       "personal": {
         "label": "Personal feed",
-        "alt": "The Personal feed: a friend's photo post"
+        "alt": "The Personal feed: a friend's photo post",
+        "alt2": "The app with the Social tab selected: a photo post from a kitchen's owner",
+        "alt3": "The app with the Social tab selected: a designer's photo post, its menu open to switch between his Personal Profile and his Business Profile"
       },
       "business": {
         "label": "Business feed",
-        "alt": "The Business feed: a market 0.5 km away, with its catalogue and Order buttons"
-      }
+        "alt": "The Business feed: a market 0.5 km away, with its catalogue and Order buttons",
+        "alt2": "The app with the Business tab selected: a clinic's card with its services and booking",
+        "alt3": "The app with the Business tab selected: a clinic's contact strip, then a fashion house's products with Order buttons"
+      },
+      "toggleNote": "On every post, switch between the person and their business in one tap."
     },
     "heroPostPhoto": "Post a photo.",
     "heroGetWebsite": "Get a website.",

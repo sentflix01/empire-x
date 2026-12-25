@@ -97,3 +97,13 @@ DECISIONS 2026-12-25, "Landing page: \"Post a photo. Get a website.\", for every
   For every kind, Safe and private in trust.
 - **No other names:** no other platform, payment provider, bank or photo site is named; the demo photo
   credit names the photographers (`DEMO_PHOTO_CREDITS`).
+
+## Since 25 Dec 2026 (later): the real feeds in "One app, two feeds"
+
+DECISIONS 2026-12-25, "Guests open the feed; the landing shows the real feeds; one blue, sticky feed switch".
+The two phone screens are now screens of the app (`/landing/feed-social-*.webp`,
+`/landing/feed-business-*.webp`, 360 × 844 and 576 × 1350), each with the Social | Business switch on top
+and its own tab selected. The Social screen has a post's "…" menu open on Personal Profile / Business Profile;
+the line under both screens is `feeds.toggleNote` (`data-testid="landing-feeds-toggle"`). The alt texts are
+`feeds.personal.alt3` and `feeds.business.alt3`. The old stills and `feeds.*.alt` / `alt2` texts stay unused.
+

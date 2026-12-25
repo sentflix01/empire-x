@@ -94,6 +94,8 @@ documents when verified; do not copy stale values into new work.
   feeds, search, showroom pages and cache keys; Demo payments never reach real
   providers. This replaces "Explore as guest shows Demo content only".
 - **Related documentation:** [Platform model decisions](../docs/decisions/platform-model-decisions.md) §7
+- **Update 2026-12-25 (owner):** Opening the app (`/`) now takes guests to the feed, read-only as above,
+  instead of the landing page. See "Guests open the feed…", 2026-12-25.
 
 ### 2026-10-16 — Demo businesses simulate their core flows, built through the builder
 
@@ -1859,6 +1861,7 @@ items in the open list until confirmed.
 - **Consequences:** Code: `frontend-next/components/layout/AppLayout.tsx`, `components/feed/FeedModeTabs.tsx`, `views/Home.tsx`, `components/PageGuide.tsx` (new "Social or Business" step); `backend/lib/featureFlags.ts`, `routes/flags.ts`. Tests: `frontend-next/test/layout/navigationV2.test.tsx`, `test/feed/feedModeTabs.test.tsx`, `backend/test/db/navigationFlag.db.test.js`. New labels' Amharic drafts: `frontend-next/locales/review/am-2026-11-26.csv`.
 - **Update 2026-11-27 (owner):** One Settings on phones. The bottom bar's **Settings** opens the settings menu (Language, Theme, Account Settings, Analytics, Admin Panel for admins; guests get Language and Theme) that used to sit behind a second Settings button in the More drawer's footer; the footer keeps only **Log out** (or Sign in). `/settings` already redirects to Account Settings, so nothing is lost. Code: `components/layout/PhoneSettingsMenu.tsx`. Flag off keeps the earlier drawer footer.
 - **Update 2026-12-23 (owner):** The bottom bar is **More, Businesses, Marketplace, My business**; Settings is back beside Log out in the More menu, still the one Settings entry on phones. See "My business", 2026-12-23.
+- **Update 2026-12-25 (owner):** The selected Social | Business tab is the brand blue for both feeds (Business was purple), and the tabs stick under the top bar while the feed scrolls. See "Guests open the feed…", 2026-12-25.
 
 ### 2026-11-26 — Language picker: by country or by language, with flags and nearby suggestions
 
@@ -4613,3 +4616,38 @@ items in the open list until confirmed.
   `locales/en.json`, `locales/am.json`, `language/*.xlsx`, `test/landing/landingContent.test.tsx`,
   `e2e/landing-hero-fit.spec.ts`, the module notes, `docs/brand/COLOR_SYSTEM.md`. Amends the 2026-11-14 landing
   decisions and the 2026-12-24 hero line.
+
+### 2026-12-25 — Guests open the feed; the landing shows the real feeds; one blue, sticky feed switch
+
+- **Status:** Accepted (owner, 25 Dec 2026, "Build it properly" after three previews)
+- **Decision owner:** Project owner
+- **Decision:**
+  1. **Opening the app goes to the feed for everyone.** `/` redirects to `/feed`; guests browse the public
+     business feed with the "Browsing as a guest" banner (2026-10-16 rules unchanged). The landing page stays
+     at `/landing`, linked as "Landing" in the guest top bar. Before, guests were sent to `/landing`.
+  2. **"One app, two feeds" on the landing shows screens of the real app,** 360 × 844 like a phone, each with
+     the Social | Business switch on top and its own tab selected. The Social screen shows a post with its
+     "…" menu open on **Personal Profile · Active / Business Profile**, and a line under both screens reads
+     "On every post, switch between the person and their business in one tap." The Business screen shows a
+     clinic's contact strip, then a fashion house's products with Order buttons.
+  3. **The Social | Business switch** is the brand blue (`bg-primary`) for whichever tab is selected, and
+     sticks under the 56 px top bar (`sticky top-14`) so the feed can be switched from anywhere.
+- **Why:** The owner wants people to explore before signing up, to see on the landing that one person is both a
+  person and a business and can switch easily, and one consistent blue instead of purple for the Business tab.
+- **How the screens were made:** from the app on the local stack with the Demo sample data, dark theme. For the
+  picture only: the floating help and assistant buttons, post tickers on the Social screen and the local test
+  shop were hidden, and the clinic card was placed above the fashion house as on the live site. All names and
+  businesses are the fictional Demo samples; the faces are the Demo seed's stock photos.
+- **Options rejected:** using the owner's screenshots as they were (open profile menus from another session,
+  floating buttons over the content, not sharp at every size); purple kept for Business in the switch.
+- **Not changed:** the business identity purple elsewhere (avatars, cards, badges); the captions "Personal feed"
+  and "Business feed"; the switch labels have no Amharic translation yet and show in English.
+- **How to reverse:** `app/page.tsx` — put back the `access_token` cookie check and `redirect('/landing')` for
+  guests. `components/feed/FeedModeTabs.tsx` — drop `sticky top-14 z-30` and set
+  `style={{ background: IDENTITY[tab.value].css }}` on the selected tab. `components/landing/LandingContent.tsx` —
+  the old stills (`/promo/hero-start-*-poster.webp`, `HERO_SHOT`) and texts (`feeds.*.alt`) are still there.
+- **Consequences:** `frontend-next/app/page.tsx`, `components/feed/FeedModeTabs.tsx`,
+  `components/landing/LandingContent.tsx`, `public/landing/feed-{social,business}-{360,576}.webp`,
+  `locales/en.json`, `locales/am.json`, `language/*.xlsx`, `test/app/rootPage.test.ts`,
+  `test/feed/feedModeTabs.test.tsx`, `test/landing/landingContent.test.tsx`, the module notes and
+  `docs/Production/frontend-next/app-routes.md`. Amends 2026-10-16 (guests) and 2026-11-26 (navigation).
