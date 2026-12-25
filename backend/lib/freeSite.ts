@@ -7,7 +7,8 @@ import type { Response } from 'express';
 import pool from '../db/pool';
 import { TIER_LIMITS, maxItemsFor, nextForItems, type Tier } from './subscriptionPlans';
 
-const { getRequiredBusinessTier } = require('./builderSectionRequirements') as {
+const { getRequiredBusinessTier, sectionsFitFree } = require('./builderSectionRequirements') as {
+  sectionsFitFree: (sections: unknown, kept?: string[] | null) => boolean;
   getRequiredBusinessTier: (sections: unknown, kept?: string[] | null) => string | null;
 };
 
@@ -104,11 +105,14 @@ export async function activateFreeSite(businessId: string): Promise<void> {
   );
 }
 
-/** Whether the business's website would stay online on Free: exactly one published site, basic sections, within the item limit. */
+/**
+ * Whether the business's website would stay online on Free: exactly one published site, basic sections, within the
+ * item limit. A photo behind a section does not take it offline: visitors see the section without it.
+ */
 export async function fitsFree(businessId: string): Promise<boolean> {
   const { rows } = await pool.query<{ sections: unknown; kept_sections: string[] | null }>(
     `SELECT sections, kept_sections FROM showrooms WHERE business_id = $1 AND status = 'published' LIMIT 2`, [businessId]);
-  return rows.length === 1 && isSmallSite(rows[0].sections, rows[0].kept_sections) && await itemCount(businessId) <= FREE_MAX_ITEMS;
+  return rows.length === 1 && sectionsFitFree(rows[0].sections, rows[0].kept_sections) && await itemCount(businessId) <= FREE_MAX_ITEMS;
 }
 
 /**

@@ -129,6 +129,15 @@ describe('builder section subscription requirements', () => {
     }
   });
 
+  it('a photo behind a section needs Premium, a colour does not; Studio agrees', () => {
+    const site = (bg: Record<string, string>) => [{ type: 'hero' }, { type: 'about', ...bg }];
+    const photo = { bg: 'photo', bgPhoto: 'https://cdn.test/a.jpg' };
+    expect(getRequiredBusinessTier(site(photo))).toBe('premium');
+    expect(getRequiredBusinessTier([...site(photo), { type: 'rooms' }])).toBe('pro');
+    for (const bg of [{ bg: 'sand' }, { bg: 'photo' }, { bg: 'sand', bgPhoto: photo.bgPhoto }]) expect(getRequiredBusinessTier(site(bg as never))).toBe('normal');
+    expect(getSectionPlanRequirement(['hero', 'about'], null, { 'about.bg': 'photo', 'about.bgPhoto': photo.bgPhoto }).tier).toBe('premium');
+  });
+
   it('accepts the builder JSON payload and rejects malformed section data', () => {
     expect(getRequiredBusinessTier('[{"type":"booking"}]')).toBe('premium');
     expect(getRequiredBusinessTier('{not-json')).toBeNull();

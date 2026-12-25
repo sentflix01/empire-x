@@ -275,6 +275,14 @@
 .biz-text { color: var(--biz-text); }
 .dark .biz-text { color: var(--biz-text-dark); }
 
+/* The background an owner chose for a section (components/showroom/SectionBackground.tsx):
+   the section's own tint goes, the business colour gets a little stronger on a tint
+   (4.5:1), and a section that draws nothing leaves no empty band. */
+[data-section-bg]:not([data-section-bg="photo"]) > *, [data-section-panel] > * { background-color: transparent; }
+[data-section-bg]:not([data-section-bg="photo"]) .biz-text { color: color-mix(in srgb, var(--biz-text) 85%, black); }
+.dark [data-section-bg]:not([data-section-bg="photo"]) .biz-text { color: color-mix(in srgb, var(--biz-text-dark) 85%, white); }
+[data-section-bg]:empty, [data-section-bg="photo"]:has(> [data-section-panel]:empty), [data-section-bg]:has(> [data-section-panel] > div:only-child:empty) { display: none; }
+
 /* Hexagonal clip path for story frames */
 .clip-hexagon-outer,
 .clip-hexagon {

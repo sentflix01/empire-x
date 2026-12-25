@@ -16,6 +16,7 @@ const showroomApi = vi.hoisted(() => ({ filter: vi.fn(), update: vi.fn() }));
 vi.mock('@/lib/api/entities', () => ({ entities: { Showroom: showroomApi } }));
 const http = vi.hoisted(() => ({ post: vi.fn() }));
 vi.mock('@/lib/api/client', () => ({ default: http, apiFetch: vi.fn() }));
+vi.mock('@/lib/useFeatureFlag', () => ({ useFeatureFlag: (_route: string, fallback = true) => fallback }));
 
 import WebsiteSectionsPanel from '@/components/profile/WebsiteSectionsPanel';
 import { toast } from 'sonner';

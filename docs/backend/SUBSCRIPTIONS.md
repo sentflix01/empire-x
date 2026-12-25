@@ -39,6 +39,11 @@ Not how many there are (owner, 2026-12-23; a page holds 40 at most, a technical 
 | Premium (31) | booking, gift_cards, inventory_catalog, catering, event_request, school_application, vehicles_for_sale, properties, animals, job_openings, newsletter, offer, feed_ticker, branches, map, video, portfolio, before_after, process, cta, caseStudies, partners, awards, industries, save_showroom, info_table, downloads, countdown, compare, journey, payment_plan |
 | Pro (9) | rooms, tours, rentals, classes, parcel_tracking, live_location_tracking, waiting_list, loyalty_card, memberships |
 
+**Backgrounds (2026-12-25).** A section can have `bg`: `white`, `grey`, `blue`, `violet`, `green`, `sand` or `rose` on every
+level, or `photo` with `bgPhoto` from Premium. A website with a photo behind a section therefore needs at least Premium to
+publish (402). When the plan ends the website moves to Free and stays online; visitors see the section without the photo and
+the choice stays saved (`sectionsForTier`, `sectionsFitFree` in `backend/lib/builderSectionRequirements.js`).
+
 **Websites from before 2026-12-23 keep what they had.** `showrooms.kept_sections` (migrate133) lists the types on that
 website that moved up; it keeps them at the earlier level (`EARLIER_SECTION_TIERS`). Clients cannot write it, and another
 website of the same owner follows the new levels.

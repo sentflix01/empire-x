@@ -90,6 +90,7 @@ router.get([
   '/studio-inline-items',
   '/studio-inline-list-items',
   '/studio-section-drag',
+  '/section-backgrounds',
   '/studio-add-missing-words',
   '/studio-inline-details',
   '/studio-words-menu',

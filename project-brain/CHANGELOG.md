@@ -1,5 +1,10 @@
 # Project Brain Changelog
 
+## 2026-12-25 — Choose a background for each website section
+
+- Design options, step 1 (DECISIONS 2026-12-25): white, grey, blue, violet, green, sand and rose on every level, a photo
+  with Premium. Existing websites look the same until their owner chooses. Flag `section_backgrounds`.
+
 ## 2026-12-25 — Coupon uses are reserved when the order is placed
 
 - Owner decision (DECISIONS 2026-12-25, QA pass 2 D-2): an open order holds one use of its coupon, so a single-use

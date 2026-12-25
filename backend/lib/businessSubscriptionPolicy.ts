@@ -5,6 +5,7 @@ import { featureIncluded, maxItemsFor, nextForItems, TIER_LIMITS, type Tier } fr
 const sectionRequirements = require('./builderSectionRequirements') as {
   BUILDER_SECTION_TIERS: { freemium: readonly string[]; premium: readonly string[]; pro: readonly string[] };
   getRequiredBusinessTier: (sections: unknown, kept?: string[] | null) => BusinessPlanTier | null;
+  sectionsFitFree: (sections: unknown, kept?: string[] | null) => boolean;
   sectionsForTier: <T>(sections: T, tier: string, kept?: string[] | null) => T;
   tierIncludesSection: (tier: string, type: string, kept?: string[] | null) => boolean;
 };
@@ -35,6 +36,10 @@ export async function publishRefusal(businessId: string, ownerId: string, draftI
   }
   if (blocker && blocker !== 'sections') return refuse('premium', blocker, FREE_SITE_BLOCKER_MESSAGES[blocker]);
   const required = getRequiredBusinessTier(sections, await keptSections(draftId)) === 'pro' ? 'pro' : 'premium';
+  // Every section fits Free, so it is a photo behind a section that needs Premium.
+  if (required === 'premium' && sectionRequirements.sectionsFitFree(sections, await keptSections(draftId))) {
+    return refuse(required, 'sections', 'A photo behind a section requires the Premium plan. Choose a colour in Showroom Studio to publish on Free.');
+  }
   return refuse(required, 'sections', `Your selected sections require the ${required === 'pro' ? 'Pro' : 'Premium'} plan to publish.`);
 }
 

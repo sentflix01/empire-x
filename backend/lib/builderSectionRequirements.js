@@ -68,12 +68,22 @@ function tierIncludesSection(tier, key, kept) {
   return (RANK[tier] ?? 0) >= RANK[sectionTier(key, kept)];
 }
 
+/** A photo behind a section (design options, DECISIONS 2026-12-25) comes with Premium; the named colours are on every level. */
+const hasPhotoBackground = (section) => section?.bg === 'photo' && typeof section.bgPhoto === 'string' && section.bgPhoto !== '';
+
 /** 'normal' means it publishes on Free (lib/freeSite.ts). The Normal plan itself is not sold. */
 function getRequiredBusinessTier(value, kept) {
   const sections = normalizeSections(value);
   if (!sections) return null;
   const highest = sections.map((s) => sectionTier(String(s.type ?? s.key), kept)).reduce((a, b) => (RANK[b] > RANK[a] ? b : a));
-  return highest === 'freemium' ? 'normal' : highest;
+  if (highest === 'freemium') return sections.some(hasPhotoBackground) ? 'premium' : 'normal';
+  return highest;
+}
+
+/** Whether Free includes every section type here; false for sections that are not valid. */
+function sectionsFitFree(value, kept) {
+  const sections = normalizeSections(value);
+  return !!sections && sections.every((s) => sectionTier(String(s.type ?? s.key), kept) === 'freemium');
 }
 
 /** The sections a level includes, in order; the others stay saved but are not shown to visitors. */
@@ -83,11 +93,15 @@ function sectionsForTier(value, tier, kept) {
   if (typeof list === 'string') { try { list = JSON.parse(list); } catch { return value; } }
   if (!Array.isArray(list)) return value;
   const included = list.filter((section) => tierIncludesSection(tier, String(section?.type ?? section?.key), kept));
-  if (included.length === list.length) return value;
-  return typeof value === 'string' ? JSON.stringify(included) : included;
+  // Below Premium a section keeps its words and loses only the photo behind it; the photo stays saved.
+  const plain = RANK[tier] >= RANK.premium || !included.some(hasPhotoBackground) ? included
+    : included.map((section) => { if (!hasPhotoBackground(section)) return section; const { bg: _bg, bgPhoto: _photo, ...rest } = section; return rest; });
+  if (plain === included && included.length === list.length) return value;
+  return typeof value === 'string' ? JSON.stringify(plain) : plain;
 }
 
 module.exports = {
-  sectionsForTier, sectionTier, tierIncludesSection, BUILDER_SECTION_TIERS, EARLIER_SECTION_TIERS,
+  sectionsFitFree,
+  hasPhotoBackground, sectionsForTier, sectionTier, tierIncludesSection, BUILDER_SECTION_TIERS, EARLIER_SECTION_TIERS,
   KNOWN_SECTIONS, RETIRED_SECTIONS, normalizeSections, getRequiredBusinessTier,
 };

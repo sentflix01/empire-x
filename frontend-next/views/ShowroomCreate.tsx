@@ -384,10 +384,10 @@ function ShowroomCreate({
   );
   // Section types an older website keeps at their earlier level (server: showrooms.kept_sections).
   const [keptSections, setKeptSections] = useState<string[]>([]);
-  const sectionPlanRequirement = getSectionPlanRequirement(activeSections, keptSections);
   const [formData, setFormData] = useState<Record<string, any>>(
     getDefaultFormData(templateName, categoryParam, sampleParam, sampleOptionsRef.current)
   );
+  const sectionPlanRequirement = getSectionPlanRequirement(activeSections, keptSections, formData);
 
   // Bumped to load the owner's businesses again after a failure.
   const [businessesReload, setBusinessesReload] = useState(0);

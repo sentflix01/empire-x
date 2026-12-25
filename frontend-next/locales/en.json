@@ -4422,6 +4422,20 @@
     }
   },
   "builder": {
+    "background": {
+      "title": "Background",
+      "auto": "As designed",
+      "white": "White",
+      "grey": "Grey",
+      "blue": "Blue",
+      "violet": "Violet",
+      "green": "Green",
+      "sand": "Sand",
+      "rose": "Rose",
+      "photo": "Photo",
+      "photoLabel": "Background photo",
+      "photoHint": "Your words stay on a plain panel, so they are easy to read on any photo. A photo background needs the Premium or Pro plan."
+    },
     "sections": {
       "hero": {
         "label": "Top of your page",

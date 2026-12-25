@@ -147,7 +147,7 @@ export default function WebsiteHistoryDialog({ showroomId, phone, previewMode, b
 
   const opened = versions?.find((v) => v.id === openId) ?? null;
   const site = opened && copy?.id === opened.id ? copy.site : null;
-  const needsPlan = site && plan ? planShort(site.activeSections, plan, undefined, keptSections) : null;
+  const needsPlan = site && plan ? planShort(site.activeSections, plan, undefined, keptSections, site.formData) : null;
   const photosGone = site && missing.id === openId ? missing.srcs.length : 0;
   const showList = !phone || !opened;
   const back = () => { setOpenId(null); window.setTimeout(() => headingRef.current?.focus(), 0); };

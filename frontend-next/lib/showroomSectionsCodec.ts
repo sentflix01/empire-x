@@ -5,6 +5,7 @@
  * both use it, so a site edited in either place saves the same way.
  */
 import { getSectionType } from '@/lib/builderSections';
+import { STYLE_KEYS, styleKey } from '@/lib/sectionBackground';
 
 export interface EditableSections {
   /** Section keys in display order, e.g. ["hero", "about", "products"]. */
@@ -43,7 +44,12 @@ export function parseShowroomSections(raw: unknown): EditableSections {
     .filter((key): key is string => typeof key === 'string' && Boolean(getSectionType(key)));
   const fields: Record<string, unknown> = Object.assign({}, ...saved
     .filter((section): section is Record<string, unknown> => Boolean(section) && typeof section === 'object' && !Array.isArray(section))
-    .map(({ type: _type, ...rest }) => rest));
+    .map(({ type, bg, bgPhoto, ...rest }) => ({
+      ...rest,
+      // The background belongs to its section, not to a field name of its own.
+      ...(bg !== undefined ? { [styleKey(String(type), 'bg')]: bg } : {}),
+      ...(bgPhoto !== undefined ? { [styleKey(String(type), 'bgPhoto')]: bgPhoto } : {}),
+    })));
   // Sites made from the premium sample before 15 Nov 2026 stored their numbers
   // as `value`; the form and the page read `number`.
   if (Array.isArray(fields.stats)) {
@@ -61,6 +67,8 @@ export function serializeShowroomSections(keys: string[], fields: Record<string,
     if (!sec) return [];
     const data: Record<string, unknown> = { type: key };
     sec.fields.forEach((f) => { if (fields[f.key] !== undefined) data[f.key] = fields[f.key]; });
+    // "As designed" stores nothing, so an untouched section saves as before.
+    STYLE_KEYS.forEach((k) => { const v = fields[styleKey(key, k)]; if (v) data[k] = v; });
     return [data];
   });
 }

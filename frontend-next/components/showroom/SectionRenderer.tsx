@@ -1,4 +1,6 @@
 import SafeImage from '@/components/ui/SafeImage';
+import SectionBackground from '@/components/showroom/SectionBackground';
+import { sectionBackground } from '@/lib/sectionBackground';
 import { itemChoiceLists } from '@/lib/itemChoices';
 /**
  * Shared section renderer for business mini-websites and showrooms.
@@ -212,7 +214,15 @@ interface SectionRendererProps {
   exportLots?: string[];
 }
 
-export default function SectionRenderer({
+/** One section of a website, on the background its owner chose (lib/sectionBackground.ts). */
+export default function SectionRenderer(props: SectionRendererProps) {
+  const backgroundsOn = useFeatureFlag('section-backgrounds', true);
+  const choice = backgroundsOn ? sectionBackground(props.section) : null;
+  const content = <SectionContent {...props} />;
+  return choice ? <SectionBackground choice={choice}>{content}</SectionBackground> : content;
+}
+
+function SectionContent({
   section,
   sectionIndex,
   products = [],

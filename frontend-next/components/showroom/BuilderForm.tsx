@@ -12,6 +12,8 @@ import type { ExternalDataSource } from "../../types/externalApi";
 import { apiFetch } from '@/lib/api/client';
 import ProductPicker from "./ProductPicker";
 import PhotoField from "./PhotoField";
+import BackgroundField from '@/components/showroom/BackgroundField';
+import { styleKey } from '@/lib/sectionBackground';
 import FileField from "@/components/showroom/FileField";
 import { GOOD_TO_KNOW_KINDS } from "@/lib/goodToKnow";
 import HoursField from "./HoursField";
@@ -515,6 +517,7 @@ function SectionWithExternalSource({
       {/* Manual fields; an enabled external source replaces the list (Requirement 10.4). */}
       <div className="p-3 space-y-3">
         <SectionFields sec={sec} secKey={secKey} formData={formData} onChange={onChange} hideRepeater={hasActiveSource && isSourceEnabled} />
+        <BackgroundField secKey={secKey} bg={formData[styleKey(secKey, 'bg')]} photo={formData[styleKey(secKey, 'bgPhoto')]} onChange={onChange} />
 
         {/* Disabled source indicator: show which section's data is being used */}
         {hasActiveSource && !isSourceEnabled && repeaterField && (
@@ -643,6 +646,7 @@ function BuilderFormInner({ activeSections, formData, onChange, showroomId }: Om
                 <SectionHeader sec={sec} />
                 <div className="p-3 space-y-3">
                   <SectionFields sec={sec} secKey={secKey} formData={formData} onChange={onChange} />
+                  <BackgroundField secKey={secKey} bg={formData[styleKey(secKey, 'bg')]} photo={formData[styleKey(secKey, 'bgPhoto')]} onChange={onChange} />
                 </div>
               </div>
             );

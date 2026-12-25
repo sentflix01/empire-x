@@ -10,6 +10,7 @@ import React from 'react';
 
 const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), delete: vi.fn() }));
 vi.mock('@/lib/api/client', () => ({ default: http, apiFetch: vi.fn() }));
+vi.mock('@/lib/useFeatureFlag', () => ({ useFeatureFlag: (_route: string, fallback = true) => fallback }));
 vi.mock('next/link', () => ({ default: ({ href, children, ...p }: { href: string; children: React.ReactNode }) => <a href={href} {...p}>{children}</a> }));
 vi.mock('next/navigation', () => ({ notFound: () => { throw new Error('NOT_FOUND'); }, useRouter: () => ({ push: vi.fn() }) }));
 
