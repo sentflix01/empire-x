@@ -1,4 +1,5 @@
 'use client';
+import TryDemoButton from '@/components/landing/TryDemoButton';
 import { userInitial as initialOf } from '@/lib/userInitial';
 import React, { useState, useEffect, useRef } from "react";
 import { entities } from "@/lib/api/entities";
@@ -626,9 +627,11 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                   <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span className="hidden whitespace-nowrap min-[360px]:inline">{tr('shell.landing')}</span>
                 </Link>
-                <Link href={`/login?return=${encodeURIComponent(pathname)}`} className="inline-flex h-9 items-center justify-center rounded-xl px-2.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground sm:px-3 sm:text-sm">{tr('shell.signIn')}</Link>
-                <Link href="/register" className="inline-flex h-9 items-center justify-center rounded-xl bg-primary px-2.5 text-xs font-bold text-primary-foreground transition-colors hover:bg-primary-hover sm:px-3 sm:text-sm">{tr('shell.join')}</Link>
-                {authChecked && <span role="img" title={tr('shell.browsingAsGuest')} aria-label={tr('shell.guestSession')} className="ml-1 flex h-8 w-8 items-center justify-center rounded-full border border-border bg-secondary text-muted-foreground">
+                <Link href={`/login?return=${encodeURIComponent(pathname)}`} className="inline-flex h-9 items-center justify-center whitespace-nowrap rounded-xl px-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground sm:px-3 sm:text-sm">{tr('shell.signIn')}</Link>
+                {/* The demo, where Join was (owner, 25 Dec 2026): a guest now sees there is a demo.
+                    "Join free" stays in the guest banner under the bar. */}
+                <TryDemoButton label={tr('shell.tryDemo')} className="inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap max-[359px]:[&>svg]:hidden rounded-xl bg-primary px-2.5 text-xs font-bold text-primary-foreground transition-colors hover:bg-primary-hover disabled:cursor-wait disabled:opacity-70 sm:px-3 sm:text-sm" />
+                {authChecked && <span role="img" title={tr('shell.browsingAsGuest')} aria-label={tr('shell.guestSession')} className="ml-1 hidden h-8 w-8 min-[360px]:flex items-center justify-center rounded-full border border-border bg-secondary text-muted-foreground">
                   <UserRound className="h-4 w-4" />
                 </span>}
               </>

@@ -5,6 +5,8 @@ import { TEXT_LIMITS } from "@/lib/textLimits";
 import NextImage from 'next/image';
 import { entities, type Post } from "@/lib/api/entities";
 import type { AuthUser } from "@/lib/AuthContext";
+import StoryRing from "@/components/stories/StoryRing";
+import { useStories } from "@/components/stories/StoriesProvider";
 import { Image, Send, X } from "lucide-react";
 import { uploadFile } from "@/lib/uploadFile";
 import { useTranslation } from 'react-i18next';
@@ -15,6 +17,7 @@ interface CreatePostFormProps {
 }
 
 export default function CreatePostForm({ user, onPostCreated }: CreatePostFormProps) {
+  const stories = useStories();
   const [content, setContent] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -78,12 +81,18 @@ export default function CreatePostForm({ user, onPostCreated }: CreatePostFormPr
 
       {/* Single row: avatar + input with icons inside */}
       <div className="flex items-center gap-2">
-        {/* User avatar */}
-        <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-semibold text-xs shrink-0 overflow-hidden">
-          {user?.avatar_url
-            ? <NextImage src={user.avatar_url} alt={`${user.full_name || 'User'}'s avatar`} width={32} height={32} className="w-full h-full object-cover" unoptimized />
-            : userInitial(user)}
-        </div>
+        {/* User avatar, with "+" to add a story and a ring when you have one (DECISIONS 2026-12-25). */}
+        {(() => {
+          const avatar = (
+            <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-semibold text-xs shrink-0 overflow-hidden">
+              {user?.avatar_url
+                ? <NextImage src={user.avatar_url} alt={`${user.full_name || 'User'}'s avatar`} width={32} height={32} className="w-full h-full object-cover" unoptimized />
+                : userInitial(user)}
+            </div>
+          );
+          const mine = stories?.addKind === 'personal' ? stories.forUser(user?.id) : null;
+          return <StoryRing group={mine} name={user?.full_name || 'User'} fallback={avatar} addable>{avatar}</StoryRing>;
+        })()}
 
         {/* Input with icons inside on the right */}
         <div className="flex-1 min-w-0 flex items-center bg-secondary/50 rounded-full px-3 py-1.5 gap-2 border border-border/30 focus-within:border-primary/30 transition-colors">
