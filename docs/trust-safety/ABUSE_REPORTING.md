@@ -2,7 +2,7 @@
 
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
-> **Last Updated:** 2026-12-09 — 2026-12-09: templates use the in-app and `/appeal` route, 180 days (NB-012); child-safety reports, evidence holds and the 180-day purge of removed content (DECISIONS 2026-12-09, decisions 2 and 8)
+> **Last Updated:** 2026-12-25 — 2026-12-25: reversed appeals undo only their own decision, purges keep held and shared files (QA pass 2 D-5). 2026-12-09: templates use the in-app and `/appeal` route, 180 days (NB-012); child-safety reports, evidence holds and the 180-day purge of removed content (DECISIONS 2026-12-09, decisions 2 and 8)
 
 ---
 
@@ -102,7 +102,14 @@
 >    marks the decision `purged_at` and writes one `moderation.purge` audit row
 >    with counts. Content removed with the admin Content tab buttons has no
 >    decision row and counts from `removed_at`. Purged content cannot be restored.
-> 8. **Account deletion keeps evidence:** posts, comments and messages that
+>    A stored file is kept while another kept row still uses it (a chat
+>    message, a post, a product, a website) or an active evidence hold lists
+>    it (DECISIONS 2026-12-25).
+> 8. **Reversed appeals** undo only their own decision (DECISIONS 2026-12-25):
+>    a reversed suspension is lifted only when that decision caused the ban
+>    (an admin's separate ban stays), and a reversed warning or suspension
+>    that also removed content held for review gives the content back.
+> 9. **Account deletion keeps evidence:** posts, comments and messages that
 >    were removed, are hidden pending review, are reported (open report), are
 >    under appeal or under an evidence hold stay after "Delete my account" or
 >    an admin deletion (the copies of the author's name on them are cleared;

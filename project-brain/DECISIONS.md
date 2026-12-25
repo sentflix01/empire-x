@@ -4542,3 +4542,34 @@ items in the open list until confirmed.
   admin panel's own route already requires one).
 - **How to reverse:** remove the `auditLog` calls, and in `routes/posts.ts` and `routes/messages.ts` drop the admin
   branch so the hard delete runs again. No schema change.
+
+### 2026-12-25 — Appeal reversals undo only their own decision (QA pass 2, D-5)
+
+- **Status:** Accepted (owner, 25 Dec 2026, chose "Appeal reversals", the fix recommended in
+  `note/2026-12-24-qa-pass/README.md` D-5).
+- **Context:**
+  - A reversed appeal against a suspension lifted the ban unless another moderation decision still banned the
+    person. That lifted an admin's separate direct ban, or the under-age restriction, too.
+  - A warning or suspension on content hidden for review also removed that content, but reversing it did not give
+    the content back.
+  - The moderation purge deleted a stored file when no chat message or post used it, even if an active evidence hold
+    or a product or website still did.
+- **Decision:**
+  - `users.ban_decision_id` (`migrate140`) records which decision caused a ban. It is set by `actOnReport`, and is
+    NULL for an admin's direct ban and the under-age restriction.
+  - `liftBan` (`backend/lib/appeals.ts`) unbans only when the reversed decision is that source. When another
+    suspension decision still stands, the ban stays and is recorded as coming from it.
+  - A reversed `warn` or `ban` that removed content (its `purge_after` is set only then) restores it, like
+    `remove_content`.
+  - `purgeRemovedContent` (`lib/moderationRetention.ts`) keeps a file that an active evidence hold, a product or a
+    website still uses.
+  - Existing bans are backfilled conservatively. One with no matching decision stays NULL, so a reversal never lifts
+    it; an admin can unban by hand.
+- **Sources:** `docs/trust-safety/ABUSE_REPORTING.md` (appeals and retention); EU Digital Services Act Art. 20(4)
+  (decisions found unfounded are reversed "without undue delay", which covers restoring content); the platform's
+  2026-12-09 decision 8 (evidence holds override purges).
+- **Rejected:** lifting every ban on a reversal (it undoes unrelated sanctions); never lifting bans automatically
+  (a person who wins an appeal would stay locked out until an admin acts).
+- **How to reverse:** restore the old `liftBan` query and the `remove_content`-only restore in `decideAppeal`, and drop
+  the extra still-used checks in `purgeRemovedContent`. The column can stay, or be dropped with the rollback in the
+  `migrate140.js` header.
