@@ -250,3 +250,26 @@ export function publicPricing(p: PricedCheckout) {
     total: p.total,
   };
 }
+
+/**
+ * Reserves one use of the order's coupon when the order is placed (owner decision 2026-12-25, QA pass 2 D-2).
+ * The use is still counted in `usage_count` when the seller confirms the payment; until then an open order holds
+ * it, so a single-use code cannot be spent by many unpaid orders. A cancelled or expired order gives it back by
+ * no longer being open. Call inside the order's transaction, before its INSERT: the row lock makes two orders
+ * with the last use wait for each other.
+ */
+export async function reserveCouponUse(db: Queryable, couponId: string | null | undefined): Promise<void> {
+  if (!couponId) return;
+  const { rows: [c] } = await db.query<{ usage_limit: number | null; usage_count: number }>(
+    'SELECT usage_limit, usage_count FROM coupons WHERE id = $1 FOR UPDATE', [couponId]);
+  if (!c || c.usage_limit === null) return;
+  const { rows: [open] } = await db.query<{ n: number }>(
+    `SELECT COUNT(*)::int AS n FROM orders o
+      WHERE o.coupon_id = $1 AND o.coupon_counted = FALSE
+        AND o.status NOT IN ('cancelled','expired','refunded','payment_failed')
+        AND NOT (o.status IN ('requested','awaiting_payment','payment_reported','pending') AND o.payment_expires_at IS NOT NULL AND o.payment_expires_at < NOW())`,
+    [couponId]);
+  if (Number(c.usage_count) + Number(open?.n ?? 0) >= Number(c.usage_limit)) {
+    throw new CheckoutError(422, 'COUPON_USED_UP', 'This code has been used up by other orders. Try without it, or ask the seller for another code.');
+  }
+}

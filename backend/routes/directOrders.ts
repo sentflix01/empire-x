@@ -58,7 +58,7 @@ import { PROJECT_BUDGETS, UNIT_ENQUIRY_KINDS, UNIT_ENQUIRY_OPEN_DAYS, describeJo
 import { ANIMAL_ENQUIRY_KINDS, LOT_REQUEST_KINDS, describeFarm, exportInput, farmQuoteMode, fieldVisitInput, fieldWorkInput, itemRules, requestTerms, vetVisitInput, visitKind } from '../lib/agriculture';
 import { ENQUIRY_KINDS, ENQUIRY_OPEN_DAYS, bookingMode, describeTransport, moveInput, parcelInput, quoteMode, rentalChoice, tripInput, vehicleInput, type Details, type RentalOptions } from '../lib/transport';
 import { MAX_DAYS_AHEAD as BOOKING_DAYS_AHEAD } from '../lib/slotAvailability';
-import { CheckoutError, assertDeliveryChosen, priceCheckout, orderTitle, publicPricing, type CheckoutFeatures, type CheckoutInput, type LineInput } from '../lib/checkoutPricing';
+import { CheckoutError, assertDeliveryChosen, priceCheckout, reserveCouponUse, orderTitle, publicPricing, type CheckoutFeatures, type CheckoutInput, type LineInput } from '../lib/checkoutPricing';
 import { readIdempotencyKey, isIdempotencyConflict, sameOrderRequest, KEY_REUSED_MESSAGE, deriveOrderLinkToken, guestKeyExpired } from '../lib/idempotencyKey';
 
 const router = Router();
@@ -752,6 +752,7 @@ async function createDirectOrder(req: Request, res: Response, body: Record<strin
     let order: Record<string, unknown>;
     try {
       await client.query('BEGIN');
+      await reserveCouponUse(client, priced.coupon?.id);
       const { rows } = await client.query(
         `INSERT INTO orders (id, product_id, seller_id, business_id, product_title, quantity, unit_price, total_price, currency,
                              buyer_id, buyer_name, buyer_phone, buyer_email, delivery_address, notes,
@@ -1179,6 +1180,7 @@ router.post('/menu', guestLimiter, optionalAuth, async (req: Request, res: Respo
     let order: Record<string, unknown>;
     try {
       await client.query('BEGIN');
+      await reserveCouponUse(client, priced.coupon?.id);
       const { rows } = await client.query(
         `INSERT INTO orders (seller_id, business_id, showroom_id, product_title, product_type, quantity, unit_price, total_price, currency,
                              buyer_id, buyer_name, buyer_phone, buyer_email, delivery_address, notes,

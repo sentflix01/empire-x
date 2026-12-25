@@ -562,7 +562,9 @@ Same body as `POST /api/direct-orders` or `POST /api/direct-orders/cart` (withou
 line_total }], subtotal, coupon_code, discount, delivery_method, delivery_zone, delivery_fee, total }`.
 Prices always come from the database (`backend/lib/checkoutPricing.ts`); a price in the body is
 ignored. Total = subtotal − discount + delivery fee; the delivery fee is 0 when subtotal − discount
-reaches the zone's `free_over`. **422** with `code`: `COUPON_INVALID`, `COUPON_MINIMUM`,
+reaches the zone's `free_over`. **422** with `code`: `COUPON_INVALID`, `COUPON_MINIMUM`, `COUPON_USED_UP` (an open order holds one use of a
+coupon from the moment it is placed, so a code with a usage limit is refused once open and paid orders reach it;
+DECISIONS 2026-12-25),
 `OPTION_REQUIRED`, `OUT_OF_STOCK`, `MIXED_SHOPS` (items from two shops), `TOTAL_TOO_HIGH`,
 `VALIDATION_ERROR`. **503 `FEATURE_OFF`:** a coupon, option or cart while its flag is off.
 Placing an order (`POST /api/direct-orders` or `/cart`) at a shop with active delivery areas also needs

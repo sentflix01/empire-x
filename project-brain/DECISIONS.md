@@ -4477,3 +4477,25 @@ items in the open list until confirmed.
   migration header says.
 - **Sources:** OWASP Automated Threats to Web Applications, OAT-021 Denial of Inventory; OWASP API Security Top 10
   2023 API6 (unrestricted access to sensitive business flows); `note/2026-12-24-qa-pass/README.md` D-1.
+
+### 2026-12-25 — Coupon uses are reserved when the order is placed (QA pass 2, D-2)
+
+- **Status:** Accepted (owner, 25 Dec 2026, chose "Coupon reservation", the fix recommended in
+  `note/2026-12-24-qa-pass/README.md` D-2).
+- **Context:** A coupon's use was counted only when the seller confirmed the payment (audit F-005), and placing an
+  order checked only `usage_count < usage_limit`. So many unpaid orders could all use a single-use code, and the
+  seller then had to honour more discounts than the limit allowed.
+- **Decision:** An open order holds one use of its coupon from the moment it is placed. Placing an order with a
+  limited coupon locks the coupon row and counts `usage_count` plus the open, uncounted orders with that code. If
+  that has reached the limit, the order is refused with 422 `COUPON_USED_UP`. A cancelled, refunded or expired
+  order, or one whose payment window has passed, gives the use back. The use is still added to `usage_count` once,
+  when the seller confirms the payment. This applies to direct product and cart orders and to menu orders. Cost:
+  an unpaid order holds the code for up to its payment window (7 days for products, 6 hours after the ready time for
+  menu orders).
+- **Rejected:** counting the use at placement in `usage_count` (it would then have to be taken back by every cancel
+  and expiry path, and a missed one would lose a use for good); keeping the old rule (a single-use code could be
+  spent many times).
+- **Where:** `reserveCouponUse` in `backend/lib/checkoutPricing.ts`, called inside the order transactions in
+  `routes/directOrders.ts`. The legacy cash-on-delivery path in `routes/orders.ts` already counts the use when the
+  order is placed.
+- **How to reverse:** remove the two `reserveCouponUse` calls. No schema change.

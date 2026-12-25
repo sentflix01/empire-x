@@ -1,5 +1,11 @@
 # Project Brain Changelog
 
+## 2026-12-25 — Coupon uses are reserved when the order is placed
+
+- Owner decision (DECISIONS 2026-12-25, QA pass 2 D-2): an open order holds one use of its coupon, so a single-use
+  code can no longer be spent by many unpaid orders (422 `COUPON_USED_UP`). Cancelled and expired orders give the use
+  back.
+
 ## 2026-12-25 — Limits on free holds by guests
 
 - Owner decision (DECISIONS 2026-12-25, QA pass 2 D-1): at most 3 open unpaid bookings and 10 places per customer per
