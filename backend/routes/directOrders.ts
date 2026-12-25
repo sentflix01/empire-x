@@ -41,6 +41,7 @@ import { validateFileBytes } from '../middleware/upload';
 import { resolvePartnerAttribution } from './profilePartnerships';
 import { RECEIPT_MIME_TYPES, receiptUploadsAvailable, signedReceiptUrl, uploadReceipt } from '../lib/privateReceipts';
 import { resolveProductBusiness, soleBusinessOf } from '../lib/productBusiness';
+import { HoldLimitError, UNCONFIRMED_HOLD_MINUTES, checkContactHolds, confirmLink, confirmSentence, guestConfirmation, hashCode, holdLimitBody, sendConfirmationEmail, type Contact } from '../lib/bookingHolds';
 import { BOOKING_TIME_ZONE, HOLDS_ROOMS_SQL, ROOM_REQUEST_HOLD_HOURS, nightlyAvailability, validateStay } from '../lib/roomAvailability';
 import { freeSlots, freeStaffSlots, staffForService, type ServiceRow } from '../lib/slotAvailability';
 import { issueGiftCode, replaceGiftCode, type GiftCodeView } from '../lib/giftCodes';
@@ -153,7 +154,7 @@ async function sellerPaymentDetails(businessId: string | null): Promise<Record<s
 
 const PUBLIC_ORDER_COLUMNS = `id, product_id, product_title, listed_price_text, quantity, unit_price, total_price, currency, status, buyer_name,
   delivery_address, notes, payment_reference, receipt_key IS NOT NULL AS has_receipt, payment_reported_at,
-  payment_confirmed_at, payment_expires_at, created_at, updated_at, business_id, seller_id, buyer_id, buyer_email,
+  payment_confirmed_at, payment_expires_at, unconfirmed_until, created_at, updated_at, business_id, seller_id, buyer_id, buyer_email,
   room_type_id, to_char(check_in, 'YYYY-MM-DD') AS check_in, to_char(check_out, 'YYYY-MM-DD') AS check_out, nights, guests, rooms,
   subtotal, discount_amount, coupon_code, delivery_method, delivery_zone_name, delivery_fee, variant_label, item_count,
   product_type, appointment_service_id, starts_at, ends_at, party_size, no_show, deposit_amount, ready_at, event_date, guest_count, tour_departure_id, meeting_mode, budget_text, to_char(needed_by, 'YYYY-MM-DD') AS needed_by,
@@ -477,6 +478,7 @@ router.post('/bookings', guestLimiter, optionalAuth, async (req: Request, res: R
     const total = Math.round(price * stay.nights * stay.rooms * 100) / 100;
     const title = `${String(room.name)}${driverPrice ? (machine ? ' with operator' : ' with driver') : ''} · ${stay.nights} ${per}${stay.nights === 1 ? '' : 's'}`;
     const token = crypto.randomBytes(32).toString('base64url');
+    const confirm = guestConfirmation(req.user?.id ?? null);
     const client = await pool.connect();
     let order: Record<string, unknown>;
     try {
@@ -486,6 +488,7 @@ router.post('/bookings', guestLimiter, optionalAuth, async (req: Request, res: R
       const nights = await nightlyAvailability(client as never, room.id, room.units, stay.checkIn, stay.checkOut);
       const short = nights.filter((n) => n.free < stay.rooms).map((n) => n.night);
       if (short.length) throw new RoomsUnavailableError(short);
+      await checkContactHolds(client, room.business_id, contactOf({ buyerEmail, buyerPhone }, req.user?.id ?? null), stay.rooms);
       const { rows } = await client.query(
         `INSERT INTO orders (product_id, seller_id, business_id, product_title, listed_price_text, product_type, quantity, unit_price, total_price, currency,
                              buyer_id, buyer_name, buyer_phone, buyer_email, notes, status, payment_provider, access_token_hash, payment_expires_at,
@@ -497,10 +500,11 @@ router.post('/bookings', guestLimiter, optionalAuth, async (req: Request, res: R
           req.user?.id ?? null, buyerName, buyerPhone, buyerEmail, notes, hashToken(token), ROOM_REQUEST_HOLD_HOURS,
           room.id, stay.checkIn, stay.checkOut, stay.nights, stay.guests, car ? 'rental' : 'room', transport, job],
       );
+      order = await markUnconfirmed(client, rows[0] as Record<string, unknown>, confirm);
       await client.query('COMMIT');
-      order = rows[0] as Record<string, unknown>;
     } catch (err) {
       await client.query('ROLLBACK');
+      if (err instanceof HoldLimitError) { res.status(429).json(holdLimitBody(err)); return; }
       if (err instanceof RoomsUnavailableError) {
         res.status(409).json({ error: `Not available on: ${err.nights.join(', ')}`, code: 'ROOMS_UNAVAILABLE', nights: err.nights });
         return;
@@ -517,15 +521,16 @@ router.post('/bookings', guestLimiter, optionalAuth, async (req: Request, res: R
     const amount = `${total.toLocaleString('en-US')} ${String(room.currency)}`;
     const unit = machine ? 'machine' : car ? 'vehicle' : 'room';
     const rentalNote = [describeTransport(transport), describeJob(job)].filter(Boolean).join(' · ');
-    void notifyUser(room.owner_id, `New ${car ? 'rental' : 'booking'} request: ${String(room.name)}`, `${buyerName} asks for ${stay.rooms} ${unit}${stay.rooms === 1 ? '' : 's'}, ${when} (${amount}${rentalNote ? `, ${rentalNote}` : ''}). Confirm within ${ROOM_REQUEST_HOLD_HOURS} hours.`, '/orders');
-    void emailUser(room.owner_id, `New booking request: ${String(room.name)}`,
+    const tellOwner = !order.unconfirmed_until;
+    if (tellOwner) void notifyUser(room.owner_id, `New ${car ? 'rental' : 'booking'} request: ${String(room.name)}`, `${buyerName} asks for ${stay.rooms} ${unit}${stay.rooms === 1 ? '' : 's'}, ${when} (${amount}${rentalNote ? `, ${rentalNote}` : ''}). Confirm within ${ROOM_REQUEST_HOLD_HOURS} hours.`, '/orders');
+    if (tellOwner) void emailUser(room.owner_id, `New booking request: ${String(room.name)}`,
       `<p>${escapeHtml(buyerName)} asks for ${stay.rooms}× ${escapeHtml(room.name)} from ${escapeHtml(stay.checkIn)} to ${escapeHtml(stay.checkOut)} (${stay.nights} ${per}${stay.nights === 1 ? '' : 's'}, ${stay.guests} ${car ? 'people' : `guest${stay.guests === 1 ? '' : 's'}`}): ${escapeHtml(amount)}.</p>
        ${rentalNote ? `<p>${escapeHtml(rentalNote)}</p>` : ''}<p>The ${unit}s are held for ${ROOM_REQUEST_HOLD_HOURS} hours. Open Orders in NodBusiness to confirm the price or decline.</p>`);
-    void emailBuyer(order, `Booking request sent: ${String(room.name)}`,
+    void emailGuestBooking(order, confirm.code, `Booking request sent: ${String(room.name)}`,
       `<p>Thank you, ${escapeHtml(buyerName)}. Your request for ${escapeHtml(room.name)} from ${escapeHtml(stay.checkIn)} to ${escapeHtml(stay.checkOut)} is held for ${ROOM_REQUEST_HOLD_HOURS} hours while the ${car ? 'business' : 'hotel'} confirms it. You will then pay the ${car ? 'business' : 'hotel'} directly.</p>
        ${job?.deposit ? `<p>A deposit of ${escapeHtml(Number(job.deposit).toLocaleString('en-US'))} ${escapeHtml(room.currency)} is paid before the hire and returned with the machine.</p>` : ''}${job?.deliver_to_site ? '<p>The business will tell you the price of delivery to your site.</p>' : ''}
        ${transport?.deposit ? `<p>A deposit of ${escapeHtml(Number(transport.deposit).toLocaleString('en-US'))} ${escapeHtml(room.currency)} is paid at pick-up and returned with the vehicle.</p>` : ''}${transport?.licence_confirmed ? '<p>Bring the driver\'s valid driving licence and ID to pick-up.</p>' : ''}
-       <p><a href="${escapeHtml(link)}">View your booking</a></p>
+       <p><a href="${escapeHtml(confirmLink(link, confirm.code))}">View your booking</a></p>
        <p>Keep this link private: anyone with it can see your booking.</p>`);
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'Room booking failed');
@@ -575,6 +580,7 @@ router.post('/tour-bookings', guestLimiter, optionalAuth, async (req: Request, r
     const pretty = new Date(`${dep.start_date}T12:00:00+03:00`).toLocaleDateString('en-GB', { timeZone: BOOKING_TIME_ZONE, day: 'numeric', month: 'short', year: 'numeric' });
     const title = `${String(dep.name)} · ${pretty} · ${people} ${people === 1 ? 'person' : 'people'}`;
     const token = crypto.randomBytes(32).toString('base64url');
+    const confirm = guestConfirmation(req.user?.id ?? null);
     const client = await pool.connect();
     let order: Record<string, unknown>;
     try {
@@ -583,6 +589,7 @@ router.post('/tour-bookings', guestLimiter, optionalAuth, async (req: Request, r
       await client.query('SELECT id FROM tour_departures WHERE id = $1 FOR UPDATE', [dep.id]);
       const [now] = (await departuresFor(client as never, [dep.tour_id], false)).filter((d) => d.id === dep.id);
       if (!now || now.seats_left < people) throw new SeatsUnavailableError(now?.seats_left ?? 0);
+      await checkContactHolds(client, dep.business_id, contactOf(contact, req.user?.id ?? null), people);
       const { rows } = await client.query(
         `INSERT INTO orders (product_id, seller_id, business_id, product_title, listed_price_text, product_type, quantity, unit_price, total_price, currency,
                              buyer_id, buyer_name, buyer_phone, buyer_email, notes, status, payment_provider, access_token_hash, payment_expires_at,
@@ -593,10 +600,11 @@ router.post('/tour-bookings', guestLimiter, optionalAuth, async (req: Request, r
           req.user?.id ?? null, contact.buyerName, contact.buyerPhone, contact.buyerEmail, contact.notes, hashToken(token), ROOM_REQUEST_HOLD_HOURS,
           dep.id, dep.start_date],
       );
+      order = await markUnconfirmed(client, rows[0] as Record<string, unknown>, confirm);
       await client.query('COMMIT');
-      order = rows[0] as Record<string, unknown>;
     } catch (err) {
       await client.query('ROLLBACK');
+      if (err instanceof HoldLimitError) { res.status(429).json(holdLimitBody(err)); return; }
       if (err instanceof SeatsUnavailableError) {
         res.status(409).json({ error: err.left ? `Only ${err.left} seat${err.left === 1 ? '' : 's'} left on this date` : 'This date is full', code: 'SEATS_UNAVAILABLE', seats_left: err.left });
         return;
@@ -609,13 +617,14 @@ router.post('/tour-bookings', guestLimiter, optionalAuth, async (req: Request, r
     const link = orderUrl(token);
     res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link, ...(await sellerPaymentDetails(dep.business_id)) });
     const amount = `${total.toLocaleString('en-US')} ${String(dep.currency)}`;
-    void notifyUser(dep.owner_id, `New tour booking: ${String(dep.name)}`, `${contact.buyerName} asks for ${people} seat${people === 1 ? '' : 's'} on ${pretty} (${amount}). Confirm within ${ROOM_REQUEST_HOLD_HOURS} hours.`, '/orders');
-    void emailUser(dep.owner_id, `New tour booking: ${String(dep.name)}`,
+    const tellOwner = !order.unconfirmed_until;
+    if (tellOwner) void notifyUser(dep.owner_id, `New tour booking: ${String(dep.name)}`, `${contact.buyerName} asks for ${people} seat${people === 1 ? '' : 's'} on ${pretty} (${amount}). Confirm within ${ROOM_REQUEST_HOLD_HOURS} hours.`, '/orders');
+    if (tellOwner) void emailUser(dep.owner_id, `New tour booking: ${String(dep.name)}`,
       `<p>${escapeHtml(contact.buyerName)} asks for <strong>${people}</strong> seat${people === 1 ? '' : 's'} on ${escapeHtml(dep.name)}, leaving <strong>${escapeHtml(pretty)}</strong>: ${escapeHtml(amount)}.</p>
        <p>The seats are held for ${ROOM_REQUEST_HOLD_HOURS} hours. Open Orders in NodBusiness to confirm the price or decline.</p>`);
-    void emailBuyer(order, `Tour booking request sent: ${String(dep.name)}`,
+    void emailGuestBooking(order, confirm.code, `Tour booking request sent: ${String(dep.name)}`,
       `<p>Thank you, ${escapeHtml(contact.buyerName)}. Your ${people} seat${people === 1 ? '' : 's'} on ${escapeHtml(dep.name)} (${escapeHtml(pretty)}) are held for ${ROOM_REQUEST_HOLD_HOURS} hours while the operator confirms. You will then pay the operator directly.</p>
-       <p><a href="${escapeHtml(link)}">View your booking</a></p>
+       <p><a href="${escapeHtml(confirmLink(link, confirm.code))}">View your booking</a></p>
        <p>Keep this link private: anyone with it can see your booking.</p>`);
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'Tour booking failed');
@@ -884,9 +893,40 @@ router.get('/:id/items', requireAuth, async (req: Request, res: Response) => {
   } catch { apiError.serverError(res, 'Could not load the order items'); }
 });
 
+/** Stores the guest's confirmation on a new capacity booking (and its weekly series); returns the order as stored. */
+async function markUnconfirmed(db: { query: typeof pool.query }, order: Record<string, unknown>, confirm: ReturnType<typeof guestConfirmation>): Promise<Record<string, unknown>> {
+  if (!confirm.code) return order;
+  const { rows } = await db.query(
+    `UPDATE orders SET unconfirmed_until = $2, contact_code_hash = $3
+      WHERE id = $1 OR (series_id IS NOT NULL AND series_id = $4) RETURNING ${PUBLIC_ORDER_COLUMNS}`,
+    [order.id, confirm.until, confirm.hash, order.series_id ?? null],
+  );
+  return (rows.find((r) => r.id === order.id) as Record<string, unknown>) ?? order;
+}
+
+/** The business hears of a guest's booking once the guest opened the emailed link (lib/bookingHolds.ts). */
+function tellOwnerConfirmed(order: Record<string, unknown>): void {
+  const title = String(order.product_title);
+  const who = String(order.buyer_name || 'A customer');
+  void notifyUser(String(order.seller_id), `New booking: ${title}`, `${who} confirmed this booking from their email. Open Orders to answer it.`, '/orders');
+  void emailUser(String(order.seller_id), `New booking: ${title}`,
+    `<p>${escapeHtml(who)} booked <strong>${escapeHtml(title)}</strong> and confirmed it from their email.</p><p>Open Orders in NodBusiness to see it and answer.</p>`);
+}
+
+/** The guest's email for a new booking: with the confirmation sentence and code when they are not signed in. */
+async function emailGuestBooking(order: Record<string, unknown>, code: string | null, subject: string, html: string): Promise<void> {
+  if (!code || typeof order.buyer_email !== 'string' || !EMAIL_RE.test(order.buyer_email)) { await emailBuyer(order, subject, html); return; }
+  const to = order.buyer_email;
+  await sendConfirmationEmail(String(order.id), true, () => sendCustomEmail(to, subject, confirmSentence(code) + html), () => tellOwnerConfirmed(order));
+}
+
+const contactOf = (c: { buyerEmail: string | null; buyerPhone: string | null }, buyerId: string | null): Contact =>
+  ({ email: c.buyerEmail, phone: c.buyerPhone, buyerId });
+
 /** An open order whose hold time is over: its room, seat or time may already be someone else's. */
 const lapsedHold = (order: Record<string, unknown>): boolean =>
-  !!order.payment_expires_at && new Date(String(order.payment_expires_at)).getTime() <= Date.now();
+  (!!order.payment_expires_at && new Date(String(order.payment_expires_at)).getTime() <= Date.now())
+  || (!!order.unconfirmed_until && new Date(String(order.unconfirmed_until)).getTime() <= Date.now());
 const HOLD_LAPSED = { error: 'This order was not confirmed in time and no longer holds its place. Ask the customer to order again.', code: 'HOLD_LAPSED' };
 
 async function orderByToken(token: string): Promise<Record<string, unknown> | null> {
@@ -904,6 +944,43 @@ async function orderForUser(req: Request): Promise<Access | null> {
   if (order.buyer_id === req.user!.id) return { order, role: 'buyer' };
   return null;
 }
+
+/**
+ * POST /link/:token/confirm-contact — the guest opened the link in their confirmation email (lib/bookingHolds.ts).
+ * The code is only in the email, so the page shown after booking cannot confirm; a POST from the page means a
+ * mail scanner that opens links does not confirm either. Confirms the whole weekly series, then tells the business.
+ */
+router.post('/link/:token/confirm-contact', reportLimiter, async (req: Request, res: Response) => {
+  const code = (req.body as Record<string, unknown> | undefined)?.code;
+  if (typeof code !== 'string' || code.length < 10 || code.length > 100) { apiError.validationError(res, 'The confirmation link is not complete'); return; }
+  try {
+    const token = req.params.token;
+    if (typeof token !== 'string' || token.length < 20 || token.length > 100) { apiError.notFound(res, 'Order not found'); return; }
+    const { rows: [found] } = await pool.query(
+      `SELECT id, series_id, contact_code_hash, unconfirmed_until FROM orders WHERE access_token_hash = $1`, [hashToken(token)]);
+    if (!found) { apiError.notFound(res, 'Order not found'); return; }
+    if (!found.unconfirmed_until) { res.json({ confirmed: true, already: true }); return; }
+    const given = Buffer.from(hashCode(code), 'hex');
+    const stored = Buffer.from(String(found.contact_code_hash ?? ''), 'hex');
+    if (stored.length !== given.length || !crypto.timingSafeEqual(stored, given)) {
+      res.status(400).json({ error: 'This confirmation link is not valid. Open the newest link in your email.', code: 'CONFIRM_CODE_INVALID' }); return;
+    }
+    const { rows } = await pool.query(
+      `UPDATE orders SET unconfirmed_until = NULL, contact_code_hash = NULL, updated_at = NOW()
+        WHERE (id = $1 OR (series_id IS NOT NULL AND series_id = $2)) AND unconfirmed_until > NOW()
+          AND status NOT IN ('cancelled','expired','refunded','payment_failed')
+        RETURNING ${PUBLIC_ORDER_COLUMNS}`,
+      [found.id, found.series_id],
+    );
+    const order = rows.find((r) => r.id === found.id) as Record<string, unknown> | undefined;
+    if (!order) { res.status(409).json({ ...HOLD_LAPSED, error: `This booking was not confirmed within ${UNCONFIRMED_HOLD_MINUTES} minutes, so its place was released. Please book again.` }); return; }
+    res.json({ confirmed: true, order: publicOrder(order) });
+    tellOwnerConfirmed(order);
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'confirm booking contact failed');
+    apiError.serverError(res, 'Could not confirm the booking');
+  }
+});
 
 router.get('/link/:token', reportLimiter, async (req: Request, res: Response) => {
   try {
@@ -980,7 +1057,7 @@ router.post('/:id/confirm-payment', requireAuth, async (req: Request, res: Respo
       // A lapsed hold no longer keeps its room, seat or time, so someone else may have it; the expiry job
       // closes it within 15 minutes (QA 24 Dec 2026, and DECISIONS 2026-12-22: the order closes after its window).
       `UPDATE orders SET status='paid', payment_confirmed_at=NOW(), updated_at=NOW()
-        WHERE id=$1 AND status IN ('awaiting_payment','payment_reported') AND (payment_expires_at IS NULL OR payment_expires_at > NOW())
+        WHERE id=$1 AND status IN ('awaiting_payment','payment_reported') AND (payment_expires_at IS NULL OR payment_expires_at > NOW()) AND (unconfirmed_until IS NULL OR unconfirmed_until > NOW())
         RETURNING ${PUBLIC_ORDER_COLUMNS}`,
       [req.params.id],
     );
@@ -1769,6 +1846,7 @@ router.post('/enrolments', guestLimiter, optionalAuth, async (req: Request, res:
       res.status(503).json({ error: 'Enrolment is not available right now', code: 'FEATURE_OFF' }); return;
     }
     const token = crypto.randomBytes(32).toString('base64url');
+    let confirm = guestConfirmation(null);
     let order: Record<string, unknown>;
     let ownerId: string;
     let what: string;
@@ -1795,6 +1873,11 @@ router.post('/enrolments', guestLimiter, optionalAuth, async (req: Request, res:
         const { rows: [held] } = await client.query(
           `SELECT COUNT(*)::int AS n FROM orders o WHERE o.class_id = $1 AND NOT o.waitlisted AND ${HOLDS_ROOMS_SQL}`, [cls.id]);
         const waitlisted = held.n >= cls.capacity;
+        // A waiting-list place holds nothing, so it needs neither the limit nor the email check.
+        if (!waitlisted) {
+          await checkContactHolds(client, cls.business_id, contactOf(contact, req.user?.id ?? null), 1);
+          confirm = guestConfirmation(req.user?.id ?? null);
+        }
         const status = !waitlisted && cls.is_free ? 'confirmed' : 'requested';
         const holdUntil = waitlisted ? endOfDay(cls.starts_on)
           : cls.is_free ? null
@@ -1809,10 +1892,11 @@ router.post('/enrolments', guestLimiter, optionalAuth, async (req: Request, res:
             req.user?.id ?? null, contact.buyerName, contact.buyerPhone, contact.buyerEmail, contact.notes, status, hashToken(token), holdUntil,
             cls.id, waitlisted, cls.starts_on, learner.learnerName, learner.learnerAge, learner.consentAt],
         );
-        order = rows[0] as Record<string, unknown>;
+        order = await markUnconfirmed(client, rows[0] as Record<string, unknown>, confirm);
         await client.query('COMMIT');
       } catch (err) {
         await client.query('ROLLBACK').catch(() => undefined);
+        if (err instanceof HoldLimitError) { res.status(429).json(holdLimitBody(err)); return; }
         throw err;
       } finally {
         client.release();
@@ -1861,14 +1945,15 @@ router.post('/enrolments', guestLimiter, optionalAuth, async (req: Request, res:
       void emailBuyer(order, `Waiting list: ${what}`, `<p>Thank you, ${escapeHtml(contact.buyerName)}. ${escapeHtml(what)} is full, so you are on the waiting list${escapeHtml(who)}. The school will offer you a place if one becomes free. Nothing is charged now.</p><p><a href="${escapeHtml(link)}">View your enrolment</a></p>`);
       return;
     }
+    const tellOwner = !order.unconfirmed_until;
     if (order.status === 'confirmed') {
-      void notifyUser(ownerId, `New sign-up: ${what}`, `${contact.buyerName} signed up${who}.`, '/orders');
-      void emailBuyer(order, `You're signed up: ${what}`, `<p>Thank you, ${escapeHtml(contact.buyerName)}. You are signed up for <strong>${escapeHtml(String(order.product_title))}</strong>${escapeHtml(who)}.</p><p><a href="${escapeHtml(link)}">View or keep this link</a></p>`);
+      if (tellOwner) void notifyUser(ownerId, `New sign-up: ${what}`, `${contact.buyerName} signed up${who}.`, '/orders');
+      void emailGuestBooking(order, confirm.code, `You're signed up: ${what}`, `<p>Thank you, ${escapeHtml(contact.buyerName)}. You are signed up for <strong>${escapeHtml(String(order.product_title))}</strong>${escapeHtml(who)}.</p><p><a href="${escapeHtml(confirmLink(link, confirm.code))}">View or keep this link</a></p>`);
       return;
     }
-    void notifyUser(ownerId, `New enrolment: ${what}`, `${contact.buyerName} asks to enrol${who}. Confirm it in Orders.`, '/orders');
-    void emailUser(ownerId, `New enrolment: ${what}`, `<p>${escapeHtml(contact.buyerName)} asks to enrol${escapeHtml(who)} in <strong>${escapeHtml(String(order.product_title))}</strong>.</p><p>Confirm it in your Orders within ${ENROLMENT_HOLD_DAYS} days, or decline.</p>`);
-    void emailBuyer(order, `Enrolment sent: ${what}`, `<p>Thank you, ${escapeHtml(contact.buyerName)}. The school will confirm your place in <strong>${escapeHtml(String(order.product_title))}</strong>; you then pay them as shown on your enrolment page. Nothing is charged now.</p><p><a href="${escapeHtml(link)}">View your enrolment</a></p>`);
+    if (tellOwner) void notifyUser(ownerId, `New enrolment: ${what}`, `${contact.buyerName} asks to enrol${who}. Confirm it in Orders.`, '/orders');
+    if (tellOwner) void emailUser(ownerId, `New enrolment: ${what}`, `<p>${escapeHtml(contact.buyerName)} asks to enrol${escapeHtml(who)} in <strong>${escapeHtml(String(order.product_title))}</strong>.</p><p>Confirm it in your Orders within ${ENROLMENT_HOLD_DAYS} days, or decline.</p>`);
+    void emailGuestBooking(order, confirm.code, `Enrolment sent: ${what}`, `<p>Thank you, ${escapeHtml(contact.buyerName)}. The school will confirm your place in <strong>${escapeHtml(String(order.product_title))}</strong>; you then pay them as shown on your enrolment page. Nothing is charged now.</p><p><a href="${escapeHtml(confirmLink(link, confirm.code))}">View your enrolment</a></p>`);
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'enrolment failed');
     apiError.serverError(res, 'Could not send the enrolment');
@@ -2252,6 +2337,7 @@ router.post('/appointments', appointmentLimiter, optionalAuth, async (req: Reque
     }
     const starts = Array.from({ length: weeks }, (_, k) => new Date(startsAt.getTime() + k * 7 * 86_400_000));
     const seriesId = weeks > 1 ? crypto.randomUUID() : null;
+    const confirm = guestConfirmation(req.user?.id ?? null);
     const tokens: string[] = [];
     const orders: Array<Record<string, unknown>> = [];
     const client = await pool.connect();
@@ -2259,6 +2345,8 @@ router.post('/appointments', appointmentLimiter, optionalAuth, async (req: Reque
     try {
       await client.query('BEGIN');
       await client.query('SELECT id FROM businesses WHERE id=$1 FOR UPDATE', [service.business_id]);
+      // A weekly series is one booking for the limit.
+      await checkContactHolds(client, service.business_id, contactOf(contact, req.user?.id ?? null), party);
       for (const [week, startsAt] of starts.entries()) {
       const date = new Date(startsAt.getTime() + 3 * 3600_000).toISOString().slice(0, 10);
       const occupiedEnd = new Date(startsAt.getTime() + (service.duration_minutes + service.buffer_minutes) * 60_000);
@@ -2315,11 +2403,12 @@ router.post('/appointments', appointmentLimiter, optionalAuth, async (req: Reque
       );
       orders.push(rows[0] as Record<string, unknown>);
       }
-      order = orders[0];
+      order = await markUnconfirmed(client, orders[0], confirm);
       orderId = String(order.id);
       await client.query('COMMIT');
     } catch (err) {
       await client.query('ROLLBACK').catch(() => undefined);
+      if (err instanceof HoldLimitError) { res.status(429).json(holdLimitBody(err)); return; }
       throw err;
     } finally {
       client.release();
@@ -2332,14 +2421,15 @@ router.post('/appointments', appointmentLimiter, optionalAuth, async (req: Reque
     const series = weeks > 1 ? `<p>Weekly lessons: ${orders.map((o, i) => `<a href="${escapeHtml(orderUrl(tokens[i]))}">${escapeHtml(String(o.product_title))}</a>`).join('<br>')}</p>` : '';
     const withWhom = order.staff_name ? ` with ${String(order.staff_name)}` : '';
     const trip = [describeTransport(transport), farmVisit ? describeFarm(job) : describeJob(job)].filter(Boolean).join(' · ');
-    void notifyUser(service.owner_id, `New booking: ${String(order.product_title)}`, `${contact.buyerName} booked ${String(order.product_title)}${withWhom}${forWhom}${weeks > 1 ? ` and the same time for ${weeks - 1} more weeks` : ''}${trip ? ` (${trip})` : ''}.`, '/orders');
-    void emailUser(service.owner_id, `New booking: ${String(order.product_title)}`,
+    const tellOwner = !order.unconfirmed_until;
+    if (tellOwner) void notifyUser(service.owner_id, `New booking: ${String(order.product_title)}`, `${contact.buyerName} booked ${String(order.product_title)}${withWhom}${forWhom}${weeks > 1 ? ` and the same time for ${weeks - 1} more weeks` : ''}${trip ? ` (${trip})` : ''}.`, '/orders');
+    if (tellOwner) void emailUser(service.owner_id, `New booking: ${String(order.product_title)}`,
       `<p>${escapeHtml(contact.buyerName)} booked <strong>${escapeHtml(order.product_title)}</strong>${party > 1 ? ` for ${party} people` : ''}.</p>${trip ? `<p>${escapeHtml(trip)}</p>` : ''}<p>See it in your Orders.</p>`);
-    void emailBuyer(order, `Your booking: ${String(order.product_title)}`,
+    void emailGuestBooking(order, confirm.code, `Your booking: ${String(order.product_title)}`,
       `<p>Thank you, ${escapeHtml(contact.buyerName)}. You booked <strong>${escapeHtml(order.product_title)}</strong>${escapeHtml(withWhom)} at ${escapeHtml(service.business_name)}.</p>
        ${terms.deposit ? `<p>Please pay the deposit of ${escapeHtml(terms.deposit.toLocaleString('en-US'))} ${escapeHtml(service.currency ?? 'ETB')} to the business by ${escapeHtml(terms.expiresAt.toLocaleString('en-GB', { timeZone: BOOKING_TIME_ZONE, hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' }))}, or the time is released. The rest is paid at the visit.</p>` : terms.status === 'confirmed' ? (mode === 'trip' ? '<p>You pay the driver.</p>' : '<p>You pay at the visit.</p>') : ''}
        ${series}
-       <p><a href="${escapeHtml(link)}">View or cancel your booking</a></p>
+       <p><a href="${escapeHtml(confirmLink(link, confirm.code))}">View or cancel your booking</a></p>
        <p>Keep this link private: anyone with it can see your booking.</p>`);
   } catch (err) {
     logger.error({ err: (err as Error).message, orderId }, 'Appointment booking failed');
@@ -2459,7 +2549,7 @@ router.post('/:id/set-price', requireAuth, async (req: Request, res: Response) =
       const { rows } = await pool.query(
         `UPDATE orders SET unit_price=$2::numeric, total_price=ROUND($2::numeric * quantity, 2), status=$3,
                 payment_expires_at=starts_at + make_interval(hours => $4), updated_at=NOW()
-          WHERE id=$1 AND status='requested' AND (payment_expires_at IS NULL OR payment_expires_at > NOW()) RETURNING ${PUBLIC_ORDER_COLUMNS}`,
+          WHERE id=$1 AND status='requested' AND (payment_expires_at IS NULL OR payment_expires_at > NOW()) AND (unconfirmed_until IS NULL OR unconfirmed_until > NOW()) RETURNING ${PUBLIC_ORDER_COLUMNS}`,
         [req.params.id, Math.round(unitPrice * 100) / 100, payAtVisit ? 'confirmed' : 'awaiting_payment', APPOINTMENT_GRACE_HOURS],
       );
       if (!rows.length) { res.status(409).json(lapsedHold(access.order) ? HOLD_LAPSED : { error: 'Only a request can be priced' }); return; }
@@ -2484,7 +2574,7 @@ router.post('/:id/set-price', requireAuth, async (req: Request, res: Response) =
     const { rows } = await pool.query(
       `UPDATE orders SET unit_price=$2::numeric, total_price=ROUND($2::numeric * COALESCE(amount, quantity) * COALESCE(nights, 1) * COALESCE(deliveries, 1), 2), status='awaiting_payment',
               payment_expires_at=NOW() + make_interval(days => $3), updated_at=NOW()
-        WHERE id=$1 AND status='requested' AND (payment_expires_at IS NULL OR payment_expires_at > NOW()) RETURNING ${PUBLIC_ORDER_COLUMNS}`,
+        WHERE id=$1 AND status='requested' AND (payment_expires_at IS NULL OR payment_expires_at > NOW()) AND (unconfirmed_until IS NULL OR unconfirmed_until > NOW()) RETURNING ${PUBLIC_ORDER_COLUMNS}`,
       [req.params.id, Math.round(unitPrice * 100) / 100, PAYMENT_WINDOW_DAYS],
     );
     if (!rows.length) { res.status(409).json(lapsedHold(access.order) ? HOLD_LAPSED : { error: 'Only a request can be priced' }); return; }
@@ -2569,10 +2659,12 @@ export async function expireStaleDirectOrders(): Promise<number> {
     // `prev` keeps the status before the update, so the message can say what was missing.
     `WITH prev AS (
        SELECT id, status FROM orders
-        WHERE payment_provider='direct' AND payment_expires_at < NOW()
+        WHERE payment_provider='direct' AND ((payment_expires_at < NOW()
           AND (status IN ('requested','awaiting_payment','payment_reported')
                -- A booking paid at the visit that was not marked attended or no-show a day after its time (Beauty audit F-004).
-               OR (product_type='appointment' AND status='confirmed' AND deposit_amount IS NULL))
+               OR (product_type='appointment' AND status='confirmed' AND deposit_amount IS NULL)))
+          -- A guest's booking whose emailed link was not opened within the 30 minutes (lib/bookingHolds.ts).
+          OR (unconfirmed_until < NOW() AND status IN ('requested','awaiting_payment','confirmed') AND payment_confirmed_at IS NULL))
         FOR UPDATE),
      upd AS (UPDATE orders SET status='expired', updated_at=NOW() WHERE id IN (SELECT id FROM prev) RETURNING ${PUBLIC_ORDER_COLUMNS})
      SELECT upd.*, prev.status AS prev_status FROM upd JOIN prev USING (id)`,
@@ -2580,6 +2672,8 @@ export async function expireStaleDirectOrders(): Promise<number> {
   if (!rows.length) return 0;
   await releaseOrderInventory(pool as never, rows.map((r) => String(r.id))).catch((err) => logger.error({ err }, 'release stock for expired orders failed'));
   for (const order of rows as Array<Record<string, unknown>>) {
+    // A guest's booking never confirmed from the email closes quietly: the business was never told of it.
+    if (order.unconfirmed_until) continue;
     const buyerSaidPaid = order.prev_status === 'payment_reported';
     if (buyerSaidPaid) void alertReportedOrderClosed(order);
     if (order.product_type === 'appointment') {

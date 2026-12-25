@@ -33,6 +33,7 @@ interface OrderView {
     business_id?: string | null;
     check_in?: string | null; check_out?: string | null; nights?: number | null; guests?: number | null; rooms?: number | null;
     payment_reference: string | null; has_receipt: boolean; payment_expires_at: string | null; created_at: string;
+    unconfirmed_until?: string | null;
     items?: BreakdownItem[];
     product_type?: string | null; starts_at?: string | null; party_size?: number | null;
     staff_name?: string | null; deposit_amount?: string | number | null; gift_recipient_name?: string | null;
@@ -97,6 +98,27 @@ export default function OrderStatus() {
   }, [token, t]);
 
   useEffect(() => { if (token) load(); }, [token, load]);
+
+  // A guest opened the link in their confirmation email: it carries ?confirm=<code> (backend lib/bookingHolds.ts).
+  // The code leaves the address bar at once, so it is not kept in history or shared with the page link.
+  useEffect(() => {
+    if (!token || typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    const code = url.searchParams.get('confirm');
+    if (!code) return;
+    url.searchParams.delete('confirm');
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    (async () => {
+      try {
+        await client.post(`/api/direct-orders/link/${encodeURIComponent(token)}/confirm-contact`, { code });
+        toast.success(t('orderStatus.contactConfirmed'));
+      } catch (err: any) {
+        toast.error(err?.error ?? t('orderStatus.contactConfirmFailed'));
+      } finally {
+        await load();
+      }
+    })();
+  }, [token, load, t]);
 
   const reportPayment = async () => {
     setSending(true);
@@ -287,6 +309,11 @@ export default function OrderStatus() {
           </>
         )}
         <p className="text-sm text-muted-foreground">{t('orderStatus.from', { seller: business?.business_name ?? 'the business' })}</p>
+        {order.unconfirmed_until && new Date(order.unconfirmed_until).getTime() > Date.now() && (
+          <p role="status" className="rounded-md border border-primary/40 bg-primary/5 p-3 text-sm" data-testid="order-unconfirmed">
+            {t('orderStatus.confirmContact', { time: new Date(order.unconfirmed_until).toLocaleTimeString('en-GB', { timeZone: 'Africa/Addis_Ababa', hour: '2-digit', minute: '2-digit' }) })}
+          </p>
+        )}
         <p className={`mt-2 flex items-center gap-2 text-sm font-medium ${status.tone === 'ok' ? 'text-success' : status.tone === 'bad' ? 'text-destructive' : 'text-primary'}`}>
           <Icon className="w-4 h-4" /> {status.label}
         </p>

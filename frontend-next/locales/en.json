@@ -2351,7 +2351,10 @@
     "keepPrivate": "Keep this link private: anyone with it can see this order.",
     "membership": "Your membership starts when the business confirms your payment. Then this page shows the end date. It does not renew by itself.",
     "membershipPeriod": "Your membership runs from {{from}} to {{to}}. It does not renew by itself.",
-    "membershipOff": "This membership is not running."
+    "membershipOff": "This membership is not running.",
+    "confirmContact": "Open the link we emailed you before {{time}} to keep this booking. Until you do, the business does not see it and the place is held only until then.",
+    "contactConfirmed": "Booking confirmed. The business can see it now.",
+    "contactConfirmFailed": "Could not confirm the booking. Open the newest link in your email."
   },
   "requestPricing": {
     "perNight": "Price per night",
@@ -2368,7 +2371,8 @@
     "total": "Total {{amount}}",
     "confirm": "Confirm at this price",
     "decline": "Decline",
-    "needsAccount": "Buyers need to know how to pay you. <a>Add a payment account</a>, then confirm the price."
+    "needsAccount": "Buyers need to know how to pay you. <a>Add a payment account</a>, then confirm the price.",
+    "unconfirmed": "Waiting for the customer to confirm from their email (until {{time}}). If they do not, the place is freed."
   },
   "product": {
     "wishlistRemoved": "Removed from wishlist",
