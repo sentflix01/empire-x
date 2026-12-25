@@ -10,6 +10,8 @@
  */
 import { Router } from 'express';
 import type { Request, Response } from 'express';
+import { tellMembershipEnded } from '../lib/memberships';
+import { tellWhenFull } from '../lib/loyalty';
 import logger from '../lib/logger';
 import pool from '../db/pool';
 import { requireAuth } from '../middleware/auth';
@@ -107,6 +109,7 @@ router.get('/', requireAuth, async (req: Request, res: Response) => {
     const { rows } = await pool.query(`SELECT o.*, p.images AS product_images,
       (SELECT st.display_name FROM appointment_staff st WHERE st.id = o.staff_id) AS staff_name,
       (SELECT g.kind FROM gift_offers g WHERE g.id = o.gift_offer_id) AS gift_kind,
+      (SELECT m.ends_at FROM memberships m WHERE m.order_id = o.id) AS membership_ends_at,
       (SELECT bz.business_name FROM businesses bz WHERE bz.id = o.business_id) AS business_name
       FROM orders o LEFT JOIN products p ON p.id = o.product_id
       WHERE ${conditions.join(' AND ')} ORDER BY ${orderBy} LIMIT $${params.length}`, params);
@@ -167,6 +170,7 @@ const BUYER_TRANSITIONS: Record<string, Set<string>> = {
   processing: new Set(['disputed']),
   shipped: new Set(['disputed']),
   delivered: new Set(['completed', 'disputed']),
+
 };
 const SELLER_TRANSITIONS: Record<string, Set<string>> = {
   pending: new Set(['confirmed', 'cancelled']),
@@ -184,10 +188,18 @@ const SELLER_TRANSITIONS: Record<string, Set<string>> = {
  */
 const SERVICE_ORDER_KINDS = new Set(['room', 'rental', 'tour', 'event', 'catering', 'quote']);
 
+/**
+ * A membership has no goods to send: it stays paid until its time ends, and the job
+ * membership-reminders completes it then. Processing, shipped or delivered would keep it an
+ * open order of the member for ever and block them from deleting their account (QA 24 Dec 2026).
+ */
+const NOT_FOR_MEMBERSHIPS = new Set(['processing', 'shipped', 'delivered']);
+
 /** Never send the order-link token hash or the private receipt key to clients. */
 function clientOrder<T extends Record<string, unknown> | null | undefined>(row: T): T {
   if (!row) return row;
-  const { access_token_hash: _hash, receipt_key: receiptKey, ...rest } = row as Record<string, unknown>;
+  // The idempotency key replays a guest's order and returns its private link, so the seller must not see it (QA 24 Dec 2026).
+  const { access_token_hash: _hash, receipt_key: receiptKey, idempotency_key: _key, contact_code_hash: _code, ...rest } = row as Record<string, unknown>;
   return { ...rest, has_receipt: !!receiptKey } as unknown as T;
 }
 
@@ -342,6 +354,16 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
           apiError.forbidden(res, `You cannot set this order to "${String(updates.status)}"`);
           return;
         }
+        // A dispute is about money the seller confirmed. A booking confirmed without payment (pay at the visit,
+        // a free class) is cancelled instead: a dispute would hold its place with no way out (QA 24 Dec 2026).
+        if (isBuyer && updates.status === 'disputed' && !existing.payment_confirmed_at && existing.payment_provider !== 'stripe' && existing.payment_provider !== 'chapa') {
+          apiError.forbidden(res, 'Nothing was paid for this order, so there is nothing to dispute. Cancel it or contact the seller.');
+          return;
+        }
+        if (existing.product_type === 'membership' && NOT_FOR_MEMBERSHIPS.has(String(updates.status))) {
+          apiError.forbidden(res, `A membership cannot be set to "${String(updates.status)}"; it ends by itself when its time is over`);
+          return;
+        }
         // Card/Chapa orders went through a provider; COD and direct-payment orders
         // never passed money through NodBusiness, so they can be cancelled here.
         if (updates.status === 'cancelled' && !['cod', 'direct'].includes(String(existing.payment_provider)) && existing.payment_provider !== null) {
@@ -352,10 +374,13 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
     }
     if (!Object.keys(updates).length) { apiError.validationError(res, 'No updatable fields provided'); return; }
 
+    // A status change applies only to the status it was decided on: a cancel and a confirm sent at the same
+    // moment can no longer leave a live order whose stock was released (QA 24 Dec 2026).
     const updated = (updates as {status?:string}).status === 'cancelled'
       ? await cancelOrderAndReleaseInventory(pool, req.params.id, String(existing.status))
-      : await updateRecord('orders', req.params.id, updates);
+      : await updateRecord('orders', req.params.id, updates, updates.status !== undefined ? { whereStatus: String(existing.status) } : {});
     if (!updated) { res.status(409).json({ error: 'Order changed; refresh and try again' }); return; }
+    if ((updates as {status?:string}).status === 'cancelled' && existing.product_type === 'membership' && existing.buyer_id !== req.user!.id) void tellMembershipEnded(req.params.id);
     if ((updates as {status?:string}).status === 'completed') {
       // Keep the commission write retryable if a previous request changed the
       // order state but failed while recording the ledger entry. This insert is
@@ -366,6 +391,7 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
       await commitOrderInventory(pool, [req.params.id]).catch(err => logger.error({ err }, 'Failed to commit inventory for completed COD order'));
       notifyUser(existing.seller_id as string, `✅ <b>Order Completed</b>\n${existing.product_title}\nAmount: ${existing.total_price} ${existing.currency}`).catch(()=>undefined);
       const buyerId = (existing.buyer_id as string | null) ?? null; // null for guest orders
+      void tellWhenFull(existing);
       if (buyerId) notifyUser(buyerId, `📦 <b>Your order is complete!</b>\n${existing.product_title}\nThank you for shopping on Nodbusiness 👑`).catch(()=>undefined);
       const [buyerNotifResult, sellerNotifResult] = await Promise.all([
         buyerId

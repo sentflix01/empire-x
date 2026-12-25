@@ -36,3 +36,24 @@ Newly introduced as part of recent development; see source and git history for t
 ## 4. What does it touch?
 
 **Source:** `backend/routes/directOrders.ts`
+
+## Rules added by QA pass 2 (24 Dec 2026)
+
+- `confirm-payment` and `set-price` refuse an order whose hold has lapsed (`payment_expires_at` passed): 409
+  `HOLD_LAPSED`. Its room, seat or time is already free for others; the customer orders again.
+- A gift order saves the terms the buyer saw (kind, value or visits, days valid; `migrate139`). The code is
+  issued from those when the payment is confirmed, even if the owner has edited or withdrawn the offer since
+  (DECISIONS 2026-12-25). The validity starts at the confirmation.
+- `resend-gift-code` issues the first code for a paid gift order that has none (a fault after the payment was
+  confirmed), instead of answering 409.
+- The receipt form accepts at most 4 text fields of 1 KB and 5 parts; more answers 400.
+
+See `note/2026-12-24-qa-pass/README.md`, pass 2.
+
+## Limits on free holds (DECISIONS 2026-12-25)
+
+The four capacity bookings (`/bookings`, `/tour-bookings`, `/enrolments` for a class, `/appointments`) call
+`checkContactHolds` (`lib/bookingHolds.ts`) inside their transaction: at most 3 open unpaid bookings and 10 places per
+customer per business, otherwise 429 `HOLD_LIMIT`. A guest's booking is marked `unconfirmed_until` (30 minutes), and the
+emailed link carries a code. `POST /link/:token/confirm-contact` clears the mark and tells the business. The expiry job
+closes unconfirmed bookings quietly, and when the email cannot be sent the mark is cleared.

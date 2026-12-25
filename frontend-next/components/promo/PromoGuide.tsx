@@ -7,8 +7,9 @@
  * (PROMO.story, about 4 min: for customers); audience videos, 14 Dec 2026.
  * Feature clips (22 Dec 2026, about 1 min each): "selling" (PROMO.selling) and
  * "try" (PROMO.tryFirst: as a guest, in Amharic, with the Page guide); 24 Dec 2026:
- * "safe" (PROMO.safe: report, appeal, two-factor sign-in, your data) and "kinds"
- * (PROMO.kinds: tours, classes, rentals, gift cards, quotes, jobs).
+ * "safe" (PROMO.safe: report, appeal, two-factor sign-in, your data), "kinds"
+ * (PROMO.kinds: tours, classes, rentals, gift cards, quotes, jobs) and "track"
+ * (PROMO.track: a tracking number, and a guest's private order link).
  * All of them show the real app with English titles and subtitles
  * (decision "Promo videos show the real app in the animated style").
  * Nothing is downloaded until the button is pressed (decision
@@ -40,7 +41,7 @@ type Props = {
   /** Second line of a "row", such as "3 min". */
   meta?: string;
   /** Which video the button opens. */
-  video?: 'guide' | 'builder' | 'story' | 'selling' | 'try' | 'safe' | 'kinds';
+  video?: 'guide' | 'builder' | 'story' | 'selling' | 'try' | 'safe' | 'kinds' | 'track';
   className?: string;
   /** A "row" on a dark background in both themes (the landing hero): white meta text and play circle. */
   onDark?: boolean;
@@ -93,6 +94,12 @@ const VIDEOS: Record<NonNullable<Props['video']>, { clip: PromoClip; label: Word
     label: ['promo.watchKinds', 'More kinds of business'],
     title: ['promo.kindsTitle', 'More kinds of business: tours, classes, rentals, gift cards, quotes, jobs'],
     description: ['promo.kindsDescription', "The real Nodbusiness app, with subtitles, on six businesses' own websites: book seats on a tour with fixed dates, enrol in a class (a full class takes a waiting list), hire a car by the day, buy a gift card for a friend, ask an architect for a quote with a budget and a deadline, and apply for a job with no CV upload. Each request goes to the business, and nothing is paid until it confirms."],
+  },
+  track: {
+    clip: PROMO.track,
+    label: ['promo.watchTrack', 'Track an order'],
+    title: ['promo.trackTitle', "Track an order: a tracking number, and your order's private link"],
+    description: ['promo.trackDescription', "The real Nodbusiness app, with subtitles: a courier gives a parcel a tracking number and moves it on, picked up and on the way, and the customer types the number on the courier's website and sees the steps and times, with no account and no names shown; a guest books a tour with no account and follows it from the private link they are emailed, pays the business directly and types the reference, and the page says confirmed once the business confirms the payment."],
   },
 
 };

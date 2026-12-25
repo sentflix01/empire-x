@@ -3,7 +3,7 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import {
   ArrowDown, ArrowUp, GripVertical, Plus, Search, X, Circle, type LucideIcon, UtensilsCrossed, Clock, Wallet,
   Award, Briefcase, CalendarCheck, FolderOpen, GitBranch, Handshake, HelpCircle, Images, Info, Mail, MapPin, Megaphone, MessageSquareQuote, PlayCircle, Send, ShoppingBag, Sparkles, Tag, TrendingUp, Users, Zap, Share2, Building2, Package, Navigation, Bookmark,
-  FileText, CalendarHeart, BadgeCheck, UserPlus, GraduationCap, ClipboardList, Car, PackageSearch, PawPrint, MapPinned,
+  FileText, CalendarHeart, BadgeCheck, UserPlus, GraduationCap, ClipboardList, Table, Download, Timer, Columns3, Milestone, Calculator, BellRing, Stamp, IdCard, Car, PackageSearch, PawPrint, MapPinned,
   ArrowLeftRight, BarChart2, BedDouble, CalendarDays, ChefHat, Gift, HardHat, Heart, Hotel, Map as MapIcon, Sprout, Store, Truck,
 } from 'lucide-react';
 import { type SectionType } from '@/lib/builderSections';
@@ -15,12 +15,12 @@ import type { TodoPlace } from '@/lib/studioTodo';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 // Section icons by the names the catalogue uses (lib/builderSections.ts).
-const ICONS: Record<string, LucideIcon> = { UtensilsCrossed, Clock, Wallet, Award, Briefcase, CalendarCheck, FolderOpen, GitBranch, Handshake, HelpCircle, Images, Info, Mail, MapPin, Megaphone, MessageSquareQuote, PlayCircle, Send, ShoppingBag, Sparkles, Tag, TrendingUp, Users, Zap, Share2, Building2, Package, Navigation, Bookmark, FileText, CalendarHeart, BadgeCheck, UserPlus, GraduationCap, ClipboardList, Car, PackageSearch, PawPrint, MapPinned,
+const ICONS: Record<string, LucideIcon> = { UtensilsCrossed, Clock, Wallet, Award, Briefcase, CalendarCheck, FolderOpen, GitBranch, Handshake, HelpCircle, Images, Info, Mail, MapPin, Megaphone, MessageSquareQuote, PlayCircle, Send, ShoppingBag, Sparkles, Tag, TrendingUp, Users, Zap, Share2, Building2, Package, Navigation, Bookmark, FileText, CalendarHeart, BadgeCheck, UserPlus, GraduationCap, ClipboardList, Table, Download, Timer, Columns3, Milestone, Calculator, BellRing, Stamp, IdCard, Car, PackageSearch, PawPrint, MapPinned,
   ArrowLeftRight, BarChart2, BedDouble, CalendarDays, ChefHat, Gift, HardHat, Heart, Hotel, Map: MapIcon, Sprout, Store, Truck };
 
 /** title and desc are translation keys. */
 export const SECTION_GROUPS = [
-  { id: 'top', title: 'studio.groups.top', desc: 'studio.groups.topDesc', keys: ['hero', 'offer', 'cta', 'video'] },
+  { id: 'top', title: 'studio.groups.top', desc: 'studio.groups.topDesc', keys: ['hero', 'offer', 'countdown', 'cta', 'video'] },
   {
     id: 'middle',
     title: 'studio.groups.middle',
@@ -33,6 +33,8 @@ export const SECTION_GROUPS = [
       'quote_request', 'rooms', 'rentals', 'tours', 'event_request', 'classes', 'school_application', 'catering',
       'event_schedule', 'gift_cards', 'properties', 'vehicles_for_sale', 'animals', 'before_after', 'certifications',
       'brands', 'job_openings',
+      // Owner, 23 Dec 2026 ("Keep all 12").
+      'free_text', 'good_to_know', 'latest_news', 'info_table', 'compare', 'journey', 'payment_plan', 'downloads', 'waiting_list', 'loyalty_card', 'memberships',
     ],
   },
   { id: 'bottom', title: 'studio.groups.bottom', desc: 'studio.groups.bottomDesc', keys: ['payment_info', 'delivery', 'parcel_tracking', 'branches', 'hours', 'map', 'contact', 'social', 'newsletter', 'save_showroom', 'feed_ticker'] },

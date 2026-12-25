@@ -14,6 +14,8 @@ import { Router } from 'express';
 import type { Request, Response } from 'express';
 import rateLimit from 'express-rate-limit';
 import pool from '../db/pool';
+import { HELD_FOR_REVIEW, deletionHitsHold } from '../lib/moderation';
+import { auditActor, auditLog } from '../lib/auditLogger';
 import logger from '../lib/logger';
 import { optionalAuth, requireAuth, requireAdmin } from '../middleware/auth';
 import { getBusinessSubscriptionAccess } from '../lib/businessSubscriptionPolicy';
@@ -133,9 +135,16 @@ router.post('/', requireAuth, writeLimiter, async (req: Request, res: Response) 
         `INSERT INTO business_reviews (business_id, reviewer_id, order_id, rating, comment)
          VALUES ($1, $2, $3, $4, $5)
          ON CONFLICT (business_id, reviewer_id) DO UPDATE SET rating = EXCLUDED.rating, comment = EXCLUDED.comment, order_id = EXCLUDED.order_id, updated_at = NOW()
+         WHERE business_reviews.status = 'visible'
          RETURNING id, business_id, reviewer_id, rating, comment, status, created_at, updated_at, (xmax = 0) AS created`,
         [businessId, req.user!.id, orderId, rating, comment],
       );
+      // A review a moderator hid is not rewritten: its words are what was reported (QA 24 Dec 2026).
+      if (!review) {
+        await client.query('ROLLBACK');
+        res.status(409).json({ error: 'This review was hidden by a moderator and cannot be changed. You can appeal the decision.', code: 'REVIEW_HIDDEN' });
+        return;
+      }
       const summary = await recalculate(client, businessId);
       await client.query('COMMIT');
       const { created, ...rest } = review;
@@ -155,9 +164,12 @@ router.post('/', requireAuth, writeLimiter, async (req: Request, res: Response) 
 router.delete('/:reviewId', requireAuth, async (req: Request, res: Response) => {
   const { businessId, reviewId } = req.params;
   try {
-    const { rows: [review] } = await pool.query('SELECT reviewer_id FROM business_reviews WHERE id = $1 AND business_id = $2', [reviewId, businessId]);
+    const { rows: [review] } = await pool.query('SELECT reviewer_id, status FROM business_reviews WHERE id = $1 AND business_id = $2', [reviewId, businessId]);
     if (!review) { res.status(404).json({ error: 'Review not found' }); return; }
     if (review.reviewer_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
+    // A hidden review stays: deleting it and writing a new one would undo the moderator's decision (QA 24 Dec 2026).
+    if (req.user!.role !== 'admin' && review.status !== 'visible') { res.status(409).json({ error: 'This review was hidden by a moderator and cannot be deleted or replaced. You can appeal the decision.', code: 'REVIEW_HIDDEN' }); return; }
+    if (await deletionHitsHold(pool, 'business_review', reviewId)) { res.status(423).json(HELD_FOR_REVIEW); return; }
     await pool.query('DELETE FROM business_reviews WHERE id = $1', [reviewId]);
     res.json({ deleted: true, ...(await recalculate(pool, businessId)) });
   } catch {
@@ -171,8 +183,15 @@ router.put('/:reviewId/status', requireAuth, requireAdmin, async (req: Request, 
   const status = (req.body as Record<string, unknown>)?.status;
   if (status !== 'visible' && status !== 'hidden') { res.status(422).json({ error: "status must be 'visible' or 'hidden'" }); return; }
   try {
-    const { rowCount } = await pool.query('UPDATE business_reviews SET status = $1, updated_at = NOW() WHERE id = $2 AND business_id = $3', [status, reviewId, businessId]);
-    if (!rowCount) { res.status(404).json({ error: 'Review not found' }); return; }
+    const { rows: [review] } = await pool.query(
+      `WITH old AS (SELECT id, status FROM business_reviews WHERE id = $2 AND business_id = $3 FOR UPDATE)
+       UPDATE business_reviews r SET status = $1, updated_at = NOW() FROM old WHERE r.id = old.id RETURNING old.status AS previous`,
+      [status, reviewId, businessId]);
+    if (!review) { res.status(404).json({ error: 'Review not found' }); return; }
+    // Every hide or show by a moderator is audited (QA pass 2 D-4); setting the same status again is not a change.
+    if (review.previous !== status) {
+      await auditLog({ ...auditActor(req), action: status === 'hidden' ? 'review.hide' : 'review.show', entity_type: 'business_review', entity_id: reviewId, metadata: { business_id: businessId, previous: review.previous } });
+    }
     res.json({ status, ...(await recalculate(pool, businessId)) });
   } catch {
     res.status(500).json({ error: 'Failed to update review' });

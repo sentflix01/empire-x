@@ -10,3 +10,8 @@ export function formatAmount(value: number | string | null | undefined): string 
   if (!Number.isFinite(n)) return '';
   return n.toLocaleString(undefined, { maximumFractionDigits: 2 });
 }
+
+/** The first number in words an owner typed: "1,200,000 birr", "Br. 1 200 000", "30%". NaN when there is none. */
+export function firstNumber(value: unknown): number {
+  return parseFloat((/\d[\d,\s]*(?:\.\d+)?/.exec(String(value ?? ''))?.[0] ?? '').replace(/[,\s]/g, ''));
+}

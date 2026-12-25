@@ -170,6 +170,13 @@ export const PROMO = {
     captions: '/promo/kinds-v1.en.vtt',
     captionsAm: '/promo/kinds-v1.am.vtt',
   },
+  // Feature clip "Track an order" (24 Dec 2026): a tracking number, and a guest's private order link.
+  track: {
+    small: rendition('track', 480, 854, 'v1'),
+    large: rendition('track', 720, 1280, 'v1'),
+    captions: '/promo/track-v1.en.vtt',
+    captionsAm: '/promo/track-v1.am.vtt',
+  },
 } as const satisfies Record<string, PromoClip>;
 
 /**

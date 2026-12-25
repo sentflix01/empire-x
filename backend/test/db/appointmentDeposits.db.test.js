@@ -25,7 +25,8 @@ function buildApp() {
 }
 const { expireStaleDirectOrders } = require('../../routes/directOrders');
 const auth = (user) => ({ Authorization: `Bearer ${accessToken(user.id)}` });
-const guest = (n, extra = {}) => ({ buyer_name: `Client ${n}`, buyer_phone: '+251911000999', buyer_email: `dep-${n}-${Date.now()}@example.test`, ...extra });
+// Each n is a different customer: its own phone, as the per-customer hold limit counts by phone (lib/bookingHolds.ts).
+const guest = (n, extra = {}) => ({ buyer_name: `Client ${n}`, buyer_phone: `+2519110${String(n).padStart(2, '0')}999`, buyer_email: `dep-${n}-${Date.now()}@example.test`, ...extra });
 
 const day = new Date(Date.now() + 3 * 3600_000 + 5 * 86400_000).toISOString().slice(0, 10);
 const weekday = new Date(`${day}T00:00:00Z`).getUTCDay();
@@ -92,7 +93,8 @@ describe('booking terms', () => {
 
   it('an unpaid deposit releases the time when the hold ends', async () => {
     const res = await book(3, lashes, at('11:00'));
-    await pool.query(`UPDATE orders SET payment_expires_at = NOW() - INTERVAL '1 minute' WHERE id=$1`, [res.body.order.id]);
+    // The guest confirmed it from their email, so the business was told and the guest hears that it closed.
+    await pool.query(`UPDATE orders SET payment_expires_at = NOW() - INTERVAL '1 minute', unconfirmed_until = NULL WHERE id=$1`, [res.body.order.id]);
     // Already free for visitors once the hold has passed, before the job runs.
     expect(await free(lashes)).toContain(at('11:00'));
     sendCustomEmail.mockClear();

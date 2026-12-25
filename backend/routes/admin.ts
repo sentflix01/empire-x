@@ -7,11 +7,12 @@ import { requireAuth, requireAdmin, invalidateUserCache } from '../middleware/au
 import * as apiError from '../lib/apiError';
 import { forceDisconnectUser } from '../socket';
 import { personProfileJoin } from '../lib/personProfile';
-import { auditLog } from '../lib/auditLogger';
+import { auditActor, auditLog } from '../lib/auditLogger';
 import { approveDeletionRequest, rejectDeletionRequest, businessActivity, DeletionReviewError } from '../lib/businessDeletion';
 import { anonymizeAccount, deletionBlocker } from '../lib/accountData';
 import { OVERRIDE_REASON_MIN, cancelUnpaidOrdersForOverride, planDeletionOverride } from '../lib/adminDeletionOverride';
 import { sendCustomEmail } from '../utils/mailer';
+import { deletedAccountsCount } from '../lib/deletedAccountsCount';
 import { finishErasure } from '../lib/accountErasure';
 import { revokeAllSessions } from '../lib/authSecurityStore';
 import { ModerationError, banAccountRow, cleanReason, endBannedSessions, removeContent, restoreSiteAsAdmin, takeDownSiteAsAdmin } from '../lib/moderation';
@@ -26,9 +27,7 @@ uuidParams(router, ['id', 'userId']);
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 /** Who did it, for audit_logs. */
-function actor(req: Request): { actor_id: string; actor_email: string | null; ip_address: string | null; user_agent: string | null } {
-  return { actor_id: req.user!.id, actor_email: req.user!.email ?? null, ip_address: req.ip ?? null, user_agent: req.get('user-agent') ?? null };
-}
+const actor = auditActor;
 
 async function getAdminCount(): Promise<number> {
   const { rows } = await pool.query<{ count: string }>(
@@ -213,7 +212,10 @@ router.delete('/users/:id', async (req: Request, res: Response) => {
 });
 
 router.post('/users/:id/ban', async (req: Request, res: Response) => {
-  if (req.params.id === req.user!.id) { res.status(400).json({ error: 'Cannot ban your own account' }); return; }
+  if (req.params.id.toLowerCase() === req.user!.id.toLowerCase()) { res.status(400).json({ error: 'Cannot ban your own account' }); return; }
+  // As in moderation: an admin is demoted first, so no admin can ban the others and become the only reviewer (QA 24 Dec 2026).
+  const { rows: [target] } = await pool.query('SELECT role FROM users WHERE id = $1', [req.params.id]).catch(() => ({ rows: [] as Array<{ role: string }> }));
+  if (target?.role === 'admin') { res.status(400).json({ error: 'Remove the admin role before banning this account.', code: 'TARGET_IS_ADMIN' }); return; }
   const reason = cleanReason((req.body as Record<string, unknown> | undefined)?.reason);
   try {
     if (!(await banAccountRow(pool, req.params.id, reason))) { res.status(404).json({ error: 'User not found' }); return; }
@@ -284,6 +286,16 @@ router.delete('/verifications/:userId', async (req: Request, res: Response) => {
     await auditLog({ ...actor(req), action: 'verification.revoke', entity_type: 'user', entity_id: req.params.userId });
     res.json({ success: true });
   } catch { res.status(500).json({ error: 'Failed to revoke verification' }); }
+});
+
+// ── Data left from deleted accounts (DECISIONS 2026-12-23): totals only, changes nothing ──
+router.get('/deleted-accounts', async (_req: Request, res: Response) => {
+  try {
+    res.set('Cache-Control', 'no-store').json(await deletedAccountsCount());
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'admin: could not count data of deleted accounts');
+    res.status(500).json({ error: 'Could not count the data of deleted accounts' });
+  }
 });
 
 // ── Business deletion requests (decision 2026-12-08) ──────────────────────────

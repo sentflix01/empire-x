@@ -1003,6 +1003,7 @@
     "myPurchases": "My Purchases",
     "noSales": "No sales yet",
     "noPurchases": "No purchases yet",
+    "memberUntil": "Member until {{date}}",
     "buyer": "Buyer: {{name}}",
     "qty": "Qty: {{qty}}",
     "invoice": "Invoice",
@@ -1563,7 +1564,10 @@
     "safeDescription": "The real Nodbusiness app, with subtitles, about keeping you safe: report a post from its menu and say why, and the person is not told who reported; see a moderation decision about your post in Account standing and appeal it, and you hear the outcome; turn on two-factor sign-in with an authenticator app and keep your recovery codes; and download a copy of all your account data with Export My Data.",
     "watchKinds": "More kinds of business",
     "kindsTitle": "More kinds of business: tours, classes, rentals, gift cards, quotes, jobs",
-    "kindsDescription": "The real Nodbusiness app, with subtitles, on six businesses' own websites: book seats on a tour with fixed dates, enrol in a class (a full class takes a waiting list), hire a car by the day, buy a gift card for a friend, ask an architect for a quote with a budget and a deadline, and apply for a job with no CV upload. Each request goes to the business, and nothing is paid until it confirms."
+    "kindsDescription": "The real Nodbusiness app, with subtitles, on six businesses' own websites: book seats on a tour with fixed dates, enrol in a class (a full class takes a waiting list), hire a car by the day, buy a gift card for a friend, ask an architect for a quote with a budget and a deadline, and apply for a job with no CV upload. Each request goes to the business, and nothing is paid until it confirms.",
+    "watchTrack": "Track an order",
+    "trackTitle": "Track an order: a tracking number, and your order's private link",
+    "trackDescription": "The real Nodbusiness app, with subtitles: a courier gives a parcel a tracking number and moves it on, picked up and on the way, and the customer types the number on the courier's website and sees the steps and times, with no account and no names shown; a guest books a tour with no account and follows it from the private link they are emailed, pays the business directly and types the reference, and the page says confirmed once the business confirms the payment."
   },
   "reviews": {
     "title": "Customer reviews",
@@ -2552,7 +2556,13 @@
     "sellerContact": "Business contact",
     "phone": "Phone: {{phone}}",
     "email": "Email: {{email}}",
-    "keepPrivate": "Keep this link private: anyone with it can see this order."
+    "keepPrivate": "Keep this link private: anyone with it can see this order.",
+    "membership": "Your membership starts when the business confirms your payment. Then this page shows the end date. It does not renew by itself.",
+    "membershipPeriod": "Your membership runs from {{from}} to {{to}}. It does not renew by itself.",
+    "membershipOff": "This membership is not running.",
+    "confirmContact": "Open the link we emailed you before {{time}} to keep this booking. Until you do, the business does not see it and the place is held only until then.",
+    "contactConfirmed": "Booking confirmed. The business can see it now.",
+    "contactConfirmFailed": "Could not confirm the booking. Open the newest link in your email."
   },
   "requestPricing": {
     "perNight": "Price per night",
@@ -2569,7 +2579,8 @@
     "total": "Total {{amount}}",
     "confirm": "Confirm at this price",
     "decline": "Decline",
-    "needsAccount": "Buyers need to know how to pay you. <a>Add a payment account</a>, then confirm the price."
+    "needsAccount": "Buyers need to know how to pay you. <a>Add a payment account</a>, then confirm the price.",
+    "unconfirmed": "Waiting for the customer to confirm from their email (until {{time}}). If they do not, the place is freed."
   },
   "product": {
     "wishlistRemoved": "Removed from wishlist",
@@ -2776,6 +2787,8 @@
         "customer_messages_other": "{{count}} messages from customers",
         "newsletter_signups_one": "{{count}} newsletter subscriber",
         "newsletter_signups_other": "{{count}} newsletter subscribers",
+        "waiting_list_one": "{{count}} person on a waiting list",
+        "waiting_list_other": "{{count}} people on a waiting list",
         "wishlist_saves_one": "{{count}} saved to a wishlist",
         "wishlist_saves_other": "{{count}} saved to wishlists",
         "partnerships_one": "{{count}} partnership",
@@ -3657,6 +3670,62 @@
       "inSettings": "Not shown on the page: opens Settings",
       "none": "No words or links to change in this section.",
       "item": "Words in {{name}}"
+    },
+    "file": {
+      "add": "Add file",
+      "open": "Open {{kind}} file",
+      "change": "Change file",
+      "remove": "Remove file",
+      "wrongType": "Choose a PDF or a photo.",
+      "tooBig": "The file is too big. The limit is 10 MB.",
+      "failed": "The file could not be uploaded. Please try again."
+    },
+    "waiting": {
+      "title": "Waiting list",
+      "loadFailed": "Could not load the list. Refresh to try again.",
+      "empty": "Nobody is waiting yet. People appear here when they join on your website.",
+      "how": "\"Tell them\" sends one message in the app or by email. Call or write to people who left only a phone number, then press the tick.",
+      "general": "Your business",
+      "tell": "Tell them",
+      "toldToast_one": "{{count}} person told.",
+      "toldToast_other": "{{count}} people told.",
+      "leftToast_one": "{{count}} person still needs a call or message from you.",
+      "leftToast_other": "{{count}} people still need a call or message from you.",
+      "viaApp": "Told in the app",
+      "call": "Call {{name}}",
+      "whatsapp": "WhatsApp {{name}}",
+      "mail": "Email {{name}}",
+      "mark": "I told {{name}}",
+      "remove": "Remove {{name}}",
+      "toldCount_one": "{{count}} person told in the last 30 days.",
+      "toldCount_other": "{{count}} people told in the last 30 days.",
+      "failed": "That did not work. Please try again."
+    },
+    "loyalty": {
+      "title": "Loyalty cards",
+      "ready_one": "{{count}} to give",
+      "ready_other": "{{count}} to give",
+      "loadFailed": "Could not load the cards. Refresh to try again.",
+      "empty": "No cards yet. Customers get one on your website.",
+      "how": "Press \"Give reward\" when you hand it over. The card then starts again.",
+      "noName": "Customer",
+      "given_one": "{{count}} reward given",
+      "given_other": "{{count}} rewards given",
+      "give": "Give reward",
+      "givenToast": "Reward given to {{name}}.",
+      "undo": "Undo last reward",
+      "undone": "The stamps are back on the card."
+    },
+    "members": {
+      "title": "Members",
+      "loadFailed": "Could not load your members. Refresh to try again.",
+      "empty": "No members yet. A member appears here when you confirm the payment in Orders.",
+      "how": "To add a member, confirm their payment in Orders.",
+      "until": "until {{date}}",
+      "ended": "ended {{date}}",
+      "end": "End",
+      "endConfirm": "End {{plan}} for {{name}}? You must give back any money yourself.",
+      "endDone": "Membership ended."
     }
   },
   "tours": {
@@ -6032,6 +6101,405 @@
           }
         }
       },
+      "free_text": {
+        "label": "Text & photo",
+        "purpose": "Anything that fits no other section: a heading, your words, a photo and a button.",
+        "fields": {
+          "freeTitle": {
+            "label": "Section heading",
+            "placeholder": "How we make our coffee"
+          },
+          "freeText": {
+            "label": "Your words",
+            "placeholder": "We roast every Monday and Thursday…"
+          },
+          "freePhoto": {
+            "label": "Photo (optional)"
+          },
+          "freeBtn": {
+            "label": "Button words (optional)",
+            "placeholder": "See our menu"
+          },
+          "freeLink": {
+            "label": "Button link (optional)",
+            "placeholder": "https://…",
+            "hint": "Without a link, the button takes visitors to what you sell."
+          }
+        }
+      },
+      "good_to_know": {
+        "label": "Good to know",
+        "purpose": "Short facts before a visit: parking, Wi-Fi, wheelchair access, languages.",
+        "fields": {
+          "goodTitle": {
+            "label": "Section heading",
+            "placeholder": "Good to know"
+          },
+          "goodFacts": {
+            "label": "Facts",
+            "add": "Add fact",
+            "items": {
+              "name": {
+                "label": "Fact",
+                "placeholder": "Free parking"
+              },
+              "detail": {
+                "label": "A few words (optional)",
+                "placeholder": "Behind the building, 10 cars"
+              },
+              "kind": {
+                "label": "Picture"
+              }
+            }
+          }
+        }
+      },
+      "latest_news": {
+        "label": "Latest news",
+        "purpose": "Your 3 newest feed posts, updated by themselves. Everyone can read them here, also people without an account.",
+        "fields": {
+          "latestTitle": {
+            "label": "Section heading",
+            "placeholder": "Latest news",
+            "hint": "Shows posts only while Settings lets everyone see your posts. Polls are left out."
+          }
+        }
+      },
+      "info_table": {
+        "label": "Table or size guide",
+        "purpose": "A simple table: clothes sizes, technical details or a price for each quantity.",
+        "tierLabel": "Premium feature",
+        "fields": {
+          "tableTitle": {
+            "label": "Section heading",
+            "placeholder": "Size guide"
+          },
+          "tableNote": {
+            "label": "A few words (optional)",
+            "placeholder": "Measure around the widest part."
+          },
+          "tableCol1": {
+            "label": "Column 1 heading",
+            "placeholder": "Size"
+          },
+          "tableCol2": {
+            "label": "Column 2 heading",
+            "placeholder": "Chest"
+          },
+          "tableCol3": {
+            "label": "Column 3 heading (optional)",
+            "placeholder": "Waist"
+          },
+          "tableCol4": {
+            "label": "Column 4 heading (optional)",
+            "placeholder": "Length"
+          },
+          "tableCol5": {
+            "label": "Column 5 heading (optional)"
+          },
+          "tableRows": {
+            "label": "Rows",
+            "add": "Add row",
+            "items": {
+              "c1": {
+                "label": "Column 1",
+                "placeholder": "M"
+              },
+              "c2": {
+                "label": "Column 2",
+                "placeholder": "96 cm"
+              },
+              "c3": {
+                "label": "Column 3",
+                "placeholder": "80 cm"
+              },
+              "c4": {
+                "label": "Column 4",
+                "placeholder": "70 cm"
+              },
+              "c5": {
+                "label": "Column 5"
+              }
+            }
+          }
+        }
+      },
+      "downloads": {
+        "label": "Downloads",
+        "purpose": "Files visitors open or save: a PDF menu, a brochure, a catalogue or a form.",
+        "tierLabel": "Premium feature",
+        "fields": {
+          "filesTitle": {
+            "label": "Section heading",
+            "placeholder": "Downloads"
+          },
+          "files": {
+            "label": "Files",
+            "hint": "Anyone can open these files. Never add private papers.",
+            "add": "Add file",
+            "items": {
+              "name": {
+                "label": "Name",
+                "placeholder": "Our menu"
+              },
+              "note": {
+                "label": "A few words (optional)",
+                "placeholder": "Prices from January"
+              },
+              "file": {
+                "label": "File (PDF or photo)"
+              }
+            }
+          }
+        }
+      },
+      "countdown": {
+        "label": "Countdown",
+        "purpose": "Shows how many days are left until a sale, an opening or an event.",
+        "tierLabel": "Premium feature",
+        "fields": {
+          "countTitle": {
+            "label": "What is coming",
+            "placeholder": "Our new shop opens in Bole"
+          },
+          "countDesc": {
+            "label": "A few words (optional)",
+            "placeholder": "Coffee is free on the first day."
+          },
+          "countDate": {
+            "label": "The day",
+            "hint": "Use a real date. After this day the section hides by itself."
+          },
+          "countDone": {
+            "label": "Words to show after the day (optional)",
+            "placeholder": "We are open!"
+          }
+        }
+      },
+      "compare": {
+        "label": "Compare",
+        "purpose": "Two or three packages or models side by side, so visitors can choose.",
+        "tierLabel": "Premium feature",
+        "fields": {
+          "compareTitle": {
+            "label": "Section heading",
+            "placeholder": "Compare our packages"
+          },
+          "compareName1": {
+            "label": "First choice",
+            "placeholder": "Basic"
+          },
+          "compareName2": {
+            "label": "Second choice",
+            "placeholder": "Classic"
+          },
+          "compareName3": {
+            "label": "Third choice (optional)",
+            "placeholder": "Full"
+          },
+          "comparePrice1": {
+            "label": "First price (optional)",
+            "placeholder": "15,000 ETB"
+          },
+          "comparePrice2": {
+            "label": "Second price (optional)",
+            "placeholder": "25,000 ETB"
+          },
+          "comparePrice3": {
+            "label": "Third price (optional)",
+            "placeholder": "40,000 ETB"
+          },
+          "compareRows": {
+            "label": "Differences",
+            "hint": "Write Yes or No for a tick or a cross.",
+            "add": "Add difference",
+            "items": {
+              "name": {
+                "label": "What you compare",
+                "placeholder": "Photo album"
+              },
+              "a": {
+                "label": "First choice",
+                "placeholder": "No"
+              },
+              "b": {
+                "label": "Second choice",
+                "placeholder": "Yes"
+              },
+              "c": {
+                "label": "Third choice",
+                "placeholder": "Yes, 60 pages"
+              }
+            }
+          }
+        }
+      },
+      "journey": {
+        "label": "Our journey",
+        "purpose": "The history of your business, year by year.",
+        "tierLabel": "Premium feature",
+        "fields": {
+          "journeyTitle": {
+            "label": "Section heading",
+            "placeholder": "Our journey"
+          },
+          "journey": {
+            "label": "Moments",
+            "add": "Add moment",
+            "items": {
+              "year": {
+                "label": "Year",
+                "placeholder": "2015"
+              },
+              "title": {
+                "label": "What happened",
+                "placeholder": "First shop in Bole"
+              },
+              "desc": {
+                "label": "A few words (optional)",
+                "placeholder": "Two people and one oven."
+              },
+              "photo": {
+                "label": "Photo (optional)"
+              }
+            }
+          }
+        }
+      },
+      "payment_plan": {
+        "label": "Payment plan",
+        "purpose": "Visitors work out the deposit and the monthly amount for a car, a house or a course.",
+        "tierLabel": "Premium feature",
+        "fields": {
+          "ppTitle": {
+            "label": "Section heading",
+            "placeholder": "Pay in parts"
+          },
+          "ppDesc": {
+            "label": "A few words (optional)",
+            "placeholder": "Ask us about the papers you need."
+          },
+          "ppPrice": {
+            "label": "Price to start with",
+            "placeholder": "1,200,000 ETB",
+            "hint": "Write the full number. Visitors can change it."
+          },
+          "ppDeposit": {
+            "label": "Smallest deposit, in %",
+            "placeholder": "30"
+          },
+          "ppMonths": {
+            "label": "Longest time, in months",
+            "placeholder": "24"
+          },
+          "ppExtra": {
+            "label": "Extra for paying monthly, in % (optional)",
+            "placeholder": "0",
+            "hint": "Added once to the amount left after the deposit. Visitors see it."
+          }
+        }
+      },
+      "waiting_list": {
+        "label": "Waiting list",
+        "purpose": "Visitors ask to be told when something is back or a place is free. You tell them all with one button.",
+        "tierLabel": "Pro feature",
+        "fields": {
+          "waitTitle": {
+            "label": "Section heading",
+            "placeholder": "Tell me when it is back"
+          },
+          "waitDesc": {
+            "label": "A few words (optional)",
+            "placeholder": "We expect new stock in January."
+          },
+          "waitBtn": {
+            "label": "Button words (optional)",
+            "placeholder": "Tell me"
+          },
+          "waitItems": {
+            "label": "What people can wait for (optional)",
+            "hint": "If you change a name here, people who chose the old name stay on the list under that name.",
+            "add": "Add what people can wait for (optional)",
+            "items": {
+              "name": {
+                "label": "Name",
+                "placeholder": "Leather bag, brown"
+              },
+              "note": {
+                "label": "A few words (optional)",
+                "placeholder": "Back in about two weeks"
+              }
+            }
+          }
+        }
+      },
+      "loyalty_card": {
+        "label": "Loyalty card",
+        "purpose": "Customers collect a stamp for each paid order and get a reward, such as buy 9, get 1 free.",
+        "tierLabel": "Pro feature",
+        "fields": {
+          "loyTitle": {
+            "label": "Section heading",
+            "placeholder": "Our loyalty card"
+          },
+          "loyDesc": {
+            "label": "A few words (optional)",
+            "placeholder": "Thank you for coming back."
+          },
+          "loyCount": {
+            "label": "Orders needed",
+            "placeholder": "9",
+            "hint": "From 2 to 20. Each order you confirm as paid is one stamp."
+          },
+          "loyReward": {
+            "label": "Reward",
+            "placeholder": "1 free coffee",
+            "hint": "You give the reward yourself. If you change this or the number, customers keep the old rule until their next card."
+          },
+          "loyMin": {
+            "label": "Smallest order that counts (optional)",
+            "placeholder": "100 ETB"
+          }
+        }
+      },
+      "memberships": {
+        "label": "Memberships",
+        "purpose": "Customers join a plan by the month and pay you directly. They see the end date and get a reminder before it.",
+        "tierLabel": "Pro feature",
+        "fields": {
+          "memTitle": {
+            "label": "Section heading",
+            "placeholder": "Become a member"
+          },
+          "memDesc": {
+            "label": "A few words (optional)",
+            "placeholder": "Train as often as you like."
+          },
+          "memPlans": {
+            "label": "Plans",
+            "hint": "Customers can join a plan that has a name and a price in birr. A membership starts when you confirm the payment in Orders, and never renews by itself.",
+            "add": "Add plan",
+            "items": {
+              "name": {
+                "label": "Plan name",
+                "placeholder": "Gym, all days"
+              },
+              "fee": {
+                "label": "Price in birr, for the whole time",
+                "placeholder": "1,500 ETB"
+              },
+              "months": {
+                "label": "How many months (1 to 12)",
+                "placeholder": "1"
+              },
+              "includes": {
+                "label": "What is included (optional)",
+                "placeholder": "All machines, one class a week"
+              }
+            }
+          }
+        }
+      },
       "payment_info": {
         "label": "How to pay me",
         "purpose": "Your telebirr, CBE or bank accounts from your Business settings, with Copy buttons. Always up to date.",
@@ -6140,7 +6608,19 @@
         "choose": "Choose…",
         "now": "Available now",
         "preorder": "Pre-order (from a date)",
-        "soldout": "Sold out"
+        "soldout": "Sold out",
+        "parking": "Parking",
+        "wifi": "Wi-Fi",
+        "access": "Wheelchair access",
+        "languages": "Languages",
+        "family": "Family",
+        "pets": "Pets",
+        "payment": "Payment",
+        "toilet": "Toilets",
+        "cooling": "Air conditioning",
+        "prayer": "Prayer room",
+        "smoking": "No smoking",
+        "food": "Food and drinks"
       },
       "group": {
         "choices": "Sizes, colours or other choices",
@@ -6419,6 +6899,104 @@
       "placeholder": "Enter your email",
       "label": "Email address",
       "later": "Sign-ups start once your website is published."
+    },
+    "extra": {
+      "goodToKnow": "Good to know",
+      "latestNews": "Latest news",
+      "newsPublic": "Everyone sees your 3 newest posts here, also people without an account. Only you see this note.",
+      "newsEmpty": "No news to show yet. Write a post in the feed, and it appears here.",
+      "table": "Table",
+      "compare": "Compare",
+      "price": "Price",
+      "downloads": "Downloads",
+      "file": "File",
+      "open": "Open",
+      "newTab": "opens in a new tab",
+      "noFile": "Add a file to show this to visitors.",
+      "countdown": "Coming soon",
+      "countPast": "This day has passed. Visitors no longer see this section.",
+      "countPastWords": "This day has passed. Visitors now see these words.",
+      "countNoDate": "Choose the day to start the countdown.",
+      "today": "Today",
+      "daysLeft_one": "day left",
+      "daysLeft_other": "days left",
+      "journey": "Our journey",
+      "payPlan": "Payment plan",
+      "planPrice": "Price ({{currency}})",
+      "planDeposit": "Deposit: {{percent}}%",
+      "planMonths_one": "Time: {{count}} month",
+      "planMonths_other": "Time: {{count}} months",
+      "planFirst": "Pay first",
+      "planMonthly": "Each month",
+      "planExtra": "Extra for paying monthly ({{percent}}%)",
+      "planTotal": "Total",
+      "planNote": "An example, not an offer of credit. The business confirms the price and the terms."
+    },
+    "waiting": {
+      "title": "Waiting list",
+      "which": "What are you waiting for?",
+      "name": "Your name",
+      "phone": "Phone",
+      "email": "Email",
+      "inApp": "We will tell you in your Nodbusiness notifications.",
+      "privacy": "Only this business sees your details, and only to tell you once. They are deleted 30 days after that, or after 12 months.",
+      "button": "Tell me",
+      "later": "People can join once your website is published.",
+      "done": "Done. The business will tell you.",
+      "another": "Wait for something else",
+      "chooseFirst": "Choose what you are waiting for.",
+      "needContact": "Write your phone number or email.",
+      "failed": "Something went wrong. Please try again.",
+      "onList": "You are on the list.",
+      "leave": "Leave the list",
+      "left": "You left the list."
+    },
+    "loyalty": {
+      "title": "Loyalty card",
+      "unfinished": "Write the number of orders and the reward to show your card.",
+      "after_one": "After {{count}} order",
+      "after_other": "After {{count}} orders",
+      "progress": "{{stamps}} of {{needed}} stamps",
+      "full": "Your card is full. Ask the business for your reward.",
+      "left_one": "{{count}} more order to your reward.",
+      "left_other": "{{count}} more orders to your reward.",
+      "how": "One stamp for each order you make after you get your card, once the business confirms your payment.",
+      "min": "The smallest order that counts is {{amount}}.",
+      "ownerNote": "Customers press \"Get my card\" here.",
+      "privacy": "The business sees your name and your number of stamps.",
+      "take": "Get my card",
+      "loadFailed": "We could not load your card. Your stamps are safe.",
+      "again": "Try again",
+      "signIn": "Sign in to get your card",
+      "drop": "Give my card back",
+      "dropConfirm": "Give your card back? Your stamps are lost.",
+      "failed": "Something went wrong. Please try again."
+    },
+    "members": {
+      "title": "Memberships",
+      "unfinished": "Add a plan with a name and a price in birr. Customers cannot join yet.",
+      "planUnfinished": "Customers cannot join this plan yet. Write a name, one price in birr, and 1 to 12 months.",
+      "for_one": "for {{count}} month",
+      "for_other": "for {{count}} months",
+      "until": "You are a member until {{date}}.",
+      "waiting": "Waiting for your payment, or for the business to confirm it.",
+      "openOrders": "Open my orders",
+      "join": "Join",
+      "renew": "Add another period",
+      "renewHow": "It starts after your current one, so you lose no days.",
+      "signIn": "Sign in to join",
+      "how": "You pay the business directly. Your membership starts when they confirm your payment. It does not renew by itself; we remind you 3 days before it ends.",
+      "ownerNote": "Customers press \"Join\" here.",
+      "name": "Your name",
+      "phone": "Phone",
+      "needName": "Write your name.",
+      "needPhone": "Write your phone number.",
+      "privacy": "The business sees your name, phone, email and end date.",
+      "order": "Order and see how to pay",
+      "cancel": "Not now",
+      "ordered": "Ordered. Pay the business to start your membership.",
+      "openOrder": "See how to pay",
+      "failed": "Something went wrong. Please try again."
     }
   },
   "myBusiness": {
@@ -6500,6 +7078,8 @@
     "ordersShop": "Orders and payment records are kept for accounting, without your name or contact details. Your buyers still see the name of your business on their orders.",
     "plan": "Your paid plan ends now. There is no automatic refund.",
     "refundPolicy": "Read the Refund Policy",
+    "memberships": "Your paid memberships at businesses end now: {{memberships}}. There is no automatic refund; ask the business first.",
+    "loyaltyCards": "Your loyalty cards and their stamps are lost: {{cards}}.",
     "giftTitle": "Customers still have unused gift cards",
     "giftCards": "Cards and packages: {{cards}}.",
     "giftAmount": "Money left on them: {{amounts}}.",

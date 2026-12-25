@@ -284,7 +284,7 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
         .catch((err: { error?: string; code?: string }) => {
           if (cancelled) return;
           setQuote(null);
-          if (err?.code === 'COUPON_INVALID' || err?.code === 'COUPON_MINIMUM') { setCouponError(err.error ?? 'That code does not work here'); setCouponCode(''); }
+          if (err?.code === 'COUPON_INVALID' || err?.code === 'COUPON_MINIMUM' || err?.code === 'COUPON_USED_UP') { setCouponError(err.error ?? 'That code does not work here'); setCouponCode(''); }
           // Only what the buyer must change blocks ordering; a lost connection keeps the
           // simple total and the server prices the order anyway.
           else if (err?.code) setQuoteError(err.error ?? 'Could not work out the price');

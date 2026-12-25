@@ -199,6 +199,9 @@ export async function confirmPayment(txRef: string): Promise<{ outcome: ConfirmO
       return { outcome: 'failed', businessId: payment.business_id ?? undefined };
     }
 
+    // The business row is the lock: a business's first payment has no subscription row to lock yet, so two paid
+    // checkouts at once would both count from now and one month would be lost (QA 24 Dec 2026).
+    await client.query('SELECT id FROM businesses WHERE id = $1 FOR UPDATE', [payment.business_id]);
     const { rows: [sub] } = await client.query<CurrentSubscription>(
       `SELECT tier, status, current_period_end, stripe_subscription_id, billing_provider FROM business_subscriptions
         WHERE business_id = $1 FOR UPDATE`,

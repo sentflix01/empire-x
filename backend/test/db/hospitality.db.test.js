@@ -27,7 +27,8 @@ function buildApp() {
 }
 
 const auth = (user) => ({ Authorization: `Bearer ${accessToken(user.id)}` });
-const guest = (n) => ({ buyer_name: `Traveller ${n}`, buyer_phone: '+251911000333', buyer_email: `traveller-${n}-${Date.now()}@example.test` });
+// Each n is a different customer: its own phone, as the per-customer hold limit counts by phone (lib/bookingHolds.ts).
+const guest = (n) => ({ buyer_name: `Traveller ${n}`, buyer_phone: `+2519110${String(n).padStart(2, '0')}333`, buyer_email: `traveller-${n}-${Date.now()}@example.test` });
 const day = (n) => addDays(today(), n);
 
 let app; let owner; let other; let bizId; let tour; let dep;
@@ -102,7 +103,8 @@ describe('tours with departure dates (F-002)', () => {
   it('an unanswered request closes after its hold, frees the seats and says so (review 2026-12-04)', async () => {
     const { expireStaleDirectOrders } = require('../../routes/directOrders');
     const { rows: [held] } = await pool.query(
-      `UPDATE orders SET payment_expires_at = NOW() - INTERVAL '1 minute'
+      // The guest confirmed it from their email, so the business was told and hears that it closed.
+      `UPDATE orders SET payment_expires_at = NOW() - INTERVAL '1 minute', unconfirmed_until = NULL
         WHERE tour_departure_id=$1 AND status='requested' RETURNING id, product_title`, [dep.id]);
     expect(await expireStaleDirectOrders()).toBeGreaterThanOrEqual(1);
     const { rows: [row] } = await pool.query('SELECT status FROM orders WHERE id=$1', [held.id]);

@@ -188,6 +188,7 @@ describe('LandingContent', () => {
     expect(within(screen.getByTestId('landing-demos')).getByRole('button', { name: /Try it first/ })).toBeInTheDocument();
     expect(within(screen.getByRole('region', { name: /From showroom to payment/ })).getByRole('button', { name: /Safe and private/ })).toBeInTheDocument();
     expect(within(screen.getByRole('region', { name: /For every kind of business/ })).getByRole('button', { name: /More kinds of business/ })).toBeInTheDocument();
+    expect(within(screen.getByTestId('landing-demos')).getByRole('button', { name: /Track an order/ })).toBeInTheDocument();
     // Selling tools is the slider's 4th video, so it is not repeated below the hero.
     for (const id of ['landing-demos', 'landing-trust', 'landing-audience']) expect(within(document.querySelector(`[aria-labelledby="${id}"]`) as HTMLElement).queryByRole('button', { name: /Selling tools/ })).toBeNull();
     expect(screen.queryByTestId('promo-guide-video')).toBeNull();

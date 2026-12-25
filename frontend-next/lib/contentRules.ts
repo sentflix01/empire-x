@@ -137,7 +137,7 @@ export function topicsFor(business: BusinessFacts, sections: ReadonlyArray<Recor
       case 'gallery': case 'before_after': found.add('client_photos'); break;
       case 'team': found.add('team'); break;
       case 'booking': case 'rooms': case 'event_request': found.add('bookings'); break;
-      case 'quote_request': found.add('payments'); break;
+      case 'quote_request': case 'payment_plan': found.add('payments'); break;
       case 'school_application': found.add('education'); break;
       case 'vehicles_for_sale': found.add('transport'); found.add('payments'); break;
       case 'parcel_tracking': found.add('transport'); break;
@@ -146,7 +146,7 @@ export function topicsFor(business: BusinessFacts, sections: ReadonlyArray<Recor
       case 'classes': found.add('education'); found.add('payments'); break;
       case 'tours': case 'rentals': found.add('bookings'); found.add('payments'); break;
       case 'gift_cards': found.add('gift_cards'); break;
-      case 'offer': found.add('offers'); break;
+      case 'offer': case 'countdown': found.add('offers'); break;
       case 'newsletter': found.add('newsletter'); break;
       case 'menu': case 'catering': found.add('food'); found.add('payments'); break;
       case 'payment_info': case 'items': case 'inventory_catalog': case 'delivery': found.add('payments'); break;

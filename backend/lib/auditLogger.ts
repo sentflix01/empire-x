@@ -1,3 +1,4 @@
+import type { Request } from 'express';
 import pool from '../db/pool';
 import logger from './logger';
 
@@ -14,6 +15,11 @@ export interface AuditEntry {
   metadata?: Record<string, unknown>;
   ip_address?: string | null;
   user_agent?: string | null;
+}
+
+/** Who did it, from the request: the signed-in user, their email, IP and user agent. */
+export function auditActor(req: Request): { actor_id: string; actor_email: string | null; ip_address: string | null; user_agent: string | null } {
+  return { actor_id: req.user!.id, actor_email: req.user!.email ?? null, ip_address: req.ip ?? null, user_agent: req.get('user-agent') ?? null };
 }
 
 export async function auditLog(entry: AuditEntry): Promise<void> {

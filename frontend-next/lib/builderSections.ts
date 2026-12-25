@@ -12,13 +12,15 @@ import { UNITS } from "./agriculture";
  */
 // Relative, not "@/": the backend parity test loads this file too.
 import { DISH_TAGS } from "./dishTags";
+import { GOOD_TO_KNOW_KINDS } from "./goodToKnow";
 
 export interface RepeaterItemField {
   key: string;
   label: string;
   /** "product": pick one of the owner's catalogue products; Buy Now then sells it. "image": Add photo. "tags": tick labels from `options`. */
   /** "choicePrices": a price box for each value of the item's first choice list (price per size). */
-  type: "text" | "textarea" | "product" | "image" | "tags" | "select" | "toggle" | "date" | "choicePrices";
+  /** "file": a PDF or a photo to open or save. */
+  type: "text" | "textarea" | "product" | "image" | "file" | "tags" | "select" | "toggle" | "date" | "choicePrices";
   options?: readonly string[];
   placeholder?: string;
   /**
@@ -776,6 +778,195 @@ export const SECTION_TYPES: SectionType[] = [
     fields: [
       { key: "hoursTitle",   label: "Section heading", type: "text", placeholder: "Opening Hours" },
       { key: "openingHours", label: "Days and times", type: "hours" },
+    ],
+  },
+  // ── New sections (owner, 23 Dec 2026: "Keep all 12"; DECISIONS 2026-12-24) ──
+  {
+    key: "free_text", label: "Text & photo", icon: "FileText", tier: "freemium",
+    purpose: "Anything that fits no other section: a heading, your words, a photo and a button.",
+    fields: [
+      { ...TITLE("How we make our coffee"), key: "freeTitle" },
+      { key: "freeText",  label: "Your words", type: "textarea", placeholder: "We roast every Monday and Thursday…" },
+      { key: "freePhoto", label: "Photo (optional)", type: "image" },
+      { key: "freeBtn",   label: "Button words (optional)", type: "text", placeholder: "See our menu" },
+      { key: "freeLink",  label: "Button link (optional)", type: "text", placeholder: "https://…", hint: "Without a link, the button takes visitors to what you sell." },
+    ],
+  },
+  {
+    key: "good_to_know", label: "Good to know", icon: "Info", tier: "freemium",
+    purpose: "Short facts before a visit: parking, Wi-Fi, wheelchair access, languages.",
+    fields: [
+      { ...TITLE("Good to know"), key: "goodTitle" },
+      {
+        key: "goodFacts", label: "Facts", type: "repeater",
+        itemFields: [
+          { key: "name",   label: "Fact", type: "text", placeholder: "Free parking" },
+          { key: "detail", label: "A few words (optional)", type: "text", placeholder: "Behind the building, 10 cars" },
+          { key: "kind",   label: "Picture", type: "select", options: ["", ...GOOD_TO_KNOW_KINDS] },
+        ],
+      },
+    ],
+  },
+  {
+    key: "latest_news", label: "Latest news", icon: "Megaphone", tier: "freemium",
+    purpose: "Your 3 newest feed posts, updated by themselves. Everyone can read them here, also people without an account.",
+    fields: [
+      { ...TITLE("Latest news"), key: "latestTitle", hint: "Shows posts only while Settings lets everyone see your posts. Polls are left out." },
+    ],
+  },
+  {
+    key: "info_table", label: "Table or size guide", icon: "Table", tier: "premium",
+    purpose: "A simple table: clothes sizes, technical details or a price for each quantity.",
+    tierLabel: "Premium feature",
+    fields: [
+      { ...TITLE("Size guide"), key: "tableTitle" },
+      { key: "tableNote", label: "A few words (optional)", type: "textarea", placeholder: "Measure around the widest part." },
+      { key: "tableCol1", label: "Column 1 heading", type: "text", placeholder: "Size" },
+      { key: "tableCol2", label: "Column 2 heading", type: "text", placeholder: "Chest" },
+      { key: "tableCol3", label: "Column 3 heading (optional)", type: "text", placeholder: "Waist" },
+      { key: "tableCol4", label: "Column 4 heading (optional)", type: "text", placeholder: "Length" },
+      { key: "tableCol5", label: "Column 5 heading (optional)", type: "text" },
+      {
+        key: "tableRows", label: "Rows", type: "repeater",
+        itemFields: [
+          { key: "c1", label: "Column 1", type: "text", placeholder: "M" },
+          { key: "c2", label: "Column 2", type: "text", placeholder: "96 cm" },
+          { key: "c3", label: "Column 3", type: "text", placeholder: "80 cm" },
+          { key: "c4", label: "Column 4", type: "text", placeholder: "70 cm" },
+          { key: "c5", label: "Column 5", type: "text" },
+        ],
+      },
+    ],
+  },
+  {
+    key: "downloads", label: "Downloads", icon: "Download", tier: "premium",
+    purpose: "Files visitors open or save: a PDF menu, a brochure, a catalogue or a form.",
+    tierLabel: "Premium feature",
+    fields: [
+      { ...TITLE("Downloads"), key: "filesTitle" },
+      {
+        key: "files", label: "Files", type: "repeater",
+        hint: "Anyone can open these files. Never add private papers.",
+        itemFields: [
+          { key: "name", label: "Name", type: "text", placeholder: "Our menu" },
+          { key: "note", label: "A few words (optional)", type: "text", placeholder: "Prices from January" },
+          { key: "file", label: "File (PDF or photo)", type: "file" },
+        ],
+      },
+    ],
+  },
+  {
+    key: "countdown", label: "Countdown", icon: "Timer", tier: "premium",
+    purpose: "Shows how many days are left until a sale, an opening or an event.",
+    tierLabel: "Premium feature",
+    fields: [
+      { key: "countTitle", label: "What is coming", type: "text", placeholder: "Our new shop opens in Bole" },
+      { key: "countDesc",  label: "A few words (optional)", type: "textarea", placeholder: "Coffee is free on the first day." },
+      { key: "countDate",  label: "The day", type: "date", hint: "Use a real date. After this day the section hides by itself." },
+      { key: "countDone",  label: "Words to show after the day (optional)", type: "text", placeholder: "We are open!" },
+    ],
+  },
+  {
+    key: "compare", label: "Compare", icon: "Columns3", tier: "premium",
+    purpose: "Two or three packages or models side by side, so visitors can choose.",
+    tierLabel: "Premium feature",
+    fields: [
+      { ...TITLE("Compare our packages"), key: "compareTitle" },
+      { key: "compareName1",  label: "First choice", type: "text", placeholder: "Basic" },
+      { key: "compareName2",  label: "Second choice", type: "text", placeholder: "Classic" },
+      { key: "compareName3",  label: "Third choice (optional)", type: "text", placeholder: "Full" },
+      { key: "comparePrice1", label: "First price (optional)", type: "text", placeholder: "15,000 ETB" },
+      { key: "comparePrice2", label: "Second price (optional)", type: "text", placeholder: "25,000 ETB" },
+      { key: "comparePrice3", label: "Third price (optional)", type: "text", placeholder: "40,000 ETB" },
+      {
+        key: "compareRows", label: "Differences", type: "repeater",
+        hint: "Write Yes or No for a tick or a cross.",
+        itemFields: [
+          { key: "name", label: "What you compare", type: "text", placeholder: "Photo album" },
+          { key: "a", label: "First choice", type: "text", placeholder: "No" },
+          { key: "b", label: "Second choice", type: "text", placeholder: "Yes" },
+          { key: "c", label: "Third choice", type: "text", placeholder: "Yes, 60 pages" },
+        ],
+      },
+    ],
+  },
+  {
+    key: "journey", label: "Our journey", icon: "Milestone", tier: "premium",
+    purpose: "The history of your business, year by year.",
+    tierLabel: "Premium feature",
+    fields: [
+      { ...TITLE("Our journey"), key: "journeyTitle" },
+      {
+        key: "journey", label: "Moments", type: "repeater",
+        itemFields: [
+          { key: "year",  label: "Year", type: "text", placeholder: "2015" },
+          { key: "title", label: "What happened", type: "text", placeholder: "First shop in Bole" },
+          { key: "desc",  label: "A few words (optional)", type: "textarea", placeholder: "Two people and one oven." },
+          { key: "photo", label: "Photo (optional)", type: "image" },
+        ],
+      },
+    ],
+  },
+  {
+    key: "payment_plan", label: "Payment plan", icon: "Calculator", tier: "premium",
+    purpose: "Visitors work out the deposit and the monthly amount for a car, a house or a course.",
+    tierLabel: "Premium feature",
+    fields: [
+      { ...TITLE("Pay in parts"), key: "ppTitle" },
+      { key: "ppDesc",    label: "A few words (optional)", type: "textarea", placeholder: "Ask us about the papers you need." },
+      { key: "ppPrice",   label: "Price to start with", type: "text", placeholder: "1,200,000 ETB", hint: "Write the full number. Visitors can change it." },
+      { key: "ppDeposit", label: "Smallest deposit, in %", type: "text", placeholder: "30" },
+      { key: "ppMonths",  label: "Longest time, in months", type: "text", placeholder: "24" },
+      { key: "ppExtra",   label: "Extra for paying monthly, in % (optional)", type: "text", placeholder: "0", hint: "Added once to the amount left after the deposit. Visitors see it." },
+    ],
+  },
+  {
+    key: "waiting_list", label: "Waiting list", icon: "BellRing", tier: "pro",
+    purpose: "Visitors ask to be told when something is back or a place is free. You tell them all with one button.",
+    tierLabel: "Pro feature",
+    fields: [
+      { ...TITLE("Tell me when it is back"), key: "waitTitle" },
+      { key: "waitDesc", label: "A few words (optional)", type: "textarea", placeholder: "We expect new stock in January." },
+      { key: "waitBtn",  label: "Button words (optional)", type: "text", placeholder: "Tell me" },
+      {
+        key: "waitItems", label: "What people can wait for (optional)", type: "repeater",
+        hint: "If you change a name here, people who chose the old name stay on the list under that name.",
+        itemFields: [
+          { key: "name", label: "Name", type: "text", placeholder: "Leather bag, brown" },
+          { key: "note", label: "A few words (optional)", type: "text", placeholder: "Back in about two weeks" },
+        ],
+      },
+    ],
+  },
+  {
+    key: "loyalty_card", label: "Loyalty card", icon: "Stamp", tier: "pro",
+    purpose: "Customers collect a stamp for each paid order and get a reward, such as buy 9, get 1 free.",
+    tierLabel: "Pro feature",
+    fields: [
+      { ...TITLE("Our loyalty card"), key: "loyTitle" },
+      { key: "loyDesc",   label: "A few words (optional)", type: "textarea", placeholder: "Thank you for coming back." },
+      { key: "loyCount",  label: "Orders needed", type: "text", placeholder: "9", hint: "From 2 to 20. Each order you confirm as paid is one stamp." },
+      { key: "loyReward", label: "Reward", type: "text", placeholder: "1 free coffee", hint: "You give the reward yourself. If you change this or the number, customers keep the old rule until their next card." },
+      { key: "loyMin",    label: "Smallest order that counts (optional)", type: "text", placeholder: "100 ETB" },
+    ],
+  },
+  {
+    key: "memberships", label: "Memberships", icon: "IdCard", tier: "pro",
+    purpose: "Customers join a plan by the month and pay you directly. They see the end date and get a reminder before it.",
+    tierLabel: "Pro feature",
+    fields: [
+      { ...TITLE("Become a member"), key: "memTitle" },
+      { key: "memDesc", label: "A few words (optional)", type: "textarea", placeholder: "Train as often as you like." },
+      {
+        key: "memPlans", label: "Plans", type: "repeater",
+        hint: "Customers can join a plan that has a name and a price in birr. A membership starts when you confirm the payment in Orders, and never renews by itself.",
+        itemFields: [
+          { key: "name",     label: "Plan name", type: "text", placeholder: "Gym, all days" },
+          { key: "fee",      label: "Price in birr, for the whole time", type: "text", placeholder: "1,500 ETB" },
+          { key: "months",   label: "How many months (1 to 12)", type: "text", placeholder: "1" },
+          { key: "includes", label: "What is included (optional)", type: "textarea", placeholder: "All machines, one class a week" },
+        ],
+      },
     ],
   },
   // ── Living sections: fill themselves from the business's real data ─────────

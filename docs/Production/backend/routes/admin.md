@@ -6,7 +6,7 @@
 
 ## 2. Why does it exist?
 
-Platform administration: dashboard stats aggregation, user ban/unban + role changes (evicts auth cache), verification review approvals, revenue stats, content takedown tools. requireAdmin everywhere. Every state change writes `audit_logs` (`user.ban`, `user.unban`, `user.role_change`, `user.delete`, `verification.grant`/`revoke`, `post.remove`, `product.remove`, business deletion review). Removing a post or product hides it and keeps it (reason required). Deleting a user anonymizes the account like `DELETE /api/auth/me`, so the other party's orders stay. Report moderation is in `routes/moderation.ts`.
+Platform administration: dashboard stats aggregation, user ban/unban + role changes (evicts auth cache), verification review approvals, revenue stats, content takedown tools. requireAdmin everywhere. Every state change writes `audit_logs` (`user.ban`, `user.unban`, `user.role_change`, `user.delete`, `verification.grant`/`revoke`, `post.remove`, `product.remove`, business deletion review). Outside this file, admin actions are audited too (DECISIONS 2026-12-25): `verification.approve`/`reject` (`routes/verification.ts`), `review.hide`/`show` (`routes/businessReviews.ts`), `flag.set` (`routes/flags.ts`), and an admin deleting someone else's post, comment or chat message through the ordinary delete routes (`post.remove`, `comment.remove`, `message.remove`; a soft removal kept as evidence, reason from `body.reason` or "Removed by an admin") or a group they do not run (`conversation.delete`). The shared `auditActor(req)` is in `lib/auditLogger.ts`. Removing a post or product hides it and keeps it (reason required). Deleting a user anonymizes the account like `DELETE /api/auth/me`, so the other party's orders stay. Report moderation is in `routes/moderation.ts`.
 
 ## 3. What does it do?
 
@@ -45,3 +45,8 @@ Platform administration: dashboard stats aggregation, user ban/unban + role chan
 **Machine catalog:** `backend/api-catalog.json` (regenerate: `npm run docs:api`).
 
 **Contract:** follows the standard handler pipeline — see `../index.md`.
+
+## Rules added by QA pass 2 (24 Dec 2026)
+
+`POST /api/admin/users/:id/ban` refuses another admin (400 `TARGET_IS_ADMIN`; remove the role first), and the
+own-account check ignores letter case. See `note/2026-12-24-qa-pass/README.md`, pass 2.

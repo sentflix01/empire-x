@@ -22,3 +22,9 @@ Extracted facts (auto):
 ## 4. What does it touch?
 
 **Source:** `backend/lib/subscriptionPayments.ts`
+
+## Locking (QA pass 2, 24 Dec 2026)
+
+Settling a payment locks the business row first, then the subscription row. A business's first payment has no
+subscription row to lock, so without it two payments settled at once both counted from now and one month was lost.
+See `note/2026-12-24-qa-pass/README.md`, pass 2.

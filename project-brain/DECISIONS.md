@@ -3620,6 +3620,7 @@ items in the open list until confirmed.
        Done as `safe-v1` (24 Dec 2026); see item 7.
      - Social: Stories, groups and channels, hashtags and directories.
      - Track an order: parcel tracking and the guest order link.
+       Done as `track-v1` (24 Dec 2026); see item 9.
      - More kinds of business: tours, classes, rentals, gift cards, quotes, jobs.
        Done as `kinds-v1` (24 Dec 2026); see item 8.
   3. **Selling tools** (`scripts/promo/real/capture-selling.mjs`, `scenes/selling.html`):
@@ -3696,6 +3697,19 @@ items in the open list until confirmed.
     business. The four new businesses, the gift card and the job are fictional and deleted after the capture.
   - The clip runs about 1 min 15 s, longer than the 1 min aimed for: six kinds with a title card each. To shorten
     it, drop a kind from `kinds.html`.
+  - **Found while recording:** nothing that needed a fix.
+- **9. Track an order** (owner, 24 Dec 2026: "Track an order (Recommended)"). The wording is Claude's; its Amharic
+  captions and the three new player lines were approved by Claude under the owner's standing instruction of 21 Dec
+  2026. With it, all the clips listed in item 2 are done.
+  - `scripts/promo/real/capture-track.mjs`, `scenes/track.html`, `scenes/trackShots.js`, rendered as `track-v1` (en
+    and am subtitles, about 1 min). `PROMO.track`, `PromoGuide video="track"`, a fourth "More features" row.
+  - **Tracking number:** a courier (Bole Express) makes a number on Deliveries with a private note and moves it to
+    Picked up and On the way; a guest types it on the courier's website and sees `/track/NUMBER`, which shows only
+    the steps and times (no sender or receiver).
+  - **Guest order link:** a guest books a tour with no account, opens View my booking (`/order/<token>`), and after
+    the owner confirms the price pays directly (a telebirr reference, I've paid); the owner confirms the payment and
+    the guest's page says "Payment confirmed by the business". The capture checks the delivery's status and that the
+    order is paid. The courier, the tour and the guest's details are fictional and deleted after the capture.
   - **Found while recording:** nothing that needed a fix.
 
 ### 2026-12-22 — AI assistant provider: options for when Gemini's free tier is not enough
@@ -3879,6 +3893,8 @@ items in the open list until confirmed.
 - **Status:** Writing the plan: Accepted (owner, 22 Dec 2026: "Yes, write the plan"). The idea is the owner's: Enterprise
   companies connect by our documentation, manage and publish without code, and pay by number of endpoints. The design
   below is **Proposed (owner to confirm)**. Nothing is built.
+- **Owner answer (24 Dec 2026, "Keep it as a plan"):** the design is Accepted as the direction. Nothing is built until
+  there is a pilot company.
 - **Decision owner:** Project owner
 - **Context:** Companies with a finished website or system will not rebuild it in Studio. Of the 600 reference sites, 486
   loaded, and 296 of those (61%) forbid being shown in a frame.
@@ -3895,6 +3911,9 @@ items in the open list until confirmed.
 
 - **Status:** Accepted (owner, 22 Dec 2026: "Mark it coming soon"). **Partly replaced the same day:** the feature belongs
   to Enterprise, not Premium or Pro; see the next entry.
+- **Owner answer (24 Dec 2026, "No action yet"):** the "Not decided" point below is answered: no notice and no
+  compensation now. This is the pre-launch reference app with no real paying customers, and the production clone
+  launches with the corrected plan text.
 - **Decision owner:** Project owner
 - **Context:** Premium listed "External API data sources" as included. An owner can connect and test a source in Studio,
   but no published site or feed card loads the data. Plans may list only what works (DECISIONS 2026-12-09 App batch,
@@ -3990,6 +4009,7 @@ items in the open list until confirmed.
 - **Status:** Accepted for enforcing what the plan page and Terms already promise (owner, 23 Dec 2026: "ensure those
   service are realy separated based on such level of subscriptions"). The points under "Chosen here" are
   **Proposed (owner to confirm)**.
+- **Owner answer (24 Dec 2026, "Confirm all five"):** the points under "Chosen here" are Accepted.
 - **Decision owner:** Project owner
 - **Finding:** a test with one real account per level found 8 gaps. Premium could publish any number of websites and
   products; Premium could not publish the product catalogue its plan lists; Free visitors could book online through a
@@ -4049,6 +4069,8 @@ items in the open list until confirmed.
   "in pro make Products and services together up to 20,000 and 'no-limit' only for enterprise level", and the Studio section
   list stays grouped by place on the page with a small Premium or Pro label). The points under "Chosen here":
   Accepted (owner, 23 Dec 2026: "Rules are OK"), except the last one, which is **Proposed (owner to confirm)**.
+- **Owner answer (24 Dec 2026, "Confirm all five"):** the last point under "Chosen here" (the AI-written website report,
+  `?narrate=1`, counts in the same hourly limit) is Accepted.
 - **Decision owner:** Project owner
 - **Decision:** no plan names or counts AI requests. The hourly limits stay the same for everyone (30 texts, 50 chat
   messages), because one person could otherwise use up the shared Gemini free quota. Pro has 20,000 products and services
@@ -4130,6 +4152,9 @@ items in the open list until confirmed.
 ### 2026-12-22 — Payment reports reach the seller by push and email
 
 - **Status:** Accepted (owner, 22 Dec 2026, "Fix first"). **Proposed (owner to confirm):** one reminder, 24 hours before.
+- **Owner answer (24 Dec 2026, "Keep as built"):** the one reminder 24 hours before is Accepted. The open question below
+  is answered no: the order still closes after its window, and a reported payment does not hold it open, because a false
+  report would hold the stock.
 - **Decision owner:** Project owner
 - **Context:** Only the seller can confirm a direct payment, and an unconfirmed order closes after its window
   (2026-10-16). "The buyer says they paid" was shown in the app only, so a seller who did not open the app in time
@@ -4275,6 +4300,121 @@ items in the open list until confirmed.
 - **Related documentation:** `docs/backend/API.md`, `docs/product/SELLER_HANDBOOK.md`, `docs/product/FEATURE_FLAGS.md`.
   Tests: `backend/test/db/businessOverview.db.test.js`, `frontend-next/test/business/myBusiness.test.tsx`.
 
+### 2026-12-24 — Twelve new website sections; the first nine are built
+
+- **Status:** The list and the levels: Accepted by the owner (2026-12-23, "Keep all 12, start after the merge"). The
+  privacy of Latest news: Accepted by the owner (2026-12-24, "Show to everyone"). The other choices under "Proposed"
+  below: **Proposed (owner to confirm)**.
+- **Decision:** nine sections that need no new tables. Free: Text & photo, Good to know, Latest news. Premium: Table or
+  size guide, Downloads, Countdown, Compare, Our journey, Payment plan. That makes 23 on Free, 54 on Premium and 60 on
+  Pro. Waiting list, Loyalty card and Memberships (Pro) follow one at a time.
+- **Accepted, privacy of Latest news:** the recorded rule is that guests do not see personal posts (`docs/decisions/platform-model-decisions.md`
+  §7.1), and a feed post belongs to a person, not to a business. Adding the section is the owner's choice to
+  show their 3 newest posts on their own website to everyone; Studio says so in the section's purpose and in the preview.
+  Only words, one photo and the date are sent. Left out: polls, removed posts, "website is live" announcements, likes,
+  comments and every post while the owner's profile is not public. `GET /api/showrooms/:id/news` answers 404 for a site
+  without the section, a draft or an expired site, and asks for sign-in on a private business.
+  - *Rejected:* showing posts only to signed-in visitors (most website visitors have no account, so the section would look
+    empty); a separate "share on my website" switch on each post (safer, but one more step for every post).
+  - *How to reverse:* turn off the flag `latest_news`; the section then shows nothing, at once.
+- **Proposed 2, Payment plan is an example, not credit:** the business sets the price, smallest deposit, longest time and one
+  extra charge in %. The extra is added once to the amount left, and visitors see it and the total before they ask. The
+  section says "An example, not an offer of credit". A lawyer should read this text before the production clone launches.
+  - *Rejected:* a yearly interest rate (easy to misread, and closer to a regulated loan offer).
+- **Proposed 3, Countdown cannot be faked:** it counts days to a real date in Ethiopian time, never restarts, and hides
+  after the day unless the owner wrote words for after it.
+- **Downloads:** PDF or photo, 10 MB at most, through the existing upload check. The form says that anyone can open the files.
+- **Consequence:** the new sections are not offered for the feed card yet.
+- **How to reverse:** remove a type from the catalogue; saved words stay in the website's data.
+- **Sources** (from general knowledge, not read again for this entry; the lawyer should check them): GDPR Art. 5 and 25 (only the data needed, private by default); EU Consumer Credit Directive 2023/2225
+  (show the total cost) and Unfair Commercial Practices Directive, Annex I point 7 (no false time limits), both as good
+  practice, not as law in Ethiopia; WCAG 2.2 (1.3.1 tables, 1.4.10 reflow, 2.1.1 keyboard).
+- **Related documentation:** `docs/backend/SUBSCRIPTIONS.md`, `docs/backend/API.md`, `docs/product/FEATURE_FLAGS.md`.
+
+### 2026-12-24 — Waiting list section (Pro)
+
+- **Status:** The section and its level: Accepted by the owner (2026-12-23, "Keep all 12"). How it works, below:
+  Accepted by the owner (2026-12-24, "Rules OK").
+- **Decision:**
+  1. A visitor leaves a name and a phone number or email; no account is needed. A signed-in visitor needs only a name.
+     The form says who sees it, why, and when it is deleted.
+  2. Only the website's owner sees the list. "Tell them" sends one message to each person waiting for that item: a
+     notification for people with an account, an email for the others. For a phone number the owner calls or uses
+     WhatsApp and presses the tick. No text messages, because they cost money.
+  3. The whole platform sends at most 30 waiting-list emails in 24 hours (`EMAILS_PER_DAY`). The free email service has a
+     small daily allowance that sign-in codes also need. People over the limit stay on the list for the owner to contact.
+  4. Contact details are deleted 30 days after the person was told, or 12 months after joining (daily job
+     `waiting-list-cleanup`). The same browser can leave the list at any time.
+  5. When Pro ends, the form and the button stop, but the owner still sees the list and can contact people.
+- **Added after the QA pass (owner, 24 Dec 2026: "Apply both"; `note/2026-12-24-qa-pass/README.md`, Q-1 to Q-6):**
+  6. One website uses at most 10 of the 30 daily emails (`SITE_EMAILS_PER_DAY`) and takes at most 200 new people in 24
+     hours (`SITE_JOINS_PER_DAY`; then "takes no more people today"), so one owner or made-up numbers cannot take everything.
+  7. Someone already waiting gets an id-shaped answer too, which removes nothing, so a join does not tell whether a
+     person is listed (OWASP API3:2023). The browser's "on the list" note for that answer goes on its next visit.
+  8. Leaving removes only people still waiting; those already told stay until the cleanup job, because they count toward
+     the daily email limit. Sending needs a running paid plan. A phone number is at most 20 characters.
+  - Reverse 6 by raising the two numbers in `backend/lib/waitingList.ts`; 7 by answering `id` instead of
+    `id ?? randomUUID()` in `backend/routes/waitingList.ts`.
+- **Options rejected:** telling people automatically when stock changes (services and places have no stock, and a wrong
+  message cannot be taken back); SMS (paid); confirming each email first (safer against a stranger's address, but one more
+  email from the small allowance, and each address gets one message at most).
+- **Paid option, not bought:** a larger email plan would lift the limit in point 3.
+- **How to reverse:** turn off the flag `waiting_list`; nobody can join and nothing is sent. The table may stay.
+- **Related documentation:** `backend/lib/waitingList.ts`, `docs/legal/PRIVACY_POLICY.md` §9, `docs/backend/DATABASE.md`.
+
+### 2026-12-24 — Loyalty card section (Pro)
+
+- **Status:** The section, its level and "counted from confirmed orders": Accepted by the owner (2026-12-23, "Keep all
+  12"). How it works, below: Accepted by the owner (2026-12-24, "Rules OK").
+- **Decision:**
+  1. A customer with an account presses "Get my card". Orders made after that count; earlier orders do not.
+  2. One order is one stamp, whatever its size, when the seller confirmed the payment or the order was completed. The
+     owner can set a smallest order. Cancelled, disputed and refunded orders lose their stamp, because stamps are counted
+     from the orders and never stored. Buying a gift card or package gives no stamp.
+  3. The customer gets one notification when the card is full. The owner presses "Give reward" when handing it over, and
+     can undo that for 24 hours. Extra stamps stay for the next card; if they already fill it, the customer is told at once.
+  4. The card keeps the number and the reward the customer saw until that reward is given, also when the owner changes
+     the section.
+  5. When Pro ends, nobody can take a new card, but earlier cards still count and the owner can still give rewards.
+  6. The business sees the customer's name and number of stamps. Owners cannot collect stamps at their own business.
+- **Options rejected:** stamps the owner adds by hand (easy to forget or misuse); a stamp for each item (a refund of part
+  of an order cannot be followed); points with a money value (closer to stored money, and harder to explain); an automatic
+  discount at checkout (the reward is often not something in the list).
+- **Limit to know:** guest orders do not count, because nothing safe links them to a person. Cash sales at the counter
+  count only when they are orders in the app.
+- **How to reverse:** turn off the flag `loyalty_card`; no new cards. The tables may stay.
+- **Related documentation:** `backend/lib/loyalty.ts`, `docs/legal/PRIVACY_POLICY.md` §9, `docs/backend/DATABASE.md`.
+
+### 2026-12-24 — Memberships section (Pro)
+
+- **Status:** The section, its level and "customers pay the business directly": Accepted by the owner (2026-12-23, "Keep
+  all 12"). How it works, below: Accepted by the owner (2026-12-24, "Rules OK").
+- **Decision:**
+  1. The owner lists plans with a name, one price in birr and 1 to 12 months. A customer with an account orders one; it is
+     an ordinary order (`product_type` `membership`), paid directly to the business.
+  2. The time starts when the seller confirms the payment, never when the customer says it is paid.
+  3. Nothing renews or is charged by itself. Paying early adds the next period after the current one, so no days are lost.
+  4. The member gets one notification 3 days before the end, not when the next period is already paid. No email: the free
+     email allowance is shared with sign-in codes.
+  5. The owner sees the name, plan and end date, and for 30 days those who ended, also after taking the section off the
+     website. "End" cancels the orders of all running and coming periods of that member and plan and tells the member
+     once; the business gives money back itself, because the platform never holds it. An approved return also ends the
+     period. While a customer's reported problem is open, "End" is refused until it is settled.
+  6. When Pro ends, nobody can order a plan, but paid periods go on and their reminders are still sent.
+  7. The customer sends the price and length they saw; a plan changed in between is refused, not sold at another price.
+     A plan changed or removed later does not touch periods already paid.
+  8. Buying a membership gives no loyalty stamp, as for gift cards and packages.
+  9. The end date also shows on the order page and in Orders, so a member never depends on the website to see it.
+  10. A paid membership does not stop a member from deleting their account (privacy: they cannot cancel a paid order). The
+      membership goes with the account and its order is completed. The deletion window says how many running memberships
+      and loyalty cards are lost, and that there is no automatic refund. It still blocks the seller's account.
+- **Options rejected:** automatic monthly charges (needs stored cards or a wallet, and consent and cancellation rules; the
+  platform does not hold customers' money); a start date chosen by the customer (more to explain, and disputes before the
+  payment arrives); members without an account (no safe way to show the end date or renew).
+- **Limit to know:** there is no code or gate at the door; the business checks the name in its list.
+- **How to reverse:** turn off the flag `memberships`; no new orders for plans. The table may stay.
+- **Related documentation:** `backend/lib/memberships.ts`, `docs/legal/PRIVACY_POLICY.md` §9, `docs/backend/DATABASE.md`.
+
 ### 2026-12-24 — Landing hero: the line under the headline says two everyday skills are enough
 
 - **Superseded 2026-12-25:** the headline and the line under it changed (see 2026-12-25, "Landing page: …in the logo blue"); `landing.heroSkills` stays in the locale files.
@@ -4311,6 +4451,101 @@ items in the open list until confirmed.
 - **Consequences:** `components/landing/LandingContent.tsx`, `locales/en.json` (`landing.heroSkills`),
   `language/*.xlsx` (re-exported), `test/landing/landingContent.test.tsx`, the LandingContent module note. Amends
   point 1 of the 2026-11-14 landing page decision.
+
+### 2026-12-25 — Limits on free holds by guests (QA pass 2, D-1)
+
+- **Status:** Accepted (owner, 25 Dec 2026: "3 holds, 10 places" and "Yes, 30-minute hold", both the recommended options).
+- **Context:** A room, rental, tour, class or appointment booking holds its place before anything is paid. One guest
+  could hold every room for 30 nights for 48 hours, or 50 tour seats, with only an IP rate limit of 10 requests per
+  15 minutes. OWASP lists this as OAT-021 "Denial of Inventory". Booking and ticketing sites limit holds per customer
+  (OpenTable per phone number, ticket sites per order and account) or take a card guarantee, which NodBusiness does not
+  (DECISIONS 2026-10-16: no customer funds are held).
+- **Decision:**
+  1. One customer (the same email, the same phone by its last 9 digits, or the same account) has at most **3 open
+     unpaid bookings and 10 places** in them at one business. A weekly series of appointments is one booking. Over
+     the limit the booking is refused with 429 `HOLD_LIMIT`, and a larger group is told to contact the business.
+  2. A guest who is not signed in confirms the booking by opening the link in the confirmation email that is
+     already sent, so the check costs nothing. Until then the booking holds its place for **30 minutes** only, and
+     the business is told only once it is confirmed. The code is only in the email. The page shown after booking does
+     not confirm, and the page confirms with a POST, so mail scanners that open links do not confirm either.
+  3. If the confirmation email cannot be sent (no provider, or the free allowance used up), the booking is held
+     without the email check (fail open, logged), because the guest could never confirm it.
+- **Rejected:** a looser 5 holds and 20 places (one person could block more); a limit each business sets (needs a
+  settings screen and a database change for little gain now); limits without the email check (made-up addresses
+  would still block places for 48 hours at a time); a card guarantee (not possible without holding funds).
+- **Where:** `backend/lib/bookingHolds.ts` (`HOLD_LIMITS`, `UNCONFIRMED_HOLD_MINUTES`), `HOLDS_ROOMS_SQL` in
+  `lib/roomAvailability.ts`, the four booking routes and `POST /api/direct-orders/link/:token/confirm-contact` in
+  `routes/directOrders.ts`, `db/migrate138.js`, and the order page.
+- **How to reverse:** set `HOLD_LIMITS` higher to loosen the limits. To turn off the email check, make
+  `guestConfirmation()` return no code, so no new booking is unconfirmed. The columns can stay, or be dropped as the
+  migration header says.
+- **Sources:** OWASP Automated Threats to Web Applications, OAT-021 Denial of Inventory; OWASP API Security Top 10
+  2023 API6 (unrestricted access to sensitive business flows); `note/2026-12-24-qa-pass/README.md` D-1.
+
+### 2026-12-25 — Coupon uses are reserved when the order is placed (QA pass 2, D-2)
+
+- **Status:** Accepted (owner, 25 Dec 2026, chose "Coupon reservation", the fix recommended in
+  `note/2026-12-24-qa-pass/README.md` D-2).
+- **Context:** A coupon's use was counted only when the seller confirmed the payment (audit F-005), and placing an
+  order checked only `usage_count < usage_limit`. So many unpaid orders could all use a single-use code, and the
+  seller then had to honour more discounts than the limit allowed.
+- **Decision:** An open order holds one use of its coupon from the moment it is placed. Placing an order with a
+  limited coupon locks the coupon row and counts `usage_count` plus the open, uncounted orders with that code. If
+  that has reached the limit, the order is refused with 422 `COUPON_USED_UP`. A cancelled, refunded or expired
+  order, or one whose payment window has passed, gives the use back. The use is still added to `usage_count` once,
+  when the seller confirms the payment. This applies to direct product and cart orders and to menu orders. Cost:
+  an unpaid order holds the code for up to its payment window (7 days for products, 6 hours after the ready time for
+  menu orders).
+- **Rejected:** counting the use at placement in `usage_count` (it would then have to be taken back by every cancel
+  and expiry path, and a missed one would lose a use for good); keeping the old rule (a single-use code could be
+  spent many times).
+- **Where:** `reserveCouponUse` in `backend/lib/checkoutPricing.ts`, called inside the order transactions in
+  `routes/directOrders.ts`. The legacy cash-on-delivery path in `routes/orders.ts` already counts the use when the
+  order is placed.
+- **How to reverse:** remove the two `reserveCouponUse` calls. No schema change.
+
+### 2026-12-25 — Gift terms are saved on the order (QA pass 2, D-3)
+
+- **Status:** Accepted (owner, 25 Dec 2026, chose "Gift card terms", the fix recommended in
+  `note/2026-12-24-qa-pass/README.md` D-3).
+- **Context:** A gift order stored only its price and offer id. The code was issued, when the owner confirmed the
+  payment, from the offer as it was then, so an edit in between (a lower value, fewer visits, a shorter validity,
+  another name) changed what the buyer got after they had paid.
+- **Decision:** `POST /api/direct-orders/gifts` saves the kind, value or visits, and days valid on the order
+  (`migrate139`; the name and currency were already saved). `issueGiftCode` (`backend/lib/giftCodes.ts`) issues the
+  code from those, even when the offer has been edited, hidden or removed. The validity still starts when the payment
+  is confirmed. Older orders without saved terms fall back to their offer; the migration backfills open ones.
+- **Rejected:** keeping the live offer (the buyer's terms could change after paying); blocking edits to an offer
+  with open orders (it stops owners from correcting an offer for future buyers).
+- **How to reverse:** issue from the offer again in `issueGiftCode`; the columns can stay or be dropped with the
+  rollback in the `migrate139.js` header.
+
+### 2026-12-25 — Admin actions are audited; admin deletions are soft removals (QA pass 2, D-4)
+
+- **Status:** Accepted (owner, 25 Dec 2026, chose "Admin audit records", the fix recommended in
+  `note/2026-12-24-qa-pass/README.md` D-4).
+- **Context:** Several admin-only actions changed data without writing to `audit_logs`, so nobody could later tell
+  who did what. These were verification approve and reject, review hide and show, and feature flag changes. When an
+  admin deleted another person's post, comment or chat message through the ordinary delete routes, that was a hard
+  delete, so the evidence was gone. An admin deleting a group they do not run was not recorded either.
+- **Decision:**
+  - Each of these actions writes one audit row with the admin's id, email, IP and user agent (`auditActor(req)` in
+    `backend/lib/auditLogger.ts`): `verification.approve`/`reject`, `review.hide`/`show` (only on a real change),
+    `flag.set` (only when saved), `post.remove`, `comment.remove`, `message.remove` and `conversation.delete`.
+  - An admin deleting someone else's post, comment or message now soft-removes it with `removeContent`
+    (`lib/moderation.ts`), the same as the admin panel and the report tools. The reason comes from `body.reason`, or
+    "Removed by an admin" if none is given.
+  - A person deleting their own content, and a post's author deleting a comment on their post, are unchanged: a hard
+    delete with no audit row.
+  - Verification approve now runs in one transaction.
+- **Sources:** OWASP ASVS 5.0 V16 (security logging: log security-relevant and administrative actions with who, what
+  and when); OWASP Top 10:2025 A09 (security logging and alerting failures); `docs/trust-safety/ABUSE_REPORTING.md`
+  §3.3 (removed content is kept as evidence).
+- **Rejected:** an audit row but keeping the hard deletes (the record would say content was removed, with no way to
+  see what it was); requiring a reason on the ordinary delete routes (it would break the current admin UI calls; the
+  admin panel's own route already requires one).
+- **How to reverse:** remove the `auditLog` calls, and in `routes/posts.ts` and `routes/messages.ts` drop the admin
+  branch so the hard delete runs again. No schema change.
 
 ### 2026-12-25 — Landing page: "Post a photo. Get a website.", for everyone, in the logo blue
 

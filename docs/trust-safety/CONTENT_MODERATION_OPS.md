@@ -356,7 +356,13 @@ Content moderators are exposed to harmful content. Required protections:
 > write a note (sent to the person), then **Uphold** or **Reverse**. The admin who
 > made the decision cannot review it while another active admin exists; if they are
 > the only admin they may, and the appeal and the `appeal.<outcome>` audit row record
-> `same_reviewer: true`. A `child_safety` decision always needs a second admin.
+> `same_reviewer: true`. A `child_safety` or `underage` decision always needs a second admin.
+> No admin decides a report about their own content or account, whatever the action (`400 SELF_ACTION`),
+> and an admin cannot be banned until the admin role is removed (`400 TARGET_IS_ADMIN`). Content under an
+> active evidence hold, or a post or group chat that contains some, cannot be deleted by anyone
+> (`423 EVIDENCE_HOLD`); a review a moderator hid cannot be deleted, edited or replaced by its writer
+> (`409 REVIEW_HIDDEN`). Each reporter's urgent reports are counted one at a time, so the daily limit holds
+> when many are sent at once (QA pass 2, 24 Dec 2026).
 > Reversal restores removed posts, comments and reviews (a listing comes back as a
 > draft), lifts a suspension unless another suspension decision still stands, or
 > withdraws a warning. The person is notified in the app, and by email when the

@@ -590,6 +590,8 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
             <div>
               <h3 className="text-xl font-semibold">{tr('findTitle', 'Looking for something?')}</h3>
               <p className="mt-1 text-base text-muted-foreground">{tr('findLead', 'Find shops, food, rooms, services and offices near you, then order or book without an account. Pay the seller directly.')}</p>
+              {/* "Track an order" (feature clip, 24 Dec 2026): a buyer's step, so it sits with the buyers' door. */}
+              <PromoGuide variant="link" video="track" className={`mt-2 ${CLIP_LINK}`} cta />
             </div>
             <ul className="mt-5 flex flex-wrap gap-2 sm:mt-0 sm:justify-end">
               {BUY_LINKS.map(({ href, label, ...link }) => (

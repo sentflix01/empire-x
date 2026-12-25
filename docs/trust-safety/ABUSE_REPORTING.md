@@ -82,8 +82,12 @@
 >    edited, deleted, forwarded, pinned or saved). Public reads leave it out,
 >    and the owner cannot delete it. The admin Content tab's remove
 >    buttons (`DELETE /api/admin/posts/:id`, `/products/:id`) do the same and
->    require a reason. Admin bans, unbans, role changes, verification grants
->    and revocations and account deletions are audit-logged.
+>    require a reason. Admin bans, unbans, role changes, verification grants,
+>    revocations, approvals and rejections, review hides and shows, feature
+>    flag changes and account deletions are audit-logged. An admin deleting
+>    someone else's post, comment or chat message through the ordinary delete
+>    routes soft-removes it (kept as evidence) and is audit-logged, as is an
+>    admin deleting a group they do not run (DECISIONS 2026-12-25).
 > 6. Admin "delete user" anonymizes the account exactly like "Delete my account"
 >    (`lib/accountData.ts`): orders and payments stay for the other party, and
 >    it is refused while the user has open orders or a wallet balance.

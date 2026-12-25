@@ -24,7 +24,7 @@ export function settingsFields(fields: readonly BuilderField[] | undefined): Bui
  * (part 3) the catalogue product the item sells ("Sell as product", "Sell a
  * ticket", "Collect application fee"), picked with the form's ProductPicker.
  */
-export const ITEM_SETTING_TYPES = ['product', 'select', 'date', 'toggle', 'tags'] as const;
+export const ITEM_SETTING_TYPES = ['product', 'file', 'select', 'date', 'toggle', 'tags'] as const;
 
 /**
  * An item's settings, in the form's order. A field in a group the form hides
@@ -52,6 +52,12 @@ export const OFF_PAGE_WORDS: Readonly<Record<string, readonly string[]>> = {
   quote_request: ['quoteServices'],
   school_application: ['programs', 'terms'],
   feed_ticker: ['tickerType'],
+  // Shown only after the day has passed.
+  countdown: ['countDone'],
+  // The card shows these as stamps and in a sentence.
+  loyalty_card: ['loyCount', 'loyMin'],
+  // The numbers behind the calculator.
+  payment_plan: ['ppPrice', 'ppDeposit', 'ppMonths', 'ppExtra'],
   // Drawn only once gift cards are on sale (Edit Business); until then the section shows a note.
   gift_cards: ['giftTitle', 'giftDesc'],
 };
@@ -61,6 +67,7 @@ export const OFF_PAGE_ITEM_WORDS: Readonly<Record<string, readonly string[]>> = 
   items: ['optionsLabel', 'options', 'options2Label', 'options2', 'boxCoverage', 'minOrder', 'origin', 'process', 'grade', 'altitude', 'harvest', 'bags', 'score'],
   galleryImages: ['caption'],
   branches: ['phone'],
+  memPlans: ['months'],
 };
 
 const filled = (v: unknown) => typeof v === 'string' && v.trim() !== '';

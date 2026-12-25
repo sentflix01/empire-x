@@ -142,6 +142,16 @@ export function errorMiddleware(
     return;
   }
 
+  // An upload over a limit is the sender's mistake, not a fault: 413 for a file too large, 400 for too many
+  // fields, parts or files (QA 24 Dec 2026). Not recorded as an error.
+  if (err.name === 'MulterError') {
+    const code = (err as NodeJS.ErrnoException).code;
+    logger.warn({ code, path: redactPath(req.originalUrl ?? req.path) }, 'Upload refused by its limits');
+    if (code === 'LIMIT_FILE_SIZE') res.status(413).json({ error: 'File too large', code });
+    else res.status(400).json({ error: 'The upload has too many fields or files', code });
+    return;
+  }
+
   const statusCode = err.status ?? err.statusCode ?? 500;
   const level: ErrorLevel = statusCode >= 500 ? 'error' : 'warn';
 

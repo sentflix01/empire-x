@@ -21,7 +21,9 @@ so the hero stays exactly one screen tall. See `project-brain/DECISIONS.md`,
 slider does not carry: "Try it first" (`video="try"`: as a guest, in Amharic,
 with the Page guide) and, since 24 Dec 2026, "Safe and private" (`video="safe"`:
 report, appeal, two-factor sign-in, your data) and "More kinds of business"
-(`video="kinds"`: tours, classes, rentals, gift cards, quotes, jobs). Selling tools moved into the slider and is not repeated.
+(`video="kinds"`: tours, classes, rentals, gift cards, quotes, jobs) and
+"Track an order" (`video="track"`: a tracking number, and a guest's private
+order link). Selling tools moved into the slider and is not repeated.
 
 ## 3. What does it do?
 
@@ -90,5 +92,8 @@ DECISIONS 2026-12-25, "Landing page: \"Post a photo. Get a website.\", for every
   with the example dashboard, the proof placeholders (preview builds only, `SHOW_PROOF_PLACEHOLDERS`),
   questions (`FAQ`, `landing-faq`), the closing call to action and the footer. "Selling in chats?", How it
   works (`STEPS`) and "In every account" (`MODULES`) were removed from the page; their translations stay.
+- **Clips in their sections:** Try it first by the demo websites, Track an order (added on main on
+  24 Dec 2026 to the old "More features" list) under "Looking for something?", More kinds of business under
+  For every kind, Safe and private in trust.
 - **No other names:** no other platform, payment provider, bank or photo site is named; the demo photo
   credit names the photographers (`DEMO_PHOTO_CREDITS`).

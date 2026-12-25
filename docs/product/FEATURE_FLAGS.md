@@ -4,7 +4,7 @@
 > rollout rules every engineer follows.
 > **This page is generated against `backend/lib/featureFlags.ts` — the code is the source of
 > truth. Update this doc in the same PR that changes `DEFAULT_FLAGS`.**
-> Last updated: 2026-12-23
+> Last updated: 2026-12-24
 
 ---
 
@@ -124,6 +124,10 @@ The public page guide checks only `GET /api/flags/page-guided-tours`; its comple
 | `date_requests` | ✅ on (100%) | The "Check a date" website section asks for a date, guests and the kind of event; the owner prices it as a request (F-004). Off: the section is hidden and no requests are taken. Public check: `GET /api/flags/date-requests`. Audit 2026-12-04 |
 | `rentals_by_day` | ✅ on (100%) | Vehicles (rooms with `kind = 'vehicle'`) rented by the day with pick-up and return dates and no double-booking; Vehicles tab on the rooms page and a "Rentals" section (F-005). Off: no new vehicles and no rental bookings. Public check: `GET /api/flags/rentals-by-day`. Audit 2026-12-04 |
 | `professional_starter_content` | ✅ on (100%) | New Professional Services sites start from a sample for their type: licences and a quote request for legal types, monthly packages for accountants, IT support and agencies, open jobs for recruiters, "Check a date" for planners, calm wording for funeral services; prices in ETB (Professional Services audit F-001). Off: the generic sample. Public check: `GET /api/flags/professional-starter-content`. Audit 2026-12-05 |
+| `memberships` | ✅ on (100%) | The Memberships website section (Pro): customers order a plan and pay the business directly. Off: no new orders for a plan; paid periods and their reminders go on |
+| `loyalty_card` | ✅ on (100%) | The Loyalty card website section (Pro): a stamp for each paid order, a reward when the card is full. Off: nobody can take a new card; earlier cards still count and rewards can still be given |
+| `waiting_list` | ✅ on (100%) | The Waiting list website section (Pro): visitors ask to be told once, the owner tells them with one button. Off: nobody can join and no messages are sent; owners still see their list |
+| `latest_news` | ✅ on (100%) | The Latest news website section shows the owner's 3 newest feed posts to every visitor, once the owner adds it. Off: the section shows nothing |
 | `quote_requests` | ✅ on (100%) | Guests ask for a quote with what they need, a budget range and a deadline, from the "Request a quote" section or a "Get Quote" card; it lands in Orders to be priced (F-002). Off: the section is hidden, "Get Quote" opens the signed-in message, and the server refuses quote requests. Public check: `GET /api/flags/quote-requests`. Audit 2026-12-05 |
 | `job_applications` | ✅ on (100%) | "Apply" on job cards: name, contact, a note and an https link, no CV upload; stored in Orders, closed after 30 days without an answer (F-005). Off: "Contact us to apply" and no applications. Public check: `GET /api/flags/job-applications`. Audit 2026-12-05 |
 | `meeting_modes` | ✅ on (100%) | A bookable service lists how it can take place (in person, phone, video) and the client chooses one (F-003). Off: the owner's checkboxes are hidden and the choice is not required. Public check: `GET /api/flags/meeting-modes`. Audit 2026-12-05 |

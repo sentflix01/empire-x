@@ -1,6 +1,6 @@
 # Platform model: money, billing, guest access and Demo
 
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-24
 
 **Decided:** 2026-10-15 and 2026-10-16 by the product owner (@Sent).
 **Status:** Accepted. Implemented for money and billing as of 2026-12-05 (wallet top-up/debit/refund return 410 `PLATFORM_COLLECTION_RETIRED`, commission is 0%, direct orders at `/api/direct-orders`, plans in `backend/lib/subscriptionPlans.ts`); check each section against the code before relying on it.
@@ -108,6 +108,7 @@ Days are counted from the moment the subscription expires.
 
 - A visitor without an account can browse **Real** public businesses, products, services and published showrooms **read-only**. Any write (follow, like, comment, message, post) requires signing in; buying works through guest checkout (§2.1).
 - **Guests see the business feed only** (updated 2026-10-16, §7.5). Personal posts, stories, people and personal profiles need sign-in; signed-in users see both the personal and the business feed.
+- **Exception (2026-12-24, accepted by the owner):** a business owner who adds the **Latest news** section shows their 3 newest feed posts (words and one photo only) on their own public website, also to guests. See `project-brain/DECISIONS.md`, 2026-12-24.
 - **Guests never connect to Demo accounts or Demo data.** Demo is entered only through **Try Demo**.
 - This replaces the earlier rule "Explore as guest is read-only and shows Demo content only".
 
