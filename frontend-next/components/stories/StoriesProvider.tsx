@@ -6,6 +6,7 @@ import { useAuth } from '@/lib/AuthContext';
 import { loadOwnerBusinesses } from '@/lib/api/batchedLookups';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import StoryViewer, { type Story, type StoryGroup } from './StoryViewer';
+import BusinessStoryPicker, { type OwnedBusiness } from './BusinessStoryPicker';
 
 /**
  * Stories on profile pictures (owner, 25 Dec 2026; DECISIONS 2026-12-25). The feed no longer has a
@@ -14,7 +15,8 @@ import StoryViewer, { type Story, type StoryGroup } from './StoryViewer';
  *
  * This provider loads the live stories once (personal ones only when signed in, business ones for
  * everyone), groups them by person and by business, opens the viewer and adds stories. In the
- * Business feed "+" adds a story for your first business; in the Social feed, a personal one.
+ * Business feed "+" adds a story for your business (an owner of several picks which one first,
+ * owner 25 Dec 2026); in the Social feed, a personal one.
  */
 interface StoriesValue {
   enabled: boolean;
@@ -57,7 +59,11 @@ export function StoriesProvider({ mode, children }: { mode: 'personal' | 'busine
   const enabled = useFeatureFlag('stories', true);
   const [personal, setPersonal] = useState<Map<string, StoryGroup>>(new Map());
   const [business, setBusiness] = useState<Map<string, StoryGroup>>(new Map());
-  const [myBusinessId, setMyBusinessId] = useState<string | null>(null);
+  const [myBusinesses, setMyBusinesses] = useState<OwnedBusiness[]>([]);
+  const [picking, setPicking] = useState(false);
+  // The business the next upload is for, chosen in the picker (or the only one).
+  const targetBusiness = useRef<string | null>(null);
+  const pickerOpener = useRef<HTMLElement | null>(null);
   const [viewing, setViewing] = useState<StoryGroup | null>(null);
   const [adding, setAdding] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -75,15 +81,35 @@ export function StoriesProvider({ mode, children }: { mode: 'personal' | 'busine
   useEffect(() => { void load(); }, [load]);
 
   useEffect(() => {
-    if (!user?.id) { setMyBusinessId(null); return; }
+    if (!user?.id) { setMyBusinesses([]); return; }
     let cancelled = false;
-    (loadOwnerBusinesses(user.id) as unknown as Promise<Array<{ id?: string }>>)
-      .then((rows) => { if (!cancelled) setMyBusinessId(rows?.[0]?.id ?? null); })
-      .catch(() => { if (!cancelled) setMyBusinessId(null); });
+    (loadOwnerBusinesses(user.id) as unknown as Promise<Array<Partial<OwnedBusiness>>>)
+      .then((rows) => {
+        if (cancelled) return;
+        setMyBusinesses((rows ?? []).filter((b): b is OwnedBusiness => typeof b.id === 'string' && Boolean(b.id)));
+      })
+      .catch(() => { if (!cancelled) setMyBusinesses([]); });
     return () => { cancelled = true; };
   }, [user?.id]);
 
-  const addKind: 'personal' | 'business' = mode === 'business' && myBusinessId ? 'business' : 'personal';
+  const addKind: 'personal' | 'business' = mode === 'business' && myBusinesses.length > 0 ? 'business' : 'personal';
+
+  const openFilePicker = () => fileRef.current?.click();
+  const add = () => {
+    if (addKind === 'business' && myBusinesses.length > 1) {
+      pickerOpener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      setPicking(true);
+      return;
+    }
+    targetBusiness.current = addKind === 'business' ? myBusinesses[0].id : null;
+    openFilePicker();
+  };
+  const pick = (businessId: string) => {
+    targetBusiness.current = businessId;
+    setPicking(false);
+    // Still inside the click on the business, so the browser lets the file picker open.
+    openFilePicker();
+  };
 
   const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -94,7 +120,7 @@ export function StoriesProvider({ mode, children }: { mode: 'personal' | 'busine
       await client.post('/api/stories', {
         media_url: url,
         media_type: file.type.startsWith('video') ? 'video' : 'image',
-        ...(addKind === 'business' ? { business_id: myBusinessId } : {}),
+        ...(targetBusiness.current ? { business_id: targetBusiness.current } : {}),
       });
       await load();
     } catch { /* the upload helper reports its own errors */ }
@@ -112,16 +138,18 @@ export function StoriesProvider({ mode, children }: { mode: 'personal' | 'busine
       return null;
     },
     open: setViewing,
-    add: () => fileRef.current?.click(),
+    add,
     canAdd: enabled && Boolean(user),
     adding,
     addKind,
-  }), [enabled, personal, business, user, adding, addKind]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `add` reads state listed here
+  }), [enabled, personal, business, user, adding, addKind, myBusinesses]);
 
   return (
     <StoriesContext.Provider value={value}>
       {children}
       {value.canAdd && <input ref={fileRef} type="file" accept="image/*,video/*" className="hidden" onChange={onFile} data-testid="story-file-input" />}
+      <BusinessStoryPicker open={picking} businesses={myBusinesses} onPick={pick} onClose={() => setPicking(false)} returnFocusTo={pickerOpener} />
       {viewing && <StoryViewer group={viewing} onClose={() => setViewing(null)} />}
     </StoriesContext.Provider>
   );
