@@ -340,8 +340,10 @@ Accepts `content`, `image_url` (string or `null` to remove the photo) and `post_
 Changing `content` or `image_url` sets `edited_at`, which the feed shows as "Edited", and re-syncs the post's hashtags.
 
 ### DELETE /api/posts/:id
-Delete a post. Only the author or an admin. This is a hard delete. Comments, hashtag links and poll votes cascade. Likes and saves (bookmarks) of the post are removed, and hashtag post counts are decremented.
+Delete a post. Only the author or an admin. The author's delete is a hard delete. Comments, hashtag links and poll votes cascade. Likes and saves (bookmarks) of the post are removed, and hashtag post counts are decremented.
 **Response:** `{ "success": true }`
+
+An admin deleting someone else's post (or comment, through `DELETE /api/posts/:postId/comments/:commentId`) soft-removes it instead. It is hidden everywhere but kept as evidence, with an optional `{ "reason" }` in the body (default "Removed by an admin"), and an audit row is written. The response adds `"removed": true` (DECISIONS 2026-12-25).
 
 ### POST /api/posts/:id/like
 Like or unlike a post. Requires auth.
@@ -1520,7 +1522,7 @@ A fresh link for one photo message whose link expired: `{ "url", "expires_at" }`
 ### PUT /api/messages/:id · DELETE /api/messages/:id · POST /api/messages/:id/forward
 The older `/api/messages/messages/:id…` paths still work.
 - **Edit:** your own text messages, within 15 minutes. The message is marked `edited`.
-- **Delete for everyone:** your own messages, within 24 hours (site admins: any). The chat list summary is refreshed.
+- **Delete for everyone:** your own messages, within 24 hours. The chat list summary is refreshed. A site admin can remove anyone's message: it is soft-removed (kept as evidence, optional `{ "reason" }`) and audit-logged (DECISIONS 2026-12-25).
 - **Forward:** `{ "target_conversation_id" }`. You must be in both chats and allowed to post in the target. Otherwise you get 404 for the source and 403 for the target.
 
 ### Reactions and pins
