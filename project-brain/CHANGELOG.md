@@ -1,5 +1,12 @@
 # Project Brain Changelog
 
+## 2026-12-25 — QA pass 2 smaller fixes
+
+- Owner request (DECISIONS 2026-12-25, QA pass 2 D-6): a retried gift redemption is taken once; quotes with a coupon
+  code share the coupon check's limit; cash-on-delivery orders check options and the business and expire after 7 days
+  (Proposed); only the buyer changes their contact details on an order (Proposed); each Stripe webhook keeps its own
+  event record; appeal-code tries are counted before the check. Migration 141.
+
 ## 2026-12-25 — Appeal reversals undo only their own decision
 
 - Owner decision (DECISIONS 2026-12-25, QA pass 2 D-5): a reversed appeal lifts only the ban its decision caused

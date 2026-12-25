@@ -364,15 +364,17 @@ router.post('/webhook', async (req: Request, res: Response) => {
       async (event: { id: string; type: string; data: { object: Record<string, unknown> } }) => {
         const claimed = await pool.query(
           // Columns are id/type (migrate20); event_id/event_type made every event fail.
-          `INSERT INTO webhook_events (id, type, processed_at)
-           VALUES ($1, $2, NOW()) ON CONFLICT (id) DO NOTHING RETURNING id`,
+          // Its own record, apart from the orders endpoint (migrate141, QA pass 2 D-6).
+          `INSERT INTO webhook_events (id, type, processed_at, endpoint) SELECT $1, $2, NOW(), 'subscriptions'
+            WHERE NOT EXISTS (SELECT 1 FROM webhook_events WHERE id = $1 AND endpoint = 'legacy')
+           ON CONFLICT (id, endpoint) DO NOTHING RETURNING id`,
           [event.id, event.type],
         );
         if (!claimed.rows.length) { res.json({ received: true, duplicate: true }); return; }
         try {
           await handleSubscriptionEvent(event);
         } catch (err) {
-          await pool.query('DELETE FROM webhook_events WHERE id=$1', [event.id]).catch(() => undefined);
+          await pool.query("DELETE FROM webhook_events WHERE id=$1 AND endpoint='subscriptions'", [event.id]).catch(() => undefined);
           throw err;
         }
         res.json({ received: true });
