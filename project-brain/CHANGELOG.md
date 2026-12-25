@@ -1,5 +1,10 @@
 # Project Brain Changelog
 
+## 2026-12-25 — Two D-6 choices confirmed
+
+- Owner decision (DECISIONS 2026-12-25, QA pass 2 D-6): the 7-day window after which an unconfirmed cash-on-delivery
+  order closes, and buyer-only edits of the buyer's contact details on an order, are confirmed. No code change.
+
 ## 2026-12-25 — Stories on profile pictures; a demo button for guests; Showrooms in the bottom bar
 
 - Owner decision (DECISIONS 2026-12-25): the stories row left the feed. A ring on a person's picture (Social feed)
