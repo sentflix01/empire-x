@@ -325,6 +325,7 @@
 - Sample photos batch 108: four weak top photos, two About photos and three gallery photos replaced.
 - Sample photos batch 109: five weak top photos, one About photo and three gallery photos replaced.
 - Sample photos batch 110: one weak top photo, three About photos and four gallery photos replaced.
+- Sample photos batch 111: two dark About photos and six weak gallery photos replaced.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
