@@ -59,3 +59,7 @@ its video slider (on the phone's screen on phones, under the phone on desktop),
 `row` only in the short-phone list, and `link` only on short phones. It passes
 no `meta`: the owner asked that no video length is shown, because a length can
 put people off.
+
+Since 25 Dec 2026 (DECISIONS 2026-12-25, the landing hero in the logo blue) the `link` variant's text and its
+`meta` are solid white (were `text-white/85` and `/70`), which failed contrast on the blue. The landing page
+gives the desktop slider's `pill` no fill (`bg-transparent ring-white`) for the same reason.

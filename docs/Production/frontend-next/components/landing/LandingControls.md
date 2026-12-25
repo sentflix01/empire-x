@@ -20,3 +20,7 @@ Extracted facts (auto):
 ## 4. What does it touch?
 
 **Source:** `frontend-next/components/landing/LandingControls.tsx`
+
+Since 25 Dec 2026 (DECISIONS 2026-12-25) the theme and language buttons sit on the header in the footer's
+colour (`bg-inverse`): an outline (`border-white/60`) with no fill, and a hover that darkens
+(`hover:bg-black/15`), so white text keeps at least 4.5:1.

@@ -41,4 +41,15 @@ describe('FeedModeTabs', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Social' }));
     expect(onChange).not.toHaveBeenCalled();
   });
+
+  it('shows the selected tab in the brand blue for both feeds and sticks under the header (owner, 25 Dec 2026)', () => {
+    render(<Harness onChange={vi.fn()} />);
+    expect(screen.getByRole('tablist', { name: 'Feed' })).toHaveClass('sticky', 'top-14');
+    expect(screen.getByRole('tab', { name: 'Social' })).toHaveClass('bg-primary');
+    fireEvent.click(screen.getByRole('tab', { name: 'Business' }));
+    const business = screen.getByRole('tab', { name: 'Business' });
+    expect(business).toHaveClass('bg-primary');
+    expect(business.getAttribute('style') ?? '').not.toMatch(/background/);
+    expect(screen.getByRole('tab', { name: 'Social' })).not.toHaveClass('bg-primary');
+  });
 });

@@ -1,6 +1,6 @@
 # Colour system
 
-**Owner:** Project owner · **Decided:** 2026-11-07 (audit F-046) · **Last reviewed:** 2026-11-08 · **Source of truth for colour**
+**Owner:** Project owner · **Decided:** 2026-11-07 (audit F-046) · **Last reviewed:** 2026-12-25 · **Source of truth for colour**
 
 This page replaces the colour sections of `BRAND_BOOK.md` and `BRAND_GUIDELINES.md`,
 which contradicted each other (blue vs amber as the primary colour).
@@ -30,7 +30,7 @@ Every status colour has `-subtle` (tint background) and `-subtle-foreground`
 1. **Most of the screen is neutral.** Colour marks what matters.
 2. **One primary action per screen** uses `bg-primary`. Other actions are outline or ghost buttons.
 3. **Status colours never decorate.** Green means success, amber means warning, red means error or an unread count.
-4. **Solid fills, no gradients** in the app. (The landing-page hero is the one marketing exception.)
+4. **Solid fills, no gradients**, the landing page included. (Until 25 Dec 2026 the landing hero was the one marketing exception, navy with a blue glow; it is now the flat logo blue `#2563eb`, `bg-brand-blue`, with the header in the footer's `bg-inverse`. DECISIONS 2026-12-25.)
 5. **Text on a coloured fill is solid white** (`text-white` / `-foreground`), never translucent white.
 6. **Colour is never the only signal** (WCAG 1.4.1): pair it with a label, icon or shape.
 7. **Contrast:** text ≥ 4.5:1, icons and control borders ≥ 3:1 (WCAG 1.4.3, 1.4.11). Every token pair above was measured.
