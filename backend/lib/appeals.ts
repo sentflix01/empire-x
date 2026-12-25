@@ -458,20 +458,29 @@ async function restoreContent(db: Queryable, targetType: string, targetId: strin
 }
 
 /**
- * Lifts the suspension unless another suspension decision about the same
- * person still stands (not reversed). Returns whether the account was unbanned.
+ * Lifts the suspension only when this decision caused it (users.ban_decision_id, migrate140): an admin's
+ * direct ban, the under-age restriction or a ban from another decision stays (QA pass 2 D-5). When another
+ * suspension decision about the same person still stands (not reversed), the ban stays and is recorded as
+ * coming from that one. Returns whether the account was unbanned.
  */
 async function liftBan(db: Queryable, decisionId: string, userId: string): Promise<boolean> {
-  const { rows: other } = await db.query(
-    `SELECT 1 FROM moderation_decisions d LEFT JOIN appeals a ON a.decision_id = d.id
+  const { rows: [user] } = await db.query(
+    'SELECT ban_decision_id FROM users WHERE id = $1 AND deleted_at IS NULL AND is_banned FOR UPDATE', [userId],
+  );
+  if (!user || String(user.ban_decision_id ?? '') !== decisionId) return false;
+  const { rows: [other] } = await db.query(
+    `SELECT d.id FROM moderation_decisions d LEFT JOIN appeals a ON a.decision_id = d.id
       WHERE d.id <> $1 AND d.action = 'ban' AND (a.status IS NULL OR a.status <> 'reversed')
         AND d.id IN (${ownedDecisionIdsSql('$2')})
-      LIMIT 1`,
+      ORDER BY d.decided_at DESC LIMIT 1`,
     [decisionId, userId],
   );
-  if (other.length) return false;
+  if (other) {
+    await db.query('UPDATE users SET ban_decision_id = $2 WHERE id = $1', [userId, other.id]);
+    return false;
+  }
   const { rowCount } = await db.query(
-    'UPDATE users SET is_banned = FALSE, ban_reason = NULL, banned_at = NULL WHERE id = $1 AND deleted_at IS NULL AND is_banned', [userId],
+    'UPDATE users SET is_banned = FALSE, ban_reason = NULL, banned_at = NULL, ban_decision_id = NULL WHERE id = $1 AND deleted_at IS NULL AND is_banned', [userId],
   );
   return (rowCount ?? 0) > 0;
 }
@@ -494,7 +503,7 @@ export async function decideAppeal(appealId: string, outcomeInput: unknown, note
   try {
     await client.query('BEGIN');
     const { rows: [row] } = await client.query(
-      `SELECT a.id, a.status, a.appellant_user_id, d.id AS decision_id, d.action, d.target_type, d.target_id, d.decided_by,
+      `SELECT a.id, a.status, a.appellant_user_id, d.id AS decision_id, d.action, d.target_type, d.target_id, d.decided_by, d.purge_after,
               r.reason AS report_reason, u.email AS appellant_email, u.is_banned AS appellant_banned
          FROM appeals a
          JOIN moderation_decisions d ON d.id = a.decision_id
@@ -515,7 +524,10 @@ export async function decideAppeal(appealId: string, outcomeInput: unknown, note
     let restored = false;
     let banLifted = false;
     if (outcome === 'reversed') {
-      if (action === 'remove_content') restored = await restoreContent(client, String(row.target_type), String(row.target_id));
+      // A warn or ban that also removed content (it was hidden pending review; purge_after is set only then)
+      // gives the content back too (QA pass 2 D-5).
+      const removedContent = action === 'remove_content' || ((action === 'warn' || action === 'ban') && row.purge_after !== null);
+      if (removedContent) restored = await restoreContent(client, String(row.target_type), String(row.target_id));
       if (action === 'ban' && row.appellant_user_id) banLifted = await liftBan(client, String(row.decision_id), String(row.appellant_user_id));
     }
     const { rows: [updated] } = await client.query(

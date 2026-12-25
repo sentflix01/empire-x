@@ -1693,7 +1693,10 @@ Admin only. Each queue row has `can_review` and `review_blocked_reason`. The adm
 review its appeal (`403 DIFFERENT_ADMIN_REQUIRED`) unless no other admin exists; that exception is stored as
 `same_reviewer: true` and in the audit log, and never applies to a `child_safety` decision. A note is required
 (`422 NOTE_REQUIRED`) and is sent to the person. `reversed` restores removed content (a listing comes back as a draft)
-or lifts the suspension (unless another suspension still stands) or withdraws the warning. The decision gets
+or lifts the suspension or withdraws the warning. A reversed suspension is lifted only when that decision caused the
+ban (`users.ban_decision_id`): an admin's direct ban or the under-age restriction stays, and when another suspension
+decision still stands the ban stays and is recorded as coming from it. A reversed warning or suspension that also
+removed content held for review gives the content back (DECISIONS 2026-12-25). The decision gets
 `appeal_pending = false`, `appeal_closed_at`, and `purge_after` = the later of 180 days after the decision and now
 (none after a reversal). Audit actions: `appeal.submit`, `appeal.upheld`, `appeal.reversed`.
 

@@ -588,11 +588,15 @@ export async function createReport(reporterId: string, input: ReportInput): Prom
 
 // ── Accounts ─────────────────────────────────────────────────────────────────
 
-/** Suspends an account (inside the caller's transaction). Returns false when there is no such user. */
-export async function banAccountRow(db: Queryable, userId: string, reason: string | null): Promise<boolean> {
+/**
+ * Suspends an account (inside the caller's transaction). Returns false when there is no such user.
+ * `decisionId` records which moderation decision caused it; null (an admin's direct ban) means a
+ * reversed appeal never lifts it (migrate140, DECISIONS 2026-12-25).
+ */
+export async function banAccountRow(db: Queryable, userId: string, reason: string | null, decisionId: string | null = null): Promise<boolean> {
   const { rowCount } = await db.query(
-    `UPDATE users SET is_banned = TRUE, ban_reason = $1, banned_at = NOW() WHERE id = $2`,
-    [reason, userId],
+    `UPDATE users SET is_banned = TRUE, ban_reason = $1, banned_at = NOW(), ban_decision_id = $3 WHERE id = $2`,
+    [reason, userId, decisionId],
   );
   return (rowCount ?? 0) > 0;
 }
@@ -745,6 +749,8 @@ export async function actOnReport(reportId: string, action: ModerationAction, re
        RETURNING id`,
       [reportId, targetType, targetId, action, reason, actor.id, contentRemoved, REMOVED_CONTENT_RETENTION_DAYS],
     );
+    // The ban's source, so reversing this decision's appeal lifts only this ban (QA pass 2 D-5).
+    if (bannedUserId) await client.query('UPDATE users SET ban_decision_id = $2 WHERE id = $1', [bannedUserId, decision.id]);
 
     const outcome = ACTION_TO_RESOLUTION[action];
     // Close this report and every other open report on the same target.

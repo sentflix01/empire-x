@@ -44,7 +44,7 @@ This inventory documents the routes currently present in `frontend-next/app`. De
 | `/orders/success` | `ui/button` | 130 | `app/(app)/orders/success/page.tsx` |
 | `/orders` | `Orders` | 5 | `app/(app)/orders/page.tsx` |
 | `/p/[username]` | `Profile` | 13 | `app/p/[username]/page.tsx` |
-| `/` | `page entry (auth redirect)` | 19 | `app/page.tsx` |
+| `/` | `page entry (redirects everyone to /feed; guests browse read-only, since 25 Dec 2026)` | 11 | `app/page.tsx` |
 | `/privacy` | `PrivacyAndSecurity` | 7 | `app/(app)/privacy/page.tsx` |
 | `/products/[id]` | `ProductDetail` | 4 | `app/(app)/products/[id]/page.tsx` |
 | `/products/create` | `ProductCreate` | 5 | `app/(app)/products/create/page.tsx` |

@@ -230,7 +230,7 @@ router.post('/users/:id/unban', async (req: Request, res: Response) => {
   try {
     // A deleted (anonymized) account stays banned.
     const { rows } = await pool.query(
-      `UPDATE users SET is_banned=FALSE, ban_reason=NULL, banned_at=NULL WHERE id=$1 AND deleted_at IS NULL RETURNING id`,
+      `UPDATE users SET is_banned=FALSE, ban_reason=NULL, banned_at=NULL, ban_decision_id=NULL WHERE id=$1 AND deleted_at IS NULL RETURNING id`,
       [req.params.id],
     );
     if (!rows.length) { res.status(404).json({ error: 'User not found' }); return; }

@@ -142,7 +142,8 @@ async function deleteMessages(db: Queryable, ids: string[], refs: OwnedRef[]): P
 /**
  * Purges what decision 8 allows. One transaction for the rows; files are
  * deleted after commit, except files another kept row still uses (a
- * forwarded chat photo shares its link).
+ * forwarded chat photo shares its link), a product or website still shows, or
+ * an active evidence hold keeps (QA pass 2 D-5).
  */
 export async function purgeRemovedContent(db: import('pg').Pool = pool): Promise<PurgeResult> {
   const client = await db.connect();
@@ -229,7 +230,13 @@ export async function purgeRemovedContent(db: import('pg').Pool = pool): Promise
   const stillUsed = unique.length
     ? new Set((await db.query(
       `SELECT content AS ref FROM messages WHERE content = ANY($1::text[])
-        UNION SELECT image_url FROM posts WHERE image_url = ANY($1::text[])`,
+        UNION SELECT image_url FROM posts WHERE image_url = ANY($1::text[])
+        UNION SELECT cover_image FROM showrooms WHERE cover_image = ANY($1::text[])
+        UNION SELECT logo_url FROM showrooms WHERE logo_url = ANY($1::text[])
+        UNION SELECT f.ref FROM evidence_holds h CROSS JOIN LATERAL unnest(h.file_refs) AS f(ref)
+               WHERE h.released_at IS NULL AND h.hold_until > NOW() AND f.ref = ANY($1::text[])
+        UNION SELECT r.ref FROM unnest($1::text[]) AS r(ref)
+               WHERE EXISTS (SELECT 1 FROM products p WHERE p.purged_at IS NULL AND p.images::text LIKE '%' || r.ref || '%')`,
       [unique],
     )).rows.map((r) => String(r.ref)))
     : new Set<string>();
