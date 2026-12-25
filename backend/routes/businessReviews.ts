@@ -15,6 +15,7 @@ import type { Request, Response } from 'express';
 import rateLimit from 'express-rate-limit';
 import pool from '../db/pool';
 import { HELD_FOR_REVIEW, deletionHitsHold } from '../lib/moderation';
+import { auditActor, auditLog } from '../lib/auditLogger';
 import logger from '../lib/logger';
 import { optionalAuth, requireAuth, requireAdmin } from '../middleware/auth';
 import { getBusinessSubscriptionAccess } from '../lib/businessSubscriptionPolicy';
@@ -182,8 +183,15 @@ router.put('/:reviewId/status', requireAuth, requireAdmin, async (req: Request, 
   const status = (req.body as Record<string, unknown>)?.status;
   if (status !== 'visible' && status !== 'hidden') { res.status(422).json({ error: "status must be 'visible' or 'hidden'" }); return; }
   try {
-    const { rowCount } = await pool.query('UPDATE business_reviews SET status = $1, updated_at = NOW() WHERE id = $2 AND business_id = $3', [status, reviewId, businessId]);
-    if (!rowCount) { res.status(404).json({ error: 'Review not found' }); return; }
+    const { rows: [review] } = await pool.query(
+      `WITH old AS (SELECT id, status FROM business_reviews WHERE id = $2 AND business_id = $3 FOR UPDATE)
+       UPDATE business_reviews r SET status = $1, updated_at = NOW() FROM old WHERE r.id = old.id RETURNING old.status AS previous`,
+      [status, reviewId, businessId]);
+    if (!review) { res.status(404).json({ error: 'Review not found' }); return; }
+    // Every hide or show by a moderator is audited (QA pass 2 D-4); setting the same status again is not a change.
+    if (review.previous !== status) {
+      await auditLog({ ...auditActor(req), action: status === 'hidden' ? 'review.hide' : 'review.show', entity_type: 'business_review', entity_id: reviewId, metadata: { business_id: businessId, previous: review.previous } });
+    }
     res.json({ status, ...(await recalculate(pool, businessId)) });
   } catch {
     res.status(500).json({ error: 'Failed to update review' });

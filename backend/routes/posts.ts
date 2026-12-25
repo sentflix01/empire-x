@@ -20,7 +20,8 @@ import { sendPushToUser } from './push';
 import { cacheMiddleware, invalidateCache } from '../middleware/cache';
 import { attachPostViewerState, commentRefusal, feedFilterSql, isBlockedEitherWay, isReaction, notBlockedSql, authorVisibleSql } from '../lib/socialGraph';
 import { classify, decide } from '../lib/clef';
-import { HELD_FOR_REVIEW, deletionHitsHold, flagContent } from '../lib/moderation';
+import { HELD_FOR_REVIEW, cleanReason, deletionHitsHold, flagContent, removeContent } from '../lib/moderation';
+import { auditActor, auditLog } from '../lib/auditLogger';
 import { personProfileJoin } from '../lib/personProfile';
 import { uuidParams } from '../lib/uuidParams';
 
@@ -254,6 +255,9 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
   }
 });
 
+/** The reason recorded when an admin removes content through the ordinary delete routes without giving one. */
+const ADMIN_REMOVAL_REASON = 'Removed by an admin';
+
 router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
     const existing = await getRecord<{author_id:string; removed_at?:string|null}>('posts', req.params.id);
@@ -261,6 +265,15 @@ router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
     if (!existing || existing.removed_at) { res.status(404).json({ error: 'Post not found' }); return; }
     if (existing.author_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
     if (await deletionHitsHold(pool, 'post', req.params.id)) { res.status(423).json(HELD_FOR_REVIEW); return; }
+    // An admin removing someone else's post: a soft removal kept as evidence, with an audit row (QA pass 2 D-4).
+    if (existing.author_id !== req.user!.id) {
+      const reason = cleanReason((req.body as Record<string, unknown> | undefined)?.reason) ?? ADMIN_REMOVAL_REASON;
+      await removeContent(pool, 'post', req.params.id, req.user!.id, reason);
+      await auditLog({ ...auditActor(req), action: 'post.remove', entity_type: 'post', entity_id: req.params.id, metadata: { reason, owner_id: existing.author_id, via: 'post_delete' } });
+      invalidateCache('posts:list').catch(()=>undefined);
+      res.json({ success: true, removed: true });
+      return;
+    }
     // Likes and saves point at posts by target_id without a foreign key, and
     // hashtag post counts are denormalised, so tidy them before the delete.
     const { rows: tagRows } = await pool.query<{ hashtag_id: string }>('SELECT hashtag_id FROM post_hashtags WHERE post_id = $1', [req.params.id]);
@@ -535,6 +548,15 @@ router.delete('/:postId/comments/:commentId', requireAuth, async (req: Request, 
     const mayDelete = rows[0].author_id === req.user!.id || rows[0].post_author_id === req.user!.id || req.user!.role === 'admin';
     if (!mayDelete) { res.status(403).json({ error: 'Forbidden' }); return; }
     if (await deletionHitsHold(pool, 'comment', req.params.commentId)) { res.status(423).json(HELD_FOR_REVIEW); return; }
+    // Only an admin who is neither the comment's nor the post's author: a soft removal with an audit row (QA pass 2 D-4).
+    if (rows[0].author_id !== req.user!.id && rows[0].post_author_id !== req.user!.id) {
+      const reason = cleanReason((req.body as Record<string, unknown> | undefined)?.reason) ?? ADMIN_REMOVAL_REASON;
+      await removeContent(pool, 'comment', req.params.commentId, req.user!.id, reason);
+      await auditLog({ ...auditActor(req), action: 'comment.remove', entity_type: 'comment', entity_id: req.params.commentId, metadata: { reason, owner_id: rows[0].author_id, post_id: req.params.postId, via: 'comment_delete' } });
+      invalidateCache('posts:list').catch(()=>undefined);
+      res.json({ success: true, removed: true, deleted: 1 });
+      return;
+    }
     const { rows: countRows } = await pool.query(`SELECT COUNT(*)::int AS n FROM comments WHERE id=$1 OR parent_id=$1`, [req.params.commentId]);
     await pool.query('DELETE FROM comments WHERE id=$1 OR parent_id=$1', [req.params.commentId]);
     await pool.query('UPDATE posts SET comment_count=GREATEST(0,comment_count-$1) WHERE id=$2', [countRows[0].n, req.params.postId]);

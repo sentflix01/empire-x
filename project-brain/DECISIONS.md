@@ -4515,3 +4515,30 @@ items in the open list until confirmed.
   with open orders (it stops owners from correcting an offer for future buyers).
 - **How to reverse:** issue from the offer again in `issueGiftCode`; the columns can stay or be dropped with the
   rollback in the `migrate139.js` header.
+
+### 2026-12-25 — Admin actions are audited; admin deletions are soft removals (QA pass 2, D-4)
+
+- **Status:** Accepted (owner, 25 Dec 2026, chose "Admin audit records", the fix recommended in
+  `note/2026-12-24-qa-pass/README.md` D-4).
+- **Context:** Several admin-only actions changed data without writing to `audit_logs`, so nobody could later tell
+  who did what. These were verification approve and reject, review hide and show, and feature flag changes. When an
+  admin deleted another person's post, comment or chat message through the ordinary delete routes, that was a hard
+  delete, so the evidence was gone. An admin deleting a group they do not run was not recorded either.
+- **Decision:**
+  - Each of these actions writes one audit row with the admin's id, email, IP and user agent (`auditActor(req)` in
+    `backend/lib/auditLogger.ts`): `verification.approve`/`reject`, `review.hide`/`show` (only on a real change),
+    `flag.set` (only when saved), `post.remove`, `comment.remove`, `message.remove` and `conversation.delete`.
+  - An admin deleting someone else's post, comment or message now soft-removes it with `removeContent`
+    (`lib/moderation.ts`), the same as the admin panel and the report tools. The reason comes from `body.reason`, or
+    "Removed by an admin" if none is given.
+  - A person deleting their own content, and a post's author deleting a comment on their post, are unchanged: a hard
+    delete with no audit row.
+  - Verification approve now runs in one transaction.
+- **Sources:** OWASP ASVS 5.0 V16 (security logging: log security-relevant and administrative actions with who, what
+  and when); OWASP Top 10:2025 A09 (security logging and alerting failures); `docs/trust-safety/ABUSE_REPORTING.md`
+  §3.3 (removed content is kept as evidence).
+- **Rejected:** an audit row but keeping the hard deletes (the record would say content was removed, with no way to
+  see what it was); requiring a reason on the ordinary delete routes (it would break the current admin UI calls; the
+  admin panel's own route already requires one).
+- **How to reverse:** remove the `auditLog` calls, and in `routes/posts.ts` and `routes/messages.ts` drop the admin
+  branch so the hard delete runs again. No schema change.

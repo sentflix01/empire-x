@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
+import { auditActor, auditLog } from '../lib/auditLogger';
 import { requireAuth, requireAdmin, optionalAuth } from '../middleware/auth';
 import { isEnabled, getAllFlags, setFlag } from '../lib/featureFlags';
 
@@ -148,6 +149,7 @@ router.put('/:name', requireAuth, requireAdmin, async (req: Request, res: Respon
   try {
     const ok = await setFlag(req.params.name, enabled, rollout ?? null);
     if (!ok) { res.status(503).json({ error: 'Redis not configured — flags can only be updated via env vars' }); return; }
+    await auditLog({ ...auditActor(req), action: 'flag.set', entity_type: 'feature_flag', entity_id: req.params.name, metadata: { enabled, rollout: rollout ?? null } });
     res.json({ success: true, name: req.params.name, enabled, rollout });
   } catch { res.status(500).json({ error: 'Failed to update flag' }); }
 });

@@ -7,7 +7,7 @@ import { requireAuth, requireAdmin, invalidateUserCache } from '../middleware/au
 import * as apiError from '../lib/apiError';
 import { forceDisconnectUser } from '../socket';
 import { personProfileJoin } from '../lib/personProfile';
-import { auditLog } from '../lib/auditLogger';
+import { auditActor, auditLog } from '../lib/auditLogger';
 import { approveDeletionRequest, rejectDeletionRequest, businessActivity, DeletionReviewError } from '../lib/businessDeletion';
 import { anonymizeAccount, deletionBlocker } from '../lib/accountData';
 import { OVERRIDE_REASON_MIN, cancelUnpaidOrdersForOverride, planDeletionOverride } from '../lib/adminDeletionOverride';
@@ -27,9 +27,7 @@ uuidParams(router, ['id', 'userId']);
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 /** Who did it, for audit_logs. */
-function actor(req: Request): { actor_id: string; actor_email: string | null; ip_address: string | null; user_agent: string | null } {
-  return { actor_id: req.user!.id, actor_email: req.user!.email ?? null, ip_address: req.ip ?? null, user_agent: req.get('user-agent') ?? null };
-}
+const actor = auditActor;
 
 async function getAdminCount(): Promise<number> {
   const { rows } = await pool.query<{ count: string }>(

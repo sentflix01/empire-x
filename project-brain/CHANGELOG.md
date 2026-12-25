@@ -1,5 +1,11 @@
 # Project Brain Changelog
 
+## 2026-12-25 — Admin actions are audited; admin deletions are soft removals
+
+- Owner decision (DECISIONS 2026-12-25, QA pass 2 D-4): verification approve and reject, review hide and show,
+  feature flag changes, and admin deletion of someone else's post, comment, message or group now write an audit row.
+  Admin deletions through the ordinary delete routes are soft removals kept as evidence.
+
 ## 2026-12-25 — Gift terms are saved on the order
 
 - Owner decision (DECISIONS 2026-12-25, QA pass 2 D-3): a gift card or package code is issued with the value, visits
