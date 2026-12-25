@@ -295,7 +295,8 @@
       "business": {
         "label": "Business feed",
         "alt": "The Business feed: a market 0.5 km away, with its catalogue and Order buttons",
-        "alt2": "The app with the Business tab selected: a clinic's card with its services and booking"
+        "alt2": "The app with the Business tab selected: a clinic's card with its services and booking",
+        "alt3": "The app with the Business tab selected: a clinic's contact strip, then a fashion house's products with Order buttons"
       },
       "toggleNote": "On every post, switch between the person and their business in one tap."
     },

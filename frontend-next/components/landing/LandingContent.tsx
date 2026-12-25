@@ -537,7 +537,7 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
               <figure key={key} className="min-w-0">
                 <div className="overflow-hidden rounded-[1.5rem] border-4 border-hero-navy bg-hero-navy shadow-xl">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={small} srcSet={`${small} 360w, ${large} 576w`} sizes="(min-width: 1024px) 260px, 45vw" alt={tr(`feeds.${key}.${key === 'personal' ? 'alt3' : 'alt2'}`, key === 'personal' ? 'The app with the Social tab selected: a designer\'s photo post, its menu open to switch between his Personal Profile and his Business Profile' : 'The app with the Business tab selected: a clinic\'s card with its services and booking')} width={360} height={640} loading="lazy" decoding="async" className="h-auto w-full" />
+                  <img src={small} srcSet={`${small} 360w, ${large} 576w`} sizes="(min-width: 1024px) 260px, 45vw" alt={tr(`feeds.${key}.alt3`, key === 'personal' ? 'The app with the Social tab selected: a designer\'s photo post, its menu open to switch between his Personal Profile and his Business Profile' : 'The app with the Business tab selected: a clinic\'s contact strip, then a fashion house\'s products with Order buttons')} width={360} height={844} loading="lazy" decoding="async" className="h-auto w-full" />
                 </div>
                 <figcaption className="mt-3 text-center text-sm font-semibold">{tr(`feeds.${key}.label`, label)}</figcaption>
               </figure>
