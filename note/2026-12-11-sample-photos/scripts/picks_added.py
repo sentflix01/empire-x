@@ -524,6 +524,8 @@ A = {
 # H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.py, which is kept as the record of
 # the first pick. The photo record is in ../added_photos.json. Applied by add_items.py, merged by gen.py.
 H = {
+  # Was "sYa3Xs5WeRg", a dark loading bay: now rows of filled bottles on a conveyor (batch 110).
+  "Beverage Distributor": "id:Xlc8HG_FB2k",
   # Was "X-Jr_cTP2c4", ordinary makeup brushes: now a close-up of a defined eyebrow (batch 109).
   "Permanent Makeup": "id:R5CX8XDQLV0",
   # Was "x04SkKlZ8ho", a dark room with computers: now a hand on a computer mouse beside a notebook (batch 109).
@@ -603,6 +605,12 @@ H = {
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
 # batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
 B = {
+  # Was "HJjc4uczOJU", a dark car screen: now trucks and cars on a highway, from above (batch 110).
+  "Vehicle Tracking": "id:oPFybnBm-lc",
+  # Was "rlmzGu2maMg", loaded motorbikes: now rows of sunflowers in a field (batch 110).
+  "Oil Distributor": "id:Rh8vxWHc5DA",
+  # Was "OPzWvgL-upY", dark library shelves: now a light bulb on a notebook with a pencil (batch 110).
+  "IP Lawyer": "id:ksstLi_hQ4M",
   # Was "YREw6bUXAT8", two blank cards: now a fan of coloured paper samples (batch 109).
   "Printing & Design": "id:XYh_17t1_pc",
   # Was "dU6eE_j2My8", a barber chair in the dark: now a brown leather barber chair, close up (batch 108).
@@ -733,13 +741,20 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "ZZVDfKqkGJ0", a dark corner with baskets: now hand-woven baskets from above (batch 110).
+  "Souvenir Shop": {"ZZVDfKqkGJ0": "id:vAFxysfR-kE"},
+  # Was "8-s5QuUBtyM", a dark pitch at night: now runners on a red track, from above (batch 110).
+  "Sports Academy": {"8-s5QuUBtyM": "id:atSaEOeE8Nk"},
+  # Was "syWixqLXjkQ", a blurred plan: now rolled drawings with a scale ruler (batch 110).
+  "Building Inspection": {"syWixqLXjkQ": "id:cT1JowkAT38"},
   # Was "BmCiNOJsnDM", a flock of chickens: now three filled syringes (batch 109).
   # Was "DmuqS6KTf6M", young goats: now white tablets (batch 109).
   "Vet Pharmacy": {"BmCiNOJsnDM": "id:dw6tvK_PuxM", "DmuqS6KTf6M": "id:kdgiNc0sDeI"},
   # Was "05XWRj91krc", sacks in a dark store room: now hands pouring harvested rice grain (batch 108).
   "Agro-Processing": {"05XWRj91krc": "id:aMAoLRaZXZg"},
   # Was "ypZI_CA91M0", a burger in a bar: now two closed takeaway boxes on a counter (batch 108).
-  "Food Delivery": {"ypZI_CA91M0": "id:OVVsdKrjkEY"},
+  # Was "NI6C6cfLfh8", a burger meal with brand text on the box: now a burger and chips in a takeaway box (batch 110).
+  "Food Delivery": {"ypZI_CA91M0": "id:OVVsdKrjkEY", "NI6C6cfLfh8": "id:PnCuMQITM3c"},
   # Was "wGR7OXAMeQE", dark orange shapes at night: now a yellow container with its door open (batch 108).
   "Container Sales": {"wGR7OXAMeQE": "id:RJPEfLuv6Ao"},
   # Was "4uN0JxJGRQE", a tube and a smear of cream: now smooth legs beside a pool (batch 107).
