@@ -30,5 +30,5 @@ that the header matches the footer, and the contrast of every hero text on 15 de
 
 Since 25 Dec 2026 (later) it also checks that "One app, two feeds" shows the two app screens
 (`/landing/feed-social-360.webp`, `/landing/feed-business-360.webp`) described by their selected tab, the open
-Personal Profile / Business Profile menu in the Social screen's description, and the line under the screens.
+Personal Profile / Business Profile menu in the Social screen's description, and the line under the screens. The captions are checked to be "Social feed" and "Business feed".
 
