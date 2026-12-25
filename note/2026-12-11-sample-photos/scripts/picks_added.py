@@ -524,6 +524,14 @@ A = {
 # H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.py, which is kept as the record of
 # the first pick. The photo record is in ../added_photos.json. Applied by add_items.py, merged by gen.py.
 H = {
+  # Was "9yI8eQ9mdvY", an office chair and plants: now a therapist holding a patient's wrist and hand (batch 108).
+  "Occupational Therapy": "id:qzmPDJJOz4c",
+  # Was "jKU2NneZAbI", old books in a dark cabinet: now Lady Justice statue with scales in an office (batch 108).
+  "Law Firm": "id:eX6LmQF2IpE",
+  # Was "zOVRgigQMQA", a dark hillside: now red and green coffee cherries on the branch (batch 108).
+  "Coffee Farm": "id:3p8U2e7kAiM",
+  # Was "05XWRj91krc", sacks in a dark store room: now two farmers walking together with a tool, from behind (batch 108).
+  "Cooperative": "id:GzOACJPcl-Q",
   # Was "T-WRLSsiZYE", a van with a readable number plate: now a passenger van on the road (batch 87).
   "Airport Shuttle": "id:CuTNGnapPEk",
   # Was "crHhZlES310", a black-and-white parked box truck, still used by Lab Supplies: now a plain white trailer truck on the road (batch 79).
@@ -585,6 +593,10 @@ H = {
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
 # batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
 B = {
+  # Was "dU6eE_j2My8", a barber chair in the dark: now a brown leather barber chair, close up (batch 108).
+  "Men's Salon": "id:_H1XXY96pqw",
+  # Was "avdvkbKT_ps", parts in a very dark drawer: now rear shock absorber, chain and wheel of a motorcycle (batch 108).
+  "Motorcycle Parts": "id:1oOD85olaSU",
   # Was "FbD67XX9DgE", a person reading a tablet on a lawn: now a hand holding a young plant in a field (batch 107).
   "Extension Services": "id:EkEdHarUPTs",
   # Was "5OXE3KjDEfI", feet with a strong red tint: now bare feet resting on a chair (batch 104).
@@ -709,6 +721,12 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "05XWRj91krc", sacks in a dark store room: now hands pouring harvested rice grain (batch 108).
+  "Agro-Processing": {"05XWRj91krc": "id:aMAoLRaZXZg"},
+  # Was "ypZI_CA91M0", a burger in a bar: now two closed takeaway boxes on a counter (batch 108).
+  "Food Delivery": {"ypZI_CA91M0": "id:OVVsdKrjkEY"},
+  # Was "wGR7OXAMeQE", dark orange shapes at night: now a yellow container with its door open (batch 108).
+  "Container Sales": {"wGR7OXAMeQE": "id:RJPEfLuv6Ao"},
   # Was "4uN0JxJGRQE", a tube and a smear of cream: now smooth legs beside a pool (batch 107).
   "Waxing Salon": {"4uN0JxJGRQE": "id:9GLjfo-TElQ"},
   # Was "DevJkLB3hWE", a few boxes against a dark wall: now hands packing with bubble wrap (batch 107).
