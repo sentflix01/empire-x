@@ -21,6 +21,9 @@ Extracted facts (auto):
   - `/api/auth/workspace`
   - `/api/auth/demo`
 
+**Also in the guest top bar (25 Dec 2026, DECISIONS 2026-12-25, "Stories on profile pictures; a demo button for guests; Showrooms in the bottom bar"):** `AppLayout` passes a compact `className` and the label
+`shell.tryDemo` ("Try the demo").
+
 ## 4. What does it touch?
 
 **Integrations:** AuthContext

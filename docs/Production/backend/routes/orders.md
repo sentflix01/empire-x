@@ -46,3 +46,15 @@ Money core: COD order creation (field allowlisted), order status transitions rol
   changed; refresh and try again" (`updateRecord(..., { whereStatus })`).
 
 See `note/2026-12-24-qa-pass/README.md`, pass 2.
+
+## Rules added by the QA pass 2 smaller fixes (25 Dec 2026, D-6)
+
+- `POST /` (cash on delivery) refuses a product with options (422 `OPTION_REQUIRED`: order it through the direct
+  checkout, which takes the option and its price) and a product of a business hidden from the public (404), the same
+  checks as the direct checkout. The order expires after `COD_PENDING_DAYS` (7) unless the seller confirms it; the
+  expiry job (`expireStaleDirectOrders` in `directOrders.ts`) closes it, frees the stock and tells both sides.
+- `PUT /:id`: only the buyer or an admin changes `buyer_name`, `buyer_email`, `buyer_phone` and `delivery_address`;
+  the seller gets 403.
+- The Stripe webhook claims events with `endpoint = 'orders'` (migrate141); the subscription webhook has its own.
+
+See DECISIONS 2026-12-25 "QA pass 2 smaller fixes" and `backend/test/db/qaPass2SmallFixes.db.test.js`.

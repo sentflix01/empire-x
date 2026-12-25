@@ -70,6 +70,8 @@ import { loadOwnerFeedBusinesses } from '@/lib/feedBusiness';
 import EmojiInsertButton from '@/components/ui/EmojiInsertButton';
 import { themeTextStyle, fillForWhiteText } from '@/lib/contrast';
 import { loadUserProfiles, loadOwnerBusinesses } from '@/lib/api/batchedLookups';
+import StoryRing from '@/components/stories/StoryRing';
+import { useStories } from '@/components/stories/StoriesProvider';
 
 interface Profile extends UserProfile {
 }
@@ -463,6 +465,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
   // The business view shows the same full card as the business feed (site sections and spotlight).
   const [authorCard, setAuthorCard] = useState<Business | null | undefined>(undefined);
   const [viewMode, setViewMode] = useState('personal');
+  const stories = useStories();
   const [flipping, setFlipping] = useState(false);
   const [currentUserData, setCurrentUserData] = useState<{ full_name?: string } | null>(null);
   const [peekOpen, setPeekOpen] = useState(false);
@@ -804,18 +807,36 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
       )}
       {/* Header */}
       <div className="flex items-center gap-3 px-4 pt-4 pb-3">
-        <Link
-          href={`/profile/${post.author_id}?view=${viewMode === 'business' ? 'business' : 'personal'}`}
-          className={`relative w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold text-sm shrink-0 overflow-hidden ${viewMode === 'business' ? 'bg-primary' : 'bg-primary'}`}
-          aria-label={t('postCard.viewProfile', { name: post.author_name ?? t('postCard.user') })}
-        >
-          <SafeAvatar
-            src={(post.author_avatar || authorProfile?.avatar_url) as string | undefined}
-            alt={`${post.author_name ?? 'User'} avatar`}
-            className="w-full h-full object-cover"
-            fallback={post.author_name?.charAt(0) ?? '?'}
-          />
-        </Link>
+        {/* Stories on the picture (DECISIONS 2026-12-25): the person's in the personal view,
+            their business's in the business view. With a story the picture opens it; the name
+            still links to the profile. */}
+        {(() => {
+          const avatar = (
+            <SafeAvatar
+              src={(post.author_avatar || authorProfile?.avatar_url) as string | undefined}
+              alt={`${post.author_name ?? 'User'} avatar`}
+              className="w-full h-full object-cover"
+              fallback={post.author_name?.charAt(0) ?? '?'}
+            />
+          );
+          const storyGroup = viewMode === 'business'
+            ? (stories?.forBusiness(authorCard?.id as string | undefined) ?? stories?.forOwnerBusiness(post.author_id) ?? null)
+            : (stories?.forUser(post.author_id) ?? null);
+          const link = (
+            <Link
+              href={`/profile/${post.author_id}?view=${viewMode === 'business' ? 'business' : 'personal'}`}
+              className="relative w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold text-sm shrink-0 overflow-hidden bg-primary"
+              aria-label={t('postCard.viewProfile', { name: post.author_name ?? t('postCard.user') })}
+            >
+              {avatar}
+            </Link>
+          );
+          return (
+            <StoryRing group={storyGroup} name={post.author_name ?? t('postCard.user')} fallback={link}>
+              <span className="flex w-9 h-9 rounded-full overflow-hidden bg-primary items-center justify-center text-white font-semibold text-sm">{avatar}</span>
+            </StoryRing>
+          );
+        })()}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5 flex-wrap">
             <Link href={`/profile/${post.author_id}?view=${viewMode === 'business' ? 'business' : 'personal'}`} className="text-sm font-semibold hover:underline truncate">

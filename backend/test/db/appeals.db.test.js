@@ -208,6 +208,8 @@ describe('suspended account: emailed code and appeal-only token', () => {
   beforeAll(async () => {
     await pool.query("UPDATE users SET is_banned = TRUE, ban_reason = 'Scam', banned_at = NOW() WHERE id = $1", [banned.id]);
     decisionId = await decision({ targetType: 'user', targetId: banned.id, action: 'ban', by: admin });
+    // In the real flow actOnReport records the decision as the ban's source; a reversal lifts only that ban (migrate140).
+    await pool.query('UPDATE users SET ban_decision_id = $2 WHERE id = $1', [banned.id, decisionId]);
   });
 
   it('cannot use the signed-in route while suspended', async () => {

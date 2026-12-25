@@ -8,6 +8,18 @@
 
 24-hour ephemeral stories: create with media, ring list of active viewers, story views recording, expiry handled by cleanupStories scheduler.
 
+**Personal and business stories (25 Dec 2026, DECISIONS 2026-12-25, "Stories on profile pictures; a demo button
+for guests; Showrooms in the bottom bar"; `migrate142`):**
+- `stories.business_id`: NULL is a personal story; set, the story belongs to that business.
+- `GET /` and `GET /user/:userId` take `?kind=personal|business`. `personal`: no business, sign-in required
+  (401 for guests). `business`: business stories with `business_name` and `business_logo_url`; guests may read
+  them, except stories of private businesses. Without `kind`: both, sign-in required, as before. Stories of
+  deleted accounts never show; blocks apply as before.
+- `POST /` takes an optional `business_id`; only that business's owner may use it. Anyone else, a business that
+  does not exist or an id that is not a UUID gets 404 (so the call does not reveal other businesses) and nothing
+  is stored.
+- Tests: `backend/test/db/storiesBusiness.db.test.js`.
+
 ## 3. What does it do?
 
 
@@ -15,14 +27,14 @@
 
 | Method | Path | Auth | Line |
 |---|---|---|---|
-| `GET` | `/api/stories/` | optional | 36 |
-| `GET` | `/api/stories/user/:userId` | optional | 51 |
-| `POST` | `/api/stories/` | auth | 66 |
-| `POST` | `/api/stories/:id/view` | auth | 78 |
-| `POST` | `/api/stories/:id/reactions` | auth | 87 |
-| `GET` | `/api/stories/:id/comments` | auth | 101 |
-| `POST` | `/api/stories/:id/comments` | auth | 109 |
-| `DELETE` | `/api/stories/:id` | auth | 126 |
+| `GET` | `/api/stories/` | optional | 78 |
+| `GET` | `/api/stories/user/:userId` | optional | 95 |
+| `POST` | `/api/stories/` | auth | 111 |
+| `POST` | `/api/stories/:id/view` | auth | 134 |
+| `POST` | `/api/stories/:id/reactions` | auth | 143 |
+| `GET` | `/api/stories/:id/comments` | auth | 157 |
+| `POST` | `/api/stories/:id/comments` | auth | 165 |
+| `DELETE` | `/api/stories/:id` | auth | 182 |
 
 ## 4. What does it touch?
 

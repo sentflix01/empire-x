@@ -66,7 +66,7 @@ describe('owner gift screen', () => {
     fireEvent.change(screen.getByLabelText('Amount to take off (ETB)'), { target: { value: '400' } });
     fireEvent.click(screen.getByRole('button', { name: 'Use' }));
     await waitFor(() => expect(screen.getByTestId('gift-code-found')).toHaveTextContent('600 ETB left'));
-    expect(http.post).toHaveBeenLastCalledWith('/api/businesses/b1/gift-codes/redeem', { code: 'abcd-efgh-jkmn', amount: 400 });
+    expect(http.post).toHaveBeenLastCalledWith('/api/businesses/b1/gift-codes/redeem', { code: 'abcd-efgh-jkmn', amount: 400 }, { headers: { 'Idempotency-Key': expect.any(String) } });
   });
 
   it('says why a use is refused right by the Use button, and writes dates day first (300-type run, 12 Dec)', async () => {
@@ -84,5 +84,32 @@ describe('owner gift screen', () => {
     const alert = await screen.findByTestId('gift-counter-error');
     expect(alert).toHaveTextContent('Only 1 visit left');
     expect(alert.parentElement).toBe(screen.getByTestId('gift-code-found').parentElement);
+  });
+
+  it('a retry of the same use sends the same key, so it is taken once; a new use gets a new key (QA pass 2 D-6)', async () => {
+    const code = { id: 'c1', kind: 'gift_card', name: 'Card', code_last4: 'JKMN', currency: 'ETB', initial_value: 1000, balance: 1000, initial_visits: null, visits_left: null, expires_at: '2027-11-29T00:00:00Z', expired: false };
+    let redeemCalls = 0;
+    http.post.mockImplementation(async (url: string) => {
+      if (url.endsWith('/lookup')) return { data: { code, uses: [] } };
+      redeemCalls += 1;
+      if (redeemCalls === 1) throw { error: 'Network error' };
+      return { data: { code: { ...code, balance: 1000 - 100 * (redeemCalls - 1) } } };
+    });
+    render(<GiftManager businessId="b1" />);
+    fireEvent.change(await screen.findByLabelText('Code'), { target: { value: 'abcd-efgh-jkmn' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }));
+    await screen.findByTestId('gift-code-found');
+    const keys = () => http.post.mock.calls.filter(([u]) => String(u).endsWith('/redeem')).map((c) => c[2].headers['Idempotency-Key']);
+    fireEvent.change(screen.getByLabelText('Amount to take off (ETB)'), { target: { value: '100' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Use' }));
+    await screen.findByTestId('gift-counter-error');
+    fireEvent.click(screen.getByRole('button', { name: 'Use' }));
+    await waitFor(() => expect(screen.getByTestId('gift-code-found')).toHaveTextContent('900 ETB left'));
+    fireEvent.change(screen.getByLabelText('Amount to take off (ETB)'), { target: { value: '100' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Use' }));
+    await waitFor(() => expect(keys()).toHaveLength(3));
+    const [first, retry, next] = keys();
+    expect(retry).toBe(first);
+    expect(next).not.toBe(first);
   });
 });

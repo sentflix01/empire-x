@@ -94,6 +94,8 @@ documents when verified; do not copy stale values into new work.
   feeds, search, showroom pages and cache keys; Demo payments never reach real
   providers. This replaces "Explore as guest shows Demo content only".
 - **Related documentation:** [Platform model decisions](../docs/decisions/platform-model-decisions.md) §7
+- **Update 2026-12-25 (owner):** Opening the app (`/`) now takes guests to the feed, read-only as above,
+  instead of the landing page. See "Guests open the feed…", 2026-12-25.
 
 ### 2026-10-16 — Demo businesses simulate their core flows, built through the builder
 
@@ -1252,6 +1254,8 @@ items in the open list until confirmed.
 
 ### 2026-11-14 — Landing hero: one screen tall on every device, a dark hero, a slowly turning globe
 
+- **Amended 2026-12-25:** the hero is now the flat logo blue, not dark, and the header uses the footer's colour (see 2026-12-25, "Landing page: …in the logo blue"). The one-screen fit and the globe stand.
+
 - **Status:** Accepted (owner, 14 Nov 2026, in steps:
   - "make it big and bold and make the globe circulate 720 degree", choosing "720° on load, again on hover";
   - "only i need the logo. not the text beside the logo";
@@ -1310,6 +1314,8 @@ items in the open list until confirmed.
 - **Decision:** Stories (24-hour photo/video posts with views, reactions and replies) stay on. They can be switched off at once with the `stories` feature flag (`FF_STORIES=false`, or the admin flag): lists then come back empty, story actions answer `503 FEATURE_DISABLED`, the stories bar hides, and stored stories are kept. Until the attorney's check is done, no patent-sensitive extras are added: collaborative/shared stories, location-based story galleries, or galleries that let ephemeral posts become permanent.
 - **Why:** The owner asked whether the stories format is patented (by Meta or others). Research on 24 Nov: Snap introduced Stories in 2013 and holds patents on specific methods (for example "Ephemeral gallery of ephemeral messages with opt-in permanence", "Geo-location based event gallery"); Meta has filed for variants such as collaborative stories. The general format has been used by Instagram, Facebook, WhatsApp, YouTube, LinkedIn, Twitter and others, and Snap did not sue Instagram over it. Patents cover specific claimed methods and are territorial. This is background, not legal advice; the attorney's check decides.
 - **Consequences:** Code: `backend/lib/featureFlags.ts` (`stories`), `backend/routes/stories.ts` (gate), `backend/routes/flags.ts` (`GET /api/flags/stories`), `frontend-next/views/Stories.tsx` (`useStoriesEnabled`). Tests: `backend/test/db/storiesFlag.db.test.js`, `frontend-next/test/stories/storiesSwitch.test.tsx`. The owner's question on whether stories should follow "Who can see my posts" is parked with this.
+- **Update 2026-12-25 (owner):** stories moved from the feed row onto profile pictures, and businesses can post
+  stories too (posted by the owner alone, so not collaborative). See "Stories on profile pictures…", 2026-12-25.
 
 ### 2026-11-23 — Product reviews need a verified purchase
 
@@ -1857,6 +1863,7 @@ items in the open list until confirmed.
 - **Consequences:** Code: `frontend-next/components/layout/AppLayout.tsx`, `components/feed/FeedModeTabs.tsx`, `views/Home.tsx`, `components/PageGuide.tsx` (new "Social or Business" step); `backend/lib/featureFlags.ts`, `routes/flags.ts`. Tests: `frontend-next/test/layout/navigationV2.test.tsx`, `test/feed/feedModeTabs.test.tsx`, `backend/test/db/navigationFlag.db.test.js`. New labels' Amharic drafts: `frontend-next/locales/review/am-2026-11-26.csv`.
 - **Update 2026-11-27 (owner):** One Settings on phones. The bottom bar's **Settings** opens the settings menu (Language, Theme, Account Settings, Analytics, Admin Panel for admins; guests get Language and Theme) that used to sit behind a second Settings button in the More drawer's footer; the footer keeps only **Log out** (or Sign in). `/settings` already redirects to Account Settings, so nothing is lost. Code: `components/layout/PhoneSettingsMenu.tsx`. Flag off keeps the earlier drawer footer.
 - **Update 2026-12-23 (owner):** The bottom bar is **More, Businesses, Marketplace, My business**; Settings is back beside Log out in the More menu, still the one Settings entry on phones. See "My business", 2026-12-23.
+- **Update 2026-12-25 (owner):** The selected Social | Business tab is the brand blue for both feeds (Business was purple), and the tabs stick under the top bar while the feed scrolls. See "Guests open the feed…", 2026-12-25.
 
 ### 2026-11-26 — Language picker: by country or by language, with flags and nearby suggestions
 
@@ -4298,6 +4305,9 @@ items in the open list until confirmed.
 - **Related documentation:** `docs/backend/API.md`, `docs/product/SELLER_HANDBOOK.md`, `docs/product/FEATURE_FLAGS.md`.
   Tests: `backend/test/db/businessOverview.db.test.js`, `frontend-next/test/business/myBusiness.test.tsx`.
 
+- **Update 2026-12-25 (owner):** where the bottom bar showed Friends (guests, `my_business` off) it now shows
+  **Showrooms**; Friends stays in More. See "Stories on profile pictures…", 2026-12-25.
+
 ### 2026-12-24 — Twelve new website sections; the first nine are built
 
 - **Status:** The list and the levels: Accepted by the owner (2026-12-23, "Keep all 12, start after the merge"). The
@@ -4415,6 +4425,8 @@ items in the open list until confirmed.
 
 ### 2026-12-24 — Landing hero: the line under the headline says two everyday skills are enough
 
+- **Superseded 2026-12-25:** the headline and the line under it changed (see 2026-12-25, "Landing page: …in the logo blue"); `landing.heroSkills` stays in the locale files.
+
 - **Status:** Accepted (owner, 24 Dec 2026, "Build it as shown", after four rounds of wording and screenshots). The
   final words are the owner's.
 - **Decision owner:** Project owner
@@ -4503,7 +4515,7 @@ items in the open list until confirmed.
 ### 2026-12-25 — Design options, step 1: a background for each section
 
 - **Status:** The four design options and their levels were proposed to the owner on 2026-12-23 and started on their
-  request ("Start design options"). The details below: **Proposed (owner to confirm)**.
+  request ("Start design options"). The details below: Accepted by the owner (2026-12-25, "Rules OK, start layouts").
 - **Decision:** under each section Studio offers a background: as designed (the default), white, grey, blue, violet,
   green, sand, rose, or a photo. Colours are on every level; a photo needs Premium or Pro.
 - **Why named colours and no colour picker:** words must stay readable (WCAG 2.2, 1.4.3) in light and dark mode. The seven
@@ -4520,3 +4532,271 @@ items in the open list until confirmed.
   published with a photo, so no plan needs correcting.
 - **Next steps:** layouts, using a section more than once, more pages (Pro).
 
+### 2026-12-25 — Gift terms are saved on the order (QA pass 2, D-3)
+
+- **Status:** Accepted (owner, 25 Dec 2026, chose "Gift card terms", the fix recommended in
+  `note/2026-12-24-qa-pass/README.md` D-3).
+- **Context:** A gift order stored only its price and offer id. The code was issued, when the owner confirmed the
+  payment, from the offer as it was then, so an edit in between (a lower value, fewer visits, a shorter validity,
+  another name) changed what the buyer got after they had paid.
+- **Decision:** `POST /api/direct-orders/gifts` saves the kind, value or visits, and days valid on the order
+  (`migrate139`; the name and currency were already saved). `issueGiftCode` (`backend/lib/giftCodes.ts`) issues the
+  code from those, even when the offer has been edited, hidden or removed. The validity still starts when the payment
+  is confirmed. Older orders without saved terms fall back to their offer; the migration backfills open ones.
+- **Rejected:** keeping the live offer (the buyer's terms could change after paying); blocking edits to an offer
+  with open orders (it stops owners from correcting an offer for future buyers).
+- **How to reverse:** issue from the offer again in `issueGiftCode`; the columns can stay or be dropped with the
+  rollback in the `migrate139.js` header.
+
+### 2026-12-25 — Admin actions are audited; admin deletions are soft removals (QA pass 2, D-4)
+
+- **Status:** Accepted (owner, 25 Dec 2026, chose "Admin audit records", the fix recommended in
+  `note/2026-12-24-qa-pass/README.md` D-4).
+- **Context:** Several admin-only actions changed data without writing to `audit_logs`, so nobody could later tell
+  who did what. These were verification approve and reject, review hide and show, and feature flag changes. When an
+  admin deleted another person's post, comment or chat message through the ordinary delete routes, that was a hard
+  delete, so the evidence was gone. An admin deleting a group they do not run was not recorded either.
+- **Decision:**
+  - Each of these actions writes one audit row with the admin's id, email, IP and user agent (`auditActor(req)` in
+    `backend/lib/auditLogger.ts`): `verification.approve`/`reject`, `review.hide`/`show` (only on a real change),
+    `flag.set` (only when saved), `post.remove`, `comment.remove`, `message.remove` and `conversation.delete`.
+  - An admin deleting someone else's post, comment or message now soft-removes it with `removeContent`
+    (`lib/moderation.ts`), the same as the admin panel and the report tools. The reason comes from `body.reason`, or
+    "Removed by an admin" if none is given.
+  - A person deleting their own content, and a post's author deleting a comment on their post, are unchanged: a hard
+    delete with no audit row.
+  - Verification approve now runs in one transaction.
+- **Sources:** OWASP ASVS 5.0 V16 (security logging: log security-relevant and administrative actions with who, what
+  and when); OWASP Top 10:2025 A09 (security logging and alerting failures); `docs/trust-safety/ABUSE_REPORTING.md`
+  §3.3 (removed content is kept as evidence).
+- **Rejected:** an audit row but keeping the hard deletes (the record would say content was removed, with no way to
+  see what it was); requiring a reason on the ordinary delete routes (it would break the current admin UI calls; the
+  admin panel's own route already requires one).
+- **How to reverse:** remove the `auditLog` calls, and in `routes/posts.ts` and `routes/messages.ts` drop the admin
+  branch so the hard delete runs again. No schema change.
+
+### 2026-12-25 — Landing page: "Post a photo. Get a website.", for everyone, in the logo blue
+
+- **Status:** Accepted (owner, 24–25 Dec 2026, in previews with screenshots: "make preview win … almost 10/10",
+  "Preview stacked cards", the core concept audit against the KAMA application, "Preview option A", the four
+  points on services, Ethiopia, "try free" and "shop near you", "only focus what this platform has and provides",
+  "don't mention any institution", "social business network", "only consistent logo type blue color", "make the
+  header the same as the footer", then "Build it properly"). Details marked *Proposed* below are Claude's wording
+  inside the owner's direction: **Proposed (owner to confirm)**.
+- **Decision owner:** Project owner
+- **Context:** Audited against the KAMA Track 2 application, the page scored about 5/10 on saying what Nodbusiness
+  is: the headline was abstract, the page spoke only to sellers of products, it compared itself with other
+  platforms, and the hero was navy with a blue glow, which the owner felt looks AI-made.
+- **Decision (the final page):**
+  1. **Hero.** Label "Social business network". Headline **"Post a photo. Get a website."** Line: "Write a few
+     words, and your website goes live in your followers' feed. Change it any time. Offer your products and
+     services and find what you need: here everyone gives and gets." (`landing.heroLineC`, shown whole with a
+     short blinking cursor). Three steps: Post photos and write · It's live for your followers · Offer and find
+     (hidden under 700 px tall). Buttons **Try it free** (also in the header and the closing section) and
+     **Discover near you** (opens `/nearby`); links **See a demo account** and "Or explore as a guest". Under the
+     buttons: "Free to start · Paid straight to you". "Made in Addis Ababa" is not shown.
+     The promise is real: the first publish of a website posts it in the owner's followers' feeds and notifies
+     them (backend `routes/showrooms.ts`, `announceShowroomPublished`, tested).
+  2. **One colour.** The hero and the closing section are the flat logo blue `#2563eb` (`bg-brand-blue`) in both
+     themes: no navy, glow or gradient. The header is the footer's colour (`bg-inverse`) in each theme. On blue,
+     all text is solid white (5.2:1), the main button is white with blue text, outlines have no see-through fill,
+     and hover darkens the blue. Supersedes the "dark hero" of 2026-11-14 and the gradient exception in
+     `docs/brand/COLOR_SYSTEM.md`.
+  3. **Everything in one app** (*Proposed* wording): eight features that exist (a website from a post, live for
+     your followers, change it any time, offer anything, two feeds, orders and bookings, paid straight to you,
+     chat and reviews). It replaces "Selling in chats?", the three "How it works" steps and "In every account".
+  4. **One app, two feeds:** stills of the real Personal and Business feeds with three lines (friends bring
+     discovery, profiles and chats bring trust, the community brings you back).
+  5. **Demo websites** (*Proposed* names and prices, labelled "Demo"): a café, a guesthouse and a hair salon,
+     stacked on phones and three across from tablets, with local photos from the templates and an inline blurred
+     copy while they load. "Looking for something?" covers shops, food, rooms, services and offices, ordered or
+     booked without an account.
+  6. **For every kind:** people and creators (a CV, a portfolio or a page of your work) first, then shops and
+     restaurants, services and hotels, companies, government offices.
+  7. **Questions** (*Proposed* wording): seven answers, each a documented fact (free level and prices, no
+     commission, direct payment, no code, guests, Amharic, who is behind it).
+  8. **No other names.** The page names no other platform, payment provider, bank or photo site, in English or
+     Amharic; the photo credit names the photographers only (the Unsplash licence does not require naming it). A
+     unit test fails if one appears.
+  9. **Also on the page** (landing review 2026-12-24): proof placeholders shown only on preview builds; the
+     clips in the sections they belong to; Noto Sans Ethiopic for Amharic; Organization and WebSite JSON-LD; the
+     canonical `/landing`.
+- **Measured (production build, 25 Dec 2026):** Lighthouse on a phone 79–81 performance, 100 accessibility, 100
+  SEO; axe 0 problems in both themes; nothing wider than a 320 px screen; 688 words. The hero fits one screen on
+  the 15 devices of `e2e/landing-hero-fit.spec.ts`, in both themes and languages.
+- **Sources:** WCAG 2.2 1.4.3 and 1.4.11 (contrast), the KAMA Track 2 application, the core concept audit (Claude
+  Docs report, tab "Core concept audit").
+- **Options rejected:** keeping "Build it. Connect & share it. Buy or sell it." (abstract; kept in the
+  translations); "Social commerce for Ethiopia" (draws a border); "Start selling free" and "Shop near you" (only
+  sellers and shops); a before-and-after against chat apps (names other platforms); navy with a glow; a blue
+  header (the owner chose the footer's colour).
+- **Not changed, for the owner:** the video descriptions in `PromoGuide` name YouTube and WhatsApp because the
+  videos show those contact fields; the "Offer anything" card still says "or simply your CV".
+- **How to reverse:** each old text key stays in `locales/*.json` (`heroBuild`, `heroConnect`, `heroSell`,
+  `heroLineA`, `heroLineB`, `startSelling`, `shopNear`, `tryDemoLink`, `chats.*`, `steps.*`, `modules.*`,
+  `proofLocal`); swap the `tr()` key back in `components/landing/LandingContent.tsx`. For the colours, put back
+  `bg-hero-navy` with its radial gradient on the hero and the closing section, and `bg-hero-ink/85` on the header.
+- **Consequences:** `components/landing/LandingContent.tsx`, `LandingControls.tsx`, `components/promo/PromoGuide.tsx`
+  (the link variant's text is solid white), `app/landing/page.tsx`, `app/globals.css`, `public/landing/demo-*`,
+  `locales/en.json`, `locales/am.json`, `language/*.xlsx`, `test/landing/landingContent.test.tsx`,
+  `e2e/landing-hero-fit.spec.ts`, the module notes, `docs/brand/COLOR_SYSTEM.md`. Amends the 2026-11-14 landing
+  decisions and the 2026-12-24 hero line.
+
+### 2026-12-25 — Guests open the feed; the landing shows the real feeds; one blue, sticky feed switch
+
+- **Status:** Accepted (owner, 25 Dec 2026, "Build it properly" after three previews)
+- **Decision owner:** Project owner
+- **Decision:**
+  1. **Opening the app goes to the feed for everyone.** `/` redirects to `/feed`; guests browse the public
+     business feed with the "Browsing as a guest" banner (2026-10-16 rules unchanged). The landing page stays
+     at `/landing`, linked as "Landing" in the guest top bar. Before, guests were sent to `/landing`.
+  2. **"One app, two feeds" on the landing shows screens of the real app,** 360 × 844 like a phone, each with
+     the Social | Business switch on top and its own tab selected. The Social screen shows a post with its
+     "…" menu open on **Personal Profile · Active / Business Profile**, and a line under both screens reads
+     "On every post, switch between the person and their business in one tap." The Business screen shows a
+     clinic's contact strip, then a fashion house's products with Order buttons.
+  3. **The Social | Business switch** is the brand blue (`bg-primary`) for whichever tab is selected, and
+     sticks under the 56 px top bar (`sticky top-14`) so the feed can be switched from anywhere.
+- **Why:** The owner wants people to explore before signing up, to see on the landing that one person is both a
+  person and a business and can switch easily, and one consistent blue instead of purple for the Business tab.
+- **How the screens were made:** from the app on the local stack with the Demo sample data, dark theme. For the
+  picture only: the floating help and assistant buttons, post tickers on the Social screen and the local test
+  shop were hidden, and the clinic card was placed above the fashion house as on the live site. All names and
+  businesses are the fictional Demo samples; the faces are the Demo seed's stock photos.
+- **Options rejected:** using the owner's screenshots as they were (open profile menus from another session,
+  floating buttons over the content, not sharp at every size); purple kept for Business in the switch.
+- **Not changed:** the business identity purple elsewhere (avatars, cards, badges); the captions "Personal feed"
+  and "Business feed"; the switch labels have no Amharic translation yet and show in English.
+- **Update 2026-12-25 (owner):** the left caption is now **"Social feed"** (`feeds.personal.label2`; Amharic
+  "ማኅበራዊ ገጽ"), to match the Social tab; "Business feed" is unchanged. The old `feeds.personal.label` stays.
+  The section's lead sentence still says "the Personal feed".
+- **How to reverse:** `app/page.tsx` — put back the `access_token` cookie check and `redirect('/landing')` for
+  guests. `components/feed/FeedModeTabs.tsx` — drop `sticky top-14 z-30` and set
+  `style={{ background: IDENTITY[tab.value].css }}` on the selected tab. `components/landing/LandingContent.tsx` —
+  the old stills (`/promo/hero-start-*-poster.webp`, `HERO_SHOT`) and texts (`feeds.*.alt`) are still there.
+- **Consequences:** `frontend-next/app/page.tsx`, `components/feed/FeedModeTabs.tsx`,
+  `components/landing/LandingContent.tsx`, `public/landing/feed-{social,business}-{360,576}.webp`,
+  `locales/en.json`, `locales/am.json`, `language/*.xlsx`, `test/app/rootPage.test.ts`,
+  `test/feed/feedModeTabs.test.tsx`, `test/landing/landingContent.test.tsx`, the module notes and
+  `docs/Production/frontend-next/app-routes.md`. Amends 2026-10-16 (guests) and 2026-11-26 (navigation).
+
+### 2026-12-25 — Stories on profile pictures; a demo button for guests; Showrooms in the bottom bar
+
+- **Status:** Accepted (owner, 25 Dec 2026: "Personal and business", then "Build it properly" after two previews)
+- **Decision owner:** Project owner
+- **Decision:**
+  1. **No stories row in the feed.** Stories show on profile pictures, as in Telegram and Snapchat: a picture with
+     live stories gets a blue ring and opens them; your own picture in the post box has a **"+"** to add one.
+  2. **Personal and business stories.** In the Social feed the ring is on the person's picture and shows their
+     personal stories; in the Business feed it is on the business logo (cards, and posts shown as the business)
+     and shows that business's stories. "+" in the Business feed adds a story for your (first) business; without a
+     business, or in the Social feed, it adds a personal story.
+     - API: `stories.business_id` (`migrate142`, NULL = personal, deleted with the business).
+       `GET /api/stories?kind=personal|business` (and on `/user/:userId`); without `kind` both, as before.
+       `POST /api/stories` takes an optional `business_id`; only that business's owner may use it, anyone else
+       (or a bad id) gets **404** and nothing is stored.
+     - Guests may list **business** stories of businesses that are not private, like the rest of the business
+       feed; personal stories still need a sign-in (401, 2026-10-16). Guests can watch but not like, reply or be
+       counted as a view; the viewer offers "Sign in to like and reply".
+  3. **"Try the demo" replaces "Join"** in the guest top bar, so a guest can see there is a demo; it starts the
+     same demo as the landing page. "Join free" stays in the guest banner.
+  4. **Showrooms replaces Friends** as the last bottom-bar tab wherever Friends showed (guests, and everyone with
+     `my_business` off): a public page, where Friends sent guests to sign in. Owners with My business keep it.
+     Friends stays in More → Discover and the sidebar.
+- **Why:** The owner asked for stories "on the personal and business profile picture like Telegram and Snapchat",
+  for guests to see that a demo exists, and for Showrooms in the bottom bar.
+- **Patents (2026-11-24):** a business story is posted by the business's owner alone, so it is not a
+  collaborative/shared story; no gallery, location or permanence features were added. The `stories` flag still
+  switches everything off (no rings, no "+").
+- **Accessibility:** the viewer is a modal dialog (focus moves to Close and back to the picture, Escape closes,
+  arrow keys step through stories, the tap areas are labelled); rings and "+" are buttons with names
+  ("View Tigist's story", "Add a story for your business").
+- **Options rejected:** keeping the row next to the rings (the owner asked to remove it); personal stories only;
+  choosing the business when an owner has several (a picker can follow); a Friends tab for signed-in people only.
+- **How to reverse:** `views/Home.tsx` — render `<Stories />` from `@/views/Stories` again (kept, also used by
+  `/stories`) and drop `StoriesProvider`; the rings then show nothing. `components/layout/AppLayout.tsx` — put
+  back the `/register` Join link and the two `/friends` bottom-bar links. Backend: stories without `kind` behave
+  as before; migrate142's rollback is in its header.
+- **Consequences:** `backend/db/migrate142.js`, `backend/routes/stories.ts`,
+  `frontend-next/components/stories/{StoryViewer,StoriesProvider,StoryRing}.tsx`, `views/Stories.tsx` (uses the
+  shared viewer), `views/Home.tsx`, `components/feed/{PostCard,BusinessShowroomFeed,CreatePostForm}.tsx`,
+  `components/layout/AppLayout.tsx`, `locales/{en,am}.json`, `language/*.xlsx`. Tests:
+  `backend/test/db/storiesBusiness.db.test.js`, `frontend-next/test/stories/{storyViewer,storyRings}.test.tsx`,
+  `test/layout/guestBar.test.tsx`, `test/layout/navigationV2.test.tsx`. Amends 2026-11-24 (stories),
+  2026-12-23 (My business: Friends tab) and 2026-10-16 (guests).
+
+### 2026-12-25 — Appeal reversals undo only their own decision (QA pass 2, D-5)
+
+- **Status:** Accepted (owner, 25 Dec 2026, chose "Appeal reversals", the fix recommended in
+  `note/2026-12-24-qa-pass/README.md` D-5).
+- **Context:**
+  - A reversed appeal against a suspension lifted the ban unless another moderation decision still banned the
+    person. That lifted an admin's separate direct ban, or the under-age restriction, too.
+  - A warning or suspension on content hidden for review also removed that content, but reversing it did not give
+    the content back.
+  - The moderation purge deleted a stored file when no chat message or post used it, even if an active evidence hold
+    or a product or website still did.
+- **Decision:**
+  - `users.ban_decision_id` (`migrate140`) records which decision caused a ban. It is set by `actOnReport`, and is
+    NULL for an admin's direct ban and the under-age restriction.
+  - `liftBan` (`backend/lib/appeals.ts`) unbans only when the reversed decision is that source. When another
+    suspension decision still stands, the ban stays and is recorded as coming from it.
+  - A reversed `warn` or `ban` that removed content (its `purge_after` is set only then) restores it, like
+    `remove_content`.
+  - `purgeRemovedContent` (`lib/moderationRetention.ts`) keeps a file that an active evidence hold, a product or a
+    website still uses.
+  - Existing bans are backfilled conservatively. One with no matching decision stays NULL, so a reversal never lifts
+    it; an admin can unban by hand.
+- **Sources:** `docs/trust-safety/ABUSE_REPORTING.md` (appeals and retention); EU Digital Services Act Art. 20(4)
+  (decisions found unfounded are reversed "without undue delay", which covers restoring content); the platform's
+  2026-12-09 decision 8 (evidence holds override purges).
+- **Rejected:** lifting every ban on a reversal (it undoes unrelated sanctions); never lifting bans automatically
+  (a person who wins an appeal would stay locked out until an admin acts).
+- **How to reverse:** restore the old `liftBan` query and the `remove_content`-only restore in `decideAppeal`, and drop
+  the extra still-used checks in `purgeRemovedContent`. The column can stay, or be dropped with the rollback in the
+  `migrate140.js` header.
+
+### 2026-12-25 — QA pass 2 smaller fixes (D-6)
+
+- **Status:** Accepted (owner, 25 Dec 2026, "Start the smaller fixes", the D-6 items in
+  `note/2026-12-24-qa-pass/README.md`). Two product choices inside it, the 7-day cash-on-delivery window and the
+  seller not editing the buyer's contact details, are **Proposed (owner to confirm)**.
+- **Decision:**
+  1. **Gift redemptions take an optional `Idempotency-Key`.** A repeat with the same key for the same code takes
+     nothing again and answers with the code as it is now (`gift_redemptions.idempotency_key`, unique per code,
+     migrate141). The owner screen sends one key per use and reuses it on a retry.
+  2. **One coupon-guessing limit.** `POST /api/coupons/validate` and quotes that carry a `coupon_code`
+     (`/api/direct-orders/quote`, `/menu/quote`) share 30 per 15 minutes (`lib/couponGuessLimit.ts`). Quotes without
+     a code keep only their own 120 per 15 minutes.
+  3. **Cash-on-delivery orders** (`POST /api/orders`) refuse a product with options (422 `OPTION_REQUIRED`; the
+     direct checkout takes the option and its price) and a product of a business hidden from the public (404). They
+     expire after 7 days unless the seller confirms them; the expiry job frees the stock and tells both sides.
+     *Proposed:* 7 days.
+  4. **Only the buyer (or an admin) changes the buyer's contact details** on an order (`buyer_name`, `buyer_email`,
+     `buyer_phone`, `delivery_address`); the seller gets 403 and can still write `notes`. *Proposed.*
+  5. **Each Stripe webhook keeps its own event record** (`webhook_events.endpoint`, primary key `(id, endpoint)`,
+     migrate141), so an event sent to both endpoints is handled by both. Rows from before are `legacy` and count as
+     handled for either, so nothing already processed runs again.
+  6. **Appeal-code tries are counted before the code is compared**, in one `UPDATE ... WHERE attempts < 5 RETURNING`,
+     so tries sent together can never compare more than 5 times against one code; the hourly counter answers 429 as
+     soon as it passes 10.
+- **Sources:** IETF draft "The Idempotency-Key HTTP Header Field" (httpapi WG); Stripe API docs on idempotent
+  requests and on webhook best practices (record processed event ids; one endpoint per purpose); OWASP ASVS 5.0 V2.4
+  and V6.3 (anti-automation, attempt limits applied before verification); OWASP API Security Top 10:2023 API4
+  (unrestricted resource consumption) and API6 (unrestricted access to sensitive business flows); OWASP Top 10:2025 A01
+  (access control: the counterparty must not change the other party's data); GDPR Art. 5(1)(d) (accuracy: the buyer
+  keeps their own details right). The two Proposed choices follow the common marketplace pattern (the buyer, not the
+  seller, changes where an order goes; an order nobody confirms is closed after a few days). The exact windows other
+  platforms use were not checked for this entry; 7 days was chosen to leave room for a phone call before delivery and
+  can be changed with one constant.
+- **Rejected:** a required key on redemption (would break older app versions); a lower limit on all quotes (quotes
+  without a code are needed for every basket change); keeping COD for products with options and pricing the option
+  there (a second checkout to keep in step with the direct one); letting the seller fix a typo in the address (a
+  seller could redirect an order; they can message the buyer instead); one shared event table with a check on event
+  type (types overlap: `checkout.session.completed` arrives at both); counting the try after the check (the race).
+- **How to reverse:** (1) stop sending the header and drop the column (rollback in migrate141); (2) restore the old
+  `app.use('/api/coupons/validate', ...)` line in `index.ts`; (3) remove the two checks and `payment_expires_at` in
+  `routes/orders.ts` POST `/` and the `cod` clause in `expireStaleDirectOrders`; change `COD_PENDING_DAYS` to change the
+  window; (4) remove the `BUYER_CONTACT_FIELDS` check in PUT `/:id`; (5) the migrate141 rollback (keeps one row per
+  event id); (6) the old `verifyCode` in `lib/appeals.ts`. Tests: `backend/test/db/qaPass2SmallFixes.db.test.js`,
+  `backend/__tests__/couponGuessLimit.test.ts`, `frontend-next/test/gifts/giftCards.test.tsx`.

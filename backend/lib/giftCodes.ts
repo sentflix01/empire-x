@@ -45,17 +45,23 @@ const VIEW = `id, kind, name, code_last4, currency, initial_value::float8 AS ini
 
 /**
  * Issues the code for a paid gift order (once: order_id is unique) and returns
- * the plain code, or null when the order already has one.
+ * the plain code, or null when the order already has one. The terms are the
+ * ones saved on the order when it was placed (migrate139, DECISIONS 2026-12-25),
+ * so an offer edited or withdrawn since does not change what the buyer paid for;
+ * an older order without saved terms falls back to its offer.
  */
 export async function issueGiftCode(db: Queryable, orderId: string): Promise<{ code: string; view: GiftCodeView } | null> {
   const code = generateCode();
   const { rows } = await db.query<GiftCodeView>(
     `INSERT INTO gift_codes (business_id, offer_id, order_id, kind, name, code_hash, code_last4,
                              initial_value, balance, initial_visits, visits_left, currency, expires_at)
-     SELECT o.business_id, g.id, o.id, g.kind, g.name, $2, $3, g.value, g.value, g.visits, g.visits, g.currency,
-            NOW() + make_interval(days => g.valid_days)
-       FROM orders o JOIN gift_offers g ON g.id = o.gift_offer_id
-      WHERE o.id = $1 AND o.product_type = 'gift'
+     SELECT o.business_id, g.id, o.id, COALESCE(o.gift_kind, g.kind), COALESCE(o.product_title, g.name), $2, $3,
+            t.value, t.value, t.visits, t.visits, COALESCE(o.currency, g.currency),
+            NOW() + make_interval(days => COALESCE(o.gift_valid_days, g.valid_days))
+       FROM orders o LEFT JOIN gift_offers g ON g.id = o.gift_offer_id
+      CROSS JOIN LATERAL (SELECT CASE WHEN o.gift_kind IS NULL THEN g.value ELSE o.gift_value END AS value,
+                                 CASE WHEN o.gift_kind IS NULL THEN g.visits ELSE o.gift_visits END AS visits) t
+      WHERE o.id = $1 AND o.product_type = 'gift' AND (o.gift_kind IS NOT NULL OR g.id IS NOT NULL)
      ON CONFLICT (order_id) DO NOTHING
      RETURNING ${VIEW}`,
     [orderId, hashCode(code), normalizeCode(code).slice(-4)],
@@ -81,7 +87,7 @@ export async function findGiftCode(db: Queryable, businessId: string, code: stri
 }
 
 export type RedeemResult =
-  | { ok: true; view: GiftCodeView }
+  | { ok: true; view: GiftCodeView; replayed?: boolean }
   | { ok: false; status: 404 | 409 | 422; error: string };
 
 /**
@@ -90,10 +96,15 @@ export type RedeemResult =
  * code has not expired.
  */
 export async function redeemGiftCode(
-  db: Queryable, businessId: string, code: string, use: { amount?: number; visits?: number; note?: string | null }, userId: string,
+  db: Queryable, businessId: string, code: string, use: { amount?: number; visits?: number; note?: string | null; idempotencyKey?: string | null }, userId: string,
 ): Promise<RedeemResult> {
   const found = await findGiftCode(db, businessId, code);
   if (!found) return { ok: false, status: 404, error: 'No gift card or package with that code at this business' };
+  // A retried request with the same key answers with the code as it is now and takes nothing again (QA pass 2 D-6).
+  if (use.idempotencyKey) {
+    const { rows: [done] } = await db.query('SELECT 1 FROM gift_redemptions WHERE gift_code_id=$1 AND idempotency_key=$2', [found.id, use.idempotencyKey]);
+    if (done) return { ok: true, view: found, replayed: true };
+  }
   if (found.expired) return { ok: false, status: 409, error: 'This code has expired' };
   const isCard = found.kind === 'gift_card';
   const amount = isCard ? Number(use.amount) : null;
@@ -111,8 +122,8 @@ export async function redeemGiftCode(
     return { ok: false, status: 409, error: isCard ? `Only ${Number(found.balance ?? 0).toLocaleString('en-US')} ${found.currency} is left on this card` : `Only ${found.visits_left ?? 0} visit${found.visits_left === 1 ? '' : 's'} left in this package` };
   }
   await db.query(
-    'INSERT INTO gift_redemptions (gift_code_id, amount, visits, note, redeemed_by) VALUES ($1,$2,$3,$4,$5)',
-    [found.id, rounded, visits, use.note ? String(use.note).trim().slice(0, 200) : null, userId],
+    'INSERT INTO gift_redemptions (gift_code_id, amount, visits, note, redeemed_by, idempotency_key) VALUES ($1,$2,$3,$4,$5,$6)',
+    [found.id, rounded, visits, use.note ? String(use.note).trim().slice(0, 200) : null, userId, use.idempotencyKey ?? null],
   );
   return { ok: true, view: rows[0] };
 }

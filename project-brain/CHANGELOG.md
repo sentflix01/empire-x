@@ -5,6 +5,38 @@
 - Design options, step 1 (DECISIONS 2026-12-25): white, grey, blue, violet, green, sand and rose on every level, a photo
   with Premium. Existing websites look the same until their owner chooses. Flag `section_backgrounds`.
 
+## 2026-12-25 — Stories on profile pictures; a demo button for guests; Showrooms in the bottom bar
+
+- Owner decision (DECISIONS 2026-12-25): the stories row left the feed. A ring on a person's picture (Social feed)
+  or a business logo (Business feed) opens their stories, and "+" on your picture adds one, for your business in
+  the Business feed (`migrate142`, `?kind=personal|business`, only the owner posts as the business). Guests see
+  "Try the demo" instead of Join, and Showrooms instead of Friends in the bottom bar.
+
+## 2026-12-25 — QA pass 2 smaller fixes
+
+- Owner request (DECISIONS 2026-12-25, QA pass 2 D-6): a retried gift redemption is taken once; quotes with a coupon
+  code share the coupon check's limit; cash-on-delivery orders check options and the business and expire after 7 days
+  (Proposed); only the buyer changes their contact details on an order (Proposed); each Stripe webhook keeps its own
+  event record; appeal-code tries are counted before the check. Migration 141.
+
+## 2026-12-25 — Appeal reversals undo only their own decision
+
+- Owner decision (DECISIONS 2026-12-25, QA pass 2 D-5): a reversed appeal lifts only the ban its decision caused
+  (`migrate140`, `users.ban_decision_id`) and gives back content a reversed warning or suspension removed. The
+  moderation purge keeps files that an evidence hold, a product or a website still uses.
+
+## 2026-12-25 — Admin actions are audited; admin deletions are soft removals
+
+- Owner decision (DECISIONS 2026-12-25, QA pass 2 D-4): verification approve and reject, review hide and show,
+  feature flag changes, and admin deletion of someone else's post, comment, message or group now write an audit row.
+  Admin deletions through the ordinary delete routes are soft removals kept as evidence.
+
+## 2026-12-25 — Gift terms are saved on the order
+
+- Owner decision (DECISIONS 2026-12-25, QA pass 2 D-3): a gift card or package code is issued with the value, visits
+  and validity the buyer saw when ordering, even if the offer is edited before the payment is confirmed
+  (`migrate139`).
+
 ## 2026-12-25 — Coupon uses are reserved when the order is placed
 
 - Owner decision (DECISIONS 2026-12-25, QA pass 2 D-2): an open order holds one use of its coupon, so a single-use
@@ -294,6 +326,11 @@
 - Sample photos batch 104: eight weak About and gallery photos replaced.
 - Sample photos batch 105: seven weak gallery photos replaced.
 - Sample photos batch 106: six weak gallery photos replaced.
+- Sample photos batch 107: eight weak gallery photos and one About photo replaced; the photo review scripts are now kept in the repository.
+- Sample photos batch 108: four weak top photos, two About photos and three gallery photos replaced.
+- Sample photos batch 109: five weak top photos, one About photo and three gallery photos replaced.
+- Sample photos batch 110: one weak top photo, three About photos and four gallery photos replaced.
+- Sample photos batch 111: two dark About photos and six weak gallery photos replaced.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

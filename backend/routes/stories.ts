@@ -2,7 +2,7 @@ import { Router } from 'express';
 import type { NextFunction, Request, Response } from 'express';
 import pool from '../db/pool';
 import { requireAuth, optionalAuth } from '../middleware/auth';
-import { requireSignInForPersonal } from '../lib/siteVisibility';
+import { requireSignInForPersonal, notPrivateBusinessSql, ownerActiveSql } from '../lib/siteVisibility';
 import { personProfileJoin } from '../lib/personProfile';
 import { uuidParams } from '../lib/uuidParams';
 import { notBlockedSql } from '../lib/socialGraph';
@@ -44,18 +44,47 @@ async function visibleStory(storyId: string, viewerId: string): Promise<{ id: st
   return (rows[0] as { id: string; user_id: string } | undefined) ?? null;
 }
 
+/**
+ * Personal and business stories (DECISIONS 2026-12-25, "Stories on profile pictures").
+ * `?kind=personal` lists stories without a business (signed-in only, like personal posts);
+ * `?kind=business` lists business stories, which guests may see unless the business is private.
+ * Without `kind` the lists answer both, signed-in only, as before.
+ */
+type StoryKind = 'personal' | 'business' | 'all';
+function storyKind(req: Request): StoryKind {
+  const kind = String(req.query.kind ?? '');
+  return kind === 'personal' || kind === 'business' ? kind : 'all';
+}
+function kindSql(kind: StoryKind): string {
+  if (kind === 'personal') return 'AND s.business_id IS NULL';
+  if (kind === 'business') return 'AND s.business_id IS NOT NULL';
+  return '';
+}
+/** Guests may list business stories; everything else needs a sign-in. */
+function signInUnlessBusiness(req: Request, res: Response, next: NextFunction): void {
+  if (storyKind(req) === 'business') { next(); return; }
+  requireSignInForPersonal(req, res, next);
+}
+const businessColumns = `b.business_name, b.business_logo_url`;
+function businessVisibleSql(req: Request): string {
+  // Private businesses' stories stay with signed-in people; deleted owners' never show.
+  return `AND ${ownerActiveSql('s.user_id')}${req.user ? '' : ` AND (s.business_id IS NULL OR ${notPrivateBusinessSql('s.business_id')})`}`;
+}
+
 const engagementColumns = `
   (SELECT COUNT(*)::int FROM story_reactions sr WHERE sr.story_id = s.id) AS reaction_count,
   (SELECT COUNT(*)::int FROM story_comments sc WHERE sc.story_id = s.id) AS comment_count`;
 
-router.get('/', optionalAuth, requireSignInForPersonal, async (req: Request, res: Response) => {
+router.get('/', optionalAuth, signInUnlessBusiness, async (req: Request, res: Response) => {
   try {
     const realFilter = req.realOnly ? 'AND u.is_seed=FALSE AND u.is_demo=FALSE' : '';
     const { rows } = await pool.query(
-      `SELECT s.*, up.display_name, up.avatar_url, ${engagementColumns},
+      `SELECT s.*, up.display_name, up.avatar_url, ${businessColumns}, ${engagementColumns},
               EXISTS(SELECT 1 FROM story_reactions mine WHERE mine.story_id=s.id AND mine.user_id=$1) AS reacted
        FROM stories s ${personProfileJoin('s.user_id', 'up')} JOIN users u ON u.id=s.user_id
-       WHERE s.expires_at > NOW() ${realFilter} AND ${notBlockedSql('$1', 's.user_id')}
+       LEFT JOIN businesses b ON b.id=s.business_id
+       WHERE s.expires_at > NOW() ${realFilter} ${kindSql(storyKind(req))} ${businessVisibleSql(req)}
+         AND ${notBlockedSql('$1', 's.user_id')}
        ORDER BY s.created_at DESC LIMIT 200`,
       [req.user?.id ?? null],
     );
@@ -63,14 +92,15 @@ router.get('/', optionalAuth, requireSignInForPersonal, async (req: Request, res
   } catch { res.status(500).json({ error: 'Failed to fetch stories' }); }
 });
 
-router.get('/user/:userId', optionalAuth, requireSignInForPersonal, async (req: Request, res: Response) => {
+router.get('/user/:userId', optionalAuth, signInUnlessBusiness, async (req: Request, res: Response) => {
   try {
     const realFilter = req.realOnly ? 'AND u.is_seed=FALSE AND u.is_demo=FALSE' : '';
     const { rows } = await pool.query(
-      `SELECT s.*, ${engagementColumns},
+      `SELECT s.*, ${businessColumns}, ${engagementColumns},
               EXISTS(SELECT 1 FROM story_reactions mine WHERE mine.story_id=s.id AND mine.user_id=$2) AS reacted
-       FROM stories s JOIN users u ON u.id=s.user_id
-       WHERE s.user_id=$1 AND s.expires_at > NOW() ${realFilter} AND ${notBlockedSql('$2', 's.user_id')}
+       FROM stories s JOIN users u ON u.id=s.user_id LEFT JOIN businesses b ON b.id=s.business_id
+       WHERE s.user_id=$1 AND s.expires_at > NOW() ${realFilter} ${kindSql(storyKind(req))} ${businessVisibleSql(req)}
+         AND ${notBlockedSql('$2', 's.user_id')}
        ORDER BY s.created_at DESC`,
       [req.params.userId, req.user?.id ?? null],
     );
@@ -79,12 +109,23 @@ router.get('/user/:userId', optionalAuth, requireSignInForPersonal, async (req: 
 });
 
 router.post('/', requireAuth, async (req: Request, res: Response) => {
-  const { media_url, media_type, caption } = req.body as Record<string, string>;
+  const { media_url, media_type, caption, business_id } = req.body as Record<string, string | undefined>;
   if (!media_url) { res.status(400).json({ error: 'media_url is required' }); return; }
   try {
+    // A business story: only the business's owner may post as it. Anything else answers 404,
+    // so the call does not reveal whether someone else's business exists.
+    let businessId: string | null = null;
+    if (business_id != null && business_id !== '') {
+      const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      const owned = uuid.test(business_id)
+        ? (await pool.query('SELECT id FROM businesses WHERE id=$1 AND owner_id=$2', [business_id, req.user!.id])).rows[0]
+        : undefined;
+      if (!owned) { res.status(404).json({ error: 'Business not found' }); return; }
+      businessId = business_id;
+    }
     const { rows } = await pool.query(
-      `INSERT INTO stories (user_id, media_url, media_type, caption) VALUES ($1,$2,$3,$4) RETURNING *`,
-      [req.user!.id, media_url, media_type ?? 'image', caption ?? null],
+      `INSERT INTO stories (user_id, media_url, media_type, caption, business_id) VALUES ($1,$2,$3,$4,$5) RETURNING *`,
+      [req.user!.id, media_url, media_type ?? 'image', caption ?? null, businessId],
     );
     res.status(201).json(rows[0]);
   } catch { res.status(500).json({ error: 'Failed to create story' }); }

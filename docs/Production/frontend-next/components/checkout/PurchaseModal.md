@@ -27,3 +27,9 @@ Extracted facts (auto):
 ## 4. What does it touch?
 
 **Source:** `frontend-next/components/checkout/PurchaseModal.tsx`
+
+## Idempotency keys (25 Dec 2026)
+
+`newIdempotencyKey` now lives in `lib/idempotencyKey.ts`, so other screens (the owner's gift counter in
+`components/gifts/GiftManager.tsx`) can use it without loading this dialog. It is still exported from here for existing
+imports.

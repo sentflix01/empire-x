@@ -30,6 +30,8 @@ import { DemoBadge } from '@/components/profile/DemoBadge';
 import { themeTextStyle, fillForWhiteText } from '@/lib/contrast';
 import { BRAND } from '@/lib/brandAssets';
 import { loadOwnerBusinesses } from '@/lib/api/batchedLookups';
+import StoryRing from '@/components/stories/StoryRing';
+import { useStories } from '@/components/stories/StoriesProvider';
 
 /* ── Types ───────────────────────────────────────────────────────── */
 interface SectionItem {
@@ -164,6 +166,7 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
   const businessIdForCard = typeof biz.business_id === 'string' && biz.business_id
     ? biz.business_id
     : (!biz.showroom_slug && typeof biz.id === 'string' ? biz.id : null);
+  const stories = useStories();
   const visitPath = showroomSlug
     ? `/showroom/${showroomSlug}`
     : showroomId
@@ -220,14 +223,21 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
       <div className="px-4 pb-3 -mt-6 relative" inert={preview || undefined}>
         <div className="flex items-end justify-between">
           <div className="flex items-end gap-2">
-            <div className="w-14 h-14 rounded-xl border-4 border-white overflow-hidden shrink-0 shadow-sm"
-              style={{ backgroundColor: color }}>
-              {logoUrl
-                ? <NextImage src={logoUrl} alt={`${bizName}'s logo`} width={40} height={40} className="w-full h-full object-cover" unoptimized />
-                : <div className="w-full h-full flex items-center justify-center text-white font-bold text-lg">
-                    {bizName.charAt(0)}
-                  </div>}
-            </div>
+            {/* The business's stories on its logo (DECISIONS 2026-12-25, "Stories on profile pictures"). */}
+            {(() => {
+              const logo = (
+                <div className="w-14 h-14 rounded-xl border-4 border-white overflow-hidden shrink-0 shadow-sm"
+                  style={{ backgroundColor: color }}>
+                  {logoUrl
+                    ? <NextImage src={logoUrl} alt={`${bizName}'s logo`} width={40} height={40} className="w-full h-full object-cover" unoptimized />
+                    : <div className="w-full h-full flex items-center justify-center text-white font-bold text-lg">
+                        {bizName.charAt(0)}
+                      </div>}
+                </div>
+              );
+              const storyGroup = stories?.forBusiness(businessIdForCard) ?? stories?.forOwnerBusiness(ownerId) ?? null;
+              return <StoryRing group={storyGroup} name={bizName} fallback={logo} square>{logo}</StoryRing>;
+            })()}
             {/* QR code button */}
             <div className="relative">
               <button

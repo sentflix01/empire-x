@@ -9,7 +9,7 @@ import type { Post } from "@/lib/api/entities";
 import CreatePostForm from "@/components/feed/CreatePostForm";
 import FeedModeTabs from "@/components/feed/FeedModeTabs";
 import { useFeatureFlag } from "@/lib/useFeatureFlag";
-import Stories from "@/views/Stories";
+import { StoriesProvider } from "@/components/stories/StoriesProvider";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   TrendingUp, Users, MapPin, LayoutGrid, RefreshCw, Loader2,
@@ -242,6 +242,7 @@ function Home() {
   const isNearbyActive = filter === "nearby";
 
   return (
+    <StoriesProvider mode={feedMode === "business" ? "business" : "personal"}>
     <div className="max-w-xl mx-auto space-y-4">
       {/* Guest read-only banner — only shown after auth fully resolves to unauthenticated */}
       {authChecked && !isAuthenticated && (
@@ -297,8 +298,8 @@ function Home() {
       {/* Feed content */}
       {!isNearbyActive && (
         <>
-          {/* Stories need an account (guests got a 401 and an "Add Story" they could not use; NU-13). */}
-          {user && <Stories />}
+          {/* Stories live on profile pictures, not in a row here (owner, 25 Dec 2026; DECISIONS
+              2026-12-25 "Stories on profile pictures"). views/Stories.tsx stays for /stories. */}
 
 
           {/* Business Showroom Feed */}
@@ -366,6 +367,7 @@ function Home() {
         </>
       )}
     </div>
+    </StoriesProvider>
   );
 }
 
