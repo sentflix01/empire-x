@@ -1,5 +1,11 @@
 # Project Brain Changelog
 
+## 2026-12-25 — Gift terms are saved on the order
+
+- Owner decision (DECISIONS 2026-12-25, QA pass 2 D-3): a gift card or package code is issued with the value, visits
+  and validity the buyer saw when ordering, even if the offer is edited before the payment is confirmed
+  (`migrate139`).
+
 ## 2026-12-25 — Coupon uses are reserved when the order is placed
 
 - Owner decision (DECISIONS 2026-12-25, QA pass 2 D-2): an open order holds one use of its coupon, so a single-use

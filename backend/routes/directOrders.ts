@@ -2103,7 +2103,7 @@ router.post('/gifts', guestLimiter, optionalAuth, async (req: Request, res: Resp
       res.status(503).json({ error: 'Gift cards are not available right now', code: 'FEATURE_OFF' }); return;
     }
     const { rows: offers } = await pool.query(
-      `SELECT g.id, g.business_id, g.kind, g.name, g.price, g.currency, g.active, b.owner_id
+      `SELECT g.id, g.business_id, g.kind, g.name, g.price, g.currency, g.active, g.value, g.visits, g.valid_days, b.owner_id
          FROM gift_offers g JOIN businesses b ON b.id = g.business_id WHERE g.id=$1`,
       [offerId],
     );
@@ -2119,11 +2119,14 @@ router.post('/gifts', guestLimiter, optionalAuth, async (req: Request, res: Resp
     const { rows } = await pool.query(
       `INSERT INTO orders (seller_id, business_id, product_title, product_type, quantity, unit_price, total_price, currency,
                            buyer_id, buyer_name, buyer_phone, buyer_email, notes, status, payment_provider,
-                           access_token_hash, payment_expires_at, gift_offer_id, gift_recipient_name)
-       VALUES ($1,$2,$3,'gift',1,$4,$4,$5,$6,$7,$8,$9,$10,'awaiting_payment','direct',$11, NOW() + make_interval(days => $12), $13, $14)
+                           access_token_hash, payment_expires_at, gift_offer_id, gift_recipient_name,
+                           gift_kind, gift_value, gift_visits, gift_valid_days)
+       VALUES ($1,$2,$3,'gift',1,$4,$4,$5,$6,$7,$8,$9,$10,'awaiting_payment','direct',$11, NOW() + make_interval(days => $12), $13, $14,
+               $15, $16, $17, $18)
        RETURNING ${PUBLIC_ORDER_COLUMNS}`,
       [offer.owner_id, offer.business_id, offer.name, price, offer.currency ?? 'ETB', req.user?.id ?? null,
-        contact.buyerName, contact.buyerPhone, contact.buyerEmail, contact.notes, hashToken(token), PAYMENT_WINDOW_DAYS, offer.id, recipient],
+        contact.buyerName, contact.buyerPhone, contact.buyerEmail, contact.notes, hashToken(token), PAYMENT_WINDOW_DAYS, offer.id, recipient,
+        offer.kind, offer.value, offer.visits, offer.valid_days],
     );
     const order = rows[0] as Record<string, unknown>;
     const details = await sellerPaymentDetails(offer.business_id);

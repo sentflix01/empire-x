@@ -45,17 +45,23 @@ const VIEW = `id, kind, name, code_last4, currency, initial_value::float8 AS ini
 
 /**
  * Issues the code for a paid gift order (once: order_id is unique) and returns
- * the plain code, or null when the order already has one.
+ * the plain code, or null when the order already has one. The terms are the
+ * ones saved on the order when it was placed (migrate139, DECISIONS 2026-12-25),
+ * so an offer edited or withdrawn since does not change what the buyer paid for;
+ * an older order without saved terms falls back to its offer.
  */
 export async function issueGiftCode(db: Queryable, orderId: string): Promise<{ code: string; view: GiftCodeView } | null> {
   const code = generateCode();
   const { rows } = await db.query<GiftCodeView>(
     `INSERT INTO gift_codes (business_id, offer_id, order_id, kind, name, code_hash, code_last4,
                              initial_value, balance, initial_visits, visits_left, currency, expires_at)
-     SELECT o.business_id, g.id, o.id, g.kind, g.name, $2, $3, g.value, g.value, g.visits, g.visits, g.currency,
-            NOW() + make_interval(days => g.valid_days)
-       FROM orders o JOIN gift_offers g ON g.id = o.gift_offer_id
-      WHERE o.id = $1 AND o.product_type = 'gift'
+     SELECT o.business_id, g.id, o.id, COALESCE(o.gift_kind, g.kind), COALESCE(o.product_title, g.name), $2, $3,
+            t.value, t.value, t.visits, t.visits, COALESCE(o.currency, g.currency),
+            NOW() + make_interval(days => COALESCE(o.gift_valid_days, g.valid_days))
+       FROM orders o LEFT JOIN gift_offers g ON g.id = o.gift_offer_id
+      CROSS JOIN LATERAL (SELECT CASE WHEN o.gift_kind IS NULL THEN g.value ELSE o.gift_value END AS value,
+                                 CASE WHEN o.gift_kind IS NULL THEN g.visits ELSE o.gift_visits END AS visits) t
+      WHERE o.id = $1 AND o.product_type = 'gift' AND (o.gift_kind IS NOT NULL OR g.id IS NOT NULL)
      ON CONFLICT (order_id) DO NOTHING
      RETURNING ${VIEW}`,
     [orderId, hashCode(code), normalizeCode(code).slice(-4)],

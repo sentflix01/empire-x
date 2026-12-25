@@ -4499,3 +4499,19 @@ items in the open list until confirmed.
   `routes/directOrders.ts`. The legacy cash-on-delivery path in `routes/orders.ts` already counts the use when the
   order is placed.
 - **How to reverse:** remove the two `reserveCouponUse` calls. No schema change.
+
+### 2026-12-25 — Gift terms are saved on the order (QA pass 2, D-3)
+
+- **Status:** Accepted (owner, 25 Dec 2026, chose "Gift card terms", the fix recommended in
+  `note/2026-12-24-qa-pass/README.md` D-3).
+- **Context:** A gift order stored only its price and offer id. The code was issued, when the owner confirmed the
+  payment, from the offer as it was then, so an edit in between (a lower value, fewer visits, a shorter validity,
+  another name) changed what the buyer got after they had paid.
+- **Decision:** `POST /api/direct-orders/gifts` saves the kind, value or visits, and days valid on the order
+  (`migrate139`; the name and currency were already saved). `issueGiftCode` (`backend/lib/giftCodes.ts`) issues the
+  code from those, even when the offer has been edited, hidden or removed. The validity still starts when the payment
+  is confirmed. Older orders without saved terms fall back to their offer; the migration backfills open ones.
+- **Rejected:** keeping the live offer (the buyer's terms could change after paying); blocking edits to an offer
+  with open orders (it stops owners from correcting an offer for future buyers).
+- **How to reverse:** issue from the offer again in `issueGiftCode`; the columns can stay or be dropped with the
+  rollback in the `migrate139.js` header.
