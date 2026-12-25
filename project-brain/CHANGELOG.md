@@ -1,5 +1,11 @@
 # Project Brain Changelog
 
+## 2026-12-25 — Appeal reversals undo only their own decision
+
+- Owner decision (DECISIONS 2026-12-25, QA pass 2 D-5): a reversed appeal lifts only the ban its decision caused
+  (`migrate140`, `users.ban_decision_id`) and gives back content a reversed warning or suspension removed. The
+  moderation purge keeps files that an evidence hold, a product or a website still uses.
+
 ## 2026-12-25 — Admin actions are audited; admin deletions are soft removals
 
 - Owner decision (DECISIONS 2026-12-25, QA pass 2 D-4): verification approve and reject, review hide and show,
