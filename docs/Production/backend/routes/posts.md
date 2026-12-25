@@ -44,3 +44,8 @@ The social feed engine: smart ranked feed (recency + engagement + social boost) 
 **Machine catalog:** `backend/api-catalog.json` (regenerate: `npm run docs:api`).
 
 **Contract:** follows the standard handler pipeline — see `../index.md`.
+
+## Rules added by QA pass 2 (24 Dec 2026)
+
+A post, or a comment, that is under an active evidence hold or contains a held comment cannot be deleted: 423 `EVIDENCE_HOLD`. Foreign keys cascade, so a delete would destroy the evidence. See
+`note/2026-12-24-qa-pass/README.md`, pass 2.

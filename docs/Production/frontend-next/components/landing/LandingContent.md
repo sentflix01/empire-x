@@ -71,3 +71,39 @@ in bold white: "If you can post photos and write something, you can build your
 business website, update or edit it anytime and run it." (`landing.heroSkills`).
 It replaces the earlier lead ("Share your moments…", `landing.heroLead`, kept in
 the locale files) and, like it, is hidden only on screens under 420 px tall.
+
+## Since 25 Dec 2026: the page as it is now
+
+DECISIONS 2026-12-25, "Landing page: \"Post a photo. Get a website.\", for everyone, in the logo blue"
+(Accepted). This replaces the descriptions above where they differ; they are kept as history.
+
+- **Colours:** the hero and the closing section are the flat logo blue (`bg-brand-blue`) in both themes;
+  the header is the footer's `bg-inverse`. All text on blue is solid white; the main button is white with
+  blue text (`PRIMARY_COLORS`); outline buttons (`OUTLINE`, `ON_BLUE_OUTLINE`) have no fill and darken on
+  hover.
+- **Hero:** label "Social business network" (`heroEyebrowNet`), headline "Post a photo. Get a website."
+  (`heroPostPhoto`, `heroGetWebsite`), the line `heroLineC` in `HeroLine`, three steps (`heroSteps.*`,
+  hidden under 700 px tall), "Try it free" (`tryFree`, `/register`), "Discover near you"
+  (`discoverNear`, `/nearby`), "Free to start · Paid straight to you", "See a demo account"
+  (`seeDemoAccount`, `TryDemoButton`) and "Or explore as a guest". The video slider is unchanged.
+- **Sections, in order:** Everything in one app (`FEATURES`, eight cards, `data-testid="landing-features"`),
+  One app, two feeds (`landing-feeds`, stills of the real feeds), demo websites (`DEMOS`: café, guesthouse,
+  salon; `landing-demos`) with "Looking for something?" (`BUY_LINKS`), For every kind (`AUDIENCES`), trust
+  with the example dashboard, the proof placeholders (preview builds only, `SHOW_PROOF_PLACEHOLDERS`),
+  questions (`FAQ`, `landing-faq`), the closing call to action and the footer. "Selling in chats?", How it
+  works (`STEPS`) and "In every account" (`MODULES`) were removed from the page; their translations stay.
+- **Clips in their sections:** Try it first by the demo websites, Track an order (added on main on
+  24 Dec 2026 to the old "More features" list) under "Looking for something?", More kinds of business under
+  For every kind, Safe and private in trust.
+- **No other names:** no other platform, payment provider, bank or photo site is named; the demo photo
+  credit names the photographers (`DEMO_PHOTO_CREDITS`).
+
+## Since 25 Dec 2026 (later): the real feeds in "One app, two feeds"
+
+DECISIONS 2026-12-25, "Guests open the feed; the landing shows the real feeds; one blue, sticky feed switch".
+The two phone screens are now screens of the app (`/landing/feed-social-*.webp`,
+`/landing/feed-business-*.webp`, 360 × 844 and 576 × 1350), each with the Social | Business switch on top
+and its own tab selected. The Social screen has a post's "…" menu open on Personal Profile / Business Profile;
+the line under both screens is `feeds.toggleNote` (`data-testid="landing-feeds-toggle"`). The alt texts are
+`feeds.personal.alt3` and `feeds.business.alt3`. The old stills and `feeds.*.alt` / `alt2` texts stay unused.
+

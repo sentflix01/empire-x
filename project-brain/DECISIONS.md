@@ -94,6 +94,8 @@ documents when verified; do not copy stale values into new work.
   feeds, search, showroom pages and cache keys; Demo payments never reach real
   providers. This replaces "Explore as guest shows Demo content only".
 - **Related documentation:** [Platform model decisions](../docs/decisions/platform-model-decisions.md) §7
+- **Update 2026-12-25 (owner):** Opening the app (`/`) now takes guests to the feed, read-only as above,
+  instead of the landing page. See "Guests open the feed…", 2026-12-25.
 
 ### 2026-10-16 — Demo businesses simulate their core flows, built through the builder
 
@@ -1252,6 +1254,8 @@ items in the open list until confirmed.
 
 ### 2026-11-14 — Landing hero: one screen tall on every device, a dark hero, a slowly turning globe
 
+- **Amended 2026-12-25:** the hero is now the flat logo blue, not dark, and the header uses the footer's colour (see 2026-12-25, "Landing page: …in the logo blue"). The one-screen fit and the globe stand.
+
 - **Status:** Accepted (owner, 14 Nov 2026, in steps:
   - "make it big and bold and make the globe circulate 720 degree", choosing "720° on load, again on hover";
   - "only i need the logo. not the text beside the logo";
@@ -1857,6 +1861,7 @@ items in the open list until confirmed.
 - **Consequences:** Code: `frontend-next/components/layout/AppLayout.tsx`, `components/feed/FeedModeTabs.tsx`, `views/Home.tsx`, `components/PageGuide.tsx` (new "Social or Business" step); `backend/lib/featureFlags.ts`, `routes/flags.ts`. Tests: `frontend-next/test/layout/navigationV2.test.tsx`, `test/feed/feedModeTabs.test.tsx`, `backend/test/db/navigationFlag.db.test.js`. New labels' Amharic drafts: `frontend-next/locales/review/am-2026-11-26.csv`.
 - **Update 2026-11-27 (owner):** One Settings on phones. The bottom bar's **Settings** opens the settings menu (Language, Theme, Account Settings, Analytics, Admin Panel for admins; guests get Language and Theme) that used to sit behind a second Settings button in the More drawer's footer; the footer keeps only **Log out** (or Sign in). `/settings` already redirects to Account Settings, so nothing is lost. Code: `components/layout/PhoneSettingsMenu.tsx`. Flag off keeps the earlier drawer footer.
 - **Update 2026-12-23 (owner):** The bottom bar is **More, Businesses, Marketplace, My business**; Settings is back beside Log out in the More menu, still the one Settings entry on phones. See "My business", 2026-12-23.
+- **Update 2026-12-25 (owner):** The selected Social | Business tab is the brand blue for both feeds (Business was purple), and the tabs stick under the top bar while the feed scrolls. See "Guests open the feed…", 2026-12-25.
 
 ### 2026-11-26 — Language picker: by country or by language, with flags and nearby suggestions
 
@@ -4344,6 +4349,15 @@ items in the open list until confirmed.
   4. Contact details are deleted 30 days after the person was told, or 12 months after joining (daily job
      `waiting-list-cleanup`). The same browser can leave the list at any time.
   5. When Pro ends, the form and the button stop, but the owner still sees the list and can contact people.
+- **Added after the QA pass (owner, 24 Dec 2026: "Apply both"; `note/2026-12-24-qa-pass/README.md`, Q-1 to Q-6):**
+  6. One website uses at most 10 of the 30 daily emails (`SITE_EMAILS_PER_DAY`) and takes at most 200 new people in 24
+     hours (`SITE_JOINS_PER_DAY`; then "takes no more people today"), so one owner or made-up numbers cannot take everything.
+  7. Someone already waiting gets an id-shaped answer too, which removes nothing, so a join does not tell whether a
+     person is listed (OWASP API3:2023). The browser's "on the list" note for that answer goes on its next visit.
+  8. Leaving removes only people still waiting; those already told stay until the cleanup job, because they count toward
+     the daily email limit. Sending needs a running paid plan. A phone number is at most 20 characters.
+  - Reverse 6 by raising the two numbers in `backend/lib/waitingList.ts`; 7 by answering `id` instead of
+    `id ?? randomUUID()` in `backend/routes/waitingList.ts`.
 - **Options rejected:** telling people automatically when stock changes (services and places have no stock, and a wrong
   message cannot be taken back); SMS (paid); confirming each email first (safer against a stranger's address, but one more
   email from the small allowance, and each address gets one message at most).
@@ -4406,6 +4420,8 @@ items in the open list until confirmed.
 
 ### 2026-12-24 — Landing hero: the line under the headline says two everyday skills are enough
 
+- **Superseded 2026-12-25:** the headline and the line under it changed (see 2026-12-25, "Landing page: …in the logo blue"); `landing.heroSkills` stays in the locale files.
+
 - **Status:** Accepted (owner, 24 Dec 2026, "Build it as shown", after four rounds of wording and screenshots). The
   final words are the owner's.
 - **Decision owner:** Project owner
@@ -4438,3 +4454,200 @@ items in the open list until confirmed.
 - **Consequences:** `components/landing/LandingContent.tsx`, `locales/en.json` (`landing.heroSkills`),
   `language/*.xlsx` (re-exported), `test/landing/landingContent.test.tsx`, the LandingContent module note. Amends
   point 1 of the 2026-11-14 landing page decision.
+
+### 2026-12-25 — Limits on free holds by guests (QA pass 2, D-1)
+
+- **Status:** Accepted (owner, 25 Dec 2026: "3 holds, 10 places" and "Yes, 30-minute hold", both the recommended options).
+- **Context:** A room, rental, tour, class or appointment booking holds its place before anything is paid. One guest
+  could hold every room for 30 nights for 48 hours, or 50 tour seats, with only an IP rate limit of 10 requests per
+  15 minutes. OWASP lists this as OAT-021 "Denial of Inventory". Booking and ticketing sites limit holds per customer
+  (OpenTable per phone number, ticket sites per order and account) or take a card guarantee, which NodBusiness does not
+  (DECISIONS 2026-10-16: no customer funds are held).
+- **Decision:**
+  1. One customer (the same email, the same phone by its last 9 digits, or the same account) has at most **3 open
+     unpaid bookings and 10 places** in them at one business. A weekly series of appointments is one booking. Over
+     the limit the booking is refused with 429 `HOLD_LIMIT`, and a larger group is told to contact the business.
+  2. A guest who is not signed in confirms the booking by opening the link in the confirmation email that is
+     already sent, so the check costs nothing. Until then the booking holds its place for **30 minutes** only, and
+     the business is told only once it is confirmed. The code is only in the email. The page shown after booking does
+     not confirm, and the page confirms with a POST, so mail scanners that open links do not confirm either.
+  3. If the confirmation email cannot be sent (no provider, or the free allowance used up), the booking is held
+     without the email check (fail open, logged), because the guest could never confirm it.
+- **Rejected:** a looser 5 holds and 20 places (one person could block more); a limit each business sets (needs a
+  settings screen and a database change for little gain now); limits without the email check (made-up addresses
+  would still block places for 48 hours at a time); a card guarantee (not possible without holding funds).
+- **Where:** `backend/lib/bookingHolds.ts` (`HOLD_LIMITS`, `UNCONFIRMED_HOLD_MINUTES`), `HOLDS_ROOMS_SQL` in
+  `lib/roomAvailability.ts`, the four booking routes and `POST /api/direct-orders/link/:token/confirm-contact` in
+  `routes/directOrders.ts`, `db/migrate138.js`, and the order page.
+- **How to reverse:** set `HOLD_LIMITS` higher to loosen the limits. To turn off the email check, make
+  `guestConfirmation()` return no code, so no new booking is unconfirmed. The columns can stay, or be dropped as the
+  migration header says.
+- **Sources:** OWASP Automated Threats to Web Applications, OAT-021 Denial of Inventory; OWASP API Security Top 10
+  2023 API6 (unrestricted access to sensitive business flows); `note/2026-12-24-qa-pass/README.md` D-1.
+
+### 2026-12-25 — Coupon uses are reserved when the order is placed (QA pass 2, D-2)
+
+- **Status:** Accepted (owner, 25 Dec 2026, chose "Coupon reservation", the fix recommended in
+  `note/2026-12-24-qa-pass/README.md` D-2).
+- **Context:** A coupon's use was counted only when the seller confirmed the payment (audit F-005), and placing an
+  order checked only `usage_count < usage_limit`. So many unpaid orders could all use a single-use code, and the
+  seller then had to honour more discounts than the limit allowed.
+- **Decision:** An open order holds one use of its coupon from the moment it is placed. Placing an order with a
+  limited coupon locks the coupon row and counts `usage_count` plus the open, uncounted orders with that code. If
+  that has reached the limit, the order is refused with 422 `COUPON_USED_UP`. A cancelled, refunded or expired
+  order, or one whose payment window has passed, gives the use back. The use is still added to `usage_count` once,
+  when the seller confirms the payment. This applies to direct product and cart orders and to menu orders. Cost:
+  an unpaid order holds the code for up to its payment window (7 days for products, 6 hours after the ready time for
+  menu orders).
+- **Rejected:** counting the use at placement in `usage_count` (it would then have to be taken back by every cancel
+  and expiry path, and a missed one would lose a use for good); keeping the old rule (a single-use code could be
+  spent many times).
+- **Where:** `reserveCouponUse` in `backend/lib/checkoutPricing.ts`, called inside the order transactions in
+  `routes/directOrders.ts`. The legacy cash-on-delivery path in `routes/orders.ts` already counts the use when the
+  order is placed.
+- **How to reverse:** remove the two `reserveCouponUse` calls. No schema change.
+
+### 2026-12-25 — Gift terms are saved on the order (QA pass 2, D-3)
+
+- **Status:** Accepted (owner, 25 Dec 2026, chose "Gift card terms", the fix recommended in
+  `note/2026-12-24-qa-pass/README.md` D-3).
+- **Context:** A gift order stored only its price and offer id. The code was issued, when the owner confirmed the
+  payment, from the offer as it was then, so an edit in between (a lower value, fewer visits, a shorter validity,
+  another name) changed what the buyer got after they had paid.
+- **Decision:** `POST /api/direct-orders/gifts` saves the kind, value or visits, and days valid on the order
+  (`migrate139`; the name and currency were already saved). `issueGiftCode` (`backend/lib/giftCodes.ts`) issues the
+  code from those, even when the offer has been edited, hidden or removed. The validity still starts when the payment
+  is confirmed. Older orders without saved terms fall back to their offer; the migration backfills open ones.
+- **Rejected:** keeping the live offer (the buyer's terms could change after paying); blocking edits to an offer
+  with open orders (it stops owners from correcting an offer for future buyers).
+- **How to reverse:** issue from the offer again in `issueGiftCode`; the columns can stay or be dropped with the
+  rollback in the `migrate139.js` header.
+
+### 2026-12-25 — Admin actions are audited; admin deletions are soft removals (QA pass 2, D-4)
+
+- **Status:** Accepted (owner, 25 Dec 2026, chose "Admin audit records", the fix recommended in
+  `note/2026-12-24-qa-pass/README.md` D-4).
+- **Context:** Several admin-only actions changed data without writing to `audit_logs`, so nobody could later tell
+  who did what. These were verification approve and reject, review hide and show, and feature flag changes. When an
+  admin deleted another person's post, comment or chat message through the ordinary delete routes, that was a hard
+  delete, so the evidence was gone. An admin deleting a group they do not run was not recorded either.
+- **Decision:**
+  - Each of these actions writes one audit row with the admin's id, email, IP and user agent (`auditActor(req)` in
+    `backend/lib/auditLogger.ts`): `verification.approve`/`reject`, `review.hide`/`show` (only on a real change),
+    `flag.set` (only when saved), `post.remove`, `comment.remove`, `message.remove` and `conversation.delete`.
+  - An admin deleting someone else's post, comment or message now soft-removes it with `removeContent`
+    (`lib/moderation.ts`), the same as the admin panel and the report tools. The reason comes from `body.reason`, or
+    "Removed by an admin" if none is given.
+  - A person deleting their own content, and a post's author deleting a comment on their post, are unchanged: a hard
+    delete with no audit row.
+  - Verification approve now runs in one transaction.
+- **Sources:** OWASP ASVS 5.0 V16 (security logging: log security-relevant and administrative actions with who, what
+  and when); OWASP Top 10:2025 A09 (security logging and alerting failures); `docs/trust-safety/ABUSE_REPORTING.md`
+  §3.3 (removed content is kept as evidence).
+- **Rejected:** an audit row but keeping the hard deletes (the record would say content was removed, with no way to
+  see what it was); requiring a reason on the ordinary delete routes (it would break the current admin UI calls; the
+  admin panel's own route already requires one).
+- **How to reverse:** remove the `auditLog` calls, and in `routes/posts.ts` and `routes/messages.ts` drop the admin
+  branch so the hard delete runs again. No schema change.
+
+### 2026-12-25 — Landing page: "Post a photo. Get a website.", for everyone, in the logo blue
+
+- **Status:** Accepted (owner, 24–25 Dec 2026, in previews with screenshots: "make preview win … almost 10/10",
+  "Preview stacked cards", the core concept audit against the KAMA application, "Preview option A", the four
+  points on services, Ethiopia, "try free" and "shop near you", "only focus what this platform has and provides",
+  "don't mention any institution", "social business network", "only consistent logo type blue color", "make the
+  header the same as the footer", then "Build it properly"). Details marked *Proposed* below are Claude's wording
+  inside the owner's direction: **Proposed (owner to confirm)**.
+- **Decision owner:** Project owner
+- **Context:** Audited against the KAMA Track 2 application, the page scored about 5/10 on saying what Nodbusiness
+  is: the headline was abstract, the page spoke only to sellers of products, it compared itself with other
+  platforms, and the hero was navy with a blue glow, which the owner felt looks AI-made.
+- **Decision (the final page):**
+  1. **Hero.** Label "Social business network". Headline **"Post a photo. Get a website."** Line: "Write a few
+     words, and your website goes live in your followers' feed. Change it any time. Offer your products and
+     services and find what you need: here everyone gives and gets." (`landing.heroLineC`, shown whole with a
+     short blinking cursor). Three steps: Post photos and write · It's live for your followers · Offer and find
+     (hidden under 700 px tall). Buttons **Try it free** (also in the header and the closing section) and
+     **Discover near you** (opens `/nearby`); links **See a demo account** and "Or explore as a guest". Under the
+     buttons: "Free to start · Paid straight to you". "Made in Addis Ababa" is not shown.
+     The promise is real: the first publish of a website posts it in the owner's followers' feeds and notifies
+     them (backend `routes/showrooms.ts`, `announceShowroomPublished`, tested).
+  2. **One colour.** The hero and the closing section are the flat logo blue `#2563eb` (`bg-brand-blue`) in both
+     themes: no navy, glow or gradient. The header is the footer's colour (`bg-inverse`) in each theme. On blue,
+     all text is solid white (5.2:1), the main button is white with blue text, outlines have no see-through fill,
+     and hover darkens the blue. Supersedes the "dark hero" of 2026-11-14 and the gradient exception in
+     `docs/brand/COLOR_SYSTEM.md`.
+  3. **Everything in one app** (*Proposed* wording): eight features that exist (a website from a post, live for
+     your followers, change it any time, offer anything, two feeds, orders and bookings, paid straight to you,
+     chat and reviews). It replaces "Selling in chats?", the three "How it works" steps and "In every account".
+  4. **One app, two feeds:** stills of the real Personal and Business feeds with three lines (friends bring
+     discovery, profiles and chats bring trust, the community brings you back).
+  5. **Demo websites** (*Proposed* names and prices, labelled "Demo"): a café, a guesthouse and a hair salon,
+     stacked on phones and three across from tablets, with local photos from the templates and an inline blurred
+     copy while they load. "Looking for something?" covers shops, food, rooms, services and offices, ordered or
+     booked without an account.
+  6. **For every kind:** people and creators (a CV, a portfolio or a page of your work) first, then shops and
+     restaurants, services and hotels, companies, government offices.
+  7. **Questions** (*Proposed* wording): seven answers, each a documented fact (free level and prices, no
+     commission, direct payment, no code, guests, Amharic, who is behind it).
+  8. **No other names.** The page names no other platform, payment provider, bank or photo site, in English or
+     Amharic; the photo credit names the photographers only (the Unsplash licence does not require naming it). A
+     unit test fails if one appears.
+  9. **Also on the page** (landing review 2026-12-24): proof placeholders shown only on preview builds; the
+     clips in the sections they belong to; Noto Sans Ethiopic for Amharic; Organization and WebSite JSON-LD; the
+     canonical `/landing`.
+- **Measured (production build, 25 Dec 2026):** Lighthouse on a phone 79–81 performance, 100 accessibility, 100
+  SEO; axe 0 problems in both themes; nothing wider than a 320 px screen; 688 words. The hero fits one screen on
+  the 15 devices of `e2e/landing-hero-fit.spec.ts`, in both themes and languages.
+- **Sources:** WCAG 2.2 1.4.3 and 1.4.11 (contrast), the KAMA Track 2 application, the core concept audit (Claude
+  Docs report, tab "Core concept audit").
+- **Options rejected:** keeping "Build it. Connect & share it. Buy or sell it." (abstract; kept in the
+  translations); "Social commerce for Ethiopia" (draws a border); "Start selling free" and "Shop near you" (only
+  sellers and shops); a before-and-after against chat apps (names other platforms); navy with a glow; a blue
+  header (the owner chose the footer's colour).
+- **Not changed, for the owner:** the video descriptions in `PromoGuide` name YouTube and WhatsApp because the
+  videos show those contact fields; the "Offer anything" card still says "or simply your CV".
+- **How to reverse:** each old text key stays in `locales/*.json` (`heroBuild`, `heroConnect`, `heroSell`,
+  `heroLineA`, `heroLineB`, `startSelling`, `shopNear`, `tryDemoLink`, `chats.*`, `steps.*`, `modules.*`,
+  `proofLocal`); swap the `tr()` key back in `components/landing/LandingContent.tsx`. For the colours, put back
+  `bg-hero-navy` with its radial gradient on the hero and the closing section, and `bg-hero-ink/85` on the header.
+- **Consequences:** `components/landing/LandingContent.tsx`, `LandingControls.tsx`, `components/promo/PromoGuide.tsx`
+  (the link variant's text is solid white), `app/landing/page.tsx`, `app/globals.css`, `public/landing/demo-*`,
+  `locales/en.json`, `locales/am.json`, `language/*.xlsx`, `test/landing/landingContent.test.tsx`,
+  `e2e/landing-hero-fit.spec.ts`, the module notes, `docs/brand/COLOR_SYSTEM.md`. Amends the 2026-11-14 landing
+  decisions and the 2026-12-24 hero line.
+
+### 2026-12-25 — Guests open the feed; the landing shows the real feeds; one blue, sticky feed switch
+
+- **Status:** Accepted (owner, 25 Dec 2026, "Build it properly" after three previews)
+- **Decision owner:** Project owner
+- **Decision:**
+  1. **Opening the app goes to the feed for everyone.** `/` redirects to `/feed`; guests browse the public
+     business feed with the "Browsing as a guest" banner (2026-10-16 rules unchanged). The landing page stays
+     at `/landing`, linked as "Landing" in the guest top bar. Before, guests were sent to `/landing`.
+  2. **"One app, two feeds" on the landing shows screens of the real app,** 360 × 844 like a phone, each with
+     the Social | Business switch on top and its own tab selected. The Social screen shows a post with its
+     "…" menu open on **Personal Profile · Active / Business Profile**, and a line under both screens reads
+     "On every post, switch between the person and their business in one tap." The Business screen shows a
+     clinic's contact strip, then a fashion house's products with Order buttons.
+  3. **The Social | Business switch** is the brand blue (`bg-primary`) for whichever tab is selected, and
+     sticks under the 56 px top bar (`sticky top-14`) so the feed can be switched from anywhere.
+- **Why:** The owner wants people to explore before signing up, to see on the landing that one person is both a
+  person and a business and can switch easily, and one consistent blue instead of purple for the Business tab.
+- **How the screens were made:** from the app on the local stack with the Demo sample data, dark theme. For the
+  picture only: the floating help and assistant buttons, post tickers on the Social screen and the local test
+  shop were hidden, and the clinic card was placed above the fashion house as on the live site. All names and
+  businesses are the fictional Demo samples; the faces are the Demo seed's stock photos.
+- **Options rejected:** using the owner's screenshots as they were (open profile menus from another session,
+  floating buttons over the content, not sharp at every size); purple kept for Business in the switch.
+- **Not changed:** the business identity purple elsewhere (avatars, cards, badges); the captions "Personal feed"
+  and "Business feed"; the switch labels have no Amharic translation yet and show in English.
+- **How to reverse:** `app/page.tsx` — put back the `access_token` cookie check and `redirect('/landing')` for
+  guests. `components/feed/FeedModeTabs.tsx` — drop `sticky top-14 z-30` and set
+  `style={{ background: IDENTITY[tab.value].css }}` on the selected tab. `components/landing/LandingContent.tsx` —
+  the old stills (`/promo/hero-start-*-poster.webp`, `HERO_SHOT`) and texts (`feeds.*.alt`) are still there.
+- **Consequences:** `frontend-next/app/page.tsx`, `components/feed/FeedModeTabs.tsx`,
+  `components/landing/LandingContent.tsx`, `public/landing/feed-{social,business}-{360,576}.webp`,
+  `locales/en.json`, `locales/am.json`, `language/*.xlsx`, `test/app/rootPage.test.ts`,
+  `test/feed/feedModeTabs.test.tsx`, `test/landing/landingContent.test.tsx`, the module notes and
+  `docs/Production/frontend-next/app-routes.md`. Amends 2026-10-16 (guests) and 2026-11-26 (navigation).

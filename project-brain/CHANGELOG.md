@@ -1,5 +1,44 @@
 # Project Brain Changelog
 
+## 2026-12-25 — Admin actions are audited; admin deletions are soft removals
+
+- Owner decision (DECISIONS 2026-12-25, QA pass 2 D-4): verification approve and reject, review hide and show,
+  feature flag changes, and admin deletion of someone else's post, comment, message or group now write an audit row.
+  Admin deletions through the ordinary delete routes are soft removals kept as evidence.
+
+## 2026-12-25 — Gift terms are saved on the order
+
+- Owner decision (DECISIONS 2026-12-25, QA pass 2 D-3): a gift card or package code is issued with the value, visits
+  and validity the buyer saw when ordering, even if the offer is edited before the payment is confirmed
+  (`migrate139`).
+
+## 2026-12-25 — Coupon uses are reserved when the order is placed
+
+- Owner decision (DECISIONS 2026-12-25, QA pass 2 D-2): an open order holds one use of its coupon, so a single-use
+  code can no longer be spent by many unpaid orders (422 `COUPON_USED_UP`). Cancelled and expired orders give the use
+  back.
+
+## 2026-12-25 — Limits on free holds by guests
+
+- Owner decision (DECISIONS 2026-12-25, QA pass 2 D-1): at most 3 open unpaid bookings and 10 places per customer per
+  business, and a guest confirms the booking from the emailed link; until then it holds its place for 30 minutes and
+  the business is not told. Rooms, rentals, tours, classes and appointments; `migrate138.js`.
+
+## 2026-12-24 — QA pass 2: payments, bookings and moderation
+
+- Three reviews of the older flows that handle money and safety (`note/2026-12-24-qa-pass/README.md`, pass 2):
+  13 bugs fixed with 16 tests that fail on the old code. Among them: held evidence could be deleted, an admin could
+  dismiss a report on their own post, a hidden review could be replaced, lapsed booking holds could be confirmed, a
+  paid gift card could stay without a code, sellers saw the guest's replay key, and the receipt form was unbounded.
+- Six items need the owner (D-1 to D-6), led by free capacity holds by guests and coupon reservation.
+
+## 2026-12-24 — QA pass: waiting list limits and memberships
+
+- QA pass on the local stack (`note/2026-12-24-qa-pass/README.md`): four bugs fixed with tests (the daily email limit
+  could be reset, a membership could block account deletion, sending after the plan ended, a long phone number).
+- Waiting list (owner: "Apply both"): at most 10 of the 30 daily emails and 200 new people a day per website; a join no
+  longer tells whether someone is listed (DECISIONS "Waiting list section (Pro)", points 6 to 8).
+
 ## 2026-12-24 — The page guide no longer scrolls the page for its first step
 
 - In Safari, opening the guide on the landing page scrolled the page away under the fixed header. A step already in view
@@ -266,6 +305,11 @@
 - Sample photos batch 102: nine weak About and gallery photos replaced.
 - Sample photos batch 103: nine weak About and gallery photos replaced.
 - Sample photos batch 104: eight weak About and gallery photos replaced.
+- Sample photos batch 105: seven weak gallery photos replaced.
+- Sample photos batch 106: six weak gallery photos replaced.
+- Sample photos batch 107: eight weak gallery photos and one About photo replaced; the photo review scripts are now kept in the repository.
+- Sample photos batch 108: four weak top photos, two About photos and three gallery photos replaced.
+- Sample photos batch 109: five weak top photos, one About photo and three gallery photos replaced.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

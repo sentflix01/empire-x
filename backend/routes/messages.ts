@@ -28,7 +28,8 @@ import { getRedis } from '../lib/redis';
 import * as apiError from '../lib/apiError';
 import type { Redis as RedisClient } from 'ioredis';
 import { classify, decide } from '../lib/clef';
-import { flagContent } from '../lib/moderation';
+import { HELD_FOR_REVIEW, cleanReason, deletionHitsHold, flagContent, removeContent } from '../lib/moderation';
+import { auditActor, auditLog } from '../lib/auditLogger';
 import { isEmoji } from '../lib/emoji';
 import {
   acceptChatPhoto, CHAT_PHOTO_LINK_SECONDS, chatPhotoPrefix, isOwnChatPhotoRef, MODERATOR_PHOTO_LINK_SECONDS,
@@ -752,8 +753,15 @@ async function deleteMessage(req: Request, res: Response) {
     if (mine && !isAdmin(req) && Date.now() - new Date(msg.created_at).getTime() > DELETE_FOR_EVERYONE_WINDOW_MS) {
       apiError.validationError(res, 'Messages can be deleted for everyone within 24 hours of sending'); return;
     }
-    await pool.query('DELETE FROM messages WHERE id=$1', [msg.id]);
-    await refreshLastMessage(pool, String(msg.conversation_id));
+    if (!mine) {
+      // An admin removing someone else's message: a soft removal kept as evidence, with an audit row (QA pass 2 D-4).
+      const reason = cleanReason((req.body as Record<string, unknown> | undefined)?.reason) ?? 'Removed by an admin';
+      await removeContent(pool, 'message', String(msg.id), req.user!.id, reason);
+      await auditLog({ ...auditActor(req), action: 'message.remove', entity_type: 'message', entity_id: String(msg.id), metadata: { reason, owner_id: msg.sender_id, conversation_id: msg.conversation_id, via: 'message_delete' } });
+    } else {
+      await pool.query('DELETE FROM messages WHERE id=$1', [msg.id]);
+      await refreshLastMessage(pool, String(msg.conversation_id));
+    }
     emitMessageDeleted(String(msg.conversation_id), String(msg.id));
     res.json({ success: true });
   } catch (err) { fail(res, err, 'delete the message'); }
@@ -872,7 +880,12 @@ router.delete('/conversations/:id', requireAuth, async (req: Request, res: Respo
     const found = await loadForMember(req, res, req.params.id); if (!found) return;
     if (found.conv.type === 'dm' && !isAdmin(req)) { apiError.validationError(res, 'One-to-one chats can’t be deleted for both people'); return; }
     if (found.role !== 'admin' && !isAdmin(req)) { apiError.forbidden(res, 'Only group admins can delete the group'); return; }
+    if (await deletionHitsHold(pool, 'conversation', found.conv.id)) { res.status(423).json(HELD_FOR_REVIEW); return; }
     await pool.query('DELETE FROM conversations WHERE id=$1', [found.conv.id]);
+    if (found.role !== 'admin') {
+      // A platform admin who is not a group admin deleted the chat: audited (QA pass 2 D-4).
+      await auditLog({ ...auditActor(req), action: 'conversation.delete', entity_type: 'conversation', entity_id: found.conv.id, metadata: { type: found.conv.type, members: found.ids.length } });
+    }
     emitMembersChanged(found.conv.id, found.ids);
     for (const id of found.ids) removeUserFromConversationRoom(id, found.conv.id);
     res.json({ success: true });

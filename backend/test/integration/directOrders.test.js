@@ -127,7 +127,7 @@ describe('expiry', () => {
     pool.query.mockResolvedValueOnce({ rows: [{ id: 'o1', seller_id: 'seller-1', buyer_id: null, product_title: 'Coffee' }] }).mockResolvedValue({ rows: [] });
     await expect(directOrders.expireStaleDirectOrders()).resolves.toBe(1);
     const sql = pool.query.mock.calls[0][0];
-    expect(sql).toMatch(/payment_provider='direct' AND payment_expires_at < NOW\(\)/);
+    expect(sql).toMatch(/payment_provider='direct' AND \(\(payment_expires_at < NOW\(\)[\s\S]*OR \(unconfirmed_until < NOW\(\)/);
     expect(sql).toMatch(/status IN \('requested','awaiting_payment','payment_reported'\)/);
     // Bookings paid at the visit close a day after their time if nobody marks them (Beauty audit F-004).
     expect(sql).toMatch(/product_type='appointment' AND status='confirmed' AND deposit_amount IS NULL/);

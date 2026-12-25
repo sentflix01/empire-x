@@ -180,7 +180,7 @@ describe('PUT /api/orders/:id', () => {
     updateRecord.mockResolvedValueOnce({ id: 'ea37b42b-1c3b-4095-8f13-dc801405f2f5', status: 'completed' });
     const res = await request(buildApp()).put('/api/orders/ea37b42b-1c3b-4095-8f13-dc801405f2f5').send({ status: 'completed' });
     expect(res.status).toBe(200);
-    expect(updateRecord).toHaveBeenCalledWith('orders', 'ea37b42b-1c3b-4095-8f13-dc801405f2f5', { status: 'completed' });
+    expect(updateRecord).toHaveBeenCalledWith('orders', 'ea37b42b-1c3b-4095-8f13-dc801405f2f5', { status: 'completed' }, { whereStatus: 'completed' });
   });
 
   it('strips money and identity columns from party updates', async () => {

@@ -225,7 +225,8 @@ export async function createRecord<T extends Record<string, unknown>>(
 export async function updateRecord<T extends Record<string, unknown>>(
   table: string,
   id: string,
-  data: Record<string, unknown>
+  data: Record<string, unknown>,
+  opts: { whereStatus?: string } = {},
 ): Promise<T | null> {
   validateTable(table);
   const keys = Object.keys(data).filter(
@@ -234,9 +235,11 @@ export async function updateRecord<T extends Record<string, unknown>>(
   if (!keys.length) throw new Error('No data to update');
   const sets   = keys.map((k, i) => `${sanitizeColumn(k)} = $${i + 1}`).join(', ');
   const values = keys.map(k => data[k]);
+  // whereStatus: change the row only while it still has this status (null when it changed meanwhile).
+  const guarded = opts.whereStatus !== undefined;
   const { rows } = await pool.query(
-    `UPDATE ${table} SET ${sets}, updated_at = NOW() WHERE id = $${keys.length + 1} RETURNING *`,
-    [...values, id]
+    `UPDATE ${table} SET ${sets}, updated_at = NOW() WHERE id = $${keys.length + 1}${guarded ? ` AND status = $${keys.length + 2}` : ''} RETURNING *`,
+    guarded ? [...values, id, opts.whereStatus] : [...values, id]
   );
   return (rows[0] as T) ?? null;
 }

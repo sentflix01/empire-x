@@ -2,6 +2,7 @@ import { Router } from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import multer from 'multer';
 import pool from '../db/pool';
+import { auditActor, auditLog } from '../lib/auditLogger';
 import logger from '../lib/logger';
 import { requireAuth, requireAdmin } from '../middleware/auth';
 import { personProfileJoin } from '../lib/personProfile';
@@ -196,27 +197,36 @@ router.get('/:id/documents', requireAuth, async (req: Request, res: Response) =>
 
 router.put('/:id/approve', requireAuth, requireAdmin, async (req: Request, res: Response) => {
   const { note } = req.body as { note?: string };
+  // One transaction: the request is never approved while the profile is not (QA pass 2 D-4).
+  const client = await pool.connect();
   try {
-    const { rows } = await pool.query(
+    await client.query('BEGIN');
+    const { rows } = await client.query(
       `UPDATE verification_requests SET status='approved',admin_note=$1,resolved_at=NOW() WHERE id=$2 RETURNING user_id,verification_type`,
       [note ?? null, req.params.id],
     );
-    if (!rows.length) { res.status(404).json({ error: 'Request not found' }); return; }
+    if (!rows.length) { await client.query('ROLLBACK'); res.status(404).json({ error: 'Request not found' }); return; }
     const { user_id, verification_type } = rows[0] as { user_id: string; verification_type: string };
-    await pool.query(`UPDATE user_profiles SET is_verified=TRUE,verification_type=$1,verified_at=NOW() WHERE user_id=$2`, [verification_type, user_id]);
-    await pool.query('UPDATE users SET is_verified=TRUE WHERE id=$1', [user_id]);
+    await client.query(`UPDATE user_profiles SET is_verified=TRUE,verification_type=$1,verified_at=NOW() WHERE user_id=$2`, [verification_type, user_id]);
+    await client.query('UPDATE users SET is_verified=TRUE WHERE id=$1', [user_id]);
+    await client.query('COMMIT');
+    await auditLog({ ...auditActor(req), action: 'verification.approve', entity_type: 'verification_request', entity_id: req.params.id, metadata: { user_id, verification_type, note: note ?? null } });
     res.json({ success: true });
-  } catch { res.status(500).json({ error: 'Failed to approve request' }); }
+  } catch {
+    await client.query('ROLLBACK').catch(() => undefined);
+    res.status(500).json({ error: 'Failed to approve request' });
+  } finally { client.release(); }
 });
 
 router.put('/:id/reject', requireAuth, requireAdmin, async (req: Request, res: Response) => {
   const { note } = req.body as { note?: string };
   try {
     const { rows } = await pool.query(
-      `UPDATE verification_requests SET status='rejected',admin_note=$1,resolved_at=NOW() WHERE id=$2 RETURNING id`,
+      `UPDATE verification_requests SET status='rejected',admin_note=$1,resolved_at=NOW() WHERE id=$2 RETURNING id, user_id, verification_type`,
       [note ?? null, req.params.id],
     );
     if (!rows.length) { res.status(404).json({ error: 'Request not found' }); return; }
+    await auditLog({ ...auditActor(req), action: 'verification.reject', entity_type: 'verification_request', entity_id: req.params.id, metadata: { user_id: rows[0].user_id, verification_type: rows[0].verification_type, note: note ?? null } });
     res.json({ success: true });
   } catch { res.status(500).json({ error: 'Failed to reject request' }); }
 });

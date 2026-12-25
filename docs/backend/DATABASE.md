@@ -138,6 +138,8 @@ psql $DATABASE_URL -c "\dt"  # list all tables
 | `migrate135.js` | Waiting list section (DECISIONS 2026-12-24): `waiting_list_entries`, one open wait per person and item. Goes with the website and with the visitor's account; `lib/waitingList.ts` deletes entries 30 days after the person was told, or after 12 months. New table only; rollback in the file header. |
 | `migrate136.js` | Loyalty card section (DECISIONS 2026-12-24): `loyalty_cards` (one per customer and business, with the rule the customer saw), `loyalty_rewards` (rewards given) and `loyalty_used_orders` (orders a reward used). Stamps are counted from `orders`, not stored. New tables only; rollback in the file header. |
 | `migrate137.js` | Memberships section (DECISIONS 2026-12-24): `memberships`, one row per paid period, made with its order and dated when the seller confirms the payment. New table only; rollback in the file header. |
+| `migrate138.js` | Limits on free holds by guests (DECISIONS 2026-12-25): `orders.unconfirmed_until` (a guest's booking holds its place only until then, unless confirmed from the email) and `orders.contact_code_hash` (SHA-256 of the emailed code), plus an index on `(business_id, lower(buyer_email))` for open orders. Additive; rollback in the file header. |
+| `migrate139.js` | Gift terms are saved on the order (DECISIONS 2026-12-25): `orders.gift_kind`, `gift_value`, `gift_visits` and `gift_valid_days`, written when a gift order is placed and used to issue its code, so an offer edited later does not change what the buyer paid for. Backfills open gift orders without a code from their offer. Additive; rollback in the file header. |
 
 Mewacho and the other deferred areas are not mounted in the launch app. Their historical schemas and records are retained; see `docs/product/POST_LAUNCH_FEATURES.md` before considering data cleanup or a future rebuild.
 
@@ -147,7 +149,7 @@ Mewacho and the other deferred areas are not mounted in the launch app. Their hi
 
 When you need to add a new column, table, or index:
 
-1. Create `backend/db/migrateN.js` with the next free number (after `migrate137.js`; 117 to 128 are taken on an open branch; check `ls backend/db/migrate*.js`). Never reuse a number
+1. Create `backend/db/migrateN.js` with the next free number (after `migrate139.js`; 117 to 128 are taken on an open branch; check `ls backend/db/migrate*.js`). Never reuse a number
 2. Follow the existing pattern:
 ```js
 require('dotenv').config({ path: require('path').join(__dirname, '../.env') });

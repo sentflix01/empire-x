@@ -340,8 +340,10 @@ Accepts `content`, `image_url` (string or `null` to remove the photo) and `post_
 Changing `content` or `image_url` sets `edited_at`, which the feed shows as "Edited", and re-syncs the post's hashtags.
 
 ### DELETE /api/posts/:id
-Delete a post. Only the author or an admin. This is a hard delete. Comments, hashtag links and poll votes cascade. Likes and saves (bookmarks) of the post are removed, and hashtag post counts are decremented.
+Delete a post. Only the author or an admin. The author's delete is a hard delete. Comments, hashtag links and poll votes cascade. Likes and saves (bookmarks) of the post are removed, and hashtag post counts are decremented.
 **Response:** `{ "success": true }`
+
+An admin deleting someone else's post (or comment, through `DELETE /api/posts/:postId/comments/:commentId`) soft-removes it instead. It is hidden everywhere but kept as evidence, with an optional `{ "reason" }` in the body (default "Removed by an admin"), and an audit row is written. The response adds `"removed": true` (DECISIONS 2026-12-25).
 
 ### POST /api/posts/:id/like
 Like or unlike a post. Requires auth.
@@ -562,7 +564,9 @@ Same body as `POST /api/direct-orders` or `POST /api/direct-orders/cart` (withou
 line_total }], subtotal, coupon_code, discount, delivery_method, delivery_zone, delivery_fee, total }`.
 Prices always come from the database (`backend/lib/checkoutPricing.ts`); a price in the body is
 ignored. Total = subtotal − discount + delivery fee; the delivery fee is 0 when subtotal − discount
-reaches the zone's `free_over`. **422** with `code`: `COUPON_INVALID`, `COUPON_MINIMUM`,
+reaches the zone's `free_over`. **422** with `code`: `COUPON_INVALID`, `COUPON_MINIMUM`, `COUPON_USED_UP` (an open order holds one use of a
+coupon from the moment it is placed, so a code with a usage limit is refused once open and paid orders reach it;
+DECISIONS 2026-12-25),
 `OPTION_REQUIRED`, `OUT_OF_STOCK`, `MIXED_SHOPS` (items from two shops), `TOTAL_TOO_HIGH`,
 `VALIDATION_ERROR`. **503 `FEATURE_OFF`:** a coupon, option or cart while its flag is off.
 Placing an order (`POST /api/direct-orders` or `/cart`) at a shop with active delivery areas also needs
@@ -770,6 +774,13 @@ Builder A; `backend/routes/businessTours.ts`, `backend/lib/tours.ts`, `backend/r
   `product_type: 'tour'`, `tour_departure_id`, `event_date` = the departure date, `guest_count` = people,
   `total_price` = price per person × people, held 48 hours like rooms. Seats are counted under a row lock:
   **409 `SEATS_UNAVAILABLE`** with `seats_left`; a closed departure is **404**, one already left is **422**.
+- **Limits on free holds** (rooms and rentals, tours, classes, appointments; DECISIONS 2026-12-25): one customer
+  (same email, phone or account) has at most 3 open unpaid bookings and 10 places at a business, otherwise **429
+  `HOLD_LIMIT`** with `limits`. A guest who is not signed in gets `order.unconfirmed_until` (30 minutes): the booking
+  holds its place only until then, and the business is told only once the guest confirms.
+  `POST /api/direct-orders/link/:token/confirm-contact { code }` takes the code from the emailed link
+  (`/order/<token>?confirm=<code>`): **200** `{ confirmed, order }`, **400 `CONFIRM_CODE_INVALID`**, **409
+  `HOLD_LAPSED`** after the 30 minutes. Confirm-payment and set-price refuse a lapsed booking the same way.
 - `POST /api/direct-orders/event-request` (flag `date_requests`) `{ showroom_id, event_date, guest_count, event_type
   (Wedding · Engagement · Birthday · Meeting or conference · Holiday party · Other), details?, buyer_* }`: only for a
   published site with an `event_request` section; a `requested` order, `product_type: 'event'`, priced by the owner.
@@ -1511,7 +1522,7 @@ A fresh link for one photo message whose link expired: `{ "url", "expires_at" }`
 ### PUT /api/messages/:id · DELETE /api/messages/:id · POST /api/messages/:id/forward
 The older `/api/messages/messages/:id…` paths still work.
 - **Edit:** your own text messages, within 15 minutes. The message is marked `edited`.
-- **Delete for everyone:** your own messages, within 24 hours (site admins: any). The chat list summary is refreshed.
+- **Delete for everyone:** your own messages, within 24 hours. The chat list summary is refreshed. A site admin can remove anyone's message: it is soft-removed (kept as evidence, optional `{ "reason" }`) and audit-logged (DECISIONS 2026-12-25).
 - **Forward:** `{ "target_conversation_id" }`. You must be in both chats and allowed to post in the target. Otherwise you get 404 for the source and 403 for the target.
 
 ### Reactions and pins
