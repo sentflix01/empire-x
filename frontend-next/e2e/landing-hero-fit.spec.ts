@@ -84,7 +84,7 @@ async function measure(page: Page) {
       headline: hero.querySelector('h1'),
       lead: hero.querySelector('h1 + p'),
       startFree: hero.querySelector('[data-testid="hero-start"]'),
-      tryDemo: [...hero.querySelectorAll('button')].find((b) => /try (the )?demo/i.test(b.textContent ?? '') || /ዲሞ|ማሳያ/.test(b.textContent ?? '')) ?? null,
+      tryDemo: [...hero.querySelectorAll('button')].find((b) => /try (the )?demo|demo account/i.test(b.textContent ?? '') || /ዲሞ|ማሳያ/.test(b.textContent ?? '')) ?? null,
       guest: hero.querySelector('[data-page-guide="landing-guest"]'),
       media: hero.querySelector('[data-testid="hero-media"]'),
       // The video slider on phones and tablets at least 600 px tall: the phone, its arrows, the

@@ -20,17 +20,19 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import {
-  Check,
   ChevronDown,
-  X,
+  Pencil,
+  Rss,
+  Layers,
+  ClipboardList,
+  Wallet,
+  Camera,
   ArrowRight,
   BedDouble,
-  Bot,
   Building2,
   ChevronLeft,
   ChevronRight,
   Smartphone,
-  CreditCard,
   Landmark,
   LayoutGrid,
   LayoutTemplate,
@@ -38,7 +40,6 @@ import {
   MapPin,
   MessageCircle,
   Package,
-  Rocket,
   ShoppingBag,
   Star,
   Store,
@@ -75,13 +76,14 @@ const ON_BLUE_OUTLINE = `${CTA} border border-white/40 text-white hover:bg-white
 /**
  * Questions a first-time seller or buyer asks before signing up (landing review 2026-12-24). Every
  * answer is a documented fact: no commission and no money held (decision 2026-10-16), the levels
- * and prices (decision 2026-12-23, lib/sectionPlanRequirement.ts), direct payment by Telebirr or
- * bank, guest browsing, English and Amharic. Change an answer only when the decision changes.
+ * and prices (decision 2026-12-23, lib/sectionPlanRequirement.ts), direct payment to the seller,
+ * guest browsing, English and Amharic. Change an answer only when the decision changes.
  */
 const FAQ = [
   { key: 'free', q: 'Is Nodbusiness free?', a: 'Yes. Every account can run one business on the Free level, with a website, products and services, the feeds and messages. Premium (700 Birr a month) and Pro (1,500 Birr a month) add more kinds of website sections. A year costs the same as 10 months.' },
   { key: 'commission', q: 'Does Nodbusiness take a cut of my sales?', a: 'No. There is no commission on sales. Customers pay you directly, and Nodbusiness never holds the money.' },
-  { key: 'pay', q: 'How do customers pay me?', a: 'Straight to you, by Telebirr or bank transfer. You confirm the payment in your orders, and the customer can review you once the order is complete.' },
+  // No payment provider or bank is named on the landing page (owner, 25 Dec 2026): the answer says how it works.
+  { key: 'pay2', q: 'How do customers pay me?', a: 'Straight to you, by the payment method you share with your customers. You confirm the payment in your orders, and the customer can review you once the order is complete.' },
   { key: 'skills', q: 'Do I need to know design or code?', a: 'No. Start from a ready template and change the words, prices and photos right on the page. If you can post a photo, you can build your website.' },
   { key: 'guests', q: 'Can customers find me without an account?', a: 'Yes. Anyone can look through the marketplace, the showroom websites and the Business feed as a guest, and shops near them come first.' },
   { key: 'amharic', q: 'Does it work in Amharic?', a: 'Yes. The app works in English and Amharic. Switch with the EN / አማ button at the top of the page.' },
@@ -104,15 +106,18 @@ type Item = { key: string; title: string; desc: string; Icon: LucideIcon };
 const DEMOS = [
   { key: 'cafe', photo: 'cafe', name: 'Bunna Corner Café', kind: 'Café · Menu and orders', items: [['Macchiato', '60'], ['Black coffee', '45'], ['Chechebsa', '180']] },
   { key: 'hotel', photo: 'guesthouse', name: 'Entoto View Guesthouse', kind: 'Hotel · Rooms and bookings', items: [['Single room', '2,400'], ['Double room', '3,600'], ['Family room', '5,200']] },
-  { key: 'boutique', photo: 'fashion', name: 'Habesha Threads', kind: 'Fashion · Products', items: [['Hand-woven cotton dress', '4,500'], ['Netela scarf', '850'], ['Linen shirt', '1,900']] },
+  // A service, not only products (owner, 25 Dec 2026). Was the 'boutique' fashion shop (photo 'fashion', still in public/landing/).
+  { key: 'salon', photo: 'salon', name: 'Selam Hair Studio', kind: 'Salon · Services and bookings', items: [['Wash and blow-dry', '350'], ['Box braids', '1,200'], ['Colour', '900']] },
 ] as const;
 
 /**
  * The demos' photos are the templates' own sample photos (Unsplash licence), copied into
  * public/landing/ so a visitor's browser never contacts a third party on this page.
- * Credited as the Unsplash guidelines ask (lib/samplePhotoCredits.ts holds the same names).
+ * The photographers are credited by name (lib/samplePhotoCredits.ts holds the same names); the
+ * licence does not require naming the photo site, and no other platform is named on the landing
+ * page (owner, 25 Dec 2026). The salon photo is the Hair Salon template's, by Adam Winger.
  */
-const DEMO_PHOTO_CREDITS = ['Daniel Lincoln', 'visualsofdana', 'Prudence Earl'] as const;
+const DEMO_PHOTO_CREDITS = ['Daniel Lincoln', 'visualsofdana', 'Adam Winger'] as const;
 const demoPhoto = (photo: string, width: 480 | 800) => `/landing/demo-${photo}-${width}.webp`;
 /**
  * A 20 × 15 copy of each photo, inline (under 250 bytes), shown blurred until the photo arrives,
@@ -121,6 +126,7 @@ const demoPhoto = (photo: string, width: 480 | 800) => `/landing/demo-${photo}-$
 const DEMO_BLUR: Record<string, string> = {
   cafe: 'data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAAAwBACdASoUAA8APu1iqU2ppaOiMAgBMB2JZQDG9CHw5V1Xv32GEo0ttgAA/uTIo3UGKQRMASS4G//4cLw845sdCw8SpMytO/kD3inh7ypc3vGiZpcX6NKTl4pjnLkkZksDrPouw8tC76AA',
   guesthouse: 'data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAAAQBACdASoUAA8APu1iqU2ppaOiMAgBMB2JZgCdMoAC5C7MeDWWOWWJgAD+TRMIOyNFo51TGk7wpUi2z0gFEWbQdMP5Yaxjpgrpc06DfLZJg8XhJsYTKICfs5vdQEtYtvSRlOj314iIj/7qWEuPRobP+tRaQtULHHa4amR3/skSBzcDkM5QGNJKvGq0n2vL46gAAA==',
+  salon: 'data:image/webp;base64,UklGRqYAAABXRUJQVlA4IJoAAACQBACdASoUAA8APu1iqU2ppaOiMAgBMB2JZgC06dwLgxbaPcOngQzpHEQYWkAA/raQwvWq4NOMi5QU0H6bfQe3rtDrXWyBXAOOIYtZTeK1ytE2zrmeXM8ba5nZ6cXLqupL1ds4ga5UprHcIfBbfWP9RXQFl98Sh41OstNIulJtD87iGnA722vuYboNoMNJmBbFrUMynd8T4gAA',
   fashion: 'data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAADQAwCdASoUAA8APu1iqU2ppaOiMAgBMB2JYgDA3CPxYUSJIAiJJkQA/o4hvJer6TS54VztYa0oLlsea4VXYTvmrTUTb3/1uoj+dZtm8o/ct0RUJ0hW7h0uRQJ2TTwabmZTOZptCY/kC93t7t6wplK9jVmDeqzBb6TQ2nPgnw4td7Qt6lqgr8UDWFYtDLDUAAA=',
 };
 
@@ -134,58 +140,47 @@ const SHOW_PROOF_PLACEHOLDERS =
 
 const BUY_LINKS = [
   { href: '/marketplace', label: 'Marketplace', Icon: ShoppingBag },
-  { href: '/nearby', label: 'Shops near you', Icon: MapPin },
+  { href: '/nearby', label: 'Near you', Icon: MapPin, key: 'nearby2' },
   { href: '/showrooms', label: 'Showroom websites', Icon: Store },
-  { href: '/businesses', label: 'Hotels & services', Icon: BedDouble },
+  { href: '/businesses', label: 'Services & offices', Icon: BedDouble, key: 'businesses2' },
 ] as const;
 
 const AUDIENCES: Item[] = [
-  // The application's target sellers first (core concept audit, 2026-12-25); companies and
-  // government offices stay, last.
+  // Everyone, not only sellers of products (owner, 25 Dec 2026): people with a CV or portfolio
+  // first, then products, services, companies and government offices.
+  { key: 'people2', title: 'People & creators', desc: 'A CV, a portfolio or a page of your work', Icon: Users },
   { key: 'shops', title: 'Shops & restaurants', desc: 'Menus, products and orders', Icon: Store },
-  { key: 'hotels', title: 'Hotels & services', desc: 'Rooms, bookings and prices', Icon: BedDouble },
-  { key: 'people', title: 'People & creators', desc: 'Posts, followers and sales', Icon: Users },
+  { key: 'hotels2', title: 'Services & hotels', desc: 'Bookings, appointments and prices', Icon: BedDouble },
   { key: 'companies', title: 'Companies', desc: 'Teams, branches and catalogues', Icon: Building2 },
   { key: 'government', title: 'Government offices', desc: 'Services, hours and contacts', Icon: Landmark },
 ];
 
 /**
- * "Selling in chats?" (core concept audit, 2026-12-25): the problem the KAMA application names,
- * as a before and after. Every "after" line is a feature that exists: storefront, catalogue,
- * orders and bookings with the seller's payment confirmation, the Business feed and nearby
- * discovery, chat. App names are plain text, no logos.
+ * "Everything in one app" (owner, 25 Dec 2026, "Preview it"): the app's main features, which
+ * together explain the hero line. It replaces three sections that repeated each other: "Selling
+ * in chats?" (a comparison with other platforms: the landing page names none), the "Build it /
+ * Connect & share it / Buy or sell it" steps and the "In every account" list. Their translations
+ * are kept. Every card is a feature that exists:
+ * - from a post: templates or from scratch, edited right on the page (the builder video);
+ * - live for followers: the first publish posts the site in followers' feeds and notifies them
+ *   (backend routes/showrooms.ts, announceShowroomPublished);
+ * - orders and bookings with the payment the seller confirms; money paid straight to the seller
+ *   and never held (decision 2026-10-16); reviews once an order is complete.
  */
-const CHATS_BEFORE = [
-  ['lost', 'Orders get lost in long chat threads.'],
-  ['prices', 'Customers ask the same price questions every day.'],
-  ['record', 'No record of who ordered, who paid and what is left to deliver.'],
-  ['reach', 'Only people who already follow you can find you.'],
-] as const;
-const CHATS_AFTER = [
-  ['store', 'A storefront with your products, photos and prices.'],
-  ['orders', 'Every order and booking in one list, with the payment you confirmed.'],
-  ['reach', 'Customers nearby find you in the Business feed.'],
-  ['chat', 'The chat stays, right next to the order.'],
-] as const;
-
-const STEPS: Item[] = [
-  { key: 'build', title: 'Build it', desc: 'Make your profile and your showroom website from a ready template or from scratch. Edit, move or delete any part at any time, with no code.', Icon: LayoutTemplate },
-  { key: 'connect', title: 'Connect & share it', desc: 'Post your moments and your products, follow people and businesses, and chat. Friends, creators and businesses find you in the feeds.', Icon: MessageCircle },
-  { key: 'sell', title: 'Buy or sell it', desc: 'Anyone can buy and sell: products, services and bookings. Customers pay the seller directly, and Nodbusiness never holds the money.', Icon: Rocket },
-];
-
-const MODULES: Item[] = [
-  { key: 'showrooms', title: 'Showroom websites', desc: 'A mini website for every business, built from sections you control.', Icon: Store },
-  { key: 'marketplace', title: 'Marketplace', desc: 'Products, services and room bookings from local sellers.', Icon: ShoppingBag },
-  { key: 'payments', title: 'Direct payments', desc: 'Customers pay the seller directly. Nodbusiness never holds the money.', Icon: CreditCard },
-  { key: 'social', title: 'Social feed', desc: 'Posts, stories and a Business feed that shows what is near you first.', Icon: Users },
-  { key: 'messaging', title: 'Messaging', desc: 'Direct chat, groups, channels and notifications.', Icon: MessageCircle },
-  { key: 'assistant', title: 'AI assistant', desc: 'Help writing descriptions, finding things and answering questions.', Icon: Bot },
+const FEATURES: Item[] = [
+  { key: 'post', title: 'Your website from a post', desc: 'Post photos and write a few words, and your website is ready, from a template or from scratch.', Icon: Camera },
+  { key: 'live', title: 'Live for your followers', desc: 'Publish once and it appears in your followers\' feed.', Icon: Rss },
+  { key: 'edit', title: 'Change it any time', desc: 'Edit words, prices and photos right on the page, and it updates live.', Icon: Pencil },
+  { key: 'offer', title: 'Offer anything', desc: 'Products, services, bookings, or simply your CV.', Icon: LayoutTemplate },
+  { key: 'feeds', title: 'Two feeds', desc: 'The Personal feed for friends, the Business feed for what is around you.', Icon: Layers },
+  { key: 'orders', title: 'Orders and bookings', desc: 'Every order and booking in one list, with the payments you confirmed.', Icon: ClipboardList },
+  { key: 'paid', title: 'Paid straight to you', desc: 'Customers pay you directly. Nodbusiness never holds the money.', Icon: Wallet },
+  { key: 'chat', title: 'Chat and reviews', desc: 'Talk before and after, and get reviews once an order is complete.', Icon: MessageCircle },
 ];
 
 const TRUST: Item[] = [
   { key: 'reviews', title: 'Verified customer reviews', desc: '', Icon: Star },
-  { key: 'directPay', title: 'Telebirr or bank, straight to the seller', desc: '', Icon: Smartphone },
+  { key: 'directPay2', title: 'Paid straight to the seller', desc: '', Icon: Smartphone },
   { key: 'private', title: 'Private contact details', desc: '', Icon: Lock },
   { key: 'nearby', title: 'Nearby discovery', desc: '', Icon: MapPin },
 ];
@@ -388,7 +383,7 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
               {tr('signIn', 'Sign in')}
             </Link>
             <Link data-page-guide="landing-register" data-testid="header-start" href="/register" className={`hidden h-9 items-center whitespace-nowrap rounded-lg px-4 text-sm font-semibold sm:inline-flex ${PRIMARY_COLORS} ${FOCUS_ON_DARK}`}>
-              {tr('startFree', 'Start free')}
+              {tr('tryFree', 'Try it free')}
             </Link>
           </div>
         </nav>
@@ -412,9 +407,9 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
           <div data-page-guide="landing-actions" className="min-w-0 shrink-0">
             {/* Left-aligned with the headline; grows with the screen width (capped by its height). */}
             <GlobeLogo className="w-[clamp(3rem,min(15vw,11svh),4.5rem)] drop-shadow-2xl lg:w-[clamp(4rem,min(10vw,14svh),7rem)]" />
-            {/* Preview (landing review 2026-12-24): a label that names the product before the headline. */}
+            {/* A label that says what the product is, with no border (owner, 25 Dec 2026: not only for Ethiopia). */}
             <p className="mt-[clamp(0.5rem,2svh,1.25rem)] text-[clamp(0.8rem,3.6vw,0.95rem)] font-semibold text-hero-accent [@media(max-height:599px)]:hidden">
-              {tr('heroEyebrowSocial', 'Social commerce for Ethiopia')}
+              {tr('heroEyebrowWide', 'Social media where everyone has a website')}
             </p>
             <h1 id="landing-title" className="mt-[clamp(0.5rem,2svh,1.25rem)] text-balance text-[clamp(1.5rem,min(8.5vw,7svh),4.25rem)] lg:text-[clamp(1.5rem,min(4.8vw,7svh),3.5rem)] font-extrabold leading-[1.08] tracking-tight">
               {/* Option A (owner, 25 Dec 2026, "Preview option A"): the unique part in five seconds, a
@@ -427,11 +422,11 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
               {/* Both sides in one line (owner, 25 Dec 2026): it goes live to your followers
                   (routes/showrooms.ts: the first publish posts it in followers' feeds and notifies
                   them), you change it any time, and you buy too. Shown whole, with a short cursor. */}
-              <HeroLine text={tr('heroLineA', 'Write a few words, and your business goes live in your followers\' feed. Change it any time. Sell to your people and buy from theirs: here everyone is a seller and a customer.')} />
+              <HeroLine text={tr('heroLineB', 'Write a few words, and your website goes live in your followers\' feed. Change it any time. Offer what you do (products, services, your CV) and find what you need: here everyone gives and gets.')} />
             </p>
             {/* The idea as three steps (Option A). Hidden below 700 px tall, where the hero must fit one screen. */}
             <ol aria-label={tr('heroStepsLabel', 'How it works')} className="mt-[clamp(0.75rem,2.5svh,1.5rem)] flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium text-white/90 [@media(max-height:699px)]:hidden">
-              {[['post', 'Post photos and write'], ['live', 'It\'s live for your followers'], ['trade', 'Sell and buy']].map(([key, text], i) => (
+              {[['post', 'Post photos and write'], ['live', 'It\'s live for your followers'], ['trade2', 'Offer and find']].map(([key, text], i) => (
                 <li key={key} className="flex items-center gap-2">
                   <span aria-hidden="true" className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/15 text-xs font-bold text-hero-accent">{i + 1}</span>
                   {tr(`heroSteps.${key}`, text)}
@@ -439,23 +434,25 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
               ))}
             </ol>
             <div className="mt-[clamp(0.75rem,3.5svh,2.25rem)] flex flex-wrap items-center gap-3 [@media(max-height:599px)]:gap-2">
-              {/* Preview: two doors, one for sellers and one for buyers (landing review 2026-12-24). */}
+              {/* Two doors, for everyone (owner, 25 Dec 2026): "Try it free", since not everyone sells
+                  (a CV, a portfolio, an office page), and "Discover near you", since visitors look for
+                  services and offices too, not only shops. */}
               <Link href="/register" data-testid="hero-start" className={PRIMARY}>
-                {tr('startSelling', 'Start selling free')}
+                {tr('tryFree', 'Try it free')}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
-              <Link href="/marketplace" data-testid="hero-shop" className={OUTLINE}>
-                <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-                {tr('shopNear', 'Shop near you')}
+              <Link href="/nearby" data-testid="hero-shop" className={OUTLINE}>
+                <MapPin className="h-4 w-4" aria-hidden="true" />
+                {tr('discoverNear', 'Discover near you')}
               </Link>
             </div>
             {/* Hidden on screens under 700 px tall (small phones), where it would push "explore as a
                 guest" below the first screen; the button says "free" and the trust section repeats the rest. */}
             <p className="mt-[clamp(0.5rem,2svh,1.25rem)] text-[clamp(0.75rem,3.4vw,0.875rem)] text-white/80 [@media(max-height:699px)]:hidden">
-              {[tr('proofFree', 'Free to start'), tr('proofPaid', 'Paid straight to you by Telebirr or bank'), tr('proofLocal', 'Made in Addis Ababa')].join(' · ')}
+              {[tr('proofFree', 'Free to start'), tr('proofPaid2', 'Paid straight to you'), tr('proofLocal', 'Made in Addis Ababa')].join(' · ')}
             </p>
             <div className="mt-[clamp(0.25rem,1.5svh,1rem)] flex flex-wrap items-center gap-x-5">
-              <TryDemoButton className={`inline-flex min-h-11 items-center [@media(max-height:599px)]:min-h-9 [@media(max-height:500px)]:min-h-0 gap-1.5 rounded-md text-sm font-medium text-white/90 underline underline-offset-4 hover:text-white disabled:cursor-wait ${FOCUS_ON_DARK}`} label={tr('tryDemoLink', 'Try the demo')} />
+              <TryDemoButton className={`inline-flex min-h-11 items-center [@media(max-height:599px)]:min-h-9 [@media(max-height:500px)]:min-h-0 gap-1.5 rounded-md text-sm font-medium text-white/90 underline underline-offset-4 hover:text-white disabled:cursor-wait ${FOCUS_ON_DARK}`} label={tr('seeDemoAccount', 'See a demo account')} />
               <Link data-page-guide="landing-guest" href="/feed" className={`inline-flex min-h-11 items-center [@media(max-height:599px)]:min-h-9 [@media(max-height:500px)]:min-h-0 gap-1.5 rounded-md text-sm font-medium text-white/90 underline-offset-4 hover:text-white hover:underline ${FOCUS_ON_DARK}`}>
                 {tr('exploreLink', 'Or explore as a guest')}
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -484,31 +481,27 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
         </div>
       </section>
 
-      {/* ── Selling in chats? The problem, before and after (core concept audit, 2026-12-25) ── */}
-      <section aria-labelledby="landing-chats" className="border-b border-border bg-card py-16 sm:py-24" data-testid="landing-chats">
+      {/* ── Everything in one app: the main features (owner, 25 Dec 2026). Replaces "Selling in
+             chats?", the three steps and "In every account" (see FEATURES). ── */}
+      <section aria-labelledby="landing-features" className="border-b border-border bg-card py-16 sm:py-24" data-testid="landing-features">
         <div className={CONTAINER}>
           <div className="max-w-2xl">
-            <h2 id="landing-chats" className={H2}>{tr('chatsTitle', 'Selling in chats?')}</h2>
-            <p className="mt-3 text-lg leading-relaxed text-muted-foreground">{tr('chatsLead', 'People in Ethiopia already buy on Telegram, TikTok, Facebook and Instagram. Nodbusiness keeps the conversation and adds what chats are missing.')}</p>
+            <h2 id="landing-features" className={H2}>{tr('featuresTitle', 'Everything in one app.')}</h2>
+            <p className="mt-3 text-lg leading-relaxed text-muted-foreground">{tr('featuresLead', 'If you can post on social media, you can do all of this.')}</p>
           </div>
-          <div className="mt-10 grid gap-6 md:grid-cols-2">
-            <div className="rounded-xl border border-border bg-background p-6">
-              <h3 className="text-base font-semibold text-muted-foreground">{tr('chatsBeforeTitle', 'In chats today')}</h3>
-              <ul className="mt-4 space-y-3">
-                {CHATS_BEFORE.map(([key, text]) => (
-                  <li key={key} className="flex gap-3 text-base"><X className="mt-0.5 h-5 w-5 shrink-0 text-destructive" aria-hidden="true" />{tr(`chats.before.${key}`, text)}</li>
-                ))}
-              </ul>
-            </div>
-            <div className="rounded-xl border-2 border-primary bg-background p-6">
-              <h3 className="text-base font-semibold text-primary">{tr('chatsAfterTitle', 'On Nodbusiness')}</h3>
-              <ul className="mt-4 space-y-3">
-                {CHATS_AFTER.map(([key, text]) => (
-                  <li key={key} className="flex gap-3 text-base"><Check className="mt-0.5 h-5 w-5 shrink-0 text-success" aria-hidden="true" />{tr(`chats.after.${key}`, text)}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
+          <ul className="mt-10 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+            {FEATURES.map(({ key, title, desc, Icon }) => (
+              <li key={key} className="min-w-0">
+                <span aria-hidden="true" className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary"><Icon className="h-5 w-5" /></span>
+                <h3 className="mt-4 text-base font-semibold">{tr(`features.${key}.title`, title)}</h3>
+                <p className="mt-1 text-base leading-7 text-muted-foreground">{tr(`features.${key}.desc`, desc)}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-10 text-base text-muted-foreground">
+            {tr('templatesNote', '{{n}} ready templates, one for each kind of business.').replace('{{n}}', String(templateCount))}{' '}
+            <Link href="/register" className="font-semibold text-primary underline-offset-4 hover:underline">{tr('startBuilding', 'Start building')}</Link>
+          </p>
         </div>
       </section>
 
@@ -552,7 +545,7 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
         <div className={CONTAINER}>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl">
-              <h2 id="landing-demos" className={H2}>{tr('demosTitle2', 'Your shop on the web, ready in minutes.')}</h2>
+              <h2 id="landing-demos" className={H2}>{tr('demosTitle3', 'Your website, ready in minutes.')}</h2>
               <p className="mt-3 text-lg leading-relaxed text-muted-foreground">{tr('heroTwoSkills', 'Two skills you already have, posting photos and writing, are all you need to build your business website, change any part of it, and run your business through your network.')}</p>
             </div>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
@@ -565,7 +558,7 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
           </div>
           {/* Stacked on phones, three across from tablets (owner, 24 Dec 2026: "Preview stacked cards"):
               nothing is cut off or hidden behind a swipe. */}
-          <ul aria-label={tr('demosRegion', 'Demo shops')} className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-3 md:gap-6">
+          <ul aria-label={tr('demosRegion2', 'Demo websites')} className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-3 md:gap-6">
             {DEMOS.map(({ key, photo, name, kind, items }) => (
               <li key={key} className="flex min-w-0 gap-4 rounded-xl border border-border bg-card p-3 md:block md:border-0 md:bg-transparent md:p-0">
                 <div className="relative aspect-square w-28 shrink-0 overflow-hidden rounded-lg bg-muted min-[400px]:w-32 md:aspect-[4/3] md:w-auto md:rounded-xl">
@@ -587,17 +580,17 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
               </li>
             ))}
           </ul>
-          <p className="mt-6 text-xs text-muted-foreground">{tr('demosNote3', 'Demo businesses made from our templates.')} {tr('photosOnUnsplash', 'Photos on Unsplash:')} {DEMO_PHOTO_CREDITS.join(', ')}.</p>
+          <p className="mt-6 text-xs text-muted-foreground">{tr('demosNote3', 'Demo businesses made from our templates.')} {tr('photosBy', 'Photos:')} {DEMO_PHOTO_CREDITS.join(', ')}.</p>
 
           <div className="mt-14 border-t border-border pt-10 sm:flex sm:items-center sm:justify-between sm:gap-8">
             <div>
-              <h3 className="text-xl font-semibold">{tr('buyTitle', 'Looking to buy?')}</h3>
-              <p className="mt-1 text-base text-muted-foreground">{tr('buyLead2', 'Find shops, food, rooms and services near you, then order or book without an account. Pay the seller by transfer, on collection or on delivery.')}</p>
+              <h3 className="text-xl font-semibold">{tr('findTitle', 'Looking for something?')}</h3>
+              <p className="mt-1 text-base text-muted-foreground">{tr('findLead', 'Find shops, food, rooms, services and offices near you, then order or book without an account. Pay the seller directly.')}</p>
             </div>
             <ul className="mt-5 flex flex-wrap gap-2 sm:mt-0 sm:justify-end">
-              {BUY_LINKS.map(({ href, label }) => (
+              {BUY_LINKS.map(({ href, label, ...link }) => (
                 <li key={href}>
-                  <Link href={href} className="inline-flex min-h-11 items-center rounded-lg border border-border px-4 text-sm font-semibold hover:border-foreground">{tr(`buy.${href.slice(1)}`, label)}</Link>
+                  <Link href={href} className="inline-flex min-h-11 items-center rounded-lg border border-border px-4 text-sm font-semibold hover:border-foreground">{tr(`buy.${'key' in link ? link.key : href.slice(1)}`, label)}</Link>
                 </li>
               ))}
             </ul>
@@ -661,31 +654,8 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
         </div>
       </section>
 
-      {/* ── How it works ── */}
-      <section aria-labelledby="landing-how" className="bg-background py-20 sm:py-24">
-        <div className={CONTAINER}>
-          <div className="max-w-2xl">
-            <h2 id="landing-how" className={H2}>{tr('howTitle', 'One app to build, connect, buy and sell.')}</h2>
-            <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-              {tr('howLead', 'Whether you are sharing your day or running a company, you use the same three steps, and everyone can reach everyone.')}
-            </p>
-          </div>
-          <ol className="mt-12 grid gap-6 md:grid-cols-3">
-            {STEPS.map(({ key, title, desc }, i) => (
-              <li key={key} className="border-t-2 border-foreground pt-5">
-                <span className="text-sm font-semibold text-muted-foreground">{tr('stepLabel', 'Step')} {i + 1}</span>
-                <h3 className="mt-2 text-xl font-semibold">{tr(`steps.${key}.title`, title)}</h3>
-                <p className="mt-2 text-base leading-7 text-muted-foreground">{tr(`steps.${key}.desc`, desc)}</p>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-8 text-base text-muted-foreground">
-            {tr('templatesNote', '{{n}} ready templates, one for each kind of business.').replace('{{n}}', String(templateCount))}{' '}
-            <Link href="/register" className="font-semibold text-primary underline-offset-4 hover:underline">{tr('startBuilding', 'Start building')}</Link>
-          </p>
-        </div>
-      </section>
-
+      {/* ── How it works (the three steps) was here until 25 Dec 2026: the features section and the
+             hero's three steps say it now. ── */}
       {/* ── Trust ── */}
       <section aria-labelledby="landing-trust" className="bg-background py-20 sm:py-24">
         <div className={`${CONTAINER} grid gap-12 lg:grid-cols-2 lg:items-center`}>
@@ -702,18 +672,8 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
                 </li>
               ))}
             </ul>
-            {/* The six parts of an account (formerly their own "connected platform" section,
-                merged here: landing review 2026-12-24, the three sections said the same thing). */}
             <PromoGuide variant="link" video="safe" className={`mt-4 ${CLIP_LINK}`} cta />
-            <h3 className="mt-8 text-base font-semibold">{tr('modulesTitle', 'In every account')}</h3>
-            <ul data-page-guide="landing-modules" className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
-              {MODULES.map(({ key, title, Icon }) => (
-                <li key={key} className="flex items-center gap-2">
-                  <Icon className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                  {tr(`modules.${key}.title`, title)}
-                </li>
-              ))}
-            </ul>
+            {/* "In every account" (the six parts of an account) was here until 25 Dec 2026: the features section lists them now. */}
           </div>
           <div aria-hidden="true" className="relative overflow-hidden rounded-2xl bg-muted p-6 pt-12 sm:p-10">
             <span className="absolute left-6 top-4 z-10 text-xs font-semibold text-muted-foreground">{tr('dash.example', 'Example dashboard')}</span>
@@ -784,13 +744,13 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
       <section data-page-guide="landing-cta-section" aria-labelledby="landing-cta" className="bg-hero-navy py-20 text-white sm:py-24">
         <div className={`${CONTAINER} text-center`}>
           <p className="text-sm font-semibold text-hero-accent">{tr('ctaEyebrow2', 'Founding businesses')}</p>
-          <h2 id="landing-cta" className={`mt-3 ${H2}`}>{tr('ctaFounding', 'Be one of the first businesses on Nodbusiness.')}</h2>
+          <h2 id="landing-cta" className={`mt-3 ${H2}`}>{tr('ctaFounding2', 'Be one of the first on Nodbusiness.')}</h2>
           <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-white/85">
-            {tr('ctaLead', 'Build it in minutes, change it whenever you want, and sell to customers who find you.')}
+            {tr('ctaLead2', 'Build your website in minutes, change it whenever you want, and reach the people who find you.')}
           </p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Link href="/register" className={ON_BLUE_PRIMARY}>
-              {tr('startSelling', 'Start selling free')}
+              {tr('tryFree', 'Try it free')}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <Link href="/login" className={ON_BLUE_OUTLINE}>{tr('signIn', 'Sign in')}</Link>

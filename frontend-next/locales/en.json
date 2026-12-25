@@ -65,6 +65,14 @@
       "people": {
         "title": "People & creators",
         "desc": "Posts, followers and sales"
+      },
+      "people2": {
+        "title": "People & creators",
+        "desc": "A CV, a portfolio or a page of your work"
+      },
+      "hotels2": {
+        "title": "Services & hotels",
+        "desc": "Bookings, appointments and prices"
       }
     },
     "steps": {
@@ -112,7 +120,8 @@
       "direct": "Direct payment to sellers",
       "private": "Private contact details",
       "nearby": "Nearby discovery",
-      "directPay": "Telebirr or bank, straight to the seller"
+      "directPay": "Telebirr or bank, straight to the seller",
+      "directPay2": "Paid straight to the seller"
     },
     "footer": {
       "product": "Product",
@@ -179,6 +188,9 @@
       },
       "boutique": {
         "kind2": "Fashion · Products"
+      },
+      "salon": {
+        "kind2": "Salon · Services and bookings"
       }
     },
     "buyTitle": "Looking to buy?",
@@ -187,7 +199,9 @@
       "marketplace": "Marketplace",
       "nearby": "Shops near you",
       "showrooms": "Showroom websites",
-      "businesses": "Hotels & services"
+      "businesses": "Hotels & services",
+      "nearby2": "Near you",
+      "businesses2": "Services & offices"
     },
     "builtFor2": "For every kind of business and organisation",
     "modulesTitle": "In every account",
@@ -230,6 +244,10 @@
       "who": {
         "q": "Who is behind Nodbusiness?",
         "a": "Nodbusiness is built in Addis Ababa, Ethiopia. Write to us any time, in English or Amharic."
+      },
+      "pay2": {
+        "q": "How do customers pay me?",
+        "a": "Straight to you, by the payment method you share with your customers. You confirm the payment in your orders, and the customer can review you once the order is complete."
       }
     },
     "heroEyebrowSocial": "Social commerce for Ethiopia",
@@ -284,8 +302,58 @@
     "heroSteps": {
       "post": "Post photos and write",
       "live": "It's live for your followers",
-      "trade": "Sell and buy"
-    }
+      "trade": "Sell and buy",
+      "trade2": "Offer and find"
+    },
+    "heroEyebrowWide": "Social media where everyone has a website",
+    "heroLineB": "Write a few words, and your website goes live in your followers' feed. Change it any time. Offer what you do (products, services, your CV) and find what you need: here everyone gives and gets.",
+    "tryFree": "Try it free",
+    "discoverNear": "Discover near you",
+    "proofPaid2": "Paid straight to you",
+    "seeDemoAccount": "See a demo account",
+    "featuresTitle": "Everything in one app.",
+    "featuresLead": "If you can post on social media, you can do all of this.",
+    "features": {
+      "post": {
+        "title": "Your website from a post",
+        "desc": "Post photos and write a few words, and your website is ready, from a template or from scratch."
+      },
+      "live": {
+        "title": "Live for your followers",
+        "desc": "Publish once and it appears in your followers' feed."
+      },
+      "edit": {
+        "title": "Change it any time",
+        "desc": "Edit words, prices and photos right on the page, and it updates live."
+      },
+      "offer": {
+        "title": "Offer anything",
+        "desc": "Products, services, bookings, or simply your CV."
+      },
+      "feeds": {
+        "title": "Two feeds",
+        "desc": "The Personal feed for friends, the Business feed for what is around you."
+      },
+      "orders": {
+        "title": "Orders and bookings",
+        "desc": "Every order and booking in one list, with the payments you confirmed."
+      },
+      "paid": {
+        "title": "Paid straight to you",
+        "desc": "Customers pay you directly. Nodbusiness never holds the money."
+      },
+      "chat": {
+        "title": "Chat and reviews",
+        "desc": "Talk before and after, and get reviews once an order is complete."
+      }
+    },
+    "demosTitle3": "Your website, ready in minutes.",
+    "demosRegion2": "Demo websites",
+    "photosBy": "Photos:",
+    "findTitle": "Looking for something?",
+    "findLead": "Find shops, food, rooms, services and offices near you, then order or book without an account. Pay the seller directly.",
+    "ctaFounding2": "Be one of the first on Nodbusiness.",
+    "ctaLead2": "Build your website in minutes, change it whenever you want, and reach the people who find you."
   },
   "nav": {
     "home": "Home",
