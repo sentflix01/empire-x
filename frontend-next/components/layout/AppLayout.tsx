@@ -7,7 +7,7 @@ import client from "@/lib/api/client";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { Home, Search, MessageCircle, ShoppingBag, Bell, User, UserRound, Plus, TrendingUp, Bookmark, Wallet, Moon, Sun, Languages, ShoppingCart, Tag, Package, ShieldAlert, BarChart3, Store, Flame, Users, ChevronDown, PanelLeftClose, PanelLeftOpen, Menu, X, Gift, LogOut, Lock, Shield, ArrowLeft, Settings, Loader2, Briefcase, Building2, Newspaper } from "lucide-react";
+import { Home, Search, MessageCircle, ShoppingBag, Bell, User, UserRound, Plus, TrendingUp, Bookmark, Wallet, Moon, Sun, Languages, ShoppingCart, Tag, Package, ShieldAlert, BarChart3, Store, Flame, Users, ChevronDown, PanelLeftClose, PanelLeftOpen, Menu, X, Gift, LogOut, Lock, Shield, ArrowLeft, Settings, Loader2, Briefcase, Building2, Newspaper, LayoutTemplate } from "lucide-react";
 import BrandLogo from '@/components/brand/BrandLogo';
 import { useTheme } from "next-themes";
 import { useTranslation } from "react-i18next";
@@ -1209,7 +1209,8 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                   </Link>
 
                   {/* 4 — My business, last in the bar (owner request 23 Dec 2026). Friends is under More → Discover.
-                      A visitor, or everyone with my_business off, sees Friends here. */}
+                      A visitor, or everyone with my_business off, sees Showrooms here (owner, 25 Dec 2026:
+                      public showroom websites instead of Friends, which needs an account). */}
                   {myBusinessOn || (authPending && myBusinessFlag) ? (
                     <Link
                       href="/business"
@@ -1221,25 +1222,25 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                     </Link>
                   ) : (
                   <Link
-                    href={hasSignedInUser ? '/friends' : '/login?return=/friends'}
-                    aria-label={tr('nav.friends')}
-                    className={`flex flex-col items-center gap-0.5 flex-1 py-1 rounded-xl transition-all ${isActive('/friends') ? 'text-primary' : 'text-muted-foreground'}`}
+                    href="/showrooms"
+                    aria-current={isActive('/showrooms') ? 'page' : undefined}
+                    className={`flex flex-col items-center gap-0.5 flex-1 py-1 rounded-xl transition-all ${isActive('/showrooms') ? 'text-primary' : 'text-muted-foreground'}`}
                   >
-                    <Users className={`w-5 h-5 ${isActive('/friends') ? 'stroke-[2.5]' : ''}`} />
-                    <span className="text-[10px] font-medium">{tr('nav.friends')}</span>
+                    <LayoutTemplate className={`w-5 h-5 ${isActive('/showrooms') ? 'stroke-[2.5]' : ''}`} aria-hidden="true" />
+                    <span className="text-[10px] font-medium">{tr('nav.showrooms')}</span>
                   </Link>
                   )}
                 </>
               ) : (
                 <>
-                  {/* 3 — Friends: social connections */}
+                  {/* 3 — Showrooms (was Friends; owner, 25 Dec 2026). Friends stays in the menu. */}
                   <Link
-                    href={hasSignedInUser ? '/friends' : '/login?return=/friends'}
-                    aria-label={tr('nav.friends')}
-                    className={`flex flex-col items-center gap-0.5 flex-1 py-1 rounded-xl transition-all ${isActive('/friends') ? 'text-primary' : 'text-muted-foreground'}`}
+                    href="/showrooms"
+                    aria-current={isActive('/showrooms') ? 'page' : undefined}
+                    className={`flex flex-col items-center gap-0.5 flex-1 py-1 rounded-xl transition-all ${isActive('/showrooms') ? 'text-primary' : 'text-muted-foreground'}`}
                   >
-                    <Users className={`w-5 h-5 ${isActive('/friends') ? 'stroke-[2.5]' : ''}`} />
-                    <span className="text-[10px] font-medium">{tr('nav.friends')}</span>
+                    <LayoutTemplate className={`w-5 h-5 ${isActive('/showrooms') ? 'stroke-[2.5]' : ''}`} aria-hidden="true" />
+                    <span className="text-[10px] font-medium">{tr('nav.showrooms')}</span>
                   </Link>
 
                   {/* 4 — Social-Feed: personal content feed (Newspaper icon = posts/articles) */}
