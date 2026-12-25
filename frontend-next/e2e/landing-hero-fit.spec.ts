@@ -126,6 +126,7 @@ async function measure(page: Page) {
     const textEls: [string, Element | null][] = [
       ['headline', hero.querySelector('h1')], ['lead', hero.querySelector('h1 + p')],
       ['tryDemo', hero.querySelector('[data-page-guide="landing-demo-btn"]')], ['guest', hero.querySelector('[data-page-guide="landing-guest"]')],
+      ['label', hero.querySelector('h1')?.previousElementSibling ?? null], ['steps', hero.querySelector('ol li')],
     ];
     const contrast = textEls.filter(([, el]) => box(el)).map(([key, el]) => {
       const [r, g, b, a] = rgb(getComputedStyle(el!).color);
@@ -149,7 +150,7 @@ async function measure(page: Page) {
     }))));
     const header = document.querySelector('[data-testid="header-start"]')!;
     return {
-      vw, vh, hero: heroBox, items, clipped, controls, contrast, stops: stops.length,
+      vw, vh, hero: heroBox, items, clipped, controls, contrast, stops: stops.length, heroColour: base,
       startEdge: Math.round(startEdge * 100) / 100,
       startFreeBg: ss.backgroundColor,
       headerStartBg: getComputedStyle(header).backgroundColor,
@@ -219,7 +220,10 @@ function assertFits(f: Facts, where: string) {
   // 4. No sideways scroll.
   expect(f.scrollWidth, `${where}: sideways scroll`).toBeLessThanOrEqual(f.vw);
   // 5. Text contrast against every colour of the hero background (WCAG 1.4.3).
-  expect(f.stops, `${where}: hero background colours found`).toBeGreaterThanOrEqual(2);
+  // One colour, the logo blue #2563eb, with no gradient or glow (owner, 25 Dec 2026).
+  expect(f.stops, `${where}: the hero is one colour`).toBe(1);
+  // (The token is hsl(221 83% 53%), so a channel can round one unit away from #2563eb.)
+  [37, 99, 235, 1].forEach((v, i) => expect(Math.abs(f.heroColour[i] - v), `${where}: the hero is the logo blue`).toBeLessThanOrEqual(1));
   for (const c of f.contrast) expect(c.worst, `${where}: ${c.key} contrast`).toBeGreaterThanOrEqual(c.needed);
   expect(f.startEdge, `${where}: Start free edge against the hero`).toBeGreaterThanOrEqual(3);
 }
@@ -275,19 +279,19 @@ for (const [name, profile] of Object.entries(PROFILES)) {
       await expect(page.locator('html')).toHaveAttribute('lang', 'en');
       await expect(language).toHaveText('EN');
 
-      // The theme toggle keeps the dark hero and header and changes only "Start free".
+      // The theme toggle keeps the logo-blue hero and header and the white "Try it free" the same
+      // (owner, 25 Dec 2026: one colour, the logo blue, in both themes).
       await page.getByTestId('landing-theme-toggle').click();
       const other = theme === 'light' ? 'dark' : 'light';
       await expect(page.locator('html')).toHaveClass(new RegExp(`\\b${other}\\b`));
       // Buttons ease their colour for 150 ms: wait until it has settled.
-      await expect.poll(async () => (await measure(page)).startFreeBg, { message: `${name}: hero Start free follows the theme` }).not.toBe(en.startFreeBg);
       await page.waitForTimeout(300);
       const toggled = await measure(page);
       expect(toggled.heroBackground, `${name}: hero background stays the same`).toBe(en.heroBackground);
       expect(toggled.headlineColor, `${name}: headline colour stays the same`).toBe(en.headlineColor);
-      expect(toggled.headerBg, `${name}: header stays dark`).toBe(en.headerBg);
-      expect(toggled.startFreeBg, `${name}: hero Start free follows the theme`).not.toBe(en.startFreeBg);
-      expect(toggled.headerStartBg, `${name}: header Start free follows the theme`).not.toBe(en.headerStartBg);
+      expect(toggled.headerBg, `${name}: header stays the logo blue`).toBe(en.headerBg);
+      expect(toggled.startFreeBg, `${name}: hero Try it free stays white`).toBe(en.startFreeBg);
+      expect(toggled.headerStartBg, `${name}: header Try it free stays white`).toBe(en.headerStartBg);
       assertFits(toggled, `${name} ${other} after toggle`);
       await page.getByTestId('landing-theme-toggle').click();
       await expect(page.locator('html')).toHaveClass(new RegExp(`\\b${theme}\\b`));

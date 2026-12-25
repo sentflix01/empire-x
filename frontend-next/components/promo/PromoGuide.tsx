@@ -146,10 +146,10 @@ export default function PromoGuide({ variant = 'pill', video = 'guide', meta, cl
         {variant === 'link' ? (
           <button
             type="button"
-            className={cn('inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm font-medium text-white/85 underline-offset-4 hover:text-white hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white', className)}
+            className={cn('inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm font-medium text-white underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white', className)}
           >
             <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-            <span>{label}{meta && <span className="text-white/70"> · {meta}</span>}</span>
+            <span>{label}{meta && <span className="text-white"> · {meta}</span>}</span>
           </button>
         ) : variant === 'row' ? (
           <button

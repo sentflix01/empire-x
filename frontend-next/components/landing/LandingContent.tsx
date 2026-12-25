@@ -60,18 +60,18 @@ import { CONTACT_EMAIL, LEGAL_ADDRESS, LEGAL_NAME, mailto } from '@/lib/legalIde
 const CONTAINER = 'mx-auto w-full max-w-6xl px-5 sm:px-8';
 const EYEBROW = 'text-xs font-semibold uppercase tracking-[0.14em]';
 const H2 = 'text-3xl font-bold tracking-tight sm:text-4xl';
-// The hero and the header are dark in both themes (owner, 2026-11-14); "Start free" is the one
-// thing there that follows the theme. Light: solid brand blue, white ring, white text. Dark: white
-// with brand-blue text (bg-primary-foreground stays white in both themes; the exact brand blue
-// keeps 5.2:1 where the dark theme's lighter text-primary would not).
-const PRIMARY_COLORS = 'bg-brand-blue text-white ring-2 ring-white/85 hover:bg-brand-blue/90 dark:bg-primary-foreground dark:text-brand-blue dark:ring-0 dark:hover:bg-primary-foreground/90';
+// The header, the hero and the closing section are one colour, the logo's blue (#2563eb), in both
+// themes (owner, 25 Dec 2026: "only consistent logo type blue", no mix of colours). Was dark navy
+// with a blue glow (owner, 2026-11-14). So the main button is white with brand-blue text in both
+// themes (bg-primary-foreground stays white; brand blue on white is 5.2:1).
+const PRIMARY_COLORS = 'bg-primary-foreground text-brand-blue hover:bg-primary-foreground/90';
 // Every CTA sits on a dark or blue background, so the focus outline is white in both themes.
 const FOCUS_ON_DARK = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
 const CTA = `inline-flex h-[clamp(2.75rem,6svh,3rem)] items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 text-base font-semibold transition min-[360px]:px-6 ${FOCUS_ON_DARK}`;
 const PRIMARY = `${CTA} shadow-lg shadow-black/20 ${PRIMARY_COLORS}`;
 // The closing call to action sits on brand blue in both themes.
 const ON_BLUE_PRIMARY = `${CTA} bg-primary-foreground text-brand-blue shadow-lg shadow-black/10 hover:bg-primary-foreground/90`;
-const ON_BLUE_OUTLINE = `${CTA} border border-white/40 text-white hover:bg-white/10`;
+const ON_BLUE_OUTLINE = `${CTA} border border-white/60 text-white hover:bg-black/15`;
 // The hero's outline button: white on the dark hero in both themes.
 /**
  * Questions a first-time seller or buyer asks before signing up (landing review 2026-12-24). Every
@@ -92,7 +92,7 @@ const FAQ = [
 
 /** A promo clip as a text link on a light section (PromoGuide's link variant is made for the dark hero). */
 const CLIP_LINK = 'text-primary hover:text-primary focus-visible:outline-primary font-semibold [&_svg]:h-4 [&_svg]:w-4';
-const OUTLINE = `${CTA} border border-white/40 text-white hover:bg-white/10 disabled:cursor-wait disabled:opacity-70`;
+const OUTLINE = `${CTA} border border-white/60 text-white hover:bg-black/15 disabled:cursor-wait disabled:opacity-70`;
 // The "Watch" rows on the dark hero: glass in both themes (under the hero they follow the theme).
 const ROW_ON_DARK = 'border-white/20 bg-white/10 text-white shadow-none backdrop-blur hover:bg-white/20 focus-visible:ring-white';
 
@@ -279,7 +279,8 @@ function VideoSlider({ tr, desktop = false }: { tr: (key: string, fallback: stri
       variant="pill"
       video={slide.video}
       cta
-      className={desktop ? 'whitespace-nowrap' : 'whitespace-nowrap bg-inverse/75 pr-4 text-[0.8rem] shadow-lg shadow-black/30 min-[360px]:pr-5 min-[360px]:text-sm'}
+      // On the logo blue the desktop pill has no see-through fill: white text keeps 5.2:1 (owner, 25 Dec 2026).
+      className={desktop ? 'whitespace-nowrap bg-transparent ring-white hover:bg-black/15' : 'whitespace-nowrap bg-inverse/75 pr-4 text-[0.8rem] shadow-lg shadow-black/30 min-[360px]:pr-5 min-[360px]:text-sm'}
     />
   );
 
@@ -371,7 +372,7 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
   return (
     <div className="min-h-[100dvh] overflow-x-hidden bg-background text-foreground">
       {/* ── Navigation: dark in both themes, like the hero; fits 320 px (Sign in only below sm; "Start free" is the hero's main button) ── */}
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-hero-ink/85 text-white backdrop-blur-xl">
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-white/20 bg-brand-blue text-white">
         <nav data-page-guide="landing-nav" aria-label={tr('navLabel', 'Main')} className={`${CONTAINER} flex h-16 items-center justify-between gap-2`}>
           <Link href="/landing" className={`shrink-0 rounded-md ${FOCUS_ON_DARK}`}>
             <Wordmark tone="dark" className="text-[clamp(0.9rem,4.4vw,1.05rem)] min-[360px]:text-lg sm:text-2xl" />
@@ -379,7 +380,7 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
           {/* Below 360 px: tighter spacing so the header keeps room to spare on every phone. */}
           <div className="flex min-w-0 items-center gap-1 min-[360px]:gap-1.5 sm:gap-2">
             <LandingPreferences />
-            <Link data-page-guide="landing-signin" href="/login" className={`inline-flex h-9 items-center whitespace-nowrap rounded-lg px-2 text-sm font-semibold transition hover:bg-white/10 min-[360px]:px-2.5 sm:px-3 ${FOCUS_ON_DARK}`}>
+            <Link data-page-guide="landing-signin" href="/login" className={`inline-flex h-9 items-center whitespace-nowrap rounded-lg px-2 text-sm font-semibold transition hover:bg-black/15 min-[360px]:px-2.5 sm:px-3 ${FOCUS_ON_DARK}`}>
               {tr('signIn', 'Sign in')}
             </Link>
             <Link data-page-guide="landing-register" data-testid="header-start" href="/register" className={`hidden h-9 items-center whitespace-nowrap rounded-lg px-4 text-sm font-semibold sm:inline-flex ${PRIMARY_COLORS} ${FOCUS_ON_DARK}`}>
@@ -398,7 +399,7 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
       <section
         aria-labelledby="landing-title"
         data-testid="landing-hero"
-        className="relative h-[100svh] overflow-hidden max-lg:[@media(min-height:600px)]:h-auto max-lg:[@media(min-height:600px)]:min-h-[100svh] max-lg:[@media(min-height:600px)]:pb-10 bg-hero-navy bg-[radial-gradient(ellipse_80%_60%_at_85%_10%,rgba(37,99,235,0.45),transparent_70%)] pt-16 text-white"
+        className="relative h-[100svh] overflow-hidden max-lg:[@media(min-height:600px)]:h-auto max-lg:[@media(min-height:600px)]:min-h-[100svh] max-lg:[@media(min-height:600px)]:pb-10 bg-brand-blue pt-16 text-white"
       >
         <DemoEndedNotice />
         {/* Below lg a column: centred on short screens; from 600 px tall the content goes to the
@@ -407,9 +408,9 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
           <div data-page-guide="landing-actions" className="min-w-0 shrink-0">
             {/* Left-aligned with the headline; grows with the screen width (capped by its height). */}
             <GlobeLogo className="w-[clamp(3rem,min(15vw,11svh),4.5rem)] drop-shadow-2xl lg:w-[clamp(4rem,min(10vw,14svh),7rem)]" />
-            {/* A label that says what the product is, with no border (owner, 25 Dec 2026: not only for Ethiopia). */}
-            <p className="mt-[clamp(0.5rem,2svh,1.25rem)] text-[clamp(0.8rem,3.6vw,0.95rem)] font-semibold text-hero-accent [@media(max-height:599px)]:hidden">
-              {tr('heroEyebrowWide', 'Social media where everyone has a website')}
+            {/* What the product is, with no border (owner, 25 Dec 2026: "Social business network"). */}
+            <p className="mt-[clamp(0.5rem,2svh,1.25rem)] text-[clamp(0.8rem,3.6vw,0.95rem)] font-semibold text-white [@media(max-height:599px)]:hidden">
+              {tr('heroEyebrowNet', 'Social business network')}
             </p>
             <h1 id="landing-title" className="mt-[clamp(0.5rem,2svh,1.25rem)] text-balance text-[clamp(1.5rem,min(8.5vw,7svh),4.25rem)] lg:text-[clamp(1.5rem,min(4.8vw,7svh),3.5rem)] font-extrabold leading-[1.08] tracking-tight">
               {/* Option A (owner, 25 Dec 2026, "Preview option A"): the unique part in five seconds, a
@@ -418,17 +419,17 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
               <span className="block">{tr('heroPostPhoto', 'Post a photo.')}</span>{' '}
               <span className="block"><span className="underline decoration-white/45 decoration-[0.09em] underline-offset-[0.14em]">{tr('heroGetWebsite', 'Get a website.')}</span></span>
             </h1>
-            <p className="mt-[clamp(0.5rem,2.2svh,1.5rem)] max-w-xl text-[clamp(0.95rem,min(4.2vw,2.4svh),1.25rem)] leading-relaxed text-white/85 [@media(max-height:599px)]:leading-snug [@media(max-height:419px)]:hidden">
+            <p className="mt-[clamp(0.5rem,2.2svh,1.5rem)] max-w-xl text-[clamp(0.95rem,min(4.2vw,2.4svh),1.25rem)] leading-relaxed text-white [@media(max-height:599px)]:leading-snug [@media(max-height:419px)]:hidden">
               {/* Both sides in one line (owner, 25 Dec 2026): it goes live to your followers
                   (routes/showrooms.ts: the first publish posts it in followers' feeds and notifies
                   them), you change it any time, and you buy too. Shown whole, with a short cursor. */}
-              <HeroLine text={tr('heroLineB', 'Write a few words, and your website goes live in your followers\' feed. Change it any time. Offer what you do (products, services, your CV) and find what you need: here everyone gives and gets.')} />
+              <HeroLine text={tr('heroLineC', 'Write a few words, and your website goes live in your followers\' feed. Change it any time. Offer your products and services and find what you need: here everyone gives and gets.')} />
             </p>
             {/* The idea as three steps (Option A). Hidden below 700 px tall, where the hero must fit one screen. */}
-            <ol aria-label={tr('heroStepsLabel', 'How it works')} className="mt-[clamp(0.75rem,2.5svh,1.5rem)] flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium text-white/90 [@media(max-height:699px)]:hidden">
+            <ol aria-label={tr('heroStepsLabel', 'How it works')} className="mt-[clamp(0.75rem,2.5svh,1.5rem)] flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium text-white [@media(max-height:699px)]:hidden">
               {[['post', 'Post photos and write'], ['live', 'It\'s live for your followers'], ['trade2', 'Offer and find']].map(([key, text], i) => (
                 <li key={key} className="flex items-center gap-2">
-                  <span aria-hidden="true" className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/15 text-xs font-bold text-hero-accent">{i + 1}</span>
+                  <span aria-hidden="true" className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-brand-blue">{i + 1}</span>
                   {tr(`heroSteps.${key}`, text)}
                 </li>
               ))}
@@ -448,12 +449,13 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
             </div>
             {/* Hidden on screens under 700 px tall (small phones), where it would push "explore as a
                 guest" below the first screen; the button says "free" and the trust section repeats the rest. */}
-            <p className="mt-[clamp(0.5rem,2svh,1.25rem)] text-[clamp(0.75rem,3.4vw,0.875rem)] text-white/80 [@media(max-height:699px)]:hidden">
-              {[tr('proofFree', 'Free to start'), tr('proofPaid2', 'Paid straight to you'), tr('proofLocal', 'Made in Addis Ababa')].join(' · ')}
+            <p className="mt-[clamp(0.5rem,2svh,1.25rem)] text-[clamp(0.75rem,3.4vw,0.875rem)] text-white [@media(max-height:699px)]:hidden">
+              {/* "Made in Addis Ababa" left out (owner, 25 Dec 2026: not necessary); proofLocal stays in the translations. */}
+              {[tr('proofFree', 'Free to start'), tr('proofPaid2', 'Paid straight to you')].join(' · ')}
             </p>
             <div className="mt-[clamp(0.25rem,1.5svh,1rem)] flex flex-wrap items-center gap-x-5">
-              <TryDemoButton className={`inline-flex min-h-11 items-center [@media(max-height:599px)]:min-h-9 [@media(max-height:500px)]:min-h-0 gap-1.5 rounded-md text-sm font-medium text-white/90 underline underline-offset-4 hover:text-white disabled:cursor-wait ${FOCUS_ON_DARK}`} label={tr('seeDemoAccount', 'See a demo account')} />
-              <Link data-page-guide="landing-guest" href="/feed" className={`inline-flex min-h-11 items-center [@media(max-height:599px)]:min-h-9 [@media(max-height:500px)]:min-h-0 gap-1.5 rounded-md text-sm font-medium text-white/90 underline-offset-4 hover:text-white hover:underline ${FOCUS_ON_DARK}`}>
+              <TryDemoButton className={`inline-flex min-h-11 items-center [@media(max-height:599px)]:min-h-9 [@media(max-height:500px)]:min-h-0 gap-1.5 rounded-md text-sm font-medium text-white underline underline-offset-4 disabled:cursor-wait ${FOCUS_ON_DARK}`} label={tr('seeDemoAccount', 'See a demo account')} />
+              <Link data-page-guide="landing-guest" href="/feed" className={`inline-flex min-h-11 items-center [@media(max-height:599px)]:min-h-9 [@media(max-height:500px)]:min-h-0 gap-1.5 rounded-md text-sm font-medium text-white underline-offset-4 hover:underline ${FOCUS_ON_DARK}`}>
                 {tr('exploreLink', 'Or explore as a guest')}
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
@@ -741,11 +743,11 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
       </section>
 
       {/* ── Final call to action ── */}
-      <section data-page-guide="landing-cta-section" aria-labelledby="landing-cta" className="bg-hero-navy py-20 text-white sm:py-24">
+      <section data-page-guide="landing-cta-section" aria-labelledby="landing-cta" className="bg-brand-blue py-20 text-white sm:py-24">
         <div className={`${CONTAINER} text-center`}>
-          <p className="text-sm font-semibold text-hero-accent">{tr('ctaEyebrow2', 'Founding businesses')}</p>
+          <p className="text-sm font-semibold text-white">{tr('ctaEyebrow2', 'Founding businesses')}</p>
           <h2 id="landing-cta" className={`mt-3 ${H2}`}>{tr('ctaFounding2', 'Be one of the first on Nodbusiness.')}</h2>
-          <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-white/85">
+          <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-white">
             {tr('ctaLead2', 'Build your website in minutes, change it whenever you want, and reach the people who find you.')}
           </p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">

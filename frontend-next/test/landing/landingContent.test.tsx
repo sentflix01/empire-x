@@ -47,7 +47,7 @@ describe('LandingContent', () => {
     // sell and buy. Shown whole from the first paint, so it never delays the largest paint. It shows
     // on phones; only very short (landscape) screens hide it.
     const lead = within(hero).getByTestId('hero-type');
-    expect(lead).toHaveTextContent("Write a few words, and your website goes live in your followers' feed. Change it any time. Offer what you do (products, services, your CV) and find what you need: here everyone gives and gets.");
+    expect(lead).toHaveTextContent("Write a few words, and your website goes live in your followers' feed. Change it any time. Offer your products and services and find what you need: here everyone gives and gets.");
     // The idea as three steps, hidden where the hero must fit one short screen.
     const steps = within(hero).getByRole('list', { name: 'How it works' });
     expect(steps.tagName).toBe('OL');
@@ -55,8 +55,13 @@ describe('LandingContent', () => {
     expect(steps).toHaveClass('[@media(max-height:699px)]:hidden');
     // The buyer one-liner moved to the two-feeds section.
     expect(screen.getByTestId('landing-feeds')).toHaveTextContent('Connect with friends, and discover, chat with, order from and book local businesses');
-    // What the product is, with no border (owner, 25 Dec 2026).
-    expect(within(hero).getByText('Social media where everyone has a website')).toBeInTheDocument();
+    // What the product is, with no border (owner, 25 Dec 2026: "Social business network").
+    expect(within(hero).getByText('Social business network')).toBeInTheDocument();
+    // One colour, the logo blue, with no gradient; and no "Made in Addis Ababa" (owner, 25 Dec 2026).
+    expect(hero).toHaveClass('bg-brand-blue');
+    expect(hero.className).not.toMatch(/gradient|hero-navy/);
+    expect(hero).not.toHaveTextContent('Made in Addis Ababa');
+    expect(hero).toHaveTextContent('Free to start · Paid straight to you');
     // The owner's "two skills" line moved to the demo shops, where it is about building.
     expect(screen.getByTestId('landing-demos')).toHaveTextContent('Two skills you already have, posting photos and writing');
     expect(lead.closest('p')!.className).toContain('[@media(max-height:419px)]:hidden');
