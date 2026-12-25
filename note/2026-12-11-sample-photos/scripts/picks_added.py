@@ -713,8 +713,8 @@ G = {
   "Waxing Salon": {"4uN0JxJGRQE": "id:9GLjfo-TElQ"},
   # Was "DevJkLB3hWE", a few boxes against a dark wall: now hands packing with bubble wrap (batch 107).
   "Moving Service": {"DevJkLB3hWE": "id:omX8D-37Ghg"},
-  # Was "9iDicEWzyRs", a bunch of keys: now a group of road signs (batch 107).
-  "License Assistance": {"9iDicEWzyRs": "id:srO-NYTfRz8"},
+  # Was "9iDicEWzyRs", a bunch of keys: now give way and turn right signs beside a road (batch 107).
+  "License Assistance": {"9iDicEWzyRs": "id:Sx2ivdqR9UE"},
   # Was "HQ7xRo6SQ6I", a dark dining corner: now a dormitory with curtained bunk beds (batch 107).
   "Hostel": {"HQ7xRo6SQ6I": "id:7-nlXvnjo7E"},
   # Was "F07E5ak-Im8", cattle and buses on a dusty street: now white tents and camels in the sand (batch 107).

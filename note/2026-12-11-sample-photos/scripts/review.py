@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw
 S = os.environ['S']
 HERE = os.path.dirname(os.path.abspath(__file__))
 LIB = os.path.join(HERE, '..', '..', '..', 'frontend-next', 'lib', 'samplePhotoLibrary.ts')
-UA = 'NodbusinessSamplePhotoCuration/1.0 (template sample photos)'
+UA = 'SamplePhotoCuration/1.0'
 for d in ('cache', 'thumbs', 'rev'):
     os.makedirs(f'{S}/{d}', exist_ok=True)
 lib = open(LIB).read()
