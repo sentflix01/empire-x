@@ -288,11 +288,13 @@
       },
       "personal": {
         "label": "Personal feed",
-        "alt": "The Personal feed: a friend's photo post"
+        "alt": "The Personal feed: a friend's photo post",
+        "alt2": "The app with the Social tab selected: a photo post from a kitchen's owner"
       },
       "business": {
         "label": "Business feed",
-        "alt": "The Business feed: a market 0.5 km away, with its catalogue and Order buttons"
+        "alt": "The Business feed: a market 0.5 km away, with its catalogue and Order buttons",
+        "alt2": "The app with the Business tab selected: a clinic's card with its services and booking"
       }
     },
     "heroPostPhoto": "Post a photo.",

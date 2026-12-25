@@ -273,8 +273,10 @@ describe('LandingContent', () => {
     expect(screen.queryByRole('heading', { name: 'In every account' })).toBeNull();
     expect(screen.queryByRole('heading', { name: 'One app to build, connect, buy and sell.' })).toBeNull();
     const feeds = screen.getByRole('region', { name: 'One app, two feeds.' });
-    expect(within(feeds).getByRole('img', { name: /The Personal feed/ })).toHaveAttribute('src', expect.stringMatching(/^\/promo\//));
-    expect(within(feeds).getByRole('img', { name: /The Business feed/ })).toHaveAttribute('src', expect.stringMatching(/^\/promo\//));
+    // Screens of the real app, each with its own tab of the Social | Business switch active
+    // (owner, 25 Dec 2026).
+    expect(within(feeds).getByRole('img', { name: /Social tab selected/ })).toHaveAttribute('src', '/landing/feed-social-360.webp');
+    expect(within(feeds).getByRole('img', { name: /Business tab selected/ })).toHaveAttribute('src', '/landing/feed-business-360.webp');
     expect(feeds).toHaveTextContent('Friends bring discovery.');
     // Buyers can order and book as guests (decision 2026-10-16), not only look.
     expect(screen.getByTestId('landing-demos')).toHaveTextContent('order or book without an account');

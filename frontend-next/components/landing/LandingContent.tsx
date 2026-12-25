@@ -46,7 +46,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { HERO_PREVIEWS, HERO_SHOT, PROMO } from '@/lib/promoAssets';
+import { HERO_PREVIEWS, PROMO } from '@/lib/promoAssets';
 import GlobeLogo from '@/components/brand/GlobeLogo';
 import BrandLogo from '@/components/brand/BrandLogo';
 import Wordmark from '@/components/brand/Wordmark';
@@ -529,12 +529,15 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
             </ul>
           </div>
           <div className="grid grid-cols-2 gap-4 sm:gap-6">
-            {[['personal', 'Personal feed', '/promo/hero-start-360x640-v1-poster.webp', '/promo/hero-start-576x1024-v1-poster.webp'],
-              ['business', 'Business feed', HERO_SHOT.small.src, HERO_SHOT.large.src]].map(([key, label, small, large]) => (
+            {/* Screens of the real app (owner, 25 Dec 2026): each shows the Social | Business switch
+                with its own tab active. Until then these were promo-video frames
+                (/promo/hero-start-…-poster.webp and HERO_SHOT), which stay in the repo. */}
+            {[['personal', 'Personal feed', '/landing/feed-social-360.webp', '/landing/feed-social-576.webp'],
+              ['business', 'Business feed', '/landing/feed-business-360.webp', '/landing/feed-business-576.webp']].map(([key, label, small, large]) => (
               <figure key={key} className="min-w-0">
                 <div className="overflow-hidden rounded-[1.5rem] border-4 border-hero-navy bg-hero-navy shadow-xl">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={small} srcSet={`${small} 360w, ${large} 576w`} sizes="(min-width: 1024px) 260px, 45vw" alt={tr(`feeds.${key}.alt`, key === 'personal' ? 'The Personal feed: a friend\'s photo post' : 'The Business feed: a market 0.5 km away, with its catalogue and Order buttons')} width={360} height={640} loading="lazy" decoding="async" className="h-auto w-full" />
+                  <img src={small} srcSet={`${small} 360w, ${large} 576w`} sizes="(min-width: 1024px) 260px, 45vw" alt={tr(`feeds.${key}.alt2`, key === 'personal' ? 'The app with the Social tab selected: a photo post from a kitchen\'s owner' : 'The app with the Business tab selected: a clinic\'s card with its services and booking')} width={360} height={640} loading="lazy" decoding="async" className="h-auto w-full" />
                 </div>
                 <figcaption className="mt-3 text-center text-sm font-semibold">{tr(`feeds.${key}.label`, label)}</figcaption>
               </figure>
