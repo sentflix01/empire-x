@@ -1353,7 +1353,13 @@
     "watch": "Watch",
     "noStories": "No stories yet",
     "viewStory": "View story",
-    "storyExpired": "Story expired"
+    "storyExpired": "Story expired",
+    "viewOf": "View {{name}}'s story",
+    "addPersonal": "Add a story",
+    "addBusiness": "Add a story for your business",
+    "previous": "Previous story",
+    "next": "Next story",
+    "signInToReply": "Sign in to like and reply"
   },
   "admin": {
     "title": "Admin Panel",
@@ -1902,7 +1908,8 @@
     "items": "items",
     "socialFeed": "Social Feed",
     "businessFeed": "Business Feed",
-    "closeSearch": "Close search"
+    "closeSearch": "Close search",
+    "tryDemo": "Try the demo"
   },
   "postMenu": {
     "policyEveryone": "Everyone",

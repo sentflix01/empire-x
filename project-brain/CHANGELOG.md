@@ -1,5 +1,12 @@
 # Project Brain Changelog
 
+## 2026-12-25 — Stories on profile pictures; a demo button for guests; Showrooms in the bottom bar
+
+- Owner decision (DECISIONS 2026-12-25): the stories row left the feed. A ring on a person's picture (Social feed)
+  or a business logo (Business feed) opens their stories, and "+" on your picture adds one, for your business in
+  the Business feed (`migrate142`, `?kind=personal|business`, only the owner posts as the business). Guests see
+  "Try the demo" instead of Join, and Showrooms instead of Friends in the bottom bar.
+
 ## 2026-12-25 — QA pass 2 smaller fixes
 
 - Owner request (DECISIONS 2026-12-25, QA pass 2 D-6): a retried gift redemption is taken once; quotes with a coupon

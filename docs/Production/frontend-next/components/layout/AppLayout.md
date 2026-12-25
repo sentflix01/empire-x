@@ -26,6 +26,13 @@ Extracted facts (auto):
   - `/api/notifications`
   - `/api/notifications/mark-read`
 
+**25 Dec 2026 (DECISIONS 2026-12-25, "Stories on profile pictures; a demo button for guests; Showrooms in the bottom bar"):**
+- Guest top bar: **"Try the demo"** (`TryDemoButton`, label `shell.tryDemo`) where Join was; "Join free" stays in the
+  guest banner. Below 360 px the button hides its icon and the guest icon hides, so the bar fits at 320 px.
+- Phone bottom bar: the last tab is **Showrooms** (`/showrooms`, label `nav.showrooms`) wherever it was Friends
+  (guests, and `my_business` off; also the earlier layout with `navigation_v2` off). Owners with My business keep
+  it. Friends stays in More and the sidebar.
+
 ## 4. What does it touch?
 
 **Integrations:** AuthContext, Socket.IO
