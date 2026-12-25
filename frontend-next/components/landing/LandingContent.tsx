@@ -20,7 +20,9 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import {
+  Check,
   ChevronDown,
+  X,
   ArrowRight,
   BedDouble,
   Bot,
@@ -43,7 +45,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { HERO_PREVIEWS, PROMO } from '@/lib/promoAssets';
+import { HERO_PREVIEWS, HERO_SHOT, PROMO } from '@/lib/promoAssets';
 import GlobeLogo from '@/components/brand/GlobeLogo';
 import BrandLogo from '@/components/brand/BrandLogo';
 import Wordmark from '@/components/brand/Wordmark';
@@ -138,12 +140,33 @@ const BUY_LINKS = [
 ] as const;
 
 const AUDIENCES: Item[] = [
-  { key: 'people', title: 'People & creators', desc: 'Posts, followers and sales', Icon: Users },
+  // The application's target sellers first (core concept audit, 2026-12-25); companies and
+  // government offices stay, last.
   { key: 'shops', title: 'Shops & restaurants', desc: 'Menus, products and orders', Icon: Store },
   { key: 'hotels', title: 'Hotels & services', desc: 'Rooms, bookings and prices', Icon: BedDouble },
+  { key: 'people', title: 'People & creators', desc: 'Posts, followers and sales', Icon: Users },
   { key: 'companies', title: 'Companies', desc: 'Teams, branches and catalogues', Icon: Building2 },
   { key: 'government', title: 'Government offices', desc: 'Services, hours and contacts', Icon: Landmark },
 ];
+
+/**
+ * "Selling in chats?" (core concept audit, 2026-12-25): the problem the KAMA application names,
+ * as a before and after. Every "after" line is a feature that exists: storefront, catalogue,
+ * orders and bookings with the seller's payment confirmation, the Business feed and nearby
+ * discovery, chat. App names are plain text, no logos.
+ */
+const CHATS_BEFORE = [
+  ['lost', 'Orders get lost in long chat threads.'],
+  ['prices', 'Customers ask the same price questions every day.'],
+  ['record', 'No record of who ordered, who paid and what is left to deliver.'],
+  ['reach', 'Only people who already follow you can find you.'],
+] as const;
+const CHATS_AFTER = [
+  ['store', 'A storefront with your products, photos and prices.'],
+  ['orders', 'Every order and booking in one list, with the payment you confirmed.'],
+  ['reach', 'Customers nearby find you in the Business feed.'],
+  ['chat', 'The chat stays, right next to the order.'],
+] as const;
 
 const STEPS: Item[] = [
   { key: 'build', title: 'Build it', desc: 'Make your profile and your showroom website from a ready template or from scratch. Edit, move or delete any part at any time, with no code.', Icon: LayoutTemplate },
@@ -391,7 +414,7 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
             <GlobeLogo className="w-[clamp(3rem,min(15vw,11svh),4.5rem)] drop-shadow-2xl lg:w-[clamp(4rem,min(10vw,14svh),7rem)]" />
             {/* Preview (landing review 2026-12-24): a label that names the product before the headline. */}
             <p className="mt-[clamp(0.5rem,2svh,1.25rem)] text-[clamp(0.8rem,3.6vw,0.95rem)] font-semibold text-hero-accent [@media(max-height:599px)]:hidden">
-              {tr('heroEyebrowNetwork', 'The social business network')}
+              {tr('heroEyebrowSocial', 'Social commerce for Ethiopia')}
             </p>
             <h1 id="landing-title" className="mt-[clamp(0.5rem,2svh,1.25rem)] text-balance text-[clamp(1.5rem,min(8.5vw,7svh),4.25rem)] lg:text-[clamp(1.5rem,min(4.8vw,7svh),3.5rem)] font-extrabold leading-[1.08] tracking-tight">
               <span className="block">{tr('heroBuild', 'Build it.')}</span>{' '}
@@ -399,8 +422,9 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
               <span className="block"><span className="underline decoration-white/45 decoration-[0.09em] underline-offset-[0.14em]">{tr('heroSell', 'Buy or sell it.')}</span></span>
             </h1>
             <p className="mt-[clamp(0.5rem,2.2svh,1.5rem)] max-w-xl text-[clamp(0.95rem,min(4.2vw,2.4svh),1.25rem)] leading-relaxed text-white/85 [@media(max-height:599px)]:leading-snug [@media(max-height:419px)]:hidden">
-              {/* The owner's line (decision 2026-12-24), shown whole with a short blinking cursor. */}
-              <HeroLine text={tr('heroTwoSkills', 'Two skills you already have, posting photos and writing, are all you need to build your business website, change any part of it, and run your business through your network.')} />
+              {/* The application's one line (core concept audit, 2026-12-25), shown whole with a short
+                  blinking cursor. The owner's "two skills" line moved to the demo shops, where it is about building. */}
+              <HeroLine text={tr('heroOneLine', 'Connect with friends, and discover, chat with, order from and book local businesses, paid straight to the seller.')} />
             </p>
             <div className="mt-[clamp(0.75rem,3.5svh,2.25rem)] flex flex-wrap items-center gap-3 [@media(max-height:599px)]:gap-2">
               {/* Preview: two doors, one for sellers and one for buyers (landing review 2026-12-24). */}
@@ -448,6 +472,67 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
         </div>
       </section>
 
+      {/* ── Selling in chats? The problem, before and after (core concept audit, 2026-12-25) ── */}
+      <section aria-labelledby="landing-chats" className="border-b border-border bg-card py-16 sm:py-24" data-testid="landing-chats">
+        <div className={CONTAINER}>
+          <div className="max-w-2xl">
+            <h2 id="landing-chats" className={H2}>{tr('chatsTitle', 'Selling in chats?')}</h2>
+            <p className="mt-3 text-lg leading-relaxed text-muted-foreground">{tr('chatsLead', 'People in Ethiopia already buy on Telegram, TikTok, Facebook and Instagram. Nodbusiness keeps the conversation and adds what chats are missing.')}</p>
+          </div>
+          <div className="mt-10 grid gap-6 md:grid-cols-2">
+            <div className="rounded-xl border border-border bg-background p-6">
+              <h3 className="text-base font-semibold text-muted-foreground">{tr('chatsBeforeTitle', 'In chats today')}</h3>
+              <ul className="mt-4 space-y-3">
+                {CHATS_BEFORE.map(([key, text]) => (
+                  <li key={key} className="flex gap-3 text-base"><X className="mt-0.5 h-5 w-5 shrink-0 text-destructive" aria-hidden="true" />{tr(`chats.before.${key}`, text)}</li>
+                ))}
+              </ul>
+            </div>
+            <div className="rounded-xl border-2 border-primary bg-background p-6">
+              <h3 className="text-base font-semibold text-primary">{tr('chatsAfterTitle', 'On Nodbusiness')}</h3>
+              <ul className="mt-4 space-y-3">
+                {CHATS_AFTER.map(([key, text]) => (
+                  <li key={key} className="flex gap-3 text-base"><Check className="mt-0.5 h-5 w-5 shrink-0 text-success" aria-hidden="true" />{tr(`chats.after.${key}`, text)}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── One app, two feeds: the Personal/Business switch, as stills of the real app
+             (core concept audit, 2026-12-25). The stills are frames of the promo videos. ── */}
+      <section aria-labelledby="landing-feeds" className="bg-background py-16 sm:py-24" data-testid="landing-feeds">
+        <div className={`${CONTAINER} grid items-center gap-12 lg:grid-cols-2`}>
+          <div>
+            <h2 id="landing-feeds" className={H2}>{tr('feedsTitle', 'One app, two feeds.')}</h2>
+            <p className="mt-3 text-lg leading-relaxed text-muted-foreground">{tr('feedsLead', 'Share your day with friends in the Personal feed. Switch once, and the Business feed shows the shops, food and rooms around you.')}</p>
+            <ul className="mt-8 space-y-4">
+              {[['discovery', 'Friends bring discovery.', 'What your friends share and follow is how you find new places.'],
+                ['trust', 'Profiles and chats bring trust.', 'See who runs the shop, read reviews and ask before you buy.'],
+                ['return', 'The community brings you back.', 'Your friends and your favourite shops are in the same app.']].map(([key, title, text]) => (
+                <li key={key} className="border-l-2 border-primary pl-4">
+                  <p className="font-semibold">{tr(`feeds.${key}.title`, title)}</p>
+                  <p className="text-muted-foreground">{tr(`feeds.${key}.text`, text)}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="grid grid-cols-2 gap-4 sm:gap-6">
+            {[['personal', 'Personal feed', '/promo/hero-start-360x640-v1-poster.webp', '/promo/hero-start-576x1024-v1-poster.webp'],
+              ['business', 'Business feed', HERO_SHOT.small.src, HERO_SHOT.large.src]].map(([key, label, small, large]) => (
+              <figure key={key} className="min-w-0">
+                <div className="overflow-hidden rounded-[1.5rem] border-4 border-hero-navy bg-hero-navy shadow-xl">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={small} srcSet={`${small} 360w, ${large} 576w`} sizes="(min-width: 1024px) 260px, 45vw" alt={tr(`feeds.${key}.alt`, key === 'personal' ? 'The Personal feed: a friend\'s photo post' : 'The Business feed: a market 0.5 km away, with its catalogue and Order buttons')} width={360} height={640} loading="lazy" decoding="async" className="h-auto w-full" />
+                </div>
+                <figcaption className="mt-3 text-center text-sm font-semibold">{tr(`feeds.${key}.label`, label)}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ── Preview (landing redesign 2026-12-24): what you can build, with the templates' own
              sample photos, and a door for buyers ── */}
       <section aria-labelledby="landing-demos" className="bg-background py-16 sm:py-24" data-testid="landing-demos">
@@ -455,7 +540,7 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl">
               <h2 id="landing-demos" className={H2}>{tr('demosTitle2', 'Your shop on the web, ready in minutes.')}</h2>
-              <p className="mt-3 text-lg leading-relaxed text-muted-foreground">{tr('demosLead2', 'Pick a template, add your photos and prices, and share the link. Customers order, book and message you on the page.')}</p>
+              <p className="mt-3 text-lg leading-relaxed text-muted-foreground">{tr('heroTwoSkills', 'Two skills you already have, posting photos and writing, are all you need to build your business website, change any part of it, and run your business through your network.')}</p>
             </div>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
               <Link href="/register" className="inline-flex min-h-11 items-center gap-1.5 text-base font-semibold text-primary underline-offset-4 hover:underline">
@@ -494,7 +579,7 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
           <div className="mt-14 border-t border-border pt-10 sm:flex sm:items-center sm:justify-between sm:gap-8">
             <div>
               <h3 className="text-xl font-semibold">{tr('buyTitle', 'Looking to buy?')}</h3>
-              <p className="mt-1 text-base text-muted-foreground">{tr('buyLead', 'Find shops, food, rooms and services near you. No account needed to look.')}</p>
+              <p className="mt-1 text-base text-muted-foreground">{tr('buyLead2', 'Find shops, food, rooms and services near you, then order or book without an account. Pay the seller by transfer, on collection or on delivery.')}</p>
             </div>
             <ul className="mt-5 flex flex-wrap gap-2 sm:mt-0 sm:justify-end">
               {BUY_LINKS.map(({ href, label }) => (

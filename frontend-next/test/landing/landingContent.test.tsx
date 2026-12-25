@@ -43,11 +43,14 @@ describe('LandingContent', () => {
     expect(logo).not.toHaveClass('mx-auto');
     // Smaller in the preview (landing review 2026-12-24), so the headline leads.
     expect(logo).toHaveClass('w-[clamp(3rem,min(15vw,11svh),4.5rem)]');
-    // The line under the headline (owner, 24 Dec 2026), shown whole from the first paint: no
-    // typing, so it never delays the largest paint. It shows on phones; only very short
-    // (landscape) screens hide it. The old lead is no longer shown.
+    // The line under the headline: the application's one line (core concept audit, 25 Dec 2026),
+    // shown whole from the first paint, so it never delays the largest paint. It shows on phones;
+    // only very short (landscape) screens hide it. The old lead is no longer shown.
     const lead = within(hero).getByTestId('hero-type');
-    expect(lead).toHaveTextContent('Two skills you already have, posting photos and writing, are all you need to build your business website, change any part of it, and run your business through your network.');
+    expect(lead).toHaveTextContent('Connect with friends, and discover, chat with, order from and book local businesses, paid straight to the seller.');
+    expect(within(hero).getByText('Social commerce for Ethiopia')).toBeInTheDocument();
+    // The owner's "two skills" line moved to the demo shops, where it is about building.
+    expect(screen.getByTestId('landing-demos')).toHaveTextContent('Two skills you already have, posting photos and writing');
     expect(lead.closest('p')!.className).toContain('[@media(max-height:419px)]:hidden');
     expect(within(hero).queryByText(/Share your moments/)).toBeNull();
     expect(within(hero).queryByText('Social + commerce in one app')).toBeNull();
@@ -238,5 +241,23 @@ describe('LandingContent', () => {
     expect(faq).toHaveTextContent('There is no commission on sales.');
     expect(faq).toHaveTextContent('Premium (700 Birr a month) and Pro (1,500 Birr a month)');
     expect(within(faq).getByRole('link', { name: 'nodbusinesses@gmail.com' })).toHaveAttribute('href', expect.stringMatching(/^mailto:/));
+  });
+
+  it('states the core idea: the problem with selling in chats, and one app with two feeds', () => {
+    render(<LandingContent templateCount={20} />);
+    const chats = screen.getByRole('region', { name: 'Selling in chats?' });
+    expect(within(chats).getByRole('heading', { name: 'In chats today' })).toBeInTheDocument();
+    expect(within(chats).getByRole('heading', { name: 'On Nodbusiness' })).toBeInTheDocument();
+    expect(chats).toHaveTextContent('Orders get lost in long chat threads.');
+    expect(chats).toHaveTextContent('Every order and booking in one list, with the payment you confirmed.');
+    const feeds = screen.getByRole('region', { name: 'One app, two feeds.' });
+    expect(within(feeds).getByRole('img', { name: /The Personal feed/ })).toHaveAttribute('src', expect.stringMatching(/^\/promo\//));
+    expect(within(feeds).getByRole('img', { name: /The Business feed/ })).toHaveAttribute('src', expect.stringMatching(/^\/promo\//));
+    expect(feeds).toHaveTextContent('Friends bring discovery.');
+    // Buyers can order and book as guests (decision 2026-10-16), not only look.
+    expect(screen.getByTestId('landing-demos')).toHaveTextContent('order or book without an account');
+    // The section order tells the story: hero, problem, two feeds, then the storefronts.
+    const order = ['landing-hero', 'landing-chats', 'landing-feeds', 'landing-demos'].map((id) => screen.getByTestId(id));
+    for (let i = 1; i < order.length; i++) expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

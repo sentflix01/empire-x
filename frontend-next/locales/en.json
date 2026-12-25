@@ -231,6 +231,51 @@
         "q": "Who is behind Nodbusiness?",
         "a": "Nodbusiness is built in Addis Ababa, Ethiopia. Write to us any time, in English or Amharic."
       }
+    },
+    "heroEyebrowSocial": "Social commerce for Ethiopia",
+    "heroOneLine": "Connect with friends, and discover, chat with, order from and book local businesses, paid straight to the seller.",
+    "buyLead2": "Find shops, food, rooms and services near you, then order or book without an account. Pay the seller by transfer, on collection or on delivery.",
+    "chatsTitle": "Selling in chats?",
+    "chatsLead": "People in Ethiopia already buy on Telegram, TikTok, Facebook and Instagram. Nodbusiness keeps the conversation and adds what chats are missing.",
+    "chatsBeforeTitle": "In chats today",
+    "chatsAfterTitle": "On Nodbusiness",
+    "chats": {
+      "before": {
+        "lost": "Orders get lost in long chat threads.",
+        "prices": "Customers ask the same price questions every day.",
+        "record": "No record of who ordered, who paid and what is left to deliver.",
+        "reach": "Only people who already follow you can find you."
+      },
+      "after": {
+        "store": "A storefront with your products, photos and prices.",
+        "orders": "Every order and booking in one list, with the payment you confirmed.",
+        "reach": "Customers nearby find you in the Business feed.",
+        "chat": "The chat stays, right next to the order."
+      }
+    },
+    "feedsTitle": "One app, two feeds.",
+    "feedsLead": "Share your day with friends in the Personal feed. Switch once, and the Business feed shows the shops, food and rooms around you.",
+    "feeds": {
+      "discovery": {
+        "title": "Friends bring discovery.",
+        "text": "What your friends share and follow is how you find new places."
+      },
+      "trust": {
+        "title": "Profiles and chats bring trust.",
+        "text": "See who runs the shop, read reviews and ask before you buy."
+      },
+      "return": {
+        "title": "The community brings you back.",
+        "text": "Your friends and your favourite shops are in the same app."
+      },
+      "personal": {
+        "label": "Personal feed",
+        "alt": "The Personal feed: a friend's photo post"
+      },
+      "business": {
+        "label": "Business feed",
+        "alt": "The Business feed: a market 0.5 km away, with its catalogue and Order buttons"
+      }
     }
   },
   "nav": {
