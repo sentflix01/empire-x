@@ -585,6 +585,8 @@ H = {
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
 # batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
 B = {
+  # Was "FbD67XX9DgE", a person reading a tablet on a lawn: now a hand holding a young plant in a field (batch 107).
+  "Extension Services": "id:EkEdHarUPTs",
   # Was "5OXE3KjDEfI", feet with a strong red tint: now bare feet resting on a chair (batch 104).
   "Podiatry": "id:x_3gyC42btc",
   # Was "DE9MM2voqKc", an almost black bedroom: now a white bed and pillow in morning light (batch 103).
@@ -707,6 +709,16 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "4uN0JxJGRQE", a tube and a smear of cream: now smooth legs beside a pool (batch 107).
+  "Waxing Salon": {"4uN0JxJGRQE": "id:9GLjfo-TElQ"},
+  # Was "DevJkLB3hWE", a few boxes against a dark wall: now hands packing with bubble wrap (batch 107).
+  "Moving Service": {"DevJkLB3hWE": "id:omX8D-37Ghg"},
+  # Was "9iDicEWzyRs", a bunch of keys: now a group of road signs (batch 107).
+  "License Assistance": {"9iDicEWzyRs": "id:srO-NYTfRz8"},
+  # Was "HQ7xRo6SQ6I", a dark dining corner: now a dormitory with curtained bunk beds (batch 107).
+  "Hostel": {"HQ7xRo6SQ6I": "id:7-nlXvnjo7E"},
+  # Was "F07E5ak-Im8", cattle and buses on a dusty street: now white tents and camels in the sand (batch 107).
+  "Desert Camp": {"F07E5ak-Im8": "id:6TGs-5GClWs"},
   # Was "6gx17HUt3Cg", a small first aid sign on a brick wall: now a safety helmet, gloves, mask and vest (batch 106).
   "Safety Training": {"6gx17HUt3Cg": "id:IjFnqf3dPCM"},
   # Was "4uN0JxJGRQE", a smear of cream: now cream on fingertips (batch 106).
@@ -775,7 +787,8 @@ G = {
   # Was "kubiNW8MceM", flowers beside a computer: now two armchairs in a quiet room with a tissue box and a clock (batch 100).
   "Addiction Treatment": {"kubiNW8MceM": "id:EClL92YshcE"},
   # Was "-olz676A3IU", an empty white corridor: now a yellow waste bin beside an oxygen cylinder (batch 100).
-  "Medical Waste": {"-olz676A3IU": "id:J4OQbHc1p_0"},
+  # Was "zsKFQs2kDpM", pens in a laboratory with a medicine brand name: now three syringes (batch 107).
+  "Medical Waste": {"-olz676A3IU": "id:J4OQbHc1p_0", "zsKFQs2kDpM": "id:1SutQMy6UVU"},
   # Was "0sT9YhNgSEs", an empty meeting room: now rows of desks with computers (batch 100).
   # Was "qr4d407hSjo", a home desk: now a headset on a keyboard (batch 105).
   "Call Center": {"0sT9YhNgSEs": "id:pYlBAu3de0w", "qr4d407hSjo": "id:y2bpSSuGR98"},
@@ -835,7 +848,8 @@ G = {
   "Hair Salon": {"qIRQSs-ziyc": "id:sLMppPKdmkU"},
   # Was "lPfKACLdX2c", a photo credited to the studio account "Ambitious Studio": now a rail of colourful sports jerseys on white hangers (batch 62).
   # Was "JD5eR11AMMY", a close-up of a leg: now a runner in leggings and a sports jacket in a forest (batch 100).
-  "Fitness Wear": {"lPfKACLdX2c": "id:94Tvp4AhlUU", "JD5eR11AMMY": "id:eRINBXKOqIA"},
+  # Was "xn2Zh8b4yqw", shorts beside bottles with a brand name: now a mat, small weights and a folded pink cloth (batch 107).
+  "Fitness Wear": {"lPfKACLdX2c": "id:94Tvp4AhlUU", "JD5eR11AMMY": "id:eRINBXKOqIA", "xn2Zh8b4yqw": "id:erUC4fTtCuo"},
   # Was "0-HAIyTj7Xw", a photo credited to the brand account "freestocks": now a hand holding three blister packs of white tablets (batch 61).
   # Was "nss2eRzQwgw", a photo credited to the brand account "freestocks": now two blister packs of white tablets on a grey table (batch 61).
   "Pharmacy & Drugstore": {"0-HAIyTj7Xw": "id:dWUCuIEKjeg", "nss2eRzQwgw": "id:IyBoSN9dPhY"},
@@ -864,7 +878,8 @@ G = {
   # Was "g3PsF4_y7ZY", a photo credited to the company account "Etactics Inc": now a doctor in a white coat writing on a clipboard, face not shown (batch 57).
   "Medical Clinic": {"g3PsF4_y7ZY": "id:xDNwySMfR5I"},
   # Was "2qiXVelOgyw", a photo credited to the company account "Etactics Inc": now a patient-simulation manikin with a tracheostomy tube in a hospital bed (batch 57).
-  "Nursing School": {"2qiXVelOgyw": "id:y-Qf3MJDzw8"},
+  # Was "nGfxoclUgSI", a dark first aid bag: now gloved hands giving an injection in an arm (batch 107).
+  "Nursing School": {"2qiXVelOgyw": "id:y-Qf3MJDzw8", "nGfxoclUgSI": "id:K0DMl4NmOPo"},
   # Was "JkWMM8x1sLo", a photo credited to the company account "Etactics Inc": now an unlabelled vial and a syringe on a blue background (batch 57).
   # Was "6gx17HUt3Cg", a small sign on a brick wall, also used for Safety Training: now hands being washed with soap (batch 104).
   # Was "zsKFQs2kDpM", pens in a laboratory, also used for Medical Waste: now an arm with a plaster after a vaccination (batch 106).
