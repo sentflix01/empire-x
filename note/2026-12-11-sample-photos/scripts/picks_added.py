@@ -524,6 +524,8 @@ A = {
 # H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.py, which is kept as the record of
 # the first pick. The photo record is in ../added_photos.json. Applied by add_items.py, merged by gen.py.
 H = {
+  # Was "ZmL7Nfuv2aA", a dark market stall: now meat skewers cooking over hot coals at a street stall (batch 112).
+  "Street Food Aggregator": "id:9tuLDya614I",
   # Was "sYa3Xs5WeRg", a dark loading bay: now rows of filled bottles on a conveyor (batch 110).
   "Beverage Distributor": "id:Xlc8HG_FB2k",
   # Was "X-Jr_cTP2c4", ordinary makeup brushes: now a close-up of a defined eyebrow (batch 109).
@@ -605,6 +607,14 @@ H = {
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
 # batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
 B = {
+  # Was "8KfCR12oeUM", metal grinding sparks: now a worker breaking up the ground with a jackhammer (batch 112).
+  "Concrete Cutting": "id:P6IqUKhatuM",
+  # Was "5juo633uIEc", almost the same clothes rail as the top photo: now knitted baby booties beside a soft toy (batch 112).
+  "Baby & Maternity": "id:xlkuA0VQshU",
+  # Was "x5aZicf1FJY", a dark garden path: now a log cabin beside a forest track (batch 112).
+  "Eco-Lodge": "id:k3kTtbaUlUk",
+  # Was "hes6nUC1MVc", a dim classroom: now a bright training room with rows of chairs and a flip chart (batch 112).
+  "Teacher Training": "id:e8vpMwMXDqI",
   # Was "NHLS5hOSH0c", a dark sauna: now a tray with massage stones, a herbal compress and bath salts (batch 111).
   "Spa & Wellness": "id:GIjZ_p0ziNE",
   # Was "doplSDELX7E", a dark signing scene: now a parent with two children at sunset, in silhouette (batch 111).
@@ -745,6 +755,12 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "xPEnDaek7AA", a dark corridor: now a row of airport luggage trolleys (batch 112).
+  "Airport Greet": {"xPEnDaek7AA": "id:kl36cAYfE60"},
+  # Was "TuXr0bG9S54", a dark doorway: now two security cameras on a metal wall (batch 112).
+  "Security Services": {"TuXr0bG9S54": "id:jJYLXHPgwWs"},
+  # Was "TOyb9z2IVPQ", very dark soil: now soil falling from two hands over a field (batch 112).
+  "Soil Testing": {"TOyb9z2IVPQ": "id:EyWS1pLgYzE"},
   # Was "BHtRJniKw7c", a dark greenhouse: now young lettuce plants in seed trays (batch 111).
   "Horticulture": {"BHtRJniKw7c": "id:4VngFekY4Jo"},
   # Was "vjGgvZiWfcM", an old empty rowing boat: now passengers on a cruise boat on a turquoise lake (batch 111).
