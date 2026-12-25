@@ -524,6 +524,16 @@ A = {
 # H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.py, which is kept as the record of
 # the first pick. The photo record is in ../added_photos.json. Applied by add_items.py, merged by gen.py.
 H = {
+  # Was "X-Jr_cTP2c4", ordinary makeup brushes: now a close-up of a defined eyebrow (batch 109).
+  "Permanent Makeup": "id:R5CX8XDQLV0",
+  # Was "x04SkKlZ8ho", a dark room with computers: now a hand on a computer mouse beside a notebook (batch 109).
+  "Computer Training": "id:5nWgzq7srvo",
+  # Was "JIcR3-O8ko8", a grey close-up of parked cars: now hundreds of cars parked in a storage yard, from above (batch 109).
+  "Vehicle Import": "id:wGMm96WAq4E",
+  # Was "nhCPOp4A2Xo", a tower crane and scaffolding: now a container home with a porch and roof deck (batch 109).
+  "Prefab Buildings": "id:ZdEQ_JKizsU",
+  # Was "5R_aP1yvwdo", bare soil rows: now rows of green lettuce in a field (batch 109).
+  "Vegetable Farm": "id:4pHBWzgLHiU",
   # Was "9yI8eQ9mdvY", an office chair and plants: now a therapist holding a patient's wrist and hand (batch 108).
   "Occupational Therapy": "id:qzmPDJJOz4c",
   # Was "jKU2NneZAbI", old books in a dark cabinet: now Lady Justice statue with scales in an office (batch 108).
@@ -593,6 +603,8 @@ H = {
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
 # batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
 B = {
+  # Was "YREw6bUXAT8", two blank cards: now a fan of coloured paper samples (batch 109).
+  "Printing & Design": "id:XYh_17t1_pc",
   # Was "dU6eE_j2My8", a barber chair in the dark: now a brown leather barber chair, close up (batch 108).
   "Men's Salon": "id:_H1XXY96pqw",
   # Was "avdvkbKT_ps", parts in a very dark drawer: now rear shock absorber, chain and wheel of a motorcycle (batch 108).
@@ -721,6 +733,9 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "BmCiNOJsnDM", a flock of chickens: now three filled syringes (batch 109).
+  # Was "DmuqS6KTf6M", young goats: now white tablets (batch 109).
+  "Vet Pharmacy": {"BmCiNOJsnDM": "id:dw6tvK_PuxM", "DmuqS6KTf6M": "id:kdgiNc0sDeI"},
   # Was "05XWRj91krc", sacks in a dark store room: now hands pouring harvested rice grain (batch 108).
   "Agro-Processing": {"05XWRj91krc": "id:aMAoLRaZXZg"},
   # Was "ypZI_CA91M0", a burger in a bar: now two closed takeaway boxes on a counter (batch 108).
@@ -734,7 +749,8 @@ G = {
   # Was "9iDicEWzyRs", a bunch of keys: now give way and turn right signs beside a road (batch 107).
   "License Assistance": {"9iDicEWzyRs": "id:Sx2ivdqR9UE"},
   # Was "HQ7xRo6SQ6I", a dark dining corner: now a dormitory with curtained bunk beds (batch 107).
-  "Hostel": {"HQ7xRo6SQ6I": "id:7-nlXvnjo7E"},
+  # Was "fTQUvZwZqtg", a building like a shopping centre: now a room with a bunk bed (batch 109).
+  "Hostel": {"HQ7xRo6SQ6I": "id:7-nlXvnjo7E", "fTQUvZwZqtg": "id:MbXiLijWy9w"},
   # Was "F07E5ak-Im8", cattle and buses on a dusty street: now white tents and camels in the sand (batch 107).
   "Desert Camp": {"F07E5ak-Im8": "id:6TGs-5GClWs"},
   # Was "6gx17HUt3Cg", a small first aid sign on a brick wall: now a safety helmet, gloves, mask and vest (batch 106).

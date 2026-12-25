@@ -46,7 +46,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { HERO_PREVIEWS, HERO_SHOT, PROMO } from '@/lib/promoAssets';
+import { HERO_PREVIEWS, PROMO } from '@/lib/promoAssets';
 import GlobeLogo from '@/components/brand/GlobeLogo';
 import BrandLogo from '@/components/brand/BrandLogo';
 import Wordmark from '@/components/brand/Wordmark';
@@ -529,16 +529,21 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
             </ul>
           </div>
           <div className="grid grid-cols-2 gap-4 sm:gap-6">
-            {[['personal', 'Personal feed', '/promo/hero-start-360x640-v1-poster.webp', '/promo/hero-start-576x1024-v1-poster.webp'],
-              ['business', 'Business feed', HERO_SHOT.small.src, HERO_SHOT.large.src]].map(([key, label, small, large]) => (
+            {/* Screens of the real app (owner, 25 Dec 2026): each shows the Social | Business switch
+                with its own tab active. Until then these were promo-video frames
+                (/promo/hero-start-…-poster.webp and HERO_SHOT), which stay in the repo. */}
+            {[['personal', 'Social feed', '/landing/feed-social-360.webp', '/landing/feed-social-576.webp'],
+              ['business', 'Business feed', '/landing/feed-business-360.webp', '/landing/feed-business-576.webp']].map(([key, label, small, large]) => (
               <figure key={key} className="min-w-0">
                 <div className="overflow-hidden rounded-[1.5rem] border-4 border-hero-navy bg-hero-navy shadow-xl">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={small} srcSet={`${small} 360w, ${large} 576w`} sizes="(min-width: 1024px) 260px, 45vw" alt={tr(`feeds.${key}.alt`, key === 'personal' ? 'The Personal feed: a friend\'s photo post' : 'The Business feed: a market 0.5 km away, with its catalogue and Order buttons')} width={360} height={640} loading="lazy" decoding="async" className="h-auto w-full" />
+                  <img src={small} srcSet={`${small} 360w, ${large} 576w`} sizes="(min-width: 1024px) 260px, 45vw" alt={tr(`feeds.${key}.alt3`, key === 'personal' ? 'The app with the Social tab selected: a designer\'s photo post, its menu open to switch between his Personal Profile and his Business Profile' : 'The app with the Business tab selected: a clinic\'s contact strip, then a fashion house\'s products with Order buttons')} width={360} height={844} loading="lazy" decoding="async" className="h-auto w-full" />
                 </div>
-                <figcaption className="mt-3 text-center text-sm font-semibold">{tr(`feeds.${key}.label`, label)}</figcaption>
+                <figcaption className="mt-3 text-center text-sm font-semibold">{tr(`feeds.${key}.${key === 'personal' ? 'label2' : 'label'}`, label)}</figcaption>
               </figure>
             ))}
+            {/* The open menu in the Social screen (owner, 25 Dec 2026: show that people "can toggle easily"). */}
+            <p className="col-span-2 text-center text-sm text-muted-foreground" data-testid="landing-feeds-toggle">{tr('feeds.toggleNote', 'On every post, switch between the person and their business in one tap.')}</p>
           </div>
         </div>
       </section>

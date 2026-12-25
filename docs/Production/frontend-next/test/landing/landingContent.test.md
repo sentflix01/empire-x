@@ -27,3 +27,8 @@ gradient and no "Made in Addis Ababa", the eight features and the sections they 
 photographer credit, the section order, and that no platform, payment provider, bank or photo site is named
 in English or Amharic. `e2e/landing-hero-fit.spec.ts` checks in a browser that the hero is the logo blue,
 that the header matches the footer, and the contrast of every hero text on 15 devices.
+
+Since 25 Dec 2026 (later) it also checks that "One app, two feeds" shows the two app screens
+(`/landing/feed-social-360.webp`, `/landing/feed-business-360.webp`) described by their selected tab, the open
+Personal Profile / Business Profile menu in the Social screen's description, and the line under the screens. The captions are checked to be "Social feed" and "Business feed".
+
