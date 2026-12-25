@@ -3,7 +3,7 @@
  * - sidebar top section Home, Profile, Messages; Friends, Businesses and
  *   Marketplace under Discover; Explore and the Personal | Business pills gone;
  * - phone bottom bar More (with the unread-messages count), Businesses,
- *   Marketplace, My business; Settings beside Log out in the More menu;
+ *   Marketplace, My business (Showrooms without it, 25 Dec 2026); Settings beside Log out in the More menu;
  * - no Messages icon in the phone top bar;
  * - one Settings on phones: the bottom bar's Settings opens the settings
  *   menu, and the More drawer's footer keeps only Log out (27 Nov 2026);
@@ -77,7 +77,12 @@ describe('My business entry (DECISIONS 2026-12-23)', () => {
     Object.assign(flagState, { myBusiness: false, hasBusiness: false });
     render(<AppLayout><p>page</p></AppLayout>);
     expect(names(screen.getByRole('navigation', { name: 'Main navigation' }))).not.toContain('/business');
-    expect(names(screen.getByRole('navigation', { name: 'Mobile navigation' }))).toEqual(['/businesses', '/marketplace', '/friends']);
+    // Showrooms took the Friends tab (owner, 25 Dec 2026); Friends stays in More.
+    const bar = screen.getByRole('navigation', { name: 'Mobile navigation' });
+    expect(names(bar)).toEqual(['/businesses', '/marketplace', '/showrooms']);
+    expect(within(bar).getByRole('link', { name: 'Showrooms' })).toBeInTheDocument();
+    fireEvent.click(within(bar).getByRole('button', { name: /^More/ }));
+    expect(screen.getAllByRole('link', { name: 'Friends' }).length).toBeGreaterThan(0);
     openSettings();
     expect(sidebar().getByRole('link', { name: 'Analytics' })).toBeInTheDocument();
   });

@@ -28,6 +28,9 @@ Extracted facts (auto):
   - `/api/saves/check/${businessId}`
   - `/api/saves/toggle`
 
+**Story ring (25 Dec 2026, DECISIONS 2026-12-25, "Stories on profile pictures; a demo button for guests; Showrooms in the bottom bar"):** the business card's logo is a square `StoryRing` showing that business's
+live stories (by the card's business id, else the owner's business with stories).
+
 ## 4. What does it touch?
 
 **Source:** `frontend-next/components/feed/BusinessShowroomFeed.tsx`

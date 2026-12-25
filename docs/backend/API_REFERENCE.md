@@ -880,14 +880,14 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/stories/` | ⚪ optional | routes/stories.ts:51 |
-| `GET` | `/api/stories/user/:userId` | ⚪ optional | routes/stories.ts:66 |
-| `POST` | `/api/stories/` | 🔒 auth | routes/stories.ts:81 |
-| `POST` | `/api/stories/:id/view` | 🔒 auth | routes/stories.ts:93 |
-| `POST` | `/api/stories/:id/reactions` | 🔒 auth | routes/stories.ts:102 |
-| `GET` | `/api/stories/:id/comments` | 🔒 auth | routes/stories.ts:116 |
-| `POST` | `/api/stories/:id/comments` | 🔒 auth | routes/stories.ts:124 |
-| `DELETE` | `/api/stories/:id` | 🔒 auth | routes/stories.ts:141 |
+| `GET` | `/api/stories/` | ⚪ optional | routes/stories.ts:78 |
+| `GET` | `/api/stories/user/:userId` | ⚪ optional | routes/stories.ts:95 |
+| `POST` | `/api/stories/` | 🔒 auth | routes/stories.ts:111 |
+| `POST` | `/api/stories/:id/view` | 🔒 auth | routes/stories.ts:134 |
+| `POST` | `/api/stories/:id/reactions` | 🔒 auth | routes/stories.ts:143 |
+| `GET` | `/api/stories/:id/comments` | 🔒 auth | routes/stories.ts:157 |
+| `POST` | `/api/stories/:id/comments` | 🔒 auth | routes/stories.ts:165 |
+| `DELETE` | `/api/stories/:id` | 🔒 auth | routes/stories.ts:182 |
 
 ## subscriptions — Business subscription lifecycle
 

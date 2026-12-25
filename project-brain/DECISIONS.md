@@ -1314,6 +1314,8 @@ items in the open list until confirmed.
 - **Decision:** Stories (24-hour photo/video posts with views, reactions and replies) stay on. They can be switched off at once with the `stories` feature flag (`FF_STORIES=false`, or the admin flag): lists then come back empty, story actions answer `503 FEATURE_DISABLED`, the stories bar hides, and stored stories are kept. Until the attorney's check is done, no patent-sensitive extras are added: collaborative/shared stories, location-based story galleries, or galleries that let ephemeral posts become permanent.
 - **Why:** The owner asked whether the stories format is patented (by Meta or others). Research on 24 Nov: Snap introduced Stories in 2013 and holds patents on specific methods (for example "Ephemeral gallery of ephemeral messages with opt-in permanence", "Geo-location based event gallery"); Meta has filed for variants such as collaborative stories. The general format has been used by Instagram, Facebook, WhatsApp, YouTube, LinkedIn, Twitter and others, and Snap did not sue Instagram over it. Patents cover specific claimed methods and are territorial. This is background, not legal advice; the attorney's check decides.
 - **Consequences:** Code: `backend/lib/featureFlags.ts` (`stories`), `backend/routes/stories.ts` (gate), `backend/routes/flags.ts` (`GET /api/flags/stories`), `frontend-next/views/Stories.tsx` (`useStoriesEnabled`). Tests: `backend/test/db/storiesFlag.db.test.js`, `frontend-next/test/stories/storiesSwitch.test.tsx`. The owner's question on whether stories should follow "Who can see my posts" is parked with this.
+- **Update 2026-12-25 (owner):** stories moved from the feed row onto profile pictures, and businesses can post
+  stories too (posted by the owner alone, so not collaborative). See "Stories on profile pictures…", 2026-12-25.
 
 ### 2026-11-23 — Product reviews need a verified purchase
 
@@ -4303,6 +4305,9 @@ items in the open list until confirmed.
 - **Related documentation:** `docs/backend/API.md`, `docs/product/SELLER_HANDBOOK.md`, `docs/product/FEATURE_FLAGS.md`.
   Tests: `backend/test/db/businessOverview.db.test.js`, `frontend-next/test/business/myBusiness.test.tsx`.
 
+- **Update 2026-12-25 (owner):** where the bottom bar showed Friends (guests, `my_business` off) it now shows
+  **Showrooms**; Friends stays in More. See "Stories on profile pictures…", 2026-12-25.
+
 ### 2026-12-24 — Twelve new website sections; the first nine are built
 
 - **Status:** The list and the levels: Accepted by the owner (2026-12-23, "Keep all 12, start after the merge"). The
@@ -4654,6 +4659,51 @@ items in the open list until confirmed.
   `locales/en.json`, `locales/am.json`, `language/*.xlsx`, `test/app/rootPage.test.ts`,
   `test/feed/feedModeTabs.test.tsx`, `test/landing/landingContent.test.tsx`, the module notes and
   `docs/Production/frontend-next/app-routes.md`. Amends 2026-10-16 (guests) and 2026-11-26 (navigation).
+
+### 2026-12-25 — Stories on profile pictures; a demo button for guests; Showrooms in the bottom bar
+
+- **Status:** Accepted (owner, 25 Dec 2026: "Personal and business", then "Build it properly" after two previews)
+- **Decision owner:** Project owner
+- **Decision:**
+  1. **No stories row in the feed.** Stories show on profile pictures, as in Telegram and Snapchat: a picture with
+     live stories gets a blue ring and opens them; your own picture in the post box has a **"+"** to add one.
+  2. **Personal and business stories.** In the Social feed the ring is on the person's picture and shows their
+     personal stories; in the Business feed it is on the business logo (cards, and posts shown as the business)
+     and shows that business's stories. "+" in the Business feed adds a story for your (first) business; without a
+     business, or in the Social feed, it adds a personal story.
+     - API: `stories.business_id` (`migrate142`, NULL = personal, deleted with the business).
+       `GET /api/stories?kind=personal|business` (and on `/user/:userId`); without `kind` both, as before.
+       `POST /api/stories` takes an optional `business_id`; only that business's owner may use it, anyone else
+       (or a bad id) gets **404** and nothing is stored.
+     - Guests may list **business** stories of businesses that are not private, like the rest of the business
+       feed; personal stories still need a sign-in (401, 2026-10-16). Guests can watch but not like, reply or be
+       counted as a view; the viewer offers "Sign in to like and reply".
+  3. **"Try the demo" replaces "Join"** in the guest top bar, so a guest can see there is a demo; it starts the
+     same demo as the landing page. "Join free" stays in the guest banner.
+  4. **Showrooms replaces Friends** as the last bottom-bar tab wherever Friends showed (guests, and everyone with
+     `my_business` off): a public page, where Friends sent guests to sign in. Owners with My business keep it.
+     Friends stays in More → Discover and the sidebar.
+- **Why:** The owner asked for stories "on the personal and business profile picture like Telegram and Snapchat",
+  for guests to see that a demo exists, and for Showrooms in the bottom bar.
+- **Patents (2026-11-24):** a business story is posted by the business's owner alone, so it is not a
+  collaborative/shared story; no gallery, location or permanence features were added. The `stories` flag still
+  switches everything off (no rings, no "+").
+- **Accessibility:** the viewer is a modal dialog (focus moves to Close and back to the picture, Escape closes,
+  arrow keys step through stories, the tap areas are labelled); rings and "+" are buttons with names
+  ("View Tigist's story", "Add a story for your business").
+- **Options rejected:** keeping the row next to the rings (the owner asked to remove it); personal stories only;
+  choosing the business when an owner has several (a picker can follow); a Friends tab for signed-in people only.
+- **How to reverse:** `views/Home.tsx` — render `<Stories />` from `@/views/Stories` again (kept, also used by
+  `/stories`) and drop `StoriesProvider`; the rings then show nothing. `components/layout/AppLayout.tsx` — put
+  back the `/register` Join link and the two `/friends` bottom-bar links. Backend: stories without `kind` behave
+  as before; migrate142's rollback is in its header.
+- **Consequences:** `backend/db/migrate142.js`, `backend/routes/stories.ts`,
+  `frontend-next/components/stories/{StoryViewer,StoriesProvider,StoryRing}.tsx`, `views/Stories.tsx` (uses the
+  shared viewer), `views/Home.tsx`, `components/feed/{PostCard,BusinessShowroomFeed,CreatePostForm}.tsx`,
+  `components/layout/AppLayout.tsx`, `locales/{en,am}.json`, `language/*.xlsx`. Tests:
+  `backend/test/db/storiesBusiness.db.test.js`, `frontend-next/test/stories/{storyViewer,storyRings}.test.tsx`,
+  `test/layout/guestBar.test.tsx`, `test/layout/navigationV2.test.tsx`. Amends 2026-11-24 (stories),
+  2026-12-23 (My business: Friends tab) and 2026-10-16 (guests).
 
 ### 2026-12-25 — Appeal reversals undo only their own decision (QA pass 2, D-5)
 

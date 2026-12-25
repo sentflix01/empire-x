@@ -4,6 +4,9 @@ import client from '@/lib/api/client';
 import { X, Clock, Heart, MessageCircle, Send } from 'lucide-react';
 import SafeImage from '@/components/ui/SafeImage';
 import { resolveMediaUrl } from '@/lib/media';
+import { useTranslation } from 'react-i18next';
+import Link from 'next/link';
+import { useAuth } from '@/lib/AuthContext';
 
 /**
  * The full-screen story viewer: progress bars, five seconds a story, tap left/right, a heart,
@@ -46,7 +49,7 @@ interface ViewingState {
 }
 
 // Returns "Xh" or "Xm" remaining until expires_at
-function expiryLabel(expiresAt?: string): string | null {
+export function expiryLabel(expiresAt?: string): string | null {
   if (!expiresAt) return null;
   const ms = new Date(expiresAt).getTime() - Date.now();
   if (ms <= 0) return null;
@@ -56,7 +59,7 @@ function expiryLabel(expiresAt?: string): string | null {
 }
 
 export default function StoryViewer({ group, onClose }: { group: StoryGroup; onClose: () => void }) {
-  const [viewing, setViewing] = useState<ViewingState | null>(null);
+  const [viewing, setViewing] = useState<ViewingState | null>(() => ({ userStories: group.stories, index: 0, group }));
   const [progress, setProgress] = useState(0); // 0-100
   const [mediaFailed, setMediaFailed] = useState(false);
   const [storyCommentsOpen, setStoryCommentsOpen] = useState(false);
@@ -65,11 +68,17 @@ export default function StoryViewer({ group, onClose }: { group: StoryGroup; onC
   const [sendingReply, setSendingReply] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const startTimeRef = useRef<number>(0);
+  // Guests may watch business stories; views, hearts and replies need an account (the API answers 401).
+  const { user } = useAuth();
+  const signedIn = Boolean(user);
+  const recordView = useCallback((id: string) => { if (signedIn) client.post(`/api/stories/${id}/view`).catch(() => {}); }, [signedIn]);
 
+  // A new group (another picture tapped while open) starts from its first story; record the view.
+  const shownGroup = useRef(group);
   useEffect(() => {
-    setViewing({ userStories: group.stories, index: 0, group });
-    if (group.stories[0]) client.post(`/api/stories/${group.stories[0].id}/view`).catch(() => {});
-  }, [group]);
+    if (shownGroup.current !== group) { shownGroup.current = group; setViewing({ userStories: group.stories, index: 0, group }); }
+    if (group.stories[0]) recordView(group.stories[0].id);
+  }, [group, recordView]);
 
   // Auto-advance timer
   const startTimer = useCallback(() => {
@@ -89,14 +98,14 @@ export default function StoryViewer({ group, onClose }: { group: StoryGroup; onC
           if (!prev) return null;
           if (prev.index < prev.userStories.length - 1) {
             const idx = prev.index + 1;
-            client.post(`/api/stories/${prev.userStories[idx].id}/view`).catch(() => {});
+            recordView(prev.userStories[idx].id);
             return { ...prev, index: idx };
           }
           return null; // close viewer
         });
       }
     }, TICK);
-  }, []);
+  }, [recordView]);
 
   // Restart timer whenever story index changes
   useEffect(() => {
@@ -113,7 +122,7 @@ export default function StoryViewer({ group, onClose }: { group: StoryGroup; onC
     if (!viewing) return;
     if (viewing.index < viewing.userStories.length - 1) {
       const idx = viewing.index + 1;
-      client.post(`/api/stories/${viewing.userStories[idx].id}/view`).catch(() => {});
+      recordView(viewing.userStories[idx].id);
       setViewing({ ...viewing, index: idx });
     } else {
       setViewing(null);
@@ -185,15 +194,37 @@ export default function StoryViewer({ group, onClose }: { group: StoryGroup; onC
     }
   };
 
-  const close = () => { setViewing(null); onClose(); };
-  // The timer closes the viewer by clearing `viewing`; tell the parent too.
+  // Every close (button, backdrop, Escape, the end of the last story) clears `viewing`;
+  // the effect below then tells the parent once.
+  const close = () => setViewing(null);
   const opened = useRef(false);
   useEffect(() => { if (viewing) opened.current = true; else if (opened.current) { opened.current = false; onClose(); } }, [viewing, onClose]);
+
+  // A modal dialog (WCAG 2.1.2, 2.4.3): focus moves to Close on open and back to the
+  // picture that opened it on close; Escape closes; the arrow keys step through stories.
+  const { t } = useTranslation();
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const keys = useRef({ close, nextStory, prevStory });
+  keys.current = { close, nextStory, prevStory };
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') keys.current.close();
+      else if (e.key === 'ArrowRight' && !(e.target instanceof HTMLInputElement)) keys.current.nextStory();
+      else if (e.key === 'ArrowLeft' && !(e.target instanceof HTMLInputElement)) keys.current.prevStory();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('keydown', onKey); opener?.focus?.(); };
+  }, []);
 
   return (
     <>
       {viewing && active && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={String(t('stories.viewOf', { name: viewing.group.display_name ?? '' }))}
           className="fixed inset-0 z-fullscreen bg-black/95 flex items-center justify-center"
           onClick={close}
         >
@@ -234,6 +265,8 @@ export default function StoryViewer({ group, onClose }: { group: StoryGroup; onC
             </div>
 
             <button
+              ref={closeRef}
+              type="button"
               onClick={close}
               aria-label="Close story"
               className="absolute top-8 right-4 z-10 p-1 mt-3"
@@ -289,6 +322,11 @@ export default function StoryViewer({ group, onClose }: { group: StoryGroup; onC
                   ))}
                 </div>
               )}
+              {!signedIn ? (
+                <Link href="/login?return=/feed" className="flex h-10 items-center justify-center rounded-full bg-white px-4 text-sm font-semibold text-foreground shadow-lg">
+                  {String(t('stories.signInToReply'))}
+                </Link>
+              ) : (
               <div className="flex items-center gap-2">
                 <button type="button" onClick={toggleReaction} className={`flex h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold transition-colors ${active.reacted ? 'bg-destructive text-white' : 'bg-black/45 text-white hover:bg-black/65'}`}>
                   <Heart className={`h-4 w-4 ${active.reacted ? 'fill-current' : ''}`} />{active.reaction_count ?? 0}
@@ -301,11 +339,12 @@ export default function StoryViewer({ group, onClose }: { group: StoryGroup; onC
                   <button type="button" onClick={sendStoryReply} disabled={!storyReply.trim() || sendingReply} className="ml-2 rounded-full bg-primary p-1.5 text-white disabled:opacity-40" aria-label="Send story reply"><Send className="h-3.5 w-3.5" /></button>
                 </div>
               </div>
+              )}
             </div>
 
             {/* Tap zones */}
-            <button onClick={prevStory} className="absolute left-0 top-0 bottom-0 w-1/3" />
-            <button onClick={nextStory} className="absolute right-0 top-0 bottom-0 w-1/3" />
+            <button type="button" onClick={prevStory} aria-label={String(t('stories.previous'))} className="absolute left-0 top-0 bottom-0 w-1/3" />
+            <button type="button" onClick={nextStory} aria-label={String(t('stories.next'))} className="absolute right-0 top-0 bottom-0 w-1/3" />
           </div>
         </div>
       )}

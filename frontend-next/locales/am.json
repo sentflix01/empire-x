@@ -829,7 +829,10 @@
     "storyExpired": "ታሪኩ አልቋል",
     "viewOf": "የ{{name}}ን ታሪክ ይመልከቱ",
     "addPersonal": "ታሪክ ያክሉ",
-    "addBusiness": "ለንግድዎ ታሪክ ያክሉ"
+    "addBusiness": "ለንግድዎ ታሪክ ያክሉ",
+    "previous": "ቀዳሚው ታሪክ",
+    "next": "ቀጣዩ ታሪክ",
+    "signInToReply": "ለመውደድና ለመመለስ ይግቡ"
   },
   "admin": {
     "title": "አስተዳዳሪ ፓኔል",
