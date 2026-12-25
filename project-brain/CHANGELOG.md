@@ -59,6 +59,12 @@
 - Waiting list (owner: "Apply both"): at most 10 of the 30 daily emails and 200 new people a day per website; a join no
   longer tells whether someone is listed (DECISIONS "Waiting list section (Pro)", points 6 to 8).
 
+## 2026-12-24 — The page guide no longer scrolls the page for its first step
+
+- In Safari, opening the guide on the landing page scrolled the page away under the fixed header. A step already in view
+  inside a fixed header or bar is no longer scrolled to (`components/PageGuide.tsx`).
+- Studio's accessibility tests wait until a panel has finished fading in (`settled()` in `e2e/studio.ts`).
+
 ## 2026-12-24 — Admins see how much data deleted accounts still have
 
 - Admin → Deletions shows totals for accounts deleted before the shop eraser, and what the `account-erasure` job still
