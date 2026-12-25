@@ -530,8 +530,8 @@ H = {
   "Law Firm": "id:eX6LmQF2IpE",
   # Was "zOVRgigQMQA", a dark hillside: now red and green coffee cherries on the branch (batch 108).
   "Coffee Farm": "id:3p8U2e7kAiM",
-  # Was "05XWRj91krc", sacks in a dark store room: now farmers harvesting rice together (batch 108).
-  "Cooperative": "id:OhvkoOYlASk",
+  # Was "05XWRj91krc", sacks in a dark store room: now two farmers walking together with a tool, from behind (batch 108).
+  "Cooperative": "id:GzOACJPcl-Q",
   # Was "T-WRLSsiZYE", a van with a readable number plate: now a passenger van on the road (batch 87).
   "Airport Shuttle": "id:CuTNGnapPEk",
   # Was "crHhZlES310", a black-and-white parked box truck, still used by Lab Supplies: now a plain white trailer truck on the road (batch 79).
