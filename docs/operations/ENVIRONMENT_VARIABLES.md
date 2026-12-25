@@ -1,6 +1,6 @@
 # Nodbusiness — Environment Variables Reference
 
-> **Last updated:** 2026-12-23 (`BACKUP_FORCE_IPV4` removed); 2026-12-22 (`ALLOW_OLDER_DEPLOY`); 2026-12-18 (`API_PROXY_SECRET` required in production; not yet set in Vercel); 2026-12-11
+> **Last updated:** 2026-12-25 (`NEXT_PUBLIC_VERCEL_ENV` and `NEXT_PUBLIC_LANDING_PROOF_PREVIEW`, landing proof placeholders); 2026-12-23 (`BACKUP_FORCE_IPV4` removed); 2026-12-22 (`ALLOW_OLDER_DEPLOY`); 2026-12-18 (`API_PROXY_SECRET` required in production; not yet set in Vercel); 2026-12-11
 > **The single reference** for every environment variable the backend, the
 > frontend and the scripts read, and every GitHub Actions secret the
 > workflows use (audit NB-159). Other pages link here instead of copying it.
@@ -277,6 +277,8 @@ Every value belongs to a **separate** Supabase project.
 | `SENTRY_ENABLE_TRACING` | `true` | Build | No | Keeps tracing in the browser bundle (~20 KB gz). |
 | `SENTRY_AUTH_TOKEN` | *(secret)* | Build | No | Source-map upload; Vercel only. |
 | `SENTRY_ORG` / `SENTRY_PROJECT` | slugs | Build | No | For the source-map upload. |
+| `NEXT_PUBLIC_VERCEL_ENV` | `preview` | Set by Vercel | No | Set by Vercel itself, not by us. On `preview` builds the landing page shows its proof placeholders (where real reviews and numbers go after launch); never on production. |
+| `NEXT_PUBLIC_LANDING_PROOF_PREVIEW` | `1` | Local build | No | Shows the landing page's proof placeholders in a local build. Leave it unset everywhere else. |
 
 ---
 
