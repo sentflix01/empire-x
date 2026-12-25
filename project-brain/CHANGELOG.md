@@ -303,6 +303,7 @@
 - Sample photos batch 106: six weak gallery photos replaced.
 - Sample photos batch 107: eight weak gallery photos and one About photo replaced; the photo review scripts are now kept in the repository.
 - Sample photos batch 108: four weak top photos, two About photos and three gallery photos replaced.
+- Sample photos batch 109: five weak top photos, one About photo and three gallery photos replaced.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
