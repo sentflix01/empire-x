@@ -282,6 +282,8 @@ describe('LandingContent', () => {
     expect(within(feeds).getByRole('img', { name: /Personal Profile and his Business Profile/ })).toBeInTheDocument();
     expect(within(feeds).getByTestId('landing-feeds-toggle')).toHaveTextContent('On every post, switch between the person and their business in one tap.');
     expect(feeds).toHaveTextContent('Friends bring discovery.');
+    // The left caption matches the Social tab (owner, 25 Dec 2026); the right one stays "Business feed".
+    expect([...feeds.querySelectorAll('figcaption')].map((c) => c.textContent)).toEqual(['Social feed', 'Business feed']);
     // Buyers can order and book as guests (decision 2026-10-16), not only look.
     expect(screen.getByTestId('landing-demos')).toHaveTextContent('order or book without an account');
     expect(screen.getByRole('heading', { name: 'Looking for something?' })).toBeInTheDocument();

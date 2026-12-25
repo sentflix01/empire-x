@@ -532,14 +532,14 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
             {/* Screens of the real app (owner, 25 Dec 2026): each shows the Social | Business switch
                 with its own tab active. Until then these were promo-video frames
                 (/promo/hero-start-…-poster.webp and HERO_SHOT), which stay in the repo. */}
-            {[['personal', 'Personal feed', '/landing/feed-social-360.webp', '/landing/feed-social-576.webp'],
+            {[['personal', 'Social feed', '/landing/feed-social-360.webp', '/landing/feed-social-576.webp'],
               ['business', 'Business feed', '/landing/feed-business-360.webp', '/landing/feed-business-576.webp']].map(([key, label, small, large]) => (
               <figure key={key} className="min-w-0">
                 <div className="overflow-hidden rounded-[1.5rem] border-4 border-hero-navy bg-hero-navy shadow-xl">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={small} srcSet={`${small} 360w, ${large} 576w`} sizes="(min-width: 1024px) 260px, 45vw" alt={tr(`feeds.${key}.alt3`, key === 'personal' ? 'The app with the Social tab selected: a designer\'s photo post, its menu open to switch between his Personal Profile and his Business Profile' : 'The app with the Business tab selected: a clinic\'s contact strip, then a fashion house\'s products with Order buttons')} width={360} height={844} loading="lazy" decoding="async" className="h-auto w-full" />
                 </div>
-                <figcaption className="mt-3 text-center text-sm font-semibold">{tr(`feeds.${key}.label`, label)}</figcaption>
+                <figcaption className="mt-3 text-center text-sm font-semibold">{tr(`feeds.${key}.${key === 'personal' ? 'label2' : 'label'}`, label)}</figcaption>
               </figure>
             ))}
             {/* The open menu in the Social screen (owner, 25 Dec 2026: show that people "can toggle easily"). */}

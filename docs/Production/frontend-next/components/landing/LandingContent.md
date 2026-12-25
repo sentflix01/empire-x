@@ -106,4 +106,6 @@ The two phone screens are now screens of the app (`/landing/feed-social-*.webp`,
 and its own tab selected. The Social screen has a post's "…" menu open on Personal Profile / Business Profile;
 the line under both screens is `feeds.toggleNote` (`data-testid="landing-feeds-toggle"`). The alt texts are
 `feeds.personal.alt3` and `feeds.business.alt3`. The old stills and `feeds.*.alt` / `alt2` texts stay unused.
+The left caption reads "Social feed" (`feeds.personal.label2`), matching the Social tab; the right one stays
+"Business feed" (`feeds.business.label`).
 
