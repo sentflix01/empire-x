@@ -4739,8 +4739,9 @@ items in the open list until confirmed.
 ### 2026-12-25 — QA pass 2 smaller fixes (D-6)
 
 - **Status:** Accepted (owner, 25 Dec 2026, "Start the smaller fixes", the D-6 items in
-  `note/2026-12-24-qa-pass/README.md`). Two product choices inside it, the 7-day cash-on-delivery window and the
-  seller not editing the buyer's contact details, are **Proposed (owner to confirm)**.
+  `note/2026-12-24-qa-pass/README.md`). The two product choices inside it, the 7-day cash-on-delivery window and the
+  seller not editing the buyer's contact details, were confirmed by the owner on 25 Dec 2026 ("Confirm the 2
+  choices"). Earlier status of those two: Proposed (owner to confirm).
 - **Decision:**
   1. **Gift redemptions take an optional `Idempotency-Key`.** A repeat with the same key for the same code takes
      nothing again and answers with the code as it is now (`gift_redemptions.idempotency_key`, unique per code,
@@ -4751,9 +4752,9 @@ items in the open list until confirmed.
   3. **Cash-on-delivery orders** (`POST /api/orders`) refuse a product with options (422 `OPTION_REQUIRED`; the
      direct checkout takes the option and its price) and a product of a business hidden from the public (404). They
      expire after 7 days unless the seller confirms them; the expiry job frees the stock and tells both sides.
-     *Proposed:* 7 days.
+     *Confirmed by the owner, 25 Dec 2026:* 7 days.
   4. **Only the buyer (or an admin) changes the buyer's contact details** on an order (`buyer_name`, `buyer_email`,
-     `buyer_phone`, `delivery_address`); the seller gets 403 and can still write `notes`. *Proposed.*
+     `buyer_phone`, `delivery_address`); the seller gets 403 and can still write `notes`. *Confirmed by the owner, 25 Dec 2026.*
   5. **Each Stripe webhook keeps its own event record** (`webhook_events.endpoint`, primary key `(id, endpoint)`,
      migrate141), so an event sent to both endpoints is handled by both. Rows from before are `legacy` and count as
      handled for either, so nothing already processed runs again.

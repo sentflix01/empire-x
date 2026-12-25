@@ -165,7 +165,7 @@ const ORDER_UPDATE_FIELDS = new Set([
 /** Fields only the buyer (or an admin) may change. */
 const BUYER_CONTACT_FIELDS = ['buyer_name', 'buyer_email', 'buyer_phone', 'delivery_address'] as const;
 
-/** An unconfirmed cash-on-delivery order holds its stock this long (QA pass 2 D-6; DECISIONS 2026-12-25, Proposed). */
+/** An unconfirmed cash-on-delivery order holds its stock this long (QA pass 2 D-6; DECISIONS 2026-12-25, confirmed by the owner). */
 export const COD_PENDING_DAYS = 7;
 
 /** State transitions allowed for each order party, indexed by current state. */
