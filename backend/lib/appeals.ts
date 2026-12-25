@@ -41,7 +41,7 @@ export const APPEAL_STATUSES = ['pending', 'upheld', 'reversed'] as const;
 export const STATEMENT_MIN = 10;
 export const STATEMENT_MAX = 2000;
 /** Report reasons whose decisions are always reviewed by a second admin. */
-export const SECOND_ADMIN_ONLY_REASONS: readonly string[] = ['child_safety'];
+export const SECOND_ADMIN_ONLY_REASONS: readonly string[] = ['child_safety', 'underage'];
 
 export const APPEAL_TOKEN_AUDIENCE = 'nodbusiness-appeals';
 export const APPEAL_TOKEN_TTL_SECONDS = 30 * 60;

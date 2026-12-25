@@ -450,6 +450,23 @@ export function fileRefsOf(targetType: ReportTargetType, row: Record<string, unk
  * account later). One active hold per target; an existing one is kept.
  * Returns the target row, or null when it does not exist.
  */
+/**
+ * Whether deleting this post, comment, review or group chat would delete content under an active evidence hold
+ * (its own, or a comment or message inside it). Holds keep evidence of child-safety reports for a year; foreign
+ * keys cascade, so a delete by its owner would otherwise destroy it (QA 24 Dec 2026).
+ */
+export async function deletionHitsHold(db: { query: typeof pool.query }, kind: 'post' | 'comment' | 'business_review' | 'conversation', id: string): Promise<boolean> {
+  const inside: Record<typeof kind, string> = {
+    post: `(h.target_type = 'post' AND h.target_id = $1) OR (h.target_type = 'comment' AND h.target_id IN (SELECT id FROM comments WHERE post_id = $1))`,
+    comment: `h.target_type = 'comment' AND h.target_id IN (SELECT id FROM comments WHERE id = $1 OR parent_id = $1)`,
+    business_review: `h.target_type = 'business_review' AND h.target_id = $1`,
+    conversation: `h.target_type = 'message' AND h.target_id IN (SELECT id FROM messages WHERE conversation_id = $1)`,
+  };
+  const { rows } = await db.query(`SELECT 1 FROM evidence_holds h WHERE h.released_at IS NULL AND (${inside[kind]}) LIMIT 1`, [id]);
+  return rows.length > 0;
+}
+export const HELD_FOR_REVIEW = { error: 'This is kept for a safety review and cannot be deleted now.', code: 'EVIDENCE_HOLD' };
+
 export async function placeEvidenceHold(
   db: Queryable, opts: { reportId: string | null; targetType: ReportTargetType; targetId: string; reason: string; autoHidden: boolean },
 ): Promise<Record<string, unknown> | null> {
@@ -522,6 +539,9 @@ export async function createReport(reporterId: string, input: ReportInput): Prom
   let shouldAlert = false;
   try {
     await client.query('BEGIN');
+    // One reporter's reports are counted one at a time, so parallel urgent reports cannot all pass the daily
+    // limit that lets them hide content at once (QA 24 Dec 2026).
+    if (urgent) await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`urgent-report:${reporterId}`]);
     const { rows: [report] } = await client.query(
       `INSERT INTO reports (reporter_id, target_id, target_type, reason, details) VALUES ($1, $2, $3, $4, $5) ON CONFLICT DO NOTHING RETURNING *`,
       [reporterId, input.targetId, input.targetType, input.reason, input.details],
@@ -662,6 +682,9 @@ export async function actOnReport(reportId: string, action: ModerationAction, re
     const targetId = String(report.target_id);
     const { rows: [owner] } = await client.query(OWNER_SQL[targetType], [targetId]);
     const ownerId: string | null = owner ? String(owner.owner_id) : null;
+    // No admin decides a report about their own content or account, whatever the action: dismissing it would
+    // restore their own hidden post and release its evidence hold (QA 24 Dec 2026).
+    if (ownerId && ownerId === actor.id) throw new ModerationError(400, 'Another admin must decide a report about your own content.', 'SELF_ACTION');
     const pending = await isPendingReview(client, targetType, targetId);
     const { rows: [urgentRow] } = await client.query(
       `SELECT reason FROM reports

@@ -76,7 +76,9 @@ const reportLimiter = rateLimit({
 });
 const receiptUpload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+  // Only the receipt and the reference: text fields and parts are bounded too, because multer reads the
+  // whole form into memory before the order link is checked (QA 24 Dec 2026).
+  limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 4, parts: 5, fieldSize: 1024 },
   fileFilter: (_req, file, cb) => cb(null, RECEIPT_MIME_TYPES.includes(file.mimetype)),
 });
 
@@ -882,6 +884,11 @@ router.get('/:id/items', requireAuth, async (req: Request, res: Response) => {
   } catch { apiError.serverError(res, 'Could not load the order items'); }
 });
 
+/** An open order whose hold time is over: its room, seat or time may already be someone else's. */
+const lapsedHold = (order: Record<string, unknown>): boolean =>
+  !!order.payment_expires_at && new Date(String(order.payment_expires_at)).getTime() <= Date.now();
+const HOLD_LAPSED = { error: 'This order was not confirmed in time and no longer holds its place. Ask the customer to order again.', code: 'HOLD_LAPSED' };
+
 async function orderByToken(token: string): Promise<Record<string, unknown> | null> {
   if (typeof token !== 'string' || token.length < 20 || token.length > 100) return null;
   const { rows } = await pool.query(`SELECT ${PUBLIC_ORDER_COLUMNS}, receipt_key FROM orders WHERE access_token_hash=$1`, [hashToken(token)]);
@@ -970,11 +977,17 @@ router.post('/:id/confirm-payment', requireAuth, async (req: Request, res: Respo
     const access = await orderForUser(req);
     if (!access || access.role === 'buyer') { apiError.notFound(res, 'Order not found'); return; }
     const { rows } = await pool.query(
+      // A lapsed hold no longer keeps its room, seat or time, so someone else may have it; the expiry job
+      // closes it within 15 minutes (QA 24 Dec 2026, and DECISIONS 2026-12-22: the order closes after its window).
       `UPDATE orders SET status='paid', payment_confirmed_at=NOW(), updated_at=NOW()
-        WHERE id=$1 AND status IN ('awaiting_payment','payment_reported') RETURNING ${PUBLIC_ORDER_COLUMNS}`,
+        WHERE id=$1 AND status IN ('awaiting_payment','payment_reported') AND (payment_expires_at IS NULL OR payment_expires_at > NOW())
+        RETURNING ${PUBLIC_ORDER_COLUMNS}`,
       [req.params.id],
     );
-    if (!rows.length) { res.status(409).json({ error: 'Only an order awaiting payment can be confirmed' }); return; }
+    if (!rows.length) {
+      if (OPEN_STATES.includes(String(access.order.status)) && lapsedHold(access.order)) { res.status(409).json(HOLD_LAPSED); return; }
+      res.status(409).json({ error: 'Only an order awaiting payment can be confirmed' }); return;
+    }
     const order = rows[0] as Record<string, unknown>;
     // A coupon counts as used once, when the seller confirms the money arrived
     // (the same rule the retired online checkout followed; audit F-005).
@@ -2112,7 +2125,9 @@ router.post('/:id/resend-gift-code', requireAuth, async (req: Request, res: Resp
     const access = await orderForUser(req);
     if (!access || access.role === 'buyer') { apiError.notFound(res, 'Order not found'); return; }
     if (access.order.product_type !== 'gift') { res.status(409).json({ error: 'Only a gift card or package order has a code' }); return; }
-    const gift = await replaceGiftCode(pool, String(access.order.id));
+    // A paid order whose code was never issued (a fault after the payment was confirmed) gets its first code here (QA 24 Dec 2026).
+    const paid = !!access.order.payment_confirmed_at && ['paid', 'confirmed', 'completed'].includes(String(access.order.status));
+    const gift = await replaceGiftCode(pool, String(access.order.id)) ?? (paid ? await issueGiftCode(pool, String(access.order.id)) : null);
     if (!gift) { res.status(409).json({ error: 'The code is issued when you confirm the payment' }); return; }
     res.json({ sent: true, code_last4: gift.view.code_last4 });
     void emailGiftCode(access.order, gift.code, gift.view);
@@ -2444,10 +2459,10 @@ router.post('/:id/set-price', requireAuth, async (req: Request, res: Response) =
       const { rows } = await pool.query(
         `UPDATE orders SET unit_price=$2::numeric, total_price=ROUND($2::numeric * quantity, 2), status=$3,
                 payment_expires_at=starts_at + make_interval(hours => $4), updated_at=NOW()
-          WHERE id=$1 AND status='requested' RETURNING ${PUBLIC_ORDER_COLUMNS}`,
+          WHERE id=$1 AND status='requested' AND (payment_expires_at IS NULL OR payment_expires_at > NOW()) RETURNING ${PUBLIC_ORDER_COLUMNS}`,
         [req.params.id, Math.round(unitPrice * 100) / 100, payAtVisit ? 'confirmed' : 'awaiting_payment', APPOINTMENT_GRACE_HOURS],
       );
-      if (!rows.length) { res.status(409).json({ error: 'Only a request can be priced' }); return; }
+      if (!rows.length) { res.status(409).json(lapsedHold(access.order) ? HOLD_LAPSED : { error: 'Only a request can be priced' }); return; }
       const order = rows[0] as Record<string, unknown>;
       res.json({ order: publicOrder(order) });
       const total = `${Number(order.total_price).toLocaleString('en-US')} ${String(order.currency)}`;
@@ -2469,10 +2484,10 @@ router.post('/:id/set-price', requireAuth, async (req: Request, res: Response) =
     const { rows } = await pool.query(
       `UPDATE orders SET unit_price=$2::numeric, total_price=ROUND($2::numeric * COALESCE(amount, quantity) * COALESCE(nights, 1) * COALESCE(deliveries, 1), 2), status='awaiting_payment',
               payment_expires_at=NOW() + make_interval(days => $3), updated_at=NOW()
-        WHERE id=$1 AND status='requested' RETURNING ${PUBLIC_ORDER_COLUMNS}`,
+        WHERE id=$1 AND status='requested' AND (payment_expires_at IS NULL OR payment_expires_at > NOW()) RETURNING ${PUBLIC_ORDER_COLUMNS}`,
       [req.params.id, Math.round(unitPrice * 100) / 100, PAYMENT_WINDOW_DAYS],
     );
-    if (!rows.length) { res.status(409).json({ error: 'Only a request can be priced' }); return; }
+    if (!rows.length) { res.status(409).json(lapsedHold(access.order) ? HOLD_LAPSED : { error: 'Only a request can be priced' }); return; }
     const order = rows[0] as Record<string, unknown>;
     res.json({ order: publicOrder(order) });
     const total = `${Number(order.total_price).toLocaleString('en-US')} ${String(order.currency)}`;

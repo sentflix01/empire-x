@@ -20,7 +20,7 @@ import { sendPushToUser } from './push';
 import { cacheMiddleware, invalidateCache } from '../middleware/cache';
 import { attachPostViewerState, commentRefusal, feedFilterSql, isBlockedEitherWay, isReaction, notBlockedSql, authorVisibleSql } from '../lib/socialGraph';
 import { classify, decide } from '../lib/clef';
-import { flagContent } from '../lib/moderation';
+import { HELD_FOR_REVIEW, deletionHitsHold, flagContent } from '../lib/moderation';
 import { personProfileJoin } from '../lib/personProfile';
 import { uuidParams } from '../lib/uuidParams';
 
@@ -260,6 +260,7 @@ router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
     // Removed or hidden-for-review posts are evidence until the moderation purge (DECISIONS 2026-12-09, decision 8).
     if (!existing || existing.removed_at) { res.status(404).json({ error: 'Post not found' }); return; }
     if (existing.author_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
+    if (await deletionHitsHold(pool, 'post', req.params.id)) { res.status(423).json(HELD_FOR_REVIEW); return; }
     // Likes and saves point at posts by target_id without a foreign key, and
     // hashtag post counts are denormalised, so tidy them before the delete.
     const { rows: tagRows } = await pool.query<{ hashtag_id: string }>('SELECT hashtag_id FROM post_hashtags WHERE post_id = $1', [req.params.id]);
@@ -533,6 +534,7 @@ router.delete('/:postId/comments/:commentId', requireAuth, async (req: Request, 
     if (!rows.length) { res.status(404).json({ error: 'Comment not found' }); return; }
     const mayDelete = rows[0].author_id === req.user!.id || rows[0].post_author_id === req.user!.id || req.user!.role === 'admin';
     if (!mayDelete) { res.status(403).json({ error: 'Forbidden' }); return; }
+    if (await deletionHitsHold(pool, 'comment', req.params.commentId)) { res.status(423).json(HELD_FOR_REVIEW); return; }
     const { rows: countRows } = await pool.query(`SELECT COUNT(*)::int AS n FROM comments WHERE id=$1 OR parent_id=$1`, [req.params.commentId]);
     await pool.query('DELETE FROM comments WHERE id=$1 OR parent_id=$1', [req.params.commentId]);
     await pool.query('UPDATE posts SET comment_count=GREATEST(0,comment_count-$1) WHERE id=$2', [countRows[0].n, req.params.postId]);

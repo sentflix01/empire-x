@@ -45,3 +45,8 @@ Platform administration: dashboard stats aggregation, user ban/unban + role chan
 **Machine catalog:** `backend/api-catalog.json` (regenerate: `npm run docs:api`).
 
 **Contract:** follows the standard handler pipeline — see `../index.md`.
+
+## Rules added by QA pass 2 (24 Dec 2026)
+
+`POST /api/admin/users/:id/ban` refuses another admin (400 `TARGET_IS_ADMIN`; remove the role first), and the
+own-account check ignores letter case. See `note/2026-12-24-qa-pass/README.md`, pass 2.

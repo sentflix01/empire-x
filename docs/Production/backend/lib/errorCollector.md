@@ -15,3 +15,8 @@ captureError() writes/increments rows in error_events (MD5 fingerprint dedupes r
 ## 4. What does it touch?
 
 Inline references only — nothing external.
+
+## Upload limits (QA pass 2, 24 Dec 2026)
+
+A multer error is the sender's mistake, not a fault: `LIMIT_FILE_SIZE` answers 413 and every other multer limit
+(too many fields, parts or files) answers 400 with its `code`. Neither is recorded in `error_events`. See `note/2026-12-24-qa-pass/README.md`, pass 2.
