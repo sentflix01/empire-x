@@ -25,7 +25,7 @@ describe('LandingContent', () => {
     render(<LandingContent templateCount={20} />);
     const h1s = screen.getAllByRole('heading', { level: 1 });
     expect(h1s).toHaveLength(1);
-    expect(h1s[0]).toHaveTextContent('Build it. Connect & share it. Buy or sell it.');
+    expect(h1s[0]).toHaveTextContent('Post a photo. Get a website.');
     expect(h1s[0]).not.toHaveTextContent('Merchant Commerce');
   });
 
@@ -43,11 +43,18 @@ describe('LandingContent', () => {
     expect(logo).not.toHaveClass('mx-auto');
     // Smaller in the preview (landing review 2026-12-24), so the headline leads.
     expect(logo).toHaveClass('w-[clamp(3rem,min(15vw,11svh),4.5rem)]');
-    // The line under the headline: the application's one line (core concept audit, 25 Dec 2026),
-    // shown whole from the first paint, so it never delays the largest paint. It shows on phones;
-    // only very short (landscape) screens hide it. The old lead is no longer shown.
+    // Option A (owner, 25 Dec 2026): the line says both sides, live to followers, change any time,
+    // sell and buy. Shown whole from the first paint, so it never delays the largest paint. It shows
+    // on phones; only very short (landscape) screens hide it.
     const lead = within(hero).getByTestId('hero-type');
-    expect(lead).toHaveTextContent('Connect with friends, and discover, chat with, order from and book local businesses, paid straight to the seller.');
+    expect(lead).toHaveTextContent("Write a few words, and your business goes live in your followers' feed. Change it any time. Sell to your people and buy from theirs: here everyone is a seller and a customer.");
+    // The idea as three steps, hidden where the hero must fit one short screen.
+    const steps = within(hero).getByRole('list', { name: 'How it works' });
+    expect(steps.tagName).toBe('OL');
+    expect(within(steps).getAllByRole('listitem').map((li) => li.textContent?.replace(/^\d/, ''))).toEqual(['Post photos and write', "It's live for your followers", 'Sell and buy']);
+    expect(steps).toHaveClass('[@media(max-height:699px)]:hidden');
+    // The buyer one-liner moved to the two-feeds section.
+    expect(screen.getByTestId('landing-feeds')).toHaveTextContent('Connect with friends, and discover, chat with, order from and book local businesses');
     expect(within(hero).getByText('Social commerce for Ethiopia')).toBeInTheDocument();
     // The owner's "two skills" line moved to the demo shops, where it is about building.
     expect(screen.getByTestId('landing-demos')).toHaveTextContent('Two skills you already have, posting photos and writing');
@@ -205,7 +212,7 @@ describe('LandingContent', () => {
   });
 
   it('changes its words with the language', async () => {
-    i18n.addResource('am', 'translation', 'landing.heroBuild', 'AM-HERO');
+    i18n.addResource('am', 'translation', 'landing.heroPostPhoto', 'AM-HERO');
     render(<LandingContent templateCount={20} />);
     await act(async () => { await i18n.changeLanguage('am'); });
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('AM-HERO');

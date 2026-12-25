@@ -417,15 +417,27 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
               {tr('heroEyebrowSocial', 'Social commerce for Ethiopia')}
             </p>
             <h1 id="landing-title" className="mt-[clamp(0.5rem,2svh,1.25rem)] text-balance text-[clamp(1.5rem,min(8.5vw,7svh),4.25rem)] lg:text-[clamp(1.5rem,min(4.8vw,7svh),3.5rem)] font-extrabold leading-[1.08] tracking-tight">
-              <span className="block">{tr('heroBuild', 'Build it.')}</span>{' '}
-              <span className="block">{tr('heroConnect', 'Connect & share it.')}</span>{' '}
-              <span className="block"><span className="underline decoration-white/45 decoration-[0.09em] underline-offset-[0.14em]">{tr('heroSell', 'Buy or sell it.')}</span></span>
+              {/* Option A (owner, 25 Dec 2026, "Preview option A"): the unique part in five seconds, a
+                  website built with social media skills. Was "Build it. Connect & share it. Buy or sell it."
+                  (heroBuild, heroConnect, heroSell: kept in the translations). */}
+              <span className="block">{tr('heroPostPhoto', 'Post a photo.')}</span>{' '}
+              <span className="block"><span className="underline decoration-white/45 decoration-[0.09em] underline-offset-[0.14em]">{tr('heroGetWebsite', 'Get a website.')}</span></span>
             </h1>
             <p className="mt-[clamp(0.5rem,2.2svh,1.5rem)] max-w-xl text-[clamp(0.95rem,min(4.2vw,2.4svh),1.25rem)] leading-relaxed text-white/85 [@media(max-height:599px)]:leading-snug [@media(max-height:419px)]:hidden">
-              {/* The application's one line (core concept audit, 2026-12-25), shown whole with a short
-                  blinking cursor. The owner's "two skills" line moved to the demo shops, where it is about building. */}
-              <HeroLine text={tr('heroOneLine', 'Connect with friends, and discover, chat with, order from and book local businesses, paid straight to the seller.')} />
+              {/* Both sides in one line (owner, 25 Dec 2026): it goes live to your followers
+                  (routes/showrooms.ts: the first publish posts it in followers' feeds and notifies
+                  them), you change it any time, and you buy too. Shown whole, with a short cursor. */}
+              <HeroLine text={tr('heroLineA', 'Write a few words, and your business goes live in your followers\' feed. Change it any time. Sell to your people and buy from theirs: here everyone is a seller and a customer.')} />
             </p>
+            {/* The idea as three steps (Option A). Hidden below 700 px tall, where the hero must fit one screen. */}
+            <ol aria-label={tr('heroStepsLabel', 'How it works')} className="mt-[clamp(0.75rem,2.5svh,1.5rem)] flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium text-white/90 [@media(max-height:699px)]:hidden">
+              {[['post', 'Post photos and write'], ['live', 'It\'s live for your followers'], ['trade', 'Sell and buy']].map(([key, text], i) => (
+                <li key={key} className="flex items-center gap-2">
+                  <span aria-hidden="true" className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/15 text-xs font-bold text-hero-accent">{i + 1}</span>
+                  {tr(`heroSteps.${key}`, text)}
+                </li>
+              ))}
+            </ol>
             <div className="mt-[clamp(0.75rem,3.5svh,2.25rem)] flex flex-wrap items-center gap-3 [@media(max-height:599px)]:gap-2">
               {/* Preview: two doors, one for sellers and one for buyers (landing review 2026-12-24). */}
               <Link href="/register" data-testid="hero-start" className={PRIMARY}>
@@ -506,7 +518,8 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
         <div className={`${CONTAINER} grid items-center gap-12 lg:grid-cols-2`}>
           <div>
             <h2 id="landing-feeds" className={H2}>{tr('feedsTitle', 'One app, two feeds.')}</h2>
-            <p className="mt-3 text-lg leading-relaxed text-muted-foreground">{tr('feedsLead', 'Share your day with friends in the Personal feed. Switch once, and the Business feed shows the shops, food and rooms around you.')}</p>
+            <p className="mt-3 text-lg font-semibold leading-relaxed">{tr('heroOneLine', 'Connect with friends, and discover, chat with, order from and book local businesses, paid straight to the seller.')}</p>
+            <p className="mt-2 text-lg leading-relaxed text-muted-foreground">{tr('feedsLead', 'Share your day with friends in the Personal feed. Switch once, and the Business feed shows the shops, food and rooms around you.')}</p>
             <ul className="mt-8 space-y-4">
               {[['discovery', 'Friends bring discovery.', 'What your friends share and follow is how you find new places.'],
                 ['trust', 'Profiles and chats bring trust.', 'See who runs the shop, read reviews and ask before you buy.'],

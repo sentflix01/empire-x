@@ -276,6 +276,15 @@
         "label": "Business feed",
         "alt": "The Business feed: a market 0.5 km away, with its catalogue and Order buttons"
       }
+    },
+    "heroPostPhoto": "Post a photo.",
+    "heroGetWebsite": "Get a website.",
+    "heroLineA": "Write a few words, and your business goes live in your followers' feed. Change it any time. Sell to your people and buy from theirs: here everyone is a seller and a customer.",
+    "heroStepsLabel": "How it works",
+    "heroSteps": {
+      "post": "Post photos and write",
+      "live": "It's live for your followers",
+      "trade": "Sell and buy"
     }
   },
   "nav": {
