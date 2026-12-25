@@ -155,6 +155,7 @@ async function measure(page: Page) {
       startFreeBg: ss.backgroundColor,
       headerStartBg: getComputedStyle(header).backgroundColor,
       headerBg: getComputedStyle(document.querySelector('header')!).backgroundColor,
+      footerBg: getComputedStyle(document.querySelector('footer')!).backgroundColor,
       scrollWidth: document.documentElement.scrollWidth,
       heroBackground: getComputedStyle(hero).backgroundImage,
       headlineColor: getComputedStyle(hero.querySelector('h1')!).color,
@@ -289,7 +290,9 @@ for (const [name, profile] of Object.entries(PROFILES)) {
       const toggled = await measure(page);
       expect(toggled.heroBackground, `${name}: hero background stays the same`).toBe(en.heroBackground);
       expect(toggled.headlineColor, `${name}: headline colour stays the same`).toBe(en.headlineColor);
-      expect(toggled.headerBg, `${name}: header stays the logo blue`).toBe(en.headerBg);
+      // The header is the footer's colour in each theme (owner, 25 Dec 2026).
+      expect(toggled.headerBg, `${name}: header matches the footer`).toBe(toggled.footerBg);
+      expect(en.headerBg, `${name}: header matches the footer`).toBe(en.footerBg);
       expect(toggled.startFreeBg, `${name}: hero Try it free stays white`).toBe(en.startFreeBg);
       expect(toggled.headerStartBg, `${name}: header Try it free stays white`).toBe(en.headerStartBg);
       assertFits(toggled, `${name} ${other} after toggle`);

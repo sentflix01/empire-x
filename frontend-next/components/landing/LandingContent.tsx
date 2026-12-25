@@ -372,7 +372,9 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
   return (
     <div className="min-h-[100dvh] overflow-x-hidden bg-background text-foreground">
       {/* ── Navigation: dark in both themes, like the hero; fits 320 px (Sign in only below sm; "Start free" is the hero's main button) ── */}
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-white/20 bg-brand-blue text-white">
+      {/* The header is the footer's colour, bg-inverse (owner, 25 Dec 2026), so the page opens and
+          closes with the same bar; the hero and the closing section stay the logo blue. */}
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-inverse text-white">
         <nav data-page-guide="landing-nav" aria-label={tr('navLabel', 'Main')} className={`${CONTAINER} flex h-16 items-center justify-between gap-2`}>
           <Link href="/landing" className={`shrink-0 rounded-md ${FOCUS_ON_DARK}`}>
             <Wordmark tone="dark" className="text-[clamp(0.9rem,4.4vw,1.05rem)] min-[360px]:text-lg sm:text-2xl" />
