@@ -128,18 +128,19 @@ describe('website', () => {
     await pool.query('DELETE FROM businesses WHERE id = $1', [other]);
   });
 
-  it('section backgrounds: a colour on every level, a photo from Premium', async () => {
+  it('section style: colours, grid and list on every level; a photo background and slides from Premium', async () => {
     const page = (style) => [{ type: 'hero', title: 'T' }, { type: 'about', aboutTitle: 'A', ...style }];
     const photo = { bg: 'photo', bgPhoto: 'https://cdn.example.com/a.jpg' };
-    expect(await publishStatus(page({ bg: 'sand' }))).toEqual({ free: 201, premium: 201, pro: 201, ended: 201 });
+    expect(await publishStatus(page({ bg: 'sand', look: 'list' }))).toEqual({ free: 201, premium: 201, pro: 201, ended: 201 });
     expect(await publishStatus(page(photo))).toEqual({ free: 402, premium: 201, pro: 201, ended: 402 });
+    expect(await publishStatus(page({ look: 'slides' }))).toEqual({ free: 402, premium: 201, pro: 201, ended: 402 });
     const refused = await send(people.free.owner, people.free.business, page(photo));
     expect(refused.body).toMatchObject({ error: 'subscription_required', requiredTier: 'premium', message: expect.stringMatching(/^A photo behind a section/) });
 
     // When Premium ends the website stays online; visitors see the section without the photo, and the photo stays saved.
     const { fitsFree } = require('../../lib/freeSite');
     const { owner, business } = people.premium;
-    const { body: site } = await send(owner, business, page(photo));
+    const { body: site } = await send(owner, business, page({ ...photo, look: 'slides' }));
     expect(await fitsFree(business)).toBe(true);
     await pool.query(`UPDATE business_subscriptions SET tier = 'freemium', free_site_since = NOW() WHERE business_id = $1`, [business]);
     const about = (res) => (typeof res.body.sections === 'string' ? JSON.parse(res.body.sections) : res.body.sections)[1];
@@ -148,7 +149,7 @@ describe('website', () => {
     await pool.query(`UPDATE business_subscriptions SET tier = 'premium', free_site_since = NULL WHERE business_id = $1`, [business]);
     await unpublishAll(business);
     expect(about(seen)).toEqual({ type: 'about', aboutTitle: 'A' });
-    expect(about(own)).toMatchObject(photo);
+    expect(about(own)).toMatchObject({ ...photo, look: 'slides' });
   });
 
   it('after moving from Pro to Premium, visitors no longer see the Pro sections and the owner keeps them', async () => {

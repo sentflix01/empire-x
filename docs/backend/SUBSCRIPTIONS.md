@@ -44,6 +44,9 @@ level, or `photo` with `bgPhoto` from Premium. A website with a photo behind a s
 publish (402). When the plan ends the website moves to Free and stays online; visitors see the section without the photo and
 the choice stays saved (`sectionsForTier`, `sectionsFitFree` in `backend/lib/builderSectionRequirements.js`).
 
+**Layouts (2026-12-25).** A section with cards can have `look`: `grid` or `list` on every level, `slides` from Premium. The
+same rules apply as for a photo: 402 on Free, and when the plan ends visitors see the cards as designed.
+
 **Websites from before 2026-12-23 keep what they had.** `showrooms.kept_sections` (migrate133) lists the types on that
 website that moved up; it keeps them at the earlier level (`EARLIER_SECTION_TIERS`). Clients cannot write it, and another
 website of the same owner follows the new levels.

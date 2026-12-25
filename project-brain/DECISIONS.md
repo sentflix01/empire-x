@@ -4800,3 +4800,21 @@ items in the open list until confirmed.
   window; (4) remove the `BUYER_CONTACT_FIELDS` check in PUT `/:id`; (5) the migrate141 rollback (keeps one row per
   event id); (6) the old `verifyCode` in `lib/appeals.ts`. Tests: `backend/test/db/qaPass2SmallFixes.db.test.js`,
   `backend/__tests__/couponGuessLimit.test.ts`, `frontend-next/test/gifts/giftCards.test.tsx`.
+
+### 2026-12-25 — Design options, step 2: a layout for a section's cards
+
+- **Status:** The option and its levels ("2 layouts Free, all Premium"): proposed 2026-12-23, started on the owner's
+  request (2026-12-25, "Rules OK, start layouts"). The details below: **Proposed (owner to confirm)**.
+- **Decision:** under a section with cards Studio offers a layout: as designed (the default), grid, list, or slides. Grid and
+  list are on every level; slides need Premium or Pro.
+- **Where:** the 18 types drawn as simple cards (things you sell, services, photos, price list, team, why choose us, how it
+  works, numbers, our work, branches, success stories, partners, awards, customers, certificates, brands, good to know,
+  latest news). Not for forms, the menu, questions, opening hours, tables, timelines and live bookings: their shape
+  carries meaning.
+- **Slides never move by themselves** (WCAG 2.2, 2.2.2). Visitors swipe, use the arrow keys, or press the two buttons
+  (2.5.7, 2.1.1), and part of the next card shows that there is more where the screen allows it.
+- **Grid** picks its columns from the space available: two on a normal phone, one on a very small screen or with large text.
+- **Plan ends:** as for a photo background: the website stays online on Free, the cards show as designed, the choice stays saved.
+- **Stored as `look`,** because old template data already uses `layout` with another meaning.
+- **Rejected:** automatic slides (people miss them and they distract); a number-of-columns setting (breaks on phones).
+- **How to reverse:** turn off the flag `section_layouts`; choices stay saved.

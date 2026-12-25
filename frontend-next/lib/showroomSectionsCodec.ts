@@ -44,12 +44,15 @@ export function parseShowroomSections(raw: unknown): EditableSections {
     .filter((key): key is string => typeof key === 'string' && Boolean(getSectionType(key)));
   const fields: Record<string, unknown> = Object.assign({}, ...saved
     .filter((section): section is Record<string, unknown> => Boolean(section) && typeof section === 'object' && !Array.isArray(section))
-    .map(({ type, bg, bgPhoto, ...rest }) => ({
-      ...rest,
-      // The background belongs to its section, not to a field name of its own.
-      ...(bg !== undefined ? { [styleKey(String(type), 'bg')]: bg } : {}),
-      ...(bgPhoto !== undefined ? { [styleKey(String(type), 'bgPhoto')]: bgPhoto } : {}),
-    })));
+    .map(({ type, ...rest }) => {
+      // The background and the layout belong to their section, not to a field name of their own.
+      STYLE_KEYS.forEach((k) => {
+        if (rest[k] === undefined) return;
+        rest[styleKey(String(type), k)] = rest[k];
+        delete rest[k];
+      });
+      return rest;
+    }));
   // Sites made from the premium sample before 15 Nov 2026 stored their numbers
   // as `value`; the form and the page read `number`.
   if (Array.isArray(fields.stats)) {

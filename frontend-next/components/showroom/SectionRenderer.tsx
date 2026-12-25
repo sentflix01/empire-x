@@ -1,4 +1,6 @@
 import SafeImage from '@/components/ui/SafeImage';
+import CardList, { LayoutContext } from '@/components/showroom/CardList';
+import { sectionLayout } from '@/lib/sectionLayout';
 import SectionBackground from '@/components/showroom/SectionBackground';
 import { sectionBackground } from '@/lib/sectionBackground';
 import { itemChoiceLists } from '@/lib/itemChoices';
@@ -214,11 +216,14 @@ interface SectionRendererProps {
   exportLots?: string[];
 }
 
-/** One section of a website, on the background its owner chose (lib/sectionBackground.ts). */
+/** One section of a website, with the background and the layout its owner chose (lib/sectionBackground.ts, lib/sectionLayout.ts). */
 export default function SectionRenderer(props: SectionRendererProps) {
   const backgroundsOn = useFeatureFlag('section-backgrounds', true);
+  const layoutsOn = useFeatureFlag('section-layouts', true);
   const choice = backgroundsOn ? sectionBackground(props.section) : null;
-  const content = <SectionContent {...props} />;
+  const content = (
+    <LayoutContext.Provider value={layoutsOn ? sectionLayout(props.section) : null}><SectionContent {...props} /></LayoutContext.Provider>
+  );
   return choice ? <SectionBackground choice={choice}>{content}</SectionBackground> : content;
 }
 
@@ -467,7 +472,7 @@ function SectionContent({
     return (
       <div id={`section-${sectionIndex}`} className="px-5 py-10">
         {servTitle && <h2 className="font-display text-lg font-bold mb-4">{servTitle}</h2>}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <CardList className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {servList.map((item, i) => {
             const isQuote = isGetQuote(item);
             // Roadside help: "Call" replaces "Request" (Transport & Logistics audit F-007);
@@ -479,7 +484,7 @@ function SectionContent({
             const buy = callPhone ? null : sectionItemBuyPayload(item, 'Service', farmFlags);
             return (
               <div key={i} className="p-4 rounded-xl border border-border/40 hover:border-border transition-colors hover:shadow-sm">
-                {typeof item.photo === "string" && item.photo && <SafeImage fill={false} width={800} height={600} loading="lazy" src={item.photo} alt={itemName} className="-mx-4 -mt-4 mb-3 aspect-[4/3] w-[calc(100%+2rem)] max-w-none rounded-t-xl object-cover" />}
+                {typeof item.photo === "string" && item.photo && <SafeImage fill={false} width={800} height={600} loading="lazy" data-card-photo="" src={item.photo} alt={itemName} className="-mx-4 -mt-4 mb-3 aspect-[4/3] w-[calc(100%+2rem)] max-w-none rounded-t-xl object-cover" />}
                 <h3 className="text-sm font-semibold">{item.name || item.title}</h3>
                 {(item.desc || item.description) && <p className="text-xs text-muted-foreground mt-1">{item.desc || item.description}</p>}
                 <FarmItemExtras item={item} name={itemName} showroomId={showroomId ?? null} businessName={biz.business_name ?? undefined} themeColor={themeColor} preview={preview} />
@@ -524,7 +529,7 @@ function SectionContent({
               </div>
             );
           })}
-        </div>
+        </CardList>
       </div>
     );
   }
@@ -537,15 +542,15 @@ function SectionContent({
     return (
       <div id={`section-${sectionIndex}`} className="px-5 py-10 bg-secondary/20">
         {headTitle && <h2 className="font-display text-lg font-bold mb-4">{headTitle}</h2>}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <CardList className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {steps.map((item, i) => (
             <div key={i} className="text-center">
-              <div className="w-12 h-12 rounded-full mx-auto mb-2 flex items-center justify-center text-white text-xl font-bold" style={{ backgroundColor: fillForWhiteText(themeColor) }}>{i + 1}</div>
+              <div data-card-icon="" className="w-12 h-12 rounded-full mx-auto mb-2 flex items-center justify-center text-white text-xl font-bold" style={{ backgroundColor: fillForWhiteText(themeColor) }}>{i + 1}</div>
               <h3 className="text-sm font-semibold">{item.name || item.title}</h3>
               {item.desc && <p className="text-xs text-muted-foreground mt-1">{item.desc}</p>}
             </div>
           ))}
-        </div>
+        </CardList>
       </div>
     );
   }
@@ -581,14 +586,14 @@ function SectionContent({
       return (
         <div id={`section-${sectionIndex}`} className="px-5 py-10 bg-secondary/20">
           {galleryTitle && <h2 className="font-display text-lg font-bold mb-4">{galleryTitle}</h2>}
-          <div className="grid grid-cols-3 gap-2">
+          <CardList className="grid grid-cols-3 gap-2">
             {builderImages.map((img, i) => (
               <figure key={i} className="relative">
                 <SafeImage fill={false} width={800} height={600} loading="lazy" src={img.url} alt={img.caption || ""} className="w-full aspect-square object-cover rounded-lg" />
                 {img.caption && <figcaption className="absolute bottom-0 inset-x-0 bg-black/75 text-white text-[11px] px-1.5 py-0.5 rounded-b-lg truncate">{img.caption}</figcaption>}
               </figure>
             ))}
-          </div>
+          </CardList>
         </div>
       );
     }
@@ -605,9 +610,9 @@ function SectionContent({
     return (
       <div id={`section-${sectionIndex}`} className="px-5 py-10 bg-secondary/20">
         {galleryTitle && <h2 className="font-display text-lg font-bold mb-4">{galleryTitle}</h2>}
-        <div className="grid grid-cols-3 gap-2">
+        <CardList className="grid grid-cols-3 gap-2">
           {galleryImages.map((img, i) => <SafeImage fill={false} width={800} height={600} loading="lazy" key={i} src={img} alt="" className="w-full aspect-square object-cover rounded-lg" />)}
-        </div>
+        </CardList>
       </div>
     );
   }
@@ -619,20 +624,20 @@ function SectionContent({
       return (
         <div id={`section-${sectionIndex}`} className="px-5 py-10">
           {(s.teamTitle || s.title) && <h2 className="font-display text-lg font-bold mb-4">{s.teamTitle || s.title}</h2>}
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <CardList className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {members.map((m, i) => (
               <div key={i} className="p-4 rounded-xl border border-border/40 text-center">
                 {m.image ? (
-                  <SafeImage fill={false} width={800} height={600} loading="lazy" src={m.image} alt={m.name} className="w-16 h-16 rounded-full object-cover mx-auto mb-2" />
+                  <SafeImage fill={false} width={800} height={600} loading="lazy" data-card-icon="" src={m.image} alt={m.name} className="w-16 h-16 rounded-full object-cover mx-auto mb-2" />
                 ) : (
-                  <div className="w-16 h-16 rounded-full mx-auto mb-2 flex items-center justify-center text-white text-xl font-bold" style={{ backgroundColor: fillForWhiteText(themeColor) }}>{(m.name || "?").charAt(0)}</div>
+                  <div data-card-icon="" className="w-16 h-16 rounded-full mx-auto mb-2 flex items-center justify-center text-white text-xl font-bold" style={{ backgroundColor: fillForWhiteText(themeColor) }}>{(m.name || "?").charAt(0)}</div>
                 )}
                 <h3 className="text-sm font-semibold">{m.name}</h3>
                 {m.role && <p className="biz-text text-xs mt-0.5" style={{ ...themeTextStyle(themeColor) }}>{m.role}</p>}
                 {m.bio && <p className="text-xs text-muted-foreground mt-1 line-clamp-3">{m.bio}</p>}
               </div>
             ))}
-          </div>
+          </CardList>
         </div>
       );
     }
@@ -698,14 +703,14 @@ function SectionContent({
       <div id={`section-${sectionIndex}`} className="px-5 py-10">
         {(s.itemsTitle || s.title) && <h2 className="font-display text-lg font-bold mb-4">{s.itemsTitle || s.title}</h2>}
         {tyreSizes.length > 1 && <div className="mb-4"><TyreSizeSelect sizes={tyreSizes} value={tyre} onChange={setTyre} /></div>}
-        <div className="grid grid-cols-2 gap-3">
+        <CardList className="grid grid-cols-2 gap-3">
           {items.map((it, i) => (
             <div key={i} className="p-4 rounded-xl border border-border/40 text-center hover:shadow-md transition-all">
               {/* A photo of the product when the owner adds one (reference-sites review, Dec 2026). */}
               {typeof it.photo === "string" && it.photo ? (
-                <SafeImage fill={false} width={800} height={800} loading="lazy" src={it.photo} alt={String(it.name ?? "")} className="-mx-4 -mt-4 mb-3 aspect-square w-[calc(100%+2rem)] max-w-none rounded-t-xl object-cover" />
+                <SafeImage fill={false} width={800} height={800} loading="lazy" data-card-photo="" src={it.photo} alt={String(it.name ?? "")} className="-mx-4 -mt-4 mb-3 aspect-square w-[calc(100%+2rem)] max-w-none rounded-t-xl object-cover" />
               ) : (
-              <div className="w-10 h-10 rounded-full mx-auto mb-2 flex items-center justify-center" style={{ backgroundColor: themeColor + "15" }}>
+              <div data-card-icon="" className="w-10 h-10 rounded-full mx-auto mb-2 flex items-center justify-center" style={{ backgroundColor: themeColor + "15" }}>
                 <ShoppingBag className="biz-text w-5 h-5" style={{ ...themeTextStyle(themeColor) }} />
               </div>
               )}
@@ -731,7 +736,7 @@ function SectionContent({
               })()}
             </div>
           ))}
-        </div>
+        </CardList>
       </div>
     );
   }
@@ -741,7 +746,7 @@ function SectionContent({
     return (
       <div id={`section-${sectionIndex}`} className="px-5 py-10 bg-secondary/20">
         {(s.pricingTitle || s.title) && <h2 className="font-display text-lg font-bold mb-4">{s.pricingTitle || s.title}</h2>}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <CardList className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {plans.map((p, i) => (
             <div key={i} className="p-4 rounded-xl border border-border/40 bg-card text-center">
               <h3 className="text-sm font-semibold">{p.name}</h3>
@@ -760,7 +765,7 @@ function SectionContent({
               })()}
             </div>
           ))}
-        </div>
+        </CardList>
       </div>
     );
   }
@@ -770,14 +775,14 @@ function SectionContent({
     return (
       <div id={`section-${sectionIndex}`} className="px-5 py-10 bg-secondary/20">
         {(s.statsTitle || s.title) && <h2 className="font-display text-lg font-bold mb-4 text-center">{s.statsTitle || s.title}</h2>}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <CardList className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {stats.map((st, i) => (
             <div key={i} className="p-4 rounded-xl border border-border/40 bg-card text-center">
               <p className="biz-text text-2xl font-bold" style={{ ...themeTextStyle(themeColor) }}>{st.number ?? st.value}</p>
               <p className="text-xs text-muted-foreground mt-1">{st.label}</p>
             </div>
           ))}
-        </div>
+        </CardList>
       </div>
     );
   }
@@ -787,13 +792,13 @@ function SectionContent({
     return (
       <div id={`section-${sectionIndex}`} className="px-5 py-10">
         {(s.portTitle || s.title) && <h2 className="font-display text-lg font-bold mb-4">{s.portTitle || s.title}</h2>}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <CardList className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {projects.map((p, i) => (
             <div key={i} className="rounded-xl border border-border/40 overflow-hidden bg-card">
               {p.image ? (
-                <SafeImage fill={false} width={800} height={600} loading="lazy" src={p.image} alt={p.title || ""} className="w-full h-32 object-cover" />
+                <SafeImage fill={false} width={800} height={600} loading="lazy" data-card-photo="" src={p.image} alt={p.title || ""} className="w-full h-32 object-cover" />
               ) : (
-                <div className="w-full h-32 bg-secondary/40 flex items-center justify-center text-muted-foreground/30"><ShoppingBag className="w-8 h-8" /></div>
+                <div data-card-photo="" className="w-full h-32 bg-secondary/40 flex items-center justify-center text-muted-foreground/30"><ShoppingBag className="w-8 h-8" /></div>
               )}
               <div className="p-3">
                 <h3 className="text-sm font-semibold">{p.title}</h3>
@@ -804,7 +809,7 @@ function SectionContent({
               </div>
             </div>
           ))}
-        </div>
+        </CardList>
       </div>
     );
   }
@@ -835,7 +840,7 @@ function SectionContent({
     return (
       <div id={`section-${sectionIndex}`} className="px-5 py-10">
         {(s.branchesTitle || s.title) && <h2 className="font-display text-lg font-bold mb-4">{s.branchesTitle || s.title}</h2>}
-        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <CardList as="ul" className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {branches.map((b, i) => {
             const phone = String(b.phone || "").replace(/[^\d+]/g, "");
             return (
@@ -851,7 +856,7 @@ function SectionContent({
               </li>
             );
           })}
-        </ul>
+        </CardList>
       </div>
     );
   }
@@ -1035,7 +1040,7 @@ function SectionContent({
     return (
       <div id={`section-${sectionIndex}`} className="px-5 py-10">
         {(s.caseTitle || s.title) && <h2 className="font-display text-lg font-bold mb-4">{s.caseTitle || s.title}</h2>}
-        <div className="space-y-3">
+        <CardList className="space-y-3">
           {cases.map((c, i) => (
             <div key={i} className="p-4 rounded-xl border border-border/40 bg-card" style={{ borderLeft: `4px solid ${themeColor}` }}>
               <h3 className="text-sm font-semibold">{c.title}</h3>
@@ -1043,7 +1048,7 @@ function SectionContent({
               {c.result && <p className="text-xs font-semibold text-success mt-2">✅ <ValueIn text={String(c.result)} value={c.result} /></p>}
             </div>
           ))}
-        </div>
+        </CardList>
       </div>
     );
   }
@@ -1053,19 +1058,19 @@ function SectionContent({
     return (
       <div id={`section-${sectionIndex}`} className="px-5 py-10 bg-secondary/20">
         {(s.partnersTitle || s.title) && <h2 className="font-display text-lg font-bold mb-4 text-center">{s.partnersTitle || s.title}</h2>}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <CardList className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           {partners.map((p, i) => (
             <div key={i} className="p-4 rounded-xl border border-border/40 bg-card text-center">
               {p.logo ? (
-                <SafeImage fill={false} width={800} height={600} loading="lazy" src={p.logo} alt={p.name || ""} className="h-10 mx-auto mb-2 object-contain" />
+                <SafeImage fill={false} width={800} height={600} loading="lazy" data-card-icon="" src={p.logo} alt={p.name || ""} className="h-10 mx-auto mb-2 object-contain" />
               ) : (
-                <div className="w-10 h-10 rounded-full mx-auto mb-2 flex items-center justify-center text-white font-bold" style={{ backgroundColor: fillForWhiteText(themeColor) }}>{(p.name || "?").charAt(0)}</div>
+                <div data-card-icon="" className="w-10 h-10 rounded-full mx-auto mb-2 flex items-center justify-center text-white font-bold" style={{ backgroundColor: fillForWhiteText(themeColor) }}>{(p.name || "?").charAt(0)}</div>
               )}
               <h3 className="text-sm font-semibold">{p.name}</h3>
               {p.note && <p className="text-xs text-muted-foreground mt-0.5">{p.note}</p>}
             </div>
           ))}
-        </div>
+        </CardList>
       </div>
     );
   }
@@ -1075,7 +1080,7 @@ function SectionContent({
     return (
       <div id={`section-${sectionIndex}`} className="px-5 py-10">
         {(s.awardsTitle || s.title) && <h2 className="font-display text-lg font-bold mb-4">{s.awardsTitle || s.title}</h2>}
-        <div className="space-y-2">
+        <CardList className="space-y-2">
           {awards.map((a, i) => (
             <div key={i} className="flex items-start gap-3 p-3 rounded-xl border border-border/40">
               <Medal className="biz-text w-5 h-5 shrink-0 mt-0.5" style={{ ...themeTextStyle(themeColor) }} />
@@ -1085,7 +1090,7 @@ function SectionContent({
               </div>
             </div>
           ))}
-        </div>
+        </CardList>
       </div>
     );
   }
@@ -1095,14 +1100,14 @@ function SectionContent({
     return (
       <div id={`section-${sectionIndex}`} className="px-5 py-10">
         {(s.industriesTitle || s.title) && <h2 className="font-display text-lg font-bold mb-4 text-center">{s.industriesTitle || s.title}</h2>}
-        <div className="grid grid-cols-2 gap-3">
+        <CardList className="grid grid-cols-2 gap-3">
           {industries.map((ind, i) => (
             <div key={i} className="p-4 rounded-xl border border-border/40 text-center">
               <h3 className="text-sm font-semibold">{ind.name}</h3>
               {ind.desc && <p className="text-xs text-muted-foreground mt-1">{ind.desc}</p>}
             </div>
           ))}
-        </div>
+        </CardList>
       </div>
     );
   }
@@ -1219,7 +1224,7 @@ function SectionContent({
           <BadgeCheck className="biz-text w-5 h-5 shrink-0" style={{ ...themeTextStyle(themeColor) }} />
           <h2 className="font-display text-lg font-bold">{s.certsTitle || s.title || t('site.section.certs')}</h2>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <CardList className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {certs.map((c: { name?: string; issuer?: string; year?: string; number?: string; grade?: string; validUntil?: string }, i: number) => (
             <div key={i} className="flex items-start gap-3 rounded-xl border border-border/40 bg-card p-4">
               <BadgeCheck className="biz-text w-5 h-5 mt-0.5 shrink-0" style={{ ...themeTextStyle(themeColor) }} />
@@ -1235,7 +1240,7 @@ function SectionContent({
               </div>
             </div>
           ))}
-        </div>
+        </CardList>
       </div>
     );
   }
@@ -1249,7 +1254,7 @@ function SectionContent({
           <Tag className="biz-text w-5 h-5 shrink-0" style={{ ...themeTextStyle(themeColor) }} />
           <h2 className="font-display text-lg font-bold">{s.brandsTitle || s.title || t('site.section.brands')}</h2>
         </div>
-        <div className="flex flex-wrap gap-3">
+        <CardList className="flex flex-wrap gap-3">
           {brandList.map((b: { name?: string; logo?: string; note?: string }, i: number) => (
             <div key={i} className="flex flex-col items-center gap-1 rounded-xl border border-border/40 bg-card px-4 py-3 min-w-[80px]">
               {b.logo ? (
@@ -1262,7 +1267,7 @@ function SectionContent({
               {b.note && <p className="text-[10px] text-muted-foreground text-center">{b.note}</p>}
             </div>
           ))}
-        </div>
+        </CardList>
       </div>
     );
   }

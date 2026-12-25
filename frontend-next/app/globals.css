@@ -281,6 +281,23 @@
 .biz-text { color: var(--biz-text); }
 .dark .biz-text { color: var(--biz-text-dark); }
 
+/* The layout an owner chose for a section's cards (components/showroom/CardList.tsx). The number of
+   columns follows the space there is, so large text or a small screen gets one column. */
+[data-look="grid"] { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); }
+@media (min-width: 640px) { [data-look="grid"] { grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); } }
+[data-look="grid"] > * > .flex.justify-between { flex-wrap: wrap; }
+[data-look="list"] { display: grid; gap: 0.75rem; grid-template-columns: minmax(0, 1fr); }
+[data-look="list"] > * { position: relative; text-align: start; }
+[data-look="list"] > :has(> [data-card-photo]) { min-height: 7rem; padding-inline-start: 8rem; overflow: hidden; }
+[data-look="list"] > * > [data-card-photo] { position: absolute; inset-block: 0; inset-inline-start: 0; margin: 0; width: 7rem; height: 100%; aspect-ratio: auto; border-radius: 0; }
+[data-look="list"] > :has(> [data-card-icon]) { min-height: 6rem; padding-inline-start: 6rem; }
+[data-look="list"] > * > [data-card-icon] { position: absolute; inset-block-start: 1rem; inset-inline-start: 1rem; margin: 0; max-width: 4rem; }
+[data-look="list"] > * > .flex.justify-center:not([data-card-icon], [data-card-photo]) { justify-content: flex-start; }
+[data-look="list"] > figure > img { aspect-ratio: 4 / 3; }
+[data-look="slides"] { scroll-snap-type: x proximity; scroll-padding-inline: 0.25rem; }
+[data-look="slides"] > * { display: flex; gap: 0.75rem; }
+[data-look="slides"] > * > * { flex: 0 0 min(80%, 16rem); min-width: 0; scroll-snap-align: start; }
+
 /* The background an owner chose for a section (components/showroom/SectionBackground.tsx):
    the section's own tint goes, the business colour gets a little stronger on a tint
    (4.5:1), and a section that draws nothing leaves no empty band. */

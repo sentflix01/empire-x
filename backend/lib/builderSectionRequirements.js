@@ -71,12 +71,16 @@ function tierIncludesSection(tier, key, kept) {
 /** A photo behind a section (design options, DECISIONS 2026-12-25) comes with Premium; the named colours are on every level. */
 const hasPhotoBackground = (section) => section?.bg === 'photo' && typeof section.bgPhoto === 'string' && section.bgPhoto !== '';
 
+/** Slides (a row of cards that scrolls sideways) come with Premium; grid and list are on every level. */
+const hasSlides = (section) => section?.look === 'slides';
+const hasPremiumStyle = (section) => hasPhotoBackground(section) || hasSlides(section);
+
 /** 'normal' means it publishes on Free (lib/freeSite.ts). The Normal plan itself is not sold. */
 function getRequiredBusinessTier(value, kept) {
   const sections = normalizeSections(value);
   if (!sections) return null;
   const highest = sections.map((s) => sectionTier(String(s.type ?? s.key), kept)).reduce((a, b) => (RANK[b] > RANK[a] ? b : a));
-  if (highest === 'freemium') return sections.some(hasPhotoBackground) ? 'premium' : 'normal';
+  if (highest === 'freemium') return sections.some(hasPremiumStyle) ? 'premium' : 'normal';
   return highest;
 }
 
@@ -93,9 +97,14 @@ function sectionsForTier(value, tier, kept) {
   if (typeof list === 'string') { try { list = JSON.parse(list); } catch { return value; } }
   if (!Array.isArray(list)) return value;
   const included = list.filter((section) => tierIncludesSection(tier, String(section?.type ?? section?.key), kept));
-  // Below Premium a section keeps its words and loses only the photo behind it; the photo stays saved.
-  const plain = RANK[tier] >= RANK.premium || !included.some(hasPhotoBackground) ? included
-    : included.map((section) => { if (!hasPhotoBackground(section)) return section; const { bg: _bg, bgPhoto: _photo, ...rest } = section; return rest; });
+  // Below Premium a section keeps its words and loses only the photo behind it or the slides; the choice stays saved.
+  const plain = RANK[tier] >= RANK.premium || !included.some(hasPremiumStyle) ? included : included.map((section) => {
+    if (!hasPremiumStyle(section)) return section;
+    const rest = { ...section };
+    if (hasPhotoBackground(section)) { delete rest.bg; delete rest.bgPhoto; }
+    if (hasSlides(section)) delete rest.look;
+    return rest;
+  });
   if (plain === included && included.length === list.length) return value;
   return typeof value === 'string' ? JSON.stringify(plain) : plain;
 }

@@ -138,6 +138,12 @@ describe('builder section subscription requirements', () => {
     expect(getSectionPlanRequirement(['hero', 'about'], null, { 'about.bg': 'photo', 'about.bgPhoto': photo.bgPhoto }).tier).toBe('premium');
   });
 
+  it('the slides layout needs Premium; grid and list do not', () => {
+    const site = (look: string) => [{ type: 'hero' }, { type: 'items', look }];
+    expect(['slides', 'grid', 'list'].map((look) => getRequiredBusinessTier(site(look)))).toEqual(['premium', 'normal', 'normal']);
+    expect(getSectionPlanRequirement(['hero', 'items'], null, { 'items.look': 'slides' }).tier).toBe('premium');
+  });
+
   it('accepts the builder JSON payload and rejects malformed section data', () => {
     expect(getRequiredBusinessTier('[{"type":"booking"}]')).toBe('premium');
     expect(getRequiredBusinessTier('{not-json')).toBeNull();

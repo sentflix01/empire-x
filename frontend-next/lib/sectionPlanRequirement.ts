@@ -6,7 +6,7 @@
  * products and services, and one Free business per account.
  */
 import { getSectionType, type SectionType } from './builderSections';
-import { usesPhotoBackground } from './sectionBackground';
+import { usesPremiumStyle } from './sectionBackground';
 
 export type PlanTier = SectionType['tier'];
 
@@ -20,7 +20,7 @@ const RANK = { freemium: 0, premium: 1, pro: 2 } as const;
 
 /**
  * `kept`: the website's `kept_sections` from the server. `fields`: Studio's field
- * values; a photo behind a section needs Premium.
+ * values; a photo behind a section, or slides, needs Premium.
  */
 export function getSectionPlanRequirement(sectionKeys: string[], kept?: readonly string[] | null, fields?: Record<string, unknown> | null): { tier: PlanTier; label: string; price: number } {
   let tier: PlanTier = 'freemium';
@@ -28,7 +28,7 @@ export function getSectionPlanRequirement(sectionKeys: string[], kept?: readonly
     const needs = (kept?.includes(key) && EARLIER_TIERS[key]) || getSectionType(key)?.tier || 'freemium';
     if (RANK[needs] > RANK[tier]) tier = needs;
   }
-  if (tier === 'freemium' && usesPhotoBackground(sectionKeys, fields)) tier = 'premium';
+  if (tier === 'freemium' && usesPremiumStyle(sectionKeys, fields)) tier = 'premium';
   return { tier, label: tier === 'pro' ? 'Pro' : tier === 'premium' ? 'Premium' : 'Free', price: tier === 'pro' ? 1500 : tier === 'premium' ? 700 : 0 };
 }
 

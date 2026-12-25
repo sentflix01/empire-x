@@ -4643,6 +4643,13 @@
     }
   },
   "builder": {
+    "layout": {
+      "title": "Layout",
+      "auto": "As designed",
+      "grid": "Grid",
+      "list": "List",
+      "slides": "Slides"
+    },
     "background": {
       "title": "Background",
       "auto": "As designed",
@@ -6679,6 +6686,11 @@
     }
   },
   "site": {
+    "slides": {
+      "label": "Slides",
+      "back": "Show earlier",
+      "next": "Show more"
+    },
     "live": {
       "justNow": "just now",
       "minutesAgo_one": "{{count}} minute ago",

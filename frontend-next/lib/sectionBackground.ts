@@ -4,14 +4,17 @@
  * readable in light and dark mode. "As designed" stores nothing.
  *
  * Stored on the section as `bg` and `bgPhoto`. Studio keeps all fields in one
- * flat map, so there they are `<section>.bg` and `<section>.bgPhoto`.
+ * flat map, so there they are `<section>.bg` and `<section>.bgPhoto`; the layout
+ * (lib/sectionLayout.ts) is `<section>.look` in the same way.
  * The level of a photo is enforced by backend/lib/builderSectionRequirements.js.
  */
+import { sectionLayout } from './sectionLayout';
+
 export const SECTION_BACKGROUNDS = ['white', 'grey', 'blue', 'violet', 'green', 'sand', 'rose', 'photo'] as const;
 export type SectionBackgroundKind = (typeof SECTION_BACKGROUNDS)[number];
 
 /** Section attributes that are not fields of the section type. */
-export const STYLE_KEYS = ['bg', 'bgPhoto'] as const;
+export const STYLE_KEYS = ['bg', 'bgPhoto', 'look'] as const;
 export const styleKey = (section: string, key: (typeof STYLE_KEYS)[number]) => `${section}.${key}`;
 
 /** The page's own design tokens: calm tints with a dark-mode version. */
@@ -36,8 +39,10 @@ export function sectionBackground(section: Record<string, unknown> | null | unde
   return { kind, photo: '' };
 }
 
-/** Whether one of these sections has a photo behind it (Premium), from Studio's flat map of fields. */
-export function usesPhotoBackground(sectionKeys: readonly string[], fields: Record<string, unknown> | null | undefined): boolean {
-  return Boolean(fields) && sectionKeys.some((key) =>
-    sectionBackground({ type: key, bg: fields![styleKey(key, 'bg')], bgPhoto: fields![styleKey(key, 'bgPhoto')] })?.kind === 'photo');
+/** Whether one of these sections uses a Premium style (a photo behind it, or slides), from Studio's flat map of fields. */
+export function usesPremiumStyle(sectionKeys: readonly string[], fields: Record<string, unknown> | null | undefined): boolean {
+  return Boolean(fields) && sectionKeys.some((key) => {
+    const section = { type: key, bg: fields![styleKey(key, 'bg')], bgPhoto: fields![styleKey(key, 'bgPhoto')], look: fields![styleKey(key, 'look')] };
+    return sectionBackground(section)?.kind === 'photo' || sectionLayout(section) === 'slides';
+  });
 }

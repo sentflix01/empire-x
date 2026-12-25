@@ -1,5 +1,10 @@
 # Project Brain Changelog
 
+## 2026-12-25 — Choose a layout for the cards of a website section
+
+- Design options, step 2 (DECISIONS 2026-12-25): 18 section types can show their cards as a grid or a list on every level,
+  and as slides with Premium. Existing websites look the same until their owner chooses. Flag `section_layouts`.
+
 ## 2026-12-25 — Choose a background for each website section
 
 - Design options, step 1 (DECISIONS 2026-12-25): white, grey, blue, violet, green, sand and rose on every level, a photo

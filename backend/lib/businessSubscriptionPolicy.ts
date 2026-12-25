@@ -36,9 +36,9 @@ export async function publishRefusal(businessId: string, ownerId: string, draftI
   }
   if (blocker && blocker !== 'sections') return refuse('premium', blocker, FREE_SITE_BLOCKER_MESSAGES[blocker]);
   const required = getRequiredBusinessTier(sections, await keptSections(draftId)) === 'pro' ? 'pro' : 'premium';
-  // Every section fits Free, so it is a photo behind a section that needs Premium.
+  // Every section fits Free, so it is a photo behind a section, or slides, that needs Premium.
   if (required === 'premium' && sectionRequirements.sectionsFitFree(sections, await keptSections(draftId))) {
-    return refuse(required, 'sections', 'A photo behind a section requires the Premium plan. Choose a colour in Showroom Studio to publish on Free.');
+    return refuse(required, 'sections', 'A photo behind a section, or the Slides layout, requires the Premium plan. In Showroom Studio choose a colour, and Grid or List, to publish on Free.');
   }
   return refuse(required, 'sections', `Your selected sections require the ${required === 'pro' ? 'Pro' : 'Premium'} plan to publish.`);
 }
