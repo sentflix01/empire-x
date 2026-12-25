@@ -84,7 +84,7 @@ async function measure(page: Page) {
       headline: hero.querySelector('h1'),
       lead: hero.querySelector('h1 + p'),
       startFree: hero.querySelector('[data-testid="hero-start"]'),
-      tryDemo: [...hero.querySelectorAll('button')].find((b) => /try demo/i.test(b.textContent ?? '') || /ዲሞ/.test(b.textContent ?? '')) ?? null,
+      tryDemo: [...hero.querySelectorAll('button')].find((b) => /try (the )?demo|demo account/i.test(b.textContent ?? '') || /ዲሞ|ማሳያ/.test(b.textContent ?? '')) ?? null,
       guest: hero.querySelector('[data-page-guide="landing-guest"]'),
       media: hero.querySelector('[data-testid="hero-media"]'),
       // The video slider on phones and tablets at least 600 px tall: the phone, its arrows, the
@@ -118,10 +118,15 @@ async function measure(page: Page) {
       return [r, g, b, a / 255];
     };
     const lum = ([r, g, b]: number[]) => [r, g, b].map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }).reduce((a, x, i) => a + x * [0.2126, 0.7152, 0.0722][i], 0);
-    const stops = (getComputedStyle(hero).backgroundImage.match(/(?:rgba?|oklab|oklch|color)\([^)]+\)/g) ?? []).map(rgb);
+    // The hero's base colour plus each gradient colour laid over it (a see-through glow shows
+    // the base through it), so text is checked against every colour a visitor can see.
+    const base = rgb(getComputedStyle(hero).backgroundColor);
+    const over = ([r, g, b, a]: number[]) => [r * a + base[0] * (1 - a), g * a + base[1] * (1 - a), b * a + base[2] * (1 - a), 1];
+    const stops = [base, ...(getComputedStyle(hero).backgroundImage.match(/(?:rgba?|oklab|oklch|color)\([^)]+\)/g) ?? []).map(rgb).map(over)];
     const textEls: [string, Element | null][] = [
       ['headline', hero.querySelector('h1')], ['lead', hero.querySelector('h1 + p')],
       ['tryDemo', hero.querySelector('[data-page-guide="landing-demo-btn"]')], ['guest', hero.querySelector('[data-page-guide="landing-guest"]')],
+      ['label', hero.querySelector('h1')?.previousElementSibling ?? null], ['steps', hero.querySelector('ol li')],
     ];
     const contrast = textEls.filter(([, el]) => box(el)).map(([key, el]) => {
       const [r, g, b, a] = rgb(getComputedStyle(el!).color);
@@ -145,11 +150,12 @@ async function measure(page: Page) {
     }))));
     const header = document.querySelector('[data-testid="header-start"]')!;
     return {
-      vw, vh, hero: heroBox, items, clipped, controls, contrast, stops: stops.length,
+      vw, vh, hero: heroBox, items, clipped, controls, contrast, stops: stops.length, heroColour: base,
       startEdge: Math.round(startEdge * 100) / 100,
       startFreeBg: ss.backgroundColor,
       headerStartBg: getComputedStyle(header).backgroundColor,
       headerBg: getComputedStyle(document.querySelector('header')!).backgroundColor,
+      footerBg: getComputedStyle(document.querySelector('footer')!).backgroundColor,
       scrollWidth: document.documentElement.scrollWidth,
       heroBackground: getComputedStyle(hero).backgroundImage,
       headlineColor: getComputedStyle(hero.querySelector('h1')!).color,
@@ -215,7 +221,10 @@ function assertFits(f: Facts, where: string) {
   // 4. No sideways scroll.
   expect(f.scrollWidth, `${where}: sideways scroll`).toBeLessThanOrEqual(f.vw);
   // 5. Text contrast against every colour of the hero background (WCAG 1.4.3).
-  expect(f.stops, `${where}: hero gradient colours found`).toBeGreaterThanOrEqual(3);
+  // One colour, the logo blue #2563eb, with no gradient or glow (owner, 25 Dec 2026).
+  expect(f.stops, `${where}: the hero is one colour`).toBe(1);
+  // (The token is hsl(221 83% 53%), so a channel can round one unit away from #2563eb.)
+  [37, 99, 235, 1].forEach((v, i) => expect(Math.abs(f.heroColour[i] - v), `${where}: the hero is the logo blue`).toBeLessThanOrEqual(1));
   for (const c of f.contrast) expect(c.worst, `${where}: ${c.key} contrast`).toBeGreaterThanOrEqual(c.needed);
   expect(f.startEdge, `${where}: Start free edge against the hero`).toBeGreaterThanOrEqual(3);
 }
@@ -271,19 +280,21 @@ for (const [name, profile] of Object.entries(PROFILES)) {
       await expect(page.locator('html')).toHaveAttribute('lang', 'en');
       await expect(language).toHaveText('EN');
 
-      // The theme toggle keeps the dark hero and header and changes only "Start free".
+      // The theme toggle keeps the logo-blue hero and header and the white "Try it free" the same
+      // (owner, 25 Dec 2026: one colour, the logo blue, in both themes).
       await page.getByTestId('landing-theme-toggle').click();
       const other = theme === 'light' ? 'dark' : 'light';
       await expect(page.locator('html')).toHaveClass(new RegExp(`\\b${other}\\b`));
       // Buttons ease their colour for 150 ms: wait until it has settled.
-      await expect.poll(async () => (await measure(page)).startFreeBg, { message: `${name}: hero Start free follows the theme` }).not.toBe(en.startFreeBg);
       await page.waitForTimeout(300);
       const toggled = await measure(page);
       expect(toggled.heroBackground, `${name}: hero background stays the same`).toBe(en.heroBackground);
       expect(toggled.headlineColor, `${name}: headline colour stays the same`).toBe(en.headlineColor);
-      expect(toggled.headerBg, `${name}: header stays dark`).toBe(en.headerBg);
-      expect(toggled.startFreeBg, `${name}: hero Start free follows the theme`).not.toBe(en.startFreeBg);
-      expect(toggled.headerStartBg, `${name}: header Start free follows the theme`).not.toBe(en.headerStartBg);
+      // The header is the footer's colour in each theme (owner, 25 Dec 2026).
+      expect(toggled.headerBg, `${name}: header matches the footer`).toBe(toggled.footerBg);
+      expect(en.headerBg, `${name}: header matches the footer`).toBe(en.footerBg);
+      expect(toggled.startFreeBg, `${name}: hero Try it free stays white`).toBe(en.startFreeBg);
+      expect(toggled.headerStartBg, `${name}: header Try it free stays white`).toBe(en.headerStartBg);
       assertFits(toggled, `${name} ${other} after toggle`);
       await page.getByTestId('landing-theme-toggle').click();
       await expect(page.locator('html')).toHaveClass(new RegExp(`\\b${theme}\\b`));
@@ -367,10 +378,12 @@ test('the logo grows with the screen width', async ({ browser }) => {
     widths.push((await page.getByTestId('globe-logo').boundingBox())!.width);
     await context.close();
   }
-  expect(widths[0]).toBeGreaterThanOrEqual(90);
-  expect(widths[1]).toBeGreaterThan(widths[0] * 1.8);
+  // Smaller since the landing review of 2026-12-24, so the headline leads: 48 px on a small
+  // phone, 72 px on a tablet, at most 112 px on a wide screen.
+  expect(widths[0]).toBeGreaterThanOrEqual(47.5);
+  expect(widths[1]).toBeGreaterThan(widths[0] * 1.4);
   expect(widths[2]).toBeGreaterThanOrEqual(widths[1]);
-  expect(widths[2]).toBeLessThanOrEqual(256.5);
+  expect(widths[2]).toBeLessThanOrEqual(112.5);
 });
 
 test('the page guide can be opened on request and closed by clicking outside it', async ({ browser }) => {
@@ -483,3 +496,18 @@ for (const [label, profile, id] of [
     await context.close();
   });
 }
+
+test('no landing content is wider than the screen, hidden or cut off (WCAG 1.4.10)', async ({ browser }) => {
+  // The page clips sideways overflow, so a too-wide card never makes the page scroll: it is
+  // cut off instead (the stacked demo cards of 24 Dec 2026 were 77 px too wide at 320 px).
+  for (const width of [320, 412, 768]) {
+    const context = await browser.newContext(contextOptions({ viewport: { width, height: 800 } }));
+    const page = await context.newPage();
+    await page.goto('/landing', { waitUntil: 'networkidle' });
+    const wide = await page.evaluate((vw) => [...document.querySelectorAll('main li, main details, main article')]
+      .map((el) => ({ el: (el.textContent ?? '').trim().slice(0, 40), right: el.getBoundingClientRect().right }))
+      .filter((r) => r.right > vw + 0.5), width);
+    expect(wide, `${width} px: items past the right edge`).toEqual([]);
+    await context.close();
+  }
+});

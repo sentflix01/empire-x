@@ -25,7 +25,7 @@ describe('LandingContent', () => {
     render(<LandingContent templateCount={20} />);
     const h1s = screen.getAllByRole('heading', { level: 1 });
     expect(h1s).toHaveLength(1);
-    expect(h1s[0]).toHaveTextContent('Build it. Connect & share it. Buy or sell it.');
+    expect(h1s[0]).toHaveTextContent('Post a photo. Get a website.');
     expect(h1s[0]).not.toHaveTextContent('Merchant Commerce');
   });
 
@@ -41,12 +41,29 @@ describe('LandingContent', () => {
     // Left-aligned with the headline; grows with the screen width.
     const logo = within(hero).getByTestId('globe-logo');
     expect(logo).not.toHaveClass('mx-auto');
-    expect(logo).toHaveClass('w-[clamp(4.5rem,min(30vw,24svh),16rem)]');
-    // The line under the headline (owner, 24 Dec 2026): the two everyday skills are enough to build
-    // the website, update or edit it anytime and run it. It shows on phones; only very short
-    // (landscape) screens hide it. The old lead is no longer shown.
-    const lead = within(hero).getByText('If you can post photos and write something, you can build your business website, update or edit it anytime and run it.');
-    expect(lead).toHaveClass('font-semibold', 'text-white');
+    // Smaller in the preview (landing review 2026-12-24), so the headline leads.
+    expect(logo).toHaveClass('w-[clamp(3rem,min(15vw,11svh),4.5rem)]');
+    // Option A (owner, 25 Dec 2026): the line says both sides, live to followers, change any time,
+    // sell and buy. Shown whole from the first paint, so it never delays the largest paint. It shows
+    // on phones; only very short (landscape) screens hide it.
+    const lead = within(hero).getByTestId('hero-type');
+    expect(lead).toHaveTextContent("Write a few words, and your website goes live in your followers' feed. Change it any time. Offer your products and services and find what you need: here everyone gives and gets.");
+    // The idea as three steps, hidden where the hero must fit one short screen.
+    const steps = within(hero).getByRole('list', { name: 'How it works' });
+    expect(steps.tagName).toBe('OL');
+    expect(within(steps).getAllByRole('listitem').map((li) => li.textContent?.replace(/^\d/, ''))).toEqual(['Post photos and write', "It's live for your followers", 'Offer and find']);
+    expect(steps).toHaveClass('[@media(max-height:699px)]:hidden');
+    // The buyer one-liner moved to the two-feeds section.
+    expect(screen.getByTestId('landing-feeds')).toHaveTextContent('Connect with friends, and discover, chat with, order from and book local businesses');
+    // What the product is, with no border (owner, 25 Dec 2026: "Social business network").
+    expect(within(hero).getByText('Social business network')).toBeInTheDocument();
+    // One colour, the logo blue, with no gradient; and no "Made in Addis Ababa" (owner, 25 Dec 2026).
+    expect(hero).toHaveClass('bg-brand-blue');
+    expect(hero.className).not.toMatch(/gradient|hero-navy/);
+    expect(hero).not.toHaveTextContent('Made in Addis Ababa');
+    expect(hero).toHaveTextContent('Free to start · Paid straight to you');
+    // The owner's "two skills" line moved to the demo shops, where it is about building.
+    expect(screen.getByTestId('landing-demos')).toHaveTextContent('Two skills you already have, posting photos and writing');
     expect(lead.closest('p')!.className).toContain('[@media(max-height:419px)]:hidden');
     expect(within(hero).queryByText(/Share your moments/)).toBeNull();
     expect(within(hero).queryByText('Social + commerce in one app')).toBeNull();
@@ -67,16 +84,20 @@ describe('LandingContent', () => {
     render(<LandingContent templateCount={20} />);
     const nav = screen.getByRole('navigation', { name: 'Main' });
     expect(within(nav).getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
-    const start = within(nav).getByRole('link', { name: 'Start free' });
+    const start = within(nav).getByRole('link', { name: 'Try it free' });
     expect(start).toHaveClass('hidden', 'sm:inline-flex');
   });
 
-  it('orders the actions: Start free, then Try demo, then Explore as guest', () => {
+  it('orders the actions: Try it free and Discover near you, then See a demo account, then Explore as guest', () => {
     render(<LandingContent templateCount={20} />);
     const hero = screen.getByRole('heading', { level: 1 }).closest('section')!;
-    const start = within(hero).getByRole('link', { name: /Start free/ });
+    // Two doors for everyone (owner, 25 Dec 2026): not everyone sells, and visitors look for services too.
+    const start = within(hero).getByRole('link', { name: /Try it free/ });
     expect(start).toHaveAttribute('href', '/register');
-    const demo = within(hero).getByRole('button', { name: 'Try demo' });
+    const shop = within(hero).getByRole('link', { name: /Discover near you/ });
+    expect(shop).toHaveAttribute('href', '/nearby');
+    expect(start.compareDocumentPosition(shop) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const demo = within(hero).getByRole('button', { name: 'See a demo account' });
     const guest = within(hero).getByRole('link', { name: /explore as a guest/ });
     expect(guest).toHaveAttribute('href', '/feed');
     expect(start.compareDocumentPosition(demo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -156,19 +177,20 @@ describe('LandingContent', () => {
     expect(within(slider).getByRole('group')).toHaveAccessibleName('Video 2 of 4');
   });
 
-  it('keeps the small Watch link for short phones only, and More features shows only the clips the slider does not carry', () => {
+  it('keeps the small Watch link for short phones only, and puts each extra clip in the section about it', () => {
     render(<LandingContent templateCount={20} />);
     const hero = screen.getByTestId('landing-hero');
     const small = within(hero).getAllByRole('button', { name: /Watch how it works/ }).find((el) => !el.closest('[role="region"]'))!;
     expect(small).toHaveClass('lg:hidden', '[@media(max-height:500px)]:hidden', 'max-lg:[@media(min-height:600px)]:hidden');
-    const more = screen.getByTestId('landing-more-features');
-    expect(more).not.toHaveClass('hidden');
-    expect(within(more).getByRole('button', { name: /Try it first/ })).toBeInTheDocument();
-    expect(within(more).getByRole('button', { name: /Safe and private/ })).toBeInTheDocument();
-    expect(within(more).getByRole('button', { name: /More kinds of business/ })).toBeInTheDocument();
-    expect(within(more).getByRole('button', { name: /Track an order/ })).toBeInTheDocument();
-    // Selling tools is the slider's 4th video, so it is not repeated here.
-    expect(within(more).queryByRole('button', { name: /Selling tools/ })).toBeNull();
+    // No separate "More features" list since the landing review of 2026-12-24: each clip sits
+    // where its subject is.
+    expect(screen.queryByTestId('landing-more-features')).toBeNull();
+    expect(within(screen.getByTestId('landing-demos')).getByRole('button', { name: /Try it first/ })).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: /From showroom to payment/ })).getByRole('button', { name: /Safe and private/ })).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: /For every kind of business/ })).getByRole('button', { name: /More kinds of business/ })).toBeInTheDocument();
+    expect(within(screen.getByTestId('landing-demos')).getByRole('button', { name: /Track an order/ })).toBeInTheDocument();
+    // Selling tools is the slider's 4th video, so it is not repeated below the hero.
+    for (const id of ['landing-demos', 'landing-trust', 'landing-audience']) expect(within(document.querySelector(`[aria-labelledby="${id}"]`) as HTMLElement).queryByRole('button', { name: /Selling tools/ })).toBeNull();
     expect(screen.queryByTestId('promo-guide-video')).toBeNull();
   });
 
@@ -197,9 +219,77 @@ describe('LandingContent', () => {
   });
 
   it('changes its words with the language', async () => {
-    i18n.addResource('am', 'translation', 'landing.heroBuild', 'AM-HERO');
+    i18n.addResource('am', 'translation', 'landing.heroPostPhoto', 'AM-HERO');
     render(<LandingContent templateCount={20} />);
     await act(async () => { await i18n.changeLanguage('am'); });
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('AM-HERO');
+  });
+
+  it('serves the demo photos from this site and credits the photographers', () => {
+    const { container } = render(<LandingContent templateCount={20} />);
+    const demos = screen.getByTestId('landing-demos');
+    const imgs = [...demos.querySelectorAll('img')].filter((img) => !img.getAttribute('src')!.startsWith('data:'));
+    expect(imgs).toHaveLength(3);
+    for (const img of imgs) expect(img.getAttribute('src')).toMatch(/^\/landing\/demo-[a-z]+-800\.webp$/);
+    expect(container.innerHTML).not.toContain('images.unsplash.com');
+    expect(demos).toHaveTextContent('Photos: Daniel Lincoln, visualsofdana, Adam Winger.');
+    // A service among the demos, not only products (owner, 25 Dec 2026).
+    expect(demos).toHaveTextContent('Salon · Services and bookings');
+    // Stacked on phones, three across from tablets: nothing hidden behind a swipe (owner, 24 Dec 2026).
+    const row = within(demos).getByRole('list', { name: 'Demo websites' });
+    expect(row).toHaveClass('grid', 'md:grid-cols-3');
+    expect(row.className).not.toMatch(/overflow-x-auto|snap-x/);
+    // Each photo has a blurred inline copy under it while it loads.
+    expect(demos.querySelectorAll('img[src^="data:image/webp"]')).toHaveLength(3);
+  });
+
+  it('never shows the proof placeholders outside preview builds', () => {
+    render(<LandingContent templateCount={20} />);
+    expect(screen.queryByTestId('landing-proof')).toBeNull();
+    expect(screen.queryByText(/Placeholder: real reviews/)).toBeNull();
+  });
+
+  it('answers the first questions with documented facts only', () => {
+    render(<LandingContent templateCount={20} />);
+    const faq = screen.getByRole('region', { name: 'Questions before you start' });
+    expect(faq.querySelectorAll('details')).toHaveLength(7);
+    // No commission and no money held (decision 2026-10-16); the prices (decision 2026-12-23).
+    expect(faq).toHaveTextContent('There is no commission on sales.');
+    expect(faq).toHaveTextContent('Premium (700 Birr a month) and Pro (1,500 Birr a month)');
+    expect(within(faq).getByRole('link', { name: 'nodbusinesses@gmail.com' })).toHaveAttribute('href', expect.stringMatching(/^mailto:/));
+  });
+
+  it('states the core idea: the main features in one section, and one app with two feeds', () => {
+    render(<LandingContent templateCount={20} />);
+    // Everything in one app (owner, 25 Dec 2026): eight features, each one that exists.
+    const features = screen.getByRole('region', { name: 'Everything in one app.' });
+    expect(within(features).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+      'Your website from a post', 'Live for your followers', 'Change it any time', 'Offer anything',
+      'Two feeds', 'Orders and bookings', 'Paid straight to you', 'Chat and reviews',
+    ]);
+    expect(features).toHaveTextContent('Products, services, bookings, or simply your CV.');
+    // The sections it replaced, which repeated each other, are gone.
+    expect(screen.queryByRole('region', { name: 'Selling in chats?' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'In every account' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'One app to build, connect, buy and sell.' })).toBeNull();
+    const feeds = screen.getByRole('region', { name: 'One app, two feeds.' });
+    expect(within(feeds).getByRole('img', { name: /The Personal feed/ })).toHaveAttribute('src', expect.stringMatching(/^\/promo\//));
+    expect(within(feeds).getByRole('img', { name: /The Business feed/ })).toHaveAttribute('src', expect.stringMatching(/^\/promo\//));
+    expect(feeds).toHaveTextContent('Friends bring discovery.');
+    // Buyers can order and book as guests (decision 2026-10-16), not only look.
+    expect(screen.getByTestId('landing-demos')).toHaveTextContent('order or book without an account');
+    expect(screen.getByRole('heading', { name: 'Looking for something?' })).toBeInTheDocument();
+    // The section order tells the story: hero, features, two feeds, then the demo websites.
+    const order = ['landing-hero', 'landing-features', 'landing-feeds', 'landing-demos'].map((id) => screen.getByTestId(id));
+    for (let i = 1; i < order.length; i++) expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('names no other platform, payment provider, bank or photo site (owner, 25 Dec 2026)', async () => {
+    const names = /Telebirr|telebirr|\bbank\b|\bBank\b|\bCBE\b|Chapa|Unsplash|Telegram|TikTok|Facebook|Instagram|WhatsApp|YouTube|Google|ቴሌብር|ባንክ/;
+    const { container } = render(<LandingContent templateCount={20} />);
+    expect(container.textContent).not.toMatch(names);
+    await act(async () => { await i18n.changeLanguage('am'); });
+    expect(container.textContent).not.toMatch(names);
+    await act(async () => { await i18n.changeLanguage('en'); });
   });
 });

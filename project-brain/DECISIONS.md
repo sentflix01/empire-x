@@ -1252,6 +1252,8 @@ items in the open list until confirmed.
 
 ### 2026-11-14 — Landing hero: one screen tall on every device, a dark hero, a slowly turning globe
 
+- **Amended 2026-12-25:** the hero is now the flat logo blue, not dark, and the header uses the footer's colour (see 2026-12-25, "Landing page: …in the logo blue"). The one-screen fit and the globe stand.
+
 - **Status:** Accepted (owner, 14 Nov 2026, in steps:
   - "make it big and bold and make the globe circulate 720 degree", choosing "720° on load, again on hover";
   - "only i need the logo. not the text beside the logo";
@@ -4415,6 +4417,8 @@ items in the open list until confirmed.
 
 ### 2026-12-24 — Landing hero: the line under the headline says two everyday skills are enough
 
+- **Superseded 2026-12-25:** the headline and the line under it changed (see 2026-12-25, "Landing page: …in the logo blue"); `landing.heroSkills` stays in the locale files.
+
 - **Status:** Accepted (owner, 24 Dec 2026, "Build it as shown", after four rounds of wording and screenshots). The
   final words are the owner's.
 - **Decision owner:** Project owner
@@ -4542,3 +4546,70 @@ items in the open list until confirmed.
   admin panel's own route already requires one).
 - **How to reverse:** remove the `auditLog` calls, and in `routes/posts.ts` and `routes/messages.ts` drop the admin
   branch so the hard delete runs again. No schema change.
+
+### 2026-12-25 — Landing page: "Post a photo. Get a website.", for everyone, in the logo blue
+
+- **Status:** Accepted (owner, 24–25 Dec 2026, in previews with screenshots: "make preview win … almost 10/10",
+  "Preview stacked cards", the core concept audit against the KAMA application, "Preview option A", the four
+  points on services, Ethiopia, "try free" and "shop near you", "only focus what this platform has and provides",
+  "don't mention any institution", "social business network", "only consistent logo type blue color", "make the
+  header the same as the footer", then "Build it properly"). Details marked *Proposed* below are Claude's wording
+  inside the owner's direction: **Proposed (owner to confirm)**.
+- **Decision owner:** Project owner
+- **Context:** Audited against the KAMA Track 2 application, the page scored about 5/10 on saying what Nodbusiness
+  is: the headline was abstract, the page spoke only to sellers of products, it compared itself with other
+  platforms, and the hero was navy with a blue glow, which the owner felt looks AI-made.
+- **Decision (the final page):**
+  1. **Hero.** Label "Social business network". Headline **"Post a photo. Get a website."** Line: "Write a few
+     words, and your website goes live in your followers' feed. Change it any time. Offer your products and
+     services and find what you need: here everyone gives and gets." (`landing.heroLineC`, shown whole with a
+     short blinking cursor). Three steps: Post photos and write · It's live for your followers · Offer and find
+     (hidden under 700 px tall). Buttons **Try it free** (also in the header and the closing section) and
+     **Discover near you** (opens `/nearby`); links **See a demo account** and "Or explore as a guest". Under the
+     buttons: "Free to start · Paid straight to you". "Made in Addis Ababa" is not shown.
+     The promise is real: the first publish of a website posts it in the owner's followers' feeds and notifies
+     them (backend `routes/showrooms.ts`, `announceShowroomPublished`, tested).
+  2. **One colour.** The hero and the closing section are the flat logo blue `#2563eb` (`bg-brand-blue`) in both
+     themes: no navy, glow or gradient. The header is the footer's colour (`bg-inverse`) in each theme. On blue,
+     all text is solid white (5.2:1), the main button is white with blue text, outlines have no see-through fill,
+     and hover darkens the blue. Supersedes the "dark hero" of 2026-11-14 and the gradient exception in
+     `docs/brand/COLOR_SYSTEM.md`.
+  3. **Everything in one app** (*Proposed* wording): eight features that exist (a website from a post, live for
+     your followers, change it any time, offer anything, two feeds, orders and bookings, paid straight to you,
+     chat and reviews). It replaces "Selling in chats?", the three "How it works" steps and "In every account".
+  4. **One app, two feeds:** stills of the real Personal and Business feeds with three lines (friends bring
+     discovery, profiles and chats bring trust, the community brings you back).
+  5. **Demo websites** (*Proposed* names and prices, labelled "Demo"): a café, a guesthouse and a hair salon,
+     stacked on phones and three across from tablets, with local photos from the templates and an inline blurred
+     copy while they load. "Looking for something?" covers shops, food, rooms, services and offices, ordered or
+     booked without an account.
+  6. **For every kind:** people and creators (a CV, a portfolio or a page of your work) first, then shops and
+     restaurants, services and hotels, companies, government offices.
+  7. **Questions** (*Proposed* wording): seven answers, each a documented fact (free level and prices, no
+     commission, direct payment, no code, guests, Amharic, who is behind it).
+  8. **No other names.** The page names no other platform, payment provider, bank or photo site, in English or
+     Amharic; the photo credit names the photographers only (the Unsplash licence does not require naming it). A
+     unit test fails if one appears.
+  9. **Also on the page** (landing review 2026-12-24): proof placeholders shown only on preview builds; the
+     clips in the sections they belong to; Noto Sans Ethiopic for Amharic; Organization and WebSite JSON-LD; the
+     canonical `/landing`.
+- **Measured (production build, 25 Dec 2026):** Lighthouse on a phone 79–81 performance, 100 accessibility, 100
+  SEO; axe 0 problems in both themes; nothing wider than a 320 px screen; 688 words. The hero fits one screen on
+  the 15 devices of `e2e/landing-hero-fit.spec.ts`, in both themes and languages.
+- **Sources:** WCAG 2.2 1.4.3 and 1.4.11 (contrast), the KAMA Track 2 application, the core concept audit (Claude
+  Docs report, tab "Core concept audit").
+- **Options rejected:** keeping "Build it. Connect & share it. Buy or sell it." (abstract; kept in the
+  translations); "Social commerce for Ethiopia" (draws a border); "Start selling free" and "Shop near you" (only
+  sellers and shops); a before-and-after against chat apps (names other platforms); navy with a glow; a blue
+  header (the owner chose the footer's colour).
+- **Not changed, for the owner:** the video descriptions in `PromoGuide` name YouTube and WhatsApp because the
+  videos show those contact fields; the "Offer anything" card still says "or simply your CV".
+- **How to reverse:** each old text key stays in `locales/*.json` (`heroBuild`, `heroConnect`, `heroSell`,
+  `heroLineA`, `heroLineB`, `startSelling`, `shopNear`, `tryDemoLink`, `chats.*`, `steps.*`, `modules.*`,
+  `proofLocal`); swap the `tr()` key back in `components/landing/LandingContent.tsx`. For the colours, put back
+  `bg-hero-navy` with its radial gradient on the hero and the closing section, and `bg-hero-ink/85` on the header.
+- **Consequences:** `components/landing/LandingContent.tsx`, `LandingControls.tsx`, `components/promo/PromoGuide.tsx`
+  (the link variant's text is solid white), `app/landing/page.tsx`, `app/globals.css`, `public/landing/demo-*`,
+  `locales/en.json`, `locales/am.json`, `language/*.xlsx`, `test/landing/landingContent.test.tsx`,
+  `e2e/landing-hero-fit.spec.ts`, the module notes, `docs/brand/COLOR_SYSTEM.md`. Amends the 2026-11-14 landing
+  decisions and the 2026-12-24 hero line.

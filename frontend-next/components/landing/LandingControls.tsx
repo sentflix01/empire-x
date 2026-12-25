@@ -6,8 +6,9 @@ import { useTranslation } from 'react-i18next';
 import { Languages, Moon, Sun } from 'lucide-react';
 import { toggleLanguage } from '@/lib/i18n';
 
-// Glass on the landing header, which is dark in both themes (owner, 2026-11-14).
-const CONTROL = 'inline-flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-2 text-xs min-[400px]:px-2.5 font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
+// On the landing header, logo blue in both themes (owner, 25 Dec 2026): an outline, and a hover
+// that darkens the blue, so white text never drops below 4.5:1.
+const CONTROL = 'inline-flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-xl border border-white/60 bg-transparent px-2 text-xs min-[400px]:px-2.5 font-semibold text-white transition-colors hover:bg-black/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
 
 export function LandingPreferences() {
   const { resolvedTheme, setTheme } = useTheme();
@@ -38,7 +39,8 @@ export function LandingPreferences() {
         type="button"
         data-testid="landing-language-toggle"
         onClick={toggleLanguage}
-        aria-label={String(t('landing.changeLanguage'))}
+        // The spoken name starts with the visible "EN" / "አማ" (WCAG 2.5.3, label in name).
+        aria-label={`${i18n.language === 'am' ? 'አማ' : 'EN'}, ${String(t('landing.changeLanguage'))}`}
         title={String(t('landing.changeLanguage'))}
         className={CONTROL}
       >
