@@ -4447,3 +4447,33 @@ items in the open list until confirmed.
 - **Consequences:** `components/landing/LandingContent.tsx`, `locales/en.json` (`landing.heroSkills`),
   `language/*.xlsx` (re-exported), `test/landing/landingContent.test.tsx`, the LandingContent module note. Amends
   point 1 of the 2026-11-14 landing page decision.
+
+### 2026-12-25 — Limits on free holds by guests (QA pass 2, D-1)
+
+- **Status:** Accepted (owner, 25 Dec 2026: "3 holds, 10 places" and "Yes, 30-minute hold", both the recommended options).
+- **Context:** A room, rental, tour, class or appointment booking holds its place before anything is paid. One guest
+  could hold every room for 30 nights for 48 hours, or 50 tour seats, with only an IP rate limit of 10 requests per
+  15 minutes. OWASP lists this as OAT-021 "Denial of Inventory". Booking and ticketing sites limit holds per customer
+  (OpenTable per phone number, ticket sites per order and account) or take a card guarantee, which NodBusiness does not
+  (DECISIONS 2026-10-16: no customer funds are held).
+- **Decision:**
+  1. One customer (the same email, the same phone by its last 9 digits, or the same account) has at most **3 open
+     unpaid bookings and 10 places** in them at one business. A weekly series of appointments is one booking. Over
+     the limit the booking is refused with 429 `HOLD_LIMIT`, and a larger group is told to contact the business.
+  2. A guest who is not signed in confirms the booking by opening the link in the confirmation email that is
+     already sent, so the check costs nothing. Until then the booking holds its place for **30 minutes** only, and
+     the business is told only once it is confirmed. The code is only in the email. The page shown after booking does
+     not confirm, and the page confirms with a POST, so mail scanners that open links do not confirm either.
+  3. If the confirmation email cannot be sent (no provider, or the free allowance used up), the booking is held
+     without the email check (fail open, logged), because the guest could never confirm it.
+- **Rejected:** a looser 5 holds and 20 places (one person could block more); a limit each business sets (needs a
+  settings screen and a database change for little gain now); limits without the email check (made-up addresses
+  would still block places for 48 hours at a time); a card guarantee (not possible without holding funds).
+- **Where:** `backend/lib/bookingHolds.ts` (`HOLD_LIMITS`, `UNCONFIRMED_HOLD_MINUTES`), `HOLDS_ROOMS_SQL` in
+  `lib/roomAvailability.ts`, the four booking routes and `POST /api/direct-orders/link/:token/confirm-contact` in
+  `routes/directOrders.ts`, `db/migrate138.js`, and the order page.
+- **How to reverse:** set `HOLD_LIMITS` higher to loosen the limits. To turn off the email check, make
+  `guestConfirmation()` return no code, so no new booking is unconfirmed. The columns can stay, or be dropped as the
+  migration header says.
+- **Sources:** OWASP Automated Threats to Web Applications, OAT-021 Denial of Inventory; OWASP API Security Top 10
+  2023 API6 (unrestricted access to sensitive business flows); `note/2026-12-24-qa-pass/README.md` D-1.

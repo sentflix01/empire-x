@@ -199,7 +199,7 @@ const NOT_FOR_MEMBERSHIPS = new Set(['processing', 'shipped', 'delivered']);
 function clientOrder<T extends Record<string, unknown> | null | undefined>(row: T): T {
   if (!row) return row;
   // The idempotency key replays a guest's order and returns its private link, so the seller must not see it (QA 24 Dec 2026).
-  const { access_token_hash: _hash, receipt_key: receiptKey, idempotency_key: _key, ...rest } = row as Record<string, unknown>;
+  const { access_token_hash: _hash, receipt_key: receiptKey, idempotency_key: _key, contact_code_hash: _code, ...rest } = row as Record<string, unknown>;
   return { ...rest, has_receipt: !!receiptKey } as unknown as T;
 }
 

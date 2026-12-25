@@ -21,7 +21,9 @@ export const ROOM_REQUEST_HOLD_HOURS = 48;
 
 /** SQL condition (on alias o) for a booking that still holds its rooms. */
 export const HOLDS_ROOMS_SQL = `o.status NOT IN ('cancelled','expired','refunded','payment_failed')
-  AND NOT (o.status IN ('requested','awaiting_payment','payment_reported') AND o.payment_expires_at IS NOT NULL AND o.payment_expires_at < NOW())`;
+  AND NOT (o.status IN ('requested','awaiting_payment','payment_reported') AND o.payment_expires_at IS NOT NULL AND o.payment_expires_at < NOW())
+  AND NOT (o.unconfirmed_until IS NOT NULL AND o.unconfirmed_until < NOW())`;
+// The last line: a guest's booking whose emailed link was not opened in time holds nothing (lib/bookingHolds.ts).
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 

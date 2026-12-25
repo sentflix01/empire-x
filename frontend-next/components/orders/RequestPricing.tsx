@@ -17,7 +17,9 @@ interface Props {
     /** Education: on a class's waiting list (no place held yet). */
     waitlisted?: boolean | null;
     /** Agriculture: the amount in the item's unit (2.5 kg) and repeat deliveries; priced per unit, once. */
-    amount?: number | string | null; unit?: string | null; deliveries?: number | null };
+    amount?: number | string | null; unit?: string | null; deliveries?: number | null;
+    /** A guest who has not yet opened the link in their confirmation email: the place is held only until then. */
+    unconfirmed_until?: string | null };
   onUpdated: (order: Record<string, unknown>) => void;
 }
 
@@ -148,6 +150,11 @@ export default function RequestPricing({ order, onUpdated }: Props) {
 
   return (
     <div className="w-full space-y-2 rounded-xl border border-primary/30 bg-primary-subtle/60 p-3 text-sm">
+      {order.unconfirmed_until && new Date(order.unconfirmed_until).getTime() > Date.now() && (
+        <p role="status" className="font-medium" data-testid="request-unconfirmed">
+          {t('requestPricing.unconfirmed', { time: new Date(order.unconfirmed_until).toLocaleTimeString('en-GB', { timeZone: 'Africa/Addis_Ababa', hour: '2-digit', minute: '2-digit' }) })}
+        </p>
+      )}
       <p className="text-foreground">
         {!isEnrolment && !perUnit
           ? (order.listed_price_text

@@ -1,5 +1,11 @@
 # Project Brain Changelog
 
+## 2026-12-25 — Limits on free holds by guests
+
+- Owner decision (DECISIONS 2026-12-25, QA pass 2 D-1): at most 3 open unpaid bookings and 10 places per customer per
+  business, and a guest confirms the booking from the emailed link; until then it holds its place for 30 minutes and
+  the business is not told. Rooms, rentals, tours, classes and appointments; `migrate138.js`.
+
 ## 2026-12-24 — QA pass 2: payments, bookings and moderation
 
 - Three reviews of the older flows that handle money and safety (`note/2026-12-24-qa-pass/README.md`, pass 2):

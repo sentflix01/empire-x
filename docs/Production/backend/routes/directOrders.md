@@ -46,3 +46,11 @@ Newly introduced as part of recent development; see source and git history for t
 - The receipt form accepts at most 4 text fields of 1 KB and 5 parts; more answers 400.
 
 See `note/2026-12-24-qa-pass/README.md`, pass 2.
+
+## Limits on free holds (DECISIONS 2026-12-25)
+
+The four capacity bookings (`/bookings`, `/tour-bookings`, `/enrolments` for a class, `/appointments`) call
+`checkContactHolds` (`lib/bookingHolds.ts`) inside their transaction: at most 3 open unpaid bookings and 10 places per
+customer per business, otherwise 429 `HOLD_LIMIT`. A guest's booking is marked `unconfirmed_until` (30 minutes), and the
+emailed link carries a code. `POST /link/:token/confirm-contact` clears the mark and tells the business. The expiry job
+closes unconfirmed bookings quietly, and when the email cannot be sent the mark is cleared.

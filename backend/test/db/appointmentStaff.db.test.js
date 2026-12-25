@@ -24,7 +24,8 @@ function buildApp() {
   return app;
 }
 const auth = (user) => ({ Authorization: `Bearer ${accessToken(user.id)}` });
-const guest = (n, extra = {}) => ({ buyer_name: `Client ${n}`, buyer_phone: '+251911000888', buyer_email: `client-${n}-${Date.now()}@example.test`, ...extra });
+// Each n is a different customer: its own phone, as the per-customer hold limit counts by phone (lib/bookingHolds.ts).
+const guest = (n, extra = {}) => ({ buyer_name: `Client ${n}`, buyer_phone: `+2519110${String(n).padStart(2, '0')}888`, buyer_email: `client-${n}-${Date.now()}@example.test`, ...extra });
 
 const day = new Date(Date.now() + 3 * 3600_000 + 4 * 86400_000).toISOString().slice(0, 10);
 const weekday = new Date(`${day}T00:00:00Z`).getUTCDay();

@@ -770,6 +770,13 @@ Builder A; `backend/routes/businessTours.ts`, `backend/lib/tours.ts`, `backend/r
   `product_type: 'tour'`, `tour_departure_id`, `event_date` = the departure date, `guest_count` = people,
   `total_price` = price per person × people, held 48 hours like rooms. Seats are counted under a row lock:
   **409 `SEATS_UNAVAILABLE`** with `seats_left`; a closed departure is **404**, one already left is **422**.
+- **Limits on free holds** (rooms and rentals, tours, classes, appointments; DECISIONS 2026-12-25): one customer
+  (same email, phone or account) has at most 3 open unpaid bookings and 10 places at a business, otherwise **429
+  `HOLD_LIMIT`** with `limits`. A guest who is not signed in gets `order.unconfirmed_until` (30 minutes): the booking
+  holds its place only until then, and the business is told only once the guest confirms.
+  `POST /api/direct-orders/link/:token/confirm-contact { code }` takes the code from the emailed link
+  (`/order/<token>?confirm=<code>`): **200** `{ confirmed, order }`, **400 `CONFIRM_CODE_INVALID`**, **409
+  `HOLD_LAPSED`** after the 30 minutes. Confirm-payment and set-price refuse a lapsed booking the same way.
 - `POST /api/direct-orders/event-request` (flag `date_requests`) `{ showroom_id, event_date, guest_count, event_type
   (Wedding · Engagement · Birthday · Meeting or conference · Holiday party · Other), details?, buyer_* }`: only for a
   published site with an `event_request` section; a `requested` order, `product_type: 'event'`, priced by the owner.
