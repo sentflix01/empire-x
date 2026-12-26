@@ -340,6 +340,7 @@
 - Sample photos batch 112: one weak top photo, four About photos and three gallery photos replaced.
 - Sample photos batch 113: three weak About photos and six gallery photos replaced.
 - Sample photos batch 114: one weak top photo, one About photo and six gallery photos replaced.
+- Sample photos batch 115: eight dark or unclear photos replaced (Canteen Service, Beauty School top and About, Beauty Equipment, Elevator Services, Airport Greet, Aromatherapy, Auto Parts & Garage). Details in `note/2026-12-11-sample-photos/README.md`.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
