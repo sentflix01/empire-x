@@ -1,5 +1,11 @@
 # Project Brain Changelog
 
+## 2026-12-26 — Two React effect warnings fixed
+
+- The live-notification effect in `AppLayout.tsx` and the first-page effect in `views/Home.tsx` read the latest
+  translation and loader through `useEffectEvent`, as `views/ShowroomCreate.tsx` does. Lint has two warnings fewer; no
+  behaviour change.
+
 ## 2026-12-25 — Two D-6 choices confirmed
 
 - Owner decision (DECISIONS 2026-12-25, QA pass 2 D-6): the 7-day window after which an unconfirmed cash-on-delivery
