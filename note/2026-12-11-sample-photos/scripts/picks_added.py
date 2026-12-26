@@ -524,6 +524,8 @@ A = {
 # H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.py, which is kept as the record of
 # the first pick. The photo record is in ../added_photos.json. Applied by add_items.py, merged by gen.py.
 H = {
+  # Was "zeH-ljawHtg", a dark library: now a statue of Justice holding scales on a blue background (batch 114).
+  "IP Lawyer": "id:zbQ5UaREHx4",
   # Was "ZmL7Nfuv2aA", a dark market stall: now meat skewers cooking over hot coals at a street stall (batch 112).
   "Street Food Aggregator": "id:9tuLDya614I",
   # Was "sYa3Xs5WeRg", a dark loading bay: now rows of filled bottles on a conveyor (batch 110).
@@ -607,6 +609,8 @@ H = {
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
 # batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
 B = {
+  # Was "pT4Cot62pE4", a dark old book: now a stack of books with the top one open, in daylight (batch 114).
+  "Religious School": "id:B6Jdnpy5UNY",
   # Was "hGzbN1vy_CA", a dark field seen from above: now a crop sprayer driving through rows of young plants (batch 113).
   "Agrochemical": "id:Z4QfrytvcDo",
   # Was "dyUp7WPu5q4", a dark server with a product name on it: now a network cable on a plain pale background (batch 113).
@@ -760,6 +764,10 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "yqu6tJkSQ_k", an unclear warehouse: now a wall of stacked plastic crates (batch 114).
+  "Beverage Distributor": {"yqu6tJkSQ_k": "id:UMgsYLI3if4"},
+  # Was "88hWw7er7r8", almost the same scanner as the top photo: now two people holding hands (batch 114).
+  "Fertility Clinic": {"88hWw7er7r8": "id:gdsV6uOPB1U"},
   # Was "2ph_5F1J8dc", dark makeup brushes: now a makeup artist's hand choosing a brush from a kit (batch 113).
   "Makeup Agency": {"2ph_5F1J8dc": "id:ykoOXI9njBA"},
   # Was "WrL6kj_HVgo", dark candles: now an open book under colourful stained glass windows (batch 113).
@@ -805,7 +813,8 @@ G = {
   # Was "F07E5ak-Im8", cattle and buses on a dusty street: now white tents and camels in the sand (batch 107).
   "Desert Camp": {"F07E5ak-Im8": "id:6TGs-5GClWs"},
   # Was "6gx17HUt3Cg", a small first aid sign on a brick wall: now a safety helmet, gloves, mask and vest (batch 106).
-  "Safety Training": {"6gx17HUt3Cg": "id:IjFnqf3dPCM"},
+  # Was "nGfxoclUgSI", an untidy bag: now a person in a helmet practising with a fire extinguisher (batch 114).
+  "Safety Training": {"6gx17HUt3Cg": "id:IjFnqf3dPCM", "nGfxoclUgSI": "id:oTAK5Uc3uZY"},
   # Was "4uN0JxJGRQE", a smear of cream: now cream on fingertips (batch 106).
   # Was "GLl6_-L3fxM", a dark photo of a hand with a jar: now an open jar of cream on a white background (batch 113).
   "Dermatology": {"4uN0JxJGRQE": "id:q0e3lThRGRo", "GLl6_-L3fxM": "id:Mc025PkuCRc"},
@@ -869,13 +878,16 @@ G = {
   "Butcher Shop": {"PG02K4OnvQo": "id:b77VHP8osug"},
   # Was "2LJ4rqK2qfU", a row of coloured pencils: now an adult writing in a lined notebook (batch 100).
   # Was "PT1rxWZ3lP0", two pencils: now a hand writing on lined paper (batch 105).
-  "Adult Literacy": {"2LJ4rqK2qfU": "id:xcvXS6wDCAY", "PT1rxWZ3lP0": "id:TKk29MxSjAA"},
+  # Was "WiAxPadtLFQ", children's school supplies: now an adult's hand writing in a notebook beside an open book (batch 114).
+  "Adult Literacy": {"2LJ4rqK2qfU": "id:xcvXS6wDCAY", "PT1rxWZ3lP0": "id:TKk29MxSjAA", "WiAxPadtLFQ": "id:333oj7zFsdg"},
   # Was "GsocPx8ziyg", a cluttered workshop: now a crashed red car on a recovery truck (batch 100).
   "Auto Body Repair": {"GsocPx8ziyg": "id:kE__1vnDxg4"},
   # Was "yg8Cz-i5U30", a paper map: now a row of plain white vans seen from above (batch 100).
   "Vehicle Tracking": {"yg8Cz-i5U30": "id:fa0W_PffNd4"},
   # Was "kubiNW8MceM", flowers beside a computer: now two armchairs in a quiet room with a tissue box and a clock (batch 100).
-  "Addiction Treatment": {"kubiNW8MceM": "id:EClL92YshcE"},
+  # Was "9yI8eQ9mdvY", an empty office chair: now two armchairs side by side for a private talk (batch 114).
+  # Was "X5BWooeO4Cw", an empty room: now a row of colourful chairs for a group session (batch 114).
+  "Addiction Treatment": {"kubiNW8MceM": "id:EClL92YshcE", "9yI8eQ9mdvY": "id:FoxVv0_ep90", "X5BWooeO4Cw": "id:RY7BZjJflKw"},
   # Was "-olz676A3IU", an empty white corridor: now a yellow waste bin beside an oxygen cylinder (batch 100).
   # Was "zsKFQs2kDpM", pens in a laboratory with a medicine brand name: now three syringes (batch 107).
   "Medical Waste": {"-olz676A3IU": "id:J4OQbHc1p_0", "zsKFQs2kDpM": "id:1SutQMy6UVU"},
