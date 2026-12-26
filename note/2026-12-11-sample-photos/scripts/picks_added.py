@@ -524,6 +524,8 @@ A = {
 # H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.py, which is kept as the record of
 # the first pick. The photo record is in ../added_photos.json. Applied by add_items.py, merged by gen.py.
 H = {
+  # Was "ucdh5HMkRMg", tiny dark riders among trees: now a rider on a dark horse in open country, seen from behind (batch 116).
+  "Horse Riding": "id:mHJ9o0Xc7RU",
   # Was "RS49PbJ3st4", dark, unclear makeup boxes: now hands painting another person's nails blue (batch 115).
   "Beauty School": "id:7HC5CX-SBDE",
   # Was "E5X8AgPfkHk", a dark dining hall: now rows of dining tables under brick arches in daylight (batch 115).
@@ -613,6 +615,8 @@ H = {
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
 # batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
 B = {
+  # Was "547axkKKNg4", unripe fruit on a tree: now pots of rosemary and thyme on a wooden table (batch 116).
+  "Herbal Beauty": "id:gahZ43zBwQk",
   # Was "8QNjTDIlf-g", dark candles: now four plain amber oil bottles on a white background (batch 115).
   "Aromatherapy": "id:cWxrdv4sDfI",
   # Was "qhNutmNU1pE", a dark, blurred hall: now a luggage trolley in a bright airport terminal (batch 115).
@@ -774,6 +778,12 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "bRuXAqt84ag", a dark luggage cart: now a hand setting a table with plates and cutlery (batch 116).
+  "Hospitality Training": {"bRuXAqt84ag": "id:tCz5-nYSD0A"},
+  # Was "j3wA2YhMFhY", dark ice cubes: now ice cubes in a steel bucket (batch 116).
+  "Ice Supply": {"j3wA2YhMFhY": "id:ZeVowqkrWHg"},
+  # Was "OnmOFmwTlP0", a very dark station at night: now a green fuel nozzle filling a car (batch 116).
+  "Gas Station": {"OnmOFmwTlP0": "id:H4GGjhkhwF0"},
   # Was "9mxviB2BBOE", a very dark air filter: now a clean car brake disc and caliper (batch 115).
   "Auto Parts & Garage": {"9mxviB2BBOE": "id:al01Ad0f_KI"},
   # Was "ldC8xP2Z9lo", dark wash basins in black and white: now a brown leather salon chair (batch 115).
@@ -876,7 +886,8 @@ G = {
   # Was "yg-nrRoZcw0", a pale, almost blank floor: now a patterned stone tile floor (batch 101).
   "Tile & Flooring": {"yg-nrRoZcw0": "id:vMBO4yopCFc"},
   # Was "U5w3Z7fAy5Y", dark leaves without water: now young plants beside drip pipes (batch 101).
-  "Irrigation": {"U5w3Z7fAy5Y": "id:3f7AWW0YWAA"},
+  # Was "z4_bNziWTWE", almost the same field as the top photo: now a drip pipe between rows of young maize (batch 116).
+  "Irrigation": {"U5w3Z7fAy5Y": "id:3f7AWW0YWAA", "z4_bNziWTWE": "id:j2pUzcLlqPM"},
   # Was "ZSPBhokqDMc", a notebook also used for Graphic Design: now a justice statue and a judge's gavel (batch 101).
   "IP Lawyer": {"ZSPBhokqDMc": "id:SUp2xgMvyXQ"},
   # Was "dww9tgI7x4Y", envelopes and scissors: now an Open sign on a shop door (batch 101).
@@ -961,7 +972,8 @@ G = {
   # Was "QmH_pfIuojQ", a photo credited to the business account "Waves Barbershop": now a quilted leather barber chair in a dimly lit barbershop (batch 62).
   "Men's Salon": {"QmH_pfIuojQ": "id:BBGyxhtPpC0"},
   # Was "qIRQSs-ziyc", a photo credited to the business account "Waves Barbershop": now a salon trolley with a hair dryer, brushes, combs and a spray bottle (batch 62).
-  "Hair Salon": {"qIRQSs-ziyc": "id:sLMppPKdmkU"},
+  # Was "_Fy7Kq0w6OI", a dark salon in black and white: now a stylist curling long hair, seen from behind (batch 116).
+  "Hair Salon": {"qIRQSs-ziyc": "id:sLMppPKdmkU", "_Fy7Kq0w6OI": "id:f9l94B3aois"},
   # Was "lPfKACLdX2c", a photo credited to the studio account "Ambitious Studio": now a rail of colourful sports jerseys on white hangers (batch 62).
   # Was "JD5eR11AMMY", a close-up of a leg: now a runner in leggings and a sports jacket in a forest (batch 100).
   # Was "xn2Zh8b4yqw", shorts beside bottles with a brand name: now a mat, small weights and a folded pink cloth (batch 107).
@@ -1010,7 +1022,8 @@ G = {
   "Teacher Training": {"c-KRSHct7Ho": "id:0uKaXrG9zaQ"},
   # Was "qg4bsLrwhl0", a photo credited to the company account "Etactics Inc": now a younger hand holding an elderly person's hands, in black and white (batch 56).
   # Was "IJ0KiXl4uys", a second photo of a plain stethoscope: now a carer's hand checking a pulse beside a stethoscope (batch 101).
-  "Home Healthcare": {"qg4bsLrwhl0": "id:mwGrAl1X514", "IJ0KiXl4uys": "id:c5YrwCxEwlc"},
+  # Was "mwGrAl1X514", very dark hands in black and white: now an older person's hands resting on their lap (batch 116).
+  "Home Healthcare": {"qg4bsLrwhl0": "id:P1AGAowPnXc", "IJ0KiXl4uys": "id:c5YrwCxEwlc"},
   # Was "ovGrEUgrkyE" (credit showed a review-site web address): now a close-up of a battery terminal post (batch 47).
   # Was "uOMG6m4-n1k", a dark close-up of a knob: now a mechanic's hand with a spanner over an engine (batch 102).
   "Car Battery": {"ovGrEUgrkyE": "id:Fd6osyVbtG4"},
