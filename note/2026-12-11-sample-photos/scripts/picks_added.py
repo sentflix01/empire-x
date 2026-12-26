@@ -615,8 +615,8 @@ H = {
 B = {
   # Was "8QNjTDIlf-g", dark candles: now four plain amber oil bottles on a white background (batch 115).
   "Aromatherapy": "id:cWxrdv4sDfI",
-  # Was "qhNutmNU1pE", a dark, blurred hall: now a sunlit airport waiting hall with rows of seats (batch 115).
-  "Airport Greet": "id:LU9v88hnCrE",
+  # Was "qhNutmNU1pE", a dark, blurred hall: now a luggage trolley in a bright airport terminal (batch 115).
+  "Airport Greet": "id:Z5aJQwNe4AU",
   # Was "Yto_r4UeqSU", a dark makeup palette: now two salon chairs facing white framed mirrors (batch 115).
   "Beauty School": "id:FLwX8eceHzg",
   # Was "pT4Cot62pE4", a dark old book: now a stack of books with the top one open, in daylight (batch 114).
