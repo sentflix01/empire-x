@@ -1,5 +1,11 @@
 # Project Brain Changelog
 
+## 2026-12-26 — Two React effect warnings fixed
+
+- The live-notification effect in `AppLayout.tsx` and the first-page effect in `views/Home.tsx` read the latest
+  translation and loader through `useEffectEvent`, as `views/ShowroomCreate.tsx` does. Lint has two warnings fewer; no
+  behaviour change.
+
 ## 2026-12-26 — Business picker for stories; stories follow the business's plan
 
 - Owner decision (DECISIONS 2026-12-25 "Stories on profile pictures…", update 2026-12-26): an owner of several

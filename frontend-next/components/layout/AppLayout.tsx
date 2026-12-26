@@ -1,7 +1,7 @@
 'use client';
 import TryDemoButton from '@/components/landing/TryDemoButton';
 import { userInitial as initialOf } from '@/lib/userInitial';
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useEffectEvent, useRef } from "react";
 import { entities } from "@/lib/api/entities";
 import client from "@/lib/api/client";
 import { usePathname, useRouter } from "next/navigation";
@@ -335,6 +335,9 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
   const messagesBadge = useMessagesBadge(user?.id);
   // Signed out: close the live connection (listeners stay; logout resets the socket).
   useEffect(() => { if (!user) disconnectSocket(); }, [user]);
+  // The toast's "View" label in the current language, read when a notification arrives, so a language change
+  // does not reconnect the socket (useEffectEvent; `tr` is a new function on every render).
+  const viewLabel = useEffectEvent(() => tr('common.view'));
   useEffect(() => {
     if (!user) return;
     let active = true;
@@ -348,7 +351,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
         description: notif.body || undefined,
         duration: 5000,
         action: notif.link
-          ? { label: tr('common.view'), onClick: () => { router.push(notif.link!); } }
+          ? { label: viewLabel(), onClick: () => { router.push(notif.link!); } }
           : undefined,
       });
     };
