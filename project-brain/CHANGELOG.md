@@ -6,6 +6,11 @@
   businesses picks which one a story is for. Stories of a business without a live plan are hidden from everyone
   but its owner, and posting one answers 403 `BUSINESS_NOT_LIVE`.
 
+## 2026-12-25 — Two D-6 choices confirmed
+
+- Owner decision (DECISIONS 2026-12-25, QA pass 2 D-6): the 7-day window after which an unconfirmed cash-on-delivery
+  order closes, and buyer-only edits of the buyer's contact details on an order, are confirmed. No code change.
+
 ## 2026-12-25 — Stories on profile pictures; a demo button for guests; Showrooms in the bottom bar
 
 - Owner decision (DECISIONS 2026-12-25): the stories row left the feed. A ring on a person's picture (Social feed)
@@ -64,6 +69,12 @@
   could be reset, a membership could block account deletion, sending after the plan ended, a long phone number).
 - Waiting list (owner: "Apply both"): at most 10 of the 30 daily emails and 200 new people a day per website; a join no
   longer tells whether someone is listed (DECISIONS "Waiting list section (Pro)", points 6 to 8).
+
+## 2026-12-24 — The page guide no longer scrolls the page for its first step
+
+- In Safari, opening the guide on the landing page scrolled the page away under the fixed header. A step already in view
+  inside a fixed header or bar is no longer scrolled to (`components/PageGuide.tsx`).
+- Studio's accessibility tests wait until a panel has finished fading in (`settled()` in `e2e/studio.ts`).
 
 ## 2026-12-24 — Admins see how much data deleted accounts still have
 
@@ -331,6 +342,9 @@
 - Sample photos batch 108: four weak top photos, two About photos and three gallery photos replaced.
 - Sample photos batch 109: five weak top photos, one About photo and three gallery photos replaced.
 - Sample photos batch 110: one weak top photo, three About photos and four gallery photos replaced.
+- Sample photos batch 111: two dark About photos and six weak gallery photos replaced.
+- Sample photos batch 112: one weak top photo, four About photos and three gallery photos replaced.
+- Sample photos batch 113: three weak About photos and six gallery photos replaced.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

@@ -23,6 +23,19 @@ const NO_AUTO_OPEN = new Set(['LOGIN', 'REGISTER', 'FORGOT', 'RESET', 'LANDING']
  */
 export const GUIDES_AUTO_OFF_KEY = 'nodbusiness_page_guides_auto_off';
 
+/**
+ * Already on screen inside a fixed header or bar. Scrolling to it cannot move
+ * it: Safari then scrolls the page behind it instead (24 Dec 2026).
+ */
+function pinnedInView(target: HTMLElement): boolean {
+  const box = target.getBoundingClientRect();
+  if (box.top < 0 || box.left < 0 || box.bottom > window.innerHeight || box.right > window.innerWidth) return false;
+  for (let el: HTMLElement | null = target; el; el = el.parentElement) {
+    if (getComputedStyle(el).position === 'fixed') return true;
+  }
+  return false;
+}
+
 function getTourId(pathname: string): string {
   if (pathname === '/landing' || pathname === '/') return 'LANDING';
   if (pathname === '/login') return 'LOGIN';
@@ -560,7 +573,7 @@ export default function PageGuide() {
       return;
     }
 
-    if (scrollTarget) target.scrollIntoView({
+    if (scrollTarget && !pinnedInView(target)) target.scrollIntoView({
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
       block: 'center',
       inline: 'nearest',

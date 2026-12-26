@@ -524,6 +524,8 @@ A = {
 # H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.py, which is kept as the record of
 # the first pick. The photo record is in ../added_photos.json. Applied by add_items.py, merged by gen.py.
 H = {
+  # Was "ZmL7Nfuv2aA", a dark market stall: now meat skewers cooking over hot coals at a street stall (batch 112).
+  "Street Food Aggregator": "id:9tuLDya614I",
   # Was "sYa3Xs5WeRg", a dark loading bay: now rows of filled bottles on a conveyor (batch 110).
   "Beverage Distributor": "id:Xlc8HG_FB2k",
   # Was "X-Jr_cTP2c4", ordinary makeup brushes: now a close-up of a defined eyebrow (batch 109).
@@ -605,6 +607,22 @@ H = {
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
 # batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
 B = {
+  # Was "hGzbN1vy_CA", a dark field seen from above: now a crop sprayer driving through rows of young plants (batch 113).
+  "Agrochemical": "id:Z4QfrytvcDo",
+  # Was "dyUp7WPu5q4", a dark server with a product name on it: now a network cable on a plain pale background (batch 113).
+  "IT Support": "id:w0aMCZIW6Qc",
+  # Was "8KfCR12oeUM", metal grinding sparks: now a worker breaking up the ground with a jackhammer (batch 112).
+  "Concrete Cutting": "id:P6IqUKhatuM",
+  # Was "5juo633uIEc", almost the same clothes rail as the top photo: now knitted baby booties beside a soft toy (batch 112).
+  "Baby & Maternity": "id:xlkuA0VQshU",
+  # Was "x5aZicf1FJY", a dark garden path: now a log cabin beside a forest track (batch 112).
+  "Eco-Lodge": "id:k3kTtbaUlUk",
+  # Was "hes6nUC1MVc", a dim classroom: now a bright training room with rows of chairs and a flip chart (batch 112).
+  "Teacher Training": "id:e8vpMwMXDqI",
+  # Was "NHLS5hOSH0c", a dark sauna: now a tray with massage stones, a herbal compress and bath salts (batch 111).
+  "Spa & Wellness": "id:GIjZ_p0ziNE",
+  # Was "doplSDELX7E", a dark signing scene: now a parent with two children at sunset, in silhouette (batch 111).
+  "Insurance": "id:HNXi5znlb8U",
   # Was "HJjc4uczOJU", a dark car screen: now trucks and cars on a highway, from above (batch 110).
   "Vehicle Tracking": "id:oPFybnBm-lc",
   # Was "rlmzGu2maMg", loaded motorbikes: now rows of sunflowers in a field (batch 110).
@@ -667,7 +685,8 @@ B = {
   # Was "LOA2mTj1vhc", a photo credited to the company account "Mulberry Digital": now a row of hex dumbbells and kettlebells on a gym floor (batch 63).
   "Gym & Fitness": "id:8DcwvlVXIVw",
   # Was "uE2T1tCFsn8", a photo credited to the company account "Element5 Digital": now a passport held up against an aeroplane window (batch 63).
-  "Travel Insurance": "id:jXxdtXFEjcc",
+  # Was "jXxdtXFEjcc", a dark passport: now a traveller's hand holding a brown travel bag (batch 113).
+  "Travel Insurance": "id:7BL-Sltaxa8",
   # Was "83iRRfY_mWI", a photo credited to the studio account "Ambitious Studio": now a curving line of yellow training cones on green grass (batch 62).
   "Sports Academy": "id:vsJsZmm0zv4",
   # Was "5uLbdKsUXMg", a photo credited to the brand account "Sincerely Media": now a resistance band with handles beside two dumbbells on a wooden floor (batch 59).
@@ -741,10 +760,27 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "2ph_5F1J8dc", dark makeup brushes: now a makeup artist's hand choosing a brush from a kit (batch 113).
+  "Makeup Agency": {"2ph_5F1J8dc": "id:ykoOXI9njBA"},
+  # Was "WrL6kj_HVgo", dark candles: now an open book under colourful stained glass windows (batch 113).
+  "Religious School": {"WrL6kj_HVgo": "id:XQHdwzj8TD0"},
+  # Was "xPEnDaek7AA", a dark corridor: now a row of airport luggage trolleys (batch 112).
+  "Airport Greet": {"xPEnDaek7AA": "id:kl36cAYfE60"},
+  # Was "TuXr0bG9S54", a dark doorway: now two security cameras on a metal wall (batch 112).
+  "Security Services": {"TuXr0bG9S54": "id:jJYLXHPgwWs"},
+  # Was "TOyb9z2IVPQ", very dark soil: now soil falling from two hands over a field (batch 112).
+  "Soil Testing": {"TOyb9z2IVPQ": "id:EyWS1pLgYzE"},
+  # Was "BHtRJniKw7c", a dark greenhouse: now young lettuce plants in seed trays (batch 111).
+  "Horticulture": {"BHtRJniKw7c": "id:4VngFekY4Jo"},
+  # Was "vjGgvZiWfcM", an old empty rowing boat: now passengers on a cruise boat on a turquoise lake (batch 111).
+  "Lake Cruise": {"vjGgvZiWfcM": "id:x5uyPHLRf9k"},
+  # Was "9eqnehkywxE", mostly empty road: now a drive chain and sprockets (batch 111).
+  "Motorcycle Parts": {"9eqnehkywxE": "id:hLx0ruAdXsU"},
   # Was "ZZVDfKqkGJ0", a dark corner with baskets: now hand-woven baskets from above (batch 110).
   "Souvenir Shop": {"ZZVDfKqkGJ0": "id:vAFxysfR-kE"},
   # Was "8-s5QuUBtyM", a dark pitch at night: now runners on a red track, from above (batch 110).
-  "Sports Academy": {"8-s5QuUBtyM": "id:atSaEOeE8Nk"},
+  # Was "QyLJpC8rChY", a dark training scene: now a tennis ball on the net post of a clay court (batch 111).
+  "Sports Academy": {"8-s5QuUBtyM": "id:atSaEOeE8Nk", "QyLJpC8rChY": "id:0wbYOLZwDPY"},
   # Was "syWixqLXjkQ", a blurred plan: now rolled drawings with a scale ruler (batch 110).
   "Building Inspection": {"syWixqLXjkQ": "id:cT1JowkAT38"},
   # Was "BmCiNOJsnDM", a flock of chickens: now three filled syringes (batch 109).
@@ -771,19 +807,23 @@ G = {
   # Was "6gx17HUt3Cg", a small first aid sign on a brick wall: now a safety helmet, gloves, mask and vest (batch 106).
   "Safety Training": {"6gx17HUt3Cg": "id:IjFnqf3dPCM"},
   # Was "4uN0JxJGRQE", a smear of cream: now cream on fingertips (batch 106).
-  "Dermatology": {"4uN0JxJGRQE": "id:q0e3lThRGRo"},
+  # Was "GLl6_-L3fxM", a dark photo of a hand with a jar: now an open jar of cream on a white background (batch 113).
+  "Dermatology": {"4uN0JxJGRQE": "id:q0e3lThRGRo", "GLl6_-L3fxM": "id:Mc025PkuCRc"},
   # Was "TmYgv1Su3l4", a second photo of the road seen through a windscreen: now a car with a cracked windscreen (batch 106).
-  "Auto Glass": {"TmYgv1Su3l4": "id:oeA4k4u6AbI"},
+  # Was "9GE5AHutk_w", a blurred dark window in the rain: now clean rear glass and wiper of a red car (batch 113).
+  "Auto Glass": {"TmYgv1Su3l4": "id:oeA4k4u6AbI", "9GE5AHutk_w": "id:LwQJN8PzKP0"},
   # Was "e0jQbe0tw3I", a dark forest path with no bike: now a mountain biker on a forest trail (batch 105).
   "Bike Tour": {"e0jQbe0tw3I": "id:JvEdepEZtb0"},
   # Was "2j0acCTvBWM", a second photo of old filing drawers: now hands typing at an office computer (batch 105).
-  "Data Entry": {"2j0acCTvBWM": "id:LkUDmgMl9fA"},
+  # Was "LkUDmgMl9fA", a dark office: now hands typing at a bright office desk (batch 111).
+  "Data Entry": {"2j0acCTvBWM": "id:9meZsq21IwE"},
   # Was "8YUH8Jne5S0", very dark dental instruments: now a tray of dental mirrors (batch 105).
   "Cosmetic Dentistry": {"8YUH8Jne5S0": "id:0H-wN7m9y0k"},
   # Was "-pP8Yy3ARaU", distant horses in fog: now riders on horses under a blue sky (batch 104).
   "Horse Riding": {"-pP8Yy3ARaU": "id:8eQtSYA28sw"},
   # Was "ekF932HpB4M", a dark green server: now a network cabinet with yellow and green cables (batch 104).
-  "IT Support": {"ekF932HpB4M": "id:eVWWr6nmDf8"},
+  # Was "PSpf_XgOM5w", dark blue network cables: now headphones, a keyboard and a laptop on a bright white desk (batch 113).
+  "IT Support": {"ekF932HpB4M": "id:eVWWr6nmDf8", "PSpf_XgOM5w": "id:tSJ6HVplkko"},
   # Was "HAzwnsI9oEQ", a planner page: now a bright pink umbrella among grey ones (batch 104).
   "Insurance": {"HAzwnsI9oEQ": "id:qhfxY3X6JV0"},
   # Was "HVZ7X-pXIgk", dark wooden sticks: now an incense burner in front of icons and a cross (batch 103).
@@ -808,7 +848,8 @@ G = {
   # Was "3oyeaivM_fE", a very dark bed: now a bright, tidy bedroom (batch 103).
   "Sleep Clinic": {"F2SrBdv9swk": "id:NLSC3rBjYPg", "-R2uNyGmeM4": "id:Mw55efS-Ws0", "3oyeaivM_fE": "id:r8i3RwrVcRk"},
   # Was "CsqHFS6ZXfM", a water fountain: now a body measuring tape (batch 101).
-  "Body Sculpting": {"CsqHFS6ZXfM": "id:Q3t49sVquH0"},
+  # Was "K65M3GbRYq8", a sauna: now a woman measuring her waist with a tape (batch 113).
+  "Body Sculpting": {"CsqHFS6ZXfM": "id:Q3t49sVquH0", "K65M3GbRYq8": "id:T7HwkGByU6k"},
   # Was "yg-nrRoZcw0", a pale, almost blank floor: now a patterned stone tile floor (batch 101).
   "Tile & Flooring": {"yg-nrRoZcw0": "id:vMBO4yopCFc"},
   # Was "U5w3Z7fAy5Y", dark leaves without water: now young plants beside drip pipes (batch 101).
@@ -908,7 +949,8 @@ G = {
   # Was "kinSYGfBSzc", a photo credited to the studio account "Bermix Studio": now a soft-toy cow wearing a stethoscope (batch 61).
   "Pediatric Clinic": {"kinSYGfBSzc": "id:5gliOhRd2mw"},
   # Was "fd0b-Bl4cFc", a photo credited to the organisation account "National Cancer Institute": now small sample tubes in a green tube rack (batch 60).
-  "Lab Supplies": {"fd0b-Bl4cFc": "id:QHBtGNo580Y"},
+  # Was "ZenAAFEMx44", a dark microscope: now coloured test tubes in a wooden rack (batch 111).
+  "Lab Supplies": {"fd0b-Bl4cFc": "id:QHBtGNo580Y", "ZenAAFEMx44": "id:9_eMsFKGJiM"},
   # Was "egT3xtDu9DQ", a photo credited to the organisation account "National Cancer Institute": now a close-up of a microscope objective lens above the stage (batch 60).
   # Was "0tdBHmsWYuI", a photo credited to the organisation account "National Cancer Institute": now a gloved hand holding a rack of small sample tubes (batch 60).
   "Diagnostic Lab": {"0tdBHmsWYuI": "id:JcsYP0IJvnI", "egT3xtDu9DQ": "id:_c70Nhh6p44"},

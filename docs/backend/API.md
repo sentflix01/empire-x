@@ -507,8 +507,7 @@ product on the server; client values for them are ignored.
 ```
 **201:** the order (`pending`). The order row and its stock reservation are written in one
 transaction: either both exist or neither does. An order the seller has not confirmed within 7 days expires
-(`payment_expires_at`; the expiry job sets it to `expired`, frees the stock and tells both sides; DECISIONS 2026-12-25,
-Proposed).
+(`payment_expires_at`; the expiry job sets it to `expired`, frees the stock and tells both sides; DECISIONS 2026-12-25).
 **404:** the product's business is hidden from the public (its plan lapsed or its owner's account was deleted).
 **409:** the stock changed while ordering. **422:** invalid quantity, your own product, not in stock;
 **422 `OPTION_REQUIRED`:** the product has options (size, colour), which this route cannot take: order it through
@@ -555,7 +554,7 @@ Update order status. Requires auth (buyer, seller, or admin).
 
 Other fields: `notes`, and the buyer's contact details `buyer_name`, `buyer_email`, `buyer_phone` and
 `delivery_address`. Only the buyer (or an admin) changes the contact details; the seller gets **403** "Only the buyer
-can change their contact details" (QA pass 2 D-6, DECISIONS 2026-12-25, Proposed).
+can change their contact details" (QA pass 2 D-6, DECISIONS 2026-12-25).
 
 The seller moves goods `paid`/`confirmed` → `processing` → `shipped` → `delivered`. For service orders (`product_type` `room`, `rental`, `tour`, `event`, `catering`, `quote`) the seller may also set a `paid` or `confirmed` order straight to `completed`; the buyer cannot. Other changes return `403`.
 

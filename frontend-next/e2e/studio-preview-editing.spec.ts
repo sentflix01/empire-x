@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { openStudio, STUDIO_PASSWORD } from './studio';
+import { openStudio, settled, STUDIO_PASSWORD } from './studio';
 
 /**
  * Editing on Studio's Live preview (Steps 1–6, DECISIONS 2026-12-17 to
@@ -246,6 +246,7 @@ test.describe('Studio: editing on the Live preview', () => {
     await expect(panel).toBeVisible();
     await expect(page.locator('#items-0-availability')).toHaveValue('soldout');
 
+    await settled(panel);
     await page.addScriptTag({ path: AXE });
     const violations = await page.evaluate(async () => {
       const axe = (window as unknown as { axe: { run(ctx: unknown, opts: unknown): Promise<{ violations: Array<{ id: string; nodes: Array<{ target: string[] }> }> }> } }).axe;
@@ -489,6 +490,7 @@ test.describe('Studio: the last words on the page', () => {
     await page.keyboard.type('Parcels, Documents, Furniture');
     await expect(field).toHaveValue('Parcels, Documents, Furniture');
 
+    await settled(panel);
     await page.addScriptTag({ path: AXE });
     const violations = await page.evaluate(async () => {
       const axe = (window as unknown as { axe: { run(ctx: unknown, opts: unknown): Promise<{ violations: Array<{ id: string; nodes: Array<{ target: string[] }> }> }> } }).axe;
@@ -593,6 +595,7 @@ test.describe('Studio: the form starts hidden', () => {
     await page.keyboard.press('Enter');
     const list = page.getByTestId('left-to-do');
     await expect(list.getByRole('heading', { name: /^Before you can publish/ })).toBeVisible();
+    await settled(list);
     await page.addScriptTag({ path: AXE });
     const violations = await page.evaluate(async () => {
       const axe = (window as unknown as { axe: { run(ctx: unknown, opts: unknown): Promise<{ violations: Array<{ id: string; nodes: Array<{ target: string[] }> }> }> } }).axe;
