@@ -1,5 +1,10 @@
 # Project Brain Changelog
 
+## 2026-12-26 — Floating help and assistant buttons say the words they show
+
+- Owner decision (DECISIONS 2026-12-26): the Page guide and AI Assistant buttons are named with the words on their
+  coins (WCAG 2.5.3), and the assistant button says whether the chat is open. Nothing changes on screen.
+
 ## 2026-12-26 — Two React effect warnings fixed
 
 - The live-notification effect in `AppLayout.tsx` and the first-page effect in `views/Home.tsx` read the latest

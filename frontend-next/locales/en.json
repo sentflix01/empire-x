@@ -1414,7 +1414,8 @@
     "copy": "Copy",
     "copied": "Copied",
     "send": "Send message",
-    "stop": "Stop"
+    "stop": "Stop",
+    "launcher": "AI Assistant"
   },
   "push": {
     "title": "Enable notifications",
