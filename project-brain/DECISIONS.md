@@ -4692,7 +4692,19 @@ items in the open list until confirmed.
   arrow keys step through stories, the tap areas are labelled); rings and "+" are buttons with names
   ("View Tigist's story", "Add a story for your business").
 - **Options rejected:** keeping the row next to the rings (the owner asked to remove it); personal stories only;
-  choosing the business when an owner has several (a picker can follow); a Friends tab for signed-in people only.
+  choosing the business when an owner has several (added 2026-12-26, below); a Friends tab for signed-in people only.
+- **Update 2026-12-26 (owner, "Build both properly" after a preview):**
+  - **Business picker:** an owner of two or more live businesses who taps "+" in the Business feed first picks
+    which business the story is for ("Post a story for…", a dialog listing each business with its logo); the
+    file picker then opens. One business: straight to the file picker as before.
+  - **Businesses without a live plan:** a business is listed to others only with a live plan (a paid plan, or
+    the free plan with a published site; `lib/liveBusinessSql.ts`). Its stories now follow the same rule: hidden
+    from everyone but its owner, back as soon as the plan is live again. Posting a story for it answers
+    **403 `BUSINESS_NOT_LIVE`** ("Renew your plan to post stories for this business."), shown to the owner as a
+    message. Rejected: keeping such stories visible, which let a lapsed business advertise through stories.
+  - Reverse: drop `BusinessStoryPicker` from `StoriesProvider` (and post for `myBusinesses[0]`); remove
+    `liveBusinessSql` from `businessVisibleSql` and the `BUSINESS_NOT_LIVE` check in `routes/stories.ts`.
+    Tests: `backend/test/db/storiesBusiness.db.test.js`, `frontend-next/test/stories/businessStoryPicker.test.tsx`.
 - **How to reverse:** `views/Home.tsx` — render `<Stories />` from `@/views/Stories` again (kept, also used by
   `/stories`) and drop `StoriesProvider`; the rings then show nothing. `components/layout/AppLayout.tsx` — put
   back the `/register` Join link and the two `/friends` bottom-bar links. Backend: stories without `kind` behave

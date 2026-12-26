@@ -1,5 +1,11 @@
 # Project Brain Changelog
 
+## 2026-12-26 — Business picker for stories; stories follow the business's plan
+
+- Owner decision (DECISIONS 2026-12-25 "Stories on profile pictures…", update 2026-12-26): an owner of several
+  businesses picks which one a story is for. Stories of a business without a live plan are hidden from everyone
+  but its owner, and posting one answers 403 `BUSINESS_NOT_LIVE`.
+
 ## 2026-12-25 — Stories on profile pictures; a demo button for guests; Showrooms in the bottom bar
 
 - Owner decision (DECISIONS 2026-12-25): the stories row left the feed. A ring on a person's picture (Social feed)

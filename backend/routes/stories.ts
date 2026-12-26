@@ -7,6 +7,7 @@ import { personProfileJoin } from '../lib/personProfile';
 import { uuidParams } from '../lib/uuidParams';
 import { notBlockedSql } from '../lib/socialGraph';
 import { isEnabled } from '../lib/featureFlags';
+import { liveSubscriptionSql } from '../lib/liveBusinessSql';
 
 const router = Router();
 
@@ -66,9 +67,18 @@ function signInUnlessBusiness(req: Request, res: Response, next: NextFunction): 
   requireSignInForPersonal(req, res, next);
 }
 const businessColumns = `b.business_name, b.business_logo_url`;
-function businessVisibleSql(req: Request): string {
-  // Private businesses' stories stay with signed-in people; deleted owners' never show.
-  return `AND ${ownerActiveSql('s.user_id')}${req.user ? '' : ` AND (s.business_id IS NULL OR ${notPrivateBusinessSql('s.business_id')})`}`;
+/** SQL: the business at `expr` has a live plan, the rule that lists a business at all (utils/crud.ts). */
+function liveBusinessSql(expr: string): string {
+  return `EXISTS (SELECT 1 FROM business_subscriptions live_sub WHERE live_sub.business_id = ${expr} AND ${liveSubscriptionSql('live_sub')})`;
+}
+
+function businessVisibleSql(req: Request, viewerParam: string): string {
+  // Private businesses' stories stay with signed-in people; deleted owners' never show. A business
+  // without a live plan is hidden from everyone else, and so are its stories; its owner still sees
+  // them (owner, 26 Dec 2026; DECISIONS 2026-12-25 "Stories on profile pictures…", update).
+  return `AND ${ownerActiveSql('s.user_id')}`
+    + ` AND (s.business_id IS NULL OR s.user_id = ${viewerParam}::uuid OR ${liveBusinessSql('s.business_id')})`
+    + (req.user ? '' : ` AND (s.business_id IS NULL OR ${notPrivateBusinessSql('s.business_id')})`);
 }
 
 const engagementColumns = `
@@ -83,7 +93,7 @@ router.get('/', optionalAuth, signInUnlessBusiness, async (req: Request, res: Re
               EXISTS(SELECT 1 FROM story_reactions mine WHERE mine.story_id=s.id AND mine.user_id=$1) AS reacted
        FROM stories s ${personProfileJoin('s.user_id', 'up')} JOIN users u ON u.id=s.user_id
        LEFT JOIN businesses b ON b.id=s.business_id
-       WHERE s.expires_at > NOW() ${realFilter} ${kindSql(storyKind(req))} ${businessVisibleSql(req)}
+       WHERE s.expires_at > NOW() ${realFilter} ${kindSql(storyKind(req))} ${businessVisibleSql(req, '$1')}
          AND ${notBlockedSql('$1', 's.user_id')}
        ORDER BY s.created_at DESC LIMIT 200`,
       [req.user?.id ?? null],
@@ -99,7 +109,7 @@ router.get('/user/:userId', optionalAuth, signInUnlessBusiness, async (req: Requ
       `SELECT s.*, ${businessColumns}, ${engagementColumns},
               EXISTS(SELECT 1 FROM story_reactions mine WHERE mine.story_id=s.id AND mine.user_id=$2) AS reacted
        FROM stories s JOIN users u ON u.id=s.user_id LEFT JOIN businesses b ON b.id=s.business_id
-       WHERE s.user_id=$1 AND s.expires_at > NOW() ${realFilter} ${kindSql(storyKind(req))} ${businessVisibleSql(req)}
+       WHERE s.user_id=$1 AND s.expires_at > NOW() ${realFilter} ${kindSql(storyKind(req))} ${businessVisibleSql(req, '$2')}
          AND ${notBlockedSql('$2', 's.user_id')}
        ORDER BY s.created_at DESC`,
       [req.params.userId, req.user?.id ?? null],
@@ -118,9 +128,17 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
     if (business_id != null && business_id !== '') {
       const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
       const owned = uuid.test(business_id)
-        ? (await pool.query('SELECT id FROM businesses WHERE id=$1 AND owner_id=$2', [business_id, req.user!.id])).rows[0]
+        ? (await pool.query(
+          `SELECT id, ${liveBusinessSql('businesses.id')} AS live FROM businesses WHERE id=$1 AND owner_id=$2`,
+          [business_id, req.user!.id],
+        )).rows[0] as { id: string; live: boolean } | undefined
         : undefined;
       if (!owned) { res.status(404).json({ error: 'Business not found' }); return; }
+      // Nobody else can see a business without a live plan, so a story for it would reach no one.
+      if (!owned.live) {
+        res.status(403).json({ error: 'Renew your plan to post stories for this business.', code: 'BUSINESS_NOT_LIVE' });
+        return;
+      }
       businessId = business_id;
     }
     const { rows } = await pool.query(

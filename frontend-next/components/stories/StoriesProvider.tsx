@@ -2,6 +2,8 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import client from '@/lib/api/client';
 import { uploadFile } from '@/lib/uploadFile';
+import { toast } from 'sonner';
+import { apiErrorMessage } from '@/lib/apiErrorMessage';
 import { useAuth } from '@/lib/AuthContext';
 import { loadOwnerBusinesses } from '@/lib/api/batchedLookups';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
@@ -123,7 +125,10 @@ export function StoriesProvider({ mode, children }: { mode: 'personal' | 'busine
         ...(targetBusiness.current ? { business_id: targetBusiness.current } : {}),
       });
       await load();
-    } catch { /* the upload helper reports its own errors */ }
+    } catch (error) {
+      // For example 403 BUSINESS_NOT_LIVE: "Renew your plan to post stories for this business."
+      toast.error(apiErrorMessage(error, 'Could not add your story.'));
+    }
     setAdding(false);
     if (fileRef.current) fileRef.current.value = '';
   };
