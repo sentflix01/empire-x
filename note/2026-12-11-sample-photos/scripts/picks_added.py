@@ -524,6 +524,10 @@ A = {
 # H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.py, which is kept as the record of
 # the first pick. The photo record is in ../added_photos.json. Applied by add_items.py, merged by gen.py.
 H = {
+  # Was "RS49PbJ3st4", dark, unclear makeup boxes: now hands painting another person's nails blue (batch 115).
+  "Beauty School": "id:7HC5CX-SBDE",
+  # Was "E5X8AgPfkHk", a dark dining hall: now rows of dining tables under brick arches in daylight (batch 115).
+  "Canteen Service": "id:NNyOeAo3Ee0",
   # Was "zeH-ljawHtg", a dark library: now a statue of Justice holding scales on a blue background (batch 114).
   "IP Lawyer": "id:zbQ5UaREHx4",
   # Was "ZmL7Nfuv2aA", a dark market stall: now meat skewers cooking over hot coals at a street stall (batch 112).
@@ -609,6 +613,12 @@ H = {
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
 # batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
 B = {
+  # Was "8QNjTDIlf-g", dark candles: now four plain amber oil bottles on a white background (batch 115).
+  "Aromatherapy": "id:cWxrdv4sDfI",
+  # Was "qhNutmNU1pE", a dark, blurred hall: now a sunlit airport waiting hall with rows of seats (batch 115).
+  "Airport Greet": "id:LU9v88hnCrE",
+  # Was "Yto_r4UeqSU", a dark makeup palette: now two salon chairs facing white framed mirrors (batch 115).
+  "Beauty School": "id:FLwX8eceHzg",
   # Was "pT4Cot62pE4", a dark old book: now a stack of books with the top one open, in daylight (batch 114).
   "Religious School": "id:B6Jdnpy5UNY",
   # Was "hGzbN1vy_CA", a dark field seen from above: now a crop sprayer driving through rows of young plants (batch 113).
@@ -764,6 +774,10 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "9mxviB2BBOE", a very dark air filter: now a clean car brake disc and caliper (batch 115).
+  "Auto Parts & Garage": {"9mxviB2BBOE": "id:al01Ad0f_KI"},
+  # Was "ldC8xP2Z9lo", dark wash basins in black and white: now a brown leather salon chair (batch 115).
+  "Beauty Equipment": {"ldC8xP2Z9lo": "id:4vWUd2c9d40"},
   # Was "yqu6tJkSQ_k", an unclear warehouse: now a wall of stacked plastic crates (batch 114).
   "Beverage Distributor": {"yqu6tJkSQ_k": "id:UMgsYLI3if4"},
   # Was "88hWw7er7r8", almost the same scanner as the top photo: now two people holding hands (batch 114).
@@ -990,7 +1004,8 @@ G = {
   # Was "XdlhXRH_UJw", a photo credited to the company account "Mediamodifier" (a mockup maker): now a row of offset printing presses with coloured ink rollers (batch 57).
   "Printing & Design": {"XdlhXRH_UJw": "id:SpHEGtU7L14"},
   # Was "JwsC35NIU5s", a photo credited to the company account "Izhak Agency": now a corridor of gold-panelled lift doors with a blurred passer-by (batch 56).
-  "Elevator Services": {"JwsC35NIU5s": "id:FQxzbG0L76c"},
+  # Was "YXZM_NSGf90", very dark elevator buttons: now two elevator doors, one open, in a bright hall (batch 115).
+  "Elevator Services": {"JwsC35NIU5s": "id:FQxzbG0L76c", "YXZM_NSGf90": "id:Y7COqhqKdjk"},
   # Was "c-KRSHct7Ho", a photo credited to the company account "Artboard Studio": now a hand writing formulas on a chalkboard (batch 56).
   "Teacher Training": {"c-KRSHct7Ho": "id:0uKaXrG9zaQ"},
   # Was "qg4bsLrwhl0", a photo credited to the company account "Etactics Inc": now a younger hand holding an elderly person's hands, in black and white (batch 56).
