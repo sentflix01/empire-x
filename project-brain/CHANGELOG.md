@@ -359,6 +359,7 @@
 - Sample photos batch 114: one weak top photo, one About photo and six gallery photos replaced.
 - Sample photos batch 115: eight dark or unclear photos replaced (Canteen Service, Beauty School top and About, Beauty Equipment, Elevator Services, Airport Greet, Aromatherapy, Auto Parts & Garage). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 116: eight dark, repeated or unclear photos replaced (Horse Riding, Gas Station, Home Healthcare, Irrigation, Ice Supply, Hair Salon, Herbal Beauty, Hospitality Training). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 117: eight repeated, dark or unclear gallery photos replaced (Natural Soap, Music Instruments, Men's Salon, Maternity Clinic, Oncology Center, Online Learning, Mailing Service, Extension Services). Details in `note/2026-12-11-sample-photos/README.md`.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
