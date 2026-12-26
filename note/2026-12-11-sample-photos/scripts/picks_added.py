@@ -524,8 +524,8 @@ A = {
 # H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.py, which is kept as the record of
 # the first pick. The photo record is in ../added_photos.json. Applied by add_items.py, merged by gen.py.
 H = {
-  # Was "Na86iQQOAOQ", technical drawings with a company's logo: now a pencil in a drawing compass on squared paper (batch 118).
-  "Patent Agent": "id:VSs1yWHiluA",
+  # Was "Na86iQQOAOQ", technical drawings with a company's logo: now hands measuring a round metal part (batch 118).
+  "Patent Agent": "id:4eg-LQ5cGAE",
   # Was "ucdh5HMkRMg", tiny dark riders among trees: now a rider on a dark horse in open country, seen from behind (batch 116).
   "Horse Riding": "id:mHJ9o0Xc7RU",
   # Was "RS49PbJ3st4", dark, unclear makeup boxes: now hands painting another person's nails blue (batch 115).
@@ -886,8 +886,8 @@ G = {
   # Was "HAzwnsI9oEQ", a planner page: now a bright pink umbrella among grey ones (batch 104).
   "Insurance": {"HAzwnsI9oEQ": "id:qhfxY3X6JV0"},
   # Was "HVZ7X-pXIgk", dark wooden sticks: now an incense burner in front of icons and a cross (batch 103).
-  # Was "WrL6kj_HVgo", candles in a very dark church: now wooden prayer beads with a red tassel (batch 118).
-  "Religious Products": {"HVZ7X-pXIgk": "id:cSn7AH3W6Yg", "WrL6kj_HVgo": "id:ATsfm7X3TaI"},
+  # Was "WrL6kj_HVgo", candles in a very dark church: now rows of plain yellow candles (batch 118).
+  "Religious Products": {"HVZ7X-pXIgk": "id:cSn7AH3W6Yg", "WrL6kj_HVgo": "id:gxpvsoBLpSs"},
   # Was "xifUN_Mkf8Y", a container with a company name: now a truck against the setting sun (batch 103).
   "Truck Stop": {"xifUN_Mkf8Y": "id:5a27fjK72AU"},
   # Was "iYwwVSw0k84", a fence: now land plots and boundaries seen from the air (batch 103).
@@ -993,8 +993,8 @@ G = {
   # Was "hZ7wSMMWGMA", a photo credited to the brand account "Poko Skincare": now an unlabelled bottle of serum with its dropper on pink (batch 64).
   "Skin Care": {"hZ7wSMMWGMA": "id:BlcA2-o-7IM"},
   # Was "URnyBZCnlIs", a photo credited to the archive account "Amsterdam City Archives": now a hand sketching a design on paper with a fine pen (batch 64).
-  # Was "Gz5eVQzkNrs", a small motor in dark orange light: now hands measuring a round metal part (batch 118).
-  "Patent Agent": {"URnyBZCnlIs": "id:v9FQR4tbIq8", "Gz5eVQzkNrs": "id:4eg-LQ5cGAE"},
+  # Was "Gz5eVQzkNrs", a small motor in dark orange light: now a pencil in a drawing compass on squared paper (batch 118).
+  "Patent Agent": {"URnyBZCnlIs": "id:v9FQR4tbIq8", "Gz5eVQzkNrs": "id:VSs1yWHiluA"},
   # Was "OyCl7Y4y0Bk", a photo credited to the company account "Element5 Digital": now a teacher, seen from behind, writing words on a whiteboard (batch 63).
   "Language School": {"OyCl7Y4y0Bk": "id:LpiBFfvyqgg"},
   # Was "ohLL3ohmRX4", a photo credited to the company account "Hyundai Motor Group": now a hand washing a foam-covered car with a wash mitt (batch 62).
