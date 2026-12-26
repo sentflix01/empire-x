@@ -5,6 +5,12 @@
 - Owner decision (DECISIONS 2026-12-26): the Page guide and AI Assistant buttons are named with the words on their
   coins (WCAG 2.5.3), and the assistant button says whether the chat is open. Nothing changes on screen.
 
+## 2026-12-26 — Two React effect warnings fixed
+
+- The live-notification effect in `AppLayout.tsx` and the first-page effect in `views/Home.tsx` read the latest
+  translation and loader through `useEffectEvent`, as `views/ShowroomCreate.tsx` does. Lint has two warnings fewer; no
+  behaviour change.
+
 ## 2026-12-26 — Business picker for stories; stories follow the business's plan
 
 - Owner decision (DECISIONS 2026-12-25 "Stories on profile pictures…", update 2026-12-26): an owner of several
@@ -352,6 +358,7 @@
 - Sample photos batch 113: three weak About photos and six gallery photos replaced.
 - Sample photos batch 114: one weak top photo, one About photo and six gallery photos replaced.
 - Sample photos batch 115: eight dark or unclear photos replaced (Canteen Service, Beauty School top and About, Beauty Equipment, Elevator Services, Airport Greet, Aromatherapy, Auto Parts & Garage). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 116: eight dark, repeated or unclear photos replaced (Horse Riding, Gas Station, Home Healthcare, Irrigation, Ice Supply, Hair Salon, Herbal Beauty, Hospitality Training). Details in `note/2026-12-11-sample-photos/README.md`.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

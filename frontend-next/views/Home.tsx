@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useEffectEvent, useRef, useCallback } from "react";
 import Link from "next/link";
 import client from "@/lib/api/client";
 import { useAuth } from "@/lib/AuthContext";
@@ -147,10 +147,6 @@ function Home() {
     }
   }, [highlightPostId, loading, posts]);
 
-  useEffect(() => {
-    loadPosts(true);
-  }, []);
-
   const loadPosts = async (reset = false) => {
     if (reset) { setLoading(true); cursorRef.current = null; setHasMore(true); }
     setFeedError('');
@@ -169,6 +165,11 @@ function Home() {
     }
     if (reset) setLoading(false);
   };
+
+  // The first page loads once, when the feed opens; refresh and "Try again" call loadPosts themselves
+  // (useEffectEvent, so the effect reads the latest loadPosts without running on every render).
+  const loadFirstPage = useEffectEvent(() => { void loadPosts(true); });
+  useEffect(() => { loadFirstPage(); }, []);
 
   const loadMore = useCallback(async () => {
     if (loadingMore || !hasMore || !cursorRef.current) return;
