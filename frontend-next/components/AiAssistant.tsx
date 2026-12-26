@@ -131,7 +131,8 @@ function AssistantFlipCoin() {
           <img src={BRAND.iconOnBlue} alt="" width={48} height={48} className="h-10 w-10 rounded-full object-contain" />
         </span>
         <span className="ai-flip-coin-face ai-flip-coin-back">
-          <span className="text-[10px] font-black leading-none text-white">AI</span>
+          {/* The space keeps the visible label "AI Assistant" as two words (WCAG 2.5.3 Label in Name). */}
+          <span className="text-[10px] font-black leading-none text-white">AI</span>{' '}
           <span className="mt-0.5 text-[7px] font-bold uppercase leading-none tracking-wide text-white/80">Assistant</span>
         </span>
       </span>
@@ -149,7 +150,8 @@ function PageGuideFlipCoin() {
           <span className="text-2xl font-black leading-none text-primary">?</span>
         </span>
         <span className="pg-flip-coin-face pg-flip-coin-back">
-          <span className="text-[10px] font-black leading-none text-white">Page</span>
+          {/* The space keeps the visible label "Page Guide" as two words, matching the button's name (WCAG 2.5.3). */}
+          <span className="text-[10px] font-black leading-none text-white">Page</span>{' '}
           <span className="mt-0.5 text-[7px] font-bold uppercase leading-none tracking-wide text-white/80">Guide</span>
         </span>
       </span>
@@ -706,7 +708,11 @@ function AiAssistantWidget() {
           }`}
         style={btnStyle}
         title={t('ai.title') + ' (drag to move)'}
-        aria-label={t('ai.title')}
+        // The name holds the coin's visible words "AI Assistant" (WCAG 2.5.3 Label in Name), and stays the same
+        // when open; aria-expanded says whether the chat is open.
+        aria-label={t('ai.launcher')}
+        aria-expanded={open}
+        aria-controls={open ? 'ai-assistant-panel' : undefined}
         data-floating-launcher="">
         {open ? <X className="w-5 h-5 text-white" /> : <AssistantFlipCoin />}
         {!open && visibleMessages.length > 0 && (
@@ -718,6 +724,7 @@ function AiAssistantWidget() {
       {open && (
         <div
           data-testid="ai-assistant-panel"
+          id="ai-assistant-panel"
           className="fixed bottom-40 right-4 md:bottom-20 md:right-6 z-assistant
             w-[calc(100vw-2rem)] max-w-md bg-primary-subtle border border-primary/30 rounded-2xl shadow-2xl shadow-foreground/10
             flex flex-col overflow-hidden"
