@@ -524,6 +524,8 @@ A = {
 # H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.py, which is kept as the record of
 # the first pick. The photo record is in ../added_photos.json. Applied by add_items.py, merged by gen.py.
 H = {
+  # Was "Na86iQQOAOQ", technical drawings with a company's logo: now a pencil in a drawing compass on squared paper (batch 118).
+  "Patent Agent": "id:VSs1yWHiluA",
   # Was "ucdh5HMkRMg", tiny dark riders among trees: now a rider on a dark horse in open country, seen from behind (batch 116).
   "Horse Riding": "id:mHJ9o0Xc7RU",
   # Was "RS49PbJ3st4", dark, unclear makeup boxes: now hands painting another person's nails blue (batch 115).
@@ -615,6 +617,14 @@ H = {
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
 # batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
 B = {
+  # Was "ITF7fD0TSCY", an empty hall with event signs: now a speaker on stage and an audience with raised hands (batch 118).
+  "Public Speaking": "id:0RDBOAdnbWM",
+  # Was "CFGhfvULLME", the same dog in the same shop as the top photo: now a dog eating from a steel bowl (batch 118).
+  "Pet Shop": "id:dNJ-WUuLeMc",
+  # Was "RVk8EwpRwNs", small black houses on a dark table: now a small wooden house beside a calculator and a pen (batch 118).
+  "Real Estate Appraisal": "id:jkO_wMw4168",
+  # Was "xQwRvghauaU", a perfume bottle with a brand name: now a perfume bottle with a blank label, among stones (batch 118).
+  "Perfume Shop": "id:-ZaKKlJUoHE",
   # Was "547axkKKNg4", unripe fruit on a tree: now pots of rosemary and thyme on a wooden table (batch 116).
   "Herbal Beauty": "id:gahZ43zBwQk",
   # Was "8QNjTDIlf-g", dark candles: now four plain amber oil bottles on a white background (batch 115).
@@ -778,6 +788,12 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "duQ1ulzTJbM", an old map with banknotes: now a camera on a tripod in open country (batch 118).
+  "Photo Tour": {"duQ1ulzTJbM": "id:K96ExtoqG5o"},
+  # Was "ZP6XO3aKIOE", a lens with the maker's name: now a camera on a tripod by the water at sunset (batch 118).
+  "Photography Class": {"ZP6XO3aKIOE": "id:TQWvE-pqoeU"},
+  # Was "a5917t2ea8I", a perfume bottle in deep shadow: now a round glass perfume bottle among flowers (batch 118).
+  "Perfume Shop": {"a5917t2ea8I": "id:LgoehzzFAMA"},
   # Was "xBqM6cfgP4U", another set of mailboxes, dark: now a pile of colourful envelopes (batch 117).
   "Mailing Service": {"xBqM6cfgP4U": "id:7Z4_ITHEUic"},
   # Was "cckf4TsHAuw", a dark laptop desk: now a tablet, headphones and a stylus on a bright desk (batch 117).
@@ -870,7 +886,8 @@ G = {
   # Was "HAzwnsI9oEQ", a planner page: now a bright pink umbrella among grey ones (batch 104).
   "Insurance": {"HAzwnsI9oEQ": "id:qhfxY3X6JV0"},
   # Was "HVZ7X-pXIgk", dark wooden sticks: now an incense burner in front of icons and a cross (batch 103).
-  "Religious Products": {"HVZ7X-pXIgk": "id:cSn7AH3W6Yg"},
+  # Was "WrL6kj_HVgo", candles in a very dark church: now wooden prayer beads with a red tassel (batch 118).
+  "Religious Products": {"HVZ7X-pXIgk": "id:cSn7AH3W6Yg", "WrL6kj_HVgo": "id:ATsfm7X3TaI"},
   # Was "xifUN_Mkf8Y", a container with a company name: now a truck against the setting sun (batch 103).
   "Truck Stop": {"xifUN_Mkf8Y": "id:5a27fjK72AU"},
   # Was "iYwwVSw0k84", a fence: now land plots and boundaries seen from the air (batch 103).
@@ -883,7 +900,8 @@ G = {
   # Was "9IcKPSQ9G5Q", a vase on a white background: now a group of people joining hands (batch 102).
   "Mental Health": {"9IcKPSQ9G5Q": "id:Zyx1bK9mqmA"},
   # Was "zOVRgigQMQA", the same very dark hillside: now bright green terraced fields (batch 102).
-  "Organic Certification": {"zOVRgigQMQA": "id:GjGNs3P4NHI"},
+  # Was "bQ9y93kdk4c", a hand holding soil, very dark: now a wooden box of freshly picked vegetables (batch 118).
+  "Organic Certification": {"zOVRgigQMQA": "id:GjGNs3P4NHI", "bQ9y93kdk4c": "id:hmoDcZnB7uw"},
   # Was "zOVRgigQMQA", a very dark hillside: now maize growing on green hills (batch 102).
   # Was "bQ9y93kdk4c", dark soil: now two hands holding soil in front of green plants (batch 117).
   "Extension Services": {"zOVRgigQMQA": "id:b72oCteHMhg", "bQ9y93kdk4c": "id:VmpL-3rZfHQ"},
@@ -975,7 +993,8 @@ G = {
   # Was "hZ7wSMMWGMA", a photo credited to the brand account "Poko Skincare": now an unlabelled bottle of serum with its dropper on pink (batch 64).
   "Skin Care": {"hZ7wSMMWGMA": "id:BlcA2-o-7IM"},
   # Was "URnyBZCnlIs", a photo credited to the archive account "Amsterdam City Archives": now a hand sketching a design on paper with a fine pen (batch 64).
-  "Patent Agent": {"URnyBZCnlIs": "id:v9FQR4tbIq8"},
+  # Was "Gz5eVQzkNrs", a small motor in dark orange light: now hands measuring a round metal part (batch 118).
+  "Patent Agent": {"URnyBZCnlIs": "id:v9FQR4tbIq8", "Gz5eVQzkNrs": "id:4eg-LQ5cGAE"},
   # Was "OyCl7Y4y0Bk", a photo credited to the company account "Element5 Digital": now a teacher, seen from behind, writing words on a whiteboard (batch 63).
   "Language School": {"OyCl7Y4y0Bk": "id:LpiBFfvyqgg"},
   # Was "ohLL3ohmRX4", a photo credited to the company account "Hyundai Motor Group": now a hand washing a foam-covered car with a wash mitt (batch 62).
