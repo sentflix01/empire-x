@@ -84,7 +84,7 @@ Every acronym used on this page, A to Z. The full list for the whole guide is in
 
 ## COP32 milestone (November 2027)
 
-**Status: Proposed (owner to confirm), 2026-12-24.** Ethiopia hosts COP32 (the UN climate conference) in Addis Ababa, reported for **8–19 November 2027**, with **more than 100,000 visitors** expected. That is a fixed date with a lot of demand, so it becomes the deadline the roadmap works back from.
+**Status: Accepted (owner confirmed 2026-12-26).** Ethiopia hosts COP32 (the UN climate conference) in Addis Ababa, reported for **8–19 November 2027**, with **more than 100,000 visitors** expected. That is a fixed date with a lot of demand, so it becomes the deadline the roadmap works back from.
 
 | By | What must be true | Why |
 |---|---|---|
@@ -98,7 +98,7 @@ What it brings: hotels, transport, food, guides, translators, event services and
 
 What to watch: the telebirr virtual Mastercard's **Pay Local** (foreign Mastercards paying Ethiopian merchants by QR, Quick Response, code) is for in-person shops; for online payments use the payment provider. Ask Chapa whether it will support Pay Local before building anything for it.
 
-How to reverse: if the owner does not confirm, keep the 12-week timeline above and drop the dated targets in this section.
+How to reverse: if the owner changes it, keep the 12-week timeline above and drop the dated targets in this section.
 
 > **✅ My recommendation:** treat COP32 as the **hard deadline, not the launch day**. Launch about six months earlier so the event finds a stable, tested platform.
 
@@ -138,3 +138,5 @@ Add pay-per-use: payment fees, SMS/WhatsApp, email above free tiers, AI usage. A
 | One codebase; `nodbusiness.vercel.app` becomes staging | **Proposed (owner to confirm)** | Keep it as a demo instead. It still needs its own data and keys. |
 | Production database fresh in `eu-central-1`, no prototype data copied | **Proposed (owner to confirm)** | Copy selected merchant data with consent, using the migration steps in [`../real/19`](../real/19-migration-from-prototype/README.md) |
 | Production releases by tag + owner approval | **Proposed (owner to confirm)** | Keep "every push to main deploys" (not recommended for real users) |
+| D10: pay providers with the telebirr virtual Mastercard, tested on one small bill, with a backup card from a second bank | **Accepted (owner, 2026-12-26)** | Use only a bank's international virtual card |
+| D11: COP32 (8–19 Nov 2027) is the hard deadline; live by end of May 2027, ready by 30 Sep 2027, change freeze 1–20 Nov 2027 | **Accepted (owner, 2026-12-26)** | Go back to the 12-week timeline without dated targets |

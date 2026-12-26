@@ -2238,3 +2238,17 @@ items in the open list until confirmed.
 - **Consequences:** new `scripts/promo/real/capture-start.mjs`, `capture-owner.mjs`, `capture-customer.mjs`, `scenes/start.html`, `owner.html`, `customer.html` with their `*Shots.js`; `lib/promoAssets.ts` points the guide/builder/story slots at the new files; landing titles, descriptions and lengths updated in all locales.
 - **Options rejected:** cut-together screen recordings (jumpy); a paid stock video or a TikTok link (owner: free licence, TikTok out); a faked YouTube player UI (the player in the video is the real one).
 - **How to reverse:** point `lib/promoAssets.ts` back to `guide-v5`, `builder-v3` and `story-v2` and restore the old landing strings (all files are kept).
+
+### 2026-12-26 — Paying providers with the telebirr virtual Mastercard; COP32 as the production deadline
+
+- **Status:** Accepted
+- **Decision owner:** Project owner
+- **Context:** The production plan in `folder/guide/` needs a working way to pay foreign providers (Vercel, Render, Supabase, Cloudflare, Upstash), which ADR-016 recorded as a blocker. Ethio telecom, Dashen Bank and Mastercard launched a telebirr virtual prepaid Mastercard and Mastercard Pay Local on 2026-12-15. Ethiopia hosts COP32 in Addis Ababa, reported for 8–19 November 2027, with 100,000+ visitors expected.
+- **Decision points:**
+  1. **D10:** pay foreign providers with the telebirr virtual Mastercard after testing it on one small monthly bill. Keep a backup international virtual card from a second bank (NBE Directive FXD/04/2026), turn on billing alerts with every provider, and pay yearly where offered. Pay Local is not built into the app until Chapa supports it.
+  2. **D11:** COP32 is the hard deadline, not the launch day. `nodbusiness.com` is live on Level 1 by end of May 2027; English listings and foreign-card checkout by 31 Jul 2027; Level 2 scale-out code, a 5× peak load test, seller verification and scam reporting by 30 Sep 2027; change freeze 1–20 Nov 2027.
+- **Rationale:** a declined card on a monthly bill can suspend hosting, so one card is a single point of failure; early reports mention travel-document rules, FX fees and a $500 limit. A fixed event with heavy demand needs a platform that has run for months before it.
+- **Consequences:** `folder/guide/04-recommendation-roadmap.md` (COP32 milestone), `folder/guide/06-owner-checklist.md` (D10, D11, card test), `folder/guide/03-markets-and-scale.md`, `folder/guide/07-sources.md`. Nothing is built or bought by this decision.
+- **Options rejected:** one card only (single point of failure); launching at or just before COP32 (no time to fix problems); integrating Pay Local now (it is for in-person QR payments and not offered through Chapa yet).
+- **How to reverse:** use only a bank's international virtual card (D10); return to the 12-week timeline without dated targets (D11).
+- **Open:** confirm the COP32 dates on the UNFCCC site, and the card's terms with telebirr or Dashen Bank.
