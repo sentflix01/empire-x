@@ -363,6 +363,25 @@ Add a comment. Requires auth.
 
 ---
 
+## Stories
+
+24-hour photo and video stories (`routes/stories.ts`), behind the `stories` feature flag (off: lists `[]`, actions
+`503 FEATURE_DISABLED`). Personal and business stories: DECISIONS 2026-12-25, "Stories on profile pictures…".
+
+### GET /api/stories · GET /api/stories/user/:userId
+
+Live stories, newest first, without blocked people's. `?kind=personal` (no business; sign-in required, `401
+SIGN_IN_REQUIRED` for guests), `?kind=business` (with `business_name` and `business_logo_url`; guests may read it,
+except stories of private businesses), or no `kind` (both; sign-in required). Stories of a business without a live
+plan are left out for everyone but its owner.
+
+### POST /api/stories `{ "media_url", "media_type"?, "caption"?, "business_id"? }`
+
+Adds a story. With `business_id` the story is that business's: only its owner may post it (anyone else, an
+unknown business or a non-UUID id: **404**, nothing stored), and the business needs a live plan (**403**
+`BUSINESS_NOT_LIVE`, "Renew your plan to post stories for this business."). Views, reactions and replies:
+`POST /:id/view`, `POST /:id/reactions`, `GET|POST /:id/comments`, all signed in.
+
 ## Products
 
 ### GET /api/products

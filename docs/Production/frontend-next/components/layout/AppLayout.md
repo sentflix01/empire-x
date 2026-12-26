@@ -38,3 +38,7 @@ Extracted facts (auto):
 **Integrations:** AuthContext, Socket.IO
 
 **Source:** `frontend-next/components/layout/AppLayout.tsx`
+
+**Live notifications (26 Dec 2026):** the effect that connects the socket runs when the signed-in user changes. The toast's
+"View" label is read through `useEffectEvent` (`viewLabel`) when a notification arrives, so it is always in the current
+language and a language change does not reconnect the socket.

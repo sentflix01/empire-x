@@ -18,6 +18,9 @@ for guests; Showrooms in the bottom bar"; `migrate142`):**
 - `POST /` takes an optional `business_id`; only that business's owner may use it. Anyone else, a business that
   does not exist or an id that is not a UUID gets 404 (so the call does not reveal other businesses) and nothing
   is stored.
+- Since 26 Dec 2026: a business without a live plan (`lib/liveBusinessSql.ts`, the rule that lists a business at
+  all) is hidden from everyone else, and so are its stories; its owner still sees them. `POST /` for such a
+  business answers 403 `BUSINESS_NOT_LIVE` and stores nothing.
 - Tests: `backend/test/db/storiesBusiness.db.test.js`.
 
 ## 3. What does it do?
@@ -27,14 +30,14 @@ for guests; Showrooms in the bottom bar"; `migrate142`):**
 
 | Method | Path | Auth | Line |
 |---|---|---|---|
-| `GET` | `/api/stories/` | optional | 78 |
-| `GET` | `/api/stories/user/:userId` | optional | 95 |
-| `POST` | `/api/stories/` | auth | 111 |
-| `POST` | `/api/stories/:id/view` | auth | 134 |
-| `POST` | `/api/stories/:id/reactions` | auth | 143 |
-| `GET` | `/api/stories/:id/comments` | auth | 157 |
-| `POST` | `/api/stories/:id/comments` | auth | 165 |
-| `DELETE` | `/api/stories/:id` | auth | 182 |
+| `GET` | `/api/stories/` | optional | 88 |
+| `GET` | `/api/stories/user/:userId` | optional | 105 |
+| `POST` | `/api/stories/` | auth | 121 |
+| `POST` | `/api/stories/:id/view` | auth | 152 |
+| `POST` | `/api/stories/:id/reactions` | auth | 161 |
+| `GET` | `/api/stories/:id/comments` | auth | 175 |
+| `POST` | `/api/stories/:id/comments` | auth | 183 |
+| `DELETE` | `/api/stories/:id` | auth | 200 |
 
 ## 4. What does it touch?
 

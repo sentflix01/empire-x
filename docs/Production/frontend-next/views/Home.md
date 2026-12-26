@@ -30,3 +30,7 @@ post and business pictures show story rings and the post box picture has "+".
 **Integrations:** AuthContext (useAuth)
 
 **Source file:** `frontend-next/views/Home`
+
+**First page (26 Dec 2026):** the feed loads its first page once when it opens, through `useEffectEvent`
+(`loadFirstPage`), so the effect always uses the latest `loadPosts` without running on every render. Refresh and
+"Try again" call `loadPosts` directly.

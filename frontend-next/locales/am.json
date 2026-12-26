@@ -832,7 +832,9 @@
     "addBusiness": "ለንግድዎ ታሪክ ያክሉ",
     "previous": "ቀዳሚው ታሪክ",
     "next": "ቀጣዩ ታሪክ",
-    "signInToReply": "ለመውደድና ለመመለስ ይግቡ"
+    "signInToReply": "ለመውደድና ለመመለስ ይግቡ",
+    "pickTitle": "ታሪኩን የሚለጥፉት ለ…",
+    "pickDescription": "ይህ ታሪክ ለየትኛው ንግድዎ እንደሆነ ይምረጡ።"
   },
   "admin": {
     "title": "አስተዳዳሪ ፓኔል",
