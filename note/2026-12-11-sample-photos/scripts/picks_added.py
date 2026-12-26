@@ -782,8 +782,8 @@ G = {
   "Mailing Service": {"xBqM6cfgP4U": "id:7Z4_ITHEUic"},
   # Was "cckf4TsHAuw", a dark laptop desk: now a tablet, headphones and a stylus on a bright desk (batch 117).
   "Online Learning": {"cckf4TsHAuw": "id:1lVi7PA5TwU"},
-  # Was "rmWtVQN5RzU", a model of the blood vessels of the head: now two hands holding a pink cancer awareness ribbon (batch 117).
-  "Oncology Center": {"rmWtVQN5RzU": "id:nJv6xnlpNaA"},
+  # Was "rmWtVQN5RzU", a model of the blood vessels of the head: now two people holding hands in support (batch 117).
+  "Oncology Center": {"rmWtVQN5RzU": "id:EKHB_4kEYzw"},
   # Was "vTknj2OxDVg", a newborn's feet in deep shadow: now a newborn's feet in a white blanket (batch 117).
   "Maternity Clinic": {"vTknj2OxDVg": "id:Q14UHT-TI7Q"},
   # Was "kXK4dYneOpo", a dark guitar, the third guitar in a row: now a carved wooden hand drum (batch 117).
@@ -981,8 +981,8 @@ G = {
   # Was "ohLL3ohmRX4", a photo credited to the company account "Hyundai Motor Group": now a hand washing a foam-covered car with a wash mitt (batch 62).
   "Car Wash": {"ohLL3ohmRX4": "id:4KUiiAK16PA"},
   # Was "QmH_pfIuojQ", a photo credited to the business account "Waves Barbershop": now a quilted leather barber chair in a dimly lit barbershop (batch 62).
-  # Was "AXurvQTtO3Y", a very dark barbershop seen through glass: now a large barbershop with rows of chairs and mirrors (batch 117).
-  "Men's Salon": {"QmH_pfIuojQ": "id:BBGyxhtPpC0", "AXurvQTtO3Y": "id:ZL2IGKEYUns"},
+  # Was "AXurvQTtO3Y", a very dark barbershop seen through glass: now a barber cutting a man's hair with scissors and a comb (batch 117).
+  "Men's Salon": {"QmH_pfIuojQ": "id:BBGyxhtPpC0", "AXurvQTtO3Y": "id:Sb5TuW7Nr1o"},
   # Was "qIRQSs-ziyc", a photo credited to the business account "Waves Barbershop": now a salon trolley with a hair dryer, brushes, combs and a spray bottle (batch 62).
   # Was "_Fy7Kq0w6OI", a dark salon in black and white: now a stylist curling long hair, seen from behind (batch 116).
   "Hair Salon": {"qIRQSs-ziyc": "id:sLMppPKdmkU", "_Fy7Kq0w6OI": "id:f9l94B3aois"},
