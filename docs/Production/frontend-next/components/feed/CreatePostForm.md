@@ -20,7 +20,7 @@ Extracted facts (auto):
   - `/api/entities`
 
 **"+" for stories (25 Dec 2026, DECISIONS 2026-12-25, "Stories on profile pictures; a demo button for guests; Showrooms in the bottom bar"):** the user's picture is a `StoryRing` with `addable`: "+" adds a
-story (personal in the Social feed, for your first business in the Business feed), and a ring opens your own
+story (personal in the Social feed, for your business in the Business feed: an owner of several picks one first), and a ring opens your own
 personal stories.
 
 ## 4. What does it touch?

@@ -86,7 +86,8 @@ describe('story rings', () => {
 
   it('adds a story for your business from "+" in the Business feed', async () => {
     const { container } = render(<Feed mode="business" />);
-    await screen.findByRole('button', { name: 'Add a story for your business' });
+    fireEvent.click(await screen.findByRole('button', { name: 'Add a story for your business' }));
+    expect(screen.queryByTestId('business-story-picker')).toBeNull(); // one business: no picker
     const input = container.querySelector('input[type="file"]') as HTMLInputElement;
     fireEvent.change(input, { target: { files: [new File(['x'], 'v.mp4', { type: 'video/mp4' })] } });
     await waitFor(() => expect(post).toHaveBeenCalledWith('/api/stories', { media_url: '/uploads/new.jpg', media_type: 'video', business_id: 'b-mine' }));

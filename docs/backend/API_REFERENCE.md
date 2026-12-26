@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **585** across **69** mounted modules · Generated: 2026-12-25
+> Endpoints: **585** across **69** mounted modules · Generated: 2026-12-26
 
 | Legend | Meaning |
 |---|---|
@@ -880,14 +880,14 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/stories/` | ⚪ optional | routes/stories.ts:78 |
-| `GET` | `/api/stories/user/:userId` | ⚪ optional | routes/stories.ts:95 |
-| `POST` | `/api/stories/` | 🔒 auth | routes/stories.ts:111 |
-| `POST` | `/api/stories/:id/view` | 🔒 auth | routes/stories.ts:134 |
-| `POST` | `/api/stories/:id/reactions` | 🔒 auth | routes/stories.ts:143 |
-| `GET` | `/api/stories/:id/comments` | 🔒 auth | routes/stories.ts:157 |
-| `POST` | `/api/stories/:id/comments` | 🔒 auth | routes/stories.ts:165 |
-| `DELETE` | `/api/stories/:id` | 🔒 auth | routes/stories.ts:182 |
+| `GET` | `/api/stories/` | ⚪ optional | routes/stories.ts:88 |
+| `GET` | `/api/stories/user/:userId` | ⚪ optional | routes/stories.ts:105 |
+| `POST` | `/api/stories/` | 🔒 auth | routes/stories.ts:121 |
+| `POST` | `/api/stories/:id/view` | 🔒 auth | routes/stories.ts:152 |
+| `POST` | `/api/stories/:id/reactions` | 🔒 auth | routes/stories.ts:161 |
+| `GET` | `/api/stories/:id/comments` | 🔒 auth | routes/stories.ts:175 |
+| `POST` | `/api/stories/:id/comments` | 🔒 auth | routes/stories.ts:183 |
+| `DELETE` | `/api/stories/:id` | 🔒 auth | routes/stories.ts:200 |
 
 ## subscriptions — Business subscription lifecycle
 

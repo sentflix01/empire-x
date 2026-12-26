@@ -1359,7 +1359,9 @@
     "addBusiness": "Add a story for your business",
     "previous": "Previous story",
     "next": "Next story",
-    "signInToReply": "Sign in to like and reply"
+    "signInToReply": "Sign in to like and reply",
+    "pickTitle": "Post a story for…",
+    "pickDescription": "Choose which of your businesses this story is for."
   },
   "admin": {
     "title": "Admin Panel",
