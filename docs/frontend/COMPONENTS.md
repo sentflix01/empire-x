@@ -148,6 +148,10 @@ Before marking a component done:
 - [ ] Modals/dialogs trap focus and close on Escape key (shadcn/ui Dialog handles this)
 - [ ] Color is not the only indicator of state (also use text or icon)
 - [ ] Interactive elements are reachable by Tab key
+- [ ] A button with visible words has a name that contains them (WCAG 2.5.3 Label in Name): if it has an
+      `aria-label`, start it with the visible words, and keep a `{' '}` between words in separate elements so
+      they don't run together (the floating "Page Guide" and "AI Assistant" buttons, DECISIONS 2026-12-26, "Floating help and assistant buttons say the words they show")
+- [ ] A button that opens and closes a panel keeps one name and says its state with `aria-expanded`
 
 ---
 
