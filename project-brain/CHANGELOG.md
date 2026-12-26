@@ -1,5 +1,10 @@
 # Project Brain Changelog
 
+## 2026-12-26 — Floating help and assistant buttons say the words they show
+
+- Owner decision (DECISIONS 2026-12-26): the Page guide and AI Assistant buttons are named with the words on their
+  coins (WCAG 2.5.3), and the assistant button says whether the chat is open. Nothing changes on screen.
+
 ## 2026-12-26 — Business picker for stories; stories follow the business's plan
 
 - Owner decision (DECISIONS 2026-12-25 "Stories on profile pictures…", update 2026-12-26): an owner of several

@@ -4717,6 +4717,28 @@ items in the open list until confirmed.
   `test/layout/guestBar.test.tsx`, `test/layout/navigationV2.test.tsx`. Amends 2026-11-24 (stories),
   2026-12-23 (My business: Friends tab) and 2026-10-16 (guests).
 
+### 2026-12-26 — Floating help and assistant buttons say the words they show
+
+- **Status:** Accepted (owner, 26 Dec 2026, "Build it properly" after a preview)
+- **Decision owner:** Project owner
+- **Problem:** axe reported `label-content-name-mismatch` (WCAG 2.2 SC 2.5.3 Label in Name, Level A) on the two
+  floating buttons on every page: the Page guide coin's words "Page" and "Guide" sat in separate elements with no
+  space ("PageGuide"), and the assistant button was named "Nodbusiness AI" while its coin shows "AI Assistant".
+  People using voice control say what they see, so "click AI Assistant" did nothing.
+- **Decision:** the assistant button is named **"AI Assistant"** (`ai.launcher`; Amharic "AI Assistant (የAI
+  ረዳት)", which keeps the English words on the coin and adds their meaning); the coin faces keep a space between
+  their two words; the assistant button keeps one name when open and says its state with `aria-expanded` and
+  `aria-controls`. Nothing changes on screen.
+- **Options rejected:** translating the coin words into Amharic (they are 7–10 px on a 56 px coin; the brand
+  coin stays English); hiding the coin text from the accessibility check (it is visible, so 2.5.3 applies);
+  changing the name to "Close" when open (a toggle keeps one name, WAI-ARIA Authoring Practices).
+- **How to reverse:** `components/AiAssistant.tsx` — `aria-label={t('ai.title')}`, drop `aria-expanded` and
+  `aria-controls`, and the two `{' '}`.
+- **Consequences:** `frontend-next/components/AiAssistant.tsx`, `locales/{en,am}.json`, `language/*.xlsx`,
+  `test/AiAssistant.{responsive,streaming}.test.tsx`, `components/AiAssistant.test.tsx` and their notes,
+  `docs/frontend/COMPONENTS.md` (accessibility checklist), and `e2e/signed-in-a11y.spec.ts`, which now checks the two
+  buttons with axe instead of leaving them out. Their endless coin animation (re-audit F-061, SC 2.2.2) is still open. The other existing axe finding (post-header name links under 24 px, SC 2.5.8) is open.
+
 ### 2026-12-25 — Appeal reversals undo only their own decision (QA pass 2, D-5)
 
 - **Status:** Accepted (owner, 25 Dec 2026, chose "Appeal reversals", the fix recommended in

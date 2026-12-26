@@ -24,3 +24,5 @@ Extracted facts (auto):
 **Integrations:** AuthContext
 
 **Source:** `frontend-next/components/AiAssistant.test.tsx`
+
+Finds the floating launcher by its name `ai.launcher` (the test's `t` returns keys) since 26 Dec 2026 (DECISIONS 2026-12-26, "Floating help and assistant buttons say the words they show").
