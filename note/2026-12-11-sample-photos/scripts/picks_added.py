@@ -778,6 +778,16 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "xBqM6cfgP4U", another set of mailboxes, dark: now a pile of colourful envelopes (batch 117).
+  "Mailing Service": {"xBqM6cfgP4U": "id:7Z4_ITHEUic"},
+  # Was "cckf4TsHAuw", a dark laptop desk: now a tablet, headphones and a stylus on a bright desk (batch 117).
+  "Online Learning": {"cckf4TsHAuw": "id:1lVi7PA5TwU"},
+  # Was "rmWtVQN5RzU", a model of the blood vessels of the head: now two hands holding a pink cancer awareness ribbon (batch 117).
+  "Oncology Center": {"rmWtVQN5RzU": "id:nJv6xnlpNaA"},
+  # Was "vTknj2OxDVg", a newborn's feet in deep shadow: now a newborn's feet in a white blanket (batch 117).
+  "Maternity Clinic": {"vTknj2OxDVg": "id:Q14UHT-TI7Q"},
+  # Was "kXK4dYneOpo", a dark guitar, the third guitar in a row: now a carved wooden hand drum (batch 117).
+  "Music Instruments": {"kXK4dYneOpo": "id:-6f1cihOn3k"},
   # Was "bRuXAqt84ag", a dark luggage cart: now a hand setting a table with plates and cutlery (batch 116).
   "Hospitality Training": {"bRuXAqt84ag": "id:tCz5-nYSD0A"},
   # Was "j3wA2YhMFhY", dark ice cubes: now ice cubes in a steel bucket (batch 116).
@@ -875,7 +885,8 @@ G = {
   # Was "zOVRgigQMQA", the same very dark hillside: now bright green terraced fields (batch 102).
   "Organic Certification": {"zOVRgigQMQA": "id:GjGNs3P4NHI"},
   # Was "zOVRgigQMQA", a very dark hillside: now maize growing on green hills (batch 102).
-  "Extension Services": {"zOVRgigQMQA": "id:b72oCteHMhg"},
+  # Was "bQ9y93kdk4c", dark soil: now two hands holding soil in front of green plants (batch 117).
+  "Extension Services": {"zOVRgigQMQA": "id:b72oCteHMhg", "bQ9y93kdk4c": "id:VmpL-3rZfHQ"},
   # Was "F2SrBdv9swk", a second photo of the same dark bed: now a bedside lamp and clock next to a bed (batch 101).
   # Was "-R2uNyGmeM4", crumpled sheets: now a person asleep, seen from above, face hidden (batch 101).
   # Was "3oyeaivM_fE", a very dark bed: now a bright, tidy bedroom (batch 103).
@@ -970,7 +981,8 @@ G = {
   # Was "ohLL3ohmRX4", a photo credited to the company account "Hyundai Motor Group": now a hand washing a foam-covered car with a wash mitt (batch 62).
   "Car Wash": {"ohLL3ohmRX4": "id:4KUiiAK16PA"},
   # Was "QmH_pfIuojQ", a photo credited to the business account "Waves Barbershop": now a quilted leather barber chair in a dimly lit barbershop (batch 62).
-  "Men's Salon": {"QmH_pfIuojQ": "id:BBGyxhtPpC0"},
+  # Was "AXurvQTtO3Y", a very dark barbershop seen through glass: now a large barbershop with rows of chairs and mirrors (batch 117).
+  "Men's Salon": {"QmH_pfIuojQ": "id:BBGyxhtPpC0", "AXurvQTtO3Y": "id:ZL2IGKEYUns"},
   # Was "qIRQSs-ziyc", a photo credited to the business account "Waves Barbershop": now a salon trolley with a hair dryer, brushes, combs and a spray bottle (batch 62).
   # Was "_Fy7Kq0w6OI", a dark salon in black and white: now a stylist curling long hair, seen from behind (batch 116).
   "Hair Salon": {"qIRQSs-ziyc": "id:sLMppPKdmkU", "_Fy7Kq0w6OI": "id:f9l94B3aois"},
@@ -983,7 +995,8 @@ G = {
   "Pharmacy & Drugstore": {"0-HAIyTj7Xw": "id:dWUCuIEKjeg", "nss2eRzQwgw": "id:IyBoSN9dPhY"},
   # Was "DlZD4V2j9oM", a photo credited to the brand account "freestocks": now rows of colourful handmade soap bars (batch 61).
   # Was "7gZW8ZX6BqY", a photo credited to the studio account "Sincerely Media": now rows of colourful handmade soap bars on white (batch 66).
-  "Natural Soap": {"DlZD4V2j9oM": "id:BnhTw3eXA5A", "7gZW8ZX6BqY": "id:gjXmZtw5VjI"},
+  # Was "gjXmZtw5VjI", a closer crop of the same soaps as gallery 2: now two handmade soap bars, green and brown (batch 117).
+  "Natural Soap": {"DlZD4V2j9oM": "id:BnhTw3eXA5A", "7gZW8ZX6BqY": "id:74ynifHQlPo"},
   # Was "kinSYGfBSzc", a photo credited to the studio account "Bermix Studio": now a soft-toy cow wearing a stethoscope (batch 61).
   "Pediatric Clinic": {"kinSYGfBSzc": "id:5gliOhRd2mw"},
   # Was "fd0b-Bl4cFc", a photo credited to the organisation account "National Cancer Institute": now small sample tubes in a green tube rack (batch 60).
