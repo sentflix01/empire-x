@@ -11,6 +11,12 @@
   (T-6).
 - DECISIONS 2026-12-27 "QA pass 3 fixes"; tests in `backend/test/db/qaPass3Fixes.db.test.js`.
 
+## 2026-12-27 — QA pass 3 findings
+
+- QA pass 3 reviewed accounts, messaging and social, and business websites and search. It found 20 issues (3 high)
+  and 4 questions for the owner, written up in `note/2026-12-24-qa-pass/README.md`, "Pass 3". Docs only: no code
+  was changed; the owner chooses the fixes.
+
 ## 2026-12-27 — The feed banner is a video slider the admin manages; a language button for guests
 
 - Owner decision (DECISIONS 2026-12-27): the feed banner slides through videos every 6 s, moved by arrows, dots or
