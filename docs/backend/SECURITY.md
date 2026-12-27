@@ -90,6 +90,12 @@ Emailed codes (QA pass 3, 27 Dec 2026, T-1 and T-4):
   in `auth_security_state`), so guesses sent at the same moment cannot be compared more times than the limits
   allow. A right code clears the counters.
 
+Two-factor changes (QA pass 3, 27 Dec 2026, T-24; owner: "Accept all four"):
+- An account with no password (Google sign-in) confirms turning two-factor on or off with a 6-digit code emailed
+  to it (`POST /api/auth/mfa/email-code`; 10 minutes, 5 tries, works once, 5 sent an hour, only a hash stored), so
+  a stolen session alone cannot turn it on and lock the owner out.
+- Turning it off and making new recovery codes count each try first: 5 in 15 minutes, then 429.
+
 Every protected route uses `requireAuth`. Every admin route uses `requireAuth` + `requireAdmin`.
 Socket.IO handshakes run the same access-type check plus revocation and ban checks (fail-closed).
 Removing someone from a chat also takes the chat's room out of their saved Socket.IO sessions (kept up to 2 minutes
@@ -238,6 +244,10 @@ if (order.buyer_id !== req.user.id && order.seller_id !== req.user.id && req.use
 ```
 
 Other ownership rules worth knowing:
+- **Blocks hide profiles both ways** (QA pass 3, T-21): a blocked pair gets 404 for each other's profile, and
+  profile lookups leave them out.
+- **Pins in groups and channels** are for chat admins only; both people pin in a direct chat; 3 per chat, enforced
+  on the server (T-23, T-14). **Removing a follower** is only for the person followed (T-22).
 - **Who sees a post** is the same everywhere posts are listed (QA pass 3, T-2, T-3, T-9): the feed, hashtag pages,
   search and trending all apply `feedFilterSql` (the author's "who sees my posts", blocks, mutes, hidden posts) or,
   for guests, `guestPostSql`. Trending is one cached list for all members, so it holds public authors only.

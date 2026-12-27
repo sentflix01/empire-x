@@ -708,6 +708,7 @@ function ChatRoom() {
         message={actionsFor}
         me={me}
         pinned={actionsFor ? pins.includes(actionsFor.id) : false}
+        canPin={isDm || isAdmin}
         reducedMotion={reducedMotion}
         onClose={() => setActionsFor(null)}
         onReact={(emoji) => actionsFor && void react(actionsFor, emoji)}

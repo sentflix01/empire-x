@@ -136,7 +136,7 @@ Low:
 | T-11 | Message search, pins and reactions show messages the user deleted for themselves ("Delete for me", "Delete chat for me"). | `routes/messages.ts` search, pins | Add `visibleToSql` as the message list does. |
 | T-12 | Saving a message checks only that it exists, so anyone with a message id can read its current text through Saved. The Save button was removed from the app (DECISIONS M5). | `routes/messages.ts` `/saved` | Check membership when saving and when listing, or retire the endpoint. |
 | T-13 | In a direct chat, a blocked person can still react to and pin messages, and it reaches the other person live. | `routes/messages.ts` reactions, pins | Refuse with `postRefusal` as sending does. |
-| T-14 | The 3-pin limit per chat is only in the browser. | `routes/messages.ts` pins | Enforce it on the server. |
+| T-14 | The 3-pin limit per chat is only in the browser. | `routes/messages.ts` pins | Enforce it on the server. **Done 27 Dec 2026** (with T-23). |
 | T-15 | `/api/messages/inquiry` without a business opens a direct chat in the main inbox, skipping Message Requests. | `routes/messages.ts` `/inquiry` | Put chats from people the receiver does not follow in Requests, as `find-or-create` does. |
 | T-16 | Poll counts can lose votes when two people vote at the same moment (the counts are read and written back as JSON), and polls skip post visibility and blocks. | `routes/polls.ts` | Count from `poll_votes`; apply the post visibility filters. |
 | T-17 | A story's view count goes up on every view by the same person; replies have no block filter and no limit. | `routes/stories.ts` | Count only new views; filter and page replies. |
@@ -148,10 +148,10 @@ Low:
 
 | # | Question | Recommendation |
 |---|---|---|
-| T-21 | **Profile pages and blocks.** A blocked person can still open the full profile. Instagram, Facebook and X hide it. DECISIONS 2026-10-18 lists where blocks apply, and profile pages are not named. | Hide it both ways (answer "not available"). |
-| T-22 | **"Followers only" posts.** Anyone can follow at once and then read them; nothing asks the owner. Instagram and X use follow requests for this. | Let the owner remove a follower now (small), then follow requests for "followers only" profiles. |
-| T-23 | **Pins in groups and channels.** Any member, including a channel subscriber, can pin and unpin for everyone. | Admins only in channels and groups; both people in a direct chat. |
-| T-24 | **Two-factor for Google-only accounts** can be turned on with just a signed-in session (no password exists), so a stolen session can lock the owner out. | Ask for a fresh Google sign-in or an emailed code first, and count failures on `/disable` and `/recovery-codes`. |
+| T-21 | **Profile pages and blocks.** A blocked person can still open the full profile. Instagram, Facebook and X hide it. DECISIONS 2026-10-18 lists where blocks apply, and profile pages are not named. | Hide it both ways (answer "not available"). **Done 27 Dec 2026** (owner: "Accept all four"; DECISIONS 2026-12-27, owner choices). |
+| T-22 | **"Followers only" posts.** Anyone can follow at once and then read them; nothing asks the owner. Instagram and X use follow requests for this. | Let the owner remove a follower now (small), then follow requests for "followers only" profiles. **Remove follower done 27 Dec 2026; follow requests still to build** (owner: "Accept all four"; DECISIONS 2026-12-27, owner choices). |
+| T-23 | **Pins in groups and channels.** Any member, including a channel subscriber, can pin and unpin for everyone. | Admins only in channels and groups; both people in a direct chat. **Done 27 Dec 2026** (owner: "Accept all four"; DECISIONS 2026-12-27, owner choices). |
+| T-24 | **Two-factor for Google-only accounts** can be turned on with just a signed-in session (no password exists), so a stolen session can lock the owner out. | Ask for a fresh Google sign-in or an emailed code first, and count failures on `/disable` and `/recovery-codes`. **Done 27 Dec 2026** (owner: "Accept all four"; DECISIONS 2026-12-27, owner choices). |
 
 Two smaller questions go with T-7 and T-17: should people who turned off "appear in search" still be suggested
 (recommended: no), and should story replies be private to the story's author, as on Instagram and WhatsApp

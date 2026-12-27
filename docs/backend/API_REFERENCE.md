@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **591** across **70** mounted modules · Generated: 2026-12-27
+> Endpoints: **593** across **70** mounted modules · Generated: 2026-12-27
 
 | Legend | Meaning |
 |---|---|
@@ -53,7 +53,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`maps`](#maps--maps) (2)
 - [`memberships`](#memberships--the-memberships-website-section-pro-decisions) (3)
 - [`messages`](#messages--conversations-and-real-time-messaging) (51)
-- [`mfa`](#mfa--managing-two-factor-sign-in-audit-f-017-mounted-at) (5)
+- [`mfa`](#mfa--managing-two-factor-sign-in-audit-f-017-mounted-at) (6)
 - [`moderation`](#moderation--reports-and-the-moderation-queue) (4)
 - [`notifications`](#notifications--notifications) (7)
 - [`orders`](#orders--orders-stripe--chapa-payments-webhooks) (11)
@@ -74,7 +74,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`search`](#search--cross-entity-full-text-search) (1)
 - [`sharePreview`](#sharepreview--link-preview-data-for-shared-business-and-product-links) (4)
 - [`showrooms`](#showrooms--showrooms) (16)
-- [`social`](#social--how-you-relate-to-another-person-and-your-privacy) (10)
+- [`social`](#social--how-you-relate-to-another-person-and-your-privacy) (11)
 - [`stories`](#stories--stories) (8)
 - [`subscriptions`](#subscriptions--business-subscription-lifecycle) (6)
 - [`subscriptionsEtb`](#subscriptionsetb--prepaid-etb-subscriptions-through-chapa-phase-1) (10)
@@ -630,27 +630,28 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `DELETE` | `/api/messages/messages/:id/reactions` | 🔒 auth | routes/messages.ts:1114 |
 | `GET` | `/api/messages/messages/:id/reactions` | 🔒 auth | routes/messages.ts:1141 |
 | `GET` | `/api/messages/search` | 🔒 auth | routes/messages.ts:1171 |
-| `POST` | `/api/messages/messages/:id/pin` | 🔒 auth | routes/messages.ts:1321 |
-| `DELETE` | `/api/messages/messages/:id/pin` | 🔒 auth | routes/messages.ts:1347 |
-| `GET` | `/api/messages/conversations/:convId/pins` | 🔒 auth | routes/messages.ts:1369 |
-| `POST` | `/api/messages/saved/:id` | 🔒 auth | routes/messages.ts:1390 |
-| `DELETE` | `/api/messages/saved/:id` | 🔒 auth | routes/messages.ts:1407 |
-| `GET` | `/api/messages/saved` | 🔒 auth | routes/messages.ts:1419 |
-| `POST` | `/api/messages/share-product` | 🔒 auth | routes/messages.ts:1440 |
-| `PUT` | `/api/messages/:id` | 🔒 auth | routes/messages.ts:1493 |
-| `DELETE` | `/api/messages/:id` | 🔒 auth | routes/messages.ts:1494 |
-| `DELETE` | `/api/messages/:id/for-me` | 🔒 auth | routes/messages.ts:1495 |
-| `POST` | `/api/messages/:id/forward` | 🔒 auth | routes/messages.ts:1496 |
+| `POST` | `/api/messages/messages/:id/pin` | 🔒 auth | routes/messages.ts:1331 |
+| `DELETE` | `/api/messages/messages/:id/pin` | 🔒 auth | routes/messages.ts:1377 |
+| `GET` | `/api/messages/conversations/:convId/pins` | 🔒 auth | routes/messages.ts:1400 |
+| `POST` | `/api/messages/saved/:id` | 🔒 auth | routes/messages.ts:1421 |
+| `DELETE` | `/api/messages/saved/:id` | 🔒 auth | routes/messages.ts:1438 |
+| `GET` | `/api/messages/saved` | 🔒 auth | routes/messages.ts:1450 |
+| `POST` | `/api/messages/share-product` | 🔒 auth | routes/messages.ts:1471 |
+| `PUT` | `/api/messages/:id` | 🔒 auth | routes/messages.ts:1524 |
+| `DELETE` | `/api/messages/:id` | 🔒 auth | routes/messages.ts:1525 |
+| `DELETE` | `/api/messages/:id/for-me` | 🔒 auth | routes/messages.ts:1526 |
+| `POST` | `/api/messages/:id/forward` | 🔒 auth | routes/messages.ts:1527 |
 
 ## mfa — managing two-factor sign-in (audit F-017). Mounted at
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/auth/mfa/status` | 🔒 auth | routes/mfa.ts:47 |
-| `POST` | `/api/auth/mfa/setup` | 🔒 auth | routes/mfa.ts:65 |
-| `POST` | `/api/auth/mfa/enable` | 🔒 auth | routes/mfa.ts:86 |
-| `POST` | `/api/auth/mfa/disable` | 🔒 auth | routes/mfa.ts:106 |
-| `POST` | `/api/auth/mfa/recovery-codes` | 🔒 auth | routes/mfa.ts:132 |
+| `GET` | `/api/auth/mfa/status` | 🔒 auth | routes/mfa.ts:97 |
+| `POST` | `/api/auth/mfa/setup` | 🔒 auth | routes/mfa.ts:115 |
+| `POST` | `/api/auth/mfa/enable` | 🔒 auth | routes/mfa.ts:136 |
+| `POST` | `/api/auth/mfa/disable` | 🔒 auth | routes/mfa.ts:156 |
+| `POST` | `/api/auth/mfa/email-code` | 🔒 auth | routes/mfa.ts:191 |
+| `POST` | `/api/auth/mfa/recovery-codes` | 🔒 auth | routes/mfa.ts:218 |
 
 ## moderation — Reports and the moderation queue
 
@@ -761,16 +762,16 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | Method | Path | Auth | Source |
 |---|---|---|---|
 | `GET` | `/api/profiles/me` | 🔒 auth | routes/profiles.ts:157 |
-| `GET` | `/api/profiles/by-user/:userId` | ⚪ optional | routes/profiles.ts:165 |
-| `GET` | `/api/profiles/me/follows` | 🔒 auth | routes/profiles.ts:179 |
-| `GET` | `/api/profiles/follows` | 🔒 auth | routes/profiles.ts:186 |
-| `GET` | `/api/profiles/:id` | ⚪ optional | routes/profiles.ts:193 |
-| `GET` | `/api/profiles/` | ⚪ optional | routes/profiles.ts:212 |
-| `POST` | `/api/profiles/` | 🔒 auth | routes/profiles.ts:272 |
-| `PUT` | `/api/profiles/me/upsert` | 🔒 auth | routes/profiles.ts:289 |
-| `PUT` | `/api/profiles/:id` | 🔒 auth | routes/profiles.ts:309 |
-| `PATCH` | `/api/profiles/me/ticker` | 🔒 auth | routes/profiles.ts:327 |
-| `POST` | `/api/profiles/follow/:targetUserId` | 🔒 auth | routes/profiles.ts:353 |
+| `GET` | `/api/profiles/by-user/:userId` | ⚪ optional | routes/profiles.ts:173 |
+| `GET` | `/api/profiles/me/follows` | 🔒 auth | routes/profiles.ts:187 |
+| `GET` | `/api/profiles/follows` | 🔒 auth | routes/profiles.ts:194 |
+| `GET` | `/api/profiles/:id` | ⚪ optional | routes/profiles.ts:201 |
+| `GET` | `/api/profiles/` | ⚪ optional | routes/profiles.ts:220 |
+| `POST` | `/api/profiles/` | 🔒 auth | routes/profiles.ts:282 |
+| `PUT` | `/api/profiles/me/upsert` | 🔒 auth | routes/profiles.ts:299 |
+| `PUT` | `/api/profiles/:id` | 🔒 auth | routes/profiles.ts:319 |
+| `PATCH` | `/api/profiles/me/ticker` | 🔒 auth | routes/profiles.ts:337 |
+| `POST` | `/api/profiles/follow/:targetUserId` | 🔒 auth | routes/profiles.ts:363 |
 
 ## proxy — Public Proxy Route
 
@@ -885,8 +886,9 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `PUT` | `/api/social/block/:userId` | 🔒 auth | routes/social.ts:82 |
 | `DELETE` | `/api/social/block/:userId` | 🔒 auth | routes/social.ts:107 |
 | `GET` | `/api/social/people` | 🔒 auth | routes/social.ts:117 |
-| `GET` | `/api/social/privacy` | 🔒 auth | routes/social.ts:147 |
-| `PUT` | `/api/social/privacy` | 🔒 auth | routes/social.ts:155 |
+| `DELETE` | `/api/social/followers/:userId` | 🔒 auth | routes/social.ts:145 |
+| `GET` | `/api/social/privacy` | 🔒 auth | routes/social.ts:176 |
+| `PUT` | `/api/social/privacy` | 🔒 auth | routes/social.ts:184 |
 
 ## stories — stories
 
