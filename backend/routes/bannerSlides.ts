@@ -34,11 +34,28 @@ const MAX_ACTIVE = 20;
 /** A safety limit on saved slides, on or off. */
 const MAX_SAVED = 200;
 const TITLE_MAX = 80;
-const YOUTUBE_ID = /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})(?:[?&#/]|$)/;
+const VIDEO_ID = /^[\w-]{11}$/;
+const YOUTUBE_HOSTS = new Set(['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtube-nocookie.com', 'www.youtube-nocookie.com']);
 
-/** The 11-character video id of a YouTube link, or null. */
+/**
+ * The 11-character video id of a YouTube link (watch, youtu.be, shorts, live, embed; with or without
+ * https://), or null. Parsed with URL, not a regular expression over the whole link, so a long crafted
+ * link cannot make it slow (CodeQL js/polynomial-redos on PR 548).
+ */
 function youtubeId(raw: unknown): string | null {
-  return YOUTUBE_ID.exec(String(raw ?? '').trim())?.[1] ?? null;
+  const text = String(raw ?? '').trim();
+  if (!text || text.length > 2048) return null;
+  let url: URL;
+  try { url = new URL(/^[a-z][a-z\d+.-]*:/i.test(text) ? text : `https://${text}`); } catch { return null; }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
+  const [first = '', second = ''] = url.pathname.split('/').filter(Boolean);
+  let id: string | null = null;
+  if (url.hostname === 'youtu.be') id = first;
+  else if (YOUTUBE_HOSTS.has(url.hostname)) {
+    if (first === 'watch') id = url.searchParams.get('v');
+    else if (first === 'shorts' || first === 'live' || first === 'embed') id = second;
+  }
+  return id && VIDEO_ID.test(id) ? id : null;
 }
 
 /** HTTPS, or this API's own local /uploads/ (development storage). */

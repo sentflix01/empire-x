@@ -118,3 +118,29 @@ describe('admin management', () => {
     expect(audit.rowCount).toBe(1);
   });
 });
+
+describe('YouTube links', () => {
+  const { youtubeId } = require('../../routes/bannerSlides');
+  it('reads the id from every common shape', () => {
+    for (const link of [
+      'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'https://youtube.com/watch?feature=share&v=dQw4w9WgXcQ',
+      'https://youtu.be/dQw4w9WgXcQ?si=abc', 'https://m.youtube.com/watch?v=dQw4w9WgXcQ', 'youtube.com/watch?v=dQw4w9WgXcQ',
+      'https://www.youtube.com/shorts/dQw4w9WgXcQ', 'https://www.youtube.com/live/dQw4w9WgXcQ', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ',
+    ]) expect(youtubeId(link)).toBe('dQw4w9WgXcQ');
+  });
+
+  it('refuses other sites, other schemes and ids that are not 11 characters', () => {
+    for (const link of [
+      'https://example.com/watch?v=dQw4w9WgXcQ', 'https://youtube.com.evil.example/watch?v=dQw4w9WgXcQ', 'javascript:alert(1)//youtu.be/dQw4w9WgXcQ',
+      'https://youtu.be/short', 'https://www.youtube.com/watch?v=dQw4w9WgXcQextra', 'https://www.youtube.com/channel/dQw4w9WgXcQ', '',
+    ]) expect(youtubeId(link)).toBeNull();
+  });
+
+  it('stays fast on a long crafted link (CodeQL js/polynomial-redos)', () => {
+    const crafted = `youtube.com/watch?${'youtube.com/watch?a'.repeat(5000)}`;
+    const started = process.hrtime.bigint();
+    expect(youtubeId(crafted)).toBeNull();
+    expect(Number(process.hrtime.bigint() - started) / 1e6).toBeLessThan(20);
+  });
+});
+
