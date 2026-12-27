@@ -17,6 +17,8 @@
   list is admin-only (T-8).
 - A removed chat member no longer gets the chat back after a reconnect (T-5). Moderated comments cannot be edited
   (T-6).
+- Closing the page guide no longer scrolls the page to the footer in Safari (focus goes back without scrolling);
+  this was the WebKit landing e2e failure.
 - DECISIONS 2026-12-27 "QA pass 3 fixes"; tests in `backend/test/db/qaPass3Fixes.db.test.js`.
 
 ## 2026-12-27 — QA pass 3 findings

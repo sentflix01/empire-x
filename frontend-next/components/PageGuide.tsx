@@ -611,7 +611,9 @@ export default function PageGuide() {
     setOpen(false);
     if (retryRef.current) { clearTimeout(retryRef.current); retryRef.current = null; }
     try { localStorage.setItem(tourKey, 'true'); } catch { /* storage disabled */ }
-    launcherRef.current?.focus();
+    // Focus goes back to the launcher without scrolling: the hidden launcher sits at the end of the page, and Safari
+    // scrolls a focused element into view, which jumped the visitor to the footer on closing.
+    launcherRef.current?.focus({ preventScroll: true });
   }, [tourKey]);
 
   /** Skip: close this guide and stop guides opening by themselves elsewhere. */
