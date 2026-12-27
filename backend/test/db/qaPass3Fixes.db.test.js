@@ -102,7 +102,15 @@ describe('T-1: the sign-up code is only for accounts that are not verified', () 
     await pool.query('UPDATE users SET is_verified = FALSE WHERE id = $1', [fresh.id]);
     sendOtpEmail.mockClear();
     for (let i = 0; i < 7; i += 1) await request(app).post('/api/auth/resend-otp').send({ email: fresh.email }).expect(200);
-    await new Promise((r) => setTimeout(r, 100));
+    // The route answers first and works after (so the reply never shows whether an account exists): wait until all
+    // 7 tries are counted and the sends have settled, however slow the machine.
+    const end = Date.now() + 10000;
+    for (;;) {
+      const { rows } = await pool.query('SELECT count FROM auth_security_state WHERE key = $1', [`otp_issued:${fresh.email}`]);
+      if ((Number(rows[0]?.count) >= 7 && sendOtpEmail.mock.calls.length >= 5) || Date.now() > end) break;
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    await new Promise((r) => setTimeout(r, 300));
     expect(sendOtpEmail).toHaveBeenCalledTimes(5);
     await pool.query('DELETE FROM auth_security_state WHERE key = $1', [`otp_issued:${fresh.email}`]);
   });
