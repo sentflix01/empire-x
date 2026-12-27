@@ -6,6 +6,16 @@
   and 4 questions for the owner, written up in `note/2026-12-24-qa-pass/README.md`, "Pass 3". Docs only: no code
   was changed; the owner chooses the fixes.
 
+## 2026-12-27 — The feed banner is a video slider the admin manages; a language button for guests
+
+- Owner decision (DECISIONS 2026-12-27): the feed banner slides through videos every 6 s, moved by arrows, dots or
+  a swipe, with a title pill and a pause instead of "Join free" and the round buttons. Nine built-in slides (the
+  banner clip and the landing page's eight videos, `migrate143`) can be reordered or switched off in the new Admin →
+  Banner slides, where admins also add YouTube links and small uploads (`/api/banner-slides`). YouTube loads only
+  when a video is played.
+- Guests get a language button in the top bar instead of the person icon, and names in post headers are at least
+  24 px tall to tap (WCAG 2.5.8).
+
 ## 2026-12-26 — Floating help and assistant buttons say the words they show
 
 - Owner decision (DECISIONS 2026-12-26): the Page guide and AI Assistant buttons are named with the words on their

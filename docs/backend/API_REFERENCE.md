@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **585** across **69** mounted modules · Generated: 2026-12-26
+> Endpoints: **591** across **70** mounted modules · Generated: 2026-12-27
 
 | Legend | Meaning |
 |---|---|
@@ -22,6 +22,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`ai`](#ai--ai) (4)
 - [`appeals`](#appeals--appeals-against-moderation-decisions-audit-nb-012) (6)
 - [`auth`](#auth--authentication-endpoints) (26)
+- [`bannerSlides`](#bannerslides--get--apibanner-slides-----------------public-the-active-slides-in-order-at-most-max_active) (6)
 - [`businessApiKeys`](#businessapikeys--business-api-key-management) (3)
 - [`businessAppointments`](#businessappointments--bookable-services-weekly-hours-and-the) (14)
 - [`businessClasses`](#businessclasses--a-schools-course-intakes-and-classes-with-a) (4)
@@ -171,6 +172,17 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `POST` | `/api/auth/refresh` | 🌐 public | routes/auth.ts:1548 |
 | `POST` | `/api/auth/logout` | 🌐 public | routes/auth.ts:1637 |
 | `POST` | `/api/auth/logout-all` | 🔒 auth | routes/auth.ts:1677 |
+
+## bannerSlides — GET  /api/banner-slides                — public: the active slides in order, at most MAX_ACTIVE.
+
+| Method | Path | Auth | Source |
+|---|---|---|---|
+| `GET` | `/api/banner-slides/` | 👑 admin | routes/bannerSlides.ts:150 |
+| `GET` | `/api/banner-slides/admin` | 👑 admin | routes/bannerSlides.ts:165 |
+| `POST` | `/api/banner-slides/admin` | 👑 admin | routes/bannerSlides.ts:175 |
+| `PUT` | `/api/banner-slides/admin/order` | 👑 admin | routes/bannerSlides.ts:199 |
+| `PATCH` | `/api/banner-slides/admin/:id` | 👑 admin | routes/bannerSlides.ts:225 |
+| `DELETE` | `/api/banner-slides/admin/:id` | 👑 admin | routes/bannerSlides.ts:257 |
 
 ## businessApiKeys — Business API key management
 
@@ -532,8 +544,8 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/readyz` | 🌐 public | index.ts:132 |
 | `GET` | `/api/health` | ⚪ optional | index.ts:359 |
 | `GET` | `/health` | ⚪ optional | index.ts:359 |
-| `GET` | `/api/metrics` | 👑 admin | index.ts:439 |
-| `GET` | `/metrics` | 👑 admin | index.ts:439 |
+| `GET` | `/api/metrics` | 👑 admin | index.ts:440 |
+| `GET` | `/metrics` | 👑 admin | index.ts:440 |
 
 ## internalJobs — run scheduled jobs on request.
 

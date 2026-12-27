@@ -1,6 +1,9 @@
 'use client';
 /**
- * The feed's "Build Your Mini Website" banner (views/Home.tsx).
+ * The feed's "Build Your Mini Website" banner (views/Home.tsx until 27 Dec 2026).
+ *
+ * Unused since 27 Dec 2026: the feed shows FeedBanner (a video slider, DECISIONS 2026-12-27). Kept,
+ * so the change can be reversed by rendering this again in views/Home.tsx.
  *
  * Owner, 13 Nov 2026: the wordless promo clip plays inside the banner and is
  * what visitors see first; the badge and text are hidden. A slider next to the

@@ -33,6 +33,9 @@ export function buildCsp({ nonce, isDev, apiHost }: CspOptions): string {
     // sources that cannot be listed in advance. Images cannot run code.
     `img-src 'self' data: blob: https:${localApiImages}`,
     `font-src 'self'`,
+    // Videos: our own files, and uploaded banner videos from the API (local storage) or Supabase
+    // Storage (Admin → Banner slides, 27 Dec 2026). Without it default-src blocked them.
+    `media-src 'self' blob: ${apiHost} https://*.supabase.co https://*.supabase.in`,
     `connect-src 'self' ${apiHost} ${wsHost} https://*.sentry.io https://api.chapa.co https://accounts.google.com https://*.supabase.co https://*.supabase.in`,
     // Google Sign-In; website Video (YouTube) and Map / Live location sections
     `frame-src https://accounts.google.com https://www.youtube-nocookie.com https://www.youtube.com https://www.google.com https://maps.google.com https://www.openstreetmap.org`,

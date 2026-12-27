@@ -4737,7 +4737,84 @@ items in the open list until confirmed.
 - **Consequences:** `frontend-next/components/AiAssistant.tsx`, `locales/{en,am}.json`, `language/*.xlsx`,
   `test/AiAssistant.{responsive,streaming}.test.tsx`, `components/AiAssistant.test.tsx` and their notes,
   `docs/frontend/COMPONENTS.md` (accessibility checklist), and `e2e/signed-in-a11y.spec.ts`, which now checks the two
-  buttons with axe instead of leaving them out. Their endless coin animation (re-audit F-061, SC 2.2.2) is still open. The other existing axe finding (post-header name links under 24 px, SC 2.5.8) is open.
+  buttons with axe instead of leaving them out. Their endless coin animation (re-audit F-061, SC 2.2.2) is still open. The other existing axe finding (post-header name links under 24 px, SC 2.5.8) is open. *(Update 2026-12-27: fixed, see "Names in posts are big enough to tap".)*
+
+### 2026-12-27 — The feed banner becomes a video slider the admin manages
+
+- **Status:** Accepted (owner, 27 Dec 2026, "Build it properly" after previews of the banner and the admin page, with
+  "all the videos from the landing page" in the banner).
+- **Decision owner:** Project owner
+- **Problem:** the feed's top banner played one built-in clip with "Join free" (guests) or "Get started", a text
+  slider and two round buttons (pause, play the guide). The owner wanted the app's videos, and videos the team adds
+  later, to slide in the banner, posted either as YouTube links (so large videos do not load from the app) or as
+  small uploads.
+- **Decision:**
+  - **Slider.** The banner slides to the next video every **6 s** (`SLIDE_MS`) and loops. People move it with
+    arrows, dots (a "3 / 12" counter above 10 slides) or a swipe; once they do, or open a video, it stops sliding
+    by itself. It also waits while a pointer or the focus is on it, and while it is off screen. A **title pill**
+    ("▶ title | ⏸") replaces "Join free", the text slider and the two round buttons; its pause button meets WCAG
+    2.2 SC 2.2.2 (Pause, Stop, Hide). Signed-in people keep "Get started". With reduced motion or data saving it
+    shows thumbnails only and does not slide.
+  - **Two kinds of slide.** An uploaded **MP4** (at most 10 MB, the upload limit) plays silently in the banner while
+    its slide is shown, with a thumbnail while it loads. A **YouTube link** shows its thumbnail and plays only when
+    tapped, in a player window from `youtube-nocookie.com`, so YouTube loads nothing until then. A tap on any slide
+    opens the player window with sound.
+  - **Built-in slides.** Nine come with the app and are added once, all on, by `backend/db/migrate143.js`: "Build
+    your mini website" (the banner clip) and the landing page's eight videos (Watch how it works, For business
+    owners, For customers, Selling tools, Try it first, Track an order, More kinds of business, Safe and private).
+    Their 8:3 banner clips (`public/promo/banner-*-960x360-v1.mp4`, 42–312 KB each, made by
+    `scripts/promo/banner-clips.sh`) are cut from the landing previews and videos; the player plays the full landing
+    video with English and Amharic captions. The admin can reorder, retitle and switch them off, but not remove them
+    or change their video (`409 BUILT_IN`). The feed shows them while the list loads and if the request fails, and
+    the first one if every slide is off.
+  - **Admin → Banner slides.** Admins add any number of YouTube links and uploads (each with an English and an
+    optional Amharic title, and a thumbnail for uploads), reorder them by dragging or with up and down buttons,
+    switch them on and off, and remove their own. At most **20** are on at once and 200 saved. Every change is in
+    the audit log (`banner_slide.create|update|reorder|delete`).
+- **Sources:** WCAG 2.2 SC 2.2.2, 2.5.7 (Dragging Movements: the arrows and buttons are the alternative), 2.5.8,
+  1.2.2 (captions: the built-in videos have them; an admin's upload or YouTube video is the admin's to caption);
+  W3C WAI ARIA Authoring Practices "Carousel" (`aria-roledescription`, live region off while sliding); how Instagram
+  and YouTube treat home-feed video (silent autoplay, sound on tap).
+- **Options rejected:** YouTube videos autoplaying in the banner (loads YouTube's player and its cookies for every
+  visitor, about 1 MB each, before anyone asks); built-in videos only from code (the admin could not reorder or
+  switch them off); deleting the built-in clips' old files (kept, as the standing rules say); the dots on the banner
+  itself (they covered "Get started" on phones).
+- **Privacy:** a YouTube slide sends the visitor's IP address to YouTube only when they play it
+  (`docs/legal/PRIVACY_POLICY.md` §4, lawyer to review). The CSP allows `media-src` from the API and Supabase Storage
+  for uploads.
+- **How to reverse:** `views/Home.tsx` renders `<FeedPromoBanner />` again (kept, unused); the table and routes can
+  stay unused, or `DROP TABLE banner_slides` and unmount `/api/banner-slides`.
+- **Consequences:** `backend/db/migrate143.js`, `backend/routes/bannerSlides.ts` (mounted in `backend/index.ts`),
+  `frontend-next/components/feed/{BannerSlider,FeedBanner}.tsx`, `components/admin/BannerSlidesPanel.tsx`,
+  `views/{Home,Admin}.tsx`, `lib/{bannerSlides,youtube,csp}.ts`, `lib/api/bannerSlides.ts`, `locales/` and
+  `language/*.xlsx` (`banner.*`), `public/promo/banner-*-960x360-v1*`, tests (`backend/test/db/bannerSlides.db.test.js`,
+  `test/feed/bannerSlider.test.tsx`, `test/admin/bannerSlidesPanel.test.tsx`, `e2e/feed-banner.spec.ts`), and
+  `docs/backend/{API,DATABASE,API_REFERENCE}.md`, `docs/frontend/COMPONENTS.md`, `docs/legal/PRIVACY_POLICY.md`.
+  `public/promo/samples/` (preview pictures from 27 Dec) is unused and kept.
+
+### 2026-12-27 — A language button for guests
+
+- **Status:** Accepted (owner, 27 Dec 2026, "replace the icon in the top bar with the language icon when the page is in
+  guest mode").
+- **Decision owner:** Project owner
+- **Decision:** in the guest top bar, the person icon (it only said "guest") is a **language button** showing the
+  current language ("EN", "አማ"). It opens the language picker (or switches English and Amharic while the
+  `language-picker` flag is off), named "EN, Change language". From 360 px wide; the Landing link shows its words from
+  420 px so the row still fits a 375 px phone (WCAG 1.4.10 Reflow).
+- **Options rejected:** a globe icon alone (the language code tells a guest which language is on).
+- **How to reverse:** `components/layout/AppLayout.tsx`, the `guest-language-toggle` button back to the icon.
+- **Consequences:** `components/layout/AppLayout.tsx`, `test/layout/guestBar.test.tsx`, `e2e/feed-banner.spec.ts`.
+
+### 2026-12-27 — Names in posts are big enough to tap
+
+- **Status:** Accepted (owner, 27 Dec 2026, "Build it properly" after a preview).
+- **Decision owner:** Project owner
+- **Problem:** axe `target-size` (WCAG 2.2 SC 2.5.8 Target Size (Minimum), Level AA) found 22 name links in post
+  headers under 24 px (20 px and 15 px tall).
+- **Decision:** the author's name and business name links in a post header are at least 24 × 24 px (`min-h-6
+  min-w-6`, author name with a 24 px line). The text does not change size. axe now finds none.
+- **How to reverse:** `components/feed/PostCard.tsx`, remove `min-h-6 min-w-6` (and `inline-block`, `leading-6`).
+- **Consequences:** `components/feed/PostCard.tsx`, `test/feed/PostCardOwnerActions.test.tsx`.
 
 ### 2026-12-25 — Appeal reversals undo only their own decision (QA pass 2, D-5)
 

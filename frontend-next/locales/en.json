@@ -7122,5 +7122,18 @@
     "deleting": "Deleting…",
     "deleted": "Your account was deleted.",
     "deleteFailed": "The account could not be deleted. Please contact support."
+  },
+  "banner": {
+    "label": "Videos about Nodbusiness",
+    "carousel": "carousel",
+    "slide": "slide",
+    "slideOf": "Slide {{n}} of {{total}}",
+    "previous": "Previous video",
+    "next": "Next video",
+    "play": "Play: {{title}}",
+    "pause": "Pause the slides",
+    "resume": "Play the slides",
+    "goTo": "Video {{n}}: {{title}}",
+    "playerDescription": "The video plays with sound. Close it to go back to the feed."
   }
 }
