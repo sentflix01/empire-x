@@ -1,5 +1,11 @@
 # Project Brain Changelog
 
+## 2026-12-27 — QA pass 3 findings
+
+- QA pass 3 reviewed accounts, messaging and social, and business websites and search. It found 20 issues (3 high)
+  and 4 questions for the owner, written up in `note/2026-12-24-qa-pass/README.md`, "Pass 3". Docs only: no code
+  was changed; the owner chooses the fixes.
+
 ## 2026-12-26 — Floating help and assistant buttons say the words they show
 
 - Owner decision (DECISIONS 2026-12-26): the Page guide and AI Assistant buttons are named with the words on their
