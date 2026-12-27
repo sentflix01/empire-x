@@ -2278,7 +2278,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/bannerSlides.ts:133"
+        "x-source": "backend/routes/bannerSlides.ts:150"
       }
     },
     "/api/banner-slides/admin": {
@@ -2308,7 +2308,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/bannerSlides.ts:148"
+        "x-source": "backend/routes/bannerSlides.ts:165"
       },
       "post": {
         "operationId": "post_banner_slides_admin",
@@ -2339,7 +2339,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/bannerSlides.ts:158"
+        "x-source": "backend/routes/bannerSlides.ts:175"
       }
     },
     "/api/banner-slides/admin/order": {
@@ -2372,7 +2372,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/bannerSlides.ts:182"
+        "x-source": "backend/routes/bannerSlides.ts:199"
       }
     },
     "/api/banner-slides/admin/{id}": {
@@ -2418,7 +2418,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/bannerSlides.ts:208"
+        "x-source": "backend/routes/bannerSlides.ts:225"
       },
       "delete": {
         "operationId": "delete_banner_slides_admin_id",
@@ -2459,7 +2459,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/bannerSlides.ts:240"
+        "x-source": "backend/routes/bannerSlides.ts:257"
       }
     },
     "/api/business-api-keys": {

@@ -177,12 +177,12 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/banner-slides/` | 👑 admin | routes/bannerSlides.ts:133 |
-| `GET` | `/api/banner-slides/admin` | 👑 admin | routes/bannerSlides.ts:148 |
-| `POST` | `/api/banner-slides/admin` | 👑 admin | routes/bannerSlides.ts:158 |
-| `PUT` | `/api/banner-slides/admin/order` | 👑 admin | routes/bannerSlides.ts:182 |
-| `PATCH` | `/api/banner-slides/admin/:id` | 👑 admin | routes/bannerSlides.ts:208 |
-| `DELETE` | `/api/banner-slides/admin/:id` | 👑 admin | routes/bannerSlides.ts:240 |
+| `GET` | `/api/banner-slides/` | 👑 admin | routes/bannerSlides.ts:150 |
+| `GET` | `/api/banner-slides/admin` | 👑 admin | routes/bannerSlides.ts:165 |
+| `POST` | `/api/banner-slides/admin` | 👑 admin | routes/bannerSlides.ts:175 |
+| `PUT` | `/api/banner-slides/admin/order` | 👑 admin | routes/bannerSlides.ts:199 |
+| `PATCH` | `/api/banner-slides/admin/:id` | 👑 admin | routes/bannerSlides.ts:225 |
+| `DELETE` | `/api/banner-slides/admin/:id` | 👑 admin | routes/bannerSlides.ts:257 |
 
 ## businessApiKeys — Business API key management
 
