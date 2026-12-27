@@ -19,14 +19,12 @@ jest.mock('../../utils/mailer', () => ({
 const crypto = require('crypto');
 const request = require('supertest');
 const express = require('express');
-const cookieParser = require('cookie-parser');
 const { sendOtpEmail } = require('../../utils/mailer');
 const { pool, createUser, accessToken, deleteUser, tag } = require('./helpers');
 
 function buildApp() {
   const app = express();
   app.use(express.json());
-  app.use(cookieParser());
   app.use('/api/auth', require('../../routes/auth'));
   app.use('/api/hashtags', require('../../routes/hashtags'));
   app.use('/api/search', require('../../routes/search'));
