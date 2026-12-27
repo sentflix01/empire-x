@@ -7,7 +7,6 @@
  */
 const request = require('supertest');
 const express = require('express');
-const cookieParser = require('cookie-parser');
 const bcrypt = require('bcryptjs');
 const { pool, createUser, accessToken, deleteUser } = require('./helpers');
 const { hotp, base32Decode, totpStep } = require('../../lib/totp');
@@ -17,7 +16,6 @@ const PASSWORD = 'violet-harbour-tram-91';
 function buildApp() {
   const app = express();
   app.use(express.json());
-  app.use(cookieParser());
   app.use('/api/auth', require('../../routes/auth'));
   app.use('/api/auth/mfa', require('../../routes/mfa'));
   const { requireAuth, requireAdmin } = require('../../middleware/auth');
