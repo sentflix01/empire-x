@@ -524,6 +524,8 @@ A = {
 # H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.py, which is kept as the record of
 # the first pick. The photo record is in ../added_photos.json. Applied by add_items.py, merged by gen.py.
 H = {
+  # Was "Na86iQQOAOQ", technical drawings with a company's logo: now hands measuring a round metal part (batch 118).
+  "Patent Agent": "id:4eg-LQ5cGAE",
   # Was "ucdh5HMkRMg", tiny dark riders among trees: now a rider on a dark horse in open country, seen from behind (batch 116).
   "Horse Riding": "id:mHJ9o0Xc7RU",
   # Was "RS49PbJ3st4", dark, unclear makeup boxes: now hands painting another person's nails blue (batch 115).
@@ -615,6 +617,14 @@ H = {
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
 # batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
 B = {
+  # Was "ITF7fD0TSCY", an empty hall with event signs: now a speaker on stage and an audience with raised hands (batch 118).
+  "Public Speaking": "id:0RDBOAdnbWM",
+  # Was "CFGhfvULLME", the same dog in the same shop as the top photo: now a dog eating from a steel bowl (batch 118).
+  "Pet Shop": "id:dNJ-WUuLeMc",
+  # Was "RVk8EwpRwNs", small black houses on a dark table: now a small wooden house beside a calculator and a pen (batch 118).
+  "Real Estate Appraisal": "id:jkO_wMw4168",
+  # Was "xQwRvghauaU", a perfume bottle with a brand name: now a perfume bottle with a blank label, among stones (batch 118).
+  "Perfume Shop": "id:-ZaKKlJUoHE",
   # Was "547axkKKNg4", unripe fruit on a tree: now pots of rosemary and thyme on a wooden table (batch 116).
   "Herbal Beauty": "id:gahZ43zBwQk",
   # Was "8QNjTDIlf-g", dark candles: now four plain amber oil bottles on a white background (batch 115).
@@ -778,6 +788,22 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "duQ1ulzTJbM", an old map with banknotes: now a camera on a tripod in open country (batch 118).
+  "Photo Tour": {"duQ1ulzTJbM": "id:K96ExtoqG5o"},
+  # Was "ZP6XO3aKIOE", a lens with the maker's name: now a camera on a tripod by the water at sunset (batch 118).
+  "Photography Class": {"ZP6XO3aKIOE": "id:TQWvE-pqoeU"},
+  # Was "a5917t2ea8I", a perfume bottle in deep shadow: now a round glass perfume bottle among flowers (batch 118).
+  "Perfume Shop": {"a5917t2ea8I": "id:LgoehzzFAMA"},
+  # Was "xBqM6cfgP4U", another set of mailboxes, dark: now a pile of colourful envelopes (batch 117).
+  "Mailing Service": {"xBqM6cfgP4U": "id:7Z4_ITHEUic"},
+  # Was "cckf4TsHAuw", a dark laptop desk: now a tablet, headphones and a stylus on a bright desk (batch 117).
+  "Online Learning": {"cckf4TsHAuw": "id:1lVi7PA5TwU"},
+  # Was "rmWtVQN5RzU", a model of the blood vessels of the head: now two people holding hands in support (batch 117).
+  "Oncology Center": {"rmWtVQN5RzU": "id:EKHB_4kEYzw"},
+  # Was "vTknj2OxDVg", a newborn's feet in deep shadow: now a newborn's feet in a white blanket (batch 117).
+  "Maternity Clinic": {"vTknj2OxDVg": "id:Q14UHT-TI7Q"},
+  # Was "kXK4dYneOpo", a dark guitar, the third guitar in a row: now a carved wooden hand drum (batch 117).
+  "Music Instruments": {"kXK4dYneOpo": "id:-6f1cihOn3k"},
   # Was "bRuXAqt84ag", a dark luggage cart: now a hand setting a table with plates and cutlery (batch 116).
   "Hospitality Training": {"bRuXAqt84ag": "id:tCz5-nYSD0A"},
   # Was "j3wA2YhMFhY", dark ice cubes: now ice cubes in a steel bucket (batch 116).
@@ -860,7 +886,8 @@ G = {
   # Was "HAzwnsI9oEQ", a planner page: now a bright pink umbrella among grey ones (batch 104).
   "Insurance": {"HAzwnsI9oEQ": "id:qhfxY3X6JV0"},
   # Was "HVZ7X-pXIgk", dark wooden sticks: now an incense burner in front of icons and a cross (batch 103).
-  "Religious Products": {"HVZ7X-pXIgk": "id:cSn7AH3W6Yg"},
+  # Was "WrL6kj_HVgo", candles in a very dark church: now rows of plain yellow candles (batch 118).
+  "Religious Products": {"HVZ7X-pXIgk": "id:cSn7AH3W6Yg", "WrL6kj_HVgo": "id:gxpvsoBLpSs"},
   # Was "xifUN_Mkf8Y", a container with a company name: now a truck against the setting sun (batch 103).
   "Truck Stop": {"xifUN_Mkf8Y": "id:5a27fjK72AU"},
   # Was "iYwwVSw0k84", a fence: now land plots and boundaries seen from the air (batch 103).
@@ -873,9 +900,11 @@ G = {
   # Was "9IcKPSQ9G5Q", a vase on a white background: now a group of people joining hands (batch 102).
   "Mental Health": {"9IcKPSQ9G5Q": "id:Zyx1bK9mqmA"},
   # Was "zOVRgigQMQA", the same very dark hillside: now bright green terraced fields (batch 102).
-  "Organic Certification": {"zOVRgigQMQA": "id:GjGNs3P4NHI"},
+  # Was "bQ9y93kdk4c", a hand holding soil, very dark: now a wooden box of freshly picked vegetables (batch 118).
+  "Organic Certification": {"zOVRgigQMQA": "id:GjGNs3P4NHI", "bQ9y93kdk4c": "id:hmoDcZnB7uw"},
   # Was "zOVRgigQMQA", a very dark hillside: now maize growing on green hills (batch 102).
-  "Extension Services": {"zOVRgigQMQA": "id:b72oCteHMhg"},
+  # Was "bQ9y93kdk4c", dark soil: now two hands holding soil in front of green plants (batch 117).
+  "Extension Services": {"zOVRgigQMQA": "id:b72oCteHMhg", "bQ9y93kdk4c": "id:VmpL-3rZfHQ"},
   # Was "F2SrBdv9swk", a second photo of the same dark bed: now a bedside lamp and clock next to a bed (batch 101).
   # Was "-R2uNyGmeM4", crumpled sheets: now a person asleep, seen from above, face hidden (batch 101).
   # Was "3oyeaivM_fE", a very dark bed: now a bright, tidy bedroom (batch 103).
@@ -964,13 +993,15 @@ G = {
   # Was "hZ7wSMMWGMA", a photo credited to the brand account "Poko Skincare": now an unlabelled bottle of serum with its dropper on pink (batch 64).
   "Skin Care": {"hZ7wSMMWGMA": "id:BlcA2-o-7IM"},
   # Was "URnyBZCnlIs", a photo credited to the archive account "Amsterdam City Archives": now a hand sketching a design on paper with a fine pen (batch 64).
-  "Patent Agent": {"URnyBZCnlIs": "id:v9FQR4tbIq8"},
+  # Was "Gz5eVQzkNrs", a small motor in dark orange light: now a pencil in a drawing compass on squared paper (batch 118).
+  "Patent Agent": {"URnyBZCnlIs": "id:v9FQR4tbIq8", "Gz5eVQzkNrs": "id:VSs1yWHiluA"},
   # Was "OyCl7Y4y0Bk", a photo credited to the company account "Element5 Digital": now a teacher, seen from behind, writing words on a whiteboard (batch 63).
   "Language School": {"OyCl7Y4y0Bk": "id:LpiBFfvyqgg"},
   # Was "ohLL3ohmRX4", a photo credited to the company account "Hyundai Motor Group": now a hand washing a foam-covered car with a wash mitt (batch 62).
   "Car Wash": {"ohLL3ohmRX4": "id:4KUiiAK16PA"},
   # Was "QmH_pfIuojQ", a photo credited to the business account "Waves Barbershop": now a quilted leather barber chair in a dimly lit barbershop (batch 62).
-  "Men's Salon": {"QmH_pfIuojQ": "id:BBGyxhtPpC0"},
+  # Was "AXurvQTtO3Y", a very dark barbershop seen through glass: now a barber cutting a man's hair with scissors and a comb (batch 117).
+  "Men's Salon": {"QmH_pfIuojQ": "id:BBGyxhtPpC0", "AXurvQTtO3Y": "id:Sb5TuW7Nr1o"},
   # Was "qIRQSs-ziyc", a photo credited to the business account "Waves Barbershop": now a salon trolley with a hair dryer, brushes, combs and a spray bottle (batch 62).
   # Was "_Fy7Kq0w6OI", a dark salon in black and white: now a stylist curling long hair, seen from behind (batch 116).
   "Hair Salon": {"qIRQSs-ziyc": "id:sLMppPKdmkU", "_Fy7Kq0w6OI": "id:f9l94B3aois"},
@@ -983,7 +1014,8 @@ G = {
   "Pharmacy & Drugstore": {"0-HAIyTj7Xw": "id:dWUCuIEKjeg", "nss2eRzQwgw": "id:IyBoSN9dPhY"},
   # Was "DlZD4V2j9oM", a photo credited to the brand account "freestocks": now rows of colourful handmade soap bars (batch 61).
   # Was "7gZW8ZX6BqY", a photo credited to the studio account "Sincerely Media": now rows of colourful handmade soap bars on white (batch 66).
-  "Natural Soap": {"DlZD4V2j9oM": "id:BnhTw3eXA5A", "7gZW8ZX6BqY": "id:gjXmZtw5VjI"},
+  # Was "gjXmZtw5VjI", a closer crop of the same soaps as gallery 2: now two handmade soap bars, green and brown (batch 117).
+  "Natural Soap": {"DlZD4V2j9oM": "id:BnhTw3eXA5A", "7gZW8ZX6BqY": "id:74ynifHQlPo"},
   # Was "kinSYGfBSzc", a photo credited to the studio account "Bermix Studio": now a soft-toy cow wearing a stethoscope (batch 61).
   "Pediatric Clinic": {"kinSYGfBSzc": "id:5gliOhRd2mw"},
   # Was "fd0b-Bl4cFc", a photo credited to the organisation account "National Cancer Institute": now small sample tubes in a green tube rack (batch 60).
