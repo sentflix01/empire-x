@@ -1,5 +1,11 @@
 # Project Brain Changelog
 
+## 2026-12-27 — Nothing floats over dialogs; the first banner slide's phone is clear of the title
+
+- Owner decision (DECISIONS 2026-12-27, update): the shared dialog, sheet and alert dialog are `aria-modal`, so the
+  floating Page guide and AI buttons hide while one is open (they covered the banner player's full-screen button).
+  The first banner slide has a new clip with the phone on the right (`migrate144`).
+
 ## 2026-12-27 — The feed banner is a video slider the admin manages; a language button for guests
 
 - Owner decision (DECISIONS 2026-12-27): the feed banner slides through videos every 6 s, moved by arrows, dots or

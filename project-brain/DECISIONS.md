@@ -4791,6 +4791,17 @@ items in the open list until confirmed.
   `test/feed/bannerSlider.test.tsx`, `test/admin/bannerSlidesPanel.test.tsx`, `e2e/feed-banner.spec.ts`), and
   `docs/backend/{API,DATABASE,API_REFERENCE}.md`, `docs/frontend/COMPONENTS.md`, `docs/legal/PRIVACY_POLICY.md`.
   `public/promo/samples/` (preview pictures from 27 Dec) is unused and kept.
+- **Update 2026-12-27 (owner, "Fix both in a new PR", after checking the live site):**
+  - The floating Page guide and AI buttons sat above the player window and covered its full-screen button. The
+    shared `Dialog`, `Sheet` and `AlertDialog` (`components/ui/`) now say `aria-modal="true"`, so the existing rule in
+    `app/globals.css` (`body:has([aria-modal="true"]) [data-floating-launcher]`) hides them while any of these is open,
+    across the app. Radix sets `aria-hidden` on the page behind but not `aria-modal`, so the rule had never applied to
+    them. `Drawer` (vaul, which can be non-modal) is unchanged.
+  - The title pill covered the phone in the first slide's clip, which has the phone in the middle. Its new clip,
+    `banner-website-960x360-v1.mp4` (57 KB), has the phone on the right like the other eight; `migrate144` moves the
+    built-in row to it only while it still has the old clip. The card that slid in beside the phone is not in the new
+    clip. The old files are kept.
+  - Reverse: remove `aria-modal="true"` from the three components; set the row back (see the `migrate144` header).
 
 ### 2026-12-27 — A language button for guests
 

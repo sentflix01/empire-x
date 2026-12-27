@@ -7,7 +7,7 @@ const AXE = require.resolve('axe-core/axe.min.js');
  * "The feed banner becomes a video slider the admin manages" and "A language button for guests"),
  * in a real browser against the local stack:
  * - the banner shows a title pill (no "Join free"), arrows, a dot per slide and a pause;
- * - the arrows move it, and the title pill opens the player window;
+ * - the arrows move it, and the title pill opens the player window, with nothing floating over it;
  * - the guest top bar has a language button where the guest icon was;
  * - axe finds no WCAG 2.2 AA problems in the banner, including target size.
  */
@@ -29,8 +29,11 @@ test.describe('feed banner', () => {
     await expect(title).toHaveText(first ?? '');
     const dots = page.getByTestId('banner-position').getByRole('button', { name: /^Video \d+:/ });
     expect(await dots.count()).toBeGreaterThan(1);
+    await expect(page.locator('[data-floating-launcher]').first()).toBeVisible();
     await page.getByRole('button', { name: `Play: ${first}` }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
+    // The floating Page guide and AI buttons hide while the player is open (they covered its full-screen button).
+    for (const launcher of await page.locator('[data-floating-launcher]').all()) await expect(launcher).toBeHidden();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
