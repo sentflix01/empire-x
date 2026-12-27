@@ -266,6 +266,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
   const [languageOpen, setLanguageOpen] = useState(false);
   const languageShort = useLanguageShort();
   const openLanguage = () => { if (languagePickerOn) setLanguageOpen(true); else toggleLanguage(); };
+  const guestLanguage = languagePickerOn ? languageShort : (i18n.language === 'am' ? 'አማ' : 'EN');
 
   const tr = (key: string) => String(t(key));
   const displayName = typeof user?.full_name === 'string' ? user.full_name : (hasSignedInUser ? tr('shell.account') : authPending ? '\u00a0' : tr('shell.guest'));
@@ -628,15 +629,26 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                   aria-label={tr('shell.backToLanding')}
                 >
                   <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span className="hidden whitespace-nowrap min-[360px]:inline">{tr('shell.landing')}</span>
+                  {/* Icon only below 420 px, so the language button fits beside the demo button (owner, 27 Dec 2026). */}
+                  <span className="hidden whitespace-nowrap min-[420px]:inline">{tr('shell.landing')}</span>
                 </Link>
                 <Link href={`/login?return=${encodeURIComponent(pathname)}`} className="inline-flex h-9 items-center justify-center whitespace-nowrap rounded-xl px-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground sm:px-3 sm:text-sm">{tr('shell.signIn')}</Link>
                 {/* The demo, where Join was (owner, 25 Dec 2026): a guest now sees there is a demo.
                     "Join free" stays in the guest banner under the bar. */}
                 <TryDemoButton label={tr('shell.tryDemo')} className="inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap max-[359px]:[&>svg]:hidden rounded-xl bg-primary px-2.5 text-xs font-bold text-primary-foreground transition-colors hover:bg-primary-hover disabled:cursor-wait disabled:opacity-70 sm:px-3 sm:text-sm" />
-                {authChecked && <span role="img" title={tr('shell.browsingAsGuest')} aria-label={tr('shell.guestSession')} className="ml-1 hidden h-8 w-8 min-[360px]:flex items-center justify-center rounded-full border border-border bg-secondary text-muted-foreground">
-                  <UserRound className="h-4 w-4" />
-                </span>}
+                {/* The language button, where the guest icon was (owner, 27 Dec 2026). The spoken name
+                    starts with the visible "EN" / "አማ" (WCAG 2.5.3). */}
+                {authChecked && <button
+                  type="button"
+                  onClick={openLanguage}
+                  data-testid="guest-language-toggle"
+                  aria-label={`${guestLanguage}, ${tr('landing.changeLanguage')}`}
+                  title={tr('landing.changeLanguage')}
+                  className="ml-1 hidden h-8 min-w-8 shrink-0 items-center justify-center gap-1 rounded-full border border-border bg-secondary px-1 text-[11px] font-bold text-foreground transition-colors hover:bg-muted min-[360px]:inline-flex"
+                >
+                  <Languages className="hidden h-3.5 w-3.5 min-[420px]:block" aria-hidden="true" />
+                  <span>{guestLanguage}</span>
+                </button>}
               </>
             )}
           </div>
