@@ -838,8 +838,8 @@ G = {
   # Was "TuXr0bG9S54", a dark doorway: now two security cameras on a metal wall (batch 112).
   "Security Services": {"TuXr0bG9S54": "id:jJYLXHPgwWs"},
   # Was "TOyb9z2IVPQ", very dark soil: now soil falling from two hands over a field (batch 112).
-  # Was "P-RqfTC6oRI", almost the same hand and soil as the About photo: now a seedling growing in a pot of soil (batch 119).
-  "Soil Testing": {"TOyb9z2IVPQ": "id:EyWS1pLgYzE", "P-RqfTC6oRI": "id:Q-e1-nxrRIc"},
+  # Was "P-RqfTC6oRI", almost the same hand and soil as the About photo: now a person measuring soil layers with a trowel and a tape measure (batch 119).
+  "Soil Testing": {"TOyb9z2IVPQ": "id:EyWS1pLgYzE", "P-RqfTC6oRI": "id:GgiGECTMLCw"},
   # Was "BHtRJniKw7c", a dark greenhouse: now young lettuce plants in seed trays (batch 111).
   "Horticulture": {"BHtRJniKw7c": "id:4VngFekY4Jo"},
   # Was "vjGgvZiWfcM", an old empty rowing boat: now passengers on a cruise boat on a turquoise lake (batch 111).
