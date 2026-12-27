@@ -33,6 +33,10 @@
       "description": "Authentication endpoints"
     },
     {
+      "name": "bannerSlides",
+      "description": "GET  /api/banner-slides                — public: the active slides in order, at most MAX_ACTIVE."
+    },
+    {
       "name": "businessApiKeys",
       "description": "Business API key management"
     },
@@ -2245,6 +2249,217 @@
         },
         "x-auth": "auth",
         "x-source": "backend/routes/auth.ts:1677"
+      }
+    },
+    "/api/banner-slides": {
+      "get": {
+        "operationId": "get_banner_slides",
+        "tags": [
+          "bannerSlides"
+        ],
+        "summary": "GET /api/banner-slides",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "admin",
+        "x-source": "backend/routes/bannerSlides.ts:150"
+      }
+    },
+    "/api/banner-slides/admin": {
+      "get": {
+        "operationId": "get_banner_slides_admin",
+        "tags": [
+          "bannerSlides"
+        ],
+        "summary": "GET /api/banner-slides/admin",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "admin",
+        "x-source": "backend/routes/bannerSlides.ts:165"
+      },
+      "post": {
+        "operationId": "post_banner_slides_admin",
+        "tags": [
+          "bannerSlides"
+        ],
+        "summary": "POST /api/banner-slides/admin",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "admin",
+        "x-source": "backend/routes/bannerSlides.ts:175"
+      }
+    },
+    "/api/banner-slides/admin/order": {
+      "put": {
+        "operationId": "put_banner_slides_admin_order",
+        "tags": [
+          "bannerSlides"
+        ],
+        "summary": "PUT /api/banner-slides/admin/order",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "admin",
+        "x-source": "backend/routes/bannerSlides.ts:199"
+      }
+    },
+    "/api/banner-slides/admin/{id}": {
+      "patch": {
+        "operationId": "patch_banner_slides_admin_id",
+        "tags": [
+          "bannerSlides"
+        ],
+        "summary": "PATCH /api/banner-slides/admin/{id}",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "admin",
+        "x-source": "backend/routes/bannerSlides.ts:225"
+      },
+      "delete": {
+        "operationId": "delete_banner_slides_admin_id",
+        "tags": [
+          "bannerSlides"
+        ],
+        "summary": "DELETE /api/banner-slides/admin/{id}",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "admin",
+        "x-source": "backend/routes/bannerSlides.ts:257"
       }
     },
     "/api/business-api-keys": {
@@ -10339,7 +10554,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/index.ts:439"
+        "x-source": "backend/index.ts:440"
       }
     },
     "/metrics": {
@@ -10369,7 +10584,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/index.ts:439"
+        "x-source": "backend/index.ts:440"
       }
     },
     "/api/internal/jobs/{name}": {

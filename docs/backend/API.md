@@ -1,6 +1,6 @@
 # Nodbusiness — API Documentation
 
-Last reviewed: 2026-12-24
+Last reviewed: 2026-12-27
 
 > **Scope:** this guide explains the main flows with examples. It does not
 > list every endpoint. The complete, generated list is
@@ -1717,6 +1717,26 @@ decision still stands the ban stays and is recorded as coming from it. A reverse
 removed content held for review gives the content back (DECISIONS 2026-12-25). The decision gets
 `appeal_pending = false`, `appeal_closed_at`, and `purge_after` = the later of 180 days after the decision and now
 (none after a reversal). Audit actions: `appeal.submit`, `appeal.upheld`, `appeal.reversed`.
+
+## Feed banner slides
+
+The feed's top banner (DECISIONS 2026-12-27). Nine built-in slides (`builtIn` key) come from `db/migrate143.js`.
+
+### GET /api/banner-slides
+Public. `200 { slides: [...] }`: the slides that are on, in order, at most 20, cached 60 s
+(`Cache-Control: public, max-age=60, stale-while-revalidate=300`). Each slide has `id`, `kind` (`file` or
+`youtube`), `title: { en, am }`, `thumbnail`, then `clip` and optional `video` (file) or `url` (youtube, as
+`https://www.youtube.com/watch?v=ID`; the thumbnail falls back to YouTube's), optional `captions: { en, am }`
+and `builtIn`.
+
+### GET · POST /api/banner-slides/admin · PATCH · DELETE /api/banner-slides/admin/:id · PUT /api/banner-slides/admin/order `{ "ids": [...] }`
+Admin only (`401` signed out, `403` otherwise). `GET` lists every slide (at most 200) with `maxActive: 20`. `POST`
+takes `kind`, `title_en` (1–80), `title_am` (≤ 80), and `youtube_url` (a YouTube link) or `clip_url` plus
+`thumbnail_url` (HTTPS, or this API's `/uploads/`); `201 { slide, activeLimitReached }` (saved switched off when 20
+are on). `PATCH` changes any of those or `active`; a built-in slide keeps its video (`422` for `kind`, `clip_url`,
+`thumbnail_url`, `video_url` or `youtube_url`). `PUT /order` takes every id once in the new order (`422` otherwise,
+`404` for an unknown id). `DELETE` removes an admin's own slide; a built-in one answers `409 BUILT_IN`. Audit actions:
+`banner_slide.create`, `banner_slide.update`, `banner_slide.reorder`, `banner_slide.delete`.
 
 ## Notifications
 

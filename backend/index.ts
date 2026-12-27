@@ -394,6 +394,7 @@ app.use('/api/upload',       require('./routes/upload'));
 app.use('/api/admin',        require('./routes/admin'));
 app.use('/api/search',       require('./routes/search'));
 app.use('/api/stories',      require('./routes/stories'));
+app.use('/api/banner-slides', require('./routes/bannerSlides')); // feed banner slides, managed by admins
 app.use('/api/reviews',      require('./routes/reviews'));
 app.use('/api/saves',        require('./routes/saves'));
 app.use('/api/moderation',   require('./routes/moderation'));

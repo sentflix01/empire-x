@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import ErrorBoundary from "@/components/ErrorBoundary";
-import FeedPromoBanner from "@/components/feed/FeedPromoBanner";
+import FeedBanner from "@/components/feed/FeedBanner";
 import BusinessShowroomFeed from "@/components/feed/BusinessShowroomFeed";
 import { useProfileView } from "@/lib/ProfileViewContext";
 
@@ -261,7 +261,7 @@ function Home() {
           <CreatePostForm user={user} onPostCreated={handlePostCreated} />
         </div>
       )}
-      <FeedPromoBanner isAuthenticated={isAuthenticated} />
+      <FeedBanner isAuthenticated={isAuthenticated} />
 
       {/* Company-owned announcements. This is intentionally separate from user profile/post tickers. */}
       <div data-page-guide="feed-content"><CompanyAnnouncementTicker /></div>

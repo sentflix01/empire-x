@@ -1932,5 +1932,18 @@
         "description": "API፣ Database፣ Redis እና Storage ሁኔቶቸ እዚህ ናቸው።"
       }
     }
+  },
+  "banner": {
+    "label": "ስለ Nodbusiness ቪዲዮዎች",
+    "carousel": "ተንሸራታች",
+    "slide": "ስላይድ",
+    "slideOf": "ስላይድ {{n}} ከ{{total}}",
+    "previous": "ያለፈው ቪዲዮ",
+    "next": "ቀጣይ ቪዲዮ",
+    "play": "አጫውት፦ {{title}}",
+    "pause": "ስላይዶቹን አቁም",
+    "resume": "ስላይዶቹን አጫውት",
+    "goTo": "ቪዲዮ {{n}}፦ {{title}}",
+    "playerDescription": "ቪዲዮው በድምፅ ይጫወታል። ወደ ገጹ ለመመለስ ይዝጉት።"
   }
 }
