@@ -1,6 +1,6 @@
 'use client';
 /**
- * The feed's top banner as a slider of videos (owner, 27 Dec 2026). PREVIEW.
+ * The feed's top banner as a slider of videos (owner, 27 Dec 2026; DECISIONS 2026-12-27).
  *
  * - Uploaded videos (`file` slides) play silently in the banner while their slide is shown.
  *   YouTube slides show only their thumbnail; YouTube's player loads after a tap.
@@ -10,7 +10,8 @@
  *   carousel). The pause button in the title pill satisfies WCAG 2.2.2 (Pause, Stop, Hide).
  * - Swipe, the arrows and the dots (under the banner) move by hand; the arrows and dots are the single-tap way
  *   (WCAG 2.5.7). With more than MAX_DOTS slides the dots become a "3 / 12" counter.
- * - Tapping the slide or its title opens the player window: the full video with sound.
+ * - Tapping the slide or its title opens the player window: the full video with sound, with
+ *   captions in the app's language when the slide has them (the built-in slides).
  * - The page's h1 ("Build Your Mini Website") stays for screen readers and search engines.
  */
 import Link from 'next/link';
@@ -23,7 +24,7 @@ import { youtubeId } from '@/lib/youtube';
 import { token } from '@/lib/colorTokens';
 
 const SWIPE = 40;
-const MAX_DOTS = 6;
+const MAX_DOTS = 10;
 
 function fill(text: string, values: Record<string, string | number>) {
   return Object.entries(values).reduce((s, [k, v]) => s.replaceAll(`{{${k}}}`, String(v)), text);
@@ -45,6 +46,8 @@ function useMotionOk() {
 export default function BannerSlider({ slides, isAuthenticated }: { slides: BannerSlide[]; isAuthenticated: boolean }) {
   const { t, i18n } = useTranslation();
   const tr = (key: string, fallback: string) => String(t(key, fallback));
+  /** A text with values: i18next fills them, and fill() covers a missing translation. */
+  const trv = (key: string, fallback: string, values: Record<string, string | number>) => fill(String(t(key, { defaultValue: fallback, ...values })), values);
   const am = i18n.language?.startsWith('am');
   const motionOk = useMotionOk();
   const [index, setIndex] = useState(0);
@@ -84,7 +87,7 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
   const open = (s: BannerSlide) => { setAuto(false); setPlaying(s); };
 
   if (!slide) return null;
-  const counter = fill(tr('banner.slideOf', 'Slide {{n}} of {{total}}'), { n: index + 1, total });
+  const counter = trv('banner.slideOf', 'Slide {{n}} of {{total}}', { n: index + 1, total });
   const arrow = (step: -1 | 1) => {
     const Icon = step < 0 ? ChevronLeft : ChevronRight;
     return (
@@ -172,7 +175,7 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
             <button
               type="button"
               onClick={() => open(slide)}
-              aria-label={fill(tr('banner.play', 'Play: {{title}}'), { title: titleOf(slide) })}
+              aria-label={trv('banner.play', 'Play: {{title}}', { title: titleOf(slide) })}
               className="flex h-10 min-w-0 items-center gap-2 rounded-l-full pl-1.5 pr-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
             >
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-primary">
@@ -204,7 +207,7 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
               key={s.id}
               type="button"
               onClick={() => go(i)}
-              aria-label={fill(tr('banner.goTo', 'Video {{n}}: {{title}}'), { n: i + 1, title: titleOf(s) })}
+              aria-label={trv('banner.goTo', 'Video {{n}}: {{title}}', { n: i + 1, title: titleOf(s) })}
               aria-current={i === index ? 'true' : undefined}
               className="flex h-6 min-w-6 items-center justify-center px-1"
             >
@@ -229,13 +232,15 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
               {playing.kind === 'file' ? (
                 <video
                   src={playing.video ?? playing.clip}
-                  poster={playing.thumbnail}
                   controls
                   autoPlay
                   playsInline
                   data-testid="banner-player-video"
                   className="max-h-[75dvh] w-full rounded-lg bg-black"
-                />
+                >
+                  {playing.captions?.en && <track kind="captions" src={playing.captions.en} srcLang="en" label="English" default={!am || !playing.captions.am} />}
+                  {playing.captions?.am && <track kind="captions" src={playing.captions.am} srcLang="am" label="አማርኛ" default={am} />}
+                </video>
               ) : (
                 <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-black">
                   <iframe

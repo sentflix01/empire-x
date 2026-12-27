@@ -3,7 +3,7 @@
 > Full ERD: `docs/architecture/ERD.md`
 > Migration files: `backend/db/migrate*.js`
 > Current migrations: **96** numbered files (`migrate.js`, then `migrate2.js` to `migrate97.js`; there is no `migrate52.js`). `migrate-all.js` runs them in numeric order; `migrate-demo.js` prepares the demo database
-> Last updated: 2026-12-24
+> Last updated: 2026-12-27
 
 ---
 
@@ -143,6 +143,7 @@ psql $DATABASE_URL -c "\dt"  # list all tables
 | `migrate140.js` | Appeal reversals undo only their own decision (DECISIONS 2026-12-25): `users.ban_decision_id`, the moderation decision that suspended the account (NULL for an admin's direct ban, the under-age restriction or a deleted account, which a reversed appeal never lifts). Backfills current bans from the newest standing ban decision made within 5 minutes of `banned_at`. Additive; rollback in the file header. |
 | `migrate141.js` | QA pass 2 smaller fixes (DECISIONS 2026-12-25, D-6): `gift_redemptions.idempotency_key` with a unique index per code, so a retried redemption is taken once; `webhook_events.endpoint` (`orders`, `subscriptions`; old rows `legacy`) with the primary key `(id, endpoint)`, so the two Stripe webhooks keep separate records. Rollback in the file header. |
 | `migrate142.js` | Business stories (DECISIONS 2026-12-25, "Stories on profile pictures"): `stories.business_id` (NULL is a personal story; set, the story belongs to that business and only its owner may post it; deleted with the business) and the partial index `idx_stories_business_live` on `(business_id, expires_at)`. Additive; rollback in the file header. |
+| `migrate143.js` | Feed banner slides (DECISIONS 2026-12-27, "The feed banner becomes a video slider the admin manages"): `banner_slides` (`kind` file or youtube, English and Amharic titles, thumbnail, clip, video or YouTube link, `position`, `active`, `created_by`; `builtin_key` and captions for built-in slides), the partial index on `position` WHERE active, and the nine built-in rows (fixed ids, `ON CONFLICT DO NOTHING`, so an admin's order and choices are kept). New table; rollback in the file header. |
 
 Mewacho and the other deferred areas are not mounted in the launch app. Their historical schemas and records are retained; see `docs/product/POST_LAUNCH_FEATURES.md` before considering data cleanup or a future rebuild.
 

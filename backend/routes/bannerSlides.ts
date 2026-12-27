@@ -1,5 +1,6 @@
 /**
- * Feed banner slides (owner, 27 Dec 2026). PREVIEW.
+ * Feed banner slides (owner, 27 Dec 2026; DECISIONS 2026-12-27 "The feed banner becomes a video
+ * slider the admin manages").
  *
  * GET  /api/banner-slides                — public: the active slides in order, at most MAX_ACTIVE.
  * GET  /api/banner-slides/admin          — admin: every slide, active or not.
@@ -11,6 +12,10 @@
  * A `file` slide is an uploaded short MP4 (POST /api/upload, MAX_FILE_SIZE_MB) that plays silently
  * in the banner; a `youtube` slide is a YouTube link shown as a thumbnail until tapped. Media URLs
  * must be HTTPS or this API's own /uploads/ (local storage). Every change is written to audit_logs.
+ *
+ * Built-in slides (`builtin_key`, added by db/migrate143.js: the banner clip and the landing page's
+ * eight videos) can be reordered, retitled and switched off, but keep their video and cannot be
+ * removed (409 BUILT_IN).
  */
 import { Router } from 'express';
 import type { Request, Response } from 'express';
@@ -47,9 +52,12 @@ function isMediaUrl(raw: unknown): boolean {
 type Row = {
   id: string; kind: 'file' | 'youtube'; title_en: string; title_am: string; thumbnail_url: string | null;
   clip_url: string | null; video_url: string | null; youtube_url: string | null; position: number; active: boolean;
+  builtin_key: string | null; captions_en: string | null; captions_am: string | null;
 };
 
-const COLUMNS = 'id, kind, title_en, title_am, thumbnail_url, clip_url, video_url, youtube_url, position, active';
+const COLUMNS = 'id, kind, title_en, title_am, thumbnail_url, clip_url, video_url, youtube_url, position, active, builtin_key, captions_en, captions_am';
+/** Fields a built-in slide keeps: its video comes with the app. */
+const MEDIA_FIELDS = ['kind', 'thumbnail_url', 'clip_url', 'video_url', 'youtube_url'] as const;
 
 /** The public shape, which components/feed/BannerSlider.tsx reads. */
 function publicSlide(r: Row) {
@@ -60,6 +68,8 @@ function publicSlide(r: Row) {
     title: { en: r.title_en, am: r.title_am || r.title_en },
     thumbnail: r.thumbnail_url ?? (id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : ''),
     ...(r.kind === 'file' ? { clip: r.clip_url, video: r.video_url ?? undefined } : { url: r.youtube_url }),
+    ...(r.captions_en ? { captions: { en: r.captions_en, am: r.captions_am ?? undefined } } : {}),
+    ...(r.builtin_key ? { builtIn: r.builtin_key } : {}),
   };
 }
 
@@ -201,6 +211,11 @@ router.patch('/admin/:id', async (req: Request, res: Response) => {
   try {
     const { rows: found } = await pool.query<Row>(`SELECT ${COLUMNS} FROM banner_slides WHERE id = $1`, [req.params.id]);
     if (!found[0]) { apiError.notFound(res, 'Slide not found.'); return; }
+    const changedMedia = MEDIA_FIELDS.filter((key) => fields[key] !== undefined);
+    if (found[0].builtin_key && changedMedia.length) {
+      apiError.validationError(res, 'A built-in slide keeps its video.', changedMedia.map((field) => ({ field, message: 'Built-in slides come with the app: switch it off and add your own instead.' })));
+      return;
+    }
     const next = { ...found[0], ...fields } as Row;
     const missing = sourceError(next.kind, next as Fields);
     if (missing) { apiError.validationError(res, 'Check the slide.', [missing]); return; }
@@ -224,7 +239,13 @@ router.patch('/admin/:id', async (req: Request, res: Response) => {
 
 router.delete('/admin/:id', async (req: Request, res: Response) => {
   try {
-    const { rows } = await pool.query<{ id: string }>('DELETE FROM banner_slides WHERE id = $1 RETURNING id', [req.params.id]);
+    const { rows: found } = await pool.query<{ builtin_key: string | null }>('SELECT builtin_key FROM banner_slides WHERE id = $1', [req.params.id]);
+    if (!found[0]) { apiError.notFound(res, 'Slide not found.'); return; }
+    if (found[0].builtin_key) {
+      res.status(409).json({ error: 'Built-in slides cannot be removed. Switch it off instead.', code: 'BUILT_IN' });
+      return;
+    }
+    const { rows } = await pool.query<{ id: string }>('DELETE FROM banner_slides WHERE id = $1 AND builtin_key IS NULL RETURNING id', [req.params.id]);
     if (!rows[0]) { apiError.notFound(res, 'Slide not found.'); return; }
     await auditLog({ ...auditActor(req), action: 'banner_slide.delete', entity_type: 'banner_slide', entity_id: rows[0].id });
     res.json({ ok: true });

@@ -1,4 +1,4 @@
-/** Feed banner slides API (backend/routes/bannerSlides.ts). PREVIEW. */
+/** Feed banner slides API (backend/routes/bannerSlides.ts; DECISIONS 2026-12-27). */
 import client from '@/lib/api/client';
 import type { BannerSlide } from '@/lib/bannerSlides';
 
@@ -13,9 +13,11 @@ export type AdminBannerSlide = {
   youtube_url: string | null;
   position: number;
   active: boolean;
+  /** Set for the nine built-in slides, which keep their video and cannot be removed. */
+  builtin_key: string | null;
 };
 
-export type BannerSlideInput = Partial<Omit<AdminBannerSlide, 'id' | 'position'>>;
+export type BannerSlideInput = Partial<Omit<AdminBannerSlide, 'id' | 'position' | 'builtin_key'>>;
 
 /** The active slides in order, for the feed. */
 export async function fetchBannerSlides(): Promise<BannerSlide[]> {

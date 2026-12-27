@@ -1,6 +1,6 @@
 'use client';
 /**
- * Admin → Banner slides (owner, 27 Dec 2026). PREVIEW.
+ * Admin → Banner slides (owner, 27 Dec 2026; DECISIONS 2026-12-27).
  *
  * Adds, orders and switches the feed banner's slides (backend/routes/bannerSlides.ts):
  * - Uploaded video: a short MP4 (the upload limit, 10 MB) that plays silently in the banner, plus a
@@ -8,6 +8,8 @@
  * - YouTube link: shown as a thumbnail until tapped; the picture is optional (YouTube's own is used).
  * Order: drag a row (mouse) or use its up and down buttons (keyboard, touch; WCAG 2.5.7).
  * At most `maxActive` slides are on at once; any number can be saved.
+ * Built-in slides (the banner clip and the landing page's eight videos) can be reordered and
+ * switched off, not removed.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -215,7 +217,7 @@ export default function BannerSlidesPanel() {
       <div>
         <h2 id="banner-slides-title" className="text-lg font-bold">Banner slides</h2>
         <p className="text-sm text-muted-foreground">
-          The slides at the top of the feed, in this order. {on} of {maxActive} on. With no slides on, the feed shows the built-in “Build your mini website” video.
+          The slides at the top of the feed, in this order. {on} of {maxActive} on. Nine are built in (the landing page’s videos): reorder them or switch them off. With every slide off, the feed shows “Build your mini website”.
         </p>
       </div>
 
@@ -259,6 +261,7 @@ export default function BannerSlidesPanel() {
                     {s.title_am && <p className="truncate text-xs text-muted-foreground" lang="am">{s.title_am}</p>}
                     <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
                       {s.kind === 'youtube' ? <><MonitorPlay className="h-3 w-3" aria-hidden="true" /> YouTube</> : <><Film className="h-3 w-3" aria-hidden="true" /> Uploaded video</>}
+                      {s.builtin_key && <span className="ml-1 rounded-full bg-primary-subtle px-1.5 py-px text-[10px] font-bold text-primary">Built-in</span>}
                       {!s.active && <span className="ml-1 rounded-full bg-foreground px-1.5 py-px text-[10px] font-bold text-background">Off</span>}
                     </p>
                   </div>
@@ -266,7 +269,9 @@ export default function BannerSlidesPanel() {
                     <Button type="button" variant="ghost" size="icon" className="h-9 w-9" disabled={i === 0} onClick={() => move(i, -1)} aria-label={`Move “${s.title_en}” up`}><ArrowUp className="h-4 w-4" aria-hidden="true" /></Button>
                     <Button type="button" variant="ghost" size="icon" className="h-9 w-9" disabled={i === slides.length - 1} onClick={() => move(i, 1)} aria-label={`Move “${s.title_en}” down`}><ArrowDown className="h-4 w-4" aria-hidden="true" /></Button>
                     <Switch checked={s.active} onCheckedChange={(v: boolean) => toggle(s, v)} aria-label={`Show “${s.title_en}” in the banner`} />
-                    <Button type="button" variant="ghost" size="icon" className="h-9 w-9 text-destructive" onClick={() => setRemoving(s)} aria-label={`Remove “${s.title_en}”`}><Trash2 className="h-4 w-4" aria-hidden="true" /></Button>
+                    {s.builtin_key
+                      ? <span className="w-9" aria-hidden="true" />
+                      : <Button type="button" variant="ghost" size="icon" className="h-9 w-9 text-destructive" onClick={() => setRemoving(s)} aria-label={`Remove “${s.title_en}”`}><Trash2 className="h-4 w-4" aria-hidden="true" /></Button>}
                   </div>
                 </li>
               );
