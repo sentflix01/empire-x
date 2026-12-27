@@ -35,6 +35,7 @@ import {
   ShieldAlert, ShoppingBag, Sparkles, Terminal, Trash2, TrendingUp,
   Users, X, XCircle, Zap,
   Building2,
+  Clapperboard,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -51,6 +52,7 @@ import ReportsQueue from '@/components/admin/ReportsQueue';
 import AppealsQueue from '@/components/admin/AppealsQueue';
 import EnterprisePanel from '@/components/admin/EnterprisePanel';
 import WebsitesPanel from '@/components/admin/WebsitesPanel';
+import BannerSlidesPanel from '@/components/admin/BannerSlidesPanel';
 import { fetchReports, removeAsAdmin, type ModerationReport } from '@/lib/api/moderation';
 
 // ── Tab definition ────────────────────────────────────────────────────────────
@@ -64,6 +66,7 @@ const TABS = [
   { key: 'reports',    label: 'Reports',       icon: AlertTriangle,color: 'text-destructive'     },
   { key: 'appeals',    label: 'Appeals',       icon: Scale,        color: 'text-primary'     },
   { key: 'verify',     label: 'Verification',  icon: BadgeCheck,   color: 'text-primary'    },
+  { key: 'banner',     label: 'Banner slides', icon: Clapperboard, color: 'text-primary'  },
   { key: 'flags',      label: 'Feature Flags', icon: Flag,         color: 'text-primary'  },
   { key: 'platform',   label: 'Platform',      icon: Server,       color: 'text-success'    },
   { key: 'deletions',  label: 'Deletions',     icon: Trash2,       color: 'text-destructive' },
@@ -951,6 +954,7 @@ function Admin() {
         )}
 
         {/* ══ Feature Flags ════════════════════════════════════════════════ */}
+        {tab === 'banner' && <BannerSlidesPanel />}
         {tab === 'flags' && <FeatureFlagsPanel />}
 
         {/* ══ Platform ═════════════════════════════════════════════════════ */}

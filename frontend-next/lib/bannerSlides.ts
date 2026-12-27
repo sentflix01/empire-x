@@ -7,8 +7,9 @@
  * - `youtube`: a YouTube link. The banner shows only its thumbnail; YouTube's player loads after
  *   a tap, in the player window, so the feed never loads YouTube by itself.
  *
- * PREVIEW: SAMPLE_SLIDES stand in for the admin's slides until the admin "Banner slides" page
- * exists. They are cut from the app's own promo videos (public/promo/samples).
+ * The feed reads the admin's slides from GET /api/banner-slides (Admin → Banner slides) and shows
+ * DEFAULT_SLIDES when none is on. SAMPLE_SLIDES (cut from the app's own promo videos,
+ * public/promo/samples) are unused since the admin page exists; kept for tests and demos.
  */
 export type BannerSlide = {
   id: string;
@@ -23,6 +24,21 @@ export type BannerSlide = {
 
 /** Each slide stays this long when the banner slides by itself (WCAG 2.2.2: it has a pause). */
 export const SLIDE_MS = 6000;
+
+/**
+ * The banner when no slide is on (Admin → Banner slides): the built-in "Build your mini website"
+ * clip, which the feed has shown since 13 Nov 2026.
+ */
+export const DEFAULT_SLIDES: BannerSlide[] = [
+  {
+    id: 'built-in-website',
+    kind: 'file',
+    title: { en: 'Build your mini website', am: 'ሚኒ ድረ-ገጽዎን ይገንቡ' },
+    thumbnail: '/promo/banner-1280x480-v2-poster.webp',
+    clip: '/promo/banner-640x240-v2.mp4',
+    video: '/promo/start-720x1280-v3.mp4',
+  },
+];
 
 /** A placeholder YouTube link: the admin's real links replace it. */
 const SAMPLE_YOUTUBE = 'https://www.youtube.com/watch?v=SAMPLE00000';
