@@ -1,6 +1,6 @@
 # Nodbusiness — Backend Security
 
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-27
 
 > Security is built in from the start. This document explains every layer of protection.
 > For known threats and their mitigations, see `docs/architecture/THREAT_MODEL.md`.
@@ -80,8 +80,20 @@ is in the logger's redact list, and a refusal holds for 24 hours per hashed emai
 `requireAuth` answers `AGE_CONFIRMATION_REQUIRED` / `AGE_RESTRICTED` (see `docs/backend/API.md`).
 This is a self-declaration, the weakest age-assurance method: the backstop is reporting and admin action.
 
+Emailed codes (QA pass 3, 27 Dec 2026, T-1 and T-4):
+- The **sign-up code** (`/verify-otp`, `/resend-otp`) works only for an account that is not verified yet. A
+  verified or unknown email gets no code and the same answer as a wrong code, so the reply never shows whether an
+  account exists. Resends are capped at 5 an hour per address, like sign-in codes.
+- Signing in with an emailed code goes only through `/login-code`, with its per-code, per-address and lockout
+  limits.
+- Every try of a sign-in code or a two-factor code is **counted before the code is compared** (an atomic counter
+  in `auth_security_state`), so guesses sent at the same moment cannot be compared more times than the limits
+  allow. A right code clears the counters.
+
 Every protected route uses `requireAuth`. Every admin route uses `requireAuth` + `requireAdmin`.
 Socket.IO handshakes run the same access-type check plus revocation and ban checks (fail-closed).
+Removing someone from a chat also takes the chat's room out of their saved Socket.IO sessions (kept up to 2 minutes
+for connection recovery), so a reconnect does not rejoin the chat or replay its messages (T-5).
 
 ---
 
@@ -226,6 +238,13 @@ if (order.buyer_id !== req.user.id && order.seller_id !== req.user.id && req.use
 ```
 
 Other ownership rules worth knowing:
+- **Who sees a post** is the same everywhere posts are listed (QA pass 3, T-2, T-3, T-9): the feed, hashtag pages,
+  search and trending all apply `feedFilterSql` (the author's "who sees my posts", blocks, mutes, hidden posts) or,
+  for guests, `guestPostSql`. Trending is one cached list for all members, so it holds public authors only.
+- **People lists** never show an email as a name and leave out blocked people and people who turned off "appear in
+  search" (suggestions, trending, T-7, T-9). `GET /api/profiles` is a lookup by `user_id`/`user_ids`; only an admin
+  may list without them (T-8).
+- **Moderated comments** (`removed_at` set) cannot be edited or reacted to, as posts (T-6).
 - **Product variants** (`PUT`/`DELETE /api/variants/:id`) resolve the variant's product and require
   `products.seller_id = req.user.id` or admin, like create. Missing variant → 404, someone else's → 403.
 - **Message forward** (`POST /api/messages/messages/:id/forward`) requires the caller to be a participant

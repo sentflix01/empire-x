@@ -17,7 +17,8 @@ import type { Request, Response } from 'express';
 import logger from '../lib/logger';
 import pool from '../db/pool';
 import { optionalAuth } from '../middleware/auth';
-import { notPrivateBusinessSql, ownerActiveSql, productNotPrivateSql } from '../lib/siteVisibility';
+import { announcementLiveSql, notPrivateBusinessSql, ownerActiveSql, productNotPrivateSql } from '../lib/siteVisibility';
+import { feedFilterSql } from '../lib/socialGraph';
 import { addressPublicSql, clampRadiusKm, haversineSql, roundedDistanceKm, snapPoint, snappedCoordinateSql } from '../lib/locationPrivacy';
 
 const router = Router();
@@ -174,9 +175,13 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
       if (date_from) { dP.push(date_from); dC.push(`p.created_at>=$${dP.length+2}`); }
       if (date_to)   { dP.push(date_to);   dC.push(`p.created_at<=$${dP.length+2}`); }
       const dW=dC.length?'AND '+dC.join(' AND '):'';
+      // The feed's rules apply to found posts too (QA pass 3, T-3): the author's "who sees my posts", blocks, mutes,
+      // hidden posts, and announcements only of live sites. The viewer is bound after the date values.
+      dP.push(req.user!.id);
+      const vis=`AND ${feedFilterSql(`$${dP.length+2}`)} AND ${announcementLiveSql('p')}`;
       let rows;
-      if (useFTS) { try { ({rows}=await pool.query(`SELECT p.id,p.author_id,p.author_name,p.author_avatar,p.content,p.post_type,p.like_count,p.comment_count,p.created_at,ts_rank(p.search_vector,to_tsquery('english',$1)) AS rank FROM posts p WHERE p.search_vector@@to_tsquery('english',$1) ${dW} ${realPostFilter} ORDER BY ${sort==='recent'?'p.created_at DESC':'rank DESC,p.like_count DESC'} LIMIT $2`,[tsQ,lim,...dP])); } catch { ({rows}=await pool.query(`SELECT p.id,p.author_id,p.author_name,p.content,p.post_type,p.like_count,p.comment_count,p.created_at FROM posts p WHERE p.content ILIKE $1 ${dW} ${realPostFilter} ORDER BY ${sort==='recent'?'p.created_at DESC':'p.like_count DESC'} LIMIT $2`,[ilike,lim,...dP])); } }
-      else { ({rows}=await pool.query(`SELECT p.id,p.author_id,p.author_name,p.content,p.post_type,p.like_count,p.comment_count,p.created_at FROM posts p WHERE p.content ILIKE $1 ${dW} ${realPostFilter} ORDER BY ${sort==='recent'?'p.created_at DESC':'p.like_count DESC'} LIMIT $2`,[ilike,lim,...dP])); }
+      if (useFTS) { try { ({rows}=await pool.query(`SELECT p.id,p.author_id,p.author_name,p.author_avatar,p.content,p.post_type,p.like_count,p.comment_count,p.created_at,ts_rank(p.search_vector,to_tsquery('english',$1)) AS rank FROM posts p WHERE p.search_vector@@to_tsquery('english',$1) ${dW} ${realPostFilter} ${vis} ORDER BY ${sort==='recent'?'p.created_at DESC':'rank DESC,p.like_count DESC'} LIMIT $2`,[tsQ,lim,...dP])); } catch { ({rows}=await pool.query(`SELECT p.id,p.author_id,p.author_name,p.content,p.post_type,p.like_count,p.comment_count,p.created_at FROM posts p WHERE p.content ILIKE $1 ${dW} ${realPostFilter} ${vis} ORDER BY ${sort==='recent'?'p.created_at DESC':'p.like_count DESC'} LIMIT $2`,[ilike,lim,...dP])); } }
+      else { ({rows}=await pool.query(`SELECT p.id,p.author_id,p.author_name,p.content,p.post_type,p.like_count,p.comment_count,p.created_at FROM posts p WHERE p.content ILIKE $1 ${dW} ${realPostFilter} ${vis} ORDER BY ${sort==='recent'?'p.created_at DESC':'p.like_count DESC'} LIMIT $2`,[ilike,lim,...dP])); }
       R.posts = rows;
     }
     // Distances leave the server rounded to 0.5 km; nobody's exact spot can be worked out.

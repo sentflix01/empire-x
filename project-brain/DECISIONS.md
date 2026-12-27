@@ -4892,3 +4892,47 @@ items in the open list until confirmed.
   window; (4) remove the `BUYER_CONTACT_FIELDS` check in PUT `/:id`; (5) the migrate141 rollback (keeps one row per
   event id); (6) the old `verifyCode` in `lib/appeals.ts`. Tests: `backend/test/db/qaPass2SmallFixes.db.test.js`,
   `backend/__tests__/couponGuessLimit.test.ts`, `frontend-next/test/gifts/giftCards.test.tsx`.
+
+### 2026-12-27 — QA pass 3 fixes (T-1 to T-9)
+
+**Status:** Accepted. The owner chose "High and medium" for the QA pass 3 findings on 27 Dec 2026
+(`note/2026-12-24-qa-pass/README.md`, "Pass 3"). These are bug fixes to rules already decided; no new product
+choice.
+
+**Decision:**
+1. **Sign-up codes (T-1).** `/verify-otp` and `/resend-otp` act only on accounts that are not verified yet. A
+   verified or unknown email gets no code and the same answer as a wrong code. Resends are capped at 5 an hour per
+   address, the same as sign-in codes. Signing in with an emailed code goes only through `/login-code`.
+2. **Counted before compared (T-4).** Each try of a sign-in code or a two-factor code is counted, atomically, before
+   the code is compared, as appeal codes have been since D-6.
+3. **One rule for who sees a post (T-2, T-3, T-9).** Hashtag pages, search and trending use the feed's filter
+   (`feedFilterSql`, or `guestPostSql` for guests). Trending is one cached list for all members, so it holds only
+   posts by authors whose posts are public.
+4. **People lists (T-7, T-8, T-9).** Suggestions never show an email as a name and leave out unverified, banned,
+   deleted and blocked people, people with no name, and people who turned off "appear in search" (the owner
+   accepted leaving those out). Trending's people leave out "not in search" accounts. `GET /api/profiles` needs
+   `user_id` or `user_ids`; only an admin may list everyone.
+5. **Removed chat members (T-5).** Removing someone from a chat also takes the chat's room out of their saved
+   Socket.IO sessions, so a reconnect within 2 minutes does not rejoin it.
+6. **Moderated comments (T-6)** cannot be edited or reacted to, as moderated posts.
+
+**Sources:** OWASP ASVS 5.0 V6.3.1, V6.6.3 (authentication), V8.2 and V8.3.1 (authorization); OWASP API Security
+Top 10:2023 API1, API2, API3, API4; OWASP Top 10:2025 A01, A07; GDPR Art. 5(1)(c) and 25.
+
+**Rejected:**
+- Turning off Socket.IO connection state recovery for T-5. It would also close the leak, but members would miss
+  messages sent during a short drop.
+- Showing "Member" in place of a missing name in suggestions. It is an English word in every language; leaving
+  unnamed accounts out is simpler.
+
+**How to reverse:** each part is a small, separate change.
+- (1) the `is_verified = FALSE` conditions and the `otp_issued:` cap in `routes/auth.ts`;
+- (2) the counter order in `/login-code/verify` and `/mfa/verify`;
+- (3) `tagPostVisibleSql` in `routes/hashtags.ts`, the `vis` clause in `routes/search.ts`, the `authorVisibleSql`
+  clause in `routes/trending.ts`;
+- (4) `SUGGESTABLE_SQL` in `routes/suggestions.ts`, the `isAdminBrowse` check in `routes/profiles.ts`;
+- (5) `dropRoomFromSavedSessions` in `socket.ts`;
+- (6) the `removed_at IS NULL` lookups in `routes/posts.ts`.
+
+Tests: `backend/test/db/qaPass3Fixes.db.test.js`, `backend/test/db/mfa.db.test.js` (counted first),
+`backend/__tests__/socketSavedSessions.test.ts`.

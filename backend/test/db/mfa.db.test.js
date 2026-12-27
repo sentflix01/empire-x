@@ -111,6 +111,20 @@ describe('signing in', () => {
     expect(status.body.recovery_codes_left).toBe(9);
   });
 
+  // QA pass 3, T-4: each try is counted before the code is checked, so a burst cannot try more codes than the limit.
+  it('counts a try before checking it: with the limit used up, even a right recovery code is refused', async () => {
+    const { body } = await login(person);
+    await pool.query(
+      `INSERT INTO auth_security_state (key, count, expires_at) VALUES ($1, 5, NOW() + INTERVAL '15 minutes')
+       ON CONFLICT (key) DO UPDATE SET count = 5, expires_at = EXCLUDED.expires_at`, [`mfa_failed:${person.id}`]);
+    const res = await request(app).post('/api/auth/mfa/verify').send({ mfa_token: body.mfa_token, code: recovery[1] });
+    expect(res.status).toBe(401);
+    expect(res.body.access_token).toBeUndefined();
+    await pool.query("DELETE FROM auth_security_state WHERE key LIKE $1", [`mfa_%${person.id}`]);
+    const status = await request(app).get('/api/auth/mfa/status').set(auth(person));
+    expect(status.body.recovery_codes_left).toBe(9); // the refused code was not used up
+  });
+
   it('locks after 5 wrong codes', async () => {
     const { body } = await login(person);
     for (let i = 0; i < 5; i++) await request(app).post('/api/auth/mfa/verify').send({ mfa_token: body.mfa_token, code: '000001' });

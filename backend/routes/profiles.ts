@@ -213,8 +213,16 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
   const redis = getRedis();
   const { user_id, profile_type, sort = '-created_at', limit = 50 } = req.query as Record<string, string>;
   const includePrivateFields = !!req.user?.id && user_id === req.user.id;
+  // The list is a lookup by person (QA pass 3, T-8). Browsing everyone would ignore "appear in search" and blocks,
+  // which /api/search honours, so only an admin may list without user_id or user_ids. Checked before the cache, and
+  // an admin's list is never cached.
+  const isAdminBrowse = !user_id && req.query.user_ids === undefined;
+  if (isAdminBrowse && req.user?.role !== 'admin') {
+    res.status(422).json({ error: 'Give user_id or user_ids. To find people, use search.', code: 'VALIDATION_ERROR' });
+    return;
+  }
   const cacheKey = `cache:profiles:list:v2:${new URLSearchParams({ ...req.query as Record<string, string>, realOnly: req.realOnly ? '1' : '0', viewer: req.user ? 'member' : 'guest' }).toString()}`;
-  if (!redis.isNoOp && !includePrivateFields) {
+  if (!redis.isNoOp && !includePrivateFields && !isAdminBrowse) {
     try {
       const cached = await (redis as RedisClient).get(cacheKey);
       if (cached) {
@@ -255,7 +263,7 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
       values,
     );
     const safeRows = await redactUnpaidBusinessProfiles(rows, req.user?.id);
-    if (!redis.isNoOp && !includePrivateFields) (redis as RedisClient).setex(cacheKey, 60, JSON.stringify(safeRows)).catch(() => undefined);
+    if (!redis.isNoOp && !includePrivateFields && !isAdminBrowse) (redis as RedisClient).setex(cacheKey, 60, JSON.stringify(safeRows)).catch(() => undefined);
     res.set('X-Cache', 'MISS');
     res.json(safeRows);
   } catch { res.status(500).json({ error: 'Failed to fetch profiles' }); }

@@ -404,6 +404,9 @@ router.post('/register', async (req: Request, res: Response) => {
 // 900,000-value space within the 15-minute OTP window.
 const OTP_ATTEMPT_MAX = 10;
 const OTP_ATTEMPT_TTL = 15 * 60; // matches OTP expiry
+/** Sign-up code resends per address per hour (the same cap as sign-in codes). */
+export const OTP_RESENDS_PER_HOUR = 5;
+const OTP_RESEND_WINDOW_SECONDS = 60 * 60;
 
 router.post('/verify-otp', async (req: Request, res: Response) => {
   const { email, otpCode } = req.body as { email?: string; otpCode?: string };
@@ -416,16 +419,14 @@ router.post('/verify-otp', async (req: Request, res: Response) => {
     const { rows } = await pool.query<{
       id: string; otp_code: string | null; otp_expires: Date | null;
       is_demo: boolean; is_seed: boolean; onboarding_mode: 'demo' | 'real' | null;
-    }>('SELECT id, otp_code, otp_expires, is_demo, is_seed FROM users WHERE email = $1', [email.toLowerCase()]);
+    }>('SELECT id, otp_code, otp_expires, is_demo, is_seed FROM users WHERE email = $1 AND is_verified = FALSE', [email.toLowerCase()]);
 
-    if (!rows.length) {
-      apiError.notFound(res, 'User not found');
-      return;
-    }
+    // Only an account that is not verified yet takes a sign-up code (QA pass 3, T-1). A verified or unknown email
+    // gets the same answer as a wrong code, so the reply shows neither whether the account exists nor a way to sign
+    // in to it with an emailed code (sign-in codes go through /login-code, with its own limits).
     const user = rows[0];
-
-    if (!user.otp_code || !user.otp_expires) {
-      apiError.validationError(res, 'No verification code is pending. Request a new code.');
+    if (!user || !user.otp_code || !user.otp_expires) {
+      apiError.validationError(res, 'Invalid verification code');
       return;
     }
 
@@ -505,15 +506,22 @@ router.post('/resend-otp', async (req: Request, res: Response) => {
   }
 
   // Always return 200 — prevents email enumeration (same pattern as /forgot-password)
-  res.json({ message: 'If an account exists, a new verification code has been sent.' });
+  res.json({ message: 'If this account still needs a verification code, a new one has been sent.' });
 
   try {
+    // Sign-up codes go only to accounts that are not verified yet (QA pass 3, T-1), and at most
+    // OTP_RESENDS_PER_HOUR an hour to one address, as sign-in codes are.
     const { rows } = await pool.query<{ id: string; is_banned: boolean }>(
-      'SELECT id, is_banned FROM users WHERE email = $1',
+      'SELECT id, is_banned FROM users WHERE email = $1 AND is_verified = FALSE',
       [email.toLowerCase()],
     );
     if (!rows.length) return;
     if (rows[0].is_banned) return;
+    const resends = await incrementCounter(`otp_issued:${email.toLowerCase()}`, OTP_RESEND_WINDOW_SECONDS);
+    if (resends > OTP_RESENDS_PER_HOUR) {
+      if (resends === OTP_RESENDS_PER_HOUR + 1) logger.warn({ userId: rows[0].id }, 'Sign-up code resends over the hourly limit; no more codes sent this hour');
+      return;
+    }
 
     const otp = generateOtp();
     const otpHash = hashOtp(otp);
@@ -678,6 +686,11 @@ const LOGIN_CODES_PER_HOUR = 5;
 /** Counts a wrong sign-in code for this address; locks it at the hourly limit. */
 async function recordLoginCodeFailure(email: string, userId: string | null): Promise<void> {
   const failures = await incrementCounter(`login_code_failures:${email}`, LOGIN_CODE_WINDOW_SECONDS);
+  await lockIfOverLoginCodeLimit(email, userId, failures);
+}
+
+/** Locks the address (and cancels the code) once `failures` reaches the hourly limit. */
+async function lockIfOverLoginCodeLimit(email: string, userId: string | null, failures: number): Promise<void> {
   if (failures < LOGIN_CODE_FAILURES_PER_HOUR) return;
   await setValue(`lockout:${email}`, 1, LOCKOUT_TTL_SECONDS);
   if (userId) {
@@ -752,13 +765,17 @@ router.post('/login-code/verify', async (req: Request, res: Response) => {
       invalid();
       return;
     }
-    if (!user.otp_expires || new Date() > new Date(user.otp_expires) || !verifyOtp(code, user.otp_code)) {
-      const attempts = await incrementCounter(`login_code_attempts:${email}`, LOGIN_CODE_TTL_SECONDS).catch(() => 0);
+    // Every try is counted before the code is compared (QA pass 3, T-4): guesses sent at the same moment are each
+    // counted first, so a burst cannot be compared more times than the limits allow. A right code clears both.
+    const attempts = await incrementCounter(`login_code_attempts:${email}`, LOGIN_CODE_TTL_SECONDS).catch(() => 0);
+    const failures = await incrementCounter(`login_code_failures:${email}`, LOGIN_CODE_WINDOW_SECONDS);
+    const overLimit = attempts > LOGIN_CODE_ATTEMPT_MAX || failures > LOGIN_CODE_FAILURES_PER_HOUR;
+    if (overLimit || !user.otp_expires || new Date() > new Date(user.otp_expires) || !verifyOtp(code, user.otp_code)) {
       if (attempts >= LOGIN_CODE_ATTEMPT_MAX) {
         await pool.query('UPDATE users SET otp_code = NULL, otp_expires = NULL WHERE id = $1', [user.id]);
         await clearValue(`login_code_attempts:${email}`).catch(() => undefined);
       }
-      await recordLoginCodeFailure(email, user.id);
+      await lockIfOverLoginCodeLimit(email, user.id, failures);
       invalid();
       return;
     }
@@ -929,9 +946,11 @@ router.post('/mfa/verify', async (req: Request, res: Response) => {
       res.status(429).json({ error: 'Too many wrong codes. Try again in 15 minutes.', code: 'MFA_LOCKED' });
       return;
     }
-    const matched = await checkSecondFactor(userId, code, { allowRecovery: true, requireEnabled: true });
+    // Counted before the check (QA pass 3, T-4), so codes sent at the same moment cannot all be tried.
+    const failures = await incrementCounter(failedKey, MFA_LOCK_SECONDS);
+    const matched = failures <= MFA_MAX_FAILURES
+      && await checkSecondFactor(userId, code, { allowRecovery: true, requireEnabled: true });
     if (!matched) {
-      const failures = await incrementCounter(failedKey, MFA_LOCK_SECONDS);
       if (failures >= MFA_MAX_FAILURES) {
         await setValue(lockKey, 1, MFA_LOCK_SECONDS);
         await clearValue(failedKey);

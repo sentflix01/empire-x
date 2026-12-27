@@ -36,3 +36,5 @@ User profile system: fetch/upsert profile rows, follow/unfollow toggle inside a 
 **Machine catalog:** `backend/api-catalog.json` (regenerate: `npm run docs:api`).
 
 **Contract:** follows the standard handler pipeline — see `../index.md`.
+
+**List (27 Dec 2026, QA pass 3, T-8):** `GET /` needs `user_id` or `user_ids` (422 otherwise); only an admin may list without them, and an admin's list is never cached.

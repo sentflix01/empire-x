@@ -1,5 +1,18 @@
 # Project Brain Changelog
 
+## 2026-12-27 — QA pass 3 fixes: sign-up codes, who sees a post, people lists
+
+- The sign-up code no longer signs in to verified accounts, and resends are capped (T-1). Sign-in and two-factor
+  code tries are counted before the comparison (T-4).
+- Hashtag pages, search and trending follow the author's "who sees my posts" and blocks (T-2, T-3, T-9).
+- Suggestions never show an email and leave out blocked and "not in search" people (T-7). The unfiltered profile
+  list is admin-only (T-8).
+- A removed chat member no longer gets the chat back after a reconnect (T-5). Moderated comments cannot be edited
+  (T-6).
+- Closing the page guide no longer scrolls the page to the footer in Safari (focus goes back without scrolling);
+  this was the WebKit landing e2e failure.
+- DECISIONS 2026-12-27 "QA pass 3 fixes"; tests in `backend/test/db/qaPass3Fixes.db.test.js`.
+
 ## 2026-12-27 — QA pass 3 findings
 
 - QA pass 3 reviewed accounts, messaging and social, and business websites and search. It found 20 issues (3 high)
