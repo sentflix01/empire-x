@@ -571,7 +571,8 @@ router.put('/:postId/comments/:commentId', requireAuth, async (req: Request, res
   if (!content) { res.status(422).json({ error: 'content must be a non-empty string' }); return; }
   if (content.length > 2000) { res.status(422).json({ error: 'content is too long' }); return; }
   try {
-    const { rows: [comment] } = await pool.query('SELECT author_id FROM comments WHERE id=$1 AND post_id=$2', [req.params.commentId, req.params.postId]);
+    // A comment removed or hidden by moderators stays as it was (evidence), as posts do (QA pass 3, T-6).
+    const { rows: [comment] } = await pool.query('SELECT author_id FROM comments WHERE id=$1 AND post_id=$2 AND removed_at IS NULL', [req.params.commentId, req.params.postId]);
     if (!comment) { res.status(404).json({ error: 'Comment not found' }); return; }
     if (comment.author_id !== req.user!.id) { res.status(403).json({ error: 'Forbidden' }); return; }
     const { rows: [updated] } = await pool.query('UPDATE comments SET content=$1, edited_at=NOW(), updated_at=NOW() WHERE id=$2 RETURNING *', [content, req.params.commentId]);
@@ -583,7 +584,7 @@ router.put('/:postId/comments/:commentId/reaction', requireAuth, async (req: Req
   const { reaction } = req.body as { reaction?: unknown };
   if (!isReaction(reaction)) { res.status(422).json({ error: 'invalid_reaction', message: 'React with a single emoji.' }); return; }
   try {
-    const { rows: [comment] } = await pool.query('SELECT author_id FROM comments WHERE id=$1 AND post_id=$2', [req.params.commentId, req.params.postId]);
+    const { rows: [comment] } = await pool.query('SELECT author_id FROM comments WHERE id=$1 AND post_id=$2 AND removed_at IS NULL', [req.params.commentId, req.params.postId]);
     if (!comment || !(await viewerMaySeePost(req.params.postId, req.user!.id)) || await isBlockedEitherWay(comment.author_id, req.user!.id)) {
       res.status(404).json({ error: 'Comment not found' }); return;
     }

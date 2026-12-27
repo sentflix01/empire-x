@@ -1,5 +1,16 @@
 # Project Brain Changelog
 
+## 2026-12-27 — QA pass 3 fixes: sign-up codes, who sees a post, people lists
+
+- The sign-up code no longer signs in to verified accounts, and resends are capped (T-1). Sign-in and two-factor
+  code tries are counted before the comparison (T-4).
+- Hashtag pages, search and trending follow the author's "who sees my posts" and blocks (T-2, T-3, T-9).
+- Suggestions never show an email and leave out blocked and "not in search" people (T-7). The unfiltered profile
+  list is admin-only (T-8).
+- A removed chat member no longer gets the chat back after a reconnect (T-5). Moderated comments cannot be edited
+  (T-6).
+- DECISIONS 2026-12-27 "QA pass 3 fixes"; tests in `backend/test/db/qaPass3Fixes.db.test.js`.
+
 ## 2026-12-27 — The feed banner is a video slider the admin manages; a language button for guests
 
 - Owner decision (DECISIONS 2026-12-27): the feed banner slides through videos every 6 s, moved by arrows, dots or
