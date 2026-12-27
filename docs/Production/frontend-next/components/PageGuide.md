@@ -23,3 +23,8 @@ Extracted facts (auto):
 ## 4. What does it touch?
 
 **Source:** `frontend-next/components/PageGuide.tsx`
+
+**Closing (27 Dec 2026):** focus goes back to the launcher with `focus({ preventScroll: true })`. The hidden
+launcher sits at the end of the page and Safari scrolls a focused element into view, so closing the guide used to
+jump the visitor to the footer (seen as the WebKit landing e2e "closed by clicking outside it" failing on #547
+and #550). Test: `test/PageGuide.test.tsx`, "gives focus back to its launcher without scrolling".
