@@ -1,5 +1,13 @@
 # Project Brain Changelog
 
+## 2026-12-27 — QA pass 3 owner choices: blocks, followers, pins, two-factor
+
+- Blocked either way, a profile answers "not found" (T-21).
+- You can remove a follower from Privacy and Security (T-22). Follow requests come later.
+- Only admins pin in groups and channels, and 3 pins per chat is enforced on the server (T-23, T-14).
+- Accounts with no password confirm two-factor changes with an emailed code; turn-off tries are capped (T-24).
+- DECISIONS 2026-12-27 "QA pass 3 owner choices"; tests in `backend/test/db/qaPass3Choices.db.test.js`.
+
 ## 2026-12-27 — QA pass 3 fixes: sign-up codes, who sees a post, people lists
 
 - The sign-up code no longer signs in to verified accounts, and resends are capped (T-1). Sign-in and two-factor

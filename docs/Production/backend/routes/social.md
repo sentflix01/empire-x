@@ -33,3 +33,9 @@ Newly introduced as part of recent development; see source and git history for t
 ## 4. What does it touch?
 
 **Source:** `backend/routes/social.ts`
+
+## Followers (27 Dec 2026, QA pass 3, T-22; owner: "Accept all four")
+
+- `GET /api/social/people?kind=followers` lists the people who follow me, beside `blocked`, `muted` and `restricted`.
+- `DELETE /api/social/followers/:userId` removes that follower: the follow row goes, and both counts go down by one, in one transaction. It answers 204 whether or not they followed me, so it does not reveal who follows whom. They are not told and may follow again; blocking stops that.
+- Follow requests for "followers only" profiles are the planned next step (DECISIONS 2026-12-27, owner choices); not built yet.

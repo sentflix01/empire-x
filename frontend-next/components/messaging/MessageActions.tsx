@@ -25,11 +25,13 @@ export interface MessageActionHandlers {
   onClose: () => void;
 }
 
-export default function MessageActions({ message, me, pinned, reducedMotion = false, ...h }: MessageActionHandlers & {
+export default function MessageActions({ message, me, pinned, reducedMotion = false, canPin = true, ...h }: MessageActionHandlers & {
   message: ChatMessage | null;
   me?: string | null;
   pinned: boolean;
   reducedMotion?: boolean;
+  /** False in a group or channel for someone who is not an admin: only admins pin there (QA pass 3, T-23). */
+  canPin?: boolean;
 }) {
   const { t } = useTranslation();
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -101,7 +103,7 @@ export default function MessageActions({ message, me, pinned, reducedMotion = fa
                     {can.reply && <Item icon={<CornerUpLeft className="h-5 w-5" />} label={t('common.reply')} onClick={h.onReply} />}
                     {can.copy && <Item icon={<Copy className="h-5 w-5" />} label={t('common.copy')} onClick={h.onCopy} />}
                     {can.forward && <Item icon={<Forward className="h-5 w-5" />} label={t('messages.forwardShort')} onClick={h.onForward} />}
-                    {can.pin && <Item icon={pinned ? <PinOff className="h-5 w-5" /> : <Pin className="h-5 w-5" />} label={pinned ? t('messages.unpin') : t('messages.pin')} onClick={h.onPin} />}
+                    {can.pin && canPin && <Item icon={pinned ? <PinOff className="h-5 w-5" /> : <Pin className="h-5 w-5" />} label={pinned ? t('messages.unpin') : t('messages.pin')} onClick={h.onPin} />}
                     {can.edit && <Item icon={<Pencil className="h-5 w-5" />} label={t('common.edit')} onClick={h.onEdit} />}
                     {can.deleteForMe && <Item icon={<Trash2 className="h-5 w-5" />} label={t('common.delete')} destructive onClick={() => setConfirmDelete(true)} />}
                     {can.report && <Item icon={<Flag className="h-5 w-5" />} label={t('common.report')} destructive onClick={h.onReport} />}

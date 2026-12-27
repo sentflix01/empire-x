@@ -38,3 +38,5 @@ User profile system: fetch/upsert profile rows, follow/unfollow toggle inside a 
 **Contract:** follows the standard handler pipeline — see `../index.md`.
 
 **List (27 Dec 2026, QA pass 3, T-8):** `GET /` needs `user_id` or `user_ids` (422 otherwise); only an admin may list without them, and an admin's list is never cached.
+
+**Blocks (27 Dec 2026, QA pass 3, T-21; owner: "Accept all four"):** when either person has blocked the other, `GET /by-user/:userId` and `GET /:id` answer 404 "Profile not found", and `GET /?user_id=` / `?user_ids=` leave that profile out. Your own profile is always shown. The member list cache key now holds the viewer id (`cache:profiles:list:v3`), so one member's filtered list is never served to another.

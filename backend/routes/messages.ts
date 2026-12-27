@@ -1315,6 +1315,16 @@ router.get('/search', requireAuth, searchLimiter, async (req: Request, res: Resp
 // ── Pin & Save ────────────────────────────────────────────────────────────────
 
 const pinLimiter = perUser(30, "You're pinning too quickly. Wait a moment.");
+/** Pins per chat (DECISIONS M5); enforced here, not only in the app (QA pass 3, T-14). */
+const MAX_PINS_PER_CHAT = 3;
+
+/**
+ * Who may pin and unpin (QA pass 3, T-23; owner, 27 Dec 2026): both people in a direct chat; only admins in a group
+ * or channel, since a pin shows for everyone. A site admin acting on a report may too.
+ */
+function mayPin(req: Request, found: { conv: { type: string }; role: 'admin' | 'member' | null }): boolean {
+  return found.conv.type === 'dm' ? Boolean(found.role) || isAdmin(req) : found.role === 'admin' || isAdmin(req);
+}
 const saveLimiter = perUser(60, "You're saving too quickly. Wait a moment.");
 
 /** POST /api/messages/messages/:id/pin — pin a message in its conversation */
@@ -1327,12 +1337,32 @@ router.post('/messages/:id/pin', requireAuth, pinLimiter, async (req: Request, r
     );
     if (!msg) { apiError.notFound(res, 'Message not found'); return; }
     const found = await loadForMember(req, res, String(msg.conversation_id)); if (!found) return;
+    if (!mayPin(req, found)) { apiError.forbidden(res, 'Only admins can pin messages in this chat'); return; }
     const pinnedAt = new Date().toISOString();
-    await pool.query(
-      `INSERT INTO pinned_messages (conversation_id, message_id, pinned_by, pinned_at)
-       VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING`,
-      [msg.conversation_id, msg.id, req.user!.id, pinnedAt],
-    );
+    // The chat row is locked while the pins are counted, so two pins at the same moment cannot pass the cap.
+    const db = await pool.connect();
+    try {
+      await db.query('BEGIN');
+      await db.query('SELECT id FROM conversations WHERE id=$1 FOR UPDATE', [msg.conversation_id]);
+      const { rows: [{ n }] } = await db.query<{ n: number }>(
+        'SELECT COUNT(*)::int AS n FROM pinned_messages WHERE conversation_id=$1 AND message_id<>$2', [msg.conversation_id, msg.id]);
+      if (n >= MAX_PINS_PER_CHAT) {
+        await db.query('ROLLBACK');
+        res.status(409).json({ error: `A chat can have up to ${MAX_PINS_PER_CHAT} pinned messages. Unpin one first.`, code: 'PIN_LIMIT' });
+        return;
+      }
+      await db.query(
+        `INSERT INTO pinned_messages (conversation_id, message_id, pinned_by, pinned_at)
+         VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING`,
+        [msg.conversation_id, msg.id, req.user!.id, pinnedAt],
+      );
+      await db.query('COMMIT');
+    } catch (err) {
+      try { await db.query('ROLLBACK'); } catch { /* connection already gone */ }
+      throw err;
+    } finally {
+      db.release();
+    }
     emitMessagePinned(String(msg.conversation_id), {
       message_id: String(msg.id),
       pinned_by: String(req.user!.id),
@@ -1353,6 +1383,7 @@ router.delete('/messages/:id/pin', requireAuth, pinLimiter, async (req: Request,
     );
     if (!msg) { apiError.notFound(res, 'Message not found'); return; }
     const found = await loadForMember(req, res, String(msg.conversation_id)); if (!found) return;
+    if (!mayPin(req, found)) { apiError.forbidden(res, 'Only admins can unpin messages in this chat'); return; }
     await pool.query(
       'DELETE FROM pinned_messages WHERE message_id=$1 AND conversation_id=$2',
       [msg.id, msg.conversation_id],

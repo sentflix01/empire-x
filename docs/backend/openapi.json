@@ -12672,7 +12672,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/messages.ts:1321"
+        "x-source": "backend/routes/messages.ts:1331"
       },
       "delete": {
         "operationId": "delete_messages_messages_id_pin",
@@ -12710,7 +12710,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/messages.ts:1347"
+        "x-source": "backend/routes/messages.ts:1377"
       }
     },
     "/api/messages/conversations/{convId}/pins": {
@@ -12750,7 +12750,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/messages.ts:1369"
+        "x-source": "backend/routes/messages.ts:1400"
       }
     },
     "/api/messages/saved/{id}": {
@@ -12793,7 +12793,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/messages.ts:1390"
+        "x-source": "backend/routes/messages.ts:1421"
       },
       "delete": {
         "operationId": "delete_messages_saved_id",
@@ -12831,7 +12831,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/messages.ts:1407"
+        "x-source": "backend/routes/messages.ts:1438"
       }
     },
     "/api/messages/saved": {
@@ -12858,7 +12858,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/messages.ts:1419"
+        "x-source": "backend/routes/messages.ts:1450"
       }
     },
     "/api/messages/share-product": {
@@ -12888,7 +12888,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/messages.ts:1440"
+        "x-source": "backend/routes/messages.ts:1471"
       }
     },
     "/api/messages/{id}": {
@@ -12931,7 +12931,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/messages.ts:1493"
+        "x-source": "backend/routes/messages.ts:1524"
       },
       "delete": {
         "operationId": "delete_messages_id",
@@ -12969,7 +12969,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/messages.ts:1494"
+        "x-source": "backend/routes/messages.ts:1525"
       }
     },
     "/api/messages/{id}/for-me": {
@@ -13009,7 +13009,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/messages.ts:1495"
+        "x-source": "backend/routes/messages.ts:1526"
       }
     },
     "/api/messages/{id}/forward": {
@@ -13052,7 +13052,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/messages.ts:1496"
+        "x-source": "backend/routes/messages.ts:1527"
       }
     },
     "/api/auth/mfa/status": {
@@ -13079,7 +13079,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/mfa.ts:47"
+        "x-source": "backend/routes/mfa.ts:97"
       }
     },
     "/api/auth/mfa/setup": {
@@ -13109,7 +13109,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/mfa.ts:65"
+        "x-source": "backend/routes/mfa.ts:115"
       }
     },
     "/api/auth/mfa/enable": {
@@ -13139,7 +13139,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/mfa.ts:86"
+        "x-source": "backend/routes/mfa.ts:136"
       }
     },
     "/api/auth/mfa/disable": {
@@ -13169,7 +13169,37 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/mfa.ts:106"
+        "x-source": "backend/routes/mfa.ts:156"
+      }
+    },
+    "/api/auth/mfa/email-code": {
+      "post": {
+        "operationId": "post_auth_mfa_email_code",
+        "tags": [
+          "mfa"
+        ],
+        "summary": "POST /api/auth/mfa/email-code",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/mfa.ts:191"
       }
     },
     "/api/auth/mfa/recovery-codes": {
@@ -13199,7 +13229,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/mfa.ts:132"
+        "x-source": "backend/routes/mfa.ts:218"
       }
     },
     "/api/moderation/report": {
@@ -15563,7 +15593,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/profiles.ts:165"
+        "x-source": "backend/routes/profiles.ts:173"
       }
     },
     "/api/profiles/me/follows": {
@@ -15590,7 +15620,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/profiles.ts:179"
+        "x-source": "backend/routes/profiles.ts:187"
       }
     },
     "/api/profiles/follows": {
@@ -15617,7 +15647,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/profiles.ts:186"
+        "x-source": "backend/routes/profiles.ts:194"
       }
     },
     "/api/profiles/{id}": {
@@ -15655,7 +15685,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/profiles.ts:193"
+        "x-source": "backend/routes/profiles.ts:201"
       },
       "put": {
         "operationId": "put_profiles_id",
@@ -15696,7 +15726,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/profiles.ts:309"
+        "x-source": "backend/routes/profiles.ts:319"
       }
     },
     "/api/profiles": {
@@ -15721,7 +15751,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/profiles.ts:212"
+        "x-source": "backend/routes/profiles.ts:220"
       },
       "post": {
         "operationId": "post_profiles",
@@ -15749,7 +15779,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/profiles.ts:272"
+        "x-source": "backend/routes/profiles.ts:282"
       }
     },
     "/api/profiles/me/upsert": {
@@ -15779,7 +15809,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/profiles.ts:289"
+        "x-source": "backend/routes/profiles.ts:299"
       }
     },
     "/api/profiles/me/ticker": {
@@ -15809,7 +15839,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/profiles.ts:327"
+        "x-source": "backend/routes/profiles.ts:337"
       }
     },
     "/api/profiles/follow/{targetUserId}": {
@@ -15852,7 +15882,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/profiles.ts:353"
+        "x-source": "backend/routes/profiles.ts:363"
       }
     },
     "/api/proxy/{showroomId}/{sectionKey}": {
@@ -17773,6 +17803,46 @@
         "x-source": "backend/routes/social.ts:117"
       }
     },
+    "/api/social/followers/{userId}": {
+      "delete": {
+        "operationId": "delete_social_followers_userId",
+        "tags": [
+          "social"
+        ],
+        "summary": "DELETE /api/social/followers/{userId}",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/social.ts:145"
+      }
+    },
     "/api/social/privacy": {
       "get": {
         "operationId": "get_social_privacy",
@@ -17797,7 +17867,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/social.ts:147"
+        "x-source": "backend/routes/social.ts:176"
       },
       "put": {
         "operationId": "put_social_privacy",
@@ -17825,7 +17895,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/social.ts:155"
+        "x-source": "backend/routes/social.ts:184"
       }
     },
     "/api/stories": {

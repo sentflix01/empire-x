@@ -4936,3 +4936,35 @@ Top 10:2023 API1, API2, API3, API4; OWASP Top 10:2025 A01, A07; GDPR Art. 5(1)(c
 
 Tests: `backend/test/db/qaPass3Fixes.db.test.js`, `backend/test/db/mfa.db.test.js` (counted first),
 `backend/__tests__/socketSavedSessions.test.ts`.
+
+### 2026-12-27 — QA pass 3 owner choices (T-21 to T-24)
+
+**Status:** Confirmed by the owner ("Accept all four", 27 Dec 2026). Recorded in
+`note/2026-12-24-qa-pass/README.md`, Pass 3, "Needs the owner".
+
+**T-21: blocks hide profiles both ways.** When either person has blocked the other, each one's profile answers
+"not found" (`/profiles/by-user/:id`, `/profiles/:id`) and drops out of profile lookups. The blocker undoes it in
+Privacy and Security, and in a chat. Sources: Instagram, Facebook and X hide a blocker's profile; OWASP API1:2023
+(object-level access). Rejected: showing a reduced profile (still confirms the account and shows the photo).
+
+**T-22: the owner can remove a follower.** `DELETE /api/social/followers/:userId`, and a "Followers" list with
+"Remove" in Privacy and Security. The person is not told and may follow again; blocking stops that. Follow requests
+for "followers only" profiles are the next step and are not built yet (they need a new table, inbox and notices).
+Sources: Instagram "Remove follower", X "Remove this follower". Rejected for now: follow requests (bigger change).
+
+**T-23: pins.** In groups and channels only chat admins (and site admins) pin and unpin; in a direct chat both
+people do. The 3-pin cap is enforced on the server too (T-14, same handler; 409 `PIN_LIMIT`). Sources: Telegram and
+WhatsApp let admins restrict pinning in groups; channels only admins post. Rejected: any member pinning (one
+member can change what everyone sees).
+
+**T-24: two-factor for accounts with no password.** Turning it on or off asks for a 6-digit code emailed to the
+account (10 minutes, 5 tries, works once, 5 an hour, stored only as a salted hash in `auth_security_state`; no
+migration). Turning it off and new recovery codes count every try first, 5 in 15 minutes. Sources: OWASP ASVS 5.0
+V6 (re-authentication before changing authentication factors), NIST SP 800-63B. Rejected: a fresh Google
+sign-in (needs the Google button in the settings screen and a second OAuth flow; it can be added later beside the
+email code); no check (a stolen session could lock the owner out).
+
+**How to reverse:** each is in one handler: `hiddenByBlock` in `routes/profiles.ts`; the followers route and
+`followers` kind in `routes/social.ts`; `mayPin` and `MAX_PINS_PER_CHAT` in `routes/messages.ts`;
+`identityConfirmed`, `manageTryAllowed` and `/email-code` in `routes/mfa.ts`. Tests:
+`backend/test/db/qaPass3Choices.db.test.js`.
