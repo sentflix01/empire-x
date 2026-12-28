@@ -91,6 +91,17 @@ describe('BusinessProfile', () => {
     expect((props.item as { title: string }).title).toBe('Phone Repair');
   });
 
+  it('keeps the logo in its small box, beside the business name', async () => {
+    showroomFilter.mockResolvedValue([]);
+    render(<BusinessProfile profile={profile} business={{ ...business, business_logo_url: 'https://cdn.example.com/logo.png' }} user={{ id: 'owner-1' }} isOwner />);
+
+    // SafeImage fills its nearest positioned parent; that must be the logo's own box, not the whole header bar.
+    const box = (await screen.findByAltText('Abebe Electronics')).closest('.relative')!;
+    expect(box.className).toMatch(/\bw-7 h-7\b/);
+    expect(box.textContent).toBe('');
+    expect(box.nextElementSibling?.textContent).toBe('Abebe Electronics');
+  });
+
   it('links the owner to edit the Studio site', async () => {
     showroomFilter.mockResolvedValue([site]);
     render(<BusinessProfile profile={profile} business={business} user={{ id: 'owner-1' }} isOwner />);
