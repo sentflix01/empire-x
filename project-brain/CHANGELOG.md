@@ -1,5 +1,14 @@
 # Project Brain Changelog
 
+## 2026-12-28 — Code scanning: sign-in accepts only our own sites, 20 alerts down to 11
+
+- Every write under `/api/auth` now checks the Origin header. Before, another website could post a sign-in form and
+  leave a visitor signed in to the attacker's account (login CSRF); only refresh, logout and Demo were checked.
+- Cookies are parsed only for `/api/auth`; the Demo cookie is read by name (`backend/lib/cookies.ts`). This also ends
+  GitHub's "Locations for an alert exceeded limits" warning.
+- Nine alerts are fixed in code. The other 11 (10 in tests, 1 false positive) are for the owner to dismiss:
+  `note/2026-12-22-code-scanning/README.md`, "Update, 28 December 2026".
+
 ## 2026-12-28 — QA pass 3 low items: feed, stories, uploads, websites
 
 - Voting in a poll no longer breaks the post card (T-25). Votes at the same moment are all counted, and polls follow

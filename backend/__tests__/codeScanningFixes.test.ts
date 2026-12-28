@@ -3,10 +3,10 @@
  * (note/2026-12-22-code-scanning/README.md).
  */
 import path from 'path';
-import cookieParser from 'cookie-parser';
 import express from 'express';
 import request from 'supertest';
 import pool from '../db/pool';
+import { cookieValue } from '../lib/cookies';
 import { originMatcher, refuseCrossSiteCookieWrites } from '../lib/corsOrigins';
 import { parseIntent } from '../lib/copilot';
 import { importProductImage } from '../lib/productLookup';
@@ -54,7 +54,6 @@ describe('sorting never uses the caller\'s text as SQL', () => {
 
 describe('writes that carry the Demo cookie', () => {
   const app = express();
-  app.use(cookieParser());
   app.use(refuseCrossSiteCookieWrites('demo_session', originMatcher(['https://shop.example'])));
   app.all('/x', (_req, res) => { res.json({ ok: true }); });
   const call = (method: 'get' | 'post', origin?: string, cookie = 'demo_session=t') => {
@@ -80,6 +79,15 @@ describe('writes that carry the Demo cookie', () => {
     expect((await call('get', 'https://evil.example')).status).toBe(200);
     expect((await call('post', 'https://evil.example', '')).status).toBe(200);
   });
+});
+
+describe('reading one cookie by name', () => {
+  it.each([
+    [undefined, undefined], ['', undefined], ['other=1', undefined], ['xdemo_session=1', undefined],
+    ['a=1; demo_session=t.o.k=; b=2', 't.o.k='], ['demo_session=a%20b', 'a b'],
+    ['demo_session=first; demo_session=second', 'first'],
+    ['demo_session=%E0%A4%A', '%E0%A4%A'], // broken encoding is still a cookie, so it is refused, not ignored
+  ])('%p gives %p', (header, value) => { expect(cookieValue(header, 'demo_session')).toBe(value); });
 });
 
 describe('importing a product photo', () => {
