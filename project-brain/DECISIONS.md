@@ -5059,3 +5059,18 @@ email code); no check (a stolen session could lock the owner out).
   leave the keyboard problems).
 - **How to reverse:** `components/feed/BusinessShowroomFeed.tsx`, the `Dialog.Root` block back to plain elements.
 - **Consequences:** `components/feed/BusinessShowroomFeed.tsx`, `test/feed/businessFeed.test.tsx`.
+
+### 2026-12-28 — A stuck deploy stops before the migrations, within 10 minutes
+
+- **Status:** Accepted (owner, 28 Dec 2026, "add the time limit and merge when checks pass").
+- **Decision owner:** Project owner
+- **Problem:** on 28 Dec 2026 the checkout step of the deploy's migration job hung for 66 minutes (it takes about 10
+  seconds). Only one deploy runs at a time, so every later release would have waited too.
+- **Decision:** the steps before the migrations have time limits (checkout 3 minutes, Node setup 2, install 3, certificate
+  1, connection check 1: 10 in total). A stuck step fails the deploy before the database is touched, nothing is released,
+  and the run can be started again with "Re-run failed jobs".
+- **Options rejected:** one 10-minute limit on the whole job (it could stop a migration partway and leave its changes
+  half-applied); no limit (GitHub's own limit is 6 hours).
+- **How to reverse:** `.github/workflows/deploy.yml`, remove `timeout-minutes` from the steps of the `migrate` job.
+- **Consequences:** `.github/workflows/deploy.yml`, `docs/infrastructure/CI_CD_PIPELINE.md`,
+  `frontend-next/test/deployGuard.test.ts`.

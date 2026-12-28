@@ -1,6 +1,6 @@
 # Nodbusiness — CI/CD Pipeline
 
-> **Last updated:** 2026-12-22
+> **Last updated:** 2026-12-28
 > **Status:** Current — describes the workflows in `.github/workflows/`.
 > **Platform:** GitHub Actions
 > **Stack:** Render (backend) + Vercel (frontend) + Supabase
@@ -152,6 +152,7 @@ Detects whether `frontend-next/` changed since the last commit whose frontend ac
 Runs `node db/migrate-all.js` against the production Supabase database.
 - Uses `secrets.DATABASE_URL`: the Supabase **session pooler, port 5432** — not the 6543 transaction pooler the app uses ([ENVIRONMENT_VARIABLES.md § Database](../operations/ENVIRONMENT_VARIABLES.md#database), audit NB-016)
 - Verifies the database connection first; missing credentials or a failed connection blocks deployment
+- The steps before the migrations (checkout, Node setup, install, certificate, connection check) have time limits, 10 minutes in total (since 28 Dec 2026, when a checkout hung for 66 minutes and held up every deploy). The migration steps have none on purpose: stopping one partway can leave its changes half-applied
 - Idempotent — safe to run on every deploy
 - Then migrates the Demo database with `db/migrate-demo.js` when `secrets.DEMO_DATABASE_URL` is set (skipped with a notice otherwise). The script refuses to run if the Demo URL points at the Real database. A Demo migration failure blocks the deploy, because the new backend runs the same SQL against Demo.
 
@@ -310,6 +311,7 @@ git commit -m "docs: update README [skip ci]"
 |---|---|---|
 | CI backend job hangs > 15 min | Open handles in tests | `--forceExit` is set — job will be killed at 15 min timeout |
 | Deploy skipped after CI | CI concluded with `failure` or `cancelled` | Fix failing tests/typecheck, push again |
+| Deploy fails in `migrate` with "timed out" before "Run migrations" | A runner or network fault; the database was not touched and nothing was released | Open the run and choose "Re-run failed jobs" |
 | Migrations skipped | `DATABASE_URL` secret missing | Add `DATABASE_URL` to GitHub Secrets |
 | Demo sessions get 500 on feed/trending after a deploy | Demo DB not migrated (`DEMO_DATABASE_URL` secret missing) | Add the secret, then run `migrate:demo` once (see `docs/operations/DEMO_WORKSPACE_DEPLOYMENT.md`) |
 | Render deploy not triggered | `RENDER_DEPLOY_HOOK_URL` missing | Get from Render → service → Settings → Deploy Hook |
