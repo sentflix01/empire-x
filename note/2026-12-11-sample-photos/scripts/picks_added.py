@@ -524,8 +524,8 @@ A = {
 # H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.py, which is kept as the record of
 # the first pick. The photo record is in ../added_photos.json. Applied by add_items.py, merged by gen.py.
 H = {
-  # Was "7-Xj2RU-Wg0", candles in a church, no school: now a bright classroom with wooden benches (batch 122).
-  "Religious School": "id:T921iC2fkJk",
+  # Was "7-Xj2RU-Wg0", candles in a church, no school: now an open book on a wooden table in daylight (batch 122).
+  "Religious School": "id:TyLkABvK9Hk",
   # Was "ZH4FUYiaczY", hands and papers in the dark: now hands signing a paper on a bright wooden desk (batch 121).
   "Business Registration": "id:zghx6KQgZyY",
   # Was "x1FP6K79ZYU", a black and white photo of a car: now a car with a roof box parked below mountains (batch 120).
@@ -811,8 +811,8 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
-  # Was "diCnQaalDWU", a blurred plan: now hands drawing with a compass and ruler (batch 122).
-  "Engineering": {"diCnQaalDWU": "id:91UEobSc4Ks"},
+  # Was "diCnQaalDWU", a blurred plan: now precision-made metal gears (batch 122).
+  "Engineering": {"diCnQaalDWU": "id:6wGG9k0lffU"},
   # Was "MtZ1v9186Ow", a dark device on a table: now a field and harvest machines from above (batch 122).
   "Farm Software": {"MtZ1v9186Ow": "id:pXZKOUBI-Gs"},
   # Was "wMaaDQJMauw", candles in a dark room: now an oil bottle with a blank label among flowers (batch 122).
