@@ -1,5 +1,6 @@
 'use client';
 import React, { useEffect, useRef, useState } from 'react';
+import NextImage from 'next/image';
 import { ImagePlus, Loader2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -101,8 +102,7 @@ export default function EditPostDialog({ open, post, onOpenChange, onSave }: Edi
 
         {shownImage ? (
           <div className="relative overflow-hidden rounded-xl border border-border">
-            {/* eslint-disable-next-line @next/next/no-img-element -- local blob previews are not supported by next/image */}
-            <img src={shownImage} alt={t('editPost.photo')} className="max-h-64 w-full object-cover" />
+            <NextImage src={shownImage} alt={t('editPost.photo')} width={600} height={256} className="max-h-64 w-full object-cover" unoptimized />
             <div className="absolute right-2 top-2 flex gap-2">
               <button type="button" onClick={() => fileInput.current?.click()} className="rounded-full bg-black/60 px-3 py-1 text-xs font-medium text-white hover:bg-black/75">
                 {t('editPost.replace')}

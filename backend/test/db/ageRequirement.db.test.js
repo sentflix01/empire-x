@@ -10,7 +10,6 @@
  */
 const request = require('supertest');
 const express = require('express');
-const cookieParser = require('cookie-parser');
 const { pool, createUser, accessToken, deleteUser, tag } = require('./helpers');
 const migrate99 = require('../../db/migrate99');
 
@@ -29,7 +28,6 @@ const { requireAuth } = require('../../middleware/auth');
 function buildApp() {
   const app = express();
   app.use(express.json());
-  app.use(cookieParser());
   app.use('/api/auth', require('../../routes/auth'));
   app.get('/api/orders', requireAuth, (_req, res) => res.json({ ok: true }));
   return app;

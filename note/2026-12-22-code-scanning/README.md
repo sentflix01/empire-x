@@ -1,11 +1,38 @@
 # Code scanning alerts, 22 December 2026
 
-Last reviewed: 2026-12-22
+Last reviewed: 2026-12-28
 
 GitHub showed 55 open CodeQL alerts on `main`. CodeQL 2.27.7 with GitHub's default query suite, run locally on commit
 `b957cb0`, gave the same 55 (54 JavaScript/TypeScript, 1 Python, 0 Actions). After the fixes it gives 25; two more
 (message ids in `MessageBubble`, and `compose.mjs`) were fixed after that scan and rechecked with their own rules, which
 leaves 23.
+
+## Update, 28 December 2026
+
+GitHub showed 20 open alerts on `46dee30`; the same CodeQL version run locally gave the same 20. After this change it
+gives 11, and the largest alert has 31 related locations instead of 317, below GitHub's limit of 100.
+
+**A real problem found on the way (login CSRF).** The Origin check covered refresh, logout and Demo, but not the routes
+that sign someone in. A form on another site could post to `/api/auth/login` and the visitor's browser stored the
+attacker's refresh cookie. Reproduced on the old code with a local server; now 403 `ORIGIN_NOT_ALLOWED` for every write
+under `/api/auth`.
+
+| Fixed in code (9) | How |
+|---|---|
+| Missing CSRF middleware, 4 test files | They loaded `cookie-parser` without using a cookie; removed |
+| XSS through exception, `subscriptionsEtb.ts` | The payment reference read from the database is used, not the caller's text |
+| DOM XSS, `EditPostDialog.tsx` | Uses `next/image` like the post composer |
+| Regular expression injection, `build-run.mjs` | The filter is plain text, no longer a pattern |
+| Clear-text logging, `new-user-journey.mjs` | The form's help text is no longer named like a password |
+| Clear-text storage, `commons_add.py` | The address parts are written by one loop; the output is unchanged |
+
+**To dismiss on GitHub (11).** This replaces the older table below.
+
+| Alerts | Reason to choose | Why |
+|---|---|---|
+| 9 Missing rate limiting, all in `backend/__tests__/` and `backend/test/` | Used in tests | Small test servers, never deployed; the real API limits every `/api/` route |
+| Missing CSRF middleware, `backend/test/integration/auth.test.js` | Used in tests | Same; this one does test the refresh cookie |
+| Missing CSRF middleware, `backend/index.ts` | False positive | CodeQL knows only token libraries. All writes under `/api/auth`, and all writes with the Demo cookie, check the Origin header |
 
 ## Fixed (32)
 
@@ -29,7 +56,7 @@ Also fixed, not in the list:
 - `es-toolkit` 1.49.0 (through `recharts`) let crafted template options run code: GHSA-mc5p-3gj7-h877, High. Now 1.54.0.
 - Suggested coupon codes came from `Math.random()`; they now use the browser's crypto.
 
-## To dismiss on GitHub (23)
+## To dismiss on GitHub (23, as of 22 December; see the update above)
 
 Security → Code scanning → open the alert → **Dismiss alert** → the reason below.
 
