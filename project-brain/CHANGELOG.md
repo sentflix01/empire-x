@@ -433,6 +433,7 @@
 - Sample photos batch 118: eleven dark, repeated or unclear photos and photos with readable names replaced (Patent Agent, Perfume Shop, Photography Class, Photo Tour, Real Estate Appraisal, Religious Products, Pet Shop, Organic Certification, Public Speaking). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 119: seven photos that were dark, repeated, unclear or showed an operator's name replaced (Tour Charter, Travel Agency, Tattoo Studio, Taxi Service, Spice Farm, Seed Multiplication, Soil Testing). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 120: seven dark or misleading photos replaced (Food Delivery, Auto Body Repair, Engineering, Tourist Car Rental, Driving School, Funeral Services, Language School). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 121: seven dark, black and white or unclear photos replaced (Business Registration, Motorcycle Parts, Sleep Clinic, Vocational Training, Bicycle Shop, Tire Shop, Men's Grooming). Details in `note/2026-12-11-sample-photos/README.md`.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

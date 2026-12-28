@@ -524,6 +524,8 @@ A = {
 # H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.py, which is kept as the record of
 # the first pick. The photo record is in ../added_photos.json. Applied by add_items.py, merged by gen.py.
 H = {
+  # Was "ZH4FUYiaczY", hands and papers in the dark: now hands signing a paper on a bright wooden desk (batch 121).
+  "Business Registration": "id:zghx6KQgZyY",
   # Was "x1FP6K79ZYU", a black and white photo of a car: now a car with a roof box parked below mountains (batch 120).
   "Tourist Car Rental": "id:WDHcOVyRv9Q",
   # Was "S0cqn0mZU0E", an old car in a nearly colourless workshop: now a masked car in a bright paint booth (batch 120).
@@ -683,7 +685,8 @@ B = {
   # Was "5OXE3KjDEfI", feet with a strong red tint: now bare feet resting on a chair (batch 104).
   "Podiatry": "id:x_3gyC42btc",
   # Was "DE9MM2voqKc", an almost black bedroom: now a white bed and pillow in morning light (batch 103).
-  "Sleep Clinic": "id:-Fe_er8ZTuU",
+  # Was "-Fe_er8ZTuU", grey crumpled sheets: now a tidy bed with pillows and a lamp (batch 121).
+  "Sleep Clinic": "id:BRRyLhy0CsY",
   # Was "zwZpdhoTbU0", an empty entrance hall: now a parent's hands holding a newborn's feet (batch 102).
   "Fertility Clinic": "id:OfxmdkoyeX4",
   # Was "iBDIsJLDaIQ", bare stems in a greenhouse: now rows of flowers in a greenhouse (batch 99).
@@ -804,6 +807,14 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "pu20JkUx--A", barber tools in black and white: now barber scissors and combs on a wooden table (batch 121).
+  "Men's Grooming": {"pu20JkUx--A": "id:sjjvyTFsnW8"},
+  # Was "vVLrfAzmWYw", tyres in black and white: now stacked tyres in colour (batch 121).
+  "Tire Shop": {"vVLrfAzmWYw": "id:IkpseSg-68E"},
+  # Was "GDMvjF8rdAc", a dark crowded shop: now colourful bicycle wheels in a row (batch 121).
+  "Bicycle Shop": {"GDMvjF8rdAc": "id:cghJazlsiH0"},
+  # Was "vhD935nRvpo", only sparks: now a hand shaping wood on a lathe (batch 121).
+  "Vocational Training": {"vhD935nRvpo": "id:eu9jP2COm74"},
   # Was "ELlinjlfwL8", dark, unclear shoots: now a young green plant in soil (batch 119).
   "Seed Multiplication": {"ELlinjlfwL8": "id:4KnaYSLHnAI"},
   # Was "_GA3iiDLryA", dark ginger, the second ginger photo: now green cardamom pods (batch 119).
@@ -856,7 +867,8 @@ G = {
   # Was "vjGgvZiWfcM", an old empty rowing boat: now passengers on a cruise boat on a turquoise lake (batch 111).
   "Lake Cruise": {"vjGgvZiWfcM": "id:x5uyPHLRf9k"},
   # Was "9eqnehkywxE", mostly empty road: now a drive chain and sprockets (batch 111).
-  "Motorcycle Parts": {"9eqnehkywxE": "id:hLx0ruAdXsU"},
+  # Was "9Wv4gU5bk_s", a dark shock absorber: now a motorcycle's rear wheel, chain and shock absorber by day (batch 121).
+  "Motorcycle Parts": {"9eqnehkywxE": "id:hLx0ruAdXsU", "9Wv4gU5bk_s": "id:fPvrcZvf6Xg"},
   # Was "ZZVDfKqkGJ0", a dark corner with baskets: now hand-woven baskets from above (batch 110).
   "Souvenir Shop": {"ZZVDfKqkGJ0": "id:vAFxysfR-kE"},
   # Was "8-s5QuUBtyM", a dark pitch at night: now runners on a red track, from above (batch 110).
