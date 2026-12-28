@@ -1042,6 +1042,12 @@
   "shell": {
     "tryDemo": "ማሳያውን ይሞክሩ"
   },
+  "postCard": {
+    "voteFailed": "ድምፅዎን ማስቀመጥ አልተቻለም።",
+    "loadMoreComments": "ተጨማሪ አስተያየቶችን አሳይ",
+    "showMoreReplies": "ተጨማሪ ምላሾችን አሳይ",
+    "loadMoreFailed": "ተጨማሪ መጫን አልተቻለም። እንደገና ይሞክሩ።"
+  },
   "orderStatus": {
     "confirmContact": "ይህን ቦታ ለማቆየት ከ{{time}} በፊት በኢሜይል የላክንልዎትን ሊንክ ይክፈቱ። እስከዚያ ድረስ ንግዱ አያየውም፤ ቦታውም የሚቆየው እስከዚያ ሰዓት ብቻ ነው።",
     "contactConfirmed": "ቦታው ተረጋግጧል። ንግዱ አሁን ያየዋል።",

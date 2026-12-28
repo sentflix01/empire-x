@@ -425,6 +425,13 @@ export const entities = {
       const res = await client.get<Comment[]>(`/api/posts/${filterObj.post_id}/comments`, { params: { sort, limit } });
       return res.data;
     },
+    /** The next page after `after`: top-level comments with their first replies, or one thread's replies with `parentId`. */
+    async page(postId: string, { after, parentId, limit }: { after?: { id: string; created_at?: string }; parentId?: string; limit: number }) {
+      const res = await client.get<Comment[]>(`/api/posts/${postId}/comments`, {
+        params: { limit, ...(after ? { after: after.created_at, after_id: after.id } : {}), ...(parentId ? { parent_id: parentId } : {}) },
+      });
+      return res.data;
+    },
     async create(data: { post_id: string; [key: string]: unknown }) {
       const { post_id, ...rest } = data;
       const res = await client.post<Comment>(`/api/posts/${post_id}/comments`, rest);

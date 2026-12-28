@@ -1,5 +1,27 @@
 # Project Brain Changelog
 
+## 2026-12-28 — QA pass 3 low items: feed, stories, uploads, websites
+
+- Voting in a poll no longer breaks the post card (T-25). Votes at the same moment are all counted, and polls follow
+  the post's visibility and blocks (T-16).
+- Comments load 100 at a time, with "Load more comments" and "Show more replies" (T-20).
+- A story counts one view per person; its replies hide blocked people and stop at the newest 100 (T-17).
+- "People you may know" leaves out blocked and "not in search" people, and stays fast for popular accounts (T-10).
+- Upload forms limit text fields (T-18). Creating a website no longer shows database errors (T-19).
+- DECISIONS 2026-12-28 "QA pass 3 low items: feed, stories, uploads, websites"; tests in
+  `backend/test/db/qaPass3LowFeed.db.test.js`.
+
+## 2026-12-28 — QA pass 3 low items: messages
+
+- A message you deleted for yourself no longer shows in search, pins or its reactions (T-11).
+- Saved holds only messages from chats you are in (T-12).
+- A block stops reactions and pins in a direct chat; you can still take your own reaction back (T-13).
+- A request from a website with no linked business waits in Requests unless the receiver follows the sender (T-15).
+- The chat list can be filtered by business again (T-20, first half).
+- People added to a chat together are always saved in the same order, names beside the right ids (found by the full
+  test run; it was already on main).
+- DECISIONS 2026-12-28 "QA pass 3 low items: messages"; tests in `backend/test/db/qaPass3Low.db.test.js`.
+
 ## 2026-12-27 — Nothing floats over dialogs; the first banner slide's phone is clear of the title
 
 - Owner decision (DECISIONS 2026-12-27, update): the shared dialog, sheet and alert dialog are `aria-modal`, so the
@@ -404,6 +426,7 @@
 - Sample photos batch 116: eight dark, repeated or unclear photos replaced (Horse Riding, Gas Station, Home Healthcare, Irrigation, Ice Supply, Hair Salon, Herbal Beauty, Hospitality Training). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 117: eight repeated, dark or unclear gallery photos replaced (Natural Soap, Music Instruments, Men's Salon, Maternity Clinic, Oncology Center, Online Learning, Mailing Service, Extension Services). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 118: eleven dark, repeated or unclear photos and photos with readable names replaced (Patent Agent, Perfume Shop, Photography Class, Photo Tour, Real Estate Appraisal, Religious Products, Pet Shop, Organic Certification, Public Speaking). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 119: seven photos that were dark, repeated, unclear or showed an operator's name replaced (Tour Charter, Travel Agency, Tattoo Studio, Taxi Service, Spice Farm, Seed Multiplication, Soil Testing). Details in `note/2026-12-11-sample-photos/README.md`.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

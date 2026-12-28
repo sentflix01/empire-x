@@ -6,6 +6,7 @@ import { requireSignInForPersonal, notPrivateBusinessSql, ownerActiveSql } from 
 import { personProfileJoin } from '../lib/personProfile';
 import { uuidParams } from '../lib/uuidParams';
 import { notBlockedSql } from '../lib/socialGraph';
+import { cursorKeySql, readCursor, readLimit } from '../lib/commentCursor';
 import { isEnabled } from '../lib/featureFlags';
 import { liveSubscriptionSql } from '../lib/liveBusinessSql';
 
@@ -152,8 +153,12 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
 router.post('/:id/view', requireAuth, async (req: Request, res: Response) => {
   try {
     if (!await visibleStory(req.params.id, req.user!.id)) { res.status(404).json({ error: 'Story not found or expired' }); return; }
-    await pool.query('INSERT INTO story_views (story_id, viewer_id) VALUES ($1,$2) ON CONFLICT DO NOTHING', [req.params.id, req.user!.id]);
-    await pool.query('UPDATE stories SET view_count=view_count+1 WHERE id=$1', [req.params.id]);
+    // One view per person: the count goes up only when this viewer is new (QA pass 3, T-17).
+    await pool.query(
+      `WITH added AS (INSERT INTO story_views (story_id, viewer_id) VALUES ($1,$2) ON CONFLICT DO NOTHING RETURNING story_id)
+       UPDATE stories SET view_count=view_count+1 WHERE id IN (SELECT story_id FROM added)`,
+      [req.params.id, req.user!.id],
+    );
     res.json({ success: true });
   } catch { res.status(500).json({ error: 'Failed to record view' }); }
 });
@@ -172,10 +177,23 @@ router.post('/:id/reactions', requireAuth, async (req: Request, res: Response) =
   } catch { res.status(500).json({ error: 'Failed to react to story' }); }
 });
 
+const MAX_STORY_REPLIES = 100;
+
+/** The newest replies, oldest first. `before` and `before_id` (the first reply you have) page back. */
 router.get('/:id/comments', requireAuth, async (req: Request, res: Response) => {
   try {
     if (!await visibleStory(req.params.id, req.user!.id)) { res.status(404).json({ error: 'Story not found or expired' }); return; }
-    const { rows } = await pool.query('SELECT * FROM story_comments WHERE story_id=$1 ORDER BY created_at ASC', [req.params.id]);
+    const before = readCursor(req.query.before, req.query.before_id);
+    if (before === undefined) { res.status(400).json({ error: 'before must be a date and before_id a reply id' }); return; }
+    const { rows } = await pool.query(
+      `SELECT * FROM (
+         SELECT sc.* FROM story_comments sc
+          WHERE sc.story_id=$1 AND ${notBlockedSql('$2', 'sc.author_id')}
+            ${before ? `AND (${cursorKeySql('sc')}) < ($4::timestamptz, $5::uuid)` : ''}
+          ORDER BY date_trunc('milliseconds', sc.created_at) DESC, sc.id DESC LIMIT $3
+       ) newest ORDER BY ${cursorKeySql('newest')}`,
+      [req.params.id, req.user!.id, readLimit(req.query.limit, MAX_STORY_REPLIES), ...(before ? [before.at, before.id] : [])],
+    );
     res.json(rows);
   } catch { res.status(500).json({ error: 'Failed to fetch story replies' }); }
 });
