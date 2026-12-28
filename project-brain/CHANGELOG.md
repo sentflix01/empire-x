@@ -20,6 +20,7 @@
 - The chat list can be filtered by business again (T-20, first half).
 - People added to a chat together are always saved in the same order, names beside the right ids (found by the full
   test run; it was already on main).
+- The owner confirmed the Saved (T-12) and Requests (T-15) choices on 28 Dec 2026.
 - DECISIONS 2026-12-28 "QA pass 3 low items: messages"; tests in `backend/test/db/qaPass3Low.db.test.js`.
 
 ## 2026-12-28 — The feed banner's buttons never cover the phone in the clip
