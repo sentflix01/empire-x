@@ -5059,3 +5059,33 @@ email code); no check (a stolen session could lock the owner out).
   leave the keyboard problems).
 - **How to reverse:** `components/feed/BusinessShowroomFeed.tsx`, the `Dialog.Root` block back to plain elements.
 - **Consequences:** `components/feed/BusinessShowroomFeed.tsx`, `test/feed/businessFeed.test.tsx`.
+
+### 2026-12-28 — A stuck deploy stops before the migrations, within 10 minutes
+
+- **Status:** Accepted (owner, 28 Dec 2026, "add the time limit and merge when checks pass").
+- **Decision owner:** Project owner
+- **Problem:** on 28 Dec 2026 the checkout step of the deploy's migration job hung for 66 minutes (it takes about 10
+  seconds). Only one deploy runs at a time, so every later release would have waited too.
+- **Decision:** the steps before the migrations have time limits (checkout 3 minutes, Node setup 2, install 3, certificate
+  1, connection check 1: 10 in total). A stuck step fails the deploy before the database is touched, nothing is released,
+  and the run can be started again with "Re-run failed jobs".
+- **Options rejected:** one 10-minute limit on the whole job (it could stop a migration partway and leave its changes
+  half-applied); no limit (GitHub's own limit is 6 hours).
+- **How to reverse:** `.github/workflows/deploy.yml`, remove `timeout-minutes` from the steps of the `migrate` job.
+- **Consequences:** `.github/workflows/deploy.yml`, `docs/infrastructure/CI_CD_PIPELINE.md`,
+  `frontend-next/test/deployGuard.test.ts`.
+
+### 2026-12-28 — The check for shared photos runs without JIT compilation
+
+- **Status:** Accepted (technical fix; found by a failed CI run on the deploy time limit change).
+- **Decision owner:** Project owner
+- **Problem:** when an account is deleted, one long query checks whether other content still uses its photos
+  (`backend/lib/fileUses.ts`). With tens of thousands of products, Postgres compiled it first (JIT): over 2 seconds of
+  compiling, measured locally by running the tests in CI's order, for a query that runs in about 0.03 seconds. In CI the
+  query passed the 10-second statement limit, so the photos were kept and queued for a retry. Photos were never deleted wrongly, but their deletion could be delayed.
+- **Decision:** that query runs in its own short read-only transaction with `SET LOCAL jit = off`.
+- **Options rejected:** a longer statement limit (hides the cost); running CI again (the cause stays, also in
+  production); JIT off for the whole database (affects queries that were not measured).
+- **How to reverse:** `backend/lib/fileUses.ts`, back to one `pool.query`.
+- **Consequences:** `backend/lib/fileUses.ts`, `backend/test/db/uploadOwnership.db.test.js`,
+  `docs/Production/backend/lib/fileUses.md`.
