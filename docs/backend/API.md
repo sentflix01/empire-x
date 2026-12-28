@@ -841,6 +841,7 @@ Builder A; `backend/routes/directOrders.ts`, `backend/routes/businessAppointment
   (**422** "Choose how you would like to meet").
 - Orders carry `meeting_mode`, `budget_text` and `needed_by` (YYYY-MM-DD).
 - `GET /api/showrooms/slug/:slug` includes the business's `business_type` (public, as in link previews).
+- For its owner it also answers `hidden_from_customers`: true when the plan ended and nobody else can open the website. Everyone else gets 404 then.
 
 ### Classes, enrolments, school applications and weekly lessons (Education audit 2026-12-09)
 Builder A; `backend/routes/businessClasses.ts`, `backend/lib/classes.ts`, `backend/routes/directOrders.ts`,

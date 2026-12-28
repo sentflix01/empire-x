@@ -48,6 +48,12 @@ All were reproduced on the local stack unless the row says otherwise. Paths are 
 Works well and should stay: the "Waiting for you" list opens each task already filtered to its business, the badge
 count, the business picker, and the "hidden from customers" explanation on My business.
 
+## Status
+
+**Fixed on 28 Dec 2026** (owner, "Fix misleading first"): PB-1, PB-2, PB-4, PB-5, PB-6, PB-10, PB-11, PB-13, PB-18,
+PB-20. See `project-brain/DECISIONS.md`, "Profile and business buttons lead where they say". One part of PB-1 stays: the
+older copy on the profile still fills a business's empty description, logo or cover. The other findings are open.
+
 ## Where each thing should live (proposed, owner to confirm)
 
 | Place | Purpose | Holds |

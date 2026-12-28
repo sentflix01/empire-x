@@ -125,7 +125,7 @@ no commission on your sales** (decided 2026-10-16). You pay only your plan's
 subscription fee.
 
 ### Set up how you get paid
-1. Open your Business profile and go to **Payment accounts**.
+1. Open **My business** and choose **Payment accounts**.
 2. Add each account buyers can pay into: bank account, mobile money (for example
    Telebirr or CBE Birr in Ethiopia), with the account name, number and any instructions.
 3. Switch on **Show to buyers** for the accounts you want displayed at checkout.

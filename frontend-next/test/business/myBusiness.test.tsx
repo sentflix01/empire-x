@@ -75,6 +75,7 @@ describe('My business page', () => {
     expect(tools.getByRole('link', { name: 'Tours' })).toBeInTheDocument();
     expect(tools.queryByRole('link', { name: 'Classes' })).toBeNull();
     expect(tools.getByRole('link', { name: 'Payment accounts' })).toHaveAttribute('href', '/business/edit?id=a#payment-accounts');
+    expect(tools.getByRole('link', { name: 'Orders' })).toHaveAttribute('href', '/orders?tab=selling&business=a');
   });
 
   it('says when customers cannot see the website', async () => {
@@ -113,6 +114,22 @@ describe('Orders opened from My business', () => {
     expect(screen.getByText('Payments to confirm')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Show all orders' }));
     expect(replace).toHaveBeenCalledWith('/orders?tab=selling');
+  });
+
+  it('names the business it is filtered to, and whose order each is when they are mixed', async () => {
+    const order = { seller_id: 'u1', buyer_name: 'Sara', quantity: 1, currency: 'ETB', total_price: 5, status: 'paid', created_at: new Date().toISOString() };
+    const cake = { ...order, id: '1', product_title: 'Cake', business_name: 'Second Cafe' };
+    state.query = 'tab=selling&business=b';
+    orderFilter.mockResolvedValue([cake]);
+    const one = render(<Orders />);
+    expect(await screen.findByText('Orders of one business: Second Cafe')).toBeInTheDocument();
+    expect(screen.queryByText('Second Cafe')).toBeNull();
+    one.unmount();
+    state.query = 'tab=selling';
+    orderFilter.mockResolvedValue([cake, { ...order, id: '2', product_title: 'Phone', business_name: 'Phone Shop' }]);
+    render(<Orders />);
+    expect(await screen.findByText('Second Cafe')).toBeInTheDocument();
+    expect(screen.getByText('Phone Shop')).toBeInTheDocument();
   });
 
   it('ignores an unknown filter', async () => {

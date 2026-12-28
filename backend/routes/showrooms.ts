@@ -85,14 +85,15 @@ const SITE_TAKEN_DOWN = {
 
 router.get('/slug/:slug', optionalAuth, async (req: Request, res: Response) => {
   try {
-    const realFilter = req.realOnly ? `AND owner_id IN (SELECT id FROM users WHERE is_seed=FALSE AND is_demo=FALSE)
+    // Not for the owner: their hidden website is kept, so "not found" would be wrong (audit PB-10).
+    const realFilter = req.realOnly ? `AND (owner_id=$2 OR (owner_id IN (SELECT id FROM users WHERE is_seed=FALSE AND is_demo=FALSE)
       AND EXISTS (SELECT 1 FROM business_subscriptions paid_sub
-        WHERE paid_sub.business_id=showrooms.business_id AND ${liveSubscriptionSql('paid_sub')})` : '';
+        WHERE paid_sub.business_id=showrooms.business_id AND ${liveSubscriptionSql('paid_sub')})))` : '';
     // business_type (public, as in link previews) lets the page pick
     // type-specific wording, e.g. the confidentiality note for legal and
     // financial sites (Professional Services audit F-003).
     const { rows } = await pool.query(`SELECT showrooms.*, (SELECT b.business_type FROM businesses b WHERE b.id = showrooms.business_id) AS business_type
-      FROM showrooms WHERE slug=$1 AND status='published' ${realFilter} AND (expires_at IS NULL OR expires_at > NOW())`, [req.params.slug]);
+      FROM showrooms WHERE slug=$1 AND status='published' ${realFilter} AND (expires_at IS NULL OR expires_at > NOW())`, req.realOnly ? [req.params.slug, req.user?.id ?? null] : [req.params.slug]);
     if (!rows.length) {
       // A site taken down by moderation answers "unavailable" (410), not "not found" (DECISIONS 2026-12-18).
       // Only its owner is told why; visitors see no reason and no business details.
@@ -114,7 +115,7 @@ router.get('/slug/:slug', optionalAuth, async (req: Request, res: Response) => {
     // The owner looking at their own site is not a visitor. Neither is the
     // server render of the public page (search engines and link previews fetch
     // it too): it passes ?count_view=false and the browser's request counts.
-    if (isOwner) { res.json(rows[0]); return; }
+    if (isOwner) { res.json({ ...rows[0], hidden_from_customers: Boolean(rows[0].business_id) && (!access || access.hiddenFromPublic) }); return; }
     const [site] = await withoutSectionsAbovePlan(rows);
     if (req.query.count_view === 'false') { res.json(site); return; }
     await pool.query('UPDATE showrooms SET view_count=view_count+1 WHERE id=$1', [rows[0].id]);

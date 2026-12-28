@@ -34,6 +34,7 @@ import DeleteBusinessSection from '@/components/business/DeleteBusinessSection';
 import { VisibilityFieldset, asVisibility, type BusinessVisibility } from '@/components/business/VisibilityChoice';
 import { topicById, topicsFor } from '@/lib/contentRules';
 import { guideHref } from '@/lib/sellerGuide';
+import { useHashScroll } from '@/lib/useHashScroll';
 
 function BusinessCreate() {
   const { t } = useTranslation();
@@ -54,6 +55,9 @@ function BusinessCreate() {
   const savingRef = React.useRef(false);
   // The name as saved, for the delete confirmation (not the unsaved edit).
   const [savedName, setSavedName] = useState("");
+  // My business links straight to a section, for example #payment-accounts.
+  const [loaded, setLoaded] = useState(false);
+  useHashScroll(loaded);
   // Saving while a photo is still uploading would save the business without it.
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
@@ -113,6 +117,7 @@ function BusinessCreate() {
         sections: Array.isArray(saved) ? (saved as TemplateSection[]) : [],
       };
       setSavedName(b.business_name || "");
+      setLoaded(true);
       const mainCategory = b.business_main_category || mainCategoryFromLegacy(b.business_category || "");
       setBusiness({
         business_name: b.business_name || "",
@@ -155,18 +160,25 @@ function BusinessCreate() {
       business_sections: sections,
       owner_id: user?.id,
     };
+    let savedId = id;
     try {
       if (isEdit) {
         await entities.Business.update(id, updateData);
       } else {
-        await entities.Business.create(updateData);
+        savedId = (await entities.Business.create(updateData))?.id ?? '';
         // Update user profile to mark has_business_profile
         const profiles = await entities.UserProfile.filter({ user_id: user?.id });
         if (profiles.length > 0) {
           await entities.UserProfile.update(profiles[0].id, { has_business_profile: true });
         }
       }
-      router.push(draftId && !isEdit ? `/showroom/create?edit=${encodeURIComponent(draftId)}` : "/profile?view=business");
+      // Always the business that was saved, never the owner's first one (audit PB-5).
+      if (isEdit) {
+        toast.success(t('editProfile.businessSaved'));
+        router.push(`/business?business=${encodeURIComponent(savedId)}`);
+      } else {
+        router.push(draftId ? `/showroom/create?edit=${encodeURIComponent(draftId)}` : `/profile?view=business${savedId ? `&business=${encodeURIComponent(savedId)}` : ''}`);
+      }
       if (!isEdit) void refreshHasBusiness(); // the menu now says My business
     } catch (e) {
       toast.error(e instanceof Error ? e.message : t('businessForm.saveFailed'));

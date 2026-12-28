@@ -64,6 +64,7 @@ vi.mock('@/lib/api/entities', () => ({
       update: vi.fn().mockResolvedValue({}),
       create: vi.fn().mockResolvedValue({}),
     },
+    Business: { filter: vi.fn().mockResolvedValue([]) },
   },
 }));
 

@@ -860,20 +860,20 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 |---|---|---|---|
 | `GET` | `/api/showrooms/` | ⚪ optional | routes/showrooms.ts:48 |
 | `GET` | `/api/showrooms/slug/:slug` | ⚪ optional | routes/showrooms.ts:86 |
-| `POST` | `/api/showrooms/:id/recheck/:sectionKey` | 🔒 auth | routes/showrooms.ts:127 |
-| `GET` | `/api/showrooms/:id/doctor` | 🔒 auth | routes/showrooms.ts:152 |
-| `GET` | `/api/showrooms/sitemap-data` | 🌐 public | routes/showrooms.ts:209 |
-| `POST` | `/api/showrooms/:id/newsletter` | ⚪ optional | routes/showrooms.ts:237 |
-| `GET` | `/api/showrooms/:id/newsletter` | 🔒 auth | routes/showrooms.ts:255 |
-| `GET` | `/api/showrooms/:id/news` | ⚪ optional | routes/showrooms.ts:268 |
-| `PATCH` | `/api/showrooms/:id/spotlight` | 🔒 auth | routes/showrooms.ts:286 |
-| `GET` | `/api/showrooms/:id` | ⚪ optional | routes/showrooms.ts:323 |
-| `GET` | `/api/showrooms/:id/versions` | 🔒 auth | routes/showrooms.ts:350 |
-| `GET` | `/api/showrooms/:id/versions/:versionId` | 🔒 auth | routes/showrooms.ts:359 |
-| `DELETE` | `/api/showrooms/:id/versions/:versionId` | 🔒 auth | routes/showrooms.ts:372 |
-| `POST` | `/api/showrooms/` | 🔒 auth | routes/showrooms.ts:385 |
-| `PUT` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:481 |
-| `DELETE` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:596 |
+| `POST` | `/api/showrooms/:id/recheck/:sectionKey` | 🔒 auth | routes/showrooms.ts:128 |
+| `GET` | `/api/showrooms/:id/doctor` | 🔒 auth | routes/showrooms.ts:153 |
+| `GET` | `/api/showrooms/sitemap-data` | 🌐 public | routes/showrooms.ts:210 |
+| `POST` | `/api/showrooms/:id/newsletter` | ⚪ optional | routes/showrooms.ts:238 |
+| `GET` | `/api/showrooms/:id/newsletter` | 🔒 auth | routes/showrooms.ts:256 |
+| `GET` | `/api/showrooms/:id/news` | ⚪ optional | routes/showrooms.ts:269 |
+| `PATCH` | `/api/showrooms/:id/spotlight` | 🔒 auth | routes/showrooms.ts:287 |
+| `GET` | `/api/showrooms/:id` | ⚪ optional | routes/showrooms.ts:324 |
+| `GET` | `/api/showrooms/:id/versions` | 🔒 auth | routes/showrooms.ts:351 |
+| `GET` | `/api/showrooms/:id/versions/:versionId` | 🔒 auth | routes/showrooms.ts:360 |
+| `DELETE` | `/api/showrooms/:id/versions/:versionId` | 🔒 auth | routes/showrooms.ts:373 |
+| `POST` | `/api/showrooms/` | 🔒 auth | routes/showrooms.ts:386 |
+| `PUT` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:482 |
+| `DELETE` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:597 |
 
 ## social — how you relate to another person, and your privacy.
 
