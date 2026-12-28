@@ -543,10 +543,10 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 |---|---|---|---|
 | `GET` | `/livez` | 🌐 public | index.ts:131 |
 | `GET` | `/readyz` | 🌐 public | index.ts:132 |
-| `GET` | `/api/health` | ⚪ optional | index.ts:359 |
-| `GET` | `/health` | ⚪ optional | index.ts:359 |
-| `GET` | `/api/metrics` | 👑 admin | index.ts:440 |
-| `GET` | `/metrics` | 👑 admin | index.ts:440 |
+| `GET` | `/api/health` | ⚪ optional | index.ts:357 |
+| `GET` | `/health` | ⚪ optional | index.ts:357 |
+| `GET` | `/api/metrics` | 👑 admin | index.ts:438 |
+| `GET` | `/metrics` | 👑 admin | index.ts:438 |
 
 ## internalJobs — run scheduled jobs on request.
 
@@ -930,9 +930,9 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/api/subscriptions/payments` | 🔒 auth | routes/subscriptionsEtb.ts:130 |
 | `GET` | `/api/subscriptions/payments/deleted-businesses` | 🔒 auth | routes/subscriptionsEtb.ts:140 |
 | `GET` | `/api/subscriptions/payments/:ref/status` | 🔒 auth | routes/subscriptionsEtb.ts:148 |
-| `GET` | `/api/subscriptions/payments/:id/receipt` | 🔒 auth | routes/subscriptionsEtb.ts:169 |
-| `GET` | `/api/subscriptions/chapa/sandbox` | 🌐 public | routes/subscriptionsEtb.ts:187 |
-| `POST` | `/api/subscriptions/chapa/sandbox/pay` | 🌐 public | routes/subscriptionsEtb.ts:206 |
+| `GET` | `/api/subscriptions/payments/:id/receipt` | 🔒 auth | routes/subscriptionsEtb.ts:170 |
+| `GET` | `/api/subscriptions/chapa/sandbox` | 🌐 public | routes/subscriptionsEtb.ts:188 |
+| `POST` | `/api/subscriptions/chapa/sandbox/pay` | 🌐 public | routes/subscriptionsEtb.ts:207 |
 
 ## suggestions — suggestions
 

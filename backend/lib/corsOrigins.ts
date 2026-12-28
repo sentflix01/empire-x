@@ -8,6 +8,7 @@
  * users' refreshed access tokens (audit SEC-08).
  */
 import type { NextFunction, Request, Response } from 'express';
+import { cookieValue } from './cookies';
 import { parseFrontendUrls } from './frontendUrl';
 
 const LOCAL_DEV_FRONTEND = 'http://localhost:3002';
@@ -37,27 +38,28 @@ const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
  * this a foreign page could write as the visitor's Demo account. Real accounts
  * send a bearer token, which a foreign page doesn't have; their refresh cookie
  * is guarded by requireTrustedOrigin below. The API's own pages (the dev
- * payment sandbox) count as trusted. Runs after cookie-parser.
+ * payment sandbox) count as trusted.
  */
 export function refuseCrossSiteCookieWrites(cookieName: string, isTrusted: (origin: string) => boolean) {
   return (req: Request, res: Response, next: NextFunction): void => {
     const origin = req.get('origin');
-    const hasCookie = Boolean((req.cookies as Record<string, string | undefined> | undefined)?.[cookieName]);
+    const hasCookie = Boolean(cookieValue(req.get('cookie'), cookieName));
     if (SAFE_METHODS.has(req.method) || !hasCookie || !origin || isTrusted(origin) || origin === `${req.protocol}://${req.get('host')}`) { next(); return; }
     res.status(403).json({ error: 'Origin not allowed', code: 'ORIGIN_NOT_ALLOWED' });
   };
 }
 
 /**
- * Refuses a browser request whose Origin isn't trusted. Requests without an
- * Origin header (same-origin navigations, server-to-server, mobile apps) pass.
- * Used on cookie-authenticated routes such as token refresh, so a foreign page
- * can't rotate a user's session even though it can't read the response.
+ * Refuses a browser write whose Origin isn't trusted. Reads, and requests
+ * without an Origin header (server-to-server, mobile apps), pass. Used on all of
+ * /api/auth: a foreign page can't rotate or end a user's session, and can't
+ * post a sign-in form that leaves the visitor in someone else's account
+ * (login CSRF), even though it can't read the response.
  */
 export function requireTrustedOrigin(isTrusted: (origin: string) => boolean) {
   return (req: Request, res: Response, next: NextFunction): void => {
     const origin = req.get('origin');
-    if (!origin || isTrusted(origin)) { next(); return; }
+    if (SAFE_METHODS.has(req.method) || !origin || isTrusted(origin)) { next(); return; }
     res.status(403).json({ error: 'Origin not allowed', code: 'ORIGIN_NOT_ALLOWED' });
   };
 }

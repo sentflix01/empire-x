@@ -20,6 +20,15 @@
 - New table `follow_requests` (migrate145), `backend/lib/follows.ts`; tests in `backend/test/db/followRequests.db.test.js`.
 - DECISIONS 2026-12-28 "Follow requests".
 
+## 2026-12-28 — Code scanning: sign-in accepts only our own sites, 20 alerts down to 11
+
+- Every write under `/api/auth` now checks the Origin header. Before, another website could post a sign-in form and
+  leave a visitor signed in to the attacker's account (login CSRF); only refresh, logout and Demo were checked.
+- Cookies are parsed only for `/api/auth`; the Demo cookie is read by name (`backend/lib/cookies.ts`). This also ends
+  GitHub's "Locations for an alert exceeded limits" warning.
+- Nine alerts are fixed in code. The other 11 (10 in tests, 1 false positive) are for the owner to dismiss:
+  `note/2026-12-22-code-scanning/README.md`, "Update, 28 December 2026".
+
 ## 2026-12-28 — QA pass 3 low items: feed, stories, uploads, websites
 
 - Voting in a poll no longer breaks the post card (T-25). Votes at the same moment are all counted, and polls follow
@@ -454,6 +463,7 @@
 - Sample photos batch 118: eleven dark, repeated or unclear photos and photos with readable names replaced (Patent Agent, Perfume Shop, Photography Class, Photo Tour, Real Estate Appraisal, Religious Products, Pet Shop, Organic Certification, Public Speaking). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 119: seven photos that were dark, repeated, unclear or showed an operator's name replaced (Tour Charter, Travel Agency, Tattoo Studio, Taxi Service, Spice Farm, Seed Multiplication, Soil Testing). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 120: seven dark or misleading photos replaced (Food Delivery, Auto Body Repair, Engineering, Tourist Car Rental, Driving School, Funeral Services, Language School). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 121: five dark or unclear photos replaced (Business Registration, Motorcycle Parts, Sleep Clinic, Vocational Training, Bicycle Shop). Details in `note/2026-12-11-sample-photos/README.md`.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
