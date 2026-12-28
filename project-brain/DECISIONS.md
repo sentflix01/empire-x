@@ -5089,3 +5089,18 @@ email code); no check (a stolen session could lock the owner out).
 - **How to reverse:** `backend/lib/fileUses.ts`, back to one `pool.query`.
 - **Consequences:** `backend/lib/fileUses.ts`, `backend/test/db/uploadOwnership.db.test.js`,
   `docs/Production/backend/lib/fileUses.md`.
+
+### 2026-12-28 — The business logo stays in its box on the profile's website bar
+
+- **Status:** Accepted (owner, 28 Dec 2026, "Fix the logo bar").
+- **Decision owner:** Project owner
+- **Problem:** on a business profile the logo covered the whole header bar of the mini website, hiding the business name
+  and sitting behind the Edit button. `SafeImage` fills its nearest positioned parent by default, and the logo had no
+  box of its own. The logo and product photos of partner storefronts had the same mistake.
+- **Decision:** each of these pictures sits in its own box (`relative`, a fixed size, `overflow-hidden`): logo 28 × 28 px
+  on the bar and 40 × 40 px on a partner storefront, square product photos.
+- **Options rejected:** `fill={false}` (it skips the image optimizer, so a small logo would load at full size).
+- **How to reverse:** remove the boxes in `components/profile/BusinessProfile.tsx` and
+  `components/profile/ProfilePartnerships.tsx`.
+- **Consequences:** those two files, `test/profile/BusinessProfile.site.test.tsx`,
+  `test/profile/ProfilePartnerships.images.test.tsx`.
