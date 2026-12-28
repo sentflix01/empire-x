@@ -88,7 +88,8 @@ P = '\n'.join(
     f'license: {js(r["license"])}, licenseUrl: {js(r["licenseUrl"])} }},'
     for k, r in sorted(photos.items()))
 F = '\n'.join(
-    f'  {js(k)}: {{ server: {js(str(r["server"]))}, id: {js(r["id"])}, secret: {js(r["secret"])}, owner: {js(r["owner"])}, '
+    # Flickr's own names for the parts of the photo's public address.
+    f'  {js(k)}: {{ ' + ''.join(f'{part}: {js(str(r[part]))}, ' for part in ('server', 'id', 'secret', 'owner')) +
     f'width: {min(1024, int(r["width"]))}, author: {js(r["author"])}, license: {js(r["license"])}, licenseUrl: {js(r["licenseUrl"])} }},'
     for k, r in sorted(flickr.items()))
 I = '\n'.join(

@@ -14,6 +14,7 @@
 import type { Server as HttpServer } from 'http';
 import type { Socket, Server as IOServer } from 'socket.io';
 import pool, { runWithDatabaseEnvironment, type DatabaseContext } from './db/pool';
+import { cookieValue } from './lib/cookies';
 import logger from './lib/logger';
 import { getRedis, redisTlsOptions } from './lib/redis';
 import { verifyAccessToken } from './middleware/auth';
@@ -44,14 +45,6 @@ interface AuthenticatedSocket extends Socket {
 /** Run a handler in the socket's database (demo sessions use the isolated demo database). */
 function inSocketDb<T>(s: AuthenticatedSocket, fn: () => Promise<T>): Promise<T> {
   return s.dbContext ? runWithDatabaseEnvironment(s.dbContext, fn) : fn();
-}
-
-function cookieValue(header: string | undefined, name: string): string | undefined {
-  for (const part of (header ?? '').split(';')) {
-    const [k, ...v] = part.trim().split('=');
-    if (k === name) { try { return decodeURIComponent(v.join('=')); } catch { return undefined; } }
-  }
-  return undefined;
 }
 
 /** One typing event per person and chat every few seconds is plenty. */
