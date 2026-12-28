@@ -5,6 +5,7 @@ import NextImage from 'next/image';
 import { entities } from '@/lib/api/entities';
 import { useAuth } from '@/lib/AuthContext';
 import { QRCodeSVG } from 'qrcode.react';
+import * as Dialog from '@radix-ui/react-dialog';
 
 import {
   Store, ShoppingBag, MapPin, MessageSquare, ArrowRight,
@@ -238,77 +239,74 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
               const storyGroup = stories?.forBusiness(businessIdForCard) ?? stories?.forOwnerBusiness(ownerId) ?? null;
               return <StoryRing group={storyGroup} name={bizName} fallback={logo} square>{logo}</StoryRing>;
             })()}
-            {/* Opens the large, scannable QR. An icon, not a tiny QR: a code this small cannot be scanned. */}
+            {/* Opens the large, scannable QR. An icon, not a tiny QR: a code this small cannot be scanned.
+                The popup is a real modal: aria-modal also hides the floating help and assistant buttons
+                (app/globals.css), which covered "Visit Business Profile" on phones. */}
             <div className="relative">
-              <button
-                type="button"
-                onClick={() => setQrOpen(v => !v)}
-                className="w-8 h-8 rounded-full border border-border/40 bg-card/80 backdrop-blur-sm flex items-center justify-center text-foreground shadow-sm hover:scale-110 active:scale-95 transition-all"
-                aria-label={t('businessFeed.showQr', { name: bizName })}
-                title={t('businessFeed.showQr', { name: bizName })}
-              >
-                <QrCode className="w-5 h-5" aria-hidden="true" />
-              </button>
-              {qrOpen && (
-                <>
-                  <div
-                    className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-6"
-                    onClick={() => setQrOpen(false)}
+              <Dialog.Root open={qrOpen} onOpenChange={setQrOpen}>
+                <Dialog.Trigger
+                  type="button"
+                  className="w-8 h-8 rounded-full border border-border/40 bg-card/80 backdrop-blur-sm flex items-center justify-center text-foreground shadow-sm hover:scale-110 active:scale-95 transition-all"
+                  aria-label={t('businessFeed.showQr', { name: bizName })}
+                  title={t('businessFeed.showQr', { name: bizName })}
+                >
+                  <QrCode className="w-5 h-5" aria-hidden="true" />
+                </Dialog.Trigger>
+                <Dialog.Portal>
+                  <Dialog.Overlay className="fixed inset-0 z-overlay bg-black/60 backdrop-blur-md" />
+                  <Dialog.Content
+                    aria-modal="true"
+                    aria-describedby={undefined}
+                    className="fixed left-1/2 top-1/2 z-overlay -translate-x-1/2 -translate-y-1/2 max-h-[90dvh] overflow-y-auto bg-white rounded-3xl shadow-2xl p-6 max-w-xs w-[calc(100%-3rem)] focus:outline-none animate-in fade-in zoom-in-95 duration-200"
                   >
-                    <div
-                      className="relative bg-white rounded-3xl shadow-2xl p-6 max-w-xs w-full animate-in fade-in zoom-in-95 duration-200"
-                      onClick={e => e.stopPropagation()}
+                    <Dialog.Close
+                      className="absolute top-3 right-3 w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-muted-foreground hover:bg-muted transition-colors"
+                      type="button"
+                      aria-label={t('businessFeed.closeQr')}
                     >
-                      <button
-                        onClick={() => setQrOpen(false)}
-                        className="absolute top-3 right-3 w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-muted-foreground hover:bg-muted transition-colors"
-                        type="button"
-                        aria-label={t('businessFeed.closeQr')}
-                      >
-                        ✕
-                      </button>
-                      <div className="flex flex-col items-center mb-4">
-                        <div className="w-14 h-14 rounded-xl border-2 overflow-hidden mb-2 shadow-sm" style={{ borderColor: color, backgroundColor: color }}>
-                          {logoUrl
-                            ? <NextImage src={logoUrl} alt={bizName} width={56} height={56} className="w-full h-full object-cover" unoptimized />
-                            : <div className="w-full h-full flex items-center justify-center text-white font-bold text-xl">{bizName.charAt(0)}</div>}
-                        </div>
-                        <h3 className="font-bold text-sm text-center text-foreground leading-tight px-2">{bizName}</h3>
-                        {biz.business_address && (
-                          <p className="text-xs text-muted-foreground text-center mt-0.5">{biz.business_address as string}</p>
-                        )}
+                      ✕
+                    </Dialog.Close>
+                    <div className="flex flex-col items-center mb-4">
+                      <div className="w-14 h-14 rounded-xl border-2 overflow-hidden mb-2 shadow-sm" style={{ borderColor: color, backgroundColor: color }}>
+                        {logoUrl
+                          ? <NextImage src={logoUrl} alt={bizName} width={56} height={56} className="w-full h-full object-cover" unoptimized />
+                          : <div className="w-full h-full flex items-center justify-center text-white font-bold text-xl">{bizName.charAt(0)}</div>}
                       </div>
-                      <div className="flex justify-center">
-                        <div className="p-3 bg-white rounded-2xl border border-border shadow-inner">
-                          <QRCodeSVG
-                            value={qrUrl}
-                            size={220}
-                            level="H"
-                            includeMargin
-                            imageSettings={{
-                              src: BRAND.icon,
-                              height: 36,
-                              width: 36,
-                              excavate: true,
-                            }}
-                          />
-                        </div>
-                      </div>
-                      <p className="text-xs text-center text-muted-foreground mt-3 px-4">
-                        Scan with your phone camera to open this business showroom — no account needed
-                      </p>
-                      <Link
-                        href={visitPath}
-                        className="mt-3 flex items-center justify-center gap-2 w-full h-9 rounded-xl text-white text-sm font-semibold transition-opacity hover:opacity-90"
-                        style={{ backgroundColor: fillForWhiteText(color) }}
-                        onClick={() => setQrOpen(false)}
-                      >
-                        {t('businessFeed.visitProfile')}
-                      </Link>
+                      <Dialog.Title className="font-bold text-sm text-center text-foreground leading-tight px-2">{bizName}</Dialog.Title>
+                      {biz.business_address && (
+                        <p className="text-xs text-muted-foreground text-center mt-0.5">{biz.business_address as string}</p>
+                      )}
                     </div>
-                  </div>
-                </>
-              )}
+                    <div className="flex justify-center">
+                      <div className="p-3 bg-white rounded-2xl border border-border shadow-inner">
+                        <QRCodeSVG
+                          value={qrUrl}
+                          size={220}
+                          level="H"
+                          includeMargin
+                          imageSettings={{
+                            src: BRAND.icon,
+                            height: 36,
+                            width: 36,
+                            excavate: true,
+                          }}
+                        />
+                      </div>
+                    </div>
+                    <p className="text-xs text-center text-muted-foreground mt-3 px-4">
+                      Scan with your phone camera to open this business showroom — no account needed
+                    </p>
+                    <Link
+                      href={visitPath}
+                      className="mt-3 flex items-center justify-center gap-2 w-full h-9 rounded-xl text-white text-sm font-semibold transition-opacity hover:opacity-90"
+                      style={{ backgroundColor: fillForWhiteText(color) }}
+                      onClick={() => setQrOpen(false)}
+                    >
+                      {t('businessFeed.visitProfile')}
+                    </Link>
+                  </Dialog.Content>
+                </Dialog.Portal>
+              </Dialog.Root>
             </div>
             <SharedBookmarkButton
               targetId={showroomId || biz.id}

@@ -61,6 +61,12 @@ describe('Business feed', () => {
     expect(document.querySelector('svg[height="220"]')).toBeNull();
     fireEvent.click(button);
     expect(document.querySelector('svg[height="220"]')).toBeTruthy();
+    // A modal window: app/globals.css hides the floating buttons while one is open, so nothing covers "Visit Business Profile".
+    const popup = screen.getByRole('dialog', { name: 'Dawit Fashion' });
+    expect(popup.getAttribute('aria-modal')).toBe('true');
+    fireEvent.keyDown(popup, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(button));
   });
 
   it('"Near you" asks for location and shows distances nearest first', async () => {
