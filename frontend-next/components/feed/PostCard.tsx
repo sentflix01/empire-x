@@ -1374,7 +1374,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
                               ))}
                               {expandedReplies[c.id] && (c.reply_count ?? 0) > (repliesByParent[c.id]?.length ?? 0) && (
                                 <button type="button" onClick={() => handleLoadMoreReplies(c)} disabled={loadingMore !== null}
-                                  className="text-[11px] font-medium text-primary hover:underline disabled:opacity-60">
+                                  className="min-h-6 text-[11px] font-medium text-primary hover:underline disabled:opacity-60">
                                   {t('postCard.showMoreReplies')}
                                 </button>
                               )}
@@ -1397,7 +1397,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
               )}
               {showAllComments && nextComments && (
                 <button type="button" onClick={handleLoadMoreComments} disabled={loadingMore !== null}
-                  className="mt-2 block text-xs text-primary hover:underline font-medium disabled:opacity-60">
+                  className="mt-2 block min-h-6 text-xs text-primary hover:underline font-medium disabled:opacity-60">
                   {t('postCard.loadMoreComments')}
                 </button>
               )}
