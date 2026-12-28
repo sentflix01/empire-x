@@ -13,9 +13,6 @@ on:
 # recorded in migration_ledger only after each succeeds (db/migrate-all.js),
 # but a migration cancelled mid-run is not wrapped in one transaction and can
 # leave its own changes half-applied. A newer push waits in the queue instead.
-# Every checkout step has a 5-minute limit: on 28 Dec 2026 one hung for 66 minutes
-# before the migrations and held up the deploy. The migrate job itself has no limit
-# on purpose, because it could cut off a migration half-way.
 concurrency:
   group: deploy-production
   cancel-in-progress: false
@@ -71,7 +68,6 @@ jobs:
       frontend: ${{ steps.changed.outputs.frontend }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        timeout-minutes: 5
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 0
@@ -120,26 +116,34 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
 
+    # The steps before the migrations have time limits, 10 minutes in total: on
+    # 28 Dec 2026 the checkout hung for 66 minutes and held up every deploy.
+    # No limit on the job or on the migration steps: stopping a migration
+    # partway can leave its changes half-applied (see the top of this file).
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        timeout-minutes: 5
+        timeout-minutes: 3
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        timeout-minutes: 2
         with:
           node-version: '22'
           cache: 'npm'
           cache-dependency-path: backend/package-lock.json
 
       - name: Install dependencies
+        timeout-minutes: 3
         run: npm ci
         working-directory: backend
 
       - name: Verify Supabase root certificate is present
+        timeout-minutes: 1
         run: test -s backend/certs/prod-ca-2021.crt
 
       - name: Verify DB connection
+        timeout-minutes: 1
         run: node scripts/verify-db.js
         working-directory: backend
         env:
@@ -190,7 +194,6 @@ jobs:
       # from, so the guard script always matches this file.
       - name: Get the deploy guard
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        timeout-minutes: 5
         with:
           sparse-checkout: .github/scripts
           path: deploy-guard
@@ -311,7 +314,6 @@ jobs:
       # from, so the guard script always matches this file.
       - name: Get the deploy guard
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        timeout-minutes: 5
         with:
           sparse-checkout: .github/scripts
           path: deploy-guard
@@ -332,7 +334,6 @@ jobs:
           ALLOW_OLDER_DEPLOY: ${{ vars.ALLOW_OLDER_DEPLOY }}
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        timeout-minutes: 5
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
 

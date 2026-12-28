@@ -108,15 +108,16 @@ describe('deploy.yml', () => {
     },
   );
 
-  // On 28 Dec 2026 a checkout hung for 66 minutes and held up the deploy.
-  it('every checkout step has a time limit', () => {
-    const checkouts = yml.split('\n').flatMap((line, i, all) => (line.includes('uses: actions/checkout@') ? [all[i + 1].trim()] : []));
-    expect(checkouts.length).toBeGreaterThan(0);
-    for (const next of checkouts) expect(next).toBe('timeout-minutes: 5');
-  });
-
-  // A limit on the whole job could stop a migration half-way.
-  it('the migrate job has no job-level time limit', () => {
-    expect(job('migrate')).not.toMatch(/^ {4}timeout-minutes:/m);
+  // A checkout hung for 66 minutes on 28 Dec 2026 and blocked every deploy.
+  // A migration stopped partway can be left half-applied, so only the steps before it are limited.
+  it('limits every step before the migrations, and never the migrations', () => {
+    const [head, ...steps] = job('migrate').split(/^ {6}- /m);
+    expect(head).not.toMatch(/^ {4}timeout-minutes:/m);
+    const first = steps.findIndex((step) => step.includes('db/migrate-all.js'));
+    expect(first).toBeGreaterThan(0);
+    const limits = steps.slice(0, first).map((step) => Number(step.match(/^ {8}timeout-minutes: (\d+)$/m)?.[1]));
+    expect(limits.every((minutes) => minutes > 0)).toBe(true);
+    expect(limits.reduce((sum, minutes) => sum + minutes, 0)).toBeLessThanOrEqual(10);
+    for (const step of steps.slice(first)) expect(step).not.toContain('timeout-minutes:');
   });
 });

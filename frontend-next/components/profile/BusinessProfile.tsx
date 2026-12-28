@@ -121,8 +121,11 @@ export default function BusinessProfile({ profile, business, user, isOwner }: Bu
         <div className="bg-background/95 backdrop-blur-md border-b border-border/50 px-4 py-2.5 flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2 min-w-0">
             {biz.business_logo_url ? (
-              <SafeImage src={biz.business_logo_url} alt={biz.business_name || t('profile.logo')} className="w-7 h-7 rounded-lg object-cover shrink-0"
-                fallback={<div className="w-7 h-7 rounded-lg flex items-center justify-center text-white font-bold text-xs shrink-0" style={{ backgroundColor: fillForWhiteText(themeColor) }}>{biz.business_name?.charAt(0) || "B"}</div>} />
+              /* SafeImage fills its nearest positioned parent: without this box the logo covered the whole bar. */
+              <div className="relative w-7 h-7 rounded-lg overflow-hidden shrink-0">
+                <SafeImage src={biz.business_logo_url} alt={biz.business_name || t('profile.logo')} sizes="28px" className="object-cover"
+                  fallback={<div className="w-full h-full flex items-center justify-center text-white font-bold text-xs" style={{ backgroundColor: fillForWhiteText(themeColor) }}>{biz.business_name?.charAt(0) || "B"}</div>} />
+              </div>
             ) : (
               <div className="w-7 h-7 rounded-lg flex items-center justify-center text-white font-bold text-xs shrink-0" style={{ backgroundColor: fillForWhiteText(themeColor) }}>
                 {biz.business_name?.charAt(0) || "B"}

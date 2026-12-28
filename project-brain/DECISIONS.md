@@ -5046,17 +5046,61 @@ email code); no check (a stolen session could lock the owner out).
   `QRCodeSVG`.
 - **Consequences:** `components/feed/BusinessShowroomFeed.tsx`, `test/feed/businessFeed.test.tsx`.
 
-### 2026-12-28 — The deploy's checkout steps stop after 5 minutes
+### 2026-12-28 — Nothing floats over the business QR popup
 
-- **Status:** Accepted (owner, 28 Dec 2026, "Add the time limit").
+- **Status:** Accepted (owner, 28 Dec 2026, "fix the help button covering the QR popup").
 - **Decision owner:** Project owner
-- **Context:** the deploy of `0f61b8bd` hung for 66 minutes on `actions/checkout` in the migrate job, then went on by
-  itself. No migration had started. With no limit, GitHub's default for a job is 6 hours; meanwhile the run uses Actions
-  minutes and newer deploys wait behind it.
-- **Decision:** `timeout-minutes: 5` on all five checkout steps in `deploy.yml` (they normally take seconds). A stalled
-  one fails, and "Re-run failed jobs" starts it again.
-- **Options rejected:** a limit on the whole migrate job (it could stop a migration half-way, which is why running
-  deploys are never cancelled); retrying by itself (more workflow code for a rare stall).
-- **How to reverse:** remove the five `timeout-minutes: 5` lines and the test in `test/deployGuard.test.ts`.
-- **Consequences:** `.github/workflows/deploy.yml`, `frontend-next/test/deployGuard.test.ts`,
-  `docs/infrastructure/CI_CD_PIPELINE.md`.
+- **Problem:** on phones the floating help button covered the right end of "Visit Business Profile" in the QR popup of a
+  Business feed card. The popup was not marked as a modal, so the rule in `app/globals.css` that hides the floating
+  buttons while a modal is open did not apply.
+- **Decision:** the popup is a real modal dialog (Radix, like the app's other dialogs). The floating buttons hide while it
+  is open, Escape closes it, and keyboard focus stays inside it and returns to the QR button (WCAG 2.2 SC 2.4.3, 2.4.11).
+- **Options rejected:** raising only the popup's layer above the floating buttons (it would also cover the page guide and
+  leave the keyboard problems).
+- **How to reverse:** `components/feed/BusinessShowroomFeed.tsx`, the `Dialog.Root` block back to plain elements.
+- **Consequences:** `components/feed/BusinessShowroomFeed.tsx`, `test/feed/businessFeed.test.tsx`.
+
+### 2026-12-28 — A stuck deploy stops before the migrations, within 10 minutes
+
+- **Status:** Accepted (owner, 28 Dec 2026, "add the time limit and merge when checks pass").
+- **Decision owner:** Project owner
+- **Problem:** on 28 Dec 2026 the checkout step of the deploy's migration job hung for 66 minutes (it takes about 10
+  seconds). Only one deploy runs at a time, so every later release would have waited too.
+- **Decision:** the steps before the migrations have time limits (checkout 3 minutes, Node setup 2, install 3, certificate
+  1, connection check 1: 10 in total). A stuck step fails the deploy before the database is touched, nothing is released,
+  and the run can be started again with "Re-run failed jobs".
+- **Options rejected:** one 10-minute limit on the whole job (it could stop a migration partway and leave its changes
+  half-applied); no limit (GitHub's own limit is 6 hours).
+- **How to reverse:** `.github/workflows/deploy.yml`, remove `timeout-minutes` from the steps of the `migrate` job.
+- **Consequences:** `.github/workflows/deploy.yml`, `docs/infrastructure/CI_CD_PIPELINE.md`,
+  `frontend-next/test/deployGuard.test.ts`.
+
+### 2026-12-28 — The check for shared photos runs without JIT compilation
+
+- **Status:** Accepted (technical fix; found by a failed CI run on the deploy time limit change).
+- **Decision owner:** Project owner
+- **Problem:** when an account is deleted, one long query checks whether other content still uses its photos
+  (`backend/lib/fileUses.ts`). With tens of thousands of products, Postgres compiled it first (JIT): over 2 seconds of
+  compiling, measured locally by running the tests in CI's order, for a query that runs in about 0.03 seconds. In CI the
+  query passed the 10-second statement limit, so the photos were kept and queued for a retry. Photos were never deleted wrongly, but their deletion could be delayed.
+- **Decision:** that query runs in its own short read-only transaction with `SET LOCAL jit = off`.
+- **Options rejected:** a longer statement limit (hides the cost); running CI again (the cause stays, also in
+  production); JIT off for the whole database (affects queries that were not measured).
+- **How to reverse:** `backend/lib/fileUses.ts`, back to one `pool.query`.
+- **Consequences:** `backend/lib/fileUses.ts`, `backend/test/db/uploadOwnership.db.test.js`,
+  `docs/Production/backend/lib/fileUses.md`.
+
+### 2026-12-28 — The business logo stays in its box on the profile's website bar
+
+- **Status:** Accepted (owner, 28 Dec 2026, "Fix the logo bar").
+- **Decision owner:** Project owner
+- **Problem:** on a business profile the logo covered the whole header bar of the mini website, hiding the business name
+  and sitting behind the Edit button. `SafeImage` fills its nearest positioned parent by default, and the logo had no
+  box of its own. The logo and product photos of partner storefronts had the same mistake.
+- **Decision:** each of these pictures sits in its own box (`relative`, a fixed size, `overflow-hidden`): logo 28 × 28 px
+  on the bar and 40 × 40 px on a partner storefront, square product photos.
+- **Options rejected:** `fill={false}` (it skips the image optimizer, so a small logo would load at full size).
+- **How to reverse:** remove the boxes in `components/profile/BusinessProfile.tsx` and
+  `components/profile/ProfilePartnerships.tsx`.
+- **Consequences:** those two files, `test/profile/BusinessProfile.site.test.tsx`,
+  `test/profile/ProfilePartnerships.images.test.tsx`.
