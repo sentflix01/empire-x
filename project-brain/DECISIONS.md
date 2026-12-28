@@ -5074,3 +5074,18 @@ email code); no check (a stolen session could lock the owner out).
 - **How to reverse:** `.github/workflows/deploy.yml`, remove `timeout-minutes` from the steps of the `migrate` job.
 - **Consequences:** `.github/workflows/deploy.yml`, `docs/infrastructure/CI_CD_PIPELINE.md`,
   `frontend-next/test/deployGuard.test.ts`.
+
+### 2026-12-28 — The check for shared photos runs without JIT compilation
+
+- **Status:** Accepted (technical fix; found by a failed CI run on the deploy time limit change).
+- **Decision owner:** Project owner
+- **Problem:** when an account is deleted, one long query checks whether other content still uses its photos
+  (`backend/lib/fileUses.ts`). With tens of thousands of products, Postgres compiled it first (JIT): over 2 seconds of
+  compiling, measured locally by running the tests in CI's order, for a query that runs in about 0.03 seconds. In CI the
+  query passed the 10-second statement limit, so the photos were kept and queued for a retry. Photos were never deleted wrongly, but their deletion could be delayed.
+- **Decision:** that query runs in its own short read-only transaction with `SET LOCAL jit = off`.
+- **Options rejected:** a longer statement limit (hides the cost); running CI again (the cause stays, also in
+  production); JIT off for the whole database (affects queries that were not measured).
+- **How to reverse:** `backend/lib/fileUses.ts`, back to one `pool.query`.
+- **Consequences:** `backend/lib/fileUses.ts`, `backend/test/db/uploadOwnership.db.test.js`,
+  `docs/Production/backend/lib/fileUses.md`.
