@@ -5024,3 +5024,15 @@ email code); no check (a stolen session could lock the owner out).
 **How to reverse:** each part is in one handler; no migration. `lib/commentCursor.ts` holds the cursor and
 `FORM_FIELD_LIMITS` in `middleware/upload.ts` the form limits. Tests: `backend/test/db/qaPass3LowFeed.db.test.js`,
 `backend/__tests__/uploadMultipleRoute.test.ts`, `frontend-next/test/feed/PostInteractions.test.tsx`.
+
+### 2026-12-28 — The QR button on business feed cards is a 32 px icon
+
+- **Status:** Accepted (owner, 28 Dec 2026, "Use 32px QR button").
+- **Decision owner:** Project owner
+- **Decision:** the QR button on each Business feed card is a 32 × 32 px round button with a QR icon, the same size and
+  shape as the bookmark beside it (it was a 56 px live QR code). Tapping it opens the same large 220 px QR code.
+- **Options rejected:** 24 px as first marked (the bare minimum of WCAG 2.2 SC 2.5.8 Target Size, easy to miss with a
+  thumb); a live QR code at the small size (its squares are under one pixel, so a camera cannot read it).
+- **How to reverse:** `components/feed/BusinessShowroomFeed.tsx`, the button back to `w-14 h-14` with the 46 px
+  `QRCodeSVG`.
+- **Consequences:** `components/feed/BusinessShowroomFeed.tsx`, `test/feed/businessFeed.test.tsx`.
