@@ -150,12 +150,13 @@ export default function PostMoreMenu({ post, isAuthor, isAdmin, signedIn, onRepl
               <div className="mt-1 border-t border-border/60 pt-1">
                 {rel && !rel.blocked && (
                   <button role="menuitem" type="button" className={item} onClick={run(async () => {
-                    const following = await toggleFollow(post.author_id);
-                    setRel({ ...rel, following });
-                    toast.success(following ? t('postMenu.followingName', { name }) : t('postMenu.unfollowedName', { name }));
+                    const next = await toggleFollow(post.author_id);
+                    setRel({ ...rel, ...next });
+                    toast.success(next.requested ? t('followUi.sent') : rel.requested && !next.following ? t('followUi.cancelled')
+                      : next.following ? t('postMenu.followingName', { name }) : t('postMenu.unfollowedName', { name }));
                   })}>
                     {rel.following ? <UserMinus className="h-4 w-4" aria-hidden="true" /> : <UserPlus className="h-4 w-4" aria-hidden="true" />}
-                    {rel.following ? t('postMenu.unfollowName', { name }) : t('postMenu.followName', { name })}
+                    {rel.following ? t('postMenu.unfollowName', { name }) : rel.requested ? t('followUi.cancelName', { name }) : t('postMenu.followName', { name })}
                   </button>
                 )}
                 <button role="menuitem" type="button" className={item} onClick={run(async () => { await hidePost(post.id); close(); onHidden(); })}>

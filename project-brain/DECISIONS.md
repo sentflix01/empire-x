@@ -5160,3 +5160,4 @@ to everyone still means anyone who follows, at once.
 `personalStorySql` from `routes/stories.ts`. The table can stay; dropping it is in the header of `db/migrate145.js`.
 
 **Related documentation:** `docs/backend/API.md`, `docs/backend/DATABASE.md`, `docs/legal/PRIVACY_POLICY.md` §9.
+Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.tsx`, `components/profile/NoPosts.tsx`.

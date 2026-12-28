@@ -7145,5 +7145,30 @@
     "resume": "Play the slides",
     "goTo": "Video {{n}}: {{title}}",
     "playerDescription": "The video plays with sound. Close it to go back to the feed."
+  },
+  "followUi": {
+    "requested": "Requested",
+    "sent": "Request sent. You will see their posts when they accept.",
+    "cancelled": "Request cancelled",
+    "failed": "Could not update this follow. Please try again.",
+    "followName": "Follow {{name}}",
+    "unfollowName": "Unfollow {{name}}",
+    "cancelName": "Requested. Cancel your request to follow {{name}}",
+    "unfollowTitle": "Unfollow {{name}}?",
+    "unfollowText": "This person accepts each follower. To follow them again, you will have to ask.",
+    "requestsTitle": "Follow requests",
+    "accept": "Accept",
+    "decline": "Decline",
+    "acceptName": "Accept {{name}}",
+    "declineName": "Decline {{name}}",
+    "accepted": "{{name}} now follows you",
+    "declined": "Request declined. They are not told.",
+    "gone": "This request is no longer waiting.",
+    "showMore": "Show more requests",
+    "loadFailed": "Could not load follow requests.",
+    "answerFailed": "Could not answer this request. Please try again.",
+    "someone": "Someone",
+    "hiddenPosts": "Only approved followers can see these posts.",
+    "hiddenWaiting": "Your request is waiting for an answer."
   }
 }

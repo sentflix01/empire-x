@@ -2,7 +2,9 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { suggestionsApi, Suggestion } from '@/lib/api/suggestions';
-import client from '@/lib/api/client';
+import { toast } from 'sonner';
+import { toggleFollow } from '@/lib/socialApi';
+import { tx } from '@/lib/tx';
 import { SuggestionCard } from './SuggestionCard';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/lib/AuthContext';
@@ -39,7 +41,7 @@ export function PeopleYouMayKnow() {
     // Optimistically remove from list
     setDismissed((prev) => new Set([...prev, userId]));
     try {
-      await client.post(`/api/profiles/follow/${userId}`);
+      if ((await toggleFollow(userId)).requested) toast.success(tx('followUi.sent', 'Request sent. You will see their posts when they accept.'));
     } catch {
       // Fire-and-forget; follow failure is non-blocking
     }

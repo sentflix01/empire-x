@@ -1,5 +1,15 @@
 # Project Brain Changelog
 
+## 2026-12-28 — Follow requests, part 2: the screens (QA pass 3, T-22)
+
+- One Follow button with three states, Follow / Requested / Unfollow, on profiles (new there), Friends and the profile
+  window from a post. A post's menu asks the same way.
+- Friends starts with "Follow requests" when someone is waiting: Accept, Decline, "Show more requests".
+- A profile whose posts are for approved followers says so instead of "No posts yet".
+- Privacy and Security says the setting covers posts and personal stories, that people who already follow you stay, and
+  links to your followers and requests. The new Friends and profile texts are in English and Amharic.
+- Tests: `frontend-next/test/friends/followRequests.test.tsx`, `frontend-next/e2e/follow-requests.spec.ts`.
+
 ## 2026-12-28 — Follow requests, part 1: the server (QA pass 3, T-22)
 
 - Following someone whose posts are for "My followers" or "Only me" sends a request. Nothing opens until they accept.
