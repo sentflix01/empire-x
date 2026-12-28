@@ -4989,3 +4989,27 @@ email code); no check (a stolen session could lock the owner out).
 
 **How to reverse:** `loadVisibleMessage`, `dmBlockRefusal` and the `visibleToSql` clauses in `routes/messages.ts`; the
 `accepted` argument in `/inquiry`. No migration. Tests: `backend/test/db/qaPass3Low.db.test.js`.
+
+### 2026-12-28 — QA pass 3 low items: feed, stories, uploads, websites (T-10, T-16 to T-20, T-25)
+
+**Status:** Confirmed (the owner approved the plan for the low items, 28 Dec 2026). Findings:
+`note/2026-12-24-qa-pass/README.md`, Pass 3.
+
+- **T-10, people lists.** Blocks always apply. "Not in search" people are left out, except when both already follow each
+  other (they know each other, and the list is how they find that person again). The query reads at most 500 follows
+  and 200 followers of each. Measured with 20,000 followers per account: 264 ms before, 19 ms after.
+- **T-16, polls.** `poll_votes` is the truth and the post keeps a copy of the counts for the feed. A row lock per poll
+  makes votes wait for each other. Rejected: counting on every feed read (slower for every reader).
+- **T-17, stories.** One view per person. Old view counts are not corrected. The app shows the newest 100 replies; the
+  API can page back, and a button for it can follow if stories get that many.
+- **T-18, upload forms.** 4 text fields and 1 KB each, on every form that takes a file. Source: OWASP API4:2023.
+- **T-19, websites.** Database errors are logged, not shown. Source: OWASP API8:2023.
+- **T-20, comments.** Still a plain list, so older app versions keep working; they show the first 100. The cursor is a
+  date and an id, not an offset, so new or deleted comments do not shift pages. The date is compared in milliseconds,
+  the precision the app receives.
+- **T-25, found while planning.** After a vote the app read `options` while the API answers `poll_options`, and the
+  post card broke. A refused vote now shows why.
+
+**How to reverse:** each part is in one handler; no migration. `lib/commentCursor.ts` holds the cursor and
+`FORM_FIELD_LIMITS` in `middleware/upload.ts` the form limits. Tests: `backend/test/db/qaPass3LowFeed.db.test.js`,
+`backend/__tests__/uploadMultipleRoute.test.ts`, `frontend-next/test/feed/PostInteractions.test.tsx`.

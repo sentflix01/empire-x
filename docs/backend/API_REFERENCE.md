@@ -514,7 +514,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/friends/mutual` | 🔒 auth | routes/friends.ts:9 |
+| `GET` | `/api/friends/mutual` | 🔒 auth | routes/friends.ts:20 |
 
 ## giftCards — gift cards and packages a business sells (Beauty &
 
@@ -694,32 +694,32 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `POST` | `/api/polls/:postId/vote` | 🔒 auth | routes/polls.ts:9 |
-| `GET` | `/api/polls/:postId/results` | ⚪ optional | routes/polls.ts:44 |
+| `POST` | `/api/polls/:postId/vote` | 🔒 auth | routes/polls.ts:33 |
+| `GET` | `/api/polls/:postId/results` | ⚪ optional | routes/polls.ts:71 |
 
 ## posts — Social feed posts
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/posts/` | ⚪ optional | routes/posts.ts:66 |
-| `GET` | `/api/posts/:id` | ⚪ optional | routes/posts.ts:151 |
-| `POST` | `/api/posts/` | 🔒 auth | routes/posts.ts:162 |
-| `PUT` | `/api/posts/:id` | 🔒 auth | routes/posts.ts:223 |
-| `DELETE` | `/api/posts/:id` | 🔒 auth | routes/posts.ts:261 |
-| `GET` | `/api/posts/:id/like` | ⚪ optional | routes/posts.ts:293 |
-| `POST` | `/api/posts/:id/like` | 🔒 auth | routes/posts.ts:301 |
-| `PUT` | `/api/posts/:id/reaction` | 🔒 auth | routes/posts.ts:348 |
-| `DELETE` | `/api/posts/:id/reaction` | 🔒 auth | routes/posts.ts:378 |
-| `GET` | `/api/posts/:id/reactions` | 🔒 auth | routes/posts.ts:388 |
-| `POST` | `/api/posts/:id/hide` | 🔒 auth | routes/posts.ts:408 |
-| `DELETE` | `/api/posts/:id/hide` | 🔒 auth | routes/posts.ts:415 |
-| `PUT` | `/api/posts/:id/settings` | 🔒 auth | routes/posts.ts:424 |
-| `GET` | `/api/posts/:id/comments` | ⚪ optional | routes/posts.ts:463 |
-| `POST` | `/api/posts/:id/comments` | 🔒 auth | routes/posts.ts:489 |
-| `DELETE` | `/api/posts/:postId/comments/:commentId` | 🔒 auth | routes/posts.ts:544 |
-| `PUT` | `/api/posts/:postId/comments/:commentId` | 🔒 auth | routes/posts.ts:569 |
-| `PUT` | `/api/posts/:postId/comments/:commentId/reaction` | 🔒 auth | routes/posts.ts:583 |
-| `DELETE` | `/api/posts/:postId/comments/:commentId/reaction` | 🔒 auth | routes/posts.ts:601 |
+| `GET` | `/api/posts/` | ⚪ optional | routes/posts.ts:67 |
+| `GET` | `/api/posts/:id` | ⚪ optional | routes/posts.ts:152 |
+| `POST` | `/api/posts/` | 🔒 auth | routes/posts.ts:163 |
+| `PUT` | `/api/posts/:id` | 🔒 auth | routes/posts.ts:224 |
+| `DELETE` | `/api/posts/:id` | 🔒 auth | routes/posts.ts:262 |
+| `GET` | `/api/posts/:id/like` | ⚪ optional | routes/posts.ts:294 |
+| `POST` | `/api/posts/:id/like` | 🔒 auth | routes/posts.ts:302 |
+| `PUT` | `/api/posts/:id/reaction` | 🔒 auth | routes/posts.ts:349 |
+| `DELETE` | `/api/posts/:id/reaction` | 🔒 auth | routes/posts.ts:379 |
+| `GET` | `/api/posts/:id/reactions` | 🔒 auth | routes/posts.ts:389 |
+| `POST` | `/api/posts/:id/hide` | 🔒 auth | routes/posts.ts:409 |
+| `DELETE` | `/api/posts/:id/hide` | 🔒 auth | routes/posts.ts:416 |
+| `PUT` | `/api/posts/:id/settings` | 🔒 auth | routes/posts.ts:425 |
+| `GET` | `/api/posts/:id/comments` | ⚪ optional | routes/posts.ts:472 |
+| `POST` | `/api/posts/:id/comments` | 🔒 auth | routes/posts.ts:524 |
+| `DELETE` | `/api/posts/:postId/comments/:commentId` | 🔒 auth | routes/posts.ts:579 |
+| `PUT` | `/api/posts/:postId/comments/:commentId` | 🔒 auth | routes/posts.ts:604 |
+| `PUT` | `/api/posts/:postId/comments/:commentId/reaction` | 🔒 auth | routes/posts.ts:618 |
+| `DELETE` | `/api/posts/:postId/comments/:commentId/reaction` | 🔒 auth | routes/posts.ts:636 |
 
 ## privateFiles — GET /api/private-files/<key>?expires=…&signature=… — local development only.
 
@@ -871,8 +871,8 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/api/showrooms/:id/versions/:versionId` | 🔒 auth | routes/showrooms.ts:359 |
 | `DELETE` | `/api/showrooms/:id/versions/:versionId` | 🔒 auth | routes/showrooms.ts:372 |
 | `POST` | `/api/showrooms/` | 🔒 auth | routes/showrooms.ts:385 |
-| `PUT` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:476 |
-| `DELETE` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:591 |
+| `PUT` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:481 |
+| `DELETE` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:596 |
 
 ## social — how you relate to another person, and your privacy.
 
@@ -894,14 +894,14 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/stories/` | ⚪ optional | routes/stories.ts:88 |
-| `GET` | `/api/stories/user/:userId` | ⚪ optional | routes/stories.ts:105 |
-| `POST` | `/api/stories/` | 🔒 auth | routes/stories.ts:121 |
-| `POST` | `/api/stories/:id/view` | 🔒 auth | routes/stories.ts:152 |
-| `POST` | `/api/stories/:id/reactions` | 🔒 auth | routes/stories.ts:161 |
-| `GET` | `/api/stories/:id/comments` | 🔒 auth | routes/stories.ts:175 |
-| `POST` | `/api/stories/:id/comments` | 🔒 auth | routes/stories.ts:183 |
-| `DELETE` | `/api/stories/:id` | 🔒 auth | routes/stories.ts:200 |
+| `GET` | `/api/stories/` | ⚪ optional | routes/stories.ts:89 |
+| `GET` | `/api/stories/user/:userId` | ⚪ optional | routes/stories.ts:106 |
+| `POST` | `/api/stories/` | 🔒 auth | routes/stories.ts:122 |
+| `POST` | `/api/stories/:id/view` | 🔒 auth | routes/stories.ts:153 |
+| `POST` | `/api/stories/:id/reactions` | 🔒 auth | routes/stories.ts:166 |
+| `GET` | `/api/stories/:id/comments` | 🔒 auth | routes/stories.ts:183 |
+| `POST` | `/api/stories/:id/comments` | 🔒 auth | routes/stories.ts:201 |
+| `DELETE` | `/api/stories/:id` | 🔒 auth | routes/stories.ts:218 |
 
 ## subscriptions — Business subscription lifecycle
 

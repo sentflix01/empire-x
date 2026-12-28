@@ -6,7 +6,7 @@ import { auditActor, auditLog } from '../lib/auditLogger';
 import logger from '../lib/logger';
 import { requireAuth, requireAdmin } from '../middleware/auth';
 import { personProfileJoin } from '../lib/personProfile';
-import { fileFilter, validateFileBytes } from '../middleware/upload';
+import { FORM_FIELD_LIMITS, fileFilter, validateFileBytes } from '../middleware/upload';
 import {
   DEFAULT_LINK_SECONDS, PRIVATE_FILE_MIME_TYPES, isPrivateRef, privateFileLink, storePrivateFile,
 } from '../lib/privateFiles';
@@ -36,7 +36,7 @@ const privateUpload = multer({
     // Same extension/type agreement rules as every other upload.
     fileFilter!(req, file, cb);
   },
-  limits: { fileSize: MAX_DOCUMENT_MB * 1024 * 1024, files: 1 },
+  limits: { fileSize: MAX_DOCUMENT_MB * 1024 * 1024, files: 1, parts: 6, ...FORM_FIELD_LIMITS },
 });
 
 function acceptDocument(req: Request, res: Response, next: NextFunction): void {
