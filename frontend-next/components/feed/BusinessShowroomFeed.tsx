@@ -9,7 +9,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import {
   Store, ShoppingBag, MapPin, MessageSquare, ArrowRight,
   UtensilsCrossed, Briefcase, HeartPulse, Palette, CalendarDays,
-  Home as HomeIcon, GraduationCap, LucideProps,
+  Home as HomeIcon, GraduationCap, QrCode, LucideProps,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useStartChat } from '@/lib/messaging';
@@ -238,23 +238,16 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
               const storyGroup = stories?.forBusiness(businessIdForCard) ?? stories?.forOwnerBusiness(ownerId) ?? null;
               return <StoryRing group={storyGroup} name={bizName} fallback={logo} square>{logo}</StoryRing>;
             })()}
-            {/* QR code button */}
+            {/* Opens the large, scannable QR. An icon, not a tiny QR: a code this small cannot be scanned. */}
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setQrOpen(v => !v)}
-                className="w-14 h-14 rounded-xl border-4 border-white bg-white flex items-center justify-center hover:border-primary/60 transition-all shadow-sm overflow-hidden"
+                className="w-8 h-8 rounded-full border border-border/40 bg-card/80 backdrop-blur-sm flex items-center justify-center text-foreground shadow-sm hover:scale-110 active:scale-95 transition-all"
                 aria-label={t('businessFeed.showQr', { name: bizName })}
-                title={t('businessFeed.scanQr')}
+                title={t('businessFeed.showQr', { name: bizName })}
               >
-                <QRCodeSVG
-                  value={qrUrl}
-                  size={46}
-                  level="L"
-                  includeMargin={false}
-                  style={{ display: 'block' }}
-                  aria-hidden="true"
-                />
+                <QrCode className="w-5 h-5" aria-hidden="true" />
               </button>
               {qrOpen && (
                 <>

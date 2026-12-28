@@ -53,6 +53,16 @@ describe('Business feed', () => {
     expect(ratings[0].textContent).toMatch(/4\.5.*12 reviews/);
   });
 
+  it('has a small QR button on the card that opens the large, scannable QR code', async () => {
+    render(<BusinessShowroomFeed />);
+    await screen.findByText('Dawit Fashion');
+    const button = screen.getAllByRole('button', { name: /showQr|Show QR code for Dawit Fashion/ })[0];
+    expect(button.className).toMatch(/\bw-8 h-8\b/); // 32 px, like the bookmark beside it
+    expect(document.querySelector('svg[height="220"]')).toBeNull();
+    fireEvent.click(button);
+    expect(document.querySelector('svg[height="220"]')).toBeTruthy();
+  });
+
   it('"Near you" asks for location and shows distances nearest first', async () => {
     render(<BusinessShowroomFeed />);
     await screen.findByText('Dawit Fashion');

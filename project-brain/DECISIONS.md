@@ -4979,3 +4979,15 @@ email code); no check (a stolen session could lock the owner out).
 `followers` kind in `routes/social.ts`; `mayPin` and `MAX_PINS_PER_CHAT` in `routes/messages.ts`;
 `identityConfirmed`, `manageTryAllowed` and `/email-code` in `routes/mfa.ts`. Tests:
 `backend/test/db/qaPass3Choices.db.test.js`.
+
+### 2026-12-28 — The QR button on business feed cards is a 32 px icon
+
+- **Status:** Accepted (owner, 28 Dec 2026, "Use 32px QR button").
+- **Decision owner:** Project owner
+- **Decision:** the QR button on each Business feed card is a 32 × 32 px round button with a QR icon, the same size and
+  shape as the bookmark beside it (it was a 56 px live QR code). Tapping it opens the same large 220 px QR code.
+- **Options rejected:** 24 px as first marked (the bare minimum of WCAG 2.2 SC 2.5.8 Target Size, easy to miss with a
+  thumb); a live QR code at the small size (its squares are under one pixel, so a camera cannot read it).
+- **How to reverse:** `components/feed/BusinessShowroomFeed.tsx`, the button back to `w-14 h-14` with the 46 px
+  `QRCodeSVG`.
+- **Consequences:** `components/feed/BusinessShowroomFeed.tsx`, `test/feed/businessFeed.test.tsx`.
