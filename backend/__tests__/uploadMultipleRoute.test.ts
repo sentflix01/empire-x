@@ -71,6 +71,25 @@ describe('POST /api/upload/multiple', () => {
     expect(res.body.error).toMatch(/at most 10 files/);
   });
 
+  it('takes a full batch of 10 files', async () => {
+    let req = request(app).post('/api/upload/multiple');
+    for (let i = 0; i < 10; i++) req = req.attach('files', png, { filename: `p${i}.png`, contentType: 'image/png' });
+    expect((await req).status).toBe(200);
+  });
+
+  // QA pass 3, T-18: text fields are read into memory, so their number and size are limited.
+  it.each(['/api/upload', '/api/upload/multiple'])('%s refuses a flood of form fields and an oversized one', async (path) => {
+    let many = request(app).post(path);
+    for (let i = 0; i < 20; i++) many = many.field(`f${i}`, 'x');
+    const refused = await many;
+    expect(refused.status).toBe(400);
+    expect(refused.body.code).toBe('LIMIT_FIELD_COUNT');
+    const big = await request(app).post(path).field('note', 'x'.repeat(5000));
+    expect(big.status).toBe(400);
+    expect(big.body.code).toBe('LIMIT_FIELD_VALUE');
+    expect(storedFiles()).toHaveLength(0);
+  });
+
   it('refuses a file over the size limit with 413', async () => {
     const big = Buffer.concat([png, Buffer.alloc(1024 * 1024 + 10)]);
     const res = await request(app).post('/api/upload/multiple').attach('files', big, { filename: 'big.png', contentType: 'image/png' });

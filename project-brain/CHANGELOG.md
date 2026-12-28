@@ -1,9 +1,15 @@
 # Project Brain Changelog
 
-## 2026-12-28 — The feed banner's buttons never cover the phone in the clip
+## 2026-12-28 — QA pass 3 low items: feed, stories, uploads, websites
 
-- Owner decision (DECISIONS 2026-12-27, update of 28 Dec): on phones the title pill and Get Started keep clear of the
-  phone in the banner's clips on every slide, for guests and signed-in people, and titles are no longer cut off.
+- Voting in a poll no longer breaks the post card (T-25). Votes at the same moment are all counted, and polls follow
+  the post's visibility and blocks (T-16).
+- Comments load 100 at a time, with "Load more comments" and "Show more replies" (T-20).
+- A story counts one view per person; its replies hide blocked people and stop at the newest 100 (T-17).
+- "People you may know" leaves out blocked and "not in search" people, and stays fast for popular accounts (T-10).
+- Upload forms limit text fields (T-18). Creating a website no longer shows database errors (T-19).
+- DECISIONS 2026-12-28 "QA pass 3 low items: feed, stories, uploads, websites"; tests in
+  `backend/test/db/qaPass3LowFeed.db.test.js`.
 
 ## 2026-12-28 — QA pass 3 low items: messages
 
@@ -15,6 +21,11 @@
 - People added to a chat together are always saved in the same order, names beside the right ids (found by the full
   test run; it was already on main).
 - DECISIONS 2026-12-28 "QA pass 3 low items: messages"; tests in `backend/test/db/qaPass3Low.db.test.js`.
+
+## 2026-12-28 — The feed banner's buttons never cover the phone in the clip
+
+- Owner decision (DECISIONS 2026-12-27, update of 28 Dec): on phones the title pill and Get Started keep clear of the
+  phone in the banner's clips on every slide, for guests and signed-in people, and titles are no longer cut off.
 
 ## 2026-12-27 — Nothing floats over dialogs; the first banner slide's phone is clear of the title
 

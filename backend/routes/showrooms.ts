@@ -17,7 +17,7 @@ import { businessViewGate, notPrivateBusinessSql, rejectViewGate } from '../lib/
 import rateLimit from 'express-rate-limit';
 import { addSignup, hasNewsletterSection, listSignups, normaliseSignupEmail } from '../lib/newsletterSignups';
 import { hasLatestNews, siteNews } from '../lib/siteNews';
-import { uuidParams } from '../lib/uuidParams';
+import { isUuid, uuidParams } from '../lib/uuidParams';
 import { checkShowroomInput, checkSpotlight, slugBase } from '../lib/showroomInput';
 import { isEnabled } from '../lib/featureFlags';
 import { planLocked } from '../lib/planLock';
@@ -396,6 +396,7 @@ router.post('/', requireAuth, planLocked(publishing, async (req: Request, res: R
     }
     const requestedStatus = typeof input.status === 'string' ? input.status : 'draft';
     const requestedBusinessId = typeof input.business_id === 'string' ? input.business_id : undefined;
+    if (requestedBusinessId && !isUuid(requestedBusinessId)) { res.status(400).json({ error: 'invalid_field', message: 'business_id must be a business id.', field: 'business_id' }); return; }
     let businessId = requestedBusinessId;
     let businessSelectionRequired = false;
     if (!req.user!.is_demo && !businessId) {
@@ -468,8 +469,12 @@ router.post('/', requireAuth, planLocked(publishing, async (req: Request, res: R
     siteListChanged();
     res.status(201).json(showroom);
   } catch (err) {
+    // Someone took the address between the check above and the insert (QA pass 3, T-19).
+    if ((err as { code?: string }).code === '23505' && String((err as { constraint?: string }).constraint).includes('slug')) {
+      res.status(409).json({ error: 'slug_taken', field: 'slug', message: 'That web address was just taken. Try again.' }); return;
+    }
     logger.error({ err: (err as Error).message }, 'Create showroom error');
-    res.status(500).json({ error: 'Failed to create showroom: ' + (err as Error).message });
+    res.status(500).json({ error: 'Failed to create website' });
   }
 }));
 
