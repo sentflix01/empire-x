@@ -7,7 +7,6 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from "@/lib/AuthContext";
 import { entities, type Business, type UserProfile } from "@/lib/api/entities";
 import { resolveMediaUrl } from "@/lib/media";
-import MyBusinessCard from "@/components/profile/MyBusinessCard";
 import SafeImage from "@/components/ui/SafeImage";
 
 import { motion, AnimatePresence } from "framer-motion";
@@ -410,7 +409,6 @@ function Profile() {
           </div>
         </div>
 
-        {isOwner && user?.id && <MyBusinessCard userId={user.id} />}
         {/* Ticker preview strip — visible when ticker is on (owner sees live preview; visitors see the ticker) */}
         {tickerOn && profile.ticker_text && profile.ticker_type && profile.ticker_type !== 'none' && (
           <div className="mb-4 rounded-2xl overflow-hidden border border-border/50 shadow-sm">

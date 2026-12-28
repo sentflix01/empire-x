@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **593** across **70** mounted modules · Generated: 2026-12-28
+> Endpoints: **594** across **70** mounted modules · Generated: 2026-12-28
 
 | Legend | Meaning |
 |---|---|
@@ -28,7 +28,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`businessClasses`](#businessclasses--a-schools-course-intakes-and-classes-with-a) (4)
 - [`businessDeliveries`](#businessdeliveries--parcel-tracking-by-reference-number) (4)
 - [`businessDelivery`](#businessdelivery--a-businesss-pickup-and-delivery-choices) (2)
-- [`businesses`](#businesses--businesses) (15)
+- [`businesses`](#businesses--businesses) (16)
 - [`businessReviews`](#businessreviews--reviews-of-a-business-by-verified-customers) (5)
 - [`businessRooms`](#businessrooms--a-businesss-room-types-and-its-bookings-calendar) (5)
 - [`businessTours`](#businesstours--a-businesss-tours-and-their-departure-dates) (7)
@@ -242,19 +242,20 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 |---|---|---|---|
 | `GET` | `/api/businesses/` | ⚪ optional | routes/businesses.ts:97 |
 | `GET` | `/api/businesses/mine/overview` | 🔒 auth | routes/businesses.ts:121 |
-| `GET` | `/api/businesses/:id` | ⚪ optional | routes/businesses.ts:131 |
-| `POST` | `/api/businesses/` | 🔒 auth | routes/businesses.ts:143 |
-| `PUT` | `/api/businesses/:id` | 🔒 auth | routes/businesses.ts:180 |
-| `DELETE` | `/api/businesses/:id` | 🔒 auth | routes/businesses.ts:205 |
-| `GET` | `/api/businesses/:id/deletion` | 🔒 auth | routes/businesses.ts:257 |
-| `POST` | `/api/businesses/:id/deletion-requests` | 🔒 auth | routes/businesses.ts:279 |
-| `POST` | `/api/businesses/:id/deletion-requests/cancel` | 🔒 auth | routes/businesses.ts:319 |
-| `GET` | `/api/businesses/:id/closing-notice` | 🌐 public | routes/businesses.ts:334 |
-| `GET` | `/api/businesses/:id/payment-accounts` | 🔒 auth | routes/businesses.ts:390 |
-| `POST` | `/api/businesses/:id/payment-accounts` | 🔒 auth | routes/businesses.ts:398 |
-| `PUT` | `/api/businesses/:id/payment-accounts/:accountId` | 🔒 auth | routes/businesses.ts:415 |
-| `DELETE` | `/api/businesses/:id/payment-accounts/:accountId` | 🔒 auth | routes/businesses.ts:433 |
-| `GET` | `/api/businesses/:id/checkout-info` | ⚪ optional | routes/businesses.ts:446 |
+| `GET` | `/api/businesses/mine/waiting-count` | 🔒 auth | routes/businesses.ts:132 |
+| `GET` | `/api/businesses/:id` | ⚪ optional | routes/businesses.ts:142 |
+| `POST` | `/api/businesses/` | 🔒 auth | routes/businesses.ts:154 |
+| `PUT` | `/api/businesses/:id` | 🔒 auth | routes/businesses.ts:191 |
+| `DELETE` | `/api/businesses/:id` | 🔒 auth | routes/businesses.ts:216 |
+| `GET` | `/api/businesses/:id/deletion` | 🔒 auth | routes/businesses.ts:268 |
+| `POST` | `/api/businesses/:id/deletion-requests` | 🔒 auth | routes/businesses.ts:290 |
+| `POST` | `/api/businesses/:id/deletion-requests/cancel` | 🔒 auth | routes/businesses.ts:330 |
+| `GET` | `/api/businesses/:id/closing-notice` | 🌐 public | routes/businesses.ts:345 |
+| `GET` | `/api/businesses/:id/payment-accounts` | 🔒 auth | routes/businesses.ts:401 |
+| `POST` | `/api/businesses/:id/payment-accounts` | 🔒 auth | routes/businesses.ts:409 |
+| `PUT` | `/api/businesses/:id/payment-accounts/:accountId` | 🔒 auth | routes/businesses.ts:426 |
+| `DELETE` | `/api/businesses/:id/payment-accounts/:accountId` | 🔒 auth | routes/businesses.ts:444 |
+| `GET` | `/api/businesses/:id/checkout-info` | ⚪ optional | routes/businesses.ts:457 |
 
 ## businessReviews — Reviews of a business by verified customers.
 

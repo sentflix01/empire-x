@@ -1,5 +1,5 @@
 /**
- * My business (/business), the profile card and the Orders filter it opens
+ * My business (/business) and the Orders filter it opens
  * (DECISIONS 2026-12-23).
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
@@ -25,7 +25,6 @@ vi.mock('@/lib/api/entities', () => ({
 }));
 
 import MyBusiness from '@/views/MyBusiness';
-import MyBusinessCard from '@/components/profile/MyBusinessCard';
 import Orders from '@/views/Orders';
 
 const none = { payments: 0, requests: 0, to_complete: 0, bookings: 0 };
@@ -101,43 +100,6 @@ describe('My business page', () => {
     state.fail = false;
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(await screen.findByRole('heading', { name: 'Start your business on Nodbusiness' })).toBeInTheDocument();
-  });
-});
-
-describe('the card on the own profile', () => {
-  it('leads an owner to My business with the number waiting', async () => {
-    state.overview = answer([biz('a', 'Busy Shop', { todo: { ...none, payments: 2, bookings: 9 } }), biz('b', 'Cafe')], { ...none, to_complete: 1 });
-    render(<MyBusinessCard userId="u1" />);
-    const card = await screen.findByRole('link', { name: /My business/ });
-    expect(card).toHaveAttribute('href', '/business');
-    expect(card).toHaveTextContent('Busy Shop and 1 more');
-    expect(card).toHaveTextContent('3 things waiting for you');
-  });
-
-  it('invites someone without a business until they close it', async () => {
-    const first = render(<MyBusinessCard userId="u1" />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Close' }));
-    expect(screen.queryByRole('link')).toBeNull();
-    first.unmount();
-    render(<MyBusinessCard userId="u1" />);
-    await waitFor(() => expect(get).toHaveBeenCalledTimes(2));
-    expect(screen.queryByRole('link')).toBeNull();
-  });
-
-  it('stays away, and does not break the profile, when the answer is incomplete', async () => {
-    state.overview = { success: true };
-    render(<><MyBusinessCard userId="u1" /><p>profile</p></>);
-    await waitFor(() => expect(get).toHaveBeenCalled());
-    await new Promise((r) => setTimeout(r, 0));
-    expect(screen.getByText('profile')).toBeInTheDocument();
-    expect(screen.queryByRole('link')).toBeNull();
-  });
-
-  it('is not there when the flag is off', () => {
-    state.flag = false;
-    const { container } = render(<MyBusinessCard userId="u1" />);
-    expect(container).toBeEmptyDOMElement();
-    expect(get).not.toHaveBeenCalled();
   });
 });
 

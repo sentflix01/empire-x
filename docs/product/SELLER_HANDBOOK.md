@@ -4,7 +4,7 @@
 > This handbook is the basis for seller onboarding emails, help articles, and workshop content.
 > Ethiopian context is included as a reference for the launch market — the guide applies globally.
 > Last reviewed: 2026-12-23. The project does not own nodbusiness.app yet; use the deployed frontend URL (https://nodbusiness.vercel.app).
-> Last updated: 2026-12-05 (My business added 2026-12-23; Payment alerts and Showroom Analytics updated 2026-12-22; Accepting Payment, Order Status Guide and Fees rewritten for the direct-payment model; other sections from August 2026)
+> Last updated: 2026-12-05 (My business number added 2026-12-28; My business added 2026-12-23; Payment alerts and Showroom Analytics updated 2026-12-22; Accepting Payment, Order Status Guide and Fees rewritten for the direct-payment model; other sections from August 2026)
 
 ---
 
@@ -66,7 +66,8 @@ Nodbusiness is the global superapp for business. In 30 minutes, you can have:
 
 ## My Business: Your Daily Page
 
-Open **My business** in the side menu (on a phone: the last button of the bottom bar). Your own profile also has a card for it.
+Open **My business** in the side menu (on a phone: the last button of the bottom bar). The number on it is how many
+orders need your answer: payments to confirm, requests and orders to finish. No number means nothing is waiting.
 Before you make a business, the same entry says **Start a business** (**Start business** on a phone).
 
 - **Is my website visible?** Live, Signed-in people only, Draft, No website yet, or Hidden from customers (your plan ended)
