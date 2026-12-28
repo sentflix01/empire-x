@@ -45,10 +45,13 @@ const sheetVariants = cva(
   }
 )
 
+// aria-modal: these are modal (Radix sets aria-hidden on the rest of the page but not aria-modal), and
+// app/globals.css hides the floating Page guide and AI buttons while an [aria-modal="true"] element is open;
+// without it they sat above every dialog and covered its controls (DECISIONS 2026-12-27, banner player).
 const SheetContent = React.forwardRef<any, any>(({ side = "right", className, children, ...props }, ref) => (
   <SheetPortal>
     <SheetOverlay />
-    <SheetPrimitive.Content ref={ref} className={cn(sheetVariants({ side }), className)} {...props}>
+    <SheetPrimitive.Content ref={ref} className={cn(sheetVariants({ side }), className)} aria-modal="true" {...props}>
       <SheetPrimitive.Close
         className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-secondary">
         <X className="h-4 w-4" />

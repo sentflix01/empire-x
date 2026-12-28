@@ -28,6 +28,9 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName
 
 // max-h + overflow-y-auto: a dialog taller than a small phone screen scrolls instead of running off it
 // (WCAG 2.2 SC 1.4.10 Reflow; the Report dialog's Send button was out of reach at 360 × 640).
+// aria-modal: these are modal (Radix sets aria-hidden on the rest of the page but not aria-modal), and
+// app/globals.css hides the floating Page guide and AI buttons while an [aria-modal="true"] element is open;
+// without it they sat above every dialog and covered its controls (DECISIONS 2026-12-27, banner player).
 const DialogContent = React.forwardRef<any, any>(({ className, children, ...props }, ref) => (
   <DialogPortal>
     <DialogOverlay />
@@ -38,7 +41,7 @@ const DialogContent = React.forwardRef<any, any>(({ className, children, ...prop
         className
       )}
       style={{ backgroundColor: 'hsl(var(--card))' }}
-      {...props}>
+      aria-modal="true" {...props}>
       {children}
       <DialogPrimitive.Close
         className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
