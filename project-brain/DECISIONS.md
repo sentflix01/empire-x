@@ -5045,3 +5045,17 @@ email code); no check (a stolen session could lock the owner out).
 - **How to reverse:** `components/feed/BusinessShowroomFeed.tsx`, the button back to `w-14 h-14` with the 46 px
   `QRCodeSVG`.
 - **Consequences:** `components/feed/BusinessShowroomFeed.tsx`, `test/feed/businessFeed.test.tsx`.
+
+### 2026-12-28 — Nothing floats over the business QR popup
+
+- **Status:** Accepted (owner, 28 Dec 2026, "fix the help button covering the QR popup").
+- **Decision owner:** Project owner
+- **Problem:** on phones the floating help button covered the right end of "Visit Business Profile" in the QR popup of a
+  Business feed card. The popup was not marked as a modal, so the rule in `app/globals.css` that hides the floating
+  buttons while a modal is open did not apply.
+- **Decision:** the popup is a real modal dialog (Radix, like the app's other dialogs). The floating buttons hide while it
+  is open, Escape closes it, and keyboard focus stays inside it and returns to the QR button (WCAG 2.2 SC 2.4.3, 2.4.11).
+- **Options rejected:** raising only the popup's layer above the floating buttons (it would also cover the page guide and
+  leave the keyboard problems).
+- **How to reverse:** `components/feed/BusinessShowroomFeed.tsx`, the `Dialog.Root` block back to plain elements.
+- **Consequences:** `components/feed/BusinessShowroomFeed.tsx`, `test/feed/businessFeed.test.tsx`.
