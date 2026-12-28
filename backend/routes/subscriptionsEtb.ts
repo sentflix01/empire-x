@@ -149,8 +149,9 @@ router.get('/payments/:ref/status', ...ownerOnly, async (req: Request, res: Resp
   try {
     const payment = await ownedPayment(req.user!.id, 'provider_ref', req.params.ref);
     if (!payment) { res.status(404).json({ error: 'payment_not_found' }); return; }
-    const outcome = payment.status === 'paid' ? 'already_paid' : (await confirmPayment(req.params.ref)).outcome;
-    const fresh = await ownedPayment(req.user!.id, 'provider_ref', req.params.ref);
+    // From here on use the stored reference, not the caller's text.
+    const outcome = payment.status === 'paid' ? 'already_paid' : (await confirmPayment(payment.provider_ref)).outcome;
+    const fresh = await ownedPayment(req.user!.id, 'provider_ref', payment.provider_ref);
     // Whether the saved draft went live: paying never skips sample photos or "Before you publish" (ninth review).
     const draftStatus = fresh.draft_id
       ? (await pool.query<{ status: string }>('SELECT status FROM showrooms WHERE id = $1 AND owner_id = $2', [fresh.draft_id, req.user!.id])).rows[0]?.status ?? null

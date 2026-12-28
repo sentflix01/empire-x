@@ -70,6 +70,9 @@ Verify OTP and receive access token.
 
 ---
 
+> Browser writes to any `/api/auth/*` route are accepted only from the configured web app origins (`FRONTEND_URL`).
+> Another `Origin` gets 403 `ORIGIN_NOT_ALLOWED`; requests without an `Origin` header (mobile apps, servers) pass.
+
 ### POST /api/auth/login
 Login with email + password.
 
