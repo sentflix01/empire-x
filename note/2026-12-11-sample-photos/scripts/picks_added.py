@@ -807,10 +807,6 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
-  # Was "pu20JkUx--A", barber tools in black and white: now barber scissors and combs on a wooden table (batch 121).
-  "Men's Grooming": {"pu20JkUx--A": "id:sjjvyTFsnW8"},
-  # Was "vVLrfAzmWYw", tyres in black and white: now stacked tyres in colour (batch 121).
-  "Tire Shop": {"vVLrfAzmWYw": "id:IkpseSg-68E"},
   # Was "GDMvjF8rdAc", a dark crowded shop: now colourful bicycle wheels in a row (batch 121).
   "Bicycle Shop": {"GDMvjF8rdAc": "id:cghJazlsiH0"},
   # Was "vhD935nRvpo", only sparks: now a hand shaping wood on a lathe (batch 121).
