@@ -5104,3 +5104,27 @@ email code); no check (a stolen session could lock the owner out).
   `components/profile/ProfilePartnerships.tsx`.
 - **Consequences:** those two files, `test/profile/BusinessProfile.site.test.tsx`,
   `test/profile/ProfilePartnerships.images.test.tsx`.
+
+### 2026-12-28 — My business leaves the profile; its button shows what is waiting
+
+- **Status:** Accepted (owner, 28 Dec 2026, "Remove card & add count"). Replaces point 4 of "My business: one entry and
+  one page for owners", 2026-12-23.
+- **Decision owner:** Project owner
+- **Problem:** the profile had a My business card, a repeat of the button in the bottom bar and the side menu. The card
+  was also the only place outside `/business` that said how many orders wait for the owner.
+- **Decision:**
+  1. The card leaves the profile, in both views. The invitation to start a business in the same place goes too: the
+     button says "Start business" for someone without one.
+  2. The My business button shows a number, in the bottom bar and the side menu: payments to confirm, requests and
+     orders to finish, "9+" above nine. Bookings to come are not in it. No number when nothing waits.
+  3. `GET /api/businesses/mine/waiting-count` answers only that number, because every page asks for it. It uses the
+     rules of the page (`backend/lib/sellerTodo.ts`), so the two agree. The number follows notifications and changes on
+     Orders at once, with a check every 5 minutes as a fallback.
+- **Options rejected:** only removing the card (an owner could miss a payment to confirm); loading the whole overview on
+  every page (its website and plan queries are not needed for a number).
+- **Limits:** someone who sells without a business sees no number, as before. The old card's texts `cardInvite` and
+  `cardMore` stay in `locales/en.json` and the translation workbook, unused.
+- **How to reverse:** revert the change; no data changed. Turning off `my_business` hides the button and its number.
+- **Related documentation:** `docs/backend/API.md`, `docs/product/SELLER_HANDBOOK.md`, `docs/product/FEATURE_FLAGS.md`.
+  Tests: `backend/test/db/businessOverview.db.test.js`, `frontend-next/test/business/businessWaiting.test.tsx`,
+  `frontend-next/test/layout/navigationV2.test.tsx`.

@@ -1,6 +1,6 @@
 # Nodbusiness — API Documentation
 
-Last reviewed: 2026-12-27
+Last reviewed: 2026-12-28
 
 > **Scope:** this guide explains the main flows with examples. It does not
 > list every endpoint. The complete, generated list is
@@ -533,6 +533,11 @@ equals `GET /api/products/mine?stock=out&business_id=…`.
 
 `GET /api/products/mine` takes `business_id` and `stock=out` (active products with 0 left); both are optional.
 `GET /api/auth/me` answers `has_business`: whether the account owns a business.
+
+### GET /api/businesses/mine/waiting-count
+Requires auth; never cached. The number on the My business button. **Response 200:** `{ "count": 3 }`: the signed-in
+seller's orders that need an answer, equal to every `payments`, `requests` and `to_complete` of the overview added
+together (bookings are not in it).
 
 ### GET /api/orders/sales-summary
 Requires auth. The figures of Business Analytics, counted over **all** the signed-in seller's orders.

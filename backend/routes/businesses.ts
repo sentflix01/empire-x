@@ -7,7 +7,7 @@ import { listRecords, getRecord, createRecord, updateRecord } from '../utils/cru
 import * as apiError from '../lib/apiError';
 import { getBusinessSubscriptionAccess, isBusinessOwnerBlocked } from '../lib/businessSubscriptionPolicy';
 import pool from '../db/pool';
-import { businessOverview } from '../services/businessOverview';
+import { businessOverview, businessWaitingCount } from '../services/businessOverview';
 import { redactContactFields, parsePublicContactFields } from '../lib/contactPrivacy';
 import { locationFieldError } from '../lib/locationPrivacy';
 import { businessViewGate, isBusinessVisibility, rejectViewGate } from '../lib/siteVisibility';
@@ -125,6 +125,17 @@ router.get('/mine/overview', requireAuth, async (req: Request, res: Response) =>
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'business overview failed');
     apiError.serverError(res, 'Failed to load your businesses');
+  }
+});
+
+// The number on the My business button: the same orders as the overview's payments, requests and to_complete.
+router.get('/mine/waiting-count', requireAuth, async (req: Request, res: Response) => {
+  try {
+    res.set('Cache-Control', 'private, no-store');
+    res.json({ count: await businessWaitingCount(req.user!.id) });
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'business waiting count failed');
+    apiError.serverError(res, 'Failed to count what is waiting');
   }
 });
 

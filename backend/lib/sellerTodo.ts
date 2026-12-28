@@ -20,6 +20,9 @@ export const SELLER_TODO_SQL = {
     AND NOT (o.status IN ('requested','awaiting_payment') AND o.payment_expires_at IS NOT NULL AND o.payment_expires_at < NOW()))`,
 } as const;
 
+/** What needs an answer now, once per order: the number on the My business button. A booking still to come is information, not a task. */
+export const SELLER_URGENT_SQL = `(${SELLER_TODO_SQL.payments} OR ${SELLER_TODO_SQL.requests} OR ${SELLER_TODO_SQL.to_complete})`;
+
 export type SellerTodo = keyof typeof SELLER_TODO_SQL;
 export const SELLER_TODOS = Object.keys(SELLER_TODO_SQL) as SellerTodo[];
 

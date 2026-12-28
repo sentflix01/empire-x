@@ -6,6 +6,7 @@ import Link from "next/link";
 import { entities, type Order } from "@/lib/api/entities";
 import { useAuth } from "@/lib/AuthContext";
 import client from "@/lib/api/client";
+import { refreshBusinessWaiting } from "@/lib/useBusinessWaiting";
 import {
   ShoppingBag, Package, Clock, CheckCircle, XCircle,
   Truck, FileDown, RotateCcw, MapPin, ChevronDown, ChevronUp,
@@ -396,6 +397,8 @@ function Orders() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const [orders, setOrders]   = useState<Order[]>([]);
+  // Any order loaded or changed here can change the number on the My business button.
+  useEffect(() => { if (orders.length) refreshBusinessWaiting(); }, [orders]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [tab, setTab]         = useState<OrderTab>("selling");

@@ -19,6 +19,7 @@ import ErrorBoundary from '@/components/ErrorBoundary';
 import { Button } from '@/components/ui/button';
 import ErrorState from '@/components/ui/ErrorState';
 import SafeImage from '@/components/ui/SafeImage';
+import { refreshBusinessWaiting } from '@/lib/useBusinessWaiting';
 import {
   fetchBusinessOverview, todoOrdersHref, urgentCount, TODO_NAMES,
   type BusinessOverview, type BusinessOverviewItem, type TodoName,
@@ -51,7 +52,7 @@ function MyBusiness() {
 
   const load = useCallback(() => {
     setFailed(false);
-    return fetchBusinessOverview().then(setOverview, () => setFailed(true));
+    return fetchBusinessOverview().then((o) => { setOverview(o); refreshBusinessWaiting(); }, () => setFailed(true));
   }, []);
   useEffect(() => { if (userId) void load(); }, [userId, load]);
 

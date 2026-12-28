@@ -3654,7 +3654,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/businesses.ts:143"
+        "x-source": "backend/routes/businesses.ts:154"
       }
     },
     "/api/businesses/mine/overview": {
@@ -3682,6 +3682,33 @@
         },
         "x-auth": "auth",
         "x-source": "backend/routes/businesses.ts:121"
+      }
+    },
+    "/api/businesses/mine/waiting-count": {
+      "get": {
+        "operationId": "get_businesses_mine_waiting_count",
+        "tags": [
+          "businesses"
+        ],
+        "summary": "GET /api/businesses/mine/waiting-count",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/businesses.ts:132"
       }
     },
     "/api/businesses/{id}": {
@@ -3719,7 +3746,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/businesses.ts:131"
+        "x-source": "backend/routes/businesses.ts:142"
       },
       "put": {
         "operationId": "put_businesses_id",
@@ -3760,7 +3787,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/businesses.ts:180"
+        "x-source": "backend/routes/businesses.ts:191"
       },
       "delete": {
         "operationId": "delete_businesses_id",
@@ -3798,7 +3825,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/businesses.ts:205"
+        "x-source": "backend/routes/businesses.ts:216"
       }
     },
     "/api/businesses/{id}/deletion": {
@@ -3838,7 +3865,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/businesses.ts:257"
+        "x-source": "backend/routes/businesses.ts:268"
       }
     },
     "/api/businesses/{id}/deletion-requests": {
@@ -3881,7 +3908,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/businesses.ts:279"
+        "x-source": "backend/routes/businesses.ts:290"
       }
     },
     "/api/businesses/{id}/deletion-requests/cancel": {
@@ -3924,7 +3951,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/businesses.ts:319"
+        "x-source": "backend/routes/businesses.ts:330"
       }
     },
     "/api/businesses/{id}/closing-notice": {
@@ -3957,7 +3984,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/businesses.ts:334"
+        "x-source": "backend/routes/businesses.ts:345"
       }
     },
     "/api/businesses/{id}/payment-accounts": {
@@ -3997,7 +4024,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/businesses.ts:390"
+        "x-source": "backend/routes/businesses.ts:401"
       },
       "post": {
         "operationId": "post_businesses_id_payment_accounts",
@@ -4038,7 +4065,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/businesses.ts:398"
+        "x-source": "backend/routes/businesses.ts:409"
       }
     },
     "/api/businesses/{id}/payment-accounts/{accountId}": {
@@ -4089,7 +4116,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/businesses.ts:415"
+        "x-source": "backend/routes/businesses.ts:426"
       },
       "delete": {
         "operationId": "delete_businesses_id_payment_accounts_accountId",
@@ -4135,7 +4162,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/businesses.ts:433"
+        "x-source": "backend/routes/businesses.ts:444"
       }
     },
     "/api/businesses/{id}/checkout-info": {
@@ -4173,7 +4200,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/businesses.ts:446"
+        "x-source": "backend/routes/businesses.ts:457"
       }
     },
     "/api/businesses/{businessId}/reviews": {
