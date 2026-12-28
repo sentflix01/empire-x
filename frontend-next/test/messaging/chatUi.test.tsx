@@ -53,6 +53,15 @@ describe('message actions', () => {
     expect(messagePreview({ type: 'image', content: 'u' })).toBe('Photo');
   });
 
+  // QA pass 3, T-23: only admins pin in a group or channel.
+  it('offers no Pin when the chat says this person may not pin', () => {
+    const h = { onReact: vi.fn(), onReply: vi.fn(), onCopy: vi.fn(), onForward: vi.fn(), onPin: vi.fn(), onEdit: vi.fn(), onDelete: vi.fn(), onReport: vi.fn(), onClose: vi.fn() };
+    render(<MessageActions message={msg()} me="me" pinned={false} reducedMotion canPin={false} {...h} />);
+    const sheet = screen.getByRole('dialog', { name: 'Message actions' });
+    expect(within(sheet).queryByRole('button', { name: 'Pin' })).toBeNull();
+    expect(within(sheet).getByRole('button', { name: 'Reply' })).toBeTruthy();
+  });
+
   it('shows Reply, Copy, Forward, Pin, Edit, Delete; never Save, Copy link or Translate', () => {
     const h = { onReact: vi.fn(), onReply: vi.fn(), onCopy: vi.fn(), onForward: vi.fn(), onPin: vi.fn(), onEdit: vi.fn(), onDelete: vi.fn(), onReport: vi.fn(), onClose: vi.fn() };
     render(<MessageActions message={msg()} me="me" pinned={false} reducedMotion {...h} />);

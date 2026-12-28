@@ -8,12 +8,15 @@ import { cached } from '../lib/redis';
 import { getCurrentDatabaseEnvironment } from '../db/pool';
 import { announcementLiveSql, guestPostSql, notPrivateBusinessSql, productNotPrivateSql } from '../lib/siteVisibility';
 import { personProfileJoin } from '../lib/personProfile';
+import { authorVisibleSql } from '../lib/socialGraph';
 
 const router = Router();
 
 /** guest: signed-out readers see business content only (decision §7). */
 async function loadTrending(isReal: boolean, guest: boolean): Promise<Record<string, unknown>> {
-  const postWhere = guest ? `AND ${guestPostSql('p')}` : `AND ${announcementLiveSql('p')}`;
+  // One cached list serves every member, so it holds only posts by authors whose posts are public (QA pass 3, T-9):
+  // a private or followers-only post never reaches people its author did not choose.
+  const postWhere = guest ? `AND ${guestPostSql('p')}` : `AND ${announcementLiveSql('p')} AND ${authorVisibleSql(null, 'p.author_id')}`;
   const prodWhere = guest ? `AND ${productNotPrivateSql('products')}` : '';
   const showWhere = guest ? `AND ${notPrivateBusinessSql('showrooms.business_id')}` : '';
   const realPostJoin  = isReal ? 'JOIN users _pu ON _pu.id=p.author_id AND _pu.is_seed=FALSE AND _pu.is_demo=FALSE' : '';
@@ -39,7 +42,10 @@ async function loadTrending(isReal: boolean, guest: boolean): Promise<Record<str
     ),
     guest ? Promise.resolve({ rows: [] }) : pool.query(
       `SELECT up.user_id,up.display_name,up.avatar_url,up.headline,up.follower_count,up.is_verified
-       FROM user_profiles up ${realUserJoin} ORDER BY up.follower_count DESC, up.created_at DESC LIMIT 8`,
+       FROM user_profiles up ${realUserJoin}
+       WHERE COALESCE(up.searchable, TRUE)
+         AND EXISTS (SELECT 1 FROM users su WHERE su.id=up.user_id AND su.deleted_at IS NULL AND NOT su.is_banned)
+       ORDER BY up.follower_count DESC, up.created_at DESC LIMIT 8`,
     ),
   ]);
 

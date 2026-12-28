@@ -4,6 +4,15 @@ import pool from '../db/pool';
 import { requireAuth } from '../middleware/auth';
 import { cacheMiddleware } from '../middleware/cache';
 import { personProfileJoin } from '../lib/personProfile';
+import { notBlockedSql } from '../lib/socialGraph';
+
+/**
+ * Who may be suggested (QA pass 3, T-7): verified, active accounts with a name, no block either way, and who did not
+ * turn off "appear in search". The email is never shown as a name. `$1` is the viewer.
+ */
+const SUGGESTABLE_SQL = `u.is_verified AND NOT u.is_banned AND u.deleted_at IS NULL
+  AND COALESCE(up.display_name, u.full_name) IS NOT NULL AND COALESCE(up.searchable, TRUE)
+  AND ${notBlockedSql('$1', 'u.id')}`;
 
 const router = Router();
 
@@ -26,7 +35,7 @@ router.get(
          ),
          candidates AS (
            SELECT u.id AS user_id,
-             COALESCE(up.display_name,u.full_name,u.email) AS display_name,
+             COALESCE(up.display_name,u.full_name) AS display_name,
              up.avatar_url, up.location, COALESCE(up.follower_count,0) AS follower_count,
              u.is_seed, u.updated_at AS last_active_at, COALESCE(m.mutual_count,0) AS mutual_count,
              LEAST(COALESCE(m.mutual_count,0)*5,50)
@@ -39,6 +48,7 @@ router.get(
              AND u.id NOT IN (SELECT followed_id FROM follows WHERE follower_id=$1)
              AND u.id NOT IN (SELECT target_id FROM dismissed_suggestions WHERE requester_id=$1)
              AND ($2::boolean=FALSE OR (u.is_seed=FALSE AND u.is_demo=FALSE))
+             AND ${SUGGESTABLE_SQL}
          )
          SELECT user_id,display_name,avatar_url,location,follower_count,mutual_count,is_seed
          FROM candidates ORDER BY suggestion_score DESC, follower_count DESC, is_seed ASC, user_id LIMIT 20`,
@@ -54,13 +64,14 @@ router.get(
           ? existingIds.map((_: unknown, i: number) => `$${i + 3}`).join(',')
           : null;
         const fallbackSql = `
-          SELECT u.id AS user_id, COALESCE(up.display_name,u.full_name,u.email) AS display_name,
+          SELECT u.id AS user_id, COALESCE(up.display_name,u.full_name) AS display_name,
                  up.avatar_url, up.location, COALESCE(up.follower_count,0) AS follower_count, u.is_seed, 0 AS mutual_count
           FROM users u ${personProfileJoin('u.id', 'up')}
           WHERE u.is_seed=FALSE AND u.is_demo=FALSE AND u.id<>$1
             AND u.id NOT IN (SELECT followed_id FROM follows WHERE follower_id=$1)
             AND u.id NOT IN (SELECT target_id FROM dismissed_suggestions WHERE requester_id=$1)
             ${placeholders ? `AND u.id NOT IN (${placeholders})` : ''}
+            AND ${SUGGESTABLE_SQL}
           ORDER BY u.created_at DESC LIMIT $2`;
         const fallbackParams = [requesterId, needed, ...existingIds];
         const { rows: fallback } = await pool.query(fallbackSql, fallbackParams);

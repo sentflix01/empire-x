@@ -27,3 +27,5 @@ People-you-may-know: suggestionScore-ranked candidate list excluding existing fo
 **Machine catalog:** `backend/api-catalog.json` (regenerate: `npm run docs:api`).
 
 **Contract:** follows the standard handler pipeline — see `../index.md`.
+
+**Who is suggested (27 Dec 2026, QA pass 3, T-7):** `SUGGESTABLE_SQL`: verified, active accounts with a name, no block either way, and "appear in search" on. The email is never used as a name.

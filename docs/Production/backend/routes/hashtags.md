@@ -28,3 +28,5 @@ Hashtag engine: extracts/syncs post hashtags into hashtags/post_hashtags, hashta
 **Machine catalog:** `backend/api-catalog.json` (regenerate: `npm run docs:api`).
 
 **Contract:** follows the standard handler pipeline — see `../index.md`.
+
+**Visibility (27 Dec 2026, QA pass 3, T-2):** `/:name` and `/:name/posts` show guests only announcements of live, public sites (`guestPostSql`) and members the feed's rules (`feedFilterSql`: the author's "who sees my posts", blocks, mutes, hidden posts) plus live announcements, through `tagPostVisibleSql`.

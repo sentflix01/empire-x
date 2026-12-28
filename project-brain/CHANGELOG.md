@@ -6,6 +6,33 @@
   floating Page guide and AI buttons hide while one is open (they covered the banner player's full-screen button).
   The first banner slide has a new clip with the phone on the right (`migrate144`).
 
+## 2026-12-27 — QA pass 3 owner choices: blocks, followers, pins, two-factor
+
+- Blocked either way, a profile answers "not found" (T-21).
+- You can remove a follower from Privacy and Security (T-22). Follow requests come later.
+- Only admins pin in groups and channels, and 3 pins per chat is enforced on the server (T-23, T-14).
+- Accounts with no password confirm two-factor changes with an emailed code; turn-off tries are capped (T-24).
+- DECISIONS 2026-12-27 "QA pass 3 owner choices"; tests in `backend/test/db/qaPass3Choices.db.test.js`.
+
+## 2026-12-27 — QA pass 3 fixes: sign-up codes, who sees a post, people lists
+
+- The sign-up code no longer signs in to verified accounts, and resends are capped (T-1). Sign-in and two-factor
+  code tries are counted before the comparison (T-4).
+- Hashtag pages, search and trending follow the author's "who sees my posts" and blocks (T-2, T-3, T-9).
+- Suggestions never show an email and leave out blocked and "not in search" people (T-7). The unfiltered profile
+  list is admin-only (T-8).
+- A removed chat member no longer gets the chat back after a reconnect (T-5). Moderated comments cannot be edited
+  (T-6).
+- Closing the page guide no longer scrolls the page to the footer in Safari (focus goes back without scrolling);
+  this was the WebKit landing e2e failure.
+- DECISIONS 2026-12-27 "QA pass 3 fixes"; tests in `backend/test/db/qaPass3Fixes.db.test.js`.
+
+## 2026-12-27 — QA pass 3 findings
+
+- QA pass 3 reviewed accounts, messaging and social, and business websites and search. It found 20 issues (3 high)
+  and 4 questions for the owner, written up in `note/2026-12-24-qa-pass/README.md`, "Pass 3". Docs only: no code
+  was changed; the owner chooses the fixes.
+
 ## 2026-12-27 — The feed banner is a video slider the admin manages; a language button for guests
 
 - Owner decision (DECISIONS 2026-12-27): the feed banner slides through videos every 6 s, moved by arrows, dots or

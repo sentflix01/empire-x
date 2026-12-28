@@ -23,3 +23,5 @@ Extracted facts (auto):
 ## 4. What does it touch?
 
 **Source:** `frontend-next/test/PageGuide.test.tsx`
+
+- 27 Dec 2026: checks that closing the guide gives focus back to its launcher without scrolling the page.

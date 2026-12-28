@@ -27,3 +27,5 @@ Trending rankings: computed leaderboards for posts/products/showrooms cached via
 **Machine catalog:** `backend/api-catalog.json` (regenerate: `npm run docs:api`).
 
 **Contract:** follows the standard handler pipeline — see `../index.md`.
+
+**Members' list (27 Dec 2026, QA pass 3, T-9):** the list is cached once for all members, so its posts come only from authors whose posts are public (`authorVisibleSql(null, …)`). Suggested people leave out anyone who turned off "appear in search", and banned or deleted accounts.

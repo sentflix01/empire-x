@@ -187,7 +187,10 @@ describe('route ownership and mass assignment boundaries', () => {
   });
 
   it('returns a public profile projection without personal phone, coordinates, or private JSON buckets', async () => {
-    pool.query.mockResolvedValue({ rows: [{ id: 'profile-2', user_id: 'cdea1179-dc24-420e-8d60-3e195283eb44', display_name: 'Public name' }] });
+    // No block between the two (QA pass 3, T-21 checks blocks before showing a profile).
+    pool.query.mockImplementation(async (sql) => (/FROM blocks/.test(sql)
+      ? { rows: [] }
+      : { rows: [{ id: 'profile-2', user_id: 'cdea1179-dc24-420e-8d60-3e195283eb44', display_name: 'Public name' }] }));
 
     const response = await request(buildApp(profiles, '/api/profiles')).get('/api/profiles/by-user/cdea1179-dc24-420e-8d60-3e195283eb44');
 

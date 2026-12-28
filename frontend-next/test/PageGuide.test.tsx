@@ -44,6 +44,26 @@ describe('PageGuide', () => {
     expect(localStorage.getItem('nodbusiness-tour-LANDING-done')).toBe('true');
   });
 
+  // Safari scrolls a focused element into view; the hidden launcher sits at the end of the page, so closing the
+  // guide used to jump the visitor to the footer (landing e2e, WebKit, 27 Dec 2026).
+  it('gives focus back to its launcher without scrolling the page when it closes', async () => {
+    render(
+      <>
+        <nav data-page-guide="landing-nav">Account</nav>
+        <PageGuide />
+      </>
+    );
+    const launcher = await screen.findByRole('button', { name: 'Page guide' });
+    fireEvent.click(launcher);
+    expect(await screen.findByRole('dialog')).toBeTruthy();
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    fireEvent.click(screen.getAllByRole('button', { name: 'Skip guide' })[0]);
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(document.activeElement).toBe(launcher);
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+    focus.mockRestore();
+  });
+
   it('does not scroll the page for a step in a fixed header that is already in view', async () => {
     const box = (top: number) => () => ({ top, bottom: top + 40, left: 10, right: 200, width: 190, height: 40, x: 10, y: top, toJSON: () => ({}) }) as DOMRect;
     render(
