@@ -164,7 +164,7 @@ function Profile() {
   const bizCoverPosition = selectedBusiness?.business_cover_url ? 'center' : (profile?.business_cover_position || 'center');
   const bizName = selectedBusiness?.business_name || profile?.business_name;
   // Edit changes what is on screen: the person, or the selected business.
-  const editHref = view === 'business' && selectedBizId ? businessEditHref(selectedBizId) : '/profile/edit';
+  const editHref = view !== 'business' ? '/profile/edit' : selectedBizId ? businessEditHref(selectedBizId) : '/profile/edit?tab=business';
 
   if (loading) return (
     <div data-page-guide="profile-header" className="max-w-2xl mx-auto space-y-3">

@@ -388,7 +388,7 @@ function BusinessCreate() {
               ))}
             </div>
           </div>
-          <Button onClick={handleSave} disabled={saving || uploading || !business.business_name.trim() || (typePickerOn
+          <Button onClick={handleSave} disabled={saving || uploading || (isEdit && !loaded) || !business.business_name.trim() || (typePickerOn
             // An existing business may keep a category the picker doesn't know yet (e.g. "food").
             ? (isEdit ? !(business.business_main_category || business.business_category) : !business.business_main_category || !business.business_type)
             : !business.business_category)} className="w-full h-11 rounded-full bg-primary hover:bg-primary-hover">

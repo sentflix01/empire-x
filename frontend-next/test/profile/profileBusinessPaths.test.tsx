@@ -29,7 +29,7 @@ vi.mock('@/lib/api/entities', () => ({
   },
 }));
 vi.mock('@/components/profile/BusinessProfile', () => ({ default: () => null }));
-vi.mock('@/components/profile/WebsiteSectionsPanel', () => ({ default: () => null }));
+vi.mock('@/components/profile/WebsiteSectionsPanel', () => ({ default: () => <p>website editor</p> }));
 vi.mock('@/components/business/ClosingNotice', () => ({ default: () => null }));
 vi.mock('@/components/map/DynamicMap', () => ({ withNoSSR: () => () => null }));
 vi.mock('@/components/business/PaymentAccountsManager', () => ({ default: () => <section id="payment-accounts" /> }));
@@ -64,6 +64,18 @@ describe('Edit on the profile', () => {
     h.view = 'personal';
     render(<Profile />);
     expect((await screen.findAllByRole('link', { name: 'Edit' }))[0]).toHaveAttribute('href', '/profile/edit');
+  });
+
+  it('opens the older form for someone with only the older details', async () => {
+    h.businesses = [];
+    h.profile = { ...h.profile, has_business_profile: true, business_name: 'Old Shop' };
+    const page = render(<Profile />);
+    expect(await screen.findByRole('link', { name: 'Edit' })).toHaveAttribute('href', '/profile/edit?tab=business');
+    page.unmount();
+    h.query = 'tab=business';
+    render(<ProfileEdit />);
+    await waitFor(() => expect(document.getElementById('business-name')).toHaveValue('Old Shop'));
+    expect(screen.getByRole('button', { name: 'Personal' })).toBeInTheDocument(); // the way back stays
   });
 
   it('says when the linked business is hidden or gone, until another is chosen', async () => {
@@ -102,6 +114,7 @@ describe('the Business tab in Edit Profile', () => {
     h.businesses = [];
     await open();
     expect(await screen.findByRole('link', { name: 'Start a business' })).toHaveAttribute('href', '/business/create');
+    expect(screen.getByText('website editor')).toBeInTheDocument(); // a website can exist without a business
   });
 });
 
@@ -112,6 +125,16 @@ describe('the business form', () => {
     await screen.findByDisplayValue('Phone Shop');
     fireEvent.click(screen.getByRole('button', { name: 'Update Business' }));
     await waitFor(() => expect(h.push).toHaveBeenCalledWith('/business?business=shop'));
+  });
+
+  it('cannot save over a business whose details did not load', async () => {
+    h.query = 'id=missing';
+    render(<BusinessCreate />);
+    fireEvent.change(document.getElementById('business-name')!, { target: { value: 'Typed again' } });
+    const save = screen.getByRole('button', { name: 'Update Business' });
+    expect(save).toBeDisabled();
+    fireEvent.click(save);
+    expect(h.update).not.toHaveBeenCalled();
   });
 
   it('scrolls to the section in the address once the form has loaded', async () => {

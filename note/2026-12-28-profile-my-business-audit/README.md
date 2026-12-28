@@ -54,6 +54,21 @@ count, the business picker, and the "hidden from customers" explanation on My bu
 PB-20. See `project-brain/DECISIONS.md`, "Profile and business buttons lead where they say". One part of PB-1 stays: the
 older copy on the profile still fills a business's empty description, logo or cover. The other findings are open.
 
+### Second pass, 28 Dec 2026
+
+The owner asked for another full review before the pull request. The same 31 page states were captured again, with
+clicks through every fixed path, 6 desktop pages, axe on 9 pages, the keyboard, and a stranger trying to read or change
+someone else's business (refused; no private address, bank account or order was shown). Found and fixed:
+
+| # | Severity | Finding | Standard |
+|---|---|---|---|
+| PB-23 | Medium | Edit on the Business view still opened the personal form for someone with only the older business details. Now `/profile/edit?tab=business`. | Nielsen heuristic 4 |
+| PB-24 | Medium | The new Business tab hid the website editor from someone with a website but no business record. | ISO/IEC 25010:2023 functional suitability |
+| PB-25 | Low | Three more "add a payment method" links opened the top of the long form (`views/ProductCreate.tsx`, `components/orders/RequestPricing.tsx`, `components/checkout/PurchaseModal.tsx`). | Nielsen heuristic 7 |
+| PB-26 | Medium | When a business's details failed to load, its blank form could be saved over them. Save now waits for them. | Nielsen heuristic 5 |
+
+Open: PB-27, Low: the edit form of someone else's business opens, and only saving is refused. Nielsen heuristic 5.
+
 ## Where each thing should live (proposed, owner to confirm)
 
 | Place | Purpose | Holds |

@@ -33,7 +33,7 @@ function blockerAdvice(blocker: CheckoutBlocker, businessId: string | null | und
     return { description: tx("productForm.blocker.noPlan", "Publish your business website before buyers can see and order its products. A small website is free."), label: tx("productForm.blocker.choosePlan", "Choose a plan"), href: "/business/subscription" };
   }
   if (blocker === "no_payment_method" && businessId) {
-    return { description: tx("productForm.blocker.noPayment", "Add a payment method so buyers know how to pay you."), label: tx("productForm.blocker.addPayment", "Add payment method"), href: `/business/edit?id=${encodeURIComponent(businessId)}` };
+    return { description: tx("productForm.blocker.noPayment", "Add a payment method so buyers know how to pay you."), label: tx("productForm.blocker.addPayment", "Add payment method"), href: `/business/edit?id=${encodeURIComponent(businessId)}#payment-accounts` };
   }
   return { description: tx("productForm.blocker.noBusiness", "Create a business and add a payment method so buyers know how to pay you."), label: tx("productForm.createBusiness", "Create business"), href: "/business/create" };
 }

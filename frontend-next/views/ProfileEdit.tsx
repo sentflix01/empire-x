@@ -9,7 +9,7 @@
  *   team size, contact, address, website, social links, services,
  *   certifications, awards, business type, registration number, template.
  */
-import { useRouter, usePathname } from 'next/navigation';
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import React, { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import { useAuth } from '@/lib/AuthContext';
@@ -182,11 +182,13 @@ function ProfileEdit() {
   const { t } = useTranslation();
   const router = useRouter();
   const pathname = usePathname();
+  // Edit on the Business view of someone with only the older details: ?tab=business.
+  const wantedTab = useSearchParams().get('tab');
   const isBusinessSetup = pathname.includes('setup-business');
   const { user } = useAuth();
   const [profile, setProfile] = useState<any>(null);
   const [saving, setSaving] = useState(false);
-  const [tab, setTab] = useState<'personal' | 'business'>(isBusinessSetup ? 'business' : 'personal');
+  const [tab, setTab] = useState<'personal' | 'business'>(isBusinessSetup || wantedTab === 'business' ? 'business' : 'personal');
 
   // This person's business records; null while loading. Each has its own form
   // (/business/edit). The fields below are the older copy on the profile, still
@@ -585,12 +587,11 @@ function ProfileEdit() {
       {tab === 'business' && records && !editsOldCopy && (records.length > 0 || profile) && (
         <div className="space-y-4">
           <BusinessEditLinks businesses={records} />
-          {records.length > 0 && (
-            <div className="rounded-2xl border border-border/50 bg-card p-4">
-              <h2 className="mb-3 font-semibold">{t('website.yours')}</h2>
-              <WebsiteSectionsPanel businessCategory={records[0].business_category} />
-            </div>
-          )}
+          {/* Also without a business record: a website can exist on its own. */}
+          <div className="rounded-2xl border border-border/50 bg-card p-4">
+            <h2 className="mb-3 font-semibold">{t('website.yours')}</h2>
+            <WebsiteSectionsPanel businessCategory={records[0]?.business_category} />
+          </div>
         </div>
       )}
       {tab === 'business' && editsOldCopy && (
