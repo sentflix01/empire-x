@@ -524,6 +524,8 @@ A = {
 # H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.py, which is kept as the record of
 # the first pick. The photo record is in ../added_photos.json. Applied by add_items.py, merged by gen.py.
 H = {
+  # Was "7-Xj2RU-Wg0", candles in a church, no school: now a bright classroom with wooden benches (batch 122).
+  "Religious School": "id:T921iC2fkJk",
   # Was "ZH4FUYiaczY", hands and papers in the dark: now hands signing a paper on a bright wooden desk (batch 121).
   "Business Registration": "id:zghx6KQgZyY",
   # Was "x1FP6K79ZYU", a black and white photo of a car: now a car with a roof box parked below mountains (batch 120).
@@ -630,6 +632,8 @@ H = {
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
 # batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
 B = {
+  # Was "8ohCiNjxOls", a dark empty hall: now an outdoor event with set tables under a tent (batch 122).
+  "Event Management": "id:buJVJ-_HiC0",
   # Was "38yKQLL11d8", small lilies on black: now white lilies on a light background (batch 120).
   "Funeral Services": "id:BgZpymlK1-A",
   # Was "mcXjEpnE4Qo", motorbikes on a training course: now an open road seen from the driver's seat (batch 120).
@@ -807,6 +811,14 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "diCnQaalDWU", a blurred plan: now hands drawing with a compass and ruler (batch 122).
+  "Engineering": {"diCnQaalDWU": "id:91UEobSc4Ks"},
+  # Was "MtZ1v9186Ow", a dark device on a table: now a field and harvest machines from above (batch 122).
+  "Farm Software": {"MtZ1v9186Ow": "id:pXZKOUBI-Gs"},
+  # Was "wMaaDQJMauw", candles in a dark room: now an oil bottle with a blank label among flowers (batch 122).
+  "Aromatherapy": {"wMaaDQJMauw": "id:-xcCXCRi9Xg"},
+  # Was "oJoeGnj8OMM", a hanger with a brand name: now colourful clothes on a rack (batch 122).
+  "Personal Stylist": {"oJoeGnj8OMM": "id:IZDEH8Qd7Cg"},
   # Was "GDMvjF8rdAc", a dark crowded shop: now colourful bicycle wheels in a row (batch 121).
   "Bicycle Shop": {"GDMvjF8rdAc": "id:cghJazlsiH0"},
   # Was "vhD935nRvpo", only sparks: now a hand shaping wood on a lathe (batch 121).
@@ -1062,7 +1074,8 @@ G = {
   # Was "LYn0koTX-oo", a photo credited to the brand account "Sincerely Media": now a therapist treating a heel with a shockwave applicator, hands and foot only (batch 59).
   "Physiotherapy": {"LYn0koTX-oo": "id:QBzckSn4fpo"},
   # Was "htQznS-Rx7w", a photo credited to the company account "Kit (formerly ConvertKit)": now a desk globe with a compass and a magnifying glass (batch 58).
-  "Immigration": {"htQznS-Rx7w": "id:omBHjKjjcVg"},
+  # Was "omBHjKjjcVg", a dark globe: now a plane wing above the clouds (batch 122).
+  "Immigration": {"htQznS-Rx7w": "id:8z4OmNwEYN4"},
   # Was "PHRe-53FyRg", a photo credited to the company account "Vooglam Eyewear": now round black-rimmed glasses on orange paper (batch 58).
   "Eye Care & Optical": {"PHRe-53FyRg": "id:KnGXzF9q2gY"},
   # Was "7ejjxl579zI", a photo credited to the company account "dlxmedia.hu": now an audience seen from behind watching a speaker on a bright screen (batch 58).
