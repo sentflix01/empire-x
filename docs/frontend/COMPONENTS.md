@@ -2,7 +2,7 @@
 
 > Standards for building components in `frontend-next/`.
 > Follow these so any developer can read, contribute, and extend without asking questions.
-> Last updated: 2026-12-27
+> Last updated: 2026-12-28
 
 ---
 
@@ -245,6 +245,9 @@ The title pill plays the video and holds the pause button (WCAG 2.2.2). An
 uploaded clip plays muted in the banner; a YouTube slide is its thumbnail until
 played, then a `youtube-nocookie.com` player loads in the window. Reduced motion
 or Save-Data: thumbnails only, no sliding. Dots up to 10 slides, then a counter.
+The banner's right side stays free for the phone in the clips (29%, at least
+102 px); below `sm`, Get Started sits above the title and long titles wrap to
+two lines. `e2e/feed-banner.spec.ts` checks this on every slide.
 The built-in clips are 960×360 cuts of the landing videos: remake them with
 `bash scripts/promo/banner-clips.sh` and bump the version in their names
 (decision 2026-12-27). Admins manage the slides in Admin → Banner slides

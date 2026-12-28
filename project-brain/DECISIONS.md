@@ -4802,6 +4802,15 @@ items in the open list until confirmed.
     built-in row to it only while it still has the old clip. The card that slid in beside the phone is not in the new
     clip. The old files are kept.
   - Reverse: remove `aria-modal="true"` from the three components; set the row back (see the `migrate144` header).
+- **Update 2026-12-28 (owner, "Fix the pause button overlap in a follow-up PR"):**
+  - At 375 px the end of the title pill still touched the phone on two slides. Measuring every slide showed more: at
+    320 px 7 of 9 slides overlapped for guests, and on phones all 9 did for signed-in people, whose Get Started button
+    shares the row, with some titles cut off.
+  - The banner's right side now stays free for the phone: 29% of the width, at least 102 px (the phone starts 27.5%, or
+    97 px, from the right edge). On narrow screens the pill is a little tighter and a long title takes two lines; below
+    640 px Get Started sits above the title instead of beside it. The computer layout is the same.
+  - New built-in clips must keep the phone inside that area (`scripts/promo/banner-clips.sh`).
+  - Reverse: restore the row's classes in `components/feed/BannerSlider.tsx`.
 
 ### 2026-12-27 — A language button for guests
 

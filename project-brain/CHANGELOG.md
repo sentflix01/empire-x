@@ -1,5 +1,10 @@
 # Project Brain Changelog
 
+## 2026-12-28 — The feed banner's buttons never cover the phone in the clip
+
+- Owner decision (DECISIONS 2026-12-27, update of 28 Dec): on phones the title pill and Get Started keep clear of the
+  phone in the banner's clips on every slide, for guests and signed-in people, and titles are no longer cut off.
+
 ## 2026-12-27 — Nothing floats over dialogs; the first banner slide's phone is clear of the title
 
 - Owner decision (DECISIONS 2026-12-27, update): the shared dialog, sheet and alert dialog are `aria-modal`, so the
