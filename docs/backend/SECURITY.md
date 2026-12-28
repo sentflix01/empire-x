@@ -248,6 +248,8 @@ Other ownership rules worth knowing:
   profile lookups leave them out.
 - **Pins in groups and channels** are for chat admins only; both people pin in a direct chat; 3 per chat, enforced
   on the server (T-23, T-14). **Removing a follower** is only for the person followed (T-22).
+- **Messages deleted for yourself** stay out of search, pins, reactions and Saved, as in the message list; Saved also
+  needs you to be in the chat (T-11, T-12). In a direct chat a **block** refuses reactions and pins too (T-13).
 - **Who sees a post** is the same everywhere posts are listed (QA pass 3, T-2, T-3, T-9): the feed, hashtag pages,
   search and trending all apply `feedFilterSql` (the author's "who sees my posts", blocks, mutes, hidden posts) or,
   for guests, `guestPostSql`. Trending is one cached list for all members, so it holds public authors only.

@@ -1,5 +1,16 @@
 # Project Brain Changelog
 
+## 2026-12-28 — QA pass 3 low items: messages
+
+- A message you deleted for yourself no longer shows in search, pins or its reactions (T-11).
+- Saved holds only messages from chats you are in (T-12).
+- A block stops reactions and pins in a direct chat; you can still take your own reaction back (T-13).
+- A request from a website with no linked business waits in Requests unless the receiver follows the sender (T-15).
+- The chat list can be filtered by business again (T-20, first half).
+- People added to a chat together are always saved in the same order, names beside the right ids (found by the full
+  test run; it was already on main).
+- DECISIONS 2026-12-28 "QA pass 3 low items: messages"; tests in `backend/test/db/qaPass3Low.db.test.js`.
+
 ## 2026-12-27 — QA pass 3 owner choices: blocks, followers, pins, two-factor
 
 - Blocked either way, a profile answers "not found" (T-21).

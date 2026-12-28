@@ -4968,3 +4968,24 @@ email code); no check (a stolen session could lock the owner out).
 `followers` kind in `routes/social.ts`; `mayPin` and `MAX_PINS_PER_CHAT` in `routes/messages.ts`;
 `identityConfirmed`, `manageTryAllowed` and `/email-code` in `routes/mfa.ts`. Tests:
 `backend/test/db/qaPass3Choices.db.test.js`.
+
+### 2026-12-28 — QA pass 3 low items: messages (T-11, T-12, T-13, T-15, T-20)
+
+**Status:** T-11, T-13 and T-20 confirmed (the owner approved the plan for the low items, 28 Dec 2026). T-12 and T-15:
+**Proposed (owner to confirm)**. Findings: `note/2026-12-24-qa-pass/README.md`, Pass 3.
+
+- **T-11, deleted for me.** Search, the pins list, reactions and pinning use the same rule as the message list
+  (`visibleToSql`). The other person still sees the message.
+- **T-12, Saved (Proposed).** The Save button left the app with Messages M5, but the endpoints stay, because nothing is
+  removed without the owner asking. Saving and listing now need you to be in the chat and to still see the message.
+  Rejected: retiring the endpoints (older app versions may call them).
+- **T-13, blocks.** In a direct chat, a block either way refuses new reactions, pins and unpins (403), as it already
+  refuses messages. Removing your own reaction stays possible. Groups and channels are unchanged: a channel
+  subscriber may still react. Source: OWASP API1:2023 (object-level access).
+- **T-15, requests without a business (Proposed).** They wait in the receiver's Requests unless the receiver follows
+  the sender, as any other first message does. Requests linked to a business are unchanged. Sources: Instagram and
+  Messenger message requests. Rejected: keeping them in the main inbox (a way around Requests for spam).
+- **T-20, chat list by business.** `?business_id=` works again (a `$` was missing in the SQL).
+
+**How to reverse:** `loadVisibleMessage`, `dmBlockRefusal` and the `visibleToSql` clauses in `routes/messages.ts`; the
+`accepted` argument in `/inquiry`. No migration. Tests: `backend/test/db/qaPass3Low.db.test.js`.
