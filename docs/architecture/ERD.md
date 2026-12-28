@@ -55,6 +55,7 @@ users (1)
   │        │ 1:N  poll_votes           user_id, option_id
   │
   │ M:N  follows                follower_id ↔ followed_id (self-referential)
+  │ M:N  follow_requests        requester_id → owner_id, waiting for an answer
   │ M:N  blocks, user_mutes, user_restricts
   │
   │ M:N  conversations          via conversation_participants (per-member
@@ -198,6 +199,7 @@ later with `ALTER TABLE … ADD COLUMN … REFERENCES`.
 | `blocks` | `migrate2.js` | `users` |
 | `user_mutes` | `migrate67.js` | `users` |
 | `user_restricts` | `migrate67.js` | `users` |
+| `follow_requests` | `migrate145.js` | `users` |
 | `stories` | `migrate2.js` | `users` |
 | `story_views` | `migrate2.js` | `stories`, `users` |
 | `story_reactions` | `migrate38.js` | `stories`, `users` |

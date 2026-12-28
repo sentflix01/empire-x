@@ -1,5 +1,15 @@
 # Project Brain Changelog
 
+## 2026-12-28 — Follow requests, part 1: the server (QA pass 3, T-22)
+
+- Following someone whose posts are for "My followers" or "Only me" sends a request. Nothing opens until they accept.
+- Personal stories follow "Who can see my posts" too; before, any signed-in person could open them. Business stories are
+  unchanged.
+- Pressing Follow twice at the same moment no longer fails or miscounts followers. A removed or blocked follower stops
+  getting your online status at once.
+- New table `follow_requests` (migrate145), `backend/lib/follows.ts`; tests in `backend/test/db/followRequests.db.test.js`.
+- DECISIONS 2026-12-28 "Follow requests".
+
 ## 2026-12-28 — QA pass 3 low items: feed, stories, uploads, websites
 
 - Voting in a poll no longer breaks the post card (T-25). Votes at the same moment are all counted, and polls follow

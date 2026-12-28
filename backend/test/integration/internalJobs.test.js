@@ -14,6 +14,7 @@ jest.mock('../../scripts/backup-database', () => ({ runScheduledBackup: jest.fn(
 jest.mock('../../scripts/showroom-digests', () => ({ runScheduledDigests: jest.fn().mockResolvedValue({ sent: 0, skipped: 3 }) }));
 jest.mock('../../lib/alerts', () => ({ runAlertChecks: jest.fn().mockResolvedValue({ alerts: [], dispatched: [] }) }));
 jest.mock('../../lib/waitingList', () => ({ purgeWaitingList: jest.fn().mockResolvedValue({ deleted: 0 }) }));
+jest.mock('../../lib/follows', () => ({ purgeClosedFollowRequests: jest.fn().mockResolvedValue({ deleted: 0 }) }));
 jest.mock('../../lib/memberships', () => ({ sendMembershipReminders: jest.fn().mockResolvedValue({ started: 0, reminded: 0 }) }));
 jest.mock('../../lib/moderationRetention', () => ({ purgeRemovedContent: jest.fn().mockResolvedValue({ posts: 0 }) }));
 jest.mock('../../lib/accountErasure', () => ({ runAccountErasure: jest.fn().mockResolvedValue({ waiting: 0 }) }));
@@ -81,6 +82,7 @@ describe('internal jobs', () => {
     ['database-backup', 'runScheduledBackup', '../../scripts/backup-database'],
     ['showroom-digests', 'runScheduledDigests', '../../scripts/showroom-digests'],
     ['waiting-list-cleanup', 'purgeWaitingList', '../../lib/waitingList'],
+    ['waiting-list-cleanup', 'purgeClosedFollowRequests', '../../lib/follows'],
     ['membership-reminders', 'sendMembershipReminders', '../../lib/memberships'],
     ['moderation-purge', 'purgeRemovedContent', '../../lib/moderationRetention'],
     ['account-erasure', 'runAccountErasure', '../../lib/accountErasure'],
