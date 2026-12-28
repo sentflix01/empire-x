@@ -107,4 +107,16 @@ describe('deploy.yml', () => {
       expect(job(name).indexOf(publish)).toBeGreaterThan(at);
     },
   );
+
+  // On 28 Dec 2026 a checkout hung for 66 minutes and held up the deploy.
+  it('every checkout step has a time limit', () => {
+    const checkouts = yml.split('\n').flatMap((line, i, all) => (line.includes('uses: actions/checkout@') ? [all[i + 1].trim()] : []));
+    expect(checkouts.length).toBeGreaterThan(0);
+    for (const next of checkouts) expect(next).toBe('timeout-minutes: 5');
+  });
+
+  // A limit on the whole job could stop a migration half-way.
+  it('the migrate job has no job-level time limit', () => {
+    expect(job('migrate')).not.toMatch(/^ {4}timeout-minutes:/m);
+  });
 });

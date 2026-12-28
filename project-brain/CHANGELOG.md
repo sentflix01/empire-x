@@ -27,6 +27,11 @@
 - Owner decision (DECISIONS 2026-12-27, update of 28 Dec): on phones the title pill and Get Started keep clear of the
   phone in the banner's clips on every slide, for guests and signed-in people, and titles are no longer cut off.
 
+## 2026-12-28 — A stuck download can no longer hold up a deploy for an hour
+
+- Each checkout step in `deploy.yml` stops after 5 minutes; one hung for 66 minutes on 28 Dec. The migrate job has no
+  limit of its own, so a migration is never cut off. DECISIONS 2026-12-28; `docs/infrastructure/CI_CD_PIPELINE.md`.
+
 ## 2026-12-27 — Nothing floats over dialogs; the first banner slide's phone is clear of the title
 
 - Owner decision (DECISIONS 2026-12-27, update): the shared dialog, sheet and alert dialog are `aria-modal`, so the

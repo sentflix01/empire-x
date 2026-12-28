@@ -1,6 +1,6 @@
 # Nodbusiness — CI/CD Pipeline
 
-> **Last updated:** 2026-12-22
+> **Last updated:** 2026-12-28
 > **Status:** Current — describes the workflows in `.github/workflows/`.
 > **Platform:** GitHub Actions
 > **Stack:** Render (backend) + Vercel (frontend) + Supabase
@@ -275,6 +275,8 @@ concurrency:
 
 Only one deploy runs at a time. A running deploy is never cancelled (a half-applied migration is worse than a wait): a newer one waits for it.
 
+Every `actions/checkout` step in `deploy.yml` stops after 5 minutes (it normally takes seconds): on 28 Dec 2026 one hung for 66 minutes and held up the deploy. The migrate job itself has no limit of its own on purpose, because a limit could stop a migration half-way.
+
 ---
 
 ## Skipping CI
@@ -310,6 +312,7 @@ git commit -m "docs: update README [skip ci]"
 |---|---|---|
 | CI backend job hangs > 15 min | Open handles in tests | `--forceExit` is set — job will be killed at 15 min timeout |
 | Deploy skipped after CI | CI concluded with `failure` or `cancelled` | Fix failing tests/typecheck, push again |
+| Deploy failed on "Run actions/checkout" or "Get the deploy guard" after 5 minutes | GitHub stalled while the code was downloading; that job had changed nothing yet | Open the run and choose **Re-run failed jobs** |
 | Migrations skipped | `DATABASE_URL` secret missing | Add `DATABASE_URL` to GitHub Secrets |
 | Demo sessions get 500 on feed/trending after a deploy | Demo DB not migrated (`DEMO_DATABASE_URL` secret missing) | Add the secret, then run `migrate:demo` once (see `docs/operations/DEMO_WORKSPACE_DEPLOYMENT.md`) |
 | Render deploy not triggered | `RENDER_DEPLOY_HOOK_URL` missing | Get from Render → service → Settings → Deploy Hook |

@@ -5045,3 +5045,18 @@ email code); no check (a stolen session could lock the owner out).
 - **How to reverse:** `components/feed/BusinessShowroomFeed.tsx`, the button back to `w-14 h-14` with the 46 px
   `QRCodeSVG`.
 - **Consequences:** `components/feed/BusinessShowroomFeed.tsx`, `test/feed/businessFeed.test.tsx`.
+
+### 2026-12-28 — The deploy's checkout steps stop after 5 minutes
+
+- **Status:** Accepted (owner, 28 Dec 2026, "Add the time limit").
+- **Decision owner:** Project owner
+- **Context:** the deploy of `0f61b8bd` hung for 66 minutes on `actions/checkout` in the migrate job, then went on by
+  itself. No migration had started. With no limit, GitHub's default for a job is 6 hours; meanwhile the run uses Actions
+  minutes and newer deploys wait behind it.
+- **Decision:** `timeout-minutes: 5` on all five checkout steps in `deploy.yml` (they normally take seconds). A stalled
+  one fails, and "Re-run failed jobs" starts it again.
+- **Options rejected:** a limit on the whole migrate job (it could stop a migration half-way, which is why running
+  deploys are never cancelled); retrying by itself (more workflow code for a rare stall).
+- **How to reverse:** remove the five `timeout-minutes: 5` lines and the test in `test/deployGuard.test.ts`.
+- **Consequences:** `.github/workflows/deploy.yml`, `frontend-next/test/deployGuard.test.ts`,
+  `docs/infrastructure/CI_CD_PIPELINE.md`.
