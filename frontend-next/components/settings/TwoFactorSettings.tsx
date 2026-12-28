@@ -24,6 +24,9 @@ export default function TwoFactorSettings() {
   const [expanded, setExpanded] = useState(false);
   const [step, setStep] = useState<Step>('idle');
   const [password, setPassword] = useState('');
+  // Accounts with no password (Google sign-in) confirm with an emailed code instead (QA pass 3, T-24).
+  const [emailCode, setEmailCode] = useState('');
+  const [emailSent, setEmailSent] = useState(false);
   const [code, setCode] = useState('');
   const [setup, setSetup] = useState<{ secret: string; otpauth_url: string } | null>(null);
   const [recoveryCodes, setRecoveryCodes] = useState<string[]>([]);
@@ -34,7 +37,8 @@ export default function TwoFactorSettings() {
   }, []);
   useEffect(() => { void load(); }, [load]);
 
-  const reset = () => { setStep('idle'); setPassword(''); setCode(''); setSetup(null); };
+  const reset = () => { setStep('idle'); setPassword(''); setEmailCode(''); setEmailSent(false); setCode(''); setSetup(null); };
+  const confirmBody = () => ({ password: password || undefined, email_code: emailCode.replace(/\D/g, '') || undefined });
 
   const run = async (fn: () => Promise<void>, fallback: string) => {
     setBusy(true);
@@ -42,10 +46,16 @@ export default function TwoFactorSettings() {
   };
 
   const start = () => run(async () => {
-    const { data } = await client.post('/api/auth/mfa/setup', { password: password || undefined });
+    const { data } = await client.post('/api/auth/mfa/setup', confirmBody());
     setSetup(data as { secret: string; otpauth_url: string });
-    setPassword(''); setStep('scan');
+    setPassword(''); setEmailCode(''); setEmailSent(false); setStep('scan');
   }, t('mfa.startFailed'));
+
+  const sendEmailCode = () => run(async () => {
+    await client.post('/api/auth/mfa/email-code');
+    setEmailSent(true);
+    toast.success(t('mfa.emailCodeSent'));
+  }, t('mfa.emailCodeFailed'));
 
   const confirmCode = () => run(async () => {
     const { data } = await client.post('/api/auth/mfa/enable', { code: code.replace(/\D/g, '') });
@@ -56,7 +66,7 @@ export default function TwoFactorSettings() {
   }, t('mfa.wrongCode'));
 
   const turnOff = () => run(async () => {
-    await client.post('/api/auth/mfa/disable', { password: password || undefined, code: code.trim() });
+    await client.post('/api/auth/mfa/disable', { ...confirmBody(), code: code.trim() });
     toast.success(t('mfa.turnedOff'));
     reset(); await load();
   }, t('mfa.turnOffFailed'));
@@ -91,6 +101,23 @@ export default function TwoFactorSettings() {
       <input id="mfa-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className={`${field} mt-1`} />
     </div>
   );
+  const emailField = !status.has_password && (
+    <div className="space-y-2">
+      <p className="text-sm text-muted-foreground">{t('mfa.emailCodeIntro')}</p>
+      <button type="button" onClick={() => void sendEmailCode()} disabled={busy} className={quietBtn}>
+        {emailSent ? t('mfa.emailCodeAgain') : t('mfa.emailMeCode')}
+      </button>
+      {emailSent && (
+        <div>
+          <label htmlFor="mfa-email-code" className="text-xs font-medium text-muted-foreground">{t('mfa.emailCodeLabel')}</label>
+          <input id="mfa-email-code" value={emailCode} onChange={(e) => setEmailCode(e.target.value)} inputMode="numeric"
+            autoComplete="one-time-code" maxLength={7} placeholder="123456" className={`${field} mt-1 font-mono tracking-widest`} />
+        </div>
+      )}
+    </div>
+  );
+  /** The password, or for an account without one the emailed code, has been entered. */
+  const identityReady = status.has_password ? Boolean(password) : emailCode.replace(/\D/g, '').length === 6;
   const codeField = (label: string, allowRecovery: boolean) => (
     <div>
       <label htmlFor="mfa-settings-code" className="text-xs font-medium text-muted-foreground">{label}</label>
@@ -133,14 +160,15 @@ export default function TwoFactorSettings() {
           {step === 'idle' && !status.enabled && (
             <>
               <p className="text-sm text-muted-foreground">{t('mfa.intro')}</p>
-              <button type="button" onClick={() => (status.has_password ? setStep('password') : void start())} disabled={busy} className={primaryBtn}>{t('mfa.turnOn')}</button>
+              <button type="button" onClick={() => setStep('password')} disabled={busy} className={primaryBtn}>{t('mfa.turnOn')}</button>
             </>
           )}
 
           {step === 'password' && (
             <form onSubmit={(e) => { e.preventDefault(); void start(); }} className="space-y-3">
               {passwordField}
-              <button type="submit" disabled={busy || !password} className={primaryBtn}>{busy ? <Loader2 className="mx-auto h-4 w-4 animate-spin" aria-hidden="true" /> : t('checkout.continue')}</button>
+              {emailField}
+              <button type="submit" disabled={busy || !identityReady} className={primaryBtn}>{busy ? <Loader2 className="mx-auto h-4 w-4 animate-spin" aria-hidden="true" /> : t('checkout.continue')}</button>
               <button type="button" onClick={reset} className={quietBtn}>{t('common.cancel')}</button>
             </form>
           )}
@@ -182,8 +210,9 @@ export default function TwoFactorSettings() {
           {step === 'disable' && (
             <form onSubmit={(e) => { e.preventDefault(); void turnOff(); }} className="space-y-3">
               {passwordField}
+              {emailField}
               {codeField(t('mfa.codeOrRecovery'), true)}
-              <button type="submit" disabled={busy || !code.trim() || (status.has_password && !password)} className={`${primaryBtn} bg-destructive hover:bg-destructive/90`}>{t('mfa.turnOffFull')}</button>
+              <button type="submit" disabled={busy || !code.trim() || !identityReady} className={`${primaryBtn} bg-destructive hover:bg-destructive/90`}>{t('mfa.turnOffFull')}</button>
               <button type="button" onClick={reset} className={quietBtn}>{t('common.cancel')}</button>
             </form>
           )}

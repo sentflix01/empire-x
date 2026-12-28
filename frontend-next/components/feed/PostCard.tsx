@@ -839,7 +839,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
         })()}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <Link href={`/profile/${post.author_id}?view=${viewMode === 'business' ? 'business' : 'personal'}`} className="text-sm font-semibold hover:underline truncate">
+            <Link href={`/profile/${post.author_id}?view=${viewMode === 'business' ? 'business' : 'personal'}`} className="inline-block min-h-6 min-w-6 max-w-full truncate text-sm leading-6 font-semibold hover:underline">
               {post.author_name ?? t('postCard.unknown')}
             </Link>
             {authorProfile?.is_verified && (
@@ -870,7 +870,7 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
                         ? `/showroom/${b.business_slug ?? (b as { slug?: string }).slug}`
                         : `/profile/${post.author_id}?view=business`
                     }
-                    className="text-[10px] text-muted-foreground font-medium hover:text-primary hover:underline flex items-center gap-0.5"
+                    className="min-h-6 min-w-6 text-[10px] text-muted-foreground font-medium hover:text-primary hover:underline flex items-center gap-0.5"
                   >
                     <Store className="w-2.5 h-2.5 text-primary" />{b.business_name}
                   </Link>

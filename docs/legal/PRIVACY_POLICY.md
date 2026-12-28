@@ -4,7 +4,7 @@
 > (`frontend-next/views/ServiceAgreement.tsx`). That text is what users see; this
 > page carries the same facts with the detail the team and counsel need. Change
 > both together.
-> **Last updated:** 2026-12-24 (waiting lists, loyalty cards and memberships added; rebuilt from the code: audit NB-024, NB-025, NB-030,
+> **Last updated:** 2026-12-27 (YouTube videos in the feed banner; 2026-12-24: waiting lists, loyalty cards and memberships added; rebuilt from the code: audit NB-024, NB-025, NB-030,
 > NB-031; decision 2026-12-09 "Legal texts and community guidelines aligned with the
 > code"). A lawyer should review it before the production clone launches.
 
@@ -82,7 +82,7 @@ setting or the signed data processing terms are not recorded in the repository.
 | Telegram | Notifications, if the person connects it | Chat ID, notification text | `TELEGRAM_BOT_TOKEN`, `backend/routes/telegram.ts` | Global |
 | Sentry | Error monitoring (server and browser) | Error details, user ID; IP and cookies off (`sendDefaultPii: false`) | `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN` | Owner to confirm |
 | OpenStreetMap tile servers | Map images | IP, map area viewed | `frontend-next` map components | EU |
-| YouTube (youtube-nocookie.com) | Videos businesses embed | IP when a video is played | `frontend-next/components/showroom/SectionRenderer.tsx` | Global |
+| YouTube (youtube-nocookie.com) | Videos businesses embed, and YouTube videos in the feed banner (added 2026-12-27; nothing loads until a video is played) | IP when a video is played | `frontend-next/components/showroom/SectionRenderer.tsx`, `frontend-next/components/feed/BannerSlider.tsx` | Global |
 | Open Food Facts | Barcode lookup | The barcode only | `backend/lib/productLookup.ts` | EU |
 
 There is **no Cloudflare proxy or CDN in front of the API** (`docs/architecture/C4.md`).

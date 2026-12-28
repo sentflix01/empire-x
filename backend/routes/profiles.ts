@@ -4,7 +4,7 @@ import type { Request, Response } from 'express';
 import type { Redis as RedisClient } from 'ioredis';
 import logger from '../lib/logger';
 import pool from '../db/pool';
-import { isBlockedEitherWay } from '../lib/socialGraph';
+import { isBlockedEitherWay, notBlockedSql } from '../lib/socialGraph';
 import { requireAuth, optionalAuth } from '../middleware/auth';
 import { SIGN_IN_REQUIRED } from '../lib/siteVisibility';
 import { listRecords, getRecord, createRecord, updateRecord } from '../utils/crud';
@@ -162,6 +162,14 @@ router.get('/me', requireAuth, async (req: Request, res: Response) => {
   } catch { res.status(500).json({ error: 'Failed to fetch profile' }); }
 });
 
+/**
+ * Blocks work both ways on profile pages too (QA pass 3, T-21; owner, 27 Dec 2026): someone who blocked the viewer,
+ * or whom the viewer blocked, answers "not found". The blocker undoes it from Privacy and Security.
+ */
+async function hiddenByBlock(req: Request, ownerId: string): Promise<boolean> {
+  return Boolean(req.user && req.user.id !== ownerId && await isBlockedEitherWay(req.user.id, ownerId));
+}
+
 router.get('/by-user/:userId', optionalAuth, async (req: Request, res: Response) => {
   try {
     const realFilter = req.realOnly ? 'AND u.is_seed=FALSE AND u.is_demo=FALSE' : '';
@@ -170,7 +178,7 @@ router.get('/by-user/:userId', optionalAuth, async (req: Request, res: Response)
       `SELECT ${profileSelect}, u.is_seed FROM user_profiles up JOIN users u ON u.id = up.user_id WHERE up.user_id = $1 ${realFilter}`,
       [req.params.userId],
     );
-    if (!rows.length) { res.status(404).json({ error: 'Profile not found' }); return; }
+    if (!rows.length || await hiddenByBlock(req, req.params.userId)) { res.status(404).json({ error: 'Profile not found' }); return; }
     if (!req.user && !(await guestMaySeeProfile(req.params.userId))) { res.status(401).json(SIGN_IN_FOR_PROFILE); return; }
     res.json(await redactUnpaidBusinessProfile(rows[0], req.user?.id === req.params.userId));
   } catch { res.status(500).json({ error: 'Failed to fetch profile' }); }
@@ -197,7 +205,7 @@ router.get('/:id', optionalAuth, async (req: Request, res: Response) => {
       `SELECT up.user_id FROM user_profiles up JOIN users u ON u.id=up.user_id WHERE up.id=$1 ${realFilter}`,
       [req.params.id],
     );
-    if (!ownerRows.length) { res.status(404).json({ error: 'Profile not found' }); return; }
+    if (!ownerRows.length || await hiddenByBlock(req, ownerRows[0].user_id)) { res.status(404).json({ error: 'Profile not found' }); return; }
     const profileSelect = req.user?.id === ownerRows[0].user_id ? 'up.*' : PUBLIC_PROFILE_SELECT;
     const { rows } = await pool.query(
       `SELECT ${profileSelect}, u.is_seed FROM user_profiles up JOIN users u ON u.id = up.user_id WHERE up.id = $1 ${realFilter}`,
@@ -213,8 +221,16 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
   const redis = getRedis();
   const { user_id, profile_type, sort = '-created_at', limit = 50 } = req.query as Record<string, string>;
   const includePrivateFields = !!req.user?.id && user_id === req.user.id;
-  const cacheKey = `cache:profiles:list:v2:${new URLSearchParams({ ...req.query as Record<string, string>, realOnly: req.realOnly ? '1' : '0', viewer: req.user ? 'member' : 'guest' }).toString()}`;
-  if (!redis.isNoOp && !includePrivateFields) {
+  // The list is a lookup by person (QA pass 3, T-8). Browsing everyone would ignore "appear in search" and blocks,
+  // which /api/search honours, so only an admin may list without user_id or user_ids. Checked before the cache, and
+  // an admin's list is never cached.
+  const isAdminBrowse = !user_id && req.query.user_ids === undefined;
+  if (isAdminBrowse && req.user?.role !== 'admin') {
+    res.status(422).json({ error: 'Give user_id or user_ids. To find people, use search.', code: 'VALIDATION_ERROR' });
+    return;
+  }
+  const cacheKey = `cache:profiles:list:v3:${new URLSearchParams({ ...req.query as Record<string, string>, realOnly: req.realOnly ? '1' : '0', viewer: req.user ? `member:${req.user.id}` : 'guest' }).toString()}`;
+  if (!redis.isNoOp && !includePrivateFields && !isAdminBrowse) {
     try {
       const cached = await (redis as RedisClient).get(cacheKey);
       if (cached) {
@@ -240,6 +256,8 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
     // lookup by user_id still works, so a visitor can load their own profile.
     else if (!user_id && !userIds) conditions.push('NOT (u.is_demo = TRUE AND u.is_seed = FALSE)');
     if (!req.user) conditions.push(GUEST_PROFILE_SQL);
+    // Blocked either way: the other person's profile is not shown (QA pass 3, T-21; DECISIONS 2026-12-27).
+    else { values.push(req.user.id); conditions.push(`(up.user_id = $${values.length} OR ${notBlockedSql(`$${values.length}`, 'up.user_id')})`); }
     const whereClause = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
     const lim = userIds ? Math.min(500, userIds.length * 2) : Math.min(parseInt(String(limit), 10) || 50, 500);
     const sortDir = sort.startsWith('-') ? 'DESC' : 'ASC';
@@ -255,7 +273,7 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
       values,
     );
     const safeRows = await redactUnpaidBusinessProfiles(rows, req.user?.id);
-    if (!redis.isNoOp && !includePrivateFields) (redis as RedisClient).setex(cacheKey, 60, JSON.stringify(safeRows)).catch(() => undefined);
+    if (!redis.isNoOp && !includePrivateFields && !isAdminBrowse) (redis as RedisClient).setex(cacheKey, 60, JSON.stringify(safeRows)).catch(() => undefined);
     res.set('X-Cache', 'MISS');
     res.json(safeRows);
   } catch { res.status(500).json({ error: 'Failed to fetch profiles' }); }

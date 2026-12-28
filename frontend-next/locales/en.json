@@ -3124,6 +3124,12 @@
     "requiredAdmins": "Required for admins — turn it on to use admin tools",
     "offHint": "Off · use an authenticator app for extra protection",
     "yourPassword": "Your password",
+    "emailCodeIntro": "You sign in with Google, so we confirm it's you with a code sent to your email.",
+    "emailMeCode": "Email me a code",
+    "emailCodeAgain": "Send a new code",
+    "emailCodeLabel": "Code from the email",
+    "emailCodeSent": "We sent a 6-digit code to your email. It works for 10 minutes.",
+    "emailCodeFailed": "Could not send the code. Try again shortly.",
     "codeOrRecoveryPlaceholder": "123456 or xxxx-xxxx-xxxx",
     "title": "Two-factor sign-in",
     "saveCodes": "Save these recovery codes somewhere safe. Each one signs you in once if you lose your phone. They are shown only now.",
@@ -7122,5 +7128,18 @@
     "deleting": "Deleting…",
     "deleted": "Your account was deleted.",
     "deleteFailed": "The account could not be deleted. Please contact support."
+  },
+  "banner": {
+    "label": "Videos about Nodbusiness",
+    "carousel": "carousel",
+    "slide": "slide",
+    "slideOf": "Slide {{n}} of {{total}}",
+    "previous": "Previous video",
+    "next": "Next video",
+    "play": "Play: {{title}}",
+    "pause": "Pause the slides",
+    "resume": "Play the slides",
+    "goTo": "Video {{n}}: {{title}}",
+    "playerDescription": "The video plays with sound. Close it to go back to the feed."
   }
 }

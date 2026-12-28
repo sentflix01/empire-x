@@ -113,16 +113,17 @@ router.delete('/block/:userId', requireAuth, async (req: Request, res: Response)
   } catch { res.status(500).json({ error: 'Failed to unblock' }); }
 });
 
-/** People I blocked, muted or restricted, to undo from Privacy settings. */
+/** People I blocked, muted or restricted, to undo from Privacy settings; and my followers, to remove one. */
 router.get('/people', requireAuth, async (req: Request, res: Response) => {
   const kind = String(req.query.kind ?? '');
   const source: Record<string, [string, string, string]> = {
     blocked: ['blocks', 'blocker_id', 'blocked_id'],
     muted: ['user_mutes', 'muter_id', 'muted_id'],
     restricted: ['user_restricts', 'owner_id', 'restricted_id'],
+    followers: ['follows', 'followed_id', 'follower_id'],
   };
   const s = source[kind];
-  if (!s) { res.status(422).json({ error: 'kind must be blocked, muted or restricted' }); return; }
+  if (!s) { res.status(422).json({ error: 'kind must be blocked, muted, restricted or followers' }); return; }
   try {
     // Table and column names come from the fixed map above, never from the request.
     const { rows } = await pool.query(
@@ -134,6 +135,34 @@ router.get('/people', requireAuth, async (req: Request, res: Response) => {
     res.set('Cache-Control', 'private, no-store');
     res.json(rows);
   } catch { res.status(500).json({ error: 'Failed to load people' }); }
+});
+
+/**
+ * Removes one of my followers (QA pass 3, T-22; owner, 27 Dec 2026), so "followers only" posts stay with people I
+ * keep. The person is not told and may follow again; to stop that, block them. Answers 204 whether or not they
+ * followed me.
+ */
+router.delete('/followers/:userId', requireAuth, async (req: Request, res: Response) => {
+  const followerId = req.params.userId;
+  if (!UUID.test(followerId)) { res.status(404).json({ error: 'Not found' }); return; }
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const { rowCount } = await client.query('DELETE FROM follows WHERE follower_id = $1 AND followed_id = $2', [followerId, req.user!.id]);
+    if (rowCount) {
+      await client.query('UPDATE user_profiles SET following_count = GREATEST(0, following_count - 1) WHERE user_id = $1', [followerId]);
+      await client.query('UPDATE user_profiles SET follower_count = GREATEST(0, follower_count - 1) WHERE user_id = $1', [req.user!.id]);
+    }
+    await client.query('COMMIT');
+    if (rowCount) await invalidateCache('posts:list').catch(() => undefined);
+    res.status(204).end();
+  } catch (err) {
+    try { await client.query('ROLLBACK'); } catch { /* connection already gone */ }
+    logger.error({ err: (err as Error).message }, 'Remove follower failed');
+    res.status(500).json({ error: 'Could not remove this follower' });
+  } finally {
+    client.release();
+  }
 });
 
 const PRIVACY_FIELDS = {

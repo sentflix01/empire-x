@@ -419,12 +419,16 @@ describe('POST /api/auth/verify-otp', () => {
     expect(res.body).toHaveProperty('code', 'VALIDATION_ERROR');
   });
 
-  it('returns 404 when user not found', async () => {
+  // QA pass 3, T-1: an unknown (or already verified) email answers like a wrong code, so the reply does not show
+  // whether the account exists.
+  it('answers an unknown email the same as a wrong code', async () => {
     mockPool.query.mockResolvedValueOnce({ rows: [] });
     const app = buildApp();
     const res = await request(app).post('/api/auth/verify-otp').send({ email: 'x@x.com', otpCode: '123456' });
-    expect(res.status).toBe(404);
-    expect(res.body).toHaveProperty('code', 'NOT_FOUND');
+    expect(res.status).toBe(422);
+    expect(res.body).toHaveProperty('code', 'VALIDATION_ERROR');
+    expect(res.body.error).toBe('Invalid verification code');
+    expect(mockPool.query.mock.calls[0][0]).toMatch(/is_verified = FALSE/);
   });
 });
 

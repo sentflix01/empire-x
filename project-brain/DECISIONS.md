@@ -4737,7 +4737,84 @@ items in the open list until confirmed.
 - **Consequences:** `frontend-next/components/AiAssistant.tsx`, `locales/{en,am}.json`, `language/*.xlsx`,
   `test/AiAssistant.{responsive,streaming}.test.tsx`, `components/AiAssistant.test.tsx` and their notes,
   `docs/frontend/COMPONENTS.md` (accessibility checklist), and `e2e/signed-in-a11y.spec.ts`, which now checks the two
-  buttons with axe instead of leaving them out. Their endless coin animation (re-audit F-061, SC 2.2.2) is still open. The other existing axe finding (post-header name links under 24 px, SC 2.5.8) is open.
+  buttons with axe instead of leaving them out. Their endless coin animation (re-audit F-061, SC 2.2.2) is still open. The other existing axe finding (post-header name links under 24 px, SC 2.5.8) is open. *(Update 2026-12-27: fixed, see "Names in posts are big enough to tap".)*
+
+### 2026-12-27 — The feed banner becomes a video slider the admin manages
+
+- **Status:** Accepted (owner, 27 Dec 2026, "Build it properly" after previews of the banner and the admin page, with
+  "all the videos from the landing page" in the banner).
+- **Decision owner:** Project owner
+- **Problem:** the feed's top banner played one built-in clip with "Join free" (guests) or "Get started", a text
+  slider and two round buttons (pause, play the guide). The owner wanted the app's videos, and videos the team adds
+  later, to slide in the banner, posted either as YouTube links (so large videos do not load from the app) or as
+  small uploads.
+- **Decision:**
+  - **Slider.** The banner slides to the next video every **6 s** (`SLIDE_MS`) and loops. People move it with
+    arrows, dots (a "3 / 12" counter above 10 slides) or a swipe; once they do, or open a video, it stops sliding
+    by itself. It also waits while a pointer or the focus is on it, and while it is off screen. A **title pill**
+    ("▶ title | ⏸") replaces "Join free", the text slider and the two round buttons; its pause button meets WCAG
+    2.2 SC 2.2.2 (Pause, Stop, Hide). Signed-in people keep "Get started". With reduced motion or data saving it
+    shows thumbnails only and does not slide.
+  - **Two kinds of slide.** An uploaded **MP4** (at most 10 MB, the upload limit) plays silently in the banner while
+    its slide is shown, with a thumbnail while it loads. A **YouTube link** shows its thumbnail and plays only when
+    tapped, in a player window from `youtube-nocookie.com`, so YouTube loads nothing until then. A tap on any slide
+    opens the player window with sound.
+  - **Built-in slides.** Nine come with the app and are added once, all on, by `backend/db/migrate143.js`: "Build
+    your mini website" (the banner clip) and the landing page's eight videos (Watch how it works, For business
+    owners, For customers, Selling tools, Try it first, Track an order, More kinds of business, Safe and private).
+    Their 8:3 banner clips (`public/promo/banner-*-960x360-v1.mp4`, 42–312 KB each, made by
+    `scripts/promo/banner-clips.sh`) are cut from the landing previews and videos; the player plays the full landing
+    video with English and Amharic captions. The admin can reorder, retitle and switch them off, but not remove them
+    or change their video (`409 BUILT_IN`). The feed shows them while the list loads and if the request fails, and
+    the first one if every slide is off.
+  - **Admin → Banner slides.** Admins add any number of YouTube links and uploads (each with an English and an
+    optional Amharic title, and a thumbnail for uploads), reorder them by dragging or with up and down buttons,
+    switch them on and off, and remove their own. At most **20** are on at once and 200 saved. Every change is in
+    the audit log (`banner_slide.create|update|reorder|delete`).
+- **Sources:** WCAG 2.2 SC 2.2.2, 2.5.7 (Dragging Movements: the arrows and buttons are the alternative), 2.5.8,
+  1.2.2 (captions: the built-in videos have them; an admin's upload or YouTube video is the admin's to caption);
+  W3C WAI ARIA Authoring Practices "Carousel" (`aria-roledescription`, live region off while sliding); how Instagram
+  and YouTube treat home-feed video (silent autoplay, sound on tap).
+- **Options rejected:** YouTube videos autoplaying in the banner (loads YouTube's player and its cookies for every
+  visitor, about 1 MB each, before anyone asks); built-in videos only from code (the admin could not reorder or
+  switch them off); deleting the built-in clips' old files (kept, as the standing rules say); the dots on the banner
+  itself (they covered "Get started" on phones).
+- **Privacy:** a YouTube slide sends the visitor's IP address to YouTube only when they play it
+  (`docs/legal/PRIVACY_POLICY.md` §4, lawyer to review). The CSP allows `media-src` from the API and Supabase Storage
+  for uploads.
+- **How to reverse:** `views/Home.tsx` renders `<FeedPromoBanner />` again (kept, unused); the table and routes can
+  stay unused, or `DROP TABLE banner_slides` and unmount `/api/banner-slides`.
+- **Consequences:** `backend/db/migrate143.js`, `backend/routes/bannerSlides.ts` (mounted in `backend/index.ts`),
+  `frontend-next/components/feed/{BannerSlider,FeedBanner}.tsx`, `components/admin/BannerSlidesPanel.tsx`,
+  `views/{Home,Admin}.tsx`, `lib/{bannerSlides,youtube,csp}.ts`, `lib/api/bannerSlides.ts`, `locales/` and
+  `language/*.xlsx` (`banner.*`), `public/promo/banner-*-960x360-v1*`, tests (`backend/test/db/bannerSlides.db.test.js`,
+  `test/feed/bannerSlider.test.tsx`, `test/admin/bannerSlidesPanel.test.tsx`, `e2e/feed-banner.spec.ts`), and
+  `docs/backend/{API,DATABASE,API_REFERENCE}.md`, `docs/frontend/COMPONENTS.md`, `docs/legal/PRIVACY_POLICY.md`.
+  `public/promo/samples/` (preview pictures from 27 Dec) is unused and kept.
+
+### 2026-12-27 — A language button for guests
+
+- **Status:** Accepted (owner, 27 Dec 2026, "replace the icon in the top bar with the language icon when the page is in
+  guest mode").
+- **Decision owner:** Project owner
+- **Decision:** in the guest top bar, the person icon (it only said "guest") is a **language button** showing the
+  current language ("EN", "አማ"). It opens the language picker (or switches English and Amharic while the
+  `language-picker` flag is off), named "EN, Change language". From 360 px wide; the Landing link shows its words from
+  420 px so the row still fits a 375 px phone (WCAG 1.4.10 Reflow).
+- **Options rejected:** a globe icon alone (the language code tells a guest which language is on).
+- **How to reverse:** `components/layout/AppLayout.tsx`, the `guest-language-toggle` button back to the icon.
+- **Consequences:** `components/layout/AppLayout.tsx`, `test/layout/guestBar.test.tsx`, `e2e/feed-banner.spec.ts`.
+
+### 2026-12-27 — Names in posts are big enough to tap
+
+- **Status:** Accepted (owner, 27 Dec 2026, "Build it properly" after a preview).
+- **Decision owner:** Project owner
+- **Problem:** axe `target-size` (WCAG 2.2 SC 2.5.8 Target Size (Minimum), Level AA) found 22 name links in post
+  headers under 24 px (20 px and 15 px tall).
+- **Decision:** the author's name and business name links in a post header are at least 24 × 24 px (`min-h-6
+  min-w-6`, author name with a 24 px line). The text does not change size. axe now finds none.
+- **How to reverse:** `components/feed/PostCard.tsx`, remove `min-h-6 min-w-6` (and `inline-block`, `leading-6`).
+- **Consequences:** `components/feed/PostCard.tsx`, `test/feed/PostCardOwnerActions.test.tsx`.
 
 ### 2026-12-25 — Appeal reversals undo only their own decision (QA pass 2, D-5)
 
@@ -4815,3 +4892,79 @@ items in the open list until confirmed.
   window; (4) remove the `BUYER_CONTACT_FIELDS` check in PUT `/:id`; (5) the migrate141 rollback (keeps one row per
   event id); (6) the old `verifyCode` in `lib/appeals.ts`. Tests: `backend/test/db/qaPass2SmallFixes.db.test.js`,
   `backend/__tests__/couponGuessLimit.test.ts`, `frontend-next/test/gifts/giftCards.test.tsx`.
+
+### 2026-12-27 — QA pass 3 fixes (T-1 to T-9)
+
+**Status:** Accepted. The owner chose "High and medium" for the QA pass 3 findings on 27 Dec 2026
+(`note/2026-12-24-qa-pass/README.md`, "Pass 3"). These are bug fixes to rules already decided; no new product
+choice.
+
+**Decision:**
+1. **Sign-up codes (T-1).** `/verify-otp` and `/resend-otp` act only on accounts that are not verified yet. A
+   verified or unknown email gets no code and the same answer as a wrong code. Resends are capped at 5 an hour per
+   address, the same as sign-in codes. Signing in with an emailed code goes only through `/login-code`.
+2. **Counted before compared (T-4).** Each try of a sign-in code or a two-factor code is counted, atomically, before
+   the code is compared, as appeal codes have been since D-6.
+3. **One rule for who sees a post (T-2, T-3, T-9).** Hashtag pages, search and trending use the feed's filter
+   (`feedFilterSql`, or `guestPostSql` for guests). Trending is one cached list for all members, so it holds only
+   posts by authors whose posts are public.
+4. **People lists (T-7, T-8, T-9).** Suggestions never show an email as a name and leave out unverified, banned,
+   deleted and blocked people, people with no name, and people who turned off "appear in search" (the owner
+   accepted leaving those out). Trending's people leave out "not in search" accounts. `GET /api/profiles` needs
+   `user_id` or `user_ids`; only an admin may list everyone.
+5. **Removed chat members (T-5).** Removing someone from a chat also takes the chat's room out of their saved
+   Socket.IO sessions, so a reconnect within 2 minutes does not rejoin it.
+6. **Moderated comments (T-6)** cannot be edited or reacted to, as moderated posts.
+
+**Sources:** OWASP ASVS 5.0 V6.3.1, V6.6.3 (authentication), V8.2 and V8.3.1 (authorization); OWASP API Security
+Top 10:2023 API1, API2, API3, API4; OWASP Top 10:2025 A01, A07; GDPR Art. 5(1)(c) and 25.
+
+**Rejected:**
+- Turning off Socket.IO connection state recovery for T-5. It would also close the leak, but members would miss
+  messages sent during a short drop.
+- Showing "Member" in place of a missing name in suggestions. It is an English word in every language; leaving
+  unnamed accounts out is simpler.
+
+**How to reverse:** each part is a small, separate change.
+- (1) the `is_verified = FALSE` conditions and the `otp_issued:` cap in `routes/auth.ts`;
+- (2) the counter order in `/login-code/verify` and `/mfa/verify`;
+- (3) `tagPostVisibleSql` in `routes/hashtags.ts`, the `vis` clause in `routes/search.ts`, the `authorVisibleSql`
+  clause in `routes/trending.ts`;
+- (4) `SUGGESTABLE_SQL` in `routes/suggestions.ts`, the `isAdminBrowse` check in `routes/profiles.ts`;
+- (5) `dropRoomFromSavedSessions` in `socket.ts`;
+- (6) the `removed_at IS NULL` lookups in `routes/posts.ts`.
+
+Tests: `backend/test/db/qaPass3Fixes.db.test.js`, `backend/test/db/mfa.db.test.js` (counted first),
+`backend/__tests__/socketSavedSessions.test.ts`.
+
+### 2026-12-27 — QA pass 3 owner choices (T-21 to T-24)
+
+**Status:** Confirmed by the owner ("Accept all four", 27 Dec 2026). Recorded in
+`note/2026-12-24-qa-pass/README.md`, Pass 3, "Needs the owner".
+
+**T-21: blocks hide profiles both ways.** When either person has blocked the other, each one's profile answers
+"not found" (`/profiles/by-user/:id`, `/profiles/:id`) and drops out of profile lookups. The blocker undoes it in
+Privacy and Security, and in a chat. Sources: Instagram, Facebook and X hide a blocker's profile; OWASP API1:2023
+(object-level access). Rejected: showing a reduced profile (still confirms the account and shows the photo).
+
+**T-22: the owner can remove a follower.** `DELETE /api/social/followers/:userId`, and a "Followers" list with
+"Remove" in Privacy and Security. The person is not told and may follow again; blocking stops that. Follow requests
+for "followers only" profiles are the next step and are not built yet (they need a new table, inbox and notices).
+Sources: Instagram "Remove follower", X "Remove this follower". Rejected for now: follow requests (bigger change).
+
+**T-23: pins.** In groups and channels only chat admins (and site admins) pin and unpin; in a direct chat both
+people do. The 3-pin cap is enforced on the server too (T-14, same handler; 409 `PIN_LIMIT`). Sources: Telegram and
+WhatsApp let admins restrict pinning in groups; channels only admins post. Rejected: any member pinning (one
+member can change what everyone sees).
+
+**T-24: two-factor for accounts with no password.** Turning it on or off asks for a 6-digit code emailed to the
+account (10 minutes, 5 tries, works once, 5 an hour, stored only as a salted hash in `auth_security_state`; no
+migration). Turning it off and new recovery codes count every try first, 5 in 15 minutes. Sources: OWASP ASVS 5.0
+V6 (re-authentication before changing authentication factors), NIST SP 800-63B. Rejected: a fresh Google
+sign-in (needs the Google button in the settings screen and a second OAuth flow; it can be added later beside the
+email code); no check (a stolen session could lock the owner out).
+
+**How to reverse:** each is in one handler: `hiddenByBlock` in `routes/profiles.ts`; the followers route and
+`followers` kind in `routes/social.ts`; `mayPin` and `MAX_PINS_PER_CHAT` in `routes/messages.ts`;
+`identityConfirmed`, `manageTryAllowed` and `/email-code` in `routes/mfa.ts`. Tests:
+`backend/test/db/qaPass3Choices.db.test.js`.

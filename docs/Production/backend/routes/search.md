@@ -26,3 +26,5 @@ Global search: keyword queries across products/posts/users/businesses using FTS 
 **Machine catalog:** `backend/api-catalog.json` (regenerate: `npm run docs:api`).
 
 **Contract:** follows the standard handler pipeline — see `../index.md`.
+
+**Posts (27 Dec 2026, QA pass 3, T-3):** found posts follow the feed's rules (`feedFilterSql` with the viewer bound after the date values) and show announcements only of live sites (`announcementLiveSql`).
