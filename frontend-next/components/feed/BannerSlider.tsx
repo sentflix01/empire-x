@@ -162,7 +162,12 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
           </button>
         </div>
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-center gap-2 px-3 pb-3">
+        {/* The right side stays free for the phone in the built-in clips: it starts 264/960 (27.5%) from
+            the right edge, or 97px on narrow banners, where the 132px minimum height sets the size
+            (DECISIONS 2026-12-28). Below sm, Get Started goes above the title for the same reason. */}
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex flex-col items-start gap-1.5 pb-3 pl-3 pr-[max(29%,102px)] sm:flex-row sm:items-center sm:gap-2"
+        >
           {isAuthenticated && (
             <Link
               href="/showroom/create"
@@ -171,17 +176,17 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
               {tr('feed.getStarted', 'Get Started')}
             </Link>
           )}
-          <div className="pointer-events-auto flex h-10 min-w-0 items-center rounded-full bg-inverse/75 text-white shadow-md backdrop-blur">
+          <div className="pointer-events-auto flex h-10 min-w-0 max-w-full items-center rounded-full bg-inverse/75 text-white shadow-md backdrop-blur">
             <button
               type="button"
               onClick={() => open(slide)}
               aria-label={trv('banner.play', 'Play: {{title}}', { title: titleOf(slide) })}
-              className="flex h-10 min-w-0 items-center gap-2 rounded-l-full pl-1.5 pr-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+              className="flex h-10 min-w-0 items-center gap-1.5 rounded-l-full pl-1.5 pr-2 text-left sm:gap-2 sm:pr-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
             >
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-primary">
                 <Play className="ml-0.5 h-3.5 w-3.5 fill-current" aria-hidden="true" />
               </span>
-              <span className="truncate text-sm font-semibold" data-testid="banner-title">{titleOf(slide)}</span>
+              <span className="line-clamp-2 text-[13px] font-semibold leading-4 sm:text-sm sm:leading-[18px]" data-testid="banner-title">{titleOf(slide)}</span>
             </button>
             {total > 1 && motionOk && (
               <button
@@ -189,7 +194,7 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
                 onClick={() => setAuto((a) => !a)}
                 aria-label={auto ? tr('banner.pause', 'Pause the slides') : tr('banner.resume', 'Play the slides')}
                 aria-pressed={!auto}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-r-full border-l border-white/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                className="flex h-10 w-8 shrink-0 items-center justify-center rounded-r-full border-l pr-1 sm:w-10 sm:pr-0 border-white/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
               >
                 {auto ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
               </button>
