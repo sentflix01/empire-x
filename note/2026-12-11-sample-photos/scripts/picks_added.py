@@ -524,6 +524,10 @@ A = {
 # H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.py, which is kept as the record of
 # the first pick. The photo record is in ../added_photos.json. Applied by add_items.py, merged by gen.py.
 H = {
+  # Was "Z7zkKi0rbXM", dark silhouettes in an airport: now a plane in a blue sky with white clouds (batch 119).
+  "Travel Agency": "id:PrdNTrIrG8w",
+  # Was "8LYjXVwBi3s", a bus with an operator's name on the side: now rows of orange seats inside a bus (batch 119).
+  "Tour Charter": "id:w-PZuYE9RL4",
   # Was "Na86iQQOAOQ", technical drawings with a company's logo: now hands measuring a round metal part (batch 118).
   "Patent Agent": "id:4eg-LQ5cGAE",
   # Was "ucdh5HMkRMg", tiny dark riders among trees: now a rider on a dark horse in open country, seen from behind (batch 116).
@@ -692,7 +696,8 @@ B = {
   # Was "qYqDIPB3sik", a metal water tank: now raindrops standing on a waterproof membrane over a wall frame (batch 81).
   "Waterproofing": "id:y_V_eqOw7Go",
   # Was "EQucs66pts0", an almost black photo: now gloved hands tattooing a small design, no face shown (batch 81).
-  "Tattoo Studio": "id:UVdrN_Wi4P0",
+  # Was "UVdrN_Wi4P0", a tattoo in black and white: now gloved hands tattooing a small flower (batch 119).
+  "Tattoo Studio": "id:zvTFwgJv9hA",
   # Was "vKbqctqiZEg", a delivery bag with a readable Uber Eats label: now a plain taped cardboard parcel (batch 81).
   # Was "Yji-AlsZpHU", a parcel half in shadow: now a courier seen from behind, carrying parcels across a street (batch 83).
   "Courier Service": "id:KSQgzzn3dW0",
@@ -788,6 +793,12 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "ELlinjlfwL8", dark, unclear shoots: now a young green plant in soil (batch 119).
+  "Seed Multiplication": {"ELlinjlfwL8": "id:4KnaYSLHnAI"},
+  # Was "_GA3iiDLryA", dark ginger, the second ginger photo: now green cardamom pods (batch 119).
+  "Spice Farm": {"_GA3iiDLryA": "id:oRrHRZeqy_Q"},
+  # Was "47VpDiZzzEQ", a small taxi sign in the dark: now a yellow taxi sign on a car roof by day (batch 119).
+  "Taxi Service": {"47VpDiZzzEQ": "id:yRl71zl_7kU"},
   # Was "duQ1ulzTJbM", an old map with banknotes: now a camera on a tripod in open country (batch 118).
   "Photo Tour": {"duQ1ulzTJbM": "id:K96ExtoqG5o"},
   # Was "ZP6XO3aKIOE", a lens with the maker's name: now a camera on a tripod by the water at sunset (batch 118).
@@ -827,7 +838,8 @@ G = {
   # Was "TuXr0bG9S54", a dark doorway: now two security cameras on a metal wall (batch 112).
   "Security Services": {"TuXr0bG9S54": "id:jJYLXHPgwWs"},
   # Was "TOyb9z2IVPQ", very dark soil: now soil falling from two hands over a field (batch 112).
-  "Soil Testing": {"TOyb9z2IVPQ": "id:EyWS1pLgYzE"},
+  # Was "P-RqfTC6oRI", almost the same hand and soil as the About photo: now a person measuring soil layers with a trowel and a tape measure (batch 119).
+  "Soil Testing": {"TOyb9z2IVPQ": "id:EyWS1pLgYzE", "P-RqfTC6oRI": "id:GgiGECTMLCw"},
   # Was "BHtRJniKw7c", a dark greenhouse: now young lettuce plants in seed trays (batch 111).
   "Horticulture": {"BHtRJniKw7c": "id:4VngFekY4Jo"},
   # Was "vjGgvZiWfcM", an old empty rowing boat: now passengers on a cruise boat on a turquoise lake (batch 111).
