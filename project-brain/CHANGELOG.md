@@ -1,5 +1,16 @@
 # Project Brain Changelog
 
+## 2026-12-28 — QA pass 3 low items: feed, stories, uploads, websites
+
+- Voting in a poll no longer breaks the post card (T-25). Votes at the same moment are all counted, and polls follow
+  the post's visibility and blocks (T-16).
+- Comments load 100 at a time, with "Load more comments" and "Show more replies" (T-20).
+- A story counts one view per person; its replies hide blocked people and stop at the newest 100 (T-17).
+- "People you may know" leaves out blocked and "not in search" people, and stays fast for popular accounts (T-10).
+- Upload forms limit text fields (T-18). Creating a website no longer shows database errors (T-19).
+- DECISIONS 2026-12-28 "QA pass 3 low items: feed, stories, uploads, websites"; tests in
+  `backend/test/db/qaPass3LowFeed.db.test.js`.
+
 ## 2026-12-28 — QA pass 3 low items: messages
 
 - A message you deleted for yourself no longer shows in search, pins or its reactions (T-11).

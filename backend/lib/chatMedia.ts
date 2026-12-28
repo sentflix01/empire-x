@@ -16,7 +16,7 @@
 import type { NextFunction, Request, Response } from 'express';
 import multer from 'multer';
 import logger from './logger';
-import { fileFilter } from '../middleware/upload';
+import { FORM_FIELD_LIMITS, fileFilter } from '../middleware/upload';
 import { isPrivateRef, privateFileLinks, PRIVATE_REF_PREFIX } from './privateFiles';
 
 /** Link lifetime for conversation members. */
@@ -52,7 +52,7 @@ const photoUpload = multer({
     // Same extension/type agreement rules as every other upload.
     fileFilter!(req, file, cb);
   },
-  limits: { fileSize: MAX_CHAT_PHOTO_MB * 1024 * 1024, files: 1 },
+  limits: { fileSize: MAX_CHAT_PHOTO_MB * 1024 * 1024, files: 1, parts: 6, ...FORM_FIELD_LIMITS },
 });
 
 /** Multipart middleware: one photo in the field "file", kept in memory. */

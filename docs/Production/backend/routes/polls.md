@@ -27,3 +27,9 @@ Poll interactions on posts: vote once-per-user enforcement, live vote_count tall
 **Machine catalog:** `backend/api-catalog.json` (regenerate: `npm run docs:api`).
 
 **Contract:** follows the standard handler pipeline — see `../index.md`.
+
+## Rules added by QA pass 3 (28 Dec 2026)
+
+- `poll_votes` holds the truth. A vote locks the post, inserts one row per person (a second vote answers 409) and stores the new counts in `posts.poll_options` for the feed, so votes at the same moment are all counted (T-16).
+- Voting and results follow the post: someone who may not see it (visibility, block) gets 404. A malformed id answers 404.
+- Both answers carry `poll_options` with `vote_count` per option.

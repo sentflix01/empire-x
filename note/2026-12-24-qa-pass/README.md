@@ -132,17 +132,18 @@ Low:
 
 | # | Finding | Where | Recommended fix |
 |---|---|---|---|
-| T-10 | "People you may know" (`/api/friends/mutual`) includes blocked and "not in search" people, and the query grows with every follower of everyone you follow. | `routes/friends.ts` | Add block and `searchable` filters; cap the work per followed account. |
+| T-10 | **Done 28 Dec 2026** (DECISIONS 2026-12-28). "People you may know" (`/api/friends/mutual`) includes blocked and "not in search" people, and the query grows with every follower of everyone you follow. | `routes/friends.ts` | Add block and `searchable` filters; cap the work per followed account. |
 | T-11 | **Done 28 Dec 2026** (DECISIONS 2026-12-28). Message search, pins and reactions show messages the user deleted for themselves ("Delete for me", "Delete chat for me"). | `routes/messages.ts` search, pins | Add `visibleToSql` as the message list does. |
 | T-12 | **Done 28 Dec 2026** (DECISIONS 2026-12-28). Saving a message checks only that it exists, so anyone with a message id can read its current text through Saved. The Save button was removed from the app (DECISIONS M5). | `routes/messages.ts` `/saved` | Check membership when saving and when listing, or retire the endpoint. |
 | T-13 | **Done 28 Dec 2026** (DECISIONS 2026-12-28). In a direct chat, a blocked person can still react to and pin messages, and it reaches the other person live. | `routes/messages.ts` reactions, pins | Refuse with `postRefusal` as sending does. |
 | T-14 | The 3-pin limit per chat is only in the browser. | `routes/messages.ts` pins | Enforce it on the server. **Done 27 Dec 2026** (with T-23). |
 | T-15 | **Done 28 Dec 2026** (DECISIONS 2026-12-28). `/api/messages/inquiry` without a business opens a direct chat in the main inbox, skipping Message Requests. | `routes/messages.ts` `/inquiry` | Put chats from people the receiver does not follow in Requests, as `find-or-create` does. |
-| T-16 | Poll counts can lose votes when two people vote at the same moment (the counts are read and written back as JSON), and polls skip post visibility and blocks. | `routes/polls.ts` | Count from `poll_votes`; apply the post visibility filters. |
-| T-17 | A story's view count goes up on every view by the same person; replies have no block filter and no limit. | `routes/stories.ts` | Count only new views; filter and page replies. |
-| T-18 | The general upload route has no limit on form fields or parts (the class fixed in R-13). | `middleware/upload.ts` | Add `files`, `fields`, `parts` and `fieldSize` limits. |
-| T-19 | Creating a website returns the raw database error (for example a bad id, or a slug taken in a race). API8:2023. | `routes/showrooms.ts` create | Log it, return a generic message, and answer 409 for a taken slug. |
-| T-20 | **First half (chat list) done 28 Dec 2026** (DECISIONS 2026-12-28). `GET /api/messages/conversations?business_id=` always fails (a missing `$` in the SQL). The app does not send it today. Comments on a post are returned all at once, with no page limit. | `routes/messages.ts`, `routes/posts.ts` | Fix the placeholder; page the comments. |
+| T-16 | **Done 28 Dec 2026** (DECISIONS 2026-12-28). Poll counts can lose votes when two people vote at the same moment (the counts are read and written back as JSON), and polls skip post visibility and blocks. | `routes/polls.ts` | Count from `poll_votes`; apply the post visibility filters. |
+| T-17 | **Done 28 Dec 2026** (DECISIONS 2026-12-28). A story's view count goes up on every view by the same person; replies have no block filter and no limit. | `routes/stories.ts` | Count only new views; filter and page replies. |
+| T-18 | **Done 28 Dec 2026** (DECISIONS 2026-12-28). The general upload route has no limit on form fields or parts (the class fixed in R-13). | `middleware/upload.ts` | Add `files`, `fields`, `parts` and `fieldSize` limits. |
+| T-19 | **Done 28 Dec 2026** (DECISIONS 2026-12-28). Creating a website returns the raw database error (for example a bad id, or a slug taken in a race). API8:2023. | `routes/showrooms.ts` create | Log it, return a generic message, and answer 409 for a taken slug. |
+| T-20 | **Done 28 Dec 2026** (DECISIONS 2026-12-28). `GET /api/messages/conversations?business_id=` always fails (a missing `$` in the SQL). The app does not send it today. Comments on a post are returned all at once, with no page limit. | `routes/messages.ts`, `routes/posts.ts` | Fix the placeholder; page the comments. |
+| T-25 | Found while planning the fixes: voting in a poll breaks the post card, because the app reads `options` and the API answers `poll_options`. The app has no way to create a poll today. **Done 28 Dec 2026** (DECISIONS 2026-12-28). | `components/feed/PostCard.tsx` | Read `poll_options`; show why a vote was refused. |
 
 ### Needs the owner (product or privacy choices)
 

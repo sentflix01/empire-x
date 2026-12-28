@@ -48,3 +48,8 @@ for guests; Showrooms in the bottom bar"; `migrate142`):**
 **Machine catalog:** `backend/api-catalog.json` (regenerate: `npm run docs:api`).
 
 **Contract:** follows the standard handler pipeline — see `../index.md`.
+
+## Rules added by QA pass 3 (28 Dec 2026)
+
+- `POST /:id/view` counts each person once (T-17). Counts from before this change are not corrected.
+- `GET /:id/comments` leaves out blocked people and returns the newest 100, oldest first. `before` and `before_id` (the first reply you have) page back; a malformed cursor answers 400.

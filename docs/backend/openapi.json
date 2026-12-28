@@ -10036,7 +10036,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/friends.ts:9"
+        "x-source": "backend/routes/friends.ts:20"
       }
     },
     "/api/businesses/{businessId}/gift-offers": {
@@ -14001,7 +14001,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/polls.ts:9"
+        "x-source": "backend/routes/polls.ts:33"
       }
     },
     "/api/polls/{postId}/results": {
@@ -14039,7 +14039,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/polls.ts:44"
+        "x-source": "backend/routes/polls.ts:71"
       }
     },
     "/api/posts": {
@@ -14064,7 +14064,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/posts.ts:66"
+        "x-source": "backend/routes/posts.ts:67"
       },
       "post": {
         "operationId": "post_posts",
@@ -14092,7 +14092,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/posts.ts:162"
+        "x-source": "backend/routes/posts.ts:163"
       }
     },
     "/api/posts/{id}": {
@@ -14130,7 +14130,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/posts.ts:151"
+        "x-source": "backend/routes/posts.ts:152"
       },
       "put": {
         "operationId": "put_posts_id",
@@ -14171,7 +14171,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/posts.ts:223"
+        "x-source": "backend/routes/posts.ts:224"
       },
       "delete": {
         "operationId": "delete_posts_id",
@@ -14209,7 +14209,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/posts.ts:261"
+        "x-source": "backend/routes/posts.ts:262"
       }
     },
     "/api/posts/{id}/like": {
@@ -14247,7 +14247,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/posts.ts:293"
+        "x-source": "backend/routes/posts.ts:294"
       },
       "post": {
         "operationId": "post_posts_id_like",
@@ -14288,7 +14288,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/posts.ts:301"
+        "x-source": "backend/routes/posts.ts:302"
       }
     },
     "/api/posts/{id}/reaction": {
@@ -14331,7 +14331,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/posts.ts:348"
+        "x-source": "backend/routes/posts.ts:349"
       },
       "delete": {
         "operationId": "delete_posts_id_reaction",
@@ -14369,7 +14369,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/posts.ts:378"
+        "x-source": "backend/routes/posts.ts:379"
       }
     },
     "/api/posts/{id}/reactions": {
@@ -14409,7 +14409,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/posts.ts:388"
+        "x-source": "backend/routes/posts.ts:389"
       }
     },
     "/api/posts/{id}/hide": {
@@ -14452,7 +14452,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/posts.ts:408"
+        "x-source": "backend/routes/posts.ts:409"
       },
       "delete": {
         "operationId": "delete_posts_id_hide",
@@ -14490,7 +14490,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/posts.ts:415"
+        "x-source": "backend/routes/posts.ts:416"
       }
     },
     "/api/posts/{id}/settings": {
@@ -14533,7 +14533,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/posts.ts:424"
+        "x-source": "backend/routes/posts.ts:425"
       }
     },
     "/api/posts/{id}/comments": {
@@ -14571,7 +14571,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/posts.ts:463"
+        "x-source": "backend/routes/posts.ts:472"
       },
       "post": {
         "operationId": "post_posts_id_comments",
@@ -14612,7 +14612,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/posts.ts:489"
+        "x-source": "backend/routes/posts.ts:524"
       }
     },
     "/api/posts/{postId}/comments/{commentId}": {
@@ -14660,7 +14660,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/posts.ts:544"
+        "x-source": "backend/routes/posts.ts:579"
       },
       "put": {
         "operationId": "put_posts_postId_comments_commentId",
@@ -14709,7 +14709,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/posts.ts:569"
+        "x-source": "backend/routes/posts.ts:604"
       }
     },
     "/api/posts/{postId}/comments/{commentId}/reaction": {
@@ -14760,7 +14760,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/posts.ts:583"
+        "x-source": "backend/routes/posts.ts:618"
       },
       "delete": {
         "operationId": "delete_posts_postId_comments_commentId_reaction",
@@ -14806,7 +14806,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/posts.ts:601"
+        "x-source": "backend/routes/posts.ts:636"
       }
     },
     "/api/private-files/{key}": {
@@ -17318,7 +17318,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/showrooms.ts:476"
+        "x-source": "backend/routes/showrooms.ts:481"
       },
       "delete": {
         "operationId": "delete_showrooms_id",
@@ -17356,7 +17356,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/showrooms.ts:591"
+        "x-source": "backend/routes/showrooms.ts:596"
       }
     },
     "/api/showrooms/{id}/versions": {
@@ -17920,7 +17920,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/stories.ts:88"
+        "x-source": "backend/routes/stories.ts:89"
       },
       "post": {
         "operationId": "post_stories",
@@ -17948,7 +17948,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/stories.ts:121"
+        "x-source": "backend/routes/stories.ts:122"
       }
     },
     "/api/stories/user/{userId}": {
@@ -17986,7 +17986,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/stories.ts:105"
+        "x-source": "backend/routes/stories.ts:106"
       }
     },
     "/api/stories/{id}/view": {
@@ -18029,7 +18029,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/stories.ts:152"
+        "x-source": "backend/routes/stories.ts:153"
       }
     },
     "/api/stories/{id}/reactions": {
@@ -18072,7 +18072,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/stories.ts:161"
+        "x-source": "backend/routes/stories.ts:166"
       }
     },
     "/api/stories/{id}/comments": {
@@ -18112,7 +18112,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/stories.ts:175"
+        "x-source": "backend/routes/stories.ts:183"
       },
       "post": {
         "operationId": "post_stories_id_comments",
@@ -18153,7 +18153,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/stories.ts:183"
+        "x-source": "backend/routes/stories.ts:201"
       }
     },
     "/api/stories/{id}": {
@@ -18193,7 +18193,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/stories.ts:200"
+        "x-source": "backend/routes/stories.ts:218"
       }
     },
     "/api/subscriptions/plans": {
