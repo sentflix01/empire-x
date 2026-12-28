@@ -11,6 +11,12 @@
   test run; it was already on main).
 - DECISIONS 2026-12-28 "QA pass 3 low items: messages"; tests in `backend/test/db/qaPass3Low.db.test.js`.
 
+## 2026-12-27 — Nothing floats over dialogs; the first banner slide's phone is clear of the title
+
+- Owner decision (DECISIONS 2026-12-27, update): the shared dialog, sheet and alert dialog are `aria-modal`, so the
+  floating Page guide and AI buttons hide while one is open (they covered the banner player's full-screen button).
+  The first banner slide has a new clip with the phone on the right (`migrate144`).
+
 ## 2026-12-27 — QA pass 3 owner choices: blocks, followers, pins, two-factor
 
 - Blocked either way, a profile answers "not found" (T-21).
