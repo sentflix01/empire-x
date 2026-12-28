@@ -524,6 +524,12 @@ A = {
 # H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.py, which is kept as the record of
 # the first pick. The photo record is in ../added_photos.json. Applied by add_items.py, merged by gen.py.
 H = {
+  # Was "x1FP6K79ZYU", a black and white photo of a car: now a car with a roof box parked below mountains (batch 120).
+  "Tourist Car Rental": "id:WDHcOVyRv9Q",
+  # Was "S0cqn0mZU0E", an old car in a nearly colourless workshop: now a masked car in a bright paint booth (batch 120).
+  "Auto Body Repair": "id:tBaM1JuJCKA",
+  # Was "dGnX4WwRMw4", a table full of dishes, no delivery: now a hand holding an open box with a hot pizza (batch 120).
+  "Food Delivery": "id:52jG7-FN22Y",
   # Was "Z7zkKi0rbXM", dark silhouettes in an airport: now a plane in a blue sky with white clouds (batch 119).
   "Travel Agency": "id:PrdNTrIrG8w",
   # Was "8LYjXVwBi3s", a bus with an operator's name on the side: now rows of orange seats inside a bus (batch 119).
@@ -585,7 +591,8 @@ H = {
   # Was "wKfAiJTgyK8", a photo of filing drawers that did not show the work: now two hands typing on a keyboard beside a lined record sheet (batch 70).
   "Data Entry": "id:skQu9sxceH8",
   # Was "9tmKEDz03uw", a photo credited to the archive account "Amsterdam City Archives": now a cable-stayed bridge under construction, its deck reaching out from the tower (batch 64).
-  "Engineering": "id:qEwJFHU3uOE",
+  # Was "qEwJFHU3uOE", a dark unfinished bridge on a grey day: now a cable bridge under a blue sky (batch 120).
+  "Engineering": "id:sR1UNny4_io",
   # Was "OyCl7Y4y0Bk", a photo credited to the company account "Element5 Digital": now an evening class seen from the back row, a teacher at a wall of chalkboards (batch 63).
   "Adult Literacy": "id:Z-fq3wBVfMU",
   # Was "1RNQ11ZODJM", a photo credited to the studio account "Ambitious Studio": now elliptical trainers in a timber-framed gym looking out over a mountain valley (batch 62).
@@ -621,6 +628,10 @@ H = {
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
 # batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
 B = {
+  # Was "38yKQLL11d8", small lilies on black: now white lilies on a light background (batch 120).
+  "Funeral Services": "id:BgZpymlK1-A",
+  # Was "mcXjEpnE4Qo", motorbikes on a training course: now an open road seen from the driver's seat (batch 120).
+  "Driving School": "id:cNWF_1O2kzk",
   # Was "ITF7fD0TSCY", an empty hall with event signs: now a speaker on stage and an audience with raised hands (batch 118).
   "Public Speaking": "id:0RDBOAdnbWM",
   # Was "CFGhfvULLME", the same dog in the same shop as the top photo: now a dog eating from a steel bowl (batch 118).
@@ -1008,7 +1019,8 @@ G = {
   # Was "Gz5eVQzkNrs", a small motor in dark orange light: now a pencil in a drawing compass on squared paper (batch 118).
   "Patent Agent": {"URnyBZCnlIs": "id:v9FQR4tbIq8", "Gz5eVQzkNrs": "id:VSs1yWHiluA"},
   # Was "OyCl7Y4y0Bk", a photo credited to the company account "Element5 Digital": now a teacher, seen from behind, writing words on a whiteboard (batch 63).
-  "Language School": {"OyCl7Y4y0Bk": "id:LpiBFfvyqgg"},
+  # Was "dFohf_GUZJ0", a dark classroom: now a pile of colourful letters (batch 120).
+  "Language School": {"OyCl7Y4y0Bk": "id:LpiBFfvyqgg", "dFohf_GUZJ0": "id:8HLMLrkyLvE"},
   # Was "ohLL3ohmRX4", a photo credited to the company account "Hyundai Motor Group": now a hand washing a foam-covered car with a wash mitt (batch 62).
   "Car Wash": {"ohLL3ohmRX4": "id:4KUiiAK16PA"},
   # Was "QmH_pfIuojQ", a photo credited to the business account "Waves Barbershop": now a quilted leather barber chair in a dimly lit barbershop (batch 62).
