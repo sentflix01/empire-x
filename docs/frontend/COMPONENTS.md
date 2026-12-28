@@ -252,6 +252,10 @@ The built-in clips are 960×360 cuts of the landing videos: remake them with
 slide, Remove for their own slides only. Uploaded videos need `media-src` in
 `lib/csp.ts` (the API and Supabase Storage).
 
+The shared `Dialog`, `Sheet` and `AlertDialog` are `aria-modal="true"`: while
+one is open, `app/globals.css` hides the floating Page guide and AI buttons, so
+nothing covers the dialog's controls. A custom modal should set it too.
+
 ### Studio: Feed Spotlight and colours
 `FeedSpotlightPanel` (settings) and `FeedSpotlightPreview` (live card) open
 together as a dialog from Studio's More menu: side by side from 768 px, preview

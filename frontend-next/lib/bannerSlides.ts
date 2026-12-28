@@ -44,12 +44,13 @@ const builtIn = (n: string, key: string, en: string, am: string, clip: string, t
 
 /**
  * The nine built-in slides, in their first order (owner, 27 Dec 2026: "all the videos from the
- * landing page"). Same ids, files and titles as BUILT_IN in backend/db/migrate143.js. Clips are
+ * landing page"). Same ids, files and titles as BUILT_IN in backend/db/migrate143.js (the first
+ * slide's clip as updated by migrate144). Clips are
  * 8:3 cuts of the landing videos (scripts/promo/banner-clips.sh); a tap plays the full video
  * (the 480×854 rendition, with English and Amharic captions).
  */
 export const BUILT_IN_SLIDES: BannerSlide[] = [
-  builtIn('1', 'website', 'Build your mini website', 'ሚኒ ድህረ ገጽህን ፍጠር', '/promo/banner-1280x480-v2.mp4', '/promo/banner-1280x480-v2-poster.webp', '/promo/owner-480x854-v3.mp4', 'owner-v3'),
+  builtIn('1', 'website', 'Build your mini website', 'ሚኒ ድህረ ገጽህን ፍጠር', '/promo/banner-website-960x360-v1.mp4', '/promo/banner-website-960x360-v1-poster.webp', '/promo/owner-480x854-v3.mp4', 'owner-v3'),
   builtIn('2', 'start', 'Watch how it works', 'እንዴት እንደሚሰራ ይመልከቱ', '/promo/banner-start-960x360-v1.mp4', '/promo/banner-start-960x360-v1-poster.webp', '/promo/start-480x854-v3.mp4', 'start-v3'),
   builtIn('3', 'owner', 'For business owners', 'ለቢዝነስ ባለቤቶች', '/promo/banner-owner-960x360-v1.mp4', '/promo/banner-owner-960x360-v1-poster.webp', '/promo/owner-480x854-v3.mp4', 'owner-v3'),
   builtIn('4', 'customer', 'For customers', 'ለደንበኞች', '/promo/banner-customer-960x360-v1.mp4', '/promo/banner-customer-960x360-v1-poster.webp', '/promo/customer-480x854-v2.mp4', 'customer-v2'),
