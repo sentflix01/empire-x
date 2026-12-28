@@ -1019,8 +1019,8 @@ G = {
   # Was "Gz5eVQzkNrs", a small motor in dark orange light: now a pencil in a drawing compass on squared paper (batch 118).
   "Patent Agent": {"URnyBZCnlIs": "id:v9FQR4tbIq8", "Gz5eVQzkNrs": "id:VSs1yWHiluA"},
   # Was "OyCl7Y4y0Bk", a photo credited to the company account "Element5 Digital": now a teacher, seen from behind, writing words on a whiteboard (batch 63).
-  # Was "dFohf_GUZJ0", a dark classroom: now colourful letters on pink and blue (batch 120).
-  "Language School": {"OyCl7Y4y0Bk": "id:LpiBFfvyqgg", "dFohf_GUZJ0": "id:5u6bz2tYhX8"},
+  # Was "dFohf_GUZJ0", a dark classroom: now a pile of colourful letters (batch 120).
+  "Language School": {"OyCl7Y4y0Bk": "id:LpiBFfvyqgg", "dFohf_GUZJ0": "id:8HLMLrkyLvE"},
   # Was "ohLL3ohmRX4", a photo credited to the company account "Hyundai Motor Group": now a hand washing a foam-covered car with a wash mitt (batch 62).
   "Car Wash": {"ohLL3ohmRX4": "id:4KUiiAK16PA"},
   # Was "QmH_pfIuojQ", a photo credited to the business account "Waves Barbershop": now a quilted leather barber chair in a dimly lit barbershop (batch 62).
