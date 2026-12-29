@@ -4650,6 +4650,11 @@ items in the open list until confirmed.
 - **Update 2026-12-25 (owner):** the left caption is now **"Social feed"** (`feeds.personal.label2`; Amharic
   "ማኅበራዊ ገጽ"), to match the Social tab; "Business feed" is unchanged. The old `feeds.personal.label` stays.
   The section's lead sentence still says "the Personal feed".
+- **Update 2026-12-29 (owner, "Build the wording", after a preview):** the rest of the landing page says "Social feed"
+  too: the section's lead (`feedsLead`), the "Two feeds" card (`features.feeds.desc`) and the hero animation's
+  description for screen readers (`videoDescription`), in English and Amharic ("ማኅበራዊ ገጽ"). "Personal Profile" stays:
+  it is a person's profile, not the feed. The unused texts `feeds.personal.label` and `.alt` and the replaced guide
+  videos' subtitles keep the old name.
 - **How to reverse:** `app/page.tsx` — put back the `access_token` cookie check and `redirect('/landing')` for
   guests. `components/feed/FeedModeTabs.tsx` — drop `sticky top-14 z-30` and set
   `style={{ background: IDENTITY[tab.value].css }}` on the selected tab. `components/landing/LandingContent.tsx` —
