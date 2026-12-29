@@ -7,7 +7,7 @@ name: CodeQL
 
 on:
   push:
-    branches: [main, claude/wonderful-planck-velefa] # TEMPORARY test run
+    branches: [main]
   pull_request:
     branches: [main, develop]
   schedule:
@@ -47,13 +47,3 @@ jobs:
       - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           category: /language:${{ matrix.language }}
-          upload: never # TEMPORARY test run
-          output: out
-
-      - name: TEMPORARY list alerts and scanned files
-        run: |
-          jq -r '"ALERTS \([.runs[].results[]]|length)", (.runs[].results[]|"ALERT \(.ruleId) \(.locations[0].physicalLocation.artifactLocation.uri):\(.locations[0].physicalLocation.region.startLine)")' out/*.sarif
-          for z in $(find "$RUNNER_TEMP/codeql_databases" -name src.zip); do
-            unzip -Z1 "$z" | grep -v node_modules > files.txt
-            echo "FILES $(wc -l < files.txt) TESTFILES $(grep -cE '/__tests__/|[.](test|spec)[.]|/(backend|frontend-next)/(test|e2e)/' files.txt || true)"
-          done
