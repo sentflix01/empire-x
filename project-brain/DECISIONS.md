@@ -5160,3 +5160,26 @@ to everyone still means anyone who follows, at once.
 `personalStorySql` from `routes/stories.ts`. The table can stay; dropping it is in the header of `db/migrate145.js`.
 
 **Related documentation:** `docs/backend/API.md`, `docs/backend/DATABASE.md`, `docs/legal/PRIVACY_POLICY.md` §9.
+
+### 2026-12-28 — Profile and business buttons lead where they say
+
+- **Status:** Accepted (owner, 28 Dec 2026, "Fix misleading first"). First step of the Profile / My business split.
+- **Decision owner:** Project owner
+- **Problem:** ten controls on the profile, the business form and Orders led to the wrong place or showed the wrong
+  business (`note/2026-12-28-profile-my-business-audit/README.md`).
+- **Decision:**
+  1. A business is edited in one place, its own form. The Business tab of Edit Profile links there. The older form stays
+     only for people who have the older business details and no business record.
+  2. Edit on the Business view opens the selected business. Saving opens that business in My business.
+  3. A business page and My business show that business's orders only. A mixed list says whose each order is.
+  4. The owner of a hidden website can open it, with a notice and Renew plan. `GET /api/showrooms/slug/:slug` answers
+     its owner with `hidden_from_customers`; everyone else still gets "not found".
+  5. A link to a hidden business says so. Payment accounts opens at its section. Network opens Friends. Analytics goes
+     back to My business. Order states show in words.
+- **Options rejected:** copying the older details into the business records (they may be out of date; the owner decides).
+- **Limits:** details kept only in the older copy (team size, awards, registration number and others) stay stored but
+  have no form for people with a business record. The older copy still fills a business's empty description, logo or cover.
+- **How to reverse:** revert the change; no data changed.
+- **Related documentation:** `docs/Production/frontend-next/views/Profile.md`, `ProfileEdit.md`, `Orders.md`,
+  `BusinessCreate.md`. Tests: `frontend-next/test/profile/profileBusinessPaths.test.tsx`,
+  `frontend-next/test/business/myBusiness.test.tsx`, `backend/test/db/freePublishing.db.test.js`.

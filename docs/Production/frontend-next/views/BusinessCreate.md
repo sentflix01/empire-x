@@ -16,6 +16,11 @@ Implements the behavior described above as an interactive client-side module:
 data flows through `api/client.ts` (silent token refresh), errors surface via
 sonner toasts, and auth failures are handled globally by interceptors.
 
+- After an edit it says the business was saved and opens that business in My business; after creating one it opens that
+  business on the profile.
+- An address with a section, such as `#payment-accounts`, opens at that section (`lib/useHashScroll.ts`, 28 Dec 2026).
+  Test: `test/profile/profileBusinessPaths.test.tsx`.
+
 ## 4. What does it touch?
 
 **API endpoints:**

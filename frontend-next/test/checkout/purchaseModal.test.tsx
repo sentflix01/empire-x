@@ -186,7 +186,7 @@ describe('PurchaseModal', () => {
       client.get.mockImplementation(noAccounts);
       render(<PurchaseModal item={{ id: 'p1', title: 'Beans', price: 120 }} seller={seller} buyer={{ id: 'seller-1' }} onClose={() => {}} />);
       const link = await screen.findByRole('link', { name: 'Add a payment method' });
-      expect(link.getAttribute('href')).toBe('/business/edit?id=biz-1');
+      expect(link.getAttribute('href')).toBe('/business/edit?id=biz-1#payment-accounts');
     });
   });
 
