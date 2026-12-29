@@ -11,7 +11,7 @@
     "navLabel": "Main",
     "signIn": "Sign in",
     "startFree": "Start free",
-    "videoDescription": "How Nodbusiness works, as an animation: a person shares a photo on the Personal feed, builds a website from a template or from sections by adding photos, pasting links and filling forms, publishes it to the Business feed, and customers order, message and pay them directly.",
+    "videoDescription": "How Nodbusiness works, as an animation: a person shares a photo on the Social feed, builds a website from a template or from sections by adding photos, pasting links and filling forms, publishes it to the Business feed, and customers order, message and pay them directly.",
     "watch": "Watch",
     "guideLength": "3 min",
     "builderLength": "4 min",
@@ -272,7 +272,7 @@
       }
     },
     "feedsTitle": "One app, two feeds.",
-    "feedsLead": "Share your day with friends in the Personal feed. Switch once, and the Business feed shows the shops, food and rooms around you.",
+    "feedsLead": "Share your day with friends in the Social feed. Switch once, and the Business feed shows the shops, food and rooms around you.",
     "feeds": {
       "discovery": {
         "title": "Friends bring discovery.",
@@ -338,7 +338,7 @@
       },
       "feeds": {
         "title": "Two feeds",
-        "desc": "The Personal feed for friends, the Business feed for what is around you."
+        "desc": "The Social feed for friends, the Business feed for what is around you."
       },
       "orders": {
         "title": "Orders and bookings",
@@ -2317,6 +2317,7 @@
     "discardConfirm": "Discard your unsaved changes?",
     "untitled": "Untitled website",
     "noSections": "This website has no sections yet. Add them in Showroom Studio.",
+    "headline": "Website headline",
     "reorderInStudio": "Add, remove or reorder sections in Studio",
     "discard": "Discard",
     "save": "Save website"

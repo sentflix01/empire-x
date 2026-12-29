@@ -16,6 +16,7 @@ vi.mock('@/components/landing/LandingControls', () => ({ LandingPreferences: () 
 vi.mock('@/components/promo/PromoVideo', () => ({ default: ({ clip }: { clip: { small: { poster: string } } }) => <div data-testid="landing-loop" data-poster={clip.small.poster} /> }));
 
 import i18n from '@/lib/i18n';
+import am from '@/locales/am.json';
 import LandingContent from '@/components/landing/LandingContent';
 
 afterEach(async () => { await act(async () => { await i18n.changeLanguage('en'); }); });
@@ -259,6 +260,16 @@ describe('LandingContent', () => {
     expect(within(faq).getByRole('link', { name: 'nodbusinesses@gmail.com' })).toHaveAttribute('href', expect.stringMatching(/^mailto:/));
   });
 
+  it('calls it the Social feed in Amharic too', async () => {
+    // The app loads am.json when it is needed; an earlier test's added text would stop that here.
+    i18n.addResourceBundle('am', 'translation', am, true, true);
+    render(<LandingContent templateCount={20} />);
+    await act(async () => { await i18n.changeLanguage('am'); });
+    expect(screen.getByTestId('landing-feeds')).toHaveTextContent('ቀንዎን በማኅበራዊ ገጹ');
+    expect(document.body.innerHTML).toContain('ማኅበራዊ ገጽ ለጓደኞች');
+    expect(document.body.innerHTML).not.toMatch(/የግል ገጽ|በግል ገጹ/);
+  });
+
   it('states the core idea: the main features in one section, and one app with two feeds', () => {
     render(<LandingContent templateCount={20} />);
     // Everything in one app (owner, 25 Dec 2026): eight features, each one that exists.
@@ -284,6 +295,10 @@ describe('LandingContent', () => {
     expect(feeds).toHaveTextContent('Friends bring discovery.');
     // The left caption matches the Social tab (owner, 25 Dec 2026); the right one stays "Business feed".
     expect([...feeds.querySelectorAll('figcaption')].map((c) => c.textContent)).toEqual(['Social feed', 'Business feed']);
+    // The sentences use the same name as the caption (owner, 29 Dec 2026).
+    expect(feeds).toHaveTextContent('Share your day with friends in the Social feed.');
+    expect(features).toHaveTextContent('The Social feed for friends');
+    expect(document.body.innerHTML).not.toContain('Personal feed');
     // Buyers can order and book as guests (decision 2026-10-16), not only look.
     expect(screen.getByTestId('landing-demos')).toHaveTextContent('order or book without an account');
     expect(screen.getByRole('heading', { name: 'Looking for something?' })).toBeInTheDocument();

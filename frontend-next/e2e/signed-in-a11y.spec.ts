@@ -8,8 +8,8 @@ import { test, expect, type Page } from '@playwright/test';
  *
  * The two floating launchers ([data-floating-launcher]: page guide and AI
  * assistant) are checked too since 26 Dec 2026: their names now hold their
- * visible words (WCAG 2.5.3, DECISIONS 2026-12-26). Their endless coin
- * animation (re-audit F-061, WCAG 2.2.2) is still open; axe does not test it.
+ * visible words (WCAG 2.5.3, DECISIONS 2026-12-26). They no longer flip
+ * (re-audit F-061, WCAG 2.2.2; DECISIONS 2026-12-29).
  */
 const AXE = require.resolve('axe-core/axe.min.js');
 const EMAIL = process.env.E2E_ADMIN_EMAIL ?? process.env.E2E_TEST_EMAIL ?? 'e2e-seller@example.test';

@@ -4650,6 +4650,11 @@ items in the open list until confirmed.
 - **Update 2026-12-25 (owner):** the left caption is now **"Social feed"** (`feeds.personal.label2`; Amharic
   "ማኅበራዊ ገጽ"), to match the Social tab; "Business feed" is unchanged. The old `feeds.personal.label` stays.
   The section's lead sentence still says "the Personal feed".
+- **Update 2026-12-29 (owner, "Build the wording", after a preview):** the rest of the landing page says "Social feed"
+  too: the section's lead (`feedsLead`), the "Two feeds" card (`features.feeds.desc`) and the hero animation's
+  description for screen readers (`videoDescription`), in English and Amharic ("ማኅበራዊ ገጽ"). "Personal Profile" stays:
+  it is a person's profile, not the feed. The unused texts `feeds.personal.label` and `.alt` and the replaced guide
+  videos' subtitles keep the old name.
 - **How to reverse:** `app/page.tsx` — put back the `access_token` cookie check and `redirect('/landing')` for
   guests. `components/feed/FeedModeTabs.tsx` — drop `sticky top-14 z-30` and set
   `style={{ background: IDENTITY[tab.value].css }}` on the selected tab. `components/landing/LandingContent.tsx` —
@@ -5154,7 +5159,7 @@ owner ("Confirm both choices", 28 Dec 2026). Findings: `note/2026-12-24-qa-pass/
 
 ### 2026-12-29 — Profile is what people see; My business is where you run it
 
-- **Status:** Accepted for the split (owner, "Build the clear split"). Point 3: **Proposed (owner to confirm)**.
+- **Status:** Accepted for the split (owner, "Build the clear split"; point 3 confirmed 29 Dec 2026, "Keep the business name").
 - **Decision owner:** Project owner
 - **Problem:** business tools were spread over the profile, Edit Profile and My business, so owners could not tell where
   to change what (`note/2026-12-28-profile-my-business-audit/README.md`).
@@ -5163,7 +5168,7 @@ owner ("Confirm both choices", 28 Dec 2026). Findings: `note/2026-12-24-qa-pass/
      business. Orders, figures, Rooms, Tours, Classes, Deliveries and the Add tiles leave the profile.
   2. My business groups every tool: Sell, How customers see you, Money, Talk. New there: Add a product, products that open
      to edit, and Website texts (`/business/website`, moved out of Edit Profile). Edit Profile is about the person.
-  3. **Proposed:** the business name wins everywhere outside the website itself; also its description, pictures and
+  3. The business name wins everywhere outside the website itself; also its description, pictures and
      contact. The website fills what is empty and keeps its own headline.
   4. People without an account can open the page of a public business, never the personal view. The owner decided this
      on 16 Oct 2026 ([platform model](../docs/decisions/platform-model-decisions.md) §7.1, §7.5) and the API followed it;
@@ -5178,3 +5183,24 @@ owner ("Confirm both choices", 28 Dec 2026). Findings: `note/2026-12-24-qa-pass/
   signed-out branch in the same file.
 - **Related documentation:** `docs/product/SELLER_HANDBOOK.md`, `docs/Production/frontend-next/views/`. Tests:
   `frontend-next/test/profile/`, `frontend-next/test/business/myBusiness.test.tsx`.
+
+### 2026-12-29 — The floating help buttons stay, stand still and show only their words
+
+- **Status:** Accepted (owner, 29 Dec 2026: keep them floating and movable, no flipping, only "Page Guide" and
+  "AI Assistant"; "Yes, build it").
+- **Decision owner:** Project owner
+- **Problem:** the two buttons turned over every 4.8 s without end (audit F-061, WCAG 2.2 SC 2.2.2), and their words
+  showed only part of the time, in 7 to 10 px letters. On computers the buttons overlapped each other by 16 px.
+- **Decision:** both buttons keep their place, can be dragged, and the place is remembered. They stand still and always
+  show **Page Guide** and **AI Assistant** (10 to 13 px), without the "?" and the logo, on the
+  app's plain blue (`primary`). Blue is the colour of the app's main buttons; purple is kept for Business in the
+  Personal/Business switch, so the blue-to-purple mix is gone (owner left the choice of blue or purple to Claude). On computers they are 8 px apart.
+  The chat now stays fully on screen wherever the button was dragged (its typing box could end up below the edge).
+  In Website texts the first field is called **Website headline**, because it changes the website and not the business.
+- **Options rejected:** moving both into the phone More menu (built and shown to the owner the same day, not merged; the
+  owner prefers the buttons in view); flipping once and stopping (the words would still be hidden at first).
+- **Trade-off (PB-21):** in their starting place on phones the buttons can sit over content, such as stock numbers in
+  Products. The owner accepts this because people can move them.
+- **How to reverse:** `LauncherWords` in `components/AiAssistant.tsx`; the earlier coins are in Git history.
+- **Consequences:** `components/AiAssistant.tsx`, `app/globals.css` (flip styles removed), `components/AiAssistant.test.tsx`,
+  `components/showroom/BuilderForm.tsx` (`heroTitleLabel`), `components/profile/WebsiteSectionsPanel.tsx`.

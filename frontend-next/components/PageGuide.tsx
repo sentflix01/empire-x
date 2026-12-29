@@ -672,7 +672,7 @@ export default function PageGuide() {
 
   return <>
     {/* Visually hidden launcher — kept for accessibility and tests.
-        The visible launcher is the floating coin in AiAssistant.tsx. */}
+        The visible launcher is the floating button in AiAssistant.tsx. */}
     <button
       ref={launcherRef}
       type="button"
