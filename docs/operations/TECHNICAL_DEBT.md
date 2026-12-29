@@ -146,7 +146,7 @@
 ---
 
 ### TD-029: ~~Backend runs on Node 20, which is past end of life~~ ✅ Node 22
-**Status:** Resolved 2026-11-13 (owner: "yes upgrade to Node 22"). `backend/Dockerfile` (which Render builds), `docker-compose.yml` and every Node-20 `setup-node` in `.github/workflows/` now use Node 22 LTS; `backend/package.json` declares `engines.node >=22.12`. The frontend unit-test job stays on Node 24, which `@zxing/library` asks for. Follow-ups done 2026-11-13: google-auth-library 11 (unmocked token-verification test) and web-push 4 (loaded through `lib/webPush.ts`, which logs an error if it cannot load; tested in a plain Node process).
+**Status:** Resolved 2026-12-29 (owner: "yes upgrade to Node 22"). `backend/Dockerfile` (which Render builds), `docker-compose.yml` and every Node-20 `setup-node` in `.github/workflows/` now use Node 22 LTS; `backend/package.json` declares `engines.node >=22.12`. The frontend unit-test job stays on Node 24, which `@zxing/library` asks for. Follow-ups done 2026-11-13: google-auth-library 11 (unmocked token-verification test) and web-push 4 (loaded through `lib/webPush.ts`, which logs an error if it cannot load; tested in a plain Node process).
 **Problem:** The backend image (`backend/Dockerfile`, `node:20-alpine`) and CI (`setup-node` 20) use Node 20, whose maintenance ended on 30 April 2026, so it no longer gets security fixes. Two dependency majors are waiting on a newer Node:
 - google-auth-library 11 (and its `gaxios` 8, `gcp-metadata` 9) needs Node 22 or later. Its PR #215 was closed.
 - web-push 4 is an ES module only. The backend loads it with `require()` inside a try/catch in `routes/push.ts`, so a load failure would turn push notifications off silently. Its PR #216 was closed. Node 22 loads ES modules with `require()`; adopt it together with a test that push loads.
@@ -158,7 +158,7 @@
 **Status:** Open (found 2026-12-29 from the digest job's timings; provider choice is the owner's).
 **Problem:** Render's free web services cannot send on ports 25, 465 or 587 (https://render.com/docs/free). Production was last seen on SMTP (2026-12-04). Every digest attempt recorded by the scheduled job from 14 to 29 December that was not skipped waited 2 minutes and failed.
 **Impact:** Sign-up codes, password resets, order emails and digests sent from the free service cannot be delivered over SMTP.
-**Fix:** Use a provider with an HTTPS API. `RESEND_API_KEY` is supported today but Resend needs a verified domain to email other people; otherwise add a provider that accepts a single verified sender address.
+**Fix:** Use a provider with an HTTPS API. `RESEND_API_KEY` is supported today but Resend needs a verified domain to email other people; without a domain, sending from the existing Gmail address through the Gmail API (HTTPS) is the free option to weigh.
 
 ---
 
