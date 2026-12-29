@@ -447,6 +447,7 @@
 - Sample photos batch 122: seven dark or misleading photos replaced (Religious School, Event Management, Personal Stylist, Aromatherapy, Farm Software, Immigration, Engineering). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 123: five dark or branded photos replaced (Fish Market, Home Healthcare, Metal Fabrication, Photography Class, Lab Supplies). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 124: seven dark or unclear photos replaced (Computer Training, Cosmetic Dentistry, Dairy Processing, Teacher Training, Fish Farm, Event Equipment, Bicycle Shop). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 125: eight dark, blurred or repeated photos replaced (Home Healthcare, Pilgrimage Tour, Aviation Training, Courier Service, Building Inspection, Farm Machinery, Fire Safety, Gym & Fitness). Details in `note/2026-12-11-sample-photos/README.md`.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
