@@ -115,6 +115,14 @@ it('a paid plan lifts the limits, and an earlier Free period does not keep a lap
   await pool.query(`UPDATE business_subscriptions SET current_period_end = NOW() - INTERVAL '2 days' WHERE business_id = $1`, [first]);
   expect((await getBusinessSubscriptionAccess(first)).hiddenFromPublic).toBe(true);
   expect((await request(app).get(`/api/showrooms/slug/${site.slug}`)).status).toBe(404);
+  // Its owner still opens it, marked as hidden; another signed-in person does not (audit PB-10).
+  const own = await request(app).get(`/api/showrooms/slug/${site.slug}`).set(auth());
+  expect(own.status).toBe(200);
+  expect(own.body.hidden_from_customers).toBe(true);
+  const stranger = await createUser();
+  try {
+    expect((await request(app).get(`/api/showrooms/slug/${site.slug}`).set({ Authorization: `Bearer ${accessToken(stranger.id)}` })).status).toBe(404);
+  } finally { await deleteUser(stranger.id); }
   // Making it small again brings it back on Free; a 51st product would not fit.
   const back = await publish(first, SMALL, site.id);
   expect(back.status).toBe(200);

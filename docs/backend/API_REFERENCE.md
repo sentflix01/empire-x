@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **593** across **70** mounted modules · Generated: 2026-12-28
+> Endpoints: **594** across **70** mounted modules · Generated: 2026-12-28
 
 | Legend | Meaning |
 |---|---|
@@ -28,7 +28,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`businessClasses`](#businessclasses--a-schools-course-intakes-and-classes-with-a) (4)
 - [`businessDeliveries`](#businessdeliveries--parcel-tracking-by-reference-number) (4)
 - [`businessDelivery`](#businessdelivery--a-businesss-pickup-and-delivery-choices) (2)
-- [`businesses`](#businesses--businesses) (15)
+- [`businesses`](#businesses--businesses) (16)
 - [`businessReviews`](#businessreviews--reviews-of-a-business-by-verified-customers) (5)
 - [`businessRooms`](#businessrooms--a-businesss-room-types-and-its-bookings-calendar) (5)
 - [`businessTours`](#businesstours--a-businesss-tours-and-their-departure-dates) (7)
@@ -242,19 +242,20 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 |---|---|---|---|
 | `GET` | `/api/businesses/` | ⚪ optional | routes/businesses.ts:97 |
 | `GET` | `/api/businesses/mine/overview` | 🔒 auth | routes/businesses.ts:121 |
-| `GET` | `/api/businesses/:id` | ⚪ optional | routes/businesses.ts:131 |
-| `POST` | `/api/businesses/` | 🔒 auth | routes/businesses.ts:143 |
-| `PUT` | `/api/businesses/:id` | 🔒 auth | routes/businesses.ts:180 |
-| `DELETE` | `/api/businesses/:id` | 🔒 auth | routes/businesses.ts:205 |
-| `GET` | `/api/businesses/:id/deletion` | 🔒 auth | routes/businesses.ts:257 |
-| `POST` | `/api/businesses/:id/deletion-requests` | 🔒 auth | routes/businesses.ts:279 |
-| `POST` | `/api/businesses/:id/deletion-requests/cancel` | 🔒 auth | routes/businesses.ts:319 |
-| `GET` | `/api/businesses/:id/closing-notice` | 🌐 public | routes/businesses.ts:334 |
-| `GET` | `/api/businesses/:id/payment-accounts` | 🔒 auth | routes/businesses.ts:390 |
-| `POST` | `/api/businesses/:id/payment-accounts` | 🔒 auth | routes/businesses.ts:398 |
-| `PUT` | `/api/businesses/:id/payment-accounts/:accountId` | 🔒 auth | routes/businesses.ts:415 |
-| `DELETE` | `/api/businesses/:id/payment-accounts/:accountId` | 🔒 auth | routes/businesses.ts:433 |
-| `GET` | `/api/businesses/:id/checkout-info` | ⚪ optional | routes/businesses.ts:446 |
+| `GET` | `/api/businesses/mine/waiting-count` | 🔒 auth | routes/businesses.ts:132 |
+| `GET` | `/api/businesses/:id` | ⚪ optional | routes/businesses.ts:142 |
+| `POST` | `/api/businesses/` | 🔒 auth | routes/businesses.ts:154 |
+| `PUT` | `/api/businesses/:id` | 🔒 auth | routes/businesses.ts:191 |
+| `DELETE` | `/api/businesses/:id` | 🔒 auth | routes/businesses.ts:216 |
+| `GET` | `/api/businesses/:id/deletion` | 🔒 auth | routes/businesses.ts:268 |
+| `POST` | `/api/businesses/:id/deletion-requests` | 🔒 auth | routes/businesses.ts:290 |
+| `POST` | `/api/businesses/:id/deletion-requests/cancel` | 🔒 auth | routes/businesses.ts:330 |
+| `GET` | `/api/businesses/:id/closing-notice` | 🌐 public | routes/businesses.ts:345 |
+| `GET` | `/api/businesses/:id/payment-accounts` | 🔒 auth | routes/businesses.ts:401 |
+| `POST` | `/api/businesses/:id/payment-accounts` | 🔒 auth | routes/businesses.ts:409 |
+| `PUT` | `/api/businesses/:id/payment-accounts/:accountId` | 🔒 auth | routes/businesses.ts:426 |
+| `DELETE` | `/api/businesses/:id/payment-accounts/:accountId` | 🔒 auth | routes/businesses.ts:444 |
+| `GET` | `/api/businesses/:id/checkout-info` | ⚪ optional | routes/businesses.ts:457 |
 
 ## businessReviews — Reviews of a business by verified customers.
 
@@ -542,10 +543,10 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 |---|---|---|---|
 | `GET` | `/livez` | 🌐 public | index.ts:131 |
 | `GET` | `/readyz` | 🌐 public | index.ts:132 |
-| `GET` | `/api/health` | ⚪ optional | index.ts:359 |
-| `GET` | `/health` | ⚪ optional | index.ts:359 |
-| `GET` | `/api/metrics` | 👑 admin | index.ts:440 |
-| `GET` | `/metrics` | 👑 admin | index.ts:440 |
+| `GET` | `/api/health` | ⚪ optional | index.ts:357 |
+| `GET` | `/health` | ⚪ optional | index.ts:357 |
+| `GET` | `/api/metrics` | 👑 admin | index.ts:438 |
+| `GET` | `/metrics` | 👑 admin | index.ts:438 |
 
 ## internalJobs — run scheduled jobs on request.
 
@@ -859,20 +860,20 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 |---|---|---|---|
 | `GET` | `/api/showrooms/` | ⚪ optional | routes/showrooms.ts:48 |
 | `GET` | `/api/showrooms/slug/:slug` | ⚪ optional | routes/showrooms.ts:86 |
-| `POST` | `/api/showrooms/:id/recheck/:sectionKey` | 🔒 auth | routes/showrooms.ts:127 |
-| `GET` | `/api/showrooms/:id/doctor` | 🔒 auth | routes/showrooms.ts:152 |
-| `GET` | `/api/showrooms/sitemap-data` | 🌐 public | routes/showrooms.ts:209 |
-| `POST` | `/api/showrooms/:id/newsletter` | ⚪ optional | routes/showrooms.ts:237 |
-| `GET` | `/api/showrooms/:id/newsletter` | 🔒 auth | routes/showrooms.ts:255 |
-| `GET` | `/api/showrooms/:id/news` | ⚪ optional | routes/showrooms.ts:268 |
-| `PATCH` | `/api/showrooms/:id/spotlight` | 🔒 auth | routes/showrooms.ts:286 |
-| `GET` | `/api/showrooms/:id` | ⚪ optional | routes/showrooms.ts:323 |
-| `GET` | `/api/showrooms/:id/versions` | 🔒 auth | routes/showrooms.ts:350 |
-| `GET` | `/api/showrooms/:id/versions/:versionId` | 🔒 auth | routes/showrooms.ts:359 |
-| `DELETE` | `/api/showrooms/:id/versions/:versionId` | 🔒 auth | routes/showrooms.ts:372 |
-| `POST` | `/api/showrooms/` | 🔒 auth | routes/showrooms.ts:385 |
-| `PUT` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:481 |
-| `DELETE` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:596 |
+| `POST` | `/api/showrooms/:id/recheck/:sectionKey` | 🔒 auth | routes/showrooms.ts:128 |
+| `GET` | `/api/showrooms/:id/doctor` | 🔒 auth | routes/showrooms.ts:153 |
+| `GET` | `/api/showrooms/sitemap-data` | 🌐 public | routes/showrooms.ts:210 |
+| `POST` | `/api/showrooms/:id/newsletter` | ⚪ optional | routes/showrooms.ts:238 |
+| `GET` | `/api/showrooms/:id/newsletter` | 🔒 auth | routes/showrooms.ts:256 |
+| `GET` | `/api/showrooms/:id/news` | ⚪ optional | routes/showrooms.ts:269 |
+| `PATCH` | `/api/showrooms/:id/spotlight` | 🔒 auth | routes/showrooms.ts:287 |
+| `GET` | `/api/showrooms/:id` | ⚪ optional | routes/showrooms.ts:324 |
+| `GET` | `/api/showrooms/:id/versions` | 🔒 auth | routes/showrooms.ts:351 |
+| `GET` | `/api/showrooms/:id/versions/:versionId` | 🔒 auth | routes/showrooms.ts:360 |
+| `DELETE` | `/api/showrooms/:id/versions/:versionId` | 🔒 auth | routes/showrooms.ts:373 |
+| `POST` | `/api/showrooms/` | 🔒 auth | routes/showrooms.ts:386 |
+| `PUT` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:482 |
+| `DELETE` | `/api/showrooms/:id` | 🔒 auth | routes/showrooms.ts:597 |
 
 ## social — how you relate to another person, and your privacy.
 
@@ -925,9 +926,9 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/api/subscriptions/payments` | 🔒 auth | routes/subscriptionsEtb.ts:130 |
 | `GET` | `/api/subscriptions/payments/deleted-businesses` | 🔒 auth | routes/subscriptionsEtb.ts:140 |
 | `GET` | `/api/subscriptions/payments/:ref/status` | 🔒 auth | routes/subscriptionsEtb.ts:148 |
-| `GET` | `/api/subscriptions/payments/:id/receipt` | 🔒 auth | routes/subscriptionsEtb.ts:169 |
-| `GET` | `/api/subscriptions/chapa/sandbox` | 🌐 public | routes/subscriptionsEtb.ts:187 |
-| `POST` | `/api/subscriptions/chapa/sandbox/pay` | 🌐 public | routes/subscriptionsEtb.ts:206 |
+| `GET` | `/api/subscriptions/payments/:id/receipt` | 🔒 auth | routes/subscriptionsEtb.ts:170 |
+| `GET` | `/api/subscriptions/chapa/sandbox` | 🌐 public | routes/subscriptionsEtb.ts:188 |
+| `POST` | `/api/subscriptions/chapa/sandbox/pay` | 🌐 public | routes/subscriptionsEtb.ts:207 |
 
 ## suggestions — suggestions
 

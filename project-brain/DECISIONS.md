@@ -4991,18 +4991,18 @@ email code); no check (a stolen session could lock the owner out).
 
 ### 2026-12-28 — QA pass 3 low items: messages (T-11, T-12, T-13, T-15, T-20)
 
-**Status:** T-11, T-13 and T-20 confirmed (the owner approved the plan for the low items, 28 Dec 2026). T-12 and T-15:
-**Proposed (owner to confirm)**. Findings: `note/2026-12-24-qa-pass/README.md`, Pass 3.
+**Status:** Confirmed. T-11, T-13 and T-20 by the approved plan for the low items (28 Dec 2026); T-12 and T-15 by the
+owner ("Confirm both choices", 28 Dec 2026). Findings: `note/2026-12-24-qa-pass/README.md`, Pass 3.
 
 - **T-11, deleted for me.** Search, the pins list, reactions and pinning use the same rule as the message list
   (`visibleToSql`). The other person still sees the message.
-- **T-12, Saved (Proposed).** The Save button left the app with Messages M5, but the endpoints stay, because nothing is
+- **T-12, Saved.** The Save button left the app with Messages M5, but the endpoints stay, because nothing is
   removed without the owner asking. Saving and listing now need you to be in the chat and to still see the message.
   Rejected: retiring the endpoints (older app versions may call them).
 - **T-13, blocks.** In a direct chat, a block either way refuses new reactions, pins and unpins (403), as it already
   refuses messages. Removing your own reaction stays possible. Groups and channels are unchanged: a channel
   subscriber may still react. Source: OWASP API1:2023 (object-level access).
-- **T-15, requests without a business (Proposed).** They wait in the receiver's Requests unless the receiver follows
+- **T-15, requests without a business.** They wait in the receiver's Requests unless the receiver follows
   the sender, as any other first message does. Requests linked to a business are unchanged. Sources: Instagram and
   Messenger message requests. Rejected: keeping them in the main inbox (a way around Requests for spam).
 - **T-20, chat list by business.** `?business_id=` works again (a `$` was missing in the SQL).
@@ -5104,3 +5104,50 @@ email code); no check (a stolen session could lock the owner out).
   `components/profile/ProfilePartnerships.tsx`.
 - **Consequences:** those two files, `test/profile/BusinessProfile.site.test.tsx`,
   `test/profile/ProfilePartnerships.images.test.tsx`.
+
+### 2026-12-28 — My business leaves the profile; its button shows what is waiting
+
+- **Status:** Accepted (owner, 28 Dec 2026, "Remove card & add count"). Replaces point 4 of "My business: one entry and
+  one page for owners", 2026-12-23.
+- **Decision owner:** Project owner
+- **Problem:** the profile had a My business card, a repeat of the button in the bottom bar and the side menu. The card
+  was also the only place outside `/business` that said how many orders wait for the owner.
+- **Decision:**
+  1. The card leaves the profile, in both views. The invitation to start a business in the same place goes too: the
+     button says "Start business" for someone without one.
+  2. The My business button shows a number, in the bottom bar and the side menu: payments to confirm, requests and
+     orders to finish, "9+" above nine. Bookings to come are not in it. No number when nothing waits.
+  3. `GET /api/businesses/mine/waiting-count` answers only that number, because every page asks for it. It uses the
+     rules of the page (`backend/lib/sellerTodo.ts`), so the two agree. The number follows notifications and changes on
+     Orders at once, with a check every 5 minutes as a fallback.
+- **Options rejected:** only removing the card (an owner could miss a payment to confirm); loading the whole overview on
+  every page (its website and plan queries are not needed for a number).
+- **Limits:** someone who sells without a business sees no number, as before. The old card's texts `cardInvite` and
+  `cardMore` stay in `locales/en.json` and the translation workbook, unused.
+- **How to reverse:** revert the change; no data changed. Turning off `my_business` hides the button and its number.
+- **Related documentation:** `docs/backend/API.md`, `docs/product/SELLER_HANDBOOK.md`, `docs/product/FEATURE_FLAGS.md`.
+  Tests: `backend/test/db/businessOverview.db.test.js`, `frontend-next/test/business/businessWaiting.test.tsx`,
+  `frontend-next/test/layout/navigationV2.test.tsx`.
+
+### 2026-12-28 — Profile and business buttons lead where they say
+
+- **Status:** Accepted (owner, 28 Dec 2026, "Fix misleading first"). First step of the Profile / My business split.
+- **Decision owner:** Project owner
+- **Problem:** ten controls on the profile, the business form and Orders led to the wrong place or showed the wrong
+  business (`note/2026-12-28-profile-my-business-audit/README.md`).
+- **Decision:**
+  1. A business is edited in one place, its own form. The Business tab of Edit Profile links there. The older form stays
+     only for people who have the older business details and no business record.
+  2. Edit on the Business view opens the selected business. Saving opens that business in My business.
+  3. A business page and My business show that business's orders only. A mixed list says whose each order is.
+  4. The owner of a hidden website can open it, with a notice and Renew plan. `GET /api/showrooms/slug/:slug` answers
+     its owner with `hidden_from_customers`; everyone else still gets "not found".
+  5. A link to a hidden business says so. Payment accounts opens at its section. Network opens Friends. Analytics goes
+     back to My business. Order states show in words.
+- **Options rejected:** copying the older details into the business records (they may be out of date; the owner decides).
+- **Limits:** details kept only in the older copy (team size, awards, registration number and others) stay stored but
+  have no form for people with a business record. The older copy still fills a business's empty description, logo or cover.
+- **How to reverse:** revert the change; no data changed.
+- **Related documentation:** `docs/Production/frontend-next/views/Profile.md`, `ProfileEdit.md`, `Orders.md`,
+  `BusinessCreate.md`. Tests: `frontend-next/test/profile/profileBusinessPaths.test.tsx`,
+  `frontend-next/test/business/myBusiness.test.tsx`, `backend/test/db/freePublishing.db.test.js`.

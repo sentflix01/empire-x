@@ -15,6 +15,7 @@
  * Input: samples.json from dump.ts (every sample's sections, as Studio builds them).
  * Usage (after `source ~/.nodbusiness-local/env.sh`):
  *   node note/2026-12-11-300-type-build-run/scripts/build-run.mjs <samples.json> <out-dir> [workers] [filter]
+ * filter: plain text looked for in "category|type|sample", upper or lower case.
  */
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -430,7 +431,7 @@ async function visit(browser, job, slug, rec) {
 
 /* ───────────── Main ───────────── */
 const samples = JSON.parse(fs.readFileSync(SAMPLES, 'utf8'))
-  .filter((s) => !FILTER || new RegExp(FILTER, 'i').test(`${s.category}|${s.type}|${s.sample}`));
+  .filter((s) => `${s.category}|${s.type}|${s.sample}`.toLowerCase().includes(FILTER.toLowerCase()));
 const jobs = samples.map((s) => ({ ...s, key: `${slugify(s.type)}-${s.sample}` }));
 const outFile = path.join(OUT, 'results.jsonl');
 const done = new Set(fs.existsSync(outFile) ? fs.readFileSync(outFile, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l).key) : []);

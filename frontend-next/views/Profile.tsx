@@ -7,7 +7,6 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from "@/lib/AuthContext";
 import { entities, type Business, type UserProfile } from "@/lib/api/entities";
 import { resolveMediaUrl } from "@/lib/media";
-import MyBusinessCard from "@/components/profile/MyBusinessCard";
 import SafeImage from "@/components/ui/SafeImage";
 
 import { motion, AnimatePresence } from "framer-motion";
@@ -41,6 +40,7 @@ function Profile() {
   const { profileViewMode: view, setProfileViewMode } = useProfileView();
   const [businesses, setBusinesses] = useState<ProfileBusiness[]>([]);
   const [selectedBizId, setSelectedBizId] = useState<string | null>(null);
+  const [linkUnavailable, setLinkUnavailable] = useState(false);
   const [tickerOn, setTickerOn] = useState(false);
 
   useEffect(() => {
@@ -131,7 +131,10 @@ function Profile() {
       }
       setBusinesses(mergedBusinesses);
       // My business links to one business: /profile?view=business&business=<id>.
-      const linked = mergedBusinesses.find(b => b.id === searchParams.get('business'));
+      const linkedId = searchParams.get('business');
+      const linked = mergedBusinesses.find(b => b.id === linkedId);
+      // Hidden or gone: say so instead of quietly showing another business (audit PB-11).
+      setLinkUnavailable(Boolean(linkedId) && !linked);
       if (mergedBusinesses.length > 0) setSelectedBizId((linked ?? mergedBusinesses[0]).id);
     } catch (err) {
       const message = err instanceof Error ? err.message : String((err as { error?: unknown })?.error ?? '');
@@ -160,6 +163,8 @@ function Profile() {
   const bizCoverUrl = selectedBusiness?.business_cover_url || profile?.business_cover_url;
   const bizCoverPosition = selectedBusiness?.business_cover_url ? 'center' : (profile?.business_cover_position || 'center');
   const bizName = selectedBusiness?.business_name || profile?.business_name;
+  // Edit changes what is on screen: the person, or the selected business.
+  const editHref = view !== 'business' ? '/profile/edit' : selectedBizId ? businessEditHref(selectedBizId) : '/profile/edit?tab=business';
 
   if (loading) return (
     <div data-page-guide="profile-header" className="max-w-2xl mx-auto space-y-3">
@@ -225,6 +230,9 @@ function Profile() {
         </button>
         {viewerPhoto && (
           <PhotoViewer photos={[viewerPhoto]} author={view === "business" ? bizName : profile.display_name} onClose={() => setViewerPhoto(null)} />
+        )}
+        {view === "business" && linkUnavailable && (
+          <p role="status" className="mb-3 rounded-2xl border border-border/50 bg-secondary px-4 py-3 text-sm">{t('profile.linkedBusinessUnavailable')}</p>
         )}
         {/* Profile Header Card */}
         <div data-page-guide="profile-header" className="bg-card rounded-2xl border border-border/50 overflow-hidden mb-4">
@@ -306,7 +314,7 @@ function Profile() {
                 {isOwner && (
                   <div className="flex gap-2 items-center">
                     <Button asChild variant="outline" size="sm" className="rounded-full h-8">
-                      <Link data-page-guide="profile-edit-btn" href="/profile/edit"><Edit2 className="w-3 h-3 mr-1" aria-hidden="true" /> {t('common.edit')}</Link>
+                      <Link data-page-guide="profile-edit-btn" href={editHref}><Edit2 className="w-3 h-3 mr-1" aria-hidden="true" /> {t('common.edit')}</Link>
                     </Button>
                   </div>
                 )}
@@ -370,10 +378,7 @@ function Profile() {
                             )}
                             {isOwner && selectedBizId && (
                               // Edit details, payment accounts, or delete the selected business.
-                              // A website with no business record behind it opens in the Studio.
-                              <Link href={selectedBizId.startsWith('showroom-')
-                                ? `/showroom/create?edit=${encodeURIComponent(selectedBizId.slice('showroom-'.length))}`
-                                : `/business/edit?id=${encodeURIComponent(selectedBizId)}`} className="text-[10px] text-primary hover:underline flex items-center gap-0.5">
+                              <Link href={businessEditHref(selectedBizId)} className="text-[10px] text-primary hover:underline flex items-center gap-0.5">
                                 <Settings className="w-2.5 h-2.5" aria-hidden="true" /> {t('businessForm.settings')}
                               </Link>
                             )}
@@ -382,7 +387,7 @@ function Profile() {
                             {businesses.map(b => (
                               <button
                                 key={b.id}
-                                onClick={() => setSelectedBizId(b.id)}
+                                onClick={() => { setSelectedBizId(b.id); setLinkUnavailable(false); }}
                                 className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all shrink-0 ${
                                   b.id === selectedBizId
                                     ? "text-white shadow-sm"
@@ -410,7 +415,6 @@ function Profile() {
           </div>
         </div>
 
-        {isOwner && user?.id && <MyBusinessCard userId={user.id} />}
         {/* Ticker preview strip — visible when ticker is on (owner sees live preview; visitors see the ticker) */}
         {tickerOn && profile.ticker_text && profile.ticker_type && profile.ticker_type !== 'none' && (
           <div className="mb-4 rounded-2xl overflow-hidden border border-border/50 shadow-sm">
@@ -447,6 +451,13 @@ function Profile() {
 
 /** A business on the profile: a business record, or one built from a published site. */
 type ProfileBusiness = Business & { showroom_id?: string; showroom_slug?: string };
+
+/** Where a business is edited. A website with no business record behind it opens in the Studio. */
+function businessEditHref(id: string): string {
+  return id.startsWith('showroom-')
+    ? `/showroom/create?edit=${encodeURIComponent(id.slice('showroom-'.length))}`
+    : `/business/edit?id=${encodeURIComponent(id)}`;
+}
 
 export default function ProfilePage() {
   return <ErrorBoundary><Profile /></ErrorBoundary>;

@@ -71,6 +71,14 @@ describe('pickPublishedSite', () => {
 });
 
 describe('BusinessProfile', () => {
+  it("lists only this business's orders to its owner, with the status in words", async () => {
+    orderFilter.mockResolvedValue([{ id: 'o1', product_title: 'Phone case', quantity: 1, total_price: 300, currency: 'ETB', status: 'payment_reported' }]);
+    render(<BusinessProfile profile={profile as never} business={business as never} user={{ id: 'owner-1' } as never} isOwner />);
+    expect(await screen.findByText('Phone case')).toBeInTheDocument();
+    expect(orderFilter).toHaveBeenCalledWith({ seller_id: 'owner-1', business_id: 'biz-1' }, '-created_at', 10);
+    expect(screen.queryByText('payment_reported')).toBeNull();
+  });
+
   it("shows the business's published Studio site and buys through it", async () => {
     showroomFilter.mockResolvedValue([
       { ...site, id: 'site-1', business_id: 'biz-other', updated_at: '2026-10-17T00:00:00Z' },

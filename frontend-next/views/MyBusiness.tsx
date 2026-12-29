@@ -19,6 +19,7 @@ import ErrorBoundary from '@/components/ErrorBoundary';
 import { Button } from '@/components/ui/button';
 import ErrorState from '@/components/ui/ErrorState';
 import SafeImage from '@/components/ui/SafeImage';
+import { refreshBusinessWaiting } from '@/lib/useBusinessWaiting';
 import {
   fetchBusinessOverview, todoOrdersHref, urgentCount, TODO_NAMES,
   type BusinessOverview, type BusinessOverviewItem, type TodoName,
@@ -51,7 +52,7 @@ function MyBusiness() {
 
   const load = useCallback(() => {
     setFailed(false);
-    return fetchBusinessOverview().then(setOverview, () => setFailed(true));
+    return fetchBusinessOverview().then((o) => { setOverview(o); refreshBusinessWaiting(); }, () => setFailed(true));
   }, []);
   useEffect(() => { if (userId) void load(); }, [userId, load]);
 
@@ -237,7 +238,7 @@ function Tools({ business }: { business: BusinessOverviewItem }) {
   // The same rules as the buttons on the business profile (components/profile/BusinessProfile.tsx).
   const stays = category.includes('Hospitality & Tourism');
   const tools: Array<{ href: string; icon: LucideIcon; label: string; show?: boolean }> = [
-    { href: '/orders?tab=selling', icon: ShoppingBag, label: t('nav.orders') },
+    { href: `/orders?tab=selling&business=${id}`, icon: ShoppingBag, label: t('nav.orders') },
     { href: `/business/inventory?business=${id}`, icon: Package, label: t('business.products') },
     { href: '/messages', icon: MessageCircle, label: t('nav.messages') },
     { href: `/analytics?business=${id}`, icon: BarChart3, label: t('common.analytics') },

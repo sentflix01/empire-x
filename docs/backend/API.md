@@ -1,6 +1,6 @@
 # Nodbusiness — API Documentation
 
-Last reviewed: 2026-12-27
+Last reviewed: 2026-12-28
 
 > **Scope:** this guide explains the main flows with examples. It does not
 > list every endpoint. The complete, generated list is
@@ -69,6 +69,9 @@ Verify OTP and receive access token.
 **Errors:** 400 (invalid/expired OTP), 404 (user not found)
 
 ---
+
+> Browser writes to any `/api/auth/*` route are accepted only from the configured web app origins (`FRONTEND_URL`).
+> Another `Origin` gets 403 `ORIGIN_NOT_ALLOWED`; requests without an `Origin` header (mobile apps, servers) pass.
 
 ### POST /api/auth/login
 Login with email + password.
@@ -534,6 +537,11 @@ equals `GET /api/products/mine?stock=out&business_id=…`.
 `GET /api/products/mine` takes `business_id` and `stock=out` (active products with 0 left); both are optional.
 `GET /api/auth/me` answers `has_business`: whether the account owns a business.
 
+### GET /api/businesses/mine/waiting-count
+Requires auth; never cached. The number on the My business button. **Response 200:** `{ "count": 3 }`: the signed-in
+seller's orders that need an answer, equal to every `payments`, `requests` and `to_complete` of the overview added
+together (bookings are not in it).
+
 ### GET /api/orders/sales-summary
 Requires auth. The figures of Business Analytics, counted over **all** the signed-in seller's orders.
 **Query:** `business_id` (optional) narrows to one of the seller's businesses. An order without a
@@ -836,6 +844,7 @@ Builder A; `backend/routes/directOrders.ts`, `backend/routes/businessAppointment
   (**422** "Choose how you would like to meet").
 - Orders carry `meeting_mode`, `budget_text` and `needed_by` (YYYY-MM-DD).
 - `GET /api/showrooms/slug/:slug` includes the business's `business_type` (public, as in link previews).
+- For its owner it also answers `hidden_from_customers`: true when the plan ended and nobody else can open the website. Everyone else gets 404 then.
 
 ### Classes, enrolments, school applications and weekly lessons (Education audit 2026-12-09)
 Builder A; `backend/routes/businessClasses.ts`, `backend/lib/classes.ts`, `backend/routes/directOrders.ts`,

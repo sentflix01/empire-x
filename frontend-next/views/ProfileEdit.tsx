@@ -9,11 +9,11 @@
  *   team size, contact, address, website, social links, services,
  *   certifications, awards, business type, registration number, template.
  */
-import { useRouter, usePathname } from 'next/navigation';
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import React, { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import { useAuth } from '@/lib/AuthContext';
-import { entities, type UserProfile } from '@/lib/api/entities';
+import { entities, type Business, type UserProfile } from '@/lib/api/entities';
 import { ArrowLeft, User, Store, Radio, Plus, X, Globe, MapPin, Phone, Mail, GraduationCap, Briefcase, Award, Star, Languages as LangIcon, Building2, ChevronDown, ChevronUp, Camera, CheckCircle, ExternalLink, AtSign, Share2, Rss, Link2 } from 'lucide-react';
 
 // Social platform icon stubs (lucide-react v1 doesn't include brand icons)
@@ -28,6 +28,8 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { getTemplateById, type TemplateSection } from '@/lib/businessTemplates';
 import WebsiteSectionsPanel from '@/components/profile/WebsiteSectionsPanel';
+import ErrorState from '@/components/ui/ErrorState';
+import BusinessEditLinks from '@/components/profile/BusinessEditLinks';
 import ImageUpload from '@/components/ui/ImageUpload';
 import CoverPositionEditor, { CoverPositionTrigger } from '@/components/ui/CoverPositionEditor';
 import TickerBar, { TICKER_TYPES } from '@/components/feed/TickerBar';
@@ -180,11 +182,28 @@ function ProfileEdit() {
   const { t } = useTranslation();
   const router = useRouter();
   const pathname = usePathname();
+  // Edit on the Business view of someone with only the older details: ?tab=business.
+  const wantedTab = useSearchParams().get('tab');
   const isBusinessSetup = pathname.includes('setup-business');
   const { user } = useAuth();
   const [profile, setProfile] = useState<any>(null);
   const [saving, setSaving] = useState(false);
-  const [tab, setTab] = useState<'personal' | 'business'>(isBusinessSetup ? 'business' : 'personal');
+  const [tab, setTab] = useState<'personal' | 'business'>(isBusinessSetup || wantedTab === 'business' ? 'business' : 'personal');
+
+  // This person's business records; null while loading. Each has its own form
+  // (/business/edit). The fields below are the older copy on the profile, still
+  // the real thing only for someone who has no business record.
+  const [records, setRecords] = useState<Business[] | null>(null);
+  const [recordsFailed, setRecordsFailed] = useState(false);
+  const userId = user?.id;
+  useEffect(() => {
+    if (!userId) return;
+    let current = true;
+    entities.Business.filter({ owner_id: userId }, '-created_at', 50)
+      .then((list) => { if (current) setRecords(list); }, () => { if (current) setRecordsFailed(true); });
+    return () => { current = false; };
+  }, [userId]);
+  const editsOldCopy = records?.length === 0 && Boolean(profile?.has_business_profile);
 
   // ── Personal state ──────────────────────────────────────────────────────
   const [personal, setPersonal] = useState({
@@ -564,7 +583,18 @@ function ProfileEdit() {
       )}
 
       {/* ══════════════ BUSINESS TAB ══════════════ */}
-      {tab === 'business' && (
+      {tab === 'business' && recordsFailed && <ErrorState message={t('myBusiness.loadFailed')} onRetry={() => window.location.reload()} />}
+      {tab === 'business' && records && !editsOldCopy && (records.length > 0 || profile) && (
+        <div className="space-y-4">
+          <BusinessEditLinks businesses={records} />
+          {/* Also without a business record: a website can exist on its own. */}
+          <div className="rounded-2xl border border-border/50 bg-card p-4">
+            <h2 className="mb-3 font-semibold">{t('website.yours')}</h2>
+            <WebsiteSectionsPanel businessCategory={records[0]?.business_category} />
+          </div>
+        </div>
+      )}
+      {tab === 'business' && editsOldCopy && (
         <div className="space-y-4">
 
           {/* Business photos */}

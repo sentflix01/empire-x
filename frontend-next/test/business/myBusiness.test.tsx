@@ -1,5 +1,5 @@
 /**
- * My business (/business), the profile card and the Orders filter it opens
+ * My business (/business) and the Orders filter it opens
  * (DECISIONS 2026-12-23).
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
@@ -25,7 +25,6 @@ vi.mock('@/lib/api/entities', () => ({
 }));
 
 import MyBusiness from '@/views/MyBusiness';
-import MyBusinessCard from '@/components/profile/MyBusinessCard';
 import Orders from '@/views/Orders';
 
 const none = { payments: 0, requests: 0, to_complete: 0, bookings: 0 };
@@ -76,6 +75,7 @@ describe('My business page', () => {
     expect(tools.getByRole('link', { name: 'Tours' })).toBeInTheDocument();
     expect(tools.queryByRole('link', { name: 'Classes' })).toBeNull();
     expect(tools.getByRole('link', { name: 'Payment accounts' })).toHaveAttribute('href', '/business/edit?id=a#payment-accounts');
+    expect(tools.getByRole('link', { name: 'Orders' })).toHaveAttribute('href', '/orders?tab=selling&business=a');
   });
 
   it('says when customers cannot see the website', async () => {
@@ -104,43 +104,6 @@ describe('My business page', () => {
   });
 });
 
-describe('the card on the own profile', () => {
-  it('leads an owner to My business with the number waiting', async () => {
-    state.overview = answer([biz('a', 'Busy Shop', { todo: { ...none, payments: 2, bookings: 9 } }), biz('b', 'Cafe')], { ...none, to_complete: 1 });
-    render(<MyBusinessCard userId="u1" />);
-    const card = await screen.findByRole('link', { name: /My business/ });
-    expect(card).toHaveAttribute('href', '/business');
-    expect(card).toHaveTextContent('Busy Shop and 1 more');
-    expect(card).toHaveTextContent('3 things waiting for you');
-  });
-
-  it('invites someone without a business until they close it', async () => {
-    const first = render(<MyBusinessCard userId="u1" />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Close' }));
-    expect(screen.queryByRole('link')).toBeNull();
-    first.unmount();
-    render(<MyBusinessCard userId="u1" />);
-    await waitFor(() => expect(get).toHaveBeenCalledTimes(2));
-    expect(screen.queryByRole('link')).toBeNull();
-  });
-
-  it('stays away, and does not break the profile, when the answer is incomplete', async () => {
-    state.overview = { success: true };
-    render(<><MyBusinessCard userId="u1" /><p>profile</p></>);
-    await waitFor(() => expect(get).toHaveBeenCalled());
-    await new Promise((r) => setTimeout(r, 0));
-    expect(screen.getByText('profile')).toBeInTheDocument();
-    expect(screen.queryByRole('link')).toBeNull();
-  });
-
-  it('is not there when the flag is off', () => {
-    state.flag = false;
-    const { container } = render(<MyBusinessCard userId="u1" />);
-    expect(container).toBeEmptyDOMElement();
-    expect(get).not.toHaveBeenCalled();
-  });
-});
-
 describe('Orders opened from My business', () => {
   it('asks for exactly the counted orders, stays on sales, and can show all', async () => {
     state.query = 'tab=selling&todo=payments&business=b';
@@ -151,6 +114,22 @@ describe('Orders opened from My business', () => {
     expect(screen.getByText('Payments to confirm')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Show all orders' }));
     expect(replace).toHaveBeenCalledWith('/orders?tab=selling');
+  });
+
+  it('names the business it is filtered to, and whose order each is when they are mixed', async () => {
+    const order = { seller_id: 'u1', buyer_name: 'Sara', quantity: 1, currency: 'ETB', total_price: 5, status: 'paid', created_at: new Date().toISOString() };
+    const cake = { ...order, id: '1', product_title: 'Cake', business_name: 'Second Cafe' };
+    state.query = 'tab=selling&business=b';
+    orderFilter.mockResolvedValue([cake]);
+    const one = render(<Orders />);
+    expect(await screen.findByText('Orders of one business: Second Cafe')).toBeInTheDocument();
+    expect(screen.queryByText('Second Cafe')).toBeNull();
+    one.unmount();
+    state.query = 'tab=selling';
+    orderFilter.mockResolvedValue([cake, { ...order, id: '2', product_title: 'Phone', business_name: 'Phone Shop' }]);
+    render(<Orders />);
+    expect(await screen.findByText('Second Cafe')).toBeInTheDocument();
+    expect(screen.getByText('Phone Shop')).toBeInTheDocument();
   });
 
   it('ignores an unknown filter', async () => {

@@ -1,11 +1,11 @@
 'use strict';
 
 /**
- * CSRF (QA 2026-11-24): the refresh cookie is SameSite=None in production, so a
- * request from any other site carries it. Every auth handler that reads a
- * cookie must sit behind requireTrustedOrigin in index.ts. Logout and Demo
- * start/exit were missing it: a foreign page could sign people out, or push a
- * signed-out visitor into Demo.
+ * CSRF (QA 2026-11-24, widened 2026-12-28): the refresh cookie is SameSite=None
+ * in production, so a request from any other site carries it and can set it.
+ * All of /api/auth sits behind requireTrustedOrigin in index.ts. Before, the
+ * sign-in routes were missing it: a foreign page could post a sign-in form and
+ * leave the visitor in the attacker's account.
  */
 const fs = require('node:fs');
 const path = require('node:path');
@@ -13,48 +13,48 @@ const express = require('express');
 const request = require('supertest');
 const { originMatcher, requireTrustedOrigin } = require('../../lib/corsOrigins');
 
-const authSource = fs.readFileSync(path.join(__dirname, '../../routes/auth.ts'), 'utf8');
 const indexSource = fs.readFileSync(path.join(__dirname, '../../index.ts'), 'utf8');
 
-/** Paths of auth.ts handlers whose body reads a cookie (directly or through hasRealRefreshSession). */
-function cookieHandlers() {
-  const parts = authSource.split(/\nrouter\.(?:post|put|patch|delete)\('/).slice(1);
-  return parts
-    .map((part) => ({ route: part.slice(0, part.indexOf("'")), body: part.split(/\nrouter\./)[0] }))
-    .filter(({ body }) => /req\.cookies|hasRealRefreshSession\(req\)/.test(body))
-    .map(({ route }) => route);
-}
+it('guards all of /api/auth, before its routes and before cookies are parsed', () => {
+  const guard = indexSource.indexOf("app.use('/api/auth', requireTrustedOrigin(isTrustedOrigin));");
+  expect(guard).toBeGreaterThan(-1);
+  expect(indexSource.indexOf("app.use('/api/auth', cookieParser());")).toBeGreaterThan(guard);
+  expect(indexSource.indexOf("require('./routes/auth')")).toBeGreaterThan(guard);
+  expect(indexSource.indexOf("require('./routes/mfa')")).toBeGreaterThan(guard);
+});
 
-/** Paths guarded in index.ts. */
-function guardedPaths() {
-  const loop = /for \(const path of \[([^\]]+)\]\)\s*\{\s*app\.use\(path, requireTrustedOrigin/.exec(indexSource);
-  return loop ? [...loop[1].matchAll(/'([^']+)'/g)].map((m) => m[1]) : [];
-}
-
-it('guards every auth route that acts on a cookie', () => {
-  const routes = cookieHandlers();
-  expect(routes).toEqual(expect.arrayContaining(['/refresh', '/logout', '/demo', '/demo/exit']));
-  const guarded = guardedPaths();
-  for (const route of routes) {
-    const full = `/api/auth${route}`;
-    // app.use(path) also covers sub-paths (/api/auth/demo covers /api/auth/demo/exit).
-    expect(guarded.some((g) => full === g || full.startsWith(`${g}/`))).toBe(true);
+it('parses cookies for /api/auth only', () => {
+  expect(indexSource.match(/cookieParser\(\)/g)).toHaveLength(1);
+  const readers = [];
+  for (const dir of ['routes', 'middleware', 'lib', 'utils']) {
+    for (const file of fs.readdirSync(path.join(__dirname, '../..', dir), { recursive: true })) {
+      if (!/\.[jt]s$/.test(file)) continue;
+      const source = fs.readFileSync(path.join(__dirname, '../..', dir, file), 'utf8');
+      if (/\breq\.cookies\b/.test(source)) readers.push(`${dir}/${file}`);
+    }
   }
+  expect(readers).toEqual(['routes/auth.ts']); // anything else must use lib/cookies.ts
 });
 
 describe('a foreign page', () => {
   const app = express();
-  for (const p of ['/api/auth/logout', '/api/auth/demo']) app.use(p, requireTrustedOrigin(originMatcher(['https://nodbusiness.vercel.app'])));
-  app.post('/api/auth/logout', (_req, res) => res.json({ success: true }));
-  app.post('/api/auth/demo/exit', (_req, res) => res.json({ success: true }));
+  app.use('/api/auth', requireTrustedOrigin(originMatcher(['https://nodbusiness.vercel.app'])));
+  app.use(express.urlencoded({ extended: true }));
+  app.all('/api/auth/*path', (_req, res) => { res.cookie('refresh_token', 'someone').json({ success: true }); });
 
-  it.each(['/api/auth/logout', '/api/auth/demo/exit'])('cannot call %s', async (route) => {
-    const res = await request(app).post(route).set('Origin', 'https://evil.example');
-    expect(res.status).toBe(403);
-    expect(res.body.code).toBe('ORIGIN_NOT_ALLOWED');
+  // Sign-in routes too: a cross-site form post would leave the visitor in the attacker's account.
+  it.each(['refresh', 'logout', 'logout-all', 'demo', 'demo/exit', 'login', 'login-code/verify', 'verify-otp', 'google', 'google/complete', 'mfa/verify'])('cannot post to /api/auth/%s', async (route) => {
+    for (const origin of ['https://evil.example', 'null']) {
+      const res = await request(app).post(`/api/auth/${route}`).type('form').set('Origin', origin).send({ email: 'a@example.test' });
+      expect(res.status).toBe(403);
+      expect(res.body.code).toBe('ORIGIN_NOT_ALLOWED');
+      expect(res.headers['set-cookie']).toBeUndefined();
+    }
   });
 
-  it('while our own frontend still can', async () => {
-    expect((await request(app).post('/api/auth/logout').set('Origin', 'https://nodbusiness.vercel.app')).status).toBe(200);
+  it('while our own frontend, callers without an Origin, and reads still work', async () => {
+    expect((await request(app).post('/api/auth/login').set('Origin', 'https://nodbusiness.vercel.app')).status).toBe(200);
+    expect((await request(app).post('/api/auth/login')).status).toBe(200);
+    expect((await request(app).get('/api/auth/me').set('Origin', 'https://evil.example')).status).toBe(200);
   });
 });
