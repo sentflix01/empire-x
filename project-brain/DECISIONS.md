@@ -5134,6 +5134,39 @@ owner ("Confirm both choices", 28 Dec 2026). Findings: `note/2026-12-24-qa-pass/
   Tests: `backend/test/db/businessOverview.db.test.js`, `frontend-next/test/business/businessWaiting.test.tsx`,
   `frontend-next/test/layout/navigationV2.test.tsx`.
 
+### 2026-12-28 — Follow requests (QA pass 3, T-22)
+
+**Status:** Accepted (the owner asked for it with "Plan follow requests" and approved the plan, 28 Dec 2026).
+
+**Problem:** "Who can see my posts: My followers" protected little, because anyone could follow at once. Personal stories
+ignored the setting, so any signed-in person could open them.
+
+**Decision:**
+
+1. Following someone whose setting is "My followers" or "Only me" sends a request; the follow starts when they accept.
+   "Only me" is included, or people could follow in advance and see posts when the setting changes.
+2. **Existing followers stay.** The owner of the profile can remove anyone in Privacy and Security. Rejected: turning
+   them all into requests (sudden loss of followers, a long list to answer).
+3. **Going back to "Everyone" accepts nobody silently.** Requests stay until answered; a person who asked can follow
+   directly, which closes the request. Rejected: accepting all (people never approved would see later "My followers" posts).
+4. **Personal stories follow the same setting.** Business stories do not: they are for customers.
+5. Declining is silent, and the person may ask again. Asking again within 7 days sends no second notice. One person can
+   have 200 requests waiting. Blocking deletes requests both ways.
+6. Waiting requests stay until answered or cancelled; closed ones are deleted after 30 days.
+
+**Sources:** X Help (search extract: requests left pending when posts become public are not accepted automatically);
+Mastodon follow-request API; OWASP API1:2023. The X and Instagram help pages could not be opened during the research, so
+"existing followers stay" rests on a secondary source.
+
+**Limits:** no bulk accept and no "close friends" list. "My followers" for comments or messages on a profile that is open
+to everyone still means anyone who follows, at once.
+
+**How to reverse:** in `toggleFollow` (`backend/lib/follows.ts`) treat every setting as public, and remove
+`personalStorySql` from `routes/stories.ts`. The table can stay; dropping it is in the header of `db/migrate145.js`.
+
+**Related documentation:** `docs/backend/API.md`, `docs/backend/DATABASE.md`, `docs/legal/PRIVACY_POLICY.md` §9.
+Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.tsx`, `components/profile/NoPosts.tsx`.
+
 ### 2026-12-28 — Profile and business buttons lead where they say
 
 - **Status:** Accepted (owner, 28 Dec 2026, "Fix misleading first"). First step of the Profile / My business split.
