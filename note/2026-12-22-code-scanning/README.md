@@ -7,22 +7,14 @@ GitHub showed 55 open CodeQL alerts on `main`. CodeQL 2.27.7 with GitHub's defau
 (message ids in `MessageBubble`, and `compose.mjs`) were fixed after that scan and rechecked with their own rules, which
 leaves 23.
 
-## Update, 29 December 2026: our own scan, without test files
+## Update, 29 December 2026
 
-`.github/workflows/codeql.yml` scans the same languages with the same query suite as GitHub's default setup, and
-`.github/codeql/codeql-config.yml` leaves the test files out. Run locally with that config, no test file was scanned and
-1 alert is left: the false positive in `backend/index.ts`, to dismiss as described below.
-
-That run also showed a second path to the `subscriptionsEtb.ts` alert "fixed" on 28 December: the reference in the
-address reached the first lookup unchecked. It must now look like a payment reference, otherwise 404.
-
-**To switch (owner), before merging:** Settings → Advanced Security → CodeQL analysis → menu → Switch to advanced →
-Disable CodeQL. Close the editor GitHub opens; the workflow is already here. While default setup is on, GitHub refuses
-this workflow's results and its check fails.
-
-**If old test alerts stay open afterwards:** they belong to the old setup. Dismiss them as "Used in tests".
-
-**To go back:** delete the workflow and the config file, then turn default setup on in the same place.
+- A scan of the whole repository showed a second path to the `subscriptionsEtb.ts` alert "fixed" on 28 December: the
+  reference in the address reached the first lookup unchecked. It must now look like a payment reference, otherwise 404.
+- **Owner decision: keep GitHub's default CodeQL setup.** A custom workflow that skips test files was built and passed a
+  test run on GitHub ([run](https://github.com/sentflix01/empire-x/actions/runs/52419139481)), but was not adopted. The
+  two cannot run together. Its files are in commit `39fb6f0` if it is wanted later.
+- New alerts in test files: dismiss them as "Used in tests".
 
 ## Update, 28 December 2026
 

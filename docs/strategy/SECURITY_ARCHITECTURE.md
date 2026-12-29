@@ -330,7 +330,7 @@ Tenant Request
 
 | Gate | Tool |
 |------|------|
-| **SAST** | CodeQL (`.github/workflows/codeql.yml`); test files are left out |
+| **SAST** | CodeQL (GitHub default setup, not a workflow in this repository) |
 | **DAST** | Not run (no staging environment) |
 | **Secrets Scan** | gitleaks over new commits (CI) |
 | **Dependency Review** | Dependabot PR reviews |
