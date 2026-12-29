@@ -1,5 +1,7 @@
 # Page Guided Tours
 
+> Last reviewed: 2026-12-29
+
 ## Purpose
 
 Page Guided Tours are short, in-page walkthroughs that explain the controls a person can see on the current Nodbusiness page. They are separate from the AI assistant and do not send user input to an AI service.
