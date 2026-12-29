@@ -69,7 +69,8 @@ export default function BusinessProfile({ profile, business, user, isOwner }: Bu
     const [prods, ords, sites] = await Promise.all([
       // This business's products only, when the owner has a business record (audit F-007).
       entities.Product.filter({ seller_id: profile.user_id, status: "active", ...(business?.id ? { for_business: business.id } : {}) }, "-created_at", 50).catch(() => []),
-      isOwner ? entities.Order.filter({ seller_id: profile.user_id }, "-created_at", 10).catch(() => []) : Promise.resolve([]),
+      // This business's orders only (audit PB-4). A website without a business record has no id to filter by.
+      isOwner ? entities.Order.filter({ seller_id: profile.user_id, ...(business?.id && !String(business.id).startsWith('showroom-') ? { business_id: business.id } : {}) }, "-created_at", 10).catch(() => []) : Promise.resolve([]),
       business?.id
         ? entities.Showroom.filter({ owner_id: profile.user_id, status: "published" }, "-updated_at", 50).catch(() => [] as Showroom[])
         : Promise.resolve([] as Showroom[]),
@@ -266,7 +267,7 @@ export default function BusinessProfile({ profile, business, user, isOwner }: Bu
                 </div>
                 <div className="text-right">
                   <p className="text-sm font-bold text-primary">{formatAmount(o.total_price)} {o.currency}</p>
-                  <Badge variant="outline" className="text-[10px] mt-0.5">{o.status}</Badge>
+                  <Badge variant="outline" className="text-[10px] mt-0.5">{t(`orders.status.${o.status}`, { defaultValue: String(o.status).replace(/_/g, ' ') })}</Badge>
                 </div>
               </div>
             ))}

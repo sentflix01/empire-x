@@ -885,6 +885,7 @@
     "unread": "Unread"
   },
   "profile": {
+    "linkedBusinessUnavailable": "The business in this link is not available right now.",
     "notFound": "Profile not found",
     "notFoundSubtitle": "This user hasn't set up their profile yet.",
     "goHome": "Go Home",
@@ -2362,6 +2363,7 @@
     }
   },
   "editProfile": {
+    "businessEachHasForm": "Each business has its own form. Choose the one you want to change.",
     "types": {
       "soleProprietorship": "Sole Proprietorship",
       "partnership": "Partnership",

@@ -63,7 +63,7 @@ export default function PersonalProfile({ profile, user, isOwner, businesses, re
             <BrandLogo className="w-5 h-5 mx-auto text-primary mb-1" />
             <p className="text-[10px] font-medium">{t('profile.showroom')}</p>
           </Link>
-          <Link href="/profile/edit" className="bg-card rounded-xl border border-border/50 p-3 text-center hover:shadow-sm transition-shadow">
+          <Link href="/friends" className="bg-card rounded-xl border border-border/50 p-3 text-center hover:shadow-sm transition-shadow">
             <Users className="w-5 h-5 mx-auto text-primary mb-1" />
             <p className="text-[10px] font-medium">{t('profile.network')}</p>
           </Link>

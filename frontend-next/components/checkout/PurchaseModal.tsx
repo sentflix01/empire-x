@@ -420,7 +420,7 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
                     <>
                       <p className="text-sm">{t('checkout.ownNoPayment')}</p>
                       <Button asChild className="w-full rounded-full">
-                        <Link href={business?.id ? `/business/edit?id=${encodeURIComponent(business.id)}` : '/business/create'} onClick={onClose}>
+                        <Link href={business?.id ? `/business/edit?id=${encodeURIComponent(business.id)}#payment-accounts` : '/business/create'} onClick={onClose}>
                           {business?.id ? t('checkout.addPaymentMethod') : t('checkout.createBusiness')}
                         </Link>
                       </Button>
