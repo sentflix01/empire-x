@@ -5154,7 +5154,7 @@ owner ("Confirm both choices", 28 Dec 2026). Findings: `note/2026-12-24-qa-pass/
 
 ### 2026-12-29 — Profile is what people see; My business is where you run it
 
-- **Status:** Accepted for the split (owner, "Build the clear split"). Point 3: **Proposed (owner to confirm)**.
+- **Status:** Accepted for the split (owner, "Build the clear split"; point 3 confirmed 29 Dec 2026, "Keep the business name").
 - **Decision owner:** Project owner
 - **Problem:** business tools were spread over the profile, Edit Profile and My business, so owners could not tell where
   to change what (`note/2026-12-28-profile-my-business-audit/README.md`).
@@ -5163,7 +5163,7 @@ owner ("Confirm both choices", 28 Dec 2026). Findings: `note/2026-12-24-qa-pass/
      business. Orders, figures, Rooms, Tours, Classes, Deliveries and the Add tiles leave the profile.
   2. My business groups every tool: Sell, How customers see you, Money, Talk. New there: Add a product, products that open
      to edit, and Website texts (`/business/website`, moved out of Edit Profile). Edit Profile is about the person.
-  3. **Proposed:** the business name wins everywhere outside the website itself; also its description, pictures and
+  3. The business name wins everywhere outside the website itself; also its description, pictures and
      contact. The website fills what is empty and keeps its own headline.
   4. People without an account can open the page of a public business, never the personal view. The owner decided this
      on 16 Oct 2026 ([platform model](../docs/decisions/platform-model-decisions.md) §7.1, §7.5) and the API followed it;

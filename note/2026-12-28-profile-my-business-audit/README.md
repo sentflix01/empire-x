@@ -73,7 +73,7 @@ Open: PB-27, Low: the edit form of someone else's business opens, and only savin
 
 Built after "Build the clear split": PB-3, PB-7, PB-8, PB-9, PB-12, PB-14, PB-15, PB-17, PB-19 and PB-27 are fixed; PB-16
 for Products, Plan and billing and My Coupons ("showroom", "site" and "website" still mix). PB-8 uses the
-recommended answer and waits for the owner. PB-12 was already decided (platform model decisions §7.1 and §7.5). New, found on the way and fixed:
+recommended answer, confirmed by the owner on 29 Dec 2026. PB-12 was already decided (platform model decisions §7.1 and §7.5). New, found on the way and fixed:
 
 | # | Severity | Finding | Standard |
 |---|---|---|---|
