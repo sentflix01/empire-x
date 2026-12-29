@@ -1,5 +1,12 @@
 # Project Brain Changelog
 
+## 2026-12-29 — Payment status checks the reference first; code scanning stays on GitHub's default setup
+
+- The payment status route checks the reference's format before looking it up, otherwise 404. A scan showed this second
+  path to the alert fixed on 28 December.
+- Owner decision: keep GitHub's default CodeQL setup. It cannot skip test files, so alerts in tests are dismissed as
+  "Used in tests" (`note/2026-12-22-code-scanning/README.md`, "Update, 29 December 2026").
+
 ## 2026-12-28 — Code scanning: sign-in accepts only our own sites, 20 alerts down to 11
 
 - Every write under `/api/auth` now checks the Origin header. Before, another website could post a sign-in form and
