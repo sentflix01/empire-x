@@ -34,6 +34,7 @@ import DeleteBusinessSection from '@/components/business/DeleteBusinessSection';
 import { VisibilityFieldset, asVisibility, type BusinessVisibility } from '@/components/business/VisibilityChoice';
 import { topicById, topicsFor } from '@/lib/contentRules';
 import { guideHref } from '@/lib/sellerGuide';
+import { useUnsavedWarning } from '@/lib/useUnsavedWarning';
 import { useHashScroll } from '@/lib/useHashScroll';
 
 function BusinessCreate() {
@@ -82,7 +83,7 @@ function BusinessCreate() {
     latitude: number | null;
     longitude: number | null;
   };
-  const [business, setBusiness] = useState<BizState>({
+  const [business, setBusiness] = useState<BizState>(() => ({
     business_name: "", business_category: "", business_template: "",
     business_main_category: "", business_subcategory: "", business_type: "",
     business_description: "", business_contact_email: "", business_contact_phone: "",
@@ -95,7 +96,11 @@ function BusinessCreate() {
     visibility: "public",
     // Map pin: customers see only the distance unless the address is public.
     latitude: null, longitude: null,
-  });
+  }));
+
+  // The details as loaded or first shown: anything else is not saved yet (audit PB-7).
+  const [savedDetails, setSavedDetails] = useState(() => JSON.stringify(business));
+  const mayLeave = useUnsavedWarning(JSON.stringify(business) !== savedDetails, t('businessForm.leaveConfirm'));
 
   // The sections saved on the business when it was loaded, and the template
   // they came from: an edit keeps them instead of resetting to template samples.
@@ -104,11 +109,16 @@ function BusinessCreate() {
   useEffect(() => {
     if (isEdit) loadBusiness();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
+  }, [id, user?.id]);
 
   const loadBusiness = async () => {
     try {
       const b = await entities.Business.get(id);
+      if (b.owner_id && user?.id && b.owner_id !== user.id && user.role !== 'admin') {
+        toast.error(t('businessForm.notYours'));
+        router.replace('/business');
+        return;
+      }
       let saved: unknown = b.business_sections;
       if (typeof saved === 'string') { try { saved = JSON.parse(saved); } catch { saved = []; } }
       loadedSections.current = {
@@ -119,7 +129,7 @@ function BusinessCreate() {
       setSavedName(b.business_name || "");
       setLoaded(true);
       const mainCategory = b.business_main_category || mainCategoryFromLegacy(b.business_category || "");
-      setBusiness({
+      const details: BizState = {
         business_name: b.business_name || "",
         business_category: b.business_category || "",
         // Businesses saved before the type picker have only the older category.
@@ -140,7 +150,9 @@ function BusinessCreate() {
         visibility: asVisibility(b.visibility),
         latitude: b.latitude != null && b.latitude !== "" ? Number(b.latitude) : null,
         longitude: b.longitude != null && b.longitude !== "" ? Number(b.longitude) : null,
-      });
+      };
+      setBusiness(details);
+      setSavedDetails(JSON.stringify(details));
     } catch (e) {
       toast.error(e instanceof Error ? e.message : t('businessForm.loadFailed'));
     }
@@ -247,7 +259,7 @@ function BusinessCreate() {
 
   return (
       <div data-page-guide="biz-create-name" className="max-w-lg mx-auto">
-        <button onClick={() => router.back()} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-4">
+        <button onClick={() => { if (mayLeave()) router.back(); }} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-4">
           <ArrowLeft className="w-4 h-4" /> {t('common.back')}
         </button>
         <div className="flex items-center gap-2 mb-6">

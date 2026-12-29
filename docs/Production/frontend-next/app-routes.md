@@ -21,6 +21,7 @@ This inventory documents the routes currently present in `frontend-next/app`. De
 | `/business/create` | `BusinessCreate` | 5 | `app/(app)/business/create/page.tsx` |
 | `/business/edit` | `BusinessCreate` | 4 | `app/(app)/business/edit/page.tsx` |
 | `/business/inventory` | `BusinessInventory` | 3 | `app/(app)/business/inventory/page.tsx` |
+| `/business/website` | `BusinessWebsite` | 9 | `app/(app)/business/website/page.tsx` |
 | `/business/subscription` | `BusinessSubscription` | 3 | `app/(app)/business/subscription/page.tsx` |
 | `/businesses` | `Businesses` | 3 | `app/(app)/businesses/page.tsx` |
 | `/cart` | `Cart` | 5 | `app/(app)/cart/page.tsx` |
