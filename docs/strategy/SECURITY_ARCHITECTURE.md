@@ -330,7 +330,7 @@ Tenant Request
 
 | Gate | Tool |
 |------|------|
-| **SAST** | Not in CI (target: CodeQL) |
+| **SAST** | CodeQL (`.github/workflows/codeql.yml`); test files are left out |
 | **DAST** | Not run (no staging environment) |
 | **Secrets Scan** | gitleaks over new commits (CI) |
 | **Dependency Review** | Dependabot PR reviews |
@@ -398,7 +398,7 @@ ACTION ITEMS (Tickets + Owner + Due Date)
 
 | Test | Tool | Frequency |
 |------|------|-----------|
-| **SAST** | CodeQL (target, not in CI) | — |
+| **SAST** | CodeQL | Every pull request, every push to `main`, weekly |
 | **DAST** | OWASP ZAP (target; no staging) | — |
 | **Dependency Scan** | `npm audit` + Dependabot | Every CI run |
 | **Secrets Scan** | gitleaks | Every CI run |

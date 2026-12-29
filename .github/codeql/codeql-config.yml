@@ -1,0 +1,12 @@
+# What CodeQL scans (used by .github/workflows/codeql.yml).
+# Tests never run in production; their small servers only raised false alerts
+# ("Missing rate limiting", "Missing CSRF middleware").
+name: Nodbusiness CodeQL
+
+paths-ignore:
+  - backend/test/**
+  - frontend-next/test/**
+  - frontend-next/e2e/**
+  - '**/__tests__/**'
+  - '**/*.test.*'
+  - '**/*.spec.*'

@@ -1,5 +1,13 @@
 # Project Brain Changelog
 
+## 2026-12-29 — Our own CodeQL scan, which skips test files
+
+- Owner request. `.github/workflows/codeql.yml` replaces GitHub's default CodeQL setup, and
+  `.github/codeql/codeql-config.yml` lists what is skipped. Same query suite and languages, still free.
+- The payment status route checks the reference's format before using it; the scan showed a second path to the alert
+  fixed on 28 December.
+- Steps to switch, and how to go back: `note/2026-12-22-code-scanning/README.md`, "Update, 29 December 2026".
+
 ## 2026-12-28 — Code scanning: sign-in accepts only our own sites, 20 alerts down to 11
 
 - Every write under `/api/auth` now checks the Origin header. Before, another website could post a sign-in form and

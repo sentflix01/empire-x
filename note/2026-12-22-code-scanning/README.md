@@ -1,11 +1,28 @@
 # Code scanning alerts, 22 December 2026
 
-Last reviewed: 2026-12-28
+Last reviewed: 2026-12-29
 
 GitHub showed 55 open CodeQL alerts on `main`. CodeQL 2.27.7 with GitHub's default query suite, run locally on commit
 `b957cb0`, gave the same 55 (54 JavaScript/TypeScript, 1 Python, 0 Actions). After the fixes it gives 25; two more
 (message ids in `MessageBubble`, and `compose.mjs`) were fixed after that scan and rechecked with their own rules, which
 leaves 23.
+
+## Update, 29 December 2026: our own scan, without test files
+
+`.github/workflows/codeql.yml` scans the same languages with the same query suite as GitHub's default setup, and
+`.github/codeql/codeql-config.yml` leaves the test files out. Run locally with that config, no test file was scanned and
+1 alert is left: the false positive in `backend/index.ts`, to dismiss as described below.
+
+That run also showed a second path to the `subscriptionsEtb.ts` alert "fixed" on 28 December: the reference in the
+address reached the first lookup unchecked. It must now look like a payment reference, otherwise 404.
+
+**To switch (owner), before merging:** Settings → Advanced Security → CodeQL analysis → menu → Switch to advanced →
+Disable CodeQL. Close the editor GitHub opens; the workflow is already here. While default setup is on, GitHub refuses
+this workflow's results and its check fails.
+
+**If old test alerts stay open afterwards:** they belong to the old setup. Dismiss them as "Used in tests".
+
+**To go back:** delete the workflow and the config file, then turn default setup on in the same place.
 
 ## Update, 28 December 2026
 

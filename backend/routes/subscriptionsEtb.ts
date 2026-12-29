@@ -26,6 +26,8 @@ import { CheckoutError, confirmPayment, deletedBusinessReceipts, paymentHistory,
 
 const router = Router();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** Our payment references: letters, digits, "-" and "_" ("nbsub-" and a UUID today). */
+const PAYMENT_REF = /^[A-Za-z0-9_-]{1,100}$/;
 const ownerOnly = [requireAuth, requireIsolatedPaymentEnvironment];
 
 function sendError(res: Response, err: unknown, fallback: string): void {
@@ -147,6 +149,7 @@ router.get('/payments/deleted-businesses', ...ownerOnly, async (req: Request, re
 // The return page polls this. It re-verifies with Chapa, so a delayed webhook never blocks activation.
 router.get('/payments/:ref/status', ...ownerOnly, async (req: Request, res: Response) => {
   try {
+    if (!PAYMENT_REF.test(req.params.ref)) { res.status(404).json({ error: 'payment_not_found' }); return; }
     const payment = await ownedPayment(req.user!.id, 'provider_ref', req.params.ref);
     if (!payment) { res.status(404).json({ error: 'payment_not_found' }); return; }
     // From here on use the stored reference, not the caller's text.
