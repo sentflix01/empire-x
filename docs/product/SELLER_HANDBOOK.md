@@ -4,7 +4,7 @@
 > This handbook is the basis for seller onboarding emails, help articles, and workshop content.
 > Ethiopian context is included as a reference for the launch market — the guide applies globally.
 > Last reviewed: 2026-12-23. The project does not own nodbusiness.app yet; use the deployed frontend URL (https://nodbusiness.vercel.app).
-> Last updated: 2026-12-05 (My business number added 2026-12-28; My business added 2026-12-23; Payment alerts and Showroom Analytics updated 2026-12-22; Accepting Payment, Order Status Guide and Fees rewritten for the direct-payment model; other sections from August 2026)
+> Last updated: 2026-12-29 (Profile and My business split 2026-12-29; My business number added 2026-12-28; My business added 2026-12-23; Payment alerts and Showroom Analytics updated 2026-12-22; Accepting Payment, Order Status Guide and Fees rewritten for the direct-payment model; other sections from August 2026)
 
 ---
 
@@ -74,8 +74,18 @@ Before you make a business, the same entry says **Start a business** (**Start bu
 - **Waiting for you:** payments to confirm, requests to answer, orders to finish, bookings coming up, products out of
   stock. Tap a line to see exactly those orders or products
 - **Last 7 days:** your orders and the sales you confirmed (on Free: the totals of all time)
-- **Manage:** orders, products, messages, analytics, business details, payment accounts, coupons and your plan. Hotels,
-  schools and transport businesses also see rooms, tours, classes and deliveries
+- **Manage:** every tool, by purpose
+  - **Sell:** orders, products, add a product, coupons (they work in all your businesses). Hotels, schools and transport
+    businesses also see rooms, tours, classes and deliveries
+  - **How customers see you:** business details (name, logo, contact) and website texts
+  - **Money:** payment accounts, plan and billing, analytics
+  - **Talk:** messages
+
+**Profile or My business?** Your **Profile** is what other people see: you on Personal, your shop on Business. Change
+your own details with **Edit** there. Everything about running the business is in **My business**; **Manage business** on
+your shop opens it. People without an account can open the shop page of a public business, never your personal profile.
+
+To change a product, open **My business**, then **Products**, and tap it.
 
 If you have several businesses, choose one at the top. Check **Payments to confirm** every day: an order that is not
 confirmed in time closes.
