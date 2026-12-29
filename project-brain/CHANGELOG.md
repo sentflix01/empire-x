@@ -1,5 +1,10 @@
 # Project Brain Changelog
 
+## 2026-12-29 — The landing page says "Social feed" everywhere
+
+- Owner decision (DECISIONS 2026-12-25, update of 29 Dec): the two-feeds lead, the "Two feeds" card and the animation's
+  description now match the "Social feed" caption, in English and Amharic.
+
 ## 2026-12-28 — Code scanning: sign-in accepts only our own sites, 20 alerts down to 11
 
 - Every write under `/api/auth` now checks the Origin header. Before, another website could post a sign-in form and
