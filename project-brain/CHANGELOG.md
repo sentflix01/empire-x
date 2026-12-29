@@ -1,5 +1,13 @@
 # Project Brain Changelog
 
+## 2026-12-29 — Email that cannot be sent fails in seconds, and digests say so
+
+- Render's free plan blocks the email ports 25, 465 and 587. Each email waited 2 minutes for a connection, so the daily
+  digest job ran up to its 20-minute limit and then reported "sent 0" as done. An email now gives up after 15 seconds.
+- The digest job stops after 3 failures in a row, counts what failed, and fails with `digests_not_sent` when nothing
+  could be sent. A module that cannot load is an error too.
+- Emails still need a provider reached over HTTPS: TECHNICAL_DEBT TD-031 (owner to choose).
+
 ## 2026-12-29 — Payment status checks the reference first; code scanning stays on GitHub's default setup
 
 - The payment status route checks the reference's format before looking it up, otherwise 404. A scan showed this second
