@@ -89,7 +89,7 @@ describe('listing a product for a business', () => {
     expect(title).toBe("Product listed, but buyers can't order it yet");
     expect(options.action.label).toBe('Add payment method');
     options.action.onClick();
-    expect(nav.push).toHaveBeenCalledWith('/business/edit?id=biz-a');
+    expect(nav.push).toHaveBeenCalledWith('/business/edit?id=biz-a#payment-accounts');
     expect(toast.success).not.toHaveBeenCalled();
   });
 

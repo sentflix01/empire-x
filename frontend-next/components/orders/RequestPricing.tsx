@@ -184,7 +184,7 @@ export default function RequestPricing({ order, onUpdated }: Props) {
       </div>
       {needsAccount && (
         <p className="text-xs text-foreground">
-          <Trans i18nKey="requestPricing.needsAccount" components={{ a: <Link href={order.business_id ? `/business/edit?id=${encodeURIComponent(order.business_id)}` : '/businesses'} className="font-medium text-primary underline" /> }} />
+          <Trans i18nKey="requestPricing.needsAccount" components={{ a: <Link href={order.business_id ? `/business/edit?id=${encodeURIComponent(order.business_id)}#payment-accounts` : '/businesses'} className="font-medium text-primary underline" /> }} />
         </p>
       )}
     </div>
