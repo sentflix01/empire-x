@@ -632,6 +632,12 @@ H = {
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
 # batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
 B = {
+  # Was "MfcvBPgCaRQ", a dark shop window: now a bicycle with orange wheels at a white wall (batch 124).
+  "Bicycle Shop": "id:0ClfreiNppM",
+  # Was "DzWn2HFH92Q", splashing fish, hard to see: now live fish in clear green water (batch 124).
+  "Fish Farm": "id:uJ8VncOtwyU",
+  # Was "4pNYr-ftf3g", dark screens against a window: now a row of computers in a training room (batch 124).
+  "Computer Training": "id:nVeTGyYosKY",
   # Was "8ohCiNjxOls", a dark empty hall: now an outdoor event with set tables under a tent (batch 122).
   "Event Management": "id:buJVJ-_HiC0",
   # Was "38yKQLL11d8", small lilies on black: now white lilies on a light background (batch 120).
@@ -811,6 +817,10 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "sIUbsedOQaA", a tent at night: now stage speakers and lights (batch 124).
+  "Event Equipment": {"sIUbsedOQaA": "id:pHSjhC6s80M"},
+  # Was "c6TKtsi8C1k", milk in the dark: now a bottle of milk on a yellow background (batch 124).
+  "Dairy Processing": {"c6TKtsi8C1k": "id:KDmkI7e8ma8"},
   # Was "fXllai8Px5I", a dark, tiny shower of sparks: now stacked metal pipes (batch 123).
   "Metal Fabrication": {"fXllai8Px5I": "id:S32zqWHnYwk"},
   # Was "4EuDjEzlSMU", dark, dull fish: now whole fresh fish on ice (batch 123).
@@ -925,7 +935,8 @@ G = {
   # Was "LkUDmgMl9fA", a dark office: now hands typing at a bright office desk (batch 111).
   "Data Entry": {"2j0acCTvBWM": "id:9meZsq21IwE"},
   # Was "8YUH8Jne5S0", very dark dental instruments: now a tray of dental mirrors (batch 105).
-  "Cosmetic Dentistry": {"8YUH8Jne5S0": "id:0H-wN7m9y0k"},
+  # Was "0H-wN7m9y0k", dark dental mirrors: now gloved hands holding two teeth models (batch 124).
+  "Cosmetic Dentistry": {"8YUH8Jne5S0": "id:3H8LuhoSbdc"},
   # Was "-pP8Yy3ARaU", distant horses in fog: now riders on horses under a blue sky (batch 104).
   "Horse Riding": {"-pP8Yy3ARaU": "id:8eQtSYA28sw"},
   # Was "ekF932HpB4M", a dark green server: now a network cabinet with yellow and green cables (batch 104).
@@ -1102,7 +1113,8 @@ G = {
   # Was "YXZM_NSGf90", very dark elevator buttons: now two elevator doors, one open, in a bright hall (batch 115).
   "Elevator Services": {"JwsC35NIU5s": "id:FQxzbG0L76c", "YXZM_NSGf90": "id:Y7COqhqKdjk"},
   # Was "c-KRSHct7Ho", a photo credited to the company account "Artboard Studio": now a hand writing formulas on a chalkboard (batch 56).
-  "Teacher Training": {"c-KRSHct7Ho": "id:0uKaXrG9zaQ"},
+  # Was "7o7DqXJArf4", a dim, dusty classroom: now a teacher at a blackboard, from behind (batch 124).
+  "Teacher Training": {"c-KRSHct7Ho": "id:0uKaXrG9zaQ", "7o7DqXJArf4": "id:2N518py2mrQ"},
   # Was "qg4bsLrwhl0", a photo credited to the company account "Etactics Inc": now a younger hand holding an elderly person's hands, in black and white (batch 56).
   # Was "IJ0KiXl4uys", a second photo of a plain stethoscope: now a carer's hand checking a pulse beside a stethoscope (batch 101).
   # Was "mwGrAl1X514", very dark hands in black and white: now an older person's hands resting on their lap (batch 116).
