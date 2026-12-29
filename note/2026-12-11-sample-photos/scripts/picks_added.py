@@ -811,6 +811,10 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "fXllai8Px5I", a dark, tiny shower of sparks: now stacked metal pipes (batch 123).
+  "Metal Fabrication": {"fXllai8Px5I": "id:S32zqWHnYwk"},
+  # Was "4EuDjEzlSMU", dark, dull fish: now whole fresh fish on ice (batch 123).
+  "Fish Market": {"4EuDjEzlSMU": "id:zqGaKPxDyaY"},
   # Was "diCnQaalDWU", a blurred plan: now precision-made metal gears (batch 122).
   "Engineering": {"diCnQaalDWU": "id:6wGG9k0lffU"},
   # Was "MtZ1v9186Ow", a dark device on a table: now a field and harvest machines from above (batch 122).
@@ -832,7 +836,8 @@ G = {
   # Was "duQ1ulzTJbM", an old map with banknotes: now a camera on a tripod in open country (batch 118).
   "Photo Tour": {"duQ1ulzTJbM": "id:K96ExtoqG5o"},
   # Was "ZP6XO3aKIOE", a lens with the maker's name: now a camera on a tripod by the water at sunset (batch 118).
-  "Photography Class": {"ZP6XO3aKIOE": "id:TQWvE-pqoeU"},
+  # Was "RUJUmtwY27k", lenses with makers' names: now one camera lens with no maker's name (batch 123).
+  "Photography Class": {"ZP6XO3aKIOE": "id:TQWvE-pqoeU", "RUJUmtwY27k": "id:lPFEK6GSOvU"},
   # Was "a5917t2ea8I", a perfume bottle in deep shadow: now a round glass perfume bottle among flowers (batch 118).
   "Perfume Shop": {"a5917t2ea8I": "id:LgoehzzFAMA"},
   # Was "xBqM6cfgP4U", another set of mailboxes, dark: now a pile of colourful envelopes (batch 117).
@@ -1064,7 +1069,8 @@ G = {
   "Pediatric Clinic": {"kinSYGfBSzc": "id:5gliOhRd2mw"},
   # Was "fd0b-Bl4cFc", a photo credited to the organisation account "National Cancer Institute": now small sample tubes in a green tube rack (batch 60).
   # Was "ZenAAFEMx44", a dark microscope: now coloured test tubes in a wooden rack (batch 111).
-  "Lab Supplies": {"fd0b-Bl4cFc": "id:QHBtGNo580Y", "ZenAAFEMx44": "id:9_eMsFKGJiM"},
+  # Was "-lulun7F32c", dark test tubes: now gloved hands filling a test tube (batch 123).
+  "Lab Supplies": {"fd0b-Bl4cFc": "id:QHBtGNo580Y", "ZenAAFEMx44": "id:9_eMsFKGJiM", "-lulun7F32c": "id:UJHANmlaHwc"},
   # Was "egT3xtDu9DQ", a photo credited to the organisation account "National Cancer Institute": now a close-up of a microscope objective lens above the stage (batch 60).
   # Was "0tdBHmsWYuI", a photo credited to the organisation account "National Cancer Institute": now a gloved hand holding a rack of small sample tubes (batch 60).
   "Diagnostic Lab": {"0tdBHmsWYuI": "id:JcsYP0IJvnI", "egT3xtDu9DQ": "id:_c70Nhh6p44"},
@@ -1100,7 +1106,8 @@ G = {
   # Was "qg4bsLrwhl0", a photo credited to the company account "Etactics Inc": now a younger hand holding an elderly person's hands, in black and white (batch 56).
   # Was "IJ0KiXl4uys", a second photo of a plain stethoscope: now a carer's hand checking a pulse beside a stethoscope (batch 101).
   # Was "mwGrAl1X514", very dark hands in black and white: now an older person's hands resting on their lap (batch 116).
-  "Home Healthcare": {"qg4bsLrwhl0": "id:P1AGAowPnXc", "IJ0KiXl4uys": "id:c5YrwCxEwlc"},
+  # Was "yo01Z-9HQAw", a black and white stethoscope: now a younger hand holding an older person's hand (batch 123).
+  "Home Healthcare": {"qg4bsLrwhl0": "id:P1AGAowPnXc", "IJ0KiXl4uys": "id:c5YrwCxEwlc", "yo01Z-9HQAw": "id:7ZqA1NT0pj4"},
   # Was "ovGrEUgrkyE" (credit showed a review-site web address): now a close-up of a battery terminal post (batch 47).
   # Was "uOMG6m4-n1k", a dark close-up of a knob: now a mechanic's hand with a spanner over an engine (batch 102).
   "Car Battery": {"ovGrEUgrkyE": "id:Fd6osyVbtG4"},

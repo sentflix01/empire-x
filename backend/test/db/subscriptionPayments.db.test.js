@@ -153,6 +153,8 @@ describe('first payment', () => {
     const mine = await request(app).get(`/api/subscriptions/payments/${paymentId}/receipt`).set(auth(owner));
     expect(mine.status).toBe(200);
     expect(mine.body).toMatchObject({ plan: 'Premium', amount: '700.00', currency: 'ETB', provider: 'chapa' });
+    const malformed = await status(encodeURIComponent('nbsub-<img src=x>'));
+    expect([malformed.status, malformed.body]).toEqual([404, { error: 'payment_not_found' }]);
     expect((await request(app).get(`/api/subscriptions/payments/${paymentId}/receipt`).set(auth(stranger))).status).toBe(404);
     expect((await status(first.tx_ref, stranger)).status).toBe(404);
   });
