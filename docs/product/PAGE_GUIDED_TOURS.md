@@ -8,6 +8,11 @@ Page Guided Tours are short, in-page walkthroughs that explain the controls a pe
 
 - The **Page guide** button (in the floating assistant) starts the current page's guide at any time and shows a small card beside a highlighted page area.
 - When `page_guided_tours` is on, the guide also opens by itself on a person's first visit to a page in that browser, except on the sign-in, register and password pages, where it would cover the form.
+- The guide lists only controls that are on the page at that moment, numbers them accordingly ("1 / 4") and looks again
+  every quarter second, so parts that load later join in and parts that go away drop out (29 Dec 2026). On a page whose
+  own steps are not there it shows the general steps (top bar, menu, page heading); with none of those it shows one
+  card, "No guide here yet". It never darkens the screen without a card.
+- When it opens by itself it first waits, unseen, until the page has something to point at (at most 10 seconds).
 - **Next** advances to the next highlighted area; **Back**, **Skip guide**, **Finish**, and Escape let the person control or close the tour.
 - A persistent **Page guide** button lets people replay the current page's guide.
 - Guides are available on the landing page, feed, marketplace, search, and other app pages. Page-specific descriptions are attached only to controls present in the current UI.

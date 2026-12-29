@@ -48,9 +48,12 @@ Paths are under `frontend-next/`. All were reproduced on the local stack.
 My business, Messages, a chat, Notifications and the Feed: every step was shown and points at the right place (the Feed's last
 words aside, PG-10). Most of Orders, Edit Profile, own Profile and Sign in are right too.
 
-## Suggested order of work (waiting for the owner)
+## Order of work
 
-1. Show only steps whose target is on the page, numbered accordingly, with no waiting on a dark screen (PG-2, PG-3).
-2. Correct or remove false words, Wallet and Register first (PG-4, PG-5, PG-8, PG-10).
-3. Put the markers on the exact fields and buttons, page by page (PG-1, PG-6, PG-7, PG-9).
-4. A test that fails when a guide step has no marker (PG-11).
+1. **Done, 29 Dec 2026 (owner: "Fix guide basics first"):** only steps whose control is on the page are shown and
+   counted, no waiting on a dark screen, Back works (PG-2, PG-3); the false words that people could see are corrected
+   (PG-4, PG-5, PG-10); the Marketplace and Search markers work (PG-7). The same 66 page visits were walked again at both sizes:
+   no step points at nothing.
+2. **Open, waiting for the owner:** markers on the exact fields and buttons, page by page, with the texts of steps that
+   cannot show yet corrected at the same time (PG-1, PG-6, PG-8, PG-9), and a test that fails when a step has no
+   marker (PG-11).
