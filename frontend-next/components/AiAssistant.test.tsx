@@ -92,7 +92,8 @@ describe("AiAssistant guided tour", () => {
     expect(assistant.textContent).toBe("AI Assistant");
     for (const button of [guide, assistant]) {
       expect(button.querySelector("img, svg")).toBeNull();
-      expect(button.outerHTML).not.toMatch(/animate-|flip/);
+      expect(button.outerHTML).not.toMatch(/animate-|flip|gradient/);
+      expect(button.querySelector("[data-launcher-words]")).toHaveClass("bg-primary");
     }
   });
 

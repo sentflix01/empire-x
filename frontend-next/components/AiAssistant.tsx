@@ -126,7 +126,7 @@ function AssistantLogo({ size = "sm", animated = false }: { size?: "xs" | "sm" |
 function LauncherWords({ first, second }: { first: string; second: string }) {
   return (
     <span data-launcher-words="" aria-hidden="true"
-      className="flex h-full w-full flex-col items-center justify-center rounded-full bg-[linear-gradient(135deg,#2563eb_0%,#4f46e5_48%,#7c3aed_100%)] text-white ring-1 ring-inset ring-white/35">
+      className="flex h-full w-full flex-col items-center justify-center rounded-full bg-primary text-primary-foreground ring-1 ring-inset ring-white/35">
       {/* The space keeps the words apart, matching the button's name (WCAG 2.5.3 Label in Name). */}
       <span className="text-[13px] font-extrabold leading-none">{first}</span>{' '}
       <span className="mt-0.5 text-[10px] font-bold leading-none">{second}</span>

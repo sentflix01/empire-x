@@ -5187,7 +5187,9 @@ owner ("Confirm both choices", 28 Dec 2026). Findings: `note/2026-12-24-qa-pass/
 - **Problem:** the two buttons turned over every 4.8 s without end (audit F-061, WCAG 2.2 SC 2.2.2), and their words
   showed only part of the time, in 7 to 10 px letters. On computers the buttons overlapped each other by 16 px.
 - **Decision:** both buttons keep their place, can be dragged, and the place is remembered. They stand still and always
-  show **Page Guide** and **AI Assistant** (10 to 13 px), without the "?" and the logo. On computers they are 8 px apart.
+  show **Page Guide** and **AI Assistant** (10 to 13 px), without the "?" and the logo, on the
+  app's plain blue (`primary`). Blue is the colour of the app's main buttons; purple is kept for Business in the
+  Personal/Business switch, so the blue-to-purple mix is gone (owner left the choice of blue or purple to Claude). On computers they are 8 px apart.
   The chat now stays fully on screen wherever the button was dragged (its typing box could end up below the edge).
   In Website texts the first field is called **Website headline**, because it changes the website and not the business.
 - **Options rejected:** moving both into the phone More menu (built and shown to the owner the same day, not merged; the
