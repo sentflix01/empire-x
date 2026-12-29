@@ -19,20 +19,31 @@ export default function FollowRequests() {
   const [busy, setBusy] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const list = useRef<HTMLUListElement>(null);
+  /** Where focus goes once the new rows are drawn: the title (opened from the notice), or the row at this place. */
+  const focusNext = useRef<'title' | number | null>(null);
 
   useEffect(() => {
     let live = true;
     followRequests().then((page) => {
       if (!live) return;
+      if (page.requests.length && window.location.hash === '#follow-requests') focusNext.current = 'title';
       setRows(page.requests); setTotal(page.total); setMore(page.has_more);
-      if (page.requests.length && window.location.hash === '#follow-requests') {
-        requestAnimationFrame(() => { heading.current?.scrollIntoView({ block: 'start' }); heading.current?.focus(); });
-      }
     }).catch(() => { if (live) toast.error(t('followUi.loadFailed')); });
     return () => { live = false; };
   // The first page loads once; the language must not load it again.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Runs after React has drawn the rows. An animation frame can come before that, when there is nothing to focus yet.
+  useEffect(() => {
+    const target = focusNext.current;
+    focusNext.current = null;
+    if (target === null) return;
+    if (target === 'title') heading.current?.scrollIntoView({ block: 'start' });
+    const items = list.current?.children;
+    const row = target !== 'title' && items ? items[Math.min(target, items.length - 1)] : undefined;
+    (row?.querySelector('button') ?? heading.current)?.focus();
+  }, [rows]);
 
   const loadMore = async () => {
     setBusy(true);
@@ -49,15 +60,12 @@ export default function FollowRequests() {
     setBusy(true);
     try {
       const waiting = await answerFollowRequest(request.user_id, accept);
+      // The pressed button goes away: keep keyboard and screen reader users in the list.
+      focusNext.current = at;
       setRows((prev) => prev.filter((r) => r.id !== request.id));
       setTotal((n) => Math.max(0, n - 1));
       if (!waiting) toast.info(t('followUi.gone'));
       else toast.success(t(accept ? 'followUi.accepted' : 'followUi.declined', { name: request.display_name || t('followUi.someone') }));
-      // The pressed button is gone: keep keyboard and screen reader users in the list.
-      requestAnimationFrame(() => {
-        const next = list.current?.children[Math.min(at, (list.current?.children.length ?? 1) - 1)];
-        (next?.querySelector('button') ?? heading.current)?.focus();
-      });
     } catch { toast.error(t('followUi.answerFailed')); }
     setBusy(false);
   };

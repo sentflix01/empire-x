@@ -3,7 +3,7 @@
  * the message where posts are kept for approved followers.
  */
 import React from 'react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@/lib/i18n';
@@ -101,6 +101,31 @@ describe('FollowRequests', () => {
     http.get.mockResolvedValue({ data: { requests: [person(1)], total: 1, has_more: false } });
     render(<FollowRequests />);
     await waitFor(() => expect(screen.getByRole('heading', { name: 'Follow requests' })).toHaveFocus());
+  });
+
+  // A frame can come before React has drawn the new rows. Here it always does, so focus must not depend on one.
+  describe('when a frame comes before the rows are drawn', () => {
+    beforeEach(() => { vi.spyOn(window, 'requestAnimationFrame').mockImplementation((run) => { run(0); return 0; }); });
+    afterEach(() => { vi.restoreAllMocks(); });
+
+    it('still opens in view and focused from the notice', async () => {
+      const scroll = vi.fn();
+      Element.prototype.scrollIntoView = scroll;
+      window.location.hash = '#follow-requests';
+      http.get.mockResolvedValue({ data: { requests: [person(1)], total: 1, has_more: false } });
+      render(<FollowRequests />);
+      const heading = await screen.findByRole('heading', { name: 'Follow requests' });
+      await waitFor(() => expect(heading).toHaveFocus());
+      expect(scroll.mock.contexts).toEqual([heading]);
+    });
+
+    it('still moves focus to the next request after an answer', async () => {
+      http.get.mockResolvedValue({ data: { requests: [person(2), person(1)], total: 2, has_more: false } });
+      http.post.mockResolvedValue({ data: { accepted: true } });
+      render(<FollowRequests />);
+      await userEvent.click(await screen.findByRole('button', { name: 'Accept Person 2' }));
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Accept Person 1' })).toHaveFocus());
+    });
   });
 });
 
