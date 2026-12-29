@@ -1276,20 +1276,17 @@
         "description": "ይህ ምልክት ሂሳብዎ በ Nodbusiness መሆኑን ያሳያል።"
       },
       "profileViewToggle": {
-        "title": "ዕይታ ቀያሪ",
-        "description": "ሰው እና ንግድ ፕሮፋይሎችዎ ይቀያዩ። ሁሉ ለየብቻ ልጥፎቻቸው አሏቸው።"
+        "title": "ዕይታ ቀያሪ"
       },
       "profilePersonalTab": {
         "title": "ሰዋዊ ፕሮፋይል",
         "description": "ልጥፎችዎ፣ ተከታዮችዎ እና ተከታዮቻቸዎ ቆጠሮ እዚህ ይሆናሉ።"
       },
       "profileBusinessTab": {
-        "title": "ስራ ፕሮፋይል",
-        "description": "የተመዘገቡ ስራዎቻቸዎ እና ሾውሩሞቻቸዎ እዚህ ናቸው።"
+        "title": "ስራ ፕሮፋይል"
       },
       "profileEditBtn": {
-        "title": "ፕሮፋይልዎን ያርትዑ",
-        "description": "ስም፣ ባዮ፣ አካባቢ እና ፎቶ ለማዘዘ ያርትዑ ጠቅ ያድርጉ።"
+        "title": "ፕሮፋይልዎን ያርትዑ"
       },
       "profileCreateShowroom": {
         "title": "ሾውሩም ያክሉ",
