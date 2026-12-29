@@ -5179,23 +5179,21 @@ owner ("Confirm both choices", 28 Dec 2026). Findings: `note/2026-12-24-qa-pass/
 - **Related documentation:** `docs/product/SELLER_HANDBOOK.md`, `docs/Production/frontend-next/views/`. Tests:
   `frontend-next/test/profile/`, `frontend-next/test/business/myBusiness.test.tsx`.
 
-### 2026-12-29 — On phones, help lives in the More menu instead of floating over the page
+### 2026-12-29 — The floating help buttons stay, stand still and show only their words
 
-- **Status:** Accepted for the fix (owner, "Fix floating buttons"). Moving both into More: **Proposed (owner to confirm)**.
+- **Status:** Accepted (owner, 29 Dec 2026: keep them floating and movable, no flipping, only "Page Guide" and
+  "AI Assistant"; "Yes, build it").
 - **Decision owner:** Project owner
-- **Problem (PB-21):** on phones the Page guide and AI Assistant buttons, 56 px each, covered content at the right edge:
-  stock numbers in Products, "Open analytics" in My business. On computers they overlapped each other by 16 px.
-- **Decision:** below 768 px, on every page with the bottom bar, the two buttons are hidden and **More** offers **Page
-  guide** and **AI Assistant** in a row that is always in view above Settings. The chat opens just above the bottom bar.
-  Pages without the bar (landing) and tablets and computers keep the floating buttons, now 8 px apart.
+- **Problem:** the two buttons turned over every 4.8 s without end (audit F-061, WCAG 2.2 SC 2.2.2), and their words
+  showed only part of the time, in 7 to 10 px letters. On computers the buttons overlapped each other by 16 px.
+- **Decision:** both buttons keep their place, can be dragged, and the place is remembered. They stand still and always
+  show **Page Guide** and **AI Assistant** (10 to 13 px), without the "?" and the logo. On computers they are 8 px apart.
+  The chat now stays fully on screen wherever the button was dragged (its typing box could end up below the edge).
   In Website texts the first field is called **Website headline**, because it changes the website and not the business.
-- **Why:** Studio already works this way (its More menu); a launcher must not cover what people act on, and a focused
-  control must not be hidden under it (WCAG 2.2 SC 2.4.11); help stays in one place on every page (SC 3.2.6).
-- **Options rejected:** hiding the buttons while scrolling (short pages stay covered); one smaller button (still covers
-  the same edge); empty space under each page (only helps at the very end of the page).
-- **Trade-off:** help is one tap further away on phones, and people who used the floating buttons must find it in More.
-- **How to reverse:** remove the last `@media (max-width: 767px)` rule for `[data-floating-launcher]` in
-  `app/globals.css`, and the Help row in the phone menu of `components/layout/AppLayout.tsx`.
-- **Consequences:** `app/globals.css`, `components/layout/AppLayout.tsx`, `components/AiAssistant.tsx`,
-  `components/showroom/BuilderForm.tsx` (`heroTitleLabel`), `components/profile/WebsiteSectionsPanel.tsx`,
-  `test/layout/navigationV2.test.tsx`, `test/profile/WebsiteSectionsPanel.test.tsx`.
+- **Options rejected:** moving both into the phone More menu (built and shown to the owner the same day, not merged; the
+  owner prefers the buttons in view); flipping once and stopping (the words would still be hidden at first).
+- **Trade-off (PB-21):** in their starting place on phones the buttons can sit over content, such as stock numbers in
+  Products. The owner accepts this because people can move them.
+- **How to reverse:** `LauncherWords` in `components/AiAssistant.tsx`; the earlier coins are in Git history.
+- **Consequences:** `components/AiAssistant.tsx`, `app/globals.css` (flip styles removed), `components/AiAssistant.test.tsx`,
+  `components/showroom/BuilderForm.tsx` (`heroTitleLabel`), `components/profile/WebsiteSectionsPanel.tsx`.

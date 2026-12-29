@@ -122,39 +122,14 @@ function AssistantLogo({ size = "sm", animated = false }: { size?: "xs" | "sm" |
   );
 }
 
-function AssistantFlipCoin() {
+/** The face of a floating button: its two words, always in view and still (owner, 29 Dec 2026). */
+function LauncherWords({ first, second }: { first: string; second: string }) {
   return (
-    <span className="ai-flip-coin" aria-hidden="true">
-      <span className="ai-flip-coin-inner">
-        <span className="ai-flip-coin-face ai-flip-coin-front">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={BRAND.iconOnBlue} alt="" width={48} height={48} className="h-10 w-10 rounded-full object-contain" />
-        </span>
-        <span className="ai-flip-coin-face ai-flip-coin-back">
-          {/* The space keeps the visible label "AI Assistant" as two words (WCAG 2.5.3 Label in Name). */}
-          <span className="text-[10px] font-black leading-none text-white">AI</span>{' '}
-          <span className="mt-0.5 text-[7px] font-bold uppercase leading-none tracking-wide text-white/80">Assistant</span>
-        </span>
-      </span>
-    </span>
-  );
-}
-
-/** Floating Page Guide launcher — stacks above the AI Assistant button and shares its drag position. */
-function PageGuideFlipCoin() {
-  return (
-    <span className="pg-flip-coin" aria-hidden="true">
-      <span className="pg-flip-coin-inner">
-        <span className="pg-flip-coin-face pg-flip-coin-front">
-          {/* Question mark face — white background, same as AI coin front */}
-          <span className="text-2xl font-black leading-none text-primary">?</span>
-        </span>
-        <span className="pg-flip-coin-face pg-flip-coin-back">
-          {/* The space keeps the visible label "Page Guide" as two words, matching the button's name (WCAG 2.5.3). */}
-          <span className="text-[10px] font-black leading-none text-white">Page</span>{' '}
-          <span className="mt-0.5 text-[7px] font-bold uppercase leading-none tracking-wide text-white/80">Guide</span>
-        </span>
-      </span>
+    <span data-launcher-words="" aria-hidden="true"
+      className="flex h-full w-full flex-col items-center justify-center rounded-full bg-[linear-gradient(135deg,#2563eb_0%,#4f46e5_48%,#7c3aed_100%)] text-white ring-1 ring-inset ring-white/35">
+      {/* The space keeps the words apart, matching the button's name (WCAG 2.5.3 Label in Name). */}
+      <span className="text-[13px] font-extrabold leading-none">{first}</span>{' '}
+      <span className="mt-0.5 text-[10px] font-bold leading-none">{second}</span>
     </span>
   );
 }
@@ -407,12 +382,12 @@ function AiAssistantWidget() {
     ? { position: 'fixed', left: pos.x, top: pos.y, bottom: 'auto', right: 'auto', width: 56, height: 56, paddingInline: 0 }
     : { width: 56, height: 56, paddingInline: 0 };
 
-  // Chat panel position — above the button
+  // Chat panel position — above the button. The sizes match the panel's own (max-w-md, 620 px), so it stays on screen.
   const panelStyle: React.CSSProperties = useMemo(() => {
     if (!posReady || pos.x < 0 || pos.y < 0) return {};
     const viewport = viewportSize ?? getAssistantViewportSize();
-    const panelWidth = Math.min(384, Math.max(0, viewport.width - 32));
-    const panelHeight = Math.min(500, Math.max(0, viewport.height - 168));
+    const panelWidth = Math.min(448, Math.max(0, viewport.width - 32));
+    const panelHeight = Math.min(620, Math.max(0, viewport.height - 168));
     const left = Math.max(8, Math.min(pos.x + ASSISTANT_BUTTON_SIZE - panelWidth, viewport.width - panelWidth - 8));
     const top = Math.max(8, Math.min(pos.y - panelHeight - 16, viewport.height - panelHeight - 8));
     return { position: 'fixed', left, top, bottom: 'auto', right: 'auto' };
@@ -690,7 +665,7 @@ function AiAssistantWidget() {
           aria-label="Page guide"
           data-floating-launcher=""
         >
-          <PageGuideFlipCoin />
+          <LauncherWords first="Page" second="Guide" />
         </button>
       )}
 
@@ -708,13 +683,13 @@ function AiAssistantWidget() {
           }`}
         style={btnStyle}
         title={t('ai.title') + ' (drag to move)'}
-        // The name holds the coin's visible words "AI Assistant" (WCAG 2.5.3 Label in Name), and stays the same
+        // The name holds the button's visible words "AI Assistant" (WCAG 2.5.3 Label in Name), and stays the same
         // when open; aria-expanded says whether the chat is open.
         aria-label={t('ai.launcher')}
         aria-expanded={open}
         aria-controls={open ? 'ai-assistant-panel' : undefined}
         data-floating-launcher="">
-        {open ? <X className="w-5 h-5 text-white" /> : <AssistantFlipCoin />}
+        {open ? <X className="w-5 h-5 text-white" /> : <LauncherWords first="AI" second="Assistant" />}
         {!open && visibleMessages.length > 0 && (
           <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-success border-2 border-background" />
         )}
@@ -919,7 +894,7 @@ function AiAssistantWidget() {
 }
 
 /** Keep the floating assistant mounted across routes so navigation does not
- * remove and recreate its animated launcher. */
+ * remove and recreate its launcher. */
 export default function AiAssistant() {
   return <AiAssistantWidget />;
 }

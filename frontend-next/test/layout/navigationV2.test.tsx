@@ -14,8 +14,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, within, waitFor, fireEvent } from '@testing-library/react';
 import React from 'react';
-import fs from 'node:fs';
-import path from 'node:path';
 import '@/lib/i18n';
 
 const flagState = vi.hoisted(() => ({ navV2: true, myBusiness: true, hasBusiness: true as boolean | undefined, waiting: 0 }));
@@ -203,32 +201,5 @@ describe('navigation_v2 off', () => {
     // The drawer keeps its own Settings button next to Log out.
     const footer = screen.getAllByRole('button', { name: /Log out/ }).at(-1)!.parentElement!;
     expect(within(footer).getByRole('button', { name: 'Settings' })).toBeInTheDocument();
-  });
-});
-
-// Phones (29 Dec 2026): the floating Page guide and assistant buttons covered content, so the stylesheet hides them on
-// pages with the bottom bar and the More menu offers both.
-describe('help in the phone More menu', () => {
-  it.each([
-    ['Page guide', 'nodbusiness:open-page-guide'],
-    ['AI Assistant', 'nodbusiness:open-assistant'],
-  ])('%s closes the menu and opens', (name, event) => {
-    const opened = vi.fn();
-    window.addEventListener(event, opened);
-    render(<AppLayout><p>page</p></AppLayout>);
-    const more = within(screen.getByRole('navigation', { name: 'Mobile navigation' })).getByRole('button', { name: /^More/ });
-    fireEvent.click(more);
-    fireEvent.click(screen.getByRole('button', { name }));
-    expect(opened).toHaveBeenCalledOnce();
-    expect(more).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.queryByRole('button', { name })).toBeNull();
-    window.removeEventListener(event, opened);
-  });
-
-  it('the floating buttons are hidden only on phones with the bottom bar', () => {
-    const css = fs.readFileSync(path.resolve(__dirname, '../../app/globals.css'), 'utf8');
-    expect(css).toMatch(/@media \(max-width: 767px\) \{\s*body:has\(\[data-page-guide="mobile-navigation"\]\) \[data-floating-launcher\] \{ display: none; \}/);
-    const { container } = render(<AppLayout><p>page</p></AppLayout>);
-    expect(container.querySelector('[data-page-guide="mobile-navigation"]')).not.toBeNull();
   });
 });

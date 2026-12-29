@@ -80,7 +80,7 @@ recommended answer, confirmed by the owner on 29 Dec 2026. PB-12 was already dec
 | PB-28 | High | On a phone the owner's Personal / Business switch wrapped behind the cover picture, so it could not be seen or tapped. `views/Profile.tsx`. Checked at 320, 360, 375, 430 and 1280 px. | WCAG 2.2 SC 1.4.10 |
 | PB-29 | Medium | On a phone the product list cut names to one letter. `views/BusinessInventory.tsx`. | WCAG 2.2 SC 1.4.10 |
 
-PB-21 is fixed (29 Dec 2026): on phones both buttons are in the More menu. In Website texts the first field is now called
+PB-21 is accepted by the owner (29 Dec 2026): the buttons stay and can be moved; they no longer flip. In Website texts the first field is now called
 "Website headline". Open: PB-22 (translations).
 
 ## Where each thing should live (proposed, owner to confirm)

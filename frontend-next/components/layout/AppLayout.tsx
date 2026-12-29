@@ -7,7 +7,7 @@ import client from "@/lib/api/client";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { Home, Search, MessageCircle, ShoppingBag, Bell, User, UserRound, Plus, TrendingUp, Bookmark, Wallet, Moon, Sun, Languages, ShoppingCart, Tag, Package, ShieldAlert, BarChart3, Store, Flame, Users, ChevronDown, PanelLeftClose, PanelLeftOpen, Menu, X, Gift, LogOut, Lock, Shield, ArrowLeft, Settings, Loader2, Briefcase, Building2, Newspaper, LayoutTemplate, HelpCircle, Sparkles } from "lucide-react";
+import { Home, Search, MessageCircle, ShoppingBag, Bell, User, UserRound, Plus, TrendingUp, Bookmark, Wallet, Moon, Sun, Languages, ShoppingCart, Tag, Package, ShieldAlert, BarChart3, Store, Flame, Users, ChevronDown, PanelLeftClose, PanelLeftOpen, Menu, X, Gift, LogOut, Lock, Shield, ArrowLeft, Settings, Loader2, Briefcase, Building2, Newspaper, LayoutTemplate } from "lucide-react";
 import BrandLogo from '@/components/brand/BrandLogo';
 import { useTheme } from "next-themes";
 import { useTranslation } from "react-i18next";
@@ -1158,22 +1158,8 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                   <div className="h-4" />
                 </div>
 
-                {/* ── Help: on phones these replace the floating buttons (app/globals.css), always in view ── */}
-                <div className="flex shrink-0 items-center gap-1 border-t border-border bg-white px-3 pt-2 dark:bg-card">
-                  {([
-                    ['nodbusiness:open-page-guide', HelpCircle, tr('tours.launcher')],
-                    ['nodbusiness:open-assistant', Sparkles, tr('ai.launcher')],
-                  ] as const).map(([event, Icon, label]) => (
-                    <button key={event} type="button"
-                      onClick={() => { setDrawerOpen(false); window.dispatchEvent(new Event(event)); }}
-                      className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary">
-                      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" /><span className="min-w-0">{label}</span>
-                    </button>
-                  ))}
-                </div>
-
                 {/* ── Footer: Settings and Log out side by side (owner request 23 Dec 2026) ── */}
-                <div className="px-3 pb-3 pt-1 shrink-0 flex items-center gap-1 bg-white dark:bg-card relative"
+                <div className="border-t border-border dark:border-border px-3 py-3 shrink-0 flex items-center gap-1 bg-white dark:bg-card relative"
                   style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
 
                   {/* Settings: the popup opens above this button (PhoneSettingsMenu). */}

@@ -22,15 +22,14 @@ Extracted facts (auto):
 
 **Floating buttons (26 Dec 2026, DECISIONS 2026-12-26, "Floating help and assistant buttons say the words they show"):**
 - **Page guide** (`aria-label="Page guide"`) and the **assistant** (`aria-label` = `ai.launcher`, "AI Assistant";
-  Amharic "AI Assistant (የAI ረዳት)") are named with the words their coins show (WCAG 2.5.3). The coin faces keep a
+  Amharic "AI Assistant (የAI ረዳት)") are named with the words they show (WCAG 2.5.3). The words keep a
   `{' '}` between "Page"/"Guide" and "AI"/"Assistant", which sit in separate elements.
 - The assistant button keeps its name when open and sets `aria-expanded` and `aria-controls="ai-assistant-panel"`
   (the chat panel's `id`). Its tooltip is still `ai.title` ("Nodbusiness AI (drag to move)").
 
-**Phones (29 Dec 2026, DECISIONS 2026-12-29, "On phones, help lives in the More menu instead of floating over the page"):**
-- Below 768 px, on pages with the bottom bar, `app/globals.css` hides both floating buttons. The More menu sends
-  `nodbusiness:open-page-guide` and `nodbusiness:open-assistant`; the chat opens above the bar.
-- From 768 px the two buttons sit 8 px apart (they overlapped before).
+**Still, words only (29 Dec 2026, DECISIONS 2026-12-29, "The floating help buttons stay, stand still and show only their words"):**
+- `LauncherWords` draws each button's two words, always in view. There is no flip, no "?" and no logo on the buttons.
+- Both can be dragged together; the place is remembered (`nodbusiness_ai_pos`). From 768 px they sit 8 px apart.
 
 ## 4. What does it touch?
 
