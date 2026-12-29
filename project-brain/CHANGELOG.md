@@ -7,6 +7,11 @@
 - Owner decision: keep GitHub's default CodeQL setup. It cannot skip test files, so alerts in tests are dismissed as
   "Used in tests" (`note/2026-12-22-code-scanning/README.md`, "Update, 29 December 2026").
 
+## 2026-12-29 — The landing page says "Social feed" everywhere
+
+- Owner decision (DECISIONS 2026-12-25, update of 29 Dec): the two-feeds lead, the "Two feeds" card and the animation's
+  description now match the "Social feed" caption, in English and Amharic.
+
 ## 2026-12-28 — Follow requests, part 2: the screens (QA pass 3, T-22)
 
 - One Follow button with three states, Follow / Requested / Unfollow, on profiles (new there), Friends and the profile
