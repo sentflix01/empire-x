@@ -1,5 +1,13 @@
 # Project Brain Changelog
 
+## 2026-12-29 — Privacy settings always come from your own profile
+
+- A person with a business profile has several profile rows. "Who can message me", online status, the default comment
+  setting, the Privacy screen and the "Latest news" website section read whichever row came first, so a business
+  profile with the open defaults could override what the person chose. All now read the personal profile
+  (`ownProfileSql` in `backend/lib/personProfile.ts`).
+- Tests: `backend/test/db/privacyProfile.db.test.js`, `backend/test/db/siteNews.db.test.js`.
+
 ## 2026-12-29 — Payment status checks the reference first; code scanning stays on GitHub's default setup
 
 - The payment status route checks the reference's format before looking it up, otherwise 404. A scan showed this second
