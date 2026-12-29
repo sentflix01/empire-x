@@ -632,8 +632,8 @@ H = {
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
 # batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
 B = {
-  # Was "_dnc3j1oVlk", a dim field with a tiny tractor: now a red tractor under a blue sky (batch 125).
-  "Farm Machinery": "id:yrBT4o7CkmA",
+  # Was "_dnc3j1oVlk", a dim field with a tiny tractor: now a planting machine and tractor at work (batch 125).
+  "Farm Machinery": "id:i67eFAWqsN8",
   # Was "MfcvBPgCaRQ", a dark shop window: now a bicycle with orange wheels at a white wall (batch 124).
   "Bicycle Shop": "id:0ClfreiNppM",
   # Was "DzWn2HFH92Q", splashing fish, hard to see: now live fish in clear green water (batch 124).
@@ -825,8 +825,8 @@ G = {
   "Fire Safety": {"Eqz3gGMdTsY": "id:g-u2XlUqAXA"},
   # Was "h1p9F7HZtnU", a blurred scooter at night: now a small parcel in an open hand (batch 125).
   "Courier Service": {"h1p9F7HZtnU": "id:YiSD-1eJ_1g"},
-  # Was "6lFb1ojwvDA", a black and white crowd: now a hilltop monastery under a blue sky (batch 125).
-  "Pilgrimage Tour": {"6lFb1ojwvDA": "id:qWucZVeLIfg"},
+  # Was "6lFb1ojwvDA", a black and white crowd: now an Orthodox church with golden domes (batch 125).
+  "Pilgrimage Tour": {"6lFb1ojwvDA": "id:Rn4Heut1hng"},
   # Was "sIUbsedOQaA", a tent at night: now stacked banquet chairs ready for hire (batch 124).
   "Event Equipment": {"sIUbsedOQaA": "id:BH3C4ClT0PY"},
   # Was "c6TKtsi8C1k", milk in the dark: now a bottle of milk on a yellow background (batch 124).
