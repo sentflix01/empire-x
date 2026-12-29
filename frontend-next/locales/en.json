@@ -2317,6 +2317,7 @@
     "discardConfirm": "Discard your unsaved changes?",
     "untitled": "Untitled website",
     "noSections": "This website has no sections yet. Add them in Showroom Studio.",
+    "headline": "Website headline",
     "reorderInStudio": "Add, remove or reorder sections in Studio",
     "discard": "Discard",
     "save": "Save website"
