@@ -185,7 +185,8 @@ export default function WebsiteSectionsPanel({ businessCategory, businessId }: P
 
       {keys.length ? (
         <div className="max-h-[32rem] overflow-y-auto rounded-xl border border-border/60 p-2">
-          <BuilderForm activeSections={keys} formData={fields as Record<string, any>} onChange={onChange} />
+          <BuilderForm activeSections={keys} formData={fields as Record<string, any>} onChange={onChange}
+            heroTitleLabel={t('website.headline')} />
         </div>
       ) : (
         <p className="text-sm text-muted-foreground">{t('website.noSections')}</p>

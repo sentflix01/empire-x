@@ -33,6 +33,9 @@ Extracted facts (auto):
   (guests, and `my_business` off; also the earlier layout with `navigation_v2` off). Owners with My business keep
   it. Friends stays in More and the sidebar.
 
+**29 Dec 2026 (DECISIONS 2026-12-29, "On phones, help lives in the More menu instead of floating over the page"):** the
+phone More menu has a Help row, always in view above Settings and Log out: **Page guide** and **AI Assistant**.
+
 ## 4. What does it touch?
 
 **Integrations:** AuthContext, Socket.IO

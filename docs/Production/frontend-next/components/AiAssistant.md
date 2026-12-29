@@ -27,6 +27,11 @@ Extracted facts (auto):
 - The assistant button keeps its name when open and sets `aria-expanded` and `aria-controls="ai-assistant-panel"`
   (the chat panel's `id`). Its tooltip is still `ai.title` ("Nodbusiness AI (drag to move)").
 
+**Phones (29 Dec 2026, DECISIONS 2026-12-29, "On phones, help lives in the More menu instead of floating over the page"):**
+- Below 768 px, on pages with the bottom bar, `app/globals.css` hides both floating buttons. The More menu sends
+  `nodbusiness:open-page-guide` and `nodbusiness:open-assistant`; the chat opens above the bar.
+- From 768 px the two buttons sit 8 px apart (they overlapped before).
+
 ## 4. What does it touch?
 
 **Source:** `frontend-next/components/AiAssistant.tsx`

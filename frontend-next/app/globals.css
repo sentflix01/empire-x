@@ -376,6 +376,15 @@ body:has([data-auth-page]) [data-floating-launcher] { display: none; }
 @media (max-width: 1023px) {
   body:has([data-chat-open]) [data-floating-launcher] { display: none; }
 }
+/* Phones, on every page with the bottom bar: the two buttons covered links and
+   numbers at the right edge, so the bar's More menu offers both instead. The
+   chat then opens just above the bar, wherever the buttons were last dragged. */
+@media (max-width: 767px) {
+  body:has([data-page-guide="mobile-navigation"]) [data-floating-launcher] { display: none; }
+  body:has([data-page-guide="mobile-navigation"]) #ai-assistant-panel {
+    inset: auto 1rem calc(env(safe-area-inset-bottom) + 5rem) auto !important;
+  }
+}
 
 .tap-target::after {
   content: "";

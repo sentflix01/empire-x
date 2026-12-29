@@ -682,7 +682,7 @@ function AiAssistantWidget() {
             window.dispatchEvent(new Event('nodbusiness:open-page-guide'));
           }}
           onPointerDown={handlePointerDown}
-          className="fixed bottom-[calc(env(safe-area-inset-bottom)+10.5rem)] right-5 md:bottom-[calc(4rem)] md:right-6 z-guide-launcher touch-none rounded-full shadow-2xl shadow-primary/25 flex items-center justify-center transition-transform duration-200 cursor-grab active:cursor-grabbing bg-primary hover:scale-110 hover:shadow-primary/30 hover:shadow-xl"
+          className="fixed bottom-[calc(env(safe-area-inset-bottom)+10.5rem)] right-5 md:bottom-[5.5rem] md:right-6 z-guide-launcher touch-none rounded-full shadow-2xl shadow-primary/25 flex items-center justify-center transition-transform duration-200 cursor-grab active:cursor-grabbing bg-primary hover:scale-110 hover:shadow-primary/30 hover:shadow-xl"
           style={posReady && pos.x >= 0 && pos.y >= 0
             ? { position: 'fixed', left: pos.x, top: pos.y - 64, bottom: 'auto', right: 'auto', width: 56, height: 56, paddingInline: 0 }
             : { width: 56, height: 56, paddingInline: 0 }}
