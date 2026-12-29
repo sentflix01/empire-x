@@ -817,8 +817,8 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
-  # Was "sIUbsedOQaA", a tent at night: now stage speakers and lights (batch 124).
-  "Event Equipment": {"sIUbsedOQaA": "id:pHSjhC6s80M"},
+  # Was "sIUbsedOQaA", a tent at night: now stacked banquet chairs ready for hire (batch 124).
+  "Event Equipment": {"sIUbsedOQaA": "id:BH3C4ClT0PY"},
   # Was "c6TKtsi8C1k", milk in the dark: now a bottle of milk on a yellow background (batch 124).
   "Dairy Processing": {"c6TKtsi8C1k": "id:KDmkI7e8ma8"},
   # Was "fXllai8Px5I", a dark, tiny shower of sparks: now stacked metal pipes (batch 123).
