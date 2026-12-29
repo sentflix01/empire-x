@@ -12,6 +12,7 @@
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import React, { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useAuth } from '@/lib/AuthContext';
 import { entities, type Business, type UserProfile } from '@/lib/api/entities';
 import { ArrowLeft, User, Store, Radio, Plus, X, Globe, MapPin, Phone, Mail, GraduationCap, Briefcase, Award, Star, Languages as LangIcon, Building2, ChevronDown, ChevronUp, Camera, CheckCircle, ExternalLink, AtSign, Share2, Rss, Link2 } from 'lucide-react';
@@ -29,12 +30,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { getTemplateById, type TemplateSection } from '@/lib/businessTemplates';
 import WebsiteSectionsPanel from '@/components/profile/WebsiteSectionsPanel';
 import ErrorState from '@/components/ui/ErrorState';
-import BusinessEditLinks from '@/components/profile/BusinessEditLinks';
+import StartBusinessCard from '@/components/profile/StartBusinessCard';
 import ImageUpload from '@/components/ui/ImageUpload';
 import CoverPositionEditor, { CoverPositionTrigger } from '@/components/ui/CoverPositionEditor';
 import TickerBar, { TICKER_TYPES } from '@/components/feed/TickerBar';
 import { toast } from 'sonner';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import VerificationRequest from '@/components/profile/VerificationRequest';
 import ErrorBoundary from '@/components/ErrorBoundary';
 
@@ -203,6 +204,9 @@ function ProfileEdit() {
       .then((list) => { if (current) setRecords(list); }, () => { if (current) setRecordsFailed(true); });
     return () => { current = false; };
   }, [userId]);
+  // With a business record, everything about the business is in My business.
+  const hasRecords = Boolean(records?.length);
+  useEffect(() => { if (hasRecords && tab === 'business') router.replace('/business'); }, [hasRecords, tab, router]);
   const editsOldCopy = records?.length === 0 && Boolean(profile?.has_business_profile);
 
   // ── Personal state ──────────────────────────────────────────────────────
@@ -389,7 +393,12 @@ function ProfileEdit() {
       </div>
 
       {/* Tab bar */}
-      {!isBusinessSetup && (
+      {hasRecords && (
+        <p className="mb-4 rounded-xl border border-border/50 bg-card px-4 py-3 text-sm">
+          <Trans i18nKey="myBusiness.editElsewhere" components={{ a: <Link href="/business" className="font-medium text-primary underline underline-offset-2" /> }} />
+        </p>
+      )}
+      {!isBusinessSetup && !hasRecords && (records || recordsFailed || tab === 'business') && (
         <div className="flex gap-1 bg-card rounded-xl border border-border/50 p-1 mb-6">
           <button onClick={() => setTab('personal')}
             className={`flex-1 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2
@@ -584,13 +593,13 @@ function ProfileEdit() {
 
       {/* ══════════════ BUSINESS TAB ══════════════ */}
       {tab === 'business' && recordsFailed && <ErrorState message={t('myBusiness.loadFailed')} onRetry={() => window.location.reload()} />}
-      {tab === 'business' && records && !editsOldCopy && (records.length > 0 || profile) && (
+      {tab === 'business' && records?.length === 0 && !editsOldCopy && profile && (
         <div className="space-y-4">
-          <BusinessEditLinks businesses={records} />
+          <StartBusinessCard />
           {/* Also without a business record: a website can exist on its own. */}
           <div className="rounded-2xl border border-border/50 bg-card p-4">
             <h2 className="mb-3 font-semibold">{t('website.yours')}</h2>
-            <WebsiteSectionsPanel businessCategory={records[0]?.business_category} />
+            <WebsiteSectionsPanel />
           </div>
         </div>
       )}

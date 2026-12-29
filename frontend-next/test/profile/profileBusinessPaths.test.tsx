@@ -10,11 +10,13 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 const h = vi.hoisted(() => ({
   query: '', view: 'business', profile: {} as Record<string, unknown>, businesses: [] as Record<string, unknown>[],
   push: vi.fn(), update: vi.fn(), create: vi.fn(), profileUpdate: vi.fn(),
-  user: { id: 'u1', email: 'x@example.test' },
+  me: { id: 'u1', email: 'x@example.test' }, user: null as { id: string; email: string } | null, params: {} as Record<string, string>,
+  replace: vi.fn(), back: vi.fn(), sites: [] as Record<string, unknown>[], router: {} as Record<string, unknown>,
 }));
+Object.assign(h.router, { push: h.push, back: h.back, replace: h.replace });
 const list = vi.hoisted(() => (get: () => unknown[]) => ({ filter: vi.fn(async () => get()) }));
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: h.push, back: vi.fn(), replace: vi.fn() }), useParams: () => ({}), usePathname: () => '/profile',
+  useRouter: () => h.router, useParams: () => h.params, usePathname: () => '/profile',
   useSearchParams: () => new URLSearchParams(h.query),
 }));
 vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ user: h.user, authChecked: true, refreshHasBusiness: vi.fn() }) }));
@@ -25,7 +27,7 @@ vi.mock('@/lib/api/entities', () => ({
   entities: {
     UserProfile: { ...list(() => [h.profile]), update: h.profileUpdate },
     Business: { ...list(() => h.businesses), get: vi.fn(async (id: string) => h.businesses.find((b) => b.id === id)), update: h.update, create: h.create },
-    Showroom: list(() => []), Post: list(() => []), Product: list(() => []), Order: list(() => []),
+    Showroom: list(() => h.sites), Post: list(() => []), Product: list(() => []), Order: list(() => []),
   },
 }));
 vi.mock('@/components/profile/BusinessProfile', () => ({ default: () => null }));
@@ -41,24 +43,24 @@ vi.mock('@/components/business/DeleteBusinessSection', () => ({ default: () => n
 import Profile from '@/views/Profile';
 import ProfileEdit from '@/views/ProfileEdit';
 import BusinessCreate from '@/views/BusinessCreate';
-import PersonalProfile from '@/components/profile/PersonalProfile';
 
 const cafe = { id: 'cafe', owner_id: 'u1', business_name: 'Second Cafe', business_category: 'restaurant' };
 const shop = { id: 'shop', owner_id: 'u1', business_name: 'Phone Shop', business_category: 'shop' };
 
 beforeEach(() => {
   vi.clearAllMocks();
-  Object.assign(h, { query: '', view: 'business', profile: { id: 'p1', user_id: 'u1', display_name: 'Abebe' }, businesses: [cafe, shop] });
+  Object.assign(h, { user: h.me, params: {}, sites: [], query: '', view: 'business', profile: { id: 'p1', user_id: 'u1', display_name: 'Abebe' }, businesses: [cafe, shop] });
   h.update.mockResolvedValue({});
   h.create.mockResolvedValue({ id: 'new' });
 });
 afterEach(() => { window.location.hash = ''; });
 
-describe('Edit on the profile', () => {
-  it('opens the selected business on the Business view, and the person on Personal', async () => {
+describe('the one owner button on the profile', () => {
+  it('manages the selected business on the Business view, and edits the person on Personal', async () => {
     h.query = 'view=business&business=shop';
     const first = render(<Profile />);
-    expect(await screen.findByRole('link', { name: 'Edit' })).toHaveAttribute('href', '/business/edit?id=shop');
+    expect(await screen.findByRole('link', { name: 'Manage business' })).toHaveAttribute('href', '/business?business=shop');
+    expect(screen.queryByRole('link', { name: 'Edit' })).toBeNull();
     expect(screen.queryByText('The business in this link is not available right now.')).toBeNull();
     first.unmount();
     h.view = 'personal';
@@ -87,21 +89,54 @@ describe('Edit on the profile', () => {
   });
 });
 
-it('Network opens Friends', async () => {
-  render(<PersonalProfile profile={h.profile as never} user={h.user as never} isOwner businesses={[]} />);
-  expect(await screen.findByRole('link', { name: 'Network' })).toHaveAttribute('href', '/friends');
+describe('who sees what on a profile', () => {
+  it('the Personal view holds the person only; connections open Friends', async () => {
+    h.view = 'personal';
+    render(<Profile />);
+    expect(await screen.findByRole('link', { name: '0 connections' })).toHaveAttribute('href', '/friends');
+    fireEvent.click(screen.getByRole('button', { name: 'About' }));
+    for (const gone of ['Activity', 'Second Cafe', 'Add Business', 'Sell Product']) expect(screen.queryByText(gone)).toBeNull();
+  });
+
+  it('the business name wins over the name on its website, which fills only what is empty', async () => {
+    h.query = 'view=business&business=cafe';
+    h.sites = [{ id: 's1', business_id: 'cafe', title: 'Old Website Name', description: 'Fresh coffee', status: 'published', slug: 'x' }];
+    render(<Profile />);
+    expect(await screen.findByRole('heading', { name: 'Second Cafe' })).toBeInTheDocument();
+    expect(screen.getByText('Fresh coffee')).toBeInTheDocument();
+    expect(screen.queryByText(/Old Website Name/)).toBeNull();
+  });
+
+  it('without an account a public business opens, but never the person', async () => {
+    Object.assign(h, { user: null, params: { id: 'u1' }, view: 'personal', profile: { ...h.profile, bio: 'Private words' } });
+    const page = render(<Profile />);
+    expect(await screen.findByRole('heading', { name: 'Second Cafe' })).toBeInTheDocument();
+    expect(screen.getByText('Businesses')).toBeInTheDocument();
+    expect(screen.queryByText('Private words')).toBeNull();
+    for (const name of ['Personal', 'Manage business', 'Edit']) expect(screen.queryByRole('button', { name })).toBeNull();
+    page.unmount();
+    h.businesses = [];
+    render(<Profile />);
+    expect(await screen.findByText('Sign in to view profiles')).toBeInTheDocument();
+  });
 });
 
-describe('the Business tab in Edit Profile', () => {
-  const open = async () => { render(<ProfileEdit />); fireEvent.click(await screen.findByRole('button', { name: 'Business' })); };
-
-  it("links to each business's own form instead of editing the older copy", async () => {
+describe('Edit Profile', () => {
+  it('is about the person when they have a business record, and points to My business', async () => {
     h.profile = { ...h.profile, has_business_profile: true };
-    await open();
-    expect(await screen.findByRole('link', { name: 'Edit: Second Cafe' })).toHaveAttribute('href', '/business/edit?id=cafe');
-    expect(screen.getByRole('link', { name: 'Edit: Phone Shop' })).toHaveAttribute('href', '/business/edit?id=shop');
-    expect(document.getElementById('business-name')).toBeNull();
+    render(<ProfileEdit />);
+    expect(await screen.findByRole('link', { name: 'My business' })).toHaveAttribute('href', '/business');
+    expect(screen.queryByRole('button', { name: 'Business' })).toBeNull();
+    expect(h.replace).not.toHaveBeenCalled();
   });
+
+  it('sends an old link to its Business tab to My business', async () => {
+    h.query = 'tab=business';
+    render(<ProfileEdit />);
+    await waitFor(() => expect(h.replace).toHaveBeenCalledWith('/business'));
+  });
+
+  const open = async () => { render(<ProfileEdit />); fireEvent.click(await screen.findByRole('button', { name: 'Business' })); };
 
   it('keeps the older form for someone who has only the older details', async () => {
     h.businesses = [];
@@ -119,6 +154,37 @@ describe('the Business tab in Edit Profile', () => {
 });
 
 describe('the business form', () => {
+  it('asks before leaving with unsaved changes, and only then', async () => {
+    const ask = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    h.query = 'id=shop';
+    render(<><BusinessCreate /><a href="/orders" onClick={(e) => { e.preventDefault(); h.push('/orders'); }}>Orders</a></>);
+    const name = await screen.findByDisplayValue('Phone Shop');
+    fireEvent.click(screen.getByText('Orders'));
+    expect(ask).not.toHaveBeenCalled();
+    expect(h.push).toHaveBeenCalledTimes(1);
+    fireEvent.change(name, { target: { value: 'Phone Shop 2' } });
+    fireEvent.click(screen.getByText('Orders'));
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(ask).toHaveBeenCalledTimes(2);
+    expect(h.push).toHaveBeenCalledTimes(1);
+    expect(h.back).not.toHaveBeenCalled();
+    const closing = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(closing);
+    expect(closing.defaultPrevented).toBe(true);
+    ask.mockReturnValue(true);
+    fireEvent.click(screen.getByText('Orders'));
+    expect(h.push).toHaveBeenCalledTimes(2);
+    ask.mockRestore();
+  });
+
+  it("does not open someone else's business", async () => {
+    h.businesses = [{ ...shop, owner_id: 'u2' }];
+    h.query = 'id=shop';
+    render(<BusinessCreate />);
+    await waitFor(() => expect(h.replace).toHaveBeenCalledWith('/business'));
+    expect(screen.queryByDisplayValue('Phone Shop')).toBeNull();
+  });
+
   it('goes back to the business that was saved, not the first one', async () => {
     h.query = 'id=shop';
     render(<BusinessCreate />);

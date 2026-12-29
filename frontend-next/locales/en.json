@@ -885,6 +885,7 @@
     "unread": "Unread"
   },
   "profile": {
+    "businessesHeading": "Businesses",
     "linkedBusinessUnavailable": "The business in this link is not available right now.",
     "notFound": "Profile not found",
     "notFoundSubtitle": "This user hasn't set up their profile yet.",
@@ -1320,6 +1321,7 @@
     "inviteFriends": "Invite Friends"
   },
   "coupons": {
+    "allBusinesses": "Your coupons work in all your businesses.",
     "title": "My Coupons",
     "subtitle": "Your discount codes",
     "noCoupons": "No coupons yet",
@@ -2746,6 +2748,8 @@
     "saveAll": "Save all"
   },
   "businessForm": {
+    "leaveConfirm": "You have changes that are not saved. Leave without saving?",
+    "notYours": "This is another person's business, so you cannot edit it.",
     "loadFailed": "Could not load this business. Please try again.",
     "saveFailed": "Could not save this business. Please try again.",
     "editTitle": "Edit Business",
@@ -2915,7 +2919,7 @@
     "startFailed": "Failed to start subscription",
     "willCancel": "Subscription will cancel at end of billing period.",
     "cancelFailed": "Failed to cancel subscription",
-    "title": "Subscription",
+    "title": "Plan and billing",
     "subtitle": "Manage your plan and usage",
     "requiredTitle": "Your selected website sections require the {{plan}} plan.",
     "perMonth": "{{price}} per month.",
@@ -3977,7 +3981,7 @@
       },
       "profileViewToggle": {
         "title": "Switch views",
-        "description": "Toggle between your Personal and Business profiles. Each has its own posts and showrooms."
+        "description": "Personal is you. Business is your shop as customers see it."
       },
       "profilePersonalTab": {
         "title": "Personal profile",
@@ -3985,11 +3989,11 @@
       },
       "profileBusinessTab": {
         "title": "Business profile",
-        "description": "Your registered businesses and their showrooms are listed here."
+        "description": "This is your business as customers see it. To change or run it, tap Manage business."
       },
       "profileEditBtn": {
         "title": "Edit your profile",
-        "description": "Tap Edit to update your name, bio, location, and photo."
+        "description": "On Personal, tap Edit to change your own details. On Business, tap Manage business."
       },
       "profileCreateShowroom": {
         "title": "Add a showroom",
@@ -4549,7 +4553,7 @@
       },
       "myBusinessTools": {
         "title": "Everything else",
-        "description": "Orders, products, analytics, payment accounts and your plan are all here."
+        "description": "Every tool, grouped: what you sell, how customers see you, money and messages."
       },
       "analyticsHeader": {
         "title": "Business analytics",
@@ -7055,6 +7059,17 @@
     "openAnalytics": "Open analytics",
     "confirmedSales": "Sales you confirmed",
     "salesFailed": "The sales figures could not be loaded. Your orders are safe.",
+    "group": {
+      "sell": "Sell",
+      "seen": "How customers see you",
+      "money": "Money",
+      "talk": "Talk"
+    },
+    "addProduct": "Add a product",
+    "websiteTexts": "Website texts",
+    "seePage": "See business page",
+    "manageBusiness": "Manage business",
+    "editElsewhere": "Business name, website and payments are in <a>My business</a>.",
     "manage": "Manage",
     "tours": "Tours",
     "deliveries": "Deliveries",

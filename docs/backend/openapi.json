@@ -18541,7 +18541,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/subscriptionsEtb.ts:56"
+        "x-source": "backend/routes/subscriptionsEtb.ts:58"
       }
     },
     "/api/subscriptions/checkout": {
@@ -18571,7 +18571,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/subscriptionsEtb.ts:65"
+        "x-source": "backend/routes/subscriptionsEtb.ts:67"
       }
     },
     "/api/subscriptions/webhook/chapa": {
@@ -18594,7 +18594,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/subscriptionsEtb.ts:82"
+        "x-source": "backend/routes/subscriptionsEtb.ts:84"
       }
     },
     "/api/subscriptions/chapa/callback": {
@@ -18614,7 +18614,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/subscriptionsEtb.ts:105"
+        "x-source": "backend/routes/subscriptionsEtb.ts:107"
       }
     },
     "/api/subscriptions/payments": {
@@ -18641,7 +18641,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/subscriptionsEtb.ts:130"
+        "x-source": "backend/routes/subscriptionsEtb.ts:132"
       }
     },
     "/api/subscriptions/payments/deleted-businesses": {
@@ -18668,7 +18668,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/subscriptionsEtb.ts:140"
+        "x-source": "backend/routes/subscriptionsEtb.ts:142"
       }
     },
     "/api/subscriptions/payments/{ref}/status": {
@@ -18708,7 +18708,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/subscriptionsEtb.ts:148"
+        "x-source": "backend/routes/subscriptionsEtb.ts:150"
       }
     },
     "/api/subscriptions/payments/{id}/receipt": {
@@ -18748,7 +18748,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/subscriptionsEtb.ts:170"
+        "x-source": "backend/routes/subscriptionsEtb.ts:173"
       }
     },
     "/api/subscriptions/chapa/sandbox": {
@@ -18768,7 +18768,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/subscriptionsEtb.ts:188"
+        "x-source": "backend/routes/subscriptionsEtb.ts:191"
       }
     },
     "/api/subscriptions/chapa/sandbox/pay": {
@@ -18791,7 +18791,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/subscriptionsEtb.ts:207"
+        "x-source": "backend/routes/subscriptionsEtb.ts:210"
       }
     },
     "/api/suggestions/people": {

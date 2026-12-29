@@ -21,6 +21,10 @@ sonner toasts, and auth failures are handled globally by interceptors.
 - An address with a section, such as `#payment-accounts`, opens at that section (`lib/useHashScroll.ts`, 28 Dec 2026).
   Test: `test/profile/profileBusinessPaths.test.tsx`.
 
+- Leaving with unsaved details asks first (`lib/useUnsavedWarning.ts`): links in the app, its own Back button, closing or
+  reloading the tab. Not the browser's Back button, and not the sections with their own save button.
+- Saving without choosing another template never adds sample sections. Someone else's business does not open.
+
 ## 4. What does it touch?
 
 **API endpoints:**

@@ -1,11 +1,20 @@
 # Code scanning alerts, 22 December 2026
 
-Last reviewed: 2026-12-28
+Last reviewed: 2026-12-29
 
 GitHub showed 55 open CodeQL alerts on `main`. CodeQL 2.27.7 with GitHub's default query suite, run locally on commit
 `b957cb0`, gave the same 55 (54 JavaScript/TypeScript, 1 Python, 0 Actions). After the fixes it gives 25; two more
 (message ids in `MessageBubble`, and `compose.mjs`) were fixed after that scan and rechecked with their own rules, which
 leaves 23.
+
+## Update, 29 December 2026
+
+- A scan of the whole repository showed a second path to the `subscriptionsEtb.ts` alert "fixed" on 28 December: the
+  reference in the address reached the first lookup unchecked. It must now look like a payment reference, otherwise 404.
+- **Owner decision: keep GitHub's default CodeQL setup.** A custom workflow that skips test files was built and passed a
+  test run on GitHub ([run](https://github.com/sentflix01/empire-x/actions/runs/52419139481)), but was not adopted. The
+  two cannot run together. Its files are in commit `39fb6f0` if it is wanted later.
+- New alerts in test files: dismiss them as "Used in tests".
 
 ## Update, 28 December 2026
 

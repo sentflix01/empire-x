@@ -5183,3 +5183,30 @@ to everyone still means anyone who follows, at once.
 - **Related documentation:** `docs/Production/frontend-next/views/Profile.md`, `ProfileEdit.md`, `Orders.md`,
   `BusinessCreate.md`. Tests: `frontend-next/test/profile/profileBusinessPaths.test.tsx`,
   `frontend-next/test/business/myBusiness.test.tsx`, `backend/test/db/freePublishing.db.test.js`.
+
+### 2026-12-29 — Profile is what people see; My business is where you run it
+
+- **Status:** Accepted for the split (owner, "Build the clear split"). Point 3: **Proposed (owner to confirm)**.
+- **Decision owner:** Project owner
+- **Problem:** business tools were spread over the profile, Edit Profile and My business, so owners could not tell where
+  to change what (`note/2026-12-28-profile-my-business-audit/README.md`).
+- **Decision:**
+  1. Profile, Personal is the person. Profile, Business is the shop as customers see it, with one owner button, Manage
+     business. Orders, figures, Rooms, Tours, Classes, Deliveries and the Add tiles leave the profile.
+  2. My business groups every tool: Sell, How customers see you, Money, Talk. New there: Add a product, products that open
+     to edit, and Website texts (`/business/website`, moved out of Edit Profile). Edit Profile is about the person.
+  3. **Proposed:** the business name wins everywhere outside the website itself; also its description, pictures and
+     contact. The website fills what is empty and keeps its own headline.
+  4. People without an account can open the page of a public business, never the personal view. The owner decided this
+     on 16 Oct 2026 ([platform model](../docs/decisions/platform-model-decisions.md) §7.1, §7.5) and the API followed it;
+     the page did not.
+  5. The business form asks before unsaved details are lost, never adds sample sections on a plain save, and does not
+     open someone else's business.
+- **Options rejected:** two separate menu entries for the shop page and My business (more to learn); keeping tools in both
+  places (the cause of the confusion); syncing the website title to the business name (it would overwrite headlines).
+- **Limits:** the browser's Back button does not ask about unsaved changes. The Business tab of Edit Profile stays for
+  people without a business record. The "Activity" tab, which only said "coming soon", is gone until it has content.
+- **How to reverse:** revert the change; no data changed. Point 3: `withSite` in `views/Profile.tsx`. Point 4: the
+  signed-out branch in the same file.
+- **Related documentation:** `docs/product/SELLER_HANDBOOK.md`, `docs/Production/frontend-next/views/`. Tests:
+  `frontend-next/test/profile/`, `frontend-next/test/business/myBusiness.test.tsx`.
