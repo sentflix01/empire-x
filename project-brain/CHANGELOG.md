@@ -1,5 +1,12 @@
 # Project Brain Changelog
 
+## 2026-12-29 — Payment status checks the reference first; code scanning stays on GitHub's default setup
+
+- The payment status route checks the reference's format before looking it up, otherwise 404. A scan showed this second
+  path to the alert fixed on 28 December.
+- Owner decision: keep GitHub's default CodeQL setup. It cannot skip test files, so alerts in tests are dismissed as
+  "Used in tests" (`note/2026-12-22-code-scanning/README.md`, "Update, 29 December 2026").
+
 ## 2026-12-28 — Follow requests, part 2: the screens (QA pass 3, T-22)
 
 - One Follow button with three states, Follow / Requested / Unfollow, on profiles (new there), Friends and the profile
