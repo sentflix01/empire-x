@@ -11,6 +11,7 @@ import type { NextFunction, Request, Response } from 'express';
 import rateLimit from 'express-rate-limit';
 import pool from '../db/pool';
 import { follows, isBlockedEitherWay, messageRefusal } from '../lib/socialGraph';
+import { blockPerson } from '../lib/follows';
 import { requireAuth } from '../middleware/auth';
 import {
   addMember, addRefusal, cleanContent, contextCard, getBusiness, type BusinessRow, CONVERSATION_TYPES, DELETE_FOR_EVERYONE_WINDOW_MS, displayNames, dmBlockRefusal, EDIT_WINDOW_MS,
@@ -969,26 +970,11 @@ async function block(req: Request, res: Response) {
   const me = String(req.user!.id);
   if (!UUID.test(other)) { apiError.notFound(res, 'User not found'); return; }
   if (other === me) { apiError.validationError(res, 'You can’t block yourself'); return; }
-  const client = await pool.connect();
   try {
-    if (!(await existingUserIds([other], client)).has(other)) { apiError.notFound(res, 'User not found'); return; }
-    await client.query('BEGIN');
-    await client.query('INSERT INTO blocks (blocker_id, blocked_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', [me, other]);
-    // Blocking ends follows both ways, like /api/social/block.
-    const { rows: ended } = await client.query(
-      'DELETE FROM follows WHERE (follower_id=$1 AND followed_id=$2) OR (follower_id=$2 AND followed_id=$1) RETURNING follower_id, followed_id',
-      [me, other],
-    );
-    for (const f of ended as Array<{ follower_id: string; followed_id: string }>) {
-      await client.query('UPDATE user_profiles SET following_count = GREATEST(0, following_count - 1) WHERE user_id = $1', [f.follower_id]);
-      await client.query('UPDATE user_profiles SET follower_count = GREATEST(0, follower_count - 1) WHERE user_id = $1', [f.followed_id]);
-    }
-    await client.query('COMMIT');
+    if (!(await existingUserIds([other])).has(other)) { apiError.notFound(res, 'User not found'); return; }
+    await blockPerson(me, other);
     res.json({ success: true, blocked: true });
-  } catch (err) {
-    try { await client.query('ROLLBACK'); } catch { /* gone */ }
-    fail(res, err, 'block this person');
-  } finally { client.release(); }
+  } catch (err) { fail(res, err, 'block this person'); }
 }
 
 router.post('/block/:targetId', requireAuth, block);

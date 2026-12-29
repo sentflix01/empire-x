@@ -235,7 +235,7 @@ function PrivacyAndSecurityView() {
       <Section title="Posts & Profile" icon={Eye} iconColor="text-success" iconBg="bg-success-subtle">
         <SelectRow
           label="Who can see my posts"
-          description="Your name and photo stay visible so people can find you"
+          description="Posts and personal stories. Your name and photo stay visible. Unless you choose Everyone, new followers must ask you first."
           value={privacy.profile_visibility}
           options={[
             { value: 'public', label: 'Everyone' },
@@ -244,6 +244,12 @@ function PrivacyAndSecurityView() {
           ]}
           onChange={v => savePrivacy({ profile_visibility: v as PrivacySettings['profile_visibility'] }, 'Post visibility saved')}
         />
+        {privacy.profile_visibility !== 'public' && (
+          <p className="px-4 py-3 text-xs text-muted-foreground">
+            People who already follow you stay. <a href="#followers" className="font-medium text-primary underline underline-offset-2">Check your followers</a>
+            {' · '}<Link href="/friends#follow-requests" className="font-medium text-primary underline underline-offset-2">See follow requests</Link>
+          </p>
+        )}
         <SelectRow
           label="Who can comment on my new posts"
           description="You can change it for any single post from its More menu"
@@ -270,10 +276,12 @@ function PrivacyAndSecurityView() {
       </Section>
 
       {/* ── Followers: remove one, so "My followers" posts stay with people you keep (QA pass 3, T-22) ── */}
+      <div id="followers" className="scroll-mt-20">
       <Section title="Followers" icon={Lock} iconColor="text-brand-secondary" iconBg="bg-brand-secondary-subtle">
-        <p className="px-4 pt-3 text-xs text-muted-foreground">Removing someone stops them seeing posts for “My followers”. They aren’t told, and can follow you again; to stop that, block them.</p>
+        <p className="px-4 pt-3 text-xs text-muted-foreground">Removing someone stops them seeing posts for “My followers”. They aren’t told. They can follow you again, or ask to if your posts aren’t for everyone; to stop that, block them.</p>
         <PeopleList kind="followers" title="Your followers" undo="Remove" done="Follower removed" empty="No one follows you yet." />
       </Section>
+      </div>
 
       {/* ── People you blocked, muted or restricted ── */}
       <Section title="Blocked, Muted & Restricted" icon={Lock} iconColor="text-destructive" iconBg="bg-destructive-subtle">

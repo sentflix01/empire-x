@@ -12,6 +12,26 @@
 - Owner decision (DECISIONS 2026-12-25, update of 29 Dec): the two-feeds lead, the "Two feeds" card and the animation's
   description now match the "Social feed" caption, in English and Amharic.
 
+## 2026-12-28 — Follow requests, part 2: the screens (QA pass 3, T-22)
+
+- One Follow button with three states, Follow / Requested / Unfollow, on profiles (new there), Friends and the profile
+  window from a post. A post's menu asks the same way.
+- Friends starts with "Follow requests" when someone is waiting: Accept, Decline, "Show more requests".
+- A profile whose posts are for approved followers says so instead of "No posts yet".
+- Privacy and Security says the setting covers posts and personal stories, that people who already follow you stay, and
+  links to your followers and requests. The new Friends and profile texts are in English and Amharic.
+- Tests: `frontend-next/test/friends/followRequests.test.tsx`, `frontend-next/e2e/follow-requests.spec.ts`.
+
+## 2026-12-28 — Follow requests, part 1: the server (QA pass 3, T-22)
+
+- Following someone whose posts are for "My followers" or "Only me" sends a request. Nothing opens until they accept.
+- Personal stories follow "Who can see my posts" too; before, any signed-in person could open them. Business stories are
+  unchanged.
+- Pressing Follow twice at the same moment no longer fails or miscounts followers. A removed or blocked follower stops
+  getting your online status at once.
+- New table `follow_requests` (migrate145), `backend/lib/follows.ts`; tests in `backend/test/db/followRequests.db.test.js`.
+- DECISIONS 2026-12-28 "Follow requests".
+
 ## 2026-12-28 — Code scanning: sign-in accepts only our own sites, 20 alerts down to 11
 
 - Every write under `/api/auth` now checks the Origin header. Before, another website could post a sign-in form and
@@ -458,6 +478,8 @@
 - Sample photos batch 121: five dark or unclear photos replaced (Business Registration, Motorcycle Parts, Sleep Clinic, Vocational Training, Bicycle Shop). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 122: seven dark or misleading photos replaced (Religious School, Event Management, Personal Stylist, Aromatherapy, Farm Software, Immigration, Engineering). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 123: five dark or branded photos replaced (Fish Market, Home Healthcare, Metal Fabrication, Photography Class, Lab Supplies). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 124: seven dark or unclear photos replaced (Computer Training, Cosmetic Dentistry, Dairy Processing, Teacher Training, Fish Farm, Event Equipment, Bicycle Shop). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 125: eight dark, blurred or repeated photos replaced (Home Healthcare, Pilgrimage Tour, Aviation Training, Courier Service, Building Inspection, Farm Machinery, Fire Safety, Gym & Fitness). Details in `note/2026-12-11-sample-photos/README.md`.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

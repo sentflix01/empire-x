@@ -12,6 +12,8 @@ import SafeImage from "@/components/ui/SafeImage";
 import { motion, AnimatePresence } from "framer-motion";
 import { Edit2, MapPin, Store, Plus, ArrowLeft, User, MessageCircle } from "lucide-react";
 import { useStartChat } from "@/lib/messaging";
+import FollowButton from '@/components/friends/FollowButton';
+import { relationship, type Relationship } from '@/lib/socialApi';
 import BrandLogo from '@/components/brand/BrandLogo';
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -45,6 +47,16 @@ function Profile() {
   const [selectedBizId, setSelectedBizId] = useState<string | null>(null);
   const [linkUnavailable, setLinkUnavailable] = useState(false);
   const [tickerOn, setTickerOn] = useState(false);
+  const [relation, setRelation] = useState<Relationship | null>(null);
+
+  // Follow, Requested or Unfollow. No button if this can't load.
+  const otherId = profile?.user_id && user?.id && profile.user_id !== user.id ? profile.user_id : null;
+  useEffect(() => {
+    let live = true;
+    setRelation(null);
+    if (otherId) relationship(otherId).then((r) => { if (live) setRelation(r); }).catch(() => undefined);
+    return () => { live = false; };
+  }, [otherId]);
 
   useEffect(() => {
     // Without an account a link to someone's page still loads: the API answers
@@ -318,10 +330,20 @@ function Profile() {
 
                 {!isOwner && profile?.user_id && view !== 'business' && (
                   // A personal chat (it follows their "who can message me"; the reason shows if not).
-                  <Button size="sm" className="rounded-full h-8" disabled={chat.busy}
-                    onClick={() => void chat.start({ userId: profile.user_id })}>
-                    <MessageCircle className="w-3 h-3 mr-1" aria-hidden="true" /> Message
-                  </Button>
+                  <div className="flex items-center gap-2">
+                    {relation && (
+                      <FollowButton userId={profile.user_id} name={profile.display_name || ''} following={relation.following} requested={relation.requested}
+                        onChange={(state) => {
+                          const change = Number(state.following) - Number(relation.following);
+                          setRelation({ ...relation, ...state });
+                          if (change) setProfile((p) => p && { ...p, follower_count: Math.max(0, (p.follower_count || 0) + change) });
+                        }} />
+                    )}
+                    <Button size="sm" className="rounded-full h-8" disabled={chat.busy}
+                      onClick={() => void chat.start({ userId: profile.user_id })}>
+                      <MessageCircle className="w-3 h-3 mr-1" aria-hidden="true" /> Message
+                    </Button>
+                  </div>
                 )}
                 {isOwner && (
                   <div className="flex gap-2 items-center">
@@ -436,7 +458,7 @@ function Profile() {
               style={{ transformOrigin: "center", backfaceVisibility: "hidden" }}
             >
               {view === "personal" ? (
-                <PersonalProfile profile={profile} user={user} isOwner={isOwner} />
+                <PersonalProfile profile={profile} user={user} isOwner={isOwner} relation={relation} />
               ) : (
                 <>
                   {selectedBusiness?.id && !String(selectedBusiness.id).startsWith('showroom-') && (

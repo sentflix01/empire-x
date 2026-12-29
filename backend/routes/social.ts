@@ -1,13 +1,17 @@
 /**
  * routes/social.ts — how you relate to another person, and your privacy.
  *
- *   GET    /api/social/relationship/:userId   following / muted / restricted / blocked
+ *   GET    /api/social/relationship/:userId   following / requested / muted / restricted / blocked
  *   PUT    /api/social/mute/:userId           their posts leave your feed (they aren't told)
  *   DELETE /api/social/mute/:userId
  *   PUT    /api/social/restrict/:userId       their comments on your posts are seen only by them
  *   DELETE /api/social/restrict/:userId
  *   PUT    /api/social/block/:userId          neither of you sees or interacts with the other
  *   DELETE /api/social/block/:userId
+ *   GET    /api/social/follow-requests                 people waiting for my answer
+ *   GET    /api/social/follow-requests/sent            ids of the people I asked
+ *   POST   /api/social/follow-requests/:userId/accept
+ *   DELETE /api/social/follow-requests/:userId         decline (they aren't told)
  *   GET    /api/social/privacy                my privacy settings
  *   PUT    /api/social/privacy
  *
@@ -21,6 +25,9 @@ import logger from '../lib/logger';
 import { requireAuth } from '../middleware/auth';
 import { invalidateCache } from '../middleware/cache';
 import { personProfileJoin } from '../lib/personProfile';
+import { acceptRequest, blockPerson, declineRequest, removeFollower, visibilitySql } from '../lib/follows';
+import { cursorKeySql, readCursor, readLimit } from '../lib/commentCursor';
+import { ownerActiveSql } from '../lib/siteVisibility';
 
 const router = Router();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -39,6 +46,8 @@ router.get('/relationship/:userId', requireAuth, async (req: Request, res: Respo
     const { rows: [r] } = await pool.query(
       `SELECT
          EXISTS (SELECT 1 FROM follows WHERE follower_id=$1 AND followed_id=$2) AS following,
+         EXISTS (SELECT 1 FROM follow_requests WHERE requester_id=$1 AND owner_id=$2 AND closed_at IS NULL) AS requested,
+         ${visibilitySql('$2')} <> 'public' AS needs_approval,
          EXISTS (SELECT 1 FROM user_mutes WHERE muter_id=$1 AND muted_id=$2) AS muted,
          EXISTS (SELECT 1 FROM user_restricts WHERE owner_id=$1 AND restricted_id=$2) AS restricted,
          EXISTS (SELECT 1 FROM blocks WHERE blocker_id=$1 AND blocked_id=$2) AS blocked,
@@ -78,30 +87,16 @@ const restrict = toggle('user_restricts', 'owner_id', 'restricted_id', 'restrict
 router.put('/restrict/:userId', requireAuth, restrict.on);
 router.delete('/restrict/:userId', requireAuth, restrict.off);
 
-/** Blocking also ends follows both ways, like other social apps. */
+/** Blocking also ends follows and follow requests both ways, like other social apps. */
 router.put('/block/:userId', requireAuth, async (req: Request, res: Response) => {
   const other = target(req, res); if (!other) return;
-  const me = req.user!.id;
-  const client = await pool.connect();
   try {
-    await client.query('BEGIN');
-    await client.query('INSERT INTO blocks (blocker_id, blocked_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', [me, other]);
-    const { rows: ended } = await client.query(
-      'DELETE FROM follows WHERE (follower_id=$1 AND followed_id=$2) OR (follower_id=$2 AND followed_id=$1) RETURNING follower_id, followed_id',
-      [me, other],
-    );
-    for (const f of ended as Array<{ follower_id: string; followed_id: string }>) {
-      await client.query('UPDATE user_profiles SET following_count = GREATEST(0, following_count - 1) WHERE user_id = $1', [f.follower_id]);
-      await client.query('UPDATE user_profiles SET follower_count = GREATEST(0, follower_count - 1) WHERE user_id = $1', [f.followed_id]);
-    }
-    await client.query('COMMIT');
-    invalidateCache('posts:list').catch(() => undefined);
+    await blockPerson(req.user!.id, other);
     res.json({ blocked: true });
   } catch (err) {
-    try { await client.query('ROLLBACK'); } catch { /* connection gone */ }
     logger.error({ err: (err as Error).message }, 'block failed');
     res.status(500).json({ error: 'Failed to block' });
-  } finally { client.release(); }
+  }
 });
 
 router.delete('/block/:userId', requireAuth, async (req: Request, res: Response) => {
@@ -145,25 +140,63 @@ router.get('/people', requireAuth, async (req: Request, res: Response) => {
 router.delete('/followers/:userId', requireAuth, async (req: Request, res: Response) => {
   const followerId = req.params.userId;
   if (!UUID.test(followerId)) { res.status(404).json({ error: 'Not found' }); return; }
-  const client = await pool.connect();
   try {
-    await client.query('BEGIN');
-    const { rowCount } = await client.query('DELETE FROM follows WHERE follower_id = $1 AND followed_id = $2', [followerId, req.user!.id]);
-    if (rowCount) {
-      await client.query('UPDATE user_profiles SET following_count = GREATEST(0, following_count - 1) WHERE user_id = $1', [followerId]);
-      await client.query('UPDATE user_profiles SET follower_count = GREATEST(0, follower_count - 1) WHERE user_id = $1', [req.user!.id]);
-    }
-    await client.query('COMMIT');
-    if (rowCount) await invalidateCache('posts:list').catch(() => undefined);
+    await removeFollower(req.user!.id, followerId);
     res.status(204).end();
   } catch (err) {
-    try { await client.query('ROLLBACK'); } catch { /* connection already gone */ }
     logger.error({ err: (err as Error).message }, 'Remove follower failed');
     res.status(500).json({ error: 'Could not remove this follower' });
-  } finally {
-    client.release();
   }
 });
+
+const REQUESTS_PAGE = 50;
+
+/** People waiting for my answer, newest first. `before` and `before_id` (the last one you have) page on. */
+router.get('/follow-requests', requireAuth, async (req: Request, res: Response) => {
+  const before = readCursor(req.query.before, req.query.before_id);
+  if (before === undefined) { res.status(400).json({ error: 'before must be a date and before_id a request id' }); return; }
+  const limit = readLimit(req.query.limit, REQUESTS_PAGE);
+  const waiting = `fr.owner_id = $1 AND fr.closed_at IS NULL AND ${ownerActiveSql('fr.requester_id')}`;
+  try {
+    const [{ rows }, { rows: [count] }] = await Promise.all([
+      pool.query(
+        `SELECT fr.id, fr.requester_id AS user_id, fr.created_at, up.display_name, up.avatar_url, up.headline, up.is_verified
+           FROM follow_requests fr ${personProfileJoin('fr.requester_id', 'up')}
+          WHERE ${waiting} ${before ? `AND (${cursorKeySql('fr')}) < ($3::timestamptz, $4::uuid)` : ''}
+          ORDER BY date_trunc('milliseconds', fr.created_at) DESC, fr.id DESC LIMIT $2`,
+        [req.user!.id, limit + 1, ...(before ? [before.at, before.id] : [])],
+      ),
+      pool.query(`SELECT COUNT(*)::int AS total FROM follow_requests fr WHERE ${waiting}`, [req.user!.id]),
+    ]);
+    res.set('Cache-Control', 'private, no-store');
+    res.json({ requests: rows.slice(0, limit), total: count.total, has_more: rows.length > limit });
+  } catch { res.status(500).json({ error: 'Failed to load follow requests' }); }
+});
+
+/** Ids of the people I asked and who have not answered yet. */
+router.get('/follow-requests/sent', requireAuth, async (req: Request, res: Response) => {
+  try {
+    const { rows } = await pool.query('SELECT owner_id FROM follow_requests WHERE requester_id = $1 AND closed_at IS NULL', [req.user!.id]);
+    res.set('Cache-Control', 'private, no-store');
+    res.json(rows.map((r: { owner_id: string }) => r.owner_id));
+  } catch { res.status(500).json({ error: 'Failed to load follow requests' }); }
+});
+
+/** Accepts or declines a request made to me. Declining is silent. Without a waiting request: 404. */
+function answer(decide: (owner: string, requester: string) => Promise<boolean>, accepted: boolean) {
+  return async (req: Request, res: Response) => {
+    const requester = target(req, res); if (!requester) return;
+    try {
+      if (!await decide(req.user!.id, requester)) { res.status(404).json({ error: 'Follow request not found' }); return; }
+      res.json({ accepted });
+    } catch (err) {
+      logger.error({ err: (err as Error).message }, 'Answering a follow request failed');
+      res.status(500).json({ error: 'Could not answer this request' });
+    }
+  };
+}
+router.post('/follow-requests/:userId/accept', requireAuth, answer(acceptRequest, true));
+router.delete('/follow-requests/:userId', requireAuth, answer(declineRequest, false));
 
 const PRIVACY_FIELDS = {
   profile_visibility: ['public', 'followers', 'private'],

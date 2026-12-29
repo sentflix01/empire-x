@@ -7,6 +7,8 @@ import type { AuthUser } from "@/lib/AuthContext";
 import { Briefcase, GraduationCap } from "lucide-react";
 import { useProfileView } from '@/lib/ProfileViewContext';
 import PostCard from "@/components/feed/PostCard";
+import NoPosts from '@/components/profile/NoPosts';
+import type { Relationship } from '@/lib/socialApi';
 import ProfilePartnerships from '@/components/profile/ProfilePartnerships';
 
 type ProfilePost = React.ComponentProps<typeof PostCard>['post'];
@@ -15,9 +17,11 @@ interface PersonalProfileProps {
   profile: UserProfile;
   user: AuthUser | null;
   isOwner: boolean;
+  /** How the viewer relates to this person; null for the owner or until it loads. */
+  relation?: Relationship | null;
 }
 
-export default function PersonalProfile({ profile, user, isOwner }: PersonalProfileProps) {
+export default function PersonalProfile({ profile, user, isOwner, relation = null }: PersonalProfileProps) {
   const { t } = useTranslation();
   const { profileViewTokens: accentTokens } = useProfileView();
   const [posts, setPosts] = useState<ProfilePost[]>([]);
@@ -55,7 +59,7 @@ export default function PersonalProfile({ profile, user, isOwner }: PersonalProf
             <div className="flex justify-center py-12"><div className="w-6 h-6 border-2 border-primary/30 border-t-primary rounded-full animate-spin" /></div>
           ) : posts.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground text-sm">
-              {isOwner ? t('profile.noPostsOwner') : t('profile.noPosts')}
+              {isOwner ? t('profile.noPostsOwner') : <NoPosts relation={relation} />}
             </div>
           ) : (
             posts.map(p => <PostCard key={p.id} post={p} currentUserId={user?.id} onDeleted={(id) => setPosts(prev => prev.filter(x => x.id !== id))} />)
