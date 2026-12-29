@@ -122,8 +122,8 @@ function CouponsManage() {
           <div className="flex items-center gap-3">
             <Tag className="w-6 h-6 text-primary" />
             <div>
-              <h1 className="font-display text-2xl font-bold">Coupon Codes</h1>
-              <p className="text-sm text-muted-foreground">Create discount codes for your customers</p>
+              <h1 className="font-display text-2xl font-bold">{t('common.coupons')}</h1>
+              <p className="text-sm text-muted-foreground">Create discount codes for your customers. {t('coupons.allBusinesses')}</p>
             </div>
           </div>
           <Button

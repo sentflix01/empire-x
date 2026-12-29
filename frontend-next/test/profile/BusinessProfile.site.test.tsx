@@ -71,12 +71,13 @@ describe('pickPublishedSite', () => {
 });
 
 describe('BusinessProfile', () => {
-  it("lists only this business's orders to its owner, with the status in words", async () => {
-    orderFilter.mockResolvedValue([{ id: 'o1', product_title: 'Phone case', quantity: 1, total_price: 300, currency: 'ETB', status: 'payment_reported' }]);
-    render(<BusinessProfile profile={profile as never} business={business as never} user={{ id: 'owner-1' } as never} isOwner />);
-    expect(await screen.findByText('Phone case')).toBeInTheDocument();
-    expect(orderFilter).toHaveBeenCalledWith({ seller_id: 'owner-1', business_id: 'biz-1' }, '-created_at', 10);
-    expect(screen.queryByText('payment_reported')).toBeNull();
+  it('shows the owner what customers see: no orders, figures or tools', async () => {
+    showroomFilter.mockResolvedValue([{ ...site, title: 'Old Website Name' }]);
+    render(<BusinessProfile profile={profile as never} business={{ ...business, business_category: 'Hospitality & Tourism' } as never} user={{ id: 'owner-1' } as never} isOwner />);
+    expect((await screen.findAllByText('Abebe Electronics')).length).toBeGreaterThan(0); // the business name, not the website's
+    expect(screen.queryByText('Old Website Name')).toBeNull();
+    expect(orderFilter).not.toHaveBeenCalled();
+    for (const name of [/Edit/, /Rooms/, /Tours/, /Analytics/, /Add Product/]) expect(screen.queryByRole('link', { name })).toBeNull();
   });
 
   it("shows the business's published Studio site and buys through it", async () => {
@@ -110,12 +111,11 @@ describe('BusinessProfile', () => {
     expect(box.nextElementSibling?.textContent).toBe('Abebe Electronics');
   });
 
-  it('links the owner to edit the Studio site', async () => {
+  it('links the owner to the live site', async () => {
     showroomFilter.mockResolvedValue([site]);
     render(<BusinessProfile profile={profile} business={business} user={{ id: 'owner-1' }} isOwner />);
 
     await screen.findByText('Phone Repair');
-    expect(screen.getByRole('link', { name: /Edit/ }).getAttribute('href')).toBe('/showroom/create?edit=site-2');
     expect(screen.getByRole('link', { name: /View site/ }).getAttribute('href')).toBe('/showroom/abebe-electronics');
   });
 

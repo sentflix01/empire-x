@@ -13,11 +13,12 @@ const get = vi.hoisted(() => vi.fn());
 const orderFilter = vi.hoisted(() => vi.fn());
 const router = vi.hoisted(() => ({ replace, push: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => router, useSearchParams: () => new URLSearchParams(state.query) }));
+vi.mock('@/components/subscription/TierGatedSection', () => ({ default: () => null }));
 vi.mock('@/lib/useFeatureFlag', () => ({ useFeatureFlag: () => state.flag }));
 vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
 vi.mock('@/lib/api/client', () => ({ default: { get, post: vi.fn() } }));
 vi.mock('@/lib/api/entities', () => ({
-  entities: { Order: { filter: orderFilter } },
+  entities: { Order: { filter: orderFilter }, Business: { filter: vi.fn(async () => []) } },
   fetchSalesSummary: vi.fn(async () => state.free ? { full: false, total_orders: 7, revenue: [{ currency: 'ETB', amount: 900 }], last_7_days: [] } : { full: true, last_7_days: [
     { orders: 2, revenue: [{ currency: 'ETB', amount: 100 }] },
     { orders: 1, revenue: [{ currency: 'ETB', amount: 50 }, { currency: 'USD', amount: 5 }] },
@@ -26,6 +27,7 @@ vi.mock('@/lib/api/entities', () => ({
 
 import MyBusiness from '@/views/MyBusiness';
 import Orders from '@/views/Orders';
+import BusinessInventory from '@/views/BusinessInventory';
 
 const none = { payments: 0, requests: 0, to_complete: 0, bookings: 0 };
 const biz = (id: string, name: string, extra = {}) => ({
@@ -76,6 +78,12 @@ describe('My business page', () => {
     expect(tools.queryByRole('link', { name: 'Classes' })).toBeNull();
     expect(tools.getByRole('link', { name: 'Payment accounts' })).toHaveAttribute('href', '/business/edit?id=a#payment-accounts');
     expect(tools.getByRole('link', { name: 'Orders' })).toHaveAttribute('href', '/orders?tab=selling&business=a');
+    // Every tool is under its purpose.
+    const under = (name: string) => within(tools.getByRole('list', { name })).getAllByRole('link').map((a) => a.textContent);
+    expect(under('Sell')).toEqual(['Orders', 'Products', 'Add a product', 'Rooms', 'Tours', 'My Coupons']);
+    expect(under('How customers see you')).toEqual(['Business details', 'Website texts']);
+    expect(under('Money')).toEqual(['Payment accounts', 'Plan and billing', 'Analytics']);
+    expect(under('Talk')).toEqual(['Messages']);
   });
 
   it('says when customers cannot see the website', async () => {
@@ -136,5 +144,16 @@ describe('Orders opened from My business', () => {
     state.query = 'tab=selling&todo=nonsense';
     render(<Orders />);
     await waitFor(() => expect(orderFilter).toHaveBeenCalledWith({ seller_id: 'u1' }, '-created_at', 100));
+  });
+});
+
+describe('Products opened from My business', () => {
+  it('adds to that business and opens a product to edit it', async () => {
+    state.query = 'business=b';
+    get.mockImplementation(async () => ({ data: { products: [{ id: 'p1', title: 'Cake', price: 5, currency: 'ETB', stock: 2, category: null, status: 'active', created_at: '2026-12-01' }] } }));
+    render(<BusinessInventory />);
+    expect(await screen.findByRole('link', { name: /Cake/ })).toHaveAttribute('href', '/products/edit?id=p1&business=b&from=products');
+    expect(screen.getByRole('heading', { name: 'Products' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Add a product' })).toHaveAttribute('href', '/products/create?business=b');
   });
 });

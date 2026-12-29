@@ -47,6 +47,9 @@ function ProductCreate() {
   const isEdit = Boolean(id);
   const router = useRouter();
   const { user } = useAuth();
+  // Opened from the owner's products or My business: go back there after saving.
+  const fromBusiness = searchParams.get("business");
+  const afterSave = fromBusiness ? `/business/inventory?business=${encodeURIComponent(fromBusiness)}` : searchParams.get("from") === "products" ? "/business/inventory" : "/marketplace";
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(isEdit);
   const [generating, setGenerating] = useState(false);
@@ -220,7 +223,7 @@ function ProductCreate() {
           toast.success(t('productForm.listed'));
         }
       }
-      router.push("/marketplace");
+      router.push(afterSave);
     } catch (err) {
       const body = err as { error?: string; existing_product_id?: string };
       const apiBody = apiErrorBody(err);

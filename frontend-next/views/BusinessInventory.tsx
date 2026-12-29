@@ -6,7 +6,7 @@
  *   - Product table with search, filter by category, sort by stock/price
  *   - Bulk CSV/JSON import (from Premium, for the chosen business; the server checks it too)
  *   - Per-row import results (created count + error details)
- *   - Quick edit: stock, price, status inline
+ *   - Add a product, and open any product's form to edit it
  *
  * Route: /business/inventory
  * Files touched:
@@ -20,7 +20,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import {
   Package, Search, Upload, Loader2, AlertTriangle, CheckCircle2,
-  RefreshCw, TrendingDown, X,
+  Pencil, Plus, RefreshCw, TrendingDown, X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -157,11 +157,14 @@ function BusinessInventory() {
     <div data-page-guide="inventory-header" className="max-w-4xl mx-auto space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold">Inventory</h1>
+          <h1 className="font-display text-2xl font-bold">{t('business.products')}</h1>
           <p className="text-sm text-muted-foreground mt-0.5">Manage your product catalog</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href="/products/scan" className="inline-flex h-9 items-center whitespace-nowrap rounded-full bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover">Scan products</Link>
+          <Link href={`/products/create${business ? `?business=${encodeURIComponent(business)}` : ''}`} data-page-guide="inventory-add-btn" className="inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-full bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover">
+            <Plus className="h-4 w-4" aria-hidden="true" />{t('myBusiness.addProduct')}
+          </Link>
+          <Link href="/products/scan" className="inline-flex h-9 items-center whitespace-nowrap rounded-full border border-border bg-card px-4 text-sm font-semibold hover:bg-secondary">Scan products</Link>
           <Button variant="outline" size="sm" onClick={loadProducts} aria-label="Refresh products">
             <RefreshCw className="w-4 h-4" aria-hidden="true" />
           </Button>
@@ -285,31 +288,35 @@ function BusinessInventory() {
         <div className="text-center py-16 text-muted-foreground">
           <Package className="w-10 h-10 mx-auto mb-3 opacity-30" />
           <p className="font-medium">{search ? `No products matching "${search}"` : 'No products yet'}</p>
-          <p className="text-sm mt-1">Add products from the marketplace or use bulk import above.</p>
+          <p className="text-sm mt-1">Add a product, scan one, or use bulk import above.</p>
         </div>
       ) : (
         <div className="bg-card border border-border/50 rounded-2xl overflow-hidden">
-          <div className="grid grid-cols-[1fr_auto_auto_auto_auto] gap-x-4 px-4 py-2 border-b border-border/30 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+          <div className="grid grid-cols-[minmax(0,1fr)_6rem_3rem] sm:grid-cols-[minmax(0,1fr)_8rem_7rem_3rem_5rem] gap-x-3 px-4 py-2 border-b border-border/30 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
             <span>Product</span>
-            <span>Category</span>
+            <span className="hidden sm:block">Category</span>
             <span>Price</span>
             <span>Stock</span>
-            <span>Status</span>
+            <span className="hidden sm:block">Status</span>
           </div>
           {filtered.map(product => (
-            <div key={product.id} className="grid grid-cols-[1fr_auto_auto_auto_auto] gap-x-4 items-center px-4 py-3 border-b border-border/20 last:border-0 hover:bg-secondary/30 transition-colors">
+            <div key={product.id} className="relative grid grid-cols-[minmax(0,1fr)_6rem_3rem] sm:grid-cols-[minmax(0,1fr)_8rem_7rem_3rem_5rem] gap-x-3 items-center px-4 py-3 border-b border-border/20 last:border-0 hover:bg-secondary/30 transition-colors">
               <div className="min-w-0">
-                <p className="text-sm font-medium truncate">{product.title}</p>
-                <p className="text-xs text-muted-foreground">{new Date(product.created_at).toLocaleDateString()}</p>
+                {/* The whole row opens the product's form. */}
+                <Link href={`/products/edit?${new URLSearchParams({ id: product.id, ...(business ? { business } : {}), from: 'products' })}`}
+                  aria-label={`${t('product.edit')}: ${product.title}`} className="flex items-center gap-1.5 text-sm font-medium after:absolute after:inset-0">
+                  <span className="truncate">{product.title}</span><Pencil className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden="true" />
+                </Link>
+                <p className="text-xs text-muted-foreground">{new Date(product.created_at).toLocaleDateString()}{product.status !== 'active' && <span className="sm:hidden"> · {product.status.replace(/_/g, ' ')}</span>}</p>
               </div>
-              <span className="text-xs text-muted-foreground">{product.category ?? '—'}</span>
+              <span className="hidden truncate text-xs text-muted-foreground sm:block">{product.category ?? '—'}</span>
               <span className="text-sm font-medium">{product.price.toLocaleString()} {product.currency}</span>
               <span className={`text-sm font-medium ${product.stock === 0 ? 'text-destructive' : (product.stock ?? 0) <= 5 ? 'text-primary' : 'text-foreground'}`}>
                 {product.stock ?? '—'}
               </span>
               <Badge
                 variant="outline"
-                className={`text-[10px] ${
+                className={`hidden justify-self-start text-[10px] sm:inline-flex ${
                   product.status === 'active' ? 'text-success border-success/30' :
                   product.status === 'sold_out' ? 'text-destructive border-destructive/30' :
                   'text-muted-foreground'

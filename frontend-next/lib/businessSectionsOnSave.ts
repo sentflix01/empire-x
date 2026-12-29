@@ -9,7 +9,8 @@ export interface LoadedBusinessSections { category: string; template: string; se
  * template. An edit keeps the owner's current sections (owner, 16 Nov 2026:
  * "only use the user's current updated sections, not new sample"); only picking
  * another template starts again from that template. A new category or business
- * type alone keeps them: the owner may already have edited the wording.
+ * type alone keeps them: the owner may already have edited the wording. A
+ * business without sections stays without them, never filled with samples.
  *
  * `template` is either an older template id from lib/businessTemplates.ts or a
  * `layout:<id>` from lib/businessLayouts.ts, filled with the business type.
@@ -17,7 +18,7 @@ export interface LoadedBusinessSections { category: string; template: string; se
 export function businessSectionsToSave(
   { isEdit, loaded, category, template, businessType = '' }: { isEdit: boolean; loaded: LoadedBusinessSections | null; category: string; template: string; businessType?: string },
 ): TemplateSection[] {
-  if (isEdit && loaded && loaded.sections.length > 0 && loaded.template === template) {
+  if (isEdit && loaded && loaded.template === template) {
     return loaded.sections;
   }
   const layout = parseLayoutTemplateId(template);

@@ -16,6 +16,9 @@ Implements the behavior described above as an interactive client-side module:
 data flows through `api/client.ts` (silent token refresh), errors surface via
 sonner toasts, and auth failures are handled globally by interceptors.
 
+- After saving it returns to the owner's products when opened from there (`?business=` or `from=products`), otherwise to
+  the Marketplace.
+
 ## 4. What does it touch?
 
 **API endpoints:**
