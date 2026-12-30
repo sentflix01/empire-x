@@ -197,6 +197,55 @@ export function useHiddenOverLandingHero(pathname: string | null): boolean {
   return hidden;
 }
 
+/** Phones: below Tailwind's `md`, where the page margin is 20 px and the buttons sit over the text. */
+const PHONE_MAX_WIDTH = 767;
+/** How far the page moves down before the buttons tuck: first a longer way, so their words are seen. */
+const TUCK_AFTER_SHOWN = 160;
+const TUCK_AFTER = 8;
+
+/**
+ * On the landing page on phones the floating buttons covered the ends of lines.
+ * They tuck into the page's side margin while the visitor scrolls down and come
+ * back on scrolling up (decision 2026-12-29, "On phones the landing page's
+ * floating buttons tuck aside while you scroll down").
+ */
+function useTuckedWhileScrollingDown(active: boolean) {
+  const [tucked, setTucked] = useState(false);
+  // `turn` is the highest point since the buttons came out, or the lowest since they tucked.
+  const track = useRef({ tucked: false, turn: 0, after: TUCK_AFTER_SHOWN });
+  const show = useCallback(() => {
+    track.current = { tucked: false, turn: window.scrollY, after: TUCK_AFTER_SHOWN };
+    setTucked(false);
+  }, []);
+  useEffect(() => {
+    if (!active) return;
+    show();
+    const onScroll = () => {
+      const now = track.current;
+      if (window.innerWidth > PHONE_MAX_WIDTH) { if (now.tucked) show(); return; }
+      // Without the clamp, Safari's bounce at the end of the page counts as scrolling up.
+      const end = document.documentElement.scrollHeight - window.innerHeight;
+      const y = Math.max(0, Math.min(window.scrollY, end));
+      now.turn = now.tucked ? Math.max(now.turn, y) : Math.min(now.turn, y);
+      const change = now.tucked ? y < now.turn - TUCK_AFTER : y > now.turn + now.after;
+      if (!change) return;
+      track.current = { tucked: !now.tucked, turn: y, after: TUCK_AFTER };
+      setTucked(!now.tucked);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [active, show]);
+  return { tucked: active && tucked, show };
+}
+
+/** Leaves 18 px in view, inside the 20 px margin. The invisible strip makes the tap area 24 px wide
+ *  (WCAG 2.5.8), a swipe that starts on it scrolls the page, and keyboard focus brings the button out. */
+const TUCKED_CLASS = 'touch-auto translate-x-[58px] focus-visible:translate-x-0 before:absolute before:inset-y-0 before:-left-1.5 before:w-6';
+
 function AiAssistantWidget() {
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
@@ -246,6 +295,18 @@ function AiAssistantWidget() {
   const safeAreaBottomRef = useRef(0);
   posRef.current = pos;
   const btnRef = useRef<HTMLButtonElement>(null);
+  // A button someone dragged elsewhere stays where they put it.
+  const { tucked, show: showButtons } = useTuckedWhileScrollingDown(
+    (pathname === '/landing' || pathname === '/') && !hiddenOverHero && !open && posReady && pos.x < 0,
+  );
+  const pressedTucked = useRef(false);
+  /** The first tap on a tucked button only brings the buttons back. */
+  const tapBroughtBack = () => {
+    if (!pressedTucked.current) return false;
+    pressedTucked.current = false;
+    showButtons();
+    return true;
+  };
 
   // Track whether the Page Guide feature is enabled.
   // Start false (safe for SSR), then read localStorage after mount so we pick
@@ -323,7 +384,8 @@ function AiAssistantWidget() {
   }, []);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
-    if (open || e.button !== 0) return;
+    pressedTucked.current = tucked;
+    if (tucked || open || e.button !== 0) return;
     dragging.current = true;
     didDrag.current = false;
     dragOrigin.current = { x: e.clientX, y: e.clientY };
@@ -653,17 +715,19 @@ function AiAssistantWidget() {
         <button
           type="button"
           onClick={() => {
+            if (tapBroughtBack()) return;
             if (didDrag.current) { didDrag.current = false; return; }
             window.dispatchEvent(new Event('nodbusiness:open-page-guide'));
           }}
           onPointerDown={handlePointerDown}
-          className="fixed bottom-[calc(env(safe-area-inset-bottom)+10.5rem)] right-5 md:bottom-[5.5rem] md:right-6 z-guide-launcher touch-none rounded-full shadow-2xl shadow-primary/25 flex items-center justify-center transition-transform duration-200 cursor-grab active:cursor-grabbing bg-primary hover:scale-110 hover:shadow-primary/30 hover:shadow-xl"
+          className={`fixed bottom-[calc(env(safe-area-inset-bottom)+10.5rem)] right-5 md:bottom-[5.5rem] md:right-6 z-guide-launcher rounded-full shadow-2xl shadow-primary/25 flex items-center justify-center transition-transform duration-200 cursor-grab active:cursor-grabbing bg-primary hover:scale-110 hover:shadow-primary/30 hover:shadow-xl ${tucked ? TUCKED_CLASS : 'touch-none'}`}
           style={posReady && pos.x >= 0 && pos.y >= 0
             ? { position: 'fixed', left: pos.x, top: pos.y - 64, bottom: 'auto', right: 'auto', width: 56, height: 56, paddingInline: 0 }
             : { width: 56, height: 56, paddingInline: 0 }}
           title="Page guide (drag to move)"
           aria-label="Page guide"
           data-floating-launcher=""
+          data-tucked={tucked || undefined}
         >
           <LauncherWords first="Page" second="Guide" />
         </button>
@@ -673,14 +737,15 @@ function AiAssistantWidget() {
       {!(hiddenOverHero && !open) && <button
         ref={btnRef}
         onClick={() => {
+          if (tapBroughtBack()) return;
           if (didDrag.current) { didDrag.current = false; return; }
           setOpen(value => !value);
         }}
         onPointerDown={handlePointerDown}
-        className={`fixed bottom-[calc(env(safe-area-inset-bottom)+6rem)] right-5 md:bottom-6 md:right-6 z-assistant touch-none rounded-full shadow-2xl shadow-primary/25 flex items-center justify-center gap-1.5 transition-transform duration-200 cursor-grab active:cursor-grabbing
+        className={`fixed bottom-[calc(env(safe-area-inset-bottom)+6rem)] right-5 md:bottom-6 md:right-6 z-assistant rounded-full shadow-2xl shadow-primary/25 flex items-center justify-center gap-1.5 transition-transform duration-200 cursor-grab active:cursor-grabbing
           ${open ? "bg-inverse rotate-6 scale-95"
             : "bg-primary hover:scale-110 hover:shadow-primary/30 hover:shadow-xl"
-          }`}
+          } ${tucked ? TUCKED_CLASS : 'touch-none'}`}
         style={btnStyle}
         title={t('ai.title') + ' (drag to move)'}
         // The name holds the button's visible words "AI Assistant" (WCAG 2.5.3 Label in Name), and stays the same
@@ -688,7 +753,8 @@ function AiAssistantWidget() {
         aria-label={t('ai.launcher')}
         aria-expanded={open}
         aria-controls={open ? 'ai-assistant-panel' : undefined}
-        data-floating-launcher="">
+        data-floating-launcher=""
+        data-tucked={tucked || undefined}>
         {open ? <X className="w-5 h-5 text-white" /> : <LauncherWords first="AI" second="Assistant" />}
         {!open && visibleMessages.length > 0 && (
           <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-success border-2 border-background" />
