@@ -252,6 +252,10 @@ curl -X POST "$API_URL/api/upload" -H "Authorization: Bearer <token>" -F "file=@
 
 **Step 2 — Check Render logs** for `OTP email delivery failed`, `Resend error`, SMTP errors
 
+**`Connection timeout` on SMTP?** Render's free plan blocks ports 25, 465 and 587; no SMTP setting can fix that. Use an
+HTTPS provider (TD-031 in [TECHNICAL_DEBT.md](TECHNICAL_DEBT.md)). The daily `showroom-digests` job answering
+`digests_not_sent` is the same problem.
+
 **Step 3 — SMTP (Gmail)**: `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS` (an app password) all set; Gmail daily sending limits not exceeded
 
 **Step 4 — Resend (if used)**: the key is valid; https://resend.com/emails shows recent sends; plan limits not exceeded.

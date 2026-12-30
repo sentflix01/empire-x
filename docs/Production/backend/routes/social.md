@@ -38,4 +38,10 @@ Newly introduced as part of recent development; see source and git history for t
 
 - `GET /api/social/people?kind=followers` lists the people who follow me, beside `blocked`, `muted` and `restricted`.
 - `DELETE /api/social/followers/:userId` removes that follower: the follow row goes, and both counts go down by one, in one transaction. It answers 204 whether or not they followed me, so it does not reveal who follows whom. They are not told and may follow again; blocking stops that.
-- Follow requests for "followers only" profiles are the planned next step (DECISIONS 2026-12-27, owner choices); not built yet.
+- Follow requests are below.
+
+## Follow requests (28 Dec 2026, QA pass 3, T-22)
+
+Following someone whose posts are not for everyone asks them first. This file lists, accepts and declines requests
+(`/api/social/follow-requests…`, see `docs/backend/API.md`); the rules and every change to `follows` are in
+`backend/lib/follows.ts`. DECISIONS 2026-12-28, "Follow requests". The line numbers in the table above are older.

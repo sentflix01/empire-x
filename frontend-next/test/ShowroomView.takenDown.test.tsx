@@ -4,6 +4,7 @@
  * business details, even when the server render still had the site; the
  * owner also sees the reason and a link to appeal.
  */
+import '@/lib/i18n';
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
@@ -17,6 +18,7 @@ vi.mock('next/navigation', () => ({
 }));
 vi.mock('next/link', () => ({ default: ({ href, children, ...p }: any) => <a href={href} {...p}>{children}</a> }));
 const get = vi.fn();
+const auth = vi.hoisted(() => ({ user: null as { id: string } | null }));
 vi.mock('@/lib/api/client', () => ({ default: { get: (...a: unknown[]) => get(...a), post: vi.fn(), put: vi.fn(), delete: vi.fn() } }));
 vi.mock('@/lib/api/entities', () => ({
   entities: {
@@ -25,7 +27,7 @@ vi.mock('@/lib/api/entities', () => ({
     UserProfile: { filter: vi.fn().mockResolvedValue([]) },
   },
 }));
-vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ user: null }) }));
+vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ user: auth.user }) }));
 vi.mock('@/components/business/BusinessReviews', () => ({ default: () => null }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
@@ -53,6 +55,19 @@ describe('a taken-down website', () => {
     expect(await screen.findByRole('heading', { name: 'Your website was taken down' })).toBeTruthy();
     expect(screen.getByText(/Sells fake phones/)).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Appeal this decision' })).toHaveAttribute('href', '/account/standing');
+  });
+
+  it('tells an owner whose plan ended that the kept website is hidden, and how to renew', async () => {
+    auth.user = { id: 'o-1' };
+    get.mockImplementation(async (url: string) => {
+      if (url.includes('/slug/')) return { data: { ...cached, business_id: 'b-1', hidden_from_customers: true } };
+      throw new Error('not needed');
+    });
+    try {
+      render(<ShowroomViewPage />);
+      expect(await screen.findByText(/customers cannot see your website/)).toBeTruthy();
+      expect(screen.getByRole('link', { name: 'Renew plan' })).toHaveAttribute('href', '/business/subscription?businessId=b-1');
+    } finally { auth.user = null; }
   });
 
   it('keeps "not found" for a site that never existed', async () => {

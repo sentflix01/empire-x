@@ -12,6 +12,8 @@ Resend API first, SMTP (nodemailer) fallback, console output last (dev prints OT
 
 Resend API first, SMTP (nodemailer) fallback, console output last (dev prints OTP in yellow). Templates: sendOtpEmail, sendPasswordResetEmail, sendOrderConfirmation + generic send(). Queueable through lib/queue email jobs; delivery failures are logged, never crash requests.
 
+An email gives up after 15 seconds without a connection (Resend: 15 seconds in total).
+
 ## 4. What does it touch?
 
 Inline references only — nothing external.

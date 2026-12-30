@@ -22,6 +22,21 @@ async function createUser({ demo = false, ageConfirmed = true } = {}) {
   return user;
 }
 
+/**
+ * Adds business profiles (open defaults, newer) until a read without ORDER BY returns one of them instead of the
+ * person's own profile, the case that used to decide their privacy. Rewriting the own row moves it behind them.
+ */
+async function addBusinessProfileReadFirst(userId) {
+  const { rows: [own] } = await pool.query('SELECT id FROM user_profiles WHERE user_id=$1', [userId]);
+  for (let i = 0; i < 100; i += 1) {
+    await pool.query(
+      `INSERT INTO user_profiles (user_id, display_name, profile_type, created_at) VALUES ($1, 'Shop', 'business', NOW() + INTERVAL '1 minute')`, [userId]);
+    await pool.query('UPDATE user_profiles SET updated_at=NOW() WHERE id=$1', [own.id]);
+    const { rows } = await pool.query('SELECT id FROM user_profiles WHERE user_id=$1 LIMIT 1', [userId]);
+    if (rows[0].id !== own.id) return;
+  }
+}
+
 /** A paid public business with a published site and an active product. */
 async function createPublicBusiness(ownerId, { visibility = 'public', tier = 'pro' } = {}) {
   const t = tag();
@@ -55,4 +70,4 @@ async function deleteUser(userId) {
   await pool.query('DELETE FROM users WHERE id = $1', [userId]);
 }
 
-module.exports = { pool, createUser, createPublicBusiness, accessToken, deleteUser, tag };
+module.exports = { pool, createUser, addBusinessProfileReadFirst, createPublicBusiness, accessToken, deleteUser, tag };

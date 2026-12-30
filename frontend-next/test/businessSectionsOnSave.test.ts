@@ -23,9 +23,10 @@ describe('businessSectionsToSave', () => {
     expect(other).toEqual(getTemplateById('shop', 'shop_boutique')?.sections ?? []);
   });
 
-  it('uses the template when the business had no sections yet', () => {
+  it('adds no samples to a business without sections when its template did not change', () => {
     const loaded = { category: 'shop', template: 'shop_grid', sections: [] };
-    expect(businessSectionsToSave({ isEdit: true, loaded, category: 'shop', template: 'shop_grid' })).toEqual(template);
+    expect(businessSectionsToSave({ isEdit: true, loaded, category: 'shop', template: 'shop_grid' })).toEqual([]);
+    expect(businessSectionsToSave({ isEdit: true, loaded: { ...loaded, template: '' }, category: 'shop', template: 'shop_grid' })).toEqual(template);
   });
 
   it('builds a layout from the business type for a new business', () => {

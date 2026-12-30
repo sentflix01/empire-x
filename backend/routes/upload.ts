@@ -3,14 +3,14 @@ import type { Request, Response, NextFunction } from 'express';
 import multer from 'multer';
 import logger from '../lib/logger';
 import { requireAuth } from '../middleware/auth';
-import upload, { uploadFile, isCloudStorageConfigured, validateFileBytes, SIGNATURE_BYTES, deletePublicUpload, ownUploadPath } from '../middleware/upload';
+import upload, { MAX_UPLOAD_FILES, uploadFile, isCloudStorageConfigured, validateFileBytes, SIGNATURE_BYTES, deletePublicUpload, ownUploadPath } from '../middleware/upload';
 import { recordUploadOrDiscard } from '../lib/uploadLedger';
 import { signDemoAssetToken } from '../middleware/demoEnvironment';
 
 const router = Router();
 
 /** Most files one multi-upload request may carry (product galleries use up to 6). */
-export const MAX_FILES_PER_REQUEST = 10;
+export const MAX_FILES_PER_REQUEST = MAX_UPLOAD_FILES;
 
 interface StoredFile { url: string; filename: string; mimetype: string; size: number }
 

@@ -31,6 +31,7 @@ import { runBusinessDeletions } from '../lib/businessDeletion';
 import { runAlertChecks } from '../lib/alerts';
 import { sendMembershipReminders } from '../lib/memberships';
 import { purgeWaitingList } from '../lib/waitingList';
+import { purgeClosedFollowRequests } from '../lib/follows';
 import { purgeRemovedContent } from '../lib/moderationRetention';
 import { runAccountErasure } from '../lib/accountErasure';
 
@@ -68,7 +69,8 @@ export const JOBS: Record<string, { leaseSeconds: number; run: () => Promise<unk
   // Removed content past 180 days / a closed appeal, unless held (DECISIONS 2026-12-09, decision 8)
   'moderation-purge':          { leaseSeconds: LEASE_DEFAULT_S, run: () => purgeRemovedContent(pool) },
   // Contact details 30 days after the person was told, or after 12 months (DECISIONS 2026-12-24)
-  'waiting-list-cleanup':      { leaseSeconds: LEASE_DEFAULT_S, run: () => purgeWaitingList() },
+  // Also closed follow requests after 30 days (DECISIONS 2026-12-28)
+  'waiting-list-cleanup':      { leaseSeconds: LEASE_DEFAULT_S, run: async () => ({ waiting_list: await purgeWaitingList(), follow_requests: await purgeClosedFollowRequests() }) },
   // One reminder 3 days before a paid membership ends (DECISIONS 2026-12-24)
   'membership-reminders':      { leaseSeconds: LEASE_DEFAULT_S, run: () => sendMembershipReminders() },
   // One-time data patches, run by hand

@@ -9,6 +9,7 @@
  * author id or polls. Site announcements ("… is live") are left out.
  */
 import pool from '../db/pool';
+import { authorVisibleSql } from './socialGraph';
 
 export const SITE_NEWS_LIMIT = 3;
 const MAX_TEXT = 600;
@@ -29,7 +30,7 @@ export async function siteNews(ownerId: string): Promise<SiteNewsPost[]> {
     `SELECT p.id, p.content, p.image_url, p.created_at
        FROM posts p
       WHERE p.author_id = $1 AND p.removed_at IS NULL AND p.showroom_id IS NULL AND p.post_type <> 'poll'
-        AND COALESCE((SELECT v.profile_visibility FROM user_profiles v WHERE v.user_id = p.author_id LIMIT 1), 'public') = 'public'
+        AND ${authorVisibleSql(null, 'p.author_id')}
       ORDER BY p.created_at DESC, p.id DESC LIMIT $2`,
     [ownerId, SITE_NEWS_LIMIT],
   );

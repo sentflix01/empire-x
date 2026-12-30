@@ -70,6 +70,17 @@ test('counts what waits, per business, and only for the owner', async () => {
   await request(app).get('/api/businesses/mine/overview').expect(401);
 });
 
+test('the number on the My business button equals the counts of the page, without bookings', async () => {
+  const waiting = async (u) => (await request(app).get('/api/businesses/mine/waiting-count').set(auth(u)).expect(200)).body;
+  const body = await overview(seller);
+  const urgent = [...body.businesses.map((b) => b.todo), body.other_orders].reduce((n, t) => n + t.payments + t.requests + t.to_complete, 0);
+  expect(urgent).toBe(7);
+  expect(await waiting(seller)).toEqual({ count: 7 });
+  expect(await waiting(other)).toEqual({ count: 1 });
+  expect(await waiting(shopper)).toEqual({ count: 0 });
+  await request(app).get('/api/businesses/mine/waiting-count').expect(401);
+});
+
 test('every count opens exactly the orders it counted', async () => {
   const body = await overview(seller);
   for (const b of [shop, salon]) {

@@ -1,5 +1,4 @@
 import express from 'express';
-import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import pool from '../db/pool';
 
@@ -38,7 +37,6 @@ const ADULT = { date_of_birth: '1990-05-01', accepted_terms_version: TERMS_VERSI
 const mockPool = pool as unknown as { query: jest.Mock };
 const app = express();
 app.use(express.json());
-app.use(cookieParser());
 app.use('/api/auth', authRouter);
 
 const findCall = (pattern: RegExp) => mockPool.query.mock.calls.find(([sql]) => pattern.test(String(sql)));

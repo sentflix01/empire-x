@@ -5,7 +5,6 @@
  * the birth year is stored, never the full date, and the date is not logged.
  */
 import express from 'express';
-import cookieParser from 'cookie-parser';
 import request from 'supertest';
 import jwt from 'jsonwebtoken';
 import pool from '../db/pool';
@@ -63,7 +62,6 @@ const { TERMS_VERSION } = require('../lib/legalVersions');
 const mockPool = pool as unknown as { query: jest.Mock };
 const app = express();
 app.use(express.json());
-app.use(cookieParser());
 app.use('/api/auth', authRouter);
 
 /** Today in Ethiopia (UTC+3), shifted by whole years and days, as YYYY-MM-DD. */

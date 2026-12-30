@@ -51,3 +51,10 @@ A post, or a comment, that is under an active evidence hold or contains a held c
 `note/2026-12-24-qa-pass/README.md`, pass 2.
 
 **Moderated comments (27 Dec 2026, QA pass 3, T-6):** editing a comment and reacting to one look it up with `removed_at IS NULL`, so a comment removed or hidden by moderators answers 404 and keeps its text.
+
+## Comments come in pages (28 Dec 2026, QA pass 3, T-20)
+
+- `GET /:id/comments` is still one flat list: up to `limit` top-level comments (100 by default and at most), oldest first, each followed by its first 50 replies.
+- Next page: `after` and `after_id`, the `created_at` and `id` of the last top-level comment you have. It keeps working after that comment is deleted.
+- More replies of one thread: `parent_id`, with the same cursor taken from the last reply (100 at most).
+- `reply_count` counts only the replies this viewer may see. A malformed cursor or `parent_id` answers 400.

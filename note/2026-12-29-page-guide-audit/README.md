@@ -1,0 +1,59 @@
+# Page guide audit, 29 Dec 2026
+
+> Last reviewed: 2026-12-29
+
+The owner asked for a page by page check that the **Page guide** works and points exactly at what its words describe.
+No app code was changed. Everything ran on the local stack
+(`note/2026-11-05-international-audit/scripts/local-stack.sh`) with made-up data; the database was restored afterwards.
+
+## What was run
+
+- 66 page visits (11 signed out, 55 signed in as an owner who is also an admin), each at 375 and 1280 px wide. The
+  guide was started on each page and stepped to the end, recording what was highlighted and what was skipped.
+- All 223 guide texts were compared with what the pages show, and each missing step was looked up in the code.
+
+Not covered: Amharic texts, Safari, a screen reader, the production site.
+
+## Result
+
+| | Number of guide texts |
+|---|---|
+| Seen on a page at least once | 115 of 223 |
+| Never shown because the marker is not on the page (92), or is there but can never be used (3) | 95 |
+| Not shown in this run, but the marker exists and depends on the page's state (verification code, completed order, badge…) | 13 |
+
+Phone and computer give the same result: 171 of 345 steps skipped. On 15 page visits every step is skipped. On 29
+the last step is one with nothing highlighted.
+
+## Findings
+
+Paths are under `frontend-next/`. All were reproduced on the local stack.
+
+| # | Severity | Finding | Standard |
+|---|---|---|---|
+| PG-1 | High | **95 steps point at nothing.** `components/PageGuide.tsx` looks for markers (`data-page-guide`) that the pages do not have. No step works on: Nearby, website view, Showroom Studio (create, samples, templates), Plan and billing, Scorecard, Analytics, Admin, Dev Ops, Forgot password, How-to guides, Community guidelines, Choose account, Track. Most steps are lost on: product page, add/edit product, cart, Products, create/edit business, Settings, Privacy, Coupons, Referral, Showrooms. | ISO 9241-110 self-descriptiveness; Nielsen 10 |
+| PG-2 | High | **The screen goes dark with no card.** Each missing step waits 2 s. When the first steps are missing nothing is shown meanwhile: 10 s on Plan and billing, up to about 16 s in Studio (8 steps). Then only the last card ("Subscription done") appears. | Nielsen 1 |
+| PG-3 | Medium | **Missing steps in the middle flash past.** The words of the missing step show over the previous highlight for 2 s, then change by themselves (Settings: steps 2 to 7, 12 s). **Back** cannot get past them: it lands on a missing step, which moves forward again. | WCAG 2.2 SC 2.2.1; Nielsen 3 |
+| PG-4 | High | **The words say the opposite of the page.** Wallet "Add funds: top up with Stripe or Chapa" points at "The wallet no longer accepts top-ups". "Wallet tour done" says to pay with the balance at checkout; the platform holds no money. | Nielsen 2; ISO 9241-110 conformity with expectations |
+| PG-5 | Medium | **The words describe something else than the highlight.** Register "Confirm your password" points at the show-password eye (there is no confirm field). Onboarding "Personal or Business?" points at the name box. Wallet "Filter by date, type, or status" points at History / Withdraw. Friends "Switch tabs" points at a title. Another person's profile says "Your profile". Edit business and Edit product use the create words and end with "Business created" and "Your product is live" before anything is saved. Landing "What's included: six merchant tools, 27+ templates" points at the who-is-it-for cards. Scan says it finds a product in the Marketplace; the page adds to your own stock. The search guide's "No results yet" shows before anything is typed. | Nielsen 2 |
+| PG-6 | Medium | **The highlight covers the whole page and the card hides its top.** "Product name", "Business name", "Your referral code", "Account settings", "Privacy", "Explore" and "Product details" mark the page container (up to 7,214 px tall) instead of the field. | ISO 9241-110 self-descriptiveness |
+| PG-7 | Medium | **Markers that exist but never work.** Marketplace products: the marker is only on the loading placeholder (`views/Marketplace.tsx:222`). Search results: it is passed to `CollapsibleSection` (`views/Search.tsx:410`), which drops it. | ISO/IEC 25010 functional correctness |
+| PG-8 | Medium | **Hidden words describe features that are not on the page**, so adding the marker alone is not enough: Scorecard streak and badges (the page is a production readiness scorecard), Explore categories, following a hashtag, saving a product as draft, request price, selecting several products, language and theme in Settings, top posts and followers in Analytics. | Nielsen 2 |
+| PG-9 | Low | **Simple pages get a guide that says nothing.** Website texts, Rooms, Classes, Tours, Deliveries, Businesses and Account standing show "This is the main area for this page. Use its visible controls to continue." On pages without the app header (Forgot password, How-to guides, Community guidelines, Choose account, Track) even that points at nothing. | Nielsen 10 |
+| PG-10 | Low | On phones, landing "Create an account" points at a button that is hidden there, and "Feed tour complete" says "Explore the sidebar", which phones do not have. | Nielsen 2 |
+| PG-11 | Low | No test compares the guide's steps with the pages, so markers disappeared or were never added without anything failing. `docs/product/PAGE_GUIDED_TOURS.md` says descriptions are attached only to controls that are on the page. | ISO/IEC 25010 testability |
+
+## Works well
+
+My business, Messages, a chat, Notifications and the Feed: every step was shown and points at the right place (the Feed's last
+words aside, PG-10). Most of Orders, Edit Profile, own Profile and Sign in are right too.
+
+## Order of work
+
+1. **Done, 29 Dec 2026 (owner: "Fix guide basics first"):** only steps whose control is on the page are shown and
+   counted, no waiting on a dark screen, Back works (PG-2, PG-3); the false words that people could see are corrected
+   (PG-4, PG-5, PG-10); the Marketplace and Search markers work (PG-7). The same 66 page visits were walked again at both sizes:
+   no step points at nothing.
+2. **Open, waiting for the owner:** markers on the exact fields and buttons, page by page, with the texts of steps that
+   cannot show yet corrected at the same time (PG-1, PG-6, PG-8, PG-9), and a test that fails when a step has no
+   marker (PG-11).

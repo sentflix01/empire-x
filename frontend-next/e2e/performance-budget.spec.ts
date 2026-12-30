@@ -32,7 +32,8 @@ test('app pages download no video except the feed banner clip, under 400 KB', as
   const loaded = paths(seen);
   expect(loaded.length).toBeLessThanOrEqual(1);
   for (const path of loaded) {
-    expect(path).toMatch(/^\/promo\/banner-\d+x\d+-v\d+\.mp4$/);
+    // The first built-in slide's clip (banner-website-960x360-v1); the other slides load only when shown.
+    expect(path).toMatch(/^\/promo\/banner-website-\d+x\d+-v\d+\.mp4$/);
     const size = await sizeOf(request, path);
     expect(size).toBeGreaterThan(0);
     expect(size).toBeLessThan(400 * KB);

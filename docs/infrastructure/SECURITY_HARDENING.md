@@ -84,7 +84,7 @@ Layer 7: Process         — Code review, npm audit in CI, post-mortems
 | Shared global rate limit | 🟢 Medium | 1 hour | Before running >1 instance (`RATE_LIMIT_STORE=all` + Redis) |
 | OWASP dependency audit | 🟡 High | 1 hour | Monthly (CI already has `npm audit --audit-level=high`) |
 | Penetration testing | 🟡 High | $5–20K | Before 50K users |
-| ~~CSRF: Origin check on the cookie routes~~ | ✅ Already in place (`requireTrustedOrigin`, `backend/index.ts`) | — | — |
+| ~~CSRF: Origin check on every write under `/api/auth`~~ | ✅ In place; sign-in routes added 2026-12-28 (`requireTrustedOrigin`, `backend/index.ts`) | — | — |
 
 ---
 

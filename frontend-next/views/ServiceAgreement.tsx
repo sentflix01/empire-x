@@ -112,6 +112,7 @@ function TermsContent() {
 const RETENTION: [string, string][] = [
   ['Account and profile', 'Until you delete your account. Then it is deleted or anonymised at once.'],
   ['Posts, comments, stories, reactions, follows, saved items and notifications', 'Until you delete them or your account. Stories are shown for 24 hours. Content our team removes is hidden at once and kept for 180 days after the decision or a closed appeal (1 year for child safety), even if you delete your account. Reported content is kept until its case ends.'],
+  ['Follow requests', 'Until the person answers or you cancel. A declined or cancelled request is kept for 30 days, then deleted. Deleted with your account.'],
   ['Your business page, website, products and uploaded photos', 'Until you delete them or your account. When you delete your account, they are erased at once. If a file cannot be deleted at that moment, we try again until it is gone. Anything in a past order, and products a customer reviewed, are emptied and hidden instead. A photo that another person also uses stays with their content. Reported or removed content stays hidden until its case ends.'],
   ['Bank details for getting paid, connections to other services and newsletter sign-ups on your website', 'Until you remove them or delete your account.'],
   ['Messages', 'Until you delete them or your account. Messages other people sent you stay in their account.'],
@@ -176,7 +177,7 @@ function PrivacyContent() {
           <li><strong>Sign-in:</strong> Google, if you choose &ldquo;Sign in with Google&rdquo;</li>
           <li><strong>AI features:</strong> what you type into the AI assistant or AI writing tools goes to the AI provider we have switched on: OpenAI, Google Gemini or Anthropic</li>
           <li><strong>Notifications:</strong> your browser&rsquo;s push service (for example Google, Apple or Mozilla) and Telegram, if you turn them on</li>
-          <li><strong>Maps and videos:</strong> OpenStreetMap tile servers and YouTube see your IP address when you view a map or play a video</li>
+          <li><strong>Maps and videos:</strong> OpenStreetMap tile servers and YouTube see your IP address when you view a map or play a video, or when a YouTube video plays by itself in the banner at the top of the feed</li>
           <li><strong>Barcode lookups:</strong> Open Food Facts receives the scanned barcode only</li>
           <li><strong>Error monitoring:</strong> Sentry receives technical error details, without your IP address</li>
         </ul>
