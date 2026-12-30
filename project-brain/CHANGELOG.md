@@ -5,6 +5,14 @@
 - Owner decision (DECISIONS 2026-12-30), now a working rule in `AGENTS.md`. The 12 sample photo scripts have JavaScript
   versions in `note/2026-12-11-sample-photos/scripts/`; the Python ones stay, marked superseded.
 
+## 2026-12-29 — Privacy settings always come from your own profile
+
+- A person with a business profile has several profile rows. "Who can message me", online status, the default comment
+  setting, the Privacy screen and the "Latest news" website section read whichever row came first, so a business
+  profile with the open defaults could override what the person chose. All now read the personal profile
+  (`ownProfileSql` in `backend/lib/personProfile.ts`).
+- Tests: `backend/test/db/privacyProfile.db.test.js`, `backend/test/db/siteNews.db.test.js`.
+
 ## 2026-12-29 — Follow requests: focus moves only after the list is drawn
 
 - Opening Friends from the follow request notice could sometimes leave the page unscrolled and unfocused, because the
