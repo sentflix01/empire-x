@@ -27,6 +27,11 @@
 - Owner decision: keep GitHub's default CodeQL setup. It cannot skip test files, so alerts in tests are dismissed as
   "Used in tests" (`note/2026-12-22-code-scanning/README.md`, "Update, 29 December 2026").
 
+## 2026-12-29 — Outbound requests check the address they connect to
+
+- Webhooks and external data sources check the server address at the moment of connecting, so a hostile DNS server can no
+  longer switch to a private address after the check. Replies are capped at 2 MB (64 KB for webhooks). Closes TD-030.
+
 ## 2026-12-29 — The landing page says "Social feed" everywhere
 
 - Owner decision (DECISIONS 2026-12-25, update of 29 Dec): the two-feeds lead, the "Two feeds" card and the animation's
@@ -507,6 +512,7 @@
 - Sample photos batch 124: seven dark or unclear photos replaced (Computer Training, Cosmetic Dentistry, Dairy Processing, Teacher Training, Fish Farm, Event Equipment, Bicycle Shop). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 125: eight dark, blurred or repeated photos replaced (Home Healthcare, Pilgrimage Tour, Aviation Training, Courier Service, Building Inspection, Farm Machinery, Fire Safety, Gym & Fitness). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 126: six dark, blurred or misleading photos replaced (Music Instruments, License Assistance, Graphic Design, Study Abroad, Medical Waste, Skin Care). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 127: six dark, repeated or unclear photos replaced (Driving School, Airport Greet, Barber Supply, Roadside Help, Farm Machinery, Immigration). Details in `note/2026-12-11-sample-photos/README.md`.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

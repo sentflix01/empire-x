@@ -524,6 +524,8 @@ export const A = {
 // H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.mjs, which is kept as the record of
 // the first pick. The photo record is in ../added_photos.json. Applied by add_items.mjs, merged by gen.mjs.
 export const H = {
+  // Was "2gONdtG-V0g", a dark car interior: now a driver's view of a sunny open road (batch 127).
+  "Driving School": "id:DSuVAnLnOpQ",
   // Was "7-Xj2RU-Wg0", candles in a church, no school: now an open book on a wooden table in daylight (batch 122).
   "Religious School": "id:TyLkABvK9Hk",
   // Was "ZH4FUYiaczY", hands and papers in the dark: now hands signing a paper on a bright wooden desk (batch 121).
@@ -632,6 +634,8 @@ export const H = {
 // B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.mjs, like H for the hero. Added in
 // batch 22 so that two types no longer share one About photo; picks.mjs keeps the first pick as the record.
 export const B = {
+  // Was "QE3l3VSM1vk", a small sign on a metal wall: now a red warning triangle at the roadside (batch 127).
+  "Roadside Help": "id:vmZuMQ0vjdU",
   // Was "ptVBlniJi50", a recording studio: now a shop wall of acoustic guitars (batch 126).
   "Music Instruments": "id:osCIMQl6Fu0",
   // Was "_dnc3j1oVlk", a dim field with a tiny tractor: now a planting machine and tractor at work (batch 125).
@@ -822,6 +826,10 @@ export const B = {
 // G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 // batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 export const G = {
+  // Was "CtRE4_4L7b8", a dim field from above: now a harvester and tractor from above in daylight (batch 127).
+  "Farm Machinery": {"CtRE4_4L7b8": "id:aAAXPgwyMtc"},
+  // Was "pu20JkUx--A", a black and white barber table: now hands holding up brushes and scissors (batch 127).
+  "Barber Supply": {"pu20JkUx--A": "id:KVVjmb3IIL8"},
   // Was "ZSPBhokqDMc", a blurred notebook: now a bright fan of colour swatches (batch 126).
   "Graphic Design": {"ZSPBhokqDMc": "id:7RQsi6bxJT4"},
   // Was "VJ2s0c20qCo", a blurred row of weights: now an exercise mat with small weights and a towel (batch 125).
@@ -894,7 +902,8 @@ export const G = {
   // Was "WrL6kj_HVgo", dark candles: now an open book under colourful stained glass windows (batch 113).
   "Religious School": {"WrL6kj_HVgo": "id:XQHdwzj8TD0"},
   // Was "xPEnDaek7AA", a dark corridor: now a row of airport luggage trolleys (batch 112).
-  "Airport Greet": {"xPEnDaek7AA": "id:kl36cAYfE60"},
+  // Was "kl36cAYfE60", a second photo of luggage trolleys: now a plane landing under a blue sky (batch 127).
+  "Airport Greet": {"xPEnDaek7AA": "id:8KLLgqHMAv4"},
   // Was "TuXr0bG9S54", a dark doorway: now two security cameras on a metal wall (batch 112).
   "Security Services": {"TuXr0bG9S54": "id:jJYLXHPgwWs"},
   // Was "TOyb9z2IVPQ", very dark soil: now soil falling from two hands over a field (batch 112).
@@ -1112,7 +1121,8 @@ export const G = {
   "Physiotherapy": {"LYn0koTX-oo": "id:QBzckSn4fpo"},
   // Was "htQznS-Rx7w", a photo credited to the company account "Kit (formerly ConvertKit)": now a desk globe with a compass and a magnifying glass (batch 58).
   // Was "omBHjKjjcVg", a dark globe: now a plane wing above the clouds (batch 122).
-  "Immigration": {"htQznS-Rx7w": "id:8z4OmNwEYN4"},
+  // Was "eUjufrdx_bM", a passport in the dark: now a passport on a suitcase, with a traveller behind (batch 127).
+  "Immigration": {"htQznS-Rx7w": "id:8z4OmNwEYN4", "eUjufrdx_bM": "id:5ZIa-CPzOPA"},
   // Was "PHRe-53FyRg", a photo credited to the company account "Vooglam Eyewear": now round black-rimmed glasses on orange paper (batch 58).
   "Eye Care & Optical": {"PHRe-53FyRg": "id:KnGXzF9q2gY"},
   // Was "7ejjxl579zI", a photo credited to the company account "dlxmedia.hu": now an audience seen from behind watching a speaker on a bright screen (batch 58).
