@@ -102,7 +102,7 @@ export default function BusinessProfile({ profile, business, user, isOwner }: Bu
   if (loading) return <div className="flex justify-center py-12"><div className="w-6 h-6 border-2 border-primary/30 border-t-primary rounded-full animate-spin" /></div>;
 
   return (
-    <div data-page-guide="profile-business-tab" className="space-y-0">
+    <div className="space-y-0">
       {/* Owner only: why the business isn't visible yet, and the one action that fixes it. */}
       {isOwner && business?.id && (
         <WebsiteStatusBanner businessId={String(business.id)} ownerId={String(profile.user_id)} businessCategory={biz.business_category} />
@@ -111,7 +111,7 @@ export default function BusinessProfile({ profile, business, user, isOwner }: Bu
       {/* Mini-Website Container */}
       <div className="bg-card rounded-2xl border border-border/50 overflow-hidden shadow-sm">
         {/* Website Navbar — static, not sticky (sticky causes z-index overlap with contact section) */}
-        <div className="bg-card border-b border-border/50 px-4 py-2.5 flex items-center justify-between gap-2 flex-wrap">
+        <div data-page-guide="profile-business-tab" className="bg-card border-b border-border/50 px-4 py-2.5 flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2 min-w-0">
             {biz.business_logo_url ? (
               /* SafeImage fills its nearest positioned parent: without this box the logo covered the whole bar. */

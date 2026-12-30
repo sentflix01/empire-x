@@ -407,7 +407,7 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
         {/* Below lg a column: centred on short screens; from 600 px tall the content goes to the
             top with the slider under it. From lg the two-column grid, the slider on the right. */}
         <div className={`${CONTAINER} relative flex h-full flex-col justify-center py-[clamp(0.75rem,3svh,2.5rem)] max-lg:[@media(min-height:600px)]:justify-start lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-14`}>
-          <div data-page-guide="landing-actions" className="min-w-0 shrink-0">
+          <div className="min-w-0 shrink-0">
             {/* Left-aligned with the headline; grows with the screen width (capped by its height). */}
             <GlobeLogo className="w-[clamp(3rem,min(15vw,11svh),4.5rem)] drop-shadow-2xl lg:w-[clamp(4rem,min(10vw,14svh),7rem)]" />
             {/* What the product is, with no border (owner, 25 Dec 2026: "Social business network"). */}
@@ -436,7 +436,7 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
                 </li>
               ))}
             </ol>
-            <div className="mt-[clamp(0.75rem,3.5svh,2.25rem)] flex flex-wrap items-center gap-3 [@media(max-height:599px)]:gap-2">
+            <div data-page-guide="landing-actions" className="mt-[clamp(0.75rem,3.5svh,2.25rem)] flex flex-wrap items-center gap-3 [@media(max-height:599px)]:gap-2">
               {/* Two doors, for everyone (owner, 25 Dec 2026): "Try it free", since not everyone sells
                   (a CV, a portfolio, an office page), and "Discover near you", since visitors look for
                   services and offices too, not only shops. */}
@@ -752,14 +752,14 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
       </section>
 
       {/* ── Final call to action ── */}
-      <section data-page-guide="landing-cta-section" aria-labelledby="landing-cta" className="bg-brand-blue py-20 text-white sm:py-24">
+      <section aria-labelledby="landing-cta" className="bg-brand-blue py-20 text-white sm:py-24">
         <div className={`${CONTAINER} text-center`}>
           <p className="text-sm font-semibold text-white">{tr('ctaEyebrow2', 'Founding businesses')}</p>
           <h2 id="landing-cta" className={`mt-3 ${H2}`}>{tr('ctaFounding2', 'Be one of the first on Nodbusiness.')}</h2>
           <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-white">
             {tr('ctaLead2', 'Build your website in minutes, change it whenever you want, and reach the people who find you.')}
           </p>
-          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+          <div data-page-guide="landing-cta-section" className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Link href="/register" className={ON_BLUE_PRIMARY}>
               {tr('tryFree', 'Try it free')}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

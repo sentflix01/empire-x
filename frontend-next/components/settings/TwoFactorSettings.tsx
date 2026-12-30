@@ -129,7 +129,7 @@ export default function TwoFactorSettings() {
 
   return (
     <div className="bg-card rounded-2xl border border-border/50 overflow-hidden mt-2">
-      <button type="button" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded}
+      <button data-page-guide="settings-two-factor" type="button" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded}
         className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-secondary/40 transition-colors">
         <div className="w-9 h-9 rounded-xl bg-success-subtle flex items-center justify-center shrink-0">
           <ShieldCheck className="w-4 h-4 text-success" aria-hidden="true" />

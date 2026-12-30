@@ -333,7 +333,7 @@ function ShowroomWizard() {
                   <p className="mt-1 text-sm text-muted-foreground">{t("showroomWizard.step1Desc")}</p>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                <div data-page-guide="showroom-create-category" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                   {CATEGORIES.map((cat, i) => {
                     const selected = category === cat.cat;
                     return (
@@ -417,7 +417,7 @@ function ShowroomWizard() {
                 </div>
 
                 {/* Search */}
-                <div className="relative mb-4">
+                <div data-page-guide="showroom-template-search" className="relative mb-4">
                   <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <input
                     value={search}
@@ -448,7 +448,7 @@ function ShowroomWizard() {
                 )}
 
                 {/* Start from scratch — blank canvas */}
-                <button
+                <button data-page-guide="showroom-blank"
                   type="button"
                   onClick={startFromScratch}
                   className="mb-4 flex w-full items-center gap-3 rounded-2xl border-2 border-dashed border-primary/50 bg-primary-subtle/60 p-4 text-left transition-all hover:border-primary hover:bg-primary-subtle hover:shadow-md hover:shadow-primary/10 dark:border-primary/30"
@@ -550,7 +550,7 @@ function ShowroomWizard() {
                                     </p>
                                   )}
                                 </div>
-                                <button
+                                <button data-page-guide="showroom-sample-use"
                                   type="button"
                                   onClick={() => customizeSample(sample.id)}
                                   className="inline-flex h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover px-4 text-xs font-bold text-white shadow-md shadow-primary/20 transition-all sm:h-9 sm:w-auto"

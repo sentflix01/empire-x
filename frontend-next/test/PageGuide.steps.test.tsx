@@ -87,14 +87,13 @@ describe('page guide steps', () => {
 
   it('talks about saving, not about something already done, when editing', () => {
     for (const [path, target, words] of [
-      ['/business/edit', 'biz-create-name', /tap Update Business/],
-      ['/products/edit', 'product-create-title', /tap Update Product/],
-      ['/business/create', 'biz-create-name', /tap Create Business/],
+      ['/business/edit', 'biz-create-submit', /tap Update Business/],
+      ['/products/edit', 'product-create-publish', /tap Update Product/],
+      ['/business/create', 'biz-create-submit', /tap Create Business/],
     ] as const) {
       nav.pathname = path;
       const view = render(<><div data-page-guide={target}>Form</div><PageGuide /></>);
       open();
-      press('Next');
       expect(screen.getByRole('dialog').textContent).toMatch(words);
       view.unmount();
     }

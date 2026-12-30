@@ -317,7 +317,7 @@ export default function BusinessRooms() {
   return (
     <div className="max-w-3xl mx-auto space-y-5">
       <div className="flex items-start justify-between gap-3 flex-wrap">
-        <div>
+        <div data-page-guide="rooms-header">
           <h1 className="font-display text-2xl font-bold">{LABEL[kind]}</h1>
           <p className="text-sm text-muted-foreground mt-0.5">
             {kind === 'equipment'
@@ -339,7 +339,7 @@ export default function BusinessRooms() {
       {plan.bookingClosed(kind === 'room' ? 'rooms' : 'rentals') && <PlanNote text={t('billing.toolNeeds.bookings')} tier="pro" businessId={businessId} testId="bookings-plan-note" />}
 
       {rentalsOn && (
-        <div role="tablist" aria-label="What you rent out" className="inline-flex rounded-full border border-border p-1">
+        <div data-page-guide="rooms-kinds" role="tablist" aria-label="What you rent out" className="inline-flex rounded-full border border-border p-1">
           {(equipmentOn ? ['room', 'vehicle', 'equipment'] as const : ['room', 'vehicle'] as const).map((k) => (
             <button key={k} type="button" role="tab" aria-selected={kind === k} onClick={() => { setKind(k); setEditing(null); setOpenCalendar(null); }}
               className={`rounded-full px-4 py-1.5 text-sm ${kind === k ? 'bg-primary text-primary-foreground' : ''}`}>
@@ -352,7 +352,7 @@ export default function BusinessRooms() {
       {editing === 'new' ? (
         <RoomEditor kind={kind} rental={rental} initial={{ ...EMPTY_FORM, licence_required: kind === 'vehicle' }} saving={saving} onSave={save} onCancel={() => setEditing(null)} />
       ) : (
-        <Button onClick={() => setEditing('new')} className="rounded-full"><Plus className="w-4 h-4 mr-1" aria-hidden="true" /> {kind === 'vehicle' ? 'Add a vehicle' : kind === 'equipment' ? 'Add a machine' : 'Add a room type'}</Button>
+        <Button data-page-guide="rooms-add" onClick={() => setEditing('new')} className="rounded-full"><Plus className="w-4 h-4 mr-1" aria-hidden="true" /> {kind === 'vehicle' ? 'Add a vehicle' : kind === 'equipment' ? 'Add a machine' : 'Add a room type'}</Button>
       )}
 
       {shown.length === 0 && editing !== 'new' && (
@@ -379,12 +379,12 @@ export default function BusinessRooms() {
                 </div>
                 <div className="flex shrink-0 gap-1">
                   {!room.active && <Button size="sm" variant="outline" className="rounded-full h-8" onClick={async () => { await updateRoom(businessId, room.id, { active: true }); await load(); }}>Show again</Button>}
-                  <button type="button" onClick={() => setEditing(room.id)} className="rounded-full p-2 hover:bg-secondary" aria-label={`Edit ${room.name}`}><Pencil className="w-4 h-4" /></button>
+                  <button data-page-guide="rooms-edit" type="button" onClick={() => setEditing(room.id)} className="rounded-full p-2 hover:bg-secondary" aria-label={`Edit ${room.name}`}><Pencil className="w-4 h-4" /></button>
                   {room.active && <button type="button" onClick={() => remove(room)} className="rounded-full p-2 hover:bg-secondary" aria-label={`Remove ${room.name}`}><Trash2 className="w-4 h-4" /></button>}
                 </div>
               </div>
             )}
-            <button type="button" className="text-sm font-medium text-primary" aria-expanded={openCalendar === room.id} onClick={() => setOpenCalendar(openCalendar === room.id ? null : room.id)}>
+            <button data-page-guide="rooms-calendar" type="button" className="text-sm font-medium text-primary" aria-expanded={openCalendar === room.id} onClick={() => setOpenCalendar(openCalendar === room.id ? null : room.id)}>
               {openCalendar === room.id ? 'Hide calendar' : 'Show calendar'}
             </button>
             {openCalendar === room.id && <RoomCalendar room={room} />}
@@ -393,7 +393,7 @@ export default function BusinessRooms() {
       </ul>
 
       <section aria-labelledby="upcoming-title" className="space-y-2">
-        <h2 id="upcoming-title" className="font-semibold">Upcoming bookings (next 60 days)</h2>
+        <h2 data-page-guide="rooms-bookings" id="upcoming-title" className="font-semibold">Upcoming bookings (next 60 days)</h2>
         {shownBookings.length === 0 ? <p className="text-sm text-muted-foreground">No bookings yet.</p> : (
           <ul className="divide-y divide-border/50 rounded-2xl border border-border/50 bg-card">
             {shownBookings.map((b) => (

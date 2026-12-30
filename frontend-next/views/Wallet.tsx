@@ -107,7 +107,7 @@ function Wallet() {
   );
 
   return (
-    <div data-page-guide="wallet-balance" className="max-w-lg mx-auto">
+    <div className="max-w-lg mx-auto">
         {/* Payment return banner */}
         {returnBanner === 'success' && (
           <div className="mb-4 flex items-center gap-3 p-4 rounded-2xl bg-success-subtle border border-success/30 text-success-subtle-foreground">

@@ -105,7 +105,7 @@ function ProductQuickScan() {
   };
 
   return (
-    <div data-page-guide="scan-viewfinder" className="mx-auto max-w-lg space-y-4 pb-40 md:pb-24">
+    <div className="mx-auto max-w-lg space-y-4 pb-40 md:pb-24">
       <Link href="/products/create" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {t('common.back')}
       </Link>
@@ -116,7 +116,7 @@ function ProductQuickScan() {
       <BarcodeScanner continuous onCode={(c) => { void onCode(c); }} />
 
       <section aria-label={t('quickScan.listLabel')} className="space-y-2">
-        <h2 className="text-sm font-semibold">{t('quickScan.scanned', { count: rows.length })}</h2>
+        <h2 data-page-guide="scan-result" className="text-sm font-semibold">{t('quickScan.scanned', { count: rows.length })}</h2>
         {rows.length === 0 && <p className="rounded-xl border border-dashed border-border p-4 text-center text-sm text-muted-foreground">{t('quickScan.empty')}</p>}
         <ul className="space-y-2">
           {rows.map((r) => (
@@ -175,7 +175,7 @@ function ProductQuickScan() {
                 ? t(missingName.length ? 'quickScan.needNamesPrices' : 'quickScan.needPrices', { count: missingPrice.length || missingName.length })
                 : t('quickScan.ready')}
             </p>
-            <button type="button" onClick={() => void saveAll()} disabled={saving || lookingUp > 0 || missingPrice.length > 0 || missingName.length > 0}
+            <button data-page-guide="scan-save" type="button" onClick={() => void saveAll()} disabled={saving || lookingUp > 0 || missingPrice.length > 0 || missingName.length > 0}
               className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-white disabled:opacity-50">
               {saving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}{t('quickScan.saveAll')}
             </button>

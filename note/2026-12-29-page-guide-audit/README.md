@@ -1,6 +1,6 @@
 # Page guide audit, 29 Dec 2026
 
-> Last reviewed: 2026-12-29
+> Last reviewed: 2026-12-30
 
 The owner asked for a page by page check that the **Page guide** works and points exactly at what its words describe.
 No app code was changed. Everything ran on the local stack
@@ -54,6 +54,21 @@ words aside, PG-10). Most of Orders, Edit Profile, own Profile and Sign in are r
    counted, no waiting on a dark screen, Back works (PG-2, PG-3); the false words that people could see are corrected
    (PG-4, PG-5, PG-10); the Marketplace and Search markers work (PG-7). The same 66 page visits were walked again at both sizes:
    no step points at nothing.
-2. **Open, waiting for the owner:** markers on the exact fields and buttons, page by page, with the texts of steps that
-   cannot show yet corrected at the same time (PG-1, PG-6, PG-8, PG-9), and a test that fails when a step has no
-   marker (PG-11).
+2. **Done, 30 Dec 2026 (owner: "Do page by page"):** every step points at one field, button or heading (PG-1, PG-6);
+   each text was checked against the page's code and names its real button (PG-8); Plan and billing, Showrooms,
+   Website texts, Rooms, Classes, Tours, Deliveries, Businesses, Account standing, Track, Forgot and Reset password,
+   Choose account, the rules pages and the payment result pages have guides of their own (PG-9);
+   `frontend-next/test/PageGuide.markers.test.ts` fails when a step has no marker (PG-11).
+
+## Seen on the way (30 Dec 2026), not changed
+
+| ID | Severity | Finding | Standard |
+|---|---|---|---|
+| PG-12 | Medium | **The heart on a product saves to a wishlist that no page shows.** `views/ProductDetail.tsx` writes to `/api/wishlists`, but no page lists it; Bookmarks reads only bookmarks and price alerts. The guide says only what is true: the heart stays filled. | Nielsen 1 |
+| PG-13 | Low | **"Near You" on Businesses is not about distance.** `views/Businesses.tsx` takes the most visited businesses that have a place on the map; the visitor's place is never used. The guide says "With a place on the map". | Nielsen 2 |
+| PG-14 | Low | **Hints for a mouse on phones:** Nearby says "Hover pin to preview, Double-click to open profile". | WCAG 2.2 SC 2.5.1 |
+| PG-15 | Low | **Deactivate Account and Google Sheets are buttons that only say "coming soon".** They are left out of the guides. | Nielsen 10 |
+
+The Page guide button is hidden on the sign-in, register and other account pages on purpose (`data-auth-page` in
+`app/globals.css`), so nothing covers the form.
+

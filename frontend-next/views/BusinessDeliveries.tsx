@@ -96,7 +96,7 @@ export default function BusinessDeliveries() {
   return (
     <div className="max-w-3xl mx-auto space-y-5" data-testid="deliveries-page">
       <div className="flex items-start justify-between gap-3 flex-wrap">
-        <div>
+        <div data-page-guide="deliveries-header">
           <h1 className="font-display text-2xl font-bold flex items-center gap-2"><PackageSearch className="w-6 h-6 text-primary" aria-hidden="true" /> Deliveries</h1>
           <p className="text-sm text-muted-foreground">Give each customer a tracking number. Move it on as the parcel travels; they see the step at /track and on your site.</p>
         </div>
@@ -108,11 +108,11 @@ export default function BusinessDeliveries() {
       </div>
 
       <form onSubmit={add} className="flex flex-wrap items-end gap-2 rounded-2xl border border-border/50 bg-card p-4">
-        <div className="flex-1 min-w-[12rem] space-y-1">
+        <div data-page-guide="deliveries-note" className="flex-1 min-w-[12rem] space-y-1">
           <Label htmlFor="delivery-note">Your note (only you see it)</Label>
           <Input id="delivery-note" value={note} maxLength={120} placeholder="Bole → Adama, 2 boxes, for Hana" onChange={(e) => setNote(e.target.value)} className="h-11" />
         </div>
-        <Button type="submit" disabled={busy === 'new'} className="rounded-full h-11">
+        <Button data-page-guide="deliveries-new" type="submit" disabled={busy === 'new'} className="rounded-full h-11">
           {busy === 'new' ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <><Plus className="w-4 h-4 mr-1" aria-hidden="true" /> New tracking number</>}
         </Button>
       </form>
@@ -133,11 +133,11 @@ export default function BusinessDeliveries() {
                   {d.label && <p className="text-sm text-muted-foreground">{d.label}</p>}
                 </div>
                 <div className="flex gap-1">
-                  <Button type="button" size="sm" variant="outline" className="rounded-full" onClick={() => copy(d)}><Copy className="w-3.5 h-3.5 mr-1" aria-hidden="true" /> Copy link</Button>
+                  <Button data-page-guide="deliveries-copy" type="button" size="sm" variant="outline" className="rounded-full" onClick={() => copy(d)}><Copy className="w-3.5 h-3.5 mr-1" aria-hidden="true" /> Copy link</Button>
                   <Button type="button" size="sm" variant="ghost" className="rounded-full" aria-label={`Remove ${prettyRef(d.ref)}`} onClick={() => remove(d)} disabled={busy === d.id}><Trash2 className="w-4 h-4" aria-hidden="true" /></Button>
                 </div>
               </div>
-              <div role="group" aria-label={`Status of ${prettyRef(d.ref)}`} className="flex flex-wrap gap-2">
+              <div data-page-guide="deliveries-steps" role="group" aria-label={`Status of ${prettyRef(d.ref)}`} className="flex flex-wrap gap-2">
                 {TRACKING_STEPS.map((s) => (
                   <button key={s.status} type="button" aria-pressed={d.status === s.status} disabled={busy === d.id}
                     onClick={() => d.status !== s.status && move(d, s.status)}

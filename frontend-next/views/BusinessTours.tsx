@@ -189,7 +189,7 @@ export default function BusinessTours() {
   return (
     <div className="max-w-3xl mx-auto space-y-5">
       <div className="flex items-start justify-between gap-3 flex-wrap">
-        <div>
+        <div data-page-guide="tours-header">
           <h1 className="font-display text-2xl font-bold">Tours</h1>
           <p className="text-sm text-muted-foreground mt-0.5">Travellers book seats on your site&apos;s &quot;Tours &amp; departures&quot; section. Requests hold the seats for 48 hours; confirm them on <Link href="/orders" className="text-primary underline-offset-4 hover:underline">Orders</Link>.</p>
         </div>
@@ -206,7 +206,7 @@ export default function BusinessTours() {
 
       {editing === 'new'
         ? <TourEditor initial={EMPTY} saving={saving} onSave={save} onCancel={() => setEditing(null)} />
-        : <Button onClick={() => setEditing('new')} className="rounded-full"><Plus className="w-4 h-4 mr-1" aria-hidden="true" /> Add a tour</Button>}
+        : <Button data-page-guide="tours-add" onClick={() => setEditing('new')} className="rounded-full"><Plus className="w-4 h-4 mr-1" aria-hidden="true" /> Add a tour</Button>}
 
       {tours.length === 0 && editing !== 'new' && (
         <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">No tours yet. Add a tour, then its departure dates with seats.</p>
@@ -231,7 +231,7 @@ export default function BusinessTours() {
                 </div>
                 <div className="flex shrink-0 gap-1">
                   {!tour.active && <Button size="sm" variant="outline" className="rounded-full h-8" onClick={async () => { await updateTour(businessId, tour.id, { active: true }); await load(); }}>Show again</Button>}
-                  <button type="button" onClick={() => setEditing(tour.id)} className="rounded-full p-2 hover:bg-secondary" aria-label={`Edit ${tour.name}`}><Pencil className="w-4 h-4" /></button>
+                  <button data-page-guide="tours-edit" type="button" onClick={() => setEditing(tour.id)} className="rounded-full p-2 hover:bg-secondary" aria-label={`Edit ${tour.name}`}><Pencil className="w-4 h-4" /></button>
                   {tour.active && <button type="button" className="rounded-full p-2 hover:bg-secondary" aria-label={`Remove ${tour.name}`} onClick={async () => {
                     if (!window.confirm(`Remove "${tour.name}"? Tours with bookings are hidden from your site instead.`)) return;
                     try { const r = await removeTour(businessId, tour.id); toast.success(r.hidden ? 'Hidden from your site (it has bookings)' : 'Tour removed'); await load(); } catch { toast.error('Could not remove the tour'); }

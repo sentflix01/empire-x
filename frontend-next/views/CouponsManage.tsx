@@ -116,17 +116,17 @@ function CouponsManage() {
   };
 
   return (
-      <div data-page-guide="coupons-header" className="max-w-2xl mx-auto">
+      <div className="max-w-2xl mx-auto">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-3">
+          <div data-page-guide="coupons-header" className="flex items-center gap-3">
             <Tag className="w-6 h-6 text-primary" />
             <div>
               <h1 className="font-display text-2xl font-bold">{t('common.coupons')}</h1>
               <p className="text-sm text-muted-foreground">Create discount codes for your customers. {t('coupons.allBusinesses')}</p>
             </div>
           </div>
-          <Button
+          <Button data-page-guide="coupons-create-btn"
             onClick={() => setShowForm(!showForm)}
             disabled={locked}
             size="sm"
@@ -231,11 +231,11 @@ function CouponsManage() {
 
               return (
                 <div key={c.id} className={`bg-card rounded-2xl border p-4 transition-opacity ${isInactive ? "opacity-60 border-border/30" : "border-border/50"}`}>
-                  <div className="flex items-start justify-between">
+                  <div data-page-guide="coupons-list" className="flex items-start justify-between">
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
                         <span className="font-mono font-bold text-lg tracking-widest text-primary">{c.code}</span>
-                        <button onClick={() => handleCopy(c.code)} className="p-1 rounded hover:bg-secondary transition-colors">
+                        <button data-page-guide="coupons-copy" onClick={() => handleCopy(c.code)} className="p-1 rounded hover:bg-secondary transition-colors">
                           {copied === c.code ? <Check className="w-3.5 h-3.5 text-success" /> : <Copy className="w-3.5 h-3.5 text-muted-foreground" />}
                         </button>
                         {isInactive && <Badge variant="outline" className="text-xs text-destructive border-destructive/30">{isExpired ? t('coupons.expired') : isExhausted ? "Used up" : t('common.inactive')}</Badge>}
@@ -245,14 +245,14 @@ function CouponsManage() {
                         {Number(c.min_order) > 0 && <span className="text-muted-foreground font-normal"> on orders over {formatAmount(c.min_order)} ETB</span>}
                       </p>
                       <div className="flex items-center gap-3 mt-1.5 text-xs text-muted-foreground">
-                        <span>Used: {c.usage_count}{c.usage_limit ? `/${c.usage_limit}` : ""}</span>
+                        <span data-page-guide="coupons-usage">Used: {c.usage_count}{c.usage_limit ? `/${c.usage_limit}` : ""}</span>
                         {c.expires_at && <span>Expires: {fromNow(c.expires_at)}</span>}
                       </div>
                     </div>
                     <button onClick={() => handleDelete(c.id)} aria-label={t('coupons.deleteCoupon', { code: c.code })} className="p-2 rounded-full hover:bg-destructive-subtle hover:text-destructive text-muted-foreground transition-colors ml-2">
                       <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </button>
-                    <button onClick={() => handleToggle(c.id)}
+                    <button data-page-guide="coupons-toggle" onClick={() => handleToggle(c.id)}
                       className={`p-2 rounded-full transition-colors ml-1 ${c.is_active ? 'text-success hover:bg-success-subtle' : 'text-muted-foreground hover:bg-secondary'}`}
                       title={c.is_active ? 'Pause coupon' : 'Activate coupon'}>
                       {c.is_active

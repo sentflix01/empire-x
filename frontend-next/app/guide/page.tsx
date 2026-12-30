@@ -14,7 +14,7 @@ export default function Page() {
   return (
     <GuideLayout title="Rules for your website">
       <p className="text-sm">Before you publish, Nodbusiness shows you which of these topics your website touches. Read each one: you will be asked to confirm that you have read it and that you are responsible for your content.</p>
-      <ul className="divide-y divide-border/50 rounded-2xl border border-border/50" data-testid="guide-index">
+      <ul data-page-guide="rules-list" className="divide-y divide-border/50 rounded-2xl border border-border/50" data-testid="guide-index">
         {GUIDE.map((g) => (
           <li key={g.slug} className="p-4">
             <Link href={`/guide/${g.slug}`} className="font-semibold text-primary underline-offset-2 hover:underline">{g.title}</Link>

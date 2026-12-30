@@ -15,7 +15,11 @@ type GuideStep = { key: string; target: string; title: string; description: stri
 // Never opened by itself on these pages: sign-in forms, and the landing page,
 // where a covering guide would block "Start free" and the header controls on a
 // first visit (owner, 2026-11-14). The "?" launcher still opens it on request.
-const NO_AUTO_OPEN = new Set(['LOGIN', 'REGISTER', 'FORGOT', 'RESET', 'LANDING']);
+// Nor on a business's own website, where a visitor came for the business, in the
+// Studio, which has hints of its own, or on pages people open to read one thing.
+const NO_AUTO_OPEN = new Set(['LOGIN', 'REGISTER', 'FORGOT', 'RESET', 'LANDING', 'CHOOSE-ACCT',
+  'SHOWROOM-VIEW', 'SHOWROOM-CREATE', 'SHOWROOM-SAMPLES', 'SHOWROOM-TEMPLATES',
+  'TRACK', 'RULES', 'GUIDELINES', 'ORDER-SUCCESS', 'ORDER-CANCEL']);
 /**
  * Set when someone skips a guide. Guides then stop opening by themselves on
  * every other page (QA audit D-20: the tour covered each new page); the Page
@@ -93,6 +97,15 @@ function getTourId(pathname: string): string {
   if (pathname === '/privacy') return 'PRIVACY';
   if (pathname === '/admin/devops') return 'DEVOPS';
   if (pathname === '/admin') return 'ADMIN';
+  if (pathname === '/business/website') return 'BIZ-WEBSITE';
+  if (pathname === '/business/rooms') return 'BIZ-ROOMS';
+  if (pathname === '/business/classes') return 'BIZ-CLASSES';
+  if (pathname === '/business/tours') return 'BIZ-TOURS';
+  if (pathname === '/business/deliveries') return 'BIZ-DELIVERIES';
+  if (pathname === '/account/standing') return 'STANDING';
+  if (pathname === '/track' || pathname.startsWith('/track/')) return 'TRACK';
+  if (pathname === '/guide' || pathname.startsWith('/guide/')) return 'RULES';
+  if (pathname === '/community-guidelines') return 'GUIDELINES';
   return 'GENERIC';
 }
 
@@ -126,12 +139,11 @@ function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideSte
         make('landingDemo',           '[data-page-guide="landing-demo-btn"]'),
         make('landingGuest',          '[data-page-guide="landing-guest"]'),
         make('landingStats',          '[data-page-guide="landing-stats"]'),
-        make('landingModules',        '[data-page-guide="landing-modules"]'),
         make('landingCta',            '[data-page-guide="landing-cta-section"]'),
       ];
     case 'REGISTER':
       return [
-        make('registerPage',     '[data-page-guide="register-page"]'),
+        make('registerPage',     '[data-page-guide="auth-heading"]'),
         make('registerGoogle',   '[data-page-guide="register-google"]'),
         make('registerEmail',    '[data-page-guide="register-email"]'),
         make('registerPassword', '[data-page-guide="register-password"]'),
@@ -171,10 +183,12 @@ function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideSte
       ];
     case 'EXPLORE':
       return [
-        make('exploreHeader',     '[data-page-guide="explore-trending"]'),
-        make('exploreFeatured',   '[data-page-guide="explore-featured"]'),
-        make('exploreCategories', '[data-page-guide="explore-categories"]'),
-        make('exploreEnd',        '[data-page-guide="explore-trending"]'),
+        make('exploreHeader', '[data-page-guide="explore-trending"]'),
+        make('exploreHashtags', '[data-page-guide="explore-hashtags"]'),
+        make('explorePosts', '[data-page-guide="explore-posts"]'),
+        make('exploreProducts', '[data-page-guide="explore-products"]'),
+        make('exploreWebsites', '[data-page-guide="explore-websites"]'),
+        make('explorePeople', '[data-page-guide="explore-people"]'),
       ];
     case 'SEARCH':
       return [
@@ -193,41 +207,45 @@ function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideSte
       ];
     case 'PRODUCT-DETAIL':
       return [
-        make('productImages',   '[data-page-guide="product-images"]'),
-        make('productTitle',    '[data-page-guide="product-title"]'),
-        make('productCategory', '[data-page-guide="product-category"]'),
-        make('productAddCart',  '[data-page-guide="product-add-cart"]'),
-        make('productBuyNow',   '[data-page-guide="product-buy-now"]'),
-        make('productRequest',  '[data-page-guide="product-request"]'),
-        make('productSeller',   '[data-page-guide="product-seller"]'),
-        make('productEnd',      '[data-page-guide="product-add-cart"]'),
+        make('productImages', '[data-page-guide="product-images"]'),
+        make('productTitle', '[data-page-guide="product-title"]'),
+        make('productStock', '[data-page-guide="product-stock"]'),
+        make('productSeller', '[data-page-guide="product-seller"]'),
+        make('productMessage', '[data-page-guide="product-message"]'),
+        make('productBuyNow', '[data-page-guide="product-buy-now"]'),
+        make('productAddCart', '[data-page-guide="product-add-cart"]'),
+        make('productSave', '[data-page-guide="product-save"]'),
+        make('productAlert', '[data-page-guide="product-alert"]'),
       ];
     case 'PRODUCT-CREATE':
     case 'PRODUCT-EDIT':
       return [
-        make('productCreateTitle',    '[data-page-guide="product-create-title"]'),
-        make('productCreateDesc',     '[data-page-guide="product-create-desc"]'),
+        make('productCreateScan', '[data-page-guide="product-create-scan"]'),
+        make('productCreateImages', '[data-page-guide="product-create-images"]'),
+        make('productCreateTitle', '[data-page-guide="product-create-title"]'),
+        make('productCreateDesc', '[data-page-guide="product-create-desc"]'),
+        make('productCreatePrice', '[data-page-guide="product-create-price"]'),
+        make('productCreateStock', '[data-page-guide="product-create-stock"]'),
         make('productCreateCategory', '[data-page-guide="product-create-category"]'),
-        make('productCreateImages',   '[data-page-guide="product-create-images"]'),
-        make('productCreatePrice',    '[data-page-guide="product-create-price"]'),
-        make('productCreateStock',    '[data-page-guide="product-create-stock"]'),
-        make('productCreatePublish',  '[data-page-guide="product-create-publish"]'),
-        make(pathname.startsWith('/products/edit') ? 'productEditEnd' : 'productCreateEnd',      '[data-page-guide="product-create-title"]'),
+        make('productCreateBusiness', '[data-page-guide="product-create-business"]'),
+        make('productCreateStatus', '[data-page-guide="product-create-status"]'),
+        make(pathname.startsWith('/products/edit') ? 'productEditEnd' : 'productCreateEnd', '[data-page-guide="product-create-publish"]'),
       ];
     case 'PRODUCT-SCAN':
       return [
         make('scanViewfinder', '[data-page-guide="scan-viewfinder"]'),
-        make('scanTorch',      '[data-page-guide="scan-torch"]'),
-        make('scanResult',     '[data-page-guide="scan-result"]'),
+        make('scanTorch', '[data-page-guide="scan-torch"]'),
+        make('scanResult', '[data-page-guide="scan-result"]'),
+        make('scanSave', '[data-page-guide="scan-save"]'),
       ];
     case 'CART':
       return [
-        make('cartItems',    '[data-page-guide="cart-items"]'),
+        make('cartItems', '[data-page-guide="cart-items"]'),
         make('cartQuantity', '[data-page-guide="cart-quantity"]'),
-        make('cartRemove',   '[data-page-guide="cart-remove"]'),
-        make('cartSummary',  '[data-page-guide="cart-summary"]'),
+        make('cartRemove', '[data-page-guide="cart-remove"]'),
         make('cartCheckout', '[data-page-guide="cart-checkout"]'),
-        make('cartEnd',      '[data-page-guide="cart-items"]'),
+        make('cartCheckoutShop', '[data-page-guide="cart-checkout-shop"]'),
+        make('cartSummary', '[data-page-guide="cart-summary"]'),
       ];
     case 'ORDERS':
       return [
@@ -258,7 +276,6 @@ function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideSte
         make('messagesList',   '[data-page-guide="messages-list"]'),
         make('messagesSearch', '[data-page-guide="messages-search"]'),
         make('messagesNew',    '[data-page-guide="messages-new"]'),
-        make('messagesEnd',    '[data-page-guide="messages-header"]'),
       ];
     case 'CHATROOM':
       return [
@@ -286,23 +303,20 @@ function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideSte
     case 'BOOKMARKS':
       return [
         make('bookmarksHeader', '[data-page-guide="bookmarks-header"]'),
-        make('bookmarksTabs',   '[data-page-guide="bookmarks-tabs"]'),
-        make('bookmarksList',   '[data-page-guide="bookmarks-list"]'),
-        make('bookmarksEnd',    '[data-page-guide="bookmarks-header"]'),
+        make('bookmarksTabs', '[data-page-guide="bookmarks-tabs"]'),
+        make('bookmarksList', '[data-page-guide="bookmarks-list"]'),
       ];
     case 'NEARBY':
       return [
-        make('nearbyMap',     '[data-page-guide="nearby-map"]'),
-        make('nearbyLocate',  '[data-page-guide="nearby-locate"]'),
-        make('nearbyFilters', '[data-page-guide="nearby-filters"]'),
-        make('nearbyMarker',  '[data-page-guide="nearby-marker"]'),
-        make('nearbyEnd',     '[data-page-guide="nearby-map"]'),
+        make('nearbyLocate', '[data-page-guide="nearby-locate"]'),
+        make('nearbyFilters', '[data-page-guide="distance-range"]'),
+        make('nearbyMap', '[data-page-guide="nearby-map"]'),
+        make('nearbyList', '[data-page-guide="nearby-list"]'),
       ];
     case 'HASHTAG':
       return [
-        make('hashtagHeader',    '[data-page-guide="hashtag-header"]'),
-        make('hashtagFollowBtn', '[data-page-guide="hashtag-follow-btn"]'),
-        make('hashtagPosts',     '[data-page-guide="hashtag-posts"]'),
+        make('hashtagHeader', '[data-page-guide="hashtag-header"]'),
+        make('hashtagPosts', '[data-page-guide="hashtag-posts"]'),
       ];
     case 'PROFILE-OWN':
       return [
@@ -330,86 +344,101 @@ function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideSte
         make('profileEditBio',      '[data-page-guide="profile-edit-bio"]'),
         make('profileEditLocation', '[data-page-guide="profile-edit-location"]'),
         make('profileEditTicker',   '[data-page-guide="profile-edit-ticker"]'),
-        make('profileEditEnd',      '[data-page-guide="profile-edit-avatar"]'),
+        make('profileEditEnd',      '[data-page-guide="profile-edit-save"]'),
       ];
     case 'SHOWROOMS':
       return [
         make('showroomsHeader', '[data-page-guide="showrooms-header"]'),
+        make('showroomsCreate', '[data-page-guide="showrooms-create"]'),
         make('showroomsSearch', '[data-page-guide="showrooms-search"]'),
-        make('showroomsGrid',   '[data-page-guide="showrooms-grid"]'),
-        make('showroomsEnd',    '[data-page-guide="showrooms-grid"]'),
+        make('showroomsMine', '[data-page-guide="showrooms-mine"]'),
+        make('showroomsCategories', '[data-page-guide="showrooms-categories"]'),
+        make('showroomsGrid', '[data-page-guide="showrooms-grid"]'),
       ];
     case 'SHOWROOM-VIEW':
       return [
-        make('showroomHero',     '[data-page-guide="showroom-hero"]'),
-        make('showroomSections', '[data-page-guide="showroom-sections"]'),
+        make('showroomHero', '[data-page-guide="showroom-hero"]'),
+        make('showroomOwner', '[data-page-guide="showroom-owner"]'),
         make('showroomProducts', '[data-page-guide="showroom-products"]'),
-        make('showroomContact',  '[data-page-guide="showroom-contact"]'),
-        make('showroomViewEnd',  '[data-page-guide="showroom-hero"]'),
+        make('showroomContact', '[data-page-guide="showroom-contact"]'),
+        make('showroomReviews', '[data-page-guide="showroom-reviews"]'),
       ];
     case 'SHOWROOM-CREATE':
     case 'SHOWROOM-SAMPLES':
     case 'SHOWROOM-TEMPLATES':
       return [
-        make('showroomCreateName',    '[data-page-guide="showroom-create-name"]'),
-        make('showroomCreateCategory','[data-page-guide="showroom-create-category"]'),
-        make('showroomTemplates',     '[data-page-guide="showroom-templates"]'),
-        make('showroomBuilder',       '[data-page-guide="showroom-builder"]'),
+        make('showroomCreateCategory', '[data-page-guide="showroom-create-category"]'),
+        make('showroomTemplateSearch', '[data-page-guide="showroom-template-search"]'),
+        make('showroomBlank', '[data-page-guide="showroom-blank"]'),
+        make('showroomTemplates', '[data-page-guide="showroom-templates"]'),
+        make('showroomSampleUse', '[data-page-guide="showroom-sample-use"]'),
+        make('showroomCreateName', '[data-page-guide="showroom-create-name"]'),
+        make('showroomBuilder', '[data-page-guide="showroom-builder"]'),
         make('showroomSectionEditor', '[data-page-guide="showroom-section-editor"]'),
-        make('showroomPreview',       '[data-page-guide="showroom-preview"]'),
-        make('showroomPublish',       '[data-page-guide="showroom-publish"]'),
-        make('showroomCreateEnd',     '[data-page-guide="showroom-publish"]'),
+        make('showroomPreview', '[data-page-guide="showroom-preview"]'),
+        make('showroomStyle', '[data-page-guide="showroom-style"]'),
+        make('showroomSave', '[data-page-guide="showroom-save"]'),
+        make('showroomPublish', '[data-page-guide="showroom-publish"]'),
       ];
     case 'BIZ-CREATE':
     case 'BIZ-EDIT':
       return [
-        make('bizCreateName',        '[data-page-guide="biz-create-name"]'),
-        make('bizCreateCategory',    '[data-page-guide="biz-create-category"]'),
+        make('bizCreateLogo', '[data-page-guide="biz-create-logo"]'),
+        make('bizCreateCover', '[data-page-guide="biz-create-cover"]'),
+        make('bizCreateName', '[data-page-guide="biz-create-name"]'),
         make('bizCreateDescription', '[data-page-guide="biz-create-description"]'),
-        make('bizCreateLogo',        '[data-page-guide="biz-create-logo"]'),
-        make('bizCreateColor',       '[data-page-guide="biz-create-color"]'),
-        make('bizCreateSubmit',      '[data-page-guide="biz-create-submit"]'),
-        make(pathname === '/business/edit' ? 'bizEditEnd' : 'bizCreateEnd',         '[data-page-guide="biz-create-name"]'),
+        make('bizCreateCategory', '[data-page-guide="biz-create-category"]'),
+        make('bizCreateContact', '[data-page-guide="biz-create-contact"]'),
+        make('bizCreatePublic', '[data-page-guide="biz-create-public"]'),
+        make('bizCreateColor', '[data-page-guide="biz-create-color"]'),
+        make(pathname === '/business/edit' ? 'bizEditEnd' : 'bizCreateEnd', '[data-page-guide="biz-create-submit"]'),
       ];
     case 'INVENTORY':
       return [
-        make('inventoryHeader',      '[data-page-guide="inventory-header"]'),
-        make('inventoryAddBtn',      '[data-page-guide="inventory-add-btn"]'),
-        make('inventorySearch',      '[data-page-guide="inventory-search"]'),
-        make('inventoryFilters',     '[data-page-guide="inventory-filters"]'),
+        make('inventoryHeader', '[data-page-guide="inventory-header"]'),
+        make('inventoryAddBtn', '[data-page-guide="inventory-add-btn"]'),
+        make('inventoryScan', '[data-page-guide="inventory-scan"]'),
+        make('inventoryImport', '[data-page-guide="inventory-import"]'),
+        make('inventoryTiles', '[data-page-guide="inventory-tiles"]'),
+        make('inventorySearch', '[data-page-guide="inventory-search"]'),
         make('inventoryProductCard', '[data-page-guide="inventory-product-card"]'),
-        make('inventoryBulkActions', '[data-page-guide="inventory-bulk-actions"]'),
-        make('inventoryEnd',         '[data-page-guide="inventory-header"]'),
       ];
     case 'SUBSCRIPTION':
       return [
-        make('subHeader',   '[data-page-guide="sub-header"]'),
-        make('subFeatures', '[data-page-guide="sub-features"]'),
-        make('subPlans',    '[data-page-guide="sub-plans"]'),
+        make('subHeader', '[data-page-guide="sub-header"]'),
+        make('subBusiness', '[data-page-guide="sub-business"]'),
+        make('subCurrent', '[data-page-guide="sub-current"]'),
+        make('subUsage', '[data-page-guide="sub-usage"]'),
+        make('subCancel', '[data-page-guide="sub-cancel"]'),
+        make('subPlans', '[data-page-guide="sub-plans"]'),
+        make('subCurrency', '[data-page-guide="sub-currency"]'),
         make('subCheckout', '[data-page-guide="sub-checkout-btn"]'),
-        make('subEnd',      '[data-page-guide="sub-header"]'),
+        make('subFeatures', '[data-page-guide="sub-features"]'),
+        make('subHistory', '[data-page-guide="sub-history"]'),
       ];
     case 'REFERRAL':
       return [
-        make('referralCode',  '[data-page-guide="referral-code"]'),
-        make('referralCopy',  '[data-page-guide="referral-copy"]'),
         make('referralStats', '[data-page-guide="referral-stats"]'),
+        make('referralCode', '[data-page-guide="referral-code"]'),
+        make('referralCopy', '[data-page-guide="referral-copy"]'),
         make('referralShare', '[data-page-guide="referral-share"]'),
+        make('referralApply', '[data-page-guide="referral-apply"]'),
       ];
     case 'SCORECARD':
       return [
-        make('scorecardScore',      '[data-page-guide="scorecard-score"]'),
-        make('scorecardStreak',     '[data-page-guide="scorecard-streak"]'),
-        make('scorecardBadges',     '[data-page-guide="scorecard-badges"]'),
-        make('scorecardMilestones', '[data-page-guide="scorecard-milestones"]'),
-        make('scorecardEnd',        '[data-page-guide="scorecard-score"]'),
+        make('scorecardScore', '[data-page-guide="scorecard-score"]'),
+        make('scorecardSignals', '[data-page-guide="scorecard-signals"]'),
+        make('scorecardDimensions', '[data-page-guide="scorecard-dimensions"]'),
+        make('scorecardRefresh', '[data-page-guide="scorecard-refresh"]'),
       ];
     case 'COUPONS':
       return [
-        make('couponsHeader',   '[data-page-guide="coupons-header"]'),
-        make('couponsList',     '[data-page-guide="coupons-list"]'),
-        make('couponsCreateBtn','[data-page-guide="coupons-create-btn"]'),
-        make('couponsUsage',    '[data-page-guide="coupons-usage"]'),
+        make('couponsHeader', '[data-page-guide="coupons-header"]'),
+        make('couponsCreateBtn', '[data-page-guide="coupons-create-btn"]'),
+        make('couponsList', '[data-page-guide="coupons-list"]'),
+        make('couponsCopy', '[data-page-guide="coupons-copy"]'),
+        make('couponsUsage', '[data-page-guide="coupons-usage"]'),
+        make('couponsToggle', '[data-page-guide="coupons-toggle"]'),
       ];
     case 'MY-BUSINESS':
       return [
@@ -419,45 +448,147 @@ function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideSte
       ];
     case 'ANALYTICS':
       return [
-        make('analyticsHeader',   '[data-page-guide="analytics-header"]'),
-        make('analyticsTiles',    '[data-page-guide="analytics-tiles"]'),
-        make('analyticsChart',    '[data-page-guide="analytics-chart"]'),
-        make('analyticsTopPosts', '[data-page-guide="analytics-top-posts"]'),
-        make('analyticsEnd',      '[data-page-guide="analytics-header"]'),
+        make('analyticsHeader', '[data-page-guide="analytics-header"]'),
+        make('analyticsExport', '[data-page-guide="analytics-export"]'),
+        make('analyticsBusiness', '[data-page-guide="analytics-business"]'),
+        make('analyticsTiles', '[data-page-guide="analytics-tiles"]'),
+        make('analyticsLocked', '[data-page-guide="analytics-locked"]'),
+        make('analyticsChart', '[data-page-guide="analytics-chart"]'),
+        make('analyticsProducts', '[data-page-guide="analytics-products"]'),
+        make('analyticsOrders', '[data-page-guide="analytics-orders"]'),
       ];
     case 'SETTINGS':
     case 'ACCOUNT':
       return [
-        make('settingsHeader',        '[data-page-guide="settings-header"]'),
-        make('settingsEmail',         '[data-page-guide="settings-email"]'),
-        make('settingsPassword',      '[data-page-guide="settings-password"]'),
-        make('settingsLanguage',      '[data-page-guide="settings-language"]'),
-        make('settingsTheme',         '[data-page-guide="settings-theme"]'),
+        make('settingsHeader', '[data-page-guide="settings-header"]'),
+        make('settingsEdit', '[data-page-guide="settings-edit"]'),
+        make('settingsEmail', '[data-page-guide="settings-email"]'),
+        make('settingsPassword', '[data-page-guide="settings-password"]'),
+        make('settingsTwoFactor', '[data-page-guide="settings-two-factor"]'),
         make('settingsNotifications', '[data-page-guide="settings-notifications"]'),
-        make('settingsDanger',        '[data-page-guide="settings-danger"]'),
-        make('settingsEnd',           '[data-page-guide="settings-header"]'),
       ];
     case 'PRIVACY':
       return [
-        make('privacyHeader',     '[data-page-guide="privacy-header"]'),
+        make('privacyHeader', '[data-page-guide="privacy-header"]'),
+        make('privacyMessages', '[data-page-guide="privacy-messages"]'),
         make('privacyVisibility', '[data-page-guide="privacy-visibility"]'),
-        make('privacyBlocked',    '[data-page-guide="privacy-blocked"]'),
-        make('privacyExport',     '[data-page-guide="privacy-export"]'),
-        make('privacyEnd',        '[data-page-guide="privacy-header"]'),
+        make('privacyBlocked', '[data-page-guide="privacy-blocked"]'),
+        make('privacyStanding', '[data-page-guide="privacy-standing"]'),
+        make('privacyExport', '[data-page-guide="privacy-export"]'),
+        make('privacyDelete', '[data-page-guide="privacy-delete"]'),
       ];
     case 'ADMIN':
       return [
-        make('adminHeader',     '[data-page-guide="admin-header"]'),
-        make('adminStats',      '[data-page-guide="admin-stats"]'),
-        make('adminUsers',      '[data-page-guide="admin-users"]'),
-        make('adminFlags',      '[data-page-guide="admin-flags"]'),
-        make('adminModeration', '[data-page-guide="admin-moderation"]'),
+        make('adminHeader', '[data-page-guide="admin-header"]'),
+        make('adminStats', '[data-page-guide="admin-stats"]'),
+        make('adminUsers', '[data-page-guide="admin-tab-users"]'),
+        make('adminModeration', '[data-page-guide="admin-tab-reports"]'),
+        make('adminAppeals', '[data-page-guide="admin-tab-appeals"]'),
+        make('adminVerify', '[data-page-guide="admin-tab-verify"]'),
+        make('adminFlags', '[data-page-guide="admin-tab-flags"]'),
+        make('adminPlatform', '[data-page-guide="admin-tab-platform"]'),
       ];
     case 'DEVOPS':
       return [
         make('devopsHeader', '[data-page-guide="devops-header"]'),
-        make('devopsErrors', '[data-page-guide="devops-errors"]'),
-        make('devopsHealth', '[data-page-guide="devops-health"]'),
+        make('devopsNew', '[data-page-guide="devops-new"]'),
+        make('devopsStats', '[data-page-guide="devops-stats"]'),
+        make('devopsBoard', '[data-page-guide="devops-tab-kanban"]'),
+        make('devopsErrors', '[data-page-guide="devops-tab-errors"]'),
+        make('devopsHealth', '[data-page-guide="devops-tab-health"]'),
+      ];
+    case 'BUSINESSES':
+      return [
+        make('businessesHeader', '[data-page-guide="businesses-header"]'),
+        make('businessesMine', '[data-page-guide="businesses-mine"]'),
+        make('businessesFollowing', '[data-page-guide="businesses-following"]'),
+        make('businessesPopular', '[data-page-guide="businesses-popular"]'),
+        make('businessesOnMap', '[data-page-guide="businesses-on-map"]'),
+      ];
+    case 'BIZ-WEBSITE':
+      return [
+        make('websiteHeader', '[data-page-guide="website-header"]'),
+        make('websiteBuild', '[data-page-guide="website-build"]'),
+        make('websiteView', '[data-page-guide="website-view"]'),
+        make('websiteTexts', '[data-page-guide="website-texts"]'),
+        make('websiteStudio', '[data-page-guide="website-studio"]'),
+        make('websiteSave', '[data-page-guide="website-save"]'),
+      ];
+    case 'BIZ-ROOMS':
+      return [
+        make('roomsHeader', '[data-page-guide="rooms-header"]'),
+        make('roomsKinds', '[data-page-guide="rooms-kinds"]'),
+        make('roomsAdd', '[data-page-guide="rooms-add"]'),
+        make('roomsEdit', '[data-page-guide="rooms-edit"]'),
+        make('roomsCalendar', '[data-page-guide="rooms-calendar"]'),
+        make('roomsBookings', '[data-page-guide="rooms-bookings"]'),
+      ];
+    case 'BIZ-CLASSES':
+      return [
+        make('classesHeader', '[data-page-guide="classes-header"]'),
+        make('classesAdd', '[data-page-guide="classes-add"]'),
+        make('classesSeats', '[data-page-guide="classes-seats"]'),
+        make('classesEdit', '[data-page-guide="classes-edit"]'),
+      ];
+    case 'BIZ-TOURS':
+      return [
+        make('toursHeader', '[data-page-guide="tours-header"]'),
+        make('toursAdd', '[data-page-guide="tours-add"]'),
+        make('toursEdit', '[data-page-guide="tours-edit"]'),
+      ];
+    case 'BIZ-DELIVERIES':
+      return [
+        make('deliveriesHeader', '[data-page-guide="deliveries-header"]'),
+        make('deliveriesNote', '[data-page-guide="deliveries-note"]'),
+        make('deliveriesNew', '[data-page-guide="deliveries-new"]'),
+        make('deliveriesCopy', '[data-page-guide="deliveries-copy"]'),
+        make('deliveriesSteps', '[data-page-guide="deliveries-steps"]'),
+      ];
+    case 'STANDING':
+      return [
+        make('standingHeader', '[data-page-guide="standing-header"]'),
+        make('standingAppeal', '[data-page-guide="standing-appeal"]'),
+      ];
+    case 'TRACK':
+      return [
+        make('trackNumber', '[data-page-guide="track-number"]'),
+        make('trackSubmit', '[data-page-guide="track-submit"]'),
+        make('trackResult', '[data-page-guide="track-result"]'),
+      ];
+    case 'RULES':
+      return [
+        make('rulesHeading', '[data-page-guide="rules-heading"]'),
+        make('rulesList', '[data-page-guide="rules-list"]'),
+      ];
+    case 'GUIDELINES':
+      return [
+        make('guidelinesHeading', '[data-page-guide="guidelines-heading"]'),
+      ];
+    case 'FORGOT':
+      return [
+        make('forgotEmail', '[data-page-guide="forgot-email"]'),
+        make('forgotSubmit', '[data-page-guide="forgot-submit"]'),
+      ];
+    case 'RESET':
+      return [
+        make('resetPassword', '[data-page-guide="reset-password"]'),
+        make('resetConfirm', '[data-page-guide="reset-confirm"]'),
+        make('resetSubmit', '[data-page-guide="reset-submit"]'),
+      ];
+    case 'CHOOSE-ACCT':
+      return [
+        make('choosePersonal', '[data-page-guide="choose-personal"]'),
+        make('chooseBusiness', '[data-page-guide="choose-business"]'),
+      ];
+    case 'ORDER-SUCCESS':
+      return [
+        make('orderSuccessHeader', '[data-page-guide="order-success-header"]'),
+        make('orderSuccessOrders', '[data-page-guide="order-success-orders"]'),
+      ];
+    case 'ORDER-CANCEL':
+      return [
+        make('orderCancelHeader', '[data-page-guide="order-cancel-header"]'),
+        make('orderCancelCart', '[data-page-guide="order-cancel-cart"]'),
       ];
     default:
       return genericSteps(make, isMobile);
@@ -477,6 +608,10 @@ function genericSteps(make: MakeStep, isMobile: boolean): GuideStep[] {
 }
 
 // ── What is on the page now ────────────────────────────────────────────────
+/** Markers on a whole list, whose first item stands for the rest. */
+const LISTS = new Set(['marketplace-products', 'showrooms-grid', 'showroom-create-category',
+  'bookmarks-list', 'hashtag-posts', 'nearby-list', 'feed-posts', 'messages-list', 'admin-stats', 'my-business-tools', 'sub-features', 'rules-list']);
+
 /** The first element for a step that is really shown (the phone and the computer version may both be in the page). */
 function findTarget(selector: string): HTMLElement | null {
   if (!selector) return null;
@@ -487,11 +622,14 @@ function findTarget(selector: string): HTMLElement | null {
   if (found.dataset.pageGuide === 'main-content') {
     return found.querySelector<HTMLElement>('h1') ?? found.querySelector<HTMLElement>('button, a, input') ?? found;
   }
-  // A long list of products: point at the first one.
-  if (found.dataset.pageGuide === 'marketplace-products' && found.getBoundingClientRect().height > 300) {
-    return found.firstElementChild instanceof HTMLElement ? found.firstElementChild : found;
+  // A long list: point at its first item, which may sit inside a few wrappers.
+  let part = found;
+  for (let depth = 0; LISTS.has(found.dataset.pageGuide ?? '') && depth < 6; depth += 1) {
+    const first = part.firstElementChild;
+    if (part.getBoundingClientRect().height <= 300 || !(first instanceof HTMLElement)) break;
+    part = first;
   }
-  return found;
+  return part;
 }
 
 /** The steps being shown, by key, and which one is open. */
@@ -624,7 +762,9 @@ export default function PageGuide() {
       setRect((prev) => (sameBox(prev, bounds) ? prev : bounds));
       const left = Math.max(16, Math.min(bounds.left + bounds.width / 2 - width / 2, window.innerWidth - width - 16));
       const below = bounds.bottom + 18;
-      const top = Math.min(below + 210 < window.innerHeight ? below : Math.max(16, bounds.top - 230), window.innerHeight - 220);
+      // The card's own height: a longer text makes it taller.
+      const tall = (dialogRef.current?.offsetHeight || 200) + 10;
+      const top = Math.max(16, Math.min(below + tall < window.innerHeight ? below : bounds.top - tall - 20, window.innerHeight - tall - 10));
       setCard((prev) => (prev?.top === top && prev.left === left ? prev : { top, left }));
     });
   }, [target]);
@@ -644,14 +784,21 @@ export default function PageGuide() {
   // Parts of the page can load, move or go away while the guide is open.
   useEffect(() => {
     if (!open) return;
+    let lastTop: number | null = null;
     const refresh = () => {
       setView((prev) => viewOf(tour, fallback, none, prev));
-      updatePosition(false);
+      // Pictures above it that load late can push the open step off the screen
+      // after the scroll. The page itself cannot be scrolled now, so bring it
+      // back once it has stopped moving.
+      const box = findTarget(target)?.getBoundingClientRect();
+      const outside = !!box && box.height > 0 && (box.bottom <= 0 || box.top >= window.innerHeight);
+      updatePosition(outside && box.top === lastTop);
+      lastTop = box?.top ?? null;
     };
     refresh();
     const timer = setInterval(refresh, REFRESH_MS);
     return () => clearInterval(timer);
-  }, [open, tour, fallback, none, updatePosition]);
+  }, [open, tour, fallback, none, target, updatePosition]);
 
   const close = useCallback(() => {
     setOpen(false);

@@ -43,10 +43,10 @@ function Cart() {
   const groups = useMemo(() => groupByShop(items as CartRow[]), [items]);
 
   return (
-      <div data-page-guide="cart-items" className="max-w-2xl mx-auto">
+      <div className="max-w-2xl mx-auto">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-3">
+          <div data-page-guide="cart-items" className="flex items-center gap-3">
             <ShoppingCart className="w-6 h-6 text-primary" />
             <div>
               <h1 className="font-display text-2xl font-bold">{t('cart.title')}</h1>
@@ -81,7 +81,7 @@ function Cart() {
                   <div className="flex flex-wrap items-center justify-between gap-2 px-1">
                     <h2 className="text-sm font-semibold">{group.name ? t('cart.fromShop', { shop: group.name }) : t('cart.otherItems')}</h2>
                     {multiItemOn && group.items.length > 1 && (
-                      <Button size="sm" className="h-9 rounded-full" onClick={() => setBuyingShop(group)}>
+                      <Button data-page-guide="cart-checkout-shop" size="sm" className="h-9 rounded-full" onClick={() => setBuyingShop(group)}>
                         {t('cart.checkoutShop', { count: group.items.length })}
                       </Button>
                     )}
@@ -110,7 +110,7 @@ function Cart() {
                     <p className="text-xs text-muted-foreground mt-0.5">{parseFloat(item.price).toLocaleString()} {item.currency || "ETB"} each</p>
 
                     {/* Qty controls */}
-                    <div className="flex items-center gap-2 mt-3">
+                    <div data-page-guide="cart-quantity" className="flex items-center gap-2 mt-3">
                       <button
                         type="button"
                         aria-label={`Decrease quantity of ${item.title}`}
@@ -130,7 +130,7 @@ function Cart() {
                         <Plus className="w-3 h-3" aria-hidden="true" />
                       </button>
                       {atStockLimit && <span className="text-xs text-muted-foreground">{t('cart.onlyInStock', { count: stock ?? 0 })}</span>}
-                      <button
+                      <button data-page-guide="cart-remove"
                         type="button"
                         aria-label={`Remove ${item.title} from cart`}
                         onClick={() => void Promise.resolve(removeItem(item.id)).catch(() => {})}
@@ -147,7 +147,7 @@ function Cart() {
                       <p className="font-bold text-primary">{lineTotal.toLocaleString()}</p>
                       <p className="text-xs text-muted-foreground">{item.currency || "ETB"}</p>
                     </div>
-                    <Button size="sm" className="h-8 rounded-full" onClick={() => setBuying(item)}>Buy</Button>
+                    <Button data-page-guide="cart-checkout" size="sm" className="h-8 rounded-full" onClick={() => setBuying(item)}>Buy</Button>
                   </div>
                 </div>
               );
@@ -156,7 +156,7 @@ function Cart() {
             ))}
 
             {/* Order Summary */}
-            <div className="bg-card rounded-2xl border border-border/50 p-5">
+            <div data-page-guide="cart-summary" className="bg-card rounded-2xl border border-border/50 p-5">
               <h2 className="font-semibold mb-3">{t('cart.orderSummary')}</h2>
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between text-muted-foreground">

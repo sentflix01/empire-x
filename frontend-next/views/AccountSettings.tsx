@@ -47,7 +47,7 @@ function ChangePasswordForm() {
 
   return (
     <div className="bg-card rounded-2xl border border-border/50 overflow-hidden">
-      <button
+      <button data-page-guide="settings-password"
         type="button"
         aria-expanded={expanded}
         onClick={() => setExpanded(v => !v)}
@@ -136,7 +136,7 @@ function AccountSettingsView() {
   };
 
   return (
-    <div data-page-guide="settings-header" className="max-w-lg mx-auto space-y-5 pb-8">
+    <div className="max-w-lg mx-auto space-y-5 pb-8">
 
       {/* ── Profile card at top ── */}
       <div className="bg-card rounded-2xl border border-border/50 overflow-hidden">
@@ -156,13 +156,13 @@ function AccountSettingsView() {
                 <Camera className="w-3 h-3 text-white" aria-hidden="true" />
               </Link>
             </div>
-            <Link href="/profile/edit"
+            <Link data-page-guide="settings-edit" href="/profile/edit"
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border/60 bg-secondary/40 hover:bg-secondary text-xs font-semibold transition-colors">
               <Edit2 className="w-3 h-3" />
               {t('account.editProfile')}
             </Link>
           </div>
-          <h2 className="text-lg font-bold">{displayName}</h2>
+          <h2 data-page-guide="settings-header" className="text-lg font-bold">{displayName}</h2>
           <p className="text-sm text-muted-foreground">{userEmail}</p>
         </div>
       </div>
@@ -171,7 +171,7 @@ function AccountSettingsView() {
       <div>
         <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1 mb-2">{t('account.info')}</p>
         <div className="bg-card rounded-2xl border border-border/50 divide-y divide-border/40">
-          <div className="px-4 py-3.5">
+          <div data-page-guide="settings-email" className="px-4 py-3.5">
             <p className="text-[11px] font-medium text-muted-foreground mb-0.5">{t('checkout.email')}</p>
             <p className="text-sm font-semibold">{userEmail || '—'}</p>
           </div>
@@ -199,7 +199,7 @@ function AccountSettingsView() {
       {getPushPermission() !== 'unsupported' && (
         <div>
           <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1 mb-2">{t('account.notifications')}</p>
-          <div className="bg-card rounded-2xl border border-border/50 px-4 py-3.5 flex items-center gap-3">
+          <div data-page-guide="settings-notifications" className="bg-card rounded-2xl border border-border/50 px-4 py-3.5 flex items-center gap-3">
             <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${pushPerm === 'granted' ? 'bg-primary-subtle' : 'bg-secondary/50'}`}>
               {pushPerm === 'granted' ? <Bell className="w-4 h-4 text-primary" /> : <BellOff className="w-4 h-4 text-muted-foreground" />}
             </div>

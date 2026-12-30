@@ -127,13 +127,13 @@ function BusinessAnalytics() {
 
         {/* Wraps on phones: the title keeps its width and the two buttons go below it. */}
         <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
+          <div data-page-guide="analytics-header" className="min-w-0">
             <h1 className="font-display text-2xl font-bold">Business Analytics</h1>
             <p className="text-sm text-muted-foreground">Monitor growth across your businesses</p>
             <p className="text-xs text-muted-foreground">Updated {dfFormat(new Date(summary.generated_at), 'HH:mm')}</p>
           </div>
           {canDownload && <div className="flex items-center gap-2 shrink-0">
-            <Button
+            <Button data-page-guide="analytics-export"
               size="sm"
               variant="outline"
               className="rounded-full"
@@ -163,7 +163,7 @@ function BusinessAnalytics() {
         </div>
 
         {/* Business Switcher */}
-        <div className="mb-6">
+        <div data-page-guide="analytics-business" className="mb-6">
           <BusinessSwitcher
             businesses={businesses}
             selectedId={selectedBizId}
@@ -172,7 +172,7 @@ function BusinessAnalytics() {
         </div>
 
         {/* Stat Cards */}
-        <div className="grid grid-cols-2 gap-3 mb-6">
+        <div data-page-guide="analytics-tiles" className="grid grid-cols-2 gap-3 mb-6">
           {stats.map((stat, i) => (
             <StatCard key={i} {...stat} />
           ))}
@@ -180,7 +180,7 @@ function BusinessAnalytics() {
 
         {full && !canDownload && <div className="mb-6"><PlanNote text={t('billing.toolNeeds.report')} tier="pro" businessId={selectedBizId || null} testId="report-plan-note" /></div>}
         {!full && (
-          <div data-testid="analytics-locked" className="mb-6 rounded-2xl border border-primary/50 bg-primary/10 p-5">
+          <div data-page-guide="analytics-locked" data-testid="analytics-locked" className="mb-6 rounded-2xl border border-primary/50 bg-primary/10 p-5">
             <p className="flex items-center gap-2 font-semibold"><Lock className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" /> {t('billing.analyticsLockedTitle')}</p>
             <p className="mt-1 text-sm text-muted-foreground">{t('billing.analyticsLockedText')}</p>
             <Button asChild size="sm" className="mt-3 rounded-full">
@@ -211,7 +211,7 @@ function BusinessAnalytics() {
 
         {/* Sales Chart */}
         <div className="bg-card rounded-2xl border border-border/50 p-5 mb-6">
-          <h3 className="font-semibold text-sm mb-4 flex items-center gap-2">
+          <h3 data-page-guide="analytics-chart" className="font-semibold text-sm mb-4 flex items-center gap-2">
             <BarChart3 className="w-4 h-4" /> Sales Performance — Last 7 Days{summary.revenue.length > 1 ? ` (${chartCurrency})` : ''}
           </h3>
           {totalOrders === 0 ? (
@@ -312,7 +312,7 @@ function BusinessAnalytics() {
 
         {/* Product Performance List */}
         <div className="bg-card rounded-2xl border border-border/50 p-5 mb-6">
-          <h3 className="font-semibold text-sm mb-4">Product Performance</h3>
+          <h3 data-page-guide="analytics-products" className="font-semibold text-sm mb-4">Product Performance</h3>
           {products.length === 0 ? (
             <p className="text-sm text-muted-foreground text-center py-8">No products yet</p>
           ) : (
@@ -351,7 +351,7 @@ function BusinessAnalytics() {
         {/* Recent Orders */}
         {totalOrders > 0 && (
           <div className="bg-card rounded-2xl border border-border/50 p-5 mb-6">
-            <h3 className="font-semibold text-sm mb-4">Recent Orders</h3>
+            <h3 data-page-guide="analytics-orders" className="font-semibold text-sm mb-4">Recent Orders</h3>
             <div className="space-y-2">
               {recentOrders.slice(0, 5).map(o => (
                 <div key={o.id} className="flex items-center justify-between py-2 border-b border-border/30 last:border-0">

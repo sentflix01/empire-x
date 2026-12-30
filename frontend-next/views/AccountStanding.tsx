@@ -39,7 +39,7 @@ function AccountStandingView() {
 
   return (
     <div className="max-w-lg mx-auto space-y-5 pb-10">
-      <div className="flex items-center gap-2">
+      <div data-page-guide="standing-header" className="flex items-center gap-2">
         <ShieldCheck className="w-5 h-5 text-primary" aria-hidden />
         <h1 className="font-bold text-lg leading-tight">Account standing</h1>
       </div>

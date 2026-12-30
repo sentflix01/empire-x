@@ -82,7 +82,7 @@ function DecisionItem({ decision, onAppeal }: { decision: MyDecision; onAppeal: 
           </form>
         ) : (
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <Button size="sm" variant="outline" onClick={() => setOpen(true)}>Appeal this decision</Button>
+            <Button data-page-guide="standing-appeal" size="sm" variant="outline" onClick={() => setOpen(true)}>Appeal this decision</Button>
             <span className="text-xs text-muted-foreground">Until {day(decision.appeal_deadline)}</span>
           </div>
         )

@@ -91,7 +91,7 @@ function Explore() {
           <h1 data-page-guide="explore-trending" className="font-display text-2xl font-bold">{t('explore.title')}</h1>
         </div>
         {hashtags.length > 0 && (
-          <Section title={t('explore.trendingHashtags')} icon={Hash}>
+          <Section guide="explore-hashtags" title={t('explore.trendingHashtags')} icon={Hash}>
             <div className="flex flex-wrap gap-2 p-1">
               {hashtags.slice(0, 15).map(h => (
                 <Link
@@ -108,7 +108,7 @@ function Explore() {
         )}
 
         {data?.trending_posts && data.trending_posts.length > 0 && (
-          <Section title={t('explore.trendingPosts')} icon={TrendingUp}>
+          <Section guide="explore-posts" title={t('explore.trendingPosts')} icon={TrendingUp}>
             <div className="space-y-3">
               {[...new Map(data.trending_posts.slice(0, 5).map((p) => [p.id, p] as const)).values()].map((p) => (
                 <PostCard key={p.id} post={p} currentUserId={user?.id} />
@@ -118,7 +118,7 @@ function Explore() {
         )}
 
         {data?.top_products && data.top_products.length > 0 && (
-          <Section title={t('explore.topProducts')} icon={ShoppingBag}>
+          <Section guide="explore-products" title={t('explore.topProducts')} icon={ShoppingBag}>
             <div className="grid grid-cols-2 gap-3">
               {[...new Map(data.top_products.map((p) => [p.id, p] as const)).values()].map((p) => {
                 return (
@@ -136,7 +136,7 @@ function Explore() {
         )}
 
         {data?.featured_showrooms && data.featured_showrooms.length > 0 && (
-          <Section title={t('explore.featuredShowrooms')} icon={BrandLogo}>
+          <Section guide="explore-websites" title={t('explore.featuredShowrooms')} icon={BrandLogo}>
             <div className="grid grid-cols-2 gap-3">
               {data.featured_showrooms.map((s) => (
                 <Link key={s.id} href={`/showrooms/${s.id}`} className="rounded-xl border border-border/40 overflow-hidden hover:shadow-sm transition-shadow">
@@ -164,7 +164,7 @@ function Explore() {
           </Section>
         )}
         {data?.suggested_users && data.suggested_users.length > 0 && (
-          <Section title={t('explore.peopleToFollow')} icon={Users}>
+          <Section guide="explore-people" title={t('explore.peopleToFollow')} icon={Users}>
             <div className="space-y-1">
               {data.suggested_users.map((u) => (
                 <Link key={u.user_id} href={`/profile/${u.user_id}`} className="flex items-center gap-3 p-3 rounded-xl hover:bg-secondary/50 transition-colors">
@@ -185,10 +185,10 @@ function Explore() {
   );
 }
 
-function Section({ title, icon: Icon, children }: { title: string; icon: React.ComponentType<{ className?: string }>; children: React.ReactNode }) {
+function Section({ title, icon: Icon, guide, children }: { title: string; guide: string; icon: React.ComponentType<{ className?: string }>; children: React.ReactNode }) {
   return (
     <div>
-      <div className="flex items-center gap-2 mb-3">
+      <div data-page-guide={guide} className="flex items-center gap-2 mb-3">
         <Icon className="w-4 h-4 text-primary" />
         <h2 className="font-semibold text-sm">{title}</h2>
       </div>

@@ -63,7 +63,7 @@ export default function BusinessReviews({ businessId, businessName, onSummary }:
   return (
     <section id="section-reviews" data-testid="site-reviews" aria-labelledby="biz-reviews-title" className="px-5 py-8 border-t border-border/30">
       <div className="max-w-2xl mx-auto">
-        <div className="flex items-center justify-between gap-2 mb-1 flex-wrap">
+        <div data-page-guide="showroom-reviews" className="flex items-center justify-between gap-2 mb-1 flex-wrap">
           <h2 id="biz-reviews-title" className="font-display text-xl font-bold">{t('reviews.title', 'Customer reviews')}</h2>
           <RatingSummary average={summary.average} count={summary.count} className="text-sm" />
         </div>

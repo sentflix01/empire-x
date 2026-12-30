@@ -405,7 +405,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
           </p>
         )}
         {isOwner && (
-          <div className="mb-4">
+          <div data-page-guide="showroom-owner" className="mb-4">
             <OwnerSiteActions
               site={{ id: String(showroom.id), title: showroom.title, status: showroom.status, slug: showroom.slug }}
               publicUrl={showroomUrl}

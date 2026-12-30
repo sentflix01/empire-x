@@ -167,10 +167,10 @@ export default function Inbox({ selectedId }: { selectedId?: string | null }) {
   };
 
   return (
-    <div data-page-guide="messages-header" className="flex h-full min-h-0 flex-col bg-background">
+    <div className="flex h-full min-h-0 flex-col bg-background">
       <div className="shrink-0 bg-background">
         <div className="flex items-center justify-between gap-2 px-4 pb-2 pt-4">
-          <h1 className="text-xl font-bold">{t('nav.messages')}</h1>
+          <h1 data-page-guide="messages-header" className="text-xl font-bold">{t('nav.messages')}</h1>
           <div className="flex items-center gap-1">
             <button type="button" onClick={() => setShowSearch(true)} aria-label={t('messages.searchAll')}
               className="inline-flex size-11 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary">
