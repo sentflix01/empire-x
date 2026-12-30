@@ -3,7 +3,7 @@
 ## 2026-12-30 — Landing page: the floating buttons no longer come out by mistake while scrolling down
 
 - On some phone widths the cursor after the hero's line had a line of its own. When it went, after 3.8 seconds, the page
-  got a line shorter and jumped. It now takes no room (`HeroLine` in `LandingContent.tsx`).
+  got a line shorter and jumped. It now takes no room and is drawn as a shadow (`HeroLine` in `LandingContent.tsx`).
 - Safari's engine then moved the page up by that line to keep the reader's place, and the buttons took it for scrolling
   up and covered text. They now allow for it (`useTuckedWhileScrollingDown` in `AiAssistant.tsx`).
 - This made the Safari landing check fail now and then on unrelated pull requests. Tests: `AiAssistant.tuck.test.tsx`,
