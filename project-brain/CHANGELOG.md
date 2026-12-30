@@ -1,5 +1,13 @@
 # Project Brain Changelog
 
+## 2026-12-30 — Push notifications can be turned on again
+
+- Second part of the readiness audit branch (pull request 479): NB-527, NB-528 and NB-529. Saving a browser for push always failed;
+  `migrate119` adds the missing column and unique address. Turning push off called a path that did not exist.
+- Settings shows push as on only when it is saved for this account. Signing out turns it off on that device, so the next person
+  on a shared phone does not see someone else's notifications; the banner offers it again after signing in.
+- The server only sends to known browser push services (`backend/lib/pushEndpoint.ts`).
+
 ## 2026-12-30 — Several pages on one website
 
 - Design options, step 4 (DECISIONS 2026-12-30): with Pro, Home and up to six named pages, each with its own address and title.

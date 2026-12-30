@@ -6,22 +6,25 @@
 
 ## 2. Why does it exist?
 
-Web Push: stores browser push_subscriptions, dispatches sendPushToUser used by order/payment/social events.
+Web Push: stores browser push_subscriptions, dispatches sendPushToUser used by order/payment/social events. One row per browser address, owned by whoever subscribed last on it (`migrate119`, audit NB-528).
 
 ## 3. What does it do?
 
 
-### Endpoints (3)
+### Endpoints (4)
 
 | Method | Path | Auth | Line |
 |---|---|---|---|
-| `GET` | `/api/push/vapid-public-key` | public | 54 |
-| `POST` | `/api/push/subscribe` | auth | 59 |
-| `DELETE` | `/api/push/unsubscribe` | auth | 74 |
+| `GET` | `/api/push/vapid-public-key` | public | 58 |
+| `POST` | `/api/push/subscribe` | auth | 63 |
+| `DELETE` | `/api/push/unsubscribe` | auth | 106 |
+| `DELETE` | `/api/push/subscribe` | auth | 109 |
 
 ## 4. What does it touch?
 
 **Notes:**
+- Addresses and keys are checked with `lib/pushEndpoint.ts`; at most 10 browsers per account; a send waits at most 10 seconds.
+- `DELETE /subscribe` is an alias of `/unsubscribe` for older app versions (audit NB-527).
 - All handlers follow the standard contract (see ../index.md): auth -> validation -> ownership -> consistent errors.
 - Full request/response conventions: docs/backend/API.md; machine catalog: backend/api-catalog.json.
 

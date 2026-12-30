@@ -4,6 +4,7 @@
  */
 import client, { storeToken, clearToken } from './client';
 import { clearUserLocalData } from '@/lib/clearUserLocalData';
+import { dropPushOnSignOut } from '@/lib/push';
 
 // Login and account recovery always start from the canonical Real identity.
 // The server treats this only as a request to clear any stale Demo selector;
@@ -110,7 +111,7 @@ export const auth = {
     } catch { /* local logout must still finish if the server is unavailable */ }
     if (typeof window !== 'undefined') {
       // Default redirect to landing page (not login) after logout
-      window.location.href = typeof redirectTo === 'string' ? redirectTo : '/';
+      dropPushOnSignOut(() => { window.location.href = typeof redirectTo === 'string' ? redirectTo : '/'; });
     }
   },
 

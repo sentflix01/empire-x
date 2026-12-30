@@ -1,26 +1,24 @@
 # frontend-next/lib/push
 
-<!-- AUTO-STUB  2026-08-23 — curate narrative below -->
+> **Last updated:** 2026-12-30
 
 ## 1. What is this?
 
-**Shared frontend library.** Newly added module — narrative pending curation.
-
-Size: roughly 96 lines of source.
+**Shared frontend library.** Turns push notifications on and off for this browser.
 
 ## 2. Why does it exist?
 
-Newly introduced as part of recent development; see source and git history for the introducing commit.
+The browser only knows whether notifications are allowed. It cannot tell whether the server saved them, or for which account.
 
 ## 3. What does it do?
 
-Extracted facts (auto):
-- Lines: ~96
-- API references:
-  - `/api/client`
-  - `/api/push/vapid-public-key`
-  - `/api/push/subscribe`
+- `subscribeToPush(userId)`: asks for permission, subscribes the browser, saves it (`POST /api/push/subscribe`) and remembers the
+  account in `localStorage` (`nodbusiness_push_user`).
+- `isPushOn(userId)`: allowed, and saved for this account. Used by the switch in Settings and by `PushPermissionBanner`.
+- `unsubscribeFromPush()`: turns it off on the server and in the browser; the browser part happens even when the server cannot be
+  reached. The banner then stops asking.
+- `dropPushOnSignOut(next)`: used by the three sign-out functions. Turns push off on the device, waiting at most 1.5 seconds, then navigates.
 
 ## 4. What does it touch?
 
-**Source:** `frontend-next/lib/push.ts`
+**Source:** `frontend-next/lib/push.ts`. **Tests:** `frontend-next/test/pushNotifications.test.tsx`.

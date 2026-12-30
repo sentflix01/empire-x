@@ -1,6 +1,6 @@
 # Nodbusiness — Environment Variables Reference
 
-> **Last updated:** 2026-12-25 (`NEXT_PUBLIC_VERCEL_ENV` and `NEXT_PUBLIC_LANDING_PROOF_PREVIEW`, landing proof placeholders); 2026-12-23 (`BACKUP_FORCE_IPV4` removed); 2026-12-22 (`ALLOW_OLDER_DEPLOY`); 2026-12-18 (`API_PROXY_SECRET` required in production; not yet set in Vercel); 2026-12-11
+> **Last updated:** 2026-12-30 (`PUSH_EXTRA_HOSTS`); 2026-12-25 (`NEXT_PUBLIC_VERCEL_ENV` and `NEXT_PUBLIC_LANDING_PROOF_PREVIEW`, landing proof placeholders); 2026-12-23 (`BACKUP_FORCE_IPV4` removed); 2026-12-22 (`ALLOW_OLDER_DEPLOY`); 2026-12-18 (`API_PROXY_SECRET` required in production; not yet set in Vercel); 2026-12-11
 > **The single reference** for every environment variable the backend, the
 > frontend and the scripts read, and every GitHub Actions secret the
 > workflows use (audit NB-159). Other pages link here instead of copying it.
@@ -207,6 +207,7 @@ database backups; see [BACKUPS.md § Storage files](BACKUPS.md#storage-files).
 | `VAPID_PUBLIC_KEY` | base64url | No | Web push. Generate once, keep forever. The frontend fetches it from the API. |
 | `VAPID_PRIVATE_KEY` | base64url | No | Secret. |
 | `VAPID_SUBJECT` | `mailto:support@nodbusiness.app` | No | Contact sent to push services (default shown). |
+| `PUSH_EXTRA_HOSTS` | (empty) | No | More push service hosts a browser may subscribe with, comma-separated exact hosts. Google, Mozilla, Apple and Windows are built in (`backend/lib/pushEndpoint.ts`). A refused host is logged. |
 | `TELEGRAM_BOT_TOKEN` | `123456789:ABC...` | No | Per-user Telegram notifications (`routes/telegram.ts`). Also a GitHub secret for alerts. |
 
 ### Observability
