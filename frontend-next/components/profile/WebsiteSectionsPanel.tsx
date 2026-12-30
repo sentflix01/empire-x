@@ -12,6 +12,7 @@ import PublishChecklistDialog, { type ChecklistTopic } from '@/components/showro
 import { riskyPhrases } from '@/lib/contentRules';
 import BrandLogo from '@/components/brand/BrandLogo';
 import { parseShowroomSections, serializeShowroomSections } from '@/lib/showroomSectionsCodec';
+import { inPageOrder } from '@/lib/sitePages';
 import { getBuilderCategoryQuery } from '@/lib/showroomCategoryMapping';
 
 interface Site {
@@ -87,7 +88,7 @@ export default function WebsiteSectionsPanel({ businessCategory, businessId }: P
     if (!site || !dirty || saving) return;
     setSaving(true);
     try {
-      const sections = JSON.stringify(serializeShowroomSections(keys, fields));
+      const sections = JSON.stringify(serializeShowroomSections(inPageOrder(keys, fields), fields));
       // The hero's name and tagline are also the site's title and description,
       // as in Studio. The slug is left alone so shared links keep working.
       const changes: Record<string, unknown> = { sections };

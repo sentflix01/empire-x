@@ -1,5 +1,28 @@
 # Project Brain Changelog
 
+## 2026-12-30 — Several pages on one website
+
+- Design options, step 4 (DECISIONS 2026-12-30): with Pro, Home and up to six named pages, each with its own address and title.
+  Below Pro the sections are on one page. The public website is drawn in `app/showroom/[slug]/layout.tsx`. Flag `site_pages`.
+- A request for a website item now sends the price the buyer saw (`listed_price`), only to choose between items with the same
+  name, such as "Basic" in two price lists. The recorded price is always the website's own. The billing page says when several
+  pages or a Premium style is the reason (`cause`).
+
+## 2026-12-30 — Use a website section more than once
+
+- Design options, step 3 (DECISIONS 2026-12-30): with Premium, 23 section types can be used up to five times each, such as
+  two photo sections. On Free, visitors see the first of each type. Flag `section_copies`.
+
+## 2026-12-25 — Choose a layout for the cards of a website section
+
+- Design options, step 2 (DECISIONS 2026-12-25): 18 section types can show their cards as a grid or a list on every level,
+  and as slides with Premium. Existing websites look the same until their owner chooses. Flag `section_layouts`.
+
+## 2026-12-25 — Choose a background for each website section
+
+- Design options, step 1 (DECISIONS 2026-12-25): white, grey, blue, violet, green, sand and rose on every level, a photo
+  with Premium. Existing websites look the same until their owner chooses. Flag `section_backgrounds`.
+
 ## 2026-12-30 — Admin powers need two-factor sign-in everywhere; safer emails and carts
 
 - First small part of the readiness audit branch (pull request 479), rebuilt on today's `main`: NB-306, NB-476, NB-505 and NB-574.
@@ -584,6 +607,7 @@
 - Sample photos batch 128: six dark or unclear photos replaced (Notary Public, Dairy Processing, Tour Charter, Security Services, Visa Service, Farm Software). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 129: five dark or unclear photos replaced (Tour Charter, Tattoo Studio, Gym & Fitness, Tire Shop, Data Entry). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 130: five dark or unclear photos replaced (Livestock Transport, Airport Greet, HR & Recruitment, Men's Grooming, Business Registration). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 131: five photos with readable names, licence numbers or logos replaced (Livestock Transport top and gallery, Men's Grooming About and gallery, Driving School). Details in `note/2026-12-11-sample-photos/README.md`.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

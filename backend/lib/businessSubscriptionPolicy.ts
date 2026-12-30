@@ -5,6 +5,8 @@ import { featureIncluded, maxItemsFor, nextForItems, TIER_LIMITS, type Tier } fr
 const sectionRequirements = require('./builderSectionRequirements') as {
   BUILDER_SECTION_TIERS: { freemium: readonly string[]; premium: readonly string[]; pro: readonly string[] };
   getRequiredBusinessTier: (sections: unknown, kept?: string[] | null) => BusinessPlanTier | null;
+  sectionsFitFree: (sections: unknown, kept?: string[] | null) => boolean;
+  hasPages: (sections: unknown) => boolean;
   sectionsForTier: <T>(sections: T, tier: string, kept?: string[] | null) => T;
   tierIncludesSection: (tier: string, type: string, kept?: string[] | null) => boolean;
 };
@@ -26,8 +28,8 @@ export async function publishRefusal(businessId: string, ownerId: string, draftI
   const access = await getBusinessSubscriptionAccess(businessId);
   const blocker = access?.paid ? await paidSiteBlocker(access, sections, draftId) : await freeSiteBlocker(businessId, ownerId, sections, draftId);
   if (blocker === 'websites') return { status: 409, body: { error: 'website_limit', businessId, draftId, message: FREE_SITE_BLOCKER_MESSAGES.websites } };
-  const refuse = (requiredTier: string, reason: string, message: string) => ({
-    status: 402 as const, body: { error: 'subscription_required', businessId, draftId, requiredTier, reason, message },
+  const refuse = (requiredTier: string, reason: string, message: string, cause?: 'pages' | 'style') => ({
+    status: 402 as const, body: { error: 'subscription_required', businessId, draftId, requiredTier, reason, message, ...(cause ? { cause } : {}) },
   });
   if (blocker === 'products' && access?.paid) {
     const next = nextForItems(access.tier as Tier);
@@ -35,6 +37,13 @@ export async function publishRefusal(businessId: string, ownerId: string, draftI
   }
   if (blocker && blocker !== 'sections') return refuse('premium', blocker, FREE_SITE_BLOCKER_MESSAGES[blocker]);
   const required = getRequiredBusinessTier(sections, await keptSections(draftId)) === 'pro' ? 'pro' : 'premium';
+  // Every section fits Free, so it is a section used twice, a photo behind a section, or slides, that needs Premium.
+  if (required === 'premium' && sectionRequirements.sectionsFitFree(sections, await keptSections(draftId))) {
+    return refuse(required, 'sections', 'Using a section more than once, a photo behind a section, or the Slides layout requires the Premium plan. In Showroom Studio remove the second one, or choose a colour and Grid or List, to publish on Free.', 'style');
+  }
+  if (required === 'pro' && sectionRequirements.hasPages(sections)) {
+    return refuse(required, 'sections', 'A website with several pages requires the Pro plan. To publish on your plan, tap “Back to one page” in the Sections list of Showroom Studio, and remove any section marked Pro.', 'pages');
+  }
   return refuse(required, 'sections', `Your selected sections require the ${required === 'pro' ? 'Pro' : 'Premium'} plan to publish.`);
 }
 

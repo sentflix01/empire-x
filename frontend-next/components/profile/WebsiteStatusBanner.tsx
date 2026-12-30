@@ -37,7 +37,8 @@ export function websiteStatus(sites: Site[], businessId: string, sub: Subscripti
   if (down) return { kind: 'taken_down', site: down };
   const draft = mine.filter((s) => s.status === 'draft' && (!s.expires_at || new Date(s.expires_at).getTime() > now)).sort(byRecent)[0];
   if (draft) {
-    const need = getSectionPlanRequirement(parseShowroomSections(draft.sections).keys, keptSectionsOf(draft));
+    const { keys, fields } = parseShowroomSections(draft.sections);
+    const need = getSectionPlanRequirement(keys, keptSectionsOf(draft), fields);
     return { kind: 'draft', site: draft, paid, requiredTier: need.tier, requiredLabel: need.label, requiredPrice: need.price };
   }
   return { kind: 'no_site' };

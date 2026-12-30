@@ -1,9 +1,11 @@
 'use client';
+import SiteNav from '@/components/showroom/SiteNav';
+import { pageOf, sectionHref, sitePages, type SitePage } from '@/lib/sitePages';
 import BusinessReviews from '@/components/business/BusinessReviews';
 import OwnerSiteActions from '@/components/showroom/OwnerSiteActions';
 import { RatingSummary } from '@/components/ui/Stars';
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { useParams, usePathname, useRouter } from 'next/navigation';
+import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { entities, type Product, type Showroom } from "@/lib/api/entities";
 import { sectionList } from "@/lib/showroomSectionsCodec";
@@ -162,6 +164,25 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
   const pathname = usePathname();
   const id = params.id;
   const slugParam = params.slug;
+  // The open page of a website with several: /showroom/<site>/menu, or ?page=menu by id (a draft has no public address).
+  const pageQuery = useSearchParams()?.get('page');
+  const wantedPage = slugParam ? params.page : pageQuery;
+  const siteRef = useRef<HTMLDivElement>(null);
+  const lastPage = useRef(wantedPage);
+  // Another page opened: start at its top, or at the section the link names, for the eyes and for a screen reader.
+  useEffect(() => {
+    if (lastPage.current === wantedPage) return;
+    lastPage.current = wantedPage;
+    const target = (window.location.hash && document.getElementById(window.location.hash.slice(1))) || siteRef.current;
+    siteRef.current?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: 'start' });
+  }, [wantedPage]);
+  /** A button of a section that leads to another page of this website opens it without loading everything again. */
+  const openInSite = (e: React.MouseEvent, base: string) => {
+    const href = (e.target as Element).closest?.('a[href]')?.getAttribute('href');
+    if (!href || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (href.startsWith(`${base}/`) || href.startsWith(`${base}#`) || href.startsWith(`${base}?page=`)) { e.preventDefault(); router.push(href, { scroll: false }); }
+  };
   // Public data fetched on the server (app/showroom/[slug]/page.tsx) renders
   // straight away, so the first HTML has the business name, sections and
   // contact details for visitors and search engines. The browser still
@@ -301,7 +322,13 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
   if (!showroom) return <UnavailableNotice title={t('site.view.notFound')} message={t('site.view.notFoundBody')} />;
 
   const sections = sectionList(showroom.sections);
-  const ctaTarget = resolveCtaTarget(sections);
+  // Several pages (lib/sitePages.ts). A page the site does not have (any more) shows Home.
+  const pages = sitePages(sections);
+  const siteBase = slugParam ? `/showroom/${encodeURIComponent(String(slugParam))}` : `/showrooms/${encodeURIComponent(String(id))}`;
+  const pageAddress = (p: SitePage) => (p === 'home' ? siteBase : slugParam ? `${siteBase}/${p}` : `${siteBase}?page=${p}`);
+  const page = pages.find((p) => p === wantedPage) ?? 'home';
+  const ctaTarget = sectionHref(resolveCtaTarget(sections), sections, page, pageAddress);
+  const contactHref = sectionHref('#section-contact', sections, page, pageAddress);
   const productsIdx = firstProductsIndex(sections);
   const isOwner = user?.id === showroom.owner_id;
   // Style choices made in Studio travel with the top section (lib/builderSections.ts: siteFont, whatsappButton).
@@ -362,7 +389,8 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
         />
       )}
         {/* Hero and banner sections render the page's <h1>; without one, name the page for screen readers (audit F-042). */}
-        {!sections.some(sec => sec?.type === "hero" || sec?.type === "banner") && <h1 className="sr-only">{showroom.title}</h1>}
+        {page !== 'home' ? <h1 className="sr-only">{t(`site.pages.${page}`)} | {showroom.title}</h1>
+          : !sections.some(sec => sec?.type === "hero" || sec?.type === "banner") && <h1 className="sr-only">{showroom.title}</h1>}
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <button type="button" onClick={handleGoBack} className="tap-target flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
             <ArrowLeft className="w-4 h-4" /> Go back
@@ -373,7 +401,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
               <Badge variant="outline" className="text-primary border-primary/50">{t('site.view.draftPreview')}</Badge>
             )}
             {rating.count > 0 && (
-              <a href="#section-reviews" className="rounded-full px-1 hover:underline" aria-label={t('site.view.rated', { average: rating.average.toFixed(1), count: rating.count })}>
+              <a href={page === 'home' ? '#section-reviews' : `${siteBase}#section-reviews`} className="rounded-full px-1 hover:underline" aria-label={t('site.view.rated', { average: rating.average.toFixed(1), count: rating.count })}>
                 <RatingSummary average={rating.average} count={rating.count} />
               </a>
             )}
@@ -429,8 +457,13 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
 
         <ClosingNotice businessId={showroom.business_id} className="mb-4" />
 
-        <div className="bg-card rounded-2xl border border-border/50 overflow-hidden shadow-sm" style={siteFont ? { fontFamily: siteFontFamily(siteFont) } : undefined}>
-          {sections.map((section, i) => (
+        <div ref={siteRef} tabIndex={-1} onClick={(e) => openInSite(e, siteBase)} className="bg-card rounded-2xl border border-border/50 overflow-hidden shadow-sm outline-none" style={siteFont ? { fontFamily: siteFontFamily(siteFont) } : undefined}>
+          {page !== 'home' && (
+            <p className="px-5 pt-4 text-center font-display text-lg font-bold"><Link href={siteBase} className="tap-target hover:underline">{showroom.title}</Link></p>
+          )}
+          <SiteNav pages={pages} current={page} address={pageAddress} />
+          <div className="peer">
+          {sections.map((section, i) => pageOf(section) === page && (
             <SectionRenderer
               key={i}
               section={section}
@@ -453,6 +486,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
               onProductSearchChange={setProductSearch}
               onProductCategoryChange={setProductCategory}
               ctaTarget={ctaTarget}
+              contactHref={contactHref}
               whatsappNumber={siteWhatsapp(sections)}
               exportLots={siteExportLots(sections)}
               phoneNumber={sitePhone(sections)}
@@ -461,7 +495,10 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
               businessId={showroom.business_id ?? null}
             />
           ))}
-          <BusinessReviews businessId={showroom.business_id ? String(showroom.business_id) : null} businessName={showroom.title} onSummary={onRatingSummary} />
+          </div>
+          {/* Its sections are still empty, so they draw nothing: say so, rather than show a blank page. */}
+          {page !== 'home' && <p className="hidden px-5 py-10 text-center text-sm text-muted-foreground peer-empty:block">{t('site.pages.empty')}</p>}
+          {page === 'home' && <BusinessReviews businessId={showroom.business_id ? String(showroom.business_id) : null} businessName={showroom.title} onSummary={onRatingSummary} />}
           {!sections.some(s => s.type === "contact") && (
             <SectionRenderer section={{ type: "contact", title: t("site.contact.title") }} sectionIndex={sections.length} themeColor={themeColor} profile={profile} />
           )}

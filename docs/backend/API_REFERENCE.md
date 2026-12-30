@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **599** across **70** mounted modules · Generated: 2026-12-30
+> Endpoints: **603** across **70** mounted modules · Generated: 2026-12-30
 
 | Legend | Meaning |
 |---|---|
@@ -42,7 +42,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`docs`](#docs--docs) (1)
 - [`externalSources`](#externalsources--external-data-sources) (9)
 - [`feed`](#feed--the-business-feed-built-on-the-server) (1)
-- [`flags`](#flags--flags) (78)
+- [`flags`](#flags--flags) (82)
 - [`friends`](#friends--friends) (1)
 - [`giftCards`](#giftcards--gift-cards-and-packages-a-business-sells-beauty-) (7)
 - [`hashtags`](#hashtags--hashtags) (3)
@@ -362,46 +362,46 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | Method | Path | Auth | Source |
 |---|---|---|---|
 | `GET` | `/api/direct-orders/checkout-info` | ⚪ optional | routes/directOrders.ts:179 |
-| `POST` | `/api/direct-orders/requests` | ⚪ optional | routes/directOrders.ts:311 |
-| `POST` | `/api/direct-orders/bookings` | ⚪ optional | routes/directOrders.ts:417 |
-| `POST` | `/api/direct-orders/tour-bookings` | ⚪ optional | routes/directOrders.ts:555 |
-| `POST` | `/api/direct-orders/` | ⚪ optional | routes/directOrders.ts:820 |
-| `POST` | `/api/direct-orders/cart` | ⚪ optional | routes/directOrders.ts:833 |
-| `POST` | `/api/direct-orders/quote` | ⚪ optional | routes/directOrders.ts:856 |
-| `GET` | `/api/direct-orders/:id/items` | 🔒 auth | routes/directOrders.ts:890 |
-| `POST` | `/api/direct-orders/link/:token/confirm-contact` | 🌐 public | routes/directOrders.ts:959 |
-| `GET` | `/api/direct-orders/link/:token` | 🌐 public | routes/directOrders.ts:991 |
-| `POST` | `/api/direct-orders/link/:token/report-payment` | 🌐 public | routes/directOrders.ts:1040 |
-| `POST` | `/api/direct-orders/:id/report-payment` | 🔒 auth | routes/directOrders.ts:1048 |
-| `POST` | `/api/direct-orders/:id/confirm-payment` | 🔒 auth | routes/directOrders.ts:1058 |
-| `POST` | `/api/direct-orders/:id/reject-payment` | 🔒 auth | routes/directOrders.ts:1096 |
-| `GET` | `/api/direct-orders/menu/times` | 🌐 public | routes/directOrders.ts:1133 |
-| `POST` | `/api/direct-orders/menu/quote` | ⚪ optional | routes/directOrders.ts:1147 |
-| `POST` | `/api/direct-orders/menu` | ⚪ optional | routes/directOrders.ts:1165 |
-| `POST` | `/api/direct-orders/catering` | ⚪ optional | routes/directOrders.ts:1320 |
-| `POST` | `/api/direct-orders/event-request` | ⚪ optional | routes/directOrders.ts:1321 |
-| `POST` | `/api/direct-orders/quote-request` | ⚪ optional | routes/directOrders.ts:1360 |
-| `POST` | `/api/direct-orders/job-application` | ⚪ optional | routes/directOrders.ts:1448 |
-| `POST` | `/api/direct-orders/vehicle-enquiry` | ⚪ optional | routes/directOrders.ts:1512 |
-| `POST` | `/api/direct-orders/unit-enquiry` | ⚪ optional | routes/directOrders.ts:1586 |
-| `POST` | `/api/direct-orders/animal-enquiry` | ⚪ optional | routes/directOrders.ts:1727 |
-| `POST` | `/api/direct-orders/item-enquiry` | ⚪ optional | routes/directOrders.ts:1735 |
-| `POST` | `/api/direct-orders/lot-request` | ⚪ optional | routes/directOrders.ts:1749 |
-| `POST` | `/api/direct-orders/enrolments` | ⚪ optional | routes/directOrders.ts:1843 |
-| `POST` | `/api/direct-orders/:id/offer-place` | 🔒 auth | routes/directOrders.ts:1971 |
-| `POST` | `/api/direct-orders/school-application` | ⚪ optional | routes/directOrders.ts:2019 |
-| `POST` | `/api/direct-orders/gifts` | ⚪ optional | routes/directOrders.ts:2099 |
-| `POST` | `/api/direct-orders/memberships` | 🔒 auth | routes/directOrders.ts:2157 |
-| `POST` | `/api/direct-orders/:id/resend-gift-code` | 🔒 auth | routes/directOrders.ts:2218 |
-| `POST` | `/api/direct-orders/appointments` | ⚪ optional | routes/directOrders.ts:2268 |
-| `POST` | `/api/direct-orders/link/:token/cancel` | 🌐 public | routes/directOrders.ts:2488 |
-| `POST` | `/api/direct-orders/:id/cancel-booking` | 🔒 auth | routes/directOrders.ts:2496 |
-| `POST` | `/api/direct-orders/:id/attended` | 🔒 auth | routes/directOrders.ts:2510 |
-| `POST` | `/api/direct-orders/:id/no-show` | 🔒 auth | routes/directOrders.ts:2526 |
-| `POST` | `/api/direct-orders/:id/set-price` | 🔒 auth | routes/directOrders.ts:2544 |
-| `POST` | `/api/direct-orders/:id/decline-request` | 🔒 auth | routes/directOrders.ts:2606 |
-| `GET` | `/api/direct-orders/link/:token/receipt` | 🌐 public | routes/directOrders.ts:2648 |
-| `GET` | `/api/direct-orders/:id/receipt` | 🔒 auth | routes/directOrders.ts:2656 |
+| `POST` | `/api/direct-orders/requests` | ⚪ optional | routes/directOrders.ts:313 |
+| `POST` | `/api/direct-orders/bookings` | ⚪ optional | routes/directOrders.ts:428 |
+| `POST` | `/api/direct-orders/tour-bookings` | ⚪ optional | routes/directOrders.ts:566 |
+| `POST` | `/api/direct-orders/` | ⚪ optional | routes/directOrders.ts:831 |
+| `POST` | `/api/direct-orders/cart` | ⚪ optional | routes/directOrders.ts:844 |
+| `POST` | `/api/direct-orders/quote` | ⚪ optional | routes/directOrders.ts:867 |
+| `GET` | `/api/direct-orders/:id/items` | 🔒 auth | routes/directOrders.ts:901 |
+| `POST` | `/api/direct-orders/link/:token/confirm-contact` | 🌐 public | routes/directOrders.ts:970 |
+| `GET` | `/api/direct-orders/link/:token` | 🌐 public | routes/directOrders.ts:1002 |
+| `POST` | `/api/direct-orders/link/:token/report-payment` | 🌐 public | routes/directOrders.ts:1051 |
+| `POST` | `/api/direct-orders/:id/report-payment` | 🔒 auth | routes/directOrders.ts:1059 |
+| `POST` | `/api/direct-orders/:id/confirm-payment` | 🔒 auth | routes/directOrders.ts:1069 |
+| `POST` | `/api/direct-orders/:id/reject-payment` | 🔒 auth | routes/directOrders.ts:1107 |
+| `GET` | `/api/direct-orders/menu/times` | 🌐 public | routes/directOrders.ts:1144 |
+| `POST` | `/api/direct-orders/menu/quote` | ⚪ optional | routes/directOrders.ts:1158 |
+| `POST` | `/api/direct-orders/menu` | ⚪ optional | routes/directOrders.ts:1176 |
+| `POST` | `/api/direct-orders/catering` | ⚪ optional | routes/directOrders.ts:1331 |
+| `POST` | `/api/direct-orders/event-request` | ⚪ optional | routes/directOrders.ts:1332 |
+| `POST` | `/api/direct-orders/quote-request` | ⚪ optional | routes/directOrders.ts:1371 |
+| `POST` | `/api/direct-orders/job-application` | ⚪ optional | routes/directOrders.ts:1459 |
+| `POST` | `/api/direct-orders/vehicle-enquiry` | ⚪ optional | routes/directOrders.ts:1523 |
+| `POST` | `/api/direct-orders/unit-enquiry` | ⚪ optional | routes/directOrders.ts:1597 |
+| `POST` | `/api/direct-orders/animal-enquiry` | ⚪ optional | routes/directOrders.ts:1738 |
+| `POST` | `/api/direct-orders/item-enquiry` | ⚪ optional | routes/directOrders.ts:1746 |
+| `POST` | `/api/direct-orders/lot-request` | ⚪ optional | routes/directOrders.ts:1760 |
+| `POST` | `/api/direct-orders/enrolments` | ⚪ optional | routes/directOrders.ts:1854 |
+| `POST` | `/api/direct-orders/:id/offer-place` | 🔒 auth | routes/directOrders.ts:1982 |
+| `POST` | `/api/direct-orders/school-application` | ⚪ optional | routes/directOrders.ts:2030 |
+| `POST` | `/api/direct-orders/gifts` | ⚪ optional | routes/directOrders.ts:2110 |
+| `POST` | `/api/direct-orders/memberships` | 🔒 auth | routes/directOrders.ts:2168 |
+| `POST` | `/api/direct-orders/:id/resend-gift-code` | 🔒 auth | routes/directOrders.ts:2229 |
+| `POST` | `/api/direct-orders/appointments` | ⚪ optional | routes/directOrders.ts:2279 |
+| `POST` | `/api/direct-orders/link/:token/cancel` | 🌐 public | routes/directOrders.ts:2499 |
+| `POST` | `/api/direct-orders/:id/cancel-booking` | 🔒 auth | routes/directOrders.ts:2507 |
+| `POST` | `/api/direct-orders/:id/attended` | 🔒 auth | routes/directOrders.ts:2521 |
+| `POST` | `/api/direct-orders/:id/no-show` | 🔒 auth | routes/directOrders.ts:2537 |
+| `POST` | `/api/direct-orders/:id/set-price` | 🔒 auth | routes/directOrders.ts:2555 |
+| `POST` | `/api/direct-orders/:id/decline-request` | 🔒 auth | routes/directOrders.ts:2617 |
+| `GET` | `/api/direct-orders/link/:token/receipt` | 🌐 public | routes/directOrders.ts:2659 |
+| `GET` | `/api/direct-orders/:id/receipt` | 🔒 auth | routes/directOrders.ts:2667 |
 
 ## docs — docs
 
@@ -483,6 +483,10 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/api/flags/rentals-by-day` | ⚪ optional | routes/flags.ts:35 |
 | `GET` | `/api/flags/repeat-orders` | ⚪ optional | routes/flags.ts:35 |
 | `GET` | `/api/flags/school-applications` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/section-backgrounds` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/section-copies` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/section-layouts` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/site-pages` | ⚪ optional | routes/flags.ts:35 |
 | `GET` | `/api/flags/studio-add-missing-words` | ⚪ optional | routes/flags.ts:35 |
 | `GET` | `/api/flags/studio-form-hidden-default` | ⚪ optional | routes/flags.ts:35 |
 | `GET` | `/api/flags/studio-inline-details` | ⚪ optional | routes/flags.ts:35 |
@@ -506,11 +510,11 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/api/flags/waiting-list` | ⚪ optional | routes/flags.ts:35 |
 | `GET` | `/api/flags/website-history` | ⚪ optional | routes/flags.ts:35 |
 | `GET` | `/api/flags/weekly-lessons` | ⚪ optional | routes/flags.ts:35 |
-| `GET` | `/api/flags/navigation-v2` | ⚪ optional | routes/flags.ts:113 |
-| `GET` | `/api/flags/language-picker` | ⚪ optional | routes/flags.ts:120 |
-| `GET` | `/api/flags/` | 🔒 auth | routes/flags.ts:126 |
-| `GET` | `/api/flags/:name` | 🔒 auth | routes/flags.ts:140 |
-| `PUT` | `/api/flags/:name` | 👑 admin | routes/flags.ts:147 |
+| `GET` | `/api/flags/navigation-v2` | ⚪ optional | routes/flags.ts:117 |
+| `GET` | `/api/flags/language-picker` | ⚪ optional | routes/flags.ts:124 |
+| `GET` | `/api/flags/` | 🔒 auth | routes/flags.ts:130 |
+| `GET` | `/api/flags/:name` | 🔒 auth | routes/flags.ts:144 |
+| `PUT` | `/api/flags/:name` | 👑 admin | routes/flags.ts:151 |
 
 ## friends — friends
 

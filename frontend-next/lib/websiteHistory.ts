@@ -4,6 +4,7 @@
  */
 import { getSectionPlanRequirement } from '@/lib/sectionPlanRequirement';
 import { parseShowroomSections } from '@/lib/showroomSectionsCodec';
+import { inPageOrder } from '@/lib/sitePages';
 
 /** A website as Studio edits it. */
 export interface SiteCopy { formData: Record<string, any>; activeSections: string[] }
@@ -12,7 +13,7 @@ export interface SiteCopy { formData: Record<string, any>; activeSections: strin
 export function readStoredSite(data: Record<string, unknown>): { sections: string[]; fields: Record<string, unknown> } {
   const { keys, fields } = parseShowroomSections(data.sections);
   return {
-    sections: keys,
+    sections: inPageOrder(keys, fields),
     fields: {
       ...Object.fromEntries(Object.entries(data).filter(([key, v]) => key !== 'sections' && v !== null && v !== undefined && typeof v !== 'object')),
       ...(data.description ? { subtitle: data.description } : {}),
@@ -33,8 +34,8 @@ export function readVersion(version: Record<string, unknown>, defaults: Record<s
 const PLAN_RANK: Record<string, number> = { freemium: 0, normal: 1, premium: 2, pro: 3 };
 
 /** The plan a version needs when the business's own plan does not cover it now; null when it does. */
-export function planShort(activeSections: string[], plan: { tier?: string | null; current_period_end?: string | null }, now = Date.now(), kept?: readonly string[]): string | null {
-  const need = getSectionPlanRequirement(activeSections, kept);
+export function planShort(activeSections: string[], plan: { tier?: string | null; current_period_end?: string | null }, now = Date.now(), kept?: readonly string[], fields?: Record<string, unknown>): string | null {
+  const need = getSectionPlanRequirement(activeSections, kept, fields);
   const paidUntil = plan.current_period_end ? new Date(plan.current_period_end).getTime() : 0;
   const have = paidUntil > now ? PLAN_RANK[plan.tier ?? ''] ?? 0 : 0;
   return PLAN_RANK[need.tier] > have ? need.label : null;

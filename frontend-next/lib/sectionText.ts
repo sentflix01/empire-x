@@ -12,6 +12,7 @@
  * `npm run language:sections` (test/i18n/sectionText.test.ts fails until then).
  */
 // Relative imports: scripts/language/sections.mjs loads this file outside Next.
+import { baseKey } from './sectionCopies';
 import { SECTION_TYPES, type BuilderField, type RepeaterItemField, type SectionType } from './builderSections';
 
 type Translate = (key: string, options: { defaultValue: string }) => string;
@@ -96,5 +97,5 @@ export function ruleLabel(field: { label: string; englishLabel?: string }): stri
 
 /** The "Add …" button under a list field ("Add dish"), in the current language. */
 export function addItemLabel(sectionKey: string, field: BuilderField, t: Translate): string {
-  return t(`${fieldBase(sectionKey, field.key)}.add`, { defaultValue: `Add ${singular(field.label).toLowerCase()}` });
+  return t(`${fieldBase(baseKey(sectionKey), baseKey(field.key))}.add`, { defaultValue: `Add ${singular(field.label).toLowerCase()}` });
 }
