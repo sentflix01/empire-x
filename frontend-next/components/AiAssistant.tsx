@@ -212,9 +212,9 @@ const TUCK_AFTER = 8;
 function useTuckedWhileScrollingDown(active: boolean) {
   const [tucked, setTucked] = useState(false);
   // `turn` is the highest point since the buttons came out, or the lowest since they tucked.
-  const track = useRef({ tucked: false, turn: 0, after: TUCK_AFTER_SHOWN });
+  const track = useRef({ tucked: false, turn: 0, after: TUCK_AFTER_SHOWN, height: 0 });
   const show = useCallback(() => {
-    track.current = { tucked: false, turn: window.scrollY, after: TUCK_AFTER_SHOWN };
+    track.current = { tucked: false, turn: window.scrollY, after: TUCK_AFTER_SHOWN, height: document.documentElement.scrollHeight };
     setTucked(false);
   }, []);
   useEffect(() => {
@@ -224,12 +224,16 @@ function useTuckedWhileScrollingDown(active: boolean) {
       const now = track.current;
       if (window.innerWidth > PHONE_MAX_WIDTH) { if (now.tucked) show(); return; }
       // Without the clamp, Safari's bounce at the end of the page counts as scrolling up.
-      const end = document.documentElement.scrollHeight - window.innerHeight;
-      const y = Math.max(0, Math.min(window.scrollY, end));
-      now.turn = now.tucked ? Math.max(now.turn, y) : Math.min(now.turn, y);
+      const height = document.documentElement.scrollHeight;
+      const y = Math.max(0, Math.min(window.scrollY, height - window.innerHeight));
+      // When something above gets shorter, the browser moves the page up by as much to keep the
+      // reader's place (scroll anchoring), in this event or the next. That is not scrolling up.
+      const shrunk = Math.max(0, now.height - height);
+      now.height = height;
+      now.turn = now.tucked ? Math.max(now.turn, y) - shrunk : Math.min(now.turn, y);
       const change = now.tucked ? y < now.turn - TUCK_AFTER : y > now.turn + now.after;
       if (!change) return;
-      track.current = { tucked: !now.tucked, turn: y, after: TUCK_AFTER };
+      track.current = { tucked: !now.tucked, turn: y, after: TUCK_AFTER, height };
       setTucked(!now.tucked);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
