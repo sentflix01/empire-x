@@ -120,6 +120,9 @@ test('says whether customers can see the website', async () => {
   // A draft with no link to its business is found by its name.
   await pool.query("UPDATE showrooms SET business_id = NULL, title = (SELECT ' ' || UPPER(business_name) FROM businesses WHERE id = $2) WHERE id = $1", [salon.siteId, salon.businessId]);
   expect(await state()).toEqual(['draft', false]);
+  // Taken down by moderation: never "no website yet", which would offer to make a new one.
+  await pool.query("UPDATE showrooms SET status = 'archived', removed_at = NOW(), status_before_removal = 'draft' WHERE id = $1", [salon.siteId]);
+  expect(await state()).toEqual(['taken_down', false]);
   await pool.query('DELETE FROM showrooms WHERE id = $1', [salon.siteId]);
   expect(await state()).toEqual(['no_website', false]);
 });
