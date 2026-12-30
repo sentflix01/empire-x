@@ -65,6 +65,13 @@
 - The pinned Vercel CLI's overrides in `.github/tools/vercel-cli/package.json` now require `tar` 8.2.1 or later and
   `minimatch` 11.0.31 or later (two moderate advisories). Dependabot cannot raise overrides itself. The CLI version is unchanged.
 
+## 2026-12-30 — Translation tools keep the spaces around a text
+
+- `language:export` and `language:import` removed spaces at the start and end of translations, which joins texts such as
+  " (done)" to the word before. A translation now takes the same ones as its English (`matchEdgeSpaces` in
+  `frontend-next/scripts/language/shared.mjs`). Three Amharic drafts that lost
+  theirs get them back on the next export.
+
 ## 2026-12-30 — New scripts are TypeScript or JavaScript
 
 - Owner decision (DECISIONS 2026-12-30), now a working rule in `AGENTS.md`. The 12 sample photo scripts have JavaScript
