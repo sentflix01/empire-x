@@ -8213,6 +8213,8 @@
     "play": "Play: {{title}}",
     "pause": "Pause the slides",
     "resume": "Play the slides",
+    "pauseVideo": "Pause the video: {{title}}",
+    "playVideo": "Play the video: {{title}}",
     "goTo": "Video {{n}}: {{title}}",
     "playerDescription": "The video plays with sound. Close it to go back to the feed."
   },

@@ -14,6 +14,8 @@ import { redactContactFields, parsePublicContactFields } from '../lib/contactPri
 import { uuidParams } from '../lib/uuidParams';
 
 import { parseUuidList } from '../lib/uuidList';
+import { isAdminWithMfa } from '../lib/adminMfa';
+import { recordAdminOverride } from '../lib/adminOverride';
 
 const router = Router();
 
@@ -226,7 +228,7 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
   // which /api/search honours, so only an admin may list without user_id or user_ids. Checked before the cache, and
   // an admin's list is never cached.
   const isAdminBrowse = !user_id && req.query.user_ids === undefined;
-  if (isAdminBrowse && req.user?.role !== 'admin') {
+  if (isAdminBrowse && !isAdminWithMfa(req.user)) {
     res.status(422).json({ error: 'Give user_id or user_ids. To find people, use search.', code: 'VALIDATION_ERROR' });
     return;
   }
@@ -321,9 +323,10 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
     const existing = await getRecord<Record<string, unknown>>('user_profiles', req.params.id);
     if (!existing) { res.status(404).json({ error: 'Profile not found' }); return; }
-    if (existing.user_id !== req.user!.id && req.user!.role !== 'admin') {
+    if (existing.user_id !== req.user!.id && !isAdminWithMfa(req.user)) {
       res.status(403).json({ error: 'Forbidden' }); return;
     }
+    recordAdminOverride(req, existing.user_id);
     const body = sanitizeCoverPositions(editableProfileFields(req.body as Record<string, unknown>));
     const validationError = profileValidationError(body);
     if (validationError) { res.status(422).json({ error: validationError }); return; }

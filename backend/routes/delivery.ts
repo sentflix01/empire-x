@@ -4,6 +4,8 @@ import pool from '../db/pool';
 import { requireAuth } from '../middleware/auth';
 import { emitNotification } from '../socket';
 import { uuidParams } from '../lib/uuidParams';
+import { isAdminWithMfa } from '../lib/adminMfa';
+import { recordAdminOverride } from '../lib/adminOverride';
 
 const router = Router();
 
@@ -15,9 +17,10 @@ router.get('/order/:orderId', requireAuth, async (req: Request, res: Response) =
       'SELECT buyer_id,seller_id FROM orders WHERE id=$1', [req.params.orderId],
     );
     if (!orders.length) { res.status(404).json({ error: 'Order not found' }); return; }
-    if (orders[0].buyer_id !== req.user!.id && orders[0].seller_id !== req.user!.id && req.user!.role !== 'admin') {
+    if (orders[0].buyer_id !== req.user!.id && orders[0].seller_id !== req.user!.id && !isAdminWithMfa(req.user)) {
       res.status(403).json({ error: 'Forbidden' }); return;
     }
+    recordAdminOverride(req, [orders[0].buyer_id, orders[0].seller_id]);
     const { rows } = await pool.query(
       'SELECT * FROM delivery_updates WHERE order_id=$1 ORDER BY created_at ASC',
       [req.params.orderId],
@@ -61,9 +64,10 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
     );
     if (!orders.length) { res.status(404).json({ error: 'Order not found' }); return; }
     const order = orders[0] as Record<string, unknown>;
-    if (order.seller_id !== req.user!.id && req.user!.role !== 'admin') {
+    if (order.seller_id !== req.user!.id && !isAdminWithMfa(req.user)) {
       res.status(403).json({ error: 'Forbidden' }); return;
     }
+    recordAdminOverride(req, order.seller_id);
     const { rows } = await pool.query(
       `INSERT INTO delivery_updates (order_id,status,note,location,created_by)
        VALUES ($1,$2,$3,$4,$5) RETURNING *`,

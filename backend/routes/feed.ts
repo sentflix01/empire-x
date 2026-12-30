@@ -31,6 +31,7 @@ import { withoutSectionsAbovePlan } from '../lib/businessSubscriptionPolicy';
 import { listRecords } from '../utils/crud';
 import { redactContactFields } from '../lib/contactPrivacy';
 import { clampRadiusKm, privacyDistanceKm, roundedDistanceKm } from '../lib/locationPrivacy';
+import { isAdminWithMfa } from '../lib/adminMfa';
 
 const router = Router();
 
@@ -150,7 +151,7 @@ router.get('/businesses', optionalAuth, async (req: Request, res: Response) => {
       }
     }
 
-    const canSeeAll = (ownerId: string) => !!req.user && (req.user.id === ownerId || req.user.role === 'admin');
+    const canSeeAll = (ownerId: string) => !!req.user && (req.user.id === ownerId || isAdminWithMfa(req.user));
     res.set('Cache-Control', 'private, no-store');
     res.json({
       items: page.map((i) => ({

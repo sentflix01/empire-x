@@ -11,6 +11,8 @@ import {
   DEFAULT_LINK_SECONDS, PRIVATE_FILE_MIME_TYPES, isPrivateRef, privateFileLink, storePrivateFile,
 } from '../lib/privateFiles';
 import { deleteStoredFiles } from '../lib/storedFiles';
+import { isAdminWithMfa } from '../lib/adminMfa';
+import { recordAdminOverride } from '../lib/adminOverride';
 
 /**
  * Identity verification (audit F-013).
@@ -181,7 +183,8 @@ router.get('/:id/documents', requireAuth, async (req: Request, res: Response) =>
     );
     const row = rows[0] as { user_id: string; selfie_url: string | null; id_document_url: string | null } | undefined;
     // Same answer for "missing" and "not yours", so request IDs cannot be probed.
-    if (!row || (row.user_id !== req.user!.id && req.user!.role !== 'admin')) { res.status(404).json({ error: 'Request not found' }); return; }
+    if (!row || (row.user_id !== req.user!.id && !isAdminWithMfa(req.user))) { res.status(404).json({ error: 'Request not found' }); return; }
+    recordAdminOverride(req, row.user_id); // an admin opening someone's ID photos
     const link = async (ref: string | null) => {
       if (!ref) return null;
       if (isPrivateRef(ref)) return { url: await privateFileLink(ref), expires_in: DEFAULT_LINK_SECONDS };
