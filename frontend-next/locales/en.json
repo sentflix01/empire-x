@@ -1347,7 +1347,8 @@
     "distance": "Distance",
     "people": "People",
     "businesses": "Businesses",
-    "products": "Products"
+    "products": "Products",
+    "pinHint": "Tap a pin to open the profile"
   },
   "stories": {
     "title": "Stories",

@@ -19,6 +19,8 @@ import { themeTextStyle } from '@/lib/contrast';
 import type * as Leaflet from "leaflet";
 import type * as ReactLeaflet from "react-leaflet";
 import type { LeafletMouseEvent } from "leaflet";
+import ProfilePin from "@/components/map/ProfilePin";
+import { useTranslation } from "react-i18next";
 import { firstImage } from "@/lib/spotlightTiles";
 import { formatAmount } from "@/lib/money";
 import { addStylesheet, DEFAULT_MARKER_ICON, LEAFLET_CSS, pinIconUrl, type PinColor } from "@/lib/leafletAssets";
@@ -346,6 +348,7 @@ export interface HomeMapTabProps {
 }
 
 export default function HomeMapTab({ user }: HomeMapTabProps) {
+  const { t } = useTranslation();
   const [leafletReady, setLeafletReady] = useState(false);
   const [nearbyError, setNearbyError] = useState<string | null>(null);
   const [userLocation, setUserLocation] = useState<{ lat: number; lon: number } | null>(null);
@@ -365,7 +368,6 @@ export default function HomeMapTab({ user }: HomeMapTabProps) {
 
   const [selectedMarker, setSelectedMarker] = useState<{ ownerId: string; view: "personal" | "business" } | null>(null);
   const [hoverCard, setHoverCard] = useState<HoverData | null>(null);
-  const hoverTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Load Leaflet async — only runs client-side, sets leafletReady when done
   useEffect(() => {
@@ -568,7 +570,7 @@ export default function HomeMapTab({ user }: HomeMapTabProps) {
               className="flex items-center gap-1.5 px-3 py-1 bg-card text-card-foreground border border-border text-[11px] font-medium rounded-full shadow-lg whitespace-nowrap"
               style={{ backgroundColor: "hsl(var(--card))", opacity: 1 }}
             >
-              <span className="text-primary">👆</span> Hover pin to preview · Double-click to open profile
+              <span className="text-primary" aria-hidden="true">👆</span> {t("nearby.pinHint")}
             </span>
           </div>
 
@@ -592,20 +594,17 @@ export default function HomeMapTab({ user }: HomeMapTabProps) {
 
             {userLocation && user && (
               <>
-                <map.Marker
-                  position={[userLocation.lat, userLocation.lon]}
-                  icon={makeLabeledIcon(user.full_name ?? "You", "gold")}
-                  eventHandlers={{
-                    mouseover: (e: LeafletMouseEvent) => {
-                      if (hoverTimeout.current) clearTimeout(hoverTimeout.current);
-                      setHoverCard({ ownerId: user.id, view: "personal", name: user.full_name ?? "You", ...pinPosition(e) });
-                    },
-                    mouseout: () => { setHoverCard(null); },
-                    dblclick: (e: LeafletMouseEvent) => {
-                      e.originalEvent?.stopPropagation?.();
-                      setHoverCard(null);
-                      setSelectedMarker({ ownerId: user.id, view: "personal" });
-                    },
+                <ProfilePin
+                  Marker={map.Marker}
+                  makeIcon={makeLabeledIcon}
+                  lat={userLocation.lat}
+                  lon={userLocation.lon}
+                  label={user.full_name ?? "You"}
+                  color="gold"
+                  open={() => { setSelectedMarker({ ownerId: user.id, view: "personal" }); }}
+                  hidePreview={() => setHoverCard(null)}
+                  preview={(e) => {
+                    setHoverCard({ ownerId: user.id, view: "personal", name: user.full_name ?? "You", ...pinPosition(e) });
                   }}
                 />
                 <map.Circle
@@ -618,43 +617,37 @@ export default function HomeMapTab({ user }: HomeMapTabProps) {
 
             <map.MarkerClusterGroup chunkedLoading maxClusterRadius={50} showCoverageOnHover={false}>
               {mapBizMarkers.filter(b => b.latitude && b.longitude).map(b => (
-                <map.Marker
+                <ProfilePin
                   key={b.id}
-                  position={[Number(b.latitude), Number(b.longitude)]}
-                  icon={makeLabeledIcon(b.business_name || b.display_name || "Business", display.shouldShowResults ? "red" : "blue")}
-                  eventHandlers={{
-                    mouseover: (e: LeafletMouseEvent) => {
-                      if (hoverTimeout.current) clearTimeout(hoverTimeout.current);
-                      setHoverCard({ ownerId: b.owner_id, view: "business",
-                        name: b.business_name || b.display_name || "Business", category: b.business_category,
-                        avatarUrl: b.avatar_url, distanceKm: b.distance_km, matchedProducts: b.matched_products, ...pinPosition(e) });
-                    },
-                    mouseout: () => { setHoverCard(null); },
-                    dblclick: (e: LeafletMouseEvent) => {
-                      e.originalEvent?.stopPropagation?.();
-                      setHoverCard(null);
-                      setSelectedMarker({ ownerId: b.owner_id, view: "business" });
-                    },
+                  Marker={map.Marker}
+                  makeIcon={makeLabeledIcon}
+                  lat={Number(b.latitude)}
+                  lon={Number(b.longitude)}
+                  label={b.business_name || b.display_name || "Business"}
+                  color={display.shouldShowResults ? "red" : "blue"}
+                  open={() => { setSelectedMarker({ ownerId: b.owner_id, view: "business" }); }}
+                  hidePreview={() => setHoverCard(null)}
+                  preview={(e) => {
+                    setHoverCard({ ownerId: b.owner_id, view: "business",
+                      name: b.business_name || b.display_name || "Business", category: b.business_category,
+                      avatarUrl: b.avatar_url, distanceKm: b.distance_km, matchedProducts: b.matched_products, ...pinPosition(e) });
                   }}
                 />
               ))}
               {mapProductMarkers.filter(p => p.latitude && p.longitude).map(p => (
-                <map.Marker
+                <ProfilePin
                   key={`prod-${p.id}`}
-                  position={[Number(p.latitude), Number(p.longitude)]}
-                  icon={makeLabeledIcon(p.title ?? "Product", display.shouldShowResults ? "blue" : "blue")}
-                  eventHandlers={{
-                    mouseover: (e: LeafletMouseEvent) => {
-                      if (hoverTimeout.current) clearTimeout(hoverTimeout.current);
-                      setHoverCard({ ownerId: p.seller_id, view: "business", name: p.title ?? "Product",
-                        category: p.category, distanceKm: p.distance_km, ...pinPosition(e) });
-                    },
-                    mouseout: () => { setHoverCard(null); },
-                    dblclick: (e: LeafletMouseEvent) => {
-                      e.originalEvent?.stopPropagation?.();
-                      setHoverCard(null);
-                      setSelectedMarker({ ownerId: p.seller_id, view: "business" });
-                    },
+                  Marker={map.Marker}
+                  makeIcon={makeLabeledIcon}
+                  lat={Number(p.latitude)}
+                  lon={Number(p.longitude)}
+                  label={p.title ?? "Product"}
+                  color="blue"
+                  open={() => { setSelectedMarker({ ownerId: p.seller_id, view: "business" }); }}
+                  hidePreview={() => setHoverCard(null)}
+                  preview={(e) => {
+                    setHoverCard({ ownerId: p.seller_id, view: "business", name: p.title ?? "Product",
+                      category: p.category, distanceKm: p.distance_km, ...pinPosition(e) });
                   }}
                 />
               ))}

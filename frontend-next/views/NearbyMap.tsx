@@ -21,6 +21,8 @@ import type * as Leaflet from "leaflet";
 import { DEFAULT_MARKER_ICON, LEAFLET_CSS, MARKER_CLUSTER_CSS, pinIconUrl, type PinColor } from "@/lib/leafletAssets";
 import type * as ReactLeaflet from "react-leaflet";
 import type { LeafletMouseEvent } from "leaflet";
+import ProfilePin from "@/components/map/ProfilePin";
+import { useTranslation } from "react-i18next";
 
 import { firstImage } from "@/lib/spotlightTiles";
 import { formatAmount } from "@/lib/money";
@@ -228,6 +230,7 @@ function MarkerHoverCard({ data, onClose: _onClose }: { data: HoverCardData & { 
 }
 
 function NearbyMap() {
+  const { t } = useTranslation();
   const { user: currentUser } = useAuth();
   const [leafletReady, setLeafletReady] = useState(false);
   const [location, setLocation]     = useState<{ lat: number; lon: number } | null>(null);
@@ -242,7 +245,6 @@ function NearbyMap() {
 
   // hoverCard driven by mouseover
   const [hoverCard, setHoverCard] = useState<HoverCardData | null>(null);
-  const hoverTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const mapRef = useRef<Leaflet.Map | null>(null);
 
@@ -357,7 +359,7 @@ function NearbyMap() {
             className="flex items-center gap-1.5 px-3 py-1 bg-card text-card-foreground border border-border text-[11px] font-medium rounded-full shadow-lg whitespace-nowrap"
             style={{ backgroundColor:"hsl(var(--card))", opacity:1 }}
           >
-            <span className="text-primary">👆</span> Hover pin to preview · Double-click to open profile
+            <span className="text-primary" aria-hidden="true">👆</span> {t("nearby.pinHint")}
           </span>
         </div>
 
@@ -380,25 +382,22 @@ function NearbyMap() {
             {/* Gold pin — your location — labeled with your name */}
             {location && (
               <>
-                <map.Marker
-                  position={[location.lat, location.lon]}
-                  icon={makeLabeledIcon(currentUser?.full_name ?? "You", "gold")}
-                  eventHandlers={{
-                    mouseover: (e: LeafletMouseEvent) => {
-                      if (hoverTimeout.current) clearTimeout(hoverTimeout.current);
-                      setHoverCard({
-                        ownerId: currentUser?.id,
-                        view: "personal",
-                        name: currentUser?.full_name ?? "You",
-                        ...pinPosition(e),
-                      });
-                    },
-                    mouseout: () => { setHoverCard(null); },
-                    dblclick: (e: LeafletMouseEvent) => {
-                      e.originalEvent?.stopPropagation?.();
-                      setHoverCard(null);
-                      if (currentUser?.id) openMarker(currentUser.id, "personal");
-                    },
+                <ProfilePin
+                  Marker={map.Marker}
+                  makeIcon={makeLabeledIcon}
+                  lat={location.lat}
+                  lon={location.lon}
+                  label={currentUser?.full_name ?? "You"}
+                  color="gold"
+                  open={() => { if (currentUser?.id) openMarker(currentUser.id, "personal"); }}
+                  hidePreview={() => setHoverCard(null)}
+                  preview={(e) => {
+                    setHoverCard({
+                      ownerId: currentUser?.id,
+                      view: "personal",
+                      name: currentUser?.full_name ?? "You",
+                      ...pinPosition(e),
+                    });
                   }}
                 />
                 <map.Circle
@@ -423,28 +422,25 @@ function NearbyMap() {
             >
             {/* Product markers — labeled with product title */}
             {products.filter(p => p.latitude != null && p.longitude != null).map(p => (
-              <map.Marker
+              <ProfilePin
                 key={p.id}
-                position={[Number(p.latitude), Number(p.longitude)]}
-                icon={makeLabeledIcon(p.title ?? "Product", "blue")}
-                eventHandlers={{
-                  mouseover: (e: LeafletMouseEvent) => {
-                    if (hoverTimeout.current) clearTimeout(hoverTimeout.current);
-                    setHoverCard({
-                      ownerId: p.seller_id,
-                      view: "business",
-                      name: p.title ?? "Product",
-                      category: p.category,
-                      distanceKm: p.distance_km,
-                      ...pinPosition(e),
-                    });
-                  },
-                  mouseout: () => { setHoverCard(null); },
-                  dblclick: (e: LeafletMouseEvent) => {
-                    e.originalEvent?.stopPropagation?.();
-                    setHoverCard(null);
-                    openMarker(p.seller_id, "business");
-                  },
+                Marker={map.Marker}
+                makeIcon={makeLabeledIcon}
+                lat={Number(p.latitude)}
+                lon={Number(p.longitude)}
+                label={p.title ?? "Product"}
+                color="blue"
+                open={() => { openMarker(p.seller_id, "business"); }}
+                hidePreview={() => setHoverCard(null)}
+                preview={(e) => {
+                  setHoverCard({
+                    ownerId: p.seller_id,
+                    view: "business",
+                    name: p.title ?? "Product",
+                    category: p.category,
+                    distanceKm: p.distance_km,
+                    ...pinPosition(e),
+                  });
                 }}
               />
             ))}
@@ -453,7 +449,7 @@ function NearbyMap() {
         )}
       </div>
 
-      {/* ProfilePeek modal — double-click */}
+      {/* ProfilePeek modal — opened by a pin */}
       <AnimatePresence>
         {selectedMarker && (
           <ProfilePeek
