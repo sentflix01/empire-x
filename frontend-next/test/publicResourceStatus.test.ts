@@ -14,6 +14,9 @@ describe('publicResourceLookup', () => {
   it('asks the API about product and business-site pages, without counting a view', () => {
     expect(publicResourceLookup(`/products/${ID}`)).toEqual({ apiPath: `/api/products/${ID}?count_view=false` });
     expect(publicResourceLookup('/showroom/abebe-coffee')).toEqual({ apiPath: '/api/showrooms/slug/abebe-coffee?count_view=false' });
+    // Its other pages too, so a deleted website is a real 404 there as well.
+    expect(publicResourceLookup('/showroom/abebe-coffee/menu')).toEqual({ apiPath: '/api/showrooms/slug/abebe-coffee?count_view=false' });
+    expect(publicResourceLookup('/showroom/abebe-coffee/other')).toBeNull();
   });
 
   it('knows a product URL without a valid id is missing, without asking', () => {

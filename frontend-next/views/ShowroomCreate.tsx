@@ -1,5 +1,5 @@
 'use client';
-import { hasPageChoice, inPageOrder, isSitePage, neighbour, pageAfterDrop, pageKey, studioPage, type SitePage } from '@/lib/sitePages';
+import { hasPageChoice, inPageOrder, isSitePage, neighbour, pageAfterDrop, pageKey, studioPage, studioPages, type SitePage } from '@/lib/sitePages';
 import React, { useState, useEffect, useEffectEvent, useLayoutEffect, useRef, useCallback, useMemo, useDeferredValue } from "react";
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from "@/lib/AuthContext";
@@ -390,9 +390,16 @@ function ShowroomCreate({
     getDefaultFormData(templateName, categoryParam, sampleParam, sampleOptionsRef.current)
   );
   // Page by page (lib/sitePages.ts), so every list and the saved website have the visitors' order.
-  const activeSections = useMemo(() => inPageOrder(sectionKeys, formData), [sectionKeys, formData]);
+  // Worked out again only when a section or its page changes, not on every keystroke.
+  const pageList = sectionKeys.map((k) => studioPage(k, formData)).join(',');
+  const activeSections = useMemo(() => {
+    const at = pageList.split(',');
+    return inPageOrder(sectionKeys, Object.fromEntries(sectionKeys.map((k, i) => [pageKey(k), at[i]])));
+  }, [sectionKeys, pageList]);
   /** The page open in the Live preview; new sections go there. */
-  const [previewPage, setPreviewPage] = useState<SitePage>('home');
+  const [chosenPage, setPreviewPage] = useState<SitePage>('home');
+  // A page can go (Undo, its last section removed, another version): then Home is open.
+  const previewPage: SitePage = studioPages(activeSections, formData).includes(chosenPage) ? chosenPage : 'home';
   const sectionPlanRequirement = getSectionPlanRequirement(activeSections, keptSections, formData);
 
   // Bumped to load the owner's businesses again after a failure.
@@ -641,6 +648,8 @@ function ShowroomCreate({
 
   /** The first of a section that is used twice gives its place to its copy (lib/sectionCopies.ts). */
   const takeOffPage = (key: string) => {
+    // A connected data source fills the first one; the copy keeps its own list, so it does not take that place.
+    if (lockedLists.includes(key)) { setActiveSections(activeSections.filter((k) => k !== key)); return; }
     const left = withoutSection(activeSections, formData, key, getSectionType(key)?.fields.map((f) => f.key) ?? []);
     setActiveSections(left.active);
     if (left.fields !== formData) { setFormData(left.fields); setVersion((v) => v + 1); }
@@ -1202,7 +1211,7 @@ function ShowroomCreate({
       router.push(`/showrooms/${showroom.id}`);
     } catch (error) {
       // The API client rejects with the response body itself (see api/client.ts).
-      type PublishError = { error?: string; message?: string; businessId?: string; draftId?: string; requiredTier?: 'premium' | 'pro' | 'enterprise'; reason?: string; topics?: ChecklistTopic[]; photos?: string[] };
+      type PublishError = { error?: string; message?: string; businessId?: string; draftId?: string; requiredTier?: 'premium' | 'pro' | 'enterprise'; reason?: string; cause?: string; topics?: ChecklistTopic[]; photos?: string[] };
       const apiError = error as PublishError & { response?: { data?: PublishError } };
       const details: PublishError | undefined = apiError.response?.data ?? apiError;
       if (details?.error === 'sample_photos') {
@@ -1227,6 +1236,7 @@ function ShowroomCreate({
         if (details.draftId) query.set('draftId', details.draftId);
         if (details.requiredTier) query.set('requiredTier', details.requiredTier);
         if (details.reason) query.set('reason', details.reason);
+        if (details.cause) query.set('cause', details.cause);
         router.push(`/business/subscription?${query.toString()}`);
         setSaving(false);
         return;

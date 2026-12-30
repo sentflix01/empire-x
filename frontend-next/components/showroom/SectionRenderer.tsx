@@ -1023,6 +1023,7 @@ function SectionContent({
           label={buttonLabel}
           color={fillForWhiteText(themeColor)}
           preview={preview || isOwner}
+          contactHref={contactHref}
           onRequest={onGetQuote ? () => onGetQuote(requestName, s.bookingDesc || s.content) : undefined}
         />
       </div>

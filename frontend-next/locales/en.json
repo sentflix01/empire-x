@@ -2998,7 +2998,11 @@
     "enterprise": "Enterprise",
     "enterpriseText": "For large businesses. We agree the price and terms with you.",
     "comingSoon": "Coming soon, not included yet",
-    "contact": "Contact Nodbusiness"
+    "contact": "Contact Nodbusiness",
+    "cause": {
+      "pages": "Your website has several pages, which come with Pro. To publish on your plan, tap “Back to one page” in the Sections list, and remove any section marked Pro.",
+      "style": "Your website uses a section twice, a photo behind a section, or Slides, which come with Premium. To publish for free, remove the second section, or choose a colour and Grid or List."
+    }
   },
   "billingHistory": {
     "title": "Billing history",

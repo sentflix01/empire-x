@@ -173,7 +173,7 @@ describe('website', () => {
     const page = [{ type: 'hero', title: 'T' }, { type: 'about', aboutTitle: 'A', page: 'about' }];
     expect(await publishStatus(page)).toEqual({ free: 402, premium: 402, pro: 201, ended: 402 });
     const refused = await send(people.premium.owner, people.premium.business, page);
-    expect(refused.body).toMatchObject({ requiredTier: 'pro', message: expect.stringMatching(/several pages/) });
+    expect(refused.body).toMatchObject({ requiredTier: 'pro', reason: 'sections', cause: 'pages', message: expect.stringMatching(/several pages/) });
     const { owner, business } = people.pro;
     const { body: site } = await send(owner, business, page);
     const pages = (res) => (typeof res.body.sections === 'string' ? JSON.parse(res.body.sections) : res.body.sections).map((s) => s.page ?? 'home');

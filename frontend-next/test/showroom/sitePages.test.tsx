@@ -12,6 +12,7 @@ import BuilderForm from '@/components/showroom/BuilderForm';
 import BuilderPreview from '@/components/showroom/BuilderPreview';
 import SectionRenderer from '@/components/showroom/SectionRenderer';
 import { getSectionType } from '@/lib/builderSections';
+import { readStoredSite } from '@/lib/websiteHistory';
 import { getSectionPlanRequirement } from '@/lib/sectionPlanRequirement';
 import { parseShowroomSections, serializeShowroomSections } from '@/lib/showroomSectionsCodec';
 import { SITE_PAGES, inPageOrder, neighbour, onePageFields, pageAfterDrop, pageOf, sectionHref, sitePages, splitFields, usesPages } from '@/lib/sitePages';
@@ -75,6 +76,15 @@ describe('the rules', () => {
     for (const p of SITE_PAGES) expect(p).toMatch(/^[a-z]+$/);
     expect(getSectionType('menu')).toBeTruthy();
   });
+});
+
+it('"Book" leads to the contact details on their own page', () => {
+  render(<SectionRenderer section={{ type: 'booking', bookingTitle: 'Book' }} sectionIndex={0} contactHref="/showroom/selam/contact#section-contact" />);
+  expect(screen.getByTestId('booking-contact')).toHaveAttribute('href', '/showroom/selam/contact#section-contact');
+});
+
+it('Studio opens a stored website page by page, so it does not look changed', () => {
+  expect(readStoredSite({ sections: [stored[3], stored[1], stored[2]] }).sections).toEqual(['faq', 'menu', 'about']);
 });
 
 it('an empty "Things you sell" draws nothing for visitors, so its page says that it is empty', () => {

@@ -45,7 +45,7 @@ publish (402). When the plan ends the website moves to Free and stays online; vi
 the choice stays saved (`sectionsForTier`, `sectionsFitFree` in `backend/lib/builderSectionRequirements.js`).
 
 **Several pages (2026-12-30).** With Pro a section can have `page` (`SITE_PAGES`: shop, menu, services, work, about, contact);
-without it, it is on Home. Publishing pages below Pro is refused (402). When Pro ends, `sectionsForTier` leaves `page` out
+without it, it is on Home. Publishing pages below Pro is refused (402, `cause: 'pages'`; a repeat, photo or slides on Free: `cause: 'style'`). When Pro ends, `sectionsForTier` leaves `page` out
 for visitors, so everything is on one page again; the owner's choice stays saved.
 
 **Using a section more than once (2026-12-30).** From Premium, 23 types (`REPEATABLE_SECTIONS`) can be on a website up to five

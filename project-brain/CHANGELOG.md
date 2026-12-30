@@ -4,6 +4,9 @@
 
 - Design options, step 4 (DECISIONS 2026-12-30): with Pro, Home and up to six named pages, each with its own address and title.
   Below Pro the sections are on one page. The public website is drawn in `app/showroom/[slug]/layout.tsx`. Flag `site_pages`.
+- A request for a website item now sends the price the buyer saw (`listed_price`), only to choose between items with the same
+  name, such as "Basic" in two price lists. The recorded price is always the website's own. The billing page says when several
+  pages or a Premium style is the reason (`cause`).
 
 ## 2026-12-30 — Use a website section more than once
 

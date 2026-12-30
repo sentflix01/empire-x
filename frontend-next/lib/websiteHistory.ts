@@ -4,6 +4,7 @@
  */
 import { getSectionPlanRequirement } from '@/lib/sectionPlanRequirement';
 import { parseShowroomSections } from '@/lib/showroomSectionsCodec';
+import { inPageOrder } from '@/lib/sitePages';
 
 /** A website as Studio edits it. */
 export interface SiteCopy { formData: Record<string, any>; activeSections: string[] }
@@ -12,7 +13,7 @@ export interface SiteCopy { formData: Record<string, any>; activeSections: strin
 export function readStoredSite(data: Record<string, unknown>): { sections: string[]; fields: Record<string, unknown> } {
   const { keys, fields } = parseShowroomSections(data.sections);
   return {
-    sections: keys,
+    sections: inPageOrder(keys, fields),
     fields: {
       ...Object.fromEntries(Object.entries(data).filter(([key, v]) => key !== 'sections' && v !== null && v !== undefined && typeof v !== 'object')),
       ...(data.description ? { subtitle: data.description } : {}),
