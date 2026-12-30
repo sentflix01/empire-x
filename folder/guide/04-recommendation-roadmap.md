@@ -134,9 +134,9 @@ Add pay-per-use: payment fees, SMS/WhatsApp, email above free tiers, AI usage. A
 
 | Proposal | Status | How to reverse |
 |---|---|---|
-| Launch production on Level 1 in Frankfurt | **Proposed (owner to confirm)** | Choose another level in this guide; nothing is built yet |
+| D1: launch production on Level 1 (the Frankfurt region, D3, is still Proposed) | **Accepted (owner, 2026-12-30)** | Choose another level in this guide; nothing is built yet |
 | One codebase; `nodbusiness.vercel.app` becomes staging | **Proposed (owner to confirm)** | Keep it as a demo instead. It still needs its own data and keys. |
-| Production database fresh in `eu-central-1`, no prototype data copied | **Proposed (owner to confirm)** | Copy selected merchant data with consent, using the migration steps in [`../real/19`](../real/19-migration-from-prototype/README.md) |
-| Production releases by tag + owner approval | **Proposed (owner to confirm)** | Keep "every push to main deploys" (not recommended for real users) |
+| D2: production database starts empty, no prototype data copied (its region, `eu-central-1`, follows D3) | **Accepted (owner, 2026-12-30)** | Copy selected merchant data with consent, using the migration steps in [`../real/19`](../real/19-migration-from-prototype/README.md) |
+| D6: production releases by tag + owner approval | **Accepted (owner, 2026-12-30)** | Keep "every push to main deploys" (not recommended for real users) |
 | D10: pay providers with the telebirr virtual Mastercard, tested on one small bill, with a backup card from a second bank | **Accepted (owner, 2026-12-26)** | Use only a bank's international virtual card |
 | D11: COP32 (8–19 Nov 2027) is the hard deadline; live by end of May 2027, ready by 30 Sep 2027, change freeze 1–20 Nov 2027 | **Accepted (owner, 2026-12-26)** | Go back to the 12-week timeline without dated targets |

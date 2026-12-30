@@ -31,19 +31,19 @@ Things only you can do or decide. I can prepare everything around them: record l
 
 | # | Decision | My recommendation | Why it matters | Who else |
 |---|---|---|---|---|
-| D1 | **Launch budget level** | Level 1 (Low), ≈ $110–200/month | Sets the whole stack ([02](02-budget-levels.md)) | — |
-| D2 | **Existing prototype data**: start production empty, or move some of it | Start empty. Move merchants' data only with their consent. | Prototype data mixes tests and real people. Privacy. | — |
+| D1 | **Launch budget level** (**Accepted**, owner confirmed 2026-12-30) | Level 1 (Low), ≈ $110–200/month | Sets the whole stack ([02](02-budget-levels.md)) | — |
+| D2 | **Existing prototype data**: start production empty, or move some of it (**Accepted**: start empty, owner confirmed 2026-12-30) | Start empty. Move merchants' data only with their consent. | Prototype data mixes tests and real people. Privacy. | — |
 | D3 | **Primary region**: Frankfurt now, re-check with measurements | Frankfurt for API **and** database (fixes today's Ireland/Frankfurt split) | Speed for every request | — |
 | D4 | **Ethiopian data residency** (Proclamation 1321/2024: is in-country storage required?) | Get a written opinion before the public launch. Contingency: an Addis Ababa data store. | May force where personal data lives | **Ethiopian lawyer** |
 | D5 | **Public or private repository** (confidential folders are publicly visible today) | Decide soon. Options: (a) keep public, (b) make private (approval gates then need a paid GitHub plan, and Actions minutes become limited), (c) keep the code public and move confidential documents elsewhere. Nothing moves without your explicit instruction. | Investor, patent, people and finance documents are readable by anyone | — |
-| D6 | **Release model**: production only by tag + your approval | Yes | Stops untested code reaching real users | — |
+| D6 | **Release model**: production only by tag + your approval (**Accepted**, owner confirmed 2026-12-30) | Yes | Stops untested code reaching real users | — |
 | D7 | **Stripe eligibility** for USD subscriptions (needs a supported-country business entity) | Ask a lawyer/accountant. Use Chapa for Ethiopia regardless. | Global payments | Lawyer / accountant |
 | D8 | **Escrow, payouts and FX (Foreign Exchange) for merchants** | Keep the rule "the platform never holds customer funds" until licensed advice | NBE (National Bank of Ethiopia) licensing | Lawyer |
 | D9 | **Zero-budget beta first or straight to Level 1** | Straight to Level 1 for `nodbusiness.com`. Do any beta on it with invited users. | Users' first impression | — |
 | D10 | **How you pay foreign providers** (**Accepted**, owner confirmed 2026-12-26) | Test the new **telebirr virtual Mastercard** (Ethio telecom + Dashen Bank, launched 15 Dec 2026) on one small monthly bill first. Keep a **second card from another bank** as backup, turn on billing alerts with every provider, and pay yearly where offered | A declined card on a monthly bill can suspend hosting and take production down. Early reports mention travel-document rules, FX fees and a $500 limit | Your bank |
 | D11 | **COP32 (Conference of the Parties, UN climate summit) in Addis Ababa, 8–19 Nov 2027, as the hard deadline** (**Accepted**, owner confirmed 2026-12-26) | Live on Level 1 by **end of May 2027**. Level 2 code done, load-tested and scam reporting ready by **30 Sep 2027**. **Change freeze** from 1 Nov to 20 Nov 2027 | 100,000+ visitors: demand, foreign payers and visibility, but also traffic spikes, scams and network congestion | — |
 
-> **✅ My recommendation:** decide **D1, D2, D5 and D6 this week**, because they block building. **D10 and D11 are confirmed** (2026-12-26): D11 sets every date in the roadmap. D3 is settled for now (Frankfurt). Book the lawyer now for **D4, D7 and D8**. D9 follows from D1.
+> **✅ My recommendation:** **D1, D2 and D6 are confirmed** (2026-12-30). Decide **D5 this week**: it is the last decision that blocks building. **D10 and D11 are confirmed** (2026-12-26): D11 sets every date in the roadmap. D3 is settled for now (Frankfurt). Book the lawyer now for **D4, D7 and D8**. D9 follows from D1.
 
 ## B. Actions only you can take
 

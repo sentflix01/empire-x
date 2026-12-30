@@ -2252,3 +2252,18 @@ items in the open list until confirmed.
 - **Options rejected:** one card only (single point of failure); launching at or just before COP32 (no time to fix problems); integrating Pay Local now (it is for in-person QR payments and not offered through Chapa yet).
 - **How to reverse:** use only a bank's international virtual card (D10); return to the 12-week timeline without dated targets (D11).
 - **Open:** confirm the COP32 dates on the UNFCCC site, and the card's terms with telebirr or Dashen Bank.
+
+### 2026-12-30 — Production launch level, empty production database, release by tag and approval
+
+- **Status:** Accepted
+- **Decision owner:** Project owner
+- **Context:** `folder/guide/06-owner-checklist.md` listed D1, D2, D5 and D6 as decisions that block building `nodbusiness.com`. The owner confirmed D1, D2 and D6.
+- **Decision points:**
+  1. **D1:** launch production on Level 1 (Low), about $110–200 a month.
+  2. **D2:** production starts with an empty database. Merchants' data moves only with their consent.
+  3. **D6:** production is released only by a version tag plus the owner's approval; `main` deploys to staging.
+- **Rationale:** Level 1 is the lowest level with an always-on server, daily backups and a business-use licence; prototype data mixes tests and real people; a tag and an approval stop untested code reaching real users.
+- **Consequences:** Level 1 costs money, so it goes beyond the free-first rule; the owner accepted that cost here. Nothing is bought or built by this entry: the owner still opens and pays for each account, and the build starts only when the owner says so.
+- **Options rejected:** a free-tier launch (no proper backups, servers sleep, Vercel Hobby forbids commercial use); copying prototype data; deploying every push to production.
+- **How to reverse:** choose another level in `folder/guide/02-budget-levels.md` (D1); import selected data with consent using `folder/real/19-migration-from-prototype/` (D2); let `main` deploy to production (D6, not recommended).
+- **Open:** D5 (public or private repository). If the repository becomes private, D6's approval gate may need a paid GitHub plan or another approval step. D3 (Frankfurt region) is still Proposed.
