@@ -1,5 +1,10 @@
 # Project Brain Changelog
 
+## 2026-12-30 — The feed banner's pause button is clearer and remembered
+
+- Owner decision (DECISIONS 2026-12-30): the banner slides by default; a button beside the arrows pauses the slides and the
+  video, and the device remembers it.
+
 ## 2026-12-30 — YouTube slides play by themselves in the feed banner
 
 - Owner decision (DECISIONS 2026-12-30): YouTube slides play muted while shown; the pause button stops them. With one in

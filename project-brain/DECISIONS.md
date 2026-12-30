@@ -5325,3 +5325,22 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **Consequences:** `frontend-next/components/feed/BannerSlider.tsx`, `lib/{youtube,bannerSlides}.ts`,
   `components/admin/BannerSlidesPanel.tsx` (hint), `views/ServiceAgreement.tsx`, `test/feed/bannerSlider.test.tsx`,
   `docs/frontend/COMPONENTS.md`, `docs/legal/PRIVACY_POLICY.md`.
+
+### 2026-12-30 — The feed banner's pause button is easy to see, stops everything and is remembered
+
+- **Status:** Accepted (owner, 30 Dec 2026: the banner slides by default, "but if user need let pause the slide";
+  "Improve the pause button" after the three changes were described).
+- **Decision owner:** Project owner
+- **Problem:** the pause was a small part of the title pill, uploaded clips went on playing after a pause (WCAG 2.2 SC
+  2.2.2), and the banner slid again on the next visit.
+- **Decision:** the banner still slides by default. A blue round button beside the arrows pauses the slides and the video
+  shown, and starts both again. The choice is kept on the device (`localStorage`, `nodbusiness_banner_paused`) until play
+  is pressed. Moving a slide by hand still only stops the sliding for that visit.
+- **Dots:** below 640 px, more than six slides show "3 / 10" instead of dots; ten dots, two arrows and the pause do not
+  fit a phone.
+- **Options rejected:** a tap on the banner to pause (a tap opens the video); saving the choice to the account (guests
+  have none, and it is a small choice per device).
+- **How to reverse:** `togglePause` and `PAUSED_KEY` in `components/feed/BannerSlider.tsx`.
+- **Consequences:** `frontend-next/components/feed/BannerSlider.tsx`, `test/feed/bannerSlider.test.tsx`,
+  `e2e/feed-banner.spec.ts`, `views/ServiceAgreement.tsx` (Cookie Policy, storage on your device),
+  `docs/frontend/COMPONENTS.md`, `docs/legal/{COOKIE,PRIVACY}_POLICY.md`.
