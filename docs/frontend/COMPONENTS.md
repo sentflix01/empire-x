@@ -244,16 +244,16 @@ stops for good once a person uses the arrows, a dot or a swipe, or opens a video
 The button beside the arrows (WCAG 2.2.2) stops only the slides: the slide shown
 stays and its video plays on. It is remembered on the device
 (`nodbusiness_banner_paused`) until play is pressed. A tap on an uploaded video
-stops it, and the slides with it, or plays it again; a double tap plays the full
-video with sound on the whole screen (the player window where the browser refuses).
-The title opens the player window. An
+stops it, and the slides with it, or plays it again. A double tap, or ▶ with the
+title (also for YouTube), plays the full video with sound on the whole screen; the
+player window shows it where the browser refuses. An
 uploaded clip plays muted in the banner, and so does a YouTube slide: a muted
 `youtube-nocookie.com` player loads over its thumbnail while the slide is shown and
 at least half the banner is on screen; its taps are YouTube's own (decision
 2026-12-30). With a YouTube slide in the list, every slide uses a 16:9 frame (at
 least 200 px tall) and the title and Get Started sit below it, because
 YouTube allows nothing in front of its player; uploaded clips are shown whole on
-blue there. The title opens a video with sound in the window; YouTube's player can
+blue there. YouTube's player can
 also be used in place, which stops the sliding. Reduced motion
 or Save-Data: thumbnails only, no sliding. Dots up to 10 slides (6 below `sm`),
 then a counter.

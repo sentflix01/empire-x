@@ -99,7 +99,6 @@ describe('Feed banner slider', () => {
     act(() => { vi.advanceTimersByTime(SLIDE_MS * 2); });
     expect(title()).toBe('Build your mini website');
     expect(clip.pause).not.toHaveBeenCalled();
-    expect(screen.queryByTestId('banner-stopped')).toBeNull();
   });
 
   it('one click on the video stops it and keeps the slide; another plays it and slides on', () => {
@@ -109,7 +108,8 @@ describe('Feed banner slider', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Pause the video: Build your mini website' }), { detail: 1 });
     expect(clip.pause).toHaveBeenCalled();
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(screen.getByTestId('banner-stopped')).toBeInTheDocument();
+    // Nothing is drawn on a stopped video: the title has the only play sign.
+    expect(screen.getByTestId('banner-surface').querySelector('svg')).toBeNull();
     act(() => { vi.advanceTimersByTime(SLIDE_MS * 2); });
     expect(title()).toBe('Build your mini website');
     vi.mocked(clip.play).mockClear();
@@ -126,11 +126,11 @@ describe('Feed banner slider', () => {
     fireEvent.click(screen.getByTestId('banner-surface'), { detail: 1 });
     expect(localStorage.getItem('nodbusiness_banner_paused')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Play the slides' }));
-    expect(screen.queryByTestId('banner-stopped')).toBeNull();
+    expect(screen.getByRole('button', { name: /^Pause the video/ })).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('banner-surface'), { detail: 0 });
     first.unmount();
     render(<BannerSlider slides={SLIDES} isAuthenticated={false} />);
-    expect(screen.queryByTestId('banner-stopped')).toBeNull();
+    expect(screen.getByRole('button', { name: /^Pause the video/ })).toBeInTheDocument();
   });
 
   it('a double click plays the full video with sound on the whole screen, and leaving it returns to the slide', async () => {
@@ -148,9 +148,38 @@ describe('Feed banner slider', () => {
       await act(async () => { document.dispatchEvent(new Event('fullscreenchange')); });
       expect(screen.queryByTestId('banner-player-video')).toBeNull();
       expect(title()).toBe('Build your mini website');
-      expect(screen.queryByTestId('banner-stopped')).toBeNull();
+      expect(screen.getByRole('button', { name: /^Pause the video/ })).toBeInTheDocument();
     } finally {
       delete (window.HTMLVideoElement.prototype as { requestFullscreen?: unknown }).requestFullscreen;
+    }
+  });
+
+  it('the title plays uploaded and YouTube videos on the whole screen', async () => {
+    const request = vi.fn(() => Promise.resolve());
+    window.HTMLElement.prototype.requestFullscreen = request;
+    try {
+      render(<BannerSlider slides={SLIDES} isAuthenticated={false} />);
+      await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Play: Build your mini website' })); });
+      expect(request.mock.contexts[0]).toBe(screen.getByTestId('banner-player-video'));
+      await act(async () => { document.dispatchEvent(new Event('fullscreenchange')); });
+      expect(screen.queryByRole('dialog')).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: 'Next video' }));
+      await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Play: Order and pay the shop' })); });
+      expect(request.mock.contexts[1]).toBe(screen.getByTestId('banner-player-youtube'));
+    } finally {
+      delete (window.HTMLElement.prototype as { requestFullscreen?: unknown }).requestFullscreen;
+    }
+  });
+
+  it('keeps the video in the player window where the browser refuses full screen', async () => {
+    window.HTMLElement.prototype.requestFullscreen = vi.fn(() => Promise.reject(new TypeError('refused')));
+    try {
+      render(<BannerSlider slides={SLIDES} isAuthenticated={false} />);
+      await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Play: Build your mini website' })); });
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+      expect(screen.getByTestId('banner-player-video')).toBeInTheDocument();
+    } finally {
+      delete (window.HTMLElement.prototype as { requestFullscreen?: unknown }).requestFullscreen;
     }
   });
 

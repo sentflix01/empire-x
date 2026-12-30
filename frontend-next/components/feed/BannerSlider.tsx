@@ -6,7 +6,7 @@
  *   YouTube slides do too (owner, 30 Dec 2026; DECISIONS 2026-12-30): YouTube's muted player loads
  *   over the thumbnail only while the slide is shown and at least half the banner is on screen,
  *   never with reduced motion or data saving. Its taps are YouTube's own (a click pauses it;
- *   full screen is in the player window).
+ *   full screen is behind the title).
  * - With a YouTube slide in the list, every slide uses a taller 16:9 frame (at least 200px) with the
  *   title and buttons below it. YouTube allows nothing in front of its player and no smaller size
  *   (Required Minimum Functionality); one layout for all slides keeps the feed from jumping.
@@ -17,9 +17,9 @@
  *   plays on. It is remembered on the device (WCAG 2.2.2 Pause, Stop, Hide; DECISIONS 2026-12-30).
  * - Swipe, the arrows and the dots (under the banner) move by hand; the arrows and dots are the single-tap way
  *   (WCAG 2.5.7). With more than MAX_DOTS slides the dots become a "3 / 12" counter.
- * - A tap on an uploaded video stops it (and the sliding) or plays it again; a double tap plays the
- *   full video with sound on the whole screen.
- * - The title opens the player window: the full video with sound, with captions in the app's language when the slide has them (the built-in slides).
+ * - A tap on an uploaded video stops it (and the sliding) or plays it again, with nothing drawn on it.
+ * - The play button with the title, and a double tap on an uploaded video, play the full video with
+ *   sound on the whole screen. Where the browser refuses, the player window shows it, with captions in the app's language when the slide has them (the built-in slides).
  * - The page's h1 ("Build Your Mini Website") stays for screen readers and search engines.
  */
 import Link from 'next/link';
@@ -60,9 +60,9 @@ function useMotionOk() {
 
 type FullScreenVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
 
-/** Shows the player window's video on the whole screen, and calls onExit when the person leaves it.
+/** Shows the player window's video (or YouTube player) on the whole screen, and calls onExit when the person leaves it.
  *  Where the browser refuses, the player window simply stays open. */
-function showFullScreen(video: FullScreenVideo, onExit: () => void) {
+function showFullScreen(video: FullScreenVideo | HTMLIFrameElement, onExit: () => void) {
   if (typeof video.requestFullscreen === 'function') {
     video.requestFullscreen().then(() => {
       const onChange = () => {
@@ -72,7 +72,7 @@ function showFullScreen(video: FullScreenVideo, onExit: () => void) {
       };
       document.addEventListener('fullscreenchange', onChange);
     }).catch(() => { /* refused: the player window stays */ });
-  } else if (typeof video.webkitEnterFullscreen === 'function') {
+  } else if ('webkitEnterFullscreen' in video && typeof video.webkitEnterFullscreen === 'function') {
     // iPhone: only the video itself can fill the screen, and only once its size is known.
     video.addEventListener('webkitendfullscreen', onExit, { once: true });
     const enter = () => { try { video.webkitEnterFullscreen?.(); } catch { /* refused: the player window stays */ } };
@@ -120,7 +120,7 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
   const frame = useRef<HTMLDivElement>(null);
   const player = useRef<HTMLIFrameElement>(null);
   const clip = useRef<HTMLVideoElement>(null);
-  const full = useRef<HTMLVideoElement>(null);
+  const full = useRef<HTMLVideoElement & HTMLIFrameElement>(null);
   const lastTap = useRef(0);
   /** The clip's own colour, for the space above and below it in the taller layout. */
   const [edge, setEdge] = useState<{ id: string; colour: string } | null>(null);
@@ -185,7 +185,12 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
     setIndex(((to % total) + total) % total);
   }, [total]);
 
-  const open = (s: BannerSlide) => { setAuto(false); setPlaying(s); };
+  /** Plays the full video with sound on the whole screen. Browsers allow that only during the tap,
+   *  so the player has to exist before this returns. */
+  const open = (s: BannerSlide) => {
+    flushSync(() => { setAuto(false); setPlaying(s); });
+    if (full.current) showFullScreen(full.current, () => setPlaying(null));
+  };
 
   if (!slide) return null;
   /** The uploaded clip is in the banner, so taps on it stop and play it. */
@@ -194,13 +199,10 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
     if (swiped.current) { swiped.current = false; return; }
     if (!hasClip) { open(slide); return; }
     setVideoStopped((s) => !s);
-    // The keyboard (detail 0) only stops and plays: its full screen is in the player window.
+    // The keyboard (detail 0) only stops and plays: its full screen is the title button.
     const double = e.detail !== 0 && e.timeStamp - lastTap.current < DOUBLE_TAP_MS;
     lastTap.current = double || e.detail === 0 ? 0 : e.timeStamp;
-    if (!double) return;
-    // Browsers allow full screen only during the tap, so the player has to exist now.
-    flushSync(() => open(slide));
-    if (full.current) showFullScreen(full.current, () => setPlaying(null));
+    if (double) open(slide);
   };
   const videoLabel = videoStopped
     ? trv('banner.playVideo', 'Play the video: {{title}}', { title: titleOf(slide) })
@@ -248,7 +250,7 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
         }}
       >
         {/* The slide itself. A tap stops or plays the clip. A picture alone (reduced motion) opens the
-            player instead, and is hidden from screen readers: the title button does the same. */}
+            full video instead, and is hidden from screen readers: the title button does the same. */}
         <div
           role="group"
           aria-roledescription={tr('banner.slide', 'slide')}
@@ -285,13 +287,6 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
               <img key={slide.id} src={slide.thumbnail} alt="" className={`h-full w-full ${tall && slide.kind === 'file' ? 'object-contain' : 'object-cover object-right'}`} data-testid="banner-thumbnail" />
-            )}
-            {hasClip && videoStopped && (
-              <span className="absolute inset-0 flex items-center justify-center" aria-hidden="true" data-testid="banner-stopped">
-                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-black/60 text-white">
-                  <Play className="ml-1 h-7 w-7 fill-current" />
-                </span>
-              </span>
             )}
           </button>
           {youtubeSrc && (
@@ -403,6 +398,7 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
               ) : (
                 <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-black">
                   <iframe
+                    ref={full}
                     src={`https://www.youtube-nocookie.com/embed/${youtubeId(playing.url) ?? ''}?autoplay=1&rel=0`}
                     title={titleOf(playing)}
                     allow="autoplay; encrypted-media; picture-in-picture"

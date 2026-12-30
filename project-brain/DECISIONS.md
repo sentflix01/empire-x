@@ -5374,23 +5374,26 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 ### 2026-12-30 — Click the banner's video to stop it, double-click for full screen
 
 - **Status:** Accepted (owner, 30 Dec 2026: one click on the video stops it, a double click shows it full screen, and the
-  button "stops the slide and stays on that state"; "Build the controls" after the details below were described).
+  button "stops the slide and stays on that state"; then no play sign on the video and ▶ beside the title for full screen:
+  "Build it this way" after the details below were described).
 - **Decision owner:** Project owner
 - **Problem:** the button beside the arrows stopped the video together with the slides, so nobody could stay on one slide
   and keep watching it.
 - **Decision:**
   - **Button beside the arrows:** stops only the sliding. The slide stays and its video plays on. Remembered on the device.
-  - **One click or tap on an uploaded video:** stops it, with a large play sign on it, and the slide stays. Another plays
-    it again. Not remembered. It is a real button with a name, so the keyboard and screen readers have it (WCAG 2.1.1).
+  - **One click or tap on an uploaded video:** stops it on its picture, with nothing drawn on it, and the slide stays. Another
+    plays it again. Not remembered. It is a real button with a name, so the keyboard and screen readers have it (WCAG 2.1.1).
   - **Double click or tap (within 0.4 s):** the full video with sound on the whole screen; leaving it returns to the slide.
-    Where a browser refuses full screen, the player window stays open. From the keyboard, full screen is in that window.
-  - **Title:** still opens the player window. With reduced motion or data saving a click on the picture does too.
+    Where a browser refuses full screen, the player window stays open.
+  - **▶ with the title:** the same full screen, for uploaded and YouTube videos, also from the keyboard. It is the only play
+    sign on the banner. With reduced motion or data saving a click on the picture does the same.
   - **YouTube slides:** clicks belong to YouTube's player; its rules do not allow us to catch them. Measured in Chromium: on
     a computer a click pauses; on a phone the first tap turns the sound on; a double click does not open full screen with
-    any player setting tried. Full screen is in the player window (the title, then YouTube's own button).
+    any player setting tried. ▶ with the title opens it full screen.
   - In the taller layout the space above and below an uploaded clip takes the clip's own corner colour, because some
     screens show a video's blue lighter than the same blue in CSS (owner's screenshot).
-- **Options rejected:** waiting 0.4 s after every click to tell one from two (the stop would feel slow; the video stops at
+- **Options rejected:** a large play sign on a stopped video (built first; the owner prefers the picture clear); waiting
+  0.4 s after every click to tell one from two (the stop would feel slow; the video stops at
   once and the second click undoes it).
 - **How to reverse:** `tapVideo`, `toggleSlides` and `cornerColour` in `components/feed/BannerSlider.tsx`.
 - **Consequences:** `frontend-next/components/feed/BannerSlider.tsx`, `locales/en.json` and `language/*.xlsx`
