@@ -38,6 +38,7 @@ const STATE_STYLE: Record<BusinessOverviewItem['website_state'], string> = {
   draft: 'bg-secondary text-foreground',
   no_website: 'bg-secondary text-foreground',
   hidden: 'bg-destructive-subtle text-destructive',
+  taken_down: 'bg-destructive-subtle text-destructive',
 };
 const CARD = 'rounded-2xl border border-border/50 bg-card p-4';
 const ROW = 'flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors hover:bg-secondary';
@@ -135,16 +136,17 @@ function Summary({ business }: { business: BusinessOverviewItem }) {
       <p className="mt-3 text-sm text-muted-foreground">{t(`myBusiness.stateHelp.${state}`)}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {state === 'hidden' && <Button asChild size="sm" className="rounded-full"><Link href={plan}>{t('myBusiness.renewPlan')}</Link></Button>}
-        {website?.slug && state !== 'draft' && (
+        {website && state === 'taken_down' && <Button asChild size="sm" className="rounded-full"><Link href={`/showrooms/${encodeURIComponent(website.id)}`}>{t('websiteStatus.seeWhy')}</Link></Button>}
+        {website?.slug && state !== 'draft' && state !== 'taken_down' && (
           <Button asChild size="sm" variant="outline" className="rounded-full">
             <Link href={`/showroom/${website.slug}`}><ExternalLink className="mr-1 h-3.5 w-3.5" aria-hidden="true" />{t('profile.viewSite')}</Link>
           </Button>
         )}
-        <Button asChild size="sm" variant={website ? 'outline' : 'default'} className="rounded-full">
+        {state !== 'taken_down' && <Button asChild size="sm" variant={website ? 'outline' : 'default'} className="rounded-full">
           <Link href={website ? `/showroom/create?edit=${encodeURIComponent(website.id)}` : '/showroom/create?step=3'}>
             <Pencil className="mr-1 h-3.5 w-3.5" aria-hidden="true" />{website ? t('myBusiness.editWebsite') : t('myBusiness.makeWebsite')}
           </Link>
-        </Button>
+        </Button>}
         <Button asChild size="sm" variant="outline" className="rounded-full">
           <Link href={`/profile?view=business&business=${encodeURIComponent(business.id)}`}><Store className="mr-1 h-3.5 w-3.5" aria-hidden="true" />{t('myBusiness.seePage')}</Link>
         </Button>
@@ -251,7 +253,7 @@ function Tools({ business }: { business: BusinessOverviewItem }) {
     ] },
     { name: 'seen', tools: [
       { href: `/business/edit?id=${id}`, icon: Store, label: t('myBusiness.details') },
-      { href: `/business/website?business=${id}`, icon: PenLine, label: t('myBusiness.websiteTexts'), show: Boolean(business.website) && business.website_state !== 'draft' },
+      { href: `/business/website?business=${id}`, icon: PenLine, label: t('myBusiness.websiteTexts'), show: Boolean(business.website) && business.website_state !== 'draft' && business.website_state !== 'taken_down' },
     ] },
     { name: 'money', tools: [
       { href: `/business/edit?id=${id}#payment-accounts`, icon: Landmark, label: t('myBusiness.paymentAccounts') },

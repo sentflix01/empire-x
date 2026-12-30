@@ -5,23 +5,26 @@
  * - Uploaded videos (`file` slides) play silently in the banner while their slide is shown.
  *   YouTube slides do too (owner, 30 Dec 2026; DECISIONS 2026-12-30): YouTube's muted player loads
  *   over the thumbnail only while the slide is shown and at least half the banner is on screen,
- *   never with reduced motion or data saving. The pause button stops it as well.
+ *   never with reduced motion or data saving. Its taps are YouTube's own (a click pauses it;
+ *   full screen is behind the title).
  * - With a YouTube slide in the list, every slide uses a taller 16:9 frame (at least 200px) with the
  *   title and buttons below it. YouTube allows nothing in front of its player and no smaller size
  *   (Required Minimum Functionality); one layout for all slides keeps the feed from jumping.
  * - The banner moves to the next slide every SLIDE_MS by itself. It pauses while a pointer or
  *   the keyboard focus is on it and while it is off screen, never slides with reduced motion,
  *   and stops for good once the person moves a slide by hand or opens a video (WAI-ARIA APG
- *   carousel). The pause button beside the arrows stops the slides and the video, and is
- *   remembered on the device (WCAG 2.2.2 Pause, Stop, Hide; DECISIONS 2026-12-30).
+ *   carousel). The button beside the arrows stops only the sliding: the slide stays and its video
+ *   plays on. It is remembered on the device (WCAG 2.2.2 Pause, Stop, Hide; DECISIONS 2026-12-30).
  * - Swipe, the arrows and the dots (under the banner) move by hand; the arrows and dots are the single-tap way
  *   (WCAG 2.5.7). With more than MAX_DOTS slides the dots become a "3 / 12" counter.
- * - Tapping the slide or its title opens the player window: the full video with sound, with
- *   captions in the app's language when the slide has them (the built-in slides).
+ * - A tap on an uploaded video stops it (and the sliding) or plays it again, with nothing drawn on it.
+ * - The play button with the title, and a double tap on an uploaded video, play the full video with
+ *   sound on the whole screen. Where the browser refuses, the player window shows it, with captions in the app's language when the slide has them (the built-in slides).
  * - The page's h1 ("Build Your Mini Website") stays for screen readers and search engines.
  */
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -33,7 +36,9 @@ const SWIPE = 40;
 const MAX_DOTS = 10;
 /** More slides than this show the counter below `sm`: the dots, arrows and pause would not fit a phone. */
 const MAX_DOTS_PHONE = 6;
-/** Set while the person keeps the banner paused on this device. */
+/** Two taps on the video within this time are a double tap. */
+const DOUBLE_TAP_MS = 400;
+/** Set while the person keeps the slides stopped on this device. */
 const PAUSED_KEY = 'nodbusiness_banner_paused';
 
 function fill(text: string, values: Record<string, string | number>) {
@@ -53,6 +58,46 @@ function useMotionOk() {
   return ok;
 }
 
+type FullScreenVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
+
+/** Shows the player window's video (or YouTube player) on the whole screen, and calls onExit when the person leaves it.
+ *  Where the browser refuses, the player window simply stays open. */
+function showFullScreen(video: FullScreenVideo | HTMLIFrameElement, onExit: () => void) {
+  if (typeof video.requestFullscreen === 'function') {
+    video.requestFullscreen().then(() => {
+      const onChange = () => {
+        if (document.fullscreenElement) return;
+        document.removeEventListener('fullscreenchange', onChange);
+        onExit();
+      };
+      document.addEventListener('fullscreenchange', onChange);
+    }).catch(() => { /* refused: the player window stays */ });
+  } else if ('webkitEnterFullscreen' in video && typeof video.webkitEnterFullscreen === 'function') {
+    // iPhone: only the video itself can fill the screen, and only once its size is known.
+    video.addEventListener('webkitendfullscreen', onExit, { once: true });
+    const enter = () => { try { video.webkitEnterFullscreen?.(); } catch { /* refused: the player window stays */ } };
+    if (video.readyState >= 1) enter();
+    else video.addEventListener('loadedmetadata', enter, { once: true });
+  }
+}
+
+/** The colour of the clip's top left corner as this screen shows it, or null (not loaded, or a file
+ *  from another site). Screens can show a video's blue a little lighter than the same blue in CSS. */
+function cornerColour(video: HTMLVideoElement): string | null {
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1;
+    canvas.height = 1;
+    const ctx = canvas.getContext('2d');
+    if (!ctx || !video.videoWidth) return null;
+    ctx.drawImage(video, 4, 4, 1, 1, 0, 0, 1, 1);
+    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+    return `rgb(${r}, ${g}, ${b})`;
+  } catch {
+    return null;
+  }
+}
+
 export default function BannerSlider({ slides, isAuthenticated }: { slides: BannerSlide[]; isAuthenticated: boolean }) {
   const { t, i18n } = useTranslation();
   const tr = (key: string, fallback: string) => String(t(key, fallback));
@@ -63,8 +108,10 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
   const [index, setIndex] = useState(0);
   /** Sliding by itself: on until the person pauses it, moves a slide or opens a video. */
   const [auto, setAuto] = useState(true);
-  /** The person pressed pause, now or on an earlier visit: no sliding and no video until they press play. */
-  const [stopped, setStopped] = useState(false);
+  /** The person stopped the slides, now or on an earlier visit. The slide shown plays on. */
+  const [held, setHeld] = useState(false);
+  /** The person stopped the uploaded video shown; the slide stays until they play it or move on. */
+  const [videoStopped, setVideoStopped] = useState(false);
   /** A pointer or the focus is on the banner. */
   const [holding, setHolding] = useState(false);
   const [visible, setVisible] = useState(true);
@@ -73,6 +120,10 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
   const frame = useRef<HTMLDivElement>(null);
   const player = useRef<HTMLIFrameElement>(null);
   const clip = useRef<HTMLVideoElement>(null);
+  const full = useRef<HTMLVideoElement & HTMLIFrameElement>(null);
+  const lastTap = useRef(0);
+  /** The clip's own colour, for the space above and below it in the taller layout. */
+  const [edge, setEdge] = useState<{ id: string; colour: string } | null>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(false);
   const total = slides.length;
@@ -80,9 +131,11 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
   const tall = slides.some((s) => s.kind === 'youtube');
   const slide = slides[Math.min(index, total - 1)];
   const titleOf = (s: BannerSlide) => (am ? s.title.am : s.title.en);
-  const sliding = auto && !stopped && motionOk && !holding && visible && !playing && total > 1;
+  /** What the button beside the arrows shows and changes. */
+  const slidesOn = auto && !held && !videoStopped;
+  const sliding = slidesOn && motionOk && !holding && visible && !playing && total > 1;
   /** The muted YouTube player for the slide shown now, or null (thumbnail only). */
-  const youtubeSrc = slide?.kind === 'youtube' && motionOk && visible && !stopped && !playing ? youtubeBannerUrl(slide.url) : null;
+  const youtubeSrc = slide?.kind === 'youtube' && motionOk && visible && !playing ? youtubeBannerUrl(slide.url) : null;
 
   useEffect(() => {
     const el = frame.current;
@@ -93,24 +146,24 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
   }, []);
 
   useEffect(() => {
-    try { if (localStorage.getItem(PAUSED_KEY)) setStopped(true); } catch { /* storage blocked: not remembered */ }
+    try { if (localStorage.getItem(PAUSED_KEY)) setHeld(true); } catch { /* storage blocked: not remembered */ }
   }, []);
 
-  /** Pause or play everything in the banner. Play also slides on at once, though the pointer or focus is still here. */
-  const togglePause = () => {
-    const pause = !stopped;
-    setStopped(pause);
-    if (!pause) { setAuto(true); setHolding(false); }
-    try { if (pause) localStorage.setItem(PAUSED_KEY, '1'); else localStorage.removeItem(PAUSED_KEY); } catch { /* storage blocked: not remembered */ }
+  /** Stop or start the slides. Starting works at once, though the pointer or focus is still here. */
+  const toggleSlides = () => {
+    const stop = slidesOn;
+    setHeld(stop);
+    if (!stop) { setAuto(true); setHolding(false); setVideoStopped(false); }
+    try { if (stop) localStorage.setItem(PAUSED_KEY, '1'); else localStorage.removeItem(PAUSED_KEY); } catch { /* storage blocked: not remembered */ }
   };
 
   // The uploaded clip stops on its picture and goes on from there.
   useEffect(() => {
     const video = clip.current;
     if (!video) return;
-    if (stopped) video.pause();
+    if (videoStopped) video.pause();
     else video.play()?.catch(() => { /* autoplay refused: the thumbnail stays */ });
-  }, [stopped, motionOk, index]);
+  }, [videoStopped, motionOk, index]);
 
   // Someone who taps the YouTube player is watching it: stop sliding. A tap inside a frame reaches
   // this page only as the window losing focus to that frame.
@@ -128,12 +181,32 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
 
   const go = useCallback((to: number) => {
     setAuto(false);
+    setVideoStopped(false);
     setIndex(((to % total) + total) % total);
   }, [total]);
 
-  const open = (s: BannerSlide) => { setAuto(false); setPlaying(s); };
+  /** Plays the full video with sound on the whole screen. Browsers allow that only during the tap,
+   *  so the player has to exist before this returns. */
+  const open = (s: BannerSlide) => {
+    flushSync(() => { setAuto(false); setPlaying(s); });
+    if (full.current) showFullScreen(full.current, () => setPlaying(null));
+  };
 
   if (!slide) return null;
+  /** The uploaded clip is in the banner, so taps on it stop and play it. */
+  const hasClip = slide.kind === 'file' && motionOk;
+  const tapVideo = (e: React.MouseEvent) => {
+    if (swiped.current) { swiped.current = false; return; }
+    if (!hasClip) { open(slide); return; }
+    setVideoStopped((s) => !s);
+    // The keyboard (detail 0) only stops and plays: its full screen is the title button.
+    const double = e.detail !== 0 && e.timeStamp - lastTap.current < DOUBLE_TAP_MS;
+    lastTap.current = double || e.detail === 0 ? 0 : e.timeStamp;
+    if (double) open(slide);
+  };
+  const videoLabel = videoStopped
+    ? trv('banner.playVideo', 'Play the video: {{title}}', { title: titleOf(slide) })
+    : trv('banner.pauseVideo', 'Pause the video: {{title}}', { title: titleOf(slide) });
   const counter = trv('banner.slideOf', 'Slide {{n}} of {{total}}', { n: index + 1, total });
   const arrow = (step: -1 | 1) => {
     const Icon = step < 0 ? ChevronLeft : ChevronRight;
@@ -166,7 +239,7 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
         ref={frame}
         data-testid="banner-frame"
         className={`relative w-full overflow-hidden text-white ${tall ? 'aspect-video min-h-[200px]' : 'aspect-[8/3] min-h-[132px] rounded-2xl shadow-lg shadow-primary/25'}`}
-        style={{ background: token.primary }}
+        style={{ background: tall && edge?.id === slide.id ? edge.colour : token.primary }}
         onTouchStart={(e) => { swiped.current = false; start.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
         onTouchEnd={(e) => {
           const s = start.current; start.current = null;
@@ -176,8 +249,8 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
           if (Math.abs(dx) > SWIPE && Math.abs(dx) > Math.abs(dy)) { swiped.current = true; go(index + (dx < 0 ? 1 : -1)); }
         }}
       >
-        {/* The slide itself: a tap opens the video. Hidden from screen readers and the tab order:
-            the title button below does the same. */}
+        {/* The slide itself. A tap stops or plays the clip. A picture alone (reduced motion) opens the
+            full video instead, and is hidden from screen readers: the title button does the same. */}
         <div
           role="group"
           aria-roledescription={tr('banner.slide', 'slide')}
@@ -186,22 +259,28 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
         >
           <button
             type="button"
-            tabIndex={-1}
-            aria-hidden="true"
-            onClick={() => { if (swiped.current) { swiped.current = false; return; } open(slide); }}
-            className="absolute inset-0 h-full w-full cursor-pointer"
+            tabIndex={hasClip ? undefined : -1}
+            aria-hidden={hasClip ? undefined : 'true'}
+            aria-label={hasClip ? videoLabel : undefined}
+            onClick={tapVideo}
+            data-testid="banner-surface"
+            className="absolute inset-0 h-full w-full cursor-pointer touch-manipulation select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-white"
           >
-            {slide.kind === 'file' && motionOk ? (
+            {hasClip && slide.kind === 'file' ? (
               <video
                 key={slide.id}
                 src={slide.clip}
                 poster={slide.thumbnail}
                 ref={clip}
                 muted
-                autoPlay={!stopped}
+                autoPlay={!videoStopped}
                 loop
                 playsInline
                 preload="auto"
+                onLoadedData={(e) => {
+                  const colour = tall ? cornerColour(e.currentTarget) : null;
+                  if (colour) setEdge({ id: slide.id, colour });
+                }}
                 data-testid="banner-clip"
                 className={`h-full w-full ${tall ? 'object-contain' : 'object-cover object-right'}`}
               />
@@ -257,10 +336,8 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
         </div>
       </div>
 
-      {(total > 1 || motionOk) && (
+      {total > 1 && (
         <div className="mt-1.5 flex items-center justify-center gap-2" data-testid="banner-position">
-          {total > 1 && (
-          <>
           {arrow(-1)}
           {total <= MAX_DOTS && (
           <div className={total > MAX_DOTS_PHONE ? 'hidden items-center sm:flex' : 'flex items-center'}>
@@ -282,24 +359,22 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
             <span className={`px-2 text-xs font-semibold tabular-nums text-muted-foreground ${total <= MAX_DOTS ? 'sm:hidden' : ''}`} data-testid="banner-counter">{index + 1} / {total}</span>
           )}
           {arrow(1)}
-          </>
-          )}
           {motionOk && (
             <button
               type="button"
-              onClick={togglePause}
-              aria-label={stopped ? tr('banner.resume', 'Play the slides') : tr('banner.pause', 'Pause the slides')}
-              title={stopped ? tr('banner.resume', 'Play the slides') : tr('banner.pause', 'Pause the slides')}
+              onClick={toggleSlides}
+              aria-label={slidesOn ? tr('banner.pause', 'Pause the slides') : tr('banner.resume', 'Play the slides')}
+              title={slidesOn ? tr('banner.pause', 'Pause the slides') : tr('banner.resume', 'Play the slides')}
               data-testid="banner-pause"
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-white shadow-sm transition hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
-              {stopped ? <Play className="ml-0.5 h-4 w-4 fill-current" aria-hidden="true" /> : <Pause className="h-4 w-4 fill-current" aria-hidden="true" />}
+              {slidesOn ? <Pause className="h-4 w-4 fill-current" aria-hidden="true" /> : <Play className="ml-0.5 h-4 w-4 fill-current" aria-hidden="true" />}
             </button>
           )}
         </div>
       )}
       {/* Announces a slide moved by hand; silent while the banner slides by itself. */}
-      <p className="sr-only" aria-live={auto && !stopped ? 'off' : 'polite'}>{`${counter}: ${titleOf(slide)}`}</p>
+      <p className="sr-only" aria-live={slidesOn ? 'off' : 'polite'}>{`${counter}: ${titleOf(slide)}`}</p>
 
       <Dialog open={!!playing} onOpenChange={(o: boolean) => { if (!o) setPlaying(null); }}>
         <DialogContent className="max-w-3xl gap-3 border-none bg-black p-3 pt-10 text-white sm:p-4 sm:pt-12">
@@ -309,6 +384,7 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
               <DialogDescription className="sr-only">{tr('banner.playerDescription', 'The video plays with sound. Close it to go back to the feed.')}</DialogDescription>
               {playing.kind === 'file' ? (
                 <video
+                  ref={full}
                   src={playing.video ?? playing.clip}
                   controls
                   autoPlay
@@ -322,6 +398,7 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
               ) : (
                 <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-black">
                   <iframe
+                    ref={full}
                     src={`https://www.youtube-nocookie.com/embed/${youtubeId(playing.url) ?? ''}?autoplay=1&rel=0`}
                     title={titleOf(playing)}
                     allow="autoplay; encrypted-media; picture-in-picture"

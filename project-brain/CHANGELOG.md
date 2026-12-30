@@ -23,6 +23,21 @@
 - Design options, step 1 (DECISIONS 2026-12-25): white, grey, blue, violet, green, sand and rose on every level, a photo
   with Premium. Existing websites look the same until their owner chooses. Flag `section_backgrounds`.
 
+## 2026-12-30 — Admin powers need two-factor sign-in everywhere; safer emails and carts
+
+- First small part of the readiness audit branch (pull request 479), rebuilt on today's `main`: NB-306, NB-476, NB-505 and NB-574.
+- Admins without two-factor sign-in could still change other people's posts, products, businesses, orders and chats, and open
+  ID photos. These routes now follow the same rule as the admin pages (`isAdminWithMfa`), and each use is audit-logged. A test
+  refuses new bare role checks.
+- Every payment account change is logged with a masked number. Drafts and removed products can't be put in a cart, saved or
+  watched for price. Member text in the order confirmation and the weekly website report is escaped.
+- No database change. The other parts of 479 that are still missing follow in their own pull requests.
+
+## 2026-12-30 — Click the banner's video to stop it, double-click for full screen
+
+- Owner decision (DECISIONS 2026-12-30): the button beside the arrows stops only the slides, a click stops the video, and a
+  double click or ▶ with the title shows it full screen.
+
 ## 2026-12-30 — Investor documents: break-even, seller value and legal pages corrected
 
 - `docs/finance/investor-model.mjs` now also shows the value of a seller after the cost of free websites, the real marketing

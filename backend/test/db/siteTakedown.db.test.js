@@ -116,6 +116,14 @@ describe('takedown from a report', () => {
     expect(own.status).toBe(410);
     expect(own.body.is_owner).toBe(true);
     expect(own.body.removal_reason).toBe('Sells items it does not have');
+    // The address with the site's number gives the same answers (it showed the owner a normal draft).
+    const pubById = await request(app).get(`/api/showrooms/${s.id}`);
+    expect(pubById.status).toBe(410);
+    expect(pubById.body).toEqual({ error: 'site_unavailable', message: 'This website is unavailable.' });
+    const ownById = await request(app).get(`/api/showrooms/${s.id}`).set(auth(owner));
+    expect(ownById.status).toBe(410);
+    expect(ownById.body).toMatchObject({ is_owner: true, removal_reason: 'Sells items it does not have' });
+    expect(ownById.body.removed_by).toBeUndefined();
 
     const notice = await one("SELECT title FROM notifications WHERE user_id = $1 AND type = 'moderation' ORDER BY created_at DESC LIMIT 1", [owner.id]);
     expect(notice.title).toBe('Your website was taken down');
@@ -173,6 +181,7 @@ describe('a taken-down site', () => {
     expect(row.removed_at).toBeNull();
     // The fixture has no paid business, so only its owner passes the plan gate; the 410 is gone.
     expect((await request(app).get(`/api/showrooms/slug/${s.slug}`).set(auth(owner))).status).toBe(200);
+    expect((await request(app).get(`/api/showrooms/${s.id}`).set(auth(owner))).status).toBe(200);
   });
 });
 

@@ -1,6 +1,6 @@
 # Nodbusiness — API Documentation
 
-Last reviewed: 2026-12-28
+Last reviewed: 2026-12-30
 
 > **Scope:** this guide explains the main flows with examples. It does not
 > list every endpoint. The complete, generated list is
@@ -120,6 +120,10 @@ Authenticator-app codes (TOTP, RFC 6238: 6 digits, 30 s) with 10 one-time recove
 | `POST /api/auth/mfa/recovery-codes` | yes | `{ code }` | `{ recovery_codes }` (old ones stop working) |
 
 **Admins:** while `ADMIN_MFA_REQUIRED` is on (default in production), admin-only routes answer `403 { code: "MFA_SETUP_REQUIRED" }` until the admin turns it on in Settings. Not available in Demo.
+
+The same rule covers routes where an admin acts on someone else's data (posts, products, businesses, orders, chats, ID photos
+and so on): without two-factor sign-in the admin is treated like any other user and gets the usual `403` or `404`. Changes
+made this way, and opening someone's ID photos, are written to `audit_logs` as `admin.override` (`backend/lib/adminOverride.ts`).
 
 ---
 
@@ -546,7 +550,7 @@ kind of order answers `422`.
 Requires auth; never cached. The signed-in owner's businesses (up to 50) and what waits for them, for My business.
 **Response 200:** `generated_at`; `businesses`: `id`, `name`, `logo_url`, `theme_color`, `category`, `main_category`, `type`,
 `visibility`, `website` (`{ id, slug, section_types }` or `null`), `website_state` (`no_website` · `draft` · `live` ·
-`members_only` · `hidden`: neither a running plan, its day of grace, nor the Free level covers it), `plan` (`{ tier, active, ends_at }`), `todo`
+`members_only` · `hidden`: neither a running plan, its day of grace, nor the Free level covers it · `taken_down`: moderation took it down), `plan` (`{ tier, active, ends_at }`), `todo`
 (`{ payments, requests, to_complete, bookings }`) and `out_of_stock`; `other_orders`: the same four counts for orders
 that belong to no business. Each count equals `GET /api/orders?seller_id=…&todo=…&business_id=…`, and `out_of_stock`
 equals `GET /api/products/mine?stock=out&business_id=…`.
@@ -626,6 +630,12 @@ DECISIONS 2026-12-25),
 Placing an order (`POST /api/direct-orders` or `/cart`) at a shop with active delivery areas also needs
 `delivery_method` (`pickup` or `delivery` with a zone): otherwise **422 `DELIVERY_REQUIRED`**, so an address can never
 skip the fee (review 2026-11-29). A quote may come before that choice.
+
+### Cart, saved products and price alerts
+
+`POST /api/cart/add`, `POST /api/wishlists` and `POST /api/wishlists/price-alerts` answer **404** for a product the buyer may
+not see: a draft, an archived product or one removed by a moderator. Sellers can still add their own. The lists leave such
+products out and show them again if they come back (`backend/lib/productVisibility.ts`).
 
 ### POST /api/direct-orders/cart
 Public (optional auth), same rate limit as orders; flag `multi_item_checkout`. One order for
@@ -1057,6 +1067,8 @@ Only the product's seller or an admin may change them.
   `method` (`bank | mobile_money | other`), `provider_name`, `account_name`, `account_number`,
   `instructions`, `is_active`, `sort_order`.
 - `PUT /api/businesses/:id/payment-accounts/:accountId` and `DELETE /api/businesses/:id/payment-accounts/:accountId`: owner only.
+- Adding, changing or deleting a payment account is written to `audit_logs` (`payment_account.create`, `.update`, `.delete`),
+  with only the last 4 characters of the account number.
 - `GET /api/businesses/:id/checkout-info`: public seller details and active accounts, as above.
 
 Businesses and profiles expose only the contact fields listed in `public_contact_fields`.
@@ -1238,7 +1250,7 @@ Owner only: an admin cannot confirm on the owner's behalf (403), and an admin's 
 Published, unexpired sites only. Counts a view for visitors, not for the owner.
 A site taken down by moderation answers `410 { error: 'site_unavailable', message }`; for its signed-in owner the
 body also has `is_owner: true`, `removal_reason` and `removed_at` (DECISIONS 2026-12-18). The page shows "This
-website is unavailable".
+website is unavailable". `GET /api/showrooms/:id` answers the same.
 
 ### GET /api/showrooms
 Published sites, unless a signed-in owner asks for their own list (`owner_id` = their id), which has every status.
