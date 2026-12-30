@@ -24,7 +24,7 @@ import pool from '../db/pool';
 import logger from '../lib/logger';
 import { requireAuth } from '../middleware/auth';
 import { invalidateCache } from '../middleware/cache';
-import { personProfileJoin } from '../lib/personProfile';
+import { ownProfileSql, personProfileJoin } from '../lib/personProfile';
 import { acceptRequest, blockPerson, declineRequest, removeFollower, visibilitySql } from '../lib/follows';
 import { cursorKeySql, readCursor, readLimit } from '../lib/commentCursor';
 import { ownerActiveSql } from '../lib/siteVisibility';
@@ -208,7 +208,7 @@ const PRIVACY_COLUMNS = 'profile_visibility, searchable, default_comment_policy,
 
 router.get('/privacy', requireAuth, async (req: Request, res: Response) => {
   try {
-    const { rows } = await pool.query(`SELECT ${PRIVACY_COLUMNS} FROM user_profiles WHERE user_id=$1`, [req.user!.id]);
+    const { rows } = await pool.query(ownProfileSql(PRIVACY_COLUMNS), [req.user!.id]);
     res.set('Cache-Control', 'private, no-store');
     res.json(rows[0] ?? { profile_visibility: 'public', searchable: true, default_comment_policy: 'everyone', message_policy: 'everyone', show_reactions: true, presence_visibility: 'everyone', read_receipts: true });
   } catch { res.status(500).json({ error: 'Failed to load privacy settings' }); }
