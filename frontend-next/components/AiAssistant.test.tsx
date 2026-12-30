@@ -7,6 +7,7 @@ import AiAssistant, { clampAssistantPosition } from "./AiAssistant";
 const mocks = vi.hoisted(() => ({
   pathname: "/feed",
   post: vi.fn(),
+  user: { id: "user-1", is_demo: false } as { id: string; is_demo: boolean } | null,
 }));
 
 vi.mock("next/navigation", () => ({ usePathname: () => mocks.pathname }));
@@ -18,7 +19,7 @@ vi.mock("react-i18next", () => ({
   }),
 }));
 vi.mock("@/lib/AuthContext", () => ({
-  useAuth: () => ({ user: { id: "user-1", is_demo: false } }),
+  useAuth: () => ({ user: mocks.user }),
 }));
 vi.mock("@/lib/api/client", () => ({ default: { post: mocks.post } }));
 
@@ -26,6 +27,7 @@ describe("AiAssistant guided tour", () => {
   beforeEach(() => {
     localStorage.clear();
     mocks.pathname = "/feed";
+    mocks.user = { id: "user-1", is_demo: false };
     mocks.post.mockReset().mockResolvedValue({ data: { reply: "Tour step" } });
     Object.defineProperty(navigator, "onLine", { configurable: true, value: true });
     Element.prototype.scrollIntoView = vi.fn();
@@ -83,7 +85,9 @@ describe("AiAssistant guided tour", () => {
   });
 
   // Owner, 29 Dec 2026: no flipping, no "?" and no logo; only the words.
+  // Signed-in people have the quick actions button in the Page Guide's place (test/quickActions.test.tsx).
   it("shows only the words Page Guide and AI Assistant, and nothing on them moves", () => {
+    mocks.user = null;
     localStorage.setItem("nodbusiness_page_guide_enabled", "true");
     render(<AiAssistant />);
     const guide = screen.getByRole("button", { name: "Page guide" });

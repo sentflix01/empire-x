@@ -7,11 +7,11 @@ Nodbusiness app, in English and in that language.
 
 | File | Language | State |
 | --- | --- | --- |
-| `amharic.xlsx` | Amharic (አማርኛ) | 1,153 lines approved and live (part of the page tours, the landing video player and the booking confirmation notices included); 3,435 drafts to check (showroom builder, published website and its section blocks included); 203 English changed (mostly page tours rewritten on 30 December); 1,102 empty |
+| `amharic.xlsx` | Amharic (አማርኛ) | 1,153 lines approved and live (part of the page tours, the landing video player and the booking confirmation notices included); 3,435 drafts to check (showroom builder, published website and its section blocks included); 203 English changed (mostly page tours rewritten on 30 December); 1,113 empty |
 | `afaan-oromo.xlsx` | Afaan Oromo (Afaan Oromoo) | English only; ready to translate |
 | `tigrinya.xlsx` | Tigrinya (ትግርኛ) | English only; ready to translate |
 
-The counts above are from 30 December 2026 (5,893 lines). Rows marked "legal text, needs legal review" in the
+The counts above are from 30 December 2026 (5,904 lines). Rows marked "legal text, needs legal review" in the
 "Where it appears" column are the publish checklist: a legal translator should check them. The first sheet of each file,
 "How to translate", always shows the current counts.
 
@@ -37,6 +37,8 @@ and download it as `.xlsx`.
      bold or form a link. You may move them within the sentence.
    - Rows ending in "count is exactly 1" and "every other count" are the
      singular and plural forms of the same text.
+   - Do not worry about spaces at the start or end of a text. The tools give
+     the translation the same ones as the English.
 7. Use the **Glossary** sheet so key terms (Showroom, Post, Order…) are
    always translated the same way, and brand names stay as written.
 

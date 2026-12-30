@@ -50,6 +50,17 @@ export function setPath(obj, key, value) {
   o[parts.at(-1)] = value;
 }
 
+/**
+ * The translation with the same spaces at its start and end as the English.
+ * Some texts are joined to others (" (done)", ", "), so those spaces matter,
+ * and a translator cannot see them in a cell. Stray ones are removed.
+ */
+export function matchEdgeSpaces(english, translation) {
+  const core = translation.trim();
+  if (!core || !english.trim()) return core;
+  return english.match(/^\s*/)[0] + core + english.match(/\s*$/)[0];
+}
+
 /** {{placeholders}} and <tags> a translation must keep exactly. */
 export function protectedParts(text) {
   const vars = [...String(text).matchAll(/\{\{\s*(\w+)\s*\}\}/g)].map((m) => `{{${m[1]}}}`);
