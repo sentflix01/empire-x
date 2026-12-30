@@ -1,5 +1,10 @@
 # Project Brain Changelog
 
+## 2026-12-30 — The feed banner's pause button is clearer and remembered
+
+- Owner decision (DECISIONS 2026-12-30): the banner slides by default; a button beside the arrows pauses the slides and the
+  video, and the device remembers it.
+
 ## 2026-12-30 — One investor model, and investor documents rebuilt from it
 
 - Added `docs/finance/investor-model.mjs` and registered it as the source of investor and finance figures. All files in
