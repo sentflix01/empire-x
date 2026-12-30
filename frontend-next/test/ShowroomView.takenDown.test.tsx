@@ -10,8 +10,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 
 const SLUG = 'fake-shop';
+const params = vi.hoisted(() => ({ current: { slug: 'fake-shop' } as Record<string, string> }));
+const getById = vi.hoisted(() => vi.fn());
 vi.mock('next/navigation', () => ({
-  useParams: () => ({ slug: SLUG }),
+  useParams: () => params.current,
   useRouter: () => ({ back: vi.fn(), push: vi.fn(), replace: vi.fn() }),
   usePathname: () => `/showroom/${SLUG}`,
   useSearchParams: () => new URLSearchParams(),
@@ -22,7 +24,7 @@ const auth = vi.hoisted(() => ({ user: null as { id: string } | null }));
 vi.mock('@/lib/api/client', () => ({ default: { get: (...a: unknown[]) => get(...a), post: vi.fn(), put: vi.fn(), delete: vi.fn() } }));
 vi.mock('@/lib/api/entities', () => ({
   entities: {
-    Showroom: { get: vi.fn().mockResolvedValue(null) },
+    Showroom: { get: (...a: unknown[]) => getById(...a) },
     Product: { filterPage: vi.fn().mockResolvedValue({ items: [], nextCursor: null }) },
     UserProfile: { filter: vi.fn().mockResolvedValue([]) },
   },
@@ -55,6 +57,18 @@ describe('a taken-down website', () => {
     expect(await screen.findByRole('heading', { name: 'Your website was taken down' })).toBeTruthy();
     expect(screen.getByText(/Sells fake phones/)).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Appeal this decision' })).toHaveAttribute('href', '/account/standing');
+  });
+
+  it("gives the owner the same answer at the address with the site's number", async () => {
+    params.current = { id: 's-1' };
+    get.mockRejectedValue(new Error('not needed'));
+    getById.mockRejectedValue(gone({ error: 'site_unavailable', is_owner: true, removal_reason: 'Sells fake phones' }));
+    try {
+      render(<ShowroomViewPage />);
+      expect(await screen.findByRole('heading', { name: 'Your website was taken down' })).toBeTruthy();
+      expect(screen.queryByRole('button', { name: /Delete/ })).toBeNull();
+      expect(screen.getByRole('link', { name: 'Appeal this decision' })).toHaveAttribute('href', '/account/standing');
+    } finally { params.current = { slug: SLUG }; getById.mockReset(); }
   });
 
   it('tells an owner whose plan ended that the kept website is hidden, and how to renew', async () => {

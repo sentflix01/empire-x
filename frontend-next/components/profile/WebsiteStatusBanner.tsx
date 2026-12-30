@@ -9,14 +9,15 @@ import { parseShowroomSections } from '@/lib/showroomSectionsCodec';
 import { getSectionPlanRequirement, keptSectionsOf } from '@/lib/sectionPlanRequirement';
 import { getBuilderCategoryQuery } from '@/lib/showroomCategoryMapping';
 
-interface Site { id: string; title?: string; status?: string; business_id?: string | null; sections?: unknown; expires_at?: string | null; updated_at?: string }
+interface Site { id: string; title?: string; status?: string; business_id?: string | null; sections?: unknown; expires_at?: string | null; updated_at?: string; removed_at?: string | null }
 interface Subscription { tier?: string; status?: string; current_period_end?: string | null; free_site_since?: string | null }
 
 export type WebsiteStatus =
   | { kind: 'live' }
   | { kind: 'no_site' }
   | { kind: 'draft'; site: Site; paid: boolean; requiredTier: string; requiredLabel: string; requiredPrice: number }
-  | { kind: 'hidden'; site: Site; endedOn: string | null };
+  | { kind: 'hidden'; site: Site; endedOn: string | null }
+  | { kind: 'taken_down'; site: Site };
 
 /**
  * Why the owner's business is or isn't visible to customers and in feeds.
@@ -31,6 +32,9 @@ export function websiteStatus(sites: Site[], businessId: string, sub: Subscripti
   const published = mine.filter((s) => s.status === 'published').sort(byRecent)[0];
   const onFree = sub?.tier === 'freemium' && Boolean(sub.free_site_since);
   if (published) return paid || onFree ? { kind: 'live' } : { kind: 'hidden', site: published, endedOn: sub?.current_period_end ?? null };
+  // Never "no website yet" for a site moderation took down (DECISIONS 2026-12-18).
+  const down = mine.filter((s) => s.removed_at).sort(byRecent)[0];
+  if (down) return { kind: 'taken_down', site: down };
   const draft = mine.filter((s) => s.status === 'draft' && (!s.expires_at || new Date(s.expires_at).getTime() > now)).sort(byRecent)[0];
   if (draft) {
     const need = getSectionPlanRequirement(parseShowroomSections(draft.sections).keys, keptSectionsOf(draft));
@@ -44,7 +48,7 @@ const formatDay = (value: string | null | undefined) =>
 
 /**
  * Owner-only notice above the business page: "your website is a draft",
- * "hidden because the plan ended" or "no website yet", with the one action
+ * "hidden because the plan ended", "taken down" or "no website yet", with the one action
  * that fixes it. Nothing is shown while the website is live.
  */
 export default function WebsiteStatusBanner({ businessId, ownerId, businessCategory }: { businessId: string; ownerId: string; businessCategory?: string }) {
@@ -92,6 +96,12 @@ export default function WebsiteStatusBanner({ businessId, ownerId, businessCateg
     title = t('websiteStatus.hiddenTitle');
     body = `${status.endedOn ? t('websiteStatus.planEnded', { date: formatDay(status.endedOn) }) : t('websiteStatus.noPlan')} ${t('websiteStatus.renewHint')}`;
     action = { href: planHref(), label: t('websiteStatus.renew') };
+  } else if (status.kind === 'taken_down') {
+    tone = 'border-destructive/30 bg-destructive-subtle text-destructive-subtle-foreground';
+    Icon = EyeOff;
+    title = t('site.view.takenDownOwner');
+    body = t('websiteStatus.takenDownBody');
+    action = { href: `/showrooms/${encodeURIComponent(status.site.id)}`, label: t('websiteStatus.seeWhy') };
   } else {
     tone = 'border-border bg-secondary/60 text-foreground';
     Icon = Globe;

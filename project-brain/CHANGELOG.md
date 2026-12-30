@@ -10,6 +10,11 @@
   watched for price. Member text in the order confirmation and the weekly website report is escaped.
 - No database change. The other parts of 479 that are still missing follow in their own pull requests.
 
+## 2026-12-30 — Click the banner's video to stop it, double-click for full screen
+
+- Owner decision (DECISIONS 2026-12-30): the button beside the arrows stops only the slides, a click stops the video, and a
+  double click or ▶ with the title shows it full screen.
+
 ## 2026-12-30 — Investor documents: break-even, seller value and legal pages corrected
 
 - `docs/finance/investor-model.mjs` now also shows the value of a seller after the cost of free websites, the real marketing

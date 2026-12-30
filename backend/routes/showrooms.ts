@@ -85,6 +85,18 @@ const SITE_TAKEN_DOWN = {
   message: 'This website was taken down by our team, so it cannot be changed, published or deleted. Check your notifications for the reason; you can appeal in Privacy & Security → Account standing.',
 };
 
+/**
+ * A site taken down by moderation answers "unavailable" (410), not "not found" (DECISIONS 2026-12-18).
+ * Only its owner is told why; visitors see no reason and no business details.
+ */
+function answerTakenDown(res: Response, site: { owner_id?: unknown; removal_reason?: unknown; removed_at?: unknown }, viewerId?: string): void {
+  const isOwner = Boolean(viewerId) && site.owner_id === viewerId;
+  res.status(410).json({
+    error: 'site_unavailable', message: 'This website is unavailable.',
+    ...(isOwner ? { is_owner: true, removal_reason: site.removal_reason, removed_at: site.removed_at } : {}),
+  });
+}
+
 router.get('/slug/:slug', optionalAuth, async (req: Request, res: Response) => {
   try {
     // Not for the owner: their hidden website is kept, so "not found" would be wrong (audit PB-10).
@@ -97,18 +109,9 @@ router.get('/slug/:slug', optionalAuth, async (req: Request, res: Response) => {
     const { rows } = await pool.query(`SELECT showrooms.*, (SELECT b.business_type FROM businesses b WHERE b.id = showrooms.business_id) AS business_type
       FROM showrooms WHERE slug=$1 AND status='published' ${realFilter} AND (expires_at IS NULL OR expires_at > NOW())`, req.realOnly ? [req.params.slug, req.user?.id ?? null] : [req.params.slug]);
     if (!rows.length) {
-      // A site taken down by moderation answers "unavailable" (410), not "not found" (DECISIONS 2026-12-18).
-      // Only its owner is told why; visitors see no reason and no business details.
       const { rows: [down] } = await pool.query<{ owner_id: string; removal_reason: string | null; removed_at: Date }>(
         'SELECT owner_id, removal_reason, removed_at FROM showrooms WHERE slug=$1 AND removed_at IS NOT NULL', [req.params.slug]);
-      if (down) {
-        const isOwner = down.owner_id === req.user?.id;
-        res.status(410).json({
-          error: 'site_unavailable', message: 'This website is unavailable.',
-          ...(isOwner ? { is_owner: true, removal_reason: down.removal_reason, removed_at: down.removed_at } : {}),
-        });
-        return;
-      }
+      if (down) { answerTakenDown(res, down, req.user?.id); return; }
       res.status(404).json({ error: 'Showroom not found' }); return;
     }
     const access = rows[0].business_id ? await getBusinessSubscriptionAccess(String(rows[0].business_id)) : null;
@@ -330,6 +333,7 @@ router.get('/:id', optionalAuth, async (req: Request, res: Response) => {
   try {
     const showroom = await getRecord<Record<string, unknown>>('showrooms', req.params.id, { realOnly: req.realOnly });
     if (!showroom) { res.status(404).json({ error: 'Showroom not found' }); return; }
+    if (showroom.removed_at) { answerTakenDown(res, showroom, req.user?.id); return; }
     const access = showroom.business_id ? await getBusinessSubscriptionAccess(String(showroom.business_id)) : null;
     const isOwner = showroom.owner_id === req.user?.id;
     if (showroom.status === 'published' && !isOwner && rejectViewGate(res, businessViewGate(access, req), 'Showroom not found')) return;

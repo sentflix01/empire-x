@@ -95,6 +95,13 @@ describe('WebsiteSectionsPanel', () => {
     expect(link.getAttribute('href')).toBe('/showroom/create?edit=draft-1');
   });
 
+  it('leads the owner of a taken-down site to the reason', async () => {
+    showroomApi.filter.mockResolvedValue([{ id: 'down-1', status: 'archived', removed_at: '2026-12-01T00:00:00Z', sections: '[]' }]);
+    render(<WebsiteSectionsPanel />);
+    expect((await screen.findByRole('link', { name: 'See why' })).getAttribute('href')).toBe('/showrooms/down-1');
+    expect(screen.queryByRole('link', { name: 'Build your website' })).toBeNull();
+  });
+
   it('offers to build a website when there is none', async () => {
     showroomApi.filter.mockResolvedValue([]);
     render(<WebsiteSectionsPanel />);
