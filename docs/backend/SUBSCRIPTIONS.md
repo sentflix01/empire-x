@@ -39,6 +39,22 @@ Not how many there are (owner, 2026-12-23; a page holds 40 at most, a technical 
 | Premium (31) | booking, gift_cards, inventory_catalog, catering, event_request, school_application, vehicles_for_sale, properties, animals, job_openings, newsletter, offer, feed_ticker, branches, map, video, portfolio, before_after, process, cta, caseStudies, partners, awards, industries, save_showroom, info_table, downloads, countdown, compare, journey, payment_plan |
 | Pro (9) | rooms, tours, rentals, classes, parcel_tracking, live_location_tracking, waiting_list, loyalty_card, memberships |
 
+**Backgrounds (2026-12-25).** A section can have `bg`: `white`, `grey`, `blue`, `violet`, `green`, `sand` or `rose` on every
+level, or `photo` with `bgPhoto` from Premium. A website with a photo behind a section therefore needs at least Premium to
+publish (402). When the plan ends the website moves to Free and stays online; visitors see the section without the photo and
+the choice stays saved (`sectionsForTier`, `sectionsFitFree` in `backend/lib/builderSectionRequirements.js`).
+
+**Several pages (2026-12-30).** With Pro a section can have `page` (`SITE_PAGES`: shop, menu, services, work, about, contact);
+without it, it is on Home. Publishing pages below Pro is refused (402, `cause: 'pages'`; a repeat, photo or slides on Free: `cause: 'style'`). When Pro ends, `sectionsForTier` leaves `page` out
+for visitors, so everything is on one page again; the owner's choice stays saved.
+
+**Using a section more than once (2026-12-30).** From Premium, 23 types (`REPEATABLE_SECTIONS`) can be on a website up to five
+times; other types stay once. Publishing a repeat on Free is refused (402). When the plan ends, `sectionsForTier` gives
+visitors the first of each type and the owner keeps the rest.
+
+**Layouts (2026-12-25).** A section with cards can have `look`: `grid` or `list` on every level, `slides` from Premium. The
+same rules apply as for a photo: 402 on Free, and when the plan ends visitors see the cards as designed.
+
 **Websites from before 2026-12-23 keep what they had.** `showrooms.kept_sections` (migrate133) lists the types on that
 website that moved up; it keeps them at the earlier level (`EARLIER_SECTION_TIERS`). Clients cannot write it, and another
 website of the same owner follows the new levels.

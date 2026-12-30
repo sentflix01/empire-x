@@ -171,6 +171,9 @@ function BusinessSubscription() {
   // Why Free was not enough, when it was not the sections (backend lib/freeSite.ts).
   const reason = searchParams.get('reason');
   const draftId = searchParams.get('draftId');
+  // What needs the plan when it is not a section type: several pages, or a style (server: publishRefusal).
+  const cause = searchParams.get('cause');
+  const causeText = cause === 'pages' ? t('billing.cause.pages') : cause === 'style' ? t('billing.cause.style') : null;
   const freeReason = reason === 'products' || reason === 'account' || reason === 'card_subscription' ? reason : null;
   const requiredPlan = requiredTier ? plans?.[REQUIRED_PLAN_KEYS[requiredTier]] : undefined;
 
@@ -280,9 +283,9 @@ function BusinessSubscription() {
             {requiredPlan ? `${t('billing.perMonth', { price: formatMonthlyPrice(keptPrice(requiredPlan.tier) ?? requiredPlan.prices[selectedCurrency], selectedCurrency) })} ` : ''}
             {reason === 'feature' ? '' : t('billing.requiredText')}
           </p>
-          {reason === 'sections' && draftId && sub?.tier !== 'premium' && sub?.tier !== 'pro' && (
+          {reason === 'sections' && draftId && sub?.tier !== 'pro' && (causeText || sub?.tier !== 'premium') && (
             <div className="mt-3 flex flex-wrap items-center gap-3">
-              <p className="min-w-0 flex-1 basis-60">{t('billing.publishFree')}</p>
+              <p className="min-w-0 flex-1 basis-60">{causeText ?? t('billing.publishFree')}</p>
               <Button size="sm" variant="outline" onClick={() => router.push(`/showroom/create?edit=${encodeURIComponent(draftId)}`)}>{t('billing.makeSmaller')}</Button>
             </div>
           )}

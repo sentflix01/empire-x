@@ -70,6 +70,16 @@ describe('request to order', () => {
     expect((await request(app).post('/api/direct-orders/requests').set(auth(seller)).send({ showroom_id: biz.siteId, item_title: 'Delivery', ...guest })).status).toBe(422);
   });
 
+  it('of two items with the same name, records the price the buyer saw, and never a price that is not on the website', async () => {
+    const { rows: [{ sections }] } = await pool.query('SELECT sections FROM showrooms WHERE id = $1', [biz.siteId]);
+    await pool.query('UPDATE showrooms SET sections = $2 WHERE id = $1', [biz.siteId, JSON.stringify([
+      { type: 'pricing', plans: [{ name: 'Basic', price: '100 ETB' }] }, { type: 'pricing', copy: 2, plans: [{ name: 'Basic', price: '900 ETB', period: '/month' }] }])]);
+    const listed = async (listed_price) => (await request(app).post('/api/direct-orders/requests').send({ showroom_id: biz.siteId, item_title: 'Basic', ...(listed_price ? { listed_price } : {}), ...guest })).body.order?.listed_price_text;
+    const got = [await listed('900 ETB/month'), await listed('1 ETB')]; // two requests: guests may send only 10 in 15 minutes
+    await pool.query('UPDATE showrooms SET sections = $2 WHERE id = $1', [biz.siteId, typeof sections === 'string' ? sections : JSON.stringify(sections)]);
+    expect(got).toEqual([expect.stringMatching(/^900 ETB/), '100 ETB']);
+  });
+
   it('finds the item through the business or the seller too', async () => {
     expect((await request(app).post('/api/direct-orders/requests').send({ business_id: biz.businessId, item_title: 'consultation', ...guest })).status).toBe(201);
     expect((await request(app).post('/api/direct-orders/requests').send({ seller_id: seller.id, item_title: 'Consultation', ...guest })).status).toBe(201);

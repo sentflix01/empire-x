@@ -20,6 +20,16 @@ describe('showroomSectionsCodec', () => {
   });
 });
 
+describe('section backgrounds', () => {
+  it('belong to their own section, and an untouched section saves as before', () => {
+    const stored = [{ type: 'about', aboutTitle: 'About', bg: 'photo', bgPhoto: 'https://cdn.test/a.jpg' }, { type: 'faq', faqTitle: 'FAQ', bg: 'sand' }, { type: 'team', teamTitle: 'Team' }];
+    const { keys, fields } = parseShowroomSections(stored);
+    expect(fields).toMatchObject({ 'about.bg': 'photo', 'faq.bg': 'sand' });
+    expect(serializeShowroomSections(keys, fields)).toEqual(stored);
+    expect(serializeShowroomSections(['faq'], { ...fields, 'faq.bg': '' })).toEqual([{ type: 'faq', faqTitle: 'FAQ' }]);
+  });
+});
+
 describe('sectionList', () => {
   it('always returns a list of section objects', () => {
     expect(sectionList(null)).toEqual([]);

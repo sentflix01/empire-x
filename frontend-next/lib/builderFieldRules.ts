@@ -4,6 +4,7 @@
  * ≤ 5000, no javascript:/data:/file: links). Checking here means the owner
  * sees the problem next to the field instead of a failed publish.
  */
+import { baseKey } from './sectionCopies';
 import { tx } from '@/lib/tx';
 
 export type FieldKind = 'phone' | 'email' | 'url' | 'text';
@@ -27,7 +28,8 @@ const PHONE_KEYS = /^(phone|whatsapp|mobile|tel|telephone)$/i;
 const EMAIL_KEYS = /^(email|e-?mail)$/i;
 const URL_KEYS = /^(facebook|instagram|telegram|youtube|tiktok|linkedin|twitter|x|website|url|link|videoUrl|video|mapUrl|bookingUrl|menuUrl)$/i;
 
-export function fieldRule(key: string, label = ''): FieldRule {
+export function fieldRule(fieldKey: string, label = ''): FieldRule {
+  const key = baseKey(fieldKey); // a copied section's field follows the same rule
   if (PHONE_KEYS.test(key) || /phone|whatsapp/i.test(label)) return { kind: 'phone', inputType: 'tel', inputMode: 'tel', autoComplete: 'tel', maxLength: 30, counter: false };
   if (EMAIL_KEYS.test(key)) return { kind: 'email', inputType: 'email', inputMode: 'email', autoComplete: 'email', maxLength: 254, counter: false };
   if (URL_KEYS.test(key) || /\blink\b/i.test(label)) return { kind: 'url', inputType: 'url', inputMode: 'url', autoComplete: 'url', maxLength: 2048, counter: false };

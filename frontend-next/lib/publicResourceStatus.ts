@@ -13,6 +13,8 @@
  * outage never turns real pages into 404s.
  */
 
+import { isSitePage } from './sitePages';
+
 export type ResourceStatus = 'found' | 'missing' | 'unknown';
 
 /** Set by E2E specs that fake the API in the browser (e2e/apiMocks.ts); honoured only with E2E_ALLOW_API_MOCKS=1. */
@@ -48,8 +50,9 @@ export function publicResourceLookup(pathname: string): ResourceLookup {
     if (PRODUCT_PAGES.has(id)) return null;
     return UUID.test(id) ? { apiPath: `/api/products/${id}?count_view=false` } : { missing: true };
   }
-  const showroom = /^\/showroom\/([^/]+)\/?$/.exec(pathname);
-  if (showroom) {
+  // Also its other pages, such as /showroom/<slug>/menu (lib/sitePages.ts).
+  const showroom = /^\/showroom\/([^/]+)(?:\/([^/]+))?\/?$/.exec(pathname);
+  if (showroom && (!showroom[2] || isSitePage(showroom[2]))) {
     const slug = decode(showroom[1]);
     if (slug === null) return { missing: true };
     if (SHOWROOM_PAGES.has(slug)) return null;
