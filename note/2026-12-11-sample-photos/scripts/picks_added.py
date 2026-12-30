@@ -526,8 +526,6 @@ A = {
 H = {
   # Was "2gONdtG-V0g", a dark car interior: now a driver's view of a sunny open road (batch 127).
   "Driving School": "id:DSuVAnLnOpQ",
-  # Was "bV7WI-AeiTA", dark boxes by a window: now open cardboard boxes ready to pack (batch 127).
-  "Moving Service": "id:gthSas4oYC0",
   # Was "7-Xj2RU-Wg0", candles in a church, no school: now an open book on a wooden table in daylight (batch 122).
   "Religious School": "id:TyLkABvK9Hk",
   # Was "ZH4FUYiaczY", hands and papers in the dark: now hands signing a paper on a bright wooden desk (batch 121).

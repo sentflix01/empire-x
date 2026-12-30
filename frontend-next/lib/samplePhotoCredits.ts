@@ -1965,7 +1965,6 @@ export const SAMPLE_PHOTO_CREDITS: Record<string, { name: string; username: stri
   "photo-1699523229199-fce5aa6b0ec3": { name: "Edward Muntinga", username: "edwardmuntinga" },
   "photo-1699568720489-5594163ad367": { name: "Karl Moore", username: "karl333" },
   "photo-1699728088621-38d201c24ac3": { name: "Yoad Shejtman", username: "yoadsh" },
-  "photo-1700165644892-3dd6b67b25bc": { name: "Luke Heibert", username: "lukeheibert" },
   "photo-1700219212623-77aebb917034": { name: "Taha", username: "exploringzhongguo" },
   "photo-1700221721339-087ad22b3908": { name: "Samwel Nsyuka", username: "nsyukaphotographer" },
   "photo-1700318092011-6e4666e94ab5": { name: "Mohannad Alahmad", username: "flaxes" },
