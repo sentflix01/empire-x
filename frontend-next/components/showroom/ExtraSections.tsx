@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import SafeImage from '@/components/ui/SafeImage';
+import CardList from '@/components/showroom/CardList';
 import client from '@/lib/api/client';
 import { useAuth } from '@/lib/AuthContext';
 import { fillForWhiteText, themeTextStyle } from '@/lib/contrast';
@@ -66,7 +67,7 @@ function GoodToKnow({ s, sectionIndex, themeColor }: Props) {
   return (
     <Shell index={sectionIndex} tinted>
       <h2 className={H2}>{str(s.goodTitle) || t('site.extra.goodToKnow')}</h2>
-      <ul className="grid gap-3 sm:grid-cols-2">
+      <CardList as="ul" className="grid gap-3 sm:grid-cols-2">
         {rows(s.goodFacts).filter((f) => str(f.name) || str(f.detail)).map((f, i) => {
           const Icon = FACT_ICONS[f.kind as GoodToKnowKind] ?? Info;
           return (
@@ -79,7 +80,7 @@ function GoodToKnow({ s, sectionIndex, themeColor }: Props) {
             </li>
           );
         })}
-      </ul>
+      </CardList>
     </Shell>
   );
 }
@@ -114,17 +115,17 @@ function LatestNews({ s, sectionIndex, ownerView, preview, showroomId }: Props) 
       {ownerView && <p className="mb-3 rounded-lg bg-primary-subtle px-3 py-2 text-xs text-primary-subtle-foreground">{t('site.extra.newsPublic')}</p>}
       {posts === null ? <p role="status" className="text-sm text-muted-foreground">{t('site.loading')}</p>
         : posts.length === 0 ? <p className="text-sm text-muted-foreground">{t('site.extra.newsEmpty')}</p> : (
-          <ul className="grid gap-3 sm:grid-cols-3">
+          <CardList as="ul" className="grid gap-3 sm:grid-cols-3">
             {posts.map((p) => (
               <li key={p.id} className="overflow-hidden rounded-xl border border-border/40 bg-card">
-                {p.image_url && <SafeImage fill={false} width={800} height={600} loading="lazy" src={p.image_url} alt="" className="aspect-[4/3] w-full object-cover" />}
+                {p.image_url && <SafeImage data-card-photo="" fill={false} width={800} height={600} loading="lazy" src={p.image_url} alt="" className="aspect-[4/3] w-full object-cover" />}
                 <div className="p-4">
                   <time dateTime={p.created_at} className="text-xs text-muted-foreground">{new Date(p.created_at).toLocaleDateString(i18n?.language, { day: 'numeric', month: 'long', year: 'numeric' })}</time>
                   <p className="mt-1 whitespace-pre-line break-words text-sm">{p.content}</p>
                 </div>
               </li>
             ))}
-          </ul>
+          </CardList>
         )}
     </Shell>
   );

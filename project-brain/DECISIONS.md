@@ -4515,6 +4515,26 @@ items in the open list until confirmed.
   order is placed.
 - **How to reverse:** remove the two `reserveCouponUse` calls. No schema change.
 
+### 2026-12-25 — Design options, step 1: a background for each section
+
+- **Status:** The four design options and their levels were proposed to the owner on 2026-12-23 and started on their
+  request ("Start design options"). The details below: Accepted by the owner (2026-12-25, "Rules OK, start layouts").
+- **Decision:** under each section Studio offers a background: as designed (the default), white, grey, blue, violet,
+  green, sand, rose, or a photo. Colours are on every level; a photo needs Premium or Pro.
+- **Why named colours and no colour picker:** words must stay readable (WCAG 2.2, 1.4.3) in light and dark mode. The seven
+  colours are existing design tokens with a dark version, checked with axe on 25 section types in both modes.
+- **Photo:** the section's content sits on a plain panel over the photo, so any photo is safe to read on. Chosen but not
+  uploaded yet counts as no choice.
+- **Not offered** for the top of the page, the banner and the call to action: they already have their own colours or photo.
+- **Plan ends:** a photo behind a section does not take the website offline. It moves to Free, visitors see the section
+  without the photo, and the choice stays saved for when the owner upgrades.
+- **Existing websites** do not change: "as designed" stores nothing.
+- **Rejected:** a free colour code (unreadable text, no dark mode); a see-through layer over the photo (contrast depends on
+  the photo); hiding the whole section on Free.
+- **How to reverse:** turn off the flag `section_backgrounds`; choices stay saved. A Free website cannot have been
+  published with a photo, so no plan needs correcting.
+- **Next steps:** layouts, using a section more than once, more pages (Pro).
+
 ### 2026-12-25 — Gift terms are saved on the order (QA pass 2, D-3)
 
 - **Status:** Accepted (owner, 25 Dec 2026, chose "Gift card terms", the fix recommended in
@@ -4920,6 +4940,70 @@ items in the open list until confirmed.
   window; (4) remove the `BUYER_CONTACT_FIELDS` check in PUT `/:id`; (5) the migrate141 rollback (keeps one row per
   event id); (6) the old `verifyCode` in `lib/appeals.ts`. Tests: `backend/test/db/qaPass2SmallFixes.db.test.js`,
   `backend/__tests__/couponGuessLimit.test.ts`, `frontend-next/test/gifts/giftCards.test.tsx`.
+
+### 2026-12-25 — Design options, step 2: a layout for a section's cards
+
+- **Status:** The option and its levels ("2 layouts Free, all Premium"): proposed 2026-12-23, started on the owner's
+  request (2026-12-25, "Rules OK, start layouts"). The details below: Accepted by the owner (2026-12-30, "Rules OK, start step 3").
+- **Decision:** under a section with cards Studio offers a layout: as designed (the default), grid, list, or slides. Grid and
+  list are on every level; slides need Premium or Pro.
+- **Where:** the 18 types drawn as simple cards (things you sell, services, photos, price list, team, why choose us, how it
+  works, numbers, our work, branches, success stories, partners, awards, customers, certificates, brands, good to know,
+  latest news). Not for forms, the menu, questions, opening hours, tables, timelines and live bookings: their shape
+  carries meaning.
+- **Slides never move by themselves** (WCAG 2.2, 2.2.2). Visitors swipe, use the arrow keys, or press the two buttons
+  (2.5.7, 2.1.1), and part of the next card shows that there is more where the screen allows it.
+- **Grid** picks its columns from the space available: two on a normal phone, one on a very small screen or with large text.
+- **Plan ends:** as for a photo background: the website stays online on Free, the cards show as designed, the choice stays saved.
+- **Stored as `look`,** because old template data already uses `layout` with another meaning.
+- **Rejected:** automatic slides (people miss them and they distract); a number-of-columns setting (breaks on phones).
+- **How to reverse:** turn off the flag `section_layouts`; choices stay saved.
+
+### 2026-12-30 — Design options, step 4: several pages on one website
+
+- **Status:** The option and its level ("more pages: Pro"): proposed 2026-12-23, started on the owner's request (2026-12-30,
+  "Rules OK, start step 4"). The details below: Accepted by the owner (2026-12-30, "Rules OK, open PR").
+- **Decision:** with Pro a website can have Home and up to six more pages: Shop, Menu, Services, Our work, About, Contact. It
+  is still one website: one business, one link, one design, and the same number of products.
+- **How:** in Studio each section except the top has a "Page" choice. "Split into pages" does it for the owner in one tap, and
+  "Back to one page" undoes it. A page exists while it has a section. New sections go to the page that is open.
+- **Ready names, not free text:** visitors see them in their language, and each address stays the same
+  (`/showroom/<site>/menu`), so links and QR codes keep working. The QR code opens Home.
+- **Page links are always in view** at the top, on phones too, on two lines when needed. NN/g measured that hiding them behind a
+  menu button cuts how often people find them almost in half. Seven pages at most keeps that possible.
+- **Every page** has its own title and address for search engines. Buttons lead to the right page. Reviews are on Home.
+  Moving between pages is not a new visit. When a site has no contact section, the short contact block is on every page.
+- **Plan ends, or the owner moves to Premium:** everything is on one page again, in the same order; nothing disappears. The pages
+  stay saved. The old page addresses then show Home.
+- **Stored** as `page` on the section; no migration.
+- **Sources:** NN/g, "Hamburger Menus and Hidden Navigation Hurt UX Metrics" (nngroup.com/articles/hamburger-menus), read
+  as a search summary. What Wix, Squarespace and GoDaddy do with pages after a downgrade was not found.
+- **Rejected:** page names the owner types (no translation, changing addresses, one more text to moderate); a menu button; pages
+  as separate websites (the owner decided one website per business); a contact section on every page.
+- **How to reverse:** turn off the flag `site_pages`: Studio offers no pages; websites that have them keep them. Code:
+  `frontend-next/lib/sitePages.ts`, `backend/lib/builderSectionRequirements.js`.
+
+### 2026-12-30 — Design options, step 3: use a section more than once
+
+- **Status:** The option and its level ("use a section more than once: Premium"): proposed 2026-12-23, started on the owner's
+  request (2026-12-30, "Rules OK, start step 3"). The details below: Accepted by the owner (2026-12-30, "Rules OK, start step 4").
+- **Decision:** from Premium, a website can use the same section again, for example two photo sections or two price lists.
+  At most 5 of one type; the limit of 40 sections on a website stays.
+- **Which 23 types:** free text, things you sell, services, photos, price list, team, questions, why choose us, how it works,
+  numbers, our work, before and after, video, call to action, good to know, files, comparison, timeline, brands, partners,
+  success stories, awards, event schedule. The others stay once: the top, About, contact, hours, the map and the menu belong to a page
+  once, and bookings, forms, stamps, memberships and the waiting list work with one set of details on the server.
+- **In Studio** the second one is offered as soon as the first is on the page, named with a number ("Photos 2") and marked
+  Premium. It starts empty and has its own words, photos, background, layout and place. The number is only for the owner: visitors see
+  the heading the owner writes. On Free it can be tried, not published.
+- **Removing the first one:** the second takes its place, so a page never needs Premium for a section that is there once.
+- **Plan ends:** the website stays online on Free, visitors see the first of each type, the others stay saved for the owner.
+- **A connected data source** stays with the first one (the table holds one source per type).
+- **Stored** as an ordinary section with `copy: 2` to `5`; no migration.
+- **Rejected:** repeating every type (two contact or booking sections would split one set of data); no maximum (very long
+  pages load slowly on a phone); copying the first section's words into the second (visitors would see the same text twice).
+- **How to reverse:** turn off the flag `section_copies`: Studio offers no more; the ones on a page stay. Code:
+  `frontend-next/lib/sectionCopies.ts`, `backend/lib/builderSectionRequirements.js`.
 
 ### 2026-12-27 — QA pass 3 fixes (T-1 to T-9)
 

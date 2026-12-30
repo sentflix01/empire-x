@@ -1,9 +1,10 @@
 'use client';
 /** The Studio section catalogue in the current language (see lib/sectionText.ts). */
-import { useCallback, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SECTION_TYPES, type SectionType } from '@/lib/builderSections';
 import { localizeSection } from '@/lib/sectionText';
+import { withCopies } from '@/lib/sectionCopies';
 
 export function useLocalizedSections(): {
   sections: SectionType[];
@@ -18,6 +19,6 @@ export function useLocalizedSections(): {
     [t, lang],
   );
   const byKey = useMemo(() => new Map(sections.map((s) => [s.key, s])), [sections]);
-  const getSection = useCallback((key: string) => byKey.get(key), [byKey]);
+  const getSection = useMemo(() => withCopies((type) => byKey.get(type)), [byKey]);
   return { sections, getSection };
 }
