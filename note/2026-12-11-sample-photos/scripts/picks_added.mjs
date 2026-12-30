@@ -524,6 +524,10 @@ export const A = {
 // H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.mjs, which is kept as the record of
 // the first pick. The photo record is in ../added_photos.json. Applied by add_items.mjs, merged by gen.mjs.
 export const H = {
+  // Was "zz6z9WdUJCk", A very dark studio: now Tattooed arms painting a design on paper (batch 129).
+  "Tattoo Studio": "id:3peR38cnx9U",
+  // Was "x2k8zuKVx4w", Dark figures in an airport hall: now A traveller in a suit with a suitcase in a bright terminal (batch 129).
+  "Airport Greet": "id:vk0igaraBEY",
   // Was "KW-Mhg8m0Lo", A hand over papers on a dark desk: now A seal stamp and a red wax seal on a white envelope (batch 128).
   "Notary Public": "id:YZbfCjDmNY8",
   // Was "2gONdtG-V0g", a dark car interior: now a driver's view of a sunny open road (batch 127).
@@ -636,6 +640,8 @@ export const H = {
 // B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.mjs, like H for the hero. Added in
 // batch 22 so that two types no longer share one About photo; picks.mjs keeps the first pick as the record.
 export const B = {
+  // Was "2GkRMcHPrRI", A bus with a readable maker's name and number plate: now A white minibus on red earth under a blue sky (batch 129).
+  "Tour Charter": "id:7wFyMABHo_0",
   // Was "QE3l3VSM1vk", a small sign on a metal wall: now a red warning triangle at the roadside (batch 127).
   "Roadside Help": "id:vmZuMQ0vjdU",
   // Was "ptVBlniJi50", a recording studio: now a shop wall of acoustic guitars (batch 126).
@@ -828,6 +834,8 @@ export const B = {
 // G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 // batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 export const G = {
+  // Was "vVLrfAzmWYw", A black and white pile of old tyres: now A close view of a tyre with deep tread on a car (batch 129).
+  "Tire Shop": {"vVLrfAzmWYw": "id:DYeP4W7RerM"},
   // Was "eUjufrdx_bM", A passport in the dark: now A hand holding up a passport in a bright terminal (batch 128).
   "Visa Service": {"eUjufrdx_bM": "id:PGz4bK_g2xA"},
   // Was "6mcVaoGNz1w", A coach at night: now Travellers in orange seats on a coach, seen from behind (batch 128).
@@ -839,7 +847,8 @@ export const G = {
   // Was "ZSPBhokqDMc", a blurred notebook: now a bright fan of colour swatches (batch 126).
   "Graphic Design": {"ZSPBhokqDMc": "id:7RQsi6bxJT4"},
   // Was "VJ2s0c20qCo", a blurred row of weights: now an exercise mat with small weights and a towel (batch 125).
-  "Gym & Fitness": {"VJ2s0c20qCo": "id:zBYG9kzN-8s"},
+  // Was "MsCgmHuirDo", A dark gym: now A person stretching on a green mat in sunlight (batch 129).
+  "Gym & Fitness": {"VJ2s0c20qCo": "id:zBYG9kzN-8s", "MsCgmHuirDo": "id:AX8cf6mkCzw"},
   // Was "Eqz3gGMdTsY", a fire extinguisher in deep shadow: now a green emergency exit sign (batch 125).
   "Fire Safety": {"Eqz3gGMdTsY": "id:g-u2XlUqAXA"},
   // Was "h1p9F7HZtnU", a blurred scooter at night: now a small parcel in an open hand (batch 125).
@@ -968,7 +977,8 @@ export const G = {
   "Bike Tour": {"e0jQbe0tw3I": "id:JvEdepEZtb0"},
   // Was "2j0acCTvBWM", a second photo of old filing drawers: now hands typing at an office computer (batch 105).
   // Was "LkUDmgMl9fA", a dark office: now hands typing at a bright office desk (batch 111).
-  "Data Entry": {"2j0acCTvBWM": "id:9meZsq21IwE"},
+  // Was "lRoX0shwjUQ", An old wooden card cabinet: now A bright desk with a laptop, blank paper and pens (batch 129).
+  "Data Entry": {"2j0acCTvBWM": "id:9meZsq21IwE", "lRoX0shwjUQ": "id:n9O72RF_dcY"},
   // Was "8YUH8Jne5S0", very dark dental instruments: now a tray of dental mirrors (batch 105).
   // Was "0H-wN7m9y0k", dark dental mirrors: now gloved hands holding two teeth models (batch 124).
   "Cosmetic Dentistry": {"8YUH8Jne5S0": "id:3H8LuhoSbdc"},
