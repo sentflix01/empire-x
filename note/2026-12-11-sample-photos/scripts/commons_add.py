@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SUPERSEDED (30 Dec 2026) by commons_add.mjs, kept as a record. Do not run or edit; see ../README.md "How it is built".
 """Write the Wikimedia Commons and Flickr sample photos into frontend-next/lib/sampleCommonsPhotos.ts.
 
 Inputs (both in Git):

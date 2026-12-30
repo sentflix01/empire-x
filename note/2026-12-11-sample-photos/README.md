@@ -21,20 +21,26 @@ photos where a matching photo was found. Decision: `project-brain/DECISIONS.md` 
 
 ## How it is built
 
-- `scripts/us.py` — cached Unsplash search (30 per page, `content_filter=high`, `Accept-Version: v1`) and a
+The scripts are JavaScript since 30 Dec 2026 (DECISIONS 2026-12-30) and need only Node 22 and `curl`; the ones that
+draw contact sheets use `sharp` from `frontend-next/` (`npm ci` there first). `scripts/common.mjs` holds what they
+share. **Edit only the `.mjs` files.** The `.py` files beside them are the earlier versions, kept as a record: their
+photo lists are not updated any more, so running them could undo later changes. Batch notes below that name a `.py`
+file were written before the change; use the `.mjs` file of the same name.
+
+- `scripts/us.mjs` — cached Unsplash search (30 per page, `content_filter=high`, `Accept-Version: v1`) and a
   numbered contact sheet; the key is the environment's network secret, never in Git or the scripts.
-- `scripts/look.py` — larger previews of chosen photos.
-- `scripts/picks.py` — **the source of truth**: per type, `hero`, `about`, `gallery` and `items` as
+- `scripts/look.mjs` — larger previews of chosen photos.
+- `scripts/picks.mjs` — **the source of truth**: per type, `hero`, `about`, `gallery` and `items` as
   `search-slug#index`.
-- `scripts/gen.py` — writes `frontend-next/lib/samplePhotoLibrary.ts` (photos as data, from `lib.tail.ts`) and
+- `scripts/gen.mjs` — writes `frontend-next/lib/samplePhotoLibrary.ts` (photos as data, from `lib.tail.ts`) and
   `samplePhotoCredits.ts`; it fails on a photo used twice in one type.
-  Run: `cd frontend-next && S=<cache folder> python3 -I ../note/2026-12-11-sample-photos/scripts/gen.py`.
-  It also merges the later item photos in `scripts/picks_added.py` (records in `added_photos.json`, see "Item
+  Run: `cd frontend-next && S=<cache folder> node ../note/2026-12-11-sample-photos/scripts/gen.mjs`.
+  It also merges the later item photos in `scripts/picks_added.mjs` (records in `added_photos.json`, see "Item
   photos added"), so a full rebuild keeps them; the one-photo-per-type check covers both.
-- `scripts/review.py` — searches, contact sheets of unused photos, large views with the photographer's details, and
-  enlarged parts for checking text, number plates and faces. `scripts/apply_batch.py` — adds a batch of gallery and
-  About replacements to `picks_added.py` and `added_photos.json`; run `add_items.py` after it.
-- `scripts/ping.py` — calls each chosen photo's `download_location` once (Unsplash's rule), paced under the
+- `scripts/review.mjs` — searches, contact sheets of unused photos, large views with the photographer's details, and
+  enlarged parts for checking text, number plates and faces. `scripts/apply_batch.mjs` — adds a batch of gallery and
+  About replacements to `picks_added.mjs` and `added_photos.json`; run `add_items.mjs` after it.
+- `scripts/ping.mjs` — calls each chosen photo's `download_location` once (Unsplash's rule), paced under the
   hourly limit.
 
 ## Tenth review (11 Dec 2026)
@@ -57,9 +63,9 @@ blades" and Teff Farming "Teff by the kg" (searches returned none, or only spice
 
 Unsplash asks for one `download_location` call per chosen photo. The photo session reported on 14 Dec 2026 that
 all 1,912 have been sent; its log is `pinged.txt` in that session's cache folder, which is not in Git, so this
-repository cannot confirm it. Photos added or replaced later need their own ping: run `scripts/ping.py`, which
+repository cannot confirm it. Photos added or replaced later need their own ping: run `scripts/ping.mjs`, which
 resumes from its log. If the cache folder is lost, rebuild the queue from the committed library with
-`S=<cache folder> python3 -I scripts/rebuild_pings.py` (run from the repo root), then run `ping.py`; without
+`S=<cache folder> node note/2026-12-11-sample-photos/scripts/rebuild_pings.mjs` (run from the repo root), then run `ping.mjs`; without
 `pinged.txt` every photo is pinged again, which is harmless. Production access (5,000 requests an hour instead of
 the demo key's 50) is still recommended before more photos are added.
 
@@ -69,26 +75,26 @@ The feed-style template cards (DECISIONS 2026-12-14) show each sample's first it
 the items without a photo easy to see: 222 items across 147 types in the strip, 240 across 153 types on the
 sites. Placeholder items ("Add a frame", "Add a service" and similar) and offer tiles get no photo on purpose.
 
-The search cache that `picks.py` refers to is not in Git, so `gen.py` cannot rebuild the library here. New item
+The search cache that `picks.mjs` refers to is not in Git, so `gen.mjs` cannot rebuild the library here. New item
 photos are therefore added without it:
 
 - `added_photos.json` — the record of each added photo (image address with its `ixid`, photographer, download
   link, and the search it came from). No keys or personal data.
-- `scripts/picks_added.py` — `A[type][sample item name] = "id:<photo id>"`.
+- `scripts/picks_added.mjs` — `A[type][sample item name] = "id:<photo id>"`.
   Since batch 18 it also holds `H[type] = "id:<photo id>"`, a hero (top of page) photo that replaces the hero
-  in `picks.py`; the `picks.py` value is kept as the record of the first pick. `add_items.py` applies `H` with
-  the same checks, and `gen.py` merges it when the whole library is rebuilt.
+  in `picks.mjs`; the `picks.mjs` value is kept as the record of the first pick. `add_items.mjs` applies `H` with
+  the same checks, and `gen.mjs` merges it when the whole library is rebuilt.
   Since batch 22 it also holds `B[type] = "id:<photo id>"`, an About photo that replaces the About photo in
-  `picks.py` in the same way (same checks, same record-keeping, also merged by `gen.py`).
+  `picks.mjs` in the same way (same checks, same record-keeping, also merged by `gen.mjs`).
   Since batch 47 it also holds `G[type] = {old photo id: "id:<photo id>"}`, a gallery photo replaced in the
-  same position (same checks; `add_items.py` applies it and `gen.py` merges it on a full rebuild).
+  same position (same checks; `add_items.mjs` applies it and `gen.mjs` merges it on a full rebuild).
   Since batch 68 it also holds `D[type] = [sample item name]`, an Unsplash item photo removed so that a clearer
-  Wikimedia Commons or Flickr photo in `picks_commons.py` shows instead (DECISIONS 2026-12-21). `add_items.py`
-  removes it and skips any `A` entry for it, and `gen.py` removes it on a full rebuild; run `commons_add.py` after.
-- `scripts/add_items.py` — adds them to `samplePhotoLibrary.ts` and `samplePhotoCredits.ts` in place, and writes
-  `$S/pings.json` for `ping.py`. It stops without changing anything if a type is unknown, an address is not a
+  Wikimedia Commons or Flickr photo in `picks_commons.mjs` shows instead (DECISIONS 2026-12-21). `add_items.mjs`
+  removes it and skips any `A` entry for it, and `gen.mjs` removes it on a full rebuild; run `commons_add.mjs` after.
+- `scripts/add_items.mjs` — adds them to `samplePhotoLibrary.ts` and `samplePhotoCredits.ts` in place, and writes
+  `$S/pings.json` for `ping.mjs`. It stops without changing anything if a type is unknown, an address is not a
   plain photo address, or a photo would be used twice in one type; running it again changes nothing. Run from the
-  repo root: `S=<cache folder> python3 -I note/2026-12-11-sample-photos/scripts/add_items.py`.
+  repo root: `S=<cache folder> node note/2026-12-11-sample-photos/scripts/add_items.mjs`.
 
 The same rules apply as above: each photo was viewed on a contact sheet and, where unsure, larger; brand labels,
 readable text and faces were rejected. The demo key allows 50 searches an hour, so this runs in batches.
@@ -619,12 +625,12 @@ what each site claims, its API is paid after 100 searches a day, and scraping br
   refuses others), or the original when it is smaller, with `?nb-sample=1`.
 - **An Unsplash photo always wins (outdated since 21 Dec 2026):** Commons photos fill only items without one. Since
   DECISIONS 2026-12-21 the clearest photo wins: to put a Commons photo in place of an Unsplash item photo, list the
-  item in `picks_added.py` `D` first (see "Files" above for `add_items.py`).
+  item in `picks_added.mjs` `D` first (see "Files" above for `add_items.mjs`).
 - **Files:** `commons_photos.json` (each photo's record from the Commons API: file path, width, author, licence,
-  licence address, file page), `scripts/picks_commons.py` (type → item → photo) and `scripts/commons_add.py`, which
+  licence address, file page), `scripts/picks_commons.mjs` (type → item → photo) and `scripts/commons_add.mjs`, which
   checks the licence, author, type, item and one-photo-per-type rule, then writes
-  `frontend-next/lib/sampleCommonsPhotos.ts`. `gen.py` and `add_items.py` do not touch that file.
-  Run from the repo root: `python3 -I note/2026-12-11-sample-photos/scripts/commons_add.py`.
+  `frontend-next/lib/sampleCommonsPhotos.ts`. `gen.mjs` and `add_items.mjs` do not touch that file.
+  Run from the repo root: `node note/2026-12-11-sample-photos/scripts/commons_add.mjs`.
 - **Finding photos:** Commons' search engine answered "too busy" from this environment, so photos were taken from
   Commons categories ("Category:Krar", "Category:Kitfo"…) through the API, with a descriptive User-Agent and
   pauses that honour Wikimedia's rate limit (`retry-after`). No key is needed.

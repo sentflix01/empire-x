@@ -1,3 +1,4 @@
+# SUPERSEDED (30 Dec 2026) by picks_added.mjs, kept as a record. Do not run or edit; see ../README.md "How it is built".
 # Item photos added after the first build (2026-12-14), without the original search cache.
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).

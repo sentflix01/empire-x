@@ -1,5 +1,15 @@
 # Project Brain Changelog
 
+## 2026-12-30 — YouTube slides play by themselves in the feed banner
+
+- Owner decision (DECISIONS 2026-12-30): YouTube slides play muted while shown; the pause button stops them. With one in
+  the list the banner is taller, with the title and buttons below the video, as YouTube's embed rules require.
+
+## 2026-12-30 — New scripts are TypeScript or JavaScript
+
+- Owner decision (DECISIONS 2026-12-30), now a working rule in `AGENTS.md`. The 12 sample photo scripts have JavaScript
+  versions in `note/2026-12-11-sample-photos/scripts/`; the Python ones stay, marked superseded.
+
 ## 2026-12-29 — Privacy settings always come from your own profile
 
 - A person with a business profile has several profile rows. "Who can message me", online status, the default comment
@@ -37,6 +47,14 @@
 - Page Guide and AI Assistant slide into the side margin on scrolling down and come back on scrolling up, so they no
   longer cover the ends of lines while reading (DECISIONS 2026-12-29). Dragged buttons, computers and other pages are
   unchanged. Tests: `frontend-next/test/AiAssistant.tuck.test.tsx`, `frontend-next/e2e/landing-hero-fit.spec.ts`.
+
+## 2026-12-29 — Email that cannot be sent fails in seconds, and digests say so
+
+- Render's free plan blocks the email ports 25, 465 and 587. Each email waited 2 minutes for a connection, so the daily
+  digest job ran up to its 20-minute limit and then reported "sent 0" as done. An email now gives up after 15 seconds.
+- The digest job stops after 3 failures in a row, counts what failed, and fails with `digests_not_sent` when nothing
+  could be sent. A module that cannot load is an error too.
+- Emails still need a provider reached over HTTPS: TECHNICAL_DEBT TD-031 (owner to choose).
 
 ## 2026-12-28 — Follow requests, part 2: the screens (QA pass 3, T-22)
 
