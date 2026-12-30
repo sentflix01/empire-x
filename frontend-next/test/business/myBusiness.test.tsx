@@ -93,6 +93,14 @@ describe('My business page', () => {
     expect(screen.getByRole('link', { name: 'Renew plan' })).toHaveAttribute('href', '/business/subscription?businessId=a');
   });
 
+  it('says a website was taken down and leads to the reason, not to the editor or a new website', async () => {
+    state.overview = answer([biz('a', 'Old Shop', { website_state: 'taken_down' })]);
+    render(<MyBusiness />);
+    expect(await screen.findByText('Taken down')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'See why' })).toHaveAttribute('href', '/showrooms/site-a');
+    for (const name of [/Edit website/, /Make a website/, /Website texts/, /View site/]) expect(screen.queryByRole('link', { name })).toBeNull();
+  });
+
   it('on Free shows the totals, never false zeros for the last 7 days', async () => {
     state.free = true;
     state.overview = answer([biz('a', 'Small Shop')]);

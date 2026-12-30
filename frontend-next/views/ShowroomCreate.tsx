@@ -275,6 +275,7 @@ function ShowroomCreate({
   // The published site being edited, once fetched. The initialization effect
   // below applies it, so a later reset (e.g. when the signed-in user finishes
   // loading) can never replace the real site with template defaults (F-H5).
+  const [takenDownId, setTakenDownId] = useState<string | null>(null);
   const [editSnapshot, setEditSnapshot] = useState<{ sections: string[]; fields: Record<string, unknown>; updatedAt: string | null } | null>(null);
   // Editing a live site: changes kept on this device that are not live yet,
   // or older device changes set aside because the site was updated elsewhere.
@@ -427,6 +428,8 @@ function ShowroomCreate({
     (async () => {
       try {
         const res = await apiFetch(`/api/showrooms/${editId}`, { credentials: "include" });
+        // Taken down by moderation: it cannot be edited. Its page says why and how to appeal.
+        if (res.status === 410) { if (!cancelled) setTakenDownId(editId); return; }
         if (!res.ok) throw new Error(tx('studio.loadSiteFailed', 'We could not load this site for editing.'));
         const data = await res.json();
         if (cancelled) return;
@@ -444,6 +447,7 @@ function ShowroomCreate({
     })();
     return () => { cancelled = true; };
   }, [editId]);
+  useEffect(() => { if (takenDownId) router.replace(`/showrooms/${takenDownId}`); }, [takenDownId, router]);
   // Undo/redo stacks
   const [undoStack, setUndoStack] = useState<any[]>([]);
   const [redoStack, setRedoStack] = useState<any[]>([]);

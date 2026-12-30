@@ -60,6 +60,8 @@ import { ENQUIRY_KINDS, ENQUIRY_OPEN_DAYS, bookingMode, describeTransport, moveI
 import { MAX_DAYS_AHEAD as BOOKING_DAYS_AHEAD } from '../lib/slotAvailability';
 import { CheckoutError, assertDeliveryChosen, priceCheckout, reserveCouponUse, orderTitle, publicPricing, type CheckoutFeatures, type CheckoutInput, type LineInput } from '../lib/checkoutPricing';
 import { readIdempotencyKey, isIdempotencyConflict, sameOrderRequest, KEY_REUSED_MESSAGE, deriveOrderLinkToken, guestKeyExpired } from '../lib/idempotencyKey';
+import { isAdminWithMfa } from '../lib/adminMfa';
+import { recordAdminOverride } from '../lib/adminOverride';
 
 const router = Router();
 
@@ -940,7 +942,10 @@ async function orderForUser(req: Request): Promise<Access | null> {
   const { rows } = await pool.query(`SELECT ${PUBLIC_ORDER_COLUMNS}, receipt_key FROM orders WHERE id=$1`, [req.params.id]);
   const order = rows[0] as Record<string, unknown> | undefined;
   if (!order) return null;
-  if (req.user!.role === 'admin') return { order, role: 'admin' };
+  if (isAdminWithMfa(req.user)) {
+    if (req.method !== 'GET') recordAdminOverride(req, [order.buyer_id, order.seller_id]);
+    return { order, role: 'admin' };
+  }
   if (order.seller_id === req.user!.id) return { order, role: 'seller' };
   if (order.buyer_id === req.user!.id) return { order, role: 'buyer' };
   return null;

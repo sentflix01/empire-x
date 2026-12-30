@@ -2337,7 +2337,9 @@
     "noneTitle": "Your business has no website yet",
     "noneBody": "Build one in Showroom Studio. Once it is published it appears in your followers' and the Business feed.",
     "build": "Build website",
-    "onlyYou": "Only you see this message."
+    "onlyYou": "Only you see this message.",
+    "takenDownBody": "Customers cannot see it, and you cannot change it for now. Your content is kept.",
+    "seeWhy": "See why"
   },
   "ticker": {
     "auto": {
@@ -8136,14 +8138,16 @@
       "members_only": "Signed-in people only",
       "draft": "Draft",
       "no_website": "No website yet",
-      "hidden": "Hidden from customers"
+      "hidden": "Hidden from customers",
+      "taken_down": "Taken down"
     },
     "stateHelp": {
       "live": "Customers can see your website.",
       "members_only": "Only people signed in to Nodbusiness can see your website.",
       "draft": "Your website is not published. Customers cannot see it yet.",
       "no_website": "Make a website so customers can find you and order.",
-      "hidden": "Your plan has ended, so customers cannot see your website. Your content is kept."
+      "hidden": "Your plan has ended, so customers cannot see your website. Your content is kept.",
+      "taken_down": "Our team took your website down, so customers cannot see it. Your content is kept, and you can appeal."
     },
     "startTitle": "Start your business on Nodbusiness",
     "startBody": "Make a business to get a website, take orders and see your sales in one place.",
@@ -8209,6 +8213,8 @@
     "play": "Play: {{title}}",
     "pause": "Pause the slides",
     "resume": "Play the slides",
+    "pauseVideo": "Pause the video: {{title}}",
+    "playVideo": "Play the video: {{title}}",
     "goTo": "Video {{n}}: {{title}}",
     "playerDescription": "The video plays with sound. Close it to go back to the feed."
   },
