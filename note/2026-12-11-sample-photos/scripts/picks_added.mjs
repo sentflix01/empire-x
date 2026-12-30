@@ -842,8 +842,14 @@ export const B = {
 // G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 // batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 export const G = {
+  // Was "J2eXy1R1c0Q", A truck with a readable maker's name: now Frozen mixed vegetables on a white plate (batch 132).
+  // Was "-ecLbpIOc7c", A truck with a readable maker's name: now Frozen plums and raspberries with frost on them (batch 132).
+  "Refrigerated Transport": {"J2eXy1R1c0Q": "id:bVnKQADj4IY", "-ecLbpIOc7c": "id:ZPKaJU2iNqk"},
+  // Was "s1_xrkQeQyk", Dark makeup brushes: now A close view of lips from the side in daylight (batch 132).
+  "Permanent Makeup": {"s1_xrkQeQyk": "id:mvYciy-2btE"},
   // Was "sc7n5Xo-w1o", A steering wheel with a car maker's logo: now An open road seen in a car's side mirror (batch 131).
-  "Driving School": {"sc7n5Xo-w1o": "id:XQQqT63zZaE"},
+  // Was "fpgKH45Y6IQ", A steering wheel with a car maker's logo: now A green traffic light against a blue sky (batch 132).
+  "Driving School": {"sc7n5Xo-w1o": "id:XQQqT63zZaE", "fpgKH45Y6IQ": "id:W-5rQTv144w"},
   // Was "dXuwylZJNME", A truck with readable licence numbers: now Sheep standing on a farm trailer under a blue sky (batch 131).
   "Livestock Transport": {"dXuwylZJNME": "id:bVQBvKdEPoU"},
   // Was "pu20JkUx--A", Barber tools in black and white: now Wooden combs on a white table (batch 130).
@@ -867,7 +873,8 @@ export const G = {
   // Was "Eqz3gGMdTsY", a fire extinguisher in deep shadow: now a green emergency exit sign (batch 125).
   "Fire Safety": {"Eqz3gGMdTsY": "id:g-u2XlUqAXA"},
   // Was "h1p9F7HZtnU", a blurred scooter at night: now a small parcel in an open hand (batch 125).
-  "Courier Service": {"h1p9F7HZtnU": "id:YiSD-1eJ_1g"},
+  // Was "kqo8P16y0YY", A dark, blurred delivery scooter: now Colourful envelopes on a white background (batch 132).
+  "Courier Service": {"h1p9F7HZtnU": "id:YiSD-1eJ_1g", "kqo8P16y0YY": "id:jAXCHSAfc0A"},
   // Was "6lFb1ojwvDA", a black and white crowd: now an Orthodox church with golden domes (batch 125).
   "Pilgrimage Tour": {"6lFb1ojwvDA": "id:Rn4Heut1hng"},
   // Was "sIUbsedOQaA", a tent at night: now stacked banquet chairs ready for hire (batch 124).
