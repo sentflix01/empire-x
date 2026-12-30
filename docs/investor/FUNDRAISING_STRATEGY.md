@@ -8,8 +8,11 @@
 > entry 2026-12-09 "Business-confidential documents" (Proposed, owner to confirm).
 
 > **Classification:** Confidential
-> **Last Updated:** 2026-12-05
+> **Last Updated:** 2026-12-30
 > Investor programmes change often: check each one's current terms before applying.
+> **Rebuilt 2026-12-30. Status: funding plan accepted by the owner (2026-12-30);
+> growth cases and team cost are still assumptions.** Figures come from
+> [pitch/FINANCIAL_PROJECTIONS.md](pitch/FINANCIAL_PROJECTIONS.md). Retired figures are under "History".
 
 ---
 
@@ -47,11 +50,23 @@ Investors can sense desperation. It destroys your negotiating power.
 **Nodbusiness's current position:**
 - Platform is built (strong technical foundation)
 - 0 paying users (no traction yet — early stage)
-- Seed round appropriate — but build traction first
+- Start with a $100K pre-seed. A seed round comes after proof
+- Subscriptions alone do not pay for a team in any case of the model, so venture funds will say no today.
+  Grants, accelerators and people who know the market fit better at this stage
+
+**Before raising anything**
+1. Choose the country of the company with a lawyer, and register it. Without a company there is nothing to sell.
+2. Ask the lawyer about the rule below.
+3. Interview 30–50 sellers ([PRICING_SURVEY.md](../finance/PRICING_SURVEY.md)) and get the first paying ones.
+
+**Foreign investors in an Ethiopian company:** the investment law sets a minimum of about $200,000 for one project, or
+$150,000 together with a local partner ([Chambers](https://chambers.com/practice-guides/guides/investing-in/ethiopia/law-and-practice)).
+The rules changed in 2024 and 2025, so **a lawyer must confirm today's rule**. If it applies, small cheques from foreign or
+diaspora investors may need another route, for example a company abroad.
 
 ---
 
-## 2. Pre-Seed Round ($50K–$150K)
+## 2. Pre-Seed Round ($100K)
 
 ### What Is Pre-Seed?
 The very first money into the company, before you have significant users or revenue.
@@ -109,29 +124,30 @@ Apply to accelerators that provide funding + support:
 → iHub Nairobi: East Africa focused
 ```
 
-### Pre-Seed Target Allocation
-```text
-Amount to raise: $100,000
-Use of funds:
-  Legal & IP protection (patents, trademark, company): $15,000
-  Product improvements (v1.0 foundation work):        $20,000
-  Marketing & user acquisition (first 1,000 users):   $30,000
-  Operations & infrastructure:                         $15,000
-  Team (part-time help):                               $15,000
-  Runway buffer:                                        $5,000
-  ─────────────────────────────────────────────────────────────
-  Total:                                              $100,000
-```
+### Use of the pre-seed money
+
+| Use, 18 months | Amount |
+|---|---|
+| Very small team, $2,000 a month | $36,000 |
+| Marketing and visits to sellers, $1,000 a month | $18,000 |
+| Company, trademark and legal work | $15,000 |
+| Hosting and tools | $7,000 |
+| Buffer | $24,000 |
+| **Total** | **$100,000** |
+
+With the buffer the money lasts about 24 months in the normal case, and 15 months if the team costs double. The team line
+does not include a full founder salary.
 
 ---
 
-## 3. Seed Round ($500K–$2M)
+## 3. Seed Round ($500K, only after proof)
 
 ### When to Raise
 After hitting Phase 1 targets:
 - 10,000 Monthly Active Users
 - 500 published showrooms
-- Clear evidence that businesses are willing to pay (waitlist, LOIs, or early revenue)
+- Measured income per seller from real payments
+- A second source of income that already sells (Enterprise, set-up help or sellers abroad)
 
 ### Who to Approach
 
@@ -167,34 +183,23 @@ This qualifies for impact investment:
 → World Bank Ethiopia Entrepreneurship Program
 ```
 
-### Seed Round Structure
-```text
-Amount to raise: $1,000,000
-Valuation: $4,000,000 pre-money ($5,000,000 post-money)
-Equity sold: 20% ($1M / $5M post)
-Structure: Priced equity round (preferred shares) or SAFE with $4M cap
-Use of funds:
-  Engineering team (3 developers × 12 months):    $180,000
-  Product & design:                                $80,000
-  Marketing & growth:                             $200,000
-  Sales & business development:                   $100,000
-  Operations & legal:                              $80,000
-  Infrastructure & tools:                          $60,000
-  Runway buffer (6 months):                       $300,000
-  ─────────────────────────────────────────────────────────────
-  Total:                                        $1,000,000
-```
+### Seed round structure
+
+| | |
+|---|---|
+| Amount | $500,000 |
+| Valuation | $2M–$5M pre-money, to be agreed |
+| Example | $4M pre-money, $4.5M post-money, 11.1% sold |
+| Structure | Shares, or a SAFE with a **post-money** cap of $4.5M for the same 11.1%. A $4M post-money cap would sell 12.5% |
+| Use, 24 months | Team $200K, growth $150K, operations and legal $75K, buffer $75K |
+
+Subscriptions would need about 9,700 payers to carry this spending. **Do not raise it until another source of income sells.**
 
 ---
 
-## 4. Series A ($3M–$8M)
+## 4. Series A (not planned)
 
-### When to Raise
-After hitting Phase 2 targets:
-- $25,000+ Monthly Recurring Revenue (MRR)
-- 500+ paying businesses
-- Clear unit economics (LTV > 3× CAC)
-- Team in place (not just founder)
+$25,000 a month needs about 5,600 paying sellers, more than any case in the three-year model. The list below is kept for later.
 
 ### Who to Approach
 Series A requires institutional VCs with Africa experience:
@@ -247,9 +252,12 @@ Email 1: Subject line: "[Company] — [One sentence traction metric]"
   Sentence 3: Ask for 20-minute call.
 
 Example:
-  "Nodbusiness lets any business build a professional website in 10 minutes.
-  We have 500 published showrooms and 3,000 MAU after 60 days.
+  "Nodbusiness lets a small business in Ethiopia build a website without code and take direct orders.
+  We have [real number] published websites and [real number] paying sellers.
   Would you have 20 minutes this week to learn more?"
+
+  Use only real numbers from live data on the day you send it. If a number is 0,
+  leave it out and describe the product. A false number can end a deal or become a legal claim.
 ```
 
 ### Step 4 — Investor meeting protocol
@@ -277,3 +285,54 @@ Term sheet:     Negotiate, sign, close
 ---
 
 *This document is confidential. Do not share without NDA.*
+
+---
+
+## History (retired figures, do not use)
+
+> Kept for the record under the "keep everything" rule. These figures assume prices and income that do not
+> exist (the old $29–$99 plans, a template marketplace, featured placement) or have no source.
+
+### Pre-Seed Target Allocation
+```text
+Amount to raise: $100,000
+Use of funds:
+  Legal & IP protection (patents, trademark, company): $15,000
+  Product improvements (v1.0 foundation work):        $20,000
+  Marketing & user acquisition (first 1,000 users):   $30,000
+  Operations & infrastructure:                         $15,000
+  Team (part-time help):                               $15,000
+  Runway buffer:                                        $5,000
+  ─────────────────────────────────────────────────────────────
+  Total:                                              $100,000
+```
+
+
+### Seed Round Structure
+```text
+Amount to raise: $1,000,000
+Valuation: $4,000,000 pre-money ($5,000,000 post-money)
+Equity sold: 20% ($1M / $5M post)
+Structure: Priced equity round (preferred shares) or SAFE with $4M cap
+Use of funds:
+  Engineering team (3 developers × 12 months):    $180,000
+  Product & design:                                $80,000
+  Marketing & growth:                             $200,000
+  Sales & business development:                   $100,000
+  Operations & legal:                              $80,000
+  Infrastructure & tools:                          $60,000
+  Runway buffer (6 months):                       $300,000
+  ─────────────────────────────────────────────────────────────
+  Total:                                        $1,000,000
+```
+
+---
+
+## 4. Series A ($3M–$8M)
+
+### When to Raise
+After hitting Phase 2 targets:
+- $25,000+ Monthly Recurring Revenue (MRR)
+- 500+ paying businesses
+- Clear unit economics (LTV > 3× CAC)
+- Team in place (not just founder)

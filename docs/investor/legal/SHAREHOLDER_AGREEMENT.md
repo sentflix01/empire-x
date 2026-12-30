@@ -7,7 +7,7 @@
 > Proposal to move these folders out of the code repository: `project-brain/DECISIONS.md`,
 > entry 2026-12-09 "Business-confidential documents" (Proposed, owner to confirm).
 
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-30
 
 > **Classification:** Confidential
 > **Purpose:** What to include, what to fight for, and what to avoid
@@ -102,14 +102,15 @@ Document EXACTLY:
   → Chair of the board + casting vote if tie
 
 Standard structure for seed round:
-  3 directors: Founder (appointed by founder shareholders)
-               Investor Director (appointed by preferred investors)
-               Independent Director (agreed by both)
+  3 directors: 2 appointed by the founder shareholders
+               1 appointed by the investors
+  Avoid 1 founder + 1 investor + 1 independent at seed: the founder can be outvoted
   
   Regular decisions: Simple majority (2/3)
   Special decisions (listed protective provisions): All preferred approval required
   
-  Quorum: 2 of 3 directors present (investor cannot block by not attending)
+  Quorum: 2 of 3 directors, at least one of them a founder director
+          (the investor cannot block by staying away, and no meeting runs without a founder)
 ```
 
 ### Reserved Matters (Investor Veto Rights)
