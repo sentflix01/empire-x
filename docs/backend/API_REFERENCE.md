@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **598** across **70** mounted modules · Generated: 2026-12-30
+> Endpoints: **599** across **70** mounted modules · Generated: 2026-12-30
 
 | Legend | Meaning |
 |---|---|
@@ -42,7 +42,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`docs`](#docs--docs) (1)
 - [`externalSources`](#externalsources--external-data-sources) (9)
 - [`feed`](#feed--the-business-feed-built-on-the-server) (1)
-- [`flags`](#flags--flags) (77)
+- [`flags`](#flags--flags) (78)
 - [`friends`](#friends--friends) (1)
 - [`giftCards`](#giftcards--gift-cards-and-packages-a-business-sells-beauty-) (7)
 - [`hashtags`](#hashtags--hashtags) (3)
@@ -477,6 +477,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/api/flags/product-variants` | ⚪ optional | routes/flags.ts:35 |
 | `GET` | `/api/flags/professional-starter-content` | ⚪ optional | routes/flags.ts:35 |
 | `GET` | `/api/flags/publish-acknowledgements` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/quick-actions` | ⚪ optional | routes/flags.ts:35 |
 | `GET` | `/api/flags/quote-requests` | ⚪ optional | routes/flags.ts:35 |
 | `GET` | `/api/flags/rental-options` | ⚪ optional | routes/flags.ts:35 |
 | `GET` | `/api/flags/rentals-by-day` | ⚪ optional | routes/flags.ts:35 |
@@ -505,11 +506,11 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/api/flags/waiting-list` | ⚪ optional | routes/flags.ts:35 |
 | `GET` | `/api/flags/website-history` | ⚪ optional | routes/flags.ts:35 |
 | `GET` | `/api/flags/weekly-lessons` | ⚪ optional | routes/flags.ts:35 |
-| `GET` | `/api/flags/navigation-v2` | ⚪ optional | routes/flags.ts:112 |
-| `GET` | `/api/flags/language-picker` | ⚪ optional | routes/flags.ts:119 |
-| `GET` | `/api/flags/` | 🔒 auth | routes/flags.ts:125 |
-| `GET` | `/api/flags/:name` | 🔒 auth | routes/flags.ts:139 |
-| `PUT` | `/api/flags/:name` | 👑 admin | routes/flags.ts:146 |
+| `GET` | `/api/flags/navigation-v2` | ⚪ optional | routes/flags.ts:113 |
+| `GET` | `/api/flags/language-picker` | ⚪ optional | routes/flags.ts:120 |
+| `GET` | `/api/flags/` | 🔒 auth | routes/flags.ts:126 |
+| `GET` | `/api/flags/:name` | 🔒 auth | routes/flags.ts:140 |
+| `PUT` | `/api/flags/:name` | 👑 admin | routes/flags.ts:147 |
 
 ## friends — friends
 
@@ -680,16 +681,16 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | Method | Path | Auth | Source |
 |---|---|---|---|
 | `GET` | `/api/orders/` | 🔒 auth | routes/orders.ts:82 |
-| `GET` | `/api/orders/sales-summary` | 🔒 auth | routes/orders.ts:125 |
-| `GET` | `/api/orders/session/:sessionId` | 🔒 auth | routes/orders.ts:141 |
-| `GET` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:149 |
-| `POST` | `/api/orders/` | 🔒 auth | routes/orders.ts:229 |
-| `PUT` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:351 |
-| `POST` | `/api/orders/checkout/session` | 🔒 auth | routes/orders.ts:443 |
-| `POST` | `/api/orders/webhook` | 🌐 public | routes/orders.ts:757 |
-| `POST` | `/api/orders/checkout/chapa` | 🌐 public | routes/orders.ts:797 |
-| `GET` | `/api/orders/chapa/status/:tx_ref` | 🔒 auth | routes/orders.ts:804 |
-| `GET` | `/api/orders/chapa/verify/:tx_ref` | 🌐 public | routes/orders.ts:817 |
+| `GET` | `/api/orders/sales-summary` | 🔒 auth | routes/orders.ts:126 |
+| `GET` | `/api/orders/session/:sessionId` | 🔒 auth | routes/orders.ts:142 |
+| `GET` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:150 |
+| `POST` | `/api/orders/` | 🔒 auth | routes/orders.ts:230 |
+| `PUT` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:352 |
+| `POST` | `/api/orders/checkout/session` | 🔒 auth | routes/orders.ts:444 |
+| `POST` | `/api/orders/webhook` | 🌐 public | routes/orders.ts:758 |
+| `POST` | `/api/orders/checkout/chapa` | 🌐 public | routes/orders.ts:798 |
+| `GET` | `/api/orders/chapa/status/:tx_ref` | 🔒 auth | routes/orders.ts:805 |
+| `GET` | `/api/orders/chapa/verify/:tx_ref` | 🌐 public | routes/orders.ts:818 |
 
 ## polls — polls
 

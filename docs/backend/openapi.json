@@ -9178,6 +9178,31 @@
         "x-source": "backend/routes/flags.ts:35"
       }
     },
+    "/api/flags/quick-actions": {
+      "get": {
+        "operationId": "get_flags_quick_actions",
+        "tags": [
+          "flags"
+        ],
+        "summary": "GET /api/flags/quick-actions",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "optional",
+        "x-source": "backend/routes/flags.ts:35"
+      }
+    },
     "/api/flags/quote-requests": {
       "get": {
         "operationId": "get_flags_quote_requests",
@@ -9900,7 +9925,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/flags.ts:112"
+        "x-source": "backend/routes/flags.ts:113"
       }
     },
     "/api/flags/language-picker": {
@@ -9925,7 +9950,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/flags.ts:119"
+        "x-source": "backend/routes/flags.ts:120"
       }
     },
     "/api/flags": {
@@ -9952,7 +9977,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/flags.ts:125"
+        "x-source": "backend/routes/flags.ts:126"
       }
     },
     "/api/flags/{name}": {
@@ -9992,7 +10017,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/flags.ts:139"
+        "x-source": "backend/routes/flags.ts:140"
       },
       "put": {
         "operationId": "put_flags_name",
@@ -10036,7 +10061,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/routes/flags.ts:146"
+        "x-source": "backend/routes/flags.ts:147"
       }
     },
     "/api/friends/mutual": {
@@ -13688,7 +13713,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/orders.ts:229"
+        "x-source": "backend/routes/orders.ts:230"
       }
     },
     "/api/orders/sales-summary": {
@@ -13715,7 +13740,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/orders.ts:125"
+        "x-source": "backend/routes/orders.ts:126"
       }
     },
     "/api/orders/session/{sessionId}": {
@@ -13755,7 +13780,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/orders.ts:141"
+        "x-source": "backend/routes/orders.ts:142"
       }
     },
     "/api/orders/{id}": {
@@ -13795,7 +13820,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/orders.ts:149"
+        "x-source": "backend/routes/orders.ts:150"
       },
       "put": {
         "operationId": "put_orders_id",
@@ -13836,7 +13861,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/orders.ts:351"
+        "x-source": "backend/routes/orders.ts:352"
       }
     },
     "/api/orders/checkout/session": {
@@ -13866,7 +13891,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/orders.ts:443"
+        "x-source": "backend/routes/orders.ts:444"
       }
     },
     "/api/orders/webhook": {
@@ -13889,7 +13914,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/orders.ts:757"
+        "x-source": "backend/routes/orders.ts:758"
       }
     },
     "/api/orders/checkout/chapa": {
@@ -13912,7 +13937,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/orders.ts:797"
+        "x-source": "backend/routes/orders.ts:798"
       }
     },
     "/api/orders/chapa/status/{tx_ref}": {
@@ -13952,7 +13977,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/orders.ts:804"
+        "x-source": "backend/routes/orders.ts:805"
       }
     },
     "/api/orders/chapa/verify/{tx_ref}": {
@@ -13985,7 +14010,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/orders.ts:817"
+        "x-source": "backend/routes/orders.ts:818"
       }
     },
     "/api/polls/{postId}/vote": {

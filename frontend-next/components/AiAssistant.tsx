@@ -12,6 +12,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { usePathname } from "next/navigation";
 import { apiErrorBody, apiErrorMessage } from '@/lib/apiErrorMessage';
 import { BRAND } from '@/lib/brandAssets';
+import QuickActions from '@/components/QuickActions';
 
 interface AssistantSourceLink {
   label: string;
@@ -711,11 +712,14 @@ function AiAssistantWidget() {
     addMessage({ role: "assistant", content: t("ai.tourEnded"), ts: Date.now() }, historyKey);
   };
 
-  // AI Assistant is visible on ALL pages — including the showroom builder
-  return (
-    <>
-      {/* Page Guide floating button — stacked above the AI Assistant, shares drag position */}
-      {pageGuideEnabled && !(hiddenOverHero && !open) && (
+  // Signed-in people get the quick actions button here, with the Page guide inside its menu (DECISIONS 2026-12-30).
+  // Not on the landing page, nor in Studio, where a link out of the menu would lose unsaved changes.
+  const quickActionsHere = Boolean(user) && !['/', '/landing', '/showroom/create'].includes(pathname);
+  const dragged = posReady && pos.x >= 0 && pos.y >= 0;
+  const upperButtonStyle: React.CSSProperties = dragged
+    ? { position: 'fixed', left: pos.x, top: pos.y - 64, bottom: 'auto', right: 'auto', width: 56, height: 56, paddingInline: 0 }
+    : { width: 56, height: 56, paddingInline: 0 };
+  const guideButton = (
         <button
           type="button"
           onClick={() => {
@@ -725,9 +729,7 @@ function AiAssistantWidget() {
           }}
           onPointerDown={handlePointerDown}
           className={`fixed bottom-[calc(env(safe-area-inset-bottom)+10.5rem)] right-5 md:bottom-[5.5rem] md:right-6 z-guide-launcher rounded-full shadow-2xl shadow-primary/25 flex items-center justify-center transition-transform duration-200 cursor-grab active:cursor-grabbing bg-primary hover:scale-110 hover:shadow-primary/30 hover:shadow-xl ${tucked ? TUCKED_CLASS : 'touch-none'}`}
-          style={posReady && pos.x >= 0 && pos.y >= 0
-            ? { position: 'fixed', left: pos.x, top: pos.y - 64, bottom: 'auto', right: 'auto', width: 56, height: 56, paddingInline: 0 }
-            : { width: 56, height: 56, paddingInline: 0 }}
+          style={upperButtonStyle}
           title="Page guide (drag to move)"
           aria-label="Page guide"
           data-floating-launcher=""
@@ -735,7 +737,24 @@ function AiAssistantWidget() {
         >
           <LauncherWords first="Page" second="Guide" />
         </button>
-      )}
+  );
+
+  // AI Assistant is visible on ALL pages — including the showroom builder
+  return (
+    <>
+      {/* Quick actions, or the Page Guide button — stacked above the AI Assistant, shares drag position */}
+      {pageGuideEnabled && !(hiddenOverHero && !open) && (quickActionsHere && user
+        ? (
+          <QuickActions
+            user={user}
+            buttonStyle={upperButtonStyle}
+            anchor={dragged ? pos : null}
+            onPointerDown={handlePointerDown}
+            wasDragged={() => { const was = didDrag.current; didDrag.current = false; return was; }}
+            fallback={guideButton}
+          />
+        )
+        : guideButton)}
 
       {/* Floating button — draggable (kept out of the landing hero, see useHiddenOverLandingHero) */}
       {!(hiddenOverHero && !open) && <button
