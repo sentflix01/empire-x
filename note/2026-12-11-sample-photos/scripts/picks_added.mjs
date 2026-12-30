@@ -524,6 +524,8 @@ export const A = {
 // H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.mjs, which is kept as the record of
 // the first pick. The photo record is in ../added_photos.json. Applied by add_items.mjs, merged by gen.mjs.
 export const H = {
+  // Was "bDMLlEeT8vc", A truck beside a road sign with real place names: now Three horses looking out of a white trailer (batch 131).
+  "Livestock Transport": "id:aJSfCUr41bw",
   // Was "x2k8zuKVx4w", Dark figures in an airport hall: now A bright airport baggage hall (batch 130).
   "Airport Greet": "id:j2OuLxiTw4I",
   // Was "zz6z9WdUJCk", A very dark studio: now Tattooed arms painting a design on paper (batch 129).
@@ -640,6 +642,8 @@ export const H = {
 // B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.mjs, like H for the hero. Added in
 // batch 22 so that two types no longer share one About photo; picks.mjs keeps the first pick as the record.
 export const B = {
+  // Was "Wg3J83R1YSQ", Grooming products with readable names: now Hands filling a small bottle with oil (batch 131).
+  "Men's Grooming": "id:T17Vaci-d7M",
   // Was "4mEyvORkbN0", A dim handshake over papers: now Two people shaking hands in an office (batch 130).
   "HR & Recruitment": "id:nZi5og5YslQ",
   // Was "UpXHTjLHEVY", Cows pressed together at a truck gate: now Camels riding in a white livestock truck (batch 130).
@@ -838,8 +842,13 @@ export const B = {
 // G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 // batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 export const G = {
+  // Was "sc7n5Xo-w1o", A steering wheel with a car maker's logo: now An open road seen in a car's side mirror (batch 131).
+  "Driving School": {"sc7n5Xo-w1o": "id:XQQqT63zZaE"},
+  // Was "dXuwylZJNME", A truck with readable licence numbers: now Sheep standing on a farm trailer under a blue sky (batch 131).
+  "Livestock Transport": {"dXuwylZJNME": "id:bVQBvKdEPoU"},
   // Was "pu20JkUx--A", Barber tools in black and white: now Wooden combs on a white table (batch 130).
-  "Men's Grooming": {"pu20JkUx--A": "id:dbxMbfTdv-o"},
+  // Was "V3NNg858vkA", Clippers with a readable brand name: now Blue and silver barber scissors on a table (batch 131).
+  "Men's Grooming": {"pu20JkUx--A": "id:dbxMbfTdv-o", "V3NNg858vkA": "id:Zi2aBDfBrHA"},
   // Was "vVLrfAzmWYw", A black and white pile of old tyres: now A close view of a tyre with deep tread on a car (batch 129).
   "Tire Shop": {"vVLrfAzmWYw": "id:DYeP4W7RerM"},
   // Was "eUjufrdx_bM", A passport in the dark: now A hand holding up a passport in a bright terminal (batch 128).
