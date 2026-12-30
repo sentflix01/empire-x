@@ -1,5 +1,10 @@
 # Project Brain Changelog
 
+## 2026-12-30 — YouTube slides play by themselves in the feed banner
+
+- Owner decision (DECISIONS 2026-12-30): YouTube slides play muted while shown; the pause button stops them. With one in
+  the list the banner is taller, with the title and buttons below the video, as YouTube's embed rules require.
+
 ## 2026-12-30 — New scripts are TypeScript or JavaScript
 
 - Owner decision (DECISIONS 2026-12-30), now a working rule in `AGENTS.md`. The 12 sample photo scripts have JavaScript
