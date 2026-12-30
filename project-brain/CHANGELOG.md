@@ -2,8 +2,8 @@
 
 ## 2026-12-30 — YouTube slides play by themselves in the feed banner
 
-- Owner request (DECISIONS 2026-12-30, Proposed): YouTube slides play muted while shown; the pause button stops them.
-  Open for the owner: YouTube's terms on overlays and player size.
+- Owner decision (DECISIONS 2026-12-30): YouTube slides play muted while shown; the pause button stops them. With one in
+  the list the banner is taller, with the title and buttons below the video, as YouTube's embed rules require.
 
 ## 2026-12-29 — Follow requests: focus moves only after the list is drawn
 

@@ -5280,25 +5280,29 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 
 ### 2026-12-30 — YouTube slides play by themselves in the feed banner
 
-- **Status:** Proposed (owner to confirm). The owner asked for it on 30 Dec 2026 ("make it auto play the added youtube
-  link on the banner"); the YouTube terms conflict below was found afterwards and still needs their answer. It replaces
-  the "plays only when tapped" part of "The feed banner becomes a video slider the admin manages" (2026-12-27).
+- **Status:** Accepted (owner, 30 Dec 2026: "make it auto play the added youtube link on the banner", then "Build a taller
+  banner" once told of YouTube's embed rules). It replaces the "plays only when tapped" part of "The feed banner becomes
+  a video slider the admin manages" (2026-12-27).
 - **Decision owner:** Project owner
-- **Decision:** a YouTube slide plays muted and without controls in the banner while its slide is shown, like an uploaded
-  clip. The player (`youtube-nocookie.com`) loads over the thumbnail only while the slide is shown and at least half the
-  banner is on screen, never with reduced motion or data saving. The pause button removes it (WCAG 2.2 SC 2.2.2), also
-  when there is one slide. A tap still opens the player window with sound. The slide still moves on after 6 s.
-- **Privacy:** YouTube now receives the IP address of feed visitors when a YouTube slide comes up, before they tap.
-  The published privacy text and `docs/legal/PRIVACY_POLICY.md` §4 say so. Whether this needs consent first is for the
-  lawyer's review.
-- **Open (owner): YouTube's terms.** Its [Required Minimum Functionality](https://developers.google.com/youtube/terms/required-minimum-functionality)
-  forbids elements in front of an embedded player and asks for at least 200 by 200 px. Our title pill and Get Started
-  sit over it, and the banner is about 132 px tall on phones. The options are:
-  1. Upload the short clip as an MP4 slide (recommended: no YouTube terms or tracking, and it works already).
-  2. Give YouTube slides a taller banner with the title and buttons below the video.
-  3. Keep this version and accept the risk.
-- **Options rejected:** loading every YouTube slide in advance (one player at a time is YouTube's rule, and it costs data).
-- **How to reverse:** remove `youtubeSrc` and its block in `components/feed/BannerSlider.tsx`; restore the two privacy texts.
+- **Decision:**
+  - A YouTube slide plays muted while it is shown. The player (`youtube-nocookie.com`) loads over the thumbnail only while
+    at least half the picture is on screen, never with reduced motion or data saving. The pause button removes it (WCAG
+    2.2 SC 2.2.2), also when there is one slide. The slide moves on after 6 s, unless someone uses the player.
+  - With a YouTube slide in the list, **every** slide uses a taller 16:9 frame, at least 200 px high, with the title, pause
+    and Get Started below it. One height for all slides keeps the feed from jumping. Uploaded clips are shown whole on
+    blue. Without a YouTube slide the banner is unchanged.
+  - The player hides YouTube's control buttons (`controls=0`; on phones they covered the video) but keeps its own taps. The title opens the player window with sound.
+- **Sources:** YouTube's [Required Minimum Functionality](https://developers.google.com/youtube/terms/required-minimum-functionality):
+  nothing in front of the player, at least 200 by 200 px, autoplay only when more than half is visible, one autoplaying
+  player at a time, and a `Referer`.
+- **Privacy (open, lawyer):** YouTube now receives the IP address of feed visitors when a YouTube slide comes up, before
+  they tap. The published privacy text and `docs/legal/PRIVACY_POLICY.md` §4 say so. Whether this needs consent first is
+  for the lawyer's review.
+- **Options rejected:** the title over the video (first version, same day; against YouTube's rules); a taller frame only on
+  YouTube slides (the feed would jump at every change). An uploaded MP4 stays the choice without YouTube.
+- **Limits:** the banner grows once, when the slide list arrives. A swipe that starts on the YouTube player does not change
+  the slide; the arrows and dots do.
+- **How to reverse:** remove `youtubeSrc` and `tall` in `components/feed/BannerSlider.tsx`; restore the two privacy texts.
 - **Consequences:** `frontend-next/components/feed/BannerSlider.tsx`, `lib/{youtube,bannerSlides}.ts`,
   `components/admin/BannerSlidesPanel.tsx` (hint), `views/ServiceAgreement.tsx`, `test/feed/bannerSlider.test.tsx`,
   `docs/frontend/COMPONENTS.md`, `docs/legal/PRIVACY_POLICY.md`.

@@ -19,7 +19,7 @@ export function youtubeEmbedUrl(raw: unknown): string | null {
 export function youtubeBannerUrl(raw: unknown): string | null {
   const id = youtubeId(raw);
   // `playlist` with the same id is how YouTube repeats a single video.
-  return id ? `${youtubeEmbedUrl(raw)}?autoplay=1&mute=1&controls=0&loop=1&playlist=${id}&playsinline=1&disablekb=1&rel=0` : null;
+  return id ? `${youtubeEmbedUrl(raw)}?autoplay=1&mute=1&controls=0&loop=1&playlist=${id}&playsinline=1&rel=0` : null;
 }
 
 /** The video's thumbnail picture (any HTTPS image is allowed by the CSP img-src). */

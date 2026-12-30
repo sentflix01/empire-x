@@ -96,8 +96,7 @@ describe('Feed banner slider', () => {
     expect(screen.getByTestId('banner-thumbnail')).toHaveAttribute('src', SLIDES[1].thumbnail);
     const src = new URL(screen.getByTestId('banner-youtube').getAttribute('src')!);
     expect(src.origin + src.pathname).toBe('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ');
-    expect(Object.fromEntries(src.searchParams)).toMatchObject({ autoplay: '1', mute: '1', loop: '1', playlist: 'dQw4w9WgXcQ', playsinline: '1' });
-    expect(screen.getByTestId('banner-youtube').closest('[inert]')).not.toBeNull();
+    expect(Object.fromEntries(src.searchParams)).toMatchObject({ autoplay: '1', mute: '1', controls: '0', loop: '1', playlist: 'dQw4w9WgXcQ', playsinline: '1' });
     fireEvent.click(screen.getByRole('button', { name: 'Next video' }));
     expect(document.querySelector('iframe')).toBeNull();
   });
@@ -118,6 +117,35 @@ describe('Feed banner slider', () => {
     expect(screen.queryByTestId('banner-youtube')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Next video' }));
     expect(screen.queryByTestId('banner-youtube')).toBeNull();
+  });
+
+  it('with a YouTube slide, keeps everything off the video and one height for all slides', () => {
+    render(<BannerSlider slides={SLIDES} isAuthenticated />);
+    const frame = screen.getByTestId('banner-frame');
+    const tallClasses = frame.className;
+    expect(tallClasses).toContain('min-h-[200px]');
+    expect(frame.contains(screen.getByTestId('banner-controls'))).toBe(false);
+    expect(screen.getByTestId('banner-controls').className).not.toContain('absolute');
+    fireEvent.click(screen.getByRole('button', { name: 'Next video' }));
+    expect(screen.getByTestId('banner-youtube')).toBeInTheDocument();
+    expect(screen.getByTestId('banner-frame').className).toBe(tallClasses);
+  });
+
+  it('keeps the compact banner when no slide is a YouTube link', () => {
+    render(<BannerSlider slides={BUILT_IN_SLIDES} isAuthenticated={false} />);
+    expect(screen.getByTestId('banner-frame').className).toContain('aspect-[8/3]');
+    expect(screen.getByTestId('banner-controls').className).toContain('absolute');
+  });
+
+  it('stops sliding once someone uses the YouTube player', () => {
+    render(<BannerSlider slides={SLIDES} isAuthenticated={false} />);
+    act(() => { vi.advanceTimersByTime(SLIDE_MS); });
+    const player = screen.getByTestId('banner-youtube');
+    vi.spyOn(document, 'activeElement', 'get').mockReturnValue(player);
+    act(() => { window.dispatchEvent(new Event('blur')); });
+    vi.restoreAllMocks();
+    act(() => { vi.advanceTimersByTime(SLIDE_MS * 2); });
+    expect(title()).toBe('Order and pay the shop');
   });
 
   it('removes the YouTube player while the banner is off screen', () => {
