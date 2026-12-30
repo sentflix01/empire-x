@@ -1,3 +1,4 @@
+# SUPERSEDED (30 Dec 2026) by picks_added.mjs, kept as a record. Do not run or edit; see ../README.md "How it is built".
 # Item photos added after the first build (2026-12-14), without the original search cache.
 # A[type][sample item name] = "id:<Unsplash photo id>"; the photo record is in ../added_photos.json.
 # Applied by add_items.py (and merged by gen.py when the whole library is regenerated).
@@ -524,6 +525,8 @@ A = {
 # H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.py, which is kept as the record of
 # the first pick. The photo record is in ../added_photos.json. Applied by add_items.py, merged by gen.py.
 H = {
+  # Was "2gONdtG-V0g", a dark car interior: now a driver's view of a sunny open road (batch 127).
+  "Driving School": "id:DSuVAnLnOpQ",
   # Was "7-Xj2RU-Wg0", candles in a church, no school: now an open book on a wooden table in daylight (batch 122).
   "Religious School": "id:TyLkABvK9Hk",
   # Was "ZH4FUYiaczY", hands and papers in the dark: now hands signing a paper on a bright wooden desk (batch 121).
@@ -632,6 +635,10 @@ H = {
 # B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.py, like H for the hero. Added in
 # batch 22 so that two types no longer share one About photo; picks.py keeps the first pick as the record.
 B = {
+  # Was "QE3l3VSM1vk", a small sign on a metal wall: now a red warning triangle at the roadside (batch 127).
+  "Roadside Help": "id:vmZuMQ0vjdU",
+  # Was "ptVBlniJi50", a recording studio: now a shop wall of acoustic guitars (batch 126).
+  "Music Instruments": "id:osCIMQl6Fu0",
   # Was "_dnc3j1oVlk", a dim field with a tiny tractor: now a planting machine and tractor at work (batch 125).
   "Farm Machinery": "id:i67eFAWqsN8",
   # Was "MfcvBPgCaRQ", a dark shop window: now a bicycle with orange wheels at a white wall (batch 124).
@@ -712,7 +719,8 @@ B = {
   # Was "MBv1VJ2Q4-Q", an almost black photo of a lens: now hands opening a film camera on a table (batch 82).
   "Photography Class": "id:sgY6YgXnFs4",
   # Was "eUjufrdx_bM", a dark photo of a passport: now a bright world map covered in pins (batch 82).
-  "Study Abroad": "id:nomAp6_KVXU",
+  # Was "nomAp6_KVXU", a blurred map: now a university building behind a green lawn (batch 126).
+  "Study Abroad": "id:U0dBV_QeiYk",
   # Was "-XE7uhxtUHM", a machine that looks like a water pump: now a row of large green generators (batch 82).
   "Generator Supply": "id:wUuq69GGLnU",
   # Was "9w0xGs9_3G0", glasses on an open book, almost the same photo as Test Prep Center: now a two-language dictionary page (batch 82).
@@ -819,6 +827,12 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "CtRE4_4L7b8", a dim field from above: now a harvester and tractor from above in daylight (batch 127).
+  "Farm Machinery": {"CtRE4_4L7b8": "id:aAAXPgwyMtc"},
+  # Was "pu20JkUx--A", a black and white barber table: now hands holding up brushes and scissors (batch 127).
+  "Barber Supply": {"pu20JkUx--A": "id:KVVjmb3IIL8"},
+  # Was "ZSPBhokqDMc", a blurred notebook: now a bright fan of colour swatches (batch 126).
+  "Graphic Design": {"ZSPBhokqDMc": "id:7RQsi6bxJT4"},
   # Was "VJ2s0c20qCo", a blurred row of weights: now an exercise mat with small weights and a towel (batch 125).
   "Gym & Fitness": {"VJ2s0c20qCo": "id:zBYG9kzN-8s"},
   # Was "Eqz3gGMdTsY", a fire extinguisher in deep shadow: now a green emergency exit sign (batch 125).
@@ -889,7 +903,8 @@ G = {
   # Was "WrL6kj_HVgo", dark candles: now an open book under colourful stained glass windows (batch 113).
   "Religious School": {"WrL6kj_HVgo": "id:XQHdwzj8TD0"},
   # Was "xPEnDaek7AA", a dark corridor: now a row of airport luggage trolleys (batch 112).
-  "Airport Greet": {"xPEnDaek7AA": "id:kl36cAYfE60"},
+  # Was "kl36cAYfE60", a second photo of luggage trolleys: now a plane landing under a blue sky (batch 127).
+  "Airport Greet": {"xPEnDaek7AA": "id:8KLLgqHMAv4"},
   # Was "TuXr0bG9S54", a dark doorway: now two security cameras on a metal wall (batch 112).
   "Security Services": {"TuXr0bG9S54": "id:jJYLXHPgwWs"},
   # Was "TOyb9z2IVPQ", very dark soil: now soil falling from two hands over a field (batch 112).
@@ -925,7 +940,8 @@ G = {
   # Was "DevJkLB3hWE", a few boxes against a dark wall: now hands packing with bubble wrap (batch 107).
   "Moving Service": {"DevJkLB3hWE": "id:omX8D-37Ghg"},
   # Was "9iDicEWzyRs", a bunch of keys: now give way and turn right signs beside a road (batch 107).
-  "License Assistance": {"9iDicEWzyRs": "id:Sx2ivdqR9UE"},
+  # Was "BuTs5lRqsbk", a dark car interior: now a roadside 30 speed limit sign in daylight (batch 126).
+  "License Assistance": {"9iDicEWzyRs": "id:Sx2ivdqR9UE", "BuTs5lRqsbk": "id:jPH059sQQzw"},
   # Was "HQ7xRo6SQ6I", a dark dining corner: now a dormitory with curtained bunk beds (batch 107).
   # Was "fTQUvZwZqtg", a building like a shopping centre: now a room with a bunk bed (batch 109).
   "Hostel": {"HQ7xRo6SQ6I": "id:7-nlXvnjo7E", "fTQUvZwZqtg": "id:MbXiLijWy9w"},
@@ -1014,7 +1030,8 @@ G = {
   "Addiction Treatment": {"kubiNW8MceM": "id:EClL92YshcE", "9yI8eQ9mdvY": "id:FoxVv0_ep90", "X5BWooeO4Cw": "id:RY7BZjJflKw"},
   # Was "-olz676A3IU", an empty white corridor: now a yellow waste bin beside an oxygen cylinder (batch 100).
   # Was "zsKFQs2kDpM", pens in a laboratory with a medicine brand name: now three syringes (batch 107).
-  "Medical Waste": {"-olz676A3IU": "id:J4OQbHc1p_0", "zsKFQs2kDpM": "id:1SutQMy6UVU"},
+  # Was "J4OQbHc1p_0", an oxygen bottle on a trolley: now hands putting on blue protective gloves (batch 126).
+  "Medical Waste": {"-olz676A3IU": "id:Sr7YIVy99pA", "zsKFQs2kDpM": "id:1SutQMy6UVU"},
   # Was "0sT9YhNgSEs", an empty meeting room: now rows of desks with computers (batch 100).
   # Was "qr4d407hSjo", a home desk: now a headset on a keyboard (batch 105).
   "Call Center": {"0sT9YhNgSEs": "id:pYlBAu3de0w", "qr4d407hSjo": "id:y2bpSSuGR98"},
@@ -1062,7 +1079,8 @@ G = {
   # Was "SdQyRsSwx4Y", a photo credited to the web-address account "Saif71.com": now two blue badminton rackets with a shuttlecock (batch 65).
   "Sports Equipment": {"SdQyRsSwx4Y": "id:h4Kuf-Wz274"},
   # Was "hZ7wSMMWGMA", a photo credited to the brand account "Poko Skincare": now an unlabelled bottle of serum with its dropper on pink (batch 64).
-  "Skin Care": {"hZ7wSMMWGMA": "id:BlcA2-o-7IM"},
+  # Was "dMjkQJs58uo", cosmetics with small printed names: now a plain white serum bottle on marble (batch 126).
+  "Skin Care": {"hZ7wSMMWGMA": "id:BlcA2-o-7IM", "dMjkQJs58uo": "id:WdJ4WnLxyDs"},
   # Was "URnyBZCnlIs", a photo credited to the archive account "Amsterdam City Archives": now a hand sketching a design on paper with a fine pen (batch 64).
   # Was "Gz5eVQzkNrs", a small motor in dark orange light: now a pencil in a drawing compass on squared paper (batch 118).
   "Patent Agent": {"URnyBZCnlIs": "id:v9FQR4tbIq8", "Gz5eVQzkNrs": "id:VSs1yWHiluA"},
@@ -1104,7 +1122,8 @@ G = {
   "Physiotherapy": {"LYn0koTX-oo": "id:QBzckSn4fpo"},
   # Was "htQznS-Rx7w", a photo credited to the company account "Kit (formerly ConvertKit)": now a desk globe with a compass and a magnifying glass (batch 58).
   # Was "omBHjKjjcVg", a dark globe: now a plane wing above the clouds (batch 122).
-  "Immigration": {"htQznS-Rx7w": "id:8z4OmNwEYN4"},
+  # Was "eUjufrdx_bM", a passport in the dark: now a passport on a suitcase, with a traveller behind (batch 127).
+  "Immigration": {"htQznS-Rx7w": "id:8z4OmNwEYN4", "eUjufrdx_bM": "id:5ZIa-CPzOPA"},
   # Was "PHRe-53FyRg", a photo credited to the company account "Vooglam Eyewear": now round black-rimmed glasses on orange paper (batch 58).
   "Eye Care & Optical": {"PHRe-53FyRg": "id:KnGXzF9q2gY"},
   # Was "7ejjxl579zI", a photo credited to the company account "dlxmedia.hu": now an audience seen from behind watching a speaker on a bright screen (batch 58).

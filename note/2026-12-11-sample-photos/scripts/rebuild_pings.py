@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SUPERSEDED (30 Dec 2026) by rebuild_pings.mjs, kept as a record. Do not run or edit; see ../README.md "How it is built".
 """Rebuild the ping queue ($S/pings.json) from frontend-next/lib/samplePhotoLibrary.ts alone.
 Each entry is the photo's download_location: photos/<id>/download?ixid=<full ixid>.
 Use when the scratchpad is lost; with no pinged.txt every photo is pinged again (harmless)."""

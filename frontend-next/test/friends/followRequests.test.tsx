@@ -102,6 +102,23 @@ describe('FollowRequests', () => {
     render(<FollowRequests />);
     await waitFor(() => expect(screen.getByRole('heading', { name: 'Follow requests' })).toHaveFocus());
   });
+
+  it('moves focus only after the list is drawn, even when a browser frame comes first', async () => {
+    const frame = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((run) => { run(0); return 0; });
+    try {
+      Element.prototype.scrollIntoView = vi.fn();
+      window.location.hash = '#follow-requests';
+      http.get.mockResolvedValue({ data: { requests: [person(2), person(1)], total: 2, has_more: false } });
+      http.post.mockResolvedValue({ data: { accepted: true } });
+      render(<FollowRequests />);
+      const heading = await screen.findByRole('heading', { name: 'Follow requests' });
+      await waitFor(() => expect(heading).toHaveFocus());
+      expect(Element.prototype.scrollIntoView).toHaveBeenCalledTimes(1);
+      await userEvent.click(screen.getByRole('button', { name: 'Accept Person 2' }));
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Accept Person 1' })).toHaveFocus());
+      expect(Element.prototype.scrollIntoView).toHaveBeenCalledTimes(1);
+    } finally { frame.mockRestore(); }
+  });
 });
 
 describe('NoPosts', () => {

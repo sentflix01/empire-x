@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SUPERSEDED (30 Dec 2026) by add_items.mjs, kept as a record. Do not run or edit; see ../README.md "How it is built".
 """Add the item photos (A), hero overrides (H), About overrides (B) and gallery replacements (G) in
 picks_added.py to the generated library, in place, and removes the Unsplash item photos listed in D
 (so that a clearer Wikimedia Commons or Flickr photo in picks_commons.py can show instead; DECISIONS

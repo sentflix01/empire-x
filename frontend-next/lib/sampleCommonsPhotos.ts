@@ -14,8 +14,8 @@
  * licence and credit rules: FLICKR_PHOTOS, hotlinked from live.staticflickr.com
  * at a size Flickr serves, credited with author, licence and Flickr page.
  *
- * Edited by note/2026-12-11-sample-photos/scripts/commons_add.py from
- * ../commons_photos.json; gen.py and add_items.py do not touch this file.
+ * Edited by note/2026-12-11-sample-photos/scripts/commons_add.mjs from
+ * ../commons_photos.json; gen.mjs and add_items.mjs do not touch this file.
  */
 
 export interface CommonsPhoto {

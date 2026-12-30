@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SUPERSEDED (30 Dec 2026) by gen.mjs, kept as a record. Do not run or edit; see ../README.md "How it is built".
 """Build frontend-next/lib/samplePhotoLibrary.ts and samplePhotoCredits.ts from picks.py
 and the cached Unsplash search results. Also writes pings.txt (download_location of every chosen photo)."""
 import json, re, sys, os
