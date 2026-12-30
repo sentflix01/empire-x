@@ -83,7 +83,7 @@ User satisfaction, safety, privacy and performance come first. Free or cheap opt
 | 03 Markets and scale | **Ethiopia only for the first 6–12 months.** Serve the Ethiopian diaspora (global) through Stripe before entering a second African country. Choose that country from data. |
 | 04 Roadmap | Phases A–D in **about 8–12 weeks**. Open public sign-up only after the go/no-go checklist passes. Review the upgrade triggers on the first Monday of every month. |
 | 05 Course | Do the lessons in order. **Never skip** the restore test (lesson 5) and the rollback rehearsal (lesson 9). |
-| 06 Owner checklist | **This week:** decide D1, D2, D5 and D6, and start the long-lead items (bank card, Chapa verification, SMS sender ID, lawyer). |
+| 06 Owner checklist | **This week:** decide D5 (D1, D2, D6, D10 and D11 are confirmed), and start the long-lead items (bank card, Chapa verification, SMS sender ID, lawyer). |
 | 07 Sources | Re-check every price on the day you pay, and save a dated copy of the pricing page. |
 | 08 Learning resources | Use only the topic-focused resources: the course and the official production checklists first, then the Google SRE (Site Reliability Engineering) chapters. Buy *Release It!* first if you buy one paid item. Follow the 4-week plan, one topic per week. |
 | 09 Glossary | Keep it open in a second tab while you read. When a provider's docs use an acronym that isn't listed, look it up once and add it here. |
