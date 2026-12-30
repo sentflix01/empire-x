@@ -92,7 +92,7 @@ function getGuidePage(pathname: string): string {
     [/^\/profile\/[^/]+$/, "/profile/[id]"],
     [/^\/p\/[^/]+$/, "/p/[username]"],
     [/^\/showrooms\/[^/]+$/, "/showrooms/[id]"],
-    [/^\/showroom\/[^/]+$/, "/showroom/[slug]"],
+    [/^\/showroom\/[^/]+(?:\/(?:shop|menu|services|work|about|contact))?$/, "/showroom/[slug]"],
     [/^\/hashtag\/[^/]+$/, "/hashtag/[name]"],
     [/^\/messages\/[^/]+$/, "/messages/[id]"],
   ];

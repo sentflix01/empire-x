@@ -311,7 +311,7 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
           order_method: orderMethod || undefined,
           repeat: repeatOn ? { every: repeatEvery, weeks: repeatWeeks } : undefined,
         } : {};
-        const { data } = await client.post('/api/direct-orders/requests', { ...scope, item_title: item.title, ...contactFields, ...farmFields, ...(choiceLists.length ? { choices: picks } : {}) });
+        const { data } = await client.post('/api/direct-orders/requests', { ...scope, item_title: item.title, ...(item.listed_price ? { listed_price: item.listed_price } : {}), ...contactFields, ...farmFields, ...(choiceLists.length ? { choices: picks } : {}) });
         setPlaced({ access_token: data.access_token, details: { business: data.business, payment_accounts: data.payment_accounts } });
         setStep('done');
         onPurchased?.();

@@ -1,4 +1,5 @@
 'use client'
+import PageField from '@/components/showroom/PageField';
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocalizedSections } from "@/lib/useLocalizedSections";
@@ -12,6 +13,10 @@ import type { ExternalDataSource } from "../../types/externalApi";
 import { apiFetch } from '@/lib/api/client';
 import ProductPicker from "./ProductPicker";
 import PhotoField from "./PhotoField";
+import BackgroundField from '@/components/showroom/BackgroundField';
+import LayoutField from '@/components/showroom/LayoutField';
+import { styleKey } from '@/lib/sectionBackground';
+import { copyNumber } from '@/lib/sectionCopies';
 import FileField from "@/components/showroom/FileField";
 import { GOOD_TO_KNOW_KINDS } from "@/lib/goodToKnow";
 import HoursField from "./HoursField";
@@ -517,6 +522,9 @@ function SectionWithExternalSource({
       {/* Manual fields; an enabled external source replaces the list (Requirement 10.4). */}
       <div className="p-3 space-y-3">
         <SectionFields sec={sec} secKey={secKey} formData={formData} onChange={onChange} hideRepeater={hasActiveSource && isSourceEnabled} />
+        <PageField secKey={secKey} page={formData[styleKey(secKey, 'page')]} onChange={onChange} />
+        <LayoutField secKey={secKey} look={formData[styleKey(secKey, 'look')]} onChange={onChange} />
+        <BackgroundField secKey={secKey} bg={formData[styleKey(secKey, 'bg')]} photo={formData[styleKey(secKey, 'bgPhoto')]} onChange={onChange} />
 
         {/* Disabled source indicator: show which section's data is being used */}
         {hasActiveSource && !isSourceEnabled && repeaterField && (
@@ -627,11 +635,12 @@ function BuilderFormInner({ activeSections, formData, onChange, showroomId, hero
             const sec = secKey === "hero" ? hero : getSection(secKey);
             if (!sec) return null;
 
+            // A copy has no connected data source of its own (one per type).
             // Check if this section has a repeater field — if so and showroomId is
             // available, use the enhanced SectionWithExternalSource wrapper
             const hasRepeater = sec.fields.some(f => f.type === "repeater");
 
-            if (hasRepeater && showroomId) {
+            if (hasRepeater && showroomId && copyNumber(secKey) === 1) {
               return (
                 <SectionWithExternalSource
                   key={secKey}
@@ -649,6 +658,9 @@ function BuilderFormInner({ activeSections, formData, onChange, showroomId, hero
                 <SectionHeader sec={sec} />
                 <div className="p-3 space-y-3">
                   <SectionFields sec={sec} secKey={secKey} formData={formData} onChange={onChange} />
+                  <PageField secKey={secKey} page={formData[styleKey(secKey, 'page')]} onChange={onChange} />
+        <LayoutField secKey={secKey} look={formData[styleKey(secKey, 'look')]} onChange={onChange} />
+                  <BackgroundField secKey={secKey} bg={formData[styleKey(secKey, 'bg')]} photo={formData[styleKey(secKey, 'bgPhoto')]} onChange={onChange} />
                 </div>
               </div>
             );

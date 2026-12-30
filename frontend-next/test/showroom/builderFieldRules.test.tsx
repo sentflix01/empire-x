@@ -8,6 +8,7 @@ import React from 'react';
 import { checkField, fieldRule, normaliseUrl } from '@/lib/builderFieldRules';
 
 vi.mock('@/lib/api/client', () => ({ apiFetch: vi.fn() }));
+vi.mock('@/lib/useFeatureFlag', () => ({ useFeatureFlag: (_route: string, fallback = true) => fallback }));
 import BuilderForm from '@/components/showroom/BuilderForm';
 
 describe('fieldRule / checkField', () => {

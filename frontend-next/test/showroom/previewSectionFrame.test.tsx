@@ -74,14 +74,16 @@ describe('Live preview section toolbar', () => {
     expect(editing.onRemove).toHaveBeenCalledWith('about');
   });
 
-  it('Add below offers only sections not on the page, and adds the one picked after this section', async () => {
+  it('Add below offers sections not on the page and the next use of one that can repeat, and adds the one picked after this section', async () => {
     const { editing } = setup();
     const about = screen.getByRole('toolbar', { name: /About.* section tools/ });
     fireEvent.click(within(about).getByRole('button', { name: /^Add a section below / }));
     const picker = await screen.findByTestId('preview-add-picker');
     const names = within(picker).getAllByRole('button').map((b) => b.getAttribute('aria-label'));
     expect(names.length).toBeGreaterThan(10);
-    expect(names.some((n) => /FAQ|Questions/i.test(n ?? ''))).toBe(false);
+    // On the page already: questions can be used again (Premium), About cannot (DECISIONS 2026-12-30).
+    expect(names.filter((n) => /FAQ|Questions/i.test(n ?? ''))).toEqual(['Add Questions & answers 2 Premium']);
+    expect(names.some((n) => /^Add About/i.test(n ?? ''))).toBe(false);
     // A Premium or Pro badge is in the button's name, as it is in its visible text (WCAG 2.5.3).
     for (const btn of within(picker).getAllByRole('button')) {
       const visible = btn.textContent!.replace(/\s+/g, '');

@@ -663,7 +663,8 @@ not a catalogue product (a service, package or best seller typed into a website 
   "delivery_address": "optional", "notes": "optional" }
 ```
 The item must appear (by name, case-insensitive) in that seller's published site, Business
-profile or profile business sections; otherwise **404**. Cars, flats and animals for sale
+profile or profile business sections; otherwise **404**. Optional `listed_price`: the price text the
+buyer saw, used only to choose between items with the same name; the recorded price is always the website's own. Cars, flats and animals for sale
 (`vehicles_for_sale`, `properties`, `animals` sections) are enquiry-only and never match (seventh review,
 2026-12-10). **201:** `{ order, access_token,
 order_url, business, payment_accounts }` with `status: "requested"`, no price, and

@@ -8,6 +8,7 @@
  */
 import { getSectionType, type BuilderField } from '@/lib/builderSections';
 import { checkField, fieldRule } from '@/lib/builderFieldRules';
+import { baseKey } from '@/lib/sectionCopies';
 import { readOpeningHours } from '@/lib/openingHours';
 import { samplePhotosIn } from '@/lib/samplePhotos';
 
@@ -66,7 +67,7 @@ export function publishStops(activeSections: string[], formData: Data, { isExamp
         if (!item || typeof item !== 'object') { if (has(item)) out.push({ kind, section, field: f.key, index }); return; }
         const shown = new Set((f.itemFields ?? []).map((s) => s.key));
         for (const [sub, v] of Object.entries(item as Data)) {
-          if (hiddenItemFields?.has(`${section}.${f.key}.${sub}`) || !has(v)) continue;
+          if (hiddenItemFields?.has(`${baseKey(section)}.${baseKey(f.key)}.${sub}`) || !has(v)) continue;
           out.push({ kind, section, field: f.key, index, sub: shown.has(sub) ? sub : undefined });
         }
       });
