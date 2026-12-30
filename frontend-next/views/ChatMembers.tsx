@@ -143,8 +143,8 @@ function ChatMembers() {
 
       {error ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
-          <p className="text-sm text-muted-foreground">{error}</p>
-          <button type="button" onClick={() => router.push('/messages')} className="h-10 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">{t('messages.room.back')}</button>
+          <p data-page-guide="page-notice" className="text-sm text-muted-foreground">{error}</p>
+          <button data-page-guide="page-notice-action" type="button" onClick={() => router.push('/messages')} className="h-10 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">{t('messages.room.back')}</button>
         </div>
       ) : !group ? (
         <div className="flex flex-1 justify-center py-10" role="status" aria-label={t('messages.loading')}>

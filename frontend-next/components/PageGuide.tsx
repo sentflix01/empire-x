@@ -646,6 +646,7 @@ function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideSte
     case 'ORDER-TOKEN':
       return [
         make('orderLinkStatus', '[data-page-guide="order-link-status"]'),
+        make('orderLinkCancel', '[data-page-guide="order-link-cancel"]'),
         make('orderLinkPay', '[data-page-guide="order-link-pay"]'),
         make('orderLinkReference', '[data-page-guide="order-link-reference"]'),
         make('orderLinkReport', '[data-page-guide="order-link-report"]'),
@@ -654,6 +655,8 @@ function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideSte
       ];
     case 'MEMBERS':
       return [
+        make('pageNotice', '[data-page-guide="page-notice"]'),
+        make('pageNoticeAction', '[data-page-guide="page-notice-action"]'),
         make('membersHeading', '[data-page-guide="members-heading"]'),
         make('membersEdit', '[data-page-guide="members-edit"]'),
         make('membersList', '[data-page-guide="members-list"]'),
@@ -667,6 +670,14 @@ function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideSte
 
 type MakeStep = (key: StepKey, target: string) => GuideStep;
 
+/** A page that shows only a message: not found, sign in first, taken down, could not load. */
+function noticeSteps(make: MakeStep): GuideStep[] {
+  return [
+    make('pageNotice', '[data-page-guide="page-notice"]'),
+    make('pageNoticeAction', '[data-page-guide="page-notice-action"]'),
+  ];
+}
+
 /** The top bar, the menu and the page's heading: for pages without a guide of their own. */
 function genericSteps(make: MakeStep, isMobile: boolean): GuideStep[] {
   return [
@@ -679,7 +690,7 @@ function genericSteps(make: MakeStep, isMobile: boolean): GuideStep[] {
 
 // ── What is on the page now ────────────────────────────────────────────────
 /** Markers on a whole list, whose first item stands for the rest. */
-const LISTS = new Set(['marketplace-products', 'showrooms-grid', 'showroom-create-category',
+const LISTS = new Set(['marketplace-products', 'orders-list', 'showrooms-grid', 'showroom-create-category',
   'bookmarks-list', 'hashtag-posts', 'nearby-list', 'feed-posts', 'messages-list', 'admin-stats', 'my-business-tools', 'sub-features', 'rules-list']);
 
 /** The first element for a step that is really shown (the phone and the computer version may both be in the page). */
@@ -711,10 +722,12 @@ type View = { keys: string[]; key: string };
  * PG-3, 29 Dec 2026). The open step stays open while the page changes; if it
  * leaves the page, the nearest step that is still there takes over.
  */
-function viewOf(tour: GuideStep[], fallback: GuideStep[], none: GuideStep, prev: View | null): View {
-  let shown = tour.filter((step) => findTarget(step.target));
-  if (shown.length === 0) shown = fallback.filter((step) => findTarget(step.target));
-  if (shown.length === 0) shown = [none];
+function viewOf(tour: GuideStep[], fallbacks: GuideStep[][], none: GuideStep, prev: View | null): View {
+  let shown = [none];
+  for (const steps of [tour, ...fallbacks]) {
+    const here = steps.filter((step) => findTarget(step.target));
+    if (here.length > 0) { shown = here; break; }
+  }
   const keys = shown.map((step) => step.key);
   if (!prev) return { keys, key: keys[0] };
   const at = prev.keys.indexOf(prev.key);
@@ -737,7 +750,7 @@ export default function PageGuide() {
   const words = { launcher: t('tours.launcher'), next: t('tours.next'), back: t('tours.back'), skip: t('tours.skip'), done: t('tours.done') };
   const [isMobile, setIsMobile] = useState(false);
   const tour = useMemo(() => buildSteps(pathname, t, isMobile), [pathname, t, isMobile]);
-  const fallback = useMemo(() => genericSteps(stepMaker(t), isMobile), [t, isMobile]);
+  const fallback = useMemo(() => [noticeSteps(stepMaker(t)), genericSteps(stepMaker(t), isMobile)], [t, isMobile]);
   const none = useMemo(() => stepMaker(t)('noGuide', ''), [t]);
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
@@ -808,7 +821,7 @@ export default function PageGuide() {
 
   const steps = view?.keys ?? [];
   const index = view ? steps.indexOf(view.key) : 0;
-  const current = view ? [...tour, ...fallback, none].find((step) => step.key === view.key) : undefined;
+  const current = view ? [...tour, ...fallback.flat(), none].find((step) => step.key === view.key) : undefined;
   const target = current?.target ?? '';
 
   const updatePosition = useCallback((scrollTarget = false) => {

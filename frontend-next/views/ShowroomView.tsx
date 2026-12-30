@@ -562,10 +562,10 @@ function TakenDownNotice({ down }: { down: TakenDown }) {
   return (
     <div className="max-w-2xl mx-auto text-center py-20" data-testid="site-taken-down-owner">
       <BrandLogo size={48} className="w-12 h-12 text-primary/40 mx-auto mb-3" />
-      <h1 className="font-display text-xl font-bold">{tx('site.view.takenDownOwner', 'Your website was taken down')}</h1>
+      <h1 data-page-guide="page-notice" className="font-display text-xl font-bold">{tx('site.view.takenDownOwner', 'Your website was taken down')}</h1>
       <p className="text-sm text-muted-foreground mt-1">{tx('site.view.takenDownOwnerBody', 'Our team took this website down, so visitors see that it is unavailable. Your content is kept, but you cannot edit, publish or delete it while the decision stands.')}</p>
       {down.reason && <p className="text-sm mt-3"><span className="font-medium">{tx('site.view.takenDownReason', 'Reason')}:</span> {down.reason}</p>}
-      <div className="mt-4 flex flex-wrap justify-center gap-2">
+      <div data-page-guide="page-notice-action" className="mt-4 flex flex-wrap justify-center gap-2">
         <Link href="/account/standing"><Button className="rounded-full">{tx('site.view.takenDownAppeal', 'Appeal this decision')}</Button></Link>
         <Link href="/"><Button variant="outline" className="rounded-full">{t('site.view.goHome')}</Button></Link>
       </div>
@@ -579,9 +579,9 @@ function UnavailableNotice({ title, message }: { title: string; message: string 
   return (
     <div className="max-w-2xl mx-auto text-center py-20">
       <BrandLogo size={48} className="w-12 h-12 text-primary/40 mx-auto mb-3" />
-      <h1 className="font-display text-xl font-bold">{title}</h1>
+      <h1 data-page-guide="page-notice" className="font-display text-xl font-bold">{title}</h1>
       <p className="text-sm text-muted-foreground mt-1">{message}</p>
-      <Link href="/" className="inline-block mt-4">
+      <Link data-page-guide="page-notice-action" href="/" className="inline-block mt-4">
         <Button variant="outline" className="rounded-full">{t('site.view.goHome')}</Button>
       </Link>
     </div>

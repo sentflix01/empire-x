@@ -5247,6 +5247,7 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
   Explore, following a hashtag, drafts, request price, bulk actions, theme and language in Settings) are no longer in any
   guide. Pages that said nothing have guides of their own. A test compares the steps with the pages. Every page of
   the app has its own guide, also when the person has no business yet; a new page without one fails the test.
+  Screens that show only a message share two steps (`page-notice`).
 - **Never opened by itself:** on a business's own website, the Studio, Track, the rules and legal pages, Appeal, Offline,
   Choose account, order links and the payment result pages, in addition to the sign-in pages and the landing page. The first two never did in practice.
 - **Texts no step uses** stay in `locales/en.json` (nothing is deleted without the owner); they are never shown.
@@ -5254,7 +5255,7 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **Options rejected:** changing the pages to fit the old texts (new features nobody asked for); one general card for the
   small pages.
 - **How to reverse:** `buildSteps` in `frontend-next/components/PageGuide.tsx`; the markers themselves do nothing.
-- **Open (owner):** PG-12 to PG-15 in `note/2026-12-29-page-guide-audit/README.md`.
+- **Open (owner):** PG-12 to PG-15, PG-22 and PG-23 in `note/2026-12-29-page-guide-audit/README.md`.
 
 ### 2026-12-29 — The page guide shows only what is on the page
 

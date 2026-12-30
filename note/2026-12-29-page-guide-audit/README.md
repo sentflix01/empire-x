@@ -72,7 +72,21 @@ nothing yet, and as a seller.
 | PG-18 | Low | **Steps about things an empty page does not have:** an empty line on Analytics, "tap any conversation" with none, the whole Friends page. | Nielsen 1 |
 
 The marker test now also fails when a page of the app has no guide of its own. Not covered: Amharic texts, Safari, a
-screen reader, the 404 page (it says "No guide here yet"), and every kind of order behind an order link (only a product order was opened).
+screen reader.
+
+## Third check: other states of the same page (30 Dec 2026), fixed
+
+28 steps had never been shown in any walk, because no sample data triggered them. Data was added for them and 52 page
+states were walked on both sizes as a visitor, a buyer, a new person and a seller, then every page once more.
+
+| ID | Severity | Finding | Standard |
+|---|---|---|---|
+| PG-19 | Medium | **Message screens had no guide:** 404, sign in first, website unavailable or taken down, product, profile, chat, order or receipt not found, could not load, and two-factor needed in Admin. | Nielsen 9 |
+| PG-20 | Low | **Orders:** one step ringed the whole list and said to tap the card (only the arrow opens it), and the status colours it named were not the real ones. | Nielsen 2 |
+| PG-21 | Low | **Order link:** the button to cancel a booking had no step. | Nielsen 3 |
+
+Never shown in a walk, only checked in code: the Google buttons and email code on Sign in and Register, the camera light,
+and the code step of Appeal (they need Google, a real email or a real camera).
 
 ## Seen on the way (30 Dec 2026), not changed
 
@@ -82,6 +96,8 @@ screen reader, the 404 page (it says "No guide here yet"), and every kind of ord
 | PG-13 | Low | **"Near You" on Businesses is not about distance.** `views/Businesses.tsx` takes the most visited businesses that have a place on the map; the visitor's place is never used. The guide says "With a place on the map". | Nielsen 2 |
 | PG-14 | Low | **Hints for a mouse on phones:** Nearby says "Hover pin to preview, Double-click to open profile". | WCAG 2.2 SC 2.5.1 |
 | PG-15 | Low | **Deactivate Account and Google Sheets are buttons that only say "coming soon".** They are left out of the guides. | Nielsen 10 |
+| PG-22 | Low | **The owner of a taken-down website sees it as a normal draft with Edit and Delete when it is opened by its number** (`/showrooms/<id>`); only the address with its name (`/showroom/<slug>`) shows "Your website was taken down". Saving is still refused by the server. Seen with a hand-made local record. | Nielsen 1 |
+| PG-23 | Low | **The guides for Sign in, Register, Onboarding and the password pages cannot be opened by anyone,** because the button is hidden there on purpose. | Nielsen 10 |
 
 The Page guide button is hidden on the sign-in, register and other account pages on purpose (`data-auth-page` in
 `app/globals.css`), so nothing covers the form.

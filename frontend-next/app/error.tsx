@@ -35,13 +35,13 @@ export default function RootError({
         <AlertCircle className="h-8 w-8 text-destructive" aria-hidden />
       </div>
       <div className="space-y-1">
-        <h2 className="text-lg font-semibold">Something went wrong</h2>
+        <h2 data-page-guide="page-notice" className="text-lg font-semibold">Something went wrong</h2>
         <p className="text-sm text-muted-foreground max-w-sm">
           An unexpected error occurred. Please try again or refresh the page.
         </p>
       </div>
       <div className="flex gap-3">
-        <Button variant="outline" onClick={reset} className="gap-2">
+        <Button data-page-guide="page-notice-action" variant="outline" onClick={reset} className="gap-2">
           <RefreshCw className="h-4 w-4" />
           Try again
         </Button>

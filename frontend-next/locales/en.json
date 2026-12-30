@@ -4042,31 +4042,31 @@
       },
       "ordersList": {
         "title": "Order cards",
-        "description": "Each card shows the product, status badge, and order date. Tap a card to expand it."
+        "description": "Each card is one order: the product, the price, the other person and how far it is."
       },
       "ordersStatusBadge": {
         "title": "Order status",
-        "description": "Colours tell you the order state — yellow for pending, green for paid, red for cancelled."
+        "description": "This word says how far the order is, for example Shipped or Completed."
       },
       "ordersDetailExpand": {
         "title": "Order details",
-        "description": "Expanding an order shows item breakdown, delivery address, and available actions."
+        "description": "Tap the arrow to see more about this order."
       },
       "ordersInvoiceBtn": {
         "title": "Download invoice",
-        "description": "Tap the invoice icon to download a PDF receipt for any completed order."
+        "description": "Tap Invoice to save a PDF of this completed order."
       },
       "ordersReturnBtn": {
         "title": "Request a return",
-        "description": "If something is wrong, tap Return to start a return or refund request."
+        "description": "If something is wrong with what you bought, tap here to ask for a return."
       },
       "ordersSellerActions": {
-        "title": "Seller controls",
-        "description": "As a seller, confirm, process, ship, or mark orders as delivered from this panel."
+        "title": "The next step",
+        "description": "This button moves the order to its next step, for example Mark as delivered."
       },
       "ordersDeliveryTimeline": {
         "title": "Delivery timeline",
-        "description": "Track where the shipment is — sellers add updates and buyers see them in real time."
+        "description": "The updates from the seller about the delivery are listed here."
       },
       "ordersEnd": {
         "title": "Orders tour done",
@@ -5255,6 +5255,18 @@
       "cartBrowse": {
         "title": "Nothing here yet",
         "description": "Tap here to look for products. Add to Cart puts them on this page."
+      },
+      "pageNotice": {
+        "title": "Read this first",
+        "description": "This page cannot show what you asked for right now. The message says why."
+      },
+      "pageNoticeAction": {
+        "title": "What you can do",
+        "description": "Tap here to go on."
+      },
+      "orderLinkCancel": {
+        "title": "If you cannot come",
+        "description": "Tap here to cancel. You are asked to confirm first."
       }
     }
   },

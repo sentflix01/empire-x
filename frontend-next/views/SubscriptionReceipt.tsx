@@ -26,8 +26,8 @@ function SubscriptionReceipt() {
   if (error) {
     return (
       <div className="mx-auto max-w-md space-y-3 py-10 text-center">
-        <p className="text-sm text-muted-foreground">{error}</p>
-        <Link href="/business/subscription" className="text-sm font-medium text-primary hover:underline">{t('receipt.backToPlan')}</Link>
+        <p data-page-guide="page-notice" className="text-sm text-muted-foreground">{error}</p>
+        <Link data-page-guide="page-notice-action" href="/business/subscription" className="text-sm font-medium text-primary hover:underline">{t('receipt.backToPlan')}</Link>
       </div>
     );
   }

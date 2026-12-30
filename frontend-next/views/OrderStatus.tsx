@@ -150,7 +150,7 @@ export default function OrderStatus() {
     }
   };
 
-  if (error) return <main id="main-content" className="mx-auto max-w-md p-6 text-center"><p>{error}</p><Link href="/landing" className="text-primary underline">{t('orderStatus.goHome')}</Link></main>;
+  if (error) return <main id="main-content" className="mx-auto max-w-md p-6 text-center"><p data-page-guide="page-notice">{error}</p><Link data-page-guide="page-notice-action" href="/landing" className="text-primary underline">{t('orderStatus.goHome')}</Link></main>;
   if (!view) return <main id="main-content" className="flex min-h-[50vh] items-center justify-center"><Loader2 className="w-6 h-6 animate-spin" /></main>;
 
   const { order, business } = view;
@@ -336,7 +336,7 @@ export default function OrderStatus() {
             </div>
           </div>
         ) : (
-          <Button variant="outline" size="sm" className="mt-2 rounded-full" disabled={sending} onClick={() => setConfirmCancel(true)} data-testid={canCancelEnrolment ? 'cancel-enrolment' : undefined}>
+          <Button data-page-guide="order-link-cancel" variant="outline" size="sm" className="mt-2 rounded-full" disabled={sending} onClick={() => setConfirmCancel(true)} data-testid={canCancelEnrolment ? 'cancel-enrolment' : undefined}>
             {canCancelEnrolment ? (order.waitlisted ? 'Leave the waiting list' : 'Cancel this enrolment') : 'Cancel this booking'}
           </Button>
         ))}

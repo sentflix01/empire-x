@@ -226,9 +226,9 @@ function Profile() {
       ) : (
         <>
           <BrandLogo size={48} className="w-12 h-12 text-primary mx-auto mb-3" />
-          <h2 className="font-display text-xl font-bold">{t('profile.notFoundTitle')}</h2>
+          <h2 data-page-guide="page-notice" className="font-display text-xl font-bold">{t('profile.notFoundTitle')}</h2>
           <p className="text-sm text-muted-foreground mt-1">{t('profile.notFoundBody')}</p>
-          <Link href="/"><Button variant="outline" className="mt-4 rounded-full">Go Home</Button></Link>
+          <Link data-page-guide="page-notice-action" href="/"><Button variant="outline" className="mt-4 rounded-full">Go Home</Button></Link>
         </>
       )}
     </div>

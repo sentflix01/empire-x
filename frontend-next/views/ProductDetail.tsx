@@ -153,7 +153,7 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
 
   if (loading) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-3 border-primary/30 border-t-primary rounded-full animate-spin" /></div>;
   if (!product && signInRequired) return <SignInRequired />;
-  if (!product) return <div className="text-center py-20"><p>{t('product.notFound')}</p></div>;
+  if (!product) return <div className="text-center py-20"><p data-page-guide="page-notice">{t('product.notFound')}</p></div>;
 
   const images: string[] = (() => {
     try {

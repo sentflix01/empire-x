@@ -29,11 +29,11 @@ export default function AuthError({
         <AlertCircle className="h-8 w-8 text-destructive" aria-hidden />
       </div>
       <div className="space-y-1">
-        <h2 className="text-lg font-semibold">Something went wrong</h2>
+        <h2 data-page-guide="page-notice" className="text-lg font-semibold">Something went wrong</h2>
         <p className="text-sm text-muted-foreground">Please refresh the page or try again.</p>
       </div>
       <div className="flex gap-3">
-        <Button variant="outline" onClick={reset}>Try again</Button>
+        <Button data-page-guide="page-notice-action" variant="outline" onClick={reset}>Try again</Button>
         <Button variant="ghost" onClick={() => (window.location.href = '/login')}>
           Back to login
         </Button>

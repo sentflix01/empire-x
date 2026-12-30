@@ -592,9 +592,9 @@ function Admin() {
 
   if (needsMfa) return (
     <div className="mx-auto max-w-md py-24 text-center">
-      <h1 className="text-xl font-bold">Turn on two-factor sign-in</h1>
+      <h1 data-page-guide="page-notice" className="text-xl font-bold">Turn on two-factor sign-in</h1>
       <p className="mt-2 text-sm text-muted-foreground">Admin tools need two-factor sign-in with an authenticator app. Turn it on in your account settings, then come back.</p>
-      <Link href="/account" className="mt-5 inline-flex h-10 items-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover">Open account settings</Link>
+      <Link data-page-guide="page-notice-action" href="/account" className="mt-5 inline-flex h-10 items-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover">Open account settings</Link>
     </div>
   );
 

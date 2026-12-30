@@ -101,8 +101,8 @@ function Wallet() {
   if (loadError) return (
     <div className="max-w-lg mx-auto text-center py-20">
       <WalletIcon className="w-10 h-10 text-muted-foreground/20 mx-auto mb-3" />
-      <p className="text-sm text-destructive font-medium">{loadError}</p>
-      <button onClick={() => { setLoading(true); loadWallet(); }} className="mt-3 text-xs text-primary hover:underline font-medium">{t('common.retry')}</button>
+      <p data-page-guide="page-notice" className="text-sm text-destructive font-medium">{loadError}</p>
+      <button data-page-guide="page-notice-action" onClick={() => { setLoading(true); loadWallet(); }} className="mt-3 text-xs text-primary hover:underline font-medium">{t('common.retry')}</button>
     </div>
   );
 

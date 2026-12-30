@@ -55,7 +55,7 @@ export default function Scorecard() {
     return (
       <div className="max-w-3xl mx-auto flex flex-col items-center justify-center gap-3 py-20 text-center">
         <Lock className="w-8 h-8 text-muted-foreground" />
-        <p className="text-sm text-muted-foreground">{error}</p>
+        <p data-page-guide="page-notice" className="text-sm text-muted-foreground">{error}</p>
       </div>
     );
   }
@@ -82,7 +82,7 @@ export default function Scorecard() {
       {loading && !data ? (
         <div className="flex justify-center py-16"><RefreshCw className="w-6 h-6 animate-spin text-muted-foreground" /></div>
       ) : error ? (
-        <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-6 text-sm text-destructive">{error}</div>
+        <div data-page-guide="page-notice" className="rounded-2xl border border-destructive/30 bg-destructive/5 p-6 text-sm text-destructive">{error}</div>
       ) : data && (
         <>
           {/* Overall */}

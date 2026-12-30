@@ -1284,33 +1284,20 @@
         "title": "ገዢ እና ሻጭ ትርዝሞች",
         "description": "ያስቀመጧቸዉ እና ያገኛቸሁ ትዕዛዞች ይቀያዩ።"
       },
-      "ordersList": {
-        "title": "ትዕዛዝ ካርዶች",
-        "description": "እያንዳንዱ ካርድ ምርቱ፣ ሁኔታ ምልክቱ እና ቀኑን ያሳያሉ።"
-      },
       "ordersStatusBadge": {
-        "title": "ትዕዛዝ ሁኔታ",
-        "description": "ቀለሞቹ ሁኔታ ያሳያሉ — ቢጫ ለ pending፣ አረንጓዴ ለ paid።"
+        "title": "ትዕዛዝ ሁኔታ"
       },
       "ordersDetailExpand": {
-        "title": "ዝርዝር ያሳዩ",
-        "description": "ትዕዛዙን ሲዘረጉ ዝርዝር፣ አድራሻ እና ተቀናቃኞቹ ይታያሉ።"
+        "title": "ዝርዝር ያሳዩ"
       },
       "ordersInvoiceBtn": {
-        "title": "ደረሰኝ አውርዱ",
-        "description": "ለፈጸሙ ትዕዛዞች PDF ደረሰኝ ለማውረድ ጠቅ ያድርጉ።"
+        "title": "ደረሰኝ አውርዱ"
       },
       "ordersReturnBtn": {
-        "title": "መልስ ጠይቁ",
-        "description": "ችግር ካለ ለ Return ጠቅ ያድርጉ።"
-      },
-      "ordersSellerActions": {
-        "title": "የሻጭ ቁጥጥሮች",
-        "description": "ትዕዛዙን ያረጋግጡ፣ ያሂዱ፣ ያሰጡ ወይም ያደረሱ ብሉ።"
+        "title": "መልስ ጠይቁ"
       },
       "ordersDeliveryTimeline": {
-        "title": "የቡሎ መከታተያ",
-        "description": "ሻጮቹ አዘምናሉ — ገዢዎቹ ሁኔታ ያዩዋቸዋሉ።"
+        "title": "የቡሎ መከታተያ"
       },
       "ordersEnd": {
         "title": "ትዕዛዝ ጉዞ አለቀ"

@@ -98,4 +98,13 @@ describe('page guide steps', () => {
       view.unmount();
     }
   });
+
+  it('explains a page that shows only a message instead of saying there is no guide', () => {
+    nav.pathname = '/showroom/gone';
+    render(<><h1 data-page-guide="page-notice">This website is unavailable</h1><a href="/" data-page-guide="page-notice-action">Go Home</a><PageGuide /></>);
+    open();
+    expect([title(), count()]).toEqual(['Read this first', '1 / 2']);
+    press('Next');
+    expect(title()).toBe('What you can do');
+  });
 });
