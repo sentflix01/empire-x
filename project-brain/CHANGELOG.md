@@ -57,6 +57,14 @@
   longer cover the ends of lines while reading (DECISIONS 2026-12-29). Dragged buttons, computers and other pages are
   unchanged. Tests: `frontend-next/test/AiAssistant.tuck.test.tsx`, `frontend-next/e2e/landing-hero-fit.spec.ts`.
 
+## 2026-12-29 — Email that cannot be sent fails in seconds, and digests say so
+
+- Render's free plan blocks the email ports 25, 465 and 587. Each email waited 2 minutes for a connection, so the daily
+  digest job ran up to its 20-minute limit and then reported "sent 0" as done. An email now gives up after 15 seconds.
+- The digest job stops after 3 failures in a row, counts what failed, and fails with `digests_not_sent` when nothing
+  could be sent. A module that cannot load is an error too.
+- Emails still need a provider reached over HTTPS: TECHNICAL_DEBT TD-031 (owner to choose).
+
 ## 2026-12-28 — Follow requests, part 2: the screens (QA pass 3, T-22)
 
 - One Follow button with three states, Follow / Requested / Unfollow, on profiles (new there), Friends and the profile
