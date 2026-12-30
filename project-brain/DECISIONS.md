@@ -5279,6 +5279,29 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **Consequences:** `frontend-next/components/AiAssistant.tsx`, `test/AiAssistant.tuck.test.tsx`,
   `e2e/landing-hero-fit.spec.ts`, `docs/Production/frontend-next/components/AiAssistant.md`.
 
+### 2026-12-30 — One investor model at the live prices; investor documents rebuilt from it
+
+- **Status:** Accepted for the funding plan (owner, 30 Dec 2026, "Confirm the plan"): amounts, order, conditions for the
+  seed round and valuation ranges. The growth cases and team cost are still the agent's assumptions.
+- **Decision owner:** Project owner
+- **Problem:** the investor and finance documents used retired prices and income that does not exist, disagreed on the
+  amount to raise ($500K and $1M), and held claims that were not true (invented traction in a sample email, WhatsApp
+  notifications, a launch boost).
+- **Decision:**
+  - `docs/finance/investor-model.mjs` is the only source of figures. It uses the live prices and the costs in
+    `docs/finance/PRICING_RESEARCH.md`, with bad, normal and good cases.
+  - Raise $100K pre-seed at $500K–$1.5M pre-money. A $500K seed at $2M–$5M only after 10,000 monthly users, 500 published
+    websites and a second source of income. No Series A in the plan.
+  - Board advice in both legal guides: two founder seats and one investor seat.
+- **Result:** subscriptions alone lose money in all three cases. $100K lasts about 24 months in the normal case.
+- **Sources:** `PRICING_RESEARCH.md` section 9; Chambers and Mondaq guides on foreign investment and company form (read as
+  search summaries, a lawyer must confirm); the published post-money SAFE form.
+- **Options rejected:** keeping $500K as the first round (no users or revenue to support it); showing paid boosts or
+  Enterprise contracts as income (not built or not sold).
+- **Open (owner):** the growth cases, team cost, exact price, company country, and which second source of income to test.
+- **How to reverse:** restore `docs/investor/`, `docs/finance/FINANCIAL_MODEL.md` and `docs/README.md` from commit `549ea6c`
+  and remove the model file.
+
 ### 2026-12-30 — New scripts are TypeScript or JavaScript; the sample photo scripts move from Python
 
 - **Status:** Accepted (owner, 30 Dec 2026: "yes, add the rule and convert the 12 photo scripts").
@@ -5325,3 +5348,22 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **Consequences:** `frontend-next/components/feed/BannerSlider.tsx`, `lib/{youtube,bannerSlides}.ts`,
   `components/admin/BannerSlidesPanel.tsx` (hint), `views/ServiceAgreement.tsx`, `test/feed/bannerSlider.test.tsx`,
   `docs/frontend/COMPONENTS.md`, `docs/legal/PRIVACY_POLICY.md`.
+
+### 2026-12-30 — The feed banner's pause button is easy to see, stops everything and is remembered
+
+- **Status:** Accepted (owner, 30 Dec 2026: the banner slides by default, "but if user need let pause the slide";
+  "Improve the pause button" after the three changes were described).
+- **Decision owner:** Project owner
+- **Problem:** the pause was a small part of the title pill, uploaded clips went on playing after a pause (WCAG 2.2 SC
+  2.2.2), and the banner slid again on the next visit.
+- **Decision:** the banner still slides by default. A blue round button beside the arrows pauses the slides and the video
+  shown, and starts both again. The choice is kept on the device (`localStorage`, `nodbusiness_banner_paused`) until play
+  is pressed. Moving a slide by hand still only stops the sliding for that visit.
+- **Dots:** below 640 px, more than six slides show "3 / 10" instead of dots; ten dots, two arrows and the pause do not
+  fit a phone.
+- **Options rejected:** a tap on the banner to pause (a tap opens the video); saving the choice to the account (guests
+  have none, and it is a small choice per device).
+- **How to reverse:** `togglePause` and `PAUSED_KEY` in `components/feed/BannerSlider.tsx`.
+- **Consequences:** `frontend-next/components/feed/BannerSlider.tsx`, `test/feed/bannerSlider.test.tsx`,
+  `e2e/feed-banner.spec.ts`, `views/ServiceAgreement.tsx` (Cookie Policy, storage on your device),
+  `docs/frontend/COMPONENTS.md`, `docs/legal/{COOKIE,PRIVACY}_POLICY.md`.

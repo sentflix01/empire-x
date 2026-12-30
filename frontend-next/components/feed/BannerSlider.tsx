@@ -12,7 +12,8 @@
  * - The banner moves to the next slide every SLIDE_MS by itself. It pauses while a pointer or
  *   the keyboard focus is on it and while it is off screen, never slides with reduced motion,
  *   and stops for good once the person moves a slide by hand or opens a video (WAI-ARIA APG
- *   carousel). The pause button in the title pill satisfies WCAG 2.2.2 (Pause, Stop, Hide).
+ *   carousel). The pause button beside the arrows stops the slides and the video, and is
+ *   remembered on the device (WCAG 2.2.2 Pause, Stop, Hide; DECISIONS 2026-12-30).
  * - Swipe, the arrows and the dots (under the banner) move by hand; the arrows and dots are the single-tap way
  *   (WCAG 2.5.7). With more than MAX_DOTS slides the dots become a "3 / 12" counter.
  * - Tapping the slide or its title opens the player window: the full video with sound, with
@@ -30,6 +31,10 @@ import { token } from '@/lib/colorTokens';
 
 const SWIPE = 40;
 const MAX_DOTS = 10;
+/** More slides than this show the counter below `sm`: the dots, arrows and pause would not fit a phone. */
+const MAX_DOTS_PHONE = 6;
+/** Set while the person keeps the banner paused on this device. */
+const PAUSED_KEY = 'nodbusiness_banner_paused';
 
 function fill(text: string, values: Record<string, string | number>) {
   return Object.entries(values).reduce((s, [k, v]) => s.replaceAll(`{{${k}}}`, String(v)), text);
@@ -58,7 +63,7 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
   const [index, setIndex] = useState(0);
   /** Sliding by itself: on until the person pauses it, moves a slide or opens a video. */
   const [auto, setAuto] = useState(true);
-  /** The person pressed pause: YouTube slides stay on their thumbnail until they press play. */
+  /** The person pressed pause, now or on an earlier visit: no sliding and no video until they press play. */
   const [stopped, setStopped] = useState(false);
   /** A pointer or the focus is on the banner. */
   const [holding, setHolding] = useState(false);
@@ -67,6 +72,7 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
   /** The picture area: at least half of it must be on screen for anything to move. */
   const frame = useRef<HTMLDivElement>(null);
   const player = useRef<HTMLIFrameElement>(null);
+  const clip = useRef<HTMLVideoElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(false);
   const total = slides.length;
@@ -74,11 +80,9 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
   const tall = slides.some((s) => s.kind === 'youtube');
   const slide = slides[Math.min(index, total - 1)];
   const titleOf = (s: BannerSlide) => (am ? s.title.am : s.title.en);
-  const sliding = auto && motionOk && !holding && visible && !playing && total > 1;
+  const sliding = auto && !stopped && motionOk && !holding && visible && !playing && total > 1;
   /** The muted YouTube player for the slide shown now, or null (thumbnail only). */
   const youtubeSrc = slide?.kind === 'youtube' && motionOk && visible && !stopped && !playing ? youtubeBannerUrl(slide.url) : null;
-  /** Something moves by itself, so the button in the title pill pauses it (WCAG 2.2.2). */
-  const moving = (auto && total > 1) || Boolean(youtubeSrc);
 
   useEffect(() => {
     const el = frame.current;
@@ -87,6 +91,26 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
     io.observe(el);
     return () => io.disconnect();
   }, []);
+
+  useEffect(() => {
+    try { if (localStorage.getItem(PAUSED_KEY)) setStopped(true); } catch { /* storage blocked: not remembered */ }
+  }, []);
+
+  /** Pause or play everything in the banner. Play also slides on at once, though the pointer or focus is still here. */
+  const togglePause = () => {
+    const pause = !stopped;
+    setStopped(pause);
+    if (!pause) { setAuto(true); setHolding(false); }
+    try { if (pause) localStorage.setItem(PAUSED_KEY, '1'); else localStorage.removeItem(PAUSED_KEY); } catch { /* storage blocked: not remembered */ }
+  };
+
+  // The uploaded clip stops on its picture and goes on from there.
+  useEffect(() => {
+    const video = clip.current;
+    if (!video) return;
+    if (stopped) video.pause();
+    else video.play()?.catch(() => { /* autoplay refused: the thumbnail stays */ });
+  }, [stopped, motionOk, index]);
 
   // Someone who taps the YouTube player is watching it: stop sliding. A tap inside a frame reaches
   // this page only as the window losing focus to that frame.
@@ -172,8 +196,9 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
                 key={slide.id}
                 src={slide.clip}
                 poster={slide.thumbnail}
+                ref={clip}
                 muted
-                autoPlay
+                autoPlay={!stopped}
                 loop
                 playsInline
                 preload="auto"
@@ -221,33 +246,25 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
               type="button"
               onClick={() => open(slide)}
               aria-label={trv('banner.play', 'Play: {{title}}', { title: titleOf(slide) })}
-              className="flex h-10 min-w-0 items-center gap-1.5 rounded-l-full pl-1.5 pr-2 text-left sm:gap-2 sm:pr-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+              className="flex h-10 min-w-0 items-center gap-1.5 rounded-full pl-1.5 pr-3 text-left sm:gap-2 sm:pr-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
             >
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-primary">
                 <Play className="ml-0.5 h-3.5 w-3.5 fill-current" aria-hidden="true" />
               </span>
               <span className="line-clamp-2 text-[13px] font-semibold leading-4 sm:text-sm sm:leading-[18px]" data-testid="banner-title">{titleOf(slide)}</span>
             </button>
-            {(total > 1 || slide.kind === 'youtube') && motionOk && (
-              <button
-                type="button"
-                onClick={() => { setAuto(!moving); setStopped(moving); }}
-                aria-label={moving ? tr('banner.pause', 'Pause the slides') : tr('banner.resume', 'Play the slides')}
-                aria-pressed={!moving}
-                className="flex h-10 w-8 shrink-0 items-center justify-center rounded-r-full border-l pr-1 sm:w-10 sm:pr-0 border-white/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-              >
-                {moving ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
-              </button>
-            )}
           </div>
         </div>
       </div>
 
-      {total > 1 && (
+      {(total > 1 || motionOk) && (
         <div className="mt-1.5 flex items-center justify-center gap-2" data-testid="banner-position">
+          {total > 1 && (
+          <>
           {arrow(-1)}
-          <div className="flex items-center">
-          {total <= MAX_DOTS ? slides.map((s, i) => (
+          {total <= MAX_DOTS && (
+          <div className={total > MAX_DOTS_PHONE ? 'hidden items-center sm:flex' : 'flex items-center'}>
+          {slides.map((s, i) => (
             <button
               key={s.id}
               type="button"
@@ -258,15 +275,31 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
             >
               <span className={`block h-2 rounded-full transition-all motion-reduce:transition-none ${i === index ? 'w-5 bg-primary' : 'w-2 bg-muted-foreground/40'}`} />
             </button>
-          )) : (
-            <span className="px-2 text-xs font-semibold text-muted-foreground">{index + 1} / {total}</span>
-          )}
+          ))}
           </div>
+          )}
+          {total > MAX_DOTS_PHONE && (
+            <span className={`px-2 text-xs font-semibold tabular-nums text-muted-foreground ${total <= MAX_DOTS ? 'sm:hidden' : ''}`} data-testid="banner-counter">{index + 1} / {total}</span>
+          )}
           {arrow(1)}
+          </>
+          )}
+          {motionOk && (
+            <button
+              type="button"
+              onClick={togglePause}
+              aria-label={stopped ? tr('banner.resume', 'Play the slides') : tr('banner.pause', 'Pause the slides')}
+              title={stopped ? tr('banner.resume', 'Play the slides') : tr('banner.pause', 'Pause the slides')}
+              data-testid="banner-pause"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-white shadow-sm transition hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              {stopped ? <Play className="ml-0.5 h-4 w-4 fill-current" aria-hidden="true" /> : <Pause className="h-4 w-4 fill-current" aria-hidden="true" />}
+            </button>
+          )}
         </div>
       )}
       {/* Announces a slide moved by hand; silent while the banner slides by itself. */}
-      <p className="sr-only" aria-live={auto ? 'off' : 'polite'}>{`${counter}: ${titleOf(slide)}`}</p>
+      <p className="sr-only" aria-live={auto && !stopped ? 'off' : 'polite'}>{`${counter}: ${titleOf(slide)}`}</p>
 
       <Dialog open={!!playing} onOpenChange={(o: boolean) => { if (!o) setPlaying(null); }}>
         <DialogContent className="max-w-3xl gap-3 border-none bg-black p-3 pt-10 text-white sm:p-4 sm:pt-12">
