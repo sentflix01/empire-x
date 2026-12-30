@@ -1,6 +1,6 @@
 # Translations
 
-Last updated: 29 December 2026
+Last updated: 30 December 2026
 
 One spreadsheet per language. Each one holds every piece of text in the
 Nodbusiness app, in English and in that language.
