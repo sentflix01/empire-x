@@ -9,8 +9,10 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useDialogFocus } from '@/hooks/useDialogFocus';
+import { useTranslation } from 'react-i18next';
 
 export default function ProSheet({ title, subtitle, onClose, children }: { title: string; subtitle?: string; onClose: () => void; children: React.ReactNode }) {
+  const { t } = useTranslation();
   const [mounted, setMounted] = useState(false);
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -31,7 +33,7 @@ export default function ProSheet({ title, subtitle, onClose, children }: { title
             <h2 id={titleId} className="font-semibold">{title}</h2>
             {subtitle && <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>}
           </div>
-          <button type="button" onClick={onClose} className="rounded-full p-1.5 hover:bg-secondary" aria-label="Close"><X className="w-5 h-5" /></button>
+          <button type="button" onClick={onClose} className="rounded-full p-1.5 hover:bg-secondary" aria-label={t('site.close')}><X className="w-5 h-5" /></button>
         </div>
         {children}
       </div>
