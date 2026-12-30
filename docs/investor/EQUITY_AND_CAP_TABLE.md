@@ -10,7 +10,8 @@
 > **Classification:** STRICTLY CONFIDENTIAL
 > **Purpose:** Documents all share ownership, equity grants, option pools,
 > and the capitalization table (cap table) for Nodbusiness Technologies.
-> **Last Updated:** 2026-12-05
+> **Last Updated:** 2026-12-30
+> **Example only.** No company is registered, so no shares exist. The numbers show how the maths works.
 
 ---
 
@@ -84,8 +85,8 @@ Investors will inspect this document in detail before investing. It must be:
 ### At Incorporation (Today)
 
 ```text
-Total authorized shares: 10,000,000
-Issued and outstanding: 8,000,000 (reserve 2M for future issuances)
+Total authorized shares: 15,000,000
+Issued and outstanding: 8,000,000 (reserve 7M: the seed example below needs 11.0M in total)
 
 Share breakdown:
   Founder (you):        7,000,000 shares = 87.5% of issued
@@ -128,8 +129,8 @@ of the equity right after funding.
 ### After Option Pool Creation (Before Pre-Seed)
 
 Create a 10% option pool before raising any money.
-Why before? Investors require a pool, and creating it after dilutes THEM.
-Creating it before dilutes only the founders.
+Investors usually ask for it before they invest, because then only the founders are diluted.
+A pool made after the round dilutes everyone. Agree on the smallest pool that covers planned hires.
 
 ```text
 New shares issued for pool: 889,000
@@ -164,44 +165,30 @@ Check: $100K / $1.1M post-money = 9.09%, and 888,900 / 9,777,900 = 9.09%.
 
 ---
 
-### After Seed Round ($1M at $4M pre-money)
+### After seed round ($500K at $4M pre-money, example)
 
 ```text
-Pre-money valuation: $4,000,000
-Investment: $1,000,000
-Post-money: $5,000,000
-Equity sold: 20%
-New shares: 9,777,900 / 0.80 × 0.20 = 2,444,475 new preferred shares
-(An option-pool top-up is usually taken from the pre-money; it is left out here
-to keep the arithmetic visible — it would lower every existing holder further.)
+Post-money: $4,500,000
+Equity sold: $500K / $4.5M = 11.1%
+New shares: 9,777,900 × ($500K / $4M) = 1,222,238 new preferred shares
+(No pool top-up is shown. One would lower every earlier holder.)
 ```
 
 | Shareholder | Shares | % Ownership | Share Class |
 |-------------|--------|------------|-------------|
-| Founder | 8,000,000 | 65.5% | Common |
-| Option Pool | 889,000 | 7.3% | Reserved |
-| Pre-Seed Investors | 888,900 | 7.3% | Preferred A |
-| Seed Investors | 2,444,475 | 20.0% | Preferred B |
-| **Total** | **12,222,375** | **100%** | |
+| Founder | 8,000,000 | 72.7% | Common |
+| Option Pool | 889,000 | 8.1% | Reserved |
+| Pre-Seed Investors | 888,900 | 8.1% | Preferred A |
+| Seed Investors | 1,222,238 | 11.1% | Preferred B |
+| **Total** | **11,000,138** | **100%** | |
 
----
+**If the seed uses Y Combinator's post-money SAFE:** a $4M cap means $500K / $4M = **12.5%**, not 11.1%. To sell 11.1%, set the
+cap at $4.5M. Always write "pre-money" or "post-money" next to the number.
 
-### After Series A ($4M at $12M pre-money)
-
-```text
-Equity sold: 25%
-New shares: 12,222,375 / 0.75 × 0.25 = 4,074,125
-Founder post-Series A: ~49% (before any pool top-up)
-```
-
-| Shareholder | Shares | % Ownership | Share Class |
-|-------------|--------|------------|-------------|
-| Founder | 8,000,000 | 49.1% | Common |
-| Option Pool (granted + ungranted) | 889,000 | 5.5% | Reserved / options |
-| Pre-Seed Investors | 888,900 | 5.5% | Preferred A |
-| Seed Investors | 2,444,475 | 15.0% | Preferred B |
-| Series A Investors | 4,074,125 | 25.0% | Preferred C |
-| **Total** | **16,296,500** | **100%** | |
+**Share classes in Ethiopia:** the law knows preference shares, but they are rarely used in practice
+([Addis Ababa University thesis](https://etd.aau.edu.et/items/8cdab5c6-086b-4e2b-9e32-d07efcde7449)), and a private limited company
+can have only 2–50 shareholders ([Mondaq](https://www.mondaq.com/shareholders/1763736/how-to-register-a-company-in-ethiopia-step-by-step-legal-guide-2026)).
+A lawyer must confirm whether these tables are possible.
 
 ---
 
@@ -278,7 +265,7 @@ When the company is acquired, who gets paid first?
 Scenario: Company acquired for $3,000,000
 (Less than the $4,000,000 seed round valuation — a "down exit")
 
-(Uses the post-seed table above: seed holds 20%; the founder holds 8,000,000 of the
+(Uses the $1M seed example kept under "History" below: seed holds 20%; the founder holds 8,000,000 of the
 9,777,900 non-seed shares = 81.8%. Pre-seed preference is ignored for simplicity.)
 
 With 1× non-participating liquidation preference (standard):
@@ -317,3 +304,51 @@ Use these tools to maintain your cap table professionally:
 
 *This document is confidential and must be updated after every equity event.*
 *Share only with authorized investors after NDA is signed.*
+
+---
+
+## History (retired figures, do not use)
+
+> Kept for the record under the "keep everything" rule. These figures are the earlier $1M seed and Series A examples. They are correct sums, but not the current proposal. They need
+> more than the 10,000,000 shares that were authorised then.
+
+### After Seed Round ($1M at $4M pre-money)
+
+```text
+Pre-money valuation: $4,000,000
+Investment: $1,000,000
+Post-money: $5,000,000
+Equity sold: 20%
+New shares: 9,777,900 / 0.80 × 0.20 = 2,444,475 new preferred shares
+(An option-pool top-up is usually taken from the pre-money; it is left out here
+to keep the arithmetic visible — it would lower every existing holder further.)
+```
+
+| Shareholder | Shares | % Ownership | Share Class |
+|-------------|--------|------------|-------------|
+| Founder | 8,000,000 | 65.5% | Common |
+| Option Pool | 889,000 | 7.3% | Reserved |
+| Pre-Seed Investors | 888,900 | 7.3% | Preferred A |
+| Seed Investors | 2,444,475 | 20.0% | Preferred B |
+| **Total** | **12,222,375** | **100%** | |
+
+---
+
+### After Series A ($4M at $12M pre-money)
+
+```text
+Equity sold: 25%
+New shares: 12,222,375 / 0.75 × 0.25 = 4,074,125
+Founder post-Series A: ~49% (before any pool top-up)
+```
+
+| Shareholder | Shares | % Ownership | Share Class |
+|-------------|--------|------------|-------------|
+| Founder | 8,000,000 | 49.1% | Common |
+| Option Pool (granted + ungranted) | 889,000 | 5.5% | Reserved / options |
+| Pre-Seed Investors | 888,900 | 5.5% | Preferred A |
+| Seed Investors | 2,444,475 | 15.0% | Preferred B |
+| Series A Investors | 4,074,125 | 25.0% | Preferred C |
+| **Total** | **16,296,500** | **100%** | |
+
+---

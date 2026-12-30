@@ -7,25 +7,15 @@
 > Proposal to move these folders out of the code repository: `project-brain/DECISIONS.md`,
 > entry 2026-12-09 "Business-confidential documents" (Proposed, owner to confirm).
 
-> **⚠ Model correction (2026-12-05) — read before using any figure here.**
-> Current facts: revenue is **business subscriptions only** —
-> Premium ETB 700, Pro ETB 1,500 per month (USD $9 / $19 only for
-> businesses outside Ethiopia), Enterprise custom (`backend/lib/subscriptionPlans.ts`).
-> Free publishes one small website; Normal (ETB 100) is no longer sold (2026-12-22).
-> Commission is **0%**, buyers pay sellers **directly**, Nodbusiness holds **no
-> customer funds** and the **wallet is retired** (decision 2026-10-16,
-> `docs/decisions/platform-model-decisions.md`). There is **no M-Pesa
-> integration** (Telebirr/CBE Birr are reached only through Chapa, for
-> subscriptions), **no template marketplace or featured-placement auction**,
-> and **no patents filed** (`docs/patent/filings/FILING_TRACKER.md`).
-> Prices such as $12/$19/$29/$49/$99, transaction-fee and marketplace revenue,
-> and the ARR/LTV figures derived from them come from the retired model. The
-> investor and finance documents also disagree with each other (Year-1 ARR of
-> $90K, $230K and $300K). **Owner action:** rebuild one financial model as the
-> single source of truth and regenerate these tables from it before sending
-> this document to anyone. Figures below are kept only as history.
+> **Rebuilt 2026-12-30. Status: funding plan accepted by the owner (2026-12-30);
+> growth cases and team cost are still assumptions.** Figures come from one model,
+> `docs/finance/investor-model.mjs`, explained in [FINANCIAL_PROJECTIONS.md](FINANCIAL_PROJECTIONS.md).
+> Facts today: no paying customers; no registered company; no patents or trademarks filed. Revenue is
+> **business subscriptions only**: Premium ETB 700, Pro ETB 1,500 a month (USD $9 / $19 outside Ethiopia),
+> Enterprise by agreement (`backend/lib/subscriptionPlans.ts`). Commission is **0%** and buyers pay sellers directly.
+> Older figures are kept under "History" and must not be used. A lawyer must review anything sent to an investor.
 
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-30
 
 > **Classification:** Confidential
 > **Format:** 10–12 slides. Clear. Visual. No walls of text.
@@ -65,7 +55,7 @@
 ```text
 Content:
   • Company name: Nodbusiness
-  • Tagline: "The Global Superapp — Social. Commerce. Services."
+  • Tagline: "A website, buyers and orders for African small businesses"
   • Logo (globe with connected briefcase nodes — brand/BRAND_BOOK.md)
   • Founder name
   • Contact: [email]
@@ -73,7 +63,7 @@ Content:
 
 Design notes:
   • Dark gradient background (primary blue to accent purple)
-  • Crown logo centered
+  • Globe logo centered
   • Clean, premium feel
   • Less is more
 ```
@@ -88,11 +78,10 @@ Design notes:
 Content:
   • Headline: "Small businesses worldwide are invisible online"
 
-  3 statistics:
-    → 400 million small businesses globally have no digital presence
-    → Building a website costs $2,000–$10,000 and takes months
-    → 80% of small businesses in emerging markets rely on WhatsApp
-      and word-of-mouth — they can't be found online
+  3 facts with a source (finance/PRICING_RESEARCH.md):
+    → More than half of about 153,000 small businesses in Addis Ababa use no digital tool
+    → An agency website costs about ETB 20,000–24,000
+    → Many sell on Telegram and Facebook, where they own no website
 
   One powerful visual: Show the gap between "business exists"
   and "business is discoverable online"
@@ -147,19 +136,12 @@ Key message: This is real, it's built, and it works.
 **Question investor is thinking:** "Is this market big enough to matter?"
 
 ```text
-Content:
-  • TAM: $24B — Global SMB website builder + marketplace platform market
-  • SAM: $1.2B — Africa + diaspora digital tools addressable market
-  • SOM: $12M ARR — Realistic 5-year capture (1% of SAM)
+Content (bottom up, with sources):
+  • Addis Ababa: 153,000 small businesses. $8.2M a year if all paid; 6% = about $490K
+  • Ethiopia: 440,100 Telebirr merchants. $23.6M a year if all paid; 1% = about $236K
+  • The groups overlap. Other countries: add only with a source
 
-  Visual: Three concentric circles (TAM → SAM → SOM)
-  
-  Supporting context:
-    → 150 million+ SMBs in Africa
-    → 3 billion+ people without professional business presence online
-    → 28% CAGR in African digital commerce market
-
-Key message: Massive market, fast growing, underserved by incumbents.
+Key message: A clear first market we can reach in person.
 ```
 
 ---
@@ -173,7 +155,7 @@ Content:
   Headline: "Simple subscriptions; sellers keep 100% of their sales"
 
   Live today: Subscriptions (backend/lib/subscriptionPlans.ts)
-    • Free: one small website (5 basic sections, 50 products)
+    • Free: one website (20 basic section types, 50 products)
     • Premium: ETB 700/month (USD $9)
     • Pro: ETB 1,500/month (USD $19)
     • Enterprise: custom
@@ -199,7 +181,7 @@ Content:
   • Show your best numbers. Be honest about stage.
 
   Pre-launch (current):
-    → "Live demo platform: 92 migrations, 66 backend and 140 frontend test files in CI" (re-count before pitching)
+    → "Live demo platform: 131 migrations, 92 backend and 264 frontend test files" (counted 2026-12-30; count again before pitching)
     → "X people on waitlist" (build this before pitching)
     → "[N] provisional patents filed": say this only once FILING_TRACKER.md
       shows them filed; today none are
@@ -258,11 +240,11 @@ Content:
   Channel 1: Business-led growth
     → Every showroom a business publishes is a landing page
     → Business shares link with their customers → customers join
-    → 1 business brings average 50 customers to platform
+    → Measure how many customers one business brings (not known yet)
 
   Channel 2: Referral program
     → Users refer others → both get rewards
-    → Target: 1 user refers 1.5 others (viral coefficient 1.5)
+    → Measure how many new users one user brings (not known yet)
 
   Channel 3: Creator partnerships
     → 50–100 content creators get Beta Pioneer access
@@ -293,7 +275,7 @@ Content:
     • Logos of notable companies/schools
 
   Key credibility signals:
-    → Technical founder who built the platform (quote current test and migration counts from the repo; 91 migration files on 2026-12-05)
+    → Technical founder who built the platform (quote current test and migration counts from the repo)
     → Industry experience in tech / business
     → Relevant network in target market
 
@@ -308,6 +290,101 @@ Key message: Right team for this market. Execution already proven.
 ```
 
 ---
+
+### Slide 11 — Financials
+
+**Question investor is thinking:** "Do they understand their numbers?"
+
+| End of year 3 | Businesses | Paying | ARR | Money needed for three years |
+|---|---|---|---|---|
+| Bad | 1,500 | 45 | $2,415 | $138K |
+| **Normal** | **8,000** | **480** | **$25,765** | **$167K** |
+| Good | 25,000 | 2,500 | $134,192 | $231K |
+
+Key message: we know subscriptions alone are not enough, and this round tests what else sells.
+
+---
+
+### Slide 12 — The Ask
+
+**Question investor is thinking:** "What do they want from me?"
+
+```text
+  Raise:      $100,000 pre-seed
+  Valuation:  $500,000–$1,500,000 pre-money, to be agreed
+  Structure:  decided with a lawyer once the company's country is chosen
+  Use:        team $36K, marketing $18K, legal $15K, hosting $7K, buffer $24K
+  Goal:       500 published websites, 10,000 monthly users, measured income per seller
+
+Key message: A small, specific amount to answer clear questions.
+```
+
+---
+
+## Pitch Deck Design Rules
+
+```text
+✅ Maximum 12 slides (most investors spend < 3 minutes on a deck)
+✅ One key message per slide
+✅ Large visuals, minimal text (< 30 words per slide)
+✅ Consistent branding (Nodbusiness colors, font)
+✅ High-resolution images and screenshots
+✅ Footer on every slide: "Nodbusiness Technologies — Confidential"
+✅ Page numbers on every slide
+
+❌ No Comic Sans or Times New Roman
+❌ No bullet points with 8+ items
+❌ No charts without labels
+❌ No jargon that needs explaining
+❌ No promises you cannot substantiate with data
+```
+
+## Tools to Build the Deck
+
+| Tool | Cost | Quality |
+|------|------|---------|
+| Figma (figma.com) | Free | Professional, pixel-perfect |
+| Canva (canva.com) | Free/paid | Fast, many templates |
+| PowerPoint | Paid | Standard, widely accepted |
+| Google Slides | Free | Shareable link, easy to update |
+| Pitch.com | Free | Purpose-built for pitch decks |
+
+**Recommended:** Build in Figma or Canva for maximum visual quality.
+Export as PDF for sending. Keep source file for live presentations.
+
+---
+
+*This document is confidential — for internal use only.*
+
+---
+
+## History (retired figures, do not use)
+
+> Kept for the record under the "keep everything" rule. These figures assume prices and income that do not
+> exist (the old $29–$99 plans, a template marketplace, featured placement) or have no source.
+
+### Slide 5 — Market Size
+
+**Question investor is thinking:** "Is this market big enough to matter?"
+
+```text
+Content:
+  • TAM: $24B — Global SMB website builder + marketplace platform market
+  • SAM: $1.2B — Africa + diaspora digital tools addressable market
+  • SOM: $12M ARR — Realistic 5-year capture (1% of SAM)
+
+  Visual: Three concentric circles (TAM → SAM → SOM)
+
+  Supporting context:
+    → 150 million+ SMBs in Africa
+    → 3 billion+ people without professional business presence online
+    → 28% CAGR in African digital commerce market
+
+Key message: Massive market, fast growing, underserved by incumbents.
+```
+
+---
+
 
 ### Slide 11 — Financials
 
@@ -366,38 +443,3 @@ Key message: Specific amount. Clear milestones. Ready to execute.
 ```
 
 ---
-
-## Pitch Deck Design Rules
-
-```text
-✅ Maximum 12 slides (most investors spend < 3 minutes on a deck)
-✅ One key message per slide
-✅ Large visuals, minimal text (< 30 words per slide)
-✅ Consistent branding (Nodbusiness colors, font)
-✅ High-resolution images and screenshots
-✅ Footer on every slide: "Nodbusiness Technologies — Confidential"
-✅ Page numbers on every slide
-
-❌ No Comic Sans or Times New Roman
-❌ No bullet points with 8+ items
-❌ No charts without labels
-❌ No jargon that needs explaining
-❌ No promises you cannot substantiate with data
-```
-
-## Tools to Build the Deck
-
-| Tool | Cost | Quality |
-|------|------|---------|
-| Figma (figma.com) | Free | Professional, pixel-perfect |
-| Canva (canva.com) | Free/paid | Fast, many templates |
-| PowerPoint | Paid | Standard, widely accepted |
-| Google Slides | Free | Shareable link, easy to update |
-| Pitch.com | Free | Purpose-built for pitch decks |
-
-**Recommended:** Build in Figma or Canva for maximum visual quality.
-Export as PDF for sending. Keep source file for live presentations.
-
----
-
-*This document is confidential — for internal use only.*
