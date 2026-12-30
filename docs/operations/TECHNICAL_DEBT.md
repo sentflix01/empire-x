@@ -167,6 +167,7 @@
 **Problem:** Render's free web services cannot send on ports 25, 465 or 587 (https://render.com/docs/free). Production was last seen on SMTP (2026-12-04). Every digest attempt recorded by the scheduled job from 14 to 29 December that was not skipped waited 2 minutes and failed.
 **Impact:** Sign-up codes, password resets, order emails and digests sent from the free service cannot be delivered over SMTP.
 **Fix:** Use a provider with an HTTPS API. `RESEND_API_KEY` is supported today but Resend needs a verified domain to email other people; without a domain, sending from the existing Gmail address through the Gmail API (HTTPS) is the free option to weigh.
+
 ---
 
 ## Low Priority
