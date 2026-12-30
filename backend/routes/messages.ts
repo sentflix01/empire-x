@@ -12,6 +12,7 @@ import rateLimit from 'express-rate-limit';
 import pool from '../db/pool';
 import { follows, isBlockedEitherWay, messageRefusal } from '../lib/socialGraph';
 import { blockPerson } from '../lib/follows';
+import { ownProfileSql } from '../lib/personProfile';
 import { requireAuth } from '../middleware/auth';
 import {
   addMember, addRefusal, cleanContent, contextCard, getBusiness, type BusinessRow, CONVERSATION_TYPES, DELETE_FOR_EVERYONE_WINDOW_MS, displayNames, dmBlockRefusal, EDIT_WINDOW_MS,
@@ -924,7 +925,7 @@ router.put('/presence', requireAuth, async (req: Request, res: Response) => {
     if (!redis.isNoOp) (redis as RedisClient).set(`presence:${req.user!.id}`, JSON.stringify(presence), 'EX', 15 * 60).catch(() => undefined);
     if (status === 'online' || status === 'offline') pool.query('UPDATE users SET last_seen=NOW() WHERE id=$1', [req.user!.id]).catch(() => undefined);
     // presence_visibility='nobody' (Settings › Privacy) keeps the status private.
-    const { rows: vis } = await pool.query('SELECT presence_visibility FROM user_profiles WHERE user_id=$1', [req.user!.id]);
+    const { rows: vis } = await pool.query(ownProfileSql('presence_visibility'), [req.user!.id]);
     if (vis[0]?.presence_visibility !== 'nobody') await emitPresenceUpdated(req.user!.id, presence as Parameters<typeof emitPresenceUpdated>[1]);
     res.json({ success: true, ...presence });
   } catch (err) { fail(res, err, 'update your status'); }
@@ -940,7 +941,7 @@ router.get('/presence/:userId', requireAuth, async (req: Request, res: Response)
         [req.params.userId, req.user!.id],
       );
       if (bl.length) { res.json(hidden); return; }
-      const { rows: vis } = await pool.query('SELECT presence_visibility FROM user_profiles WHERE user_id=$1', [req.params.userId]);
+      const { rows: vis } = await pool.query(ownProfileSql('presence_visibility'), [req.params.userId]);
       if (vis[0]?.presence_visibility === 'nobody') { res.json(hidden); return; }
     }
     let status = 'offline'; let last_seen: string | null = null;

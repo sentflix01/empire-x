@@ -32,6 +32,12 @@ Extracted facts (auto):
   background is the app's plain `primary` blue.
 - Both can be dragged together; the place is remembered (`nodbusiness_ai_pos`). From 768 px they sit 8 px apart.
 
+**Tucked while scrolling down (29 Dec 2026, DECISIONS 2026-12-29, "On phones the landing page's floating buttons tuck aside while you scroll down"):**
+- Landing page, below 768 px, only from the starting place (a dragged button stays put). `useTuckedWhileScrollingDown`
+  shows both whole when they appear, tucks them after 160 px down (8 px later on) and brings them back after 8 px up.
+- `TUCKED_CLASS` leaves 18 px in view, inside the page's 20 px margin, with a 24 px tap area. The first tap only brings
+  the buttons back; keyboard focus shows a button whole and Enter opens it at once. `data-tucked` marks the state.
+
 ## 4. What does it touch?
 
 **Source:** `frontend-next/components/AiAssistant.tsx`

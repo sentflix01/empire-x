@@ -4800,7 +4800,7 @@ items in the open list until confirmed.
   1.2.2 (captions: the built-in videos have them; an admin's upload or YouTube video is the admin's to caption);
   W3C WAI ARIA Authoring Practices "Carousel" (`aria-roledescription`, live region off while sliding); how Instagram
   and YouTube treat home-feed video (silent autoplay, sound on tap).
-- **Options rejected:** YouTube videos autoplaying in the banner (loads YouTube's player and its cookies for every
+- **Options rejected:** *(Changed 2026-12-30: see "YouTube slides play by themselves in the feed banner".)* YouTube videos autoplaying in the banner (loads YouTube's player and its cookies for every
   visitor, about 1 MB each, before anyone asks); built-in videos only from code (the admin could not reorder or
   switch them off); deleting the built-in clips' old files (kept, as the standing rules say); the dots on the banner
   itself (they covered "Get started" on phones).
@@ -5316,3 +5316,53 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **How to reverse:** `viewOf` and `findTarget` in `frontend-next/components/PageGuide.tsx`.
 - **Consequences:** `components/PageGuide.tsx`, `views/Marketplace.tsx`, `views/Search.tsx`, `locales/en.json`, `language/`,
   `test/PageGuide.steps.test.tsx`, `docs/product/PAGE_GUIDED_TOURS.md`.
+
+### 2026-12-29 — On phones the landing page's floating buttons tuck aside while you scroll down
+
+- **Status:** Accepted (owner, 29 Dec 2026, "Build the tucking", after a preview in English and Amharic). It narrows the
+  trade-off of "The floating help buttons stay, stand still and show only their words" for the landing page on phones;
+  the rest of that decision stands.
+- **Decision owner:** Project owner
+- **Problem:** at 320, 375 and 414 px the two buttons covered some text at 43 to 64% of the scroll positions below the
+  hero, and new visitors do not know that the buttons can be moved.
+- **Decision:** on the landing page below 768 px, both buttons slide into the page's empty side margin while the visitor
+  scrolls down (18 px stay in view) and come back whole on scrolling up. They first appear whole, for 160 px of
+  scrolling, so their words are seen. A tap on the edge brings them back and the next tap opens. Keyboard focus shows a
+  button whole. A button someone dragged elsewhere never tucks. With reduced motion they change place without sliding.
+- **Measured:** tucked, they cover no text and no control at any scroll position, in both languages at all three widths.
+- **Options rejected (measured):** moving them lower (29 to 63%) or side by side at the bottom (38 to 60%), which hardly
+  helps; hiding them, because the owner wants them in view.
+- **Limits:** whole buttons can still cover text after scrolling up, and for the first 160 px. Computers and the other
+  pages are unchanged.
+- **How to reverse:** remove `useTuckedWhileScrollingDown`, `TUCKED_CLASS` and their uses in `components/AiAssistant.tsx`.
+- **Consequences:** `frontend-next/components/AiAssistant.tsx`, `test/AiAssistant.tuck.test.tsx`,
+  `e2e/landing-hero-fit.spec.ts`, `docs/Production/frontend-next/components/AiAssistant.md`.
+
+### 2026-12-30 — YouTube slides play by themselves in the feed banner
+
+- **Status:** Accepted (owner, 30 Dec 2026: "make it auto play the added youtube link on the banner", then "Build a taller
+  banner" once told of YouTube's embed rules). It replaces the "plays only when tapped" part of "The feed banner becomes
+  a video slider the admin manages" (2026-12-27).
+- **Decision owner:** Project owner
+- **Decision:**
+  - A YouTube slide plays muted while it is shown. The player (`youtube-nocookie.com`) loads over the thumbnail only while
+    at least half the picture is on screen, never with reduced motion or data saving. The pause button removes it (WCAG
+    2.2 SC 2.2.2), also when there is one slide. The slide moves on after 6 s, unless someone uses the player.
+  - With a YouTube slide in the list, **every** slide uses a taller 16:9 frame, at least 200 px high, with the title, pause
+    and Get Started below it. One height for all slides keeps the feed from jumping. Uploaded clips are shown whole on
+    blue. Without a YouTube slide the banner is unchanged.
+  - The player hides YouTube's control buttons (`controls=0`; on phones they covered the video) but keeps its own taps. The title opens the player window with sound.
+- **Sources:** YouTube's [Required Minimum Functionality](https://developers.google.com/youtube/terms/required-minimum-functionality):
+  nothing in front of the player, at least 200 by 200 px, autoplay only when more than half is visible, one autoplaying
+  player at a time, and a `Referer`.
+- **Privacy (open, lawyer):** YouTube now receives the IP address of feed visitors when a YouTube slide comes up, before
+  they tap. The published privacy text and `docs/legal/PRIVACY_POLICY.md` §4 say so. Whether this needs consent first is
+  for the lawyer's review.
+- **Options rejected:** the title over the video (first version, same day; against YouTube's rules); a taller frame only on
+  YouTube slides (the feed would jump at every change). An uploaded MP4 stays the choice without YouTube.
+- **Limits:** the banner grows once, when the slide list arrives. A swipe that starts on the YouTube player does not change
+  the slide; the arrows and dots do.
+- **How to reverse:** remove `youtubeSrc` and `tall` in `components/feed/BannerSlider.tsx`; restore the two privacy texts.
+- **Consequences:** `frontend-next/components/feed/BannerSlider.tsx`, `lib/{youtube,bannerSlides}.ts`,
+  `components/admin/BannerSlidesPanel.tsx` (hint), `views/ServiceAgreement.tsx`, `test/feed/bannerSlider.test.tsx`,
+  `docs/frontend/COMPONENTS.md`, `docs/legal/PRIVACY_POLICY.md`.

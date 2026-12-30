@@ -22,7 +22,7 @@ import { attachPostViewerState, commentRefusal, feedFilterSql, isBlockedEitherWa
 import { classify, decide } from '../lib/clef';
 import { HELD_FOR_REVIEW, cleanReason, deletionHitsHold, flagContent, removeContent } from '../lib/moderation';
 import { auditActor, auditLog } from '../lib/auditLogger';
-import { personProfileJoin } from '../lib/personProfile';
+import { ownProfileSql, personProfileJoin } from '../lib/personProfile';
 import { isUuid, uuidParams } from '../lib/uuidParams';
 import { cursorKeySql, readCursor, readLimit } from '../lib/commentCursor';
 
@@ -193,7 +193,7 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
   }
 
   try {
-    const { rows: profiles } = await pool.query('SELECT display_name, avatar_url, default_comment_policy FROM user_profiles WHERE user_id=$1', [req.user!.id]);
+    const { rows: profiles } = await pool.query(ownProfileSql('display_name, avatar_url, default_comment_policy'), [req.user!.id]);
     const profile = (profiles[0] ?? {}) as Record<string,string>;
     const post = await createRecord('posts', {
       author_id:    req.user!.id,

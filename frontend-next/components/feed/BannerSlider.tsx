@@ -3,7 +3,12 @@
  * The feed's top banner as a slider of videos (owner, 27 Dec 2026; DECISIONS 2026-12-27).
  *
  * - Uploaded videos (`file` slides) play silently in the banner while their slide is shown.
- *   YouTube slides show only their thumbnail; YouTube's player loads after a tap.
+ *   YouTube slides do too (owner, 30 Dec 2026; DECISIONS 2026-12-30): YouTube's muted player loads
+ *   over the thumbnail only while the slide is shown and at least half the banner is on screen,
+ *   never with reduced motion or data saving. The pause button stops it as well.
+ * - With a YouTube slide in the list, every slide uses a taller 16:9 frame (at least 200px) with the
+ *   title and buttons below it. YouTube allows nothing in front of its player and no smaller size
+ *   (Required Minimum Functionality); one layout for all slides keeps the feed from jumping.
  * - The banner moves to the next slide every SLIDE_MS by itself. It pauses while a pointer or
  *   the keyboard focus is on it and while it is off screen, never slides with reduced motion,
  *   and stops for good once the person moves a slide by hand or opens a video (WAI-ARIA APG
@@ -20,7 +25,7 @@ import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { SLIDE_MS, type BannerSlide } from '@/lib/bannerSlides';
-import { youtubeId } from '@/lib/youtube';
+import { youtubeBannerUrl, youtubeId } from '@/lib/youtube';
 import { token } from '@/lib/colorTokens';
 
 const SWIPE = 40;
@@ -53,24 +58,42 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
   const [index, setIndex] = useState(0);
   /** Sliding by itself: on until the person pauses it, moves a slide or opens a video. */
   const [auto, setAuto] = useState(true);
+  /** The person pressed pause: YouTube slides stay on their thumbnail until they press play. */
+  const [stopped, setStopped] = useState(false);
   /** A pointer or the focus is on the banner. */
   const [holding, setHolding] = useState(false);
   const [visible, setVisible] = useState(true);
   const [playing, setPlaying] = useState<BannerSlide | null>(null);
-  const root = useRef<HTMLElement>(null);
+  /** The picture area: at least half of it must be on screen for anything to move. */
+  const frame = useRef<HTMLDivElement>(null);
+  const player = useRef<HTMLIFrameElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(false);
   const total = slides.length;
+  /** The taller layout, with nothing in front of the video. */
+  const tall = slides.some((s) => s.kind === 'youtube');
   const slide = slides[Math.min(index, total - 1)];
   const titleOf = (s: BannerSlide) => (am ? s.title.am : s.title.en);
   const sliding = auto && motionOk && !holding && visible && !playing && total > 1;
+  /** The muted YouTube player for the slide shown now, or null (thumbnail only). */
+  const youtubeSrc = slide?.kind === 'youtube' && motionOk && visible && !stopped && !playing ? youtubeBannerUrl(slide.url) : null;
+  /** Something moves by itself, so the button in the title pill pauses it (WCAG 2.2.2). */
+  const moving = (auto && total > 1) || Boolean(youtubeSrc);
 
   useEffect(() => {
-    const el = root.current;
+    const el = frame.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
-    const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.4 });
+    const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.55 });
     io.observe(el);
     return () => io.disconnect();
+  }, []);
+
+  // Someone who taps the YouTube player is watching it: stop sliding. A tap inside a frame reaches
+  // this page only as the window losing focus to that frame.
+  useEffect(() => {
+    const onBlur = () => { if (player.current && document.activeElement === player.current) setAuto(false); };
+    window.addEventListener('blur', onBlur);
+    return () => window.removeEventListener('blur', onBlur);
   }, []);
 
   useEffect(() => {
@@ -104,7 +127,6 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
 
   return (
     <section
-      ref={root}
       data-page-guide="feed-banner"
       data-testid="feed-banner"
       aria-roledescription={tr('banner.carousel', 'carousel')}
@@ -115,8 +137,11 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setHolding(false); }}
     >
       <h1 className="sr-only">{tr('feed.buildMiniWebsite', 'Build Your Mini Website.')}</h1>
+      <div className={tall ? 'rounded-2xl border border-border bg-card p-2 shadow-sm' : 'relative'}>
       <div
-        className="relative aspect-[8/3] min-h-[132px] w-full overflow-hidden rounded-2xl text-white shadow-lg shadow-primary/25"
+        ref={frame}
+        data-testid="banner-frame"
+        className={`relative w-full overflow-hidden text-white ${tall ? 'aspect-video min-h-[200px]' : 'aspect-[8/3] min-h-[132px] rounded-2xl shadow-lg shadow-primary/25'}`}
         style={{ background: token.primary }}
         onTouchStart={(e) => { swiped.current = false; start.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
         onTouchEnd={(e) => {
@@ -153,30 +178,45 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
                 playsInline
                 preload="auto"
                 data-testid="banner-clip"
-                className="h-full w-full object-cover object-right"
+                className={`h-full w-full ${tall ? 'object-contain' : 'object-cover object-right'}`}
               />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={slide.id} src={slide.thumbnail} alt="" className="h-full w-full object-cover object-right" data-testid="banner-thumbnail" />
+              <img key={slide.id} src={slide.thumbnail} alt="" className={`h-full w-full ${tall && slide.kind === 'file' ? 'object-contain' : 'object-cover object-right'}`} data-testid="banner-thumbnail" />
             )}
           </button>
+          {youtubeSrc && (
+            // YouTube's own player, whole and usable: nothing may cover it or catch its taps.
+            <iframe
+              ref={player}
+              key={slide.id}
+              src={youtubeSrc}
+              title={titleOf(slide)}
+              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+              referrerPolicy="strict-origin-when-cross-origin"
+              data-testid="banner-youtube"
+              className="absolute inset-0 h-full w-full border-none"
+            />
+          )}
         </div>
+      </div>
 
         {/* The right side stays free for the phone in the built-in clips: it starts 264/960 (27.5%) from
             the right edge, or 97px on narrow banners, where the 132px minimum height sets the size
             (DECISIONS 2026-12-28). Below sm, Get Started goes above the title for the same reason. */}
         <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex flex-col items-start gap-1.5 pb-3 pl-3 pr-[max(29%,102px)] sm:flex-row sm:items-center sm:gap-2"
+          data-testid="banner-controls"
+          className={`flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-2 ${tall ? 'pt-2' : 'pointer-events-none absolute inset-x-0 bottom-0 z-10 pb-3 pl-3 pr-[max(29%,102px)]'}`}
         >
           {isAuthenticated && (
             <Link
               href="/showroom/create"
-              className="pointer-events-auto inline-flex h-10 shrink-0 items-center rounded-xl bg-white px-4 text-sm font-bold text-primary shadow-md shadow-black/10 transition hover:bg-primary-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className={`pointer-events-auto inline-flex h-10 shrink-0 items-center rounded-xl px-4 text-sm font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${tall ? 'bg-primary text-white hover:bg-primary/90 focus-visible:outline-primary' : 'bg-white text-primary shadow-md shadow-black/10 hover:bg-primary-subtle focus-visible:outline-white'}`}
             >
               {tr('feed.getStarted', 'Get Started')}
             </Link>
           )}
-          <div className="pointer-events-auto flex h-10 min-w-0 max-w-full items-center rounded-full bg-inverse/75 text-white shadow-md backdrop-blur">
+          <div className={`pointer-events-auto flex h-10 min-w-0 max-w-full items-center rounded-full text-white ${tall ? 'bg-inverse' : 'bg-inverse/75 shadow-md backdrop-blur'}`}>
             <button
               type="button"
               onClick={() => open(slide)}
@@ -188,15 +228,15 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
               </span>
               <span className="line-clamp-2 text-[13px] font-semibold leading-4 sm:text-sm sm:leading-[18px]" data-testid="banner-title">{titleOf(slide)}</span>
             </button>
-            {total > 1 && motionOk && (
+            {(total > 1 || slide.kind === 'youtube') && motionOk && (
               <button
                 type="button"
-                onClick={() => setAuto((a) => !a)}
-                aria-label={auto ? tr('banner.pause', 'Pause the slides') : tr('banner.resume', 'Play the slides')}
-                aria-pressed={!auto}
+                onClick={() => { setAuto(!moving); setStopped(moving); }}
+                aria-label={moving ? tr('banner.pause', 'Pause the slides') : tr('banner.resume', 'Play the slides')}
+                aria-pressed={!moving}
                 className="flex h-10 w-8 shrink-0 items-center justify-center rounded-r-full border-l pr-1 sm:w-10 sm:pr-0 border-white/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
               >
-                {auto ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
+                {moving ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
               </button>
             )}
           </div>

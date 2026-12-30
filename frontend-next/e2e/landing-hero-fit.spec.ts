@@ -430,6 +430,70 @@ test('the floating guide and assistant buttons stay out of the hero and appear b
   }
 });
 
+// Decision 2026-12-29, "On phones the landing page's floating buttons tuck aside while you scroll down".
+test('on phones the floating buttons cover no text or control while the visitor scrolls down', async ({ browser }) => {
+  for (const profile of ['Small phone 320×568', 'iPhone 14']) {
+    const context = await browser.newContext(contextOptions(PROFILES[profile]));
+    const page = await context.newPage();
+    await openLanding(page, 'light');
+    await page.waitForTimeout(1200);
+    const floating = page.locator('[data-floating-launcher]');
+    const tucked = page.locator('[data-floating-launcher][data-tucked]');
+    // The page scrolls smoothly; instant jumps make each position exact.
+    // They come into view whole, then tuck as the reading goes on.
+    await page.evaluate(() => window.scrollTo({
+      top: document.querySelector('[data-testid="landing-hero"]')!.getBoundingClientRect().bottom + window.scrollY - 80, behavior: 'instant',
+    }));
+    await expect(floating).toHaveCount(2);
+    await expect(tucked).toHaveCount(0);
+    await page.evaluate(() => window.scrollBy({ top: 200, behavior: 'instant' }));
+    await expect(tucked).toHaveCount(2);
+    await page.waitForTimeout(400); // the 200 ms slide
+
+    const covered = await page.evaluate(async () => {
+      const found: string[] = [];
+      const width = document.documentElement.clientWidth;
+      const end = document.documentElement.scrollHeight - window.innerHeight;
+      for (let y = window.scrollY; y <= end; y += 120) {
+        window.scrollTo({ top: y, behavior: 'instant' });
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+        const buttons = [...document.querySelectorAll('[data-floating-launcher]')].map((b) => b.getBoundingClientRect());
+        if (buttons.length !== 2) found.push(`${buttons.length} buttons at ${y}`);
+        for (const b of buttons) if (width - b.left < 16 || width - b.left > 20) found.push(`${width - b.left}px showing at ${y}`);
+        const hits = (r: DOMRect) => buttons.some((b) => Math.min(b.right, r.right) - Math.max(b.left, r.left) > 1 && Math.min(b.bottom, r.bottom) - Math.max(b.top, r.top) > 1);
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          const parent = node.parentElement!;
+          if (!node.textContent!.trim() || parent.closest('[data-floating-launcher], header, script, style, .sr-only')) continue;
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          if ([...range.getClientRects()].some(hits)) found.push(`text "${node.textContent!.trim().slice(0, 30)}" at ${y}`);
+        }
+        for (const el of document.querySelectorAll('main a, main button, footer a, footer button, summary')) {
+          if (!el.closest('[data-floating-launcher]') && hits(el.getBoundingClientRect())) found.push(`control "${el.textContent!.trim().slice(0, 30)}" at ${y}`);
+        }
+      }
+      if (document.documentElement.scrollWidth > width) found.push('sideways scroll');
+      return found;
+    });
+    expect(covered, profile).toEqual([]);
+
+    // A tap on the edge, a little beside it even, brings both back whole; the next tap opens the chat.
+    await expect(tucked).toHaveCount(2);
+    const box = (await page.getByRole('button', { name: 'AI Assistant' }).boundingBox())!;
+    await page.touchscreen.tap(box.x - 3, box.y + box.height / 2);
+    await expect(tucked).toHaveCount(0);
+    await expect(page.locator('#ai-assistant-panel')).toHaveCount(0);
+    await page.waitForTimeout(400);
+    await page.getByRole('button', { name: 'AI Assistant' }).tap();
+    await expect(page.locator('#ai-assistant-panel')).toBeVisible();
+    await page.getByRole('button', { name: 'AI Assistant' }).tap();
+    await page.evaluate(() => window.scrollBy({ top: -600, behavior: 'instant' }));
+    await expect(tucked).toHaveCount(0);
+    await context.close();
+  }
+});
+
 // The video slider (decision 2026-12-22): on a tall phone and on a laptop, the arrows step
 // through the four videos in order (by keyboard, keeping focus at the end), each arrow is
 // active only where there is a video in its direction, the title follows, the phone plays that

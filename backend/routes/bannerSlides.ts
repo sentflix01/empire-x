@@ -10,7 +10,7 @@
  * PUT  /api/banner-slides/admin/order    — admin: { ids: [...] } in the new order.
  *
  * A `file` slide is an uploaded short MP4 (POST /api/upload, MAX_FILE_SIZE_MB) that plays silently
- * in the banner; a `youtube` slide is a YouTube link shown as a thumbnail until tapped. Media URLs
+ * in the banner; a `youtube` slide is a YouTube link that plays muted there too. Media URLs
  * must be HTTPS or this API's own /uploads/ (local storage). Every change is written to audit_logs.
  *
  * Built-in slides (`builtin_key`, added by db/migrate143.js: the banner clip and the landing page's
