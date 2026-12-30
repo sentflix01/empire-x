@@ -27,6 +27,7 @@ import NewMessageDialog from '@/components/messaging/NewMessageDialog';
 import ChoiceDialog from '@/components/messaging/ChoiceDialog';
 import { token } from '@/lib/colorTokens';
 import { CHAT_LIST_REFRESH_EVENT } from '@/lib/chatEvents';
+import { usePageAction } from '@/lib/usePageAction';
 import { useTranslation } from 'react-i18next';
 
 type Box = 'chats' | 'business' | 'requests' | 'archived';
@@ -62,6 +63,7 @@ export default function Inbox({ selectedId }: { selectedId?: string | null }) {
   const presenceLoaded = useRef(new Set<string>());
 
   useChatPresence(Boolean(user));
+  usePageAction('message', () => setShowNew(true)); // Quick actions → New message
 
   const load = useCallback(async (which: Box[], quiet = false) => {
     if (!quiet) setLoading(true);

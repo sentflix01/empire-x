@@ -69,7 +69,8 @@
 
 - `language:export` and `language:import` removed spaces at the start and end of translations, which joins texts such as
   " (done)" to the word before. A translation now takes the same ones as its English (`matchEdgeSpaces` in
-  `frontend-next/scripts/language/shared.mjs`). Three Amharic drafts that had lost theirs are restored.
+  `frontend-next/scripts/language/shared.mjs`). Three Amharic drafts that lost
+  theirs get them back on the next export.
 
 ## 2026-12-30 — New scripts are TypeScript or JavaScript
 
