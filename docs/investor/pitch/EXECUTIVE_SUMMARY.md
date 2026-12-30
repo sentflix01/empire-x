@@ -7,25 +7,15 @@
 > Proposal to move these folders out of the code repository: `project-brain/DECISIONS.md`,
 > entry 2026-12-09 "Business-confidential documents" (Proposed, owner to confirm).
 
-> **⚠ Model correction (2026-12-05) — read before using any figure here.**
-> Current facts: revenue is **business subscriptions only** —
-> Premium ETB 700, Pro ETB 1,500 per month (USD $9 / $19 only for
-> businesses outside Ethiopia), Enterprise custom (`backend/lib/subscriptionPlans.ts`).
-> Free publishes one small website; Normal (ETB 100) is no longer sold (2026-12-22).
-> Commission is **0%**, buyers pay sellers **directly**, Nodbusiness holds **no
-> customer funds** and the **wallet is retired** (decision 2026-10-16,
-> `docs/decisions/platform-model-decisions.md`). There is **no M-Pesa
-> integration** (Telebirr/CBE Birr are reached only through Chapa, for
-> subscriptions), **no template marketplace or featured-placement auction**,
-> and **no patents filed** (`docs/patent/filings/FILING_TRACKER.md`).
-> Prices such as $12/$19/$29/$49/$99, transaction-fee and marketplace revenue,
-> and the ARR/LTV figures derived from them come from the retired model. The
-> investor and finance documents also disagree with each other (Year-1 ARR of
-> $90K, $230K and $300K). **Owner action:** rebuild one financial model as the
-> single source of truth and regenerate these tables from it before sending
-> this document to anyone. Figures below are kept only as history.
+> **Rebuilt 2026-12-30. Status: funding plan accepted by the owner (2026-12-30);
+> growth cases and team cost are still assumptions.** Figures come from one model,
+> `docs/finance/investor-model.mjs`, explained in [FINANCIAL_PROJECTIONS.md](FINANCIAL_PROJECTIONS.md).
+> Facts today: no paying customers; no registered company; no patents or trademarks filed. Revenue is
+> **business subscriptions only**: Premium ETB 700, Pro ETB 1,500 a month (USD $9 / $19 outside Ethiopia),
+> Enterprise by agreement (`backend/lib/subscriptionPlans.ts`). Commission is **0%** and buyers pay sellers directly.
+> Older figures are kept under "History" and must not be used. A lawyer must review anything sent to an investor.
 
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-30
 
 > This is your one-page summary sent BEFORE the pitch deck.
 > If this doesn't capture interest, they won't open the deck.
@@ -51,6 +41,75 @@
 | SMB | Small and Medium-sized Business |
 
 ---
+
+## NODBUSINESS
+
+**One line:** Nodbusiness lets a small business build a website without code, be found by buyers, and take orders that
+buyers pay directly to the seller.
+
+### The problem
+
+More than half of the roughly 153,000 small businesses in Addis Ababa use no digital tool
+([Shega](https://shega.co/news/more-than-half-of-addis-ababas-mses-likely-operate-without-digital-tools-study-shows)).
+A website from a local agency costs about ETB 20,000–24,000. Many sellers use Telegram and Facebook, which give them
+no website of their own.
+
+### The solution
+
+- **Website builder:** ready sections, no code
+- **Discovery:** a business feed, a nearby map and search
+- **Direct orders:** buyers pay the seller by bank transfer, Telebirr or cash. Nodbusiness holds no customer money
+
+### Business model
+
+Subscriptions only. One website is free. Premium is ETB 700 and Pro ETB 1,500 a month ($9 / $19 outside Ethiopia).
+Enterprise is by agreement. Commission on orders is 0%.
+
+### Where we are
+
+- The product is built and runs as a demo. No paying customers yet
+- The company is not registered yet. No patents or trademarks are filed
+
+### Market, counted from the bottom up
+
+| Group | Businesses | If all paid, a year | First goal |
+|---|---|---|---|
+| Small businesses in Addis Ababa | 153,000 | $8.2M | 6% paying = 9,180 sellers, about $490K a year |
+| Telebirr merchants in Ethiopia | 440,100 | $23.6M | 1% paying = 4,400 sellers, about $236K a year |
+
+Uses $4.47 a month before tax for each payer. The two groups overlap. Sources: [PRICING_RESEARCH.md](../../finance/PRICING_RESEARCH.md).
+
+### Three-year projection
+
+| Case, end of year 3 | Businesses | Paying | ARR | Money needed for three years |
+|---|---|---|---|---|
+| Bad | 1,500 | 45 | $2,415 | $138K |
+| **Normal** | **8,000** | **480** | **$25,765** | **$167K** |
+| Good | 25,000 | 2,500 | $134,192 | $231K |
+
+Subscriptions alone do not cover a team in these cases. The pre-seed money is for finding out what sellers will pay for,
+and testing a second source of income.
+
+### The ask
+
+- **Raising:** $100,000 pre-seed
+- **Valuation:** $500,000–$1,500,000 pre-money, to be agreed (6–17% of the company)
+- **Use over 18 months:** team $36K, marketing $18K, company and legal $15K, hosting and tools $7K, buffer $24K
+- **Goal:** 500 published websites, 10,000 monthly users and measured proof of what sellers pay
+
+### Team and contact
+
+**[Founder name]**, CEO and founder: [most relevant experience]
+[email] | [phone] | [LinkedIn] | nodbusiness.app
+
+*Confidential.*
+
+---
+
+## History (retired figures, do not use)
+
+> Kept for the record under the "keep everything" rule. These figures assume prices and income that do not
+> exist (the old $29–$99 plans, a template marketplace, featured placement) or have no source.
 
 ## NODBUSINESS — THE GLOBAL SUPERAPP FOR BUSINESS
 
