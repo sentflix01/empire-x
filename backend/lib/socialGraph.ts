@@ -10,7 +10,7 @@
  */
 import pool from '../db/pool';
 import { isEmoji } from './emoji';
-import { PERSON_PROFILE_ORDER } from './personProfile';
+import { ownProfileSql, PERSON_PROFILE_ORDER } from './personProfile';
 
 /** The quick row shown first; any single emoji is accepted (lib/emoji.ts). */
 export const REACTIONS = ['❤️', '👍', '😂', '😮', '😢', '👏', '🔥'] as const;
@@ -68,7 +68,7 @@ export async function commentRefusal(post: { author_id: string; comment_policy?:
 /** Whether `viewer` may message `target` under the target's "who can message me". */
 export async function messageRefusal(viewer: string, target: string): Promise<string | null> {
   if (await isBlockedEitherWay(viewer, target)) return 'You can’t message this person.';
-  const { rows } = await pool.query('SELECT message_policy FROM user_profiles WHERE user_id=$1 LIMIT 1', [target]);
+  const { rows } = await pool.query(ownProfileSql('message_policy'), [target]);
   const policy = rows[0]?.message_policy ?? 'everyone';
   if (policy === 'nobody') return 'This person isn’t taking new messages.';
   if (policy === 'followers' && !(await follows(viewer, target))) return 'This person takes messages only from their followers.';

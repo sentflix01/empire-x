@@ -154,8 +154,9 @@
 **Impact:** Security fixes for the runtime; unblocks the two upgrades.
 ---
 
-### TD-030: External-data gateway re-resolves DNS after SSRF validation
-**Status:** Open (found by the 2026-12-05 docs audit, DOC-222).
+### TD-030: ~~External-data gateway re-resolves DNS after SSRF validation~~ ✅ Fixed
+**Status:** Resolved 2026-12-14. `backend/services/safeHttp.ts` (`safeHttpsRequest`) replaces `fetch` in `proxyGateway.ts` and in webhook delivery (`lib/queue.ts`). It uses Node's built-in `https` with a `lookup` that rejects any blocked address, so the address checked is the address connected to (no undici dependency needed). It also caps the response size (2 MiB; webhooks 64 KiB), which was not limited before. Tests: `backend/__tests__/safeHttp.test.ts` (including a host that resolves to loopback at connect time).
+**Original status:** Open (found by the 2026-12-05 docs audit, DOC-222).
 **Problem:** `validateUrl` (`backend/services/ssrfValidator.ts`) resolves the source hostname and checks every address, then `proxyGateway.ts` calls `fetch(url)`, which resolves the name again. A hostile DNS server with a short TTL can return a public address for the check and a private one for the fetch (DNS rebinding).
 **Fix:** Connect to the validated address: pass an undici `Agent` with a `connect.lookup` that returns the addresses `validateUrl` approved (keeping SNI and the Host header), and add a test with a stubbed resolver that changes answers between calls.
 **Impact:** SSRF into private ranges is possible for an attacker who controls a registered source's DNS. Redirects are already refused.
@@ -165,7 +166,8 @@
 ### TD-031: Production email is set to SMTP, which Render's free plan blocks
 **Status:** Open (found 2026-12-29 from the digest job's timings; provider choice is the owner's).
 **Problem:** Render's free web services cannot send on ports 25, 465 or 587 (https://render.com/docs/free). Production was last seen on SMTP (2026-12-04). Every digest attempt recorded by the scheduled job from 14 to 29 December that was not skipped waited 2 minutes and failed.
-**Impact:** Sign-up codes, password resets, order emails and digests sent from the free service cannot be delivered over SMTP.
+**Still unexplained:** nine digests that failed on 29 December counted as sent on the 30th. A digest is recorded only after its email is accepted, so some server using the production database can send. Check the current provider in `/health` (admin) and which servers use that database.
+**Impact:** Sign-up codes, password resets, order emails and digests sent from the free service over SMTP are expected to fail.
 **Fix:** Use a provider with an HTTPS API. `RESEND_API_KEY` is supported today but Resend needs a verified domain to email other people; without a domain, sending from the existing Gmail address through the Gmail API (HTTPS) is the free option to weigh.
 
 ---
