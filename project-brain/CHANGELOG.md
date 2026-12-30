@@ -1,9 +1,11 @@
 # Project Brain Changelog
 
-## 2026-12-29 — Outbound requests check the address they connect to
+## 2026-12-29 — Follow requests: focus moves only after the list is drawn
 
-- Webhooks and external data sources check the server address at the moment of connecting, so a hostile DNS server can no
-  longer switch to a private address after the check. Replies are capped at 2 MB (64 KB for webhooks). Closes TD-030.
+- Opening Friends from the follow request notice could sometimes leave the page unscrolled and unfocused, because the
+  browser's next frame could come before the list was drawn. The same could happen after Accept or Decline. Both now
+  move focus once the new list is on the page. This also fixes a test that failed now and then on main.
+- Test: `frontend-next/test/friends/followRequests.test.tsx` ("moves focus only after the list is drawn").
 
 ## 2026-12-29 — Payment status checks the reference first; code scanning stays on GitHub's default setup
 
@@ -11,6 +13,11 @@
   path to the alert fixed on 28 December.
 - Owner decision: keep GitHub's default CodeQL setup. It cannot skip test files, so alerts in tests are dismissed as
   "Used in tests" (`note/2026-12-22-code-scanning/README.md`, "Update, 29 December 2026").
+
+## 2026-12-29 — Outbound requests check the address they connect to
+
+- Webhooks and external data sources check the server address at the moment of connecting, so a hostile DNS server can no
+  longer switch to a private address after the check. Replies are capped at 2 MB (64 KB for webhooks). Closes TD-030.
 
 ## 2026-12-29 — The landing page says "Social feed" everywhere
 
