@@ -28,6 +28,7 @@ const SLIDES: BannerSlide[] = [
 
 let reduced = false;
 beforeEach(() => {
+  localStorage.clear();
   reduced = false;
   vi.useFakeTimers();
   window.matchMedia = vi.fn().mockImplementation((query: string) => ({
@@ -59,7 +60,7 @@ describe('Feed banner slider', () => {
     act(() => { vi.advanceTimersByTime(SLIDE_MS); });
     expect(title()).toBe('Order and pay the shop');
     fireEvent.click(screen.getByRole('button', { name: 'Pause the slides' }));
-    expect(screen.getByRole('button', { name: 'Play the slides' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Play the slides' })).toBeInTheDocument();
     act(() => { vi.advanceTimersByTime(SLIDE_MS * 3); });
     expect(title()).toBe('Order and pay the shop');
   });
@@ -75,6 +76,44 @@ describe('Feed banner slider', () => {
     expect(title()).toBe('Order and pay the shop');
     expect(dot).toHaveAttribute('aria-current', 'true');
     act(() => { vi.advanceTimersByTime(SLIDE_MS * 2); });
+    expect(title()).toBe('Order and pay the shop');
+  });
+
+  it('slides by default, and play starts the slides again after a pause', () => {
+    render(<BannerSlider slides={SLIDES} isAuthenticated={false} />);
+    const pause = screen.getByTestId('banner-pause');
+    expect(screen.getByTestId('banner-position').contains(pause)).toBe(true);
+    // As on a phone: the tap also leaves a pointer and the focus on the banner.
+    fireEvent.mouseEnter(screen.getByTestId('feed-banner'));
+    fireEvent.click(pause);
+    fireEvent.click(pause);
+    act(() => { vi.advanceTimersByTime(SLIDE_MS); });
+    expect(title()).toBe('Order and pay the shop');
+  });
+
+  it('pauses the uploaded clip too, and plays it again', () => {
+    render(<BannerSlider slides={SLIDES} isAuthenticated={false} />);
+    const clip = screen.getByTestId('banner-clip') as HTMLVideoElement;
+    vi.mocked(clip.pause).mockClear();
+    fireEvent.click(screen.getByTestId('banner-pause'));
+    expect(clip.pause).toHaveBeenCalled();
+    vi.mocked(clip.play).mockClear();
+    fireEvent.click(screen.getByTestId('banner-pause'));
+    expect(clip.play).toHaveBeenCalled();
+  });
+
+  it('stays paused on the next visit, until play is pressed', () => {
+    const first = render(<BannerSlider slides={SLIDES} isAuthenticated={false} />);
+    fireEvent.click(screen.getByTestId('banner-pause'));
+    first.unmount();
+    const second = render(<BannerSlider slides={SLIDES} isAuthenticated={false} />);
+    act(() => { vi.advanceTimersByTime(SLIDE_MS * 2); });
+    expect(title()).toBe('Build your mini website');
+    expect((screen.getByTestId('banner-clip') as HTMLVideoElement).autoplay).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Play the slides' }));
+    second.unmount();
+    render(<BannerSlider slides={SLIDES} isAuthenticated={false} />);
+    act(() => { vi.advanceTimersByTime(SLIDE_MS); });
     expect(title()).toBe('Order and pay the shop');
   });
 

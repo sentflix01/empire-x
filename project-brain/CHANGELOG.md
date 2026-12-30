@@ -1,5 +1,16 @@
 # Project Brain Changelog
 
+## 2026-12-30 — The feed banner's pause button is clearer and remembered
+
+- Owner decision (DECISIONS 2026-12-30): the banner slides by default; a button beside the arrows pauses the slides and the
+  video, and the device remembers it.
+
+## 2026-12-30 — One investor model, and investor documents rebuilt from it
+
+- Added `docs/finance/investor-model.mjs` and registered it as the source of investor and finance figures. All files in
+  `docs/investor/` and `docs/finance/FINANCIAL_MODEL.md` now use it; older figures stay under "History"
+  (`DECISIONS.md` 2026-12-30).
+
 ## 2026-12-30 — YouTube slides play by themselves in the feed banner
 
 - Owner decision (DECISIONS 2026-12-30): YouTube slides play muted while shown; the pause button stops them. With one in
@@ -9,6 +20,15 @@
 
 - Owner decision (DECISIONS 2026-12-30), now a working rule in `AGENTS.md`. The 12 sample photo scripts have JavaScript
   versions in `note/2026-12-11-sample-photos/scripts/`; the Python ones stay, marked superseded.
+
+## 2026-12-30 — Landing page: the floating buttons no longer come out by mistake while scrolling down
+
+- On some phone widths the cursor after the hero's line had a line of its own. When it went, after 3.8 seconds, the page
+  got a line shorter and jumped. It now takes no room and is drawn as a shadow (`HeroLine` in `LandingContent.tsx`).
+- Safari's engine then moved the page up by that line to keep the reader's place, and the buttons took it for scrolling
+  up and covered text. They now allow for it (`useTuckedWhileScrollingDown` in `AiAssistant.tsx`).
+- This made the Safari landing check fail now and then on unrelated pull requests. Tests: `AiAssistant.tuck.test.tsx`,
+  and "the hero keeps its height when the line's cursor goes" in `landing-hero-fit.spec.ts`.
 
 ## 2026-12-29 — Privacy settings always come from your own profile
 
@@ -527,6 +547,7 @@
 - Sample photos batch 126: six dark, blurred or misleading photos replaced (Music Instruments, License Assistance, Graphic Design, Study Abroad, Medical Waste, Skin Care). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 127: six dark, repeated or unclear photos replaced (Driving School, Airport Greet, Barber Supply, Roadside Help, Farm Machinery, Immigration). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 128: six dark or unclear photos replaced (Notary Public, Dairy Processing, Tour Charter, Security Services, Visa Service, Farm Software). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 129: five dark or unclear photos replaced (Tour Charter, Tattoo Studio, Gym & Fitness, Tire Shop, Data Entry). Details in `note/2026-12-11-sample-photos/README.md`.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
