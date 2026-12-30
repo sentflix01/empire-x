@@ -2,6 +2,7 @@ import pool from '../db/pool';
 import { BUILDER_SECTION_TIERS, businessTierMeetsRequirement, getBusinessSubscriptionAccess, getRequiredBusinessTier } from '../lib/businessSubscriptionPolicy';
 import { COMING_SOON_FEATURES, ENTERPRISE_PLAN, FEATURE_MIN_TIER, getPublicPlan, isBillingCurrency, isPlanKey, isTierSold, matchesPlanStripePrice, PLANS } from '../lib/subscriptionPlans';
 import { SECTION_TYPES } from '../../frontend-next/lib/builderSections';
+import { MAX_OF_ONE_SECTION, REPEATABLE_SECTIONS } from '../../frontend-next/lib/sectionCopies';
 import { getSectionPlanRequirement } from '../../frontend-next/lib/sectionPlanRequirement';
 
 jest.mock('../db/pool', () => ({ __esModule: true, default: { query: jest.fn() } }));
@@ -142,6 +143,18 @@ describe('builder section subscription requirements', () => {
     const site = (look: string) => [{ type: 'hero' }, { type: 'items', look }];
     expect(['slides', 'grid', 'list'].map((look) => getRequiredBusinessTier(site(look)))).toEqual(['premium', 'normal', 'normal']);
     expect(getSectionPlanRequirement(['hero', 'items'], null, { 'items.look': 'slides' }).tier).toBe('premium');
+  });
+
+  it('using a section more than once needs Premium, up to five times, and only for types that can repeat', () => {
+    const uses = (type: string, n: number) => [{ type: 'hero' }, ...Array.from({ length: n }, () => ({ type }))];
+    expect([1, 2, 5, 6].map((n) => getRequiredBusinessTier(uses('gallery', n)))).toEqual(['normal', 'premium', 'premium', null]);
+    expect(getRequiredBusinessTier([...uses('gallery', 2), { type: 'rooms' }])).toBe('pro');
+    for (const type of ['hero', 'contact', 'loyalty_card', 'waiting_list', 'rooms', 'menu']) expect([type, getRequiredBusinessTier([{ type }, { type }])]).toEqual([type, null]);
+    // The server and Studio have the same list.
+    const { REPEATABLE_SECTIONS: server, MAX_OF_ONE_SECTION: max } = require('../lib/builderSectionRequirements');
+    expect([...server].sort()).toEqual([...REPEATABLE_SECTIONS].sort());
+    expect(max).toBe(MAX_OF_ONE_SECTION);
+    expect(getSectionPlanRequirement(['hero', 'gallery', 'gallery~2']).tier).toBe('premium');
   });
 
   it('accepts the builder JSON payload and rejects malformed section data', () => {

@@ -17,7 +17,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import WordsMenu, { type WordsEntry } from '@/components/showroom/studio/WordsMenu';
 import SectionSettings, { HeldValue, SettingsPanel } from '@/components/showroom/studio/SectionSettings';
-import { OFF_PAGE_WORDS, itemPageWordFields, itemSettingsFields, pageWordFields, settingsFields } from '@/lib/inlineSettings';
+import { sectionToOffer } from '@/lib/sectionCopies';
+import { offPageWords, itemPageWordFields, itemSettingsFields, pageWordFields, settingsFields } from '@/lib/inlineSettings';
 import { ItemField } from '@/components/showroom/BuilderForm';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import { useLocalizedSections } from '@/lib/useLocalizedSections';
@@ -162,11 +163,11 @@ function AddSectionPicker({ after, label, editing }: { after: string; label: str
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const searchId = useId();
+  const copiesOn = useFeatureFlag('section-copies', true);
   const q = query.trim().toLowerCase();
   const groups = SECTION_GROUPS.map((g) => ({
     ...g,
-    available: g.keys.map((k) => getSection(k)).filter((s): s is SectionType => Boolean(s)
-      && !editing.activeSections.includes(s!.key)
+    available: g.keys.map((k) => getSection(sectionToOffer(editing.activeSections, k, copiesOn) ?? '')).filter((s): s is SectionType => Boolean(s)
       && (!q || `${s!.label} ${s!.key} ${s!.purpose ?? ''}`.toLowerCase().includes(q))),
   })).filter((g) => g.available.length > 0);
 
@@ -279,7 +280,7 @@ export default function PreviewSectionFrame({ sectionKey, data, index, count, ed
   const [markedText, setMarkedText] = useState('');
   const marked = useMemo(() => new Set(markedText ? markedText.split('\n') : []), [markedText]);
   const sectionWords = pageWordsOn ? pageWordFields(sectionKey, data, (k) => marked.has(k)) : [];
-  const offPage = pageWordsOn ? OFF_PAGE_WORDS[sectionKey] ?? [] : [];
+  const offPage = pageWordsOn ? offPageWords(sectionKey) : [];
   const panelFields = (localFields ?? []).filter((f) => settings.some((s) => s.key === f.key) || sectionWords.includes(f.key));
   const settingsIdBase = useId();
   const [sectionPanel, setSectionPanel] = useState<{ open: boolean; focus: string | null }>({ open: false, focus: null });

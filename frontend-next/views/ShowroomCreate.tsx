@@ -42,6 +42,7 @@ import PublishBusinessDialog, { type NewBusiness } from '@/components/showroom/P
 import PublishChecklistDialog, { type ChecklistTopic } from '@/components/showroom/PublishChecklistDialog';
 import { riskyPhrases, type RiskyHit } from '@/lib/contentRules';
 import { getBusinessCategoryForBuilder } from '@/lib/showroomCategoryMapping';
+import { withoutSection } from '@/lib/sectionCopies';
 import { getSectionPlanRequirement, keptSectionsOf } from '@/lib/sectionPlanRequirement';
 import FeedSpotlightPanel from '@/components/showroom/studio/FeedSpotlightPanel';
 import FeedSpotlightPreview from '@/components/showroom/studio/FeedSpotlightPreview';
@@ -631,11 +632,17 @@ function ShowroomCreate({
     setFormData(prev => ({ ...prev, heroBg: c1, heroBg2: c2 }));
   };
 
+  /** The first of a section that is used twice gives its place to its copy (lib/sectionCopies.ts). */
+  const takeOffPage = (key: string) => {
+    const left = withoutSection(activeSections, formData, key, getSectionType(key)?.fields.map((f) => f.key) ?? []);
+    setActiveSections(left.active);
+    if (left.fields !== formData) { setFormData(left.fields); setVersion((v) => v + 1); }
+  };
+
   const toggleSection = (key: string) => {
     pushUndo();
-    setActiveSections(prev =>
-      prev.includes(key) ? prev.filter(k => k !== key) : [...prev, key]
-    );
+    if (activeSections.includes(key)) takeOffPage(key);
+    else setActiveSections(prev => (prev.includes(key) ? prev : [...prev, key]));
   };
 
   const moveSection = (key: string, dir: number) => {
@@ -756,7 +763,7 @@ function ShowroomCreate({
   const removeSection = (key: string) => {
     if (!activeSections.includes(key)) return;
     pushUndo();
-    setActiveSections((prev) => prev.filter((k) => k !== key));
+    takeOffPage(key);
     toast.success(t("studio.previewEdit.removed", { name: localSection(key)?.label ?? key }));
   };
   /** A list moved, copied, added to or deleted from (page or form): its own Undo step. */

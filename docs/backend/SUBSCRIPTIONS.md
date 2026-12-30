@@ -44,6 +44,10 @@ level, or `photo` with `bgPhoto` from Premium. A website with a photo behind a s
 publish (402). When the plan ends the website moves to Free and stays online; visitors see the section without the photo and
 the choice stays saved (`sectionsForTier`, `sectionsFitFree` in `backend/lib/builderSectionRequirements.js`).
 
+**Using a section more than once (2026-12-30).** From Premium, 23 types (`REPEATABLE_SECTIONS`) can be on a website up to five
+times; other types stay once. Publishing a repeat on Free is refused (402). When the plan ends, `sectionsForTier` gives
+visitors the first of each type and the owner keeps the rest.
+
 **Layouts (2026-12-25).** A section with cards can have `look`: `grid` or `list` on every level, `slides` from Premium. The
 same rules apply as for a photo: 402 on Free, and when the plan ends visitors see the cards as designed.
 

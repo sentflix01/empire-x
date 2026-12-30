@@ -15,6 +15,7 @@ import PhotoField from "./PhotoField";
 import BackgroundField from '@/components/showroom/BackgroundField';
 import LayoutField from '@/components/showroom/LayoutField';
 import { styleKey } from '@/lib/sectionBackground';
+import { copyNumber } from '@/lib/sectionCopies';
 import FileField from "@/components/showroom/FileField";
 import { GOOD_TO_KNOW_KINDS } from "@/lib/goodToKnow";
 import HoursField from "./HoursField";
@@ -632,11 +633,12 @@ function BuilderFormInner({ activeSections, formData, onChange, showroomId, hero
             const sec = secKey === "hero" ? hero : getSection(secKey);
             if (!sec) return null;
 
+            // A copy has no connected data source of its own (one per type).
             // Check if this section has a repeater field — if so and showroomId is
             // available, use the enhanced SectionWithExternalSource wrapper
             const hasRepeater = sec.fields.some(f => f.type === "repeater");
 
-            if (hasRepeater && showroomId) {
+            if (hasRepeater && showroomId && copyNumber(secKey) === 1) {
               return (
                 <SectionWithExternalSource
                   key={secKey}

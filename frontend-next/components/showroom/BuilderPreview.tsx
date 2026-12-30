@@ -13,6 +13,8 @@ import BrandLogo from "@/components/brand/BrandLogo";
 import { entities } from "@/lib/api/entities";
 import { useAuth } from "@/lib/AuthContext";
 import { serializeShowroomSections } from "@/lib/showroomSectionsCodec";
+import { getSectionType } from "@/lib/builderSections";
+import { studioData } from "@/lib/sectionCopies";
 import { siteFontFamily } from "@/lib/siteFonts";
 import SamplePhotoCreditLine from "@/components/showroom/SamplePhotoCreditLine";
 import { samplePhotosIn } from "@/lib/samplePhotos";
@@ -62,19 +64,21 @@ function BuilderPreview({ formData: d, activeSections, mode, showWhatsapp, fontF
   const { t } = useTranslation();
   // A section whose values did not change keeps its object, so its frame and its
   // memoised renderer see the same data and skip their work.
+  // Studio's key of each section drawn; a copy has its own (lib/sectionCopies.ts).
+  const keys = useMemo(() => activeSections.filter((k) => getSectionType(k)), [activeSections]);
   const lastSections = useRef(new Map<string, Record<string, any>>());
   const sections = useMemo(() => {
     const prev = lastSections.current;
     const next = new Map<string, Record<string, any>>();
-    const out = (serializeShowroomSections(activeSections, d) as Array<Record<string, any>>).map((s) => {
-      const old = prev.get(String(s.type));
+    const out = (serializeShowroomSections(keys, d) as Array<Record<string, any>>).map((s, i) => {
+      const old = prev.get(keys[i]);
       const kept = old && sameSection(old, s) ? old : s;
-      next.set(String(s.type), kept);
+      next.set(keys[i], kept);
       return kept;
     });
     lastSections.current = next;
     return out;
-  }, [activeSections, d]);
+  }, [keys, d]);
   const wantsCatalogue = sections.some(s => isCatalogueSection(s.type));
   const [products, setProducts] = useState<Array<Record<string, any>>>([]);
   const [search, setSearch] = useState("");
@@ -151,10 +155,9 @@ function BuilderPreview({ formData: d, activeSections, mode, showWhatsapp, fontF
           preview
         />
         );
-        // section.type is the section's key (serializeShowroomSections).
         // Facts in their own spans, so they can be typed over (Step 10 part 1); the published site draws them as one line.
         return editing ? (
-          <PreviewSectionFrame key={String(section.type)} sectionKey={String(section.type)} data={section} index={i} count={sections.length} editing={editing}>
+          <PreviewSectionFrame key={keys[i]} sectionKey={keys[i]} data={studioData(keys[i], section)} index={i} count={sections.length} editing={editing}>
             <FactSpansProvider on={Boolean(editing.pageWords)}>{rendered}</FactSpansProvider>
           </PreviewSectionFrame>
         ) : <React.Fragment key={`${section.type}-${i}`}>{rendered}</React.Fragment>;

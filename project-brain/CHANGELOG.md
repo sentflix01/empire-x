@@ -1,5 +1,10 @@
 # Project Brain Changelog
 
+## 2026-12-30 — Use a website section more than once
+
+- Design options, step 3 (DECISIONS 2026-12-30): with Premium, 23 section types can be used up to five times each, such as
+  two photo sections. On Free, visitors see the first of each type. Flag `section_copies`.
+
 ## 2026-12-25 — Choose a layout for the cards of a website section
 
 - Design options, step 2 (DECISIONS 2026-12-25): 18 section types can show their cards as a grid or a list on every level,

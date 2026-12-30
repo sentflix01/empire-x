@@ -4956,6 +4956,28 @@ items in the open list until confirmed.
 - **Rejected:** automatic slides (people miss them and they distract); a number-of-columns setting (breaks on phones).
 - **How to reverse:** turn off the flag `section_layouts`; choices stay saved.
 
+### 2026-12-30 — Design options, step 3: use a section more than once
+
+- **Status:** The option and its level ("use a section more than once: Premium"): proposed 2026-12-23, started on the owner's
+  request (2026-12-30, "Rules OK, start step 3"). The details below: **Proposed (owner to confirm).**
+- **Decision:** from Premium, a website can use the same section again, for example two photo sections or two price lists.
+  At most 5 of one type; the limit of 40 sections on a website stays.
+- **Which 23 types:** free text, things you sell, services, photos, price list, team, questions, why choose us, how it works,
+  numbers, our work, before and after, video, call to action, good to know, files, comparison, timeline, brands, partners,
+  success stories, awards, event schedule. The others stay once: the top, About, contact, hours, the map and the menu belong to a page
+  once, and bookings, forms, stamps, memberships and the waiting list work with one set of details on the server.
+- **In Studio** the second one is offered as soon as the first is on the page, named with a number ("Photos 2") and marked
+  Premium. It starts empty and has its own words, photos, background, layout and place. The number is only for the owner: visitors see
+  the heading the owner writes. On Free it can be tried, not published.
+- **Removing the first one:** the second takes its place, so a page never needs Premium for a section that is there once.
+- **Plan ends:** the website stays online on Free, visitors see the first of each type, the others stay saved for the owner.
+- **A connected data source** stays with the first one (the table holds one source per type).
+- **Stored** as an ordinary section with `copy: 2` to `5`; no migration.
+- **Rejected:** repeating every type (two contact or booking sections would split one set of data); no maximum (very long
+  pages load slowly on a phone); copying the first section's words into the second (visitors would see the same text twice).
+- **How to reverse:** turn off the flag `section_copies`: Studio offers no more; the ones on a page stay. Code:
+  `frontend-next/lib/sectionCopies.ts`, `backend/lib/builderSectionRequirements.js`.
+
 ### 2026-12-27 — QA pass 3 fixes (T-1 to T-9)
 
 **Status:** Accepted. The owner chose "High and medium" for the QA pass 3 findings on 27 Dec 2026

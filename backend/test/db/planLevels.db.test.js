@@ -135,7 +135,7 @@ describe('website', () => {
     expect(await publishStatus(page(photo))).toEqual({ free: 402, premium: 201, pro: 201, ended: 402 });
     expect(await publishStatus(page({ look: 'slides' }))).toEqual({ free: 402, premium: 201, pro: 201, ended: 402 });
     const refused = await send(people.free.owner, people.free.business, page(photo));
-    expect(refused.body).toMatchObject({ error: 'subscription_required', requiredTier: 'premium', message: expect.stringMatching(/^A photo behind a section/) });
+    expect(refused.body).toMatchObject({ error: 'subscription_required', requiredTier: 'premium', message: expect.stringMatching(/^Using a section more than once, a photo behind a section/) });
 
     // When Premium ends the website stays online; visitors see the section without the photo, and the photo stays saved.
     const { fitsFree } = require('../../lib/freeSite');
@@ -150,6 +150,23 @@ describe('website', () => {
     await unpublishAll(business);
     expect(about(seen)).toEqual({ type: 'about', aboutTitle: 'A' });
     expect(about(own)).toMatchObject({ ...photo, look: 'slides' });
+  });
+
+  it('the same section twice: from Premium; on Free visitors see the first and the owner keeps both', async () => {
+    const page = [{ type: 'hero', title: 'T' }, { type: 'gallery', galleryTitle: 'One' }, { type: 'gallery', copy: 2, galleryTitle: 'Two' }];
+    expect(await publishStatus(page)).toEqual({ free: 402, premium: 201, pro: 201, ended: 402 });
+    const { fitsFree } = require('../../lib/freeSite');
+    const { owner, business } = people.premium;
+    const { body: site } = await send(owner, business, page);
+    expect(await fitsFree(business)).toBe(true);
+    const titles = (res) => (typeof res.body.sections === 'string' ? JSON.parse(res.body.sections) : res.body.sections).map((s) => s.galleryTitle).filter(Boolean);
+    expect(titles(await request(app).get(`/api/showrooms/slug/${site.slug}`))).toEqual(['One', 'Two']);
+    await pool.query(`UPDATE business_subscriptions SET tier = 'freemium', free_site_since = NOW() WHERE business_id = $1`, [business]);
+    const seen = titles(await request(app).get(`/api/showrooms/slug/${site.slug}`));
+    const own = titles(await request(app).get(`/api/showrooms/${site.id}`).set(as(owner)));
+    await pool.query(`UPDATE business_subscriptions SET tier = 'premium', free_site_since = NULL WHERE business_id = $1`, [business]);
+    await unpublishAll(business);
+    expect([seen, own]).toEqual([['One'], ['One', 'Two']]);
   });
 
   it('after moving from Pro to Premium, visitors no longer see the Pro sections and the owner keeps them', async () => {

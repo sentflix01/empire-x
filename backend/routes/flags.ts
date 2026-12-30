@@ -93,6 +93,7 @@ router.get([
   '/studio-section-drag',
   '/section-backgrounds',
   '/section-layouts',
+  '/section-copies',
   '/studio-add-missing-words',
   '/studio-inline-details',
   '/studio-words-menu',

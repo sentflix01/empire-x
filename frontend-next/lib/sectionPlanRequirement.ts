@@ -2,7 +2,7 @@
  * The cheapest level that can publish a set of website sections (mirrors the
  * backend's getRequiredBusinessTier, which is what actually enforces it).
  * The type of each section decides, not how many there are (owner, 23 Dec
- * 2026). The server also checks one website per business, the number of
+ * 2026), except that using one type a second time needs Premium (30 Dec 2026). The server also checks one website per business, the number of
  * products and services, and one Free business per account.
  */
 import { getSectionType, type SectionType } from './builderSections';

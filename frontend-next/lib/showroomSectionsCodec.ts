@@ -5,10 +5,11 @@
  * both use it, so a site edited in either place saves the same way.
  */
 import { getSectionType } from '@/lib/builderSections';
+import { baseKey, copyKey, copyNumber, keysFor } from '@/lib/sectionCopies';
 import { STYLE_KEYS, styleKey } from '@/lib/sectionBackground';
 
 export interface EditableSections {
-  /** Section keys in display order, e.g. ["hero", "about", "products"]. */
+  /** Section keys in display order, e.g. ["hero", "gallery", "gallery~2"] (lib/sectionCopies.ts). */
   keys: string[];
   /** Field values for every section, keyed by field key. */
   fields: Record<string, unknown>;
@@ -39,20 +40,21 @@ export function parseShowroomSections(raw: unknown): EditableSections {
     try { sections = JSON.parse(sections); } catch { sections = undefined; }
   }
   const saved: unknown[] = Array.isArray(sections) ? sections : [];
-  const keys = saved
-    .map((section) => (typeof section === 'string' ? section : (section as { type?: unknown } | null)?.type))
-    .filter((key): key is string => typeof key === 'string' && Boolean(getSectionType(key)));
-  const fields: Record<string, unknown> = Object.assign({}, ...saved
-    .filter((section): section is Record<string, unknown> => Boolean(section) && typeof section === 'object' && !Array.isArray(section))
-    .map(({ type, ...rest }) => {
+  const known = saved.flatMap((section): Array<Record<string, unknown> & { type: string }> => {
+    const data = typeof section === 'string' ? { type: section } : section;
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return [];
+    const type = (data as { type?: unknown }).type;
+    return typeof type === 'string' && type === baseKey(type) && getSectionType(type) ? [{ ...data, type }] : [];
+  });
+  const keys = keysFor(known);
+  // An unknown type's values are kept too, as before (an old draft).
+  const others = saved.filter((section): section is Record<string, unknown> => Boolean(section) && typeof section === 'object' && !Array.isArray(section)
+    && !getSectionType(String((section as { type?: unknown }).type)));
+  const fields: Record<string, unknown> = Object.assign({}, ...others.map(({ type: _type, ...rest }) => rest),
+    ...known.map(({ type: _type, copy: _copy, ...rest }, i) => Object.fromEntries(Object.entries(rest).map(([k, v]) => [
       // The background and the layout belong to their section, not to a field name of their own.
-      STYLE_KEYS.forEach((k) => {
-        if (rest[k] === undefined) return;
-        rest[styleKey(String(type), k)] = rest[k];
-        delete rest[k];
-      });
-      return rest;
-    }));
+      (STYLE_KEYS as readonly string[]).includes(k) ? styleKey(keys[i], k as (typeof STYLE_KEYS)[number]) : copyKey(k, copyNumber(keys[i])), v,
+    ]))));
   // Sites made from the premium sample before 15 Nov 2026 stored their numbers
   // as `value`; the form and the page read `number`.
   if (Array.isArray(fields.stats)) {
@@ -68,8 +70,9 @@ export function serializeShowroomSections(keys: string[], fields: Record<string,
   return keys.flatMap((key) => {
     const sec = getSectionType(key);
     if (!sec) return [];
-    const data: Record<string, unknown> = { type: key };
-    sec.fields.forEach((f) => { if (fields[f.key] !== undefined) data[f.key] = fields[f.key]; });
+    const n = copyNumber(key);
+    const data: Record<string, unknown> = { type: baseKey(key), ...(n > 1 ? { copy: n } : {}) };
+    sec.fields.forEach((f) => { if (fields[f.key] !== undefined) data[baseKey(f.key)] = fields[f.key]; });
     // "As designed" stores nothing, so an untouched section saves as before.
     STYLE_KEYS.forEach((k) => { const v = fields[styleKey(key, k)]; if (v) data[k] = v; });
     return [data];

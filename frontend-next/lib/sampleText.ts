@@ -11,6 +11,7 @@
  *
  * Only Studio imports this file (it loads every template); public pages never do.
  */
+import { copyLabel } from '@/lib/sectionCopies';
 import { BUSINESS_TAXONOMY } from '@/lib/businessTaxonomy';
 import { SECTION_TYPES, getSectionType } from '@/lib/builderSections';
 import { tx } from '@/lib/tx';
@@ -70,9 +71,9 @@ export function findSampleText(sections: ReadonlyArray<Record<string, unknown>>,
   const hits: SampleTextHit[] = [];
   for (const s of sections) {
     const type = String(s.type);
-    const shown = Object.fromEntries(Object.entries(s).filter(([k]) => k !== 'type').map(([k, v]) => [k, visible(type, k, v, hiddenItemFields)]));
+    const shown = Object.fromEntries(Object.entries(s).filter(([k]) => k !== 'type' && k !== 'copy').map(([k, v]) => [k, visible(type, k, v, hiddenItemFields)]));
     const found = [...collectSampleText(shown)].find((t) => known.has(t));
-    if (found) hits.push({ section: sectionLabel(type), text: found });
+    if (found) hits.push({ section: copyLabel(sectionLabel(type), s.copy), text: found });
   }
   return hits;
 }

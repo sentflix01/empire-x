@@ -6,6 +6,8 @@ import {
   FileText, CalendarHeart, BadgeCheck, UserPlus, GraduationCap, ClipboardList, Table, Download, Timer, Columns3, Milestone, Calculator, BellRing, Stamp, IdCard, Car, PackageSearch, PawPrint, MapPinned,
   ArrowLeftRight, BarChart2, BedDouble, CalendarDays, ChefHat, Gift, HardHat, Heart, Hotel, Map as MapIcon, Sprout, Store, Truck,
 } from 'lucide-react';
+import { sectionToOffer } from '@/lib/sectionCopies';
+import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import { type SectionType } from '@/lib/builderSections';
 import { gapAt, placeFromGap } from '@/lib/sectionOrder';
 import { useLocalizedSections } from '@/lib/useLocalizedSections';
@@ -110,13 +112,14 @@ export default function SectionsPanel({ activeSections, onToggle, onMove, comple
   const onPage = activeSections.map((k) => getSection(k)).filter((s): s is SectionType => Boolean(s));
   const surface = dark ? 'bg-inverse text-inverse-foreground/70' : 'bg-card text-foreground';
   const line = dark ? 'border-foreground/20' : 'border-border/60';
+  const copiesOn = useFeatureFlag('section-copies', true);
   const [query, setQuery] = useState('');
   const searchId = useId();
   const q = query.trim().toLowerCase();
   const matches = (sec: SectionType) => !q || `${sec.label} ${sec.key} ${sec.purpose ?? ''}`.toLowerCase().includes(q);
   const groups = SECTION_GROUPS.map((group) => ({
     ...group,
-    available: group.keys.map((k) => getSection(k)).filter((s): s is SectionType => Boolean(s) && !activeSections.includes(s!.key) && matches(s!)),
+    available: group.keys.map((k) => getSection(sectionToOffer(activeSections, k, copiesOn) ?? '')).filter((s): s is SectionType => Boolean(s) && matches(s!)),
   }));
   const noMatch = q !== '' && groups.every((g) => g.available.length === 0);
 

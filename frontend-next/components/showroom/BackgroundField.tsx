@@ -5,13 +5,14 @@ import { useTranslation } from 'react-i18next';
 import PhotoField from '@/components/showroom/PhotoField';
 import StyleChoices from '@/components/showroom/StyleChoices';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
+import { baseKey } from '@/lib/sectionCopies';
 import { BACKGROUND_CLASS, SECTION_BACKGROUNDS, hasBackgroundChoice, styleKey } from '@/lib/sectionBackground';
 
 /** "Background" of a section in Studio: named looks for everyone, a photo with Premium. */
 function BackgroundField({ secKey, bg, photo, onChange }: { secKey: string; bg: unknown; photo: unknown; onChange: (key: string, value: unknown) => void }) {
   const { t } = useTranslation();
   const on = useFeatureFlag('section-backgrounds', true);
-  if (!on || !hasBackgroundChoice(secKey)) return null;
+  if (!on || !hasBackgroundChoice(baseKey(secKey))) return null;
   const chosen = SECTION_BACKGROUNDS.find((k) => k === bg) ?? '';
   return (
     <StyleChoices id={`background-${secKey}`} title={t('builder.background.title')} value={chosen} onChoose={(v) => onChange(styleKey(secKey, 'bg'), v)}

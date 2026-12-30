@@ -36,6 +36,15 @@ const KNOWN_SECTIONS = new Set(Object.values(BUILDER_SECTION_TIERS).flat());
 const PREMIUM_SECTIONS = new Set(BUILDER_SECTION_TIERS.premium);
 const PRO_SECTIONS = new Set(BUILDER_SECTION_TIERS.pro);
 
+// Types a website can use more than once (design options, DECISIONS 2026-12-30), from Premium. The others work with one
+// set of data on the server (bookings, forms, stamps) or belong to the page once. Same list: frontend lib/sectionCopies.ts.
+const REPEATABLE_SECTIONS = new Set([
+  'free_text', 'items', 'services', 'gallery', 'pricing', 'team', 'faq', 'features', 'process', 'stats',
+  'portfolio', 'before_after', 'video', 'cta', 'info_table', 'downloads', 'compare', 'journey', 'brands',
+  'partners', 'caseStudies', 'awards', 'event_schedule',
+]);
+const MAX_OF_ONE_SECTION = 5;
+
 function normalizeSections(value) {
   let parsed = value;
   if (typeof parsed === 'string') {
@@ -43,13 +52,15 @@ function normalizeSections(value) {
   }
   if (!Array.isArray(parsed) || parsed.length === 0) return null;
   const sections = [];
-  const seen = new Set();
+  const seen = new Map();
   for (const value of parsed) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
     const key = value.type ?? value.key;
     if (typeof key === 'string' && RETIRED_SECTIONS.has(key)) continue;
-    if (typeof key !== 'string' || !KNOWN_SECTIONS.has(key) || seen.has(key)) return null;
-    seen.add(key);
+    if (typeof key !== 'string' || !KNOWN_SECTIONS.has(key)) return null;
+    const uses = (seen.get(key) ?? 0) + 1;
+    if (uses > (REPEATABLE_SECTIONS.has(key) ? MAX_OF_ONE_SECTION : 1)) return null;
+    seen.set(key, uses);
     sections.push(value);
   }
   return sections.length ? sections : null;
@@ -75,12 +86,16 @@ const hasPhotoBackground = (section) => section?.bg === 'photo' && typeof sectio
 const hasSlides = (section) => section?.look === 'slides';
 const hasPremiumStyle = (section) => hasPhotoBackground(section) || hasSlides(section);
 
+const typeOf = (section) => String(section?.type ?? section?.key);
+/** Whether this section is a second or later use of its type. */
+const isRepeat = (section, i, list) => list.findIndex((s) => typeOf(s) === typeOf(section)) < i;
+
 /** 'normal' means it publishes on Free (lib/freeSite.ts). The Normal plan itself is not sold. */
 function getRequiredBusinessTier(value, kept) {
   const sections = normalizeSections(value);
   if (!sections) return null;
   const highest = sections.map((s) => sectionTier(String(s.type ?? s.key), kept)).reduce((a, b) => (RANK[b] > RANK[a] ? b : a));
-  if (highest === 'freemium') return sections.some(hasPremiumStyle) ? 'premium' : 'normal';
+  if (highest === 'freemium') return sections.some(hasPremiumStyle) || sections.some(isRepeat) ? 'premium' : 'normal';
   return highest;
 }
 
@@ -96,7 +111,8 @@ function sectionsForTier(value, tier, kept) {
   let list = value;
   if (typeof list === 'string') { try { list = JSON.parse(list); } catch { return value; } }
   if (!Array.isArray(list)) return value;
-  const included = list.filter((section) => tierIncludesSection(tier, String(section?.type ?? section?.key), kept));
+  // Below Premium the first of each type is shown; the repeats stay saved.
+  const included = list.filter((section, i) => tierIncludesSection(tier, typeOf(section), kept) && (RANK[tier] >= RANK.premium || !isRepeat(section, i, list)));
   // Below Premium a section keeps its words and loses only the photo behind it or the slides; the choice stays saved.
   const plain = RANK[tier] >= RANK.premium || !included.some(hasPremiumStyle) ? included : included.map((section) => {
     if (!hasPremiumStyle(section)) return section;
@@ -110,6 +126,7 @@ function sectionsForTier(value, tier, kept) {
 }
 
 module.exports = {
+  REPEATABLE_SECTIONS, MAX_OF_ONE_SECTION,
   sectionsFitFree,
   hasPhotoBackground, sectionsForTier, sectionTier, tierIncludesSection, BUILDER_SECTION_TIERS, EARLIER_SECTION_TIERS,
   KNOWN_SECTIONS, RETIRED_SECTIONS, normalizeSections, getRequiredBusinessTier,

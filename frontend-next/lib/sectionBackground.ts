@@ -9,6 +9,7 @@
  * The level of a photo is enforced by backend/lib/builderSectionRequirements.js.
  */
 import { sectionLayout } from './sectionLayout';
+import { baseKey } from './sectionCopies';
 
 export const SECTION_BACKGROUNDS = ['white', 'grey', 'blue', 'violet', 'green', 'sand', 'rose', 'photo'] as const;
 export type SectionBackgroundKind = (typeof SECTION_BACKGROUNDS)[number];
@@ -42,7 +43,7 @@ export function sectionBackground(section: Record<string, unknown> | null | unde
 /** Whether one of these sections uses a Premium style (a photo behind it, or slides), from Studio's flat map of fields. */
 export function usesPremiumStyle(sectionKeys: readonly string[], fields: Record<string, unknown> | null | undefined): boolean {
   return Boolean(fields) && sectionKeys.some((key) => {
-    const section = { type: key, bg: fields![styleKey(key, 'bg')], bgPhoto: fields![styleKey(key, 'bgPhoto')], look: fields![styleKey(key, 'look')] };
+    const section = { type: baseKey(key), bg: fields![styleKey(key, 'bg')], bgPhoto: fields![styleKey(key, 'bgPhoto')], look: fields![styleKey(key, 'look')] };
     return sectionBackground(section)?.kind === 'photo' || sectionLayout(section) === 'slides';
   });
 }

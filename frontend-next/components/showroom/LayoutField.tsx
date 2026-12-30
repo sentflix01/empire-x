@@ -4,6 +4,7 @@ import { GalleryHorizontal, LayoutGrid, List } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import StyleChoices from '@/components/showroom/StyleChoices';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
+import { baseKey } from '@/lib/sectionCopies';
 import { SECTION_LAYOUTS, hasLayoutChoice } from '@/lib/sectionLayout';
 import { styleKey } from '@/lib/sectionBackground';
 
@@ -13,7 +14,7 @@ const ICONS = { grid: LayoutGrid, list: List, slides: GalleryHorizontal } as con
 function LayoutField({ secKey, look, onChange }: { secKey: string; look: unknown; onChange: (key: string, value: unknown) => void }) {
   const { t } = useTranslation();
   const on = useFeatureFlag('section-layouts', true);
-  if (!on || !hasLayoutChoice(secKey)) return null;
+  if (!on || !hasLayoutChoice(baseKey(secKey))) return null;
   return (
     <StyleChoices id={`layout-${secKey}`} title={t('builder.layout.title')} value={SECTION_LAYOUTS.find((k) => k === look) ?? ''}
       onChoose={(v) => onChange(styleKey(secKey, 'look'), v)}
