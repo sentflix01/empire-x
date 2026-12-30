@@ -5279,6 +5279,24 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **Consequences:** `frontend-next/components/AiAssistant.tsx`, `test/AiAssistant.tuck.test.tsx`,
   `e2e/landing-hero-fit.spec.ts`, `docs/Production/frontend-next/components/AiAssistant.md`.
 
+### 2026-12-30 — New scripts are TypeScript or JavaScript; the sample photo scripts move from Python
+
+- **Status:** Accepted (owner, 30 Dec 2026: "yes, add the rule and convert the 12 photo scripts").
+- **Decision owner:** Project owner
+- **Problem:** the app is TypeScript and JavaScript, but 17 helper scripts were written in Python with no recorded reason.
+  Twelve of them write or feed the sample photo files the frontend uses, so the team needed a second language to change them.
+- **Decision:** all new code, scripts included, is TypeScript or JavaScript; another language needs the owner's approval
+  first (`AGENTS.md`). SQL migrations and short shell scripts stay as they are. The 12 sample photo scripts now have
+  `.mjs` versions, which are the ones to use and edit. No new package: contact sheets use `sharp`, already in `frontend-next/`.
+- **Kept:** the 12 Python files stay beside the new ones, marked superseded. The other five Python scripts (three from the
+  audit of 5 Nov, `brief.py`, `budget.py`) stay in Python: they are finished work or rarely used, and the app does not use them.
+- **Checked:** the photo lists hold the same values in the same order; both versions wrote identical library files on the
+  same input. `gen.mjs` was compared on a stand-in search cache, because the real one is not in Git.
+- **Options rejected:** converting all 17 (no gain for finished work); keeping both versions in use (two lists to keep equal).
+- **How to reverse:** copy later changes from the `picks*.mjs` lists back to the `.py` ones, then remove the superseded notes.
+- **Consequences:** `AGENTS.md`, `note/2026-12-11-sample-photos/` (scripts and README), comments in
+  `frontend-next/lib/samplePhotoLibrary.ts`, `samplePhotoCredits.ts` and `sampleCommonsPhotos.ts`.
+
 ### 2026-12-30 — YouTube slides play by themselves in the feed banner
 
 - **Status:** Accepted (owner, 30 Dec 2026: "make it auto play the added youtube link on the banner", then "Build a taller

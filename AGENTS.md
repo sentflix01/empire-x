@@ -15,6 +15,11 @@ and tests before changing behavior.
 - Keep validation, authentication, authorization, persistence, and business
   rules on the backend. Keep presentation and interaction concerns on the
   frontend. Follow existing typed contracts and validation patterns.
+- Write all new code in TypeScript or JavaScript, including scripts, tools and
+  generators (`.ts` or `.mjs`, run with Node). Do not add Python or another
+  language unless the owner approves that exception first; SQL migrations and
+  short shell scripts are fine. See `project-brain/DECISIONS.md`, entry
+  2026-12-30.
 - For behavior changes, update directly related docs and tests in the same
   change. Record durable architecture or product decisions in
   `project-brain/DECISIONS.md`; put temporary investigation notes in
