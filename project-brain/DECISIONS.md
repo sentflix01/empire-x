@@ -5238,6 +5238,25 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **Consequences:** `components/AiAssistant.tsx`, `app/globals.css` (flip styles removed), `components/AiAssistant.test.tsx`,
   `components/showroom/BuilderForm.tsx` (`heroTitleLabel`), `components/profile/WebsiteSectionsPanel.tsx`.
 
+### 2026-12-29 — The page guide shows only what is on the page
+
+- **Status:** Accepted (owner, 29 Dec 2026: "Fix guide basics first", after the page guide audit).
+- **Decision owner:** Project owner
+- **Problem:** 95 of the guide's 223 texts described controls it could not find. Each one was waited for 2 seconds, on some
+  pages over a dark screen with no card (10 seconds on Plan and billing), and Back could not get past them. Some texts
+  were false, such as "Add funds" in a wallet that takes no money (`note/2026-12-29-page-guide-audit/README.md`).
+- **Decision:** the guide lists and counts only controls that are on the page now. A page without any of its own steps gets
+  the general ones; without those, one card says there is no guide yet. Opened by itself, it first waits, unseen, for the
+  page. False texts people could see are corrected; the steps "Trending now" (Explore) and "Switch tabs" (Friends) are left out because
+  they pointed at a title. Editing a business or product has its own last step. The Amharic of changed texts shows in
+  English until the translator approves it.
+- **Options rejected:** removing the steps that cannot show yet (their texts are the starting point for the next part);
+  keeping the wait but showing a loading card.
+- **Open (owner):** markers on the exact fields and buttons, page by page, and a test that every step has one.
+- **How to reverse:** `viewOf` and `findTarget` in `frontend-next/components/PageGuide.tsx`.
+- **Consequences:** `components/PageGuide.tsx`, `views/Marketplace.tsx`, `views/Search.tsx`, `locales/en.json`, `language/`,
+  `test/PageGuide.steps.test.tsx`, `docs/product/PAGE_GUIDED_TOURS.md`.
+
 ### 2026-12-29 — On phones the landing page's floating buttons tuck aside while you scroll down
 
 - **Status:** Accepted (owner, 29 Dec 2026, "Build the tucking", after a preview in English and Amharic). It narrows the

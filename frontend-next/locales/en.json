@@ -3813,8 +3813,8 @@
         "description": "See public businesses and the marketplace as a guest. Sign up later to like, follow, and buy."
       },
       "landingStats": {
-        "title": "What's included",
-        "description": "Six merchant tools, 27+ showroom templates, a 24/7 AI assistant, and one connected platform."
+        "title": "Who it is for",
+        "description": "Shops, services, creators, schools and more. See what each kind can make here."
       },
       "landingModules": {
         "title": "All tools in one place",
@@ -3838,11 +3838,11 @@
       },
       "registerPassword": {
         "title": "Choose a password",
-        "description": "Pick a strong password. It must match the confirm field below."
+        "description": "Use 8 or more characters and avoid common passwords."
       },
       "registerConfirm": {
-        "title": "Confirm your password",
-        "description": "Re-enter the same password to make sure it is correct."
+        "title": "Check your password",
+        "description": "Tap the eye to see what you typed, so there is no mistake."
       },
       "registerTerms": {
         "title": "Terms of Service",
@@ -3886,23 +3886,23 @@
       },
       "onboardWelcome": {
         "title": "You're in — welcome!",
-        "description": "This quick setup helps Nodbusiness personalise your experience. It only takes a moment."
+        "description": "One short question and you are ready. It only takes a moment."
       },
       "onboardName": {
         "title": "Your display name",
         "description": "This is how other users will see you across the platform."
       },
       "onboardType": {
-        "title": "Personal or Business?",
-        "description": "Choose Personal to browse and buy, or Business to sell and create a showroom."
+        "title": "Type your name",
+        "description": "Type the name you want people to see. You can change it any time."
       },
       "onboardContinue": {
-        "title": "Continue to your Feed",
-        "description": "Tap Continue when you are ready. You can update everything later in Settings."
+        "title": "Continue",
+        "description": "Tap Continue when you are ready. You can change your name later in Edit Profile."
       },
       "feedBanner": {
-        "title": "Build a showroom",
-        "description": "Tap Get Started to create a mini website for your business — pick a template and go live in minutes."
+        "title": "What you can do here",
+        "description": "See how to build a website for your business. Tap Get Started to make your own."
       },
       "feedContent": {
         "title": "Nodbusiness announcements",
@@ -3930,7 +3930,7 @@
       },
       "feedEnd": {
         "title": "Feed tour complete",
-        "description": "Explore the sidebar to visit Marketplace, Messages, or your Profile."
+        "description": "Use the menu to visit the Marketplace, Messages or your Profile."
       },
       "marketplaceHeading": {
         "title": "The Marketplace",
@@ -3946,7 +3946,7 @@
       },
       "marketplaceProducts": {
         "title": "Product cards",
-        "description": "Each card shows the price and seller. Tap a card to see full details and buy."
+        "description": "Each card shows the photo, name and price. Tap a card to see full details and buy."
       },
       "marketplaceEnd": {
         "title": "Marketplace done",
@@ -3965,8 +3965,8 @@
         "description": "Tap any result to open it. Results update as you type."
       },
       "searchEmpty": {
-        "title": "No results yet",
-        "description": "If nothing appears, check the spelling or try a different filter tab."
+        "title": "Start typing",
+        "description": "Type at least 2 letters and the results appear here."
       },
       "profileHeader": {
         "title": "Your profile",
@@ -3997,8 +3997,8 @@
         "description": "On Personal, tap Edit to change your own details. On Business, tap Manage business."
       },
       "profileCreateShowroom": {
-        "title": "Add a showroom",
-        "description": "Tap the + button to create a new showroom for one of your businesses."
+        "title": "Create a business",
+        "description": "Tap here to add your business. It then gets its own page and website."
       },
       "profileEnd": {
         "title": "Profile tour done",
@@ -4070,11 +4070,11 @@
       },
       "ordersEnd": {
         "title": "Orders tour done",
-        "description": "Open the Wallet tour to see payment history and manage your balance."
+        "description": "Buyers pay the seller directly. Open an order to see its details and what to do next."
       },
       "walletBalance": {
         "title": "Your wallet balance",
-        "description": "This is the amount available to spend or transfer in your Nodbusiness wallet."
+        "description": "This is what is left in your wallet. You can withdraw it to your bank account."
       },
       "walletCurrency": {
         "title": "Currency display",
@@ -4085,20 +4085,20 @@
         "description": "Every incoming and outgoing payment is listed here with date and status."
       },
       "walletFilter": {
-        "title": "Filter transactions",
-        "description": "Filter by date, type, or status to find a specific payment."
+        "title": "History and Withdraw",
+        "description": "History lists what came in and went out. Withdraw sends your balance to your bank account."
       },
       "walletTopup": {
-        "title": "Add funds",
-        "description": "Top up your wallet with Stripe or Chapa using the Add Funds button."
+        "title": "No top-ups",
+        "description": "The wallet does not take money in. Buyers pay sellers directly."
       },
       "walletPayout": {
-        "title": "Withdraw funds",
-        "description": "Move your wallet balance to a bank account or mobile money with Withdraw."
+        "title": "Withdraw your balance",
+        "description": "Fill in the amount, bank name and account number, then tap Request Withdrawal."
       },
       "walletEnd": {
         "title": "Wallet tour done",
-        "description": "Use your wallet balance at checkout in the Marketplace or to pay for subscriptions."
+        "description": "Payments for orders are on the Orders page, not in the wallet."
       },
       "messagesHeader": {
         "title": "Your messages",
@@ -4133,8 +4133,8 @@
         "description": "Write here and press Enter or the send button to deliver your message."
       },
       "chatAttachments": {
-        "title": "Send a file",
-        "description": "Tap the attachment icon to share an image or file in the conversation."
+        "title": "Send photos",
+        "description": "Tap here to share photos in the conversation."
       },
       "chatEnd": {
         "title": "Chat tour done",
@@ -4158,11 +4158,11 @@
       },
       "notifEnd": {
         "title": "Notifications done",
-        "description": "Adjust which notifications you receive in Settings → Notifications."
+        "description": "Turn push notifications on or off in Settings."
       },
       "friendsHeader": {
-        "title": "Friends and followers",
-        "description": "See who follows you, who you follow, and people you might know."
+        "title": "Friends",
+        "description": "See the people you follow, people you may want to follow, and friends you share."
       },
       "friendsTabs": {
         "title": "Switch tabs",
@@ -4170,7 +4170,7 @@
       },
       "friendsSuggestions": {
         "title": "People you may know",
-        "description": "These are accounts with mutual connections or shared interests."
+        "description": "Tap Follow to see someone's posts in your feed."
       },
       "friendsFollowBtn": {
         "title": "Follow or unfollow",
@@ -4397,8 +4397,8 @@
         "description": "Tap Create to register the business. You can add products and a showroom next."
       },
       "bizCreateEnd": {
-        "title": "Business created",
-        "description": "Start the Showroom Creation tour to build your mini website."
+        "title": "Before you finish",
+        "description": "Check the details, then tap Create Business. You can build its website next."
       },
       "inventoryHeader": {
         "title": "Your inventory",
@@ -4406,7 +4406,7 @@
       },
       "inventoryAddBtn": {
         "title": "Add a product",
-        "description": "Tap Add Product to list a new item in your inventory and Marketplace."
+        "description": "Tap Add a product to put a new item in your list and in the Marketplace."
       },
       "inventorySearch": {
         "title": "Search products",
@@ -4425,8 +4425,8 @@
         "description": "Select multiple products to publish, archive, or delete them together."
       },
       "inventoryEnd": {
-        "title": "Inventory done",
-        "description": "Add your first product to make it available in the Marketplace."
+        "title": "Products done",
+        "description": "Keep prices and stock up to date here, so buyers see what is really available."
       },
       "productCreateTitle": {
         "title": "Product name",
@@ -4457,12 +4457,12 @@
         "description": "Publish makes the product live. Save as Draft hides it until you are ready."
       },
       "productCreateEnd": {
-        "title": "Product done",
-        "description": "Your product is live in the Marketplace. Check Inventory to manage it."
+        "title": "Before you finish",
+        "description": "Check the name, price and photos, then tap Publish Product to put it in the Marketplace."
       },
       "scanViewfinder": {
-        "title": "Scan a product",
-        "description": "Point your camera at a product barcode or QR code to find it in the Marketplace."
+        "title": "Scan your products",
+        "description": "Point your camera at a barcode. Products you already sell get +1 stock; new ones just need a price."
       },
       "scanTorch": {
         "title": "Torch",
@@ -4659,6 +4659,26 @@
       "devopsHealth": {
         "title": "Health checks",
         "description": "Service status for the API, database, Redis, and storage are shown here."
+      },
+      "profileOtherHeader": {
+        "title": "This profile",
+        "description": "The name, photo and cover of this person or business."
+      },
+      "profileOtherToggle": {
+        "title": "Switch views",
+        "description": "Personal shows the person. Business shows their shop."
+      },
+      "productEditEnd": {
+        "title": "Before you finish",
+        "description": "Check your changes, then tap Update Product to save them."
+      },
+      "bizEditEnd": {
+        "title": "Before you finish",
+        "description": "Check your changes, then tap Update Business to save them."
+      },
+      "noGuide": {
+        "title": "No guide here yet",
+        "description": "This page does not have a step by step guide yet. Close this card to go on."
       }
     }
   },

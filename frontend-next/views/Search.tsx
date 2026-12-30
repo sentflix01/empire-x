@@ -277,7 +277,7 @@ function Search() {
         {/* ── Results sections ── */}
 
         {results.users?.length > 0 && (tab === "all" || tab === "users") && (
-          <CollapsibleSection data-page-guide="search-results" title={t('search.people')} icon={Users} count={results.users.length} sectionKey="users" expandedSections={expandedSections} setExpandedSections={setExpandedSections}>
+          <CollapsibleSection title={t('search.people')} icon={Users} count={results.users.length} sectionKey="users" expandedSections={expandedSections} setExpandedSections={setExpandedSections}>
             {results.users.map(u => (
               <Link key={u.id} href={`/profile/${u.user_id}`}
                 className="flex items-center gap-3 p-3 rounded-xl hover:bg-secondary/50 transition-colors">
@@ -435,7 +435,7 @@ function CollapsibleSection({
   const hiddenCount = effectiveCount - 5;
 
   return (
-    <div className="mb-5">
+    <div data-page-guide="search-results" className="mb-5">
       <div className="flex items-center gap-2 mb-2 px-1">
         <Icon className="w-4 h-4 text-primary" />
         <h2 className="text-sm font-semibold">{title}</h2>

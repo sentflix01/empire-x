@@ -219,7 +219,7 @@ function Marketplace({ initialPage = null }: { initialPage?: MarketplaceInitialP
 
         {/* Products Grid */}
         {loading ? (
-          <div data-page-guide="marketplace-products" className="grid grid-cols-2 md:grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
             {Array.from({ length: 6 }).map((_, i) => <ProductSkeleton key={i} />)}
           </div>
         ) : filtered.length === 0 ? (
@@ -230,7 +230,7 @@ function Marketplace({ initialPage = null }: { initialPage?: MarketplaceInitialP
           </div>
         ) : (
           <>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+          <div data-page-guide="marketplace-products" className="grid grid-cols-2 md:grid-cols-3 gap-3">
             {filtered.map(product => {
               const images = parseImages(product.images);
               return (
