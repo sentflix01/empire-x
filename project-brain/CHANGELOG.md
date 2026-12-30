@@ -1,5 +1,11 @@
 # Project Brain Changelog
 
+## 2026-12-30 — Investor documents: break-even, seller value and legal pages corrected
+
+- `docs/finance/investor-model.mjs` now also shows the value of a seller after the cost of free websites, the real marketing
+  cost for each new payer, and that no size tested breaks even. The documents say so. The startup law, SAFE example and
+  accelerator terms were updated (`DECISIONS.md` 2026-12-30, "One investor model", update).
+
 ## 2026-12-30 — The feed banner's pause button is clearer and remembered
 
 - Owner decision (DECISIONS 2026-12-30): the banner slides by default; a button beside the arrows pauses the slides and the

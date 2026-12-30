@@ -64,6 +64,16 @@ $150,000 together with a local partner ([Chambers](https://chambers.com/practice
 The rules changed in 2024 and 2025, so **a lawyer must confirm today's rule**. If it applies, small cheques from foreign or
 diaspora investors may need another route, for example a company abroad.
 
+**The 2025 startup law may change this.** Startup Proclamation No. 1396/2025 exempts *foreign startups and startup ecosystem
+builders* from that minimum ([Mekdes & Associates, Jan 2026](https://www.legal500.com/intelligence/ethiopia/corporate-commercial-law/ethiopia%27s-new-startup-proclamation-no-1396-2025)).
+The article does not say whether one foreign or diaspora person who invests in an Ethiopian startup is covered. **Ask the lawyer.**
+
+**Apply for the startup certificate.** The same law gives a company with a certificate from the Ministry of Innovation and
+Technology income tax relief, access to a credit guarantee and a startup grant, and lets its investors deduct losses.
+Conditions listed in the article: under five years old, an innovative technology product that can grow, proof that the
+company owns it, founders hold at least 25%, and not a public company. The certificate lasts two years and can be renewed.
+Ask the lawyer whether the exemption above also needs this certificate.
+
 ---
 
 ## 2. Pre-Seed Round ($100K)
@@ -115,8 +125,8 @@ Small venture capital funds specifically focused on African startups:
 **4. Accelerator Programs (Get $ + Mentorship)**
 Apply to accelerators that provide funding + support:
 ```text
-→ Y Combinator (ycombinator.com): standard deal is $125K for 7% plus a $375K uncapped SAFE with MFN (check current terms). Apply.
-→ Techstars Africa: $120K for 6% equity
+→ Y Combinator (ycombinator.com): $500K: $125K for 7%, plus $375K on an uncapped MFN SAFE (checked 2026-12-30). Apply.
+→ Techstars: $220K ($20K for 5%, plus $200K uncapped MFN SAFE). The Lagos programme closed in late 2024; apply to another one
 → Google for Startups Africa: Non-dilutive support + credits
 → AWS Startups (aws.amazon.com/startups): Credits, not equity
 → Founders Factory Africa: Investment + resources
@@ -144,7 +154,7 @@ does not include a full founder salary.
 
 ### When to Raise
 After hitting Phase 1 targets:
-- 10,000 Monthly Active Users
+- 10,000 Monthly Active Users (a target set by judgement: the model counts businesses, not buyers)
 - 500 published showrooms
 - Measured income per seller from real payments
 - A second source of income that already sells (Enterprise, set-up help or sellers abroad)
@@ -172,7 +182,7 @@ This qualifies for impact investment:
 → Mastercard Foundation: mastercardfdn.org
 → IFC (World Bank Group): ifc.org
 → African Development Bank (AfDB): afdb.org
-→ Development Innovation Ventures (formerly at USAID; USAID was largely dismantled in 2025 — verify where DIV now sits)
+→ Development Innovation Ventures: do not plan on it. It was a USAID programme, and we could not confirm that it still takes applications
 ```
 
 **Government Grants (Ethiopia):**
@@ -193,7 +203,7 @@ This qualifies for impact investment:
 | Structure | Shares, or a SAFE with a **post-money** cap of $4.5M for the same 11.1%. A $4M post-money cap would sell 12.5% |
 | Use, 24 months | Team $200K, growth $150K, operations and legal $75K, buffer $75K |
 
-Subscriptions would need about 9,700 payers to carry this spending. **Do not raise it until another source of income sells.**
+Subscriptions would need about 9,700 payers to carry this spending, and only if it stopped growing. **Do not raise it until another source of income sells.**
 
 ---
 

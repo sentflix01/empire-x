@@ -5301,6 +5301,13 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **Open (owner):** the growth cases, team cost, exact price, company country, and which second source of income to test.
 - **How to reverse:** restore `docs/investor/`, `docs/finance/FINANCIAL_MODEL.md` and `docs/README.md` from commit `549ea6c`
   and remove the model file.
+- **Update 2026-12-30 (audit of the rebuilt documents, asked for by the owner):** the funding plan and the model's totals did
+  not change. Three claims were too positive and are corrected: 1,850 payers was called enough to cover the team, but the model
+  has no break-even up to 100,000 businesses; a payer is worth about $30 (1.9 to 1) after the cost of free websites, not $54
+  (3.3 to 1); and marketing costs about $351 for each new payer in year 1 of the normal case, not $16. Startup Proclamation
+  1396/2025 was added from a law firm's article, not the law itself; a lawyer must say whether it covers a single foreign
+  investor. **Open (owner):** lower the $16 limit to about $10, and apply for the startup certificate. To reverse: revert the
+  change.
 
 ### 2026-12-30 — New scripts are TypeScript or JavaScript; the sample photo scripts move from Python
 

@@ -69,7 +69,7 @@ Investors who DON'T receive updates:
 ```text
 Subject line: Nodbusiness Update — [Month Year] | [One key metric]
 
-Example: "Nodbusiness Update — August 2026 | 2,847 MAU (+18%)"
+Example (invented numbers): "Nodbusiness Update — August 2026 | 2,847 MAU (+18%)"
 
 Why this subject line works:
   → Immediately shows progress (the key metric)

@@ -74,8 +74,10 @@ When it changes, update the executive summary, deck, outline, valuation, strateg
 | Round | When | Amount | Pre-money valuation | Purpose |
 |-------|------|--------|-----------|---------|
 | **Pre-seed** | After a company exists and a lawyer confirms the structure | $100K | $500K–$1.5M | Company, first sellers, proof of what they pay |
-| **Seed** | 10,000 monthly users, 500 published websites **and** measured income per seller | $500K | $2M–$5M | Team and growth |
+| **Seed** | 10,000 monthly users, 500 published websites, measured income per seller **and** a second source of income that sells | $500K | $2M–$5M | Team and growth |
 | **Series A** | Not planned: $25K a month needs about 5,600 paying sellers, more than any case in the model | — | — | — |
+
+The 10,000 monthly users figure is a target set by judgement. The model counts businesses, not buyers.
 
 ## Key numbers
 
@@ -85,6 +87,9 @@ When it changes, update the executive summary, deck, outline, valuation, strateg
 | Paying businesses | 0 | 30 | 150 | 480 |
 | MRR before tax | $0 | $134 | $671 | $2,147 |
 | Loss a month | — | $3,330 | $4,193 | $7,694 |
+
+**No break-even on subscriptions alone:** none up to 100,000 businesses in any case. In the normal case a paying seller is worth
+about $30 after the cost of free websites, 1.9 times the $16 planned to win one.
 
 **Before anything is sent out:** register the company, fill in the team, replace assumptions with measured numbers where
 possible, and have a lawyer review it.
