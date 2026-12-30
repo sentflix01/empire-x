@@ -167,7 +167,7 @@ export default function AppointmentSetupManager({ businessId, businessType }: { 
 
   return (
     <section id="appointments" className="scroll-mt-20 rounded-2xl border border-border/50 bg-card p-4 space-y-4" aria-labelledby="appointments-heading">
-      <div className="flex items-center gap-2">
+      <div data-page-guide="biz-edit-booking" className="flex items-center gap-2">
         <CalendarClock className="w-5 h-5 text-primary" aria-hidden="true" />
         <h2 id="appointments-heading" className="font-semibold">Online booking</h2>
       </div>
@@ -285,7 +285,7 @@ export default function AppointmentSetupManager({ businessId, businessType }: { 
           </div>
 
           <div className="space-y-2 border-t border-border/40 pt-4">
-            <h3 className="text-sm font-semibold">Booking hours</h3>
+            <h3 data-page-guide="biz-edit-booking-hours" className="text-sm font-semibold">Booking hours</h3>
             <HoursField id="booking-hours" value={week} onChange={setWeek} />
             <div className="flex items-center gap-2">
               <Label htmlFor="appt-parallel" className="text-sm">{trips ? 'Vehicles at the same time' : 'Bookings at the same time'}</Label>

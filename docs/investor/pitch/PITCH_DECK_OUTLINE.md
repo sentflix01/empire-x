@@ -76,7 +76,7 @@ Design notes:
 
 ```text
 Content:
-  • Headline: "Small businesses worldwide are invisible online"
+  • Headline: "More than half of the small businesses in Addis Ababa use no digital tool"
 
   3 facts with a source (finance/PRICING_RESEARCH.md):
     → More than half of about 153,000 small businesses in Addis Ababa use no digital tool
@@ -97,7 +97,7 @@ Key message: The problem is real, large, and painful.
 
 ```text
 Content:
-  • Headline: "Nodbusiness — Professional business presence in 10 minutes"
+  • Headline: "Nodbusiness — Build a website, be found, and take orders in one place"
 
   3 key points:
     → Any business builds a showroom (mini-website) with no coding
@@ -181,7 +181,7 @@ Content:
   • Show your best numbers. Be honest about stage.
 
   Pre-launch (current):
-    → "Live demo platform: 131 migrations, 92 backend and 264 frontend test files" (counted 2026-12-30; count again before pitching)
+    → "Live demo platform: 289 backend and 296 frontend test files" (counted 2026-12-30; count again before pitching)
     → "X people on waitlist" (build this before pitching)
     → "[N] provisional patents filed": say this only once FILING_TRACKER.md
       shows them filed; today none are
@@ -194,9 +194,9 @@ Content:
     → Week-over-week growth: X%
     → Top showroom: X views
 
-  Visual: Chart showing growth curve (even if small, show direction)
+  Visual: a growth chart only when there is real growth. Until then, show the product and interviews
 
-Key message: Early but moving fast. Here's the evidence.
+Key message: The product is built. We have no customers yet, and this is how we will get proof.
 ```
 
 ---
@@ -207,7 +207,7 @@ Key message: Early but moving fast. Here's the evidence.
 
 ```text
 Content:
-  Headline: "Existing solutions don't serve this market"
+  Headline: "Sellers choose between free channels and tools without buyers"
 
   2×2 matrix:
     Y-axis: Social Layer (low → high)
@@ -216,7 +216,7 @@ Content:
     Bottom-left (low social, low commerce): N/A
     Top-left (high social, low commerce): Facebook, Instagram
     Bottom-right (low social, high commerce): Shopify, Wix, Squarespace
-    Top-right (high social, high commerce): NODBUSINESS ← only one here
+    Top-right (high social, high commerce): Nodbusiness (our aim), Jiji Ethiopia (buyers, but no own website)
 
   Key differentiators:
     ✓ Combines social discovery + direct-order commerce + showroom builder
@@ -224,7 +224,7 @@ Content:
     ✓ 0% commission: sellers keep their revenue
     (Template marketplace and patents: concepts only; do not claim them)
 
-Key message: We're not competing — we're creating a new category.
+Key message: Our real competitor is "free". We must bring buyers, not only a website.
 ```
 
 ---
@@ -235,7 +235,7 @@ Key message: We're not competing — we're creating a new category.
 
 ```text
 Content:
-  Headline: "Phase 1: Network effect engine"
+  Headline: "Win the first sellers in Addis Ababa by hand"
 
   Channel 1: Business-led growth
     → Every showroom a business publishes is a landing page
@@ -249,14 +249,14 @@ Content:
   Channel 3: Creator partnerships
     → 50–100 content creators get Beta Pioneer access
     → Their content drives organic user acquisition
-    → 0 paid marketing in Phase 1
+    → Budget: $1,000 a month ($18K over 18 months), the same as in the deck
 
   Phase 2 paid channels:
     → App store optimization (ASO)
     → LinkedIn ads targeting business owners
     → Google Ads targeting "website builder" + location keywords
 
-Key message: Organic growth in Phase 1. Paid acquisition scales in Phase 2.
+Key message: Visits, referrals and Telegram first. Spend more only on a channel that has worked.
 ```
 
 ---
@@ -286,7 +286,7 @@ Content:
   If hiring with this round:
     → "Will hire: [Role] with this funding"
 
-Key message: Right team for this market. Execution already proven.
+Key message: The founder can build. Name the first hire and what is missing.
 ```
 
 ---
@@ -314,7 +314,7 @@ Key message: we know subscriptions alone are not enough, and this round tests wh
   Valuation:  $500,000–$1,500,000 pre-money, to be agreed
   Structure:  decided with a lawyer once the company's country is chosen
   Use:        team $36K, marketing $18K, legal $15K, hosting $7K, buffer $24K
-  Goal:       500 published websites, 10,000 monthly users, measured income per seller
+  Goal:       500 published websites, 10,000 monthly users (a target, not a forecast), measured income per seller
 
 Key message: A small, specific amount to answer clear questions.
 ```

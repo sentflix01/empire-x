@@ -258,7 +258,7 @@ function BusinessCreate() {
   };
 
   return (
-      <div data-page-guide="biz-create-name" className="max-w-lg mx-auto">
+      <div className="max-w-lg mx-auto">
         <button onClick={() => { if (mayLeave()) router.back(); }} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-4">
           <ArrowLeft className="w-4 h-4" /> {t('common.back')}
         </button>
@@ -269,7 +269,7 @@ function BusinessCreate() {
 
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
-            <div>
+            <div data-page-guide="biz-create-logo">
               <Label>{t('businessForm.logo')}</Label>
               <div className="mt-1">
                 <ImageUpload
@@ -282,7 +282,7 @@ function BusinessCreate() {
                 />
               </div>
             </div>
-            <div>
+            <div data-page-guide="biz-create-cover">
               <Label>{t('businessForm.cover')}</Label>
               <div className="mt-1">
                 <ImageUpload
@@ -296,18 +296,18 @@ function BusinessCreate() {
               </div>
             </div>
           </div>
-          <div>
+          <div data-page-guide="biz-create-name">
             <Label htmlFor="business-name">{t('businessForm.name')}</Label>
             <Input id="business-name" maxLength={TEXT_LIMITS.business_name} value={business.business_name} onChange={e => setBusiness({...business, business_name: e.target.value})} placeholder={t('businessForm.namePlaceholder')} className="mt-1 h-11" />
           </div>
-          <div>
+          <div data-page-guide="biz-create-description">
             <Label htmlFor="business-description">{t('businessForm.description')}</Label>
             <Textarea id="business-description" value={business.business_description} onChange={e => setBusiness({...business, business_description: e.target.value})} placeholder={t('businessForm.descriptionPlaceholder')} className="mt-1" rows={2} />
           </div>
           {typePickerOn ? (
             <>
             <div data-testid="business-type-field">
-              <Label>{t('businessType.fieldLabel')}</Label>
+              <Label data-page-guide="biz-create-category">{t('businessType.fieldLabel')}</Label>
               <p className="mt-0.5 text-xs text-muted-foreground">{t('businessType.fieldHint')}</p>
               {isEdit && business.business_name && !business.business_type && (
                 <p role="note" className="mt-2 rounded-lg border border-primary/30 bg-primary-subtle px-3 py-2 text-xs">
@@ -355,7 +355,7 @@ function BusinessCreate() {
               onChange={pickLegacyCategory}
             />
           )}
-          <div className="grid grid-cols-2 gap-3">
+          <div data-page-guide="biz-create-contact" className="grid grid-cols-2 gap-3">
             <div>
               <Label htmlFor="business-contact-email">{t('businessForm.contactEmail')}</Label>
               <Input id="business-contact-email" type="email" value={business.business_contact_email} onChange={e => setBusiness({...business, business_contact_email: e.target.value})} className="mt-1 h-11" />
@@ -378,7 +378,7 @@ function BusinessCreate() {
             />
           </div>
           <VisibilityFieldset value={business.visibility} onChange={visibility => setBusiness({ ...business, visibility })} />
-          <fieldset className="rounded-xl border border-border/50 p-3">
+          <fieldset data-page-guide="biz-create-public" className="rounded-xl border border-border/50 p-3">
             <legend className="px-1 text-sm font-medium">{t('businessForm.publicLegend')}</legend>
             <p className="text-xs text-muted-foreground mb-2">{t('businessForm.publicHint')}</p>
             {([["business_contact_phone", "businessForm.publicPhone"], ["business_contact_email", "businessForm.publicEmail"], ["business_address", "businessForm.publicAddress"]] as const).map(([field, labelKey]) => (
@@ -392,7 +392,7 @@ function BusinessCreate() {
             <Label htmlFor="pickup-address">{t('businessForm.pickup')}</Label>
             <Input id="pickup-address" value={business.pickup_address} onChange={e => setBusiness({...business, pickup_address: e.target.value})} placeholder={t('businessForm.pickupPlaceholder')} maxLength={500} className="mt-1 h-11" />
           </div>
-          <div>
+          <div data-page-guide="biz-create-color">
             <Label>{t('businessForm.themeColor')}</Label>
             <div className="flex gap-2 mt-2">
               {["#D4AF37", "#3B82F6", "#8B5CF6", "#06B6D4", "#F97316", "#EC4899", "#10B981", "#EF4444"].map(color => (
@@ -400,7 +400,7 @@ function BusinessCreate() {
               ))}
             </div>
           </div>
-          <Button onClick={handleSave} disabled={saving || uploading || (isEdit && !loaded) || !business.business_name.trim() || (typePickerOn
+          <Button data-page-guide="biz-create-submit" onClick={handleSave} disabled={saving || uploading || (isEdit && !loaded) || !business.business_name.trim() || (typePickerOn
             // An existing business may keep a category the picker doesn't know yet (e.g. "food").
             ? (isEdit ? !(business.business_main_category || business.business_category) : !business.business_main_category || !business.business_type)
             : !business.business_category)} className="w-full h-11 rounded-full bg-primary hover:bg-primary-hover">

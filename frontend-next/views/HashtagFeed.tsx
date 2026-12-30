@@ -23,7 +23,7 @@ function HashtagFeed() {
   }, [name]);
 
   return (
-      <div data-page-guide="hashtag-header" className="max-w-2xl mx-auto">
+      <div className="max-w-2xl mx-auto">
         {/* Header */}
         <div className="flex items-center gap-3 mb-6">
           <Link href="/explore" className="p-2 rounded-full hover:bg-secondary transition-colors">
@@ -33,7 +33,7 @@ function HashtagFeed() {
             <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
               <Hash className="w-5 h-5 text-white" />
             </div>
-            <div>
+            <div data-page-guide="hashtag-header">
               <h1 className="font-display text-xl font-bold">#{name}</h1>
               <p className="text-xs text-muted-foreground">{posts.length} posts</p>
             </div>

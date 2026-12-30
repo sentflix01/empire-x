@@ -584,7 +584,7 @@ function ProfileEdit() {
 
           <VerificationRequest />
 
-          <Button onClick={handleSavePersonal} disabled={saving || !p.display_name}
+          <Button data-page-guide="profile-edit-save" onClick={handleSavePersonal} disabled={saving || !p.display_name}
             className="w-full h-12 rounded-2xl bg-primary hover:bg-primary-hover text-white font-semibold text-base shadow-md shadow-primary/20">
             {saving ? t('editProfile.saving') : t('editProfile.save')}
           </Button>
@@ -796,7 +796,7 @@ function ProfileEdit() {
             </div>
           </div>
 
-          <Button onClick={handleSaveBusiness} disabled={saving || !b.business_name}
+          <Button data-page-guide="profile-edit-save" onClick={handleSaveBusiness} disabled={saving || !b.business_name}
             className="w-full h-12 rounded-2xl bg-primary hover:bg-primary-hover text-white font-semibold text-base shadow-md shadow-primary/20">
             {saving ? t('editProfile.businessSaving') : profile?.has_business_profile ? t('editProfile.businessSave') : t('profile.createBusinessProfile')}
           </Button>

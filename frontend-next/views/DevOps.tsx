@@ -1438,7 +1438,7 @@ function DevOps() {
         <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center shadow-lg shadow-primary/20">
           <Terminal className="w-5 h-5 text-white" />
         </div>
-        <div className="min-w-0">
+        <div data-page-guide="devops-header" className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <h1 className="font-display text-xl md:text-2xl font-bold tracking-tight">Developer Ops</h1>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-success/30 bg-success/10 px-2 py-0.5 text-[10px] font-mono uppercase tracking-widest text-success">
@@ -1461,7 +1461,7 @@ function DevOps() {
         <div className="flex-1" />
         {!isAdmin && <Badge variant="outline" className="gap-1.5 text-muted-foreground border-border/60"><Eye className="w-3.5 h-3.5" /> Read-only</Badge>}
         {isAdmin && (
-          <Button onClick={openCreate} className="rounded-full h-9 px-4 bg-primary hover:bg-primary-hover text-white shadow-lg shadow-primary/20 font-semibold text-sm">
+          <Button data-page-guide="devops-new" onClick={openCreate} className="rounded-full h-9 px-4 bg-primary hover:bg-primary-hover text-white shadow-lg shadow-primary/20 font-semibold text-sm">
             <Plus className="w-4 h-4 mr-1.5" /> New Item
           </Button>
         )}
@@ -1490,7 +1490,7 @@ function DevOps() {
       )}
 
       {/* ══ Quick-stats row ══════════════════════════════════════════════════ */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4">
+      <div data-page-guide="devops-stats" className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4">
         {[
           { label: 'Total Items',   value: items.length,                                 icon: ClipboardList, color: 'text-primary',    bg: 'bg-primary/10'    },
           { label: 'Open Bugs',     value: openBugs,                                     icon: Bug,           color: 'text-destructive',     bg: 'bg-destructive/10'     },
@@ -1512,7 +1512,7 @@ function DevOps() {
       {/* ══ Section navigation tabs ══════════════════════════════════════════ */}
       <div className="flex gap-1.5 overflow-x-auto scrollbar-hide pb-1 mb-4">
         {SECTION_TABS.map(({ key, label, icon: Icon }) => (
-          <button
+          <button data-page-guide={`devops-tab-${key}`}
             key={key}
             onClick={() => setActiveSection(key)}
             className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold border transition-all

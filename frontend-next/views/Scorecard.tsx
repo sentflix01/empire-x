@@ -55,7 +55,7 @@ export default function Scorecard() {
     return (
       <div className="max-w-3xl mx-auto flex flex-col items-center justify-center gap-3 py-20 text-center">
         <Lock className="w-8 h-8 text-muted-foreground" />
-        <p className="text-sm text-muted-foreground">{error}</p>
+        <p data-page-guide="page-notice" className="text-sm text-muted-foreground">{error}</p>
       </div>
     );
   }
@@ -73,7 +73,7 @@ export default function Scorecard() {
             · last checked {lastRefresh.toLocaleTimeString()}
           </p>
         </div>
-        <button onClick={refresh} disabled={loading}
+        <button data-page-guide="scorecard-refresh" onClick={refresh} disabled={loading}
           className="p-2 rounded-xl hover:bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors" title="Refresh now">
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
         </button>
@@ -82,16 +82,16 @@ export default function Scorecard() {
       {loading && !data ? (
         <div className="flex justify-center py-16"><RefreshCw className="w-6 h-6 animate-spin text-muted-foreground" /></div>
       ) : error ? (
-        <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-6 text-sm text-destructive">{error}</div>
+        <div data-page-guide="page-notice" className="rounded-2xl border border-destructive/30 bg-destructive/5 p-6 text-sm text-destructive">{error}</div>
       ) : data && (
         <>
           {/* Overall */}
           <div className="rounded-2xl border border-border/50 bg-card p-5 flex items-center gap-6 flex-wrap">
-            <div className={`w-24 h-24 rounded-2xl border-2 flex flex-col items-center justify-center ${gradeColor(data.overall.grade)}`}>
+            <div data-page-guide="scorecard-score" className={`w-24 h-24 rounded-2xl border-2 flex flex-col items-center justify-center ${gradeColor(data.overall.grade)}`}>
               <span className="text-4xl font-bold font-mono">{data.overall.grade}</span>
               <span className="text-[10px] font-mono">{data.overall.score}/100</span>
             </div>
-            <div className="flex-1 min-w-[220px]">
+            <div data-page-guide="scorecard-signals" className="flex-1 min-w-[220px]">
               <p className="text-sm font-semibold mb-2">Live signals</p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px] font-mono">
                 {[
@@ -120,7 +120,7 @@ export default function Scorecard() {
               const isOpen = expanded === d.key;
               return (
                 <div key={d.key} className="rounded-2xl border border-border/50 bg-card overflow-hidden">
-                  <div role="button" tabIndex={0}
+                  <div data-page-guide="scorecard-dimensions" role="button" tabIndex={0}
                     onClick={() => setExpanded(isOpen ? null : d.key)}
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setExpanded(isOpen ? null : d.key); } }}
                     className="w-full flex items-center gap-4 px-4 py-3.5 text-left hover:bg-secondary/30 transition-colors cursor-pointer">

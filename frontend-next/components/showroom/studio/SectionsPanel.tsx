@@ -228,7 +228,7 @@ export default function SectionsPanel({ activeSections, onToggle, onMove, comple
 
   return (
     <div className={`flex h-full min-h-0 flex-col ${surface}`}>
-      <div className={`flex shrink-0 flex-wrap items-center gap-2 border-b px-3 py-2 ${line}`}>
+      <div data-page-guide="showroom-builder" className={`flex shrink-0 flex-wrap items-center gap-2 border-b px-3 py-2 ${line}`}>
         <p className="text-sm font-bold">{t('studio.yourPage')}</p>
         {leftToDo
           ? <LeftToDo dark={dark} label={t('studio.sectionsFilled', { count: onPage.length, pct: completion })} read={leftToDo.read} onOpen={leftToDo.onOpen} />

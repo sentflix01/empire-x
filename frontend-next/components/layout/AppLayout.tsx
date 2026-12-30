@@ -316,6 +316,13 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
     setHomeTabsOpen(false);
   }, [pathname]);
 
+  // The page guide explains the page, so the menu over it closes.
+  useEffect(() => {
+    const close = () => setDrawerOpen(false);
+    window.addEventListener('nodbusiness:page-guide-open', close);
+    return () => window.removeEventListener('nodbusiness:page-guide-open', close);
+  }, []);
+
   // Redirect to /login when auth has resolved and user is not authenticated.
   // Guest-browsable paths (feed, marketplace, showrooms, etc.) are exempt —
   // guests see content read-only with sign-up prompts on write actions.

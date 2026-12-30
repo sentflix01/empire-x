@@ -147,7 +147,7 @@ Equity sold:  9% – 20%
 ```
 
 $500,000 over 24 months, with 15% kept aside, is about $17,700 a month. Subscriptions alone would need about **9,700 paying
-sellers** to cover that. The good case has 2,500 at month 36.
+sellers** to cover that, and only if the spending stopped growing. The good case has 2,500 at month 36.
 
 ### Series A
 
@@ -169,6 +169,8 @@ section 4. Add another country only with its own source and local price.
 
 ## 5. Unit economics (estimates, nothing measured)
 
+**Use the second table with investors.** The first leaves out the cost of free websites.
+
 | | Premium | Pro | Mix |
 |---|---|---|---|
 | Left each month after tax, fee and hosting | $2.90 | $5.11 | $3.27 |
@@ -176,7 +178,13 @@ section 4. Add another country only with its own source and local price.
 | Value over the time a seller stays (6.1% leave a month) | $48 | $84 | $54 |
 | Value compared with $16 to win one seller | 3.0 to 1 | 5.2 to 1 | 3.3 to 1 |
 
-At the earlier target of $30 to win a seller, the mix falls to 1.8 to 1, below the usual 3 to 1.
+| After the cost of free websites (mix) | Bad | Normal | Good |
+|---|---|---|---|
+| Left each month | $0.29 | $1.83 | $2.44 |
+| Value over the time a seller stays | $5 | $30 | $40 |
+| Value compared with $16 to win one seller | 0.3 to 1 | 1.9 to 1 | 2.5 to 1 |
+
+The usual target is 3 to 1, so **no case reaches it at $16**. The normal case would need a cost of about $10 or less.
 
 ---
 

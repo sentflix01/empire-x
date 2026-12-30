@@ -41,9 +41,9 @@ export default function PersonalProfile({ profile, user, isOwner, relation = nul
   const education = jsonList(profile.education);
 
   return (
-    <div data-page-guide="profile-personal-tab" className="space-y-4">
+    <div className="space-y-4">
       {/* Tabs */}
-      <div className="flex gap-1 bg-card rounded-xl border border-border/50 p-1">
+      <div data-page-guide="profile-personal-tab" className="flex gap-1 bg-card rounded-xl border border-border/50 p-1">
         {["posts", "about"].map(name => (
           <button key={name} onClick={() => setTab(name)} className={`flex-1 py-2 rounded-lg text-sm font-medium transition-all ${tab === name ? accentTokens.activeTabClass : "text-muted-foreground hover:bg-secondary"}`}>
             {t(`profile.tab.${name}`)}

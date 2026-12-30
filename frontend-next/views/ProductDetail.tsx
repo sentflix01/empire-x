@@ -153,7 +153,7 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
 
   if (loading) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-3 border-primary/30 border-t-primary rounded-full animate-spin" /></div>;
   if (!product && signInRequired) return <SignInRequired />;
-  if (!product) return <div className="text-center py-20"><p>{t('product.notFound')}</p></div>;
+  if (!product) return <div className="text-center py-20"><p data-page-guide="page-notice">{t('product.notFound')}</p></div>;
 
   const images: string[] = (() => {
     try {
@@ -167,7 +167,7 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
   const inStock = product.stock === null || product.stock > 0;
 
   return (
-    <div data-page-guide="product-title" className="max-w-2xl mx-auto">
+    <div className="max-w-2xl mx-auto">
       <button onClick={() => router.back()} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-4 transition-colors">
         <ArrowLeft className="w-4 h-4" /> {t('common.back')}
       </button>
@@ -195,7 +195,7 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
 
         {/* Thumbnail strip */}
         {images.length > 1 && (
-          <div className="flex gap-2 p-3 overflow-x-auto">
+          <div data-page-guide="product-images" className="flex gap-2 p-3 overflow-x-auto">
             {images.map((img, i) => (
               <button key={i} onClick={() => setSelectedImage(i)} className={`w-16 h-16 rounded-lg overflow-hidden border-2 shrink-0 transition-all relative ${i === selectedImage ? "border-primary" : "border-transparent opacity-60 hover:opacity-100"}`}>
                 <Image src={img} alt={t('product.thumbnail', { title: product.title })} fill className="object-cover" unoptimized />
@@ -206,7 +206,7 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
 
         {/* Details */}
         <div className="p-5 space-y-4">
-          <div className="flex items-start justify-between gap-2">
+          <div data-page-guide="product-title" className="flex items-start justify-between gap-2">
             <div className="flex-1 min-w-0">
               <h1 className="font-display text-xl font-bold leading-tight">{product.title}</h1>
               <div className="flex items-center gap-2 mt-1.5 flex-wrap">
@@ -220,7 +220,7 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
             </div>
           </div>
 
-          <div className="flex items-center gap-4 text-xs text-muted-foreground">
+          <div data-page-guide="product-stock" className="flex items-center gap-4 text-xs text-muted-foreground">
             <span className={`font-medium ${inStock ? "text-success" : "text-destructive"}`}>
               {inStock ? (product.stock ? t('product.stockCount', { count: product.stock }) : t('product.inStock')) : t('product.outOfStockShort')}
             </span>
@@ -248,7 +248,7 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
 
           {seller && (
             <div className="flex items-center gap-2 p-3 rounded-xl bg-secondary/30">
-              <Link href={`/profile/${product.seller_id}`} className="flex flex-1 min-w-0 items-center gap-3 rounded-lg hover:opacity-80 transition-opacity">
+              <Link data-page-guide="product-seller" href={`/profile/${product.seller_id}`} className="flex flex-1 min-w-0 items-center gap-3 rounded-lg hover:opacity-80 transition-opacity">
                 <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-white font-semibold text-sm shrink-0">
                   {seller.display_name?.charAt(0) || "?"}
                 </div>
@@ -259,7 +259,7 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
               </Link>
               {String(user?.id) !== String(product.seller_id) && (
                 // Opens the chat with the business, with this product's card at the top.
-                <Button type="button" size="sm" variant="outline" className="rounded-full min-h-9 shrink-0" disabled={chat.busy}
+                <Button data-page-guide="product-message" type="button" size="sm" variant="outline" className="rounded-full min-h-9 shrink-0" disabled={chat.busy}
                   onClick={() => void chat.start({
                     businessId: product.business_id ?? null,
                     userId: product.seller_id,
@@ -277,18 +277,18 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
 
           <div className="flex gap-2 pt-1">
             {user?.id !== product.seller_id && (
-              <Button onClick={() => setPurchaseItem(product)} disabled={!inStock}
+              <Button data-page-guide="product-buy-now" onClick={() => setPurchaseItem(product)} disabled={!inStock}
                 className="flex-1 h-11 rounded-full bg-brand-secondary hover:bg-brand-secondary/90 font-semibold">
                 <Zap className="w-4 h-4 mr-2" /> {t('marketplace.buyNow')}
               </Button>
             )}
             {user && (
-              <Button onClick={() => addItem(product.id)} disabled={!inStock} variant="outline"
+              <Button data-page-guide="product-add-cart" onClick={() => addItem(product.id)} disabled={!inStock} variant="outline"
                 className="flex-1 h-11 rounded-full border-primary/30 text-primary hover:bg-primary-subtle font-semibold">
                 <ShoppingCart className="w-4 h-4 mr-2" /> {t('marketplace.addToCart')}
               </Button>
             )}
-            <Button variant="outline" size="icon"
+            <Button data-page-guide="product-save" variant="outline" size="icon"
               className={`h-11 w-11 rounded-full transition-colors ${wishlisted ? "text-destructive border-destructive/30 bg-destructive-subtle" : ""}`}
               onClick={handleWishlist} disabled={wishlistLoading}
               aria-label={wishlisted ? t('product.wishlistRemove') : t('product.wishlistAdd')} aria-pressed={wishlisted}>
@@ -312,7 +312,7 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
               ) : showAlertForm ? (
                 <div className="flex items-center gap-2 p-3 rounded-xl bg-secondary/40 border border-border/50">
                   <Bell className="w-4 h-4 text-muted-foreground shrink-0" />
-                  <input
+                  <input data-page-guide="page-form"
                     type="number"
                     value={alertInput}
                     onChange={e => setAlertInput(e.target.value)}
@@ -321,7 +321,7 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
                     onKeyDown={e => { if (e.key === "Enter") handleSetAlert(); }}
                     autoFocus
                   />
-                  <button onClick={handleSetAlert} disabled={alertSaving}
+                  <button data-page-guide="page-form-save" onClick={handleSetAlert} disabled={alertSaving}
                     className="text-xs font-semibold text-primary hover:text-primary disabled:opacity-50 transition-colors">
                     {alertSaving ? t('product.saving') : t('product.alertSetButton')}
                   </button>
@@ -329,7 +329,7 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
                     className="text-xs text-muted-foreground hover:text-foreground transition-colors">{t('common.cancel')}</button>
                 </div>
               ) : (
-                <button onClick={() => setShowAlertForm(true)}
+                <button data-page-guide="product-alert" onClick={() => setShowAlertForm(true)}
                   className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors">
                   <Bell className="w-3.5 h-3.5" /> {t('product.alertOpen')}
                 </button>

@@ -628,8 +628,8 @@ function ChatRoom() {
   if (notFound) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center">
-        <p className="text-sm text-muted-foreground">{notFound}</p>
-        <button type="button" onClick={leaveToInbox} className="h-10 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">{t('messages.room.back')}</button>
+        <p data-page-guide="page-notice" className="text-sm text-muted-foreground">{notFound}</p>
+        <button data-page-guide="page-notice-action" type="button" onClick={leaveToInbox} className="h-10 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">{t('messages.room.back')}</button>
       </div>
     );
   }

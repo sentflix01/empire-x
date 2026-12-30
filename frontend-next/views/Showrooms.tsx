@@ -70,27 +70,27 @@ function Showrooms() {
   });
 
   return (
-      <div data-page-guide="showrooms-header" className="max-w-4xl mx-auto">
+      <div className="max-w-4xl mx-auto">
         <div className="flex items-center justify-between mb-6">
-          <div>
+          <div data-page-guide="showrooms-header">
             <h1 className="font-display text-2xl font-bold">{t('site.showrooms.heading')}</h1>
             <p className="text-sm text-muted-foreground">{t('site.showrooms.explore')}</p>
           </div>
-          <Link href="/showroom/create">
+          <Link data-page-guide="showrooms-create" href="/showroom/create">
             <Button size="sm" className="rounded-full bg-primary hover:bg-primary-hover">
               <Plus className="w-4 h-4 mr-1" /> {t('site.showrooms.create')}
             </Button>
           </Link>
         </div>
 
-        <div className="relative mb-4">
+        <div data-page-guide="showrooms-search" className="relative mb-4">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input value={search} onChange={e => setSearch(e.target.value)} placeholder={t('showrooms.title') + '...'} className="pl-9 rounded-full bg-card border-border/50" />
         </div>
 
         {/* Owner management (BUG[2]) */}
         {mine.length > 0 && (
-          <div className="mb-4 rounded-2xl border border-border/50 bg-card p-3">
+          <div data-page-guide="showrooms-mine" className="mb-4 rounded-2xl border border-border/50 bg-card p-3">
             <p className="text-xs font-semibold mb-2">{t('site.showrooms.yours')}</p>
             <div className="space-y-2">
               {mine.map((s) => (
@@ -107,7 +107,7 @@ function Showrooms() {
             </div>
           </div>
         )}
-        <div className="flex gap-2 overflow-x-auto pb-3 mb-4 scrollbar-hide">
+        <div data-page-guide="showrooms-categories" className="flex gap-2 overflow-x-auto pb-3 mb-4 scrollbar-hide">
           {[ALL_CATEGORIES, ...Array.from(new Set(showrooms.map((s) => s.category).filter((c): c is string => Boolean(c))))].map((c) => (
             <button key={c} onClick={() => setCategory(c)} className={`px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-all ${category === c ? "bg-primary text-white" : "bg-card border border-border/50 text-muted-foreground hover:bg-secondary"}`}>
               {c === ALL_CATEGORIES ? t('common.all') : (CAT_LABELS[c] ? t(CAT_LABELS[c]) : c)}
@@ -126,7 +126,7 @@ function Showrooms() {
             <p className="text-sm text-muted-foreground mt-1">{t('site.showrooms.beFirst')}</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div data-page-guide="showrooms-grid" className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {filtered.map(s => (
               <div key={s.id} className="relative group">
                 <Link href={`/showrooms/${s.id}`} className="bg-card rounded-2xl border border-border/50 overflow-hidden hover:shadow-md transition-all block group">

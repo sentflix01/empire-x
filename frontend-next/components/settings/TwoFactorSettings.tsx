@@ -96,13 +96,13 @@ export default function TwoFactorSettings() {
     : status.required ? t('mfa.requiredAdmins') : t('mfa.offHint');
 
   const passwordField = status.has_password && (
-    <div>
+    <div data-page-guide="page-form">
       <label htmlFor="mfa-password" className="text-xs font-medium text-muted-foreground">{t('mfa.yourPassword')}</label>
       <input id="mfa-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className={`${field} mt-1`} />
     </div>
   );
   const emailField = !status.has_password && (
-    <div className="space-y-2">
+    <div data-page-guide="page-form" className="space-y-2">
       <p className="text-sm text-muted-foreground">{t('mfa.emailCodeIntro')}</p>
       <button type="button" onClick={() => void sendEmailCode()} disabled={busy} className={quietBtn}>
         {emailSent ? t('mfa.emailCodeAgain') : t('mfa.emailMeCode')}
@@ -119,7 +119,7 @@ export default function TwoFactorSettings() {
   /** The password, or for an account without one the emailed code, has been entered. */
   const identityReady = status.has_password ? Boolean(password) : emailCode.replace(/\D/g, '').length === 6;
   const codeField = (label: string, allowRecovery: boolean) => (
-    <div>
+    <div data-page-guide="page-form">
       <label htmlFor="mfa-settings-code" className="text-xs font-medium text-muted-foreground">{label}</label>
       <input id="mfa-settings-code" value={code} onChange={(e) => setCode(e.target.value)} inputMode={allowRecovery ? 'text' : 'numeric'}
         autoComplete="one-time-code" maxLength={allowRecovery ? 32 : 7} placeholder={allowRecovery ? t('mfa.codeOrRecoveryPlaceholder') : '123456'}
@@ -129,7 +129,7 @@ export default function TwoFactorSettings() {
 
   return (
     <div className="bg-card rounded-2xl border border-border/50 overflow-hidden mt-2">
-      <button type="button" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded}
+      <button data-page-guide="settings-two-factor" type="button" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded}
         className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-secondary/40 transition-colors">
         <div className="w-9 h-9 rounded-xl bg-success-subtle flex items-center justify-center shrink-0">
           <ShieldCheck className="w-4 h-4 text-success" aria-hidden="true" />
@@ -168,7 +168,7 @@ export default function TwoFactorSettings() {
             <form onSubmit={(e) => { e.preventDefault(); void start(); }} className="space-y-3">
               {passwordField}
               {emailField}
-              <button type="submit" disabled={busy || !identityReady} className={primaryBtn}>{busy ? <Loader2 className="mx-auto h-4 w-4 animate-spin" aria-hidden="true" /> : t('checkout.continue')}</button>
+              <button type="submit" data-page-guide="page-form-save" disabled={busy || !identityReady} className={primaryBtn}>{busy ? <Loader2 className="mx-auto h-4 w-4 animate-spin" aria-hidden="true" /> : t('checkout.continue')}</button>
               <button type="button" onClick={reset} className={quietBtn}>{t('common.cancel')}</button>
             </form>
           )}
@@ -176,7 +176,7 @@ export default function TwoFactorSettings() {
           {step === 'scan' && setup && (
             <form onSubmit={(e) => { e.preventDefault(); void confirmCode(); }} className="space-y-3">
               <p className="text-sm">{t('mfa.step1')}</p>
-              <div className="mx-auto w-fit rounded-xl bg-white p-3">
+              <div data-page-guide="page-form" className="mx-auto w-fit rounded-xl bg-white p-3">
                 <QRCodeSVG value={setup.otpauth_url} size={176} level="M" title={t('mfa.qrTitle')} />
               </div>
               <p className="text-xs text-muted-foreground">
@@ -184,7 +184,7 @@ export default function TwoFactorSettings() {
               </p>
               <p className="text-sm">{t('mfa.step2')}</p>
               {codeField(t('mfa.codeFromApp'), false)}
-              <button type="submit" disabled={busy || code.replace(/\D/g, '').length !== 6} className={primaryBtn}>{busy ? <Loader2 className="mx-auto h-4 w-4 animate-spin" aria-hidden="true" /> : t('mfa.turnOn')}</button>
+              <button type="submit" data-page-guide="page-form-save" disabled={busy || code.replace(/\D/g, '').length !== 6} className={primaryBtn}>{busy ? <Loader2 className="mx-auto h-4 w-4 animate-spin" aria-hidden="true" /> : t('mfa.turnOn')}</button>
               <button type="button" onClick={reset} className={quietBtn}>{t('common.cancel')}</button>
             </form>
           )}
@@ -202,7 +202,7 @@ export default function TwoFactorSettings() {
             <form onSubmit={(e) => { e.preventDefault(); void regenerate(); }} className="space-y-3">
               <p className="text-sm text-muted-foreground">{t('mfa.oldCodesStop')}</p>
               {codeField(t('mfa.codeFromApp'), false)}
-              <button type="submit" disabled={busy || code.replace(/\D/g, '').length !== 6} className={primaryBtn}>{t('mfa.createCodes')}</button>
+              <button type="submit" data-page-guide="page-form-save" disabled={busy || code.replace(/\D/g, '').length !== 6} className={primaryBtn}>{t('mfa.createCodes')}</button>
               <button type="button" onClick={reset} className={quietBtn}>{t('common.cancel')}</button>
             </form>
           )}
@@ -212,7 +212,7 @@ export default function TwoFactorSettings() {
               {passwordField}
               {emailField}
               {codeField(t('mfa.codeOrRecovery'), true)}
-              <button type="submit" disabled={busy || !code.trim() || !identityReady} className={`${primaryBtn} bg-destructive hover:bg-destructive/90`}>{t('mfa.turnOffFull')}</button>
+              <button type="submit" data-page-guide="page-form-save" disabled={busy || !code.trim() || !identityReady} className={`${primaryBtn} bg-destructive hover:bg-destructive/90`}>{t('mfa.turnOffFull')}</button>
               <button type="button" onClick={reset} className={quietBtn}>{t('common.cancel')}</button>
             </form>
           )}

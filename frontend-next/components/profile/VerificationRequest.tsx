@@ -272,7 +272,7 @@ export default function VerificationRequest() {
       {showForm && (
         <div className="space-y-4">
           {/* Verification type */}
-          <div>
+          <div data-page-guide="page-form">
             <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide block mb-1.5">
               {t('verification.type')}
             </label>
@@ -401,7 +401,7 @@ export default function VerificationRequest() {
 
           {/* Submit */}
           <div className="flex gap-2 pt-1">
-            <button
+            <button data-page-guide="page-form-save"
               onClick={handleSubmit}
               disabled={submitting || !selfieRef || !idDocRef}
               className="flex-1 py-2.5 rounded-xl bg-primary hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold transition-colors"

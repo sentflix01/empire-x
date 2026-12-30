@@ -13,7 +13,7 @@ export default function GuideLayout({ children, title }: { children: React.React
         <Link href="/guide" className="underline-offset-2 hover:underline">Rules for your website</Link>
       </nav>
       <header className="space-y-2">
-        <h1 className="font-display text-2xl font-bold">{title}</h1>
+        <h1 data-page-guide="rules-heading" className="font-display text-2xl font-bold">{title}</h1>
         <p className="inline-block rounded-full bg-warning-subtle px-3 py-1 text-xs font-semibold text-warning" data-testid="guide-status">{GUIDE_STATUS} · updated {GUIDE_UPDATED}</p>
       </header>
       {children}

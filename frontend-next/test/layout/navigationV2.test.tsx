@@ -12,7 +12,7 @@
  * Off: the earlier layout.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, within, waitFor, fireEvent } from '@testing-library/react';
+import { act, render, screen, within, waitFor, fireEvent } from '@testing-library/react';
 import React from 'react';
 import '@/lib/i18n';
 
@@ -135,6 +135,15 @@ describe('navigation_v2 on', () => {
     expect(items).toEqual(['More', 'Businesses', 'Marketplace', 'My business']);
     expect(within(bar).getByRole('button', { name: 'More, 3 unread messages' })).toBeInTheDocument();
     expect(within(bar).queryByRole('button', { name: /Social Feed|Business Feed/ })).toBeNull();
+  });
+
+  it('closes the More menu when the page guide starts, so the guide is not behind it', () => {
+    render(<AppLayout><p>page</p></AppLayout>);
+    const more = within(screen.getByRole('navigation', { name: 'Mobile navigation' })).getByRole('button', { name: /^More/ });
+    fireEvent.click(more);
+    expect(more).toHaveAttribute('aria-expanded', 'true');
+    act(() => { window.dispatchEvent(new Event('nodbusiness:page-guide-open')); });
+    expect(more).toHaveAttribute('aria-expanded', 'false');
   });
 
   it("opens the settings menu from the More menu's Settings", async () => {

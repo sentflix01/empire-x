@@ -167,10 +167,10 @@ export default function Inbox({ selectedId }: { selectedId?: string | null }) {
   };
 
   return (
-    <div data-page-guide="messages-header" className="flex h-full min-h-0 flex-col bg-background">
+    <div className="flex h-full min-h-0 flex-col bg-background">
       <div className="shrink-0 bg-background">
         <div className="flex items-center justify-between gap-2 px-4 pb-2 pt-4">
-          <h1 className="text-xl font-bold">{t('nav.messages')}</h1>
+          <h1 data-page-guide="messages-header" className="text-xl font-bold">{t('nav.messages')}</h1>
           <div className="flex items-center gap-1">
             <button type="button" onClick={() => setShowSearch(true)} aria-label={t('messages.searchAll')}
               className="inline-flex size-11 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary">
@@ -211,7 +211,7 @@ export default function Inbox({ selectedId }: { selectedId?: string | null }) {
         <div className="h-px bg-border" />
       </div>
 
-      <ul data-page-guide="messages-list" className="min-h-0 flex-1 overflow-y-auto pb-2" aria-busy={loading}>
+      <ul data-page-guide={rows.length ? 'messages-list' : undefined} className="min-h-0 flex-1 overflow-y-auto pb-2" aria-busy={loading}>
         {loading && rows.length === 0 && Array.from({ length: 7 }, (_, i) => (
           <li key={i} className="flex items-center gap-3 px-4 py-3" aria-hidden="true">
             <div className="h-12 w-12 shrink-0 animate-pulse rounded-full bg-secondary" />

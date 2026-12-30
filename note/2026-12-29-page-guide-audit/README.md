@@ -1,6 +1,6 @@
 # Page guide audit, 29 Dec 2026
 
-> Last reviewed: 2026-12-29
+> Last reviewed: 2026-12-30
 
 The owner asked for a page by page check that the **Page guide** works and points exactly at what its words describe.
 No app code was changed. Everything ran on the local stack
@@ -54,6 +54,90 @@ words aside, PG-10). Most of Orders, Edit Profile, own Profile and Sign in are r
    counted, no waiting on a dark screen, Back works (PG-2, PG-3); the false words that people could see are corrected
    (PG-4, PG-5, PG-10); the Marketplace and Search markers work (PG-7). The same 66 page visits were walked again at both sizes:
    no step points at nothing.
-2. **Open, waiting for the owner:** markers on the exact fields and buttons, page by page, with the texts of steps that
-   cannot show yet corrected at the same time (PG-1, PG-6, PG-8, PG-9), and a test that fails when a step has no
-   marker (PG-11).
+2. **Done, 30 Dec 2026 (owner: "Do page by page"):** every step points at one field, button or heading (PG-1, PG-6);
+   each text was checked against the page's code and names its real button (PG-8); Plan and billing, Showrooms,
+   Website texts, Rooms, Classes, Tours, Deliveries, Businesses, Account standing, Track, Forgot and Reset password,
+   Choose account, the rules pages and the payment result pages have guides of their own (PG-9);
+   `frontend-next/test/PageGuide.markers.test.ts` fails when a step has no marker (PG-11).
+
+## Second check for missed pages (30 Dec 2026), fixed
+
+All 73 `page.tsx` routes were compared with the guide list, and pages were walked as a visitor, as a new person with
+nothing yet, and as a seller.
+
+| ID | Severity | Finding | Standard |
+|---|---|---|---|
+| PG-16 | Medium | **Nine pages had no guide of their own:** order link, appeal, Service Agreement, one rule, group members, payment return, plan receipt, offline, and a profile seen signed out. | Nielsen 10 |
+| PG-17 | Medium | **A person without a business was told nothing useful** on My business, Rooms, Classes, Tours, Deliveries and Plan and billing; they now get "Start a business" or "Make your business first" on the real button. | Nielsen 10 |
+| PG-18 | Low | **Steps about things an empty page does not have:** an empty line on Analytics, "tap any conversation" with none, the whole Friends page. | Nielsen 1 |
+
+The marker test now also fails when a page of the app has no guide of its own. Not covered: Amharic texts, Safari, a
+screen reader.
+
+## Third check: other states of the same page (30 Dec 2026), fixed
+
+28 steps had never been shown in any walk, because no sample data triggered them. Data was added for them and 52 page
+states were walked on both sizes as a visitor, a buyer, a new person and a seller, then every page once more.
+
+| ID | Severity | Finding | Standard |
+|---|---|---|---|
+| PG-19 | Medium | **Message screens had no guide:** 404, sign in first, website unavailable or taken down, product, profile, chat, order or receipt not found, could not load, and two-factor needed in Admin. | Nielsen 9 |
+| PG-20 | Low | **Orders:** one step ringed the whole list and said to tap the card (only the arrow opens it), and the status colours it named were not the real ones. | Nielsen 2 |
+| PG-21 | Low | **Order link:** the button to cancel a booking had no step. | Nielsen 3 |
+
+Never shown in a walk, only checked in code: the Google buttons and email code on Sign in and Register, the camera light,
+and the code step of Appeal (they need Google, a real email or a real camera).
+
+## Fourth check: links, tabs, forms, screen sizes and Amharic (30 Dec 2026)
+
+- Every link a visitor, a buyer and a seller can click was followed: no page without a guide.
+- 41 more places were walked on phone and computer: tabs inside pages, addresses with extra words, and members-only pages opened by a visitor.
+- 90 pages were walked again on a very small phone (320 wide), on a tablet and in Amharic: no step points at something missing.
+  On the very small phone the guide's card covers up to half of a few tall parts, such as the profile header.
+
+| ID | Severity | Finding | Standard |
+|---|---|---|---|
+| PG-24 | Low | **An open form had no steps:** adding a room, class, tour or coupon, changing the password, two-step sign-in, a return request, a delivery update, group details, an appeal, a price alert and the verification request. Fixed with two shared steps, "Fill this in" and "When you are done". | Nielsen 10 |
+
+The appeal form was checked only in code.
+
+## Fifth check: page files, names, pop-ups and dark mode (30 Dec 2026)
+
+- All 73 page files were compared with the walks: 67 were walked, and the other 6 only forward to a page that was.
+- Every button name a guide text uses was compared with the app: all shown names are right. 36 older guide texts are not used by any step.
+- 90 pages (398 steps on phone, 399 on computer) were walked again after merging main: no step points at something missing.
+- Dark mode was looked at on four pages (Home, Orders, Rooms, My business): the ring and the card are clear.
+- While a real pop-up is open (Buy, New message, Add people, New Item) the guide button is covered, so pop-ups have no guide.
+
+| ID | Severity | Finding | Standard |
+|---|---|---|---|
+| PG-25 | Medium | **Starting the guide with the phone's More menu open** put it behind the menu: it ringed menu entries while describing the page. Fixed: the menu closes when the guide starts. | Nielsen 1 |
+
+## Sixth check: every section, keyboard, first visit, sideways phone (30 Dec 2026)
+
+- The headings on 84 page views were compared with the guide's steps, to find sections that no step points at.
+- Keyboard only (three pages): Enter opens the guide, Tab stays inside it, the arrow keys move, Escape closes it and focus returns to the button. axe finds no WCAG A or AA problem in the card.
+- First visit, with the flag on: it opens by itself on Marketplace, Home and Showrooms, never on Sign in or the 404 page, and stays closed after Skip guide.
+- Phone held sideways (740 x 360), five pages: the card and its buttons always fit.
+
+| ID | Severity | Finding | Standard |
+|---|---|---|---|
+| PG-26 | Medium | **Edit business stopped halfway:** payment accounts, pickup and delivery, online booking, booking hours, staff, gift cards, using a code and deleting the business had no step. Fixed: eight steps. | Nielsen 10 |
+| PG-27 | Low | **Product page:** Reviews had no step. Fixed: two steps. | Nielsen 10 |
+
+Left without a step on purpose: the numbered chapters of the Community Guidelines and the reading parts of the landing page.
+
+## Seen on the way (30 Dec 2026), not changed
+
+| ID | Severity | Finding | Standard |
+|---|---|---|---|
+| PG-12 | Medium | **The heart on a product saves to a wishlist that no page shows.** `views/ProductDetail.tsx` writes to `/api/wishlists`, but no page lists it; Bookmarks reads only bookmarks and price alerts. The guide says only what is true: the heart stays filled. | Nielsen 1 |
+| PG-13 | Low | **"Near You" on Businesses is not about distance.** `views/Businesses.tsx` takes the most visited businesses that have a place on the map; the visitor's place is never used. The guide says "With a place on the map". | Nielsen 2 |
+| PG-14 | Low | **Hints for a mouse on phones:** Nearby says "Hover pin to preview, Double-click to open profile". | WCAG 2.2 SC 2.5.1 |
+| PG-15 | Low | **Deactivate Account and Google Sheets are buttons that only say "coming soon".** They are left out of the guides. | Nielsen 10 |
+| PG-22 | Low | **The owner of a taken-down website sees it as a normal draft with Edit and Delete when it is opened by its number** (`/showrooms/<id>`); only the address with its name (`/showroom/<slug>`) shows "Your website was taken down". Saving is still refused by the server. Seen with a hand-made local record. | Nielsen 1 |
+| PG-23 | Low | **The guides for Sign in, Register, Onboarding and the password pages cannot be opened by anyone,** because the button is hidden there on purpose. | Nielsen 10 |
+
+The Page guide button is hidden on the sign-in, register and other account pages on purpose (`data-auth-page` in
+`app/globals.css`), so nothing covers the form.
+

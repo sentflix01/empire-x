@@ -1412,7 +1412,7 @@ function ShowroomCreate({
   const editor = (
     <div className={`flex h-full min-h-0 flex-col ${darkBuilder ? "bg-inverse" : "bg-card"}`}>
       {!isPhone && (
-        <div className={`flex shrink-0 items-center gap-1.5 border-b px-3 py-2 ${darkBuilder ? "border-foreground/20" : "border-border/60"}`}>
+        <div data-page-guide="showroom-section-editor" className={`flex shrink-0 items-center gap-1.5 border-b px-3 py-2 ${darkBuilder ? "border-foreground/20" : "border-border/60"}`}>
           <PenLine className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
           <p className="text-sm font-bold">{t('studio.wordsAndPhotos')}</p>
         </div>
@@ -1426,7 +1426,7 @@ function ShowroomCreate({
   const preview = (
     <div className={`flex h-full min-h-0 flex-col ${darkBuilder ? "bg-inverse" : "bg-secondary"}`}>
       {!isPhone && (
-        <div className={`flex shrink-0 items-center gap-1.5 border-b px-3 py-2 ${darkBuilder ? "border-foreground/20 bg-inverse" : "border-border/60 bg-card"}`}>
+        <div data-page-guide="showroom-preview" className={`flex shrink-0 items-center gap-1.5 border-b px-3 py-2 ${darkBuilder ? "border-foreground/20 bg-inverse" : "border-border/60 bg-card"}`}>
           <Eye className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
           <p className="flex-1 text-sm font-bold">{t('showroomWizard.livePreview')}</p>
           <span className="text-xs text-muted-foreground">{previewMode === "mobile" ? t('studio.device.phone') : previewMode === "tablet" ? t('studio.device.tablet') : t('studio.device.computer')}</span>
@@ -1553,7 +1553,7 @@ function ShowroomCreate({
           aria-label={onBack ? t("showroomWizard.back") : t('studio.backToTemplates')} className={toolBtn}>
           <ArrowLeft className="h-5 w-5" />
         </button>
-        <div className="min-w-0 flex-1 leading-tight">
+        <div data-page-guide="showroom-create-name" className="min-w-0 flex-1 leading-tight">
           <p className="truncate text-sm font-semibold">{siteName}</p>
           <p className="flex items-center gap-1 truncate text-[11px] text-muted-foreground" aria-live="polite" data-testid="studio-save-status">
             {saveStatus.icon === 'busy'
@@ -1571,7 +1571,7 @@ function ShowroomCreate({
         <button type="button" onClick={redo} disabled={!redoStack.length} aria-label={t('studio.redo')} className={`${toolBtn} max-sm:hidden`}>
           <RotateCw className="h-4 w-4" />
         </button>
-        <button type="button" onClick={() => { void handleSaveDraft(); }} disabled={saving} title={t('studio.saveDraftShortcut')}
+        <button data-page-guide="showroom-save" type="button" onClick={() => { void handleSaveDraft(); }} disabled={saving} title={t('studio.saveDraftShortcut')}
           className={`flex h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-full px-2.5 text-sm font-medium disabled:opacity-30 max-sm:hidden lg:px-3 ${darkBuilder ? "text-inverse-foreground/70 hover:bg-muted-foreground" : "text-muted-foreground hover:bg-secondary"}`}>
           <Save className="h-4 w-4" aria-hidden="true" /><span className="sr-only lg:not-sr-only">{t('studio.saveDraft')}</span>
         </button>
@@ -1593,7 +1593,7 @@ function ShowroomCreate({
           onSaveDraft={() => { void handleSaveDraft(); }}
           onFeedSpotlight={() => { void openFeedSpotlight(); }}
         />
-        <button
+        <button data-page-guide="showroom-publish"
           type="button"
           ref={publishRef}
           onClick={() => { if (!saving) void handlePublish(); }}
@@ -1764,10 +1764,10 @@ function ShowroomCreate({
                 <div className="min-h-0 flex-1 overflow-hidden">{editPanel ?? sectionsPanel}</div>
               ) : (<>
               <div role="tablist" aria-label={t('studio.panels')} className={`flex shrink-0 border-b ${darkBuilder ? "border-foreground/20 bg-inverse" : "border-border/60 bg-card"}`}>
-                <button type="button" role="tab" aria-selected={tabletPane === "sections"} onClick={() => setTabletPane("sections")} className={paneTab(tabletPane === "sections")}>
+                <button data-page-guide="showroom-builder" type="button" role="tab" aria-selected={tabletPane === "sections"} onClick={() => setTabletPane("sections")} className={paneTab(tabletPane === "sections")}>
                   <Layers className="h-4 w-4" aria-hidden="true" />Sections · {activeSections.length}
                 </button>
-                <button type="button" role="tab" aria-selected={tabletPane === "content"} onClick={() => setTabletPane("content")} className={paneTab(tabletPane === "content")}>
+                <button data-page-guide="showroom-section-editor" type="button" role="tab" aria-selected={tabletPane === "content"} onClick={() => setTabletPane("content")} className={paneTab(tabletPane === "content")}>
                   <PenLine className="h-4 w-4" aria-hidden="true" />Edit
                 </button>
               </div>
@@ -1813,14 +1813,14 @@ function ShowroomCreate({
               className={`relative z-40 flex shrink-0 border-t safe-bottom
                 ${darkBuilder ? "bg-inverse border-foreground/20" : "bg-card border-border/60"}`}
             >
-              <button type="button" role="tab" aria-selected={sectionsOpen} onClick={() => setSectionsOpen(v => !v)} className={paneTab(sectionsOpen)}>
+              <button data-page-guide="showroom-builder" type="button" role="tab" aria-selected={sectionsOpen} onClick={() => setSectionsOpen(v => !v)} className={paneTab(sectionsOpen)}>
                 <Layers className="h-4 w-4" aria-hidden="true" />Sections
                 <span className="rounded-full bg-primary px-1.5 text-[10px] font-bold leading-4 text-white">{activeSections.length}</span>
               </button>
-              <button type="button" role="tab" aria-selected={!sectionsOpen && mobileTab === "content"} onClick={() => { setSectionsOpen(false); setMobileTab("content"); }} className={paneTab(!sectionsOpen && mobileTab === "content")}>
+              <button data-page-guide="showroom-section-editor" type="button" role="tab" aria-selected={!sectionsOpen && mobileTab === "content"} onClick={() => { setSectionsOpen(false); setMobileTab("content"); }} className={paneTab(!sectionsOpen && mobileTab === "content")}>
                 <PenLine className="h-4 w-4" aria-hidden="true" />Edit
               </button>
-              <button type="button" role="tab" aria-selected={!sectionsOpen && mobileTab === "preview"} onClick={() => { setSectionsOpen(false); setMobileTab("preview"); }} className={paneTab(!sectionsOpen && mobileTab === "preview")}>
+              <button data-page-guide="showroom-preview" type="button" role="tab" aria-selected={!sectionsOpen && mobileTab === "preview"} onClick={() => { setSectionsOpen(false); setMobileTab("preview"); }} className={paneTab(!sectionsOpen && mobileTab === "preview")}>
                 <Eye className="h-4 w-4" aria-hidden="true" />Preview
               </button>
             </div>

@@ -150,9 +150,13 @@ assumes a paying seller stays about 16 months. We will measure it.
 ```text
 Not measured yet. We have no paying customers.
 
-Limit: $16 for each paying seller, a third of what a Premium seller brings over
-the time they stay (about $48). Averaged over both plans, a seller brings
-about $54, or 3.3 times that cost. It is paid back in about 5 months.
+Our planned limit is $16 for each paying seller. After hosting and the free websites
+beside it, a seller brings about $30 over the time they stay, so 1.9 times that cost.
+The usual target is 3 times. To reach it we must win sellers for about $10, get
+more of them to pay, or sell something else as well.
+
+In year 1 the real cost will be far higher, about $350 for each new paying seller,
+because we spend at least $1,000 a month while we learn what works.
 
 That is too little for wide paid advertising, so we use visits, referrals,
 Telegram and trade associations.
@@ -233,8 +237,8 @@ What we do about it:
 "A Series A is not in our plan. We raise $100,000, which lasts about 24 months in
 the normal case and 15 months if the team costs double.
 
-Covering the smallest team, bills and marketing needs about 1,850 paying sellers.
-The normal case has 480 after three years, so we need other income as well.
+Subscriptions alone do not break even in our model at any size we tested, because
+the team grows with the number of sellers. So we need other income as well.
 If it does not come, we stay small instead of waiting for a round."
 ```
 

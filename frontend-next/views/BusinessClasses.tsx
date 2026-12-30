@@ -47,7 +47,7 @@ function ClassEditor({ initial, saving, onSave, onCancel }: { initial: ClassForm
   const set = (k: keyof ClassForm) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
   return (
     <form className="space-y-3 rounded-2xl border border-border/50 bg-card p-4" onSubmit={(e) => { e.preventDefault(); if (valid) onSave(f); }}>
-      <div className="space-y-1">
+      <div data-page-guide="page-form" className="space-y-1">
         <Label htmlFor="class-name">Class or course name</Label>
         <Input id="class-name" value={f.name} maxLength={120} placeholder="English for beginners" onChange={set('name')} className="h-11" />
       </div>
@@ -85,7 +85,7 @@ function ClassEditor({ initial, saving, onSave, onCancel }: { initial: ClassForm
         <span>This class is for children. A parent or guardian enrols them and confirms they may share the child&apos;s first name and age.</span>
       </label>
       <div className="flex gap-2">
-        <Button type="submit" disabled={!valid || saving} className="rounded-full">{saving ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : 'Save class'}</Button>
+        <Button data-page-guide="page-form-save" type="submit" disabled={!valid || saving} className="rounded-full">{saving ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : 'Save class'}</Button>
         <Button type="button" variant="outline" className="rounded-full" onClick={onCancel}>Cancel</Button>
       </div>
     </form>
@@ -135,7 +135,7 @@ export default function BusinessClasses() {
       <div className="max-w-xl mx-auto text-center space-y-3 py-12">
         <h1 className="font-display text-2xl font-bold">Classes</h1>
         <p className="text-sm text-muted-foreground">Create your Business profile first, then add your classes.</p>
-        <Link href="/business/create" className="text-primary font-medium">Create a business</Link>
+        <Link data-page-guide="needs-business" href="/business/create" className="text-primary font-medium">Create a business</Link>
       </div>
     );
   }
@@ -143,7 +143,7 @@ export default function BusinessClasses() {
   return (
     <div className="max-w-3xl mx-auto space-y-5">
       <div className="flex items-start justify-between gap-3 flex-wrap">
-        <div>
+        <div data-page-guide="classes-header">
           <h1 className="font-display text-2xl font-bold">Classes</h1>
           <p className="text-sm text-muted-foreground mt-0.5">Learners enrol on your site&apos;s &quot;Classes &amp; courses&quot; section. A paid place is held for 7 days (never past the start) while you confirm; when a class is full, learners join the waiting list. Confirm enrolments and offer freed places on <Link href="/orders" className="text-primary underline-offset-4 hover:underline">Orders</Link>.</p>
         </div>
@@ -160,7 +160,7 @@ export default function BusinessClasses() {
 
       {editing === 'new'
         ? <ClassEditor initial={EMPTY} saving={saving} onSave={save} onCancel={() => setEditing(null)} />
-        : <Button onClick={() => setEditing('new')} className="rounded-full"><Plus className="w-4 h-4 mr-1" aria-hidden="true" /> Add a class</Button>}
+        : <Button data-page-guide="classes-add" onClick={() => setEditing('new')} className="rounded-full"><Plus className="w-4 h-4 mr-1" aria-hidden="true" /> Add a class</Button>}
 
       {classes.length === 0 && editing !== 'new' && (
         <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">No classes yet. Add a class with its start date and class size.</p>
@@ -181,12 +181,12 @@ export default function BusinessClasses() {
                   <div className="min-w-0">
                     <h2 className="font-semibold truncate">{c.name}{!c.active && <span className="ml-2 text-xs font-normal text-muted-foreground">(hidden)</span>}{c.for_children && <span className="ml-2 text-xs font-normal text-muted-foreground">(children)</span>}</h2>
                     <p className="text-sm text-muted-foreground">Starts {formatDay(c.starts_on)}{c.schedule_text ? ` · ${c.schedule_text}` : ''}{c.weeks ? ` · ${c.weeks} week${c.weeks === 1 ? '' : 's'}` : ''} · {classPrice(c)}</p>
-                    <p className="text-sm" data-testid="owner-class-seats">{c.seats_held ?? 0} of {c.capacity} places taken · <strong>{c.seats_left} left</strong>{c.waiting ? ` · ${c.waiting} on the waiting list` : ''}</p>
+                    <p data-page-guide="classes-seats" className="text-sm" data-testid="owner-class-seats">{c.seats_held ?? 0} of {c.capacity} places taken · <strong>{c.seats_left} left</strong>{c.waiting ? ` · ${c.waiting} on the waiting list` : ''}</p>
                   </div>
                 </div>
                 <div className="flex shrink-0 gap-1">
                   {!c.active && <Button size="sm" variant="outline" className="rounded-full h-8" onClick={async () => { try { await updateClass(businessId, c.id, { active: true }); await load(); } catch { toast.error('Could not show the class again'); } }}>Show again</Button>}
-                  <button type="button" onClick={() => setEditing(c.id)} className="rounded-full p-2 hover:bg-secondary" aria-label={`Edit ${c.name}`}><Pencil className="w-4 h-4" /></button>
+                  <button data-page-guide="classes-edit" type="button" onClick={() => setEditing(c.id)} className="rounded-full p-2 hover:bg-secondary" aria-label={`Edit ${c.name}`}><Pencil className="w-4 h-4" /></button>
                   {c.active && <button type="button" className="rounded-full p-2 hover:bg-secondary" aria-label={`Remove ${c.name}`} onClick={async () => {
                     if (!window.confirm(`Remove "${c.name}"? Classes with enrolments are hidden from your site instead.`)) return;
                     try { const r = await removeClass(businessId, c.id); toast.success(r.hidden ? 'Hidden from your site (it has enrolments)' : 'Class removed'); await load(); } catch { toast.error('Could not remove the class'); }

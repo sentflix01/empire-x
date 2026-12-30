@@ -87,16 +87,45 @@ describe('page guide steps', () => {
 
   it('talks about saving, not about something already done, when editing', () => {
     for (const [path, target, words] of [
-      ['/business/edit', 'biz-create-name', /tap Update Business/],
-      ['/products/edit', 'product-create-title', /tap Update Product/],
-      ['/business/create', 'biz-create-name', /tap Create Business/],
+      ['/business/edit', 'biz-create-submit', /tap Update Business/],
+      ['/products/edit', 'product-create-publish', /tap Update Product/],
+      ['/business/create', 'biz-create-submit', /tap Create Business/],
     ] as const) {
       nav.pathname = path;
       const view = render(<><div data-page-guide={target}>Form</div><PageGuide /></>);
       open();
-      press('Next');
       expect(screen.getByRole('dialog').textContent).toMatch(words);
       view.unmount();
     }
+  });
+
+  it('explains a page that shows only a message instead of saying there is no guide', () => {
+    nav.pathname = '/showroom/gone';
+    render(<><h1 data-page-guide="page-notice">This website is unavailable</h1><a href="/" data-page-guide="page-notice-action">Go Home</a><PageGuide /></>);
+    open();
+    expect([title(), count()]).toEqual(['Read this first', '1 / 2']);
+    press('Next');
+    expect(title()).toBe('What you can do');
+  });
+
+  it('tells the page it is starting, so a menu over the page can close', () => {
+    nav.pathname = '/orders';
+    const heard = vi.fn();
+    window.addEventListener('nodbusiness:page-guide-open', heard);
+    render(<><h1 data-page-guide="orders-header">Orders</h1><PageGuide /></>);
+    open();
+    window.removeEventListener('nodbusiness:page-guide-open', heard);
+    expect(heard).toHaveBeenCalledTimes(1);
+  });
+
+  it('starts with the form the person opened inside a page', () => {
+    nav.pathname = '/orders';
+    render(<><h1 data-page-guide="orders-header">Orders</h1><div data-page-guide="page-form">Name</div><button data-page-guide="page-form-save">Save</button><PageGuide /></>);
+    open();
+    expect([title(), count()]).toEqual(['Fill this in', '1 / 4']);
+    press('Next');
+    expect(title()).toBe('When you are done');
+    press('Next');
+    expect(title()).toBe('Your orders');
   });
 });

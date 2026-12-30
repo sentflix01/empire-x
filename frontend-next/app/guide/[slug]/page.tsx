@@ -26,15 +26,15 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         <p className="text-sm leading-relaxed">{g.rule}</p>
       </section>
       <section aria-labelledby="must" className="space-y-2">
-        <h2 id="must" className="font-semibold">What you must do</h2>
+        <h2 data-page-guide="rule-must" id="must" className="font-semibold">What you must do</h2>
         <ul className="list-disc space-y-1 pl-5 text-sm">{g.mustDo.map((m) => <li key={m}>{m}</li>)}</ul>
       </section>
       <section aria-labelledby="platform" className="space-y-2">
-        <h2 id="platform" className="font-semibold">What Nodbusiness does</h2>
+        <h2 data-page-guide="rule-platform" id="platform" className="font-semibold">What Nodbusiness does</h2>
         <ul className="list-disc space-y-1 pl-5 text-sm">{g.platformDoes.map((m) => <li key={m}>{m}</li>)}</ul>
       </section>
       <section aria-labelledby="sources" className="space-y-2">
-        <h2 id="sources" className="font-semibold">Sources</h2>
+        <h2 data-page-guide="rule-sources" id="sources" className="font-semibold">Sources</h2>
         <ul className="space-y-1 text-sm" data-testid="guide-sources">
           {g.sources.map((s) => (
             <li key={s.url}><a href={s.url} className="text-primary underline" {...(external(s.url) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{s.label}</a></li>
