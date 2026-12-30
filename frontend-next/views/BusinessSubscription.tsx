@@ -268,7 +268,7 @@ function BusinessSubscription() {
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
-      <div>
+      <div data-page-guide="sub-header">
         <h1 className="font-display text-2xl font-bold">{t('billing.title')}</h1>
         <p className="text-sm text-muted-foreground mt-1">{t('billing.subtitle')}</p>
       </div>
@@ -294,7 +294,7 @@ function BusinessSubscription() {
       )}
 
       {businesses.length > 1 && (
-        <div className="space-y-2">
+        <div data-page-guide="sub-business" className="space-y-2">
           <label htmlFor="subscription-business" className="text-sm font-medium">{t('billing.businessWebsite')}</label>
           <select id="subscription-business" value={selectedBusinessId}
             onChange={event => setSelectedBusinessId(event.target.value)}
@@ -311,7 +311,7 @@ function BusinessSubscription() {
       {!businesses.length && !loading && (
         <div className="rounded-xl border border-border p-4 text-sm">
           {t('billing.noBusiness')}
-          <Button className="ml-3" size="sm" onClick={() => router.push('/business/create')}>{t('billing.createBusiness')}</Button>
+          <Button data-page-guide="needs-business" className="ml-3" size="sm" onClick={() => router.push('/business/create')}>{t('billing.createBusiness')}</Button>
         </div>
       )}
 
@@ -325,7 +325,7 @@ function BusinessSubscription() {
       {/* Current plan card */}
       <div className="bg-card border border-border/50 rounded-2xl p-5 space-y-4">
         <div className="flex items-center justify-between">
-          <div>
+          <div data-page-guide="sub-current">
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{t('billing.currentPlan')}</p>
             <p className="text-xl font-bold mt-0.5 capitalize">
               {tier === 'freemium' ? (sub?.free_site_since ? t('billing.tier.freemium') : t('billing.noPlan')) : enterprise ? t('billing.enterprise') : t(`billing.tier.${tier}`)}
@@ -350,7 +350,7 @@ function BusinessSubscription() {
         </div>
 
         {/* Usage bars */}
-        <div className="space-y-4 pt-1">
+        <div data-page-guide="sub-usage" className="space-y-4 pt-1">
           <UsageBar
             label={t('billing.items')}
             used={sub?.item_count ?? 0}
@@ -361,7 +361,7 @@ function BusinessSubscription() {
 
         {/* Prepaid ETB plans and free periods never charge again, so there is nothing to cancel. */}
         {tier !== 'freemium' && !sub?.cancel_at_period_end && sub?.billing_provider !== 'chapa' && sub?.status !== 'trialing' && (
-          <button
+          <button data-page-guide="sub-cancel"
             onClick={() => setShowCancelConfirm(true)}
             className="text-xs text-muted-foreground hover:text-destructive transition-colors"
           >
@@ -395,13 +395,13 @@ function BusinessSubscription() {
 
       {/* Plan comparison */}
       <div className="space-y-3">
-        <h2 className="text-sm font-semibold">{t('billing.choosePlanHeading')}</h2>
+        <h2 data-page-guide="sub-plans" className="text-sm font-semibold">{t('billing.choosePlanHeading')}</h2>
         {PAID_PLAN_KEYS.some(k => plans?.[k]?.testMode?.ETB || plans?.[k]?.testMode?.USD) && (
           <p role="note" className="rounded-xl border border-primary/30 bg-primary-subtle px-3 py-2 text-sm text-primary-subtle-foreground">
             <strong>{t('billing.testModeLead')}</strong> {t('billing.testModeText')}
           </p>
         )}
-        <div className="max-w-xs space-y-2">
+        <div data-page-guide="sub-currency" className="max-w-xs space-y-2">
           <label htmlFor="subscription-currency" className="text-sm font-medium">{t('billing.currency')}</label>
           <select id="subscription-currency" name="billing_currency" value={selectedCurrency}
             onChange={event => {
@@ -475,7 +475,7 @@ function BusinessSubscription() {
                 </div>
                 {selected ? <Badge>{t('billing.currentPlan')}</Badge> : requiredTier === plan.tier ? <Badge variant="outline">{t('billing.requiredBadge')}</Badge> : null}
                 {canPay && (
-                  <Button size="sm" onClick={() => handleUpgrade(planKey)} disabled={!!upgrading || !selectedBusinessId || !currencyAvailable}
+                  <Button data-page-guide="sub-checkout-btn" size="sm" onClick={() => handleUpgrade(planKey)} disabled={!!upgrading || !selectedBusinessId || !currencyAvailable}
                     className={index === 2 ? 'bg-brand-secondary hover:bg-brand-secondary/90 text-white' : 'bg-primary hover:bg-primary-hover text-white'}>
                     {upgrading === planKey ? <Loader2 className="w-4 h-4 animate-spin" /> : selected ? t('billing.renew') : t('billing.choosePlan')}
                   </Button>
@@ -496,7 +496,7 @@ function BusinessSubscription() {
                   {t('billing.notConfigured', { currency: selectedCurrency })}
                 </p>
               )}
-              <ul className="space-y-1.5 text-sm text-muted-foreground">
+              <ul data-page-guide="sub-features" className="space-y-1.5 text-sm text-muted-foreground">
                 {plan.features.map(feature => <li key={feature} className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0" />{feature}</li>)}
               </ul>
               {(plan.tier === 'premium' || plan.tier === 'pro') && <PlanSections tier={plan.tier} />}

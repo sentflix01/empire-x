@@ -10,7 +10,7 @@ export default function OrderCancelPage() {
         <XCircle className="w-10 h-10 text-primary" />
       </div>
 
-      <h1 className="font-display text-3xl font-bold mb-2">Payment Cancelled</h1>
+      <h1 data-page-guide="order-cancel-header" className="font-display text-3xl font-bold mb-2">Payment Cancelled</h1>
       <p className="text-muted-foreground mb-8">
         You left before completing payment — you were not charged. Your cart is still saved.
       </p>
@@ -23,7 +23,7 @@ export default function OrderCancelPage() {
       </div>
 
       <div className="flex flex-col sm:flex-row gap-3">
-        <Link href="/cart" className="flex-1">
+        <Link data-page-guide="order-cancel-cart" href="/cart" className="flex-1">
           <Button className="w-full h-11 rounded-full bg-primary hover:bg-primary-hover font-semibold">
             <ShoppingBag className="w-4 h-4 mr-2" />
             Return to Cart

@@ -105,7 +105,7 @@ function Referral() {
   }
 
   return (
-    <div data-page-guide="referral-code" className="max-w-lg mx-auto space-y-4">
+    <div className="max-w-lg mx-auto space-y-4">
       {/* Header */}
       <div className="flex items-center gap-3 pt-1">
         <div className="w-10 h-10 rounded-2xl bg-primary flex items-center justify-center shrink-0">
@@ -118,7 +118,7 @@ function Referral() {
       </div>
 
       {/* Stats row */}
-      <div className="grid grid-cols-3 gap-3">
+      <div data-page-guide="referral-stats" className="grid grid-cols-3 gap-3">
         <div className="bg-card border border-border/50 rounded-2xl p-4 text-center">
           <div className="w-8 h-8 rounded-full bg-primary-subtle flex items-center justify-center mx-auto mb-2">
             <Users className="w-4 h-4 text-primary" />
@@ -164,7 +164,7 @@ function Referral() {
       {/* Your referral code */}
       <div className="bg-card border border-border/50 rounded-2xl p-5 space-y-4">
         <h2 className="font-semibold text-sm">Your Referral Code</h2>
-        <div className="flex items-center gap-2">
+        <div data-page-guide="referral-code" className="flex items-center gap-2">
           <div className="flex-1 bg-secondary/50 rounded-xl px-4 py-3 font-mono text-lg font-bold tracking-widest text-primary text-center select-all">
             {referralData?.code ?? "—"}
           </div>
@@ -175,7 +175,7 @@ function Referral() {
 
         <div className="space-y-2">
           <label htmlFor="referral-link" className="block text-xs text-muted-foreground font-medium">Referral Link</label>
-          <div className="flex items-center gap-2">
+          <div data-page-guide="referral-copy" className="flex items-center gap-2">
             <Input
               id="referral-link"
               readOnly
@@ -188,7 +188,7 @@ function Referral() {
           </div>
         </div>
 
-        <Button
+        <Button data-page-guide="referral-share"
           onClick={shareLink}
           className="w-full rounded-full bg-primary hover:bg-primary-hover font-semibold"
         >
@@ -203,7 +203,7 @@ function Referral() {
           <h2 className="font-semibold text-sm">Have a Referral Code?</h2>
           <p className="text-xs text-muted-foreground mt-0.5">Enter a friend's code to earn 20 welcome points</p>
         </div>
-        <div className="flex gap-2">
+        <div data-page-guide="referral-apply" className="flex gap-2">
           <Input
             value={applyCode}
             onChange={e => setApplyCode(e.target.value.toUpperCase())}

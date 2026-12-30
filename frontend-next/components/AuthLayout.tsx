@@ -53,7 +53,7 @@ export default function AuthLayout({ title, subtitle, footer, children, icon: Ic
           </div>
 
           {/* Title */}
-          <h1 className={`font-semibold tracking-tight text-foreground ${compact ? 'text-xl mb-1 sm:text-2xl sm:mb-2' : 'text-2xl mb-2'}`}>{title}</h1>
+          <h1 data-page-guide="auth-heading" className={`font-semibold tracking-tight text-foreground ${compact ? 'text-xl mb-1 sm:text-2xl sm:mb-2' : 'text-2xl mb-2'}`}>{title}</h1>
 
           {/* Subtitle */}
           {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}

@@ -139,6 +139,8 @@ interface BusinessSectionProps {
   loading: boolean;
   error: string | null;
   emptyMessage: string;
+  /** Marker the page guide points at. */
+  guide?: string;
 }
 
 function BusinessSection({
@@ -149,6 +151,7 @@ function BusinessSection({
   loading,
   error,
   emptyMessage,
+  guide,
 }: BusinessSectionProps) {
   const { t } = useTranslation();
   const { visibleCount, isExpanded, showMoreButton, expand, collapse } =
@@ -157,7 +160,7 @@ function BusinessSection({
   return (
     <section className="mb-6">
       {/* Header */}
-      <div className="flex items-center gap-2 mb-3 px-1">
+      <div data-page-guide={guide} className="flex items-center gap-2 mb-3 px-1">
         <Icon className="w-4 h-4 text-primary" />
         <h2 className="text-sm font-semibold">{title}</h2>
         {!loading && !error && items.length > 0 && (
@@ -334,7 +337,7 @@ function Businesses() {
 
   return (
     <div className="max-w-2xl mx-auto">
-      <h1 className="font-display text-2xl font-bold mb-6">{t('businessesPage.title')}</h1>
+      <h1 data-page-guide="businesses-header" className="font-display text-2xl font-bold mb-6">{t('businessesPage.title')}</h1>
 
       {/* Global error */}
       {!loading && error && (
@@ -344,7 +347,7 @@ function Businesses() {
       )}
 
       {/* Your Businesses */}
-      <BusinessSection
+      <BusinessSection guide="businesses-mine"
         title={t('businessesPage.mine')}
         icon={Building2}
         items={myBusinesses}
@@ -355,7 +358,7 @@ function Businesses() {
       />
 
       {/* Friends' Businesses */}
-      <BusinessSection
+      <BusinessSection guide="businesses-following"
         title={t('businessesPage.friends')}
         icon={Users}
         items={friendsBusinesses}
@@ -366,7 +369,7 @@ function Businesses() {
       />
 
       {/* Suggested Businesses */}
-      <BusinessSection
+      <BusinessSection guide="businesses-popular"
         title={t('businessesPage.suggested')}
         icon={Star}
         items={suggestedBusinesses}
@@ -377,7 +380,7 @@ function Businesses() {
       />
 
       {/* Near You */}
-      <BusinessSection
+      <BusinessSection guide="businesses-on-map"
         title={t('businessesPage.nearby')}
         icon={MapPin}
         items={nearbyBusinesses}

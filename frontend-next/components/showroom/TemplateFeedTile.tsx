@@ -193,6 +193,7 @@ export default function TemplateFeedTile({ template, selected, onSelect, sampleO
       {/* The name row: selects the template (keyboard and screen readers). */}
       <button
         type="button"
+        data-page-guide="showroom-templates"
         aria-pressed={selected}
         onClick={(e) => { e.stopPropagation(); onSelect(); }}
         className="mt-auto w-full rounded-b-xl p-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"

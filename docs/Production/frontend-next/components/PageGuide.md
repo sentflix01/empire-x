@@ -35,3 +35,8 @@ runs it again every 250 ms; if the open step leaves the page, the nearest one st
 missing control was waited for 2 s over a dark screen, and Back could not get past it
 (`note/2026-12-29-page-guide-audit/README.md`, PG-1 to PG-3). Tests: `test/PageGuide.steps.test.tsx`.
 A new step needs its `data-page-guide` marker on the exact control, or it is never shown.
+
+**Exact markers (30 Dec 2026):** every page's steps point at one field, button or heading. `LISTS` names the markers that
+sit on a whole list; above 300 px the first item is ringed instead. `NO_AUTO_OPEN` also covers a business's own website,
+the Studio, Track, the rules and legal pages, order links and the payment result pages. `test/PageGuide.markers.test.ts` compares every step
+with the pages' source and every page with the guide list (PG-11, PG-16). How to add a step: `docs/product/PAGE_GUIDED_TOURS.md`.

@@ -130,7 +130,7 @@ export default function CommunityGuidelinesPage() {
             <BookOpen className="h-5 w-5 text-white" aria-hidden="true" />
           </div>
           <div>
-            <h1 className="text-lg font-bold leading-tight">Community Guidelines</h1>
+            <h1 data-page-guide="guidelines-heading" className="text-lg font-bold leading-tight">Community Guidelines</h1>
             <p className="text-xs text-white/70">{LEGAL_NAME} · {LEGAL_ADDRESS} · Last updated {POLICY_DATES.guidelines}</p>
           </div>
         </div>

@@ -592,9 +592,9 @@ function Admin() {
 
   if (needsMfa) return (
     <div className="mx-auto max-w-md py-24 text-center">
-      <h1 className="text-xl font-bold">Turn on two-factor sign-in</h1>
+      <h1 data-page-guide="page-notice" className="text-xl font-bold">Turn on two-factor sign-in</h1>
       <p className="mt-2 text-sm text-muted-foreground">Admin tools need two-factor sign-in with an authenticator app. Turn it on in your account settings, then come back.</p>
-      <Link href="/account" className="mt-5 inline-flex h-10 items-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover">Open account settings</Link>
+      <Link data-page-guide="page-notice-action" href="/account" className="mt-5 inline-flex h-10 items-center rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover">Open account settings</Link>
     </div>
   );
 
@@ -616,14 +616,14 @@ function Admin() {
           <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center shadow-lg shadow-primary/20">
             <ShieldAlert className="w-5 h-5 text-white" />
           </div>
-          <div>
+          <div data-page-guide="admin-header">
             <h1 className="font-display text-xl md:text-2xl font-bold tracking-tight">Admin Panel</h1>
             <p className="text-xs text-muted-foreground font-mono">
               {users.length} users · {products.length} products · {orders.length} orders · {reports.length} open reports
             </p>
           </div>
           <div className="flex-1" />
-          <button onClick={loadAll} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground border border-border/50 rounded-full px-3 py-1.5 transition-all hover:bg-secondary/30">
+          <button data-page-guide="admin-refresh" onClick={loadAll} className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground border border-border/50 rounded-full px-3 py-1.5 transition-all hover:bg-secondary/30">
             <RefreshCw className="w-3 h-3" /> Refresh
           </button>
           <a href="/admin/devops" className="flex items-center gap-1.5 text-xs font-semibold text-primary border border-primary/30 bg-primary/10 rounded-full px-3 py-1.5 hover:bg-primary/20 transition-all">
@@ -636,7 +636,7 @@ function Admin() {
           {TABS.map(({ key, label, icon: Icon, color }) => {
             const badge = key === 'reports' ? reports.length : key === 'flags' ? 0 : 0;
             return (
-              <button key={key} onClick={() => setTab(key)}
+              <button data-page-guide={`admin-tab-${key}`} key={key} onClick={() => setTab(key)}
                 className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold border transition-all
                   ${tab === key
                     ? 'bg-foreground text-background border-foreground shadow-sm'
@@ -660,7 +660,7 @@ function Admin() {
             <DevOpsQuickLinks />
 
             {/* Stats grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+            <div data-page-guide="admin-stats" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
               <MetricCard label="Total Users"    value={stats.users          ?? 0} icon={Users}       color="text-primary"    bg="bg-primary-subtle" />
               <MetricCard label="New Today"      value={stats.new_users_today ?? 0} icon={BadgeCheck}  color="text-success" bg="bg-success-subtle" />
               <MetricCard label="Posts"          value={stats.posts          ?? 0} icon={FileText}    color="text-primary"   bg="bg-primary-subtle" />
