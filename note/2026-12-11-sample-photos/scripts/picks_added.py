@@ -524,6 +524,8 @@ A = {
 # H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.py, which is kept as the record of
 # the first pick. The photo record is in ../added_photos.json. Applied by add_items.py, merged by gen.py.
 H = {
+  # Was "KW-Mhg8m0Lo", A hand over papers on a dark desk: now A seal stamp and a red wax seal on a white envelope (batch 128).
+  "Notary Public": "id:YZbfCjDmNY8",
   # Was "2gONdtG-V0g", a dark car interior: now a driver's view of a sunny open road (batch 127).
   "Driving School": "id:DSuVAnLnOpQ",
   # Was "7-Xj2RU-Wg0", candles in a church, no school: now an open book on a wooden table in daylight (batch 122).
@@ -826,6 +828,10 @@ B = {
 # G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 # batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 G = {
+  # Was "eUjufrdx_bM", A passport in the dark: now A hand holding up a passport in a bright terminal (batch 128).
+  "Visa Service": {"eUjufrdx_bM": "id:PGz4bK_g2xA"},
+  # Was "6mcVaoGNz1w", A coach at night: now Travellers in orange seats on a coach, seen from behind (batch 128).
+  "Tour Charter": {"6mcVaoGNz1w": "id:gtEarbgbTfg"},
   # Was "CtRE4_4L7b8", a dim field from above: now a harvester and tractor from above in daylight (batch 127).
   "Farm Machinery": {"CtRE4_4L7b8": "id:aAAXPgwyMtc"},
   # Was "pu20JkUx--A", a black and white barber table: now hands holding up brushes and scissors (batch 127).
@@ -843,7 +849,8 @@ G = {
   # Was "sIUbsedOQaA", a tent at night: now stacked banquet chairs ready for hire (batch 124).
   "Event Equipment": {"sIUbsedOQaA": "id:BH3C4ClT0PY"},
   # Was "c6TKtsi8C1k", milk in the dark: now a bottle of milk on a yellow background (batch 124).
-  "Dairy Processing": {"c6TKtsi8C1k": "id:KDmkI7e8ma8"},
+  # Was "ffgmBMfYfK4", A jug of milk on a dark table: now Yellow cheese wheels on bright shelves (batch 128).
+  "Dairy Processing": {"c6TKtsi8C1k": "id:KDmkI7e8ma8", "ffgmBMfYfK4": "id:v9deD75EaRw"},
   # Was "fXllai8Px5I", a dark, tiny shower of sparks: now stacked metal pipes (batch 123).
   "Metal Fabrication": {"fXllai8Px5I": "id:S32zqWHnYwk"},
   # Was "4EuDjEzlSMU", dark, dull fish: now whole fresh fish on ice (batch 123).
@@ -851,7 +858,8 @@ G = {
   # Was "diCnQaalDWU", a blurred plan: now precision-made metal gears (batch 122).
   "Engineering": {"diCnQaalDWU": "id:6wGG9k0lffU"},
   # Was "MtZ1v9186Ow", a dark device on a table: now a field and harvest machines from above (batch 122).
-  "Farm Software": {"MtZ1v9186Ow": "id:pXZKOUBI-Gs"},
+  # Was "JzNmtlSJ0wk", A tablet showing other companies' app icons: now A harvester filling a trailer, seen from above (batch 128).
+  "Farm Software": {"MtZ1v9186Ow": "id:pXZKOUBI-Gs", "JzNmtlSJ0wk": "id:CcQug0Uwvn8"},
   # Was "wMaaDQJMauw", candles in a dark room: now an oil bottle with a blank label among flowers (batch 122).
   "Aromatherapy": {"wMaaDQJMauw": "id:-xcCXCRi9Xg"},
   # Was "oJoeGnj8OMM", a hanger with a brand name: now colourful clothes on a rack (batch 122).
@@ -905,7 +913,8 @@ G = {
   # Was "kl36cAYfE60", a second photo of luggage trolleys: now a plane landing under a blue sky (batch 127).
   "Airport Greet": {"xPEnDaek7AA": "id:8KLLgqHMAv4"},
   # Was "TuXr0bG9S54", a dark doorway: now two security cameras on a metal wall (batch 112).
-  "Security Services": {"TuXr0bG9S54": "id:jJYLXHPgwWs"},
+  # Was "UrZKahwI6mw", An old gate with a camera sign: now A metal door keypad (batch 128).
+  "Security Services": {"TuXr0bG9S54": "id:jJYLXHPgwWs", "UrZKahwI6mw": "id:rikKFNYGqlo"},
   # Was "TOyb9z2IVPQ", very dark soil: now soil falling from two hands over a field (batch 112).
   # Was "P-RqfTC6oRI", almost the same hand and soil as the About photo: now a person measuring soil layers with a trowel and a tape measure (batch 119).
   "Soil Testing": {"TOyb9z2IVPQ": "id:EyWS1pLgYzE", "P-RqfTC6oRI": "id:GgiGECTMLCw"},
