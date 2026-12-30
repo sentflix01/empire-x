@@ -11,13 +11,11 @@
 const crypto = require('crypto');
 const request = require('supertest');
 const express = require('express');
-const cookieParser = require('cookie-parser');
 const { pool, createUser, deleteUser } = require('./helpers');
 
 function buildApp() {
   const app = express();
   app.use(express.json());
-  app.use(cookieParser());
   app.use('/api/auth', require('../../routes/auth'));
   return app;
 }

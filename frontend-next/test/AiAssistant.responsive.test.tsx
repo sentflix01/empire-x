@@ -67,6 +67,18 @@ describe('AI assistant responsive launcher', () => {
     expect(Number.parseFloat(panel.style.top)).toBeGreaterThanOrEqual(8);
   });
 
+  it('keeps the whole chat on screen after the button is dragged to the corner of a computer screen', async () => {
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1280 });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 800 });
+    localStorage.setItem('nodbusiness_ai_pos', JSON.stringify({ x: 1210, y: 730 }));
+    render(<AiAssistant />);
+    fireEvent.click(screen.getByRole('button', { name: 'ai.launcher' }));
+    const panel = screen.getByTestId('ai-assistant-panel');
+    // The panel is 448 px wide (max-w-md) and min(620px, 100dvh - 168px) high.
+    expect(Number.parseFloat(panel.style.left) + 448).toBeLessThanOrEqual(1280);
+    expect(Number.parseFloat(panel.style.top) + 620).toBeLessThanOrEqual(800);
+  });
+
   it.each(['touch', 'mouse', 'pen'] as const)('supports %s pointer dragging without opening the assistant', async (pointerType) => {
     render(<AiAssistant />);
     const launcher = screen.getByRole('button', { name: 'ai.launcher' });

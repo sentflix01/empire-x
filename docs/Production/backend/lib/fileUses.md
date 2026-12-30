@@ -18,6 +18,9 @@ only the person's own kept evidence does). Call it after the account's own conte
   or when a report, removal or hold keeps that website or product.
 - Return request photos, group photos and files of an active evidence hold always count.
 
+The query runs with Postgres's JIT compilation off (28 Dec 2026): compiling it took over 2 seconds once the tables held
+tens of thousands of rows, and could pass the 10-second statement limit, which left a deleted account's photos for a later retry.
+
 It reads whole tables, which is acceptable because account deletion is rare. Add a new photo column here and to the
 next ledger migration.
 

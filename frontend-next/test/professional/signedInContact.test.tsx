@@ -9,7 +9,7 @@ import React from 'react';
 const auth = vi.hoisted(() => ({ user: null as null | { id: string; full_name?: string; email?: string } }));
 vi.mock('@/lib/AuthContext', () => ({ useAuth: () => auth }));
 vi.mock('@/lib/api/client', () => ({ default: { get: vi.fn(() => Promise.resolve({ data: {} })), post: vi.fn() }, apiFetch: vi.fn() }));
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (_k: string, d?: string) => d ?? _k }) }));
+vi.mock('react-i18next', async () => (await import('@/test/utils/i18nMock')).reactI18nextMock);
 
 import QuoteRequestForm from '@/components/professional/QuoteRequestForm';
 import JobApplyForm from '@/components/professional/JobApplyForm';

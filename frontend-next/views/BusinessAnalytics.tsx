@@ -121,8 +121,8 @@ function BusinessAnalytics() {
 
   return (
     <div className="max-w-2xl mx-auto pb-8">
-      <Link href="/profile" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-4">
-        <ArrowLeft className="w-4 h-4" /> Back to Profile
+      <Link href={selectedBizId ? `/business?business=${encodeURIComponent(selectedBizId)}` : '/business'} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-4">
+        <ArrowLeft className="w-4 h-4" /> {t('myBusiness.title')}
       </Link>
 
         {/* Wraps on phones: the title keeps its width and the two buttons go below it. */}

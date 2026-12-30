@@ -70,12 +70,17 @@ export function otherMember(ids: string[], me: string): string | null {
   return ids.find((id) => id !== String(me)) ?? null;
 }
 
+/** In a one-to-one chat: why a block (either way) stops `userId`, or null. Groups and channels are not affected. */
+export async function dmBlockRefusal(conv: ConversationRow, ids: string[], userId: string): Promise<string | null> {
+  if (conv.type !== 'dm') return null;
+  const other = otherMember(ids, userId);
+  return other && await isBlockedEitherWay(userId, other) ? 'You can’t send messages in this chat.' : null;
+}
+
 /** Why `userId` can't post in this conversation right now, or null when they can. */
 export async function postRefusal(conv: ConversationRow, ids: string[], userId: string, role: 'admin' | 'member' | null): Promise<string | null> {
-  if (conv.type === 'dm') {
-    const other = otherMember(ids, userId);
-    if (other && await isBlockedEitherWay(userId, other)) return 'You can’t send messages in this chat.';
-  }
+  const blocked = await dmBlockRefusal(conv, ids, userId);
+  if (blocked) return blocked;
   if (conv.type === 'channel' && role !== 'admin') return 'Only channel admins can post here.';
   return null;
 }
@@ -139,12 +144,18 @@ export async function removeMember(db: Queryable, conv: Pick<ConversationRow, 'i
   await syncLegacyColumns(db, conv.id);
 }
 
+/**
+ * Members in joining order. People added together share one joined_at (one transaction), so the chat's admin comes
+ * first and then the id decides; without that the saved ids and names could come back in different orders.
+ */
+export const MEMBER_ORDER = "cp.joined_at, (cp.role = 'admin') DESC, cp.user_id";
+
 /** Keep the legacy JSON columns in step with the participant rows (older app versions read them). */
 async function syncLegacyColumns(db: Queryable, convId: string): Promise<void> {
   await db.query(
     `UPDATE conversations c SET
-       participant_ids = COALESCE((SELECT json_agg(cp.user_id::text ORDER BY cp.joined_at)::text FROM conversation_participants cp WHERE cp.conversation_id = c.id), '[]'),
-       participant_names = COALESCE((SELECT json_agg(COALESCE(up.display_name, 'User') ORDER BY cp.joined_at)::text
+       participant_ids = COALESCE((SELECT json_agg(cp.user_id::text ORDER BY ${MEMBER_ORDER})::text FROM conversation_participants cp WHERE cp.conversation_id = c.id), '[]'),
+       participant_names = COALESCE((SELECT json_agg(COALESCE(up.display_name, 'User') ORDER BY ${MEMBER_ORDER})::text
                                        FROM conversation_participants cp ${personProfileJoin('cp.user_id', 'up')}
                                       WHERE cp.conversation_id = c.id), '[]'),
        updated_at = NOW()

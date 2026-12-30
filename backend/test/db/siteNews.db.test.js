@@ -3,7 +3,7 @@
 /** The Latest news section opens the owner's newest posts to visitors, and nothing else (DECISIONS 2026-12-24). */
 const request = require('supertest');
 const express = require('express');
-const { pool, createUser, createPublicBusiness, accessToken, deleteUser } = require('./helpers');
+const { pool, createUser, createPublicBusiness, addBusinessProfileReadFirst, accessToken, deleteUser } = require('./helpers');
 
 const app = express();
 app.use(express.json());
@@ -47,6 +47,14 @@ describe('GET /api/showrooms/:id/news', () => {
     expect((await news()).body.posts).toEqual([]);
     await pool.query(`UPDATE user_profiles SET profile_visibility='public' WHERE user_id=$1`, [owner.id]);
     expect((await news()).body.posts).toHaveLength(3);
+  });
+
+  it("follows the owner's own profile, not a business profile added later", async () => {
+    await pool.query(`UPDATE user_profiles SET profile_visibility='private' WHERE user_id=$1`, [owner.id]);
+    await addBusinessProfileReadFirst(owner.id);
+    expect((await news()).body.posts).toEqual([]);
+    await pool.query(`DELETE FROM user_profiles WHERE user_id=$1 AND profile_type='business'`, [owner.id]);
+    await pool.query(`UPDATE user_profiles SET profile_visibility='public' WHERE user_id=$1`, [owner.id]);
   });
 
   it('refuses a site without the section, a draft, and a private business for guests', async () => {

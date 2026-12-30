@@ -402,10 +402,18 @@ const diskStorage = multer.diskStorage({
 
 // ── Multer instance ───────────────────────────────────────────────────────────
 
+/** Most files one request may carry (`POST /api/upload/multiple`). */
+export const MAX_UPLOAD_FILES = 10;
+/**
+ * What a form may carry besides its files (QA pass 3, T-18). Multer reads every text field into memory, so without
+ * limits one request could fill it. The app's upload forms send one short field at most.
+ */
+export const FORM_FIELD_LIMITS = { fields: 4, fieldSize: 1024 } as const;
+
 const upload = multer({
   storage: isCloudStorageConfigured() ? multer.memoryStorage() : diskStorage,
   fileFilter,
-  limits: { fileSize: maxSizeMB * 1024 * 1024 },
+  limits: { fileSize: maxSizeMB * 1024 * 1024, files: MAX_UPLOAD_FILES, parts: MAX_UPLOAD_FILES + 5, ...FORM_FIELD_LIMITS },
 });
 
 // ── Deleting public uploads ───────────────────────────────────────────────────
@@ -460,6 +468,8 @@ export default upload;
 
 module.exports = upload;
 module.exports.deletePublicUpload       = deletePublicUpload;
+module.exports.MAX_UPLOAD_FILES         = MAX_UPLOAD_FILES;
+module.exports.FORM_FIELD_LIMITS        = FORM_FIELD_LIMITS;
 module.exports.uploadFile               = uploadFile;
 module.exports.uploadToR2               = uploadToR2;
 module.exports.uploadToSupabase         = uploadToSupabase;

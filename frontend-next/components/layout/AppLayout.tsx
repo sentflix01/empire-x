@@ -17,6 +17,7 @@ import { useCart } from "@/lib/CartContext";
 import { useAuth } from "@/lib/AuthContext";
 import { connectSocket, disconnectSocket, resetSocket, getSocket } from "@/lib/socket";
 import { useMessagesBadge } from "@/lib/useMessagesBadge";
+import { useBusinessWaiting } from '@/lib/useBusinessWaiting';
 import PushPermissionBanner from "@/components/PushPermissionBanner";
 import WorkspaceSwitcher from "@/components/layout/WorkspaceSwitcher";
 import { useProfileView } from "@/lib/ProfileViewContext";
@@ -410,7 +411,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
     } catch {}
   };
 
-  type NavItem = { path: string; icon: React.ElementType; label: string; badge?: number | null };
+  type NavItem = { path: string; icon: React.ElementType; label: string; badge?: number | null; /** Spoken name, when it says more than the label. */ name?: string };
   const navItem: Record<'home' | 'explore' | 'friends' | 'businesses' | 'marketplace' | 'messages' | 'profile' | 'showrooms', NavItem> = {
     home:        { path: "/feed",        icon: Home,          label: tr('nav.home') },
     explore:     { path: "/explore",     icon: TrendingUp,    label: tr('nav.explore') },
@@ -426,8 +427,13 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
   const myBusinessFlag = useFeatureFlag('my-business');
   const myBusinessOn = myBusinessFlag && hasSignedInUser;
   const startsBusiness = user?.has_business === false;
+  // What waits for the owner shows on the button itself, on every page (DECISIONS 2026-12-28).
+  const businessWaiting = useBusinessWaiting(myBusinessOn && !startsBusiness ? user?.id : null);
+  const myBusinessName = businessWaiting > 0
+    ? `${tr('myBusiness.title')}, ${String(t('myBusiness.cardWaiting', { count: businessWaiting })).replace(String(businessWaiting), badgeText(businessWaiting))}`
+    : undefined;
   const myBusinessItems: NavItem[] = myBusinessOn
-    ? [{ path: '/business', icon: Store, label: startsBusiness ? tr('myBusiness.start') : tr('myBusiness.title') }]
+    ? [{ path: '/business', icon: Store, label: startsBusiness ? tr('myBusiness.start') : tr('myBusiness.title'), badge: businessWaiting || null, name: myBusinessName }]
     : [];
   // Analytics is about a business: with My business on, only owners see it in Settings.
   const showAnalytics = !myBusinessOn || !startsBusiness;
@@ -463,9 +469,10 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
   // viewport cost ~40 requests on every page load (heavy on slow mobile data),
   // so they prefetch on intent instead: hover, keyboard focus or touch.
   const prefetchOnIntent = (path: string) => () => { try { router.prefetch(path); } catch { /* best effort */ } };
-  const NavLink = ({ path, icon: Icon, label, badge }: { path: string; icon: any; label: string; badge?: number | null }) => (
+  const NavLink = ({ path, icon: Icon, label, badge, name }: { path: string; icon: any; label: string; badge?: number | null; name?: string }) => (
     <Link
       href={path}
+      aria-label={name}
       prefetch={false}
       onMouseEnter={prefetchOnIntent(path)}
       onFocus={prefetchOnIntent(path)}
@@ -1229,10 +1236,14 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                   {myBusinessOn || (authPending && myBusinessFlag) ? (
                     <Link
                       href="/business"
+                      aria-label={myBusinessName}
                       aria-current={isActive('/business') ? 'page' : undefined}
-                      className={`flex flex-col items-center gap-0.5 flex-1 py-1 rounded-xl transition-all ${isActive('/business') ? 'text-primary' : 'text-muted-foreground'}`}
+                      className={`relative flex flex-col items-center gap-0.5 flex-1 py-1 rounded-xl transition-all ${isActive('/business') ? 'text-primary' : 'text-muted-foreground'}`}
                     >
                       <Store className={`w-5 h-5 ${isActive('/business') ? 'stroke-[2.5]' : ''}`} />
+                      {businessWaiting > 0 && (
+                        <span aria-hidden className="absolute top-0 right-1/2 translate-x-4 min-w-4 h-4 px-1 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center">{badgeText(businessWaiting)}</span>
+                      )}
                       <span className="text-[10px] font-medium">{startsBusiness ? tr('myBusiness.startShort') : tr('myBusiness.title')}</span>
                     </Link>
                   ) : (

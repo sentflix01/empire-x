@@ -33,7 +33,7 @@ function blockerAdvice(blocker: CheckoutBlocker, businessId: string | null | und
     return { description: tx("productForm.blocker.noPlan", "Publish your business website before buyers can see and order its products. A small website is free."), label: tx("productForm.blocker.choosePlan", "Choose a plan"), href: "/business/subscription" };
   }
   if (blocker === "no_payment_method" && businessId) {
-    return { description: tx("productForm.blocker.noPayment", "Add a payment method so buyers know how to pay you."), label: tx("productForm.blocker.addPayment", "Add payment method"), href: `/business/edit?id=${encodeURIComponent(businessId)}` };
+    return { description: tx("productForm.blocker.noPayment", "Add a payment method so buyers know how to pay you."), label: tx("productForm.blocker.addPayment", "Add payment method"), href: `/business/edit?id=${encodeURIComponent(businessId)}#payment-accounts` };
   }
   return { description: tx("productForm.blocker.noBusiness", "Create a business and add a payment method so buyers know how to pay you."), label: tx("productForm.createBusiness", "Create business"), href: "/business/create" };
 }
@@ -47,6 +47,9 @@ function ProductCreate() {
   const isEdit = Boolean(id);
   const router = useRouter();
   const { user } = useAuth();
+  // Opened from the owner's products or My business: go back there after saving.
+  const fromBusiness = searchParams.get("business");
+  const afterSave = fromBusiness ? `/business/inventory?business=${encodeURIComponent(fromBusiness)}` : searchParams.get("from") === "products" ? "/business/inventory" : "/marketplace";
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(isEdit);
   const [generating, setGenerating] = useState(false);
@@ -220,7 +223,7 @@ function ProductCreate() {
           toast.success(t('productForm.listed'));
         }
       }
-      router.push("/marketplace");
+      router.push(afterSave);
     } catch (err) {
       const body = err as { error?: string; existing_product_id?: string };
       const apiBody = apiErrorBody(err);

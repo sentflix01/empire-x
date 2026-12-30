@@ -27,6 +27,17 @@ clip() { # name source start seconds [crop]
   echo "banner-$name-960x360-v1.mp4"
 }
 
+# The first slide: the phone from the feed banner clip (1280×480, phone at 684,29), so the title pill
+# does not cover it (27 Dec 2026, migrate144). Its own dark frame, no padding needed.
+website() {
+  ffmpeg -loglevel error -y -f lavfi -i "$BG" -i banner-1280x480-v2.mp4 \
+    -filter_complex "[1:v]crop=232:430:684:29,scale=-2:332:flags=lanczos,fps=24[p];[0:v][p]overlay=x=W-w-70:y=(H-h)/2:shortest=1" \
+    -an -c:v libx264 -crf 30 -preset slow -pix_fmt yuv420p -movflags +faststart banner-website-960x360-v1.mp4
+  ffmpeg -loglevel error -y -ss 0.5 -i banner-website-960x360-v1.mp4 -frames:v 1 -q:v 82 banner-website-960x360-v1-poster.webp
+  echo banner-website-960x360-v1.mp4
+}
+
+website
 clip start    hero-start-576x1024-v1.mp4    0 18
 clip owner    hero-owner-576x1024-v1.mp4    0 18
 clip customer hero-customer-576x1024-v1.mp4 0 18

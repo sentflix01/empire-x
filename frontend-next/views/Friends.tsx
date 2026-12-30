@@ -9,6 +9,8 @@ import { friendsApi } from '@/lib/api/friends';
 import {  suggestionsApi } from '@/lib/api/suggestions';
 import { useCollapse } from '@/hooks/useCollapse';
 import { UserCard } from '@/components/friends/UserCard';
+import FollowRequests from '@/components/friends/FollowRequests';
+import { sentFollowRequests, type FollowState } from '@/lib/socialApi';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { useAuth } from '@/lib/AuthContext';
 
@@ -45,7 +47,8 @@ interface FriendsSectionProps {
   error: string | null;
   emptyMessage: string;
   followsSet: Set<string>;
-  onToggleFollow: (userId: string, currentlyFollowing: boolean) => void;
+  requestedSet: Set<string>;
+  onFollowChange: (userId: string, state: FollowState) => void;
   'data-page-guide'?: string;
 }
 
@@ -57,7 +60,8 @@ function FriendsSection({
   error,
   emptyMessage,
   followsSet,
-  onToggleFollow,
+  requestedSet,
+  onFollowChange,
   'data-page-guide': dataPageGuide,
 }: FriendsSectionProps) {
   const { t } = useTranslation();
@@ -110,7 +114,8 @@ function FriendsSection({
                 mutualCount={item.mutual_count}
                 isFollowing={followsSet.has(item.user_id)}
                 isSeed={item.is_seed}
-                onToggleFollow={onToggleFollow}
+                isRequested={requestedSet.has(item.user_id)}
+                onFollowChange={onFollowChange}
               />
             ))}
           </div>
@@ -145,6 +150,7 @@ function Friends() {
   const { user, authChecked } = useAuth();
   // Follow state — single source of truth for all sections
   const [followsSet, setFollowsSet] = useState<Set<string>>(new Set());
+  const [requestedSet, setRequestedSet] = useState<Set<string>>(new Set());
   const [loadingFollows, setLoadingFollows] = useState(true);
   const [followsError, setFollowsError] = useState<string | null>(null);
 
@@ -163,7 +169,7 @@ function Friends() {
   const [loadingMutual, setLoadingMutual] = useState(true);
   const [mutualError, setMutualError] = useState<string | null>(null);
 
-  // Fire 3 parallel requests on mount
+  // Fire 4 parallel requests on mount
   useEffect(() => {
     let cancelled = false;
 
@@ -181,13 +187,19 @@ function Friends() {
       // 3. Mutual friends
       const mutualPromise = friendsApi.getMutual().catch(() => null);
 
-      const [followedIds, suggData, mutualData] = await Promise.all([
+      // 4. People I asked: their button says Requested. Without the list it says Follow, and a press still works.
+      const sentPromise = sentFollowRequests().catch(() => []);
+
+      const [followedIds, suggData, mutualData, sentIds] = await Promise.all([
         followsPromise,
         suggPromise,
         mutualPromise,
+        sentPromise,
       ]);
 
       if (cancelled) return;
+
+      setRequestedSet(new Set(sentIds));
 
       // Process follows
       if (followedIds === null) {
@@ -270,48 +282,23 @@ function Friends() {
     return () => { cancelled = true; };
   }, [user, authChecked]);
 
-  // Shared follow/unfollow handler
-  const toggleFollow = useCallback(
-    async (userId: string, currentlyFollowing: boolean) => {
-      // Optimistic update
-      setFollowsSet((prev) => {
-        const next = new Set(prev);
-        if (currentlyFollowing) {
-          next.delete(userId);
-        } else {
-          next.add(userId);
-        }
-        return next;
-      });
-
-      // If following a suggestion, remove it from the suggestions list
-      if (!currentlyFollowing) {
-        setSuggestions((prev) => prev.filter((s) => s.user_id !== userId));
-      }
-
-      try {
-        await client.post(`/api/profiles/follow/${userId}`);
-      } catch {
-        // Revert optimistic update
-        setFollowsSet((prev) => {
-          const next = new Set(prev);
-          if (currentlyFollowing) {
-            next.add(userId);
-          } else {
-            next.delete(userId);
-          }
-          return next;
-        });
-        // Revert suggestions removal if we failed to follow
-        toast.error(tx('friendsPage.followFailed', 'Failed to update follow status'));
-      }
-    },
-    []
-  );
+  // The button already saved the change; keep every section in step with it.
+  const onFollowChange = useCallback((userId: string, state: FollowState) => {
+    const put = (on: boolean) => (prev: Set<string>) => {
+      const next = new Set(prev);
+      if (on) next.add(userId); else next.delete(userId);
+      return next;
+    };
+    setFollowsSet(put(state.following));
+    setRequestedSet(put(state.requested));
+    if (state.following) setSuggestions((prev) => prev.filter((s) => s.user_id !== userId));
+  }, []);
 
   return (
     <div data-page-guide="friends-header" className="max-w-2xl mx-auto">
       <h1 data-page-guide="friends-tabs" className="font-display text-2xl font-bold mb-6">{t('friendsPage.title')}</h1>
+
+      {user && <FollowRequests />}
 
       {/* My Friends */}
       <FriendsSection
@@ -322,7 +309,8 @@ function Friends() {
         error={myFriendsError || followsError}
         emptyMessage={t('friendsPage.mineEmpty')}
         followsSet={followsSet}
-        onToggleFollow={toggleFollow}
+        requestedSet={requestedSet}
+        onFollowChange={onFollowChange}
       />
 
       {/* Friend Suggestions */}
@@ -335,7 +323,8 @@ function Friends() {
         error={suggError}
         emptyMessage={t('friendsPage.suggestionsEmpty')}
         followsSet={followsSet}
-        onToggleFollow={toggleFollow}
+        requestedSet={requestedSet}
+        onFollowChange={onFollowChange}
       />
 
       {/* Mutual Friends */}
@@ -347,7 +336,8 @@ function Friends() {
         error={mutualError}
         emptyMessage={t('friendsPage.mutualEmpty')}
         followsSet={followsSet}
-        onToggleFollow={toggleFollow}
+        requestedSet={requestedSet}
+        onFollowChange={onFollowChange}
       />
     </div>
   );

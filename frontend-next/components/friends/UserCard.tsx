@@ -1,8 +1,10 @@
 ﻿'use client';
-import React, { useState } from 'react';
+import React from 'react';
 import { Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import UserIdentity from '@/components/ui/UserIdentity';
+import FollowButton from '@/components/friends/FollowButton';
+import type { FollowState } from '@/lib/socialApi';
 
 export interface UserCardProps {
   userId: string;
@@ -13,15 +15,16 @@ export interface UserCardProps {
   mutualCount?: number;
   isFollowing: boolean;
   isSeed?: boolean;
-  onToggleFollow: (userId: string, currentlyFollowing: boolean) => void;
+  isRequested?: boolean;
+  onFollowChange: (userId: string, state: FollowState) => void;
 }
 
 /**
- * UserCard — renders a single user with follow/unfollow toggle.
+ * UserCard — renders a single user with the Follow button.
  *
  * - Displays avatar (fallback to initials) + display name + DemoBadge (when isSeed)
  * - Shows the user's business name and mutual connection count when available
- * - Optimistically flips follow state immediately on click
+ * - The button sends the change and shows what the server answered (FollowButton)
  * - No dismiss button (unlike SuggestionCard)
  */
 export function UserCard({
@@ -33,17 +36,10 @@ export function UserCard({
   mutualCount,
   isFollowing,
   isSeed,
-  onToggleFollow,
+  isRequested,
+  onFollowChange,
 }: UserCardProps) {
   const { t } = useTranslation();
-  const [localFollowing, setLocalFollowing] = useState(isFollowing);
-
-  function handleToggleFollow() {
-    const prev = localFollowing;
-    setLocalFollowing(!prev);
-    onToggleFollow(userId, prev);
-  }
-
   return (
     <div className="bg-card rounded-2xl border border-border/50 p-3 flex items-start gap-3">
       {/* Identity */}
@@ -67,18 +63,8 @@ export function UserCard({
           </p>
         )}
 
-        {/* Follow / Unfollow button */}
-        <button
-          data-page-guide="friends-follow-btn"
-          onClick={handleToggleFollow}
-          className={`text-xs font-semibold px-3 py-1 rounded-full transition-colors min-h-[32px] ${
-            localFollowing
-              ? 'bg-secondary text-muted-foreground hover:bg-destructive/10 hover:text-destructive'
-              : 'bg-primary hover:bg-primary-hover text-white'
-          }`}
-        >
-          {localFollowing ? t('common.unfollow') : t('common.follow')}
-        </button>
+        <FollowButton userId={userId} name={displayName} following={isFollowing} requested={isRequested}
+          onChange={(state) => onFollowChange(userId, state)} />
       </div>
     </div>
   );

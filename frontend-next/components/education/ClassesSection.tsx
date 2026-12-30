@@ -16,6 +16,7 @@ import { classPrice } from '@/lib/education';
 import { formatDay, todayDay } from '@/lib/roomDates';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import EnrolSheet from './EnrolSheet';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   sectionIndex: number;
@@ -29,6 +30,7 @@ interface Props {
 }
 
 export default function ClassesSection({ sectionIndex, title, description, businessId, businessName, themeColor, isOwner = false, preview = false }: Props) {
+  const { t } = useTranslation();
   const on = useFeatureFlag('class-enrolment', true);
   const { user } = useAuth();
   const [classes, setClasses] = useState<SchoolClass[] | null>(null);
@@ -53,7 +55,7 @@ export default function ClassesSection({ sectionIndex, title, description, busin
           <h2 id={`classes-title-${sectionIndex}`} className="font-display text-lg font-bold">{title}</h2>
           {owner && (
             <Link href={businessId ? `/business/classes?business=${encodeURIComponent(businessId)}` : '/business/classes'} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
-              Manage classes
+              {t('site.classes.manage')}
             </Link>
           )}
         </div>
@@ -61,7 +63,7 @@ export default function ClassesSection({ sectionIndex, title, description, busin
         {classes === null ? (
           <div className="h-24 rounded-xl bg-secondary/40 animate-pulse" aria-hidden="true" />
         ) : classes.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{owner ? 'No classes yet. Add your classes, start dates and class sizes on the Classes page.' : 'New classes will be listed here soon.'}</p>
+          <p className="text-sm text-muted-foreground">{owner ? t('site.classes.noneOwner') : t('site.classes.noneVisitor')}</p>
         ) : (
           <ul className="grid gap-3">
             {classes.map((c) => {
@@ -71,17 +73,17 @@ export default function ClassesSection({ sectionIndex, title, description, busin
                   <div className="min-w-0 flex items-start gap-3">
                     <GraduationCap className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" style={{ color: themeColor }} />
                     <div className="min-w-0">
-                      <h3 className="font-semibold">{c.name}{c.for_children && <span className="ml-2 text-xs font-normal text-muted-foreground">For children</span>}</h3>
-                      <p className="text-sm text-muted-foreground">Starts {formatDay(c.starts_on)}{c.schedule_text ? ` · ${c.schedule_text}` : ''}{c.weeks ? ` · ${c.weeks} week${c.weeks === 1 ? '' : 's'}` : ''}</p>
+                      <h3 className="font-semibold">{c.name}{c.for_children && <span className="ml-2 text-xs font-normal text-muted-foreground">{t('site.classes.forChildren')}</span>}</h3>
+                      <p className="text-sm text-muted-foreground">{t('site.classes.starts', { date: formatDay(c.starts_on) })}{c.schedule_text ? ` · ${c.schedule_text}` : ''}{c.weeks ? ` · ${t('site.classes.weeks', { count: c.weeks })}` : ''}</p>
                       {c.description && <p className="text-sm text-muted-foreground">{c.description}</p>}
-                      <p className="text-sm"><strong>{classPrice(c)}</strong> · <span data-testid="class-seats">{full ? 'Full' : `${c.seats_left} place${c.seats_left === 1 ? '' : 's'} left`}</span></p>
+                      <p className="text-sm"><strong>{c.is_free ? t('site.classes.free') : classPrice(c)}</strong> · <span data-testid="class-seats">{full ? t('site.classes.full') : t('site.classes.placesLeft', { count: c.seats_left })}</span></p>
                     </div>
                   </div>
                   {!isOwner && (
                     <button type="button" onClick={() => setEnrolling(c)} disabled={preview}
                       className={full ? 'rounded-full border border-border px-4 py-2 text-sm font-medium disabled:opacity-60' : 'rounded-full px-4 py-2 text-sm font-medium text-white disabled:opacity-60'}
                       style={full ? undefined : { backgroundColor: fillForWhiteText(themeColor) }}>
-                      {full ? 'Full · join the waiting list' : c.is_free ? 'Sign up' : 'Enrol'}
+                      {full ? t('site.classes.fullJoin') : c.is_free ? t('site.classes.signUp') : t('site.classes.enrol')}
                     </button>
                   )}
                 </li>
@@ -89,7 +91,7 @@ export default function ClassesSection({ sectionIndex, title, description, busin
             })}
           </ul>
         )}
-        {preview && <p className="mt-3 text-xs text-muted-foreground">Visitors can enrol once your site is published.</p>}
+        {preview && <p className="mt-3 text-xs text-muted-foreground">{t('site.classes.previewNote')}</p>}
       </div>
       {enrolling && <EnrolSheet target={{ kind: 'class', cls: enrolling }} businessName={businessName}
         buyer={user ? { full_name: (user as { full_name?: string }).full_name, email: (user as { email?: string }).email } : null} onClose={() => { setEnrolling(null); setRefresh((n) => n + 1); }} />}

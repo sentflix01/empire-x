@@ -16,7 +16,7 @@ import { render, screen, within, waitFor, fireEvent } from '@testing-library/rea
 import React from 'react';
 import '@/lib/i18n';
 
-const flagState = vi.hoisted(() => ({ navV2: true, myBusiness: true, hasBusiness: true as boolean | undefined }));
+const flagState = vi.hoisted(() => ({ navV2: true, myBusiness: true, hasBusiness: true as boolean | undefined, waiting: 0 }));
 vi.mock('@/lib/useFeatureFlag', () => ({ useFeatureFlag: (route: string) => (route === 'navigation-v2' ? flagState.navV2 : route === 'my-business' ? flagState.myBusiness : true) }));
 vi.mock('next/navigation', () => ({ usePathname: () => '/feed', useRouter: () => ({ push: vi.fn(), prefetch: vi.fn(), replace: vi.fn() }) }));
 vi.mock('next-themes', () => ({ useTheme: () => ({ theme: 'light', setTheme: vi.fn() }) }));
@@ -25,6 +25,8 @@ vi.mock('@/lib/AuthContext', () => ({
 }));
 vi.mock('@/lib/CartContext', () => ({ useCart: () => ({ cart: { count: 0 } }) }));
 vi.mock('@/lib/useMessagesBadge', () => ({ useMessagesBadge: () => ({ chats: 3 }) }));
+const waitingFor = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/useBusinessWaiting', () => ({ useBusinessWaiting: (id: string | null) => { waitingFor(id); return id ? flagState.waiting : 0; } }));
 vi.mock('@/lib/socket', () => ({ connectSocket: vi.fn(), disconnectSocket: vi.fn(), resetSocket: vi.fn(), getSocket: () => ({ on: vi.fn(), off: vi.fn() }) }));
 vi.mock('@/lib/api/client', () => ({ default: { get: vi.fn().mockResolvedValue({ data: [] }) } }));
 vi.mock('@/lib/api/entities', () => ({ entities: { UserProfile: { filter: vi.fn().mockResolvedValue([{ id: 'p1' }]) } } }));
@@ -42,7 +44,7 @@ import AppLayout from '@/components/layout/AppLayout';
 
 const names = (el: HTMLElement) => within(el).getAllByRole('link').map((a) => a.getAttribute('href'));
 
-beforeEach(() => { Object.assign(flagState, { navV2: true, myBusiness: true, hasBusiness: true }); });
+beforeEach(() => { Object.assign(flagState, { navV2: true, myBusiness: true, hasBusiness: true, waiting: 0 }); waitingFor.mockClear(); });
 
 describe('My business entry (DECISIONS 2026-12-23)', () => {
   const sidebar = () => within(screen.getByRole('navigation', { name: 'Main navigation' }));
@@ -61,6 +63,28 @@ describe('My business entry (DECISIONS 2026-12-23)', () => {
     expect(screen.getAllByRole('link', { name: 'My business' })).toHaveLength(2);
     expect(within(bar).queryByRole('link', { name: 'Friends' })).toBeNull();
     expect(screen.getAllByRole('link', { name: 'Friends' })).toHaveLength(2);
+  });
+
+  it('shows how many things wait for the owner, on the bottom bar and in the sidebar (28 Dec 2026)', () => {
+    flagState.waiting = 3;
+    const { unmount } = render(<AppLayout><p>page</p></AppLayout>);
+    const bar = () => within(screen.getByRole('navigation', { name: 'Mobile navigation' }));
+    expect(bar().getByRole('link', { name: 'My business, 3 things waiting for you' })).toHaveTextContent('3My business');
+    expect(sidebar().getByRole('link', { name: 'My business, 3 things waiting for you' })).toHaveTextContent('My business3');
+    unmount();
+    flagState.waiting = 12;
+    render(<AppLayout><p>page</p></AppLayout>);
+    expect(bar().getByRole('link', { name: 'My business, 9+ things waiting for you' })).toHaveTextContent('9+');
+  });
+
+  it('counts nothing without a business, or with the flag off', () => {
+    flagState.waiting = 3;
+    flagState.hasBusiness = false;
+    const { unmount } = render(<AppLayout><p>page</p></AppLayout>);
+    unmount();
+    Object.assign(flagState, { hasBusiness: true, myBusiness: false });
+    render(<AppLayout><p>page</p></AppLayout>);
+    expect(waitingFor.mock.calls.every(([id]) => id === null)).toBe(true);
   });
 
   it('is Start a business without one, and Settings has no Analytics', () => {

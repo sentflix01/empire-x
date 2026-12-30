@@ -46,6 +46,7 @@ router.get(
            LEFT JOIN mutual m ON m.candidate_id=u.id
            WHERE u.id<>$1
              AND u.id NOT IN (SELECT followed_id FROM follows WHERE follower_id=$1)
+             AND u.id NOT IN (SELECT owner_id FROM follow_requests WHERE requester_id=$1 AND closed_at IS NULL)
              AND u.id NOT IN (SELECT target_id FROM dismissed_suggestions WHERE requester_id=$1)
              AND ($2::boolean=FALSE OR (u.is_seed=FALSE AND u.is_demo=FALSE))
              AND ${SUGGESTABLE_SQL}
@@ -69,6 +70,7 @@ router.get(
           FROM users u ${personProfileJoin('u.id', 'up')}
           WHERE u.is_seed=FALSE AND u.is_demo=FALSE AND u.id<>$1
             AND u.id NOT IN (SELECT followed_id FROM follows WHERE follower_id=$1)
+             AND u.id NOT IN (SELECT owner_id FROM follow_requests WHERE requester_id=$1 AND closed_at IS NULL)
             AND u.id NOT IN (SELECT target_id FROM dismissed_suggestions WHERE requester_id=$1)
             ${placeholders ? `AND u.id NOT IN (${placeholders})` : ''}
             AND ${SUGGESTABLE_SQL}

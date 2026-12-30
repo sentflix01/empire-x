@@ -14,8 +14,11 @@ Newly introduced as part of recent development; see source and git history for t
 
 ## 3. What does it do?
 
-Extracted facts (auto):
-- Lines: ~113
+Emails each owner of a published website a health report, at most once a week per website. It stops after 3 emails in a
+row fail and returns `{ sent, skipped, failed }`. The scheduled job fails with `digests_not_sent` when digests were due
+and none could be sent.
+
+**Test:** `backend/test/db/showroomDigests.db.test.js`.
 
 ## 4. What does it touch?
 

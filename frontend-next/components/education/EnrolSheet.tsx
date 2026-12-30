@@ -23,6 +23,8 @@ import { enrol, type SchoolClass } from '@/lib/api/classes';
 import { classPrice, learnerBody, learnerReady } from '@/lib/education';
 import { formatDay } from '@/lib/roomDates';
 import LearnerFields, { NO_LEARNER, type Learner } from './LearnerFields';
+import { useTranslation } from 'react-i18next';
+import { tx } from '@/lib/tx';
 
 const PHONE_RE = /^\+?[0-9\s-]{7,20}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -42,6 +44,7 @@ interface Props {
 const isFreeText = (price?: string) => !price?.trim() || /^(free|included)\b/i.test(price.trim());
 
 export default function EnrolSheet({ target, businessName, buyer, onClose }: Props) {
+  const { t } = useTranslation();
   const cls = target.kind === 'class' ? target.cls : null;
   const full = !!cls && cls.seats_left <= 0;
   const free = cls ? cls.is_free : isFreeText(target.kind === 'row' ? target.price : '');
@@ -63,11 +66,11 @@ export default function EnrolSheet({ target, businessName, buyer, onClose }: Pro
   }, [onClose]);
 
   const title = cls ? cls.name : target.kind === 'row' ? target.title : '';
-  const when = cls ? `Starts ${formatDay(cls.starts_on)}${cls.schedule_text ? ` · ${cls.schedule_text}` : ''}` : target.kind === 'row' ? target.date ?? '' : '';
-  const price = cls ? classPrice(cls) : target.kind === 'row' ? (target.price?.trim() || 'Free') : '';
+  const when = cls ? `${t('site.classes.starts', { date: formatDay(cls.starts_on) })}${cls.schedule_text ? ` · ${cls.schedule_text}` : ''}` : target.kind === 'row' ? target.date ?? '' : '';
+  const price = cls ? (cls.is_free ? t('site.classes.free') : classPrice(cls)) : target.kind === 'row' ? (target.price?.trim() || t('site.classes.free')) : '';
   const contactValid = !!contact.name.trim() && PHONE_RE.test(contact.phone.trim()) && EMAIL_RE.test(contact.email.trim());
   const canSend = contactValid && learnerReady(learner, !!cls?.for_children) && !sending;
-  const gaps = missing([[!!cls?.for_children && !learner.forChild, '“For my child”'], [learner.forChild && !learner.name.trim(), "the child's first name"], [learner.forChild && !learner.consent, 'a tick in the consent box'], [!contact.name.trim(), 'your name'], [!PHONE_RE.test(contact.phone.trim()), 'a phone number'], [!EMAIL_RE.test(contact.email.trim()), 'an email address']]);
+  const gaps = missing([[!!cls?.for_children && !learner.forChild, t('site.missing.forMyChild')], [learner.forChild && !learner.name.trim(), t('site.missing.childName')], [learner.forChild && !learner.consent, t('site.missing.consent')], [!contact.name.trim(), t('site.missing.name')], [!PHONE_RE.test(contact.phone.trim()), t('site.missing.phone')], [!EMAIL_RE.test(contact.email.trim()), t('site.missing.email')]]);
 
   const send = async () => {
     setSending(true); setError('');
@@ -80,15 +83,15 @@ export default function EnrolSheet({ target, businessName, buyer, onClose }: Pro
       });
       setDone({ token: res.access_token, waitlisted: !!res.waitlisted });
     } catch (err) {
-      setError((err as { error?: string })?.error || 'Could not send your enrolment. Please try again.');
+      setError((err as { error?: string })?.error || tx('site.enrol.failed', 'Could not send your enrolment. Please try again.'));
     } finally { setSending(false); }
   };
 
   const doneText = !done ? '' : done.waitlisted
-    ? 'You are on the waiting list. No place is held yet: if a place frees up, the school offers it to you and we email you.'
+    ? t('site.enrol.doneWaitlist')
     : free
-      ? 'You are signed up. We emailed you the details.'
-      : 'Your place is held while the school confirms. Nothing is paid yet: once confirmed, your enrolment page shows how to pay the school directly.';
+      ? t('site.enrol.doneFree')
+      : t('site.enrol.donePaid');
 
   useDialogFocus(dialogRef, mounted);
   if (!mounted) return null;
@@ -100,44 +103,44 @@ export default function EnrolSheet({ target, businessName, buyer, onClose }: Pro
         <div className="flex items-center justify-between">
           <h2 id="enrol-title" className="font-semibold flex items-center gap-2">
             {done ? <Check className="w-5 h-5 text-success" aria-hidden="true" /> : <GraduationCap className="w-5 h-5 text-primary" aria-hidden="true" />}
-            {done ? (done.waitlisted ? 'On the waiting list' : free ? 'Signed up' : 'Enrolment sent') : full ? 'Join the waiting list' : free ? 'Sign up' : 'Enrol'}
+            {done ? (done.waitlisted ? t('site.enrol.onWaitlist') : free ? t('site.enrol.signedUp') : t('site.enrol.sent')) : full ? t('site.enrol.joinWaitlist') : free ? t('site.classes.signUp') : t('site.classes.enrol')}
           </h2>
-          <button type="button" onClick={onClose} className="rounded-full p-1.5 hover:bg-secondary" aria-label="Close"><X className="w-5 h-5" /></button>
+          <button type="button" onClick={onClose} className="rounded-full p-1.5 hover:bg-secondary" aria-label={t('site.close')}><X className="w-5 h-5" /></button>
         </div>
         <div className="rounded-xl bg-secondary/40 p-3" data-testid="enrol-summary">
           <p className="font-medium">{title}</p>
           <p className="text-sm text-muted-foreground">{[when, price, businessName].filter(Boolean).join(' · ')}</p>
-          {cls && <p className="text-sm" data-testid="enrol-seats">{full ? 'This class is full.' : `${cls.seats_left} place${cls.seats_left === 1 ? '' : 's'} left`}</p>}
+          {cls && <p className="text-sm" data-testid="enrol-seats">{full ? t('site.enrol.classFull') : t('site.classes.placesLeft', { count: cls.seats_left })}</p>}
         </div>
 
         {done ? (
           <div className="space-y-3 text-sm" role="status">
             <p>{doneText}</p>
-            <Link href={`/order/${done.token}`} className="inline-flex w-full items-center justify-center rounded-full bg-primary px-4 py-2 font-medium text-primary-foreground">View my enrolment</Link>
-            <p className="text-xs text-muted-foreground">We emailed you this link. Keep it private: anyone with it can see your enrolment.</p>
+            <Link href={`/order/${done.token}`} className="inline-flex w-full items-center justify-center rounded-full bg-primary px-4 py-2 font-medium text-primary-foreground">{t('site.enrol.view')}</Link>
+            <p className="text-xs text-muted-foreground">{t('site.enrol.linkPrivate')}</p>
           </div>
         ) : (
           <>
-            {full && <p className="text-sm rounded-xl border border-border/60 p-3">Join the waiting list and the school can offer you a place if one frees up. Nothing is held or paid now.</p>}
+            {full && <p className="text-sm rounded-xl border border-border/60 p-3">{t('site.enrol.waitlistExplain')}</p>}
             <LearnerFields value={learner} onChange={setLearner} idPrefix="enrol" childOnly={!!cls?.for_children} />
             <fieldset className="space-y-2">
-              <legend className="text-sm font-medium">{learner.forChild ? 'Your details (parent or guardian)' : 'Your details'}</legend>
-              <Label htmlFor="enrol-name" className="sr-only">Full name</Label>
-              <Input id="enrol-name" autoComplete="name" placeholder="Full name" value={contact.name} onChange={(e) => setContact({ ...contact, name: e.target.value })} className="h-11" />
-              <Label htmlFor="enrol-phone" className="sr-only">Phone</Label>
-              <Input id="enrol-phone" type="tel" autoComplete="tel" placeholder="Phone" value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} className="h-11" />
-              <Label htmlFor="enrol-email" className="sr-only">Email</Label>
-              <Input id="enrol-email" type="email" autoComplete="email" placeholder="Email" value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} className="h-11" />
-              <Label htmlFor="enrol-notes" className="sr-only">Anything the school should know (optional)</Label>
-              <textarea id="enrol-notes" rows={2} maxLength={2000} placeholder="Anything the school should know, such as your level (optional)" value={contact.notes}
+              <legend className="text-sm font-medium">{learner.forChild ? t('site.enrol.detailsGuardian') : t('site.enrol.details')}</legend>
+              <Label htmlFor="enrol-name" className="sr-only">{t('site.form.fullName')}</Label>
+              <Input id="enrol-name" autoComplete="name" placeholder={t('site.form.fullName')} value={contact.name} onChange={(e) => setContact({ ...contact, name: e.target.value })} className="h-11" />
+              <Label htmlFor="enrol-phone" className="sr-only">{t('site.form.phone')}</Label>
+              <Input id="enrol-phone" type="tel" autoComplete="tel" placeholder={t('site.form.phone')} value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} className="h-11" />
+              <Label htmlFor="enrol-email" className="sr-only">{t('site.form.email')}</Label>
+              <Input id="enrol-email" type="email" autoComplete="email" placeholder={t('site.form.email')} value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} className="h-11" />
+              <Label htmlFor="enrol-notes" className="sr-only">{t('site.enrol.notesLabel')}</Label>
+              <textarea id="enrol-notes" rows={2} maxLength={2000} placeholder={t('site.enrol.notesPlaceholder')} value={contact.notes}
                 onChange={(e) => setContact({ ...contact, notes: e.target.value })} className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm" />
             </fieldset>
             {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
             <MissingHint items={(canSend || sending) ? [] : gaps} />
             <Button className="w-full rounded-full h-11" onClick={send} disabled={!canSend}>
-              {sending ? <><Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /><span className="sr-only">Sending</span></> : full ? 'Join the waiting list' : free ? 'Sign up' : 'Send enrolment'}
+              {sending ? <><Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /><span className="sr-only">{t('site.form.sending')}</span></> : full ? t('site.enrol.joinWaitlist') : free ? t('site.classes.signUp') : t('site.enrol.send')}
             </Button>
-            <p className="text-xs text-muted-foreground">{free ? 'Free. No account needed.' : 'Nothing is charged now. The school confirms first; NodBusiness never receives your money.'}</p>
+            <p className="text-xs text-muted-foreground">{free ? t('site.enrol.freeNote') : t('site.enrol.paidNote')}</p>
           </>
         )}
       </div>

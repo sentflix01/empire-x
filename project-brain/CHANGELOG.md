@@ -1,5 +1,124 @@
 # Project Brain Changelog
 
+## 2026-12-30 — YouTube slides play by themselves in the feed banner
+
+- Owner decision (DECISIONS 2026-12-30): YouTube slides play muted while shown; the pause button stops them. With one in
+  the list the banner is taller, with the title and buttons below the video, as YouTube's embed rules require.
+
+## 2026-12-30 — New scripts are TypeScript or JavaScript
+
+- Owner decision (DECISIONS 2026-12-30), now a working rule in `AGENTS.md`. The 12 sample photo scripts have JavaScript
+  versions in `note/2026-12-11-sample-photos/scripts/`; the Python ones stay, marked superseded.
+
+## 2026-12-29 — Privacy settings always come from your own profile
+
+- A person with a business profile has several profile rows. "Who can message me", online status, the default comment
+  setting, the Privacy screen and the "Latest news" website section read whichever row came first, so a business
+  profile with the open defaults could override what the person chose. All now read the personal profile
+  (`ownProfileSql` in `backend/lib/personProfile.ts`).
+- Tests: `backend/test/db/privacyProfile.db.test.js`, `backend/test/db/siteNews.db.test.js`.
+
+## 2026-12-29 — Follow requests: focus moves only after the list is drawn
+
+- Opening Friends from the follow request notice could sometimes leave the page unscrolled and unfocused, because the
+  browser's next frame could come before the list was drawn. The same could happen after Accept or Decline. Both now
+  move focus once the new list is on the page. This also fixes a test that failed now and then on main.
+- Test: `frontend-next/test/friends/followRequests.test.tsx` ("moves focus only after the list is drawn").
+
+## 2026-12-29 — Payment status checks the reference first; code scanning stays on GitHub's default setup
+
+- The payment status route checks the reference's format before looking it up, otherwise 404. A scan showed this second
+  path to the alert fixed on 28 December.
+- Owner decision: keep GitHub's default CodeQL setup. It cannot skip test files, so alerts in tests are dismissed as
+  "Used in tests" (`note/2026-12-22-code-scanning/README.md`, "Update, 29 December 2026").
+
+## 2026-12-29 — Outbound requests check the address they connect to
+
+- Webhooks and external data sources check the server address at the moment of connecting, so a hostile DNS server can no
+  longer switch to a private address after the check. Replies are capped at 2 MB (64 KB for webhooks). Closes TD-030.
+
+## 2026-12-29 — The landing page says "Social feed" everywhere
+
+- Owner decision (DECISIONS 2026-12-25, update of 29 Dec): the two-feeds lead, the "Two feeds" card and the animation's
+  description now match the "Social feed" caption, in English and Amharic.
+
+## 2026-12-29 — On phones, the landing page's floating buttons tuck aside while you scroll down
+
+- Page Guide and AI Assistant slide into the side margin on scrolling down and come back on scrolling up, so they no
+  longer cover the ends of lines while reading (DECISIONS 2026-12-29). Dragged buttons, computers and other pages are
+  unchanged. Tests: `frontend-next/test/AiAssistant.tuck.test.tsx`, `frontend-next/e2e/landing-hero-fit.spec.ts`.
+
+## 2026-12-29 — Email that cannot be sent fails in seconds, and digests say so
+
+- Render's free plan blocks the email ports 25, 465 and 587. Each email waited 2 minutes for a connection, so the daily
+  digest job ran up to its 20-minute limit and then reported "sent 0" as done. An email now gives up after 15 seconds.
+- The digest job stops after 3 failures in a row, counts what failed, and fails with `digests_not_sent` when nothing
+  could be sent. A module that cannot load is an error too.
+- Emails still need a provider reached over HTTPS: TECHNICAL_DEBT TD-031 (owner to choose).
+
+## 2026-12-28 — Follow requests, part 2: the screens (QA pass 3, T-22)
+
+- One Follow button with three states, Follow / Requested / Unfollow, on profiles (new there), Friends and the profile
+  window from a post. A post's menu asks the same way.
+- Friends starts with "Follow requests" when someone is waiting: Accept, Decline, "Show more requests".
+- A profile whose posts are for approved followers says so instead of "No posts yet".
+- Privacy and Security says the setting covers posts and personal stories, that people who already follow you stay, and
+  links to your followers and requests. The new Friends and profile texts are in English and Amharic.
+- Tests: `frontend-next/test/friends/followRequests.test.tsx`, `frontend-next/e2e/follow-requests.spec.ts`.
+
+## 2026-12-28 — Follow requests, part 1: the server (QA pass 3, T-22)
+
+- Following someone whose posts are for "My followers" or "Only me" sends a request. Nothing opens until they accept.
+- Personal stories follow "Who can see my posts" too; before, any signed-in person could open them. Business stories are
+  unchanged.
+- Pressing Follow twice at the same moment no longer fails or miscounts followers. A removed or blocked follower stops
+  getting your online status at once.
+- New table `follow_requests` (migrate145), `backend/lib/follows.ts`; tests in `backend/test/db/followRequests.db.test.js`.
+- DECISIONS 2026-12-28 "Follow requests".
+
+## 2026-12-28 — Code scanning: sign-in accepts only our own sites, 20 alerts down to 11
+
+- Every write under `/api/auth` now checks the Origin header. Before, another website could post a sign-in form and
+  leave a visitor signed in to the attacker's account (login CSRF); only refresh, logout and Demo were checked.
+- Cookies are parsed only for `/api/auth`; the Demo cookie is read by name (`backend/lib/cookies.ts`). This also ends
+  GitHub's "Locations for an alert exceeded limits" warning.
+- Nine alerts are fixed in code. The other 11 (10 in tests, 1 false positive) are for the owner to dismiss:
+  `note/2026-12-22-code-scanning/README.md`, "Update, 28 December 2026".
+
+## 2026-12-28 — QA pass 3 low items: feed, stories, uploads, websites
+
+- Voting in a poll no longer breaks the post card (T-25). Votes at the same moment are all counted, and polls follow
+  the post's visibility and blocks (T-16).
+- Comments load 100 at a time, with "Load more comments" and "Show more replies" (T-20).
+- A story counts one view per person; its replies hide blocked people and stop at the newest 100 (T-17).
+- "People you may know" leaves out blocked and "not in search" people, and stays fast for popular accounts (T-10).
+- Upload forms limit text fields (T-18). Creating a website no longer shows database errors (T-19).
+- DECISIONS 2026-12-28 "QA pass 3 low items: feed, stories, uploads, websites"; tests in
+  `backend/test/db/qaPass3LowFeed.db.test.js`.
+
+## 2026-12-28 — QA pass 3 low items: messages
+
+- A message you deleted for yourself no longer shows in search, pins or its reactions (T-11).
+- Saved holds only messages from chats you are in (T-12).
+- A block stops reactions and pins in a direct chat; you can still take your own reaction back (T-13).
+- A request from a website with no linked business waits in Requests unless the receiver follows the sender (T-15).
+- The chat list can be filtered by business again (T-20, first half).
+- People added to a chat together are always saved in the same order, names beside the right ids (found by the full
+  test run; it was already on main).
+- The owner confirmed the Saved (T-12) and Requests (T-15) choices on 28 Dec 2026.
+- DECISIONS 2026-12-28 "QA pass 3 low items: messages"; tests in `backend/test/db/qaPass3Low.db.test.js`.
+
+## 2026-12-28 — The feed banner's buttons never cover the phone in the clip
+
+- Owner decision (DECISIONS 2026-12-27, update of 28 Dec): on phones the title pill and Get Started keep clear of the
+  phone in the banner's clips on every slide, for guests and signed-in people, and titles are no longer cut off.
+
+## 2026-12-27 — Nothing floats over dialogs; the first banner slide's phone is clear of the title
+
+- Owner decision (DECISIONS 2026-12-27, update): the shared dialog, sheet and alert dialog are `aria-modal`, so the
+  floating Page guide and AI buttons hide while one is open (they covered the banner player's full-screen button).
+  The first banner slide has a new clip with the phone on the right (`migrate144`).
+
 ## 2026-12-27 — QA pass 3 owner choices: blocks, followers, pins, two-factor
 
 - Blocked either way, a profile answers "not found" (T-21).
@@ -398,6 +517,16 @@
 - Sample photos batch 116: eight dark, repeated or unclear photos replaced (Horse Riding, Gas Station, Home Healthcare, Irrigation, Ice Supply, Hair Salon, Herbal Beauty, Hospitality Training). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 117: eight repeated, dark or unclear gallery photos replaced (Natural Soap, Music Instruments, Men's Salon, Maternity Clinic, Oncology Center, Online Learning, Mailing Service, Extension Services). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 118: eleven dark, repeated or unclear photos and photos with readable names replaced (Patent Agent, Perfume Shop, Photography Class, Photo Tour, Real Estate Appraisal, Religious Products, Pet Shop, Organic Certification, Public Speaking). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 119: seven photos that were dark, repeated, unclear or showed an operator's name replaced (Tour Charter, Travel Agency, Tattoo Studio, Taxi Service, Spice Farm, Seed Multiplication, Soil Testing). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 120: seven dark or misleading photos replaced (Food Delivery, Auto Body Repair, Engineering, Tourist Car Rental, Driving School, Funeral Services, Language School). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 121: five dark or unclear photos replaced (Business Registration, Motorcycle Parts, Sleep Clinic, Vocational Training, Bicycle Shop). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 122: seven dark or misleading photos replaced (Religious School, Event Management, Personal Stylist, Aromatherapy, Farm Software, Immigration, Engineering). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 123: five dark or branded photos replaced (Fish Market, Home Healthcare, Metal Fabrication, Photography Class, Lab Supplies). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 124: seven dark or unclear photos replaced (Computer Training, Cosmetic Dentistry, Dairy Processing, Teacher Training, Fish Farm, Event Equipment, Bicycle Shop). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 125: eight dark, blurred or repeated photos replaced (Home Healthcare, Pilgrimage Tour, Aviation Training, Courier Service, Building Inspection, Farm Machinery, Fire Safety, Gym & Fitness). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 126: six dark, blurred or misleading photos replaced (Music Instruments, License Assistance, Graphic Design, Study Abroad, Medical Waste, Skin Care). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 127: six dark, repeated or unclear photos replaced (Driving School, Airport Greet, Barber Supply, Roadside Help, Farm Machinery, Immigration). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 128: six dark or unclear photos replaced (Notary Public, Dairy Processing, Tour Charter, Security Services, Visa Service, Farm Software). Details in `note/2026-12-11-sample-photos/README.md`.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

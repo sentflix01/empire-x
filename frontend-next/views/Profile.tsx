@@ -7,12 +7,13 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from "@/lib/AuthContext";
 import { entities, type Business, type UserProfile } from "@/lib/api/entities";
 import { resolveMediaUrl } from "@/lib/media";
-import MyBusinessCard from "@/components/profile/MyBusinessCard";
 import SafeImage from "@/components/ui/SafeImage";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { Edit2, MapPin, Store, Plus, ArrowLeft, User, MessageCircle, Settings } from "lucide-react";
+import { Edit2, MapPin, Store, Plus, ArrowLeft, User, MessageCircle } from "lucide-react";
 import { useStartChat } from "@/lib/messaging";
+import FollowButton from '@/components/friends/FollowButton';
+import { relationship, type Relationship } from '@/lib/socialApi';
 import BrandLogo from '@/components/brand/BrandLogo';
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +25,7 @@ import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import TickerBar from "@/components/feed/TickerBar";
 import { DemoBadge } from "@/components/profile/DemoBadge";
 import ErrorBoundary from '@/components/ErrorBoundary';
+import { fillForWhiteText } from '@/lib/contrast';
 import { useProfileView } from '@/lib/ProfileViewContext';
 import PhotoViewer, { type ViewerPhoto } from '@/components/feed/PhotoViewer';
 
@@ -38,14 +40,28 @@ function Profile() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [viewerPhoto, setViewerPhoto] = useState<ViewerPhoto | null>(null);
-  const { profileViewMode: view, setProfileViewMode } = useProfileView();
+  const { profileViewMode, setProfileViewMode } = useProfileView();
+  // Without an account only the business is shown; personal profiles need sign-in.
+  const view = user ? profileViewMode : 'business';
   const [businesses, setBusinesses] = useState<ProfileBusiness[]>([]);
   const [selectedBizId, setSelectedBizId] = useState<string | null>(null);
+  const [linkUnavailable, setLinkUnavailable] = useState(false);
   const [tickerOn, setTickerOn] = useState(false);
+  const [relation, setRelation] = useState<Relationship | null>(null);
+
+  // Follow, Requested or Unfollow. No button if this can't load.
+  const otherId = profile?.user_id && user?.id && profile.user_id !== user.id ? profile.user_id : null;
+  useEffect(() => {
+    let live = true;
+    setRelation(null);
+    if (otherId) relationship(otherId).then((r) => { if (live) setRelation(r); }).catch(() => undefined);
+    return () => { live = false; };
+  }, [otherId]);
 
   useEffect(() => {
-    if (!user) {
-      // Auth resolved with no user — stop showing skeleton, show not-found
+    // Without an account a link to someone's page still loads: the API answers
+    // only for owners of a public business. /profile alone needs a person.
+    if (!user && (!authChecked || !id)) {
       if (authChecked) setLoading(false);
       return;
     }
@@ -108,7 +124,7 @@ function Profile() {
         // A site belongs to the business it is linked to; older sites without a link match by name.
         const existing = bizList.find(business => showroom.business_id && business.id === showroom.business_id)
           ?? bizList.find(business => business.business_name?.trim().toLowerCase() === String(showroom.title || "").trim().toLowerCase());
-        const merged: ProfileBusiness = existing ? { ...existing, ...businessFields, id: existing.id } : { ...businessFields, id: `showroom-${showroom.id}` };
+        const merged: ProfileBusiness = existing ? withSite(existing, businessFields) : { ...businessFields, id: `showroom-${showroom.id}` };
         return merged;
       });
       const mergedBusinesses: ProfileBusiness[] = [...bizList];
@@ -123,7 +139,7 @@ function Profile() {
           const target = mergedBusinesses[nameIndex];
           if (mergedIds.has(target.id)) continue;
           mergedIds.add(target.id);
-          mergedBusinesses[nameIndex] = { ...target, ...showroom, id: target.id };
+          mergedBusinesses[nameIndex] = withSite(target, showroom);
         } else {
           mergedIds.add(showroom.id);
           mergedBusinesses.push(showroom);
@@ -131,7 +147,10 @@ function Profile() {
       }
       setBusinesses(mergedBusinesses);
       // My business links to one business: /profile?view=business&business=<id>.
-      const linked = mergedBusinesses.find(b => b.id === searchParams.get('business'));
+      const linkedId = searchParams.get('business');
+      const linked = mergedBusinesses.find(b => b.id === linkedId);
+      // Hidden or gone: say so instead of quietly showing another business (audit PB-11).
+      setLinkUnavailable(Boolean(linkedId) && !linked);
       if (mergedBusinesses.length > 0) setSelectedBizId((linked ?? mergedBusinesses[0]).id);
     } catch (err) {
       const message = err instanceof Error ? err.message : String((err as { error?: unknown })?.error ?? '');
@@ -149,17 +168,26 @@ function Profile() {
     setProfileViewMode(next);
   };
 
-  const isOwner = user?.id === profile?.user_id;
+  const isOwner = Boolean(user) && user?.id === profile?.user_id;
+  const connections = <><strong>{profile?.connection_count || 0}</strong> <span className="text-muted-foreground">{t('profile.connections', { count: profile?.connection_count || 0 })}</span></>;
   const chat = useStartChat();
   const selectedBusiness = businesses.find(b => b.id === selectedBizId) || null;
   const hasBusinessView = businesses.length > 0 || profile?.has_business_profile;
   // The business view shows the business that is selected: its own logo,
-  // cover and name. The profile's older single-business fields are only a
-  // fallback (a new business's logo used to be missing from this header).
-  const bizLogoUrl = selectedBusiness?.business_logo_url || profile?.business_logo_url;
-  const bizCoverUrl = selectedBusiness?.business_cover_url || profile?.business_cover_url;
+  // cover and name. The profile's older single-business fields are only for
+  // someone without a business record.
+  const shownBusiness = selectedBusiness ?? profile;
+  const bizLogoUrl = shownBusiness?.business_logo_url;
+  const bizCoverUrl = shownBusiness?.business_cover_url;
   const bizCoverPosition = selectedBusiness?.business_cover_url ? 'center' : (profile?.business_cover_position || 'center');
-  const bizName = selectedBusiness?.business_name || profile?.business_name;
+  const bizName = shownBusiness?.business_name;
+  // The one owner button: change yourself here, run the business in My business.
+  const ownerAction = view !== 'business' ? { href: '/profile/edit', label: t('common.edit') }
+    : !selectedBizId ? { href: '/profile/edit?tab=business', label: t('common.edit') }
+    : selectedBizId.startsWith('showroom-')
+      // A website with no business record behind it has no page in My business.
+      ? { href: `/showroom/create?edit=${encodeURIComponent(selectedBizId.slice('showroom-'.length))}`, label: t('myBusiness.editWebsite') }
+      : { href: `/business?business=${encodeURIComponent(selectedBizId)}`, label: t('myBusiness.manageBusiness') };
 
   if (loading) return (
     <div data-page-guide="profile-header" className="max-w-2xl mx-auto space-y-3">
@@ -181,7 +209,7 @@ function Profile() {
     </div>
   );
 
-  if (!profile) return (
+  if (!profile || (!user && !businesses.length)) return (
     <div className="max-w-xl mx-auto text-center py-20">
       {!user ? (
         <>
@@ -226,6 +254,9 @@ function Profile() {
         {viewerPhoto && (
           <PhotoViewer photos={[viewerPhoto]} author={view === "business" ? bizName : profile.display_name} onClose={() => setViewerPhoto(null)} />
         )}
+        {view === "business" && linkUnavailable && (
+          <p role="status" className="mb-3 rounded-2xl border border-border/50 bg-secondary px-4 py-3 text-sm">{t('profile.linkedBusinessUnavailable')}</p>
+        )}
         {/* Profile Header Card */}
         <div data-page-guide="profile-header" className="bg-card rounded-2xl border border-border/50 overflow-hidden mb-4">
           {/* Cover — personal: primary/accent (blue→purple) · business: gold scheme */}
@@ -245,8 +276,8 @@ function Profile() {
           </div>
           <div className="px-5 pb-4">
             {/* Row 1: Avatar (left) + Toggle + Edit button (right) */}
-            <div className="flex items-end justify-between -mt-12">
-              <div className="relative">
+            <div className="flex items-start justify-between gap-2">
+              <div className="relative -mt-12 shrink-0">
                 <div data-page-guide="profile-avatar" className="relative w-24 h-24 rounded-2xl bg-card p-0.5 shadow-lg">
                   {(view === "personal" ? profile.avatar_url : bizLogoUrl) && (
                     <button type="button" aria-label={view === "personal" ? t('profile.openPhoto') : t('profile.openLogo')}
@@ -273,9 +304,10 @@ function Profile() {
               </div>
 
               {/* Personal / Business toggle — between avatar and edit buttons. It wraps on
-                  narrow phones: at 360 px the Message button ran off the screen (14 Dec 2026). */}
-              <div className="flex min-w-0 flex-wrap items-center justify-end gap-2 mb-2">
-                {hasBusinessView && (
+                  narrow phones: at 360 px the Message button ran off the screen (14 Dec 2026).
+                  Only the avatar overlaps the cover: a wrapped row used to end up behind it. */}
+              <div className="flex min-w-0 flex-wrap items-center justify-end gap-2 pt-2">
+                {hasBusinessView && user && (
                   <div data-page-guide="profile-view-toggle" className="flex items-center bg-secondary/60 rounded-full p-0.5 ring-1 ring-border/40 gap-0">
                     <button
                       onClick={() => view !== 'personal' && handleFlip()}
@@ -298,15 +330,27 @@ function Profile() {
 
                 {!isOwner && profile?.user_id && view !== 'business' && (
                   // A personal chat (it follows their "who can message me"; the reason shows if not).
-                  <Button size="sm" className="rounded-full h-8" disabled={chat.busy}
-                    onClick={() => void chat.start({ userId: profile.user_id })}>
-                    <MessageCircle className="w-3 h-3 mr-1" aria-hidden="true" /> Message
-                  </Button>
+                  <div className="flex items-center gap-2">
+                    {relation && (
+                      <FollowButton userId={profile.user_id} name={profile.display_name || ''} following={relation.following} requested={relation.requested}
+                        onChange={(state) => {
+                          const change = Number(state.following) - Number(relation.following);
+                          setRelation({ ...relation, ...state });
+                          if (change) setProfile((p) => p && { ...p, follower_count: Math.max(0, (p.follower_count || 0) + change) });
+                        }} />
+                    )}
+                    <Button size="sm" className="rounded-full h-8" disabled={chat.busy}
+                      onClick={() => void chat.start({ userId: profile.user_id })}>
+                      <MessageCircle className="w-3 h-3 mr-1" aria-hidden="true" /> Message
+                    </Button>
+                  </div>
                 )}
                 {isOwner && (
                   <div className="flex gap-2 items-center">
                     <Button asChild variant="outline" size="sm" className="rounded-full h-8">
-                      <Link data-page-guide="profile-edit-btn" href="/profile/edit"><Edit2 className="w-3 h-3 mr-1" aria-hidden="true" /> {t('common.edit')}</Link>
+                      <Link data-page-guide="profile-edit-btn" href={ownerAction.href}>
+                        {view === 'business' ? <Store className="w-3 h-3 mr-1" aria-hidden="true" /> : <Edit2 className="w-3 h-3 mr-1" aria-hidden="true" />} {ownerAction.label}
+                      </Link>
                     </Button>
                   </div>
                 )}
@@ -339,56 +383,42 @@ function Profile() {
                         <p className="text-xs text-muted-foreground flex items-center gap-1 mt-2"><MapPin className="w-3 h-3" />{profile.location}</p>
                       )}
                       <div className="flex gap-4 mt-3 text-sm">
-                        <span><strong>{profile.connection_count || 0}</strong> <span className="text-muted-foreground">{t('profile.connections', { count: profile.connection_count || 0 })}</span></span>
+                        {isOwner ? <Link href="/friends" className="underline-offset-2 hover:underline">{connections}</Link> : <span>{connections}</span>}
                         <span><strong>{profile.follower_count || 0}</strong> <span className="text-muted-foreground">{t('profile.followers', { count: profile.follower_count || 0 })}</span></span>
                       </div>
                     </>
                   ) : (
                     <>
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h1 className="font-display text-xl font-bold">{selectedBusiness?.business_name || profile.business_name}</h1>
+                        <h1 className="font-display text-xl font-bold">{bizName}</h1>
                         {profile.is_verified && (
                           <VerifiedBadge type={profile.verification_type} size="lg" />
                         )}
-                        <Badge variant="outline" className="text-primary border-primary/30 text-[10px]">{selectedBusiness?.business_category || profile.business_category}</Badge>
+                        <Badge variant="outline" className="text-primary border-primary/30 text-[10px]">{shownBusiness?.business_category}</Badge>
                       </div>
-                      {(selectedBusiness?.business_description || profile.business_description) && (
-                        <p className="text-sm text-muted-foreground mt-1">{selectedBusiness?.business_description || profile.business_description}</p>
+                      {shownBusiness?.business_description && (
+                        <p className="text-sm text-muted-foreground mt-1">{shownBusiness.business_description}</p>
                       )}
-                      {(selectedBusiness?.business_address || profile.business_address) && (
-                        <p className="text-xs text-muted-foreground flex items-center gap-1 mt-2"><MapPin className="w-3 h-3" />{selectedBusiness?.business_address || profile.business_address}</p>
+                      {shownBusiness?.business_address && (
+                        <p className="text-xs text-muted-foreground flex items-center gap-1 mt-2"><MapPin className="w-3 h-3" />{shownBusiness.business_address}</p>
                       )}
                       {/* Business List - beside the business name */}
                       {businesses.length > 0 && (
                         <div className="mt-3">
                           <div className="flex items-center gap-2 mb-1.5">
-                            <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">{t('profile.myBusinesses')}</span>
-                            {isOwner && (
-                              <Link href="/business/create" className="text-[10px] text-primary hover:underline flex items-center gap-0.5">
-                                <Plus className="w-2.5 h-2.5" /> Add
-                              </Link>
-                            )}
-                            {isOwner && selectedBizId && (
-                              // Edit details, payment accounts, or delete the selected business.
-                              // A website with no business record behind it opens in the Studio.
-                              <Link href={selectedBizId.startsWith('showroom-')
-                                ? `/showroom/create?edit=${encodeURIComponent(selectedBizId.slice('showroom-'.length))}`
-                                : `/business/edit?id=${encodeURIComponent(selectedBizId)}`} className="text-[10px] text-primary hover:underline flex items-center gap-0.5">
-                                <Settings className="w-2.5 h-2.5" aria-hidden="true" /> {t('businessForm.settings')}
-                              </Link>
-                            )}
+                            <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">{isOwner ? t('profile.myBusinesses') : t('profile.businessesHeading')}</span>
                           </div>
                           <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
                             {businesses.map(b => (
                               <button
                                 key={b.id}
-                                onClick={() => setSelectedBizId(b.id)}
+                                onClick={() => { setSelectedBizId(b.id); setLinkUnavailable(false); }}
                                 className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all shrink-0 ${
                                   b.id === selectedBizId
                                     ? "text-white shadow-sm"
                                     : "bg-secondary/50 text-muted-foreground hover:bg-secondary"
                                 }`}
-                                style={b.id === selectedBizId ? { backgroundColor: b.business_theme_color || HEX.primary } : {}}
+                                style={b.id === selectedBizId ? { backgroundColor: fillForWhiteText(b.business_theme_color || HEX.primary) } : {}}
                               >
                                 <span>{b.business_name?.charAt(0) || "B"}</span>
                                 <span>{b.business_name}</span>
@@ -410,7 +440,6 @@ function Profile() {
           </div>
         </div>
 
-        {isOwner && user?.id && <MyBusinessCard userId={user.id} />}
         {/* Ticker preview strip — visible when ticker is on (owner sees live preview; visitors see the ticker) */}
         {tickerOn && profile.ticker_text && profile.ticker_type && profile.ticker_type !== 'none' && (
           <div className="mb-4 rounded-2xl overflow-hidden border border-border/50 shadow-sm">
@@ -429,7 +458,7 @@ function Profile() {
               style={{ transformOrigin: "center", backfaceVisibility: "hidden" }}
             >
               {view === "personal" ? (
-                <PersonalProfile profile={profile} user={user} isOwner={isOwner} businesses={businesses} />
+                <PersonalProfile profile={profile} user={user} isOwner={isOwner} relation={relation} />
               ) : (
                 <>
                   {selectedBusiness?.id && !String(selectedBusiness.id).startsWith('showroom-') && (
@@ -447,6 +476,17 @@ function Profile() {
 
 /** A business on the profile: a business record, or one built from a published site. */
 type ProfileBusiness = Business & { showroom_id?: string; showroom_slug?: string };
+
+/**
+ * A business with its published website: the business's own name, description,
+ * pictures and contact win; the website fills what the business left empty and
+ * brings its sections (DECISIONS 2026-12-29). Before, the website's copy won,
+ * so a renamed business kept its old name here.
+ */
+function withSite(business: ProfileBusiness, site: Partial<ProfileBusiness>): ProfileBusiness {
+  const own = Object.fromEntries(Object.entries(business).filter(([, value]) => value !== null && value !== undefined && value !== ''));
+  return { ...business, ...site, ...own, business_sections: site.business_sections, id: business.id };
+}
 
 export default function ProfilePage() {
   return <ErrorBoundary><Profile /></ErrorBoundary>;

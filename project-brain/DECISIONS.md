@@ -1918,6 +1918,7 @@ items in the open list until confirmed.
 - **Update 2026-12-15 (showroom builder, part 1 of 2):** The website builder's editor (Studio): `views/ShowroomCreate.tsx`, `components/showroom/studio/*`, the publish dialogs (`PublishBusinessDialog`, `PublishChecklistDialog`), `PhotoField`, `HoursField`, `ProductPicker`, `ShowroomDoctorPanel`, `NewsletterSignupsPanel` and the external data panels (`ExternalDataSourcePanel`, `FieldMapperPanel`, `DataSourceStatusPanel`). 320 strings under `studio.*`, area "Showroom builder (Studio)". Their Amharic drafts went straight into `language/amharic.xlsx` as "Draft - please check" with the new `npm run language:export -- --drafts am=<file.json>` option, so nothing Amharic is live until a reviewer approves it. Kept in English on purpose: the sample template text (the publish check compares against it), opening-hour day names as stored (only their labels are translated), section names in the catalogue and the content-rule topics from `lib/contentRules` (part 2). The publish checklist rows are marked "legal text, needs legal review" for the translator. `test/i18n/usedKeys.test.ts` now also checks that every `tx(key, 'English')` key exists and that its English matches `en.json`; the shared test mock renders `<Trans>` links and bold text as real elements. Part 2: the section catalogue, the published website and showroom pages, and the sample-photo credit line on template cards (`SamplePhotoCreditLine`).
 - **Update 2026-12-15 (showroom builder, part 2a: sections and fields):** The section catalogue (`lib/builderSections.ts`: 51 sections, their purposes, plan notes, field labels, placeholders, hints and "Add …" buttons; 710 strings) is now translatable without changing the catalogue itself, because its keys are stored in published sites, the backend parity test reads it and the sample-text check compares against its placeholders. `lib/sectionText.ts` gives each piece a key under `builder.sections.<section>` and returns a translated copy (`lib/useLocalizedSections.ts` in components); `npm run language:sections` writes the English into `en.json`, and `test/i18n/sectionText.test.ts` fails when the two drift. Field rules (`lib/builderFieldRules.ts`) spot phone and link fields by their English label, so translated fields carry `englishLabel` and the rules keep reading it (`test/showroom/builderFormLanguage.test.tsx`). Also translated: the builder form (`components/showroom/BuilderForm.tsx`), the field-rule messages and the publish messages about sample photos and example text. Amharic: 748 drafts in the workbook, nothing live until approved. Notes for the reviewer: the drafts write example clock times in Ethiopian time ("8am–8pm" → ከጠዋቱ 2 እስከ ምሽቱ 2 ሰዓት) and some example months as Ethiopian months; brand names, prices ("250 ETB"), codes and the Share / Copy link button names stay as they are. Part 2b: the published website and showroom pages.
 - **Update 2026-12-15 (showroom builder, part 2b: published website):** The words the app adds to a published business website and the showroom pages now follow the visitor's language: default section titles and buttons, empty-section notices for the owner, the product catalogue search and filters, the newsletter sign-up, the save button, before-and-after labels, licence dates, the feed announcement preview, the quote request form, the QR welcome, the owner's publish, unpublish and delete actions, the live location, opening hours, menu and offer pieces, the photo credit line and the Showrooms list (`components/showroom/SectionRenderer.tsx`, `NewPieces.tsx`, `BuilderPreview.tsx`, `LiveLocationSection.tsx`, `OwnerSiteActions.tsx`, `QRLandingModal.tsx`, `QrVisitorActions.tsx`, `SamplePhotoCreditLine.tsx`, `WhatsAppFloat.tsx`, `views/ShowroomView.tsx`, `views/Showrooms.tsx`; keys under `site.*`, workbook area "Published website (what visitors see)"). What the owner typed (titles, descriptions, prices, item names) is shown as typed. The request subject and message sent to the business (for example "Appointment request") stay in English on purpose, so the business always receives the same words; the visitor's prefilled message follows their language. Not translated yet: the sections drawn by other components (rooms, tours, classes, cars, homes and animals for sale, parcel tracking, booking and quote forms), the spotlight tab names, and dish tags and units stored with the item. Amharic: 208 drafts in the workbook, nothing live until approved (`test/showroom/siteLanguage.test.tsx` checks that untranslated words fall back to English, never a key). To reverse: revert the change; stored data is untouched.
+- **Update 2026-12-30 (showroom builder, part 3: section blocks):** The section blocks a published website draws with their own components now follow the visitor's language too: rooms and car or machine hire (`components/rooms/RoomsSection.tsx`, `BookingSheet.tsx`), tours (`components/tours/*`), catering and event requests (`components/food/CateringSection.tsx`; the event kinds are shown translated, the stored values stay English), classes, enrolment and school applications (`components/education/*`, including `LearnerFields`, which the appointment sheet also uses), the quote and job application forms (`components/professional/*`), cars, homes and animals for sale with their enquiry forms, parcel tracking (status labels translated by status, falling back to the English the API sends), the tile box counter and the farm forms (`components/transport/*`, `components/construction/*`, `components/agriculture/*`), and the shared "To send, add …" hint under every form (`components/ui/MissingHint.tsx`, with the Amharic list separator ፣). Keys under `site.*` (`site.tours`, `site.rooms`, `site.catering`, `site.booking`, `site.classes`, `site.schedule`, `site.enrol`, `site.school`, `site.quoteForm`, `site.job`, `site.vehicles`, `site.homes`, `site.animals`, `site.farm`, `site.track`, `site.tiles`, `site.enquiry`, `site.missing`, `site.form`). As before, what the owner typed is shown as typed, and what is sent to the business (request and enquiry text, budget bands, the "Event" title of an order) stays English. Amharic: 346 drafts in the workbook, nothing live until approved; the parent's consent (`site.enrol.consent`) and the confidentiality note (`site.quoteForm.confidential`) are marked "legal text, needs legal review". Note for the reviewer: one example date uses an Ethiopian month and year ("For example: September 2027" → መስከረም 2020). Still English: the shared trip, job and farm detail fields inside the quote form (`TripFields`, `JobFields`, `FarmFields`), and text built in `lib/` (farm availability and unit names in `lib/agriculture.ts`, day formatting in `lib/roomDates.ts`, class prices in `lib/education.ts`, `lib/professional.ts`). Tested by `test/showroom/sectionBlocksLanguage.test.tsx`. To reverse: revert the change; stored data is untouched.
 
 ### 2026-12-04 — Backups go to a private bucket of their own; sign-in limits are shared across instances
 
@@ -4650,6 +4651,11 @@ items in the open list until confirmed.
 - **Update 2026-12-25 (owner):** the left caption is now **"Social feed"** (`feeds.personal.label2`; Amharic
   "ማኅበራዊ ገጽ"), to match the Social tab; "Business feed" is unchanged. The old `feeds.personal.label` stays.
   The section's lead sentence still says "the Personal feed".
+- **Update 2026-12-29 (owner, "Build the wording", after a preview):** the rest of the landing page says "Social feed"
+  too: the section's lead (`feedsLead`), the "Two feeds" card (`features.feeds.desc`) and the hero animation's
+  description for screen readers (`videoDescription`), in English and Amharic ("ማኅበራዊ ገጽ"). "Personal Profile" stays:
+  it is a person's profile, not the feed. The unused texts `feeds.personal.label` and `.alt` and the replaced guide
+  videos' subtitles keep the old name.
 - **How to reverse:** `app/page.tsx` — put back the `access_token` cookie check and `redirect('/landing')` for
   guests. `components/feed/FeedModeTabs.tsx` — drop `sticky top-14 z-30` and set
   `style={{ background: IDENTITY[tab.value].css }}` on the selected tab. `components/landing/LandingContent.tsx` —
@@ -4775,7 +4781,7 @@ items in the open list until confirmed.
   1.2.2 (captions: the built-in videos have them; an admin's upload or YouTube video is the admin's to caption);
   W3C WAI ARIA Authoring Practices "Carousel" (`aria-roledescription`, live region off while sliding); how Instagram
   and YouTube treat home-feed video (silent autoplay, sound on tap).
-- **Options rejected:** YouTube videos autoplaying in the banner (loads YouTube's player and its cookies for every
+- **Options rejected:** *(Changed 2026-12-30: see "YouTube slides play by themselves in the feed banner".)* YouTube videos autoplaying in the banner (loads YouTube's player and its cookies for every
   visitor, about 1 MB each, before anyone asks); built-in videos only from code (the admin could not reorder or
   switch them off); deleting the built-in clips' old files (kept, as the standing rules say); the dots on the banner
   itself (they covered "Get started" on phones).
@@ -4791,6 +4797,26 @@ items in the open list until confirmed.
   `test/feed/bannerSlider.test.tsx`, `test/admin/bannerSlidesPanel.test.tsx`, `e2e/feed-banner.spec.ts`), and
   `docs/backend/{API,DATABASE,API_REFERENCE}.md`, `docs/frontend/COMPONENTS.md`, `docs/legal/PRIVACY_POLICY.md`.
   `public/promo/samples/` (preview pictures from 27 Dec) is unused and kept.
+- **Update 2026-12-27 (owner, "Fix both in a new PR", after checking the live site):**
+  - The floating Page guide and AI buttons sat above the player window and covered its full-screen button. The
+    shared `Dialog`, `Sheet` and `AlertDialog` (`components/ui/`) now say `aria-modal="true"`, so the existing rule in
+    `app/globals.css` (`body:has([aria-modal="true"]) [data-floating-launcher]`) hides them while any of these is open,
+    across the app. Radix sets `aria-hidden` on the page behind but not `aria-modal`, so the rule had never applied to
+    them. `Drawer` (vaul, which can be non-modal) is unchanged.
+  - The title pill covered the phone in the first slide's clip, which has the phone in the middle. Its new clip,
+    `banner-website-960x360-v1.mp4` (57 KB), has the phone on the right like the other eight; `migrate144` moves the
+    built-in row to it only while it still has the old clip. The card that slid in beside the phone is not in the new
+    clip. The old files are kept.
+  - Reverse: remove `aria-modal="true"` from the three components; set the row back (see the `migrate144` header).
+- **Update 2026-12-28 (owner, "Fix the pause button overlap in a follow-up PR"):**
+  - At 375 px the end of the title pill still touched the phone on two slides. Measuring every slide showed more: at
+    320 px 7 of 9 slides overlapped for guests, and on phones all 9 did for signed-in people, whose Get Started button
+    shares the row, with some titles cut off.
+  - The banner's right side now stays free for the phone: 29% of the width, at least 102 px (the phone starts 27.5%, or
+    97 px, from the right edge). On narrow screens the pill is a little tighter and a long title takes two lines; below
+    640 px Get Started sits above the title instead of beside it. The computer layout is the same.
+  - New built-in clips must keep the phone inside that area (`scripts/promo/banner-clips.sh`).
+  - Reverse: restore the row's classes in `components/feed/BannerSlider.tsx`.
 
 ### 2026-12-27 — A language button for guests
 
@@ -4968,3 +4994,334 @@ email code); no check (a stolen session could lock the owner out).
 `followers` kind in `routes/social.ts`; `mayPin` and `MAX_PINS_PER_CHAT` in `routes/messages.ts`;
 `identityConfirmed`, `manageTryAllowed` and `/email-code` in `routes/mfa.ts`. Tests:
 `backend/test/db/qaPass3Choices.db.test.js`.
+
+### 2026-12-28 — QA pass 3 low items: messages (T-11, T-12, T-13, T-15, T-20)
+
+**Status:** Confirmed. T-11, T-13 and T-20 by the approved plan for the low items (28 Dec 2026); T-12 and T-15 by the
+owner ("Confirm both choices", 28 Dec 2026). Findings: `note/2026-12-24-qa-pass/README.md`, Pass 3.
+
+- **T-11, deleted for me.** Search, the pins list, reactions and pinning use the same rule as the message list
+  (`visibleToSql`). The other person still sees the message.
+- **T-12, Saved.** The Save button left the app with Messages M5, but the endpoints stay, because nothing is
+  removed without the owner asking. Saving and listing now need you to be in the chat and to still see the message.
+  Rejected: retiring the endpoints (older app versions may call them).
+- **T-13, blocks.** In a direct chat, a block either way refuses new reactions, pins and unpins (403), as it already
+  refuses messages. Removing your own reaction stays possible. Groups and channels are unchanged: a channel
+  subscriber may still react. Source: OWASP API1:2023 (object-level access).
+- **T-15, requests without a business.** They wait in the receiver's Requests unless the receiver follows
+  the sender, as any other first message does. Requests linked to a business are unchanged. Sources: Instagram and
+  Messenger message requests. Rejected: keeping them in the main inbox (a way around Requests for spam).
+- **T-20, chat list by business.** `?business_id=` works again (a `$` was missing in the SQL).
+
+**How to reverse:** `loadVisibleMessage`, `dmBlockRefusal` and the `visibleToSql` clauses in `routes/messages.ts`; the
+`accepted` argument in `/inquiry`. No migration. Tests: `backend/test/db/qaPass3Low.db.test.js`.
+
+### 2026-12-28 — QA pass 3 low items: feed, stories, uploads, websites (T-10, T-16 to T-20, T-25)
+
+**Status:** Confirmed (the owner approved the plan for the low items, 28 Dec 2026). Findings:
+`note/2026-12-24-qa-pass/README.md`, Pass 3.
+
+- **T-10, people lists.** Blocks always apply. "Not in search" people are left out, except when both already follow each
+  other (they know each other, and the list is how they find that person again). The query reads at most 500 follows
+  and 200 followers of each. Measured with 20,000 followers per account: 264 ms before, 19 ms after.
+- **T-16, polls.** `poll_votes` is the truth and the post keeps a copy of the counts for the feed. A row lock per poll
+  makes votes wait for each other. Rejected: counting on every feed read (slower for every reader).
+- **T-17, stories.** One view per person. Old view counts are not corrected. The app shows the newest 100 replies; the
+  API can page back, and a button for it can follow if stories get that many.
+- **T-18, upload forms.** 4 text fields and 1 KB each, on every form that takes a file. Source: OWASP API4:2023.
+- **T-19, websites.** Database errors are logged, not shown. Source: OWASP API8:2023.
+- **T-20, comments.** Still a plain list, so older app versions keep working; they show the first 100. The cursor is a
+  date and an id, not an offset, so new or deleted comments do not shift pages. The date is compared in milliseconds,
+  the precision the app receives.
+- **T-25, found while planning.** After a vote the app read `options` while the API answers `poll_options`, and the
+  post card broke. A refused vote now shows why.
+
+**How to reverse:** each part is in one handler; no migration. `lib/commentCursor.ts` holds the cursor and
+`FORM_FIELD_LIMITS` in `middleware/upload.ts` the form limits. Tests: `backend/test/db/qaPass3LowFeed.db.test.js`,
+`backend/__tests__/uploadMultipleRoute.test.ts`, `frontend-next/test/feed/PostInteractions.test.tsx`.
+
+### 2026-12-28 — The QR button on business feed cards is a 32 px icon
+
+- **Status:** Accepted (owner, 28 Dec 2026, "Use 32px QR button").
+- **Decision owner:** Project owner
+- **Decision:** the QR button on each Business feed card is a 32 × 32 px round button with a QR icon, the same size and
+  shape as the bookmark beside it (it was a 56 px live QR code). Tapping it opens the same large 220 px QR code.
+- **Options rejected:** 24 px as first marked (the bare minimum of WCAG 2.2 SC 2.5.8 Target Size, easy to miss with a
+  thumb); a live QR code at the small size (its squares are under one pixel, so a camera cannot read it).
+- **How to reverse:** `components/feed/BusinessShowroomFeed.tsx`, the button back to `w-14 h-14` with the 46 px
+  `QRCodeSVG`.
+- **Consequences:** `components/feed/BusinessShowroomFeed.tsx`, `test/feed/businessFeed.test.tsx`.
+
+### 2026-12-28 — Nothing floats over the business QR popup
+
+- **Status:** Accepted (owner, 28 Dec 2026, "fix the help button covering the QR popup").
+- **Decision owner:** Project owner
+- **Problem:** on phones the floating help button covered the right end of "Visit Business Profile" in the QR popup of a
+  Business feed card. The popup was not marked as a modal, so the rule in `app/globals.css` that hides the floating
+  buttons while a modal is open did not apply.
+- **Decision:** the popup is a real modal dialog (Radix, like the app's other dialogs). The floating buttons hide while it
+  is open, Escape closes it, and keyboard focus stays inside it and returns to the QR button (WCAG 2.2 SC 2.4.3, 2.4.11).
+- **Options rejected:** raising only the popup's layer above the floating buttons (it would also cover the page guide and
+  leave the keyboard problems).
+- **How to reverse:** `components/feed/BusinessShowroomFeed.tsx`, the `Dialog.Root` block back to plain elements.
+- **Consequences:** `components/feed/BusinessShowroomFeed.tsx`, `test/feed/businessFeed.test.tsx`.
+
+### 2026-12-28 — A stuck deploy stops before the migrations, within 10 minutes
+
+- **Status:** Accepted (owner, 28 Dec 2026, "add the time limit and merge when checks pass").
+- **Decision owner:** Project owner
+- **Problem:** on 28 Dec 2026 the checkout step of the deploy's migration job hung for 66 minutes (it takes about 10
+  seconds). Only one deploy runs at a time, so every later release would have waited too.
+- **Decision:** the steps before the migrations have time limits (checkout 3 minutes, Node setup 2, install 3, certificate
+  1, connection check 1: 10 in total). A stuck step fails the deploy before the database is touched, nothing is released,
+  and the run can be started again with "Re-run failed jobs".
+- **Options rejected:** one 10-minute limit on the whole job (it could stop a migration partway and leave its changes
+  half-applied); no limit (GitHub's own limit is 6 hours).
+- **How to reverse:** `.github/workflows/deploy.yml`, remove `timeout-minutes` from the steps of the `migrate` job.
+- **Consequences:** `.github/workflows/deploy.yml`, `docs/infrastructure/CI_CD_PIPELINE.md`,
+  `frontend-next/test/deployGuard.test.ts`.
+
+### 2026-12-28 — The check for shared photos runs without JIT compilation
+
+- **Status:** Accepted (technical fix; found by a failed CI run on the deploy time limit change).
+- **Decision owner:** Project owner
+- **Problem:** when an account is deleted, one long query checks whether other content still uses its photos
+  (`backend/lib/fileUses.ts`). With tens of thousands of products, Postgres compiled it first (JIT): over 2 seconds of
+  compiling, measured locally by running the tests in CI's order, for a query that runs in about 0.03 seconds. In CI the
+  query passed the 10-second statement limit, so the photos were kept and queued for a retry. Photos were never deleted wrongly, but their deletion could be delayed.
+- **Decision:** that query runs in its own short read-only transaction with `SET LOCAL jit = off`.
+- **Options rejected:** a longer statement limit (hides the cost); running CI again (the cause stays, also in
+  production); JIT off for the whole database (affects queries that were not measured).
+- **How to reverse:** `backend/lib/fileUses.ts`, back to one `pool.query`.
+- **Consequences:** `backend/lib/fileUses.ts`, `backend/test/db/uploadOwnership.db.test.js`,
+  `docs/Production/backend/lib/fileUses.md`.
+
+### 2026-12-28 — The business logo stays in its box on the profile's website bar
+
+- **Status:** Accepted (owner, 28 Dec 2026, "Fix the logo bar").
+- **Decision owner:** Project owner
+- **Problem:** on a business profile the logo covered the whole header bar of the mini website, hiding the business name
+  and sitting behind the Edit button. `SafeImage` fills its nearest positioned parent by default, and the logo had no
+  box of its own. The logo and product photos of partner storefronts had the same mistake.
+- **Decision:** each of these pictures sits in its own box (`relative`, a fixed size, `overflow-hidden`): logo 28 × 28 px
+  on the bar and 40 × 40 px on a partner storefront, square product photos.
+- **Options rejected:** `fill={false}` (it skips the image optimizer, so a small logo would load at full size).
+- **How to reverse:** remove the boxes in `components/profile/BusinessProfile.tsx` and
+  `components/profile/ProfilePartnerships.tsx`.
+- **Consequences:** those two files, `test/profile/BusinessProfile.site.test.tsx`,
+  `test/profile/ProfilePartnerships.images.test.tsx`.
+
+### 2026-12-28 — My business leaves the profile; its button shows what is waiting
+
+- **Status:** Accepted (owner, 28 Dec 2026, "Remove card & add count"). Replaces point 4 of "My business: one entry and
+  one page for owners", 2026-12-23.
+- **Decision owner:** Project owner
+- **Problem:** the profile had a My business card, a repeat of the button in the bottom bar and the side menu. The card
+  was also the only place outside `/business` that said how many orders wait for the owner.
+- **Decision:**
+  1. The card leaves the profile, in both views. The invitation to start a business in the same place goes too: the
+     button says "Start business" for someone without one.
+  2. The My business button shows a number, in the bottom bar and the side menu: payments to confirm, requests and
+     orders to finish, "9+" above nine. Bookings to come are not in it. No number when nothing waits.
+  3. `GET /api/businesses/mine/waiting-count` answers only that number, because every page asks for it. It uses the
+     rules of the page (`backend/lib/sellerTodo.ts`), so the two agree. The number follows notifications and changes on
+     Orders at once, with a check every 5 minutes as a fallback.
+- **Options rejected:** only removing the card (an owner could miss a payment to confirm); loading the whole overview on
+  every page (its website and plan queries are not needed for a number).
+- **Limits:** someone who sells without a business sees no number, as before. The old card's texts `cardInvite` and
+  `cardMore` stay in `locales/en.json` and the translation workbook, unused.
+- **How to reverse:** revert the change; no data changed. Turning off `my_business` hides the button and its number.
+- **Related documentation:** `docs/backend/API.md`, `docs/product/SELLER_HANDBOOK.md`, `docs/product/FEATURE_FLAGS.md`.
+  Tests: `backend/test/db/businessOverview.db.test.js`, `frontend-next/test/business/businessWaiting.test.tsx`,
+  `frontend-next/test/layout/navigationV2.test.tsx`.
+
+### 2026-12-28 — Follow requests (QA pass 3, T-22)
+
+**Status:** Accepted (the owner asked for it with "Plan follow requests" and approved the plan, 28 Dec 2026).
+
+**Problem:** "Who can see my posts: My followers" protected little, because anyone could follow at once. Personal stories
+ignored the setting, so any signed-in person could open them.
+
+**Decision:**
+
+1. Following someone whose setting is "My followers" or "Only me" sends a request; the follow starts when they accept.
+   "Only me" is included, or people could follow in advance and see posts when the setting changes.
+2. **Existing followers stay.** The owner of the profile can remove anyone in Privacy and Security. Rejected: turning
+   them all into requests (sudden loss of followers, a long list to answer).
+3. **Going back to "Everyone" accepts nobody silently.** Requests stay until answered; a person who asked can follow
+   directly, which closes the request. Rejected: accepting all (people never approved would see later "My followers" posts).
+4. **Personal stories follow the same setting.** Business stories do not: they are for customers.
+5. Declining is silent, and the person may ask again. Asking again within 7 days sends no second notice. One person can
+   have 200 requests waiting. Blocking deletes requests both ways.
+6. Waiting requests stay until answered or cancelled; closed ones are deleted after 30 days.
+
+**Sources:** X Help (search extract: requests left pending when posts become public are not accepted automatically);
+Mastodon follow-request API; OWASP API1:2023. The X and Instagram help pages could not be opened during the research, so
+"existing followers stay" rests on a secondary source.
+
+**Limits:** no bulk accept and no "close friends" list. "My followers" for comments or messages on a profile that is open
+to everyone still means anyone who follows, at once.
+
+**How to reverse:** in `toggleFollow` (`backend/lib/follows.ts`) treat every setting as public, and remove
+`personalStorySql` from `routes/stories.ts`. The table can stay; dropping it is in the header of `db/migrate145.js`.
+
+**Related documentation:** `docs/backend/API.md`, `docs/backend/DATABASE.md`, `docs/legal/PRIVACY_POLICY.md` §9.
+Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.tsx`, `components/profile/NoPosts.tsx`.
+
+### 2026-12-28 — Profile and business buttons lead where they say
+
+- **Status:** Accepted (owner, 28 Dec 2026, "Fix misleading first"). First step of the Profile / My business split.
+- **Decision owner:** Project owner
+- **Problem:** ten controls on the profile, the business form and Orders led to the wrong place or showed the wrong
+  business (`note/2026-12-28-profile-my-business-audit/README.md`).
+- **Decision:**
+  1. A business is edited in one place, its own form. The Business tab of Edit Profile links there. The older form stays
+     only for people who have the older business details and no business record.
+  2. Edit on the Business view opens the selected business. Saving opens that business in My business.
+  3. A business page and My business show that business's orders only. A mixed list says whose each order is.
+  4. The owner of a hidden website can open it, with a notice and Renew plan. `GET /api/showrooms/slug/:slug` answers
+     its owner with `hidden_from_customers`; everyone else still gets "not found".
+  5. A link to a hidden business says so. Payment accounts opens at its section. Network opens Friends. Analytics goes
+     back to My business. Order states show in words.
+- **Options rejected:** copying the older details into the business records (they may be out of date; the owner decides).
+- **Limits:** details kept only in the older copy (team size, awards, registration number and others) stay stored but
+  have no form for people with a business record. The older copy still fills a business's empty description, logo or cover.
+- **How to reverse:** revert the change; no data changed.
+- **Related documentation:** `docs/Production/frontend-next/views/Profile.md`, `ProfileEdit.md`, `Orders.md`,
+  `BusinessCreate.md`. Tests: `frontend-next/test/profile/profileBusinessPaths.test.tsx`,
+  `frontend-next/test/business/myBusiness.test.tsx`, `backend/test/db/freePublishing.db.test.js`.
+
+### 2026-12-29 — Profile is what people see; My business is where you run it
+
+- **Status:** Accepted for the split (owner, "Build the clear split"; point 3 confirmed 29 Dec 2026, "Keep the business name").
+- **Decision owner:** Project owner
+- **Problem:** business tools were spread over the profile, Edit Profile and My business, so owners could not tell where
+  to change what (`note/2026-12-28-profile-my-business-audit/README.md`).
+- **Decision:**
+  1. Profile, Personal is the person. Profile, Business is the shop as customers see it, with one owner button, Manage
+     business. Orders, figures, Rooms, Tours, Classes, Deliveries and the Add tiles leave the profile.
+  2. My business groups every tool: Sell, How customers see you, Money, Talk. New there: Add a product, products that open
+     to edit, and Website texts (`/business/website`, moved out of Edit Profile). Edit Profile is about the person.
+  3. The business name wins everywhere outside the website itself; also its description, pictures and
+     contact. The website fills what is empty and keeps its own headline.
+  4. People without an account can open the page of a public business, never the personal view. The owner decided this
+     on 16 Oct 2026 ([platform model](../docs/decisions/platform-model-decisions.md) §7.1, §7.5) and the API followed it;
+     the page did not.
+  5. The business form asks before unsaved details are lost, never adds sample sections on a plain save, and does not
+     open someone else's business.
+- **Options rejected:** two separate menu entries for the shop page and My business (more to learn); keeping tools in both
+  places (the cause of the confusion); syncing the website title to the business name (it would overwrite headlines).
+- **Limits:** the browser's Back button does not ask about unsaved changes. The Business tab of Edit Profile stays for
+  people without a business record. The "Activity" tab, which only said "coming soon", is gone until it has content.
+- **How to reverse:** revert the change; no data changed. Point 3: `withSite` in `views/Profile.tsx`. Point 4: the
+  signed-out branch in the same file.
+- **Related documentation:** `docs/product/SELLER_HANDBOOK.md`, `docs/Production/frontend-next/views/`. Tests:
+  `frontend-next/test/profile/`, `frontend-next/test/business/myBusiness.test.tsx`.
+
+### 2026-12-29 — The floating help buttons stay, stand still and show only their words
+
+- **Status:** Accepted (owner, 29 Dec 2026: keep them floating and movable, no flipping, only "Page Guide" and
+  "AI Assistant"; "Yes, build it").
+- **Decision owner:** Project owner
+- **Problem:** the two buttons turned over every 4.8 s without end (audit F-061, WCAG 2.2 SC 2.2.2), and their words
+  showed only part of the time, in 7 to 10 px letters. On computers the buttons overlapped each other by 16 px.
+- **Decision:** both buttons keep their place, can be dragged, and the place is remembered. They stand still and always
+  show **Page Guide** and **AI Assistant** (10 to 13 px), without the "?" and the logo, on the
+  app's plain blue (`primary`). Blue is the colour of the app's main buttons; purple is kept for Business in the
+  Personal/Business switch, so the blue-to-purple mix is gone (owner left the choice of blue or purple to Claude). On computers they are 8 px apart.
+  The chat now stays fully on screen wherever the button was dragged (its typing box could end up below the edge).
+  In Website texts the first field is called **Website headline**, because it changes the website and not the business.
+- **Options rejected:** moving both into the phone More menu (built and shown to the owner the same day, not merged; the
+  owner prefers the buttons in view); flipping once and stopping (the words would still be hidden at first).
+- **Trade-off (PB-21):** in their starting place on phones the buttons can sit over content, such as stock numbers in
+  Products. The owner accepts this because people can move them.
+- **How to reverse:** `LauncherWords` in `components/AiAssistant.tsx`; the earlier coins are in Git history.
+- **Consequences:** `components/AiAssistant.tsx`, `app/globals.css` (flip styles removed), `components/AiAssistant.test.tsx`,
+  `components/showroom/BuilderForm.tsx` (`heroTitleLabel`), `components/profile/WebsiteSectionsPanel.tsx`.
+
+### 2026-12-29 — The page guide shows only what is on the page
+
+- **Status:** Accepted (owner, 29 Dec 2026: "Fix guide basics first", after the page guide audit).
+- **Decision owner:** Project owner
+- **Problem:** 95 of the guide's 223 texts described controls it could not find. Each one was waited for 2 seconds, on some
+  pages over a dark screen with no card (10 seconds on Plan and billing), and Back could not get past them. Some texts
+  were false, such as "Add funds" in a wallet that takes no money (`note/2026-12-29-page-guide-audit/README.md`).
+- **Decision:** the guide lists and counts only controls that are on the page now. A page without any of its own steps gets
+  the general ones; without those, one card says there is no guide yet. Opened by itself, it first waits, unseen, for the
+  page. False texts people could see are corrected; the steps "Trending now" (Explore) and "Switch tabs" (Friends) are left out because
+  they pointed at a title. Editing a business or product has its own last step. The Amharic of changed texts shows in
+  English until the translator approves it.
+- **Options rejected:** removing the steps that cannot show yet (their texts are the starting point for the next part);
+  keeping the wait but showing a loading card.
+- **Open (owner):** markers on the exact fields and buttons, page by page, and a test that every step has one.
+- **How to reverse:** `viewOf` and `findTarget` in `frontend-next/components/PageGuide.tsx`.
+- **Consequences:** `components/PageGuide.tsx`, `views/Marketplace.tsx`, `views/Search.tsx`, `locales/en.json`, `language/`,
+  `test/PageGuide.steps.test.tsx`, `docs/product/PAGE_GUIDED_TOURS.md`.
+
+### 2026-12-29 — On phones the landing page's floating buttons tuck aside while you scroll down
+
+- **Status:** Accepted (owner, 29 Dec 2026, "Build the tucking", after a preview in English and Amharic). It narrows the
+  trade-off of "The floating help buttons stay, stand still and show only their words" for the landing page on phones;
+  the rest of that decision stands.
+- **Decision owner:** Project owner
+- **Problem:** at 320, 375 and 414 px the two buttons covered some text at 43 to 64% of the scroll positions below the
+  hero, and new visitors do not know that the buttons can be moved.
+- **Decision:** on the landing page below 768 px, both buttons slide into the page's empty side margin while the visitor
+  scrolls down (18 px stay in view) and come back whole on scrolling up. They first appear whole, for 160 px of
+  scrolling, so their words are seen. A tap on the edge brings them back and the next tap opens. Keyboard focus shows a
+  button whole. A button someone dragged elsewhere never tucks. With reduced motion they change place without sliding.
+- **Measured:** tucked, they cover no text and no control at any scroll position, in both languages at all three widths.
+- **Options rejected (measured):** moving them lower (29 to 63%) or side by side at the bottom (38 to 60%), which hardly
+  helps; hiding them, because the owner wants them in view.
+- **Limits:** whole buttons can still cover text after scrolling up, and for the first 160 px. Computers and the other
+  pages are unchanged.
+- **How to reverse:** remove `useTuckedWhileScrollingDown`, `TUCKED_CLASS` and their uses in `components/AiAssistant.tsx`.
+- **Consequences:** `frontend-next/components/AiAssistant.tsx`, `test/AiAssistant.tuck.test.tsx`,
+  `e2e/landing-hero-fit.spec.ts`, `docs/Production/frontend-next/components/AiAssistant.md`.
+
+### 2026-12-30 — New scripts are TypeScript or JavaScript; the sample photo scripts move from Python
+
+- **Status:** Accepted (owner, 30 Dec 2026: "yes, add the rule and convert the 12 photo scripts").
+- **Decision owner:** Project owner
+- **Problem:** the app is TypeScript and JavaScript, but 17 helper scripts were written in Python with no recorded reason.
+  Twelve of them write or feed the sample photo files the frontend uses, so the team needed a second language to change them.
+- **Decision:** all new code, scripts included, is TypeScript or JavaScript; another language needs the owner's approval
+  first (`AGENTS.md`). SQL migrations and short shell scripts stay as they are. The 12 sample photo scripts now have
+  `.mjs` versions, which are the ones to use and edit. No new package: contact sheets use `sharp`, already in `frontend-next/`.
+- **Kept:** the 12 Python files stay beside the new ones, marked superseded. The other five Python scripts (three from the
+  audit of 5 Nov, `brief.py`, `budget.py`) stay in Python: they are finished work or rarely used, and the app does not use them.
+- **Checked:** the photo lists hold the same values in the same order; both versions wrote identical library files on the
+  same input. `gen.mjs` was compared on a stand-in search cache, because the real one is not in Git.
+- **Options rejected:** converting all 17 (no gain for finished work); keeping both versions in use (two lists to keep equal).
+- **How to reverse:** copy later changes from the `picks*.mjs` lists back to the `.py` ones, then remove the superseded notes.
+- **Consequences:** `AGENTS.md`, `note/2026-12-11-sample-photos/` (scripts and README), comments in
+  `frontend-next/lib/samplePhotoLibrary.ts`, `samplePhotoCredits.ts` and `sampleCommonsPhotos.ts`.
+
+### 2026-12-30 — YouTube slides play by themselves in the feed banner
+
+- **Status:** Accepted (owner, 30 Dec 2026: "make it auto play the added youtube link on the banner", then "Build a taller
+  banner" once told of YouTube's embed rules). It replaces the "plays only when tapped" part of "The feed banner becomes
+  a video slider the admin manages" (2026-12-27).
+- **Decision owner:** Project owner
+- **Decision:**
+  - A YouTube slide plays muted while it is shown. The player (`youtube-nocookie.com`) loads over the thumbnail only while
+    at least half the picture is on screen, never with reduced motion or data saving. The pause button removes it (WCAG
+    2.2 SC 2.2.2), also when there is one slide. The slide moves on after 6 s, unless someone uses the player.
+  - With a YouTube slide in the list, **every** slide uses a taller 16:9 frame, at least 200 px high, with the title, pause
+    and Get Started below it. One height for all slides keeps the feed from jumping. Uploaded clips are shown whole on
+    blue. Without a YouTube slide the banner is unchanged.
+  - The player hides YouTube's control buttons (`controls=0`; on phones they covered the video) but keeps its own taps. The title opens the player window with sound.
+- **Sources:** YouTube's [Required Minimum Functionality](https://developers.google.com/youtube/terms/required-minimum-functionality):
+  nothing in front of the player, at least 200 by 200 px, autoplay only when more than half is visible, one autoplaying
+  player at a time, and a `Referer`.
+- **Privacy (open, lawyer):** YouTube now receives the IP address of feed visitors when a YouTube slide comes up, before
+  they tap. The published privacy text and `docs/legal/PRIVACY_POLICY.md` §4 say so. Whether this needs consent first is
+  for the lawyer's review.
+- **Options rejected:** the title over the video (first version, same day; against YouTube's rules); a taller frame only on
+  YouTube slides (the feed would jump at every change). An uploaded MP4 stays the choice without YouTube.
+- **Limits:** the banner grows once, when the slide list arrives. A swipe that starts on the YouTube player does not change
+  the slide; the arrows and dots do.
+- **How to reverse:** remove `youtubeSrc` and `tall` in `components/feed/BannerSlider.tsx`; restore the two privacy texts.
+- **Consequences:** `frontend-next/components/feed/BannerSlider.tsx`, `lib/{youtube,bannerSlides}.ts`,
+  `components/admin/BannerSlidesPanel.tsx` (hint), `views/ServiceAgreement.tsx`, `test/feed/bannerSlider.test.tsx`,
+  `docs/frontend/COMPONENTS.md`, `docs/legal/PRIVACY_POLICY.md`.
