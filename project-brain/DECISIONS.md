@@ -5351,6 +5351,9 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 
 ### 2026-12-30 — The feed banner's pause button is easy to see, stops everything and is remembered
 
+> *Changed the same day: the button stops only the slides. See "Click the banner's video to stop it, double-click for
+> full screen".*
+
 - **Status:** Accepted (owner, 30 Dec 2026: the banner slides by default, "but if user need let pause the slide";
   "Improve the pause button" after the three changes were described).
 - **Decision owner:** Project owner
@@ -5367,3 +5370,29 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **Consequences:** `frontend-next/components/feed/BannerSlider.tsx`, `test/feed/bannerSlider.test.tsx`,
   `e2e/feed-banner.spec.ts`, `views/ServiceAgreement.tsx` (Cookie Policy, storage on your device),
   `docs/frontend/COMPONENTS.md`, `docs/legal/{COOKIE,PRIVACY}_POLICY.md`.
+
+### 2026-12-30 — Click the banner's video to stop it, double-click for full screen
+
+- **Status:** Accepted (owner, 30 Dec 2026: one click on the video stops it, a double click shows it full screen, and the
+  button "stops the slide and stays on that state"; "Build the controls" after the details below were described).
+- **Decision owner:** Project owner
+- **Problem:** the button beside the arrows stopped the video together with the slides, so nobody could stay on one slide
+  and keep watching it.
+- **Decision:**
+  - **Button beside the arrows:** stops only the sliding. The slide stays and its video plays on. Remembered on the device.
+  - **One click or tap on an uploaded video:** stops it, with a large play sign on it, and the slide stays. Another plays
+    it again. Not remembered. It is a real button with a name, so the keyboard and screen readers have it (WCAG 2.1.1).
+  - **Double click or tap (within 0.4 s):** the full video with sound on the whole screen; leaving it returns to the slide.
+    Where a browser refuses full screen, the player window stays open. From the keyboard, full screen is in that window.
+  - **Title:** still opens the player window. With reduced motion or data saving a click on the picture does too.
+  - **YouTube slides:** clicks belong to YouTube's player; its rules do not allow us to catch them. Measured in Chromium: on
+    a computer a click pauses; on a phone the first tap turns the sound on; a double click does not open full screen with
+    any player setting tried. Full screen is in the player window (the title, then YouTube's own button).
+  - In the taller layout the space above and below an uploaded clip takes the clip's own corner colour, because some
+    screens show a video's blue lighter than the same blue in CSS (owner's screenshot).
+- **Options rejected:** waiting 0.4 s after every click to tell one from two (the stop would feel slow; the video stops at
+  once and the second click undoes it).
+- **How to reverse:** `tapVideo`, `toggleSlides` and `cornerColour` in `components/feed/BannerSlider.tsx`.
+- **Consequences:** `frontend-next/components/feed/BannerSlider.tsx`, `locales/en.json` and `language/*.xlsx`
+  (`banner.pauseVideo`, `banner.playVideo`; English until the translations are approved), `test/feed/bannerSlider.test.tsx`,
+  `docs/frontend/COMPONENTS.md`.

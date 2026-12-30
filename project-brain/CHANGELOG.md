@@ -1,5 +1,10 @@
 # Project Brain Changelog
 
+## 2026-12-30 — Click the banner's video to stop it, double-click for full screen
+
+- Owner decision (DECISIONS 2026-12-30): the button beside the arrows stops only the slides, a click stops the video, and a
+  double click shows it full screen.
+
 ## 2026-12-30 — The feed banner's pause button is clearer and remembered
 
 - Owner decision (DECISIONS 2026-12-30): the banner slides by default; a button beside the arrows pauses the slides and the
