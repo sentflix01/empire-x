@@ -508,7 +508,8 @@ Delete product. Requires auth (must be seller or admin).
 ### GET /api/orders
 List orders (buyer or seller's orders). Requires auth.
 Optional: `buyer_id`, `seller_id`, `status`, and for the seller's own list `todo` (`payments` · `requests` ·
-`to_complete` · `bookings`: what waits for the seller, as counted by `GET /api/businesses/mine/overview`) and
+`to_complete` · `bookings`: what waits for the seller, as counted by `GET /api/businesses/mine/overview`; `waiting`: all that
+needs an answer now, as counted by `GET /api/businesses/mine/waiting-count`) and
 `business_id` (an order without one belongs to its product's business). **422:** unknown `todo` or malformed `business_id`.
 Returns `{ orders, next_cursor }`. Each order has its columns plus `product_images` and, for a booking with a chosen
 person, `staff_name` (the display name clients see), for a gift order `gift_kind` (`gift_card` or `package`), and `business_name` (the seller's business, for the buyer's card).

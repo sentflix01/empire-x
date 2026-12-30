@@ -1,6 +1,7 @@
 'use client'
 import { userInitial } from '@/lib/userInitial';
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
+import { usePageAction } from "@/lib/usePageAction";
 import { TEXT_LIMITS } from "@/lib/textLimits";
 import NextImage from 'next/image';
 import { entities, type Post } from "@/lib/api/entities";
@@ -23,6 +24,12 @@ export default function CreatePostForm({ user, onPostCreated }: CreatePostFormPr
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [posting, setPosting] = useState(false);
   const { t } = useTranslation();
+  const inputRef = useRef<HTMLInputElement>(null);
+  // Quick actions → Create a post: the box is in view and ready to type in.
+  usePageAction('post', () => {
+    inputRef.current?.focus({ preventScroll: true });
+    inputRef.current?.scrollIntoView({ block: 'center' });
+  });
 
   const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -97,6 +104,7 @@ export default function CreatePostForm({ user, onPostCreated }: CreatePostFormPr
         {/* Input with icons inside on the right */}
         <div className="flex-1 min-w-0 flex items-center bg-secondary/50 rounded-full px-3 py-1.5 gap-2 border border-border/30 focus-within:border-primary/30 transition-colors">
           <input
+            ref={inputRef}
             value={content}
             maxLength={TEXT_LIMITS.content}
             onChange={e => setContent(e.target.value)}
