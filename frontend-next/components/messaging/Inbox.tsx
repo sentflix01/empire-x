@@ -211,7 +211,7 @@ export default function Inbox({ selectedId }: { selectedId?: string | null }) {
         <div className="h-px bg-border" />
       </div>
 
-      <ul data-page-guide="messages-list" className="min-h-0 flex-1 overflow-y-auto pb-2" aria-busy={loading}>
+      <ul data-page-guide={rows.length ? 'messages-list' : undefined} className="min-h-0 flex-1 overflow-y-auto pb-2" aria-busy={loading}>
         {loading && rows.length === 0 && Array.from({ length: 7 }, (_, i) => (
           <li key={i} className="flex items-center gap-3 px-4 py-3" aria-hidden="true">
             <div className="h-12 w-12 shrink-0 animate-pulse rounded-full bg-secondary" />

@@ -5245,9 +5245,10 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **Decision:** each step has its marker on one field, button or heading, not on the page's container, and its text says only
   what that control does, with the name on the button. Steps for things the app does not have (streaks, categories in
   Explore, following a hashtag, drafts, request price, bulk actions, theme and language in Settings) are no longer in any
-  guide. Pages that said nothing have guides of their own. A test compares the steps with the pages.
-- **Never opened by itself:** on a business's own website, the Studio, Track, the rules pages, Choose account and
-  the payment result pages, in addition to the sign-in pages and the landing page. The first two never did in practice.
+  guide. Pages that said nothing have guides of their own. A test compares the steps with the pages. Every page of
+  the app has its own guide, also when the person has no business yet; a new page without one fails the test.
+- **Never opened by itself:** on a business's own website, the Studio, Track, the rules and legal pages, Appeal, Offline,
+  Choose account, order links and the payment result pages, in addition to the sign-in pages and the landing page. The first two never did in practice.
 - **Texts no step uses** stay in `locales/en.json` (nothing is deleted without the owner); they are never shown.
 - **Languages:** changed texts show in English in the Amharic app until the translator approves them.
 - **Options rejected:** changing the pages to fit the old texts (new features nobody asked for); one general card for the

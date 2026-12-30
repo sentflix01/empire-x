@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import en from '@/locales/en.json';
+import { getTourId } from '@/components/PageGuide';
 
 /**
  * Every guide step names a marker (`data-page-guide`) that some page really
@@ -55,5 +56,21 @@ describe('Page guide markers', () => {
     const texts = en.tours.steps as Record<string, { title: string; description: string }>;
     const empty = steps.flatMap(({ keys }) => keys).filter((key) => !texts[key]?.title || !texts[key]?.description);
     expect(empty).toEqual([]);
+  });
+
+  it('has a guide of its own for every page of the app', () => {
+    // Pages that only send people on to another page.
+    const passing = ['/auth/google/callback', '/choose-mode'];
+    const urls = (dir: string, url = ''): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      if (!entry.isDirectory()) return entry.name === 'page.tsx' ? [url || '/'] : [];
+      return urls(path.join(dir, entry.name), entry.name.startsWith('(') ? url : `${url}/${entry.name.replace(/^\[.*\]$/, 'x')}`);
+    });
+    const all = urls(path.join(root, 'app'));
+    expect(all.length).toBeGreaterThan(60);
+    const without = all.filter((url) => {
+      const id = getTourId(url);
+      return !passing.includes(url) && (id === 'GENERIC' || !guide.includes(`case '${id}':`));
+    });
+    expect(without).toEqual([]);
   });
 });

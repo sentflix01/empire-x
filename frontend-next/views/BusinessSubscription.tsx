@@ -311,7 +311,7 @@ function BusinessSubscription() {
       {!businesses.length && !loading && (
         <div className="rounded-xl border border-border p-4 text-sm">
           {t('billing.noBusiness')}
-          <Button className="ml-3" size="sm" onClick={() => router.push('/business/create')}>{t('billing.createBusiness')}</Button>
+          <Button data-page-guide="needs-business" className="ml-3" size="sm" onClick={() => router.push('/business/create')}>{t('billing.createBusiness')}</Button>
         </div>
       )}
 

@@ -75,7 +75,7 @@ function SubscriptionReturn() {
       {result?.status === 'paid' ? (
         <div className="space-y-4 rounded-2xl border border-success/30 bg-card p-6 text-center">
           <CheckCircle2 className="mx-auto h-12 w-12 text-success" aria-hidden="true" />
-          <h1 className="font-display text-2xl font-bold text-foreground">{t('payReturn.received')}</h1>
+          <h1 data-page-guide="pay-return-status" className="font-display text-2xl font-bold text-foreground">{t('payReturn.received')}</h1>
           <p className="text-sm text-muted-foreground">
             <Trans i18nKey="payReturn.activeUntil" values={{ plan: t(`billing.tier.${result.tier}`), date: formatDate(result.period_end) }} components={{ b: <strong className="text-foreground" /> }} />
           </p>
@@ -99,31 +99,31 @@ function SubscriptionReturn() {
             {result.draft_id && result.draft_status === 'draft' && (
               <Link href={`/showroom/create?edit=${result.draft_id}`} className="inline-flex justify-center rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover">Finish in Studio</Link>
             )}
-            <Link href={`/business/subscription/receipt/${result.payment_id}`} className="inline-flex justify-center rounded-full border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary">{t('orders.viewReceipt')}</Link>
-            <Link href={planHref} className="inline-flex justify-center rounded-full border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary">{t('receipt.backToPlan')}</Link>
+            <Link data-page-guide="pay-return-receipt" href={`/business/subscription/receipt/${result.payment_id}`} className="inline-flex justify-center rounded-full border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary">{t('orders.viewReceipt')}</Link>
+            <Link data-page-guide="pay-return-plan" href={planHref} className="inline-flex justify-center rounded-full border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary">{t('receipt.backToPlan')}</Link>
           </div>
         </div>
       ) : result && (result.status === 'failed' || result.status === 'expired') ? (
         <div className="space-y-4 rounded-2xl border border-destructive/30 bg-card p-6 text-center">
           <XCircle className="mx-auto h-12 w-12 text-destructive" aria-hidden="true" />
-          <h1 className="font-display text-2xl font-bold text-foreground">{t('payReturn.failedTitle')}</h1>
+          <h1 data-page-guide="pay-return-status" className="font-display text-2xl font-bold text-foreground">{t('payReturn.failedTitle')}</h1>
           <p className="text-sm text-muted-foreground">{result.draft_id ? t('payReturn.failedTextDraft') : t('payReturn.failedText')}</p>
-          <Link href={planHref} className="inline-flex justify-center rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover">{t('orders.tryAgain')}</Link>
+          <Link data-page-guide="pay-return-plan" href={planHref} className="inline-flex justify-center rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover">{t('orders.tryAgain')}</Link>
         </div>
       ) : timedOut ? (
         <div className="space-y-4 rounded-2xl border border-border bg-card p-6 text-center">
           <Clock className="mx-auto h-12 w-12 text-primary" aria-hidden="true" />
-          <h1 className="font-display text-2xl font-bold text-foreground">{t('payReturn.waitingTitle')}</h1>
+          <h1 data-page-guide="pay-return-status" className="font-display text-2xl font-bold text-foreground">{t('payReturn.waitingTitle')}</h1>
           <p className="text-sm text-muted-foreground">
             {t('payReturn.waitingText')}
           </p>
           {unfinished}
-          <Link href={planHref} className="inline-flex justify-center rounded-full border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary">{t('receipt.backToPlan')}</Link>
+          <Link data-page-guide="pay-return-plan" href={planHref} className="inline-flex justify-center rounded-full border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary">{t('receipt.backToPlan')}</Link>
         </div>
       ) : (
         <div className="space-y-3 rounded-2xl border border-border bg-card p-6 text-center" role="status" aria-live="polite">
           <Loader2 className="mx-auto h-10 w-10 animate-spin text-primary" aria-hidden="true" />
-          <h1 className="font-display text-xl font-bold text-foreground">{t('payReturn.checkingTitle')}</h1>
+          <h1 data-page-guide="pay-return-status" className="font-display text-xl font-bold text-foreground">{t('payReturn.checkingTitle')}</h1>
           <p className="text-sm text-muted-foreground">{t('payReturn.checkingText')}</p>
           {error && <p className="text-xs text-muted-foreground">{error}</p>}
           {unfinished}

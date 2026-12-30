@@ -86,7 +86,7 @@ export default function BusinessDeliveries() {
       <div className="max-w-xl mx-auto text-center space-y-3 py-12">
         <h1 className="font-display text-2xl font-bold">Deliveries</h1>
         <p className="text-sm text-muted-foreground">Create your Business profile first, then add tracking numbers.</p>
-        <Link href="/business/create" className="text-primary font-medium">Create a business</Link>
+        <Link data-page-guide="needs-business" href="/business/create" className="text-primary font-medium">Create a business</Link>
       </div>
     );
   }

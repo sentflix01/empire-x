@@ -379,14 +379,14 @@ function ServiceAgreementView() {
             <Scale className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h1 className="font-bold text-lg leading-tight">Service Agreement</h1>
+            <h1 data-page-guide="agreement-heading" className="font-bold text-lg leading-tight">Service Agreement</h1>
             <p className="text-white/70 text-xs">{LEGAL_NAME} · {LEGAL_ADDRESS}</p>
           </div>
         </div>
       </div>
 
       {/* ── Tab bar ── */}
-      <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+      <div data-page-guide="agreement-tabs" className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
         {TABS.map(t => {
           const Icon = t.icon;
           const isActive = activeTab === t.id;
@@ -408,7 +408,7 @@ function ServiceAgreementView() {
       <div className="px-1">
         <div className="flex items-center gap-2">
           {React.createElement(active.icon, { className: `w-4 h-4 ${active.color}` })}
-          <h2 className="text-base font-bold">{active.label}</h2>
+          <h2 data-page-guide="agreement-section" className="text-base font-bold">{active.label}</h2>
         </div>
         <p className="mt-0.5 text-xs text-muted-foreground">Last updated {POLICY_DATES[activeTab]}</p>
       </div>

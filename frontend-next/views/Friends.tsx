@@ -295,8 +295,8 @@ function Friends() {
   }, []);
 
   return (
-    <div data-page-guide="friends-header" className="max-w-2xl mx-auto">
-      <h1 data-page-guide="friends-tabs" className="font-display text-2xl font-bold mb-6">{t('friendsPage.title')}</h1>
+    <div className="max-w-2xl mx-auto">
+      <h1 data-page-guide="friends-header" className="font-display text-2xl font-bold mb-6">{t('friendsPage.title')}</h1>
 
       {user && <FollowRequests />}
 

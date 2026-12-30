@@ -19,7 +19,7 @@ type GuideStep = { key: string; target: string; title: string; description: stri
 // Studio, which has hints of its own, or on pages people open to read one thing.
 const NO_AUTO_OPEN = new Set(['LOGIN', 'REGISTER', 'FORGOT', 'RESET', 'LANDING', 'CHOOSE-ACCT',
   'SHOWROOM-VIEW', 'SHOWROOM-CREATE', 'SHOWROOM-SAMPLES', 'SHOWROOM-TEMPLATES',
-  'TRACK', 'RULES', 'GUIDELINES', 'ORDER-SUCCESS', 'ORDER-CANCEL']);
+  'TRACK', 'RULES', 'RULE', 'APPEAL', 'AGREEMENT', 'OFFLINE', 'ORDER-TOKEN', 'SUB-RETURN', 'SUB-RECEIPT', 'GUIDELINES', 'ORDER-SUCCESS', 'ORDER-CANCEL']);
 /**
  * Set when someone skips a guide. Guides then stop opening by themselves on
  * every other page (QA audit D-20: the tour covered each new page); the Page
@@ -40,7 +40,7 @@ function pinnedInView(target: HTMLElement): boolean {
   return false;
 }
 
-function getTourId(pathname: string): string {
+export function getTourId(pathname: string): string {
   if (pathname === '/landing' || pathname === '/') return 'LANDING';
   if (pathname === '/login') return 'LOGIN';
   if (pathname === '/register') return 'REGISTER';
@@ -76,6 +76,7 @@ function getTourId(pathname: string): string {
   if (pathname.startsWith('/profile/')) return 'PROFILE-OTHER';
   if (pathname.startsWith('/p/')) return 'PROFILE-PUBLIC';
   if (pathname === '/messages') return 'MESSAGES';
+  if (/^\/messages\/[^/]+\/members$/.test(pathname)) return 'MEMBERS';
   if (pathname.startsWith('/messages/')) return 'CHATROOM';
   if (pathname === '/notifications') return 'NOTIFICATIONS';
   if (pathname === '/friends') return 'FRIENDS';
@@ -104,7 +105,11 @@ function getTourId(pathname: string): string {
   if (pathname === '/business/deliveries') return 'BIZ-DELIVERIES';
   if (pathname === '/account/standing') return 'STANDING';
   if (pathname === '/track' || pathname.startsWith('/track/')) return 'TRACK';
-  if (pathname === '/guide' || pathname.startsWith('/guide/')) return 'RULES';
+  if (pathname === '/guide') return 'RULES';
+  if (pathname.startsWith('/guide/')) return 'RULE';
+  if (pathname === '/appeal') return 'APPEAL';
+  if (pathname === '/service-agreement') return 'AGREEMENT';
+  if (pathname === '/offline') return 'OFFLINE';
   if (pathname === '/community-guidelines') return 'GUIDELINES';
   return 'GENERIC';
 }
@@ -241,6 +246,7 @@ function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideSte
     case 'CART':
       return [
         make('cartItems', '[data-page-guide="cart-items"]'),
+        make('cartBrowse', '[data-page-guide="cart-browse"]'),
         make('cartQuantity', '[data-page-guide="cart-quantity"]'),
         make('cartRemove', '[data-page-guide="cart-remove"]'),
         make('cartCheckout', '[data-page-guide="cart-checkout"]'),
@@ -333,6 +339,8 @@ function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideSte
     case 'PROFILE-OTHER':
     case 'PROFILE-PUBLIC':
       return [
+        make('profileSignIn', '[data-page-guide="profile-sign-in"]'),
+        make('profileSignInButtons', '[data-page-guide="profile-sign-in-buttons"]'),
         make('profileOtherHeader', '[data-page-guide="profile-header"]'),
         make('profileOtherToggle', '[data-page-guide="profile-view-toggle"]'),
       ];
@@ -406,6 +414,7 @@ function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideSte
     case 'SUBSCRIPTION':
       return [
         make('subHeader', '[data-page-guide="sub-header"]'),
+        make('needBusiness', '[data-page-guide="needs-business"]'),
         make('subBusiness', '[data-page-guide="sub-business"]'),
         make('subCurrent', '[data-page-guide="sub-current"]'),
         make('subUsage', '[data-page-guide="sub-usage"]'),
@@ -442,6 +451,9 @@ function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideSte
       ];
     case 'MY-BUSINESS':
       return [
+        make('startBusinessHeading', '[data-page-guide="start-business-heading"]'),
+        make('startBusinessSteps', '[data-page-guide="start-business-steps"]'),
+        make('startBusinessButton', '[data-page-guide="start-business-button"]'),
         make('myBusinessSummary', '[data-page-guide="my-business-summary"]'),
         make('myBusinessWaiting', '[data-page-guide="my-business-waiting"]'),
         make('myBusinessTools',   '[data-page-guide="my-business-tools"]'),
@@ -516,6 +528,7 @@ function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideSte
       ];
     case 'BIZ-ROOMS':
       return [
+        make('needBusiness', '[data-page-guide="needs-business"]'),
         make('roomsHeader', '[data-page-guide="rooms-header"]'),
         make('roomsKinds', '[data-page-guide="rooms-kinds"]'),
         make('roomsAdd', '[data-page-guide="rooms-add"]'),
@@ -525,6 +538,7 @@ function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideSte
       ];
     case 'BIZ-CLASSES':
       return [
+        make('needBusiness', '[data-page-guide="needs-business"]'),
         make('classesHeader', '[data-page-guide="classes-header"]'),
         make('classesAdd', '[data-page-guide="classes-add"]'),
         make('classesSeats', '[data-page-guide="classes-seats"]'),
@@ -532,12 +546,14 @@ function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideSte
       ];
     case 'BIZ-TOURS':
       return [
+        make('needBusiness', '[data-page-guide="needs-business"]'),
         make('toursHeader', '[data-page-guide="tours-header"]'),
         make('toursAdd', '[data-page-guide="tours-add"]'),
         make('toursEdit', '[data-page-guide="tours-edit"]'),
       ];
     case 'BIZ-DELIVERIES':
       return [
+        make('needBusiness', '[data-page-guide="needs-business"]'),
         make('deliveriesHeader', '[data-page-guide="deliveries-header"]'),
         make('deliveriesNote', '[data-page-guide="deliveries-note"]'),
         make('deliveriesNew', '[data-page-guide="deliveries-new"]'),
@@ -589,6 +605,60 @@ function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideSte
       return [
         make('orderCancelHeader', '[data-page-guide="order-cancel-header"]'),
         make('orderCancelCart', '[data-page-guide="order-cancel-cart"]'),
+      ];
+    case 'OFFLINE':
+      return [
+        make('offlineHeading', '[data-page-guide="offline-heading"]'),
+        make('offlineRetry', '[data-page-guide="offline-retry"]'),
+      ];
+    case 'RULE':
+      return [
+        make('ruleHeading', '[data-page-guide="rules-heading"]'),
+        make('ruleMust', '[data-page-guide="rule-must"]'),
+        make('rulePlatform', '[data-page-guide="rule-platform"]'),
+        make('ruleSources', '[data-page-guide="rule-sources"]'),
+      ];
+    case 'APPEAL':
+      return [
+        make('appealHeading', '[data-page-guide="appeal-heading"]'),
+        make('appealEmail', '[data-page-guide="appeal-email"]'),
+        make('appealSend', '[data-page-guide="appeal-send"]'),
+        make('appealCode', '[data-page-guide="appeal-code"]'),
+      ];
+    case 'AGREEMENT':
+      return [
+        make('agreementHeading', '[data-page-guide="agreement-heading"]'),
+        make('agreementTabs', '[data-page-guide="agreement-tabs"]'),
+        make('agreementSection', '[data-page-guide="agreement-section"]'),
+      ];
+    case 'SUB-RETURN':
+      return [
+        make('payReturnStatus', '[data-page-guide="pay-return-status"]'),
+        make('payReturnReceipt', '[data-page-guide="pay-return-receipt"]'),
+        make('payReturnPlan', '[data-page-guide="pay-return-plan"]'),
+      ];
+    case 'SUB-RECEIPT':
+      return [
+        make('receiptNumber', '[data-page-guide="receipt-number"]'),
+        make('receiptTotal', '[data-page-guide="receipt-total"]'),
+        make('receiptDownload', '[data-page-guide="receipt-download"]'),
+      ];
+    case 'ORDER-TOKEN':
+      return [
+        make('orderLinkStatus', '[data-page-guide="order-link-status"]'),
+        make('orderLinkPay', '[data-page-guide="order-link-pay"]'),
+        make('orderLinkReference', '[data-page-guide="order-link-reference"]'),
+        make('orderLinkReport', '[data-page-guide="order-link-report"]'),
+        make('orderLinkSeller', '[data-page-guide="order-link-seller"]'),
+        make('orderLinkPrivate', '[data-page-guide="order-link-private"]'),
+      ];
+    case 'MEMBERS':
+      return [
+        make('membersHeading', '[data-page-guide="members-heading"]'),
+        make('membersEdit', '[data-page-guide="members-edit"]'),
+        make('membersList', '[data-page-guide="members-list"]'),
+        make('membersAdd', '[data-page-guide="members-add"]'),
+        make('membersLeave', '[data-page-guide="members-leave"]'),
       ];
     default:
       return genericSteps(make, isMobile);

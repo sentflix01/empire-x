@@ -3974,7 +3974,7 @@
       },
       "profileAvatar": {
         "title": "Profile photo",
-        "description": "This is your public avatar. Tap Edit Profile to change it."
+        "description": "Everyone sees this photo. Tap Edit to change it."
       },
       "profileVerified": {
         "title": "Verified badge",
@@ -4538,7 +4538,7 @@
       },
       "couponsCreateBtn": {
         "title": "Make a code",
-        "description": "Tap New Coupon to choose the code, the discount and, if you like, an end date."
+        "description": "Tap New Coupon to choose the code, the discount and, if you like, an end date. You need a business first."
       },
       "couponsUsage": {
         "title": "How often it was used",
@@ -5107,6 +5107,154 @@
       "orderCancelCart": {
         "title": "Try again",
         "description": "Your products are still in the cart."
+      },
+      "offlineHeading": {
+        "title": "No internet",
+        "description": "Your phone or computer is not connected right now."
+      },
+      "offlineRetry": {
+        "title": "Try again",
+        "description": "Turn on your internet, then tap here to load the page again."
+      },
+      "ruleHeading": {
+        "title": "One rule",
+        "description": "What this page is about. The rule itself is just below, in plain words."
+      },
+      "ruleMust": {
+        "title": "What you must do",
+        "description": "Go through this list before you publish."
+      },
+      "rulePlatform": {
+        "title": "What we check",
+        "description": "What Nodbusiness does by itself when you publish."
+      },
+      "ruleSources": {
+        "title": "Where it comes from",
+        "description": "The laws and pages behind this rule. Tap one to read it."
+      },
+      "appealHeading": {
+        "title": "Ask us to look again",
+        "description": "If we removed something of yours or closed your account, you can say here why it was wrong."
+      },
+      "appealEmail": {
+        "title": "Your email address",
+        "description": "Type the email of your account."
+      },
+      "appealSend": {
+        "title": "Get a code",
+        "description": "Tap here. We email you a code, so we know the account is yours."
+      },
+      "appealCode": {
+        "title": "Type the code",
+        "description": "The 6 numbers from our email. They work for 10 minutes."
+      },
+      "agreementHeading": {
+        "title": "Service Agreement",
+        "description": "The rules between you and Nodbusiness."
+      },
+      "agreementTabs": {
+        "title": "Choose a document",
+        "description": "Tap a name to read that document."
+      },
+      "agreementSection": {
+        "title": "Read it part by part",
+        "description": "Below is a list of parts. Tap a title to open it."
+      },
+      "payReturnStatus": {
+        "title": "Your payment",
+        "description": "Here you see whether your payment arrived. It can take a minute."
+      },
+      "payReturnReceipt": {
+        "title": "Your receipt",
+        "description": "Open the receipt to read or download it."
+      },
+      "payReturnPlan": {
+        "title": "Back to your plan",
+        "description": "See the plan your business has now."
+      },
+      "receiptNumber": {
+        "title": "Receipt number",
+        "description": "Give us this number if you have a question about the payment."
+      },
+      "receiptTotal": {
+        "title": "What you paid",
+        "description": "The total for this plan. The lines above say which plan and until when."
+      },
+      "receiptDownload": {
+        "title": "Keep a copy",
+        "description": "Tap here to save the receipt as a PDF file."
+      },
+      "orderLinkStatus": {
+        "title": "How your order is doing",
+        "description": "This changes when the seller answers. Open this link again to check."
+      },
+      "orderLinkPay": {
+        "title": "Pay the seller",
+        "description": "You send the money straight to one of these accounts, not to Nodbusiness."
+      },
+      "orderLinkReference": {
+        "title": "Transfer number",
+        "description": "After you paid, type the number from your bank or telebirr message here. You can leave it empty."
+      },
+      "orderLinkReport": {
+        "title": "Tell the seller",
+        "description": "Tap here after you paid, so the seller can check it."
+      },
+      "orderLinkSeller": {
+        "title": "Reach the seller",
+        "description": "Their phone, email or pickup place, if they shared it."
+      },
+      "orderLinkPrivate": {
+        "title": "Keep the link",
+        "description": "Save this page's link, and do not share it: anyone who has it sees your order."
+      },
+      "membersHeading": {
+        "title": "About this chat",
+        "description": "Its name, what it is for and who is in it."
+      },
+      "membersEdit": {
+        "title": "Change the details",
+        "description": "Change the name or the description. Only admins see this button."
+      },
+      "membersList": {
+        "title": "Who is here",
+        "description": "Tap a person to see what you can do."
+      },
+      "membersAdd": {
+        "title": "Add people",
+        "description": "Only admins see this button."
+      },
+      "membersLeave": {
+        "title": "Leave",
+        "description": "You stop getting messages from this chat. You are asked to confirm."
+      },
+      "startBusinessHeading": {
+        "title": "Start a business",
+        "description": "You do not have a business yet. This page helps you to make one."
+      },
+      "startBusinessSteps": {
+        "title": "Three small steps",
+        "description": "What you do, one after the other."
+      },
+      "startBusinessButton": {
+        "title": "Begin here",
+        "description": "Tap here and give your business a name."
+      },
+      "profileSignIn": {
+        "title": "Sign in to see this profile",
+        "description": "Profiles of people are for members. It is free."
+      },
+      "profileSignInButtons": {
+        "title": "Two buttons",
+        "description": "Sign in if you have an account, or join. You come back to this profile after."
+      },
+      "needBusiness": {
+        "title": "Make your business first",
+        "description": "This page works once you have a business. Tap here to make one."
+      },
+      "cartBrowse": {
+        "title": "Nothing here yet",
+        "description": "Tap here to look for products. Add to Cart puts them on this page."
       }
     }
   },

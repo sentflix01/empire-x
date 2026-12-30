@@ -35,6 +35,7 @@ The guide explains the currently visible interface. It does not perform actions 
 1. Put `data-page-guide="name"` on the exact field, button or heading in the page, never on the page's outer container: the guide rings that element and puts its card beside it. For a component that takes no extra attributes, hand the name on as a property (`guide="…"` in `views/Explore.tsx` and `views/PrivacyAndSecurity.tsx`).
 2. A list may carry the marker itself if its name is in `LISTS` in `components/PageGuide.tsx`; the guide then rings the first item.
 3. Add the step to the page's list in `buildSteps`, in the order the page reads from top to bottom, and its title and text to `tours.steps` in `locales/en.json`. Say only what the control really does.
-4. `test/PageGuide.markers.test.ts` fails when a step has no marker in any page, or no text.
+4. A new page needs its own case in `getTourId` and `buildSteps`. Give the empty page a step too (nothing in the list yet, no business yet).
+5. `test/PageGuide.markers.test.ts` fails when a step has no marker in any page or no text, and when a page has no guide of its own.
 
 Texts in `tours.steps` that no step uses any more (for example `scorecardStreak`, `exploreCategories`) describe features the app does not have. They are kept but never shown, and need no translation.

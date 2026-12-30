@@ -163,7 +163,7 @@ function BusinessAnalytics() {
         </div>
 
         {/* Business Switcher */}
-        <div data-page-guide="analytics-business" className="mb-6">
+        <div data-page-guide={businesses.length ? 'analytics-business' : undefined} className="mb-6">
           <BusinessSwitcher
             businesses={businesses}
             selectedId={selectedBizId}

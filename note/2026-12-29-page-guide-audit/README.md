@@ -60,6 +60,20 @@ words aside, PG-10). Most of Orders, Edit Profile, own Profile and Sign in are r
    Choose account, the rules pages and the payment result pages have guides of their own (PG-9);
    `frontend-next/test/PageGuide.markers.test.ts` fails when a step has no marker (PG-11).
 
+## Second check for missed pages (30 Dec 2026), fixed
+
+All 73 `page.tsx` routes were compared with the guide list, and pages were walked as a visitor, as a new person with
+nothing yet, and as a seller.
+
+| ID | Severity | Finding | Standard |
+|---|---|---|---|
+| PG-16 | Medium | **Nine pages had no guide of their own:** order link, appeal, Service Agreement, one rule, group members, payment return, plan receipt, offline, and a profile seen signed out. | Nielsen 10 |
+| PG-17 | Medium | **A person without a business was told nothing useful** on My business, Rooms, Classes, Tours, Deliveries and Plan and billing; they now get "Start a business" or "Make your business first" on the real button. | Nielsen 10 |
+| PG-18 | Low | **Steps about things an empty page does not have:** an empty line on Analytics, "tap any conversation" with none, the whole Friends page. | Nielsen 1 |
+
+The marker test now also fails when a page of the app has no guide of its own. Not covered: Amharic texts, Safari, a
+screen reader, the 404 page (it says "No guide here yet"), and every kind of order behind an order link (only a product order was opened).
+
 ## Seen on the way (30 Dec 2026), not changed
 
 | ID | Severity | Finding | Standard |

@@ -314,7 +314,7 @@ export default function OrderStatus() {
             {t('orderStatus.confirmContact', { time: new Date(order.unconfirmed_until).toLocaleTimeString('en-GB', { timeZone: 'Africa/Addis_Ababa', hour: '2-digit', minute: '2-digit' }) })}
           </p>
         )}
-        <p className={`mt-2 flex items-center gap-2 text-sm font-medium ${status.tone === 'ok' ? 'text-success' : status.tone === 'bad' ? 'text-destructive' : 'text-primary'}`}>
+        <p data-page-guide="order-link-status" className={`mt-2 flex items-center gap-2 text-sm font-medium ${status.tone === 'ok' ? 'text-success' : status.tone === 'bad' ? 'text-destructive' : 'text-primary'}`}>
           <Icon className="w-4 h-4" /> {status.label}
         </p>
         {isMenu && order.status === 'awaiting_payment' && (
@@ -358,11 +358,11 @@ export default function OrderStatus() {
 
       {canReport && (
         <section className="rounded-2xl border border-border/50 bg-card p-4 space-y-3">
-          <h2 className="font-semibold">{t('checkout.payDirectly')}</h2>
+          <h2 data-page-guide="order-link-pay" className="font-semibold">{t('checkout.payDirectly')}</h2>
           <PaymentAccountList accounts={view.payment_accounts} />
           <p className="text-xs text-muted-foreground">{t('orderStatus.neverHolds')}</p>
           <div className="space-y-2 border-t border-border/40 pt-3">
-            <Label htmlFor="payment-reference">{t('orderStatus.reference')}</Label>
+            <Label data-page-guide="order-link-reference" htmlFor="payment-reference">{t('orderStatus.reference')}</Label>
             <Input id="payment-reference" value={reference} onChange={(e) => setReference(e.target.value)} maxLength={120} placeholder={order.payment_reference ?? t('orderStatus.referencePlaceholder')} className="h-11" />
             {view.receipt_uploads && (
               <>
@@ -370,7 +370,7 @@ export default function OrderStatus() {
                 <Input id="payment-receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={(e) => setReceipt(e.target.files?.[0] ?? null)} />
               </>
             )}
-            <Button onClick={reportPayment} disabled={sending} className="w-full rounded-full">
+            <Button data-page-guide="order-link-report" onClick={reportPayment} disabled={sending} className="w-full rounded-full">
               {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : order.status === 'payment_reported' ? t('orderStatus.updatePayment') : t('orderStatus.paid')}
             </Button>
           </div>
@@ -383,14 +383,14 @@ export default function OrderStatus() {
 
       {(business?.pickup_address || business?.business_contact_phone || business?.business_contact_email) && (
         <section className="rounded-2xl border border-border/50 bg-card p-4 space-y-1 text-sm">
-          <h2 className="font-semibold">{t('orderStatus.sellerContact')}</h2>
+          <h2 data-page-guide="order-link-seller" className="font-semibold">{t('orderStatus.sellerContact')}</h2>
           {business?.pickup_address && <p><MapPin className="inline w-4 h-4 mr-1" />{t('checkout.pickup', { address: business.pickup_address })}</p>}
           {business?.business_contact_phone && <p>{t('orderStatus.phone', { phone: business.business_contact_phone })}</p>}
           {business?.business_contact_email && <p>{t('orderStatus.email', { email: business.business_contact_email })}</p>}
         </section>
       )}
 
-      <p className="text-center text-xs text-muted-foreground">{t('orderStatus.keepPrivate')}</p>
+      <p data-page-guide="order-link-private" className="text-center text-xs text-muted-foreground">{t('orderStatus.keepPrivate')}</p>
     </main>
   );
 }
