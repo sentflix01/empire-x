@@ -1,5 +1,11 @@
 # Project Brain Changelog
 
+## 2026-12-30 — One investor model, and investor documents rebuilt from it
+
+- Added `docs/finance/investor-model.mjs` and registered it as the source of investor and finance figures. All files in
+  `docs/investor/` and `docs/finance/FINANCIAL_MODEL.md` now use it; older figures stay under "History"
+  (`DECISIONS.md` 2026-12-30).
+
 ## 2026-12-30 — YouTube slides play by themselves in the feed banner
 
 - Owner decision (DECISIONS 2026-12-30): YouTube slides play muted while shown; the pause button stops them. With one in
