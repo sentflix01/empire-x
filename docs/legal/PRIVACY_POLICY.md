@@ -33,7 +33,7 @@ this notice, GDPR Art. 13 and 14).
 | Plan payments | Plan, amount, currency, provider reference, status. Card data goes to Stripe or Chapa only | `backend/lib/subscriptionPayments.ts` |
 | Telegram (optional) | Telegram chat ID, notification on/off | `users.telegram_chat_id`, `backend/routes/telegram.ts` |
 | Technical and safety | IP address, browser, pages requested (server logs); error reports; sign-in and admin events with IP and user agent (`audit_logs`); internal events (`telemetry_events`); reports sent and received | `backend/lib/auditLogger.ts`, `backend/lib/moderation.ts` |
-| On the device | Language, theme, guides seen, AI-assistant chat history, drafts, offline message queue (see the Cookie Policy) | browser storage only |
+| On the device | Language, theme, guides seen, whether the feed banner is paused, AI-assistant chat history, drafts, offline message queue (see the Cookie Policy) | browser storage only |
 
 ## 3. Why we use it (legal basis)
 

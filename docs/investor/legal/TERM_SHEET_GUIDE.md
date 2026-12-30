@@ -7,7 +7,7 @@
 > Proposal to move these folders out of the code repository: `project-brain/DECISIONS.md`,
 > entry 2026-12-09 "Business-confidential documents" (Proposed, owner to confirm).
 
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-30
 
 > **Classification:** Confidential
 > **Purpose:** Understand every clause in a term sheet before negotiating.
@@ -42,7 +42,8 @@ It is typically 5–15 pages. It is NOT the final legal document — the
 actual investment documents (Share Purchase Agreement, Shareholders Agreement,
 Articles of Association amendment) come after.
 
-**Non-binding:** The investor can walk away after signing a term sheet.
+**Mostly non-binding:** the investor can walk away after signing a term sheet. Some clauses usually **do** bind you:
+no-shop, confidentiality, and sometimes who pays the legal costs. Ask your lawyer which ones.
 **You should not walk away** after signing — it damages your reputation.
 
 Always have a lawyer review a term sheet before signing.
@@ -98,7 +99,8 @@ Example impact:
   Founders now own: 8,000,000 / 9,411,765 = 85% BEFORE investor gets their 20%
   Effective founder dilution: BOTH the pool + the investor
 
-  Negotiate: Try to agree on a smaller pool (10%) or create it AFTER closing.
+  Negotiate: Investors usually want it before closing. Try for a smaller pool (10%)
+  based on real hiring plans. After closing is better for you, but rarely accepted.
 ```
 
 ### Liquidation Preference
@@ -178,8 +180,9 @@ This is the most important clause in the entire term sheet.
 The Board of Directors controls the company. They can fire the CEO (you).
 
 Standard seed round board:
-  2 founder seats + 1 investor seat + 1 independent seat = 4 total
-  OR: 2 founders + 1 investor = 3 total (simpler)
+  2 founder seats + 1 investor seat = 3 total (recommended)
+  4 seats (2 founders, 1 investor, 1 independent) can end in a tie: accept only
+  with a casting vote for the founder chair
 
 Dangerous (resist):
   2 founders + 2 investors = 4 total (deadlock)
@@ -189,10 +192,9 @@ NEVER give investors majority board control at seed stage.
 
 Example good structure:
   Seat 1: Founder/CEO (you)
-  Seat 2: Founder/CTO (co-founder)
+  Seat 2: Second seat chosen by the founders (co-founder or a trusted person)
   Seat 3: Lead investor
-  Seat 4: Independent director (agreed by both sides)
-  Result: Founders have 2/4 votes. With independent, usually 3/4.
+  Result: Founders have 2 of 3 votes. (SHAREHOLDER_AGREEMENT.md says the same.)
 ```
 
 ### Voting Rights
@@ -216,7 +218,7 @@ Standard:
   4-year vesting, 1-year cliff
   If you leave before 1 year: 0% vests (company can repurchase shares)
   After 1 year: 25% vests
-  Each month after: additional 1/36th vests
+  Each month after: 1/36th of the remaining 75% vests (1/48th of the total)
 
 Acceleration clause:
   Single trigger: Vesting accelerates on acquisition (all shares vest immediately)
@@ -388,7 +390,7 @@ ECONOMICS
   Dividends: 8% non-cumulative, non-compounding
 
 GOVERNANCE
-  Board: 2 founders, 1 investor, 1 independent
+  Board: 2 founder seats, 1 investor seat
   Protective Provisions: [listed]
   Information Rights: Quarterly financial reports
 

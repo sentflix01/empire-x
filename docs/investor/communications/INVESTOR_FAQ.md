@@ -7,25 +7,15 @@
 > Proposal to move these folders out of the code repository: `project-brain/DECISIONS.md`,
 > entry 2026-12-09 "Business-confidential documents" (Proposed, owner to confirm).
 
-> **⚠ Model correction (2026-12-05) — read before using any figure here.**
-> Current facts: revenue is **business subscriptions only** —
-> Premium ETB 700, Pro ETB 1,500 per month (USD $9 / $19 only for
-> businesses outside Ethiopia), Enterprise custom (`backend/lib/subscriptionPlans.ts`).
-> Free publishes one small website; Normal (ETB 100) is no longer sold (2026-12-22).
-> Commission is **0%**, buyers pay sellers **directly**, Nodbusiness holds **no
-> customer funds** and the **wallet is retired** (decision 2026-10-16,
-> `docs/decisions/platform-model-decisions.md`). There is **no M-Pesa
-> integration** (Telebirr/CBE Birr are reached only through Chapa, for
-> subscriptions), **no template marketplace or featured-placement auction**,
-> and **no patents filed** (`docs/patent/filings/FILING_TRACKER.md`).
-> Prices such as $12/$19/$29/$49/$99, transaction-fee and marketplace revenue,
-> and the ARR/LTV figures derived from them come from the retired model. The
-> investor and finance documents also disagree with each other (Year-1 ARR of
-> $90K, $230K and $300K). **Owner action:** rebuild one financial model as the
-> single source of truth and regenerate these tables from it before sending
-> this document to anyone. Figures below are kept only as history.
+> **Rebuilt 2026-12-30. Status: funding plan accepted by the owner (2026-12-30);
+> growth cases and team cost are still assumptions.** Figures come from one model,
+> `docs/finance/investor-model.mjs`, explained in [FINANCIAL_PROJECTIONS.md](../pitch/FINANCIAL_PROJECTIONS.md).
+> Facts today: no paying customers; no registered company; no patents or trademarks filed. Revenue is
+> **business subscriptions only**: Premium ETB 700, Pro ETB 1,500 a month (USD $9 / $19 outside Ethiopia),
+> Enterprise by agreement (`backend/lib/subscriptionPlans.ts`). Commission is **0%** and buyers pay sellers directly.
+> Older figures are kept under "History" and must not be used. A lawyer must review anything sent to an investor.
 
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-30
 
 > **Classification:** Confidential
 > **Purpose:** Prepared answers to every question investors ask.
@@ -58,6 +48,285 @@
 ---
 
 ## Category 1 — The Market
+
+**Q: How big is the market?**
+```text
+We count from the bottom up.
+Addis Ababa has about 153,000 small businesses. If all paid, that is $8.2M a year.
+6% paying would be about 9,180 sellers and $490K a year.
+Ethiopia has 440,100 Telebirr merchants. 1% paying would be about $236K a year.
+The two groups overlap. Other countries come later and are not counted.
+```
+
+**Q: Why Africa? Why not start in a bigger market?**
+```text
+1. We know this market: the payment methods, the language and how sellers work today.
+2. The need is clear: more than half of the small businesses in Addis Ababa use no digital tool.
+3. We can visit the first sellers in person, which a foreign company cannot easily do.
+
+We start in Addis Ababa. Other cities, sellers abroad and other countries come after proof.
+```
+
+**Q: What's your unfair advantage against a US competitor entering Africa?**
+```text
+1. Payment fit: buyers pay sellers directly by bank transfer, Telebirr or cash,
+   and sellers pay us in birr through Chapa.
+2. Price: ETB 700–1,500 a month, below Wix and Shopify.
+3. Closeness: we can help sellers in person and in Amharic.
+
+These are advantages, not walls. Ethio Telecom sells a web builder in birr, and
+Jiji Ethiopia already has buyers. We have no network effect yet.
+```
+
+---
+
+## Category 2 — The Product
+
+**Q: What problem does Nodbusiness solve that WhatsApp doesn't already solve?**
+```text
+WhatsApp and Telegram are for talking to people who already know you.
+Nodbusiness adds a website the seller owns, a catalogue, reviews, and a feed,
+map and search where new buyers can find the business.
+
+They work together: a seller can put a WhatsApp or Telegram button on the website.
+We do not send WhatsApp notifications.
+```
+
+**Q: How is this different from a basic website builder?**
+```text
+Five differences:
+
+1. Discovery layer: a website from a builder has to find its own visitors.
+   A Nodbusiness website can also be found in our feed, map and search. This
+   only helps once enough buyers use them, and we have not proved that yet.
+
+2. Community: Users follow businesses, comment, share, and engage.
+
+3. Commerce integration: direct orders, delivery choices and receipts are built in.
+   Buyers pay the seller directly; we do not process the payment.
+
+4. Mobile-first: made to be built and used on a phone.
+
+5. (Roadmap, deferred) Tasks and gigs are not built; see
+   `docs/product/POST_LAUNCH_FEATURES.md`.
+```
+
+**Q: Why won't Facebook or Instagram just add this feature?**
+```text
+They could. It is a real risk, and they already have the buyers.
+
+What we do differently: a full website the seller owns, direct orders with local
+payment methods, and no commission. Our protection has to be sellers who get
+real orders from us. We have not proved that yet.
+```
+
+---
+
+## Category 3 — Business Model
+
+**Q: Why would someone pay when free alternatives exist?**
+```text
+Our prices are ETB 700 and ETB 1,500 a month ($9 and $19 outside Ethiopia).
+
+One website is free. Paid plans add more products, more section types, analytics,
+bulk import and discount codes. Pro adds staff booking and deposits.
+ETB 700 is less than the price we saw for the Ethio Telecom web shop (ETB 956),
+but more than its simple website (ETB 478). Check both prices by hand.
+
+We do not know yet how many sellers will pay. We expect 3% to 10%, from similar
+products. Current number of paying sellers: 0 [update from live data].
+```
+
+**Q: How do you prevent businesses from building their showroom then canceling?**
+```text
+We cannot, and we should not make leaving hard. Sellers can export their data.
+
+They stay if they get orders. Reviews, followers and order history also make
+staying useful. Similar products lose about 6% of payers a month, so our model
+assumes a paying seller stays about 16 months. We will measure it.
+```
+
+**Q: What is your customer acquisition cost (CAC)?**
+```text
+Not measured yet. We have no paying customers.
+
+Limit: $16 for each paying seller, a third of what a Premium seller brings over
+the time they stay (about $48). Averaged over both plans, a seller brings
+about $54, or 3.3 times that cost. It is paid back in about 5 months.
+
+That is too little for wide paid advertising, so we use visits, referrals,
+Telegram and trade associations.
+```
+
+---
+
+## Category 4 — Competition
+
+**Q: What happens when Shopify decides to build a social layer?**
+```text
+Shopify is far larger than us (over $11B income in 2025) and already sells in Africa.
+We will not win on features or money.
+
+We can win with sellers it does not serve well: people who need a birr price,
+direct local payment, Amharic help and buyers, not only a shop page.
+```
+
+**Q: Are you worried about local copycats?**
+```text
+Yes, it is possible to copy us. No patents are filed, and the ideas may already
+count as public, so a lawyer must say what can still be protected.
+
+Our protection is to be first with sellers who get real orders, and to stay close to them.
+```
+
+---
+
+## Category 5 — Team
+
+**Q: You're a solo founder. Isn't that a red flag?**
+```text
+Many investors prefer teams. It is a fair concern.
+
+1. The product is built and running as a demo, so I can deliver.
+2. The first hire with this money is [role].
+3. My advisors are [names, only with their permission].
+4. Everything is documented, so another developer can take over.
+```
+
+**Q: What do you do if this company fails?**
+```text
+Give a real answer:
+
+"I will know early. If by month 12 we do not have [number] paying sellers, or no
+second source of income sells, I will change the plan and tell you.
+Sellers can export their data, and I will close things properly if it comes to that."
+```
+
+**Q: Have you done this before?**
+```text
+If no: Be honest and redirect to evidence.
+"This is my first company. But I've [relevant experience].
+More importantly, I've already proven execution — this platform is built
+and working. That matters more than previous startups."
+
+If yes: Share specifically what you learned from previous ventures.
+```
+
+---
+
+## Category 6 — Financials & Risk
+
+**Q: What's your biggest risk?**
+```text
+"That subscriptions alone do not pay for a team. Our own model shows it, even in the good case.
+
+The second risk is sellers who publish a website and get no orders, and then leave.
+
+What we do about it:
+1. Test other income early: Enterprise contracts, paid set-up help, sellers abroad.
+2. Help the first 50 sellers by hand (planned) and measure their orders.
+3. Hire slowly, because the team is our largest cost."
+```
+
+**Q: What if you can't raise a Series A after this seed?**
+```text
+"A Series A is not in our plan. We raise $100,000, which lasts about 24 months in
+the normal case and 15 months if the team costs double.
+
+Covering the smallest team, bills and marketing needs about 1,850 paying sellers.
+The normal case has 480 after three years, so we need other income as well.
+If it does not come, we stay small instead of waiting for a round."
+```
+
+**Q: How do you handle currency risk? (Revenue in ETB, costs in USD)**
+```text
+"The risk is ours. Sellers in Ethiopia pay in birr, and hosting is paid in dollars.
+
+If the birr loses 25%, the money needed over three years rises only from
+$167K to $172K, because income is still small. The effect grows with sales.
+We review birr prices every 6 months. Sellers abroad pay in dollars.
+
+Changing birr into dollars depends on bank and National Bank of Ethiopia rules.
+Our lawyer and bank must confirm what we can do."
+```
+
+---
+
+## Category 7 — The Deal
+
+**Q: Why are you raising now?**
+```text
+"The product is built. We now need proof of what sellers will pay for.
+
+$100,000 over 18 months:
+  Team $36,000 | Marketing and visits $18,000 | Company and legal $15,000
+  Hosting $7,000 | Buffer $24,000
+
+At the end we will know: how many sellers pay, how long they stay, what it
+costs to win one, and which second source of income sells."
+```
+
+**Q: Why this valuation?**
+```text
+"We propose $500,000 to $1,500,000 before the money, and we are open to discussion.
+
+There is no revenue to base it on. The price rests on a finished product, a clear
+first market and a founder who can build. We have no patents, trademarks or
+paying customers, and the price is low for that reason."
+
+[Add comparable deals only with a dated public source for each.]
+```
+
+**Q: What is your exit strategy?**
+```text
+"We want to build a profitable, independent company. We promise no exit and no date.
+
+Companies that could be interested one day: payment companies, telecoms and
+website or shop platforms that want sellers in this market. We have talked to none of them."
+```
+
+---
+
+## The Golden Rules for Investor Meetings
+
+```text
+Before the meeting:
+  → Research the investor: know their portfolio, their thesis, their background
+  → Know your numbers cold: MAU, MRR, CAC, LTV, churn, runway, growth rate
+  → Prepare a specific ask from THIS investor (intro, advice, investment)
+
+During the meeting:
+  → Listen more than you talk in the first 10 minutes
+  → Answer directly — never give a non-answer
+  → Show genuine excitement (investors bet on passionate founders)
+  → If you don't know something: "I don't know, I'll find out by [date]"
+  → End with: "Based on what you've heard, do you have any concerns?"
+
+After the meeting:
+  → Send a thank-you email within 24 hours
+  → Include: what you discussed, what you'll send them, next step
+  → Follow up on every promise within the timeline you committed
+  → Ask: "Is there anyone else you think I should talk to?"
+
+Never:
+  → Lie or exaggerate metrics — investors do reference checks
+  → Be defensive about concerns — "That's a great concern. Here's how we think about it..."
+  → Give up equity verbally without written documentation
+  → Discuss terms before they've seen the full pitch
+```
+
+---
+
+*This FAQ is a living document. Add new questions after every investor meeting.*
+*The best preparation is doing 20 practice pitches before the real meetings.*
+
+---
+
+## History (retired figures, do not use)
+
+> Kept for the record under the "keep everything" rule. These figures assume prices and income that do not
+> exist (the old $29–$99 plans, a template marketplace, featured placement) have no source,
+> or were wrong.
 
 **Q: How big is the market?**
 ```text
@@ -104,10 +373,6 @@ Four moats:
    structures cannot profitably serve ETB 700–1,500/month (USD $9–$19) customers.
 ```
 
----
-
-## Category 2 — The Product
-
 **Q: What problem does Nodbusiness solve that WhatsApp doesn't already solve?**
 ```text
 WhatsApp solves communication. It doesn't solve discovery.
@@ -122,27 +387,6 @@ without ever needing the business's WhatsApp number.
 
 WhatsApp is a messaging tool. Nodbusiness is a business platform.
 They complement each other — we integrate with WhatsApp for notifications.
-```
-
-**Q: How is this different from a basic website builder?**
-```text
-Five differences:
-
-1. Discovery layer: A Wix website lives at a URL nobody visits.
-   A Nodbusiness showroom is discovered through a social feed, nearby map,
-   and search — just like Instagram stories or Google Maps, but for businesses.
-
-2. Community: Users follow businesses, comment, share, and engage.
-   No traditional website builder has a social layer.
-
-3. Commerce integration: Orders, payments, delivery tracking — all built in.
-   Wix charges extra for each capability.
-
-4. Mobile-first: Built for phone-only users (no laptop required to build or use).
-   Traditional builders assume a laptop.
-
-5. (Roadmap, deferred) Tasks and gigs are not built; see
-   `docs/product/POST_LAUNCH_FEATURES.md`.
 ```
 
 **Q: Why won't Facebook or Instagram just add this feature?**
@@ -165,10 +409,6 @@ They might. This is a real risk. Our response:
 The real question is: can we build a strong enough moat before they copy?
 We believe yes — local fit, network effects and the direct-payment model. No patents are filed yet (`docs/patent/filings/FILING_TRACKER.md`).
 ```
-
----
-
-## Category 3 — Business Model
 
 **Q: Why would someone pay $29–$99/month when free alternatives exist?**
 ```text
@@ -214,10 +454,6 @@ LTV at $29/month × 24-month average lifetime = $696
 LTV:CAC = 696/30 = 23:1 (industry benchmark: >3:1 is good, 23:1 is excellent)
 ```
 
----
-
-## Category 4 — Competition
-
 **Q: What happens when Shopify decides to build a social layer?**
 ```text
 We will have a 5-year head start on network effects.
@@ -247,10 +483,6 @@ What protects us:
 We welcome competition. It means the market is real.
 ```
 
----
-
-## Category 5 — Team
-
 **Q: You're a solo founder. Isn't that a red flag?**
 ```text
 Honest answer: Many investors prefer teams. It's a fair concern.
@@ -279,20 +511,6 @@ to make this succeed. The only scenario I'm planning for is success."
 (Then briefly mention resilience if pushed: "I've faced [relevant challenge]
 before. I know how to adapt and push through difficult periods.")
 ```
-
-**Q: Have you done this before?**
-```text
-If no: Be honest and redirect to evidence.
-"This is my first company. But I've [relevant experience].
-More importantly, I've already proven execution — this platform is built
-and working. That matters more than previous startups."
-
-If yes: Share specifically what you learned from previous ventures.
-```
-
----
-
-## Category 6 — Financials & Risk
 
 **Q: What's your biggest risk?**
 ```text
@@ -338,10 +556,6 @@ which means currency risk DECREASES as we scale.
 Short term, we hold minimal ETB reserves, converting to USD promptly
 after payment processing."
 ```
-
----
-
-## Category 7 — The Deal
 
 **Q: Why are you raising now?**
 ```text
@@ -390,38 +604,3 @@ We're not building to flip. We're building to win.
 But a strategic acquirer getting the network effects + patents + market
 position at Year 5 would pay a significant premium over our revenue multiple."
 ```
-
----
-
-## The Golden Rules for Investor Meetings
-
-```text
-Before the meeting:
-  → Research the investor: know their portfolio, their thesis, their background
-  → Know your numbers cold: MAU, MRR, CAC, LTV, churn, runway, growth rate
-  → Prepare a specific ask from THIS investor (intro, advice, investment)
-
-During the meeting:
-  → Listen more than you talk in the first 10 minutes
-  → Answer directly — never give a non-answer
-  → Show genuine excitement (investors bet on passionate founders)
-  → If you don't know something: "I don't know, I'll find out by [date]"
-  → End with: "Based on what you've heard, do you have any concerns?"
-
-After the meeting:
-  → Send a thank-you email within 24 hours
-  → Include: what you discussed, what you'll send them, next step
-  → Follow up on every promise within the timeline you committed
-  → Ask: "Is there anyone else you think I should talk to?"
-
-Never:
-  → Lie or exaggerate metrics — investors do reference checks
-  → Be defensive about concerns — "That's a great concern. Here's how we think about it..."
-  → Give up equity verbally without written documentation
-  → Discuss terms before they've seen the full pitch
-```
-
----
-
-*This FAQ is a living document. Add new questions after every investor meeting.*
-*The best preparation is doing 20 practice pitches before the real meetings.*
