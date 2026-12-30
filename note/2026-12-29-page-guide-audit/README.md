@@ -113,6 +113,20 @@ The appeal form was checked only in code.
 |---|---|---|---|
 | PG-25 | Medium | **Starting the guide with the phone's More menu open** put it behind the menu: it ringed menu entries while describing the page. Fixed: the menu closes when the guide starts. | Nielsen 1 |
 
+## Sixth check: every section, keyboard, first visit, sideways phone (30 Dec 2026)
+
+- The headings on 84 page views were compared with the guide's steps, to find sections that no step points at.
+- Keyboard only (three pages): Enter opens the guide, Tab stays inside it, the arrow keys move, Escape closes it and focus returns to the button. axe finds no WCAG A or AA problem in the card.
+- First visit, with the flag on: it opens by itself on Marketplace, Home and Showrooms, never on Sign in or the 404 page, and stays closed after Skip guide.
+- Phone held sideways (740 x 360), five pages: the card and its buttons always fit.
+
+| ID | Severity | Finding | Standard |
+|---|---|---|---|
+| PG-26 | Medium | **Edit business stopped halfway:** payment accounts, pickup and delivery, online booking, booking hours, staff, gift cards, using a code and deleting the business had no step. Fixed: eight steps. | Nielsen 10 |
+| PG-27 | Low | **Product page:** Reviews had no step. Fixed: two steps. | Nielsen 10 |
+
+Left without a step on purpose: the numbered chapters of the Community Guidelines and the reading parts of the landing page.
+
 ## Seen on the way (30 Dec 2026), not changed
 
 | ID | Severity | Finding | Standard |

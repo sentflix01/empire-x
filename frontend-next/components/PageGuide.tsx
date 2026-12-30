@@ -221,6 +221,8 @@ function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideSte
         make('productAddCart', '[data-page-guide="product-add-cart"]'),
         make('productSave', '[data-page-guide="product-save"]'),
         make('productAlert', '[data-page-guide="product-alert"]'),
+        make('productReviews', '[data-page-guide="product-reviews"]'),
+        make('productReviewWrite', '[data-page-guide="product-review-write"]'),
       ];
     case 'PRODUCT-CREATE':
     case 'PRODUCT-EDIT':
@@ -400,6 +402,14 @@ function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideSte
         make('bizCreatePublic', '[data-page-guide="biz-create-public"]'),
         make('bizCreateColor', '[data-page-guide="biz-create-color"]'),
         make(pathname === '/business/edit' ? 'bizEditEnd' : 'bizCreateEnd', '[data-page-guide="biz-create-submit"]'),
+        make('bizEditPay', '[data-page-guide="biz-edit-pay"]'),
+        make('bizEditDelivery', '[data-page-guide="biz-edit-delivery"]'),
+        make('bizEditBooking', '[data-page-guide="biz-edit-booking"]'),
+        make('bizEditBookingHours', '[data-page-guide="biz-edit-booking-hours"]'),
+        make('bizEditStaff', '[data-page-guide="biz-edit-staff"]'),
+        make('bizEditGifts', '[data-page-guide="biz-edit-gifts"]'),
+        make('bizEditUseCode', '[data-page-guide="biz-edit-use-code"]'),
+        make('bizEditDelete', '[data-page-guide="biz-edit-delete"]'),
       ];
     case 'INVENTORY':
       return [

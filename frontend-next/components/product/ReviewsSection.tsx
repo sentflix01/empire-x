@@ -102,7 +102,7 @@ export default function ReviewsSection({ productId, currentUser }: ReviewsSectio
 
   return (
     <div className="mt-6 space-y-4">
-      <h2 className="font-display text-base font-semibold">Reviews</h2>
+      <h2 data-page-guide="product-reviews" className="font-display text-base font-semibold">Reviews</h2>
 
       {/* Review list */}
       {loading ? (
@@ -151,7 +151,7 @@ export default function ReviewsSection({ productId, currentUser }: ReviewsSectio
           onSubmit={handleSubmit}
           className="bg-card border border-border/50 rounded-xl p-4 space-y-3"
         >
-          <h3 className="text-sm font-semibold">
+          <h3 data-page-guide="product-review-write" className="text-sm font-semibold">
             {myReview ? "Edit your review" : "Leave a review"}
           </h3>
 

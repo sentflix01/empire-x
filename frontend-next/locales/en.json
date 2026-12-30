@@ -4673,8 +4673,8 @@
         "description": "Check your changes, then tap Update Product to save them."
       },
       "bizEditEnd": {
-        "title": "Before you finish",
-        "description": "Check your changes, then tap Update Business to save them."
+        "title": "Save these changes",
+        "description": "To save what is above, tap Update Business. The parts below have their own buttons."
       },
       "noGuide": {
         "title": "No guide here yet",
@@ -5275,6 +5275,46 @@
       "pageFormSave": {
         "title": "When you are done",
         "description": "Tap here to save or send it."
+      },
+      "bizEditPay": {
+        "title": "How customers pay you",
+        "description": "Add your bank or mobile money account. Without one, customers cannot order your products."
+      },
+      "bizEditDelivery": {
+        "title": "Pickup and delivery",
+        "description": "Choose how customers get what they buy, and what delivery costs."
+      },
+      "bizEditBooking": {
+        "title": "Online booking",
+        "description": "List what people can book. They pick a free time on your website."
+      },
+      "bizEditBookingHours": {
+        "title": "When people can book",
+        "description": "Set the days and times that are open for bookings."
+      },
+      "bizEditStaff": {
+        "title": "Who does the work",
+        "description": "Add your people, so clients can choose one."
+      },
+      "bizEditGifts": {
+        "title": "Gift cards and packages",
+        "description": "Sell an amount to spend, or a number of visits."
+      },
+      "bizEditUseCode": {
+        "title": "When a customer brings a code",
+        "description": "Type the code from their gift card here to use it."
+      },
+      "bizEditDelete": {
+        "title": "Delete this business",
+        "description": "Only if you want to delete it. Read the text here first."
+      },
+      "productReviews": {
+        "title": "What buyers say",
+        "description": "Reviews from people about this product."
+      },
+      "productReviewWrite": {
+        "title": "Write a review",
+        "description": "Give stars and a few words here."
       }
     }
   },

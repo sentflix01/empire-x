@@ -92,7 +92,7 @@ export default function PaymentAccountsManager({ businessId }: { businessId: str
 
   return (
     <section id="payment-accounts" className="scroll-mt-20 rounded-2xl border border-border/50 bg-card p-4 space-y-4" aria-labelledby="payment-accounts-heading">
-      <div className="flex items-center gap-2">
+      <div data-page-guide="biz-edit-pay" className="flex items-center gap-2">
         <CreditCard className="w-5 h-5 text-primary" />
         <h2 id="payment-accounts-heading" className="font-semibold">{t('paymentAccounts.title')}</h2>
       </div>
