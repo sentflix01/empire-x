@@ -81,6 +81,10 @@ Before you make a business, the same entry says **Start a business** (**Start bu
   - **Money:** payment accounts, plan and billing, analytics
   - **Talk:** messages
 
+**Quick actions.** The round **+** button at the bottom right opens a short menu from any page: **Orders** (with how many
+are waiting for you), **Add a product**, **Create a post**, **Edit website** and **Analytics**. **Page guide** is there
+too. Tap ✕ or beside the menu to close it, and drag the button if it is in your way.
+
 **Profile or My business?** Your **Profile** is what other people see: you on Personal, your shop on Business. Change
 your own details with **Edit** there. Everything about running the business is in **My business**; **Manage business** on
 your shop opens it. People without an account can open the shop page of a public business, never your personal profile.

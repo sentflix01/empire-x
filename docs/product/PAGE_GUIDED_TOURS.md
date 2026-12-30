@@ -8,7 +8,8 @@ Page Guided Tours are short, in-page walkthroughs that explain the controls a pe
 
 ## Experience
 
-- The **Page guide** button (in the floating assistant) starts the current page's guide at any time and shows a small card beside a highlighted page area.
+- Signed-in people find **Page guide** inside the round **+** button (quick actions, 30 Dec 2026); guests, the landing page and Studio have it as a floating button.
+- **Page guide** starts the current page's guide at any time and shows a small card beside a highlighted page area.
 - When `page_guided_tours` is on, the guide also opens by itself on a person's first visit to a page in that browser, except on the pages named below.
 - The guide lists only controls that are on the page at that moment, numbers them accordingly ("1 / 4") and looks again
   every quarter second, so parts that load later join in and parts that go away drop out (29 Dec 2026). On a page whose

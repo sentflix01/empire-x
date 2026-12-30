@@ -6,11 +6,23 @@
  * It follows new notifications and changes the owner makes on Orders, with a
  * slow poll as a fallback.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import client from '@/lib/api/client';
 import { getSocket } from '@/lib/socket';
 
 const CHANGED = 'nb:business-waiting-changed';
+
+// The last number, for other parts of the screen: the menu's button asks the API, the rest only reads it.
+let known: { userId: string; count: number } | null = null;
+const readers = new Set<() => void>();
+const publish = (next: { userId: string; count: number }) => { known = next; readers.forEach((read) => read()); };
+const subscribe = (read: () => void) => { readers.add(read); return () => { readers.delete(read); }; };
+
+/** The number useBusinessWaiting last got for this person, without asking again; 0 until there is one. */
+export function useKnownBusinessWaiting(userId: string | null | undefined): number {
+  const last = useSyncExternalStore(subscribe, () => known, () => null);
+  return userId && last?.userId === userId ? last.count : 0;
+}
 
 /** Call it after the owner's orders were loaded or changed, so the number follows at once. */
 export function refreshBusinessWaiting(): void {
@@ -28,7 +40,7 @@ export function useBusinessWaiting(userId: string | null | undefined): number {
     const load = () => {
       const mine = ++latest; // only the newest answer counts
       client.get('/api/businesses/mine/waiting-count').then(({ data }) => {
-        if (mine === latest && typeof data?.count === 'number') setState({ userId, count: data.count });
+        if (mine === latest && typeof data?.count === 'number') { setState({ userId, count: data.count }); publish({ userId, count: data.count }); }
       }).catch(() => undefined); // no answer: the last number stays
     };
     const loadSoon = () => { clearTimeout(timer); timer = setTimeout(load, 300); };
