@@ -7,7 +7,7 @@
 > Proposal to move these folders out of the code repository: `project-brain/DECISIONS.md`,
 > entry 2026-12-09 "Business-confidential documents" (Proposed, owner to confirm).
 
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-30
 
 > **Classification:** STRICTLY CONFIDENTIAL
 > **Purpose:** All documents related to raising investment for Nodbusiness Technologies.
@@ -42,15 +42,16 @@ docs/investor/
 ├── FUNDRAISING_STRATEGY.md            ← When to raise, how much, from whom
 ├── VALUATION_MODEL.md                 ← How the company is valued at each stage
 ├── EQUITY_AND_CAP_TABLE.md            ← Share structure, ownership percentages
-├── TERM_SHEET_GUIDE.md                ← How to read and negotiate term sheets
 ├── INVESTOR_TYPES.md                  ← Angels, VCs, grants — who to approach
 │
 ├── pitch/
+│   ├── DECK.md                        ← The deck itself, 12 slides and an appendix
 │   ├── PITCH_DECK_OUTLINE.md          ← Slide-by-slide pitch deck structure
 │   ├── EXECUTIVE_SUMMARY.md           ← 1-page investor summary
 │   └── FINANCIAL_PROJECTIONS.md       ← 3-year revenue and cost model
 │
 ├── legal/
+│   ├── TERM_SHEET_GUIDE.md            ← How to read and negotiate term sheets
 │   ├── SAFE_AGREEMENT_GUIDE.md        ← SAFE notes (most common for seed)
 │   ├── CONVERTIBLE_NOTE_GUIDE.md      ← Convertible notes alternative
 │   ├── SHAREHOLDER_AGREEMENT.md       ← What to include, what to avoid
@@ -62,6 +63,43 @@ docs/investor/
 ```
 
 ---
+
+## Where the figures come from
+
+One model: `docs/finance/investor-model.mjs`. Tables and assumptions: [pitch/FINANCIAL_PROJECTIONS.md](pitch/FINANCIAL_PROJECTIONS.md).
+When it changes, update the executive summary, deck, outline, valuation, strategy, FAQ, due diligence answers and this page.
+
+## Fundraising roadmap (accepted by the owner 2026-12-30)
+
+| Round | When | Amount | Pre-money valuation | Purpose |
+|-------|------|--------|-----------|---------|
+| **Pre-seed** | After a company exists and a lawyer confirms the structure | $100K | $500K–$1.5M | Company, first sellers, proof of what they pay |
+| **Seed** | 10,000 monthly users, 500 published websites **and** measured income per seller | $500K | $2M–$5M | Team and growth |
+| **Series A** | Not planned: $25K a month needs about 5,600 paying sellers, more than any case in the model | — | — | — |
+
+## Key numbers
+
+| Metric | Today | Normal case, end of year 1 | Year 2 | Year 3 |
+|--------|-------|------|------|------|
+| Published websites | 0 | 500 | 2,500 | 8,000 |
+| Paying businesses | 0 | 30 | 150 | 480 |
+| MRR before tax | $0 | $134 | $671 | $2,147 |
+| Loss a month | — | $3,330 | $4,193 | $7,694 |
+
+**Before anything is sent out:** register the company, fill in the team, replace assumptions with measured numbers where
+possible, and have a lawyer review it.
+
+---
+
+*All documents in this folder are confidential.*
+*Do not share with anyone outside Nodbusiness Technologies without NDA.*
+
+---
+
+## History (retired figures, do not use)
+
+> Kept for the record under the "keep everything" rule. These figures assume prices and income that do not
+> exist (the old $29–$99 plans, a template marketplace, featured placement) or have no source.
 
 ## Fundraising Roadmap
 
@@ -86,8 +124,3 @@ docs/investor/
 | Month-over-Month Growth | — | 20%+ | 15%+ |
 
 > **[removed 2026-12-09: not supported by evidence — see audit NB-028/NB-029].** At the live prices (ETB 100 / 500 / 1,000 a month; USD 1 / 5 / 10 outside Ethiopia, `backend/lib/subscriptionPlans.ts`) the revenue figures that stood here were impossible: 500 paying businesses at "$25,000 MRR" needs $50 per business per month. No replacement figures are given until the owner rebuilds the model at the live prices.
-
----
-
-*All documents in this folder are confidential.*
-*Do not share with anyone outside Nodbusiness Technologies without NDA.*

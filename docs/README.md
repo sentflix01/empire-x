@@ -42,11 +42,11 @@ The docs freshness report (`DOCS_FRESHNESS.md`) is no longer committed: run
 | [`brand/`](brand/) | Brand and voice guidelines | 5 |
 | [`compliance/`](compliance/) | Privacy, data governance, SOC 2 roadmap (draft; counsel review pending) | 9 |
 | [`decisions/`](decisions/) | Product and platform decision records | 8 |
-| [`finance/`](finance/) | Financial model and controls (figures pending owner rebuild). **Confidential: do not copy to the production clone** | 3 |
+| [`finance/`](finance/) | Pricing research, investor model (`investor-model.mjs`, plan accepted 2026-12-30) and controls. **Confidential: do not copy to the production clone** | 8 |
 | [`frontend/`](frontend/) | Components and state management | 2 |
 | [`growth/`](growth/) | Growth, monetization, internationalisation | 5 |
 | [`infrastructure/`](infrastructure/) | Current state, hosting, scaling, DR, CI/CD | 19 |
-| [`investor/`](investor/) | Pitch, investor communications, valuation (see model-correction banners). **Confidential: do not copy to the production clone** | 16 |
+| [`investor/`](investor/) | Pitch, investor communications, valuation (rebuilt 2026-12-30). **Confidential: do not copy to the production clone** | 16 |
 | [`legal/`](legal/) | Terms, privacy, cookie policy (counsel review pending) | 8 |
 | [`operations/`](operations/) | Deployment, monitoring, runbooks, backups, incidents, technical debt | 14 |
 | [`patent/`](patent/) | Patent concepts and trade-secret register (nothing filed). **Confidential: do not copy to the production clone** | 11 |
