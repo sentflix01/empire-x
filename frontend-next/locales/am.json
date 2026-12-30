@@ -1284,6 +1284,9 @@
         "title": "ገዢ እና ሻጭ ትርዝሞች",
         "description": "ያስቀመጧቸዉ እና ያገኛቸሁ ትዕዛዞች ይቀያዩ።"
       },
+      "ordersList": {
+        "title": "ትዕዛዝ ካርዶች"
+      },
       "ordersStatusBadge": {
         "title": "ትዕዛዝ ሁኔታ"
       },
