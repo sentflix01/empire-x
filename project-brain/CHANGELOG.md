@@ -9,6 +9,13 @@
 - The signed-in accessibility test opened `/privacy-security`, which does not exist. It now opens `/privacy`, and
   `/wallet` too (`frontend-next/e2e/signed-in-a11y.spec.ts`).
 
+## 2026-12-29 — Follow requests: focus moves only after the list is drawn
+
+- Opening Friends from the follow request notice could sometimes leave the page unscrolled and unfocused, because the
+  browser's next frame could come before the list was drawn. The same could happen after Accept or Decline. Both now
+  move focus once the new list is on the page. This also fixes a test that failed now and then on main.
+- Test: `frontend-next/test/friends/followRequests.test.tsx` ("moves focus only after the list is drawn").
+
 ## 2026-12-29 — Payment status checks the reference first; code scanning stays on GitHub's default setup
 
 - The payment status route checks the reference's format before looking it up, otherwise 404. A scan showed this second
@@ -489,6 +496,7 @@
 - Sample photos batch 123: five dark or branded photos replaced (Fish Market, Home Healthcare, Metal Fabrication, Photography Class, Lab Supplies). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 124: seven dark or unclear photos replaced (Computer Training, Cosmetic Dentistry, Dairy Processing, Teacher Training, Fish Farm, Event Equipment, Bicycle Shop). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 125: eight dark, blurred or repeated photos replaced (Home Healthcare, Pilgrimage Tour, Aviation Training, Courier Service, Building Inspection, Farm Machinery, Fire Safety, Gym & Fitness). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 126: six dark, blurred or misleading photos replaced (Music Instruments, License Assistance, Graphic Design, Study Abroad, Medical Waste, Skin Care). Details in `note/2026-12-11-sample-photos/README.md`.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
