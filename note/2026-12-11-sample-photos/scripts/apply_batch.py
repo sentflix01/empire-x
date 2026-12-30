@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SUPERSEDED (30 Dec 2026) by apply_batch.mjs, kept as a record. Do not run or edit; see ../README.md "How it is built".
 """Add one batch of gallery, About or top-photo replacements to picks_added.py and added_photos.json.
 
   apply_batch.py <rows.json>     (S = the working folder used by review.py)

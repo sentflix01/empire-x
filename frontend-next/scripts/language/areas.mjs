@@ -146,8 +146,9 @@ export function whereItAppears(key, usage) {
   const base = key.replace(/_(one|other|zero|two|few|many)$/, '');
   const screens = [...(usage.get(key) ?? usage.get(base) ?? [])].slice(0, 3);
   const where = screens.length ? `${area} · ${screens.join(', ')}` : area;
-  // The publish checklist is a legal acknowledgement: flag it for the reviewer.
-  return key.startsWith('studio.checklist.') ? `${where} · legal text, needs legal review` : where;
+  // The publish checklist, a parent's consent and the confidentiality note are legal text: flag them for the reviewer.
+  const legal = key.startsWith('studio.checklist.') || key === 'site.enrol.consent' || key === 'site.quoteForm.confidential';
+  return legal ? `${where} · legal text, needs legal review` : where;
 }
 
 export function areaOrder(key) {

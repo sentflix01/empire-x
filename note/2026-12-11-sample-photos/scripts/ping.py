@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SUPERSEDED (30 Dec 2026) by ping.mjs, kept as a record. Do not run or edit; see ../README.md "How it is built".
 """Call each chosen photo's download_location once (Unsplash guidelines), keeping RESERVE requests
 of the hourly limit free for searches. State: pinged.txt (ids done). Runs until done or MAXSEC."""
 import json,subprocess,time,os,re,sys

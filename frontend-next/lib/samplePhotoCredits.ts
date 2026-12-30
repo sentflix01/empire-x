@@ -2,7 +2,7 @@
  * Photographers of the templates' sample photos (Unsplash), keyed by photo id
  * (the image path, e.g. "photo-1504674900247-0877df9cc836"). Shown next to each
  * sample photo in Studio, as the Unsplash API guidelines ask. Generated with
- * samplePhotoLibrary.ts (note/2026-12-11-sample-photos/scripts/gen.py).
+ * samplePhotoLibrary.ts (note/2026-12-11-sample-photos/scripts/gen.mjs).
  */
 export const SAMPLE_PHOTO_CREDITS: Record<string, { name: string; username: string }> = {
   "photo-1422363119751-1d2b703a7546": { name: "Ariana Prestes", username: "arianaprestes" },
@@ -602,6 +602,7 @@ export const SAMPLE_PHOTO_CREDITS: Record<string, { name: string; username: stri
   "photo-1569409431589-64c14223c008": { name: "SarahCreates", username: "sarahcreates" },
   "photo-1569420077790-afb136b3bb8c": { name: "S'well", username: "swell" },
   "photo-1569466593977-94ee7ed02ec9": { name: "Arisa Chattasa", username: "golfarisa" },
+  "photo-1569629743817-70d8db6c323b": { name: "John McArthur", username: "snowjam" },
   "photo-1569760142069-bc6838de16c1": { name: "Jonathan Ybema", username: "jayworks" },
   "photo-1570125909517-53cb21c89ff2": { name: "Jonathan Borba", username: "jonathanborba" },
   "photo-1570498839593-e565b39455fc": { name: "jason charters", username: "jasonrcharters" },
@@ -906,6 +907,7 @@ export const SAMPLE_PHOTO_CREDITS: Record<string, { name: string; username: stri
   "photo-1595246140625-573b715d11dc": { name: "Mildlee", username: "mildlee" },
   "photo-1595255669512-144851438b8b": { name: "John Fornander", username: "johnfo" },
   "photo-1595406236320-a9aa2a54a00e": { name: "Aditya Wardhana", username: "wardhanaaditya" },
+  "photo-1595475884562-073c30d45670": { name: "Adam Winger", username: "awcreativeut" },
   "photo-1595500381966-eee2034aae48": { name: "Raghav Bhasin", username: "myphotocave" },
   "photo-1595576508898-0ad5c879a061": { name: "Mky Moody", username: "himashiyan" },
   "photo-1595668379004-4565dc72e10f": { name: "Pierre Herman", username: "lepipotron" },
@@ -1260,6 +1262,7 @@ export const SAMPLE_PHOTO_CREDITS: Record<string, { name: string; username: stri
   "photo-1622837699015-9a4cb8b7a94b": { name: "chris robert", username: "chris_robert" },
   "photo-1622925674383-92aa47e93452": { name: "Jametlene Reskp", username: "reskp" },
   "photo-1622967752036-9e4fd162725f": { name: "Its me Pravin", username: "paul__pro" },
+  "photo-1623048793098-1f9638de7c49": { name: "piet keitel", username: "piet_keitel" },
   "photo-1623065422902-30a2d299bbe4": { name: "Julia Zyablova", username: "foyu" },
   "photo-1623066798929-946425dbe1b0": { name: "Pierre Bamin", username: "bamin" },
   "photo-1623123096602-35c9aabf9407": { name: "S O C I A L . C U T", username: "socialcut" },
@@ -1488,6 +1491,7 @@ export const SAMPLE_PHOTO_CREDITS: Record<string, { name: string; username: stri
   "photo-1642067958024-1a2d9f836920": { name: "Cristina Marin", username: "cimarin" },
   "photo-1642067958050-bfba120a57e2": { name: "Cristina Marin", username: "cimarin" },
   "photo-1642480532034-362360552ccb": { name: "Mourizal Zativa", username: "mourimoto" },
+  "photo-1642529586701-cace74da2063": { name: "Peter Amende", username: "zutrinken" },
   "photo-1642844744022-d76a9af3711a": { name: "Ozkan Guner", username: "dentistozkanguner" },
   "photo-1642952273588-ed6fa28870ac": { name: "Alicia Christin Gerald", username: "allysphotos" },
   "photo-1642963167385-8232ffcf1ba4": { name: "Vanessa Krebs", username: "bluemechol" },
@@ -2118,6 +2122,7 @@ export const SAMPLE_PHOTO_CREDITS: Record<string, { name: string; username: stri
   "photo-1721379805142-faaa28ab1424": { name: "Mohamed Marey", username: "abushihabmarey" },
   "photo-1721395286154-2f9306f2fca6": { name: "Lisa Anna", username: "lisaanna195" },
   "photo-1721540343335-142d9a064d94": { name: "jamal naser habibi", username: "jamalnaserhabibi" },
+  "photo-1721545351803-4d2ff6b13c96": { name: "Bernd 📷 Dittrich", username: "hdbernd" },
   "photo-1722227089176-a981d2544b5f": { name: "Austin", username: "austin_7792" },
   "photo-1722303165074-acba5cd2f3cd": { name: "GlassesShop", username: "glassesshop_9" },
   "photo-1722336131103-cfaa6461e8d6": { name: "Anastassia Anufrieva", username: "antoie" },
@@ -2624,6 +2629,7 @@ export const SAMPLE_PHOTO_CREDITS: Record<string, { name: string; username: stri
   "photo-1786812594035-d9ff77d0ecb2": { name: "Star", username: "starworshipp3r" },
   "photo-1787014369402-a4f76386cce0": { name: "blue sky", username: "bluext" },
   "photo-1787028331201-75a0abb8ab0e": { name: "Yazid N", username: "mzynasx" },
+  "photo-1787030186318-a9b413ae7f59": { name: "Yazid N", username: "mzynasx" },
   "photo-1787030186330-c52b3dd16392": { name: "Yazid N", username: "mzynasx" },
   "photo-1787095634086-6eb9a9ef9efb": { name: "gladys rovetta", username: "gladysro" },
   "photo-1787114893516-429614bd91b7": { name: "White Wings", username: "whitewings" },

@@ -21,20 +21,26 @@ photos where a matching photo was found. Decision: `project-brain/DECISIONS.md` 
 
 ## How it is built
 
-- `scripts/us.py` — cached Unsplash search (30 per page, `content_filter=high`, `Accept-Version: v1`) and a
+The scripts are JavaScript since 30 Dec 2026 (DECISIONS 2026-12-30) and need only Node 22 and `curl`; the ones that
+draw contact sheets use `sharp` from `frontend-next/` (`npm ci` there first). `scripts/common.mjs` holds what they
+share. **Edit only the `.mjs` files.** The `.py` files beside them are the earlier versions, kept as a record: their
+photo lists are not updated any more, so running them could undo later changes. Batch notes below that name a `.py`
+file were written before the change; use the `.mjs` file of the same name.
+
+- `scripts/us.mjs` — cached Unsplash search (30 per page, `content_filter=high`, `Accept-Version: v1`) and a
   numbered contact sheet; the key is the environment's network secret, never in Git or the scripts.
-- `scripts/look.py` — larger previews of chosen photos.
-- `scripts/picks.py` — **the source of truth**: per type, `hero`, `about`, `gallery` and `items` as
+- `scripts/look.mjs` — larger previews of chosen photos.
+- `scripts/picks.mjs` — **the source of truth**: per type, `hero`, `about`, `gallery` and `items` as
   `search-slug#index`.
-- `scripts/gen.py` — writes `frontend-next/lib/samplePhotoLibrary.ts` (photos as data, from `lib.tail.ts`) and
+- `scripts/gen.mjs` — writes `frontend-next/lib/samplePhotoLibrary.ts` (photos as data, from `lib.tail.ts`) and
   `samplePhotoCredits.ts`; it fails on a photo used twice in one type.
-  Run: `cd frontend-next && S=<cache folder> python3 -I ../note/2026-12-11-sample-photos/scripts/gen.py`.
-  It also merges the later item photos in `scripts/picks_added.py` (records in `added_photos.json`, see "Item
+  Run: `cd frontend-next && S=<cache folder> node ../note/2026-12-11-sample-photos/scripts/gen.mjs`.
+  It also merges the later item photos in `scripts/picks_added.mjs` (records in `added_photos.json`, see "Item
   photos added"), so a full rebuild keeps them; the one-photo-per-type check covers both.
-- `scripts/review.py` — searches, contact sheets of unused photos, large views with the photographer's details, and
-  enlarged parts for checking text, number plates and faces. `scripts/apply_batch.py` — adds a batch of gallery and
-  About replacements to `picks_added.py` and `added_photos.json`; run `add_items.py` after it.
-- `scripts/ping.py` — calls each chosen photo's `download_location` once (Unsplash's rule), paced under the
+- `scripts/review.mjs` — searches, contact sheets of unused photos, large views with the photographer's details, and
+  enlarged parts for checking text, number plates and faces. `scripts/apply_batch.mjs` — adds a batch of gallery and
+  About replacements to `picks_added.mjs` and `added_photos.json`; run `add_items.mjs` after it.
+- `scripts/ping.mjs` — calls each chosen photo's `download_location` once (Unsplash's rule), paced under the
   hourly limit.
 
 ## Tenth review (11 Dec 2026)
@@ -57,9 +63,9 @@ blades" and Teff Farming "Teff by the kg" (searches returned none, or only spice
 
 Unsplash asks for one `download_location` call per chosen photo. The photo session reported on 14 Dec 2026 that
 all 1,912 have been sent; its log is `pinged.txt` in that session's cache folder, which is not in Git, so this
-repository cannot confirm it. Photos added or replaced later need their own ping: run `scripts/ping.py`, which
+repository cannot confirm it. Photos added or replaced later need their own ping: run `scripts/ping.mjs`, which
 resumes from its log. If the cache folder is lost, rebuild the queue from the committed library with
-`S=<cache folder> python3 -I scripts/rebuild_pings.py` (run from the repo root), then run `ping.py`; without
+`S=<cache folder> node note/2026-12-11-sample-photos/scripts/rebuild_pings.mjs` (run from the repo root), then run `ping.mjs`; without
 `pinged.txt` every photo is pinged again, which is harmless. Production access (5,000 requests an hour instead of
 the demo key's 50) is still recommended before more photos are added.
 
@@ -69,26 +75,26 @@ The feed-style template cards (DECISIONS 2026-12-14) show each sample's first it
 the items without a photo easy to see: 222 items across 147 types in the strip, 240 across 153 types on the
 sites. Placeholder items ("Add a frame", "Add a service" and similar) and offer tiles get no photo on purpose.
 
-The search cache that `picks.py` refers to is not in Git, so `gen.py` cannot rebuild the library here. New item
+The search cache that `picks.mjs` refers to is not in Git, so `gen.mjs` cannot rebuild the library here. New item
 photos are therefore added without it:
 
 - `added_photos.json` — the record of each added photo (image address with its `ixid`, photographer, download
   link, and the search it came from). No keys or personal data.
-- `scripts/picks_added.py` — `A[type][sample item name] = "id:<photo id>"`.
+- `scripts/picks_added.mjs` — `A[type][sample item name] = "id:<photo id>"`.
   Since batch 18 it also holds `H[type] = "id:<photo id>"`, a hero (top of page) photo that replaces the hero
-  in `picks.py`; the `picks.py` value is kept as the record of the first pick. `add_items.py` applies `H` with
-  the same checks, and `gen.py` merges it when the whole library is rebuilt.
+  in `picks.mjs`; the `picks.mjs` value is kept as the record of the first pick. `add_items.mjs` applies `H` with
+  the same checks, and `gen.mjs` merges it when the whole library is rebuilt.
   Since batch 22 it also holds `B[type] = "id:<photo id>"`, an About photo that replaces the About photo in
-  `picks.py` in the same way (same checks, same record-keeping, also merged by `gen.py`).
+  `picks.mjs` in the same way (same checks, same record-keeping, also merged by `gen.mjs`).
   Since batch 47 it also holds `G[type] = {old photo id: "id:<photo id>"}`, a gallery photo replaced in the
-  same position (same checks; `add_items.py` applies it and `gen.py` merges it on a full rebuild).
+  same position (same checks; `add_items.mjs` applies it and `gen.mjs` merges it on a full rebuild).
   Since batch 68 it also holds `D[type] = [sample item name]`, an Unsplash item photo removed so that a clearer
-  Wikimedia Commons or Flickr photo in `picks_commons.py` shows instead (DECISIONS 2026-12-21). `add_items.py`
-  removes it and skips any `A` entry for it, and `gen.py` removes it on a full rebuild; run `commons_add.py` after.
-- `scripts/add_items.py` — adds them to `samplePhotoLibrary.ts` and `samplePhotoCredits.ts` in place, and writes
-  `$S/pings.json` for `ping.py`. It stops without changing anything if a type is unknown, an address is not a
+  Wikimedia Commons or Flickr photo in `picks_commons.mjs` shows instead (DECISIONS 2026-12-21). `add_items.mjs`
+  removes it and skips any `A` entry for it, and `gen.mjs` removes it on a full rebuild; run `commons_add.mjs` after.
+- `scripts/add_items.mjs` — adds them to `samplePhotoLibrary.ts` and `samplePhotoCredits.ts` in place, and writes
+  `$S/pings.json` for `ping.mjs`. It stops without changing anything if a type is unknown, an address is not a
   plain photo address, or a photo would be used twice in one type; running it again changes nothing. Run from the
-  repo root: `S=<cache folder> python3 -I note/2026-12-11-sample-photos/scripts/add_items.py`.
+  repo root: `S=<cache folder> node note/2026-12-11-sample-photos/scripts/add_items.mjs`.
 
 The same rules apply as above: each photo was viewed on a contact sheet and, where unsure, larger; brand labels,
 readable text and faces were rejected. The demo key allows 50 searches an hour, so this runs in batches.
@@ -599,6 +605,8 @@ readable text and faces were rejected. The demo key allows 50 searches an hour, 
 - Totals after batch 125: 2,710 Unsplash photos in the library and 38 Commons or Flickr item photos; the shared-photo counts are unchanged from batch 79. Still weak: Barber Supply "Barber cape" (a whole barber shop), Generator Supply "Generator sale" (a solar panel), Moving Service "Home move in the city" (house plants), IP Lawyer "Trademark registration" (boxes with drawings), Cleaning Supplies "Floor cleaner 5 L" (a mop, no cleaner), Permanent Makeup "Consultation and patch test" (unclear), Oil Distributor "Cooking oil (20 L)", Container Sales "Container delivery", Pool Construction "Pumps and filters", Ethiopian Restaurant "Shiro", Air Cargo "Customs papers" and Exam Prep "Grade 8 exam preparation" (dark), Agri Supplies "Hand sprayer, 16 L" (tiny person), Car Battery "Car battery 45 Ah" (unclear). Weak gallery photos still to replace: Car Battery (engine repair, no battery shown), Generator Supply (few generators), Permanent Makeup (makeup brushes), Livestock Transport (unclear About photo), Security Services (an old gate), Insulation (roofs). Dark or misleading top photos still to replace: Moving Service (dark), Food Truck (no truck), Airport Greet (silhouettes) and Driving School (dark). Other weak places found in templates 1 to 112: Dairy Processing gallery 1 (dark), Car Battery gallery 1 and 2, Courier Service gallery 3 (dark), Courier Franchise gallery 3, Farm Software gallery 2, Religious School gallery 1 (a church window), Driving School gallery 1 and 3 (car makers' logos). In templates 113 to 152: Gas Station gallery 2 and 3 (night), Gym & Fitness gallery 3 (dark), Immigration gallery 2 and 3 (dark), Graphic Design gallery 1 (blurred), HR & Recruitment About (dark). In templates 153 to 192: Men's Grooming gallery 1 (black and white), Notary Public top (dark), Medical Waste gallery 2 (an oxygen bottle), License Assistance gallery 2 (dark), Music Instruments About (a recording studio), Livestock Transport About. In templates 193 to 232: Permanent Makeup gallery 3 (makeup brushes), Quantity Surveyor top (dark), Refrigerated Transport gallery 1 and 3 (maker's names), Religious Products gallery 2 (dark). In templates 233 to 300: Tire Shop gallery 1 (black and white), Tattoo Studio top (dark), Security Services gallery 1 (an old gate), Study Abroad About (blurred map), Tour Charter gallery 3 (night), Skin Care gallery 2 (small printed names), Visa Service gallery 1 (dark). All 300 templates have now been looked at twice.
 - **Batch 126 (29 Dec 2026):** six more photos replaced from the list of known weak places. Music Instruments About osCIMQl6Fu0 (was ptVBlniJi50), License Assistance gallery 2 jPH059sQQzw (was BuTs5lRqsbk), Graphic Design gallery 1 7RQsi6bxJT4 (was ZSPBhokqDMc), Study Abroad About U0dBV_QeiYk (was nomAp6_KVXU), Medical Waste gallery 2 Sr7YIVy99pA (was J4OQbHc1p_0), Skin Care gallery 2 WdJ4WnLxyDs (was dMjkQJs58uo). Rejected: ueNeiGM-5SM (maker's label readable in the guitar), _ySZrXbH3wE (account advertises services), w9h2jQbM24I (writing on the sign), zj-k-THUrEQ (sign text in another script), mzWYqniWO0c (maker's print on the pencils), jMvF2FQcihM (coach operator's name and plate), SE7hZ7KWVck (readable school bus lettering), WHPOFFzY9gU and iGXIjzloB2k (company accounts), YzXF_ZxH8MM (maker's label on a backpack), Irdm0-tevPc (maker's name on the tyre), 9e_ssIz4jB4 and ajHKSrsnV_E (maker's badge on the wheel), TRp4GiX4INI (a shopping centre's name in the airport), DDBDkz0p918 (airline and bank names).
 - Totals after batch 126: 2,716 Unsplash photos in the library and 38 Commons or Flickr item photos; the shared-photo counts are unchanged from batch 79. Still weak: Barber Supply "Barber cape" (a whole barber shop), Generator Supply "Generator sale" (a solar panel), Moving Service "Home move in the city" (house plants), IP Lawyer "Trademark registration" (boxes with drawings), Cleaning Supplies "Floor cleaner 5 L" (a mop, no cleaner), Permanent Makeup "Consultation and patch test" (unclear), Oil Distributor "Cooking oil (20 L)", Container Sales "Container delivery", Pool Construction "Pumps and filters", Ethiopian Restaurant "Shiro", Air Cargo "Customs papers" and Exam Prep "Grade 8 exam preparation" (dark), Agri Supplies "Hand sprayer, 16 L" (tiny person), Car Battery "Car battery 45 Ah" (unclear). Weak gallery photos still to replace: Car Battery (engine repair, no battery shown), Generator Supply (few generators), Permanent Makeup (makeup brushes), Livestock Transport (unclear About photo), Security Services (an old gate), Insulation (roofs). Dark or misleading top photos still to replace: Moving Service (dark), Food Truck (no truck), Airport Greet (silhouettes) and Driving School (dark). Other weak places found in templates 1 to 112: Dairy Processing gallery 1 (dark), Car Battery gallery 1 and 2, Courier Service gallery 3 (dark), Courier Franchise gallery 3, Farm Software gallery 2, Religious School gallery 1 (a church window), Driving School gallery 1 and 3 (car makers' logos). In templates 113 to 152: Gas Station gallery 2 and 3 (night), Gym & Fitness gallery 3 (dark), Immigration gallery 2 and 3 (dark), HR & Recruitment About (dark). In templates 153 to 192: Men's Grooming gallery 1 (black and white), Notary Public top (dark), Livestock Transport About. In templates 193 to 232: Permanent Makeup gallery 3 (makeup brushes), Quantity Surveyor top (dark), Refrigerated Transport gallery 1 and 3 (maker's names), Religious Products gallery 2 (dark). In templates 233 to 300: Tire Shop gallery 1 (black and white), Tattoo Studio top (dark), Security Services gallery 1 (an old gate), Tour Charter gallery 3 (night), Visa Service gallery 1 (dark). All 300 templates have now been looked at twice.
+- **Batch 127 (30 Dec 2026):** six more photos replaced from the list of known weak places, one of them a top photo. Driving School top DSuVAnLnOpQ (was 2gONdtG-V0g), Airport Greet gallery 3 8KLLgqHMAv4 (was kl36cAYfE60, a second photo of luggage trolleys), Barber Supply gallery 3 KVVjmb3IIL8 (was pu20JkUx--A, black and white), Roadside Help About vmZuMQ0vjdU (was QE3l3VSM1vk), Farm Machinery gallery 1 aAAXPgwyMtc (was CtRE4_4L7b8, dim), Immigration gallery 2 5ZIa-CPzOPA (was eUjufrdx_bM, dark). Rejected: gthSas4oYC0 (empty cardboard boxes; darker than the Moving Service top photo it would replace), jDdCGkiNUN0 and P_tYERgHtOs (fuel brand on the pumps), AKYjr-kmYtQ (aircraft model name readable), IXLL6zy1EdA (maker's name on the harvester), qSno6U3VsbQ (litter beside the cattle), AA2pOnLZykE (place name and plate on the bus), dmwioyksmVg (a public route bus), Wkkm_sIFtaw (a camper van, not a tour bus), r_ekJMwrN-U (readable number plate), OeV0AJbcCZ8 (the screen shows the sea, not a farm), 1cB1ie1SoDo (readable print on the mug and pencil), hHJart2y3W8 (a couple kissing, faces), TcXssK5bchg (company account), KRq_dLFKvhM (a bird in front of the bus).
+- Totals after batch 127: 2,722 Unsplash photos in the library and 38 Commons or Flickr item photos; the shared-photo counts are unchanged from batch 79. Still weak: Barber Supply "Barber cape" (a whole barber shop), Generator Supply "Generator sale" (a solar panel), Moving Service "Home move in the city" (house plants), IP Lawyer "Trademark registration" (boxes with drawings), Cleaning Supplies "Floor cleaner 5 L" (a mop, no cleaner), Permanent Makeup "Consultation and patch test" (unclear), Oil Distributor "Cooking oil (20 L)", Container Sales "Container delivery", Pool Construction "Pumps and filters", Ethiopian Restaurant "Shiro", Air Cargo "Customs papers" and Exam Prep "Grade 8 exam preparation" (dark), Agri Supplies "Hand sprayer, 16 L" (tiny person), Car Battery "Car battery 45 Ah" (unclear). Weak gallery photos still to replace: Car Battery (engine repair, no battery shown), Generator Supply (few generators), Permanent Makeup (makeup brushes), Livestock Transport (unclear About photo), Security Services (an old gate), Insulation (roofs). Dark or misleading top photos still to replace: Moving Service (dark), Food Truck (no truck) and Airport Greet (silhouettes). Other weak places found in templates 1 to 112: Dairy Processing gallery 1 (dark), Car Battery gallery 1 and 2, Courier Service gallery 3 (dark), Courier Franchise gallery 3, Farm Software gallery 2, Religious School gallery 1 (a church window), Driving School gallery 1 and 3 (car makers' logos). In templates 113 to 152: Gas Station gallery 2 and 3 (night), Gym & Fitness gallery 3 (dark), Immigration gallery 3 (dark), HR & Recruitment About (dark). In templates 153 to 192: Men's Grooming gallery 1 (black and white), Notary Public top (dark), Livestock Transport About. In templates 193 to 232: Permanent Makeup gallery 3 (makeup brushes), Quantity Surveyor top (dark), Refrigerated Transport gallery 1 and 3 (maker's names), Religious Products gallery 2 (dark). In templates 233 to 300: Tire Shop gallery 1 (black and white), Tattoo Studio top (dark), Security Services gallery 1 (an old gate), Tour Charter gallery 3 (night), Visa Service gallery 1 (dark). All 300 templates have now been looked at twice.
 
 ## Wikimedia Commons photos (14 Dec 2026)
 
@@ -615,12 +623,12 @@ what each site claims, its API is paid after 100 searches a day, and scraping br
   refuses others), or the original when it is smaller, with `?nb-sample=1`.
 - **An Unsplash photo always wins (outdated since 21 Dec 2026):** Commons photos fill only items without one. Since
   DECISIONS 2026-12-21 the clearest photo wins: to put a Commons photo in place of an Unsplash item photo, list the
-  item in `picks_added.py` `D` first (see "Files" above for `add_items.py`).
+  item in `picks_added.mjs` `D` first (see "Files" above for `add_items.mjs`).
 - **Files:** `commons_photos.json` (each photo's record from the Commons API: file path, width, author, licence,
-  licence address, file page), `scripts/picks_commons.py` (type → item → photo) and `scripts/commons_add.py`, which
+  licence address, file page), `scripts/picks_commons.mjs` (type → item → photo) and `scripts/commons_add.mjs`, which
   checks the licence, author, type, item and one-photo-per-type rule, then writes
-  `frontend-next/lib/sampleCommonsPhotos.ts`. `gen.py` and `add_items.py` do not touch that file.
-  Run from the repo root: `python3 -I note/2026-12-11-sample-photos/scripts/commons_add.py`.
+  `frontend-next/lib/sampleCommonsPhotos.ts`. `gen.mjs` and `add_items.mjs` do not touch that file.
+  Run from the repo root: `node note/2026-12-11-sample-photos/scripts/commons_add.mjs`.
 - **Finding photos:** Commons' search engine answered "too busy" from this environment, so photos were taken from
   Commons categories ("Category:Krar", "Category:Kitfo"…) through the API, with a descriptive User-Agent and
   pauses that honour Wikimedia's rate limit (`retry-after`). No key is needed.

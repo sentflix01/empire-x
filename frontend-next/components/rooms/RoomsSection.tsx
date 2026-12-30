@@ -51,7 +51,7 @@ export default function RoomsSection({ sectionIndex, title, description, busines
 
   const manage = (isOwner || preview) && (
     <Link href={`/business/rooms?${new URLSearchParams({ ...(businessId ? { business: businessId } : {}), ...(car ? { kind: machines ? 'equipment' : 'vehicle' } : {}) })}`} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
-      {machines ? 'Manage equipment' : car ? 'Manage vehicles' : t('rooms.manage', 'Manage rooms')}
+      {machines ? t('site.rooms.manageEquipment') : car ? t('site.rooms.manageVehicles') : t('rooms.manage', 'Manage rooms')}
     </Link>
   );
 
@@ -68,9 +68,9 @@ export default function RoomsSection({ sectionIndex, title, description, busines
         ) : rooms.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             {car && machines
-              ? (isOwner || preview ? 'Nothing to hire yet. Add what you hire out and the price per day with "Manage equipment".' : 'What you can hire will be listed here soon.')
+              ? (isOwner || preview ? t('site.rooms.noEquipmentOwner') : t('site.rooms.noEquipment'))
               : car
-              ? (isOwner || preview ? 'No vehicles yet. Add your vehicles and prices on the Rooms page, under Vehicles.' : 'Vehicles will be listed here soon.')
+              ? (isOwner || preview ? t('site.rooms.noVehiclesOwner') : t('site.rooms.noVehicles'))
               : isOwner || preview ? t('rooms.emptyOwner', 'No rooms yet. Add your rooms and prices on the Rooms page.') : t('rooms.empty', 'Rooms will be listed here soon.')}
           </p>
         ) : (
@@ -86,15 +86,15 @@ export default function RoomsSection({ sectionIndex, title, description, busines
                   <h3 className="font-semibold">{room.name}</h3>
                   {room.description && <p className="text-sm text-muted-foreground line-clamp-2">{room.description}</p>}
                   <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <Users className="w-3.5 h-3.5" aria-hidden="true" /> {room.kind === 'equipment' ? (room.min_days && room.min_days > 1 ? `From ${room.min_days} days` : 'By the day') + (room.delivery_offered ? ' · delivered to your site' : '') : car ? `${room.max_guests} seat${room.max_guests === 1 ? '' : 's'}` : <>{t('rooms.upTo', 'Up to')} {room.max_guests} {room.max_guests === 1 ? t('rooms.guest', 'guest') : t('rooms.guestsLower', 'guests')}</>}
+                    <Users className="w-3.5 h-3.5" aria-hidden="true" /> {room.kind === 'equipment' ? (room.min_days && room.min_days > 1 ? t('site.rooms.fromDays', { count: room.min_days }) : t('site.rooms.byTheDay')) + (room.delivery_offered ? ` · ${t('site.rooms.delivered')}` : '') : car ? t('site.rooms.seats', { count: room.max_guests }) : <>{t('rooms.upTo', 'Up to')} {room.max_guests} {room.max_guests === 1 ? t('rooms.guest', 'guest') : t('rooms.guestsLower', 'guests')}</>}
                   </p>
                   <div className="mt-auto flex items-center justify-between gap-2 pt-2">
-                    <p className="text-sm"><strong>{room.price_per_night.toLocaleString()} {room.currency}</strong> <span className="text-muted-foreground">{car ? '/ day' : t('rooms.perNight', '/ night')}</span></p>
+                    <p className="text-sm"><strong>{room.price_per_night.toLocaleString()} {room.currency}</strong> <span className="text-muted-foreground">{car ? t('site.rooms.perDay') : t('rooms.perNight', '/ night')}</span></p>
                     {!isOwner && (
                       <button type="button" onClick={() => setBooking(room)} disabled={preview}
                         className="rounded-full px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
                         style={{ backgroundColor: fillForWhiteText(themeColor) }}>
-                        {car ? 'Check dates' : t('rooms.checkAvailability', 'Check availability')}
+                        {car ? t('site.rooms.checkDates') : t('rooms.checkAvailability', 'Check availability')}
                       </button>
                     )}
                   </div>
