@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SUPERSEDED (30 Dec 2026) by us.mjs, kept as a record. Do not run or edit; see ../README.md "How it is built".
 """Cached Unsplash search + contact sheet.  usage: us.py "<query>" [orientation] [page]
 Prints remaining rate limit; writes cache/<slug>.json and sheets/<slug>.jpg"""
 import sys, json, os, re, subprocess, urllib.parse, concurrent.futures as cf

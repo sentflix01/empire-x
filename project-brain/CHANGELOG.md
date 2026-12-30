@@ -1,5 +1,10 @@
 # Project Brain Changelog
 
+## 2026-12-30 — New scripts are TypeScript or JavaScript
+
+- Owner decision (DECISIONS 2026-12-30), now a working rule in `AGENTS.md`. The 12 sample photo scripts have JavaScript
+  versions in `note/2026-12-11-sample-photos/scripts/`; the Python ones stay, marked superseded.
+
 ## 2026-12-29 — Follow requests: focus moves only after the list is drawn
 
 - Opening Friends from the follow request notice could sometimes leave the page unscrolled and unfocused, because the
