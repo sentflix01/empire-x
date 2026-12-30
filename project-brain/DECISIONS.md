@@ -5306,8 +5306,31 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **Related documentation:** `docs/product/SELLER_HANDBOOK.md`, `docs/Production/frontend-next/views/`. Tests:
   `frontend-next/test/profile/`, `frontend-next/test/business/myBusiness.test.tsx`.
 
+### 2026-12-30 — Quick actions button: a round + above the AI Assistant, with the Page guide inside
+
+- **Status:** Accepted (owner, 30 Dec 2026, after two previews: "Build B, guide only"). It changes "The floating help
+  buttons stay, stand still and show only their words" for signed-in people; for guests that decision stands.
+- **Decision owner:** Project owner
+- **Problem:** the actions people use most were several taps away, and the owner wanted them in one place, like the
+  floating menus of messaging apps, without a third floating button.
+- **Decision:** signed-in people get a round **+** in the Page guide's place. The AI Assistant keeps its own button.
+  Owners get Orders (with the number waiting), Add a product, Create a post, Edit website and Analytics. People without a
+  business get Create a post, Add a story, New message and Start a business. **Page guide** is in the menu beside ✕.
+  Icons are the app's blue. Guests keep the two buttons they had.
+- **Details chosen while building:** the landing page and Studio keep the Page guide button (in Studio a link out of the
+  menu would lose unsaved changes). With orders waiting, Orders opens exactly the orders the number counts
+  (`GET /api/orders?todo=waiting`). With several businesses, only Edit website asks which one: the product form and
+  Analytics have their own choice, and Orders shows them all.
+- **Options rejected:** both help buttons inside the menu (version A, which was the recommendation; the owner prefers the
+  assistant in view); a third floating button (more of the page covered on phones).
+- **How to reverse:** turn `quick_actions` off; the Page guide button comes back without a deploy.
+- **Consequences:** `components/QuickActions.tsx`, `components/AiAssistant.tsx`, `lib/quickActions.ts`,
+  `lib/usePageAction.ts`, `lib/postStory.ts`, `lib/useBusinessWaiting.ts`, `backend/lib/sellerTodo.ts`,
+  `backend/routes/orders.ts`, `docs/product/FEATURE_FLAGS.md`. The new words are English until their Amharic is approved.
+
 ### 2026-12-29 — The floating help buttons stay, stand still and show only their words
 
+- **Update (30 Dec 2026):** for signed-in people the Page guide is now inside the quick actions button (entry above).
 - **Status:** Accepted (owner, 29 Dec 2026: keep them floating and movable, no flipping, only "Page Guide" and
   "AI Assistant"; "Yes, build it").
 - **Decision owner:** Project owner

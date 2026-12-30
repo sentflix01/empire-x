@@ -280,6 +280,13 @@ The shared `Dialog`, `Sheet` and `AlertDialog` are `aria-modal="true"`: while
 one is open, `app/globals.css` hides the floating Page guide and AI buttons, so
 nothing covers the dialog's controls. A custom modal should set it too.
 
+### Quick actions button
+`QuickActions` (rendered by `AiAssistant`) is the round **+** button for signed-in people and its menu: a modal
+dialog with links, and the Page guide. An action that finishes on another page leaves a request with
+`requestPageAction()` (`lib/quickActions.ts`) and the page takes it with `usePageAction()`: the post box on the feed,
+New message in Messages. Entries are links, so `useUnsavedWarning` still asks before unsaved changes are lost.
+Decision 2026-12-30.
+
 ### Studio: Feed Spotlight and colours
 `FeedSpotlightPanel` (settings) and `FeedSpotlightPreview` (live card) open
 together as a dialog from Studio's More menu: side by side from 768 px, preview

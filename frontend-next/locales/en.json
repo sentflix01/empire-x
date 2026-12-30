@@ -1111,7 +1111,8 @@
       "payments": "Payments to confirm",
       "requests": "Requests to answer",
       "to_complete": "Orders to finish",
-      "bookings": "Bookings coming up"
+      "bookings": "Bookings coming up",
+      "waiting": "Everything waiting for you"
     },
     "oneBusiness": "Orders of one business",
     "showAll": "Show all orders",
@@ -8132,6 +8133,18 @@
       "contact": "Contact",
       "empty": "Nothing here yet. Please look at the other pages."
     }
+  },
+  "quickActions": {
+    "title": "Quick actions",
+    "close": "Close quick actions",
+    "createPost": "Create a post",
+    "addStory": "Add a story",
+    "addingStory": "Adding your story…",
+    "storyAdded": "Your story is live for 24 hours.",
+    "storyFailed": "Could not add your story.",
+    "whichWebsite": "Which business?",
+    "noWebsiteYet": "{{name}}: make a website",
+    "back": "Back"
   },
   "myBusiness": {
     "title": "My business",
