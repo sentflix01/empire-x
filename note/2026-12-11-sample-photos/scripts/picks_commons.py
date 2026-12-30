@@ -1,3 +1,4 @@
+# SUPERSEDED (30 Dec 2026) by picks_commons.mjs, kept as a record. Do not run or edit; see ../README.md "How it is built".
 # Wikimedia Commons sample photos for items the Unsplash library has none for (commons_add.py).
 # Each was viewed before it was chosen; the records are in ../commons_photos.json.
 C = {

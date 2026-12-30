@@ -1,3 +1,4 @@
+# SUPERSEDED (30 Dec 2026) by look.mjs, kept as a record. Do not run or edit; see ../README.md "How it is built".
 import sys,json,subprocess,os
 from PIL import Image, ImageDraw
 import os

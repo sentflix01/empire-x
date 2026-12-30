@@ -5,6 +5,11 @@
 - Owner decision (DECISIONS 2026-12-30): YouTube slides play muted while shown; the pause button stops them. With one in
   the list the banner is taller, with the title and buttons below the video, as YouTube's embed rules require.
 
+## 2026-12-30 — New scripts are TypeScript or JavaScript
+
+- Owner decision (DECISIONS 2026-12-30), now a working rule in `AGENTS.md`. The 12 sample photo scripts have JavaScript
+  versions in `note/2026-12-11-sample-photos/scripts/`; the Python ones stay, marked superseded.
+
 ## 2026-12-29 — Privacy settings always come from your own profile
 
 - A person with a business profile has several profile rows. "Who can message me", online status, the default comment
