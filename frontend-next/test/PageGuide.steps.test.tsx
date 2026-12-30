@@ -108,6 +108,16 @@ describe('page guide steps', () => {
     expect(title()).toBe('What you can do');
   });
 
+  it('tells the page it is starting, so a menu over the page can close', () => {
+    nav.pathname = '/orders';
+    const heard = vi.fn();
+    window.addEventListener('nodbusiness:page-guide-open', heard);
+    render(<><h1 data-page-guide="orders-header">Orders</h1><PageGuide /></>);
+    open();
+    window.removeEventListener('nodbusiness:page-guide-open', heard);
+    expect(heard).toHaveBeenCalledTimes(1);
+  });
+
   it('starts with the form the person opened inside a page', () => {
     nav.pathname = '/orders';
     render(<><h1 data-page-guide="orders-header">Orders</h1><div data-page-guide="page-form">Name</div><button data-page-guide="page-form-save">Save</button><PageGuide /></>);

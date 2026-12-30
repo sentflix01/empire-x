@@ -101,6 +101,18 @@ and the code step of Appeal (they need Google, a real email or a real camera).
 
 The appeal form was checked only in code.
 
+## Fifth check: page files, names, pop-ups and dark mode (30 Dec 2026)
+
+- All 73 page files were compared with the walks: 67 were walked, and the other 6 only forward to a page that was.
+- Every button name a guide text uses was compared with the app: all shown names are right. 36 older guide texts are not used by any step.
+- 90 pages (398 steps on phone, 399 on computer) were walked again after merging main: no step points at something missing.
+- Dark mode was looked at on four pages (Home, Orders, Rooms, My business): the ring and the card are clear.
+- While a real pop-up is open (Buy, New message, Add people, New Item) the guide button is covered, so pop-ups have no guide.
+
+| ID | Severity | Finding | Standard |
+|---|---|---|---|
+| PG-25 | Medium | **Starting the guide with the phone's More menu open** put it behind the menu: it ringed menu entries while describing the page. Fixed: the menu closes when the guide starts. | Nielsen 1 |
+
 ## Seen on the way (30 Dec 2026), not changed
 
 | ID | Severity | Finding | Standard |

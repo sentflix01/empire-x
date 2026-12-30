@@ -774,6 +774,8 @@ export default function PageGuide() {
 
   /** Open at the first step that is on the page now. */
   const start = useCallback(() => {
+    // The phone's More menu closes, so the guide is not behind it (page guide audit PG-25).
+    window.dispatchEvent(new Event('nodbusiness:page-guide-open'));
     setRect(null);
     setCard(null);
     setView(viewOf(tour, fallback, none, null));
