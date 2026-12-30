@@ -7,7 +7,7 @@
 > Proposal to move these folders out of the code repository: `project-brain/DECISIONS.md`,
 > entry 2026-12-09 "Business-confidential documents" (Proposed, owner to confirm).
 
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-30
 
 > **Classification:** Confidential
 > **Purpose:** Know exactly who to approach, when, and how for each stage.
@@ -148,7 +148,7 @@ Examples: Serial entrepreneurs who exited for $10M+
 → Lead with the problem and your credibility (why YOU)
 → Show the product working — angels invest in real things
 → Know your numbers cold: CAC, LTV, MRR, growth rate
-→ Keep the ask clear: "We're raising $100K on a $1.5M SAFE"
+→ Keep the ask clear: "We're raising $100K on a SAFE with a $1.1M post-money cap" (Proposed terms)
 → Follow up within 24 hours of any meeting
 → Ask for warm introductions to other angels they know
 ```
@@ -179,7 +179,7 @@ Y Combinator (YC)
   Investment: check the current standard deal on ycombinator.com (see note above)
   Apply: 2× per year (January and July cohorts)
   Acceptance rate: ~2%
-  Why apply: YC alumni have raised $600B+ combined. Network is unmatched.
+  Why apply: strong network and brand. (An earlier line said alumni "raised $600B+"; that figure has no source.)
   Location: San Francisco (3 months)
   Tip: Apply even if rejected. Apply again next batch.
 
@@ -254,7 +254,7 @@ The video pitch (for YC):
   → Be direct — no buzzwords, no fluff
 
 The written application:
-  → Be specific. "We have 500 showrooms published" beats "we have traction"
+  → Be specific. "We have [real number] websites published" beats "we have traction"
   → Answer exactly what they ask — don't add extras
   → For YC: Their question "Why now?" is critical. Answer it with data.
 
@@ -444,17 +444,17 @@ TODAY (pre-revenue):
   → Apply for Google for Startups credits (free, no equity)
   → Apply for Tony Elumelu Foundation grant
 
-AFTER BETA (1,000 users):
+AFTER THE FIRST PAYING SELLERS:
   → Ethiopian diaspora angels ($25K–$100K each)
   → African angel networks (ABAN, Lagos Angels, Nairobi Angels)
   → Kepple Africa, Launch Africa, Ingressive Capital
 
-AFTER PHASE 1 (10,000 MAU):
+AFTER 10,000 MAU, 500 WEBSITES AND A SECOND SOURCE OF INCOME:
   → Seed VC funds ($500K–$2M)
   → Impact investors (Omidyar, Acumen)
   → USAID DIV grant application
 
-AFTER SERIES A METRICS ($25K MRR):
+AFTER SERIES A METRICS ($25K MRR; needs about 5,600 paying sellers, not in the three-year model):
   → TLcom Capital, Partech Africa, CcHUB Growth Capital ($2M–$5M)
   → IFC introduction (for Series B positioning)
 ```

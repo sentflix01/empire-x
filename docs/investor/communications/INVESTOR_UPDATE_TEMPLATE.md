@@ -7,25 +7,14 @@
 > Proposal to move these folders out of the code repository: `project-brain/DECISIONS.md`,
 > entry 2026-12-09 "Business-confidential documents" (Proposed, owner to confirm).
 
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-30
 
-> **⚠ Model correction (2026-12-05) — read before using any figure here.**
-> Current facts: revenue is **business subscriptions only** —
-> Premium ETB 700, Pro ETB 1,500 per month (USD $9 / $19 only for
-> businesses outside Ethiopia), Enterprise custom (`backend/lib/subscriptionPlans.ts`).
-> Free publishes one small website; Normal (ETB 100) is no longer sold (2026-12-22).
-> Commission is **0%**, buyers pay sellers **directly**, Nodbusiness holds **no
-> customer funds** and the **wallet is retired** (decision 2026-10-16,
-> `docs/decisions/platform-model-decisions.md`). There is **no M-Pesa
-> integration** (Telebirr/CBE Birr are reached only through Chapa, for
-> subscriptions), **no template marketplace or featured-placement auction**,
-> and **no patents filed** (`docs/patent/filings/FILING_TRACKER.md`).
-> Prices such as $12/$19/$29/$49/$99, transaction-fee and marketplace revenue,
-> and the ARR/LTV figures derived from them come from the retired model. The
-> investor and finance documents also disagree with each other (Year-1 ARR of
-> $90K, $230K and $300K). **Owner action:** rebuild one financial model as the
-> single source of truth and regenerate these tables from it before sending
-> this document to anyone. Figures below are kept only as history.
+> **Rebuilt 2026-12-30. Status: Proposed (owner to confirm).** Figures come from one model,
+> `docs/finance/investor-model.mjs`, explained in [FINANCIAL_PROJECTIONS.md](../pitch/FINANCIAL_PROJECTIONS.md).
+> Facts today: no paying customers; no registered company; no patents or trademarks filed. Revenue is
+> **business subscriptions only**: Premium ETB 700, Pro ETB 1,500 a month (USD $9 / $19 outside Ethiopia),
+> Enterprise by agreement (`backend/lib/subscriptionPlans.ts`). Commission is **0%** and buyers pay sellers directly.
+> Older figures are kept under "History" and must not be used. A lawyer must review anything sent to an investor.
 
 > **Classification:** Confidential
 > **Purpose:** Send this to all investors and key advisors every month.
@@ -194,7 +183,7 @@ Runway remaining:     14 months (at current burn)
 
 🙏 WHERE I NEED HELP
 1. Intro to any seed-stage VC focused on Africa + marketplace — we plan to raise
-   $500K in Q1 2027 and want to start conversations now
+   $[amount] in [quarter] and want to start conversations now
 2. Anyone who knows a strong React developer available for part-time contract work?
 3. If you use Nodbusiness yourself (or know businesses who should): share
    nodbusiness.app — word of mouth is our only growth channel right now
@@ -232,8 +221,8 @@ Build a simple spreadsheet. Update it the 1st of every month.
 | Registered Users | | | | | | | | 10,000 |
 | Monthly Active Users (MAU) | | | | | | | | 10,000 |
 | Published Showrooms | | | | | | | | 500 |
-| Paying Businesses | | | | | | | | 100 |
-| MRR | | | | | | | | $3,500 |
+| Paying Businesses | | | | | | | | 30 (normal case, month 12) |
+| MRR before tax | | | | | | | | $134 (normal case, month 12) |
 | D7 Retention % | | | | | | | | 50%+ |
 | D30 Retention % | | | | | | | | 35%+ |
 | MoM Growth % | | | | | | | | 20%+ |

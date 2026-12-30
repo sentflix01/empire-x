@@ -1,5 +1,11 @@
 # Project Brain Changelog
 
+## 2026-12-30 — One investor model, and investor documents rebuilt from it (proposed)
+
+- Added `docs/finance/investor-model.mjs` and registered it as the source of investor and finance figures. All files in
+  `docs/investor/` and `docs/finance/FINANCIAL_MODEL.md` now use it; older figures stay under "History"
+  (`DECISIONS.md` 2026-12-30).
+
 ## 2026-12-29 — Privacy settings always come from your own profile
 
 - A person with a business profile has several profile rows. "Who can message me", online status, the default comment

@@ -7,29 +7,18 @@
 > Proposal to move these folders out of the code repository: `project-brain/DECISIONS.md`,
 > entry 2026-12-09 "Business-confidential documents" (Proposed, owner to confirm).
 
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-30
 
-> **⚠ Model correction (2026-12-05) — read before using any figure here.**
-> Current facts: revenue is **business subscriptions only** —
-> Premium ETB 700, Pro ETB 1,500 per month (USD $9 / $19 only for
-> businesses outside Ethiopia), Enterprise custom (`backend/lib/subscriptionPlans.ts`).
-> Free publishes one small website; Normal (ETB 100) is no longer sold (2026-12-22).
-> Commission is **0%**, buyers pay sellers **directly**, Nodbusiness holds **no
-> customer funds** and the **wallet is retired** (decision 2026-10-16,
-> `docs/decisions/platform-model-decisions.md`). There is **no M-Pesa
-> integration** (Telebirr/CBE Birr are reached only through Chapa, for
-> subscriptions), **no template marketplace or featured-placement auction**,
-> and **no patents filed** (`docs/patent/filings/FILING_TRACKER.md`).
-> Prices such as $12/$19/$29/$49/$99, transaction-fee and marketplace revenue,
-> and the ARR/LTV figures derived from them come from the retired model. The
-> investor and finance documents also disagree with each other (Year-1 ARR of
-> $90K, $230K and $300K). **Owner action:** rebuild one financial model as the
-> single source of truth and regenerate these tables from it before sending
-> this document to anyone. Figures below are kept only as history.
+> **Rebuilt 2026-12-30. Status: Proposed (owner to confirm).** Figures come from one model,
+> `docs/finance/investor-model.mjs`, explained in [FINANCIAL_PROJECTIONS.md](FINANCIAL_PROJECTIONS.md).
+> Facts today: no paying customers; no registered company; no patents or trademarks filed. Revenue is
+> **business subscriptions only**: Premium ETB 700, Pro ETB 1,500 a month (USD $9 / $19 outside Ethiopia),
+> Enterprise by agreement (`backend/lib/subscriptionPlans.ts`). Commission is **0%** and buyers pay sellers directly.
+> Older figures are kept under "History" and must not be used. A lawyer must review anything sent to an investor.
 
 > **Classification:** Confidential
-> **Note:** These are projections, not guarantees. Based on comparable
-> African SaaS/marketplace companies at similar stages.
+> **Note:** These are projections, not guarantees. There are no real sellers to measure yet, so every growth
+> number is an assumption.
 
 ---
 
@@ -52,6 +41,133 @@
 | M1–M12 | Month 1 through Month 12 |
 
 ---
+
+## The answer
+
+1. **Subscriptions alone do not pay for a team in any of the three cases.** The normal case loses about $7,700 a month
+   at the end of year 3, and needs about $167,000 over three years.
+2. **$100,000 lasts about two years** with a very small team ($2,000 a month at the start). If the team costs double, it
+   lasts 15 months.
+3. **One paying seller is worth having.** After tax, fee and hosting a seller leaves about $3.27 a month, or $54 over
+   the time they stay. That is 3.3 times the $16 we plan to spend to win them.
+4. **A large round needs a second source of income**, or far more sellers. See "What has to change" below.
+
+Run `node docs/finance/investor-model.mjs` to get every number on this page.
+
+---
+
+## Assumptions
+
+| Assumption | Value | Basis |
+|---|---|---|
+| Prices | ETB 700 and ETB 1,500, VAT inside | Live plans. All sellers are counted in birr, paying monthly |
+| Exchange rate | 162 ETB for 1 USD | [PRICING_RESEARCH.md](../../finance/PRICING_RESEARCH.md) |
+| Share on Pro | 1 in 6 payers | Estimate |
+| Share of businesses that pay | Bad 3%, normal 6%, good 10% | Published results of similar products |
+| Payers who leave | 6.1% a month | Published results of similar products |
+| Cost of one normal business a month | Free $0.09, Premium $0.77, Pro $2.76 | Pricing research; use is estimated |
+| Shared bills | $385 a month to 1,000 businesses, then growing | Public price pages |
+| Team | $2,000 a month to 1,000 businesses, $8,000 at 10,000 | Very small team in Ethiopia. **Assumption** |
+| Marketing | $1,000 a month, or $16 for each new payer if higher | A third of a Premium seller's value |
+| Company, trademark and legal work | $15,000 in months 1–6 | [FUNDRAISING_STRATEGY.md](../FUNDRAISING_STRATEGY.md) |
+| Businesses with a website at month 12 / 24 / 36 | Bad 150 / 500 / 1,500; normal 500 / 2,500 / 8,000; good 1,000 / 6,000 / 25,000 | **Assumption, no evidence yet** |
+
+Not counted: Enterprise contracts, dollar-paying sellers, the yearly discount, grants, company tax and changes in
+the birr. **MRR and ARR leave out VAT**, because that money belongs to the tax office.
+
+---
+
+## Three-year results
+
+| Case | Year | Businesses | Paying | MRR at year end | ARR at year end | Money received in the year | Spent in the year | Result |
+|---|---|---|---|---|---|---|---|---|
+| Bad | 1 | 150 | 5 | $20 | $242 | $85 | $55,700 | –$55,614 |
+| Bad | 2 | 500 | 15 | $67 | $805 | $481 | $41,068 | –$40,588 |
+| Bad | 3 | 1,500 | 45 | $201 | $2,415 | $1,499 | $42,954 | –$41,456 |
+| **Normal** | 1 | 500 | 30 | $134 | $1,610 | $432 | $55,871 | –$55,439 |
+| **Normal** | 2 | 2,500 | 150 | $671 | $8,052 | $4,178 | $46,752 | –$42,574 |
+| **Normal** | 3 | 8,000 | 480 | $2,147 | $25,765 | $15,611 | $84,175 | –$68,564 |
+| Good | 1 | 1,000 | 100 | $447 | $5,368 | $1,269 | $56,180 | –$54,911 |
+| Good | 2 | 6,000 | 600 | $2,684 | $32,206 | $15,754 | $66,895 | –$51,141 |
+| Good | 3 | 25,000 | 2,500 | $11,183 | $134,192 | $74,053 | $198,683 | –$124,630 |
+
+| Case | $100,000 lasts | Loss a month at the end of year 3 | Money needed for three years |
+|---|---|---|---|
+| Bad | 25 months | $3,733 | $137,658 |
+| **Normal** | **24 months** | **$7,694** | **$166,577** |
+| Good | 23 months | $14,623 | $230,682 |
+
+Faster growth costs more, not less, because the team grows with the number of businesses. In the bad case the
+founder would cut costs instead of spending on.
+
+---
+
+## One paying seller
+
+| | Premium | Pro | Mix (1 in 6 on Pro) |
+|---|---|---|---|
+| Price before tax, a month | $3.76 | $8.05 | $4.47 |
+| Reaches us after VAT and the Chapa fee | $3.67 | $7.87 | $4.37 |
+| Cost to serve | $0.77 | $2.76 | $1.10 |
+| Left each month | $2.90 | $5.11 | $3.27 |
+| Gross margin | 77% | 63% | 73% |
+| Value over the time they stay | $48 | $84 | $54 |
+
+At $16 to win a seller: value to cost is 3.3 to 1, and the cost is paid back in 4.9 months. **None of this is measured.**
+
+---
+
+## Paying sellers needed
+
+| Monthly revenue before tax | Paying sellers | Businesses, if 6% pay |
+|---|---|---|
+| $1,000 | 224 | 3,726 |
+| $5,000 | 1,118 | 18,630 |
+| $10,000 | 2,236 | 37,260 |
+| $25,000 | 5,589 | 93,150 |
+
+- To cover the smallest bills and team ($2,385 a month) we need about 1,310 payers. With marketing, about 1,850.
+- $25,000 a month, the old Series A trigger, is outside all three cases.
+
+---
+
+## What changes the result (normal case)
+
+| One change | $100,000 lasts | Money needed for three years |
+|---|---|---|
+| As modelled | 24 months | $166,577 |
+| The birr loses 25% of its value | 24 months | $171,633 |
+| Half as many sellers pay (3%) | 24 months | $174,187 |
+| The team costs double | 15 months | $273,688 |
+
+**Team cost matters most.** Price and exchange rate matter little while there are few payers.
+
+---
+
+## What has to change before a large round
+
+These keep 0% commission. None is in the figures above, and each is an **owner decision**.
+
+| Option | What it could bring | State today |
+|---|---|---|
+| Enterprise contracts from ETB 15,000 a month | About $79 each after tax and fee, like 21 Premium sellers | Can be sold by agreement |
+| Set-up help for a fee | Paid once; easy to test by hand | Not offered |
+| Paid boosts in the business feed | How Jiji earns | Not built |
+| Sellers outside Ethiopia at $9 / $19 | Two times the birr price or more | Plans exist; no sellers yet |
+
+---
+
+## How to keep this page true
+
+After the first 100 sellers, replace the assumptions with measured numbers, run the model again and update these tables
+and every file listed in [../README.md](../README.md).
+
+---
+
+## History (retired figures, do not use)
+
+> Kept for the record under the "keep everything" rule. These figures assume prices and income that do not
+> exist (the old $29–$99 plans, a template marketplace, featured placement) or have no source.
 
 ## Assumptions
 

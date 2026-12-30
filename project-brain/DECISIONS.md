@@ -5277,3 +5277,26 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **How to reverse:** remove `useTuckedWhileScrollingDown`, `TUCKED_CLASS` and their uses in `components/AiAssistant.tsx`.
 - **Consequences:** `frontend-next/components/AiAssistant.tsx`, `test/AiAssistant.tuck.test.tsx`,
   `e2e/landing-hero-fit.spec.ts`, `docs/Production/frontend-next/components/AiAssistant.md`.
+
+### 2026-12-30 — One investor model at the live prices; investor documents rebuilt from it
+
+- **Status:** Proposed (owner to confirm). The owner asked for the rebuild on 30 Dec 2026 ("Start the rebuild"). The
+  amounts, valuation and growth cases below are the agent's proposals.
+- **Decision owner:** Project owner
+- **Problem:** the investor and finance documents used retired prices and income that does not exist, disagreed on the
+  amount to raise ($500K and $1M), and held claims that were not true (invented traction in a sample email, WhatsApp
+  notifications, a launch boost).
+- **Proposal:**
+  - `docs/finance/investor-model.mjs` is the only source of figures. It uses the live prices and the costs in
+    `docs/finance/PRICING_RESEARCH.md`, with bad, normal and good cases.
+  - Raise $100K pre-seed at $500K–$1.5M pre-money. A $500K seed at $2M–$5M only after 10,000 monthly users, 500 published
+    websites and a second source of income. No Series A in the plan.
+  - Board advice in both legal guides: two founder seats and one investor seat.
+- **Result:** subscriptions alone lose money in all three cases. $100K lasts about 24 months in the normal case.
+- **Sources:** `PRICING_RESEARCH.md` section 9; Chambers and Mondaq guides on foreign investment and company form (read as
+  search summaries, a lawyer must confirm); the published post-money SAFE form.
+- **Options rejected:** keeping $500K as the first round (no users or revenue to support it); showing paid boosts or
+  Enterprise contracts as income (not built or not sold).
+- **Open (owner):** the growth cases, team cost, valuation, company country, and which second source of income to test.
+- **How to reverse:** restore `docs/investor/`, `docs/finance/FINANCIAL_MODEL.md` and `docs/README.md` from commit `549ea6c`
+  and remove the model file.

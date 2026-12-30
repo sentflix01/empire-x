@@ -7,26 +7,15 @@
 > Proposal to move these folders out of the code repository: `project-brain/DECISIONS.md`,
 > entry 2026-12-09 "Business-confidential documents" (Proposed, owner to confirm).
 
-> **⚠ Model correction (2026-12-05) — read before using any figure here.**
-> Current facts: revenue is **business subscriptions only** —
-> Premium ETB 700, Pro ETB 1,500 per month (USD $9 / $19 only for
-> businesses outside Ethiopia), Enterprise custom (`backend/lib/subscriptionPlans.ts`).
-> Free publishes one small website; Normal (ETB 100) is no longer sold (2026-12-22).
-> Commission is **0%**, buyers pay sellers **directly**, Nodbusiness holds **no
-> customer funds** and the **wallet is retired** (decision 2026-10-16,
-> `docs/decisions/platform-model-decisions.md`). There is **no M-Pesa
-> integration** (Telebirr/CBE Birr are reached only through Chapa, for
-> subscriptions), **no template marketplace or featured-placement auction**,
-> and **no patents filed** (`docs/patent/filings/FILING_TRACKER.md`).
-> Prices such as $12/$19/$29/$49/$99, transaction-fee and marketplace revenue,
-> and the ARR/LTV figures derived from them come from the retired model. The
-> investor and finance documents also disagree with each other (Year-1 ARR of
-> $90K, $230K and $300K). **Owner action:** rebuild one financial model as the
-> single source of truth and regenerate these tables from it before sending
-> this document to anyone. Figures below are kept only as history.
+> **Rebuilt 2026-12-30. Status: Proposed (owner to confirm).** Figures come from one model,
+> `docs/finance/investor-model.mjs`, explained in [FINANCIAL_PROJECTIONS.md](pitch/FINANCIAL_PROJECTIONS.md).
+> Facts today: no paying customers; no registered company; no patents or trademarks filed. Revenue is
+> **business subscriptions only**: Premium ETB 700, Pro ETB 1,500 a month (USD $9 / $19 outside Ethiopia),
+> Enterprise by agreement (`backend/lib/subscriptionPlans.ts`). Commission is **0%** and buyers pay sellers directly.
+> Older figures are kept under "History" and must not be used. A lawyer must review anything sent to an investor.
 
 > **Classification:** Confidential
-> **Last Updated:** 2026-12-05
+> **Last Updated:** 2026-12-30
 
 ---
 
@@ -91,11 +80,10 @@ before showing these to investors):
   Scale ($100K+ MRR):      20× – 60× ARR
   (Multiples are lower for Africa/emerging market deals)
 
-Nodbusiness projections:
-  Phase 2 target: $25,000 MRR = $300,000 ARR
-  Valuation at 15× ARR: $4,500,000
-  Valuation at 20× ARR: $6,000,000
-  → Realistic seed valuation range: $3M–$6M pre-money
+Nodbusiness: this method does not work for us yet.
+  Normal case, end of year 3: $25,765 ARR. Even at 20× that is about $515,000,
+  less than the pre-seed range. A higher price rests on the product, the team
+  and the market, not on revenue. Say so openly.
 ```
 
 ### Method 2 — Comparable Transactions (comps)
@@ -114,8 +102,7 @@ Look at what similar companies sold for or raised at.
 | Jumia (Pan-Africa) | E-commerce | Series A | $35M | ~$150M |
 | African SaaS average | B2B SaaS | Seed | $500K–$2M | $3M–$10M |
 
-Nodbusiness comparable: marketplace + SaaS hybrid in Africa
-**Realistic seed valuation: $2M–$6M pre-money**
+No range for Nodbusiness is taken from this table until each row has a dated source.
 
 ### Method 3 — Discounted Cash Flow (DCF)
 
@@ -136,15 +123,101 @@ Justification:
   ✓ Fully built platform (saves 18+ months of development time)
   ✗ Patents: none filed yet; 4 provisional applications planned (FILING_TRACKER.md)
   ✗ Company registration and trademarks: pending, not yet filed
-  ✓ Demonstrated market: Shopify $7B+ market, Wix $15B+ market
+  ✓ Proven demand elsewhere: Shopify earned $11.56B and Wix $1.99B in 2025 (PRICING_RESEARCH.md)
   ✓ Telegram model applied to commerce = validated concept
-  ✓ Global addressable market (not just Ethiopia)
+  ✗ No sellers, revenue or measured demand yet
 
 Pre-seed valuation range: $500,000 – $1,500,000
-Recommended ask:         $500,000 – $1,000,000 pre-money
-Raise:                   $50,000 – $150,000
-Equity sold:             5% – 20%
+Raise (Proposed):        $100,000
+Equity sold:             6% – 17% ($100K / $1.6M to $100K / $600K)
+Status:                  Proposed. The owner sets the price with a lawyer
 ```
+
+### Seed round (Proposed)
+
+```text
+Needed first:
+  → 10,000 monthly users and 500 published websites
+  → Measured income per seller, and a second source of income that sells
+
+Range:        $2,000,000 – $5,000,000 pre-money (Proposed, no source yet)
+Raise:        $500,000
+Equity sold:  9% – 20%
+```
+
+$500,000 over 24 months, with 15% kept aside, is about $17,700 a month. Subscriptions alone would need about **9,700 paying
+sellers** to cover that. The good case has 2,500 at month 36.
+
+### Series A
+
+Not planned. $25,000 a month needs about 5,600 paying sellers, or 93,000 businesses if 6% pay.
+
+---
+
+## 4. Market size, from the bottom up
+
+| Group | Businesses | If all paid, a year | First goal |
+|---|---|---|---|
+| Small businesses in Addis Ababa | 153,000 | $8.2M | 6% paying = 9,180 sellers, about $490K a year |
+| Telebirr merchants in Ethiopia | 440,100 | $23.6M | 1% paying = 4,400 sellers, about $236K a year |
+
+Each payer is counted at $4.47 a month before tax. The groups overlap. Sources: [PRICING_RESEARCH.md](../finance/PRICING_RESEARCH.md)
+section 4. Add another country only with its own source and local price.
+
+---
+
+## 5. Unit economics (estimates, nothing measured)
+
+| | Premium | Pro | Mix |
+|---|---|---|---|
+| Left each month after tax, fee and hosting | $2.90 | $5.11 | $3.27 |
+| Gross margin | 77% | 63% | 73% |
+| Value over the time a seller stays (6.1% leave a month) | $48 | $84 | $54 |
+| Value compared with $16 to win one seller | 3.0 to 1 | 5.2 to 1 | 3.3 to 1 |
+
+At the earlier target of $30 to win a seller, the mix falls to 1.8 to 1, below the usual 3 to 1.
+
+---
+
+## 6. Founder ownership
+
+Example with $1M and then $4M pre-money, and a 10% option pool. Full table: [EQUITY_AND_CAP_TABLE.md](EQUITY_AND_CAP_TABLE.md).
+
+| | Founder | Pool | Pre-seed | Seed |
+|---|---|---|---|---|
+| Start, with pool | 90.0% | 10.0% | — | — |
+| After $100K pre-seed | 81.8% | 9.1% | 9.1% | — |
+| After $500K seed | 72.7% | 8.1% | 8.1% | 11.1% |
+
+**Goal:** stay above 50% until a Series A.
+
+---
+
+## 7. How to Increase Valuation Before Fundraising
+
+```text
+Each of these makes the argument stronger. None has a fixed value:
+
+1. Ask a lawyer about patents    → The ideas may already count as public
+2. Sign a paying customer        → Even $100/month proves willingness to pay
+3. Sign a letter of intent (LOI) → Non-binding but shows demand
+4. Get a notable advisor         → Credibility multiplier
+5. Win a competition             → Seedstars, Slush, Demo Africa
+6. Press coverage                → TechCrunch Africa, Disrupt Africa
+7. Reach user milestone          → 1K, 5K, 10K users changes the story
+8. Register trademark + company  → Shows seriousness
+```
+
+---
+
+*This document is confidential. Do not share without NDA.*
+
+---
+
+## History (retired figures, do not use)
+
+> Kept for the record under the "keep everything" rule. These figures assume prices and income that do not
+> exist (the old $29–$99 plans, a template marketplace, featured placement) or have no source.
 
 ### Seed Round (After 1,000 MAU)
 
@@ -174,7 +247,6 @@ Raise:               $2,000,000 – $6,000,000
 Equity sold:         15% – 25%
 ```
 
----
 
 ## 4. Market Size (TAM / SAM / SOM)
 
@@ -266,22 +338,3 @@ After Employee Option Pool (10% reserved for team):
 **Goal:** Never drop below 50% before Series A. Below 50% = you lose practical control.
 
 ---
-
-## 7. How to Increase Valuation Before Fundraising
-
-```text
-Each of these adds $500K–$2M to your valuation argument:
-
-1. File provisional patents      → "Patent Pending" adds defensibility
-2. Sign a paying customer        → Even $100/month proves willingness to pay
-3. Sign a letter of intent (LOI) → Non-binding but shows demand
-4. Get a notable advisor         → Credibility multiplier
-5. Win a competition             → Seedstars, Slush, Demo Africa
-6. Press coverage                → TechCrunch Africa, Disrupt Africa
-7. Reach user milestone          → 1K, 5K, 10K users changes the story
-8. Register trademark + company  → Shows seriousness
-```
-
----
-
-*This document is confidential. Do not share without NDA.*
