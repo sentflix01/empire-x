@@ -1,7 +1,7 @@
 # Nodbusiness — Security Hardening
 
 > Layered security at every level: network, application, database, and human.
-> **Last updated:** 2026-12-10
+> **Last updated:** 2026-12-30
 > **Status:** Current controls plus a prioritised list of open work.
 > **Stack:** Render (backend) · Vercel (frontend) · Supabase Postgres + Storage
 
@@ -66,12 +66,14 @@ Layer 7: Process         — Code review, npm audit in CI, post-mortems
 | HTTPS everywhere | Render and Vercel edges | Both hosts serve HTTPS only on their default domains; HSTS via Helmet |
 | File upload validation | `middleware/upload.ts` | MIME × extension allowlist (no SVG), magic-byte check (415), `MAX_FILE_SIZE_MB` limit |
 | Admin role enforcement | `middleware/auth.ts` | `requireAdmin` on all admin routes |
+| Admin powers on other people's data | `lib/adminMfa.ts` (`isAdminWithMfa`), `lib/adminOverride.ts` | Same two-factor rule as `requireAdmin`; changes are logged as `admin.override`. A test refuses a bare role check in a route |
 | SSRF validator | `services/ssrfValidator.ts` | Blocks server-side request forgery |
 | Subscription webhook verification | `routes/subscriptions.ts`, `routes/subscriptionsEtb.ts` | Stripe signature (`STRIPE_SUBSCRIPTION_WEBHOOK_SECRET`); Chapa HMAC-SHA256 (`CHAPA_WEBHOOK_SECRET`) |
 | External API credential encryption | `routes/externalSources.ts` | AES-256-GCM, key from `EXTERNAL_API_ENCRYPTION_KEY` |
 | Two-factor sign-in (TOTP) | `routes/mfa.ts` | Optional for users, enforceable for admins (`ADMIN_MFA_REQUIRED`) |
+| Email content | `utils/mailer.ts` (`escapeHtml`, `safeSubject`) | Member text is escaped in email HTML; subjects lose line breaks and control characters |
 | HttpOnly refresh cookie, in-memory access token | `routes/auth.ts`, `frontend-next/lib/api/client.ts` | Access token never stored in JS-readable storage (TD-014) |
-| Audit log (partial) | `lib/auditLogger.ts`, `audit_logs` table | Written from `routes/orders.ts` and `routes/wallet.ts` only; admin, subscription and direct-order actions not yet covered (TD-012) |
+| Audit log (partial) | `lib/auditLogger.ts`, `audit_logs` table | Includes admin changes to other people's data and every payment account change (masked number). Subscription and some direct-order actions not yet covered (TD-012) |
 
 ### ❌ Not Yet Implemented (Prioritized)
 

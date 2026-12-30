@@ -40,6 +40,8 @@ import { businessViewGate, rejectViewGate } from '../lib/siteVisibility';
 import { verifyTransaction } from '../lib/chapaClient';
 import { salesSummary } from '../services/salesSummary';
 import { ORDER_BUSINESS_SQL, SELLER_TODOS, SELLER_TODO_SQL, isSellerTodo } from '../lib/sellerTodo';
+import { isAdminWithMfa } from '../lib/adminMfa';
+import { recordAdminOverride } from '../lib/adminOverride';
 
 const router = Router();
 
@@ -85,7 +87,7 @@ router.get('/', requireAuth, async (req: Request, res: Response) => {
     if (isNaN(cursorTs.getTime())) { res.status(400).json({ error: 'Invalid cursor value' }); return; }
     const conditions = ['o.created_at < $1'];
     const params: unknown[] = [cursorTs];
-    if (req.user!.role !== 'admin') {
+    if (!isAdminWithMfa(req.user)) {
       const reqBuyer  = buyer_id  === req.user!.id ? buyer_id  : null;
       const reqSeller = seller_id === req.user!.id ? seller_id : null;
       if (!reqBuyer && !reqSeller) { params.push(req.user!.id); conditions.push(`o.buyer_id=$${params.length}`); }
@@ -139,7 +141,7 @@ router.get('/sales-summary', requireAuth, async (req: Request, res: Response) =>
 router.get('/session/:sessionId', requireAuth, async (req: Request, res: Response) => {
   try {
     const { rows } = await pool.query(`SELECT id,product_title,total_price,currency,quantity,status,buyer_id,seller_id FROM orders WHERE stripe_session_id=$1`, [req.params.sessionId]);
-    res.json(rows.filter((o: Record<string,string>) => o.buyer_id===req.user!.id || o.seller_id===req.user!.id || req.user!.role==='admin'));
+    res.json(rows.filter((o: Record<string,string>) => o.buyer_id===req.user!.id || o.seller_id===req.user!.id || isAdminWithMfa(req.user)));
   } catch { apiError.serverError(res, 'Failed to fetch orders'); }
 });
 
@@ -148,7 +150,7 @@ router.get('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
     const order = await getRecord<Record<string,unknown>>('orders', req.params.id);
     if (!order) { apiError.notFound(res, 'Order not found'); return; }
-    if (order.buyer_id!==req.user!.id && order.seller_id!==req.user!.id && req.user!.role!=='admin') { res.status(403).json({ error:'Forbidden' }); return; }
+    if (order.buyer_id!==req.user!.id && order.seller_id!==req.user!.id && !isAdminWithMfa(req.user)) { res.status(403).json({ error:'Forbidden' }); return; }
     res.json(clientOrder(order));
   } catch { apiError.serverError(res, 'Failed to fetch order'); }
 });
@@ -350,8 +352,9 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
     const existing = await getRecord<Record<string,unknown>>('orders', req.params.id);
     if (!existing) { apiError.notFound(res, 'Order not found'); return; }
-    const isAdmin = req.user!.role === 'admin';
+    const isAdmin = isAdminWithMfa(req.user);
     if (!isAdmin && existing.buyer_id!==req.user!.id && existing.seller_id!==req.user!.id) { res.status(403).json({ error:'Forbidden' }); return; }
+    recordAdminOverride(req, [existing.buyer_id, existing.seller_id]);
 
     const body = req.body as Record<string, unknown>;
     let updates: Record<string, unknown>;
@@ -805,7 +808,7 @@ router.get('/chapa/status/:tx_ref', requireAuth, async (req: Request, res: Respo
       [req.params.tx_ref],
     );
     const order = rows[0];
-    const party = order && (order.buyer_id === req.user!.id || order.seller_id === req.user!.id || req.user!.role === 'admin');
+    const party = order && (order.buyer_id === req.user!.id || order.seller_id === req.user!.id || isAdminWithMfa(req.user));
     res.json({ status: party ? order.status : null });
   } catch { apiError.serverError(res, 'Failed to fetch payment status'); }
 });

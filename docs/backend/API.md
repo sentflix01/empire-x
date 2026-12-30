@@ -1,6 +1,6 @@
 # Nodbusiness — API Documentation
 
-Last reviewed: 2026-12-28
+Last reviewed: 2026-12-30
 
 > **Scope:** this guide explains the main flows with examples. It does not
 > list every endpoint. The complete, generated list is
@@ -120,6 +120,10 @@ Authenticator-app codes (TOTP, RFC 6238: 6 digits, 30 s) with 10 one-time recove
 | `POST /api/auth/mfa/recovery-codes` | yes | `{ code }` | `{ recovery_codes }` (old ones stop working) |
 
 **Admins:** while `ADMIN_MFA_REQUIRED` is on (default in production), admin-only routes answer `403 { code: "MFA_SETUP_REQUIRED" }` until the admin turns it on in Settings. Not available in Demo.
+
+The same rule covers routes where an admin acts on someone else's data (posts, products, businesses, orders, chats, ID photos
+and so on): without two-factor sign-in the admin is treated like any other user and gets the usual `403` or `404`. Changes
+made this way, and opening someone's ID photos, are written to `audit_logs` as `admin.override` (`backend/lib/adminOverride.ts`).
 
 ---
 
@@ -627,6 +631,12 @@ Placing an order (`POST /api/direct-orders` or `/cart`) at a shop with active de
 `delivery_method` (`pickup` or `delivery` with a zone): otherwise **422 `DELIVERY_REQUIRED`**, so an address can never
 skip the fee (review 2026-11-29). A quote may come before that choice.
 
+### Cart, saved products and price alerts
+
+`POST /api/cart/add`, `POST /api/wishlists` and `POST /api/wishlists/price-alerts` answer **404** for a product the buyer may
+not see: a draft, an archived product or one removed by a moderator. Sellers can still add their own. The lists leave such
+products out and show them again if they come back (`backend/lib/productVisibility.ts`).
+
 ### POST /api/direct-orders/cart
 Public (optional auth), same rate limit as orders; flag `multi_item_checkout`. One order for
 several products from one shop (audit F-003):
@@ -1056,6 +1066,8 @@ Only the product's seller or an admin may change them.
   `method` (`bank | mobile_money | other`), `provider_name`, `account_name`, `account_number`,
   `instructions`, `is_active`, `sort_order`.
 - `PUT /api/businesses/:id/payment-accounts/:accountId` and `DELETE /api/businesses/:id/payment-accounts/:accountId`: owner only.
+- Adding, changing or deleting a payment account is written to `audit_logs` (`payment_account.create`, `.update`, `.delete`),
+  with only the last 4 characters of the account number.
 - `GET /api/businesses/:id/checkout-info`: public seller details and active accounts, as above.
 
 Businesses and profiles expose only the contact fields listed in `public_contact_fields`.

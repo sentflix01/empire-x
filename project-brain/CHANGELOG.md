@@ -1,5 +1,15 @@
 # Project Brain Changelog
 
+## 2026-12-30 — Admin powers need two-factor sign-in everywhere; safer emails and carts
+
+- First small part of the readiness audit branch (pull request 479), rebuilt on today's `main`: NB-306, NB-476, NB-505 and NB-574.
+- Admins without two-factor sign-in could still change other people's posts, products, businesses, orders and chats, and open
+  ID photos. These routes now follow the same rule as the admin pages (`isAdminWithMfa`), and each use is audit-logged. A test
+  refuses new bare role checks.
+- Every payment account change is logged with a masked number. Drafts and removed products can't be put in a cart, saved or
+  watched for price. Member text in the order confirmation and the weekly website report is escaped.
+- No database change. The other parts of 479 that are still missing follow in their own pull requests.
+
 ## 2026-12-30 — Investor documents: break-even, seller value and legal pages corrected
 
 - `docs/finance/investor-model.mjs` now also shows the value of a seller after the cost of free websites, the real marketing

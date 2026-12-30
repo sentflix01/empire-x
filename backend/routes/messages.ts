@@ -39,6 +39,8 @@ import {
 } from '../lib/chatMedia';
 import { PRIVATE_STORAGE_UNAVAILABLE, storePrivateFile } from '../lib/privateFiles';
 import { validateFileBytes } from '../middleware/upload';
+import { isAdminWithMfa } from '../lib/adminMfa';
+import { recordAdminOverride } from '../lib/adminOverride';
 
 const router = Router();
 const memPresence = new Map<string, { status: string; last_seen: string }>();
@@ -53,7 +55,7 @@ const perUser = (max: number, message: string) => rateLimit({
 const sendLimiter = perUser(30, 'You’re sending messages too quickly. Wait a moment.');
 const startLimiter = perUser(20, 'You’re starting chats too quickly. Wait a moment.');
 
-const isAdmin = (req: Request) => req.user!.role === 'admin';
+const isAdmin = (req: Request) => isAdminWithMfa(req.user);
 const refuse = (res: Response, message: string) => res.status(403).json({ error: 'messages_not_allowed', code: 'MESSAGES_NOT_ALLOWED', message });
 const fail = (res: Response, err: unknown, what: string) => {
   // Clef blocked the content — surface a clear 400 to the sender
@@ -588,6 +590,7 @@ router.put('/conversations/:id', requireAuth, async (req: Request, res: Response
     const found = await loadForMember(req, res, req.params.id); if (!found) return;
     if (found.conv.type === 'dm') { apiError.validationError(res, 'One-to-one chats have no name to change'); return; }
     if (found.role !== 'admin' && !isAdmin(req)) { apiError.forbidden(res, 'Only group admins can change this'); return; }
+    if (found.role !== 'admin') recordAdminOverride(req, []);
     const body = req.body as Record<string, unknown>;
     const limits: Record<string, number> = { name: 100, description: 500, avatar_url: 1000 };
     const updates: Record<string, string | null> = {};
@@ -842,6 +845,7 @@ router.post('/conversations/:id/members', requireAuth, async (req: Request, res:
     const found = await loadForMember(req, res, req.params.id); if (!found) return;
     if (found.conv.type === 'dm') { apiError.validationError(res, 'Start a group to chat with more people'); return; }
     if (found.role !== 'admin' && !isAdmin(req)) { apiError.forbidden(res, 'Only group admins can add people'); return; }
+    if (found.role !== 'admin') recordAdminOverride(req, []);
     const { user_id } = req.body as { user_id?: unknown };
     if (typeof user_id !== 'string' || !UUID.test(user_id)) { apiError.validationError(res, 'user_id is required'); return; }
     if (found.ids.includes(user_id)) { res.status(409).json({ error: 'already_member', message: 'Already in this group' }); return; }
@@ -859,6 +863,7 @@ router.delete('/conversations/:id/members/:userId', requireAuth, async (req: Req
   try {
     const found = await loadForMember(req, res, req.params.id); if (!found) return;
     if (found.role !== 'admin' && !isAdmin(req)) { apiError.forbidden(res, 'Only group admins can remove people'); return; }
+    if (found.role !== 'admin') recordAdminOverride(req, []);
     if (!found.ids.includes(req.params.userId)) { apiError.notFound(res, 'Member not found'); return; }
     if (req.params.userId === String(req.user!.id)) { apiError.validationError(res, 'Use Leave to leave the group'); return; }
     await removeMember(pool, found.conv, req.params.userId);
@@ -876,6 +881,7 @@ router.put('/conversations/:id/members/:userId', requireAuth, async (req: Reques
     const found = await loadForMember(req, res, req.params.id); if (!found) return;
     if (found.conv.type === 'dm') { apiError.validationError(res, 'One-to-one chats have no admins'); return; }
     if (found.role !== 'admin' && !isAdmin(req)) { apiError.forbidden(res, 'Only group admins can change roles'); return; }
+    if (found.role !== 'admin') recordAdminOverride(req, []);
     if (!found.ids.includes(req.params.userId)) { apiError.notFound(res, 'Member not found'); return; }
     if (role === 'member') {
       const { rows: [{ n }] } = await pool.query<{ n: number }>(

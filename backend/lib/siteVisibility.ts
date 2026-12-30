@@ -16,6 +16,7 @@
 import type { Request, Response, NextFunction } from 'express';
 import { liveSubscriptionSql } from './liveBusinessSql';
 import type { BusinessSubscriptionAccess } from './businessSubscriptionPolicy';
+import { isAdminWithMfa } from './adminMfa';
 
 export type BusinessVisibility = 'public' | 'private';
 export const BUSINESS_VISIBILITIES: readonly BusinessVisibility[] = ['public', 'private'];
@@ -31,7 +32,7 @@ export function isBusinessVisibility(value: unknown): value is BusinessVisibilit
 /** Decides what a viewer may see of a business. Owners and admins always see it. */
 export function businessViewGate(access: BusinessSubscriptionAccess | null, req: Request): ViewGate {
   const viewer = req.user;
-  if (access && viewer && (access.ownerId === viewer.id || viewer.role === 'admin')) return 'ok';
+  if (access && viewer && (access.ownerId === viewer.id || isAdminWithMfa(viewer))) return 'ok';
   if (!access || access.hiddenFromPublic) return 'not_found';
   if (access.visibility === 'private' && !req.user) return 'sign_in';
   return 'ok';
