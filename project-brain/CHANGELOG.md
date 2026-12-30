@@ -41,6 +41,15 @@
 - This made the Safari landing check fail now and then on unrelated pull requests. Tests: `AiAssistant.tuck.test.tsx`,
   and "the hero keeps its height when the line's cursor goes" in `landing-hero-fit.spec.ts`.
 
+## 2026-12-30 — Two accessibility fixes: the profile's Back button, small text on blue
+
+- The Back button on a profile is named by the word it shows, in every language. Its hidden name was English, so voice
+  control in Amharic did not find it (WCAG 2.5.3). The icon-only one on Edit Profile now has an Amharic name.
+- Small text on the blue Privacy and Security header, chat header, Wallet balance and Admin revenue cards is full white:
+  5.2:1 or more, from 2.9 to 3.6:1 (WCAG 1.4.3 asks 4.5:1).
+- The signed-in accessibility test opened `/privacy-security`, which does not exist. It now opens `/privacy`, and
+  `/wallet` too (`frontend-next/e2e/signed-in-a11y.spec.ts`).
+
 ## 2026-12-29 — Privacy settings always come from your own profile
 
 - A person with a business profile has several profile rows. "Who can message me", online status, the default comment

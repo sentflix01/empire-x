@@ -7,7 +7,7 @@ Nodbusiness app, in English and in that language.
 
 | File | Language | State |
 | --- | --- | --- |
-| `amharic.xlsx` | Amharic (አማርኛ) | 1,152 lines approved and live (part of the page tours, the landing video player and the booking confirmation notices included); 3,436 drafts to check (showroom builder, published website and its section blocks included); 203 English changed (mostly page tours rewritten on 30 December); 1,059 empty |
+| `amharic.xlsx` | Amharic (አማርኛ) | 1,153 lines approved and live (part of the page tours, the landing video player and the booking confirmation notices included); 3,435 drafts to check (showroom builder, published website and its section blocks included); 203 English changed (mostly page tours rewritten on 30 December); 1,059 empty |
 | `afaan-oromo.xlsx` | Afaan Oromo (Afaan Oromoo) | English only; ready to translate |
 | `tigrinya.xlsx` | Tigrinya (ትግርኛ) | English only; ready to translate |
 
