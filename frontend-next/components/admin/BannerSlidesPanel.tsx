@@ -5,7 +5,7 @@
  * Adds, orders and switches the feed banner's slides (backend/routes/bannerSlides.ts):
  * - Uploaded video: a short MP4 (the upload limit, 10 MB) that plays silently in the banner, plus a
  *   thumbnail picture (shown while it loads and with reduced motion).
- * - YouTube link: shown as a thumbnail until tapped; the picture is optional (YouTube's own is used).
+ * - YouTube link: plays muted while its slide is shown; the picture is optional (YouTube's own is used).
  * Order: drag a row (mouse) or use its up and down buttons (keyboard, touch; WCAG 2.5.7).
  * At most `maxActive` slides are on at once; any number can be saved.
  * Built-in slides (the banner clip and the landing page's eight videos) can be reordered and
@@ -118,7 +118,7 @@ function SlideForm({ onCreated }: { onCreated: () => void }) {
           <label htmlFor="banner-youtube" className="block">Link to the YouTube video</label>
           <Input id="banner-youtube" aria-describedby="banner-youtube-hint" value={d.youtube_url} inputMode="url" onChange={(e: React.ChangeEvent<HTMLInputElement>) => set({ youtube_url: e.target.value })} placeholder="https://www.youtube.com/watch?v=… or https://youtu.be/…" aria-invalid={!!d.youtube_url && !ytId} />
           <span id="banner-youtube-hint" className={`block text-xs ${d.youtube_url && !ytId ? 'text-destructive' : 'text-muted-foreground'}`}>
-            {d.youtube_url && !ytId ? 'This is not a YouTube video link.' : 'The video loads only when someone taps the slide, so the feed stays fast.'}
+            {d.youtube_url && !ytId ? 'This is not a YouTube video link.' : 'It plays without sound while its slide is shown; a tap opens it with sound. The video must allow embedding on YouTube.'}
           </span>
         </div>
       ) : (

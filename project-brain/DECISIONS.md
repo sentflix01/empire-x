@@ -4780,7 +4780,7 @@ items in the open list until confirmed.
   1.2.2 (captions: the built-in videos have them; an admin's upload or YouTube video is the admin's to caption);
   W3C WAI ARIA Authoring Practices "Carousel" (`aria-roledescription`, live region off while sliding); how Instagram
   and YouTube treat home-feed video (silent autoplay, sound on tap).
-- **Options rejected:** YouTube videos autoplaying in the banner (loads YouTube's player and its cookies for every
+- **Options rejected:** *(Changed 2026-12-30: see "YouTube slides play by themselves in the feed banner".)* YouTube videos autoplaying in the banner (loads YouTube's player and its cookies for every
   visitor, about 1 MB each, before anyone asks); built-in videos only from code (the admin could not reorder or
   switch them off); deleting the built-in clips' old files (kept, as the standing rules say); the dots on the banner
   itself (they covered "Get started" on phones).
@@ -5277,3 +5277,28 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **How to reverse:** remove `useTuckedWhileScrollingDown`, `TUCKED_CLASS` and their uses in `components/AiAssistant.tsx`.
 - **Consequences:** `frontend-next/components/AiAssistant.tsx`, `test/AiAssistant.tuck.test.tsx`,
   `e2e/landing-hero-fit.spec.ts`, `docs/Production/frontend-next/components/AiAssistant.md`.
+
+### 2026-12-30 — YouTube slides play by themselves in the feed banner
+
+- **Status:** Proposed (owner to confirm). The owner asked for it on 30 Dec 2026 ("make it auto play the added youtube
+  link on the banner"); the YouTube terms conflict below was found afterwards and still needs their answer. It replaces
+  the "plays only when tapped" part of "The feed banner becomes a video slider the admin manages" (2026-12-27).
+- **Decision owner:** Project owner
+- **Decision:** a YouTube slide plays muted and without controls in the banner while its slide is shown, like an uploaded
+  clip. The player (`youtube-nocookie.com`) loads over the thumbnail only while the slide is shown and at least half the
+  banner is on screen, never with reduced motion or data saving. The pause button removes it (WCAG 2.2 SC 2.2.2), also
+  when there is one slide. A tap still opens the player window with sound. The slide still moves on after 6 s.
+- **Privacy:** YouTube now receives the IP address of feed visitors when a YouTube slide comes up, before they tap.
+  The published privacy text and `docs/legal/PRIVACY_POLICY.md` §4 say so. Whether this needs consent first is for the
+  lawyer's review.
+- **Open (owner): YouTube's terms.** Its [Required Minimum Functionality](https://developers.google.com/youtube/terms/required-minimum-functionality)
+  forbids elements in front of an embedded player and asks for at least 200 by 200 px. Our title pill and Get Started
+  sit over it, and the banner is about 132 px tall on phones. The options are:
+  1. Upload the short clip as an MP4 slide (recommended: no YouTube terms or tracking, and it works already).
+  2. Give YouTube slides a taller banner with the title and buttons below the video.
+  3. Keep this version and accept the risk.
+- **Options rejected:** loading every YouTube slide in advance (one player at a time is YouTube's rule, and it costs data).
+- **How to reverse:** remove `youtubeSrc` and its block in `components/feed/BannerSlider.tsx`; restore the two privacy texts.
+- **Consequences:** `frontend-next/components/feed/BannerSlider.tsx`, `lib/{youtube,bannerSlides}.ts`,
+  `components/admin/BannerSlidesPanel.tsx` (hint), `views/ServiceAgreement.tsx`, `test/feed/bannerSlider.test.tsx`,
+  `docs/frontend/COMPONENTS.md`, `docs/legal/PRIVACY_POLICY.md`.

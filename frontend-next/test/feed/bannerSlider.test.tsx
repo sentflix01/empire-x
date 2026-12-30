@@ -3,8 +3,8 @@
  * video slider the admin manages"):
  * - slides by itself every SLIDE_MS, with a pause (WCAG 2.2.2), and stops once a person moves it;
  * - arrows, dots and swipes move it; the title pill plays the video;
- * - uploaded videos play silently in the banner; YouTube slides show a thumbnail and play only
- *   when opened, from youtube-nocookie.com;
+ * - uploaded videos and YouTube slides play silently in the banner (YouTube since 30 Dec 2026,
+ *   from youtube-nocookie.com, only while shown and on screen); opened, they play with sound;
  * - with reduced motion: thumbnails only, no auto-sliding and no pause;
  * - signed-in people keep "Get started"; guests have no "Join free";
  * - the nine built-in slides name the landing page's videos, with captions.
@@ -86,7 +86,7 @@ describe('Feed banner slider', () => {
     expect(title()).toBe('Order and pay the shop');
   });
 
-  it('plays an uploaded clip silently, and shows a YouTube slide as its thumbnail', () => {
+  it('plays an uploaded clip silently, and loads YouTube only on its own slide', () => {
     render(<BannerSlider slides={SLIDES} isAuthenticated={false} />);
     const clip = screen.getByTestId('banner-clip') as HTMLVideoElement;
     expect(clip.muted).toBe(true);
@@ -94,7 +94,51 @@ describe('Feed banner slider', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Next video' }));
     expect(screen.queryByTestId('banner-clip')).toBeNull();
     expect(screen.getByTestId('banner-thumbnail')).toHaveAttribute('src', SLIDES[1].thumbnail);
+    const src = new URL(screen.getByTestId('banner-youtube').getAttribute('src')!);
+    expect(src.origin + src.pathname).toBe('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ');
+    expect(Object.fromEntries(src.searchParams)).toMatchObject({ autoplay: '1', mute: '1', loop: '1', playlist: 'dQw4w9WgXcQ', playsinline: '1' });
+    expect(screen.getByTestId('banner-youtube').closest('[inert]')).not.toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Next video' }));
     expect(document.querySelector('iframe')).toBeNull();
+  });
+
+  it('pauses and resumes a YouTube slide, also when it is the only slide', () => {
+    render(<BannerSlider slides={[SLIDES[1]]} isAuthenticated={false} />);
+    expect(screen.getByTestId('banner-youtube')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Pause the slides' }));
+    expect(screen.queryByTestId('banner-youtube')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Play the slides' }));
+    expect(screen.getByTestId('banner-youtube')).toBeInTheDocument();
+  });
+
+  it('can pause a YouTube slide reached by hand, and stays paused on the next one', () => {
+    render(<BannerSlider slides={[...SLIDES.slice(0, 2), { ...SLIDES[1], id: 'd' }]} isAuthenticated={false} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Next video' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Pause the slides' }));
+    expect(screen.queryByTestId('banner-youtube')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Next video' }));
+    expect(screen.queryByTestId('banner-youtube')).toBeNull();
+  });
+
+  it('removes the YouTube player while the banner is off screen', () => {
+    let notify: (entries: { isIntersecting: boolean }[]) => void = () => {};
+    global.IntersectionObserver = class {
+      constructor(cb: typeof notify) { notify = cb; }
+      observe() {}
+      disconnect() {}
+    } as unknown as typeof IntersectionObserver;
+    render(<BannerSlider slides={[SLIDES[1]]} isAuthenticated={false} />);
+    act(() => notify([{ isIntersecting: false }]));
+    expect(screen.queryByTestId('banner-youtube')).toBeNull();
+    act(() => notify([{ isIntersecting: true }]));
+    expect(screen.getByTestId('banner-youtube')).toBeInTheDocument();
+  });
+
+  it('with reduced motion never loads YouTube by itself', () => {
+    reduced = true;
+    render(<BannerSlider slides={[SLIDES[1]]} isAuthenticated={false} />);
+    expect(document.querySelector('iframe')).toBeNull();
+    expect(screen.getByTestId('banner-thumbnail')).toBeInTheDocument();
   });
 
   it('opens the full video with sound and captions from the title pill', () => {
@@ -107,12 +151,14 @@ describe('Feed banner slider', () => {
     expect([...tracks].map((t) => t.getAttribute('srclang'))).toEqual(['en', 'am']);
   });
 
-  it('plays a YouTube slide only when opened, from youtube-nocookie.com', () => {
+  it('opens a YouTube slide with sound, and only one player, from youtube-nocookie.com', () => {
     render(<BannerSlider slides={SLIDES} isAuthenticated={false} />);
     fireEvent.click(screen.getByRole('button', { name: 'Video 2: Order and pay the shop' }));
     fireEvent.click(screen.getByRole('button', { name: 'Play: Order and pay the shop' }));
     const frame = screen.getByTestId('banner-player-youtube');
     expect(frame.getAttribute('src')).toMatch(/^https:\/\/www\.youtube-nocookie\.com\/embed\/dQw4w9WgXcQ\?autoplay=1/);
+    expect(frame.getAttribute('src')).not.toContain('mute=1');
+    expect(screen.queryByTestId('banner-youtube')).toBeNull();
   });
 
   it('with reduced motion shows thumbnails, does not slide, and has no pause', () => {

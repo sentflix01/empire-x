@@ -242,8 +242,10 @@ fails. `BannerSlider` moves to the next slide every `SLIDE_MS` (6 s) and loops;
 it waits while a pointer or the focus is on it and while it is off screen, and
 stops for good once a person uses the arrows, a dot or a swipe, or opens a video.
 The title pill plays the video and holds the pause button (WCAG 2.2.2). An
-uploaded clip plays muted in the banner; a YouTube slide is its thumbnail until
-played, then a `youtube-nocookie.com` player loads in the window. Reduced motion
+uploaded clip plays muted in the banner, and so does a YouTube slide: a muted
+`youtube-nocookie.com` player loads over its thumbnail while the slide is shown and
+at least half the banner is on screen; the pause button removes it (decision
+2026-12-30). A tap opens either with sound in the window. Reduced motion
 or Save-Data: thumbnails only, no sliding. Dots up to 10 slides, then a counter.
 The banner's right side stays free for the phone in the clips (29%, at least
 102 px); below `sm`, Get Started sits above the title and long titles wrap to

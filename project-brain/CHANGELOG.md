@@ -1,5 +1,10 @@
 # Project Brain Changelog
 
+## 2026-12-30 — YouTube slides play by themselves in the feed banner
+
+- Owner request (DECISIONS 2026-12-30, Proposed): YouTube slides play muted while shown; the pause button stops them.
+  Open for the owner: YouTube's terms on overlays and player size.
+
 ## 2026-12-29 — Follow requests: focus moves only after the list is drawn
 
 - Opening Friends from the follow request notice could sometimes leave the page unscrolled and unfocused, because the

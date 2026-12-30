@@ -3,7 +3,9 @@
  * The feed's top banner as a slider of videos (owner, 27 Dec 2026; DECISIONS 2026-12-27).
  *
  * - Uploaded videos (`file` slides) play silently in the banner while their slide is shown.
- *   YouTube slides show only their thumbnail; YouTube's player loads after a tap.
+ *   YouTube slides do too (owner, 30 Dec 2026; DECISIONS 2026-12-30): YouTube's muted player loads
+ *   over the thumbnail only while the slide is shown and at least half the banner is on screen,
+ *   never with reduced motion or data saving. The pause button stops it as well.
  * - The banner moves to the next slide every SLIDE_MS by itself. It pauses while a pointer or
  *   the keyboard focus is on it and while it is off screen, never slides with reduced motion,
  *   and stops for good once the person moves a slide by hand or opens a video (WAI-ARIA APG
@@ -20,7 +22,7 @@ import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { SLIDE_MS, type BannerSlide } from '@/lib/bannerSlides';
-import { youtubeId } from '@/lib/youtube';
+import { youtubeBannerUrl, youtubeId } from '@/lib/youtube';
 import { token } from '@/lib/colorTokens';
 
 const SWIPE = 40;
@@ -53,6 +55,8 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
   const [index, setIndex] = useState(0);
   /** Sliding by itself: on until the person pauses it, moves a slide or opens a video. */
   const [auto, setAuto] = useState(true);
+  /** The person pressed pause: YouTube slides stay on their thumbnail until they press play. */
+  const [stopped, setStopped] = useState(false);
   /** A pointer or the focus is on the banner. */
   const [holding, setHolding] = useState(false);
   const [visible, setVisible] = useState(true);
@@ -64,11 +68,15 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
   const slide = slides[Math.min(index, total - 1)];
   const titleOf = (s: BannerSlide) => (am ? s.title.am : s.title.en);
   const sliding = auto && motionOk && !holding && visible && !playing && total > 1;
+  /** The muted YouTube player for the slide shown now, or null (thumbnail only). */
+  const youtubeSrc = slide?.kind === 'youtube' && motionOk && visible && !stopped && !playing ? youtubeBannerUrl(slide.url) : null;
+  /** Something moves by itself, so the button in the title pill pauses it (WCAG 2.2.2). */
+  const moving = (auto && total > 1) || Boolean(youtubeSrc);
 
   useEffect(() => {
     const el = root.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
-    const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.4 });
+    const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.5 });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -160,6 +168,21 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
               <img key={slide.id} src={slide.thumbnail} alt="" className="h-full w-full object-cover object-right" data-testid="banner-thumbnail" />
             )}
           </button>
+          {youtubeSrc && (
+            // Inert: taps go to the button under it, and the keyboard and screen readers skip it.
+            // Full width at 16:9 and centred, so it fills the 8:3 banner.
+            <div inert className="pointer-events-none absolute inset-0 overflow-hidden">
+              <iframe
+                key={slide.id}
+                src={youtubeSrc}
+                title={titleOf(slide)}
+                allow="autoplay; encrypted-media"
+                referrerPolicy="strict-origin-when-cross-origin"
+                data-testid="banner-youtube"
+                className="absolute left-0 top-1/2 aspect-video w-full -translate-y-1/2 border-none"
+              />
+            </div>
+          )}
         </div>
 
         {/* The right side stays free for the phone in the built-in clips: it starts 264/960 (27.5%) from
@@ -188,15 +211,15 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
               </span>
               <span className="line-clamp-2 text-[13px] font-semibold leading-4 sm:text-sm sm:leading-[18px]" data-testid="banner-title">{titleOf(slide)}</span>
             </button>
-            {total > 1 && motionOk && (
+            {(total > 1 || slide.kind === 'youtube') && motionOk && (
               <button
                 type="button"
-                onClick={() => setAuto((a) => !a)}
-                aria-label={auto ? tr('banner.pause', 'Pause the slides') : tr('banner.resume', 'Play the slides')}
-                aria-pressed={!auto}
+                onClick={() => { setAuto(!moving); setStopped(moving); }}
+                aria-label={moving ? tr('banner.pause', 'Pause the slides') : tr('banner.resume', 'Play the slides')}
+                aria-pressed={!moving}
                 className="flex h-10 w-8 shrink-0 items-center justify-center rounded-r-full border-l pr-1 sm:w-10 sm:pr-0 border-white/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
               >
-                {auto ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
+                {moving ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
               </button>
             )}
           </div>
