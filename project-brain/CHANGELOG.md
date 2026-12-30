@@ -22,6 +22,11 @@
 - Owner decision: keep GitHub's default CodeQL setup. It cannot skip test files, so alerts in tests are dismissed as
   "Used in tests" (`note/2026-12-22-code-scanning/README.md`, "Update, 29 December 2026").
 
+## 2026-12-29 — Outbound requests check the address they connect to
+
+- Webhooks and external data sources check the server address at the moment of connecting, so a hostile DNS server can no
+  longer switch to a private address after the check. Replies are capped at 2 MB (64 KB for webhooks). Closes TD-030.
+
 ## 2026-12-29 — The landing page says "Social feed" everywhere
 
 - Owner decision (DECISIONS 2026-12-25, update of 29 Dec): the two-feeds lead, the "Two feeds" card and the animation's
