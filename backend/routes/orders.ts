@@ -39,7 +39,7 @@ import { getBusinessSubscriptionAccess } from '../lib/businessSubscriptionPolicy
 import { businessViewGate, rejectViewGate } from '../lib/siteVisibility';
 import { verifyTransaction } from '../lib/chapaClient';
 import { salesSummary } from '../services/salesSummary';
-import { ORDER_BUSINESS_SQL, SELLER_TODOS, SELLER_TODO_SQL, isSellerTodo } from '../lib/sellerTodo';
+import { ORDER_BUSINESS_SQL, SELLER_TODOS, SELLER_TODO_SQL, SELLER_URGENT_SQL, WAITING_TODO, isSellerTodo } from '../lib/sellerTodo';
 import { isAdminWithMfa } from '../lib/adminMfa';
 import { recordAdminOverride } from '../lib/adminOverride';
 
@@ -101,8 +101,9 @@ router.get('/', requireAuth, async (req: Request, res: Response) => {
     }
     if (status) { params.push(status); conditions.push(`o.status=$${params.length}`); }
     // My business opens the orders it counted: the same definition, for one business.
-    if (todo !== undefined && !isSellerTodo(todo)) { apiError.validationError(res, `todo must be one of ${SELLER_TODOS.join(', ')}`); return; }
-    if (isSellerTodo(todo)) conditions.push(SELLER_TODO_SQL[todo]);
+    if (todo !== undefined && todo !== WAITING_TODO && !isSellerTodo(todo)) { apiError.validationError(res, `todo must be one of ${[...SELLER_TODOS, WAITING_TODO].join(', ')}`); return; }
+    if (todo === WAITING_TODO) conditions.push(SELLER_URGENT_SQL);
+    else if (isSellerTodo(todo)) conditions.push(SELLER_TODO_SQL[todo]);
     if (business_id !== undefined) {
       if (!isUuid(business_id)) { apiError.validationError(res, 'business_id must be a business ID'); return; }
       params.push(business_id); conditions.push(`${ORDER_BUSINESS_SQL}=$${params.length}`);

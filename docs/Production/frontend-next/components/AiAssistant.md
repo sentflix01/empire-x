@@ -39,6 +39,10 @@ Extracted facts (auto):
 - `TUCKED_CLASS` leaves 18 px in view, inside the page's 20 px margin, with a 24 px tap area. The first tap only brings
   the buttons back; keyboard focus shows a button whole and Enter opens it at once. `data-tucked` marks the state.
 
+**Quick actions (30 Dec 2026, DECISIONS 2026-12-30, "Quick actions button"):** for signed-in people the upper button is
+`QuickActions` (see `QuickActions.md`), at the same place and dragged together with the assistant. Guests, the landing
+page, Studio and the `quick_actions` flag off keep the Page guide button.
+
 ## 4. What does it touch?
 
 **Source:** `frontend-next/components/AiAssistant.tsx`

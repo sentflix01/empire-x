@@ -91,6 +91,14 @@ test('every count opens exactly the orders it counted', async () => {
   }
 });
 
+test('todo=waiting lists exactly the orders the My business number counts', async () => {
+  const { body } = await request(app).get('/api/businesses/mine/waiting-count').set(auth(seller)).expect(200);
+  const res = await orders(seller, { todo: 'waiting' }).expect(200);
+  expect(body.count).toBeGreaterThan(0);
+  expect(res.body.orders).toHaveLength(body.count);
+  expect((await orders(seller, { todo: 'waiting', business_id: theirs.businessId })).body.orders).toEqual([]);
+});
+
 test('the filters never reach another seller, and refuse wrong values', async () => {
   // Asking with someone else's seller or business id gives none of their orders.
   const res = await request(app).get('/api/orders').query({ seller_id: other.id, todo: 'payments', business_id: theirs.businessId }).set(auth(seller)).expect(200);
