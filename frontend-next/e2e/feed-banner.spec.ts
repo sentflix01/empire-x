@@ -6,7 +6,7 @@ const AXE = require.resolve('axe-core/axe.min.js');
  * The feed banner slider and the guest language button (owner, 27 Dec 2026; DECISIONS 2026-12-27
  * "The feed banner becomes a video slider the admin manages" and "A language button for guests"),
  * in a real browser against the local stack:
- * - the banner shows a title pill (no "Join free"), arrows, a dot per slide and a pause;
+ * - the banner shows a title pill (no "Join free"), arrows, a dot per slide (or a counter) and a pause;
  * - the arrows move it, and the title pill opens the player window, with nothing floating over it;
  * - the guest top bar has a language button where the guest icon was;
  * - on narrow phones nothing covers the phone in the clips, on any slide, for guests and signed-in people;
@@ -19,12 +19,14 @@ const PASSWORD = process.env.E2E_ADMIN_PASSWORD ?? process.env.E2E_TEST_PASSWORD
  *  from its right edge (scripts/promo/banner-clips.sh), and the title is not cut off. */
 async function expectPhoneClear(page: Page, width: number) {
   await page.setViewportSize({ width, height: 800 });
-  const dots = page.getByTestId('banner-position').getByRole('button', { name: /^Video \d+:/ });
-  const total = await dots.count();
+  // Phones show "3 / 9" instead of dots for more than six slides, so the arrow visits every slide.
+  const slide = page.getByTestId('feed-banner').getByRole('group', { name: /^Slide \d+ of \d+/ });
+  const total = Number(/of (\d+)/.exec((await slide.getAttribute('aria-label')) ?? '')?.[1]);
   expect(total).toBeGreaterThan(1);
   for (let i = 0; i < total; i++) {
-    await dots.nth(i).click();
-    await expect(dots.nth(i)).toHaveAttribute('aria-current', 'true');
+    const before = (await slide.getAttribute('aria-label')) ?? '';
+    await page.getByRole('button', { name: 'Next video' }).click();
+    await expect(slide).not.toHaveAttribute('aria-label', before);
     const { title, over, cut } = await page.getByTestId('banner-title').evaluate((el) => {
       const row = el.closest('button')!.parentElement!.parentElement!;
       const banner = row.parentElement!.getBoundingClientRect();
@@ -56,8 +58,10 @@ test.describe('feed banner', () => {
     await expect(title).not.toHaveText(first ?? '');
     await page.getByRole('button', { name: 'Previous video' }).click();
     await expect(title).toHaveText(first ?? '');
-    const dots = page.getByTestId('banner-position').getByRole('button', { name: /^Video \d+:/ });
-    expect(await dots.count()).toBeGreaterThan(1);
+    const row = page.getByTestId('banner-position');
+    await row.getByRole('button', { name: 'Pause the slides' }).click();
+    await row.getByRole('button', { name: 'Play the slides' }).click();
+    expect(await row.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
     await expect(page.locator('[data-floating-launcher]').first()).toBeVisible();
     await page.getByRole('button', { name: `Play: ${first}` }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
