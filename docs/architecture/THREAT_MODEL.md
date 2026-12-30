@@ -78,7 +78,7 @@
 | IDOR (Insecure Direct Object Reference) | Attacker guesses a UUID and accesses a resource | UUID primary keys are unguessable; ownership checks on all mutations | ✅ Done |
 | Accessing another user's wallet | User A debits User B's wallet | Wallet debit, top-up and refund are retired and return 410 `PLATFORM_COLLECTION_RETIRED` (`backend/routes/wallet.ts`); only `GET /api/wallet/me` and `POST /api/wallet/withdraw` remain, scoped to `req.user.id` | ✅ N/A (retired) |
 | Business API key leakage | A stolen key is used against a business | Keys are shown once, stored only as SHA-256 hashes with an 8-character prefix, need an owner session and a plan that allows them, and can be revoked. **No route accepts an API key for authentication yet** (`backend/routes/businessApiKeys.ts` only issues, lists and revokes), so a key grants nothing today. Creating keys is off behind the `business_integrations` flag (default off) until key authentication is built | ✅ N/A (not used yet) |
-| Business webhook SSRF / spoofing | An owner points a webhook at an internal host, or a receiver is sent forged events | Target URLs pass `validateUrl` (`backend/services/ssrfValidator.ts`); deliveries are HMAC-signed and checked with `timingSafeEqual` (`verifyWebhookSignature`). DNS rebinding is still open (TD-030). Nothing sends webhooks yet, and creating or updating them is off behind the `business_integrations` flag (default off) | ⚠️ Partial |
+| Business webhook SSRF / spoofing | An owner points a webhook at an internal host, or a receiver is sent forged events | Target URLs pass `validateUrl` (`backend/services/ssrfValidator.ts`); deliveries are HMAC-signed and checked with `timingSafeEqual` (`verifyWebhookSignature`). Deliveries go through `safeHttpsRequest` (`backend/services/safeHttp.ts`), which checks the address at connect time, so DNS rebinding is closed (TD-030, 2026-12-14). Nothing sends webhooks yet, and creating or updating them is off behind the `business_integrations` flag (default off) | ⚠️ Partial |
 | Private file link guessing | Someone fetches another buyer's payment receipt | Receipts are stored privately and served only through short-lived signed links (`backend/lib/privateReceipts.ts`; `/api/private-files` checks `expires` + `signature` and is local-development only) | ✅ Done |
 
 ---
@@ -108,7 +108,7 @@
 | API flooding | Attacker sends thousands of requests | Global rate limiter (500 req/15min in production) counted **in memory per instance** unless `RATE_LIMIT_STORE=all`; it resets on each deploy. No WAF in front of the API | ⚠️ Partial |
 | Auth endpoint flooding | Attacker floods login/register | Separate stricter limiters (20 req/15min prod; 10 for login-code and demo). Counts are shared in Redis when `REDIS_URL` is set (`lib/rateLimitStore.ts`, TD-026), otherwise per instance in memory | ✅ Done |
 | Proxy quota bypass | Client rotates fake `X-Forwarded-For` values | Rate-limit key derived from validated `req.ip` (trust-proxy), never raw headers | ✅ Done |
-| SSRF via outbound proxy fetch | Showroom external-source URLs reach internal networks | HTTPS-only; DNS resolution blocks loopback/private/link-local (IPv4 + IPv6 incl. ULA/multicast/NAT64); redirects rejected (`redirect: 'error'`); fail-closed on unknown formats | ✅ Done |
+| SSRF via outbound proxy fetch | Showroom external-source URLs reach internal networks | HTTPS-only; DNS resolution blocks loopback/private/link-local (IPv4 + IPv6 incl. ULA/multicast/NAT64); redirects rejected; the address is checked again at connect time (`safeHttpsRequest`, no DNS rebinding); response body capped at 2 MiB; fail-closed on unknown formats | ✅ Done |
 | Large file upload DoS | Attacker uploads 1GB files repeatedly | `MAX_FILE_SIZE_MB` env var enforced by Multer; MIME type allowlist; content-signature (magic-byte) check returns 415 `MAGIC_BYTE_MISMATCH` | ✅ Done |
 | DDoS | Volumetric attack on infrastructure | Only the providers' built-in edge protection: Render (backend, free plan per `render.yaml`) and Vercel (frontend). The planned Cloudflare + Oracle setup (ADR-015) was never built and is superseded. No dedicated DDoS service or WAF | ❌ Not done |
 | ReDoS (regex DoS) | Crafted input causes catastrophic backtracking | No complex regex on user input | ✅ Done |
@@ -163,7 +163,7 @@
 8. ~~**2FA**~~ — resolved: optional TOTP MFA with recovery codes (`backend/routes/mfa.ts`); admin enforcement via `ADMIN_MFA_REQUIRED`.
 8a. **DDoS / WAF** — the API relies on Render's built-in protection only; decide on an edge proxy/WAF before scale (see row "DDoS").
 8b. **Global rate limit per instance** — the 500/15 min limit is in memory per instance and resets on deploy; set `RATE_LIMIT_STORE=all` with a Redis plan sized for it when running more than one instance.
-9. **DNS-rebinding TOCTOU in SSRF validator** — DNS is validated, then `fetch` re-resolves independently; pin resolved IPs at connect time for full coverage (TD-030; also affects business webhooks).
+9. ~~**DNS-rebinding TOCTOU in SSRF validator**~~ — resolved 2026-12-14: outbound requests to owner-supplied URLs go through `safeHttpsRequest` (`backend/services/safeHttp.ts`), which checks the address inside the connection's own DNS lookup and caps the response size (TD-030).
 
 ### Low
 10. **Secrets rotation policy** — define cadence for JWT_SECRET, Stripe/Chapa keys, VAPID keys.

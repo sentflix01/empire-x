@@ -5,6 +5,14 @@
 - Owner decision (DECISIONS 2026-12-30): YouTube slides play muted while shown; the pause button stops them. With one in
   the list the banner is taller, with the title and buttons below the video, as YouTube's embed rules require.
 
+## 2026-12-29 — Privacy settings always come from your own profile
+
+- A person with a business profile has several profile rows. "Who can message me", online status, the default comment
+  setting, the Privacy screen and the "Latest news" website section read whichever row came first, so a business
+  profile with the open defaults could override what the person chose. All now read the personal profile
+  (`ownProfileSql` in `backend/lib/personProfile.ts`).
+- Tests: `backend/test/db/privacyProfile.db.test.js`, `backend/test/db/siteNews.db.test.js`.
+
 ## 2026-12-29 — Follow requests: focus moves only after the list is drawn
 
 - Opening Friends from the follow request notice could sometimes leave the page unscrolled and unfocused, because the
@@ -18,6 +26,11 @@
   path to the alert fixed on 28 December.
 - Owner decision: keep GitHub's default CodeQL setup. It cannot skip test files, so alerts in tests are dismissed as
   "Used in tests" (`note/2026-12-22-code-scanning/README.md`, "Update, 29 December 2026").
+
+## 2026-12-29 — Outbound requests check the address they connect to
+
+- Webhooks and external data sources check the server address at the moment of connecting, so a hostile DNS server can no
+  longer switch to a private address after the check. Replies are capped at 2 MB (64 KB for webhooks). Closes TD-030.
 
 ## 2026-12-29 — The landing page says "Social feed" everywhere
 
