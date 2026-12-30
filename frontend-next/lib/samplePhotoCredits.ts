@@ -951,7 +951,6 @@ export const SAMPLE_PHOTO_CREDITS: Record<string, { name: string; username: stri
   "photo-1597816792530-f6d57bd2bf9e": { name: "Delightin Dee", username: "delightindee" },
   "photo-1597852075234-fd721ac361d3": { name: "benjamin lehman", username: "abject" },
   "photo-1597933471507-1ca5765185d8": { name: "Thomas Park", username: "thomascpark" },
-  "photo-1598033204109-e4c27f4fac44": { name: "Benjamin R.", username: "dapperprofessional" },
   "photo-1598228723793-52759bba239c": { name: "Johnson", username: "liujs" },
   "photo-1598256989800-fe5f95da9787": { name: "Atikah Akhtar", username: "atikahakhtar" },
   "photo-1598305762558-328f599df683": { name: "Phil Hearing", username: "philhearing" },

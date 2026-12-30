@@ -527,7 +527,7 @@
 - Sample photos batch 126: six dark, blurred or misleading photos replaced (Music Instruments, License Assistance, Graphic Design, Study Abroad, Medical Waste, Skin Care). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 127: six dark, repeated or unclear photos replaced (Driving School, Airport Greet, Barber Supply, Roadside Help, Farm Machinery, Immigration). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 128: six dark or unclear photos replaced (Notary Public, Dairy Processing, Tour Charter, Security Services, Visa Service, Farm Software). Details in `note/2026-12-11-sample-photos/README.md`.
-- Sample photos batch 129: six dark or unclear photos replaced (Tour Charter, Airport Greet, Tattoo Studio, Gym & Fitness, Tire Shop, Data Entry). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 129: five dark or unclear photos replaced (Tour Charter, Tattoo Studio, Gym & Fitness, Tire Shop, Data Entry). Details in `note/2026-12-11-sample-photos/README.md`.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

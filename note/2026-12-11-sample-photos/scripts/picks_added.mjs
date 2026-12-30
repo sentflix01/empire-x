@@ -526,8 +526,6 @@ export const A = {
 export const H = {
   // Was "zz6z9WdUJCk", A very dark studio: now Tattooed arms painting a design on paper (batch 129).
   "Tattoo Studio": "id:3peR38cnx9U",
-  // Was "x2k8zuKVx4w", Dark figures in an airport hall: now A traveller in a suit with a suitcase in a bright terminal (batch 129).
-  "Airport Greet": "id:vk0igaraBEY",
   // Was "KW-Mhg8m0Lo", A hand over papers on a dark desk: now A seal stamp and a red wax seal on a white envelope (batch 128).
   "Notary Public": "id:YZbfCjDmNY8",
   // Was "2gONdtG-V0g", a dark car interior: now a driver's view of a sunny open road (batch 127).
