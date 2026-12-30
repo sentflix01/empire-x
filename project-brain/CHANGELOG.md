@@ -1,5 +1,12 @@
 # Project Brain Changelog
 
+## 2026-12-29 — Follow requests: focus moves only after the list is drawn
+
+- Opening Friends from the follow request notice could sometimes leave the page unscrolled and unfocused, because the
+  browser's next frame could come before the list was drawn. The same could happen after Accept or Decline. Both now
+  move focus once the new list is on the page. This also fixes a test that failed now and then on main.
+- Test: `frontend-next/test/friends/followRequests.test.tsx` ("moves focus only after the list is drawn").
+
 ## 2026-12-29 — Payment status checks the reference first; code scanning stays on GitHub's default setup
 
 - The payment status route checks the reference's format before looking it up, otherwise 404. A scan showed this second
