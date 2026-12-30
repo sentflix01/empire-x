@@ -383,6 +383,9 @@ html [data-sonner-toaster][data-sonner-theme="light"] {
 }
 
 body:has([aria-modal="true"]) [data-floating-launcher] { display: none; }
+/* A small popup that is not a modal window (the feed's distance): on a phone
+   the floating buttons covered its slider. */
+body:has([data-hides-launchers]) [data-floating-launcher] { display: none; }
 /* In Studio below 1024 px they covered form fields and the tab bar; Studio's
    More menu offers the page guide and the assistant instead. */
 @media (max-width: 1023px) {

@@ -14,6 +14,10 @@ Newly introduced as part of recent development; see source and git history for t
 
 ## 3. What does it do?
 
+The full-width distance control of Search, the Home map and Nearby. The Business
+feed uses the compact `DistanceStepper.tsx`, which shares its steps and its
+pause before reporting (`useSettledDistance`).
+
 Extracted facts (auto):
 - Lines: ~92
 

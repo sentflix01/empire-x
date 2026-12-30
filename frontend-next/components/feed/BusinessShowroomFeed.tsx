@@ -24,7 +24,7 @@ import { businessToFeedBusiness, showroomToFeedBusiness, spotlightSectionsOf } f
 import { useTranslation } from 'react-i18next';
 import i18n from 'i18next';
 import { RatingSummary } from '@/components/ui/Stars';
-import DistanceRange from '@/components/ui/DistanceRange';
+import DistanceStepper from '@/components/ui/DistanceStepper';
 import { fetchBusinessFeed, type BusinessFeedSort, type FeedRelationship } from '@/lib/api/feed';
 import { useViewerLocation, type ViewerLocation } from '@/hooks/useViewerLocation';
 import { DemoBadge } from '@/components/profile/DemoBadge';
@@ -485,23 +485,44 @@ interface BusinessShowroomFeedProps {
 }
 
 
-/** "Near you" / "Newest" for the Business feed. */
-function FeedSortSwitch({ sort, locating, onChange }: { sort: BusinessFeedSort; locating: boolean; onChange: (sort: BusinessFeedSort) => void }) {
+/**
+ * "Near you" / "Newest" for the Business feed. While "Near you" is on, its pill
+ * also holds the distance (− 10 km +), so the choice takes no row of its own.
+ */
+function FeedSortSwitch({ sort, locating, onChange, radius, onRadiusChange }: {
+  sort: BusinessFeedSort;
+  locating: boolean;
+  onChange: (sort: BusinessFeedSort) => void;
+  radius: number | null;
+  onRadiusChange: (km: number | null) => void;
+}) {
   const { t } = useTranslation();
-  const option = (value: BusinessFeedSort, label: string, icon: React.ReactNode) => (
-    <button
-      type="button"
-      aria-pressed={sort === value}
-      onClick={() => onChange(value)}
-      className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition ${sort === value ? 'bg-primary text-primary-foreground' : 'bg-secondary text-foreground hover:bg-secondary/80'}`}
-    >
-      {icon}{label}
-    </button>
-  );
+  const near = sort === 'nearest';
+  const pill = (on: boolean) => `rounded-full text-sm font-semibold transition ${on ? 'bg-primary text-primary-foreground' : 'bg-secondary text-foreground hover:bg-secondary/80'}`;
   return (
-    <div className="mb-3 flex items-center gap-2" role="group" aria-label={t('feed.sortBusinesses', 'Sort businesses')}>
-      {option('nearest', t('feed.nearYou', 'Near you'), locating ? <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" /> : <MapPin className="h-3.5 w-3.5" aria-hidden="true" />)}
-      {option('recent', t('feed.newest', 'Newest'), null)}
+    <div className="mb-3 flex flex-wrap items-center gap-2" role="group" aria-label={t('feed.sortBusinesses', 'Sort businesses')}>
+      <div className={`inline-flex items-center ${pill(near)}`}>
+        <button
+          type="button"
+          aria-pressed={near}
+          onClick={() => onChange('nearest')}
+          className={`inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full pl-3.5 ${near ? 'pr-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current' : 'pr-3.5'}`}
+        >
+          {locating
+            ? <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+            : <MapPin className={`h-3.5 w-3.5 ${near ? 'max-[400px]:hidden' : ''}`} aria-hidden="true" />}
+          {t('feed.nearYou', 'Near you')}
+        </button>
+        {near && (
+          <>
+            <span className="h-4 w-px bg-current opacity-50" aria-hidden="true" />
+            <DistanceStepper id="feed-distance" value={radius} onChange={onRadiusChange} />
+          </>
+        )}
+      </div>
+      <button type="button" aria-pressed={sort === 'recent'} onClick={() => onChange('recent')} className={`inline-flex h-9 items-center px-3.5 ${pill(sort === 'recent')}`}>
+        {t('feed.newest', 'Newest')}
+      </button>
     </div>
   );
 }
@@ -715,10 +736,7 @@ export default function BusinessShowroomFeed({ profile, currentUser, businesses:
   // viewer can always look farther.
   const feedControls = isFeedMode ? (
     <>
-      <FeedSortSwitch sort={feedSort} locating={locationStatus === 'locating'} onChange={chooseSort} />
-      {feedSort === 'nearest' && (
-        <DistanceRange id="feed-distance" value={feedRadius} onChange={chooseRadius} allowAnywhere defaultKm={10} className="mb-3 rounded-2xl border border-border/50 bg-card p-3" />
-      )}
+      <FeedSortSwitch sort={feedSort} locating={locationStatus === 'locating'} onChange={chooseSort} radius={feedRadius} onRadiusChange={chooseRadius} />
       {feedSort === 'nearest' && locationStatus === 'fallback' && (
         <p className="mb-3 text-xs text-muted-foreground" role="status">{t('feed.defaultLocation', 'We could not get your location, so distances are from central Addis Ababa.')}</p>
       )}

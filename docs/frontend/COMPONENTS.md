@@ -230,6 +230,15 @@ never changes the video), dots, and the WAI-ARIA carousel pattern (decision
 Re-render clips with `node scripts/promo/render.mjs` after editing
 `scripts/promo/scenes/` (decision 2026-11-11 in `project-brain/DECISIONS.md`).
 
+### Distance controls
+`components/ui/DistanceRange.tsx` is the full-width control (Search, Home map,
+Nearby). `components/ui/DistanceStepper.tsx` is the compact one for a toolbar:
+−, the distance, +, with the slider and "Anywhere" in a popup behind the
+distance. It takes its colours from its parent, so it can sit inside a pill (the
+Business feed's "Near you"). + at 100 km goes to "Anywhere"; − leaves it for
+`defaultKm`. Both report a change 400 ms after the last one. A non-modal popup
+that the floating buttons would cover sets `data-hides-launchers`.
+
 ### Feed banner slider
 ```tsx
 import FeedBanner from '@/components/feed/FeedBanner'
