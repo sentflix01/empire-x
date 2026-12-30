@@ -9,6 +9,14 @@
 - The signed-in accessibility test opened `/privacy-security`, which does not exist. It now opens `/privacy`, and
   `/wallet` too (`frontend-next/e2e/signed-in-a11y.spec.ts`).
 
+## 2026-12-29 — Privacy settings always come from your own profile
+
+- A person with a business profile has several profile rows. "Who can message me", online status, the default comment
+  setting, the Privacy screen and the "Latest news" website section read whichever row came first, so a business
+  profile with the open defaults could override what the person chose. All now read the personal profile
+  (`ownProfileSql` in `backend/lib/personProfile.ts`).
+- Tests: `backend/test/db/privacyProfile.db.test.js`, `backend/test/db/siteNews.db.test.js`.
+
 ## 2026-12-29 — Follow requests: focus moves only after the list is drawn
 
 - Opening Friends from the follow request notice could sometimes leave the page unscrolled and unfocused, because the
@@ -23,10 +31,21 @@
 - Owner decision: keep GitHub's default CodeQL setup. It cannot skip test files, so alerts in tests are dismissed as
   "Used in tests" (`note/2026-12-22-code-scanning/README.md`, "Update, 29 December 2026").
 
+## 2026-12-29 — Outbound requests check the address they connect to
+
+- Webhooks and external data sources check the server address at the moment of connecting, so a hostile DNS server can no
+  longer switch to a private address after the check. Replies are capped at 2 MB (64 KB for webhooks). Closes TD-030.
+
 ## 2026-12-29 — The landing page says "Social feed" everywhere
 
 - Owner decision (DECISIONS 2026-12-25, update of 29 Dec): the two-feeds lead, the "Two feeds" card and the animation's
   description now match the "Social feed" caption, in English and Amharic.
+
+## 2026-12-29 — On phones, the landing page's floating buttons tuck aside while you scroll down
+
+- Page Guide and AI Assistant slide into the side margin on scrolling down and come back on scrolling up, so they no
+  longer cover the ends of lines while reading (DECISIONS 2026-12-29). Dragged buttons, computers and other pages are
+  unchanged. Tests: `frontend-next/test/AiAssistant.tuck.test.tsx`, `frontend-next/e2e/landing-hero-fit.spec.ts`.
 
 ## 2026-12-28 — Follow requests, part 2: the screens (QA pass 3, T-22)
 
@@ -497,6 +516,7 @@
 - Sample photos batch 124: seven dark or unclear photos replaced (Computer Training, Cosmetic Dentistry, Dairy Processing, Teacher Training, Fish Farm, Event Equipment, Bicycle Shop). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 125: eight dark, blurred or repeated photos replaced (Home Healthcare, Pilgrimage Tour, Aviation Training, Courier Service, Building Inspection, Farm Machinery, Fire Safety, Gym & Fitness). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 126: six dark, blurred or misleading photos replaced (Music Instruments, License Assistance, Graphic Design, Study Abroad, Medical Waste, Skin Care). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 127: six dark, repeated or unclear photos replaced (Driving School, Airport Greet, Barber Supply, Roadside Help, Farm Machinery, Immigration). Details in `note/2026-12-11-sample-photos/README.md`.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
