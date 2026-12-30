@@ -15,7 +15,7 @@ export interface BusinessOverviewItem {
   type: string | null;
   visibility: 'public' | 'private';
   website: { id: string; slug: string | null; section_types: string[] } | null;
-  website_state: 'no_website' | 'draft' | 'live' | 'members_only' | 'hidden';
+  website_state: 'no_website' | 'draft' | 'live' | 'members_only' | 'hidden' | 'taken_down';
   plan: { tier: string; active: boolean; ends_at: string | null };
   todo: TodoCounts;
   out_of_stock: number;

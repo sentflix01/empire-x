@@ -22,6 +22,7 @@ interface Site {
   sections?: unknown;
   business_id?: string | null;
   updated_at?: string;
+  removed_at?: string | null;
 }
 
 interface Props {
@@ -66,6 +67,7 @@ export default function WebsiteSectionsPanel({ businessCategory, businessId }: P
 
   const published = useMemo(() => (sites ?? []).filter((s) => s.status === 'published'), [sites]);
   const draft = useMemo(() => (sites ?? []).find((s) => s.status === 'draft'), [sites]);
+  const down = useMemo(() => (sites ?? []).find((s) => s.removed_at), [sites]);
   const site = published.find((s) => s.id === siteId) ?? published[0];
 
   // Load the chosen site's sections into the editor.
@@ -124,21 +126,23 @@ export default function WebsiteSectionsPanel({ businessCategory, businessId }: P
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0 flex-1">
             <p className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
-              <BrandLogo className="h-4 w-4" /> {draft ? t('website.isDraft') : t('website.nonePublished')}
+              <BrandLogo className="h-4 w-4" /> {down ? t('site.view.takenDownOwner') : draft ? t('website.isDraft') : t('website.nonePublished')}
             </p>
             <p className="mt-0.5 text-xs text-muted-foreground">
               {loadError
                 ? t('website.loadFailed')
+                : down
+                  ? t('websiteStatus.takenDownBody')
                 : draft
                   ? t('website.finishDraft')
                   : t('website.buildHint')}
             </p>
           </div>
           <Link data-page-guide="website-build"
-            href={draft ? `/showroom/create?edit=${draft.id}` : studioCreateHref(businessCategory)}
+            href={down ? `/showrooms/${down.id}` : draft ? `/showroom/create?edit=${draft.id}` : studioCreateHref(businessCategory)}
             className="inline-flex h-9 shrink-0 items-center rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground hover:bg-primary-hover"
           >
-            {draft ? t('website.continueStudio') : t('website.build')}
+            {down ? t('websiteStatus.seeWhy') : draft ? t('website.continueStudio') : t('website.build')}
           </Link>
         </div>
       </div>
