@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+vi.mock('react-i18next', async () => (await import('@/test/utils/i18nMock')).reactI18nextMock);
 import { render, screen } from '@testing-library/react';
 import MissingHint, { missing } from '@/components/ui/MissingHint';
 
