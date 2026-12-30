@@ -398,6 +398,12 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
           </div>
         </div>
 
+        {isOwner && showroom.hidden_from_customers === true && (
+          <p role="status" className="mb-4 rounded-2xl border border-destructive/30 bg-destructive-subtle px-4 py-3 text-sm text-destructive">
+            {t('myBusiness.stateHelp.hidden')}{' '}
+            <Link href={`/business/subscription?businessId=${encodeURIComponent(String(showroom.business_id ?? ''))}`} className="font-semibold underline underline-offset-2">{t('myBusiness.renewPlan')}</Link>
+          </p>
+        )}
         {isOwner && (
           <div className="mb-4">
             <OwnerSiteActions

@@ -2,15 +2,13 @@
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import React, { useState, useEffect, useCallback } from "react";
-import { entities, type Business, type Order, type Product, type Showroom, type UserProfile } from "@/lib/api/entities";
+import { entities, type Business, type Product, type Showroom, type UserProfile } from "@/lib/api/entities";
 import type { AuthUser } from "@/lib/AuthContext";
 import { sectionList } from "@/lib/showroomSectionsCodec";
 
-import { Mail, Phone, MapPin, ShoppingBag, Plus, Edit2, MessageSquare, ExternalLink, BedDouble, Map as MapIcon, GraduationCap, PackageSearch } from "lucide-react";
-import { quoteMode } from "@/lib/transport";
+import { Mail, Phone, MapPin, MessageSquare, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import BrandLogo from "@/components/brand/BrandLogo";
-import { Badge } from "@/components/ui/badge";
 import PurchaseModal from "@/components/checkout/PurchaseModal";
 
 type PurchaseItem = React.ComponentProps<typeof PurchaseModal>['item'];
@@ -20,7 +18,6 @@ import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import SafeImage from "@/components/ui/SafeImage";
 import WebsiteStatusBanner from "@/components/profile/WebsiteStatusBanner";
 import { themeTextStyle, fillForWhiteText } from '@/lib/contrast';
-import { formatAmount } from '@/lib/money';
 import { RatingSummary } from '@/components/ui/Stars';
 import BusinessReviews from '@/components/business/BusinessReviews';
 import ReportButton from '@/components/feed/ReportButton';
@@ -52,7 +49,6 @@ export default function BusinessProfile({ profile, business, user, isOwner }: Bu
   const { t } = useTranslation();
   const [products, setProducts] = useState<Product[]>([]);
   const [site, setSite] = useState<Showroom | null>(null);
-  const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [purchaseItem, setPurchaseItem] = useState<PurchaseItem | null>(null);
 
@@ -66,19 +62,17 @@ export default function BusinessProfile({ profile, business, user, isOwner }: Bu
 
   const loadData = useCallback(async () => {
     setLoading(true);
-    const [prods, ords, sites] = await Promise.all([
+    const [prods, sites] = await Promise.all([
       // This business's products only, when the owner has a business record (audit F-007).
       entities.Product.filter({ seller_id: profile.user_id, status: "active", ...(business?.id ? { for_business: business.id } : {}) }, "-created_at", 50).catch(() => []),
-      isOwner ? entities.Order.filter({ seller_id: profile.user_id }, "-created_at", 10).catch(() => []) : Promise.resolve([]),
       business?.id
         ? entities.Showroom.filter({ owner_id: profile.user_id, status: "published" }, "-updated_at", 50).catch(() => [] as Showroom[])
         : Promise.resolve([] as Showroom[]),
     ]);
     setProducts(prods);
-    setOrders(ords);
     setSite(pickPublishedSite(sites, business?.id));
     setLoading(false);
-  }, [profile.user_id, isOwner, business?.id]);
+  }, [profile.user_id, business?.id]);
 
   useEffect(() => {
     loadData();
@@ -93,10 +87,9 @@ export default function BusinessProfile({ profile, business, user, isOwner }: Bu
   const siteContactIdx = site ? sections.findIndex(s => s?.type === "contact") : -1;
   const contactHref = siteContactIdx >= 0 ? `#section-${siteContactIdx}` : "#section-contact";
   const sectionProfile = site
-    ? { ...biz, ...site, business_name: site.title || biz.business_name, business_description: site.description ?? biz.business_description, display_name: site.title || biz.business_name }
+    ? { ...biz, ...site, business_name: biz.business_name || site.title, business_description: biz.business_description || site.description, display_name: biz.business_name || site.title }
     : biz;
   const siteSlug = site ? site.slug : biz.showroom_slug;
-  const siteEditId = site ? site.id : biz.showroom_id;
   const hours = (() => { try { return JSON.parse(String(biz.business_hours || "[]")); } catch { return []; } })();
 
   const handleBuy = (product: Record<string, any>) => {
@@ -118,11 +111,14 @@ export default function BusinessProfile({ profile, business, user, isOwner }: Bu
       {/* Mini-Website Container */}
       <div className="bg-card rounded-2xl border border-border/50 overflow-hidden shadow-sm">
         {/* Website Navbar — static, not sticky (sticky causes z-index overlap with contact section) */}
-        <div className="bg-background/95 backdrop-blur-md border-b border-border/50 px-4 py-2.5 flex items-center justify-between gap-2 flex-wrap">
+        <div className="bg-card border-b border-border/50 px-4 py-2.5 flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2 min-w-0">
             {biz.business_logo_url ? (
-              <SafeImage src={biz.business_logo_url} alt={biz.business_name || t('profile.logo')} className="w-7 h-7 rounded-lg object-cover shrink-0"
-                fallback={<div className="w-7 h-7 rounded-lg flex items-center justify-center text-white font-bold text-xs shrink-0" style={{ backgroundColor: fillForWhiteText(themeColor) }}>{biz.business_name?.charAt(0) || "B"}</div>} />
+              /* SafeImage fills its nearest positioned parent: without this box the logo covered the whole bar. */
+              <div className="relative w-7 h-7 rounded-lg overflow-hidden shrink-0">
+                <SafeImage src={biz.business_logo_url} alt={biz.business_name || t('profile.logo')} sizes="28px" className="object-cover"
+                  fallback={<div className="w-full h-full flex items-center justify-center text-white font-bold text-xs" style={{ backgroundColor: fillForWhiteText(themeColor) }}>{biz.business_name?.charAt(0) || "B"}</div>} />
+              </div>
             ) : (
               <div className="w-7 h-7 rounded-lg flex items-center justify-center text-white font-bold text-xs shrink-0" style={{ backgroundColor: fillForWhiteText(themeColor) }}>
                 {biz.business_name?.charAt(0) || "B"}
@@ -139,19 +135,6 @@ export default function BusinessProfile({ profile, business, user, isOwner }: Bu
             {isOwner ? (
               <div className="flex items-center gap-1.5">
                 {siteSlug && <Link href={`/showroom/${siteSlug}`}><Button size="sm" variant="outline" className="rounded-full h-7 text-xs"><ExternalLink className="w-3 h-3 mr-1" /> {t('profile.viewSite')}</Button></Link>}
-                <Link href={siteEditId ? `/showroom/create?edit=${siteEditId}` : `/business/edit?id=${business?.id || ""}`}><Button size="sm" variant="outline" className="rounded-full h-7 text-xs"><Edit2 className="w-3 h-3 mr-1" /> {t('common.edit')}</Button></Link>
-                {(sections.some(s => s.type === "rooms") || biz.business_category === "Hospitality & Tourism") && business?.id && (
-                  <Link href={`/business/rooms?business=${business.id}`}><Button size="sm" variant="outline" className="rounded-full h-7 text-xs"><BedDouble className="w-3 h-3 mr-1" aria-hidden="true" /> {t('profile.rooms')}</Button></Link>
-                )}
-                {(sections.some(s => s.type === "tours") || biz.business_category === "Hospitality & Tourism") && business?.id && (
-                  <Link href={`/business/tours?business=${business.id}`}><Button size="sm" variant="outline" className="rounded-full h-7 text-xs"><MapIcon className="w-3 h-3 mr-1" aria-hidden="true" /> Tours</Button></Link>
-                )}
-                {(sections.some(s => s.type === "parcel_tracking") || quoteMode(biz.business_type) !== null) && business?.id && (
-                  <Link href={`/business/deliveries?business=${business.id}`}><Button size="sm" variant="outline" className="rounded-full h-7 text-xs"><PackageSearch className="w-3 h-3 mr-1" aria-hidden="true" /> Deliveries</Button></Link>
-                )}
-                {(sections.some(s => s.type === "classes") || biz.business_main_category === "Education" || biz.business_category === "Education") && business?.id && (
-                  <Link href={`/business/classes?business=${business.id}`}><Button size="sm" variant="outline" className="rounded-full h-7 text-xs"><GraduationCap className="w-3 h-3 mr-1" aria-hidden="true" /> Classes</Button></Link>
-                )}
               </div>
             ) : (
               <div className="flex items-center gap-1.5">
@@ -229,53 +212,11 @@ export default function BusinessProfile({ profile, business, user, isOwner }: Bu
         </div>
       </div>
 
-      {/* Owner: Analytics Dashboard */}
-      {isOwner && (
-        <div className="mt-4 bg-primary rounded-2xl p-5 text-white flex items-center justify-between">
-          <div>
-            <h3 className="font-display text-lg font-bold">{t('profile.businessAnalytics')}</h3>
-            <p className="text-sm text-white/80 mt-0.5">{t('profile.businessAnalyticsBody')}</p>
-          </div>
-          <Link href={`/analytics${business?.id ? `?business=${business.id}` : ""}`}><Button size="sm" variant="secondary" className="rounded-full">View Analytics</Button></Link>
-        </div>
-      )}
-
-      {/* Owner: Add Product CTA */}
-      {isOwner && products.length === 0 && (
-        <div className="mt-4 bg-primary-subtle rounded-2xl border border-primary/30 p-5 text-center">
-          <ShoppingBag className="w-8 h-8 text-primary mx-auto mb-2" />
-          <h3 className="font-semibold text-sm">{t('profile.addProductsTitle')}</h3>
-          <p className="text-xs text-muted-foreground mt-1 mb-3">{t('profile.addProductsBody')}</p>
-          <Link href="/products/create"><Button size="sm" className="rounded-full bg-primary"><Plus className="w-3 h-3 mr-1" /> {t('profile.addProduct')}</Button></Link>
-        </div>
-      )}
-
-      {/* Owner: Recent Orders */}
-      {isOwner && orders.length > 0 && (
-        <div className="mt-4 bg-card rounded-2xl border border-border/50 p-5">
-          <h3 className="font-semibold text-sm mb-3">{t('profile.recentOrders')}</h3>
-          <div className="space-y-2">
-            {orders.slice(0, 5).map(o => (
-              <div key={o.id} className="flex items-center justify-between py-2 border-b border-border/30 last:border-0">
-                <div>
-                  <p className="text-sm font-medium">{o.product_title}</p>
-                  <p className="text-xs text-muted-foreground">{o.buyer_name} • {o.quantity}x</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-sm font-bold text-primary">{formatAmount(o.total_price)} {o.currency}</p>
-                  <Badge variant="outline" className="text-[10px] mt-0.5">{o.status}</Badge>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
       {/* Purchase Modal */}
       {purchaseItem && (
         <PurchaseModal
           item={purchaseItem}
-          seller={site ? { ...biz, user_id: site.owner_id ?? profile.user_id, business_name: site.title || biz.business_name } : biz}
+          seller={site ? { ...biz, user_id: site.owner_id ?? profile.user_id, business_name: biz.business_name || site.title } : biz}
           showroomId={site?.id}
           businessId={business?.id ?? null}
           buyer={user ?? undefined}

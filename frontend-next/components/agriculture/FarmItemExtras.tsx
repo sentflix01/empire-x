@@ -16,12 +16,14 @@ import { fillForWhiteText } from '@/lib/contrast';
 import ProSheet from '@/components/professional/ProSheet';
 import { FarmEnquiryForm, LotRequestForm, type LotKind } from './FarmForms';
 import { FactsLine, ValueIn } from '@/components/showroom/ValueText';
+import { useTranslation } from 'react-i18next';
 
 const pill = 'min-h-9 rounded-full px-4 text-xs font-semibold';
 
 export default function FarmItemExtras({ item, name, showroomId, businessName, themeColor, preview = false }: {
   item: FarmItem; name: string; showroomId: string | null; businessName?: string; themeColor: string; preview?: boolean;
 }) {
+  const { t } = useTranslation();
   const units = useFeatureFlag('farm-units', true);
   const lots = useFeatureFlag('export-lots', true);
   const [lotOpen, setLotOpen] = useState<LotKind | null>(null);
@@ -35,39 +37,39 @@ export default function FarmItemExtras({ item, name, showroomId, businessName, t
   return (
     <div className="mt-1 space-y-1.5 text-xs">
       {units && r.unit && (
-        <p data-testid="farm-unit" className="text-muted-foreground">per {r.unit}{r.minOrder ? <> · <ValueIn text={`Minimum ${amountText(r.minOrder, r.unit)}`} value={r.minOrder} /></> : ''}</p>
+        <p data-testid="farm-unit" className="text-muted-foreground">{t('site.farm.per', { unit: r.unit })}{r.minOrder ? <> · <ValueIn text={t('site.farm.minimum', { amount: amountText(r.minOrder, r.unit) })} value={r.minOrder} /></> : ''}</p>
       )}
       {season && (
         <p data-testid="farm-availability" className={`inline-block rounded-full px-2 py-0.5 font-medium ${r.availability === 'soldout' ? 'bg-secondary text-muted-foreground' : 'bg-primary-subtle text-primary'}`}>{season}</p>
       )}
-      {reg && <p data-testid="farm-registration" className="text-muted-foreground"><ValueIn text={`Registration no. ${reg}`} value={reg} /></p>}
+      {reg && <p data-testid="farm-registration" className="text-muted-foreground"><ValueIn text={t('site.farm.registration', { number: reg })} value={reg} /></p>}
       {facts.length > 0 && <p data-testid="farm-lot" className="text-muted-foreground"><FactsLine facts={facts} /></p>}
 
       {lots && r.exportLot && canAsk && (
         <div className="flex flex-wrap justify-center gap-2 pt-1">
-          <button type="button" onClick={() => setLotOpen('sample')} data-testid="lot-sample" aria-label={`Request a sample of ${name}`}
-            className={`${pill} border border-border hover:bg-secondary`}>Request a sample</button>
-          <button type="button" onClick={() => setLotOpen('offer')} data-testid="lot-offer" aria-label={`Ask for an offer on ${name}`}
-            className={`${pill} text-white hover:opacity-90`} style={{ backgroundColor: fillForWhiteText(themeColor) }}>Ask for an offer</button>
+          <button type="button" onClick={() => setLotOpen('sample')} data-testid="lot-sample" aria-label={t('site.farm.sampleOf', { name })}
+            className={`${pill} border border-border hover:bg-secondary`}>{t('site.farm.sample')}</button>
+          <button type="button" onClick={() => setLotOpen('offer')} data-testid="lot-offer" aria-label={t('site.farm.offerOn', { name })}
+            className={`${pill} text-white hover:opacity-90`} style={{ backgroundColor: fillForWhiteText(themeColor) }}>{t('site.farm.offer')}</button>
         </div>
       )}
       {units && r.askFirst && !r.exportLot && canAsk && (
         <div className="flex justify-center pt-1">
-          <button type="button" onClick={() => setAskOpen(true)} data-testid="ask-first" aria-label={`Ask before buying ${name}`}
-            className={`${pill} text-white hover:opacity-90`} style={{ backgroundColor: fillForWhiteText(themeColor) }}>Ask before buying</button>
+          <button type="button" onClick={() => setAskOpen(true)} data-testid="ask-first" aria-label={t('site.farm.askFirstOf', { name })}
+            className={`${pill} text-white hover:opacity-90`} style={{ backgroundColor: fillForWhiteText(themeColor) }}>{t('site.farm.askFirst')}</button>
         </div>
       )}
 
       {lotOpen && (
-        <ProSheet title={lotOpen === 'sample' ? `Sample: ${name}` : `Offer: ${name}`} subtitle={businessName} onClose={() => setLotOpen(null)}>
+        <ProSheet title={lotOpen === 'sample' ? t('site.farm.sampleTitle', { name }) : t('site.farm.offerTitle', { name })} subtitle={businessName} onClose={() => setLotOpen(null)}>
           <LotRequestForm lot={name} kind={lotOpen} showroomId={showroomId} preview={preview} />
         </ProSheet>
       )}
       {askOpen && (
-        <ProSheet title={`Ask about ${name}`} subtitle={businessName} onClose={() => setAskOpen(false)}>
-          <p className="mb-3 text-sm text-muted-foreground">The seller checks what you need (the crop, the pest, the animal) before selling this. Always follow the label.</p>
+        <ProSheet title={t('site.enquiry.askAbout', { name })} subtitle={businessName} onClose={() => setAskOpen(false)}>
+          <p className="mb-3 text-sm text-muted-foreground">{t('site.farm.askFirstNote')}</p>
           <FarmEnquiryForm endpoint="/api/direct-orders/item-enquiry" field="item" name={name} kind="question" showroomId={showroomId} preview={preview}
-            placeholder="For example: which crop and pest it is for, how much land, which animals" />
+            placeholder={t('site.farm.askFirstPlaceholder')} />
         </ProSheet>
       )}
     </div>

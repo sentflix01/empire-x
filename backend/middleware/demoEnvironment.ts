@@ -2,6 +2,7 @@ import jwt from 'jsonwebtoken';
 import type { NextFunction, Request, Response } from 'express';
 import pool, { runWithDatabaseEnvironment } from '../db/pool';
 import { parseFrontendUrls } from '../lib/frontendUrl';
+import { cookieValue } from '../lib/cookies';
 import logger from '../lib/logger';
 
 export const DEMO_SESSION_COOKIE = 'demo_session';
@@ -132,7 +133,7 @@ function isAllowedOrigin(origin: string): boolean {
 export async function demoEnvironmentMiddleware(req: Request, res: Response, next: NextFunction): Promise<void> {
   if (req.path === '/health') { next(); return; }
   const requestedMode = req.get('X-Account-Mode') ?? (req.body as { account_mode?: string } | undefined)?.account_mode;
-  const token = (req.cookies as Record<string, string | undefined> | undefined)?.[DEMO_SESSION_COOKIE];
+  const token = cookieValue(req.get('cookie'), DEMO_SESSION_COOKIE);
   // A deliberate Real sign-in must not be routed through a stale Demo cookie.
   if (token && requestedMode === 'real' && AUTH_RECOVERY_PATHS.has(req.path)) {
     clearDemoSessionCookie(res);

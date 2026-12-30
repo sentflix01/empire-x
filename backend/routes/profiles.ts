@@ -5,6 +5,7 @@ import type { Redis as RedisClient } from 'ioredis';
 import logger from '../lib/logger';
 import pool from '../db/pool';
 import { isBlockedEitherWay, notBlockedSql } from '../lib/socialGraph';
+import { toggleFollow } from '../lib/follows';
 import { requireAuth, optionalAuth } from '../middleware/auth';
 import { SIGN_IN_REQUIRED } from '../lib/siteVisibility';
 import { listRecords, getRecord, createRecord, updateRecord } from '../utils/crud';
@@ -360,44 +361,25 @@ router.patch('/me/ticker', requireAuth, async (req: Request, res: Response) => {
   }
 });
 
+/**
+ * The Follow button (lib/follows.ts). Follows, or unfollows. When the person's posts are not for everyone, it asks
+ * them instead (`requested: true`); pressing again takes the request back.
+ */
 router.post('/follow/:targetUserId', requireAuth, async (req: Request, res: Response) => {
   const { targetUserId } = req.params;
   if (targetUserId === req.user!.id) { res.status(400).json({ error: 'Cannot follow yourself' }); return; }
-  if (await isBlockedEitherWay(req.user!.id, targetUserId)) {
-    // Unfollowing is always allowed; following someone you blocked (or who blocked you) is not.
-    const { rows: already } = await pool.query('SELECT 1 FROM follows WHERE follower_id=$1 AND followed_id=$2', [req.user!.id, targetUserId]);
-    if (!already.length) { res.status(403).json({ error: 'follow_not_allowed', message: 'You can’t follow this person.' }); return; }
-  }
-  const client = await pool.connect();
   try {
-    await client.query('BEGIN');
-    const { rows: existing } = await client.query(
-      'SELECT id FROM follows WHERE follower_id = $1 AND followed_id = $2',
-      [req.user!.id, targetUserId],
-    );
-    if (existing.length) {
-      await client.query('DELETE FROM follows WHERE follower_id = $1 AND followed_id = $2', [req.user!.id, targetUserId]);
-      await Promise.all([
-        client.query('UPDATE user_profiles SET following_count = GREATEST(0, following_count - 1) WHERE user_id = $1', [req.user!.id]),
-        client.query('UPDATE user_profiles SET follower_count = GREATEST(0, follower_count - 1) WHERE user_id = $1', [targetUserId]),
-      ]);
-      await client.query('COMMIT');
-      res.json({ following: false }); return;
+    const { status } = await toggleFollow(req.user!.id, targetUserId);
+    if (status === 'not_found') { res.status(404).json({ error: 'User not found' }); return; }
+    if (status === 'not_allowed') { res.status(403).json({ error: 'follow_not_allowed', message: 'You can’t follow this person.' }); return; }
+    if (status === 'too_many') {
+      res.status(429).json({ error: 'too_many_requests', code: 'FOLLOW_REQUEST_LIMIT', message: 'You have too many follow requests waiting. Cancel some, or wait for an answer.' });
+      return;
     }
-    await client.query('INSERT INTO follows (follower_id, followed_id) VALUES ($1, $2)', [req.user!.id, targetUserId]);
-    await Promise.all([
-      client.query('UPDATE user_profiles SET following_count = following_count + 1 WHERE user_id = $1', [req.user!.id]),
-      client.query('UPDATE user_profiles SET follower_count = follower_count + 1 WHERE user_id = $1', [targetUserId]),
-    ]);
-    await client.query('COMMIT');
-    res.json({ following: true });
+    res.json({ following: status === 'followed', requested: status === 'requested' });
   } catch (err) {
-    // A dead connection makes ROLLBACK itself throw — swallow it so the
-    // original failure still reaches the client as a 500.
-    try { await client.query('ROLLBACK'); } catch { /* connection already gone */ }
+    logger.error({ err: (err as Error).message }, 'Follow failed');
     res.status(500).json({ error: 'Failed to toggle follow' });
-  } finally {
-    client.release();
   }
 });
 

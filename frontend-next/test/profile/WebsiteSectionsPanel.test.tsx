@@ -36,6 +36,9 @@ describe('WebsiteSectionsPanel', () => {
     showroomApi.update.mockResolvedValue({ ...publishedSite });
     render(<WebsiteSectionsPanel />);
     expect(await screen.findByText('Top of your page')).toBeTruthy();
+    // It changes the website's headline, not the business's name.
+    expect(screen.getByLabelText('Website headline')).toHaveValue('Mountain Climb');
+    expect(screen.queryByLabelText('Business name')).toBeNull();
     expect(screen.getByText('About us', { selector: 'span' })).toBeTruthy();
     expect(screen.getByRole('link', { name: /View site/ }).getAttribute('href')).toBe('/showrooms/site-1');
 

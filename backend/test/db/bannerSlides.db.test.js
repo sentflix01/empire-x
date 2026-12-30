@@ -48,6 +48,12 @@ describe('built-in slides', () => {
     }
   });
 
+  it('start with the first slide\'s clip from migrate144 (the phone on the right, clear of the title pill)', async () => {
+    const { NEW_CLIP, NEW_THUMBNAIL } = require('../../db/migrate144');
+    const row = (await pool.query("SELECT clip_url, thumbnail_url FROM banner_slides WHERE builtin_key = 'website'")).rows[0];
+    expect(row).toEqual({ clip_url: NEW_CLIP, thumbnail_url: NEW_THUMBNAIL });
+  });
+
   it('keep their video and cannot be removed, but can be retitled and switched off', async () => {
     const [id] = BUILT_IN[1];
     const media = await request(app).patch(`/api/banner-slides/admin/${id}`).set(auth(admin)).send({ clip_url: 'https://example.com/x.mp4' });
@@ -68,7 +74,7 @@ describe('the public list', () => {
     expect(res.status).toBe(200);
     expect(res.headers['cache-control']).toMatch(/public/);
     const builtIn = res.body.slides.find((s) => s.builtIn === 'website');
-    expect(builtIn).toMatchObject({ kind: 'file', clip: '/promo/banner-1280x480-v2.mp4', captions: { en: '/promo/owner-v3.en.vtt', am: '/promo/owner-v3.am.vtt' } });
+    expect(builtIn).toMatchObject({ kind: 'file', clip: '/promo/banner-website-960x360-v1.mp4', captions: { en: '/promo/owner-v3.en.vtt', am: '/promo/owner-v3.am.vtt' } });
     expect(builtIn.title).toEqual({ en: 'Build your mini website', am: expect.any(String) });
   });
 });

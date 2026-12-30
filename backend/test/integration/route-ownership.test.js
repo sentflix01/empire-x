@@ -168,12 +168,9 @@ describe('route ownership and mass assignment boundaries', () => {
       .get('/api/friends/mutual').set('x-real-only', '1');
 
     expect(response.status).toBe(200);
-    expect(pool.query.mock.calls[0][0].match(/u\.is_seed=FALSE AND u\.is_demo=FALSE/g)).toHaveLength(2);
+    // One filter over every candidate (shared follows and follow-backs); the behaviour is in qaPass3LowFeed.db.test.js.
+    expect(pool.query.mock.calls[0][0].match(/u\.is_seed=FALSE AND u\.is_demo=FALSE/g)).toHaveLength(1);
   });
-
-
-
-
 
   it('does not let profile owners self-verify or change counters and identity', async () => {
     crud.getRecord.mockResolvedValue({ id: '259a1c56-43a1-43c3-80c3-ca7962bcd7fd', user_id: 'user-1' });

@@ -12,12 +12,10 @@
  * report, removal or hold keeps that website or product. Group photos and the
  * photos of a return request belong to the group and the order.
  */
-import defaultPool from '../db/pool';
+import pool from '../db/pool';
 import { isPrivateRef } from './privateFiles';
 import { uploadKey } from './uploadLedger';
 import { retainedSql } from './moderationRetention';
-
-interface Queryable { query: (sql: string, params?: unknown[]) => Promise<{ rows: unknown[] }> }
 
 /** Content: [table, owner column, column with one file, extra filter]. Rows of the owner count too. */
 const CONTENT: Array<[string, string, string, string?]> = [
@@ -65,7 +63,7 @@ const keySql = (column: string): string => `split_part(split_part(${column}, '?'
  * shop and catalogue, each with one other account that uses it (null when only
  * kept evidence of `ownerId` does).
  */
-export async function filesInUse(refs: string[], ownerId: string, db: Queryable = defaultPool): Promise<Map<string, string | null>> {
+export async function filesInUse(refs: string[], ownerId: string): Promise<Map<string, string | null>> {
   const used = new Map<string, string | null>();
   if (!refs.length) return used;
   const keys = refs.map((r) => (isPrivateRef(r) ? r : uploadKey(r)));
@@ -86,12 +84,22 @@ export async function filesInUse(refs: string[], ownerId: string, db: Queryable 
     `SELECT f.ref, NULL::uuid FROM evidence_holds t JOIN files f ON f.ref = ANY(t.file_refs)
       WHERE t.released_at IS NULL AND t.hold_until > NOW()`,
   ];
-  const { rows } = await db.query(
-    `WITH files AS (SELECT * FROM unnest($1::text[], $2::text[], $3::text[]) AS u(ref, key, pattern))
+  const sql = `WITH files AS (SELECT * FROM unnest($1::text[], $2::text[], $3::text[]) AS u(ref, key, pattern))
      SELECT ref, MIN(user_id::text) FILTER (WHERE user_id <> $4::uuid) AS user_id
-       FROM (${parts.join('\n UNION ALL ')}) uses GROUP BY ref`,
-    [refs, keys, keys.map(contains), ownerId],
-  );
-  for (const r of rows as Array<{ ref: string; user_id: string | null }>) used.set(r.ref, r.user_id);
-  return used;
+       FROM (${parts.join('\n UNION ALL ')}) uses GROUP BY ref`;
+  // With tens of thousands of products, Postgres rates this long query as expensive and first compiles it (JIT):
+  // over 2 seconds for a query that runs in about 0.03. On a slow machine that passes the 10-second statement
+  // limit, and the photos of a deleted account are kept for a retry. SET LOCAL ends with the transaction, so it
+  // is safe behind a connection pooler.
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query('SET LOCAL jit = off');
+    const { rows } = await client.query<{ ref: string; user_id: string | null }>(sql, [refs, keys, keys.map(contains), ownerId]);
+    for (const r of rows) used.set(r.ref, r.user_id);
+    return used;
+  } finally {
+    await client.query('ROLLBACK').catch(() => undefined); // read only: just ends the transaction
+    client.release();
+  }
 }

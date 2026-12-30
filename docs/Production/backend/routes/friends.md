@@ -26,3 +26,8 @@ Friend graph operations: friend request send/accept/reject, friend list retrieva
 **Machine catalog:** `backend/api-catalog.json` (regenerate: `npm run docs:api`).
 
 **Contract:** follows the standard handler pipeline — see `../index.md`.
+
+## Rules added by QA pass 3 (28 Dec 2026)
+
+- `GET /mutual` leaves out blocked (either way), banned and deleted accounts, and people who turned off "appear in search", unless you already follow each other (T-10).
+- The work is limited: your 500 newest follows, 200 followers of each, 500 candidates. For very popular accounts `mutual_count` is a lower bound.

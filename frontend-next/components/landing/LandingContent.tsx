@@ -172,7 +172,7 @@ const FEATURES: Item[] = [
   { key: 'live', title: 'Live for your followers', desc: 'Publish once and it appears in your followers\' feed.', Icon: Rss },
   { key: 'edit', title: 'Change it any time', desc: 'Edit words, prices and photos right on the page, and it updates live.', Icon: Pencil },
   { key: 'offer', title: 'Offer anything', desc: 'Products, services, bookings, or simply your CV.', Icon: LayoutTemplate },
-  { key: 'feeds', title: 'Two feeds', desc: 'The Personal feed for friends, the Business feed for what is around you.', Icon: Layers },
+  { key: 'feeds', title: 'Two feeds', desc: 'The Social feed for friends, the Business feed for what is around you.', Icon: Layers },
   { key: 'orders', title: 'Orders and bookings', desc: 'Every order and booking in one list, with the payments you confirmed.', Icon: ClipboardList },
   { key: 'paid', title: 'Paid straight to you', desc: 'Customers pay you directly. Nodbusiness never holds the money.', Icon: Wallet },
   { key: 'chat', title: 'Chat and reviews', desc: 'Talk before and after, and get reviews once an order is complete.', Icon: MessageCircle },
@@ -350,7 +350,7 @@ function HeroMedia({ tr, onDark = false }: { tr: (key: string, fallback: string)
           className="aspect-[9/16] w-full rounded-[2rem] bg-white"
           sizes="300px"
           buttonClassName="bottom-3 right-3"
-          description={tr('videoDescription', 'How Nodbusiness works, as an animation: a person shares a photo on the Personal feed, builds a website from a template or from sections by adding photos, pasting links and filling forms, publishes it to the Business feed, and customers order, message and pay them directly.')}
+          description={tr('videoDescription', 'How Nodbusiness works, as an animation: a person shares a photo on the Social feed, builds a website from a template or from sections by adding photos, pasting links and filling forms, publishes it to the Business feed, and customers order, message and pay them directly.')}
         />
       </div>
       <div className="mt-[clamp(0.75rem,2.5svh,1.25rem)] space-y-2">
@@ -516,7 +516,7 @@ export default function LandingContent({ templateCount }: { templateCount: numbe
           <div>
             <h2 id="landing-feeds" className={H2}>{tr('feedsTitle', 'One app, two feeds.')}</h2>
             <p className="mt-3 text-lg font-semibold leading-relaxed">{tr('heroOneLine', 'Connect with friends, and discover, chat with, order from and book local businesses, paid straight to the seller.')}</p>
-            <p className="mt-2 text-lg leading-relaxed text-muted-foreground">{tr('feedsLead', 'Share your day with friends in the Personal feed. Switch once, and the Business feed shows the shops, food and rooms around you.')}</p>
+            <p className="mt-2 text-lg leading-relaxed text-muted-foreground">{tr('feedsLead', 'Share your day with friends in the Social feed. Switch once, and the Business feed shows the shops, food and rooms around you.')}</p>
             <ul className="mt-8 space-y-4">
               {[['discovery', 'Friends bring discovery.', 'What your friends share and follow is how you find new places.'],
                 ['trust', 'Profiles and chats bring trust.', 'See who runs the shop, read reviews and ask before you buy.'],

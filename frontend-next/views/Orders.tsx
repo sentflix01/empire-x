@@ -6,10 +6,11 @@ import Link from "next/link";
 import { entities, type Order } from "@/lib/api/entities";
 import { useAuth } from "@/lib/AuthContext";
 import client from "@/lib/api/client";
+import { refreshBusinessWaiting } from "@/lib/useBusinessWaiting";
 import {
   ShoppingBag, Package, Clock, CheckCircle, XCircle,
   Truck, FileDown, RotateCcw, MapPin, ChevronDown, ChevronUp,
-  Plus, AlertCircle, Loader2,
+  Plus, AlertCircle, Loader2, Store,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -396,6 +397,8 @@ function Orders() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const [orders, setOrders]   = useState<Order[]>([]);
+  // Any order loaded or changed here can change the number on the My business button.
+  useEffect(() => { if (orders.length) refreshBusinessWaiting(); }, [orders]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [tab, setTab]         = useState<OrderTab>("selling");
@@ -529,6 +532,9 @@ function Orders() {
   const toggleReturn = (id: string) => setShowReturn(prev => ({ ...prev, [id]: !prev[id] }));
 
   const isSelling = tab === "selling";
+  const businessName = onlyBusiness ? orders.find((o) => o.business_name)?.business_name : undefined;
+  // With orders of more than one business in the list, each says whose it is.
+  const severalBusinesses = isSelling && new Set(orders.map((o) => o.business_name).filter(Boolean)).size > 1;
 
   return (
     <div className="max-w-2xl mx-auto">
@@ -549,7 +555,7 @@ function Orders() {
 
       {isSelling && filtered && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-primary-subtle px-4 py-2 text-sm text-primary-subtle-foreground">
-          <span className="font-medium">{todo ? t(`orders.showingTodo.${todo}`) : t('orders.oneBusiness')}</span>
+          <span className="font-medium">{todo ? t(`orders.showingTodo.${todo}`) : t('orders.oneBusiness')}{businessName ? `: ${businessName}` : ''}</span>
           <button type="button" onClick={() => router.replace('/orders?tab=selling')} className="min-h-8 font-semibold underline underline-offset-2">{t('orders.showAll')}</button>
         </div>
       )}
@@ -617,6 +623,9 @@ function Orders() {
                             ? t('orders.buyer', { name: order.buyer_name || (order.buyer_id && nameMap[order.buyer_id]) || t('orders.unknown') })
                             : t('orders.seller', { name: order.business_name || nameMap[order.seller_id] || order.seller_id.slice(0, 8) + '…' })}
                         </p>
+                        {severalBusinesses && Boolean(order.business_name) && (
+                          <p className="flex items-center gap-1 text-xs text-muted-foreground"><Store className="h-3 w-3 shrink-0" aria-hidden="true" />{String(order.business_name)}</p>
+                        )}
                         <p className="text-xs text-muted-foreground">{fromNow(order.created_at)}</p>
                       </div>
                     </div>

@@ -186,14 +186,14 @@ export default function ProfilePartnerships({ profile }: { profile: ProfileData 
           {ownedStorefronts.map(deal => (
             <div key={deal.id} className="rounded-2xl border border-border/50 bg-card overflow-hidden">
               <div className="flex items-center gap-3 border-b border-border/50 bg-secondary/30 p-4">
-                {deal.business_logo_url ? <SafeImage src={deal.business_logo_url} alt="" className="w-10 h-10 rounded-xl object-cover" /> : <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary flex items-center justify-center"><Store className="w-5 h-5" /></div>}
+                {deal.business_logo_url ? <div className="relative w-10 h-10 rounded-xl overflow-hidden shrink-0"><SafeImage src={deal.business_logo_url} alt="" sizes="40px" className="object-cover" /></div> : <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary flex items-center justify-center"><Store className="w-5 h-5" /></div>}
                 <div className="min-w-0 flex-1"><p className="text-[10px] uppercase tracking-wide text-muted-foreground">{t('partners.storefrontBy', { name: deal.profile_owner_name })}</p><h3 className="font-semibold truncate">{deal.business_name}</h3><p className="text-xs text-muted-foreground">{(Number(deal.commission_rate) * 100).toFixed(1)}% {t('partners.commissionUntil', { date: new Date(deal.ends_at).toLocaleDateString() })}</p></div>
                 <Button size="icon" variant="ghost" aria-label={t('partners.copyLink')} onClick={() => { void navigator.clipboard.writeText(`${window.location.origin}/profile/${profile.user_id}?partner=${deal.share_code}`); toast.success(t('partners.linkCopied')); }}><Copy className="w-4 h-4" /></Button>
               </div>
               {deal.business_description && <p className="px-4 pt-3 text-sm text-muted-foreground">{deal.business_description}</p>}
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-4">
                 {(deal.products ?? []).map(product => <button key={product.id} className="text-left rounded-xl border border-border/50 overflow-hidden hover:border-primary transition-colors" onClick={() => user && setPurchase({ product, partnership: deal })}>
-                  {product.images ? <SafeImage src={(() => { try { return JSON.parse(product.images)[0]; } catch { return product.images; } })()} alt={product.title} className="aspect-square w-full object-cover bg-secondary/30" /> : <div className="aspect-square w-full bg-secondary/30 flex items-center justify-center"><ShoppingBag className="w-7 h-7 text-muted-foreground" /></div>}
+                  {product.images ? <div className="relative aspect-square w-full overflow-hidden bg-secondary/30"><SafeImage src={(() => { try { return JSON.parse(product.images)[0]; } catch { return product.images; } })()} alt={product.title} sizes="(max-width: 640px) 50vw, 220px" className="object-cover" /></div> : <div className="aspect-square w-full bg-secondary/30 flex items-center justify-center"><ShoppingBag className="w-7 h-7 text-muted-foreground" /></div>}
                   <div className="p-2"><p className="text-sm font-medium line-clamp-2">{product.title}</p><p className="text-xs font-bold text-primary mt-1">{Number(product.price).toLocaleString()} {product.currency}</p></div>
                 </button>)}
               </div>

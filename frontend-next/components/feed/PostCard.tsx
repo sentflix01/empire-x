@@ -337,9 +337,9 @@ function PollPost({ post }: { post: Post }) {
     setVoting(true);
     try {
       const { data } = await client.post(`/api/polls/${post.id}/vote`, { option_id: id });
-      setOptions(data.options);
+      if (Array.isArray(data?.poll_options)) setOptions(data.poll_options);
       setVoted(id);
-    } catch { /* ignore */ }
+    } catch (err) { toast.error(apiErrorMessage(err, t('postCard.voteFailed'))); }
     setVoting(false);
   };
 
@@ -388,6 +388,9 @@ function PollPost({ post }: { post: Post }) {
     </div>
   );
 }
+
+/** Top-level comments per request (the server's limit). */
+const COMMENTS_PAGE = 100;
 
 /* ── Main PostCard ───────────────────────────────────── */
 interface PostCardProps {
@@ -473,6 +476,12 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
   const [showAllComments, setShowAllComments] = useState(false);
   const [commentMenuId, setCommentMenuId] = useState<string | null>(null); // emoji+action popup
   const [expandedReplies, setExpandedReplies] = useState<Record<string, boolean>>({});
+  /** Where the next page of comments starts; null when everything is loaded. */
+  const [nextComments, setNextComments] = useState<Comment | null>(null);
+  /** Per thread: the last reply the server sent, where its next page starts. */
+  const [lastReply, setLastReply] = useState<Record<string, Comment>>({});
+  /** The list being loaded: 'comments', or the id of a thread. */
+  const [loadingMore, setLoadingMore] = useState<string | null>(null);
   // Controlled text for each reply input, keyed by comment id
   const [replyTexts, setReplyTexts] = useState<Record<string, string>>({});
   // Cached profile data for comment authors (business_name + is_verified + verification_type)
@@ -554,30 +563,82 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
     }
   };
 
+  // Batch-fetch business profiles for comment authors
+  const loadAuthorProfiles = (rows: Comment[]) => {
+    const uniqueAuthorIds = [...new Set(rows.map(c => c.author_id).filter((id): id is string => Boolean(id)))];
+    Promise.all(
+      uniqueAuthorIds.map(id =>
+        loadUserProfiles(id)
+          .then((p: Profile[]) => ({ id, profile: p[0] ?? null }))
+          .catch(() => ({ id, profile: null }))
+      )
+    ).then(results => {
+      const map: Record<string, { business_name?: string; is_verified?: boolean; verification_type?: string }> = {};
+      results.forEach(({ id, profile }) => {
+        if (profile) map[id] = { business_name: (profile as any).business_name ?? undefined, is_verified: (profile as any).is_verified ?? undefined, verification_type: (profile as any).verification_type ?? undefined };
+      });
+      setCommentAuthorProfiles(prev => ({ ...prev, ...map }));
+    }).catch(() => {});
+  };
+
+  /** Remember where the next pages start. Cursors come from server pages only, never from a comment typed here. */
+  const rememberPage = (rows: Comment[]) => {
+    const roots = rows.filter(c => !c.parent_id);
+    setNextComments(roots.length >= COMMENTS_PAGE ? roots[roots.length - 1] : null);
+    const last: Record<string, Comment> = {};
+    rows.forEach(c => { if (c.parent_id) last[c.parent_id] = c; });
+    setLastReply(prev => ({ ...prev, ...last }));
+  };
+
+  /** Add a page, in time order. A comment typed here may come again with a later page. */
+  const mergeComments = (rows: Comment[]) => setComments(prev => {
+    const fresh = new Set(rows.map(c => c.id));
+    const at = (c: Comment) => new Date(c.created_at ?? 0).getTime();
+    return [...prev.filter(c => !fresh.has(c.id)), ...rows].sort((x, y) => at(x) - at(y) || (x.id < y.id ? -1 : 1));
+  });
+
+  const handleLoadMoreComments = async () => {
+    if (!nextComments || loadingMore) return;
+    setLoadingMore('comments');
+    try {
+      const rows = await entities.Comment.page(post.id, { after: nextComments, limit: COMMENTS_PAGE }) as Comment[];
+      mergeComments(rows);
+      rememberPage(rows);
+      loadAuthorProfiles(rows);
+    } catch (err) { toast.error(apiErrorMessage(err, t('postCard.loadMoreFailed'))); }
+    setLoadingMore(null);
+  };
+
+  const handleLoadMoreReplies = async (root: Comment) => {
+    if (loadingMore) return;
+    setLoadingMore(root.id);
+    try {
+      const rows = await entities.Comment.page(post.id, { after: lastReply[root.id], parentId: root.id, limit: COMMENTS_PAGE }) as Comment[];
+      mergeComments(rows);
+      if (rows.length) setLastReply(prev => ({ ...prev, [root.id]: rows[rows.length - 1] }));
+      // The last page: the count is now what is on the screen (replies may have been deleted meanwhile).
+      if (rows.length < COMMENTS_PAGE) {
+        const known = new Set([...(repliesByParent[root.id] ?? []), ...rows].map(c => c.id));
+        setComments(prev => prev.map(c => c.id === root.id ? { ...c, reply_count: known.size } : c));
+      }
+      loadAuthorProfiles(rows);
+    } catch (err) { toast.error(apiErrorMessage(err, t('postCard.loadMoreFailed'))); }
+    setLoadingMore(null);
+  };
+
   const handleShowComments = async () => {
     if (!showComments) {
       setLoadingComments(true);
+      setLastReply({});
       try {
-        // Fetch oldest-first so root comments appear in chronological order
-        const rows = await entities.Comment.filter({ post_id: post.id }, 'created_at', 100);
+        // Oldest first, so root comments appear in chronological order
+        const rows = await entities.Comment.filter({ post_id: post.id }, 'created_at', COMMENTS_PAGE) as Comment[];
         setComments(rows);
-        // Batch-fetch business profiles for comment authors
-        const uniqueAuthorIds = [...new Set((rows as Comment[]).map(c => c.author_id).filter((id): id is string => Boolean(id)))];
-        Promise.all(
-          uniqueAuthorIds.map(id =>
-            loadUserProfiles(id)
-              .then((p: Profile[]) => ({ id, profile: p[0] ?? null }))
-              .catch(() => ({ id, profile: null }))
-          )
-        ).then(results => {
-          const map: Record<string, { business_name?: string; is_verified?: boolean; verification_type?: string }> = {};
-          results.forEach(({ id, profile }) => {
-            if (profile) map[id] = { business_name: (profile as any).business_name ?? undefined, is_verified: (profile as any).is_verified ?? undefined, verification_type: (profile as any).verification_type ?? undefined };
-          });
-          setCommentAuthorProfiles(map);
-        }).catch(() => {});
+        rememberPage(rows);
+        loadAuthorProfiles(rows);
       } catch {
         setComments([]);
+        setNextComments(null);
       }
       setLoadingComments(false);
       setShowAllComments(false);
@@ -1213,12 +1274,12 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
                         >
                           {expandedReplies[c.id]
                             ? <><ChevronUp className="w-3 h-3" /> {t('postCard.hideReplies')}</>
-                            : <><ChevronDown className="w-3 h-3" /> {t('postCard.viewReplies', { count: repliesByParent[c.id]?.length || c.reply_count })}</>
+                            : <><ChevronDown className="w-3 h-3" /> {t('postCard.viewReplies', { count: Math.max(repliesByParent[c.id]?.length ?? 0, c.reply_count ?? 0) })}</>
                           }
                         </button>
                         <div
                           className="overflow-hidden transition-[max-height] duration-200 ease-in-out"
-                          style={{ maxHeight: expandedReplies[c.id] ? '2000px' : '0px' }}
+                          style={{ maxHeight: expandedReplies[c.id] ? 'none' : '0px' }}
                         >
                           <div className="mt-2 space-y-2 border-l-2 border-primary/30 pl-3">
                             {(repliesByParent[c.id] ?? []).map(reply => (
@@ -1311,6 +1372,12 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
                                   </div>
                                 </div>
                               ))}
+                              {expandedReplies[c.id] && (c.reply_count ?? 0) > (repliesByParent[c.id]?.length ?? 0) && (
+                                <button type="button" onClick={() => handleLoadMoreReplies(c)} disabled={loadingMore !== null}
+                                  className="min-h-6 text-[11px] font-medium text-primary hover:underline disabled:opacity-60">
+                                  {t('postCard.showMoreReplies')}
+                                </button>
+                              )}
                             </div>
                         </div>
                       </div>
@@ -1326,6 +1393,12 @@ export default function PostCard({ post: postProp, currentUserId, currentUser, f
                     ? <><ChevronUp className="w-3 h-3" /> {t('feed.hideComments')}</>
                     : <><ChevronDown className="w-3 h-3" /> {t('feed.viewMoreComments', { count: rootComments.length - 3 })}</>
                   }
+                </button>
+              )}
+              {showAllComments && nextComments && (
+                <button type="button" onClick={handleLoadMoreComments} disabled={loadingMore !== null}
+                  className="mt-2 block min-h-6 text-xs text-primary hover:underline font-medium disabled:opacity-60">
+                  {t('postCard.loadMoreComments')}
                 </button>
               )}
             </>

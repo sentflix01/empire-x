@@ -4,7 +4,7 @@
 > (`frontend-next/views/ServiceAgreement.tsx`). That text is what users see; this
 > page carries the same facts with the detail the team and counsel need. Change
 > both together.
-> **Last updated:** 2026-12-27 (YouTube videos in the feed banner; 2026-12-24: waiting lists, loyalty cards and memberships added; rebuilt from the code: audit NB-024, NB-025, NB-030,
+> **Last updated:** 2026-12-30 (YouTube videos in the feed banner play by themselves, §4; 2026-12-28: follow requests added to §9; 2026-12-27: YouTube videos in the feed banner; 2026-12-24: waiting lists, loyalty cards and memberships added; rebuilt from the code: audit NB-024, NB-025, NB-030,
 > NB-031; decision 2026-12-09 "Legal texts and community guidelines aligned with the
 > code"). A lawyer should review it before the production clone launches.
 
@@ -82,7 +82,7 @@ setting or the signed data processing terms are not recorded in the repository.
 | Telegram | Notifications, if the person connects it | Chat ID, notification text | `TELEGRAM_BOT_TOKEN`, `backend/routes/telegram.ts` | Global |
 | Sentry | Error monitoring (server and browser) | Error details, user ID; IP and cookies off (`sendDefaultPii: false`) | `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN` | Owner to confirm |
 | OpenStreetMap tile servers | Map images | IP, map area viewed | `frontend-next` map components | EU |
-| YouTube (youtube-nocookie.com) | Videos businesses embed, and YouTube videos in the feed banner (added 2026-12-27; nothing loads until a video is played) | IP when a video is played | `frontend-next/components/showroom/SectionRenderer.tsx`, `frontend-next/components/feed/BannerSlider.tsx` | Global |
+| YouTube (youtube-nocookie.com) | Videos businesses embed, and YouTube videos in the feed banner (added 2026-12-27; since 2026-12-30 they play muted by themselves while their slide is shown, except with reduced motion or data saving) | IP and browser details when a video is played or a YouTube banner slide is shown | `frontend-next/components/showroom/SectionRenderer.tsx`, `frontend-next/components/feed/BannerSlider.tsx` | Global |
 | Open Food Facts | Barcode lookup | The barcode only | `backend/lib/productLookup.ts` | EU |
 
 There is **no Cloudflare proxy or CDN in front of the API** (`docs/architecture/C4.md`).
@@ -130,6 +130,7 @@ decision entry and must be built before launch.
 |---|---|---|---|
 | Account and profile | Until the account is deleted; then deleted or anonymised at once | `anonymizeAccount` in `backend/lib/accountData.ts` runs immediately on `DELETE /api/auth/me`. The business page is hidden, and bank details, keys, connections and newsletter sign-ups are deleted | The website, products and uploaded photos are erased; what a past order or an open case needs stays, emptied or hidden (`backend/lib/shopErasure.ts`). Accounts deleted before this: **Gap**, a separate clean-up |
 | Posts, comments, stories, reactions, follows, saves, notifications, push subscriptions | Until deleted by the person or the account is deleted. Stories shown 24 h. Moderator-removed content hidden at once and kept 180 days after the decision or a closed appeal (1 year for child safety), also after account deletion; reported content until its case ends (corrected 2026-12-24: the text said until account deletion) | Deleted in `DELETE_TABLES`; files removed after commit | Expired stories stay in the database until account deletion (described, not a gap) |
+| Follow requests | Waiting ones until the person answers or you cancel; declined or cancelled ones 30 days, so asking again soon sends no second notice. Deleted with either account | `follow_requests`; daily job `waiting-list-cleanup` (`backend/lib/follows.ts`); only the person asked sees who asked | — |
 | Messages | Until deleted or the account is deleted; others' messages stay in their account | `messages` by `sender_id` deleted on account deletion | — |
 | ID document and selfie | Until the account is deleted (owner decision 2026-11-06) | `verification_requests` and files deleted on account deletion | — (recommendation: delete files after the review decision) |
 | Business page, website, products and uploaded photos | Until deleted by the person or the account is deleted; then erased at once. Items in past orders and reviewed products are emptied and hidden. Files that fail are tried again | `backend/lib/shopErasure.ts`, `backend/lib/accountErasure.ts` | Accounts deleted before 2026-12-24: **Gap**, a separate clean-up |
