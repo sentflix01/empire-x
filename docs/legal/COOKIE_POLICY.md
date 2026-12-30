@@ -3,7 +3,7 @@
 > **Classification:** Public policy (draft until published)
 > **Version:** 1.0
 > **Effective Date:** to be set on publication (owner action; the earlier "October 2026" was never confirmed)
-> **Last Updated:** 2026-12-09 (in-app Cookie tab now shows this table, audit NB-123; §7 no longer points to a cookie settings page or "Clear All Data" button that do not exist). A lawyer should review it before the production clone launches.
+> **Last Updated:** 2026-12-30 (feed banner pause added to the localStorage list; 2026-12-09: in-app Cookie tab now shows this table, audit NB-123; §7 no longer points to a cookie settings page or "Clear All Data" button that do not exist). A lawyer should review it before the production clone launches.
 
 ---
 
@@ -68,7 +68,7 @@ stay in your browser until you clear them.
 
 | Technology | What we keep there |
 |------------|--------------------|
-| **localStorage** | Preferences (theme, language `empire_lang`, guide/tour seen, AI assistant position and chat history, builder drafts, studio panel settings) |
+| **localStorage** | Preferences (theme, language `empire_lang`, guide/tour seen, feed banner paused `nodbusiness_banner_paused`, AI assistant position and chat history, builder drafts, studio panel settings) |
 | **sessionStorage** | Your signed-in user's basic profile for this tab (`nodbusiness-auth`), dismissed banners, splash screen seen |
 | **IndexedDB / local queue** | Messages waiting to be sent while offline (`lib/messageSendQueue.ts`) |
 | **Service worker cache** (`sw.js`) | App files for offline use and push notifications |
