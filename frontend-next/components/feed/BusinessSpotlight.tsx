@@ -230,7 +230,7 @@ export default function BusinessSpotlight({
         )}
         {visitHref && (
           <Link href={visitHref} inert={displayOnly || undefined} className="flex shrink-0 items-center gap-0.5 text-xs font-semibold text-muted-foreground hover:text-foreground">
-            See all <ArrowRight className="h-3 w-3" aria-hidden="true" />
+            {t('spotlight.seeAll')} <ArrowRight className="h-3 w-3" aria-hidden="true" />
           </Link>
         )}
       </div>
@@ -263,7 +263,7 @@ function EmptySpotlight({ rootRef, profile, visitHref, themeColor }: {
       </p>
       {visitHref && (
         <Link href={visitHref} className="inline-flex h-9 w-fit items-center gap-1 rounded-full px-4 text-xs font-semibold text-white" style={{ backgroundColor: fillForWhiteText(themeColor) }}>
-          Visit the business <ArrowRight className="h-3 w-3" aria-hidden="true" />
+          {t('spotlight.visitBusiness')} <ArrowRight className="h-3 w-3" aria-hidden="true" />
         </Link>
       )}
     </section>

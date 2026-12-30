@@ -2110,6 +2110,8 @@
     "hideComments": "Hide comments, {{count}}"
   },
   "spotlight": {
+    "seeAll": "See all",
+    "visitBusiness": "Visit the business",
     "labels": {
       "products": "Products",
       "featured_products": "Featured",
@@ -2200,6 +2202,10 @@
     "visitProfile": "Visit Business Profile",
     "messageName": "Message {{name}}",
     "message": "Message",
+    "visit": "Visit",
+    "scanHint": "Scan with your phone camera to open this business showroom — no account needed",
+    "coverAlt": "{{name}}'s cover",
+    "logoAlt": "{{name}}'s logo",
     "loadFailedServer": "Business profiles could not be loaded right now. Please try again in a moment.",
     "loadFailedConnection": "We could not load business profiles. Check your connection and try again.",
     "emptyTitle": "No published businesses yet",
