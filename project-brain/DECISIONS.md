@@ -4959,7 +4959,7 @@ items in the open list until confirmed.
 ### 2026-12-30 — Design options, step 4: several pages on one website
 
 - **Status:** The option and its level ("more pages: Pro"): proposed 2026-12-23, started on the owner's request (2026-12-30,
-  "Rules OK, start step 4"). The details below: **Proposed (owner to confirm).**
+  "Rules OK, start step 4"). The details below: Accepted by the owner (2026-12-30, "Rules OK, open PR").
 - **Decision:** with Pro a website can have Home and up to six more pages: Shop, Menu, Services, Our work, About, Contact. It
   is still one website: one business, one link, one design, and the same number of products.
 - **How:** in Studio each section except the top has a "Page" choice. "Split into pages" does it for the owner in one tap, and
