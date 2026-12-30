@@ -632,6 +632,8 @@ export const H = {
 // B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.mjs, like H for the hero. Added in
 // batch 22 so that two types no longer share one About photo; picks.mjs keeps the first pick as the record.
 export const B = {
+  // Was "ptVBlniJi50", a recording studio: now a shop wall of acoustic guitars (batch 126).
+  "Music Instruments": "id:osCIMQl6Fu0",
   // Was "_dnc3j1oVlk", a dim field with a tiny tractor: now a planting machine and tractor at work (batch 125).
   "Farm Machinery": "id:i67eFAWqsN8",
   // Was "MfcvBPgCaRQ", a dark shop window: now a bicycle with orange wheels at a white wall (batch 124).
@@ -712,7 +714,8 @@ export const B = {
   // Was "MBv1VJ2Q4-Q", an almost black photo of a lens: now hands opening a film camera on a table (batch 82).
   "Photography Class": "id:sgY6YgXnFs4",
   // Was "eUjufrdx_bM", a dark photo of a passport: now a bright world map covered in pins (batch 82).
-  "Study Abroad": "id:nomAp6_KVXU",
+  // Was "nomAp6_KVXU", a blurred map: now a university building behind a green lawn (batch 126).
+  "Study Abroad": "id:U0dBV_QeiYk",
   // Was "-XE7uhxtUHM", a machine that looks like a water pump: now a row of large green generators (batch 82).
   "Generator Supply": "id:wUuq69GGLnU",
   // Was "9w0xGs9_3G0", glasses on an open book, almost the same photo as Test Prep Center: now a two-language dictionary page (batch 82).
@@ -819,6 +822,8 @@ export const B = {
 // G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 // batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 export const G = {
+  // Was "ZSPBhokqDMc", a blurred notebook: now a bright fan of colour swatches (batch 126).
+  "Graphic Design": {"ZSPBhokqDMc": "id:7RQsi6bxJT4"},
   // Was "VJ2s0c20qCo", a blurred row of weights: now an exercise mat with small weights and a towel (batch 125).
   "Gym & Fitness": {"VJ2s0c20qCo": "id:zBYG9kzN-8s"},
   // Was "Eqz3gGMdTsY", a fire extinguisher in deep shadow: now a green emergency exit sign (batch 125).
@@ -925,7 +930,8 @@ export const G = {
   // Was "DevJkLB3hWE", a few boxes against a dark wall: now hands packing with bubble wrap (batch 107).
   "Moving Service": {"DevJkLB3hWE": "id:omX8D-37Ghg"},
   // Was "9iDicEWzyRs", a bunch of keys: now give way and turn right signs beside a road (batch 107).
-  "License Assistance": {"9iDicEWzyRs": "id:Sx2ivdqR9UE"},
+  // Was "BuTs5lRqsbk", a dark car interior: now a roadside 30 speed limit sign in daylight (batch 126).
+  "License Assistance": {"9iDicEWzyRs": "id:Sx2ivdqR9UE", "BuTs5lRqsbk": "id:jPH059sQQzw"},
   // Was "HQ7xRo6SQ6I", a dark dining corner: now a dormitory with curtained bunk beds (batch 107).
   // Was "fTQUvZwZqtg", a building like a shopping centre: now a room with a bunk bed (batch 109).
   "Hostel": {"HQ7xRo6SQ6I": "id:7-nlXvnjo7E", "fTQUvZwZqtg": "id:MbXiLijWy9w"},
@@ -1014,7 +1020,8 @@ export const G = {
   "Addiction Treatment": {"kubiNW8MceM": "id:EClL92YshcE", "9yI8eQ9mdvY": "id:FoxVv0_ep90", "X5BWooeO4Cw": "id:RY7BZjJflKw"},
   // Was "-olz676A3IU", an empty white corridor: now a yellow waste bin beside an oxygen cylinder (batch 100).
   // Was "zsKFQs2kDpM", pens in a laboratory with a medicine brand name: now three syringes (batch 107).
-  "Medical Waste": {"-olz676A3IU": "id:J4OQbHc1p_0", "zsKFQs2kDpM": "id:1SutQMy6UVU"},
+  // Was "J4OQbHc1p_0", an oxygen bottle on a trolley: now hands putting on blue protective gloves (batch 126).
+  "Medical Waste": {"-olz676A3IU": "id:Sr7YIVy99pA", "zsKFQs2kDpM": "id:1SutQMy6UVU"},
   // Was "0sT9YhNgSEs", an empty meeting room: now rows of desks with computers (batch 100).
   // Was "qr4d407hSjo", a home desk: now a headset on a keyboard (batch 105).
   "Call Center": {"0sT9YhNgSEs": "id:pYlBAu3de0w", "qr4d407hSjo": "id:y2bpSSuGR98"},
@@ -1062,7 +1069,8 @@ export const G = {
   // Was "SdQyRsSwx4Y", a photo credited to the web-address account "Saif71.com": now two blue badminton rackets with a shuttlecock (batch 65).
   "Sports Equipment": {"SdQyRsSwx4Y": "id:h4Kuf-Wz274"},
   // Was "hZ7wSMMWGMA", a photo credited to the brand account "Poko Skincare": now an unlabelled bottle of serum with its dropper on pink (batch 64).
-  "Skin Care": {"hZ7wSMMWGMA": "id:BlcA2-o-7IM"},
+  // Was "dMjkQJs58uo", cosmetics with small printed names: now a plain white serum bottle on marble (batch 126).
+  "Skin Care": {"hZ7wSMMWGMA": "id:BlcA2-o-7IM", "dMjkQJs58uo": "id:WdJ4WnLxyDs"},
   // Was "URnyBZCnlIs", a photo credited to the archive account "Amsterdam City Archives": now a hand sketching a design on paper with a fine pen (batch 64).
   // Was "Gz5eVQzkNrs", a small motor in dark orange light: now a pencil in a drawing compass on squared paper (batch 118).
   "Patent Agent": {"URnyBZCnlIs": "id:v9FQR4tbIq8", "Gz5eVQzkNrs": "id:VSs1yWHiluA"},

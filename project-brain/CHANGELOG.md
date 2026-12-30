@@ -24,6 +24,12 @@
 - Owner decision (DECISIONS 2026-12-25, update of 29 Dec): the two-feeds lead, the "Two feeds" card and the animation's
   description now match the "Social feed" caption, in English and Amharic.
 
+## 2026-12-29 — On phones, the landing page's floating buttons tuck aside while you scroll down
+
+- Page Guide and AI Assistant slide into the side margin on scrolling down and come back on scrolling up, so they no
+  longer cover the ends of lines while reading (DECISIONS 2026-12-29). Dragged buttons, computers and other pages are
+  unchanged. Tests: `frontend-next/test/AiAssistant.tuck.test.tsx`, `frontend-next/e2e/landing-hero-fit.spec.ts`.
+
 ## 2026-12-28 — Follow requests, part 2: the screens (QA pass 3, T-22)
 
 - One Follow button with three states, Follow / Requested / Unfollow, on profiles (new there), Friends and the profile
@@ -492,6 +498,7 @@
 - Sample photos batch 123: five dark or branded photos replaced (Fish Market, Home Healthcare, Metal Fabrication, Photography Class, Lab Supplies). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 124: seven dark or unclear photos replaced (Computer Training, Cosmetic Dentistry, Dairy Processing, Teacher Training, Fish Farm, Event Equipment, Bicycle Shop). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 125: eight dark, blurred or repeated photos replaced (Home Healthcare, Pilgrimage Tour, Aviation Training, Courier Service, Building Inspection, Farm Machinery, Fire Safety, Gym & Fitness). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 126: six dark, blurred or misleading photos replaced (Music Instruments, License Assistance, Graphic Design, Study Abroad, Medical Waste, Skin Care). Details in `note/2026-12-11-sample-photos/README.md`.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
