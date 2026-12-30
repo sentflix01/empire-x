@@ -9,7 +9,7 @@
  */
 import fs from 'node:fs';
 import ExcelJS from 'exceljs';
-import { COL, SHEET, STATUS, STATUS_CHOICES } from './shared.mjs';
+import { COL, SHEET, STATUS, STATUS_CHOICES, matchEdgeSpaces } from './shared.mjs';
 import { KEEP_AS_IS, FIXED_TERMS } from './glossary.mjs';
 
 const FIXED_DATE = new Date('2026-01-01T00:00:00Z');
@@ -35,9 +35,10 @@ export async function readWorkbook(file) {
     if (n === 1) return;
     const id = text(row.getCell(COL.id).value).trim();
     if (!id) return;
+    const english = text(row.getCell(COL.english).value);
     rows.set(id, {
-      english: text(row.getCell(COL.english).value),
-      translation: text(row.getCell(COL.translation).value).trim(),
+      english,
+      translation: matchEdgeSpaces(english, text(row.getCell(COL.translation).value)),
       status: text(row.getCell(COL.status).value).trim(),
       englishWhenDone: text(row.getCell(COL.englishWhenDone).value),
     });

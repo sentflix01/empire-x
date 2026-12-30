@@ -1,6 +1,6 @@
 # Translations
 
-Last updated: 29 December 2026
+Last updated: 30 December 2026
 
 One spreadsheet per language. Each one holds every piece of text in the
 Nodbusiness app, in English and in that language.
@@ -37,6 +37,8 @@ and download it as `.xlsx`.
      bold or form a link. You may move them within the sentence.
    - Rows ending in "count is exactly 1" and "every other count" are the
      singular and plural forms of the same text.
+   - Do not worry about spaces at the start or end of a text. The tools give
+     the translation the same ones as the English.
 7. Use the **Glossary** sheet so key terms (Showroom, Post, Order…) are
    always translated the same way, and brand names stay as written.
 
