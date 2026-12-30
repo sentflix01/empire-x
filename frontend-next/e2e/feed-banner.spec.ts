@@ -59,8 +59,17 @@ test.describe('feed banner', () => {
     await page.getByRole('button', { name: 'Previous video' }).click();
     await expect(title).toHaveText(first ?? '');
     const row = page.getByTestId('banner-position');
-    await row.getByRole('button', { name: 'Pause the slides' }).click();
+    // The arrows stopped the sliding, so the button offers to start it; a second press stops only the slides.
+    const clipPaused = () => page.getByTestId('banner-clip').evaluate((v: HTMLVideoElement) => v.paused);
     await row.getByRole('button', { name: 'Play the slides' }).click();
+    await row.getByRole('button', { name: 'Pause the slides' }).click();
+    await expect(row.getByRole('button', { name: 'Play the slides' })).toBeVisible();
+    await expect.poll(clipPaused).toBe(false);
+    // One click on the video stops it, another plays it.
+    await page.getByRole('button', { name: `Pause the video: ${first}` }).click();
+    await expect.poll(clipPaused).toBe(true);
+    await page.getByRole('button', { name: `Play the video: ${first}` }).press('Enter');
+    await expect.poll(clipPaused).toBe(false);
     expect(await row.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
     await expect(page.locator('[data-floating-launcher]').first()).toBeVisible();
     await page.getByRole('button', { name: `Play: ${first}` }).click();
