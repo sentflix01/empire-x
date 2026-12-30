@@ -51,8 +51,20 @@ describe('page guide auto-open', () => {
   it('opens by itself on a first visit to other pages when the flag is on', async () => {
     nav.pathname = '/feed';
     flag(true);
-    render(<><main id="main-content">Feed</main><PageGuide /></>);
+    render(<><main data-page-guide="feed-content">Feed</main><PageGuide /></>);
     expect(await screen.findByRole('dialog')).toBeTruthy();
+  });
+
+  it('waits for the page before it opens by itself, and never opens over an empty one', async () => {
+    nav.pathname = '/feed';
+    flag(true);
+    const { rerender } = render(<><main>Loading</main><PageGuide /></>);
+    await waitFor(() => expect(http.get).toHaveBeenCalled());
+    await new Promise((r) => setTimeout(r, 400));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByTestId('page-guide-backdrop')).toBeNull();
+    rerender(<><main data-page-guide="feed-content">Feed</main><PageGuide /></>);
+    expect(await screen.findByRole('heading', { name: 'Nodbusiness announcements' })).toBeTruthy();
   });
 
   it('closes when the dimmed backdrop is clicked, so it can never trap the page', async () => {
@@ -69,7 +81,7 @@ describe('page guide auto-open', () => {
   it('stops opening by itself on other pages once someone skips a guide (audit D-20)', async () => {
     nav.pathname = '/feed';
     flag(true);
-    const { unmount } = render(<><main id="main-content">Feed</main><PageGuide /></>);
+    const { unmount } = render(<><main data-page-guide="feed-content">Feed</main><PageGuide /></>);
     const dialog = await screen.findByRole('dialog');
     fireEvent.click(Array.from(dialog.querySelectorAll('button')).find((b) => b.textContent === 'Skip guide')!);
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
@@ -87,13 +99,13 @@ describe('page guide auto-open', () => {
     expect(screen.getByRole('dialog')).toBeTruthy();
   });
 
-  it('stops waiting for a missing target once it unmounts', async () => {
+  it('stops looking at the page once it unmounts', async () => {
     nav.pathname = '/feed';
     flag(false);
     const view = render(<PageGuide />);
     await waitFor(() => expect(http.get).toHaveBeenCalled());
     fireEvent.click(screen.getByRole('button', { name: 'Page guide' }));
-    const query = vi.spyOn(document, 'querySelector');
+    const query = vi.spyOn(document, 'querySelectorAll');
     view.unmount();
     query.mockClear();
     await new Promise((r) => setTimeout(r, 350));

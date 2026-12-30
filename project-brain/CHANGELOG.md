@@ -1,12 +1,11 @@
 # Project Brain Changelog
 
-## 2026-12-29 — Email that cannot be sent fails in seconds, and digests say so
+## 2026-12-29 — Follow requests: focus moves only after the list is drawn
 
-- Render's free plan blocks the email ports 25, 465 and 587. Each email waited 2 minutes for a connection, so the daily
-  digest job ran up to its 20-minute limit and then reported "sent 0" as done. An email now gives up after 15 seconds.
-- The digest job stops after 3 failures in a row, counts what failed, and fails with `digests_not_sent` when nothing
-  could be sent. A module that cannot load is an error too.
-- Emails still need a provider reached over HTTPS: TECHNICAL_DEBT TD-031 (owner to choose).
+- Opening Friends from the follow request notice could sometimes leave the page unscrolled and unfocused, because the
+  browser's next frame could come before the list was drawn. The same could happen after Accept or Decline. Both now
+  move focus once the new list is on the page. This also fixes a test that failed now and then on main.
+- Test: `frontend-next/test/friends/followRequests.test.tsx` ("moves focus only after the list is drawn").
 
 ## 2026-12-29 — Payment status checks the reference first; code scanning stays on GitHub's default setup
 
@@ -19,6 +18,14 @@
 
 - Owner decision (DECISIONS 2026-12-25, update of 29 Dec): the two-feeds lead, the "Two feeds" card and the animation's
   description now match the "Social feed" caption, in English and Amharic.
+
+## 2026-12-29 — Email that cannot be sent fails in seconds, and digests say so
+
+- Render's free plan blocks the email ports 25, 465 and 587. Each email waited 2 minutes for a connection, so the daily
+  digest job ran up to its 20-minute limit and then reported "sent 0" as done. An email now gives up after 15 seconds.
+- The digest job stops after 3 failures in a row, counts what failed, and fails with `digests_not_sent` when nothing
+  could be sent. A module that cannot load is an error too.
+- Emails still need a provider reached over HTTPS: TECHNICAL_DEBT TD-031 (owner to choose).
 
 ## 2026-12-28 — Follow requests, part 2: the screens (QA pass 3, T-22)
 

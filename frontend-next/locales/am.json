@@ -1107,10 +1107,6 @@
         "title": "ሳይመዘገቡ ያስሱ",
         "description": "ወደ ሕዝባዊ ንግዶች እና ሸቀጣ ሸቀጥ ይስሱ። ለተጨማሪ ባህሪያት ኋላ ይመዝገቡ።"
       },
-      "landingStats": {
-        "title": "ምን ይካተታል",
-        "description": "6 የነጋዴ መሳሪያዎች፣ 27+ ቅርጸቶች፣ 24/7 AI ረዳት እና አንድ የተቀናጀ ፕላትፎርም።"
-      },
       "landingModules": {
         "title": "ሁሉም ዝዝ በአንድ ቦታ",
         "description": "እያንዳንዱ ካርድ የፕላትፎርም ሞዱል ነው — Feed, Marketplace, Showrooms, Wallet, Messaging, AI።"
@@ -1132,12 +1128,7 @@
         "description": "ለ Nodbusiness ሂሳብዎ ሊያገናኙ የሚፈልጉትን ኢሜይል ያስገቡ።"
       },
       "registerPassword": {
-        "title": "ምስጢር ቃል ይምረጡ",
-        "description": "ጠንካራ ምስጢር ቃል ይምረጡ። ከዚህ ቀጥሎ ካለው ማረጋገጫ ጋር ይዛሙ።"
-      },
-      "registerConfirm": {
-        "title": "ምስጢር ቃሉን ያረጋግጡ",
-        "description": "ትክክለኛ ምስጢር ቃሉን እንደ ያዘ ሌላ ጊዜ ያስገቡ።"
+        "title": "ምስጢር ቃል ይምረጡ"
       },
       "registerTerms": {
         "title": "የአጠቃቀም ደንቦች",
@@ -1180,24 +1171,11 @@
         "description": "ሂሳብ ካልፈጠሩ Create Account ን ጠቅ ያድርጉ።"
       },
       "onboardWelcome": {
-        "title": "ሰላም! ተቀበሉ",
-        "description": "ይህ ፈጣን ቅርፀት ልምዳዎን ያበጃል። ጥቂት ጊዜ ይወስዳል።"
+        "title": "ሰላም! ተቀበሉ"
       },
       "onboardName": {
         "title": "ስምዎ",
         "description": "ይህ ሌሎች ተጠቃሚዎች በፕላትፎርሙ ላይ የሚያዩዎት ስም ነው።"
-      },
-      "onboardType": {
-        "title": "ሰው ወይም ንግድ?",
-        "description": "ለግዢ እና ፍሰት Personal ይምረጡ፣ ለሽያጭ ወይም ሾውሩም Business ይምረጡ።"
-      },
-      "onboardContinue": {
-        "title": "ወደ Feed ይሂዱ",
-        "description": "ዝግጁ ሲሆኑ Continue ን ጠቅ ያድርጉ። ሁሉንም ኋላ ማዘመን ይቻላል።"
-      },
-      "feedBanner": {
-        "title": "ሾውሩም ይፍጠሩ",
-        "description": "ለንግድዎ ሚኒ ድረ ቤት ለመፍጠር Get Started ን ጠቅ ያድርጉ።"
       },
       "feedContent": {
         "title": "የ Nodbusiness ማስታወቂያዎች",
@@ -1224,8 +1202,7 @@
         "description": "ልጥፍ ለመፃፍ፣ ፎቶ ለማስጨመር ወይም ምርት ለማካፈል ጠቅ ያድርጉ።"
       },
       "feedEnd": {
-        "title": "Feed ጉዞ አለቀ",
-        "description": "Marketplace፣ Messages ወይም Profile ለመክፈት Sidebar ን ያስሱ።"
+        "title": "Feed ጉዞ አለቀ"
       },
       "marketplaceHeading": {
         "title": "ሸቀጣ ሸቀጥ",
@@ -1240,8 +1217,7 @@
         "description": "ምድብ ቺፕ ጠቅ ያድርጉ። \"ሁሉ\" ምድቦቹን ያስወዳዳሉ።"
       },
       "marketplaceProducts": {
-        "title": "ምርት ካርዶች",
-        "description": "ዋጋ እና ሻጭ ይታያሉ። ለዝርዝር ካርዱን ጠቅ ያድርጉ።"
+        "title": "ምርት ካርዶች"
       },
       "marketplaceEnd": {
         "title": "Marketplace ጉዞ አለቀ",
@@ -1258,10 +1234,6 @@
       "searchResults": {
         "title": "ውጤቶችዎ",
         "description": "ለመክፈት ውጤቱን ጠቅ ያድርጉ። ሲጽፉ ይዘምናሉ።"
-      },
-      "searchEmpty": {
-        "title": "ምንም ውጤት አልተገኘም",
-        "description": "ፊደሉን ያረጋግጡ ወይም ሌላ ማጣሪያ ሞክሩ።"
       },
       "profileHeader": {
         "title": "ፕሮፋይልዎ",
@@ -1287,10 +1259,6 @@
       },
       "profileEditBtn": {
         "title": "ፕሮፋይልዎን ያርትዑ"
-      },
-      "profileCreateShowroom": {
-        "title": "ሾውሩም ያክሉ",
-        "description": "+ ቁልፍ ጠቅ ያድርጉ ለንግድዎ አዲስ ሾውሩም ለመፍጠር።"
       },
       "profileEnd": {
         "title": "ፕሮፋይል ጉዞ አለቀ",
@@ -1361,12 +1329,10 @@
         "description": "ሻጮቹ አዘምናሉ — ገዢዎቹ ሁኔታ ያዩዋቸዋሉ።"
       },
       "ordersEnd": {
-        "title": "ትዕዛዝ ጉዞ አለቀ",
-        "description": "ክፍያ ታሪክ ለማየት Wallet ጎብኙ።"
+        "title": "ትዕዛዝ ጉዞ አለቀ"
       },
       "walletBalance": {
-        "title": "የWallet ቀሪ ሂሳብ",
-        "description": "ለ Nodbusiness Wallet ለማውጣት ወይም ለማዛወር ያለ ገንዘብ።"
+        "title": "የWallet ቀሪ ሂሳብ"
       },
       "walletCurrency": {
         "title": "ምንዛሪ ዕይታ",
@@ -1376,21 +1342,8 @@
         "title": "ክፍያ ታሪክ",
         "description": "ሁሉም ክፍያዎች እዚህ ዝርዝር ናቸው።"
       },
-      "walletFilter": {
-        "title": "ጣሪያ",
-        "description": "በቀን፣ ዓይነት ወይም ሁኔታ ያጣሩ።"
-      },
-      "walletTopup": {
-        "title": "ገንዘብ ያስጨምሩ",
-        "description": "Stripe ወይም Chapa ተጠቅሞ ወደ Wallet ያስጨምሩ።"
-      },
-      "walletPayout": {
-        "title": "ያስወጡ",
-        "description": "ቀሪ ሂሳቡ ወደ ባንክ ወይም ሞባይል ብር ያዛውሩ።"
-      },
       "walletEnd": {
-        "title": "Wallet ጉዞ አለቀ",
-        "description": "Wallet ሂሳቡን ቼክ አውት ሲሉ ወይም Subscription ሲከፍሉ ይጠቀሙ።"
+        "title": "Wallet ጉዞ አለቀ"
       },
       "messagesHeader": {
         "title": "ስልኮቻቸዎ",
@@ -1424,10 +1377,6 @@
         "title": "መልዕክት ፃፉ",
         "description": "ፃፍ ወይም Enter / ላኪ ቁልፍ ጠቅ ያድርጉ።"
       },
-      "chatAttachments": {
-        "title": "ፋይል ላኩ",
-        "description": "Attachment icon ጠቅ ያድርጉ ምስል ወይም ፋይል ለሌላ ሰው ለማጋራት።"
-      },
       "chatEnd": {
         "title": "Chat ጉዞ አለቀ",
         "description": "ሌላ ውይይት ለመጀመር ወደ Messages ይምለሱ።"
@@ -1449,20 +1398,14 @@
         "description": "ሁሉ ምልክቶቸን ለማጽዳት ይህን ጠቅ ያድርጉ።"
       },
       "notifEnd": {
-        "title": "ማሳወቂያ ጉዞ አለቀ",
-        "description": "የምርጦ ማሳወቂያዎቸን ለማስተካከል Settings ይሂዱ።"
-      },
-      "friendsHeader": {
-        "title": "ጓደኞቸ እና ተከታዮቸ",
-        "description": "ተከታዮቸ፣ ተከታዮቻቸዎ እና ሊያውቋቸዎ የሚችሉ ሰዎች ይታያሉ።"
+        "title": "ማሳወቂያ ጉዞ አለቀ"
       },
       "friendsTabs": {
         "title": "ትርዝሞቸ ቀያሪ",
         "description": "ተከታዮቸ፣ ተከታዮቻቸዎ እና Suggestions ይቀያዩ።"
       },
       "friendsSuggestions": {
-        "title": "ሊያውቋቸዎ ሰዎቸ",
-        "description": "ሙቱዋዊ ትስስር ያላቸዎ ሰዎቸ ናቸው።"
+        "title": "ሊያውቋቸዎ ሰዎቸ"
       },
       "friendsFollowBtn": {
         "title": "Follow ወይም Unfollow",
@@ -1688,17 +1631,12 @@
         "title": "ስራ ፍጠሩ",
         "description": "Create ጠቅ ያድርጉ። ቀጥሎ ምርት እና ሾውሩም ያክሉ።"
       },
-      "bizCreateEnd": {
-        "title": "ስራ ተፈጠረ",
-        "description": "Showroom ለመፍጠር Showroom Creation ጉዞ ጀምሩ።"
-      },
       "inventoryHeader": {
         "title": "ዕቃ ቋቱዎ",
         "description": "ለዚህ ስራ ያስቀናቁዋቸዉ ሁሉ ምርቶቸ እዚህ ናቸው።"
       },
       "inventoryAddBtn": {
-        "title": "ምርት ያክሉ",
-        "description": "Add Product ጠቅ ያድርጉ አዲስ ምርት ለ Marketplace።"
+        "title": "ምርት ያክሉ"
       },
       "inventorySearch": {
         "title": "ምርቶቸ ፈልጉ",
@@ -1715,10 +1653,6 @@
       "inventoryBulkActions": {
         "title": "ቡድን ዕርምጃዎቸ",
         "description": "ብዙ ምርቶቸ ምረጡ — Publish፣ Archive ወይም Delete።"
-      },
-      "inventoryEnd": {
-        "title": "Inventory ጉዞ አለቀ",
-        "description": "Marketplace ለማምጣት ምርቱ ያስጨምሩ።"
       },
       "productCreateTitle": {
         "title": "ምርት ስም",
@@ -1747,14 +1681,6 @@
       "productCreatePublish": {
         "title": "Publish ወይም Draft",
         "description": "Publish ሕያው ያደርጋሉ። Draft ዝግጁ ሲሆኑ ይሸሸጋሉ።"
-      },
-      "productCreateEnd": {
-        "title": "ምርት ጉዞ አለቀ",
-        "description": "ምርቱ Marketplace ላይ ቀርቧል — Inventory ያስተዳድሩ።"
-      },
-      "scanViewfinder": {
-        "title": "ምርት ይቃኙ",
-        "description": "ካሜራዎ ባርኮድ ወይም QR ኮድ ላይ ያቅዱ።"
       },
       "scanTorch": {
         "description": "ጎዶሎ ቦታ Torch ቁልፍ ጠቅ ያድርጉ ካሜራ መብራቱን ለማብራት።"
