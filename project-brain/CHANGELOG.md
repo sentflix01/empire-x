@@ -1,5 +1,14 @@
 # Project Brain Changelog
 
+## 2026-12-30 — Two accessibility fixes: the profile's Back button, small text on blue
+
+- The Back button on a profile is named by the word it shows, in every language. Its hidden name was English, so voice
+  control in Amharic did not find it (WCAG 2.5.3). The icon-only one on Edit Profile now has an Amharic name.
+- Small text on the blue Privacy and Security header, chat header, Wallet balance and Admin revenue cards is full white:
+  5.2:1 or more, from 2.9 to 3.6:1 (WCAG 1.4.3 asks 4.5:1).
+- The signed-in accessibility test opened `/privacy-security`, which does not exist. It now opens `/privacy`, and
+  `/wallet` too (`frontend-next/e2e/signed-in-a11y.spec.ts`).
+
 ## 2026-12-29 — Payment status checks the reference first; code scanning stays on GitHub's default setup
 
 - The payment status route checks the reference's format before looking it up, otherwise 404. A scan showed this second

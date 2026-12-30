@@ -144,9 +144,9 @@ function Wallet() {
           <h1 className="font-display text-2xl font-bold">{t('wallet.title')}</h1>
         </div>
         <div data-page-guide="wallet-balance" className="bg-primary rounded-2xl p-6 text-white mb-6">
-          <p className="text-sm text-white/70 mb-1">{t('wallet.availableBalance')}</p>
+          <p className="text-sm text-white mb-1">{t('wallet.availableBalance')}</p>
           <p className="text-4xl font-bold">{formatAmount(wallet?.balance) || "0"}</p>
-          <p data-page-guide="wallet-currency" className="text-sm text-white/70 mt-1">{wallet?.currency || "ETB"}</p>
+          <p data-page-guide="wallet-currency" className="text-sm text-white mt-1">{wallet?.currency || "ETB"}</p>
         </div>
         <div data-page-guide="wallet-filter" className="flex gap-1 bg-card rounded-xl border border-border/50 p-1 mb-5">
           {["overview","withdraw"].map(t2=>(

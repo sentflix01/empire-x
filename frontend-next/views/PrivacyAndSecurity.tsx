@@ -191,12 +191,12 @@ function PrivacyAndSecurityView() {
           </div>
           <div>
             <h1 className="font-bold text-lg leading-tight">Privacy &amp; Security</h1>
-            <p className="text-white/75 text-xs">Control your data and account safety</p>
+            <p className="text-white text-xs">Control your data and account safety</p>
           </div>
         </div>
-        <div className="flex items-center gap-1.5 mt-3 bg-white/10 rounded-xl px-3 py-2">
-          <CheckCircle className="w-3.5 h-3.5 text-white/80 shrink-0" />
-          <p className="text-xs text-white/85">Your account is protected. Data encrypted at rest and in transit.</p>
+        <div className="flex items-center gap-1.5 mt-3 bg-black/10 rounded-xl px-3 py-2">
+          <CheckCircle className="w-3.5 h-3.5 text-white shrink-0" />
+          <p className="text-xs text-white">Your account is protected. Data encrypted at rest and in transit.</p>
         </div>
       </div>
 
