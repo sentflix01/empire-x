@@ -48,7 +48,7 @@ When you grant employee options, the cap table changes.
 Investors will inspect this document in detail before investing. It must be:
 - Accurate at all times
 - Consistent with your shareholders register
-- Maintained in your Delaware Corp documents or Ethiopian PLC articles
+- Maintained in the company's own documents (the country is an open owner decision: see `finance/TAX_STRUCTURE.md`)
 
 ---
 
@@ -223,11 +223,11 @@ SAFE terms to know:
 
 Example SAFE conversion:
   SAFE: $50,000 with $1,000,000 cap
-  Seed round: $4,000,000 pre-money, $0.40/share price
-  SAFE price: $1,000,000 / total_shares = ~$0.11/share (using cap)
-  SAFE shares: $50,000 / $0.11 = 454,545 shares
+  Seed round: $4,000,000 pre-money / 10,000,000 shares = $0.40/share
+  SAFE price: $1,000,000 / 10,000,000 shares = $0.10/share (simple pre-money cap)
+  SAFE shares: $50,000 / $0.10 = 500,000 shares
   (vs seed investor who gets: $50,000 / $0.40 = 125,000 shares)
-  → SAFE investor gets 3.6× more shares for same amount — reward for early risk
+  → SAFE investor gets 4× more shares for same amount — reward for early risk
 ```
 
 ---

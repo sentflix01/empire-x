@@ -53,7 +53,7 @@ function run({ businesses, paying: share }, { fx = 1, team = 1, paying = share }
     const marketing = Math.max(MARKETING_MIN, newPayers * COST_PER_NEW_PAYER);
     const spend = serve + line(BILLS, n) + line(TEAM, n) * team + marketing + (m <= 6 ? ONE_OFF / 6 : 0);
     cash += received - spend;
-    rows.push({ m, n, payers, mrr, received, spend, result: received - spend, cash });
+    rows.push({ m, n, payers, newPayers, marketing, mrr, received, spend, result: received - spend, cash });
   }
   return rows;
 }
@@ -81,7 +81,9 @@ console.log('   The old targets at live prices:', [500, 2_500, 10_000].map((p) =
 console.log('E. Normal case, one change at a time');
 console.table([['As modelled', {}], ['Birr loses 25% of its value', { fx: 0.75 }], ['Team costs double', { team: 2 }], ['Half as many sellers pay (3%)', { paying: 0.03 }]].map(([change, o]) => { const rows = run(CASES.Normal, o); return { change, preSeedLasts: lasts(rows, PRE_SEED), neededTo36: r0(-rows[35].cash) }; }));
 
-const free = (1 - 0.06) / 0.06 * UNIT_COST.free;
+// Each payer also has to carry the free businesses beside them, so the honest value of a payer is lower than in C.
+const freeShare = (paying) => (1 - paying) / paying * UNIT_COST.free;
+const free = freeShare(0.06);
 console.log('F. Paying sellers needed to cover a monthly spend, after their own cost and their share of free users:');
 console.table([2_385, 3_385, 17_700].map((s) => ({ monthlySpend: s, paying: Math.ceil(s / (mixed - free)) })));
 console.log('G. One Enterprise contract at ETB 15,000 a month brings, after tax and fee:', net(15_000).toFixed(2));
@@ -90,3 +92,17 @@ console.log('H. Pre-seed budget, 18 months');
 const eighteen = run(CASES.Normal).slice(0, 18);
 const budget = { legal: ONE_OFF, team: r0(eighteen.reduce((s, r) => s + line(TEAM, r.n), 0)), bills: r0(eighteen.reduce((s, r) => s + line(BILLS, r.n), 0)), marketing: 18 * MARKETING_MIN };
 console.log({ ...budget, buffer: PRE_SEED - Object.values(budget).reduce((a, b) => a + b, 0) });
+
+console.log('I. One paying seller after the cost of the free businesses, and what marketing really costs for each new payer');
+console.table(Object.entries(CASES).map(([name, c]) => {
+  const rows = run(c); const left = mixed - freeShare(c.paying); const value = left / CHURN;
+  const perPayer = (from, to) => { const part = rows.slice(from, to); const sum = (k) => part.reduce((a, r) => a + r[k], 0); return r0(sum('marketing') / sum('newPayers')); };
+  return { case: name, left: left.toFixed(2), value: r0(value), valueToCost: (value / COST_PER_NEW_PAYER).toFixed(1), paybackMonths: (COST_PER_NEW_PAYER / left).toFixed(1), aThirdOfValue: r0(value / 3), marketingYear1: perPayer(0, 12), year2: perPayer(12, 24), year3: perPayer(24, 36), threeYears: perPayer(0, 36) };
+}));
+
+console.log('J. Steady state: does any size up to 100,000 businesses break even when team and bills grow as in block 3?');
+console.table(Object.entries(CASES).map(([name, c]) => {
+  const result = (n) => { const p = n * c.paying; return p * (mixed - freeShare(c.paying)) - line(BILLS, n) - line(TEAM, n) - Math.max(MARKETING_MIN, p * CHURN * COST_PER_NEW_PAYER); };
+  const sizes = Array.from({ length: 1_000 }, (_, i) => (i + 1) * 100);
+  return { case: name, breakEvenBusinesses: sizes.find((n) => result(n) >= 0) ?? 'none', oneMoreBusinessBrings: (c.paying * (mixed - freeShare(c.paying))).toFixed(2), teamPerBusinessTo10000: ((TEAM[2][1] - TEAM[1][1]) / (TEAM[2][0] - TEAM[1][0])).toFixed(2), teamPerBusinessAfter: ((TEAM[3][1] - TEAM[2][1]) / (TEAM[3][0] - TEAM[2][0])).toFixed(2), resultAt100000: r0(result(100_000)) };
+}));

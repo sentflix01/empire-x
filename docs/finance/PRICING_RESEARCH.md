@@ -187,7 +187,8 @@ once a team is paid.** To change that:
 ### Marketing
 
 A seller at this price stays about 16 months (6.1% leave each month in similar products). A Premium seller at ETB 700 is
-then worth about $47. A common rule is to spend at most a third: **no more than $16 (about ETB 2,500) to win one paying
+then worth about $47 (before the cost of free websites; after it, the average payer is worth about $30, see
+[FINANCIAL_PROJECTIONS.md](../investor/pitch/FINANCIAL_PROJECTIONS.md)). A common rule is to spend at most a third: **no more than $16 (about ETB 2,500) to win one paying
 seller**, or $10 at ETB 500. That is too little for wide paid advertising, so use Telegram, referrals and visits. The
 $9.75 average in `FINANCIAL_MODEL.md` includes $30–45 channels that this price cannot support.
 

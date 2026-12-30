@@ -49,9 +49,12 @@
    at the end of year 3, and needs about $167,000 over three years.
 2. **$100,000 lasts about two years** with a very small team ($2,000 a month at the start). If the team costs double, it
    lasts 15 months.
-3. **One paying seller is worth having.** After tax, fee and hosting a seller leaves about $3.27 a month, or $54 over
-   the time they stay. That is 3.3 times the $16 we plan to spend to win them.
-4. **A large round needs a second source of income**, or far more sellers. See "What has to change" below.
+3. **One paying seller brings little.** After tax, fee, hosting and the free websites beside it, a seller leaves about
+   $1.83 a month in the normal case, or $30 over the time they stay. That is 1.9 times the planned $16 to win them; the usual
+   target is 3 times.
+4. **Subscriptions do not break even at any size we tested** (up to 100,000 businesses), because the team grows faster than
+   the income.
+5. **A large round needs a second source of income**, or far more sellers. See "What has to change" below.
 
 Run `node docs/finance/investor-model.mjs` to get every number on this page.
 
@@ -69,12 +72,12 @@ Run `node docs/finance/investor-model.mjs` to get every number on this page.
 | Cost of one normal business a month | Free $0.09, Premium $0.77, Pro $2.76 | Pricing research; use is estimated |
 | Shared bills | $385 a month to 1,000 businesses, then growing | Public price pages |
 | Team | $2,000 a month to 1,000 businesses, $8,000 at 10,000 | Very small team in Ethiopia. **Assumption** |
-| Marketing | $1,000 a month, or $16 for each new payer if higher | A third of a Premium seller's value |
+| Marketing | $1,000 a month, or $16 for each new payer if higher | A third of a Premium seller's value, before free websites |
 | Company, trademark and legal work | $15,000 in months 1–6 | [FUNDRAISING_STRATEGY.md](../FUNDRAISING_STRATEGY.md) |
 | Businesses with a website at month 12 / 24 / 36 | Bad 150 / 500 / 1,500; normal 500 / 2,500 / 8,000; good 1,000 / 6,000 / 25,000 | **Assumption, no evidence yet** |
 
 Not counted: Enterprise contracts, dollar-paying sellers, the yearly discount, grants, company tax and changes in
-the birr. **MRR and ARR leave out VAT**, because that money belongs to the tax office.
+the birr. Buyers and monthly users are not in the model, so the 10,000 monthly users goal has no forecast behind it. **MRR and ARR leave out VAT**, because that money belongs to the tax office.
 
 ---
 
@@ -114,7 +117,31 @@ founder would cut costs instead of spending on.
 | Gross margin | 77% | 63% | 73% |
 | Value over the time they stay | $48 | $84 | $54 |
 
-At $16 to win a seller: value to cost is 3.3 to 1, and the cost is paid back in 4.9 months. **None of this is measured.**
+At $16 to win a seller this looks like 3.3 to 1. **Do not quote that alone**: it leaves out the free websites.
+
+### After the cost of free websites
+
+| | Bad | Normal | Good |
+|---|---|---|---|
+| Free websites for each payer | 32 | 16 | 9 |
+| Left each month | $0.29 | $1.83 | $2.44 |
+| Value over the time they stay | $5 | $30 | $40 |
+| Value to cost at $16 | 0.3 to 1 | 1.9 to 1 | 2.5 to 1 |
+| Months to pay back $16 | 54.5 | 8.8 | 6.6 |
+| Most we could spend for 3 to 1 | $2 | $10 | $13 |
+
+### What marketing really costs for each new payer
+
+The budget has a floor of $1,000 a month, so $16 is only reached when many sellers join.
+
+| | Year 1 | Year 2 | Year 3 | Three years |
+|---|---|---|---|---|
+| Bad | $2,215 | $724 | $244 | $507 |
+| Normal | $351 | $70 | $23 | $49 |
+| Good | $108 | $20 | $16 | $20 |
+
+In year 1 this money mostly buys learning, not sellers. **None of this is measured.** Lowering the $16 limit to about $10 is
+an open owner decision; the totals on this page still use $16.
 
 ---
 
@@ -127,7 +154,10 @@ At $16 to win a seller: value to cost is 3.3 to 1, and the cost is paid back in 
 | $10,000 | 2,236 | 37,260 |
 | $25,000 | 5,589 | 93,150 |
 
-- To cover the smallest bills and team ($2,385 a month) we need about 1,310 payers. With marketing, about 1,850.
+- **There is no break-even in the model.** In the normal case one more business brings about $0.11 a month, while the team
+  costs $0.67 more for each business up to 10,000, and $0.30 after that. The good case brings $0.24.
+- If bills and team stayed at the smallest size ($2,385 a month) we would need about 1,310 payers, or 1,850 with marketing.
+  At 6% paying that is about 31,000 businesses, which this team could not serve. Do not call it a break-even point.
 - $25,000 a month, the old Series A trigger, is outside all three cases.
 
 ---

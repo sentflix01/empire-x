@@ -68,7 +68,7 @@ folder (Google Drive or Dropbox) organized clearly.
 Nodbusiness Data Room/
 │
 ├── 01_Company/
-│   ├── Certificate of Incorporation (Ethiopian PLC or Delaware Corp)
+│   ├── Certificate of Incorporation (country not decided yet)
 │   ├── Articles of Association / Bylaws
 │   ├── Board Resolutions
 │   └── Registered Office + TIN
@@ -135,7 +135,8 @@ Nodbusiness Data Room/
 - [ ] Registered office address proof
 - [ ] Board of Directors resolution authorizing fundraising
 - [ ] If Delaware Corp: Certificate of Incorporation + Bylaws
-- [ ] Lawyer's written answer on foreign investors: minimum capital, registration of the money, and share classes
+- [ ] Lawyer's written answer on foreign investors: minimum capital, the exemption in Startup Proclamation 1396/2025, registration of the money, and share classes
+- [ ] Startup certificate from the Ministry of Innovation and Technology, if the company applies for one
 
 ### Cap Table & Equity
 - [ ] Cap table in Carta, Pulley, or Excel — fully diluted
@@ -236,14 +237,15 @@ A: Three-layer answer:
       suites run in CI (quote current counts from the repo, not from this file)
 
 Q: How defensible is this?
-A: Network effects: Each business brings customers. Each customer discovers businesses.
+A: Not very yet. We have no network effect today. The aim is that each business brings buyers
+   and buyers find other businesses.
    Data moat: discovery ranking can improve with engagement data (not tuned yet).
    Patents: none filed (FILING_TRACKER.md); four concepts are drafted.
    (Do not claim a template marketplace or developer ecosystem: neither exists.)
 
 Q: What's the biggest technical risk?
 A: Scale — we're on Render + Vercel + Supabase which is sufficient for early stage but may need upgrading at 100K+ users.
-   Mitigation: Architecture is cloud-agnostic. All data is in external services (Supabase database and Storage; Upstash Redis when configured) so we can migrate compute (Render → AWS/GCP) with zero data loss.
+   Mitigation: Architecture is cloud-agnostic. All data is in external services (Supabase database and Storage; Upstash Redis when configured) so we can migrate compute (Render → AWS/GCP) without moving the data. A move has not been tested.
 ```
 
 ### About the Team
@@ -264,11 +266,16 @@ A: [Honest answer about team history]
 ```text
 Q: What does it cost to win a customer, and what is your churn?
 A: Not measured: there are no paying customers. We plan at most $16 for each paying seller
-   and assume 6.1% leave each month.
+   once channels work, but year 1 is about $350 in the normal case. We assume 6.1% leave each month.
 
 Q: What are your unit economics?
-A: Estimate: a seller leaves $3.27 a month after tax, fee and hosting, or $54 over the time
-   they stay. That is 3.3 to 1 against $16. Gross margin 73%.
+A: Estimate, normal case: after tax, fee, hosting and the free websites beside it, a seller leaves
+   $1.83 a month, or $30 over the time they stay. That is 1.9 to 1 against $16; the usual target is
+   3 to 1. Before free websites it is $3.27, $54 and 3.3 to 1. Gross margin 73%.
+
+Q: When do you break even?
+A: Not on subscriptions alone: the model finds no break-even up to 100,000 businesses, because the
+   team grows faster than the income. The pre-seed money tests a second source of income.
 
 Q: How long does the money last?
 A: $100,000 lasts about 24 months in the normal case, 15 months if the team costs double.
