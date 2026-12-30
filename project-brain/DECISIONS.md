@@ -1918,6 +1918,7 @@ items in the open list until confirmed.
 - **Update 2026-12-15 (showroom builder, part 1 of 2):** The website builder's editor (Studio): `views/ShowroomCreate.tsx`, `components/showroom/studio/*`, the publish dialogs (`PublishBusinessDialog`, `PublishChecklistDialog`), `PhotoField`, `HoursField`, `ProductPicker`, `ShowroomDoctorPanel`, `NewsletterSignupsPanel` and the external data panels (`ExternalDataSourcePanel`, `FieldMapperPanel`, `DataSourceStatusPanel`). 320 strings under `studio.*`, area "Showroom builder (Studio)". Their Amharic drafts went straight into `language/amharic.xlsx` as "Draft - please check" with the new `npm run language:export -- --drafts am=<file.json>` option, so nothing Amharic is live until a reviewer approves it. Kept in English on purpose: the sample template text (the publish check compares against it), opening-hour day names as stored (only their labels are translated), section names in the catalogue and the content-rule topics from `lib/contentRules` (part 2). The publish checklist rows are marked "legal text, needs legal review" for the translator. `test/i18n/usedKeys.test.ts` now also checks that every `tx(key, 'English')` key exists and that its English matches `en.json`; the shared test mock renders `<Trans>` links and bold text as real elements. Part 2: the section catalogue, the published website and showroom pages, and the sample-photo credit line on template cards (`SamplePhotoCreditLine`).
 - **Update 2026-12-15 (showroom builder, part 2a: sections and fields):** The section catalogue (`lib/builderSections.ts`: 51 sections, their purposes, plan notes, field labels, placeholders, hints and "Add …" buttons; 710 strings) is now translatable without changing the catalogue itself, because its keys are stored in published sites, the backend parity test reads it and the sample-text check compares against its placeholders. `lib/sectionText.ts` gives each piece a key under `builder.sections.<section>` and returns a translated copy (`lib/useLocalizedSections.ts` in components); `npm run language:sections` writes the English into `en.json`, and `test/i18n/sectionText.test.ts` fails when the two drift. Field rules (`lib/builderFieldRules.ts`) spot phone and link fields by their English label, so translated fields carry `englishLabel` and the rules keep reading it (`test/showroom/builderFormLanguage.test.tsx`). Also translated: the builder form (`components/showroom/BuilderForm.tsx`), the field-rule messages and the publish messages about sample photos and example text. Amharic: 748 drafts in the workbook, nothing live until approved. Notes for the reviewer: the drafts write example clock times in Ethiopian time ("8am–8pm" → ከጠዋቱ 2 እስከ ምሽቱ 2 ሰዓት) and some example months as Ethiopian months; brand names, prices ("250 ETB"), codes and the Share / Copy link button names stay as they are. Part 2b: the published website and showroom pages.
 - **Update 2026-12-15 (showroom builder, part 2b: published website):** The words the app adds to a published business website and the showroom pages now follow the visitor's language: default section titles and buttons, empty-section notices for the owner, the product catalogue search and filters, the newsletter sign-up, the save button, before-and-after labels, licence dates, the feed announcement preview, the quote request form, the QR welcome, the owner's publish, unpublish and delete actions, the live location, opening hours, menu and offer pieces, the photo credit line and the Showrooms list (`components/showroom/SectionRenderer.tsx`, `NewPieces.tsx`, `BuilderPreview.tsx`, `LiveLocationSection.tsx`, `OwnerSiteActions.tsx`, `QRLandingModal.tsx`, `QrVisitorActions.tsx`, `SamplePhotoCreditLine.tsx`, `WhatsAppFloat.tsx`, `views/ShowroomView.tsx`, `views/Showrooms.tsx`; keys under `site.*`, workbook area "Published website (what visitors see)"). What the owner typed (titles, descriptions, prices, item names) is shown as typed. The request subject and message sent to the business (for example "Appointment request") stay in English on purpose, so the business always receives the same words; the visitor's prefilled message follows their language. Not translated yet: the sections drawn by other components (rooms, tours, classes, cars, homes and animals for sale, parcel tracking, booking and quote forms), the spotlight tab names, and dish tags and units stored with the item. Amharic: 208 drafts in the workbook, nothing live until approved (`test/showroom/siteLanguage.test.tsx` checks that untranslated words fall back to English, never a key). To reverse: revert the change; stored data is untouched.
+- **Update 2026-12-30 (showroom builder, part 3: section blocks):** The section blocks a published website draws with their own components now follow the visitor's language too: rooms and car or machine hire (`components/rooms/RoomsSection.tsx`, `BookingSheet.tsx`), tours (`components/tours/*`), catering and event requests (`components/food/CateringSection.tsx`; the event kinds are shown translated, the stored values stay English), classes, enrolment and school applications (`components/education/*`, including `LearnerFields`, which the appointment sheet also uses), the quote and job application forms (`components/professional/*`), cars, homes and animals for sale with their enquiry forms, parcel tracking (status labels translated by status, falling back to the English the API sends), the tile box counter and the farm forms (`components/transport/*`, `components/construction/*`, `components/agriculture/*`), and the shared "To send, add …" hint under every form (`components/ui/MissingHint.tsx`, with the Amharic list separator ፣). Keys under `site.*` (`site.tours`, `site.rooms`, `site.catering`, `site.booking`, `site.classes`, `site.schedule`, `site.enrol`, `site.school`, `site.quoteForm`, `site.job`, `site.vehicles`, `site.homes`, `site.animals`, `site.farm`, `site.track`, `site.tiles`, `site.enquiry`, `site.missing`, `site.form`). As before, what the owner typed is shown as typed, and what is sent to the business (request and enquiry text, budget bands, the "Event" title of an order) stays English. Amharic: 346 drafts in the workbook, nothing live until approved; the parent's consent (`site.enrol.consent`) and the confidentiality note (`site.quoteForm.confidential`) are marked "legal text, needs legal review". Note for the reviewer: one example date uses an Ethiopian month and year ("For example: September 2027" → መስከረም 2020). Still English: the shared trip, job and farm detail fields inside the quote form (`TripFields`, `JobFields`, `FarmFields`), and text built in `lib/` (farm availability and unit names in `lib/agriculture.ts`, day formatting in `lib/roomDates.ts`, class prices in `lib/education.ts`, `lib/professional.ts`). Tested by `test/showroom/sectionBlocksLanguage.test.tsx`. To reverse: revert the change; stored data is untouched.
 
 ### 2026-12-04 — Backups go to a private bucket of their own; sign-in limits are shared across instances
 
@@ -4780,7 +4781,7 @@ items in the open list until confirmed.
   1.2.2 (captions: the built-in videos have them; an admin's upload or YouTube video is the admin's to caption);
   W3C WAI ARIA Authoring Practices "Carousel" (`aria-roledescription`, live region off while sliding); how Instagram
   and YouTube treat home-feed video (silent autoplay, sound on tap).
-- **Options rejected:** YouTube videos autoplaying in the banner (loads YouTube's player and its cookies for every
+- **Options rejected:** *(Changed 2026-12-30: see "YouTube slides play by themselves in the feed banner".)* YouTube videos autoplaying in the banner (loads YouTube's player and its cookies for every
   visitor, about 1 MB each, before anyone asks); built-in videos only from code (the admin could not reorder or
   switch them off); deleting the built-in clips' old files (kept, as the standing rules say); the dots on the banner
   itself (they covered "Get started" on phones).
@@ -5277,3 +5278,92 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **How to reverse:** remove `useTuckedWhileScrollingDown`, `TUCKED_CLASS` and their uses in `components/AiAssistant.tsx`.
 - **Consequences:** `frontend-next/components/AiAssistant.tsx`, `test/AiAssistant.tuck.test.tsx`,
   `e2e/landing-hero-fit.spec.ts`, `docs/Production/frontend-next/components/AiAssistant.md`.
+
+### 2026-12-30 — One investor model at the live prices; investor documents rebuilt from it
+
+- **Status:** Accepted for the funding plan (owner, 30 Dec 2026, "Confirm the plan"): amounts, order, conditions for the
+  seed round and valuation ranges. The growth cases and team cost are still the agent's assumptions.
+- **Decision owner:** Project owner
+- **Problem:** the investor and finance documents used retired prices and income that does not exist, disagreed on the
+  amount to raise ($500K and $1M), and held claims that were not true (invented traction in a sample email, WhatsApp
+  notifications, a launch boost).
+- **Decision:**
+  - `docs/finance/investor-model.mjs` is the only source of figures. It uses the live prices and the costs in
+    `docs/finance/PRICING_RESEARCH.md`, with bad, normal and good cases.
+  - Raise $100K pre-seed at $500K–$1.5M pre-money. A $500K seed at $2M–$5M only after 10,000 monthly users, 500 published
+    websites and a second source of income. No Series A in the plan.
+  - Board advice in both legal guides: two founder seats and one investor seat.
+- **Result:** subscriptions alone lose money in all three cases. $100K lasts about 24 months in the normal case.
+- **Sources:** `PRICING_RESEARCH.md` section 9; Chambers and Mondaq guides on foreign investment and company form (read as
+  search summaries, a lawyer must confirm); the published post-money SAFE form.
+- **Options rejected:** keeping $500K as the first round (no users or revenue to support it); showing paid boosts or
+  Enterprise contracts as income (not built or not sold).
+- **Open (owner):** the growth cases, team cost, exact price, company country, and which second source of income to test.
+- **How to reverse:** restore `docs/investor/`, `docs/finance/FINANCIAL_MODEL.md` and `docs/README.md` from commit `549ea6c`
+  and remove the model file.
+
+### 2026-12-30 — New scripts are TypeScript or JavaScript; the sample photo scripts move from Python
+
+- **Status:** Accepted (owner, 30 Dec 2026: "yes, add the rule and convert the 12 photo scripts").
+- **Decision owner:** Project owner
+- **Problem:** the app is TypeScript and JavaScript, but 17 helper scripts were written in Python with no recorded reason.
+  Twelve of them write or feed the sample photo files the frontend uses, so the team needed a second language to change them.
+- **Decision:** all new code, scripts included, is TypeScript or JavaScript; another language needs the owner's approval
+  first (`AGENTS.md`). SQL migrations and short shell scripts stay as they are. The 12 sample photo scripts now have
+  `.mjs` versions, which are the ones to use and edit. No new package: contact sheets use `sharp`, already in `frontend-next/`.
+- **Kept:** the 12 Python files stay beside the new ones, marked superseded. The other five Python scripts (three from the
+  audit of 5 Nov, `brief.py`, `budget.py`) stay in Python: they are finished work or rarely used, and the app does not use them.
+- **Checked:** the photo lists hold the same values in the same order; both versions wrote identical library files on the
+  same input. `gen.mjs` was compared on a stand-in search cache, because the real one is not in Git.
+- **Options rejected:** converting all 17 (no gain for finished work); keeping both versions in use (two lists to keep equal).
+- **How to reverse:** copy later changes from the `picks*.mjs` lists back to the `.py` ones, then remove the superseded notes.
+- **Consequences:** `AGENTS.md`, `note/2026-12-11-sample-photos/` (scripts and README), comments in
+  `frontend-next/lib/samplePhotoLibrary.ts`, `samplePhotoCredits.ts` and `sampleCommonsPhotos.ts`.
+
+### 2026-12-30 — YouTube slides play by themselves in the feed banner
+
+- **Status:** Accepted (owner, 30 Dec 2026: "make it auto play the added youtube link on the banner", then "Build a taller
+  banner" once told of YouTube's embed rules). It replaces the "plays only when tapped" part of "The feed banner becomes
+  a video slider the admin manages" (2026-12-27).
+- **Decision owner:** Project owner
+- **Decision:**
+  - A YouTube slide plays muted while it is shown. The player (`youtube-nocookie.com`) loads over the thumbnail only while
+    at least half the picture is on screen, never with reduced motion or data saving. The pause button removes it (WCAG
+    2.2 SC 2.2.2), also when there is one slide. The slide moves on after 6 s, unless someone uses the player.
+  - With a YouTube slide in the list, **every** slide uses a taller 16:9 frame, at least 200 px high, with the title, pause
+    and Get Started below it. One height for all slides keeps the feed from jumping. Uploaded clips are shown whole on
+    blue. Without a YouTube slide the banner is unchanged.
+  - The player hides YouTube's control buttons (`controls=0`; on phones they covered the video) but keeps its own taps. The title opens the player window with sound.
+- **Sources:** YouTube's [Required Minimum Functionality](https://developers.google.com/youtube/terms/required-minimum-functionality):
+  nothing in front of the player, at least 200 by 200 px, autoplay only when more than half is visible, one autoplaying
+  player at a time, and a `Referer`.
+- **Privacy (open, lawyer):** YouTube now receives the IP address of feed visitors when a YouTube slide comes up, before
+  they tap. The published privacy text and `docs/legal/PRIVACY_POLICY.md` §4 say so. Whether this needs consent first is
+  for the lawyer's review.
+- **Options rejected:** the title over the video (first version, same day; against YouTube's rules); a taller frame only on
+  YouTube slides (the feed would jump at every change). An uploaded MP4 stays the choice without YouTube.
+- **Limits:** the banner grows once, when the slide list arrives. A swipe that starts on the YouTube player does not change
+  the slide; the arrows and dots do.
+- **How to reverse:** remove `youtubeSrc` and `tall` in `components/feed/BannerSlider.tsx`; restore the two privacy texts.
+- **Consequences:** `frontend-next/components/feed/BannerSlider.tsx`, `lib/{youtube,bannerSlides}.ts`,
+  `components/admin/BannerSlidesPanel.tsx` (hint), `views/ServiceAgreement.tsx`, `test/feed/bannerSlider.test.tsx`,
+  `docs/frontend/COMPONENTS.md`, `docs/legal/PRIVACY_POLICY.md`.
+
+### 2026-12-30 — The feed banner's pause button is easy to see, stops everything and is remembered
+
+- **Status:** Accepted (owner, 30 Dec 2026: the banner slides by default, "but if user need let pause the slide";
+  "Improve the pause button" after the three changes were described).
+- **Decision owner:** Project owner
+- **Problem:** the pause was a small part of the title pill, uploaded clips went on playing after a pause (WCAG 2.2 SC
+  2.2.2), and the banner slid again on the next visit.
+- **Decision:** the banner still slides by default. A blue round button beside the arrows pauses the slides and the video
+  shown, and starts both again. The choice is kept on the device (`localStorage`, `nodbusiness_banner_paused`) until play
+  is pressed. Moving a slide by hand still only stops the sliding for that visit.
+- **Dots:** below 640 px, more than six slides show "3 / 10" instead of dots; ten dots, two arrows and the pause do not
+  fit a phone.
+- **Options rejected:** a tap on the banner to pause (a tap opens the video); saving the choice to the account (guests
+  have none, and it is a small choice per device).
+- **How to reverse:** `togglePause` and `PAUSED_KEY` in `components/feed/BannerSlider.tsx`.
+- **Consequences:** `frontend-next/components/feed/BannerSlider.tsx`, `test/feed/bannerSlider.test.tsx`,
+  `e2e/feed-banner.spec.ts`, `views/ServiceAgreement.tsx` (Cookie Policy, storage on your device),
+  `docs/frontend/COMPONENTS.md`, `docs/legal/{COOKIE,PRIVACY}_POLICY.md`.

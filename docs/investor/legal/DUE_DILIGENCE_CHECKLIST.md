@@ -7,25 +7,15 @@
 > Proposal to move these folders out of the code repository: `project-brain/DECISIONS.md`,
 > entry 2026-12-09 "Business-confidential documents" (Proposed, owner to confirm).
 
-> **⚠ Model correction (2026-12-05) — read before using any figure here.**
-> Current facts: revenue is **business subscriptions only** —
-> Premium ETB 700, Pro ETB 1,500 per month (USD $9 / $19 only for
-> businesses outside Ethiopia), Enterprise custom (`backend/lib/subscriptionPlans.ts`).
-> Free publishes one small website; Normal (ETB 100) is no longer sold (2026-12-22).
-> Commission is **0%**, buyers pay sellers **directly**, Nodbusiness holds **no
-> customer funds** and the **wallet is retired** (decision 2026-10-16,
-> `docs/decisions/platform-model-decisions.md`). There is **no M-Pesa
-> integration** (Telebirr/CBE Birr are reached only through Chapa, for
-> subscriptions), **no template marketplace or featured-placement auction**,
-> and **no patents filed** (`docs/patent/filings/FILING_TRACKER.md`).
-> Prices such as $12/$19/$29/$49/$99, transaction-fee and marketplace revenue,
-> and the ARR/LTV figures derived from them come from the retired model. The
-> investor and finance documents also disagree with each other (Year-1 ARR of
-> $90K, $230K and $300K). **Owner action:** rebuild one financial model as the
-> single source of truth and regenerate these tables from it before sending
-> this document to anyone. Figures below are kept only as history.
+> **Rebuilt 2026-12-30. Status: funding plan accepted by the owner (2026-12-30);
+> growth cases and team cost are still assumptions.** Figures come from one model,
+> `docs/finance/investor-model.mjs`, explained in [FINANCIAL_PROJECTIONS.md](../pitch/FINANCIAL_PROJECTIONS.md).
+> Facts today: no paying customers; no registered company; no patents or trademarks filed. Revenue is
+> **business subscriptions only**: Premium ETB 700, Pro ETB 1,500 a month (USD $9 / $19 outside Ethiopia),
+> Enterprise by agreement (`backend/lib/subscriptionPlans.ts`). Commission is **0%** and buyers pay sellers directly.
+> Older figures are kept under "History" and must not be used. A lawyer must review anything sent to an investor.
 
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-30
 
 > **Classification:** Confidential
 > **Purpose:** Every document an investor will request before closing.
@@ -113,7 +103,7 @@ Nodbusiness Data Room/
 │   ├── Product demo video (2–3 min)
 │   ├── Screenshots of key features
 │   ├── Technical architecture document
-│   ├── GitHub repository access (private read access)
+│   ├── Code review (see the rule below; not access to this repository)
 │   └── Security documentation (encryption, auth, data storage)
 │
 ├── 07_Market/
@@ -145,6 +135,7 @@ Nodbusiness Data Room/
 - [ ] Registered office address proof
 - [ ] Board of Directors resolution authorizing fundraising
 - [ ] If Delaware Corp: Certificate of Incorporation + Bylaws
+- [ ] Lawyer's written answer on foreign investors: minimum capital, registration of the money, and share classes
 
 ### Cap Table & Equity
 - [ ] Cap table in Carta, Pulley, or Excel — fully diluted
@@ -165,7 +156,7 @@ Nodbusiness Data Room/
 - [ ] Trademark application receipt(s) with filing dates
 - [ ] Provisional patent application numbers
 - [ ] OriginStamp blockchain timestamp certificate (codebase)
-- [ ] GitHub repository — invite investor as read-only collaborator
+- [ ] Code review: a guided screen share, or a separate export of the code. **Do not invite investors to this repository:** it also holds the valuation, negotiation, pay, patent and trade-secret documents
 - [ ] IP assignment clause in all developer/contractor agreements
 - [ ] LICENSE file from repository (proprietary license)
 - [ ] List of all open-source dependencies + their licenses
@@ -222,23 +213,24 @@ Nodbusiness Data Room/
 
 ### About the Market
 ```text
-Q: How did you calculate your TAM?
-A: Cite sources. Use bottom-up analysis. "X million businesses × $Y average spend."
+Q: How did you calculate your market?
+A: From the bottom up: 153,000 small businesses in Addis Ababa and 440,100 Telebirr
+   merchants, at $4.47 a month before tax. Sources: finance/PRICING_RESEARCH.md.
 
-Q: Why is this the right time for this market?
-A: Mobile internet adoption in Africa growing 20% annually. Digital payments
-   infrastructure matured. COVID accelerated SMB digitization.
+Q: Why is this the right time?
+A: More than half of the small businesses in Addis Ababa use no digital tool, while
+   60.6 million people use Telebirr, so sellers can pay in birr by phone.
 
 Q: Who is your ideal customer?
-A: Small business owner with 1–50 employees, selling physical goods or services,
-   currently using WhatsApp or word-of-mouth. No technical skills.
+A: A shop, hotel or restaurant that needs orders or bookings, sells on Telegram or by
+   word of mouth today, and has no technical skills.
 ```
 
 ### About the Product
 ```text
 Q: What is your unfair advantage?
 A: Three-layer answer:
-   1. We are the only platform combining social + showroom + commerce in one
+   1. We combine a website, a business feed and direct orders in one place
    2. Direct buyer-to-seller payments with 0% commission — no platform fees on sales
    3. We built this — a working platform with backend, frontend and Playwright test
       suites run in CI (quote current counts from the repo, not from this file)
@@ -267,6 +259,72 @@ A: The codebase is documented. We have an SOP. I am also technical.
 Q: Have you worked together before?
 A: [Honest answer about team history]
 ```
+
+### About the Business Model and Financials
+```text
+Q: What does it cost to win a customer, and what is your churn?
+A: Not measured: there are no paying customers. We plan at most $16 for each paying seller
+   and assume 6.1% leave each month.
+
+Q: What are your unit economics?
+A: Estimate: a seller leaves $3.27 a month after tax, fee and hosting, or $54 over the time
+   they stay. That is 3.3 to 1 against $16. Gross margin 73%.
+
+Q: How long does the money last?
+A: $100,000 lasts about 24 months in the normal case, 15 months if the team costs double.
+
+Q: What happens if a large competitor copies you?
+A: It can happen. Our protection is sellers who get real orders, local payment and help in
+   person. No patents are filed.
+
+Q: Why this valuation?
+A: $500,000–$1,500,000 before the money, open to discussion. It rests on a finished product
+   and a clear first market, not on revenue.
+```
+
+---
+
+## Data Room Tips
+
+```text
+1. Use numbered folders (01_, 02_) so files appear in logical order
+2. Name files clearly: "Cap_Table_Nodbusiness_2026-08-15.xlsx" not "final.xlsx"
+3. Share with named people only (Google Drive "Restricted" + each investor's email, view-only,
+   with an access expiry and download/print disabled) or use a data-room tool. Never use
+   "Anyone with the link": a forwarded link reaches people who never signed the NDA
+4. Send the data room link ONLY after NDA is signed
+5. Track who accesses what (Google Drive tracks views)
+6. Remove access immediately if deal falls through
+7. Never put actual secrets (algorithm code, algorithm weights) in the data room
+8. Update the data room promptly when documents change
+```
+
+---
+
+*This checklist is confidential. Prepare all items before any investor conversation.*
+*A fully prepared data room signals professionalism and closes deals faster.*
+
+---
+
+## History (retired figures, do not use)
+
+> Kept for the record under the "keep everything" rule. These figures assume prices and income that do not
+> exist (the old $29–$99 plans, a template marketplace, featured placement) or have no source.
+
+### About the Market
+```text
+Q: How did you calculate your TAM?
+A: Cite sources. Use bottom-up analysis. "X million businesses × $Y average spend."
+
+Q: Why is this the right time for this market?
+A: Mobile internet adoption in Africa growing 20% annually. Digital payments
+   infrastructure matured. COVID accelerated SMB digitization.
+
+Q: Who is your ideal customer?
+A: Small business owner with 1–50 employees, selling physical goods or services,
+   currently using WhatsApp or word-of-mouth. No technical skills.
+```
+
 
 ### About the Business Model
 ```text
@@ -302,25 +360,3 @@ A: Comparable seed rounds in African SaaS: $2M–$8M pre-money.
    But: We have a fully built platform (saves 18+ months dev time = $300K+ value)
    (patents and trademark not yet filed). $4M is conservative.
 ```
-
----
-
-## Data Room Tips
-
-```text
-1. Use numbered folders (01_, 02_) so files appear in logical order
-2. Name files clearly: "Cap_Table_Nodbusiness_2026-08-15.xlsx" not "final.xlsx"
-3. Share with named people only (Google Drive "Restricted" + each investor's email, view-only,
-   with an access expiry and download/print disabled) or use a data-room tool. Never use
-   "Anyone with the link": a forwarded link reaches people who never signed the NDA
-4. Send the data room link ONLY after NDA is signed
-5. Track who accesses what (Google Drive tracks views)
-6. Remove access immediately if deal falls through
-7. Never put actual secrets (algorithm code, algorithm weights) in the data room
-8. Update the data room promptly when documents change
-```
-
----
-
-*This checklist is confidential. Prepare all items before any investor conversation.*
-*A fully prepared data room signals professionalism and closes deals faster.*

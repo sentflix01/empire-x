@@ -7,31 +7,158 @@
 > Proposal to move these folders out of the code repository: `project-brain/DECISIONS.md`,
 > entry 2026-12-09 "Business-confidential documents" (Proposed, owner to confirm).
 
-> **⚠ Model correction (2026-12-05) — read before using any figure here.**
-> Current facts: revenue is **business subscriptions only** —
-> Premium ETB 700, Pro ETB 1,500 per month (USD $9 / $19 only for
-> businesses outside Ethiopia), Enterprise custom (`backend/lib/subscriptionPlans.ts`).
-> Free publishes one small website; Normal (ETB 100) is no longer sold (2026-12-22).
-> Commission is **0%**, buyers pay sellers **directly**, Nodbusiness holds **no
-> customer funds** and the **wallet is retired** (decision 2026-10-16,
-> `docs/decisions/platform-model-decisions.md`). There is **no M-Pesa
-> integration** (Telebirr/CBE Birr are reached only through Chapa, for
-> subscriptions), **no template marketplace or featured-placement auction**,
-> and **no patents filed** (`docs/patent/filings/FILING_TRACKER.md`).
-> Prices such as $12/$19/$29/$49/$99, transaction-fee and marketplace revenue,
-> and the ARR/LTV figures derived from them come from the retired model. The
-> investor and finance documents also disagree with each other (Year-1 ARR of
-> $90K, $230K and $300K). **Owner action:** rebuild one financial model as the
-> single source of truth and regenerate these tables from it before sending
-> this document to anyone. Figures below are kept only as history.
+> **Rebuilt 2026-12-30. Status: funding plan accepted by the owner (2026-12-30);
+> growth cases and team cost are still assumptions.** Figures come from one model,
+> `docs/finance/investor-model.mjs`, explained in [FINANCIAL_PROJECTIONS.md](FINANCIAL_PROJECTIONS.md).
+> Facts today: no paying customers; no registered company; no patents or trademarks filed. Revenue is
+> **business subscriptions only**: Premium ETB 700, Pro ETB 1,500 a month (USD $9 / $19 outside Ethiopia),
+> Enterprise by agreement (`backend/lib/subscriptionPlans.ts`). Commission is **0%** and buyers pay sellers directly.
+> Older figures are kept under "History" and must not be used. A lawyer must review anything sent to an investor.
 
 > **Classification:** Confidential — Qualified Investors Only
-> **Version:** 1.0
-> **Last Updated:** 2026-12-05
+> **Version:** 2.0
+> **Last Updated:** 2026-12-30
 
 ---
 
+12 slides, then an appendix to use only when asked. Replace every [bracket] before sending.
+
 ## Slide 1: Title
+
+```text
+NODBUSINESS
+A website, buyers and orders for African small businesses
+
+Pre-seed • $100,000
+[Founder name] | [email] | [date]
+```
+
+## Slide 2: The problem
+
+**More than half of the small businesses in Addis Ababa use no digital tool.**
+
+- About 153,000 small businesses in the city ([Shega](https://shega.co/news/more-than-half-of-addis-ababas-mses-likely-operate-without-digital-tools-study-shows))
+- An agency website costs about ETB 20,000–24,000
+- Telegram and Facebook are free, but the seller owns no website there
+
+## Slide 3: The solution
+
+**One place to build a website, be found, and take orders.**
+
+| Website builder | Discovery | Direct orders |
+|---|---|---|
+| Ready sections, no code | Business feed, nearby map, search | Bank transfer, Telebirr or cash, straight to the seller |
+
+## Slide 4: Product demo
+
+```text
+[SCREENSHOT: website builder]
+[SCREENSHOT: a published website on a phone]
+[SCREENSHOT: business feed and nearby map]
+[SCREENSHOT: a direct order with the seller's payment details]
+```
+
+## Slide 5: Where we are
+
+| | Today (30 December 2026) |
+|---|---|
+| Product | Built, live as a demo |
+| Paying customers | 0 |
+| Interviews and letters of intent | [number: do these before pitching] |
+| Company | Registration pending |
+| Patents and trademarks | None filed |
+
+## Slide 6: Business model
+
+**Sellers keep 100% of their sales. We earn from subscriptions.**
+
+| Free | Premium | Pro | Enterprise |
+|---|---|---|---|
+| 1 website, 50 products | ETB 700 a month | ETB 1,500 a month | By agreement |
+
+Outside Ethiopia: $9 and $19. A Premium seller leaves about $2.90 a month after tax, fee and hosting (estimate).
+
+## Slide 7: How we reach sellers
+
+- Visit shops, hotels and restaurants that need orders or bookings, starting in Addis Ababa
+- Referrals (points for both sides, built), Telegram, trade associations
+- Spend at most $16 to win one paying seller; test each channel before spending more
+
+## Slide 8: Market
+
+| Group | Businesses | If all paid, a year | First goal |
+|---|---|---|---|
+| Small businesses in Addis Ababa | 153,000 | $8.2M | 6% paying: about $490K a year |
+| Telebirr merchants in Ethiopia | 440,100 | $23.6M | 1% paying: about $236K a year |
+
+The two groups overlap. Other countries come later and are not counted.
+
+## Slide 9: Competition
+
+| | Own website | Buyers can find you inside it | Local birr price |
+|---|---|---|---|
+| Telegram, Facebook | No | Yes | Free |
+| Wix, Shopify | Yes | Little | No |
+| Ethio Telecom web builder | Yes | [check] | Yes |
+| Jiji Ethiopia | No | Yes | Free to post |
+| **Nodbusiness** | **Yes** | **Yes** | **Yes** |
+
+Our real competitor is "free". We must bring buyers, not only a website.
+
+## Slide 10: Team
+
+| Role | Name | Background |
+|---|---|---|
+| Founder and CEO | [name] | [1–2 lines] |
+| First hire with this money | [role] | — |
+| Advisors | [names, only with their permission] | [1 line] |
+
+## Slide 11: Three-year projection
+
+| End of year 3 | Businesses | Paying | ARR | Money needed for three years |
+|---|---|---|---|---|
+| Bad | 1,500 | 45 | $2,415 | $138K |
+| **Normal** | **8,000** | **480** | **$25,765** | **$167K** |
+| Good | 25,000 | 2,500 | $134,192 | $231K |
+
+**Subscriptions alone do not cover a team. This round tests what else sellers will pay for:** Enterprise contracts,
+paid set-up help, sellers abroad.
+
+## Slide 12: The ask
+
+| | Terms |
+|---|---|
+| Raising | $100,000 pre-seed |
+| Valuation | $500,000–$1,500,000 pre-money, to be agreed |
+| Structure | Depends on the company's country; a lawyer decides (SAFE, note or shares) |
+| Use, 18 months | Team $36K • Marketing $18K • Legal $15K • Hosting $7K • Buffer $24K |
+| Goal | 500 websites, 10,000 monthly users, proven income per seller |
+
+---
+
+## Appendix A: Technical depth
+
+- Next.js, Express with TypeScript, PostgreSQL, optional Redis, Socket.IO
+- 69 API route files, 92 backend and 264 frontend test files (counted 30 December 2026; count again before sending)
+- Two-factor sign-in and audit logs. No outside security test or SOC 2 report yet
+
+## Appendix B: Ideas on paper only
+
+Four patent concepts are drafted and **none is filed**. A template marketplace and featured placement are not built. Do
+not show these as assets.
+
+---
+
+*Confidential.*
+
+---
+
+## History (retired figures, do not use)
+
+> Kept for the record under the "keep everything" rule. These figures assume prices and income that do not
+> exist (the old $29–$99 plans, a template marketplace, featured placement) or have no source.
+
+## Old slide 1: Title
 
 ```text
 NODBUSINESS
@@ -42,7 +169,7 @@ Seed Round • $500K • $4M Cap SAFE
 
 ---
 
-## Slide 2: The Problem
+## Old slide 2: The Problem
 
 **400M small businesses globally have no professional digital presence.**
 
@@ -61,7 +188,7 @@ Seed Round • $500K • $4M Cap SAFE
 
 ---
 
-## Slide 3: The Solution
+## Old slide 3: The Solution
 
 **Nodbusiness = Showroom Builder + Social Discovery + Unified Commerce**
 
@@ -80,7 +207,7 @@ Seed Round • $500K • $4M Cap SAFE
 
 ---
 
-## Slide 4: The Moats (4 Patent Applications Planned)
+## Old slide 4: The Moats (4 Patent Applications Planned)
 
 | Patent | What It Protects | Status |
 |--------|------------------|--------|
@@ -93,7 +220,7 @@ Seed Round • $500K • $4M Cap SAFE
 
 ---
 
-## Slide 5: Product Demo (Screenshots)
+## Old slide 5: Product Demo (Screenshots)
 
 ```text
 [SCREENSHOT: Showroom Builder - Drag & drop sections]
@@ -105,7 +232,7 @@ Seed Round • $500K • $4M Cap SAFE
 
 ---
 
-## Slide 6: Traction
+## Old slide 6: Traction
 
 | Metric | Current | Validation |
 |--------|---------|------------|
@@ -117,7 +244,7 @@ Seed Round • $500K • $4M Cap SAFE
 
 ---
 
-## Slide 7: Business Model
+## Old slide 7: Business Model
 
 | Revenue Stream | Model | Year 3 Projection |
 |----------------|-------|-------------------|
@@ -131,7 +258,7 @@ Seed Round • $500K • $4M Cap SAFE
 
 ---
 
-## Slide 8: Go-to-Market
+## Old slide 8: Go-to-Market
 
 **Phase 1 (Months 0-12): Business-Led Organic Growth**
 - Every showroom = 50+ organic signups (customers follow business)
@@ -152,7 +279,7 @@ Seed Round • $500K • $4M Cap SAFE
 
 ---
 
-## Slide 9: Market Size
+## Old slide 9: Market Size
 
 | Market | TAM | SAM (Year 3) | SOM (Year 3) |
 |--------|-----|--------------|--------------|
@@ -169,7 +296,7 @@ Seed Round • $500K • $4M Cap SAFE
 
 ---
 
-## Slide 10: Competitive Landscape
+## Old slide 10: Competitive Landscape
 
 ```text
                     HIGH SOCIAL
@@ -196,7 +323,7 @@ Seed Round • $500K • $4M Cap SAFE
 
 ---
 
-## Slide 11: Team
+## Old slide 11: Team
 
 | Role | Name | Background |
 |------|------|------------|
@@ -207,7 +334,7 @@ Seed Round • $500K • $4M Cap SAFE
 
 ---
 
-## Slide 11: Financial Projections
+## Old slide 11: Financial Projections
 
 > Pending the owner's rebuild: these figures predate the 2026-10-16 pricing and
 > disagree with slide 7, EXECUTIVE_SUMMARY, FINANCIAL_PROJECTIONS and FINANCIAL_MODEL.
@@ -224,7 +351,7 @@ Seed Round • $500K • $4M Cap SAFE
 
 ---
 
-## Slide 12: The Ask
+## Old slide 12: The Ask
 
 | Term | Detail |
 |------|--------|
@@ -235,7 +362,7 @@ Seed Round • $500K • $4M Cap SAFE
 
 ---
 
-## Slide 13: Why Nodbusiness Wins
+## Old slide 13: Why Nodbusiness Wins
 
 | Unfair Advantage | Evidence |
 |------------------|----------|
@@ -248,7 +375,7 @@ Seed Round • $500K • $4M Cap SAFE
 
 ---
 
-## Slide 14: Appendix — Technical Depth
+## Old slide 14: Appendix — Technical Depth
 
 - **Architecture:** Next.js 16 + Express/TypeScript + PostgreSQL (Supabase in production, Postgres 16 locally) + optional Redis + Socket.IO
 - **Security:** Zero-trust, CSP, SSRF-safe gateway, AES-256-GCM vault, audit logs
@@ -258,7 +385,7 @@ Seed Round • $500K • $4M Cap SAFE
 
 ---
 
-## Slide 15: Contact
+## Old slide 15: Contact
 
 ```text
 [Founder Name] — CEO & Founder

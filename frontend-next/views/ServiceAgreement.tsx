@@ -177,7 +177,7 @@ function PrivacyContent() {
           <li><strong>Sign-in:</strong> Google, if you choose &ldquo;Sign in with Google&rdquo;</li>
           <li><strong>AI features:</strong> what you type into the AI assistant or AI writing tools goes to the AI provider we have switched on: OpenAI, Google Gemini or Anthropic</li>
           <li><strong>Notifications:</strong> your browser&rsquo;s push service (for example Google, Apple or Mozilla) and Telegram, if you turn them on</li>
-          <li><strong>Maps and videos:</strong> OpenStreetMap tile servers and YouTube see your IP address when you view a map or play a video</li>
+          <li><strong>Maps and videos:</strong> OpenStreetMap tile servers and YouTube see your IP address when you view a map or play a video, or when a YouTube video plays by itself in the banner at the top of the feed</li>
           <li><strong>Barcode lookups:</strong> Open Food Facts receives the scanned barcode only</li>
           <li><strong>Error monitoring:</strong> Sentry receives technical error details, without your IP address</li>
         </ul>
@@ -246,7 +246,7 @@ function CookieContent() {
         <p className="mt-2">All our cookies are strictly necessary. We use <strong>no analytics, advertising or tracking cookies</strong>, so we do not ask for cookie consent.</p>
       </Accordion>
       <Accordion title="3. Other Storage on Your Device">
-        <p>Your browser also keeps your language, theme, page-guide choices, AI-assistant chat history, unsent drafts and messages waiting to be sent while offline. This stays on your device and is not used to track you.</p>
+        <p>Your browser also keeps your language, theme, page-guide choices, whether you paused the feed banner, AI-assistant chat history, unsent drafts and messages waiting to be sent while offline. This stays on your device and is not used to track you.</p>
       </Accordion>
       <Accordion title="4. Other Companies">
         <p>Google sign-in, Stripe and Chapa checkout pages, maps and YouTube videos come from other companies, which follow their own cookie policies.</p>

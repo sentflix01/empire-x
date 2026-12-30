@@ -39,6 +39,8 @@ import { ExportFields, FieldFields } from '@/components/agriculture/FarmFields';
 import MissingHint from '@/components/ui/MissingHint';
 import { NO_EXPORT, NO_FIELD, exportBody, exportReady, farmQuoteMode, fieldBody, fieldReady, type ExportQuote, type FieldFacts } from '@/lib/agriculture';
 import { useSignedInContact, usePrefillSignedIn } from '@/lib/useSignedInContact';
+import { useTranslation } from 'react-i18next';
+import { tx } from '@/lib/tx';
 
 export interface QuoteRequestFormProps {
   showroomId: string | null;
@@ -56,6 +58,7 @@ export interface QuoteRequestFormProps {
 const addis = (days: number) => new Date(Date.now() + 3 * 3_600_000 + days * 86_400_000).toISOString().slice(0, 10);
 
 export default function QuoteRequestForm({ showroomId, businessType, services = [], initialService = '', lots = [], themeColor, preview = false, idPrefix }: QuoteRequestFormProps) {
+  const { t } = useTranslation();
   const me = useSignedInContact();
   const [form, setForm] = useState({ service: initialService, details: '', budget: '', neededBy: '', name: me.name, phone: '', email: me.email });
   usePrefillSignedIn(setForm);
@@ -82,14 +85,14 @@ export default function QuoteRequestForm({ showroomId, businessType, services = 
     && /^\+?[0-9\s-]{7,20}$/.test(form.phone.trim()) && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim());
   // What still stops "Send request", in plain words (300-type build run: the solar form stayed grey with no reason given).
   const missing = [
-    !form.service.trim() && 'what you need',
-    jobMode && !jobReady(job, jobMode) && (jobMode === 'solar' && !job.loads.length ? 'what the system should power' : 'the details above'),
-    shipping && !shipmentReady(shipment, shipping) && 'the delivery details above',
-    ((farmMode === 'export' && !exportReady(exp)) || (farmMode === 'field' && !fieldReady(field, 'work'))) && 'the details above',
-    !form.details.trim() && 'a little more about it',
-    !form.name.trim() && 'your name',
-    !/^\+?[0-9\s-]{7,20}$/.test(form.phone.trim()) && 'a phone number',
-    !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim()) && 'an email address',
+    !form.service.trim() && t('site.quoteForm.missingService'),
+    jobMode && !jobReady(job, jobMode) && (jobMode === 'solar' && !job.loads.length ? t('site.quoteForm.missingPower') : t('site.quoteForm.missingDetails')),
+    shipping && !shipmentReady(shipment, shipping) && t('site.quoteForm.missingDelivery'),
+    ((farmMode === 'export' && !exportReady(exp)) || (farmMode === 'field' && !fieldReady(field, 'work'))) && t('site.quoteForm.missingDetails'),
+    !form.details.trim() && t('site.quoteForm.missingMore'),
+    !form.name.trim() && t('site.missing.name'),
+    !/^\+?[0-9\s-]{7,20}$/.test(form.phone.trim()) && t('site.missing.phone'),
+    !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim()) && t('site.missing.email'),
   ].filter((x, i, all): x is string => !!x && all.indexOf(x) === i);
   const id = (k: string) => `${idPrefix}-${k}`;
 
@@ -108,16 +111,16 @@ export default function QuoteRequestForm({ showroomId, businessType, services = 
         buyer_name: form.name.trim(), buyer_phone: form.phone.trim(), buyer_email: form.email.trim(),
       });
       setToken(data.access_token);
-    } catch (err) { setError((err as { error?: string })?.error ?? 'Could not send the request. Please try again.'); }
+    } catch (err) { setError((err as { error?: string })?.error ?? tx('site.quoteForm.failed', 'Could not send the request. Please try again.')); }
     finally { setBusy(false); }
   };
 
   if (token) {
     return (
       <div className="rounded-xl border border-border/50 p-4 text-sm space-y-2" role="status">
-        <p className="font-semibold">Request sent</p>
-        <p>The business will reply with a price, or let you know if they cannot help. Nothing is charged now.</p>
-        <Link href={`/order/${token}`} className="text-primary underline">See your request</Link>
+        <p className="font-semibold">{t('site.quoteForm.sent')}</p>
+        <p>{t('site.quoteForm.sentBody')}</p>
+        <Link href={`/order/${token}`} className="text-primary underline">{t('site.quoteForm.see')}</Link>
       </div>
     );
   }
@@ -125,14 +128,14 @@ export default function QuoteRequestForm({ showroomId, businessType, services = 
   return (
     <form onSubmit={submit} className="grid grid-cols-1 gap-3 sm:grid-cols-2" data-testid="quote-request-form">
       <div className="sm:col-span-2">
-        <Label htmlFor={id('service')}>What do you need?</Label>
+        <Label htmlFor={id('service')}>{t('site.quoteForm.service')}</Label>
         {services.length ? (
           <select id={id('service')} value={form.service} onChange={set('service')} className="mt-1 h-11 w-full rounded-md border border-input bg-background px-3 text-sm">
-            <option value="">Choose…</option>
+            <option value="">{t('site.form.choose')}</option>
             {services.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
         ) : (
-          <Input id={id('service')} value={form.service} onChange={set('service')} maxLength={120} placeholder={shipping === 'move' ? 'For example: a house move' : shipping ? 'For example: a parcel to Hawassa' : 'For example: a company audit, a logo, a website'} className="mt-1 h-11" />
+          <Input id={id('service')} value={form.service} onChange={set('service')} maxLength={120} placeholder={shipping === 'move' ? t('site.quoteForm.servicePhMove') : shipping ? t('site.quoteForm.servicePhShip') : t('site.quoteForm.servicePh')} className="mt-1 h-11" />
         )}
       </div>
       {jobMode && <JobFields value={job} onChange={setJob} mode={jobMode} idPrefix={id('job')} />}
@@ -140,28 +143,28 @@ export default function QuoteRequestForm({ showroomId, businessType, services = 
       {farmMode === 'field' && <div className="sm:col-span-2"><FieldFields value={field} onChange={setField} need="work" idPrefix={id('field')} /></div>}
       {shipping && <ShipmentFields value={shipment} onChange={setShipment} mode={shipping} idPrefix={id('ship')} />}
       <div className="sm:col-span-2">
-        <Label htmlFor={id('details')}>Tell us a little more</Label>
+        <Label htmlFor={id('details')}>{t('site.quoteForm.details')}</Label>
         <textarea id={id('details')} value={form.details} onChange={set('details')} maxLength={2000} rows={3}
           aria-describedby={confidential ? id('confidential') : undefined}
-          placeholder={shipping === 'move' ? 'Big items (fridge, piano), packing help, parking near the door' : shipping ? 'What it is, if it is fragile, when it can be collected' : 'What it is for, how big it is, anything we should know'} className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
-        {confidential && <p id={id('confidential')} data-testid="confidential-note" className="mt-1 text-xs text-muted-foreground">{CONFIDENTIAL_NOTE}</p>}
+          placeholder={shipping === 'move' ? t('site.quoteForm.detailsPhMove') : shipping ? t('site.quoteForm.detailsPhShip') : t('site.quoteForm.detailsPh')} className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
+        {confidential && <p id={id('confidential')} data-testid="confidential-note" className="mt-1 text-xs text-muted-foreground">{t('site.quoteForm.confidential', { defaultValue: CONFIDENTIAL_NOTE })}</p>}
       </div>
       <div>
-        <Label htmlFor={id('budget')}>Budget (optional)</Label>
+        <Label htmlFor={id('budget')}>{t('site.quoteForm.budget')}</Label>
         <select id={id('budget')} value={form.budget} onChange={set('budget')} className="mt-1 h-11 w-full rounded-md border border-input bg-background px-3 text-sm">
-          <option value="">Choose…</option>
+          <option value="">{t('site.form.choose')}</option>
           {budgets.map((b) => <option key={b} value={b}>{b}</option>)}
         </select>
       </div>
-      <div><Label htmlFor={id('needed')}>{shipping === 'move' ? 'Moving date (optional)' : shipping ? 'Collection date (optional)' : 'Needed by (optional)'}</Label><Input id={id('needed')} type="date" min={addis(0)} max={addis(730)} value={form.neededBy} onChange={set('neededBy')} className="mt-1 h-11" /></div>
-      <div><Label htmlFor={id('name')}>Name</Label><Input id={id('name')} autoComplete="name" value={form.name} onChange={set('name')} maxLength={200} className="mt-1 h-11" /></div>
-      <div><Label htmlFor={id('phone')}>Phone</Label><Input id={id('phone')} type="tel" autoComplete="tel" value={form.phone} onChange={set('phone')} placeholder="+251 9 12 34 56 78" maxLength={20} className="mt-1 h-11" /></div>
-      <div className="sm:col-span-2"><Label htmlFor={id('email')}>Email</Label><Input id={id('email')} type="email" autoComplete="email" value={form.email} onChange={set('email')} maxLength={320} className="mt-1 h-11" /></div>
-      <p className="text-xs text-muted-foreground sm:col-span-2">{me.email ? 'We email you a private link to your request. It also shows in your Orders.' : 'No account needed. We email you a private link to your request.'}</p>
+      <div><Label htmlFor={id('needed')}>{shipping === 'move' ? t('site.quoteForm.dateMove') : shipping ? t('site.quoteForm.dateShip') : t('site.quoteForm.date')}</Label><Input id={id('needed')} type="date" min={addis(0)} max={addis(730)} value={form.neededBy} onChange={set('neededBy')} className="mt-1 h-11" /></div>
+      <div><Label htmlFor={id('name')}>{t('site.form.name')}</Label><Input id={id('name')} autoComplete="name" value={form.name} onChange={set('name')} maxLength={200} className="mt-1 h-11" /></div>
+      <div><Label htmlFor={id('phone')}>{t('site.form.phone')}</Label><Input id={id('phone')} type="tel" autoComplete="tel" value={form.phone} onChange={set('phone')} placeholder="+251 9 12 34 56 78" maxLength={20} className="mt-1 h-11" /></div>
+      <div className="sm:col-span-2"><Label htmlFor={id('email')}>{t('site.form.email')}</Label><Input id={id('email')} type="email" autoComplete="email" value={form.email} onChange={set('email')} maxLength={320} className="mt-1 h-11" /></div>
+      <p className="text-xs text-muted-foreground sm:col-span-2">{me.email ? t('site.quoteForm.linkSignedIn') : t('site.quoteForm.linkGuest')}</p>
       {error && <p role="alert" className="text-sm text-destructive sm:col-span-2">{error}</p>}
       <MissingHint items={ok || preview ? [] : missing} className="sm:col-span-2" />
       <Button type="submit" disabled={!ok || busy || preview} className="rounded-full text-white sm:col-span-2" style={themeColor ? { backgroundColor: themeColor } : undefined}>
-        {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : preview ? 'Send request (works once published)' : 'Send request'}
+        {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : preview ? t('site.quoteForm.sendPreview') : t('site.quoteForm.send')}
       </Button>
     </form>
   );

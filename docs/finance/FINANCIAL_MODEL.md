@@ -7,30 +7,20 @@
 > Proposal to move these folders out of the code repository: `project-brain/DECISIONS.md`,
 > entry 2026-12-09 "Business-confidential documents" (Proposed, owner to confirm).
 
-> **⚠ Model correction (2026-12-05) — read before using any figure here.**
-> Current facts: revenue is **business subscriptions only** —
-> Premium ETB 700, Pro ETB 1,500 per month (USD $9 / $19 only for
-> businesses outside Ethiopia), Enterprise custom (`backend/lib/subscriptionPlans.ts`).
-> Free publishes one small website; Normal (ETB 100) is no longer sold (2026-12-22).
-> Commission is **0%**, buyers pay sellers **directly**, Nodbusiness holds **no
-> customer funds** and the **wallet is retired** (decision 2026-10-16,
-> `docs/decisions/platform-model-decisions.md`). There is **no M-Pesa
-> integration** (Telebirr/CBE Birr are reached only through Chapa, for
-> subscriptions), **no template marketplace or featured-placement auction**,
-> and **no patents filed** (`docs/patent/filings/FILING_TRACKER.md`).
-> Prices such as $12/$19/$29/$49/$99, transaction-fee and marketplace revenue,
-> and the ARR/LTV figures derived from them come from the retired model. The
-> investor and finance documents also disagree with each other (Year-1 ARR of
-> $90K, $230K and $300K). **Owner action:** rebuild one financial model as the
-> single source of truth and regenerate these tables from it before sending
-> this document to anyone. Figures below are kept only as history.
+> **Rebuilt 2026-12-30. Status: funding plan accepted by the owner (2026-12-30);
+> growth cases and team cost are still assumptions.** Figures come from one model,
+> `docs/finance/investor-model.mjs`, explained in [FINANCIAL_PROJECTIONS.md](../investor/pitch/FINANCIAL_PROJECTIONS.md).
+> Facts today: no paying customers; no registered company; no patents or trademarks filed. Revenue is
+> **business subscriptions only**: Premium ETB 700, Pro ETB 1,500 a month (USD $9 / $19 outside Ethiopia),
+> Enterprise by agreement (`backend/lib/subscriptionPlans.ts`). Commission is **0%** and buyers pay sellers directly.
+> Older figures are kept under "History" and must not be used. A lawyer must review anything sent to an investor.
 
 > **Newer (2026-12-23):** costs, prices and cases for the paid production app are in
 > [PRICING_RESEARCH.md](PRICING_RESEARCH.md), with a model that can be run again.
 
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
-> **Last Updated:** 2026-12-05
+> **Last Updated:** 2026-12-30
 
 ---
 
@@ -56,13 +46,33 @@
 
 ---
 
+## Current model (2026-12-30)
+
+| Normal case | Year 1 | Year 2 | Year 3 |
+|---|---|---|---|
+| Businesses / paying | 500 / 30 | 2,500 / 150 | 8,000 / 480 |
+| ARR at year end, before tax | $1,610 | $8,052 | $25,765 |
+| Money received | $432 | $4,178 | $15,611 |
+| Money spent | $55,871 | $46,752 | $84,175 |
+| Result | –$55,439 | –$42,574 | –$68,564 |
+
+Bad and good cases, assumptions and unit economics: [FINANCIAL_PROJECTIONS.md](../investor/pitch/FINANCIAL_PROJECTIONS.md).
+Run it: `node docs/finance/investor-model.mjs`.
+
+**Sections 2 to 7 below are history. Do not use their figures.** They assume prices and income that do not exist, and some
+sums were wrong: the Year 3 costs add up to $3.5M, not $3.2M; the roles add up to 18 and 32 people, not 21 and 33; 8
+engineers at $75K cost $600K, not $300K; and $500K does not last 18 months at that spending, but about 9. Sections 8 to
+11 (risks, controls, banking, weekly review) are still working drafts.
+
+---
+
 ## 1. Financial Vision
 
 > **Build a capital-efficient, high-margin platform that compounds value through network effects — where every business brings customers, every transaction funds growth, and every developer adds leverage.**
 
 ---
 
-## 2. Revenue Model
+## 2. Revenue Model (history, do not use)
 
 ### 2.1 Revenue Streams
 
@@ -87,7 +97,7 @@
 
 ---
 
-## 3. Unit Economics
+## 3. Unit Economics (history, do not use)
 
 ### 3.1 Per Business (Steady State Year 3)
 
@@ -114,7 +124,7 @@
 
 ---
 
-## 4. Cost Structure
+## 4. Cost Structure (history, do not use)
 
 ### 4.1 COGS (Direct Costs)
 
@@ -152,7 +162,7 @@
 
 ---
 
-## 5. Financial Projections
+## 5. Financial Projections (history, do not use)
 
 ### 5.1 P&L Projection (Annual)
 
@@ -187,7 +197,7 @@
 
 ---
 
-## 6. Funding Strategy
+## 6. Funding Strategy (history, do not use)
 
 ### 6.1 Seed Round (Current)
 
@@ -223,7 +233,7 @@
 
 ---
 
-## 7. Cap Table (Projected)
+## 7. Cap Table (Projected) (history, do not use)
 
 > **Illustrative only, arithmetic does not close.** The columns as written sum to
 > 92%, 92%, 96.5% and 94%, not 100%. No company is registered yet, so there is no

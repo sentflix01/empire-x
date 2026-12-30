@@ -2,7 +2,7 @@
 
 > Standards for building components in `frontend-next/`.
 > Follow these so any developer can read, contribute, and extend without asking questions.
-> Last updated: 2026-12-28
+> Last updated: 2026-12-30
 
 ---
 
@@ -241,11 +241,20 @@ import FeedBanner from '@/components/feed/FeedBanner'
 fails. `BannerSlider` moves to the next slide every `SLIDE_MS` (6 s) and loops;
 it waits while a pointer or the focus is on it and while it is off screen, and
 stops for good once a person uses the arrows, a dot or a swipe, or opens a video.
-The title pill plays the video and holds the pause button (WCAG 2.2.2). An
-uploaded clip plays muted in the banner; a YouTube slide is its thumbnail until
-played, then a `youtube-nocookie.com` player loads in the window. Reduced motion
-or Save-Data: thumbnails only, no sliding. Dots up to 10 slides, then a counter.
-The banner's right side stays free for the phone in the clips (29%, at least
+The title pill plays the video. The pause button beside the arrows (WCAG 2.2.2)
+stops the slides and the video, and is remembered on the device
+(`nodbusiness_banner_paused`) until play is pressed. An
+uploaded clip plays muted in the banner, and so does a YouTube slide: a muted
+`youtube-nocookie.com` player loads over its thumbnail while the slide is shown and
+at least half the banner is on screen; the pause button removes it (decision
+2026-12-30). With a YouTube slide in the list, every slide uses a 16:9 frame (at
+least 200 px tall) and the title and Get Started sit below it, because
+YouTube allows nothing in front of its player; uploaded clips are shown whole on
+blue there. The title opens a video with sound in the window; YouTube's player can
+also be used in place, which stops the sliding. Reduced motion
+or Save-Data: thumbnails only, no sliding. Dots up to 10 slides (6 below `sm`),
+then a counter.
+Without a YouTube slide, the banner's right side stays free for the phone in the clips (29%, at least
 102 px); below `sm`, Get Started sits above the title and long titles wrap to
 two lines. `e2e/feed-banner.spec.ts` checks this on every slide.
 The built-in clips are 960×360 cuts of the landing videos: remake them with

@@ -494,6 +494,40 @@ test('on phones the floating buttons cover no text or control while the visitor 
   }
 });
 
+// The cursor after the hero's line leaves after 3.8 s. Where the text filled its line, the cursor had a line
+// of its own, so the whole page jumped up when it left, and the floating buttons came out (30 Dec 2026).
+test("the hero keeps its height when the line's cursor goes, and the cursor stays in its text's box, at every phone width", async ({ browser }) => {
+  const context = await browser.newContext(contextOptions(PROFILES['iPhone 14']));
+  const page = await context.newPage();
+  // Keep the cursor for the whole measurement.
+  await page.addInitScript(() => {
+    const real = window.setTimeout.bind(window);
+    window.setTimeout = ((fn: TimerHandler, ms?: number, ...rest: unknown[]) => (ms === 3800 ? 0 : real(fn, ms, ...rest))) as typeof window.setTimeout;
+  });
+  await openLanding(page, 'light');
+  await expect(page.locator('[data-testid="hero-type"] > span[aria-hidden]').first()).toBeAttached();
+  const jumps: string[] = [];
+  for (let width = 320; width <= 430; width += 2) {
+    await page.setViewportSize({ width, height: 664 });
+    const [shown, gone, over] = await page.evaluate(() => {
+      const line = [...document.querySelectorAll<HTMLElement>('[data-testid="hero-type"]')].find((el) => el.getClientRects().length > 0)!;
+      const cursor = line.querySelector<HTMLElement>('span[aria-hidden]')!;
+      const height = () => document.querySelector('[data-testid="landing-hero"]')!.getBoundingClientRect().height;
+      const before = height();
+      const box = line.parentElement!;
+      const outside = box.scrollWidth - box.clientWidth;
+      cursor.style.display = 'none';
+      const after = height();
+      cursor.style.display = '';
+      return [before, after, outside];
+    });
+    if (Math.abs(shown - gone) > 0.5) jumps.push(`${shown - gone}px at ${width}`);
+    if (over > 0) jumps.push(`cursor ${over}px outside at ${width}`);
+  }
+  expect(jumps).toEqual([]);
+  await context.close();
+});
+
 // The video slider (decision 2026-12-22): on a tall phone and on a laptop, the arrows step
 // through the four videos in order (by keyboard, keeping focus at the end), each arrow is
 // active only where there is a video in its direction, the title follows, the phone plays that

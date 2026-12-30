@@ -7,7 +7,7 @@
 > Proposal to move these folders out of the code repository: `project-brain/DECISIONS.md`,
 > entry 2026-12-09 "Business-confidential documents" (Proposed, owner to confirm).
 
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-30
 
 > **Classification:** Confidential
 > **Purpose:** Understand SAFE notes before signing any with investors.
@@ -25,6 +25,18 @@
 | VC | Venture Capital — professional investment firm funding high-growth startups |
 | NDA | Non-Disclosure Agreement — confidentiality contract |
 | ROFR | Right of First Refusal — right to purchase shares before they are offered to others |
+
+---
+
+## Before you use a SAFE
+
+**Foreign investors in an Ethiopian company:** the investment law sets a minimum of about $200,000 for one project, or
+$150,000 together with a local partner ([Chambers](https://chambers.com/practice-guides/guides/investing-in/ethiopia/law-and-practice)).
+The rules changed in 2024 and 2025, so **a lawyer must confirm today's rule**. If it applies, small cheques from foreign or
+diaspora investors may need another route, for example a company abroad.
+
+Whether a SAFE is valid for an Ethiopian private limited company is also a question for the lawyer.
+The standard form: [post-money SAFE with a cap](https://innovation.caltech.edu/documents/5785/Postmoney_Safe_with_Valuation_Cap.pdf).
 
 ---
 
@@ -142,8 +154,10 @@ How to set the cap:
     → Set SAFE cap at $1.5M – $2M
   
 Nodbusiness recommendation:
-  → Raise pre-seed at $1M – $2M cap
-  → This is fair given the platform is built but has no revenue
+  → Accepted range (owner, 2026-12-30): $500K–$1.5M pre-money, which is a post-money cap of
+    $600K–$1.6M for a $100K raise (6–17% sold)
+  → Example: $100K at a $1.1M post-money cap = 9.1%
+  → Always write "post-money" or "pre-money" next to the cap
 ```
 
 ### Pro-Rata Rights
@@ -210,7 +224,8 @@ Scenario:
 ```text
 ❌ SAFE with no cap and no discount (investor gets free ride with no benefit for early risk)
 ❌ SAFE converting into debt if no priced round within X months (creates liability)
-❌ SAFE with liquidation preference (SAFEs should NOT have preferences)
+❌ SAFE with more than a 1× cash-out right. The standard form already works like 1× non-participating
+   preferred stock: in a sale the investor gets the money back or the converted value, whichever is larger
 ❌ Board seat rights before conversion (SAFEs do not grant governance rights)
 ❌ Veto rights over future fundraising (investors should not be able to block future rounds)
 ❌ Automatic conversion at a low valuation trigger (creates forced dilution)
