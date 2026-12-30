@@ -100,6 +100,8 @@ Provider order (`backend/utils/mailer.ts`):
    provider: see [STAGING_PREVIEWS.md](STAGING_PREVIEWS.md#email-on-staging).
 
 Production sends over **SMTP** (`/health` → `services.email: "smtp"`, checked 2026-12-04).
+**Render's free plan blocks SMTP ports 25, 465 and 587**, so SMTP cannot work there; use an HTTPS provider (TD-031 in
+[TECHNICAL_DEBT.md](TECHNICAL_DEBT.md)). An email gives up after 15 seconds without a connection.
 
 | Variable | Value format | Required | Notes |
 |---|---|---|---|

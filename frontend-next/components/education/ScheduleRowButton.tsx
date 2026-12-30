@@ -14,6 +14,7 @@ import { useAuth } from '@/lib/AuthContext';
 import { fillForWhiteText } from '@/lib/contrast';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import EnrolSheet from './EnrolSheet';
+import { useTranslation } from 'react-i18next';
 
 export interface ScheduleRow { title?: string; date?: string; price?: string; seats?: string; product_id?: string }
 
@@ -28,6 +29,7 @@ interface Props {
 }
 
 export default function ScheduleRowButton({ row, category, showroomId, businessName, themeColor, preview = false, onBuy }: Props) {
+  const { t } = useTranslation();
   const on = useFeatureFlag('class-enrolment', true);
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
@@ -38,7 +40,7 @@ export default function ScheduleRowButton({ row, category, showroomId, businessN
     return (
       <Button size="sm" className="h-8 rounded-full text-xs text-white px-3" style={{ backgroundColor: fillForWhiteText(themeColor) }}
         onClick={() => onBuy?.({ title: row.title || 'Event', listed_price: row.price, product_id: row.product_id })}>
-        Book
+        {t('site.schedule.book')}
       </Button>
     );
   }
@@ -46,7 +48,7 @@ export default function ScheduleRowButton({ row, category, showroomId, businessN
     <>
       <Button size="sm" className="h-8 rounded-full text-xs text-white px-3" style={{ backgroundColor: fillForWhiteText(themeColor) }}
         disabled={preview || !showroomId} onClick={() => setOpen(true)} data-testid="schedule-enrol">
-        {free ? 'Sign up' : 'Enrol'}
+        {free ? t('site.classes.signUp') : t('site.classes.enrol')}
       </Button>
       {open && showroomId && (
         <EnrolSheet target={{ kind: 'row', showroomId, title: row.title!.trim(), date: row.date, price: row.price }} businessName={businessName}

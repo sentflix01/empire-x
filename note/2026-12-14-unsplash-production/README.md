@@ -42,7 +42,7 @@ Taken on the local stack with a throw-away test account (`*@example.test`); no r
 |---|---|
 | Hotlink photos from images.unsplash.com | `components/ui/SafeImage.tsx`, `lib/samplePhotoLibrary.ts` |
 | Credit photographer and Unsplash, with links and UTM | `components/showroom/PhotoField.tsx` |
-| Call download_location for each photo used | `note/2026-12-11-sample-photos/scripts/ping.py` |
+| Call download_location for each photo used | `note/2026-12-11-sample-photos/scripts/ping.mjs` |
 | Not named or styled like Unsplash | App name "Nodbusiness" |
 | Key not public | Kept as the environment's network secret, not in Git |
 

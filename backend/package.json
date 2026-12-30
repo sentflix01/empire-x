@@ -71,6 +71,9 @@
         }
       ]
     },
+    "transformIgnorePatterns": [
+      "/node_modules/(?!(fast-check|pure-rand)/)"
+    ],
     "testPathIgnorePatterns": [
       "/node_modules/",
       "test/e2e.test.js",
@@ -85,11 +88,11 @@
     ]
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1193.0",
-    "@sentry/node": "^11.28.0",
+    "@aws-sdk/client-s3": "^3.1197.0",
+    "@sentry/node": "^11.29.0",
     "@socket.io/redis-adapter": "^8.3.0",
     "bcryptjs": "3.0.3",
-    "bullmq": "^6.7.16",
+    "bullmq": "^6.9.1",
     "compression": "^1.8.2",
     "cookie-parser": "^1.4.7",
     "cors": "2.8.6",
@@ -97,12 +100,12 @@
     "express": "5.3.0",
     "express-rate-limit": "^8.7.6",
     "google-auth-library": "11.4.1",
-    "helmet": "8.3.0",
+    "helmet": "9.0.0",
     "ioredis": "^6.2.0",
     "jsonwebtoken": "9.0.3",
     "multer": "2.5.0",
     "node-fetch": "^3.3.2",
-    "nodemailer": "10.6.7",
+    "nodemailer": "11.4.1",
     "pg": "8.23.1",
     "pino": "^10.4.0",
     "pino-pretty": "^13.2.0",
@@ -125,8 +128,8 @@
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "@types/uuid": "^9.0.8",
-    "axios": "^1.22.0",
-    "fast-check": "^4.10.3",
+    "axios": "^1.23.0",
+    "fast-check": "^5.0.1",
     "jest": "30.5.2",
     "socket.io-client": "^4.8.4",
     "supertest": "^7.3.2",

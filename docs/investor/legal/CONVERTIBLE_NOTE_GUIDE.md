@@ -8,7 +8,7 @@
 > entry 2026-12-09 "Business-confidential documents" (Proposed, owner to confirm).
 
 > **Classification:** Confidential
-> **Last reviewed:** 2026-12-05
+> **Last reviewed:** 2026-12-30
 > **Purpose:** Understand convertible notes as an alternative to SAFE.
 > Know when to use a convertible note vs. a SAFE.
 
@@ -37,7 +37,7 @@
 | Common in | Older investments, bridge rounds | Pre-seed, seed, modern investors |
 | Best for | When investor prefers debt protection | When speed and simplicity matter |
 
-**Nodbusiness recommendation:** Use SAFE for pre-seed. Use convertible note
+**Nodbusiness recommendation:** Use SAFE for pre-seed, if a lawyer confirms it works for the company's country. Use convertible note
 only if an investor specifically requires it or for a bridge round.
 
 ---
