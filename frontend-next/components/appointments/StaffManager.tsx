@@ -79,7 +79,7 @@ export default function StaffManager({ businessId, services }: { businessId: str
 
   return (
     <div className="space-y-2 border-t border-border/40 pt-4" data-testid="staff-manager">
-      <h3 className="text-sm font-semibold flex items-center gap-2"><Users className="w-4 h-4" aria-hidden="true" /> Who clients can choose</h3>
+      <h3 data-page-guide="biz-edit-staff" className="text-sm font-semibold flex items-center gap-2"><Users className="w-4 h-4" aria-hidden="true" /> Who clients can choose</h3>
       <p className="text-xs text-muted-foreground">Add the people who do your services. Clients pick a person or &quot;anyone available&quot;; each person has their own free times. Leave empty if clients don&apos;t choose.</p>
       <ul className="space-y-2">
         {staff.filter((p) => p.active).map((p) => (

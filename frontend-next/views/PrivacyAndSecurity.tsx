@@ -15,12 +15,12 @@ import ErrorBoundary from '@/components/ErrorBoundary';
 import { CONTACT_EMAIL, LEGAL_ADDRESS, LEGAL_NAME, POLICIES_UPDATED, mailto } from '@/lib/legalIdentity';
 
 /* ── Section wrapper ── */
-function Section({ title, icon: Icon, iconColor = 'text-primary', iconBg = 'bg-primary-subtle', children }: {
-  title: string; icon: any; iconColor?: string; iconBg?: string; children: React.ReactNode;
+function Section({ title, icon: Icon, iconColor = 'text-primary', iconBg = 'bg-primary-subtle', guide, children }: {
+  title: string; icon: any; iconColor?: string; iconBg?: string; guide?: string; children: React.ReactNode;
 }) {
   return (
     <div>
-      <div className="flex items-center gap-2 px-1 mb-2">
+      <div data-page-guide={guide} className="flex items-center gap-2 px-1 mb-2">
         <div className={`w-6 h-6 rounded-lg ${iconBg} flex items-center justify-center shrink-0`}>
           <Icon className={`w-3.5 h-3.5 ${iconColor}`} />
         </div>
@@ -50,13 +50,13 @@ function ToggleRow({ label, description, checked, onChange, disabled }: {
 }
 
 /* ── Select row ── */
-function SelectRow({ label, description, value, options, onChange }: {
+function SelectRow({ label, description, value, options, onChange, guide }: {
   label: string; description: string; value: string;
   options: { value: string; label: string }[];
-  onChange: (v: string) => void;
+  onChange: (v: string) => void; guide?: string;
 }) {
   return (
-    <div className="flex items-center gap-3 px-4 py-3.5">
+    <div data-page-guide={guide} className="flex items-center gap-3 px-4 py-3.5">
       <div className="flex-1 min-w-0">
         <p className="text-sm font-semibold">{label}</p>
         <p className="text-xs text-muted-foreground">{description}</p>
@@ -70,11 +70,11 @@ function SelectRow({ label, description, value, options, onChange }: {
 }
 
 /* ── Link row ── */
-function LinkRow({ label, description, href, danger }: {
-  label: string; description: string; href: string; danger?: boolean;
+function LinkRow({ label, description, href, danger, guide }: {
+  label: string; description: string; href: string; danger?: boolean; guide?: string;
 }) {
   return (
-    <Link href={href}
+    <Link data-page-guide={guide} href={href}
       className={`flex items-center gap-3 px-4 py-3.5 hover:bg-secondary/40 transition-colors ${danger ? 'text-destructive' : ''}`}>
       <div className="flex-1 min-w-0">
         <p className={`text-sm font-semibold ${danger ? 'text-destructive' : ''}`}>{label}</p>
@@ -86,11 +86,11 @@ function LinkRow({ label, description, href, danger }: {
 }
 
 /* ── Button row ── */
-function ButtonRow({ label, description, onClick, danger, loading }: {
-  label: string; description: string; onClick: () => void; danger?: boolean; loading?: boolean;
+function ButtonRow({ label, description, onClick, danger, loading, guide }: {
+  label: string; description: string; onClick: () => void; danger?: boolean; loading?: boolean; guide?: string;
 }) {
   return (
-    <button onClick={onClick} disabled={loading}
+    <button data-page-guide={guide} onClick={onClick} disabled={loading}
       className={`w-full flex items-center gap-3 px-4 py-3.5 hover:bg-secondary/40 transition-colors text-left ${danger ? 'hover:bg-destructive-subtle' : ''}`}>
       <div className="flex-1 min-w-0">
         <p className={`text-sm font-semibold ${danger ? 'text-destructive' : ''}`}>{label}</p>
@@ -181,7 +181,7 @@ function PrivacyAndSecurityView() {
   const [deleteOpen, setDeleteOpen] = useState(false);
 
   return (
-    <div data-page-guide="privacy-header" className="max-w-lg mx-auto space-y-5 pb-10">
+    <div className="max-w-lg mx-auto space-y-5 pb-10">
 
       {/* ── Hero header ── */}
       <div className="rounded-2xl overflow-hidden bg-primary p-5 text-white">
@@ -189,14 +189,14 @@ function PrivacyAndSecurityView() {
           <div className="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center">
             <ShieldCheck className="w-5 h-5 text-white" />
           </div>
-          <div>
+          <div data-page-guide="privacy-header">
             <h1 className="font-bold text-lg leading-tight">Privacy &amp; Security</h1>
-            <p className="text-white/75 text-xs">Control your data and account safety</p>
+            <p className="text-white text-xs">Control your data and account safety</p>
           </div>
         </div>
-        <div className="flex items-center gap-1.5 mt-3 bg-white/10 rounded-xl px-3 py-2">
-          <CheckCircle className="w-3.5 h-3.5 text-white/80 shrink-0" />
-          <p className="text-xs text-white/85">Your account is protected. Data encrypted at rest and in transit.</p>
+        <div className="flex items-center gap-1.5 mt-3 bg-black/10 rounded-xl px-3 py-2">
+          <CheckCircle className="w-3.5 h-3.5 text-white shrink-0" />
+          <p className="text-xs text-white">Your account is protected. Data encrypted at rest and in transit.</p>
         </div>
       </div>
 
@@ -218,7 +218,7 @@ function PrivacyAndSecurityView() {
           checked={privacy.read_receipts}
           onChange={v => savePrivacy({ read_receipts: v }, v ? 'Read receipts on' : 'Read receipts off')}
         />
-        <SelectRow
+        <SelectRow guide="privacy-messages"
           label="Who can message me"
           description="People who can start a new chat with you"
           value={privacy.message_policy}
@@ -233,7 +233,7 @@ function PrivacyAndSecurityView() {
 
       {/* ── Posts & Profile ── */}
       <Section title="Posts & Profile" icon={Eye} iconColor="text-success" iconBg="bg-success-subtle">
-        <SelectRow
+        <SelectRow guide="privacy-visibility"
           label="Who can see my posts"
           description="Posts and personal stories. Your name and photo stay visible. Unless you choose Everyone, new followers must ask you first."
           value={privacy.profile_visibility}
@@ -284,7 +284,7 @@ function PrivacyAndSecurityView() {
       </div>
 
       {/* ── People you blocked, muted or restricted ── */}
-      <Section title="Blocked, Muted & Restricted" icon={Lock} iconColor="text-destructive" iconBg="bg-destructive-subtle">
+      <Section guide="privacy-blocked" title="Blocked, Muted & Restricted" icon={Lock} iconColor="text-destructive" iconBg="bg-destructive-subtle">
         <PeopleList kind="blocked" title="Blocked" undo="Unblock" empty="You haven’t blocked anyone." />
         <PeopleList kind="muted" title="Muted" undo="Unmute" empty="You haven’t muted anyone." />
         <PeopleList kind="restricted" title="Restricted" undo="Unrestrict" empty="You haven’t restricted anyone." />
@@ -297,7 +297,7 @@ function PrivacyAndSecurityView() {
           description="Update your account password regularly"
           href="/account"
         />
-        <LinkRow
+        <LinkRow guide="privacy-standing"
           label="Account standing"
           description="Moderation decisions about you, and how to appeal them"
           href="/account/standing"
@@ -330,7 +330,7 @@ function PrivacyAndSecurityView() {
           checked={marketingEmails}
           onChange={setMarketingEmails}
         />
-        <ButtonRow
+        <ButtonRow guide="privacy-export"
           label="Export My Data"
           description="Download a copy of your account data (JSON)"
           onClick={handleExportData}
@@ -361,7 +361,7 @@ function PrivacyAndSecurityView() {
           onClick={() => toast.info('Account deactivation coming soon. Contact support for now.')}
           danger
         />
-        <ButtonRow
+        <ButtonRow guide="privacy-delete"
           label="Delete Account"
           description="Remove your personal data and your shop. Orders and payment records are kept for accounting."
           onClick={() => setDeleteOpen(true)}

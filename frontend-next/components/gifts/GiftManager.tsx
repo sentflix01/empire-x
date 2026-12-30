@@ -100,7 +100,7 @@ export default function GiftManager({ businessId }: { businessId: string }) {
 
   return (
     <section id="gift-cards" className="scroll-mt-20 rounded-2xl border border-border/50 bg-card p-4 space-y-4" aria-labelledby="gift-cards-heading" data-testid="gift-manager">
-      <div className="flex items-center gap-2">
+      <div data-page-guide="biz-edit-gifts" className="flex items-center gap-2">
         <Gift className="w-5 h-5 text-primary" aria-hidden="true" />
         <h2 id="gift-cards-heading" className="font-semibold">Gift cards and packages</h2>
       </div>
@@ -152,7 +152,7 @@ export default function GiftManager({ businessId }: { businessId: string }) {
       </Button>
 
       <div className="space-y-2 border-t border-border/40 pt-4">
-        <h3 className="text-sm font-semibold">Use a code</h3>
+        <h3 data-page-guide="biz-edit-use-code" className="text-sm font-semibold">Use a code</h3>
         <div className="flex items-end gap-2">
           <div className="flex-1"><Label htmlFor="gift-code">Code</Label><Input id="gift-code" value={code} onChange={(e) => { setCode(e.target.value); setFound(null); setCounterError(''); }} placeholder="ABCD-EFGH-JKMN" autoComplete="off" className="mt-1 h-10 font-mono uppercase" /></div>
           <Button type="button" variant="outline" className="rounded-full" onClick={check} disabled={code.replace(/[^a-z0-9]/gi, '').length !== 12}>Check</Button>

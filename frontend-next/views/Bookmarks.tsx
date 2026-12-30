@@ -111,7 +111,7 @@ function Bookmarks() {
               <p className="text-sm text-muted-foreground mt-1">{t('bookmarks.noPriceAlertsSubtitle')}</p>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div data-page-guide="bookmarks-list" className="space-y-3">
               {alerts.map(a => {
                 const image = firstImage(a.images);
                 const dropped = a.is_triggered;
@@ -171,7 +171,7 @@ function Bookmarks() {
               <p className="text-muted-foreground">{t('bookmarks.noBookmarks')}</p>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div data-page-guide="bookmarks-list" className="space-y-3">
               {filtered.map(savedItem => {
                 const { target_id, target_type, title, thumbnailUrl } = savedItem;
                 return (

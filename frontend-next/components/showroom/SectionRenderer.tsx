@@ -277,7 +277,7 @@ export default function SectionRenderer({
           </>
         )}
         <div className="relative max-w-md mx-auto">
-          <h1 className={`font-display text-2xl font-bold mb-2 ${hasCustomBg ? "text-white" : "biz-text"}`} style={hasCustomBg ? undefined : themeTextStyle(themeColor)}>{s.title || biz.business_name || biz.title || "Welcome"}</h1>
+          <h1 data-page-guide="showroom-hero" className={`font-display text-2xl font-bold mb-2 ${hasCustomBg ? "text-white" : "biz-text"}`} style={hasCustomBg ? undefined : themeTextStyle(themeColor)}>{s.title || biz.business_name || biz.title || "Welcome"}</h1>
           {(s.subtitle || biz.description || biz.business_description) && (
             <p className={`text-sm mb-4 ${hasCustomBg ? "text-white/85" : "text-muted-foreground"}`}>{s.subtitle || biz.description || biz.business_description}</p>
           )}
@@ -322,9 +322,9 @@ export default function SectionRenderer({
       // section (via isPrimaryProducts) so the DOM never has duplicate ids.
       <div id={`section-${sectionIndex}`} className="px-5 py-10">
         {isPrimaryProducts && <span id="section-products" className="sr-only" aria-hidden="true" />}
-        <h2 className="font-display text-lg font-bold mb-4">{s.title || s.catalogTitle}</h2>
+        <h2 data-page-guide={isPrimaryProducts && (s.title || s.catalogTitle) ? 'showroom-products' : undefined} className="font-display text-lg font-bold mb-4">{s.title || s.catalogTitle}</h2>
         {s.enableSearch !== false && onProductSearchChange && (
-          <div className="mb-4 flex flex-col gap-2 sm:flex-row">
+          <div data-page-guide={isPrimaryProducts ? 'showroom-products' : undefined} className="mb-4 flex flex-col gap-2 sm:flex-row">
             <div className="relative min-w-0 flex-1">
               <Search aria-hidden="true" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
@@ -646,7 +646,7 @@ export default function SectionRenderer({
         <div id={`section-${sectionIndex}`} className="px-5 py-10 bg-secondary/30 border-t border-border/30">
           <span id="section-contact" className="sr-only" aria-hidden="true" />
           <div className="max-w-md mx-auto text-center">
-            <h2 className="font-display text-xl font-bold mb-2">{s.title || t('site.contact.title')}</h2>
+            <h2 data-page-guide="showroom-contact" className="font-display text-xl font-bold mb-2">{s.title || t('site.contact.title')}</h2>
             <p className="text-sm text-muted-foreground">{t('site.section.contactEmpty')}</p>
           </div>
         </div>
@@ -656,7 +656,7 @@ export default function SectionRenderer({
       <div id={`section-${sectionIndex}`} className="px-5 py-10 bg-secondary/30 border-t border-border/30">
         <span id="section-contact" className="sr-only" aria-hidden="true" />
         <div className="max-w-md mx-auto text-center">
-          <h2 className="font-display text-xl font-bold mb-4">{s.title || t('site.contact.title')}</h2>
+          <h2 data-page-guide="showroom-contact" className="font-display text-xl font-bold mb-4">{s.title || t('site.contact.title')}</h2>
           <div className="space-y-2 text-sm text-muted-foreground">
             {(s.email || biz.business_contact_email) && <a href={`mailto:${s.email || biz.business_contact_email}`} className="flex min-h-10 items-center justify-center gap-2 hover:text-foreground"><Mail className="w-4 h-4" /> {s.email || biz.business_contact_email}</a>}
             {(s.phone || biz.business_contact_phone) && <a href={`tel:${String(s.phone || biz.business_contact_phone).replace(/[^\d+]/g, "")}`} className="flex min-h-10 items-center justify-center gap-2 hover:text-foreground"><Phone className="w-4 h-4" /> {s.phone || biz.business_contact_phone}</a>}

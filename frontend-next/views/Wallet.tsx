@@ -101,13 +101,13 @@ function Wallet() {
   if (loadError) return (
     <div className="max-w-lg mx-auto text-center py-20">
       <WalletIcon className="w-10 h-10 text-muted-foreground/20 mx-auto mb-3" />
-      <p className="text-sm text-destructive font-medium">{loadError}</p>
-      <button onClick={() => { setLoading(true); loadWallet(); }} className="mt-3 text-xs text-primary hover:underline font-medium">{t('common.retry')}</button>
+      <p data-page-guide="page-notice" className="text-sm text-destructive font-medium">{loadError}</p>
+      <button data-page-guide="page-notice-action" onClick={() => { setLoading(true); loadWallet(); }} className="mt-3 text-xs text-primary hover:underline font-medium">{t('common.retry')}</button>
     </div>
   );
 
   return (
-    <div data-page-guide="wallet-balance" className="max-w-lg mx-auto">
+    <div className="max-w-lg mx-auto">
         {/* Payment return banner */}
         {returnBanner === 'success' && (
           <div className="mb-4 flex items-center gap-3 p-4 rounded-2xl bg-success-subtle border border-success/30 text-success-subtle-foreground">
@@ -144,9 +144,9 @@ function Wallet() {
           <h1 className="font-display text-2xl font-bold">{t('wallet.title')}</h1>
         </div>
         <div data-page-guide="wallet-balance" className="bg-primary rounded-2xl p-6 text-white mb-6">
-          <p className="text-sm text-white/70 mb-1">{t('wallet.availableBalance')}</p>
+          <p className="text-sm text-white mb-1">{t('wallet.availableBalance')}</p>
           <p className="text-4xl font-bold">{formatAmount(wallet?.balance) || "0"}</p>
-          <p data-page-guide="wallet-currency" className="text-sm text-white/70 mt-1">{wallet?.currency || "ETB"}</p>
+          <p data-page-guide="wallet-currency" className="text-sm text-white mt-1">{wallet?.currency || "ETB"}</p>
         </div>
         <div data-page-guide="wallet-filter" className="flex gap-1 bg-card rounded-xl border border-border/50 p-1 mb-5">
           {["overview","withdraw"].map(t2=>(

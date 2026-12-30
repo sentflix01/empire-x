@@ -243,7 +243,7 @@ function ProductCreate() {
   }
 
   return (
-    <div data-page-guide="product-create-title" className="max-w-lg mx-auto">
+    <div className="max-w-lg mx-auto">
         <button onClick={() => router.back()} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-4">
           <ArrowLeft className="w-4 h-4" /> {t('common.back')}
         </button>
@@ -260,7 +260,7 @@ function ProductCreate() {
               </>
             ) : (
               <div className="flex flex-wrap items-center gap-2">
-                <button type="button" onClick={() => setScanning(true)} disabled={looking}
+                <button data-page-guide="product-create-scan" type="button" onClick={() => setScanning(true)} disabled={looking}
                   className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-white disabled:opacity-60">
                   <ScanBarcode className="h-5 w-5" aria-hidden="true" />{looking ? t('productForm.scan.looking') : t('productForm.scan.button')}
                 </button>
@@ -284,15 +284,15 @@ function ProductCreate() {
           </div>
         )}
         <div className="space-y-4">
-          <div>
+          <div data-page-guide="product-create-images">
             <Label className="text-sm font-medium mb-2 block">{t('productForm.images')}</Label>
             <ImageUpload multiple max={6} value={images} onChange={setImages as any} />
           </div>
-          <div>
+          <div data-page-guide="product-create-title">
             <Label htmlFor="product-title">{t('productForm.titleLabel')}</Label>
             <Input id="product-title" maxLength={TEXT_LIMITS.title} value={form.title} onChange={e => setForm({...form, title: e.target.value})} placeholder={t('productForm.titlePlaceholder')} className="mt-1" />
           </div>
-          <div>
+          <div data-page-guide="product-create-desc">
             <div className="flex items-center justify-between">
               <Label htmlFor="product-description">{t('productForm.description')}</Label>
               {aiAvailable && (
@@ -304,11 +304,11 @@ function ProductCreate() {
             <Textarea id="product-description" maxLength={TEXT_LIMITS.description} value={form.description} onChange={e => setForm({...form, description: e.target.value})} placeholder={t('productForm.descriptionPlaceholder')} className="mt-1 min-h-[100px]" />
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <div>
+            <div data-page-guide="product-create-price">
               <Label htmlFor="product-price">{t('productForm.price')}</Label>
               <Input id="product-price" type="number" min="0" step="0.01" inputMode="decimal" value={form.price} onChange={e => setForm({...form, price: e.target.value})} className="mt-1" />
             </div>
-            <div>
+            <div data-page-guide="product-create-stock">
               <Label htmlFor="product-stock">{t('productForm.stock')}</Label>
               <Input id="product-stock" type="number" min="0" step="1" inputMode="numeric" value={form.stock} onChange={e => setForm({...form, stock: e.target.value})} className="mt-1" />
             </div>
@@ -329,7 +329,7 @@ function ProductCreate() {
               </div>
             </div>
           )}
-          <div>
+          <div data-page-guide="product-create-category">
             <Label htmlFor="product-category">{t('productForm.category')}</Label>
             <Select value={form.category} onValueChange={v => setForm({...form, category: v})}>
               <SelectTrigger id="product-category" className="mt-1"><SelectValue placeholder={t('productForm.selectCategory')} /></SelectTrigger>
@@ -344,7 +344,7 @@ function ProductCreate() {
             </div>
           )}
           {!isEdit && businesses.length > 1 && (
-            <div>
+            <div data-page-guide="product-create-business">
               <Label htmlFor="product-business">{t('productForm.soldBy')}</Label>
               <Select value={businessId} onValueChange={setBusinessId}>
                 <SelectTrigger id="product-business" className="mt-1"><SelectValue placeholder={t('productForm.chooseBusiness')} /></SelectTrigger>
@@ -354,7 +354,7 @@ function ProductCreate() {
             </div>
           )}
           {isEdit && (
-            <div>
+            <div data-page-guide="product-create-status">
               <Label htmlFor="product-status">{t('productForm.status')}</Label>
               <Select value={form.status} onValueChange={v => setForm({...form, status: v})}>
                 <SelectTrigger id="product-status" className="mt-1"><SelectValue /></SelectTrigger>
@@ -367,7 +367,7 @@ function ProductCreate() {
             </div>
           )}
           {isEdit && id && <ProductOptionsManager productId={String(id)} productPrice={form.price} />}
-          <Button onClick={handleSubmit} disabled={saving || needsBusiness} className="w-full h-11 rounded-full bg-primary">
+          <Button data-page-guide="product-create-publish" onClick={handleSubmit} disabled={saving || needsBusiness} className="w-full h-11 rounded-full bg-primary">
             {saving ? t('product.saving') : isEdit ? t('productForm.update') : t('productForm.publish')}
           </Button>
         </div>

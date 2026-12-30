@@ -594,7 +594,8 @@
     "tickerHint": "ይህ መልዕክት በፌዱ ባደረግካቸው ፖስቶች ሁሉ ስር ይሸበሸባል።",
     "openInStudio": "በሾዎሩም ስቱዲዮ ይክፈቱ",
     "openInStudioDesc": "ለዚህ ንግድ የድህረ ገጽ ሻብሎን በስቱዲዮው ውስጥ ይምረጡና ያብጁ።",
-    "selectCategoryHint": "ስቱዲዮውን ለመክፈት ከላይ የንግድ ምድብ ይምረጡ።"
+    "selectCategoryHint": "ስቱዲዮውን ለመክፈት ከላይ የንግድ ምድብ ይምረጡ።",
+    "goBack": "ወደ ቀዳሚው ገጽ ተመለስ"
   },
   "orders": {
     "title": "ትዕዛዞች",
@@ -1095,10 +1096,6 @@
         "title": "ቀደም ብለው ምዝገባ አደረጉ?",
         "description": "ወደ Feed፣ ትዕዛዞችዎ እና መልዕክቶችዎ ለመመለስ Sign In ን ይምሩ።"
       },
-      "landingActions": {
-        "title": "ለመጀመር ሦስት መንገዶች",
-        "description": "ሙሉ መለያ ይፍጠሩ፣ ዲሞ ቦታን ይሞክሩ ወይም ያለ ምዝገባ ያስሱ።"
-      },
       "landingDemo": {
         "title": "ዲሞን ይሞክሩ",
         "description": "ዲሞ የስሪት ቦታ ሁሉም ባህሪያትን ለማሰስ ያስችልዎታል። ወሳኝ ዳታ ከዲሞ ተለይቷል።"
@@ -1112,12 +1109,10 @@
         "description": "እያንዳንዱ ካርድ የፕላትፎርም ሞዱል ነው — Feed, Marketplace, Showrooms, Wallet, Messaging, AI።"
       },
       "landingCta": {
-        "title": "ለመጀመር ዝግጁ ናቸሁ?",
-        "description": "አሁን መለያዎን ይፍጠሩ። ከአንድ ደቂቃ ያነሰ ጊዜ ይወስዳል።"
+        "title": "ለመጀመር ዝግጁ ናቸሁ?"
       },
       "registerPage": {
-        "title": "መለያዎን ይፍጠሩ",
-        "description": "ኢሜይልዎን ያስገቡ እና 암ኮድ ይምረጡ። ወይም Google ይጠቀሙ።"
+        "title": "መለያዎን ይፍጠሩ"
       },
       "registerGoogle": {
         "title": "Google ይጠቀሙ",
@@ -1240,8 +1235,7 @@
         "description": "ስምዎ፣ አቫታርዎ እና ሽፋን ፎቶዎ እዚህ ይታያሉ።"
       },
       "profileAvatar": {
-        "title": "ፕሮፋይል ፎቶ",
-        "description": "ይህ ሕዝባዊ አቫታርዎ ነው። ለማስቀየር ፕሮፋይል ያርትዑ ጠቅ ያድርጉ።"
+        "title": "ፕሮፋይል ፎቶ"
       },
       "profileVerified": {
         "title": "የተረጋገጠ ምልክት",
@@ -1249,10 +1243,6 @@
       },
       "profileViewToggle": {
         "title": "ዕይታ ቀያሪ"
-      },
-      "profilePersonalTab": {
-        "title": "ሰዋዊ ፕሮፋይል",
-        "description": "ልጥፎችዎ፣ ተከታዮችዎ እና ተከታዮቻቸዎ ቆጠሮ እዚህ ይሆናሉ።"
       },
       "profileBusinessTab": {
         "title": "ስራ ፕሮፋይል"
@@ -1281,16 +1271,11 @@
         "description": "ስለ ራስዎ ወይም ንግድዎ አጭር ማብራሪያ ያስገቡ።"
       },
       "profileEditLocation": {
-        "title": "ቦታ",
-        "description": "ከተማ ማከል ቅርብ ደንበኞቸ ለ Nearby ፍለጋ ይረዳዎታቸዋል።"
+        "title": "ቦታ"
       },
       "profileEditTicker": {
         "title": "ፕሮፋይል ቲከር",
         "description": "ማስታወቂያ ለማሸብለል ያብሩ — ለሽያጭ ጥሩ ነው።"
-      },
-      "profileEditEnd": {
-        "title": "ፕሮፋይል ኤዲት ጉዞ አለቀ",
-        "description": "ለውጦቹ ወዲያው ፕሮፋይልዎ ላይ ይታያሉ።"
       },
       "ordersHeader": {
         "title": "ትዕዛዞችዎ",
@@ -1301,32 +1286,22 @@
         "description": "ያስቀመጧቸዉ እና ያገኛቸሁ ትዕዛዞች ይቀያዩ።"
       },
       "ordersList": {
-        "title": "ትዕዛዝ ካርዶች",
-        "description": "እያንዳንዱ ካርድ ምርቱ፣ ሁኔታ ምልክቱ እና ቀኑን ያሳያሉ።"
+        "title": "ትዕዛዝ ካርዶች"
       },
       "ordersStatusBadge": {
-        "title": "ትዕዛዝ ሁኔታ",
-        "description": "ቀለሞቹ ሁኔታ ያሳያሉ — ቢጫ ለ pending፣ አረንጓዴ ለ paid።"
+        "title": "ትዕዛዝ ሁኔታ"
       },
       "ordersDetailExpand": {
-        "title": "ዝርዝር ያሳዩ",
-        "description": "ትዕዛዙን ሲዘረጉ ዝርዝር፣ አድራሻ እና ተቀናቃኞቹ ይታያሉ።"
+        "title": "ዝርዝር ያሳዩ"
       },
       "ordersInvoiceBtn": {
-        "title": "ደረሰኝ አውርዱ",
-        "description": "ለፈጸሙ ትዕዛዞች PDF ደረሰኝ ለማውረድ ጠቅ ያድርጉ።"
+        "title": "ደረሰኝ አውርዱ"
       },
       "ordersReturnBtn": {
-        "title": "መልስ ጠይቁ",
-        "description": "ችግር ካለ ለ Return ጠቅ ያድርጉ።"
-      },
-      "ordersSellerActions": {
-        "title": "የሻጭ ቁጥጥሮች",
-        "description": "ትዕዛዙን ያረጋግጡ፣ ያሂዱ፣ ያሰጡ ወይም ያደረሱ ብሉ።"
+        "title": "መልስ ጠይቁ"
       },
       "ordersDeliveryTimeline": {
-        "title": "የቡሎ መከታተያ",
-        "description": "ሻጮቹ አዘምናሉ — ገዢዎቹ ሁኔታ ያዩዋቸዋሉ።"
+        "title": "የቡሎ መከታተያ"
       },
       "ordersEnd": {
         "title": "ትዕዛዝ ጉዞ አለቀ"
@@ -1358,8 +1333,7 @@
         "description": "ስም አስገብቶ ሪኮርዱን ያጣሩ።"
       },
       "messagesNew": {
-        "title": "ውይይት ጀምሩ",
-        "description": "የ compose ቁልፍ ጠቅ ያድርጉ ለማናጋር።"
+        "title": "ውይይት ጀምሩ"
       },
       "messagesEnd": {
         "title": "Messages ጉዞ አለቀ",
@@ -1419,21 +1393,12 @@
         "title": "Bookmarks ዎ",
         "description": "ያቆዩ ልጥፎቸ፣ ምርቶቸ እና ሾውሩሞቸ እዚህ ናቸው።"
       },
-      "bookmarksTabs": {
-        "title": "ዓይነት ያጣሩ",
-        "description": "ልጥፎቸ፣ ምርቶቸ እና ሾውሩሞቸ ይቀያዩ።"
-      },
       "bookmarksList": {
-        "title": "የቀዩ ዝርዝሮቸ",
-        "description": "ለመክፈት ጠቅ ያድርጉ። Bookmark icon ዳግም ጠቅ ለማስወገድ።"
+        "title": "የቀዩ ዝርዝሮቸ"
       },
       "bookmarksEnd": {
         "title": "Bookmarks ጉዞ አለቀ",
         "description": "ልጥፍ ወይም ምርት ካርድ ላይ Bookmark icon ጠቅ ያድርጉ።"
-      },
-      "exploreHeader": {
-        "title": "Nodbusiness ያስሱ",
-        "description": "ምርጥ ልጥፎቸ፣ ስራዎቸ እና ሾውሩሞቸ ያስሱ።"
       },
       "exploreFeatured": {
         "title": "Featured ይዘቶቸ",
@@ -1451,10 +1416,6 @@
         "title": "Explore ጉዞ አለቀ",
         "description": "Hashtag Feed ጉዞ ለሂሽታጎቸ።"
       },
-      "hashtagHeader": {
-        "title": "Hashtag Feed",
-        "description": "ይህ Hashtag ጋር የሚዛመዱ ሁሉ ልጥፎቸ እዚህ ናቸው።"
-      },
       "hashtagFollowBtn": {
         "title": "Hashtag ተከተሉ",
         "description": "Follow ጠቅ ያድርጉ ዋና Feed ለማምጣት።"
@@ -1462,18 +1423,6 @@
       "hashtagPosts": {
         "title": "የ Tag ልጥፎቸ",
         "description": "ወደ ታች ያስሱ። Like, Comment, Share ሁሉ ተደርጋሉ።"
-      },
-      "nearbyMap": {
-        "title": "ቅርብ ካርታ",
-        "description": "ካርታ ቅርብ ስራዎቸ እና ምርቶቸ ያሳያሉ።"
-      },
-      "nearbyLocate": {
-        "title": "ቦታዎ",
-        "description": "አሁን ያሉ ቦታ ካርታውን ለማዕከል ጠቅ ያድርጉ።"
-      },
-      "nearbyFilters": {
-        "title": "ቅርብ ማጣሪያ",
-        "description": "ስራዎቸ፣ ምርቶቸ ወይም ሰዎቸ ለማሳየት ይምረጡ።"
       },
       "nearbyMarker": {
         "title": "ካርታ ፒኖቸ",
@@ -1483,247 +1432,93 @@
         "title": "Nearby ጉዞ አለቀ",
         "description": "የፍለጋ ርቀት ለመቀየር ፊልተር ፓኔሉን ይጠቀሙ።"
       },
-      "productImages": {
-        "title": "ምርት ፎቶዎቸ",
-        "description": "ምርቱን ከሁሉ አቅጣጫ ለማየት ምስሎቸ ያስሱ።"
-      },
-      "productTitle": {
-        "title": "ዝርዝር ምርት",
-        "description": "ስሙ፣ ዋጋ እና ዝርዝሩ ምን ያካትቱ ያሳያሉ።"
-      },
       "productCategory": {
         "title": "ምድብ እና ታጎቸ",
         "description": "ሌሎቸ ምርቶቸ ለማፈለግ ጠቅ ያድርጉ።"
       },
       "productAddCart": {
-        "title": "ወደ Cart ያስጨምሩ",
-        "description": "ምርቱን ለኋሊ ለማቆየት ጠቅ ያድርጉ።"
-      },
-      "productBuyNow": {
-        "title": "አሁን ይግዙ",
-        "description": "ወደ Checkout ቀጥ ለመሄድ ጠቅ ያድርጉ።"
+        "title": "ወደ Cart ያስጨምሩ"
       },
       "productRequest": {
         "title": "ዋጋ ይጠይቁ",
         "description": "አንዳንዶቸ ዋጋ ያስፈልጋቸዋሉ። ሻጩ ለማናጋር Request Price ጠቅ ያድርጉ።"
-      },
-      "productSeller": {
-        "title": "ሻጩ ማነው",
-        "description": "Rating ያዩ፣ ፕሮፋይሉ ወይም ሾውሩሙ ለማፈለግ ስሙ ጠቅ ያድርጉ።"
       },
       "productEnd": {
         "title": "ምርት ጉዞ አለቀ",
         "description": "ዝርዝሮቸ ያዩ። ወደ Cart ሂዱ ክፍያ ለማጠናቀቅ።"
       },
       "cartItems": {
-        "title": "Cart ዎ",
-        "description": "ያስጨምሯቸዉ ምርቶቸ ሁሉ እዚህ ናቸው።"
-      },
-      "cartQuantity": {
-        "title": "ብዛት ያስቀይሩ",
-        "description": "+ እና − ጠቅ ያድርጉ ቁጥሩ ለመቀያየር።"
-      },
-      "cartRemove": {
-        "title": "ምርት ያስወግዱ",
-        "description": "ምርቱን ለማስወጣት Trash icon ጠቅ ያድርጉ።"
-      },
-      "cartSummary": {
-        "title": "ሂሳብ ማጠቃለያ",
-        "description": "Subtotal፣ ክፍያዎቸ እና ጠቅላላ ዋጋ ያዩ።"
-      },
-      "cartCheckout": {
-        "title": "Checkout ሂዱ",
-        "description": "ክፍያ ዘዴ ለመምረጥ Checkout ጠቅ ያድርጉ።"
+        "title": "Cart ዎ"
       },
       "cartEnd": {
         "title": "Cart ጉዞ አለቀ",
         "description": "Checkout ካደረጉ ትዕዛዙን Orders ሲፈልጉ ያዩ።"
       },
-      "showroomsHeader": {
-        "title": "ሾውሩሞቸ ዳይሬክቶሪ",
-        "description": "ሕያው ሚኒ ድረ ቤት ያላቸዉ ሁሉ ስራዎቸ እዚህ ናቸው።"
-      },
       "showroomsSearch": {
-        "title": "ሾውሩም ፈልጉ",
-        "description": "ስራ ስም ወይም ምድብ ያስገቡ።"
-      },
-      "showroomsGrid": {
-        "title": "ሾውሩም ካርዶቸ",
-        "description": "Logo፣ ስም እና ምድብ ያሳያሉ። ሾውሩሙ ለማከፈት ጠቅ ያድርጉ።"
+        "title": "ሾውሩም ፈልጉ"
       },
       "showroomsEnd": {
         "title": "Showrooms ጉዞ አለቀ",
         "description": "ሾውሩም ለመፍጠር Feed Banner ወይም Studio ይጠቀሙ።"
       },
-      "showroomHero": {
-        "title": "ሾውሩም Hero",
-        "description": "ሚኒ ድረ ቤቱ Logo፣ ሽፋን እና ዝርዝር ዋና ክፍሉ።"
-      },
       "showroomSections": {
         "title": "ሾውሩም Sections",
         "description": "ምርቶቸ፣ ቡድን፣ ምስክርነቶቸ እና ያዕቀፉ ያዩ።"
       },
-      "showroomProducts": {
-        "title": "ምርቶቸ Section",
-        "description": "ምርቱን ዝርዝር ለማይ ጠቅ ያድርጉ — ቀጥ ያሰጡ ይቻላሉ።"
-      },
       "showroomContact": {
-        "title": "ስራ ያናጉ",
-        "description": "Message ጠቅ ያድርጉ ሻጩ ለማናጋር።"
+        "title": "ስራ ያናጉ"
       },
       "showroomViewEnd": {
         "title": "Showroom ጉዞ አለቀ",
         "description": "ሌሎቸ ሾውሩሞቸ ያስሱ ዳይሬክቶሪ ውስጥ።"
       },
-      "showroomCreateName": {
-        "title": "ሾውሩሙን ስሙ",
-        "description": "ስሙ Nodbusiness ላይ የሕዝብ ድርሳን አድራሻ ይሆናሉ።"
-      },
-      "showroomCreateCategory": {
-        "title": "ምድብ ይምረጡ",
-        "description": "ስራዎ ምን እንደሚሸጥ ወይም እንደሚሰጥ ያጣምሩ።"
-      },
-      "showroomTemplates": {
-        "title": "Template ይምረጡ",
-        "description": "Templates ዝግጁ አቀማምጦ ያቀርባሉ። ለስራዎ የቀረበ ያዩ።"
-      },
-      "showroomBuilder": {
-        "title": "Sections ያበጁ",
-        "description": "Sections ያስጨምሩ፣ ያስወጡ ወይም ቅደም ይቀያይሩ።"
-      },
-      "showroomSectionEditor": {
-        "title": "Section ያርትዑ",
-        "description": "ጽሑፉ፣ ምስሎቸ እና አቀማምጦ ለማስቀየር ጠቅ ያድርጉ።"
-      },
       "showroomPreview": {
-        "title": "Live Preview",
-        "description": "ፓኔሉ ጎብኚዎቸ ሾውሩሙ ያዩትን ያሳያሉ።"
-      },
-      "showroomPublish": {
-        "title": "ሾውሩሙ Publish ያድርጉ",
-        "description": "Publish ጠቅ ያድርጉ ሕያው ለማድረግ። ኋሊ ማርትዓት ይቻላሉ።"
+        "title": "Live Preview"
       },
       "showroomCreateEnd": {
         "title": "Showroom ፈጠራ ጉዞ አለቀ",
         "description": "ሾውሩሙ ሊንክ Feed ላይ አጋሩ ደንበኞቸ ለማሳወቅ።"
       },
       "bizCreateName": {
-        "title": "ስራ ስም",
-        "description": "ዕደ ደንበኞቸ ፕሮፋይልዎ ወይም ሾውሩም ላይ የሚያዩ ስም።"
-      },
-      "bizCreateCategory": {
-        "title": "ስራ ምድብ",
-        "description": "ስራዎ ምን እንደሚሸጥ ወይም እንደሚሰጥ ያጣምሩ።"
+        "title": "ስራ ስም"
       },
       "bizCreateDescription": {
-        "title": "ዝርዝር",
-        "description": "አጭር ማብራሪያ ያስገቡ — ፕሮፋይልዎ ላይ ይታያሉ።"
-      },
-      "bizCreateLogo": {
-        "title": "ስራ Logo",
-        "description": "ካሬ Logo ይጫኑ — ሾውሩምዎ እና ምርት ካርዶቸ ላይ ይታያሉ።"
+        "title": "ዝርዝር"
       },
       "bizCreateColor": {
-        "title": "Theme ቀለም",
-        "description": "ብራንድዎ ቀለም ይምረጡ — ሾውሩሙ ላይ ይሰራሉ።"
+        "title": "Theme ቀለም"
       },
       "bizCreateSubmit": {
         "title": "ስራ ፍጠሩ",
         "description": "Create ጠቅ ያድርጉ። ቀጥሎ ምርት እና ሾውሩም ያክሉ።"
       },
-      "inventoryHeader": {
-        "title": "ዕቃ ቋቱዎ",
-        "description": "ለዚህ ስራ ያስቀናቁዋቸዉ ሁሉ ምርቶቸ እዚህ ናቸው።"
-      },
       "inventoryAddBtn": {
         "title": "ምርት ያክሉ"
       },
       "inventorySearch": {
-        "title": "ምርቶቸ ፈልጉ",
-        "description": "ስም ፃፍ ዝርዝሩ ለማጣር።"
+        "title": "ምርቶቸ ፈልጉ"
       },
       "inventoryFilters": {
         "title": "ሁኔታ ያጣሩ",
         "description": "ሁሉ፣ Active፣ Draft ወይም Out of Stock ያሳዩ።"
       },
-      "inventoryProductCard": {
-        "title": "ምርት ካርድ",
-        "description": "ዋጋ፣ ክምችት እና ሁኔታ ያሳያሉ። ለማርትዓ ጠቅ ያድርጉ።"
-      },
       "inventoryBulkActions": {
         "title": "ቡድን ዕርምጃዎቸ",
         "description": "ብዙ ምርቶቸ ምረጡ — Publish፣ Archive ወይም Delete።"
       },
-      "productCreateTitle": {
-        "title": "ምርት ስም",
-        "description": "ግዢዎቸ ሸቀጣ ሸቀጥ ላይ ምን ይፈልጉ ለሚለው ግልጽ ስም ያስገቡ።"
-      },
       "productCreateDesc": {
-        "title": "ዝርዝር",
-        "description": "ምርቱ ዝርዝር ያስገቡ። AI ቁልፍ ሁለተኛ ጽሑፍ ያስፈጥራሉ።"
+        "title": "ዝርዝር"
       },
       "productCreateCategory": {
-        "title": "ምድብ",
-        "description": "ምርቱ በቀላሉ ለሸቀጣ ሸቀጥ ያሳያሉ።"
-      },
-      "productCreateImages": {
-        "title": "ምርት ምስሎቸ",
-        "description": "እስከ 5 ፎቶዎቸ ይጫኑ። 1ኛው ዋና ምስል ይሆናሉ።"
-      },
-      "productCreatePrice": {
-        "title": "ዋጋ ያዘጋጁ",
-        "description": "ግዢዎቸ የሚከፍሉትን ዋጋ ያስገቡ። ባዶ ካለ Request Price ሁነት።"
-      },
-      "productCreateStock": {
-        "title": "ክምችት ብዛት",
-        "description": "ምን ያህል ናቸዉ ያስገቡ። ዝቅ ሲል ማስጠንቀቂያ ይሰጣቸዋሉ።"
+        "title": "ምድብ"
       },
       "productCreatePublish": {
         "title": "Publish ወይም Draft",
         "description": "Publish ሕያው ያደርጋሉ። Draft ዝግጁ ሲሆኑ ይሸሸጋሉ።"
       },
-      "scanTorch": {
-        "description": "ጎዶሎ ቦታ Torch ቁልፍ ጠቅ ያድርጉ ካሜራ መብራቱን ለማብራት።"
-      },
-      "scanResult": {
-        "title": "Scan ውጤት",
-        "description": "ምርቱ ሲገኝ ስሙ፣ ዋጋ እና ሊንክ ካርድ ይታያሉ።"
-      },
-      "subFeatures": {
-        "title": "ምን ያካትቱ",
-        "description": "ዋጋ Tier ምን Unlock እንደሚያደርጉ ዝርዝሩ ይሰጥዎቸዋሉ።"
-      },
-      "subPlans": {
-        "title": "Plan ይምረጡ",
-        "description": "ወርሃዊ ወይም ዓመታዊ ስምምነት ይምረጡ። ዓመቱ ይቆጥቡዎታቸዋሉ።"
-      },
-      "subCheckout": {
-        "title": "ወደ ክፍያ ሂዱ",
-        "description": "Subscribe ጠቅ ያድርጉ ለ Secure ክፍያ ፓኔሉ ለመሸጋገር።"
-      },
       "subEnd": {
         "title": "Subscription ጉዞ አለቀ",
         "description": "ክፍያ ካደረጉ Pro ምልክቱ ወዲያው ይሰራሉ።"
-      },
-      "referralCode": {
-        "title": "Referral ኮዱዎ",
-        "description": "ኮዱ ለጓደኞቸ አጋሩ — ሁለቱም ሲመዘገቡ ሽልማት ያገኛሉ።"
-      },
-      "referralCopy": {
-        "title": "ሊንኩ ቅዱ",
-        "description": "Copy ጠቅ ያድርጉ ሊንኩ ለቀጥ ለሚቀጥሉ ለሌሎቸ ለማጋራት።"
-      },
-      "referralStats": {
-        "title": "Referral ስታቲስቲክስ",
-        "description": "ምን ያህሎቸ ሲመዘገቡ ያዩ እና ሽልማቶቸዎ።"
-      },
-      "referralShare": {
-        "title": "ጓደኞቸ አጋሩ",
-        "description": "WhatsApp፣ Telegram ወይም ሌላ App ሊንኩ ሊጋሩ ይጠቀሙ።"
-      },
-      "scorecardScore": {
-        "title": "ውጤትዎ",
-        "description": "ውጤቱ ምን ያህሎቸ ፕላትፎርሙ ላይ ንቁ እንደሆኑ ያሳያሉ።"
       },
       "scorecardStreak": {
         "title": "ቀጣይ ቆይ",
@@ -1741,33 +1536,8 @@
         "title": "Scorecard ጉዞ አለቀ",
         "description": "Badges Feed ላይ አጋሩ ኔትዎርክዎ ያውቃቸዋሉ።"
       },
-      "couponsHeader": {
-        "title": "Coupons እና ቅናሾቸ",
-        "description": "ፕሮሞ ኮዶቸ ፍጠሩ — ግዢዎቸ Checkout ሲከፍሉ ያስጨምሩዋቸዋሉ።"
-      },
-      "couponsList": {
-        "title": "Coupons ዎ",
-        "description": "Active፣ ያለፉ እና Draft Coupons ዝርዝር ናቸው።"
-      },
-      "couponsCreateBtn": {
-        "title": "Coupon ይፍጠሩ",
-        "description": "ኮድ፣ ቅናሽ እና ማብቂያ ቀን ለማዘጋጀት New Coupon ጠቅ ያድርጉ።"
-      },
-      "couponsUsage": {
-        "title": "Usage ይከታተሉ",
-        "description": "ምን ያህሎቸ ጊዜ ጥቅም ላይ ዋሉ እና ምን ያህሎቸ ቅናሽ ሰጠዋሉ ያዩ።"
-      },
       "analyticsHeader": {
-        "title": "ስራ Analytics",
-        "description": "ልጥፎቸ፣ ሾውሩሙ እና ምርቶቸ ምን ያህሎቸ ፍሬ አፈሩ ያዩ።"
-      },
-      "analyticsTiles": {
-        "title": "ማጠቃለያ ቁጥሮቸ",
-        "description": "ጠቅ Views፣ ተከታዮቸ፣ ትዕዛዞቸ እና ገቢ ያዩ።"
-      },
-      "analyticsChart": {
-        "title": "ዕድገት Chart",
-        "description": "ቀን ሲዘልቅ ተከታዮቸ እና ጎብኝ አዝማሚያ ያሳያሉ።"
+        "title": "ስራ Analytics"
       },
       "analyticsTopPosts": {
         "title": "ምርጥ ልጥፎቸ",
@@ -1777,17 +1547,11 @@
         "title": "Analytics ጉዞ አለቀ",
         "description": "ምን ጊዜ ልጥፍ ለማኖር እና ምን ምርት ለ Promote ለሚለው ያጠቀሙ።"
       },
-      "settingsHeader": {
-        "title": "Account Settings",
-        "description": "ሂሳብዎ ሁሉ ይህ ገጽ ላይ ያስተዳደሩ።"
-      },
       "settingsEmail": {
-        "title": "ኢሜይል አድራሻ",
-        "description": "ሎጊን ኢሜይልዎ እዚህ ይታያሉ።"
+        "title": "ኢሜይል አድራሻ"
       },
       "settingsPassword": {
-        "title": "ምስጢር ቃሉ ቀያሪ",
-        "description": "ዋናውን ምስጢር ቃሉ ካረጋገጡ አዲሱን ያስገቡ።"
+        "title": "ምስጢር ቃሉ ቀያሪ"
       },
       "settingsLanguage": {
         "title": "ቋንቋ",
@@ -1795,10 +1559,6 @@
       },
       "settingsTheme": {
         "description": "ብርሃን ወይም ጨለማ ሁነቱ ይምረጡ — ወይም ሲስተሙ ይቁ ያድርጉ።"
-      },
-      "settingsNotifications": {
-        "title": "ማሳወቂያ ምርጫዎቸ",
-        "description": "ምን ዓይነቶቸ ማሳወቂያ ወይም ኢሜይሉ ይሰጥዎቸዋሉ ይምረጡ።"
       },
       "settingsDanger": {
         "title": "Danger Zone",
@@ -1809,56 +1569,14 @@
         "description": "ምስጢርነት እና ደህንነት ለ Privacy ይጎብኙ።"
       },
       "privacyHeader": {
-        "title": "ምስጢርነት እና ደህንነት",
-        "description": "ፕሮፋይልዎ ማን ያያሉ እና ዳታዎ ምን ለሚሰራ ይቆጣጠሩ።"
-      },
-      "privacyVisibility": {
-        "title": "ፕሮፋይሉ ዕይታ",
-        "description": "Public ወይም Private ይምረጡ — Private ተከታዮቸ ብቻ ያዩ።"
-      },
-      "privacyBlocked": {
-        "title": "ታግደዋቸዉ ሂሳቦቸ",
-        "description": "ያዘጋቸዉ ሂሳቦቸ ፕሮፋይልዎ ወይም Message ማድረግ አይችሉም።"
-      },
-      "privacyExport": {
-        "title": "ዳታ አውርዱ",
-        "description": "ሁሉ ሂሳብ ዳታዎ ቅዳ ለማውረድ ጠቅ ያድርጉ።"
+        "title": "ምስጢርነት እና ደህንነት"
       },
       "privacyEnd": {
         "title": "Privacy ጉዞ አለቀ",
         "description": "ለውጦቹ ራሳቸው ይቀመጣሉ።"
       },
-      "adminHeader": {
-        "title": "Admin Dashboard",
-        "description": "ሰዎቸ፣ ይዘቶቸ፣ Feature Flags እና System Health ቁጥጥሮቸ።"
-      },
-      "adminStats": {
-        "title": "Platform Stats",
-        "description": "ጠቅ ሰዎቸ፣ ስራዎቸ፣ ትዕዛዞቸ እና System Status ያዩ።"
-      },
-      "adminUsers": {
-        "title": "የሰዎቸ አስተዳደር",
-        "description": "ሂሳቦቸ ፈልጉ፣ ያዩ፣ ያቁሙ ወይም ይሰርዙ።"
-      },
       "adminFlags": {
-        "title": "Feature Flags",
-        "description": "ፕላትፎርሙ ባህሪያቶቸ ያስሩ ወይም ያሰናክሉ።"
-      },
-      "adminModeration": {
-        "title": "ይዘቶቸ Moderation",
-        "description": "የሪፖርት ልጥፎቸ ያዩ — ያስፈቅዱ፣ ያስወጡ ወይም ያስተላልፉ።"
-      },
-      "devopsHeader": {
-        "title": "DevOps Live Feed",
-        "description": "ሲስተሙ Errors፣ ማስጠንቀቂያዎቸ እና ዝርዝሮቸ Real-time ናቸው።"
-      },
-      "devopsErrors": {
-        "title": "Error Log",
-        "description": "ዓይነቱ፣ Route እና ጊዜ ያሳያሉ — Stack ለማሳየት ጠቅ ያድርጉ።"
-      },
-      "devopsHealth": {
-        "title": "Health Checks",
-        "description": "API፣ Database፣ Redis እና Storage ሁኔቶቸ እዚህ ናቸው።"
+        "title": "Feature Flags"
       }
     }
   },

@@ -47,7 +47,7 @@ export function StyleMenu(p: StyleMenuProps) {
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button type="button" className={triggerClass} aria-label={t('studio.style.label')}>
+        <button type="button" data-page-guide="showroom-style" className={triggerClass} aria-label={t('studio.style.label')}>
           <Palette className="h-4 w-4" aria-hidden="true" /><span className="hidden sm:inline">{t('studio.style.button')}</span>
         </button>
       </PopoverTrigger>

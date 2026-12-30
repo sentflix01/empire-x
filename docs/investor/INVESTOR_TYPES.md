@@ -27,7 +27,7 @@
 | SDG | Sustainable Development Goals — UN's 17 global goals for sustainable development |
 | IFC | International Finance Corporation — World Bank Group's private sector investment arm |
 | USAID | United States Agency for International Development |
-| DIV | Development Innovation Ventures — USAID's grants program for impact innovations |
+| DIV | Development Innovation Ventures — a former USAID grants program for impact innovations |
 | ASO | App Store Optimization — improving app visibility in App Store and Play Store |
 | ABAN | African Business Angel Network |
 | CAGR | Compound Annual Growth Rate — year-over-year growth rate |
@@ -168,15 +168,15 @@ In exchange for: 5–15% equity
 ### Top Programs to Apply To (Priority Order)
 
 > **Unverified as of 2026-12-05:** programme terms and availability change often. Check each
-> programme's own site before applying. In particular, confirm YC's current standard deal
-> (it has been $125K for 7% plus a $375K MFN SAFE in recent batches, not "$500K for 7%"),
-> and whether USAID DIV and the Google Black Founders Fund Africa are still running.
+> programme's own site before applying. Checked on 2026-12-30: only the [YC deal](https://www.ycombinator.com/deal) and
+> [Techstars terms](https://www.techstars.com/investment-terms) (its page is from April 2025). Confirm whether the Google
+> Black Founders Fund Africa still runs. We could not confirm that USAID DIV does.
 
 **Tier 1 — Global (Hardest, Most Valuable)**
 ```text
 Y Combinator (YC)
   Website: ycombinator.com/apply
-  Investment: check the current standard deal on ycombinator.com (see note above)
+  Investment: $500,000: $125,000 for 7%, plus $375,000 on an uncapped MFN SAFE
   Apply: 2× per year (January and July cohorts)
   Acceptance rate: ~2%
   Why apply: strong network and brand. (An earlier line said alumni "raised $600B+"; that figure has no source.)
@@ -185,8 +185,8 @@ Y Combinator (YC)
 
 Techstars
   Website: techstars.com
-  Investment: $120,000 for 6% equity
-  Multiple programs globally including Africa
+  Investment: $220,000: $20,000 for 5%, plus $200,000 on an uncapped MFN SAFE
+  The Lagos programme closed in late 2024; African founders can apply to other programmes
   Acceptance rate: ~1%
 ```
 
@@ -393,11 +393,11 @@ IFC (International Finance Corporation — World Bank Group)
   Investment: $1M–$100M (too large for seed, but good to know for Series B)
 
 USAID Development Innovation Ventures (DIV)
-  Website: usaid.gov/div
+  Status: not confirmed. The USAID page did not open on 2026-12-30. Do not plan on this money
   Type: Grants up to $3M (non-dilutive)
   Focus: Innovations with measurable development impact
   Timeline: 6–12 months to receive
-  Note: Competitive grants — strong application required
+  Note: the terms above are the old programme's
 ```
 
 ### Non-Dilutive Grants (Keep 100% of Your Company)
@@ -452,7 +452,7 @@ AFTER THE FIRST PAYING SELLERS:
 AFTER 10,000 MAU, 500 WEBSITES AND A SECOND SOURCE OF INCOME:
   → Seed VC funds ($500K–$2M)
   → Impact investors (Omidyar, Acumen)
-  → USAID DIV grant application
+  → Startup grant for companies with the Ethiopian startup certificate (see FUNDRAISING_STRATEGY.md)
 
 AFTER SERIES A METRICS ($25K MRR; needs about 5,600 paying sellers, not in the three-year model):
   → TLcom Capital, Partech Africa, CcHUB Growth Capital ($2M–$5M)

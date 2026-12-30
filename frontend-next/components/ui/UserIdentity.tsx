@@ -119,17 +119,17 @@ export function UserIdentity({
   const businessClass = cn(
     s.business,
     'truncate',
-    isWhite ? 'text-white/70' : 'text-muted-foreground',
+    isWhite ? 'text-white' : 'text-muted-foreground',
   );
   const subtitleClass = cn(
     'text-xs truncate',
-    isWhite ? 'text-white/60' : 'text-muted-foreground',
+    isWhite ? 'text-white' : 'text-muted-foreground',
   );
   const businessLinkClass = cn(
     s.business,
     'truncate hover:underline underline-offset-2 transition-colors',
     isWhite
-      ? 'text-white/70 hover:text-white/90'
+      ? 'text-white'
       : 'text-muted-foreground hover:text-primary',
   );
 

@@ -330,7 +330,7 @@ function NearbyMap() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Button
+          <Button data-page-guide="nearby-locate"
             size="sm"
             onClick={handleLocate}
             disabled={locating}
@@ -347,7 +347,7 @@ function NearbyMap() {
         onChange={(km) => { const r = km ?? DEFAULT_RADIUS; setRadiusKm(r); if (location) fetchNearby(location, r); }} />
 
       {/* Map */}
-      <div
+      <div data-page-guide="nearby-map"
         className="rounded-2xl overflow-hidden border border-border/50 shadow-sm mb-4 relative"
         style={{ height: "380px" }}
       >
@@ -483,7 +483,7 @@ function NearbyMap() {
         products.length === 0 ? (
           <EmptyState icon={ShoppingBag} message={`No products within ${radiusKm} km`} />
         ) : (
-          <div className="grid grid-cols-2 gap-3">
+          <div data-page-guide="nearby-list" className="grid grid-cols-2 gap-3">
             {products.map(p => {
               const image = firstImage(p.images);
               return (

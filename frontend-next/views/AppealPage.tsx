@@ -84,7 +84,7 @@ export default function AppealPage() {
     <div className="max-w-lg mx-auto px-4 py-8 space-y-5">
       <div className="flex items-center gap-2">
         <Scale className="w-5 h-5 text-primary" aria-hidden />
-        <h1 className="font-bold text-xl leading-tight">Appeal a moderation decision</h1>
+        <h1 data-page-guide="appeal-heading" className="font-bold text-xl leading-tight">Appeal a moderation decision</h1>
       </div>
       <p className="text-sm text-muted-foreground">
         If we removed your content, warned you or suspended your account and you think we got it wrong, you can
@@ -96,11 +96,11 @@ export default function AppealPage() {
 
       {step === 'email' && (
         <form onSubmit={sendCode} className="space-y-3" noValidate>
-          <div className="space-y-1.5">
+          <div data-page-guide="appeal-email" className="space-y-1.5">
             <Label htmlFor="appeal-email">Email address of your account</Label>
             <Input id="appeal-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
           </div>
-          <Button type="submit" disabled={busy}>{busy && <Loader2 className="w-4 h-4 mr-1 animate-spin" aria-hidden />}Email me a code</Button>
+          <Button data-page-guide="appeal-send" type="submit" disabled={busy}>{busy && <Loader2 className="w-4 h-4 mr-1 animate-spin" aria-hidden />}Email me a code</Button>
         </form>
       )}
 
@@ -109,7 +109,7 @@ export default function AppealPage() {
           <p className="text-sm" role="status">
             If an appeal is possible for this address, we have emailed a 6-digit code to <strong>{email.trim()}</strong>. It expires in 10 minutes.
           </p>
-          <div className="space-y-1.5">
+          <div data-page-guide="appeal-code" className="space-y-1.5">
             <Label htmlFor="appeal-code">Code</Label>
             <Input id="appeal-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} required />

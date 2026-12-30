@@ -26,8 +26,8 @@ function SubscriptionReceipt() {
   if (error) {
     return (
       <div className="mx-auto max-w-md space-y-3 py-10 text-center">
-        <p className="text-sm text-muted-foreground">{error}</p>
-        <Link href="/business/subscription" className="text-sm font-medium text-primary hover:underline">{t('receipt.backToPlan')}</Link>
+        <p data-page-guide="page-notice" className="text-sm text-muted-foreground">{error}</p>
+        <Link data-page-guide="page-notice-action" href="/business/subscription" className="text-sm font-medium text-primary hover:underline">{t('receipt.backToPlan')}</Link>
       </div>
     );
   }
@@ -59,7 +59,7 @@ function SubscriptionReceipt() {
               <p className="text-xs opacity-90">{t('receipt.subtitle')}</p>
             </div>
           </div>
-          <div className="text-right">
+          <div data-page-guide="receipt-number" className="text-right">
             <p className="text-xs uppercase tracking-wide opacity-90">{t('billingHistory.receipt')}</p>
             <p className="font-mono text-sm font-semibold">{receipt.receipt_number}</p>
           </div>
@@ -71,7 +71,7 @@ function SubscriptionReceipt() {
               <dd className="break-all text-right text-foreground">{value}</dd>
             </div>
           ))}
-          <div className="flex justify-between gap-4 py-3">
+          <div data-page-guide="receipt-total" className="flex justify-between gap-4 py-3">
             <dt className="font-semibold text-foreground">{t('receipt.total')}</dt>
             <dd className="text-lg font-bold text-foreground">{formatBirr(receipt.amount)}</dd>
           </div>
@@ -79,6 +79,7 @@ function SubscriptionReceipt() {
         <p className="px-5 pb-4 text-xs text-muted-foreground">{t('receipt.prepaidNote')}</p>
       </article>
       <button
+        data-page-guide="receipt-download"
         type="button"
         onClick={async () => { setDownloading(true); try { await generateSubscriptionReceipt(receipt); } finally { setDownloading(false); } }}
         disabled={downloading}

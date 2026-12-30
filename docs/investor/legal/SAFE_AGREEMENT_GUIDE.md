@@ -35,6 +35,10 @@ $150,000 together with a local partner ([Chambers](https://chambers.com/practice
 The rules changed in 2024 and 2025, so **a lawyer must confirm today's rule**. If it applies, small cheques from foreign or
 diaspora investors may need another route, for example a company abroad.
 
+**The 2025 startup law may change this.** Startup Proclamation No. 1396/2025 exempts *foreign startups and startup ecosystem
+builders* from that minimum ([Mekdes & Associates, Jan 2026](https://www.legal500.com/intelligence/ethiopia/corporate-commercial-law/ethiopia%27s-new-startup-proclamation-no-1396-2025)).
+The article does not say whether one foreign or diaspora person who invests in an Ethiopian startup is covered. **Ask the lawyer.**
+
 Whether a SAFE is valid for an Ethiopian private limited company is also a question for the lawyer.
 The standard form: [post-money SAFE with a cap](https://innovation.caltech.edu/documents/5785/Postmoney_Safe_with_Valuation_Cap.pdf).
 
@@ -149,10 +153,9 @@ Too low cap: You give away too much equity to early investors
 Too high cap: SAFE investors feel they're getting no discount → won't invest
 
 How to set the cap:
-  → Pre-seed cap should be ~50% of expected seed valuation
-  → If you expect to raise seed at $4M pre-money:
-    → Set SAFE cap at $1.5M – $2M
-  
+  → Start from what the company can defend today, then check how much is sold
+  → Do not take half of a hoped-for seed price: the seed round may not happen
+
 Nodbusiness recommendation:
   → Accepted range (owner, 2026-12-30): $500K–$1.5M pre-money, which is a post-money cap of
     $600K–$1.6M for a $100K raise (6–17% sold)
@@ -188,33 +191,27 @@ Standard: Quarterly financial reports to SAFE investors.
 ## SAFE Conversion Example — Step by Step
 
 ```text
-Scenario:
-  You raise $150,000 via SAFE notes before seed:
-    → Angel A: $75,000 at $1.5M cap
-    → Angel B: $50,000 at $1.5M cap
-    → Friend: $25,000 at $2M cap (different cap)
+Scenario (same example as EQUITY_AND_CAP_TABLE.md, post-money SAFE):
+  Before the SAFE: founder 8,000,000 shares + option pool 889,000 = 8,889,000
+  You raise $100,000 on SAFEs with a $1,100,000 POST-money cap
+    → For example Angel A $50,000, Angel B $30,000, friend $20,000, all on the same cap
 
-  12 months later, you raise seed round:
-    → Seed round: $1,000,000 at $4,000,000 pre-money
-    → Seed price per share: $4,000,000 / 10,000,000 shares = $0.40/share
+  Later you raise a seed round: $500,000 at $4,000,000 pre-money
 
-  Conversion calculations:
-    → Angel A conversion price: $1,500,000 / 10,000,000 = $0.15/share
-       Angel A shares: $75,000 / $0.15 = 500,000 shares = 3.72% post-seed
-    
-    → Angel B conversion price: $0.15/share  
-       Angel B shares: $50,000 / $0.15 = 333,333 shares = 2.48%
-    
-    → Friend conversion price: $2,000,000 / 10,000,000 = $0.20/share
-       Friend shares: $25,000 / $0.20 = 125,000 shares = 0.93%
-    
-    → Seed investors: $1,000,000 / $0.40 = 2,500,000 shares = 18.58%
+Step 1: ownership of the SAFE holders just before the seed round
+    → $100,000 / $1,100,000 = 9.09%
+Step 2: SAFE shares
+    → 8,889,000 × 9.09% / (1 − 9.09%) = 888,900 shares (about $0.1125 each)
+    → Angel A 444,450 | Angel B 266,670 | friend 177,780
+Step 3: seed price
+    → $4,000,000 / 9,777,900 shares (SAFE shares counted) = about $0.409
+    → SAFE holders get about 3.6 times more shares for each dollar
+Step 4: seed shares
+    → 9,777,900 × $500,000 / $4,000,000 = 1,222,238
 
-  Post-seed cap table:
-    Founder: 10,000,000 / 13,458,333 total (10M + 500K + 333,333 + 125K + 2.5M) = 74.3%
-    → Note: simplified pre-money illustration. It ignores the option pool and the
-      fact that in a real round the seed price is set on a fully diluted base that
-      already includes the converting SAFEs; with post-money SAFEs the founder ends lower.
+After the seed round (11,000,138 shares):
+    Founder 72.7% | Option pool 8.1% | SAFE holders 8.1% | Seed 11.1%
+    → No pool top-up is shown. One would lower the earlier holders.
 ```
 
 ---
@@ -255,7 +252,8 @@ Ethiopian PLC without local adaptation: have counsel confirm the instrument befo
 
 ```text
 Step 1: Investor agrees to invest (verbal or email confirmation)
-Step 2: Fill in SAFE template with: investor name, amount, cap/discount
+Step 2: Your lawyer confirms the SAFE works for your company's country and this investor, and adapts it
+        Then fill in: investor name, amount, cap (say "post-money")
 Step 3: Both parties sign electronically (DocuSign free tier works)
 Step 4: Investor wires money to your business bank account
 Step 5: Update your cap table with the SAFE entry
@@ -263,8 +261,9 @@ Step 6: Send investor a signed copy + receipt of funds
 Step 7: Record the investment in the cap table and the company's investment register
         (not in patent/filings/FILING_TRACKER.md, which tracks patents)
 
-Total time: 1–3 days (vs 30–90 days for a priced round)
-Total cost: $0 (using YC templates) + DocuSign ($0 on free tier)
+Time: signing takes a few days once the lawyer has approved the form. The first SAFE takes longer.
+Cost: the template and signing tool are free. The lawyer is not: it is part of the $15,000 for
+company and legal work in the pre-seed budget.
 ```
 
 ---

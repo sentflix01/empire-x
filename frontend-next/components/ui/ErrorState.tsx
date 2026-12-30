@@ -23,9 +23,9 @@ export default function ErrorState({ message, onRetry, retryLabel = 'Try again' 
       className="flex flex-col items-center justify-center py-12 px-6 text-center rounded-2xl border border-destructive/20 bg-destructive/5"
     >
       <AlertCircle className="w-10 h-10 text-destructive/60 mb-3" aria-hidden="true" />
-      <p className="text-sm font-medium text-destructive mb-4">{message}</p>
+      <p data-page-guide="page-notice" className="text-sm font-medium text-destructive mb-4">{message}</p>
       {onRetry && (
-        <button
+        <button data-page-guide="page-notice-action"
           onClick={onRetry}
           aria-label={retryLabel}
           className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition-opacity"

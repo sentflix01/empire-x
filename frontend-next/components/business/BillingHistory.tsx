@@ -31,7 +31,7 @@ export default function BillingHistory({ businessId, refreshKey = 0 }: { busines
 
   return (
     <section aria-labelledby="billing-history-title" className="space-y-3 rounded-2xl border border-border/50 bg-card p-5">
-      <h2 id="billing-history-title" className="text-sm font-semibold text-foreground">{t('billingHistory.title')}</h2>
+      <h2 data-page-guide="sub-history" id="billing-history-title" className="text-sm font-semibold text-foreground">{t('billingHistory.title')}</h2>
       {payments === null ? (
         <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> {t('paymentAccounts.loading')}</p>
       ) : failed ? (

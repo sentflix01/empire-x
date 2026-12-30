@@ -246,7 +246,7 @@ export default function DeleteBusinessSection({ businessId, businessName }: Prop
 
   return (
     <section aria-labelledby={`${id}-title`} className="rounded-xl border border-destructive/40 p-4 mt-6">
-      <h2 id={`${id}-title`} className="text-sm font-semibold text-destructive">{t('businessForm.deleteTitle')}</h2>
+      <h2 data-page-guide="biz-edit-delete" id={`${id}-title`} className="text-sm font-semibold text-destructive">{t('businessForm.deleteTitle')}</h2>
       {lastRejected && !status?.fresh && (
         <div className="mt-2 rounded-lg bg-muted/50 p-2 text-xs">
           <p className="font-semibold">{t('businessForm.deletion.rejectedTitle')}</p>

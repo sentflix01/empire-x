@@ -22,7 +22,7 @@ export default function LegacyCategoryPicker({ category, template, onChange }: P
   return (
     <>
       <div data-testid="legacy-category-field">
-        <Label>{t('businessForm.legacyCategory')}</Label>
+        <Label data-page-guide="biz-create-category">{t('businessForm.legacyCategory')}</Label>
         <div className="grid grid-cols-2 gap-2 mt-2 max-h-48 overflow-y-auto">
           {BUSINESS_CATEGORIES.map((cat) => {
             const Icon = cat.icon;

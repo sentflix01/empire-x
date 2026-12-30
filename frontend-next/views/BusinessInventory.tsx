@@ -154,9 +154,9 @@ function BusinessInventory() {
   const outOfStock = products.filter(p => p.stock === 0).length;
 
   return (
-    <div data-page-guide="inventory-header" className="max-w-4xl mx-auto space-y-5">
+    <div className="max-w-4xl mx-auto space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
+        <div data-page-guide="inventory-header">
           <h1 className="font-display text-2xl font-bold">{t('business.products')}</h1>
           <p className="text-sm text-muted-foreground mt-0.5">Manage your product catalog</p>
         </div>
@@ -164,12 +164,12 @@ function BusinessInventory() {
           <Link href={`/products/create${business ? `?business=${encodeURIComponent(business)}` : ''}`} data-page-guide="inventory-add-btn" className="inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-full bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover">
             <Plus className="h-4 w-4" aria-hidden="true" />{t('myBusiness.addProduct')}
           </Link>
-          <Link href="/products/scan" className="inline-flex h-9 items-center whitespace-nowrap rounded-full border border-border bg-card px-4 text-sm font-semibold hover:bg-secondary">Scan products</Link>
+          <Link data-page-guide="inventory-scan" href="/products/scan" className="inline-flex h-9 items-center whitespace-nowrap rounded-full border border-border bg-card px-4 text-sm font-semibold hover:bg-secondary">Scan products</Link>
           <Button variant="outline" size="sm" onClick={loadProducts} aria-label="Refresh products">
             <RefreshCw className="w-4 h-4" aria-hidden="true" />
           </Button>
           <TierGatedSection feature="bulk_import" businessId={businessId || null}>
-            <Button size="sm" onClick={() => setShowImport(v => !v)} className="gap-2">
+            <Button data-page-guide="inventory-import" size="sm" onClick={() => setShowImport(v => !v)} className="gap-2">
               <Upload className="w-4 h-4" />
               Bulk Import
             </Button>
@@ -195,7 +195,7 @@ function BusinessInventory() {
       )}
 
       {/* Summary bar */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div data-page-guide="inventory-tiles" className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
           { label: 'Total Products', value: products.length, icon: Package, color: 'text-primary' },
           { label: 'Active',         value: products.filter(p => p.status === 'active').length, icon: CheckCircle2, color: 'text-success' },
@@ -269,7 +269,7 @@ function BusinessInventory() {
       )}
 
       {/* Search */}
-      <div className="relative">
+      <div data-page-guide="inventory-search" className="relative">
         <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
         <Input
           value={search}
@@ -300,7 +300,7 @@ function BusinessInventory() {
             <span className="hidden sm:block">Status</span>
           </div>
           {filtered.map(product => (
-            <div key={product.id} className="relative grid grid-cols-[minmax(0,1fr)_6rem_3rem] sm:grid-cols-[minmax(0,1fr)_8rem_7rem_3rem_5rem] gap-x-3 items-center px-4 py-3 border-b border-border/20 last:border-0 hover:bg-secondary/30 transition-colors">
+            <div data-page-guide="inventory-product-card" key={product.id} className="relative grid grid-cols-[minmax(0,1fr)_6rem_3rem] sm:grid-cols-[minmax(0,1fr)_8rem_7rem_3rem_5rem] gap-x-3 items-center px-4 py-3 border-b border-border/20 last:border-0 hover:bg-secondary/30 transition-colors">
               <div className="min-w-0">
                 {/* The whole row opens the product's form. */}
                 <Link href={`/products/edit?${new URLSearchParams({ id: product.id, ...(business ? { business } : {}), from: 'products' })}`}
