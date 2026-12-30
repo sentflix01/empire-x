@@ -13,12 +13,20 @@ import { locationFieldError } from '../lib/locationPrivacy';
 import { businessViewGate, isBusinessVisibility, rejectViewGate } from '../lib/siteVisibility';
 import { uuidParams } from '../lib/uuidParams';
 import { businessTypeFieldError } from '../lib/businessTaxonomy';
-import { auditLog } from '../lib/auditLogger';
+import { auditActor, auditLog } from '../lib/auditLogger';
 import {
   businessActivity, isFresh, deleteBusinessRecord, closingNotice, CLOSING_DAYS, DELETION_REASONS, type DeletionReason,
 } from '../lib/businessDeletion';
 
-const canSeeAll = (req: Request, ownerId: unknown) => !!req.user && (req.user.id === ownerId || req.user.role === 'admin');
+/** Last 4 characters only: audit entries never hold a full account number. */
+const maskAccount = (v: unknown) => (typeof v === 'string' && v.length > 4 ? `…${v.slice(-4)}` : v ? '…' : null);
+/** Every change to where buyers pay is logged, by the owner or an admin (audit NB-574). */
+function paymentAudit(req: Request, action: 'create' | 'update' | 'delete', accountId: string | null, details: Record<string, unknown>): void {
+  const masked = Object.fromEntries(Object.entries(details).map(([k, v]) => [k, k.endsWith('account_number') ? maskAccount(v) : v]));
+  void auditLog({ ...auditActor(req), action: `payment_account.${action}`, entity_type: 'business_payment_account', entity_id: accountId,
+    metadata: { business_id: req.params.id, by_admin: isAdminWithMfa(req.user), ...masked } });
+}
+const canSeeAll = (req: Request, ownerId: unknown) => !!req.user && (req.user.id === ownerId || isAdminWithMfa(req.user));
 
 /**
  * Columns an owner may set when creating or editing a business (audit NB-038):
@@ -72,6 +80,8 @@ function privacyFieldError(updates: Record<string, unknown>): string | null {
 }
 
 import { parseUuidList } from '../lib/uuidList';
+import { isAdminWithMfa } from '../lib/adminMfa';
+import { recordAdminOverride } from '../lib/adminOverride';
 
 const router = Router();
 
@@ -192,7 +202,8 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
     const existing = await getRecord<{ owner_id: string }>('businesses', req.params.id);
     if (!existing) { res.status(404).json({ error: 'Business not found' }); return; }
-    if (existing.owner_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
+    if (existing.owner_id !== req.user!.id && !isAdminWithMfa(req.user)) { res.status(403).json({ error: 'Forbidden' }); return; }
+    recordAdminOverride(req, existing.owner_id);
     const updates = ownerBusinessFields(req.body, res);
     if (!updates) return;
     if (!Object.keys(updates).length) { res.status(400).json({ error: 'No updatable business fields provided' }); return; }
@@ -220,8 +231,9 @@ router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
       'SELECT owner_id FROM businesses WHERE id = $1', [req.params.id],
     );
     if (!existing) { res.status(404).json({ error: 'Business not found' }); return; }
-    const isAdmin = req.user!.role === 'admin';
+    const isAdmin = isAdminWithMfa(req.user);
     if (existing.owner_id !== req.user!.id && !isAdmin) { res.status(403).json({ error: 'Forbidden' }); return; }
+    if (existing.owner_id !== req.user!.id) recordAdminOverride(req, existing.owner_id);
     if (!isAdmin) {
       const activity = await businessActivity(req.params.id, client);
       if (!isFresh(activity)) {
@@ -260,7 +272,8 @@ async function loadOwnedBusiness(req: Request, res: Response): Promise<{ owner_i
     'SELECT owner_id, business_name FROM businesses WHERE id = $1', [req.params.id],
   );
   if (!biz) { res.status(404).json({ error: 'Business not found' }); return null; }
-  if (biz.owner_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return null; }
+  if (biz.owner_id !== req.user!.id && !isAdminWithMfa(req.user)) { res.status(403).json({ error: 'Forbidden' }); return null; }
+  if (req.method !== 'GET') recordAdminOverride(req, biz.owner_id);
   return biz;
 }
 
@@ -361,7 +374,8 @@ const PAYMENT_ACCOUNT_COLUMNS = 'id, business_id, method, provider_name, account
 async function loadManagedBusiness(req: Request, res: Response): Promise<Record<string, unknown> | null> {
   const biz = await getRecord<Record<string, unknown>>('businesses', req.params.id);
   if (!biz) { res.status(404).json({ error: 'Business not found' }); return null; }
-  if (biz.owner_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return null; }
+  if (biz.owner_id !== req.user!.id && !isAdminWithMfa(req.user)) { res.status(403).json({ error: 'Forbidden' }); return null; }
+  if (req.method !== 'GET') recordAdminOverride(req, biz.owner_id);
   return biz;
 }
 
@@ -419,6 +433,7 @@ router.post('/:id/payment-accounts', requireAuth, async (req: Request, res: Resp
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING ${PAYMENT_ACCOUNT_COLUMNS}`,
       [req.params.id, v.method, v.provider_name, v.account_name, v.account_number, v.instructions ?? null, v.is_active ?? true, v.sort_order ?? 0],
     );
+    paymentAudit(req, 'create', rows[0]?.id ?? null, { method: v.method, provider_name: v.provider_name, account_number: v.account_number });
     res.status(201).json(rows[0]);
   } catch { res.status(500).json({ error: 'Failed to add payment account' }); }
 });
@@ -432,11 +447,17 @@ router.put('/:id/payment-accounts/:accountId', requireAuth, async (req: Request,
     if (!entries.length) { res.status(422).json({ error: 'No updatable fields provided' }); return; }
     // Keys come from paymentAccountInput's fixed list, never from the request.
     const sets = entries.map(([key], i) => `${key}=$${i + 3}`).join(', ');
+    const { rows: [before] } = await pool.query(`SELECT ${PAYMENT_ACCOUNT_COLUMNS} FROM business_payment_accounts WHERE id=$1 AND business_id=$2`, [req.params.accountId, req.params.id]);
     const { rows } = await pool.query(
       `UPDATE business_payment_accounts SET ${sets}, updated_at=NOW() WHERE id=$1 AND business_id=$2 RETURNING ${PAYMENT_ACCOUNT_COLUMNS}`,
       [req.params.accountId, req.params.id, ...entries.map(([, value]) => value)],
     );
     if (!rows.length) { res.status(404).json({ error: 'Payment account not found' }); return; }
+    paymentAudit(req, 'update', req.params.accountId, {
+      // Field names, not their text: the instructions can hold a full account number.
+      fields: entries.map(([key]) => key), method: rows[0].method, provider_name: rows[0].provider_name,
+      before_account_number: before?.account_number, after_account_number: rows[0].account_number,
+    });
     res.json(rows[0]);
   } catch { res.status(500).json({ error: 'Failed to update payment account' }); }
 });
@@ -444,8 +465,9 @@ router.put('/:id/payment-accounts/:accountId', requireAuth, async (req: Request,
 router.delete('/:id/payment-accounts/:accountId', requireAuth, async (req: Request, res: Response) => {
   try {
     if (!await loadManagedBusiness(req, res)) return;
-    const { rowCount } = await pool.query('DELETE FROM business_payment_accounts WHERE id=$1 AND business_id=$2', [req.params.accountId, req.params.id]);
-    if (!rowCount) { res.status(404).json({ error: 'Payment account not found' }); return; }
+    const { rows: [removed] } = await pool.query('DELETE FROM business_payment_accounts WHERE id=$1 AND business_id=$2 RETURNING method, provider_name, account_number', [req.params.accountId, req.params.id]);
+    if (!removed) { res.status(404).json({ error: 'Payment account not found' }); return; }
+    paymentAudit(req, 'delete', req.params.accountId, removed);
     res.json({ success: true });
   } catch { res.status(500).json({ error: 'Failed to delete payment account' }); }
 });

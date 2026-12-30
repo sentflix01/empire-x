@@ -22,6 +22,7 @@
  * The radius is at least 1 km, in 0.5 km steps (clampRadiusKm). No random
  * jitter: the answer is a deterministic function of the two cells.
  */
+import { isAdminWithMfa } from './adminMfa';
 
 /**
  * Two decimal places of a degree: cells about 1.1 km tall (latitude) and
@@ -117,10 +118,10 @@ export function addressPublicSql(alias: string): string {
  */
 export function canSeeLiveLocation(
   access: { ownerId: string; hiddenFromPublic: boolean; visibility: 'public' | 'private' } | null,
-  viewer: { id: string; role?: string | null } | null | undefined,
+  viewer: { id: string; role?: string | null; mfa_enabled?: boolean | null } | null | undefined,
 ): boolean {
   if (!access) return false;
-  if (viewer && (viewer.id === access.ownerId || viewer.role === 'admin')) return true;
+  if (viewer && (viewer.id === access.ownerId || isAdminWithMfa(viewer))) return true;
   if (access.hiddenFromPublic) return false;
   return access.visibility === 'public' || !!viewer;
 }

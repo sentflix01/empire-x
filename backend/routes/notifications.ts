@@ -5,6 +5,8 @@ import { requireAuth } from '../middleware/auth';
 import { createRecord, updateRecord, deleteRecord } from '../utils/crud';
 import { emitNotification } from '../socket';
 import { sendPushToUser } from './push';
+import { isAdminWithMfa } from '../lib/adminMfa';
+import { recordAdminOverride } from '../lib/adminOverride';
 
 const router = Router();
 
@@ -99,9 +101,10 @@ router.get('/unread-count', requireAuth, async (req: Request, res: Response) => 
 router.post('/', requireAuth, async (req: Request, res: Response) => {
   const { user_id, type, title, body, link } = req.body as Record<string, string>;
   if (!user_id || !type || !title) { res.status(400).json({ error: 'user_id, type, and title are required' }); return; }
-  if (user_id !== req.user!.id && req.user!.role !== 'admin') {
+  if (user_id !== req.user!.id && !isAdminWithMfa(req.user)) {
     res.status(403).json({ error: 'Users may only create notifications for themselves' }); return;
   }
+  recordAdminOverride(req, user_id);
   if (typeof title !== 'string' || title.length > 200 || (body !== undefined && typeof body !== 'string') ||
       (typeof body === 'string' && body.length > 2000) || (link !== undefined && typeof link !== 'string') ||
       (typeof link === 'string' && link.length > 1000)) {
@@ -152,7 +155,8 @@ router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
   try {
     const { rows } = await pool.query('SELECT user_id FROM notifications WHERE id=$1', [req.params.id]);
     if (!rows.length) { res.status(404).json({ error: 'Notification not found' }); return; }
-    if (rows[0].user_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
+    if (rows[0].user_id !== req.user!.id && !isAdminWithMfa(req.user)) { res.status(403).json({ error: 'Forbidden' }); return; }
+    recordAdminOverride(req, rows[0].user_id);
     await deleteRecord('notifications', req.params.id);
     res.json({ success: true });
   } catch { res.status(500).json({ error: 'Failed to delete notification' }); }
