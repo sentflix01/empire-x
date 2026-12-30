@@ -142,14 +142,14 @@ export default function BarcodeScanner({ onCode, continuous = false, autoStart =
 
   return (
     <div className="space-y-3">
-      <div className="relative overflow-hidden rounded-2xl bg-black" style={{ aspectRatio: '4 / 3' }}>
+      <div data-page-guide="scan-viewfinder" className="relative overflow-hidden rounded-2xl bg-black" style={{ aspectRatio: '4 / 3' }}>
         <video ref={video} playsInline muted aria-label={t('scanner.cameraView')} className={`h-full w-full object-cover ${state === 'scanning' ? '' : 'opacity-0'}`} />
         {state === 'scanning' && (
           <>
             <div aria-hidden="true" className="pointer-events-none absolute inset-x-[12%] top-1/2 h-[38%] -translate-y-1/2 rounded-xl border-2 border-white/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]" />
             <p className="absolute inset-x-0 bottom-2 text-center text-xs font-medium text-white/90">{t('scanner.holdInBox')}</p>
             {torchOk && (
-              <button type="button" onClick={toggleTorch} aria-pressed={torch} aria-label={torch ? t('scanner.lightOff') : t('scanner.lightOn')}
+              <button data-page-guide="scan-torch" type="button" onClick={toggleTorch} aria-pressed={torch} aria-label={torch ? t('scanner.lightOff') : t('scanner.lightOn')}
                 className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full bg-black/50 text-white">
                 <Flashlight className="h-5 w-5" aria-hidden="true" />
               </button>

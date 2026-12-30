@@ -326,7 +326,7 @@ function Register() {
         </>
       }
     >
-      <div data-page-guide="register-page">
+      <div>
       {refCode && (
         <div className="mb-4 rounded-lg bg-primary-subtle border border-primary/30 px-3 py-2.5 text-sm text-primary-subtle-foreground">
           {t('auth.referralApplied', { code: refCode, defaultValue: `Referral code ${refCode} will be applied automatically.` })}

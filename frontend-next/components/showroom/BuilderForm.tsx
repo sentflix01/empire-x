@@ -142,7 +142,7 @@ export function FieldControl({ id, field, value, onChange }: { id: string; field
 function SectionHeader({ sec }: { sec: SectionType }) {
   const { t } = useTranslation();
   return (
-    <div className="border-b border-border/30 bg-primary-subtle/50 px-3 py-2.5">
+    <div data-page-guide="website-texts" className="border-b border-border/30 bg-primary-subtle/50 px-3 py-2.5">
       <div className="flex items-center gap-2">
         <span className="text-sm font-bold text-primary-subtle-foreground">{sec.label}</span>
         {sec.tier !== "freemium" && (

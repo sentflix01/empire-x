@@ -202,7 +202,7 @@ function DeliveryTimeline({ orderId, isSeller }: { orderId: string; isSeller: bo
             </button>
           ) : (
             <div className="space-y-2 mt-2">
-              <select
+              <select data-page-guide="page-form"
                 value={status}
                 onChange={e => setStatus(e.target.value)}
                 className="w-full text-xs border border-border/50 rounded-lg px-2.5 py-1.5 bg-card outline-none focus:ring-1 focus:ring-primary/40"
@@ -222,7 +222,7 @@ function DeliveryTimeline({ orderId, isSeller }: { orderId: string; isSeller: bo
                 className="w-full text-xs border border-border/50 rounded-lg px-2.5 py-1.5 bg-card outline-none focus:ring-1 focus:ring-primary/40"
               />
               <div className="flex gap-2">
-                <Button size="sm" onClick={addUpdate} disabled={saving}
+                <Button data-page-guide="page-form-save" size="sm" onClick={addUpdate} disabled={saving}
                   className="h-7 text-xs rounded-full bg-primary hover:bg-primary-hover text-white">
                   {saving ? <Loader2 className="w-3 h-3 animate-spin" /> : t('orders.save')}
                 </Button>
@@ -262,7 +262,7 @@ function ReturnRequestForm({ order, onSubmitted }: { order: any; onSubmitted: ()
       <p className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
         <RotateCcw className="w-3.5 h-3.5" /> {t('orders.returnRequest')}
       </p>
-      <select
+      <select data-page-guide="page-form"
         value={reason}
         onChange={e => setReason(e.target.value)}
         className="w-full text-xs border border-border/50 rounded-lg px-2.5 py-1.5 bg-card outline-none focus:ring-1 focus:ring-primary/40"
@@ -282,7 +282,7 @@ function ReturnRequestForm({ order, onSubmitted }: { order: any; onSubmitted: ()
         </p>
       )}
       <div className="flex gap-2">
-        <Button size="sm" onClick={submit} disabled={saving}
+        <Button data-page-guide="page-form-save" size="sm" onClick={submit} disabled={saving}
           className="h-7 text-xs rounded-full bg-primary hover:bg-primary-hover text-white">
           {saving ? <Loader2 className="w-3 h-3 animate-spin" /> : t('orders.submitRequest')}
         </Button>

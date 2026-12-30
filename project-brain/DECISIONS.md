@@ -5239,6 +5239,25 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **Consequences:** `components/AiAssistant.tsx`, `app/globals.css` (flip styles removed), `components/AiAssistant.test.tsx`,
   `components/showroom/BuilderForm.tsx` (`heroTitleLabel`), `components/profile/WebsiteSectionsPanel.tsx`.
 
+### 2026-12-30 — Every page guide step points at one exact control
+
+- **Status:** Accepted (owner, 30 Dec 2026: "Do page by page"). It finishes the entry of 29 Dec 2026 below.
+- **Decision owner:** Project owner
+- **Decision:** each step has its marker on one field, button or heading, not on the page's container, and its text says only
+  what that control does, with the name on the button. Steps for things the app does not have (streaks, categories in
+  Explore, following a hashtag, drafts, request price, bulk actions, theme and language in Settings) are no longer in any
+  guide. Pages that said nothing have guides of their own. A test compares the steps with the pages. Every page of
+  the app has its own guide, also when the person has no business yet; a new page without one fails the test.
+  Screens that show only a message share two steps (`page-notice`).
+- **Never opened by itself:** on a business's own website, the Studio, Track, the rules and legal pages, Appeal, Offline,
+  Choose account, order links and the payment result pages, in addition to the sign-in pages and the landing page. The first two never did in practice.
+- **Texts no step uses** stay in `locales/en.json` (nothing is deleted without the owner); they are never shown.
+- **Languages:** changed texts show in English in the Amharic app until the translator approves them.
+- **Options rejected:** changing the pages to fit the old texts (new features nobody asked for); one general card for the
+  small pages.
+- **How to reverse:** `buildSteps` in `frontend-next/components/PageGuide.tsx`; the markers themselves do nothing.
+- **Open (owner):** PG-12 to PG-15, PG-22 and PG-23 in `note/2026-12-29-page-guide-audit/README.md`.
+
 ### 2026-12-29 — The page guide shows only what is on the page
 
 - **Status:** Accepted (owner, 29 Dec 2026: "Fix guide basics first", after the page guide audit).
@@ -5253,7 +5272,7 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
   English until the translator approves it.
 - **Options rejected:** removing the steps that cannot show yet (their texts are the starting point for the next part);
   keeping the wait but showing a loading card.
-- **Open (owner):** markers on the exact fields and buttons, page by page, and a test that every step has one.
+- **Open (owner):** none; markers on the exact fields and buttons, and the test, were done on 30 Dec 2026 (entry above).
 - **How to reverse:** `viewOf` and `findTarget` in `frontend-next/components/PageGuide.tsx`.
 - **Consequences:** `components/PageGuide.tsx`, `views/Marketplace.tsx`, `views/Search.tsx`, `locales/en.json`, `language/`,
   `test/PageGuide.steps.test.tsx`, `docs/product/PAGE_GUIDED_TOURS.md`.
@@ -5301,6 +5320,13 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **Open (owner):** the growth cases, team cost, exact price, company country, and which second source of income to test.
 - **How to reverse:** restore `docs/investor/`, `docs/finance/FINANCIAL_MODEL.md` and `docs/README.md` from commit `549ea6c`
   and remove the model file.
+- **Update 2026-12-30 (audit of the rebuilt documents, asked for by the owner):** the funding plan and the model's totals did
+  not change. Three claims were too positive and are corrected: 1,850 payers was called enough to cover the team, but the model
+  has no break-even up to 100,000 businesses; a payer is worth about $30 (1.9 to 1) after the cost of free websites, not $54
+  (3.3 to 1); and marketing costs about $351 for each new payer in year 1 of the normal case, not $16. Startup Proclamation
+  1396/2025 was added from a law firm's article, not the law itself; a lawyer must say whether it covers a single foreign
+  investor. **Open (owner):** lower the $16 limit to about $10, and apply for the startup certificate. To reverse: revert the
+  change.
 
 ### 2026-12-30 — New scripts are TypeScript or JavaScript; the sample photo scripts move from Python
 

@@ -87,7 +87,7 @@ Uses $4.47 a month before tax for each payer. The two groups overlap. Sources: [
 | **Normal** | **8,000** | **480** | **$25,765** | **$167K** |
 | Good | 25,000 | 2,500 | $134,192 | $231K |
 
-Subscriptions alone do not cover a team in these cases. The pre-seed money is for finding out what sellers will pay for,
+Subscriptions alone do not cover a team in these cases, or break even at any size we tested. The pre-seed money is for finding out what sellers will pay for,
 and testing a second source of income.
 
 ### The ask

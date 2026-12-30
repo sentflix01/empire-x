@@ -216,9 +216,9 @@ function Profile() {
           <div className="w-16 h-16 rounded-full bg-primary-subtle flex items-center justify-center mx-auto mb-4">
             <BrandLogo size={28} className="w-7 h-7 text-primary" />
           </div>
-          <h2 className="font-display text-xl font-bold">{t('profile.signInTitle')}</h2>
+          <h2 data-page-guide="profile-sign-in" className="font-display text-xl font-bold">{t('profile.signInTitle')}</h2>
           <p className="text-sm text-muted-foreground mt-1 mb-6">{t('profile.signInBody')}</p>
-          <div className="flex gap-3 justify-center">
+          <div data-page-guide="profile-sign-in-buttons" className="flex gap-3 justify-center">
             <Link href={`/login?return=${encodeURIComponent(pathname || "/")}`}><Button className="rounded-xl">{t('shell.signIn')}</Button></Link>
             <Link href={`/register?return=${encodeURIComponent(pathname || "/")}`}><Button variant="outline" className="rounded-xl">{t('shell.joinFree')}</Button></Link>
           </div>
@@ -226,9 +226,9 @@ function Profile() {
       ) : (
         <>
           <BrandLogo size={48} className="w-12 h-12 text-primary mx-auto mb-3" />
-          <h2 className="font-display text-xl font-bold">{t('profile.notFoundTitle')}</h2>
+          <h2 data-page-guide="page-notice" className="font-display text-xl font-bold">{t('profile.notFoundTitle')}</h2>
           <p className="text-sm text-muted-foreground mt-1">{t('profile.notFoundBody')}</p>
-          <Link href="/"><Button variant="outline" className="mt-4 rounded-full">Go Home</Button></Link>
+          <Link data-page-guide="page-notice-action" href="/"><Button variant="outline" className="mt-4 rounded-full">Go Home</Button></Link>
         </>
       )}
     </div>

@@ -20,7 +20,7 @@ function BusinessWebsite() {
         className="inline-flex min-h-6 items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {t('myBusiness.title')}
       </Link>
-      <h1 className="font-display text-2xl font-bold">{t('myBusiness.websiteTexts')}</h1>
+      <h1 data-page-guide="website-header" className="font-display text-2xl font-bold">{t('myBusiness.websiteTexts')}</h1>
       <div className="rounded-2xl border border-border/50 bg-card p-4">
         <WebsiteSectionsPanel businessId={business || undefined} />
       </div>

@@ -45,7 +45,7 @@ function TourEditor({ initial, saving, onSave, onCancel }: { initial: TourForm; 
   const set = (k: keyof TourForm) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
   return (
     <form className="space-y-3 rounded-2xl border border-border/50 bg-card p-4" onSubmit={(e) => { e.preventDefault(); if (valid) onSave(f); }}>
-      <div className="space-y-1">
+      <div data-page-guide="page-form" className="space-y-1">
         <Label htmlFor="tour-name">Tour name</Label>
         <Input id="tour-name" value={f.name} maxLength={120} placeholder="4-day Simien trek" onChange={set('name')} className="h-11" />
       </div>
@@ -79,7 +79,7 @@ function TourEditor({ initial, saving, onSave, onCancel }: { initial: TourForm; 
       </div>
       <PhotoField id="tour-photo" label="Tour photo (optional)" value={f.photo_url} onChange={(url) => setF({ ...f, photo_url: url })} />
       <div className="flex gap-2">
-        <Button type="submit" disabled={!valid || saving} className="rounded-full">{saving ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : 'Save tour'}</Button>
+        <Button data-page-guide="page-form-save" type="submit" disabled={!valid || saving} className="rounded-full">{saving ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : 'Save tour'}</Button>
         <Button type="button" variant="outline" className="rounded-full" onClick={onCancel}>Cancel</Button>
       </div>
     </form>
@@ -181,7 +181,7 @@ export default function BusinessTours() {
       <div className="max-w-xl mx-auto text-center space-y-3 py-12">
         <h1 className="font-display text-2xl font-bold">Tours</h1>
         <p className="text-sm text-muted-foreground">Create your Business profile first, then add your tours.</p>
-        <Link href="/business/create" className="text-primary font-medium">Create a business</Link>
+        <Link data-page-guide="needs-business" href="/business/create" className="text-primary font-medium">Create a business</Link>
       </div>
     );
   }
@@ -189,7 +189,7 @@ export default function BusinessTours() {
   return (
     <div className="max-w-3xl mx-auto space-y-5">
       <div className="flex items-start justify-between gap-3 flex-wrap">
-        <div>
+        <div data-page-guide="tours-header">
           <h1 className="font-display text-2xl font-bold">Tours</h1>
           <p className="text-sm text-muted-foreground mt-0.5">Travellers book seats on your site&apos;s &quot;Tours &amp; departures&quot; section. Requests hold the seats for 48 hours; confirm them on <Link href="/orders" className="text-primary underline-offset-4 hover:underline">Orders</Link>.</p>
         </div>
@@ -206,7 +206,7 @@ export default function BusinessTours() {
 
       {editing === 'new'
         ? <TourEditor initial={EMPTY} saving={saving} onSave={save} onCancel={() => setEditing(null)} />
-        : <Button onClick={() => setEditing('new')} className="rounded-full"><Plus className="w-4 h-4 mr-1" aria-hidden="true" /> Add a tour</Button>}
+        : <Button data-page-guide="tours-add" onClick={() => setEditing('new')} className="rounded-full"><Plus className="w-4 h-4 mr-1" aria-hidden="true" /> Add a tour</Button>}
 
       {tours.length === 0 && editing !== 'new' && (
         <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">No tours yet. Add a tour, then its departure dates with seats.</p>
@@ -231,7 +231,7 @@ export default function BusinessTours() {
                 </div>
                 <div className="flex shrink-0 gap-1">
                   {!tour.active && <Button size="sm" variant="outline" className="rounded-full h-8" onClick={async () => { await updateTour(businessId, tour.id, { active: true }); await load(); }}>Show again</Button>}
-                  <button type="button" onClick={() => setEditing(tour.id)} className="rounded-full p-2 hover:bg-secondary" aria-label={`Edit ${tour.name}`}><Pencil className="w-4 h-4" /></button>
+                  <button data-page-guide="tours-edit" type="button" onClick={() => setEditing(tour.id)} className="rounded-full p-2 hover:bg-secondary" aria-label={`Edit ${tour.name}`}><Pencil className="w-4 h-4" /></button>
                   {tour.active && <button type="button" className="rounded-full p-2 hover:bg-secondary" aria-label={`Remove ${tour.name}`} onClick={async () => {
                     if (!window.confirm(`Remove "${tour.name}"? Tours with bookings are hidden from your site instead.`)) return;
                     try { const r = await removeTour(businessId, tour.id); toast.success(r.hidden ? 'Hidden from your site (it has bookings)' : 'Tour removed'); await load(); } catch { toast.error('Could not remove the tour'); }

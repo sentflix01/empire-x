@@ -57,7 +57,7 @@ export default function DistanceRange({ value, onChange, allowAnywhere = false, 
   const label = anywhere ? t('distance.anywhere', 'Anywhere') : `${t('distance.within', 'Within')} ${shown} km`;
 
   return (
-    <div className={`space-y-1.5 ${className}`} data-testid="distance-range">
+    <div className={`space-y-1.5 ${className}`} data-testid="distance-range" data-page-guide="distance-range">
       <div className="flex items-center justify-between gap-2">
         <label htmlFor={id} className="text-xs font-semibold text-muted-foreground">{t('distance.howFar', 'How far to look')}</label>
         <span className="text-xs font-semibold text-foreground" aria-live="polite" data-testid="distance-label">{label}</span>

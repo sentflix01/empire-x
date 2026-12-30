@@ -53,7 +53,7 @@ function ResetPassword() {
     <AuthLayout icon={Lock} title={t('auth.resetTitle')} subtitle={t('auth.resetSubtitle')}>
       {error && <div className="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">{error}</div>}
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="space-y-2">
+        <div data-page-guide="reset-password" className="space-y-2">
           <Label htmlFor="password">{t('auth.newPassword')}</Label>
           <div className="relative">
             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
@@ -61,7 +61,7 @@ function ResetPassword() {
               value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="pl-10 h-12" required />
           </div>
         </div>
-        <div className="space-y-2">
+        <div data-page-guide="reset-confirm" className="space-y-2">
           <Label htmlFor="confirm">{t('auth.confirmPassword')}</Label>
           <div className="relative">
             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
@@ -69,7 +69,7 @@ function ResetPassword() {
               value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="pl-10 h-12" required />
           </div>
         </div>
-        <Button type="submit" className="w-full h-12 font-medium" disabled={loading}>
+        <Button data-page-guide="reset-submit" type="submit" className="w-full h-12 font-medium" disabled={loading}>
           {loading ? (<><Loader2 className="w-4 h-4 mr-2 animate-spin" />{t('auth.resetting')}</>) : t('auth.resetPassword')}
         </Button>
       </form>

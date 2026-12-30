@@ -27,6 +27,7 @@ export default function ChooseAccountPage() {
         <div className="space-y-4">
           {/* Personal */}
           <Link
+            data-page-guide="choose-personal"
             href="/register?type=personal"
             className="group flex items-start gap-4 p-5 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 hover:border-white/20 transition-all"
           >
@@ -46,6 +47,7 @@ export default function ChooseAccountPage() {
 
           {/* Business */}
           <Link
+            data-page-guide="choose-business"
             href="/register?type=business"
             className="group flex items-start gap-4 p-5 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 hover:border-rating/40 transition-all"
           >

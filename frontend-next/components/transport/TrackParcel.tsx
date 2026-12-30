@@ -39,10 +39,10 @@ export function TrackForm({ initial = '', compact = false }: { initial?: string;
     <form className={compact ? 'flex flex-wrap gap-2' : 'space-y-2'} data-testid="track-form"
       onSubmit={(e) => { e.preventDefault(); if (ok) router.push(`/track/${clean}`); }}>
       <Label htmlFor="track-ref" className={compact ? 'sr-only' : ''}>{t('site.track.label')}</Label>
-      <Input id="track-ref" value={ref} onChange={(e) => setRef(e.target.value)} maxLength={14} autoCapitalize="characters" autoComplete="off"
+      <Input data-page-guide="track-number" id="track-ref" value={ref} onChange={(e) => setRef(e.target.value)} maxLength={14} autoCapitalize="characters" autoComplete="off"
         placeholder="ABCDE FGHJK" aria-describedby={[compact ? '' : 'track-ref-hint', wrong ? 'track-ref-wrong' : ''].filter(Boolean).join(' ') || undefined} aria-invalid={wrong} className={`h-11 font-mono uppercase${compact ? ' w-auto min-w-0 flex-1' : ''}`} />
       {!compact && <p id="track-ref-hint" className="text-xs text-muted-foreground">{t('site.track.hint')}</p>}
-      <Button type="submit" disabled={!ok} className="rounded-full h-11">{t('site.track.track')}</Button>
+      <Button data-page-guide="track-submit" type="submit" disabled={!ok} className="rounded-full h-11">{t('site.track.track')}</Button>
       <p id="track-ref-wrong" aria-live="polite" data-testid="track-ref-wrong" className={`text-xs text-destructive empty:hidden${compact ? ' basis-full' : ''}`}>
         {wrong ? t('site.track.wrong') : ''}
       </p>
@@ -74,7 +74,7 @@ export default function TrackParcel({ refParam }: { refParam: string }) {
         <p className="flex items-center gap-2 text-muted-foreground"><Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> {t('site.track.lookingUp', { ref: prettyRef(ref) })}</p>
       ) : tr ? (
         <section className="space-y-4" data-testid="tracking-result" aria-live="polite">
-          <div className="rounded-2xl border border-border/50 bg-card p-4">
+          <div data-page-guide="track-result" className="rounded-2xl border border-border/50 bg-card p-4">
             <p className="text-sm text-muted-foreground">{t('site.track.number')} <span className="font-mono">{prettyRef(tr.ref)}</span>{tr.business.name ? ` · ${tr.business.name}` : ''}</p>
             <p className="mt-1 text-xl font-semibold" data-testid="tracking-status">{t(`site.track.step.${tr.status}`, { defaultValue: tr.label })}</p>
           </div>

@@ -138,13 +138,13 @@ function ChatMembers() {
         <button type="button" onClick={back} aria-label={t('messages.group.backToChat')} className="inline-flex size-11 items-center justify-center rounded-full hover:bg-white/10">
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </button>
-        <h1 className="text-base font-semibold">{isChannel ? t('messages.room.channelInfo') : t('messages.room.groupInfo')}</h1>
+        <h1 data-page-guide="members-heading" className="text-base font-semibold">{isChannel ? t('messages.room.channelInfo') : t('messages.room.groupInfo')}</h1>
       </div>
 
       {error ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
-          <p className="text-sm text-muted-foreground">{error}</p>
-          <button type="button" onClick={() => router.push('/messages')} className="h-10 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">{t('messages.room.back')}</button>
+          <p data-page-guide="page-notice" className="text-sm text-muted-foreground">{error}</p>
+          <button data-page-guide="page-notice-action" type="button" onClick={() => router.push('/messages')} className="h-10 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">{t('messages.room.back')}</button>
         </div>
       ) : !group ? (
         <div className="flex flex-1 justify-center py-10" role="status" aria-label={t('messages.loading')}>
@@ -159,13 +159,13 @@ function ChatMembers() {
             </span>
             {editing ? (
               <div className="w-full max-w-sm space-y-2">
-                <input value={name} onChange={(e) => setName(e.target.value.slice(0, 100))} aria-label={t('checkout.name')} autoFocus
+                <input data-page-guide="page-form" value={name} onChange={(e) => setName(e.target.value.slice(0, 100))} aria-label={t('checkout.name')} autoFocus
                   className="h-11 w-full rounded-xl border border-border bg-secondary px-4 text-sm outline-none focus:ring-2 focus:ring-primary/30" />
                 <textarea value={description} onChange={(e) => setDescription(e.target.value.slice(0, 500))} rows={3} aria-label={t('messages.description')} placeholder={t('messages.group.descriptionOptional')}
                   className="w-full resize-none rounded-xl border border-border bg-secondary px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/30" />
                 <div className="flex justify-center gap-2">
                   <button type="button" onClick={() => setEditing(false)} className="h-10 rounded-full border border-border px-5 text-sm font-semibold">{t('common.cancel')}</button>
-                  <button type="button" onClick={() => void saveDetails()} disabled={busy} className="h-10 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-50">{t('common.save')}</button>
+                  <button data-page-guide="page-form-save" type="button" onClick={() => void saveDetails()} disabled={busy} className="h-10 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-50">{t('common.save')}</button>
                 </div>
               </div>
             ) : (
@@ -174,7 +174,7 @@ function ChatMembers() {
                 {group.description && <p className="max-w-md whitespace-pre-line text-sm text-muted-foreground">{group.description}</p>}
                 <p className="text-xs text-muted-foreground">{t(isChannel ? 'messages.room.subscribers' : 'messages.room.members', { count: members.length })} · {t('messages.group.upTo', { max: MAX_GROUP_MEMBERS })}</p>
                 {amAdmin && (
-                  <button type="button" onClick={() => { setName(group.name ?? ''); setDescription(group.description ?? ''); setEditing(true); }}
+                  <button data-page-guide="members-edit" type="button" onClick={() => { setName(group.name ?? ''); setDescription(group.description ?? ''); setEditing(true); }}
                     className="mt-1 inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-4 text-xs font-semibold hover:bg-secondary">
                     <Pencil className="h-3.5 w-3.5" aria-hidden="true" />{t('messages.group.editDetails')}
                   </button>
@@ -185,9 +185,9 @@ function ChatMembers() {
 
           <section aria-labelledby="members-title" className="py-2">
             <div className="flex items-center justify-between px-4 py-2">
-              <h3 id="members-title" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{isChannel ? t('messages.group.subscribersTitle') : t('messages.group.membersTitle')}</h3>
+              <h3 data-page-guide="members-list" id="members-title" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{isChannel ? t('messages.group.subscribersTitle') : t('messages.group.membersTitle')}</h3>
               {amAdmin && members.length < MAX_GROUP_MEMBERS && (
-                <button type="button" onClick={() => setAdding(true)} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary/10 px-3 text-xs font-semibold text-primary hover:bg-primary/15">
+                <button data-page-guide="members-add" type="button" onClick={() => setAdding(true)} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary/10 px-3 text-xs font-semibold text-primary hover:bg-primary/15">
                   <UserPlus className="h-4 w-4" aria-hidden="true" />{t('messages.group.addPeople')}
                 </button>
               )}
@@ -211,7 +211,7 @@ function ChatMembers() {
           </section>
 
           <section className="border-t border-border py-2">
-            <button type="button" onClick={() => setConfirm({ kind: 'leave' })} className="flex min-h-12 w-full items-center gap-3 px-4 text-left text-sm font-medium text-destructive hover:bg-secondary/60">
+            <button data-page-guide="members-leave" type="button" onClick={() => setConfirm({ kind: 'leave' })} className="flex min-h-12 w-full items-center gap-3 px-4 text-left text-sm font-medium text-destructive hover:bg-secondary/60">
               <LogOut className="h-5 w-5" aria-hidden="true" />{isChannel ? t('messages.room.leaveChannel') : t('messages.room.leaveGroup')}
             </button>
             {amAdmin && (

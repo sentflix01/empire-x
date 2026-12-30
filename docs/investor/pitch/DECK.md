@@ -76,13 +76,14 @@ Pre-seed • $100,000
 |---|---|---|---|
 | 1 website, 50 products | ETB 700 a month | ETB 1,500 a month | By agreement |
 
-Outside Ethiopia: $9 and $19. A Premium seller leaves about $2.90 a month after tax, fee and hosting (estimate).
+Outside Ethiopia: $9 and $19. In the normal case a paying seller leaves about $1.83 a month after tax, fee, hosting and the free
+websites beside it (estimate).
 
 ## Slide 7: How we reach sellers
 
 - Visit shops, hotels and restaurants that need orders or bookings, starting in Addis Ababa
 - Referrals (points for both sides, built), Telegram, trade associations
-- Spend at most $16 to win one paying seller; test each channel before spending more
+- $1,000 a month to learn which channel works. Year 1 is about $350 for each new paying seller; the target is $16 or less
 
 ## Slide 8: Market
 
@@ -121,7 +122,7 @@ Our real competitor is "free". We must bring buyers, not only a website.
 | **Normal** | **8,000** | **480** | **$25,765** | **$167K** |
 | Good | 25,000 | 2,500 | $134,192 | $231K |
 
-**Subscriptions alone do not cover a team. This round tests what else sellers will pay for:** Enterprise contracts,
+**Subscriptions alone do not cover a team or break even at any size we tested. This round tests what else sellers will pay for:** Enterprise contracts,
 paid set-up help, sellers abroad.
 
 ## Slide 12: The ask
@@ -139,7 +140,7 @@ paid set-up help, sellers abroad.
 ## Appendix A: Technical depth
 
 - Next.js, Express with TypeScript, PostgreSQL, optional Redis, Socket.IO
-- 69 API route files, 92 backend and 264 frontend test files (counted 30 December 2026; count again before sending)
+- 69 API route files, 289 backend and 296 frontend test files (counted 30 December 2026; count again before sending)
 - Two-factor sign-in and audit logs. No outside security test or SOC 2 report yet
 
 ## Appendix B: Ideas on paper only

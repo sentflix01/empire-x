@@ -27,9 +27,9 @@ export default function SignInRequired({
       <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
         <Lock className="h-6 w-6 text-primary" aria-hidden="true" />
       </div>
-      <h1 className="font-display text-xl font-bold">{title}</h1>
+      <h1 data-page-guide="page-notice" className="font-display text-xl font-bold">{title}</h1>
       <p className="mt-2 text-sm text-muted-foreground">{message}</p>
-      <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
+      <div data-page-guide="page-notice-action" className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
         <Link href={`/login?return=${returnTo}`} className="inline-flex h-11 items-center justify-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground hover:bg-primary-hover">
           Sign in
         </Link>

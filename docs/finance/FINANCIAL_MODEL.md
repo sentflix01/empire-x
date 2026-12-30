@@ -56,6 +56,9 @@
 | Money spent | $55,871 | $46,752 | $84,175 |
 | Result | –$55,439 | –$42,574 | –$68,564 |
 
+The normal case has no break-even point: the team grows faster than subscription income. A paying seller is worth about $30
+after the cost of free websites, or 1.9 to 1 against $16.
+
 Bad and good cases, assumptions and unit economics: [FINANCIAL_PROJECTIONS.md](../investor/pitch/FINANCIAL_PROJECTIONS.md).
 Run it: `node docs/finance/investor-model.mjs`.
 

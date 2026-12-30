@@ -134,7 +134,7 @@ export default function WebsiteSectionsPanel({ businessCategory, businessId }: P
                   : t('website.buildHint')}
             </p>
           </div>
-          <Link
+          <Link data-page-guide="website-build"
             href={draft ? `/showroom/create?edit=${draft.id}` : studioCreateHref(businessCategory)}
             className="inline-flex h-9 shrink-0 items-center rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground hover:bg-primary-hover"
           >
@@ -177,7 +177,7 @@ export default function WebsiteSectionsPanel({ businessCategory, businessId }: P
               </select>
             </label>
           )}
-          <Link href={`/showrooms/${site.id}`} className="inline-flex h-9 items-center gap-1 rounded-full border border-border px-3 text-xs font-medium text-foreground hover:bg-secondary">
+          <Link data-page-guide="website-view" href={`/showrooms/${site.id}`} className="inline-flex h-9 items-center gap-1 rounded-full border border-border px-3 text-xs font-medium text-foreground hover:bg-secondary">
             {t('profile.viewSite')} <ExternalLink className="h-3 w-3" aria-hidden="true" />
           </Link>
         </div>
@@ -193,7 +193,7 @@ export default function WebsiteSectionsPanel({ businessCategory, businessId }: P
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Link href={`/showroom/create?edit=${site.id}`} className="text-xs font-medium text-primary hover:underline">
+        <Link data-page-guide="website-studio" href={`/showroom/create?edit=${site.id}`} className="text-xs font-medium text-primary hover:underline">
           {t('website.reorderInStudio')}
         </Link>
         <div className="flex gap-2">
@@ -205,7 +205,7 @@ export default function WebsiteSectionsPanel({ businessCategory, businessId }: P
           >
             <Undo2 className="h-3.5 w-3.5" aria-hidden="true" /> {t('website.discard')}
           </button>
-          <button
+          <button data-page-guide="website-save"
             type="button"
             onClick={save}
             disabled={!dirty || saving}

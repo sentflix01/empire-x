@@ -371,7 +371,7 @@ Step 7: Close quickly once terms are agreed.
 
 ```text
 TERM SHEET
-Nodbusiness Technologies PLC
+[Registered company name: the company's country is not decided yet]
 Series Seed Preferred Stock
 
 Date: [Date]
@@ -400,7 +400,7 @@ INVESTOR RIGHTS
   Co-Sale: Tag-along on founder share sales
 
 CLOSING CONDITIONS
-  No-Shop: 45 days from signing
+  No-Shop: [30] days from signing
   Due Diligence: [list of items required]
   Closing: Target [date]
 ```
