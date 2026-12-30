@@ -843,10 +843,7 @@ export const B = {
 // batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 export const G = {
   // Was "J2eXy1R1c0Q", A truck with a readable maker's name: now Frozen mixed vegetables on a white plate (batch 132).
-  // Was "-ecLbpIOc7c", A truck with a readable maker's name: now Frozen plums and raspberries with frost on them (batch 132).
-  "Refrigerated Transport": {"J2eXy1R1c0Q": "id:bVnKQADj4IY", "-ecLbpIOc7c": "id:ZPKaJU2iNqk"},
-  // Was "s1_xrkQeQyk", Dark makeup brushes: now A close view of lips from the side in daylight (batch 132).
-  "Permanent Makeup": {"s1_xrkQeQyk": "id:mvYciy-2btE"},
+  "Refrigerated Transport": {"J2eXy1R1c0Q": "id:bVnKQADj4IY"},
   // Was "sc7n5Xo-w1o", A steering wheel with a car maker's logo: now An open road seen in a car's side mirror (batch 131).
   // Was "fpgKH45Y6IQ", A steering wheel with a car maker's logo: now A green traffic light against a blue sky (batch 132).
   "Driving School": {"sc7n5Xo-w1o": "id:XQQqT63zZaE", "fpgKH45Y6IQ": "id:W-5rQTv144w"},
