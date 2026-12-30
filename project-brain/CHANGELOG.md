@@ -45,6 +45,11 @@
 - Owner decision (DECISIONS 2026-12-30): YouTube slides play muted while shown; the pause button stops them. With one in
   the list the banner is taller, with the title and buttons below the video, as YouTube's embed rules require.
 
+## 2026-12-30 — Deploy tool: patched tar and minimatch
+
+- The pinned Vercel CLI's overrides in `.github/tools/vercel-cli/package.json` now require `tar` 8.2.1 or later and
+  `minimatch` 11.0.31 or later (two moderate advisories). Dependabot cannot raise overrides itself. The CLI version is unchanged.
+
 ## 2026-12-30 — New scripts are TypeScript or JavaScript
 
 - Owner decision (DECISIONS 2026-12-30), now a working rule in `AGENTS.md`. The 12 sample photo scripts have JavaScript
@@ -58,6 +63,15 @@
   up and covered text. They now allow for it (`useTuckedWhileScrollingDown` in `AiAssistant.tsx`).
 - This made the Safari landing check fail now and then on unrelated pull requests. Tests: `AiAssistant.tuck.test.tsx`,
   and "the hero keeps its height when the line's cursor goes" in `landing-hero-fit.spec.ts`.
+
+## 2026-12-30 — Two accessibility fixes: the profile's Back button, small text on blue
+
+- The Back button on a profile is named by the word it shows, in every language. Its hidden name was English, so voice
+  control in Amharic did not find it (WCAG 2.5.3). The icon-only one on Edit Profile now has an Amharic name.
+- Small text on the blue Privacy and Security header, chat header, Wallet balance and Admin revenue cards is full white:
+  5.2:1 or more, from 2.9 to 3.6:1 (WCAG 1.4.3 asks 4.5:1).
+- The signed-in accessibility test opened `/privacy-security`, which does not exist. It now opens `/privacy`, and
+  `/wallet` too (`frontend-next/e2e/signed-in-a11y.spec.ts`).
 
 ## 2026-12-29 — Privacy settings always come from your own profile
 

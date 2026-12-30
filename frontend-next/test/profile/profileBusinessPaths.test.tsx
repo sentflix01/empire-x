@@ -3,7 +3,7 @@
  * (note/2026-12-28-profile-my-business-audit: PB-1, 2, 5, 6, 11, 13).
  */
 import React from 'react';
-import '@/lib/i18n';
+import i18n from '@/lib/i18n';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
@@ -54,6 +54,17 @@ beforeEach(() => {
   h.create.mockResolvedValue({ id: 'new' });
 });
 afterEach(() => { window.location.hash = ''; });
+
+describe('the Back button on the profile', () => {
+  // Its name was English in every language, so saying the word on screen did not press it (WCAG 2.5.3, 3.1.2).
+  it.each([['en', 'Back'], ['am', 'ተመለስ']])('is named by the word it shows (%s)', async (lang, word) => {
+    await i18n.changeLanguage(lang);
+    try {
+      render(<Profile />);
+      expect(await screen.findByRole('button', { name: word })).toHaveTextContent(word);
+    } finally { await i18n.changeLanguage('en'); }
+  });
+});
 
 describe('the one owner button on the profile', () => {
   it('manages the selected business on the Business view, and edits the person on Personal', async () => {
