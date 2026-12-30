@@ -7,7 +7,8 @@
 > Proposal to move these folders out of the code repository: `project-brain/DECISIONS.md`,
 > entry 2026-12-09 "Business-confidential documents" (Proposed, owner to confirm).
 
-> **Rebuilt 2026-12-30. Status: Proposed (owner to confirm).** Figures come from one model,
+> **Rebuilt 2026-12-30. Status: funding plan accepted by the owner (2026-12-30);
+> growth cases and team cost are still assumptions.** Figures come from one model,
 > `docs/finance/investor-model.mjs`, explained in [FINANCIAL_PROJECTIONS.md](FINANCIAL_PROJECTIONS.md).
 > Facts today: no paying customers; no registered company; no patents or trademarks filed. Revenue is
 > **business subscriptions only**: Premium ETB 700, Pro ETB 1,500 a month (USD $9 / $19 outside Ethiopia),
@@ -15,7 +16,7 @@
 > Older figures are kept under "History" and must not be used. A lawyer must review anything sent to an investor.
 
 > **Classification:** Confidential — Qualified Investors Only
-> **Version:** 2.0 (Proposed)
+> **Version:** 2.0
 > **Last Updated:** 2026-12-30
 
 ---
@@ -28,7 +29,7 @@
 NODBUSINESS
 A website, buyers and orders for African small businesses
 
-Pre-seed • $100,000 (Proposed)
+Pre-seed • $100,000
 [Founder name] | [email] | [date]
 ```
 
@@ -125,7 +126,7 @@ paid set-up help, sellers abroad.
 
 ## Slide 12: The ask
 
-| | Proposed (owner to confirm) |
+| | Terms |
 |---|---|
 | Raising | $100,000 pre-seed |
 | Valuation | $500,000–$1,500,000 pre-money, to be agreed |

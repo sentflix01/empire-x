@@ -69,7 +69,7 @@ docs/investor/
 One model: `docs/finance/investor-model.mjs`. Tables and assumptions: [pitch/FINANCIAL_PROJECTIONS.md](pitch/FINANCIAL_PROJECTIONS.md).
 When it changes, update the executive summary, deck, outline, valuation, strategy, FAQ, due diligence answers and this page.
 
-## Fundraising roadmap (Proposed 2026-12-30, owner to confirm)
+## Fundraising roadmap (accepted by the owner 2026-12-30)
 
 | Round | When | Amount | Pre-money valuation | Purpose |
 |-------|------|--------|-----------|---------|

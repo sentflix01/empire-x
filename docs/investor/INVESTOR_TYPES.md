@@ -148,7 +148,7 @@ Examples: Serial entrepreneurs who exited for $10M+
 → Lead with the problem and your credibility (why YOU)
 → Show the product working — angels invest in real things
 → Know your numbers cold: CAC, LTV, MRR, growth rate
-→ Keep the ask clear: "We're raising $100K on a SAFE with a $1.1M post-money cap" (Proposed terms)
+→ Keep the ask clear: "We're raising $100K on a SAFE with a $1.1M post-money cap" (example terms)
 → Follow up within 24 hours of any meeting
 → Ask for warm introductions to other angels they know
 ```

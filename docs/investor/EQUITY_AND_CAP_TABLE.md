@@ -11,7 +11,7 @@
 > **Purpose:** Documents all share ownership, equity grants, option pools,
 > and the capitalization table (cap table) for Nodbusiness Technologies.
 > **Last Updated:** 2026-12-30
-> **Example only (Proposed).** No company is registered, so no shares exist. The numbers show how the maths works.
+> **Example only.** No company is registered, so no shares exist. The numbers show how the maths works.
 
 ---
 
@@ -165,7 +165,7 @@ Check: $100K / $1.1M post-money = 9.09%, and 888,900 / 9,777,900 = 9.09%.
 
 ---
 
-### After seed round ($500K at $4M pre-money, Proposed example)
+### After seed round ($500K at $4M pre-money, example)
 
 ```text
 Post-money: $4,500,000

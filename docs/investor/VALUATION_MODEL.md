@@ -7,7 +7,8 @@
 > Proposal to move these folders out of the code repository: `project-brain/DECISIONS.md`,
 > entry 2026-12-09 "Business-confidential documents" (Proposed, owner to confirm).
 
-> **Rebuilt 2026-12-30. Status: Proposed (owner to confirm).** Figures come from one model,
+> **Rebuilt 2026-12-30. Status: funding plan accepted by the owner (2026-12-30);
+> growth cases and team cost are still assumptions.** Figures come from one model,
 > `docs/finance/investor-model.mjs`, explained in [FINANCIAL_PROJECTIONS.md](pitch/FINANCIAL_PROJECTIONS.md).
 > Facts today: no paying customers; no registered company; no patents or trademarks filed. Revenue is
 > **business subscriptions only**: Premium ETB 700, Pro ETB 1,500 a month (USD $9 / $19 outside Ethiopia),
@@ -128,19 +129,19 @@ Justification:
   ✗ No sellers, revenue or measured demand yet
 
 Pre-seed valuation range: $500,000 – $1,500,000
-Raise (Proposed):        $100,000
+Raise:                   $100,000
 Equity sold:             6% – 17% ($100K / $1.6M to $100K / $600K)
-Status:                  Proposed. The owner sets the price with a lawyer
+Status:                  Range accepted by the owner; the exact price is agreed with investors and a lawyer
 ```
 
-### Seed round (Proposed)
+### Seed round
 
 ```text
 Needed first:
   → 10,000 monthly users and 500 published websites
   → Measured income per seller, and a second source of income that sells
 
-Range:        $2,000,000 – $5,000,000 pre-money (Proposed, no source yet)
+Range:        $2,000,000 – $5,000,000 pre-money (planning range, no market source yet)
 Raise:        $500,000
 Equity sold:  9% – 20%
 ```

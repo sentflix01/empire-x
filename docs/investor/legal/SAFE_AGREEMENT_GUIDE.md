@@ -154,7 +154,7 @@ How to set the cap:
     → Set SAFE cap at $1.5M – $2M
   
 Nodbusiness recommendation:
-  → Proposed (owner to confirm): $500K–$1.5M pre-money, which is a post-money cap of
+  → Accepted range (owner, 2026-12-30): $500K–$1.5M pre-money, which is a post-money cap of
     $600K–$1.6M for a $100K raise (6–17% sold)
   → Example: $100K at a $1.1M post-money cap = 9.1%
   → Always write "post-money" or "pre-money" next to the cap

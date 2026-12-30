@@ -5280,13 +5280,13 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 
 ### 2026-12-30 — One investor model at the live prices; investor documents rebuilt from it
 
-- **Status:** Proposed (owner to confirm). The owner asked for the rebuild on 30 Dec 2026 ("Start the rebuild"). The
-  amounts, valuation and growth cases below are the agent's proposals.
+- **Status:** Accepted for the funding plan (owner, 30 Dec 2026, "Confirm the plan"): amounts, order, conditions for the
+  seed round and valuation ranges. The growth cases and team cost are still the agent's assumptions.
 - **Decision owner:** Project owner
 - **Problem:** the investor and finance documents used retired prices and income that does not exist, disagreed on the
   amount to raise ($500K and $1M), and held claims that were not true (invented traction in a sample email, WhatsApp
   notifications, a launch boost).
-- **Proposal:**
+- **Decision:**
   - `docs/finance/investor-model.mjs` is the only source of figures. It uses the live prices and the costs in
     `docs/finance/PRICING_RESEARCH.md`, with bad, normal and good cases.
   - Raise $100K pre-seed at $500K–$1.5M pre-money. A $500K seed at $2M–$5M only after 10,000 monthly users, 500 published
@@ -5297,6 +5297,6 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
   search summaries, a lawyer must confirm); the published post-money SAFE form.
 - **Options rejected:** keeping $500K as the first round (no users or revenue to support it); showing paid boosts or
   Enterprise contracts as income (not built or not sold).
-- **Open (owner):** the growth cases, team cost, valuation, company country, and which second source of income to test.
+- **Open (owner):** the growth cases, team cost, exact price, company country, and which second source of income to test.
 - **How to reverse:** restore `docs/investor/`, `docs/finance/FINANCIAL_MODEL.md` and `docs/README.md` from commit `549ea6c`
   and remove the model file.

@@ -10,7 +10,8 @@
 > **Classification:** Confidential
 > **Last Updated:** 2026-12-30
 > Investor programmes change often: check each one's current terms before applying.
-> **Rebuilt 2026-12-30. Status: Proposed (owner to confirm).** Figures come from
+> **Rebuilt 2026-12-30. Status: funding plan accepted by the owner (2026-12-30);
+> growth cases and team cost are still assumptions.** Figures come from
 > [pitch/FINANCIAL_PROJECTIONS.md](pitch/FINANCIAL_PROJECTIONS.md). Retired figures are under "History".
 
 ---
@@ -65,7 +66,7 @@ diaspora investors may need another route, for example a company abroad.
 
 ---
 
-## 2. Pre-Seed Round ($100K, Proposed)
+## 2. Pre-Seed Round ($100K)
 
 ### What Is Pre-Seed?
 The very first money into the company, before you have significant users or revenue.
@@ -123,7 +124,7 @@ Apply to accelerators that provide funding + support:
 → iHub Nairobi: East Africa focused
 ```
 
-### Use of the pre-seed money (Proposed)
+### Use of the pre-seed money
 
 | Use, 18 months | Amount |
 |---|---|
@@ -139,7 +140,7 @@ does not include a full founder salary.
 
 ---
 
-## 3. Seed Round ($500K, Proposed)
+## 3. Seed Round ($500K, only after proof)
 
 ### When to Raise
 After hitting Phase 1 targets:
@@ -182,7 +183,7 @@ This qualifies for impact investment:
 → World Bank Ethiopia Entrepreneurship Program
 ```
 
-### Seed round structure (Proposed)
+### Seed round structure
 
 | | |
 |---|---|

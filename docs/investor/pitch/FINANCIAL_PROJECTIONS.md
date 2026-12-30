@@ -9,7 +9,8 @@
 
 > Last reviewed: 2026-12-30
 
-> **Rebuilt 2026-12-30. Status: Proposed (owner to confirm).** Figures come from one model,
+> **Rebuilt 2026-12-30. Status: funding plan accepted by the owner (2026-12-30);
+> growth cases and team cost are still assumptions.** Figures come from one model,
 > `docs/finance/investor-model.mjs`, explained in [FINANCIAL_PROJECTIONS.md](FINANCIAL_PROJECTIONS.md).
 > Facts today: no paying customers; no registered company; no patents or trademarks filed. Revenue is
 > **business subscriptions only**: Premium ETB 700, Pro ETB 1,500 a month (USD $9 / $19 outside Ethiopia),
