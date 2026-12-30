@@ -22,6 +22,11 @@
 - Owner decision (DECISIONS 2026-12-30): YouTube slides play muted while shown; the pause button stops them. With one in
   the list the banner is taller, with the title and buttons below the video, as YouTube's embed rules require.
 
+## 2026-12-30 — Deploy tool: patched tar and minimatch
+
+- The pinned Vercel CLI's overrides in `.github/tools/vercel-cli/package.json` now require `tar` 8.2.1 or later and
+  `minimatch` 11.0.31 or later (two moderate advisories). Dependabot cannot raise overrides itself. The CLI version is unchanged.
+
 ## 2026-12-30 — New scripts are TypeScript or JavaScript
 
 - Owner decision (DECISIONS 2026-12-30), now a working rule in `AGENTS.md`. The 12 sample photo scripts have JavaScript
