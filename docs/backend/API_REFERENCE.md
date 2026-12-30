@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **601** across **70** mounted modules · Generated: 2026-12-30
+> Endpoints: **602** across **70** mounted modules · Generated: 2026-12-30
 
 | Legend | Meaning |
 |---|---|
@@ -42,7 +42,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`docs`](#docs--docs) (1)
 - [`externalSources`](#externalsources--external-data-sources) (9)
 - [`feed`](#feed--the-business-feed-built-on-the-server) (1)
-- [`flags`](#flags--flags) (80)
+- [`flags`](#flags--flags) (81)
 - [`friends`](#friends--friends) (1)
 - [`giftCards`](#giftcards--gift-cards-and-packages-a-business-sells-beauty-) (7)
 - [`hashtags`](#hashtags--hashtags) (3)
@@ -485,6 +485,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/api/flags/section-backgrounds` | ⚪ optional | routes/flags.ts:35 |
 | `GET` | `/api/flags/section-copies` | ⚪ optional | routes/flags.ts:35 |
 | `GET` | `/api/flags/section-layouts` | ⚪ optional | routes/flags.ts:35 |
+| `GET` | `/api/flags/site-pages` | ⚪ optional | routes/flags.ts:35 |
 | `GET` | `/api/flags/studio-add-missing-words` | ⚪ optional | routes/flags.ts:35 |
 | `GET` | `/api/flags/studio-form-hidden-default` | ⚪ optional | routes/flags.ts:35 |
 | `GET` | `/api/flags/studio-inline-details` | ⚪ optional | routes/flags.ts:35 |
@@ -508,11 +509,11 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/api/flags/waiting-list` | ⚪ optional | routes/flags.ts:35 |
 | `GET` | `/api/flags/website-history` | ⚪ optional | routes/flags.ts:35 |
 | `GET` | `/api/flags/weekly-lessons` | ⚪ optional | routes/flags.ts:35 |
-| `GET` | `/api/flags/navigation-v2` | ⚪ optional | routes/flags.ts:115 |
-| `GET` | `/api/flags/language-picker` | ⚪ optional | routes/flags.ts:122 |
-| `GET` | `/api/flags/` | 🔒 auth | routes/flags.ts:128 |
-| `GET` | `/api/flags/:name` | 🔒 auth | routes/flags.ts:142 |
-| `PUT` | `/api/flags/:name` | 👑 admin | routes/flags.ts:149 |
+| `GET` | `/api/flags/navigation-v2` | ⚪ optional | routes/flags.ts:116 |
+| `GET` | `/api/flags/language-picker` | ⚪ optional | routes/flags.ts:123 |
+| `GET` | `/api/flags/` | 🔒 auth | routes/flags.ts:129 |
+| `GET` | `/api/flags/:name` | 🔒 auth | routes/flags.ts:143 |
+| `PUT` | `/api/flags/:name` | 👑 admin | routes/flags.ts:150 |
 
 ## friends — friends
 

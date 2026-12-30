@@ -1,5 +1,10 @@
 # Project Brain Changelog
 
+## 2026-12-30 — Several pages on one website
+
+- Design options, step 4 (DECISIONS 2026-12-30): with Pro, Home and up to six named pages, each with its own address and title.
+  Below Pro the sections are on one page. The public website is drawn in `app/showroom/[slug]/layout.tsx`. Flag `site_pages`.
+
 ## 2026-12-30 — Use a website section more than once
 
 - Design options, step 3 (DECISIONS 2026-12-30): with Premium, 23 section types can be used up to five times each, such as

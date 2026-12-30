@@ -1,5 +1,6 @@
 'use client';
-import React, { useState, useEffect, useEffectEvent, useLayoutEffect, useRef, useCallback, useDeferredValue } from "react";
+import { hasPageChoice, inPageOrder, isSitePage, neighbour, pageAfterDrop, pageKey, studioPage, type SitePage } from '@/lib/sitePages';
+import React, { useState, useEffect, useEffectEvent, useLayoutEffect, useRef, useCallback, useMemo, useDeferredValue } from "react";
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from "@/lib/AuthContext";
 import { entities } from "@/lib/api/entities";
@@ -42,7 +43,7 @@ import PublishBusinessDialog, { type NewBusiness } from '@/components/showroom/P
 import PublishChecklistDialog, { type ChecklistTopic } from '@/components/showroom/PublishChecklistDialog';
 import { riskyPhrases, type RiskyHit } from '@/lib/contentRules';
 import { getBusinessCategoryForBuilder } from '@/lib/showroomCategoryMapping';
-import { withoutSection } from '@/lib/sectionCopies';
+import { baseKey, withoutSection } from '@/lib/sectionCopies';
 import { getSectionPlanRequirement, keptSectionsOf } from '@/lib/sectionPlanRequirement';
 import FeedSpotlightPanel from '@/components/showroom/studio/FeedSpotlightPanel';
 import FeedSpotlightPreview from '@/components/showroom/studio/FeedSpotlightPreview';
@@ -380,7 +381,7 @@ function ShowroomCreate({
     if (sectTopPx   === null) setSectTopPx(Math.round(viewH * 0.35));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const [activeSections, setActiveSections] = useState<string[]>(
+  const [sectionKeys, setActiveSections] = useState<string[]>(
     getDefaultSections(templateName, categoryParam, sampleParam, sampleOptionsRef.current)
   );
   // Section types an older website keeps at their earlier level (server: showrooms.kept_sections).
@@ -388,6 +389,10 @@ function ShowroomCreate({
   const [formData, setFormData] = useState<Record<string, any>>(
     getDefaultFormData(templateName, categoryParam, sampleParam, sampleOptionsRef.current)
   );
+  // Page by page (lib/sitePages.ts), so every list and the saved website have the visitors' order.
+  const activeSections = useMemo(() => inPageOrder(sectionKeys, formData), [sectionKeys, formData]);
+  /** The page open in the Live preview; new sections go there. */
+  const [previewPage, setPreviewPage] = useState<SitePage>('home');
   const sectionPlanRequirement = getSectionPlanRequirement(activeSections, keptSections, formData);
 
   // Bumped to load the owner's businesses again after a failure.
@@ -586,6 +591,8 @@ function ShowroomCreate({
   const updateField = (key: string, value: any) => {
     pushUndo(key);
     setFormData(prev => ({ ...prev, [key]: value }));
+    // A section sent to another page: the preview goes with it.
+    if (key.endsWith('.page')) scrollPreviewTo(key.slice(0, -5), isSitePage(value) ? value : 'home');
   };
 
   /**
@@ -639,10 +646,23 @@ function ShowroomCreate({
     if (left.fields !== formData) { setFormData(left.fields); setVersion((v) => v + 1); }
   };
 
+  /** A section added while a page is open belongs to that page. */
+  const putOnPage = (key: string, page: SitePage) => setFormData(prev => ({ ...prev, [pageKey(key)]: page === 'home' || !hasPageChoice(baseKey(key)) ? '' : page }));
+
+  /** "Split into pages" and "Back to one page". One Undo step. */
+  const setPages = (fields: Record<string, string>) => {
+    pushUndo();
+    setFormData(prev => ({ ...prev, ...fields }));
+    setPreviewPage('home');
+  };
+
   const toggleSection = (key: string) => {
     pushUndo();
     if (activeSections.includes(key)) takeOffPage(key);
-    else setActiveSections(prev => (prev.includes(key) ? prev : [...prev, key]));
+    else {
+      setActiveSections(prev => (prev.includes(key) ? prev : [...prev, key]));
+      putOnPage(key, previewPage);
+    }
   };
 
   const moveSection = (key: string, dir: number) => {
@@ -651,10 +671,9 @@ function ShowroomCreate({
       // Move among the sections the panel shows: an unknown or retired key
       // (e.g. from an old draft) must not swallow the move.
       const i = prev.indexOf(key);
-      if (i === -1) return prev;
-      let ni = i + dir;
-      while (ni >= 0 && ni < prev.length && !getSectionType(prev[ni])) ni += dir;
-      if (ni < 0 || ni >= prev.length) return prev;
+      const other = i === -1 ? null : neighbour(prev, formData, key, dir, (k) => Boolean(getSectionType(k)));
+      if (other === null) return prev;
+      const ni = prev.indexOf(other);
       const a = [...prev];
       [a[i], a[ni]] = [a[ni], a[i]];
       return a;
@@ -666,6 +685,9 @@ function ShowroomCreate({
     const next = moveSectionTo(activeSections, key, to, (k) => Boolean(getSectionType(k)));
     if (next === activeSections) return;
     pushUndo();
+    // Dropped among another page's sections: it goes to that page.
+    const page = pageAfterDrop(next, formData, key);
+    if (page !== studioPage(key, formData)) putOnPage(key, page);
     setActiveSections(next);
   };
 
@@ -756,8 +778,10 @@ function ShowroomCreate({
       const i = prev.indexOf(afterKey);
       return i === -1 ? [...prev, newKey] : [...prev.slice(0, i + 1), newKey, ...prev.slice(i + 1)];
     });
+    const page = studioPage(afterKey, formData);
+    putOnPage(newKey, page);
     setSelectedSection(newKey);
-    scrollPreviewTo(newKey);
+    scrollPreviewTo(newKey, page);
   };
   /** Remove after the owner confirmed in the preview. Words and photos stay in formData, so adding it back restores them. */
   const removeSection = (key: string) => {
@@ -822,7 +846,8 @@ function ShowroomCreate({
   // retrying for up to a second after the page had gone).
   const scrollTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(scrollTimer.current), []);
-  const scrollPreviewTo = (key: string) => {
+  const scrollPreviewTo = (key: string, page: SitePage = studioPage(key, formData)) => {
+    setPreviewPage(page);
     let tries = 0;
     const go = () => {
       const el = document.querySelector<HTMLElement>(`[data-preview-section="${CSS.escape(key)}"]`);
@@ -1354,6 +1379,10 @@ function ShowroomCreate({
       onToggle={toggleSection}
       onMove={moveSection}
       onReorder={sectionDragOn ? reorderSection : undefined}
+      formData={formData}
+      openPage={previewPage}
+      onOpenPage={setPreviewPage}
+      onSetPages={setPages}
       completion={completion}
       leftToDo={showProblemsOn ? {
         read: () => ({ stops: currentStops(), empty: emptyFields(activeSections, formData), formData }),
@@ -1412,6 +1441,8 @@ function ShowroomCreate({
           businessId={selectedBusinessId || null}
           compact={isPhone}
           editing={previewEditing}
+          page={previewPage}
+          onPage={setPreviewPage}
         />
       </div>
     </div>

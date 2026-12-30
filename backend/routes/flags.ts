@@ -94,6 +94,7 @@ router.get([
   '/section-backgrounds',
   '/section-layouts',
   '/section-copies',
+  '/site-pages',
   '/studio-add-missing-words',
   '/studio-inline-details',
   '/studio-words-menu',

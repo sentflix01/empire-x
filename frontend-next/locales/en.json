@@ -3379,7 +3379,7 @@
     "fitsFree": "Fits Free",
     "freeEnough": "You can publish these sections on <b>Free</b>: one website, with up to 50 products and services.",
     "planNeeded": "To publish these sections you need the <b>{{plan}} plan</b> ({{price}} ETB a month).",
-    "planRules": "The type of each section decides the plan. Using a section a second time, a photo background and Slides need Premium. Remove what is marked Premium or Pro to publish for free.",
+    "planRules": "The type of each section decides the plan. Using a section a second time, a photo background and Slides need Premium; several pages need Pro. Remove what is marked Premium or Pro to publish for free.",
     "onPage": "On your page",
     "onPageOrder": "On your page, top to bottom",
     "nothingYet": "Nothing yet. Add a section below.",
@@ -3759,6 +3759,13 @@
       "end": "End",
       "endConfirm": "End {{plan}} for {{name}}? You must give back any money yourself.",
       "endDone": "Membership ended."
+    },
+    "pages": {
+      "title": "Pages",
+      "intro": "Give your menu, services, story and contact details their own page, with links at the top.",
+      "split": "Split into pages",
+      "help": "Choose the page of a section under “Page” in its form. New sections go to the open page.",
+      "one": "Back to one page"
     }
   },
   "tours": {
@@ -6723,6 +6730,9 @@
       "andMore": "and {{count}} more",
       "samplePhotos": "Your site still has sample photos ({{places}}). They are examples only: replace each with your own photo, or remove it, then publish.",
       "sampleText": "Fill in or delete the example text before publishing, for example “{{text}}” in {{places}}. Delete a row you don't need."
+    },
+    "page": {
+      "title": "Page"
     }
   },
   "site": {
@@ -7076,6 +7086,17 @@
       "ordered": "Ordered. Pay the business to start your membership.",
       "openOrder": "See how to pay",
       "failed": "Something went wrong. Please try again."
+    },
+    "pages": {
+      "nav": "Pages of this website",
+      "home": "Home",
+      "shop": "Shop",
+      "menu": "Menu",
+      "services": "Services",
+      "work": "Our work",
+      "about": "About",
+      "contact": "Contact",
+      "empty": "Nothing here yet. Please look at the other pages."
     }
   },
   "myBusiness": {

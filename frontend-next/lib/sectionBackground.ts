@@ -5,7 +5,8 @@
  *
  * Stored on the section as `bg` and `bgPhoto`. Studio keeps all fields in one
  * flat map, so there they are `<section>.bg` and `<section>.bgPhoto`; the layout
- * (lib/sectionLayout.ts) is `<section>.look` in the same way.
+ * (lib/sectionLayout.ts) is `<section>.look` and the page (lib/sitePages.ts)
+ * `<section>.page` in the same way.
  * The level of a photo is enforced by backend/lib/builderSectionRequirements.js.
  */
 import { sectionLayout } from './sectionLayout';
@@ -15,7 +16,7 @@ export const SECTION_BACKGROUNDS = ['white', 'grey', 'blue', 'violet', 'green', 
 export type SectionBackgroundKind = (typeof SECTION_BACKGROUNDS)[number];
 
 /** Section attributes that are not fields of the section type. */
-export const STYLE_KEYS = ['bg', 'bgPhoto', 'look'] as const;
+export const STYLE_KEYS = ['bg', 'bgPhoto', 'look', 'page'] as const;
 export const styleKey = (section: string, key: (typeof STYLE_KEYS)[number]) => `${section}.${key}`;
 
 /** The page's own design tokens: calm tints with a dark-mode version. */

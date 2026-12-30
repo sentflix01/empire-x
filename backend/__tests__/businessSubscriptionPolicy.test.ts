@@ -2,6 +2,7 @@ import pool from '../db/pool';
 import { BUILDER_SECTION_TIERS, businessTierMeetsRequirement, getBusinessSubscriptionAccess, getRequiredBusinessTier } from '../lib/businessSubscriptionPolicy';
 import { COMING_SOON_FEATURES, ENTERPRISE_PLAN, FEATURE_MIN_TIER, getPublicPlan, isBillingCurrency, isPlanKey, isTierSold, matchesPlanStripePrice, PLANS } from '../lib/subscriptionPlans';
 import { SECTION_TYPES } from '../../frontend-next/lib/builderSections';
+import { SITE_PAGES } from '../../frontend-next/lib/sitePages';
 import { MAX_OF_ONE_SECTION, REPEATABLE_SECTIONS } from '../../frontend-next/lib/sectionCopies';
 import { getSectionPlanRequirement } from '../../frontend-next/lib/sectionPlanRequirement';
 
@@ -155,6 +156,17 @@ describe('builder section subscription requirements', () => {
     expect([...server].sort()).toEqual([...REPEATABLE_SECTIONS].sort());
     expect(max).toBe(MAX_OF_ONE_SECTION);
     expect(getSectionPlanRequirement(['hero', 'gallery', 'gallery~2']).tier).toBe('premium');
+  });
+
+  it('several pages need Pro; below Pro everything is on one page again and nothing is lost', () => {
+    const { SITE_PAGES: server, sectionsForTier } = require('../lib/builderSectionRequirements');
+    expect(server).toEqual([...SITE_PAGES]);
+    const page = [{ type: 'hero', page: 'about' }, { type: 'menu', page: 'menu', look: 'x' }, { type: 'faq', page: 'nowhere' }];
+    expect(getRequiredBusinessTier(page)).toBe('pro');
+    expect(getRequiredBusinessTier([page[0], page[2]])).toBe('normal');
+    expect(sectionsForTier(page, 'pro')).toBe(page);
+    for (const tier of ['premium', 'freemium']) expect(sectionsForTier(page, tier)).toEqual([page[0], { type: 'menu', look: 'x' }, page[2]]);
+    expect(page[1].page).toBe('menu');
   });
 
   it('accepts the builder JSON payload and rejects malformed section data', () => {

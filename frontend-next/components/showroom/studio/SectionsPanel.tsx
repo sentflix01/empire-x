@@ -1,4 +1,5 @@
 'use client';
+import { neighbour, onePageFields, splitFields, studioPage, studioPages, type SitePage } from '@/lib/sitePages';
 import React, { useEffect, useId, useRef, useState } from 'react';
 import {
   ArrowDown, ArrowUp, GripVertical, Plus, Search, X, Circle, type LucideIcon, UtensilsCrossed, Clock, Wallet,
@@ -94,6 +95,11 @@ export interface SectionsPanelProps {
    * `to` counts the rows shown. Left out, rows move with the arrows only.
    */
   onReorder?: (key: string, to: number) => void;
+  /** Several pages (flag site_pages, lib/sitePages.ts). `formData` holds each section's page. */
+  formData?: Record<string, unknown>;
+  openPage?: SitePage;
+  onOpenPage?: (page: SitePage) => void;
+  onSetPages?: (fields: Record<string, string>) => void;
 }
 
 /** Pixels from the list's top or bottom edge where a drag scrolls it. */
@@ -106,13 +112,20 @@ type Drag = { key: string; name: string; from: number; gap: number; pointerId: n
  * live site) plus the catalogue to add more. Rows are at least 44px tall and
  * every control is a labelled button, so it works by touch and screen reader.
  */
-export default function SectionsPanel({ activeSections, onToggle, onMove, completion, leftToDo, plan, dark = false, selectedKey = null, onSelect, onReorder }: SectionsPanelProps) {
+export default function SectionsPanel({ activeSections, onToggle, onMove, completion, leftToDo, plan, dark = false, selectedKey = null, onSelect, onReorder, formData, openPage = 'home', onOpenPage, onSetPages }: SectionsPanelProps) {
   const { t } = useTranslation();
   const { getSection } = useLocalizedSections();
   const onPage = activeSections.map((k) => getSection(k)).filter((s): s is SectionType => Boolean(s));
   const surface = dark ? 'bg-inverse text-inverse-foreground/70' : 'bg-card text-foreground';
   const line = dark ? 'border-foreground/20' : 'border-border/60';
   const copiesOn = useFeatureFlag('section-copies', true);
+  const pagesOn = useFeatureFlag('site-pages', true);
+  const pages = studioPages(onPage.map((s) => s.key), formData);
+  const several = pages.length > 1;
+  const isShown = () => true;
+  const canMove = (key: string, dir: -1 | 1) => neighbour(onPage.map((s) => s.key), formData, key, dir, isShown) !== null;
+  const split = pagesOn && onSetPages ? splitFields(onPage.map((s) => s.key)) : null;
+  const pageOpen = pages.includes(openPage) ? openPage : 'home';
   const [query, setQuery] = useState('');
   const searchId = useId();
   const q = query.trim().toLowerCase();
@@ -234,6 +247,32 @@ export default function SectionsPanel({ activeSections, onToggle, onMove, comple
       </div>
 
       <div ref={scrollBox} className={`min-h-0 flex-1 overflow-y-auto overscroll-contain ${drag ? 'select-none' : ''}`}>
+        {split && (several || Object.values(split).some(Boolean)) && (
+          <section aria-label={t('studio.pages.title')} className={`border-b px-3 py-3 ${line}`}>
+            <h3 className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{t('studio.pages.title')}{' '}<TierBadge tier="pro" /></h3>
+            {several ? (
+              <>
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {pages.map((p) => (
+                    <li key={p}>
+                      <button type="button" onClick={() => onOpenPage?.(p)} aria-current={p === pageOpen ? 'page' : undefined}
+                        className={`min-h-9 rounded-full border px-3 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${p === pageOpen ? 'border-primary bg-primary text-white' : 'border-border hover:bg-secondary hover:text-foreground'}`}>
+                        {t(`site.pages.${p}`)}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-2 text-xs text-muted-foreground">{t('studio.pages.help')}</p>
+                <button type="button" onClick={() => onSetPages!(onePageFields(onPage.map((s) => s.key)))} className="tap-target mt-2 text-xs font-semibold text-primary underline underline-offset-2">{t('studio.pages.one')}</button>
+              </>
+            ) : (
+              <>
+                <p className="mt-1 text-xs text-muted-foreground">{t('studio.pages.intro')}</p>
+                <button type="button" onClick={() => onSetPages!(split)} className="mt-2 min-h-9 rounded-full border border-primary/40 px-3 text-xs font-semibold text-primary hover:bg-primary-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t('studio.pages.split')}</button>
+              </>
+            )}
+          </section>
+        )}
         <section aria-label={t('studio.onPage')} className={`border-b ${line}`}>
           <h3 className="px-3 pb-1 pt-3 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{t('studio.onPageOrder')}</h3>
           {onPage.length === 0 && <p className="px-3 pb-3 text-sm text-muted-foreground">{t('studio.nothingYet')}</p>}
@@ -263,12 +302,13 @@ export default function SectionsPanel({ activeSections, onToggle, onMove, comple
                 ) : (
                   <span className="min-w-0 flex-1 truncate text-sm font-medium">{sec.label}</span>
                 )}
+                {several && <span className="shrink-0 rounded-full border border-border px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">{t(`site.pages.${studioPage(sec.key, formData)}`)}</span>}
                 <TierBadge tier={sec.tier} />
-                <button type="button" onClick={() => onMove(sec.key, -1)} disabled={i === 0} aria-label={t('studio.moveUp', { name: sec.label })}
+                <button type="button" onClick={() => onMove(sec.key, -1)} disabled={!canMove(sec.key, -1)} aria-label={t('studio.moveUp', { name: sec.label })}
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground disabled:opacity-25">
                   <ArrowUp className="h-4 w-4" />
                 </button>
-                <button type="button" onClick={() => onMove(sec.key, 1)} disabled={i === onPage.length - 1} aria-label={t('studio.moveDown', { name: sec.label })}
+                <button type="button" onClick={() => onMove(sec.key, 1)} disabled={!canMove(sec.key, 1)} aria-label={t('studio.moveDown', { name: sec.label })}
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-secondary hover:text-foreground disabled:opacity-25">
                   <ArrowDown className="h-4 w-4" />
                 </button>

@@ -5,6 +5,8 @@
  * same added contact block and footer, so what owners see is what visitors
  * get. Buttons that would start an order explain themselves instead.
  */
+import SiteNav from '@/components/showroom/SiteNav';
+import { pageOf, pageOfTarget, sitePages, type SitePage } from '@/lib/sitePages';
 import { showroomSlugPreview } from "@/lib/showroomSlug";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -42,6 +44,9 @@ interface Props {
    * view-only, as on the full-screen preview.
    */
   editing?: PreviewEditing;
+  /** The open page of a website with several (lib/sitePages.ts). Left out, the preview keeps its own. */
+  page?: SitePage;
+  onPage?: (page: SitePage) => void;
 }
 
 /**
@@ -59,7 +64,7 @@ function sameSection(a: Record<string, unknown>, b: Record<string, unknown>): bo
 /** Same default as a published site without its own theme colour. */
 const THEME = "#D4AF37";
 
-function BuilderPreview({ formData: d, activeSections, mode, showWhatsapp, fontFamily, businessId = null, compact = false, editing }: Props) {
+function BuilderPreview({ formData: d, activeSections, mode, showWhatsapp, fontFamily, businessId = null, compact = false, editing, page: shownPage, onPage }: Props) {
   const { user } = useAuth();
   const { t } = useTranslation();
   // A section whose values did not change keeps its object, so its frame and its
@@ -79,6 +84,18 @@ function BuilderPreview({ formData: d, activeSections, mode, showWhatsapp, fontF
     lastSections.current = next;
     return out;
   }, [keys, d]);
+  const [ownPage, setOwnPage] = useState<SitePage>('home');
+  const pages = sitePages(sections);
+  const page = pages.find((p) => p === (shownPage ?? ownPage)) ?? 'home';
+  const openPage = onPage ?? setOwnPage;
+  /** Studio's place of each section among those of its page. */
+  const onPageNow = sections.map((s, i) => (pageOf(s) === page ? i : -1)).filter((i) => i >= 0);
+  /** A section's button that leads to another page opens that page here. */
+  const followLink = (e: React.MouseEvent) => {
+    const href = (e.target as Element).closest?.('a[href^="#section-"]')?.getAttribute('href');
+    const to = href ? pageOfTarget(href, sections) : null;
+    if (to && to !== page) { e.preventDefault(); openPage(to); }
+  };
   const wantsCatalogue = sections.some(s => isCatalogueSection(s.type));
   const [products, setProducts] = useState<Array<Record<string, any>>>([]);
   const [search, setSearch] = useState("");
@@ -117,7 +134,7 @@ function BuilderPreview({ formData: d, activeSections, mode, showWhatsapp, fontF
 
   /** The site content — shared between compact and full-frame modes. */
   const siteContent = (
-    <div className="relative bg-card text-foreground"
+    <div className="relative bg-card text-foreground" onClick={followLink}
       style={{
         fontFamily: siteFontFamily(fontFamily),
         // In compact mode fill edge-to-edge; in full mode cap at maxW with rounded bottom corners.
@@ -128,9 +145,11 @@ function BuilderPreview({ formData: d, activeSections, mode, showWhatsapp, fontF
         minHeight: 200,
         boxShadow: compact ? "none" : "0 2px 16px rgba(0,0,0,.1)",
       }}>
+      <SiteNav pages={pages} current={page} onChoose={openPage} />
       {sections.length === 0 ? (
         <p className="p-10 text-center text-sm text-muted-foreground">{t("site.preview.empty")}</p>
-      ) : sections.map((section, i) => {
+      ) : onPageNow.map((i, place) => {
+        const section = sections[i];
         const rendered = (
         <PreviewSection
           section={section}
@@ -157,7 +176,7 @@ function BuilderPreview({ formData: d, activeSections, mode, showWhatsapp, fontF
         );
         // Facts in their own spans, so they can be typed over (Step 10 part 1); the published site draws them as one line.
         return editing ? (
-          <PreviewSectionFrame key={keys[i]} sectionKey={keys[i]} data={studioData(keys[i], section)} index={i} count={sections.length} editing={editing}>
+          <PreviewSectionFrame key={keys[i]} sectionKey={keys[i]} data={studioData(keys[i], section)} index={place} count={onPageNow.length} editing={editing}>
             <FactSpansProvider on={Boolean(editing.pageWords)}>{rendered}</FactSpansProvider>
           </PreviewSectionFrame>
         ) : <React.Fragment key={`${section.type}-${i}`}>{rendered}</React.Fragment>;
@@ -197,7 +216,7 @@ function BuilderPreview({ formData: d, activeSections, mode, showWhatsapp, fontF
         <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#f39c12", display: "inline-block" }} />
         <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#27ae60", display: "inline-block" }} />
         <span style={{ flex: 1, background: "#fff", borderRadius: 8, padding: "2px 8px", fontSize: 10, color: "#64748b", textAlign: "center", marginLeft: 4 }}>
-          nodbusiness.vercel.app/showroom/{showroomSlugPreview(title)}
+          nodbusiness.vercel.app/showroom/{showroomSlugPreview(title)}{page === 'home' ? '' : `/${page}`}
         </span>
       </div>
       {siteContent}

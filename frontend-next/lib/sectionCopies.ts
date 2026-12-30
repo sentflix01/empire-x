@@ -66,7 +66,7 @@ export function withoutSection<T extends Record<string, unknown>>(active: string
   const rest = active.filter((k) => k !== key);
   const heir = copyNumber(key) === 1 ? rest.filter((k) => baseKey(k) === key).sort()[0] : undefined;
   if (!heir) return { active: rest, fields };
-  const pairs = [...fieldNames.map((f) => [f, copyKey(f, copyNumber(heir))]), ...['bg', 'bgPhoto', 'look'].map((k) => [`${key}.${k}`, `${heir}.${k}`])];
+  const pairs = [...fieldNames.map((f) => [f, copyKey(f, copyNumber(heir))]), ...['bg', 'bgPhoto', 'look', 'page'].map((k) => [`${key}.${k}`, `${heir}.${k}`])];
   const swapped = Object.fromEntries(pairs.flatMap(([a, b]) => [[a, fields[b]], [b, fields[a]]]));
   return { active: rest.map((k) => (k === heir ? key : k)), fields: { ...fields, ...swapped } };
 }

@@ -87,6 +87,13 @@ const hasSlides = (section) => section?.look === 'slides';
 const hasPremiumStyle = (section) => hasPhotoBackground(section) || hasSlides(section);
 
 const typeOf = (section) => String(section?.type ?? section?.key);
+
+// Several pages (design options, DECISIONS 2026-12-30) come with Pro. Same list: frontend lib/sitePages.ts.
+const SITE_PAGES = ['shop', 'menu', 'services', 'work', 'about', 'contact'];
+/** Whether a section is on a page of its own; the top is always on Home, and an unknown name counts as Home. */
+const isOnOtherPage = (section) => SITE_PAGES.includes(section?.page) && !['hero', 'banner'].includes(typeOf(section));
+/** Whether a website has more than one page. */
+const hasPages = (value) => (normalizeSections(value) ?? []).some(isOnOtherPage);
 /** Whether this section is a second or later use of its type. */
 const isRepeat = (section, i, list) => list.findIndex((s) => typeOf(s) === typeOf(section)) < i;
 
@@ -94,6 +101,7 @@ const isRepeat = (section, i, list) => list.findIndex((s) => typeOf(s) === typeO
 function getRequiredBusinessTier(value, kept) {
   const sections = normalizeSections(value);
   if (!sections) return null;
+  if (sections.some(isOnOtherPage)) return 'pro';
   const highest = sections.map((s) => sectionTier(String(s.type ?? s.key), kept)).reduce((a, b) => (RANK[b] > RANK[a] ? b : a));
   if (highest === 'freemium') return sections.some(hasPremiumStyle) || sections.some(isRepeat) ? 'premium' : 'normal';
   return highest;
@@ -114,11 +122,18 @@ function sectionsForTier(value, tier, kept) {
   // Below Premium the first of each type is shown; the repeats stay saved.
   const included = list.filter((section, i) => tierIncludesSection(tier, typeOf(section), kept) && (RANK[tier] >= RANK.premium || !isRepeat(section, i, list)));
   // Below Premium a section keeps its words and loses only the photo behind it or the slides; the choice stays saved.
-  const plain = RANK[tier] >= RANK.premium || !included.some(hasPremiumStyle) ? included : included.map((section) => {
+  const styled = RANK[tier] >= RANK.premium || !included.some(hasPremiumStyle) ? included : included.map((section) => {
     if (!hasPremiumStyle(section)) return section;
     const rest = { ...section };
     if (hasPhotoBackground(section)) { delete rest.bg; delete rest.bgPhoto; }
     if (hasSlides(section)) delete rest.look;
+    return rest;
+  });
+  // Below Pro everything is on one page again, in the same order; each section's page stays saved.
+  const plain = !styled.some(isOnOtherPage) ? styled : styled.map((section) => {
+    if (!isOnOtherPage(section)) return section;
+    const rest = { ...section };
+    delete rest.page;
     return rest;
   });
   if (plain === included && included.length === list.length) return value;
@@ -126,7 +141,7 @@ function sectionsForTier(value, tier, kept) {
 }
 
 module.exports = {
-  REPEATABLE_SECTIONS, MAX_OF_ONE_SECTION,
+  REPEATABLE_SECTIONS, MAX_OF_ONE_SECTION, SITE_PAGES, hasPages,
   sectionsFitFree,
   hasPhotoBackground, sectionsForTier, sectionTier, tierIncludesSection, BUILDER_SECTION_TIERS, EARLIER_SECTION_TIERS,
   KNOWN_SECTIONS, RETIRED_SECTIONS, normalizeSections, getRequiredBusinessTier,

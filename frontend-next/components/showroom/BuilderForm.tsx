@@ -1,4 +1,5 @@
 'use client'
+import PageField from '@/components/showroom/PageField';
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocalizedSections } from "@/lib/useLocalizedSections";
@@ -521,6 +522,7 @@ function SectionWithExternalSource({
       {/* Manual fields; an enabled external source replaces the list (Requirement 10.4). */}
       <div className="p-3 space-y-3">
         <SectionFields sec={sec} secKey={secKey} formData={formData} onChange={onChange} hideRepeater={hasActiveSource && isSourceEnabled} />
+        <PageField secKey={secKey} page={formData[styleKey(secKey, 'page')]} onChange={onChange} />
         <LayoutField secKey={secKey} look={formData[styleKey(secKey, 'look')]} onChange={onChange} />
         <BackgroundField secKey={secKey} bg={formData[styleKey(secKey, 'bg')]} photo={formData[styleKey(secKey, 'bgPhoto')]} onChange={onChange} />
 
@@ -656,7 +658,8 @@ function BuilderFormInner({ activeSections, formData, onChange, showroomId, hero
                 <SectionHeader sec={sec} />
                 <div className="p-3 space-y-3">
                   <SectionFields sec={sec} secKey={secKey} formData={formData} onChange={onChange} />
-                  <LayoutField secKey={secKey} look={formData[styleKey(secKey, 'look')]} onChange={onChange} />
+                  <PageField secKey={secKey} page={formData[styleKey(secKey, 'page')]} onChange={onChange} />
+        <LayoutField secKey={secKey} look={formData[styleKey(secKey, 'look')]} onChange={onChange} />
                   <BackgroundField secKey={secKey} bg={formData[styleKey(secKey, 'bg')]} photo={formData[styleKey(secKey, 'bgPhoto')]} onChange={onChange} />
                 </div>
               </div>

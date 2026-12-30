@@ -53,7 +53,7 @@ export const isCatalogueSection = (type: unknown) => CATALOGUE_TYPES.includes(St
  * in this list.
  */
 const OWNER_CONTENT_TYPES = new Set([
-  "about", "gallery", "services", "menu", "delivery", "pricing", "team", "faq", "features", "stats",
+  "about", "gallery", "items", "services", "menu", "delivery", "pricing", "team", "faq", "features", "stats",
   "portfolio", "before_after", "job_openings", "process", "caseStudies", "partners", "awards",
   "industries", "certifications", "brands", "event_schedule", "social", "offer", "video", "vehicles_for_sale", "properties", "animals", "branches",
   "free_text", "good_to_know", "info_table", "downloads", "countdown", "compare", "journey", "payment_plan",
@@ -197,6 +197,8 @@ interface SectionRendererProps {
   showProductLinks?: boolean;
   /** Anchor for the hero CTA; null hides the CTA (no valid target). */
   ctaTarget?: string | null;
+  /** Where "contact us" links go; the contact section can be on another page (lib/sitePages.ts). */
+  contactHref?: string;
   /**
    * True for the FIRST products/featured_products section only — renders the
    * semantic `section-products` anchor exactly once (no duplicate DOM ids).
@@ -249,6 +251,7 @@ function SectionContent({
   hours = [],
   showProductLinks = true,
   ctaTarget = null,
+  contactHref = '#section-contact',
   isPrimaryProducts = false,
   showroomId = null,
   businessId = null,
@@ -896,7 +899,7 @@ function SectionContent({
         <h2 className="font-display text-xl font-bold text-white mb-2">{s.ctaTitle || s.title || t('site.section.ctaTitle')}</h2>
         {(s.ctaDesc || s.content) && <p className="text-sm text-white/85 mb-4">{s.ctaDesc || s.content}</p>}
         {(s.ctaBtn || s.cta) && (
-          <a href="#section-contact">
+          <a href={contactHref}>
             <Button className="rounded-full px-6 bg-white/90 hover:bg-white" style={{ color: s.ctaBg || themeColor }}>{s.ctaBtn || s.cta}</Button>
           </a>
         )}

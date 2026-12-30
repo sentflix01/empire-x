@@ -169,6 +169,23 @@ describe('website', () => {
     expect([seen, own]).toEqual([['One'], ['One', 'Two']]);
   });
 
+  it('several pages: only on Pro; after Pro visitors see one page and the owner keeps the pages', async () => {
+    const page = [{ type: 'hero', title: 'T' }, { type: 'about', aboutTitle: 'A', page: 'about' }];
+    expect(await publishStatus(page)).toEqual({ free: 402, premium: 402, pro: 201, ended: 402 });
+    const refused = await send(people.premium.owner, people.premium.business, page);
+    expect(refused.body).toMatchObject({ requiredTier: 'pro', message: expect.stringMatching(/several pages/) });
+    const { owner, business } = people.pro;
+    const { body: site } = await send(owner, business, page);
+    const pages = (res) => (typeof res.body.sections === 'string' ? JSON.parse(res.body.sections) : res.body.sections).map((s) => s.page ?? 'home');
+    expect(pages(await request(app).get(`/api/showrooms/slug/${site.slug}`))).toEqual(['home', 'about']);
+    await pool.query(`UPDATE business_subscriptions SET tier = 'premium' WHERE business_id = $1`, [business]);
+    const seen = pages(await request(app).get(`/api/showrooms/slug/${site.slug}`));
+    const own = pages(await request(app).get(`/api/showrooms/${site.id}`).set(as(owner)));
+    await pool.query(`UPDATE business_subscriptions SET tier = 'pro' WHERE business_id = $1`, [business]);
+    await unpublishAll(business);
+    expect([seen, own]).toEqual([['home', 'home'], ['home', 'about']]);
+  });
+
   it('after moving from Pro to Premium, visitors no longer see the Pro sections and the owner keeps them', async () => {
     const { owner, business } = people.pro;
     await unpublishAll(business);

@@ -4956,6 +4956,30 @@ items in the open list until confirmed.
 - **Rejected:** automatic slides (people miss them and they distract); a number-of-columns setting (breaks on phones).
 - **How to reverse:** turn off the flag `section_layouts`; choices stay saved.
 
+### 2026-12-30 — Design options, step 4: several pages on one website
+
+- **Status:** The option and its level ("more pages: Pro"): proposed 2026-12-23, started on the owner's request (2026-12-30,
+  "Rules OK, start step 4"). The details below: **Proposed (owner to confirm).**
+- **Decision:** with Pro a website can have Home and up to six more pages: Shop, Menu, Services, Our work, About, Contact. It
+  is still one website: one business, one link, one design, and the same number of products.
+- **How:** in Studio each section except the top has a "Page" choice. "Split into pages" does it for the owner in one tap, and
+  "Back to one page" undoes it. A page exists while it has a section. New sections go to the page that is open.
+- **Ready names, not free text:** visitors see them in their language, and each address stays the same
+  (`/showroom/<site>/menu`), so links and QR codes keep working. The QR code opens Home.
+- **Page links are always in view** at the top, on phones too, on two lines when needed. NN/g measured that hiding them behind a
+  menu button cuts how often people find them almost in half. Seven pages at most keeps that possible.
+- **Every page** has its own title and address for search engines. Buttons lead to the right page. Reviews are on Home.
+  Moving between pages is not a new visit. When a site has no contact section, the short contact block is on every page.
+- **Plan ends, or the owner moves to Premium:** everything is on one page again, in the same order; nothing disappears. The pages
+  stay saved. The old page addresses then show Home.
+- **Stored** as `page` on the section; no migration.
+- **Sources:** NN/g, "Hamburger Menus and Hidden Navigation Hurt UX Metrics" (nngroup.com/articles/hamburger-menus), read
+  as a search summary. What Wix, Squarespace and GoDaddy do with pages after a downgrade was not found.
+- **Rejected:** page names the owner types (no translation, changing addresses, one more text to moderate); a menu button; pages
+  as separate websites (the owner decided one website per business); a contact section on every page.
+- **How to reverse:** turn off the flag `site_pages`: Studio offers no pages; websites that have them keep them. Code:
+  `frontend-next/lib/sitePages.ts`, `backend/lib/builderSectionRequirements.js`.
+
 ### 2026-12-30 — Design options, step 3: use a section more than once
 
 - **Status:** The option and its level ("use a section more than once: Premium"): proposed 2026-12-23, started on the owner's
