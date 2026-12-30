@@ -89,6 +89,22 @@ describe('floating buttons on the landing page', () => {
   });
 
   it.each([
+    ['in the same scroll event', []],
+    ['one scroll event later', [400]],
+  ])('does not take the page getting shorter above the reader for scrolling up (%s)', (_name, before) => {
+    // Safari's engine in CI: the hero lost a line (26 px), and scroll anchoring moved the page up by 26 px.
+    render(<AiAssistant />);
+    scrollTo(400);
+    set(document.documentElement, 'scrollHeight', 4974);
+    before.forEach(scrollTo);
+    scrollTo(374);
+    expect(assistant()).toHaveAttribute('data-tucked');
+    // Scrolling up still brings them back.
+    scrollTo(360);
+    expect(assistant()).not.toHaveAttribute('data-tucked');
+  });
+
+  it.each([
     ['a button someone dragged elsewhere', () => localStorage.setItem('nodbusiness_ai_pos', JSON.stringify({ x: 20, y: 300 }))],
     ['computers', () => set(window, 'innerWidth', 1280)],
     ['other pages', () => { pathname = '/feed'; }],

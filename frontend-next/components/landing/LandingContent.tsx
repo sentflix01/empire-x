@@ -228,7 +228,8 @@ function marked(text: string) {
 /**
  * The line under the headline, shown whole from the first paint (so it never delays the page's
  * largest paint), with a cursor that blinks three times and then goes (WCAG 2.2.2: no motion
- * past 5 s). With reduced motion there is no cursor.
+ * past 5 s). With reduced motion there is no cursor. Its negative margin makes it take no room:
+ * where the text filled its line, the cursor had a line of its own, and the page jumped when it went.
  */
 function HeroLine({ text }: { text: string }) {
   const [caret, setCaret] = useState(true);
@@ -239,7 +240,7 @@ function HeroLine({ text }: { text: string }) {
   return (
     <span data-testid="hero-type">
       {text}
-      {caret && <span aria-hidden="true" className="ml-1 inline-block h-[1.05em] w-[0.08em] translate-y-[0.15em] bg-white animate-caret-blink motion-reduce:hidden" />}
+      {caret && <span aria-hidden="true" className="ml-1 -mr-[calc(0.25rem+0.08em)] inline-block h-[1.05em] w-[0.08em] translate-y-[0.15em] bg-white animate-caret-blink motion-reduce:hidden" />}
     </span>
   );
 }
