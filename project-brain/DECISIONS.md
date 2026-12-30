@@ -4959,7 +4959,7 @@ items in the open list until confirmed.
 ### 2026-12-30 — Design options, step 3: use a section more than once
 
 - **Status:** The option and its level ("use a section more than once: Premium"): proposed 2026-12-23, started on the owner's
-  request (2026-12-30, "Rules OK, start step 3"). The details below: **Proposed (owner to confirm).**
+  request (2026-12-30, "Rules OK, start step 3"). The details below: Accepted by the owner (2026-12-30, "Rules OK, start step 4").
 - **Decision:** from Premium, a website can use the same section again, for example two photo sections or two price lists.
   At most 5 of one type; the limit of 40 sections on a website stays.
 - **Which 23 types:** free text, things you sell, services, photos, price list, team, questions, why choose us, how it works,
