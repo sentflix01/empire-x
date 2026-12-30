@@ -2,7 +2,7 @@
  * Photographers of the templates' sample photos (Unsplash), keyed by photo id
  * (the image path, e.g. "photo-1504674900247-0877df9cc836"). Shown next to each
  * sample photo in Studio, as the Unsplash API guidelines ask. Generated with
- * samplePhotoLibrary.ts (note/2026-12-11-sample-photos/scripts/gen.py).
+ * samplePhotoLibrary.ts (note/2026-12-11-sample-photos/scripts/gen.mjs).
  */
 export const SAMPLE_PHOTO_CREDITS: Record<string, { name: string; username: string }> = {
   "photo-1422363119751-1d2b703a7546": { name: "Ariana Prestes", username: "arianaprestes" },

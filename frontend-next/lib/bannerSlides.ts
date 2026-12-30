@@ -4,8 +4,8 @@
  *
  * Two kinds of slide:
  * - `file`: an uploaded short MP4. It plays silently in the banner while its slide is shown.
- * - `youtube`: a YouTube link. The banner shows only its thumbnail; YouTube's player loads after
- *   a tap, in the player window, so the feed never loads YouTube by itself.
+ * - `youtube`: a YouTube link. It plays muted in the banner while its slide is shown (owner,
+ *   30 Dec 2026; DECISIONS 2026-12-30); a tap opens it with sound in the player window.
  *
  * The feed reads the slides that are on from GET /api/banner-slides (Admin → Banner slides). Nine
  * are built in (BUILT_IN_SLIDES: the banner clip and the landing page's eight videos, added by
@@ -17,7 +17,7 @@ export type BannerSlide = {
   id: string;
   /** English and Amharic titles; the title pill and the player window show the one for the app's language. */
   title: { en: string; am: string };
-  /** Shown while a file slide loads, with reduced motion or data saving, and always for a YouTube slide. */
+  /** Shown while a slide loads, with reduced motion or data saving, and when paused (YouTube). */
   thumbnail: string;
   /** WebVTT captions for the player window (built-in slides); the app's language is shown by default. */
   captions?: { en: string; am?: string };
