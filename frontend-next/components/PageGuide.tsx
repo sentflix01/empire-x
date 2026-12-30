@@ -670,6 +670,14 @@ function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideSte
 
 type MakeStep = (key: StepKey, target: string) => GuideStep;
 
+/** A form the person opened inside a page, on any page: it comes before the page's own steps. */
+function formSteps(make: MakeStep): GuideStep[] {
+  return [
+    make('pageForm', '[data-page-guide="page-form"]'),
+    make('pageFormSave', '[data-page-guide="page-form-save"]'),
+  ];
+}
+
 /** A page that shows only a message: not found, sign in first, taken down, could not load. */
 function noticeSteps(make: MakeStep): GuideStep[] {
   return [
@@ -749,7 +757,7 @@ export default function PageGuide() {
   const { t } = useTranslation();
   const words = { launcher: t('tours.launcher'), next: t('tours.next'), back: t('tours.back'), skip: t('tours.skip'), done: t('tours.done') };
   const [isMobile, setIsMobile] = useState(false);
-  const tour = useMemo(() => buildSteps(pathname, t, isMobile), [pathname, t, isMobile]);
+  const tour = useMemo(() => [...formSteps(stepMaker(t)), ...buildSteps(pathname, t, isMobile)], [pathname, t, isMobile]);
   const fallback = useMemo(() => [noticeSteps(stepMaker(t)), genericSteps(stepMaker(t), isMobile)], [t, isMobile]);
   const none = useMemo(() => stepMaker(t)('noGuide', ''), [t]);
   const [mounted, setMounted] = useState(false);

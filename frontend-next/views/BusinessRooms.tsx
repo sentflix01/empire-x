@@ -93,7 +93,7 @@ function RoomEditor({ initial, saving, onSave, onCancel, kind = 'room', rental =
   const valid = f.name.trim() && Number(f.price_per_night) > 0 && Number(f.units) >= 1 && Number(f.max_guests) >= 1 && rentalOk && minOk;
   return (
     <form className="space-y-3 rounded-2xl border border-border/50 bg-card p-4" onSubmit={(e) => { e.preventDefault(); if (valid) onSave(f); }}>
-      <div className="space-y-1">
+      <div data-page-guide="page-form" className="space-y-1">
         <Label htmlFor="room-name">{w.name}</Label>
         <Input id="room-name" value={f.name} maxLength={120} placeholder={w.namePh} onChange={(e) => setF({ ...f, name: e.target.value })} className="h-11" />
       </div>
@@ -156,7 +156,7 @@ function RoomEditor({ initial, saving, onSave, onCancel, kind = 'room', rental =
         </fieldset>
       )}
       <div className="flex gap-2">
-        <Button type="submit" disabled={!valid || saving} className="rounded-full">{saving ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : `Save ${w.one}`}</Button>
+        <Button data-page-guide="page-form-save" type="submit" disabled={!valid || saving} className="rounded-full">{saving ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : `Save ${w.one}`}</Button>
         <Button type="button" variant="outline" className="rounded-full" onClick={onCancel}>Cancel</Button>
       </div>
     </form>

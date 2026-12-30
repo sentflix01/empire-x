@@ -107,4 +107,15 @@ describe('page guide steps', () => {
     press('Next');
     expect(title()).toBe('What you can do');
   });
+
+  it('starts with the form the person opened inside a page', () => {
+    nav.pathname = '/orders';
+    render(<><h1 data-page-guide="orders-header">Orders</h1><div data-page-guide="page-form">Name</div><button data-page-guide="page-form-save">Save</button><PageGuide /></>);
+    open();
+    expect([title(), count()]).toEqual(['Fill this in', '1 / 4']);
+    press('Next');
+    expect(title()).toBe('When you are done');
+    press('Next');
+    expect(title()).toBe('Your orders');
+  });
 });

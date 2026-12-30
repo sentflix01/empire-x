@@ -159,13 +159,13 @@ function ChatMembers() {
             </span>
             {editing ? (
               <div className="w-full max-w-sm space-y-2">
-                <input value={name} onChange={(e) => setName(e.target.value.slice(0, 100))} aria-label={t('checkout.name')} autoFocus
+                <input data-page-guide="page-form" value={name} onChange={(e) => setName(e.target.value.slice(0, 100))} aria-label={t('checkout.name')} autoFocus
                   className="h-11 w-full rounded-xl border border-border bg-secondary px-4 text-sm outline-none focus:ring-2 focus:ring-primary/30" />
                 <textarea value={description} onChange={(e) => setDescription(e.target.value.slice(0, 500))} rows={3} aria-label={t('messages.description')} placeholder={t('messages.group.descriptionOptional')}
                   className="w-full resize-none rounded-xl border border-border bg-secondary px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary/30" />
                 <div className="flex justify-center gap-2">
                   <button type="button" onClick={() => setEditing(false)} className="h-10 rounded-full border border-border px-5 text-sm font-semibold">{t('common.cancel')}</button>
-                  <button type="button" onClick={() => void saveDetails()} disabled={busy} className="h-10 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-50">{t('common.save')}</button>
+                  <button data-page-guide="page-form-save" type="button" onClick={() => void saveDetails()} disabled={busy} className="h-10 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-50">{t('common.save')}</button>
                 </div>
               </div>
             ) : (

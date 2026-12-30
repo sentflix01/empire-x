@@ -45,7 +45,7 @@ function TourEditor({ initial, saving, onSave, onCancel }: { initial: TourForm; 
   const set = (k: keyof TourForm) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
   return (
     <form className="space-y-3 rounded-2xl border border-border/50 bg-card p-4" onSubmit={(e) => { e.preventDefault(); if (valid) onSave(f); }}>
-      <div className="space-y-1">
+      <div data-page-guide="page-form" className="space-y-1">
         <Label htmlFor="tour-name">Tour name</Label>
         <Input id="tour-name" value={f.name} maxLength={120} placeholder="4-day Simien trek" onChange={set('name')} className="h-11" />
       </div>
@@ -79,7 +79,7 @@ function TourEditor({ initial, saving, onSave, onCancel }: { initial: TourForm; 
       </div>
       <PhotoField id="tour-photo" label="Tour photo (optional)" value={f.photo_url} onChange={(url) => setF({ ...f, photo_url: url })} />
       <div className="flex gap-2">
-        <Button type="submit" disabled={!valid || saving} className="rounded-full">{saving ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : 'Save tour'}</Button>
+        <Button data-page-guide="page-form-save" type="submit" disabled={!valid || saving} className="rounded-full">{saving ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : 'Save tour'}</Button>
         <Button type="button" variant="outline" className="rounded-full" onClick={onCancel}>Cancel</Button>
       </div>
     </form>

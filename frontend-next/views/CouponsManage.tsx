@@ -144,7 +144,7 @@ function CouponsManage() {
             <h2 className="font-semibold text-sm">New Discount Code</h2>
 
             <div className="flex gap-2">
-              <div className="flex-1">
+              <div data-page-guide="page-form" className="flex-1">
                 <Label>Coupon Code</Label>
                 <Input
                   value={form.code}
@@ -201,7 +201,7 @@ function CouponsManage() {
             </div>
 
             <div className="flex gap-2">
-              <Button onClick={handleCreate} disabled={saving} className="flex-1 h-10 rounded-full bg-primary">
+              <Button data-page-guide="page-form-save" onClick={handleCreate} disabled={saving} className="flex-1 h-10 rounded-full bg-primary">
                 {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : t('common.create')}
               </Button>
               <Button variant="outline" onClick={() => setShowForm(false)} className="h-10 rounded-full">

@@ -47,7 +47,7 @@ function ClassEditor({ initial, saving, onSave, onCancel }: { initial: ClassForm
   const set = (k: keyof ClassForm) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
   return (
     <form className="space-y-3 rounded-2xl border border-border/50 bg-card p-4" onSubmit={(e) => { e.preventDefault(); if (valid) onSave(f); }}>
-      <div className="space-y-1">
+      <div data-page-guide="page-form" className="space-y-1">
         <Label htmlFor="class-name">Class or course name</Label>
         <Input id="class-name" value={f.name} maxLength={120} placeholder="English for beginners" onChange={set('name')} className="h-11" />
       </div>
@@ -85,7 +85,7 @@ function ClassEditor({ initial, saving, onSave, onCancel }: { initial: ClassForm
         <span>This class is for children. A parent or guardian enrols them and confirms they may share the child&apos;s first name and age.</span>
       </label>
       <div className="flex gap-2">
-        <Button type="submit" disabled={!valid || saving} className="rounded-full">{saving ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : 'Save class'}</Button>
+        <Button data-page-guide="page-form-save" type="submit" disabled={!valid || saving} className="rounded-full">{saving ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : 'Save class'}</Button>
         <Button type="button" variant="outline" className="rounded-full" onClick={onCancel}>Cancel</Button>
       </div>
     </form>

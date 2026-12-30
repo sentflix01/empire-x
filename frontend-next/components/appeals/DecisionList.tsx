@@ -71,12 +71,12 @@ function DecisionItem({ decision, onAppeal }: { decision: MyDecision; onAppeal: 
         open ? (
           <form onSubmit={submit} className="mt-3 space-y-2" noValidate>
             <label htmlFor={fieldId} className="text-sm font-medium">Why was this decision wrong?</label>
-            <Textarea id={fieldId} value={statement} onChange={(e) => setStatement(e.target.value)} rows={4}
+            <Textarea data-page-guide="page-form" id={fieldId} value={statement} onChange={(e) => setStatement(e.target.value)} rows={4}
               maxLength={STATEMENT_MAX} aria-invalid={error ? true : undefined} aria-describedby={error ? errorId : undefined} className="text-sm" />
             <p className="text-xs text-muted-foreground">{statement.trim().length}/{STATEMENT_MAX}. You can appeal each decision once; where possible, a different person reviews it.</p>
             {error && <p id={errorId} role="alert" className="text-sm text-destructive">{error}</p>}
             <div className="flex gap-2">
-              <Button type="submit" size="sm" disabled={busy}>{busy && <Loader2 className="w-3 h-3 mr-1 animate-spin" aria-hidden />}Send appeal</Button>
+              <Button data-page-guide="page-form-save" type="submit" size="sm" disabled={busy}>{busy && <Loader2 className="w-3 h-3 mr-1 animate-spin" aria-hidden />}Send appeal</Button>
               <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)} disabled={busy}>Cancel</Button>
             </div>
           </form>

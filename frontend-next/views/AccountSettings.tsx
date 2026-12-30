@@ -64,7 +64,7 @@ function ChangePasswordForm() {
       </button>
       {expanded && (
         <form onSubmit={handleSubmit} className="px-4 pb-4 space-y-3 border-t border-border/40">
-          <div className="pt-3">
+          <div data-page-guide="page-form" className="pt-3">
             <label htmlFor="pw-current" className="text-xs font-medium text-muted-foreground">{t('account.currentPassword')}</label>
             <div className="relative mt-1">
               <input id="pw-current" autoComplete="current-password" type={showCurrent ? 'text' : 'password'} value={current} onChange={e => setCurrent(e.target.value)}
@@ -92,7 +92,7 @@ function ChangePasswordForm() {
               placeholder={t('account.confirmPasswordPlaceholder')}
               className="w-full h-11 px-3 text-sm bg-secondary/50 border border-border/50 rounded-xl outline-none focus:ring-1 focus:ring-primary/30 mt-1" />
           </div>
-          <button type="submit" disabled={saving || !current || !next || !confirm}
+          <button data-page-guide="page-form-save" type="submit" disabled={saving || !current || !next || !confirm}
             className="w-full h-11 bg-primary hover:bg-primary-hover disabled:opacity-50 text-white text-sm font-semibold rounded-xl transition-colors">
             {saving ? t('product.saving') : t('account.changePassword')}
           </button>

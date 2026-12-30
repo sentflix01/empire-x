@@ -37,6 +37,7 @@ The guide explains the currently visible interface. It does not perform actions 
 3. Add the step to the page's list in `buildSteps`, in the order the page reads from top to bottom, and its title and text to `tours.steps` in `locales/en.json`. Say only what the control really does.
 4. A new page needs its own case in `getTourId` and `buildSteps`. Give the empty page a step too (nothing in the list yet, no business yet).
 5. A screen that shows only a message (not found, sign in first, taken down, could not load) gets `page-notice` on the message and `page-notice-action` on its button; the guide then explains it on any page.
-6. `test/PageGuide.markers.test.ts` fails when a step has no marker in any page or no text, and when a page has no guide of its own.
+6. A form that opens inside a page (not a dialog) gets `page-form` on its first field and `page-form-save` on its save or send button; while it is open, the guide starts with those two.
+7. `test/PageGuide.markers.test.ts` fails when a step has no marker in any page or no text, and when a page has no guide of its own.
 
 Texts in `tours.steps` that no step uses any more (for example `scorecardStreak`, `exploreCategories`) describe features the app does not have. They are kept but never shown, and need no translation.

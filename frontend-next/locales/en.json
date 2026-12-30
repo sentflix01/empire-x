@@ -5267,6 +5267,14 @@
       "orderLinkCancel": {
         "title": "If you cannot come",
         "description": "Tap here to cancel. You are asked to confirm first."
+      },
+      "pageForm": {
+        "title": "Fill this in",
+        "description": "You opened a form. Start here, then go down to the other fields."
+      },
+      "pageFormSave": {
+        "title": "When you are done",
+        "description": "Tap here to save or send it."
       }
     }
   },

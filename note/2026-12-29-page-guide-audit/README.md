@@ -88,6 +88,19 @@ states were walked on both sizes as a visitor, a buyer, a new person and a selle
 Never shown in a walk, only checked in code: the Google buttons and email code on Sign in and Register, the camera light,
 and the code step of Appeal (they need Google, a real email or a real camera).
 
+## Fourth check: links, tabs, forms, screen sizes and Amharic (30 Dec 2026)
+
+- Every link a visitor, a buyer and a seller can click was followed: no page without a guide.
+- 41 more places were walked on phone and computer: tabs inside pages, addresses with extra words, and members-only pages opened by a visitor.
+- 90 pages were walked again on a very small phone (320 wide), on a tablet and in Amharic: no step points at something missing.
+  On the very small phone the guide's card covers up to half of a few tall parts, such as the profile header.
+
+| ID | Severity | Finding | Standard |
+|---|---|---|---|
+| PG-24 | Low | **An open form had no steps:** adding a room, class, tour or coupon, changing the password, two-step sign-in, a return request, a delivery update, group details, an appeal, a price alert and the verification request. Fixed with two shared steps, "Fill this in" and "When you are done". | Nielsen 10 |
+
+The appeal form was checked only in code.
+
 ## Seen on the way (30 Dec 2026), not changed
 
 | ID | Severity | Finding | Standard |

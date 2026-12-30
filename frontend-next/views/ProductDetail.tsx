@@ -312,7 +312,7 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
               ) : showAlertForm ? (
                 <div className="flex items-center gap-2 p-3 rounded-xl bg-secondary/40 border border-border/50">
                   <Bell className="w-4 h-4 text-muted-foreground shrink-0" />
-                  <input
+                  <input data-page-guide="page-form"
                     type="number"
                     value={alertInput}
                     onChange={e => setAlertInput(e.target.value)}
@@ -321,7 +321,7 @@ function ProductDetail({ initialProduct = null }: { initialProduct?: PublicProdu
                     onKeyDown={e => { if (e.key === "Enter") handleSetAlert(); }}
                     autoFocus
                   />
-                  <button onClick={handleSetAlert} disabled={alertSaving}
+                  <button data-page-guide="page-form-save" onClick={handleSetAlert} disabled={alertSaving}
                     className="text-xs font-semibold text-primary hover:text-primary disabled:opacity-50 transition-colors">
                     {alertSaving ? t('product.saving') : t('product.alertSetButton')}
                   </button>
