@@ -16,6 +16,8 @@ Implements the behavior described above as an interactive client-side module:
 data flows through `api/client.ts` (silent token refresh), errors surface via
 sonner toasts, and auth failures are handled globally by interceptors.
 
+Coupons belong to the seller, so they work in all their businesses; the page says so.
+
 ## 4. What does it touch?
 
 **API endpoints:**

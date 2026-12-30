@@ -19,6 +19,7 @@ const pool = require('../db/poolJsShim.cjs');
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const MAX_PER_RUN = 200; // safety cap per hourly tick
+const MAX_EMAIL_FAILURES = 3; // in a row: the provider is down, so stop until the next run
 
 function isNeonQuotaError(err) {
   if (!err) return false;
@@ -90,19 +91,13 @@ async function runDigests() {
     throw err;
   }
 
-  let runDoctor, sendCustomEmail, recordEvent;
-  try {
-    ({ runDoctor }      = await import('../lib/showroomDoctor.js'));
-    // Keep the `.js` extension: compiled (node dist/) ESM import() needs it, and
-    // tsx maps it to utils/mailer.ts in dev now that the stale mailer.js twin is gone (NB-053).
-    ({ sendCustomEmail } = await import('../utils/mailer.js'));
-    ({ recordEvent }    = await import('../lib/telemetry.js'));
-  } catch (importErr) {
-    logger.error({ err: importErr?.message ?? String(importErr) }, 'digest: failed to import dependencies ? skipping run');
-    return { sent: 0, skipped: 0, importError: true };
-  }
+  // Loaded here, not at the top, so requiring this file stays light. A module
+  // that cannot load is an error, not a run that "sent 0".
+  const { runDoctor } = require('../lib/showroomDoctor');
+  const { sendCustomEmail } = require('../utils/mailer');
+  const { recordEvent } = require('../lib/telemetry');
 
-  let sent = 0; let skipped = 0;
+  let sent = 0; let skipped = 0; let failed = 0; let emailFailures = 0;
   for (const sh of showrooms) {
     try {
       // Weekly throttle per showroom (last successful digest)
@@ -116,7 +111,16 @@ async function runDigests() {
       if (!result) continue;
       const builderUrl = `${getPrimaryFrontendUrl()}/showroom/create?edit=${sh.id}`;
       const html = buildDigestHtml(result.report, sh.title ?? sh.id, builderUrl);
-      await sendCustomEmail(sh.email, `?? Your "${sh.title ?? 'showroom'}" weekly health report ? ${result.report.score}/100`, html);
+      try {
+        await sendCustomEmail(sh.email, `?? Your "${sh.title ?? 'showroom'}" weekly health report ? ${result.report.score}/100`, html);
+      } catch (err) {
+        failed++; emailFailures++;
+        logger.warn({ err: err.message, showroomId: sh.id }, 'digest: email not sent');
+        if (emailFailures < MAX_EMAIL_FAILURES) continue;
+        logger.error({ failed }, 'digest: stopped, email is not sending');
+        break;
+      }
+      emailFailures = 0;
       recordEvent('showroom_digest_sent', { showroomId: sh.id, score: result.report.score, email: sh.email });
       sent++;
     } catch (err) {
@@ -124,11 +128,12 @@ async function runDigests() {
         logger.warn({ err: err.message, showroomId: sh.id }, 'digest: skipped for showroom (Neon compute quota exhausted)');
         break;
       }
+      failed++;
       logger.warn({ err: err.message, showroomId: sh.id }, 'digest: failed for showroom');
     }
   }
-  logger.info({ sent, skipped, total: showrooms.length }, 'digest: run complete');
-  return { sent, skipped };
+  logger.info({ sent, skipped, failed, total: showrooms.length }, 'digest: run complete');
+  return { sent, skipped, failed };
 }
 
 function digestScheduleEnabled() {
@@ -139,11 +144,16 @@ function digestScheduleEnabled() {
  * The `showroom-digests` scheduled job (routes/internalJobs.ts), called once a
  * day by the scheduled-jobs workflow because the host sleeps (audit NB-035).
  * runDigests keeps its per-showroom 7-day throttle, so daily calls send each
- * owner at most one digest a week.
+ * owner at most one digest a week. When every digest due fails, the job fails
+ * too, so the workflow turns red instead of reporting "sent 0" as done.
  */
 async function runScheduledDigests() {
   if (!digestScheduleEnabled()) return { skipped: 'disabled' };
-  return runDigests();
+  const result = await runDigests();
+  if (result.failed && !result.sent) {
+    throw Object.assign(new Error(`No digest was sent (${result.failed} failed)`), { publicReason: 'digests_not_sent' });
+  }
+  return result;
 }
 
 function startDigestSchedule() {

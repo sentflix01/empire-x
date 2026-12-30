@@ -26,6 +26,7 @@ import * as fc from 'fast-check';
 vi.mock('next/navigation', () => ({
   useRouter: vi.fn(() => ({ back: vi.fn(), push: vi.fn() })),
   usePathname: vi.fn(() => '/profile/edit'),
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 // ─── Mock react-i18next ──────────────────────────────────────────────────────
@@ -39,9 +40,11 @@ vi.mock('@/lib/api/auth', () => ({
 }));
 
 // ─── Mock @/lib/AuthContext (component requires an AuthProvider) ─────────────
+// One object, as in the app: a new one on every render would reload the profile forever.
+const authUser = vi.hoisted(() => ({ id: 'user-1', full_name: 'Test User', email: 'test@example.com' }));
 vi.mock('@/lib/AuthContext', () => ({
   useAuth: () => ({
-    user: { id: 'user-1', full_name: 'Test User', email: 'test@example.com' },
+    user: authUser,
     isAuthenticated: true,
     isLoadingAuth: false,
     authChecked: true,
@@ -56,10 +59,12 @@ vi.mock('@/lib/AuthContext', () => ({
 vi.mock('@/lib/api/entities', () => ({
   entities: {
     UserProfile: {
-      filter: vi.fn().mockResolvedValue([]),
+      // Someone with only the older business details still edits them in this form.
+      filter: vi.fn().mockResolvedValue([{ id: 'p1', has_business_profile: true }]),
       update: vi.fn().mockResolvedValue({}),
       create: vi.fn().mockResolvedValue({}),
     },
+    Business: { filter: vi.fn().mockResolvedValue([]) },
   },
 }));
 

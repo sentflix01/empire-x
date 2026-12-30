@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SUPERSEDED (30 Dec 2026) by review.mjs, kept as a record. Do not run or edit; see ../README.md "How it is built".
 """Search, look at and compare sample photos. Set S to a working folder outside Git first.
 
   review.py search <sheet> "query 1" "query 2" ...   one Unsplash request per new query; contact sheet of unused photos

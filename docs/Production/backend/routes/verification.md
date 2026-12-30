@@ -33,3 +33,7 @@ Creator/business badge verification requests: submit selfie+ID references, admin
 **Machine catalog:** `backend/api-catalog.json` (regenerate: `npm run docs:api`).
 
 **Contract:** follows the standard handler pipeline — see `../index.md`.
+
+## Rules added by QA pass 3 (28 Dec 2026)
+
+- `POST /documents` takes one file, at most 4 text fields and 1 KB per field; more answers 400 (T-18).

@@ -10,6 +10,7 @@ import { encrypt, decrypt } from './credentialEncryption';
 import logger from '../lib/logger';
 import { validateUrl } from './ssrfValidator';
 import { checkLimit } from './rateLimiter';
+import { safeHttpsRequest, SafeHttpError, type SafeHttpResponse } from './safeHttp';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -234,21 +235,24 @@ export async function fetchSection(
     }
   }
 
-  // 7-8. Outbound fetch
-  let response: Response;
+  // 7-8. Outbound fetch. safeHttpsRequest checks the address the socket actually
+  // connects to (no DNS-rebinding gap after validateUrl), refuses redirects and
+  // caps the body size.
+  let response: SafeHttpResponse;
   try {
-    const signal = (AbortSignal as unknown as { timeout: (ms: number) => AbortSignal }).timeout
-      ? (AbortSignal as unknown as { timeout: (ms: number) => AbortSignal }).timeout(10_000)
-      : (() => { const c = new AbortController(); setTimeout(() => c.abort(), 10_000); return c.signal; })();
-    response = await fetch(fetchOpts.url, { method: 'GET', headers: fetchOpts.headers, signal, redirect: 'error' });
+    response = await safeHttpsRequest(fetchOpts.url, { method: 'GET', headers: fetchOpts.headers, timeoutMs: 10_000 });
   } catch (e) {
     const err = e as Error & { name?: string; code?: string };
+    if (err instanceof SafeHttpError && err.code === 'blocked_address') {
+      await writeHealthRecord(pool, { showroomId, sectionKey, sourceId: source.id, httpStatus: null, success: false, errorMsg: 'blocked_address' });
+      return { ssrfBlocked: true };
+    }
     noteFailure(source.id);
-    await writeHealthRecord(pool, { showroomId, sectionKey, sourceId: source.id, httpStatus: null, success: false, errorMsg: err.message });
+    await writeHealthRecord(pool, { showroomId, sectionKey, sourceId: source.id, httpStatus: (err as SafeHttpError).status ?? null, success: false, errorMsg: err.message });
     const stale = await readStaleCache(redis, cacheKey);
     if (stale) return { items: stale, stale: true } as FetchSectionResult & { items?: MappedItem[]; stale?: boolean };
-    if (err.name === 'AbortError' || err.name === 'TimeoutError' || err.code === 'UND_ERR_CONNECT_TIMEOUT') return { timeout: true };
-    return { upstreamError: true, status: null };
+    if (err.name === 'AbortError' || err.name === 'TimeoutError' || err.code === 'timeout') return { timeout: true };
+    return { upstreamError: true, status: (err as SafeHttpError).status ?? null };
   }
 
   if (!response.ok) {
@@ -261,7 +265,7 @@ export async function fetchSection(
 
   // 9. Parse + unwrap
   let body: unknown;
-  try { body = await response.json(); }
+  try { body = JSON.parse(response.body); }
   catch (e) {
     noteFailure(source.id);
     await writeHealthRecord(pool, { showroomId, sectionKey, sourceId: source.id, httpStatus: response.status, success: false, errorMsg: `JSON parse error: ${(e as Error).message}` });

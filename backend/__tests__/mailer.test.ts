@@ -4,7 +4,11 @@
  * must never stop login codes.
  */
 const sendMail = jest.fn().mockResolvedValue({});
-jest.mock('nodemailer', () => ({ __esModule: true, default: { createTransport: () => ({ sendMail }) }, createTransport: () => ({ sendMail }) }));
+const createTransport = jest.fn((_options: Record<string, unknown>) => ({ sendMail }));
+jest.mock('nodemailer', () => {
+  const create = (options: Record<string, unknown>) => createTransport(options);
+  return { __esModule: true, default: { createTransport: create }, createTransport: create };
+});
 jest.mock('../lib/logger', () => ({ __esModule: true, default: { warn: jest.fn(), info: jest.fn(), error: jest.fn() } }));
 
 import { sendCustomEmail, sendOtpEmail } from '../utils/mailer';
@@ -56,6 +60,19 @@ describe('email provider rule', () => {
     process.env.RESEND_API_KEY = 're_broken';
     fetchMock.mockResolvedValue({ ok: false, statusText: 'Unauthorized', json: async () => ({ message: 'API key is invalid' }) });
     await expect(sendCustomEmail('owner@example.test', 'Hi', '<p>hi</p>')).rejects.toThrow('API key is invalid');
+  });
+
+  it('gives up in seconds, not nodemailer\'s 2 minutes, when the provider cannot be reached', async () => {
+    smtp();
+    await sendOtpEmail('user@example.test', '123456');
+    const options = createTransport.mock.calls.at(-1)![0];
+    expect(options.connectionTimeout).toBeLessThanOrEqual(15_000);
+    expect(options.greetingTimeout).toBeLessThanOrEqual(15_000);
+    expect(options.socketTimeout).toBeLessThanOrEqual(30_000);
+    process.env.RESEND_API_KEY = 're_ok';
+    fetchMock.mockResolvedValue({ ok: true, json: async () => ({ id: 'e1' }) });
+    await sendCustomEmail('owner@example.test', 'Hi', '<p>hi</p>');
+    expect(fetchMock.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
   });
 
   it('no provider at all in production is an error, not a silent drop', async () => {

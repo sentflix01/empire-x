@@ -98,9 +98,9 @@ try {
     focused: document.activeElement?.id || document.activeElement?.tagName,
     google: Boolean(document.querySelector('[aria-label="Sign up with Google"] iframe, [aria-label="Sign up with Google"] div[role=button]')),
     googleText: document.querySelector('[aria-label="Sign up with Google"]')?.textContent?.trim() || '',
-    passwordHint: [...document.querySelectorAll('p,span,small')].map((e) => e.textContent.trim()).find((t) => /8 characters|password must|characters/i.test(t)) || '',
+    signupHelpText: [...document.querySelectorAll('p,span,small')].map((e) => e.textContent.trim()).find((t) => /8 characters|password must|characters/i.test(t)) || '',
   }));
-  step('Tap the main sign-up button', `register form fields: ${reg.fields.join(', ')}; focused: ${reg.focused}; Google button rendered: ${reg.google} ${reg.googleText}; password rule shown: "${reg.passwordHint}"`);
+  step('Tap the main sign-up button', `register form fields: ${reg.fields.join(', ')}; focused: ${reg.focused}; Google button rendered: ${reg.google} ${reg.googleText}; password rule shown: "${reg.signupHelpText}"`);
   await shot('register');
 
   // ── Edge cases on the form ───────────────────────────────────────────────

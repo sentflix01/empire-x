@@ -8,7 +8,7 @@
  */
 import pool from '../db/pool';
 import { liveSubscriptionSql } from '../lib/liveBusinessSql';
-import { ORDER_BUSINESS_SQL, SELLER_TODOS, SELLER_TODO_SQL, type SellerTodo } from '../lib/sellerTodo';
+import { ORDER_BUSINESS_SQL, SELLER_TODOS, SELLER_TODO_SQL, SELLER_URGENT_SQL, type SellerTodo } from '../lib/sellerTodo';
 
 /** An account has a few businesses; this only bounds the answer. */
 export const BUSINESS_LIMIT = 50;
@@ -107,6 +107,13 @@ export async function businessOverview(ownerId: string): Promise<BusinessOvervie
     }),
     other_orders: other,
   };
+}
+
+/** Only the number for the My business button: every page asks for it, so it reads nothing but the seller's orders (idx_orders_seller_id). */
+export async function businessWaitingCount(ownerId: string): Promise<number> {
+  const { rows } = await pool.query<{ count: number }>(
+    `SELECT COUNT(*)::int AS count FROM orders o WHERE o.seller_id = $1 AND ${SELLER_URGENT_SQL}`, [ownerId]);
+  return rows[0]?.count ?? 0;
 }
 
 /** The kinds of section on the website (rooms, tours, classes …): they decide which tools the page offers. */

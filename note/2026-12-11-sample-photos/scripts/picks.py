@@ -1,3 +1,4 @@
+# SUPERSEDED (30 Dec 2026) by picks.mjs, kept as a record. Do not run or edit; see ../README.md "How it is built".
 # Chosen sample photos per business type. A ref is "<search slug>#<index>" into the cached
 # Unsplash search response cache/<slug>.json (kept in the working folder, not in Git).
 # type -> dict(hero, about, gallery[], items{name: ref}); ref = "cacheslug#index"

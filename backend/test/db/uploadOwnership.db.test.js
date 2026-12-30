@@ -128,6 +128,21 @@ describe('deleting an account', () => {
     expect([original, own, identity].map(privateFile)).toEqual([true, false, false]);
   });
 
+  test('looks for other uses without JIT compilation, which took seconds on larger tables', async () => {
+    const user = await newUser();
+    const url = await upload(user);
+    const { filesInUse } = require('../../lib/fileUses');
+    const { Client } = require('pg');
+    const query = Client.prototype.query;
+    const jit = [];
+    jest.spyOn(Client.prototype, 'query').mockImplementation(async function (sql, ...rest) {
+      if (String(sql?.text ?? sql).startsWith('WITH files')) jit.push((await query.call(this, 'SHOW jit')).rows[0].jit);
+      return query.call(this, sql, ...rest);
+    });
+    expect((await filesInUse([url], user.id)).size).toBe(0);
+    expect(jit).toEqual(['off']);
+  });
+
   test('keeps files when it cannot tell whether someone else uses them', async () => {
     const user = await newUser();
     const url = await upload(user);

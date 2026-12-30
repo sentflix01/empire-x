@@ -37,3 +37,7 @@ Showroom CRUD: draft/publish lifecycle, layout template selection, section conte
 **Machine catalog:** `backend/api-catalog.json` (regenerate: `npm run docs:api`).
 
 **Contract:** follows the standard handler pipeline — see `../index.md`.
+
+## Rules added by QA pass 3 (28 Dec 2026)
+
+- `POST /` answers 400 for a `business_id` that is not an id, 409 `slug_taken` when the address is taken at the same moment, and a plain "Failed to create website" for anything else. Database text is only logged (T-19).

@@ -1,6 +1,6 @@
 # Nodbusiness — API Documentation
 
-Last reviewed: 2026-12-27
+Last reviewed: 2026-12-28
 
 > **Scope:** this guide explains the main flows with examples. It does not
 > list every endpoint. The complete, generated list is
@@ -69,6 +69,9 @@ Verify OTP and receive access token.
 **Errors:** 400 (invalid/expired OTP), 404 (user not found)
 
 ---
+
+> Browser writes to any `/api/auth/*` route are accepted only from the configured web app origins (`FRONTEND_URL`).
+> Another `Origin` gets 403 `ORIGIN_NOT_ALLOWED`; requests without an `Origin` header (mobile apps, servers) pass.
 
 ### POST /api/auth/login
 Login with email + password.
@@ -305,9 +308,25 @@ Update ticker display bar only.
 **ticker_type values:** `none | contact | promo | news | location | custom | auto`
 
 ### POST /api/profiles/follow/:targetUserId
-Follow or unfollow a user. Requires auth.
+Follow or unfollow a user. Requires auth. When the person's posts are not for everyone ("Who can see my posts" is
+"My followers" or "Only me"), it asks them instead; calling it again takes the request back.
 
-**Response:** `{ "following": true }` or `{ "following": false }`
+**Response:** `{ "following": true|false, "requested": true|false }`. `requested: true` means the person must accept
+first, and nothing is open yet. **403** `follow_not_allowed` (a block either way), **404** (no such user), **429**
+`FOLLOW_REQUEST_LIMIT` (200 requests already waiting).
+
+### Follow requests (`routes/social.ts`, rules in `lib/follows.ts`)
+
+All signed in, and only for requests made to you. DECISIONS 2026-12-28, "Follow requests".
+
+- **`GET /api/social/follow-requests`**: `{ requests: [{ id, user_id, display_name, avatar_url, headline, is_verified,
+  created_at }], total, has_more }`, newest first, 50 at a time. For the next page send the last one's `created_at` and
+  `id` as `before` and `before_id`.
+- **`POST /api/social/follow-requests/:userId/accept`**: the person follows you and is told. **404** without a waiting
+  request; accepting twice is fine.
+- **`DELETE /api/social/follow-requests/:userId`**: declines. The person is not told and may ask again.
+- **`GET /api/social/follow-requests/sent`**: ids of the people you asked who have not answered.
+- **`GET /api/social/relationship/:userId`** also answers `requested` and `needs_approval`.
 
 ---
 
@@ -373,7 +392,8 @@ Add a comment. Requires auth.
 Live stories, newest first, without blocked people's. `?kind=personal` (no business; sign-in required, `401
 SIGN_IN_REQUIRED` for guests), `?kind=business` (with `business_name` and `business_logo_url`; guests may read it,
 except stories of private businesses), or no `kind` (both; sign-in required). Stories of a business without a live
-plan are left out for everyone but its owner.
+plan are left out for everyone but its owner. Personal stories follow their author's "Who can see my posts", in the
+lists and in views, reactions and replies (**404**); business stories do not (DECISIONS 2026-12-28, "Follow requests").
 
 ### POST /api/stories `{ "media_url", "media_type"?, "caption"?, "business_id"? }`
 
@@ -533,6 +553,11 @@ equals `GET /api/products/mine?stock=out&business_id=…`.
 
 `GET /api/products/mine` takes `business_id` and `stock=out` (active products with 0 left); both are optional.
 `GET /api/auth/me` answers `has_business`: whether the account owns a business.
+
+### GET /api/businesses/mine/waiting-count
+Requires auth; never cached. The number on the My business button. **Response 200:** `{ "count": 3 }`: the signed-in
+seller's orders that need an answer, equal to every `payments`, `requests` and `to_complete` of the overview added
+together (bookings are not in it).
 
 ### GET /api/orders/sales-summary
 Requires auth. The figures of Business Analytics, counted over **all** the signed-in seller's orders.
@@ -836,6 +861,7 @@ Builder A; `backend/routes/directOrders.ts`, `backend/routes/businessAppointment
   (**422** "Choose how you would like to meet").
 - Orders carry `meeting_mode`, `budget_text` and `needed_by` (YYYY-MM-DD).
 - `GET /api/showrooms/slug/:slug` includes the business's `business_type` (public, as in link previews).
+- For its owner it also answers `hidden_from_customers`: true when the plan ended and nobody else can open the website. Everyone else gets 404 then.
 
 ### Classes, enrolments, school applications and weekly lessons (Education audit 2026-12-09)
 Builder A; `backend/routes/businessClasses.ts`, `backend/lib/classes.ts`, `backend/routes/directOrders.ts`,
@@ -1367,7 +1393,7 @@ backend host sleeps when idle:
 | Cadence | Jobs |
 |---|---|
 | Every 15 minutes | `subscription-lifecycle`, `direct-order-expiry`, `stories-cleanup`, `auth-state-cleanup`, `business-deletions`, `membership-reminders` (tells members once, 3 days before a paid membership ends; starts paid periods left without dates; completes orders of periods that are over), `alert-checks` (evaluate alert thresholds; page every admin about SEV1 hourly and about a stale or missing backup daily), `appointment-reminders`, `account-erasure` (deleted accounts: files still in storage, Stripe plans, and shop content whose moderation case ended) |
-| Daily, 01:23 UTC | `database-backup` (skips when the last successful backup is under 23 h old), `showroom-digests`, `moderation-purge` (deletes moderator-removed content 180 days after the decision or a closed appeal, unless an evidence hold keeps it), `waiting-list-cleanup` (deletes waiting-list contact details 30 days after the person was told, or after 12 months) |
+| Daily, 01:23 UTC | `database-backup` (skips when the last successful backup is under 23 h old), `showroom-digests`, `moderation-purge` (deletes moderator-removed content 180 days after the decision or a closed appeal, unless an evidence hold keeps it), `waiting-list-cleanup` (deletes waiting-list contact details 30 days after the person was told, or after 12 months; also closed follow requests after 30 days) |
 | By hand | `feed-ticker-backfill`, `demo-spotlight-carousel`, `demo-spotlight-refresh` |
 
 Returns `404` unless `JOBS_SECRET` (32+ characters) is set; needs
@@ -1576,7 +1602,7 @@ The older `/api/messages/messages/:id…` paths still work.
 "Get a quote": `{ "receiver_id", "subject"?, "body" }`. It opens (or reuses) the one-to-one chat with the business owner, under the same rules as any first message. The request shows in the owner's chat list and notifications. The buyer's email is never included.
 
 ### Block
-- **`POST` / `DELETE /api/messages/block/:userId`** behave like `/api/social/block`: blocking also ends follows both ways.
+- **`POST` / `DELETE /api/messages/block/:userId`** behave like `/api/social/block`: blocking also ends follows and follow requests both ways.
 - **`GET /api/messages/block/:userId`** returns `{ blocked, blocked_me }`.
 
 ### Live events (Socket.IO)

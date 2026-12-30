@@ -4,7 +4,7 @@
 
 ## 1. What is this?
 
-**Screen component (view layer).** Newly added module — narrative pending curation.
+**Screen component (view layer).** The owner's **Products** page: list, search, add, edit, scan and bulk import.
 
 Size: roughly 285 lines of source.
 
@@ -20,6 +20,9 @@ Extracted facts (auto):
   - `/api/client`
   - `/api/products`
   - `/api/products/bulk-import`
+
+- **Add a product** and each product's row open the product form for the business in the address, and return here after
+  saving (29 Dec 2026). Test: `test/business/myBusiness.test.tsx`.
 
 ## 4. What does it touch?
 

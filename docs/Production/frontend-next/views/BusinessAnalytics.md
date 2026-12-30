@@ -21,6 +21,8 @@ Implements the behavior described above as an interactive client-side module:
 data flows through `api/client.ts` (silent token refresh), errors surface via
 sonner toasts, and auth failures are handled globally by interceptors.
 
+- The link at the top goes back to the same business in My business (28 Dec 2026).
+
 ## 4. What does it touch?
 
 **API endpoints:**

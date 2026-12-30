@@ -19,6 +19,9 @@ Extracted facts (auto):
 - API references:
   - `/api/entities`
 
+**29 Dec 2026:** the first field is labelled **Website headline** (`website.headline`, passed to `BuilderForm` as
+`heroTitleLabel`). It changes the website, not the business's name. Studio still says "Business name".
+
 ## 4. What does it touch?
 
 **Integrations:** AuthContext

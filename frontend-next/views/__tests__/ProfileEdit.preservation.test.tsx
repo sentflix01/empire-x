@@ -30,6 +30,7 @@ import * as fc from 'fast-check';
 vi.mock('next/navigation', () => ({
   useRouter: vi.fn(() => ({ back: vi.fn(), push: vi.fn() })),
   usePathname: vi.fn(() => '/profile/edit'),
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 // ─── Mock react-i18next ──────────────────────────────────────────────────────
@@ -64,6 +65,7 @@ vi.mock('@/lib/api/entities', () => ({
       update: vi.fn().mockResolvedValue({}),
       create: vi.fn().mockResolvedValue({}),
     },
+    Business: { filter: vi.fn().mockResolvedValue([]) },
   },
 }));
 

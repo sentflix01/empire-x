@@ -19,6 +19,13 @@ export interface OrderLike {
   currency?: string;
 }
 
+/**
+ * How long one email may take. nodemailer waits 2 minutes to connect by
+ * default, so where SMTP ports are blocked (Render's free plan blocks 25, 465
+ * and 587) every sign-up code request and digest hung for 2 minutes.
+ */
+const EMAIL_TIMEOUT_MS = 15_000;
+
 // ── Resend ────────────────────────────────────────────────────────────────────
 
 async function sendViaResend(to: string, subject: string, html: string): Promise<void> {
@@ -34,6 +41,7 @@ async function sendViaResend(to: string, subject: string, html: string): Promise
       subject,
       html,
     }),
+    signal: AbortSignal.timeout(EMAIL_TIMEOUT_MS),
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({})) as { message?: string };
@@ -49,6 +57,9 @@ async function sendViaSMTP(to: string, subject: string, html: string): Promise<v
     port: parseInt(process.env.SMTP_PORT ?? '587', 10),
     secure: process.env.SMTP_SECURE === 'true',
     auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+    connectionTimeout: EMAIL_TIMEOUT_MS,
+    greetingTimeout: EMAIL_TIMEOUT_MS,
+    socketTimeout: 30_000,
   });
   await transporter.sendMail({
     from: process.env.EMAIL_FROM ?? 'Nodbusiness <noreply@nodbusiness.app>',
