@@ -27,9 +27,10 @@ export interface BusinessOverviewItem {
   /**
    * no_website; draft: made, never published; live: customers see it;
    * members_only: only signed-in people see it; hidden: neither a running plan nor
-   * the Free level covers it (the shared rule, lib/liveBusinessSql.ts).
+   * the Free level covers it (the shared rule, lib/liveBusinessSql.ts);
+   * taken_down: moderation took it down (DECISIONS 2026-12-18).
    */
-  website_state: 'no_website' | 'draft' | 'live' | 'members_only' | 'hidden';
+  website_state: 'no_website' | 'draft' | 'live' | 'members_only' | 'hidden' | 'taken_down';
   plan: { tier: string; active: boolean; ends_at: string | null };
   todo: TodoCounts;
   out_of_stock: number;
@@ -44,7 +45,7 @@ export interface BusinessOverview {
 interface Row {
   id: string; business_name: string; business_logo_url: string | null; business_theme_color: string | null;
   business_category: string | null; business_main_category: string | null; business_type: string | null; visibility: string | null;
-  site_id: string | null; site_slug: string | null; site_status: string | null; site_sections: string | null;
+  site_id: string | null; site_slug: string | null; site_status: string | null; site_sections: string | null; site_removed_at: Date | null;
   tier: string | null; current_period_end: Date | null; live: boolean; out_of_stock: number;
 }
 
@@ -54,17 +55,17 @@ export async function businessOverview(ownerId: string): Promise<BusinessOvervie
     pool.query<Row>(
       `SELECT b.id, b.business_name, b.business_logo_url, b.business_theme_color, b.business_category,
               b.business_main_category, b.business_type, b.visibility,
-              site.id AS site_id, site.slug AS site_slug, site.status AS site_status, site.sections AS site_sections,
+              site.id AS site_id, site.slug AS site_slug, site.status AS site_status, site.sections AS site_sections, site.removed_at AS site_removed_at,
               sub.tier, sub.current_period_end, COALESCE(${liveSubscriptionSql('sub')}, FALSE) AS live,
               (SELECT COUNT(*)::int FROM products p WHERE p.business_id = b.id AND p.status = 'active' AND p.stock = 0) AS out_of_stock
          FROM businesses b
          LEFT JOIN business_subscriptions sub ON sub.business_id = b.id
          LEFT JOIN LATERAL (
-           SELECT s.id, s.slug, s.status, s.sections FROM showrooms s
-            WHERE s.owner_id = b.owner_id AND s.status IN ('published','draft')
+           SELECT s.id, s.slug, s.status, s.sections, s.removed_at FROM showrooms s
+            WHERE s.owner_id = b.owner_id AND (s.status IN ('published','draft') OR s.removed_at IS NOT NULL)
               -- A site without a link matches by name, as on the profile (views/Profile.tsx).
               AND (s.business_id = b.id OR (s.business_id IS NULL AND LOWER(TRIM(s.title)) = LOWER(TRIM(b.business_name))))
-            ORDER BY (s.business_id IS NOT NULL) DESC, (s.status = 'published') DESC, s.updated_at DESC LIMIT 1) site ON TRUE
+            ORDER BY (s.business_id IS NOT NULL) DESC, (s.status = 'published') DESC, (s.removed_at IS NOT NULL) DESC, s.updated_at DESC LIMIT 1) site ON TRUE
         WHERE b.owner_id = $1 ORDER BY b.created_at DESC, b.id LIMIT $2`, [ownerId, BUSINESS_LIMIT]),
     pool.query<{ business_id: string | null } & TodoCounts>(
       `SELECT ${ORDER_BUSINESS_SQL} AS business_id, ${counts}
@@ -98,7 +99,7 @@ export async function businessOverview(ownerId: string): Promise<BusinessOvervie
         type: b.business_type,
         visibility,
         website: b.site_id ? { id: b.site_id, slug: b.site_slug, section_types: sectionTypes(b.site_sections) } : null,
-        website_state: !b.site_id ? 'no_website' : b.site_status !== 'published' ? 'draft'
+        website_state: !b.site_id ? 'no_website' : b.site_removed_at ? 'taken_down' : b.site_status !== 'published' ? 'draft'
           : !b.live ? 'hidden' : visibility === 'private' ? 'members_only' : 'live',
         plan: { tier: active ? String(b.tier) : 'freemium', active, ends_at: end?.toISOString() ?? null },
         todo: byBusiness.get(b.id) ?? none(),

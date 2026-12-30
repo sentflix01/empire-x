@@ -2590,7 +2590,9 @@ items in the open list until confirmed.
      `showroom.takedown` and a `moderation_decisions` row are written (so the owner can appeal).
   3. **Unavailable page:** the site's address answers `410 { error: 'site_unavailable' }`. Visitors see "This
      website is unavailable" with no reason and no business details. The signed-in owner also sees the reason and an
-     "Appeal this decision" link (`/account/standing`).
+     "Appeal this decision" link (`/account/standing`). Since 30 Dec 2026 the address with the site's number answers the
+     same, and My business, the business page, Website texts and Studio lead the owner there; they said "no website yet"
+     or opened the editor before.
   4. **Restore:** an admin (Admin → Websites → Restore, `POST /api/admin/showrooms/:id/restore`, reason required and
      sent to the owner) or a reversed appeal puts the site back with its old status. A site that was live is live
      again at the same address.

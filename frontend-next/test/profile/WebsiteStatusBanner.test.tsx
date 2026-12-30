@@ -41,6 +41,11 @@ describe('websiteStatus', () => {
     expect(websiteStatus([site], BIZ, { tier: 'freemium' }, now)).toMatchObject({ kind: 'hidden' });
     expect(websiteStatus([site], BIZ, { tier: 'premium', free_site_since, current_period_end: '2026-10-01T00:00:00Z' }, now)).toMatchObject({ kind: 'hidden' });
   });
+  it('is taken down, never "no website yet", when moderation took the site down', () => {
+    const down = { ...draft, status: 'archived', removed_at: '2026-10-10T00:00:00Z' };
+    expect(websiteStatus([down], BIZ, paid, now)).toMatchObject({ kind: 'taken_down', site: { id: 'site-1' } });
+    expect(websiteStatus([down, { ...draft, id: 'site-2', status: 'published' }], BIZ, paid, now)).toEqual({ kind: 'live' });
+  });
   it('ignores other businesses and expired drafts', () => {
     expect(websiteStatus([{ ...draft, business_id: 'other' }, { ...draft, id: 'old', expires_at: '2026-10-01T00:00:00Z' }], BIZ, null, now)).toEqual({ kind: 'no_site' });
   });
@@ -48,6 +53,14 @@ describe('websiteStatus', () => {
 
 describe('WebsiteStatusBanner', () => {
   beforeEach(() => { api.showrooms.mockReset(); api.get.mockReset(); });
+
+  it('leads the owner of a taken-down site to the reason, not to a new website', async () => {
+    api.showrooms.mockResolvedValue([{ ...draft, status: 'archived', removed_at: '2026-10-10T00:00:00Z' }]);
+    api.get.mockResolvedValue({ data: paid });
+    render(<WebsiteStatusBanner businessId={BIZ} ownerId="owner-1" />);
+    expect(await screen.findByText('Your website was taken down')).toBeTruthy();
+    expect(screen.getByRole('link').getAttribute('href')).toBe('/showrooms/site-1');
+  });
 
   it('sends a small draft to Studio to publish on Free, not to the plan page', async () => {
     api.showrooms.mockResolvedValue([draft]);
