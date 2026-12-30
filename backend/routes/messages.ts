@@ -11,10 +11,11 @@ import type { NextFunction, Request, Response } from 'express';
 import rateLimit from 'express-rate-limit';
 import pool from '../db/pool';
 import { follows, isBlockedEitherWay, messageRefusal } from '../lib/socialGraph';
+import { blockPerson } from '../lib/follows';
 import { requireAuth } from '../middleware/auth';
 import {
-  addMember, addRefusal, cleanContent, contextCard, getBusiness, type BusinessRow, CONVERSATION_TYPES, DELETE_FOR_EVERYONE_WINDOW_MS, displayNames, EDIT_WINDOW_MS,
-  existingUserIds, getConversation, insertMessageNotifications, isSafeAttachmentUrl, MAX_GROUP_MEMBERS, memberRole,
+  addMember, addRefusal, cleanContent, contextCard, getBusiness, type BusinessRow, CONVERSATION_TYPES, DELETE_FOR_EVERYONE_WINDOW_MS, displayNames, dmBlockRefusal, EDIT_WINDOW_MS,
+  existingUserIds, getConversation, insertMessageNotifications, isSafeAttachmentUrl, MAX_GROUP_MEMBERS, MEMBER_ORDER, memberRole,
   MESSAGE_TYPES, SERVER_MESSAGE_TYPES, messagePreview, MUTE_DURATIONS, participantIds, postRefusal, refreshLastMessage, removeMember,
   personProfileJoin, unreadCountSql, visibleToSql, type ConversationRow, type ConversationType,
 } from '../lib/messaging';
@@ -71,6 +72,24 @@ async function loadForMember(req: Request, res: Response, id: string): Promise<{
   const role = await memberRole(conv, req.user!.id);
   if (!role && !isAdmin(req)) { apiError.forbidden(res, 'You’re not in this conversation'); return null; }
   return { conv, ids: await participantIds(conv), role };
+}
+
+/**
+ * The message in `:id` and its chat, for someone who can see it (QA pass 3, T-11). A member who deleted the message
+ * or the chat for themselves gets 404, as in the message list. A site admin who is not in the chat sees it for review.
+ */
+async function loadVisibleMessage(req: Request, res: Response) {
+  if (!UUID.test(req.params.id)) { apiError.notFound(res, 'Message not found'); return null; }
+  const { rows: [msg] } = await pool.query<{ id: string; conversation_id: string; visible: boolean }>(
+    `SELECT m.id, m.conversation_id, (${visibleToSql('$2')}) AS visible FROM messages m
+       LEFT JOIN conversation_participants cp ON cp.conversation_id = m.conversation_id AND cp.user_id = $2
+      WHERE m.removed_at IS NULL AND m.id = $1`,
+    [req.params.id, req.user!.id],
+  );
+  if (!msg) { apiError.notFound(res, 'Message not found'); return null; }
+  const found = await loadForMember(req, res, String(msg.conversation_id)); if (!found) return null;
+  if (found.role && !msg.visible) { apiError.notFound(res, 'Message not found'); return null; }
+  return { msg, found };
 }
 
 /** Save a message, update the chat list, tell the room, notify the other members. */
@@ -196,7 +215,7 @@ async function listConversations(me: string, box: string, onlyId?: string, busin
       WHERE (cp.hidden_before IS NULL OR last.id IS NOT NULL)
         AND (${BOXES[box] ?? BOXES.all})
         ${onlyId ? 'AND c.id = $2' : ''}
-        ${businessId ? `AND c.business_id = ${params.length}` : ''}
+        ${businessId ? `AND c.business_id = $${params.length}` : ''}
       ORDER BY COALESCE(last.created_at, c.created_at) DESC
       LIMIT 100`,
     params,
@@ -254,7 +273,7 @@ router.get('/conversations/:id', requireAuth, async (req: Request, res: Response
          ${personProfileJoin('cp.user_id', 'up')}
          ${personProfileJoin('$2', 'mine')}
         WHERE cp.conversation_id = $1
-        ORDER BY cp.joined_at`,
+        ORDER BY ${MEMBER_ORDER}`,
       [found.conv.id, me],
     );
     const [mine] = found.role ? await listConversations(me, 'all', found.conv.id).then((l) => l.length ? l : listConversations(me, 'archived', found.conv.id)) : [];
@@ -951,26 +970,11 @@ async function block(req: Request, res: Response) {
   const me = String(req.user!.id);
   if (!UUID.test(other)) { apiError.notFound(res, 'User not found'); return; }
   if (other === me) { apiError.validationError(res, 'You can’t block yourself'); return; }
-  const client = await pool.connect();
   try {
-    if (!(await existingUserIds([other], client)).has(other)) { apiError.notFound(res, 'User not found'); return; }
-    await client.query('BEGIN');
-    await client.query('INSERT INTO blocks (blocker_id, blocked_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', [me, other]);
-    // Blocking ends follows both ways, like /api/social/block.
-    const { rows: ended } = await client.query(
-      'DELETE FROM follows WHERE (follower_id=$1 AND followed_id=$2) OR (follower_id=$2 AND followed_id=$1) RETURNING follower_id, followed_id',
-      [me, other],
-    );
-    for (const f of ended as Array<{ follower_id: string; followed_id: string }>) {
-      await client.query('UPDATE user_profiles SET following_count = GREATEST(0, following_count - 1) WHERE user_id = $1', [f.follower_id]);
-      await client.query('UPDATE user_profiles SET follower_count = GREATEST(0, follower_count - 1) WHERE user_id = $1', [f.followed_id]);
-    }
-    await client.query('COMMIT');
+    if (!(await existingUserIds([other])).has(other)) { apiError.notFound(res, 'User not found'); return; }
+    await blockPerson(me, other);
     res.json({ success: true, blocked: true });
-  } catch (err) {
-    try { await client.query('ROLLBACK'); } catch { /* gone */ }
-    fail(res, err, 'block this person');
-  } finally { client.release(); }
+  } catch (err) { fail(res, err, 'block this person'); }
 }
 
 router.post('/block/:targetId', requireAuth, block);
@@ -1053,7 +1057,9 @@ router.post('/inquiry', requireAuth, startLimiter, async (req: Request, res: Res
     if (!conv) {
       const refusal = await messageRefusal(me, receiver_id);
       if (refusal) { refuse(res, refusal); return; }
-      conv = await createConversation('dm', me, [receiver_id], {});
+      // From someone they don't follow, it waits in their Requests, as find-or-create does (QA pass 3, T-15).
+      const accepted = await follows(receiver_id, me);
+      conv = await createConversation('dm', me, [receiver_id], {}, accepted ? undefined : new Set([receiver_id]));
     }
     const ids = await participantIds(conv);
     const why = await postRefusal(conv, ids, me, 'member');
@@ -1088,12 +1094,13 @@ const reactionsCacheSql = `
 /** POST /api/messages/messages/:id/reactions — add a reaction */
 router.post('/messages/:id/reactions', requireAuth, reactLimiter, async (req: Request, res: Response) => {
   try {
-    if (!UUID.test(req.params.id)) { apiError.notFound(res, 'Message not found'); return; }
     const { emoji } = req.body as { emoji?: unknown };
     if (!isEmoji(emoji)) { apiError.validationError(res, 'React with a single emoji.'); return; }
-    const { rows: [msg] } = await pool.query<{ id: string; conversation_id: string }>('SELECT id, conversation_id FROM messages WHERE removed_at IS NULL AND id=$1', [req.params.id]);
-    if (!msg) { apiError.notFound(res, 'Message not found'); return; }
-    const found = await loadForMember(req, res, String(msg.conversation_id)); if (!found) return;
+    const loaded = await loadVisibleMessage(req, res); if (!loaded) return;
+    const { msg } = loaded;
+    // A block stops reactions in a direct chat too; taking your own reaction back stays possible (T-13).
+    const why = await dmBlockRefusal(loaded.found.conv, loaded.found.ids, String(req.user!.id));
+    if (why) { refuse(res, why); return; }
     await pool.query(
       'INSERT INTO message_reactions (message_id, user_id, emoji) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING',
       [msg.id, req.user!.id, emoji],
@@ -1113,14 +1120,12 @@ router.post('/messages/:id/reactions', requireAuth, reactLimiter, async (req: Re
 /** DELETE /api/messages/messages/:id/reactions — remove a reaction */
 router.delete('/messages/:id/reactions', requireAuth, reactLimiter, async (req: Request, res: Response) => {
   try {
-    if (!UUID.test(req.params.id)) { apiError.notFound(res, 'Message not found'); return; }
     const { emoji } = req.body as { emoji?: unknown };
     if (typeof emoji !== 'string' || emoji.trim().length === 0) {
       apiError.validationError(res, 'emoji is required'); return;
     }
-    const { rows: [msg] } = await pool.query<{ id: string; conversation_id: string }>('SELECT id, conversation_id FROM messages WHERE removed_at IS NULL AND id=$1', [req.params.id]);
-    if (!msg) { apiError.notFound(res, 'Message not found'); return; }
-    const found = await loadForMember(req, res, String(msg.conversation_id)); if (!found) return;
+    const loaded = await loadVisibleMessage(req, res); if (!loaded) return;
+    const { msg } = loaded;
     await pool.query(
       'DELETE FROM message_reactions WHERE message_id=$1 AND user_id=$2 AND emoji=$3',
       [msg.id, req.user!.id, emoji],
@@ -1140,10 +1145,8 @@ router.delete('/messages/:id/reactions', requireAuth, reactLimiter, async (req: 
 /** GET /api/messages/messages/:id/reactions — list reactions grouped by emoji */
 router.get('/messages/:id/reactions', requireAuth, async (req: Request, res: Response) => {
   try {
-    if (!UUID.test(req.params.id)) { apiError.notFound(res, 'Message not found'); return; }
-    const { rows: [msg] } = await pool.query<{ id: string; conversation_id: string }>('SELECT id, conversation_id FROM messages WHERE removed_at IS NULL AND id=$1', [req.params.id]);
-    if (!msg) { apiError.notFound(res, 'Message not found'); return; }
-    const found = await loadForMember(req, res, String(msg.conversation_id)); if (!found) return;
+    const loaded = await loadVisibleMessage(req, res); if (!loaded) return;
+    const { msg } = loaded;
     const { rows } = await pool.query(
       `SELECT mr.emoji, mr.user_id::text, up.display_name, up.avatar_url
          FROM message_reactions mr
@@ -1234,7 +1237,7 @@ router.get('/search', requireAuth, searchLimiter, async (req: Request, res: Resp
              JOIN conversation_participants cp
                ON cp.conversation_id = m.conversation_id AND cp.user_id = $1
              LEFT JOIN conversations c ON c.id = m.conversation_id
-            WHERE m.removed_at IS NULL AND (
+            WHERE m.removed_at IS NULL AND ${visibleToSql('$1')} AND (
                     m.search_vector @@ to_tsquery('simple', ${tsParam})
                     OR m.content ILIKE ${ilikeParam}
                   )
@@ -1251,7 +1254,7 @@ router.get('/search', requireAuth, searchLimiter, async (req: Request, res: Resp
              FROM messages m
              JOIN conversation_participants cp
                ON cp.conversation_id = m.conversation_id AND cp.user_id = $1
-            WHERE m.removed_at IS NULL AND (
+            WHERE m.removed_at IS NULL AND ${visibleToSql('$1')} AND (
                     m.search_vector @@ to_tsquery('simple', ${tsParam})
                     OR m.content ILIKE ${ilikeParam}
                   )
@@ -1285,7 +1288,7 @@ router.get('/search', requireAuth, searchLimiter, async (req: Request, res: Resp
            JOIN conversation_participants cp
              ON cp.conversation_id = m.conversation_id AND cp.user_id = $1
            LEFT JOIN conversations c ON c.id = m.conversation_id
-          WHERE m.removed_at IS NULL AND m.content ILIKE $2
+          WHERE m.removed_at IS NULL AND ${visibleToSql('$1')} AND m.content ILIKE $2
             ${convFilterIlike}
           ORDER BY m.created_at DESC
           LIMIT ${limitParam} OFFSET ${offsetParam}`,
@@ -1298,7 +1301,7 @@ router.get('/search', requireAuth, searchLimiter, async (req: Request, res: Resp
            FROM messages m
            JOIN conversation_participants cp
              ON cp.conversation_id = m.conversation_id AND cp.user_id = $1
-          WHERE m.removed_at IS NULL AND m.content ILIKE $2
+          WHERE m.removed_at IS NULL AND ${visibleToSql('$1')} AND m.content ILIKE $2
             ${convFilterIlike}`,
         countIlikeParams,
       );
@@ -1315,24 +1318,51 @@ router.get('/search', requireAuth, searchLimiter, async (req: Request, res: Resp
 // ── Pin & Save ────────────────────────────────────────────────────────────────
 
 const pinLimiter = perUser(30, "You're pinning too quickly. Wait a moment.");
+/** Pins per chat (DECISIONS M5); enforced here, not only in the app (QA pass 3, T-14). */
+const MAX_PINS_PER_CHAT = 3;
+
+/**
+ * Who may pin and unpin (QA pass 3, T-23; owner, 27 Dec 2026): both people in a direct chat; only admins in a group
+ * or channel, since a pin shows for everyone. A site admin acting on a report may too.
+ */
+function mayPin(req: Request, found: { conv: { type: string }; role: 'admin' | 'member' | null }): boolean {
+  return found.conv.type === 'dm' ? Boolean(found.role) || isAdmin(req) : found.role === 'admin' || isAdmin(req);
+}
 const saveLimiter = perUser(60, "You're saving too quickly. Wait a moment.");
 
 /** POST /api/messages/messages/:id/pin — pin a message in its conversation */
 router.post('/messages/:id/pin', requireAuth, pinLimiter, async (req: Request, res: Response) => {
   try {
-    if (!UUID.test(req.params.id)) { apiError.notFound(res, 'Message not found'); return; }
-    const { rows: [msg] } = await pool.query<{ id: string; conversation_id: string }>(
-      'SELECT id, conversation_id FROM messages WHERE removed_at IS NULL AND id=$1',
-      [req.params.id],
-    );
-    if (!msg) { apiError.notFound(res, 'Message not found'); return; }
-    const found = await loadForMember(req, res, String(msg.conversation_id)); if (!found) return;
+    const loaded = await loadVisibleMessage(req, res); if (!loaded) return;
+    const { msg, found } = loaded;
+    if (!mayPin(req, found)) { apiError.forbidden(res, 'Only admins can pin messages in this chat'); return; }
+    const why = await dmBlockRefusal(found.conv, found.ids, String(req.user!.id));
+    if (why) { refuse(res, why); return; }
     const pinnedAt = new Date().toISOString();
-    await pool.query(
-      `INSERT INTO pinned_messages (conversation_id, message_id, pinned_by, pinned_at)
-       VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING`,
-      [msg.conversation_id, msg.id, req.user!.id, pinnedAt],
-    );
+    // The chat row is locked while the pins are counted, so two pins at the same moment cannot pass the cap.
+    const db = await pool.connect();
+    try {
+      await db.query('BEGIN');
+      await db.query('SELECT id FROM conversations WHERE id=$1 FOR UPDATE', [msg.conversation_id]);
+      const { rows: [{ n }] } = await db.query<{ n: number }>(
+        'SELECT COUNT(*)::int AS n FROM pinned_messages WHERE conversation_id=$1 AND message_id<>$2', [msg.conversation_id, msg.id]);
+      if (n >= MAX_PINS_PER_CHAT) {
+        await db.query('ROLLBACK');
+        res.status(409).json({ error: `A chat can have up to ${MAX_PINS_PER_CHAT} pinned messages. Unpin one first.`, code: 'PIN_LIMIT' });
+        return;
+      }
+      await db.query(
+        `INSERT INTO pinned_messages (conversation_id, message_id, pinned_by, pinned_at)
+         VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING`,
+        [msg.conversation_id, msg.id, req.user!.id, pinnedAt],
+      );
+      await db.query('COMMIT');
+    } catch (err) {
+      try { await db.query('ROLLBACK'); } catch { /* connection already gone */ }
+      throw err;
+    } finally {
+      db.release();
+    }
     emitMessagePinned(String(msg.conversation_id), {
       message_id: String(msg.id),
       pinned_by: String(req.user!.id),
@@ -1353,6 +1383,9 @@ router.delete('/messages/:id/pin', requireAuth, pinLimiter, async (req: Request,
     );
     if (!msg) { apiError.notFound(res, 'Message not found'); return; }
     const found = await loadForMember(req, res, String(msg.conversation_id)); if (!found) return;
+    if (!mayPin(req, found)) { apiError.forbidden(res, 'Only admins can unpin messages in this chat'); return; }
+    const why = await dmBlockRefusal(found.conv, found.ids, String(req.user!.id));
+    if (why) { refuse(res, why); return; }
     await pool.query(
       'DELETE FROM pinned_messages WHERE message_id=$1 AND conversation_id=$2',
       [msg.id, msg.conversation_id],
@@ -1375,11 +1408,12 @@ router.get('/conversations/:convId/pins', requireAuth, async (req: Request, res:
               up.display_name AS pinned_by_name
          FROM pinned_messages pm
          JOIN messages m ON m.id = pm.message_id
+         LEFT JOIN conversation_participants cp ON cp.conversation_id = pm.conversation_id AND cp.user_id = $2
          ${personProfileJoin('pm.pinned_by', 'up')}
-        WHERE pm.conversation_id = $1 AND m.removed_at IS NULL
+        WHERE pm.conversation_id = $1 AND m.removed_at IS NULL AND ${visibleToSql('$2')}
         ORDER BY pm.pinned_at DESC
         LIMIT 50`,
-      [found.conv.id],
+      [found.conv.id, req.user!.id],
     );
     res.set('Cache-Control', 'private, no-store');
     res.json(rows);
@@ -1390,9 +1424,13 @@ router.get('/conversations/:convId/pins', requireAuth, async (req: Request, res:
 router.post('/saved/:id', requireAuth, saveLimiter, async (req: Request, res: Response) => {
   try {
     if (!UUID.test(req.params.id)) { apiError.notFound(res, 'Message not found'); return; }
+    // Only a message in a chat you are in, that you have not deleted for yourself (QA pass 3, T-12). One 404 for
+    // everything else, so the answer does not say whether a message exists.
     const { rows: [msg] } = await pool.query<{ id: string }>(
-      'SELECT id FROM messages WHERE removed_at IS NULL AND id=$1',
-      [req.params.id],
+      `SELECT m.id FROM messages m
+         JOIN conversation_participants cp ON cp.conversation_id = m.conversation_id AND cp.user_id = $2
+        WHERE m.removed_at IS NULL AND m.id = $1 AND ${visibleToSql('$2')}`,
+      [req.params.id, req.user!.id],
     );
     if (!msg) { apiError.notFound(res, 'Message not found'); return; }
     await pool.query(
@@ -1423,7 +1461,8 @@ router.get('/saved', requireAuth, async (req: Request, res: Response) => {
               m.content, m.type, m.sender_id, m.conversation_id, m.created_at AS message_created_at
          FROM saved_messages sm
          JOIN messages m ON m.id = sm.message_id
-        WHERE sm.user_id = $1 AND m.removed_at IS NULL
+         JOIN conversation_participants cp ON cp.conversation_id = m.conversation_id AND cp.user_id = $1
+        WHERE sm.user_id = $1 AND m.removed_at IS NULL AND ${visibleToSql('$1')}
         ORDER BY sm.saved_at DESC
         LIMIT 100`,
       [req.user!.id],

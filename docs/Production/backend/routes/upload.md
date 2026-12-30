@@ -27,3 +27,7 @@ File intake: authenticated multipart upload through middleware/upload. Real uplo
 **Machine catalog:** `backend/api-catalog.json` (regenerate: `npm run docs:api`).
 
 **Contract:** follows the standard handler pipeline — see `../index.md`.
+
+## Rules added by QA pass 3 (28 Dec 2026)
+
+- A request may carry 10 files, 4 text fields and 1 KB per field; more answers 400 with multer's code (T-18). The verification and chat photo forms use the same field limits.

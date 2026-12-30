@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useEffectEvent, useRef, useCallback } from "react";
 import Link from "next/link";
 import client from "@/lib/api/client";
 import { useAuth } from "@/lib/AuthContext";
@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import ErrorBoundary from "@/components/ErrorBoundary";
-import FeedPromoBanner from "@/components/feed/FeedPromoBanner";
+import FeedBanner from "@/components/feed/FeedBanner";
 import BusinessShowroomFeed from "@/components/feed/BusinessShowroomFeed";
 import { useProfileView } from "@/lib/ProfileViewContext";
 
@@ -147,10 +147,6 @@ function Home() {
     }
   }, [highlightPostId, loading, posts]);
 
-  useEffect(() => {
-    loadPosts(true);
-  }, []);
-
   const loadPosts = async (reset = false) => {
     if (reset) { setLoading(true); cursorRef.current = null; setHasMore(true); }
     setFeedError('');
@@ -169,6 +165,11 @@ function Home() {
     }
     if (reset) setLoading(false);
   };
+
+  // The first page loads once, when the feed opens; refresh and "Try again" call loadPosts themselves
+  // (useEffectEvent, so the effect reads the latest loadPosts without running on every render).
+  const loadFirstPage = useEffectEvent(() => { void loadPosts(true); });
+  useEffect(() => { loadFirstPage(); }, []);
 
   const loadMore = useCallback(async () => {
     if (loadingMore || !hasMore || !cursorRef.current) return;
@@ -260,7 +261,7 @@ function Home() {
           <CreatePostForm user={user} onPostCreated={handlePostCreated} />
         </div>
       )}
-      <FeedPromoBanner isAuthenticated={isAuthenticated} />
+      <FeedBanner isAuthenticated={isAuthenticated} />
 
       {/* Company-owned announcements. This is intentionally separate from user profile/post tickers. */}
       <div data-page-guide="feed-content"><CompanyAnnouncementTicker /></div>

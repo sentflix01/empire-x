@@ -23,7 +23,8 @@ import { classify, decide } from '../lib/clef';
 import { HELD_FOR_REVIEW, cleanReason, deletionHitsHold, flagContent, removeContent } from '../lib/moderation';
 import { auditActor, auditLog } from '../lib/auditLogger';
 import { personProfileJoin } from '../lib/personProfile';
-import { uuidParams } from '../lib/uuidParams';
+import { isUuid, uuidParams } from '../lib/uuidParams';
+import { cursorKeySql, readCursor, readLimit } from '../lib/commentCursor';
 
 const router = Router();
 // Malformed IDs answer 404 instead of reaching Postgres (audit F-034).
@@ -460,30 +461,64 @@ router.put('/:id/settings', requireAuth, async (req: Request, res: Response) => 
 });
 
 // Comments
+const MAX_COMMENTS = 100;
+const REPLIES_PER_THREAD = 50;
+
+/**
+ * A page of a post's comments, as one flat list: up to `limit` top-level comments, oldest first, each followed by its
+ * first 50 replies (QA pass 3, T-20). `after` and `after_id` (the last top-level comment you have) give the next page.
+ * With `parent_id`, a page of that thread's replies instead. `reply_count` counts only replies this viewer may see.
+ */
 router.get('/:id/comments', optionalAuth, async (req: Request, res: Response) => {
   try {
     if (!req.user && !(await guestMaySeePost(req.params.id))) { res.status(401).json({ error: 'Sign in to see these comments.', code: SIGN_IN_REQUIRED }); return; }
-    const realFilter = req.realOnly ? 'AND comment_author.is_seed=FALSE AND comment_author.is_demo=FALSE' : '';
-    const realReplyFilter = req.realOnly ? 'AND reply_author.is_seed=FALSE AND reply_author.is_demo=FALSE' : '';
+    const parentId = req.query.parent_id;
+    if (parentId !== undefined && !isUuid(parentId)) { res.status(400).json({ error: 'parent_id must be a comment id' }); return; }
+    const after = readCursor(req.query.after, req.query.after_id);
+    if (after === undefined) { res.status(400).json({ error: 'after must be a date and after_id a comment id' }); return; }
     if (!(await viewerMaySeePost(req.params.id, req.user?.id))) { res.status(404).json({ error: 'Post not found' }); return; }
-    const viewer = req.user?.id ?? null;
-    const viewerFilter = viewer
-      ? `AND ${notBlockedSql('$2', 'c.author_id')}
-         AND (c.author_id=$2 OR p.author_id=$2 OR NOT EXISTS (SELECT 1 FROM user_restricts ur WHERE ur.owner_id=p.author_id AND ur.restricted_id=c.author_id))`
-      : 'AND NOT EXISTS (SELECT 1 FROM user_restricts ur WHERE ur.owner_id=p.author_id AND ur.restricted_id=c.author_id)';
+
+    const params: unknown[] = [req.params.id];
+    const bind = (value: unknown) => `$${params.push(value)}`;
+    const viewer = req.user ? bind(req.user.id) : null;
+    /** Comment `a` is not removed, its author is allowed here, and the post's author has not restricted them. */
+    const visible = (a: string) => `${a}.post_id=$1 AND ${a}.removed_at IS NULL
+      ${req.realOnly ? `AND EXISTS (SELECT 1 FROM users cu WHERE cu.id=${a}.author_id AND cu.is_seed=FALSE AND cu.is_demo=FALSE)` : ''}
+      ${viewer ? `AND ${notBlockedSql(viewer, `${a}.author_id`)}` : ''}
+      AND (${viewer ? `${a}.author_id=${viewer} OR po.author_id=${viewer} OR ` : ''}NOT EXISTS (
+        SELECT 1 FROM user_restricts ur WHERE ur.owner_id=po.author_id AND ur.restricted_id=${a}.author_id))`;
+    const afterSql = (a: string) => (after ? `AND (${cursorKeySql(a)}) > (${bind(after.at)}::timestamptz, ${bind(after.id)}::uuid)` : '');
+
+    const picked = parentId
+      ? `SELECT c.id, NULL::timestamptz AS root_at, c.parent_id AS root_id, 1 AS depth FROM comments c JOIN posts po ON po.id=c.post_id
+          WHERE c.parent_id=${bind(parentId)} AND ${visible('c')} ${afterSql('c')}
+            AND EXISTS (SELECT 1 FROM comments pc WHERE pc.id=c.parent_id AND ${visible('pc')})
+          ORDER BY ${cursorKeySql('c')} LIMIT ${bind(readLimit(req.query.limit, MAX_COMMENTS))}`
+      : `SELECT id, at AS root_at, id AS root_id, 0 AS depth FROM roots
+         UNION ALL
+         SELECT r.id, roots.at, roots.id, 1 FROM roots CROSS JOIN LATERAL (
+           SELECT c.id FROM comments c JOIN posts po ON po.id=c.post_id
+            WHERE c.parent_id=roots.id AND ${visible('c')} ORDER BY ${cursorKeySql('c')} LIMIT ${REPLIES_PER_THREAD}) r`;
+    const roots = parentId ? '' : `roots AS (
+        SELECT c.id, date_trunc('milliseconds', c.created_at) AS at FROM comments c JOIN posts po ON po.id=c.post_id
+         WHERE c.parent_id IS NULL AND ${visible('c')} ${afterSql('c')}
+         ORDER BY ${cursorKeySql('c')} LIMIT ${bind(readLimit(req.query.limit, MAX_COMMENTS))}),`;
     const { rows } = await pool.query(
-      `SELECT c.*,(SELECT COUNT(*)::int FROM comments r JOIN users reply_author ON reply_author.id=r.author_id WHERE r.parent_id=c.id AND r.removed_at IS NULL ${realReplyFilter}) AS reply_count,
+      `WITH ${roots} picked AS (${picked})
+       SELECT c.*,
+         (SELECT COUNT(*)::int FROM comments r WHERE r.parent_id=c.id AND ${visible('r')}) AS reply_count,
          (SELECT COUNT(*)::int FROM comment_reactions cr WHERE cr.comment_id=c.id) AS reaction_count,
          (SELECT ARRAY(SELECT cr.reaction FROM comment_reactions cr WHERE cr.comment_id=c.id GROUP BY cr.reaction ORDER BY COUNT(*) DESC LIMIT 3)) AS top_reactions,
-         ${viewer ? '(SELECT cr.reaction FROM comment_reactions cr WHERE cr.comment_id=c.id AND cr.user_id=$2)' : 'NULL'} AS my_reaction
-       FROM comments c JOIN users comment_author ON comment_author.id=c.author_id JOIN posts p ON p.id=c.post_id
-       WHERE c.post_id=$1 AND c.removed_at IS NULL AND p.removed_at IS NULL
-         AND NOT EXISTS (SELECT 1 FROM comments pc WHERE pc.id=c.parent_id AND pc.removed_at IS NOT NULL) ${realFilter} ${viewerFilter}
-       ORDER BY COALESCE(c.parent_id,c.id) ASC, c.parent_id IS NOT NULL ASC, c.created_at ASC`,
-      viewer ? [req.params.id, viewer] : [req.params.id],
+         ${viewer ? `(SELECT cr.reaction FROM comment_reactions cr WHERE cr.comment_id=c.id AND cr.user_id=${viewer})` : 'NULL'} AS my_reaction
+       FROM picked k JOIN comments c ON c.id=k.id JOIN posts po ON po.id=c.post_id
+       ORDER BY k.root_at, k.root_id, k.depth, ${cursorKeySql('c')}`,
+      params,
     );
     res.json(rows);
-  } catch { res.status(500).json({ error: 'Failed to fetch comments' }); }
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'Failed to fetch comments');
+    res.status(500).json({ error: 'Failed to fetch comments' });
+  }
 });
 
 router.post('/:id/comments', requireAuth, async (req: Request, res: Response) => {
@@ -571,7 +606,8 @@ router.put('/:postId/comments/:commentId', requireAuth, async (req: Request, res
   if (!content) { res.status(422).json({ error: 'content must be a non-empty string' }); return; }
   if (content.length > 2000) { res.status(422).json({ error: 'content is too long' }); return; }
   try {
-    const { rows: [comment] } = await pool.query('SELECT author_id FROM comments WHERE id=$1 AND post_id=$2', [req.params.commentId, req.params.postId]);
+    // A comment removed or hidden by moderators stays as it was (evidence), as posts do (QA pass 3, T-6).
+    const { rows: [comment] } = await pool.query('SELECT author_id FROM comments WHERE id=$1 AND post_id=$2 AND removed_at IS NULL', [req.params.commentId, req.params.postId]);
     if (!comment) { res.status(404).json({ error: 'Comment not found' }); return; }
     if (comment.author_id !== req.user!.id) { res.status(403).json({ error: 'Forbidden' }); return; }
     const { rows: [updated] } = await pool.query('UPDATE comments SET content=$1, edited_at=NOW(), updated_at=NOW() WHERE id=$2 RETURNING *', [content, req.params.commentId]);
@@ -583,7 +619,7 @@ router.put('/:postId/comments/:commentId/reaction', requireAuth, async (req: Req
   const { reaction } = req.body as { reaction?: unknown };
   if (!isReaction(reaction)) { res.status(422).json({ error: 'invalid_reaction', message: 'React with a single emoji.' }); return; }
   try {
-    const { rows: [comment] } = await pool.query('SELECT author_id FROM comments WHERE id=$1 AND post_id=$2', [req.params.commentId, req.params.postId]);
+    const { rows: [comment] } = await pool.query('SELECT author_id FROM comments WHERE id=$1 AND post_id=$2 AND removed_at IS NULL', [req.params.commentId, req.params.postId]);
     if (!comment || !(await viewerMaySeePost(req.params.postId, req.user!.id)) || await isBlockedEitherWay(comment.author_id, req.user!.id)) {
       res.status(404).json({ error: 'Comment not found' }); return;
     }

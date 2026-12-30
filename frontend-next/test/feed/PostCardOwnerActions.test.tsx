@@ -106,4 +106,16 @@ describe('PostCard owner actions', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
     expect(await screen.findByText('Ras hotel vib')).toBeTruthy();
   });
+
+  // WCAG 2.2 SC 2.5.8 Target Size (Minimum), DECISIONS 2026-12-27 "Names in posts are big enough
+  // to tap": the author's name link is at least 24 × 24 px (jsdom has no layout, so the classes that
+  // set it are checked; e2e/signed-in-a11y.spec.ts runs axe target-size in a real browser).
+  it('gives the author name link a 24 px minimum target', () => {
+    render(<PostCard post={post} />);
+    const name = screen.getByRole('link', { name: 'Mewacho' });
+    expect(name.className).toEqual(expect.stringContaining('min-h-6'));
+    expect(name.className).toEqual(expect.stringContaining('min-w-6'));
+    expect(name.className).toEqual(expect.stringContaining('leading-6'));
+  });
 });
+

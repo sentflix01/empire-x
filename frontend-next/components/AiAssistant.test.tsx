@@ -33,7 +33,7 @@ describe("AiAssistant guided tour", () => {
 
   function openAssistant() {
     render(<AiAssistant />);
-    fireEvent.click(screen.getByRole("button", { name: "ai.title" }));
+    fireEvent.click(screen.getByRole("button", { name: "ai.launcher" }));
   }
 
   it("starts with tour context and ends when the user selects End tour", async () => {
@@ -56,7 +56,7 @@ describe("AiAssistant guided tour", () => {
 
   it("ends the tour when the route changes", async () => {
     const { rerender } = render(<AiAssistant />);
-    fireEvent.click(screen.getByRole("button", { name: "ai.title" }));
+    fireEvent.click(screen.getByRole("button", { name: "ai.launcher" }));
     fireEvent.click(screen.getByRole("button", { name: "ai.startTour" }));
     await screen.findByText("Tour step");
 
@@ -70,22 +70,37 @@ describe("AiAssistant guided tour", () => {
   it("keeps the same launcher mounted and in place during page navigation", async () => {
     localStorage.setItem("nodbusiness_ai_pos", JSON.stringify({ x: 240, y: 320 }));
     const { rerender } = render(<AiAssistant />);
-    const launcher = screen.getByRole("button", { name: "ai.title" });
+    const launcher = screen.getByRole("button", { name: "ai.launcher" });
 
     await waitFor(() => expect(launcher).toHaveStyle({ left: "240px", top: "320px" }));
-    expect(launcher.querySelector(".ai-flip-coin")).not.toBeNull();
+    expect(launcher).toHaveTextContent("AI Assistant");
     expect(launcher.className).toContain("z-assistant");
     mocks.pathname = "/orders";
     rerender(<AiAssistant />);
 
-    expect(screen.getByRole("button", { name: "ai.title" })).toBe(launcher);
+    expect(screen.getByRole("button", { name: "ai.launcher" })).toBe(launcher);
     expect(launcher).toHaveStyle({ left: "240px", top: "320px" });
   });
 
-  it("server-renders the animated launcher before client hydration", () => {
+  // Owner, 29 Dec 2026: no flipping, no "?" and no logo; only the words.
+  it("shows only the words Page Guide and AI Assistant, and nothing on them moves", () => {
+    localStorage.setItem("nodbusiness_page_guide_enabled", "true");
+    render(<AiAssistant />);
+    const guide = screen.getByRole("button", { name: "Page guide" });
+    const assistant = screen.getByRole("button", { name: "ai.launcher" });
+    expect(guide.textContent).toBe("Page Guide");
+    expect(assistant.textContent).toBe("AI Assistant");
+    for (const button of [guide, assistant]) {
+      expect(button.querySelector("img, svg")).toBeNull();
+      expect(button.outerHTML).not.toMatch(/animate-|flip|gradient/);
+      expect(button.querySelector("[data-launcher-words]")).toHaveClass("bg-primary");
+    }
+  });
+
+  it("server-renders the launcher with its words before client hydration", () => {
     const html = renderToString(<AiAssistant />);
-    expect(html).toContain('aria-label="ai.title"');
-    expect(html).toContain('class="ai-flip-coin"');
+    expect(html).toContain('aria-label="ai.launcher"');
+    expect(html).toContain('data-launcher-words');
   });
 
   it("ends immediately when the user types a clear stop command", async () => {

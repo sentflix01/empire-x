@@ -267,14 +267,11 @@ app.use(cors({
   },
   credentials: true,
 }));
-// The refresh cookie is SameSite=None in production: a foreign page must not rotate it.
-// Every auth route that acts on a cookie (the refresh cookie is SameSite=None in
-// production, so other sites' requests carry it) accepts only our own origins:
-// refresh, logout and logout-all (a foreign page could sign people out) and Demo start/exit.
-// test/integration/cookieRouteOrigins.test.js fails if a cookie route is added unguarded.
-for (const path of ['/api/auth/refresh', '/api/auth/logout', '/api/auth/logout-all', '/api/auth/demo']) {
-  app.use(path, requireTrustedOrigin(isTrustedOrigin));
-}
+// Every auth route that acts on a cookie or sets one accepts writes only from our own
+// origins. The refresh cookie is SameSite=None in production, so without this a foreign
+// page could rotate or end a session, or post a sign-in form that leaves the visitor in
+// the attacker's account. test/integration/cookieRouteOrigins.test.js covers it.
+app.use('/api/auth', requireTrustedOrigin(isTrustedOrigin));
 
 // ── Rate limiting ─────────────────────────────────────────────────────────────
 // Sensitive limiters keep their counts in Redis so they hold across instances
@@ -312,7 +309,8 @@ app.use(COUPON_GUESS_PATHS, couponGuessLimiter);
 app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 app.use(defaultBody); // req.body is {} when no parser matched (audit F-034)
 app.use(textLimits); // 422 for text longer than its limit (audit F-058, lib/textLimits.ts)
-app.use(cookieParser());
+// Only the auth routes use cookies; the Demo cookie is read by name (lib/cookies.ts).
+app.use('/api/auth', cookieParser());
 app.use(refuseCrossSiteCookieWrites(DEMO_SESSION_COOKIE, isTrustedOrigin));
 // Resolve demo-session cookies before auth, data, or payment routes execute so
 // AsyncLocalStorage selects the isolated demo database for the whole request.
@@ -394,6 +392,7 @@ app.use('/api/upload',       require('./routes/upload'));
 app.use('/api/admin',        require('./routes/admin'));
 app.use('/api/search',       require('./routes/search'));
 app.use('/api/stories',      require('./routes/stories'));
+app.use('/api/banner-slides', require('./routes/bannerSlides')); // feed banner slides, managed by admins
 app.use('/api/reviews',      require('./routes/reviews'));
 app.use('/api/saves',        require('./routes/saves'));
 app.use('/api/moderation',   require('./routes/moderation'));

@@ -189,7 +189,10 @@ describe('owner settings and privacy', () => {
     const p = await post(carol, 'Private-ish');
     expect((await request(app).put('/api/social/privacy').set(auth(carol)).send({ profile_visibility: 'followers' })).body.profile_visibility).toBe('followers');
     expect(ids(await listAuthor(bob, carol.id))).not.toContain(p.id);
+    // Following now asks first (DECISIONS 2026-12-28 "Follow requests"): nothing opens until Carol accepts.
     await request(app).post(`/api/profiles/follow/${carol.id}`).set(auth(bob));
+    expect(ids(await listAuthor(bob, carol.id))).not.toContain(p.id);
+    await request(app).post(`/api/social/follow-requests/${bob.id}/accept`).set(auth(carol));
     expect(ids(await listAuthor(bob, carol.id))).toContain(p.id);
     await request(app).put('/api/social/privacy').set(auth(carol)).send({ profile_visibility: 'private' });
     expect(ids(await listAuthor(bob, carol.id))).not.toContain(p.id);

@@ -1,7 +1,7 @@
 'use client';
 import TryDemoButton from '@/components/landing/TryDemoButton';
 import { userInitial as initialOf } from '@/lib/userInitial';
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useEffectEvent, useRef } from "react";
 import { entities } from "@/lib/api/entities";
 import client from "@/lib/api/client";
 import { usePathname, useRouter } from "next/navigation";
@@ -17,6 +17,7 @@ import { useCart } from "@/lib/CartContext";
 import { useAuth } from "@/lib/AuthContext";
 import { connectSocket, disconnectSocket, resetSocket, getSocket } from "@/lib/socket";
 import { useMessagesBadge } from "@/lib/useMessagesBadge";
+import { useBusinessWaiting } from '@/lib/useBusinessWaiting';
 import PushPermissionBanner from "@/components/PushPermissionBanner";
 import WorkspaceSwitcher from "@/components/layout/WorkspaceSwitcher";
 import { useProfileView } from "@/lib/ProfileViewContext";
@@ -266,6 +267,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
   const [languageOpen, setLanguageOpen] = useState(false);
   const languageShort = useLanguageShort();
   const openLanguage = () => { if (languagePickerOn) setLanguageOpen(true); else toggleLanguage(); };
+  const guestLanguage = languagePickerOn ? languageShort : (i18n.language === 'am' ? 'አማ' : 'EN');
 
   const tr = (key: string) => String(t(key));
   const displayName = typeof user?.full_name === 'string' ? user.full_name : (hasSignedInUser ? tr('shell.account') : authPending ? '\u00a0' : tr('shell.guest'));
@@ -335,6 +337,9 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
   const messagesBadge = useMessagesBadge(user?.id);
   // Signed out: close the live connection (listeners stay; logout resets the socket).
   useEffect(() => { if (!user) disconnectSocket(); }, [user]);
+  // The toast's "View" label in the current language, read when a notification arrives, so a language change
+  // does not reconnect the socket (useEffectEvent; `tr` is a new function on every render).
+  const viewLabel = useEffectEvent(() => tr('common.view'));
   useEffect(() => {
     if (!user) return;
     let active = true;
@@ -348,7 +353,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
         description: notif.body || undefined,
         duration: 5000,
         action: notif.link
-          ? { label: tr('common.view'), onClick: () => { router.push(notif.link!); } }
+          ? { label: viewLabel(), onClick: () => { router.push(notif.link!); } }
           : undefined,
       });
     };
@@ -406,7 +411,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
     } catch {}
   };
 
-  type NavItem = { path: string; icon: React.ElementType; label: string; badge?: number | null };
+  type NavItem = { path: string; icon: React.ElementType; label: string; badge?: number | null; /** Spoken name, when it says more than the label. */ name?: string };
   const navItem: Record<'home' | 'explore' | 'friends' | 'businesses' | 'marketplace' | 'messages' | 'profile' | 'showrooms', NavItem> = {
     home:        { path: "/feed",        icon: Home,          label: tr('nav.home') },
     explore:     { path: "/explore",     icon: TrendingUp,    label: tr('nav.explore') },
@@ -422,8 +427,13 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
   const myBusinessFlag = useFeatureFlag('my-business');
   const myBusinessOn = myBusinessFlag && hasSignedInUser;
   const startsBusiness = user?.has_business === false;
+  // What waits for the owner shows on the button itself, on every page (DECISIONS 2026-12-28).
+  const businessWaiting = useBusinessWaiting(myBusinessOn && !startsBusiness ? user?.id : null);
+  const myBusinessName = businessWaiting > 0
+    ? `${tr('myBusiness.title')}, ${String(t('myBusiness.cardWaiting', { count: businessWaiting })).replace(String(businessWaiting), badgeText(businessWaiting))}`
+    : undefined;
   const myBusinessItems: NavItem[] = myBusinessOn
-    ? [{ path: '/business', icon: Store, label: startsBusiness ? tr('myBusiness.start') : tr('myBusiness.title') }]
+    ? [{ path: '/business', icon: Store, label: startsBusiness ? tr('myBusiness.start') : tr('myBusiness.title'), badge: businessWaiting || null, name: myBusinessName }]
     : [];
   // Analytics is about a business: with My business on, only owners see it in Settings.
   const showAnalytics = !myBusinessOn || !startsBusiness;
@@ -459,9 +469,10 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
   // viewport cost ~40 requests on every page load (heavy on slow mobile data),
   // so they prefetch on intent instead: hover, keyboard focus or touch.
   const prefetchOnIntent = (path: string) => () => { try { router.prefetch(path); } catch { /* best effort */ } };
-  const NavLink = ({ path, icon: Icon, label, badge }: { path: string; icon: any; label: string; badge?: number | null }) => (
+  const NavLink = ({ path, icon: Icon, label, badge, name }: { path: string; icon: any; label: string; badge?: number | null; name?: string }) => (
     <Link
       href={path}
+      aria-label={name}
       prefetch={false}
       onMouseEnter={prefetchOnIntent(path)}
       onFocus={prefetchOnIntent(path)}
@@ -625,15 +636,26 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                   aria-label={tr('shell.backToLanding')}
                 >
                   <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span className="hidden whitespace-nowrap min-[360px]:inline">{tr('shell.landing')}</span>
+                  {/* Icon only below 420 px, so the language button fits beside the demo button (owner, 27 Dec 2026). */}
+                  <span className="hidden whitespace-nowrap min-[420px]:inline">{tr('shell.landing')}</span>
                 </Link>
                 <Link href={`/login?return=${encodeURIComponent(pathname)}`} className="inline-flex h-9 items-center justify-center whitespace-nowrap rounded-xl px-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground sm:px-3 sm:text-sm">{tr('shell.signIn')}</Link>
                 {/* The demo, where Join was (owner, 25 Dec 2026): a guest now sees there is a demo.
                     "Join free" stays in the guest banner under the bar. */}
                 <TryDemoButton label={tr('shell.tryDemo')} className="inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap max-[359px]:[&>svg]:hidden rounded-xl bg-primary px-2.5 text-xs font-bold text-primary-foreground transition-colors hover:bg-primary-hover disabled:cursor-wait disabled:opacity-70 sm:px-3 sm:text-sm" />
-                {authChecked && <span role="img" title={tr('shell.browsingAsGuest')} aria-label={tr('shell.guestSession')} className="ml-1 hidden h-8 w-8 min-[360px]:flex items-center justify-center rounded-full border border-border bg-secondary text-muted-foreground">
-                  <UserRound className="h-4 w-4" />
-                </span>}
+                {/* The language button, where the guest icon was (owner, 27 Dec 2026). The spoken name
+                    starts with the visible "EN" / "አማ" (WCAG 2.5.3). */}
+                {authChecked && <button
+                  type="button"
+                  onClick={openLanguage}
+                  data-testid="guest-language-toggle"
+                  aria-label={`${guestLanguage}, ${tr('landing.changeLanguage')}`}
+                  title={tr('landing.changeLanguage')}
+                  className="ml-1 hidden h-8 min-w-8 shrink-0 items-center justify-center gap-1 rounded-full border border-border bg-secondary px-1 text-[11px] font-bold text-foreground transition-colors hover:bg-muted min-[360px]:inline-flex"
+                >
+                  <Languages className="hidden h-3.5 w-3.5 min-[420px]:block" aria-hidden="true" />
+                  <span>{guestLanguage}</span>
+                </button>}
               </>
             )}
           </div>
@@ -1214,10 +1236,14 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                   {myBusinessOn || (authPending && myBusinessFlag) ? (
                     <Link
                       href="/business"
+                      aria-label={myBusinessName}
                       aria-current={isActive('/business') ? 'page' : undefined}
-                      className={`flex flex-col items-center gap-0.5 flex-1 py-1 rounded-xl transition-all ${isActive('/business') ? 'text-primary' : 'text-muted-foreground'}`}
+                      className={`relative flex flex-col items-center gap-0.5 flex-1 py-1 rounded-xl transition-all ${isActive('/business') ? 'text-primary' : 'text-muted-foreground'}`}
                     >
                       <Store className={`w-5 h-5 ${isActive('/business') ? 'stroke-[2.5]' : ''}`} />
+                      {businessWaiting > 0 && (
+                        <span aria-hidden className="absolute top-0 right-1/2 translate-x-4 min-w-4 h-4 px-1 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center">{badgeText(businessWaiting)}</span>
+                      )}
                       <span className="text-[10px] font-medium">{startsBusiness ? tr('myBusiness.startShort') : tr('myBusiness.title')}</span>
                     </Link>
                   ) : (

@@ -2,7 +2,7 @@
 /**
  * My business (/business): the owner's one place to find, run and watch a
  * business (DECISIONS 2026-12-23). What waits for them comes first, then the
- * last 7 days, then every tool. Someone without a business sees how to start.
+ * last 7 days, then every tool, grouped by purpose. Someone without a business sees how to start.
  *
  * Counts come from GET /api/businesses/mine/overview and open exactly the
  * orders they counted; money figures come from the sales summary.
@@ -13,12 +13,13 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import {
   BarChart3, BedDouble, CalendarClock, ChevronRight, CreditCard, ExternalLink, GraduationCap, Landmark, Map as MapIcon,
-  MessageCircle, Package, PackageSearch, PackageX, Pencil, Plus, ShoppingBag, Store, Tag, Wallet, type LucideIcon,
+  MessageCircle, Package, PackageSearch, PackageX, PenLine, Pencil, Plus, ShoppingBag, Store, Tag, Wallet, type LucideIcon,
 } from 'lucide-react';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { Button } from '@/components/ui/button';
 import ErrorState from '@/components/ui/ErrorState';
 import SafeImage from '@/components/ui/SafeImage';
+import { refreshBusinessWaiting } from '@/lib/useBusinessWaiting';
 import {
   fetchBusinessOverview, todoOrdersHref, urgentCount, TODO_NAMES,
   type BusinessOverview, type BusinessOverviewItem, type TodoName,
@@ -51,7 +52,7 @@ function MyBusiness() {
 
   const load = useCallback(() => {
     setFailed(false);
-    return fetchBusinessOverview().then(setOverview, () => setFailed(true));
+    return fetchBusinessOverview().then((o) => { setOverview(o); refreshBusinessWaiting(); }, () => setFailed(true));
   }, []);
   useEffect(() => { if (userId) void load(); }, [userId, load]);
 
@@ -145,7 +146,7 @@ function Summary({ business }: { business: BusinessOverviewItem }) {
           </Link>
         </Button>
         <Button asChild size="sm" variant="outline" className="rounded-full">
-          <Link href={`/profile?view=business&business=${encodeURIComponent(business.id)}`}><Store className="mr-1 h-3.5 w-3.5" aria-hidden="true" />{t('myBusiness.viewProfile')}</Link>
+          <Link href={`/profile?view=business&business=${encodeURIComponent(business.id)}`}><Store className="mr-1 h-3.5 w-3.5" aria-hidden="true" />{t('myBusiness.seePage')}</Link>
         </Button>
       </div>
     </section>
@@ -234,32 +235,48 @@ function Tools({ business }: { business: BusinessOverviewItem }) {
   const id = encodeURIComponent(business.id);
   const has = (section: string) => Boolean(business.website?.section_types.includes(section));
   const category = [business.category, business.main_category];
-  // The same rules as the buttons on the business profile (components/profile/BusinessProfile.tsx).
+  // Tools a business needs because of its type or a section on its website.
   const stays = category.includes('Hospitality & Tourism');
-  const tools: Array<{ href: string; icon: LucideIcon; label: string; show?: boolean }> = [
-    { href: '/orders?tab=selling', icon: ShoppingBag, label: t('nav.orders') },
-    { href: `/business/inventory?business=${id}`, icon: Package, label: t('business.products') },
-    { href: '/messages', icon: MessageCircle, label: t('nav.messages') },
-    { href: `/analytics?business=${id}`, icon: BarChart3, label: t('common.analytics') },
-    { href: `/business/rooms?business=${id}`, icon: BedDouble, label: t('profile.rooms'), show: has('rooms') || stays },
-    { href: `/business/tours?business=${id}`, icon: MapIcon, label: t('myBusiness.tours'), show: has('tours') || stays },
-    { href: `/business/deliveries?business=${id}`, icon: PackageSearch, label: t('myBusiness.deliveries'), show: has('parcel_tracking') || quoteMode(business.type) !== null },
-    { href: `/business/classes?business=${id}`, icon: GraduationCap, label: t('myBusiness.classes'), show: has('classes') || category.includes('Education') },
-    { href: `/business/edit?id=${id}`, icon: Store, label: t('myBusiness.details') },
-    { href: `/business/edit?id=${id}#payment-accounts`, icon: Landmark, label: t('myBusiness.paymentAccounts') },
-    { href: '/coupons', icon: Tag, label: t('common.coupons') },
-    { href: `/business/subscription?businessId=${id}`, icon: CreditCard, label: t('myBusiness.plan') },
+  type Tool = { href: string; icon: LucideIcon; label: string; show?: boolean };
+  const groups: Array<{ name: 'sell' | 'seen' | 'money' | 'talk'; tools: Tool[] }> = [
+    { name: 'sell', tools: [
+      { href: `/orders?tab=selling&business=${id}`, icon: ShoppingBag, label: t('nav.orders') },
+      { href: `/business/inventory?business=${id}`, icon: Package, label: t('business.products') },
+      { href: `/products/create?business=${id}`, icon: Plus, label: t('myBusiness.addProduct') },
+      { href: `/business/rooms?business=${id}`, icon: BedDouble, label: t('profile.rooms'), show: has('rooms') || stays },
+      { href: `/business/tours?business=${id}`, icon: MapIcon, label: t('myBusiness.tours'), show: has('tours') || stays },
+      { href: `/business/deliveries?business=${id}`, icon: PackageSearch, label: t('myBusiness.deliveries'), show: has('parcel_tracking') || quoteMode(business.type) !== null },
+      { href: `/business/classes?business=${id}`, icon: GraduationCap, label: t('myBusiness.classes'), show: has('classes') || category.includes('Education') },
+      { href: '/coupons', icon: Tag, label: t('common.coupons') },
+    ] },
+    { name: 'seen', tools: [
+      { href: `/business/edit?id=${id}`, icon: Store, label: t('myBusiness.details') },
+      { href: `/business/website?business=${id}`, icon: PenLine, label: t('myBusiness.websiteTexts'), show: Boolean(business.website) && business.website_state !== 'draft' },
+    ] },
+    { name: 'money', tools: [
+      { href: `/business/edit?id=${id}#payment-accounts`, icon: Landmark, label: t('myBusiness.paymentAccounts') },
+      { href: `/business/subscription?businessId=${id}`, icon: CreditCard, label: t('myBusiness.plan') },
+      { href: `/analytics?business=${id}`, icon: BarChart3, label: t('common.analytics') },
+    ] },
+    { name: 'talk', tools: [{ href: '/messages', icon: MessageCircle, label: t('nav.messages') }] },
   ];
   return (
     <section aria-labelledby="my-business-tools" data-page-guide="my-business-tools" className={CARD}>
       <h2 id="my-business-tools" className="mb-2 font-semibold">{t('myBusiness.manage')}</h2>
-      <ul className="grid gap-1 min-[420px]:grid-cols-2">
-        {tools.filter((tool) => tool.show !== false).map(({ href, icon: Icon, label }) => (
-          <li key={href}>
-            <Link href={href} className={ROW}><Icon className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />{label}</Link>
-          </li>
+      <div className="space-y-4">
+        {groups.map(({ name, tools }) => (
+          <div key={name}>
+            <h3 id={`my-business-${name}`} className="px-3 text-xs font-semibold text-muted-foreground">{t(`myBusiness.group.${name}`)}</h3>
+            <ul aria-labelledby={`my-business-${name}`} className="mt-1 grid gap-1 min-[420px]:grid-cols-2">
+              {tools.filter((tool) => tool.show !== false).map(({ href, icon: Icon, label }) => (
+                <li key={href}>
+                  <Link href={href} className={ROW}><Icon className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />{label}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         ))}
-      </ul>
+      </div>
     </section>
   );
 }

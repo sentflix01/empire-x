@@ -12,7 +12,7 @@ const auth: { isAuthenticated: boolean; user: { id: string; role?: string } | nu
 vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ ...auth, logout: vi.fn() }) }));
 const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() }));
 vi.mock('@/lib/api/client', () => ({ default: http }));
-const comments = vi.hoisted(() => ({ filter: vi.fn(), create: vi.fn() }));
+const comments = vi.hoisted(() => ({ filter: vi.fn(), create: vi.fn(), page: vi.fn() }));
 vi.mock('@/lib/api/entities', () => ({
   entities: {
     Post: { update: vi.fn(), delete: vi.fn() },
@@ -228,5 +228,71 @@ describe('Privacy page', () => {
     const row = await screen.findByRole('link', { name: /Two-Factor Authentication/ });
     expect(row.getAttribute('href')).toBe('/account');
     expect(screen.queryByText(/coming soon/i)).toBeNull();
+  });
+});
+
+describe('polls (QA pass 3, T-25)', () => {
+  const poll = { ...others, id: 'poll-1', post_type: 'poll', poll_options: JSON.stringify([{ id: '1', text: 'Tea', vote_count: 1 }, { id: '2', text: 'Coffee', vote_count: 0 }]) };
+
+  it('shows the new counts after a vote', async () => {
+    http.post.mockResolvedValue({ data: { voted: true, poll_options: [{ id: '1', text: 'Tea', vote_count: 1 }, { id: '2', text: 'Coffee', vote_count: 3 }] } });
+    render(<PostCard post={poll} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Coffee' }));
+    expect(await screen.findByText('75%')).toBeTruthy();
+    expect(screen.getByText(/4 votes/)).toBeTruthy();
+    expect(http.post).toHaveBeenCalledWith('/api/polls/poll-1/vote', { option_id: '2' });
+  });
+
+  it('says why when the vote is refused, and keeps the poll open', async () => {
+    http.post.mockRejectedValue({ response: { data: { error: 'You have already voted on this poll' } } });
+    render(<PostCard post={poll} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Coffee' }));
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('You have already voted on this poll'));
+    expect((screen.getByRole('button', { name: 'Coffee' }) as HTMLButtonElement).disabled).toBe(false);
+  });
+});
+
+describe('long comment lists (QA pass 3, T-20)', () => {
+  const at = (n: number) => new Date(Date.UTC(2026, 0, 1, 0, 0, n)).toISOString();
+  const row = (id: string, n: number, extra = {}) => ({ id, author_id: 'other-2', author_name: 'Abebe', content: `text ${id}`, parent_id: null, reply_count: 0, created_at: at(n), ...extra });
+  const open = async () => {
+    fireEvent.click(screen.getByRole('button', { name: /View comments/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /more comment/ }));
+  };
+
+  it('loads the next page after the last comment from the server, not after the one I just typed', async () => {
+    const first = Array.from({ length: 100 }, (_, i) => row(`c${i}`, i));
+    comments.filter.mockResolvedValue(first);
+    comments.create.mockResolvedValue(row('mine', 500, { content: 'my own' }));
+    comments.page.mockResolvedValue([row('c100', 100), row('mine', 500, { content: 'my own' })]);
+    render(<PostCard post={others} />);
+    await open();
+    fireEvent.change(screen.getByPlaceholderText(/comment/i), { target: { value: 'my own' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Post comment' }));
+    expect(await screen.findByText('my own')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Load more comments' }));
+    expect(await screen.findByText('text c100')).toBeTruthy();
+    expect(comments.page).toHaveBeenCalledWith('p1', { after: expect.objectContaining({ id: 'c99', created_at: at(99) }), limit: 100 });
+    expect(screen.getAllByText('my own')).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Load more comments' })).toBeNull();
+  });
+
+  it('does not offer more when everything fits on one page', async () => {
+    comments.filter.mockResolvedValue(Array.from({ length: 5 }, (_, i) => row(`c${i}`, i)));
+    render(<PostCard post={others} />);
+    await open();
+    expect(screen.queryByRole('button', { name: 'Load more comments' })).toBeNull();
+  });
+
+  it('loads the rest of a thread', async () => {
+    comments.filter.mockResolvedValue([row('root', 0, { reply_count: 3 }), row('r1', 1, { parent_id: 'root' }), row('r2', 2, { parent_id: 'root' })]);
+    comments.page.mockResolvedValue([row('r3', 3, { parent_id: 'root' })]);
+    render(<PostCard post={others} />);
+    fireEvent.click(screen.getByRole('button', { name: /View comments/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /View 3 repl/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show more replies' }));
+    expect(await screen.findByText('text r3')).toBeTruthy();
+    expect(comments.page).toHaveBeenCalledWith('p1', { after: expect.objectContaining({ id: 'r2' }), parentId: 'root', limit: 100 });
+    expect(screen.queryByRole('button', { name: 'Show more replies' })).toBeNull();
   });
 });

@@ -44,6 +44,52 @@ describe('PageGuide', () => {
     expect(localStorage.getItem('nodbusiness-tour-LANDING-done')).toBe('true');
   });
 
+  // Safari scrolls a focused element into view; the hidden launcher sits at the end of the page, so closing the
+  // guide used to jump the visitor to the footer (landing e2e, WebKit, 27 Dec 2026).
+  it('gives focus back to its launcher without scrolling the page when it closes', async () => {
+    render(
+      <>
+        <nav data-page-guide="landing-nav">Account</nav>
+        <PageGuide />
+      </>
+    );
+    const launcher = await screen.findByRole('button', { name: 'Page guide' });
+    fireEvent.click(launcher);
+    expect(await screen.findByRole('dialog')).toBeTruthy();
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    fireEvent.click(screen.getAllByRole('button', { name: 'Skip guide' })[0]);
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(document.activeElement).toBe(launcher);
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+    focus.mockRestore();
+  });
+
+  it('does not scroll the page for a step in a fixed header that is already in view', async () => {
+    const box = (top: number) => () => ({ top, bottom: top + 40, left: 10, right: 200, width: 190, height: 40, x: 10, y: top, toJSON: () => ({}) }) as DOMRect;
+    render(
+      <>
+        <header style={{ position: 'fixed' }}><nav data-page-guide="landing-nav">Account</nav></header>
+        <div data-page-guide="landing-preferences">Preferences</div>
+        <PageGuide />
+      </>
+    );
+    const nav = screen.getByText('Account');
+    nav.getBoundingClientRect = box(10);
+    fireEvent.click(await screen.findByRole('button', { name: 'Page guide' }));
+    expect(await screen.findByRole('dialog')).toBeTruthy();
+    expect(HTMLElement.prototype.scrollIntoView).not.toHaveBeenCalled();
+    // A step in the page itself is still brought into view.
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await waitFor(() => expect(HTMLElement.prototype.scrollIntoView).toHaveBeenCalledTimes(1));
+  });
+
+  it('still scrolls to a step that is out of view inside a fixed menu', async () => {
+    render(<><aside style={{ position: 'fixed' }}><nav data-page-guide="landing-nav">Account</nav></aside><PageGuide /></>);
+    screen.getByText('Account').getBoundingClientRect = () => ({ top: 5000, bottom: 5040, left: 0, right: 10, width: 10, height: 40, x: 0, y: 5000, toJSON: () => ({}) }) as DOMRect;
+    fireEvent.click(await screen.findByRole('button', { name: 'Page guide' }));
+    await waitFor(() => expect(HTMLElement.prototype.scrollIntoView).toHaveBeenCalled());
+  });
+
   it('does not open automatically after the person has completed the guide', async () => {
     // Per-tour key suppresses auto-start
     localStorage.setItem('nodbusiness-tour-LANDING-done', 'true');

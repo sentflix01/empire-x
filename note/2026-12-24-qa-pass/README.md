@@ -1,6 +1,6 @@
 # QA pass, 24 Dec 2026
 
-> Last reviewed: 2026-12-24
+> Last reviewed: 2026-12-27
 
 The owner asked for a QA pass on the main flows after the feature clips ("QA pass on the app", 24 Dec 2026). Everything
 ran on the local stack (`note/2026-11-05-international-audit/scripts/local-stack.sh`), never on hosted services. The
@@ -85,4 +85,75 @@ The tests are in `backend/test/db/qaPass2*.db.test.js`.
 | D-3 | **Done 25 Dec 2026** (owner: "Gift card terms"; DECISIONS 2026-12-25). **Gift card terms can change after the order.** The code is issued from the offer as it is at confirmation. | Save the value, visits and validity on the order when it is placed (one migration). |
 | D-4 | **Done 25 Dec 2026** (owner: "Admin audit records"; DECISIONS 2026-12-25). **Several admin actions write no audit row:** verification approve and reject, review hide and show, feature flags, admin deletion of messages and posts. | Write an audit row for each, and make admin deletions soft removals. This is a larger change, best in its own PR. |
 | D-5 | **Done 25 Dec 2026** (owner: "Appeal reversals"; DECISIONS 2026-12-25). **A reversed appeal can lift an unrelated ban**, and **content removed by a reversed warn or ban is not restored.** Moderation purges also ignore files that a held item shares. | Record the source of each ban, restore on reversal, and keep held files. These need their own PR and tests. |
-| D-6 | Smaller items: a retried gift-card redemption can deduct twice (no idempotency key); quotes reveal whether a coupon is valid at a higher rate than the coupon check; COD orders skip option prices and hidden-business checks, and never expire; either party can rewrite buyer contact fields; both Stripe webhooks share one event-id table; appeal-code attempts are counted after the check. | **Done 25 Dec 2026** (owner: "Start the smaller fixes"). All six fixed; migrate141; DECISIONS 2026-12-25 "QA pass 2 smaller fixes" (the 7-day COD window and buyer-only contact edits are Proposed); tests in `backend/test/db/qaPass2SmallFixes.db.test.js`. |
+| D-6 | Smaller items: a retried gift-card redemption can deduct twice (no idempotency key); quotes reveal whether a coupon is valid at a higher rate than the coupon check; COD orders skip option prices and hidden-business checks, and never expire; either party can rewrite buyer contact fields; both Stripe webhooks share one event-id table; appeal-code attempts are counted after the check. | **Done 25 Dec 2026** (owner: "Start the smaller fixes"). All six fixed; migrate141; DECISIONS 2026-12-25 "QA pass 2 smaller fixes" (the 7-day COD window and buyer-only contact edits were confirmed by the owner); tests in `backend/test/db/qaPass2SmallFixes.db.test.js`. |
+
+## Pass 3: accounts, messaging and social, business websites and search (27 Dec 2026)
+
+The owner chose "QA pass 3" next. Three read-only reviews covered the flows not reviewed in passes 1 and 2:
+- accounts (`auth.ts`, `mfa.ts`, `profiles.ts`, `friends.ts`);
+- messaging and social (`messages.ts`, `socket.ts`, stories, notifications, polls, comments and reactions);
+- business websites, uploads and search (`showrooms.ts`, uploads, share preview, search, suggestions, hashtags,
+  trending, feed).
+
+They checked against OWASP ASVS 5.0 L2, the API Security Top 10:2023 and the Top 10:2025. Known items (NB-078, NB-079,
+F-018, F-034, F-058, passes 1 and 2) were left out. I checked each finding below again in the code. T-1 was also
+reproduced on the local stack. The owner chose "High and medium" (27 Dec 2026): T-1 to T-9 are fixed, and T-1 was reproduced again on the local stack after the fix (no code for the verified account; the same answer for an unknown email). The owner also accepted the four recommendations below ("Accept all four"); they are built in a separate change.
+
+### What was run
+
+| Check | Result |
+|---|---|
+| Backend `npm run test:db` (122 suites, 990 tests) | 989 passed. The 1 failure is the known local-only one (`appeals.db.test.js` needs a database with no other admins; it passes in CI). |
+| Frontend e2e, project `chromium`, the 8 specs for these areas (auth, signup, Google sign-in, chat, website flow, website sections, website history, signed-in accessibility), against a production build with `E2E_ALLOW_API_MOCKS=1` and `ALLOW_E2E_SEED=1` | 46 passed. |
+| T-1 on the local stack: a verified account, `POST /api/auth/resend-otp`, then `POST /api/auth/verify-otp` | A new code was stored and accepted for checking ("Invalid verification code"). An unknown email answers 404 "User not found". |
+
+### Findings
+
+High:
+
+| # | Finding | Where | Recommended fix |
+|---|---|---|---|
+| T-1 | **Done 27 Dec 2026** (owner: "High and medium"; DECISIONS 2026-12-27). **The sign-up code can be used to sign in to any verified account, with no per-account limit.** `resend-otp` sends a fresh code to verified accounts too, with no hourly cap, and `verify-otp` signs in on a match. Each new code gets 10 fresh guesses, and none of the login lockouts apply. Many IP addresses make takeover of an account without two-factor realistic, and every round emails the victim. The 404 for an unknown email also reveals which accounts exist. ASVS V6.3.1, V6.6.3; API2, API4:2023; A07:2025. | `routes/auth.ts` `resend-otp` and `verify-otp` | Act only on unverified accounts (in the query), give `resend-otp` the hourly per-address cap of `/login-code`, and answer unknown and known emails the same way. |
+| T-2 | **Done 27 Dec 2026** (owner: "High and medium"; DECISIONS 2026-12-27). **Guests can read hashtagged personal posts, including from private profiles.** `GET /api/hashtags/:name` has no visibility or block filter; the tag names are listed by `/trending`. `/:name/posts` filters guests but not members (profile visibility, blocks). API1, API3:2023; A01:2025. | `routes/hashtags.ts` | The same filters as the feed: `guestPostSql` for guests, `feedFilterSql(viewer)` for members, on both routes. |
+| T-3 | **Done 27 Dec 2026** (owner: "High and medium"; DECISIONS 2026-12-27). **Search returns posts that profile visibility and blocks should hide.** The posts part of `/api/search` filters only removed and seed posts. People search already respects blocks and "appear in search". | `routes/search.ts` (posts queries) | Add `feedFilterSql` and `announcementLiveSql` to the three posts queries. |
+
+Medium:
+
+| # | Finding | Where | Recommended fix |
+|---|---|---|---|
+| T-4 | **Done 27 Dec 2026** (owner: "High and medium"; DECISIONS 2026-12-27). **Wrong sign-in codes are counted after the check**, so a burst of parallel guesses gets past the 5-try and hourly limits (the race fixed for appeal codes in D-6). It also affects the two-factor step, which needs the password first. | `routes/auth.ts` `/login-code/verify`, `/mfa/verify` | Count first, atomically, and compare only while under the limit. |
+| T-5 | **Done 27 Dec 2026** (owner: "High and medium"; DECISIONS 2026-12-27). **A removed group member gets the group's live messages again** if their connection drops and recovers within 2 minutes. Socket.IO restores the old rooms and replays missed events, and membership is not checked again. ASVS V8.3.1; API1:2023. | `socket.ts` (`connectionStateRecovery`) | When `socket.recovered`, check each restored `conv:` room and leave those the user is no longer in. |
+| T-6 | **Done 27 Dec 2026** (owner: "High and medium"; DECISIONS 2026-12-27). **Hidden or removed comments can still be edited and reacted to by their author**, so the text a reviewer sees, or a restored comment, can be rewritten. Posts and messages already refuse this. | `routes/posts.ts` comment edit and reactions | Add `removed_at IS NULL` to the lookups and answer 404, as posts do. |
+| T-7 | **Done 27 Dec 2026** (owner: "High and medium"; DECISIONS 2026-12-27). **People suggestions can show other users' email addresses** (as the name when no name is set), and include unverified, banned, deleted, blocked and "not in search" accounts. API3:2023; GDPR Art. 5(1)(c), 25. | `routes/suggestions.ts` | Never fall back to the email; filter verified, active, not blocked, `searchable`. |
+| T-8 | **Done 27 Dec 2026** (owner: "High and medium"; DECISIONS 2026-12-27). **The unfiltered profile list (`GET /api/profiles`) lists everyone**, up to 500 at a time, ignoring "appear in search" and blocks. The app never calls it without a filter. | `routes/profiles.ts` | For anyone but an admin, require `user_id` or `user_ids`. |
+| T-9 | **Done 27 Dec 2026** (owner: "High and medium"; DECISIONS 2026-12-27). **Trending shows the top posts of private and followers-only profiles** to every member, and suggested people ignore "appear in search". | `routes/trending.ts` | Public authors only in the shared cached list; filter `searchable`. |
+
+Low:
+
+| # | Finding | Where | Recommended fix |
+|---|---|---|---|
+| T-10 | **Done 28 Dec 2026** (DECISIONS 2026-12-28). "People you may know" (`/api/friends/mutual`) includes blocked and "not in search" people, and the query grows with every follower of everyone you follow. | `routes/friends.ts` | Add block and `searchable` filters; cap the work per followed account. |
+| T-11 | **Done 28 Dec 2026** (DECISIONS 2026-12-28). Message search, pins and reactions show messages the user deleted for themselves ("Delete for me", "Delete chat for me"). | `routes/messages.ts` search, pins | Add `visibleToSql` as the message list does. |
+| T-12 | **Done 28 Dec 2026** (DECISIONS 2026-12-28). Saving a message checks only that it exists, so anyone with a message id can read its current text through Saved. The Save button was removed from the app (DECISIONS M5). | `routes/messages.ts` `/saved` | Check membership when saving and when listing, or retire the endpoint. |
+| T-13 | **Done 28 Dec 2026** (DECISIONS 2026-12-28). In a direct chat, a blocked person can still react to and pin messages, and it reaches the other person live. | `routes/messages.ts` reactions, pins | Refuse with `postRefusal` as sending does. |
+| T-14 | The 3-pin limit per chat is only in the browser. | `routes/messages.ts` pins | Enforce it on the server. **Done 27 Dec 2026** (with T-23). |
+| T-15 | **Done 28 Dec 2026** (DECISIONS 2026-12-28). `/api/messages/inquiry` without a business opens a direct chat in the main inbox, skipping Message Requests. | `routes/messages.ts` `/inquiry` | Put chats from people the receiver does not follow in Requests, as `find-or-create` does. |
+| T-16 | **Done 28 Dec 2026** (DECISIONS 2026-12-28). Poll counts can lose votes when two people vote at the same moment (the counts are read and written back as JSON), and polls skip post visibility and blocks. | `routes/polls.ts` | Count from `poll_votes`; apply the post visibility filters. |
+| T-17 | **Done 28 Dec 2026** (DECISIONS 2026-12-28). A story's view count goes up on every view by the same person; replies have no block filter and no limit. | `routes/stories.ts` | Count only new views; filter and page replies. |
+| T-18 | **Done 28 Dec 2026** (DECISIONS 2026-12-28). The general upload route has no limit on form fields or parts (the class fixed in R-13). | `middleware/upload.ts` | Add `files`, `fields`, `parts` and `fieldSize` limits. |
+| T-19 | **Done 28 Dec 2026** (DECISIONS 2026-12-28). Creating a website returns the raw database error (for example a bad id, or a slug taken in a race). API8:2023. | `routes/showrooms.ts` create | Log it, return a generic message, and answer 409 for a taken slug. |
+| T-20 | **Done 28 Dec 2026** (DECISIONS 2026-12-28). `GET /api/messages/conversations?business_id=` always fails (a missing `$` in the SQL). The app does not send it today. Comments on a post are returned all at once, with no page limit. | `routes/messages.ts`, `routes/posts.ts` | Fix the placeholder; page the comments. |
+| T-25 | Found while planning the fixes: voting in a poll breaks the post card, because the app reads `options` and the API answers `poll_options`. The app has no way to create a poll today. **Done 28 Dec 2026** (DECISIONS 2026-12-28). | `components/feed/PostCard.tsx` | Read `poll_options`; show why a vote was refused. |
+
+### Needs the owner (product or privacy choices)
+
+| # | Question | Recommendation |
+|---|---|---|
+| T-21 | **Profile pages and blocks.** A blocked person can still open the full profile. Instagram, Facebook and X hide it. DECISIONS 2026-10-18 lists where blocks apply, and profile pages are not named. | Hide it both ways (answer "not available"). **Done 27 Dec 2026** (owner: "Accept all four"; DECISIONS 2026-12-27, owner choices). |
+| T-22 | **"Followers only" posts.** Anyone can follow at once and then read them; nothing asks the owner. Instagram and X use follow requests for this. | Let the owner remove a follower now (small), then follow requests for "followers only" profiles. **Remove follower done 27 Dec 2026** (owner: "Accept all four"; DECISIONS 2026-12-27, owner choices). **Follow requests done 28 Dec 2026** (DECISIONS 2026-12-28, "Follow requests"); personal stories now follow the same setting. |
+| T-23 | **Pins in groups and channels.** Any member, including a channel subscriber, can pin and unpin for everyone. | Admins only in channels and groups; both people in a direct chat. **Done 27 Dec 2026** (owner: "Accept all four"; DECISIONS 2026-12-27, owner choices). |
+| T-24 | **Two-factor for Google-only accounts** can be turned on with just a signed-in session (no password exists), so a stolen session can lock the owner out. | Ask for a fresh Google sign-in or an emailed code first, and count failures on `/disable` and `/recovery-codes`. **Done 27 Dec 2026** (owner: "Accept all four"; DECISIONS 2026-12-27, owner choices). |
+
+Two smaller questions go with T-7 and T-17: should people who turned off "appear in search" still be suggested
+(recommended: no), and should story replies be private to the story's author, as on Instagram and WhatsApp
+(recommended: yes).

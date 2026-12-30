@@ -14,6 +14,7 @@
 import type { Server as HttpServer } from 'http';
 import type { Socket, Server as IOServer } from 'socket.io';
 import pool, { runWithDatabaseEnvironment, type DatabaseContext } from './db/pool';
+import { cookieValue } from './lib/cookies';
 import logger from './lib/logger';
 import { getRedis, redisTlsOptions } from './lib/redis';
 import { verifyAccessToken } from './middleware/auth';
@@ -44,14 +45,6 @@ interface AuthenticatedSocket extends Socket {
 /** Run a handler in the socket's database (demo sessions use the isolated demo database). */
 function inSocketDb<T>(s: AuthenticatedSocket, fn: () => Promise<T>): Promise<T> {
   return s.dbContext ? runWithDatabaseEnvironment(s.dbContext, fn) : fn();
-}
-
-function cookieValue(header: string | undefined, name: string): string | undefined {
-  for (const part of (header ?? '').split(';')) {
-    const [k, ...v] = part.trim().split('=');
-    if (k === name) { try { return decodeURIComponent(v.join('=')); } catch { return undefined; } }
-  }
-  return undefined;
 }
 
 /** One typing event per person and chat every few seconds is plenty. */
@@ -297,6 +290,8 @@ export function initSocket(httpServer: HttpServer, corsOrigin: string | string[]
   // ── Connection handler ────────────────────────────────────────────────────
   ioInstance.on('connection', async (socket: Socket) => {
     const s = socket as AuthenticatedSocket;
+    // Saved with the session when the connection drops, so a removal can find this user's saved rooms (T-5).
+    socket.data.userId = s.user.id;
 
     socket.join(`user:${s.user.id}`);
     if (!s.user.is_demo) cacheFollowerIds(s.user.id, getRedis()).catch(() => undefined);
@@ -490,6 +485,24 @@ export function emitMembersChanged(conversationId: string, userIds: string[]): v
 /** Someone left or was removed: stop sending them that chat's live events. */
 export function removeUserFromConversationRoom(userId: string, conversationId: string): void {
   ioInstance?.in(`user:${userId}`).socketsLeave(`conv:${conversationId}`);
+  // A connection that is down right now is kept for up to 2 minutes so it can recover, with its rooms. Take the room
+  // out of those saved sessions too, so a reconnect does not rejoin it or replay its messages (QA pass 3, T-5).
+  const sessions = (ioInstance?.of('/').adapter as unknown as { sessions?: Map<string, SavedSession> } | undefined)?.sessions;
+  if (sessions) dropRoomFromSavedSessions(sessions, userId, `conv:${conversationId}`);
+}
+
+/** A disconnected socket's state, as Socket.IO's in-memory adapter keeps it for connection state recovery. */
+export interface SavedSession { rooms: string[]; data?: { userId?: unknown } }
+
+/** Removes `room` from every saved session of `userId`; returns how many sessions changed. */
+export function dropRoomFromSavedSessions(sessions: Map<string, SavedSession>, userId: string, room: string): number {
+  let changed = 0;
+  for (const session of sessions.values()) {
+    if (session.data?.userId !== userId || !session.rooms.includes(room)) continue;
+    session.rooms = session.rooms.filter((r) => r !== room);
+    changed += 1;
+  }
+  return changed;
 }
 
 export interface ReactionPayload {
@@ -539,6 +552,7 @@ module.exports = {
   forceDisconnectUser,
   evictSocketUser,
   removeUserFromConversationRoom,
+  dropRoomFromSavedSessions,
   emitMembersChanged,
   invalidateFollowerCache,
   getAuthorizedConversation,

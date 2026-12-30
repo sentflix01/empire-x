@@ -27,6 +27,8 @@ interface Site {
 interface Props {
   /** The profile's business category, used to start a new site in Studio. */
   businessCategory?: string;
+  /** Only this business's website; without it, every website of the owner. */
+  businessId?: string;
 }
 
 const studioCreateHref = (category?: string) => {
@@ -39,7 +41,7 @@ const studioCreateHref = (category?: string) => {
  * every section the owner chose is edited and saved here, straight to that
  * published site. Adding, removing or reordering sections stays in Studio.
  */
-export default function WebsiteSectionsPanel({ businessCategory }: Props) {
+export default function WebsiteSectionsPanel({ businessCategory, businessId }: Props) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const [sites, setSites] = useState<Site[] | null>(null);
@@ -57,10 +59,10 @@ export default function WebsiteSectionsPanel({ businessCategory }: Props) {
     let cancelled = false;
     // Promise.resolve keeps a synchronous failure from breaking the whole profile editor.
     Promise.resolve().then(() => entities.Showroom.filter({ owner_id: user.id }, '-updated_at', 50))
-      .then((rows) => { if (!cancelled) setSites(rows as unknown as Site[]); })
+      .then((rows) => { if (!cancelled) setSites((rows as unknown as Site[]).filter((s) => !businessId || String(s.business_id ?? '') === businessId)); })
       .catch(() => { if (!cancelled) { setLoadError(true); setSites([]); } });
     return () => { cancelled = true; };
-  }, [user?.id]);
+  }, [user?.id, businessId]);
 
   const published = useMemo(() => (sites ?? []).filter((s) => s.status === 'published'), [sites]);
   const draft = useMemo(() => (sites ?? []).find((s) => s.status === 'draft'), [sites]);
@@ -183,7 +185,8 @@ export default function WebsiteSectionsPanel({ businessCategory }: Props) {
 
       {keys.length ? (
         <div className="max-h-[32rem] overflow-y-auto rounded-xl border border-border/60 p-2">
-          <BuilderForm activeSections={keys} formData={fields as Record<string, any>} onChange={onChange} />
+          <BuilderForm activeSections={keys} formData={fields as Record<string, any>} onChange={onChange}
+            heroTitleLabel={t('website.headline')} />
         </div>
       ) : (
         <p className="text-sm text-muted-foreground">{t('website.noSections')}</p>

@@ -23,6 +23,9 @@ sonner toasts, and auth failures are handled globally by interceptors.
   has loaded, switching to My Purchases when the order is not a sale. Test:
   `test/orders/orderLinkBuyer.test.tsx` (fixed 14 Dec 2026).
 
+- `?tab=selling&business=<id>` shows one business's sales and names it. With sales of several businesses in the list,
+  each order says whose it is (28 Dec 2026). Test: `test/business/myBusiness.test.tsx`.
+
 ## 4. What does it touch?
 
 **API endpoints:**

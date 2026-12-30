@@ -5,8 +5,10 @@ import { requireAuth, optionalAuth } from '../middleware/auth';
 import { requireSignInForPersonal, notPrivateBusinessSql, ownerActiveSql } from '../lib/siteVisibility';
 import { personProfileJoin } from '../lib/personProfile';
 import { uuidParams } from '../lib/uuidParams';
-import { notBlockedSql } from '../lib/socialGraph';
+import { authorVisibleSql, notBlockedSql } from '../lib/socialGraph';
+import { cursorKeySql, readCursor, readLimit } from '../lib/commentCursor';
 import { isEnabled } from '../lib/featureFlags';
+import { liveSubscriptionSql } from '../lib/liveBusinessSql';
 
 const router = Router();
 
@@ -30,7 +32,15 @@ router.use(async (req: Request, res: Response, next: NextFunction) => {
 });
 
 /**
- * A live story the viewer may interact with: it exists, has not expired, and
+ * SQL: personal stories follow their author's "who can see my posts" (DECISIONS 2026-12-28 "Follow requests").
+ * Business stories are for customers, so they do not.
+ */
+function personalStorySql(viewer: string): string {
+  return `(s.business_id IS NOT NULL OR ${authorVisibleSql(viewer, 's.user_id')})`;
+}
+
+/**
+ * A live story the viewer may interact with: it exists, has not expired, its author shares it with them, and
  * there is no block either way between the viewer and its author ("neither of
  * you sees or interacts with the other", routes/social.ts). Anything else
  * answers 404, so a blocked person cannot tell they were blocked.
@@ -38,7 +48,7 @@ router.use(async (req: Request, res: Response, next: NextFunction) => {
 async function visibleStory(storyId: string, viewerId: string): Promise<{ id: string; user_id: string } | null> {
   const { rows } = await pool.query(
     `SELECT s.id, s.user_id FROM stories s
-      WHERE s.id=$1 AND s.expires_at > NOW() AND ${notBlockedSql('$2', 's.user_id')}`,
+      WHERE s.id=$1 AND s.expires_at > NOW() AND ${notBlockedSql('$2', 's.user_id')} AND ${personalStorySql('$2')}`,
     [storyId, viewerId],
   );
   return (rows[0] as { id: string; user_id: string } | undefined) ?? null;
@@ -66,9 +76,18 @@ function signInUnlessBusiness(req: Request, res: Response, next: NextFunction): 
   requireSignInForPersonal(req, res, next);
 }
 const businessColumns = `b.business_name, b.business_logo_url`;
-function businessVisibleSql(req: Request): string {
-  // Private businesses' stories stay with signed-in people; deleted owners' never show.
-  return `AND ${ownerActiveSql('s.user_id')}${req.user ? '' : ` AND (s.business_id IS NULL OR ${notPrivateBusinessSql('s.business_id')})`}`;
+/** SQL: the business at `expr` has a live plan, the rule that lists a business at all (utils/crud.ts). */
+function liveBusinessSql(expr: string): string {
+  return `EXISTS (SELECT 1 FROM business_subscriptions live_sub WHERE live_sub.business_id = ${expr} AND ${liveSubscriptionSql('live_sub')})`;
+}
+
+function businessVisibleSql(req: Request, viewerParam: string): string {
+  // Private businesses' stories stay with signed-in people; deleted owners' never show. A business
+  // without a live plan is hidden from everyone else, and so are its stories; its owner still sees
+  // them (owner, 26 Dec 2026; DECISIONS 2026-12-25 "Stories on profile pictures…", update).
+  return `AND ${ownerActiveSql('s.user_id')}`
+    + ` AND (s.business_id IS NULL OR s.user_id = ${viewerParam}::uuid OR ${liveBusinessSql('s.business_id')})`
+    + (req.user ? '' : ` AND (s.business_id IS NULL OR ${notPrivateBusinessSql('s.business_id')})`);
 }
 
 const engagementColumns = `
@@ -83,8 +102,8 @@ router.get('/', optionalAuth, signInUnlessBusiness, async (req: Request, res: Re
               EXISTS(SELECT 1 FROM story_reactions mine WHERE mine.story_id=s.id AND mine.user_id=$1) AS reacted
        FROM stories s ${personProfileJoin('s.user_id', 'up')} JOIN users u ON u.id=s.user_id
        LEFT JOIN businesses b ON b.id=s.business_id
-       WHERE s.expires_at > NOW() ${realFilter} ${kindSql(storyKind(req))} ${businessVisibleSql(req)}
-         AND ${notBlockedSql('$1', 's.user_id')}
+       WHERE s.expires_at > NOW() ${realFilter} ${kindSql(storyKind(req))} ${businessVisibleSql(req, '$1')}
+         AND ${notBlockedSql('$1', 's.user_id')} AND ${personalStorySql('$1')}
        ORDER BY s.created_at DESC LIMIT 200`,
       [req.user?.id ?? null],
     );
@@ -99,8 +118,8 @@ router.get('/user/:userId', optionalAuth, signInUnlessBusiness, async (req: Requ
       `SELECT s.*, ${businessColumns}, ${engagementColumns},
               EXISTS(SELECT 1 FROM story_reactions mine WHERE mine.story_id=s.id AND mine.user_id=$2) AS reacted
        FROM stories s JOIN users u ON u.id=s.user_id LEFT JOIN businesses b ON b.id=s.business_id
-       WHERE s.user_id=$1 AND s.expires_at > NOW() ${realFilter} ${kindSql(storyKind(req))} ${businessVisibleSql(req)}
-         AND ${notBlockedSql('$2', 's.user_id')}
+       WHERE s.user_id=$1 AND s.expires_at > NOW() ${realFilter} ${kindSql(storyKind(req))} ${businessVisibleSql(req, '$2')}
+         AND ${notBlockedSql('$2', 's.user_id')} AND ${personalStorySql('$2')}
        ORDER BY s.created_at DESC`,
       [req.params.userId, req.user?.id ?? null],
     );
@@ -118,9 +137,17 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
     if (business_id != null && business_id !== '') {
       const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
       const owned = uuid.test(business_id)
-        ? (await pool.query('SELECT id FROM businesses WHERE id=$1 AND owner_id=$2', [business_id, req.user!.id])).rows[0]
+        ? (await pool.query(
+          `SELECT id, ${liveBusinessSql('businesses.id')} AS live FROM businesses WHERE id=$1 AND owner_id=$2`,
+          [business_id, req.user!.id],
+        )).rows[0] as { id: string; live: boolean } | undefined
         : undefined;
       if (!owned) { res.status(404).json({ error: 'Business not found' }); return; }
+      // Nobody else can see a business without a live plan, so a story for it would reach no one.
+      if (!owned.live) {
+        res.status(403).json({ error: 'Renew your plan to post stories for this business.', code: 'BUSINESS_NOT_LIVE' });
+        return;
+      }
       businessId = business_id;
     }
     const { rows } = await pool.query(
@@ -134,8 +161,12 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
 router.post('/:id/view', requireAuth, async (req: Request, res: Response) => {
   try {
     if (!await visibleStory(req.params.id, req.user!.id)) { res.status(404).json({ error: 'Story not found or expired' }); return; }
-    await pool.query('INSERT INTO story_views (story_id, viewer_id) VALUES ($1,$2) ON CONFLICT DO NOTHING', [req.params.id, req.user!.id]);
-    await pool.query('UPDATE stories SET view_count=view_count+1 WHERE id=$1', [req.params.id]);
+    // One view per person: the count goes up only when this viewer is new (QA pass 3, T-17).
+    await pool.query(
+      `WITH added AS (INSERT INTO story_views (story_id, viewer_id) VALUES ($1,$2) ON CONFLICT DO NOTHING RETURNING story_id)
+       UPDATE stories SET view_count=view_count+1 WHERE id IN (SELECT story_id FROM added)`,
+      [req.params.id, req.user!.id],
+    );
     res.json({ success: true });
   } catch { res.status(500).json({ error: 'Failed to record view' }); }
 });
@@ -154,10 +185,23 @@ router.post('/:id/reactions', requireAuth, async (req: Request, res: Response) =
   } catch { res.status(500).json({ error: 'Failed to react to story' }); }
 });
 
+const MAX_STORY_REPLIES = 100;
+
+/** The newest replies, oldest first. `before` and `before_id` (the first reply you have) page back. */
 router.get('/:id/comments', requireAuth, async (req: Request, res: Response) => {
   try {
     if (!await visibleStory(req.params.id, req.user!.id)) { res.status(404).json({ error: 'Story not found or expired' }); return; }
-    const { rows } = await pool.query('SELECT * FROM story_comments WHERE story_id=$1 ORDER BY created_at ASC', [req.params.id]);
+    const before = readCursor(req.query.before, req.query.before_id);
+    if (before === undefined) { res.status(400).json({ error: 'before must be a date and before_id a reply id' }); return; }
+    const { rows } = await pool.query(
+      `SELECT * FROM (
+         SELECT sc.* FROM story_comments sc
+          WHERE sc.story_id=$1 AND ${notBlockedSql('$2', 'sc.author_id')}
+            ${before ? `AND (${cursorKeySql('sc')}) < ($4::timestamptz, $5::uuid)` : ''}
+          ORDER BY date_trunc('milliseconds', sc.created_at) DESC, sc.id DESC LIMIT $3
+       ) newest ORDER BY ${cursorKeySql('newest')}`,
+      [req.params.id, req.user!.id, readLimit(req.query.limit, MAX_STORY_REPLIES), ...(before ? [before.at, before.id] : [])],
+    );
     res.json(rows);
   } catch { res.status(500).json({ error: 'Failed to fetch story replies' }); }
 });

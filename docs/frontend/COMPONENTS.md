@@ -2,7 +2,7 @@
 
 > Standards for building components in `frontend-next/`.
 > Follow these so any developer can read, contribute, and extend without asking questions.
-> Last updated: 2026-12-22
+> Last updated: 2026-12-28
 
 ---
 
@@ -148,6 +148,10 @@ Before marking a component done:
 - [ ] Modals/dialogs trap focus and close on Escape key (shadcn/ui Dialog handles this)
 - [ ] Color is not the only indicator of state (also use text or icon)
 - [ ] Interactive elements are reachable by Tab key
+- [ ] A button with visible words has a name that contains them (WCAG 2.5.3 Label in Name): if it has an
+      `aria-label`, start it with the visible words, and keep a `{' '}` between words in separate elements so
+      they don't run together (the floating "Page Guide" and "AI Assistant" buttons, DECISIONS 2026-12-26, "Floating help and assistant buttons say the words they show")
+- [ ] A button that opens and closes a panel keeps one name and says its state with `aria-expanded`
 
 ---
 
@@ -225,6 +229,35 @@ never changes the video), dots, and the WAI-ARIA carousel pattern (decision
 2026-12-22).
 Re-render clips with `node scripts/promo/render.mjs` after editing
 `scripts/promo/scenes/` (decision 2026-11-11 in `project-brain/DECISIONS.md`).
+
+### Feed banner slider
+```tsx
+import FeedBanner from '@/components/feed/FeedBanner'
+
+<FeedBanner isAuthenticated={isAuthenticated} />
+```
+`FeedBanner` loads the slides that are on (`GET /api/banner-slides`) and shows
+`BUILT_IN_SLIDES` (`lib/bannerSlides.ts`) while they load or if the request
+fails. `BannerSlider` moves to the next slide every `SLIDE_MS` (6 s) and loops;
+it waits while a pointer or the focus is on it and while it is off screen, and
+stops for good once a person uses the arrows, a dot or a swipe, or opens a video.
+The title pill plays the video and holds the pause button (WCAG 2.2.2). An
+uploaded clip plays muted in the banner; a YouTube slide is its thumbnail until
+played, then a `youtube-nocookie.com` player loads in the window. Reduced motion
+or Save-Data: thumbnails only, no sliding. Dots up to 10 slides, then a counter.
+The banner's right side stays free for the phone in the clips (29%, at least
+102 px); below `sm`, Get Started sits above the title and long titles wrap to
+two lines. `e2e/feed-banner.spec.ts` checks this on every slide.
+The built-in clips are 960×360 cuts of the landing videos: remake them with
+`bash scripts/promo/banner-clips.sh` and bump the version in their names
+(decision 2026-12-27). Admins manage the slides in Admin → Banner slides
+(`components/admin/BannerSlidesPanel.tsx`): drag or ↑ ↓ to reorder, a switch per
+slide, Remove for their own slides only. Uploaded videos need `media-src` in
+`lib/csp.ts` (the API and Supabase Storage).
+
+The shared `Dialog`, `Sheet` and `AlertDialog` are `aria-modal="true"`: while
+one is open, `app/globals.css` hides the floating Page guide and AI buttons, so
+nothing covers the dialog's controls. A custom modal should set it too.
 
 ### Studio: Feed Spotlight and colours
 `FeedSpotlightPanel` (settings) and `FeedSpotlightPreview` (live card) open

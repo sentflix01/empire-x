@@ -56,6 +56,14 @@ afterEach(() => {
 });
 
 describe('POST /api/verification/documents', () => {
+  it('refuses a flood of form fields (QA pass 3, T-18)', async () => {
+    let req = request(app).post('/api/verification/documents');
+    for (let i = 0; i < 20; i++) req = req.field(`f${i}`, 'x');
+    const res = await req;
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe('LIMIT_FIELD_COUNT');
+  });
+
   it('stores the document privately and returns a reference, not a URL', async () => {
     const res = await uploadDoc('id');
     expect(res.status).toBe(201);

@@ -10,6 +10,7 @@
  */
 import pool from '../db/pool';
 import { isEmoji } from './emoji';
+import { PERSON_PROFILE_ORDER } from './personProfile';
 
 /** The quick row shown first; any single emoji is accepted (lib/emoji.ts). */
 export const REACTIONS = ['❤️', '👍', '😂', '😮', '😢', '👏', '🔥'] as const;
@@ -23,7 +24,8 @@ export function notBlockedSql(viewer: string, userCol: string): string {
 
 /** SQL: the viewer may see posts by the user in `authorCol` under that user's "who sees my posts". */
 export function authorVisibleSql(viewer: string | null, authorCol: string): string {
-  const setting = `COALESCE((SELECT vis.profile_visibility FROM user_profiles vis WHERE vis.user_id=${authorCol} LIMIT 1), 'public')`;
+  // Their own profile, not a business one: a business profile added later starts as 'public'.
+  const setting = `COALESCE((SELECT pp.profile_visibility FROM user_profiles pp WHERE pp.user_id=${authorCol} ORDER BY ${PERSON_PROFILE_ORDER} LIMIT 1), 'public')`;
   if (!viewer) return `${setting}='public'`;
   return `(${authorCol}=${viewer} OR ${setting}='public' OR (${setting}='followers' AND EXISTS (SELECT 1 FROM follows vf WHERE vf.follower_id=${viewer} AND vf.followed_id=${authorCol})))`;
 }

@@ -29,6 +29,9 @@ import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import { fillForWhiteText } from '@/lib/contrast';
 import { formatAmount } from '@/lib/money';
 import { loadUserProfiles, loadOwnerBusinesses } from '@/lib/api/batchedLookups';
+import FollowButton from '@/components/friends/FollowButton';
+import NoPosts from '@/components/profile/NoPosts';
+import { relationship, type Relationship } from '@/lib/socialApi';
 import { businessTypeLabel } from '@/lib/businessTypeLabel';
 
 /* ─── Types ─────────────────────────────────────────────────────────── */
@@ -74,6 +77,15 @@ function PersonalProfileEmbed({ profile }: any) {
   const { t } = useTranslation();
   const [posts, setPosts] = useState<any[]>([]);
   const [loadingPosts, setLoadingPosts] = useState(true);
+  const { user } = useAuth();
+  const [relation, setRelation] = useState<Relationship | null>(null);
+  const otherId = user?.id && user.id !== profile.user_id ? String(profile.user_id) : null;
+  useEffect(() => {
+    let live = true;
+    setRelation(null);
+    if (otherId) relationship(otherId).then((r) => { if (live) setRelation(r); }).catch(() => undefined);
+    return () => { live = false; };
+  }, [otherId]);
   const skills = (() => { try { return JSON.parse(profile?.skills || "[]"); } catch { return []; } })();
   const experience = (() => { try { return JSON.parse(profile?.experience || "[]"); } catch { return []; } })();
 
@@ -109,6 +121,10 @@ function PersonalProfileEmbed({ profile }: any) {
             <h1 className="font-display text-xl font-bold">{profile?.display_name}</h1>
             {profile?.is_verified && (
               <VerifiedBadge type={profile?.verification_type} size="lg" />
+            )}
+            {relation && !relation.blocked && !relation.blocked_me && (
+              <FollowButton userId={otherId!} name={profile?.display_name || ''} following={relation.following} requested={relation.requested}
+                onChange={(state) => setRelation({ ...relation, ...state })} />
             )}
           </div>
           {profile?.headline && (
@@ -170,7 +186,7 @@ function PersonalProfileEmbed({ profile }: any) {
           </div>
         ) : posts.length === 0 ? (
           <div className="bg-card rounded-2xl border border-border/50 p-8 text-center text-sm text-muted-foreground">
-            {t('profile.noPosts')}
+            <NoPosts relation={relation} />
           </div>
         ) : (
           <div className="space-y-3">

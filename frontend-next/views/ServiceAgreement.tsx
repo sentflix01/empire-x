@@ -112,6 +112,7 @@ function TermsContent() {
 const RETENTION: [string, string][] = [
   ['Account and profile', 'Until you delete your account. Then it is deleted or anonymised at once.'],
   ['Posts, comments, stories, reactions, follows, saved items and notifications', 'Until you delete them or your account. Stories are shown for 24 hours. Content our team removes is hidden at once and kept for 180 days after the decision or a closed appeal (1 year for child safety), even if you delete your account. Reported content is kept until its case ends.'],
+  ['Follow requests', 'Until the person answers or you cancel. A declined or cancelled request is kept for 30 days, then deleted. Deleted with your account.'],
   ['Your business page, website, products and uploaded photos', 'Until you delete them or your account. When you delete your account, they are erased at once. If a file cannot be deleted at that moment, we try again until it is gone. Anything in a past order, and products a customer reviewed, are emptied and hidden instead. A photo that another person also uses stays with their content. Reported or removed content stays hidden until its case ends.'],
   ['Bank details for getting paid, connections to other services and newsletter sign-ups on your website', 'Until you remove them or delete your account.'],
   ['Messages', 'Until you delete them or your account. Messages other people sent you stay in their account.'],

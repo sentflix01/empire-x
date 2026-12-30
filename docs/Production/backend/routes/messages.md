@@ -79,3 +79,16 @@ Chat REST layer backing Socket.IO: conversation lists, message history paginatio
 
 A group chat that contains a message under an active evidence hold cannot be deleted: 423 `EVIDENCE_HOLD`. Foreign keys cascade, so a delete would destroy the evidence. See
 `note/2026-12-24-qa-pass/README.md`, pass 2.
+
+## Who sees what (28 Dec 2026, QA pass 3, T-11 to T-15 and T-20)
+
+- Search, pins, reactions and Saved follow the message list: nothing you deleted for yourself, and nothing from before "Delete chat for me". Such a message answers 404. A site admin who is not in the chat still sees it for review.
+- Saved needs you to be in the chat, when saving and when listing.
+- In a direct chat, a block either way answers 403 for a new reaction, a pin and an unpin. Removing your own reaction still works.
+- `POST /inquiry` without a `business_id` waits in the receiver's Requests, unless they follow the sender.
+- `GET /conversations?business_id=` returns the chats of that business.
+
+## Pins (27 Dec 2026, QA pass 3, T-23 and T-14)
+
+- Direct chat: both people may pin and unpin. Group or channel: only a chat admin (or a site admin) may; others get 403. A pin shows for everyone, so a member or channel subscriber cannot change it.
+- At most 3 pinned messages per chat, enforced on the server: a fourth answers 409 `PIN_LIMIT`. The chat row is locked while pins are counted, so two pins at once cannot pass the cap. Pinning a message that is already pinned is not counted again.

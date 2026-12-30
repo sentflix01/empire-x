@@ -1,5 +1,5 @@
 'use client'
-import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocalizedSections } from "@/lib/useLocalizedSections";
 import { addItemLabel, ruleLabel, singular as singularLabel } from "@/lib/sectionText";
@@ -202,6 +202,8 @@ interface Props {
   sampleText?: ReadonlySet<string>;
   /** A list item moved or copied (its own Undo step in Studio). */
   onListChange?: (key: string, list: unknown[]) => void;
+  /** Another label for the first section's name field ("Business name" in Studio). */
+  heroTitleLabel?: string;
 }
 
 /** Tab identifiers for the builder top-level tabs */
@@ -570,10 +572,14 @@ export default function BuilderForm({ sampleText, onListChange, ...props }: Prop
   );
 }
 
-function BuilderFormInner({ activeSections, formData, onChange, showroomId }: Omit<Props, "sampleText">) {
+function BuilderFormInner({ activeSections, formData, onChange, showroomId, heroTitleLabel }: Omit<Props, "sampleText">) {
   const [activeTab, setActiveTab] = useState<BuilderTab>("content");
   const { t } = useTranslation();
   const { getSection } = useLocalizedSections();
+  const heroSection = getSection("hero");
+  const hero = useMemo(() => (heroSection && heroTitleLabel
+    ? { ...heroSection, fields: heroSection.fields.map(f => (f.key === "title" ? { ...f, label: heroTitleLabel } : f)) }
+    : heroSection), [heroSection, heroTitleLabel]);
 
   if (activeSections.length === 0) {
     return (
@@ -623,7 +629,7 @@ function BuilderFormInner({ activeSections, formData, onChange, showroomId }: Om
       {(activeTab === "content" || !showroomId) && (
         <div className="space-y-3 pb-6">
           {activeSections.map(secKey => {
-            const sec = getSection(secKey);
+            const sec = secKey === "hero" ? hero : getSection(secKey);
             if (!sec) return null;
 
             // Check if this section has a repeater field — if so and showroomId is

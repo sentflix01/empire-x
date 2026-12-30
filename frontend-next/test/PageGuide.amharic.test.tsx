@@ -30,6 +30,7 @@ describe('PageGuide language', () => {
     render(
       <>
         <nav data-page-guide="landing-nav">Account</nav>
+        <div data-page-guide="landing-preferences">Preferences</div>
         <PageGuide />
       </>,
     );

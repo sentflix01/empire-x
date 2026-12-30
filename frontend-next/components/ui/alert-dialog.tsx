@@ -22,6 +22,9 @@ const AlertDialogOverlay = React.forwardRef<any, any>(({ className, ...props }, 
 ))
 AlertDialogOverlay.displayName = AlertDialogPrimitive.Overlay.displayName
 
+// aria-modal: these are modal (Radix sets aria-hidden on the rest of the page but not aria-modal), and
+// app/globals.css hides the floating Page guide and AI buttons while an [aria-modal="true"] element is open;
+// without it they sat above every dialog and covered its controls (DECISIONS 2026-12-27, banner player).
 const AlertDialogContent = React.forwardRef<any, any>(({ className, ...props }, ref) => (
   <AlertDialogPortal>
     <AlertDialogOverlay />
@@ -32,7 +35,7 @@ const AlertDialogContent = React.forwardRef<any, any>(({ className, ...props }, 
         "fixed left-[50%] top-[50%] z-overlay grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border border-border bg-card p-6 text-card-foreground shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg",
         className
       )}
-      {...props}
+      aria-modal="true" {...props}
       style={{ ...props.style, backgroundColor: "hsl(var(--card))", color: "hsl(var(--card-foreground))" }} />
   </AlertDialogPortal>
 ))

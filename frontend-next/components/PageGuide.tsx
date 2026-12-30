@@ -8,7 +8,7 @@ import { X } from 'lucide-react';
 import { fetchFeatureFlag } from '@/lib/useFeatureFlag';
 import en from '@/locales/en.json';
 
-type GuideStep = { target: string; title: string; description: string };
+type GuideStep = { key: string; target: string; title: string; description: string };
 
 // ── Tour ID mapping ────────────────────────────────────────────────────────────
 /** Pages where the guide never opens by itself: it would cover the form (F-031). */
@@ -22,6 +22,19 @@ const NO_AUTO_OPEN = new Set(['LOGIN', 'REGISTER', 'FORGOT', 'RESET', 'LANDING']
  * guide button still opens any of them on request.
  */
 export const GUIDES_AUTO_OFF_KEY = 'nodbusiness_page_guides_auto_off';
+
+/**
+ * Already on screen inside a fixed header or bar. Scrolling to it cannot move
+ * it: Safari then scrolls the page behind it instead (24 Dec 2026).
+ */
+function pinnedInView(target: HTMLElement): boolean {
+  const box = target.getBoundingClientRect();
+  if (box.top < 0 || box.left < 0 || box.bottom > window.innerHeight || box.right > window.innerWidth) return false;
+  for (let el: HTMLElement | null = target; el; el = el.parentElement) {
+    if (getComputedStyle(el).position === 'fixed') return true;
+  }
+  return false;
+}
 
 function getTourId(pathname: string): string {
   if (pathname === '/landing' || pathname === '/') return 'LANDING';
@@ -91,12 +104,15 @@ type StepKey = keyof typeof en.tours.steps;
 type Translate = (key: string) => string;
 
 // ── buildSteps: all routes ─────────────────────────────────────────────────
+const stepMaker = (t: Translate): MakeStep => (key, target) => ({
+  key,
+  target,
+  title: t(`tours.steps.${key}.title`),
+  description: t(`tours.steps.${key}.description`),
+});
+
 function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideStep[] {
-  const make = (key: StepKey, target: string): GuideStep => ({
-    target,
-    title: t(`tours.steps.${key}.title`),
-    description: t(`tours.steps.${key}.description`),
-  });
+  const make = stepMaker(t);
   const tourId = getTourId(pathname);
 
   switch (tourId) {
@@ -155,11 +171,10 @@ function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideSte
       ];
     case 'EXPLORE':
       return [
-        make('exploreHeader',     '[data-page-guide="explore-header"]'),
+        make('exploreHeader',     '[data-page-guide="explore-trending"]'),
         make('exploreFeatured',   '[data-page-guide="explore-featured"]'),
-        make('exploreTrending',   '[data-page-guide="explore-trending"]'),
         make('exploreCategories', '[data-page-guide="explore-categories"]'),
-        make('exploreEnd',        '[data-page-guide="explore-header"]'),
+        make('exploreEnd',        '[data-page-guide="explore-trending"]'),
       ];
     case 'SEARCH':
       return [
@@ -197,7 +212,7 @@ function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideSte
         make('productCreatePrice',    '[data-page-guide="product-create-price"]'),
         make('productCreateStock',    '[data-page-guide="product-create-stock"]'),
         make('productCreatePublish',  '[data-page-guide="product-create-publish"]'),
-        make('productCreateEnd',      '[data-page-guide="product-create-title"]'),
+        make(pathname.startsWith('/products/edit') ? 'productEditEnd' : 'productCreateEnd',      '[data-page-guide="product-create-title"]'),
       ];
     case 'PRODUCT-SCAN':
       return [
@@ -264,7 +279,6 @@ function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideSte
     case 'FRIENDS':
       return [
         make('friendsHeader',      '[data-page-guide="friends-header"]'),
-        make('friendsTabs',        '[data-page-guide="friends-tabs"]'),
         make('friendsSuggestions', '[data-page-guide="friends-suggestions"]'),
         make('friendsFollowBtn',   '[data-page-guide="friends-follow-btn"]'),
         make('friendsEnd',         '[data-page-guide="friends-header"]'),
@@ -305,8 +319,8 @@ function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideSte
     case 'PROFILE-OTHER':
     case 'PROFILE-PUBLIC':
       return [
-        make('profileHeader',     '[data-page-guide="profile-header"]'),
-        make('profileViewToggle', '[data-page-guide="profile-view-toggle"]'),
+        make('profileOtherHeader', '[data-page-guide="profile-header"]'),
+        make('profileOtherToggle', '[data-page-guide="profile-view-toggle"]'),
       ];
     case 'PROFILE-EDIT':
       return [
@@ -355,7 +369,7 @@ function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideSte
         make('bizCreateLogo',        '[data-page-guide="biz-create-logo"]'),
         make('bizCreateColor',       '[data-page-guide="biz-create-color"]'),
         make('bizCreateSubmit',      '[data-page-guide="biz-create-submit"]'),
-        make('bizCreateEnd',         '[data-page-guide="biz-create-name"]'),
+        make(pathname === '/business/edit' ? 'bizEditEnd' : 'bizCreateEnd',         '[data-page-guide="biz-create-name"]'),
       ];
     case 'INVENTORY':
       return [
@@ -446,14 +460,67 @@ function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideSte
         make('devopsHealth', '[data-page-guide="devops-health"]'),
       ];
     default:
-      return [
-        make('header',      '[data-page-guide="app-header"]'),
-        make(isMobile ? 'mobileNavigation' : 'navigation',
-          `[data-page-guide="${isMobile ? 'mobile-navigation' : 'desktop-navigation'}"]`),
-        make('generic', '[data-page-guide="main-content"]'),
-      ];
+      return genericSteps(make, isMobile);
   }
 }
+
+type MakeStep = (key: StepKey, target: string) => GuideStep;
+
+/** The top bar, the menu and the page's heading: for pages without a guide of their own. */
+function genericSteps(make: MakeStep, isMobile: boolean): GuideStep[] {
+  return [
+    make('header',      '[data-page-guide="app-header"]'),
+    make(isMobile ? 'mobileNavigation' : 'navigation',
+      `[data-page-guide="${isMobile ? 'mobile-navigation' : 'desktop-navigation'}"]`),
+    make('generic', '[data-page-guide="main-content"]'),
+  ];
+}
+
+// ── What is on the page now ────────────────────────────────────────────────
+/** The first element for a step that is really shown (the phone and the computer version may both be in the page). */
+function findTarget(selector: string): HTMLElement | null {
+  if (!selector) return null;
+  const found = Array.from(document.querySelectorAll<HTMLElement>(selector))
+    .find((el) => typeof el.checkVisibility !== 'function' || el.checkVisibility({ visibilityProperty: true }));
+  if (!found) return null;
+  // The page's content as a whole is too big to point at: use its heading.
+  if (found.dataset.pageGuide === 'main-content') {
+    return found.querySelector<HTMLElement>('h1') ?? found.querySelector<HTMLElement>('button, a, input') ?? found;
+  }
+  // A long list of products: point at the first one.
+  if (found.dataset.pageGuide === 'marketplace-products' && found.getBoundingClientRect().height > 300) {
+    return found.firstElementChild instanceof HTMLElement ? found.firstElementChild : found;
+  }
+  return found;
+}
+
+/** The steps being shown, by key, and which one is open. */
+type View = { keys: string[]; key: string };
+
+/**
+ * Only steps whose control is on the page are listed, so the guide never waits
+ * on, counts or describes something that is not there (page guide audit PG-1 to
+ * PG-3, 29 Dec 2026). The open step stays open while the page changes; if it
+ * leaves the page, the nearest step that is still there takes over.
+ */
+function viewOf(tour: GuideStep[], fallback: GuideStep[], none: GuideStep, prev: View | null): View {
+  let shown = tour.filter((step) => findTarget(step.target));
+  if (shown.length === 0) shown = fallback.filter((step) => findTarget(step.target));
+  if (shown.length === 0) shown = [none];
+  const keys = shown.map((step) => step.key);
+  if (!prev) return { keys, key: keys[0] };
+  const at = prev.keys.indexOf(prev.key);
+  const key = [prev.key, ...prev.keys.slice(at + 1), ...prev.keys.slice(0, at).reverse()].find((k) => keys.includes(k)) ?? keys[0];
+  return key === prev.key && keys.join() === prev.keys.join() ? prev : { keys, key };
+}
+
+/** How often an open guide looks at the page again, for parts that load or move. */
+const REFRESH_MS = 250;
+/** How long a guide that opens by itself waits for the page's first control. */
+const AUTO_OPEN_WAIT_MS = 10_000;
+
+const sameBox = (a: DOMRect | null, b: DOMRect) =>
+  !!a && a.top === b.top && a.left === b.left && a.width === b.width && a.height === b.height;
 
 // ── PageGuide component ────────────────────────────────────────────────────
 export default function PageGuide() {
@@ -461,18 +528,30 @@ export default function PageGuide() {
   const { t } = useTranslation();
   const words = { launcher: t('tours.launcher'), next: t('tours.next'), back: t('tours.back'), skip: t('tours.skip'), done: t('tours.done') };
   const [isMobile, setIsMobile] = useState(false);
-  const steps = useMemo(() => buildSteps(pathname, t, isMobile), [pathname, t, isMobile]);
+  const tour = useMemo(() => buildSteps(pathname, t, isMobile), [pathname, t, isMobile]);
+  const fallback = useMemo(() => genericSteps(stepMaker(t), isMobile), [t, isMobile]);
+  const none = useMemo(() => stepMaker(t)('noGuide', ''), [t]);
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
-  const [index, setIndex] = useState(0);
+  const [view, setView] = useState<View | null>(null);
   const [rect, setRect] = useState<DOMRect | null>(null);
   // null until the first step is measured: the card stays transparent rather
   // than appearing at the top and jumping into place (layout shift).
   const [card, setCard] = useState<{ top: number; left: number } | null>(null);
   const dialogRef = useRef<HTMLElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
-  const retryRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const retryCountRef = useRef(0);
+  const tourRef = useRef(tour);
+  useEffect(() => { tourRef.current = tour; }, [tour]);
+
+  /** Open at the first step that is on the page now. */
+  const start = useCallback(() => {
+    setRect(null);
+    setCard(null);
+    setView(viewOf(tour, fallback, none, null));
+    setOpen(true);
+  }, [tour, fallback, none]);
+  const startRef = useRef(start);
+  useEffect(() => { startRef.current = start; }, [start]);
 
   // Per-tour storage keys
   const tourId = useMemo(() => getTourId(pathname), [pathname]);
@@ -490,6 +569,13 @@ export default function PageGuide() {
   useEffect(() => {
     setMounted(true);
     let active = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    // By itself it opens only once the page has something to point at.
+    const openWhenReady = (waited = 0) => {
+      if (!active) return;
+      if (tourRef.current.some((step) => findTarget(step.target))) { startRef.current(); return; }
+      if (waited < AUTO_OPEN_WAIT_MS) timer = setTimeout(() => openWhenReady(waited + REFRESH_MS), REFRESH_MS);
+    };
     void fetchFeatureFlag('page-guided-tours').then((enabledForUser) => {
       // The flag only decides whether the guide opens by itself; the launcher
       // always works (F-031, default off). Never open over a sign-in form.
@@ -500,84 +586,48 @@ export default function PageGuide() {
         const legacyDone = (tourId === 'LANDING' || tourId === 'FEED') &&
           localStorage.getItem(legacyKey) === 'true';
         if (localStorage.getItem(GUIDES_AUTO_OFF_KEY) === 'true') return;
-        if (!localStorage.getItem(tourKey) && !legacyDone) setOpen(true);
-      } catch { setOpen(true); }
+        if (!localStorage.getItem(tourKey) && !legacyDone) openWhenReady();
+      } catch { openWhenReady(); }
     }).catch(() => {});
-    return () => { active = false; };
-   
+    return () => { active = false; clearTimeout(timer); };
   }, [tourKey, tourId]);
 
   // Listen for open requests dispatched by the floating Page guide launcher button
   useEffect(() => {
-    const handler = () => { setIndex(0); setOpen(true); };
-    window.addEventListener('nodbusiness:open-page-guide', handler);
-    return () => window.removeEventListener('nodbusiness:open-page-guide', handler);
-  }, []);
+    window.addEventListener('nodbusiness:open-page-guide', start);
+    return () => window.removeEventListener('nodbusiness:open-page-guide', start);
+  }, [start]);
 
-  const current = steps[index];
-
-  // Clear any pending retry when step or open state changes
-  useEffect(() => {
-    if (retryRef.current) { clearTimeout(retryRef.current); retryRef.current = null; }
-    retryCountRef.current = 0;
-  }, [index, open]);
-
-  const advance = useCallback(() => {
-    setIndex(prev => {
-      if (prev >= steps.length - 1) return prev; // handled by close()
-      return prev + 1;
-    });
-  }, [steps.length]);
+  const steps = view?.keys ?? [];
+  const index = view ? steps.indexOf(view.key) : 0;
+  const current = view ? [...tour, ...fallback, none].find((step) => step.key === view.key) : undefined;
+  const target = current?.target ?? '';
 
   const updatePosition = useCallback((scrollTarget = false) => {
-    if (!open || !current) return;
-    let target = document.querySelector(current.target);
-
-    // Special handling for main-content pointing at its first meaningful child
-    if (target instanceof HTMLElement && target.dataset.pageGuide === 'main-content') {
-      target = target.querySelector('h1') ?? target.querySelector('button, a, input') ?? target;
-    }
-    if (target instanceof HTMLElement && target.dataset.pageGuide === 'marketplace-products' && target.getBoundingClientRect().height > 300) {
-      target = target.firstElementChild instanceof HTMLElement ? target.firstElementChild : target;
-    }
-
-    if (!(target instanceof HTMLElement)) {
-      // Wait-for-element retry: poll every 100ms up to 2000ms (20 retries)
-      if (retryCountRef.current < 20) {
-        retryCountRef.current += 1;
-        retryRef.current = setTimeout(() => updatePosition(scrollTarget), 100);
-      } else {
-        console.warn('PageGuide: target not found', current.target);
-        // Gracefully skip to next step
-        if (index < steps.length - 1) {
-          advance();
-        } else {
-          setRect(null);
-          // No target to anchor to: show the card near the top, centred.
-          setCard((prev) => prev ?? { top: 72, left: Math.max(16, (window.innerWidth - Math.min(360, window.innerWidth - 32)) / 2) });
-        }
-      }
+    const el = findTarget(target);
+    const width = Math.min(360, window.innerWidth - 32);
+    if (!el) {
+      // Only the "no guide here" card: near the top, centred, nothing highlighted.
+      setRect(null);
+      setCard((prev) => prev ?? { top: 72, left: Math.max(16, (window.innerWidth - width) / 2) });
       return;
     }
 
-    if (scrollTarget) target.scrollIntoView({
+    if (scrollTarget && !pinnedInView(el)) el.scrollIntoView({
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
       block: 'center',
       inline: 'nearest',
     });
 
     requestAnimationFrame(() => {
-      const bounds = target.getBoundingClientRect();
-      setRect(bounds);
-      const width = Math.min(360, window.innerWidth - 32);
+      const bounds = el.getBoundingClientRect();
+      setRect((prev) => (sameBox(prev, bounds) ? prev : bounds));
       const left = Math.max(16, Math.min(bounds.left + bounds.width / 2 - width / 2, window.innerWidth - width - 16));
       const below = bounds.bottom + 18;
-      const top = below + 210 < window.innerHeight ? below : Math.max(16, bounds.top - 230);
-      setCard({ top: Math.min(top, window.innerHeight - 220), left });
+      const top = Math.min(below + 210 < window.innerHeight ? below : Math.max(16, bounds.top - 230), window.innerHeight - 220);
+      setCard((prev) => (prev?.top === top && prev.left === left ? prev : { top, left }));
     });
-  }, [current, open, index, steps.length, advance]);
-
-  useEffect(() => { setIndex(0); }, [pathname]);
+  }, [target]);
 
   useEffect(() => {
     if (!open) return;
@@ -588,17 +638,27 @@ export default function PageGuide() {
     return () => {
       window.removeEventListener('resize', measure);
       window.removeEventListener('scroll', measure, true);
-      // Stop the wait-for-element retries too: they would otherwise keep
-      // polling for a target after the guide closed or the page changed.
-      if (retryRef.current) { clearTimeout(retryRef.current); retryRef.current = null; }
     };
   }, [open, updatePosition]);
 
+  // Parts of the page can load, move or go away while the guide is open.
+  useEffect(() => {
+    if (!open) return;
+    const refresh = () => {
+      setView((prev) => viewOf(tour, fallback, none, prev));
+      updatePosition(false);
+    };
+    refresh();
+    const timer = setInterval(refresh, REFRESH_MS);
+    return () => clearInterval(timer);
+  }, [open, tour, fallback, none, updatePosition]);
+
   const close = useCallback(() => {
     setOpen(false);
-    if (retryRef.current) { clearTimeout(retryRef.current); retryRef.current = null; }
     try { localStorage.setItem(tourKey, 'true'); } catch { /* storage disabled */ }
-    launcherRef.current?.focus();
+    // Focus goes back to the launcher without scrolling: the hidden launcher sits at the end of the page, and Safari
+    // scrolls a focused element into view, which jumped the visitor to the footer on closing.
+    launcherRef.current?.focus({ preventScroll: true });
   }, [tourKey]);
 
   /** Skip: close this guide and stop guides opening by themselves elsewhere. */
@@ -607,9 +667,9 @@ export default function PageGuide() {
     close();
   }, [close]);
 
-  const advanceStep = () => {
-    if (index >= steps.length - 1) { close(); return; }
-    setIndex(value => value + 1);
+  const move = (by: 1 | -1) => {
+    if (index + by >= steps.length) { close(); return; }
+    setView({ keys: steps, key: steps[Math.max(0, index + by)] });
   };
 
   useEffect(() => {
@@ -649,7 +709,7 @@ export default function PageGuide() {
     <button
       ref={launcherRef}
       type="button"
-      onClick={() => { setIndex(0); setOpen(true); }}
+      onClick={start}
       className="sr-only"
       aria-label={words.launcher}
     />
@@ -657,11 +717,11 @@ export default function PageGuide() {
 
   return <>
     {/* Visually hidden launcher — kept for accessibility and tests.
-        The visible launcher is the floating coin in AiAssistant.tsx. */}
+        The visible launcher is the floating button in AiAssistant.tsx. */}
     <button
       ref={launcherRef}
       type="button"
-      onClick={() => { setIndex(0); setOpen(true); }}
+      onClick={start}
       className="sr-only"
       aria-label={words.launcher}
     />
@@ -736,7 +796,7 @@ export default function PageGuide() {
               {index > 0 && (
                 <button
                   type="button"
-                  onClick={() => setIndex(value => value - 1)}
+                  onClick={() => move(-1)}
                   className="min-h-11 rounded-xl border border-border px-3 text-sm font-semibold hover:bg-secondary"
                 >
                   {words.back}
@@ -744,7 +804,7 @@ export default function PageGuide() {
               )}
               <button
                 type="button"
-                onClick={advanceStep}
+                onClick={() => move(1)}
                 className="min-h-11 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
               >
                 {index === steps.length - 1 ? words.done : words.next}

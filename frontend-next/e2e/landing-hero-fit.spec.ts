@@ -397,6 +397,10 @@ test('the page guide can be opened on request and closed by clicking outside it'
     await page.evaluate(() => window.dispatchEvent(new Event('nodbusiness:open-page-guide')));
     await expect(backdrop).toHaveCount(1, { timeout: 1000 });
   }).toPass({ timeout: 15_000 });
+  // The first step points at the fixed header, so the page must not scroll away under it.
+  await expect(page.locator('#page-guide-mask rect')).toHaveCount(2);
+  await page.waitForTimeout(700); // longer than a smooth scroll needs to show
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
   await backdrop.click({ position: { x: 5, y: 300 } });
   await expect(backdrop).toHaveCount(0);
   expect(await notCovered(page, '[data-testid="hero-start"]')).toBe(true);

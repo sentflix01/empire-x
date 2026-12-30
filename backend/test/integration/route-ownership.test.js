@@ -168,12 +168,9 @@ describe('route ownership and mass assignment boundaries', () => {
       .get('/api/friends/mutual').set('x-real-only', '1');
 
     expect(response.status).toBe(200);
-    expect(pool.query.mock.calls[0][0].match(/u\.is_seed=FALSE AND u\.is_demo=FALSE/g)).toHaveLength(2);
+    // One filter over every candidate (shared follows and follow-backs); the behaviour is in qaPass3LowFeed.db.test.js.
+    expect(pool.query.mock.calls[0][0].match(/u\.is_seed=FALSE AND u\.is_demo=FALSE/g)).toHaveLength(1);
   });
-
-
-
-
 
   it('does not let profile owners self-verify or change counters and identity', async () => {
     crud.getRecord.mockResolvedValue({ id: '259a1c56-43a1-43c3-80c3-ca7962bcd7fd', user_id: 'user-1' });
@@ -187,7 +184,10 @@ describe('route ownership and mass assignment boundaries', () => {
   });
 
   it('returns a public profile projection without personal phone, coordinates, or private JSON buckets', async () => {
-    pool.query.mockResolvedValue({ rows: [{ id: 'profile-2', user_id: 'cdea1179-dc24-420e-8d60-3e195283eb44', display_name: 'Public name' }] });
+    // No block between the two (QA pass 3, T-21 checks blocks before showing a profile).
+    pool.query.mockImplementation(async (sql) => (/FROM blocks/.test(sql)
+      ? { rows: [] }
+      : { rows: [{ id: 'profile-2', user_id: 'cdea1179-dc24-420e-8d60-3e195283eb44', display_name: 'Public name' }] }));
 
     const response = await request(buildApp(profiles, '/api/profiles')).get('/api/profiles/by-user/cdea1179-dc24-420e-8d60-3e195283eb44');
 

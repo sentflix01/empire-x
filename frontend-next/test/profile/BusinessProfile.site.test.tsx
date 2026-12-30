@@ -71,6 +71,15 @@ describe('pickPublishedSite', () => {
 });
 
 describe('BusinessProfile', () => {
+  it('shows the owner what customers see: no orders, figures or tools', async () => {
+    showroomFilter.mockResolvedValue([{ ...site, title: 'Old Website Name' }]);
+    render(<BusinessProfile profile={profile as never} business={{ ...business, business_category: 'Hospitality & Tourism' } as never} user={{ id: 'owner-1' } as never} isOwner />);
+    expect((await screen.findAllByText('Abebe Electronics')).length).toBeGreaterThan(0); // the business name, not the website's
+    expect(screen.queryByText('Old Website Name')).toBeNull();
+    expect(orderFilter).not.toHaveBeenCalled();
+    for (const name of [/Edit/, /Rooms/, /Tours/, /Analytics/, /Add Product/]) expect(screen.queryByRole('link', { name })).toBeNull();
+  });
+
   it("shows the business's published Studio site and buys through it", async () => {
     showroomFilter.mockResolvedValue([
       { ...site, id: 'site-1', business_id: 'biz-other', updated_at: '2026-10-17T00:00:00Z' },
@@ -91,12 +100,22 @@ describe('BusinessProfile', () => {
     expect((props.item as { title: string }).title).toBe('Phone Repair');
   });
 
-  it('links the owner to edit the Studio site', async () => {
+  it('keeps the logo in its small box, beside the business name', async () => {
+    showroomFilter.mockResolvedValue([]);
+    render(<BusinessProfile profile={profile} business={{ ...business, business_logo_url: 'https://cdn.example.com/logo.png' }} user={{ id: 'owner-1' }} isOwner />);
+
+    // SafeImage fills its nearest positioned parent; that must be the logo's own box, not the whole header bar.
+    const box = (await screen.findByAltText('Abebe Electronics')).closest('.relative')!;
+    expect(box.className).toMatch(/\bw-7 h-7\b/);
+    expect(box.textContent).toBe('');
+    expect(box.nextElementSibling?.textContent).toBe('Abebe Electronics');
+  });
+
+  it('links the owner to the live site', async () => {
     showroomFilter.mockResolvedValue([site]);
     render(<BusinessProfile profile={profile} business={business} user={{ id: 'owner-1' }} isOwner />);
 
     await screen.findByText('Phone Repair');
-    expect(screen.getByRole('link', { name: /Edit/ }).getAttribute('href')).toBe('/showroom/create?edit=site-2');
     expect(screen.getByRole('link', { name: /View site/ }).getAttribute('href')).toBe('/showroom/abebe-electronics');
   });
 

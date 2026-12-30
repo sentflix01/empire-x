@@ -48,3 +48,5 @@ Authentication and account lifecycle: register with OTP email verification, veri
 **Machine catalog:** `backend/api-catalog.json` (regenerate: `npm run docs:api`).
 
 **Contract:** follows the standard handler pipeline — see `../index.md`.
+
+**Emailed codes (27 Dec 2026, QA pass 3, T-1 and T-4):** `/verify-otp` and `/resend-otp` act only on accounts that are not verified yet; a verified or unknown email gets no code and the same answer as a wrong code (422 "Invalid verification code"), and resends are capped at 5 an hour per address (`OTP_RESENDS_PER_HOUR`). Sign-in with an emailed code goes only through `/login-code`. `/login-code/verify` and `/mfa/verify` count each try before comparing the code, so parallel guesses cannot pass the limits.

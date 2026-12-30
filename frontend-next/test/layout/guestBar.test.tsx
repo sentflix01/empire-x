@@ -4,6 +4,8 @@
  * - "Try the demo" replaces Join, so a guest can see a demo exists; it starts the demo;
  * - "Join free" stays in the guest banner;
  * - the last bottom-bar tab is Showrooms (public), not Friends (which needs an account).
+ * And (owner, 27 Dec 2026; DECISIONS 2026-12-27 "A language button for guests"): the guest's
+ * person icon in the top bar is a language button that opens the language picker.
  */
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, within, fireEvent, waitFor } from '@testing-library/react';
@@ -27,7 +29,10 @@ vi.mock('@/lib/api/client', () => ({
   storeToken: vi.fn(),
 }));
 vi.mock('@/lib/api/entities', () => ({ entities: { UserProfile: { filter: vi.fn().mockResolvedValue([]) } } }));
-vi.mock('@/components/i18n/LanguagePicker', () => ({ default: () => null, useLanguageShort: () => 'EN' }));
+vi.mock('@/components/i18n/LanguagePicker', () => ({
+  default: ({ open }: { open: boolean }) => (open ? <div role="dialog" aria-label="Choose a language" /> : null),
+  useLanguageShort: () => 'EN',
+}));
 vi.mock('@/components/PushPermissionBanner', () => ({ default: () => null }));
 vi.mock('@/components/layout/WorkspaceSwitcher', () => ({ default: () => null }));
 vi.mock('@/lib/ProfileViewContext', () => ({
@@ -57,5 +62,14 @@ describe('guest bars', () => {
     const bar = within(screen.getByRole('navigation', { name: 'Mobile navigation' }));
     expect(bar.getByRole('link', { name: 'Showrooms' })).toHaveAttribute('href', '/showrooms');
     expect(bar.queryByRole('link', { name: 'Friends' })).toBeNull();
+  });
+
+  it('puts a language button where the guest icon was, and it opens the language picker', () => {
+    render(<AppLayout><p>page</p></AppLayout>);
+    const button = screen.getByRole('button', { name: 'EN, Change language' });
+    expect(button).toHaveTextContent('EN');
+    expect(button.closest('header')?.querySelector('[role="img"][aria-label*="uest"]') ?? null).toBeNull();
+    fireEvent.click(button);
+    expect(screen.getByRole('dialog', { name: 'Choose a language' })).toBeInTheDocument();
   });
 });

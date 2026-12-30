@@ -23,3 +23,15 @@ Extracted facts (auto):
 ## 4. What does it touch?
 
 **Source:** `frontend-next/components/PageGuide.tsx`
+
+**Closing (27 Dec 2026):** focus goes back to the launcher with `focus({ preventScroll: true })`. The hidden
+launcher sits at the end of the page and Safari scrolls a focused element into view, so closing the guide used to
+jump the visitor to the footer (seen as the WebKit landing e2e "closed by clicking outside it" failing on #547
+and #550). Test: `test/PageGuide.test.tsx`, "gives focus back to its launcher without scrolling".
+
+**Which steps are shown (29 Dec 2026):** `viewOf` keeps only steps whose control is on the page and visible
+(`findTarget`, `checkVisibility`), then falls back to `genericSteps`, then to the single `noGuide` card. An open guide
+runs it again every 250 ms; if the open step leaves the page, the nearest one still there takes over. Before, each
+missing control was waited for 2 s over a dark screen, and Back could not get past it
+(`note/2026-12-29-page-guide-audit/README.md`, PG-1 to PG-3). Tests: `test/PageGuide.steps.test.tsx`.
+A new step needs its `data-page-guide` marker on the exact control, or it is never shown.
