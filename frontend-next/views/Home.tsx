@@ -270,7 +270,7 @@ function Home() {
           <CreatePostForm user={user} onPostCreated={handlePostCreated} />
         </div>
       )}
-      <FeedBanner isAuthenticated={isAuthenticated} />
+      <FeedBanner getStartedHref={isGuest ? '/register' : user?.has_business === false ? '/showroom/create' : null} />
 
       {/* Company-owned announcements. This is intentionally separate from user profile/post tickers. */}
       <div data-page-guide="feed-content"><CompanyAnnouncementTicker /></div>

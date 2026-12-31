@@ -6,7 +6,7 @@
  * - uploaded videos and YouTube slides play silently in the banner (YouTube since 30 Dec 2026,
  *   from youtube-nocookie.com, only while shown and on screen); opened, they play with sound;
  * - with reduced motion: thumbnails only, no auto-sliding and no pause;
- * - signed-in people keep "Get started"; guests have no "Join free";
+ * - "Get Started" is for guests and people without a business (31 Dec 2026);
  * - the nine built-in slides name the landing page's videos, with captions.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
@@ -55,7 +55,7 @@ const title = () => screen.getByTestId('banner-title').textContent;
 
 describe('Feed banner slider', () => {
   it('slides by itself, and the pause button stops it', () => {
-    render(<BannerSlider slides={SLIDES} isAuthenticated={false} />);
+    render(<BannerSlider slides={SLIDES} getStartedHref={null} />);
     expect(title()).toBe('Build your mini website');
     act(() => { vi.advanceTimersByTime(SLIDE_MS); });
     expect(title()).toBe('Order and pay the shop');
@@ -66,7 +66,7 @@ describe('Feed banner slider', () => {
   });
 
   it('moves with the arrows and dots, wraps around, and stops sliding by itself', () => {
-    render(<BannerSlider slides={SLIDES} isAuthenticated={false} />);
+    render(<BannerSlider slides={SLIDES} getStartedHref={null} />);
     fireEvent.click(screen.getByRole('button', { name: 'Previous video' }));
     expect(title()).toBe('Selling tools');
     fireEvent.click(screen.getByRole('button', { name: 'Next video' }));
@@ -80,7 +80,7 @@ describe('Feed banner slider', () => {
   });
 
   it('slides by default, and play starts the slides again after a pause', () => {
-    render(<BannerSlider slides={SLIDES} isAuthenticated={false} />);
+    render(<BannerSlider slides={SLIDES} getStartedHref={null} />);
     const pause = screen.getByTestId('banner-pause');
     expect(screen.getByTestId('banner-position').contains(pause)).toBe(true);
     // As on a phone: the tap also leaves a pointer and the focus on the banner.
@@ -92,7 +92,7 @@ describe('Feed banner slider', () => {
   });
 
   it('stops only the slides with the button: the video shown plays on', () => {
-    render(<BannerSlider slides={SLIDES} isAuthenticated={false} />);
+    render(<BannerSlider slides={SLIDES} getStartedHref={null} />);
     const clip = screen.getByTestId('banner-clip') as HTMLVideoElement;
     vi.mocked(clip.pause).mockClear();
     fireEvent.click(screen.getByTestId('banner-pause'));
@@ -102,7 +102,7 @@ describe('Feed banner slider', () => {
   });
 
   it('one click on the video stops it and keeps the slide; another plays it and slides on', () => {
-    render(<BannerSlider slides={SLIDES} isAuthenticated={false} />);
+    render(<BannerSlider slides={SLIDES} getStartedHref={null} />);
     const clip = screen.getByTestId('banner-clip') as HTMLVideoElement;
     vi.mocked(clip.pause).mockClear();
     fireEvent.click(screen.getByRole('button', { name: 'Pause the video: Build your mini website' }), { detail: 1 });
@@ -122,14 +122,14 @@ describe('Feed banner slider', () => {
   });
 
   it('the slides button also starts a stopped video, and a stopped video is not remembered', () => {
-    const first = render(<BannerSlider slides={SLIDES} isAuthenticated={false} />);
+    const first = render(<BannerSlider slides={SLIDES} getStartedHref={null} />);
     fireEvent.click(screen.getByTestId('banner-surface'), { detail: 1 });
     expect(localStorage.getItem('nodbusiness_banner_paused')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Play the slides' }));
     expect(screen.getByRole('button', { name: /^Pause the video/ })).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('banner-surface'), { detail: 0 });
     first.unmount();
-    render(<BannerSlider slides={SLIDES} isAuthenticated={false} />);
+    render(<BannerSlider slides={SLIDES} getStartedHref={null} />);
     expect(screen.getByRole('button', { name: /^Pause the video/ })).toBeInTheDocument();
   });
 
@@ -137,7 +137,7 @@ describe('Feed banner slider', () => {
     const request = vi.fn(() => Promise.resolve());
     window.HTMLVideoElement.prototype.requestFullscreen = request;
     try {
-      render(<BannerSlider slides={SLIDES} isAuthenticated={false} />);
+      render(<BannerSlider slides={SLIDES} getStartedHref={null} />);
       const surface = screen.getByTestId('banner-surface');
       fireEvent.click(surface, { detail: 1 });
       await act(async () => { fireEvent.click(surface, { detail: 2 }); });
@@ -158,7 +158,7 @@ describe('Feed banner slider', () => {
     const request = vi.fn(() => Promise.resolve());
     window.HTMLElement.prototype.requestFullscreen = request;
     try {
-      render(<BannerSlider slides={SLIDES} isAuthenticated={false} />);
+      render(<BannerSlider slides={SLIDES} getStartedHref={null} />);
       await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Play: Build your mini website' })); });
       expect(request.mock.contexts[0]).toBe(screen.getByTestId('banner-player-video'));
       await act(async () => { document.dispatchEvent(new Event('fullscreenchange')); });
@@ -174,7 +174,7 @@ describe('Feed banner slider', () => {
   it('keeps the video in the player window where the browser refuses full screen', async () => {
     window.HTMLElement.prototype.requestFullscreen = vi.fn(() => Promise.reject(new TypeError('refused')));
     try {
-      render(<BannerSlider slides={SLIDES} isAuthenticated={false} />);
+      render(<BannerSlider slides={SLIDES} getStartedHref={null} />);
       await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Play: Build your mini website' })); });
       expect(screen.getByRole('dialog')).toBeInTheDocument();
       expect(screen.getByTestId('banner-player-video')).toBeInTheDocument();
@@ -184,22 +184,22 @@ describe('Feed banner slider', () => {
   });
 
   it('keeps the slides stopped on the next visit, until play is pressed', () => {
-    const first = render(<BannerSlider slides={SLIDES} isAuthenticated={false} />);
+    const first = render(<BannerSlider slides={SLIDES} getStartedHref={null} />);
     fireEvent.click(screen.getByTestId('banner-pause'));
     first.unmount();
-    const second = render(<BannerSlider slides={SLIDES} isAuthenticated={false} />);
+    const second = render(<BannerSlider slides={SLIDES} getStartedHref={null} />);
     act(() => { vi.advanceTimersByTime(SLIDE_MS * 2); });
     expect(title()).toBe('Build your mini website');
     expect((screen.getByTestId('banner-clip') as HTMLVideoElement).autoplay).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Play the slides' }));
     second.unmount();
-    render(<BannerSlider slides={SLIDES} isAuthenticated={false} />);
+    render(<BannerSlider slides={SLIDES} getStartedHref={null} />);
     act(() => { vi.advanceTimersByTime(SLIDE_MS); });
     expect(title()).toBe('Order and pay the shop');
   });
 
   it('moves with a swipe', () => {
-    render(<BannerSlider slides={SLIDES} isAuthenticated={false} />);
+    render(<BannerSlider slides={SLIDES} getStartedHref={null} />);
     const area = screen.getByRole('group', { name: /Slide 1 of 3/ }).parentElement!;
     fireEvent.touchStart(area, { touches: [{ clientX: 300, clientY: 100 }] });
     fireEvent.touchEnd(area, { changedTouches: [{ clientX: 200, clientY: 105 }] });
@@ -207,7 +207,7 @@ describe('Feed banner slider', () => {
   });
 
   it('plays an uploaded clip silently, and loads YouTube only on its own slide', () => {
-    render(<BannerSlider slides={SLIDES} isAuthenticated={false} />);
+    render(<BannerSlider slides={SLIDES} getStartedHref={null} />);
     const clip = screen.getByTestId('banner-clip') as HTMLVideoElement;
     expect(clip.muted).toBe(true);
     expect(clip).toHaveAttribute('src', '/a.mp4');
@@ -222,7 +222,7 @@ describe('Feed banner slider', () => {
   });
 
   it('stopping the slides keeps the YouTube video playing', () => {
-    render(<BannerSlider slides={SLIDES} isAuthenticated={false} />);
+    render(<BannerSlider slides={SLIDES} getStartedHref={null} />);
     act(() => { vi.advanceTimersByTime(SLIDE_MS); });
     fireEvent.click(screen.getByRole('button', { name: 'Pause the slides' }));
     act(() => { vi.advanceTimersByTime(SLIDE_MS * 2); });
@@ -231,31 +231,32 @@ describe('Feed banner slider', () => {
   });
 
   it('a single slide has no slides button', () => {
-    render(<BannerSlider slides={[SLIDES[1]]} isAuthenticated={false} />);
+    render(<BannerSlider slides={[SLIDES[1]]} getStartedHref={null} />);
     expect(screen.getByTestId('banner-youtube')).toBeInTheDocument();
     expect(screen.queryByTestId('banner-pause')).toBeNull();
   });
 
-  it('with a YouTube slide, keeps everything off the video and one height for all slides', () => {
-    render(<BannerSlider slides={SLIDES} isAuthenticated />);
-    const frame = screen.getByTestId('banner-frame');
-    const tallClasses = frame.className;
-    expect(tallClasses).toContain('min-h-[200px]');
-    expect(frame.contains(screen.getByTestId('banner-controls'))).toBe(false);
-    expect(screen.getByTestId('banner-controls').className).not.toContain('absolute');
+  it('puts the title on an uploaded video, and under a YouTube player', () => {
+    render(<BannerSlider slides={SLIDES} getStartedHref="/register" />);
+    const frame = () => screen.getByTestId('banner-frame');
+    expect(frame().contains(screen.getByTestId('banner-title'))).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Next video' }));
+    // YouTube allows nothing in front of its player.
     expect(screen.getByTestId('banner-youtube')).toBeInTheDocument();
-    expect(screen.getByTestId('banner-frame').className).toBe(tallClasses);
+    expect(frame().contains(screen.getByTestId('banner-title'))).toBe(false);
+    expect(screen.getAllByTestId('banner-title')).toHaveLength(1);
+    expect(frame().className).toContain('min-h-[200px]');
   });
 
-  it('keeps the compact banner when no slide is a YouTube link', () => {
-    render(<BannerSlider slides={BUILT_IN_SLIDES} isAuthenticated={false} />);
-    expect(screen.getByTestId('banner-frame').className).toContain('aspect-[8/3]');
-    expect(screen.getByTestId('banner-controls').className).toContain('absolute');
+  it('keeps Get Started and the arrows in one row', () => {
+    render(<BannerSlider slides={SLIDES} getStartedHref="/register" />);
+    const row = screen.getByTestId('banner-controls');
+    expect(row.contains(screen.getByTestId('banner-position'))).toBe(true);
+    expect(within(row).getByRole('link', { name: 'Get Started' })).toHaveAttribute('href', '/register');
   });
 
   it('stops sliding once someone uses the YouTube player', () => {
-    render(<BannerSlider slides={SLIDES} isAuthenticated={false} />);
+    render(<BannerSlider slides={SLIDES} getStartedHref={null} />);
     act(() => { vi.advanceTimersByTime(SLIDE_MS); });
     const player = screen.getByTestId('banner-youtube');
     vi.spyOn(document, 'activeElement', 'get').mockReturnValue(player);
@@ -272,7 +273,7 @@ describe('Feed banner slider', () => {
       observe() {}
       disconnect() {}
     } as unknown as typeof IntersectionObserver;
-    render(<BannerSlider slides={[SLIDES[1]]} isAuthenticated={false} />);
+    render(<BannerSlider slides={[SLIDES[1]]} getStartedHref={null} />);
     act(() => notify([{ isIntersecting: false }]));
     expect(screen.queryByTestId('banner-youtube')).toBeNull();
     act(() => notify([{ isIntersecting: true }]));
@@ -281,13 +282,13 @@ describe('Feed banner slider', () => {
 
   it('with reduced motion never loads YouTube by itself', () => {
     reduced = true;
-    render(<BannerSlider slides={[SLIDES[1]]} isAuthenticated={false} />);
+    render(<BannerSlider slides={[SLIDES[1]]} getStartedHref={null} />);
     expect(document.querySelector('iframe')).toBeNull();
     expect(screen.getByTestId('banner-thumbnail')).toBeInTheDocument();
   });
 
   it('opens the full video with sound and captions from the title pill', () => {
-    render(<BannerSlider slides={SLIDES} isAuthenticated={false} />);
+    render(<BannerSlider slides={SLIDES} getStartedHref={null} />);
     fireEvent.click(screen.getByRole('button', { name: 'Play: Build your mini website' }));
     const video = screen.getByTestId('banner-player-video') as HTMLVideoElement;
     expect(video).toHaveAttribute('src', '/a-full.mp4');
@@ -297,7 +298,7 @@ describe('Feed banner slider', () => {
   });
 
   it('opens a YouTube slide with sound, and only one player, from youtube-nocookie.com', () => {
-    render(<BannerSlider slides={SLIDES} isAuthenticated={false} />);
+    render(<BannerSlider slides={SLIDES} getStartedHref={null} />);
     fireEvent.click(screen.getByRole('button', { name: 'Video 2: Order and pay the shop' }));
     fireEvent.click(screen.getByRole('button', { name: 'Play: Order and pay the shop' }));
     const frame = screen.getByTestId('banner-player-youtube');
@@ -308,7 +309,7 @@ describe('Feed banner slider', () => {
 
   it('with reduced motion shows thumbnails, does not slide, and has no pause', () => {
     reduced = true;
-    render(<BannerSlider slides={SLIDES} isAuthenticated={false} />);
+    render(<BannerSlider slides={SLIDES} getStartedHref={null} />);
     expect(screen.queryByTestId('banner-clip')).toBeNull();
     expect(screen.getByTestId('banner-thumbnail')).toHaveAttribute('src', '/a.webp');
     expect(screen.queryByRole('button', { name: 'Pause the slides' })).toBeNull();
@@ -316,24 +317,22 @@ describe('Feed banner slider', () => {
     expect(title()).toBe('Build your mini website');
   });
 
-  it('keeps Get started for signed-in people and has no Join free for guests', () => {
-    const { unmount } = render(<BannerSlider slides={SLIDES} isAuthenticated />);
-    expect(screen.getByRole('link', { name: 'Get Started' })).toHaveAttribute('href', '/showroom/create');
-    unmount();
-    render(<BannerSlider slides={SLIDES} isAuthenticated={false} />);
-    expect(screen.queryByRole('link', { name: /Get Started|Join free/i })).toBeNull();
+  it('has no Get Started for someone who has a business', () => {
+    render(<BannerSlider slides={SLIDES} getStartedHref={null} />);
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Next video' })).toBeInTheDocument();
   });
 
   it('shows Amharic titles in Amharic', async () => {
     await act(async () => { await i18n.changeLanguage('am'); });
-    render(<BannerSlider slides={SLIDES} isAuthenticated={false} />);
+    render(<BannerSlider slides={SLIDES} getStartedHref={null} />);
     expect(title()).toBe('ሚኒ ድህረ ገጽህን ፍጠር');
   });
 
-  it('shows a dot per slide for the nine built-in slides', () => {
-    render(<BannerSlider slides={BUILT_IN_SLIDES} isAuthenticated={false} />);
-    const dots = within(screen.getByTestId('banner-position')).getAllByRole('button', { name: /^Video \d/ });
-    expect(dots).toHaveLength(9);
+  it('shows a counter instead of dots for the nine built-in slides', () => {
+    render(<BannerSlider slides={BUILT_IN_SLIDES} getStartedHref={null} />);
+    expect(screen.getByTestId('banner-counter').textContent).toBe('1 / 9');
+    expect(within(screen.getByTestId('banner-position')).queryByRole('button', { name: /^Video \d/ })).toBeNull();
   });
 });
 
