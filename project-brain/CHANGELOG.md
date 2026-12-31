@@ -1,5 +1,20 @@
 # Project Brain Changelog
 
+## 2026-12-31 — Menus and side panels in Amharic
+
+- 117 lines approved: the sidebar, phone menu and bottom bar, right-hand panel, guest bar, language picker and "+" quick actions.
+  The Demo notice was written in the code; it is now in `shell` (`demo…`), English unchanged.
+- Corrected: "Friends" in the menu is ጓደኞች, as on its page; the search box said "tasks" instead of showrooms.
+- "AI Assistant" stays in English, as a name.
+
+## 2026-12-31 — Account settings and "My location" in Amharic
+
+- 123 lines approved: `/account` (`account`), two-factor sign-in (`mfa`), "My location" on `/privacy` (`locationSharing`), and
+  their menu names and tour steps. "Password" is ፓስወርድ everywhere, as in the rest of the app. English is unchanged.
+- The "show password" buttons on `/account` were 16 px; they are now 36 px (WCAG 2.2, 2.5.8).
+- Still in English: server error messages, times such as "5 minutes ago", Account standing, and the code step of signing in.
+- A native speaker should read the two-factor and location text before the production launch.
+
 ## 2026-12-31 — Email can be sent through Gmail over HTTPS
 
 - Render's free plan blocks the ports the current email setup uses (TD-031). The backend can now send through the Gmail API

@@ -42,3 +42,6 @@ Extracted facts (auto):
 **Live notifications (26 Dec 2026):** the effect that connects the socket runs when the signed-in user changes. The toast's
 "View" label is read through `useEffectEvent` (`viewLabel`) when a notification arrives, so it is always in the current
 language and a language change does not reconnect the socket.
+
+**Languages (31 Dec 2026):** the text comes from `shell`, `nav` and `common` in
+`locales/en.json` and is in Amharic. Test: `test/layout/menuLanguage.test.tsx`.
