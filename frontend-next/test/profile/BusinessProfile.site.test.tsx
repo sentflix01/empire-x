@@ -111,12 +111,12 @@ describe('BusinessProfile', () => {
     expect(box.nextElementSibling?.textContent).toBe('Abebe Electronics');
   });
 
-  it('links the owner to the live site', async () => {
+  it('shows the owner no My business controls: website link, plan or publishing', async () => {
     showroomFilter.mockResolvedValue([site]);
     render(<BusinessProfile profile={profile} business={business} user={{ id: 'owner-1' }} isOwner />);
 
     await screen.findByText('Phone Repair');
-    expect(screen.getByRole('link', { name: /View site/ }).getAttribute('href')).toBe('/showroom/abebe-electronics');
+    for (const name of [/View site/, /Edit website/, /Publish/, /Renew/, /Build/]) expect(screen.queryByRole('link', { name })).toBeNull();
   });
 
   it('falls back to the template sections when there is no published site', async () => {

@@ -25,7 +25,7 @@ this notice, GDPR Art. 13 and 14).
 | Category | What | Where it comes from (code) |
 |---|---|---|
 | Account | Email, name, password hash (bcrypt), Google account ID if "Sign in with Google", two-step sign-in settings | `backend/routes/auth.ts`, `backend/routes/mfa.ts` |
-| Profile and business | Photo, cover, bio, city or address you add, business name, contact phone and email, the bank or mobile-money accounts a seller chooses to show buyers | `user_profiles`, `businesses`, payment accounts |
+| Profile and business | Photo, cover, bio, city or address you add, business name, contact phone and email, the bank or mobile-money accounts a seller chooses to show buyers. Optional business details: contact links, legal name, manager's name, registration and license details (the owner chooses whether customers see the license and the manager's name) and a tax number, which only the owner and our team can see | `user_profiles`, `businesses`, `business_details`, payment accounts |
 | Content | Posts, comments, stories, reviews, listings, photos, polls, messages. Messages are stored in the database as plain text (provider disk encryption only), not end-to-end encrypted | `posts`, `comments`, `stories`, `messages` … |
 | Orders | Buyer name, phone, email, delivery address, notes; payment reference; receipt photo (private bucket, signed links to buyer and seller only) | `backend/routes/directOrders.ts`, `backend/lib/privateReceipts.ts` |
 | Identity verification (optional) | Photo of an ID document and a selfie, reviewed by an admin by eye; no face recognition | `backend/routes/verification.ts` (private bucket, 5-minute signed links) |

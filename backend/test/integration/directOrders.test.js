@@ -40,7 +40,7 @@ function mockCreate({ accounts = [{ id: 'a1' }] } = {}) {
   pool.connect.mockResolvedValueOnce(client);
   pool.query.mockImplementation(async (sql) => {
     if (/FROM products/.test(sql)) return { rows: [PRODUCT] };
-    if (/FROM businesses WHERE id/.test(sql)) return { rows: [{ id: 'biz-1', business_name: 'Shop', public_contact_fields: [], pickup_address: 'Back gate' }] };
+    if (/FROM businesses (b LEFT JOIN .+ )?WHERE (b\.)?id/.test(sql)) return { rows: [{ id: 'biz-1', business_name: 'Shop', public_contact_fields: [], pickup_address: 'Back gate' }] };
     if (/FROM business_payment_accounts/.test(sql)) return { rows: accounts };
     return { rows: [] };
   });

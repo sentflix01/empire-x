@@ -392,7 +392,7 @@ function Profile() {
                       <div className="flex items-center gap-2 flex-wrap">
                         <h1 className="font-display text-xl font-bold">{bizName}</h1>
                         {profile.is_verified && (
-                          <VerifiedBadge type={profile.verification_type} size="lg" />
+                          <VerifiedBadge type={profile.verification_type} size="lg" ofOwner />
                         )}
                         <Badge variant="outline" className="text-primary border-primary/30 text-[10px]">{shownBusiness?.business_category}</Badge>
                       </div>
@@ -406,7 +406,7 @@ function Profile() {
                       {businesses.length > 0 && (
                         <div className="mt-3">
                           <div className="flex items-center gap-2 mb-1.5">
-                            <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">{isOwner ? t('profile.myBusinesses') : t('profile.businessesHeading')}</span>
+                            <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">{t('profile.businessesHeading')}</span>
                           </div>
                           <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
                             {businesses.map(b => (

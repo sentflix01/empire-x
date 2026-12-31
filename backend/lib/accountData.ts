@@ -62,7 +62,7 @@ const EXPORT_TABLES: Array<[string, string]> = [
 const EXPORT_SHOP_TABLES: Array<[string, string[]]> = [
   ['room_types', []], ['tours', []], ['classes', []], ['appointment_services', []], ['appointment_staff', []],
   ['availability_rules', []], ['business_delivery_zones', []], ['business_quick_replies', []],
-  ['business_payment_accounts', []], ['gift_offers', []], ['gift_codes', ['code_hash']],
+  ['business_payment_accounts', []], ['business_details', []], ['gift_offers', []], ['gift_codes', ['code_hash']],
 ];
 
 /** Content removed on deletion: [table, owner column]. Order matters only for readability. */
@@ -142,7 +142,7 @@ export const PAID_MEMBERSHIP_OF_BUYER_SQL =
  * stay, because the business and website rows do: [table, SQL condition].
  */
 const BUSINESS_CONNECTIONS: Array<[string, string]> = [
-  ...['business_payment_accounts', 'business_api_keys', 'business_webhooks', 'loyalty_cards', 'memberships'].map((table): [string, string] =>
+  ...['business_payment_accounts', 'business_details', 'business_api_keys', 'business_webhooks', 'loyalty_cards', 'memberships'].map((table): [string, string] =>
     [table, 't.business_id IN (SELECT id FROM businesses WHERE owner_id = $1)']),
   ...['external_health_records', 'external_data_sources', 'showroom_newsletter_signups', 'waiting_list_entries'].map((table): [string, string] =>
     [table, 't.showroom_id IN (SELECT id FROM showrooms WHERE owner_id = $1)']),
