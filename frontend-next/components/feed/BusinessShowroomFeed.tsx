@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useStartChat } from '@/lib/messaging';
-import { getCategoryByValue } from '@/lib/businessTemplates';
+import { businessTypeLabel } from '@/lib/businessTypeLabel';
 import VerifiedBadge, { VerificationType } from '@/components/ui/VerifiedBadge';
 import PurchaseModal from '@/components/checkout/PurchaseModal';
 import SharedBookmarkButton from '@/components/ui/BookmarkButton';
@@ -24,7 +24,7 @@ import { businessToFeedBusiness, showroomToFeedBusiness, spotlightSectionsOf } f
 import { useTranslation } from 'react-i18next';
 import i18n from 'i18next';
 import { RatingSummary } from '@/components/ui/Stars';
-import DistanceRange from '@/components/ui/DistanceRange';
+import DistanceStepper from '@/components/ui/DistanceStepper';
 import { fetchBusinessFeed, type BusinessFeedSort, type FeedRelationship } from '@/lib/api/feed';
 import { useViewerLocation, type ViewerLocation } from '@/hooks/useViewerLocation';
 import { DemoBadge } from '@/components/profile/DemoBadge';
@@ -201,16 +201,16 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
       {/* Cover */}
       <div className="relative h-24 overflow-hidden" inert={preview || undefined}>
         {coverUrl
-          ? <NextImage src={coverUrl} alt={`${bizName}'s cover`} fill className="object-cover" unoptimized />
+          ? <NextImage src={coverUrl} alt={t('businessFeed.coverAlt', { name: bizName })} fill className="object-cover" unoptimized />
           : <div className="w-full h-full" style={{ background: `linear-gradient(135deg, ${color}, ${color}99)` }}>
               <div className="w-full h-full opacity-10" style={{
                 backgroundImage: 'repeating-linear-gradient(45deg,#fff 0,#fff 1px,transparent 0,transparent 50%)',
                 backgroundSize: '12px 12px',
               }} />
             </div>}
-        <span className="absolute top-2 right-2 flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium text-white bg-black/35 backdrop-blur-sm">
-          <CatIcon className="w-3 h-3" />
-          {category}
+        <span data-testid="biz-category" className="absolute top-2 right-2 flex max-w-[50%] items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium text-white bg-black/35 backdrop-blur-sm">
+          <CatIcon className="w-3 h-3 shrink-0" aria-hidden="true" />
+          <span className="truncate">{businessTypeLabel(biz) || t('nav.business')}</span>
         </span>
         {typeof distanceKm === 'number' && (
           <span data-testid="biz-distance" className="absolute top-2 left-2 flex items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-xs font-semibold text-white backdrop-blur-sm">
@@ -230,7 +230,7 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
                 <div className="w-14 h-14 rounded-xl border-4 border-white overflow-hidden shrink-0 shadow-sm"
                   style={{ backgroundColor: color }}>
                   {logoUrl
-                    ? <NextImage src={logoUrl} alt={`${bizName}'s logo`} width={40} height={40} className="w-full h-full object-cover" unoptimized />
+                    ? <NextImage src={logoUrl} alt={t('businessFeed.logoAlt', { name: bizName })} width={40} height={40} className="w-full h-full object-cover" unoptimized />
                     : <div className="w-full h-full flex items-center justify-center text-white font-bold text-lg">
                         {bizName.charAt(0)}
                       </div>}
@@ -294,7 +294,7 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
                       </div>
                     </div>
                     <p className="text-xs text-center text-muted-foreground mt-3 px-4">
-                      Scan with your phone camera to open this business showroom — no account needed
+                      {t('businessFeed.scanHint')}
                     </p>
                     <Link
                       href={visitPath}
@@ -316,7 +316,8 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
             />
           </div>
           <div className="flex shrink-0 gap-1.5 mb-1">
-            {viewer && ownerId && ownerId !== viewer.id && (
+            {/* Guests see it too: useStartChat sends them to sign in and back here. */}
+            {!preview && ownerId && ownerId !== viewer?.id && (
               <Button size="sm" variant="outline" className="rounded-full h-7 px-2.5 text-xs"
                 onClick={handleMessage} disabled={chat.busy} aria-label={t('businessFeed.messageName', { name: bizName })}>
                 {/* Icon only on small phones so the row fits inside the card. */}
@@ -326,7 +327,7 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
             <Link href={visitPath}>
               <Button size="sm" className="rounded-full h-7 text-xs text-white"
                 style={{ backgroundColor: fillForWhiteText(color) }}>
-                Visit <ArrowRight className="w-3 h-3 ml-1" />
+                {t('businessFeed.visit')} <ArrowRight className="w-3 h-3 ml-1" />
               </Button>
             </Link>
           </div>
@@ -484,23 +485,44 @@ interface BusinessShowroomFeedProps {
 }
 
 
-/** "Near you" / "Newest" for the Business feed. */
-function FeedSortSwitch({ sort, locating, onChange }: { sort: BusinessFeedSort; locating: boolean; onChange: (sort: BusinessFeedSort) => void }) {
+/**
+ * "Near you" / "Newest" for the Business feed. While "Near you" is on, its pill
+ * also holds the distance (− 10 km +), so the choice takes no row of its own.
+ */
+function FeedSortSwitch({ sort, locating, onChange, radius, onRadiusChange }: {
+  sort: BusinessFeedSort;
+  locating: boolean;
+  onChange: (sort: BusinessFeedSort) => void;
+  radius: number | null;
+  onRadiusChange: (km: number | null) => void;
+}) {
   const { t } = useTranslation();
-  const option = (value: BusinessFeedSort, label: string, icon: React.ReactNode) => (
-    <button
-      type="button"
-      aria-pressed={sort === value}
-      onClick={() => onChange(value)}
-      className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition ${sort === value ? 'bg-primary text-primary-foreground' : 'bg-secondary text-foreground hover:bg-secondary/80'}`}
-    >
-      {icon}{label}
-    </button>
-  );
+  const near = sort === 'nearest';
+  const pill = (on: boolean) => `rounded-full text-sm font-semibold transition ${on ? 'bg-primary text-primary-foreground' : 'bg-secondary text-foreground hover:bg-secondary/80'}`;
   return (
-    <div className="mb-3 flex items-center gap-2" role="group" aria-label={t('feed.sortBusinesses', 'Sort businesses')}>
-      {option('nearest', t('feed.nearYou', 'Near you'), locating ? <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" /> : <MapPin className="h-3.5 w-3.5" aria-hidden="true" />)}
-      {option('recent', t('feed.newest', 'Newest'), null)}
+    <div className="mb-3 flex flex-wrap items-center gap-2" role="group" aria-label={t('feed.sortBusinesses', 'Sort businesses')}>
+      <div className={`inline-flex items-center ${pill(near)}`}>
+        <button
+          type="button"
+          aria-pressed={near}
+          onClick={() => onChange('nearest')}
+          className={`inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full pl-3.5 ${near ? 'pr-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current' : 'pr-3.5'}`}
+        >
+          {locating
+            ? <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
+            : <MapPin className={`h-3.5 w-3.5 ${near ? 'max-[400px]:hidden' : ''}`} aria-hidden="true" />}
+          {t('feed.nearYou', 'Near you')}
+        </button>
+        {near && (
+          <>
+            <span className="h-4 w-px bg-current opacity-50" aria-hidden="true" />
+            <DistanceStepper id="feed-distance" value={radius} onChange={onRadiusChange} />
+          </>
+        )}
+      </div>
+      <button type="button" aria-pressed={sort === 'recent'} onClick={() => onChange('recent')} className={`inline-flex h-9 items-center px-3.5 ${pill(sort === 'recent')}`}>
+        {t('feed.newest', 'Newest')}
+      </button>
     </div>
   );
 }
@@ -714,10 +736,7 @@ export default function BusinessShowroomFeed({ profile, currentUser, businesses:
   // viewer can always look farther.
   const feedControls = isFeedMode ? (
     <>
-      <FeedSortSwitch sort={feedSort} locating={locationStatus === 'locating'} onChange={chooseSort} />
-      {feedSort === 'nearest' && (
-        <DistanceRange id="feed-distance" value={feedRadius} onChange={chooseRadius} allowAnywhere defaultKm={10} className="mb-3 rounded-2xl border border-border/50 bg-card p-3" />
-      )}
+      <FeedSortSwitch sort={feedSort} locating={locationStatus === 'locating'} onChange={chooseSort} radius={feedRadius} onRadiusChange={chooseRadius} />
       {feedSort === 'nearest' && locationStatus === 'fallback' && (
         <p className="mb-3 text-xs text-muted-foreground" role="status">{t('feed.defaultLocation', 'We could not get your location, so distances are from central Addis Ababa.')}</p>
       )}
@@ -806,7 +825,6 @@ export default function BusinessShowroomFeed({ profile, currentUser, businesses:
   const sections = parseSections(biz.business_sections as string | undefined);
   const hasBusiness = allBusinesses.length > 0 || profile!.has_business_profile || biz.business_description;
   const category = (biz.business_category as string | undefined) ?? 'other';
-  const categoryMeta = getCategoryByValue(category);
   const CatIcon = CAT_ICONS[category] ?? Store;
   const heroSection = sections.find(s => s.type === 'hero');
   const coverUrl = biz.business_cover_url as string | undefined;
@@ -827,7 +845,7 @@ export default function BusinessShowroomFeed({ profile, currentUser, businesses:
       {/* Cover */}
       <div className="relative h-28 overflow-hidden">
         {coverUrl
-          ? <NextImage src={coverUrl} alt={`${bizName}'s cover`} fill className="object-cover" unoptimized />
+          ? <NextImage src={coverUrl} alt={t('businessFeed.coverAlt', { name: bizName })} fill className="object-cover" unoptimized />
           : <div className="w-full h-full" style={{ background: `linear-gradient(135deg, ${themeColor}, ${themeColor}99)` }}>
               <div className="w-full h-full opacity-10" style={{
                 backgroundImage: 'repeating-linear-gradient(45deg,#fff 0,#fff 1px,transparent 0,transparent 50%)',
@@ -837,7 +855,7 @@ export default function BusinessShowroomFeed({ profile, currentUser, businesses:
         <div className="absolute top-3 right-3">
           <span className="flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium text-white bg-black/35 backdrop-blur-sm">
             <CatIcon className="w-3 h-3" />
-            {categoryMeta?.label ?? category}
+            {businessTypeLabel(biz as Business) || t('nav.business')}
           </span>
         </div>
       </div>
@@ -849,7 +867,7 @@ export default function BusinessShowroomFeed({ profile, currentUser, businesses:
             <div className="w-16 h-16 rounded-2xl border-4 border-white overflow-hidden shrink-0 shadow-sm"
               style={{ backgroundColor: fillForWhiteText(themeColor) }}>
               {logoUrl
-                ? <NextImage src={logoUrl} alt={`${bizName}'s logo`} width={48} height={48} className="w-full h-full object-cover" unoptimized />
+                ? <NextImage src={logoUrl} alt={t('businessFeed.logoAlt', { name: bizName })} width={48} height={48} className="w-full h-full object-cover" unoptimized />
                 : <div className="w-full h-full flex items-center justify-center text-white font-bold text-xl">
                     {bizName.charAt(0)}
                   </div>}
@@ -872,7 +890,7 @@ export default function BusinessShowroomFeed({ profile, currentUser, businesses:
             <Link href={`/profile/${profile!.user_id}?view=business`}>
               <Button size="sm" className="rounded-full h-8 text-xs text-white"
                 style={{ backgroundColor: fillForWhiteText(themeColor) }}>
-                Visit <ArrowRight className="w-3 h-3 ml-1" />
+                {t('businessFeed.visit')} <ArrowRight className="w-3 h-3 ml-1" />
               </Button>
             </Link>
           </div>

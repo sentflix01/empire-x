@@ -1,3 +1,4 @@
+import { copyLabel } from '@/lib/sectionCopies';
 import { getSectionType } from './builderSections';
 import { tx } from './tx';
 
@@ -50,7 +51,8 @@ export function findSamplePhotos(sections: unknown): string[] {
   list.forEach((section) => {
     if (!section || typeof section !== 'object') return;
     const type = String((section as Record<string, unknown>).type ?? '');
-    visit(section, sectionName(type) ?? (type.replace(/_/g, ' ') || tx('builder.publish.aSection', 'A section')), 0);
+    const name = sectionName(type) ?? (type.replace(/_/g, ' ') || tx('builder.publish.aSection', 'A section'));
+    visit(section, copyLabel(name, (section as Record<string, unknown>).copy), 0);
   });
   return [...found];
 }

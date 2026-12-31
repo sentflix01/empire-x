@@ -8,6 +8,7 @@
  * the switches, a dish's labels) from a Settings button in the item's toolbar.
  * Part 3: the catalogue product it sells.
  */
+import { baseKey, copyKey, copyNumber } from '@/lib/sectionCopies';
 import { getSectionType, type BuilderField, type RepeaterItemField } from '@/lib/builderSections';
 import { fieldRule } from '@/lib/builderFieldRules';
 
@@ -62,6 +63,10 @@ export const OFF_PAGE_WORDS: Readonly<Record<string, readonly string[]>> = {
   gift_cards: ['giftTitle', 'giftDesc'],
 };
 
+/** OFF_PAGE_WORDS for a key of Studio's, also for a copied section. */
+export const offPageWords = (sectionKey: string): readonly string[] =>
+  (OFF_PAGE_WORDS[baseKey(sectionKey)] ?? []).map((f) => copyKey(f, copyNumber(sectionKey)));
+
 /** By list field: each item's words the page never shows on its own (see OFF_PAGE_WORDS). */
 export const OFF_PAGE_ITEM_WORDS: Readonly<Record<string, readonly string[]>> = {
   items: ['optionsLabel', 'options', 'options2Label', 'options2', 'boxCoverage', 'minOrder', 'origin', 'process', 'grade', 'altitude', 'harvest', 'bags', 'score'],
@@ -81,7 +86,7 @@ const isText = (type: string) => type === 'text' || type === 'textarea';
  */
 export function pageWordFields(sectionKey: string, data: Record<string, unknown> | undefined, onPage: (key: string) => boolean): string[] {
   const sec = getSectionType(sectionKey);
-  const off = OFF_PAGE_WORDS[sectionKey] ?? [];
+  const off = offPageWords(sectionKey);
   return (sec?.fields ?? []).filter((f) => isText(f.type) && fieldRule(f.key, f.label).kind === 'text'
     && (off.includes(f.key) || filled(data?.[f.key])) && !onPage(f.key)).map((f) => f.key);
 }
@@ -96,7 +101,7 @@ export function pageWordFields(sectionKey: string, data: Record<string, unknown>
  */
 export function itemPageWordFields(listKey: string, itemFields: readonly RepeaterItemField[] | undefined, item: unknown, index: number,
   onPage: (key: string) => boolean, groupOn: Record<string, boolean> = {}): RepeaterItemField[] {
-  const off = OFF_PAGE_ITEM_WORDS[listKey] ?? [];
+  const off = OFF_PAGE_ITEM_WORDS[baseKey(listKey)] ?? [];
   const values = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
   return (itemFields ?? []).filter((x) => (!x.group || groupOn[x.group] !== false)
     && (x.type === 'choicePrices' || (isText(x.type) && (off.includes(x.key) || filled(values[x.key])) && !onPage(`${listKey}.${index}.${x.key}`))));

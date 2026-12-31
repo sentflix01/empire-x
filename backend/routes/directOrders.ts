@@ -60,6 +60,8 @@ import { ENQUIRY_KINDS, ENQUIRY_OPEN_DAYS, bookingMode, describeTransport, moveI
 import { MAX_DAYS_AHEAD as BOOKING_DAYS_AHEAD } from '../lib/slotAvailability';
 import { CheckoutError, assertDeliveryChosen, priceCheckout, reserveCouponUse, orderTitle, publicPricing, type CheckoutFeatures, type CheckoutInput, type LineInput } from '../lib/checkoutPricing';
 import { readIdempotencyKey, isIdempotencyConflict, sameOrderRequest, KEY_REUSED_MESSAGE, deriveOrderLinkToken, guestKeyExpired } from '../lib/idempotencyKey';
+import { isAdminWithMfa } from '../lib/adminMfa';
+import { recordAdminOverride } from '../lib/adminOverride';
 
 const router = Router();
 
@@ -262,7 +264,7 @@ async function primaryBusinessOf(sellerId: string): Promise<string | null> {
  * review, 2026-12-10).
  */
 const ENQUIRY_ONLY_SECTIONS: ReadonlySet<string> = new Set(['vehicles_for_sale', 'properties', 'animals']);
-export async function findWebsiteItem(sellerId: string, title: string, scope: { showroomId?: string | null; businessId?: string | null }, prefer?: (item: Record<string, unknown>) => boolean): Promise<{ priceText: string | null; item: Record<string, unknown> } | null> {
+export async function findWebsiteItem(sellerId: string, title: string, scope: { showroomId?: string | null; businessId?: string | null }, prefer: Array<(item: Record<string, unknown>) => boolean> = []): Promise<{ priceText: string | null; item: Record<string, unknown> } | null> {
   const sources: unknown[] = [];
   const { rows: sites } = await pool.query<{ sections: unknown }>(
     `SELECT sections FROM showrooms WHERE owner_id=$1 AND status='published' AND ($2::uuid IS NULL OR id=$2) AND ($3::uuid IS NULL OR business_id=$3)`,
@@ -299,7 +301,9 @@ export async function findWebsiteItem(sellerId: string, title: string, scope: { 
     Object.values(item).forEach((child) => visit(child, depth + 1));
   };
   sources.forEach((source) => visit(source, 0));
-  return (prefer && found.find((f) => prefer(f.item))) || found[0] || null;
+  // The first test that an item passes decides.
+  for (const test of prefer) { const hit = found.find((f) => test(f.item)); if (hit) return hit; }
+  return found[0] ?? null;
 }
 
 /**
@@ -349,10 +353,19 @@ router.post('/requests', guestLimiter, optionalAuth, async (req: Request, res: R
     // Of two items with the same name, the one the buyer saw: with picks (size, colour), the one whose
     // choices accept them; without, the one that has no choices.
     const sentPicks = !!body.choices && typeof body.choices === 'object' && !Array.isArray(body.choices) && Object.keys(body.choices).length > 0;
-    const item = await findWebsiteItem(sellerId, itemTitle, { showroomId, businessId: showroomId ? null : businessId }, (candidate) => {
+    const fits = (candidate: Record<string, unknown>) => {
       const fit = checkChoices(candidate, body.choices);
       return !('error' in fit) && (fit.choices.length > 0) === sentPicks;
-    });
+    };
+    // The price the buyer saw only picks between items of the same name, such as "Basic" in two price lists;
+    // the price that is recorded is always the website's own.
+    const seenPrice = text(body.listed_price, 60);
+    // A plan shows its period after the price ("3,000 ETB/month").
+    const showsPrice = (candidate: Record<string, unknown>, seen: string) => {
+      const price = String(candidate.price ?? '').trim();
+      return price !== '' && (seen === price || (seen.startsWith(price) && seen.slice(price.length).trim() === String(candidate.period ?? '').trim()));
+    };
+    const item = await findWebsiteItem(sellerId, itemTitle, { showroomId, businessId: showroomId ? null : businessId }, [(candidate) => fits(candidate) && seenPrice !== null && showsPrice(candidate, seenPrice), fits]);
     if (!item) { apiError.notFound(res, 'This item is not offered by the seller'); return; }
     // The unit, minimum, availability and repeat the owner set on the item (Agriculture audit F-002 to F-005, F-009).
     const [unitsOn, repeatsOn, lotsOn] = await Promise.all([
@@ -940,7 +953,10 @@ async function orderForUser(req: Request): Promise<Access | null> {
   const { rows } = await pool.query(`SELECT ${PUBLIC_ORDER_COLUMNS}, receipt_key FROM orders WHERE id=$1`, [req.params.id]);
   const order = rows[0] as Record<string, unknown> | undefined;
   if (!order) return null;
-  if (req.user!.role === 'admin') return { order, role: 'admin' };
+  if (isAdminWithMfa(req.user)) {
+    if (req.method !== 'GET') recordAdminOverride(req, [order.buyer_id, order.seller_id]);
+    return { order, role: 'admin' };
+  }
   if (order.seller_id === req.user!.id) return { order, role: 'seller' };
   if (order.buyer_id === req.user!.id) return { order, role: 'buyer' };
   return null;

@@ -13,6 +13,8 @@ import { checkTierLimit } from '../middleware/tierLimit';
 import { getRedis } from '../lib/redis';
 import logger from '../lib/logger';
 import type { Redis as RedisClient } from 'ioredis';
+import { isAdminWithMfa } from '../lib/adminMfa';
+import { recordAdminOverride } from '../lib/adminOverride';
 
 const router = Router({ mergeParams: true });
 
@@ -26,7 +28,8 @@ async function assertOwnership(req: Request, res: Response, next: NextFunction):
     const { showroomId } = req.params;
     const { rows } = await pool.query('SELECT owner_id FROM showrooms WHERE id=$1', [showroomId]);
     if (!rows.length) { res.status(404).json({ error: 'Showroom not found' }); return; }
-    if (rows[0].owner_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
+    if (rows[0].owner_id !== req.user!.id && !isAdminWithMfa(req.user)) { res.status(403).json({ error: 'Forbidden' }); return; }
+    recordAdminOverride(req, rows[0].owner_id);
     next();
   } catch (err) { next(err); }
 }
@@ -37,7 +40,7 @@ async function assertOwnership(req: Request, res: Response, next: NextFunction):
 // and deleting stay open so a downgraded owner can still clean up.
 const externalSourcesTier = checkTierLimit('external_data_sources');
 function requirePaidTier(req: Request, res: Response, next: NextFunction): void {
-  if (req.user!.role === 'admin') { next(); return; }
+  if (isAdminWithMfa(req.user)) { next(); return; }
   const body = (req.body ?? {}) as Record<string, unknown>;
   if (req.method === 'PUT' && Object.keys(body).length === 1 && body.is_enabled === false) { next(); return; }
   void externalSourcesTier(req, res, next);

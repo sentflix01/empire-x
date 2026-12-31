@@ -22,6 +22,8 @@ import { getBusinessSubscriptionAccess } from '../lib/businessSubscriptionPolicy
 import { businessViewGate, rejectViewGate } from '../lib/siteVisibility';
 import { isUuid, uuidParams } from '../lib/uuidParams';
 import { OUTCOME_MESSAGE, isServiceOnly, mentionsOutcome, screenForDisplay } from '../lib/healthReviews';
+import { isAdminWithMfa } from '../lib/adminMfa';
+import { recordAdminOverride } from '../lib/adminOverride';
 
 const router = Router({ mergeParams: true });
 // :businessId comes from the mount path, where router.param does not fire.
@@ -166,9 +168,10 @@ router.delete('/:reviewId', requireAuth, async (req: Request, res: Response) => 
   try {
     const { rows: [review] } = await pool.query('SELECT reviewer_id, status FROM business_reviews WHERE id = $1 AND business_id = $2', [reviewId, businessId]);
     if (!review) { res.status(404).json({ error: 'Review not found' }); return; }
-    if (review.reviewer_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
+    if (review.reviewer_id !== req.user!.id && !isAdminWithMfa(req.user)) { res.status(403).json({ error: 'Forbidden' }); return; }
+    recordAdminOverride(req, review.reviewer_id);
     // A hidden review stays: deleting it and writing a new one would undo the moderator's decision (QA 24 Dec 2026).
-    if (req.user!.role !== 'admin' && review.status !== 'visible') { res.status(409).json({ error: 'This review was hidden by a moderator and cannot be deleted or replaced. You can appeal the decision.', code: 'REVIEW_HIDDEN' }); return; }
+    if (!isAdminWithMfa(req.user) && review.status !== 'visible') { res.status(409).json({ error: 'This review was hidden by a moderator and cannot be deleted or replaced. You can appeal the decision.', code: 'REVIEW_HIDDEN' }); return; }
     if (await deletionHitsHold(pool, 'business_review', reviewId)) { res.status(423).json(HELD_FOR_REVIEW); return; }
     await pool.query('DELETE FROM business_reviews WHERE id = $1', [reviewId]);
     res.json({ deleted: true, ...(await recalculate(pool, businessId)) });

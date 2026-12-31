@@ -91,6 +91,10 @@ router.get([
   '/studio-inline-items',
   '/studio-inline-list-items',
   '/studio-section-drag',
+  '/section-backgrounds',
+  '/section-layouts',
+  '/section-copies',
+  '/site-pages',
   '/studio-add-missing-words',
   '/studio-inline-details',
   '/studio-words-menu',
@@ -102,6 +106,7 @@ router.get([
   '/studio-show-problems',
   '/website-history',
   '/my-business',
+  '/quick-actions',
 ], optionalAuth, async (req: Request, res: Response) => {
   const name = req.path.slice(1).replace(/-/g, '_') as Parameters<typeof isEnabled>[0];
   try {

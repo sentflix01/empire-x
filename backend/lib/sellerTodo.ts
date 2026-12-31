@@ -23,6 +23,9 @@ export const SELLER_TODO_SQL = {
 /** What needs an answer now, once per order: the number on the My business button. A booking still to come is information, not a task. */
 export const SELLER_URGENT_SQL = `(${SELLER_TODO_SQL.payments} OR ${SELLER_TODO_SQL.requests} OR ${SELLER_TODO_SQL.to_complete})`;
 
+/** ?todo=waiting on GET /api/orders: exactly the orders that number counts (the Orders entry of the quick actions menu). */
+export const WAITING_TODO = 'waiting';
+
 export type SellerTodo = keyof typeof SELLER_TODO_SQL;
 export const SELLER_TODOS = Object.keys(SELLER_TODO_SQL) as SellerTodo[];
 

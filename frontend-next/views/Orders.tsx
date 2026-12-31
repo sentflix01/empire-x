@@ -34,7 +34,7 @@ import { MessageCircle, type LucideIcon } from 'lucide-react';
 import { useStartChat } from '@/lib/messaging';
 import OrderBreakdown from '@/components/orders/OrderBreakdown';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { TODO_NAMES, type TodoName } from '@/lib/api/businessOverview';
+import { ORDER_FILTERS, type OrderFilter } from '@/lib/api/businessOverview';
 
 const STATUS_CONFIG: Record<string, { label: string; icon: LucideIcon; color: string }> = {
   pending:    { label: 'orders.status.pending',    icon: Clock,        color: "text-warning bg-warning-subtle border-warning/30" },
@@ -412,7 +412,7 @@ function Orders() {
   const router = useRouter();
   const query = useSearchParams();
   const salesLink = query.get('tab') === 'selling';
-  const todo: TodoName | undefined = salesLink ? TODO_NAMES.find((name) => name === query.get('todo')) : undefined;
+  const todo: OrderFilter | undefined = salesLink ? ORDER_FILTERS.find((name) => name === query.get('todo')) : undefined;
   const onlyBusiness = (salesLink && query.get('business')) || undefined;
   const filtered = Boolean(todo || onlyBusiness);
   // An order card in a chat links to /orders?order=<id>: show it.

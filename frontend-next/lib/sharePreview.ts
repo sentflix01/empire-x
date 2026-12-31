@@ -7,6 +7,8 @@
  * A page the API reports as not public (private business, unpublished or
  * hidden) is marked noindex so search engines drop it (decision §7).
  */
+import { isSitePage, sitePages } from '@/lib/sitePages';
+import { sectionList } from '@/lib/showroomSectionsCodec';
 import type { Metadata } from 'next';
 
 /** The API answered that this page is not public. */
@@ -57,10 +59,18 @@ function build(preview: Preview | typeof NOT_PUBLIC | null, pathname: string, fa
   };
 }
 
-export async function showroomMetadata(slug: string): Promise<Metadata> {
-  const preview = await loadPreview(`showroom/${encodeURIComponent(slug)}`);
-  return build(preview, `/showroom/${encodeURIComponent(slug)}`, 'Business on Nodbusiness');
+/** `page`: one of the website's other pages (lib/sitePages.ts), when the site has it now; else the address is Home's. */
+export async function showroomMetadata(slug: string, page?: string): Promise<Metadata> {
+  const path = `/showroom/${encodeURIComponent(slug)}`;
+  const [preview, site] = await Promise.all([loadPreview(`showroom/${encodeURIComponent(slug)}`), isSitePage(page) ? loadPublicShowroom(slug) : null]);
+  if (!preview || preview === NOT_PUBLIC || !preview.title || !isSitePage(page) || !sitePages(sectionList(site?.sections)).includes(page)) {
+    return build(preview, path, 'Business on Nodbusiness');
+  }
+  return build({ ...preview, title: `${PAGE_TITLES[page]} | ${preview.title}` }, `${path}/${page}`, 'Business on Nodbusiness');
 }
+
+/** In English, as every title in link previews and search results. */
+const PAGE_TITLES = { shop: 'Shop', menu: 'Menu', services: 'Services', work: 'Our work', about: 'About', contact: 'Contact' } as const;
 
 export async function productMetadata(id: string): Promise<Metadata> {
   const preview = await loadPreview(`product/${encodeURIComponent(id)}`);

@@ -8,6 +8,7 @@ import PostCard from "@/components/feed/PostCard";
 import type { Post } from "@/lib/api/entities";
 import CreatePostForm from "@/components/feed/CreatePostForm";
 import FeedModeTabs from "@/components/feed/FeedModeTabs";
+import { PAGE_ACTION_EVENT, pageActionWaiting } from "@/lib/quickActions";
 import { useFeatureFlag } from "@/lib/useFeatureFlag";
 import { StoriesProvider } from "@/components/stories/StoriesProvider";
 import { motion, AnimatePresence } from "framer-motion";
@@ -120,6 +121,14 @@ function Home() {
       // Clean URL without reloading
       window.history.replaceState({}, '', '/feed');
     }
+  }, []);
+
+  // Quick actions → Create a post: the Nearby map has no post box, so the feed comes back.
+  // The box then takes the request itself (CreatePostForm).
+  useEffect(() => {
+    const showPostBox = () => { if (pageActionWaiting('post')) setFilter((f) => (f === 'nearby' ? 'all' : f)); };
+    window.addEventListener(PAGE_ACTION_EVENT, showPostBox);
+    return () => window.removeEventListener(PAGE_ACTION_EVENT, showPostBox);
   }, []);
 
   // Once posts are loaded and highlight is set, scroll to the post

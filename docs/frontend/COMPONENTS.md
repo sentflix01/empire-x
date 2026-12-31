@@ -230,6 +230,15 @@ never changes the video), dots, and the WAI-ARIA carousel pattern (decision
 Re-render clips with `node scripts/promo/render.mjs` after editing
 `scripts/promo/scenes/` (decision 2026-11-11 in `project-brain/DECISIONS.md`).
 
+### Distance controls
+`components/ui/DistanceRange.tsx` is the full-width control (Search, Home map,
+Nearby). `components/ui/DistanceStepper.tsx` is the compact one for a toolbar:
+−, the distance, +, with the slider and "Anywhere" in a popup behind the
+distance. It takes its colours from its parent, so it can sit inside a pill (the
+Business feed's "Near you"). + at 100 km goes to "Anywhere"; − leaves it for
+`defaultKm`. Both report a change 400 ms after the last one. A non-modal popup
+that the floating buttons would cover sets `data-hides-launchers`.
+
 ### Feed banner slider
 ```tsx
 import FeedBanner from '@/components/feed/FeedBanner'
@@ -270,6 +279,13 @@ slide, Remove for their own slides only. Uploaded videos need `media-src` in
 The shared `Dialog`, `Sheet` and `AlertDialog` are `aria-modal="true"`: while
 one is open, `app/globals.css` hides the floating Page guide and AI buttons, so
 nothing covers the dialog's controls. A custom modal should set it too.
+
+### Quick actions button
+`QuickActions` (rendered by `AiAssistant`) is the round **+** button for signed-in people and its menu: a modal
+dialog with links, and the Page guide. An action that finishes on another page leaves a request with
+`requestPageAction()` (`lib/quickActions.ts`) and the page takes it with `usePageAction()`: the post box on the feed,
+New message in Messages. Entries are links, so `useUnsavedWarning` still asks before unsaved changes are lost.
+Decision 2026-12-30.
 
 ### Studio: Feed Spotlight and colours
 `FeedSpotlightPanel` (settings) and `FeedSpotlightPreview` (live card) open

@@ -3,6 +3,8 @@ import type { Request, Response } from 'express';
 import logger from '../lib/logger';
 import pool from '../db/pool';
 import { requireAuth } from '../middleware/auth';
+import { buyerVisibleProductSql } from '../lib/productVisibility';
+import { isUuid } from '../lib/uuidParams';
 
 const router = Router();
 
@@ -16,7 +18,7 @@ router.get('/', requireAuth, async (req: Request, res: Response) => {
        FROM cart_items ci JOIN products p ON p.id=ci.product_id
        LEFT JOIN showrooms s ON s.id=p.showroom_id
        LEFT JOIN businesses b ON b.id=COALESCE(p.business_id, s.business_id)
-       WHERE ci.user_id=$1 ORDER BY ci.created_at DESC`,
+       WHERE ci.user_id=$1 AND ${buyerVisibleProductSql('p', '$1')} ORDER BY ci.created_at DESC`,
       [req.user!.id],
     );
     const total = rows.reduce((sum, i) => sum + parseFloat(i.price as string) * (i.quantity as number), 0);
@@ -28,9 +30,13 @@ router.post('/add', requireAuth, async (req: Request, res: Response) => {
   const { product_id } = req.body as { product_id?: string };
   const quantity = Number((req.body as { quantity?: unknown }).quantity ?? 1);
   if (!product_id) { res.status(400).json({ error: 'product_id is required' }); return; }
+  if (!isUuid(product_id)) { res.status(404).json({ error: 'Product not found' }); return; }
   if (!Number.isInteger(quantity) || quantity < 1) { res.status(400).json({ error: 'quantity must be a whole number of at least 1' }); return; }
   try {
-    const { rows: products } = await pool.query('SELECT * FROM products WHERE id=$1', [product_id]);
+    const { rows: products } = await pool.query(
+      // Only a product the buyer may see: drafts, archived and removed ones answer 404 (audit NB-476).
+      `SELECT * FROM products p WHERE p.id=$1 AND ${buyerVisibleProductSql('p', '$2')}`, [product_id, req.user!.id],
+    );
     if (!products.length) { res.status(404).json({ error: 'Product not found' }); return; }
     const product = products[0] as Record<string, unknown>;
     // Count what is already in the cart, so repeated adds cannot pass the stock level.

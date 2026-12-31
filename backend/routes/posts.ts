@@ -25,6 +25,8 @@ import { auditActor, auditLog } from '../lib/auditLogger';
 import { ownProfileSql, personProfileJoin } from '../lib/personProfile';
 import { isUuid, uuidParams } from '../lib/uuidParams';
 import { cursorKeySql, readCursor, readLimit } from '../lib/commentCursor';
+import { isAdminWithMfa } from '../lib/adminMfa';
+import { recordAdminOverride } from '../lib/adminOverride';
 
 const router = Router();
 // Malformed IDs answer 404 instead of reaching Postgres (audit F-034).
@@ -226,7 +228,8 @@ router.put('/:id', requireAuth, async (req: Request, res: Response) => {
     const existing = await getRecord<{author_id:string; image_url:string|null; removed_at?:string|null}>('posts', req.params.id);
     // A post removed by moderators stays as it was (evidence); it is hidden from everyone.
     if (!existing || existing.removed_at) { res.status(404).json({ error: 'Post not found' }); return; }
-    if (existing.author_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
+    if (existing.author_id !== req.user!.id && !isAdminWithMfa(req.user)) { res.status(403).json({ error: 'Forbidden' }); return; }
+    recordAdminOverride(req, existing.author_id);
     const body = req.body as Record<string, unknown>;
     const allowed = ['content', 'image_url', 'post_type'] as const;
     const updates = Object.fromEntries(allowed.filter(key => body[key] !== undefined).map(key => [key, body[key]]));
@@ -264,7 +267,8 @@ router.delete('/:id', requireAuth, async (req: Request, res: Response) => {
     const existing = await getRecord<{author_id:string; removed_at?:string|null}>('posts', req.params.id);
     // Removed or hidden-for-review posts are evidence until the moderation purge (DECISIONS 2026-12-09, decision 8).
     if (!existing || existing.removed_at) { res.status(404).json({ error: 'Post not found' }); return; }
-    if (existing.author_id !== req.user!.id && req.user!.role !== 'admin') { res.status(403).json({ error: 'Forbidden' }); return; }
+    if (existing.author_id !== req.user!.id && !isAdminWithMfa(req.user)) { res.status(403).json({ error: 'Forbidden' }); return; }
+    recordAdminOverride(req, existing.author_id);
     if (await deletionHitsHold(pool, 'post', req.params.id)) { res.status(423).json(HELD_FOR_REVIEW); return; }
     // An admin removing someone else's post: a soft removal kept as evidence, with an audit row (QA pass 2 D-4).
     if (existing.author_id !== req.user!.id) {
@@ -580,8 +584,9 @@ router.delete('/:postId/comments/:commentId', requireAuth, async (req: Request, 
   try {
     const { rows } = await pool.query('SELECT c.author_id, c.parent_id, p.author_id AS post_author_id FROM comments c JOIN posts p ON p.id=c.post_id WHERE c.id=$1 AND c.post_id=$2 AND c.removed_at IS NULL AND p.removed_at IS NULL', [req.params.commentId, req.params.postId]);
     if (!rows.length) { res.status(404).json({ error: 'Comment not found' }); return; }
-    const mayDelete = rows[0].author_id === req.user!.id || rows[0].post_author_id === req.user!.id || req.user!.role === 'admin';
+    const mayDelete = rows[0].author_id === req.user!.id || rows[0].post_author_id === req.user!.id || isAdminWithMfa(req.user);
     if (!mayDelete) { res.status(403).json({ error: 'Forbidden' }); return; }
+    recordAdminOverride(req, [rows[0].author_id, rows[0].post_author_id]);
     if (await deletionHitsHold(pool, 'comment', req.params.commentId)) { res.status(423).json(HELD_FOR_REVIEW); return; }
     // Only an admin who is neither the comment's nor the post's author: a soft removal with an audit row (QA pass 2 D-4).
     if (rows[0].author_id !== req.user!.id && rows[0].post_author_id !== req.user!.id) {

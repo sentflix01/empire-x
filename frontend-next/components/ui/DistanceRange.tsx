@@ -3,7 +3,8 @@
  * DistanceRange — the viewer chooses how far around them to look, instead of
  * a fixed set of distances: a slider from 1 to 100 km with − / + buttons
  * (1 km steps up to 10 km, 5 km up to 50 km, then 10 km), and optionally
- * "Anywhere". Used by the Business feed ("Near you"), Search and the maps.
+ * "Anywhere". Used by Search and the maps; the Business feed uses the compact
+ * DistanceStepper, which shares the steps and the pause below.
  *
  * The slider moves freely; the chosen distance is reported once the viewer
  * stops (after a short pause), so dragging does not send a request per km.
@@ -25,6 +26,22 @@ export function previousDistance(km: number): number {
   return Math.max(DISTANCE_MIN_KM, Math.ceil(km / step) * step - step);
 }
 
+/** The distance shown now; `onChange` hears about it after a pause, or at once with `now`. */
+export function useSettledDistance(value: number | null, onChange: (km: number | null) => void, settleMs: number) {
+  const [km, setKm] = useState<number | null>(value);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => { setKm(value); }, [value]);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+
+  const choose = (next: number | null, now = false) => {
+    setKm(next);
+    if (timer.current) clearTimeout(timer.current);
+    if (now) { onChange(next); return; }
+    timer.current = setTimeout(() => onChange(next), settleMs);
+  };
+  return [km, choose] as const;
+}
+
 interface Props {
   /** Kilometres, or null for "Anywhere" (only with allowAnywhere). */
   value: number | null;
@@ -40,17 +57,7 @@ interface Props {
 
 export default function DistanceRange({ value, onChange, allowAnywhere = false, defaultKm = 10, id = 'distance-range', className = '', settleMs = 400 }: Props) {
   const { t } = useTranslation();
-  const [km, setKm] = useState<number | null>(value);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => { setKm(value); }, [value]);
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
-
-  const choose = (next: number | null, now = false) => {
-    setKm(next);
-    if (timer.current) clearTimeout(timer.current);
-    if (now) { onChange(next); return; }
-    timer.current = setTimeout(() => onChange(next), settleMs);
-  };
+  const [km, choose] = useSettledDistance(value, onChange, settleMs);
 
   const anywhere = km === null;
   const shown = km ?? defaultKm;

@@ -3,6 +3,9 @@ import client from '@/lib/api/client';
 
 export const TODO_NAMES = ['payments', 'requests', 'to_complete', 'bookings'] as const;
 export type TodoName = (typeof TODO_NAMES)[number];
+/** What Orders can be filtered by: one of the lists above, or everything that needs an answer now. */
+export const ORDER_FILTERS = [...TODO_NAMES, 'waiting'] as const;
+export type OrderFilter = (typeof ORDER_FILTERS)[number];
 export type TodoCounts = Record<TodoName, number>;
 
 export interface BusinessOverviewItem {
@@ -42,7 +45,7 @@ export function urgentCount(todo: TodoCounts): number {
 }
 
 /** Orders, showing exactly the orders a count on My business stands for. */
-export function todoOrdersHref(name: TodoName, businessId?: string): string {
+export function todoOrdersHref(name: OrderFilter, businessId?: string): string {
   const q = new URLSearchParams({ tab: 'selling', todo: name, ...(businessId ? { business: businessId } : {}) });
   return `/orders?${q.toString()}`;
 }

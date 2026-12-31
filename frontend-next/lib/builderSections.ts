@@ -1,3 +1,4 @@
+import { withCopies } from './sectionCopies';
 import { UNITS } from "./agriculture";
 /**
  * builderSections.ts
@@ -1106,9 +1107,8 @@ export const COLOR_PRESETS: [string, string][] = [
   ["#f39c12", "#e67e22"],
 ];
 
-export function getSectionType(key: string): SectionType | undefined {
-  return SECTION_TYPES.find(s => s.key === key);
-}
+/** The section type for a key of Studio's, also for a copy ("gallery~2", lib/sectionCopies.ts). */
+export const getSectionType: (key: string) => SectionType | undefined = withCopies((type) => SECTION_TYPES.find(s => s.key === type));
 
 // All 300 templates: 10 categories × 30 sub-templates
 export const BUILDER_CATEGORY_META = [

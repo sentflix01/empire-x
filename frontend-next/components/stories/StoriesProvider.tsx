@@ -1,7 +1,7 @@
 'use client';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import client from '@/lib/api/client';
-import { uploadFile } from '@/lib/uploadFile';
+import { postStory, STORY_ADDED_EVENT } from '@/lib/postStory';
 import { toast } from 'sonner';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
 import { useAuth } from '@/lib/AuthContext';
@@ -81,6 +81,12 @@ export function StoriesProvider({ mode, children }: { mode: 'personal' | 'busine
   }, [enabled, user]);
 
   useEffect(() => { void load(); }, [load]);
+  // A story added from the quick actions menu.
+  useEffect(() => {
+    const reload = () => { void load(); };
+    window.addEventListener(STORY_ADDED_EVENT, reload);
+    return () => window.removeEventListener(STORY_ADDED_EVENT, reload);
+  }, [load]);
 
   useEffect(() => {
     if (!user?.id) { setMyBusinesses([]); return; }
@@ -118,12 +124,7 @@ export function StoriesProvider({ mode, children }: { mode: 'personal' | 'busine
     if (!file) return;
     setAdding(true);
     try {
-      const url = await uploadFile(file);
-      await client.post('/api/stories', {
-        media_url: url,
-        media_type: file.type.startsWith('video') ? 'video' : 'image',
-        ...(targetBusiness.current ? { business_id: targetBusiness.current } : {}),
-      });
+      await postStory(file, targetBusiness.current);
       await load();
     } catch (error) {
       // For example 403 BUSINESS_NOT_LIVE: "Renew your plan to post stories for this business."

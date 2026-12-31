@@ -2,6 +2,8 @@ import pool from '../db/pool';
 import { BUILDER_SECTION_TIERS, businessTierMeetsRequirement, getBusinessSubscriptionAccess, getRequiredBusinessTier } from '../lib/businessSubscriptionPolicy';
 import { COMING_SOON_FEATURES, ENTERPRISE_PLAN, FEATURE_MIN_TIER, getPublicPlan, isBillingCurrency, isPlanKey, isTierSold, matchesPlanStripePrice, PLANS } from '../lib/subscriptionPlans';
 import { SECTION_TYPES } from '../../frontend-next/lib/builderSections';
+import { SITE_PAGES } from '../../frontend-next/lib/sitePages';
+import { MAX_OF_ONE_SECTION, REPEATABLE_SECTIONS } from '../../frontend-next/lib/sectionCopies';
 import { getSectionPlanRequirement } from '../../frontend-next/lib/sectionPlanRequirement';
 
 jest.mock('../db/pool', () => ({ __esModule: true, default: { query: jest.fn() } }));
@@ -127,6 +129,44 @@ describe('builder section subscription requirements', () => {
     for (const { key } of SECTION_TYPES) for (const kept of [[], [key]]) {
       expect([key, getSectionPlanRequirement([key], kept).tier]).toEqual([key, name[getRequiredBusinessTier([{ type: key }], kept)!]]);
     }
+  });
+
+  it('a photo behind a section needs Premium, a colour does not; Studio agrees', () => {
+    const site = (bg: Record<string, string>) => [{ type: 'hero' }, { type: 'about', ...bg }];
+    const photo = { bg: 'photo', bgPhoto: 'https://cdn.test/a.jpg' };
+    expect(getRequiredBusinessTier(site(photo))).toBe('premium');
+    expect(getRequiredBusinessTier([...site(photo), { type: 'rooms' }])).toBe('pro');
+    for (const bg of [{ bg: 'sand' }, { bg: 'photo' }, { bg: 'sand', bgPhoto: photo.bgPhoto }]) expect(getRequiredBusinessTier(site(bg as never))).toBe('normal');
+    expect(getSectionPlanRequirement(['hero', 'about'], null, { 'about.bg': 'photo', 'about.bgPhoto': photo.bgPhoto }).tier).toBe('premium');
+  });
+
+  it('the slides layout needs Premium; grid and list do not', () => {
+    const site = (look: string) => [{ type: 'hero' }, { type: 'items', look }];
+    expect(['slides', 'grid', 'list'].map((look) => getRequiredBusinessTier(site(look)))).toEqual(['premium', 'normal', 'normal']);
+    expect(getSectionPlanRequirement(['hero', 'items'], null, { 'items.look': 'slides' }).tier).toBe('premium');
+  });
+
+  it('using a section more than once needs Premium, up to five times, and only for types that can repeat', () => {
+    const uses = (type: string, n: number) => [{ type: 'hero' }, ...Array.from({ length: n }, () => ({ type }))];
+    expect([1, 2, 5, 6].map((n) => getRequiredBusinessTier(uses('gallery', n)))).toEqual(['normal', 'premium', 'premium', null]);
+    expect(getRequiredBusinessTier([...uses('gallery', 2), { type: 'rooms' }])).toBe('pro');
+    for (const type of ['hero', 'contact', 'loyalty_card', 'waiting_list', 'rooms', 'menu']) expect([type, getRequiredBusinessTier([{ type }, { type }])]).toEqual([type, null]);
+    // The server and Studio have the same list.
+    const { REPEATABLE_SECTIONS: server, MAX_OF_ONE_SECTION: max } = require('../lib/builderSectionRequirements');
+    expect([...server].sort()).toEqual([...REPEATABLE_SECTIONS].sort());
+    expect(max).toBe(MAX_OF_ONE_SECTION);
+    expect(getSectionPlanRequirement(['hero', 'gallery', 'gallery~2']).tier).toBe('premium');
+  });
+
+  it('several pages need Pro; below Pro everything is on one page again and nothing is lost', () => {
+    const { SITE_PAGES: server, sectionsForTier } = require('../lib/builderSectionRequirements');
+    expect(server).toEqual([...SITE_PAGES]);
+    const page = [{ type: 'hero', page: 'about' }, { type: 'menu', page: 'menu', look: 'x' }, { type: 'faq', page: 'nowhere' }];
+    expect(getRequiredBusinessTier(page)).toBe('pro');
+    expect(getRequiredBusinessTier([page[0], page[2]])).toBe('normal');
+    expect(sectionsForTier(page, 'pro')).toBe(page);
+    for (const tier of ['premium', 'freemium']) expect(sectionsForTier(page, tier)).toEqual([page[0], { type: 'menu', look: 'x' }, page[2]]);
+    expect(page[1].page).toBe('menu');
   });
 
   it('accepts the builder JSON payload and rejects malformed section data', () => {

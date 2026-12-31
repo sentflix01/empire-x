@@ -121,6 +121,10 @@ Authenticator-app codes (TOTP, RFC 6238: 6 digits, 30 s) with 10 one-time recove
 
 **Admins:** while `ADMIN_MFA_REQUIRED` is on (default in production), admin-only routes answer `403 { code: "MFA_SETUP_REQUIRED" }` until the admin turns it on in Settings. Not available in Demo.
 
+The same rule covers routes where an admin acts on someone else's data (posts, products, businesses, orders, chats, ID photos
+and so on): without two-factor sign-in the admin is treated like any other user and gets the usual `403` or `404`. Changes
+made this way, and opening someone's ID photos, are written to `audit_logs` as `admin.override` (`backend/lib/adminOverride.ts`).
+
 ---
 
 ### POST /api/auth/google
@@ -504,7 +508,8 @@ Delete product. Requires auth (must be seller or admin).
 ### GET /api/orders
 List orders (buyer or seller's orders). Requires auth.
 Optional: `buyer_id`, `seller_id`, `status`, and for the seller's own list `todo` (`payments` · `requests` ·
-`to_complete` · `bookings`: what waits for the seller, as counted by `GET /api/businesses/mine/overview`) and
+`to_complete` · `bookings`: what waits for the seller, as counted by `GET /api/businesses/mine/overview`; `waiting`: all that
+needs an answer now, as counted by `GET /api/businesses/mine/waiting-count`) and
 `business_id` (an order without one belongs to its product's business). **422:** unknown `todo` or malformed `business_id`.
 Returns `{ orders, next_cursor }`. Each order has its columns plus `product_images` and, for a booking with a chosen
 person, `staff_name` (the display name clients see), for a gift order `gift_kind` (`gift_card` or `package`), and `business_name` (the seller's business, for the buyer's card).
@@ -627,6 +632,12 @@ Placing an order (`POST /api/direct-orders` or `/cart`) at a shop with active de
 `delivery_method` (`pickup` or `delivery` with a zone): otherwise **422 `DELIVERY_REQUIRED`**, so an address can never
 skip the fee (review 2026-11-29). A quote may come before that choice.
 
+### Cart, saved products and price alerts
+
+`POST /api/cart/add`, `POST /api/wishlists` and `POST /api/wishlists/price-alerts` answer **404** for a product the buyer may
+not see: a draft, an archived product or one removed by a moderator. Sellers can still add their own. The lists leave such
+products out and show them again if they come back (`backend/lib/productVisibility.ts`).
+
 ### POST /api/direct-orders/cart
 Public (optional auth), same rate limit as orders; flag `multi_item_checkout`. One order for
 several products from one shop (audit F-003):
@@ -653,7 +664,8 @@ not a catalogue product (a service, package or best seller typed into a website 
   "delivery_address": "optional", "notes": "optional" }
 ```
 The item must appear (by name, case-insensitive) in that seller's published site, Business
-profile or profile business sections; otherwise **404**. Cars, flats and animals for sale
+profile or profile business sections; otherwise **404**. Optional `listed_price`: the price text the
+buyer saw, used only to choose between items with the same name; the recorded price is always the website's own. Cars, flats and animals for sale
 (`vehicles_for_sale`, `properties`, `animals` sections) are enquiry-only and never match (seventh review,
 2026-12-10). **201:** `{ order, access_token,
 order_url, business, payment_accounts }` with `status: "requested"`, no price, and
@@ -1056,6 +1068,8 @@ Only the product's seller or an admin may change them.
   `method` (`bank | mobile_money | other`), `provider_name`, `account_name`, `account_number`,
   `instructions`, `is_active`, `sort_order`.
 - `PUT /api/businesses/:id/payment-accounts/:accountId` and `DELETE /api/businesses/:id/payment-accounts/:accountId`: owner only.
+- Adding, changing or deleting a payment account is written to `audit_logs` (`payment_account.create`, `.update`, `.delete`),
+  with only the last 4 characters of the account number.
 - `GET /api/businesses/:id/checkout-info`: public seller details and active accounts, as above.
 
 Businesses and profiles expose only the contact fields listed in `public_contact_fields`.
