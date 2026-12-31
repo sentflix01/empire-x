@@ -35,6 +35,15 @@
 - Five approved texts said "sprout" for browser, "get up" for get notified and "friends" for likes (`push.subtitle`, `push.failed`
   and three under `profile`). They now use the app's usual words and the polite form. A native speaker should read them.
 
+## 2026-12-31 — Business details in Amharic
+
+- The 48 new texts of the business details (Edit on the business profile, the profile card, the legal name at checkout and
+  "Owner verified") have approved Amharic. The 197 older
+  texts of the same screens (form, business type groups, map, hours, reviews, profile page) were reviewed and approved too
+  (owner, 31 Dec 2026); 44 were corrected or newly written, such as "guest feeds", which said "guest foods".
+- Still drafts: deleting a business, in My business, because it is permanent and names refunds.
+- A native speaker should read them; the license, registration and tax words need the most care.
+
 ## 2026-12-31 — Privacy & Security and the delete-account window in Amharic
 
 - The `/privacy` page was written in English in the code. Its text is now in `privacyPage` (`locales/en.json`), English
