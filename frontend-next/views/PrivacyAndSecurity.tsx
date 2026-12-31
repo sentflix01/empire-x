@@ -4,12 +4,13 @@ import Link from 'next/link';
 import {
    Lock, Eye,
   ChevronRight, CheckCircle, AlertTriangle, FileText, Mail,
-  Database, UserX, ShieldCheck,
+  Database, UserX, ShieldCheck, MapPin,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Trans, useTranslation } from 'react-i18next';
 import client from '@/lib/api/client';
 import { Switch } from '@/components/ui/switch';
+import LocationSharingSettings from '@/components/settings/LocationSharingSettings';
 import DeleteAccountDialog from '@/components/account/DeleteAccountDialog';
 import { downloadMyData } from '@/lib/api/accountDeletion';
 import ErrorBoundary from '@/components/ErrorBoundary';
@@ -275,6 +276,13 @@ function PrivacyAndSecurityView() {
           onChange={v => savePrivacy({ show_reactions: v }, t('privacyPage.showReactionsSaved'))}
         />
       </Section>
+
+      {/* ── My location: private unless turned on, friends only (DECISIONS 2026-12-31) ── */}
+      <div id="location" className="scroll-mt-20">
+        <Section guide="privacy-location" title={t('locationSharing.title')} icon={MapPin} iconColor="text-success" iconBg="bg-success-subtle">
+          <LocationSharingSettings />
+        </Section>
+      </div>
 
       {/* ── Followers: remove one, so "My followers" posts stay with people you keep (QA pass 3, T-22) ── */}
       <div id="followers" className="scroll-mt-20">

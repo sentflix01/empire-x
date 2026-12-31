@@ -4,7 +4,7 @@
 > (`frontend-next/views/ServiceAgreement.tsx`). That text is what users see; this
 > page carries the same facts with the detail the team and counsel need. Change
 > both together.
-> **Last updated:** 2026-12-30 (YouTube videos in the feed banner play by themselves, §4; 2026-12-28: follow requests added to §9; 2026-12-27: YouTube videos in the feed banner; 2026-12-24: waiting lists, loyalty cards and memberships added; rebuilt from the code: audit NB-024, NB-025, NB-030,
+> **Last updated:** 2026-12-31 (personal location sharing with friends, §2, §4 and the retention table; 2026-12-30: YouTube videos in the feed banner play by themselves, §4; 2026-12-28: follow requests added to §9; 2026-12-27: YouTube videos in the feed banner; 2026-12-24: waiting lists, loyalty cards and memberships added; rebuilt from the code: audit NB-024, NB-025, NB-030,
 > NB-031; decision 2026-12-09 "Legal texts and community guidelines aligned with the
 > code"). A lawyer should review it before the production clone launches.
 
@@ -25,11 +25,11 @@ this notice, GDPR Art. 13 and 14).
 | Category | What | Where it comes from (code) |
 |---|---|---|
 | Account | Email, name, password hash (bcrypt), Google account ID if "Sign in with Google", two-step sign-in settings | `backend/routes/auth.ts`, `backend/routes/mfa.ts` |
-| Profile and business | Photo, cover, bio, city or address you add, business name, contact phone and email, the bank or mobile-money accounts a seller chooses to show buyers | `user_profiles`, `businesses`, payment accounts |
+| Profile and business | Photo, cover, bio, city or address you add, business name, contact phone and email, the bank or mobile-money accounts a seller chooses to show buyers. Optional business details: contact links, legal name, manager's name, registration and license details (the owner chooses whether customers see the license and the manager's name) and a tax number, which only the owner and our team can see | `user_profiles`, `businesses`, `business_details`, payment accounts |
 | Content | Posts, comments, stories, reviews, listings, photos, polls, messages. Messages are stored in the database as plain text (provider disk encryption only), not end-to-end encrypted | `posts`, `comments`, `stories`, `messages` … |
 | Orders | Buyer name, phone, email, delivery address, notes; payment reference; receipt photo (private bucket, signed links to buyer and seller only) | `backend/routes/directOrders.ts`, `backend/lib/privateReceipts.ts` |
 | Identity verification (optional) | Photo of an ID document and a selfie, reviewed by an admin by eye; no face recognition | `backend/routes/verification.ts` (private bucket, 5-minute signed links) |
-| Location | Device position when the person allows it, sent with a nearby search and not saved to the account. Enterprise businesses can share a live position, which is public to viewers of that business | `backend/routes/maps.ts`, `backend/routes/locations.ts` |
+| Location | Device position when the person allows it, sent with a nearby search and not saved. Only if the person turns on location sharing (off by default): the latest position, rounded to about 1 km, and the friends chosen to see it. Enterprise businesses can share a live position, which is public to viewers of that business | `backend/routes/maps.ts`, `backend/lib/locationSharing.ts`, `backend/routes/locations.ts` |
 | Plan payments | Plan, amount, currency, provider reference, status. Card data goes to Stripe or Chapa only | `backend/lib/subscriptionPayments.ts` |
 | Telegram (optional) | Telegram chat ID, notification on/off | `users.telegram_chat_id`, `backend/routes/telegram.ts` |
 | Technical and safety | IP address, browser, pages requested (server logs); error reports; sign-in and admin events with IP and user agent (`audit_logs`); internal events (`telemetry_events`); reports sent and received | `backend/lib/auditLogger.ts`, `backend/lib/moderation.ts` |
@@ -50,6 +50,8 @@ are ever added, they need opt-in consent first.
 ## 4. Who can see personal data
 
 - **Everyone:** public profile, posts, reviews, listings, business pages, a shared live location.
+- **Friends the person chooses** (all friends, or only picked ones): their area, about 1 km wide, while location sharing
+  is on. Off by default; never everyone (decision 2026-12-31).
 - **Sellers a buyer orders from:** name, phone, email, delivery address. If the seller
   connected their own system (business webhooks, `backend/routes/businessWebhooks.ts`),
   order details are sent there too.
@@ -142,6 +144,7 @@ decision entry and must be built before launch.
 | Waiting lists on a business website (name, phone or email) | Until 30 days after the business tells the person, or 12 months after joining; sooner if they leave the list. Deleted with the website, or with the account of a person who joined signed in | `waiting_list_entries`; daily job `waiting-list-cleanup` (`backend/lib/waitingList.ts`); only the website's owner can read it | — |
 | Memberships at a business | Kept with the order until the customer deletes the account (a paid membership does not prevent that); also deleted with the business or the seller's account | `memberships` (`backend/lib/memberships.ts`); the business sees the name, the plan and the dates | — |
 | Loyalty cards at a business | Until the customer gives the card back or deletes the account; also deleted with the business or the seller's account | `loyalty_cards`, `loyalty_rewards`, `loyalty_used_orders` (`backend/lib/loyalty.ts`); the business sees the name and the number of stamps | — |
+| Location shared with friends | Latest position only (about 1 km); hidden after 24 hours without an update, then erased; erased at once when sharing is turned off; deleted with the account | `location_sharing`, `location_sharing_friends`; daily job `waiting-list-cleanup` (`backend/lib/locationSharing.ts`) | — |
 | Live location | Latest position only; deleted with the account | One row per business, overwritten (`backend/routes/locations.ts`) | — |
 | Reports and moderation decisions | 2 years after the decision | `reports` kept with no end date | **Gap:** no purge |
 | Security and admin audit logs, internal events | 1 year | `audit_logs` (with IP, user agent and actor email) and `telemetry_events` kept with no end date, also after account deletion | **Gap:** no purge; actor email stays after account deletion |

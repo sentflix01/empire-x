@@ -92,7 +92,7 @@ type Features = { coupons?: boolean; variants?: boolean; delivery?: boolean; mul
 
 export interface PaymentAccount { id: string; method: string; provider_name: string; account_name: string; account_number: string; instructions: string | null }
 interface SellerDetails {
-  business: { id?: string; business_name?: string; business_logo_url?: string | null; business_contact_phone?: string | null; business_contact_email?: string | null; business_address?: string | null; pickup_address?: string | null } | null;
+  business: { id?: string; business_name?: string; business_logo_url?: string | null; business_contact_phone?: string | null; business_contact_email?: string | null; business_address?: string | null; pickup_address?: string | null; legal_name?: string | null; return_policy?: string | null } | null;
   payment_accounts: PaymentAccount[];
   payment_window_days?: number;
   features?: Features;
@@ -400,9 +400,16 @@ export default function PurchaseModal({ item, seller, buyer, showroomId, busines
           <>
             <section aria-label={t('checkout.seller')} className="space-y-1 text-sm">
               <p className="font-medium">{t('checkout.soldBy', { seller: sellerName })}</p>
+              {business?.legal_name && business.legal_name !== sellerName && <p className="text-muted-foreground">{t('checkout.legalName', { name: business.legal_name })}</p>}
               {business?.business_contact_phone && <p className="flex items-center gap-2 text-muted-foreground"><Phone className="w-4 h-4" /> {business.business_contact_phone}</p>}
               {business?.business_contact_email && <p className="flex items-center gap-2 text-muted-foreground"><Mail className="w-4 h-4" /> {business.business_contact_email}</p>}
               {business?.business_address && <p className="flex items-center gap-2 text-muted-foreground"><MapPin className="w-4 h-4" /> {business.business_address}</p>}
+              {business?.return_policy && (
+                <details>
+                  <summary className="min-h-10 cursor-pointer py-2 font-medium">{t('businessForm.details.returnPolicy')}</summary>
+                  <p className="whitespace-pre-line break-words text-muted-foreground">{business.return_policy}</p>
+                </details>
+              )}
             </section>
 
             <section aria-label={t('checkout.howToPay')} className="space-y-2">

@@ -84,3 +84,9 @@ export function isOpenNow(week: DayHours[], now = new Date(), timeZone = BUSINES
 export function todayIndex(now = new Date(), timeZone = BUSINESS_TIME_ZONE): number {
   return businessClock(now, timeZone).day;
 }
+
+/** `business_hours` of a business record: JSON text with seven days, or null (older free text is not read). */
+export function parseBusinessHours(raw: unknown): DayHours[] | null {
+  if (typeof raw !== 'string') return null;
+  try { return readOpeningHours(JSON.parse(raw)); } catch { return null; }
+}

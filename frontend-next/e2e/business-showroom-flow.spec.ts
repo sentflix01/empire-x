@@ -143,7 +143,8 @@ test('a scratch showroom publishes without sample content and appears to other v
   await page.getByRole('link', { name: /Finish/ }).click();
   await expect(page).toHaveURL(/\/profile\/e2e-owner-id\?view=business$/);
   await expect(page.getByText('Fresh Roots Cooperative').first()).toBeVisible();
-  await expect(page.getByRole('link', { name: /View site/ })).toBeVisible();
+  // The owner's website controls are in My business, not on the profile (DECISIONS 2026-12-31).
+  await expect(page.getByRole('link', { name: /View site/ })).toHaveCount(0);
   await page.goto('/search?q=Sintayehu');
   await expect(page.getByRole('link', { name: /Fresh Roots Cooperative/ })).toBeVisible();
 

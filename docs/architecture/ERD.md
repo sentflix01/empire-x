@@ -136,6 +136,7 @@ later with `ALTER TABLE … ADD COLUMN … REFERENCES`.
 |---|---|---|
 | `businesses` | `migrate.js` | `users` |
 | `business_payment_accounts` | `migrate56.js` | `businesses` |
+| `business_details` | `migrate147.js` | `businesses` |
 | `business_subscriptions` | `migrate37.js` | `businesses` |
 | `subscription_payments` | `migrate63.js` | `businesses`, `showrooms`, `users` |
 | `business_subscription_notices` | `migrate49.js` | — |

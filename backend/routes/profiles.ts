@@ -33,7 +33,7 @@ const EDITABLE_PROFILE_FIELDS = [
   'business_website', 'business_founded_year', 'business_team_size', 'business_registration_number',
   'business_type', 'business_social_linkedin', 'business_social_twitter', 'business_social_facebook',
   'certifications', 'awards', 'services', 'service_areas', 'extra_json', 'business_extra_json',
-  'latitude', 'longitude', 'presence_visibility', 'has_business_profile', 'public_contact_fields',
+  'presence_visibility', 'has_business_profile', 'public_contact_fields',
 ] as const;
 const PUBLIC_PROFILE_COLUMNS = [
   'id', 'user_id', 'display_name', 'bio', 'avatar_url', 'cover_url', 'profile_type', 'headline', 'location',
@@ -128,12 +128,6 @@ function profileValidationError(body: Record<string, unknown>): string | null {
   }
   if (body.presence_visibility !== undefined && !['everyone', 'nobody'].includes(String(body.presence_visibility))) {
     return 'presence_visibility must be everyone or nobody';
-  }
-  for (const [field, max] of [['latitude', 90], ['longitude', 180]] as const) {
-    if (body[field] === undefined || body[field] === null || body[field] === '') continue;
-    const coordinate = Number(body[field]);
-    if (!Number.isFinite(coordinate) || Math.abs(coordinate) > max) return `${field} is outside its valid range`;
-    body[field] = coordinate;
   }
   if (body.display_name !== undefined && (typeof body.display_name !== 'string' || !body.display_name.trim())) {
     return 'display_name must be a non-empty string';

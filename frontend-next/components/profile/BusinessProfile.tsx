@@ -1,12 +1,11 @@
 'use client'
-import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import React, { useState, useEffect, useCallback } from "react";
 import { entities, type Business, type Product, type Showroom, type UserProfile } from "@/lib/api/entities";
 import type { AuthUser } from "@/lib/AuthContext";
 import { sectionList } from "@/lib/showroomSectionsCodec";
 
-import { Mail, Phone, MapPin, MessageSquare, ExternalLink } from "lucide-react";
+import { Mail, Phone, MapPin, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import BrandLogo from "@/components/brand/BrandLogo";
 import PurchaseModal from "@/components/checkout/PurchaseModal";
@@ -16,11 +15,12 @@ import { useStartChat } from "@/lib/messaging";
 import SectionRenderer, { resolveCtaTarget, sitePhone, siteWhatsapp, siteExportLots, firstProductsIndex, isCatalogueSection } from "@/components/showroom/SectionRenderer";
 import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import SafeImage from "@/components/ui/SafeImage";
-import WebsiteStatusBanner from "@/components/profile/WebsiteStatusBanner";
 import { themeTextStyle, fillForWhiteText } from '@/lib/contrast';
 import { RatingSummary } from '@/components/ui/Stars';
 import BusinessReviews from '@/components/business/BusinessReviews';
 import ReportButton from '@/components/feed/ReportButton';
+import BusinessDetailsCard from '@/components/profile/BusinessDetailsCard';
+import { parseBusinessHours } from '@/lib/openingHours';
 
 
 /**
@@ -89,8 +89,9 @@ export default function BusinessProfile({ profile, business, user, isOwner }: Bu
   const sectionProfile = site
     ? { ...biz, ...site, business_name: biz.business_name || site.title, business_description: biz.business_description || site.description, display_name: biz.business_name || site.title }
     : biz;
-  const siteSlug = site ? site.slug : biz.showroom_slug;
-  const hours = (() => { try { return JSON.parse(String(biz.business_hours || "[]")); } catch { return []; } })();
+  // The profile's own hours. Older records may hold a list of { day, hours } for the website section instead.
+  const profileHours = parseBusinessHours(business?.business_hours);
+  const hours = profileHours ? [] : (() => { try { return JSON.parse(String(biz.business_hours || "[]")); } catch { return []; } })();
 
   const handleBuy = (product: Record<string, any>) => {
     // Guests can buy: the Buy view asks for name, phone and email. Studio cards
@@ -103,10 +104,7 @@ export default function BusinessProfile({ profile, business, user, isOwner }: Bu
 
   return (
     <div className="space-y-0">
-      {/* Owner only: why the business isn't visible yet, and the one action that fixes it. */}
-      {isOwner && business?.id && (
-        <WebsiteStatusBanner businessId={String(business.id)} ownerId={String(profile.user_id)} businessCategory={biz.business_category} />
-      )}
+      {business?.id && <BusinessDetailsCard businessId={String(business.id)} hours={profileHours} />}
 
       {/* Mini-Website Container */}
       <div className="bg-card rounded-2xl border border-border/50 overflow-hidden shadow-sm">
@@ -125,18 +123,15 @@ export default function BusinessProfile({ profile, business, user, isOwner }: Bu
               </div>
             )}
             <span className="biz-text font-display font-bold text-sm truncate" style={{ ...themeTextStyle(themeColor) }}>{biz.business_name}</span>
-            {profile.is_verified && <VerifiedBadge type={profile.verification_type} size="sm" />}
+            {profile.is_verified && <VerifiedBadge type={profile.verification_type} size="sm" ofOwner />}
             <RatingSummary average={business?.average_rating} count={business?.review_count} className="shrink-0" />
           </div>
           <div className="flex items-center gap-2 shrink-0">
             {sections.filter(s => s.title).slice(0, 3).map(s => (
               <a key={s.title} href={`#section-${sections.indexOf(s)}`} className="hidden sm:block text-xs text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap">{s.title}</a>
             ))}
-            {isOwner ? (
-              <div className="flex items-center gap-1.5">
-                {siteSlug && <Link href={`/showroom/${siteSlug}`}><Button size="sm" variant="outline" className="rounded-full h-7 text-xs"><ExternalLink className="w-3 h-3 mr-1" /> {t('profile.viewSite')}</Button></Link>}
-              </div>
-            ) : (
+            {/* The owner's website, plan and publishing controls are in My business only (owner, 31 Dec 2026). */}
+            {!isOwner && (
               <div className="flex items-center gap-1.5">
                 <Button size="sm" variant="outline" className="rounded-full h-7 text-xs" onClick={handleMessage} disabled={messaging}>
                   <MessageSquare className="w-3 h-3 mr-1" /> {messaging ? "..." : t('businessFeed.message')}
@@ -155,6 +150,8 @@ export default function BusinessProfile({ profile, business, user, isOwner }: Bu
         {/* Render Sections */}
         <div className="space-y-0">
           {sections.map((section, idx) => {
+            // One set of hours on this page: the profile's, shown above.
+            if (profileHours && section.type === 'hours') return null;
             const sectionProducts = isCatalogueSection(section.type) ? products : [];
 
             return (

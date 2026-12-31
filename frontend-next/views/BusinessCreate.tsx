@@ -36,6 +36,12 @@ import { topicById, topicsFor } from '@/lib/contentRules';
 import { guideHref } from '@/lib/sellerGuide';
 import { useUnsavedWarning } from '@/lib/useUnsavedWarning';
 import { useHashScroll } from '@/lib/useHashScroll';
+import { ContactLinksFields, LegalFields, ReturnPolicyField, type DetailsErrors } from '@/components/business/BusinessDetailsFields';
+import { detailsForm, getOwnDetails, saveDetails } from '@/lib/businessDetails';
+import HoursField from '@/components/showroom/HoursField';
+import { parseBusinessHours, readOpeningHours, type DayHours } from '@/lib/openingHours';
+import { apiErrorBody, apiErrorMessage } from '@/lib/apiErrorMessage';
+import Link from 'next/link';
 
 function BusinessCreate() {
   const { t } = useTranslation();
@@ -49,8 +55,9 @@ function BusinessCreate() {
   const idValue = searchParams.get("id") || paramId;
   const id = typeof idValue === 'string' ? idValue : '';
   const isEdit = !!id;
-  // Edit on the business profile: saving returns there, to see the result.
-  const fromProfile = searchParams.get('from') === 'profile';
+  // Edit on the business profile: only profile details, never the website, payments, delivery or deletion
+  // (owner, 31 Dec 2026). Saving returns to the profile, to see the result.
+  const fromProfile = isEdit && searchParams.get('from') === 'profile';
   const { user, refreshHasBusiness } = useAuth();
   const [saving, setSaving] = useState(false);
   // A second tap before React re-renders the disabled button must not send a
@@ -102,7 +109,13 @@ function BusinessCreate() {
 
   // The details as loaded or first shown: anything else is not saved yet (audit PB-7).
   const [savedDetails, setSavedDetails] = useState(() => JSON.stringify(business));
-  const mayLeave = useUnsavedWarning(JSON.stringify(business) !== savedDetails, t('businessForm.leaveConfirm'));
+  // Profile edit only: hours, contact links, legal details and the return policy.
+  const [details, setDetails] = useState(() => detailsForm());
+  const [hours, setHours] = useState<DayHours[] | null>(null);
+  const [savedExtras, setSavedExtras] = useState(() => JSON.stringify([detailsForm(), null]));
+  const [errors, setErrors] = useState<DetailsErrors>({});
+  const changed = JSON.stringify(business) !== savedDetails || JSON.stringify([details, hours]) !== savedExtras;
+  const mayLeave = useUnsavedWarning(changed, t('businessForm.leaveConfirm'));
 
   // The sections saved on the business when it was loaded, and the template
   // they came from: an edit keeps them instead of resetting to template samples.
@@ -115,7 +128,7 @@ function BusinessCreate() {
 
   const loadBusiness = async () => {
     try {
-      const b = await entities.Business.get(id);
+      const [b, ownDetails] = await Promise.all([entities.Business.get(id), fromProfile ? getOwnDetails(id) : undefined]);
       if (b.owner_id && user?.id && b.owner_id !== user.id && user.role !== 'admin') {
         toast.error(t('businessForm.notYours'));
         router.replace('/business');
@@ -155,15 +168,45 @@ function BusinessCreate() {
       };
       setBusiness(details);
       setSavedDetails(JSON.stringify(details));
+      const extras = detailsForm(ownDetails);
+      const week = parseBusinessHours(b.business_hours);
+      setDetails(extras);
+      setHours(week);
+      setSavedExtras(JSON.stringify([extras, week]));
     } catch (e) {
       toast.error(e instanceof Error ? e.message : t('businessForm.loadFailed'));
     }
+  };
+
+  /** The profile's own details; the pickup address and the website's template and sections are not sent, so they stay as they are. */
+  const saveProfile = async () => {
+    await saveDetails(id, details);
+    const own: Partial<BizState> = { ...business };
+    delete own.business_template;
+    delete own.pickup_address;
+    await entities.Business.update(id, {
+      ...own,
+      business_main_category: own.business_main_category || null,
+      business_subcategory: own.business_subcategory || null,
+      business_type: own.business_type || null,
+      ...(JSON.stringify(hours) !== JSON.stringify(JSON.parse(savedExtras)[1]) ? { business_hours: hours && JSON.stringify(readOpeningHours(hours)) } : {}),
+    });
+  };
+
+  /** Marks the boxes the server refused and moves to the first one. */
+  const showFieldErrors = (e: unknown) => {
+    const fields = apiErrorBody(e)?.fields;
+    if (!fromProfile || !Array.isArray(fields)) return;
+    setErrors(Object.fromEntries(fields.map((f) => [String(f?.field), t(`businessForm.details.error.${f?.field}`, { defaultValue: String(f?.message ?? '') })])));
+    const first = document.getElementById(`business-${String(fields[0]?.field).replaceAll('_', '-')}`);
+    first?.focus();
   };
 
   const handleSave = async () => {
     if (savingRef.current) return;
     savingRef.current = true;
     setSaving(true);
+    setErrors({});
     const sections = JSON.stringify(finalBusinessSections({ isEdit, loaded: loadedSections.current, category: business.business_category, template: business.business_template, businessType: business.business_type }, business));
     // Picker fields not chosen yet are saved as empty (null), never as "".
     const updateData = {
@@ -176,7 +219,9 @@ function BusinessCreate() {
     };
     let savedId = id;
     try {
-      if (isEdit) {
+      if (fromProfile) {
+        await saveProfile();
+      } else if (isEdit) {
         await entities.Business.update(id, updateData);
       } else {
         savedId = (await entities.Business.create(updateData))?.id ?? '';
@@ -197,7 +242,8 @@ function BusinessCreate() {
       }
       if (!isEdit) void refreshHasBusiness(); // the menu now says My business
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : t('businessForm.saveFailed'));
+      showFieldErrors(e);
+      toast.error(e instanceof Error ? e.message : apiErrorMessage(e, t('businessForm.saveFailed')));
     } finally {
       savingRef.current = false;
       setSaving(false);
@@ -261,6 +307,8 @@ function BusinessCreate() {
     });
   };
 
+  // The profile edit is longer, so its parts have headings.
+  const heading = (key: string) => fromProfile && <h2 className="border-t border-border/50 pt-5 font-display text-lg font-semibold">{t(`businessForm.part.${key}`)}</h2>;
   return (
       <div className="max-w-lg mx-auto">
         <button onClick={() => { if (mayLeave()) router.back(); }} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-4">
@@ -268,8 +316,12 @@ function BusinessCreate() {
         </button>
         <div className="flex items-center gap-2 mb-6">
           <Store className="w-6 h-6 text-primary" />
-          <h1 className="font-display text-2xl font-bold">{isEdit ? t('businessForm.editTitle') : t('businessForm.newTitle')}</h1>
+          <h1 className="font-display text-2xl font-bold">{fromProfile ? t('businessForm.editProfileTitle') : isEdit ? t('businessForm.editTitle') : t('businessForm.newTitle')}</h1>
         </div>
+
+        {isEdit && !fromProfile && (
+          <Link href={`/business/edit?id=${encodeURIComponent(id)}&from=profile`} className="mb-4 block rounded-xl border border-border/60 px-3 py-2.5 text-sm text-primary hover:bg-secondary">{t('businessForm.toProfileEdit')}</Link>
+        )}
 
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
@@ -336,7 +388,7 @@ function BusinessCreate() {
                 );
               })()}
             </div>
-            {business.business_main_category && (
+            {!fromProfile && business.business_main_category && (
               <div>
                 <Label>{t('businessType.templateLabel')}</Label>
                 <div className="space-y-2 mt-2">
@@ -356,9 +408,11 @@ function BusinessCreate() {
             <LegacyCategoryPicker
               category={business.business_category}
               template={business.business_template}
+              hideTemplates={fromProfile}
               onChange={pickLegacyCategory}
             />
           )}
+          {heading('contact')}
           <div data-page-guide="biz-create-contact" className="grid grid-cols-2 gap-3">
             <div>
               <Label htmlFor="business-contact-email">{t('businessForm.contactEmail')}</Label>
@@ -369,6 +423,8 @@ function BusinessCreate() {
               <Input id="business-contact-phone" type="tel" value={business.business_contact_phone} onChange={e => setBusiness({...business, business_contact_phone: e.target.value})} placeholder="+251 9 12 34 56 78" className="mt-1 h-11" />
             </div>
           </div>
+          {fromProfile && <ContactLinksFields value={details} errors={errors} onChange={setDetails} />}
+          {heading('place')}
           <div>
             <Label htmlFor="business-address">{t('businessForm.address')}</Label>
             <Input id="business-address" autoComplete="street-address" value={business.business_address} onChange={e => setBusiness({...business, business_address: e.target.value})} placeholder={t('businessForm.addressPlaceholder')} className="mt-1 h-11" />
@@ -381,9 +437,23 @@ function BusinessCreate() {
               onChange={pin => setBusiness({ ...business, latitude: pin ? pin.lat : null, longitude: pin ? pin.lng : null })}
             />
           </div>
+          {fromProfile && (
+            <>
+              <div>
+                <Label>{t('studio.hours.legend')}</Label>
+                <div className="mt-2"><HoursField id="business-hours" value={hours} onChange={setHours} /></div>
+                {hours && <button type="button" onClick={() => setHours(null)} className="mt-1 min-h-10 text-sm text-primary underline-offset-2 hover:underline">{t('businessForm.removeHours')}</button>}
+              </div>
+              {heading('legal')}
+              <LegalFields value={details} errors={errors} onChange={setDetails} />
+              {heading('policies')}
+              <ReturnPolicyField value={details} errors={errors} onChange={setDetails} />
+              {heading('privacy')}
+            </>
+          )}
           <VisibilityFieldset value={business.visibility} onChange={visibility => setBusiness({ ...business, visibility })} />
           <fieldset data-page-guide="biz-create-public" className="rounded-xl border border-border/50 p-3">
-            <legend className="px-1 text-sm font-medium">{t('businessForm.publicLegend')}</legend>
+            <legend className="px-1 text-sm font-medium">{t(fromProfile ? 'businessForm.publicLegendProfile' : 'businessForm.publicLegend')}</legend>
             <p className="text-xs text-muted-foreground mb-2">{t('businessForm.publicHint')}</p>
             {([["business_contact_phone", "businessForm.publicPhone"], ["business_contact_email", "businessForm.publicEmail"], ["business_address", "businessForm.publicAddress"]] as const).map(([field, labelKey]) => (
               <label key={field} className="flex items-center gap-2 py-1 text-sm">
@@ -391,11 +461,17 @@ function BusinessCreate() {
                 {t(labelKey)}
               </label>
             ))}
+            <p className={`mt-1 text-xs ${business.public_contact_fields.includes('business_address') ? 'text-warning-subtle-foreground' : 'text-muted-foreground'}`}>
+              {t(business.public_contact_fields.includes('business_address') ? 'businessForm.addressPublicNote' : 'businessForm.addressHiddenNote')} {t('businessForm.addressSeparate')}
+            </p>
           </fieldset>
-          <div>
-            <Label htmlFor="pickup-address">{t('businessForm.pickup')}</Label>
-            <Input id="pickup-address" value={business.pickup_address} onChange={e => setBusiness({...business, pickup_address: e.target.value})} placeholder={t('businessForm.pickupPlaceholder')} maxLength={500} className="mt-1 h-11" />
-          </div>
+          {!fromProfile && (
+            <div>
+              <Label htmlFor="pickup-address">{t('businessForm.pickup')}</Label>
+              <Input id="pickup-address" value={business.pickup_address} onChange={e => setBusiness({...business, pickup_address: e.target.value})} placeholder={t('businessForm.pickupPlaceholder')} maxLength={500} className="mt-1 h-11" />
+            </div>
+          )}
+          {heading('look')}
           <div data-page-guide="biz-create-color">
             <Label>{t('businessForm.themeColor')}</Label>
             <div className="flex gap-2 mt-2">
@@ -410,11 +486,15 @@ function BusinessCreate() {
             : !business.business_category)} className="w-full h-11 rounded-full bg-primary hover:bg-primary-hover">
             {saving ? t('product.saving') : uploading ? t('businessForm.uploading') : isEdit ? t('businessForm.update') : t('businessForm.create')}
           </Button>
-          {isEdit && <PaymentAccountsManager businessId={id} />}
-          {isEdit && <DeliveryOptionsManager businessId={id} />}
-          {isEdit && <AppointmentSetupManager businessId={id} businessType={business.business_type} />}
-          {isEdit && <GiftManager businessId={id} />}
-          {isEdit && savedName && <DeleteBusinessSection businessId={id} businessName={savedName} />}
+          {isEdit && !fromProfile && (
+            <>
+              <PaymentAccountsManager businessId={id} />
+              <DeliveryOptionsManager businessId={id} />
+              <AppointmentSetupManager businessId={id} businessType={business.business_type} />
+              <GiftManager businessId={id} />
+              {savedName && <DeleteBusinessSection businessId={id} businessName={savedName} />}
+            </>
+          )}
         </div>
       </div>
   );

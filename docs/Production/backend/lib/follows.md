@@ -9,6 +9,7 @@ Following people, and asking first when their posts are not for everyone (DECISI
 - **`visibilitySql(user)`**: the "who can see my posts" setting from the person's own profile. A business profile of the
   same person starts as "Everyone" and must not open the personal one.
 - **`purgeClosedFollowRequests`** runs in the daily job `waiting-list-cleanup`.
+- Ending a follow, by unfollow, removal or block, also removes the pair's location-sharing picks (`forgetPicks`).
 
 Every change locks both people's profile rows in the same order, then changes `follows` and both counts in one
 transaction. A request never gives access: posts, stories, comments, messages and online status read `follows` only.

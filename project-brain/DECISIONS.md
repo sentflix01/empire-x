@@ -525,6 +525,38 @@ documents when verified; do not copy stale values into new work.
   - The Requests, Archived and Muted tabs come with the chat UI rebuild (M5). Until then, requests show in the normal list.
 - **Related documentation:** `docs/backend/API.md` (Messages), `backend/db/migrate69.js`, `backend/routes/messages.ts`, `frontend-next/lib/readReceipts.ts`, `frontend-next/lib/useMessagesBadge.ts`, `frontend-next/lib/socket.ts`, `backend/test/db/messagingReadState.db.test.js`, `frontend-next/test/messaging/readReceipts.test.tsx`
 
+### 2026-12-31 — Business details: license, links, hours and return policy, and an Edit for the profile only
+
+- **Status:** Accepted for the scope (owner, 31 Dec 2026: "make this business edit … only update business profile related things
+  but not business website", then "Build first group"). Points marked *Proposed* are for the owner to confirm.
+- **Decision owner:** Project owner
+- **Problem:** Edit on the business profile also held the website template, payments, delivery, bookings, gifts and deletion.
+  A business could not say who legally sells, what its license is, when it is open or how returns work
+  (`note/2026-12-31-business-profile-audit/README.md`, group "Now").
+- **Decision:**
+  0. Nothing of My business shows on the business profile (owner, 31 Dec 2026: "i don't need any thing from My business related things in
+     the business profile"): the owner's website and plan notice, **View site** and the "My Businesses" heading left the profile, and the
+     pickup address left its Edit. All are in My business. `components/profile/WebsiteStatusBanner.tsx` is kept but not shown anywhere.
+  1. Edit on the profile (`/business/edit?id=…&from=profile`) holds profile details only. It never sends the website's template
+     or sections, so saving cannot change a website. The full form stays in My business → Business details.
+  2. New optional details belong to the business: WhatsApp, Telegram, website, five social links, who sells (registered business or
+     individual), legal name, manager's name, registration and license numbers, issuer, valid-until date, TIN, returns and refunds.
+     Opening hours use the existing `business_hours`, now checked: seven days as JSON, free text is refused.
+  3. They are in their own table, `business_details` (`migrate147.js`), with their own endpoint, because many routes return whole
+     `businesses` rows. The TIN reaches only the owner and admins.
+  4. License, registration number and manager's name are hidden until the owner shows them. *Proposed:* the legal name shows whenever it
+     is filled in, and links show whenever they are filled in; leaving a box empty hides it.
+  5. Legal details are marked "Provided by the owner. Nodbusiness has not checked it." and "Expired" after the date (Addis Ababa time).
+  6. The return policy and legal name also show at checkout.
+  7. Beside a business name the badge says **Owner verified**: only the owner's identity was checked.
+  8. *Proposed:* when the profile has hours, the website's own hours section is not repeated on the profile page. The website itself is unchanged.
+- **Not included:** license upload, an admin check and a "Verified business" badge; they need legal advice first.
+- **Legal:** a lawyer should confirm which details Proclamation 1205/2020 makes compulsory, and the privacy text, before the production clone launches.
+- **How to reverse:** revert the change; then `DROP TABLE business_details` (this deletes what owners entered).
+- **Related documentation:** `docs/backend/API.md`, `docs/backend/DATABASE.md`, `docs/product/SELLER_HANDBOOK.md`, `docs/legal/PRIVACY_POLICY.md`.
+  Tests: `backend/test/db/businessDetails.db.test.js`, `frontend-next/test/business/profileEdit.test.tsx`,
+  `frontend-next/test/profile/businessDetailsCard.test.tsx`.
+
 ## Adding a decision
 
 For each durable decision, include a date, status, decision owner (only when
@@ -1176,6 +1208,7 @@ items in the open list until confirmed.
   - Fixed (12 Nov 2026): `/api/search` wrote `lat`/`lon` into its distance SQL as `col-${lat}`, so a negative coordinate became a `--` comment and the search failed with 500. Coordinates and `radius_km` are now bound parameters. A `radius_km` that is not a positive finite number is ignored, and a coordinate of exactly 0 now counts as given. The DB test uses negative coordinates.
   - Code: `backend/routes/maps.ts`, `backend/routes/search.ts`, `backend/lib/locationPrivacy.ts`, `frontend-next/components/map/HomeMapTab.tsx`, `frontend-next/lib/personDistance.ts`. Tests: `backend/test/db/mapsPeoplePrivacy.db.test.js`, `backend/test/db/searchPeoplePrivacy.db.test.js`, `backend/test/integration/search.test.js`, `backend/test/locationPrivacy.test.js`, `backend/test/integration/maps.test.js`, `frontend-next/test/personDistance.test.ts`. Docs: `docs/backend/API.md` (Maps, Search).
 - **Amended 2026-12-09:** the first two Consequences bullets ("radius filter and nearest-first order use the exact distance" and the accepted "known limit") are superseded by the 2026-12-09 App batch entry, decision 4 (NB-006): the viewer and every person are snapped to a 0.01° (~1.1 km) grid before any distance, radius filter or sort (`snapToGrid`, `gridDistanceKm`, `snappedCoordinateSql` in `backend/lib/locationPrivacy.ts`), the radius is at least 1 km in 0.5 km steps (`clampRadiusKm`), ties are broken by user id, and there is no jitter. The core rule above is unchanged: no coordinates or pins for people, shown distance rounded up to 0.5 km.
+- **Amended 2026-12-31:** replaced for friends only by "Personal location: private, friends or selected friends, on a full-screen map". A friend who chose to share appears as a pin rounded to about 1 km. Everyone else now gets neither a pin nor a distance.
 
 ### 2026-11-12 — Business location: exact pin only when the address is public
 
@@ -5582,6 +5615,42 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
   `components/feed/BusinessShowroomFeed.tsx`, `app/globals.css`, `test/distanceStepper.test.tsx`,
   `test/feed/businessFeed.test.tsx`, `docs/frontend/COMPONENTS.md`.
 
+### 2026-12-31 — Personal location: private, friends or selected friends, on a full-screen map
+
+- **Status:** Accepted (owner, 31 Dec 2026: "for user location 1, private by default. 2, friends only. 3, user only selected
+  friends only", kept apart from the business address; "Yes, build it"). The privacy text needs a lawyer's review before the
+  production clone launches.
+- **Decision owner:** Project owner
+- **Problem:** the maps were small, and friends could not find each other. The server had no "off by default" rule: any
+  signed-in person could get the distance to anyone with a saved position (no screen saved one).
+- **Decision:**
+  1. Personal location has three choices: **Private** (default), **Friends only**, **Selected friends only**. There is no
+     "Everyone". Friends are people who follow each other. Sharing is one way: seeing someone does not share yours.
+  2. Friends see an area of about 1 km. The place is rounded before it is saved, so the exact one is never stored, and only
+     the latest is kept. It updates only while the app is open, on the device where sharing was turned on. It is hidden
+     after 24 hours without an update, then erased.
+  3. Private erases the place at once. Unfollowing or blocking, by either person, ends it at once and forgets the pick.
+  4. A business's address and pin stay a separate setting, even at the same place: changing one never changes the other. A
+     friend's pin does not name their business. The business form says who sees the address and warns people who live there.
+  5. The maps on Nearby and Home open full screen with one icon: All, Businesses and Friends. It says who can
+     see you now and links to the setting in Privacy & Security.
+  6. The browser's location permission only centres your own map. It never shares you.
+- **How others do it:** Instagram Map and Snap Map are off until the person chooses who sees them (friends or picked friends)
+  and update when the app is opened. Snap Map also hides people after 24 hours. Ethiopia's Proclamation 1321/2024 and GDPR
+  Art. 6 and 7 ask for consent that is as easy to withdraw as to give.
+- **Options rejected:** exact pins (they show homes); updates in the background (tracking, battery); "Everyone" (strangers);
+  one setting for the person and the business; the browser's own full-screen mode (Safari on iPhone does not have it).
+- **Limits:** a browser that asks for location every time gets no update by itself; "Update now" in the setting does it. A
+  friend can still guess a home from a 1 km area they know.
+- **Also fixed:** every map pin was drawn about 47 pixels left of its true place.
+- **Code:** `backend/lib/locationSharing.ts`, `backend/routes/locationSharing.ts`, `backend/db/migrate146.js`,
+  `backend/routes/maps.ts`, `backend/routes/search.ts`; `frontend-next/lib/locationSharing.ts`,
+  `components/map/FullScreenMap.tsx`, `components/map/SharedPlaceUpdater.tsx`, `components/settings/LocationSharingSettings.tsx`.
+  **Tests:** `backend/test/db/locationSharing.db.test.js`, `frontend-next/test/map/fullScreenMap.test.tsx`,
+  `frontend-next/test/map/locationSharing.test.tsx`.
+- **How to reverse:** set every row to private (`UPDATE location_sharing SET audience='private', latitude=NULL,
+  longitude=NULL, located_at=NULL`) and remove the setting; the maps then show no people.
+
 ### 2026-12-31 — Finance documents: Ethiopian tax first, company country still open
 
 - **Status:** Corrections accepted (owner, 31 Dec 2026: "Fix finance docs"). The company's country is **open (owner)**.
@@ -5620,6 +5689,30 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **Consequences:** `frontend-next/components/feed/{BannerSlider,FeedBanner}.tsx`, `views/Home.tsx`, `locales/en.json` and
   `language/*.xlsx` (the page guide's banner text, English until the translation is approved), `test/feed/bannerSlider.test.tsx`,
   `test/admin/bannerSlidesPanel.test.tsx`, `e2e/feed-banner.spec.ts`, `docs/frontend/COMPONENTS.md`.
+
+### 2026-12-31 — Search the full-screen map for a product or service
+
+- **Status:** Accepted (owner, 31 Dec 2026: "Yes, build it" after a written description with an example).
+- **Decision owner:** Project owner
+- **Problem:** people looking for "coffee" or "haircut" want to see who near them has it, the way a ride app shows cars. The
+  map showed separate product pins, and its search did not know services, rooms, classes, tours or business names.
+- **Decision:**
+  1. Before a search the full-screen map shows the businesses nearby. A search leaves only those that offer it.
+  2. One marker per business, whatever number of products match: a small picture of its type, its name and the lowest price.
+  3. The same businesses are in a list below, nearest first, linked to the markers. From there: order or book, open the
+     business, get directions.
+  4. Nothing nearby: say so and offer to look further, up to 100 km.
+  5. A business that hides its address is shown within about 1 km and gets no directions. One without a place is listed as
+     "no map location". Friends are never in the results.
+  6. Markers stand still: they are places. Live markers for businesses that travel would be a separate decision.
+- **Options rejected:** one marker per product (five coffees would be five markers on one spot); widening the search without
+  asking (people would not notice the result is far away); a search engine or paid places service (Postgres is fast enough).
+- **Limits:** words must match; it does not translate, so "coffee" does not find a product named only "ቡና". Booking opens
+  the business's website, not the exact service.
+- **Code:** `backend/lib/nearbyOffers.ts`, `backend/routes/maps.ts`; `frontend-next/lib/nearbyOffers.ts`,
+  `components/map/{FullScreenMap,BusinessMarker,MapResultCard}.tsx`. **Tests:** `backend/test/db/nearbyOffers.db.test.js`,
+  `frontend-next/test/map/fullScreenMap.test.tsx`.
+- **How to reverse:** revert the change; no data changed.
 
 ### 2026-12-31 — The business profile has its own Edit button
 

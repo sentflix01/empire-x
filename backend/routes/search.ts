@@ -20,6 +20,7 @@ import { optionalAuth } from '../middleware/auth';
 import { announcementLiveSql, notPrivateBusinessSql, ownerActiveSql, productNotPrivateSql } from '../lib/siteVisibility';
 import { feedFilterSql } from '../lib/socialGraph';
 import { addressPublicSql, clampRadiusKm, haversineSql, roundedDistanceKm, snapPoint, snappedCoordinateSql } from '../lib/locationPrivacy';
+import { sharedWithSql } from '../lib/locationSharing';
 
 const router = Router();
 
@@ -106,12 +107,14 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
   try {
     if (guest&&(type==='all'||type==='users')) R.users=[];
     else if (type==='all'||type==='users') {
-      const geo=geoSql('up.latitude','up.longitude',sL,sLon,radius,3+viewerParams.length);
-      const ds=geo.sel, df=geo.flt, ob=oBy('up.follower_count DESC','up.latitude',geo.expr,null,sort,'up.user_id');
+      const geo=geoSql('ls.latitude','ls.longitude',sL,sLon,radius,3+viewerParams.length);
+      const ds=geo.sel, df=geo.flt, ob=oBy('up.follower_count DESC','ls.latitude',geo.expr,null,sort,'up.user_id');
       const userParams=[...viewerParams,...geo.params];
+      // A distance only for friends who share their location with the viewer (lib/locationSharing.ts).
+      const sharedPlace=`LEFT JOIN location_sharing ls ON ls.user_id=up.user_id AND ${viewerId?sharedWithSql('$3','ls'):'FALSE'}`;
       let rows;
-      if (useFTS) { try { ({rows}=await pool.query(`SELECT up.id,up.user_id,up.display_name,up.avatar_url,up.headline,up.is_verified,up.location,u.is_seed,ts_rank(up.search_vector,to_tsquery('english',$1)) AS rank ${ds} FROM user_profiles up JOIN users u ON u.id=up.user_id WHERE up.search_vector@@to_tsquery('english',$1) ${df} ${realUserFilter} ORDER BY ${sort==='relevance'?'rank DESC,up.follower_count DESC':ob} LIMIT $2`,[tsQ,lim,...userParams])); } catch { ({rows}=await pool.query(`SELECT up.id,up.user_id,up.display_name,up.avatar_url,up.headline,up.is_verified,up.location,u.is_seed ${ds} FROM user_profiles up JOIN users u ON u.id=up.user_id WHERE (up.display_name ILIKE $1 OR up.headline ILIKE $1 OR up.bio ILIKE $1) ${df} ${realUserFilter} ORDER BY ${ob} LIMIT $2`,[ilike,lim,...userParams])); } }
-      else { ({rows}=await pool.query(`SELECT up.id,up.user_id,up.display_name,up.avatar_url,up.headline,up.is_verified,up.location,u.is_seed ${ds} FROM user_profiles up JOIN users u ON u.id=up.user_id WHERE (up.display_name ILIKE $1 OR up.headline ILIKE $1 OR up.bio ILIKE $1) ${df} ${realUserFilter} ORDER BY ${ob} LIMIT $2`,[ilike,lim,...userParams])); }
+      if (useFTS) { try { ({rows}=await pool.query(`SELECT up.id,up.user_id,up.display_name,up.avatar_url,up.headline,up.is_verified,up.location,u.is_seed,ts_rank(up.search_vector,to_tsquery('english',$1)) AS rank ${ds} FROM user_profiles up JOIN users u ON u.id=up.user_id ${sharedPlace} WHERE up.search_vector@@to_tsquery('english',$1) ${df} ${realUserFilter} ORDER BY ${sort==='relevance'?'rank DESC,up.follower_count DESC':ob} LIMIT $2`,[tsQ,lim,...userParams])); } catch { ({rows}=await pool.query(`SELECT up.id,up.user_id,up.display_name,up.avatar_url,up.headline,up.is_verified,up.location,u.is_seed ${ds} FROM user_profiles up JOIN users u ON u.id=up.user_id ${sharedPlace} WHERE (up.display_name ILIKE $1 OR up.headline ILIKE $1 OR up.bio ILIKE $1) ${df} ${realUserFilter} ORDER BY ${ob} LIMIT $2`,[ilike,lim,...userParams])); } }
+      else { ({rows}=await pool.query(`SELECT up.id,up.user_id,up.display_name,up.avatar_url,up.headline,up.is_verified,up.location,u.is_seed ${ds} FROM user_profiles up JOIN users u ON u.id=up.user_id ${sharedPlace} WHERE (up.display_name ILIKE $1 OR up.headline ILIKE $1 OR up.bio ILIKE $1) ${df} ${realUserFilter} ORDER BY ${ob} LIMIT $2`,[ilike,lim,...userParams])); }
       // One result per person: someone with a personal and business profiles matched once per profile.
       const seen = new Set<string>();
       // People get a distance rounded up to 0.5 km, never the 0.1 km value (DECISIONS.md, 2026-11-12).

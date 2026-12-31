@@ -124,6 +124,7 @@ const RETENTION: [string, string][] = [
   ['Waiting lists on a business website (name, phone or email)', 'Until 30 days after the business tells you, or 12 months after you joined. You can leave the list sooner. Deleted with the website, or with your account if you joined signed in.'],
   ['Memberships at a business', 'Until you delete your account, together with the order. The business sees your name, your plan and its end date.'],
   ['Loyalty cards at a business', 'Until you give the card back or delete your account. The business sees your name and how many stamps you have.'],
+  ['Location you share with friends', 'Only the latest position, rounded to about 1 km. Hidden after 24 hours without an update and then erased. Erased at once when you turn sharing off, and deleted with your account.'],
   ['Live location (businesses that share it)', 'Only the latest position, replaced at each update and deleted with your account.'],
   ['Reports and moderation decisions', '2 years after the decision.'],
   ['Security and admin activity logs (including IP address)', '1 year.'],
@@ -140,11 +141,11 @@ function PrivacyContent() {
       </Accordion>
       <Accordion title="2. What Data We Collect">
         <p><strong>Account:</strong> email address, name, password (stored only as a hash), your Google account ID if you sign in with Google, two-step sign-in settings.</p>
-        <p><strong>Profile and business:</strong> photo, bio, the city or address you add, business name and contact details, and the bank or mobile-money accounts you choose to show buyers.</p>
+        <p><strong>Profile and business:</strong> photo, bio, the city or address you add, business name and contact details, and the bank or mobile-money accounts you choose to show buyers. If you add them: legal name, manager&rsquo;s name, registration and license details, and a tax number, which only you and our team can see.</p>
         <p><strong>What you post and send:</strong> posts, comments, stories, reviews, listings, photos and messages. Messages are stored on our servers and are not end-to-end encrypted. Our team reads a message only when it is reported or when we must investigate abuse or answer a legal request.</p>
         <p><strong>Orders:</strong> name, phone, email, delivery address and notes, plus a payment reference and any receipt photo you upload. Receipts are private: only the buyer and the seller can open them.</p>
         <p><strong>Identity verification (optional):</strong> a photo of your ID document and a selfie. Our team checks them by eye; we do not use face recognition. They are kept in private storage.</p>
-        <p><strong>Location:</strong> your device location only when you allow it, to show what is near you; it is not saved to your account. Businesses on the Enterprise plan can share a live location, which anyone viewing that business can see.</p>
+        <p><strong>Location:</strong> your device location only when you allow it, to show what is near you; this is not saved. If you turn on location sharing in Privacy &amp; Security (it is off until you do), we save your latest position, rounded to about 1 km, and show it only to the friends you choose. Businesses on the Enterprise plan can share a live location, which anyone viewing that business can see.</p>
         <p><strong>Plan payments:</strong> plan, amount, provider reference and status. Card details go to Stripe or Chapa, never to us.</p>
         <p><strong>Telegram (optional):</strong> if you connect Telegram, your Telegram chat ID.</p>
         <p><strong>Technical and safety data:</strong> IP address, browser and device type, pages requested, error reports, sign-in and security events, and reports you send or that concern you.</p>
@@ -246,7 +247,7 @@ function CookieContent() {
         <p className="mt-2">All our cookies are strictly necessary. We use <strong>no analytics, advertising or tracking cookies</strong>, so we do not ask for cookie consent.</p>
       </Accordion>
       <Accordion title="3. Other Storage on Your Device">
-        <p>Your browser also keeps your language, theme, page-guide choices, whether you paused the feed banner, AI-assistant chat history, unsent drafts and messages waiting to be sent while offline. This stays on your device and is not used to track you.</p>
+        <p>Your browser also keeps your language, theme, page-guide choices, whether you paused the feed banner, whether this device updates the location you share, AI-assistant chat history, unsent drafts and messages waiting to be sent while offline. This stays on your device and is not used to track you.</p>
       </Accordion>
       <Accordion title="4. Other Companies">
         <p>Google sign-in, Stripe and Chapa checkout pages, maps and YouTube videos come from other companies, which follow their own cookie policies.</p>

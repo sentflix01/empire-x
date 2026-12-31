@@ -33,6 +33,7 @@ import FollowButton from '@/components/friends/FollowButton';
 import NoPosts from '@/components/profile/NoPosts';
 import { relationship, type Relationship } from '@/lib/socialApi';
 import { businessTypeLabel } from '@/lib/businessTypeLabel';
+import { formatTime, parseBusinessHours, todayIndex } from '@/lib/openingHours';
 
 /* ─── Types ─────────────────────────────────────────────────────────── */
 interface Profile {
@@ -213,6 +214,8 @@ function BusinessProfileEmbed({ profile, business, businesses, themeColor }: any
   const { t } = useTranslation();
   const [products, setProducts] = useState<any[]>([]);
   const biz = { ...profile, ...(business ?? {}) };
+  const today = parseBusinessHours(biz.business_hours)?.[todayIndex()];
+  const hoursToday = today && (today.open ? `${formatTime(today.from)} – ${formatTime(today.to)}` : t('site.hours.closed'));
   const typeLabel = businessTypeLabel(biz);
 
   useEffect(() => {
@@ -252,7 +255,7 @@ function BusinessProfileEmbed({ profile, business, businesses, themeColor }: any
           <div className="flex items-center gap-2 flex-wrap">
             <h1 className="font-display text-xl font-bold">{biz.business_name || biz.display_name}</h1>
             {profile.is_verified && (
-              <VerifiedBadge type={profile.verification_type} size="lg" />
+              <VerifiedBadge type={profile.verification_type} size="lg" ofOwner />
             )}
           </div>
           <RatingSummary average={business?.average_rating} count={business?.review_count} className="mt-0.5" />
@@ -278,9 +281,9 @@ function BusinessProfileEmbed({ profile, business, businesses, themeColor }: any
                 ✉️ {biz.business_contact_email}
               </a>
             )}
-            {biz.business_hours && (
+            {hoursToday && (
               <span className="text-xs bg-primary-subtle text-primary px-3 py-1.5 rounded-full">
-                🕐 {biz.business_hours}
+                🕐 {hoursToday}
               </span>
             )}
           </div>
