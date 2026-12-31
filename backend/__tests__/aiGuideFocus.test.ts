@@ -3,6 +3,8 @@
  * (lib/aiGuideFocus.ts). These cases pin that each common question still gets
  * the verified facts its answer depends on, and the safety rules.
  */
+import fs from 'fs';
+import path from 'path';
 import { AI_GUIDE_SYSTEM_PROMPT, buildAiGuideSystemPrompt } from '../lib/aiGuidePrompt';
 import { focusGuidePrompt } from '../lib/aiGuideFocus';
 
@@ -24,6 +26,9 @@ const CASES: Array<{ q: string; page: string; must: string[] }> = [
   { q: 'How do I change my password?', page: '/settings', must: ['Account settings show', 'Sign in and recovery:'] },
   { q: 'How do I delete my account?', page: '/settings', must: ['Export My Data downloads'] },
   { q: 'Who can see my last seen?', page: '/settings', must: ['Privacy & Security contains'] },
+  { q: 'Who can see my location?', page: '/privacy', must: ['My location in Privacy & Security', 'never say where a person is'] },
+  { q: 'Can people on the marketplace see my location?', page: '/marketplace', must: ['My location in Privacy & Security'] },
+  { q: 'How do I share location with a friend while I wait for my order?', page: '/orders', must: ['My location in Privacy & Security'] },
   { q: 'How do I switch to dark mode?', page: '/landing', must: ['light/dark theme'] },
 ];
 
@@ -76,6 +81,12 @@ describe('focused AI guide prompt', () => {
         expect(full.has(line)).toBe(true);
       }
     }
+  });
+
+  it('gives the contact address that the website shows', () => {
+    const identity = fs.readFileSync(path.join(__dirname, '../../frontend-next/lib/legalIdentity.ts'), 'utf8');
+    const shown = /CONTACT_EMAIL = '([^']+)'/.exec(identity)?.[1];
+    expect(AI_GUIDE_SYSTEM_PROMPT.match(/[\w.]+@[\w.]+\w/g)).toEqual([shown]);
   });
 
   it('is used by buildAiGuideSystemPrompt, with the session hints kept', () => {
