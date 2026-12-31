@@ -555,12 +555,12 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/livez` | 🌐 public | index.ts:131 |
-| `GET` | `/readyz` | 🌐 public | index.ts:132 |
-| `GET` | `/api/health` | ⚪ optional | index.ts:357 |
-| `GET` | `/health` | ⚪ optional | index.ts:357 |
-| `GET` | `/api/metrics` | 👑 admin | index.ts:440 |
-| `GET` | `/metrics` | 👑 admin | index.ts:440 |
+| `GET` | `/livez` | 🌐 public | index.ts:132 |
+| `GET` | `/readyz` | 🌐 public | index.ts:133 |
+| `GET` | `/api/health` | ⚪ optional | index.ts:349 |
+| `GET` | `/health` | ⚪ optional | index.ts:349 |
+| `GET` | `/api/metrics` | 👑 admin | index.ts:432 |
+| `GET` | `/metrics` | 👑 admin | index.ts:432 |
 
 ## internalJobs — run scheduled jobs on request.
 
