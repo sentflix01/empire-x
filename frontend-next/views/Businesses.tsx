@@ -53,6 +53,7 @@ function BusinessCard({
   biz: Business;
   ownerProfile: OwnerProfile | null;
 }) {
+  const { t } = useTranslation();
   const initial = biz.business_name.charAt(0).toUpperCase();
 
   return (
@@ -76,7 +77,7 @@ function BusinessCard({
         <div className="flex items-start justify-between gap-2">
           <p className="text-sm font-semibold truncate">{biz.business_name}</p>
           <span className="text-[10px] font-medium bg-primary-subtle text-primary border border-primary/30 rounded-full px-2 py-0.5 shrink-0 capitalize">
-            {businessTypeLabel(biz)}
+            {businessTypeLabel(biz, t)}
           </span>
         </div>
 
