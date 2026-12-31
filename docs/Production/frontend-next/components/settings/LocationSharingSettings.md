@@ -9,3 +9,6 @@ Last reviewed: 2026-12-31
 - After a failed save it shows what the server has.
 
 **Tests:** `test/map/locationSharing.test.tsx`.
+
+**Languages (31 Dec 2026):** the text comes from `locationSharing` (times such as "5 minutes ago" stay in English, as in the whole app) in `locales/en.json`
+and is in Amharic. Test: `test/account/accountLanguage.test.tsx`.

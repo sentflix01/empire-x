@@ -1183,7 +1183,9 @@
   },
   "shell": {
     "joinFree": "በነጻ ይቀላቀሉ",
+    "account": "መለያ",
     "signIn": "ይግቡ",
+    "accountSettings": "የመለያ ቅንብሮች",
     "tryDemo": "ማሳያውን ይሞክሩ"
   },
   "postCard": {
@@ -1199,6 +1201,8 @@
     "businessSaved": "የንግድ መገለጫው ተቀምጧል ✓"
   },
   "checkout": {
+    "continue": "ቀጥል",
+    "email": "ኢሜይል",
     "legalName": "ሕጋዊ ስም፦ {{name}}"
   },
   "orderStatus": {
@@ -1304,6 +1308,81 @@
     "privateSignIn": "የግል (መግባት ያስፈልጋል)",
     "businessLegend": "ይህን ንግድ ማን ማየት ይችላል",
     "websiteLabel": "ይህን ድረ-ገጽ ማን ማየት ይችላል"
+  },
+  "account": {
+    "pwTooShort": "አዲሱ ፓስወርድ ቢያንስ 8 ቁምፊዎች ሊኖሩት ይገባል",
+    "pwMismatch": "ፓስወርዶቹ አይመሳሰሉም",
+    "pwChanged": "ፓስወርዱ ተቀይሯል",
+    "pwFailed": "ፓስወርዱን መቀየር አልተቻለም",
+    "changePassword": "ፓስወርድ ይቀይሩ",
+    "changePasswordHint": "የመለያዎን ፓስወርድ ይቀይሩ",
+    "currentPassword": "የአሁኑ ፓስወርድ",
+    "currentPasswordPlaceholder": "የአሁኑን ፓስወርድ ያስገቡ",
+    "newPassword": "አዲስ ፓስወርድ",
+    "newPasswordPlaceholder": "ቢያንስ 8 ቁምፊዎች",
+    "confirmPassword": "አዲሱን ፓስወርድ ያረጋግጡ",
+    "confirmPasswordPlaceholder": "አዲሱን ፓስወርድ ይድገሙ",
+    "showPassword": "ፓስወርዱን አሳይ",
+    "hidePassword": "ፓስወርዱን ደብቅ",
+    "userFallback": "ተጠቃሚ",
+    "pushDisabled": "ፑሽ ማሳወቂያዎች ጠፍተዋል",
+    "pushDisableFailed": "ማጥፋት አልተቻለም",
+    "pushEnabled": "ፑሽ ማሳወቂያዎች በርተዋል",
+    "pushDenied": "ፈቃድ አልተሰጠም — የአሳሽዎን ቅንብሮች ይፈትሹ",
+    "changePhoto": "የመገለጫ ፎቶ ይቀይሩ",
+    "editProfile": "መገለጫ ያርትዑ",
+    "info": "የመለያ መረጃ",
+    "displayName": "የሚታይ ስም",
+    "location": "አካባቢ",
+    "security": "ደህንነት",
+    "notifications": "ማሳወቂያዎች",
+    "push": "ፑሽ ማሳወቂያዎች",
+    "pushOn": "በርቷል — መተግበሪያው ሲዘጋም ማሳወቂያ ይደርስዎታል",
+    "pushBlockedHint": "በአሳሽ ቅንብሮች ውስጥ ታግዷል",
+    "pushOff": "ስለ መውደዶች፣ መልዕክቶች እና ትዕዛዞች ማሳወቂያ ያግኙ",
+    "blocked": "ታግዷል"
+  },
+  "mfa": {
+    "startFailed": "ማዋቀሩን መጀመር አልተቻለም",
+    "turnedOn": "ባለሁለት ደረጃ መግቢያ በርቷል",
+    "wrongCode": "ኮዱ ትክክል አይደለም",
+    "turnedOff": "ባለሁለት ደረጃ መግቢያ ጠፍቷል",
+    "turnOffFailed": "ባለሁለት ደረጃ መግቢያን ማጥፋት አልተቻለም",
+    "copyFailed": "መቅዳት አልተቻለም፤ በምትኩ ጽፈው ያስቀምጧቸው",
+    "fileHeader": "የNodbusiness የመልሶ ማግኛ ኮዶች",
+    "fileNote": "እያንዳንዱ ኮድ የሚሰራው አንድ ጊዜ ብቻ ነው።",
+    "onCodesLeft_one": "በርቷል · {{count}} የመልሶ ማግኛ ኮድ ቀርቷል",
+    "onCodesLeft_other": "በርቷል · {{count}} የመልሶ ማግኛ ኮዶች ቀርተዋል",
+    "requiredAdmins": "ለአስተዳዳሪዎች ግዴታ ነው — የአስተዳዳሪ መሣሪያዎችን ለመጠቀም ያብሩት",
+    "offHint": "ጠፍቷል · ለተጨማሪ ጥበቃ የማረጋገጫ መተግበሪያ ይጠቀሙ",
+    "yourPassword": "ፓስወርድዎ",
+    "emailCodeIntro": "የሚገቡት በGoogle ስለሆነ፣ እርስዎ መሆንዎን ወደ ኢሜይልዎ በምንልከው ኮድ እናረጋግጣለን።",
+    "emailMeCode": "ኮድ በኢሜይል ላክልኝ",
+    "emailCodeAgain": "አዲስ ኮድ ላክ",
+    "emailCodeLabel": "በኢሜይል የደረሰዎት ኮድ",
+    "emailCodeSent": "ባለ 6 አሃዝ ኮድ ወደ ኢሜይልዎ ልከናል። ለ10 ደቂቃ ይሰራል።",
+    "emailCodeFailed": "ኮዱን መላክ አልተቻለም። ከጥቂት ጊዜ በኋላ እንደገና ይሞክሩ።",
+    "codeOrRecoveryPlaceholder": "123456 ወይም xxxx-xxxx-xxxx",
+    "title": "ባለሁለት ደረጃ መግቢያ",
+    "saveCodes": "እነዚህን የመልሶ ማግኛ ኮዶች ደህንነቱ በተጠበቀ ቦታ ያስቀምጡ። ስልክዎ ቢጠፋ፣ በእያንዳንዱ ኮድ አንድ ጊዜ መግባት ይችላሉ። ኮዶቹ የሚታዩት አሁን ብቻ ነው።",
+    "recoveryCodes": "የመልሶ ማግኛ ኮዶች",
+    "download": "አውርድ",
+    "savedThem": "አስቀምጫቸዋለሁ",
+    "intro": "ከፓስወርድዎ በኋላ፣ ከማረጋገጫ መተግበሪያ (እንደ Google Authenticator፣ Microsoft Authenticator ወይም 1Password) የሚገኝ ኮድም ያስገባሉ።",
+    "turnOn": "አብራ",
+    "step1": "1. ይህን ኮድ በማረጋገጫ መተግበሪያዎ ይቃኙ።",
+    "qrTitle": "ለማረጋገጫ መተግበሪያዎ የሚሆን QR ኮድ",
+    "cantScan": "መቃኘት አልቻሉም? ይህን ቁልፍ በመተግበሪያው ውስጥ ያስገቡ፦ <b>{{key}}</b>",
+    "step2": "2. መተግበሪያው የሚያሳየውን ባለ 6 አሃዝ ኮድ ያስገቡ።",
+    "codeFromApp": "ከመተግበሪያው የሚገኝ ኮድ",
+    "newCodes": "አዲስ የመልሶ ማግኛ ኮዶች",
+    "adminsMustKeep": "አስተዳዳሪዎች ባለሁለት ደረጃ መግቢያን ማጥፋት አይችሉም።",
+    "turnOff": "አጥፋ",
+    "oldCodesStop": "የቀድሞ የመልሶ ማግኛ ኮዶችዎ ከእንግዲህ አይሰሩም።",
+    "createCodes": "አዲስ ኮዶች ፍጠር",
+    "codeOrRecovery": "ከመተግበሪያው የሚገኝ ኮድ ወይም የመልሶ ማግኛ ኮድ",
+    "turnOffFull": "ባለሁለት ደረጃ መግቢያን አጥፋ",
+    "copied": "ተቀድቷል"
   },
   "closingNotice": {
     "title": "{{date}} ይዘጋል",
@@ -1829,11 +1908,17 @@
         "title": "Analytics ጉዞ አለቀ",
         "description": "ምን ጊዜ ልጥፍ ለማኖር እና ምን ምርት ለ Promote ለሚለው ያጠቀሙ።"
       },
+      "settingsHeader": {
+        "title": "የእርስዎ መለያ",
+        "description": "መግቢያዎ፣ ደህንነትዎ እና ማሳወቂያዎችዎ። ልጥፎችዎን ማን እንደሚያይ የሚወስኑት በ“ግላዊነት እና ደህንነት” ውስጥ ነው።"
+      },
       "settingsEmail": {
-        "title": "ኢሜይል አድራሻ"
+        "title": "ኢሜይል አድራሻ",
+        "description": "ወደ መለያዎ የሚገቡበት ኢሜይል።"
       },
       "settingsPassword": {
-        "title": "ምስጢር ቃሉ ቀያሪ"
+        "title": "ፓስወርድ ይቀይሩ",
+        "description": "ቅጹን ለመክፈት እዚህ ይጫኑ። መጀመሪያ የአሁኑን ፓስወርድዎን ያስገባሉ።"
       },
       "settingsLanguage": {
         "title": "ቋንቋ",
@@ -1841,6 +1926,10 @@
       },
       "settingsTheme": {
         "description": "ብርሃን ወይም ጨለማ ሁነቱ ይምረጡ — ወይም ሲስተሙ ይቁ ያድርጉ።"
+      },
+      "settingsNotifications": {
+        "title": "ፑሽ ማሳወቂያዎች",
+        "description": "Nodbusiness ተዘግቶ እያለም በዚህ መሣሪያ ላይ መልዕክቶች እንዲደርሱዎት ይህን ያብሩ።"
       },
       "settingsDanger": {
         "title": "Danger Zone",
@@ -1859,6 +1948,18 @@
       },
       "adminFlags": {
         "title": "Feature Flags"
+      },
+      "settingsEdit": {
+        "title": "ስምዎ እና ፎቶዎ",
+        "description": "ሌሎች ሰዎች የሚያዩትን ለመቀየር “መገለጫ ያርትዑ” የሚለውን ይጫኑ።"
+      },
+      "settingsTwoFactor": {
+        "title": "ሁለተኛ ቁልፍ",
+        "description": "ባለሁለት ደረጃ መግቢያ ከፓስወርድዎ በኋላ ከስልክዎ የሚገኝ ኮድ ይጠይቃል፤ ስለዚህ የተሰረቀ ፓስወርድ ብቻውን በቂ አይሆንም።"
+      },
+      "privacyLocation": {
+        "title": "ያሉበትን ቦታ ማን ያያል",
+        "description": "እስካልቀየሩት ድረስ ለማንም አይታይም። አካባቢዎን ለሁሉም ጓደኞችዎ ወይም ለመረጧቸው ጓደኞች ብቻ ማጋራት ይችላሉ።"
       }
     }
   },
@@ -1949,6 +2050,43 @@
     "someone": "አንድ ሰው",
     "hiddenPosts": "እነዚህን ልጥፎች ማየት የሚችሉት ተቀባይነት ያገኙ ተከታዮች ብቻ ናቸው።",
     "hiddenWaiting": "ጥያቄዎ መልስ እየጠበቀ ነው።"
+  },
+  "locationSharing": {
+    "title": "ያለሁበት ቦታ",
+    "legend": "ያለሁበትን ቦታ ማን ማየት ይችላል",
+    "loading": "እየጫነ ነው…",
+    "loadFailed": "የቦታ ቅንብርዎን መጫን አልተቻለም። እንደገና ለመሞከር ገጹን እንደገና ይጫኑ።",
+    "member": "አባል",
+    "whoNow": "አሁን ያሉበትን ቦታ ማየት የሚችሉ",
+    "nobody": "ያሉበትን ቦታ ማንም ማየት አይችልም።",
+    "allFriends_one": "ሁሉም ጓደኞችዎ ({{count}})",
+    "allFriends_other": "ሁሉም ጓደኞችዎ ({{count}})",
+    "lastUpdate": "መጨረሻ የተሻሻለው፦ {{time}}",
+    "noPlace": "አሁን የሚታይ ቦታ የለም።",
+    "updateNow": "አሁን አሻሽል",
+    "private": "ለማንም አይታይ",
+    "privateHint": "ያሉበትን ቦታ ማንም አያይም። ካልቀየሩት በስተቀር ቅንብሩ ይህ ነው።",
+    "friends": "ለጓደኞች ብቻ",
+    "friendsHint": "ሁሉም ጓደኞችዎ፦ እርስዎ የሚከተሏቸው፣ እነሱም እርስዎን የሚከተሉ ሰዎች።",
+    "selected": "ለተመረጡ ጓደኞች ብቻ",
+    "selectedHint": "በስም የሚመርጧቸው ጓደኞች ብቻ።",
+    "pick": "ጓደኞችን ይምረጡ",
+    "search": "ጓደኞችን ይፈልጉ",
+    "savePicked_one": "ለ{{count}} ጓደኛ አጋራ",
+    "savePicked_other": "ለ{{count}} ጓደኞች አጋራ",
+    "notSaved": "ገና አልተቀመጠም።",
+    "pickOne": "ቢያንስ አንድ ጓደኛ ይምረጡ።",
+    "noFriends": "እስካሁን የሚመርጧቸው ጓደኞች የሉዎትም። ጓደኞች ማለት እርስዎ የሚከተሏቸው፣ እነሱም እርስዎን የሚከተሉ ሰዎች ናቸው።",
+    "findFriends": "ጓደኞችን ያግኙ",
+    "ruleArea": "ጓደኞች የሚያዩት 1 ኪ.ሜ ያህል ስፋት ያለውን አካባቢዎን ነው፤ ትክክለኛ ቦታዎን በፍጹም አያዩም።",
+    "ruleOpen": "ቦታዎ የሚሻሻለው በዚህ መሣሪያ ላይ መተግበሪያውን ሲጠቀሙ ብቻ ነው። ለ24 ሰዓት ካልተሻሻለ ከእይታ ይጠፋል።",
+    "ruleEnd": "“ለማንም አይታይ” ሲመርጡ የተቀመጠው ቦታዎ ወዲያውኑ ይሰረዛል። ጓደኛን መከተል ካቆሙ ወይም ካገዱ፣ ለዚያ ሰው ማጋራቱ ይቆማል።",
+    "ruleBusiness": "የንግድዎ አድራሻ በአንድ ቦታ ቢሆንም እንኳ የተለየ ነው። እሱን “ንግዱን ያርትዑ” በሚለው ገጽ ላይ ይቀይሩ።",
+    "saved": "የቦታ ቅንብር ተቀምጧል",
+    "nowPrivate": "ያሉበት ቦታ አሁን ለማንም አይታይም",
+    "updated": "ቦታዎ ተሻሽሏል",
+    "blocked": "ያሉበትን ቦታ ማግኘት ስላልቻልን ምንም አልተቀየረም። በአሳሽዎ ውስጥ ለዚህ ጣቢያ የቦታ ፈቃድ ይስጡና እንደገና ይሞክሩ።",
+    "saveFailed": "ይህን ቅንብር ማስቀመጥ አልተቻለም"
   },
   "privacyPage": {
     "title": "ግላዊነት እና ደህንነት",

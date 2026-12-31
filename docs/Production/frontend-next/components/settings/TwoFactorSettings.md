@@ -27,3 +27,6 @@ Extracted facts (auto):
 ## 4. What does it touch?
 
 **Source:** `frontend-next/components/settings/TwoFactorSettings.tsx`
+
+**Languages (31 Dec 2026):** the text comes from `mfa` in `locales/en.json`
+and is in Amharic. Test: `test/account/accountLanguage.test.tsx`.
