@@ -67,6 +67,18 @@ describe('page guide auto-open', () => {
     expect(await screen.findByRole('heading', { name: 'Nodbusiness announcements' })).toBeTruthy();
   });
 
+  it('waits while a menu or dialog is open, and opens once it is closed', async () => {
+    nav.pathname = '/feed';
+    flag(true);
+    const page = (menu: boolean) => <><main data-page-guide="feed-content">Feed</main>{menu && <div role="dialog" aria-modal="true" aria-label="Quick actions" />}<PageGuide /></>;
+    const { rerender } = render(page(true));
+    await waitFor(() => expect(http.get).toHaveBeenCalled());
+    await new Promise((r) => setTimeout(r, 400));
+    expect(screen.queryByTestId('page-guide-backdrop')).toBeNull();
+    rerender(page(false));
+    expect(await screen.findByTestId('page-guide-backdrop')).toBeTruthy();
+  });
+
   it('closes when the dimmed backdrop is clicked, so it can never trap the page', async () => {
     nav.pathname = '/landing';
     flag(false);
