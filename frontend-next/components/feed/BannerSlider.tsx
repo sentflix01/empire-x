@@ -7,16 +7,19 @@
  *   over the thumbnail only while the slide is shown and at least half the banner is on screen,
  *   never with reduced motion or data saving. Its taps are YouTube's own (a click pauses it;
  *   full screen is behind the title).
- * - With a YouTube slide in the list, every slide uses a taller 16:9 frame (at least 200px) with the
- *   title and buttons below it. YouTube allows nothing in front of its player and no smaller size
- *   (Required Minimum Functionality); one layout for all slides keeps the feed from jumping.
+ * - One card and one height for every slide, so the feed never jumps (owner, 31 Dec 2026; DECISIONS
+ *   2026-12-31): the video, then one row with Get Started (guests and people without a business) and
+ *   the arrows. The title is on an uploaded video, in its top right corner, in the blue space above the
+ *   clip. YouTube allows nothing in front of its player and no smaller size than 200px (Required Minimum
+ *   Functionality), so there the title is under the row, or in it where there is room.
  * - The banner moves to the next slide every SLIDE_MS by itself. It pauses while a pointer or
  *   the keyboard focus is on it and while it is off screen, never slides with reduced motion,
  *   and stops for good once the person moves a slide by hand or opens a video (WAI-ARIA APG
  *   carousel). The button beside the arrows stops only the sliding: the slide stays and its video
  *   plays on. It is remembered on the device (WCAG 2.2.2 Pause, Stop, Hide; DECISIONS 2026-12-30).
- * - Swipe, the arrows and the dots (under the banner) move by hand; the arrows and dots are the single-tap way
- *   (WCAG 2.5.7). With more than MAX_DOTS slides the dots become a "3 / 12" counter.
+ * - Swipe, the arrows and the dots move by hand; the arrows and dots are the single-tap way
+ *   (WCAG 2.5.7). On a narrow card, with more than MAX_DOTS slides, and with a YouTube slide in the list (its title
+ *   needs the room), the dots become a "9 / 10" counter.
  * - A tap on an uploaded video stops it (and the sliding) or plays it again, with nothing drawn on it.
  * - The play button with the title, and a double tap on an uploaded video, play the full video with
  *   sound on the whole screen. Where the browser refuses, the player window shows it, with captions in the app's language when the slide has them (the built-in slides).
@@ -33,9 +36,8 @@ import { youtubeBannerUrl, youtubeId } from '@/lib/youtube';
 import { token } from '@/lib/colorTokens';
 
 const SWIPE = 40;
-const MAX_DOTS = 10;
-/** More slides than this show the counter below `sm`: the dots, arrows and pause would not fit a phone. */
-const MAX_DOTS_PHONE = 6;
+/** More slides than this show the counter: dots would not fit the row. */
+const MAX_DOTS = 6;
 /** Two taps on the video within this time are a double tap. */
 const DOUBLE_TAP_MS = 400;
 /** Set while the person keeps the slides stopped on this device. */
@@ -98,7 +100,13 @@ function cornerColour(video: HTMLVideoElement): string | null {
   }
 }
 
-export default function BannerSlider({ slides, isAuthenticated }: { slides: BannerSlide[]; isAuthenticated: boolean }) {
+interface Props {
+  slides: BannerSlide[];
+  /** Where Get Started leads; null hides it (someone who has a business has the + button instead). */
+  getStartedHref: string | null;
+}
+
+export default function BannerSlider({ slides, getStartedHref }: Props) {
   const { t, i18n } = useTranslation();
   const tr = (key: string, fallback: string) => String(t(key, fallback));
   /** A text with values: i18next fills them, and fill() covers a missing translation. */
@@ -122,13 +130,12 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
   const clip = useRef<HTMLVideoElement>(null);
   const full = useRef<HTMLVideoElement & HTMLIFrameElement>(null);
   const lastTap = useRef(0);
-  /** The clip's own colour, for the space above and below it in the taller layout. */
+  /** The clip's own colour, for the space above and below it. */
   const [edge, setEdge] = useState<{ id: string; colour: string } | null>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(false);
   const total = slides.length;
-  /** The taller layout, with nothing in front of the video. */
-  const tall = slides.some((s) => s.kind === 'youtube');
+  const dots = total <= MAX_DOTS && !slides.some((s) => s.kind === 'youtube');
   const slide = slides[Math.min(index, total - 1)];
   const titleOf = (s: BannerSlide) => (am ? s.title.am : s.title.en);
   /** What the button beside the arrows shows and changes. */
@@ -222,6 +229,22 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
     );
   };
 
+  const youtube = slide.kind === 'youtube';
+  /** Plays the full video. On an uploaded video it lies over the picture; on YouTube it is under the player. */
+  const titleButton = (
+    <button
+      type="button"
+      onClick={() => open(slide)}
+      aria-label={trv('banner.play', 'Play: {{title}}', { title: titleOf(slide) })}
+      className={`flex h-9 min-w-0 max-w-full items-center gap-1.5 rounded-full pl-1 pr-3 text-left text-white focus-visible:outline focus-visible:outline-2 ${youtube ? 'bg-inverse focus-visible:outline-offset-2 focus-visible:outline-primary' : 'bg-inverse/80 shadow-md focus-visible:outline-white'}`}
+    >
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-primary">
+        <Play className="ml-0.5 h-3.5 w-3.5 fill-current" aria-hidden="true" />
+      </span>
+      <span className="line-clamp-2 text-[13px] font-semibold leading-4" data-testid="banner-title">{titleOf(slide)}</span>
+    </button>
+  );
+
   return (
     <section
       data-page-guide="feed-banner"
@@ -234,12 +257,15 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setHolding(false); }}
     >
       <h1 className="sr-only">{tr('feed.buildMiniWebsite', 'Build Your Mini Website.')}</h1>
-      <div className={tall ? 'rounded-2xl border border-border bg-card p-2 shadow-sm' : 'relative'}>
+      <div className="rounded-2xl border border-border bg-card p-2 shadow-sm">
+      <div className="@container">
+      {/* YouTube's player is 16:9 and at least 200px high. On a narrow card its title needs a line of its
+          own (42px), so an uploaded video is that much higher there: every slide has the same height. */}
       <div
         ref={frame}
         data-testid="banner-frame"
-        className={`relative w-full overflow-hidden text-white ${tall ? 'aspect-video min-h-[200px]' : 'aspect-[8/3] min-h-[132px] rounded-2xl shadow-lg shadow-primary/25'}`}
-        style={{ background: tall && edge?.id === slide.id ? edge.colour : token.primary }}
+        className={`relative w-full overflow-hidden text-white ${youtube ? 'aspect-video min-h-[200px]' : 'h-[calc(max(200px,56.25cqw)+42px)] @lg:aspect-video @lg:h-auto @lg:min-h-[200px]'}`}
+        style={{ background: edge?.id === slide.id ? edge.colour : token.primary }}
         onTouchStart={(e) => { swiped.current = false; start.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
         onTouchEnd={(e) => {
           const s = start.current; start.current = null;
@@ -278,15 +304,15 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
                 playsInline
                 preload="auto"
                 onLoadedData={(e) => {
-                  const colour = tall ? cornerColour(e.currentTarget) : null;
+                  const colour = cornerColour(e.currentTarget);
                   if (colour) setEdge({ id: slide.id, colour });
                 }}
                 data-testid="banner-clip"
-                className={`h-full w-full ${tall ? 'object-contain' : 'object-cover object-right'}`}
+                className="h-full w-full object-contain"
               />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={slide.id} src={slide.thumbnail} alt="" className={`h-full w-full ${tall && slide.kind === 'file' ? 'object-contain' : 'object-cover object-right'}`} data-testid="banner-thumbnail" />
+              <img key={slide.id} src={slide.thumbnail} alt="" className={`h-full w-full ${slide.kind === 'file' ? 'object-contain' : 'object-cover object-right'}`} data-testid="banner-thumbnail" />
             )}
           </button>
           {youtubeSrc && (
@@ -303,44 +329,24 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
             />
           )}
         </div>
+        {!youtube && <div data-testid="banner-title-over" className="absolute right-2 top-2 z-10 flex max-w-[calc(100%-1rem)]">{titleButton}</div>}
       </div>
 
-        {/* The right side stays free for the phone in the built-in clips: it starts 264/960 (27.5%) from
-            the right edge, or 97px on narrow banners, where the 132px minimum height sets the size
-            (DECISIONS 2026-12-28). Below sm, Get Started goes above the title for the same reason. */}
-        <div
-          data-testid="banner-controls"
-          className={`flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-2 ${tall ? 'pt-2' : 'pointer-events-none absolute inset-x-0 bottom-0 z-10 pb-3 pl-3 pr-[max(29%,102px)]'}`}
-        >
-          {isAuthenticated && (
-            <Link
-              href="/showroom/create"
-              className={`pointer-events-auto inline-flex h-10 shrink-0 items-center rounded-xl px-4 text-sm font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${tall ? 'bg-primary text-white hover:bg-primary/90 focus-visible:outline-primary' : 'bg-white text-primary shadow-md shadow-black/10 hover:bg-primary-subtle focus-visible:outline-white'}`}
-            >
-              {tr('feed.getStarted', 'Get Started')}
-            </Link>
-          )}
-          <div className={`pointer-events-auto flex h-10 min-w-0 max-w-full items-center rounded-full text-white ${tall ? 'bg-inverse' : 'bg-inverse/75 shadow-md backdrop-blur'}`}>
-            <button
-              type="button"
-              onClick={() => open(slide)}
-              aria-label={trv('banner.play', 'Play: {{title}}', { title: titleOf(slide) })}
-              className="flex h-10 min-w-0 items-center gap-1.5 rounded-full pl-1.5 pr-3 text-left sm:gap-2 sm:pr-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-            >
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-primary">
-                <Play className="ml-0.5 h-3.5 w-3.5 fill-current" aria-hidden="true" />
-              </span>
-              <span className="line-clamp-2 text-[13px] font-semibold leading-4 sm:text-sm sm:leading-[18px]" data-testid="banner-title">{titleOf(slide)}</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {total > 1 && (
-        <div className="mt-1.5 flex items-center justify-center gap-2" data-testid="banner-position">
+      {(getStartedHref || youtube || total > 1) && (
+      <div data-testid="banner-controls" className={`flex flex-wrap items-center gap-x-2 gap-y-1.5 pt-2 ${getStartedHref ? 'justify-between' : `justify-center ${youtube ? '@lg:justify-between' : ''}`}`}>
+        {getStartedHref && (
+          <Link
+            href={getStartedHref}
+            className="inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-xl bg-primary px-2.5 text-[13px] font-bold text-white transition hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary @lg:px-4 @lg:text-sm"
+          >
+            {tr('feed.getStarted', 'Get Started')}
+          </Link>
+        )}
+        {total > 1 && (
+        <div className="flex min-h-9 items-center gap-1 @lg:order-last @lg:gap-2" data-testid="banner-position">
           {arrow(-1)}
-          {total <= MAX_DOTS && (
-          <div className={total > MAX_DOTS_PHONE ? 'hidden items-center sm:flex' : 'flex items-center'}>
+          {dots && (
+          <div className="hidden items-center @lg:flex">
           {slides.map((s, i) => (
             <button
               key={s.id}
@@ -355,9 +361,7 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
           ))}
           </div>
           )}
-          {total > MAX_DOTS_PHONE && (
-            <span className={`px-2 text-xs font-semibold tabular-nums text-muted-foreground ${total <= MAX_DOTS ? 'sm:hidden' : ''}`} data-testid="banner-counter">{index + 1} / {total}</span>
-          )}
+          <span className={`whitespace-nowrap px-1 text-xs font-semibold tabular-nums text-muted-foreground ${dots ? '@lg:hidden' : ''}`} data-testid="banner-counter">{index + 1} / {total}</span>
           {arrow(1)}
           {motionOk && (
             <button
@@ -372,7 +376,12 @@ export default function BannerSlider({ slides, isAuthenticated }: { slides: Bann
             </button>
           )}
         </div>
+        )}
+        {youtube && <div data-testid="banner-title-under" className={`flex min-w-0 basis-full @lg:flex-1 @lg:basis-0 ${getStartedHref ? '' : 'justify-center @lg:justify-start'}`}>{titleButton}</div>}
+      </div>
       )}
+      </div>
+      </div>
       {/* Announces a slide moved by hand; silent while the banner slides by itself. */}
       <p className="sr-only" aria-live={slidesOn ? 'off' : 'polite'}>{`${counter}: ${titleOf(slide)}`}</p>
 
