@@ -555,7 +555,7 @@ export default function HomeMapTab({ user }: HomeMapTabProps) {
                   }`}
                 >
                   {Icon && <Icon className="w-3 h-3" />}
-                  {cat.label}
+                  {cat.value ? t(`businessType.older.${cat.value}`, { defaultValue: cat.label }) : t("common.all")}
                 </button>
               );
             })}

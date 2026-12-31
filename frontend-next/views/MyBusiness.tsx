@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { Button } from '@/components/ui/button';
+import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import ErrorState from '@/components/ui/ErrorState';
 import SafeImage from '@/components/ui/SafeImage';
 import { refreshBusinessWaiting } from '@/lib/useBusinessWaiting';
@@ -96,6 +97,7 @@ function MyBusiness() {
 
       <Summary business={business} />
       <Waiting business={business} />
+      <TypeReminder business={business} />
       <MapReminder key={`map-${business.id}`} business={business} />
       {otherWaiting > 0 && (
         <Link href="/orders?tab=selling" className={`${ROW} ${CARD}`}>
@@ -187,6 +189,23 @@ function Waiting({ business }: { business: BusinessOverviewItem }) {
           </li>
         )}
       </ul>
+    </section>
+  );
+}
+
+/**
+ * Search finds a business by its type, and nothing outside the edit form asks for one. Only for a business
+ * customers can see; it goes away once a type is chosen (an unlisted one can be typed in).
+ */
+function TypeReminder({ business }: { business: BusinessOverviewItem }) {
+  const { t } = useTranslation();
+  const pickerOn = useFeatureFlag('business-type-picker', true);
+  if (!pickerOn || !business.live || business.type) return null;
+  return (
+    <section aria-labelledby="my-business-type" className={CARD}>
+      <h2 id="my-business-type" className="flex items-center gap-2 font-semibold"><Tag className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />{t('myBusiness.type.title')}</h2>
+      <p className="mt-1 text-sm text-muted-foreground">{t('myBusiness.type.body')}</p>
+      <Button asChild size="sm" className="mt-3 rounded-full"><Link href={`/business/edit?id=${encodeURIComponent(business.id)}#business-type`}>{t('myBusiness.type.set')}</Link></Button>
     </section>
   );
 }

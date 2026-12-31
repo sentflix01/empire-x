@@ -8642,7 +8642,12 @@
     "cardMore_one": "{{name}} and {{count}} more",
     "cardMore_other": "{{name}} and {{count}} more",
     "cardWaiting_one": "{{count}} thing waiting for you",
-    "cardWaiting_other": "{{count}} things waiting for you"
+    "cardWaiting_other": "{{count}} things waiting for you",
+    "type": {
+      "title": "Choose your business type",
+      "body": "People who search for your kind of business, such as a coffee shop, can then find you. Your website stays as it is.",
+      "set": "Choose my type"
+    }
   },
   "accountDeletion": {
     "title": "Delete your account?",

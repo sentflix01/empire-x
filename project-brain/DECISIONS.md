@@ -5775,3 +5775,16 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **Sources:** https://render.com/docs/free, https://developers.google.com/identity/protocols/oauth2,
   https://developers.google.com/workspace/gmail/api/auth/scopes, https://support.google.com/mail/answer/22839
 - **Tests:** `backend/__tests__/gmail.test.ts`, `backend/__tests__/mailer.test.ts`.
+
+### 2026-12-31 — My business reminds owners to choose their type
+
+- **Status:** Accepted (owner, 31 Dec 2026: "remind owners to choose their business type"). The form it takes is Proposed
+  (owner to confirm): a card inside the app, no message.
+- **Decision owner:** Project owner
+- **Problem:** Search finds businesses by type, but none of the public businesses found on the live site had one. Only the edit form asked.
+- **Decision:** a card on My business for each business customers can see that has no type. It opens the type picker and goes
+  away once a type is saved. It has no hide button, because every owner can choose: a type that is not listed can be typed in.
+- **Options rejected:** a push notification or email (too much for a one-time task, as for the map reminder); setting the type
+  from the category or the name (a guess can be wrong, and the owner's words are public).
+- **How to reverse:** remove `TypeReminder` from `frontend-next/views/MyBusiness.tsx`; no data changed.
+- **Tests:** `frontend-next/test/business/myBusiness.test.tsx`.
