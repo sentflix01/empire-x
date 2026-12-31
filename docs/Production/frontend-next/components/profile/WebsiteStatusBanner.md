@@ -1,5 +1,7 @@
 # frontend-next/components/profile/WebsiteStatusBanner
 
+> Not shown anywhere since 31 Dec 2026: My business tells the owner the state of the website and plan. The file is kept.
+
 <!-- AUTO-STUB  2026-10-17 — curate narrative below -->
 
 ## 1. What is this?

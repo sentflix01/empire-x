@@ -534,6 +534,9 @@ documents when verified; do not copy stale values into new work.
   A business could not say who legally sells, what its license is, when it is open or how returns work
   (`note/2026-12-31-business-profile-audit/README.md`, group "Now").
 - **Decision:**
+  0. Nothing of My business shows on the business profile (owner, 31 Dec 2026: "i don't need any thing from My business related things in
+     the business profile"): the owner's website and plan notice, **View site** and the "My Businesses" heading left the profile, and the
+     pickup address left its Edit. All are in My business. `components/profile/WebsiteStatusBanner.tsx` is kept but not shown anywhere.
   1. Edit on the profile (`/business/edit?id=…&from=profile`) holds profile details only. It never sends the website's template
      or sections, so saving cannot change a website. The full form stays in My business → Business details.
   2. New optional details belong to the business: WhatsApp, Telegram, website, five social links, who sells (registered business or

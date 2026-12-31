@@ -22,6 +22,7 @@ sonner toasts, and auth failures are handled globally by interceptors.
   details (31 Dec 2026). Running the business is in My business.
 - Above the website, `components/profile/BusinessDetailsCard.tsx` shows contact links, hours, legal details and the return policy, once filled in.
   The badge beside the business name says "Owner verified".
+- Nothing of My business is here: no website or plan notice, no View site, no pickup address (31 Dec 2026).
 - The business's own name, description and pictures win over its website's; the website fills what is empty.
 - Without an account, `/profile/<id>` shows a public business and never the personal view.
 - A `?business=` link to a hidden or deleted business says "The business in this link is not available right now."

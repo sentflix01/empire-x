@@ -406,7 +406,7 @@ function Profile() {
                       {businesses.length > 0 && (
                         <div className="mt-3">
                           <div className="flex items-center gap-2 mb-1.5">
-                            <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">{isOwner ? t('profile.myBusinesses') : t('profile.businessesHeading')}</span>
+                            <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">{t('profile.businessesHeading')}</span>
                           </div>
                           <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
                             {businesses.map(b => (

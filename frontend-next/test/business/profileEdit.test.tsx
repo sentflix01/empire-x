@@ -49,6 +49,7 @@ describe('Edit from the business profile', () => {
     expect(screen.getByLabelText('Tax number (TIN)')).toHaveValue('0012345678');
     expect(screen.getByLabelText('Show registration and license details to customers')).toBeChecked();
     expect(screen.getByLabelText('Returns and refunds')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Pickup address (private)')).toBeNull();
     for (const gone of ['payment accounts', 'delivery options', 'delete business', 'Website Template', 'Website template']) expect(screen.queryByText(gone)).toBeNull();
   });
 
@@ -62,6 +63,7 @@ describe('Edit from the business profile', () => {
     const sent = biz.update.mock.calls[0][1];
     expect(sent).not.toHaveProperty('business_sections');
     expect(sent).not.toHaveProperty('business_template');
+    expect(sent).not.toHaveProperty('pickup_address');
     expect(JSON.parse(sent.business_hours)).toHaveLength(7);
     expect(nav.replace).toHaveBeenCalledWith('/profile?view=business&business=b1');
   });

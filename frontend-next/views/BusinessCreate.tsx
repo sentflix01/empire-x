@@ -178,11 +178,12 @@ function BusinessCreate() {
     }
   };
 
-  /** The profile's own details; the website's template and sections are not sent, so they stay as they are. */
+  /** The profile's own details; the pickup address and the website's template and sections are not sent, so they stay as they are. */
   const saveProfile = async () => {
     await saveDetails(id, details);
     const own: Partial<BizState> = { ...business };
     delete own.business_template;
+    delete own.pickup_address;
     await entities.Business.update(id, {
       ...own,
       business_main_category: own.business_main_category || null,
@@ -308,13 +309,6 @@ function BusinessCreate() {
 
   // The profile edit is longer, so its parts have headings.
   const heading = (key: string) => fromProfile && <h2 className="border-t border-border/50 pt-5 font-display text-lg font-semibold">{t(`businessForm.part.${key}`)}</h2>;
-  const pickupField = (
-          <div>
-            <Label htmlFor="pickup-address">{t('businessForm.pickup')}</Label>
-            <Input id="pickup-address" value={business.pickup_address} onChange={e => setBusiness({...business, pickup_address: e.target.value})} placeholder={t('businessForm.pickupPlaceholder')} maxLength={500} className="mt-1 h-11" />
-          </div>
-  );
-
   return (
       <div className="max-w-lg mx-auto">
         <button onClick={() => { if (mayLeave()) router.back(); }} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-4">
@@ -445,7 +439,6 @@ function BusinessCreate() {
           </div>
           {fromProfile && (
             <>
-              {pickupField}
               <div>
                 <Label>{t('studio.hours.legend')}</Label>
                 <div className="mt-2"><HoursField id="business-hours" value={hours} onChange={setHours} /></div>
@@ -469,7 +462,12 @@ function BusinessCreate() {
               </label>
             ))}
           </fieldset>
-          {!fromProfile && pickupField}
+          {!fromProfile && (
+            <div>
+              <Label htmlFor="pickup-address">{t('businessForm.pickup')}</Label>
+              <Input id="pickup-address" value={business.pickup_address} onChange={e => setBusiness({...business, pickup_address: e.target.value})} placeholder={t('businessForm.pickupPlaceholder')} maxLength={500} className="mt-1 h-11" />
+            </div>
+          )}
           {heading('look')}
           <div data-page-guide="biz-create-color">
             <Label>{t('businessForm.themeColor')}</Label>
