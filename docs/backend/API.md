@@ -551,7 +551,7 @@ kind of order answers `422`.
 Requires auth; never cached. The signed-in owner's businesses (up to 50) and what waits for them, for My business.
 **Response 200:** `generated_at`; `businesses`: `id`, `name`, `logo_url`, `theme_color`, `category`, `main_category`, `type`,
 `visibility`, `website` (`{ id, slug, section_types }` or `null`), `website_state` (`no_website` · `draft` · `live` ·
-`members_only` · `hidden`: neither a running plan, its day of grace, nor the Free level covers it · `taken_down`: moderation took it down), `plan` (`{ tier, active, ends_at }`), `live` (customers can see the business; without it `POST /api/stories` refuses its stories), `todo`
+`members_only` · `hidden`: neither a running plan, its day of grace, nor the Free level covers it · `taken_down`: moderation took it down), `plan` (`{ tier, active, ends_at }`), `live` (customers can see the business; without it `POST /api/stories` refuses its stories), `on_map` (it has a map location), `todo`
 (`{ payments, requests, to_complete, bookings }`) and `out_of_stock`; `other_orders`: the same four counts for orders
 that belong to no business; `products`: how many products the seller has, in a business or not. Each count equals `GET /api/orders?seller_id=…&todo=…&business_id=…`, and `out_of_stock`
 equals `GET /api/products/mine?stock=out&business_id=…`.
