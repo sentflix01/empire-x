@@ -5576,7 +5576,7 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
   3. Private erases the place at once. Unfollowing or blocking, by either person, ends it at once and forgets the pick.
   4. A business's address and pin stay a separate setting, even at the same place: changing one never changes the other. A
      friend's pin does not name their business. The business form says who sees the address and warns people who live there.
-  5. The maps on Nearby and Home open full screen with one icon: All, Businesses (with products) and Friends. It says who can
+  5. The maps on Nearby and Home open full screen with one icon: All, Businesses and Friends. It says who can
      see you now and links to the setting in Privacy & Security.
   6. The browser's location permission only centres your own map. It never shares you.
 - **How others do it:** Instagram Map and Snap Map are off until the person chooses who sees them (friends or picked friends)
@@ -5618,3 +5618,27 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **Consequences:** `frontend-next/components/feed/{BannerSlider,FeedBanner}.tsx`, `views/Home.tsx`, `locales/en.json` and
   `language/*.xlsx` (the page guide's banner text, English until the translation is approved), `test/feed/bannerSlider.test.tsx`,
   `test/admin/bannerSlidesPanel.test.tsx`, `e2e/feed-banner.spec.ts`, `docs/frontend/COMPONENTS.md`.
+
+### 2026-12-31 — Search the full-screen map for a product or service
+
+- **Status:** Accepted (owner, 31 Dec 2026: "Yes, build it" after a written description with an example).
+- **Decision owner:** Project owner
+- **Problem:** people looking for "coffee" or "haircut" want to see who near them has it, the way a ride app shows cars. The
+  map showed separate product pins, and its search did not know services, rooms, classes, tours or business names.
+- **Decision:**
+  1. Before a search the full-screen map shows the businesses nearby. A search leaves only those that offer it.
+  2. One marker per business, whatever number of products match: a small picture of its type, its name and the lowest price.
+  3. The same businesses are in a list below, nearest first, linked to the markers. From there: order or book, open the
+     business, get directions.
+  4. Nothing nearby: say so and offer to look further, up to 100 km.
+  5. A business that hides its address is shown within about 1 km and gets no directions. One without a place is listed as
+     "no map location". Friends are never in the results.
+  6. Markers stand still: they are places. Live markers for businesses that travel would be a separate decision.
+- **Options rejected:** one marker per product (five coffees would be five markers on one spot); widening the search without
+  asking (people would not notice the result is far away); a search engine or paid places service (Postgres is fast enough).
+- **Limits:** words must match; it does not translate, so "coffee" does not find a product named only "ቡና". Booking opens
+  the business's website, not the exact service.
+- **Code:** `backend/lib/nearbyOffers.ts`, `backend/routes/maps.ts`; `frontend-next/lib/nearbyOffers.ts`,
+  `components/map/{FullScreenMap,BusinessMarker,MapResultCard}.tsx`. **Tests:** `backend/test/db/nearbyOffers.db.test.js`,
+  `frontend-next/test/map/fullScreenMap.test.tsx`.
+- **How to reverse:** revert the change; no data changed.

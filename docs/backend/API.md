@@ -1168,6 +1168,21 @@ A place is shown for 24 hours after its last update, then erased by the daily
 job `waiting-list-cleanup`. Unfollowing or blocking, by either person, stops it
 at once and removes the pick, so becoming friends again does not restart it.
 
+### GET /api/maps/nearby/offers?lat=9.0&lon=38.75&radius_km=10&q=coffee
+
+The full-screen map. Sign-in is optional. `{ radius_km, businesses, unplaced }`, one row per business, nearest first, at
+most 100. Without `q`: every business nearby. With `q` (at most 120 characters): only businesses whose products, bookable
+services, rooms, rental vehicles, open classes, tours, name, type or description match every word. `400` for a missing or
+wrong `lat`/`lon` or a longer `q`; `radius_km` works as below.
+
+- Each row: name, type, logo, rating, `site_id` (its published website), `latitude`/`longitude`, `distance_km`, `exact`,
+  up to 3 matching `offers` (`{ kind, id, name, price, currency, image, free }`, `kind` is `product`, `service`, `room`,
+  `vehicle`, `class` or `tour`), `offer_count`, and the lowest price as `from_price` and `from_currency`.
+- `exact` is true only when the business shows its address publicly. Otherwise the place is rounded to about 1 km.
+- `unplaced`: up to 10 businesses that match but have no place on the map. Always empty without `q`.
+- Businesses without a live plan, of deleted accounts and, for guests, private ones are left out.
+- Plurals match, and a word of up to 4 English letters must be a whole word ("car" does not find "Care").
+
 ### GET /api/maps/nearby/product-search?q=coffee&lat=9.0&lon=38.75&radius_km=10&category=
 
 Active products matching `q` (2–120 characters) within `radius_km`, plus the

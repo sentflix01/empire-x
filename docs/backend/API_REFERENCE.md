@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **607** across **71** mounted modules · Generated: 2026-12-31
+> Endpoints: **608** across **71** mounted modules · Generated: 2026-12-31
 
 | Legend | Meaning |
 |---|---|
@@ -51,7 +51,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`locations`](#locations--live-gps-location-for-enterprise-businesses) (2)
 - [`locationSharing`](#locationsharing--locationsharing) (4)
 - [`loyalty`](#loyalty--the-loyalty-card-website-section-pro-decisions) (6)
-- [`maps`](#maps--maps) (2)
+- [`maps`](#maps--maps) (3)
 - [`memberships`](#memberships--the-memberships-website-section-pro-decisions) (3)
 - [`messages`](#messages--conversations-and-real-time-messaging) (51)
 - [`mfa`](#mfa--managing-two-factor-sign-in-audit-f-017-mounted-at) (6)
@@ -591,8 +591,9 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/maps/nearby/product-search` | ⚪ optional | routes/maps.ts:63 |
-| `GET` | `/api/maps/nearby` | ⚪ optional | routes/maps.ts:148 |
+| `GET` | `/api/maps/nearby/product-search` | ⚪ optional | routes/maps.ts:65 |
+| `GET` | `/api/maps/nearby/offers` | ⚪ optional | routes/maps.ts:151 |
+| `GET` | `/api/maps/nearby` | ⚪ optional | routes/maps.ts:166 |
 
 ## memberships — the Memberships website section (Pro, DECISIONS
 

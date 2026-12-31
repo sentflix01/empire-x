@@ -11237,7 +11237,32 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/maps.ts:63"
+        "x-source": "backend/routes/maps.ts:65"
+      }
+    },
+    "/api/maps/nearby/offers": {
+      "get": {
+        "operationId": "get_maps_nearby_offers",
+        "tags": [
+          "maps"
+        ],
+        "summary": "GET /api/maps/nearby/offers",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "optional",
+        "x-source": "backend/routes/maps.ts:151"
       }
     },
     "/api/maps/nearby": {
@@ -11262,7 +11287,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/maps.ts:148"
+        "x-source": "backend/routes/maps.ts:166"
       }
     },
     "/api/showrooms/{id}/memberships": {

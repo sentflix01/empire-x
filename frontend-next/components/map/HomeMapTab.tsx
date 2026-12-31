@@ -661,7 +661,8 @@ export default function HomeMapTab({ user }: HomeMapTabProps) {
           )}
         </div>
 
-        {map && fullScreen && <FullScreenMap parts={map} makeIcon={makeLabeledIcon} center={mapCenter} me={userLocation} radiusKm={nearbyRadius} onClose={closeFullScreen} />}
+        {map && fullScreen && <FullScreenMap parts={map} makeIcon={makeLabeledIcon} center={userLocation ? [userLocation.lat, userLocation.lon] : mapCenter} me={userLocation} radiusKm={nearbyRadius}
+          initialQuery={searchResults?.searchType === "place" ? searchQuery : ""} onClose={closeFullScreen} />}
 
         {/* ProfilePeek modal */}
         {selectedMarker && (

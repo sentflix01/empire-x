@@ -3,6 +3,8 @@ import type { Request, Response } from 'express';
 import pool from '../db/pool';
 import { optionalAuth } from '../middleware/auth';
 import { placesSharedWith } from '../lib/locationSharing';
+import logger from '../lib/logger';
+import { findNearbyOffers } from '../lib/nearbyOffers';
 import { ownerActiveSql, productNotPrivateSql } from '../lib/siteVisibility';
 import {
   clampRadiusKm, gridDistanceKm, privacyDistanceKm, protectCoordinates, roundedDistanceKm, snapPoint, snapToGrid, snappedCoordinateSql,
@@ -142,6 +144,22 @@ router.get('/nearby/product-search', optionalAuth, async (req: Request, res: Res
     });
   } catch {
     res.status(500).json({ error: 'Failed to search nearby products' });
+  }
+});
+
+/** The full-screen map: businesses near the viewer or, with `q`, only those that offer it (lib/nearbyOffers.ts). */
+router.get('/nearby/offers', optionalAuth, async (req: Request, res: Response) => {
+  const { q, lat, lon, radius_km: radius } = req.query as Record<string, unknown>;
+  const query = typeof q === 'string' ? q.trim() : '';
+  const viewer = { lat: typeof lat === 'string' && lat ? Number(lat) : NaN, lon: typeof lon === 'string' && lon ? Number(lon) : NaN };
+  if (!(Math.abs(viewer.lat) <= 90) || !(Math.abs(viewer.lon) <= 180)) { res.status(400).json({ error: 'Valid lat and lon are required' }); return; }
+  if (query.length > 120) { res.status(400).json({ error: 'q must be at most 120 characters' }); return; }
+  try {
+    const radiusKm = clampRadiusKm(radius, MAPS_MAX_RADIUS_KM) ?? DEFAULT_RADIUS_KM;
+    res.json({ radius_km: radiusKm, ...await findNearbyOffers({ query, viewer, radiusKm, guest: !req.user, realOnly: req.realOnly }) });
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'Nearby offers failed');
+    res.status(500).json({ error: 'Failed to search the map' });
   }
 });
 

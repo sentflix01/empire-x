@@ -5346,7 +5346,7 @@
       },
       "mapFullScreen": {
         "title": "Full-screen map",
-        "description": "Open the map on the whole screen to see businesses and the friends who share their location with you."
+        "description": "Open the map on the whole screen. Search a product or service to see who near you has it, and see friends who share their location with you."
       }
     }
   },
@@ -8373,16 +8373,41 @@
     "businesses": "Businesses",
     "friends": "Friends",
     "business": "Business",
-    "product": "Product",
     "you": "You",
     "loading": "Loading the map…",
     "failed": "Some places could not load. Close the map and open it again.",
     "noFriends": "No friends share their location with you right now.",
-    "noBusinesses": "No businesses or products within {{km}} km.",
-    "nothing": "Nothing to show within {{km}} km.",
+    "noBusinesses": "No businesses within {{km}} km.",
     "seenBy_one": "{{count}} friend can see your area.",
     "seenBy_other": "{{count}} friends can see your area.",
     "hidden": "Nobody can see your location.",
-    "change": "Change"
+    "change": "Change",
+    "searchLabel": "Search for a product or service near you",
+    "searchHint": "Search coffee, haircut…",
+    "search": "Search",
+    "clear": "Clear search",
+    "searching": "Searching near you…",
+    "searchFailed": "The search did not work. Try again.",
+    "results": "Businesses found",
+    "found_zero": "No businesses for “{{query}}” within {{km}} km",
+    "found_one": "{{count}} business for “{{query}}” within {{km}} km",
+    "found_other": "{{count}} businesses for “{{query}}” within {{km}} km",
+    "hideList": "Hide list",
+    "showList": "Show list",
+    "tryOther": "Nobody this close offers it yet. Look further away or try another word.",
+    "lookFurther": "Look within {{km}} km",
+    "unplaced": "Also found, no map location",
+    "more_one": "and {{count}} more",
+    "more_other": "and {{count}} more",
+    "free": "Free",
+    "onRequest": "Price on request",
+    "perNight": "{{price}} / night",
+    "perDay": "{{price}} / day",
+    "from": "from {{price}}",
+    "order": "Order",
+    "book": "Book",
+    "openBusiness": "Open business",
+    "directions": "Directions",
+    "areaOnly": "The map shows its area, about 1 km. This business keeps its street address private."
   }
 }
