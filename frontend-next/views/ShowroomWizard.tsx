@@ -25,6 +25,7 @@ import ShowroomCreate from "@/views/ShowroomCreate";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import SubcategoryChips, { ALL_SUBCATEGORIES } from '@/components/business/SubcategoryChips';
 import { getMainCategory } from '@/lib/businessTaxonomy';
+import { foldForSearch, mainCategoryName, typeName } from '@/lib/businessTypeName';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import { useAuth } from '@/lib/AuthContext';
 import TemplateFeedTile from '@/components/showroom/TemplateFeedTile';
@@ -270,12 +271,12 @@ function ShowroomWizard() {
 
   const templates: WizardTemplate[] = useMemo(() => {
     if (!activeCat) return [];
-    const q = search.trim().toLowerCase();
+    const q = foldForSearch(search.trim());
     return activeCat.templates
       .map(name => ({ id: slugify(name), name, category: activeCat.cat }))
       .filter(tpl => !groupTypes || groupTypes.includes(tpl.name))
-      .filter(tpl => !q || tpl.name.toLowerCase().includes(q));
-  }, [activeCat, search, groupTypes]);
+      .filter(tpl => !q || [tpl.name, typeName(t, tpl.name)].some(n => foldForSearch(n).includes(q)));
+  }, [activeCat, search, groupTypes, t]);
 
   const samples = useMemo(
     () => (templateId && activeCat ? getShowroomTemplateSamples(canonicalTypeName(templateId, activeCat.cat), activeCat.cat, sampleOptions) : []),
@@ -357,7 +358,7 @@ function ShowroomWizard() {
                           <cat.Icon className="h-5 w-5" style={{ color: cat.color }} />
                         </div>
                         <div>
-                          <p className="text-sm font-semibold leading-snug">{cat.cat}</p>
+                          <p className="text-sm font-semibold leading-snug">{mainCategoryName(t, cat.cat)}</p>
                           <p className="mt-0.5 text-[11px] text-muted-foreground">
                             {t("showroomWizard.templatesIn", { count: cat.templates.length })}
                           </p>
@@ -400,7 +401,7 @@ function ShowroomWizard() {
                       <span className="flex h-6 w-6 items-center justify-center rounded-full" style={{ backgroundColor: `${activeCat.color}1f` }}>
                         <activeCat.Icon className="h-3.5 w-3.5" style={{ color: activeCat.color }} />
                       </span>
-                      <span className="text-xs font-bold text-primary-subtle-foreground">{activeCat.cat}</span>
+                      <span className="text-xs font-bold text-primary-subtle-foreground">{mainCategoryName(t, activeCat.cat)}</span>
                       <button type="button" onClick={changeCategory} className="text-[11px] font-semibold text-primary underline-offset-2 hover:underline">
                         {t("showroomWizard.changeCategory")}
                       </button>
@@ -437,7 +438,7 @@ function ShowroomWizard() {
                 {groups.length > 0 && (
                   <div className="mb-4">
                     <SubcategoryChips
-                      legend={t("businessType.groupsLabel", { category })}
+                      legend={t("businessType.groupsLabel", { category: mainCategoryName(t, category) })}
                       legendHidden
                       subcategories={groups}
                       value={activeGroup ? group : ALL_SUBCATEGORIES}
@@ -508,7 +509,7 @@ function ShowroomWizard() {
                           <div>
                             <h2 className="font-display flex items-center gap-2 text-lg font-bold">
                               <PenLine className="h-4 w-4 text-primary" />
-                              {t("showroomWizard.livePreview")} — {canonicalTypeName(templateId, activeCat?.cat)}
+                              {t("showroomWizard.livePreview")} — {typeName(t, canonicalTypeName(templateId, activeCat?.cat))}
                             </h2>
                             <p className="mt-0.5 text-xs text-muted-foreground">{t("showroomWizard.previewHint")}</p>
                           </div>

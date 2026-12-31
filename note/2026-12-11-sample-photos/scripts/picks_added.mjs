@@ -650,7 +650,8 @@ export const H = {
 // batch 22 so that two types no longer share one About photo; picks.mjs keeps the first pick as the record.
 export const B = {
   // Was "MCQIYzTqx8M", A grey airport with a readable airline name: now An aeroplane climbing through a blue sky above clouds (batch 136).
-  "Air Cargo": "id:vA2cHLhiQYg",
+  // Was "vA2cHLhiQYg", A small, dark aeroplane in a blue sky: now A large cargo aeroplane against a golden sky (batch 137).
+  "Air Cargo": "id:UIkeO-uJ8uc",
   // Was "rmIPODeK8WM", Grey house roofs: now A cosy living room with a sofa, blanket and large windows (batch 136).
   "Insulation": "id:2ub1pest3T0",
   // Was "LT3prlHOVlU", A map with pins and readable place names: now Three visitors at a lookout above a lake, seen from behind (batch 135).
@@ -841,7 +842,8 @@ export const B = {
   // Was "spa#12", the same About photo as Resort & Spa (a spa lounge): now a contouring device on skin (batch 24).
   "Body Sculpting": "id:FIkfmwPTKqM",
   // Was "rubber-stamp-documents#6", a stamp with a readable name: now a fountain pen and a wax seal (batch 24).
-  "Notary Public": "id:fymLBOdAl3w",
+  // Was "fymLBOdAl3w", A fountain pen and a wax seal, too like the top photo: now A notary pressing a seal onto a document (batch 137).
+  "Notary Public": "id:LBLc9M1YrwQ",
   // Was "cooking-class#7", people with clear faces: now hands chopping peppers (batch 24).
   "Cooking Classes": "id:WIvpCjqtRf4",
   // Was "dictionary#11", dictionary text: now a hand writing notes in pencil (batch 24).
@@ -861,6 +863,11 @@ export const B = {
 // G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 // batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 export const G = {
+  // Was "mTkXSSScrzw", A few tiny gift parcels on white boards: now A row of loading doors at a delivery depot (batch 137).
+  "Courier Franchise": {"mTkXSSScrzw": "id:nT4k2JDtwTQ"},
+  // Was "oCsQLKENz34", A jumbo jet in airline colours with a marked container: now Conveyor belts and boxes in a bright sorting warehouse (batch 137).
+  // Was "pRQCTeQTDwE", An aeroplane from above with a readable airline name: now An aeroplane wing above bright clouds at sunrise (batch 137).
+  "Air Cargo": {"oCsQLKENz34": "id:qVpGF1mlaM8", "pRQCTeQTDwE": "id:rf6ywHVkrlY"},
   // Was "B05NYa-mTaU", Spice sacks with a readable company name: now Red and yellow ground spices in open sacks at a market (batch 135).
   "Spice Shop": {"B05NYa-mTaU": "id:lzfk5IMVpgo"},
   // Was "duQ1ulzTJbM", An old map with readable place names and banknotes: now A hand holding a compass in front of hills (batch 134).

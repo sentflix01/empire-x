@@ -24,6 +24,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, ImageIcon } from 'lucide-react';
 import { BusinessFeedCard } from '@/components/feed/BusinessShowroomFeed';
+import { typeName } from '@/lib/businessTypeName';
 import { canonicalTypeName, getShowroomTemplateSamples, type SampleOptions, type ShowroomSampleId } from '@/lib/showroomTemplateSamples';
 import { PREVIEW_PHOTO_WIDTHS, templateFeedBusiness } from '@/lib/templateFeedPreview';
 import { isSamplePhoto } from '@/lib/samplePhotos';
@@ -96,6 +97,7 @@ function useShownSamplePhotos<T extends Element>(ref: React.RefObject<T | null>,
 
 export default function TemplateFeedTile({ template, selected, onSelect, sampleOptions, ownerName }: TemplateFeedTileProps) {
   const { t } = useTranslation();
+  const shownName = typeName(t, template.name);
   const [sampleId, setSampleId] = useState<ShowroomSampleId>('starter');
   const [boxRef, near] = useNearScreen<HTMLDivElement>();
   const width = useWidth(boxRef);
@@ -138,7 +140,7 @@ export default function TemplateFeedTile({ template, selected, onSelect, sampleO
       <div className={`flex items-center justify-between gap-1 px-1.5 pt-1.5 ${narrow ? '' : 'flex-wrap'}`}>
         <div
           role="group"
-          aria-label={t('showroomWizard.sampleSwitch', { name: template.name, defaultValue: 'Sample to show for {{name}}' })}
+          aria-label={t('showroomWizard.sampleSwitch', { name: shownName, defaultValue: 'Sample to show for {{name}}' })}
           className={`grid grid-cols-2 rounded-full border border-border/60 bg-secondary/40 p-0.5 ${narrow ? 'w-full' : ''}`}
         >
           {(['starter', 'premium'] as const).map((id) => (
@@ -200,7 +202,7 @@ export default function TemplateFeedTile({ template, selected, onSelect, sampleO
       >
         <span className="flex items-center gap-1">
           {selected && <Check className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />}
-          <span className="truncate text-xs font-semibold leading-tight">{template.name}</span>
+          <span className="truncate text-xs font-semibold leading-tight">{shownName}</span>
         </span>
         <span className="mt-0.5 block truncate text-[10px] text-muted-foreground">
           {t('showroomWizard.samplesReady', { count: 2 })}

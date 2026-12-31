@@ -14,7 +14,7 @@ import {
 } from '@/lib/businessTaxonomy';
 import { BUSINESS_LAYOUTS, layoutCard, parseLayoutTemplateId } from '@/lib/businessLayouts';
 import { getCategoryByValue } from '@/lib/businessTemplates';
-import '@/lib/i18n'; // real English wording, so missing keys show up as failures
+import i18n from '@/lib/i18n'; // real English wording, so missing keys show up as failures
 import BusinessTypePicker, { type BusinessTypeValue } from '@/components/business/BusinessTypePicker';
 
 describe('business taxonomy', () => {
@@ -172,16 +172,16 @@ describe('BusinessTypePicker keyboard and focus', () => {
 
 describe('businessTypeLabel', () => {
   it('prefers the type, then the main category, then the older category label', () => {
-    expect(businessTypeLabel({ business_type: 'Dental Clinic', business_main_category: 'Health & Medical', business_category: 'health' })).toBe('Dental Clinic');
-    expect(businessTypeLabel({ business_main_category: 'Education', business_category: 'course' })).toBe('Education');
-    expect(businessTypeLabel({ business_category: 'course' })).toBe('Course / Education');
+    expect(businessTypeLabel({ business_type: 'Dental Clinic', business_main_category: 'Health & Medical', business_category: 'health' }, i18n.t)).toBe('Dental Clinic');
+    expect(businessTypeLabel({ business_main_category: 'Education', business_category: 'course' }, i18n.t)).toBe('Education');
+    expect(businessTypeLabel({ business_category: 'course' }, i18n.t)).toBe('Course / Education');
   });
 
   it('never shows a raw key', () => {
-    expect(businessTypeLabel({ business_category: 'real_estate' })).toBe('Real Estate');
-    expect(businessTypeLabel({ business_category: 'Hospitality & Tourism' })).toBe('Hospitality & Tourism');
-    expect(businessTypeLabel({ business_type: '  ', business_category: '' })).toBe('');
-    expect(businessTypeLabel(null)).toBe('');
+    expect(businessTypeLabel({ business_category: 'real_estate' }, i18n.t)).toBe('Real Estate');
+    expect(businessTypeLabel({ business_category: 'Hospitality & Tourism' }, i18n.t)).toBe('Hospitality & Tourism');
+    expect(businessTypeLabel({ business_type: '  ', business_category: '' }, i18n.t)).toBe('');
+    expect(businessTypeLabel(null, i18n.t)).toBe('');
   });
 });
 

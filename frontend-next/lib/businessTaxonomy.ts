@@ -12,6 +12,7 @@
  */
 import { BUILDER_CATEGORY_META } from '@/lib/builderSections';
 import type { LayoutId } from '@/lib/businessLayouts';
+import { foldForSearch } from '@/lib/businessTypeName';
 
 export interface BusinessSubcategory {
   /** Stable slug, unique within its category. */
@@ -214,6 +215,15 @@ export function layoutsFor(categoryName: string, subcategoryKey: string): Layout
   return sub?.layouts ?? ['full_site', 'landing', 'booking'];
 }
 
+function scoreName(name: string, groupText: string, q: string, words: string[]): number {
+  if (name === q) return 100;
+  if (name.startsWith(q)) return 80;
+  if (name.includes(q)) return 60;
+  if (words.every((w) => name.includes(w))) return 50;
+  if (groupText.includes(q)) return 30;
+  return words.every((w) => name.includes(w) || groupText.includes(w)) ? 20 : 0;
+}
+
 export interface TypeSearchResult { category: string; subcategory: BusinessSubcategory; type: string; score: number }
 
 /**
@@ -238,30 +248,27 @@ const POPULAR_RANK = new Map(POPULAR_TYPES.map((t, i) => [t, i]));
 const popularity = (type: string) => POPULAR_RANK.get(type) ?? Number.MAX_SAFE_INTEGER;
 
 function norm(s: string): string {
-  return s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9& ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  // Latin and Amharic letters stay (U+1200–U+135A); punctuation, the Amharic ፣ included, becomes a space.
+  return foldForSearch(s).normalize('NFKD').replace(/[^a-z0-9\u1200-\u135a& ]+/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
 /**
  * Search every business type by its name, its group's name and keywords and
- * its category name. Best matches first; at most `limit` results.
+ * its category name. Best matches first; at most `limit` results. `names` adds
+ * the names in the visitor's language; the English ones always match too.
  */
-export function searchBusinessTypes(query: string, limit = 8): TypeSearchResult[] {
+export interface LocalNames { type: (name: string) => string; group: (sub: BusinessSubcategory) => string; category: (name: string) => string }
+
+export function searchBusinessTypes(query: string, limit = 8, names?: LocalNames): TypeSearchResult[] {
   const q = norm(query);
   if (q.length < 2) return [];
   const words = q.split(' ');
   const results: TypeSearchResult[] = [];
   for (const cat of BUSINESS_TAXONOMY) {
     for (const sub of cat.subcategories) {
-      const groupText = norm([sub.label, ...sub.keywords, cat.name].join(' '));
+      const groupText = norm([sub.label, ...sub.keywords, cat.name, ...(names ? [names.group(sub), names.category(cat.name)] : [])].join(' '));
       for (const type of sub.types) {
-        const name = norm(type);
-        let score = 0;
-        if (name === q) score = 100;
-        else if (name.startsWith(q)) score = 80;
-        else if (name.includes(q)) score = 60;
-        else if (words.every((w) => name.includes(w))) score = 50;
-        else if (groupText.includes(q)) score = 30;
-        else if (words.every((w) => name.includes(w) || groupText.includes(w))) score = 20;
+        const score = Math.max(...[type, ...(names ? [names.type(type)] : [])].map((n) => scoreName(norm(n), groupText, q, words)));
         if (score) results.push({ category: cat.name, subcategory: sub, type, score });
       }
     }
