@@ -7,7 +7,7 @@
 > Proposal to move these folders out of the code repository: `project-brain/DECISIONS.md`,
 > entry 2026-12-09 "Business-confidential documents" (Proposed, owner to confirm).
 
-> Last reviewed: 2026-12-30
+> Last reviewed: 2026-12-31
 
 > **Rebuilt 2026-12-30. Status: funding plan accepted by the owner (2026-12-30);
 > growth cases and team cost are still assumptions.** Figures come from one model,
@@ -71,12 +71,12 @@ Run `node docs/finance/investor-model.mjs` to get every number on this page.
 | Payers who leave | 6.1% a month | Published results of similar products |
 | Cost of one normal business a month | Free $0.09, Premium $0.77, Pro $2.76 | Pricing research; use is estimated |
 | Shared bills | $385 a month to 1,000 businesses, then growing | Public price pages |
-| Team | $2,000 a month to 1,000 businesses, $8,000 at 10,000 | Very small team in Ethiopia. **Assumption** |
+| Team | $2,000 a month to 1,000 businesses, $8,000 at 10,000 | Very small team in Ethiopia, with the employer's 11% pension payment inside. **Assumption** |
 | Marketing | $1,000 a month, or $16 for each new payer if higher | A third of a Premium seller's value, before free websites |
 | Company, trademark and legal work | $15,000 in months 1–6 | [FUNDRAISING_STRATEGY.md](../FUNDRAISING_STRATEGY.md) |
 | Businesses with a website at month 12 / 24 / 36 | Bad 150 / 500 / 1,500; normal 500 / 2,500 / 8,000; good 1,000 / 6,000 / 25,000 | **Assumption, no evidence yet** |
 
-Not counted: Enterprise contracts, dollar-paying sellers, the yearly discount, grants, company tax and changes in
+Not counted: Enterprise contracts, dollar-paying sellers, the yearly discount, grants, company tax (at least 2.5% of sales even in a loss year) and changes in
 the birr. Buyers and monthly users are not in the model, so the 10,000 monthly users goal has no forecast behind it. **MRR and ARR leave out VAT**, because that money belongs to the tax office.
 
 ---

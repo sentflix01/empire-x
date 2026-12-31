@@ -20,7 +20,7 @@
 
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
-> **Last Updated:** 2026-12-30
+> **Last Updated:** 2026-12-31
 
 ---
 
@@ -59,13 +59,17 @@
 The normal case has no break-even point: the team grows faster than subscription income. A paying seller is worth about $30
 after the cost of free websites, or 1.9 to 1 against $16.
 
+**Taxes and pay not shown in the table.** Ethiopia has a minimum company tax of 2.5% of sales even in a loss year
+([TAX_STRUCTURE.md](TAX_STRUCTURE.md)): about $400 in year 3. The team cost must also cover the employer's 11% pension payment,
+so $2,000 a month means about $1,800 of basic pay.
+
 Bad and good cases, assumptions and unit economics: [FINANCIAL_PROJECTIONS.md](../investor/pitch/FINANCIAL_PROJECTIONS.md).
 Run it: `node docs/finance/investor-model.mjs`.
 
 **Sections 2 to 7 below are history. Do not use their figures.** They assume prices and income that do not exist, and some
 sums were wrong: the Year 3 costs add up to $3.5M, not $3.2M; the roles add up to 18 and 32 people, not 21 and 33; 8
 engineers at $75K cost $600K, not $300K; and $500K does not last 18 months at that spending, but about 9. Sections 8 to
-11 (risks, controls, banking, weekly review) are still working drafts.
+11 (risks, controls, banking, weekly review) were corrected on 2026-12-31.
 
 ---
 
@@ -259,15 +263,19 @@ engineers at $75K cost $600K, not $300K; and $500K does not last 18 months at th
 | Risk | Probability | Impact | Mitigation |
 |------|-------------|--------|------------|
 | **Slower adoption** | Medium | High | Organic-first GTM, low fixed costs, flexible hiring |
-| **Payment failures** | High | Medium | Plan billing via Chapa or Stripe; orders are paid seller-direct with receipt confirmation (no wallet or escrow) |
-| **Regulatory changes** | Medium | High | Local counsel, compliance roadmap, SOC2 |
-| **Competition (Shopify/WhatsApp)** | High | Medium | Patents, network effects, local-first |
-| **Talent retention** | High | High | Equity, mission, compute budget, culture |
-| **Currency volatility (ETB)** | High | Medium | Separate ETB and USD plan prices, USD hedging |
+| **Payment failures** | High | Medium | Birr plans are prepaid through Chapa, so a seller must choose to renew: send reminders. Orders are paid seller-direct |
+| **AI and hosting use** | Medium | Medium | No monthly AI limit yet: one person at the hourly limit all month costs about $106 (PRICING_RESEARCH.md section 5) |
+| **Regulatory changes** | Medium | High | Local lawyer and accountant |
+| **Competition (Shopify/WhatsApp)** | High | Medium | Sellers who get real orders, birr prices, help in person. No patents are filed |
+| **Talent retention** | High | High | Fair pay, written agreements, shares only after a lawyer sets up the plan |
+| **Currency volatility (ETB)** | High | Medium | Review birr prices every 6 months; keep dollar costs low |
 
 ---
 
 ## 9. Financial Controls
+
+While the founder works alone, use "Controls for now" in [FINANCIAL_CONTROLS.md](FINANCIAL_CONTROLS.md). The table below is for
+later, when there is a finance person.
 
 | Control | Frequency | Owner |
 |---------|-----------|-------|
@@ -284,19 +292,24 @@ engineers at $75K cost $600K, not $300K; and $500K does not last 18 months at th
 
 ## 10. Banking & Treasury
 
+No company account exists yet: the company is not registered. This is the plan for later.
+
 | Account | Purpose | Institution |
 |---------|---------|-------------|
 | **Operating (USD)** | Payroll, vendors, OpEx | [Bank] |
 | **Operating (ETB)** | Local payroll, vendors | [Ethiopian Bank] |
-| **Revenue (USD)** | Stripe, Flutterwave settlements | [Bank] |
-| **Revenue (ETB)** | Chapa, Telebirr settlements | [Ethiopian Bank] |
+| **Revenue (USD)** | Stripe payouts | [Bank] |
+| **Revenue (ETB)** | Chapa payouts (Telebirr and bank payments come through Chapa) | [Ethiopian Bank] |
 | **Treasury (Reserves)** | 6-month runway buffer | Money Market / T-Bills |
 
-**Signing Authority:** Dual (Founder + Finance Lead) for >$10K
+**Signing Authority:** see [FINANCIAL_CONTROLS.md](FINANCIAL_CONTROLS.md)
 
 ---
 
 ## 11. Key Metrics Dashboard (Weekly Review)
+
+Targets changed on 2026-12-31: the old 18 to 1 for seller value came from the retired prices. The model expects 1.9 to 1 in the
+normal case, so this line starts red. That is a true warning, not a mistake.
 
 | Metric | Green | Yellow | Red |
 |--------|-------|--------|-----|
@@ -304,9 +317,9 @@ engineers at $75K cost $600K, not $300K; and $500K does not last 18 months at th
 | **Monthly Burn** | <Budget | Budget-120% | >120% Budget |
 | **MRR Growth** | >15% MoM | 5-15% | <5% |
 | **Net Revenue Retention** | >110% | 100-110% | <100% |
-| **Gross Margin** | >80% | 70-80% | <70% |
+| **Gross Margin** | >73% | 60-73% | <60% |
 | **CAC Payback** | <12 months | 12-18 months | >18 months |
-| **LTV:CAC** | >18:1 | 10-18:1 | <10:1 |
+| **LTV:CAC**, after the cost of free websites | >3:1 | 2-3:1 | <2:1 |
 
 ---
 

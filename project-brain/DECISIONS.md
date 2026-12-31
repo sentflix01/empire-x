@@ -5558,6 +5558,21 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
   `components/feed/BusinessShowroomFeed.tsx`, `app/globals.css`, `test/distanceStepper.test.tsx`,
   `test/feed/businessFeed.test.tsx`, `docs/frontend/COMPONENTS.md`.
 
+### 2026-12-31 — Finance documents: Ethiopian tax first, company country still open
+
+- **Status:** Corrections accepted (owner, 31 Dec 2026: "Fix finance docs"). The company's country is **open (owner)**.
+- **Decision owner:** Project owner
+- **Problem:** `TAX_STRUCTURE.md` had no section on Ethiopian company tax and told the reader to open a Delaware company before the first
+  investor, while the investor documents say the country is undecided. The survey described 3 websites on Premium. The controls page
+  assumed a finance team and billing that the app does not do.
+- **Decision:** describe Ethiopian tax first and treat Delaware as one option; use a short set of controls while the founder works
+  alone; keep the team rules for later. Two people approve transfers over $10,000 (it was also written as $5,000).
+- **Sources:** PwC tax summaries (December 2026), EY and Chambers on Proclamation 1395/2025. An accountant must confirm.
+- **Options rejected:** deleting the global tax sections (owner's rule: docs are kept).
+- **Open (owner):** company country; monthly AI limits of 20, 100 and 200 requests (`PRICING_RESEARCH.md` section 5), a code change that is
+  not made here.
+- **How to reverse:** revert the change; no code or data depends on it.
+
 ### 2026-12-31 — The feed banner: title on the video, Get Started and the arrows in one row
 
 - **Status:** Accepted (owner, 31 Dec 2026: Get Started only for guests and people who have not made a business, the title on
