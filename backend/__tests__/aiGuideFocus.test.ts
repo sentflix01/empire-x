@@ -3,6 +3,8 @@
  * (lib/aiGuideFocus.ts). These cases pin that each common question still gets
  * the verified facts its answer depends on, and the safety rules.
  */
+import fs from 'fs';
+import path from 'path';
 import { AI_GUIDE_SYSTEM_PROMPT, buildAiGuideSystemPrompt } from '../lib/aiGuidePrompt';
 import { focusGuidePrompt } from '../lib/aiGuideFocus';
 
@@ -79,6 +81,12 @@ describe('focused AI guide prompt', () => {
         expect(full.has(line)).toBe(true);
       }
     }
+  });
+
+  it('gives the contact address that the website shows', () => {
+    const identity = fs.readFileSync(path.join(__dirname, '../../frontend-next/lib/legalIdentity.ts'), 'utf8');
+    const shown = /CONTACT_EMAIL = '([^']+)'/.exec(identity)?.[1];
+    expect(AI_GUIDE_SYSTEM_PROMPT.match(/[\w.]+@[\w.]+\w/g)).toEqual([shown]);
   });
 
   it('is used by buildAiGuideSystemPrompt, with the session hints kept', () => {

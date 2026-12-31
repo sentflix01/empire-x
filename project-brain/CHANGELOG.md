@@ -4,6 +4,7 @@
 
 - Its guide now describes "My location" in Privacy & Security as the page works: Private, Friends only or Selected friends only, an area of
   about 1 km, gone after 24 hours. It must never say where a person is (`backend/lib/aiGuidePrompt.ts`).
+- For privacy questions it gave `privacy@nodbusiness.app`, which the site does not use. It now gives the address the page shows.
 
 ## 2026-12-31 — A true note replaces two switches that did nothing
 
