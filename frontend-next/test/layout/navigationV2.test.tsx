@@ -77,6 +77,20 @@ describe('My business entry (DECISIONS 2026-12-23)', () => {
     expect(bar().getByRole('link', { name: 'My business, 9+ things waiting for you' })).toHaveTextContent('9+');
   });
 
+  it('has Orders in the top bar between the cart and the bell, with the number waiting (31 Dec 2026)', () => {
+    const top = () => names(screen.getByRole('banner'));
+    const { unmount } = render(<AppLayout><p>page</p></AppLayout>);
+    const start = top().indexOf('/cart');
+    expect(top().slice(start, start + 3)).toEqual(['/cart', '/orders', '/notifications']);
+    expect(within(screen.getByRole('banner')).getByRole('link', { name: 'Orders' })).toBeInTheDocument();
+    unmount();
+    flagState.waiting = 12;
+    render(<AppLayout><p>page</p></AppLayout>);
+    const orders = within(screen.getByRole('banner')).getByRole('link', { name: 'Orders, 9+ things waiting for you' });
+    expect(orders).toHaveAttribute('href', '/orders?tab=selling&todo=waiting');
+    expect(orders).toHaveTextContent('9+');
+  });
+
   it('counts nothing without a business, or with the flag off', () => {
     flagState.waiting = 3;
     flagState.hasBusiness = false;

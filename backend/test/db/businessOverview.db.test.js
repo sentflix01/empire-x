@@ -111,6 +111,7 @@ test('the filters never reach another seller, and refuse wrong values', async ()
 
 test('says whether customers can see the website', async () => {
   const state = async () => { const b = of(await overview(seller), salon); return [b.website_state, b.plan.active]; };
+  expect(of(await overview(seller), salon).live).toBe(true);
   expect(await state()).toEqual(['live', true]);
   await pool.query("UPDATE businesses SET visibility = 'private' WHERE id = $1", [salon.businessId]);
   expect(await state()).toEqual(['members_only', true]);
@@ -118,6 +119,7 @@ test('says whether customers can see the website', async () => {
   expect(await state()).toEqual(['members_only', false]); // the day of grace
   await pool.query("UPDATE business_subscriptions SET current_period_end = NOW() - INTERVAL '2 days' WHERE business_id = $1", [salon.businessId]);
   expect(await state()).toEqual(['hidden', false]);
+  expect(of(await overview(seller), salon).live).toBe(false);
   // The Free level keeps one small website online without a paid period.
   await pool.query("UPDATE business_subscriptions SET tier = 'freemium', free_site_since = NOW() WHERE business_id = $1", [salon.businessId]);
   expect(await state()).toEqual(['members_only', false]);
@@ -140,6 +142,13 @@ test('names the kinds of section on the website', async () => {
   expect(of(await overview(seller), shop).website.section_types).toEqual(['hero', 'rooms']);
   await pool.query("UPDATE showrooms SET sections = 'not json' WHERE id = $1", [shop.siteId]);
   expect(of(await overview(seller), shop).website.section_types).toEqual([]);
+});
+
+test('products: the number equals the whole product list', async () => {
+  const { body } = await request(app).get('/api/products/mine').set(auth(seller)).expect(200);
+  expect(body.products.length).toBeGreaterThan(0);
+  expect((await overview(seller)).products).toBe(body.products.length);
+  expect((await overview(shopper)).products).toBe(0);
 });
 
 test('out of stock: the count and the product list agree', async () => {

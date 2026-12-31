@@ -32,6 +32,8 @@ export interface BusinessOverviewItem {
    */
   website_state: 'no_website' | 'draft' | 'live' | 'members_only' | 'hidden' | 'taken_down';
   plan: { tier: string; active: boolean; ends_at: string | null };
+  /** Customers can see the business at all (lib/liveBusinessSql.ts): without it a business story is refused. */
+  live: boolean;
   todo: TodoCounts;
   out_of_stock: number;
 }
@@ -40,6 +42,8 @@ export interface BusinessOverview {
   businesses: BusinessOverviewItem[];
   /** The seller's orders that belong to no business, for example a product sold by the person. */
   other_orders: TodoCounts;
+  /** Everything on the owner's product list (GET /api/products/mine), in a business or not. */
+  products: number;
 }
 
 interface Row {
@@ -51,7 +55,7 @@ interface Row {
 
 export async function businessOverview(ownerId: string): Promise<BusinessOverview> {
   const counts = SELLER_TODOS.map((name) => `COUNT(*) FILTER (WHERE ${SELLER_TODO_SQL[name]})::int AS ${name}`).join(', ');
-  const [businesses, todos] = await Promise.all([
+  const [businesses, todos, products] = await Promise.all([
     pool.query<Row>(
       `SELECT b.id, b.business_name, b.business_logo_url, b.business_theme_color, b.business_category,
               b.business_main_category, b.business_type, b.visibility,
@@ -72,6 +76,7 @@ export async function businessOverview(ownerId: string): Promise<BusinessOvervie
          FROM orders o LEFT JOIN products p ON p.id = o.product_id
         WHERE o.seller_id = $1 AND o.status IN ('requested','awaiting_payment','payment_reported','paid','confirmed','processing')
         GROUP BY 1`, [ownerId]),
+    pool.query<{ count: number }>('SELECT COUNT(*)::int AS count FROM products WHERE seller_id = $1', [ownerId]),
   ]);
 
   const known = new Set(businesses.rows.map((b) => b.id));
@@ -102,11 +107,13 @@ export async function businessOverview(ownerId: string): Promise<BusinessOvervie
         website_state: !b.site_id ? 'no_website' : b.site_removed_at ? 'taken_down' : b.site_status !== 'published' ? 'draft'
           : !b.live ? 'hidden' : visibility === 'private' ? 'members_only' : 'live',
         plan: { tier: active ? String(b.tier) : 'freemium', active, ends_at: end?.toISOString() ?? null },
+        live: b.live,
         todo: byBusiness.get(b.id) ?? none(),
         out_of_stock: b.out_of_stock,
       };
     }),
     other_orders: other,
+    products: products.rows[0]?.count ?? 0,
   };
 }
 
