@@ -532,6 +532,7 @@
   },
   "profile": {
     "businessesHeading": "ንግዶች",
+    "linkedBusinessUnavailable": "በዚህ ሊንክ ያለው ንግድ አሁን አይገኝም።",
     "notFound": "መገለጫ አልተገኘም",
     "notFoundSubtitle": "ይህ ተጠቃሚ መገለጫ ገና አልቀረፀም።",
     "goHome": "ወደ ቤት ሂድ",
@@ -596,7 +597,22 @@
     "openInStudio": "በሾዎሩም ስቱዲዮ ይክፈቱ",
     "openInStudioDesc": "ለዚህ ንግድ የድህረ ገጽ ሻብሎን በስቱዲዮው ውስጥ ይምረጡና ያብጁ።",
     "selectCategoryHint": "ስቱዲዮውን ለመክፈት ከላይ የንግድ ምድብ ይምረጡ።",
-    "goBack": "ወደ ቀዳሚው ገጽ ተመለስ"
+    "signInTitle": "መገለጫዎችን ለማየት ይግቡ",
+    "signInBody": "መገለጫዎችን፣ ልጥፎችን እና ንግዶችን ለማየት መለያ ይፍጠሩ።",
+    "notFoundTitle": "መገለጫው አልተገኘም",
+    "notFoundBody": "ይህ ተጠቃሚ እስካሁን መገለጫውን አላዘጋጀም።",
+    "demoAccount": "ይህ በAI የተፈጠረ የሙከራ መለያ ነው",
+    "goBack": "ወደ ቀዳሚው ገጽ ተመለስ",
+    "openCover": "የሽፋን ፎቶውን በሙሉ ስክሪን ይክፈቱ",
+    "openPhoto": "የመገለጫ ፎቶውን በሙሉ ስክሪን ይክፈቱ",
+    "openLogo": "አርማውን በሙሉ ስክሪን ይክፈቱ",
+    "logo": "አርማ",
+    "connections_one": "ግንኙነት",
+    "connections_other": "ግንኙነቶች",
+    "followers_one": "ተከታይ",
+    "followers_other": "ተከታዮች",
+    "getInTouch": "ያግኙን",
+    "poweredBy": "የቀረበው በ፦"
   },
   "orders": {
     "title": "ትዕዛዞች",
@@ -775,7 +791,13 @@
     "noBusiness": "ምንም ንግድ የለም",
     "switchBusiness": "ንግድ ቀይር",
     "productViews": "የምርት እይታዎች",
-    "engagement": "ተሳትፎ"
+    "engagement": "ተሳትፎ",
+    "mapUnavailable": "ካርታውን መጫን አልተቻለም። ግንኙነትዎን ያረጋግጡና እንደገና ይሞክሩ።",
+    "useMyLocation": "አካባቢዬን ይጠቀሙ",
+    "removePin": "ምልክቱን ያስወግዱ",
+    "pinSet": "ምልክቱ ተቀምጧል",
+    "pinHint": "ምልክትዎን ለማስቀመጥ ካርታውን ይንኩ",
+    "locationBlocked": "አካባቢዎን ማግኘት ስላልቻልን ካርታው አዲስ አበባን ያሳያል። ምልክትዎን ለማስቀመጥ ካርታውን ይንኩ።"
   },
   "referral": {
     "title": "የጥሪ ፕሮግራም",
@@ -1041,7 +1063,127 @@
     "trackTitle": "ትዕዛዝ ይከታተሉ፦ የመከታተያ ቁጥር፣ እና የትዕዛዝዎ የግል ሊንክ",
     "trackDescription": "እውነተኛው የNodbusiness መተግበሪያ፣ ከንዑስ ጽሑፍ ጋር፦ መልእክት አድራሽ ለአንድ እሽግ የመከታተያ ቁጥር ይሰጣል፣ ተወስዷል እና በመንገድ ላይ ነው እያለ ደረጃውን ያሳድጋል፤ ደንበኛው ቁጥሩን በአድራሹ ድረ-ገጽ ላይ ጽፎ ደረጃዎቹን እና ሰዓቶቹን ያያል፣ ያለ መለያ እና ስም ሳይታይ፤ እንግዳ ያለ መለያ ጉብኝት ይይዛል እና በኢሜይል በተላከለት የግል ሊንክ ይከታተለዋል፣ ንግዱን በቀጥታ ከፍሎ የክፍያ ቁጥሩን ይጽፋል፣ ንግዱ ክፍያውን ሲያረጋግጥም ገጹ «ተረጋግጧል» ይላል።"
   },
+  "reviews": {
+    "title": "የደንበኛ ግምገማዎች",
+    "verifiedNote": "ግምገማ መስጠት የሚችሉት ትዕዛዛቸው የተጠናቀቀ ደንበኞች ብቻ ናቸው።",
+    "customer": "ደንበኛ",
+    "showMore": "ተጨማሪ ግምገማዎችን ይመልከቱ",
+    "one": "ግምገማ",
+    "many": "ግምገማዎች",
+    "commentHiddenHealth": "አስተያየቱ ተደብቋል፦ የጤና አገልግሎት ግምገማዎች የሕክምና ውጤቶችን ሊገልጹ አይችሉም።",
+    "unavailable": "ለዚህ ድረ-ገጽ ግምገማዎች እስካሁን አይገኙም።",
+    "loadFailed": "ግምገማዎችን መጫን አልተቻለም። እባክዎ ቆይተው እንደገና ይሞክሩ።",
+    "empty": "እስካሁን ግምገማ የለም። ደንበኞች ትዕዛዝ ሲያጠናቅቁ ግምገማዎች እዚህ ይታያሉ።",
+    "verified": "የተረጋገጠ ደንበኛ"
+  },
+  "businessType": {
+    "fieldLabel": "የንግድ ዓይነት",
+    "fieldHint": "ይፈልጉ፣ ወይም ምድብ ከዚያም የሚሠሩትን የንግድ ዓይነት ይምረጡ።",
+    "noticeLead": "አዲስ፦",
+    "notice": "ደንበኞች በፍለጋ እንዲያገኙዎት የንግድ ዓይነትዎን ይምረጡ። ድረ-ገጽዎ እንዳለ ይቆያል።",
+    "templateLabel": "የድረ-ገጽ አብነት",
+    "current": "{{name}} (የአሁኑ)",
+    "searchLabel": "የንግድ ዓይነቶችን ይፈልጉ",
+    "searchPlaceholder": "ይፈልጉ፦ ለምሳሌ የጥርስ ክሊኒክ፣ ቡና ቤት፣ የውበት ሳሎን",
+    "clearSearch": "ፍለጋውን ያጽዱ",
+    "resultsLabel": "የሚዛመዱ የንግድ ዓይነቶች",
+    "found_one": "{{count}} የንግድ ዓይነት ተገኝቷል። ለመምረጥ የቀስት ቁልፎችን ይጠቀሙ።",
+    "found_other": "{{count}} የንግድ ዓይነቶች ተገኝተዋል። ለመምረጥ የቀስት ቁልፎችን ይጠቀሙ።",
+    "noneFound": "ምንም የንግድ ዓይነት አልተገኘም።",
+    "noMatch": "ለ“{{query}}” የሚዛመድ የለም። ከታች የቀረበውን ምድብ ይምረጡ፣ ከዚያም በ“አልተዘረዘረም?” ስር የራስዎን ይጻፉ።",
+    "browseCategory": "ወይም ያስሱ፦ 1. ምድብ",
+    "typeCount_one": "{{count}} ዓይነት",
+    "typeCount_other": "{{count}} ዓይነቶች",
+    "chooseGroup": "2. ቡድን ይምረጡ",
+    "yourType": "3. የንግድ ዓይነትዎ",
+    "notListed": "አልተዘረዘረም? የንግድ ዓይነትዎን ይጻፉ",
+    "notListedPlaceholder": "ለምሳሌ የሞባይል ስልክ ጥገና",
+    "useThis": "ይህን ይጠቀሙ",
+    "keep": "{{type}} ይቆይ",
+    "change": "ይቀይሩ",
+    "changeLabel": "ይቀይሩ፦ የንግድ ዓይነት (አሁን {{type}})",
+    "other": "ሌላ",
+    "sub": {
+      "fashion-lifestyle": "ፋሽን እና የአኗኗር ዘይቤ",
+      "home-tech-hobbies": "ቤት፣ ቴክኖሎጂ እና የትርፍ ጊዜ",
+      "daily-essentials": "የዕለት ተዕለት ፍጆታዎች",
+      "auto-hardware": "መኪና እና የግንባታ ዕቃዎች",
+      "trade-b2b-property": "ንግድ፣ ጅምላ እና ንብረት",
+      "clinics-specialists": "ክሊኒኮች እና ስፔሻሊስቶች",
+      "therapy-mental-health": "ቴራፒ እና የአእምሮ ጤና",
+      "fitness-wellness": "የአካል ብቃት እና ደህንነት",
+      "labs-supplies": "ላቦራቶሪዎች እና አቅርቦቶች",
+      "care-support": "እንክብካቤ እና ድጋፍ",
+      "restaurants-cafes": "ምግብ ቤቶች እና ካፌዎች",
+      "drinks-desserts": "መጠጦች እና ጣፋጮች",
+      "catering-delivery-classes": "ምግብ ዝግጅት፣ ማድረስ እና ሥልጠና",
+      "food-shops": "የምግብ ሱቆች",
+      "wholesale-supply": "ጅምላ እና አቅርቦት",
+      "builders-contractors": "ግንበኞች እና ተቋራጮች",
+      "design-inspection": "ዲዛይን እና ቁጥጥር",
+      "specialist-trades": "ልዩ ሙያዎች",
+      "energy-equipment-safety": "ኃይል፣ መሣሪያ እና ደህንነት",
+      "property-services": "የንብረት አገልግሎቶች",
+      "passenger-transport": "የመንገደኞች ትራንስፖርት",
+      "cargo-delivery": "ጭነት እና ማድረስ",
+      "vehicle-sales-leasing": "የተሽከርካሪ ሽያጭ እና ኪራይ",
+      "repair-parts": "ጥገና እና መለዋወጫ",
+      "driver-road-services": "የአሽከርካሪ እና የመንገድ አገልግሎቶች",
+      "schools-programs": "ትምህርት ቤቶች እና ፕሮግራሞች",
+      "tutoring-exams": "አጋዥ ትምህርት እና ፈተናዎች",
+      "vocational-professional": "የሙያ እና የቴክኒክ ሥልጠና",
+      "arts-sports-stem": "ጥበብ፣ ስፖርት እና ሳይንስ",
+      "workshops-supplies": "ዎርክሾፖች እና አቅርቦቶች",
+      "legal-compliance": "የሕግ አገልግሎት እና ደንብ ማክበር",
+      "finance-insurance": "ፋይናንስ እና ኢንሹራንስ",
+      "creative-marketing": "ፈጠራ እና ማርኬቲንግ",
+      "engineering-it": "ምህንድስና እና አይቲ",
+      "business-support": "የንግድ ድጋፍ",
+      "events-life-services": "ዝግጅቶች እና የሕይወት አገልግሎቶች",
+      "crops-plantations": "ሰብሎች እና እርሻዎች",
+      "livestock-animal-health": "የእንስሳት እርባታ እና የእንስሳት ጤና",
+      "inputs-equipment": "ግብዓቶች እና መሣሪያዎች",
+      "processing-services": "ማቀነባበሪያ እና አገልግሎቶች",
+      "stays-venues": "ማረፊያዎች እና አዳራሾች",
+      "guided-cultural-tours": "የአስጎብኚ እና የባህል ጉብኝቶች",
+      "adventure-outdoor": "ጀብዱ እና የውጭ ጉዞ",
+      "travel-services": "የጉዞ አገልግሎቶች",
+      "hair-barber": "የፀጉር ሥራ እና ፀጉር ቤት",
+      "skin-nails-makeup": "ቆዳ፣ ጥፍር እና ሜካፕ",
+      "body-wellness": "የሰውነት እንክብካቤ እና ደህንነት",
+      "beauty-products": "የውበት ምርቶች",
+      "style-training": "ስታይል እና ሥልጠና"
+    },
+    "layout": {
+      "full_site": {
+        "name": "የተሟላ ድረ-ገጽ",
+        "desc": "ብዙ ክፍሎች ያሉት ገጽ፦ ስለ እኛ፣ አገልግሎቶች፣ ፎቶዎች፣ ጥያቄዎች እና መገናኛ"
+      },
+      "booking": {
+        "name": "ቀጠሮ እና ቦታ ማስያዝ",
+        "desc": "ዋጋ ያላቸው አገልግሎቶች፣ ቡድንዎ እና የቀጠሮ ማስያዣ ቁልፍ"
+      },
+      "catalog": {
+        "name": "የምርት ካታሎግ",
+        "desc": "ተለይተው የቀረቡ ምርቶች እና በመስመር ላይ ለመሸጥ የሚያስችል የምርት ዝርዝር"
+      },
+      "landing": {
+        "name": "ቀላል መግቢያ ገጽ",
+        "desc": "በአንድ ተግባር ላይ ብቻ ያተኮረ አጭር ገጽ"
+      },
+      "menu": {
+        "name": "ሜኑ እና ትዕዛዝ",
+        "desc": "ለምግብ ንግዶች ሜኑ፣ ፎቶዎች እና የሥራ ሰዓት"
+      },
+      "courses": {
+        "name": "ኮርሶች እና ፕሮግራሞች",
+        "desc": "የኮርስ ዝርዝር፣ መምህራን እና የምዝገባ ጥያቄዎች"
+      }
+    }
+  },
   "shell": {
+    "joinFree": "በነጻ ይቀላቀሉ",
+    "signIn": "ይግቡ",
     "tryDemo": "ማሳያውን ይሞክሩ"
   },
   "postCard": {
@@ -1049,6 +1191,12 @@
     "loadMoreComments": "ተጨማሪ አስተያየቶችን አሳይ",
     "showMoreReplies": "ተጨማሪ ምላሾችን አሳይ",
     "loadMoreFailed": "ተጨማሪ መጫን አልተቻለም። እንደገና ይሞክሩ።"
+  },
+  "businessFeed": {
+    "message": "መልዕክት"
+  },
+  "editProfile": {
+    "businessSaved": "የንግድ መገለጫው ተቀምጧል ✓"
   },
   "checkout": {
     "legalName": "ሕጋዊ ስም፦ {{name}}"
@@ -1061,7 +1209,47 @@
   "requestPricing": {
     "unconfirmed": "ደንበኛው ከኢሜይላቸው እስኪያረጋግጡ በመጠበቅ ላይ (እስከ {{time}})። ካላረጋገጡ ቦታው ነጻ ይሆናል።"
   },
+  "product": {
+    "saving": "በማስቀመጥ ላይ…"
+  },
   "businessForm": {
+    "leaveConfirm": "ያልተቀመጡ ለውጦች አሉዎት። ሳያስቀምጡ ይውጡ?",
+    "notYours": "ይህ የሌላ ሰው ንግድ ስለሆነ ማርትዕ አይችሉም።",
+    "loadFailed": "ይህን ንግድ መጫን አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+    "saveFailed": "ይህን ንግድ ማስቀመጥ አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+    "editTitle": "ንግዱን ያርትዑ",
+    "newTitle": "አዲስ ንግድ",
+    "logo": "የንግድ አርማ",
+    "uploadLogo": "አርማ ይጫኑ",
+    "cover": "የሽፋን ምስል",
+    "uploadCover": "ሽፋን ይጫኑ",
+    "name": "የንግድ ስም",
+    "namePlaceholder": "ለምሳሌ የአበበ ቡና ቤት",
+    "description": "የንግድ መግለጫ",
+    "descriptionPlaceholder": "ንግድዎ ምን ይሰራል?",
+    "contactEmail": "የመገናኛ ኢሜይል",
+    "contactPhone": "የመገናኛ ስልክ",
+    "address": "የንግድ አድራሻ",
+    "addressPlaceholder": "ከተማዎ ወይም አካባቢዎ",
+    "mapLabel": "በካርታው ላይ ያለው ቦታ",
+    "mapHint": "ምልክትዎ በአቅራቢያ ያሉ ደንበኞች እንዲያገኙዎት ያስችላል። አድራሻዎን ከታች ካላሳዩ፣ የሚያዩት ምን ያህል እንደሚርቁ ብቻ ነው።",
+    "publicLegend": "በይፋዊ ገጼ ላይ የሚታይ",
+    "publicHint": "ለጎብኚዎች የሚታዩት ምልክት ያደረጉባቸው ዝርዝሮች ብቻ ናቸው። የግል የቤት አድራሻ እዚህ በጭራሽ አያጋሩ።",
+    "publicPhone": "የመገናኛ ስልክ",
+    "publicEmail": "የመገናኛ ኢሜይል",
+    "publicAddress": "የንግድ አድራሻ",
+    "pickup": "የመውሰጃ አድራሻ (የግል)",
+    "pickupPlaceholder": "ለገዢ የሚታየው ካዘዙ በኋላ ብቻ ነው",
+    "themeColor": "የገጽታ ቀለም",
+    "themeColorOption": "የገጽታ ቀለም {{color}}",
+    "update": "ንግዱን ያዘምኑ",
+    "create": "ንግድ ይፍጠሩ",
+    "legacyCategory": "የንግድ ምድብ",
+    "legacyTemplate": "የድረ-ገጽ አብነት",
+    "uploading": "ፎቶ በመጫን ላይ…",
+    "addressPublicNote": "የንግድ ገጽዎን መክፈት የሚችል ማንኛውም ሰው ይህን አድራሻ ማየት ይችላል። እዚህ የሚኖሩም ከሆነ፣ ሰዎች የት እንደሚኖሩ ሊያውቁ ይችላሉ።",
+    "addressHiddenNote": "የመንገድ አድራሻዎ ተደብቋል። ካርታው የሚያሳየው 1 ኪ.ሜ ገደማ የሆነ አካባቢን ብቻ ነው።",
+    "addressSeparate": "የግል አካባቢዎ በ“ግላዊነት እና ደህንነት” ውስጥ ያለ የተለየ ቅንብር ነው።",
     "editProfileTitle": "የንግድ መገለጫን ያርትዑ",
     "publicLegendProfile": "ለደንበኞች የሚታይ",
     "removeHours": "የሥራ ሰዓታትን ያስወግዱ",
@@ -1107,6 +1295,49 @@
         "tin": "የግብር ከፋይ መለያ ቁጥር (TIN) 10 አሃዞች አሉት።"
       }
     }
+  },
+  "visibility": {
+    "public": "ይፋዊ",
+    "publicHelp": "ማንኛውም ሰው ከQR ኮድ ወይም ሊንክ ከፍቶ ያለ መለያ መግዛት ይችላል። በፍለጋ ሞተሮች ውስጥ ሊታይ ይችላል።",
+    "private": "የግል",
+    "privateHelp": "ማየትና መግዛት የሚችሉት የገቡ ተጠቃሚዎች ብቻ ናቸው። ለእንግዶች፣ እንግዶች በሚያዩት ገጽ እና በፍለጋ ሞተሮች ላይ አይታይም።",
+    "privateSignIn": "የግል (መግባት ያስፈልጋል)",
+    "businessLegend": "ይህን ንግድ ማን ማየት ይችላል",
+    "websiteLabel": "ይህን ድረ-ገጽ ማን ማየት ይችላል"
+  },
+  "closingNotice": {
+    "title": "{{date}} ይዘጋል",
+    "label": "የንግድ መዘጋት ማስታወቂያ"
+  },
+  "studio": {
+    "hours": {
+      "legend": "የሥራ ሰዓታት",
+      "notSet": "ገና አልተቀመጠም። እነዚህ የተለመዱ ሰዓታት ናቸው።",
+      "useThese": "እነዚህን ሰዓታት ይጠቀሙ",
+      "openOn": "{{day}} ክፍት ነው",
+      "opensAt": "{{day}} የሚከፈትበት",
+      "closesAt": "{{day}} የሚዘጋበት",
+      "closed": "ዝግ"
+    },
+    "day": {
+      "monday": "ሰኞ",
+      "tuesday": "ማክሰኞ",
+      "wednesday": "ረቡዕ",
+      "thursday": "ሐሙስ",
+      "friday": "ዓርብ",
+      "saturday": "ቅዳሜ",
+      "sunday": "እሑድ"
+    },
+    "dayShort": {
+      "monday": "ሰኞ",
+      "tuesday": "ማክሰ",
+      "wednesday": "ረቡዕ",
+      "thursday": "ሐሙስ",
+      "friday": "ዓርብ",
+      "saturday": "ቅዳሜ",
+      "sunday": "እሑድ"
+    },
+    "hoursUnset": "በሥራ ሰዓታት ውስጥ ቀናትዎንና ሰዓታትዎን ያስገቡ (“እነዚህን ሰዓታት ይጠቀሙ” የተለመዱ ሰዓታትን ይሞላል)፣ ወይም ክፍሉን ያስወግዱ። ባዶ እስከሆነ ድረስ ድረ-ገጽዎ ይደብቀዋል።"
   },
   "tours": {
     "launcher": "የገጽ መመሪያ",
@@ -1630,6 +1861,16 @@
         "title": "Feature Flags"
       }
     }
+  },
+  "site": {
+    "hours": {
+      "openNow": "አሁን ክፍት ነው",
+      "closedNow": "አሁን ዝግ ነው",
+      "closed": "ዝግ"
+    }
+  },
+  "myBusiness": {
+    "editWebsite": "ድረ-ገጹን ያርትዑ"
   },
   "accountDeletion": {
     "title": "መለያዎን ይሰርዙ?",

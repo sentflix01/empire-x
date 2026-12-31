@@ -3,7 +3,10 @@
 ## 2026-12-31 — Business details in Amharic
 
 - The 48 new texts of the business details (Edit on the business profile, the profile card, the legal name at checkout and
-  "Owner verified") have approved Amharic. Older texts on the same screens stay drafts and show in English until approved.
+  "Owner verified") have approved Amharic. The 197 older
+  texts of the same screens (form, business type groups, map, hours, reviews, profile page) were reviewed and approved too
+  (owner, 31 Dec 2026); 44 were corrected or newly written, such as "guest feeds", which said "guest foods".
+- Still drafts: deleting a business, in My business, because it is permanent and names refunds.
 - A native speaker should read them; the license, registration and tax words need the most care.
 
 ## 2026-12-31 — A true note replaces two switches that did nothing
