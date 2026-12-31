@@ -524,6 +524,8 @@ export const A = {
 // H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.mjs, which is kept as the record of
 // the first pick. The photo record is in ../added_photos.json. Applied by add_items.mjs, merged by gen.mjs.
 export const H = {
+  // Was "IzFXEH0jb0w", A dark photo of plans: now A crane above a building under construction against a blue sky (batch 133).
+  "Quantity Surveyor": "id:YNm1fhRIMa8",
   // Was "bDMLlEeT8vc", A truck beside a road sign with real place names: now Three horses looking out of a white trailer (batch 131).
   "Livestock Transport": "id:aJSfCUr41bw",
   // Was "x2k8zuKVx4w", Dark figures in an airport hall: now A bright airport baggage hall (batch 130).
@@ -614,7 +616,8 @@ export const H = {
   // Was "DjGSoA8ubzo", a photo credited to the company account "dlxmedia.hu": now a microphone on a stand in front of a blurred hall audience (batch 58).
   "Public Speaking": "id:IkEpl3JkVqU",
   // Was "htQznS-Rx7w", a photo credited to the company account "Kit (formerly ConvertKit)": now colourful pushpins marking places on a paper world map (batch 58).
-  "Visa Service": "id:_IlhcLR4CKc",
+  // Was "_IlhcLR4CKc", A map with readable place names: now An aeroplane seen from below against a blue sky with pink clouds (batch 133).
+  "Visa Service": "id:iiqpxCg2GD4",
   // Was "coffee-farm#21", the same hero photo as Coffee Farm: now hands pounding coffee in a wooden mortar (batch 22).
   "Coffee Tour": "id:us5Ti3ladQY",
   // Was "beehive#13", the same kind of photo as Beekeeping: now farmers learning together in a field (batch 21).
@@ -642,6 +645,8 @@ export const H = {
 // B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.mjs, like H for the hero. Added in
 // batch 22 so that two types no longer share one About photo; picks.mjs keeps the first pick as the record.
 export const B = {
+  // Was "33rxlUgxMhQ", Dark van with readable drink brands on crates: now Fresh vegetables in wooden crates (batch 133).
+  "Refrigerated Transport": "id:tHHFiw6GNEU",
   // Was "Wg3J83R1YSQ", Grooming products with readable names: now Hands filling a small bottle with oil (batch 131).
   "Men's Grooming": "id:T17Vaci-d7M",
   // Was "4mEyvORkbN0", A dim handshake over papers: now Two people shaking hands in an office (batch 130).
@@ -927,7 +932,8 @@ export const G = {
   // Was "j3wA2YhMFhY", dark ice cubes: now ice cubes in a steel bucket (batch 116).
   "Ice Supply": {"j3wA2YhMFhY": "id:ZeVowqkrWHg"},
   // Was "OnmOFmwTlP0", a very dark station at night: now a green fuel nozzle filling a car (batch 116).
-  "Gas Station": {"OnmOFmwTlP0": "id:H4GGjhkhwF0"},
+  // Was "XQZmfprZt6s", A dark petrol pump at night: now A hand taking a fuel nozzle from a pump in daylight (batch 133).
+  "Gas Station": {"OnmOFmwTlP0": "id:H4GGjhkhwF0", "XQZmfprZt6s": "id:H3iIPzvWp2I"},
   // Was "9mxviB2BBOE", a very dark air filter: now a clean car brake disc and caliper (batch 115).
   "Auto Parts & Garage": {"9mxviB2BBOE": "id:al01Ad0f_KI"},
   // Was "ldC8xP2Z9lo", dark wash basins in black and white: now a brown leather salon chair (batch 115).
@@ -1164,7 +1170,8 @@ export const G = {
   // Was "htQznS-Rx7w", a photo credited to the company account "Kit (formerly ConvertKit)": now a desk globe with a compass and a magnifying glass (batch 58).
   // Was "omBHjKjjcVg", a dark globe: now a plane wing above the clouds (batch 122).
   // Was "eUjufrdx_bM", a passport in the dark: now a passport on a suitcase, with a traveller behind (batch 127).
-  "Immigration": {"htQznS-Rx7w": "id:8z4OmNwEYN4", "eUjufrdx_bM": "id:5ZIa-CPzOPA"},
+  // Was "QI6NLgN5XnM", A dark photo of hands with papers: now A traveller with a backpack, seen from behind in a bright hall (batch 133).
+  "Immigration": {"htQznS-Rx7w": "id:8z4OmNwEYN4", "eUjufrdx_bM": "id:5ZIa-CPzOPA", "QI6NLgN5XnM": "id:zobvKsylFGE"},
   // Was "PHRe-53FyRg", a photo credited to the company account "Vooglam Eyewear": now round black-rimmed glasses on orange paper (batch 58).
   "Eye Care & Optical": {"PHRe-53FyRg": "id:KnGXzF9q2gY"},
   // Was "7ejjxl579zI", a photo credited to the company account "dlxmedia.hu": now an audience seen from behind watching a speaker on a bright screen (batch 58).
