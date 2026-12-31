@@ -68,10 +68,28 @@
 - Owner decision (DECISIONS 2026-12-30): YouTube slides play muted while shown; the pause button stops them. With one in
   the list the banner is taller, with the title and buttons below the video, as YouTube's embed rules require.
 
+## 2026-12-31 — The page guide waits for an open menu
+
+- On a first visit the page guide could open by itself on top of the **+** menu, and the first tap on "Skip guide" only
+  closed the menu. It now waits until no menu or dialog is open (`components/PageGuide.tsx`, `PAGE_GUIDED_TOURS.md`).
+
 ## 2026-12-30 — Deploy tool: patched tar and minimatch
 
 - The pinned Vercel CLI's overrides in `.github/tools/vercel-cli/package.json` now require `tar` 8.2.1 or later and
   `minimatch` 11.0.31 or later (two moderate advisories). Dependabot cannot raise overrides itself. The CLI version is unchanged.
+
+## 2026-12-30 — Translation tools keep the spaces around a text
+
+- `language:export` and `language:import` removed spaces at the start and end of translations, which joins texts such as
+  " (done)" to the word before. A translation now takes the same ones as its English (`matchEdgeSpaces` in
+  `frontend-next/scripts/language/shared.mjs`). Three Amharic drafts that lost
+  theirs get them back on the next export.
+
+## 2026-12-31 — Patched ws, and a test that failed at the end of a month
+
+- `ws` (live messages) is now 8.23.4 or later in `backend/` and `frontend-next/`: four advisories that let one connection
+  slow or crash the server. They blocked the security check on every pull request.
+- `qaPass2.db.test.js` expected 31 December plus two months to be 3 March; the app rightly says 28 February.
 
 ## 2026-12-30 — New scripts are TypeScript or JavaScript
 
@@ -616,6 +634,7 @@
 - Sample photos batch 129: five dark or unclear photos replaced (Tour Charter, Tattoo Studio, Gym & Fitness, Tire Shop, Data Entry). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 130: five dark or unclear photos replaced (Livestock Transport, Airport Greet, HR & Recruitment, Men's Grooming, Business Registration). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 131: five photos with readable names, licence numbers or logos replaced (Livestock Transport top and gallery, Men's Grooming About and gallery, Driving School). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 132: five dark photos or photos with readable names or logos replaced (Driving School, Courier Service, Permanent Makeup, Refrigerated Transport twice). Details in `note/2026-12-11-sample-photos/README.md`.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

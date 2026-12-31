@@ -86,14 +86,17 @@ describe('Business feed', () => {
     fireEvent.click(screen.getByRole('button', { name: /Near you/ }));
     await waitFor(() => expect(screen.getAllByTestId('biz-distance')).toHaveLength(2));
     expect(screen.getByTestId('distance-label').textContent).toBe('Anywhere');
-    fireEvent.click(screen.getByLabelText('Anywhere (no distance limit)'));
+    // The distance sits in the "Near you" pill; − leaves "Anywhere" without a checkbox first.
+    fireEvent.click(screen.getByRole('button', { name: 'Closer' }));
     await waitFor(() => expect(http.get.mock.calls.at(-1)![1].params).toMatchObject({ sort: 'nearest', radius_km: '10' }));
     // Nothing that close: the distance stays on screen to look farther.
     http.get.mockResolvedValue({ data: { items: [], owners: {}, next_offset: null } });
     fireEvent.click(screen.getByRole('button', { name: 'Closer' }));
     expect(await screen.findByTestId('feed-none-in-range')).toBeTruthy();
-    expect(screen.getByTestId('distance-range')).toBeTruthy();
+    expect(screen.getByTestId('distance-stepper')).toBeTruthy();
     expect(http.get.mock.calls.at(-1)![1].params.radius_km).toBe('9');
+    fireEvent.click(screen.getByRole('button', { name: 'Newest' }));
+    await waitFor(() => expect(screen.queryByTestId('distance-stepper')).toBeNull());
   });
 
   it('starts nearest first when location is already allowed', async () => {

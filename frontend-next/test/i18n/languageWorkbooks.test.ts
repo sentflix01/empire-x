@@ -9,7 +9,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { LANGUAGES, LOCALES, STATUS, flatten, problem, readJson } from '../../scripts/language/shared.mjs';
+import { LANGUAGES, LOCALES, STATUS, flatten, matchEdgeSpaces, problem, readJson } from '../../scripts/language/shared.mjs';
 import { approvedLocale, checkLanguage } from '../../scripts/language/import.mjs';
 import { readWorkbook, writeWorkbook } from '../../scripts/language/workbook.mjs';
 
@@ -46,6 +46,30 @@ describe('translation workbooks', () => {
       expect(count).toBe(1);
       expect(locale).toEqual({ common: { save: 'አስቀምጥ' } });
       expect(refused).toEqual([expect.stringMatching(/^checkout\.soldBy: missing \{\{seller\}\}; unexpected \{\{selr\}\}/)]);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }, 60_000);
+
+  it('gives a translation the same spaces at its start and end as the English', () => {
+    expect(matchEdgeSpaces(' (done)', ' (ተጠናቋል)')).toBe(' (ተጠናቋል)');
+    expect(matchEdgeSpaces(' (done)', '(ተጠናቋል)')).toBe(' (ተጠናቋል)');
+    expect(matchEdgeSpaces(', ', '፣')).toBe('፣ ');
+    expect(matchEdgeSpaces('Save', ' አስቀምጥ ')).toBe('አስቀምጥ');
+    expect(matchEdgeSpaces(' each week', '  ')).toBe('');
+  });
+
+  it('keeps those spaces when a workbook is written, read and written again', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lang-'));
+    const file = path.join(dir, 'test.xlsx');
+    const lang = { code: 'xx', file: 'test.xlsx', name: 'Test', native: 'Test' };
+    const row = { id: 'site.track.done', area: 'Website', english: ' (done)', translation: ' (ተጠናቋል)', status: STATUS.DRAFT, notes: '', englishWhenDone: '' };
+    try {
+      await writeWorkbook(file, lang, [row], new Map());
+      const once = (await readWorkbook(file)).get(row.id);
+      expect(once.translation).toBe(' (ተጠናቋል)');
+      await writeWorkbook(file, lang, [{ ...row, ...once }], new Map());
+      expect((await readWorkbook(file)).get(row.id).translation).toBe(' (ተጠናቋል)');
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

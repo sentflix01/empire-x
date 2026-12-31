@@ -1,6 +1,6 @@
 # Page Guided Tours
 
-> Last reviewed: 2026-12-30
+> Last reviewed: 2026-12-31
 
 ## Purpose
 
@@ -16,6 +16,7 @@ Page Guided Tours are short, in-page walkthroughs that explain the controls a pe
   own steps are not there it shows the general steps (top bar, menu, page heading); with none of those it shows one
   card, "No guide here yet". It never darkens the screen without a card.
 - When it opens by itself it first waits, unseen, until the page has something to point at (at most 10 seconds).
+- It does not open by itself over an open menu or dialog, such as the **+** menu or checkout; it waits until that is closed (31 Dec 2026).
 - **Next** advances to the next highlighted area; **Back**, **Skip guide**, **Finish**, and Escape let the person control or close the tour.
 - A persistent **Page guide** button lets people replay the current page's guide.
 - Almost every page has its own guide (30 Dec 2026): each step rings one field, button or heading, and its text says what that one thing does, with the name written on the button. The last step of a form points at the button that saves it. Pages without a guide of their own (such as Service agreement) show the general steps.

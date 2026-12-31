@@ -1225,6 +1225,8 @@ items in the open list until confirmed.
 
 ### 2026-11-13 — The viewer chooses how far to look
 
+> *Changed 30 Dec 2026 for the Business feed only: see "The feed's distance sits inside the Near you button".*
+
 - **Status:** Accepted (owner, 13 Nov 2026: "let make it user input the distance area like what they want by increasing and decreasing the number of distance that will cover and don't be fixed the distance area covered")
 - **Decision owner:** Project owner
 - **Decision:** Wherever results depend on distance, the viewer sets the distance freely instead of picking from fixed choices. That covers the Business feed's "Near you", Search, the Home map and the Nearby page. One control (`components/ui/DistanceRange.tsx`) is used for all of them:
@@ -5534,3 +5536,48 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **Consequences:** `frontend-next/components/feed/BannerSlider.tsx`, `locales/en.json` and `language/*.xlsx`
   (`banner.pauseVideo`, `banner.playVideo`; English until the translations are approved), `test/feed/bannerSlider.test.tsx`,
   `docs/frontend/COMPONENTS.md`.
+
+### 2026-12-30 — The feed's distance sits inside the Near you button
+
+- **Status:** Accepted (owner, 30 Dec 2026: the distance control "takes too much space in the feed", put it beside Near you;
+  "Build option E" after five clickable mockups).
+- **Decision owner:** Project owner
+- **Problem:** "How far to look" was a card of three rows (about 120 px) between the sort buttons and the first business.
+  With "Anywhere" on, which is how the feed starts, − and + were locked until the checkbox was cleared.
+- **Decision:** on the Business feed the "Near you" pill holds − , the distance and +. Tapping the distance opens a popup with
+  the slider and "Anywhere". + at 100 km goes to "Anywhere"; − leaves "Anywhere" for 10 km. The steps, the 1–100 km range,
+  the start at "Anywhere" and the API stay as decided on 13 Nov 2026.
+- **Not changed:** Search, the Home map and Nearby keep the full-width `DistanceRange`.
+- **Options rejected:** a separate control on the right (its − and + do not fit a phone's row); the distance as text in the
+  button (every change needs the popup); a slim slider in the row (an extra line on phones); quick choices with a number field
+  (always two taps).
+- **Limits:** the parts of the pill are 32 px wide or more and 36 px high (WCAG 2.2 SC 2.5.8 asks 24). At 320 px wide,
+  "Newest" goes to a second line while the distance reads "Anywhere". The floating buttons hide while the popup is open.
+- **How to reverse:** in `FeedSortSwitch` (`components/feed/BusinessShowroomFeed.tsx`) use `DistanceRange` below the buttons again.
+- **Consequences:** `frontend-next/components/ui/{DistanceStepper,DistanceRange}.tsx`,
+  `components/feed/BusinessShowroomFeed.tsx`, `app/globals.css`, `test/distanceStepper.test.tsx`,
+  `test/feed/businessFeed.test.tsx`, `docs/frontend/COMPONENTS.md`.
+
+### 2026-12-31 — The feed banner: title on the video, Get Started and the arrows in one row
+
+- **Status:** Accepted (owner, 31 Dec 2026: Get Started only for guests and people who have not made a business, the title on
+  the video's top right corner, the arrows beside or in place of Get Started, and a YouTube title below; "Build this layout"
+  after a clickable mockup).
+- **Decision owner:** Project owner
+- **Problem:** three rows of controls under the video on a phone, and Get Started for owners, who have it in the + button.
+- **Decision:**
+  - **Get Started:** guests (opens sign-up) and signed-in people with `has_business` false (opens the website builder). Before,
+    every signed-in person saw it and guests did not.
+  - **Title:** on an uploaded video, top right, in the blue space above the clip. Under the row on a YouTube slide, or in the
+    row when the card is 512 px or wider, because YouTube allows nothing in front of its player.
+  - **Arrows, counter and pause:** in the Get Started row, inside the card.
+  - **One height:** every slide is as high as a YouTube slide with its title, also when no slide is from YouTube. This replaces
+    the compact 8:3 banner, where a title at the top right would cover the phone in the clips.
+  - **Counter:** "9 / 10" instead of dots for more than 6 slides, or with a YouTube slide in the list, on computers
+    too; dots left no room for the title.
+- **Options rejected:** a full-screen icon without the title on YouTube slides (first mockup; the owner wants the title); the
+  title over the YouTube player (against YouTube's rules).
+- **How to reverse:** revert the change to `components/feed/BannerSlider.tsx`; no data changed.
+- **Consequences:** `frontend-next/components/feed/{BannerSlider,FeedBanner}.tsx`, `views/Home.tsx`, `locales/en.json` and
+  `language/*.xlsx` (the page guide's banner text, English until the translation is approved), `test/feed/bannerSlider.test.tsx`,
+  `test/admin/bannerSlidesPanel.test.tsx`, `e2e/feed-banner.spec.ts`, `docs/frontend/COMPONENTS.md`.
