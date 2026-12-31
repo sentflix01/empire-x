@@ -128,9 +128,9 @@ async function emailBuyer(order: Record<string, unknown>, subject: string, html:
 async function sellerPaymentDetails(businessId: string | null): Promise<Record<string, unknown>> {
   if (!businessId) return { business: null, payment_accounts: [] };
   const { rows: biz } = await pool.query(
-    `SELECT id, business_name, business_logo_url, business_contact_phone, business_contact_email, business_address,
-            public_contact_fields, pickup_address
-       FROM businesses WHERE id=$1`,
+    `SELECT b.id, b.business_name, b.business_logo_url, b.business_contact_phone, b.business_contact_email, b.business_address,
+            b.public_contact_fields, b.pickup_address, d.legal_name, d.return_policy
+       FROM businesses b LEFT JOIN business_details d ON d.business_id = b.id WHERE b.id=$1`,
     [businessId],
   );
   const { rows: accounts } = await pool.query(
@@ -147,6 +147,7 @@ async function sellerPaymentDetails(businessId: string | null): Promise<Record<s
       business_contact_phone: visible.has('business_contact_phone') ? b.business_contact_phone : null,
       business_contact_email: visible.has('business_contact_email') ? b.business_contact_email : null,
       business_address: visible.has('business_address') ? b.business_address : null,
+      legal_name: b.legal_name ?? null, return_policy: b.return_policy ?? null,
       // Shared with the buyer only because they have an order (decision §2.3).
       pickup_address: b.pickup_address ?? null,
     },

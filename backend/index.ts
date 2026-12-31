@@ -375,6 +375,7 @@ app.use('/api/businesses/:businessId/classes', require('./routes/businessClasses
 // Parcel tracking by reference number (Transport & Logistics audit F-003, migrate112).
 app.use('/api/businesses/:businessId/deliveries', require('./routes/businessDeliveries'));
 app.use('/api/businesses/:businessId/delivery', require('./routes/businessDelivery'));
+app.use('/api/businesses/:businessId/details', require('./routes/businessDetails'));
 app.use('/api/businesses/:businessId', require('./routes/businessAppointments'));
 // Gift cards and packages (Beauty & Personal Care audit F-005, migrate106).
 app.use('/api/businesses/:businessId', require('./routes/giftCards'));

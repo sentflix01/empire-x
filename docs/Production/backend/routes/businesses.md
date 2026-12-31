@@ -26,6 +26,8 @@ Business entity pages: create/manage business profiles linked to owners, busines
 | `DELETE` | `/api/businesses/:id/payment-accounts/:accountId` | auth | 207 |
 | `GET` | `/api/businesses/:id/checkout-info` | optional | 220 |
 
+Contact links, legal details and the return policy are in `routes/businessDetails.ts` (`/api/businesses/:businessId/details`).
+
 ## 4. What does it touch?
 
 **Notes:**

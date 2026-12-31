@@ -1100,6 +1100,19 @@ always the caller). Any other key, including the server-managed
 `422 VALIDATION_ERROR` with one `fields` entry per rejected key, and nothing
 is saved.
 
+`business_hours` is `null` or JSON text with seven days, Monday first: `[{ "day": "Monday", "open": true, "from": "08:00", "to": "18:00" }, …]`.
+
+### GET · PUT /api/businesses/:businessId/details
+Optional contact links, legal details and return policy (DECISIONS 2026-12-31).
+- `GET` (sign-in optional): `{}` when nothing is saved. The owner and admins get every field, or the customers' view with `?view=public`.
+  Others never get `tin`, `show_license` or `show_manager`; `manager_name` is `null` unless `show_manager`, and the registration and license fields
+  are `null` unless `show_license`. `license_expired` is worked out by the server. Hidden or private businesses answer as below.
+- `PUT` (owner or admin): saves the fields sent and leaves the others; empty text clears one. Fields: `whatsapp`, `telegram`, `website`,
+  `social_links` (`facebook`, `instagram`, `tiktok`, `youtube`, `linkedin`), `seller_kind` (`registered` or `individual`), `legal_name`,
+  `manager_name`, `show_manager`, `registration_number`, `license_number`, `license_issuer`, `license_valid_until` (`YYYY-MM-DD`),
+  `show_license`, `tin` (10 digits), `return_policy` (at most 2,000 characters). A wrong or unknown field answers `422` with `fields`.
+- `GET /api/direct-orders/checkout-info` includes `business.legal_name` and `business.return_policy`.
+
 ---
 
 ## Business visibility and guest access

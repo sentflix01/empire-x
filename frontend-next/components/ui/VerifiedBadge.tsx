@@ -1,5 +1,6 @@
 // @ts-check
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { token } from '@/lib/colorTokens';
 
 export type VerificationType = 'personal' | 'business' | 'creator' | 'official' | null | undefined;
@@ -8,6 +9,8 @@ interface VerifiedBadgeProps {
   type?: VerificationType;
   size?: 'sm' | 'md' | 'lg';
   showTooltip?: boolean;
+  /** Beside a business name: the check was of the owner, not of the business, and the badge says so. */
+  ofOwner?: boolean;
 }
 
 const BADGE_CONFIG = {
@@ -23,16 +26,19 @@ const SIZE = {
   lg: 18,
 };
 
-export default function VerifiedBadge({ type, size = 'sm', showTooltip = true }: VerifiedBadgeProps) {
+export default function VerifiedBadge({ type, size = 'sm', showTooltip = true, ofOwner = false }: VerifiedBadgeProps) {
+  const { t } = useTranslation();
   if (!type) return null;
   const cfg = BADGE_CONFIG[type] ?? BADGE_CONFIG.personal;
   const px = SIZE[size];
+  const label = ofOwner && type !== 'official' ? t('businessDetails.ownerVerified') : cfg.label;
 
   return (
     <span
-      title={showTooltip ? cfg.label : undefined}
-      aria-label={cfg.label}
-      style={{ display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}
+      role="img"
+      title={showTooltip ? label : undefined}
+      aria-label={label}
+      style={{ display: 'inline-flex', alignItems: 'center', gap: 4, flexShrink: 0 }}
     >
       <svg
         width={px}
@@ -54,6 +60,7 @@ export default function VerifiedBadge({ type, size = 'sm', showTooltip = true }:
           strokeLinejoin="round"
         />
       </svg>
+      {ofOwner && size === 'lg' && <span className="text-xs text-muted-foreground">{label}</span>}
     </span>
   );
 }

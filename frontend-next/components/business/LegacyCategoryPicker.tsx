@@ -8,6 +8,8 @@ import { BUSINESS_CATEGORIES } from '@/lib/businessTemplates';
 interface Props {
   category: string;
   template: string;
+  /** The profile edit does not touch the website's template. */
+  hideTemplates?: boolean;
   onChange: (next: { category: string; template: string }) => void;
 }
 
@@ -16,7 +18,7 @@ interface Props {
  * only while the `business_type_picker` flag is off (DECISIONS 2026-11-25),
  * so the new picker can be switched off without a deploy.
  */
-export default function LegacyCategoryPicker({ category, template, onChange }: Props) {
+export default function LegacyCategoryPicker({ category, template, hideTemplates, onChange }: Props) {
   const { t } = useTranslation();
   const selected = BUSINESS_CATEGORIES.find((c) => c.value === category);
   return (
@@ -37,7 +39,7 @@ export default function LegacyCategoryPicker({ category, template, onChange }: P
           })}
         </div>
       </div>
-      {selected && (
+      {selected && !hideTemplates && (
         <div>
           <Label>{t('businessForm.legacyTemplate')}</Label>
           <div className="space-y-2 mt-2">

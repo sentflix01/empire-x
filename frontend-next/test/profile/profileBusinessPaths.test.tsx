@@ -30,6 +30,7 @@ vi.mock('@/lib/api/entities', () => ({
     Showroom: list(() => h.sites), Post: list(() => []), Product: list(() => []), Order: list(() => []),
   },
 }));
+vi.mock('@/lib/businessDetails', async (original) => ({ ...(await original<object>()), getOwnDetails: vi.fn(async () => ({})), saveDetails: vi.fn(async () => undefined) }));
 vi.mock('@/components/profile/BusinessProfile', () => ({ default: () => null }));
 vi.mock('@/components/profile/WebsiteSectionsPanel', () => ({ default: () => <p>website editor</p> }));
 vi.mock('@/components/business/ClosingNotice', () => ({ default: () => null }));

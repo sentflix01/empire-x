@@ -75,6 +75,13 @@ function sectionFacts(sections: unknown): { address: string | null; telephone: s
  * with a public address, decision 2026-10-16). What the owner typed into the
  * published site's own contact section is public by their choice and fills gaps.
  */
+/** The hours on the business profile, used when its website has none. */
+function profileHours(raw: unknown): DayHours[] {
+  let week: unknown = raw;
+  if (typeof week === 'string') { try { week = JSON.parse(week); } catch { week = null; } }
+  return sectionFacts([{ type: 'hours', openingHours: week }]).hours;
+}
+
 function placeFields(row: Record<string, unknown>, facts: ReturnType<typeof sectionFacts>) {
   const visible = redactContactFields({
     business_contact_phone: row.business_contact_phone, business_address: row.business_address,
@@ -89,7 +96,7 @@ function placeFields(row: Record<string, unknown>, facts: ReturnType<typeof sect
     address: clip(visible.business_address, 200) || facts.address,
     telephone: clip(visible.business_contact_phone, 30) || facts.telephone,
     geo: exactPin ? { latitude: lat, longitude: lng } : null,
-    opening_hours: facts.hours,
+    opening_hours: facts.hours.length ? facts.hours : profileHours(row.business_hours),
   };
 }
 
@@ -128,7 +135,7 @@ router.get('/showroom/:slug', async (req: Request, res: Response) => {
     const { rows } = await pool.query(
       `SELECT s.title, s.description, s.cover_image, s.logo_url, s.business_id, s.category, s.sections, s.kept_sections,
               b.business_name, b.average_rating, b.review_count, b.business_type, b.business_main_category,
-              b.business_address, b.business_contact_phone, b.public_contact_fields, b.latitude, b.longitude
+              b.business_address, b.business_contact_phone, b.business_hours, b.public_contact_fields, b.latitude, b.longitude
          FROM showrooms s LEFT JOIN businesses b ON b.id = s.business_id
         WHERE s.slug=$1 AND s.status='published' ${realFilter.replace('owner_id', 's.owner_id')} AND (s.expires_at IS NULL OR s.expires_at > NOW())`,
       [req.params.slug],
@@ -197,7 +204,7 @@ router.get('/business/:ownerId', async (req: Request, res: Response) => {
     const { rows } = await pool.query(
       `SELECT b.id, b.business_name, b.business_description, b.business_category, b.business_logo_url,
               b.business_cover_url, b.average_rating, b.review_count, b.business_type, b.business_main_category,
-              b.business_address, b.business_contact_phone, b.public_contact_fields, b.latitude, b.longitude
+              b.business_address, b.business_contact_phone, b.business_hours, b.public_contact_fields, b.latitude, b.longitude
          FROM businesses b
         WHERE b.owner_id = $1 AND b.visibility <> 'private' AND ${ownerActiveSql('b.owner_id')} ${realFilter}
         ORDER BY b.created_at DESC LIMIT 1`,
