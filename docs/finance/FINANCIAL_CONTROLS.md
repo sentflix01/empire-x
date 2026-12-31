@@ -7,6 +7,9 @@
 > Proposal to move these folders out of the code repository: `project-brain/DECISIONS.md`,
 > entry 2026-12-09 "Business-confidential documents" (Proposed, owner to confirm).
 
+> **Updated 2026-12-31.** Use "Controls for now" below while the founder works alone. Sections 1 to 11 are for later, when there is
+> a team; their billing rules now match the app.
+
 > **⚠ Model correction (2026-12-05) — read before using any figure here.**
 > Current facts: revenue is **business subscriptions only** —
 > Premium ETB 700, Pro ETB 1,500 per month (USD $9 / $19 only for
@@ -20,10 +23,7 @@
 > and **no patents filed** (`docs/patent/filings/FILING_TRACKER.md`).
 > Prices such as $12/$19/$29/$49/$99, transaction-fee and marketplace revenue,
 > and the ARR/LTV figures derived from them come from the retired model. The
-> investor and finance documents also disagree with each other (Year-1 ARR of
-> $90K, $230K and $300K). **Owner action:** rebuild one financial model as the
-> single source of truth and regenerate these tables from it before sending
-> this document to anyone. Figures below are kept only as history.
+> one model for all figures is now `investor-model.mjs` (2026-12-30).
 
 > **The internal control system that keeps Nodbusiness's money safe, accountable, and audit-ready.**
 > Every financial process has a control. Every control has an owner. Every deviation is escalated.
@@ -52,7 +52,30 @@
 
 ---
 
+## Controls for now (one founder)
+
+One person cannot approve their own payment, so these rules rest on separate accounts, records and an outside check.
+
+| Rule | How |
+|---|---|
+| Keep company money apart | One bank account for the company only, once it is registered. Before that, write down every cost you pay yourself |
+| Keep proof | Save the receipt for every cost, with date, amount, currency and reason. Keep them for at least 10 years ([PwC](https://taxsummaries.pwc.com/ethiopia/corporate/tax-administration)) |
+| Pay large amounts through a bank | The 2025 tax law does not allow cash above ETB 50,000 ([Chambers](https://chambers.com/articles/what-s-changed-under-ethiopia-s-new-income-tax-amendment-proclamation-no-1395-2025)) |
+| Protect the logins | A strong password and two-factor sign-in on the bank, Chapa, Stripe and email |
+| Check payment requests by phone | Call a number you already know before paying a new or changed bank account |
+| Wait before a large payment | For anything above $500, wait one day and write why it is needed |
+| Check income each month | Compare Chapa and Stripe payouts with the paid receipts in the app. Find the reason for every difference |
+| Check costs each month | Compare the bank statement with your receipts, and spending with the plan |
+| Know the runway | Money in the bank divided by the average monthly loss of the last 3 months |
+| Outside check | An accountant looks at the books every 3 months and files the taxes |
+
+Move to the sections below when a second person can approve payments.
+
+---
+
 ## 1. Spending Authority Matrix
+
+*For later, with a team. While there is no CFO, read "CFO" as the outside accountant or a board member.*
 
 All purchases must follow the approval chain below. No exceptions.
 
@@ -109,11 +132,15 @@ Account 3: Reserve Account (restricted)
 
 ### Subscription Revenue
 ```text
-Step 1: Customer subscribes → Stripe/Chapa creates subscription record
-Step 2: Payment processes → Stripe webhook fires → backend records payment
-Step 3: At month end: count active subscriptions × plan price = recognized MRR
-Step 4: Reconcile Stripe dashboard totals against internal database counts
-Step 5: Discrepancy > $50: investigate and resolve before closing books
+Step 1: A seller pays. Birr plans are prepaid through Chapa for the months chosen; dollar plans
+        renew by themselves through Stripe
+Step 2: The payment provider tells the backend, which records the payment
+Step 3: Monthly recurring revenue (MRR) at month end: for each paid subscription, take the amount
+        really paid, take out VAT if the company is registered for it, and divide by the months it covers
+        (a year is paid as 10 months; first sellers pay ETB 500 or 1,000 until 23 December 2027)
+Step 4: Spread prepaid money over its months. A year paid today is not all this month's income
+Step 5: Compare Chapa and Stripe payouts with the payments in the database, after their fees
+Step 6: Find the reason for every difference before closing the month
 ```
 
 ### Template Marketplace Revenue
@@ -128,8 +155,8 @@ All refunds require CEO or customer support manager approval
 Refunds > $500 require CEO approval
 All refunds logged with reason code for monthly refund rate analysis
 Scope: subscription charges only. Order payments go buyer → seller directly,
-so Nodbusiness cannot refund them. Subscription refund terms are an owner
-decision (not yet set).
+so Nodbusiness cannot refund them. Terms: full refund within 14 days, then none
+(docs/legal/REFUND_POLICY.md; proposed, owner and lawyer to confirm).
 ```
 
 ---
@@ -159,19 +186,20 @@ Step 7: Bank statement reconciliation confirms payment posted
 ### Contractor Payments
 - All contractors must submit a signed contractor agreement before first payment
 - Contractors paid on NET-30 terms (30 days after invoice)
-- Freelancers under $600/year (US): no tax form required
-- Freelancers over $600/year (US): 1099 form required by January 31
-- International contractors: W-8BEN form required
+- In Ethiopia: ask the accountant how much tax to hold back from each payment
+- Only if a US company pays: a US freelancer paid $2,000 or more in a year needs a 1099 form (raised from $600 for payments
+  from 2026), and a contractor abroad fills in a W-8BEN
 
 ---
 
 ## 5. Accounts Receivable Controls
 
 ### Subscription (auto-billed)
-- Stripe handles all subscription billing automatically
-- Failed payments: Stripe retries 3× over 7 days → dunning email sequence
-- After 7 days failed: account downgraded to free tier
-- After 30 days failed: account suspended
+- **Birr plans (Chapa) do not renew by themselves.** The seller pays again before the paid time ends
+- **Dollar plans (Stripe) renew by themselves.** If a payment fails, the app marks the plan "past due" and notifies the owner.
+  Retries follow the Stripe account's settings
+- **When the paid time ends** (Terms of Service 4.2): a website that fits Free moves to Free and stays online. A bigger one stays
+  public for 24 hours, is then hidden, and is deleted on day 10. The owner is warned on days 3, 7 and 9
 
 ### Manual Invoicing (enterprise customers)
 ```text
@@ -294,7 +322,7 @@ Phase 3 (Series A+): Full audit by Big 4 or reputable CPA firm
 |------|-----------|
 | Employee creates fake vendor | All new vendors require ID verification + bank confirmation |
 | Employee inflates expense reports | Random 10% audit of all expense reports monthly |
-| Unauthorized bank transfers | Dual signature required for transfers > $5,000 |
+| Unauthorized bank transfers | Two people approve transfers over $10,000, as in sections 1 and 2 |
 | Payroll ghost employees | HR headcount reconciled against payroll monthly |
 | IP theft | All employees sign NDA and IP assignment at hire |
 | Cap table manipulation | Cap table on Carta, board approval required for all changes |
@@ -304,7 +332,7 @@ Phase 3 (Series A+): Full audit by Big 4 or reputable CPA firm
 |------|-----------|
 | Phishing — CEO impersonation wire fraud | All wire transfers confirmed via phone call, never just email |
 | Business email compromise (BEC) | MFA on all email accounts, payment policy training |
-| Chargeback fraud on marketplace | Stripe Radar + fraud scoring on all transactions |
+| Chargeback on a dollar subscription | Stripe Radar; keep the receipt and sign-in records |
 | Fake invoices | PO matching process, vendor whitelist |
 
 ---
@@ -324,4 +352,4 @@ Phase 3 (Series A+): Full audit by Big 4 or reputable CPA firm
 
 *Maintained by: CEO (Phase 1), CFO (Phase 2+)*
 *Review cycle: Quarterly, or after any financial incident*
-*Last reviewed: 2026-12-05 — spending authority table in §1 supersedes the spending-authority rules in FINANCIAL_MODEL.md*
+*Last reviewed: 2026-12-31 — spending authority table in §1 supersedes the spending-authority rules in FINANCIAL_MODEL.md*
