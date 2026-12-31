@@ -67,6 +67,26 @@ describe('My business page', () => {
     expect(replace).toHaveBeenCalledWith('/business?business=a');
   });
 
+  it('reminds an owner whose live business is not on the map, until it is hidden', async () => {
+    state.overview = answer([biz('a', 'Selam Cafe', { live: true, on_map: false })]);
+    const page = render(<MyBusiness />);
+    expect(await screen.findByRole('heading', { name: 'You are not on the map' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Set my location' })).toHaveAttribute('href', '/business/edit?id=a#business-map');
+    fireEvent.click(screen.getByRole('button', { name: 'I sell online only' }));
+    expect(screen.queryByRole('link', { name: 'Set my location' })).toBeNull();
+    page.unmount();
+    render(<MyBusiness />);
+    expect(await screen.findByRole('heading', { name: 'Selam Cafe' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Set my location' })).toBeNull();
+  });
+
+  it.each([['on the map', { live: true, on_map: true }], ['not live', { live: false, on_map: false }], ['an older API', { live: true }]])('no map reminder: %s', async (_, extra) => {
+    state.overview = answer([biz('a', 'Selam Cafe', extra)]);
+    render(<MyBusiness />);
+    expect(await screen.findByRole('heading', { name: 'Selam Cafe' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Set my location' })).toBeNull();
+  });
+
   it('keeps to the business in the link, and offers the tools its type needs', async () => {
     state.query = 'business=a';
     state.overview = answer([biz('a', 'Lake Hotel', { main_category: 'Hospitality & Tourism' }), biz('b', 'Busy Shop', { todo: { ...none, payments: 2 } })]);

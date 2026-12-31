@@ -21,9 +21,11 @@ sonner toasts, and auth failures are handled globally by interceptors.
 - With `from=profile` it holds profile details only: no template, pickup address, payments, delivery, bookings, gifts or deletion, and it sends no template
   or sections. It adds hours, contact links, legal details and the return policy (`components/business/BusinessDetailsFields.tsx`,
   `lib/businessDetails.ts`). The full form links to it. Test: `test/business/profileEdit.test.tsx`.
-- An address with a section, such as `#payment-accounts`, opens at that section (`lib/useHashScroll.ts`, 28 Dec 2026).
+- An address with a section, such as `#payment-accounts` or `#business-map` (from the reminder on My business), opens at that section (`lib/useHashScroll.ts`, 28 Dec 2026).
   Test: `test/profile/profileBusinessPaths.test.tsx`.
 
+- "Use my location" sets a pin only when the browser gives a place. Until 31 Dec 2026 a refusal put the pin in central
+  Addis Ababa. Test: `test/map/locationPinPicker.test.tsx`.
 - Leaving with unsaved details asks first (`lib/useUnsavedWarning.ts`): links in the app, its own Back button, closing or
   reloading the tab. Not the browser's Back button, and not the sections with their own save button.
 - Saving without choosing another template never adds sample sections. Someone else's business does not open.
