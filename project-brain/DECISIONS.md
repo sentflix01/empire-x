@@ -5634,3 +5634,19 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **How to reverse:** revert the change; no data changed.
 - **Related documentation:** `docs/product/SELLER_HANDBOOK.md`, `docs/Production/frontend-next/views/{Profile,BusinessCreate}.md`.
   Tests: `frontend-next/test/profile/profileBusinessPaths.test.tsx`.
+
+### 2026-12-31 — Privacy & Security states that there is no marketing or tracking, instead of two switches
+
+- **Status:** Accepted (owner, 31 Dec 2026: "Replace with a note")
+- **Decision owner:** Project owner
+- **Problem:** "Usage Analytics" and "Marketing Emails" were not connected to anything. They offered a privacy choice that had no
+  effect, and suggested tracking and emails that the published policies say do not exist.
+- **Decision:** one sentence replaces both: "We don't send marketing emails, and we don't use analytics or advertising cookies."
+- **Checked:** no analytics package or script in the frontend; emails are only about orders, bookings, payments, appeals, alerts
+  and signing in; the Privacy and Cookie Policies say the same.
+- **Options rejected:** keep the switches (misleading); build them (there is nothing to switch).
+- **Consequences:** whoever adds analytics or marketing emails changes this sentence and both policies in the same change, and
+  adds an opt-in choice that is saved on the server. This includes Vercel Web Analytics, named in earlier decisions for after launch.
+- **How to reverse:** revert the change; no data changed.
+- **Related documentation:** `docs/legal/{PRIVACY_POLICY,COOKIE_POLICY}.md`, `docs/Production/frontend-next/views/PrivacyAndSecurity.md`.
+  Tests: `frontend-next/test/privacy/privacyLanguage.test.tsx`.

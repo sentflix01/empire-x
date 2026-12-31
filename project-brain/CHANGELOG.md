@@ -1,5 +1,11 @@
 # Project Brain Changelog
 
+## 2026-12-31 — A true note replaces two switches that did nothing
+
+- On `/privacy`, "Usage Analytics" and "Marketing Emails" saved nothing and reset on reload. A note in English and Amharic
+  replaces them (DECISIONS 2026-12-31): no marketing emails, no analytics or advertising cookies.
+- The AI Assistant's instructions for that page are corrected: its settings are saved, and two-factor sign-in works.
+
 ## 2026-12-31 — Finance documents corrected
 
 - `docs/finance/`: Ethiopian tax section added and the Delaware route marked as undecided; the seller survey lists the plans on sale;

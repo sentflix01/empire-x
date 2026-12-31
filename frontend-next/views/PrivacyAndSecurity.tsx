@@ -168,8 +168,6 @@ function PrivacyAndSecurityView() {
       toast.error(t('privacyPage.saveFailed'));
     }
   };
-  const [dataAnalytics, setDataAnalytics] = useState(true);
-  const [marketingEmails, setMarketingEmails] = useState(false);
   const [loadingExport, setLoadingExport] = useState(false);
 
   const handleExportData = async () => {
@@ -321,18 +319,8 @@ function PrivacyAndSecurityView() {
 
       {/* ── Data & Analytics ── */}
       <Section title={t('privacyPage.dataTitle')} icon={Database} iconColor="text-success" iconBg="bg-success-subtle">
-        <ToggleRow
-          label={t('privacyPage.usageAnalytics')}
-          description={t('privacyPage.usageAnalyticsHint')}
-          checked={dataAnalytics}
-          onChange={setDataAnalytics}
-        />
-        <ToggleRow
-          label={t('privacyPage.marketingEmails')}
-          description={t('privacyPage.marketingEmailsHint')}
-          checked={marketingEmails}
-          onChange={setMarketingEmails}
-        />
+        {/* A fact, not a choice: the two switches here saved nothing (DECISIONS 2026-12-31). Keep it true, or change it with the policies. */}
+        <p className="px-4 py-3.5 text-xs text-muted-foreground leading-relaxed">{t('privacyPage.noTracking')}</p>
         <ButtonRow guide="privacy-export"
           label={t('privacyPage.exportData')}
           description={t('privacyPage.exportDataHint')}
