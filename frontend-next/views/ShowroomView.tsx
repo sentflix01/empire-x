@@ -165,7 +165,10 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
   const id = params.id;
   const slugParam = params.slug;
   // The open page of a website with several: /showroom/<site>/menu, or ?page=menu by id (a draft has no public address).
-  const pageQuery = useSearchParams()?.get('page');
+  const query = useSearchParams();
+  const pageQuery = query?.get('page');
+  // "View site" in the quick actions menu: the owner sees what visitors see, without the owner's tools.
+  const asVisitor = query?.get('view') === 'visitor';
   const wantedPage = slugParam ? params.page : pageQuery;
   const siteRef = useRef<HTMLDivElement>(null);
   const lastPage = useRef(wantedPage);
@@ -181,7 +184,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
   const openInSite = (e: React.MouseEvent, base: string) => {
     const href = (e.target as Element).closest?.('a[href]')?.getAttribute('href');
     if (!href || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if (href.startsWith(`${base}/`) || href.startsWith(`${base}#`) || href.startsWith(`${base}?page=`)) { e.preventDefault(); router.push(href, { scroll: false }); }
+    if (href.startsWith(`${base}/`) || href.startsWith(`${base}#`) || href.startsWith(`${base}?`)) { e.preventDefault(); router.push(href, { scroll: false }); }
   };
   // Public data fetched on the server (app/showroom/[slug]/page.tsx) renders
   // straight away, so the first HTML has the business name, sections and
@@ -325,19 +328,23 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
   // Several pages (lib/sitePages.ts). A page the site does not have (any more) shows Home.
   const pages = sitePages(sections);
   const siteBase = slugParam ? `/showroom/${encodeURIComponent(String(slugParam))}` : `/showrooms/${encodeURIComponent(String(id))}`;
-  const pageAddress = (p: SitePage) => (p === 'home' ? siteBase : slugParam ? `${siteBase}/${p}` : `${siteBase}?page=${p}`);
+  const pageAddress = (p: SitePage) => {
+    const address = p === 'home' ? siteBase : slugParam ? `${siteBase}/${p}` : `${siteBase}?page=${p}`;
+    return asVisitor ? `${address}${address.includes('?') ? '&' : '?'}view=visitor` : address;
+  };
   const page = pages.find((p) => p === wantedPage) ?? 'home';
   const ctaTarget = sectionHref(resolveCtaTarget(sections), sections, page, pageAddress);
   const contactHref = sectionHref('#section-contact', sections, page, pageAddress);
   const productsIdx = firstProductsIndex(sections);
-  const isOwner = user?.id === showroom.owner_id;
+  const ownsSite = user?.id === showroom.owner_id;
+  const isOwner = ownsSite && !asVisitor;
   // Style choices made in Studio travel with the top section (lib/builderSections.ts: siteFont, whatsappButton).
   const hero = sections.find(sec => sec?.type === "hero") ?? {};
   const siteFont = typeof hero.siteFont === "string" && hero.siteFont ? hero.siteFont : null;
   const whatsappNumber = String(sections.find(sec => sec?.type === "contact")?.whatsapp ?? "").replace(/\D/g, "");
   const showWhatsappFloat = hero.whatsappButton !== false && Boolean(whatsappNumber);
 
-  if (showroom.status !== "published" && !(authResolved && isOwner)) {
+  if (showroom.status !== "published" && !(authResolved && ownsSite)) {
     if (!authResolved) return <div className="flex justify-center py-20"><div className="w-8 h-8 border-3 border-primary/30 border-t-primary rounded-full animate-spin" /></div>;
     return <UnavailableNotice title={t('site.view.unavailable')} message={t('site.view.unavailableBody')} />;
   }
@@ -426,7 +433,13 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
           </div>
         </div>
 
-        {isOwner && showroom.hidden_from_customers === true && (
+        {ownsSite && asVisitor && (
+          <p role="status" className="mb-4 rounded-2xl border border-border bg-secondary px-4 py-3 text-sm">
+            {t('site.view.asVisitor')}{' '}
+            <Link href={page === 'home' ? siteBase : slugParam ? `${siteBase}/${page}` : `${siteBase}?page=${page}`} className="font-semibold text-primary underline underline-offset-2">{t('site.view.ownerTools')}</Link>
+          </p>
+        )}
+        {ownsSite && showroom.hidden_from_customers === true && (
           <p role="status" className="mb-4 rounded-2xl border border-destructive/30 bg-destructive-subtle px-4 py-3 text-sm text-destructive">
             {t('myBusiness.stateHelp.hidden')}{' '}
             <Link href={`/business/subscription?businessId=${encodeURIComponent(String(showroom.business_id ?? ''))}`} className="font-semibold underline underline-offset-2">{t('myBusiness.renewPlan')}</Link>
@@ -459,7 +472,7 @@ function ShowroomView({ initialShowroom = null }: ShowroomViewProps) {
 
         <div ref={siteRef} tabIndex={-1} onClick={(e) => openInSite(e, siteBase)} className="bg-card rounded-2xl border border-border/50 overflow-hidden shadow-sm outline-none" style={siteFont ? { fontFamily: siteFontFamily(siteFont) } : undefined}>
           {page !== 'home' && (
-            <p className="px-5 pt-4 text-center font-display text-lg font-bold"><Link href={siteBase} className="tap-target hover:underline">{showroom.title}</Link></p>
+            <p className="px-5 pt-4 text-center font-display text-lg font-bold"><Link href={pageAddress('home')} className="tap-target hover:underline">{showroom.title}</Link></p>
           )}
           <SiteNav pages={pages} current={page} address={pageAddress} />
           <div className="peer">

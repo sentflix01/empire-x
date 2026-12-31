@@ -5306,8 +5306,31 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **Related documentation:** `docs/product/SELLER_HANDBOOK.md`, `docs/Production/frontend-next/views/`. Tests:
   `frontend-next/test/profile/`, `frontend-next/test/business/myBusiness.test.tsx`.
 
+### 2026-12-31 — Quick actions for owners: product, messages, story, products/services, site; Orders in the top bar
+
+- **Status:** Accepted (owner, 31 Dec 2026: "Yes, build it", after the plan was read back). It changes the owner's list in
+  "Quick actions button" (2026-12-30, below); the button, its Page guide and its flag stay.
+- **Decision owner:** Project owner
+- **Decision:** an owner's menu has, from top to bottom: **Add a product**; **Messages** (the inbox, with the unread
+  chats); **Add business story** (posted as the business); **Products**, **Services** or **Products & services**, named
+  after what the owner has; and **View site**. With several businesses, the story and View site ask which one. **Orders**
+  is an icon in the top bar, between the cart and the bell, for everyone signed in, and carries the number waiting that
+  was on the + button. Create a post, Edit website and Analytics left the menu; they stay on the feed and in My business.
+  People without a business keep their menu.
+- **Details chosen while building:** View site opens the website with `?view=visitor`: the owner sees what visitors see,
+  with a line that brings the owner tools back (it hides tools on the screen only; the server's rules do not change).
+  Without a website the entry makes one, a draft opens in Studio, and a taken-down site opens the page that says why.
+  A business without a live plan offers its plan, because the server refuses its stories. Services are kept on the
+  website, so Services opens that section in Studio (`?section=services`). Until the businesses are loaded, the entries
+  that need them say so, and offer Retry on failure: a business story is never posted as the person by mistake.
+- **How to reverse:** revert the change; `quick_actions` off still brings the Page guide button back.
+- **Consequences:** `components/QuickActions.tsx`, `components/layout/AppLayout.tsx`, `views/ShowroomView.tsx`,
+  `views/ShowroomCreate.tsx`, `lib/useMessagesBadge.ts`, `backend/services/businessOverview.ts` (`live`, `products`),
+  `docs/backend/API.md`, `docs/product/SELLER_HANDBOOK.md`. The new words are English until their Amharic is approved.
+
 ### 2026-12-30 — Quick actions button: a round + above the AI Assistant, with the Page guide inside
 
+- **Update (31 Dec 2026):** the owner's list changed, and Orders moved to the top bar (entry above).
 - **Status:** Accepted (owner, 30 Dec 2026, after two previews: "Build B, guide only"). It changes "The floating help
   buttons stay, stand still and show only their words" for signed-in people; for guests that decision stands.
 - **Decision owner:** Project owner
