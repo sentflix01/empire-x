@@ -4,6 +4,7 @@
  */
 import { jsPDF } from "jspdf";
 import { BRAND } from '@/lib/brandAssets';
+import { CONTACT_EMAIL } from '@/lib/legalIdentity';
 
 interface Order {
   id: string;
@@ -68,7 +69,7 @@ export async function generateInvoice(order: Order): Promise<void> {
   doc.setFontSize(10);
   doc.setFont("helvetica", "normal");
   doc.text("Global Superapp — Social · Commerce · Services", textX, 24);
-  doc.text("www.nodbusiness.app  |  support@nodbusiness.app", textX, 30);
+  doc.text(`www.nodbusiness.app  |  ${CONTACT_EMAIL}`, textX, 30);
 
   // Invoice label (right side of header)
   doc.setFontSize(18);
@@ -214,7 +215,7 @@ export async function generateInvoice(order: Order): Promise<void> {
   doc.setFontSize(8);
   doc.setFont("helvetica", "normal");
   doc.text("Thank you for using Nodbusiness — The Global Superapp for Social, Commerce & Services.", margin, y);
-  doc.text("For support: support@nodbusiness.app", margin, y + 5);
+  doc.text(`For support: ${CONTACT_EMAIL}`, margin, y + 5);
   doc.text(`Invoice generated: ${new Date().toLocaleString("en-GB")}`, W - margin, y, { align: "right" });
 
   // ── Save ─────────────────────────────────────────────────────────────────
