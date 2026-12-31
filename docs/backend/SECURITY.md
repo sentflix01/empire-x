@@ -1,6 +1,6 @@
 # Nodbusiness — Backend Security
 
-> Last reviewed: 2026-12-27
+> Last reviewed: 2026-12-31
 
 > Security is built in from the start. This document explains every layer of protection.
 > For known threats and their mitigations, see `docs/architecture/THREAT_MODEL.md`.
@@ -63,7 +63,7 @@ Token architecture (TD-001, TD-014; ADR-004 is superseded):
   The edge proxy routes on a non-secret `nb_auth=1` hint cookie, not the token.
 - **Refresh token:** 7 days, `HttpOnly; Secure; SameSite=None` cookie scoped to `path=/api/auth`;
   rotated on every refresh with the old jti revoked.
-- **logout-all:** sets `revoke_before:{userId}` — any token issued before that instant is rejected.
+- **logout-all:** sets `revoke_before:{userId}` — any token issued before that instant is rejected. Push notifications stop on every device too (`push_subscriptions` rows deleted).
 
 Account pre-hijacking (an attacker registering a victim's email first) is closed on both entry points:
 - `POST /api/auth/register` on an existing **unverified** email replaces the stored password hash

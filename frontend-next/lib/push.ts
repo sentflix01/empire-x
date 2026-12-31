@@ -27,6 +27,22 @@ function setPushUser(userId: string | null): void {
   } catch { /* storage can be blocked: push then shows as off */ }
 }
 
+/** The sign-in check below while it runs: turning push on or off waits for it, so neither undoes the other. */
+let signInCheck: Promise<void> = Promise.resolve();
+
+async function browserSubscription(): Promise<PushSubscription | null> {
+  const reg = await navigator.serviceWorker.getRegistration(SW_PATH);
+  return (await reg?.pushManager.getSubscription()) ?? null;
+}
+
+async function saveSubscription(subscription: PushSubscription): Promise<void> {
+  const sub = subscription.toJSON();
+  await client.post("/api/push/subscribe", {
+    endpoint: sub.endpoint,
+    keys: { p256dh: sub.keys?.p256dh, auth: sub.keys?.auth },
+  });
+}
+
 /** Convert a URL-safe base64 string to an ArrayBuffer (for VAPID key). */
 function urlBase64ToArrayBuffer(base64String: string): ArrayBuffer {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
@@ -70,6 +86,7 @@ export async function subscribeToPush(userId: string): Promise<boolean> {
   const permission = await Notification.requestPermission();
   if (permission !== "granted") return false;
 
+  await signInCheck;
   try {
     // Get VAPID public key from backend
     const { data } = await client.get("/api/push/vapid-public-key");
@@ -84,11 +101,7 @@ export async function subscribeToPush(userId: string): Promise<boolean> {
     });
 
     // Send subscription to backend
-    const sub = subscription.toJSON();
-    await client.post("/api/push/subscribe", {
-      endpoint: sub.endpoint,
-      keys: { p256dh: sub.keys?.p256dh, auth: sub.keys?.auth },
-    });
+    await saveSubscription(subscription);
     setPushUser(userId);
 
     return true;
@@ -104,9 +117,9 @@ export async function subscribeToPush(userId: string): Promise<boolean> {
  */
 export async function unsubscribeFromPush(): Promise<boolean> {
   if (!("serviceWorker" in navigator)) return false;
+  await signInCheck;
   try {
-    const reg = await navigator.serviceWorker.getRegistration(SW_PATH);
-    const subscription = await reg?.pushManager.getSubscription();
+    const subscription = await browserSubscription();
     if (subscription) {
       await client.delete("/api/push/unsubscribe", { data: { endpoint: subscription.endpoint } }).catch(() => undefined);
       await subscription.unsubscribe();
@@ -117,6 +130,23 @@ export async function unsubscribeFromPush(): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+/**
+ * When an account is signed in on this browser. Push on for someone else (their session ended without
+ * a sign-out): turn it off, so this person does not see their notifications. Push on for this account:
+ * save it again, because ending all sessions removes every device from the server. Never throws.
+ */
+export function checkPushOnSignIn(userId: string): Promise<void> {
+  const owner = pushUser();
+  if (!owner || !("serviceWorker" in navigator)) return Promise.resolve();
+  if (owner !== userId) setPushUser(null);
+  signInCheck = browserSubscription().then(async (subscription) => {
+    if (owner !== userId) await subscription?.unsubscribe();
+    else if (subscription) await saveSubscription(subscription);
+    else setPushUser(null);
+  }).catch(() => undefined);
+  return signInCheck;
 }
 
 /** Longest a sign-out waits for the browser to drop its subscription. */
@@ -130,8 +160,7 @@ const SIGN_OUT_WAIT_MS = 1500;
 export function dropPushOnSignOut(next: () => void): void {
   if (!pushUser() || !("serviceWorker" in navigator)) { next(); return; }
   setPushUser(null);
-  const drop = navigator.serviceWorker.getRegistration(SW_PATH)
-    .then((reg) => reg?.pushManager.getSubscription())
+  const drop = browserSubscription()
     .then((subscription) => subscription?.unsubscribe())
     .catch(() => undefined);
   void Promise.race([drop, new Promise((resolve) => { setTimeout(resolve, SIGN_OUT_WAIT_MS); })]).then(next);

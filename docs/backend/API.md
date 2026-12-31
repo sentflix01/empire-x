@@ -1,6 +1,6 @@
 # Nodbusiness — API Documentation
 
-Last reviewed: 2026-12-30
+Last reviewed: 2026-12-31
 
 > **Scope:** this guide explains the main flows with examples. It does not
 > list every endpoint. The complete, generated list is
@@ -639,7 +639,9 @@ skip the fee (review 2026-11-29). A quote may come before that choice.
 - The endpoint must be an `https` address of a browser push service (Google, Mozilla, Apple or Windows; `PUSH_EXTRA_HOSTS` adds
   more). Otherwise **400** `PUSH_ENDPOINT_NOT_ALLOWED`; keys that don't look right give **400** `PUSH_KEYS_INVALID`.
 - `DELETE /api/push/unsubscribe` with `{ endpoint }` turns it off. `DELETE /api/push/subscribe` does the same, for older app versions.
-- The website turns push off on the device at sign-out (`frontend-next/lib/push.ts`).
+- The website turns push off on the device at sign-out, and when a different account signs in on it (`frontend-next/lib/push.ts`).
+- Ending all sessions (sign out everywhere, password change or reset, ban, deletion) turns push off on every device of the account.
+  A device is saved again when the same person signs in on it.
 
 ### Cart, saved products and price alerts
 

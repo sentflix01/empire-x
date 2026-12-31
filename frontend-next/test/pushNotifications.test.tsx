@@ -12,7 +12,7 @@ vi.mock('@/lib/AuthContext', () => ({ useAuth: () => auth }));
 
 import client from '@/lib/api/client';
 import PushPermissionBanner from '@/components/PushPermissionBanner';
-import { dropPushOnSignOut, isPushOn, subscribeToPush, unsubscribeFromPush } from '@/lib/push';
+import { checkPushOnSignIn, dropPushOnSignOut, isPushOn, subscribeToPush, unsubscribeFromPush } from '@/lib/push';
 
 const subscription = {
   endpoint: 'https://fcm.googleapis.com/fcm/send/abc',
@@ -87,6 +87,53 @@ describe('signing out', () => {
     dropPushOnSignOut(next);
     await vi.advanceTimersByTimeAsync(1500);
     expect(next).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('signing in', () => {
+  it('stops push for someone else whose session ended without a sign-out', async () => {
+    await subscribeToPush('u1');
+    vi.mocked(client.post).mockClear();
+    await checkPushOnSignIn('u2');
+    expect(subscription.unsubscribe).toHaveBeenCalledTimes(1);
+    expect(client.post).not.toHaveBeenCalled();
+    expect([isPushOn('u1'), isPushOn('u2')]).toEqual([false, false]);
+  });
+
+  it('saves this device again for the same account', async () => {
+    await subscribeToPush('u1');
+    vi.mocked(client.post).mockClear();
+    await checkPushOnSignIn('u1');
+    expect(client.post).toHaveBeenCalledWith('/api/push/subscribe', { endpoint: subscription.endpoint, keys: { p256dh: 'p', auth: 'a' } });
+    expect(subscription.unsubscribe).not.toHaveBeenCalled();
+    expect(isPushOn('u1')).toBe(true);
+  });
+
+  it('shows push as off when the browser no longer has it', async () => {
+    await subscribeToPush('u1');
+    registration.pushManager.getSubscription.mockResolvedValueOnce(null as never);
+    await checkPushOnSignIn('u1');
+    expect(isPushOn('u1')).toBe(false);
+  });
+
+  it('turning push on waits until the other account is off', async () => {
+    await subscribeToPush('u1');
+    let done = () => {};
+    subscription.unsubscribe.mockReturnValueOnce(new Promise((resolve) => { done = () => resolve(true); }));
+    vi.mocked(client.post).mockClear();
+    void checkPushOnSignIn('u2');
+    const on = subscribeToPush('u2');
+    await new Promise((r) => { setTimeout(r, 20); });
+    expect(client.post).not.toHaveBeenCalled();
+    done();
+    expect(await on).toBe(true);
+    expect(isPushOn('u2')).toBe(true);
+  });
+
+  it('does nothing when push was never on here', async () => {
+    await checkPushOnSignIn('u1');
+    expect(client.post).not.toHaveBeenCalled();
+    expect(subscription.unsubscribe).not.toHaveBeenCalled();
   });
 });
 

@@ -3,7 +3,7 @@
 import React, { createContext, useState, useContext, useEffect, useCallback, ReactNode } from 'react';
 import client, { clearToken, ensureFreshToken, getAccessToken, AGE_GATE_EVENT, DEMO_ENDED_EVENT, SESSION_EXPIRED_EVENT } from '@/lib/api/client';
 import { clearUserLocalData } from '@/lib/clearUserLocalData';
-import { dropPushOnSignOut } from '@/lib/push';
+import { checkPushOnSignIn, dropPushOnSignOut } from '@/lib/push';
 import { setSentryUser } from '@/lib/sentry';
 
 /** Where a visitor goes when their Demo practice session has ended. */
@@ -142,6 +142,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   // Errors are tagged with the signed-in user's id only (no email or name).
   const userId = user?.id ?? null;
   useEffect(() => { setSentryUser(userId ? { id: String(userId) } : null); }, [userId]);
+
+  // Push on this browser belongs to the signed-in account. Demo practice is not a different person.
+  const pushUserId = user?.demo_session_active ? null : userId;
+  useEffect(() => { if (pushUserId) void checkPushOnSignIn(String(pushUserId)); }, [pushUserId]);
 
   useEffect(() => {
     // Public pages must remain usable while a slow refresh endpoint is waking

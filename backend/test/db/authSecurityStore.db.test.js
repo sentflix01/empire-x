@@ -1,12 +1,14 @@
 'use strict';
 
 /** The Postgres-backed sign-in security store, against real SQL. */
+const { randomUUID } = require('crypto');
 const store = require('../../lib/authSecurityStore');
 const { pool, tag } = require('./helpers');
 
 const key = (name) => `dbtest:${name}:${tag()}`;
 
-afterAll(async () => { await pool.query("DELETE FROM auth_security_state WHERE key LIKE 'dbtest:%' OR key LIKE 'revoked:dbtest-%' OR key LIKE 'revoke_before:dbtest-%'"); });
+const userIds = [];
+afterAll(async () => { await pool.query("DELETE FROM auth_security_state WHERE key LIKE 'dbtest:%' OR key LIKE 'revoked:dbtest-%' OR key = ANY($1)", [userIds.map((id) => `revoke_before:${id}`)]); });
 
 it('counts up and resets after the counter expires', async () => {
   const k = key('counter');
@@ -27,7 +29,8 @@ it('stores, reads and clears values', async () => {
 
 it('revokes one token and every token issued before a revoke-all', async () => {
   const jti = `dbtest-${tag()}`;
-  const userId = `dbtest-${tag()}`;
+  const userId = randomUUID(); // a real id: ending sessions also removes the user's push devices
+  userIds.push(userId);
   const nowSec = Math.floor(Date.now() / 1000);
   expect(await store.isTokenRevoked(jti, undefined, undefined)).toBe(false);
   await store.revokeTokenId(jti, nowSec + 600);
@@ -49,7 +52,8 @@ it('cleanup deletes only expired rows', async () => {
 
 it('checks both revocation keys in one query (Sentry N+1 fix)', async () => {
   const jti = `dbtest-${tag()}`;
-  const userId = `dbtest-${tag()}`;
+  const userId = randomUUID();
+  userIds.push(userId);
   const nowSec = Math.floor(Date.now() / 1000);
   const dbPoolModule = require('../../db/pool');
   const storePool = dbPoolModule.default ?? dbPoolModule;

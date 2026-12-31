@@ -24,6 +24,7 @@ Web Push: stores browser push_subscriptions, dispatches sendPushToUser used by o
 
 **Notes:**
 - Addresses and keys are checked with `lib/pushEndpoint.ts`; at most 10 browsers per account; a send waits at most 10 seconds.
+- Ending all sessions (sign out everywhere, password change or reset, ban, deletion) deletes the account's rows: `revokeAllSessions` in `lib/authSecurityStore.ts`.
 - `DELETE /subscribe` is an alias of `/unsubscribe` for older app versions (audit NB-527).
 - All handlers follow the standard contract (see ../index.md): auth -> validation -> ownership -> consistent errors.
 - Full request/response conventions: docs/backend/API.md; machine catalog: backend/api-catalog.json.

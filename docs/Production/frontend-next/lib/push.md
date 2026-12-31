@@ -1,6 +1,6 @@
 # frontend-next/lib/push
 
-> **Last updated:** 2026-12-30
+> **Last updated:** 2026-12-31
 
 ## 1. What is this?
 
@@ -18,6 +18,9 @@ The browser only knows whether notifications are allowed. It cannot tell whether
 - `unsubscribeFromPush()`: turns it off on the server and in the browser; the browser part happens even when the server cannot be
   reached. The banner then stops asking.
 - `dropPushOnSignOut(next)`: used by the three sign-out functions. Turns push off on the device, waiting at most 1.5 seconds, then navigates.
+- `checkPushOnSignIn(userId)`: called by `AuthContext` when an account is signed in (not in Demo). If push was on for another account
+  whose session ended without a sign-out, it is turned off. For the same account the device is saved again, because ending all
+  sessions removes every device from the server.
 
 ## 4. What does it touch?
 

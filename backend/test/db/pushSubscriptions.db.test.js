@@ -13,6 +13,7 @@ const express = require('express');
 const { pool, createUser, accessToken, deleteUser } = require('./helpers');
 const migrate119 = require('../../db/migrate119');
 const push = require('../../routes/push');
+const { revokeAllSessions } = require('../../lib/authSecurityStore');
 
 const app = express();
 app.use(express.json());
@@ -75,6 +76,16 @@ test('an account keeps its 10 newest browsers; a browser that is gone is forgott
   mockSend.mockRejectedValueOnce(Object.assign(new Error('gone'), { statusCode: 410 }));
   await push.sendPushToUser(user.id, 'Title', 'Body');
   expect(await endpoints(user)).toHaveLength(9);
+});
+
+test('ending all sessions stops push on every device of that account only', async () => {
+  const user = await newUser(); const other = await newUser();
+  await subscribe(user, address('phone')).expect(201);
+  await subscribe(user, address('laptop')).expect(201);
+  await subscribe(other, address('other')).expect(201);
+  await revokeAllSessions(user.id);
+  expect(await endpoints(user)).toEqual([]);
+  expect(await endpoints(other)).toEqual([address('other')]);
 });
 
 test('migrate119 keeps the newest row of a duplicated address and can run twice', async () => {
