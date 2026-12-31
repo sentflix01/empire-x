@@ -551,9 +551,9 @@ kind of order answers `422`.
 Requires auth; never cached. The signed-in owner's businesses (up to 50) and what waits for them, for My business.
 **Response 200:** `generated_at`; `businesses`: `id`, `name`, `logo_url`, `theme_color`, `category`, `main_category`, `type`,
 `visibility`, `website` (`{ id, slug, section_types }` or `null`), `website_state` (`no_website` · `draft` · `live` ·
-`members_only` · `hidden`: neither a running plan, its day of grace, nor the Free level covers it · `taken_down`: moderation took it down), `plan` (`{ tier, active, ends_at }`), `todo`
+`members_only` · `hidden`: neither a running plan, its day of grace, nor the Free level covers it · `taken_down`: moderation took it down), `plan` (`{ tier, active, ends_at }`), `live` (customers can see the business; without it `POST /api/stories` refuses its stories), `todo`
 (`{ payments, requests, to_complete, bookings }`) and `out_of_stock`; `other_orders`: the same four counts for orders
-that belong to no business. Each count equals `GET /api/orders?seller_id=…&todo=…&business_id=…`, and `out_of_stock`
+that belong to no business; `products`: how many products the seller has, in a business or not. Each count equals `GET /api/orders?seller_id=…&todo=…&business_id=…`, and `out_of_stock`
 equals `GET /api/products/mine?stock=out&business_id=…`.
 
 `GET /api/products/mine` takes `business_id` and `stock=out` (active products with 0 left); both are optional.
@@ -631,6 +631,17 @@ DECISIONS 2026-12-25),
 Placing an order (`POST /api/direct-orders` or `/cart`) at a shop with active delivery areas also needs
 `delivery_method` (`pickup` or `delivery` with a zone): otherwise **422 `DELIVERY_REQUIRED`**, so an address can never
 skip the fee (review 2026-11-29). A quote may come before that choice.
+
+### Push notifications
+
+- `POST /api/push/subscribe` with `{ endpoint, keys: { p256dh, auth } }` saves this browser for the signed-in account. An address
+  belongs to whoever subscribed last on that browser, and an account keeps its 10 newest browsers.
+- The endpoint must be an `https` address of a browser push service (Google, Mozilla, Apple or Windows; `PUSH_EXTRA_HOSTS` adds
+  more). Otherwise **400** `PUSH_ENDPOINT_NOT_ALLOWED`; keys that don't look right give **400** `PUSH_KEYS_INVALID`.
+- `DELETE /api/push/unsubscribe` with `{ endpoint }` turns it off. `DELETE /api/push/subscribe` does the same, for older app versions.
+- The website turns push off on the device at sign-out, and when a different account signs in on it (`frontend-next/lib/push.ts`).
+- Ending all sessions (sign out everywhere, password change or reset, ban, deletion) turns push off on every device of the account.
+  A device is saved again when the same person signs in on it.
 
 ### Cart, saved products and price alerts
 

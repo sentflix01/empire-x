@@ -5282,6 +5282,7 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 
 ### 2026-12-29 — Profile is what people see; My business is where you run it
 
+- **Changed 31 Dec 2026:** the owner button in point 1 is now Edit, see "The business profile has its own Edit button".
 - **Status:** Accepted for the split (owner, "Build the clear split"; point 3 confirmed 29 Dec 2026, "Keep the business name").
 - **Decision owner:** Project owner
 - **Problem:** business tools were spread over the profile, Edit Profile and My business, so owners could not tell where
@@ -5307,8 +5308,31 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **Related documentation:** `docs/product/SELLER_HANDBOOK.md`, `docs/Production/frontend-next/views/`. Tests:
   `frontend-next/test/profile/`, `frontend-next/test/business/myBusiness.test.tsx`.
 
+### 2026-12-31 — Quick actions for owners: product, messages, story, products/services, site; Orders in the top bar
+
+- **Status:** Accepted (owner, 31 Dec 2026: "Yes, build it", after the plan was read back). It changes the owner's list in
+  "Quick actions button" (2026-12-30, below); the button, its Page guide and its flag stay.
+- **Decision owner:** Project owner
+- **Decision:** an owner's menu has, from top to bottom: **Add a product**; **Messages** (the inbox, with the unread
+  chats); **Add business story** (posted as the business); **Products**, **Services** or **Products & services**, named
+  after what the owner has; and **View site**. With several businesses, the story and View site ask which one. **Orders**
+  is an icon in the top bar, between the cart and the bell, for everyone signed in, and carries the number waiting that
+  was on the + button. Create a post, Edit website and Analytics left the menu; they stay on the feed and in My business.
+  People without a business keep their menu.
+- **Details chosen while building:** View site opens the website with `?view=visitor`: the owner sees what visitors see,
+  with a line that brings the owner tools back (it hides tools on the screen only; the server's rules do not change).
+  Without a website the entry makes one, a draft opens in Studio, and a taken-down site opens the page that says why.
+  A business without a live plan offers its plan, because the server refuses its stories. Services are kept on the
+  website, so Services opens that section in Studio (`?section=services`). Until the businesses are loaded, the entries
+  that need them say so, and offer Retry on failure: a business story is never posted as the person by mistake.
+- **How to reverse:** revert the change; `quick_actions` off still brings the Page guide button back.
+- **Consequences:** `components/QuickActions.tsx`, `components/layout/AppLayout.tsx`, `views/ShowroomView.tsx`,
+  `views/ShowroomCreate.tsx`, `lib/useMessagesBadge.ts`, `backend/services/businessOverview.ts` (`live`, `products`),
+  `docs/backend/API.md`, `docs/product/SELLER_HANDBOOK.md`. The new words are English until their Amharic is approved.
+
 ### 2026-12-30 — Quick actions button: a round + above the AI Assistant, with the Page guide inside
 
+- **Update (31 Dec 2026):** the owner's list changed, and Orders moved to the top bar (entry above).
 - **Status:** Accepted (owner, 30 Dec 2026, after two previews: "Build B, guide only"). It changes "The floating help
   buttons stay, stand still and show only their words" for signed-in people; for guests that decision stands.
 - **Decision owner:** Project owner
@@ -5595,6 +5619,21 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **How to reverse:** set every row to private (`UPDATE location_sharing SET audience='private', latitude=NULL,
   longitude=NULL, located_at=NULL`) and remove the setting; the maps then show no people.
 
+### 2026-12-31 — Finance documents: Ethiopian tax first, company country still open
+
+- **Status:** Corrections accepted (owner, 31 Dec 2026: "Fix finance docs"). The company's country is **open (owner)**.
+- **Decision owner:** Project owner
+- **Problem:** `TAX_STRUCTURE.md` had no section on Ethiopian company tax and told the reader to open a Delaware company before the first
+  investor, while the investor documents say the country is undecided. The survey described 3 websites on Premium. The controls page
+  assumed a finance team and billing that the app does not do.
+- **Decision:** describe Ethiopian tax first and treat Delaware as one option; use a short set of controls while the founder works
+  alone; keep the team rules for later. Two people approve transfers over $10,000 (it was also written as $5,000).
+- **Sources:** PwC tax summaries (December 2026), EY and Chambers on Proclamation 1395/2025. An accountant must confirm.
+- **Options rejected:** deleting the global tax sections (owner's rule: docs are kept).
+- **Open (owner):** company country; monthly AI limits of 20, 100 and 200 requests (`PRICING_RESEARCH.md` section 5), a code change that is
+  not made here.
+- **How to reverse:** revert the change; no code or data depends on it.
+
 ### 2026-12-31 — The feed banner: title on the video, Get Started and the arrows in one row
 
 - **Status:** Accepted (owner, 31 Dec 2026: Get Started only for guests and people who have not made a business, the title on
@@ -5642,3 +5681,17 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
   `components/map/{FullScreenMap,BusinessMarker,MapResultCard}.tsx`. **Tests:** `backend/test/db/nearbyOffers.db.test.js`,
   `frontend-next/test/map/fullScreenMap.test.tsx`.
 - **How to reverse:** revert the change; no data changed.
+
+### 2026-12-31 — The business profile has its own Edit button
+
+- **Status:** Accepted (owner, 31 Dec 2026: "Build the Edit button"). Changes the owner button in point 1 of "Profile is what
+  people see; My business is where you run it" (29 Dec 2026); the rest of that decision stands.
+- **Decision owner:** Project owner
+- **Problem:** Personal had Edit, but Business had Manage business, which opened the dashboard instead of the business's details.
+- **Decision:** on the Business view the owner button is **Edit**, with the same pencil. It opens the form of the selected
+  business (`/business/edit?id=…&from=profile`). Saving there returns to that business on the profile; from anywhere else it
+  still opens My business. A website without a business record keeps **Edit website**.
+- **Consequences:** My business is reached from the menu, no longer from this button.
+- **How to reverse:** revert the change; no data changed.
+- **Related documentation:** `docs/product/SELLER_HANDBOOK.md`, `docs/Production/frontend-next/views/{Profile,BusinessCreate}.md`.
+  Tests: `frontend-next/test/profile/profileBusinessPaths.test.tsx`.

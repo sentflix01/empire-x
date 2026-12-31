@@ -1,9 +1,10 @@
 # Seller Price Survey
 
-> Last reviewed: 2026-12-23
+> Last reviewed: 2026-12-31
 
 > **Confidential: do not copy to the production clone.** Date: 2026-12-23. Goal: check with sellers that the prices
 > set on 2026-12-23 are right ([PRICING_RESEARCH.md](PRICING_RESEARCH.md)).
+> **Corrected 2026-12-31:** the plan lists and question 13 now match the plans on sale. Do not use an older copy.
 > **The Amharic is a draft.** A native speaker must check it before the first interview.
 
 ## How to do it
@@ -43,11 +44,20 @@
 | 10 | Would you pay monthly, every 3 months or yearly? By Telebirr, bank or card? | የሚከፍሉት በወር፣ በ3 ወር ወይስ በዓመት ነው? በቴሌብር፣ በባንክ ወይስ በካርድ? |
 | 11 | What would you pay for one week of being shown higher in the feed? (0 if nothing) | ለአንድ ሳምንት ከሌሎች በላይ ለመታየት ስንት ብር ይከፍላሉ? (ካልከፈሉ 0) |
 | 12 | Premium is ETB 700 a month. Would you join today: yes, maybe or no? Why? | ፕሪሚየም በወር 700 ብር ነው። ዛሬ ይመዘገባሉ፦ አዎ፣ ምናልባት ወይስ አይ? ለምን? |
-| 13 | *Only if they need more than 3 websites, or live location.* What is a fair monthly price for Pro? | *ከ3 በላይ ድረ-ገጽ ወይም የቀጥታ አካባቢ ማሳያ ለሚፈልጉ ብቻ።* ለፕሮ ተገቢ የወር ዋጋ ስንት ብር ነው? |
+| 13 | *Only for a business that rents rooms, tours, cars or classes, delivers parcels, or books by staff member. Show the Pro list first.* What is a fair monthly price for Pro? | *ክፍል፣ ጉዞ፣ መኪና ወይም ትምህርት ለሚያስይዙ፣ ዕቃ ለሚያደርሱ ወይም በሠራተኛ ቀጠሮ ለሚይዙ ብቻ። መጀመሪያ የፕሮ ዝርዝሩን ያሳዩ።* ለፕሮ ተገቢ የወር ዋጋ ስንት ብር ነው? |
 
-**Premium list to show in question 5** (only what works today): up to 25 sections, 3 websites, 10,000 products,
-bookings and appointments, bulk product upload, full analytics, no commission on sales. Also say that a small website
-with 5 sections and 50 products is free.
+The lists below come from `backend/lib/subscriptionPlans.ts`. Check them again before the first interview.
+
+**Say first, for every plan:** one website for each business, and no commission to us on sales. Free gives 20 basic section
+types and 50 products and services.
+
+**Premium list to show in question 5** (only what works today): 25 more section types (booking, gift cards, product
+catalogue, offers, map, video and more), up to 10,000 products and services, online appointment booking, bulk product
+import, discount coupons, analytics with charts, and choosing what the feed card shows.
+
+**Pro list to show before question 13:** everything in Premium, online booking for rooms, tours, rentals and classes, parcel
+tracking and live location, up to 20,000 products and services, booking by staff member, booking deposits, partner sales, and
+an analytics report to download.
 
 The four prices must go up from question 6 to 9. If they do not, ask again kindly. The sheet marks such rows "Check" and
 leaves them out.

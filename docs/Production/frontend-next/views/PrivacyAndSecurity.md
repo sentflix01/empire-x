@@ -4,7 +4,7 @@
 
 **Screen component (view layer).** Privacy controls surface: data download request, blocklist management, security status.
 
-Size: roughly 301 lines of source.
+Size: roughly 387 lines of source.
 
 ## 2. Why does it exist?
 
@@ -24,13 +24,22 @@ standing" links to `/account/standing` (appeals), and "Export My Data"
 downloads `my-nodbusiness-data.json` from `GET /api/auth/me/export`. Test:
 `test/feed/PostInteractions.test.tsx` ("Privacy page").
 
+**Languages (31 Dec 2026):** all text comes from `privacyPage` in
+`locales/en.json`; the delete window uses `accountDeletion`. Both are in
+Amharic, except the "Usage Analytics" and "Marketing Emails" switches, which
+stay in English (owner, 31 Dec 2026). Those two switches are not connected to
+anything: they save nothing and reset on reload. Decide before launch whether
+to remove them or build them. Test: `test/privacy/privacyLanguage.test.tsx`.
+
 ## 4. What does it touch?
 
 **API endpoints:**
-- `/api/client`
-- `/api/messages/presence/settings`
-- `/api/auth/me`
+- `GET` and `PUT /api/social/privacy` (all saved settings, last seen and read receipts included)
+- `GET /api/social/people` (followers, blocked, muted, restricted)
+- `DELETE /api/social/{followers|block|mute|restrict}/:id`
+- `GET /api/auth/me/export`
+- In the delete window: `GET /api/auth/me/deletion-summary`, `DELETE /api/auth/me`
 
-**Integrations:** AuthContext (useAuth)
+**Integrations:** react-i18next; AuthContext (`useAuth`) in the delete window
 
 **Source file:** `frontend-next/views/PrivacyAndSecurity`

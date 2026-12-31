@@ -1,10 +1,10 @@
 # Pricing Research: Free, Premium, Pro and Enterprise
 
-> Last reviewed: 2026-12-23
+> Last reviewed: 2026-12-31
 
 > **Confidential: do not copy to the production clone** (same rule as the rest of `docs/finance/`).
 > **Date:** 2026-12-23. **Status:** the owner accepted the prices on 2026-12-23 and the app uses them. The
-> lower limits (section 5) are still a proposal. "Now" below means before that change (`project-brain/DECISIONS.md`).
+> lower limits (section 5) are still a proposal: on 2026-12-31 the app still had no monthly AI limit and no storage limit. "Now" below means before that change (`project-brain/DECISIONS.md`).
 > **Numbers:** run `node docs/finance/pricing-model.mjs`. Change an assumption there and the tables change.
 
 Costs are for the real production app, **nodbusiness.com, with every service paid**, not for the free test site.
@@ -24,7 +24,7 @@ Money is USD unless marked ETB. Rate used: 1 USD = 162 ETB ([Xe, December 2026](
 Three findings matter more than the exact price:
 
 1. **Today's limits can lose money.** A heavy Premium seller costs about $9.40 a month and pays us $2.62 after tax and
-   fees. The storage limits are not enforced in the code, and one person can use the AI chat 50 times every hour.
+   fees. There is no storage limit in the code, and one person can use the AI chat 50 times every hour.
 2. **Hosting is not the big cost. People are.** At 1,000 businesses the shared bills are about $385 a month. Even a very
    small team costs several times more.
 3. **Subscriptions alone need thousands of payers.** With 0% commission, price cannot do it alone. See section 7.
@@ -74,7 +74,8 @@ The $27 in `docs/infrastructure/COST_BREAKDOWN.md` is only the first two upgrade
 | ETB 1,000 | 130 | 20 | ETB 850 ($5.24) | $2.49 |
 | ETB 1,500 | 196 | 30 | ETB 1,274 ($7.87) | $5.11 |
 
-VAT registration starts at ETB 2 million of sales in 12 months, about 333 Premium sellers at ETB 500. The Terms now say
+VAT registration starts at ETB 2 million of sales in 12 months: about 240 Premium sellers at ETB 700, or 200 payers in the
+usual mix. Until then no VAT may be due, so these figures are careful. See [TAX_STRUCTURE.md](TAX_STRUCTURE.md). The Terms now say
 taxes are added; the plan page shows one price. **An accountant must confirm the VAT rule and how prices are shown.**
 
 ## 3. Other platforms
@@ -138,8 +139,9 @@ new businesses (a policy choice for the owner), and rewards for sellers who brin
 
 | | Free | Premium | Pro |
 |---|---|---|---|
-| Websites / products | 1 / 50 | 3 / 10,000 | Unlimited, fair use |
-| Storage now | 5 GB | 50 GB | 500 GB |
+| Websites / products and services (live) | 1 / 50 | 1 / 10,000 | 1 / 20,000 |
+| Storage now | No limit | No limit | No limit |
+| AI requests now | 50 chats and 30 texts an hour for each person | Same | Same |
 | **Storage recommended** | **1 GB** | **10 GB** | **40 GB** |
 | **AI requests a month** | **20** | **100** | **200** |
 | **Visits before we contact the seller** | 3,000 | 12,000 | 25,000 |
@@ -147,7 +149,8 @@ new businesses (a policy choice for the owner), and rewards for sellers who brin
 
 - With these limits, a Premium or Pro seller who uses everything still about breaks even at 700 / 1,500.
 - **Never hide a site because it is popular.** Contact the seller and offer the next level.
-- Storage promises are in the Terms. Lower them only for new purchases and renewals, with the 30 days' notice.
+- The plans and the Terms no longer name an amount of storage (owner, 23 December 2026). A new limit still needs notice to
+  sellers and a change to the Terms.
 - One AI user at today's limit all month would cost about $106.
 
 ## 6. Three price choices
@@ -161,8 +164,8 @@ Profit on one normal seller a month, after tax, fees and their own cost:
 | 900 / 2,000 | $3.95 | $7.73 | 123 | 762 |
 
 700 stays below the store price we saw at Ethio Telecom. 900 earns more but is close to it, and we are not yet known.
-Pro at 1,500 is above their 1,076, so **Pro must offer more than today**: now it adds only live location, priority
-support and no fixed limits. Until more is built, expect most sellers to choose Premium.
+Pro at 1,500 is above their 1,076. Since 23 December 2026 Pro also has online booking for rooms, tours, rentals and classes,
+staff booking, deposits, partner sales and a report to download. Still expect most sellers to choose Premium.
 
 ## 7. Bad, normal and good cases
 

@@ -16327,7 +16327,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/push.ts:54"
+        "x-source": "backend/routes/push.ts:58"
       }
     },
     "/api/push/subscribe": {
@@ -16357,7 +16357,32 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/push.ts:59"
+        "x-source": "backend/routes/push.ts:63"
+      },
+      "delete": {
+        "operationId": "delete_push_subscribe",
+        "tags": [
+          "push"
+        ],
+        "summary": "DELETE /api/push/subscribe",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/push.ts:109"
       }
     },
     "/api/push/unsubscribe": {
@@ -16384,7 +16409,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/push.ts:74"
+        "x-source": "backend/routes/push.ts:106"
       }
     },
     "/api/referral/my-code": {

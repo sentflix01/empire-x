@@ -18,6 +18,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { connectSocket, disconnectSocket, resetSocket, getSocket } from "@/lib/socket";
 import { useMessagesBadge } from "@/lib/useMessagesBadge";
 import { useBusinessWaiting } from '@/lib/useBusinessWaiting';
+import { todoOrdersHref } from '@/lib/api/businessOverview';
 import PushPermissionBanner from "@/components/PushPermissionBanner";
 import WorkspaceSwitcher from "@/components/layout/WorkspaceSwitcher";
 import { useProfileView } from "@/lib/ProfileViewContext";
@@ -437,9 +438,8 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
   const startsBusiness = user?.has_business === false;
   // What waits for the owner shows on the button itself, on every page (DECISIONS 2026-12-28).
   const businessWaiting = useBusinessWaiting(myBusinessOn && !startsBusiness ? user?.id : null);
-  const myBusinessName = businessWaiting > 0
-    ? `${tr('myBusiness.title')}, ${String(t('myBusiness.cardWaiting', { count: businessWaiting })).replace(String(businessWaiting), badgeText(businessWaiting))}`
-    : undefined;
+  const waitingWords = String(t('myBusiness.cardWaiting', { count: businessWaiting })).replace(String(businessWaiting), badgeText(businessWaiting));
+  const myBusinessName = businessWaiting > 0 ? `${tr('myBusiness.title')}, ${waitingWords}` : undefined;
   const myBusinessItems: NavItem[] = myBusinessOn
     ? [{ path: '/business', icon: Store, label: startsBusiness ? tr('myBusiness.start') : tr('myBusiness.title'), badge: businessWaiting || null, name: myBusinessName }]
     : [];
@@ -613,6 +613,12 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                 <Link href="/cart" className="relative p-2 rounded-full hover:bg-secondary transition-colors" aria-label={countLabel(tr('common.cart'), cart.count, tr('shell.items'))}>
                   <ShoppingCart className="w-5 h-5 text-muted-foreground" />
                   {cart.count > 0 && <span className="absolute top-0.5 right-0.5 w-4 h-4 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center">{badgeText(cart.count)}</span>}
+                </Link>
+                {/* Orders, with what waits for the owner (owner, 31 Dec 2026). Orders itself opens on sales, or on purchases for someone who sold nothing. */}
+                <Link href={businessWaiting > 0 ? todoOrdersHref('waiting') : '/orders'} className="relative p-2 rounded-full hover:bg-secondary transition-colors"
+                  aria-label={businessWaiting > 0 ? `${tr('nav.orders')}, ${waitingWords}` : tr('nav.orders')}>
+                  <Package className="w-5 h-5 text-muted-foreground" />
+                  {businessWaiting > 0 && <span className="absolute top-0.5 right-0.5 w-4 h-4 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center">{badgeText(businessWaiting)}</span>}
                 </Link>
                 {/* navigation_v2: Messages moves to the sidebar / More (its unread count shows on More). */}
                 {!navV2 && (

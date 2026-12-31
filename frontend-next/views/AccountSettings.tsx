@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next';
 import client from '@/lib/api/client';
 import { useAuth } from '@/lib/AuthContext';
 import { entities, type UserProfile } from '@/lib/api/entities';
-import { getPushPermission, subscribeToPush, unsubscribeFromPush } from '@/lib/push';
+import { getPushPermission, isPushOn, subscribeToPush, unsubscribeFromPush } from '@/lib/push';
 import { BellOff } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import ErrorBoundary from '@/components/ErrorBoundary';
@@ -107,6 +107,7 @@ function AccountSettingsView() {
   const { user } = useAuth();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [pushPerm, setPushPerm] = useState(() => getPushPermission());
+  const [pushOn, setPushOn] = useState(() => isPushOn(user?.id));
   const [pushLoading, setPushLoading] = useState(false);
 
   const displayName = typeof user?.full_name === 'string' ? user.full_name : t('account.userFallback');
@@ -121,16 +122,21 @@ function AccountSettingsView() {
     }).catch(() => {});
   }, [user?.id]);
 
+  useEffect(() => { setPushOn(isPushOn(user?.id)); }, [user?.id]);
+
   const handlePushToggle = async () => {
+    if (!user?.id) return;
     setPushLoading(true);
-    if (pushPerm === 'granted') {
+    if (pushOn) {
       const ok = await unsubscribeFromPush();
-      if (ok) { setPushPerm('default'); toast.success(t('account.pushDisabled')); }
+      if (ok) { setPushOn(false); toast.success(t('account.pushDisabled')); }
       else toast.error(t('account.pushDisableFailed'));
     } else {
-      const ok = await subscribeToPush();
-      if (ok) { setPushPerm('granted'); toast.success(t('account.pushEnabled')); }
-      else { setPushPerm(getPushPermission()); toast.error(t('account.pushDenied')); }
+      const ok = await subscribeToPush(user.id);
+      const permission = getPushPermission();
+      setPushPerm(permission);
+      if (ok) { setPushOn(true); toast.success(t('account.pushEnabled')); }
+      else toast.error(t(permission === 'granted' ? 'push.failed' : 'account.pushDenied'));
     }
     setPushLoading(false);
   };
@@ -200,20 +206,20 @@ function AccountSettingsView() {
         <div>
           <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1 mb-2">{t('account.notifications')}</p>
           <div data-page-guide="settings-notifications" className="bg-card rounded-2xl border border-border/50 px-4 py-3.5 flex items-center gap-3">
-            <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${pushPerm === 'granted' ? 'bg-primary-subtle' : 'bg-secondary/50'}`}>
-              {pushPerm === 'granted' ? <Bell className="w-4 h-4 text-primary" /> : <BellOff className="w-4 h-4 text-muted-foreground" />}
+            <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${pushOn ? 'bg-primary-subtle' : 'bg-secondary/50'}`}>
+              {pushOn ? <Bell className="w-4 h-4 text-primary" /> : <BellOff className="w-4 h-4 text-muted-foreground" />}
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold">{t('account.push')}</p>
               <p className="text-xs text-muted-foreground">
-                {pushPerm === 'granted' ? t('account.pushOn')
+                {pushOn ? t('account.pushOn')
                   : pushPerm === 'denied' ? t('account.pushBlockedHint')
                   : t('account.pushOff')}
               </p>
             </div>
             {pushPerm !== 'denied' && (
               <Switch
-                checked={pushPerm === 'granted'}
+                checked={pushOn}
                 onCheckedChange={() => { void handlePushToggle(); }}
                 disabled={pushLoading}
                 aria-label={t('account.push')}
