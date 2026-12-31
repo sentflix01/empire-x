@@ -524,6 +524,10 @@ export const A = {
 // H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.mjs, which is kept as the record of
 // the first pick. The photo record is in ../added_photos.json. Applied by add_items.mjs, merged by gen.mjs.
 export const H = {
+  // Was "q8kR_ie6WnI", Parcels with readable shop names: now A plain cardboard box on a white background (batch 134).
+  "Courier Franchise": "id:bYhDEWgqYLM",
+  // Was "SFRw5GChoLA", A wall map with readable place names: now Viewing binoculars at a lookout above green hills (batch 134).
+  "Tourist Info": "id:Xkx-agaPA20",
   // Was "IzFXEH0jb0w", A dark photo of plans: now A crane above a building under construction against a blue sky (batch 133).
   "Quantity Surveyor": "id:YNm1fhRIMa8",
   // Was "bDMLlEeT8vc", A truck beside a road sign with real place names: now Three horses looking out of a white trailer (batch 131).
@@ -645,6 +649,8 @@ export const H = {
 // B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.mjs, like H for the hero. Added in
 // batch 22 so that two types no longer share one About photo; picks.mjs keeps the first pick as the record.
 export const B = {
+  // Was "jpMeWXgClTw", A recognisable man sorting onions: now Dried red chilli peppers in three open sacks (batch 134).
+  "Spice Shop": "id:8Xn_ZY-pWkg",
   // Was "33rxlUgxMhQ", Dark van with readable drink brands on crates: now Fresh vegetables in wooden crates (batch 133).
   "Refrigerated Transport": "id:tHHFiw6GNEU",
   // Was "Wg3J83R1YSQ", Grooming products with readable names: now Hands filling a small bottle with oil (batch 131).
@@ -847,6 +853,8 @@ export const B = {
 // G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 // batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 export const G = {
+  // Was "duQ1ulzTJbM", An old map with readable place names and banknotes: now A hand holding a compass in front of hills (batch 134).
+  "Tourist Info": {"duQ1ulzTJbM": "id:M2Kxb80gqcc"},
   // Was "J2eXy1R1c0Q", A truck with a readable maker's name: now Frozen mixed vegetables on a white plate (batch 132).
   // Was "-ecLbpIOc7c", A truck with a readable maker's name: now A close-up of clear pieces of ice (batch 132).
   "Refrigerated Transport": {"J2eXy1R1c0Q": "id:bVnKQADj4IY", "-ecLbpIOc7c": "id:QWxRkVd_eAA"},
@@ -856,7 +864,8 @@ export const G = {
   // Was "fpgKH45Y6IQ", A steering wheel with a car maker's logo: now A green traffic light against a blue sky (batch 132).
   "Driving School": {"sc7n5Xo-w1o": "id:XQQqT63zZaE", "fpgKH45Y6IQ": "id:W-5rQTv144w"},
   // Was "dXuwylZJNME", A truck with readable licence numbers: now Sheep standing on a farm trailer under a blue sky (batch 131).
-  "Livestock Transport": {"dXuwylZJNME": "id:bVQBvKdEPoU"},
+  // Was "o27hYxRHP-M", A dark cattle trailer behind a pickup with a badge: now A white goat standing on a wooden ramp (batch 134).
+  "Livestock Transport": {"dXuwylZJNME": "id:bVQBvKdEPoU", "o27hYxRHP-M": "id:ftlkViNWWKo"},
   // Was "pu20JkUx--A", Barber tools in black and white: now Wooden combs on a white table (batch 130).
   // Was "V3NNg858vkA", Clippers with a readable brand name: now Blue and silver barber scissors on a table (batch 131).
   "Men's Grooming": {"pu20JkUx--A": "id:dbxMbfTdv-o", "V3NNg858vkA": "id:Zi2aBDfBrHA"},
