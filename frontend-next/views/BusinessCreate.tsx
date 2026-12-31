@@ -49,6 +49,8 @@ function BusinessCreate() {
   const idValue = searchParams.get("id") || paramId;
   const id = typeof idValue === 'string' ? idValue : '';
   const isEdit = !!id;
+  // Edit on the business profile: saving returns there, to see the result.
+  const fromProfile = searchParams.get('from') === 'profile';
   const { user, refreshHasBusiness } = useAuth();
   const [saving, setSaving] = useState(false);
   // A second tap before React re-renders the disabled button must not send a
@@ -187,7 +189,9 @@ function BusinessCreate() {
       // Always the business that was saved, never the owner's first one (audit PB-5).
       if (isEdit) {
         toast.success(t('editProfile.businessSaved'));
-        router.push(`/business?business=${encodeURIComponent(savedId)}`);
+        // Replace, so Back on the profile does not reopen the form.
+        if (fromProfile) router.replace(`/profile?view=business&business=${encodeURIComponent(savedId)}`);
+        else router.push(`/business?business=${encodeURIComponent(savedId)}`);
       } else {
         router.push(draftId ? `/showroom/create?edit=${encodeURIComponent(draftId)}` : `/profile?view=business${savedId ? `&business=${encodeURIComponent(savedId)}` : ''}`);
       }

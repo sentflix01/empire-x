@@ -68,6 +68,7 @@ Layer 7: Process         — Code review, npm audit in CI, post-mortems
 | Admin role enforcement | `middleware/auth.ts` | `requireAdmin` on all admin routes |
 | Admin powers on other people's data | `lib/adminMfa.ts` (`isAdminWithMfa`), `lib/adminOverride.ts` | Same two-factor rule as `requireAdmin`; changes are logged as `admin.override`. A test refuses a bare role check in a route |
 | SSRF validator | `services/ssrfValidator.ts` | Blocks server-side request forgery |
+| Push addresses | `lib/pushEndpoint.ts` | The server only sends push to known browser push services; address and keys are checked on subscribe |
 | Subscription webhook verification | `routes/subscriptions.ts`, `routes/subscriptionsEtb.ts` | Stripe signature (`STRIPE_SUBSCRIPTION_WEBHOOK_SECRET`); Chapa HMAC-SHA256 (`CHAPA_WEBHOOK_SECRET`) |
 | External API credential encryption | `routes/externalSources.ts` | AES-256-GCM, key from `EXTERNAL_API_ENCRYPTION_KEY` |
 | Two-factor sign-in (TOTP) | `routes/mfa.ts` | Optional for users, enforceable for admins (`ADMIN_MFA_REQUIRED`) |

@@ -3,6 +3,7 @@
 import React, { createContext, useState, useContext, useEffect, useCallback, ReactNode } from 'react';
 import client, { clearToken, ensureFreshToken, getAccessToken, AGE_GATE_EVENT, DEMO_ENDED_EVENT, SESSION_EXPIRED_EVENT } from '@/lib/api/client';
 import { clearUserLocalData } from '@/lib/clearUserLocalData';
+import { checkPushOnSignIn, dropPushOnSignOut } from '@/lib/push';
 import { setSentryUser } from '@/lib/sentry';
 
 /** Where a visitor goes when their Demo practice session has ended. */
@@ -142,6 +143,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const userId = user?.id ?? null;
   useEffect(() => { setSentryUser(userId ? { id: String(userId) } : null); }, [userId]);
 
+  // Push on this browser belongs to the signed-in account. Demo practice is not a different person.
+  const pushUserId = user?.demo_session_active ? null : userId;
+  useEffect(() => { if (pushUserId) void checkPushOnSignIn(String(pushUserId)); }, [pushUserId]);
+
   useEffect(() => {
     // Public pages must remain usable while a slow refresh endpoint is waking
     // up. Keep the auth check running in the background so an existing session
@@ -213,8 +218,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       // starts synchronously, then navigation follows immediately. Browsers
       // keep same-origin requests alive briefly after navigation begins.
       void client.post('/api/auth/logout', {}, { timeout: 3000 }).catch(() => {});
-      // Navigate immediately (< 100ms after clicking logout)
-      window.location.href = target;
+      // Navigate immediately (< 100ms after clicking logout), or once this device's push is off
+      dropPushOnSignOut(() => { window.location.href = target; });
     }
   };
 

@@ -76,6 +76,7 @@ vi.mock('sonner', () => ({
 // ─── Mock @/lib/push ─────────────────────────────────────────────────────────
 vi.mock('@/lib/push', () => ({
   getPushPermission: vi.fn(() => 'unsupported'),
+  isPushOn: vi.fn(() => false),
   subscribeToPush: vi.fn().mockResolvedValue(true),
   unsubscribeFromPush: vi.fn().mockResolvedValue(true),
 }));

@@ -86,18 +86,18 @@ describe('Admin → Banner slides', () => {
 describe('Feed banner loader', () => {
   it('shows the nine built-in slides when the request fails', async () => {
     api.fetchBannerSlides.mockRejectedValue(new Error('offline'));
-    render(<FeedBanner isAuthenticated={false} />);
+    render(<FeedBanner getStartedHref={null} />);
     await waitFor(() => expect(api.fetchBannerSlides).toHaveBeenCalled());
     expect(screen.getByTestId('slider')).toHaveTextContent('9');
   });
 
   it('shows the admin\'s slides once loaded, and the first built-in one when every slide is off', async () => {
     api.fetchBannerSlides.mockResolvedValueOnce([{ id: 'm1' }, { id: 'm2' }]);
-    const { unmount } = render(<FeedBanner isAuthenticated={false} />);
+    const { unmount } = render(<FeedBanner getStartedHref={null} />);
     await waitFor(() => expect(screen.getByTestId('slider')).toHaveTextContent('2'));
     unmount();
     api.fetchBannerSlides.mockResolvedValueOnce([]);
-    render(<FeedBanner isAuthenticated={false} />);
+    render(<FeedBanner getStartedHref={null} />);
     await waitFor(() => expect(screen.getByTestId('slider')).toHaveTextContent('1'));
     expect(slider.props?.slides[0].builtIn).toBe('website');
   });

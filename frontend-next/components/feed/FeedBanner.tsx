@@ -9,7 +9,7 @@ import BannerSlider from '@/components/feed/BannerSlider';
 import { BUILT_IN_SLIDES, type BannerSlide } from '@/lib/bannerSlides';
 import { fetchBannerSlides } from '@/lib/api/bannerSlides';
 
-export default function FeedBanner({ isAuthenticated }: { isAuthenticated: boolean }) {
+export default function FeedBanner({ getStartedHref }: { getStartedHref: string | null }) {
   const [slides, setSlides] = useState<BannerSlide[]>(BUILT_IN_SLIDES);
   useEffect(() => {
     let live = true;
@@ -18,5 +18,5 @@ export default function FeedBanner({ isAuthenticated }: { isAuthenticated: boole
       .catch(() => undefined);
     return () => { live = false; };
   }, []);
-  return <BannerSlider key={slides[0]?.id} slides={slides} isAuthenticated={isAuthenticated} />;
+  return <BannerSlider key={slides[0]?.id} slides={slides} getStartedHref={getStartedHref} />;
 }

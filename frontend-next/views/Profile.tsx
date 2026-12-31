@@ -181,13 +181,14 @@ function Profile() {
   const bizCoverUrl = shownBusiness?.business_cover_url;
   const bizCoverPosition = selectedBusiness?.business_cover_url ? 'center' : (profile?.business_cover_position || 'center');
   const bizName = shownBusiness?.business_name;
-  // The one owner button: change yourself here, run the business in My business.
+  // The one owner button: Edit, for the person and for the selected business.
+  // Orders, products and payments are run in My business.
   const ownerAction = view !== 'business' ? { href: '/profile/edit', label: t('common.edit') }
     : !selectedBizId ? { href: '/profile/edit?tab=business', label: t('common.edit') }
     : selectedBizId.startsWith('showroom-')
       // A website with no business record behind it has no page in My business.
       ? { href: `/showroom/create?edit=${encodeURIComponent(selectedBizId.slice('showroom-'.length))}`, label: t('myBusiness.editWebsite') }
-      : { href: `/business?business=${encodeURIComponent(selectedBizId)}`, label: t('myBusiness.manageBusiness') };
+      : { href: `/business/edit?id=${encodeURIComponent(selectedBizId)}&from=profile`, label: t('common.edit') };
 
   if (loading) return (
     <div data-page-guide="profile-header" className="max-w-2xl mx-auto space-y-3">
@@ -348,7 +349,7 @@ function Profile() {
                   <div className="flex gap-2 items-center">
                     <Button asChild variant="outline" size="sm" className="rounded-full h-8">
                       <Link data-page-guide="profile-edit-btn" href={ownerAction.href}>
-                        {view === 'business' ? <Store className="w-3 h-3 mr-1" aria-hidden="true" /> : <Edit2 className="w-3 h-3 mr-1" aria-hidden="true" />} {ownerAction.label}
+                        <Edit2 className="w-3 h-3 mr-1" aria-hidden="true" /> {ownerAction.label}
                       </Link>
                     </Button>
                   </div>

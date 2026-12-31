@@ -92,7 +92,7 @@ console.table(prices.map(([a, b]) => {
   const shared = (x) => x.servers + x.database + x.workspace + x.redis + x.tools + x.staging;
   return { price: `${a} / ${b}`, profitEach: usd(each), launchBillsOnly: Math.ceil(shared(s) / each), launchWithTeam: Math.ceil((shared(s) + s.team) / each), growthWithTeam: Math.ceil((shared(m) + m.team) / each) };
 }));
-console.log('F. If a business filled the storage its plan promises, storage bill per month:', { Free5GB: usd(5 * PRICE.fileGb), Premium50GB: usd(50 * PRICE.fileGb), Pro500GB: usd(500 * PRICE.fileGb) });
+console.log('F. Storage bill per month at the amounts plans named before 23 Dec 2026 (no plan names one now, and the app has no limit):', { Free5GB: usd(5 * PRICE.fileGb), Premium50GB: usd(50 * PRICE.fileGb), Pro500GB: usd(500 * PRICE.fileGb) });
 
 console.log('G. The AI limit today is 50 chats an hour for each user. One user at that limit all month:', usd(50 * 24 * 30 * (AI_TOKENS.in * PRICE.aiInPerMillion + AI_TOKENS.out * PRICE.aiOutPerMillion) / 1e6));
 const usdNet = (p) => p * (1 - 0.029) - 0.3;

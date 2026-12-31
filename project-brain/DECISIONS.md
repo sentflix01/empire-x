@@ -5281,6 +5281,7 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 
 ### 2026-12-29 — Profile is what people see; My business is where you run it
 
+- **Changed 31 Dec 2026:** the owner button in point 1 is now Edit, see "The business profile has its own Edit button".
 - **Status:** Accepted for the split (owner, "Build the clear split"; point 3 confirmed 29 Dec 2026, "Keep the business name").
 - **Decision owner:** Project owner
 - **Problem:** business tools were spread over the profile, Edit Profile and My business, so owners could not tell where
@@ -5557,3 +5558,56 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **Consequences:** `frontend-next/components/ui/{DistanceStepper,DistanceRange}.tsx`,
   `components/feed/BusinessShowroomFeed.tsx`, `app/globals.css`, `test/distanceStepper.test.tsx`,
   `test/feed/businessFeed.test.tsx`, `docs/frontend/COMPONENTS.md`.
+
+### 2026-12-31 — Finance documents: Ethiopian tax first, company country still open
+
+- **Status:** Corrections accepted (owner, 31 Dec 2026: "Fix finance docs"). The company's country is **open (owner)**.
+- **Decision owner:** Project owner
+- **Problem:** `TAX_STRUCTURE.md` had no section on Ethiopian company tax and told the reader to open a Delaware company before the first
+  investor, while the investor documents say the country is undecided. The survey described 3 websites on Premium. The controls page
+  assumed a finance team and billing that the app does not do.
+- **Decision:** describe Ethiopian tax first and treat Delaware as one option; use a short set of controls while the founder works
+  alone; keep the team rules for later. Two people approve transfers over $10,000 (it was also written as $5,000).
+- **Sources:** PwC tax summaries (December 2026), EY and Chambers on Proclamation 1395/2025. An accountant must confirm.
+- **Options rejected:** deleting the global tax sections (owner's rule: docs are kept).
+- **Open (owner):** company country; monthly AI limits of 20, 100 and 200 requests (`PRICING_RESEARCH.md` section 5), a code change that is
+  not made here.
+- **How to reverse:** revert the change; no code or data depends on it.
+
+### 2026-12-31 — The feed banner: title on the video, Get Started and the arrows in one row
+
+- **Status:** Accepted (owner, 31 Dec 2026: Get Started only for guests and people who have not made a business, the title on
+  the video's top right corner, the arrows beside or in place of Get Started, and a YouTube title below; "Build this layout"
+  after a clickable mockup).
+- **Decision owner:** Project owner
+- **Problem:** three rows of controls under the video on a phone, and Get Started for owners, who have it in the + button.
+- **Decision:**
+  - **Get Started:** guests (opens sign-up) and signed-in people with `has_business` false (opens the website builder). Before,
+    every signed-in person saw it and guests did not.
+  - **Title:** on an uploaded video, top right, in the blue space above the clip. Under the row on a YouTube slide, or in the
+    row when the card is 512 px or wider, because YouTube allows nothing in front of its player.
+  - **Arrows, counter and pause:** in the Get Started row, inside the card.
+  - **One height:** every slide is as high as a YouTube slide with its title, also when no slide is from YouTube. This replaces
+    the compact 8:3 banner, where a title at the top right would cover the phone in the clips.
+  - **Counter:** "9 / 10" instead of dots for more than 6 slides, or with a YouTube slide in the list, on computers
+    too; dots left no room for the title.
+- **Options rejected:** a full-screen icon without the title on YouTube slides (first mockup; the owner wants the title); the
+  title over the YouTube player (against YouTube's rules).
+- **How to reverse:** revert the change to `components/feed/BannerSlider.tsx`; no data changed.
+- **Consequences:** `frontend-next/components/feed/{BannerSlider,FeedBanner}.tsx`, `views/Home.tsx`, `locales/en.json` and
+  `language/*.xlsx` (the page guide's banner text, English until the translation is approved), `test/feed/bannerSlider.test.tsx`,
+  `test/admin/bannerSlidesPanel.test.tsx`, `e2e/feed-banner.spec.ts`, `docs/frontend/COMPONENTS.md`.
+
+### 2026-12-31 — The business profile has its own Edit button
+
+- **Status:** Accepted (owner, 31 Dec 2026: "Build the Edit button"). Changes the owner button in point 1 of "Profile is what
+  people see; My business is where you run it" (29 Dec 2026); the rest of that decision stands.
+- **Decision owner:** Project owner
+- **Problem:** Personal had Edit, but Business had Manage business, which opened the dashboard instead of the business's details.
+- **Decision:** on the Business view the owner button is **Edit**, with the same pencil. It opens the form of the selected
+  business (`/business/edit?id=…&from=profile`). Saving there returns to that business on the profile; from anywhere else it
+  still opens My business. A website without a business record keeps **Edit website**.
+- **Consequences:** My business is reached from the menu, no longer from this button.
+- **How to reverse:** revert the change; no data changed.
+- **Related documentation:** `docs/product/SELLER_HANDBOOK.md`, `docs/Production/frontend-next/views/{Profile,BusinessCreate}.md`.
+  Tests: `frontend-next/test/profile/profileBusinessPaths.test.tsx`.

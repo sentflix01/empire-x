@@ -524,6 +524,12 @@ export const A = {
 // H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.mjs, which is kept as the record of
 // the first pick. The photo record is in ../added_photos.json. Applied by add_items.mjs, merged by gen.mjs.
 export const H = {
+  // Was "q8kR_ie6WnI", Parcels with readable shop names: now A plain cardboard box on a white background (batch 134).
+  "Courier Franchise": "id:bYhDEWgqYLM",
+  // Was "SFRw5GChoLA", A wall map with readable place names: now Viewing binoculars at a lookout above green hills (batch 134).
+  "Tourist Info": "id:Xkx-agaPA20",
+  // Was "IzFXEH0jb0w", A dark photo of plans: now A crane above a building under construction against a blue sky (batch 133).
+  "Quantity Surveyor": "id:YNm1fhRIMa8",
   // Was "bDMLlEeT8vc", A truck beside a road sign with real place names: now Three horses looking out of a white trailer (batch 131).
   "Livestock Transport": "id:aJSfCUr41bw",
   // Was "x2k8zuKVx4w", Dark figures in an airport hall: now A bright airport baggage hall (batch 130).
@@ -614,7 +620,8 @@ export const H = {
   // Was "DjGSoA8ubzo", a photo credited to the company account "dlxmedia.hu": now a microphone on a stand in front of a blurred hall audience (batch 58).
   "Public Speaking": "id:IkEpl3JkVqU",
   // Was "htQznS-Rx7w", a photo credited to the company account "Kit (formerly ConvertKit)": now colourful pushpins marking places on a paper world map (batch 58).
-  "Visa Service": "id:_IlhcLR4CKc",
+  // Was "_IlhcLR4CKc", A map with readable place names: now An aeroplane seen from below against a blue sky with pink clouds (batch 133).
+  "Visa Service": "id:iiqpxCg2GD4",
   // Was "coffee-farm#21", the same hero photo as Coffee Farm: now hands pounding coffee in a wooden mortar (batch 22).
   "Coffee Tour": "id:us5Ti3ladQY",
   // Was "beehive#13", the same kind of photo as Beekeeping: now farmers learning together in a field (batch 21).
@@ -642,6 +649,10 @@ export const H = {
 // B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.mjs, like H for the hero. Added in
 // batch 22 so that two types no longer share one About photo; picks.mjs keeps the first pick as the record.
 export const B = {
+  // Was "jpMeWXgClTw", A recognisable man sorting onions: now Dried red chilli peppers in three open sacks (batch 134).
+  "Spice Shop": "id:8Xn_ZY-pWkg",
+  // Was "33rxlUgxMhQ", Dark van with readable drink brands on crates: now Fresh vegetables in wooden crates (batch 133).
+  "Refrigerated Transport": "id:tHHFiw6GNEU",
   // Was "Wg3J83R1YSQ", Grooming products with readable names: now Hands filling a small bottle with oil (batch 131).
   "Men's Grooming": "id:T17Vaci-d7M",
   // Was "4mEyvORkbN0", A dim handshake over papers: now Two people shaking hands in an office (batch 130).
@@ -842,10 +853,19 @@ export const B = {
 // G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 // batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 export const G = {
+  // Was "duQ1ulzTJbM", An old map with readable place names and banknotes: now A hand holding a compass in front of hills (batch 134).
+  "Tourist Info": {"duQ1ulzTJbM": "id:M2Kxb80gqcc"},
+  // Was "J2eXy1R1c0Q", A truck with a readable maker's name: now Frozen mixed vegetables on a white plate (batch 132).
+  // Was "-ecLbpIOc7c", A truck with a readable maker's name: now A close-up of clear pieces of ice (batch 132).
+  "Refrigerated Transport": {"J2eXy1R1c0Q": "id:bVnKQADj4IY", "-ecLbpIOc7c": "id:QWxRkVd_eAA"},
+  // Was "s1_xrkQeQyk", Dark makeup brushes: now A close-up of a neatly shaped dark eyebrow and an eye with makeup (batch 132).
+  "Permanent Makeup": {"s1_xrkQeQyk": "id:Ky4XkgxoUbo"},
   // Was "sc7n5Xo-w1o", A steering wheel with a car maker's logo: now An open road seen in a car's side mirror (batch 131).
-  "Driving School": {"sc7n5Xo-w1o": "id:XQQqT63zZaE"},
+  // Was "fpgKH45Y6IQ", A steering wheel with a car maker's logo: now A green traffic light against a blue sky (batch 132).
+  "Driving School": {"sc7n5Xo-w1o": "id:XQQqT63zZaE", "fpgKH45Y6IQ": "id:W-5rQTv144w"},
   // Was "dXuwylZJNME", A truck with readable licence numbers: now Sheep standing on a farm trailer under a blue sky (batch 131).
-  "Livestock Transport": {"dXuwylZJNME": "id:bVQBvKdEPoU"},
+  // Was "o27hYxRHP-M", A dark cattle trailer behind a pickup with a badge: now A white goat standing on a wooden ramp (batch 134).
+  "Livestock Transport": {"dXuwylZJNME": "id:bVQBvKdEPoU", "o27hYxRHP-M": "id:ftlkViNWWKo"},
   // Was "pu20JkUx--A", Barber tools in black and white: now Wooden combs on a white table (batch 130).
   // Was "V3NNg858vkA", Clippers with a readable brand name: now Blue and silver barber scissors on a table (batch 131).
   "Men's Grooming": {"pu20JkUx--A": "id:dbxMbfTdv-o", "V3NNg858vkA": "id:Zi2aBDfBrHA"},
@@ -867,7 +887,8 @@ export const G = {
   // Was "Eqz3gGMdTsY", a fire extinguisher in deep shadow: now a green emergency exit sign (batch 125).
   "Fire Safety": {"Eqz3gGMdTsY": "id:g-u2XlUqAXA"},
   // Was "h1p9F7HZtnU", a blurred scooter at night: now a small parcel in an open hand (batch 125).
-  "Courier Service": {"h1p9F7HZtnU": "id:YiSD-1eJ_1g"},
+  // Was "kqo8P16y0YY", A dark, blurred delivery scooter: now Colourful envelopes on a white background (batch 132).
+  "Courier Service": {"h1p9F7HZtnU": "id:YiSD-1eJ_1g", "kqo8P16y0YY": "id:jAXCHSAfc0A"},
   // Was "6lFb1ojwvDA", a black and white crowd: now an Orthodox church with golden domes (batch 125).
   "Pilgrimage Tour": {"6lFb1ojwvDA": "id:Rn4Heut1hng"},
   // Was "sIUbsedOQaA", a tent at night: now stacked banquet chairs ready for hire (batch 124).
@@ -920,7 +941,8 @@ export const G = {
   // Was "j3wA2YhMFhY", dark ice cubes: now ice cubes in a steel bucket (batch 116).
   "Ice Supply": {"j3wA2YhMFhY": "id:ZeVowqkrWHg"},
   // Was "OnmOFmwTlP0", a very dark station at night: now a green fuel nozzle filling a car (batch 116).
-  "Gas Station": {"OnmOFmwTlP0": "id:H4GGjhkhwF0"},
+  // Was "XQZmfprZt6s", A dark petrol pump at night: now A hand taking a fuel nozzle from a pump in daylight (batch 133).
+  "Gas Station": {"OnmOFmwTlP0": "id:H4GGjhkhwF0", "XQZmfprZt6s": "id:H3iIPzvWp2I"},
   // Was "9mxviB2BBOE", a very dark air filter: now a clean car brake disc and caliper (batch 115).
   "Auto Parts & Garage": {"9mxviB2BBOE": "id:al01Ad0f_KI"},
   // Was "ldC8xP2Z9lo", dark wash basins in black and white: now a brown leather salon chair (batch 115).
@@ -1157,7 +1179,8 @@ export const G = {
   // Was "htQznS-Rx7w", a photo credited to the company account "Kit (formerly ConvertKit)": now a desk globe with a compass and a magnifying glass (batch 58).
   // Was "omBHjKjjcVg", a dark globe: now a plane wing above the clouds (batch 122).
   // Was "eUjufrdx_bM", a passport in the dark: now a passport on a suitcase, with a traveller behind (batch 127).
-  "Immigration": {"htQznS-Rx7w": "id:8z4OmNwEYN4", "eUjufrdx_bM": "id:5ZIa-CPzOPA"},
+  // Was "QI6NLgN5XnM", A dark photo of hands with papers: now A traveller with a backpack, seen from behind in a bright hall (batch 133).
+  "Immigration": {"htQznS-Rx7w": "id:8z4OmNwEYN4", "eUjufrdx_bM": "id:5ZIa-CPzOPA", "QI6NLgN5XnM": "id:zobvKsylFGE"},
   // Was "PHRe-53FyRg", a photo credited to the company account "Vooglam Eyewear": now round black-rimmed glasses on orange paper (batch 58).
   "Eye Care & Optical": {"PHRe-53FyRg": "id:KnGXzF9q2gY"},
   // Was "7ejjxl579zI", a photo credited to the company account "dlxmedia.hu": now an audience seen from behind watching a speaker on a bright screen (batch 58).
