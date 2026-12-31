@@ -17,6 +17,9 @@ Newly introduced as part of recent development; see source and git history for t
 Extracted facts (auto):
 - Lines: ~202
 
+**Contact address (31 Dec 2026):** printed from `CONTACT_EMAIL` in `lib/legalIdentity.ts`, the one inbox the team reads. Test:
+`test/orders/pdfContactAddress.test.ts`.
+
 ## 4. What does it touch?
 
 **Source:** `frontend-next/lib/generateInvoice.ts`

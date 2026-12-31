@@ -23,6 +23,10 @@
 - `docs/finance/`: Ethiopian tax section added and the Delaware route marked as undecided; the seller survey lists the plans on sale;
   controls for one founder added and billing rules match the app; old limits and targets corrected (`DECISIONS.md` 2026-12-31).
 
+## 2026-12-31 — Invoices and receipts give the address the team reads
+
+- Order invoices and plan receipts printed `support@nodbusiness.app`. They now print `CONTACT_EMAIL` (`frontend-next/lib/legalIdentity.ts`).
+
 ## 2026-12-30 — Several pages on one website
 
 - Design options, step 4 (DECISIONS 2026-12-30): with Pro, Home and up to six named pages, each with its own address and title.
@@ -685,6 +689,7 @@
 - Sample photos batch 134: five photos with readable names, logos or a recognisable person replaced (Tourist Info twice, Spice Shop, Livestock Transport, Courier Franchise). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 135: six photos with readable names or a single religion's symbol replaced (Tourist Info three times, Courier Franchise, Spice Shop, Religious School). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 136: five unclear, repeated or named photos replaced (Insulation twice, Religious School, Tourist Info, Air Cargo). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 137: five photos with airline names, repeated ideas or tiny subjects replaced (Air Cargo three times, Notary Public, Courier Franchise). Details in `note/2026-12-11-sample-photos/README.md`.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

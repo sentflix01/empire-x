@@ -3,6 +3,7 @@
  */
 import { jsPDF } from 'jspdf';
 import { loadLogo } from './generateInvoice';
+import { CONTACT_EMAIL } from './legalIdentity';
 import { describePayment, formatBirr, formatDate, type SubscriptionReceipt } from './etbBilling';
 
 export async function generateSubscriptionReceipt(r: SubscriptionReceipt): Promise<void> {
@@ -63,7 +64,7 @@ export async function generateSubscriptionReceipt(r: SubscriptionReceipt): Promi
   doc.setFontSize(9);
   doc.setTextColor(...gray);
   doc.text('Prepaid plan: there are no automatic charges. Renew before the end date to keep your website published.', margin, y);
-  doc.text('Questions: support@nodbusiness.app', margin, y + 6);
+  doc.text(`Questions: ${CONTACT_EMAIL}`, margin, y + 6);
 
   doc.save(`nodbusiness-receipt-${r.receipt_number}.pdf`);
 }
