@@ -7,10 +7,13 @@
 > Proposal to move these folders out of the code repository: `project-brain/DECISIONS.md`,
 > entry 2026-12-09 "Business-confidential documents" (Proposed, owner to confirm).
 
-> Last reviewed: 2026-12-05
+> Last reviewed: 2026-12-31
 
 > **How Nodbusiness Technologies is structured legally and how it handles tax obligations globally.**
 > This document guides entity setup, cross-border transactions, and tax compliance as the company expands.
+>
+> **Read section 0 first (added 2026-12-31).** It covers Ethiopia, where the first sales will be. Sections 1 to 9 describe a
+> possible structure for later. **The company's country is not decided**, so do not follow them as instructions.
 >
 > **⚠ Open decision (flagged 2026-12-05):** this page puts the ESOP in a future Delaware
 > holding company, while `people/EQUITY_PLAN.md` says the plan is administered by
@@ -27,7 +30,7 @@
 | Acronym | Full Form |
 |---------|-----------|
 | LLC | Limited Liability Company |
-| PLC | Public Limited Company |
+| PLC | Private Limited Company (in Ethiopia) |
 | LTD | Limited (private company) |
 | HQ | Headquarters |
 | VAT | Value Added Tax |
@@ -49,7 +52,56 @@
 
 ---
 
-## 1. Recommended Corporate Structure
+## 0. Ethiopia: what applies first
+
+From professional guides, not from the laws themselves. **An Ethiopian accountant must confirm every line.**
+
+| Tax | Rule | What it means for us |
+|---|---|---|
+| Company income tax | 30% of profit | Nothing on a loss, but see the next line |
+| Minimum tax | 2.5% of yearly sales if the normal tax is lower | **Due even in a loss year.** About $400 in year 3 of the normal case |
+| Digital services | Income tax of up to 5%; the rate is left to a regulation | Ask whether it applies to our subscriptions, and at what rate |
+| VAT | 15%. Register when sales reach ETB 2 million in 12 months | About 200 paying sellers in the usual mix |
+| Turnover tax | Ended in 2025 | Nothing to pay below the VAT limit; the accountant confirms |
+| Pay | Income tax held back from salaries. Pension: employer 11%, worker 7% of basic pay | Add 11% to every basic salary |
+| Money sent to owners or abroad | Dividends 15%. Royalties 10%. Technical and management fees to a foreign company 15% | Makes a foreign parent company cost more |
+| Books | Every company keeps full books, whatever its size | An accountant from the first month |
+
+- **Tax year:** normally 8 July to 7 July. The company return is due within four months after it ends.
+- **Prices:** the Terms say taxes are added, while the plan page shows one price. Ask how the price must be shown before and after
+  VAT registration.
+- **Startup certificate:** it can bring relief from income tax, but the minimum tax is said to apply to companies with
+  incentives too. Ask about both together ([FUNDRAISING_STRATEGY.md](../investor/FUNDRAISING_STRATEGY.md)).
+
+Sources: PwC, reviewed 21 December 2026: [income tax](https://taxsummaries.pwc.com/ethiopia/corporate/taxes-on-corporate-income),
+[VAT and pay](https://taxsummaries.pwc.com/ethiopia/corporate/other-taxes),
+[payments abroad](https://taxsummaries.pwc.com/ethiopia/corporate/withholding-taxes),
+[filing](https://taxsummaries.pwc.com/ethiopia/corporate/tax-administration). 2025 changes:
+[EY](https://www.ey.com/en_gl/technical/tax-alerts/ethiopia-issues-a-new-income-tax-proclamation),
+[Chambers](https://chambers.com/articles/what-s-changed-under-ethiopia-s-new-income-tax-amendment-proclamation-no-1395-2025).
+
+### Ethiopian company or a company abroad?
+
+| | Ethiopian company | Delaware parent with an Ethiopian company below it |
+|---|---|---|
+| Good for | First sales, birr payments through Chapa, the startup certificate | US investors and accelerators, standard SAFE contracts |
+| Problem | Foreign investors may need a minimum amount; a SAFE may not fit | Two companies to run and file for. PwC's list of Ethiopia's tax treaties does not include the US, so money sent up may be taxed at the full rates above |
+
+**Suggested order, for the owner to decide with a lawyer and a tax adviser:** settle the country first. If the first money comes from
+people in Ethiopia or grants, an Ethiopian company is the simpler start. Add a company abroad only when a real investor asks for it.
+
+### Questions for the accountant
+
+1. Which taxes apply from the first birr of sales, and must we register before we sell?
+2. Does the digital services tax apply to us, and at what rate?
+3. May we register for VAT early, and should we?
+4. How must prices and receipts show tax?
+5. How much tax do we hold back when we pay freelancers and foreign services such as hosting?
+6. Do VAT rules on services bought from abroad apply to our hosting bills?
+
+---
+
+## 1. Possible Corporate Structure (later, not decided)
 
 ### Phase 1 (Pre-seed / Bootstrap)
 ```text
@@ -87,8 +139,8 @@ Delaware is the global standard for tech startups because:
 - **Strong legal precedent** — Delaware Court of Chancery handles corporate disputes efficiently
 - **IP ownership** — best jurisdiction to hold the core platform IP (Intellectual Property)
 
-**Action:** Incorporate Nodbusiness Technologies Inc. in Delaware before first institutional fundraise.
-**Cost:** ~$500 via Stripe Atlas, Clerky, or a US attorney.
+**If the owner chooses this route:** set it up before the first large investor, not before.
+**Cost:** about $500 to start through Stripe Atlas or Clerky, plus US tax filings every year.
 
 ---
 
@@ -96,14 +148,16 @@ Delaware is the global standard for tech startups because:
 
 ### 3.1 Delaware C-Corp (USA)
 ```text
-Federal corporate income tax:    21% on US-sourced profits
+Federal corporate income tax:    21%, not only on profit made in the US (see the key rule)
 State tax (Delaware):            0% on income from outside Delaware
 Payroll taxes:                   Required if US employees on payroll
 Sales tax:                       SaaS often exempt (varies by state)
 Annual franchise tax:            ~$400–$200,000 (based on share structure — use authorized shares method to minimize)
 ```
 
-**Key rule:** A Delaware holding company with no US employees and no US revenue may owe minimal US tax. Work with a US CPA to confirm.
+**Key rule (corrected 2026-12-31):** do not assume a Delaware company with no US sales owes no US tax. Income it earns itself, such as
+licence fees from Ethiopia, can be taxed, and US rules also count some profit of the companies it owns
+([PwC](https://taxsummaries.pwc.com/united-states/corporate/income-determination)). It must file every year. A US CPA must confirm.
 
 ### 3.2 UK LTD
 ```text
@@ -126,14 +180,14 @@ Singapore is highly recommended for the APAC (Asia-Pacific) entity.
 ### 3.4 Irish LTD (EU)
 ```text
 Corporate income tax:            12.5% on trading income
-R&D credit:                      30% credit (cash refundable; rate raised from 25% in 2024)
+R&D credit:                      35% for returns due from 23 September 2027 (PwC); it was 30% before
 IP box regime:                   Knowledge Development Box: 10% on qualifying IP income (since October 2023)
 VAT:                             23% standard (must register for EU VAT)
 ```
 
 ### 3.5 Dubai DIFC / Freezone
 ```text
-Corporate income tax:            0% (freezone companies with qualifying income)
+Corporate income tax:            0% only on "qualifying income"; 9% on the rest. Software sold to the public may not qualify
 VAT:                             5% (UAE standard)
 No personal income tax:          0% for employees
 Condition:                       Must not derive income from UAE mainland
@@ -202,7 +256,7 @@ Digital services (SaaS) are taxable where the customer is located in most jurisd
 | UK | At grant / exercise / sale depending on scheme | EMI scheme: favorable |
 | Ethiopia | At vesting or exercise | Local income tax rate |
 
-**Action:** Establish ESOP through Delaware entity. Use ISOs (Incentive Stock Options) for US-based employees and EMI (Enterprise Management Incentives) for UK-based employees where possible.
+**Action:** the company that will give shares is not decided. If it is a Delaware company, use ISOs (Incentive Stock Options) for US-based employees and EMI (Enterprise Management Incentives) for UK-based employees where possible.
 
 ### 6.2 Investor Exit Tax
 When investors sell shares in Nodbusiness:
@@ -219,7 +273,7 @@ Nodbusiness's engineering work likely qualifies for R&D tax credits in multiple 
 | Country | Credit | Notes |
 |---------|--------|-------|
 | UK | Merged scheme since April 2024 (20% expenditure credit; ERIS for R&D-intensive SMEs) | Claim within 2 years of the accounting period end |
-| Ireland | 30% of R&D expenditure (since 2024) | Cash refundable |
+| Ireland | 35% for returns due from 23 September 2027; 30% before | Cash refundable |
 | USA | 20% federal credit on qualifying R&D | Requires Form 6765 |
 | Singapore | 250% deduction on qualifying R&D | Enhanced by government schemes |
 | Canada | SR&ED (Scientific Research & Experimental Development) — 35% for CCPCs | Very generous |
@@ -245,15 +299,21 @@ Nodbusiness's engineering work likely qualifies for R&D tax credits in multiple 
 ## 9. Immediate Actions
 
 ```text
-Priority 1 (Before first investor):
+Now (before any sale or investor):
+  □ Find an Ethiopian accountant and a lawyer; take them the questions in section 0
+  □ Decide the company's country, and record it in project-brain/DECISIONS.md
+  □ Register the company and get its tax number
+  □ Move the code, name and designs from the founder to the company in writing
+
+Priority 1 (only if the owner chooses a Delaware parent):
   □ Incorporate Delaware C-Corp
-  □ Transfer IP from founder to Delaware entity
+  □ Transfer IP to the Delaware entity (tax advice first)
   □ Issue founder shares with 4-year vesting + 1-year cliff
   □ File 83(b) election within 30 days of share issuance (US founders)
   □ Open US business bank account (for example Mercury; SVB is now part of First Citizens)
 
 Priority 2 (Post-seed, $500K+ raised):
-  □ Register for VAT/GST in relevant markets
+  □ Register for VAT/GST in relevant markets (Ethiopia: at ETB 2 million of sales, whatever has been raised)
   □ Implement Stripe Tax for automatic VAT collection
   □ Set up accounting software (QuickBooks or Xero)
   □ Retain a Big 4 or mid-tier accounting firm
