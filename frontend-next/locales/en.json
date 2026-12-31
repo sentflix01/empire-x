@@ -2779,7 +2779,7 @@
     "address": "Business Address",
     "addressPlaceholder": "Your city or area",
     "mapLabel": "Location on the map",
-    "mapHint": "Your pin lets nearby customers find you. They see only how far away you are, unless you show your address below.",
+    "mapHint": "Your pin puts you on the map, so nearby customers find you. They see your area, about 1 km, or the exact place if you show your address below. To keep it, tap {{button}}.",
     "publicLegend": "Show on my public site",
     "publicHint": "Only the details you tick are visible to visitors. Never share a personal home address here.",
     "publicPhone": "Contact phone",
@@ -8236,6 +8236,12 @@
     "loadFailed": "Your businesses could not be loaded. Nothing is lost.",
     "waiting": "Waiting for you",
     "nothingWaiting": "Nothing is waiting for you.",
+    "map": {
+      "title": "You are not on the map",
+      "body": "Set your location so people nearby see you when they search. If your address is private, they see only your area, about 1 km.",
+      "set": "Set my location",
+      "hide": "I sell online only"
+    },
     "todo": {
       "payments_one": "{{count}} payment to confirm",
       "payments_other": "{{count}} payments to confirm",

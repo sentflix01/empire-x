@@ -31,6 +31,8 @@ export default function LocationPinPicker({ value, onChange }: Props) {
 
   async function useMine() {
     const loc = await request();
+    // The browser gave no place: the note below says so. A guess would put the business where it is not.
+    if (loc === DEFAULT_VIEWER_LOCATION) return;
     onChange({ lat: loc.lat, lng: loc.lon });
   }
 

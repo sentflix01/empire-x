@@ -22,6 +22,8 @@ export interface BusinessOverviewItem {
   plan: { tier: string; active: boolean; ends_at: string | null };
   /** Customers can see the business at all; without it a business story is refused. Missing from an older API. */
   live?: boolean;
+  /** The business has a place on the map. Missing from an older API. */
+  on_map?: boolean;
   todo: TodoCounts;
   out_of_stock: number;
 }

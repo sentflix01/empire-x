@@ -5743,3 +5743,18 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **How to reverse:** revert the change; no data changed.
 - **Related documentation:** `docs/legal/{PRIVACY_POLICY,COOKIE_POLICY}.md`, `docs/Production/frontend-next/views/PrivacyAndSecurity.md`.
   Tests: `frontend-next/test/privacy/privacyLanguage.test.tsx`.
+
+### 2026-12-31 — My business reminds owners who are not on the map
+
+- **Status:** Accepted (owner, 31 Dec 2026: "Build the reminder"). The "I sell online only" button is an addition: Proposed
+  (owner to confirm).
+- **Decision owner:** Project owner
+- **Problem:** the live map was empty: the public businesses had no map location, and nothing told their owners.
+- **Decision:** a card on My business for each business customers can see that has no location. It opens the map in the
+  business's details. "I sell online only" hides it for that business on that device, so it does not nag shops without a place.
+- **Also fixed:** "Use my location" put the pin in central Addis Ababa when the browser refused. It now sets nothing and says so.
+- **Options rejected:** a required location (online shops have none); setting it from the address text (guesses are often
+  wrong); a push notification (too much for a one-time task).
+- **How to reverse:** remove `MapReminder` from `frontend-next/views/MyBusiness.tsx`; no data changed.
+- **Tests:** `frontend-next/test/business/myBusiness.test.tsx`, `frontend-next/test/map/locationPinPicker.test.tsx`,
+  `backend/test/db/businessOverview.db.test.js`.
