@@ -67,11 +67,11 @@ describe('the Back button on the profile', () => {
 });
 
 describe('the one owner button on the profile', () => {
-  it('manages the selected business on the Business view, and edits the person on Personal', async () => {
+  it('edits the selected business on the Business view, and the person on Personal', async () => {
     h.query = 'view=business&business=shop';
     const first = render(<Profile />);
-    expect(await screen.findByRole('link', { name: 'Manage business' })).toHaveAttribute('href', '/business?business=shop');
-    expect(screen.queryByRole('link', { name: 'Edit' })).toBeNull();
+    expect(await screen.findByRole('link', { name: 'Edit' })).toHaveAttribute('href', '/business/edit?id=shop&from=profile');
+    expect(screen.queryByRole('link', { name: 'Manage business' })).toBeNull();
     expect(screen.queryByText('The business in this link is not available right now.')).toBeNull();
     first.unmount();
     h.view = 'personal';
@@ -124,7 +124,8 @@ describe('who sees what on a profile', () => {
     expect(await screen.findByRole('heading', { name: 'Second Cafe' })).toBeInTheDocument();
     expect(screen.getByText('Businesses')).toBeInTheDocument();
     expect(screen.queryByText('Private words')).toBeNull();
-    for (const name of ['Personal', 'Manage business', 'Edit']) expect(screen.queryByRole('button', { name })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Personal' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Edit' })).toBeNull();
     page.unmount();
     h.businesses = [];
     render(<Profile />);
@@ -202,6 +203,15 @@ describe('the business form', () => {
     await screen.findByDisplayValue('Phone Shop');
     fireEvent.click(screen.getByRole('button', { name: 'Update Business' }));
     await waitFor(() => expect(h.push).toHaveBeenCalledWith('/business?business=shop'));
+  });
+
+  it('goes back to the business profile when Edit was opened there', async () => {
+    h.query = 'id=shop&from=profile';
+    render(<BusinessCreate />);
+    await screen.findByDisplayValue('Phone Shop');
+    fireEvent.click(screen.getByRole('button', { name: 'Update Business' }));
+    await waitFor(() => expect(h.replace).toHaveBeenCalledWith('/profile?view=business&business=shop'));
+    expect(h.push).not.toHaveBeenCalled();
   });
 
   it('cannot save over a business whose details did not load', async () => {

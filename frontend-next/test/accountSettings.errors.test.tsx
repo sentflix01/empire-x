@@ -24,6 +24,7 @@ vi.mock('@/lib/AuthContext', () => ({
 }));
 vi.mock('@/lib/push', () => ({
   getPushPermission: () => 'default',
+  isPushOn: () => false,
   subscribeToPush: vi.fn(),
   unsubscribeFromPush: vi.fn(),
 }));

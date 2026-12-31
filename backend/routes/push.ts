@@ -4,6 +4,7 @@ import logger from '../lib/logger';
 import pool from '../db/pool';
 import { requireAuth } from '../middleware/auth';
 import { loadWebPush, type WebPushApi } from '../lib/webPush';
+import { MAX_SUBSCRIPTIONS_PER_USER, PUSH_SEND_TIMEOUT_MS, arePushKeysValid, isAllowedPushEndpoint } from '../lib/pushEndpoint';
 
 const router = Router();
 
@@ -34,10 +35,13 @@ export async function sendPushToUser(
   try {
     const { rows } = await pool.query('SELECT * FROM push_subscriptions WHERE user_id=$1', [userId]);
     for (const sub of rows) {
+      // Never send to an address that is not a browser push service (audit NB-529).
+      if (!isAllowedPushEndpoint(sub.endpoint)) continue;
       try {
         await webpush.sendNotification(
           { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
           JSON.stringify({ title, body, url, icon: '/icons/icon-192-v3.png' }),
+          { timeout: PUSH_SEND_TIMEOUT_MS, TTL: 24 * 60 * 60 },
         );
       } catch (err: unknown) {
         const status = (err as { statusCode?: number }).statusCode;
@@ -61,24 +65,48 @@ router.post('/subscribe', requireAuth, async (req: Request, res: Response) => {
   if (!endpoint || !keys?.p256dh || !keys?.auth) {
     res.status(400).json({ error: 'endpoint and keys (p256dh, auth) are required' }); return;
   }
+  if (!isAllowedPushEndpoint(endpoint)) {
+    // The host only (never the full address, which is a secret), so a new browser service is noticed.
+    let host = 'invalid';
+    try { host = new URL(String(endpoint)).hostname.slice(0, 200); } catch { /* not a URL */ }
+    logger.warn({ host }, 'Push subscription refused: not a known browser push service');
+    res.status(400).json({ error: 'This push address is not from a supported browser push service.', code: 'PUSH_ENDPOINT_NOT_ALLOWED' }); return;
+  }
+  if (!arePushKeysValid(keys)) {
+    res.status(400).json({ error: 'The push subscription keys are not valid.', code: 'PUSH_KEYS_INVALID' }); return;
+  }
   try {
+    // The address belongs to one browser, so it moves to whoever turned push on last:
+    // on a shared device the previous account's notifications stop (audit NB-528).
     await pool.query(
       `INSERT INTO push_subscriptions (user_id,endpoint,p256dh,auth) VALUES ($1,$2,$3,$4)
-       ON CONFLICT (endpoint) DO UPDATE SET p256dh=$3, auth=$4, updated_at=NOW()`,
+       ON CONFLICT (endpoint) DO UPDATE SET user_id=EXCLUDED.user_id, p256dh=$3, auth=$4, updated_at=NOW()`,
       [req.user!.id, endpoint, keys.p256dh, keys.auth],
     );
+    await pool.query(
+      `DELETE FROM push_subscriptions WHERE id IN (
+         SELECT id FROM push_subscriptions WHERE user_id=$1 ORDER BY updated_at DESC, created_at DESC OFFSET $2)`,
+      [req.user!.id, MAX_SUBSCRIPTIONS_PER_USER],
+    );
     res.status(201).json({ subscribed: true });
-  } catch { res.status(500).json({ error: 'Failed to save subscription' }); }
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'Push subscription could not be saved');
+    res.status(500).json({ error: 'Failed to save subscription' });
+  }
 });
 
-router.delete('/unsubscribe', requireAuth, async (req: Request, res: Response) => {
-  const { endpoint } = req.body as { endpoint?: string };
+async function unsubscribe(req: Request, res: Response): Promise<void> {
+  const { endpoint } = (req.body ?? {}) as { endpoint?: string };
   if (!endpoint) { res.status(400).json({ error: 'endpoint is required' }); return; }
   try {
     await pool.query('DELETE FROM push_subscriptions WHERE user_id=$1 AND endpoint=$2', [req.user!.id, endpoint]);
     res.json({ unsubscribed: true });
   } catch { res.status(500).json({ error: 'Failed to remove subscription' }); }
-});
+}
+router.delete('/unsubscribe', requireAuth, unsubscribe);
+// The app called this path, which did not exist, so turning push off always failed (audit NB-527).
+// Kept for app versions already open in a browser.
+router.delete('/subscribe', requireAuth, unsubscribe);
 
 module.exports = router;
 module.exports.sendPushToUser = sendPushToUser;

@@ -4010,11 +4010,11 @@
       },
       "profileBusinessTab": {
         "title": "Business profile",
-        "description": "This is your business as customers see it. To change or run it, tap Manage business."
+        "description": "This is your business as customers see it. To change its details, tap Edit. To run it, open My business."
       },
       "profileEditBtn": {
         "title": "Edit your profile",
-        "description": "On Personal, tap Edit to change your own details. On Business, tap Manage business."
+        "description": "On Personal, tap Edit to change your own details. On Business, tap Edit to change the details of the business shown."
       },
       "profileCreateShowroom": {
         "title": "Create a business",
@@ -8206,7 +8206,6 @@
     "addProduct": "Add a product",
     "websiteTexts": "Website texts",
     "seePage": "See business page",
-    "manageBusiness": "Manage business",
     "editElsewhere": "Business name, website and payments are in <a>My business</a>.",
     "manage": "Manage",
     "tours": "Tours",
