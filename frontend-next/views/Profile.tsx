@@ -22,6 +22,7 @@ import PersonalProfile from "@/components/profile/PersonalProfile";
 import BusinessProfile from "@/components/profile/BusinessProfile";
 import ClosingNotice from '@/components/business/ClosingNotice';
 import VerifiedBadge from "@/components/ui/VerifiedBadge";
+import { businessTypeLabel } from '@/lib/businessTypeLabel';
 import TickerBar from "@/components/feed/TickerBar";
 import { DemoBadge } from "@/components/profile/DemoBadge";
 import ErrorBoundary from '@/components/ErrorBoundary';
@@ -394,7 +395,7 @@ function Profile() {
                         {profile.is_verified && (
                           <VerifiedBadge type={profile.verification_type} size="lg" ofOwner />
                         )}
-                        <Badge variant="outline" className="text-primary border-primary/30 text-[10px]">{shownBusiness?.business_category}</Badge>
+                        <Badge variant="outline" className="text-primary border-primary/30 text-[10px]">{businessTypeLabel(shownBusiness, t)}</Badge>
                       </div>
                       {shownBusiness?.business_description && (
                         <p className="text-sm text-muted-foreground mt-1">{shownBusiness.business_description}</p>

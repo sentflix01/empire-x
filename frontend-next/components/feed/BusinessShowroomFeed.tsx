@@ -210,7 +210,7 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
             </div>}
         <span data-testid="biz-category" className="absolute top-2 right-2 flex max-w-[50%] items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium text-white bg-black/35 backdrop-blur-sm">
           <CatIcon className="w-3 h-3 shrink-0" aria-hidden="true" />
-          <span className="truncate">{businessTypeLabel(biz) || t('nav.business')}</span>
+          <span className="truncate">{businessTypeLabel(biz, t) || t('nav.business')}</span>
         </span>
         {typeof distanceKm === 'number' && (
           <span data-testid="biz-distance" className="absolute top-2 left-2 flex items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-xs font-semibold text-white backdrop-blur-sm">
@@ -855,7 +855,7 @@ export default function BusinessShowroomFeed({ profile, currentUser, businesses:
         <div className="absolute top-3 right-3">
           <span className="flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium text-white bg-black/35 backdrop-blur-sm">
             <CatIcon className="w-3 h-3" />
-            {businessTypeLabel(biz as Business) || t('nav.business')}
+            {businessTypeLabel(biz as Business, t) || t('nav.business')}
           </span>
         </div>
       </div>

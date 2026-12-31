@@ -356,7 +356,7 @@ function Search() {
                   </div>
                   <div className="flex items-center gap-2 min-w-0">
                     <RatingSummary average={b.average_rating} count={b.review_count} className="shrink-0" />
-                    <p className="text-xs text-muted-foreground truncate">{businessTypeLabel(b)}</p>
+                    <p className="text-xs text-muted-foreground truncate">{businessTypeLabel(b, t)}</p>
                   </div>
                 </div>
               </Link>

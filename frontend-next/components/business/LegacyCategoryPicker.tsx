@@ -33,7 +33,7 @@ export default function LegacyCategoryPicker({ category, template, hideTemplates
                 <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style={{ backgroundColor: cat.color + '20' }}>
                   <Icon className="w-3.5 h-3.5" style={{ color: cat.color }} />
                 </div>
-                <span className="text-xs font-medium">{cat.label}</span>
+                <span className="text-xs font-medium">{t(`businessType.older.${cat.value}`, { defaultValue: cat.label })}</span>
               </button>
             );
           })}
