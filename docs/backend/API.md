@@ -1148,7 +1148,8 @@ For everyone, an announcement post is hidden once its site is unpublished, expir
 when missing or not a positive number), rounded to a 0.5 km step, at least
 1 km (smaller values are raised to 1 km) and at most 100 km;
 `limit` is per type (default 50, at most 200). The response has one array per
-requested type: `products`, `businesses`, `people`. Products and businesses
+requested type: `products`, `businesses`, `people`. Businesses here and in product-search also carry
+`business_type` and `business_main_category`, so the map can name what they are. Products and businesses
 carry `latitude`, `longitude` and `distance_km`, protected as described in
 Business location (map pin) below.
 

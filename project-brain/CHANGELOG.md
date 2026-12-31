@@ -12,6 +12,18 @@
   replaces them (DECISIONS 2026-12-31): no marketing emails, no analytics or advertising cookies.
 - The AI Assistant's instructions for that page are corrected: its settings are saved, and two-factor sign-in works.
 
+## 2026-12-31 — My business in Amharic; the business type on the map
+
+- Every text on My business, and the same texts on the menu, profile, product list and quick actions, is in Amharic (`myBusiness`).
+  A test fails when one is missing.
+- `/api/maps/nearby` and `/api/maps/nearby/product-search` also return `business_type` and `business_main_category`, so the map shows
+  "Hair Salon" and not the older category. The map's filter and the "publish as a business" window show the older names in Amharic.
+
+## 2026-12-31 — My business reminds owners to choose their type
+
+- A live business without a type gets a card on My business that opens the type picker (`TypeReminder` in
+  `frontend-next/views/MyBusiness.tsx`), in English and Amharic. No server or data change.
+
 ## 2026-12-31 — The main Search finds businesses by Amharic type
 
 - `GET /api/search` turns an Amharic search into the English type or category it means (`backend/lib/amharicBusinessSearch.ts`), in

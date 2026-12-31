@@ -362,7 +362,7 @@ function BusinessCreate() {
           </div>
           {typePickerOn ? (
             <>
-            <div data-testid="business-type-field">
+            <div id="business-type" className="scroll-mt-20" data-testid="business-type-field">
               <Label data-page-guide="biz-create-category">{t('businessType.fieldLabel')}</Label>
               <p className="mt-0.5 text-xs text-muted-foreground">{t('businessType.fieldHint')}</p>
               {isEdit && business.business_name && !business.business_type && (
