@@ -649,6 +649,10 @@ export const H = {
 // B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.mjs, like H for the hero. Added in
 // batch 22 so that two types no longer share one About photo; picks.mjs keeps the first pick as the record.
 export const B = {
+  // Was "MCQIYzTqx8M", A grey airport with a readable airline name: now An aeroplane climbing through a blue sky above clouds (batch 136).
+  "Air Cargo": "id:vA2cHLhiQYg",
+  // Was "rmIPODeK8WM", Grey house roofs: now A cosy living room with a sofa, blanket and large windows (batch 136).
+  "Insulation": "id:2ub1pest3T0",
   // Was "LT3prlHOVlU", A map with pins and readable place names: now Three visitors at a lookout above a lake, seen from behind (batch 135).
   "Tourist Info": "id:mwebGHdVNsg",
   // Was "8N6z4yXUkwY", Two boxes with a readable brand name: now A wall of yellow parcel lockers with a screen and keypad (batch 135).
@@ -862,7 +866,8 @@ export const G = {
   // Was "duQ1ulzTJbM", An old map with readable place names and banknotes: now A hand holding a compass in front of hills (batch 134).
   // Was "a6mfMjCFkII", Rolled maps in front of a world map with place names: now A visitor in a hat photographing a waterfall, seen from behind (batch 135).
   // Was "yg8Cz-i5U30", A folded road map with readable place names: now A hand holding a phone to photograph a mountain lake (batch 135).
-  "Tourist Info": {"duQ1ulzTJbM": "id:M2Kxb80gqcc", "a6mfMjCFkII": "id:fJmt_spjCX4", "yg8Cz-i5U30": "id:FWoH2qhLb5I"},
+  // Was "FWoH2qhLb5I", A second photo of someone photographing scenery: now Two people in a wooden rowing boat on a mountain lake (batch 136).
+  "Tourist Info": {"duQ1ulzTJbM": "id:M2Kxb80gqcc", "a6mfMjCFkII": "id:fJmt_spjCX4", "yg8Cz-i5U30": "id:AjcRS_cHpKg"},
   // Was "J2eXy1R1c0Q", A truck with a readable maker's name: now Frozen mixed vegetables on a white plate (batch 132).
   // Was "-ecLbpIOc7c", A truck with a readable maker's name: now A close-up of clear pieces of ice (batch 132).
   "Refrigerated Transport": {"J2eXy1R1c0Q": "id:bVnKQADj4IY", "-ecLbpIOc7c": "id:QWxRkVd_eAA"},
@@ -963,7 +968,8 @@ export const G = {
   "Makeup Agency": {"2ph_5F1J8dc": "id:ykoOXI9njBA"},
   // Was "WrL6kj_HVgo", dark candles: now an open book under colourful stained glass windows (batch 113).
   // Was "XQHdwzj8TD0", A dark stained-glass church window: now An open old book in front of a bright window (batch 135).
-  "Religious School": {"WrL6kj_HVgo": "id:Wt230q30TGk"},
+  // Was "FGbLYvTgxx0", A book page with readable text: now A bright lecture hall with rows of wooden seats (batch 136).
+  "Religious School": {"WrL6kj_HVgo": "id:Wt230q30TGk", "FGbLYvTgxx0": "id:I8PUo5Xk8DU"},
   // Was "xPEnDaek7AA", a dark corridor: now a row of airport luggage trolleys (batch 112).
   // Was "kl36cAYfE60", a second photo of luggage trolleys: now a plane landing under a blue sky (batch 127).
   "Airport Greet": {"xPEnDaek7AA": "id:8KLLgqHMAv4"},
@@ -1114,7 +1120,8 @@ export const G = {
   "Flooring Install": {"JQCcN6BGIvE": "id:j739OjALANg"},
   // Was "j7q-Z9DV3zw", a building site at night: now insulation wool between ceiling beams (batch 99).
   // Was "A6iKktKiiLk", a plain metal roof: now walls being filled with insulation foam (batch 104).
-  "Insulation": {"j7q-Z9DV3zw": "id:XVERSa4O3Pk", "A6iKktKiiLk": "id:-na9wP3LxZw"},
+  // Was "TnhkSNZPXd8", A roof with a small gable: now A warm finished attic bedroom under a sloping roof (batch 136).
+  "Insulation": {"j7q-Z9DV3zw": "id:XVERSa4O3Pk", "A6iKktKiiLk": "id:-na9wP3LxZw", "TnhkSNZPXd8": "id:W3bI-XFSu5A"},
   // Was "qcBayvKvghM", a worker climbing scaffolding: now a yellow container building (batch 99).
   // Was "7bzbyafVTYg", a black and white building site: now a small metal-clad house with lit windows (batch 99).
   // Was "9PPRYHTkpTw", scaffolding: now a row of finished container cabins (batch 103).
