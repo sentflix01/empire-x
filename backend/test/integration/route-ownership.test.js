@@ -123,12 +123,13 @@ describe('route ownership and mass assignment boundaries', () => {
     expect(crud.updateRecord).not.toHaveBeenCalled();
 
     // The web form sends the whole form plus owner_id; owner_id is ignored.
+    const hours = JSON.stringify(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((day) => ({ day, open: true, from: '09:00', to: '17:00' })));
     const ok = await request(app).put(`/api/businesses/${id}`).send({
-      business_name: 'Renamed', business_description: 'New text', business_hours: 'Mon-Fri 9-5', owner_id: 'victim', id,
+      business_name: 'Renamed', business_description: 'New text', business_hours: hours, owner_id: 'victim', id,
     });
     expect(ok.status).toBe(200);
     expect(crud.updateRecord).toHaveBeenCalledWith('businesses', id, {
-      business_name: 'Renamed', business_description: 'New text', business_hours: 'Mon-Fri 9-5',
+      business_name: 'Renamed', business_description: 'New text', business_hours: hours,
     });
   });
 

@@ -111,6 +111,8 @@ export interface Business extends BaseEntity {
   business_logo_url?: string | string[];
   business_cover_url?: string | string[];
   business_sections?: string;
+  /** JSON text with the seven days of lib/openingHours.ts. */
+  business_hours?: string | null;
   status?: string;
 }
 

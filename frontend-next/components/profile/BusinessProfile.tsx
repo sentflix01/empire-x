@@ -21,6 +21,8 @@ import { themeTextStyle, fillForWhiteText } from '@/lib/contrast';
 import { RatingSummary } from '@/components/ui/Stars';
 import BusinessReviews from '@/components/business/BusinessReviews';
 import ReportButton from '@/components/feed/ReportButton';
+import BusinessDetailsCard from '@/components/profile/BusinessDetailsCard';
+import { parseBusinessHours } from '@/lib/openingHours';
 
 
 /**
@@ -90,7 +92,9 @@ export default function BusinessProfile({ profile, business, user, isOwner }: Bu
     ? { ...biz, ...site, business_name: biz.business_name || site.title, business_description: biz.business_description || site.description, display_name: biz.business_name || site.title }
     : biz;
   const siteSlug = site ? site.slug : biz.showroom_slug;
-  const hours = (() => { try { return JSON.parse(String(biz.business_hours || "[]")); } catch { return []; } })();
+  // The profile's own hours. Older records may hold a list of { day, hours } for the website section instead.
+  const profileHours = parseBusinessHours(business?.business_hours);
+  const hours = profileHours ? [] : (() => { try { return JSON.parse(String(biz.business_hours || "[]")); } catch { return []; } })();
 
   const handleBuy = (product: Record<string, any>) => {
     // Guests can buy: the Buy view asks for name, phone and email. Studio cards
@@ -107,6 +111,8 @@ export default function BusinessProfile({ profile, business, user, isOwner }: Bu
       {isOwner && business?.id && (
         <WebsiteStatusBanner businessId={String(business.id)} ownerId={String(profile.user_id)} businessCategory={biz.business_category} />
       )}
+
+      {business?.id && <BusinessDetailsCard businessId={String(business.id)} hours={profileHours} />}
 
       {/* Mini-Website Container */}
       <div className="bg-card rounded-2xl border border-border/50 overflow-hidden shadow-sm">
@@ -125,7 +131,7 @@ export default function BusinessProfile({ profile, business, user, isOwner }: Bu
               </div>
             )}
             <span className="biz-text font-display font-bold text-sm truncate" style={{ ...themeTextStyle(themeColor) }}>{biz.business_name}</span>
-            {profile.is_verified && <VerifiedBadge type={profile.verification_type} size="sm" />}
+            {profile.is_verified && <VerifiedBadge type={profile.verification_type} size="sm" ofOwner />}
             <RatingSummary average={business?.average_rating} count={business?.review_count} className="shrink-0" />
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -155,6 +161,8 @@ export default function BusinessProfile({ profile, business, user, isOwner }: Bu
         {/* Render Sections */}
         <div className="space-y-0">
           {sections.map((section, idx) => {
+            // One set of hours on this page: the profile's, shown above.
+            if (profileHours && section.type === 'hours') return null;
             const sectionProducts = isCatalogueSection(section.type) ? products : [];
 
             return (

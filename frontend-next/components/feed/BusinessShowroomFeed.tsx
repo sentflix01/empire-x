@@ -900,7 +900,7 @@ export default function BusinessShowroomFeed({ profile, currentUser, businesses:
           <div className="flex items-center gap-1.5">
             <h3 className="biz-text font-display text-base font-bold" style={{ ...themeTextStyle(themeColor) }}>{bizName}</h3>
             {profile!.is_verified && (
-              <VerifiedBadge type={profile!.verification_type} size="sm" />
+              <VerifiedBadge type={profile!.verification_type} size="sm" ofOwner />
             )}
           </div>
           {heroSection?.subtitle && (

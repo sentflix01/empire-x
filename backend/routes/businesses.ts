@@ -9,6 +9,7 @@ import { getBusinessSubscriptionAccess, isBusinessOwnerBlocked } from '../lib/bu
 import pool from '../db/pool';
 import { businessOverview, businessWaitingCount } from '../services/businessOverview';
 import { redactContactFields, parsePublicContactFields } from '../lib/contactPrivacy';
+import { businessHoursError } from '../lib/businessDetails';
 import { locationFieldError } from '../lib/locationPrivacy';
 import { businessViewGate, isBusinessVisibility, rejectViewGate } from '../lib/siteVisibility';
 import { uuidParams } from '../lib/uuidParams';
@@ -72,6 +73,10 @@ function privacyFieldError(updates: Record<string, unknown>): string | null {
   }
   if (updates.visibility !== undefined && !isBusinessVisibility(updates.visibility)) {
     return "visibility must be 'public' or 'private'";
+  }
+  if (updates.business_hours !== undefined) {
+    const hoursError = businessHoursError(updates.business_hours);
+    if (hoursError) return hoursError;
   }
   if (updates.pickup_address !== undefined && updates.pickup_address !== null && (typeof updates.pickup_address !== 'string' || updates.pickup_address.length > 500)) {
     return 'pickup_address must be text of at most 500 characters';

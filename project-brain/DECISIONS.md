@@ -525,6 +525,35 @@ documents when verified; do not copy stale values into new work.
   - The Requests, Archived and Muted tabs come with the chat UI rebuild (M5). Until then, requests show in the normal list.
 - **Related documentation:** `docs/backend/API.md` (Messages), `backend/db/migrate69.js`, `backend/routes/messages.ts`, `frontend-next/lib/readReceipts.ts`, `frontend-next/lib/useMessagesBadge.ts`, `frontend-next/lib/socket.ts`, `backend/test/db/messagingReadState.db.test.js`, `frontend-next/test/messaging/readReceipts.test.tsx`
 
+### 2026-12-31 — Business details: license, links, hours and return policy, and an Edit for the profile only
+
+- **Status:** Accepted for the scope (owner, 31 Dec 2026: "make this business edit … only update business profile related things
+  but not business website", then "Build first group"). Points marked *Proposed* are for the owner to confirm.
+- **Decision owner:** Project owner
+- **Problem:** Edit on the business profile also held the website template, payments, delivery, bookings, gifts and deletion.
+  A business could not say who legally sells, what its license is, when it is open or how returns work
+  (`note/2026-12-31-business-profile-audit/README.md`, group "Now").
+- **Decision:**
+  1. Edit on the profile (`/business/edit?id=…&from=profile`) holds profile details only. It never sends the website's template
+     or sections, so saving cannot change a website. The full form stays in My business → Business details.
+  2. New optional details belong to the business: WhatsApp, Telegram, website, five social links, who sells (registered business or
+     individual), legal name, manager's name, registration and license numbers, issuer, valid-until date, TIN, returns and refunds.
+     Opening hours use the existing `business_hours`, now checked: seven days as JSON, free text is refused.
+  3. They are in their own table, `business_details` (`migrate146.js`), with their own endpoint, because many routes return whole
+     `businesses` rows. The TIN reaches only the owner and admins.
+  4. License, registration number and manager's name are hidden until the owner shows them. *Proposed:* the legal name shows whenever it
+     is filled in, and links show whenever they are filled in; leaving a box empty hides it.
+  5. Legal details are marked "Provided by the owner. Nodbusiness has not checked it." and "Expired" after the date (Addis Ababa time).
+  6. The return policy and legal name also show at checkout.
+  7. Beside a business name the badge says **Owner verified**: only the owner's identity was checked.
+  8. *Proposed:* when the profile has hours, the website's own hours section is not repeated on the profile page. The website itself is unchanged.
+- **Not included:** license upload, an admin check and a "Verified business" badge; they need legal advice first.
+- **Legal:** a lawyer should confirm which details Proclamation 1205/2020 makes compulsory, and the privacy text, before the production clone launches.
+- **How to reverse:** revert the change; then `DROP TABLE business_details` (this deletes what owners entered).
+- **Related documentation:** `docs/backend/API.md`, `docs/backend/DATABASE.md`, `docs/product/SELLER_HANDBOOK.md`, `docs/legal/PRIVACY_POLICY.md`.
+  Tests: `backend/test/db/businessDetails.db.test.js`, `frontend-next/test/business/profileEdit.test.tsx`,
+  `frontend-next/test/profile/businessDetailsCard.test.tsx`.
+
 ## Adding a decision
 
 For each durable decision, include a date, status, decision owner (only when

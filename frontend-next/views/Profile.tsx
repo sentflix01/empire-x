@@ -392,7 +392,7 @@ function Profile() {
                       <div className="flex items-center gap-2 flex-wrap">
                         <h1 className="font-display text-xl font-bold">{bizName}</h1>
                         {profile.is_verified && (
-                          <VerifiedBadge type={profile.verification_type} size="lg" />
+                          <VerifiedBadge type={profile.verification_type} size="lg" ofOwner />
                         )}
                         <Badge variant="outline" className="text-primary border-primary/30 text-[10px]">{shownBusiness?.business_category}</Badge>
                       </div>

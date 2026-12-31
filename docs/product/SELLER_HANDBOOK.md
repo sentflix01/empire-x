@@ -47,6 +47,17 @@ Nodbusiness is the global superapp for business. In 30 minutes, you can have:
 - Add your contact details (phone, email, address/city)
 - Set your business theme color
 
+Then tap **Edit** on your business profile to add more. All of it is optional:
+- WhatsApp, Telegram, website and social links
+- Opening hours
+- Who sells, your legal name, registration and trade license. Customers see them marked "Provided by the owner", and an old license as
+  "Expired". You choose whether to show the license and the manager's name
+- Your tax number (TIN). Customers never see it
+- Your returns and refunds policy. It shows on your profile and when a customer buys
+
+This Edit never changes your website. Payment accounts, delivery and bookings are in **My business**, under **Business details**.
+The check mark beside your business name says **Owner verified**: we checked your identity, not your business.
+
 ### 3. Create your Showroom (10 minutes)
 - Go to Showroom Studio → Create Showroom
 - Pick a template that matches your business type
@@ -86,7 +97,7 @@ are waiting for you), **Add a product**, **Create a post**, **Edit website** and
 too. Tap ✕ or beside the menu to close it, and drag the button if it is in your way.
 
 **Profile or My business?** Your **Profile** is what other people see: you on Personal, your shop on Business. Change
-your own details with **Edit** on Personal, and your shop's name, logo and contact with **Edit** on Business. Everything
+your own details with **Edit** on Personal, and your shop's name, logo, contact, hours, license and return policy with **Edit** on Business. Everything
 about running the business is in **My business**. People without an account can open the shop page of a public business, never your personal profile.
 
 To change a product, open **My business**, then **Products**, and tap it.

@@ -2541,7 +2541,8 @@
     },
     "pickup": "Pickup: {{address}}",
     "emailedOrder": "We emailed this link to you. Keep it private: anyone with it can see your order.",
-    "openOrder": "Open my order"
+    "openOrder": "Open my order",
+    "legalName": "Legal name: {{name}}"
   },
   "orderStatus": {
     "status": {
@@ -2864,6 +2865,51 @@
       "approvedBody": "Your request was approved. Your customers were notified, and the business and its website will be deleted on {{date}}.",
       "rejectedTitle": "Your last request was not approved",
       "reviewNote": "Note from Nodbusiness: {{note}}"
+    },
+    "editProfileTitle": "Edit business profile",
+    "publicLegendProfile": "Show to customers",
+    "removeHours": "Remove opening hours",
+    "toProfileEdit": "Edit opening hours, contact links, license and return policy",
+    "part": {
+      "contact": "Contact",
+      "place": "Place and hours",
+      "legal": "License and registration",
+      "policies": "Policies",
+      "privacy": "Privacy",
+      "look": "Look"
+    },
+    "details": {
+      "linksHint": "All optional. Customers see what you fill in here.",
+      "website": "Website",
+      "legalHint": "All optional. Customers see it marked \"Provided by the owner\".",
+      "sellerKind": "Who sells",
+      "sellerKindNone": "Not set",
+      "legalName": "Legal name",
+      "legalNameHint": "The name on your trade license, or your own name. Customers see it.",
+      "managerName": "Manager's name",
+      "showManager": "Show the manager's name to customers",
+      "registrationNumber": "Registration number",
+      "licenseNumber": "License number",
+      "licenseIssuer": "Issued by",
+      "licenseValidUntil": "Valid until",
+      "showLicense": "Show registration and license details to customers",
+      "tin": "Tax number (TIN)",
+      "tinHint": "Never shown to customers. Only you and the Nodbusiness team can see it.",
+      "returnPolicy": "Returns and refunds",
+      "returnPolicyHint": "Shown on your profile and when a customer buys.",
+      "returnPolicyPlaceholder": "For example: You can return an item within 7 days if it is unused.",
+      "error": {
+        "whatsapp": "Enter a phone number, for example +251 91 234 5678.",
+        "telegram": "Enter a Telegram name, for example @mybusiness.",
+        "website": "Enter a website address, for example https://example.com.",
+        "facebook": "Enter a link to facebook.com.",
+        "instagram": "Enter a link to instagram.com.",
+        "tiktok": "Enter a link to tiktok.com.",
+        "youtube": "Enter a link to youtube.com.",
+        "linkedin": "Enter a link to linkedin.com.",
+        "license_valid_until": "Enter a date.",
+        "tin": "A tax number (TIN) has 10 digits."
+      }
     }
   },
   "businessesPage": {
@@ -8405,5 +8451,14 @@
     "delete": "Delete Account",
     "deleteHint": "Remove your personal data and your shop. Orders and payment records are kept for accounting.",
     "updated": "Last updated {{date}}"
+  },
+  "businessDetails": {
+    "title": "Business information",
+    "legal": "Legal details",
+    "registered": "Registered business",
+    "individual": "Individual seller",
+    "byOwner": "Provided by the owner. Nodbusiness has not checked it.",
+    "expired": "Expired",
+    "ownerVerified": "Owner verified"
   }
 }

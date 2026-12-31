@@ -140,7 +140,7 @@ function PrivacyContent() {
       </Accordion>
       <Accordion title="2. What Data We Collect">
         <p><strong>Account:</strong> email address, name, password (stored only as a hash), your Google account ID if you sign in with Google, two-step sign-in settings.</p>
-        <p><strong>Profile and business:</strong> photo, bio, the city or address you add, business name and contact details, and the bank or mobile-money accounts you choose to show buyers.</p>
+        <p><strong>Profile and business:</strong> photo, bio, the city or address you add, business name and contact details, and the bank or mobile-money accounts you choose to show buyers. If you add them: legal name, manager&rsquo;s name, registration and license details, and a tax number, which only you and our team can see.</p>
         <p><strong>What you post and send:</strong> posts, comments, stories, reviews, listings, photos and messages. Messages are stored on our servers and are not end-to-end encrypted. Our team reads a message only when it is reported or when we must investigate abuse or answer a legal request.</p>
         <p><strong>Orders:</strong> name, phone, email, delivery address and notes, plus a payment reference and any receipt photo you upload. Receipts are private: only the buyer and the seller can open them.</p>
         <p><strong>Identity verification (optional):</strong> a photo of your ID document and a selfie. Our team checks them by eye; we do not use face recognition. They are kept in private storage.</p>

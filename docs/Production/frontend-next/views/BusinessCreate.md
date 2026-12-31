@@ -18,6 +18,9 @@ sonner toasts, and auth failures are handled globally by interceptors.
 
 - After an edit it says the business was saved and opens that business in My business, or on the profile when
   Edit was tapped there (`from=profile`, 31 Dec 2026); after creating one it opens that business on the profile.
+- With `from=profile` it holds profile details only: no template, payments, delivery, bookings, gifts or deletion, and it sends no template
+  or sections. It adds hours, contact links, legal details and the return policy (`components/business/BusinessDetailsFields.tsx`,
+  `lib/businessDetails.ts`). The full form links to it. Test: `test/business/profileEdit.test.tsx`.
 - An address with a section, such as `#payment-accounts`, opens at that section (`lib/useHashScroll.ts`, 28 Dec 2026).
   Test: `test/profile/profileBusinessPaths.test.tsx`.
 
@@ -29,6 +32,7 @@ sonner toasts, and auth failures are handled globally by interceptors.
 
 **API endpoints:**
 - `/api/entities`
+- `/api/businesses/:id/details`
 
 **Integrations:** AuthContext (useAuth), zustand stores
 

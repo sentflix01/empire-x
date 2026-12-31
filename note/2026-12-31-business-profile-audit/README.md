@@ -9,6 +9,9 @@ professional practice worldwide and with this project.
 read in their English text; platform help pages were read directly where marked, otherwise through search summaries.
 **Not covered:** production data, how many owners fill each field, and a lawyer's opinion.
 
+**Update, 31 Dec 2026:** the owner approved the first group ("Now"). It is built; see `project-brain/DECISIONS.md`, entry 2026-12-31 "Business details".
+The tables below describe the state before that.
+
 ## 1. What a business can say today
 
 | Area | On the business profile (its own record) | Where else it exists |
