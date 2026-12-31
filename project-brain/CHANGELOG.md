@@ -1,5 +1,12 @@
 # Project Brain Changelog
 
+## 2026-12-31 — Email can be sent through Gmail over HTTPS
+
+- Render's free plan blocks the ports the current email setup uses (TD-031). The backend can now send through the Gmail API
+  (`backend/utils/gmail.ts`), with permission to send only. Off until the owner adds three `GMAIL_*` variables:
+  [setup](../docs/operations/ENVIRONMENT_VARIABLES.md#gmail-over-https). See DECISIONS 2026-12-31.
+- If the first email provider fails, the next one that is set up is tried; `/health` can show `gmail`.
+
 ## 2026-12-31 — The AI Assistant explains location sharing
 
 - Its guide now describes "My location" in Privacy & Security as the page works: Private, Friends only or Selected friends only, an area of

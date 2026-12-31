@@ -318,7 +318,7 @@ Details: `docs/backend/PAYMENT_INTEGRATION.md`.
 | `DATABASE_URL` | Render env vars | Git, logs, client bundle |
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | Render env vars | Git, logs, client bundle |
 | `CHAPA_SECRET_KEY` | Render env vars | Git, logs, client bundle |
-| `RESEND_API_KEY` / SMTP creds | Render env vars | Git, logs, client bundle |
+| `GMAIL_*` / `RESEND_API_KEY` / SMTP creds | Render env vars | Git, logs, client bundle |
 | `NEXT_PUBLIC_*` | Vercel env vars | Server-only code |
 
 `.env` is gitignored; `.env.example` contains placeholders only.

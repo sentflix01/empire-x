@@ -2,13 +2,15 @@
  * utils/mailer.ts — Transactional email
  *
  * Provider priority:
- *   1. Resend (RESEND_API_KEY)           — recommended, 3K free/month
- *   2. SMTP  (SMTP_HOST/USER/PASS)       — any SMTP provider
- *   3. Console fallback                  — dev only, prints to terminal
+ *   1. Gmail API (GMAIL_*)               — free, HTTPS, no own domain needed
+ *   2. Resend (RESEND_API_KEY)           — HTTPS, needs a verified domain
+ *   3. SMTP  (SMTP_HOST/USER/PASS)       — blocked on Render's free plan
+ *   4. Console fallback                  — dev only, prints to terminal
  */
 import nodemailer from 'nodemailer';
 import { getPrimaryFrontendUrl } from '../lib/frontendUrl';
 import logger from '../lib/logger';
+import { gmailSettings, sendViaGmail } from './gmail';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -84,24 +86,47 @@ export function safeSubject(subject: string): string {
   return String(subject).replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 200);
 }
 
+type Provider = 'gmail' | 'resend' | 'smtp';
+type Send = (to: string, subject: string, html: string) => Promise<void>;
+
+const SEND: Record<Provider, Send> = {
+  gmail: (to, subject, html) => sendViaGmail(to, subject, html, EMAIL_TIMEOUT_MS),
+  resend: sendViaResend,
+  smtp: sendViaSMTP,
+};
+
+/** The providers that are fully set up, in the order they are tried. */
+function providers(): Provider[] {
+  const ready: Provider[] = [];
+  if (gmailSettings().every(Boolean)) ready.push('gmail');
+  if (process.env.RESEND_API_KEY) ready.push('resend');
+  if (smtpSettings().every(Boolean)) ready.push('smtp');
+  return ready;
+}
+
+/** For /health: the provider tried first, `misconfigured` when one is only partly set, or `console` when there is none. */
+export function emailServiceStatus(): Provider | 'misconfigured' | 'console' {
+  const partly = [gmailSettings(), smtpSettings()].some((s) => s.some(Boolean) && !s.every(Boolean));
+  return providers()[0] ?? (partly ? 'misconfigured' : 'console');
+}
+
 /**
- * One rule for every email (codes, resets, orders, digests): Resend only when
- * its key is set, falling back to SMTP if Resend fails; otherwise SMTP.
+ * One rule for every email (codes, resets, orders, digests): the first provider
+ * that is set up, then the next one if it fails.
  */
 async function sendEmail(to: string, rawSubject: string, html: string): Promise<void> {
   const subject = safeSubject(rawSubject);
-  if (process.env.RESEND_API_KEY) {
+  const ready = providers();
+  for (const [i, provider] of ready.entries()) {
     try {
-      return await sendViaResend(to, subject, html);
-    } catch (resendErr) {
-      if (!smtpSettings().every(Boolean)) throw resendErr;
-      logger.warn({ err: (resendErr as Error).message, to }, 'Resend failed — falling back to SMTP');
-      return sendViaSMTP(to, subject, html);
+      return await SEND[provider](to, subject, html);
+    } catch (err) {
+      if (i === ready.length - 1) throw err;
+      logger.error({ err: (err as Error).message, provider, next: ready[i + 1] }, 'Email provider failed: trying the next one');
     }
   }
-
-  if (smtpSettings().every(Boolean)) {
-    return sendViaSMTP(to, subject, html);
+  if (gmailSettings().some(Boolean)) {
+    throw new Error('Gmail is partially configured. Set GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, and GMAIL_REFRESH_TOKEN.');
   }
   if (smtpSettings().some(Boolean)) {
     throw new Error('SMTP is partially configured. Set SMTP_HOST, SMTP_USER, and SMTP_PASS.');
@@ -109,12 +134,12 @@ async function sendEmail(to: string, rawSubject: string, html: string): Promise<
 
   // Dev-only console fallback
   if (process.env.NODE_ENV !== 'production') {
-    console.warn('\n⚠️  No email provider configured (set RESEND_API_KEY or SMTP_*)');
+    console.warn('\n⚠️  No email provider configured (set GMAIL_*, RESEND_API_KEY or SMTP_*)');
     console.log(`📧  To: ${to} | Subject: ${subject}\n`);
     return;
   }
 
-  throw new Error('Email provider not configured. Set RESEND_API_KEY or SMTP_* in .env');
+  throw new Error('Email provider not configured. Set GMAIL_*, RESEND_API_KEY or SMTP_*');
 }
 
 // ── Public functions ──────────────────────────────────────────────────────────
@@ -198,4 +223,4 @@ export async function sendCustomEmail(to: string, subject: string, html: string)
   await sendEmail(to, subject, html);
 }
 
-module.exports = { sendOtpEmail, sendPasswordResetEmail, sendOrderConfirmation, sendCustomEmail, escapeHtml, safeSubject };
+module.exports = { sendOtpEmail, sendPasswordResetEmail, sendOrderConfirmation, sendCustomEmail, escapeHtml, safeSubject, emailServiceStatus };
