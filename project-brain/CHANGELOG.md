@@ -18,6 +18,16 @@
 - Design options, step 3 (DECISIONS 2026-12-30): with Premium, 23 section types can be used up to five times each, such as
   two photo sections. On Free, visitors see the first of each type. Flag `section_copies`.
 
+## 2026-12-30 — Push notifications can be turned on again
+
+- Second part of the readiness audit branch (pull request 479): NB-527, NB-528 and NB-529. Saving a browser for push always failed;
+  `migrate119` adds the missing column and unique address. Turning push off called a path that did not exist.
+- Settings shows push as on only when it is saved for this account. Signing out turns it off on that device, so the next person
+  on a shared phone does not see someone else's notifications; the banner offers it again after signing in.
+- The server only sends to known browser push services (`backend/lib/pushEndpoint.ts`).
+- Push also stops when a different person signs in on the same browser, and on every device after "sign out everywhere" or a
+  password change or reset. A device is saved again when the same person signs back in.
+
 ## 2026-12-25 — Choose a layout for the cards of a website section
 
 - Design options, step 2 (DECISIONS 2026-12-25): 18 section types can show their cards as a grid or a list on every level,

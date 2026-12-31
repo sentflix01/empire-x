@@ -73,11 +73,16 @@ export async function revokeTokenId(jti: string, expiresAtUnix: number): Promise
   await mirrorToRedis(`revoked:${jti}`, ttl, '1');
 }
 
-/** Revokes every token issued to the user before now (logout-all, password change, deletion). */
+/**
+ * Revokes every token issued to the user before now (logout-all, password change, ban, deletion), and
+ * stops push on all their devices: a lost phone must not keep showing messages. A device saves itself
+ * again when the person signs in on it (frontend-next/lib/push.ts).
+ */
 export async function revokeAllSessions(userId: string): Promise<void> {
   const now = Math.floor(Date.now() / 1000);
   await setValue(`revoke_before:${userId}`, now, SEVEN_DAYS);
   await mirrorToRedis(`revoke_before:${userId}`, SEVEN_DAYS, String(now));
+  await pool.query('DELETE FROM push_subscriptions WHERE user_id = $1', [userId]);
 }
 
 /**

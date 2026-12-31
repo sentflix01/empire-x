@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **603** across **70** mounted modules · Generated: 2026-12-30
+> Endpoints: **604** across **70** mounted modules · Generated: 2026-12-31
 
 | Legend | Meaning |
 |---|---|
@@ -65,7 +65,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`profiles`](#profiles--profiles) (11)
 - [`proxy`](#proxy--public-proxy-route) (1)
 - [`publishAcknowledgements`](#publishacknowledgements--before-you-publish-owner-decision) (2)
-- [`push`](#push--push) (3)
+- [`push`](#push--push) (4)
 - [`referral`](#referral--referral) (3)
 - [`returns`](#returns--returns) (6)
 - [`reviews`](#reviews--reviews) (4)
@@ -796,9 +796,10 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/push/vapid-public-key` | 🌐 public | routes/push.ts:54 |
-| `POST` | `/api/push/subscribe` | 🔒 auth | routes/push.ts:59 |
-| `DELETE` | `/api/push/unsubscribe` | 🔒 auth | routes/push.ts:74 |
+| `GET` | `/api/push/vapid-public-key` | 🌐 public | routes/push.ts:58 |
+| `POST` | `/api/push/subscribe` | 🔒 auth | routes/push.ts:63 |
+| `DELETE` | `/api/push/unsubscribe` | 🔒 auth | routes/push.ts:106 |
+| `DELETE` | `/api/push/subscribe` | 🔒 auth | routes/push.ts:109 |
 
 ## referral — referral
 

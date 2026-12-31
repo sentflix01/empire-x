@@ -2,12 +2,10 @@
 import React, { useState, useEffect } from "react";
 import { Bell, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getPushPermission, subscribeToPush } from "@/lib/push";
+import { PUSH_BANNER_DISMISSED_KEY as DISMISSED_KEY, getPushPermission, isPushOn, subscribeToPush } from "@/lib/push";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/lib/AuthContext";
-
-const DISMISSED_KEY = "nodbusiness_push_banner_dismissed";
 
 export default function PushPermissionBanner() {
   const { t } = useTranslation();
@@ -16,23 +14,27 @@ export default function PushPermissionBanner() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    // Show only if: push supported, not yet granted/denied, not dismissed
+    // Show only if: signed in, push supported and not blocked, not on for this account, not dismissed.
+    // Signing out turns push off on the device, so this also offers it again after signing back in.
+    setVisible(false);
+    if (!user?.id || isPushOn(user.id)) return;
     const perm = getPushPermission();
     const dismissed = localStorage.getItem(DISMISSED_KEY);
-    if (perm === "default" && !dismissed) {
+    if ((perm === "default" || perm === "granted") && !dismissed) {
       // Small delay so it doesn't pop instantly on page load
       const t = setTimeout(() => setVisible(true), 3000);
       return () => clearTimeout(t);
     }
-  }, []);
+  }, [user?.id]);
 
   // Push subscriptions belong to a visitor's browser, not the isolated Demo
   // session. Keep the permission prompt out of Demo practice.
   if (!visible || user?.demo_session_active) return null;
 
   const handleEnable = async () => {
+    if (!user?.id) return;
     setLoading(true);
-    const ok = await subscribeToPush();
+    const ok = await subscribeToPush(user.id);
     setLoading(false);
     if (ok) {
       toast.success(t('push.enabled'));
