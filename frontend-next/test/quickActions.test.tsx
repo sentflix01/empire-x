@@ -1,5 +1,5 @@
 /**
- * The quick actions button and its menu (DECISIONS 2026-12-30, "Quick actions button").
+ * The quick actions button and its menu (DECISIONS 2026-12-30, "Quick actions button", and 2026-12-31).
  */
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -9,7 +9,7 @@ const state = vi.hoisted(() => ({
   pathname: '/marketplace',
   user: { id: 'u1', has_business: true } as { id: string; has_business?: boolean } | null,
   flags: {} as Record<string, boolean>,
-  waiting: 0,
+  unread: 0,
   overview: vi.fn(),
   postStory: vi.fn(),
 }));
@@ -26,7 +26,7 @@ vi.mock('react-i18next', () => ({
 vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ user: state.user }) }));
 vi.mock('@/lib/api/client', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
 vi.mock('@/lib/useFeatureFlag', () => ({ useFeatureFlag: (route: string, fallback: boolean) => state.flags[route] ?? fallback }));
-vi.mock('@/lib/useBusinessWaiting', () => ({ useKnownBusinessWaiting: () => state.waiting }));
+vi.mock('@/lib/useMessagesBadge', () => ({ useKnownUnreadChats: () => state.unread }));
 vi.mock('@/lib/postStory', () => ({ postStory: state.postStory, STORY_ADDED_EVENT: 'nodbusiness:story-added' }));
 vi.mock('@/lib/api/businessOverview', async (original) => ({ ...(await original<object>()), fetchBusinessOverview: state.overview }));
 
@@ -36,39 +36,106 @@ import { takePageAction } from '@/lib/quickActions';
 const plus = () => screen.getByRole('button', { name: /^quickActions\.title/ });
 const openMenu = () => { fireEvent.click(plus()); return screen.getByRole('dialog', { name: 'quickActions.title' }); };
 const links = (menu: HTMLElement) => within(menu).getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href')]);
-const shop = (id: string, website: string | null) => ({ id, name: id, website: website ? { id: website, slug: null, section_types: [] } : null });
+type Extra = { sections?: string[]; state?: string; live?: boolean };
+const shop = (id: string, website: string | null, { sections = [], state: website_state = website ? 'live' : 'no_website', live = true }: Extra = {}) => (
+  { id, name: id, live, website_state, website: website ? { id: `id-${website}`, slug: website, section_types: sections } : null });
+const owns = (businesses: ReturnType<typeof shop>[], products = 3) => state.overview.mockResolvedValue({ businesses, products });
+const story = () => screen.getByTestId('quick-story-file');
+const addFile = () => { const file = new File(['x'], 'x.png', { type: 'image/png' }); fireEvent.change(story(), { target: { files: [file] } }); return file; };
 
 beforeEach(() => {
   localStorage.clear();
   localStorage.setItem('nodbusiness_page_guide_enabled', 'true');
-  Object.assign(state, { pathname: '/marketplace', user: { id: 'u1', has_business: true }, flags: {}, waiting: 0 });
-  state.overview.mockReset().mockResolvedValue({ businesses: [shop('Cafe', 'site 1')] });
+  Object.assign(state, { pathname: '/marketplace', user: { id: 'u1', has_business: true }, flags: {}, unread: 0 });
+  state.overview.mockReset();
+  owns([shop('Cafe', 'cafe')]);
   state.postStory.mockReset().mockResolvedValue(undefined);
   takePageAction('post'); takePageAction('message');
 });
 afterEach(cleanup);
 
 describe('quick actions menu', () => {
-  it('gives an owner orders, product, post, website and analytics', async () => {
+  it('gives an owner product, messages, story, their list and their site, in that order', async () => {
     render(<AiAssistant />);
     const menu = openMenu();
     expect(menu).toHaveAttribute('aria-modal', 'true');
-    await waitFor(() => expect(links(menu)).toEqual([
-      ['nav.orders', '/orders?tab=selling'],
+    await within(menu).findByText('business.products');
+    expect(within(menu).getAllByRole('listitem').map((li) => li.textContent)).toEqual(
+      ['myBusiness.addProduct', 'nav.messages', 'quickActions.addBusinessStory', 'business.products', 'profile.viewSite']);
+    expect(links(menu)).toEqual([
       ['myBusiness.addProduct', '/products/create'],
-      ['quickActions.createPost', '/feed'],
-      ['myBusiness.editWebsite', '/showroom/create?edit=site%201'],
-      ['common.analytics', '/analytics'],
-    ]));
+      ['nav.messages', '/messages'],
+      ['business.products', '/business/inventory'],
+      ['profile.viewSite', '/showroom/cafe?view=visitor'],
+    ]);
   });
 
-  it('shows the number waiting, and Orders opens exactly those orders', () => {
-    state.waiting = 12;
+  it('shows the unread chats on Messages', () => {
+    state.unread = 12;
     render(<AiAssistant />);
-    expect(plus()).toHaveAccessibleName('quickActions.title, myBusiness.cardWaiting 9+');
-    expect(plus().textContent).toBe('9+');
-    const orders = within(openMenu()).getByRole('link', { name: /^nav\.orders ?, myBusiness\.cardWaiting 9\+/ });
-    expect(orders).toHaveAttribute('href', '/orders?tab=selling&todo=waiting');
+    expect(plus()).toHaveAccessibleName('quickActions.title');
+    expect(within(openMenu()).getByRole('link', { name: /^nav\.messages ?, quickActions\.unread 9\+/ })).toBeInTheDocument();
+  });
+
+  it('names the list after what the owner has', async () => {
+    const services = { sections: ['hero', 'services'] };
+    owns([shop('Salon', 'salon', services)], 0);
+    render(<AiAssistant />);
+    let menu = openMenu();
+    expect((await within(menu).findByText('quickActions.services')).closest('a')).toHaveAttribute('href', '/showroom/create?edit=id-salon&section=services');
+    fireEvent.keyDown(menu, { key: 'Escape' });
+
+    owns([shop('Salon', 'salon', services), shop('Cafe', 'cafe'), shop('Gone', 'gone', { ...services, state: 'taken_down' })], 2);
+    menu = openMenu();
+    fireEvent.click(await within(menu).findByRole('button', { name: 'quickActions.productsAndServices' }));
+    expect(within(menu).getByText('quickActions.productsOrServices')).toBeInTheDocument();
+    expect(links(menu)).toEqual([
+      ['business.products', '/business/inventory'],
+      ['quickActions.servicesOf Salon', '/showroom/create?edit=id-salon&section=services'],
+    ]);
+  });
+
+  it.each([
+    ['none', shop('Cafe', null), 'myBusiness.makeWebsite', '/showroom/create?step=3'],
+    ['a draft', shop('Cafe', 'cafe', { state: 'draft' }), 'quickActions.finishDraft', '/showroom/create?edit=id-cafe'],
+    ['one taken down', shop('Cafe', 'cafe', { state: 'taken_down' }), 'quickActions.takenDown', '/showrooms/id-cafe'],
+  ])('with %s for a website, says what to do instead', async (_name, business, label, href) => {
+    owns([business]);
+    render(<AiAssistant />);
+    expect((await within(openMenu()).findByText(label)).closest('a')).toHaveAttribute('href', href);
+  });
+
+  it('posts the story as the business', async () => {
+    render(<AiAssistant />);
+    const menu = openMenu();
+    await within(menu).findByText('business.products');
+    const picker = vi.spyOn(story(), 'click');
+    fireEvent.click(within(menu).getByRole('button', { name: 'quickActions.addBusinessStory' }));
+    expect(picker).toHaveBeenCalledTimes(1);
+    const file = addFile();
+    await waitFor(() => expect(state.postStory).toHaveBeenCalledWith(file, 'Cafe'));
+  });
+
+  it('asks which business a story is for, and offers the plan where nobody would see it', async () => {
+    owns([shop('Cafe', 'cafe'), shop('Salon', 'salon', { live: false })]);
+    render(<AiAssistant />);
+    const menu = openMenu();
+    await within(menu).findByText('business.products');
+    fireEvent.click(within(menu).getByRole('button', { name: 'quickActions.addBusinessStory' }));
+    expect(links(menu)).toEqual([['quickActions.nameNeedsPlan Salon', '/business/subscription?businessId=Salon']]);
+    fireEvent.click(within(menu).getByRole('button', { name: 'Cafe' }));
+    const file = addFile();
+    await waitFor(() => expect(state.postStory).toHaveBeenCalledWith(file, 'Cafe'));
+  });
+
+  it('never posts a business story as the person while the businesses are unknown', async () => {
+    state.overview.mockReturnValue(new Promise(() => undefined));
+    render(<AiAssistant />);
+    const menu = openMenu();
+    const picker = vi.spyOn(story(), 'click');
+    fireEvent.click(within(menu).getByRole('button', { name: 'quickActions.addBusinessStory' }));
+    expect(picker).not.toHaveBeenCalled();
+    expect(within(menu).getByText('quickActions.loading')).toBeInTheDocument();
   });
 
   it('gives someone without a business post, story, message and starting one, and asks for no overview', () => {
@@ -91,23 +158,37 @@ describe('quick actions menu', () => {
     expect(within(openMenu()).queryByText('quickActions.addStory')).toBeNull();
   });
 
-  it('asks which business when there are several, and Back returns', async () => {
-    state.overview.mockResolvedValue({ businesses: [shop('Cafe', 's1'), shop('Salon', null)] });
+  it('asks which site to view when there are several, and Back returns', async () => {
+    owns([shop('Cafe', 'cafe'), shop('Salon', null), shop('Gym', 'gym', { state: 'draft' })]);
     render(<AiAssistant />);
     const menu = openMenu();
-    fireEvent.click(await within(menu).findByRole('button', { name: 'myBusiness.editWebsite' }));
-    expect(links(menu)).toEqual([['Cafe', '/showroom/create?edit=s1'], ['quickActions.noWebsiteYet Salon', '/showroom/create?step=3']]);
+    await within(menu).findByText('business.products');
+    fireEvent.click(within(menu).getByRole('button', { name: 'profile.viewSite' }));
+    expect(within(menu).getByText('quickActions.whichBusiness')).toBeInTheDocument();
+    expect(links(menu)).toEqual([
+      ['Cafe', '/showroom/cafe?view=visitor'],
+      ['quickActions.noWebsiteYet Salon', '/showroom/create?step=3'],
+      ['quickActions.draftOf Gym', '/showroom/create?edit=id-gym'],
+    ]);
     expect(within(menu).getByText('Cafe').closest('a')).toHaveFocus();
     fireEvent.click(within(menu).getByRole('button', { name: 'quickActions.back' }));
-    expect(within(menu).getByText('nav.orders')).toBeInTheDocument();
+    expect(within(menu).getByText('nav.messages')).toBeInTheDocument();
   });
 
-  it('opens My business for the website when the businesses cannot be loaded', async () => {
-    state.overview.mockRejectedValue(new Error('offline'));
+  it('says so when the businesses cannot be loaded, and tries again', async () => {
+    state.overview.mockRejectedValueOnce(new Error('offline'));
     render(<AiAssistant />);
     const menu = openMenu();
-    await waitFor(() => expect(state.overview).toHaveBeenCalled());
-    expect(within(menu).getByText('myBusiness.editWebsite').closest('a')).toHaveAttribute('href', '/business');
+    fireEvent.click(within(menu).getByRole('button', { name: 'profile.viewSite' }));
+    expect(await within(menu).findByText('quickActions.loadFailed')).toBeInTheDocument();
+    fireEvent.click(within(menu).getByRole('button', { name: 'common.retry' }));
+    expect((await within(menu).findByText('Cafe')).closest('a')).toHaveAttribute('href', '/showroom/cafe?view=visitor');
+  });
+
+  it('gives an owner whose businesses are all gone the menu for people without one', async () => {
+    owns([]);
+    render(<AiAssistant />);
+    expect(await within(openMenu()).findByText('myBusiness.start')).toBeInTheDocument();
   });
 
   it('starts the page guide only after the menu has closed, and focus is back on the button', async () => {
@@ -141,7 +222,7 @@ describe('quick actions menu', () => {
     const file = new File(['x'], 'x.png', { type: 'image/png' });
     fireEvent.change(input, { target: { files: [file] } });
     await waitFor(() => expect(added).toHaveBeenCalledTimes(1));
-    expect(state.postStory).toHaveBeenCalledWith(file);
+    expect(state.postStory).toHaveBeenCalledWith(file, null);
     window.removeEventListener('nodbusiness:story-added', added);
   });
 

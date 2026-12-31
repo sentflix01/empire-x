@@ -5,7 +5,7 @@
  * tells the server, so the sender sees ✓✓. Live through the socket, with a
  * slow poll as a fallback.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import client from '@/lib/api/client';
 import { connectSocket, getSocket } from '@/lib/socket';
 
@@ -22,6 +22,18 @@ function fetchUnreadCounts(): Promise<Partial<UnreadCounts> | null> {
   return promise;
 }
 
+// The last number, for other parts of the screen: the layout asks the API, the rest only reads it.
+let known: { userId: string; chats: number } | null = null;
+const readers = new Set<() => void>();
+const publish = (next: { userId: string; chats: number }) => { known = next; readers.forEach((read) => read()); };
+const subscribe = (read: () => void) => { readers.add(read); return () => { readers.delete(read); }; };
+
+/** The unread chats useMessagesBadge last got for this person, without asking again; 0 until there is a number. */
+export function useKnownUnreadChats(userId: string | null | undefined): number {
+  const last = useSyncExternalStore(subscribe, () => known, () => null);
+  return userId && last?.userId === userId ? last.chats : 0;
+}
+
 export function useMessagesBadge(userId: string | null | undefined): UnreadCounts {
   const [counts, setCounts] = useState<UnreadCounts>({ chats: 0, messages: 0, requests: 0 });
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -31,7 +43,11 @@ export function useMessagesBadge(userId: string | null | undefined): UnreadCount
     let active = true;
     const load = () => {
       fetchUnreadCounts()
-        .then((data) => { if (active && data) setCounts({ chats: data.chats ?? 0, messages: data.messages ?? 0, requests: data.requests ?? 0 }); })
+        .then((data) => {
+          if (!active || !data) return;
+          setCounts({ chats: data.chats ?? 0, messages: data.messages ?? 0, requests: data.requests ?? 0 });
+          publish({ userId, chats: data.chats ?? 0 });
+        })
         .catch(() => undefined);
     };
     const loadSoon = () => { if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(load, 300); };
