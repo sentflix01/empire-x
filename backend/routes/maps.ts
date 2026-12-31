@@ -2,9 +2,10 @@ import { Router } from 'express';
 import type { Request, Response } from 'express';
 import pool from '../db/pool';
 import { optionalAuth } from '../middleware/auth';
+import { placesSharedWith } from '../lib/locationSharing';
 import { ownerActiveSql, productNotPrivateSql } from '../lib/siteVisibility';
 import {
-  clampRadiusKm, gridDistanceKm, privacyDistanceKm, protectCoordinates, roundedDistanceKm, snapPoint, snappedCoordinateSql,
+  clampRadiusKm, gridDistanceKm, privacyDistanceKm, protectCoordinates, roundedDistanceKm, snapPoint, snapToGrid, snappedCoordinateSql,
   type GeoPoint,
 } from '../lib/locationPrivacy';
 
@@ -157,7 +158,6 @@ router.get('/nearby', optionalAuth, async (req: Request, res: Response) => {
   const results: Record<string, unknown[]> = {};
   const realProductFilter = (req.realOnly ? 'AND seller_id IN (SELECT id FROM users WHERE is_seed=FALSE AND is_demo=FALSE)' : '') + (req.user ? '' : ` AND ${productNotPrivateSql('products')}`);
   const realBusinessFilter = (req.realOnly ? 'AND owner_id IN (SELECT id FROM users WHERE is_seed=FALSE AND is_demo=FALSE)' : '') + (req.user ? '' : " AND visibility = 'public'");
-  const realPeopleJoin = req.realOnly ? 'JOIN users u ON u.id=up.user_id AND u.is_seed=FALSE AND u.is_demo=FALSE' : '';
 
   try {
     if (type === 'all' || type === 'products') {
@@ -174,28 +174,17 @@ router.get('/nearby', optionalAuth, async (req: Request, res: Response) => {
       );
       results.businesses = protectRows(attachDistances(rows, viewer).filter((r) => r.distance_km <= radiusKm).slice(0, lim));
     }
-    // People are personal content: signed-in users only. Their coordinates never
-    // leave the server: each person gets a distance rounded up to 0.5 km. People
-    // who turned off "appear in search", and anyone blocked either way, are left out.
+    // People: only friends who share their location with this viewer (lib/locationSharing.ts), so guests get none.
+    // Their position was rounded to about 1 km before it was saved; the distance is rounded up to 0.5 km.
     // The filter and the nearest-first order use the distance between grid
     // cells (viewer and person both snapped), ties broken by user id, so
     // probing from chosen points cannot place anyone inside their cell (NB-006).
     if (req.user && (type === 'all' || type === 'people')) {
-      const { rows } = await pool.query(
-        `SELECT up.user_id,up.display_name,up.avatar_url,up.headline,up.is_verified,up.latitude,up.longitude
-         FROM user_profiles up ${realPeopleJoin}
-         WHERE up.latitude IS NOT NULL AND up.longitude IS NOT NULL
-           AND up.user_id <> $2
-           AND COALESCE(up.searchable, TRUE)
-           AND NOT EXISTS (SELECT 1 FROM blocks sb WHERE (sb.blocker_id=$2 AND sb.blocked_id=up.user_id) OR (sb.blocker_id=up.user_id AND sb.blocked_id=$2))
-         ORDER BY ABS(${snappedCoordinateSql('up.latitude')} - $3::float) + ABS(${snappedCoordinateSql('up.longitude')} - $4::float), up.user_id
-         LIMIT $1`,
-        [lim * 3, req.user.id, cell.lat, cell.lon],
-      );
+      const rows = await placesSharedWith(req.user.id, req.realOnly);
       results.people = rows
         .map((r) => ({
           row: r,
-          gridKm: gridDistanceKm(viewer, { lat: parseFloat(r.latitude), lon: parseFloat(r.longitude) }),
+          gridKm: gridDistanceKm(viewer, { lat: r.latitude, lon: r.longitude }),
         }))
         .filter(({ gridKm }) => Number.isFinite(gridKm) && gridKm <= radiusKm)
         .sort((a, b) => a.gridKm - b.gridKm || String(a.row.user_id).localeCompare(String(b.row.user_id)))
@@ -206,10 +195,14 @@ router.get('/nearby', optionalAuth, async (req: Request, res: Response) => {
           avatar_url: row.avatar_url,
           headline: row.headline,
           is_verified: row.is_verified,
+          latitude: snapToGrid(row.latitude),
+          longitude: snapToGrid(row.longitude),
+          located_at: row.located_at,
           distance_km: roundedDistanceKm(gridKm),
           distance_approx: true,
         }));
     }
+    if (results.people) res.set('Cache-Control', 'private, no-store');
     res.json(results);
   } catch { res.status(500).json({ error: 'Failed to fetch nearby data' }); }
 });

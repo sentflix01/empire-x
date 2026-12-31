@@ -26,6 +26,7 @@ import { isGuestBrowsablePath } from "@/lib/publicPaths";
 import { useFeatureFlag } from "@/lib/useFeatureFlag";
 import LanguagePickerDialog, { useLanguageShort } from "@/components/i18n/LanguagePicker";
 import PhoneSettingsMenu from "@/components/layout/PhoneSettingsMenu";
+import SharedPlaceUpdater from "@/components/map/SharedPlaceUpdater";
 import { HEX, IDENTITY } from '@/lib/colorTokens';
 import { isServerRenderedPublicPage } from '@/lib/serverRenderedPages';
 // AccountSettings popup replaced by /settings navigation
@@ -512,6 +513,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
 
   return (
     <div className="min-h-[100dvh] bg-background flex flex-col">
+      {hasSignedInUser && user && <SharedPlaceUpdater userId={String(user.id)} />}
       {/* ── Header ── */}
       <header data-page-guide="app-header" className="sticky top-0 z-50 bg-background/80 backdrop-blur-xl border-b border-border">
         <div className="w-full px-4 h-14 flex items-center gap-3">

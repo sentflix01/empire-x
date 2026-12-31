@@ -2865,7 +2865,10 @@
       "approvedBody": "Your request was approved. Your customers were notified, and the business and its website will be deleted on {{date}}.",
       "rejectedTitle": "Your last request was not approved",
       "reviewNote": "Note from Nodbusiness: {{note}}"
-    }
+    },
+    "addressPublicNote": "Anyone who can open your business page can see this address. If you also live here, people can work out where you live.",
+    "addressHiddenNote": "Your street address is hidden. The map shows only an area of about 1 km.",
+    "addressSeparate": "Your personal location is a separate setting in Privacy & Security."
   },
   "businessesPage": {
     "showMore_one": "Show {{count}} more",
@@ -5336,6 +5339,14 @@
       "productReviewWrite": {
         "title": "Write a review",
         "description": "Give stars and a few words here."
+      },
+      "privacyLocation": {
+        "title": "Who sees your location",
+        "description": "Private unless you change it. Share your area with all friends, or only the friends you pick."
+      },
+      "mapFullScreen": {
+        "title": "Full-screen map",
+        "description": "Open the map on the whole screen to see businesses and the friends who share their location with you."
       }
     }
   },
@@ -8313,5 +8324,65 @@
     "someone": "Someone",
     "hiddenPosts": "Only approved followers can see these posts.",
     "hiddenWaiting": "Your request is waiting for an answer."
+  },
+  "locationSharing": {
+    "title": "My location",
+    "legend": "Who can see my location",
+    "loading": "Loading…",
+    "loadFailed": "Your location setting could not load. Reload the page to try again.",
+    "member": "Member",
+    "whoNow": "Who can see you now",
+    "nobody": "Nobody can see your location.",
+    "allFriends_one": "All your friends ({{count}})",
+    "allFriends_other": "All your friends ({{count}})",
+    "lastUpdate": "Last updated {{time}}.",
+    "noPlace": "No location is shown right now.",
+    "updateNow": "Update now",
+    "private": "Private",
+    "privateHint": "Nobody sees your location. This is the default.",
+    "friends": "Friends only",
+    "friendsHint": "All your friends: people you follow who also follow you.",
+    "selected": "Selected friends only",
+    "selectedHint": "Only the friends you pick by name.",
+    "pick": "Pick friends",
+    "search": "Search friends",
+    "savePicked_one": "Share with {{count}} friend",
+    "savePicked_other": "Share with {{count}} friends",
+    "notSaved": "Not saved yet.",
+    "pickOne": "Pick at least one friend.",
+    "noFriends": "You have no friends to pick yet. Friends are people you follow who also follow you.",
+    "findFriends": "Find friends",
+    "ruleArea": "Friends see your area, about 1 km wide, never your exact place.",
+    "ruleOpen": "It updates only while you use the app, on this device. After 24 hours without an update it disappears.",
+    "ruleEnd": "Private deletes your saved location at once. Unfollowing or blocking a friend stops sharing with them.",
+    "ruleBusiness": "Your business address is separate, even at the same place. Change it in Edit business.",
+    "saved": "Location setting saved",
+    "nowPrivate": "Your location is private",
+    "updated": "Location updated",
+    "blocked": "We could not get your location, so nothing changed. Allow location for this site in your browser and try again.",
+    "saveFailed": "Could not save this setting"
+  },
+  "fullMap": {
+    "title": "Full-screen map",
+    "open": "Open full-screen map",
+    "close": "Close full-screen map",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "show": "Show on the map",
+    "all": "All",
+    "businesses": "Businesses",
+    "friends": "Friends",
+    "business": "Business",
+    "product": "Product",
+    "you": "You",
+    "loading": "Loading the map…",
+    "failed": "Some places could not load. Close the map and open it again.",
+    "noFriends": "No friends share their location with you right now.",
+    "noBusinesses": "No businesses or products within {{km}} km.",
+    "nothing": "Nothing to show within {{km}} km.",
+    "seenBy_one": "{{count}} friend can see your area.",
+    "seenBy_other": "{{count}} friends can see your area.",
+    "hidden": "Nobody can see your location.",
+    "change": "Change"
   }
 }

@@ -22,6 +22,7 @@ import { DEFAULT_MARKER_ICON, LEAFLET_CSS, MARKER_CLUSTER_CSS, pinIconUrl, type 
 import type * as ReactLeaflet from "react-leaflet";
 import type { LeafletMouseEvent } from "leaflet";
 import ProfilePin from "@/components/map/ProfilePin";
+import FullScreenMap, { FullScreenButton } from "@/components/map/FullScreenMap";
 import { useTranslation } from "react-i18next";
 
 import { firstImage } from "@/lib/spotlightTiles";
@@ -99,7 +100,7 @@ function makeLabeledIcon(label: string, color: PinColor = "blue") {
   if (!L) return undefined;
   return new L.DivIcon({
     className: "",
-    html: `<div style="position:relative;width:120px;height:41px;overflow:visible;margin-left:-47px;">${bubbleHtml}${pinHtml}</div>`,
+    html: `<div style="position:relative;width:120px;height:41px;overflow:visible;">${bubbleHtml}${pinHtml}</div>`,
     iconSize:   [120, 41],
     iconAnchor: [60, 41],
   });
@@ -246,6 +247,9 @@ function NearbyMap() {
   // hoverCard driven by mouseover
   const [hoverCard, setHoverCard] = useState<HoverCardData | null>(null);
 
+  const [fullScreen, setFullScreen] = useState(false);
+  const closeFullScreen = useCallback(() => setFullScreen(false), []);
+
   const mapRef = useRef<Leaflet.Map | null>(null);
 
   // Load Leaflet async — only runs client-side, sets leafletReady when done
@@ -321,6 +325,7 @@ function NearbyMap() {
 
   return (
     <div className="max-w-4xl mx-auto">
+      {map && fullScreen && <FullScreenMap parts={map} makeIcon={makeLabeledIcon} center={center} me={location} radiusKm={radiusKm} onClose={closeFullScreen} />}
 
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
@@ -362,6 +367,8 @@ function NearbyMap() {
             <span className="text-primary" aria-hidden="true">👆</span> {t("nearby.pinHint")}
           </span>
         </div>
+
+        {map && <FullScreenButton onClick={() => { setHoverCard(null); setFullScreen(true); }} />}
 
         {!map ? (
           <MapLoadingFallback />

@@ -87,29 +87,26 @@ describe('businesses column names', () => {
     expect(response.body.businesses[0]).toMatchObject({ name: 'Shop', business_name: 'Shop' });
   });
 
-  it('nearby people never returns coordinates and filters hidden and blocked people', async () => {
+  it('nearby people are friends who share their place, rounded to about 1 km', async () => {
     const viewer = '00000000-0000-4000-8000-000000000001';
     pool.query.mockResolvedValueOnce({ rows: [
-      { user_id: 'p1', display_name: 'Near', latitude: '9.0027', longitude: '38.75' },
-      { user_id: 'p2', display_name: 'Far', latitude: '9.0200', longitude: '38.75' },
-      { user_id: 'p3', display_name: 'Out', latitude: '10.0', longitude: '38.75' },
+      { user_id: 'p1', display_name: 'Near', latitude: 9.0027, longitude: 38.75 },
+      { user_id: 'p2', display_name: 'Far', latitude: 9.02, longitude: 38.75 },
+      { user_id: 'p3', display_name: 'Out', latitude: 10.0, longitude: 38.75 },
     ] });
     const response = await request(buildApp())
       .get('/api/maps/nearby?lat=9&lon=38.75&type=people&radius=10')
       .set('x-test-user', viewer);
     expect(response.status).toBe(200);
     const [sql, params] = pool.query.mock.calls[0];
-    expect(sql).toMatch(/COALESCE\(up\.searchable, TRUE\)/);
-    expect(sql).toMatch(/FROM blocks sb WHERE \(sb\.blocker_id=\$2 AND sb\.blocked_id=up\.user_id\) OR \(sb\.blocker_id=up\.user_id AND sb\.blocked_id=\$2\)/);
-    expect(params[1]).toBe(viewer);
+    expect(sql).toMatch(/FROM location_sharing ls/); // who is in it: test/db/locationSharing.db.test.js
+    expect(params).toEqual([viewer]);
+    expect(response.headers['cache-control']).toBe('private, no-store');
     expect(response.body.people).toEqual([
       expect.objectContaining({ user_id: 'p1', distance_km: 0.5, distance_approx: true }),
       expect.objectContaining({ user_id: 'p2', distance_km: 2.5, distance_approx: true }),
     ]);
-    for (const person of response.body.people) {
-      expect(person).not.toHaveProperty('latitude');
-      expect(person).not.toHaveProperty('longitude');
-    }
+    expect(response.body.people.map((p) => p.latitude)).toEqual([9, 9.02]);
   });
 
   // NB-006 / DECISIONS 2026-12-09 decision 4: three probe positions and any
@@ -121,7 +118,7 @@ describe('businesses column names', () => {
       const out = [];
       for (const [lat, lon] of probes) {
         for (const radius of ['0.01', '1', '1.5', '2']) {
-          pool.query.mockResolvedValueOnce({ rows: [{ user_id: 'v', display_name: 'V', latitude: victim[0], longitude: victim[1] }] });
+          pool.query.mockResolvedValueOnce({ rows: [{ user_id: 'v', display_name: 'V', latitude: Number(victim[0]), longitude: Number(victim[1]) }] });
           const res = await request(buildApp()).get(`/api/maps/nearby?lat=${lat}&lon=${lon}&type=people&radius=${radius}`).set('x-test-user', viewer);
           out.push(JSON.stringify(res.body.people));
         }
@@ -131,16 +128,12 @@ describe('businesses column names', () => {
     const cornerA = await answers(['9.0050100', '38.7450100']);
     const cornerB = await answers(['9.0149900', '38.7549900']);
     expect(cornerB).toEqual(cornerA);
-    // The candidate query is ordered by the snapped cell, not the exact pin.
-    const [sql, params] = pool.query.mock.calls[0];
-    expect(sql).toContain('ROUND(CAST(up.latitude AS NUMERIC), 2)::float8 - $3::float');
-    expect(params.slice(2)).toEqual([9.0, 38.74]);
   });
 
   it('raises a tiny radius to 1 km and caps it at 100 km', async () => {
     const viewer = '00000000-0000-4000-8000-000000000001';
     // 1.11 km away (next cell north): outside 1 km, inside 1.5 km.
-    const row = { user_id: 'n', display_name: 'N', latitude: '9.01', longitude: '38.75' };
+    const row = { user_id: 'n', display_name: 'N', latitude: 9.01, longitude: 38.75 };
     pool.query.mockResolvedValueOnce({ rows: [row] });
     const tiny = await request(buildApp()).get('/api/maps/nearby?lat=9&lon=38.75&type=people&radius=0.01').set('x-test-user', viewer);
     expect(tiny.body.people).toEqual([]);

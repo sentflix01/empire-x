@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **603** across **70** mounted modules · Generated: 2026-12-30
+> Endpoints: **607** across **71** mounted modules · Generated: 2026-12-31
 
 | Legend | Meaning |
 |---|---|
@@ -49,6 +49,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`index`](#index--server-endpoints-indexts) (6)
 - [`internalJobs`](#internaljobs--run-scheduled-jobs-on-request) (1)
 - [`locations`](#locations--live-gps-location-for-enterprise-businesses) (2)
+- [`locationSharing`](#locationsharing--locationsharing) (4)
 - [`loyalty`](#loyalty--the-loyalty-card-website-section-pro-decisions) (6)
 - [`maps`](#maps--maps) (2)
 - [`memberships`](#memberships--the-memberships-website-section-pro-decisions) (3)
@@ -550,14 +551,14 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/readyz` | 🌐 public | index.ts:132 |
 | `GET` | `/api/health` | ⚪ optional | index.ts:357 |
 | `GET` | `/health` | ⚪ optional | index.ts:357 |
-| `GET` | `/api/metrics` | 👑 admin | index.ts:438 |
-| `GET` | `/metrics` | 👑 admin | index.ts:438 |
+| `GET` | `/api/metrics` | 👑 admin | index.ts:439 |
+| `GET` | `/metrics` | 👑 admin | index.ts:439 |
 
 ## internalJobs — run scheduled jobs on request.
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `POST` | `/api/internal/jobs/:name` | 🌐 public | routes/internalJobs.ts:126 |
+| `POST` | `/api/internal/jobs/:name` | 🌐 public | routes/internalJobs.ts:127 |
 
 ## locations — Live GPS location for Enterprise businesses
 
@@ -565,6 +566,15 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 |---|---|---|---|
 | `POST` | `/api/locations/update` | 🔒 auth | routes/locations.ts:36 |
 | `GET` | `/api/locations/:businessId` | ⚪ optional | routes/locations.ts:110 |
+
+## locationSharing — locationSharing
+
+| Method | Path | Auth | Source |
+|---|---|---|---|
+| `GET` | `/api/location-sharing/` | 🔒 auth | routes/locationSharing.ts:15 |
+| `GET` | `/api/location-sharing/friends` | 🔒 auth | routes/locationSharing.ts:20 |
+| `PUT` | `/api/location-sharing/` | 🔒 auth | routes/locationSharing.ts:25 |
+| `PUT` | `/api/location-sharing/position` | 🔒 auth | routes/locationSharing.ts:39 |
 
 ## loyalty — the Loyalty card website section (Pro, DECISIONS
 
@@ -581,8 +591,8 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/maps/nearby/product-search` | ⚪ optional | routes/maps.ts:62 |
-| `GET` | `/api/maps/nearby` | ⚪ optional | routes/maps.ts:147 |
+| `GET` | `/api/maps/nearby/product-search` | ⚪ optional | routes/maps.ts:63 |
+| `GET` | `/api/maps/nearby` | ⚪ optional | routes/maps.ts:148 |
 
 ## memberships — the Memberships website section (Pro, DECISIONS
 
@@ -767,17 +777,17 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/profiles/me` | 🔒 auth | routes/profiles.ts:160 |
-| `GET` | `/api/profiles/by-user/:userId` | ⚪ optional | routes/profiles.ts:176 |
-| `GET` | `/api/profiles/me/follows` | 🔒 auth | routes/profiles.ts:190 |
-| `GET` | `/api/profiles/follows` | 🔒 auth | routes/profiles.ts:197 |
-| `GET` | `/api/profiles/:id` | ⚪ optional | routes/profiles.ts:204 |
-| `GET` | `/api/profiles/` | ⚪ optional | routes/profiles.ts:223 |
-| `POST` | `/api/profiles/` | 🔒 auth | routes/profiles.ts:285 |
-| `PUT` | `/api/profiles/me/upsert` | 🔒 auth | routes/profiles.ts:302 |
-| `PUT` | `/api/profiles/:id` | 🔒 auth | routes/profiles.ts:322 |
-| `PATCH` | `/api/profiles/me/ticker` | 🔒 auth | routes/profiles.ts:341 |
-| `POST` | `/api/profiles/follow/:targetUserId` | 🔒 auth | routes/profiles.ts:371 |
+| `GET` | `/api/profiles/me` | 🔒 auth | routes/profiles.ts:154 |
+| `GET` | `/api/profiles/by-user/:userId` | ⚪ optional | routes/profiles.ts:170 |
+| `GET` | `/api/profiles/me/follows` | 🔒 auth | routes/profiles.ts:184 |
+| `GET` | `/api/profiles/follows` | 🔒 auth | routes/profiles.ts:191 |
+| `GET` | `/api/profiles/:id` | ⚪ optional | routes/profiles.ts:198 |
+| `GET` | `/api/profiles/` | ⚪ optional | routes/profiles.ts:217 |
+| `POST` | `/api/profiles/` | 🔒 auth | routes/profiles.ts:279 |
+| `PUT` | `/api/profiles/me/upsert` | 🔒 auth | routes/profiles.ts:296 |
+| `PUT` | `/api/profiles/:id` | 🔒 auth | routes/profiles.ts:316 |
+| `PATCH` | `/api/profiles/me/ticker` | 🔒 auth | routes/profiles.ts:335 |
+| `POST` | `/api/profiles/follow/:targetUserId` | 🔒 auth | routes/profiles.ts:365 |
 
 ## proxy — Public Proxy Route
 
@@ -848,7 +858,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/search/` | ⚪ optional | routes/search.ts:72 |
+| `GET` | `/api/search/` | ⚪ optional | routes/search.ts:73 |
 
 ## sharePreview — Link-preview data for shared business and product links.
 

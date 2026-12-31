@@ -1,6 +1,6 @@
 # Nodbusiness — API Documentation
 
-Last reviewed: 2026-12-30
+Last reviewed: 2026-12-31
 
 > **Scope:** this guide explains the main flows with examples. It does not
 > list every endpoint. The complete, generated list is
@@ -1128,12 +1128,13 @@ requested type: `products`, `businesses`, `people`. Products and businesses
 carry `latitude`, `longitude` and `distance_km`, protected as described in
 Business location (map pin) below.
 
-**People** are returned to signed-in users only (guests get no `people` key)
-and never with coordinates:
+**People** are friends who share their location with the viewer (see Personal
+location below); guests get no `people` key:
 
 ```json
 { "people": [{ "user_id": "uuid", "display_name": "Abebe", "avatar_url": null,
   "headline": "Designer", "is_verified": false,
+  "latitude": 9.02, "longitude": 38.74, "located_at": "2026-12-31T05:00:00Z",
   "distance_km": 0.5, "distance_approx": true }] }
 ```
 
@@ -1141,11 +1142,31 @@ and never with coordinates:
   distance". The smallest value is `0.5`, shown as "< 0.5 km". Results are
   sorted nearest first (ties by user id) and filtered by `radius` on the
   server, both on the distance between grid cells (see Location grid below).
-- Left out: the viewer, people who turned off "appear in search"
-  (`user_profiles.searchable = false`), and anyone the viewer blocked or who
-  blocked the viewer — the same rules as people in `/api/search`.
+- `latitude` and `longitude` are rounded to about 1 km. The exact place is never
+  stored. With people in it the answer is `Cache-Control: private, no-store`.
 
-See [DECISIONS.md](../../project-brain/DECISIONS.md) (2026-11-12).
+See [DECISIONS.md](../../project-brain/DECISIONS.md) (2026-12-31, which replaced
+the 2026-11-12 rule for friends only).
+
+### Personal location: /api/location-sharing
+
+A person's own location, shown only to friends they choose
+(`backend/lib/locationSharing.ts`). Sign-in required. Friends are people who
+follow each other. It is separate from a business's address and map pin.
+
+- **`GET /api/location-sharing`**: `{ audience, located_at, friends: [{ user_id, display_name, avatar_url, selected }] }`.
+  `audience` is `private` (the default), `friends` or `selected`. `located_at` is null when no place is saved.
+- **`PUT /api/location-sharing`** `{ audience, friend_ids? }`: saves the choice and answers like `GET`. `private` erases
+  the saved place at once and keeps the picks. With `selected`, `friend_ids` replaces the picks; without it they stay.
+  **422** `none_selected` when nobody is picked, `not_friends` when a picked person is not a friend; nothing is saved then.
+- **`PUT /api/location-sharing/position`** `{ lat, lon }` (numbers): rounds to about 1 km, then saves the latest place only.
+  **204**, or **409** `sharing_off` while private: a position never turns sharing on.
+- **`GET /api/location-sharing/friends`**: every friend who shares with you now, at any distance:
+  `[{ user_id, display_name, avatar_url, headline, is_verified, latitude, longitude, located_at }]`.
+
+A place is shown for 24 hours after its last update, then erased by the daily
+job `waiting-list-cleanup`. Unfollowing or blocking, by either person, stops it
+at once and removes the pick, so becoming friends again does not restart it.
 
 ### GET /api/maps/nearby/product-search?q=coffee&lat=9.0&lon=38.75&radius_km=10&category=
 
@@ -1391,11 +1412,11 @@ The hotel answers with `POST /api/direct-orders/:id/set-price` (`unit_price` per
 Optional auth. `q` needs at least 2 characters.
 - `type`: `all` (default), `users`, `products`, `showrooms`, `businesses`, `posts`. Unknown values mean `all`.
 - `sort`: `relevance` (default), `recent`, `distance`, `price_asc`, `price_desc`. Unknown values mean `relevance`.
-- With `lat`/`lon`, `sort=distance` puts the nearest first (ties by id) and `radius_km` (greater than 0 and at most 200; anything else is ignored; rounded to a 0.5 km step and raised to at least 1 km) keeps results within that distance. Businesses and sites use the business's map pin; products and people their own location.
+- With `lat`/`lon`, `sort=distance` puts the nearest first (ties by id) and `radius_km` (greater than 0 and at most 200; anything else is ignored; rounded to a 0.5 km step and raised to at least 1 km) keeps results within that distance. Businesses and sites use the business's map pin; products their own location, and people only the location they share with you as a friend.
 - `businesses` finds businesses on a paid plan by name, category or description (guests: public businesses only), returning `id, owner_id, business_name, business_category, business_description, business_logo_url, created_at, distance_km`.
 - Every `distance_km` is rounded **up** to the next 0.5 km (never below 0.5) or `null`; no coordinates are returned. `radius_km` and `sort=distance` use the distance between grid cells (see Location grid under Maps), exact only for a business or site whose street address is public.
 - `lat` (−90 to 90) and `lon` (−180 to 180) may be negative or 0; values out of range are ignored. They and `radius_km` are bound as query parameters.
-- **People** (`users`) also get `distance_approx: true` when they have a distance. Left out: people who turned off "appear in search" (the viewer still finds their own profile) and anyone the viewer blocked or who blocked the viewer. See [DECISIONS.md](../../project-brain/DECISIONS.md) (2026-11-12).
+- **People** (`users`) also get `distance_approx: true` when they have a distance. Left out: people who turned off "appear in search" (the viewer still finds their own profile) and anyone the viewer blocked or who blocked the viewer. Only friends who share their location with the viewer have a distance; everyone else has `null`. See [DECISIONS.md](../../project-brain/DECISIONS.md) (2026-12-31).
 - Guests get no people or posts, and no private businesses.
 
 ## Scheduled jobs (internal)

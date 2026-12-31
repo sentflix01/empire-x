@@ -20,6 +20,7 @@ import type * as Leaflet from "leaflet";
 import type * as ReactLeaflet from "react-leaflet";
 import type { LeafletMouseEvent } from "leaflet";
 import ProfilePin from "@/components/map/ProfilePin";
+import FullScreenMap, { FullScreenButton } from "@/components/map/FullScreenMap";
 import { useTranslation } from "react-i18next";
 import { firstImage } from "@/lib/spotlightTiles";
 import { formatAmount } from "@/lib/money";
@@ -103,7 +104,7 @@ function makeLabeledIcon(label: string, color: PinColor = "blue") {
   if (!L) return undefined;
   return new L.DivIcon({
     className: "",
-    html: `<div style="position:relative;width:120px;height:41px;overflow:visible;margin-left:-47px;">
+    html: `<div style="position:relative;width:120px;height:41px;overflow:visible;">
       ${bubbleHtml}${pinHtml}</div>`,
     iconSize:   [120, 41],
     iconAnchor: [60, 41],
@@ -368,6 +369,8 @@ export default function HomeMapTab({ user }: HomeMapTabProps) {
 
   const [selectedMarker, setSelectedMarker] = useState<{ ownerId: string; view: "personal" | "business" } | null>(null);
   const [hoverCard, setHoverCard] = useState<HoverData | null>(null);
+  const [fullScreen, setFullScreen] = useState(false);
+  const closeFullScreen = useCallback(() => setFullScreen(false), []);
 
   // Load Leaflet async — only runs client-side, sets leafletReady when done
   useEffect(() => {
@@ -574,6 +577,8 @@ export default function HomeMapTab({ user }: HomeMapTabProps) {
             </span>
           </div>
 
+          {map && <FullScreenButton onClick={() => { setHoverCard(null); setFullScreen(true); }} />}
+
           {!map ? (
             <div className="w-full h-full flex items-center justify-center bg-secondary/30">
               <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
@@ -655,6 +660,8 @@ export default function HomeMapTab({ user }: HomeMapTabProps) {
           </map.MapContainer>
           )}
         </div>
+
+        {map && fullScreen && <FullScreenMap parts={map} makeIcon={makeLabeledIcon} center={mapCenter} me={userLocation} radiusKm={nearbyRadius} onClose={closeFullScreen} />}
 
         {/* ProfilePeek modal */}
         {selectedMarker && (

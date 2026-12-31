@@ -1176,6 +1176,7 @@ items in the open list until confirmed.
   - Fixed (12 Nov 2026): `/api/search` wrote `lat`/`lon` into its distance SQL as `col-${lat}`, so a negative coordinate became a `--` comment and the search failed with 500. Coordinates and `radius_km` are now bound parameters. A `radius_km` that is not a positive finite number is ignored, and a coordinate of exactly 0 now counts as given. The DB test uses negative coordinates.
   - Code: `backend/routes/maps.ts`, `backend/routes/search.ts`, `backend/lib/locationPrivacy.ts`, `frontend-next/components/map/HomeMapTab.tsx`, `frontend-next/lib/personDistance.ts`. Tests: `backend/test/db/mapsPeoplePrivacy.db.test.js`, `backend/test/db/searchPeoplePrivacy.db.test.js`, `backend/test/integration/search.test.js`, `backend/test/locationPrivacy.test.js`, `backend/test/integration/maps.test.js`, `frontend-next/test/personDistance.test.ts`. Docs: `docs/backend/API.md` (Maps, Search).
 - **Amended 2026-12-09:** the first two Consequences bullets ("radius filter and nearest-first order use the exact distance" and the accepted "known limit") are superseded by the 2026-12-09 App batch entry, decision 4 (NB-006): the viewer and every person are snapped to a 0.01° (~1.1 km) grid before any distance, radius filter or sort (`snapToGrid`, `gridDistanceKm`, `snappedCoordinateSql` in `backend/lib/locationPrivacy.ts`), the radius is at least 1 km in 0.5 km steps (`clampRadiusKm`), ties are broken by user id, and there is no jitter. The core rule above is unchanged: no coordinates or pins for people, shown distance rounded up to 0.5 km.
+- **Amended 2026-12-31:** replaced for friends only by "Personal location: private, friends or selected friends, on a full-screen map". A friend who chose to share appears as a pin rounded to about 1 km. Everyone else now gets neither a pin nor a distance.
 
 ### 2026-11-12 — Business location: exact pin only when the address is public
 
@@ -5557,3 +5558,39 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **Consequences:** `frontend-next/components/ui/{DistanceStepper,DistanceRange}.tsx`,
   `components/feed/BusinessShowroomFeed.tsx`, `app/globals.css`, `test/distanceStepper.test.tsx`,
   `test/feed/businessFeed.test.tsx`, `docs/frontend/COMPONENTS.md`.
+
+### 2026-12-31 — Personal location: private, friends or selected friends, on a full-screen map
+
+- **Status:** Accepted (owner, 31 Dec 2026: "for user location 1, private by default. 2, friends only. 3, user only selected
+  friends only", kept apart from the business address; "Yes, build it"). The privacy text needs a lawyer's review before the
+  production clone launches.
+- **Decision owner:** Project owner
+- **Problem:** the maps were small, and friends could not find each other. The server had no "off by default" rule: any
+  signed-in person could get the distance to anyone with a saved position (no screen saved one).
+- **Decision:**
+  1. Personal location has three choices: **Private** (default), **Friends only**, **Selected friends only**. There is no
+     "Everyone". Friends are people who follow each other. Sharing is one way: seeing someone does not share yours.
+  2. Friends see an area of about 1 km. The place is rounded before it is saved, so the exact one is never stored, and only
+     the latest is kept. It updates only while the app is open, on the device where sharing was turned on. It is hidden
+     after 24 hours without an update, then erased.
+  3. Private erases the place at once. Unfollowing or blocking, by either person, ends it at once and forgets the pick.
+  4. A business's address and pin stay a separate setting, even at the same place: changing one never changes the other. A
+     friend's pin does not name their business. The business form says who sees the address and warns people who live there.
+  5. The maps on Nearby and Home open full screen with one icon: All, Businesses (with products) and Friends. It says who can
+     see you now and links to the setting in Privacy & Security.
+  6. The browser's location permission only centres your own map. It never shares you.
+- **How others do it:** Instagram Map and Snap Map are off until the person chooses who sees them (friends or picked friends)
+  and update when the app is opened. Snap Map also hides people after 24 hours. Ethiopia's Proclamation 1321/2024 and GDPR
+  Art. 6 and 7 ask for consent that is as easy to withdraw as to give.
+- **Options rejected:** exact pins (they show homes); updates in the background (tracking, battery); "Everyone" (strangers);
+  one setting for the person and the business; the browser's own full-screen mode (Safari on iPhone does not have it).
+- **Limits:** a browser that asks for location every time gets no update by itself; "Update now" in the setting does it. A
+  friend can still guess a home from a 1 km area they know.
+- **Also fixed:** every map pin was drawn about 47 pixels left of its true place.
+- **Code:** `backend/lib/locationSharing.ts`, `backend/routes/locationSharing.ts`, `backend/db/migrate146.js`,
+  `backend/routes/maps.ts`, `backend/routes/search.ts`; `frontend-next/lib/locationSharing.ts`,
+  `components/map/FullScreenMap.tsx`, `components/map/SharedPlaceUpdater.tsx`, `components/settings/LocationSharingSettings.tsx`.
+  **Tests:** `backend/test/db/locationSharing.db.test.js`, `frontend-next/test/map/fullScreenMap.test.tsx`,
+  `frontend-next/test/map/locationSharing.test.tsx`.
+- **How to reverse:** set every row to private (`UPDATE location_sharing SET audience='private', latitude=NULL,
+  longitude=NULL, located_at=NULL`) and remove the setting; the maps then show no people.
