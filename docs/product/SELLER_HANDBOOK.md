@@ -86,8 +86,8 @@ are waiting for you), **Add a product**, **Create a post**, **Edit website** and
 too. Tap ✕ or beside the menu to close it, and drag the button if it is in your way.
 
 **Profile or My business?** Your **Profile** is what other people see: you on Personal, your shop on Business. Change
-your own details with **Edit** there. Everything about running the business is in **My business**; **Manage business** on
-your shop opens it. People without an account can open the shop page of a public business, never your personal profile.
+your own details with **Edit** on Personal, and your shop's name, logo and contact with **Edit** on Business. Everything
+about running the business is in **My business**. People without an account can open the shop page of a public business, never your personal profile.
 
 To change a product, open **My business**, then **Products**, and tap it.
 

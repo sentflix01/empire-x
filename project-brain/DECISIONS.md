@@ -5281,6 +5281,7 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 
 ### 2026-12-29 — Profile is what people see; My business is where you run it
 
+- **Changed 31 Dec 2026:** the owner button in point 1 is now Edit, see "The business profile has its own Edit button".
 - **Status:** Accepted for the split (owner, "Build the clear split"; point 3 confirmed 29 Dec 2026, "Keep the business name").
 - **Decision owner:** Project owner
 - **Problem:** business tools were spread over the profile, Edit Profile and My business, so owners could not tell where
@@ -5596,3 +5597,17 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **Consequences:** `frontend-next/components/feed/{BannerSlider,FeedBanner}.tsx`, `views/Home.tsx`, `locales/en.json` and
   `language/*.xlsx` (the page guide's banner text, English until the translation is approved), `test/feed/bannerSlider.test.tsx`,
   `test/admin/bannerSlidesPanel.test.tsx`, `e2e/feed-banner.spec.ts`, `docs/frontend/COMPONENTS.md`.
+
+### 2026-12-31 — The business profile has its own Edit button
+
+- **Status:** Accepted (owner, 31 Dec 2026: "Build the Edit button"). Changes the owner button in point 1 of "Profile is what
+  people see; My business is where you run it" (29 Dec 2026); the rest of that decision stands.
+- **Decision owner:** Project owner
+- **Problem:** Personal had Edit, but Business had Manage business, which opened the dashboard instead of the business's details.
+- **Decision:** on the Business view the owner button is **Edit**, with the same pencil. It opens the form of the selected
+  business (`/business/edit?id=…&from=profile`). Saving there returns to that business on the profile; from anywhere else it
+  still opens My business. A website without a business record keeps **Edit website**.
+- **Consequences:** My business is reached from the menu, no longer from this button.
+- **How to reverse:** revert the change; no data changed.
+- **Related documentation:** `docs/product/SELLER_HANDBOOK.md`, `docs/Production/frontend-next/views/{Profile,BusinessCreate}.md`.
+  Tests: `frontend-next/test/profile/profileBusinessPaths.test.tsx`.
