@@ -353,7 +353,7 @@
   "nav": {
     "home": "መነሻ",
     "explore": "ያስሱ",
-    "friends": "ወዳጆች",
+    "friends": "ጓደኞች",
     "businesses": "ንግዶች",
     "marketplace": "ገበያ",
     "messages": "መልዕክቶች",
@@ -363,7 +363,12 @@
     "bookmarks": "ቡክማርኮች",
     "wallet": "ኪስ ቦርሳ",
     "showrooms": "ሾዎሩሞች",
-    "search": "ፈልግ"
+    "search": "ፈልግ",
+    "social": "ማኅበራዊ",
+    "business": "ንግድ",
+    "feedMode": "የልጥፎች ገጽ",
+    "settings": "ቅንብሮች",
+    "more": "ተጨማሪ"
   },
   "auth": {
     "login": "ግባ",
@@ -415,7 +420,11 @@
     "codeSentDesc": "አዲስ ኮዱን ከኢሜይልህ ፈልግ።",
     "or": "ወይም",
     "devLoginHint": "የDev ግቡ:",
-    "referralApplied": "የጥሪ ኮድ {{code}} ይተገበራል — 20 ቦነስ ነጥቦችን ታገኛለህ!"
+    "referralApplied": "የጥሪ ኮድ {{code}} ይተገበራል — 20 ቦነስ ነጥቦችን ታገኛለህ!",
+    "mfaFinishHere": "ይህ መለያ ባለሁለት ደረጃ መግቢያ ይጠቀማል። ለመጨረስ እዚህ ይግቡ።",
+    "mfaTitle": "ባለሁለት ደረጃ መግቢያ",
+    "mfaSubtitle": "እርስዎ መሆንዎን ለማረጋገጥ አንድ ደረጃ ብቻ ቀርቷል",
+    "appealSuspension": "ይህ ስህተት ነው ብለው ያስባሉ? በውሳኔው ላይ ይግባኝ ይጠይቁ"
   },
   "onboarding": {
     "chooseType": "የመለያ አይነት ምረጥ",
@@ -517,7 +526,8 @@
     "members": "አባላት",
     "searchPeople": "ሰዎችን ፈልግ...",
     "you": "አንተ",
-    "connecting": "እየተገናኘ..."
+    "connecting": "እየተገናኘ...",
+    "newMessageLabel": "አዲስ መልዕክት"
   },
   "notifications": {
     "title": "ማሳወቂያዎች",
@@ -958,7 +968,7 @@
     "coupons": "የእኔ ኩፖኖች",
     "analytics": "ትንተና",
     "cart": "ጋሪ",
-    "searchPlaceholder": "ሰዎች፣ ምርቶች፣ ተግባሮችን ፈልግ...",
+    "searchPlaceholder": "ሰዎችን፣ ምርቶችን እና ሾዎሩሞችን ይፈልጉ…",
     "retry": "እንደገና ሞክር",
     "close": "ዝጋ",
     "open": "ክፈት",
@@ -997,7 +1007,7 @@
     "ad": "ማስታወቂያ",
     "quickLinks": "ፈጣን ሊንኮች",
     "promoteNow": "አሁን አስተዋውቅ",
-    "seeAllTrending": "ሁሉም ተወዳጅ ይመልከቱ →",
+    "seeAllTrending": "በመታየት ላይ ያሉትን ሁሉ ይመልከቱ →",
     "verifiedBadge": "የተረጋገጠ"
   },
   "showroomWizard": {
@@ -1508,9 +1518,90 @@
       "other": "ሌላ ንግድ"
     }
   },
+  "languagePicker": {
+    "title": "ቋንቋ",
+    "quick": "በፍጥነት ይቀይሩ",
+    "search": "አገር ወይም ቋንቋ ይፈልጉ",
+    "browse": "ይመልከቱ",
+    "byLanguage": "በቋንቋ",
+    "byCountry": "በአገር",
+    "yourArea": "የእርስዎ አካባቢ · {{country}}",
+    "global": "በብዙ አገሮች የሚነገሩ",
+    "allLanguages": "ሁሉም ቋንቋዎች",
+    "allCountriesHeading": "ሁሉም አገሮች",
+    "allCountries": "ሁሉም አገሮች",
+    "noResults": "የሚዛመድ አገር ወይም ቋንቋ የለም።",
+    "loading": "ቋንቋዎች እየተጫኑ ነው…",
+    "locationTitle": "በአካባቢዎ የሚነገሩ ቋንቋዎችን እንጠቁምዎት?",
+    "locationBody": "አገርዎን ለማወቅ ያሉበትን ቦታ አንድ ጊዜ ብቻ እንጠቀማለን። የሚቀመጠው አገሩ ብቻ ነው፤ እሱም በዚህ መሣሪያ ላይ።",
+    "useLocation": "ያለሁበትን ቦታ ተጠቀም",
+    "locating": "አገርዎን በመፈለግ ላይ…",
+    "notNow": "አሁን አይደለም",
+    "notTranslated": "{{name}} ገና አልተተረጎመም፤ ስለዚህ መተግበሪያው ለጊዜው በእንግሊዝኛ ይቆያል። ምርጫዎ ተቀምጧል።",
+    "locationFailed": {
+      "denied": "በአሳሽዎ ቅንብሮች ውስጥ ይህ ጣቢያ ያሉበትን ቦታ እንዳያይ ታግዷል። ስለዚህ ጥቆማዎቹ በኢንተርኔት ግንኙነትዎ አገር ላይ ይመሠረታሉ።",
+      "unavailable": "መሣሪያዎ ያሉበትን ቦታ ማጋራት አልቻለም። በMac ላይ ከሆኑ፣ በSystem Settings › Privacy & Security ውስጥ ለአሳሽዎ Location Services ያብሩ። እስከዚያው ጥቆማዎቹ በኢንተርኔት ግንኙነትዎ አገር ላይ ይመሠረታሉ።",
+      "timeout": "ያሉበትን ቦታ ማግኘት ረጅም ጊዜ ወሰደ። እስከዚያው ጥቆማዎቹ በኢንተርኔት ግንኙነትዎ አገር ላይ ይመሠረታሉ።",
+      "other": "ካሉበት ቦታ አገርዎን ማወቅ አልተቻለም። ስለዚህ ጥቆማዎቹ በኢንተርኔት ግንኙነትዎ አገር ላይ ይመሠረታሉ።"
+    },
+    "tryAgain": "እንደገና ይሞክሩ"
+  },
   "shell": {
+    "proBody": "ንግድዎን በNodbusiness ላይ ለተጨማሪ ደንበኞች ያሳዩ።",
     "joinFree": "በነጻ ይቀላቀሉ",
+    "join": "ይቀላቀሉ",
+    "studioTagline": "ዝግጁ የድረ-ገጽ አብነቶች",
+    "templateShop": "ሱቅ",
+    "templateBlog": "ብሎግ",
+    "templateAgency": "ኤጀንሲ",
+    "browseTemplates": "አብነቶችን ይመልከቱ",
+    "createAccountToBuild": "ለመገንባት መለያ ይፍጠሩ",
+    "trending": "በመታየት ላይ",
+    "posts_one": "{{count}} ልጥፍ",
+    "posts_other": "{{count}} ልጥፎች",
+    "footerLinks": "Nodbusiness · ግላዊነት · ውሎች · ስለ እኛ · ማስታወቂያ",
+    "rights": "© {{year}} Nodbusiness። መብቱ በሕግ የተጠበቀ ነው።",
+    "personal": "የግል",
+    "account": "መለያ",
+    "guest": "እንግዳ",
+    "privacy": "ግላዊነት",
+    "expandSidebar": "የጎን ምናሌውን ዘርጋ",
+    "collapseSidebar": "የጎን ምናሌውን አሳንስ",
+    "toggleSidebar": "የጎን ምናሌውን ክፈት ወይም ዝጋ",
+    "homeLink": "Nodbusiness መነሻ",
+    "mainNavigation": "ዋና ምናሌ",
+    "mobileNavigation": "የስልክ ምናሌ",
+    "backToLanding": "ወደ መግቢያ ገጽ ይመለሱ",
+    "landing": "መግቢያ ገጽ",
     "signIn": "ይግቡ",
+    "browsingAsGuest": "እንደ እንግዳ እያዩ ነው",
+    "guestSession": "የእንግዳ ጉብኝት",
+    "browsingAsAGuest": "እንደ እንግዳ እያዩ ነው",
+    "guestHint": "የሚያደርጉትን ለማስቀመጥ ይግቡ ወይም ይቀላቀሉ።",
+    "readOnlyGuest": "እንግዶች ማየት ብቻ ይችላሉ",
+    "demo": "ማሳያ",
+    "practiceSession": "ጊዜያዊ የልምምድ መለያ",
+    "demoPractice": "የማሳያ ልምምድ",
+    "demoAnonymous": "ይህ ጊዜያዊ ነው፤ እዚህ የሚያደርጉት ከእውነተኛ መለያዎች ጋር አይቀላቀልም።",
+    "demoActive": "የልምምድ መረጃው ከእውነተኛ መለያዎች የተለየ ነው፤ ክፍያ መፈጸም አይቻልም።",
+    "demoLegacy": "ይህ የድሮ የማሳያ መለያ ነው። ይውጡና ወደ እውነተኛ መለያዎ ይግቡ።",
+    "demoLogOut": "ከማሳያው ውጣ",
+    "profileOf": "መገለጫ፦ {{name}}",
+    "language": "ቋንቋ",
+    "theme": "ገጽታ",
+    "dark": "ጨለማ",
+    "light": "ብርሃን",
+    "accountSettings": "የመለያ ቅንብሮች",
+    "logOut": "ውጣ",
+    "signingOut": "በመውጣት ላይ…",
+    "openMenu": "ምናሌውን ክፈት",
+    "closeMenu": "ምናሌውን ዝጋ",
+    "unread": "ያልተነበቡ",
+    "unreadMessages": "ያልተነበቡ መልዕክቶች",
+    "items": "ዕቃዎች",
+    "socialFeed": "ማኅበራዊ ገጽ",
+    "businessFeed": "የንግድ ገጽ",
+    "closeSearch": "ፍለጋውን ዝጋ",
     "tryDemo": "ማሳያውን ይሞክሩ"
   },
   "postCard": {
@@ -1529,6 +1620,8 @@
     "businessSaved": "የንግድ መገለጫው ተቀምጧል ✓"
   },
   "checkout": {
+    "continue": "ቀጥል",
+    "email": "ኢሜይል",
     "legalName": "ሕጋዊ ስም፦ {{name}}"
   },
   "orderStatus": {
@@ -1634,6 +1727,81 @@
     "privateSignIn": "የግል (መግባት ያስፈልጋል)",
     "businessLegend": "ይህን ንግድ ማን ማየት ይችላል",
     "websiteLabel": "ይህን ድረ-ገጽ ማን ማየት ይችላል"
+  },
+  "account": {
+    "pwTooShort": "አዲሱ ፓስወርድ ቢያንስ 8 ቁምፊዎች ሊኖሩት ይገባል",
+    "pwMismatch": "ፓስወርዶቹ አይመሳሰሉም",
+    "pwChanged": "ፓስወርዱ ተቀይሯል",
+    "pwFailed": "ፓስወርዱን መቀየር አልተቻለም",
+    "changePassword": "ፓስወርድ ይቀይሩ",
+    "changePasswordHint": "የመለያዎን ፓስወርድ ይቀይሩ",
+    "currentPassword": "የአሁኑ ፓስወርድ",
+    "currentPasswordPlaceholder": "የአሁኑን ፓስወርድ ያስገቡ",
+    "newPassword": "አዲስ ፓስወርድ",
+    "newPasswordPlaceholder": "ቢያንስ 8 ቁምፊዎች",
+    "confirmPassword": "አዲሱን ፓስወርድ ያረጋግጡ",
+    "confirmPasswordPlaceholder": "አዲሱን ፓስወርድ ይድገሙ",
+    "showPassword": "ፓስወርዱን አሳይ",
+    "hidePassword": "ፓስወርዱን ደብቅ",
+    "userFallback": "ተጠቃሚ",
+    "pushDisabled": "ፑሽ ማሳወቂያዎች ጠፍተዋል",
+    "pushDisableFailed": "ማጥፋት አልተቻለም",
+    "pushEnabled": "ፑሽ ማሳወቂያዎች በርተዋል",
+    "pushDenied": "ፈቃድ አልተሰጠም — የአሳሽዎን ቅንብሮች ይፈትሹ",
+    "changePhoto": "የመገለጫ ፎቶ ይቀይሩ",
+    "editProfile": "መገለጫ ያርትዑ",
+    "info": "የመለያ መረጃ",
+    "displayName": "የሚታይ ስም",
+    "location": "አካባቢ",
+    "security": "ደህንነት",
+    "notifications": "ማሳወቂያዎች",
+    "push": "ፑሽ ማሳወቂያዎች",
+    "pushOn": "በርቷል — መተግበሪያው ሲዘጋም ማሳወቂያ ይደርስዎታል",
+    "pushBlockedHint": "በአሳሽ ቅንብሮች ውስጥ ታግዷል",
+    "pushOff": "ስለ መውደዶች፣ መልዕክቶች እና ትዕዛዞች ማሳወቂያ ያግኙ",
+    "blocked": "ታግዷል"
+  },
+  "mfa": {
+    "startFailed": "ማዋቀሩን መጀመር አልተቻለም",
+    "turnedOn": "ባለሁለት ደረጃ መግቢያ በርቷል",
+    "wrongCode": "ኮዱ ትክክል አይደለም",
+    "turnedOff": "ባለሁለት ደረጃ መግቢያ ጠፍቷል",
+    "turnOffFailed": "ባለሁለት ደረጃ መግቢያን ማጥፋት አልተቻለም",
+    "copyFailed": "መቅዳት አልተቻለም፤ በምትኩ ጽፈው ያስቀምጧቸው",
+    "fileHeader": "የNodbusiness የመልሶ ማግኛ ኮዶች",
+    "fileNote": "እያንዳንዱ ኮድ የሚሰራው አንድ ጊዜ ብቻ ነው።",
+    "onCodesLeft_one": "በርቷል · {{count}} የመልሶ ማግኛ ኮድ ቀርቷል",
+    "onCodesLeft_other": "በርቷል · {{count}} የመልሶ ማግኛ ኮዶች ቀርተዋል",
+    "requiredAdmins": "ለአስተዳዳሪዎች ግዴታ ነው — የአስተዳዳሪ መሣሪያዎችን ለመጠቀም ያብሩት",
+    "offHint": "ጠፍቷል · ለተጨማሪ ጥበቃ የማረጋገጫ መተግበሪያ ይጠቀሙ",
+    "yourPassword": "ፓስወርድዎ",
+    "emailCodeIntro": "የሚገቡት በGoogle ስለሆነ፣ እርስዎ መሆንዎን ወደ ኢሜይልዎ በምንልከው ኮድ እናረጋግጣለን።",
+    "emailMeCode": "ኮድ በኢሜይል ላክልኝ",
+    "emailCodeAgain": "አዲስ ኮድ ላክ",
+    "emailCodeLabel": "በኢሜይል የደረሰዎት ኮድ",
+    "emailCodeSent": "ባለ 6 አሃዝ ኮድ ወደ ኢሜይልዎ ልከናል። ለ10 ደቂቃ ይሰራል።",
+    "emailCodeFailed": "ኮዱን መላክ አልተቻለም። ከጥቂት ጊዜ በኋላ እንደገና ይሞክሩ።",
+    "codeOrRecoveryPlaceholder": "123456 ወይም xxxx-xxxx-xxxx",
+    "title": "ባለሁለት ደረጃ መግቢያ",
+    "saveCodes": "እነዚህን የመልሶ ማግኛ ኮዶች ደህንነቱ በተጠበቀ ቦታ ያስቀምጡ። ስልክዎ ቢጠፋ፣ በእያንዳንዱ ኮድ አንድ ጊዜ መግባት ይችላሉ። ኮዶቹ የሚታዩት አሁን ብቻ ነው።",
+    "recoveryCodes": "የመልሶ ማግኛ ኮዶች",
+    "download": "አውርድ",
+    "savedThem": "አስቀምጫቸዋለሁ",
+    "intro": "ከፓስወርድዎ በኋላ፣ ከማረጋገጫ መተግበሪያ (እንደ Google Authenticator፣ Microsoft Authenticator ወይም 1Password) የሚገኝ ኮድም ያስገባሉ።",
+    "turnOn": "አብራ",
+    "step1": "1. ይህን ኮድ በማረጋገጫ መተግበሪያዎ ይቃኙ።",
+    "qrTitle": "ለማረጋገጫ መተግበሪያዎ የሚሆን QR ኮድ",
+    "cantScan": "መቃኘት አልቻሉም? ይህን ቁልፍ በመተግበሪያው ውስጥ ያስገቡ፦ <b>{{key}}</b>",
+    "step2": "2. መተግበሪያው የሚያሳየውን ባለ 6 አሃዝ ኮድ ያስገቡ።",
+    "codeFromApp": "ከመተግበሪያው የሚገኝ ኮድ",
+    "newCodes": "አዲስ የመልሶ ማግኛ ኮዶች",
+    "adminsMustKeep": "አስተዳዳሪዎች ባለሁለት ደረጃ መግቢያን ማጥፋት አይችሉም።",
+    "turnOff": "አጥፋ",
+    "oldCodesStop": "የቀድሞ የመልሶ ማግኛ ኮዶችዎ ከእንግዲህ አይሰሩም።",
+    "createCodes": "አዲስ ኮዶች ፍጠር",
+    "codeOrRecovery": "ከመተግበሪያው የሚገኝ ኮድ ወይም የመልሶ ማግኛ ኮድ",
+    "turnOffFull": "ባለሁለት ደረጃ መግቢያን አጥፋ",
+    "copied": "ተቀድቷል"
   },
   "closingNotice": {
     "title": "{{date}} ይዘጋል",
@@ -2159,11 +2327,17 @@
         "title": "Analytics ጉዞ አለቀ",
         "description": "ምን ጊዜ ልጥፍ ለማኖር እና ምን ምርት ለ Promote ለሚለው ያጠቀሙ።"
       },
+      "settingsHeader": {
+        "title": "የእርስዎ መለያ",
+        "description": "መግቢያዎ፣ ደህንነትዎ እና ማሳወቂያዎችዎ። ልጥፎችዎን ማን እንደሚያይ የሚወስኑት በ“ግላዊነት እና ደህንነት” ውስጥ ነው።"
+      },
       "settingsEmail": {
-        "title": "ኢሜይል አድራሻ"
+        "title": "ኢሜይል አድራሻ",
+        "description": "ወደ መለያዎ የሚገቡበት ኢሜይል።"
       },
       "settingsPassword": {
-        "title": "ምስጢር ቃሉ ቀያሪ"
+        "title": "ፓስወርድ ይቀይሩ",
+        "description": "ቅጹን ለመክፈት እዚህ ይጫኑ። መጀመሪያ የአሁኑን ፓስወርድዎን ያስገባሉ።"
       },
       "settingsLanguage": {
         "title": "ቋንቋ",
@@ -2171,6 +2345,10 @@
       },
       "settingsTheme": {
         "description": "ብርሃን ወይም ጨለማ ሁነቱ ይምረጡ — ወይም ሲስተሙ ይቁ ያድርጉ።"
+      },
+      "settingsNotifications": {
+        "title": "ፑሽ ማሳወቂያዎች",
+        "description": "Nodbusiness ተዘግቶ እያለም በዚህ መሣሪያ ላይ መልዕክቶች እንዲደርሱዎት ይህን ያብሩ።"
       },
       "settingsDanger": {
         "title": "Danger Zone",
@@ -2189,6 +2367,54 @@
       },
       "adminFlags": {
         "title": "Feature Flags"
+      },
+      "settingsEdit": {
+        "title": "ስምዎ እና ፎቶዎ",
+        "description": "ሌሎች ሰዎች የሚያዩትን ለመቀየር “መገለጫ ያርትዑ” የሚለውን ይጫኑ።"
+      },
+      "settingsTwoFactor": {
+        "title": "ሁለተኛ ቁልፍ",
+        "description": "ባለሁለት ደረጃ መግቢያ ከፓስወርድዎ በኋላ ከስልክዎ የሚገኝ ኮድ ይጠይቃል፤ ስለዚህ የተሰረቀ ፓስወርድ ብቻውን በቂ አይሆንም።"
+      },
+      "privacyStanding": {
+        "title": "ስለ እርስዎ የተሰጡ ውሳኔዎች",
+        "description": "ቡድናችን የእርስዎ የሆነ ነገር ካነሳ፣ ምክንያቱን እዚህ ያገኛሉ፤ ይግባኝም መጠየቅ ይችላሉ።"
+      },
+      "standingHeader": {
+        "title": "የመለያ ሁኔታ",
+        "description": "ቡድናችን የእርስዎ የሆነ ነገር ካነሳ ወይም መለያዎን ከገደበ፣ ከነምክንያቱ እዚህ ተዘርዝሯል።"
+      },
+      "standingAppeal": {
+        "title": "ስህተት ነው?",
+        "description": "ምክንያቱን ለመንገር እዚህ ይንኩ። ለእያንዳንዱ ውሳኔ አንድ ጊዜ ብቻ ይግባኝ መጠየቅ ይችላሉ።"
+      },
+      "appealHeading": {
+        "title": "እንደገና እንድናየው ይጠይቁን",
+        "description": "የእርስዎ የሆነ ነገር ካነሳን ወይም መለያዎን ከዘጋን፣ ለምን ስህተት እንደነበረ እዚህ መናገር ይችላሉ።"
+      },
+      "appealEmail": {
+        "title": "የኢሜይል አድራሻዎ",
+        "description": "የመለያዎን ኢሜይል ይጻፉ።"
+      },
+      "appealSend": {
+        "title": "ኮድ ይቀበሉ",
+        "description": "እዚህ ይንኩ። መለያው የእርስዎ መሆኑን እንድናውቅ ኮድ በኢሜይል እንልክልዎታለን።"
+      },
+      "appealCode": {
+        "title": "ኮዱን ይጻፉ",
+        "description": "በኢሜይል የላክንልዎት 6 ቁጥሮች። ለ10 ደቂቃ ይሰራሉ።"
+      },
+      "pageForm": {
+        "title": "ይህን ይሙሉ",
+        "description": "ቅጽ ከፍተዋል። ከዚህ ይጀምሩና ወደ ታች ወዳሉት ሌሎች ቦታዎች ይሂዱ።"
+      },
+      "pageFormSave": {
+        "title": "ሲጨርሱ",
+        "description": "ለማስቀመጥ ወይም ለመላክ እዚህ ይንኩ።"
+      },
+      "privacyLocation": {
+        "title": "ያሉበትን ቦታ ማን ያያል",
+        "description": "እስካልቀየሩት ድረስ ለማንም አይታይም። አካባቢዎን ለሁሉም ጓደኞችዎ ወይም ለመረጧቸው ጓደኞች ብቻ ማጋራት ይችላሉ።"
       }
     }
   },
@@ -2198,6 +2424,33 @@
       "closedNow": "አሁን ዝግ ነው",
       "closed": "ዝግ"
     }
+  },
+  "quickActions": {
+    "title": "ፈጣን ተግባራት",
+    "close": "ፈጣን ተግባራትን ዝጋ",
+    "createPost": "ልጥፍ ይፍጠሩ",
+    "addStory": "ታሪክ ያክሉ",
+    "addingStory": "ታሪክዎን በማከል ላይ…",
+    "storyAdded": "ታሪክዎ ለ24 ሰዓታት ይታያል።",
+    "storyFailed": "ታሪክዎን ማከል አልተቻለም።",
+    "whichBusiness": "ለየትኛው ንግድ?",
+    "noWebsiteYet": "{{name}}፦ ድረ-ገጽ ይሥሩ",
+    "unread_one": "{{count}} ያልተነበበ ውይይት",
+    "unread_other": "{{count}} ያልተነበቡ ውይይቶች",
+    "addBusinessStory": "የንግድ ታሪክ ያክሉ",
+    "storyNeedsPlan": "የንግድ ታሪክ፦ ዕቅድ ያስፈልጋል",
+    "nameNeedsPlan": "{{name}}፦ ዕቅድ ያስፈልጋል",
+    "services": "አገልግሎቶች",
+    "productsAndServices": "ምርቶች እና አገልግሎቶች",
+    "productsOrServices": "ምርቶች ወይስ አገልግሎቶች?",
+    "servicesOf": "አገልግሎቶች፦ {{name}}",
+    "finishDraft": "የድረ-ገጽ ረቂቁን ይጨርሱ",
+    "draftOf": "{{name}}፦ ረቂቁን ይጨርሱ",
+    "takenDown": "ድረ-ገጹ ተነስቷል፦ ምክንያቱን ይመልከቱ",
+    "takenDownOf": "{{name}}፦ ተነስቷል፣ ምክንያቱን ይመልከቱ",
+    "loading": "ንግዶችዎ እየተጫኑ ነው…",
+    "loadFailed": "ንግዶችዎን መጫን አልተቻለም።",
+    "back": "ተመለስ"
   },
   "myBusiness": {
     "title": "የእኔ ንግድ",
@@ -2239,7 +2492,7 @@
       "money": "ገንዘብ",
       "talk": "ግንኙነት"
     },
-    "addProduct": "ምርት ይጨምሩ",
+    "addProduct": "ምርት ያክሉ",
     "websiteTexts": "የድረ-ገጽ ጽሑፎች",
     "seePage": "የንግድ ገጹን ይመልከቱ",
     "editElsewhere": "የንግድ ስም፣ ድረ-ገጽና ክፍያዎች <a>የእኔ ንግድ</a> ውስጥ ይገኛሉ።",
@@ -2282,8 +2535,8 @@
     "cardInvite": "የሚሸጡት ነገር ወይም የሚሰጡት አገልግሎት አለ?",
     "cardMore_one": "{{name}} እና {{count}} ሌላ",
     "cardMore_other": "{{name}} እና {{count}} ሌሎች",
-    "cardWaiting_one": "{{count}} የሚጠብቅዎት ነገር",
-    "cardWaiting_other": "{{count}} የሚጠብቁዎት ነገሮች",
+    "cardWaiting_one": "{{count}} ነገር ይጠብቅዎታል",
+    "cardWaiting_other": "{{count}} ነገሮች ይጠብቁዎታል",
     "type": {
       "title": "የንግድ ዓይነትዎን ይምረጡ",
       "body": "እንደ ቡና ቤት ያለ የእርስዎን ዓይነት ንግድ የሚፈልጉ ሰዎች በፍለጋ ያገኙዎታል። ድረ-ገጽዎ እንዳለ ይቆያል።",
@@ -2367,6 +2620,43 @@
     "someone": "አንድ ሰው",
     "hiddenPosts": "እነዚህን ልጥፎች ማየት የሚችሉት ተቀባይነት ያገኙ ተከታዮች ብቻ ናቸው።",
     "hiddenWaiting": "ጥያቄዎ መልስ እየጠበቀ ነው።"
+  },
+  "locationSharing": {
+    "title": "ያለሁበት ቦታ",
+    "legend": "ያለሁበትን ቦታ ማን ማየት ይችላል",
+    "loading": "እየጫነ ነው…",
+    "loadFailed": "የቦታ ቅንብርዎን መጫን አልተቻለም። እንደገና ለመሞከር ገጹን እንደገና ይጫኑ።",
+    "member": "አባል",
+    "whoNow": "አሁን ያሉበትን ቦታ ማየት የሚችሉ",
+    "nobody": "ያሉበትን ቦታ ማንም ማየት አይችልም።",
+    "allFriends_one": "ሁሉም ጓደኞችዎ ({{count}})",
+    "allFriends_other": "ሁሉም ጓደኞችዎ ({{count}})",
+    "lastUpdate": "መጨረሻ የተሻሻለው፦ {{time}}",
+    "noPlace": "አሁን የሚታይ ቦታ የለም።",
+    "updateNow": "አሁን አሻሽል",
+    "private": "ለማንም አይታይ",
+    "privateHint": "ያሉበትን ቦታ ማንም አያይም። ካልቀየሩት በስተቀር ቅንብሩ ይህ ነው።",
+    "friends": "ለጓደኞች ብቻ",
+    "friendsHint": "ሁሉም ጓደኞችዎ፦ እርስዎ የሚከተሏቸው፣ እነሱም እርስዎን የሚከተሉ ሰዎች።",
+    "selected": "ለተመረጡ ጓደኞች ብቻ",
+    "selectedHint": "በስም የሚመርጧቸው ጓደኞች ብቻ።",
+    "pick": "ጓደኞችን ይምረጡ",
+    "search": "ጓደኞችን ይፈልጉ",
+    "savePicked_one": "ለ{{count}} ጓደኛ አጋራ",
+    "savePicked_other": "ለ{{count}} ጓደኞች አጋራ",
+    "notSaved": "ገና አልተቀመጠም።",
+    "pickOne": "ቢያንስ አንድ ጓደኛ ይምረጡ።",
+    "noFriends": "እስካሁን የሚመርጧቸው ጓደኞች የሉዎትም። ጓደኞች ማለት እርስዎ የሚከተሏቸው፣ እነሱም እርስዎን የሚከተሉ ሰዎች ናቸው።",
+    "findFriends": "ጓደኞችን ያግኙ",
+    "ruleArea": "ጓደኞች የሚያዩት 1 ኪ.ሜ ያህል ስፋት ያለውን አካባቢዎን ነው፤ ትክክለኛ ቦታዎን በፍጹም አያዩም።",
+    "ruleOpen": "ቦታዎ የሚሻሻለው በዚህ መሣሪያ ላይ መተግበሪያውን ሲጠቀሙ ብቻ ነው። ለ24 ሰዓት ካልተሻሻለ ከእይታ ይጠፋል።",
+    "ruleEnd": "“ለማንም አይታይ” ሲመርጡ የተቀመጠው ቦታዎ ወዲያውኑ ይሰረዛል። ጓደኛን መከተል ካቆሙ ወይም ካገዱ፣ ለዚያ ሰው ማጋራቱ ይቆማል።",
+    "ruleBusiness": "የንግድዎ አድራሻ በአንድ ቦታ ቢሆንም እንኳ የተለየ ነው። እሱን “ንግዱን ያርትዑ” በሚለው ገጽ ላይ ይቀይሩ።",
+    "saved": "የቦታ ቅንብር ተቀምጧል",
+    "nowPrivate": "ያሉበት ቦታ አሁን ለማንም አይታይም",
+    "updated": "ቦታዎ ተሻሽሏል",
+    "blocked": "ያሉበትን ቦታ ማግኘት ስላልቻልን ምንም አልተቀየረም። በአሳሽዎ ውስጥ ለዚህ ጣቢያ የቦታ ፈቃድ ይስጡና እንደገና ይሞክሩ።",
+    "saveFailed": "ይህን ቅንብር ማስቀመጥ አልተቻለም"
   },
   "privacyPage": {
     "title": "ግላዊነት እና ደህንነት",
@@ -2467,5 +2757,81 @@
     "byOwner": "በባለቤቱ የቀረበ። Nodbusiness አላረጋገጠውም።",
     "expired": "ጊዜው አልፏል",
     "ownerVerified": "ባለቤቱ ተረጋግጠዋል"
+  },
+  "mfaChallenge": {
+    "appHelp": "የማረጋገጫ መተግበሪያዎን ይክፈቱና ለNodbusiness የሚያሳየውን ባለ 6 አሃዝ ኮድ ያስገቡ።",
+    "recoveryHelp": "ባለሁለት ደረጃ መግቢያን ሲያበሩ ካስቀመጧቸው የመልሶ ማግኛ ኮዶች አንዱን ያስገቡ። እያንዳንዱ ኮድ የሚሰራው አንድ ጊዜ ብቻ ነው።",
+    "appCode": "የማረጋገጫ ኮድ",
+    "recoveryCode": "የመልሶ ማግኛ ኮድ",
+    "verify": "አረጋግጥ",
+    "useApp": "በምትኩ ከመተግበሪያዎ የሚገኝ ኮድ ይጠቀሙ",
+    "useRecovery": "የመልሶ ማግኛ ኮድ ይጠቀሙ",
+    "expired": "የመግቢያው ጊዜ አልፏል። ፓስወርድዎን እንደገና ያስገቡ።",
+    "errors": {
+      "MFA_CODE_INVALID": "ኮዱ ትክክል አይደለም።",
+      "MFA_LOCKED": "ብዙ ጊዜ የተሳሳተ ኮድ አስገብተዋል። ከ15 ደቂቃ በኋላ እንደገና ይሞክሩ።"
+    }
+  },
+  "appeals": {
+    "standingIntro": "ቡድናችን በይዘትዎ ወይም በመለያዎ ላይ የወሰናቸው ውሳኔዎች። አንዱ ውሳኔ ስህተት ነው ብለው ካሰቡ፣ በ{{days}} ቀናት ውስጥ አንድ ጊዜ ይግባኝ መጠየቅ ይችላሉ። በተቻለ መጠን ሌላ ሰው ያየዋል፤ ውጤቱንም እናሳውቅዎታለን። <a>የማኅበረሰብ መመሪያዎችን</a> ይመልከቱ።",
+    "loading": "በመጫን ላይ",
+    "loadFailed": "ስለ እርስዎ የተሰጡትን ውሳኔዎች መጫን አልተቻለም።",
+    "none": "ስለ እርስዎ የተሰጠ የቁጥጥር ውሳኔ የለም።",
+    "listLabel": "ስለ እርስዎ የተሰጡ የቁጥጥር ውሳኔዎች",
+    "action": {
+      "remove_content": "ይዘት ተነስቷል ({{what}})",
+      "warn": "ማስጠንቀቂያ",
+      "ban": "መለያው ታግዷል"
+    },
+    "target": {
+      "post": "ልጥፍ",
+      "product": "ለሽያጭ የቀረበ ዕቃ",
+      "comment": "አስተያየት",
+      "message": "መልዕክት",
+      "business_review": "ግምገማ",
+      "showroom": "ድረ-ገጽ",
+      "user": "መለያ",
+      "other": "ይዘት"
+    },
+    "status": {
+      "pending": "ይግባኙ ተልኳል፦ ምላሽ በመጠበቅ ላይ",
+      "upheld": "ይግባኙ ታይቷል፦ ውሳኔው ጸንቷል",
+      "reversed": "ይግባኙ ተቀባይነት አግኝቷል፦ ውሳኔው ተሽሯል"
+    },
+    "decided": "የተወሰነው፦ {{date}}",
+    "reason": "ምክንያት፦",
+    "sent": "የተላከው፦ {{date}}",
+    "sentAndReviewed": "የተላከው፦ {{sent}} · የታየው፦ {{reviewed}}",
+    "reviewerNote": "ይግባኙን ያየው ሰው ማስታወሻ፦",
+    "why": "ይህ ውሳኔ ስህተት የሆነው ለምንድን ነው?",
+    "tooShort": "ቢያንስ {{min}} ፊደላት ይጻፉ።",
+    "formHint": "{{used}}/{{max}}። ለእያንዳንዱ ውሳኔ አንድ ጊዜ ብቻ ይግባኝ መጠየቅ ይችላሉ፤ በተቻለ መጠን ሌላ ሰው ያየዋል።",
+    "send": "ይግባኙን ላክ",
+    "appealThis": "በዚህ ውሳኔ ላይ ይግባኝ ይጠይቁ",
+    "until": "እስከ {{date}} ድረስ",
+    "windowEnded": "የ{{days}} ቀናቱ የይግባኝ ጊዜ በ{{date}} አብቅቷል።",
+    "sendFailed": "ይግባኙን መላክ አልተቻለም። እንደገና ይሞክሩ።",
+    "sentToast": "ይግባኙ ተልኳል። ውጤቱን እናሳውቅዎታለን።",
+    "sentEmailToast": "ይግባኙ ተልኳል። ውጤቱን በኢሜይል እናሳውቅዎታለን።",
+    "title": "በቁጥጥር ውሳኔ ላይ ይግባኝ ይጠይቁ",
+    "intro": "ይዘትዎን ካነሳን፣ ካስጠነቀቅንዎት ወይም መለያዎን ካገድን እና ተሳስተናል ብለው ካሰቡ፣ ለእያንዳንዱ ውሳኔ በ{{days}} ቀናት ውስጥ አንድ ጊዜ ይግባኝ መጠየቅ ይችላሉ። በተቻለ መጠን ሌላ ሰው ያየዋል። ይህ ገጽ መለያዎ ታግዶ እያለም ይሰራል። መግባት ከቻሉ፣ ከግላዊነት እና ደህንነት → የመለያ ሁኔታ ላይም ይግባኝ መጠየቅ ይችላሉ።",
+    "emailLabel": "የመለያዎ ኢሜይል አድራሻ",
+    "emailMe": "ኮድ በኢሜይል ላክልኝ",
+    "emailInvalid": "እንደ name@example.com ያለ ኢሜይል ያስገቡ።",
+    "codeSendFailed": "ኮዱን መላክ አልተቻለም። እንደገና ይሞክሩ።",
+    "codeSent": "ለዚህ አድራሻ ይግባኝ መጠየቅ የሚቻል ከሆነ፣ ባለ 6 አሃዝ ኮድ ወደ <b>{{email}}</b> ልከናል። ኮዱ ከ10 ደቂቃ በኋላ አይሰራም።",
+    "codeLabel": "ኮድ",
+    "codeInvalid": "በኢሜይል የደረሰዎትን ባለ 6 አሃዝ ኮድ ያስገቡ።",
+    "codeFailed": "ኮዱ አልሰራም። እንደገና ይሞክሩ።",
+    "continue": "ቀጥል",
+    "anotherEmail": "ሌላ ኢሜይል ይጠቀሙ",
+    "sessionEnded": "ጊዜዎ አልቋል። ለመቀጠል አዲስ ኮድ ይጠይቁ።",
+    "rights": "ደንቦቹን እንዴት እንደምናስፈጽም <a>በማኅበረሰብ መመሪያዎች</a> ውስጥ ያንብቡ። ይግባኝ መጠየቅ ወደ ፍርድ ቤት ወይም ወደ ተቆጣጣሪ መሥሪያ ቤት የመሄድ መብትዎን አይነካም።",
+    "errors": {
+      "APPEAL_EXISTS": "በዚህ ውሳኔ ላይ አስቀድሞ ይግባኝ ተጠይቋል። ለእያንዳንዱ ውሳኔ አንድ ጊዜ ብቻ ይግባኝ መጠየቅ ይቻላል።",
+      "NOT_APPEALABLE": "በዚህ ውሳኔ ላይ ይግባኝ መጠየቅ አይቻልም።",
+      "TOO_MANY_ATTEMPTS": "ብዙ ጊዜ የተሳሳተ ኮድ አስገብተዋል። ከአንድ ሰዓት በኋላ እንደገና ይሞክሩ።",
+      "INVALID_CODE": "ኮዱ የተሳሳተ ነው ወይም ጊዜው አልፏል። አዲስ ኮድ ይጠይቁ።"
+    }
   }
 }

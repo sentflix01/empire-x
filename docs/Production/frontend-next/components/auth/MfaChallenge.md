@@ -22,3 +22,7 @@ Extracted facts (auto):
 ## 4. What does it touch?
 
 **Source:** `frontend-next/components/auth/MfaChallenge.tsx`
+
+**Languages (31 Dec 2026):** the text comes from `mfaChallenge` in `locales/en.json` and is in Amharic. A server
+error with a known `code` (`mfaChallenge.errors`) is shown in the person's language; any other as the server
+wrote it. Test: `test/appeals/appealLanguage.test.tsx`.

@@ -19,6 +19,7 @@ const fetchMock = jest.fn();
 beforeEach(() => {
   process.env = { ...ENV, NODE_ENV: 'production', EMAIL_FROM: 'NodBusiness <nodbusinesses@gmail.com>' };
   delete process.env.RESEND_API_KEY;
+  delete process.env.GMAIL_CLIENT_ID; delete process.env.GMAIL_CLIENT_SECRET; delete process.env.GMAIL_REFRESH_TOKEN;
   delete process.env.SMTP_HOST; delete process.env.SMTP_USER; delete process.env.SMTP_PASS;
   sendMail.mockClear();
   fetchMock.mockReset();

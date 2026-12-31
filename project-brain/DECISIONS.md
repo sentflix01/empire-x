@@ -5759,6 +5759,23 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **Tests:** `frontend-next/test/business/myBusiness.test.tsx`, `frontend-next/test/map/locationPinPicker.test.tsx`,
   `backend/test/db/businessOverview.db.test.js`.
 
+### 2026-12-31 — Emails go through the Gmail API
+
+- **Status:** Accepted (owner, 31 Dec 2026: "Build Gmail sending"). Trying Gmail before Resend, and the separate Google project,
+  are Proposed (owner to confirm).
+- **Decision owner:** Project owner
+- **Problem:** Render's free plan blocks SMTP ports 25, 465 and 587, so sign-up codes, password resets and order emails are
+  expected to fail (TD-031).
+- **Decision:** send over HTTPS with the Gmail API and the `gmail.send` scope, which can send but not read the mailbox. A separate
+  Google Cloud project keeps this permission away from "Sign in with Google". No new package.
+- **Limits:** about 500 emails a day; a password change on that Gmail account stops sending until a new permission is created.
+- **Options rejected:** Resend, Brevo and similar (need an own domain to reach other people reliably); a paid Render plan (costs money).
+- **Paid option later:** an own domain with Resend, for more emails and a professional sender address.
+- **How to reverse:** remove the `GMAIL_*` variables in Render; the earlier providers are used again.
+- **Sources:** https://render.com/docs/free, https://developers.google.com/identity/protocols/oauth2,
+  https://developers.google.com/workspace/gmail/api/auth/scopes, https://support.google.com/mail/answer/22839
+- **Tests:** `backend/__tests__/gmail.test.ts`, `backend/__tests__/mailer.test.ts`.
+
 ### 2026-12-31 — My business reminds owners to choose their type
 
 - **Status:** Accepted (owner, 31 Dec 2026: "remind owners to choose their business type"). The form it takes is Proposed

@@ -137,7 +137,7 @@ the owner records each vendor's DPA/SCCs.
 | **Cloudflare** | R2 storage and backups; Workers AI text classifier (not a proxy in front of the API) | ⬜ Not evidenced |
 | **Stripe** | USD subscription payments | ⬜ Not evidenced |
 | **Chapa** (Ethiopia) | ETB subscription payments | ⬜ Not evidenced |
-| **Resend or Google Gmail SMTP** | Email | ⬜ Not evidenced |
+| **Google Gmail (API or SMTP) or Resend** | Email | ⬜ Not evidenced |
 | **Google** (Sign-in; Gemini if selected) | Sign-in, AI | ⬜ Not evidenced |
 | **OpenAI or Anthropic** (if selected; `AI_PROVIDER` defaults to `openai`) | AI | ⬜ Not evidenced |
 | **Telegram** | Opt-in notifications | ⬜ Not evidenced |

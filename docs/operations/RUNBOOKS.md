@@ -248,18 +248,27 @@ curl -X POST "$API_URL/api/upload" -H "Authorization: Bearer <token>" -F "file=@
 
 **Symptoms:** Users do not receive sign-up codes or password-reset links; sign-up returns 503 `OTP_DELIVERY_FAILED`
 
-**Step 1 — Which provider is active?** `/health` with an admin access token → `services.email`: `resend` when `RESEND_API_KEY` is set, `smtp` when all SMTP variables are set, `misconfigured` when only some are, `console` when none (no email is sent)
+**Step 1 — Which provider is active?** `/health` with an admin access token → `services.email`: `gmail` when all `GMAIL_*` variables are set, else `resend` when `RESEND_API_KEY` is set, `smtp` when all SMTP variables are set, `misconfigured` when only some are, `console` when none (no email is sent)
 
-**Step 2 — Check Render logs** for `OTP email delivery failed`, `Resend error`, SMTP errors
+**Step 2 — Check Render logs** for `OTP email delivery failed`, `Email provider failed`, `Gmail error`, `Resend error`, SMTP errors
 
-**`Connection timeout` on SMTP?** Render's free plan blocks ports 25, 465 and 587; no SMTP setting can fix that. Use an
-HTTPS provider (TD-031 in [TECHNICAL_DEBT.md](TECHNICAL_DEBT.md)). The daily `showroom-digests` job answering
+**`Connection timeout` on SMTP?** Render's free plan blocks ports 25, 465 and 587; no SMTP setting can fix that. Use the
+Gmail API ([setup](ENVIRONMENT_VARIABLES.md#gmail-over-https); TD-031 in [TECHNICAL_DEBT.md](TECHNICAL_DEBT.md)). The daily `showroom-digests` job answering
 `digests_not_sent` is the same problem.
 
-**Step 3 — SMTP (Gmail)**: `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS` (an app password) all set; Gmail daily sending limits not exceeded
+**Step 3 — Gmail API**
+
+| Log text | Do this |
+|---|---|
+| `Gmail permission has ended` | The account's password changed, access was removed, or the Google app is in "Testing". Repeat steps 6 to 9 of the [setup](ENVIRONMENT_VARIABLES.md#gmail-over-https) |
+| `Gmail sign-in failed: invalid_client` | `GMAIL_CLIENT_ID` or `GMAIL_CLIENT_SECRET` is wrong |
+| `Gmail error: Gmail API has not been used…` | Enable the Gmail API in that Google project |
+| `Gmail error` about a limit | About 500 emails a day; sending starts again within 24 hours |
+
+**Step 3b — SMTP (Gmail)**: `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS` (an app password) all set; Gmail daily sending limits not exceeded
 
 **Step 4 — Resend (if used)**: the key is valid; https://resend.com/emails shows recent sends; plan limits not exceeded.
-If Resend fails and SMTP is fully configured, the mailer falls back to SMTP (`backend/utils/mailer.ts`).
+If a provider fails, the mailer tries the next one that is fully set up (`backend/utils/mailer.ts`).
 
 **Step 5 — Test** by registering a test account and watching the Render logs
 

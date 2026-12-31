@@ -255,7 +255,7 @@ on 2026-12-05.)
 | **Upstash** | ⬜ Not evidenced | Redis, when enabled |
 | **Chapa** | ⬜ Not evidenced | Subscription payments (ETB) |
 | **Stripe** | ⬜ Not evidenced | Subscription payments (USD) |
-| **Google (Gmail SMTP, Gemini, Sign-in)** | ⬜ Not evidenced | Email, AI, sign-in |
+| **Google (Gmail API or SMTP, Gemini, Sign-in)** | ⬜ Not evidenced | Email, AI, sign-in |
 | **Sentry** | ⬜ Not evidenced | Error monitoring |
 
 Owner action: record each vendor's DPA (click-through or signed) with its date.

@@ -27,3 +27,6 @@ sonner toasts, and auth failures are handled globally by interceptors.
 **Integrations:** AuthContext (useAuth)
 
 **Source file:** `frontend-next/views/AccountSettings`
+
+**Languages (31 Dec 2026):** the text comes from `account` in `locales/en.json`
+and is in Amharic. Test: `test/account/accountLanguage.test.tsx`.

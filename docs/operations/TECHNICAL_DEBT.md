@@ -164,11 +164,11 @@
 ---
 
 ### TD-031: Production email is set to SMTP, which Render's free plan blocks
-**Status:** Open (found 2026-12-29 from the digest job's timings; provider choice is the owner's).
+**Status:** Code ready 2026-12-31 (the owner chose the Gmail API). Open until the owner adds the `GMAIL_*` variables in Render and a real email arrives. Found 2026-12-29 from the digest job's timings.
 **Problem:** Render's free web services cannot send on ports 25, 465 or 587 (https://render.com/docs/free). Production was last seen on SMTP (2026-12-04). Every digest attempt recorded by the scheduled job from 14 to 29 December that was not skipped waited 2 minutes and failed.
 **Still unexplained:** nine digests that failed on 29 December counted as sent on the 30th. A digest is recorded only after its email is accepted, so some server using the production database can send. Check the current provider in `/health` (admin) and which servers use that database.
 **Impact:** Sign-up codes, password resets, order emails and digests sent from the free service over SMTP are expected to fail.
-**Fix:** Use a provider with an HTTPS API. `RESEND_API_KEY` is supported today but Resend needs a verified domain to email other people; without a domain, sending from the existing Gmail address through the Gmail API (HTTPS) is the free option to weigh.
+**Fix:** Use a provider with an HTTPS API. `RESEND_API_KEY` is supported today but Resend needs a verified domain to email other people; without a domain, the Gmail API (HTTPS) sends from the existing Gmail address for free: [setup](ENVIRONMENT_VARIABLES.md#gmail-over-https). With an own domain, move to Resend for more than about 500 emails a day.
 
 ---
 

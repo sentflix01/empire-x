@@ -91,27 +91,57 @@ Which URL goes where (audit NB-016). The runtime and the migration runner need
 ### Email
 
 Provider order (`backend/utils/mailer.ts`):
-1. `RESEND_API_KEY` set → Resend; if it fails and all three SMTP variables are set, retry over SMTP.
-2. Otherwise all three of `SMTP_HOST`/`SMTP_USER`/`SMTP_PASS` → SMTP.
-3. SMTP only partly set → error.
-4. Nothing set → **only when `NODE_ENV` is not `production`**: printed to the console.
+1. All three `GMAIL_*` variables set → the Gmail API.
+2. `RESEND_API_KEY` set → Resend.
+3. All three of `SMTP_HOST`/`SMTP_USER`/`SMTP_PASS` set → SMTP.
+
+If one fails, the next one that is set up is tried.
+Only part of `GMAIL_*` or `SMTP_*` set, and no other provider → error.
+Nothing set → **only when `NODE_ENV` is not `production`**: printed to the console.
    With `NODE_ENV=production` (production **and staging**) the send fails and
    sign-up returns 503 `OTP_DELIVERY_FAILED`. Staging therefore needs a real
    provider: see [STAGING_PREVIEWS.md](STAGING_PREVIEWS.md#email-on-staging).
 
 Production sends over **SMTP** (`/health` → `services.email: "smtp"`, checked 2026-12-04).
-**Render's free plan blocks SMTP ports 25, 465 and 587**, so SMTP cannot work there; use an HTTPS provider (TD-031 in
+**Render's free plan blocks SMTP ports 25, 465 and 587**, so SMTP cannot work there; use the Gmail API below (TD-031 in
 [TECHNICAL_DEBT.md](TECHNICAL_DEBT.md)). An email gives up after 15 seconds without a connection.
 
 | Variable | Value format | Required | Notes |
 |---|---|---|---|
+| `GMAIL_CLIENT_ID` | `...apps.googleusercontent.com` | One provider required in production | From the email-only Google project, not the sign-in one. |
+| `GMAIL_CLIENT_SECRET` | `GOCSPX-...` | With the line above | Secret. |
+| `GMAIL_REFRESH_TOKEN` | `1//...` | With the lines above | Secret. Lets the app send as that Gmail account, and nothing else. |
 | `RESEND_API_KEY` | `re_...` | One provider required in production | A placeholder makes every send fail. |
-| `EMAIL_FROM` | `Nodbusiness <no-reply@your-domain>` | No | Must be allowed by the live provider. |
+| `EMAIL_FROM` | `Nodbusiness <no-reply@your-domain>` | No | Must be allowed by the live provider. With Gmail: the same Gmail address. |
 | `SMTP_HOST` | `smtp.gmail.com` | One provider required in production | |
 | `SMTP_PORT` | `587` | No | |
 | `SMTP_SECURE` | `false` | No | `true` for port 465. |
 | `SMTP_USER` | mailbox address | No | Gmail needs an App Password (2-step verification on). |
 | `SMTP_PASS` | App Password | No | |
+
+#### Gmail over HTTPS
+
+Free, about 500 emails a day, no domain needed. Do this signed in to the Gmail account that sends the emails.
+
+1. https://console.cloud.google.com → create a **new project**, for example "Nodbusiness email". Keep it apart from the
+   "Sign in with Google" project, so this permission never changes what people see when they sign in.
+2. Search for **Gmail API** → **Enable**.
+3. **Google Auth Platform** → **Get started**: app name, your email, audience **External**.
+4. **Audience** → **Publish app** ("In production"). Do not skip this: in "Testing" the permission ends after 7 days.
+   Google's review is not needed while only your own account uses it.
+5. **Clients** → **Create client** → **Web application**. Under *Authorized redirect URIs* add exactly
+   `https://developers.google.com/oauthplayground`. Copy the client ID and the client secret.
+6. https://developers.google.com/oauthplayground → gear icon → tick **Use your own OAuth credentials** → paste both.
+   Without this the permission ends after 24 hours.
+7. On the left, in "Input your own scopes", type `https://www.googleapis.com/auth/gmail.send` → **Authorize APIs** → choose
+   the sending account. Google warns that the app is not verified: it is your own app, so **Advanced** → continue → allow.
+8. **Exchange authorization code for tokens** → copy the **Refresh token**.
+9. Render → the backend service → **Environment**: add `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN`, set
+   `EMAIL_FROM` to `Nodbusiness <the same Gmail address>` → save. Never put these values in Git or in a chat.
+10. Check: use "Forgot password" on the site with your own address. `/health` as an admin shows `"email": "gmail"`.
+
+The permission ends when that account's **password changes**, when access is removed in the Google account, or after 6 months
+without sending. Then repeat steps 6 to 9. Google's rules: https://developers.google.com/identity/protocols/oauth2#expiration
 
 ### Redis
 
