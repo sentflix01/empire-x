@@ -1,5 +1,10 @@
 # Project Brain Changelog
 
+## 2026-12-31 — The AI Assistant explains location sharing
+
+- Its guide now describes "My location" in Privacy & Security as the page works: Private, Friends only or Selected friends only, an area of
+  about 1 km, gone after 24 hours. It must never say where a person is (`backend/lib/aiGuidePrompt.ts`).
+
 ## 2026-12-31 — A true note replaces two switches that did nothing
 
 - On `/privacy`, "Usage Analytics" and "Marketing Emails" saved nothing and reset on reload. A note in English and Amharic

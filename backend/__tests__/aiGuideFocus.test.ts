@@ -24,6 +24,9 @@ const CASES: Array<{ q: string; page: string; must: string[] }> = [
   { q: 'How do I change my password?', page: '/settings', must: ['Account settings show', 'Sign in and recovery:'] },
   { q: 'How do I delete my account?', page: '/settings', must: ['Export My Data downloads'] },
   { q: 'Who can see my last seen?', page: '/settings', must: ['Privacy & Security contains'] },
+  { q: 'Who can see my location?', page: '/privacy', must: ['My location in Privacy & Security', 'never say where a person is'] },
+  { q: 'Can people on the marketplace see my location?', page: '/marketplace', must: ['My location in Privacy & Security'] },
+  { q: 'How do I share location with a friend while I wait for my order?', page: '/orders', must: ['My location in Privacy & Security'] },
   { q: 'How do I switch to dark mode?', page: '/landing', must: ['light/dark theme'] },
 ];
 
