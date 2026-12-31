@@ -1,5 +1,12 @@
 # Project Brain Changelog
 
+## 2026-12-31 — Privacy & Security and the delete-account window in Amharic
+
+- The `/privacy` page was written in English in the code. Its text is now in `privacyPage` (`locales/en.json`), English
+  unchanged, and it and the delete-account window (`accountDeletion`) have approved Amharic: 126 lines.
+- The "Usage Analytics" and "Marketing Emails" switches stay in English (owner). They save nothing: to decide before launch.
+- A native speaker should read the delete-account text, and a lawyer should review it before the production launch.
+
 ## 2026-12-30 — Several pages on one website
 
 - Design options, step 4 (DECISIONS 2026-12-30): with Pro, Home and up to six named pages, each with its own address and title.
