@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
-import '@/lib/i18n';
+import i18n from '@/lib/i18n';
 
 const api = vi.hoisted(() => ({ get: vi.fn() }));
 vi.mock('@/lib/api/client', () => ({ default: api }));
@@ -37,6 +37,17 @@ describe('Business information on the profile', () => {
       unmount();
     }
   });
+});
+
+it('speaks Amharic', async () => {
+  api.get.mockResolvedValue({ data: { legal_name: 'Abebe Trading PLC', return_policy: 'Within 7 days.' } });
+  await i18n.changeLanguage('am');
+  try {
+    render(<><BusinessDetailsCard businessId="b1" hours={null} /><VerifiedBadge type="personal" ofOwner /></>);
+    expect(await screen.findByText('ሕጋዊ ዝርዝሮች')).toBeInTheDocument();
+    expect(screen.getByText('በባለቤቱ የቀረበ። Nodbusiness አላረጋገጠውም።')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'ባለቤቱ ተረጋግጠዋል' })).toBeInTheDocument();
+  } finally { await i18n.changeLanguage('en'); }
 });
 
 it('says "Owner verified" beside a business name', () => {

@@ -1,5 +1,11 @@
 # Project Brain Changelog
 
+## 2026-12-31 — Business details in Amharic
+
+- The 48 new texts of the business details (Edit on the business profile, the profile card, the legal name at checkout and
+  "Owner verified") have approved Amharic. Older texts on the same screens stay drafts and show in English until approved.
+- A native speaker should read them; the license, registration and tax words need the most care.
+
 ## 2026-12-31 — A true note replaces two switches that did nothing
 
 - On `/privacy`, "Usage Analytics" and "Marketing Emails" saved nothing and reset on reload. A note in English and Amharic

@@ -531,6 +531,7 @@
     "markedAll": "ሁሉም ማሳወቂያዎች እንደተነበቡ ምልክት ተደርጓል"
   },
   "profile": {
+    "businessesHeading": "ንግዶች",
     "notFound": "መገለጫ አልተገኘም",
     "notFoundSubtitle": "ይህ ተጠቃሚ መገለጫ ገና አልቀረፀም።",
     "goHome": "ወደ ቤት ሂድ",
@@ -1049,6 +1050,9 @@
     "showMoreReplies": "ተጨማሪ ምላሾችን አሳይ",
     "loadMoreFailed": "ተጨማሪ መጫን አልተቻለም። እንደገና ይሞክሩ።"
   },
+  "checkout": {
+    "legalName": "ሕጋዊ ስም፦ {{name}}"
+  },
   "orderStatus": {
     "confirmContact": "ይህን ቦታ ለማቆየት ከ{{time}} በፊት በኢሜይል የላክንልዎትን ሊንክ ይክፈቱ። እስከዚያ ድረስ ንግዱ አያየውም፤ ቦታውም የሚቆየው እስከዚያ ሰዓት ብቻ ነው።",
     "contactConfirmed": "ቦታው ተረጋግጧል። ንግዱ አሁን ያየዋል።",
@@ -1056,6 +1060,53 @@
   },
   "requestPricing": {
     "unconfirmed": "ደንበኛው ከኢሜይላቸው እስኪያረጋግጡ በመጠበቅ ላይ (እስከ {{time}})። ካላረጋገጡ ቦታው ነጻ ይሆናል።"
+  },
+  "businessForm": {
+    "editProfileTitle": "የንግድ መገለጫን ያርትዑ",
+    "publicLegendProfile": "ለደንበኞች የሚታይ",
+    "removeHours": "የሥራ ሰዓታትን ያስወግዱ",
+    "toProfileEdit": "የሥራ ሰዓታትን፣ የመገናኛ ሊንኮችን፣ የንግድ ፈቃድንና የመመለሻ ፖሊሲን ያርትዑ",
+    "part": {
+      "contact": "መገናኛ",
+      "place": "ቦታ እና የሥራ ሰዓታት",
+      "legal": "የንግድ ፈቃድ እና ምዝገባ",
+      "policies": "ፖሊሲዎች",
+      "privacy": "ግላዊነት",
+      "look": "ገጽታ"
+    },
+    "details": {
+      "linksHint": "ሁሉም አማራጭ ናቸው። እዚህ የሚሞሉትን ደንበኞች ያያሉ።",
+      "website": "ድረ-ገጽ",
+      "legalHint": "ሁሉም አማራጭ ናቸው። ደንበኞች “በባለቤቱ የቀረበ” ከሚል ምልክት ጋር ያዩታል።",
+      "sellerKind": "የሻጩ ዓይነት",
+      "sellerKindNone": "አልተመረጠም",
+      "legalName": "ሕጋዊ ስም",
+      "legalNameHint": "በንግድ ፈቃድዎ ላይ ያለው ስም፣ ወይም የራስዎ ስም። ደንበኞች ያዩታል።",
+      "managerName": "የሥራ አስኪያጅ ስም",
+      "showManager": "የሥራ አስኪያጁን ስም ለደንበኞች አሳይ",
+      "registrationNumber": "የምዝገባ ቁጥር",
+      "licenseNumber": "የንግድ ፈቃድ ቁጥር",
+      "licenseIssuer": "ፈቃዱን የሰጠው አካል",
+      "licenseValidUntil": "የሚያበቃበት ቀን",
+      "showLicense": "የምዝገባና የንግድ ፈቃድ ዝርዝሮችን ለደንበኞች አሳይ",
+      "tin": "የግብር ከፋይ መለያ ቁጥር (TIN)",
+      "tinHint": "ለደንበኞች በጭራሽ አይታይም። ማየት የሚችሉት እርስዎና የNodbusiness ቡድን ብቻ ናቸው።",
+      "returnPolicy": "ዕቃ መመለስ እና ተመላሽ ገንዘብ",
+      "returnPolicyHint": "በመገለጫዎ ላይ እና ደንበኛ ሲገዛ ይታያል።",
+      "returnPolicyPlaceholder": "ለምሳሌ፦ ጥቅም ላይ ያልዋለ ዕቃ በ7 ቀናት ውስጥ መመለስ ይችላሉ።",
+      "error": {
+        "whatsapp": "ስልክ ቁጥር ያስገቡ፤ ለምሳሌ +251 91 234 5678።",
+        "telegram": "የTelegram ስም ያስገቡ፤ ለምሳሌ @mybusiness።",
+        "website": "የድረ-ገጽ አድራሻ ያስገቡ፤ ለምሳሌ https://example.com።",
+        "facebook": "የfacebook.com ሊንክ ያስገቡ።",
+        "instagram": "የinstagram.com ሊንክ ያስገቡ።",
+        "tiktok": "የtiktok.com ሊንክ ያስገቡ።",
+        "youtube": "የyoutube.com ሊንክ ያስገቡ።",
+        "linkedin": "የlinkedin.com ሊንክ ያስገቡ።",
+        "license_valid_until": "ቀን ያስገቡ።",
+        "tin": "የግብር ከፋይ መለያ ቁጥር (TIN) 10 አሃዞች አሉት።"
+      }
+    }
   },
   "tours": {
     "launcher": "የገጽ መመሪያ",
@@ -1748,5 +1799,14 @@
     "delete": "መለያን ሰርዝ",
     "deleteHint": "የግል መረጃዎን እና ሱቅዎን ያስወግዱ። የትዕዛዝ እና የክፍያ መዝገቦች ለሂሳብ አያያዝ ይቀመጣሉ።",
     "updated": "መጨረሻ የተሻሻለው፦ {{date}}"
+  },
+  "businessDetails": {
+    "title": "የንግድ መረጃ",
+    "legal": "ሕጋዊ ዝርዝሮች",
+    "registered": "የተመዘገበ ንግድ",
+    "individual": "ግለሰብ ሻጭ",
+    "byOwner": "በባለቤቱ የቀረበ። Nodbusiness አላረጋገጠውም።",
+    "expired": "ጊዜው አልፏል",
+    "ownerVerified": "ባለቤቱ ተረጋግጠዋል"
   }
 }
