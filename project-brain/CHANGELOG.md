@@ -77,6 +77,12 @@
   `frontend-next/scripts/language/shared.mjs`). Three Amharic drafts that lost
   theirs get them back on the next export.
 
+## 2026-12-31 — Patched ws, and a test that failed at the end of a month
+
+- `ws` (live messages) is now 8.23.4 or later in `backend/` and `frontend-next/`: four advisories that let one connection
+  slow or crash the server. They blocked the security check on every pull request.
+- `qaPass2.db.test.js` expected 31 December plus two months to be 3 March; the app rightly says 28 February.
+
 ## 2026-12-30 — New scripts are TypeScript or JavaScript
 
 - Owner decision (DECISIONS 2026-12-30), now a working rule in `AGENTS.md`. The 12 sample photo scripts have JavaScript
