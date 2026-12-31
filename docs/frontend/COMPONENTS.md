@@ -243,7 +243,7 @@ that the floating buttons would cover sets `data-hides-launchers`.
 ```tsx
 import FeedBanner from '@/components/feed/FeedBanner'
 
-<FeedBanner isAuthenticated={isAuthenticated} />
+<FeedBanner getStartedHref={isGuest ? '/register' : user?.has_business === false ? '/showroom/create' : null} />
 ```
 `FeedBanner` loads the slides that are on (`GET /api/banner-slides`) and shows
 `BUILT_IN_SLIDES` (`lib/bannerSlides.ts`) while they load or if the request
@@ -259,16 +259,18 @@ player window shows it where the browser refuses. An
 uploaded clip plays muted in the banner, and so does a YouTube slide: a muted
 `youtube-nocookie.com` player loads over its thumbnail while the slide is shown and
 at least half the banner is on screen; its taps are YouTube's own (decision
-2026-12-30). With a YouTube slide in the list, every slide uses a 16:9 frame (at
-least 200 px tall) and the title and Get Started sit below it, because
-YouTube allows nothing in front of its player; uploaded clips are shown whole on
-blue there. YouTube's player can
+2026-12-30). YouTube's player can
 also be used in place, which stops the sliding. Reduced motion
-or Save-Data: thumbnails only, no sliding. Dots up to 10 slides (6 below `sm`),
-then a counter.
-Without a YouTube slide, the banner's right side stays free for the phone in the clips (29%, at least
-102 px); below `sm`, Get Started sits above the title and long titles wrap to
-two lines. `e2e/feed-banner.spec.ts` checks this on every slide.
+or Save-Data: thumbnails only, no sliding.
+One card for every slide (decision 2026-12-31): the video in a 16:9 frame (at least
+200 px tall), then one row with Get Started and the arrows, counter and pause.
+Get Started is for guests and people without a business (`getStartedHref`; null
+hides it). The title is on an uploaded video, top right, in the blue space above
+the clip. YouTube allows nothing in front of its player, so there the title is
+under the row, or in the row when the card is 512 px or wider. On narrower cards
+an uploaded video is 42 px higher, so every slide has the same height. Dots for up
+to 6 slides on the wider card when none is from YouTube, otherwise a counter. `e2e/feed-banner.spec.ts` checks
+this on every slide.
 The built-in clips are 960×360 cuts of the landing videos: remake them with
 `bash scripts/promo/banner-clips.sh` and bump the version in their names
 (decision 2026-12-27). Admins manage the slides in Admin → Banner slides

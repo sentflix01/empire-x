@@ -9,37 +9,64 @@ const AXE = require.resolve('axe-core/axe.min.js');
  * - the banner shows a title pill (no "Join free"), arrows, a dot per slide (or a counter) and a pause;
  * - the arrows move it, and the title pill opens the player window, with nothing floating over it;
  * - the guest top bar has a language button where the guest icon was;
- * - on narrow phones nothing covers the phone in the clips, on any slide, for guests and signed-in people;
+ * - the title never covers the clip or a YouTube player, and every slide has the same height;
+ * - Get Started is for guests and people without a business;
  * - axe finds no WCAG 2.2 AA problems in the banner, including target size.
  */
 const EMAIL = process.env.E2E_ADMIN_EMAIL ?? process.env.E2E_TEST_EMAIL ?? 'e2e-seller@example.test';
 const PASSWORD = process.env.E2E_ADMIN_PASSWORD ?? process.env.E2E_TEST_PASSWORD ?? '';
 
-/** On every slide the title, pause and Get Started end before the phone, which starts 264/360 of the banner's height
- *  from its right edge (scripts/promo/banner-clips.sh), and the title is not cut off. */
-async function expectPhoneClear(page: Page, width: number) {
+/** One YouTube slide after two of our own, whatever the local database holds. */
+async function withYoutubeSlide(page: Page) {
+  await page.route(/youtube|ytimg/, (route) => route.abort());
+  const file = (n: string, name: string) => ({
+    id: n, kind: 'file', title: { en: name, am: '' }, thumbnail: '/promo/banner-track-960x360-v1-poster.webp', clip: '/promo/banner-track-960x360-v1.mp4',
+  });
+  const slides = [file('a', 'Track an order'), file('b', 'More kinds of business'), {
+    id: 'c', kind: 'youtube', title: { en: 'How to open your shop online and sell on the same day', am: '' },
+    thumbnail: '/promo/banner-track-960x360-v1-poster.webp', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+  }];
+  await page.route('**/api/banner-slides', (route) => route.fulfill({ json: { slides } }));
+}
+
+/** On every slide: the title is whole and above the clip (8:3, in the middle of the frame), or outside the
+ *  frame on YouTube; the buttons stay in the banner, in one row; and the banner keeps one height. */
+async function expectLayout(page: Page, width: number) {
   await page.setViewportSize({ width, height: 800 });
-  // Phones show "3 / 9" instead of dots for more than six slides, so the arrow visits every slide.
-  const slide = page.getByTestId('feed-banner').getByRole('group', { name: /^Slide \d+ of \d+/ });
+  const banner = page.getByTestId('feed-banner');
+  const slide = banner.getByRole('group', { name: /^Slide \d+ of \d+/ });
   const total = Number(/of (\d+)/.exec((await slide.getAttribute('aria-label')) ?? '')?.[1]);
   expect(total).toBeGreaterThan(1);
+  const heights = new Set<number>();
   for (let i = 0; i < total; i++) {
     const before = (await slide.getAttribute('aria-label')) ?? '';
     await page.getByRole('button', { name: 'Next video' }).click();
     await expect(slide).not.toHaveAttribute('aria-label', before);
-    const { title, over, cut } = await page.getByTestId('banner-title').evaluate((el) => {
-      const row = el.closest('button')!.parentElement!.parentElement!;
-      const banner = row.parentElement!.getBoundingClientRect();
-      const right = Math.max(...[...row.children].map((c) => c.getBoundingClientRect().right));
+    const m = await banner.evaluate((el) => {
+      const box = (id: string) => el.querySelector(`[data-testid="${id}"]`)?.getBoundingClientRect();
+      const text = el.querySelector('[data-testid="banner-title"]')!;
+      const pill = text.closest('button')!.getBoundingClientRect();
+      const frame = box('banner-frame')!;
+      const over = Boolean(el.querySelector('[data-testid="banner-title-over"]'));
+      const row = el.querySelector('[data-testid="banner-controls"]')!;
+      const link = row.querySelector('a')?.getBoundingClientRect();
+      const position = box('banner-position')!;
       return {
-        title: el.textContent,
-        over: right - (banner.right - (264 / 360) * banner.height),
-        cut: el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight + 1,
+        title: text.textContent,
+        height: Math.round(el.getBoundingClientRect().height),
+        covers: over ? pill.bottom - (frame.top + frame.height / 2 - (frame.width * 3) / 16) : frame.bottom - pill.top,
+        cut: text.scrollWidth > text.clientWidth || text.scrollHeight > text.clientHeight + 1,
+        wide: row.scrollWidth > row.clientWidth,
+        apart: link ? Math.abs((link.top + link.bottom - position.top - position.bottom) / 2) : 0,
       };
     });
-    expect(over, `"${title}" at ${width}px reaches over the phone`).toBeLessThanOrEqual(0);
-    expect(cut, `"${title}" at ${width}px is cut off`).toBe(false);
+    heights.add(m.height);
+    expect(m.covers, `"${m.title}" at ${width}px covers the video`).toBeLessThanOrEqual(0);
+    expect(m.cut, `"${m.title}" at ${width}px is cut off`).toBe(false);
+    expect(m.wide, `the buttons at ${width}px are wider than the banner`).toBe(false);
+    expect(m.apart, `Get Started and the arrows at ${width}px are not in one row`).toBeLessThan(2);
   }
+  expect([...heights], `banner heights at ${width}px`).toHaveLength(1);
 }
 
 test.describe('feed banner', () => {
@@ -80,23 +107,45 @@ test.describe('feed banner', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 
-  test('keeps the phone in the clips clear on narrow phones', async ({ page }) => {
-    for (const width of [320, 375]) await expectPhoneClear(page, width);
+  test('keeps every slide whole and at one height, with Get Started for guests', async ({ page }) => {
+    const link = page.getByTestId('feed-banner').getByRole('link', { name: 'Get Started' });
+    await expect(link).toHaveAttribute('href', '/register');
+    for (const width of [320, 390, 1280]) await expectLayout(page, width);
+    await withYoutubeSlide(page);
+    await page.reload({ waitUntil: 'networkidle' });
+    for (const width of [320, 390, 768, 1280]) await expectLayout(page, width);
   });
 
-  test('keeps the phone clear beside Get Started when signed in', async ({ page }) => {
+  test('has no Get Started for someone with a business', async ({ page }) => {
     test.skip(!PASSWORD, 'E2E_ADMIN_PASSWORD (or E2E_TEST_PASSWORD) is not set');
-    await page.goto('/login', { waitUntil: 'networkidle' });
-    await page.locator('input[type="email"], input[name="email"]').first().fill(EMAIL);
-    await page.locator('input[type="password"]').first().fill(PASSWORD);
-    await Promise.all([
-      page.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 30_000 }),
-      page.locator('button[type="submit"]').first().click(),
-    ]);
-    // In-app navigation, so the session in memory is kept.
-    await page.evaluate(() => (window as unknown as { next?: { router?: { push(p: string): void } } }).next?.router?.push('/feed'));
-    await expect(page.getByTestId('feed-banner').getByRole('link', { name: 'Get Started' })).toBeVisible();
-    for (const width of [320, 375]) await expectPhoneClear(page, width);
+    let hasBusiness = true;
+    await page.route('**/api/auth/me', async (route) => {
+      const response = await route.fetch();
+      const json = await response.json().catch(() => null);
+      if (!json) { await route.fulfill({ response }); return; }
+      if (json.user) json.user.has_business = hasBusiness; else json.has_business = hasBusiness;
+      await route.fulfill({ response, json });
+    });
+    const signIn = async () => {
+      await page.goto('/login', { waitUntil: 'networkidle' });
+      await page.locator('input[type="email"], input[name="email"]').first().fill(EMAIL);
+      await page.locator('input[type="password"]').first().fill(PASSWORD);
+      await Promise.all([
+        page.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 30_000 }),
+        page.locator('button[type="submit"]').first().click(),
+      ]);
+      // In-app navigation, so the session in memory is kept.
+      await page.evaluate(() => (window as unknown as { next?: { router?: { push(p: string): void } } }).next?.router?.push('/feed'));
+      await expect(page.getByTestId('banner-position')).toBeVisible();
+    };
+    const link = page.getByTestId('feed-banner').getByRole('link', { name: 'Get Started' });
+    await signIn();
+    await expect(page.getByTestId('feed-create-post').or(page.locator('[data-page-guide="feed-create-post"]')).first()).toBeVisible();
+    await expect(link).toHaveCount(0);
+    for (const width of [320, 390]) await expectLayout(page, width);
+    hasBusiness = false;
+    await page.reload({ waitUntil: 'networkidle' });
+    await expect(link).toHaveAttribute('href', '/showroom/create');
   });
 
   test('gives guests a language button in the top bar', async ({ page }) => {
