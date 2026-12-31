@@ -141,6 +141,10 @@
       "description": "Live GPS location for Enterprise businesses"
     },
     {
+      "name": "locationSharing",
+      "description": "locationSharing"
+    },
+    {
       "name": "loyalty",
       "description": "the Loyalty card website section (Pro, DECISIONS"
     },
@@ -10706,7 +10710,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/index.ts:438"
+        "x-source": "backend/index.ts:439"
       }
     },
     "/metrics": {
@@ -10736,7 +10740,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/index.ts:438"
+        "x-source": "backend/index.ts:439"
       }
     },
     "/api/internal/jobs/{name}": {
@@ -10772,7 +10776,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/routes/internalJobs.ts:126"
+        "x-source": "backend/routes/internalJobs.ts:127"
       }
     },
     "/api/locations/update": {
@@ -10841,6 +10845,118 @@
         },
         "x-auth": "optional",
         "x-source": "backend/routes/locations.ts:110"
+      }
+    },
+    "/api/location-sharing": {
+      "get": {
+        "operationId": "get_location_sharing",
+        "tags": [
+          "locationSharing"
+        ],
+        "summary": "GET /api/location-sharing",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/locationSharing.ts:15"
+      },
+      "put": {
+        "operationId": "put_location_sharing",
+        "tags": [
+          "locationSharing"
+        ],
+        "summary": "PUT /api/location-sharing",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/locationSharing.ts:25"
+      }
+    },
+    "/api/location-sharing/friends": {
+      "get": {
+        "operationId": "get_location_sharing_friends",
+        "tags": [
+          "locationSharing"
+        ],
+        "summary": "GET /api/location-sharing/friends",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/locationSharing.ts:20"
+      }
+    },
+    "/api/location-sharing/position": {
+      "put": {
+        "operationId": "put_location_sharing_position",
+        "tags": [
+          "locationSharing"
+        ],
+        "summary": "PUT /api/location-sharing/position",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "auth",
+        "x-source": "backend/routes/locationSharing.ts:39"
       }
     },
     "/api/showrooms/{id}/loyalty": {
@@ -11121,7 +11237,32 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/maps.ts:62"
+        "x-source": "backend/routes/maps.ts:65"
+      }
+    },
+    "/api/maps/nearby/offers": {
+      "get": {
+        "operationId": "get_maps_nearby_offers",
+        "tags": [
+          "maps"
+        ],
+        "summary": "GET /api/maps/nearby/offers",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "x-auth": "optional",
+        "x-source": "backend/routes/maps.ts:151"
       }
     },
     "/api/maps/nearby": {
@@ -11146,7 +11287,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/maps.ts:147"
+        "x-source": "backend/routes/maps.ts:166"
       }
     },
     "/api/showrooms/{id}/memberships": {
@@ -15707,7 +15848,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/profiles.ts:160"
+        "x-source": "backend/routes/profiles.ts:154"
       }
     },
     "/api/profiles/by-user/{userId}": {
@@ -15745,7 +15886,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/profiles.ts:176"
+        "x-source": "backend/routes/profiles.ts:170"
       }
     },
     "/api/profiles/me/follows": {
@@ -15772,7 +15913,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/profiles.ts:190"
+        "x-source": "backend/routes/profiles.ts:184"
       }
     },
     "/api/profiles/follows": {
@@ -15799,7 +15940,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/profiles.ts:197"
+        "x-source": "backend/routes/profiles.ts:191"
       }
     },
     "/api/profiles/{id}": {
@@ -15837,7 +15978,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/profiles.ts:204"
+        "x-source": "backend/routes/profiles.ts:198"
       },
       "put": {
         "operationId": "put_profiles_id",
@@ -15878,7 +16019,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/profiles.ts:322"
+        "x-source": "backend/routes/profiles.ts:316"
       }
     },
     "/api/profiles": {
@@ -15903,7 +16044,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/profiles.ts:223"
+        "x-source": "backend/routes/profiles.ts:217"
       },
       "post": {
         "operationId": "post_profiles",
@@ -15931,7 +16072,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/profiles.ts:285"
+        "x-source": "backend/routes/profiles.ts:279"
       }
     },
     "/api/profiles/me/upsert": {
@@ -15961,7 +16102,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/profiles.ts:302"
+        "x-source": "backend/routes/profiles.ts:296"
       }
     },
     "/api/profiles/me/ticker": {
@@ -15991,7 +16132,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/profiles.ts:341"
+        "x-source": "backend/routes/profiles.ts:335"
       }
     },
     "/api/profiles/follow/{targetUserId}": {
@@ -16034,7 +16175,7 @@
           }
         },
         "x-auth": "auth",
-        "x-source": "backend/routes/profiles.ts:371"
+        "x-source": "backend/routes/profiles.ts:365"
       }
     },
     "/api/proxy/{showroomId}/{sectionKey}": {
@@ -16935,7 +17076,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/search.ts:72"
+        "x-source": "backend/routes/search.ts:73"
       }
     },
     "/api/share-preview/showroom/{slug}": {

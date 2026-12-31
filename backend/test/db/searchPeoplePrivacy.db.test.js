@@ -13,6 +13,7 @@
  */
 const request = require('supertest');
 const express = require('express');
+const { setSharing, savePosition } = require('../../lib/locationSharing');
 const { pool, createUser, createPublicBusiness, accessToken, deleteUser, tag } = require('./helpers');
 
 function buildApp() {
@@ -30,12 +31,14 @@ const FAR = { lat: '-54.4200000', lon: '-3.3500000' }; // ~2.22 km
 const PRODUCT_AT = { lat: '-54.4100000', lon: '-3.3500000' }; // ~1.11 km
 const NAME = `Zqsearch${tag()}`;
 
+/** Names the person and shares their place with everyone who is their friend. */
 async function placeAt(userId, { lat, lon }, extra = '') {
-  await pool.query(
-    `UPDATE user_profiles SET latitude = $2, longitude = $3, display_name = $4 ${extra} WHERE user_id = $1`,
-    [userId, lat, lon, NAME],
-  );
+  await pool.query(`UPDATE user_profiles SET display_name = $2 ${extra} WHERE user_id = $1`, [userId, NAME]);
+  await setSharing(userId, 'friends');
+  await savePosition(userId, Number(lat), Number(lon));
 }
+
+const befriend = (a, b) => pool.query('INSERT INTO follows (follower_id, followed_id) VALUES ($1,$2),($2,$1) ON CONFLICT DO NOTHING', [a, b]);
 
 const auth = (user) => ({ Authorization: `Bearer ${accessToken(user.id)}` });
 const searchPeople = (extra = '') =>
@@ -51,6 +54,8 @@ beforeAll(async () => {
   // The viewer is not searchable but can still find their own profile.
   await placeAt(viewer.id, NEAR, ', searchable = FALSE');
   await placeAt(near.id, NEAR);
+  await befriend(viewer.id, near.id);
+  await befriend(viewer.id, far.id);
   await placeAt(far.id, FAR);
   await placeAt(hidden.id, NEAR, ', searchable = FALSE');
   await placeAt(blockedByViewer.id, NEAR);

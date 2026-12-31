@@ -45,6 +45,7 @@ describe('Nearby products', () => {
     expect(screen.getByText(`${(1500000).toLocaleString()} ETB`)).toBeInTheDocument();
     expect(screen.getByAltText('Sofa')).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText('1 nearby products')).toBeInTheDocument());
+    expect(screen.queryByText(/hover|double-click/i)).toBeNull(); // phones have neither (PG-14)
   });
 });
 

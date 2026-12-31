@@ -391,6 +391,9 @@ function BusinessCreate() {
                 {t(labelKey)}
               </label>
             ))}
+            <p className={`mt-1 text-xs ${business.public_contact_fields.includes('business_address') ? 'text-warning-subtle-foreground' : 'text-muted-foreground'}`}>
+              {t(business.public_contact_fields.includes('business_address') ? 'businessForm.addressPublicNote' : 'businessForm.addressHiddenNote')} {t('businessForm.addressSeparate')}
+            </p>
           </fieldset>
           <div>
             <Label htmlFor="pickup-address">{t('businessForm.pickup')}</Label>
