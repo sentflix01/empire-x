@@ -17159,7 +17159,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/routes/search.ts:73"
+        "x-source": "backend/routes/search.ts:74"
       }
     },
     "/api/share-preview/showroom/{slug}": {

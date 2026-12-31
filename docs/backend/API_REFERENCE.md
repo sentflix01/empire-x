@@ -868,7 +868,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/search/` | ⚪ optional | routes/search.ts:73 |
+| `GET` | `/api/search/` | ⚪ optional | routes/search.ts:74 |
 
 ## sharePreview — Link-preview data for shared business and product links.
 

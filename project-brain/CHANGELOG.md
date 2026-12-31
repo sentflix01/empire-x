@@ -12,6 +12,11 @@
   replaces them (DECISIONS 2026-12-31): no marketing emails, no analytics or advertising cookies.
 - The AI Assistant's instructions for that page are corrected: its settings are saved, and two-factor sign-in works.
 
+## 2026-12-31 — The main Search finds businesses by Amharic type
+
+- `GET /api/search` turns an Amharic search into the English type or category it means (`backend/lib/amharicBusinessSearch.ts`), in
+  any app language. The names are generated from `language/amharic.xlsx`; `language:check` fails when they differ.
+
 ## 2026-12-31 — Finance documents corrected
 
 - `docs/finance/`: Ethiopian tax section added and the Delaware route marked as undecided; the seller survey lists the plans on sale;

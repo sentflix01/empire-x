@@ -10,11 +10,13 @@
  * to English in the app. A row is refused (and the command fails) when its
  * {{placeholders}} or <b>/<a> tags differ from the English. The result is
  * written to locales/<code>.json from scratch, so the workbook is the single
- * source of truth for that language.
+ * source of truth for that language. Amharic also writes the server's copy of
+ * the business type names (serverNames.mjs), which the main Search uses.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { LANGUAGE_DIR, LANGUAGES, LOCALES, STATUS, flatten, problem, readJson, setPath } from './shared.mjs';
+import { SERVER_NAMES_FILE, serverNames } from './serverNames.mjs';
 import { readWorkbook } from './workbook.mjs';
 
 /** The locale object built from a workbook's approved rows, plus refused rows. */
@@ -51,6 +53,9 @@ export async function checkLanguage(lang, english) {
   if (JSON.stringify(flatten(locale)) !== current && Object.keys(locale).length) {
     problems.push(`locales/${lang.code}.json differs from the approved rows (run npm run language:import)`);
   }
+  if (lang.code === 'am' && fs.readFileSync(SERVER_NAMES_FILE, 'utf8') !== serverNames(readJson(path.join(LOCALES, 'en.json')), locale)) {
+    problems.push('backend/lib/businessNamesAmharic.ts differs from the approved rows (run npm run language:import)');
+  }
   return problems;
 }
 
@@ -80,6 +85,7 @@ async function main() {
     const file = path.join(LOCALES, `${lang.code}.json`);
     if (!count && !fs.existsSync(file)) { console.log(`${lang.file}: no approved rows yet; nothing to load`); continue; }
     fs.writeFileSync(file, `${JSON.stringify(locale, null, 2)}\n`);
+    if (lang.code === 'am') fs.writeFileSync(SERVER_NAMES_FILE, serverNames(readJson(path.join(LOCALES, 'en.json')), locale));
     console.log(`${lang.file}: ${count} approved row(s) written to locales/${lang.code}.json`);
   }
   if (failed) process.exitCode = 1;

@@ -89,4 +89,23 @@ describe('search: businesses near you', () => {
     expect(res.status).toBe(200);
     expect(res.body.businesses.map((b) => b.id)).toContain(farBiz);
   });
+
+  it('finds a business by the Amharic name of its type or category', async () => {
+    await pool.query("UPDATE businesses SET business_type='Coffee Shop', business_main_category='Food & Beverage' WHERE id=ANY($1::uuid[])", [[nearBiz, farBiz, privateBiz, unpaidBiz]]);
+    const find = async (q, params = {}, headers = {}) => {
+      const res = await search({ type: 'businesses', limit: 50, q, ...params }, headers);
+      expect(res.status).toBe(200);
+      return res.body.businesses.map((b) => b.id);
+    };
+    const near = { sort: 'distance', ...HERE };
+    for (const q of ['ቡና ቤት', 'ምግብ እና መጠጥ']) {
+      const ids = await find(q, near, auth(member));
+      expect(ids).toEqual(expect.arrayContaining([nearBiz, farBiz, privateBiz]));
+      expect(ids.indexOf(nearBiz)).toBeLessThan(ids.indexOf(farBiz));
+      expect(ids).not.toContain(unpaidBiz);
+    }
+    expect(await find('ቡና ቤት', { ...near, radius_km: 2 }, auth(member))).not.toContain(farBiz);
+    expect(await find('ቡና ቤት')).not.toContain(privateBiz);
+    expect(await find('የጥርስ ክሊኒክ')).not.toContain(nearBiz);
+  });
 });

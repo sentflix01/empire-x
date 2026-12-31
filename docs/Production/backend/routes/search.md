@@ -28,3 +28,5 @@ Global search: keyword queries across products/posts/users/businesses using FTS 
 **Contract:** follows the standard handler pipeline — see `../index.md`.
 
 **Posts (27 Dec 2026, QA pass 3, T-3):** found posts follow the feed's rules (`feedFilterSql` with the viewer bound after the date values) and show announcements only of live sites (`announcementLiveSql`).
+
+**Businesses in Amharic (31 Dec 2026):** `lib/amharicBusinessSearch.ts` turns an Amharic search into the English type and category names it means; they are bound as arrays (`$3`, `$4`). Other searches run the same query as before.

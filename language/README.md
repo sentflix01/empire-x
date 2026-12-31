@@ -58,7 +58,7 @@ workbooks are generated from it, and the approved rows are loaded back into
 | Command | What it does |
 | --- | --- |
 | `npm run language:export` | Refreshes every workbook after English text changes: adds new rows, removes deleted ones, marks approved rows whose English changed, keeps all translation work. |
-| `npm run language:import` | Loads the **Approved** rows into `locales/<code>.json`. It refuses rows whose placeholders or tags differ from the English, and fails if there are any. |
+| `npm run language:import` | Loads the **Approved** rows into `locales/<code>.json` (for Amharic also into `backend/lib/businessNamesAmharic.ts`, which the main Search uses). It refuses rows whose placeholders or tags differ from the English, and fails if there are any. |
 | `npm run language:import -- amharic` | The same, for one language. |
 | `npm run language:sections` | Copies the website builder's section catalogue (`lib/builderSections.ts`: section names, field labels, placeholders, hints) into `en.json` under `builder.sections`. Run it after changing catalogue text, then `language:export` (`test/i18n/sectionText.test.ts` fails until then). |
 | `npm run language:check` | Checks that the workbooks match `en.json` and the locale files (also enforced by `test/i18n/languageWorkbooks.test.ts`). |
