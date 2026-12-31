@@ -1,11 +1,10 @@
 /**
  * The Privacy & Security page in the reader's language, with the real
- * translation files: Amharic where it is approved, English where it is not
- * (owner, 31 Dec 2026: leave what has no translation in English).
+ * translation files.
  */
 import React from 'react';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ isAuthenticated: true, user: { id: 'viewer-1' }, logout: vi.fn() }) }));
 const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() }));
@@ -52,12 +51,15 @@ describe('Privacy & Security in Amharic', () => {
     expect(document.body.textContent).not.toMatch(/privacyPage\.|<a>|\{\{/);
   });
 
-  it('leaves only the two switches without a translation in English', async () => {
-    await show('am');
-    const untranslated = Object.keys(en.privacyPage).filter((key) => !(key in words));
-    expect(untranslated).toEqual(['usageAnalytics', 'usageAnalyticsHint', 'marketingEmails', 'marketingEmailsHint']);
-    expect(await screen.findByRole('switch', { name: 'Usage Analytics' })).toBeInTheDocument();
-    expect(screen.getByRole('switch', { name: 'Marketing Emails' })).toBeInTheDocument();
+  it('says that there are no marketing emails or tracking cookies, instead of two switches that saved nothing', async () => {
+    for (const [language, text] of [['am', words], ['en', en.privacyPage]] as const) {
+      await show(language);
+      expect(await screen.findByText(text.noTracking)).toBeInTheDocument();
+      expect(screen.queryByRole('switch', { name: /analytics|marketing/i })).toBeNull();
+      cleanup();
+    }
+    // Every line of the page is translated.
+    expect(Object.keys(words)).toEqual(Object.keys(en.privacyPage));
   });
 
   it('saves the same setting and says so in Amharic', async () => {

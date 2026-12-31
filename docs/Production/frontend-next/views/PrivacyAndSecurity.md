@@ -26,10 +26,12 @@ downloads `my-nodbusiness-data.json` from `GET /api/auth/me/export`. Test:
 
 **Languages (31 Dec 2026):** all text comes from `privacyPage` in
 `locales/en.json`; the delete window uses `accountDeletion`. Both are in
-Amharic, except the "Usage Analytics" and "Marketing Emails" switches, which
-stay in English (owner, 31 Dec 2026). Those two switches are not connected to
-anything: they save nothing and reset on reload. Decide before launch whether
-to remove them or build them. Test: `test/privacy/privacyLanguage.test.tsx`.
+Amharic. Test: `test/privacy/privacyLanguage.test.tsx`.
+
+**No analytics or marketing switches (31 Dec 2026):** "Usage Analytics" and
+"Marketing Emails" saved nothing, so a note replaced them: no marketing emails,
+no analytics or advertising cookies (`privacyPage.noTracking`). It must stay
+true: change it together with the Privacy and Cookie Policies (DECISIONS 2026-12-31).
 
 ## 4. What does it touch?
 
