@@ -229,7 +229,7 @@ function Login() {
       {/* A suspended account can still appeal, signed out (NB-012). */}
       {/suspended/i.test(error) && (
         <p className="-mt-2 mb-4 text-sm">
-          <Link href="/appeal" className="text-primary hover:underline">Think this is wrong? Appeal the decision</Link>
+          <Link href="/appeal" className="text-primary hover:underline">{t('auth.appealSuspension')}</Link>
         </p>
       )}
     </>
