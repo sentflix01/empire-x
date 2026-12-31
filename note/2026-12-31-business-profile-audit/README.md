@@ -22,7 +22,8 @@ read in their English text; platform help pages were read directly where marked,
 | Registration number | No | Same older copy |
 | License number, issuer, valid until | No | Website section "Licences & certificates", typed by the owner |
 | Legal name, tax number (TIN), manager's name | No | Nowhere |
-| Return and refund policy, delivery time | No | Nowhere as a field; delivery options hold price and method |
+| Return and refund policy | No | Nowhere |
+| Delivery time | No | Preparation time in the delivery settings (`order_prep_minutes`) |
 | Reviews and rating | Yes | |
 | Verified badge | **Shows the person's badge** (`views/Profile.tsx`, `profile.is_verified`) | `verification_requests`: selfie and ID, per person |
 
