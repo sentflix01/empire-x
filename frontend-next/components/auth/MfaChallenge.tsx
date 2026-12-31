@@ -5,6 +5,7 @@
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -19,6 +20,7 @@ export interface MfaChallengeProps {
 }
 
 export default function MfaChallenge({ mfaToken, onSignedIn, onRestart }: MfaChallengeProps) {
+  const { t } = useTranslation();
   const [useRecovery, setUseRecovery] = useState(false);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -38,8 +40,9 @@ export default function MfaChallenge({ mfaToken, onSignedIn, onRestart }: MfaCha
       await onSignedIn(result);
     } catch (err) {
       const body = apiErrorBody(err);
-      if (body?.code === 'MFA_CHALLENGE_EXPIRED') { onRestart('That sign-in step expired. Enter your password again.'); return; }
-      setError(apiErrorMessage(err, 'That code is not correct.'));
+      if (body?.code === 'MFA_CHALLENGE_EXPIRED') { onRestart(t('mfaChallenge.expired')); return; }
+      // A known code in the person's language; anything else as the server says it.
+      setError(t(`mfaChallenge.errors.${String(body?.code)}`, { defaultValue: apiErrorMessage(err, t('mfaChallenge.errors.MFA_CODE_INVALID')) }));
       setCode('');
       input.current?.focus();
     } finally {
@@ -51,12 +54,12 @@ export default function MfaChallenge({ mfaToken, onSignedIn, onRestart }: MfaCha
     <form onSubmit={submit} className="space-y-4" aria-describedby="mfa-help">
       <p id="mfa-help" className="text-sm text-muted-foreground">
         {useRecovery
-          ? 'Enter one of the recovery codes you saved when you turned on two-factor sign-in. Each code works once.'
-          : 'Open your authenticator app and enter the 6-digit code for Nodbusiness.'}
+          ? t('mfaChallenge.recoveryHelp')
+          : t('mfaChallenge.appHelp')}
       </p>
       {error && <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
       <div>
-        <Label htmlFor="mfa-code">{useRecovery ? 'Recovery code' : 'Authentication code'}</Label>
+        <Label htmlFor="mfa-code">{useRecovery ? t('mfaChallenge.recoveryCode') : t('mfaChallenge.appCode')}</Label>
         <Input
           ref={input}
           id="mfa-code"
@@ -72,10 +75,10 @@ export default function MfaChallenge({ mfaToken, onSignedIn, onRestart }: MfaCha
         />
       </div>
       <Button type="submit" className="w-full" disabled={busy || !code.trim()}>
-        {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : 'Verify'}
+        {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : t('mfaChallenge.verify')}
       </Button>
       <button type="button" onClick={() => { setUseRecovery((v) => !v); setCode(''); setError(''); }} className="w-full text-sm font-medium text-primary hover:underline">
-        {useRecovery ? 'Use a code from your app instead' : 'Use a recovery code'}
+        {useRecovery ? t('mfaChallenge.useApp') : t('mfaChallenge.useRecovery')}
       </button>
     </form>
   );

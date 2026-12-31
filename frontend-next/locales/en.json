@@ -472,6 +472,7 @@
     "codeSendFailed": "Could not send a code. Please try again.",
     "mfaTitle": "Two-factor sign-in",
     "mfaSubtitle": "One more step to confirm it's you",
+    "appealSuspension": "Think this is wrong? Appeal the decision",
     "usePassword": "Sign in with a password instead",
     "signInCode": "Sign-in code",
     "googleLoadingSignIn": "Setting up Google Sign-In…",
@@ -8907,5 +8908,81 @@
     "byOwner": "Provided by the owner. Nodbusiness has not checked it.",
     "expired": "Expired",
     "ownerVerified": "Owner verified"
+  },
+  "mfaChallenge": {
+    "appHelp": "Open your authenticator app and enter the 6-digit code for Nodbusiness.",
+    "recoveryHelp": "Enter one of the recovery codes you saved when you turned on two-factor sign-in. Each code works once.",
+    "appCode": "Authentication code",
+    "recoveryCode": "Recovery code",
+    "verify": "Verify",
+    "useApp": "Use a code from your app instead",
+    "useRecovery": "Use a recovery code",
+    "expired": "That sign-in step expired. Enter your password again.",
+    "errors": {
+      "MFA_CODE_INVALID": "That code is not correct.",
+      "MFA_LOCKED": "Too many wrong codes. Try again in 15 minutes."
+    }
+  },
+  "appeals": {
+    "standingIntro": "Decisions our team made about your content or account. If you think one is wrong, you can appeal it once within {{days}} days. Where possible, a different person reviews it, and we tell you the outcome. See the <a>Community Guidelines</a>.",
+    "loading": "Loading",
+    "loadFailed": "Could not load your decisions.",
+    "none": "No moderation decisions about you.",
+    "listLabel": "Moderation decisions about you",
+    "action": {
+      "remove_content": "Content removed ({{what}})",
+      "warn": "Warning",
+      "ban": "Account suspended"
+    },
+    "target": {
+      "post": "post",
+      "product": "listing",
+      "comment": "comment",
+      "message": "message",
+      "business_review": "review",
+      "showroom": "website",
+      "user": "account",
+      "other": "content"
+    },
+    "status": {
+      "pending": "Appeal sent: waiting for review",
+      "upheld": "Appeal reviewed: the decision stands",
+      "reversed": "Appeal successful: the decision was reversed"
+    },
+    "decided": "Decided {{date}}",
+    "reason": "Reason:",
+    "sent": "Sent {{date}}",
+    "sentAndReviewed": "Sent {{sent}} · reviewed {{reviewed}}",
+    "reviewerNote": "Reviewer's note:",
+    "why": "Why was this decision wrong?",
+    "tooShort": "Write at least {{min}} characters.",
+    "formHint": "{{used}}/{{max}}. You can appeal each decision once; where possible, a different person reviews it.",
+    "send": "Send appeal",
+    "appealThis": "Appeal this decision",
+    "until": "Until {{date}}",
+    "windowEnded": "The {{days}}-day appeal period ended on {{date}}.",
+    "sendFailed": "The appeal could not be sent. Try again.",
+    "sentToast": "Appeal sent. We will tell you the outcome.",
+    "sentEmailToast": "Appeal sent. We will email you the outcome.",
+    "title": "Appeal a moderation decision",
+    "intro": "If we removed your content, warned you or suspended your account and you think we got it wrong, you can appeal each decision once within {{days}} days. Where possible, a different person reviews it. This page works while your account is suspended. If you can sign in, you can also appeal from Privacy & Security → Account standing.",
+    "emailLabel": "Email address of your account",
+    "emailMe": "Email me a code",
+    "emailInvalid": "Enter an email like name@example.com.",
+    "codeSendFailed": "Could not send the code. Try again.",
+    "codeSent": "If an appeal is possible for this address, we have emailed a 6-digit code to <b>{{email}}</b>. It expires in 10 minutes.",
+    "codeLabel": "Code",
+    "codeInvalid": "Enter the 6-digit code from the email.",
+    "codeFailed": "That code did not work. Try again.",
+    "continue": "Continue",
+    "anotherEmail": "Use another email",
+    "sessionEnded": "Your session ended. Request a new code to continue.",
+    "rights": "Read how we enforce the rules in the <a>Community Guidelines</a>. Appealing does not affect your right to go to court or to a regulator.",
+    "errors": {
+      "APPEAL_EXISTS": "This decision has already been appealed. Each decision can be appealed once.",
+      "NOT_APPEALABLE": "This decision cannot be appealed.",
+      "TOO_MANY_ATTEMPTS": "Too many wrong codes. Try again in an hour.",
+      "INVALID_CODE": "That code is wrong or has expired. Request a new one."
+    }
   }
 }

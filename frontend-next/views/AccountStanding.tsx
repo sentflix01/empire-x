@@ -8,12 +8,14 @@ import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { Loader2, ShieldCheck } from 'lucide-react';
+import { Trans, useTranslation } from 'react-i18next';
 import DecisionList from '@/components/appeals/DecisionList';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { apiErrorBody } from '@/lib/apiErrorMessage';
 import { APPEAL_WINDOW_DAYS, fetchMyDecisions, submitAppeal, type MyDecision } from '@/lib/api/appeals';
 
 function AccountStandingView() {
+  const { t } = useTranslation();
   const [decisions, setDecisions] = useState<MyDecision[] | null>(null);
   const [loadError, setLoadError] = useState('');
 
@@ -22,18 +24,19 @@ function AccountStandingView() {
       setDecisions(await fetchMyDecisions());
       setLoadError('');
     } catch (err) {
-      setLoadError(String(apiErrorBody(err)?.error ?? 'Could not load your decisions.'));
+      setLoadError(String(apiErrorBody(err)?.error ?? t('appeals.loadFailed')));
     }
-  }, []);
+  }, [t]);
   useEffect(() => { void load(); }, [load]);
 
   const onAppeal = async (decisionId: string, statement: string) => {
     try {
       await submitAppeal(decisionId, statement);
     } catch (err) {
-      throw new Error(String(apiErrorBody(err)?.error ?? 'The appeal could not be sent. Try again.'), { cause: err });
+      const body = apiErrorBody(err);
+      throw new Error(t(`appeals.errors.${String(body?.code)}`, { defaultValue: String(body?.error ?? t('appeals.sendFailed')) }), { cause: err });
     }
-    toast.success('Appeal sent. We will tell you the outcome.');
+    toast.success(t('appeals.sentToast'));
     await load();
   };
 
@@ -41,17 +44,16 @@ function AccountStandingView() {
     <div className="max-w-lg mx-auto space-y-5 pb-10">
       <div data-page-guide="standing-header" className="flex items-center gap-2">
         <ShieldCheck className="w-5 h-5 text-primary" aria-hidden />
-        <h1 className="font-bold text-lg leading-tight">Account standing</h1>
+        <h1 className="font-bold text-lg leading-tight">{t('privacyPage.standing')}</h1>
       </div>
       <p className="text-sm text-muted-foreground">
-        Decisions our team made about your content or account. If you think one is wrong, you can appeal it once
-        within {APPEAL_WINDOW_DAYS} days. Where possible, a different person reviews it, and we tell you the outcome. See the{' '}
-        <Link href="/community-guidelines" className="text-primary hover:underline">Community Guidelines</Link>.
+        <Trans i18nKey="appeals.standingIntro" values={{ days: APPEAL_WINDOW_DAYS }}
+          components={{ a: <Link href="/community-guidelines" className="text-primary underline underline-offset-2" /> }} />
       </p>
       {loadError ? (
         <p role="alert" className="text-sm text-destructive">{loadError}</p>
       ) : decisions === null ? (
-        <div className="flex justify-center py-10"><Loader2 className="w-5 h-5 animate-spin text-muted-foreground" aria-label="Loading" /></div>
+        <div className="flex justify-center py-10"><Loader2 className="w-5 h-5 animate-spin text-muted-foreground" aria-label={t('appeals.loading')} /></div>
       ) : (
         <DecisionList decisions={decisions} onAppeal={onAppeal} />
       )}

@@ -13,7 +13,7 @@ const completeLogin = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ completeLogin }) }));
 vi.mock('@/lib/googleAuth', () => ({ renderGoogleSignInButton: () => false, describeGoogleOAuthError: (m: string) => m }));
 vi.mock('next/link', () => ({ default: ({ children, href }: { children: React.ReactNode; href: string }) => <a href={href}>{children}</a> }));
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'en' } }) }));
+import '@/lib/i18n';
 
 import Login from '@/views/Login';
 
