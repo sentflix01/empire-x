@@ -33,9 +33,9 @@ function webAddress(raw: string, hosts: string[] = []): string | null {
   } catch { return null; }
 }
 
-/** "+251911223344". A number typed as 09… or 07… is Ethiopian. */
+/** "+251911223344". A number typed as 09…, 9…, 07… or 7… (nine digits after the 0) is Ethiopian, with or without 251. */
 function phone(raw: string): string | null {
-  const compact = raw.replace(/[\s().-]/g, '').replace(/^00/, '+').replace(/^0(?=[79]\d{8}$)/, '+251');
+  const compact = raw.replace(/[\s().-]/g, '').replace(/^00/, '+').replace(/^(?:\+?251)?0?(?=[79]\d{8}$)/, '+251');
   return /^\+?[1-9]\d{8,14}$/.test(compact) ? `+${compact.replace('+', '')}` : null;
 }
 
