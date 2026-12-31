@@ -10693,7 +10693,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/index.ts:131"
+        "x-source": "backend/index.ts:132"
       }
     },
     "/readyz": {
@@ -10713,7 +10713,7 @@
           }
         },
         "x-auth": "public",
-        "x-source": "backend/index.ts:132"
+        "x-source": "backend/index.ts:133"
       }
     },
     "/api/health": {
@@ -10738,7 +10738,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/index.ts:357"
+        "x-source": "backend/index.ts:349"
       }
     },
     "/health": {
@@ -10763,7 +10763,7 @@
           }
         },
         "x-auth": "optional",
-        "x-source": "backend/index.ts:357"
+        "x-source": "backend/index.ts:349"
       }
     },
     "/api/metrics": {
@@ -10793,7 +10793,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/index.ts:440"
+        "x-source": "backend/index.ts:432"
       }
     },
     "/metrics": {
@@ -10823,7 +10823,7 @@
           }
         },
         "x-auth": "admin",
-        "x-source": "backend/index.ts:440"
+        "x-source": "backend/index.ts:432"
       }
     },
     "/api/internal/jobs/{name}": {

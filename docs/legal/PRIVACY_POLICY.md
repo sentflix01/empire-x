@@ -77,7 +77,7 @@ setting or the signed data processing terms are not recorded in the repository.
 | Cloudflare Workers AI | Spam and abuse classifier for post and message text | The text only | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_AI_TOKEN`, `backend/lib/clef.ts` | Global |
 | Chapa | ETB plan payments | Payer name, phone or email, amount | `CHAPA_*`, `backend/routes/subscriptionsEtb.ts` | Ethiopia |
 | Stripe (behind a feature flag) | USD plan payments | Payer details, card data (directly), amount | `STRIPE_*`, `backend/routes/subscriptions.ts` | US/EU |
-| Resend, or Google Gmail SMTP | Sign-in codes, receipts, order emails | Email address, message | `RESEND_API_KEY` or `SMTP_*`, `backend/index.ts` | US — owner to confirm which is live |
+| Google Gmail (API or SMTP), or Resend | Sign-in codes, receipts, order emails | Email address, message | `GMAIL_*`, `RESEND_API_KEY` or `SMTP_*`, `backend/utils/mailer.ts` | US — owner to confirm which is live |
 | Google Sign-In | "Sign in with Google" | Google account ID, email, name | `GOOGLE_CLIENT_ID` | Global |
 | OpenAI, Google Gemini or Anthropic (one at a time) | AI assistant, AI-written descriptions | What the person types | `AI_PROVIDER` (code default `openai`), `backend/lib/ai.ts` | US — owner to confirm the live provider |
 | Browser push services (Google, Apple, Mozilla) | Push notifications | Encrypted notification payload, push endpoint | `backend/lib/webPush.ts` | Global |

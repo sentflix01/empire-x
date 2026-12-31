@@ -91,13 +91,14 @@ work around it: that also turns off production security checks. Pick one
 
 | Option | Set on the staging service | Good for | Limits |
 |---|---|---|---|
-| **Separate Gmail account + App Password** (recommended) | `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `SMTP_SECURE=false`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM` | Testers receive real codes in their own test inboxes; same transport as production | Gmail sending limits (a few hundred a day); needs 2-step verification on that account. Never reuse production's account |
+| **Separate Gmail account over the Gmail API** (recommended on Render) | `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN`, `EMAIL_FROM` ([setup](ENVIRONMENT_VARIABLES.md#gmail-over-https)) | Testers receive real codes in their own test inboxes | About 500 emails a day. Never reuse production's account |
+| Separate Gmail account + App Password (not on Render's free plan: it blocks SMTP) | `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `SMTP_SECURE=false`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM` | Testers receive real codes in their own test inboxes; needs a host that allows SMTP | Gmail sending limits (a few hundred a day); needs 2-step verification on that account. Never reuse production's account |
 | Email-capture sandbox (e.g. Mailtrap Email Sandbox free) | its SMTP host, port, user and password from the inbox settings | Nothing reaches a real inbox; testers read codes in the shared sandbox | About 50 test emails a month on the free plan |
 | Resend free key | `RESEND_API_KEY`, `EMAIL_FROM` on a verified domain | Production clone with its own domain | Without a verified domain Resend only delivers to the account owner's address |
 
 Which one staging uses is an owner choice (DECISIONS 2026-12-09 "Staging
 email", Proposed). Check `/health` as an admin: `services.email` must be
-`smtp` or `resend`, not `misconfigured`.
+`gmail`, `smtp` or `resend`, not `misconfigured`.
 
 ### 3. Point previews at staging in Vercel
 

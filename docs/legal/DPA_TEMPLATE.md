@@ -116,7 +116,7 @@ Processor maintains **records of processing activities** per GDPR Art. 30, avail
 | **Cloudflare Workers AI** | Spam/abuse classifier for post and message text (`backend/lib/clef.ts`) | Global | To confirm |
 | **Chapa** | Business plan payments (ETB) | Ethiopia | To confirm |
 | **Stripe** (feature-flagged) | Business plan payments (USD, cards) | US/EU | To confirm; PCI DSS handled by Stripe |
-| **Resend or Google Gmail SMTP** | Transactional email (whichever is configured) | US | To confirm which is live |
+| **Google Gmail (API or SMTP) or Resend** | Transactional email (whichever is configured) | US | To confirm which is live |
 | **Google Sign-In** | "Sign in with Google" | Global | Google terms |
 | **OpenAI, Google Gemini or Anthropic** (one at a time, `AI_PROVIDER`, code default `openai`) | AI assistant and AI-written descriptions | US | To confirm the live provider |
 | **Browser push services** | Web push notifications | Global | Encrypted payloads |

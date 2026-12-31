@@ -282,6 +282,7 @@ Oracle VM → External:
   ✅ Supabase (PostgreSQL over TLS, ports 5432/6543)
   ✅ Upstash Redis (TLS, rediss://)
   ✅ Cloudflare R2 (HTTPS)
+  ✅ Gmail API (HTTPS)
   ✅ Resend email API (HTTPS)
   ✅ Stripe API (HTTPS)
   ✅ Chapa API (HTTPS)
