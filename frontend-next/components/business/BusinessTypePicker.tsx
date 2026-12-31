@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
 import SubcategoryChips from '@/components/business/SubcategoryChips';
 import { TEXT_LIMITS } from '@/lib/textLimits';
+import { foldForSearch, mainCategoryName, typeName } from '@/lib/businessTypeName';
 import { BUSINESS_TAXONOMY, getMainCategory, searchBusinessTypes, type TypeSearchResult } from '@/lib/businessTaxonomy';
 
 const ICONS: Record<string, LucideIcon> = { Store, Heart, UtensilsCrossed, HardHat, Truck, GraduationCap, Briefcase, Sprout, Hotel, Sparkles };
@@ -49,7 +50,6 @@ export default function BusinessTypePicker({ value, onChange }: Props) {
   const [activeSub, setActiveSub] = useState<string | null>(null);
   const subKey = activeSub ?? value.subcategory;
   const sub = category?.subcategories.find((s) => s.key === subKey) ?? category?.subcategories[0];
-  const results = useMemo(() => searchBusinessTypes(query), [query]);
   const showResults = query.trim().length >= 2;
   const [activeIndex, setActiveIndex] = useState(-1);
   const listId = `${uid}-results`;
@@ -65,6 +65,11 @@ export default function BusinessTypePicker({ value, onChange }: Props) {
     target?.focus();
   }, [browsing]);
   const subName = (s: { key: string; label: string }) => t(`businessType.sub.${s.key}`, { defaultValue: s.label });
+  // Names are searched in the visitor's language and in English.
+  const results = useMemo(() => searchBusinessTypes(query, 8, {
+    type: (n) => typeName(t, n), group: (s) => t(`businessType.sub.${s.key}`, { defaultValue: s.label }), category: (n) => mainCategoryName(t, n),
+  }), [query, t]);
+  const shownType = typeName(t, value.type);
   const savedSub = category?.subcategories.find((s) => s.key === value.subcategory);
   const subLabel = value.subcategory === OTHER_SUBCATEGORY ? t('businessType.other') : savedSub ? subName(savedSub) : '';
 
@@ -111,10 +116,10 @@ export default function BusinessTypePicker({ value, onChange }: Props) {
       <div className="mt-2 flex items-center gap-3 rounded-xl border border-primary bg-primary-subtle p-3" data-testid="business-type-summary">
         <Check className="h-4 w-4 shrink-0 text-primary" aria-hidden />
         <p className="min-w-0 flex-1 text-sm">
-          <span className="text-muted-foreground">{value.category}{subLabel ? ` › ${subLabel}` : ''} › </span>
-          <span className="font-semibold">{value.type}</span>
+          <span className="text-muted-foreground">{mainCategoryName(t, value.category)}{subLabel ? ` › ${subLabel}` : ''} › </span>
+          <span className="font-semibold">{shownType}</span>
         </p>
-        <button ref={changeRef} type="button" aria-label={t('businessType.changeLabel', { type: value.type })} onClick={openBrowsing} className="shrink-0 rounded-full px-3 py-1 text-xs font-medium text-primary hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <button ref={changeRef} type="button" aria-label={t('businessType.changeLabel', { type: shownType })} onClick={openBrowsing} className="shrink-0 rounded-full px-3 py-1 text-xs font-medium text-primary hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           {t('businessType.change')}
         </button>
       </div>
@@ -170,8 +175,8 @@ export default function BusinessTypePicker({ value, onChange }: Props) {
                   className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 ${active ? 'border-primary bg-primary-subtle' : 'border-border'}`}
                 >
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium"><Highlight text={r.type} query={query} /></span>
-                    <span className="block truncate text-xs text-muted-foreground">{r.category} › {subName(r.subcategory)}</span>
+                    <span className="block truncate text-sm font-medium"><Highlight text={typeName(t, r.type)} query={query} /></span>
+                    <span className="block truncate text-xs text-muted-foreground">{mainCategoryName(t, r.category)} › {subName(r.subcategory)}</span>
                   </span>
                   <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
                 </li>
@@ -200,7 +205,7 @@ export default function BusinessTypePicker({ value, onChange }: Props) {
                   <Icon className="h-4 w-4" style={{ color: cat.color }} aria-hidden />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-xs font-semibold leading-tight">{cat.name}</span>
+                  <span className="block text-xs font-semibold leading-tight">{mainCategoryName(t, cat.name)}</span>
                   <span className="block text-[11px] text-muted-foreground">{t('businessType.typeCount', { count })}</span>
                 </span>
                 {checked && <Check className="absolute right-2 top-2 h-3.5 w-3.5 text-primary" aria-hidden />}
@@ -224,13 +229,13 @@ export default function BusinessTypePicker({ value, onChange }: Props) {
           <fieldset className="min-w-0">
             <legend className="mb-2 text-xs font-medium text-muted-foreground">{t('businessType.yourType')}</legend>
             <div className="grid grid-cols-2 gap-2">
-              {sub.types.map((typeName) => {
-                const checked = value.type === typeName && value.category === category.name;
+              {sub.types.map((name) => {
+                const checked = value.type === name && value.category === category.name;
                 return (
-                  <label key={typeName} className={`relative flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-2 text-xs transition-all has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary ${checked ? 'border-primary bg-primary-subtle font-semibold' : 'border-border hover:border-primary/30'}`}>
-                    <input type="radio" name={`${uid}-type`} value={typeName} checked={checked} onChange={() => pickType({ category: category.name, subcategory: sub.key, type: typeName })} className="sr-only" />
+                  <label key={name} className={`relative flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-2 text-xs transition-all has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary ${checked ? 'border-primary bg-primary-subtle font-semibold' : 'border-border hover:border-primary/30'}`}>
+                    <input type="radio" name={`${uid}-type`} value={name} checked={checked} onChange={() => pickType({ category: category.name, subcategory: sub.key, type: name })} className="sr-only" />
                     {checked && <Check className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />}
-                    <span className="min-w-0">{typeName}</span>
+                    <span className="min-w-0">{typeName(t, name)}</span>
                   </label>
                 );
               })}
@@ -249,7 +254,7 @@ export default function BusinessTypePicker({ value, onChange }: Props) {
           onClick={() => { pendingFocus.current = 'change'; setQuery(''); setBrowsing(false); }}
           className="rounded-full border border-border px-3 py-1.5 text-xs font-medium hover:border-primary/40 hover:bg-secondary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
-          {t('businessType.keep', { type: value.type })}
+          {t('businessType.keep', { type: shownType })}
         </button>
       )}
     </div>
@@ -284,8 +289,8 @@ function OtherType({ initial, onDone }: { initial: string; onDone: (type: string
 
 /** The type name with the first match of the search text marked. */
 function Highlight({ text, query }: { text: string; query: string }) {
-  const q = query.trim().toLowerCase();
-  const at = q ? text.toLowerCase().indexOf(q) : -1;
+  const q = foldForSearch(query.trim());
+  const at = q ? foldForSearch(text).indexOf(q) : -1;
   if (at < 0) return <>{text}</>;
   return (
     <>

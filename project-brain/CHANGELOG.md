@@ -46,6 +46,16 @@
 - Five approved texts said "sprout" for browser, "get up" for get notified and "friends" for likes (`push.subtitle`, `push.failed`
   and three under `profile`). They now use the app's usual words and the polite form. A native speaker should read them.
 
+## 2026-12-31 — Business type names in Amharic
+
+- The 300 business types, 10 main categories and 9 older category names are in `locales/en.json` (`businessType.type`, `.main`,
+  `.older`) with approved Amharic. They show translated in the type picker, the website builder's template steps, profiles, the
+  feed, Businesses, Search, My business, Analytics and the map (`lib/businessTypeName.ts`).
+- The English name is still what is saved and compared. A type an owner typed is shown as written.
+- The type picker and the template search also accept Amharic, with letters that sound the same treated as equal (ሰ/ሠ, ጸ/ፀ).
+- The profile badge, the map and the Analytics switcher showed the stored key ("shop"); they now show the business type.
+- A native speaker should read the names, the medical and technical ones first.
+
 ## 2026-12-31 — Business details in Amharic
 
 - The 48 new texts of the business details (Edit on the business profile, the profile card, the legal name at checkout and

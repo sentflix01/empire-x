@@ -1,6 +1,8 @@
 'use client'
 import Link from 'next/link';
 import React, { useState, useRef, useEffect } from "react";
+import { useTranslation } from 'react-i18next';
+import { businessTypeLabel } from '@/lib/businessTypeLabel';
 
 import { ChevronDown, Plus, Store, Check } from "lucide-react";
 
@@ -8,6 +10,8 @@ interface Business {
   id: string;
   business_name?: string;
   business_category?: string;
+  business_type?: string | null;
+  business_main_category?: string | null;
   business_theme_color?: string;
 }
 
@@ -18,6 +22,7 @@ interface BusinessSwitcherProps {
 }
 
 export default function BusinessSwitcher({ businesses, selectedId, onSelect }: BusinessSwitcherProps) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const selected = businesses.find(b => b.id === selectedId);
@@ -41,7 +46,7 @@ export default function BusinessSwitcher({ businesses, selectedId, onSelect }: B
         </div>
         <div className="flex-1 text-left min-w-0">
           <p className="text-sm font-semibold truncate">{selected?.business_name || "All Businesses"}</p>
-          <p className="text-xs text-muted-foreground">{selected?.business_category || "Overview"}</p>
+          <p className="text-xs text-muted-foreground">{businessTypeLabel(selected, t) || "Overview"}</p>
         </div>
         <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
@@ -69,7 +74,7 @@ export default function BusinessSwitcher({ businesses, selectedId, onSelect }: B
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium truncate">{b.business_name}</p>
-                <p className="text-xs text-muted-foreground">{b.business_category}</p>
+                <p className="text-xs text-muted-foreground">{businessTypeLabel(b, t)}</p>
               </div>
               {b.id === selectedId && <Check className="w-4 h-4 text-primary" />}
             </button>
