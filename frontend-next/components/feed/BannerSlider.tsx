@@ -18,7 +18,8 @@
  *   carousel). The button beside the arrows stops only the sliding: the slide stays and its video
  *   plays on. It is remembered on the device (WCAG 2.2.2 Pause, Stop, Hide; DECISIONS 2026-12-30).
  * - Swipe, the arrows and the dots move by hand; the arrows and dots are the single-tap way
- *   (WCAG 2.5.7). On a narrow card, and with more than MAX_DOTS slides, the dots become a "9 / 10" counter, which leaves room for the title.
+ *   (WCAG 2.5.7). On a narrow card, with more than MAX_DOTS slides, and with a YouTube slide in the list (its title
+ *   needs the room), the dots become a "9 / 10" counter.
  * - A tap on an uploaded video stops it (and the sliding) or plays it again, with nothing drawn on it.
  * - The play button with the title, and a double tap on an uploaded video, play the full video with
  *   sound on the whole screen. Where the browser refuses, the player window shows it, with captions in the app's language when the slide has them (the built-in slides).
@@ -35,7 +36,7 @@ import { youtubeBannerUrl, youtubeId } from '@/lib/youtube';
 import { token } from '@/lib/colorTokens';
 
 const SWIPE = 40;
-/** More slides than this show the counter: dots would not fit the row. A narrow card always shows it. */
+/** More slides than this show the counter: dots would not fit the row. */
 const MAX_DOTS = 6;
 /** Two taps on the video within this time are a double tap. */
 const DOUBLE_TAP_MS = 400;
@@ -134,6 +135,7 @@ export default function BannerSlider({ slides, getStartedHref }: Props) {
   const start = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(false);
   const total = slides.length;
+  const dots = total <= MAX_DOTS && !slides.some((s) => s.kind === 'youtube');
   const slide = slides[Math.min(index, total - 1)];
   const titleOf = (s: BannerSlide) => (am ? s.title.am : s.title.en);
   /** What the button beside the arrows shows and changes. */
@@ -262,7 +264,7 @@ export default function BannerSlider({ slides, getStartedHref }: Props) {
       <div
         ref={frame}
         data-testid="banner-frame"
-        className={`relative w-full overflow-hidden text-white ${youtube ? 'aspect-video min-h-[200px]' : 'h-[calc(max(200px,56.25cqw)+42px)] @md:aspect-video @md:h-auto @md:min-h-[200px]'}`}
+        className={`relative w-full overflow-hidden text-white ${youtube ? 'aspect-video min-h-[200px]' : 'h-[calc(max(200px,56.25cqw)+42px)] @lg:aspect-video @lg:h-auto @lg:min-h-[200px]'}`}
         style={{ background: edge?.id === slide.id ? edge.colour : token.primary }}
         onTouchStart={(e) => { swiped.current = false; start.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
         onTouchEnd={(e) => {
@@ -331,20 +333,20 @@ export default function BannerSlider({ slides, getStartedHref }: Props) {
       </div>
 
       {(getStartedHref || youtube || total > 1) && (
-      <div data-testid="banner-controls" className={`flex flex-wrap items-center gap-x-2 gap-y-1.5 pt-2 ${getStartedHref ? 'justify-between' : `justify-center ${youtube ? '@md:justify-between' : ''}`}`}>
+      <div data-testid="banner-controls" className={`flex flex-wrap items-center gap-x-2 gap-y-1.5 pt-2 ${getStartedHref ? 'justify-between' : `justify-center ${youtube ? '@lg:justify-between' : ''}`}`}>
         {getStartedHref && (
           <Link
             href={getStartedHref}
-            className="inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-xl bg-primary px-2.5 text-[13px] font-bold text-white transition hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary @md:px-4 @md:text-sm"
+            className="inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-xl bg-primary px-2.5 text-[13px] font-bold text-white transition hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary @lg:px-4 @lg:text-sm"
           >
             {tr('feed.getStarted', 'Get Started')}
           </Link>
         )}
         {total > 1 && (
-        <div className="flex min-h-9 items-center gap-1 @md:order-last @md:gap-2" data-testid="banner-position">
+        <div className="flex min-h-9 items-center gap-1 @lg:order-last @lg:gap-2" data-testid="banner-position">
           {arrow(-1)}
-          {total <= MAX_DOTS && (
-          <div className="hidden items-center @md:flex">
+          {dots && (
+          <div className="hidden items-center @lg:flex">
           {slides.map((s, i) => (
             <button
               key={s.id}
@@ -359,7 +361,7 @@ export default function BannerSlider({ slides, getStartedHref }: Props) {
           ))}
           </div>
           )}
-          <span className={`whitespace-nowrap px-1 text-xs font-semibold tabular-nums text-muted-foreground ${total <= MAX_DOTS ? '@md:hidden' : ''}`} data-testid="banner-counter">{index + 1} / {total}</span>
+          <span className={`whitespace-nowrap px-1 text-xs font-semibold tabular-nums text-muted-foreground ${dots ? '@lg:hidden' : ''}`} data-testid="banner-counter">{index + 1} / {total}</span>
           {arrow(1)}
           {motionOk && (
             <button
@@ -375,7 +377,7 @@ export default function BannerSlider({ slides, getStartedHref }: Props) {
           )}
         </div>
         )}
-        {youtube && <div data-testid="banner-title-under" className={`flex min-w-0 basis-full @md:flex-1 @md:basis-0 ${getStartedHref ? '' : 'justify-center @md:justify-start'}`}>{titleButton}</div>}
+        {youtube && <div data-testid="banner-title-under" className={`flex min-w-0 basis-full @lg:flex-1 @lg:basis-0 ${getStartedHref ? '' : 'justify-center @lg:justify-start'}`}>{titleButton}</div>}
       </div>
       )}
       </div>

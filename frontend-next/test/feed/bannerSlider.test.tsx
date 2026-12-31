@@ -66,7 +66,8 @@ describe('Feed banner slider', () => {
   });
 
   it('moves with the arrows and dots, wraps around, and stops sliding by itself', () => {
-    render(<BannerSlider slides={SLIDES} getStartedHref={null} />);
+    const own = SLIDES.map((s) => (s.kind === 'youtube' ? { ...SLIDES[0], id: s.id, title: s.title } : s));
+    render(<BannerSlider slides={own} getStartedHref={null} />);
     fireEvent.click(screen.getByRole('button', { name: 'Previous video' }));
     expect(title()).toBe('Selling tools');
     fireEvent.click(screen.getByRole('button', { name: 'Next video' }));
@@ -299,7 +300,7 @@ describe('Feed banner slider', () => {
 
   it('opens a YouTube slide with sound, and only one player, from youtube-nocookie.com', () => {
     render(<BannerSlider slides={SLIDES} getStartedHref={null} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Video 2: Order and pay the shop' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Next video' }));
     fireEvent.click(screen.getByRole('button', { name: 'Play: Order and pay the shop' }));
     const frame = screen.getByTestId('banner-player-youtube');
     expect(frame.getAttribute('src')).toMatch(/^https:\/\/www\.youtube-nocookie\.com\/embed\/dQw4w9WgXcQ\?autoplay=1/);
@@ -327,6 +328,12 @@ describe('Feed banner slider', () => {
     await act(async () => { await i18n.changeLanguage('am'); });
     render(<BannerSlider slides={SLIDES} getStartedHref={null} />);
     expect(title()).toBe('ሚኒ ድህረ ገጽህን ፍጠር');
+  });
+
+  it('shows the counter with a YouTube slide in the list: its title needs the room', () => {
+    render(<BannerSlider slides={SLIDES} getStartedHref={null} />);
+    expect(screen.queryByRole('button', { name: /^Video \d/ })).toBeNull();
+    expect(screen.getByTestId('banner-counter').className).not.toContain('hidden');
   });
 
   it('shows a counter instead of dots for the nine built-in slides', () => {

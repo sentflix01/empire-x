@@ -5569,11 +5569,12 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
   - **Get Started:** guests (opens sign-up) and signed-in people with `has_business` false (opens the website builder). Before,
     every signed-in person saw it and guests did not.
   - **Title:** on an uploaded video, top right, in the blue space above the clip. Under the row on a YouTube slide, or in the
-    row when the card is 448 px or wider, because YouTube allows nothing in front of its player.
+    row when the card is 512 px or wider, because YouTube allows nothing in front of its player.
   - **Arrows, counter and pause:** in the Get Started row, inside the card.
   - **One height:** every slide is as high as a YouTube slide with its title, also when no slide is from YouTube. This replaces
     the compact 8:3 banner, where a title at the top right would cover the phone in the clips.
-  - **Counter:** "9 / 10" instead of dots for more than 6 slides, on computers too; dots left no room for the title.
+  - **Counter:** "9 / 10" instead of dots for more than 6 slides, or with a YouTube slide in the list, on computers
+    too; dots left no room for the title.
 - **Options rejected:** a full-screen icon without the title on YouTube slides (first mockup; the owner wants the title); the
   title over the YouTube player (against YouTube's rules).
 - **How to reverse:** revert the change to `components/feed/BannerSlider.tsx`; no data changed.

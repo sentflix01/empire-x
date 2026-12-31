@@ -267,9 +267,9 @@ One card for every slide (decision 2026-12-31): the video in a 16:9 frame (at le
 Get Started is for guests and people without a business (`getStartedHref`; null
 hides it). The title is on an uploaded video, top right, in the blue space above
 the clip. YouTube allows nothing in front of its player, so there the title is
-under the row, or in the row when the card is 448 px or wider. On narrower cards
+under the row, or in the row when the card is 512 px or wider. On narrower cards
 an uploaded video is 42 px higher, so every slide has the same height. Dots for up
-to 6 slides on the wider card, otherwise a counter. `e2e/feed-banner.spec.ts` checks
+to 6 slides on the wider card when none is from YouTube, otherwise a counter. `e2e/feed-banner.spec.ts` checks
 this on every slide.
 The built-in clips are 960×360 cuts of the landing videos: remake them with
 `bash scripts/promo/banner-clips.sh` and bump the version in their names
