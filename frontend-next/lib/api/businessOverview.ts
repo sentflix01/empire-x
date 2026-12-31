@@ -20,6 +20,8 @@ export interface BusinessOverviewItem {
   website: { id: string; slug: string | null; section_types: string[] } | null;
   website_state: 'no_website' | 'draft' | 'live' | 'members_only' | 'hidden' | 'taken_down';
   plan: { tier: string; active: boolean; ends_at: string | null };
+  /** Customers can see the business at all; without it a business story is refused. Missing from an older API. */
+  live?: boolean;
   todo: TodoCounts;
   out_of_stock: number;
 }
@@ -29,6 +31,8 @@ export interface BusinessOverview {
   businesses: BusinessOverviewItem[];
   /** The seller's orders that belong to no business. */
   other_orders: TodoCounts;
+  /** Everything on the owner's product list. Missing from an older API. */
+  products?: number;
 }
 
 /** Throws when it cannot be loaded, so a page never shows "nothing to do" instead. */
