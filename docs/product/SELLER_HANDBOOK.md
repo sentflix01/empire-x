@@ -4,7 +4,7 @@
 > This handbook is the basis for seller onboarding emails, help articles, and workshop content.
 > Ethiopian context is included as a reference for the launch market — the guide applies globally.
 > Last reviewed: 2026-12-23. The project does not own nodbusiness.app yet; use the deployed frontend URL (https://nodbusiness.vercel.app).
-> Last updated: 2026-12-29 (Profile and My business split 2026-12-29; My business number added 2026-12-28; My business added 2026-12-23; Payment alerts and Showroom Analytics updated 2026-12-22; Accepting Payment, Order Status Guide and Fees rewritten for the direct-payment model; other sections from August 2026)
+> Last updated: 2026-12-31 (map location reminder added 2026-12-31; Profile and My business split 2026-12-29; My business number added 2026-12-28; My business added 2026-12-23; Payment alerts and Showroom Analytics updated 2026-12-22; Accepting Payment, Order Status Guide and Fees rewritten for the direct-payment model; other sections from August 2026)
 
 ---
 
@@ -98,6 +98,11 @@ site**, which shows your website as visitors see it. With several businesses it 
 too. Tap ✕ or beside the menu to close it, and drag the button if it is in your way.
 
 **Orders** is the box icon at the top, between the cart and the bell, with how many are waiting for you.
+
+**On the map:** if customers can see your business but it has no location, My business shows a reminder. Tap **Set my
+location**, tap your place on the map (or **Use my location** while you are there), then tap **Update Business**. If your address is private,
+people see only your area, about 1 km. If you sell online only, tap **I sell online only** and the reminder goes away on
+that device.
 
 **Profile or My business?** Your **Profile** is what other people see: you on Personal, your shop on Business. Change
 your own details with **Edit** on Personal, and your shop's name, logo, contact, hours, license and return policy with **Edit** on Business. Everything

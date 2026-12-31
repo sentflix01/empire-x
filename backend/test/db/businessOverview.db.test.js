@@ -52,6 +52,13 @@ beforeAll(async () => {
   await order({ sellerId: other.id, businessId: theirs.businessId, status: 'payment_reported' });
 });
 
+it('says which businesses have no place on the map', async () => {
+  const on = async () => Object.fromEntries((await overview(seller)).businesses.map((b) => [b.id, b.on_map]));
+  expect(await on()).toEqual({ [shop.businessId]: false, [salon.businessId]: false });
+  await pool.query('UPDATE businesses SET latitude = 9.01, longitude = 38.75 WHERE id = $1', [salon.businessId]);
+  expect(await on()).toEqual({ [shop.businessId]: false, [salon.businessId]: true });
+});
+
 afterAll(async () => {
   const ids = [seller.id, other.id, shopper.id];
   await pool.query('DELETE FROM orders WHERE seller_id = ANY($1::uuid[])', [ids]);

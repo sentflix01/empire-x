@@ -13,7 +13,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import {
   BarChart3, BedDouble, CalendarClock, ChevronRight, CreditCard, ExternalLink, GraduationCap, Landmark, Map as MapIcon,
-  MessageCircle, Package, PackageSearch, PackageX, PenLine, Pencil, Plus, ShoppingBag, Store, Tag, Wallet, type LucideIcon,
+  MapPin, MessageCircle, Package, PackageSearch, PackageX, PenLine, Pencil, Plus, ShoppingBag, Store, Tag, Wallet, type LucideIcon,
 } from 'lucide-react';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { Button } from '@/components/ui/button';
@@ -96,6 +96,7 @@ function MyBusiness() {
 
       <Summary business={business} />
       <Waiting business={business} />
+      <MapReminder key={`map-${business.id}`} business={business} />
       {otherWaiting > 0 && (
         <Link href="/orders?tab=selling" className={`${ROW} ${CARD}`}>
           <Package className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
@@ -186,6 +187,31 @@ function Waiting({ business }: { business: BusinessOverviewItem }) {
           </li>
         )}
       </ul>
+    </section>
+  );
+}
+
+/**
+ * A business without a place is on no map, and nothing else tells its owner. Only for one customers can see.
+ * An online-only business can hide it; the choice is kept on this device.
+ */
+function MapReminder({ business }: { business: BusinessOverviewItem }) {
+  const { t } = useTranslation();
+  const key = `nodbusiness_map_reminder_off_${business.id}`;
+  const [hidden, setHidden] = useState(() => { try { return localStorage.getItem(key) !== null; } catch { return false; } });
+  if (hidden || !business.live || business.on_map !== false) return null;
+  const hide = () => {
+    setHidden(true);
+    try { localStorage.setItem(key, '1'); } catch { /* it comes back on the next visit */ }
+  };
+  return (
+    <section aria-labelledby="my-business-map" className="rounded-2xl border border-warning/30 bg-warning-subtle p-4 text-warning-subtle-foreground">
+      <h2 id="my-business-map" className="flex items-center gap-2 font-semibold"><MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />{t('myBusiness.map.title')}</h2>
+      <p className="mt-1 text-sm">{t('myBusiness.map.body')}</p>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <Button asChild size="sm" className="rounded-full"><Link href={`/business/edit?id=${encodeURIComponent(business.id)}#business-map`}>{t('myBusiness.map.set')}</Link></Button>
+        <button type="button" onClick={hide} className="min-h-9 rounded-full px-3 text-sm font-medium underline-offset-2 hover:underline">{t('myBusiness.map.hide')}</button>
+      </div>
     </section>
   );
 }

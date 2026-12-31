@@ -429,12 +429,12 @@ function BusinessCreate() {
             <Label htmlFor="business-address">{t('businessForm.address')}</Label>
             <Input id="business-address" autoComplete="street-address" value={business.business_address} onChange={e => setBusiness({...business, business_address: e.target.value})} placeholder={t('businessForm.addressPlaceholder')} className="mt-1 h-11" />
           </div>
-          <div>
+          <div id="business-map" className="scroll-mt-20">
             <Label>{t('businessForm.mapLabel')}</Label>
-            <p className="mt-0.5 mb-2 text-xs text-muted-foreground">{t('businessForm.mapHint')}</p>
+            <p className="mt-0.5 mb-2 text-xs text-muted-foreground">{t('businessForm.mapHint', { button: t(isEdit ? 'businessForm.update' : 'businessForm.create') })}</p>
             <LocationPinPicker
               value={business.latitude != null && business.longitude != null ? { lat: business.latitude, lng: business.longitude } : null}
-              onChange={pin => setBusiness({ ...business, latitude: pin ? pin.lat : null, longitude: pin ? pin.lng : null })}
+              onChange={pin => setBusiness(prev => ({ ...prev, latitude: pin ? pin.lat : null, longitude: pin ? pin.lng : null }))}
             />
           </div>
           {fromProfile && (
