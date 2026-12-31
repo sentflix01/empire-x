@@ -27,3 +27,6 @@ The owner asked for the most used actions in one place (DECISIONS 2026-12-30, "Q
 **Source:** `frontend-next/components/QuickActions.tsx`, `lib/quickActions.ts`, `lib/usePageAction.ts`, `lib/postStory.ts`.
 **API:** `GET /api/businesses/mine/overview` (owners, when the menu opens), `POST /api/stories`.
 **Tests:** `test/quickActions.test.tsx`.
+
+**Languages (31 Dec 2026):** the text comes from `quickActions` in
+`locales/en.json` and is in Amharic. Test: `test/layout/menuLanguage.test.tsx`.
