@@ -18,6 +18,13 @@
 - Design options, step 3 (DECISIONS 2026-12-30): with Premium, 23 section types can be used up to five times each, such as
   two photo sections. On Free, visitors see the first of each type. Flag `section_copies`.
 
+## 2026-12-31 — Privacy & Security and the delete-account window in Amharic
+
+- The `/privacy` page was written in English in the code. Its text is now in `privacyPage` (`locales/en.json`), English
+  unchanged, and it and the delete-account window (`accountDeletion`) have approved Amharic: 126 lines.
+- The "Usage Analytics" and "Marketing Emails" switches stay in English (owner). They save nothing: to decide before launch.
+- A native speaker should read the delete-account text, and a lawyer should review it before the production launch.
+
 ## 2026-12-30 — Push notifications can be turned on again
 
 - Second part of the readiness audit branch (pull request 479): NB-527, NB-528 and NB-529. Saving a browser for push always failed;
