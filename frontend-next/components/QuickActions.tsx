@@ -3,9 +3,10 @@
  * The round "+" button above the AI Assistant, and its menu (owner, 30 Dec 2026;
  * DECISIONS 2026-12-30, "Quick actions button").
  *
- * An owner gets Orders (with the number waiting), Add a product, Create a post,
- * Edit website and Analytics; someone without a business gets Create a post,
- * Add a story, New message and Start a business. The Page guide is in the menu.
+ * An owner gets Add a product, Messages, Add business story, Products / Services
+ * and View site (owner, 31 Dec 2026; Orders is in the top bar); someone without a
+ * business gets Create a post, Add a story, New message and Start a business.
+ * The Page guide is in the menu.
  *
  * The menu is a modal dialog, so the floating buttons step aside while it is
  * open (app/globals.css). Most entries are plain links: forms with unsaved
@@ -14,16 +15,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { BarChart3, CircleFadingPlus, Globe, MessageCircle, Package, PenLine, Plus, ShoppingBag, Store, X, type LucideIcon } from 'lucide-react';
+import { CircleFadingPlus, Globe, LayoutList, MessageCircle, Package, PenLine, Plus, RotateCcw, Store, X, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import type { AuthUser } from '@/lib/AuthContext';
-import { fetchBusinessOverview, todoOrdersHref, type BusinessOverviewItem } from '@/lib/api/businessOverview';
+import { fetchBusinessOverview, type BusinessOverview, type BusinessOverviewItem } from '@/lib/api/businessOverview';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
 import { postStory, STORY_ADDED_EVENT } from '@/lib/postStory';
 import { requestPageAction } from '@/lib/quickActions';
-import { useKnownBusinessWaiting } from '@/lib/useBusinessWaiting';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
+import { useKnownUnreadChats } from '@/lib/useMessagesBadge';
 
 interface Props {
   user: AuthUser;
@@ -61,76 +62,120 @@ const WORDS = 'rounded-xl bg-foreground px-3.5 py-2 text-[15px] font-semibold le
 const BADGE = 'absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-xs font-bold text-white';
 const badgeText = (n: number) => (n > 9 ? '9+' : String(n));
 
-/** Studio for the business's website, or the first step of making one (the same links as My business). */
-const websiteHref = (b: BusinessOverviewItem) =>
-  b.website ? `/showroom/create?edit=${encodeURIComponent(b.website.id)}` : '/showroom/create?step=3';
+/** What an owner is choosing from: the entries that depend on their businesses. */
+type Choice = 'story' | 'list' | 'site';
+
+const studioHref = (site: { id: string }, section?: string) =>
+  `/showroom/create?edit=${encodeURIComponent(site.id)}${section ? `&section=${section}` : ''}`;
+const planHref = (b: BusinessOverviewItem) => `/business/subscription?businessId=${encodeURIComponent(b.id)}`;
+/** An older API does not say: the server then refuses with its own words. */
+const canPostStory = (b: BusinessOverviewItem) => b.live !== false;
+const servicesSites = (o: BusinessOverview) =>
+  o.businesses.filter((b) => b.website && b.website_state !== 'taken_down' && b.website.section_types.includes('services'));
 
 export default function QuickActions({ user, buttonStyle, anchor, onPointerDown, wasDragged, fallback }: Props) {
   const { t } = useTranslation();
   const on = useFeatureFlag('quick-actions', true);
   const storiesOn = useFeatureFlag('stories', true);
-  const waiting = useKnownBusinessWaiting(user.id);
-  const isOwner = user.has_business !== false;
+  const unread = useKnownUnreadChats(user.id);
   const [open, setOpen] = useState(false);
-  const [choosing, setChoosing] = useState(false);
-  const [businesses, setBusinesses] = useState<BusinessOverviewItem[] | null>(null);
+  const [choosing, setChoosing] = useState<Choice | null>(null);
+  const [overview, setOverview] = useState<BusinessOverview | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const isOwner = user.has_business !== false && overview?.businesses.length !== 0;
+  /** The business the chosen photo or video is for; null: a personal story. */
+  const storyFor = useRef<string | null>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const storyFile = useRef<HTMLInputElement>(null);
   const afterClose = useRef<(() => void) | null>(null);
   const list = useRef<HTMLUListElement>(null);
 
-  // Which website "Edit website" opens. Until the answer is here, or when it fails, it opens My business.
+  // What they sell and which websites they have. Asked again each time the menu opens; the last answer shows meanwhile.
+  const asks = open && user.has_business !== false;
   useEffect(() => {
-    if (!open || !isOwner) return;
+    if (!asks) return;
     let live = true;
-    fetchBusinessOverview().then((o) => { if (live) setBusinesses(o.businesses); }, () => undefined);
+    fetchBusinessOverview().then((o) => { if (live) { setOverview(o); setFailed(false); } }, () => { if (live) setFailed(true); });
     return () => { live = false; };
-  }, [open, isOwner]);
+  }, [asks, attempt]);
 
   // The list changed under the finger or the keyboard: focus goes to its first entry.
-  useEffect(() => { if (choosing) list.current?.querySelector<HTMLElement>('a, button')?.focus(); }, [choosing]);
+  const ready = overview !== null;
+  useEffect(() => { if (choosing) list.current?.querySelector<HTMLElement>('a, button')?.focus(); }, [choosing, ready, failed]);
 
   if (!on) return fallback;
 
-  const waitingName = waiting > 0
-    ? String(t('myBusiness.cardWaiting', { count: waiting })).replace(String(waiting), badgeText(waiting))
-    : '';
+  const pickStory = (businessId: string | null) => { storyFor.current = businessId; storyFile.current?.click(); };
+  const ask = (choice: Choice) => ({ run: () => setChoosing(choice), stay: true });
 
-  const website: Action = businesses && businesses.length > 1
-    ? { key: 'website', icon: Globe, label: t('myBusiness.editWebsite'), run: () => setChoosing(true), stay: true }
-    : {
-      key: 'website', icon: Globe,
-      label: businesses?.length === 1 && !businesses[0].website ? t('myBusiness.makeWebsite') : t('myBusiness.editWebsite'),
-      href: businesses?.length === 1 ? websiteHref(businesses[0]) : '/business',
-    };
-  const post: Action = { key: 'post', icon: PenLine, label: t('quickActions.createPost'), href: '/feed', after: () => requestPageAction('post') };
+  /** One business and its story: the file picker, or its plan when nobody could see the story. */
+  const storyOf = (b: BusinessOverviewItem, label: string, planLabel: string): Action => (canPostStory(b)
+    ? { key: b.id, icon: CircleFadingPlus, label, run: () => pickStory(b.id) }
+    : { key: b.id, icon: CircleFadingPlus, label: planLabel, href: planHref(b) });
 
-  const actions: Action[] = choosing && businesses
-    ? businesses.map((b) => ({
-      key: b.id, icon: Globe, href: websiteHref(b),
-      label: b.website ? b.name : t('quickActions.noWebsiteYet', { name: b.name }),
-    }))
-    : isOwner
-      ? [
-        {
-          key: 'orders', icon: ShoppingBag, label: t('nav.orders'), badge: waiting, note: waitingName,
-          href: waiting > 0 ? todoOrdersHref('waiting') : '/orders?tab=selling',
-        },
-        { key: 'product', icon: Package, label: t('myBusiness.addProduct'), href: '/products/create' },
-        post,
-        website,
-        { key: 'analytics', icon: BarChart3, label: t('common.analytics'), href: '/analytics' },
-      ]
-      : [
-        post,
-        ...(storiesOn ? [{ key: 'story', icon: CircleFadingPlus, label: t('quickActions.addStory'), run: () => storyFile.current?.click() }] : []),
-        { key: 'message', icon: MessageCircle, label: t('messages.newMessageLabel'), href: '/messages', after: () => requestPageAction('message') },
-        { key: 'start', icon: Store, label: t('myBusiness.start'), href: '/business/create' },
-      ];
+  /** One business and its website, as visitors see it; or the step that is missing before they can. */
+  const siteOf = (b: BusinessOverviewItem, named: boolean): Action => {
+    const name = b.name;
+    const site = b.website;
+    if (!site) return { key: b.id, icon: Globe, label: named ? t('quickActions.noWebsiteYet', { name }) : t('myBusiness.makeWebsite'), href: '/showroom/create?step=3' };
+    if (b.website_state === 'taken_down') return { key: b.id, icon: Globe, label: named ? t('quickActions.takenDownOf', { name }) : t('quickActions.takenDown'), href: `/showrooms/${encodeURIComponent(site.id)}` };
+    if (b.website_state === 'draft') return { key: b.id, icon: Globe, label: named ? t('quickActions.draftOf', { name }) : t('quickActions.finishDraft'), href: studioHref(site) };
+    const address = site.slug ? `/showroom/${encodeURIComponent(site.slug)}` : `/showrooms/${encodeURIComponent(site.id)}`;
+    return { key: b.id, icon: Globe, label: named ? name : t('profile.viewSite'), href: `${address}?view=visitor` };
+  };
+
+  const productList: Action = { key: 'products', icon: Package, label: t('business.products'), href: '/business/inventory' };
+  const servicesOf = (b: BusinessOverviewItem): Action => (
+    { key: b.id, icon: LayoutList, label: t('quickActions.servicesOf', { name: b.name }), href: studioHref(b.website!, 'services') });
+
+  /** Products, Services or both: what this owner has. Services are kept on the website, products in their own list. */
+  const listAction = (): Action => {
+    const base = { key: 'list', icon: LayoutList };
+    if (!overview) return { ...base, label: t('quickActions.productsAndServices'), ...ask('list') };
+    const services = servicesSites(overview);
+    if (!services.length) return { ...base, label: t('business.products'), href: '/business/inventory' };
+    if (overview.products !== 0) return { ...base, label: t('quickActions.productsAndServices'), ...ask('list') };
+    return services.length === 1
+      ? { ...base, label: t('quickActions.services'), href: studioHref(services[0].website!, 'services') }
+      : { ...base, label: t('quickActions.services'), ...ask('list') };
+  };
+
+  const unreadWords = t('quickActions.unread', { count: unread }).replace(String(unread), badgeText(unread));
+  const ownerActions = (): Action[] => {
+    const only = overview?.businesses.length === 1 ? overview.businesses[0] : null;
+    return [
+      { key: 'product', icon: Package, label: t('myBusiness.addProduct'), href: '/products/create' },
+      { key: 'message', icon: MessageCircle, label: t('nav.messages'), href: '/messages', badge: unread, note: unread ? unreadWords : undefined },
+      ...(!storiesOn ? [] : only
+        ? [{ ...storyOf(only, t('quickActions.addBusinessStory'), t('quickActions.storyNeedsPlan')), key: 'story' }]
+        : [{ key: 'story', icon: CircleFadingPlus, label: t('quickActions.addBusinessStory'), ...ask('story') }]),
+      listAction(),
+      only ? { ...siteOf(only, false), key: 'site' } : { key: 'site', icon: Globe, label: t('profile.viewSite'), ...ask('site') },
+    ];
+  };
+
+  const choices = (choice: Choice): Action[] => {
+    if (!overview) return failed ? [{ key: 'retry', icon: RotateCcw, label: t('common.retry'), run: () => { setFailed(false); setAttempt((n) => n + 1); }, stay: true }] : [];
+    if (choice === 'story') return overview.businesses.map((b) => storyOf(b, b.name, t('quickActions.nameNeedsPlan', { name: b.name })));
+    if (choice === 'site') return overview.businesses.map((b) => siteOf(b, true));
+    return [...(overview.products !== 0 ? [productList] : []), ...servicesSites(overview).map(servicesOf)];
+  };
+  const choiceTitle = choosing && !overview ? t(failed ? 'quickActions.loadFailed' : 'quickActions.loading')
+    : choosing === 'list' && overview?.products !== 0 ? t('quickActions.productsOrServices') : t('quickActions.whichBusiness');
+
+  const actions: Action[] = !isOwner
+    ? [
+      { key: 'post', icon: PenLine, label: t('quickActions.createPost'), href: '/feed', after: () => requestPageAction('post') },
+      ...(storiesOn ? [{ key: 'story', icon: CircleFadingPlus, label: t('quickActions.addStory'), run: () => pickStory(null) }] : []),
+      { key: 'message', icon: MessageCircle, label: t('messages.newMessageLabel'), href: '/messages', after: () => requestPageAction('message') },
+      { key: 'start', icon: Store, label: t('myBusiness.start'), href: '/business/create' },
+    ]
+    : choosing ? choices(choosing) : ownerActions();
 
   const changeOpen = (next: boolean) => {
     setOpen(next);
-    if (next) setChoosing(false);
+    if (next) { setChoosing(null); setFailed(false); }
   };
   const close = (after?: () => void) => { afterClose.current = after ?? null; setOpen(false); };
   const choose = (action: Action) => {
@@ -145,7 +190,7 @@ export default function QuickActions({ user, buttonStyle, anchor, onPointerDown,
     if (!file) return;
     const note = toast.loading(t('quickActions.addingStory'));
     try {
-      await postStory(file);
+      await postStory(file, storyFor.current);
       window.dispatchEvent(new Event(STORY_ADDED_EVENT));
       toast.success(t('quickActions.storyAdded'), { id: note });
     } catch (error) {
@@ -178,13 +223,12 @@ export default function QuickActions({ user, buttonStyle, anchor, onPointerDown,
         className="fixed bottom-[calc(env(safe-area-inset-bottom)+10.5rem)] right-5 md:bottom-[5.5rem] md:right-6 z-guide-launcher flex touch-none cursor-grab items-center justify-center rounded-full bg-primary text-primary-foreground shadow-2xl shadow-primary/25 ring-1 ring-inset ring-white/35 transition-transform duration-200 hover:scale-110 active:cursor-grabbing"
         style={buttonStyle}
         title={t('quickActions.title')}
-        aria-label={waitingName ? `${t('quickActions.title')}, ${waitingName}` : t('quickActions.title')}
+        aria-label={t('quickActions.title')}
         aria-haspopup="dialog"
         aria-expanded={open}
         data-floating-launcher=""
       >
         <Plus className="size-7" aria-hidden="true" />
-        {waiting > 0 && <span aria-hidden="true" className={BADGE}>{badgeText(waiting)}</span>}
       </button>
       {/* Outside the menu: the file comes back after the menu has closed. */}
       <input ref={storyFile} type="file" accept="image/*,video/*" className="hidden" onChange={addStory} data-testid="quick-story-file" />
@@ -206,8 +250,8 @@ export default function QuickActions({ user, buttonStyle, anchor, onPointerDown,
           // The empty part beside the entries closes the menu, like the page behind it.
           onClick={(event) => { if (event.target === event.currentTarget) close(); }}
         >
-          <DialogPrimitive.Title className={choosing ? 'mx-2 rounded-xl bg-background px-3 py-1 text-sm font-semibold text-foreground' : 'sr-only'}>
-            {choosing ? t('quickActions.whichWebsite') : t('quickActions.title')}
+          <DialogPrimitive.Title aria-live="polite" className={choosing ? 'mx-2 rounded-xl bg-background px-3 py-1 text-sm font-semibold text-foreground' : 'sr-only'}>
+            {choosing ? choiceTitle : t('quickActions.title')}
           </DialogPrimitive.Title>
           <ul ref={list} className={`flex min-h-0 max-w-full flex-col gap-2 overflow-y-auto p-2 ${side}`}>
             {actions.map((action) => {
@@ -241,7 +285,7 @@ export default function QuickActions({ user, buttonStyle, anchor, onPointerDown,
             <button
               type="button"
               onClick={() => {
-                if (choosing) { setChoosing(false); list.current?.querySelector<HTMLElement>('a, button')?.focus(); return; }
+                if (choosing) { setChoosing(null); list.current?.querySelector<HTMLElement>('a, button')?.focus(); return; }
                 close(() => window.dispatchEvent(new Event('nodbusiness:open-page-guide')));
               }}
               className="min-h-12 rounded-full border-2 border-primary bg-card px-4 text-sm font-semibold text-primary hover:bg-secondary"

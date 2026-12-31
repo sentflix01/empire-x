@@ -197,6 +197,7 @@ function ShowroomCreate({
   const sampleParam = sampleParamOverride ?? (searchParams.get("sample") || "");
   const editId = searchParams.get("edit") || "";
   const addSectionsParam = searchParams.get("add") || "";
+  const openSectionParam = searchParams.get("section") || "";
   // The type's own name ("Bakery & Pastry"), not the address form ("bakery pastry"), so its sample text and photos load (ninth review).
   const templateName = canonicalTypeName(templateParam.replace(/-/g, " "), categoryParam);
   // Starter content flags (lib/starterContent.ts). Read through a ref so a late
@@ -905,6 +906,11 @@ function ShowroomCreate({
     onOpenItem: openItem,
     onReorder: reorderSectionBefore,
   };
+  // ?section=services (the quick actions menu): that section opens for editing, once, when the site has loaded.
+  const sectionOpened = useRef(false);
+  const openLinkedSection = useEffectEvent(() => { sectionOpened.current = true; previewEditHandlers.onEdit(openSectionParam, null); });
+  const sectionReady = Boolean(openSectionParam) && Boolean(editId) && loadedDraftKey === draftKey && activeSections.includes(openSectionParam);
+  useEffect(() => { if (sectionReady && !sectionOpened.current) openLinkedSection(); }, [sectionReady]);
   // The preview is memoised; keep its callbacks stable and read the latest handlers.
   // The form gets handlers that never change (Step 7, typing speed): with them, a
   // keystroke redraws only the section whose words changed (BuilderForm's SectionFields).

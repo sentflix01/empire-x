@@ -71,6 +71,8 @@ export const AREAS = {
   payReturn: 'After paying for a plan',
   wallet: 'Wallet',
   account: 'Account settings',
+  privacyPage: 'Privacy & Security page',
+  accountDeletion: 'Deleting an account',
   mfa: 'Two-factor sign-in',
   showrooms: 'Showrooms (business websites)',
   showroomWizard: 'Showroom setup wizard',

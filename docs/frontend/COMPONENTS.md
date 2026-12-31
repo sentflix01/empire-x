@@ -287,7 +287,10 @@ nothing covers the dialog's controls. A custom modal should set it too.
 dialog with links, and the Page guide. An action that finishes on another page leaves a request with
 `requestPageAction()` (`lib/quickActions.ts`) and the page takes it with `usePageAction()`: the post box on the feed,
 New message in Messages. Entries are links, so `useUnsavedWarning` still asks before unsaved changes are lost.
-Decision 2026-12-30.
+Entries that depend on the owner's businesses (story, products/services, site) read
+`GET /api/businesses/mine/overview` when the menu opens and ask which business when there are several. Links it uses:
+`/showroom/<site>?view=visitor` (`ShowroomView` without the owner tools) and `/showroom/create?edit=<id>&section=<type>`
+(`ShowroomCreate` opens that section once). Orders is in `AppLayout`'s top bar. Decisions 2026-12-30 and 2026-12-31.
 
 ### Studio: Feed Spotlight and colours
 `FeedSpotlightPanel` (settings) and `FeedSpotlightPreview` (live card) open
