@@ -1,5 +1,11 @@
 # Project Brain Changelog
 
+## 2026-12-31 — The AI Assistant explains location sharing
+
+- Its guide now describes "My location" in Privacy & Security as the page works: Private, Friends only or Selected friends only, an area of
+  about 1 km, gone after 24 hours. It must never say where a person is (`backend/lib/aiGuidePrompt.ts`).
+- For privacy questions it gave `privacy@nodbusiness.app`, which the site does not use. It now gives the address the page shows.
+
 ## 2026-12-31 — A true note replaces two switches that did nothing
 
 - On `/privacy`, "Usage Analytics" and "Marketing Emails" saved nothing and reset on reload. A note in English and Amharic
@@ -32,6 +38,15 @@
 
 - Five approved texts said "sprout" for browser, "get up" for get notified and "friends" for likes (`push.subtitle`, `push.failed`
   and three under `profile`). They now use the app's usual words and the polite form. A native speaker should read them.
+
+## 2026-12-31 — Business details in Amharic
+
+- The 48 new texts of the business details (Edit on the business profile, the profile card, the legal name at checkout and
+  "Owner verified") have approved Amharic. The 197 older
+  texts of the same screens (form, business type groups, map, hours, reviews, profile page) were reviewed and approved too
+  (owner, 31 Dec 2026); 44 were corrected or newly written, such as "guest feeds", which said "guest foods".
+- Still drafts: deleting a business, in My business, because it is permanent and names refunds.
+- A native speaker should read them; the license, registration and tax words need the most care.
 
 ## 2026-12-31 — Privacy & Security and the delete-account window in Amharic
 
@@ -667,6 +682,7 @@
 - Sample photos batch 133: five dark photos or photos with readable names replaced (Refrigerated Transport, Visa Service, Quantity Surveyor, Gas Station, Immigration). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 134: five photos with readable names, logos or a recognisable person replaced (Tourist Info twice, Spice Shop, Livestock Transport, Courier Franchise). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 135: six photos with readable names or a single religion's symbol replaced (Tourist Info three times, Courier Franchise, Spice Shop, Religious School). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 136: five unclear, repeated or named photos replaced (Insulation twice, Religious School, Tourist Info, Air Cargo). Details in `note/2026-12-11-sample-photos/README.md`.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

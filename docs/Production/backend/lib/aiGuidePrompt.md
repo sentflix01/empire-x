@@ -19,6 +19,10 @@ Extracted facts (auto):
 - API references:
   - `/api/ai/chat`
 
+**Location sharing (31 Dec 2026):** the guide describes "My location" on `/privacy`. The model gets no location data and is told never
+to say where a person is. When `components/settings/LocationSharingSettings.tsx` or `lib/locationSharing.ts` changes, change this text
+too. `lib/aiGuideFocus.ts` sends it for questions about "my location" or sharing one. Test: `__tests__/aiGuideFocus.test.ts`.
+
 ## 4. What does it touch?
 
 **Source:** `backend/lib/aiGuidePrompt.ts`

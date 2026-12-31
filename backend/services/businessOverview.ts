@@ -34,6 +34,8 @@ export interface BusinessOverviewItem {
   plan: { tier: string; active: boolean; ends_at: string | null };
   /** Customers can see the business at all (lib/liveBusinessSql.ts): without it a business story is refused. */
   live: boolean;
+  /** The owner has put the business on the map. Without it no map shows it (lib/nearbyOffers.ts). */
+  on_map: boolean;
   todo: TodoCounts;
   out_of_stock: number;
 }
@@ -50,7 +52,7 @@ interface Row {
   id: string; business_name: string; business_logo_url: string | null; business_theme_color: string | null;
   business_category: string | null; business_main_category: string | null; business_type: string | null; visibility: string | null;
   site_id: string | null; site_slug: string | null; site_status: string | null; site_sections: string | null; site_removed_at: Date | null;
-  tier: string | null; current_period_end: Date | null; live: boolean; out_of_stock: number;
+  tier: string | null; current_period_end: Date | null; live: boolean; on_map: boolean; out_of_stock: number;
 }
 
 export async function businessOverview(ownerId: string): Promise<BusinessOverview> {
@@ -59,6 +61,7 @@ export async function businessOverview(ownerId: string): Promise<BusinessOvervie
     pool.query<Row>(
       `SELECT b.id, b.business_name, b.business_logo_url, b.business_theme_color, b.business_category,
               b.business_main_category, b.business_type, b.visibility,
+              (b.latitude IS NOT NULL AND b.longitude IS NOT NULL) AS on_map,
               site.id AS site_id, site.slug AS site_slug, site.status AS site_status, site.sections AS site_sections, site.removed_at AS site_removed_at,
               sub.tier, sub.current_period_end, COALESCE(${liveSubscriptionSql('sub')}, FALSE) AS live,
               (SELECT COUNT(*)::int FROM products p WHERE p.business_id = b.id AND p.status = 'active' AND p.stock = 0) AS out_of_stock
@@ -108,6 +111,7 @@ export async function businessOverview(ownerId: string): Promise<BusinessOvervie
           : !b.live ? 'hidden' : visibility === 'private' ? 'members_only' : 'live',
         plan: { tier: active ? String(b.tier) : 'freemium', active, ends_at: end?.toISOString() ?? null },
         live: b.live,
+        on_map: b.on_map,
         todo: byBusiness.get(b.id) ?? none(),
         out_of_stock: b.out_of_stock,
       };

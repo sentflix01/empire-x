@@ -20,7 +20,7 @@
 
 const TOPICS: Record<string, RegExp> = {
   auth: /\b(sign[ -]?(in|up)|log[ -]?in|register|registration|password|verif\w*|forgot|reset)\b/i,
-  account: /\b(settings?|account|privacy|last seen|export my data|notifications?)\b/i,
+  account: /\b(settings?|account|privacy|last seen|(my|share|sharing|friends?'?s?) location|location sharing|where i am|export my data|notifications?)\b/i,
   cart: /\b(cart|check ?out|cash on delivery|payments?)\b/i,
   product: /\b(marketplace|products?|listing|list a product|bookmarks?|product reviews?|leave a review|reviews? (tab|section)|ai generate)\b/i,
   orders: /\b(orders?|return requests?|request a return|returns? (option|tab)|refunds?|deliver(y|ies)?|tracking|my sales|my purchases)\b/i,

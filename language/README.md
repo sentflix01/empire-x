@@ -7,11 +7,11 @@ Nodbusiness app, in English and in that language.
 
 | File | Language | State |
 | --- | --- | --- |
-| `amharic.xlsx` | Amharic (አማርኛ) | 1,280 lines approved and live (part of the page tours, the landing video player, the booking confirmation notices, the Privacy & Security page and the delete-account window included); 3,435 drafts to check (showroom builder, published website and its section blocks included); 203 English changed (mostly page tours rewritten on 30 December); 1,233 empty |
+| `amharic.xlsx` | Amharic (አማርኛ) | 1,525 lines approved and live (part of the page tours, the landing video player, the booking confirmation notices, the Privacy & Security page, the delete-account window and the business profile with its Edit form included); 3,245 drafts to check (showroom builder, published website and its section blocks included); 203 English changed (mostly page tours rewritten on 30 December); 1,182 empty |
 | `afaan-oromo.xlsx` | Afaan Oromo (Afaan Oromoo) | English only; ready to translate |
 | `tigrinya.xlsx` | Tigrinya (ትግርኛ) | English only; ready to translate |
 
-The counts above are from 31 December 2026 (6,151 lines). Rows marked "legal text, needs legal review" in the
+The counts above are from 31 December 2026 (6,155 lines). Rows marked "legal text, needs legal review" in the
 "Where it appears" column are the publish checklist: a legal translator should check them. The first sheet of each file,
 "How to translate", always shows the current counts.
 
