@@ -129,7 +129,7 @@ function Summary({ business }: { business: BusinessOverviewItem }) {
         <div className="min-w-0 flex-1">
           <h2 className="truncate font-semibold">{business.name}</h2>
           <p className="truncate text-xs text-muted-foreground">
-            {businessTypeLabel({ business_type: business.type, business_main_category: business.main_category, business_category: business.category })}
+            {businessTypeLabel({ business_type: business.type, business_main_category: business.main_category, business_category: business.category }, t)}
           </p>
           <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${STATE_STYLE[state]}`}>{t(`myBusiness.state.${state}`)}</span>
         </div>

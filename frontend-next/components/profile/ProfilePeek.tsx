@@ -216,7 +216,7 @@ function BusinessProfileEmbed({ profile, business, businesses, themeColor }: any
   const biz = { ...profile, ...(business ?? {}) };
   const today = parseBusinessHours(biz.business_hours)?.[todayIndex()];
   const hoursToday = today && (today.open ? `${formatTime(today.from)} – ${formatTime(today.to)}` : t('site.hours.closed'));
-  const typeLabel = businessTypeLabel(biz);
+  const typeLabel = businessTypeLabel(biz, t);
 
   useEffect(() => {
     entities.Product.filter({ seller_id: profile.user_id, status: "active" }, "-created_at", 20)
@@ -305,7 +305,7 @@ function BusinessProfileEmbed({ profile, business, businesses, themeColor }: any
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm font-semibold truncate">{b.business_name}</p>
-                  <p className="text-xs text-muted-foreground">{businessTypeLabel(b)}</p>
+                  <p className="text-xs text-muted-foreground">{businessTypeLabel(b, t)}</p>
                 </div>
               </div>
             ))}
