@@ -25,6 +25,7 @@ import ShowroomCreate from "@/views/ShowroomCreate";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import SubcategoryChips, { ALL_SUBCATEGORIES } from '@/components/business/SubcategoryChips';
 import { getMainCategory } from '@/lib/businessTaxonomy';
+import { mainCategoryLabel } from '@/lib/mainCategoryLabel';
 import { useFeatureFlag } from '@/lib/useFeatureFlag';
 import { useAuth } from '@/lib/AuthContext';
 import TemplateFeedTile from '@/components/showroom/TemplateFeedTile';
@@ -357,7 +358,7 @@ function ShowroomWizard() {
                           <cat.Icon className="h-5 w-5" style={{ color: cat.color }} />
                         </div>
                         <div>
-                          <p className="text-sm font-semibold leading-snug">{cat.cat}</p>
+                          <p className="text-sm font-semibold leading-snug">{mainCategoryLabel(cat.cat, t)}</p>
                           <p className="mt-0.5 text-[11px] text-muted-foreground">
                             {t("showroomWizard.templatesIn", { count: cat.templates.length })}
                           </p>
@@ -400,7 +401,7 @@ function ShowroomWizard() {
                       <span className="flex h-6 w-6 items-center justify-center rounded-full" style={{ backgroundColor: `${activeCat.color}1f` }}>
                         <activeCat.Icon className="h-3.5 w-3.5" style={{ color: activeCat.color }} />
                       </span>
-                      <span className="text-xs font-bold text-primary-subtle-foreground">{activeCat.cat}</span>
+                      <span className="text-xs font-bold text-primary-subtle-foreground">{mainCategoryLabel(activeCat.cat, t)}</span>
                       <button type="button" onClick={changeCategory} className="text-[11px] font-semibold text-primary underline-offset-2 hover:underline">
                         {t("showroomWizard.changeCategory")}
                       </button>
@@ -437,7 +438,7 @@ function ShowroomWizard() {
                 {groups.length > 0 && (
                   <div className="mb-4">
                     <SubcategoryChips
-                      legend={t("businessType.groupsLabel", { category })}
+                      legend={t("businessType.groupsLabel", { category: mainCategoryLabel(category, t) })}
                       legendHidden
                       subcategories={groups}
                       value={activeGroup ? group : ALL_SUBCATEGORIES}

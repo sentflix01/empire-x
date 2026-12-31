@@ -1103,6 +1103,18 @@
     "change": "ይቀይሩ",
     "changeLabel": "ይቀይሩ፦ የንግድ ዓይነት (አሁን {{type}})",
     "other": "ሌላ",
+    "main": {
+      "commerce": "ንግድ እና ግብይት",
+      "health": "ጤና እና ሕክምና",
+      "food": "ምግብ እና መጠጥ",
+      "construction": "ግንባታ እና ሙያዎች",
+      "transport": "ትራንስፖርት እና ሎጂስቲክስ",
+      "education": "ትምህርት",
+      "professional": "ሙያዊ አገልግሎቶች",
+      "agriculture": "ግብርና እና እርሻ",
+      "hospitality": "መስተንግዶ እና ቱሪዝም",
+      "beauty": "ውበት እና የግል እንክብካቤ"
+    },
     "sub": {
       "fashion-lifestyle": "ፋሽን እና የአኗኗር ዘይቤ",
       "home-tech-hobbies": "ቤት፣ ቴክኖሎጂ እና የትርፍ ጊዜ",

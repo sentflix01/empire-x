@@ -12,6 +12,12 @@
   replaces them (DECISIONS 2026-12-31): no marketing emails, no analytics or advertising cookies.
 - The AI Assistant's instructions for that page are corrected: its settings are saved, and two-factor sign-in works.
 
+## 2026-12-31 — The ten main business categories in Amharic
+
+- New texts `businessType.main`, shown by `frontend-next/lib/mainCategoryLabel.ts` in the business type picker, Showroom Studio,
+  Showrooms, Search, Businesses, the feed, the profile card, My business and Analytics. The saved value and links stay English.
+- Still English: the 300 business type names, such as "Coffee Shop". A native speaker should read the ten names.
+
 ## 2026-12-31 — Finance documents corrected
 
 - `docs/finance/`: Ethiopian tax section added and the Delaware route marked as undecided; the seller survey lists the plans on sale;

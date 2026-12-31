@@ -7,6 +7,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
 import SubcategoryChips from '@/components/business/SubcategoryChips';
+import { mainCategoryLabel } from '@/lib/mainCategoryLabel';
 import { TEXT_LIMITS } from '@/lib/textLimits';
 import { BUSINESS_TAXONOMY, getMainCategory, searchBusinessTypes, type TypeSearchResult } from '@/lib/businessTaxonomy';
 
@@ -111,7 +112,7 @@ export default function BusinessTypePicker({ value, onChange }: Props) {
       <div className="mt-2 flex items-center gap-3 rounded-xl border border-primary bg-primary-subtle p-3" data-testid="business-type-summary">
         <Check className="h-4 w-4 shrink-0 text-primary" aria-hidden />
         <p className="min-w-0 flex-1 text-sm">
-          <span className="text-muted-foreground">{value.category}{subLabel ? ` › ${subLabel}` : ''} › </span>
+          <span className="text-muted-foreground">{mainCategoryLabel(value.category, t)}{subLabel ? ` › ${subLabel}` : ''} › </span>
           <span className="font-semibold">{value.type}</span>
         </p>
         <button ref={changeRef} type="button" aria-label={t('businessType.changeLabel', { type: value.type })} onClick={openBrowsing} className="shrink-0 rounded-full px-3 py-1 text-xs font-medium text-primary hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
@@ -171,7 +172,7 @@ export default function BusinessTypePicker({ value, onChange }: Props) {
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium"><Highlight text={r.type} query={query} /></span>
-                    <span className="block truncate text-xs text-muted-foreground">{r.category} › {subName(r.subcategory)}</span>
+                    <span className="block truncate text-xs text-muted-foreground">{mainCategoryLabel(r.category, t)} › {subName(r.subcategory)}</span>
                   </span>
                   <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
                 </li>
@@ -200,7 +201,7 @@ export default function BusinessTypePicker({ value, onChange }: Props) {
                   <Icon className="h-4 w-4" style={{ color: cat.color }} aria-hidden />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-xs font-semibold leading-tight">{cat.name}</span>
+                  <span className="block text-xs font-semibold leading-tight">{mainCategoryLabel(cat.name, t)}</span>
                   <span className="block text-[11px] text-muted-foreground">{t('businessType.typeCount', { count })}</span>
                 </span>
                 {checked && <Check className="absolute right-2 top-2 h-3.5 w-3.5 text-primary" aria-hidden />}

@@ -1694,6 +1694,18 @@
     "other": "Other",
     "all": "All",
     "groupsLabel": "Groups in {{category}}",
+    "main": {
+      "commerce": "Business & Commerce",
+      "health": "Health & Medical",
+      "food": "Food & Beverage",
+      "construction": "Construction & Trade",
+      "transport": "Transport & Logistics",
+      "education": "Education",
+      "professional": "Professional Services",
+      "agriculture": "Agriculture & Farming",
+      "hospitality": "Hospitality & Tourism",
+      "beauty": "Beauty & Personal Care"
+    },
     "sub": {
       "fashion-lifestyle": "Fashion & Lifestyle",
       "home-tech-hobbies": "Home, Tech & Hobbies",

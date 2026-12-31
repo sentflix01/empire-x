@@ -14,6 +14,7 @@ import { useAuth } from '@/lib/AuthContext';
 import ShowroomDoctorPanel from '@/components/showroom/ShowroomDoctorPanel';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import BookmarkButton from '@/components/ui/BookmarkButton';
+import { mainCategoryLabel } from '@/lib/mainCategoryLabel';
 
 function ShowroomSkeleton() {
   return (
@@ -110,7 +111,7 @@ function Showrooms() {
         <div data-page-guide="showrooms-categories" className="flex gap-2 overflow-x-auto pb-3 mb-4 scrollbar-hide">
           {[ALL_CATEGORIES, ...Array.from(new Set(showrooms.map((s) => s.category).filter((c): c is string => Boolean(c))))].map((c) => (
             <button key={c} onClick={() => setCategory(c)} className={`px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-all ${category === c ? "bg-primary text-white" : "bg-card border border-border/50 text-muted-foreground hover:bg-secondary"}`}>
-              {c === ALL_CATEGORIES ? t('common.all') : (CAT_LABELS[c] ? t(CAT_LABELS[c]) : c)}
+              {c === ALL_CATEGORIES ? t('common.all') : (CAT_LABELS[c] ? t(CAT_LABELS[c]) : mainCategoryLabel(c, t))}
             </button>
           ))}
         </div>
@@ -146,7 +147,7 @@ function Showrooms() {
                     {/* Category badge overlay */}
                     <div className="absolute top-2 left-2">
                       <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-black/65 text-white backdrop-blur-sm">
-                        {(s.category && CAT_LABELS[s.category] && t(CAT_LABELS[s.category])) || s.category || t('site.showrooms.showroom')}
+                        {(s.category && CAT_LABELS[s.category] && t(CAT_LABELS[s.category])) || (s.category && mainCategoryLabel(s.category, t)) || t('site.showrooms.showroom')}
                       </span>
                     </div>
                     {/* Bookmark button — positioned top-right, stops link navigation */}

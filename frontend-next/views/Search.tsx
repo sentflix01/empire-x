@@ -16,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import UserIdentity from '@/components/ui/UserIdentity';
 import { useViewerLocation } from '@/hooks/useViewerLocation';
+import { mainCategoryLabel } from '@/lib/mainCategoryLabel';
 import { businessTypeLabel } from '@/lib/businessTypeLabel';
 
 // ── Category tabs ────────────────────────────────────────────────────────────
@@ -356,7 +357,7 @@ function Search() {
                   </div>
                   <div className="flex items-center gap-2 min-w-0">
                     <RatingSummary average={b.average_rating} count={b.review_count} className="shrink-0" />
-                    <p className="text-xs text-muted-foreground truncate">{businessTypeLabel(b)}</p>
+                    <p className="text-xs text-muted-foreground truncate">{businessTypeLabel(b, t)}</p>
                   </div>
                 </div>
               </Link>
@@ -377,7 +378,7 @@ function Search() {
                     <p className="text-sm font-medium truncate">{s.title}</p>
                     <DistanceBadge km={s.distance_km} />
                   </div>
-                  <p className="text-xs text-muted-foreground">{s.category} · {s.view_count} {t('search.views')}</p>
+                  <p className="text-xs text-muted-foreground">{mainCategoryLabel(s.category ?? '', t)} · {s.view_count} {t('search.views')}</p>
                 </div>
               </Link>
             ))}
