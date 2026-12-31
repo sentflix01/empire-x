@@ -1,6 +1,6 @@
 /**
  * lib/businessDetails.ts — the optional details of a business: contact links,
- * legal details and the return policy (migrate146; DECISIONS 2026-12-31).
+ * legal details and the return policy (migrate147; DECISIONS 2026-12-31).
  *
  * Only this file reads business_details for a response. The tax number is for
  * the owner and admins only; the licence and the manager's name also reach

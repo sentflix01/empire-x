@@ -13,6 +13,7 @@ import pool from '../db/pool';
 import logger from './logger';
 import { PERSON_PROFILE_ORDER } from './personProfile';
 import { displayNames } from './messaging';
+import { forgetPicks } from './locationSharing';
 import { invalidateCache } from '../middleware/cache';
 import { emitNotification, invalidateFollowerCache } from '../socket';
 
@@ -61,6 +62,7 @@ async function endFollow(db: Db, follower: string, followed: string): Promise<bo
   if (!rowCount) return false;
   await db.query('UPDATE user_profiles SET following_count = GREATEST(0, following_count - 1) WHERE user_id = $1', [follower]);
   await db.query('UPDATE user_profiles SET follower_count = GREATEST(0, follower_count - 1) WHERE user_id = $1', [followed]);
+  await forgetPicks(db, follower, followed); // no longer friends: neither shares their location by name any more
   return true;
 }
 

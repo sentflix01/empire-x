@@ -55,7 +55,7 @@ describe('people search results', () => {
     // The radius filter and the order still use the exact distance expression.
     const [sql] = pool.query.mock.calls[0];
     expect(sql).toMatch(/ASIN\(SQRT\(.*<=\$6::float8/);
-    expect(sql).toMatch(/ORDER BY up\.latitude IS NULL,6371\*2\*ASIN/);
+    expect(sql).toMatch(/ORDER BY ls\.latitude IS NULL,6371\*2\*ASIN/);
   });
 
   it('binds the viewer id as $3 instead of writing it into the SQL', async () => {
@@ -96,8 +96,8 @@ describe('coordinates and radius are bound parameters', () => {
     expect(res.status).toBe(200);
     const [sql, params] = pool.query.mock.calls[0];
     expect(params).toEqual(['sam', 20, VIEWER, -54.4, -3.35, 5]);
-    expect(sql).toContain('ROUND(CAST(up.latitude AS NUMERIC), 2)::float8-$4::float8');
-    expect(sql).toContain('ROUND(CAST(up.longitude AS NUMERIC), 2)::float8-$5::float8');
+    expect(sql).toContain('ROUND(CAST(ls.latitude AS NUMERIC), 2)::float8-$4::float8');
+    expect(sql).toContain('ROUND(CAST(ls.longitude AS NUMERIC), 2)::float8-$5::float8');
     expect(sql).toContain('<=$6::float8');
     expect(sql).not.toContain('54.4');
     expect(sql).not.toContain('3.35');

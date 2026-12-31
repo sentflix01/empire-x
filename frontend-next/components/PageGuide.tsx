@@ -319,6 +319,7 @@ function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideSte
         make('nearbyLocate', '[data-page-guide="nearby-locate"]'),
         make('nearbyFilters', '[data-page-guide="distance-range"]'),
         make('nearbyMap', '[data-page-guide="nearby-map"]'),
+        make('mapFullScreen', '[data-page-guide="map-full-screen"]'),
         make('nearbyList', '[data-page-guide="nearby-list"]'),
       ];
     case 'HASHTAG':
@@ -494,6 +495,7 @@ function buildSteps(pathname: string, t: Translate, isMobile: boolean): GuideSte
         make('privacyHeader', '[data-page-guide="privacy-header"]'),
         make('privacyMessages', '[data-page-guide="privacy-messages"]'),
         make('privacyVisibility', '[data-page-guide="privacy-visibility"]'),
+        make('privacyLocation', '[data-page-guide="privacy-location"]'),
         make('privacyBlocked', '[data-page-guide="privacy-blocked"]'),
         make('privacyStanding', '[data-page-guide="privacy-standing"]'),
         make('privacyExport', '[data-page-guide="privacy-export"]'),

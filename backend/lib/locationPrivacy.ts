@@ -9,8 +9,8 @@
  * ("Business location: exact pin only when the address is public") and
  * docs/decisions/platform-model-decisions.md §2.3.
  *
- * People never get coordinates at all, only a distance from
- * roundedDistanceKm (project-brain/DECISIONS.md 2026-11-12).
+ * People appear only to friends they share their location with, already
+ * rounded to the same grid (lib/locationSharing.ts, DECISIONS.md 2026-12-31).
  *
  * Distances themselves are computed between grid cells (DECISIONS.md
  * 2026-12-09, decision 4; NB-006): the viewer's point and the target's point

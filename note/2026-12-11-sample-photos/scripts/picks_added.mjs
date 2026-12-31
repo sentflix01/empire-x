@@ -649,6 +649,10 @@ export const H = {
 // B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.mjs, like H for the hero. Added in
 // batch 22 so that two types no longer share one About photo; picks.mjs keeps the first pick as the record.
 export const B = {
+  // Was "LT3prlHOVlU", A map with pins and readable place names: now Three visitors at a lookout above a lake, seen from behind (batch 135).
+  "Tourist Info": "id:mwebGHdVNsg",
+  // Was "8N6z4yXUkwY", Two boxes with a readable brand name: now A wall of yellow parcel lockers with a screen and keypad (batch 135).
+  "Courier Franchise": "id:0nZwyizy7I4",
   // Was "jpMeWXgClTw", A recognisable man sorting onions: now Dried red chilli peppers in three open sacks (batch 134).
   "Spice Shop": "id:8Xn_ZY-pWkg",
   // Was "33rxlUgxMhQ", Dark van with readable drink brands on crates: now Fresh vegetables in wooden crates (batch 133).
@@ -853,8 +857,12 @@ export const B = {
 // G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 // batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 export const G = {
+  // Was "B05NYa-mTaU", Spice sacks with a readable company name: now Red and yellow ground spices in open sacks at a market (batch 135).
+  "Spice Shop": {"B05NYa-mTaU": "id:lzfk5IMVpgo"},
   // Was "duQ1ulzTJbM", An old map with readable place names and banknotes: now A hand holding a compass in front of hills (batch 134).
-  "Tourist Info": {"duQ1ulzTJbM": "id:M2Kxb80gqcc"},
+  // Was "a6mfMjCFkII", Rolled maps in front of a world map with place names: now A visitor in a hat photographing a waterfall, seen from behind (batch 135).
+  // Was "yg8Cz-i5U30", A folded road map with readable place names: now A hand holding a phone to photograph a mountain lake (batch 135).
+  "Tourist Info": {"duQ1ulzTJbM": "id:M2Kxb80gqcc", "a6mfMjCFkII": "id:fJmt_spjCX4", "yg8Cz-i5U30": "id:FWoH2qhLb5I"},
   // Was "J2eXy1R1c0Q", A truck with a readable maker's name: now Frozen mixed vegetables on a white plate (batch 132).
   // Was "-ecLbpIOc7c", A truck with a readable maker's name: now A close-up of clear pieces of ice (batch 132).
   "Refrigerated Transport": {"J2eXy1R1c0Q": "id:bVnKQADj4IY", "-ecLbpIOc7c": "id:QWxRkVd_eAA"},
@@ -954,7 +962,8 @@ export const G = {
   // Was "2ph_5F1J8dc", dark makeup brushes: now a makeup artist's hand choosing a brush from a kit (batch 113).
   "Makeup Agency": {"2ph_5F1J8dc": "id:ykoOXI9njBA"},
   // Was "WrL6kj_HVgo", dark candles: now an open book under colourful stained glass windows (batch 113).
-  "Religious School": {"WrL6kj_HVgo": "id:XQHdwzj8TD0"},
+  // Was "XQHdwzj8TD0", A dark stained-glass church window: now An open old book in front of a bright window (batch 135).
+  "Religious School": {"WrL6kj_HVgo": "id:Wt230q30TGk"},
   // Was "xPEnDaek7AA", a dark corridor: now a row of airport luggage trolleys (batch 112).
   // Was "kl36cAYfE60", a second photo of luggage trolleys: now a plane landing under a blue sky (batch 127).
   "Airport Greet": {"xPEnDaek7AA": "id:8KLLgqHMAv4"},
