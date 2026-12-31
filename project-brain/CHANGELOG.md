@@ -60,6 +60,11 @@
 - Owner decision (DECISIONS 2026-12-30): YouTube slides play muted while shown; the pause button stops them. With one in
   the list the banner is taller, with the title and buttons below the video, as YouTube's embed rules require.
 
+## 2026-12-31 — The page guide waits for an open menu
+
+- On a first visit the page guide could open by itself on top of the **+** menu, and the first tap on "Skip guide" only
+  closed the menu. It now waits until no menu or dialog is open (`components/PageGuide.tsx`, `PAGE_GUIDED_TOURS.md`).
+
 ## 2026-12-30 — Deploy tool: patched tar and minimatch
 
 - The pinned Vercel CLI's overrides in `.github/tools/vercel-cli/package.json` now require `tar` 8.2.1 or later and

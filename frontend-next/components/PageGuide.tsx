@@ -811,9 +811,11 @@ export default function PageGuide() {
     setMounted(true);
     let active = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    // By itself it opens only once the page has something to point at.
+    // By itself it opens only once the page has something to point at, and never over an open menu or
+    // dialog (the quick actions menu, checkout): the first tap on the guide would only close what is behind it.
     const openWhenReady = (waited = 0) => {
       if (!active) return;
+      if (document.querySelector('[aria-modal="true"]')) { timer = setTimeout(() => openWhenReady(waited), REFRESH_MS); return; }
       if (tourRef.current.some((step) => findTarget(step.target))) { startRef.current(); return; }
       if (waited < AUTO_OPEN_WAIT_MS) timer = setTimeout(() => openWhenReady(waited + REFRESH_MS), REFRESH_MS);
     };
