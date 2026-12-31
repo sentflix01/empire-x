@@ -13,7 +13,7 @@ jest.mock('../../lib/chapaClient', () => ({ ...jest.requireActual('../../lib/cha
 const request = require('supertest');
 const express = require('express');
 const { pool, createUser, createPublicBusiness, accessToken, deleteUser, tag } = require('./helpers');
-const { quote } = require('../../lib/subscriptionBilling');
+const { addMonths, quote } = require('../../lib/subscriptionBilling');
 const { confirmPayment } = require('../../lib/subscriptionPayments');
 const chapa = require('../../lib/chapaClient');
 
@@ -173,7 +173,8 @@ describe('subscription payments', () => {
     const outcomes = await Promise.all(refs.map((ref) => confirmPayment(ref)));
     expect(outcomes.map((o) => o.outcome)).toEqual(['paid', 'paid']);
     const sub = await one('SELECT current_period_end FROM business_subscriptions WHERE business_id = $1', [business]);
-    const twoMonths = new Date(); twoMonths.setMonth(twoMonths.getMonth() + 2);
+    // One month after another, each stopping at the month's last day: 31 Dec, 31 Jan, 28 Feb. setMonth(+2) gives 3 March.
+    const twoMonths = addMonths(addMonths(new Date(), 1), 1);
     expect(Math.abs(new Date(sub.current_period_end) - twoMonths)).toBeLessThan(3 * 86_400_000);
     await pool.query('DELETE FROM notifications WHERE user_id = $1', [owner.id]);
   });
