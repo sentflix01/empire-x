@@ -44,6 +44,15 @@ describe('products take their business place on the Nearby map', () => {
     expect(res.body.products.map((p) => p.id)).toContain(shop.productId);
   });
 
+  it('both business lists say what kind of business it is', async () => {
+    await pool.query("UPDATE businesses SET business_type = 'Coffee Shop', business_main_category = 'Food & Beverage' WHERE id = $1", [shop.businessId]);
+    const near = await request(app).get('/api/maps/nearby').query({ lat: HERE.lat, lon: HERE.lon, type: 'businesses', limit: 200 });
+    const found = await request(app).get('/api/maps/nearby/product-search').query({ lat: HERE.lat, lon: HERE.lon, q: word, radius_km: 10 });
+    for (const res of [near, found]) {
+      expect(res.body.businesses.find((b) => b.id === shop.businessId)).toMatchObject({ business_type: 'Coffee Shop', business_main_category: 'Food & Beverage' });
+    }
+  });
+
   it('a product with no place and a business with no place stays off the map', async () => {
     await pool.query('UPDATE businesses SET latitude = NULL, longitude = NULL WHERE id = $1', [shop.businessId]);
     const res = await request(app).get('/api/maps/nearby/product-search').query({ lat: HERE.lat, lon: HERE.lon, q: word, radius_km: 10 });

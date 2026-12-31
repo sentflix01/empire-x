@@ -712,6 +712,7 @@
     "followers_one": "ተከታይ",
     "followers_other": "ተከታዮች",
     "viewSite": "ድረ-ገጹን ይመልከቱ",
+    "rooms": "ክፍሎች",
     "getInTouch": "ያግኙን",
     "poweredBy": "የቀረበው በ፦"
   },
@@ -1702,6 +1703,9 @@
   "businessFeed": {
     "message": "መልዕክት"
   },
+  "websiteStatus": {
+    "seeWhy": "ምክንያቱን ይመልከቱ"
+  },
   "editProfile": {
     "businessSaved": "የንግድ መገለጫው ተቀምጧል ✓"
   },
@@ -2611,11 +2615,92 @@
     "title": "የእኔ ንግድ",
     "start": "ንግድ ይጀምሩ",
     "startShort": "ንግድ ይጀምሩ",
+    "choose": "ንግድ",
+    "optionWaiting": "{{name}} ({{count}} የሚጠብቅዎት)",
+    "loadFailed": "ንግዶችዎን መጫን አልተቻለም። ምንም አልጠፋም።",
+    "waiting": "እርስዎን የሚጠብቁ",
+    "nothingWaiting": "እርስዎን የሚጠብቅ ነገር የለም።",
+    "map": {
+      "title": "በካርታው ላይ አይታዩም",
+      "body": "በአቅራቢያ ያሉ ሰዎች ሲፈልጉ እንዲያዩዎት ቦታዎን ያስገቡ። አድራሻዎ የግል ከሆነ የሚያዩት 1 ኪ.ሜ ገደማ የሆነ አካባቢዎን ብቻ ነው።",
+      "set": "ቦታዬን አስገባ",
+      "hide": "የምሸጠው በኦንላይን ብቻ ነው"
+    },
+    "todo": {
+      "payments_one": "{{count}} የሚረጋገጥ ክፍያ",
+      "payments_other": "{{count}} የሚረጋገጡ ክፍያዎች",
+      "requests_one": "{{count}} መልስ የሚጠብቅ ጥያቄ",
+      "requests_other": "{{count}} መልስ የሚጠብቁ ጥያቄዎች",
+      "to_complete_one": "{{count}} የሚጠናቀቅ ትዕዛዝ",
+      "to_complete_other": "{{count}} የሚጠናቀቁ ትዕዛዞች",
+      "bookings_one": "{{count}} መጪ የቦታ ማስያዣ",
+      "bookings_other": "{{count}} መጪ የቦታ ማስያዣዎች"
+    },
+    "outOfStock_one": "{{count}} ምርት አልቋል",
+    "outOfStock_other": "{{count}} ምርቶች አልቀዋል",
+    "otherOrders_one": "{{count}} ከንግድ ጋር ያልተገናኘ የሚጠብቅ ትዕዛዝ",
+    "otherOrders_other": "{{count}} ከንግድ ጋር ያልተገናኙ የሚጠብቁ ትዕዛዞች",
+    "lastSevenDays": "ያለፉት 7 ቀናት",
+    "allTime": "ከመጀመሪያው ጀምሮ",
+    "openAnalytics": "ትንተናን ይክፈቱ",
+    "confirmedSales": "ያረጋገጧቸው ሽያጮች",
+    "salesFailed": "የሽያጭ ቁጥሮችን መጫን አልተቻለም። ትዕዛዞችዎ አልጠፉም።",
+    "group": {
+      "sell": "ሽያጭ",
+      "seen": "ደንበኞች እንዴት እንደሚያዩዎት",
+      "money": "ገንዘብ",
+      "talk": "ግንኙነት"
+    },
     "addProduct": "ምርት ያክሉ",
+    "websiteTexts": "የድረ-ገጽ ጽሑፎች",
+    "seePage": "የንግድ ገጹን ይመልከቱ",
+    "editElsewhere": "የንግድ ስም፣ ድረ-ገጽና ክፍያዎች <a>የእኔ ንግድ</a> ውስጥ ይገኛሉ።",
+    "manage": "ማስተዳደሪያ",
+    "tours": "ጉብኝቶች",
+    "deliveries": "ማድረሻዎች",
+    "classes": "ሥልጠናዎች",
+    "details": "የንግድ ዝርዝሮች",
+    "paymentAccounts": "የክፍያ መቀበያ ሂሳቦች",
+    "plan": "ዕቅድ እና ክፍያ",
+    "addAnother": "ሌላ ንግድ ይጨምሩ",
     "editWebsite": "ድረ-ገጹን ያርትዑ",
     "makeWebsite": "ድረ-ገጽ ይሥሩ",
+    "viewProfile": "የንግድ ገጽ",
+    "renewPlan": "ዕቅዱን ያድሱ",
+    "state": {
+      "live": "ይታያል",
+      "members_only": "ለገቡ ሰዎች ብቻ",
+      "draft": "ረቂቅ",
+      "no_website": "ገና ድረ-ገጽ የለም",
+      "hidden": "ከደንበኞች ተደብቋል",
+      "taken_down": "ተወግዷል"
+    },
+    "stateHelp": {
+      "live": "ደንበኞች ድረ-ገጽዎን ማየት ይችላሉ።",
+      "members_only": "ድረ-ገጽዎን ማየት የሚችሉት ወደ Nodbusiness የገቡ ሰዎች ብቻ ናቸው።",
+      "draft": "ድረ-ገጽዎ አልታተመም። ደንበኞች ገና ሊያዩት አይችሉም።",
+      "no_website": "ደንበኞች እንዲያገኙዎትና እንዲያዝዙ ድረ-ገጽ ይሥሩ።",
+      "hidden": "ዕቅድዎ ስላበቃ ደንበኞች ድረ-ገጽዎን ማየት አይችሉም። ይዘትዎ ተጠብቋል።",
+      "taken_down": "ቡድናችን ድረ-ገጽዎን ስላወረደው ደንበኞች ሊያዩት አይችሉም። ይዘትዎ ተጠብቋል፤ ይግባኝ መጠየቅ ይችላሉ።"
+    },
+    "startTitle": "ንግድዎን በNodbusiness ይጀምሩ",
+    "startBody": "ድረ-ገጽ ለማግኘት፣ ትዕዛዝ ለመቀበልና ሽያጭዎን በአንድ ቦታ ለማየት ንግድ ይፍጠሩ።",
+    "step1": "የንግድዎን ስምና ዓይነት ያስገቡ።",
+    "step2": "የሚሸጡትንና ደንበኞች እንዴት እንደሚከፍሉዎት ያስገቡ።",
+    "step3": "ድረ-ገጽዎን ያትሙና ያጋሩ።",
+    "showingOutOfStock": "ያለቁ ምርቶች",
+    "showingOneBusiness": "የአንድ ንግድ ምርቶች",
+    "showAllProducts": "ሁሉንም ምርቶች አሳይ",
+    "cardInvite": "የሚሸጡት ነገር ወይም የሚሰጡት አገልግሎት አለ?",
+    "cardMore_one": "{{name}} እና {{count}} ሌላ",
+    "cardMore_other": "{{name}} እና {{count}} ሌሎች",
     "cardWaiting_one": "{{count}} ነገር ይጠብቅዎታል",
-    "cardWaiting_other": "{{count}} ነገሮች ይጠብቁዎታል"
+    "cardWaiting_other": "{{count}} ነገሮች ይጠብቁዎታል",
+    "type": {
+      "title": "የንግድ ዓይነትዎን ይምረጡ",
+      "body": "እንደ ቡና ቤት ያለ የእርስዎን ዓይነት ንግድ የሚፈልጉ ሰዎች በፍለጋ ያገኙዎታል። ድረ-ገጽዎ እንዳለ ይቆያል።",
+      "set": "ዓይነቱን ይምረጡ"
+    }
   },
   "accountDeletion": {
     "title": "መለያዎን ይሰርዙ?",

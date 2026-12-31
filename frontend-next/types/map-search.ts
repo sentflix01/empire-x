@@ -28,6 +28,8 @@ export interface MapSearchResult {
     latitude?: string;
     longitude?: string;
     business_category?: string;
+    business_main_category?: string | null;
+    business_type?: string | null;
     avatar_url?: string;
     distance_km?: number;
     matched_products?: MapSearchProduct[];

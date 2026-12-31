@@ -7,11 +7,11 @@ Nodbusiness app, in English and in that language.
 
 | File | Language | State |
 | --- | --- | --- |
-| `amharic.xlsx` | Amharic (አማርኛ) | 2,303 lines approved and live (the menus, the language picker, part of the page tours, the landing video player, the booking confirmation notices, the Privacy & Security page, the delete-account window, the Account settings page with two-factor sign-in and "My location", Account standing, the appeal page and the sign-in code step, sign in, create account, the first name screen and the password pages, and the business profile with its Edit form, and all business type names included); 3,027 drafts to check (showroom builder, published website and its section blocks included); 188 English changed (mostly page tours rewritten on 30 December); 1,041 empty |
+| `amharic.xlsx` | Amharic (አማርኛ) | 2,374 lines approved and live (the menus, the language picker, part of the page tours, the landing video player, the booking confirmation notices, the Privacy & Security page, the delete-account window, the Account settings page with two-factor sign-in and "My location", Account standing, the appeal page and the sign-in code step, sign in, create account, the first name screen and the password pages, and the business profile with its Edit form, and all business type names included); 3,026 drafts to check (showroom builder, published website and its section blocks included); 188 English changed (mostly page tours rewritten on 30 December); 974 empty |
 | `afaan-oromo.xlsx` | Afaan Oromo (Afaan Oromoo) | English only; ready to translate |
 | `tigrinya.xlsx` | Tigrinya (ትግርኛ) | English only; ready to translate |
 
-The counts above are from 31 December 2026 (6,559 lines). Rows marked "legal text, needs legal review" in the
+The counts above are from 31 December 2026 (6,562 lines). Rows marked "legal text, needs legal review" in the
 "Where it appears" column are the publish checklist: a legal translator should check them. The first sheet of each file,
 "How to translate", always shows the current counts.
 
@@ -58,7 +58,7 @@ workbooks are generated from it, and the approved rows are loaded back into
 | Command | What it does |
 | --- | --- |
 | `npm run language:export` | Refreshes every workbook after English text changes: adds new rows, removes deleted ones, marks approved rows whose English changed, keeps all translation work. |
-| `npm run language:import` | Loads the **Approved** rows into `locales/<code>.json`. It refuses rows whose placeholders or tags differ from the English, and fails if there are any. |
+| `npm run language:import` | Loads the **Approved** rows into `locales/<code>.json` (for Amharic also into `backend/lib/businessNamesAmharic.ts`, which the main Search uses). It refuses rows whose placeholders or tags differ from the English, and fails if there are any. |
 | `npm run language:import -- amharic` | The same, for one language. |
 | `npm run language:sections` | Copies the website builder's section catalogue (`lib/builderSections.ts`: section names, field labels, placeholders, hints) into `en.json` under `builder.sections`. Run it after changing catalogue text, then `language:export` (`test/i18n/sectionText.test.ts` fails until then). |
 | `npm run language:check` | Checks that the workbooks match `en.json` and the locale files (also enforced by `test/i18n/languageWorkbooks.test.ts`). |

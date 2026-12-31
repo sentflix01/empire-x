@@ -87,6 +87,21 @@ describe('My business page', () => {
     expect(screen.queryByRole('link', { name: 'Set my location' })).toBeNull();
   });
 
+  it('asks the owner of a live business to choose its type, and links to the picker', async () => {
+    state.overview = answer([biz('a', 'Selam Cafe', { live: true, main_category: 'Food & Beverage' })]);
+    render(<MyBusiness />);
+    expect(await screen.findByRole('heading', { name: 'Choose your business type' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Choose my type' })).toHaveAttribute('href', '/business/edit?id=a#business-type');
+  });
+
+  it.each([['a type is chosen', { live: true, type: 'Coffee Shop' }, true], ['not live', { live: false }, true], ['the picker is off', { live: true }, false]])('no type reminder: %s', async (_, extra, flag) => {
+    state.flag = flag;
+    state.overview = answer([biz('a', 'Selam Cafe', extra)]);
+    render(<MyBusiness />);
+    expect(await screen.findByRole('heading', { name: 'Selam Cafe' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Choose my type' })).toBeNull();
+  });
+
   it('keeps to the business in the link, and offers the tools its type needs', async () => {
     state.query = 'business=a';
     state.overview = answer([biz('a', 'Lake Hotel', { main_category: 'Hospitality & Tourism' }), biz('b', 'Busy Shop', { todo: { ...none, payments: 2 } })]);
