@@ -60,6 +60,12 @@
 - Owner decision (DECISIONS 2026-12-30): YouTube slides play muted while shown; the pause button stops them. With one in
   the list the banner is taller, with the title and buttons below the video, as YouTube's embed rules require.
 
+## 2026-12-31 — Patched ws, and a test that failed at the end of a month
+
+- `ws` (live messages) is now 8.23.4 or later in `backend/` and `frontend-next/`: four advisories that let one connection
+  slow or crash the server. They blocked the security check on every pull request.
+- `qaPass2.db.test.js` expected 31 December plus two months to be 3 March; the app rightly says 28 February.
+
 ## 2026-12-30 — Deploy tool: patched tar and minimatch
 
 - The pinned Vercel CLI's overrides in `.github/tools/vercel-cli/package.json` now require `tar` 8.2.1 or later and
