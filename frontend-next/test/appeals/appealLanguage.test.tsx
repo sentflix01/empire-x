@@ -76,6 +76,23 @@ describe('appeals and the sign-in code step in Amharic', () => {
     expect(english()).toBeNull();
   });
 
+  it.each(['APPEAL_WINDOW_CLOSED', 'APPEAL_SESSION_INVALID'] as const)('says %s in Amharic', async (code) => {
+    get.mockResolvedValue({ data: { decisions: [{ ...base, id: 'd1', action: 'warn', can_appeal: true }] } });
+    post.mockRejectedValueOnce({ error: 'What the server said', code, status: 422 });
+    render(<AccountStanding />);
+    fireEvent.click(await screen.findByRole('button', { name: am.appeals.appealThis }));
+    fireEvent.change(screen.getByLabelText(am.appeals.why), { target: { value: 'ይህ ውሳኔ ስህተት ነው።' } });
+    fireEvent.click(screen.getByRole('button', { name: am.appeals.send }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(am.appeals.errors[code]);
+    expect(english()).toBeNull();
+  });
+
+  it('uses one Amharic word for the Demo, and one for friends', () => {
+    const texts = JSON.stringify(am);
+    expect(texts).not.toMatch(/ዲሞ|የሙከራ መለያ|ሙከራውን ይሞክሩ/);
+    expect(texts).not.toMatch(/ወዳጆች/);
+  });
+
   it('asks for the sign-in code, and says a wrong or expired one in Amharic', async () => {
     const onRestart = vi.fn();
     render(<MfaChallenge mfaToken="challenge" onSignedIn={vi.fn()} onRestart={onRestart} />);

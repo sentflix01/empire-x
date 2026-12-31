@@ -1,5 +1,12 @@
 # Project Brain Changelog
 
+## 2026-12-31 — Four small Amharic corrections
+
+- Two appeal refusals from the server (the 180 days are over; the appeal session ended) are now in Amharic.
+- The Demo is called ማሳያ everywhere. The landing page tour's Demo step now says what the English says: activity stays separate
+  from real accounts.
+- The invite-friends page uses the word for friends the rest of the app uses (ጓደኞች) and the polite form.
+
 ## 2026-12-31 — Account standing, appeals and the sign-in code step in Amharic
 
 - The text of `/account/standing`, `/appeal` and the two-factor step of `/login` was written in the code. It is now in `appeals`
