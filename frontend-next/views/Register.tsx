@@ -33,6 +33,7 @@ import DateOfBirthField, { type DateOfBirthProblem } from '@/components/auth/Dat
 import GoogleSignupCompletion from '@/components/auth/GoogleSignupCompletion';
 import { TERMS_VERSION } from '@/lib/legalVersions';
 import { apiErrorBody } from '@/lib/apiErrorMessage';
+import { serverText } from '@/lib/serverText';
 
 const PASSWORD_MIN = 8;
 
@@ -172,7 +173,7 @@ function Register() {
       }
       const message = ex?.error || ex?.message || t('auth.registrationFailed', 'Registration failed. Please try again.');
       // The server's password rules (too common, same as email) belong under the password.
-      if (/password/i.test(message)) { setFieldErrors({ password: message }); passwordRef.current?.focus(); }
+      if (/password/i.test(message)) { setFieldErrors({ password: serverText(t, message) }); passwordRef.current?.focus(); }
       else setError(message);
     } finally {
       setLoading(false);
@@ -269,7 +270,7 @@ function Register() {
         }
       >
         {error && (
-          <div id="otp-error" role="alert" className="mb-4 rounded-lg bg-destructive/10 px-3 py-2.5 text-sm text-destructive">{error}</div>
+          <div id="otp-error" role="alert" className="mb-4 rounded-lg bg-destructive/10 px-3 py-2.5 text-sm text-destructive">{serverText(t, error)}</div>
         )}
         <div data-page-guide="register-otp" className="flex flex-col items-center gap-4 mb-6">
           <InputOTP
@@ -359,7 +360,7 @@ function Register() {
       )}
 
       {error && (
-        <div role="alert" className="mb-4 rounded-lg bg-destructive/10 px-3 py-2.5 text-sm text-destructive">{error}</div>
+        <div role="alert" className="mb-4 rounded-lg bg-destructive/10 px-3 py-2.5 text-sm text-destructive">{serverText(t, error)}</div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
