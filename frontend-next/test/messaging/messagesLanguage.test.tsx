@@ -20,6 +20,7 @@ import en from '@/locales/en.json';
 import { inboxPreview, inboxTime } from '@/lib/chatDisplay';
 import { formatLastSeen } from '@/lib/presence';
 import { apiErrorText } from '@/lib/serverText';
+import ChoiceDialog from '@/components/messaging/ChoiceDialog';
 import Composer from '@/components/messaging/Composer';
 import ContextCard from '@/components/messaging/ContextCard';
 import CreateGroupDialog from '@/components/messaging/CreateGroupDialog';
@@ -50,6 +51,22 @@ beforeEach(async () => {
 afterAll(async () => { await i18n.changeLanguage('en'); });
 
 describe('Messages in Amharic', () => {
+  it('says "go back" for Cancel, because ሰርዝ also means delete', async () => {
+    const onClose = vi.fn();
+    const choices = [{ label: am.messages.deleteMe, value: 'me', destructive: true }];
+    const { unmount } = render(<ChoiceDialog title={am.messages.room.deleteTitle} choices={choices} onChoose={noop} onClose={onClose} />);
+    expect(screen.queryByRole('button', { name: 'ሰርዝ' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'ተመለስ' }));
+    expect(onClose).toHaveBeenCalledOnce();
+    unmount();
+    render(<QuickReplies businessId="b" onPick={noop} />);
+    fireEvent.click(await screen.findByRole('button', { name: am.messages.quickAdd }));
+    expect(screen.queryByRole('button', { name: 'ሰርዝ' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'ተመለስ' }));
+    expect(screen.queryByRole('button', { name: 'ተመለስ' })).toBeNull();
+    for (const key of ['cancelChoice', 'cancelReply', 'cancelEdit'] as const) expect(am.messages[key]).not.toContain('ሰርዝ');
+  });
+
   it('has every line, with the same placeholders and tags', () => {
     const flat = (tree: object, at = ''): Array<[string, string]> => Object.entries(tree).flatMap(([key, value]) => (typeof value === 'string' ? [[at + key, value] as [string, string]] : flat(value, `${at}${key}.`)));
     const slots = (text = '') => (text.match(/\{\{\w+\}\}|<\/?\w+>/g) ?? []).sort();
