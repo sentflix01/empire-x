@@ -37,6 +37,7 @@ const plus = () => screen.getByRole('button', { name: /^quickActions\.title/ });
 const openMenu = () => { fireEvent.click(plus()); return screen.getByRole('dialog', { name: 'quickActions.title' }); };
 const links = (menu: HTMLElement) => within(menu).getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href')]);
 type Extra = { sections?: string[]; state?: string; live?: boolean };
+const rows = (menu: HTMLElement) => within(menu).getAllByRole('listitem').map((li) => li.textContent);
 const shop = (id: string, website: string | null, { sections = [], state: website_state = website ? 'live' : 'no_website', live = true }: Extra = {}) => (
   { id, name: id, live, website_state, website: website ? { id: `id-${website}`, slug: website, section_types: sections } : null });
 const owns = (businesses: ReturnType<typeof shop>[], products = 3) => state.overview.mockResolvedValue({ businesses, products });
@@ -55,18 +56,22 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('quick actions menu', () => {
-  it('gives an owner product, messages, story, their list and their site, in that order', async () => {
+  it('gives an owner their site, messages, product, story and list, shortest words first', async () => {
     render(<AiAssistant />);
     const menu = openMenu();
     expect(menu).toHaveAttribute('aria-modal', 'true');
     await within(menu).findByText('business.products');
-    expect(within(menu).getAllByRole('listitem').map((li) => li.textContent)).toEqual(
-      ['myBusiness.addProduct', 'nav.messages', 'quickActions.addBusinessStory', 'business.products', 'profile.viewSite']);
-    expect(links(menu)).toEqual([
-      ['myBusiness.addProduct', '/products/create'],
+    // The list said "Products & services" when the menu opened: it keeps its place while open...
+    expect(rows(menu)).toEqual(['nav.messages', 'profile.viewSite', 'myBusiness.addProduct', 'quickActions.addBusinessStory', 'business.products']);
+    fireEvent.keyDown(menu, { key: 'Escape' });
+    // ...and takes its own the next time.
+    const again = openMenu();
+    expect(rows(again)).toEqual(['nav.messages', 'profile.viewSite', 'business.products', 'myBusiness.addProduct', 'quickActions.addBusinessStory']);
+    expect(links(again)).toEqual([
       ['nav.messages', '/messages'],
-      ['business.products', '/business/inventory'],
       ['profile.viewSite', '/showroom/cafe?view=visitor'],
+      ['business.products', '/business/inventory'],
+      ['myBusiness.addProduct', '/products/create'],
     ]);
   });
 
@@ -143,10 +148,11 @@ describe('quick actions menu', () => {
     render(<AiAssistant />);
     const menu = openMenu();
     expect(links(menu)).toEqual([
+      ['myBusiness.start', '/business/create'],
       ['quickActions.createPost', '/feed'],
       ['messages.newMessageLabel', '/messages'],
-      ['myBusiness.start', '/business/create'],
     ]);
+    expect(rows(menu)).toEqual(['myBusiness.start', 'quickActions.addStory', 'quickActions.createPost', 'messages.newMessageLabel']);
     expect(within(menu).getByRole('button', { name: 'quickActions.addStory' })).toBeInTheDocument();
     expect(state.overview).not.toHaveBeenCalled();
   });

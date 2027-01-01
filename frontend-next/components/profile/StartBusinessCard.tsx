@@ -4,7 +4,7 @@ import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 
-/** The Business tab of Edit Profile for someone without a business: how to start one. */
+/** On a profile page, for someone without a business: how to start one. */
 export default function StartBusinessCard() {
   const { t } = useTranslation();
   return (
