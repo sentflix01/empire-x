@@ -622,6 +622,10 @@ directly; see Direct orders.
 
 ## Direct orders (pay the seller directly)
 
+**Language of the emails.** Every `POST` that places an order or request may carry the header `X-App-Language: en` or `am` (the app
+sends it; anything else is ignored). It is kept as `orders.buyer_language` (migrate148) and every email to the customer about that
+order is written in it (`lib/orderEmails.ts`, `lib/giftEmails.ts`), English without one. Emails to the seller are in English.
+
 The buyer pays the seller using the seller's own payment accounts, reports the payment, and only
 the seller confirms it. No account is needed to buy. Unpaid orders expire after 7 days and their
 stock is released.
@@ -1075,9 +1079,8 @@ Offers and codes live under `/api/businesses/:businessId` (`backend/routes/giftC
   owner screen sends one key per use and reuses it on a retry (QA pass 2 D-6).
 
 Buying is on the direct-order flow:
-- `POST /api/direct-orders/gifts` `{ offer_id, buyer_name, buyer_phone, buyer_email, recipient_name?, notes?, language? }`: guests
-  welcome; `language` (`en` or `am`, anything else is ignored) is kept as `orders.buyer_language` (migrate148) and every
-  email about the order is written in it (`lib/giftEmails.ts`), English without one; an order with `product_type: 'gift'`, `awaiting_payment`, paid to the business directly.
+- `POST /api/direct-orders/gifts` `{ offer_id, buyer_name, buyer_phone, buyer_email, recipient_name?, notes? }`: guests
+  welcome; an order with `product_type: 'gift'`, `awaiting_payment`, paid to the business directly.
 - `POST /api/direct-orders/:id/confirm-payment` on a gift order issues one code (answer adds `gift_code_issued`) and
   emails it to the buyer. Only the code's SHA-256 hash and last 4 characters are stored.
 - `GET /api/direct-orders/link/:token` adds `gift: { kind, code_last4, balance, visits_left, expires_at, expired }`.

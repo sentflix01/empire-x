@@ -325,6 +325,10 @@ client.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
   if (_accessToken) {
     config.headers.Authorization = `Bearer ${_accessToken}`;
   }
+  // The emails about an order come in the language on screen when it was placed (<html lang>, lib/i18n.ts).
+  if (typeof document !== 'undefined' && config.method === 'post' && /^\/api\/(direct-orders|orders)(\/|$)/.test(config.url ?? '')) {
+    config.headers['X-App-Language'] = document.documentElement.lang.startsWith('am') ? 'am' : 'en';
+  }
   return config;
 });
 
