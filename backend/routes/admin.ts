@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import { emailLanguage, type EmailLanguage } from '../lib/emailText';
+import { sellerClosedEmail } from '../lib/orderEmails';
 import type { Request, Response } from 'express';
 import logger from '../lib/logger';
 import { queryStrings } from '../lib/queryStrings';
@@ -149,7 +151,7 @@ router.delete('/users/:id', async (req: Request, res: Response) => {
   }
   let overrideUsed = false;
   let cancelledOrderIds: string[] = [];
-  let guestEmails: string[] = [];
+  let guestEmails = new Map<string, EmailLanguage>();
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -175,9 +177,9 @@ router.delete('/users/:id', async (req: Request, res: Response) => {
       }
       overrideUsed = true;
       cancelledOrderIds = await cancelUnpaidOrdersForOverride(client, userId, plan);
-      guestEmails = plan.toCancel
-        .filter((o) => o.role === 'seller' && !o.buyer_id && o.buyer_email && cancelledOrderIds.includes(o.id))
-        .map((o) => o.buyer_email as string);
+      const guestOrders = plan.toCancel.filter((o) => o.role === 'seller' && !o.buyer_id && o.buyer_email && cancelledOrderIds.includes(o.id));
+      const { rows: languages } = await client.query<{ id: string; buyer_language: string | null }>('SELECT id, buyer_language FROM orders WHERE id = ANY($1::uuid[])', [guestOrders.map((o) => o.id)]);
+      guestEmails = new Map(guestOrders.map((o) => [o.buyer_email as string, emailLanguage(languages.find((l) => l.id === o.id)?.buyer_language) ?? 'en']));
     }
     await anonymizeAccount(client, userId);
     await client.query('COMMIT');
@@ -195,10 +197,9 @@ router.delete('/users/:id', async (req: Request, res: Response) => {
   // Files go only after the database change committed (same as self-delete).
   const files = await finishErasure(userId);
   if (files.failed) logger.warn({ userId, ...files }, 'admin account deletion: some stored files will be deleted later');
-  for (const email of new Set(guestEmails)) {
-    void sendCustomEmail(email, 'Your Nodbusiness order was cancelled',
-      '<p>An order you placed was cancelled because the seller\'s account was closed. Nothing was paid on it, so there is nothing to refund.</p>')
-      .catch(() => undefined);
+  for (const [email, lang] of guestEmails) {
+    const { subject, html } = sellerClosedEmail(lang);
+    void sendCustomEmail(email, subject, html).catch(() => undefined);
   }
   if (overrideUsed) {
     await auditLog({
