@@ -525,7 +525,8 @@ export const A = {
 // the first pick. The photo record is in ../added_photos.json. Applied by add_items.mjs, merged by gen.mjs.
 export const H = {
   // Was "ReOks473OQ8", A fish stall with a readable stall name and faces: now Fresh fish, crab legs and shrimps on ice (batch 140).
-  "Fish Market": "id:tHjXXy1kk_Q",
+  // Was "tHjXXy1kk_Q", Fish with crab, shrimps and lobster, which many customers in Ethiopia do not eat; before that, ReOks473OQ8, a stall with a readable name and faces: now Whole fresh fish on ice (batch 140).
+  "Fish Market": "id:pYzsJK1dtW0",
   // Was "gWGgfIUNFuA", Hair samples beside business cards with a person's name: now Long curly black hair seen from behind (batch 140).
   "Hair Extensions": "id:zd34nkm8nEk",
   // Was "Ep7llSmzHmQ", A tiny rider on a forest track: now Cyclists on a mountain road (batch 138).
@@ -954,7 +955,8 @@ export const G = {
   // Was "fXllai8Px5I", a dark, tiny shower of sparks: now stacked metal pipes (batch 123).
   "Metal Fabrication": {"fXllai8Px5I": "id:S32zqWHnYwk"},
   // Was "4EuDjEzlSMU", dark, dull fish: now whole fresh fish on ice (batch 123).
-  "Fish Market": {"4EuDjEzlSMU": "id:zqGaKPxDyaY"},
+  // Was "zkX25Sr08cw", silver fish with a crab in the corner, which many customers in Ethiopia do not eat: now fresh whole fish on ice (batch 140).
+  "Fish Market": {"4EuDjEzlSMU": "id:zqGaKPxDyaY", "zkX25Sr08cw": "id:yFU8qIDo9s4"},
   // Was "diCnQaalDWU", a blurred plan: now precision-made metal gears (batch 122).
   "Engineering": {"diCnQaalDWU": "id:6wGG9k0lffU"},
   // Was "MtZ1v9186Ow", a dark device on a table: now a field and harvest machines from above (batch 122).
