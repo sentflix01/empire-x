@@ -125,7 +125,7 @@ describe("AiAssistant guided tour", () => {
 describe("clampAssistantPosition", () => {
   it("keeps the assistant and the guide launcher above it clear of the top bar", () => {
     // A position dragged onto the logo (owner's screenshot, 15 Nov 2026).
-    expect(clampAssistantPosition({ x: 90, y: 10 }, 1366, 768).y).toBe(128);
+    expect(clampAssistantPosition({ x: 90, y: 10 }, 1366, 768).y).toBe(136); // top bar 56 + margin 8 + the guide launcher 72 above
     expect(clampAssistantPosition({ x: 90, y: 400 }, 1366, 768).y).toBe(400);
     expect(clampAssistantPosition({ x: 5000, y: 5000 }, 1366, 768)).toEqual({ x: 1302, y: 704 });
   });
