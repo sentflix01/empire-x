@@ -61,6 +61,7 @@ import { activeStorageProvider, getSupabaseStorageAuthHeaders, isSupabaseConfigu
 import { livez, buildReadyz, buildHealth, deployedCommit, type HealthDeps } from './lib/health';
 import { appVersion } from './lib/appVersion';
 import { isAdminWithMfa } from './lib/adminMfa';
+import { emailServiceStatus } from './utils/mailer';
 import pool, { closeAllPools, runWithDatabaseEnvironment, verifySharedDatabaseIsolation } from './db/pool';
 import { verifyDemoAssetToken } from './middleware/demoEnvironment';
 import * as apiError from './lib/apiError';
@@ -142,11 +143,10 @@ function checkEnv(): void {
   }
 
   const warnings: string[] = [];
-  const smtp = [process.env.SMTP_HOST, process.env.SMTP_USER, process.env.SMTP_PASS];
-  if (!process.env.RESEND_API_KEY && !smtp.every(Boolean)) {
+  if (['console', 'misconfigured'].includes(emailServiceStatus())) {
     // Only warn in dev — email being console-only is expected in production staging
     if (process.env.NODE_ENV !== 'production') {
-      warnings.push('Email (RESEND_API_KEY or SMTP_HOST) — OTP emails will only print to console');
+      warnings.push('Email (GMAIL_*, RESEND_API_KEY or SMTP_*) — OTP emails will only print to console');
     }
   }
   // Stripe is intentionally disabled in some deployments (for example,
@@ -210,14 +210,6 @@ function checkEnv(): void {
   }
 }
 checkEnv();
-
-function emailServiceStatus(): string {
-  if (process.env.RESEND_API_KEY) return 'resend';
-  const smtp = [process.env.SMTP_HOST, process.env.SMTP_USER, process.env.SMTP_PASS];
-  if (smtp.every(Boolean)) return 'smtp';
-  if (smtp.some(Boolean)) return 'misconfigured';
-  return 'console';
-}
 
 // ── Security headers ──────────────────────────────────────────────────────────
 app.disable('x-powered-by');

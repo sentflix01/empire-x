@@ -25,3 +25,6 @@ Extracted facts (auto):
 **Integrations:** AuthContext, TanStack Query
 
 **Source:** `frontend-next/components/layout/WorkspaceSwitcher.tsx`
+
+**Languages (31 Dec 2026):** the text comes from `shell` (`demo…`) in
+`locales/en.json` and is in Amharic. Test: `test/layout/menuLanguage.test.tsx`.

@@ -63,7 +63,7 @@ export const STATEMENT_MIN = 10;
 export const STATEMENT_MAX = 2000;
 export const APPEAL_WINDOW_DAYS = 180;
 
-/** An error with the API's message and code, for the signed-out fetch calls. */
+/** An error with the API's message (empty when it sent none) and code, for the signed-out fetch calls. */
 export class AppealRequestError extends Error {
   constructor(message: string, public status: number, public code?: string) { super(message); }
 }
@@ -81,7 +81,7 @@ async function appealFetch<T>(path: string, init: { method?: string; body?: unkn
   });
   const data = await res.json().catch(() => ({})) as Record<string, unknown>;
   if (!res.ok) {
-    throw new AppealRequestError(typeof data.error === 'string' ? data.error : 'Something went wrong. Try again.', res.status,
+    throw new AppealRequestError(typeof data.error === 'string' ? data.error : '', res.status,
       typeof data.code === 'string' ? data.code : undefined);
   }
   return data as T;

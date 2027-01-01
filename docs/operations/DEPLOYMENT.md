@@ -206,7 +206,7 @@ npx web-push generate-vapid-keys                                           # VAP
    API tokens scoped to it (read/write for Render and the storage backup,
    read-only for the restore drill): `BACKUP_R2_*`.
 3. **Upstash Redis** (optional, free) — `rediss://` URL → `REDIS_URL`.
-4. **Email** — SMTP or Resend ([ENVIRONMENT_VARIABLES.md § Email](ENVIRONMENT_VARIABLES.md#email)).
+4. **Email** — Gmail API, Resend or SMTP ([ENVIRONMENT_VARIABLES.md § Email](ENVIRONMENT_VARIABLES.md#email)).
    `NODE_ENV=production` never prints codes, so sign-up fails without one.
 5. **Render** — New → Blueprint (reads `render.yaml`) or Web Service: Docker,
    `./backend/Dockerfile`, context `./backend`, free plan, health check
@@ -266,7 +266,7 @@ A healthy answer looks like `{"status":"ok","services":{"database":"connected","
 |---|---|
 | `database` ≠ `connected` | Check Render `DATABASE_URL` |
 | `redis` ≠ `connected` | Check `REDIS_URL` (optional; Upstash quota may be used up) |
-| `email` = `misconfigured` | Check `SMTP_*` or `RESEND_API_KEY` |
+| `email` = `misconfigured` | Check `GMAIL_*`, `RESEND_API_KEY` or `SMTP_*` |
 | `storage` = `local` | Supabase storage variables missing or wrong |
 
 | Symptom | Fix |

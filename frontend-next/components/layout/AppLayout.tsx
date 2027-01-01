@@ -963,7 +963,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                 {!sidebarCollapsed && <span className={!hasSignedInUser ? 'whitespace-nowrap' : undefined}>{tr('nav.settings')}</span>}
                 {sidebarCollapsed && (
                   <span className="absolute left-full ml-2 px-2 py-1 rounded-lg bg-foreground text-background text-xs font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-lg">
-                    Settings
+                    {tr('nav.settings')}
                   </span>
                 )}
               </button>

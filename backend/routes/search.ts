@@ -21,6 +21,7 @@ import { announcementLiveSql, notPrivateBusinessSql, ownerActiveSql, productNotP
 import { feedFilterSql } from '../lib/socialGraph';
 import { addressPublicSql, clampRadiusKm, haversineSql, roundedDistanceKm, snapPoint, snappedCoordinateSql } from '../lib/locationPrivacy';
 import { sharedWithSql } from '../lib/locationSharing';
+import { amharicBusinessMatches } from '../lib/amharicBusinessSearch';
 
 const router = Router();
 
@@ -154,8 +155,12 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
     }
     if (type==='all'||type==='businesses') {
       // Businesses on a paid plan, found by name, category or description; distance from their pin.
-      // $1 is the pattern, $2 the limit; the distance params follow.
-      const geo=geoSql('b.latitude','b.longitude',sL,sLon,radius,3,addressPublicSql('b'));
+      // An Amharic search ("ቡና ቤት") also finds the English type or category it means.
+      // $1 is the pattern, $2 the limit; then those types and categories, when there are any; then the distance params.
+      const named=amharicBusinessMatches(raw);
+      const namedParams=named.types.length||named.categories.length?[named.types,named.categories]:[];
+      const namedSql=namedParams.length?' OR b.business_type=ANY($3::text[]) OR b.business_main_category=ANY($4::text[])':'';
+      const geo=geoSql('b.latitude','b.longitude',sL,sLon,radius,3+namedParams.length,addressPublicSql('b'));
       const ds=geo.sel, df=geo.flt;
       const ob=sort==='distance'&&geo.expr ? oBy('b.created_at DESC','b.latitude',geo.expr,null,sort,'b.id') : sort==='recent'?'b.created_at DESC':'(b.business_name ILIKE $1) DESC,b.created_at DESC';
       const realBizFilter=req.realOnly?'AND b.owner_id IN (SELECT id FROM users WHERE is_seed=FALSE AND is_demo=FALSE)':'';
@@ -163,12 +168,12 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
       const { rows } = await pool.query(
         `SELECT b.id,b.owner_id,b.business_name,b.business_category,b.business_main_category,b.business_type,b.business_description,b.business_logo_url,b.created_at,b.average_rating,b.review_count${ds}
          FROM businesses b
-         WHERE (b.business_name ILIKE $1 OR b.business_category ILIKE $1 OR b.business_main_category ILIKE $1 OR b.business_type ILIKE $1 OR b.business_description ILIKE $1)
+         WHERE (b.business_name ILIKE $1 OR b.business_category ILIKE $1 OR b.business_main_category ILIKE $1 OR b.business_type ILIKE $1 OR b.business_description ILIKE $1${namedSql})
            AND EXISTS (SELECT 1 FROM business_subscriptions paid_sub WHERE paid_sub.business_id=b.id AND ${liveSubscriptionSql('paid_sub')})
            AND ${ownerActiveSql('b.owner_id')}
            ${df} ${realBizFilter} ${guestBizFilter}
          ORDER BY ${ob} LIMIT $2`,
-        [ilike,lim,...geo.params],
+        [ilike,lim,...namedParams,...geo.params],
       );
       R.businesses = rows;
     }

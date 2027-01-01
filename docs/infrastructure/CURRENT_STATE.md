@@ -114,7 +114,7 @@
 
 | Field | Value |
 |---|---|
-| Provider | SMTP in production (`/health` → `services.email: "smtp"`, 2026-12-04). Resend is used instead when `RESEND_API_KEY` is set, with SMTP as fallback (`backend/utils/mailer.ts`) |
+| Provider | SMTP in production (`/health` → `services.email: "smtp"`, 2026-12-04). The Gmail API is used first when `GMAIL_*` is set, then Resend (`RESEND_API_KEY`), then SMTP (`backend/utils/mailer.ts`) |
 | From address | `EMAIL_FROM` (set in the Render dashboard) |
 | Used for | OTP verification, password reset, order confirmations, weekly digests |
 
