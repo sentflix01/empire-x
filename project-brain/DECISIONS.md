@@ -5965,7 +5965,8 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 
 ### 2027-01-01 — Certificates, awards and a readiness checklist
 
-- **Status:** Accepted (owner, 1 Jan 2027: the idea for About, then "start step 2"). Points marked *Proposed* are for the owner to confirm.
+- **Status:** Accepted (owner, 1 Jan 2027: the idea for About, then "start step 2"). Points 4 to 7 were proposed and the owner
+  accepted them the same day ("Accept all four").
 - **Decision owner:** Project owner
 - **Problem:** the owner wanted About to show a person's certificates and awards, and how ready they are, legally and professionally. Certificates
   could be typed only on the older business form, and no page showed them.
@@ -5975,10 +5976,10 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
   2. Every list says that Nodbusiness has not checked it. The issuer is required, for awards too. An expired certificate says so.
   3. A readiness checklist, for the owner only, says what each business still misses and links to the field. An individual seller is not asked
      for a legal name, trade license or tax number. The server sends only whether a value is there, never the value.
-  4. *Proposed:* only people with an account see certificates and awards, and not after a block (platform model decisions §7).
-  5. *Proposed:* no photo of the certificate. Papers often show ID numbers, a face or an address. The certificate number and a link do the job.
-  6. *Proposed:* visitors never see how ready a business is: a low score could read as a warning from Nodbusiness.
-  7. *Proposed:* the list warns 30 days before the last day of the trade license.
+  4. Only people with an account see certificates and awards, and not after a block (platform model decisions §7).
+  5. No photo of the certificate. Papers often show ID numbers, a face or an address. The certificate number and a link do the job.
+  6. Visitors never see how ready a business is: a low score could read as a warning from Nodbusiness.
+  7. The list warns 30 days before the last day of the trade license.
 - **Rejected:** showing the older certificates and awards again without asking. They were written for a business page that no longer shows them, and
   may be hidden because its plan ended. They stay stored.
 - **Sources:** LinkedIn licenses and certifications (name, issuer, dates, number, link). Proclamation 980/2016, amended by 1150/2019: a valid business
