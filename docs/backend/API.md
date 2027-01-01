@@ -207,6 +207,8 @@ longer accepts money.
 (without password hash, OTP or tokens), profile, content, orders, reviews,
 messages sent, seller data (also rooms, tours, classes, services, staff, opening times, delivery zones, payment accounts
 and gift cards sold, without the code hash), partnerships and wallet ledger. API keys and newsletter addresses are not in it.
+Orders leave out the same internal codes as `GET /api/orders` (`lib/clientOrder.ts`): link and code hashes, the idempotency key and
+the receipt's storage path (`has_receipt` says whether there is one).
 
 ### GET /api/auth/me/deletion-summary
 What the deletion window shows first. Requires auth; also open to accounts that must confirm their age or are under 18.

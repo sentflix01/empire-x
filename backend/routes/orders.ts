@@ -37,6 +37,7 @@ import { isUuid, uuidParams } from '../lib/uuidParams';
 import { readIdempotencyKey, isIdempotencyConflict, sameOrderRequest, KEY_REUSED_MESSAGE } from '../lib/idempotencyKey';
 import { getBusinessSubscriptionAccess } from '../lib/businessSubscriptionPolicy';
 import { businessViewGate, rejectViewGate } from '../lib/siteVisibility';
+import { clientOrder } from '../lib/clientOrder';
 import { verifyTransaction } from '../lib/chapaClient';
 import { salesSummary } from '../services/salesSummary';
 import { ORDER_BUSINESS_SQL, SELLER_TODOS, SELLER_TODO_SQL, SELLER_URGENT_SQL, WAITING_TODO, isSellerTodo } from '../lib/sellerTodo';
@@ -205,14 +206,6 @@ const SERVICE_ORDER_KINDS = new Set(['room', 'rental', 'tour', 'event', 'caterin
  * open order of the member for ever and block them from deleting their account (QA 24 Dec 2026).
  */
 const NOT_FOR_MEMBERSHIPS = new Set(['processing', 'shipped', 'delivered']);
-
-/** Never send the order-link token hash or the private receipt key to clients. */
-function clientOrder<T extends Record<string, unknown> | null | undefined>(row: T): T {
-  if (!row) return row;
-  // The idempotency key replays a guest's order and returns its private link, so the seller must not see it (QA 24 Dec 2026).
-  const { access_token_hash: _hash, receipt_key: receiptKey, idempotency_key: _key, contact_code_hash: _code, buyer_language: _language, ...rest } = row as Record<string, unknown>;
-  return { ...rest, has_receipt: !!receiptKey } as unknown as T;
-}
 
 function pickAllowed(body: Record<string, unknown>, allowed: readonly string[]): Record<string, unknown> {
   const out: Record<string, unknown> = {};

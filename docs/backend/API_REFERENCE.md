@@ -703,17 +703,17 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/orders/` | 🔒 auth | routes/orders.ts:82 |
-| `GET` | `/api/orders/sales-summary` | 🔒 auth | routes/orders.ts:126 |
-| `GET` | `/api/orders/session/:sessionId` | 🔒 auth | routes/orders.ts:142 |
-| `GET` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:150 |
-| `POST` | `/api/orders/` | 🔒 auth | routes/orders.ts:230 |
-| `PUT` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:352 |
-| `POST` | `/api/orders/checkout/session` | 🔒 auth | routes/orders.ts:444 |
-| `POST` | `/api/orders/webhook` | 🌐 public | routes/orders.ts:758 |
-| `POST` | `/api/orders/checkout/chapa` | 🌐 public | routes/orders.ts:798 |
-| `GET` | `/api/orders/chapa/status/:tx_ref` | 🔒 auth | routes/orders.ts:805 |
-| `GET` | `/api/orders/chapa/verify/:tx_ref` | 🌐 public | routes/orders.ts:818 |
+| `GET` | `/api/orders/` | 🔒 auth | routes/orders.ts:83 |
+| `GET` | `/api/orders/sales-summary` | 🔒 auth | routes/orders.ts:127 |
+| `GET` | `/api/orders/session/:sessionId` | 🔒 auth | routes/orders.ts:143 |
+| `GET` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:151 |
+| `POST` | `/api/orders/` | 🔒 auth | routes/orders.ts:223 |
+| `PUT` | `/api/orders/:id` | 🔒 auth | routes/orders.ts:345 |
+| `POST` | `/api/orders/checkout/session` | 🔒 auth | routes/orders.ts:437 |
+| `POST` | `/api/orders/webhook` | 🌐 public | routes/orders.ts:751 |
+| `POST` | `/api/orders/checkout/chapa` | 🌐 public | routes/orders.ts:791 |
+| `GET` | `/api/orders/chapa/status/:tx_ref` | 🔒 auth | routes/orders.ts:798 |
+| `GET` | `/api/orders/chapa/verify/:tx_ref` | 🌐 public | routes/orders.ts:811 |
 
 ## polls — polls
 
