@@ -17,6 +17,7 @@ jest.mock('../../lib/waitingList', () => ({ purgeWaitingList: jest.fn().mockReso
 jest.mock('../../lib/follows', () => ({ purgeClosedFollowRequests: jest.fn().mockResolvedValue({ deleted: 0 }) }));
 jest.mock('../../lib/locationSharing', () => ({ purgeOldPositions: jest.fn(async () => ({ erased: 0 })) }));
 jest.mock('../../lib/memberships', () => ({ sendMembershipReminders: jest.fn().mockResolvedValue({ started: 0, reminded: 0 }) }));
+jest.mock('../../lib/mapLocationNotices', () => ({ sendMapLocationNotices: jest.fn().mockResolvedValue({ sent: 0 }) }));
 jest.mock('../../lib/moderationRetention', () => ({ purgeRemovedContent: jest.fn().mockResolvedValue({ posts: 0 }) }));
 jest.mock('../../lib/accountErasure', () => ({ runAccountErasure: jest.fn().mockResolvedValue({ waiting: 0 }) }));
 
@@ -86,6 +87,7 @@ describe('internal jobs', () => {
     ['waiting-list-cleanup', 'purgeClosedFollowRequests', '../../lib/follows'],
     ['waiting-list-cleanup', 'purgeOldPositions', '../../lib/locationSharing'],
     ['membership-reminders', 'sendMembershipReminders', '../../lib/memberships'],
+    ['map-location-notices', 'sendMapLocationNotices', '../../lib/mapLocationNotices'],
     ['moderation-purge', 'purgeRemovedContent', '../../lib/moderationRetention'],
     ['account-erasure', 'runAccountErasure', '../../lib/accountErasure'],
   ])('runs the %s job (NB-035, NB-055)', async (job, fn, path) => {

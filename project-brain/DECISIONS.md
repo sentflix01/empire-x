@@ -5769,6 +5769,23 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **Code:** `frontend-next/components/map/HomeMapTab.tsx`. **Tests:** `frontend-next/test/map/homeMapSearch.test.tsx`.
 - **How to reverse:** revert the change; no data changed.
 
+### 2027-01-01 — One message to owners who are not on the map
+
+- **Status:** Accepted (owner, 1 Jan 2027: "Build the notification"). The wording and the 24-hour wait are Proposed (owner to confirm).
+- **Decision owner:** Project owner
+- **Problem:** none of the 7 public businesses on the live site had a map location, so the map was empty. The card on My
+  business (31 Dec 2026) is seen only by owners who open that page.
+- **Decision:** one notification in the app per business that customers can see and that has no location. Never repeated, also
+  not after it is deleted. Tapping it opens the map in the business's details.
+- **Changes the earlier choice** "no notification, too much for a one-time task" (31 Dec 2026) for the message inside the app
+  only. Still no phone push, email or Telegram.
+- **Limits:** the text is in English, like the other notifications saved by the server. "I sell online only" is kept on the
+  owner's device, so someone who chose it still gets the message once; the text says it can be ignored.
+- **Options rejected:** repeating it (nagging); a switch per owner (one message does not need one).
+- **How to reverse:** set `FF_MAP_LOCATION_NOTICES=false`, or revert; `business_notices` can stay or be dropped. Messages
+  already sent stay with their owners.
+- **Code:** `backend/lib/mapLocationNotices.ts`, `backend/db/migrate149.js`. **Tests:** `backend/test/db/mapLocationNotices.db.test.js`.
+
 ### 2026-12-31 — The business profile has its own Edit button
 
 - **Status:** Accepted (owner, 31 Dec 2026: "Build the Edit button"). Changes the owner button in point 1 of "Profile is what
@@ -5887,7 +5904,7 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
   sent by a victim would let the scammer in).
 - **Paid option later:** WhatsApp replies beyond 1,000 a month (a payment card at Meta), or local SMS for people with neither app.
 - **Before launch:** a lawyer reads the privacy text (new data, and Meta and Telegram as providers outside Ethiopia).
-- **How to reverse:** turn both flags off. The header of `backend/db/migrate149.js` has the database steps.
+- **How to reverse:** turn both flags off. The header of `backend/db/migrate150.js` has the database steps.
 - **Sources (read 1 Jan 2027):** https://core.telegram.org/bots/telegram-login, https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing.md,
   https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/authentication-templates/authentication-templates.md,
   https://developers.facebook.com/documentation/business-messaging/whatsapp/business-scoped-user-ids.md, https://cloud.google.com/identity-platform/pricing
