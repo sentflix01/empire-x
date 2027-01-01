@@ -1,5 +1,12 @@
 # Project Brain Changelog
 
+## 2027-01-01 — Deleting a business: the refund text matches the Refund Policy
+
+- The delete window said time left on a plan is never refunded. The Refund Policy gives a full refund within 14 days of paying or renewing.
+  The delete window and the request to close now both say so, in English and Amharic, with a link to the policy. The request had no refund text.
+- The policy in the app says how to ask for a plan refund: by email, with the name of the business.
+- A lawyer and a native speaker should read both texts.
+
 ## 2027-01-01 — "Download my data" leaves out the codes of customers' orders
 
 - A seller's download held the internal codes of their orders. With one of them a seller could have opened a guest buyer's private order
