@@ -8,6 +8,7 @@
  *   - No platform commission: NodBusiness earns only from subscriptions
  *     (docs/decisions/platform-model-decisions.md §1)
  */
+import { buyerLanguage } from '../lib/emailText';
 import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { tellMembershipEnded } from '../lib/memberships';
@@ -294,6 +295,7 @@ router.post('/', requireAuth, async (req: Request, res: Response) => {
       delivery_address: typeof body.delivery_address === 'string' ? body.delivery_address.slice(0, 2000) : '',
       notes: typeof body.notes === 'string' ? body.notes.slice(0, 2000) : '',
       buyer_id: req.user!.id,
+      buyer_language: buyerLanguage(req),
       status: 'pending',
       currency: 'ETB',
       payment_provider: 'cod',

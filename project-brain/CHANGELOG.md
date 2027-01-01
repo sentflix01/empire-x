@@ -1,5 +1,22 @@
 # Project Brain Changelog
 
+## 2027-01-01 — Order, booking and request emails in Amharic
+
+- Every email to a customer about an order is written in the language they ordered in: orders, menu orders, rooms, rentals, tours,
+  appointments and their reminder, classes, memberships, quotes, applications and enquiries, then the price, payment, decline and
+  expiry emails (`backend/lib/orderEmails.ts`). English wording is unchanged: both versions sent the same emails in the database tests.
+- The app sends its language with every order (`X-App-Language`); `orders.buyer_language` keeps it. Earlier orders get English.
+- The words the server adds to an order's title ("3 nights", "Quote:", the date) are in Amharic too; names stay as typed.
+- Still English: emails to sellers (their language is not stored), notifications in the app, and the website waiting-list email.
+  A native speaker should read the Amharic.
+
+## 2027-01-01 — Phone sign-up with Telegram and WhatsApp (off)
+
+- People can sign up and sign in with a phone number instead of an email. Both ways are behind flags that are off; the owner
+  sets them up with `docs/operations/PHONE_SIGN_IN.md`.
+- `users.email` can now be empty, only for accounts made with a phone. Code that reads it must allow for that.
+- The Amharic texts are drafts in `language/amharic.xlsx`, so these screens stay in English until they are approved.
+
 ## 2027-01-01 — Gift card emails in Amharic
 
 - The buyer's four emails (order received, the gift code, payment not received, order expired) are written in the language
@@ -13,6 +30,13 @@
 - 15 more server answers for resetting and changing a password, signing in and signing up are in the person's language
   (`auth.server`), such as "Reset link has expired" and "Current password is incorrect".
 - `/reset-password` offers "Request a new link" under the error when the link is wrong or expired. Before, it was a dead end.
+
+## 2027-01-01 — Patched glob in all three packages
+
+- The npm override for `glob` moves from 14 to 15.0.21 in `backend/`, `frontend-next/` and `.github/tools/vercel-cli/`, for six
+  Dependabot alerts (2 advisories, moderate and low). It comes in through Sentry's build plugin, Jest, `exceljs` and the Vercel CLI;
+  our own code does not call it.
+- Do not use `npm audit fix --force` for this: it would downgrade Sentry and Jest.
 
 ## 2027-01-01 — Gift cards and packages in Amharic
 
@@ -50,6 +74,7 @@
   picker, and order statuses on chat cards. Apart from the order card's status words, the English on screen is the same.
 - Days and dates follow the language. What people write, names and saved quick replies are never translated.
 - Cancel in the delete, block and leave windows is ተመለስ ("go back"), because the usual word, ሰርዝ, can be read as "delete".
+  The quick-reply editor does the same, and leaving a reply or an edit says ተው ("leave it") to screen readers.
 - Chat refusals the API sends as English sentences are shown in the person's language (`messages.server`, `lib/serverText.ts`).
 - Accessibility: darker small text on tinted bubbles, unread times and "Add people" (WCAG 1.4.3); the order card's link and the
   pinned bar are named by what they show (WCAG 2.5.3).
