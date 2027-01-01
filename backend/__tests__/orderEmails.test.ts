@@ -77,10 +77,11 @@ describe('order emails', () => {
     for (const { subject, html } of all('en', 'Name')) expect(`${subject} ${html}`.replace(/ቤት/g, '')).not.toMatch(/[\u1200-\u137F]|undefined|null|NaN/);
   });
 
-  it('keeps the link and the amounts in both languages', () => {
+  it('keeps the links and the amounts in both languages', () => {
+    const links = (html: string) => [...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]);
     const [en, am] = (['en', 'am'] as const).map((lang) => all(lang));
     en.forEach(({ html }, i) => {
-      expect(am[i].html.includes(URL_)).toBe(html.includes(URL_));
+      expect(links(am[i].html)).toEqual(links(html));
       for (const amount of ['1,500 ETB', '900 ETB', '500 ETB', '300 ETB', '14:30']) if (html.includes(amount)) expect(am[i].html).toContain(amount);
     });
   });
