@@ -40,3 +40,5 @@ A new step needs its `data-page-guide` marker on the exact control, or it is nev
 sit on a whole list; above 300 px the first item is ringed instead. `NO_AUTO_OPEN` also covers a business's own website,
 the Studio, Track, the rules and legal pages, order links and the payment result pages. `test/PageGuide.markers.test.ts` compares every step
 with the pages' source and every page with the guide list (PG-11, PG-16). How to add a step: `docs/product/PAGE_GUIDED_TOURS.md`.
+
+**Language:** the guide window is named `tours.launcher`, in the app's language.

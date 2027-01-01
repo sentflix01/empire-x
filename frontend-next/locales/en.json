@@ -1562,7 +1562,8 @@
     "enabling": "Enabling...",
     "notNow": "Not now",
     "enabled": "Push notifications enabled 🔔",
-    "failed": "Couldn't enable notifications. Check your browser settings."
+    "failed": "Couldn't enable notifications. Check your browser settings.",
+    "dismiss": "Dismiss notifications prompt"
   },
   "notFound": {
     "message": "This page doesn't exist on Nodbusiness.",
@@ -1638,7 +1639,8 @@
     "quickLinks": "Quick Links",
     "promoteNow": "Promote Now",
     "seeAllTrending": "See all trending →",
-    "verifiedBadge": "Verified"
+    "verifiedBadge": "Verified",
+    "justNow": "just now"
   },
   "showroomWizard": {
     "title": "Showroom Studio",
@@ -2454,7 +2456,11 @@
     "socialFeed": "Social Feed",
     "businessFeed": "Business Feed",
     "closeSearch": "Close search",
-    "tryDemo": "Try the demo"
+    "tryDemo": "Try the demo",
+    "dragToMove": "(drag to move)",
+    "skipToContent": "Skip to main content",
+    "sectionFailed": "Something went wrong loading this section.",
+    "tryAgain": "Try again"
   },
   "postMenu": {
     "policyEveryone": "Everyone",
@@ -5941,7 +5947,10 @@
         "title": "Full-screen map",
         "description": "Open the map on the whole screen. Search a product or service to see who near you has it, and see friends who share their location with you."
       }
-    }
+    },
+    "launcherTop": "Page",
+    "launcherBottom": "Guide",
+    "launcherMove": "Page guide (drag to move)"
   },
   "builder": {
     "sections": {

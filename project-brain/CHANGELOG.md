@@ -55,6 +55,14 @@
   pinned bar are named by what they show (WCAG 2.5.3).
 - A native speaker should read the block, report and delete text before the production launch.
 
+## 2027-01-01 — The last English pieces around the menus in Amharic
+
+- The Page guide button, the notifications page, the "turn on notifications" card's close button, the landing page's light/dark
+  button, "Skip to main content" and the "this section failed to load" box. English on screen is unchanged.
+- "5 minutes ago" follows the chosen language wherever `fromNow` (`lib/date.ts`) is used, not only in notifications.
+- On narrow phones "Mark all read" moves under the heading instead of running off the screen.
+- Still English: names (AI Assistant, Nodbusiness Pro) and the notifications' own text, which the server writes.
+
 ## 2026-12-31 — Sign in, Create account and the password pages in Amharic
 
 - `/login`, `/register`, the date-of-birth and Terms step, the name screen after signing up, `/forgot-password`, `/reset-password`,

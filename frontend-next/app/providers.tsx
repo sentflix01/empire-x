@@ -21,6 +21,7 @@ import dynamic from 'next/dynamic';
 const AiAssistant = dynamic(() => import('@/components/AiAssistant'), { ssr: false });
 const PageGuide = dynamic(() => import('@/components/PageGuide'), { ssr: false });
 import GlobalErrorReporter from '@/components/GlobalErrorReporter';
+import SkipLink from '@/components/SkipLink';
 import SplashScreen from '@/components/brand/SplashScreen';
 import NavigationProgress from '@/components/NavigationProgress';
 import DeferredMount from '@/components/DeferredMount';
@@ -39,6 +40,8 @@ export default function Providers({ children, nonce }: { children: React.ReactNo
 
   return (
     <I18nextProvider i18n={i18n}>
+      {/* First on the page, so it is the Tab key's first stop. */}
+      <SkipLink />
       <ThemeProvider attribute="class" defaultTheme="light" enableSystem nonce={nonce}>
         <AuthProvider>
           {/* SplashScreen reads isLoadingAuth from AuthProvider and dismisses

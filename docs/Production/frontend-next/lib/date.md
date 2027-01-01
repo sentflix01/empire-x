@@ -20,3 +20,5 @@ Extracted facts (auto):
 ## 4. What does it touch?
 
 **Source:** `frontend-next/lib/date.ts`
+
+**Language:** `fromNow` answers in the app's language ("ከ2 ሰዓቶች በፊት"); English is unchanged.

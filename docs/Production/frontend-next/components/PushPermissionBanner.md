@@ -20,3 +20,5 @@ Extracted facts (auto):
 ## 4. What does it touch?
 
 **Source:** `frontend-next/components/PushPermissionBanner.tsx`
+
+**Language:** every text, the close button's label included, is in `push`.

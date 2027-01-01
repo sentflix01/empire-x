@@ -46,3 +46,5 @@ page, Studio and the `quick_actions` flag off keep the Page guide button.
 ## 4. What does it touch?
 
 **Source:** `frontend-next/components/AiAssistant.tsx`
+
+**Language:** the Page guide button's two words, name and hover text follow the app's language (`tours.launcher…`). "AI Assistant" stays in English, as a name.
