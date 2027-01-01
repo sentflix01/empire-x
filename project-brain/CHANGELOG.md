@@ -1,5 +1,14 @@
 # Project Brain Changelog
 
+## 2027-01-01 — Seller emails in Amharic
+
+- The emails a seller gets about orders, menu orders, bookings, tours, appointments, enrolments, quotes, enquiries, applications and
+  reported payments are written in the language their account uses (`backend/lib/sellerEmails.ts`). English wording is unchanged:
+  both versions sent the same emails in the database tests.
+- The app saves the language a signed-in person chose (`PUT /api/auth/language`, `users.language`, migrate151). Until then: English.
+- What the customer picked on the form ("with operator", "2 litres") is in Amharic too; what they typed stays as typed.
+- Still English: notifications in the app and on the phone, sign-in codes and other account emails. A native speaker should read the Amharic.
+
 ## 2027-01-01 — Order, booking and request emails in Amharic
 
 - Every email to a customer about an order is written in the language they ordered in: orders, menu orders, rooms, rentals, tours,
