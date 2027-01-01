@@ -8,7 +8,7 @@ import React, { useEffect, useState } from 'react';
 import { Pencil, Plus, X, Zap } from 'lucide-react';
 import { toast } from 'sonner';
 import client from '@/lib/api/client';
-import { apiErrorMessage } from '@/lib/apiErrorMessage';
+import { apiErrorText } from '@/lib/serverText';
 import { useTranslation } from 'react-i18next';
 
 const MAX = 20;
@@ -36,7 +36,7 @@ export default function QuickReplies({ businessId, onPick }: { businessId: strin
       setReplies(Array.isArray(data) ? data.map((r: { text: string }) => r.text) : clean);
       setEditing(false);
       toast.success(t('messages.quickSaved'));
-    } catch (err) { toast.error(apiErrorMessage(err, t('messages.quickSaveFailed'))); }
+    } catch (err) { toast.error(apiErrorText(err, t('messages.quickSaveFailed'))); }
     finally { setSaving(false); }
   };
 
@@ -47,15 +47,15 @@ export default function QuickReplies({ businessId, onPick }: { businessId: strin
         {draft.map((text, i) => (
           <div key={i} className="flex gap-2">
             <input value={text} maxLength={500} onChange={(e) => setDraft((d) => d.map((t, j) => (j === i ? e.target.value : t)))}
-              aria-label={`Quick reply ${i + 1}`} className="min-h-9 flex-1 rounded-lg border border-border bg-background px-2 text-sm" />
-            <button type="button" onClick={() => setDraft((d) => d.filter((_, j) => j !== i))} aria-label={`Remove quick reply ${i + 1}`}
+              aria-label={t('messages.quickN', { n: i + 1 })} className="min-h-9 flex-1 rounded-lg border border-border bg-background px-2 text-sm" />
+            <button type="button" onClick={() => setDraft((d) => d.filter((_, j) => j !== i))} aria-label={t('messages.quickRemove', { n: i + 1 })}
               className="flex h-9 w-9 items-center justify-center rounded-full hover:bg-secondary"><X className="h-4 w-4" aria-hidden="true" /></button>
           </div>
         ))}
         <div className="flex flex-wrap gap-2">
           {draft.length < MAX && (
             <button type="button" onClick={() => setDraft((d) => [...d, ''])} className="inline-flex min-h-9 items-center gap-1 rounded-full border border-border px-3 text-xs font-medium">
-              <Plus className="h-3.5 w-3.5" aria-hidden="true" />Add
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />{t('messages.group.add')}
             </button>
           )}
           <button type="button" onClick={() => setEditing(false)} className="min-h-9 rounded-full px-3 text-xs font-medium text-muted-foreground">{t('common.cancel')}</button>

@@ -6,7 +6,7 @@ import i18n, { ensureLanguage } from '@/lib/i18n';
 import en from '@/locales/en.json';
 import BusinessSwitcher from '@/components/analytics/BusinessSwitcher';
 import LegacyCategoryPicker from '@/components/business/LegacyCategoryPicker';
-import { SearchResultBusinessCard } from '@/components/map/HomeMapTab';
+import MapResultCard from '@/components/map/MapResultCard';
 import { BUSINESS_CATEGORIES } from '@/lib/businessTemplates';
 import { businessTypeLabel } from '@/lib/businessTypeLabel';
 
@@ -19,9 +19,9 @@ describe('older category names', () => {
 });
 
 describe('in English', () => {
-  it('the map card shows the type, never the saved code', () => {
-    render(<SearchResultBusinessCard business={salon as never} query="" onOpenProfile={vi.fn()} />);
-    expect(screen.getByText('Hair Salon')).toBeInTheDocument();
+  it('the map card never shows the saved code', () => {
+    render(<MapResultCard business={{ ...salon, offers: [], offer_count: 0 } as never} selected={false} onSelect={vi.fn()} onOpen={vi.fn()} />);
+    expect(screen.getByText('Hana')).toBeInTheDocument();
     expect(screen.queryByText('shop')).toBeNull();
   });
 });

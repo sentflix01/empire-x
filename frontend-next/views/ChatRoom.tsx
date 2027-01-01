@@ -37,7 +37,7 @@ import { formatLastSeen, isUserOnline, type PresenceData } from '@/lib/presence'
 import { useChatPresence } from '@/lib/useChatPresence';
 import { useChatViewport } from '@/lib/useChatViewport';
 import { refreshChatPhoto, uploadChatPhoto } from '@/lib/chatPhotos';
-import { apiErrorMessage } from '@/lib/apiErrorMessage';
+import { apiErrorText } from '@/lib/serverText';
 import { chatTitle, chatAvatar, chatOtherUserId, isCustomerSide, isGroupLike, type ChatSummary } from '@/lib/chatDisplay';
 import { messagePreview, type ChatMessage } from '@/lib/chatRules';
 import {
@@ -177,7 +177,7 @@ function ChatRoom() {
         }))), prev.filter((m) => m.conversation_id === id)));
         markRead();
       } catch (err) {
-        if (!cancelled) setNotFound(apiErrorMessage(err, tx('messages.room.openFailed', 'This chat could not be opened.')));
+        if (!cancelled) setNotFound(apiErrorText(err, tx('messages.room.openFailed', 'This chat could not be opened.')));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -335,7 +335,7 @@ function ChatRoom() {
       if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(CHAT_LIST_REFRESH_EVENT));
     } catch (err) {
       setMessages((prev) => prev.map((m) => (m.id === temp.id ? { ...m, _failed: true } : m)));
-      toast.error(apiErrorMessage(err, tx('messages.tick.failed', 'Not sent')));
+      toast.error(apiErrorText(err, tx('messages.tick.failed', 'Not sent')));
     }
   }, [id]);
 
@@ -397,7 +397,7 @@ function ChatRoom() {
       } catch (err) {
         failed++;
         // Say why (the server's reason), not only that it failed.
-        reason ||= apiErrorMessage(err, '');
+        reason ||= apiErrorText(err, '');
       }
       setUploading({ done: i + 1, total: ok.length });
     }
@@ -412,7 +412,7 @@ function ChatRoom() {
     try {
       const { data } = await client.put(`/api/messages/${target.id}`, { content: text });
       setMessages((prev) => prev.map((m) => (m.id === target.id ? { ...m, ...(data as ChatMessage), content: text, edited: true } : m)));
-    } catch (err) { toast.error(apiErrorMessage(err, t('messages.room.editFailed'))); }
+    } catch (err) { toast.error(apiErrorText(err, t('messages.room.editFailed'))); }
   };
 
   // ── Message actions ───────────────────────────────────────────────────────
@@ -424,7 +424,7 @@ function ChatRoom() {
         ? await client.delete(`/api/messages/messages/${msg.id}/reactions`, { data: { emoji } })
         : await client.post(`/api/messages/messages/${msg.id}/reactions`, { emoji });
       setMessages((prev) => prev.map((m) => (m.id === msg.id ? { ...m, reactions: (data as { reactions: MessageReactionMap }).reactions } : m)));
-    } catch (err) { toast.error(apiErrorMessage(err, already ? t('messages.room.reactRemoveFailed') : t('messages.room.reactAddFailed'))); }
+    } catch (err) { toast.error(apiErrorText(err, already ? t('messages.room.reactRemoveFailed') : t('messages.room.reactAddFailed'))); }
   };
 
   const togglePin = async (msg: ChatMessage) => {
@@ -439,7 +439,7 @@ function ChatRoom() {
         await client.post(`/api/messages/messages/${msg.id}/pin`);
         setPins((prev) => [msg.id, ...prev.filter((x) => x !== msg.id)]);
       }
-    } catch (err) { toast.error(apiErrorMessage(err, t('messages.room.pinFailed'))); }
+    } catch (err) { toast.error(apiErrorText(err, t('messages.room.pinFailed'))); }
   };
 
   const deleteMessage = async (msg: ChatMessage, scope: 'me' | 'everyone') => {
@@ -447,7 +447,7 @@ function ChatRoom() {
     try {
       await client.delete(scope === 'everyone' ? `/api/messages/${msg.id}` : `/api/messages/${msg.id}/for-me`);
       setMessages((prev) => prev.filter((m) => m.id !== msg.id));
-    } catch (err) { toast.error(apiErrorMessage(err, t('messages.room.deleteMsgFailed'))); }
+    } catch (err) { toast.error(apiErrorText(err, t('messages.room.deleteMsgFailed'))); }
   };
 
   const copy = (msg: ChatMessage) => {
@@ -462,7 +462,7 @@ function ChatRoom() {
     try {
       await client.post(`/api/messages/${msg.id}/forward`, { target_conversation_id: targetId });
       toast.success(t('messages.room.forwarded'));
-    } catch (err) { toast.error(apiErrorMessage(err, t('messages.room.forwardFailed'))); }
+    } catch (err) { toast.error(apiErrorText(err, t('messages.room.forwardFailed'))); }
   };
 
   const report = async (targetType: 'message' | 'user', targetId: string, reason: string) => {
@@ -470,7 +470,7 @@ function ChatRoom() {
     try {
       await client.post('/api/moderation/report', { target_type: targetType, target_id: targetId, reason });
       toast.success(t('messages.room.reported'));
-    } catch (err) { toast.error(apiErrorMessage(err, t('messages.room.reportFailed'))); }
+    } catch (err) { toast.error(apiErrorText(err, t('messages.room.reportFailed'))); }
   };
 
   // ── Chat menu ─────────────────────────────────────────────────────────────
@@ -487,14 +487,14 @@ function ChatRoom() {
       const { data } = await client.put(`/api/messages/conversations/${id}/mute`, { duration });
       setConversation((c) => (c ? { ...c, muted: Boolean(data?.muted) } : c));
       toast.success(data?.muted ? t('messages.room.mutedToast') : t('messages.room.unmutedToast'));
-    } catch (err) { toast.error(apiErrorMessage(err, t('messages.room.muteFailed'))); }
+    } catch (err) { toast.error(apiErrorText(err, t('messages.room.muteFailed'))); }
   };
   const setArchived = async (archived: boolean) => {
     try {
       await client.put(`/api/messages/conversations/${id}/archive`, { archived });
       toast.success(archived ? t('messages.room.archivedToast') : t('messages.room.unarchivedToast'));
       if (archived) leaveToInbox(); else setConversation((c) => (c ? { ...c, archived_at: null } : c));
-    } catch (err) { toast.error(apiErrorMessage(err, t('messages.updateFailed'))); }
+    } catch (err) { toast.error(apiErrorText(err, t('messages.updateFailed'))); }
   };
   const setBlocked = async (block: boolean) => {
     setDialog(null);
@@ -504,23 +504,23 @@ function ChatRoom() {
       else await client.delete(`/api/messages/block/${otherUserId}`);
       setIsBlocked(block);
       toast.success(block ? t('messages.room.blockedToast') : t('messages.room.unblockedToast'));
-    } catch (err) { toast.error(apiErrorMessage(err, t('messages.room.blockFailed'))); }
+    } catch (err) { toast.error(apiErrorText(err, t('messages.room.blockFailed'))); }
   };
   const deleteChat = async () => {
     setDialog(null);
     try { await client.delete(`/api/messages/conversations/${id}/for-me`); leaveToInbox(); }
-    catch (err) { toast.error(apiErrorMessage(err, t('messages.room.deleteChatFailed'))); }
+    catch (err) { toast.error(apiErrorText(err, t('messages.room.deleteChatFailed'))); }
   };
   const leaveGroup = async () => {
     setDialog(null);
     try { await client.post(`/api/messages/conversations/${id}/leave`); leaveToInbox(); }
-    catch (err) { toast.error(apiErrorMessage(err, t('messages.room.leaveFailed'))); }
+    catch (err) { toast.error(apiErrorText(err, t('messages.room.leaveFailed'))); }
   };
   const acceptRequest = async () => {
     try {
       await client.post(`/api/messages/conversations/${id}/accept`);
       setConversation((c) => (c ? { ...c, is_request: false } : c));
-    } catch (err) { toast.error(apiErrorMessage(err, t('messages.room.acceptFailed'))); }
+    } catch (err) { toast.error(apiErrorText(err, t('messages.room.acceptFailed'))); }
   };
 
   const profileHref = otherUserId ? (customerSide ? `/profile/${otherUserId}?view=business` : `/profile/${otherUserId}`) : null;

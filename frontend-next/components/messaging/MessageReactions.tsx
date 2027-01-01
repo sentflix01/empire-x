@@ -4,6 +4,7 @@
  * { count, users } (older rows: a bare count). Your own reactions are
  * highlighted; tapping a chip adds it, or removes it if it's yours.
  */
+import { useTranslation } from 'react-i18next';
 
 export type ReactionEntry = number | { count?: number; users?: string[] };
 export type MessageReactionMap = Record<string, ReactionEntry>;
@@ -20,6 +21,7 @@ interface MessageReactionsProps {
 }
 
 export default function MessageReactions({ reactions, currentUserId, onToggle }: MessageReactionsProps) {
+  const { t } = useTranslation();
   const entries = Object.entries(reactions ?? {}).filter(([, v]) => reactionCount(v) > 0);
   if (entries.length === 0) return null;
 
@@ -37,7 +39,7 @@ export default function MessageReactions({ reactions, currentUserId, onToggle }:
             className={`inline-flex min-h-8 items-center gap-0.5 rounded-full px-2.5 text-xs font-medium transition-colors active:scale-95 ${
               mine ? 'bg-primary/15 text-primary ring-1 ring-primary/40' : 'bg-secondary text-foreground hover:bg-secondary/80'
             }`}
-            aria-label={`${emoji}, ${count} ${count === 1 ? 'reaction' : 'reactions'}${mine ? ', including yours. Tap to remove yours' : '. Tap to add yours'}`}
+            aria-label={t(mine ? 'messages.reacted.mine' : 'messages.reacted.add', { emoji, count })}
           >
             <span aria-hidden="true">{emoji}</span>
             <span>{count}</span>

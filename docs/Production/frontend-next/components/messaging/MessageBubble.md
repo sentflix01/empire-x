@@ -20,3 +20,5 @@ Extracted facts (auto):
 ## 4. What does it touch?
 
 **Source:** `frontend-next/components/messaging/MessageBubble.tsx`
+
+**Contrast:** the time, "edited" and the quoted message use darker text, because they also sit on the tinted bubble (WCAG 1.4.3).

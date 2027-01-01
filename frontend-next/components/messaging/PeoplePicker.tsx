@@ -73,9 +73,9 @@ export default function PeoplePicker({ me, exclude = [], selected, onChange, max
         <ul className="flex max-h-24 flex-wrap gap-2 overflow-y-auto px-4 pb-2" aria-label={t('messages.chosenPeople')}>
           {selected.map((p) => (
             <li key={p.user_id}>
-              <button type="button" onClick={() => toggle(p)} aria-label={`Remove ${p.display_name || 'person'}`}
+              <button type="button" onClick={() => toggle(p)} aria-label={t('messages.removePerson', { name: p.display_name || t('account.userFallback') })}
                 className="flex h-8 items-center gap-1.5 rounded-full bg-secondary pe-2 ps-1 text-xs font-medium">
-                <PersonAvatar person={p} size={24} />{p.display_name || 'User'}<X className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+                <PersonAvatar person={p} size={24} />{p.display_name || t('account.userFallback')}<X className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
               </button>
             </li>
           ))}
@@ -88,7 +88,7 @@ export default function PeoplePicker({ me, exclude = [], selected, onChange, max
             className="h-11 w-full rounded-xl border border-border bg-secondary pe-4 ps-10 text-sm outline-none focus:ring-2 focus:ring-primary/30" />
         </div>
         <p className="px-1 pb-1 pt-3 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-          {results === null ? 'Suggested' : searching ? 'Searching…' : `Results · ${people.length}`}
+          {results === null ? t('messages.suggested') : searching ? t('messages.searching') : t('messages.results', { n: people.length })}
         </p>
       </div>
       <ul className="min-h-0 flex-1 overflow-y-auto px-2 pb-2" aria-busy={searching}>
@@ -104,7 +104,7 @@ export default function PeoplePicker({ me, exclude = [], selected, onChange, max
                 className="flex min-h-14 w-full items-center gap-3 rounded-xl px-3 text-left hover:bg-secondary disabled:opacity-60">
                 <PersonAvatar person={p} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium">{p.display_name || 'User'}</span>
+                  <span className="block truncate text-sm font-medium">{p.display_name || t('account.userFallback')}</span>
                   {(already || p.headline) && <span className="block truncate text-xs text-muted-foreground">{already ? t('messages.alreadyMember') : p.headline}</span>}
                 </span>
                 <span className={cn('flex h-6 w-6 items-center justify-center rounded-full border-2', on ? 'border-primary bg-primary text-primary-foreground' : 'border-border')} aria-hidden="true">

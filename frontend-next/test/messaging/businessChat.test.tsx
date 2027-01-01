@@ -65,7 +65,7 @@ describe('useStartChat', () => {
 describe('ContextCard', () => {
   it('shows an order with its status and links to it', () => {
     render(<ContextCard content={JSON.stringify({ kind: 'order', id: 'o1', title: 'Yirgacheffe 1kg', status: 'out_for_delivery', url: '/orders?order=o1' })} />);
-    const link = screen.getByRole('link', { name: /Order: Yirgacheffe 1kg/ });
+    const link = screen.getByRole('link', { name: /^Order · Out for delivery ?: ?Yirgacheffe 1kg ?View$/ });
     expect(link.getAttribute('href')).toBe('/orders?order=o1');
     expect(screen.getByText(/Out for delivery/)).toBeTruthy();
   });

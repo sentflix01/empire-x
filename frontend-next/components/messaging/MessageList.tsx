@@ -11,7 +11,7 @@ import { parseISO, isToday, isYesterday, format } from 'date-fns';
 import { fmtLongDate } from '@/lib/date';
 import type { ChatMessage } from '@/lib/chatRules';
 import { useTranslation } from 'react-i18next';
-import { tx } from '@/lib/tx';
+import { tx, txDate } from '@/lib/tx';
 
 export function dayKey(iso: string): string {
   const d = parseISO(iso);
@@ -23,7 +23,7 @@ export function dayLabel(key: string): string {
   if (Number.isNaN(d.getTime())) return '';
   if (isToday(d)) return tx('messages.today', 'Today');
   if (isYesterday(d)) return tx('messages.yesterday', 'Yesterday');
-  return fmtLongDate(d);
+  return txDate(d, fmtLongDate(d), { month: 'long', day: 'numeric' });
 }
 
 export default function MessageList({
@@ -161,7 +161,7 @@ export default function MessageList({
       </div>
 
       {showJump && (
-        <button type="button" onClick={() => toBottom(true)} aria-label={newFromOthers > 0 ? `Jump to latest, ${newFromOthers} new` : 'Jump to latest'}
+        <button type="button" onClick={() => toBottom(true)} aria-label={newFromOthers > 0 ? t('messages.jumpNew', { n: newFromOthers }) : t('messages.jump')}
           className="absolute bottom-3 end-3 z-10 flex size-11 items-center justify-center rounded-full border border-border bg-card shadow-lg">
           <ChevronDown className="h-5 w-5" aria-hidden="true" />
           {newFromOthers > 0 && (
