@@ -5859,3 +5859,17 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
   (many people use the app in Amharic on an English phone); a language setting on the account (guests have no account).
 - **How to reverse:** pass `'en'` in `emailGiftBuyer` (`backend/routes/directOrders.ts`); the column can stay or be dropped.
 - **Tests:** `backend/__tests__/giftEmails.test.ts`, `backend/test/db/giftCards.db.test.js`, `frontend-next/test/gifts/giftLanguage.test.tsx`.
+
+### 2027-01-01 — All customer order emails in the customer's language
+
+- **Status:** Accepted (owner, 1 Jan 2027: "translate the other order emails to Amharic"). How the language reaches the server is
+  Proposed (owner to confirm). Extends "Gift card emails in the buyer's language" above.
+- **Decision owner:** Project owner
+- **Problem:** The other 30 or so customer emails were English only, and only gift orders kept a language.
+- **Decision:** the app sends `X-App-Language` with every order, booking and request, from the language on screen; all of them keep it in
+  `orders.buyer_language`. Dates stay in the Gregorian calendar on the 24-hour clock in Addis Ababa time, as on the website.
+- **Not included:** emails to sellers. A seller has no order language, so their account would have to remember one.
+- **Options rejected:** a language field in each of the 18 order forms (easy to forget in the next one); the browser's `Accept-Language`
+  (many people use the app in Amharic on an English phone).
+- **How to reverse:** return `'en'` in `inBuyerLanguage` (`backend/routes/directOrders.ts`) and in the reminder; nothing stored needs to change.
+- **Tests:** `backend/__tests__/orderEmails.test.ts`, `backend/test/db/orderEmailLanguage.db.test.js`, `frontend-next/test/orderLanguageHeader.test.ts`.

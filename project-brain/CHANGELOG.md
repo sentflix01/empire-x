@@ -1,5 +1,15 @@
 # Project Brain Changelog
 
+## 2027-01-01 — Order, booking and request emails in Amharic
+
+- Every email to a customer about an order is written in the language they ordered in: orders, menu orders, rooms, rentals, tours,
+  appointments and their reminder, classes, memberships, quotes, applications and enquiries, then the price, payment, decline and
+  expiry emails (`backend/lib/orderEmails.ts`). English wording is unchanged: both versions sent the same emails in the database tests.
+- The app sends its language with every order (`X-App-Language`); `orders.buyer_language` keeps it. Earlier orders get English.
+- The words the server adds to an order's title ("3 nights", "Quote:", the date) are in Amharic too; names stay as typed.
+- Still English: emails to sellers (their language is not stored), notifications in the app, and the website waiting-list email.
+  A native speaker should read the Amharic.
+
 ## 2027-01-01 — Gift card emails in Amharic
 
 - The buyer's four emails (order received, the gift code, payment not received, order expired) are written in the language

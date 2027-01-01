@@ -109,8 +109,6 @@ describe('Gift cards in Amharic', () => {
     http.post.mockResolvedValueOnce({ data: { access_token: 'tok', order: {} } });
     fireEvent.click(sheet.getByRole('button', { name: gifts.order }));
     expect(await screen.findByRole('link', { name: gifts.openOrder })).toBeInTheDocument();
-    // The server writes its emails about this order in the same language.
-    expect(http.post).toHaveBeenLastCalledWith('/api/direct-orders/gifts', expect.objectContaining({ language: 'am' }));
     expect(english()).toBeNull();
   });
 
