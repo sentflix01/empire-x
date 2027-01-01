@@ -1,6 +1,6 @@
 # Nodbusiness — Backend Security
 
-> Last reviewed: 2026-12-31
+> Last reviewed: 2027-01-01
 
 > Security is built in from the start. This document explains every layer of protection.
 > For known threats and their mitigations, see `docs/architecture/THREAT_MODEL.md`.

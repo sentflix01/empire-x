@@ -1,5 +1,7 @@
 # Phone sign-up with Telegram and WhatsApp: set-up and testing
 
+> Last updated: 2027-01-01
+
 People can sign up and sign in with a phone number, without an email, through Telegram or WhatsApp. Both are **off** until
 the steps below are done. Decision, limits and risks: `project-brain/DECISIONS.md`, 2027-01-01 "Phone sign-up with Telegram
 and WhatsApp". Code: `backend/routes/phoneAuth.ts`, `backend/lib/telegramLogin.ts`, `backend/lib/whatsappLogin.ts`.

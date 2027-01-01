@@ -5,7 +5,7 @@
 > **Classification:** Confidential — Internal Use Only
 > **Version:** 1.0
 > **Status:** Aligned, with known gaps — not a legal opinion. The November 2026 audit found gaps (public identity documents, files kept after account deletion, guest order links in logs: findings F-013, F-014, F-015). Fixes are in the code on branch `claude/charming-lamport-n3ppii` but not yet deployed; legal review pending.
-> **Last Updated:** 2026-12-09 (several sections corrected to evidenced facts only; sections renumbered to remove duplicate numbers); other content from August 2026 — 2026-12-09: law numbers sourced (NB-030); unsourced SCC and penalty rows marked unverified
+> **Last Updated:** 2027-01-01 (Telegram and Meta added to the vendor table); 2026-12-09 (several sections corrected to evidenced facts only; sections renumbered to remove duplicate numbers); other content from August 2026 — 2026-12-09: law numbers sourced (NB-030); unsourced SCC and penalty rows marked unverified
 
 ---
 

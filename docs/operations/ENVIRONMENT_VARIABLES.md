@@ -1,6 +1,6 @@
 # Nodbusiness — Environment Variables Reference
 
-> **Last updated:** 2026-12-30 (`PUSH_EXTRA_HOSTS`); 2026-12-25 (`NEXT_PUBLIC_VERCEL_ENV` and `NEXT_PUBLIC_LANDING_PROOF_PREVIEW`, landing proof placeholders); 2026-12-23 (`BACKUP_FORCE_IPV4` removed); 2026-12-22 (`ALLOW_OLDER_DEPLOY`); 2026-12-18 (`API_PROXY_SECRET` required in production; not yet set in Vercel); 2026-12-11
+> **Last updated:** 2027-01-01 (phone sign-in); 2026-12-30 (`PUSH_EXTRA_HOSTS`); 2026-12-25 (`NEXT_PUBLIC_VERCEL_ENV` and `NEXT_PUBLIC_LANDING_PROOF_PREVIEW`, landing proof placeholders); 2026-12-23 (`BACKUP_FORCE_IPV4` removed); 2026-12-22 (`ALLOW_OLDER_DEPLOY`); 2026-12-18 (`API_PROXY_SECRET` required in production; not yet set in Vercel); 2026-12-11
 > **The single reference** for every environment variable the backend, the
 > frontend and the scripts read, and every GitHub Actions secret the
 > workflows use (audit NB-159). Other pages link here instead of copying it.
