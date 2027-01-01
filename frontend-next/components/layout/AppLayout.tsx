@@ -97,10 +97,8 @@ function RightPanel({ user }: { user: { full_name?: string; email?: string; role
         </div>
       </div>
 
-      {/* Selling and website tools: not for someone signed in without a business (owner, 1 Jan 2027). */}
-      {user?.has_business !== false && <>
-      {/* Sponsored / Promo */}
-      <div className="rounded-2xl border border-primary/20 bg-card p-4 shadow-sm">
+      {/* Sponsored / Promo: it opens Analytics, so not for someone signed in without a business (owner, 1 Jan 2027). */}
+      {user?.has_business !== false && <div className="rounded-2xl border border-primary/20 bg-card p-4 shadow-sm">
         <div className="flex items-center justify-between mb-2">
           <span className="text-xs font-bold text-primary uppercase tracking-wide">{t('common.sponsored')}</span>
           <span className="text-[10px] text-muted-foreground">{t('common.ad')}</span>
@@ -112,7 +110,7 @@ function RightPanel({ user }: { user: { full_name?: string; email?: string; role
         <Link href={user ? "/analytics" : "/register"} className="block text-center py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-bold shadow-sm shadow-primary/20 transition-colors">
           {user ? t('common.promoteNow') : t('shell.joinFree')}
         </Link>
-      </div>
+      </div>}
 
       {/* Showroom Studio */}
       <div className="bg-card dark:bg-card rounded-2xl border border-border/50 overflow-hidden">
@@ -156,8 +154,6 @@ function RightPanel({ user }: { user: { full_name?: string; email?: string; role
           </Link>
         </div>
       </div>
-
-      </>}
 
       {/* Trending topics: hidden until real posts use hashtags */}
       {trending.length > 0 && (
@@ -440,7 +436,8 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
   const myBusinessFlag = useFeatureFlag('my-business');
   const myBusinessOn = myBusinessFlag && hasSignedInUser;
   const startsBusiness = user?.has_business === false;
-  // Selling tools are only for owners (owner, 1 Jan 2027). Someone without a business keeps what they bought, and Start a business.
+  // Selling tools are only for owners (owner, 1 Jan 2027). Someone without a business keeps
+  // what they bought, Start a business, and Create Showroom and Studio: publishing a first website makes the business.
   const ownerTools = hasSignedInUser && !startsBusiness;
   // What waits for the owner shows on the button itself, on every page (DECISIONS 2026-12-28).
   const businessWaiting = useBusinessWaiting(myBusinessOn && !startsBusiness ? user?.id : null);
@@ -777,7 +774,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
 
             <div className="my-2 border-t border-border/40" />
 
-            {ownerTools && <>
+            {hasSignedInUser && <>
             {/* Create Showroom */}
             <Link
               href="/showroom/create?step=3"
@@ -1118,7 +1115,7 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                   ))}
 
                   {/* Create Showroom + Studio */}
-                  {ownerTools && <>
+                  {hasSignedInUser && <>
                   <div className="my-2 border-t border-border dark:border-border" />
                   <Link href="/showroom/create?step=3" onClick={() => setDrawerOpen(false)}
                     className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold shadow-sm">

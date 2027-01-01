@@ -207,6 +207,9 @@ function ProfileEdit() {
   // With a business record, everything about the business is in My business.
   const hasRecords = Boolean(records?.length);
   useEffect(() => { if (hasRecords && tab === 'business') router.replace('/business'); }, [hasRecords, tab, router]);
+  // Edit Profile is about the person. Only someone whose older business details are still here keeps the Business tab (owner, 1 Jan 2027).
+  const onlyPersonal = !isBusinessSetup && records?.length === 0 && Boolean(profile) && !profile.has_business_profile;
+  useEffect(() => { if (onlyPersonal && tab === 'business') setTab('personal'); }, [onlyPersonal, tab]);
   const editsOldCopy = records?.length === 0 && Boolean(profile?.has_business_profile);
 
   // ── Personal state ──────────────────────────────────────────────────────
@@ -398,7 +401,7 @@ function ProfileEdit() {
           <Trans i18nKey="myBusiness.editElsewhere" components={{ a: <Link href="/business" className="font-medium text-primary underline underline-offset-2" /> }} />
         </p>
       )}
-      {!isBusinessSetup && !hasRecords && (records || recordsFailed || tab === 'business') && (
+      {!isBusinessSetup && !hasRecords && !onlyPersonal && (profile?.has_business_profile || tab === 'business') && (
         <div className="flex gap-1 bg-card rounded-xl border border-border/50 p-1 mb-6">
           <button onClick={() => setTab('personal')}
             className={`flex-1 py-2.5 rounded-lg text-sm font-semibold transition-all flex items-center justify-center gap-2
@@ -593,7 +596,7 @@ function ProfileEdit() {
 
       {/* ══════════════ BUSINESS TAB ══════════════ */}
       {tab === 'business' && recordsFailed && <ErrorState message={t('myBusiness.loadFailed')} onRetry={() => window.location.reload()} />}
-      {tab === 'business' && records?.length === 0 && !editsOldCopy && profile && (
+      {isBusinessSetup && tab === 'business' && records?.length === 0 && !editsOldCopy && profile && (
         <div className="space-y-4">
           <StartBusinessCard />
           {/* Also without a business record: a website can exist on its own. */}

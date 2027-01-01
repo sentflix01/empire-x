@@ -98,8 +98,8 @@ site**, which shows your website as visitors see it. With several businesses it 
 too. Tap ✕ or beside the menu to close it, and drag the button if it is in your way.
 
 **Orders** is the box icon at the top, between the cart and the bell, with how many are waiting for you.
-Orders, coupons, Create Showroom and Showroom Studio show once you have a business. Without one, what you bought is under
-**More**, **My Purchases**, and **Start a business** opens the rest.
+Orders, products, coupons, analytics and plans work once you have a business. Without one, what you bought is under **More**,
+**My Purchases**. To get a business, tap **Start a business**, or make your website in **Create Showroom** and publish it.
 
 **Your business type:** if customers can see your business but it has no type, My business asks you to choose one. Tap
 **Choose my type**, pick it from the list or type your own, then tap **Update Business**. People who search for that type, in
