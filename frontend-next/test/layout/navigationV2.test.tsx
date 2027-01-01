@@ -91,6 +91,29 @@ describe('My business entry (DECISIONS 2026-12-23)', () => {
     expect(orders).toHaveTextContent('9+');
   });
 
+  it('keeps selling tools for owners: without a business there are purchases, and Start a business (1 Jan 2027)', () => {
+    const OWNER_ONLY = ['/orders', '/coupons', '/analytics'];
+    const EVERYONE = ['/showroom/create?step=3', '/showroom/templates']; // publishing a first website makes the business
+    const everywhere = () => {
+      fireEvent.click(screen.getByRole('button', { name: /^More/ }));
+      for (const b of screen.queryAllByRole('button', { name: 'My Account', expanded: undefined })) fireEvent.click(b);
+      return Array.from(document.querySelectorAll('a')).map((a) => a.getAttribute('href') ?? '');
+    };
+    const { unmount } = render(<AppLayout><p>page</p></AppLayout>);
+    const owner = new Set([...names(screen.getByRole('banner')), ...everywhere()]);
+    expect(OWNER_ONLY.filter((href) => !owner.has(href))).toEqual([]);
+    unmount();
+    flagState.hasBusiness = false;
+    render(<AppLayout><p>page</p></AppLayout>);
+    expect(names(screen.getByRole('banner'))).toEqual(expect.arrayContaining(['/cart', '/notifications', '/bookmarks']));
+    const social = new Set(everywhere());
+    expect(OWNER_ONLY.filter((href) => social.has(href))).toEqual([]);
+    expect(EVERYONE.filter((href) => !social.has(href) || !owner.has(href))).toEqual([]);
+    expect(social.has('/orders?tab=buying')).toBe(true);
+    expect(social.has('/business')).toBe(true);
+    expect(screen.getAllByRole('link', { name: 'My Purchases' }).length).toBeGreaterThan(0);
+  });
+
   it('counts nothing without a business, or with the flag off', () => {
     flagState.waiting = 3;
     flagState.hasBusiness = false;

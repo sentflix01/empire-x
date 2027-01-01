@@ -420,7 +420,7 @@
     "codeSentDesc": "አዲሱን ኮድ በኢሜይልዎ ውስጥ ይመልከቱ።",
     "or": "ወይም",
     "devLoginHint": "የDev ግቡ:",
-    "referralApplied": "የጥሪ ኮድ {{code}} ይተገበራል፤ 20 ተጨማሪ ነጥቦች ያገኛሉ!",
+    "referralApplied": "የግብዣ ኮድ {{code}} ይተገበራል — 20 ተጨማሪ ነጥቦችን ያገኛሉ!",
     "legacyDemo": "ይህ የድሮ የማሳያ መለያ ነው። እዚህ ከመጠቀምዎ በፊት ከእውነተኛ መለያ ጋር መያያዝ አለበት።",
     "googleSessionFailed": "የGoogle መለያዎ ተፈጥሯል፤ ግን ልናስገባዎ አልቻልንም። እባክዎ እንደገና ይግቡ።",
     "googleFailed": "በGoogle መግባት አልተቻለም። እባክዎ ከታች በኢሜይልና በፓስወርድ ይሞክሩ።",
@@ -477,7 +477,22 @@
       "passwordIsEmail": "ፓስወርድዎ የኢሜይል አድራሻዎ መሆን የለበትም።",
       "signupExpired": "የምዝገባው ጊዜ አልፏል። በGoogle እንደገና ይቀጥሉ።",
       "googleExists": "ለዚህ የGoogle አድራሻ መለያ አለ። ለመግባት በGoogle ይቀጥሉ።",
-      "termsChanged": "የአገልግሎት ውሎቹ ተቀይረዋል። ገጹን እንደገና ይክፈቱ፣ ያንብቧቸውና እንደገና ይስማሙ።"
+      "termsChanged": "የአገልግሎት ውሎቹ ተቀይረዋል። ገጹን እንደገና ይክፈቱ፣ ያንብቧቸውና እንደገና ይስማሙ።",
+      "resetLinkWrong": "ሊንኩ ትክክል አይደለም ወይም ጊዜው አልፏል",
+      "resetLinkExpired": "የሊንኩ ጊዜ አልፏል",
+      "resetFailed": "ፓስወርዱን መቀየር አልተቻለም",
+      "passwordShort": "ፓስወርዱ ቢያንስ 8 ፊደላት ወይም ቁጥሮች ሊኖሩት ይገባል",
+      "passwordLong": "ፓስወርዱ ከ128 ፊደላት ወይም ቁጥሮች መብለጥ የለበትም",
+      "currentPasswordWrong": "የአሁኑ ፓስወርድ ትክክል አይደለም",
+      "noPasswordYet": "የሚገቡት በGoogle ስለሆነ፣ የሚቀየር ፓስወርድ የለዎትም",
+      "changeFailed": "ፓስወርዱን መቀየር አልተቻለም",
+      "loginFailed": "መግባት አልተቻለም",
+      "signInFailed": "መግባት አልተቻለም",
+      "registrationFailed": "መመዝገብ አልተቻለም",
+      "verificationFailed": "ማረጋገጥ አልተቻለም",
+      "codeNotSent": "የመግቢያ ኮዱን መላክ አልተቻለም",
+      "googleSignupDown": "በGoogle መመዝገብ ለጊዜው አይቻልም። እባክዎ እንደገና ይሞክሩ።",
+      "ageNotSaved": "ዕድሜዎን ማረጋገጥ አልተቻለም። እባክዎ እንደገና ይሞክሩ።"
     },
     "usePassword": "በምትኩ በፓስወርድ ይግቡ",
     "signInCode": "የመግቢያ ኮድ",
@@ -855,6 +870,7 @@
     "noMatch": "ለ“{{q}}” ምንም መልዕክት አልተገኘም",
     "unread": "{{n}} ያልተነበበ",
     "pinnedOf": "ከላይ የተቀመጠ መልዕክት {{n}} ከ{{total}}",
+    "cancelChoice": "ተመለስ",
     "pinnedJump": "ወደ መልዕክቱ ሂድ",
     "reacted": {
       "add_one": "{{emoji}}፣ {{count}} ምላሽ። የእርስዎን ለማከል ይንኩ",
@@ -1225,21 +1241,38 @@
     "locationBlocked": "አካባቢዎን ማግኘት ስላልቻልን ካርታው አዲስ አበባን ያሳያል። ምልክትዎን ለማስቀመጥ ካርታውን ይንኩ።"
   },
   "referral": {
-    "title": "የጥሪ ፕሮግራም",
-    "subtitle": "ጓደኞችን ይጋብዙ፣ ሽልማቶችን ያግኙ",
-    "yourCode": "የጥሪ ኮድዎ",
+    "title": "የግብዣ ፕሮግራም",
+    "subtitle": "ጓደኞችን ይጋብዙ፣ አብረው ነጥብ ያግኙ",
+    "yourCode": "የግብዣ ኮድዎ",
     "copy": "ቅዳ",
-    "copied": "ተቀዳ!",
+    "copied": "ተቀድቷል!",
     "share": "አጋራ",
     "howItWorks": "እንዴት ይሰራል",
-    "step1": "ኮድዎን ለጓደኞችዎ ያጋሩ",
-    "step2": "ሊንክዎን ተጠቅመው ይመዘገባሉ",
-    "step3": "ሁለታችሁም ተጨማሪ ነጥቦችን ታገኛላችሁ",
-    "yourPoints": "ነጥቦችዎ",
-    "totalReferrals": "ጠቅላላ ጥሪዎች",
-    "bonusEarned": "የተሰበሰበ ቦነስ",
-    "noReferrals": "ምንም ጥሪዎች የሉም",
-    "inviteFriends": "ጓደኞችን ይጋብዙ"
+    "step1": "የግብዣ ኮድዎን ወይም ሊንክዎን ለጓደኞችዎ ያጋሩ",
+    "step2": "ጓደኛዎ ይመዘገባል፣ ኮድዎንም ያስገባል",
+    "step3": "ለእርስዎ {{mine}} ነጥብ · ለጓደኛዎ {{theirs}} የእንኳን ደህና መጡ ነጥብ",
+    "yourPoints": "ጠቅላላ ነጥቦቼ",
+    "totalReferrals": "የተጋበዙ ጓደኞች",
+    "bonusEarned": "የተገኙ ነጥቦች",
+    "noReferrals": "እስካሁን የተጋበዘ ጓደኛ የለም",
+    "inviteFriends": "ጓደኞችን ይጋብዙ",
+    "copyCode": "የግብዣ ኮዱን ቅዳ",
+    "codeCopied": "የግብዣ ኮዱ ተቀድቷል",
+    "link": "የግብዣ ሊንክ",
+    "copyLink": "የግብዣ ሊንኩን ቅዳ",
+    "linkCopied": "የግብዣ ሊንኩ ተቀድቷል",
+    "shareWithFriends": "ለጓደኞች አጋራ",
+    "shareTitle": "Nodbusinessን ይቀላቀሉ",
+    "shareText": "በNodbusiness ላይ አብረን እንሁን — ማኅበራዊ ግንኙነት፣ ግብይት እና አገልግሎቶች በአንድ መተግበሪያ። በግብዣ ሊንኬ ሲመዘገቡ {{points}} ተጨማሪ ነጥብ ያገኛሉ!",
+    "haveCode": "የግብዣ ኮድ አለዎት?",
+    "haveCodeHint": "የጓደኛዎን ኮድ ያስገቡና {{points}} የእንኳን ደህና መጡ ነጥብ ያግኙ",
+    "codePlaceholder": "ለምሳሌ ABC12345",
+    "codeLabel": "የጓደኛዎ የግብዣ ኮድ",
+    "applying": "በማስገባት ላይ…",
+    "applied": "የግብዣ ኮዱ ተቀባይነት አግኝቷል! {{points}} ነጥብ አግኝተዋል",
+    "applyFailed": "የግብዣ ኮዱን ማስገባት አልተቻለም",
+    "invalidCode": "የግብዣ ኮዱ ትክክል አይደለም",
+    "alreadyApplied": "የግብዣ ኮድ አስቀድሞ አስገብተዋል"
   },
   "coupons": {
     "title": "የእኔ ኩፖኖች",
@@ -1320,7 +1353,7 @@
     "offline": "ኦፍላይን",
     "suggestion1": "ሾዎሩም እንዴት እፈጥራለሁ?",
     "suggestion2": "ትዕዛዞቼን የት ማግኘት እችላለሁ?",
-    "suggestion3": "የጥሪ ፕሮግራሙ እንዴት ይሰራል?",
+    "suggestion3": "የግብዣ ፕሮግራሙ እንዴት ይሰራል?",
     "suggestion4": "ምርት እንዴት እሸጣለሁ?",
     "startTour": "የተመራ ጉብኝት ጀምር",
     "startTourRequest": "እያየሁት ካለው ገጽ የተመራ ጉብኝት ጀምር። የተረጋገጠ አንድ ክፍል አብራራና ከመቀጠልህ በፊት እስክጠይቅ ጠብቅ።",
@@ -1377,7 +1410,7 @@
     "createShowroom": "ሾዎሩም ፍጠር",
     "showroomStudio": "ሾዎሩም ስቱዲዮ",
     "adminPanel": "አስተዳዳሪ ፓኔል",
-    "referral": "ጥሪ",
+    "referral": "ግብዣ",
     "coupons": "የእኔ ኩፖኖች",
     "analytics": "ትንተና",
     "cart": "ጋሪ",
@@ -1931,6 +1964,102 @@
       "other": "ሌላ ንግድ"
     }
   },
+  "appointments": {
+    "close": "ዝጋ",
+    "name": "ስም",
+    "phone": "ስልክ",
+    "email": "ኢሜይል"
+  },
+  "gifts": {
+    "title": "የስጦታ ካርዶች",
+    "ownerEmpty": "የስጦታ ካርዶች እና ጥቅሎች እዚህ እንዲታዩ \"ንግዱን ያርትዑ\" በሚለው ገጽ ላይ ያክሏቸው።",
+    "valueLine": "{{value}} {{currency}} የሚያወጣ",
+    "visitsLine": "{{count}} ጉብኝቶች",
+    "validFor": "ለ{{days}} ቀናት የሚያገለግል",
+    "buy": "ይግዙ",
+    "ordered": "ታዝዟል",
+    "next": "በትዕዛዝ ገጽዎ ላይ ባለው መረጃ ለንግዱ ይክፈሉ። ንግዱ ክፍያዎን ሲያረጋግጥ ኮዱን በኢሜይል እንልክልዎታለን።",
+    "openOrder": "ትዕዛዜን ክፈት",
+    "how": "መለያ አያስፈልግም። ለንግዱ በቀጥታ ይከፍላሉ፤ ንግዱ ክፍያውን ሲያረጋግጥ ኮዱ በኢሜይል ይላክልዎታል።",
+    "for": "ለማን (አማራጭ)",
+    "order": "ይዘዙ እና ለንግዱ ይክፈሉ",
+    "error": "ትዕዛዙን ማስገባት አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+    "howSignedIn": "ለንግዱ በቀጥታ ይከፍላሉ፤ ንግዱ ክፍያውን ሲያረጋግጥ ኮዱ በኢሜይል ይላክልዎታል። ትዕዛዙ በ\"ትዕዛዞች\" ገጽዎ ላይም ይታያል።",
+    "amountLeft": "{{amount}} ይቀራል",
+    "visitsLeft_one": "{{count}} ጉብኝት ይቀራል",
+    "visitsLeft_other": "{{count}} ጉብኝቶች ይቀራሉ",
+    "expired": "ጊዜው አልፏል",
+    "validUntil": "እስከ {{date}} ያገለግላል",
+    "onlyAmountLeft": "በዚህ ካርድ ላይ የቀረው {{amount}} ብቻ ነው",
+    "onlyVisitsLeft_one": "በዚህ ጥቅል ውስጥ የቀረው {{count}} ጉብኝት ብቻ ነው",
+    "onlyVisitsLeft_other": "በዚህ ጥቅል ውስጥ የቀሩት {{count}} ጉብኝቶች ብቻ ናቸው",
+    "listLimit": "አንድ ንግድ እስከ {{max}} የስጦታ ካርዶች እና ጥቅሎች ብቻ መዘርዘር ይችላል",
+    "manage": {
+      "title": "የስጦታ ካርዶች እና ጥቅሎች",
+      "intro": "የስጦታ ካርዶችን (የሚገዙበት የገንዘብ መጠን) ወይም ጥቅሎችን (የተወሰነ የጉብኝት ብዛት) ይሽጡ። ገዢዎች በቀጥታ ለእርስዎ ይከፍላሉ፤ ክፍያውን በ\"ትዕዛዞች\" ውስጥ ሲያረጋግጡ ኮዱ በኢሜይል ይላክላቸዋል። በድረ-ገጽዎ ላይ እንዲታዩ \"የስጦታ ካርዶች እና ጥቅሎች\" የሚለውን ክፍል ያክሉ።",
+      "toSpend": "{{value}} የሚያወጣ",
+      "visits_one": "{{count}} ጉብኝት",
+      "visits_other": "{{count}} ጉብኝቶች",
+      "visitsOf_one": "{{count}} ጉብኝት ለ{{service}}",
+      "visitsOf_other": "{{count}} ጉብኝቶች ለ{{service}}",
+      "remove": "{{name}} - አስወግድ",
+      "notOnSale": "ለሽያጭ ያልቀረቡ፦",
+      "offerAgain": "እንደገና ለሽያጭ ያቅርቡ",
+      "kind": "ዓይነት",
+      "kindCard": "የስጦታ ካርድ",
+      "kindPackage": "የጉብኝት ጥቅል",
+      "name": "ስም",
+      "namePlaceholderCard": "የ1,000 ብር የስጦታ ካርድ",
+      "namePlaceholderPackage": "5 ማሳጅ",
+      "price": "ዋጋ (ETB)",
+      "visitCount": "የጉብኝት ብዛት",
+      "service": "ለየትኛው አገልግሎት (አማራጭ)",
+      "anyService": "ለማንኛውም አገልግሎት",
+      "add": "ያክሉ",
+      "ready": "{{name}} ለሽያጭ ዝግጁ ነው",
+      "useTitle": "ኮድ ይጠቀሙ",
+      "code": "ኮድ",
+      "check": "ያረጋግጡ",
+      "amountToUse": "ከካርዱ የሚቀነሰው መጠን (ETB)",
+      "visitsToUse": "ጥቅም ላይ የሚውሉ ጉብኝቶች",
+      "use": "ይጠቀሙ",
+      "used": "ኮዱ ጥቅም ላይ ውሏል። {{left}}።",
+      "sold": "የተሸጡ ኮዶች",
+      "forName": "ለ{{name}}",
+      "until": "እስከ {{date}}",
+      "saveFailed": "ማስቀመጥ አልተቻለም።",
+      "removeFailed": "ማስወገድ አልተቻለም።",
+      "offerAgainFailed": "እንደገና ለሽያጭ ማቅረብ አልተቻለም።",
+      "checkFailed": "ኮዱን ማረጋገጥ አልተቻለም።",
+      "useFailed": "ኮዱን መጠቀም አልተቻለም።"
+    },
+    "orderLine": {
+      "title": "የስጦታ ካርድዎ",
+      "for": "ለ{{name}}።",
+      "code": "በ<b>{{code}}</b> የሚያልቅ ኮድ (በኢሜይል ተልኮልዎታል)",
+      "pending": "ንግዱ ክፍያዎን ሲያረጋግጥ ኮዱ በኢሜይል ይላክልዎታል።",
+      "emailed": "ኮዱ በኢሜይል ተልኳል",
+      "emailedLater": "ክፍያው ሲረጋገጥ ኮዱ በኢሜይል ይላካል",
+      "resend": "ኮዱን እንደገና ይላኩ",
+      "resent": "በ{{code}} የሚያልቅ አዲስ ኮድ በኢሜይል ተልኳል",
+      "resendFailed": "ኮዱን እንደገና መላክ አልተቻለም"
+    },
+    "server": {
+      "tooManyTries": "ብዙ ጊዜ ሞክረዋል። አንድ ደቂቃ ጠብቀው እንደገና ይሞክሩ።",
+      "off": "የስጦታ ካርዶች በአሁኑ ጊዜ አይገኙም",
+      "name": "እስከ 120 ፊደላት ያለው ስም ይስጡ",
+      "price": "ዋጋው ከ0 በላይ መሆን አለበት",
+      "visits": "አንድ ጥቅል ከ1 እስከ 100 ጉብኝቶች ሊኖረው ይችላል",
+      "service": "ከአገልግሎቶችዎ አንዱን ይምረጡ",
+      "notFound": "በዚህ ንግድ ውስጥ ይህ ኮድ ያለው የስጦታ ካርድ ወይም ጥቅል የለም",
+      "expired": "የዚህ ኮድ ጊዜ አልፏል",
+      "amount": "ከካርዱ የሚቀነሰውን መጠን ያስገቡ",
+      "useVisits": "ስንት ጉብኝት ጥቅም ላይ እንደሚውል ያስገቡ",
+      "ownBusiness": "ከራስዎ ንግድ መግዛት አይችሉም",
+      "order": "ትዕዛዙን ማስገባት አልተቻለም",
+      "check": "ኮዱን ማረጋገጥ አልተቻለም"
+    }
+  },
   "languagePicker": {
     "title": "ቋንቋ",
     "quick": "በፍጥነት ይቀይሩ",
@@ -2045,6 +2174,11 @@
     "loadMoreFailed": "ተጨማሪ መጫን አልተቻለም። እንደገና ይሞክሩ።",
     "user": "ተጠቃሚ"
   },
+  "spotlight": {
+    "labels": {
+      "gift_cards": "የስጦታ ካርዶች"
+    }
+  },
   "businessFeed": {
     "message": "መልዕክት"
   },
@@ -2109,7 +2243,87 @@
     "create": "ንግድ ይፍጠሩ",
     "legacyCategory": "የንግድ ምድብ",
     "legacyTemplate": "የድረ-ገጽ አብነት",
+    "deleteTitle": "ይህን ንግድ ይሰርዙ",
+    "deleteHint": "ገና ደንበኛ የሌለውን ንግድ እዚህ መሰረዝ ይችላሉ። ንግዱ፣ ድረ-ገጹ እና ቅንብሮቹ ይሰረዛሉ። ትዕዛዞች እና የክፍያ ደረሰኞች በታሪክዎ ውስጥ ይቀራሉ።",
+    "deleteButton": "ንግዱን ይሰርዙ",
+    "deleteConfirmTitle": "{{name}} ይሰረዝ?",
+    "deleteConfirmDescription": "ንግዱ እና ድረ-ገጹ ለሁሉም ሰው ይሰረዛሉ፤ ይህ ሊቀለበስ አይችልም። ትዕዛዞች እና የክፍያ ደረሰኞች በታሪክዎ ውስጥ ይቀራሉ። በዕቅዱ ላይ ለቀረው ጊዜ ገንዘብ አይመለስም።",
+    "deleteConfirmLabel": "ለማረጋገጥ የንግዱን ስም ይጻፉ",
+    "deleteConfirm": "እስከመጨረሻው ይሰርዙ",
+    "deleteCancel": "ተመለስ",
+    "deleted": "ንግዱ ተሰርዟል",
+    "deleteFailed": "ይህን ንግድ መሰረዝ አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
     "uploading": "ፎቶ በመጫን ላይ…",
+    "deletion": {
+      "loading": "ይህ ንግድ ሊሰረዝ ይችል እንደሆነ እየፈተሽን ነው…",
+      "loadFailed": "ይህን ንግድ መፈተሽ አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+      "retry": "እንደገና ይሞክሩ",
+      "activeHint": "ይህ ንግድ ደንበኞች ስላሉት ወዲያውኑ ሊሰረዝ አይችልም። ለNodbusiness ቡድን ያመልክቱ፦ ምክንያቱን ይንገሩን፣ ደንበኞችዎ የሚደርሳቸውንም ማስታወቂያ ይጻፉ። ካጸደቅነው ማስታወቂያው ይላካል፣ ምርቶችዎ ከሽያጭ ይወጣሉ፣ ድረ-ገጽዎ ማስታወቂያውን ለ{{days}} ቀናት ያሳያል፣ ከዚያም ንግዱ ይሰረዛል። ትዕዛዞች እና የክፍያ ደረሰኞች በታሪክዎ ውስጥ ይቀራሉ።",
+      "activityTitle": "በዚህ ንግድ ላይ ያለ የደንበኞች እንቅስቃሴ",
+      "activity": {
+        "orders_one": "{{count}} ትዕዛዝ",
+        "orders_other": "{{count}} ትዕዛዞች",
+        "open_orders_one": "{{count}} ያልተጠናቀቀ ትዕዛዝ",
+        "open_orders_other": "{{count}} ያልተጠናቀቁ ትዕዛዞች",
+        "reviews_one": "{{count}} ግምገማ",
+        "reviews_other": "{{count}} ግምገማዎች",
+        "listings_one": "{{count}} የተዘረዘረ ምርት ወይም አገልግሎት",
+        "listings_other": "{{count}} የተዘረዘሩ ምርቶች ወይም አገልግሎቶች",
+        "paid_plan_one": "የተከፈለበት ዕቅድ",
+        "paid_plan_other": "የተከፈለበት ዕቅድ",
+        "customer_messages_one": "ከደንበኞች የመጣ {{count}} መልዕክት",
+        "customer_messages_other": "ከደንበኞች የመጡ {{count}} መልዕክቶች",
+        "newsletter_signups_one": "{{count}} የዜና መጽሔት ተመዝጋቢ",
+        "newsletter_signups_other": "{{count}} የዜና መጽሔት ተመዝጋቢዎች",
+        "waiting_list_one": "በተጠባባቂ ዝርዝር ላይ ያለ {{count}} ሰው",
+        "waiting_list_other": "በተጠባባቂ ዝርዝር ላይ ያሉ {{count}} ሰዎች",
+        "wishlist_saves_one": "በምኞት ዝርዝር ውስጥ {{count}} ጊዜ ተቀምጧል",
+        "wishlist_saves_other": "በምኞት ዝርዝሮች ውስጥ {{count}} ጊዜ ተቀምጧል",
+        "partnerships_one": "{{count}} አጋርነት",
+        "partnerships_other": "{{count}} አጋርነቶች",
+        "integrations_one": "{{count}} የAPI ቁልፍ ወይም webhook",
+        "integrations_other": "{{count}} የAPI ቁልፎች ወይም webhook"
+      },
+      "openOrdersWarning": "መጀመሪያ ያልተጠናቀቁ ትዕዛዞችዎን ይጨርሱ ወይም ይሰርዙ። ያልተጠናቀቀ ትዕዛዝ እያለ ጥያቄው ሊጸድቅ አይችልም።",
+      "requestButton": "ንግዱ እንዲሰረዝ ይጠይቁ",
+      "formTitle": "{{name}} እንዲሰረዝ መጠየቂያ",
+      "formDescription": "የNodbusiness ቡድን እያንዳንዱን ጥያቄ ይገመግማል። ጥያቄው እስኪጸድቅ ድረስ ለደንበኞችዎ ምንም አይላክም።",
+      "reasonLabel": "ይህን ንግድ ለምን ይዘጋሉ?",
+      "reasons": {
+        "closing": "ንግዱ እየተዘጋ ነው",
+        "duplicate": "በስህተት ሁለት ጊዜ ፈጥሬዋለሁ",
+        "rebranding": "ወደ አዲስ ስም ወይም ብራንድ እየቀየርኩ ነው",
+        "moving": "በNodbusiness ላይ ወዳለ ሌላ ንግድ እየተዛወርኩ ነው",
+        "other": "ሌላ ምክንያት"
+      },
+      "detailsLabel": "ለNodbusiness ቡድን ተጨማሪ ይንገሩ",
+      "detailsHint": "ከ10 እስከ 2000 ፊደላት። ይህን የሚያየው የNodbusiness ቡድን ብቻ ነው።",
+      "announcementHeading": "ለደንበኞችዎ የሚላክ ማስታወቂያ",
+      "announcementHint": "ከዚህ ንግድ ላዘዙ፣ ግምገማ ለሰጡ ወይም መልዕክት ለላኩ ሁሉ ይላካል፤ ንግዱ እስኪዘጋም በድረ-ገጽዎ ላይ ይታያል።",
+      "announcementTitleLabel": "የማስታወቂያው ርዕስ",
+      "announcementMessageLabel": "ለደንበኞችዎ የሚላክ መልዕክት",
+      "announcementMessageHint": "ከ20 እስከ 2000 ፊደላት። መቼ እንደሚዘጉ እና ደንበኞች ስለ ቀድሞ ትዕዛዞቻቸው እንዴት ሊያገኙዎት እንደሚችሉ ይግለጹ።",
+      "confirmLabel": "ጥያቄው ከጸደቀ ይህ ማስታወቂያ ለደንበኞቼ እንዲላክ እስማማለሁ",
+      "submit": "ጥያቄውን ይላኩ",
+      "submitted": "ጥያቄው ተልኳል። ቡድኑ ከገመገመው በኋላ እናሳውቅዎታለን።",
+      "submitFailed": "ጥያቄውን መላክ አልተቻለም። እባክዎ ቅጹን ያረጋግጡና እንደገና ይሞክሩ።",
+      "errors": {
+        "reason": "ምክንያት ይምረጡ",
+        "details": "ምክንያቱን ከ10 እስከ 2000 ፊደላት ያስረዱ",
+        "announcement_title": "ለማስታወቂያው ከ3 እስከ 120 ፊደላት ያለው ርዕስ ይስጡ",
+        "announcement_message": "ለደንበኞችዎ የሚላከውን መልዕክት ከ20 እስከ 2000 ፊደላት ይጻፉ",
+        "confirm_announcement": "ይህ ማስታወቂያ ለደንበኞችዎ ሊላክ እንደሚችል ያረጋግጡ"
+      },
+      "pendingTitle": "የመሰረዝ ጥያቄው በግምገማ ላይ ነው",
+      "pendingBody": "በ{{date}} ተልኳል። የNodbusiness ቡድን በማሳወቂያዎችዎ ውስጥ ምላሽ ይሰጣል። እስከዚያው ንግድዎ ክፍት ሆኖ ይቆያል።",
+      "withdraw": "ጥያቄውን ያንሱ",
+      "withdrawn": "ጥያቄው ተነስቷል",
+      "withdrawFailed": "ጥያቄውን ማንሳት አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+      "approvedTitle": "ይህ ንግድ እየተዘጋ ነው",
+      "approvedBody": "ጥያቄዎ ጸድቋል። ለደንበኞችዎ ተነግሯቸዋል፤ ንግዱ እና ድረ-ገጹ በ{{date}} ይሰረዛሉ።",
+      "rejectedTitle": "የመጨረሻው ጥያቄዎ አልጸደቀም",
+      "reviewNote": "ከNodbusiness የተሰጠ ማስታወሻ፦ {{note}}"
+    },
     "addressPublicNote": "የንግድ ገጽዎን መክፈት የሚችል ማንኛውም ሰው ይህን አድራሻ ማየት ይችላል። እዚህ የሚኖሩም ከሆነ፣ ሰዎች የት እንደሚኖሩ ሊያውቁ ይችላሉ።",
     "addressHiddenNote": "የመንገድ አድራሻዎ ተደብቋል። ካርታው የሚያሳየው 1 ኪ.ሜ ገደማ የሆነ አካባቢን ብቻ ነው።",
     "addressSeparate": "የግል አካባቢዎ በ“ግላዊነት እና ደህንነት” ውስጥ ያለ የተለየ ቅንብር ነው።",
@@ -2170,6 +2384,12 @@
     "privateSignIn": "የግል (መግባት ያስፈልጋል)",
     "businessLegend": "ይህን ንግድ ማን ማየት ይችላል",
     "websiteLabel": "ይህን ድረ-ገጽ ማን ማየት ይችላል"
+  },
+  "billingHistory": {
+    "receipt": "ደረሰኝ",
+    "deletedTitle": "የተሰረዙ ንግዶች ደረሰኞች",
+    "deletedHint": "ለሰረዟቸው ንግዶች የከፈሏቸው የዕቅድ ክፍያዎች። ደረሰኞቹ ለመዝገብዎ ይቀመጣሉ።",
+    "deletedBusiness": "የተሰረዘ ንግድ"
   },
   "account": {
     "pwTooShort": "አዲሱ ፓስወርድ ቢያንስ 8 ቁምፊዎች ሊኖሩት ይገባል",
@@ -2797,6 +3017,22 @@
         "title": "Subscription ጉዞ አለቀ",
         "description": "ክፍያ ካደረጉ Pro ምልክቱ ወዲያው ይሰራሉ።"
       },
+      "referralCode": {
+        "title": "ኮድዎ",
+        "description": "ጓደኛዎ ከተመዘገበ በኋላ ይህን ኮድ ያስገባል። ለመቅዳት አጠገቡ ያለውን ቁልፍ ይንኩ።"
+      },
+      "referralCopy": {
+        "title": "ሊንክዎ",
+        "description": "ያው ግብዣ በሊንክ መልክ። በማንኛውም ውይይት ውስጥ ሊልኩት ይችላሉ።"
+      },
+      "referralStats": {
+        "title": "ነጥቦችዎ",
+        "description": "በኮድዎ ስንት ጓደኞች እንደተቀላቀሉ፣ በዚያ ያገኙት ነጥብ እና ጠቅላላ ነጥቦችዎ።"
+      },
+      "referralShare": {
+        "title": "ይላኩት",
+        "description": "ሊንኩን በስልክዎ ወይም በኮምፒውተርዎ ባለ መተግበሪያ ለመላክ “ለጓደኞች አጋራ” የሚለውን ይንኩ።"
+      },
       "scorecardStreak": {
         "title": "ቀጣይ ቆይ",
         "description": "ዘወትር ይጠቀሙ ቀጣዩን ቅደም ለማቆየት።"
@@ -2864,6 +3100,10 @@
       },
       "adminFlags": {
         "title": "Feature Flags"
+      },
+      "referralApply": {
+        "title": "ጓደኛ ጋብዞዎታል?",
+        "description": "ኮዱን እዚህ ይጻፉና የእንኳን ደህና መጡ ነጥብዎን ለማግኘት “ተግብር” የሚለውን ይንኩ።"
       },
       "settingsEdit": {
         "title": "ስምዎ እና ፎቶዎ",
@@ -2949,9 +3189,45 @@
         "title": "ሲጨርሱ",
         "description": "ለማስቀመጥ ወይም ለመላክ እዚህ ይንኩ።"
       },
+      "bizEditGifts": {
+        "title": "የስጦታ ካርዶች እና ጥቅሎች",
+        "description": "የሚገዙበት የገንዘብ መጠን ወይም የተወሰነ የጉብኝት ብዛት ይሽጡ።"
+      },
+      "bizEditUseCode": {
+        "title": "ደንበኛ ኮድ ይዞ ሲመጣ",
+        "description": "ለመጠቀም በስጦታ ካርዳቸው ላይ ያለውን ኮድ እዚህ ይጻፉ።"
+      },
+      "bizEditDelete": {
+        "title": "ይህን ንግድ ይሰርዙ",
+        "description": "ንግዱን መሰረዝ ከፈለጉ ብቻ። መጀመሪያ እዚህ ያለውን ጽሑፍ ያንብቡ።"
+      },
       "privacyLocation": {
         "title": "ያሉበትን ቦታ ማን ያያል",
         "description": "እስካልቀየሩት ድረስ ለማንም አይታይም። አካባቢዎን ለሁሉም ጓደኞችዎ ወይም ለመረጧቸው ጓደኞች ብቻ ማጋራት ይችላሉ።"
+      }
+    }
+  },
+  "builder": {
+    "sections": {
+      "gift_cards": {
+        "label": "የስጦታ ካርዶች እና ጥቅሎች",
+        "purpose": "የስጦታ ካርዶችን እና የጉብኝት ጥቅሎችን ይሽጡ። ገዢዎች በቀጥታ ለእርስዎ ይከፍላሉ፤ ደንበኛው ሲመጣ ኮዱን ይቀበላሉ።",
+        "tierLabel": "የፕሪሚየም ባህሪ",
+        "tierFeatures": {
+          "0": "የስጦታ ካርዶች",
+          "1": "የጉብኝት ጥቅሎች",
+          "2": "በንግድዎ ውስጥ ጥቅም ላይ የሚውሉ ኮዶች"
+        },
+        "fields": {
+          "giftTitle": {
+            "label": "የክፍሉ ርዕስ",
+            "placeholder": "የስጦታ ካርዶች"
+          },
+          "giftDesc": {
+            "label": "ጥቂት ቃላት",
+            "placeholder": "የሚደሰቱበት ስጦታ። ለአንድ ዓመት ያገለግላል።"
+          }
+        }
       }
     }
   },
@@ -2960,6 +3236,13 @@
       "openNow": "አሁን ክፍት ነው",
       "closedNow": "አሁን ዝግ ነው",
       "closed": "ዝግ"
+    },
+    "missing": {
+      "name": "ስምዎን",
+      "phone": "ስልክ ቁጥርዎን",
+      "email": "የኢሜይል አድራሻዎን",
+      "prefix": "ለመላክ {{items}} ያክሉ።",
+      "separator": "፣ "
     }
   },
   "quickActions": {

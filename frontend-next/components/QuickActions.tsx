@@ -6,6 +6,7 @@
  * An owner gets Add a product, Messages, Add business story, Products / Services
  * and View site (owner, 31 Dec 2026; Orders is in the top bar); someone without a
  * business gets Create a post, Add a story, New message and Start a business.
+ * Both lists go from the shortest words to the longest (owner, 1 Jan 2027).
  * The Page guide is in the menu.
  *
  * The menu is a modal dialog, so the floating buttons step aside while it is
@@ -19,6 +20,7 @@ import { CircleFadingPlus, Globe, LayoutList, MessageCircle, Package, PenLine, P
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import type { AuthUser } from '@/lib/AuthContext';
+import { LAUNCHER_RING } from '@/lib/launcherStyle';
 import { fetchBusinessOverview, type BusinessOverview, type BusinessOverviewItem } from '@/lib/api/businessOverview';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
 import { postStory, STORY_ADDED_EVENT } from '@/lib/postStory';
@@ -62,6 +64,19 @@ const WORDS = 'rounded-xl bg-foreground px-3.5 py-2 text-[15px] font-semibold le
 const BADGE = 'absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-xs font-bold text-white';
 const badgeText = (n: number) => (n > 9 ? '9+' : String(n));
 
+/** How wide each label shows, in px; without a canvas, its number of letters. */
+function widths(labels: string[]): number[] {
+  const pen = document.createElement('canvas').getContext?.('2d');
+  if (!pen) return labels.map((label) => label.length);
+  pen.font = `600 15px ${getComputedStyle(document.body).fontFamily}`; // as WORDS
+  return labels.map((label) => pen.measureText(label).width);
+}
+/** The entries' keys, shortest words first. */
+function byWidth(actions: Action[]): string[] {
+  const width = widths(actions.map((a) => a.label));
+  return actions.map((a, i) => ({ key: a.key, width: width[i] })).sort((a, b) => a.width - b.width).map((a) => a.key);
+}
+
 /** What an owner is choosing from: the entries that depend on their businesses. */
 type Choice = 'story' | 'list' | 'site';
 
@@ -83,6 +98,8 @@ export default function QuickActions({ user, buttonStyle, anchor, onPointerDown,
   const [overview, setOverview] = useState<BusinessOverview | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  /** Set when the menu opens and kept while it is open, so an entry never moves under the finger. */
+  const [order, setOrder] = useState<string[]>([]);
   const isOwner = user.has_business !== false && overview?.businesses.length !== 0;
   /** The business the chosen photo or video is for; null: a personal story. */
   const storyFor = useRef<string | null>(null);
@@ -99,6 +116,17 @@ export default function QuickActions({ user, buttonStyle, anchor, onPointerDown,
     fetchBusinessOverview().then((o) => { if (live) { setOverview(o); setFailed(false); } }, () => { if (live) setFailed(true); });
     return () => { live = false; };
   }, [asks, attempt]);
+
+  // Asked once ahead of time, so the first opening already has the right words in the right order.
+  const warm = on && user.has_business !== false && !overview;
+  useEffect(() => {
+    if (!warm) return;
+    let live = true;
+    const timer = setTimeout(() => {
+      fetchBusinessOverview().then((o) => { if (live) setOverview((now) => now ?? o); }, () => undefined); // opening the menu asks again
+    }, 2000);
+    return () => { live = false; clearTimeout(timer); };
+  }, [warm]);
 
   // The list changed under the finger or the keyboard: focus goes to its first entry.
   const ready = overview !== null;
@@ -164,18 +192,23 @@ export default function QuickActions({ user, buttonStyle, anchor, onPointerDown,
   const choiceTitle = choosing && !overview ? t(failed ? 'quickActions.loadFailed' : 'quickActions.loading')
     : choosing === 'list' && overview?.products !== 0 ? t('quickActions.productsOrServices') : t('quickActions.whichBusiness');
 
-  const actions: Action[] = !isOwner
-    ? [
+  const main: Action[] = isOwner ? ownerActions()
+    : [
       { key: 'post', icon: PenLine, label: t('quickActions.createPost'), href: '/feed', after: () => requestPageAction('post') },
       ...(storiesOn ? [{ key: 'story', icon: CircleFadingPlus, label: t('quickActions.addStory'), run: () => pickStory(null) }] : []),
       { key: 'message', icon: MessageCircle, label: t('messages.newMessageLabel'), href: '/messages', after: () => requestPageAction('message') },
       { key: 'start', icon: Store, label: t('myBusiness.start'), href: '/business/create' },
-    ]
-    : choosing ? choices(choosing) : ownerActions();
+    ];
+  const inOrder = () => {
+    const keys = main.every((a) => order.includes(a.key)) ? order : byWidth(main); // another list than the menu opened with
+    return [...main].sort((a, b) => keys.indexOf(a.key) - keys.indexOf(b.key));
+  };
+  // A list of businesses keeps its own order: sorted by length, a name would be hard to find.
+  const actions = !open ? [] : isOwner && choosing ? choices(choosing) : inOrder();
 
   const changeOpen = (next: boolean) => {
     setOpen(next);
-    if (next) { setChoosing(null); setFailed(false); }
+    if (next) { setOrder(byWidth(main)); setChoosing(null); setFailed(false); }
   };
   const close = (after?: () => void) => { afterClose.current = after ?? null; setOpen(false); };
   const choose = (action: Action) => {
@@ -220,7 +253,7 @@ export default function QuickActions({ user, buttonStyle, anchor, onPointerDown,
         type="button"
         onClick={() => { if (!wasDragged()) changeOpen(true); }}
         onPointerDown={onPointerDown}
-        className="fixed bottom-[calc(env(safe-area-inset-bottom)+10.5rem)] right-5 md:bottom-[5.5rem] md:right-6 z-guide-launcher flex touch-none cursor-grab items-center justify-center rounded-full bg-primary text-primary-foreground shadow-2xl shadow-primary/25 ring-1 ring-inset ring-white/35 transition-transform duration-200 hover:scale-110 active:cursor-grabbing"
+        className={`fixed bottom-[calc(env(safe-area-inset-bottom)+10.5rem)] right-5 md:bottom-24 md:right-6 z-guide-launcher flex touch-none cursor-grab items-center justify-center rounded-full bg-primary text-primary-foreground ${LAUNCHER_RING} transition-transform duration-200 hover:scale-110 active:cursor-grabbing`}
         style={buttonStyle}
         title={t('quickActions.title')}
         aria-label={t('quickActions.title')}
@@ -275,10 +308,10 @@ export default function QuickActions({ user, buttonStyle, anchor, onPointerDown,
               );
             })}
           </ul>
-          <div className={`flex shrink-0 items-center gap-2 px-2 pb-2 pt-1 ${row}`}>
+          <div className={`flex shrink-0 items-center gap-3 px-2 pb-2 pt-1 ${row}`}>
             <DialogPrimitive.Close
               aria-label={t('quickActions.close')}
-              className="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ring-1 ring-inset ring-white/35"
+              className={`flex size-14 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground ${LAUNCHER_RING}`}
             >
               <X className="size-7" aria-hidden="true" />
             </DialogPrimitive.Close>

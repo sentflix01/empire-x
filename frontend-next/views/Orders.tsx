@@ -412,6 +412,10 @@ function Orders() {
   const router = useRouter();
   const query = useSearchParams();
   const salesLink = query.get('tab') === 'selling';
+  const purchasesLink = query.get('tab') === 'buying';
+  // Without a business there is nothing to sell: only purchases show, unless sales are left from a business they had.
+  const [hasSales, setHasSales] = useState(false);
+  const onlyPurchases = user?.has_business === false && !hasSales;
   const todo: OrderFilter | undefined = salesLink ? ORDER_FILTERS.find((name) => name === query.get('todo')) : undefined;
   const onlyBusiness = (salesLink && query.get('business')) || undefined;
   const filtered = Boolean(todo || onlyBusiness);
@@ -439,10 +443,11 @@ function Orders() {
     // Someone who sells nothing (most visitors) opens on their purchases, not an empty "My Sales" (300-type run, 14 Dec).
     // Also with an order link (?order=…): the focus effect below only runs once a list has orders (video 3 capture, 14 Dec).
     void loadOrders({ id: userId }, "selling").then((count) => {
-      if (count === 0 && !salesLink) { setTab("buying"); void loadOrders({ id: userId }, "buying"); }
+      setHasSales(count !== 0); // -1, the list did not load: My Sales stays within reach
+      if (purchasesLink || (count === 0 && !salesLink)) { setTab("buying"); void loadOrders({ id: userId }, "buying"); }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userId, salesLink, todo, onlyBusiness]);
+  }, [userId, salesLink, purchasesLink, todo, onlyBusiness]);
 
   /** Loads one tab; returns how many orders it has (-1 when loading failed). */
   const loadOrders = async (u: { id?: string } | null, mode: OrderTab): Promise<number> => {
@@ -540,10 +545,10 @@ function Orders() {
     <div className="max-w-2xl mx-auto">
       <div data-page-guide="orders-header" className="flex items-center gap-3 mb-6">
         <ShoppingBag className="w-6 h-6 text-primary" />
-        <h1 className="font-display text-2xl font-bold">{t('orders.title')}</h1>
+        <h1 className="font-display text-2xl font-bold">{onlyPurchases ? t('orders.myPurchases') : t('orders.title')}</h1>
       </div>
 
-      <div data-page-guide="orders-tabs" className="flex gap-1 bg-card rounded-xl border border-border/50 p-1 mb-5">
+      {!onlyPurchases && <div data-page-guide="orders-tabs" className="flex gap-1 bg-card rounded-xl border border-border/50 p-1 mb-5">
         {/* Loop var is `mode` — `t` would shadow the translation function */}
         {(["selling", "buying"] as const).map(mode => (
           <button key={mode} onClick={() => switchTab(mode)}
@@ -551,7 +556,7 @@ function Orders() {
             {mode === "selling" ? t('orders.mySales') : t('orders.myPurchases')}
           </button>
         ))}
-      </div>
+      </div>}
 
       {isSelling && filtered && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-primary-subtle px-4 py-2 text-sm text-primary-subtle-foreground">
@@ -683,8 +688,8 @@ function Orders() {
                         </p>
                       ) : order.product_type === "gift" ? (
                         <p className="text-xs text-muted-foreground" data-testid="order-gift">
-                          {order.gift_kind === "package" ? "Package of visits" : "Gift card"}{order.gift_recipient_name ? ` for ${String(order.gift_recipient_name)}` : ""}
-                          {["paid", "completed"].includes(order.status) ? " · code emailed" : " · the code is emailed when the payment is confirmed"}
+                          {order.gift_kind === "package" ? t("gifts.manage.kindPackage") : t("gifts.manage.kindCard")}{order.gift_recipient_name ? ` ${t("gifts.manage.forName", { name: String(order.gift_recipient_name) })}` : ""}
+                          {" · "}{["paid", "completed"].includes(order.status) ? t("gifts.orderLine.emailed") : t("gifts.orderLine.emailedLater")}
                         </p>
                       ) : order.product_type === "membership" ? (
                         order.membership_ends_at && ["paid", "confirmed", "completed"].includes(order.status) ? (
@@ -780,8 +785,8 @@ function Orders() {
                       )}
                       {order.product_type === "gift" && isSelling && ["paid", "completed"].includes(order.status) && (
                         <Button size="sm" variant="outline" className="h-7 text-xs rounded-full"
-                          onClick={() => { void resendGiftCode(order.id).then((r) => toast.success(`A new code ending ${r.code_last4} was emailed`)).catch(() => toast.error("Could not re-send the code")); }}>
-                          Re-send code
+                          onClick={() => { void resendGiftCode(order.id).then((r) => toast.success(t("gifts.orderLine.resent", { code: r.code_last4 }))).catch(() => toast.error(t("gifts.orderLine.resendFailed"))); }}>
+                          {t("gifts.orderLine.resend")}
                         </Button>
                       )}
                       {isBooking && !isSelling && !started && ["requested", "awaiting_payment", "payment_reported", "confirmed"].includes(order.status) && (

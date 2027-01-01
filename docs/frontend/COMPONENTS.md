@@ -290,7 +290,14 @@ New message in Messages. Entries are links, so `useUnsavedWarning` still asks be
 Entries that depend on the owner's businesses (story, products/services, site) read
 `GET /api/businesses/mine/overview` when the menu opens and ask which business when there are several. Links it uses:
 `/showroom/<site>?view=visitor` (`ShowroomView` without the owner tools) and `/showroom/create?edit=<id>&section=<type>`
-(`ShowroomCreate` opens that section once). Orders is in `AppLayout`'s top bar. Decisions 2026-12-30 and 2026-12-31.
+(`ShowroomCreate` opens that section once). Orders is in `AppLayout`'s top bar.
+Both lists are sorted by the measured width of their words when the menu opens (`byWidth`), shortest first.
+`AppLayout` shows selling tools only with `ownerTools` (signed in, `has_business` not false). A page that needs a
+business is wrapped in `components/business/OwnerPage.tsx`, which shows `StartBusiness` to anyone without one.
+Decisions 2026-12-30, 2026-12-31 and 2027-01-01.
+
+The floating buttons (+, Page guide, AI Assistant) and the menu's ✕ share `LAUNCHER_RING` (`lib/launcherStyle.ts`): a
+4 px white ring outside the blue and a soft blue glow. They stand 72 px apart, so the rings never touch.
 
 ### Studio: Feed Spotlight and colours
 `FeedSpotlightPanel` (settings) and `FeedSpotlightPreview` (live card) open

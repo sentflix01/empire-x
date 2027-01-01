@@ -45,7 +45,7 @@ export default function ChoiceDialog({ title, description, choices, onChoose, on
             </button>
           ))}
           <button type="button" onClick={onClose} className="flex min-h-12 w-full items-center px-5 text-left text-sm text-muted-foreground hover:bg-secondary/60">
-            {t('common.cancel')}
+            {t('messages.cancelChoice')}
           </button>
         </div>
         <div style={{ paddingBottom: 'env(safe-area-inset-bottom)' }} />

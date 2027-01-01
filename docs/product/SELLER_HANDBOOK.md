@@ -94,10 +94,12 @@ Before you make a business, the same entry says **Start a business** (**Start bu
 
 **Quick actions.** The round **+** button at the bottom right opens a short menu from any page: **Add a product**,
 **Messages** (with your unread chats), **Add business story**, **Products** or **Services** (what you have) and **View
-site**, which shows your website as visitors see it. With several businesses it asks which one. **Page guide** is there
+site**, which shows your website as visitors see it. With several businesses it asks which one. The shortest words are at the top. **Page guide** is there
 too. Tap ✕ or beside the menu to close it, and drag the button if it is in your way.
 
 **Orders** is the box icon at the top, between the cart and the bell, with how many are waiting for you.
+Orders, products, coupons, analytics and plans work once you have a business. Without one, what you bought is under **More**,
+**My Purchases**. To get a business, tap **Start a business**, or make your website in **Create Showroom** and publish it.
 
 **Your business type:** if customers can see your business but it has no type, My business asks you to choose one. Tap
 **Choose my type**, pick it from the list or type your own, then tap **Update Business**. People who search for that type, in

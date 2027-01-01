@@ -18,6 +18,6 @@ Looks the sentence up among the values of `auth.server` and `messages.server` in
 
 ## 4. What does it touch?
 
-**Used by:** `views/Login.tsx`, `views/Register.tsx`, `views/ResetPassword.tsx`, `views/ChatRoom.tsx`, `views/ChatMembers.tsx`, `components/auth/AgeAndTermsForm.tsx`, `components/messaging/{Inbox,CreateGroupDialog,QuickReplies}.tsx`
+**Used by:** `views/Login.tsx`, `views/Register.tsx`, `views/ResetPassword.tsx`, `views/AccountSettings.tsx`, `views/ChatRoom.tsx`, `views/ChatMembers.tsx`, `components/auth/AgeAndTermsForm.tsx`, `components/messaging/{Inbox,CreateGroupDialog,QuickReplies}.tsx`
 
 **Source:** `frontend-next/lib/serverText.ts`

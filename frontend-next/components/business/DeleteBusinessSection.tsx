@@ -164,7 +164,7 @@ export default function DeleteBusinessSection({ businessId, businessName }: Prop
 
   const set = <K extends keyof FormFields>(key: K, value: FormFields[K]) => setForm((f) => ({ ...f, [key]: value }));
   const fieldError = (key: keyof FormFields) => (fieldErrors[key]
-    ? <p id={`${id}-${key}-error`} className="mt-1 text-xs text-destructive">{fieldErrors[key]}</p>
+    ? <p id={`${id}-${key}-error`} className="mt-1 text-xs text-destructive">{t(`businessForm.deletion.errors.${key}`)}</p>
     : null);
   const describedBy = (key: keyof FormFields, hint?: boolean) =>
     [hint ? `${id}-${key}-hint` : '', fieldErrors[key] ? `${id}-${key}-error` : ''].filter(Boolean).join(' ') || undefined;
@@ -274,7 +274,7 @@ export default function DeleteBusinessSection({ businessId, businessName }: Prop
               />
             </div>
             <AlertDialogFooter className="">
-              <AlertDialogCancel type="button" disabled={busy}>{t('common.cancel', { defaultValue: 'Cancel' })}</AlertDialogCancel>
+              <AlertDialogCancel type="button" disabled={busy}>{t('businessForm.deleteCancel')}</AlertDialogCancel>
               <Button type="submit" disabled={!canDelete || busy} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
                 {busy ? '…' : t('businessForm.deleteConfirm')}
               </Button>
@@ -373,7 +373,7 @@ export default function DeleteBusinessSection({ businessId, businessName }: Prop
 
             <DialogFooter className="mt-4 gap-2">
               <Button type="button" variant="outline" disabled={busy} onClick={() => setFormOpen(false)}>
-                {t('common.cancel', { defaultValue: 'Cancel' })}
+                {t('businessForm.deleteCancel')}
               </Button>
               <Button
                 type="submit"

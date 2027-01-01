@@ -5340,8 +5340,48 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **Related documentation:** `docs/product/SELLER_HANDBOOK.md`, `docs/Production/frontend-next/views/`. Tests:
   `frontend-next/test/profile/`, `frontend-next/test/business/myBusiness.test.tsx`.
 
+### 2027-01-01 — The floating buttons have a bold white ring, like the emblem
+
+- **Status:** Accepted (owner, 1 Jan 2027, with pictures of the emblem and of the + and AI Assistant buttons)
+- **Decision owner:** Project owner
+- **Decision:** the + and AI Assistant buttons, and the + menu's ✕, have a solid white ring (4 px) outside the blue and a
+  soft blue glow, instead of a thin half-transparent line. The Page guide button, which visitors have in the place of +, matches.
+- **Details chosen while building:** the blue keeps its size, so "Assistant" keeps its room. On a light page the glow is
+  what shows the ring. The upper button stands 72 px above the lower one everywhere (it was 64 px on wide screens and
+  after dragging), so the rings do not touch.
+- **How to reverse:** change `LAUNCHER_RING` in `frontend-next/lib/launcherStyle.ts`.
+
+### 2027-01-01 — Selling tools only for owners; the + menu goes from the shortest words to the longest
+
+- **Status:** Accepted (owner, 1 Jan 2027, after the plan was read back: "Shortest on top"). It changes two points of
+  "Quick actions for owners" (2026-12-31, below): the order of the menu, and Orders in the top bar for everyone.
+- **Decision owner:** Project owner
+- **Decision:**
+  1. An **owner** has at least one business (`has_business`); everyone else signed in uses the app socially. Only owners
+     see the Orders icon, Orders and Coupons in the account menu, the "Promote now" box beside the page, and "List
+     product" in Marketplace (the server refuses it without a business).
+  2. Ways to start stay for everyone: **Create Showroom**, **Showroom Studio** (publishing a first website creates the
+     business) and **Start a business**. So do the cart and Marketplace. What they bought is **My Purchases**
+     in the account menu: Orders without the My Sales tab.
+  3. The personal and the business profile are separate. Edit Profile is only about the person, and there is no empty
+     business view of someone without a business. Products, Scan, Coupons, Analytics and Plan and billing say how to
+     start a business instead of opening empty (owner, 1 Jan 2027: "Build the full plan").
+  4. Both + menus go from the **shortest words at the top to the longest at the bottom**.
+- **Details chosen while building:** the words are measured as they show, so the order is right in every language and for
+  Products, Services or both. The order is set when the menu opens and stays while it is open. A list of businesses keeps
+  its own order. Someone who deleted their business and has sales left still sees My Sales. Products and Coupons
+  also open while a deleted business left something there, or when that could not be checked, and Plan and billing keeps
+  the receipts of deleted businesses. Someone whose older business details are only on their profile keeps the Business
+  tab of Edit Profile. Visitors see what they saw before. This changes what is shown; the server's own checks are unchanged.
+- **Options rejected:** hiding Create Showroom and Studio without a business (the first version of this change did; nobody
+  could then start from the menu, and it never went live); removing Orders completely for people without a business (they could not find their purchases).
+- **How to reverse:** revert the change.
+- **Consequences:** `components/layout/AppLayout.tsx`, `components/QuickActions.tsx`, `views/Orders.tsx`,
+  `views/Marketplace.tsx`, `views/Profile.tsx`, `views/ProfileEdit.tsx`, `components/business/OwnerPage.tsx`, `docs/product/SELLER_HANDBOOK.md`, `docs/frontend/COMPONENTS.md`.
+
 ### 2026-12-31 — Quick actions for owners: product, messages, story, products/services, site; Orders in the top bar
 
+- **Update (1 Jan 2027):** the order of the menu changed, and the Orders icon is only for owners (entry above).
 - **Status:** Accepted (owner, 31 Dec 2026: "Yes, build it", after the plan was read back). It changes the owner's list in
   "Quick actions button" (2026-12-30, below); the button, its Page guide and its flag stay.
 - **Decision owner:** Project owner

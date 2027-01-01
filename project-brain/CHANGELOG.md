@@ -7,10 +7,45 @@
 - Text that was written in the code is now in `en.json` (`messages.*`): last seen, pinned messages, reactions, search results, people
   picker, and order statuses on chat cards. Apart from the order card's status words, the English on screen is the same.
 - Days and dates follow the language. What people write, names and saved quick replies are never translated.
+- Cancel in the delete, block and leave windows is ተመለስ ("go back"), because the usual word, ሰርዝ, can be read as "delete".
 - Chat refusals the API sends as English sentences are shown in the person's language (`messages.server`, `lib/serverText.ts`).
 - Accessibility: darker small text on tinted bubbles, unread times and "Add people" (WCAG 1.4.3); the order card's link and the
   pinned bar are named by what they show (WCAG 2.5.3).
 - A native speaker should read the block, report and delete text before the production launch.
+
+## 2027-01-01 — Password reset errors in Amharic, with a way forward
+
+- 15 more server answers for resetting and changing a password, signing in and signing up are in the person's language
+  (`auth.server`), such as "Reset link has expired" and "Current password is incorrect".
+- `/reset-password` offers "Request a new link" under the error when the link is wrong or expired. Before, it was a dead end.
+
+## 2027-01-01 — Gift cards and packages in Amharic
+
+- 106 lines approved (owner, 1 Jan 2027): the gift card part of Edit in My business (selling, using a code, sold codes), the
+  website section and buying sheet, the gift lines in Orders and on the order page, the Studio section and the tour steps.
+- The owner's screen and the order lines were written in the code; they are now in `gifts` (`manage`, `orderLine`), English
+  unchanged except "1 visit" (was "1 visits").
+- The API's refusals (code not found, expired, "only 600 ETB is left") are shown in the person's language by
+  `lib/giftText.ts`; a test checks that the API still sends those exact words. Any other message stays as sent.
+- Still English: the emails and notifications the server sends, the one with the gift code included.
+- A native speaker should read them.
+
+## 2027-01-01 — The invite-friends page in Amharic
+
+- `/referral` had its English written in the code, so the Amharic corrected on 31 December never showed. Its text is now in
+  `referral` (English unchanged), with the invitation that is shared, the server's two refusals and the page tour's steps.
+- "Referral" is ግብዣ (invitation) in the menu, on this page and at sign-up. It was ጥሪ, which means a call.
+- On phones the page scrolls far enough that the floating buttons no longer cover "Apply".
+- `test/referral/referralLanguage.test.tsx` opens the page and fails when English is left. A native speaker should read the texts.
+
+## 2027-01-01 — Deleting a business in Amharic
+
+- 78 lines approved (owner, 1 Jan 2027): the "Delete this business" part of Edit in My business (delete, request to close,
+  request status), its tour step and the receipts of deleted businesses.
+- The app's usual Amharic "Cancel" (ሰርዝ) also means "delete", so these windows have their own Cancel, ተመለስ ("go back"),
+  as in the delete-account window. English is unchanged.
+- Messages under a missing field came from the server in English; they are now in the person's language.
+- A native speaker and a lawyer should read them: deleting is permanent and the text says plan time is not refunded.
 
 ## 2026-12-31 — Sign in, Create account and the password pages in Amharic
 

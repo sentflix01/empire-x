@@ -10,6 +10,10 @@ const auth = vi.hoisted(() => ({ loginViaEmailPassword: vi.fn(), requestLoginCod
 vi.mock('@/lib/api/client', () => ({ default: api, storeToken: vi.fn() }));
 vi.mock('@/lib/api/auth', () => ({ auth }));
 vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ user: { id: 'u1', full_name: '' }, completeLogin: vi.fn(), refreshUser: vi.fn(), logout: vi.fn() }) }));
+vi.mock('next/navigation', () => ({
+  useSearchParams: () => new URLSearchParams(window.location.search), usePathname: () => window.location.pathname,
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(), refresh: vi.fn(), prefetch: vi.fn() }),
+}));
 vi.mock('@/components/brand/BrandIntroVideo', () => ({ default: () => null }));
 
 import i18n, { ensureLanguage } from '@/lib/i18n';
@@ -20,6 +24,7 @@ import Login from '@/views/Login';
 import Register from '@/views/Register';
 import Onboarding from '@/views/Onboarding';
 import ForgotPassword from '@/views/ForgotPassword';
+import ResetPassword from '@/views/ResetPassword';
 import SignInRequired from '@/components/auth/SignInRequired';
 
 /** Names, addresses and the calendar's short name stay in Latin letters. */
@@ -53,7 +58,9 @@ describe('signing in and up in Amharic', () => {
 
   it('knows sentences the API really sends', () => {
     const backend = path.resolve(process.cwd(), '../backend');
-    const source = ['routes/auth.ts', 'lib/passwordPolicy.ts', 'lib/ageRequirement.ts', 'index.ts'].map((file) => fs.readFileSync(path.join(backend, file), 'utf8')).join('\n');
+    const source = ['routes/auth.ts', 'lib/passwordPolicy.ts', 'lib/ageRequirement.ts', 'index.ts'].map((file) => fs.readFileSync(path.join(backend, file), 'utf8')).join('\n')
+      .replace('${PASSWORD_MIN} characters`', "8 characters'").replace('${PASSWORD_MAX} characters`', "128 characters'").replaceAll('`Password must', "'Password must");
+    expect(source).toMatch(/PASSWORD_MIN = 8;[\s\S]*PASSWORD_MAX = 128;/);
     for (const sentence of Object.values(en.auth.server)) expect(source).toContain(`'${sentence}'`);
   });
 
@@ -129,6 +136,27 @@ describe('signing in and up in Amharic', () => {
     render(<SignInRequired />);
     expect(screen.getByRole('heading')).toHaveTextContent(am.auth.privateTitle);
     expect(english()).toBeNull();
+  });
+
+  it('says why a reset failed, and offers a new link when the link is the problem', async () => {
+    window.history.pushState({}, '', '/reset-password?token=abc');
+    render(<ResetPassword />);
+    const save = (answer: object) => {
+      api.post.mockRejectedValueOnce(answer);
+      type(am.auth.newPassword, 'new-password-1');
+      type(am.auth.confirmPassword, 'new-password-1');
+      press(am.auth.resetPassword);
+    };
+    for (const key of ['resetLinkWrong', 'resetLinkExpired'] as const) {
+      save({ error: en.auth.server[key], status: 422 });
+      await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(am.auth.server[key]));
+      expect(screen.getByRole('link', { name: am.auth.requestNewLink })).toHaveAttribute('href', '/forgot-password');
+      expect(english()).toBeNull();
+    }
+    save({ error: en.auth.server.passwordShort, status: 422 });
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(am.auth.server.passwordShort));
+    expect(screen.queryByRole('link', { name: am.auth.requestNewLink })).toBeNull();
+    window.history.pushState({}, '', '/');
   });
 
   it('keeps the Google button in step with the language', async () => {
