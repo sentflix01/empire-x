@@ -2,6 +2,7 @@
 import { useSearchParams } from 'next/navigation';
 import { apiErrorMessage } from "@/lib/apiErrorMessage";
 import { serverText } from '@/lib/serverText';
+import en from '@/locales/en.json';
 import Link from 'next/link';
 import React, { useState } from "react";
 import client from "@/lib/api/client";
@@ -12,6 +13,9 @@ import { Lock, Loader2, AlertTriangle } from "lucide-react";
 import AuthLayout from "@/components/AuthLayout";
 import { useTranslation } from "react-i18next";
 import ErrorBoundary from '@/components/ErrorBoundary';
+
+/** The API's answers that only a new link can solve. */
+const DEAD_LINK: string[] = [en.auth.server.resetLinkWrong, en.auth.server.resetLinkExpired];
 
 function ResetPassword() {
   const { t } = useTranslation();
@@ -35,7 +39,7 @@ function ResetPassword() {
       await client.post('/api/auth/reset-password', { token: resetToken, password: newPassword }, { headers: { 'X-Account-Mode': 'real' } });
       window.location.href = '/login';
     } catch (err) {
-      setError(serverText(t, apiErrorMessage(err, t('auth.resetFailed'))));
+      setError(apiErrorMessage(err, t('auth.resetFailed')));
     } finally {
       setLoading(false);
     }
@@ -52,7 +56,10 @@ function ResetPassword() {
 
   return (
     <AuthLayout icon={Lock} title={t('auth.resetTitle')} subtitle={t('auth.resetSubtitle')}>
-      {error && <div role="alert" className="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">{error}</div>}
+      {error && <div role="alert" className="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
+        {serverText(t, error)}
+        {DEAD_LINK.includes(error) && <Link href="/forgot-password" className="mt-1 block font-medium underline">{t('auth.requestNewLink')}</Link>}
+      </div>}
       <form onSubmit={handleSubmit} className="space-y-4">
         <div data-page-guide="reset-password" className="space-y-2">
           <Label htmlFor="password">{t('auth.newPassword')}</Label>

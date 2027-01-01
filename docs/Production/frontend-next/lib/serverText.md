@@ -15,6 +15,6 @@ Looks `message` up among the values of `auth.server` in `locales/en.json`. Known
 
 ## 4. What does it touch?
 
-**Used by:** `views/Login.tsx`, `views/Register.tsx`, `views/ResetPassword.tsx`, `components/auth/AgeAndTermsForm.tsx`
+**Used by:** `views/Login.tsx`, `views/Register.tsx`, `views/ResetPassword.tsx`, `views/AccountSettings.tsx`, `components/auth/AgeAndTermsForm.tsx`
 
 **Source:** `frontend-next/lib/serverText.ts`
