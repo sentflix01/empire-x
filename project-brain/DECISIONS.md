@@ -5817,3 +5817,19 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
   from the category or the name (a guess can be wrong, and the owner's words are public).
 - **How to reverse:** remove `TypeReminder` from `frontend-next/views/MyBusiness.tsx`; no data changed.
 - **Tests:** `frontend-next/test/business/myBusiness.test.tsx`.
+
+### 2027-01-01 — Gift card emails in the buyer's language
+
+- **Status:** Accepted (owner, 1 Jan 2027: "translate the gift card emails to Amharic"). Keeping the language with the order is
+  Proposed (owner to confirm).
+- **Decision owner:** Project owner
+- **Problem:** The server did not know which language a buyer uses. The code is emailed later, when the business confirms the
+  payment, so the buyer's browser is no longer there to ask.
+- **Decision:** the buying window sends the language in use; `en` or `am` is kept in `orders.buyer_language` (migrate148) and all
+  four emails about a gift order are written in it. Without one (older orders) they are in English. The language is
+  not sent to the seller's app with the order and is cleared when the buyer deletes their account. The texts are in
+  `backend/lib/giftEmails.ts`, not in the translation workbook, which only feeds the website.
+- **Options rejected:** both languages in every email (long, and the code is harder to find); the browser's `Accept-Language`
+  (many people use the app in Amharic on an English phone); a language setting on the account (guests have no account).
+- **How to reverse:** pass `'en'` in `emailGiftBuyer` (`backend/routes/directOrders.ts`); the column can stay or be dropped.
+- **Tests:** `backend/__tests__/giftEmails.test.ts`, `backend/test/db/giftCards.db.test.js`, `frontend-next/test/gifts/giftLanguage.test.tsx`.

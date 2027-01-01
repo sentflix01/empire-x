@@ -1,5 +1,13 @@
 # Project Brain Changelog
 
+## 2027-01-01 — Gift card emails in Amharic
+
+- The buyer's four emails (order received, the gift code, payment not received, order expired) are written in the language
+  they ordered in, English or Amharic (`backend/lib/giftEmails.ts`). English wording is unchanged.
+- The code is sent later, when the business confirms the payment, so the language is kept with the order
+  (`orders.buyer_language`, migrate148). Older orders get English. See DECISIONS 2027-01-01.
+- Still English: every other order email, and the notifications in the app. A native speaker should read the Amharic.
+
 ## 2027-01-01 — Gift cards and packages in Amharic
 
 - 106 lines approved (owner, 1 Jan 2027): the gift card part of Edit in My business (selling, using a code, sold codes), the

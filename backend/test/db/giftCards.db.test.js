@@ -7,7 +7,7 @@
  * and emailed (only its hash is stored); the owner redeems at the visit and a
  * code can never be overdrawn, even by two uses at once.
  */
-jest.mock('../../utils/mailer', () => ({ sendCustomEmail: jest.fn().mockResolvedValue(undefined) }));
+jest.mock('../../utils/mailer', () => ({ ...jest.requireActual('../../utils/mailer'), sendCustomEmail: jest.fn().mockResolvedValue(undefined) }));
 
 const request = require('supertest');
 const express = require('express');
@@ -153,6 +153,41 @@ describe('at the counter', () => {
     expect(fresh).not.toBe(code);
     expect((await request(app).post(`/api/businesses/${spa}/gift-codes/lookup`).set(auth(owner)).send({ code })).status).toBe(404);
     expect((await request(app).post(`/api/businesses/${spa}/gift-codes/lookup`).set(auth(owner)).send({ code: fresh })).status).toBe(200);
+  });
+
+  it('every email about the order comes in the language the buyer ordered in (migrate148)', async () => {
+    const mails = async (email, n) => {
+      const sent = () => sendCustomEmail.mock.calls.filter(([to]) => to === email);
+      for (let i = 0; i < 40 && sent().length < n; i += 1) await new Promise((r) => setTimeout(r, 50));
+      return sent();
+    };
+    const body = buyer('am', { offer_id: card, recipient_name: 'ሰላም', language: 'am' });
+    const { order } = (await request(app).post('/api/direct-orders/gifts').send(body)).body;
+    expect(order.buyer_language).toBeUndefined();
+    expect((await mails(body.buyer_email, 1))[0][1]).toMatch(/^ትዕዛዝዎ፦/);
+    // The language is for the emails only: the seller's app does not get it.
+    const list = await request(app).get('/api/orders').set(auth(owner)).query({ seller_id: owner.id, limit: 100 });
+    expect(list.body.orders.find((o) => o.id === order.id)).not.toHaveProperty('buyer_language');
+    await pool.query("UPDATE orders SET status='payment_reported' WHERE id=$1", [order.id]);
+    expect((await request(app).post(`/api/direct-orders/${order.id}/reject-payment`).set(auth(owner))).status).toBe(200);
+    expect((await mails(body.buyer_email, 2))[1][1]).toMatch(/^ክፍያው አልደረሰም፦/);
+    expect((await request(app).post(`/api/direct-orders/${order.id}/confirm-payment`).set(auth(owner))).status).toBe(200);
+    const code = (await mails(body.buyer_email, 3))[2];
+    expect(code[1]).toMatch(/^የስጦታ ኮድዎ፦/);
+    expect(code[2]).toMatch(/[A-HJ-KM-NP-Z2-9]{4}-[A-HJ-KM-NP-Z2-9]{4}-[A-HJ-KM-NP-Z2-9]{4}/);
+    expect(code[2]).toContain('(ለሰላም)');
+
+    const late = buyer('late', { offer_id: card, language: 'am' });
+    const expiring = (await request(app).post('/api/direct-orders/gifts').send(late)).body.order;
+    await pool.query("UPDATE orders SET payment_expires_at = NOW() - INTERVAL '1 minute' WHERE id=$1", [expiring.id]);
+    await require('../../routes/directOrders').expireStaleDirectOrders();
+    expect((await mails(late.buyer_email, 2))[1][1]).toMatch(/^የትዕዛዙ ጊዜ አልፏል፦/);
+
+    // Anything but a language the emails are written in is not kept, and the emails are in English.
+    const other1 = buyer('xx', { offer_id: card, language: 'xx' });
+    const plain = (await request(app).post('/api/direct-orders/gifts').send(other1)).body.order;
+    expect((await pool.query('SELECT buyer_language FROM orders WHERE id=$1', [plain.id])).rows[0].buyer_language).toBeNull();
+    expect((await mails(other1.buyer_email, 1))[0][1]).toMatch(/^Your order:/);
   });
 
   it('the owner list shows last 4 characters only', async () => {

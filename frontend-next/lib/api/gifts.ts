@@ -22,7 +22,7 @@ export async function listGiftOffers(businessId: string): Promise<{ enabled: boo
   return { enabled: data?.enabled === true, offers: Array.isArray(data?.offers) ? data.offers : [] };
 }
 
-export async function buyGift(body: { offer_id: string; buyer_name: string; buyer_phone: string; buyer_email: string; recipient_name?: string }) {
+export async function buyGift(body: { offer_id: string; buyer_name: string; buyer_phone: string; buyer_email: string; recipient_name?: string; language?: 'en' | 'am' }) {
   const { data } = await client.post('/api/direct-orders/gifts', body);
   return data as { access_token: string; order: Record<string, unknown> };
 }
