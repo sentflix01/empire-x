@@ -19,7 +19,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import PersonalProfile from "@/components/profile/PersonalProfile";
-import BusinessProfile from "@/components/profile/BusinessProfile";
+import BusinessTabs from "@/components/profile/BusinessTabs";
+import { ownerFeedCards } from '@/lib/feedBusiness';
 import ClosingNotice from '@/components/business/ClosingNotice';
 import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import { businessTypeLabel } from '@/lib/businessTypeLabel';
@@ -48,6 +49,8 @@ function Profile() {
   // Without an account only the business is shown; personal profiles need sign-in.
   // Nor is there a business view of someone without a business: it was an empty page (owner, 1 Jan 2027).
   const view = !user ? 'business' : profileViewMode === 'business' && hasBusinessView ? 'business' : 'personal';
+  // The same businesses as the cards people see in the Business feed.
+  const [cards, setCards] = useState<Array<Record<string, any>>>([]);
   const [selectedBizId, setSelectedBizId] = useState<string | null>(null);
   const [linkUnavailable, setLinkUnavailable] = useState(false);
   const [tickerOn, setTickerOn] = useState(false);
@@ -150,11 +153,9 @@ function Profile() {
         }
       }
       setBusinesses(mergedBusinesses);
-      // My business links to one business: /profile?view=business&business=<id>.
-      const linkedId = searchParams.get('business');
-      const linked = mergedBusinesses.find(b => b.id === linkedId);
-      // Hidden or gone: say so instead of quietly showing another business (audit PB-11).
-      setLinkUnavailable(Boolean(linkedId) && !linked);
+      setCards(ownerFeedCards(bizList, showroomList));
+      // The linked business at once, so its page never starts with another one's name.
+      const linked = mergedBusinesses.find(b => b.id === searchParams.get('business'));
       if (mergedBusinesses.length > 0) setSelectedBizId((linked ?? mergedBusinesses[0]).id);
     } catch (err) {
       const message = err instanceof Error ? err.message : String((err as { error?: unknown })?.error ?? '');
@@ -165,6 +166,18 @@ function Profile() {
     }
     setLoading(false);
   };
+
+  // One business's full page: /profile?view=business&business=<id>. Without it the Business view shows the cards.
+  const linkedId = searchParams.get('business');
+  const linkedExists = businesses.some(b => b.id === linkedId);
+  useEffect(() => {
+    if (loading) return;
+    // Hidden or gone: say so instead of quietly showing another business (audit PB-11).
+    setLinkUnavailable(Boolean(linkedId) && !linkedExists);
+    if (linkedExists) setSelectedBizId(linkedId);
+  }, [linkedId, linkedExists, loading]);
+  const showBusinessPage = (businessId: string | null) =>
+    router.push(`${pathname}?view=business${businessId ? `&business=${encodeURIComponent(businessId)}` : ''}`, { scroll: false });
 
   const handleFlip = () => {
     if (businesses.length === 0 && !profile?.has_business_profile) return;
@@ -415,7 +428,8 @@ function Profile() {
                             {businesses.map(b => (
                               <button
                                 key={b.id}
-                                onClick={() => { setSelectedBizId(b.id); setLinkUnavailable(false); }}
+                                aria-pressed={b.id === selectedBizId}
+                                onClick={() => { setSelectedBizId(b.id); setLinkUnavailable(false); if (linkedExists) showBusinessPage(b.id); }}
                                 className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all shrink-0 ${
                                   b.id === selectedBizId
                                     ? "text-white shadow-sm"
@@ -468,7 +482,8 @@ function Profile() {
                   {selectedBusiness?.id && !String(selectedBusiness.id).startsWith('showroom-') && (
                     <ClosingNotice businessId={selectedBusiness.id} className="mb-4" />
                   )}
-                  <BusinessProfile profile={profile} business={selectedBusiness} user={user} isOwner={isOwner} />
+                  <BusinessTabs profile={profile} businesses={businesses} cards={cards} selected={selectedBusiness} pageOpen={linkedExists}
+                    onShowCards={() => showBusinessPage(null)} user={user} isOwner={isOwner} />
                 </>
               )}
             </motion.div>

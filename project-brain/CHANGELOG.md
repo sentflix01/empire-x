@@ -1,5 +1,11 @@
 # Project Brain Changelog
 
+## 2027-01-01 — Posts and About on the business profile
+
+- The Business view of a profile has the same two buttons as Personal. Posts lists each business as its Business feed card; About has the person
+  and each business apart. See DECISIONS 2027-01-01 "Posts and About on the Business view of a profile".
+- The new lines are in the translation workbooks and show in English until their Amharic is approved.
+
 ## 2027-01-01 — Order, booking and request emails in Amharic
 
 - Every email to a customer about an order is written in the language they ordered in: orders, menu orders, rooms, rentals, tours,

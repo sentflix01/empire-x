@@ -1002,6 +1002,14 @@
   },
   "profile": {
     "businessesHeading": "Businesses",
+    "seeFullPage": "See full page",
+    "aboutMe": "About me",
+    "aboutOwner": "About the owner",
+    "onlyYouSee": "Only you can see this business right now.",
+    "onlyMembersSee": "Only signed-in people can see this business.",
+    "identityChecked": "Nodbusiness checked this person's identity. It did not check their businesses.",
+    "aboutEmptyOwner": "Nothing here yet. On Personal, tap Edit to add your skills, experience and education.",
+    "aboutEmpty": "Nothing here yet.",
     "linkedBusinessUnavailable": "The business in this link is not available right now.",
     "notFound": "Profile not found",
     "notFoundSubtitle": "This user hasn't set up their profile yet.",
@@ -4607,7 +4615,7 @@
       },
       "profileBusinessTab": {
         "title": "Business profile",
-        "description": "This is your business as customers see it. To change its details, tap Edit. To run it, open My business."
+        "description": "Posts shows each business as people see it in the Business feed. Tap one to open its full page. About tells about you and about each business."
       },
       "profileEditBtn": {
         "title": "Edit your profile",

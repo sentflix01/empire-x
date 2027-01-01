@@ -20,7 +20,7 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(h.query),
 }));
 vi.mock('@/lib/AuthContext', () => ({ useAuth: () => ({ user: h.user, authChecked: true, refreshHasBusiness: vi.fn() }) }));
-vi.mock('@/lib/ProfileViewContext', () => ({ useProfileView: () => ({ profileViewMode: h.view, setProfileViewMode: vi.fn(), profileViewTokens: { activeTabClass: '' } }) }));
+vi.mock('@/lib/ProfileViewContext', async (original) => ({ ...(await original<object>()), useProfileView: () => ({ profileViewMode: h.view, setProfileViewMode: vi.fn(), profileViewTokens: { activeTabClass: '' } }) }));
 vi.mock('@/lib/messaging', () => ({ useStartChat: () => ({ start: vi.fn(), busy: false }) }));
 vi.mock('@/lib/useFeatureFlag', () => ({ useFeatureFlag: () => false }));
 vi.mock('@/lib/api/entities', () => ({
@@ -105,7 +105,7 @@ describe('the one owner button on the profile', () => {
     h.query = 'view=business&business=hidden';
     render(<Profile />);
     expect(await screen.findByText('The business in this link is not available right now.')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Phone Shop/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^PPhone Shop$/ }));
     expect(screen.queryByText('The business in this link is not available right now.')).toBeNull();
   });
 });
@@ -123,7 +123,7 @@ describe('who sees what on a profile', () => {
     h.query = 'view=business&business=cafe';
     h.sites = [{ id: 's1', business_id: 'cafe', title: 'Old Website Name', description: 'Fresh coffee', status: 'published', slug: 'x' }];
     render(<Profile />);
-    expect(await screen.findByRole('heading', { name: 'Second Cafe' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Second Cafe' })).toBeInTheDocument();
     expect(screen.getByText('Fresh coffee')).toBeInTheDocument();
     expect(screen.queryByText(/Old Website Name/)).toBeNull();
   });
@@ -131,7 +131,7 @@ describe('who sees what on a profile', () => {
   it('without an account a public business opens, but never the person', async () => {
     Object.assign(h, { user: null, params: { id: 'u1' }, view: 'personal', profile: { ...h.profile, bio: 'Private words' } });
     const page = render(<Profile />);
-    expect(await screen.findByRole('heading', { name: 'Second Cafe' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Second Cafe' })).toBeInTheDocument();
     expect(screen.getByText('Businesses')).toBeInTheDocument();
     expect(screen.queryByText('Private words')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Personal' })).toBeNull();

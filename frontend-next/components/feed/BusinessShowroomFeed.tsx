@@ -168,22 +168,24 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
     ? biz.business_id
     : (!biz.showroom_slug && typeof biz.id === 'string' ? biz.id : null);
   const stories = useStories();
+  // Opens this business's full page, not the owner's first business (owner, 1 Jan 2027).
+  const profilePath = `/profile/${ownerId}?view=business${businessIdForCard ? `&business=${encodeURIComponent(businessIdForCard)}` : ''}`;
   const visitPath = showroomSlug
     ? `/showroom/${showroomSlug}`
     : showroomId
       ? `/showrooms/${showroomId}`
-      : `/profile/${ownerId}?view=business`;
+      : profilePath;
   const qrUrl = typeof window !== 'undefined'
     ? showroomSlug
       ? `${window.location.origin}/showroom/${showroomSlug}`
       : showroomId
         ? `${window.location.origin}/showrooms/${showroomId}`
-        : `${window.location.origin}/profile/${ownerId}?view=business`
+        : `${window.location.origin}${profilePath}`
     : showroomSlug
       ? `https://nodbusiness.vercel.app/showroom/${showroomSlug}`
       : showroomId
         ? `https://nodbusiness.vercel.app/showrooms/${showroomId}`
-        : `https://nodbusiness.vercel.app/profile/${ownerId}?view=business`;
+        : `https://nodbusiness.vercel.app${profilePath}`;
 
   // "Message" opens the business chat (shown as the business), with the site as context.
   const chat = useStartChat();
@@ -208,6 +210,8 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
                 backgroundSize: '12px 12px',
               }} />
             </div>}
+        {/* Tapping the cover opens the business; the name and Visit are the links for keyboards and screen readers. */}
+        {!preview && <Link href={visitPath} aria-hidden="true" tabIndex={-1} className="absolute inset-0" />}
         <span data-testid="biz-category" className="absolute top-2 right-2 flex max-w-[50%] items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium text-white bg-black/35 backdrop-blur-sm">
           <CatIcon className="w-3 h-3 shrink-0" aria-hidden="true" />
           <span className="truncate">{businessTypeLabel(biz, t) || t('nav.business')}</span>
@@ -333,13 +337,15 @@ export function BusinessFeedCard({ biz, ownerName, ownerAvatarUrl, ownerIsVerifi
           </div>
         </div>
         {/* Fixed rows (name, owner, tagline, address) so every card is the same height. */}
-        <h3 className="biz-text mt-2 h-6 truncate font-display text-base font-bold leading-6" style={{ ...themeTextStyle(color) }} title={bizName}>{bizName}</h3>
+        <h3 className="biz-text mt-2 h-6 truncate font-display text-base font-bold leading-6" style={{ ...themeTextStyle(color) }} title={bizName}>
+          {preview ? bizName : <Link href={visitPath} className="block truncate hover:underline">{bizName}</Link>}
+        </h3>
         {/* Owner identity */}
-        <div className="flex h-5 items-center">
+        <div className="flex h-6 items-center">
         {ownerName && (
           <Link
             href={`/profile/${ownerId}`}
-            className="flex items-center gap-1 mt-0.5 group w-fit"
+            className="flex h-6 items-center gap-1 group w-fit"
             onClick={e => e.stopPropagation()}
           >
             {ownerAvatarUrl ? (

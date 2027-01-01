@@ -5924,3 +5924,23 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
   https://developers.facebook.com/documentation/business-messaging/whatsapp/business-scoped-user-ids.md, https://cloud.google.com/identity-platform/pricing
 - **Set-up:** `docs/operations/PHONE_SIGN_IN.md`. **Tests:** `backend/test/db/phoneAuth.db.test.js`,
   `backend/__tests__/phoneNumber.test.ts`, `frontend-next/test/phoneSignIn.test.tsx`.
+
+### 2027-01-01 — Posts and About on the Business view of a profile
+
+- **Status:** Accepted (owner, 1 Jan 2027: the idea for both buttons, then "Build step 1"). Points marked *Proposed* are for the owner to confirm.
+- **Decision owner:** Project owner
+- **Problem:** Personal had Posts and About; Business was one long page that showed one business at a time.
+- **Decision:**
+  1. **Posts** shows every business as its card in the Business feed: the same component and data (`ownerFeedCards` in `lib/feedBusiness.ts`),
+     so it is what visitors see. The card opens the website, or the business's full page on the profile when it has none.
+  2. A full page has its own address, `/profile/<person>?view=business&business=<id>`. Without `business` the cards show. Links from feed cards, the
+     Businesses page and post headers now name the business; before, they opened the owner's first one.
+  3. The cover and name on a feed card are links too, everywhere the card is used.
+  4. **About** has two parts. About me: what the person wrote on Personal, and what the identity check covered. My Businesses: each business with its
+     own contact, hours, legal details, return policy and reviews, one open at a time.
+  5. *Proposed:* without an account only the businesses show, never the person (platform model decisions §7).
+  6. *Proposed:* the owner sees a note on a business that others cannot see, or that only signed-in people can see.
+- **Not included (next steps, not approved yet):** certificates and awards, a readiness checklist for the owner, checked certificates and earned
+  rewards. The audit of 31 Dec 2026 advised against awards because they cannot be checked; the owner decides at the next step.
+- **How to reverse:** revert the change; no data changed.
+- **Related documentation:** `docs/product/SELLER_HANDBOOK.md`. Tests: `frontend-next/test/profile/businessTabs.test.tsx`.
