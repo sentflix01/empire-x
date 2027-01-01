@@ -50,7 +50,7 @@ export async function atomicWalletOp(
   amount: number,
   description: string,
   reference: string | null = null,
-  auditContext: { actor_id?: string; actor_email?: string; ip?: string; ua?: string } = {},
+  auditContext: { actor_id?: string; actor_email?: string | null; ip?: string; ua?: string } = {},
 ): Promise<{ wallet: Record<string,unknown>; transaction: Record<string,unknown> }> {
   if (parseAmount(amount) === null) throw Object.assign(new Error(`Invalid wallet amount: ${String(amount)}`), { code: 'INVALID_AMOUNT' });
   const delta = CREDIT_TYPES.has(type) ? amount : -amount;

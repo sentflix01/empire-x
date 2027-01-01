@@ -256,6 +256,8 @@ on 2026-12-05.)
 | **Chapa** | ⬜ Not evidenced | Subscription payments (ETB) |
 | **Stripe** | ⬜ Not evidenced | Subscription payments (USD) |
 | **Google (Gmail API or SMTP, Gemini, Sign-in)** | ⬜ Not evidenced | Email, AI, sign-in |
+| **Telegram** | ⬜ Not evidenced | Notifications when connected; phone sign-in when its flag is on |
+| **Meta (WhatsApp)** | ⬜ Not evidenced | Phone sign-in when its flag is on |
 | **Sentry** | ⬜ Not evidenced | Error monitoring |
 
 Owner action: record each vendor's DPA (click-through or signed) with its date.

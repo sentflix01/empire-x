@@ -142,6 +142,9 @@ const DEFAULT_FLAGS = {
   quick_actions:         { enabled: true,  rollout: 100, description: 'Quick actions: signed-in people get a round + button above the AI Assistant with a short menu (owners: Orders, Add a product, Create a post, Edit website, Analytics; others: Create a post, Add a story, New message, Start a business) and the Page guide inside it. Off: the Page guide button comes back in its place' },
   // Language picker in the top bar (DECISIONS 2026-11-26). Off hides it; English ⇄ Amharic stays in Settings.
   language_picker:       { enabled: true,  rollout: 100, description: 'Top-bar language picker: by country or by language, with flags, suggestions from location (with consent) or profile/browser. Only English and Amharic translate the app today. Off: hidden; the English ⇄ Amharic switch stays in Settings' },
+  // Phone sign-up (DECISIONS 2027-01-01). Off also stops sign-in that way: an account with no email then cannot be opened.
+  phone_signup_telegram: { enabled: false, rollout: 0,   description: 'Sign up and sign in with a phone number shared by Telegram. Needs TELEGRAM_LOGIN_CLIENT_ID and TELEGRAM_LOGIN_CLIENT_SECRET. Off: hidden, and accounts made with Telegram cannot sign in unless they added an email' },
+  phone_signup_whatsapp: { enabled: false, rollout: 0,   description: 'Sign up and sign in by sending a WhatsApp message and tapping a matching number. Needs the WHATSAPP_* settings. Off: hidden, and accounts made with WhatsApp cannot sign in unless they added an email' },
   // Business webhooks and API keys (DECISIONS 2026-12-09 App batch, decision 6; NB-003, NB-034).
   // Nothing sends webhooks or accepts keys yet, so creating them is off until they are built.
   business_integrations: { enabled: false, rollout: 0,   description: 'Business webhooks and API keys: create and update endpoints. Off: they answer 503 FEATURE_DISABLED; existing rows are kept and can still be listed and revoked' },

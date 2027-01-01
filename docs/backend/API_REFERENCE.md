@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **611** across **72** mounted modules · Generated: 2026-12-31
+> Endpoints: **621** across **74** mounted modules · Generated: 2027-01-01
 
 | Legend | Meaning |
 |---|---|
@@ -59,6 +59,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`moderation`](#moderation--reports-and-the-moderation-queue) (4)
 - [`notifications`](#notifications--notifications) (7)
 - [`orders`](#orders--orders-stripe--chapa-payments-webhooks) (11)
+- [`phoneAuth`](#phoneauth--sign-up-and-sign-in-with-a-phone-number-free-of-message-costs) (8)
 - [`polls`](#polls--polls) (2)
 - [`posts`](#posts--social-feed-posts) (19)
 - [`privateFiles`](#privatefiles--get-apiprivate-filesexpiressignature--local-development-only) (1)
@@ -89,6 +90,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 - [`verification`](#verification--verification) (8)
 - [`waitingList`](#waitinglist--the-waiting-list-website-section-pro-decisions) (6)
 - [`wallet`](#wallet--wallet-management) (9)
+- [`whatsappWebhook`](#whatsappwebhook--messages-from-whatsapp-meta-cloud-api-for-phone-sign-in-libwhatsapplogints) (2)
 - [`wishlists`](#wishlists--wishlists) (14)
 
 
@@ -164,16 +166,16 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `POST` | `/api/auth/google/complete` | 🌐 public | routes/auth.ts:1160 |
 | `POST` | `/api/auth/confirm-age` | 🔒 auth | routes/auth.ts:1223 |
 | `GET` | `/api/auth/me` | 🔒 auth | routes/auth.ts:1289 |
-| `GET` | `/api/auth/me/export` | 🔒 auth | routes/auth.ts:1340 |
-| `GET` | `/api/auth/me/deletion-summary` | 🔒 auth | routes/auth.ts:1353 |
-| `DELETE` | `/api/auth/me` | 🔒 auth | routes/auth.ts:1365 |
-| `POST` | `/api/auth/forgot-password` | 🌐 public | routes/auth.ts:1419 |
-| `POST` | `/api/auth/reset-password` | 🌐 public | routes/auth.ts:1455 |
-| `PUT` | `/api/auth/update-name` | 🔒 auth | routes/auth.ts:1506 |
-| `PUT` | `/api/auth/change-password` | 🔒 auth | routes/auth.ts:1528 |
-| `POST` | `/api/auth/refresh` | 🌐 public | routes/auth.ts:1567 |
-| `POST` | `/api/auth/logout` | 🌐 public | routes/auth.ts:1656 |
-| `POST` | `/api/auth/logout-all` | 🔒 auth | routes/auth.ts:1696 |
+| `GET` | `/api/auth/me/export` | 🔒 auth | routes/auth.ts:1342 |
+| `GET` | `/api/auth/me/deletion-summary` | 🔒 auth | routes/auth.ts:1355 |
+| `DELETE` | `/api/auth/me` | 🔒 auth | routes/auth.ts:1367 |
+| `POST` | `/api/auth/forgot-password` | 🌐 public | routes/auth.ts:1421 |
+| `POST` | `/api/auth/reset-password` | 🌐 public | routes/auth.ts:1457 |
+| `PUT` | `/api/auth/update-name` | 🔒 auth | routes/auth.ts:1508 |
+| `PUT` | `/api/auth/change-password` | 🔒 auth | routes/auth.ts:1530 |
+| `POST` | `/api/auth/refresh` | 🌐 public | routes/auth.ts:1569 |
+| `POST` | `/api/auth/logout` | 🌐 public | routes/auth.ts:1658 |
+| `POST` | `/api/auth/logout-all` | 🔒 auth | routes/auth.ts:1698 |
 
 ## bannerSlides — GET  /api/banner-slides                — public: the active slides in order, at most MAX_ACTIVE.
 
@@ -401,16 +403,16 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `POST` | `/api/direct-orders/school-application` | ⚪ optional | routes/directOrders.ts:2031 |
 | `POST` | `/api/direct-orders/gifts` | ⚪ optional | routes/directOrders.ts:2111 |
 | `POST` | `/api/direct-orders/memberships` | 🔒 auth | routes/directOrders.ts:2169 |
-| `POST` | `/api/direct-orders/:id/resend-gift-code` | 🔒 auth | routes/directOrders.ts:2230 |
-| `POST` | `/api/direct-orders/appointments` | ⚪ optional | routes/directOrders.ts:2280 |
-| `POST` | `/api/direct-orders/link/:token/cancel` | 🌐 public | routes/directOrders.ts:2500 |
-| `POST` | `/api/direct-orders/:id/cancel-booking` | 🔒 auth | routes/directOrders.ts:2508 |
-| `POST` | `/api/direct-orders/:id/attended` | 🔒 auth | routes/directOrders.ts:2522 |
-| `POST` | `/api/direct-orders/:id/no-show` | 🔒 auth | routes/directOrders.ts:2538 |
-| `POST` | `/api/direct-orders/:id/set-price` | 🔒 auth | routes/directOrders.ts:2556 |
-| `POST` | `/api/direct-orders/:id/decline-request` | 🔒 auth | routes/directOrders.ts:2618 |
-| `GET` | `/api/direct-orders/link/:token/receipt` | 🌐 public | routes/directOrders.ts:2660 |
-| `GET` | `/api/direct-orders/:id/receipt` | 🔒 auth | routes/directOrders.ts:2668 |
+| `POST` | `/api/direct-orders/:id/resend-gift-code` | 🔒 auth | routes/directOrders.ts:2232 |
+| `POST` | `/api/direct-orders/appointments` | ⚪ optional | routes/directOrders.ts:2282 |
+| `POST` | `/api/direct-orders/link/:token/cancel` | 🌐 public | routes/directOrders.ts:2502 |
+| `POST` | `/api/direct-orders/:id/cancel-booking` | 🔒 auth | routes/directOrders.ts:2510 |
+| `POST` | `/api/direct-orders/:id/attended` | 🔒 auth | routes/directOrders.ts:2524 |
+| `POST` | `/api/direct-orders/:id/no-show` | 🔒 auth | routes/directOrders.ts:2540 |
+| `POST` | `/api/direct-orders/:id/set-price` | 🔒 auth | routes/directOrders.ts:2558 |
+| `POST` | `/api/direct-orders/:id/decline-request` | 🔒 auth | routes/directOrders.ts:2620 |
+| `GET` | `/api/direct-orders/link/:token/receipt` | 🌐 public | routes/directOrders.ts:2662 |
+| `GET` | `/api/direct-orders/:id/receipt` | 🔒 auth | routes/directOrders.ts:2670 |
 
 ## docs — docs
 
@@ -557,10 +559,10 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 |---|---|---|---|
 | `GET` | `/livez` | 🌐 public | index.ts:132 |
 | `GET` | `/readyz` | 🌐 public | index.ts:133 |
-| `GET` | `/api/health` | ⚪ optional | index.ts:349 |
-| `GET` | `/health` | ⚪ optional | index.ts:349 |
-| `GET` | `/api/metrics` | 👑 admin | index.ts:432 |
-| `GET` | `/metrics` | 👑 admin | index.ts:432 |
+| `GET` | `/api/health` | ⚪ optional | index.ts:351 |
+| `GET` | `/health` | ⚪ optional | index.ts:351 |
+| `GET` | `/api/metrics` | 👑 admin | index.ts:436 |
+| `GET` | `/metrics` | 👑 admin | index.ts:436 |
 
 ## internalJobs — run scheduled jobs on request.
 
@@ -676,7 +678,7 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `POST` | `/api/auth/mfa/enable` | 🔒 auth | routes/mfa.ts:136 |
 | `POST` | `/api/auth/mfa/disable` | 🔒 auth | routes/mfa.ts:156 |
 | `POST` | `/api/auth/mfa/email-code` | 🔒 auth | routes/mfa.ts:191 |
-| `POST` | `/api/auth/mfa/recovery-codes` | 🔒 auth | routes/mfa.ts:218 |
+| `POST` | `/api/auth/mfa/recovery-codes` | 🔒 auth | routes/mfa.ts:221 |
 
 ## moderation — Reports and the moderation queue
 
@@ -714,6 +716,19 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `POST` | `/api/orders/checkout/chapa` | 🌐 public | routes/orders.ts:798 |
 | `GET` | `/api/orders/chapa/status/:tx_ref` | 🔒 auth | routes/orders.ts:805 |
 | `GET` | `/api/orders/chapa/verify/:tx_ref` | 🌐 public | routes/orders.ts:818 |
+
+## phoneAuth — sign up and sign in with a phone number, free of message costs
+
+| Method | Path | Auth | Source |
+|---|---|---|---|
+| `GET` | `/api/auth/phone/options` | 🌐 public | routes/phoneAuth.ts:110 |
+| `POST` | `/api/auth/phone/telegram/start` | 🌐 public | routes/phoneAuth.ts:123 |
+| `POST` | `/api/auth/phone/telegram/callback` | 🌐 public | routes/phoneAuth.ts:132 |
+| `POST` | `/api/auth/phone/whatsapp/start` | 🌐 public | routes/phoneAuth.ts:165 |
+| `POST` | `/api/auth/phone/whatsapp/status` | 🌐 public | routes/phoneAuth.ts:178 |
+| `POST` | `/api/auth/phone/complete` | 🌐 public | routes/phoneAuth.ts:198 |
+| `POST` | `/api/auth/phone/add-email` | 🔒 auth | routes/phoneAuth.ts:251 |
+| `POST` | `/api/auth/phone/add-email/verify` | 🔒 auth | routes/phoneAuth.ts:284 |
 
 ## polls — polls
 
@@ -1043,6 +1058,13 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 | `GET` | `/api/wallet/topup/chapa/sandbox` | 🌐 public | routes/wallet.ts:210 |
 | `GET` | `/api/wallet/topup/chapa/verify/:tx_ref` | 🌐 public | routes/wallet.ts:227 |
 | `POST` | `/api/wallet/topup/stripe` | 🔒 auth | routes/wallet.ts:299 |
+
+## whatsappWebhook — messages from WhatsApp (Meta Cloud API), for phone sign-in (lib/whatsappLogin.ts).
+
+| Method | Path | Auth | Source |
+|---|---|---|---|
+| `GET` | `/api/webhooks/whatsapp/` | 🌐 public | routes/whatsappWebhook.ts:13 |
+| `POST` | `/api/webhooks/whatsapp/` | 🌐 public | routes/whatsappWebhook.ts:19 |
 
 ## wishlists — wishlists
 

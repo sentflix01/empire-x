@@ -2174,7 +2174,9 @@ router.post('/memberships', guestLimiter, requireAuth, async (req: Request, res:
   // Taken only for the transaction: the checks before it use connections of their own.
   let db: PoolClient | null = null;
   try {
-    const { rows: [me] } = await pool.query<{ email: string }>('SELECT email FROM users WHERE id=$1', [req.user!.id]);
+    const { rows: [me] } = await pool.query<{ email: string | null }>('SELECT email FROM users WHERE id=$1', [req.user!.id]);
+    // An account made with a phone may have no email; the reminders and receipts go there.
+    if (!me?.email) { apiError.validationError(res, 'Add an email to your account in Settings first'); return; }
     const contact = buyerContact(res, { buyer_name: body.buyer_name, buyer_phone: body.buyer_phone, buyer_email: me?.email });
     if (!contact) return;
     const { rows: [site] } = await pool.query(

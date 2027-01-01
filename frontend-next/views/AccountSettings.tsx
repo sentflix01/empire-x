@@ -19,6 +19,7 @@ import { Switch } from '@/components/ui/switch';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
 import TwoFactorSettings from '@/components/settings/TwoFactorSettings';
+import SignInPhone from '@/components/settings/SignInPhone';
 
 function ChangePasswordForm() {
   const { t } = useTranslation();
@@ -181,6 +182,7 @@ function AccountSettingsView() {
             <p className="text-[11px] font-medium text-muted-foreground mb-0.5">{t('checkout.email')}</p>
             <p className="text-sm font-semibold">{userEmail || '—'}</p>
           </div>
+          <SignInPhone />
           <div className="px-4 py-3.5">
             <p className="text-[11px] font-medium text-muted-foreground mb-0.5">{t('account.displayName')}</p>
             <p className="text-sm font-semibold">{profile?.display_name || displayName || '—'}</p>
