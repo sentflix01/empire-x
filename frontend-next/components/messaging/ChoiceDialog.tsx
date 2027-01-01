@@ -5,6 +5,7 @@
  */
 import React, { useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
+import { useTranslation } from 'react-i18next';
 
 export interface Choice { label: string; value: string; destructive?: boolean }
 
@@ -15,6 +16,7 @@ export default function ChoiceDialog({ title, description, choices, onChoose, on
   onChoose: (value: string) => void;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const panel = useRef<HTMLDivElement | null>(null);
   const close = useRef(onClose);
   close.current = onClose;
@@ -43,7 +45,7 @@ export default function ChoiceDialog({ title, description, choices, onChoose, on
             </button>
           ))}
           <button type="button" onClick={onClose} className="flex min-h-12 w-full items-center px-5 text-left text-sm text-muted-foreground hover:bg-secondary/60">
-            Cancel
+            {t('messages.cancelChoice')}
           </button>
         </div>
         <div style={{ paddingBottom: 'env(safe-area-inset-bottom)' }} />

@@ -1,6 +1,6 @@
 # Nodbusiness — API Documentation
 
-Last reviewed: 2026-12-31
+Last reviewed: 2027-01-01
 
 > **Scope:** this guide explains the main flows with examples. It does not
 > list every endpoint. The complete, generated list is
@@ -1052,8 +1052,9 @@ Offers and codes live under `/api/businesses/:businessId` (`backend/routes/giftC
   owner screen sends one key per use and reuses it on a retry (QA pass 2 D-6).
 
 Buying is on the direct-order flow:
-- `POST /api/direct-orders/gifts` `{ offer_id, buyer_name, buyer_phone, buyer_email, recipient_name?, notes? }`: guests
-  welcome; an order with `product_type: 'gift'`, `awaiting_payment`, paid to the business directly.
+- `POST /api/direct-orders/gifts` `{ offer_id, buyer_name, buyer_phone, buyer_email, recipient_name?, notes?, language? }`: guests
+  welcome; `language` (`en` or `am`, anything else is ignored) is kept as `orders.buyer_language` (migrate148) and every
+  email about the order is written in it (`lib/giftEmails.ts`), English without one; an order with `product_type: 'gift'`, `awaiting_payment`, paid to the business directly.
 - `POST /api/direct-orders/:id/confirm-payment` on a gift order issues one code (answer adds `gift_code_issued`) and
   emails it to the buyer. Only the code's SHA-256 hash and last 4 characters are stored.
 - `GET /api/direct-orders/link/:token` adds `gift: { kind, code_last4, balance, visits_left, expires_at, expired }`.
@@ -1209,6 +1210,8 @@ wrong `lat`/`lon` or a longer `q`; `radius_km` works as below.
 - Plurals match, and a word of up to 4 English letters must be a whole word ("car" does not find "Care").
 
 ### GET /api/maps/nearby/product-search?q=coffee&lat=9.0&lon=38.75&radius_km=10&category=
+
+No screen uses this since 1 January 2027: both maps search with `GET /api/maps/nearby/offers`.
 
 Active products matching `q` (2–120 characters) within `radius_km`, plus the
 businesses that sell them: `{ businesses, geo_products, products_matched, total_matches }`.

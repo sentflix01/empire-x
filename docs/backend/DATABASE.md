@@ -3,7 +3,7 @@
 > Full ERD: `docs/architecture/ERD.md`
 > Migration files: `backend/db/migrate*.js`
 > Current migrations: **96** numbered files (`migrate.js`, then `migrate2.js` to `migrate97.js`; there is no `migrate52.js`). `migrate-all.js` runs them in numeric order; `migrate-demo.js` prepares the demo database
-> Last updated: 2026-12-27
+> Last updated: 2027-01-01
 
 ---
 
@@ -149,6 +149,7 @@ psql $DATABASE_URL -c "\dt"  # list all tables
 | `migrate145.js` | Follow requests (DECISIONS 2026-12-28, "Follow requests"): `follow_requests` (`requester_id`, `owner_id`, `created_at`, `notified_at`, `closed_at`; one row per pair of people, deleted with either account). Waiting while `closed_at` is NULL; closed rows go after 30 days. Partial indexes for the owner's waiting list and the clean-up. New table; rollback in the file header. |
 | `migrate146.js` | Personal location sharing (DECISIONS 2026-12-31, "Personal location"): `location_sharing` (one row per person: `audience` private, friends or selected; the latest place, already rounded to about 1 km, and `located_at`; a CHECK keeps a private row empty) and `location_sharing_friends` (the picked friends). Both deleted with the account. The old `user_profiles.latitude/longitude` stay but nothing reads or writes them. New tables; rollback in the file header. |
 | `migrate147.js` | Business details (DECISIONS 2026-12-31): `business_details`, one optional row per business with contact links, legal details, TIN (owner and admins only) and return policy; deleted with the business. Read only through `lib/businessDetails.ts`. New table; rollback in the file header. |
+| `migrate148.js` | Gift card emails in the buyer's language (DECISIONS 2027-01-01): `orders.buyer_language` (`en` or `am`; NULL means English), set when a gift card is ordered and cleared with the buyer's account. Additive; rollback in the file header. |
 
 Mewacho and the other deferred areas are not mounted in the launch app. Their historical schemas and records are retained; see `docs/product/POST_LAUNCH_FEATURES.md` before considering data cleanup or a future rebuild.
 

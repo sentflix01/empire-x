@@ -28,7 +28,7 @@ vi.mock('react-leaflet-cluster', () => { throw new Error('no map in tests'); });
 
 import client from '@/lib/api/client';
 import NearbyMap from '@/views/NearbyMap';
-import { SearchResultBusinessCard } from '@/components/map/HomeMapTab';
+import MapResultCard from '@/components/map/MapResultCard';
 
 beforeEach(() => {
   vi.mocked(client.get).mockReset();
@@ -50,14 +50,15 @@ describe('Nearby products', () => {
 });
 
 describe('Map search business card', () => {
-  it('formats matched product prices and falls back to ETB', () => {
+  it('formats the prices of what matched, in their own currency', () => {
     render(
-      <SearchResultBusinessCard
-        query="coffee"
-        onOpenProfile={() => {}}
-        business={{ id: 'b1', owner_id: 'o1', business_name: 'Coffee Corner', matched_products: [
-          { id: 'm1', title: 'Beans', price: '2500.00', images: '["/uploads/beans.jpg"]' },
-        ] }}
+      <MapResultCard
+        selected={false}
+        onSelect={() => {}}
+        onOpen={() => {}}
+        business={{ id: 'b1', owner_id: 'o1', business_name: 'Coffee Corner', offer_count: 1, distance_km: 1, offers: [
+          { kind: 'product', id: 'm1', name: 'Beans', price: '2500.00', currency: 'ETB', image: '["/uploads/beans.jpg"]', free: false },
+        ] } as never}
       />,
     );
     expect(screen.getByText(`${(2500).toLocaleString()} ETB`)).toBeInTheDocument();

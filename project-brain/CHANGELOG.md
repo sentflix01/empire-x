@@ -10,6 +10,14 @@
 - Five more rows are marked "legal text, needs legal review": the payment plan note, how memberships are paid, and who sees a
   visitor's details.
 
+## 2027-01-01 — Gift card emails in Amharic
+
+- The buyer's four emails (order received, the gift code, payment not received, order expired) are written in the language
+  they ordered in, English or Amharic (`backend/lib/giftEmails.ts`). English wording is unchanged.
+- The code is sent later, when the business confirms the payment, so the language is kept with the order
+  (`orders.buyer_language`, migrate148). Older orders get English. See DECISIONS 2027-01-01.
+- Still English: every other order email, and the notifications in the app. A native speaker should read the Amharic.
+
 ## 2027-01-01 — Password reset errors in Amharic, with a way forward
 
 - 15 more server answers for resetting and changing a password, signing in and signing up are in the person's language
@@ -43,6 +51,19 @@
   as in the delete-account window. English is unchanged.
 - Messages under a missing field came from the server in English; they are now in the person's language.
 - A native speaker and a lawyer should read them: deleting is permanent and the text says plan time is not refunded.
+
+## 2027-01-01 — Messages in Amharic
+
+- The chat list, the chat room, the message menu, block, report and delete, groups and channels, quick replies, the product and order
+  cards, and the page tour steps of these screens. The older tour text was wrong and is rewritten.
+- Text that was written in the code is now in `en.json` (`messages.*`): last seen, pinned messages, reactions, search results, people
+  picker, and order statuses on chat cards. Apart from the order card's status words, the English on screen is the same.
+- Days and dates follow the language. What people write, names and saved quick replies are never translated.
+- Cancel in the delete, block and leave windows is ተመለስ ("go back"), because the usual word, ሰርዝ, can be read as "delete".
+- Chat refusals the API sends as English sentences are shown in the person's language (`messages.server`, `lib/serverText.ts`).
+- Accessibility: darker small text on tinted bubbles, unread times and "Add people" (WCAG 1.4.3); the order card's link and the
+  pinned bar are named by what they show (WCAG 2.5.3).
+- A native speaker should read the block, report and delete text before the production launch.
 
 ## 2026-12-31 — Sign in, Create account and the password pages in Amharic
 
@@ -805,6 +826,7 @@
 - Sample photos batch 137: five photos with airline names, repeated ideas or tiny subjects replaced (Air Cargo three times, Notary Public, Courier Franchise). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 138: six photos with readable business names, dark scenes or tiny subjects replaced (Bakery & Pastry twice, Airport Shuttle twice, Accounting & Tax, Bike Tour). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 139: seven photos with a readable plate, screen or company name, dark scenes or tiny subjects replaced (Car Wash twice, Car Rental, Call Center, Cattle Ranch, Event Management, Farm Machinery). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 140: eleven photos with a readable person's, company's or maker's name, number plate or faces, or a dark or fading subject, replaced (Hair Extensions, Fish Market, Fire Safety, Bike Tour, Car Rental twice, Event Management, Car Wash, Car Care Products twice, Flower Export). Details in `note/2026-12-11-sample-photos/README.md`.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

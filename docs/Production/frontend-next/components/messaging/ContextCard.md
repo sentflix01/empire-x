@@ -20,3 +20,5 @@ Extracted facts (auto):
 ## 4. What does it touch?
 
 **Source:** `frontend-next/components/messaging/ContextCard.tsx`
+
+**Language and screen readers:** the status is translated by `lib/orderStatusText.ts`. The link is named by its own visible text, status included (WCAG 2.5.3).

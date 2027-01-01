@@ -15,7 +15,7 @@ import client from '@/lib/api/client';
 import { useAuth } from '@/lib/AuthContext';
 import { getSocket, joinConversation, leaveConversation } from '@/lib/socket';
 import { useChatViewport } from '@/lib/useChatViewport';
-import { apiErrorMessage } from '@/lib/apiErrorMessage';
+import { apiErrorText } from '@/lib/serverText';
 import ChoiceDialog, { type Choice } from '@/components/messaging/ChoiceDialog';
 import PeoplePicker, { PersonAvatar, type Person } from '@/components/messaging/PeoplePicker';
 import { MAX_GROUP_MEMBERS } from '@/components/messaging/CreateGroupDialog';
@@ -54,7 +54,7 @@ function ChatMembers() {
       setGroup(data as Group);
       loadedOnce.current = true;
     } catch (err) {
-      const msg = apiErrorMessage(err, tx('messages.group.openFailed', 'This group could not be opened.'));
+      const msg = apiErrorText(err, tx('messages.group.openFailed', 'This group could not be opened.'));
       if (loadedOnce.current) { toast.info(tx('messages.group.removed', 'You’re no longer in this group')); router.push('/messages'); return; }
       setError(msg);
     }
@@ -83,7 +83,7 @@ function ChatMembers() {
       await client.put(`/api/messages/conversations/${id}`, { name: name.trim(), description: description.trim() });
       setEditing(false);
       await load();
-    } catch (err) { toast.error(apiErrorMessage(err, t('messages.group.saveFailed'))); }
+    } catch (err) { toast.error(apiErrorText(err, t('messages.group.saveFailed'))); }
     finally { setBusy(false); }
   };
 
@@ -92,7 +92,7 @@ function ChatMembers() {
     const failed: string[] = [];
     for (const p of toAdd) {
       try { await client.post(`/api/messages/conversations/${id}/members`, { user_id: p.user_id }); }
-      catch (err) { failed.push(`${p.display_name || t('messages.group.someone')}: ${apiErrorMessage(err, t('messages.group.addFailed'))}`); }
+      catch (err) { failed.push(`${p.display_name || t('messages.group.someone')}: ${apiErrorText(err, t('messages.group.addFailed'))}`); }
     }
     setBusy(false);
     setAdding(false);
@@ -109,18 +109,18 @@ function ChatMembers() {
       if (action === 'admin' || action === 'member') await client.put(`/api/messages/conversations/${id}/members/${m.user_id}`, { role: action });
       if (action === 'remove') await client.delete(`/api/messages/conversations/${id}/members/${m.user_id}`);
       await load();
-    } catch (err) { toast.error(apiErrorMessage(err, t('messages.group.updateFailed'))); }
+    } catch (err) { toast.error(apiErrorText(err, t('messages.group.updateFailed'))); }
   };
 
   const leave = async () => {
     setConfirm(null);
     try { await client.post(`/api/messages/conversations/${id}/leave`); router.push('/messages'); }
-    catch (err) { toast.error(apiErrorMessage(err, t('messages.room.leaveFailed'))); }
+    catch (err) { toast.error(apiErrorText(err, t('messages.room.leaveFailed'))); }
   };
   const remove = async () => {
     setConfirm(null);
     try { await client.delete(`/api/messages/conversations/${id}`); toast.success(isChannel ? t('messages.group.channelDeleted') : t('messages.group.groupDeleted')); router.push('/messages'); }
-    catch (err) { toast.error(apiErrorMessage(err, t('messages.group.deleteFailed'))); }
+    catch (err) { toast.error(apiErrorText(err, t('messages.group.deleteFailed'))); }
   };
 
   const memberChoices = (m: Member): Choice[] => {
@@ -187,7 +187,7 @@ function ChatMembers() {
             <div className="flex items-center justify-between px-4 py-2">
               <h3 data-page-guide="members-list" id="members-title" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{isChannel ? t('messages.group.subscribersTitle') : t('messages.group.membersTitle')}</h3>
               {amAdmin && members.length < MAX_GROUP_MEMBERS && (
-                <button data-page-guide="members-add" type="button" onClick={() => setAdding(true)} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary/10 px-3 text-xs font-semibold text-primary hover:bg-primary/15">
+                <button data-page-guide="members-add" type="button" onClick={() => setAdding(true)} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary/10 px-3 text-xs font-semibold text-primary-subtle-foreground hover:bg-primary/15">
                   <UserPlus className="h-4 w-4" aria-hidden="true" />{t('messages.group.addPeople')}
                 </button>
               )}

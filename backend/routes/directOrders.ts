@@ -45,6 +45,7 @@ import { HoldLimitError, UNCONFIRMED_HOLD_MINUTES, checkContactHolds, confirmLin
 import { BOOKING_TIME_ZONE, HOLDS_ROOMS_SQL, ROOM_REQUEST_HOLD_HOURS, nightlyAvailability, validateStay } from '../lib/roomAvailability';
 import { freeSlots, freeStaffSlots, staffForService, type ServiceRow } from '../lib/slotAvailability';
 import { issueGiftCode, replaceGiftCode, type GiftCodeView } from '../lib/giftCodes';
+import { emailLanguage, giftCodeEmail, giftExpiredEmail, giftOrderedEmail, giftPaymentMissingEmail, type EmailLanguage, type GiftEmail } from '../lib/giftEmails';
 import { loadSiteMenu, priceMenuOrder, readyTimes, type PricedMenuOrder } from '../lib/menuOrders';
 import { membershipPeriod, membershipPlans, startMembership } from '../lib/memberships';
 import { tellWhenFull } from '../lib/loyalty';
@@ -1117,7 +1118,8 @@ router.post('/:id/reject-payment', requireAuth, async (req: Request, res: Respon
     const order = rows[0] as Record<string, unknown>;
     res.json({ order: publicOrder(order) });
     void notifyUser(order.buyer_id as string | null, `Payment not received: ${String(order.product_title)}`, 'The seller has not received your payment yet. Check the details and try again.', '/orders');
-    void emailBuyer(order, `Payment not received: ${String(order.product_title)}`, `<p>The seller has not received your payment for ${escapeHtml(order.product_title)} yet. Please check the payment details on your order page.</p>`);
+    if (order.product_type === 'gift') void emailGiftBuyer(order, (lang) => giftPaymentMissingEmail(lang, String(order.product_title)));
+    else void emailBuyer(order, `Payment not received: ${String(order.product_title)}`, `<p>The seller has not received your payment for ${escapeHtml(order.product_title)} yet. Please check the payment details on your order page.</p>`);
   } catch { apiError.serverError(res, 'Could not update the payment'); }
 });
 
@@ -2089,22 +2091,21 @@ router.post('/school-application', guestLimiter, optionalAuth, async (req: Reque
 
 // ── Gift cards and packages (Beauty & Personal Care audit F-005) ─────────────
 
-/** Emails the gift code: the only place the plain code is ever shown. */
-async function emailGiftCode(order: Record<string, unknown>, code: string, view: GiftCodeView): Promise<void> {
-  const { rows } = await pool.query<{ business_name: string }>('SELECT business_name FROM businesses WHERE id=$1', [order.business_id]).catch(() => ({ rows: [] as Array<{ business_name: string }> }));
-  const what = view.kind === 'gift_card'
-    ? `${Number(view.initial_value ?? 0).toLocaleString('en-US')} ${escapeHtml(view.currency)} to spend`
-    : `${view.initial_visits} visit${view.initial_visits === 1 ? '' : 's'}`;
-  const forWhom = order.gift_recipient_name ? ` for ${escapeHtml(order.gift_recipient_name)}` : '';
-  await emailBuyer(order, `Your gift code: ${String(view.name)}`,
-    `<p>Thank you. Here is your ${escapeHtml(view.name)}${forWhom} from ${escapeHtml(rows[0]?.business_name ?? 'the business')}: ${what}.</p>
-     <p style="font-size:20px;font-weight:bold;letter-spacing:2px">${escapeHtml(code)}</p>
-     <p>Show this code at the business; they take it off when you use it. Valid until ${escapeHtml(new Date(view.expires_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }))}.</p>
-     <p>Keep it private: anyone with the code can use it.</p>`);
+/** Emails a gift card buyer in the language they ordered in (English when none was kept). */
+async function emailGiftBuyer(order: Record<string, unknown>, write: (lang: EmailLanguage, business: string | null) => GiftEmail): Promise<void> {
+  const { rows } = await pool.query<{ buyer_language: string | null; business_name: string | null }>(
+    'SELECT o.buyer_language, b.business_name FROM orders o LEFT JOIN businesses b ON b.id = o.business_id WHERE o.id=$1', [order.id],
+  ).catch(() => ({ rows: [] as Array<{ buyer_language: string | null; business_name: string | null }> }));
+  const { subject, html } = write(emailLanguage(rows[0]?.buyer_language) ?? 'en', rows[0]?.business_name ?? null);
+  await emailBuyer(order, subject, html);
 }
 
+/** Emails the gift code: the only place the plain code is ever shown. */
+const emailGiftCode = (order: Record<string, unknown>, code: string, view: GiftCodeView): Promise<void> =>
+  emailGiftBuyer(order, (lang, business) => giftCodeEmail(lang, { code, view, business, recipient: order.gift_recipient_name ? String(order.gift_recipient_name) : null }));
+
 /**
- * POST /gifts — { offer_id, buyer_name, buyer_phone, buyer_email, recipient_name?, notes? }.
+ * POST /gifts — { offer_id, buyer_name, buyer_phone, buyer_email, recipient_name?, notes?, language? }.
  * Guests welcome. Paid to the business directly like any order; the code is
  * issued and emailed when the owner confirms the payment.
  */
@@ -2137,22 +2138,20 @@ router.post('/gifts', guestLimiter, optionalAuth, async (req: Request, res: Resp
       `INSERT INTO orders (seller_id, business_id, product_title, product_type, quantity, unit_price, total_price, currency,
                            buyer_id, buyer_name, buyer_phone, buyer_email, notes, status, payment_provider,
                            access_token_hash, payment_expires_at, gift_offer_id, gift_recipient_name,
-                           gift_kind, gift_value, gift_visits, gift_valid_days)
+                           gift_kind, gift_value, gift_visits, gift_valid_days, buyer_language)
        VALUES ($1,$2,$3,'gift',1,$4,$4,$5,$6,$7,$8,$9,$10,'awaiting_payment','direct',$11, NOW() + make_interval(days => $12), $13, $14,
-               $15, $16, $17, $18)
+               $15, $16, $17, $18, $19)
        RETURNING ${PUBLIC_ORDER_COLUMNS}`,
       [offer.owner_id, offer.business_id, offer.name, price, offer.currency ?? 'ETB', req.user?.id ?? null,
         contact.buyerName, contact.buyerPhone, contact.buyerEmail, contact.notes, hashToken(token), PAYMENT_WINDOW_DAYS, offer.id, recipient,
-        offer.kind, offer.value, offer.visits, offer.valid_days],
+        offer.kind, offer.value, offer.visits, offer.valid_days, emailLanguage(body.language)],
     );
     const order = rows[0] as Record<string, unknown>;
     const details = await sellerPaymentDetails(offer.business_id);
     const link = orderUrl(token);
     res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link, ...details });
     void notifyUser(offer.owner_id, `${giftWord === 'package' ? 'Package' : 'Gift card'} ordered: ${String(offer.name)}`, `${contact.buyerName} ordered ${String(offer.name)}. Confirm when you receive the payment; the code is then emailed.`, '/orders');
-    void emailBuyer(order, `Your order: ${String(offer.name)}`,
-      `<p>Thank you, ${escapeHtml(contact.buyerName)}. Pay the business directly with the details on your order page. When they confirm your payment, we email you the code.</p>
-       <p><a href="${escapeHtml(link)}">Open your order</a></p>`);
+    void emailGiftBuyer(order, (lang) => giftOrderedEmail(lang, { name: String(offer.name), buyer: contact.buyerName, link }));
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'Gift order failed');
     apiError.serverError(res, 'Could not place the order');
@@ -2762,7 +2761,8 @@ export async function expireStaleDirectOrders(): Promise<number> {
     }
     void notifyUser(order.buyer_id as string | null, `Order expired: ${String(order.product_title)}`, 'The payment was not confirmed in time.', '/orders');
     void notifyUser(String(order.seller_id), `Order expired: ${String(order.product_title)}`, order.unit_price === null ? 'The request got no price within 7 days.' : buyerSaidPaid ? 'The buyer said they paid, but the payment was not confirmed in time. Check your account.' : 'No payment was confirmed within 7 days.', '/orders');
-    void emailBuyer(order, `Order expired: ${String(order.product_title)}`, `<p>Your order for ${escapeHtml(order.product_title)} expired because the payment was not confirmed within ${PAYMENT_WINDOW_DAYS} days.</p>${buyerSaidPaid ? '<p>You told us you paid. Please contact the seller with your payment reference. NodBusiness does not hold the money.</p>' : ''}`);
+    if (order.product_type === 'gift') void emailGiftBuyer(order, (lang) => giftExpiredEmail(lang, { name: String(order.product_title), days: PAYMENT_WINDOW_DAYS, saidPaid: buyerSaidPaid }));
+    else void emailBuyer(order, `Order expired: ${String(order.product_title)}`, `<p>Your order for ${escapeHtml(order.product_title)} expired because the payment was not confirmed within ${PAYMENT_WINDOW_DAYS} days.</p>${buyerSaidPaid ? '<p>You told us you paid. Please contact the seller with your payment reference. NodBusiness does not hold the money.</p>' : ''}`);
   }
   return rows.length;
 }

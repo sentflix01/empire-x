@@ -110,8 +110,8 @@ export default function MessageBubble({
           {quote && (
             <button type="button" onClick={() => msg.reply_to_id && onQuoteClick?.(msg.reply_to_id)}
               className={cn('mb-1 block w-full rounded-s border-s-2 ps-2 text-start', isMe ? 'border-rating' : 'border-primary')}>
-              <span className="block truncate text-[11px] font-semibold text-primary">{quote.name}</span>
-              <span className="block truncate text-[11px] text-muted-foreground">{quote.text}</span>
+              <span className="block truncate text-[11px] font-semibold text-primary-subtle-foreground">{quote.name}</span>
+              <span className="block truncate text-[11px] text-foreground/80">{quote.text}</span>
             </button>
           )}
 
@@ -131,15 +131,15 @@ export default function MessageBubble({
           )}
 
           <div className={cn('flex items-center justify-end gap-1', msg.type === 'image' ? 'px-2 pb-1' : '-mb-0.5 mt-0.5')}>
-            {msg.edited && <span className="text-[10px] italic text-muted-foreground">{t('messages.edited')}</span>}
-            <span className="text-[10px] text-muted-foreground">{fmtTime(msg.created_at)}</span>
+            {msg.edited && <span className="text-[10px] italic text-foreground/80">{t('messages.edited')}</span>}
+            <span className="text-[10px] text-foreground/80">{fmtTime(msg.created_at)}</span>
             {isMe && <MessageTicks tick={failed ? 'failed' : waiting ? 'sending' : tick} />}
           </div>
         </div>
 
         {failed && (
           <button type="button" onClick={() => onRetry(msg)} className="flex min-h-8 items-center gap-1 text-xs font-medium text-destructive">
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Not sent · Tap to retry
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> {t('messages.retry')}
           </button>
         )}
 
