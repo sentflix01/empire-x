@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import { tx } from "@/lib/tx";
 import { toast } from "sonner";
 import ErrorBoundary from '@/components/ErrorBoundary';
+import { useAuth } from '@/lib/AuthContext';
 import ProductCard from '@/components/marketplace/ProductCard';
 
 function ProductSkeleton() {
@@ -34,6 +35,9 @@ export interface MarketplaceInitialPage { products: MarketProduct[]; next_cursor
 
 function Marketplace({ initialPage = null }: { initialPage?: MarketplaceInitialPage | null }) {
   const { t } = useTranslation();
+  // Only a business can sell, so someone signed in without one is not offered it. Nobody sees it until we know.
+  const { user, authChecked } = useAuth();
+  const canList = authChecked && user?.has_business !== false;
   const searchParams = useSearchParams();
   const paymentResult = searchParams?.get('payment');
   // Filter by the stored (English) category value; show the translated label.
@@ -184,11 +188,11 @@ function Marketplace({ initialPage = null }: { initialPage?: MarketplaceInitialP
             <h1 className="font-display text-2xl font-bold">{t('marketplace.title')}</h1>
             <p className="text-sm text-muted-foreground">{t('marketplace.subtitle')}</p>
           </div>
-          <Link href="/products/create" className="shrink-0">
+          {canList && <Link href="/products/create" className="shrink-0">
             <Button size="sm" className="rounded-full bg-primary hover:bg-primary-hover">
               <Plus className="w-4 h-4 mr-1" /> {t('marketplace.listProduct')}
             </Button>
-          </Link>
+          </Link>}
         </div>
 
         {/* Search */}

@@ -46,7 +46,7 @@ export function countLabel(label: string, count: number, unit: string): string {
   return count > 0 ? `${label}, ${badgeText(count)} ${unit}` : label;
 }
 
-function RightPanel({ user }: { user: { full_name?: string; email?: string; role?: string; has_wallet_balance?: boolean } | null }) {
+function RightPanel({ user }: { user: { full_name?: string; email?: string; role?: string; has_wallet_balance?: boolean; has_business?: boolean } | null }) {
   const { t } = useTranslation();
   // Real hashtag counts only (audit LEGAL-04: the panel used to show invented numbers).
   const [trending, setTrending] = useState<Array<{ name: string; post_count: number }>>([]);
@@ -97,8 +97,8 @@ function RightPanel({ user }: { user: { full_name?: string; email?: string; role
         </div>
       </div>
 
-      {/* Sponsored / Promo */}
-      <div className="rounded-2xl border border-primary/20 bg-card p-4 shadow-sm">
+      {/* Sponsored / Promo: it opens Analytics, so not for someone signed in without a business (owner, 1 Jan 2027). */}
+      {user?.has_business !== false && <div className="rounded-2xl border border-primary/20 bg-card p-4 shadow-sm">
         <div className="flex items-center justify-between mb-2">
           <span className="text-xs font-bold text-primary uppercase tracking-wide">{t('common.sponsored')}</span>
           <span className="text-[10px] text-muted-foreground">{t('common.ad')}</span>
@@ -110,7 +110,7 @@ function RightPanel({ user }: { user: { full_name?: string; email?: string; role
         <Link href={user ? "/analytics" : "/register"} className="block text-center py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-bold shadow-sm shadow-primary/20 transition-colors">
           {user ? t('common.promoteNow') : t('shell.joinFree')}
         </Link>
-      </div>
+      </div>}
 
       {/* Showroom Studio */}
       <div className="bg-card dark:bg-card rounded-2xl border border-border/50 overflow-hidden">
@@ -436,6 +436,9 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
   const myBusinessFlag = useFeatureFlag('my-business');
   const myBusinessOn = myBusinessFlag && hasSignedInUser;
   const startsBusiness = user?.has_business === false;
+  // Selling tools are only for owners (owner, 1 Jan 2027). Someone without a business keeps
+  // what they bought, Start a business, and Create Showroom and Studio: publishing a first website makes the business.
+  const ownerTools = hasSignedInUser && !startsBusiness;
   // What waits for the owner shows on the button itself, on every page (DECISIONS 2026-12-28).
   const businessWaiting = useBusinessWaiting(myBusinessOn && !startsBusiness ? user?.id : null);
   const waitingWords = String(t('myBusiness.cardWaiting', { count: businessWaiting })).replace(String(businessWaiting), badgeText(businessWaiting));
@@ -459,18 +462,20 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
     : [navItem.showrooms]);
 
   const accountItems = [
-    { path: "/orders",   icon: Package,     label: tr('nav.orders') },
+    ownerTools
+      ? { path: "/orders", icon: Package, label: tr('nav.orders') }
+      : { path: "/orders?tab=buying", icon: Package, label: tr('orders.myPurchases') },
     { path: "/cart",     icon: ShoppingCart, label: tr('common.cart'), badge: cart.count > 0 ? cart.count : null },
     ...(user?.has_wallet_balance ? [{ path: "/wallet", icon: Wallet, label: tr('nav.wallet') }] : []),
     { path: "/referral", icon: Gift,         label: tr('common.referral') },
-    { path: "/coupons",  icon: Tag,          label: tr('common.coupons') },
+    ...(ownerTools ? [{ path: "/coupons", icon: Tag, label: tr('common.coupons') }] : []),
     { path: "/privacy",  icon: Shield,       label: tr('shell.privacy') },
   ];
 
   const isActive = (path: string) => {
     if (path === "/feed") return pathname === "/feed" || pathname === "/";
     if (path === "/business") return pathname === "/business" || pathname.startsWith("/business/"); // not /businesses, the directory
-    return pathname.startsWith(path);
+    return pathname.startsWith(path.split('?')[0]);
   };
 
   // The sidebar has ~20 links. Prefetching all of them as they enter the
@@ -614,12 +619,12 @@ export default function AppLayout({ children }: { children?: React.ReactNode }) 
                   <ShoppingCart className="w-5 h-5 text-muted-foreground" />
                   {cart.count > 0 && <span className="absolute top-0.5 right-0.5 w-4 h-4 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center">{badgeText(cart.count)}</span>}
                 </Link>
-                {/* Orders, with what waits for the owner (owner, 31 Dec 2026). Orders itself opens on sales, or on purchases for someone who sold nothing. */}
-                <Link href={businessWaiting > 0 ? todoOrdersHref('waiting') : '/orders'} className="relative p-2 rounded-full hover:bg-secondary transition-colors"
+                {/* Orders, with what waits for the owner (owner, 31 Dec 2026); only for owners since 1 Jan 2027. */}
+                {ownerTools && <Link href={businessWaiting > 0 ? todoOrdersHref('waiting') : '/orders'} className="relative p-2 rounded-full hover:bg-secondary transition-colors"
                   aria-label={businessWaiting > 0 ? `${tr('nav.orders')}, ${waitingWords}` : tr('nav.orders')}>
                   <Package className="w-5 h-5 text-muted-foreground" />
                   {businessWaiting > 0 && <span className="absolute top-0.5 right-0.5 w-4 h-4 bg-destructive text-white text-[10px] font-bold rounded-full flex items-center justify-center">{badgeText(businessWaiting)}</span>}
-                </Link>
+                </Link>}
                 {/* navigation_v2: Messages moves to the sidebar / More (its unread count shows on More). */}
                 {!navV2 && (
                 <Link href="/messages" className="relative p-2 rounded-full hover:bg-secondary transition-colors md:hidden"

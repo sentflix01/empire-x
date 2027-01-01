@@ -92,6 +92,15 @@ describe('the one owner button on the profile', () => {
     expect(screen.getByRole('button', { name: 'Personal' })).toBeInTheDocument(); // the way back stays
   });
 
+  it('has no empty business view without a business: the person, and how to start one', async () => {
+    h.businesses = [];
+    h.user = { ...h.me, has_business: false } as typeof h.me;
+    render(<Profile />);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Abebe' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Start a business' })).toHaveAttribute('href', '/business/create');
+    expect(screen.getByRole('link', { name: 'Edit' })).toHaveAttribute('href', '/profile/edit');
+  });
+
   it('says when the linked business is hidden or gone, until another is chosen', async () => {
     h.query = 'view=business&business=hidden';
     render(<Profile />);
@@ -158,11 +167,13 @@ describe('Edit Profile', () => {
     await waitFor(() => expect(document.getElementById('business-name')).toHaveValue('Old Shop'));
   });
 
-  it('invites someone without a business to start one', async () => {
+  it('is only about the person without a business, also from an old link to its Business tab', async () => {
     h.businesses = [];
-    await open();
-    expect(await screen.findByRole('link', { name: 'Start a business' })).toHaveAttribute('href', '/business/create');
-    expect(screen.getByText('website editor')).toBeInTheDocument(); // a website can exist without a business
+    h.query = 'tab=business';
+    render(<ProfileEdit />);
+    expect(await screen.findByDisplayValue('Abebe')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Business' })).toBeNull();
+    expect(screen.queryByText('website editor')).toBeNull();
   });
 });
 

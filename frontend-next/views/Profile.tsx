@@ -25,6 +25,7 @@ import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import { businessTypeLabel } from '@/lib/businessTypeLabel';
 import TickerBar from "@/components/feed/TickerBar";
 import { DemoBadge } from "@/components/profile/DemoBadge";
+import StartBusinessCard from '@/components/profile/StartBusinessCard';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { fillForWhiteText } from '@/lib/contrast';
 import { useProfileView } from '@/lib/ProfileViewContext';
@@ -42,9 +43,11 @@ function Profile() {
   const [loading, setLoading] = useState(true);
   const [viewerPhoto, setViewerPhoto] = useState<ViewerPhoto | null>(null);
   const { profileViewMode, setProfileViewMode } = useProfileView();
-  // Without an account only the business is shown; personal profiles need sign-in.
-  const view = user ? profileViewMode : 'business';
   const [businesses, setBusinesses] = useState<ProfileBusiness[]>([]);
+  const hasBusinessView = businesses.length > 0 || Boolean(profile?.has_business_profile);
+  // Without an account only the business is shown; personal profiles need sign-in.
+  // Nor is there a business view of someone without a business: it was an empty page (owner, 1 Jan 2027).
+  const view = !user ? 'business' : profileViewMode === 'business' && hasBusinessView ? 'business' : 'personal';
   const [selectedBizId, setSelectedBizId] = useState<string | null>(null);
   const [linkUnavailable, setLinkUnavailable] = useState(false);
   const [tickerOn, setTickerOn] = useState(false);
@@ -173,7 +176,6 @@ function Profile() {
   const connections = <><strong>{profile?.connection_count || 0}</strong> <span className="text-muted-foreground">{t('profile.connections', { count: profile?.connection_count || 0 })}</span></>;
   const chat = useStartChat();
   const selectedBusiness = businesses.find(b => b.id === selectedBizId) || null;
-  const hasBusinessView = businesses.length > 0 || profile?.has_business_profile;
   // The business view shows the business that is selected: its own logo,
   // cover and name. The profile's older single-business fields are only for
   // someone without a business record.
@@ -447,6 +449,7 @@ function Profile() {
             <TickerBar text={profile.ticker_text} type={profile.ticker_type} />
           </div>
         )}
+        {isOwner && user?.has_business === false && profileViewMode === 'business' && !hasBusinessView && <div className="mb-4"><StartBusinessCard /></div>}
         {/* Profile Content */}
         <div style={{ perspective: "1200px" }}>
           <AnimatePresence mode="wait">
