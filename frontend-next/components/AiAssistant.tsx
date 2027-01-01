@@ -13,6 +13,7 @@ import { usePathname } from "next/navigation";
 import { apiErrorBody, apiErrorMessage } from '@/lib/apiErrorMessage';
 import { BRAND } from '@/lib/brandAssets';
 import QuickActions from '@/components/QuickActions';
+import { LAUNCHER_RING } from '@/lib/launcherStyle';
 
 interface AssistantSourceLink {
   label: string;
@@ -69,7 +70,7 @@ function readSafeAreaBottom(): number {
 /** The app's sticky top bar (AppLayout header, h-14). */
 const APP_HEADER_HEIGHT = 56;
 /** The page-guide launcher sits this far above the assistant button. */
-const GUIDE_LAUNCHER_OFFSET = 64;
+const GUIDE_LAUNCHER_OFFSET = 72;
 
 export function clampAssistantPosition(position: { x: number; y: number }, viewportWidth: number, viewportHeight: number, safeAreaBottom = 0) {
   const edgeMargin = 8;
@@ -127,7 +128,7 @@ function AssistantLogo({ size = "sm", animated = false }: { size?: "xs" | "sm" |
 function LauncherWords({ first, second }: { first: string; second: string }) {
   return (
     <span data-launcher-words="" aria-hidden="true"
-      className="flex h-full w-full flex-col items-center justify-center rounded-full bg-primary text-primary-foreground ring-1 ring-inset ring-white/35">
+      className="flex h-full w-full flex-col items-center justify-center rounded-full bg-primary text-primary-foreground">
       {/* The space keeps the words apart, matching the button's name (WCAG 2.5.3 Label in Name). */}
       <span className="text-[13px] font-extrabold leading-none">{first}</span>{' '}
       <span className="mt-0.5 text-[10px] font-bold leading-none">{second}</span>
@@ -717,7 +718,7 @@ function AiAssistantWidget() {
   const quickActionsHere = Boolean(user) && !['/', '/landing', '/showroom/create'].includes(pathname);
   const dragged = posReady && pos.x >= 0 && pos.y >= 0;
   const upperButtonStyle: React.CSSProperties = dragged
-    ? { position: 'fixed', left: pos.x, top: pos.y - 64, bottom: 'auto', right: 'auto', width: 56, height: 56, paddingInline: 0 }
+    ? { position: 'fixed', left: pos.x, top: pos.y - GUIDE_LAUNCHER_OFFSET, bottom: 'auto', right: 'auto', width: 56, height: 56, paddingInline: 0 }
     : { width: 56, height: 56, paddingInline: 0 };
   const guideButton = (
         <button
@@ -728,7 +729,7 @@ function AiAssistantWidget() {
             window.dispatchEvent(new Event('nodbusiness:open-page-guide'));
           }}
           onPointerDown={handlePointerDown}
-          className={`fixed bottom-[calc(env(safe-area-inset-bottom)+10.5rem)] right-5 md:bottom-[5.5rem] md:right-6 z-guide-launcher rounded-full shadow-2xl shadow-primary/25 flex items-center justify-center transition-transform duration-200 cursor-grab active:cursor-grabbing bg-primary hover:scale-110 hover:shadow-primary/30 hover:shadow-xl ${tucked ? TUCKED_CLASS : 'touch-none'}`}
+          className={`fixed bottom-[calc(env(safe-area-inset-bottom)+10.5rem)] right-5 md:bottom-24 md:right-6 z-guide-launcher rounded-full ${LAUNCHER_RING} flex items-center justify-center transition-transform duration-200 cursor-grab active:cursor-grabbing bg-primary hover:scale-110 ${tucked ? TUCKED_CLASS : 'touch-none'}`}
           style={upperButtonStyle}
           title="Page guide (drag to move)"
           aria-label="Page guide"
@@ -765,9 +766,9 @@ function AiAssistantWidget() {
           setOpen(value => !value);
         }}
         onPointerDown={handlePointerDown}
-        className={`fixed bottom-[calc(env(safe-area-inset-bottom)+6rem)] right-5 md:bottom-6 md:right-6 z-assistant rounded-full shadow-2xl shadow-primary/25 flex items-center justify-center gap-1.5 transition-transform duration-200 cursor-grab active:cursor-grabbing
+        className={`fixed bottom-[calc(env(safe-area-inset-bottom)+6rem)] right-5 md:bottom-6 md:right-6 z-assistant rounded-full ${LAUNCHER_RING} flex items-center justify-center gap-1.5 transition-transform duration-200 cursor-grab active:cursor-grabbing
           ${open ? "bg-inverse rotate-6 scale-95"
-            : "bg-primary hover:scale-110 hover:shadow-primary/30 hover:shadow-xl"
+            : "bg-primary hover:scale-110"
           } ${tucked ? TUCKED_CLASS : 'touch-none'}`}
         style={btnStyle}
         title={t('ai.title') + ' (drag to move)'}

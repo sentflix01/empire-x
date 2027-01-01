@@ -1,5 +1,11 @@
 # Project Brain Changelog
 
+## 2027-01-01 — Password reset errors in Amharic, with a way forward
+
+- 15 more server answers for resetting and changing a password, signing in and signing up are in the person's language
+  (`auth.server`), such as "Reset link has expired" and "Current password is incorrect".
+- `/reset-password` offers "Request a new link" under the error when the link is wrong or expired. Before, it was a dead end.
+
 ## 2027-01-01 — Gift cards and packages in Amharic
 
 - 106 lines approved (owner, 1 Jan 2027): the gift card part of Edit in My business (selling, using a code, sold codes), the

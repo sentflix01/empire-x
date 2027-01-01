@@ -38,6 +38,7 @@ const openMenu = () => { fireEvent.click(plus()); return screen.getByRole('dialo
 const links = (menu: HTMLElement) => within(menu).getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href')]);
 type Extra = { sections?: string[]; state?: string; live?: boolean };
 const rows = (menu: HTMLElement) => within(menu).getAllByRole('listitem').map((li) => li.textContent);
+import { LAUNCHER_RING } from '@/lib/launcherStyle';
 const shop = (id: string, website: string | null, { sections = [], state: website_state = website ? 'live' : 'no_website', live = true }: Extra = {}) => (
   { id, name: id, live, website_state, website: website ? { id: `id-${website}`, slug: website, section_types: sections } : null });
 const owns = (businesses: ReturnType<typeof shop>[], products = 3) => state.overview.mockResolvedValue({ businesses, products });
@@ -259,6 +260,7 @@ describe('where the button shows', () => {
     render(<AiAssistant />);
     expect(guideButton()).toBeNull();
     expect(plus()).toHaveAttribute('data-floating-launcher');
+    expect(plus().className).toContain(LAUNCHER_RING); // the emblem's white ring (owner, 1 Jan 2027)
     expect(screen.getByRole('button', { name: 'ai.launcher' })).toBeInTheDocument();
   });
 

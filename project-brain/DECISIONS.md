@@ -5340,6 +5340,17 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **Related documentation:** `docs/product/SELLER_HANDBOOK.md`, `docs/Production/frontend-next/views/`. Tests:
   `frontend-next/test/profile/`, `frontend-next/test/business/myBusiness.test.tsx`.
 
+### 2027-01-01 — The floating buttons have a bold white ring, like the emblem
+
+- **Status:** Accepted (owner, 1 Jan 2027, with pictures of the emblem and of the + and AI Assistant buttons)
+- **Decision owner:** Project owner
+- **Decision:** the + and AI Assistant buttons, and the + menu's ✕, have a solid white ring (4 px) outside the blue and a
+  soft blue glow, instead of a thin half-transparent line. The Page guide button, which visitors have in the place of +, matches.
+- **Details chosen while building:** the blue keeps its size, so "Assistant" keeps its room. On a light page the glow is
+  what shows the ring. The upper button stands 72 px above the lower one everywhere (it was 64 px on wide screens and
+  after dragging), so the rings do not touch.
+- **How to reverse:** change `LAUNCHER_RING` in `frontend-next/lib/launcherStyle.ts`.
+
 ### 2027-01-01 — Selling tools only for owners; the + menu goes from the shortest words to the longest
 
 - **Status:** Accepted (owner, 1 Jan 2027, after the plan was read back: "Shortest on top"). It changes two points of
