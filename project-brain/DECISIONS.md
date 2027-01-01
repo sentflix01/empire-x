@@ -5714,6 +5714,21 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
   `frontend-next/test/map/fullScreenMap.test.tsx`.
 - **How to reverse:** revert the change; no data changed.
 
+### 2027-01-01 — The Home map searches the same way as the full-screen map
+
+- **Status:** Accepted (owner, 1 Jan 2027: "Fix the Home map search"). Extends "Search the full-screen map for a product or
+  service" (31 Dec 2026) to the small map on Home.
+- **Decision owner:** Project owner
+- **Problem:** the Home map kept the older search, which knows only products. "Haircut" or "hotel room" found nothing there and
+  something full screen. It also said "No results nearby" while a product pin was on the map.
+- **Decision:** both maps use one search, one marker and one card. Two details chosen while building, easy to change: the
+  kinds of business (shop, restaurant and so on) are one-tap searches, because as a filter they compared the kind of
+  business with the product's category and found almost nothing; and a search brings the map into view on a phone.
+- **Consequence:** a product sold by someone without a business no longer gets a pin in this search. It stays on the Nearby
+  page and in Search. `GET /api/maps/nearby/product-search` still answers but no screen uses it.
+- **Code:** `frontend-next/components/map/HomeMapTab.tsx`. **Tests:** `frontend-next/test/map/homeMapSearch.test.tsx`.
+- **How to reverse:** revert the change; no data changed.
+
 ### 2026-12-31 — The business profile has its own Edit button
 
 - **Status:** Accepted (owner, 31 Dec 2026: "Build the Edit button"). Changes the owner button in point 1 of "Profile is what

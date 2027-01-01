@@ -1,6 +1,6 @@
 # Nodbusiness — API Documentation
 
-Last reviewed: 2026-12-31
+Last reviewed: 2027-01-01
 
 > **Scope:** this guide explains the main flows with examples. It does not
 > list every endpoint. The complete, generated list is
@@ -1209,6 +1209,8 @@ wrong `lat`/`lon` or a longer `q`; `radius_km` works as below.
 - Plurals match, and a word of up to 4 English letters must be a whole word ("car" does not find "Care").
 
 ### GET /api/maps/nearby/product-search?q=coffee&lat=9.0&lon=38.75&radius_km=10&category=
+
+No screen uses this since 1 January 2027: both maps search with `GET /api/maps/nearby/offers`.
 
 Active products matching `q` (2–120 characters) within `radius_km`, plus the
 businesses that sell them: `{ businesses, geo_products, products_matched, total_matches }`.

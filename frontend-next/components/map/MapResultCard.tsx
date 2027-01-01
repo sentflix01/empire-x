@@ -25,7 +25,7 @@ export default function MapResultCard({ business, selected, onSelect, onOpen }: 
   const more = business.offer_count - business.offers.length;
 
   return (
-    <li ref={ref} className={`rounded-xl border ${selected ? 'border-primary bg-primary-subtle' : 'border-transparent'}`}>
+    <li ref={ref} className={`scroll-mb-24 rounded-xl border ${selected ? 'border-primary bg-primary-subtle' : 'border-transparent'}`}>
       <button type="button" onClick={onSelect} aria-expanded={selected} className="flex w-full items-start gap-3 rounded-xl p-2 text-left hover:bg-secondary/60">
         <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-secondary">
           {photo ? <SafeImage src={photo} alt="" sizes="64px" className="object-cover" fallback={picture} /> : picture}
