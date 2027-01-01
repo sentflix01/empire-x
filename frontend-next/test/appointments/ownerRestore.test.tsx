@@ -12,6 +12,7 @@ vi.mock('@/lib/api/client', () => ({ default: http }));
 vi.mock('@/lib/useFeatureFlag', () => ({ useFeatureFlag: () => true }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
+import '@/lib/i18n';
 import AppointmentSetupManager from '@/components/appointments/AppointmentSetupManager';
 import GiftManager from '@/components/gifts/GiftManager';
 

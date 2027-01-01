@@ -6,6 +6,17 @@
   (`auth.server`), such as "Reset link has expired" and "Current password is incorrect".
 - `/reset-password` offers "Request a new link" under the error when the link is wrong or expired. Before, it was a dead end.
 
+## 2027-01-01 — Gift cards and packages in Amharic
+
+- 106 lines approved (owner, 1 Jan 2027): the gift card part of Edit in My business (selling, using a code, sold codes), the
+  website section and buying sheet, the gift lines in Orders and on the order page, the Studio section and the tour steps.
+- The owner's screen and the order lines were written in the code; they are now in `gifts` (`manage`, `orderLine`), English
+  unchanged except "1 visit" (was "1 visits").
+- The API's refusals (code not found, expired, "only 600 ETB is left") are shown in the person's language by
+  `lib/giftText.ts`; a test checks that the API still sends those exact words. Any other message stays as sent.
+- Still English: the emails and notifications the server sends, the one with the gift code included.
+- A native speaker should read them.
+
 ## 2027-01-01 — The invite-friends page in Amharic
 
 - `/referral` had its English written in the code, so the Amharic corrected on 31 December never showed. Its text is now in

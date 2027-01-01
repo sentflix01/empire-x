@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import MissingHint, { missing } from '@/components/ui/MissingHint';
 import { buyGift, listGiftOffers, type GiftOffer } from '@/lib/api/gifts';
+import { giftErrorText } from '@/lib/giftText';
 import { useSignedInContact, usePrefillSignedIn } from '@/lib/useSignedInContact';
 
 const fmt = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 2 });
@@ -101,14 +102,14 @@ function GiftSheet({ offer, onClose }: { offer: GiftOffer; onClose: () => void }
   }, [onClose]);
 
   const ok = !!form.name.trim() && /^\+?[0-9\s-]{7,20}$/.test(form.phone.trim()) && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim());
-  const gaps = missing([[!form.name.trim(), 'your name'], [!/^\+?[0-9\s-]{7,20}$/.test(form.phone.trim()), 'a phone number'], [!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim()), 'an email address']]);
+  const gaps = missing([[!form.name.trim(), t('site.missing.name')], [!/^\+?[0-9\s-]{7,20}$/.test(form.phone.trim()), t('site.missing.phone')], [!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim()), t('site.missing.email')]]);
   const submit = async () => {
     setBusy(true); setError('');
     try {
       const data = await buyGift({ offer_id: offer.id, buyer_name: form.name.trim(), buyer_phone: form.phone.trim(), buyer_email: form.email.trim(), recipient_name: form.recipient.trim() || undefined });
       setToken(data.access_token);
     } catch (err) {
-      setError((err as { error?: string })?.error ?? t('gifts.error', 'Could not place the order. Please try again.'));
+      setError(giftErrorText(t, err, 'gifts.error'));
     } finally { setBusy(false); }
   };
 
