@@ -3131,6 +3131,7 @@
     "deleteConfirmDescription": "This removes the business and its website for everyone and cannot be undone. Orders and payment receipts stay in your history. Any time left on its plan is not refunded.",
     "deleteConfirmLabel": "Type the business name to confirm",
     "deleteConfirm": "Delete permanently",
+    "deleteCancel": "Cancel",
     "deleted": "Business deleted",
     "deleteFailed": "Could not delete this business. Please try again.",
     "settings": "Business settings",
@@ -3188,6 +3189,13 @@
       "submit": "Send request",
       "submitted": "Request sent. We will let you know when the team has reviewed it.",
       "submitFailed": "Could not send the request. Please check the form and try again.",
+      "errors": {
+        "reason": "Choose a reason",
+        "details": "Explain why, in 10 to 2000 characters",
+        "announcement_title": "Give the announcement a title of 3 to 120 characters",
+        "announcement_message": "Write the message to your customers in 20 to 2000 characters",
+        "confirm_announcement": "Confirm that this announcement may be sent to your customers"
+      },
       "pendingTitle": "Deletion request under review",
       "pendingBody": "Sent on {{date}}. The Nodbusiness team will reply in your notifications. Your business stays open until then.",
       "withdraw": "Withdraw request",
