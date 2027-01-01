@@ -9,6 +9,16 @@
 - Messages under a missing field came from the server in English; they are now in the person's language.
 - A native speaker and a lawyer should read them: deleting is permanent and the text says plan time is not refunded.
 
+## 2026-12-31 — Sign in, Create account and the password pages in Amharic
+
+- `/login`, `/register`, the date-of-birth and Terms step, the name screen after signing up, `/forgot-password`, `/reset-password`,
+  the "private business" notice and their page tour steps. Older lines were corrected to the polite form and to ፓስወርድ.
+- The sign-in API often sends an English sentence without an error `code`. `lib/serverText.ts` shows the listed ones
+  (`auth.server` in `en.json`) in the person's language; a test checks that the API still sends those exact words.
+- The Google button follows the chosen language. It was always in English.
+- The logo on the name screen has `role="img"`, so its label is allowed and read out (WCAG 4.1.2).
+- A native speaker and a lawyer should read the consent and age text before the production launch.
+
 ## 2026-12-31 — Four small Amharic corrections
 
 - Two appeal refusals from the server (the 180 days are over; the appeal session ended) are now in Amharic.
@@ -759,6 +769,7 @@
 - Sample photos batch 136: five unclear, repeated or named photos replaced (Insulation twice, Religious School, Tourist Info, Air Cargo). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 137: five photos with airline names, repeated ideas or tiny subjects replaced (Air Cargo three times, Notary Public, Courier Franchise). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 138: six photos with readable business names, dark scenes or tiny subjects replaced (Bakery & Pastry twice, Airport Shuttle twice, Accounting & Tax, Bike Tour). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 139: seven photos with a readable plate, screen or company name, dark scenes or tiny subjects replaced (Car Wash twice, Car Rental, Call Center, Cattle Ranch, Event Management, Farm Machinery). Details in `note/2026-12-11-sample-photos/README.md`.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

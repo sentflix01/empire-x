@@ -371,60 +371,133 @@
     "more": "ተጨማሪ"
   },
   "auth": {
-    "login": "ግባ",
-    "loginTitle": "እንኳን ደህና ተመለስ",
-    "loginSubtitle": "ወደ መለያህ ግባ",
-    "register": "አካውንት ፍጠር",
-    "registerTitle": "አካውንትህን ፍጠር",
-    "registerSubtitle": "ለመጀመር ተመዝገብ",
+    "login": "ይግቡ",
+    "loginTitle": "እንኳን ደህና ተመለሱ",
+    "loginSubtitle": "ወደ መለያዎ ይግቡ",
+    "register": "መለያ ይፍጠሩ",
+    "registerTitle": "መለያዎን ይፍጠሩ",
+    "registerSubtitle": "ለመጀመር ይመዝገቡ",
     "logout": "ውጣ",
     "email": "ኢሜይል",
     "emailAddress": "የኢሜይል አድራሻ",
     "password": "ፓስወርድ",
     "newPassword": "አዲስ ፓስወርድ",
-    "confirmPassword": "ፓስወርድ አረጋግጥ",
-    "forgotPassword": "ፓስወርድ ረሳህ?",
-    "noAccount": "አካውንት የለህም?",
-    "hasAccount": "አካውንት አለህ?",
-    "continueWithGoogle": "በGoogle ቀጥል",
-    "verifyEmail": "ኢሜይልህን አረጋግጥ",
-    "otpSent": "ኮድ ተልኳል ወደ",
+    "confirmPassword": "ፓስወርዱን ያረጋግጡ",
+    "forgotPassword": "ፓስወርድ ረሱ?",
+    "noAccount": "መለያ የለዎትም?",
+    "hasAccount": "መለያ አለዎት?",
+    "continueWithGoogle": "በGoogle ይቀጥሉ",
+    "verifyEmail": "ኢሜይልዎን ያረጋግጡ",
+    "otpSent": "ኮድ የላክነው ወደ",
     "verify": "አረጋግጥ",
-    "verifying": "እያረጋገጠ...",
+    "verifying": "በማረጋገጥ ላይ…",
     "resend": "እንደገና ላክ",
-    "didntReceive": "ኮዱን አልተቀበልክም?",
-    "createOne": "ፍጠር",
-    "createAccount": "አካውንት ፍጠር",
-    "backToLogin": "ወደ ግቡ ተመለስ",
-    "loggingIn": "እየገባ...",
-    "creatingAccount": "አካውንት እየፈጠረ...",
-    "sending": "እየላከ...",
-    "sendResetLink": "የዳግም ማስጀመሪያ ሊንክ ላክ",
-    "resetPassword": "ፓስወርድ ዳግም አስጀምር",
+    "didntReceive": "ኮዱ አልደረሰዎትም?",
+    "createOne": "ይፍጠሩ",
+    "createAccount": "መለያ ይፍጠሩ",
+    "backToLogin": "ወደ መግቢያው ይመለሱ",
+    "loggingIn": "በመግባት ላይ…",
+    "creatingAccount": "መለያ በመፍጠር ላይ…",
+    "sending": "በመላክ ላይ…",
+    "sendResetLink": "ፓስወርድ መቀየሪያ ሊንክ ላክልኝ",
+    "resetPassword": "ፓስወርድ ይቀይሩ",
     "resetTitle": "አዲስ ፓስወርድ",
-    "resetSubtitle": "አዲስ ፓስወርድህን ከዚህ በታች አስገባ",
-    "resetting": "እያስጀመረ...",
-    "resetPasswordTitle": "ፓስወርድ ዳግም አስጀምር",
-    "resetPasswordSubtitle": "የዳግም ማስጀመሪያ ሊንክ እንልክልሃለን",
-    "invalidResetLink": "ልክ ያልሆነ ሊንክ",
-    "invalidResetSubtitle": "የፓስወርድ ዳግም ማስጀመሪያ ሊንኩ የለም ወይም ልክ አይደለም",
-    "requestNewLink": "አዲስ ሊንክ ጠይቅ",
-    "invalidLinkDesc": "የተጠቀምከው ሊንክ ያልተሟላ ይመስላል። አዲስ ፓስወርድ ዳግም ማስጀመሪያ ኢሜይል ጠይቅ።",
-    "resetSent": "ኢሜይሉ ካለ ብዙም ሳይቆይ የፓስወርድ ዳግም ማስጀመሪያ ሊንክ ይደርስሃል።",
-    "passwordsNoMatch": "ፓስወርዶች አይዛመዱም",
-    "invalidCredentials": "ልክ ያልሆነ ኢሜይል ወይም ፓስወርድ",
-    "registrationFailed": "ምዝገባ አልተሳካም",
-    "invalidCode": "ልክ ያልሆነ ማረጋገጫ ኮድ",
-    "failedResend": "ኮዱን ዳግም መላክ አልተሳካም",
-    "codeSentTitle": "ኮድ ተላከ",
-    "codeSentDesc": "አዲስ ኮዱን ከኢሜይልህ ፈልግ።",
+    "resetSubtitle": "አዲሱን ፓስወርድዎን ከታች ያስገቡ",
+    "resetting": "በመቀየር ላይ…",
+    "resetPasswordTitle": "ፓስወርድ ይቀይሩ",
+    "resetPasswordSubtitle": "ፓስወርድዎን የሚቀይሩበት ሊንክ እንልክልዎታለን",
+    "invalidResetLink": "ሊንኩ አይሰራም",
+    "invalidResetSubtitle": "ይህ የፓስወርድ መቀየሪያ ሊንክ የለም ወይም ትክክል አይደለም",
+    "requestNewLink": "አዲስ ሊንክ ይጠይቁ",
+    "invalidLinkDesc": "የተጠቀሙት ሊንክ ያልተሟላ ይመስላል። እባክዎ አዲስ የፓስወርድ መቀየሪያ ኢሜይል ይጠይቁ።",
+    "resetSent": "በዚህ ኢሜይል የተከፈተ መለያ ካለ፣ የፓስወርድ መቀየሪያ ሊንክ በቅርቡ ይደርስዎታል።",
+    "passwordsNoMatch": "ሁለቱ ፓስወርዶች አንድ ዓይነት አይደሉም",
+    "invalidCredentials": "ኢሜይሉ ወይም ፓስወርዱ ትክክል አይደለም",
+    "registrationFailed": "መመዝገብ አልተቻለም",
+    "invalidCode": "የማረጋገጫ ኮዱ ትክክል አይደለም",
+    "failedResend": "ኮዱን እንደገና መላክ አልተቻለም",
+    "codeSentTitle": "ኮዱ ተልኳል",
+    "codeSentDesc": "አዲሱን ኮድ በኢሜይልዎ ውስጥ ይመልከቱ።",
     "or": "ወይም",
     "devLoginHint": "የDev ግቡ:",
-    "referralApplied": "የጥሪ ኮድ {{code}} ይተገበራል — 20 ቦነስ ነጥቦችን ታገኛለህ!",
+    "referralApplied": "የጥሪ ኮድ {{code}} ይተገበራል፤ 20 ተጨማሪ ነጥቦች ያገኛሉ!",
+    "legacyDemo": "ይህ የድሮ የማሳያ መለያ ነው። እዚህ ከመጠቀምዎ በፊት ከእውነተኛ መለያ ጋር መያያዝ አለበት።",
+    "googleSessionFailed": "የGoogle መለያዎ ተፈጥሯል፤ ግን ልናስገባዎ አልቻልንም። እባክዎ እንደገና ይግቡ።",
+    "googleFailed": "በGoogle መግባት አልተቻለም። እባክዎ ከታች በኢሜይልና በፓስወርድ ይሞክሩ።",
+    "emailRequired": "የኢሜይል አድራሻዎን ያስገቡ።",
+    "emailInvalid": "እንደ name@example.com ያለ ኢሜይል ያስገቡ።",
+    "passwordTooShort": "ቢያንስ 8 ፊደላት ወይም ቁጥሮች ይጠቀሙ።",
+    "termsRequired": "በአገልግሎት ውሎቹና በግላዊነት ፖሊሲው ለመስማማት ሳጥኑ ላይ ምልክት ያድርጉ።",
+    "checkEmailTitle": "ኢሜይልዎን ይመልከቱ",
+    "wrongEmail": "ኢሜይሉ ተሳስቷል?",
+    "goBack": "ይመለሱ",
+    "verificationCode": "የማረጋገጫ ኮድ",
+    "codeHint": "ኮዱን ይጻፉ ወይም ይለጥፉ። 6ቱም አሃዞች እንደገቡ ወዲያውኑ ይረጋገጣል።",
+    "checkSpam": "በኢሜይልዎ ውስጥ አላገኙትም? Spam ወይም Promotions ውስጥ ይመልከቱ።",
+    "signIn": "ይግቡ",
+    "googleLoading": "የGoogle ምዝገባን በማዘጋጀት ላይ…",
+    "signUpWithGoogle": "በGoogle ይመዝገቡ",
+    "didYouMean": "ይህን ማለትዎ ነው፦",
+    "emailTaken": "በዚህ ኢሜይል የተከፈተ መለያ አለ።",
+    "passwordPlaceholder": "ቢያንስ 8 ፊደላት ወይም ቁጥሮች",
+    "hidePassword": "ፓስወርዱን ደብቅ",
+    "showPassword": "ፓስወርዱን አሳይ",
+    "passwordRule": "8 ወይም ከዚያ በላይ ፊደላት ወይም ቁጥሮች። የተለመዱ ፓስወርዶችን አይጠቀሙ።",
+    "agreePrefix": "በሚከተሉት እስማማለሁ፦",
+    "terms": "የአገልግሎት ውሎች",
+    "and": "እና",
+    "privacy": "የግላዊነት ፖሊሲ",
+    "codeSentTo": "ባለ 6 አሃዝ ኮድ ወደ {{email}} ልከናል",
+    "resendIn": "ከ{{s}} ሰከንድ በኋላ እንደገና ይላኩ",
     "mfaFinishHere": "ይህ መለያ ባለሁለት ደረጃ መግቢያ ይጠቀማል። ለመጨረስ እዚህ ይግቡ።",
+    "sessionFailed": "ልናስገባዎ አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+    "popupClosed": "የመግቢያው መስኮት ተዘግቷል። እባክዎ እንደገና ይሞክሩ።",
+    "googleNotVerified": "መግቢያውን ማረጋገጥ አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+    "serverWaking": "ሰርቨሩ በመነሳት ላይ ነው። ለመጀመሪያ ጊዜ እስከ 30 ሰከንድ ሊወስድ ይችላል።",
+    "passwordRequired": "ፓስወርድዎን ያስገቡ ወይም በኢሜይል በሚላክ ኮድ ይግቡ።",
+    "timeout": "ሰርቨሩ ምላሽ ለመስጠት ረጅም ጊዜ ወስዷል። እባክዎ ከጥቂት ሰከንዶች በኋላ እንደገና ይሞክሩ።",
+    "codeSendFailed": "ኮዱን መላክ አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
     "mfaTitle": "ባለሁለት ደረጃ መግቢያ",
     "mfaSubtitle": "እርስዎ መሆንዎን ለማረጋገጥ አንድ ደረጃ ብቻ ቀርቷል",
-    "appealSuspension": "ይህ ስህተት ነው ብለው ያስባሉ? በውሳኔው ላይ ይግባኝ ይጠይቁ"
+    "appealSuspension": "ይህ ስህተት ነው ብለው ያስባሉ? በውሳኔው ላይ ይግባኝ ይጠይቁ",
+    "resetFailed": "ፓስወርዱን መቀየር አልተቻለም",
+    "privateTitle": "ይህን ንግድ ለማየት ይግቡ",
+    "privateBody": "ባለቤቱ ይህን ንግድ የግል አድርገውታል። ለማየት ይግቡ ወይም ነጻ መለያ ይፍጠሩ።",
+    "server": {
+      "invalidLogin": "ኢሜይሉ ወይም ፓስወርዱ ትክክል አይደለም",
+      "tooManyTries": "ብዙ ጊዜ ተሳስተዋል። እባክዎ ከ15 ደቂቃ በኋላ እንደገና ይሞክሩ።",
+      "tooManyCodes": "ብዙ ጊዜ ተሳስተዋል። እባክዎ አዲስ የማረጋገጫ ኮድ ይጠይቁ።",
+      "tooManyRequests": "ብዙ ጊዜ ሞክረዋል፤ ቆይተው እንደገና ይሞክሩ",
+      "suspended": "መለያው ታግዷል። የድጋፍ ቡድናችንን ያነጋግሩ።",
+      "codeWrong": "የማረጋገጫ ኮዱ ትክክል አይደለም",
+      "codeExpired": "የማረጋገጫ ኮዱ ጊዜው አልፏል",
+      "loginCodeWrong": "ኮዱ የተሳሳተ ነው ወይም ጊዜው አልፏል። አዲስ ኮድ ይጠይቁ።",
+      "mailFailed": "የማረጋገጫ ኢሜይል መላክ አልቻልንም። እባክዎ ከጥቂት ጊዜ በኋላ እንደገና ይሞክሩ።",
+      "passwordCommon": "ይህ ፓስወርድ በጣም የተለመደ ስለሆነ በቀላሉ ሊገመት ይችላል። ሌላ ይምረጡ።",
+      "passwordIsEmail": "ፓስወርድዎ የኢሜይል አድራሻዎ መሆን የለበትም።",
+      "signupExpired": "የምዝገባው ጊዜ አልፏል። በGoogle እንደገና ይቀጥሉ።",
+      "googleExists": "ለዚህ የGoogle አድራሻ መለያ አለ። ለመግባት በGoogle ይቀጥሉ።",
+      "termsChanged": "የአገልግሎት ውሎቹ ተቀይረዋል። ገጹን እንደገና ይክፈቱ፣ ያንብቧቸውና እንደገና ይስማሙ።"
+    },
+    "usePassword": "በምትኩ በፓስወርድ ይግቡ",
+    "signInCode": "የመግቢያ ኮድ",
+    "googleLoadingSignIn": "የGoogle መግቢያን በማዘጋጀት ላይ…",
+    "signInWithGoogle": "በGoogle ይግቡ",
+    "emailMeCode": "በምትኩ የመግቢያ ኮድ በኢሜይል ላክልኝ",
+    "codeExplain": "ፓስወርድ አያስፈልግም፦ ባለ 6 አሃዝ ኮድ በኢሜይል እንልክልዎታለን።",
+    "sendCode": "ኮድ ላክልኝ",
+    "signInAgree": "ሲገቡ በሚከተሉት ይስማማሉ፦",
+    "termsShort": "ውሎች",
+    "loginCodeSent": "በ{{email}} የተከፈተ መለያ ካለ፣ ባለ 6 አሃዝ የመግቢያ ኮድ ልከናል።",
+    "codeInvalid": "ኮዱ ትክክል አይደለም። እባክዎ እንደገና ይሞክሩ።",
+    "verifyingCode": "በማረጋገጥ ላይ…",
+    "verifyEmailButton": "ኢሜይሉን አረጋግጥ",
+    "resendCode": "ኮዱን እንደገና ላክ",
+    "creatingAccountNow": "መለያ በመፍጠር ላይ…",
+    "loginCodeInvalid": "ኮዱ የተሳሳተ ነው ወይም ጊዜው አልፏል። አዲስ ኮድ ይጠይቁ።",
+    "signingIn": "በመግባት ላይ…",
+    "signInTitle": "ይግቡ",
+    "signInSubtitle": "እንኳን ወደ Nodbusiness ደህና ተመለሱ"
   },
   "onboarding": {
     "chooseType": "የመለያ አይነት ምረጥ",
@@ -437,7 +510,7 @@
     "personalInfoSubtitle": "የሚጀምርህን መለያ አዋቅር",
     "fullName": "ሙሉ ስም",
     "namePlaceholder": "ስምህ",
-    "headline": "ርዕስ",
+    "headline": "አጭር መግለጫ",
     "headlinePlaceholder": "ለምሳሌ፡ Software Engineer",
     "bio": "ስለ እኔ",
     "bioPlaceholder": "ስለ ራስህ ንገር...",
@@ -457,7 +530,24 @@
     "businessCategory": "የንግድ ምድብ",
     "chooseLayout": "ዲዛይን ምረጥ",
     "chooseLayoutSubtitle": "ለብራንድህ ተስማሚ ዲዛይን ምረጥ",
-    "launchBusiness": "ንግዴን ጀምር"
+    "launchBusiness": "ንግዴን ጀምር",
+    "nameRequired": "ሰዎች የሚያዩትን ስም ያስገቡ።",
+    "phoneInvalid": "የስልክ ቁጥሩን በቁጥሮች ብቻ ያስገቡ፤ ለምሳሌ +251 91 234 5678።",
+    "saveFailed": "መገለጫዎን ማስቀመጥ አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+    "demoNote": "በማሳያው ላይ እየተለማመዱ ነው። እውነተኛው መለያዎና መረጃው የተለዩ ናቸው።",
+    "title": "እንኳን ደህና መጡ! ሰዎች ምን ብለው ይጥሩዎት?",
+    "subtitle": "ስምዎ በልጥፎችዎና በመልዕክቶችዎ ላይ ይታያል። በማንኛውም ጊዜ መቀየር ይችላሉ።",
+    "name": "ስምዎ",
+    "addMore": "ስለ ራስዎ ተጨማሪ ያክሉ (ግዴታ አይደለም)",
+    "city": "ከተማ",
+    "cityPlaceholder": "ከተማዎ",
+    "phoneHint": "የአገርዎን ኮድ ያካትቱ፤ ለምሳሌ +251።",
+    "saving": "በማስቀመጥ ላይ…",
+    "continue": "ቀጥል",
+    "yourNamePlaceholder": "ለምሳሌ፦ ሰላም በቀለ",
+    "headlineExample": "ለምሳሌ፦ በአዲስ አበባ ዳቦ ጋጋሪ",
+    "aboutYou": "ስለ እርስዎ",
+    "aboutYouPlaceholder": "ስለ እርስዎ አንድ ወይም ሁለት ዓረፍተ ነገር"
   },
   "feed": {
     "welcomeTitle": "ወደ Nodbusiness እንኳን ደህና መጣህ",
@@ -1893,6 +1983,40 @@
     "title": "{{date}} ይዘጋል",
     "label": "የንግድ መዘጋት ማስታወቂያ"
   },
+  "age": {
+    "dobLabel": "የትውልድ ቀን",
+    "dobHint": "በፈረንጆች አቆጣጠር (GC)። የምናስቀምጠው ዓመቱን ብቻ ነው።",
+    "day": "ቀን",
+    "dayPlaceholder": "ቀን",
+    "month": "ወር",
+    "monthPlaceholder": "ወር",
+    "year": "ዓመት",
+    "yearPlaceholder": "ዓመት",
+    "dobRequired": "የተወለዱበትን ቀን፣ ወር እና ዓመት ይምረጡ።",
+    "dobInvalid": "እንደዚህ ያለ ቀን የለም። ቀኑንና ወሩን ያረጋግጡ።",
+    "saving": "በማረጋገጥ ላይ…",
+    "underAge": "ይቅርታ፣ Nodbusinessን ለመጠቀም 18 ዓመት የሞላዎት መሆን አለብዎት።",
+    "noAccountCreated": "ምንም መለያ አልተፈጠረም፤ የትውልድ ቀንዎም አልተቀመጠም።",
+    "backHome": "ወደ መነሻ ገጽ ይመለሱ",
+    "googleTitle": "አንድ ደረጃ ብቻ ቀርቷል",
+    "googleIntro": "መለያዎን መፍጠር ይጨርሱ።",
+    "confirmFailed": "ማስቀመጥ አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
+    "confirmTitle": "የትውልድ ቀንዎን ያረጋግጡ",
+    "confirmIntro": "አሁን ሁሉም ሰው ከመቀጠሉ በፊት የትውልድ ቀኑን እንጠይቃለን። ጊዜ አይወስድም፤ የምናስቀምጠውም ዓመቱን ብቻ ነው።",
+    "continue": "ቀጥል",
+    "exportFailed": "ማውረድ አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+    "deleteFailed": "መለያውን ማጥፋት አልተቻለም። እባክዎ የድጋፍ ቡድናችንን ያነጋግሩ።",
+    "restrictedTitle": "ይህን መለያ መጠቀም አይቻልም",
+    "restrictedNext": "አሁን መረጃዎን ማውረድ ወይም መለያውን ማጥፋት ይችላሉ። የሰጡት የትውልድ ቀን በስህተት ከሆነ፣ ይጻፉልን፤ እናየዋለን።",
+    "downloadData": "መረጃዬን አውርድ",
+    "deleteTitle": "መለያዬን ማጥፋት",
+    "deletePassword": "ፓስወርድ (በGoogle የሚገቡ ከሆነ ባዶ ይተዉት)",
+    "deleteConfirm": "ለማረጋገጥ DELETE ብለው ይጻፉ",
+    "deleteButton": "መለያዬን አጥፋ",
+    "cannotCreateTitle": "ይህን መለያ መፍጠር አንችልም",
+    "googleSubtitle": "በGoogle ገብተዋል። በNodbusiness ላይ ገና መለያ የለዎትም።",
+    "googleIntroEmail": "ለ{{email}} መለያ መፍጠር ይጨርሱ።"
+  },
   "studio": {
     "hours": {
       "legend": "የሥራ ሰዓታት",
@@ -1978,65 +2102,80 @@
         "title": "ለመጀመር ዝግጁ ናቸሁ?"
       },
       "registerPage": {
-        "title": "መለያዎን ይፍጠሩ"
+        "title": "መለያዎን ይፍጠሩ",
+        "description": "ቅጹን ይሙሉ፤ የGoogle ቁልፍ ካዩ በእሱ መጠቀም ይችላሉ። ነጻ ነው።"
       },
       "registerGoogle": {
-        "title": "Google ይጠቀሙ",
-        "description": "ፈጣኑ አማራጭ — አንድ ጠቅ እና አዲስ ግንኙነት ተፈጠረ።"
+        "title": "በGoogle ይመዝገቡ",
+        "description": "ፈጣኑ አማራጭ፦ አንድ ጊዜ በመንካት የGoogle መለያዎን ያገናኛሉ፤ ፓስወርድ አያስፈልግም።"
       },
       "registerEmail": {
-        "title": "ኢሜይል አስገቡ",
-        "description": "ለ Nodbusiness ሂሳብዎ ሊያገናኙ የሚፈልጉትን ኢሜይል ያስገቡ።"
+        "title": "የኢሜይል ቦታ",
+        "description": "ከመለያዎ ጋር እንዲያያዝ የሚፈልጉትን ኢሜይል ያስገቡ።"
       },
       "registerPassword": {
-        "title": "ምስጢር ቃል ይምረጡ"
+        "title": "ፓስወርድ ይምረጡ",
+        "description": "8 ወይም ከዚያ በላይ ፊደላት ወይም ቁጥሮች ይጠቀሙ፤ የተለመዱ ፓስወርዶችን አይጠቀሙ።"
+      },
+      "registerConfirm": {
+        "title": "ፓስወርድዎን ያረጋግጡ",
+        "description": "እንዳይሳሳቱ፣ የጻፉትን ለማየት የዓይን ምልክቱን ይንኩ።"
       },
       "registerTerms": {
-        "title": "የአጠቃቀም ደንቦች",
-        "description": "ምዝገባ ከማከናወናቸው ይህን ሳጥን ምልክት ያድርጉ።"
+        "title": "የአገልግሎት ውሎች",
+        "description": "መለያዎ ከመፈጠሩ በፊት ለመስማማት ይህን ሳጥን ምልክት ያድርጉ።"
       },
       "registerSubmit": {
-        "title": "ምዝገባ ይጨርሱ",
-        "description": "ይህን ቁልፍ ሲጫኑ ለኢሜይልዎ ሁለተኛ ማረጋገጫ ኮድ ይላካል።"
+        "title": "መለያዎን ይፍጠሩ",
+        "description": "ለመላክ ይህን ቁልፍ ይንኩ። የማረጋገጫ ኮድ ወደ ኢሜይልዎ ይላካል።"
       },
       "registerOtp": {
         "title": "ኢሜይልዎን ያረጋግጡ",
-        "description": "ለኢሜይልዎ የተላከውን 6 ቁጥር ያስገቡ። ኮዱ ለጥቂት ደቂቃዎች ብቻ ይሰራል።"
+        "description": "በኢሜይል የላክንልዎትን ባለ 6 አሃዝ ኮድ ያስገቡ። ከጥቂት ደቂቃዎች በኋላ አይሰራም።"
       },
       "registerResend": {
         "title": "ኮዱ አልደረሰዎትም?",
-        "description": "ቆጠሮ ካለቀ በኋላ Resend ን ጠቅ ያድርጉ።"
+        "description": "ቆጠራው ሲያበቃ አዲስ የማረጋገጫ ኮድ ለማግኘት \"ኮዱን እንደገና ላክ\" የሚለውን ይንኩ።"
       },
       "loginGoogle": {
-        "title": "Google ይጠቀሙ",
-        "description": "ፈጣኑ መንገድ — አንድ ጠቅ እና ወደ ሂሳብዎ ይገቡ።"
+        "title": "በGoogle ይግቡ",
+        "description": "ፈጣኑ መንገድ፦ አንድ ጊዜ ነክተው ወደ መለያዎ ይመለሳሉ።"
       },
       "loginEmail": {
-        "title": "ኢሜይል አድራሻ",
-        "description": "ሲመዘገቡ የተጠቀሙትን ኢሜይል ያስገቡ።"
+        "title": "የኢሜይል አድራሻ",
+        "description": "ሲመዘገቡ የተጠቀሙበትን ኢሜይል ያስገቡ።"
       },
       "loginPassword": {
-        "title": "ምስጢር ቃልዎ",
-        "description": "ምስጢር ቃልዎን ያስገቡ። አስፈላጊ ከሆነ Eye icon ን ጠቅ ያድርጉ።"
+        "title": "ፓስወርድዎ",
+        "description": "ፓስወርድዎን ያስገቡ። ማየት ከፈለጉ የዓይን ምልክቱን ይንኩ።"
       },
       "loginForgot": {
-        "title": "ምስጢር ቃሉን ረሱ?",
-        "description": "ለሊንክ ይህን ጠቅ ያድርጉ። ወደ ኢሜይልዎ ይላካል።"
+        "title": "ፓስወርድዎን ረሱ?",
+        "description": "የፓስወርድ መቀየሪያ ሊንክ በኢሜይል ለማግኘት እዚህ ይንኩ።"
       },
       "loginSubmit": {
         "title": "ይግቡ",
-        "description": "ጠቅ ያድርጉ — ወደ Feed ይሸጋገራሉ።"
+        "description": "ለመግባትና ወደ ልጥፎች ገጽዎ ለመሄድ ይንኩ።"
       },
       "loginRegisterLink": {
-        "title": "አዲስ ናቸሁ?",
-        "description": "ሂሳብ ካልፈጠሩ Create Account ን ጠቅ ያድርጉ።"
+        "title": "አዲስ ነዎት?",
+        "description": "ገና መለያ የለዎትም? በነጻ ለመመዝገብ \"መለያ ይፍጠሩ\" የሚለውን ይንኩ።"
       },
       "onboardWelcome": {
-        "title": "ሰላም! ተቀበሉ"
+        "title": "ገብተዋል፤ እንኳን ደህና መጡ!",
+        "description": "አንድ አጭር ጥያቄ ብቻ፤ ከዚያ ዝግጁ ነዎት። ጊዜ አይወስድም።"
       },
       "onboardName": {
-        "title": "ስምዎ",
-        "description": "ይህ ሌሎች ተጠቃሚዎች በፕላትፎርሙ ላይ የሚያዩዎት ስም ነው።"
+        "title": "የሚታየው ስምዎ",
+        "description": "ሌሎች ሰዎች በመተግበሪያው ላይ የሚያዩዎት በዚህ ስም ነው።"
+      },
+      "onboardType": {
+        "title": "ስምዎን ይጻፉ",
+        "description": "ሰዎች እንዲያዩት የሚፈልጉትን ስም ይጻፉ። በማንኛውም ጊዜ መቀየር ይችላሉ።"
+      },
+      "onboardContinue": {
+        "title": "ቀጥል",
+        "description": "ዝግጁ ሲሆኑ \"ቀጥል\" የሚለውን ይንኩ። ስምዎን በኋላ \"መገለጫ ያርትዑ\" ውስጥ መቀየር ይችላሉ።"
       },
       "feedContent": {
         "title": "የ Nodbusiness ማስታወቂያዎች",
@@ -2473,6 +2612,26 @@
       "standingAppeal": {
         "title": "ስህተት ነው?",
         "description": "ምክንያቱን ለመንገር እዚህ ይንኩ። ለእያንዳንዱ ውሳኔ አንድ ጊዜ ብቻ ይግባኝ መጠየቅ ይችላሉ።"
+      },
+      "forgotEmail": {
+        "title": "ኢሜይልዎ",
+        "description": "የተመዘገቡበትን ኢሜይል ይጻፉ።"
+      },
+      "forgotSubmit": {
+        "title": "ሊንኩን ያግኙ",
+        "description": "ወደዚያ ኢሜይል ሊንክ እንልካለን። አዲስ ፓስወርድ ለመምረጥ ይክፈቱት።"
+      },
+      "resetPassword": {
+        "title": "አዲስ ፓስወርድ",
+        "description": "የሚፈልጉትን አዲስ ፓስወርድ ይጻፉ።"
+      },
+      "resetConfirm": {
+        "title": "ያንኑ እንደገና",
+        "description": "በአጻጻፍ ስህተት መለያዎ እንዳይቆለፍብዎት፣ አንድ ጊዜ ደግመው ይጻፉት።"
+      },
+      "resetSubmit": {
+        "title": "ያስቀምጡት",
+        "description": "ከዚህ በኋላ በአዲሱ ፓስወርድ ይግቡ።"
       },
       "appealHeading": {
         "title": "እንደገና እንድናየው ይጠይቁን",
