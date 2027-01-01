@@ -22,6 +22,7 @@ import type { LeafletMouseEvent } from "leaflet";
 import ProfilePin from "@/components/map/ProfilePin";
 import FullScreenMap, { FullScreenButton } from "@/components/map/FullScreenMap";
 import { useTranslation } from "react-i18next";
+import { businessTypeLabel } from '@/lib/businessTypeLabel';
 import { firstImage } from "@/lib/spotlightTiles";
 import { formatAmount } from "@/lib/money";
 import { addStylesheet, DEFAULT_MARKER_ICON, LEAFLET_CSS, pinIconUrl, type PinColor } from "@/lib/leafletAssets";
@@ -255,6 +256,7 @@ const NEARBY_CATEGORIES: { value: string; label: string; icon?: any }[] = [
 
 // Search result business card
 export function SearchResultBusinessCard({ business, query, onOpenProfile }: { business: SearchBusiness; query: string; onOpenProfile: () => void }) {
+  const { t } = useTranslation();
   return (
     <div className="bg-card rounded-2xl border border-border/50 overflow-hidden shadow-sm">
       <div className="flex items-center gap-3 px-4 pt-4 pb-2">
@@ -263,7 +265,7 @@ export function SearchResultBusinessCard({ business, query, onOpenProfile }: { b
         </div>
         <div className="flex-1 min-w-0">
           <p className="font-semibold text-sm truncate">{business.business_name || business.display_name}</p>
-          <p className="text-xs text-muted-foreground">{business.business_category}</p>
+          <p className="text-xs text-muted-foreground">{businessTypeLabel(business, t)}</p>
         </div>
         {business.distance_km != null && (
           <div className="flex items-center gap-1 shrink-0">
@@ -553,7 +555,7 @@ export default function HomeMapTab({ user }: HomeMapTabProps) {
                   }`}
                 >
                   {Icon && <Icon className="w-3 h-3" />}
-                  {cat.label}
+                  {cat.value ? t(`businessType.older.${cat.value}`, { defaultValue: cat.label }) : t("common.all")}
                 </button>
               );
             })}
@@ -634,7 +636,7 @@ export default function HomeMapTab({ user }: HomeMapTabProps) {
                   hidePreview={() => setHoverCard(null)}
                   preview={(e) => {
                     setHoverCard({ ownerId: b.owner_id, view: "business",
-                      name: b.business_name || b.display_name || "Business", category: b.business_category,
+                      name: b.business_name || b.display_name || "Business", category: businessTypeLabel(b, t),
                       avatarUrl: b.avatar_url, distanceKm: b.distance_km, matchedProducts: b.matched_products, ...pinPosition(e) });
                   }}
                 />

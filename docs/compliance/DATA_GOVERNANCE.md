@@ -117,7 +117,7 @@ User submits signup form
   → Backend validates input (sanitization)
   → Password hashed with bcrypt (12 rounds minimum)
   → User record written to Supabase PostgreSQL
-  → Verification code emailed (SMTP today; Resend when RESEND_API_KEY is set)
+  → Verification code emailed (Gmail API, Resend or SMTP: the first one set up)
   → No session until the email code is verified; then a 15-minute access JWT
     (held in browser memory) and a 7-day HttpOnly refresh cookie. Redis, when
     configured, holds only token-revocation entries (Postgres is the fallback)

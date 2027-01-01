@@ -70,7 +70,7 @@ function ChangePasswordForm() {
               <input id="pw-current" autoComplete="current-password" type={showCurrent ? 'text' : 'password'} value={current} onChange={e => setCurrent(e.target.value)}
                 placeholder={t('account.currentPasswordPlaceholder')}
                 className="w-full h-11 px-3 pr-10 text-sm bg-secondary/50 border border-border/50 rounded-xl outline-none focus:ring-1 focus:ring-primary/30" />
-              <button type="button" onClick={() => setShowCurrent(v => !v)} aria-label={showCurrent ? t('account.hidePassword') : t('account.showPassword')} aria-pressed={showCurrent} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+              <button type="button" onClick={() => setShowCurrent(v => !v)} aria-label={showCurrent ? t('account.hidePassword') : t('account.showPassword')} aria-pressed={showCurrent} className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground">
                 {showCurrent ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
@@ -81,7 +81,7 @@ function ChangePasswordForm() {
               <input id="pw-new" autoComplete="new-password" type={showNext ? 'text' : 'password'} value={next} onChange={e => setNext(e.target.value)}
                 placeholder={t('account.newPasswordPlaceholder')}
                 className="w-full h-11 px-3 pr-10 text-sm bg-secondary/50 border border-border/50 rounded-xl outline-none focus:ring-1 focus:ring-primary/30" />
-              <button type="button" onClick={() => setShowNext(v => !v)} aria-label={showNext ? t('account.hidePassword') : t('account.showPassword')} aria-pressed={showNext} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+              <button type="button" onClick={() => setShowNext(v => !v)} aria-label={showNext ? t('account.hidePassword') : t('account.showPassword')} aria-pressed={showNext} className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground">
                 {showNext ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>

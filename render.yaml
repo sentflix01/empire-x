@@ -73,8 +73,15 @@ services:
       - key: FRONTEND_URL
         value: https://nodbusiness.vercel.app   # Update if you add a custom domain
 
-      # Email — Resend (free, 3K/month, no card)
-      # Sign up at https://resend.com then add the key in Render dashboard
+      # Email — Gmail API (free, about 500 emails a day)
+      # Setup: docs/operations/ENVIRONMENT_VARIABLES.md, "Gmail over HTTPS". Set EMAIL_FROM to the same Gmail address.
+      - key: GMAIL_CLIENT_ID
+        sync: false
+      - key: GMAIL_CLIENT_SECRET
+        sync: false
+      - key: GMAIL_REFRESH_TOKEN
+        sync: false
+      # Or Resend (free, 3K/month, needs a verified domain): sign up at https://resend.com, then add the key in Render dashboard
       - key: RESEND_API_KEY
         sync: false
 

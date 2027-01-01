@@ -11,6 +11,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { Loader2, Scale } from 'lucide-react';
+import { Trans, useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -23,9 +24,13 @@ import {
 type Step = 'email' | 'code' | 'decisions';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-const message = (err: unknown, fallback: string) => (err instanceof Error && err.message ? err.message : fallback);
-
 export default function AppealPage() {
+  const { t } = useTranslation();
+  /** A known error code in the person's language, else what the server said, else `fallback`. */
+  const message = (err: unknown, fallback: string) => {
+    const said = err instanceof Error && err.message ? err.message : fallback;
+    return err instanceof AppealRequestError ? t(`appeals.errors.${err.code}`, { defaultValue: said }) : said;
+  };
   const [step, setStep] = useState<Step>('email');
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -41,19 +46,19 @@ export default function AppealPage() {
   const sendCode = async (e: React.FormEvent) => {
     e.preventDefault();
     const address = email.trim();
-    if (!EMAIL_RE.test(address)) { setError('Enter an email like name@example.com.'); return; }
+    if (!EMAIL_RE.test(address)) { setError(t('appeals.emailInvalid')); return; }
     setBusy(true); setError('');
     try {
       await requestAppealCode(address);
       setStep('code');
     } catch (err) {
-      setError(message(err, 'Could not send the code. Try again.'));
+      setError(message(err, t('appeals.codeSendFailed')));
     } finally { setBusy(false); }
   };
 
   const checkCode = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!/^\d{6}$/.test(code.trim())) { setError('Enter the 6-digit code from the email.'); return; }
+    if (!/^\d{6}$/.test(code.trim())) { setError(t('appeals.codeInvalid')); return; }
     setBusy(true); setError('');
     try {
       const { appeal_token } = await verifyAppealCode(email.trim(), code.trim());
@@ -61,7 +66,7 @@ export default function AppealPage() {
       setToken(appeal_token);
       setStep('decisions');
     } catch (err) {
-      setError(message(err, 'That code did not work. Try again.'));
+      setError(message(err, t('appeals.codeFailed')));
     } finally { setBusy(false); }
   };
 
@@ -71,12 +76,12 @@ export default function AppealPage() {
       await submitAppealWithToken(token, decisionId, statement);
     } catch (err) {
       if (err instanceof AppealRequestError && err.status === 401) {
-        restart('Your session ended. Request a new code to continue.');
+        restart(t('appeals.sessionEnded'));
         return;
       }
-      throw err;
+      throw new Error(message(err, t('appeals.sendFailed')), { cause: err });
     }
-    toast.success('Appeal sent. We will email you the outcome.');
+    toast.success(t('appeals.sentEmailToast'));
     setDecisions(await fetchMyDecisionsWithToken(token).catch(() => decisions));
   };
 
@@ -84,12 +89,10 @@ export default function AppealPage() {
     <div className="max-w-lg mx-auto px-4 py-8 space-y-5">
       <div className="flex items-center gap-2">
         <Scale className="w-5 h-5 text-primary" aria-hidden />
-        <h1 data-page-guide="appeal-heading" className="font-bold text-xl leading-tight">Appeal a moderation decision</h1>
+        <h1 data-page-guide="appeal-heading" className="font-bold text-xl leading-tight">{t('appeals.title')}</h1>
       </div>
       <p className="text-sm text-muted-foreground">
-        If we removed your content, warned you or suspended your account and you think we got it wrong, you can
-        appeal each decision once within {APPEAL_WINDOW_DAYS} days. Where possible, a different person reviews it. This page works
-        while your account is suspended. If you can sign in, you can also appeal from Privacy &amp; Security → Account standing.
+        {t('appeals.intro', { days: APPEAL_WINDOW_DAYS })}
       </p>
 
       {error && <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2.5 text-sm text-destructive">{error}</p>}
@@ -97,26 +100,26 @@ export default function AppealPage() {
       {step === 'email' && (
         <form onSubmit={sendCode} className="space-y-3" noValidate>
           <div data-page-guide="appeal-email" className="space-y-1.5">
-            <Label htmlFor="appeal-email">Email address of your account</Label>
+            <Label htmlFor="appeal-email">{t('appeals.emailLabel')}</Label>
             <Input id="appeal-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
           </div>
-          <Button data-page-guide="appeal-send" type="submit" disabled={busy}>{busy && <Loader2 className="w-4 h-4 mr-1 animate-spin" aria-hidden />}Email me a code</Button>
+          <Button data-page-guide="appeal-send" type="submit" disabled={busy}>{busy && <Loader2 className="w-4 h-4 mr-1 animate-spin" aria-hidden />}{t('appeals.emailMe')}</Button>
         </form>
       )}
 
       {step === 'code' && (
         <form onSubmit={checkCode} className="space-y-3" noValidate>
           <p className="text-sm" role="status">
-            If an appeal is possible for this address, we have emailed a 6-digit code to <strong>{email.trim()}</strong>. It expires in 10 minutes.
+            <Trans i18nKey="appeals.codeSent" values={{ email: email.trim() }} components={{ b: <strong /> }} />
           </p>
           <div data-page-guide="appeal-code" className="space-y-1.5">
-            <Label htmlFor="appeal-code">Code</Label>
+            <Label htmlFor="appeal-code">{t('appeals.codeLabel')}</Label>
             <Input id="appeal-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} required />
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={busy}>{busy && <Loader2 className="w-4 h-4 mr-1 animate-spin" aria-hidden />}Continue</Button>
-            <Button type="button" variant="ghost" onClick={() => { setStep('email'); setError(''); }} disabled={busy}>Use another email</Button>
+            <Button type="submit" disabled={busy}>{busy && <Loader2 className="w-4 h-4 mr-1 animate-spin" aria-hidden />}{t('appeals.continue')}</Button>
+            <Button type="button" variant="ghost" onClick={() => { setStep('email'); setError(''); }} disabled={busy}>{t('appeals.anotherEmail')}</Button>
           </div>
         </form>
       )}
@@ -124,8 +127,7 @@ export default function AppealPage() {
       {step === 'decisions' && <DecisionList decisions={decisions} onAppeal={onAppeal} />}
 
       <p className="text-xs text-muted-foreground">
-        Read how we enforce the rules in the <Link href="/community-guidelines" className="text-primary hover:underline">Community Guidelines</Link>.
-        Appealing does not affect your right to go to court or to a regulator.
+        <Trans i18nKey="appeals.rights" components={{ a: <Link href="/community-guidelines" className="text-primary underline underline-offset-2" /> }} />
       </p>
     </div>
   );

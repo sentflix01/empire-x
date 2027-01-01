@@ -1,5 +1,36 @@
 # Project Brain Changelog
 
+## 2026-12-31 — Account standing, appeals and the sign-in code step in Amharic
+
+- The text of `/account/standing`, `/appeal` and the two-factor step of `/login` was written in the code. It is now in `appeals`
+  and `mfaChallenge` (English unchanged), with 84 lines approved in Amharic, page tour steps included.
+- Common server refusals on these pages (wrong code, too many tries, already appealed) are shown in the person's language, by
+  their error `code`. Others stay as the server wrote them, and so do the reason and note our team typed.
+- The "Community Guidelines" link on both appeal pages is underlined, not only coloured (WCAG 1.4.1).
+- A native speaker and a lawyer should read the appeal text before the production launch.
+
+## 2026-12-31 — Menus and side panels in Amharic
+
+- 117 lines approved: the sidebar, phone menu and bottom bar, right-hand panel, guest bar, language picker and "+" quick actions.
+  The Demo notice was written in the code; it is now in `shell` (`demo…`), English unchanged.
+- Corrected: "Friends" in the menu is ጓደኞች, as on its page; the search box said "tasks" instead of showrooms.
+- "AI Assistant" stays in English, as a name.
+
+## 2026-12-31 — Account settings and "My location" in Amharic
+
+- 123 lines approved: `/account` (`account`), two-factor sign-in (`mfa`), "My location" on `/privacy` (`locationSharing`), and
+  their menu names and tour steps. "Password" is ፓስወርድ everywhere, as in the rest of the app. English is unchanged.
+- The "show password" buttons on `/account` were 16 px; they are now 36 px (WCAG 2.2, 2.5.8).
+- Still in English: server error messages, and times such as "5 minutes ago".
+- A native speaker should read the two-factor and location text before the production launch.
+
+## 2026-12-31 — Email can be sent through Gmail over HTTPS
+
+- Render's free plan blocks the ports the current email setup uses (TD-031). The backend can now send through the Gmail API
+  (`backend/utils/gmail.ts`), with permission to send only. Off until the owner adds three `GMAIL_*` variables:
+  [setup](../docs/operations/ENVIRONMENT_VARIABLES.md#gmail-over-https). See DECISIONS 2026-12-31.
+- If the first email provider fails, the next one that is set up is tried; `/health` can show `gmail`.
+
 ## 2026-12-31 — The AI Assistant explains location sharing
 
 - Its guide now describes "My location" in Privacy & Security as the page works: Private, Friends only or Selected friends only, an area of
@@ -11,6 +42,23 @@
 - On `/privacy`, "Usage Analytics" and "Marketing Emails" saved nothing and reset on reload. A note in English and Amharic
   replaces them (DECISIONS 2026-12-31): no marketing emails, no analytics or advertising cookies.
 - The AI Assistant's instructions for that page are corrected: its settings are saved, and two-factor sign-in works.
+
+## 2026-12-31 — My business in Amharic; the business type on the map
+
+- Every text on My business, and the same texts on the menu, profile, product list and quick actions, is in Amharic (`myBusiness`).
+  A test fails when one is missing.
+- `/api/maps/nearby` and `/api/maps/nearby/product-search` also return `business_type` and `business_main_category`, so the map shows
+  "Hair Salon" and not the older category. The map's filter and the "publish as a business" window show the older names in Amharic.
+
+## 2026-12-31 — My business reminds owners to choose their type
+
+- A live business without a type gets a card on My business that opens the type picker (`TypeReminder` in
+  `frontend-next/views/MyBusiness.tsx`), in English and Amharic. No server or data change.
+
+## 2026-12-31 — The main Search finds businesses by Amharic type
+
+- `GET /api/search` turns an Amharic search into the English type or category it means (`backend/lib/amharicBusinessSearch.ts`), in
+  any app language. The names are generated from `language/amharic.xlsx`; `language:check` fails when they differ.
 
 ## 2026-12-31 — Finance documents corrected
 
@@ -38,6 +86,16 @@
 
 - Five approved texts said "sprout" for browser, "get up" for get notified and "friends" for likes (`push.subtitle`, `push.failed`
   and three under `profile`). They now use the app's usual words and the polite form. A native speaker should read them.
+
+## 2026-12-31 — Business type names in Amharic
+
+- The 300 business types, 10 main categories and 9 older category names are in `locales/en.json` (`businessType.type`, `.main`,
+  `.older`) with approved Amharic. They show translated in the type picker, the website builder's template steps, profiles, the
+  feed, Businesses, Search, My business, Analytics and the map (`lib/businessTypeName.ts`).
+- The English name is still what is saved and compared. A type an owner typed is shown as written.
+- The type picker and the template search also accept Amharic, with letters that sound the same treated as equal (ሰ/ሠ, ጸ/ፀ).
+- The profile badge, the map and the Analytics switcher showed the stored key ("shop"); they now show the business type.
+- A native speaker should read the names, the medical and technical ones first.
 
 ## 2026-12-31 — Business details in Amharic
 

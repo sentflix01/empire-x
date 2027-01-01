@@ -87,7 +87,7 @@ export default function PublishBusinessDialog({ open, mode, businesses, defaultN
                 className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
               >
                 <option value="">{t('studio.publishDlg.chooseCategory')}</option>
-                {BUSINESS_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+                {BUSINESS_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{t(`businessType.older.${c.value}`, { defaultValue: c.label })}</option>)}
               </select>
             </div>
             <VisibilityFieldset value={visibility} onChange={setVisibility} disabled={busy} />
