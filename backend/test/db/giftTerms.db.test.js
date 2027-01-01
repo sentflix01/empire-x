@@ -5,7 +5,7 @@
  * issueGiftCode), real Postgres: the code is issued with the value, visits and validity the buyer saw when they
  * ordered, even when the owner edits or withdraws the offer before confirming the payment.
  */
-jest.mock('../../utils/mailer', () => ({ sendCustomEmail: jest.fn().mockResolvedValue(undefined) }));
+jest.mock('../../utils/mailer', () => ({ ...jest.requireActual('../../utils/mailer'), sendCustomEmail: jest.fn().mockResolvedValue(undefined) }));
 
 const request = require('supertest');
 const express = require('express');

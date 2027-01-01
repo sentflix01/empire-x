@@ -3,7 +3,7 @@
 > **AUTO-GENERATED** from the route sources by `backend/scripts/generate-api-docs.js`.
 > Do not hand-edit. After any route change run `npm run docs:api` (in `backend/`)
 > and commit the regenerated file in the same PR.
-> Endpoints: **611** across **72** mounted modules · Generated: 2026-12-31
+> Endpoints: **611** across **72** mounted modules · Generated: 2027-01-01
 
 | Legend | Meaning |
 |---|---|
@@ -370,47 +370,47 @@ Sign-in failures (`requireAuth`, `requireAdmin`) use the same shape with these c
 
 | Method | Path | Auth | Source |
 |---|---|---|---|
-| `GET` | `/api/direct-orders/checkout-info` | ⚪ optional | routes/directOrders.ts:180 |
-| `POST` | `/api/direct-orders/requests` | ⚪ optional | routes/directOrders.ts:314 |
-| `POST` | `/api/direct-orders/bookings` | ⚪ optional | routes/directOrders.ts:429 |
-| `POST` | `/api/direct-orders/tour-bookings` | ⚪ optional | routes/directOrders.ts:567 |
-| `POST` | `/api/direct-orders/` | ⚪ optional | routes/directOrders.ts:832 |
-| `POST` | `/api/direct-orders/cart` | ⚪ optional | routes/directOrders.ts:845 |
-| `POST` | `/api/direct-orders/quote` | ⚪ optional | routes/directOrders.ts:868 |
-| `GET` | `/api/direct-orders/:id/items` | 🔒 auth | routes/directOrders.ts:902 |
-| `POST` | `/api/direct-orders/link/:token/confirm-contact` | 🌐 public | routes/directOrders.ts:971 |
-| `GET` | `/api/direct-orders/link/:token` | 🌐 public | routes/directOrders.ts:1003 |
-| `POST` | `/api/direct-orders/link/:token/report-payment` | 🌐 public | routes/directOrders.ts:1052 |
-| `POST` | `/api/direct-orders/:id/report-payment` | 🔒 auth | routes/directOrders.ts:1060 |
-| `POST` | `/api/direct-orders/:id/confirm-payment` | 🔒 auth | routes/directOrders.ts:1070 |
-| `POST` | `/api/direct-orders/:id/reject-payment` | 🔒 auth | routes/directOrders.ts:1108 |
-| `GET` | `/api/direct-orders/menu/times` | 🌐 public | routes/directOrders.ts:1145 |
-| `POST` | `/api/direct-orders/menu/quote` | ⚪ optional | routes/directOrders.ts:1159 |
-| `POST` | `/api/direct-orders/menu` | ⚪ optional | routes/directOrders.ts:1177 |
-| `POST` | `/api/direct-orders/catering` | ⚪ optional | routes/directOrders.ts:1332 |
-| `POST` | `/api/direct-orders/event-request` | ⚪ optional | routes/directOrders.ts:1333 |
-| `POST` | `/api/direct-orders/quote-request` | ⚪ optional | routes/directOrders.ts:1372 |
-| `POST` | `/api/direct-orders/job-application` | ⚪ optional | routes/directOrders.ts:1460 |
-| `POST` | `/api/direct-orders/vehicle-enquiry` | ⚪ optional | routes/directOrders.ts:1524 |
-| `POST` | `/api/direct-orders/unit-enquiry` | ⚪ optional | routes/directOrders.ts:1598 |
-| `POST` | `/api/direct-orders/animal-enquiry` | ⚪ optional | routes/directOrders.ts:1739 |
-| `POST` | `/api/direct-orders/item-enquiry` | ⚪ optional | routes/directOrders.ts:1747 |
-| `POST` | `/api/direct-orders/lot-request` | ⚪ optional | routes/directOrders.ts:1761 |
-| `POST` | `/api/direct-orders/enrolments` | ⚪ optional | routes/directOrders.ts:1855 |
-| `POST` | `/api/direct-orders/:id/offer-place` | 🔒 auth | routes/directOrders.ts:1983 |
-| `POST` | `/api/direct-orders/school-application` | ⚪ optional | routes/directOrders.ts:2031 |
-| `POST` | `/api/direct-orders/gifts` | ⚪ optional | routes/directOrders.ts:2111 |
-| `POST` | `/api/direct-orders/memberships` | 🔒 auth | routes/directOrders.ts:2169 |
-| `POST` | `/api/direct-orders/:id/resend-gift-code` | 🔒 auth | routes/directOrders.ts:2230 |
-| `POST` | `/api/direct-orders/appointments` | ⚪ optional | routes/directOrders.ts:2280 |
-| `POST` | `/api/direct-orders/link/:token/cancel` | 🌐 public | routes/directOrders.ts:2500 |
-| `POST` | `/api/direct-orders/:id/cancel-booking` | 🔒 auth | routes/directOrders.ts:2508 |
-| `POST` | `/api/direct-orders/:id/attended` | 🔒 auth | routes/directOrders.ts:2522 |
-| `POST` | `/api/direct-orders/:id/no-show` | 🔒 auth | routes/directOrders.ts:2538 |
-| `POST` | `/api/direct-orders/:id/set-price` | 🔒 auth | routes/directOrders.ts:2556 |
-| `POST` | `/api/direct-orders/:id/decline-request` | 🔒 auth | routes/directOrders.ts:2618 |
-| `GET` | `/api/direct-orders/link/:token/receipt` | 🌐 public | routes/directOrders.ts:2660 |
-| `GET` | `/api/direct-orders/:id/receipt` | 🔒 auth | routes/directOrders.ts:2668 |
+| `GET` | `/api/direct-orders/checkout-info` | ⚪ optional | routes/directOrders.ts:181 |
+| `POST` | `/api/direct-orders/requests` | ⚪ optional | routes/directOrders.ts:315 |
+| `POST` | `/api/direct-orders/bookings` | ⚪ optional | routes/directOrders.ts:430 |
+| `POST` | `/api/direct-orders/tour-bookings` | ⚪ optional | routes/directOrders.ts:568 |
+| `POST` | `/api/direct-orders/` | ⚪ optional | routes/directOrders.ts:833 |
+| `POST` | `/api/direct-orders/cart` | ⚪ optional | routes/directOrders.ts:846 |
+| `POST` | `/api/direct-orders/quote` | ⚪ optional | routes/directOrders.ts:869 |
+| `GET` | `/api/direct-orders/:id/items` | 🔒 auth | routes/directOrders.ts:903 |
+| `POST` | `/api/direct-orders/link/:token/confirm-contact` | 🌐 public | routes/directOrders.ts:972 |
+| `GET` | `/api/direct-orders/link/:token` | 🌐 public | routes/directOrders.ts:1004 |
+| `POST` | `/api/direct-orders/link/:token/report-payment` | 🌐 public | routes/directOrders.ts:1053 |
+| `POST` | `/api/direct-orders/:id/report-payment` | 🔒 auth | routes/directOrders.ts:1061 |
+| `POST` | `/api/direct-orders/:id/confirm-payment` | 🔒 auth | routes/directOrders.ts:1071 |
+| `POST` | `/api/direct-orders/:id/reject-payment` | 🔒 auth | routes/directOrders.ts:1109 |
+| `GET` | `/api/direct-orders/menu/times` | 🌐 public | routes/directOrders.ts:1147 |
+| `POST` | `/api/direct-orders/menu/quote` | ⚪ optional | routes/directOrders.ts:1161 |
+| `POST` | `/api/direct-orders/menu` | ⚪ optional | routes/directOrders.ts:1179 |
+| `POST` | `/api/direct-orders/catering` | ⚪ optional | routes/directOrders.ts:1334 |
+| `POST` | `/api/direct-orders/event-request` | ⚪ optional | routes/directOrders.ts:1335 |
+| `POST` | `/api/direct-orders/quote-request` | ⚪ optional | routes/directOrders.ts:1374 |
+| `POST` | `/api/direct-orders/job-application` | ⚪ optional | routes/directOrders.ts:1462 |
+| `POST` | `/api/direct-orders/vehicle-enquiry` | ⚪ optional | routes/directOrders.ts:1526 |
+| `POST` | `/api/direct-orders/unit-enquiry` | ⚪ optional | routes/directOrders.ts:1600 |
+| `POST` | `/api/direct-orders/animal-enquiry` | ⚪ optional | routes/directOrders.ts:1741 |
+| `POST` | `/api/direct-orders/item-enquiry` | ⚪ optional | routes/directOrders.ts:1749 |
+| `POST` | `/api/direct-orders/lot-request` | ⚪ optional | routes/directOrders.ts:1763 |
+| `POST` | `/api/direct-orders/enrolments` | ⚪ optional | routes/directOrders.ts:1857 |
+| `POST` | `/api/direct-orders/:id/offer-place` | 🔒 auth | routes/directOrders.ts:1985 |
+| `POST` | `/api/direct-orders/school-application` | ⚪ optional | routes/directOrders.ts:2033 |
+| `POST` | `/api/direct-orders/gifts` | ⚪ optional | routes/directOrders.ts:2112 |
+| `POST` | `/api/direct-orders/memberships` | 🔒 auth | routes/directOrders.ts:2168 |
+| `POST` | `/api/direct-orders/:id/resend-gift-code` | 🔒 auth | routes/directOrders.ts:2229 |
+| `POST` | `/api/direct-orders/appointments` | ⚪ optional | routes/directOrders.ts:2279 |
+| `POST` | `/api/direct-orders/link/:token/cancel` | 🌐 public | routes/directOrders.ts:2499 |
+| `POST` | `/api/direct-orders/:id/cancel-booking` | 🔒 auth | routes/directOrders.ts:2507 |
+| `POST` | `/api/direct-orders/:id/attended` | 🔒 auth | routes/directOrders.ts:2521 |
+| `POST` | `/api/direct-orders/:id/no-show` | 🔒 auth | routes/directOrders.ts:2537 |
+| `POST` | `/api/direct-orders/:id/set-price` | 🔒 auth | routes/directOrders.ts:2555 |
+| `POST` | `/api/direct-orders/:id/decline-request` | 🔒 auth | routes/directOrders.ts:2617 |
+| `GET` | `/api/direct-orders/link/:token/receipt` | 🌐 public | routes/directOrders.ts:2659 |
+| `GET` | `/api/direct-orders/:id/receipt` | 🔒 auth | routes/directOrders.ts:2667 |
 
 ## docs — docs
 
