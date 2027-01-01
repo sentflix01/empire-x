@@ -1,5 +1,11 @@
 # Project Brain Changelog
 
+## 2027-01-01 — Password reset errors in Amharic, with a way forward
+
+- 15 more server answers for resetting and changing a password, signing in and signing up are in the person's language
+  (`auth.server`), such as "Reset link has expired" and "Current password is incorrect".
+- `/reset-password` offers "Request a new link" under the error when the link is wrong or expired. Before, it was a dead end.
+
 ## 2027-01-01 — The invite-friends page in Amharic
 
 - `/referral` had its English written in the code, so the Amharic corrected on 31 December never showed. Its text is now in
