@@ -43,7 +43,7 @@ describe('a foreign page', () => {
   app.all('/api/auth/*path', (_req, res) => { res.cookie('refresh_token', 'someone').json({ success: true }); });
 
   // Sign-in routes too: a cross-site form post would leave the visitor in the attacker's account.
-  it.each(['refresh', 'logout', 'logout-all', 'demo', 'demo/exit', 'login', 'login-code/verify', 'verify-otp', 'google', 'google/complete', 'mfa/verify'])('cannot post to /api/auth/%s', async (route) => {
+  it.each(['refresh', 'logout', 'logout-all', 'demo', 'demo/exit', 'login', 'login-code/verify', 'verify-otp', 'google', 'google/complete', 'mfa/verify', 'phone/telegram/callback', 'phone/whatsapp/status', 'phone/complete', 'phone/add-email'])('cannot post to /api/auth/%s', async (route) => {
     for (const origin of ['https://evil.example', 'null']) {
       const res = await request(app).post(`/api/auth/${route}`).type('form').set('Origin', origin).send({ email: 'a@example.test' });
       expect(res.status).toBe(403);

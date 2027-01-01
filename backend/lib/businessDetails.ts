@@ -6,6 +6,7 @@
  * the owner and admins only; the licence and the manager's name also reach
  * others when the owner chose to show them.
  */
+import { toE164 } from './phoneNumber';
 import pool from '../db/pool';
 
 const SOCIAL_HOSTS: Record<string, string[]> = {
@@ -31,12 +32,6 @@ function webAddress(raw: string, hosts: string[] = []): string | null {
     if (hosts.length && !hosts.some((h) => host === h || host.endsWith(`.${h}`))) return null;
     return url.href;
   } catch { return null; }
-}
-
-/** "+251911223344". A number typed as 09…, 9…, 07… or 7… (nine digits after the 0) is Ethiopian, with or without 251. */
-function phone(raw: string): string | null {
-  const compact = raw.replace(/[\s().-]/g, '').replace(/^00/, '+').replace(/^(?:\+?251)?0?(?=[79]\d{8}$)/, '+251');
-  return /^\+?[1-9]\d{8,14}$/.test(compact) ? `+${compact.replace('+', '')}` : null;
 }
 
 /** The user name from "@name", "name" or "t.me/name". */
@@ -84,7 +79,7 @@ export function parseBusinessDetails(body: unknown): { values: DetailsValues; er
     }
     let clean: string | null = null;
     let message = '';
-    if (field === 'whatsapp') { clean = phone(text); message = 'Enter a phone number, for example +251 91 234 5678'; }
+    if (field === 'whatsapp') { clean = toE164(text); message = 'Enter a phone number, for example +251 91 234 5678'; }
     if (field === 'telegram') { clean = telegramName(text); message = 'Enter a Telegram name, for example @mybusiness'; }
     if (field === 'website') { clean = text.length <= 300 ? webAddress(text) : null; message = 'Enter a website address, for example https://example.com'; }
     if (field === 'seller_kind') { clean = ['registered', 'individual'].includes(text) ? text : null; message = 'Choose registered or individual'; }

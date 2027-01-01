@@ -9214,5 +9214,58 @@
       "APPEAL_WINDOW_CLOSED": "The time to appeal this decision has ended.",
       "APPEAL_SESSION_INVALID": "Your appeal session has ended. Request a new code."
     }
+  },
+  "phoneAuth": {
+    "telegram": "Continue with Telegram",
+    "whatsapp": "Continue with WhatsApp",
+    "hint": "Uses your phone number. No email needed.",
+    "noCode": "No code to type. It takes two steps.",
+    "preparing": "Getting ready…",
+    "step1": "1. Send us the ready-made message in WhatsApp",
+    "openWhatsApp": "Open WhatsApp",
+    "scan": "WhatsApp is on your phone? Scan this with its camera.",
+    "byHand": "Or send “{{message}}” to {{number}} yourself.",
+    "step2": "2. When we answer, tap this number in WhatsApp",
+    "waiting": "Waiting for your message…",
+    "tapNow": "Message received. Now tap {{number}} in WhatsApp.",
+    "otherWay": "Use email or Google instead",
+    "tryAgain": "Try again",
+    "backToSignIn": "Back to sign in",
+    "notSignedIn": "You are not signed in",
+    "finishFor": "Finish creating your account for {{phone}}.",
+    "telegramCancelled": "You did not finish in Telegram. Try again, or use email or Google.",
+    "failed": "That did not work. Please try again.",
+    "ended": {
+      "refused": "The number tapped in WhatsApp was not the one shown here, so nobody was signed in. Try again.",
+      "no_number": "WhatsApp did not share your phone number with us, because your account uses a username. Use Telegram, email or Google instead.",
+      "limited": "Too many WhatsApp sign-ins were asked for. Try again later, or use email or Google.",
+      "expired": "This sign-in has expired. Try again."
+    },
+    "errors": {
+      "PHONE_SIGN_IN_OFF": "This way to sign in is not available right now. Use email or Google.",
+      "PHONE_USES_OTHER_APP": "This number already has an account. Continue with {{app}} to sign in.",
+      "PHONE_IN_USE": "This number already has an account from another Telegram user. Sign up with email or Google.",
+      "PHONE_NOT_SHARED": "Telegram did not share your phone number. Try again and allow it, or use email or Google.",
+      "TELEGRAM_LOGIN_EXPIRED": "This Telegram sign-in has expired. Try again.",
+      "TELEGRAM_UNAVAILABLE": "Telegram is not answering right now. Please try again.",
+      "TELEGRAM_NOT_VERIFIED": "Telegram sign-in could not be checked. Please try again.",
+      "SIGNUP_TOKEN_EXPIRED": "This step has expired. Start again.",
+      "ACCOUNT_EXISTS": "This number already has an account. Start again to sign in.",
+      "EMAIL_TAKEN": "This email already has an account.",
+      "EMAIL_ALREADY_SET": "This account already has an email.",
+      "SIGN_IN_AGAIN": "To keep your account safe, sign out, sign in again with your phone, then add the email.",
+      "EMAIL_CODE_LIMIT": "Too many codes asked for. Try again in an hour.",
+      "INVALID_EMAIL_CODE": "That code is wrong or has expired. Request a new one.",
+      "VALIDATION_ERROR": "Check what you typed and try again."
+    },
+    "signInNumber": "Sign-in phone number",
+    "numberPrivate": "Only you can see it. It is not your public contact number.",
+    "addEmail": "Add an email",
+    "addEmailWhy": "If you lose your phone or your Telegram or WhatsApp account, an email is the only other way back in.",
+    "codeFor": "6-digit code sent to {{email}}",
+    "sendCode": "Send code",
+    "confirmEmail": "Confirm email",
+    "changeEmail": "Use another email",
+    "emailAdded": "Email added. You can now sign in with it too."
   }
 }
