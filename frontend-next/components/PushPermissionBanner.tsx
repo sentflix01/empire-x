@@ -61,7 +61,7 @@ export default function PushPermissionBanner() {
             <p className="text-sm font-bold text-foreground dark:text-white">{t('push.title')}</p>
             <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{t('push.subtitle')}</p>
           </div>
-          <button onClick={dismiss} className="shrink-0 rounded-full p-1 text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors" aria-label="Dismiss notifications prompt">
+          <button onClick={dismiss} className="shrink-0 rounded-full p-1 text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors" aria-label={t('push.dismiss')}>
             <X className="w-4 h-4" />
           </button>
         </div>

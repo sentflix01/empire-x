@@ -22,3 +22,5 @@ Extracted facts (auto):
 ## 4. What does it touch?
 
 **Source:** `frontend-next/components/ErrorBoundary.tsx`
+
+**Language:** the message and button go through `tx()` (`lib/tx.ts`), which works even when the page has crashed.

@@ -42,7 +42,8 @@ it('finds a service, even without the browser location: one marker with its pric
   search('haircut');
   const list = await screen.findByRole('region', { name: 'Businesses found' });
   expect(screen.getByRole('status').textContent).toBe('1 business for “haircut” within 10 km');
-  expect(pins()).toEqual(['✂️Dawit Barberfrom 250 ETB']);
+  // Leaflet adds the pin just after the list is drawn, so wait for it.
+  await waitFor(() => expect(pins()).toEqual(['✂️Dawit Barberfrom 250 ETB']));
   expect(within(list).getByText('Online Hair')).toBeInTheDocument();
   expect(h.get.mock.calls.some(([url]) => String(url).includes('product-search'))).toBe(false);
 

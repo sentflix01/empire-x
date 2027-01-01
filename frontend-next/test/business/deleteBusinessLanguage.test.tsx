@@ -1,4 +1,6 @@
 /** Deleting a business in Amharic, with the real translation files. */
+import fs from 'node:fs';
+import path from 'node:path';
 import React from 'react';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -71,6 +73,17 @@ describe('Deleting a business in Amharic', () => {
     await waitFor(() => expect(screen.getByText(words.deletion.errors.details)).toBeInTheDocument());
     for (const text of Object.values(words.deletion.errors)) expect(screen.getByText(text)).toBeInTheDocument();
     expect(english()).toBeNull();
+  });
+
+  it.each([['quick delete', true], ['request to close', false]])('says what the Refund Policy says about a plan: %s', async (_name, fresh) => {
+    http.get.mockResolvedValue(status({ fresh }));
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: fresh ? words.deleteButton : words.deletion.requestButton }));
+    expect(screen.getByText(words.deleteRefund, { exact: false })).toHaveTextContent('14');
+    expect(screen.getByRole('link', { name: am.accountDeletion.refundPolicy })).toHaveAttribute('href', '/service-agreement?tab=refunds');
+    const policy = fs.readFileSync(path.join(process.cwd(), '../docs/legal/REFUND_POLICY.md'), 'utf8');
+    expect(policy).toMatch(/within 14 days of purchase\/renewal\*\* \| Full refund/);
+    expect(en.businessForm.deleteRefund).toContain('in the last 14 days, you can ask for a full refund');
   });
 
   it.each(['pending', 'approved', 'rejected'])('shows a request that is %s', async (state) => {

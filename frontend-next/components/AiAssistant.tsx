@@ -14,6 +14,7 @@ import { apiErrorBody, apiErrorMessage } from '@/lib/apiErrorMessage';
 import { BRAND } from '@/lib/brandAssets';
 import QuickActions from '@/components/QuickActions';
 import { LAUNCHER_RING } from '@/lib/launcherStyle';
+import { tx } from '@/lib/tx';
 
 interface AssistantSourceLink {
   label: string;
@@ -731,12 +732,12 @@ function AiAssistantWidget() {
           onPointerDown={handlePointerDown}
           className={`fixed bottom-[calc(env(safe-area-inset-bottom)+10.5rem)] right-5 md:bottom-24 md:right-6 z-guide-launcher rounded-full ${LAUNCHER_RING} flex items-center justify-center transition-transform duration-200 cursor-grab active:cursor-grabbing bg-primary hover:scale-110 ${tucked ? TUCKED_CLASS : 'touch-none'}`}
           style={upperButtonStyle}
-          title="Page guide (drag to move)"
-          aria-label="Page guide"
+          title={tx('tours.launcherMove', 'Page guide (drag to move)')}
+          aria-label={tx('tours.launcher', 'Page guide')}
           data-floating-launcher=""
           data-tucked={tucked || undefined}
         >
-          <LauncherWords first="Page" second="Guide" />
+          <LauncherWords first={tx('tours.launcherTop', 'Page')} second={tx('tours.launcherBottom', 'Guide')} />
         </button>
   );
 
@@ -771,7 +772,7 @@ function AiAssistantWidget() {
             : "bg-primary hover:scale-110"
           } ${tucked ? TUCKED_CLASS : 'touch-none'}`}
         style={btnStyle}
-        title={t('ai.title') + ' (drag to move)'}
+        title={`${t('ai.title')} ${tx('shell.dragToMove', '(drag to move)')}`}
         // The name holds the button's visible words "AI Assistant" (WCAG 2.5.3 Label in Name), and stays the same
         // when open; aria-expanded says whether the chat is open.
         aria-label={t('ai.launcher')}

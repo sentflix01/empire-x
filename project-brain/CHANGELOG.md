@@ -10,6 +10,19 @@
 - Five more rows are marked "legal text, needs legal review": the payment plan note, how memberships are paid, and who sees a
   visitor's details.
 
+## 2027-01-01 — Deleting a business: the refund text matches the Refund Policy
+
+- The delete window said time left on a plan is never refunded. The Refund Policy gives a full refund within 14 days of paying or renewing.
+  The delete window and the request to close now both say so, in English and Amharic, with a link to the policy. The request had no refund text.
+- The policy in the app says how to ask for a plan refund: by email, with the name of the business.
+- A lawyer and a native speaker should read both texts.
+
+## 2027-01-01 — "Download my data" leaves out the codes of customers' orders
+
+- A seller's download held the internal codes of their orders. With one of them a seller could have opened a guest buyer's private order
+  link within 24 hours. The download and the orders page now leave out the same columns (`backend/lib/clientOrder.ts`).
+- The buyer's own orders, and everything else in the file, are unchanged, except that the same codes are left out there too.
+
 ## 2027-01-01 — Seller emails in Amharic
 
 - The emails a seller gets about orders, menu orders, bookings, tours, appointments, enrolments, quotes, enquiries, applications and
@@ -98,6 +111,14 @@
 - Accessibility: darker small text on tinted bubbles, unread times and "Add people" (WCAG 1.4.3); the order card's link and the
   pinned bar are named by what they show (WCAG 2.5.3).
 - A native speaker should read the block, report and delete text before the production launch.
+
+## 2027-01-01 — The last English pieces around the menus in Amharic
+
+- The Page guide button, the notifications page, the "turn on notifications" card's close button, the landing page's light/dark
+  button, "Skip to main content" and the "this section failed to load" box. English on screen is unchanged.
+- "5 minutes ago" follows the chosen language wherever `fromNow` (`lib/date.ts`) is used, not only in notifications.
+- On narrow phones "Mark all read" moves under the heading instead of running off the screen.
+- Still English: names (AI Assistant, Nodbusiness Pro) and the notifications' own text, which the server writes.
 
 ## 2026-12-31 — Sign in, Create account and the password pages in Amharic
 
@@ -862,6 +883,7 @@
 - Sample photos batch 139: seven photos with a readable plate, screen or company name, dark scenes or tiny subjects replaced (Car Wash twice, Car Rental, Call Center, Cattle Ranch, Event Management, Farm Machinery). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 140: eleven photos with a readable person's, company's or maker's name, number plate or faces, or a dark or fading subject, replaced (Hair Extensions, Fish Market, Fire Safety, Bike Tour, Car Rental twice, Event Management, Car Wash, Car Care Products twice, Flower Export). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 141: fourteen photos with a readable company or brand name, number plate, passport number or face, or a dark or dated subject, replaced (Fuel Transport twice, Hostel, Hotel Restaurant, Image Consultant, Immigration, Home Healthcare, Import/Export twice, Ice Cream Shop twice, Gym & Fitness, Gift Shop, Hair Salon). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 142a (privacy): eight places changed because the old stock photo showed readable personal or company details, or small print on a medical scan (Diagnostic Lab, Maternity Clinic three times, Fertility Clinic, Cosmetic Dentistry, Business Registration, Notary Public). Details in `note/2026-12-11-sample-photos/README.md`.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

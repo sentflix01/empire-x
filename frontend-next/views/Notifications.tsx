@@ -10,7 +10,7 @@ import { connectSocket, getSocket } from "@/lib/socket";
 import { fromNow, fmtLongDate } from "@/lib/date";
 import { isToday, isYesterday, parseISO } from "date-fns";
 import { useTranslation } from "react-i18next";
-import { tx } from '@/lib/tx';
+import { tx, txDate } from '@/lib/tx';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { apiErrorMessage } from '@/lib/apiErrorMessage';
 import UserIdentity from '@/components/ui/UserIdentity';
@@ -70,7 +70,7 @@ function dayHeading(iso: string): string {
   if (Number.isNaN(d.getTime())) return '';
   if (isToday(d)) return tx('notifications.today', 'Today');
   if (isYesterday(d)) return tx('notifications.yesterday', 'Yesterday');
-  return fmtLongDate(d);
+  return txDate(d, fmtLongDate(d), { month: 'long', day: 'numeric' });
 }
 
 function NotificationsView() {
@@ -191,7 +191,7 @@ function NotificationsView() {
   return (
     <div className="max-w-xl mx-auto">
       {/* Header */}
-      <div data-page-guide="notif-header" className="flex items-center justify-between mb-6">
+      <div data-page-guide="notif-header" className="flex flex-wrap items-center justify-between gap-2 mb-6">
         <div className="flex items-center gap-2">
           <h1 className="font-display text-2xl font-bold">{t('notifications.title')}</h1>
           {unreadCount > 0 && (
