@@ -683,8 +683,8 @@ function Orders() {
                         </p>
                       ) : order.product_type === "gift" ? (
                         <p className="text-xs text-muted-foreground" data-testid="order-gift">
-                          {order.gift_kind === "package" ? "Package of visits" : "Gift card"}{order.gift_recipient_name ? ` for ${String(order.gift_recipient_name)}` : ""}
-                          {["paid", "completed"].includes(order.status) ? " · code emailed" : " · the code is emailed when the payment is confirmed"}
+                          {order.gift_kind === "package" ? t("gifts.manage.kindPackage") : t("gifts.manage.kindCard")}{order.gift_recipient_name ? ` ${t("gifts.manage.forName", { name: String(order.gift_recipient_name) })}` : ""}
+                          {" · "}{["paid", "completed"].includes(order.status) ? t("gifts.orderLine.emailed") : t("gifts.orderLine.emailedLater")}
                         </p>
                       ) : order.product_type === "membership" ? (
                         order.membership_ends_at && ["paid", "confirmed", "completed"].includes(order.status) ? (
@@ -780,8 +780,8 @@ function Orders() {
                       )}
                       {order.product_type === "gift" && isSelling && ["paid", "completed"].includes(order.status) && (
                         <Button size="sm" variant="outline" className="h-7 text-xs rounded-full"
-                          onClick={() => { void resendGiftCode(order.id).then((r) => toast.success(`A new code ending ${r.code_last4} was emailed`)).catch(() => toast.error("Could not re-send the code")); }}>
-                          Re-send code
+                          onClick={() => { void resendGiftCode(order.id).then((r) => toast.success(t("gifts.orderLine.resent", { code: r.code_last4 }))).catch(() => toast.error(t("gifts.orderLine.resendFailed"))); }}>
+                          {t("gifts.orderLine.resend")}
                         </Button>
                       )}
                       {isBooking && !isSelling && !started && ["requested", "awaiting_payment", "payment_reported", "confirmed"].includes(order.status) && (
