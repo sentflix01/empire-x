@@ -45,7 +45,8 @@ import { HoldLimitError, UNCONFIRMED_HOLD_MINUTES, checkContactHolds, confirmLin
 import { BOOKING_TIME_ZONE, HOLDS_ROOMS_SQL, ROOM_REQUEST_HOLD_HOURS, nightlyAvailability, validateStay } from '../lib/roomAvailability';
 import { freeSlots, freeStaffSlots, staffForService, type ServiceRow } from '../lib/slotAvailability';
 import { issueGiftCode, replaceGiftCode, type GiftCodeView } from '../lib/giftCodes';
-import { buyerLanguage, emailLanguage, escapeHtml, type Email, type EmailLanguage, type WriteEmail } from '../lib/emailText';
+import { buyerLanguage, emailLanguage, type Email, type EmailLanguage, type WriteEmail } from '../lib/emailText';
+import { memberEmail } from '../lib/memberEmail';
 import { giftCodeEmail, giftOrderedEmail } from '../lib/giftEmails';
 import {
   appointmentBookedEmail, bookingPricedEmail, bookingReleasedEmail, enquirySentEmail, enrolmentClosedEmail, enrolmentSentEmail, jobAppliedEmail,
@@ -53,6 +54,10 @@ import {
   placeFreeEmail, priceAskedEmail, requestDeclinedEmail, requestLapsedEmail, requestPricedEmail, requestSentEmail, schoolAppliedEmail, signedUpEmail,
   stayRequestedEmail, tourRequestedEmail, waitingListClosedEmail, waitingListEmail,
 } from '../lib/orderEmails';
+import {
+  bookingConfirmedByGuestEmail, newAppointmentEmail, newDateRequestEmail, newEnquiryEmail, newEnrolmentEmail, newJobApplicationEmail, newLotRequestEmail,
+  newMenuOrderEmail, newOrderEmail, newQuoteEmail, newRequestEmail, newSchoolApplicationEmail, newStayEmail, newTourEmail,
+} from '../lib/sellerEmails';
 import { loadSiteMenu, priceMenuOrder, readyTimes, type PricedMenuOrder } from '../lib/menuOrders';
 import { membershipPeriod, membershipPlans, startMembership } from '../lib/memberships';
 import { tellWhenFull } from '../lib/loyalty';
@@ -116,10 +121,12 @@ async function notifyUser(userId: string | null, title: string, body: string, li
   } catch (err) { logger.warn({ err: (err as Error).message }, 'direct order notification failed'); }
 }
 
-async function emailUser(userId: string | null, subject: string, html: string): Promise<void> {
-  if (!userId) return;
-  const { rows } = await pool.query<{ email: string }>('SELECT email FROM users WHERE id=$1', [userId]).catch(() => ({ rows: [] as Array<{ email: string }> }));
-  if (rows[0]?.email) await sendCustomEmail(rows[0].email, subject, html).catch(() => undefined);
+/** Emails the seller in the language their account uses. */
+async function emailOwner(userId: string | null, write: (lang: EmailLanguage) => Email): Promise<void> {
+  const member = userId ? await memberEmail(userId).catch(() => null) : null;
+  if (!member) return;
+  const { subject, html } = write(member.lang);
+  await sendCustomEmail(member.to, subject, html).catch(() => undefined);
 }
 
 /** The email in the order's own language (English when none was kept), with the business's name for those that say it. */
@@ -421,8 +428,7 @@ router.post('/requests', guestLimiter, optionalAuth, async (req: Request, res: R
     const what = terms.details ? `${requestTitle} (${describeFarm(terms.details) || `${quantity}×`})` : `${quantity}× ${requestTitle}`;
     const per = terms.unit ? ` Set the price per ${terms.unit} to confirm it${terms.deliveries ? `; the total counts all ${terms.deliveries} deliveries` : ''}.` : ' Set the price to confirm it.';
     void notifyUser(sellerId, `New request: ${itemTitle}`, `${buyerName} requested ${what}${listed}.${per}`, '/orders');
-    void emailUser(sellerId, `New request: ${itemTitle}`,
-      `<p>${escapeHtml(buyerName)} requested ${escapeHtml(what)}${escapeHtml(listed)}.${escapeHtml(per)}</p><p>Open Orders in NodBusiness to set the price and confirm it, or decline it. Requests without an answer expire after ${PAYMENT_WINDOW_DAYS} days.</p>`);
+    void emailOwner(sellerId, (lang) => newRequestEmail(lang, { item: itemTitle, requested: requestTitle, quantity, buyer: buyerName, listed: listedPrice, days: PAYMENT_WINDOW_DAYS, terms }));
     void emailBuyer(order, (lang) => requestSentEmail(lang, { item: itemTitle, buyer: buyerName, url: link }));
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'Order request failed');
@@ -548,9 +554,10 @@ router.post('/bookings', guestLimiter, optionalAuth, async (req: Request, res: R
     const rentalNote = [describeTransport(transport), describeJob(job)].filter(Boolean).join(' · ');
     const tellOwner = !order.unconfirmed_until;
     if (tellOwner) void notifyUser(room.owner_id, `New ${car ? 'rental' : 'booking'} request: ${String(room.name)}`, `${buyerName} asks for ${stay.rooms} ${unit}${stay.rooms === 1 ? '' : 's'}, ${when} (${amount}${rentalNote ? `, ${rentalNote}` : ''}). Confirm within ${ROOM_REQUEST_HOLD_HOURS} hours.`, '/orders');
-    if (tellOwner) void emailUser(room.owner_id, `New booking request: ${String(room.name)}`,
-      `<p>${escapeHtml(buyerName)} asks for ${stay.rooms}× ${escapeHtml(room.name)} from ${escapeHtml(stay.checkIn)} to ${escapeHtml(stay.checkOut)} (${stay.nights} ${per}${stay.nights === 1 ? '' : 's'}, ${stay.guests} ${car ? 'people' : `guest${stay.guests === 1 ? '' : 's'}`}): ${escapeHtml(amount)}.</p>
-       ${rentalNote ? `<p>${escapeHtml(rentalNote)}</p>` : ''}<p>The ${unit}s are held for ${ROOM_REQUEST_HOLD_HOURS} hours. Open Orders in NodBusiness to confirm the price or decline.</p>`);
+    if (tellOwner) void emailOwner(room.owner_id, (lang) => newStayEmail(lang, {
+      name: String(room.name), buyer: buyerName, kind: machine ? 'machine' : car ? 'vehicle' : 'room', count: stay.rooms, from: stay.checkIn, to: stay.checkOut,
+      nights: stay.nights, guests: stay.guests, amount, hours: ROOM_REQUEST_HOLD_HOURS, filled: { transport, job },
+    }));
     void emailGuestBooking(order, confirm.code, (lang) => stayRequestedEmail(lang, {
       name: String(room.name), buyer: buyerName, from: stay.checkIn, to: stay.checkOut, hours: ROOM_REQUEST_HOLD_HOURS, url: confirmLink(link, confirm.code),
       kind: machine ? 'machine' : car ? 'vehicle' : 'room', currency: room.currency, deposit: job?.deposit ?? transport?.deposit,
@@ -643,9 +650,7 @@ router.post('/tour-bookings', guestLimiter, optionalAuth, async (req: Request, r
     const amount = `${total.toLocaleString('en-US')} ${String(dep.currency)}`;
     const tellOwner = !order.unconfirmed_until;
     if (tellOwner) void notifyUser(dep.owner_id, `New tour booking: ${String(dep.name)}`, `${contact.buyerName} asks for ${people} seat${people === 1 ? '' : 's'} on ${pretty} (${amount}). Confirm within ${ROOM_REQUEST_HOLD_HOURS} hours.`, '/orders');
-    if (tellOwner) void emailUser(dep.owner_id, `New tour booking: ${String(dep.name)}`,
-      `<p>${escapeHtml(contact.buyerName)} asks for <strong>${people}</strong> seat${people === 1 ? '' : 's'} on ${escapeHtml(dep.name)}, leaving <strong>${escapeHtml(pretty)}</strong>: ${escapeHtml(amount)}.</p>
-       <p>The seats are held for ${ROOM_REQUEST_HOLD_HOURS} hours. Open Orders in NodBusiness to confirm the price or decline.</p>`);
+    if (tellOwner) void emailOwner(dep.owner_id, (lang) => newTourEmail(lang, { name: String(dep.name), buyer: contact.buyerName, people, day: pretty, amount, hours: ROOM_REQUEST_HOLD_HOURS }));
     void emailGuestBooking(order, confirm.code, (lang) => tourRequestedEmail(lang, { name: String(dep.name), buyer: contact.buyerName, people, day: pretty, hours: ROOM_REQUEST_HOLD_HOURS, url: confirmLink(link, confirm.code) }));
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'Tour booking failed');
@@ -819,10 +824,12 @@ async function createDirectOrder(req: Request, res: Response, body: Record<strin
     res.status(201).json({ order: { ...publicOrder(order), items: pricing.items }, pricing, access_token: token, order_url: link, ...details });
 
     const summary = priced.lines.map((l) => `${l.quantity}× ${l.title}${l.variantLabel ? ` (${l.variantLabel})` : ''}`).join(', ');
-    const extras = [priced.discount ? `discount ${priced.discount} (${priced.coupon?.code})` : '', priced.deliveryMethod === 'delivery' ? `delivery to ${priced.deliveryZone?.name} ${priced.deliveryFee}` : priced.deliveryMethod === 'pickup' ? 'pickup' : ''].filter(Boolean).join(', ');
     void notifyUser(priced.sellerId, `New order: ${title}`, `${contact.buyerName} ordered ${summary} and will pay you directly.`, '/orders');
-    void emailUser(priced.sellerId, `New order: ${title}`,
-      `<p>${escapeHtml(contact.buyerName)} ordered ${escapeHtml(summary)}${extras ? ` (${escapeHtml(extras)})` : ''}. Total ${priced.total} ${escapeHtml(priced.currency)}.</p><p>They will pay you directly. Confirm the payment in your Orders once you receive it.</p>`);
+    void emailOwner(priced.sellerId, (lang) => newOrderEmail(lang, {
+      order, buyer: contact.buyerName, summary, total: priced.total, currency: priced.currency,
+      discount: priced.discount ? { amount: priced.discount, code: priced.coupon?.code } : null,
+      delivery: priced.deliveryMethod === 'delivery' ? { zone: String(priced.deliveryZone?.name), fee: priced.deliveryFee } : priced.deliveryMethod,
+    }));
     void emailBuyer(order, (lang) => orderPlacedEmail(lang, { order, buyer: contact.buyerName, total: priced.total, currency: priced.currency, days: PAYMENT_WINDOW_DAYS, url: link }));
   } catch (err) {
     if (err instanceof CheckoutError) { sendCheckoutError(res, err); return; }
@@ -928,8 +935,7 @@ function tellOwnerConfirmed(order: Record<string, unknown>): void {
   const title = String(order.product_title);
   const who = String(order.buyer_name || 'A customer');
   void notifyUser(String(order.seller_id), `New booking: ${title}`, `${who} confirmed this booking from their email. Open Orders to answer it.`, '/orders');
-  void emailUser(String(order.seller_id), `New booking: ${title}`,
-    `<p>${escapeHtml(who)} booked <strong>${escapeHtml(title)}</strong> and confirmed it from their email.</p><p>Open Orders in NodBusiness to see it and answer.</p>`);
+  void emailOwner(String(order.seller_id), (lang) => bookingConfirmedByGuestEmail(lang, { order }));
 }
 
 /** The guest's email for a new booking: with the confirmation sentence and code when they are not signed in. */
@@ -1245,8 +1251,7 @@ router.post('/menu', guestLimiter, optionalAuth, async (req: Request, res: Respo
     const summary = priced.lines.map((l) => `${l.quantity}× ${l.title}`).join(', ');
     const how = priced.deliveryMethod === 'delivery' ? `delivery to ${priced.deliveryZone?.name}` : 'pickup';
     void notifyUser(priced.site.ownerId, `New order: ${title}`, `${contact.buyerName} ordered ${summary} for ${how}, ready ${when}.`, '/orders');
-    void emailUser(priced.site.ownerId, `New order: ${title}`,
-      `<p>${escapeHtml(contact.buyerName)} ordered ${escapeHtml(summary)} for ${escapeHtml(how)}, ready <strong>${escapeHtml(when)}</strong>. Total ${priced.total} ${escapeHtml(priced.currency)}.</p><p>See it in your Orders.</p>`);
+    void emailOwner(priced.site.ownerId, (lang) => newMenuOrderEmail(lang, { order, buyer: contact.buyerName, summary, deliverTo: priced.deliveryMethod === 'delivery' ? String(priced.deliveryZone?.name) : null, readyAt: priced.readyAt, total: priced.total, currency: priced.currency }));
     void emailBuyer(order, (lang) => menuOrderedEmail(lang, { order, buyer: contact.buyerName, summary, deliverTo: priced.deliveryMethod === 'delivery' ? String(priced.deliveryZone?.name) : null, readyAt: priced.readyAt, total: priced.total, currency: priced.currency, url: link }));
   } catch (err) {
     if (err instanceof CheckoutError) { sendCheckoutError(res, err); return; }
@@ -1322,8 +1327,7 @@ function dateRequestHandler(kind: 'catering' | 'event') {
     const subject = kind === 'catering' ? `Catering request: ${pretty}` : `Date request: ${what}, ${pretty}`;
     const asks = kind === 'catering' ? `asks for catering for ${guests} ${guestWord}` : `asks about ${pretty} for a ${what.toLowerCase()} with ${guests} ${guestWord}`;
     void notifyUser(site.owner_id, subject, `${contact.buyerName} ${asks}. Set the price to reply.`, '/orders');
-    void emailUser(site.owner_id, subject,
-      `<p>${escapeHtml(contact.buyerName)} ${kind === 'catering' ? 'asks for catering' : `asks about a <strong>${escapeHtml(what.toLowerCase())}</strong>`} on <strong>${escapeHtml(pretty)}</strong> for <strong>${guests}</strong> ${guestWord}${notes ? ':' : '.'}</p>${notes ? `<p>${escapeHtml(notes)}</p>` : ''}<p>Set the price in your Orders to reply.</p>`);
+    void emailOwner(site.owner_id, (lang) => newDateRequestEmail(lang, { kind, what, day: pretty, guests, buyer: contact.buyerName, notes }));
     void emailBuyer(order, (lang) => priceAskedEmail(lang, { kind: kind === 'catering' ? 'catering' : 'event', about: pretty, buyer: contact.buyerName, url: link }));
   } catch (err) {
     logger.error({ err: (err as Error).message, kind }, 'date request failed');
@@ -1442,8 +1446,7 @@ router.post('/quote-request', guestLimiter, optionalAuth, async (req: Request, r
     const by = neededBy ? new Date(`${neededBy}T12:00:00+03:00`).toLocaleDateString('en-GB', { timeZone: BOOKING_TIME_ZONE, day: 'numeric', month: 'short', year: 'numeric' }) : null;
     const extra = [describeTransport(transport) || null, (farmMode ? describeFarm(job) : describeJob(job)) || null, budget ? `budget ${budget}` : null, by ? `needed by ${by}` : null].filter(Boolean).join(', ');
     void notifyUser(site.owner_id, `Quote request: ${service}`, `${contact.buyerName} asks for a quote${extra ? ` (${extra})` : ''}. Set the price to reply.`, '/orders');
-    void emailUser(site.owner_id, `Quote request: ${service}`,
-      `<p>${escapeHtml(contact.buyerName)} asks for a quote for <strong>${escapeHtml(service)}</strong>${extra ? ` (${escapeHtml(extra)})` : ''}:</p><p>${escapeHtml(details)}</p><p>Set the price in your Orders to reply, or decline.</p>`);
+    void emailOwner(site.owner_id, (lang) => newQuoteEmail(lang, { service, buyer: contact.buyerName, details, filled: farmMode ? { transport, farm: job } : { transport, job }, budget, neededBy: by }));
     void emailBuyer(order, (lang) => priceAskedEmail(lang, { kind: 'quote', about: service, buyer: contact.buyerName, url: link }));
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'quote request failed');
@@ -1497,8 +1500,7 @@ router.post('/job-application', guestLimiter, optionalAuth, async (req: Request,
     const link = orderUrl(token);
     res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link });
     void notifyUser(site.owner_id, `New application: ${String(job.title).trim()}`, `${contact.buyerName} applied. Contact them directly, or decline in Orders.`, '/orders');
-    void emailUser(site.owner_id, `New application: ${String(job.title).trim()}`,
-      `<p>${escapeHtml(contact.buyerName)} applied for <strong>${escapeHtml(String(job.title).trim())}</strong>.</p>${notes ? `<p>${escapeHtml(notes)}</p>` : ''}<p>Their contact details are in your Orders. Applications close after ${APPLICATION_OPEN_DAYS} days.</p>`);
+    void emailOwner(site.owner_id, (lang) => newJobApplicationEmail(lang, { job: String(job.title).trim(), buyer: contact.buyerName, notes, days: APPLICATION_OPEN_DAYS }));
     void emailBuyer(order, (lang) => jobAppliedEmail(lang, { job: String(job.title).trim(), buyer: contact.buyerName, url: link }));
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'job application failed');
@@ -1569,8 +1571,7 @@ router.post('/vehicle-enquiry', guestLimiter, optionalAuth, async (req: Request,
     const day = preferred ? new Date(`${preferred}T12:00:00+03:00`).toLocaleDateString('en-GB', { timeZone: BOOKING_TIME_ZONE, weekday: 'short', day: 'numeric', month: 'short' }) : null;
     const what = kind === 'viewing' ? `would like to view ${name} on ${day}` : `has a question about ${name}`;
     void notifyUser(site.owner_id, title, `${contact.buyerName} ${what}. Call them back, or decline in Orders.`, '/orders');
-    void emailUser(site.owner_id, title,
-      `<p>${escapeHtml(contact.buyerName)} ${escapeHtml(what)}.</p>${message ? `<p>${escapeHtml(message)}</p>` : ''}<p>Their contact details are in your Orders. Enquiries close after ${ENQUIRY_OPEN_DAYS} days.</p>`);
+    void emailOwner(site.owner_id, (lang) => newEnquiryEmail(lang, { order, name, buyer: contact.buyerName, day, see: 'view', message, days: ENQUIRY_OPEN_DAYS }));
     void emailBuyer(order, (lang) => enquirySentEmail(lang, { order, buyer: contact.buyerName, url: link, agreeTime: kind === 'viewing' }));
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'vehicle enquiry failed');
@@ -1642,8 +1643,7 @@ router.post('/unit-enquiry', guestLimiter, optionalAuth, async (req: Request, re
     const day = preferred ? new Date(`${preferred}T12:00:00+03:00`).toLocaleDateString('en-GB', { timeZone: BOOKING_TIME_ZONE, weekday: 'short', day: 'numeric', month: 'short' }) : null;
     const what = kind === 'visit' ? `would like to visit ${name} on ${day}` : `has a question about ${name}`;
     void notifyUser(site.owner_id, title, `${contact.buyerName} ${what}. Call them back, or decline in Orders.`, '/orders');
-    void emailUser(site.owner_id, title,
-      `<p>${escapeHtml(contact.buyerName)} ${escapeHtml(what)}.</p>${message ? `<p>${escapeHtml(message)}</p>` : ''}<p>Their contact details are in your Orders. Enquiries close after ${UNIT_ENQUIRY_OPEN_DAYS} days.</p>`);
+    void emailOwner(site.owner_id, (lang) => newEnquiryEmail(lang, { order, name, buyer: contact.buyerName, day, see: 'visit', message, days: UNIT_ENQUIRY_OPEN_DAYS }));
     void emailBuyer(order, (lang) => enquirySentEmail(lang, { order, buyer: contact.buyerName, url: link, agreeTime: kind === 'visit', property: true }));
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'unit enquiry failed');
@@ -1723,8 +1723,7 @@ async function storeEnquiry(req: Request, res: Response, opts: {
     const day = preferred ? new Date(`${preferred}T12:00:00+03:00`).toLocaleDateString('en-GB', { timeZone: BOOKING_TIME_ZONE, weekday: 'short', day: 'numeric', month: 'short' }) : null;
     const what = kind === 'viewing' ? `would like to see ${name} on ${day}` : `has a question about ${name}`;
     void notifyUser(site.owner_id, title, `${contact.buyerName} ${what}. Call them back, or decline in Orders.`, '/orders');
-    void emailUser(site.owner_id, title,
-      `<p>${escapeHtml(contact.buyerName)} ${escapeHtml(what)}.</p>${message ? `<p>${escapeHtml(message)}</p>` : ''}<p>Their contact details are in your Orders. Enquiries close after ${ENQUIRY_OPEN_DAYS} days.</p>`);
+    void emailOwner(site.owner_id, (lang) => newEnquiryEmail(lang, { order, name, buyer: contact.buyerName, day, see: 'see', message, days: ENQUIRY_OPEN_DAYS }));
     void emailBuyer(order, (lang) => enquirySentEmail(lang, { order, buyer: contact.buyerName, url: link, agreeTime: kind === 'viewing' }));
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'enquiry failed');
@@ -1793,8 +1792,7 @@ router.post('/lot-request', guestLimiter, optionalAuth, async (req: Request, res
     res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link });
     const extra = describeFarm(details);
     void notifyUser(site.owner_id, title, `${contact.buyerName} asks for ${kind === 'sample' ? 'a sample' : 'an offer'} (${extra}). Reply with a price, or decline.`, '/orders');
-    void emailUser(site.owner_id, title,
-      `<p>${escapeHtml(contact.buyerName)} asks for ${kind === 'sample' ? 'a sample' : 'an offer'}: ${escapeHtml(extra)}.</p>${message ? `<p>${escapeHtml(message)}</p>` : ''}<p>Set the price in your Orders to reply, or decline.</p>`);
+    void emailOwner(site.owner_id, (lang) => newLotRequestEmail(lang, { order, kind, details, buyer: contact.buyerName, message }));
     void emailBuyer(order, (lang) => lotRequestedEmail(lang, { order, buyer: contact.buyerName, url: link }));
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'lot request failed');
@@ -1967,7 +1965,7 @@ router.post('/enrolments', guestLimiter, optionalAuth, async (req: Request, res:
       return;
     }
     if (tellOwner) void notifyUser(ownerId, `New enrolment: ${what}`, `${contact.buyerName} asks to enrol${who}. Confirm it in Orders.`, '/orders');
-    if (tellOwner) void emailUser(ownerId, `New enrolment: ${what}`, `<p>${escapeHtml(contact.buyerName)} asks to enrol${escapeHtml(who)} in <strong>${escapeHtml(String(order.product_title))}</strong>.</p><p>Confirm it in your Orders within ${ENROLMENT_HOLD_DAYS} days, or decline.</p>`);
+    if (tellOwner) void emailOwner(ownerId, (lang) => newEnrolmentEmail(lang, { order, what, buyer: contact.buyerName, days: ENROLMENT_HOLD_DAYS }));
     void emailGuestBooking(order, confirm.code, (lang) => enrolmentSentEmail(lang, { order, what, buyer: contact.buyerName, url: confirmLink(link, confirm.code) }));
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'enrolment failed');
@@ -2073,8 +2071,7 @@ router.post('/school-application', guestLimiter, optionalAuth, async (req: Reque
     const link = orderUrl(token);
     res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link });
     void notifyUser(site.owner_id, `New application: ${chosenProgram}`, `${contact.buyerName} applied for ${childName} (${chosenTerm}). Contact the parent, or decline in Orders.`, '/orders');
-    void emailUser(site.owner_id, `New application: ${chosenProgram}`,
-      `<p>${escapeHtml(contact.buyerName)} applied for a place for <strong>${escapeHtml(childName)}</strong> in ${escapeHtml(chosenProgram)}, starting ${escapeHtml(chosenTerm)}.</p><p>The parent's contact details are in your Orders. Applications close after ${ADMISSION_OPEN_DAYS} days.</p>`);
+    void emailOwner(site.owner_id, (lang) => newSchoolApplicationEmail(lang, { program: chosenProgram, child: childName, term: chosenTerm, buyer: contact.buyerName, days: ADMISSION_OPEN_DAYS }));
     void emailBuyer(order, (lang) => schoolAppliedEmail(lang, { program: chosenProgram, child: childName, buyer: contact.buyerName, url: link }));
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'school application failed');
@@ -2427,8 +2424,7 @@ router.post('/appointments', appointmentLimiter, optionalAuth, async (req: Reque
     const trip = [describeTransport(transport), farmVisit ? describeFarm(job) : describeJob(job)].filter(Boolean).join(' · ');
     const tellOwner = !order.unconfirmed_until;
     if (tellOwner) void notifyUser(service.owner_id, `New booking: ${String(order.product_title)}`, `${contact.buyerName} booked ${String(order.product_title)}${withWhom}${forWhom}${weeks > 1 ? ` and the same time for ${weeks - 1} more weeks` : ''}${trip ? ` (${trip})` : ''}.`, '/orders');
-    if (tellOwner) void emailUser(service.owner_id, `New booking: ${String(order.product_title)}`,
-      `<p>${escapeHtml(contact.buyerName)} booked <strong>${escapeHtml(order.product_title)}</strong>${party > 1 ? ` for ${party} people` : ''}.</p>${trip ? `<p>${escapeHtml(trip)}</p>` : ''}<p>See it in your Orders.</p>`);
+    if (tellOwner) void emailOwner(service.owner_id, (lang) => newAppointmentEmail(lang, { order, buyer: contact.buyerName, people: party, filled: farmVisit ? { transport, farm: job } : { transport, job } }));
     void emailGuestBooking(order, confirm.code, (lang) => appointmentBookedEmail(lang, {
       order, buyer: contact.buyerName, business: String(service.business_name), url: confirmLink(link, confirm.code),
       deposit: terms.deposit, depositBy: terms.expiresAt, currency: service.currency ?? 'ETB',
