@@ -1,6 +1,6 @@
 # Nodbusiness — Entity Relationship Diagram (ERD)
 
-> Last updated: 2026-12-23
+> Last updated: 2027-01-01
 > Database conventions and useful queries live in `docs/backend/DATABASE.md`.
 > The diagram shows the main relationships; the **complete table inventory**
 > below lists all 97 tables created by `backend/db/migrate*.js` (through
@@ -122,6 +122,8 @@ later with `ALTER TABLE … ADD COLUMN … REFERENCES`.
 |---|---|---|
 | `users` | `migrate.js` | — (and itself) |
 | `user_profiles` | `migrate.js` | `users` |
+| `user_phones` | `migrate150.js` | `users` |
+| `phone_auth_attempts` | `migrate150.js` | — |
 | `user_mfa` | `migrate86.js` | `users` |
 | `auth_security_state` | `migrate60.js` | — |
 | `verification_requests` | `migrate13.js` | `users` |
@@ -137,6 +139,7 @@ later with `ALTER TABLE … ADD COLUMN … REFERENCES`.
 | `businesses` | `migrate.js` | `users` |
 | `business_payment_accounts` | `migrate56.js` | `businesses` |
 | `business_details` | `migrate147.js` | `businesses` |
+| `business_notices` | `migrate149.js` | `businesses` |
 | `business_subscriptions` | `migrate37.js` | `businesses` |
 | `subscription_payments` | `migrate63.js` | `businesses`, `showrooms`, `users` |
 | `business_subscription_notices` | `migrate49.js` | — |

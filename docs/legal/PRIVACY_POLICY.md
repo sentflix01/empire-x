@@ -4,7 +4,7 @@
 > (`frontend-next/views/ServiceAgreement.tsx`). That text is what users see; this
 > page carries the same facts with the detail the team and counsel need. Change
 > both together.
-> **Last updated:** 2026-12-31 (personal location sharing with friends, §2, §4 and the retention table; 2026-12-30: YouTube videos in the feed banner play by themselves, §4; 2026-12-28: follow requests added to §9; 2026-12-27: YouTube videos in the feed banner; 2026-12-24: waiting lists, loyalty cards and memberships added; rebuilt from the code: audit NB-024, NB-025, NB-030,
+> **Last updated:** 2027-01-01 (phone sign-in with Telegram or WhatsApp, §2, §4.1 and §9; the language of order emails, §2; 2026-12-31: personal location sharing with friends, §2, §4 and the retention table; 2026-12-30: YouTube videos in the feed banner play by themselves, §4; 2026-12-28: follow requests added to §9; 2026-12-27: YouTube videos in the feed banner; 2026-12-24: waiting lists, loyalty cards and memberships added; rebuilt from the code: audit NB-024, NB-025, NB-030,
 > NB-031; decision 2026-12-09 "Legal texts and community guidelines aligned with the
 > code"). A lawyer should review it before the production clone launches.
 
@@ -27,11 +27,12 @@ this notice, GDPR Art. 13 and 14).
 | Account | Email, name, password hash (bcrypt), Google account ID if "Sign in with Google", two-step sign-in settings | `backend/routes/auth.ts`, `backend/routes/mfa.ts` |
 | Profile and business | Photo, cover, bio, city or address you add, business name, contact phone and email, the bank or mobile-money accounts a seller chooses to show buyers. Optional business details: contact links, legal name, manager's name, registration and license details (the owner chooses whether customers see the license and the manager's name) and a tax number, which only the owner and our team can see | `user_profiles`, `businesses`, `business_details`, payment accounts |
 | Content | Posts, comments, stories, reviews, listings, photos, polls, messages. Messages are stored in the database as plain text (provider disk encryption only), not end-to-end encrypted | `posts`, `comments`, `stories`, `messages` … |
-| Orders | Buyer name, phone, email, delivery address, notes; for a gift card, the language its emails are written in; payment reference; receipt photo (private bucket, signed links to buyer and seller only) | `backend/routes/directOrders.ts`, `backend/lib/privateReceipts.ts` |
+| Orders | Buyer name, phone, email, delivery address, notes; the language its emails are written in (English or Amharic); payment reference; receipt photo (private bucket, signed links to buyer and seller only) | `backend/routes/directOrders.ts`, `backend/lib/privateReceipts.ts` |
 | Identity verification (optional) | Photo of an ID document and a selfie, reviewed by an admin by eye; no face recognition | `backend/routes/verification.ts` (private bucket, 5-minute signed links) |
 | Location | Device position when the person allows it, sent with a nearby search and not saved. Only if the person turns on location sharing (off by default): the latest position, rounded to about 1 km, and the friends chosen to see it. Enterprise businesses can share a live position, which is public to viewers of that business | `backend/routes/maps.ts`, `backend/lib/locationSharing.ts`, `backend/routes/locations.ts` |
 | Plan payments | Plan, amount, currency, provider reference, status. Card data goes to Stripe or Chapa only | `backend/lib/subscriptionPayments.ts` |
 | Telegram (optional) | Telegram chat ID, notification on/off | `users.telegram_chat_id`, `backend/routes/telegram.ts` |
+| Phone sign-in (optional, off until its flags are on) | The verified phone number (private, not the public contact phone), which app verified it, the Telegram user ID, the name in Telegram | `user_phones`, `backend/routes/phoneAuth.ts` |
 | Technical and safety | IP address, browser, pages requested (server logs); error reports; sign-in and admin events with IP and user agent (`audit_logs`); internal events (`telemetry_events`); reports sent and received | `backend/lib/auditLogger.ts`, `backend/lib/moderation.ts` |
 | On the device | Language, theme, guides seen, whether the feed banner is paused, AI-assistant chat history, drafts, offline message queue (see the Cookie Policy) | browser storage only |
 
@@ -82,6 +83,8 @@ setting or the signed data processing terms are not recorded in the repository.
 | OpenAI, Google Gemini or Anthropic (one at a time) | AI assistant, AI-written descriptions | What the person types | `AI_PROVIDER` (code default `openai`), `backend/lib/ai.ts` | US — owner to confirm the live provider |
 | Browser push services (Google, Apple, Mozilla) | Push notifications | Encrypted notification payload, push endpoint | `backend/lib/webPush.ts` | Global |
 | Telegram | Notifications, if the person connects it | Chat ID, notification text | `TELEGRAM_BOT_TOKEN`, `backend/routes/telegram.ts` | Global |
+| Telegram (phone sign-in, off by default) | Confirms the person's phone number | That the person signs in to Nodbusiness; it gives us the number, user ID and name | `TELEGRAM_LOGIN_*`, `backend/lib/telegramLogin.ts` | Global |
+| Meta (WhatsApp, off by default) | Confirms the person's phone number | Phone number and the sign-in messages | `WHATSAPP_*`, `backend/lib/whatsappLogin.ts` | Global |
 | Sentry | Error monitoring (server and browser) | Error details, user ID; IP and cookies off (`sendDefaultPii: false`) | `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN` | Owner to confirm |
 | OpenStreetMap tile servers | Map images | IP, map area viewed | `frontend-next` map components | EU |
 | YouTube (youtube-nocookie.com) | Videos businesses embed, and YouTube videos in the feed banner (added 2026-12-27; since 2026-12-30 they play muted by themselves while their slide is shown, except with reduced motion or data saving) | IP and browser details when a video is played or a YouTube banner slide is shown | `frontend-next/components/showroom/SectionRenderer.tsx`, `frontend-next/components/feed/BannerSlider.tsx` | Global |
@@ -131,6 +134,7 @@ decision entry and must be built before launch.
 | Data | Period | What the code does | Gap |
 |---|---|---|---|
 | Account and profile | Until the account is deleted; then deleted or anonymised at once | `anonymizeAccount` in `backend/lib/accountData.ts` runs immediately on `DELETE /api/auth/me`. The business page is hidden, and bank details, keys, connections and newsletter sign-ups are deleted | The website, products and uploaded photos are erased; what a past order or an open case needs stays, emptied or hidden (`backend/lib/shopErasure.ts`). Accounts deleted before this: **Gap**, a separate clean-up |
+| Sign-in phone number | Until the account is deleted. WhatsApp sign-ins in progress: about an hour after they end | `user_phones` in `DELETE_TABLES`; `phone_auth_attempts` cleaned by `auth-state-cleanup` | — |
 | Posts, comments, stories, reactions, follows, saves, notifications, push subscriptions | Until deleted by the person or the account is deleted. Stories shown 24 h. Moderator-removed content hidden at once and kept 180 days after the decision or a closed appeal (1 year for child safety), also after account deletion; reported content until its case ends (corrected 2026-12-24: the text said until account deletion) | Deleted in `DELETE_TABLES`; files removed after commit | Expired stories stay in the database until account deletion (described, not a gap) |
 | Follow requests | Waiting ones until the person answers or you cancel; declined or cancelled ones 30 days, so asking again soon sends no second notice. Deleted with either account | `follow_requests`; daily job `waiting-list-cleanup` (`backend/lib/follows.ts`); only the person asked sees who asked | — |
 | Messages | Until deleted or the account is deleted; others' messages stay in their account | `messages` by `sender_id` deleted on account deletion | — |

@@ -7,7 +7,7 @@
  * or not the address has an account. The token lives only in this page's
  * memory and is gone on reload.
  */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { Loader2, Scale } from 'lucide-react';
@@ -20,6 +20,7 @@ import {
   APPEAL_WINDOW_DAYS, AppealRequestError, fetchMyDecisionsWithToken, requestAppealCode, submitAppealWithToken,
   verifyAppealCode, type MyDecision,
 } from '@/lib/api/appeals';
+import { takeAppealToken } from '@/lib/phoneSignIn';
 
 type Step = 'email' | 'code' | 'decisions';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -38,6 +39,16 @@ export default function AppealPage() {
   const [decisions, setDecisions] = useState<MyDecision[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+
+  // A suspended person without an email has just proved who they are with Telegram or WhatsApp: no emailed code.
+  useEffect(() => {
+    const ready = takeAppealToken();
+    if (!ready) return;
+    fetchMyDecisionsWithToken(ready).then(
+      (list) => { setDecisions(list); setToken(ready); setStep('decisions'); },
+      () => { /* the email form stays */ },
+    );
+  }, []);
 
   const restart = (why: string) => {
     setToken(null); setDecisions([]); setCode(''); setStep('email'); setError(why);

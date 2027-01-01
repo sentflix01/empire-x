@@ -12,6 +12,7 @@ const PUBLIC_PATHS = new Set([
   '/landing',
   '/login',
   '/auth/google/callback',
+  '/auth/telegram/callback',
   '/register',
   '/forgot-password',
   '/reset-password',

@@ -160,6 +160,29 @@ Errors: 401 `SIGNUP_TOKEN_EXPIRED` (expired, forged or other-purpose token), 409
 (an account for that email or Google account exists by now; continue with Google to sign in),
 422 as for `/register`, 404 in Demo or admin-only mode. Rate-limited with `/google`.
 
+### Phone sign-in: /api/auth/phone (decision 2027-01-01)
+Off by default (`phone_signup_telegram`, `phone_signup_whatsapp`). An account opens only through the app that made it.
+
+| Route | Body | Answer |
+|---|---|---|
+| `GET /options` | — | `{ telegram, whatsapp }`: what may be offered now |
+| `POST /telegram/start` | — | `{ url }` to send the browser to; sets an HttpOnly cookie (10 minutes) with the state and PKCE verifier |
+| `POST /telegram/callback` | `{ code, state }` | The sign-in answer below. 400 `TELEGRAM_LOGIN_EXPIRED` / `TELEGRAM_NOT_VERIFIED`, 422 `PHONE_NOT_SHARED`, 503 `TELEGRAM_UNAVAILABLE` |
+| `POST /whatsapp/start` | — | 201 `{ url, message, whatsapp_number, match_number, expires_in }`; sets an HttpOnly cookie |
+| `POST /whatsapp/status` | — | `{ status }`: `waiting`, `asked`, `refused`, `no_number`, `limited` or `expired`; once approved, the sign-in answer, one time |
+| `POST /complete` | `{ signup_token, date_of_birth, accepted_terms_version }` | 201 `{ access_token, … }`. 400 `SIGNUP_TOKEN_EXPIRED`, 409 `ACCOUNT_EXISTS`, 422 as for `/register` |
+| `POST /add-email` (signed in) | `{ email }` | `{ sent, expires_in }`, only for an account without one. 403 `SIGN_IN_AGAIN` unless the phone was used to sign in during the last 30 minutes, 409 `EMAIL_TAKEN` / `EMAIL_ALREADY_SET`, 429 `EMAIL_CODE_LIMIT` |
+| `POST /add-email/verify` (signed in) | `{ email, code }` | `{ email }`. 400 `INVALID_EMAIL_CODE` |
+
+Sign-in answer: `{ access_token, … }`, or `{ mfa_required, mfa_token }`, or for a new number `{ signup_required, signup_token,
+phone, terms_version }` (audience `nodbusiness-phone-signup`, 15 minutes). 409 `PHONE_USES_OTHER_APP` (with `channel`) or
+`PHONE_IN_USE`; 403 `ACCOUNT_SUSPENDED` with an `appeal_token` for `/api/appeals`; 503 `PHONE_SIGN_IN_OFF`. Refusals are 400,
+not 401, because the web client answers a 401 by refreshing a session. `GET /api/auth/me` returns `sign_in_phone` to its owner,
+and `email` is `null` for an account made with a phone.
+
+`GET` and `POST /api/webhooks/whatsapp` are for Meta only: the address check, and deliveries signed with
+`X-Hub-Signature-256` (401 otherwise).
+
 ### POST /api/auth/confirm-age
 Requires auth. For accounts made before the age check. Body `{ date_of_birth, accepted_terms_version }`.
 18 or older: stores the birth year, time and Terms version, `200 { confirmed: true }`. Under 18:
@@ -598,6 +621,10 @@ directly; see Direct orders.
 ---
 
 ## Direct orders (pay the seller directly)
+
+**Language of the emails.** Every `POST` that places an order or request may carry the header `X-App-Language: en` or `am` (the app
+sends it; anything else is ignored). It is kept as `orders.buyer_language` (migrate148) and every email to the customer about that
+order is written in it (`lib/orderEmails.ts`, `lib/giftEmails.ts`), English without one. Emails to the seller are in English.
 
 The buyer pays the seller using the seller's own payment accounts, reports the payment, and only
 the seller confirms it. No account is needed to buy. Unpaid orders expire after 7 days and their
@@ -1052,9 +1079,8 @@ Offers and codes live under `/api/businesses/:businessId` (`backend/routes/giftC
   owner screen sends one key per use and reuses it on a retry (QA pass 2 D-6).
 
 Buying is on the direct-order flow:
-- `POST /api/direct-orders/gifts` `{ offer_id, buyer_name, buyer_phone, buyer_email, recipient_name?, notes?, language? }`: guests
-  welcome; `language` (`en` or `am`, anything else is ignored) is kept as `orders.buyer_language` (migrate148) and every
-  email about the order is written in it (`lib/giftEmails.ts`), English without one; an order with `product_type: 'gift'`, `awaiting_payment`, paid to the business directly.
+- `POST /api/direct-orders/gifts` `{ offer_id, buyer_name, buyer_phone, buyer_email, recipient_name?, notes? }`: guests
+  welcome; an order with `product_type: 'gift'`, `awaiting_payment`, paid to the business directly.
 - `POST /api/direct-orders/:id/confirm-payment` on a gift order issues one code (answer adds `gift_code_issued`) and
   emails it to the buyer. Only the code's SHA-256 hash and last 4 characters are stored.
 - `GET /api/direct-orders/link/:token` adds `gift: { kind, code_last4, balance, visits_left, expires_at, expired }`.
@@ -1471,7 +1497,7 @@ backend host sleeps when idle:
 
 | Cadence | Jobs |
 |---|---|
-| Every 15 minutes | `subscription-lifecycle`, `direct-order-expiry`, `stories-cleanup`, `auth-state-cleanup`, `business-deletions`, `membership-reminders` (tells members once, 3 days before a paid membership ends; starts paid periods left without dates; completes orders of periods that are over), `alert-checks` (evaluate alert thresholds; page every admin about SEV1 hourly and about a stale or missing backup daily), `appointment-reminders`, `account-erasure` (deleted accounts: files still in storage, Stripe plans, and shop content whose moderation case ended) |
+| Every 15 minutes | `subscription-lifecycle`, `direct-order-expiry`, `stories-cleanup`, `auth-state-cleanup`, `business-deletions`, `membership-reminders` (tells members once, 3 days before a paid membership ends; starts paid periods left without dates; completes orders of periods that are over), `map-location-notices` (one message in the app per business that has no place on the map), `alert-checks` (evaluate alert thresholds; page every admin about SEV1 hourly and about a stale or missing backup daily), `appointment-reminders`, `account-erasure` (deleted accounts: files still in storage, Stripe plans, and shop content whose moderation case ended) |
 | Daily, 01:23 UTC | `database-backup` (skips when the last successful backup is under 23 h old), `showroom-digests`, `moderation-purge` (deletes moderator-removed content 180 days after the decision or a closed appeal, unless an evidence hold keeps it), `waiting-list-cleanup` (deletes waiting-list contact details 30 days after the person was told, or after 12 months; also closed follow requests after 30 days) |
 | By hand | `feed-ticker-backfill`, `demo-spotlight-carousel`, `demo-spotlight-refresh` |
 

@@ -285,6 +285,7 @@ app.use('/api/auth/forgot-password',  rateLimit(rlOpts(5,   'rl:forgot-pw:')));
 app.use('/api/auth/reset-password',   rateLimit(rlOpts(10,  'rl:reset-pw:')));
 app.use('/api/auth/change-password',  rateLimit(rlOpts(10,  'rl:change-pw:')));
 app.use('/api/auth/refresh',          rateLimit(rlOpts(60,  'rl:refresh:')));
+app.use(['/api/auth/phone/telegram', '/api/auth/phone/whatsapp/start', '/api/auth/phone/complete', '/api/auth/phone/add-email'], rateLimit(rlOpts(30, 'rl:phone-auth:')));
 app.use('/api/auth/mfa',              rateLimit(rlOpts(20,  'rl:mfa:')));   // per IP; per-person lock in auth.ts
 app.use('/api/appeals/start',        rateLimit(rlOpts(10,  'rl:appeal-start:')));   // per IP; per address in lib/appeals.ts
 app.use('/api/appeals/verify',       rateLimit(rlOpts(20,  'rl:appeal-verify:')));
@@ -292,6 +293,7 @@ app.use('/api/appeals/verify',       rateLimit(rlOpts(20,  'rl:appeal-verify:'))
 // ── Body parsing ──────────────────────────────────────────────────────────────
 app.use('/api/orders/webhook',        express.raw({ type: 'application/json' }));
 app.use('/api/subscriptions/webhook', express.raw({ type: 'application/json' }));
+app.use('/api/webhooks/whatsapp',     express.raw({ type: 'application/json', limit: '3mb', inflate: false })); // Meta sends up to 3 MB
 // 2 MB is well above the largest legitimate body (website sections are capped at 200,000 characters).
 app.use(express.json({ limit: '2mb' }));
 // Slows coupon-code guessing (F-023). One limit for the coupon check and for quotes that carry a code, so a quote
@@ -351,6 +353,8 @@ app.get(['/health', '/api/health'], optionalAuth, buildHealth(healthDeps));
 // ── Routes ────────────────────────────────────────────────────────────────────
 app.use('/api/auth',         require('./routes/auth'));
 app.use('/api/auth/mfa',     require('./routes/mfa'));
+app.use('/api/auth/phone',   require('./routes/phoneAuth'));
+app.use('/api/webhooks/whatsapp', require('./routes/whatsappWebhook'));
 app.use('/api/profiles',     require('./routes/profiles'));
 app.use('/api/posts',        require('./routes/posts'));
 app.use('/api/products',     require('./routes/products'));

@@ -45,7 +45,14 @@ import { HoldLimitError, UNCONFIRMED_HOLD_MINUTES, checkContactHolds, confirmLin
 import { BOOKING_TIME_ZONE, HOLDS_ROOMS_SQL, ROOM_REQUEST_HOLD_HOURS, nightlyAvailability, validateStay } from '../lib/roomAvailability';
 import { freeSlots, freeStaffSlots, staffForService, type ServiceRow } from '../lib/slotAvailability';
 import { issueGiftCode, replaceGiftCode, type GiftCodeView } from '../lib/giftCodes';
-import { emailLanguage, giftCodeEmail, giftExpiredEmail, giftOrderedEmail, giftPaymentMissingEmail, type EmailLanguage, type GiftEmail } from '../lib/giftEmails';
+import { buyerLanguage, emailLanguage, escapeHtml, type Email, type EmailLanguage, type WriteEmail } from '../lib/emailText';
+import { giftCodeEmail, giftOrderedEmail } from '../lib/giftEmails';
+import {
+  appointmentBookedEmail, bookingPricedEmail, bookingReleasedEmail, enquirySentEmail, enrolmentClosedEmail, enrolmentSentEmail, jobAppliedEmail,
+  lotRequestedEmail, membershipOrderedEmail, menuOrderedEmail, orderExpiredEmail, orderPlacedEmail, paymentConfirmedEmail, paymentMissingEmail,
+  placeFreeEmail, priceAskedEmail, requestDeclinedEmail, requestLapsedEmail, requestPricedEmail, requestSentEmail, schoolAppliedEmail, signedUpEmail,
+  stayRequestedEmail, tourRequestedEmail, waitingListClosedEmail, waitingListEmail,
+} from '../lib/orderEmails';
 import { loadSiteMenu, priceMenuOrder, readyTimes, type PricedMenuOrder } from '../lib/menuOrders';
 import { membershipPeriod, membershipPlans, startMembership } from '../lib/memberships';
 import { tellWhenFull } from '../lib/loyalty';
@@ -89,10 +96,6 @@ const receiptUpload = multer({
 export const hashToken = (token: string) => crypto.createHash('sha256').update(token).digest('hex');
 const orderUrl = (token: string) => `${getPrimaryFrontendUrl()}/order/${token}`;
 
-function escapeHtml(value: unknown): string {
-  return String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
-}
-
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_RE = /^\+?[0-9\s-]{7,20}$/;
 
@@ -119,10 +122,20 @@ async function emailUser(userId: string | null, subject: string, html: string): 
   if (rows[0]?.email) await sendCustomEmail(rows[0].email, subject, html).catch(() => undefined);
 }
 
-async function emailBuyer(order: Record<string, unknown>, subject: string, html: string): Promise<void> {
-  if (typeof order.buyer_email === 'string' && EMAIL_RE.test(order.buyer_email)) {
-    await sendCustomEmail(order.buyer_email, subject, html).catch(() => undefined);
-  }
+/** The email in the order's own language (English when none was kept), with the business's name for those that say it. */
+async function inBuyerLanguage(order: Record<string, unknown>, write: WriteEmail): Promise<Email & { lang: EmailLanguage }> {
+  const { rows } = await pool.query<{ buyer_language: string | null; business_name: string | null }>(
+    'SELECT o.buyer_language, b.business_name FROM orders o LEFT JOIN businesses b ON b.id = o.business_id WHERE o.id=$1', [order.id],
+  ).catch(() => ({ rows: [] as Array<{ buyer_language: string | null; business_name: string | null }> }));
+  const lang = emailLanguage(rows[0]?.buyer_language) ?? 'en';
+  return { lang, ...write(lang, rows[0]?.business_name ?? null) };
+}
+
+/** Emails the buyer in the language they ordered in. */
+async function emailBuyer(order: Record<string, unknown>, write: WriteEmail): Promise<void> {
+  if (typeof order.buyer_email !== 'string' || !EMAIL_RE.test(order.buyer_email)) return;
+  const { subject, html } = await inBuyerLanguage(order, write);
+  await sendCustomEmail(order.buyer_email, subject, html).catch(() => undefined);
 }
 
 /** Public payment details for an order: business identity, active accounts, and the pickup address (post-order only). */
@@ -394,11 +407,11 @@ router.post('/requests', guestLimiter, optionalAuth, async (req: Request, res: R
     const { rows } = await pool.query(
       `INSERT INTO orders (product_id, seller_id, business_id, product_title, listed_price_text, product_type, quantity, unit_price, total_price, currency,
                            buyer_id, buyer_name, buyer_phone, buyer_email, delivery_address, notes,
-                           status, payment_provider, access_token_hash, payment_expires_at, amount, unit, deliveries, job_details)
-       VALUES (NULL,$1,$2,$3,$4,'service',$5,NULL,0,'ETB',$6,$7,$8,$9,$10,$11,'requested','direct',$12, NOW() + make_interval(days => $13), $14, $15, $16, $17)
+                           status, payment_provider, access_token_hash, payment_expires_at, amount, unit, deliveries, job_details, buyer_language)
+       VALUES (NULL,$1,$2,$3,$4,'service',$5,NULL,0,'ETB',$6,$7,$8,$9,$10,$11,'requested','direct',$12, NOW() + make_interval(days => $13), $14, $15, $16, $17, $18)
        RETURNING ${PUBLIC_ORDER_COLUMNS}`,
       [sellerId, businessId, requestTitle, listedPrice, quantity, req.user?.id ?? null, buyerName, buyerPhone, buyerEmail,
-        deliveryAddress, notes, hashToken(token), PAYMENT_WINDOW_DAYS, terms.amount, terms.unit, terms.deliveries, terms.details],
+        deliveryAddress, notes, hashToken(token), PAYMENT_WINDOW_DAYS, terms.amount, terms.unit, terms.deliveries, terms.details, buyerLanguage(req)],
     );
     const order = rows[0] as Record<string, unknown>;
     const link = orderUrl(token);
@@ -410,10 +423,7 @@ router.post('/requests', guestLimiter, optionalAuth, async (req: Request, res: R
     void notifyUser(sellerId, `New request: ${itemTitle}`, `${buyerName} requested ${what}${listed}.${per}`, '/orders');
     void emailUser(sellerId, `New request: ${itemTitle}`,
       `<p>${escapeHtml(buyerName)} requested ${escapeHtml(what)}${escapeHtml(listed)}.${escapeHtml(per)}</p><p>Open Orders in NodBusiness to set the price and confirm it, or decline it. Requests without an answer expire after ${PAYMENT_WINDOW_DAYS} days.</p>`);
-    void emailBuyer(order, `Request sent: ${itemTitle}`,
-      `<p>Thank you, ${escapeHtml(buyerName)}. The seller will confirm the price of ${escapeHtml(itemTitle)}. You will then pay them directly.</p>
-       <p><a href="${escapeHtml(link)}">View your request</a></p>
-       <p>Keep this link private: anyone with it can see your request.</p>`);
+    void emailBuyer(order, (lang) => requestSentEmail(lang, { item: itemTitle, buyer: buyerName, url: link }));
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'Order request failed');
     apiError.serverError(res, 'Could not send the request');
@@ -507,13 +517,13 @@ router.post('/bookings', guestLimiter, optionalAuth, async (req: Request, res: R
       const { rows } = await client.query(
         `INSERT INTO orders (product_id, seller_id, business_id, product_title, listed_price_text, product_type, quantity, unit_price, total_price, currency,
                              buyer_id, buyer_name, buyer_phone, buyer_email, notes, status, payment_provider, access_token_hash, payment_expires_at,
-                             room_type_id, check_in, check_out, nights, guests, rooms, transport_details, job_details)
+                             room_type_id, check_in, check_out, nights, guests, rooms, transport_details, job_details, buyer_language)
          VALUES (NULL,$1,$2,$3,$4,$21,$5,$6,$7,$8,$9,$10,$11,$12,$13,'requested','direct',$14, NOW() + make_interval(hours => $15),
-                 $16,$17,$18,$19,$20,$5,$22,$23)
+                 $16,$17,$18,$19,$20,$5,$22,$23, $24)
          RETURNING ${PUBLIC_ORDER_COLUMNS}`,
         [room.owner_id, room.business_id, title, `${price.toLocaleString('en-US')} ${String(room.currency)} / ${per}`, stay.rooms, price, total, room.currency,
           req.user?.id ?? null, buyerName, buyerPhone, buyerEmail, notes, hashToken(token), ROOM_REQUEST_HOLD_HOURS,
-          room.id, stay.checkIn, stay.checkOut, stay.nights, stay.guests, car ? 'rental' : 'room', transport, job],
+          room.id, stay.checkIn, stay.checkOut, stay.nights, stay.guests, car ? 'rental' : 'room', transport, job, buyerLanguage(req)],
       );
       order = await markUnconfirmed(client, rows[0] as Record<string, unknown>, confirm);
       await client.query('COMMIT');
@@ -541,12 +551,11 @@ router.post('/bookings', guestLimiter, optionalAuth, async (req: Request, res: R
     if (tellOwner) void emailUser(room.owner_id, `New booking request: ${String(room.name)}`,
       `<p>${escapeHtml(buyerName)} asks for ${stay.rooms}× ${escapeHtml(room.name)} from ${escapeHtml(stay.checkIn)} to ${escapeHtml(stay.checkOut)} (${stay.nights} ${per}${stay.nights === 1 ? '' : 's'}, ${stay.guests} ${car ? 'people' : `guest${stay.guests === 1 ? '' : 's'}`}): ${escapeHtml(amount)}.</p>
        ${rentalNote ? `<p>${escapeHtml(rentalNote)}</p>` : ''}<p>The ${unit}s are held for ${ROOM_REQUEST_HOLD_HOURS} hours. Open Orders in NodBusiness to confirm the price or decline.</p>`);
-    void emailGuestBooking(order, confirm.code, `Booking request sent: ${String(room.name)}`,
-      `<p>Thank you, ${escapeHtml(buyerName)}. Your request for ${escapeHtml(room.name)} from ${escapeHtml(stay.checkIn)} to ${escapeHtml(stay.checkOut)} is held for ${ROOM_REQUEST_HOLD_HOURS} hours while the ${car ? 'business' : 'hotel'} confirms it. You will then pay the ${car ? 'business' : 'hotel'} directly.</p>
-       ${job?.deposit ? `<p>A deposit of ${escapeHtml(Number(job.deposit).toLocaleString('en-US'))} ${escapeHtml(room.currency)} is paid before the hire and returned with the machine.</p>` : ''}${job?.deliver_to_site ? '<p>The business will tell you the price of delivery to your site.</p>' : ''}
-       ${transport?.deposit ? `<p>A deposit of ${escapeHtml(Number(transport.deposit).toLocaleString('en-US'))} ${escapeHtml(room.currency)} is paid at pick-up and returned with the vehicle.</p>` : ''}${transport?.licence_confirmed ? '<p>Bring the driver\'s valid driving licence and ID to pick-up.</p>' : ''}
-       <p><a href="${escapeHtml(confirmLink(link, confirm.code))}">View your booking</a></p>
-       <p>Keep this link private: anyone with it can see your booking.</p>`);
+    void emailGuestBooking(order, confirm.code, (lang) => stayRequestedEmail(lang, {
+      name: String(room.name), buyer: buyerName, from: stay.checkIn, to: stay.checkOut, hours: ROOM_REQUEST_HOLD_HOURS, url: confirmLink(link, confirm.code),
+      kind: machine ? 'machine' : car ? 'vehicle' : 'room', currency: room.currency, deposit: job?.deposit ?? transport?.deposit,
+      deliverToSite: !!job?.deliver_to_site, bringLicence: !!transport?.licence_confirmed,
+    }));
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'Room booking failed');
     apiError.serverError(res, 'Could not send the booking request');
@@ -608,12 +617,12 @@ router.post('/tour-bookings', guestLimiter, optionalAuth, async (req: Request, r
       const { rows } = await client.query(
         `INSERT INTO orders (product_id, seller_id, business_id, product_title, listed_price_text, product_type, quantity, unit_price, total_price, currency,
                              buyer_id, buyer_name, buyer_phone, buyer_email, notes, status, payment_provider, access_token_hash, payment_expires_at,
-                             tour_departure_id, event_date, guest_count)
-         VALUES (NULL,$1,$2,$3,$4,'tour',$5,$6,$7,$8,$9,$10,$11,$12,$13,'requested','direct',$14, NOW() + make_interval(hours => $15), $16, $17, $5)
+                             tour_departure_id, event_date, guest_count, buyer_language)
+         VALUES (NULL,$1,$2,$3,$4,'tour',$5,$6,$7,$8,$9,$10,$11,$12,$13,'requested','direct',$14, NOW() + make_interval(hours => $15), $16, $17, $5, $18)
          RETURNING ${PUBLIC_ORDER_COLUMNS}`,
         [dep.owner_id, dep.business_id, title, `${price.toLocaleString('en-US')} ${String(dep.currency)} per person`, people, price, total, dep.currency,
           req.user?.id ?? null, contact.buyerName, contact.buyerPhone, contact.buyerEmail, contact.notes, hashToken(token), ROOM_REQUEST_HOLD_HOURS,
-          dep.id, dep.start_date],
+          dep.id, dep.start_date, buyerLanguage(req)],
       );
       order = await markUnconfirmed(client, rows[0] as Record<string, unknown>, confirm);
       await client.query('COMMIT');
@@ -637,10 +646,7 @@ router.post('/tour-bookings', guestLimiter, optionalAuth, async (req: Request, r
     if (tellOwner) void emailUser(dep.owner_id, `New tour booking: ${String(dep.name)}`,
       `<p>${escapeHtml(contact.buyerName)} asks for <strong>${people}</strong> seat${people === 1 ? '' : 's'} on ${escapeHtml(dep.name)}, leaving <strong>${escapeHtml(pretty)}</strong>: ${escapeHtml(amount)}.</p>
        <p>The seats are held for ${ROOM_REQUEST_HOLD_HOURS} hours. Open Orders in NodBusiness to confirm the price or decline.</p>`);
-    void emailGuestBooking(order, confirm.code, `Tour booking request sent: ${String(dep.name)}`,
-      `<p>Thank you, ${escapeHtml(contact.buyerName)}. Your ${people} seat${people === 1 ? '' : 's'} on ${escapeHtml(dep.name)} (${escapeHtml(pretty)}) are held for ${ROOM_REQUEST_HOLD_HOURS} hours while the operator confirms. You will then pay the operator directly.</p>
-       <p><a href="${escapeHtml(confirmLink(link, confirm.code))}">View your booking</a></p>
-       <p>Keep this link private: anyone with it can see your booking.</p>`);
+    void emailGuestBooking(order, confirm.code, (lang) => tourRequestedEmail(lang, { name: String(dep.name), buyer: contact.buyerName, people, day: pretty, hours: ROOM_REQUEST_HOLD_HOURS, url: confirmLink(link, confirm.code) }));
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'Tour booking failed');
     apiError.serverError(res, 'Could not send the booking request');
@@ -774,9 +780,9 @@ async function createDirectOrder(req: Request, res: Response, body: Record<strin
                              status, payment_provider, access_token_hash, payment_expires_at,
                              profile_partnership_id, profile_owner_id, profile_commission_rate, profile_eligible_subtotal,
                              subtotal, discount_amount, coupon_id, coupon_code, delivery_method, delivery_zone_id, delivery_zone_name,
-                             delivery_fee, variant_id, variant_label, item_count, idempotency_key)
+                             delivery_fee, variant_id, variant_label, item_count, idempotency_key, buyer_language)
          VALUES ($33,$1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'awaiting_payment','direct',$15, NOW() + make_interval(days => $16),
-                 $17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32)
+                 $17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32, $34)
          RETURNING ${PUBLIC_ORDER_COLUMNS}`,
         [priced.lines[0].productId, priced.sellerId, priced.businessId, title, priced.unitCount,
           single ? single.unitPrice : null, priced.total, priced.currency,
@@ -786,7 +792,7 @@ async function createDirectOrder(req: Request, res: Response, body: Record<strin
           priced.subtotal, priced.discount, priced.coupon?.id ?? null, priced.coupon?.code ?? null,
           priced.deliveryMethod, priced.deliveryZone?.id ?? null, priced.deliveryZone?.name ?? null, priced.deliveryFee,
           single?.variantId ?? null, single?.variantLabel ?? null, priced.itemCount,
-          idempotencyKey, newOrderId],
+          idempotencyKey, newOrderId, buyerLanguage(req)],
       );
       order = rows[0] as Record<string, unknown>;
       orderId = String(order.id);
@@ -817,10 +823,7 @@ async function createDirectOrder(req: Request, res: Response, body: Record<strin
     void notifyUser(priced.sellerId, `New order: ${title}`, `${contact.buyerName} ordered ${summary} and will pay you directly.`, '/orders');
     void emailUser(priced.sellerId, `New order: ${title}`,
       `<p>${escapeHtml(contact.buyerName)} ordered ${escapeHtml(summary)}${extras ? ` (${escapeHtml(extras)})` : ''}. Total ${priced.total} ${escapeHtml(priced.currency)}.</p><p>They will pay you directly. Confirm the payment in your Orders once you receive it.</p>`);
-    void emailBuyer(order, `Your order: ${title}`,
-      `<p>Thank you, ${escapeHtml(contact.buyerName)}. Your total is ${priced.total} ${escapeHtml(priced.currency)}. Pay the seller directly using the details on your order page, then tap "I've paid".</p>
-       <p><a href="${escapeHtml(link)}">View your order and payment details</a></p>
-       <p>Keep this link private: anyone with it can see your order. Unpaid orders expire after ${PAYMENT_WINDOW_DAYS} days.</p>`);
+    void emailBuyer(order, (lang) => orderPlacedEmail(lang, { order, buyer: contact.buyerName, total: priced.total, currency: priced.currency, days: PAYMENT_WINDOW_DAYS, url: link }));
   } catch (err) {
     if (err instanceof CheckoutError) { sendCheckoutError(res, err); return; }
     if (err instanceof InventoryUnavailableError) { apiError.validationError(res, 'Some items just sold out. Refresh and try again.'); return; }
@@ -930,10 +933,11 @@ function tellOwnerConfirmed(order: Record<string, unknown>): void {
 }
 
 /** The guest's email for a new booking: with the confirmation sentence and code when they are not signed in. */
-async function emailGuestBooking(order: Record<string, unknown>, code: string | null, subject: string, html: string): Promise<void> {
-  if (!code || typeof order.buyer_email !== 'string' || !EMAIL_RE.test(order.buyer_email)) { await emailBuyer(order, subject, html); return; }
+async function emailGuestBooking(order: Record<string, unknown>, code: string | null, write: WriteEmail): Promise<void> {
+  if (!code || typeof order.buyer_email !== 'string' || !EMAIL_RE.test(order.buyer_email)) { await emailBuyer(order, write); return; }
   const to = order.buyer_email;
-  await sendConfirmationEmail(String(order.id), true, () => sendCustomEmail(to, subject, confirmSentence(code) + html), () => tellOwnerConfirmed(order));
+  const { lang, subject, html } = await inBuyerLanguage(order, write);
+  await sendConfirmationEmail(String(order.id), true, () => sendCustomEmail(to, subject, confirmSentence(code, lang) + html), () => tellOwnerConfirmed(order));
 }
 
 const contactOf = (c: { buyerEmail: string | null; buyerPhone: string | null }, buyerId: string | null): Contact =>
@@ -1102,7 +1106,7 @@ router.post('/:id/confirm-payment', requireAuth, async (req: Request, res: Respo
     void tellWhenFull(access.order);
     void notifyUser(order.buyer_id as string | null, `Payment confirmed: ${String(order.product_title)}`, `The seller confirmed your payment.${untilText}`, '/orders');
     if (gift) void emailGiftCode(order, gift.code, gift.view);
-    else void emailBuyer(order, `Payment confirmed: ${String(order.product_title)}`, `<p>The seller confirmed your payment for ${escapeHtml(order.product_title)}.${escapeHtml(untilText)}</p>`);
+    else void emailBuyer(order, (lang) => paymentConfirmedEmail(lang, { order, memberUntil: member ? new Date(member.ends_at) : null }));
   } catch { apiError.serverError(res, 'Could not confirm the payment'); }
 });
 
@@ -1118,8 +1122,7 @@ router.post('/:id/reject-payment', requireAuth, async (req: Request, res: Respon
     const order = rows[0] as Record<string, unknown>;
     res.json({ order: publicOrder(order) });
     void notifyUser(order.buyer_id as string | null, `Payment not received: ${String(order.product_title)}`, 'The seller has not received your payment yet. Check the details and try again.', '/orders');
-    if (order.product_type === 'gift') void emailGiftBuyer(order, (lang) => giftPaymentMissingEmail(lang, String(order.product_title)));
-    else void emailBuyer(order, `Payment not received: ${String(order.product_title)}`, `<p>The seller has not received your payment for ${escapeHtml(order.product_title)} yet. Please check the payment details on your order page.</p>`);
+    void emailBuyer(order, (lang) => paymentMissingEmail(lang, { order }));
   } catch { apiError.serverError(res, 'Could not update the payment'); }
 });
 
@@ -1205,16 +1208,16 @@ router.post('/menu', guestLimiter, optionalAuth, async (req: Request, res: Respo
                              buyer_id, buyer_name, buyer_phone, buyer_email, delivery_address, notes,
                              status, payment_provider, access_token_hash, payment_expires_at,
                              subtotal, discount_amount, coupon_id, coupon_code, delivery_method, delivery_zone_id, delivery_zone_name,
-                             delivery_fee, item_count, ready_at)
+                             delivery_fee, item_count, ready_at, buyer_language)
          VALUES ($1,$2,$3,$4,'menu',$5,NULL,$6,$7,$8,$9,$10,$11,$12,$13,'awaiting_payment','direct',$14,$15,
-                 $16,$17,$18,$19,$20,$21,$22,$23,$24,$25)
+                 $16,$17,$18,$19,$20,$21,$22,$23,$24,$25, $26)
          RETURNING ${PUBLIC_ORDER_COLUMNS}`,
         [priced.site.ownerId, priced.site.businessId, priced.site.showroomId, title, unitCount, priced.total, priced.currency,
           req.user?.id ?? null, contact.buyerName, contact.buyerPhone, contact.buyerEmail, contact.deliveryAddress, contact.notes,
           hashToken(token), holdUntil,
           priced.subtotal, priced.discount, priced.coupon?.id ?? null, priced.coupon?.code ?? null,
           priced.deliveryMethod, priced.deliveryZone?.id ?? null, priced.deliveryZone?.name ?? null, priced.deliveryFee,
-          priced.lines.length, priced.readyAt],
+          priced.lines.length, priced.readyAt, buyerLanguage(req)],
       );
       order = rows[0] as Record<string, unknown>;
       orderId = String(order.id);
@@ -1244,9 +1247,7 @@ router.post('/menu', guestLimiter, optionalAuth, async (req: Request, res: Respo
     void notifyUser(priced.site.ownerId, `New order: ${title}`, `${contact.buyerName} ordered ${summary} for ${how}, ready ${when}.`, '/orders');
     void emailUser(priced.site.ownerId, `New order: ${title}`,
       `<p>${escapeHtml(contact.buyerName)} ordered ${escapeHtml(summary)} for ${escapeHtml(how)}, ready <strong>${escapeHtml(when)}</strong>. Total ${priced.total} ${escapeHtml(priced.currency)}.</p><p>See it in your Orders.</p>`);
-    void emailBuyer(order, `Your order: ${title}`,
-      `<p>Thank you, ${escapeHtml(contact.buyerName)}. Your order (${escapeHtml(summary)}) is for ${escapeHtml(how)}, ready ${escapeHtml(when)}. Total ${priced.total} ${escapeHtml(priced.currency)}, paid to the business directly.</p>
-       <p><a href="${escapeHtml(link)}">View your order</a></p><p>Keep this link private: anyone with it can see your order.</p>`);
+    void emailBuyer(order, (lang) => menuOrderedEmail(lang, { order, buyer: contact.buyerName, summary, deliverTo: priced.deliveryMethod === 'delivery' ? String(priced.deliveryZone?.name) : null, readyAt: priced.readyAt, total: priced.total, currency: priced.currency, url: link }));
   } catch (err) {
     if (err instanceof CheckoutError) { sendCheckoutError(res, err); return; }
     if (err instanceof InventoryUnavailableError) { apiError.validationError(res, 'Some dishes just sold out. Refresh the menu and try again.'); return; }
@@ -1309,11 +1310,11 @@ function dateRequestHandler(kind: 'catering' | 'event') {
     const { rows } = await pool.query(
       `INSERT INTO orders (seller_id, business_id, showroom_id, product_title, product_type, quantity, unit_price, total_price, currency,
                            buyer_id, buyer_name, buyer_phone, buyer_email, notes, status, payment_provider, access_token_hash, payment_expires_at,
-                           event_date, guest_count)
-       VALUES ($1,$2,$3,$4,$14,1,NULL,0,'ETB',$5,$6,$7,$8,$9,'requested','direct',$10, NOW() + make_interval(days => $11), $12, $13)
+                           event_date, guest_count, buyer_language)
+       VALUES ($1,$2,$3,$4,$14,1,NULL,0,'ETB',$5,$6,$7,$8,$9,'requested','direct',$10, NOW() + make_interval(days => $11), $12, $13, $15)
        RETURNING ${PUBLIC_ORDER_COLUMNS}`,
       [site.owner_id, site.business_id, showroomId, title, req.user?.id ?? null, contact.buyerName, contact.buyerPhone, contact.buyerEmail,
-        notes, hashToken(token), PAYMENT_WINDOW_DAYS, eventDate, guests, kind],
+        notes, hashToken(token), PAYMENT_WINDOW_DAYS, eventDate, guests, kind, buyerLanguage(req)],
     );
     const order = rows[0] as Record<string, unknown>;
     const link = orderUrl(token);
@@ -1323,8 +1324,7 @@ function dateRequestHandler(kind: 'catering' | 'event') {
     void notifyUser(site.owner_id, subject, `${contact.buyerName} ${asks}. Set the price to reply.`, '/orders');
     void emailUser(site.owner_id, subject,
       `<p>${escapeHtml(contact.buyerName)} ${kind === 'catering' ? 'asks for catering' : `asks about a <strong>${escapeHtml(what.toLowerCase())}</strong>`} on <strong>${escapeHtml(pretty)}</strong> for <strong>${guests}</strong> ${guestWord}${notes ? ':' : '.'}</p>${notes ? `<p>${escapeHtml(notes)}</p>` : ''}<p>Set the price in your Orders to reply.</p>`);
-    void emailBuyer(order, kind === 'catering' ? `Your catering request: ${pretty}` : `Your date request: ${pretty}`,
-      `<p>Thank you, ${escapeHtml(contact.buyerName)}. The business will reply with a price. Nothing is charged now.</p><p><a href="${escapeHtml(link)}">View your request</a></p>`);
+    void emailBuyer(order, (lang) => priceAskedEmail(lang, { kind: kind === 'catering' ? 'catering' : 'event', about: pretty, buyer: contact.buyerName, url: link }));
   } catch (err) {
     logger.error({ err: (err as Error).message, kind }, 'date request failed');
     apiError.serverError(res, 'Could not send the request');
@@ -1430,11 +1430,11 @@ router.post('/quote-request', guestLimiter, optionalAuth, async (req: Request, r
     const { rows } = await pool.query(
       `INSERT INTO orders (seller_id, business_id, showroom_id, product_title, product_type, quantity, unit_price, total_price, currency,
                            buyer_id, buyer_name, buyer_phone, buyer_email, notes, status, payment_provider, access_token_hash, payment_expires_at,
-                           budget_text, needed_by, transport_details, job_details)
-       VALUES ($1,$2,$3,$4,'quote',1,NULL,0,'ETB',$5,$6,$7,$8,$9,'requested','direct',$10, NOW() + make_interval(days => $11), $12, $13, $14, $15)
+                           budget_text, needed_by, transport_details, job_details, buyer_language)
+       VALUES ($1,$2,$3,$4,'quote',1,NULL,0,'ETB',$5,$6,$7,$8,$9,'requested','direct',$10, NOW() + make_interval(days => $11), $12, $13, $14, $15, $16)
        RETURNING ${PUBLIC_ORDER_COLUMNS}`,
       [site.owner_id, site.business_id, showroomId, title, req.user?.id ?? null, contact.buyerName, contact.buyerPhone, contact.buyerEmail,
-        details, hashToken(token), PAYMENT_WINDOW_DAYS, budget, neededBy, transport, job],
+        details, hashToken(token), PAYMENT_WINDOW_DAYS, budget, neededBy, transport, job, buyerLanguage(req)],
     );
     const order = rows[0] as Record<string, unknown>;
     const link = orderUrl(token);
@@ -1444,8 +1444,7 @@ router.post('/quote-request', guestLimiter, optionalAuth, async (req: Request, r
     void notifyUser(site.owner_id, `Quote request: ${service}`, `${contact.buyerName} asks for a quote${extra ? ` (${extra})` : ''}. Set the price to reply.`, '/orders');
     void emailUser(site.owner_id, `Quote request: ${service}`,
       `<p>${escapeHtml(contact.buyerName)} asks for a quote for <strong>${escapeHtml(service)}</strong>${extra ? ` (${escapeHtml(extra)})` : ''}:</p><p>${escapeHtml(details)}</p><p>Set the price in your Orders to reply, or decline.</p>`);
-    void emailBuyer(order, `Your quote request: ${service}`,
-      `<p>Thank you, ${escapeHtml(contact.buyerName)}. The business will reply with a price. Nothing is charged now.</p><p><a href="${escapeHtml(link)}">View your request</a></p>`);
+    void emailBuyer(order, (lang) => priceAskedEmail(lang, { kind: 'quote', about: service, buyer: contact.buyerName, url: link }));
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'quote request failed');
     apiError.serverError(res, 'Could not send the request');
@@ -1488,11 +1487,11 @@ router.post('/job-application', guestLimiter, optionalAuth, async (req: Request,
     const token = crypto.randomBytes(32).toString('base64url');
     const { rows } = await pool.query(
       `INSERT INTO orders (seller_id, business_id, showroom_id, product_title, product_type, quantity, unit_price, total_price, currency,
-                           buyer_id, buyer_name, buyer_phone, buyer_email, notes, status, payment_provider, access_token_hash, payment_expires_at)
-       VALUES ($1,$2,$3,$4,'application',1,NULL,0,'ETB',$5,$6,$7,$8,$9,'requested','direct',$10, NOW() + make_interval(days => $11))
+                           buyer_id, buyer_name, buyer_phone, buyer_email, notes, status, payment_provider, access_token_hash, payment_expires_at, buyer_language)
+       VALUES ($1,$2,$3,$4,'application',1,NULL,0,'ETB',$5,$6,$7,$8,$9,'requested','direct',$10, NOW() + make_interval(days => $11), $12)
        RETURNING ${PUBLIC_ORDER_COLUMNS}`,
       [site.owner_id, site.business_id, showroomId, title, req.user?.id ?? null, contact.buyerName, contact.buyerPhone, contact.buyerEmail,
-        notes, hashToken(token), APPLICATION_OPEN_DAYS],
+        notes, hashToken(token), APPLICATION_OPEN_DAYS, buyerLanguage(req)],
     );
     const order = rows[0] as Record<string, unknown>;
     const link = orderUrl(token);
@@ -1500,8 +1499,7 @@ router.post('/job-application', guestLimiter, optionalAuth, async (req: Request,
     void notifyUser(site.owner_id, `New application: ${String(job.title).trim()}`, `${contact.buyerName} applied. Contact them directly, or decline in Orders.`, '/orders');
     void emailUser(site.owner_id, `New application: ${String(job.title).trim()}`,
       `<p>${escapeHtml(contact.buyerName)} applied for <strong>${escapeHtml(String(job.title).trim())}</strong>.</p>${notes ? `<p>${escapeHtml(notes)}</p>` : ''}<p>Their contact details are in your Orders. Applications close after ${APPLICATION_OPEN_DAYS} days.</p>`);
-    void emailBuyer(order, `Application sent: ${String(job.title).trim()}`,
-      `<p>Thank you, ${escapeHtml(contact.buyerName)}. Your application was sent; the business will contact you if it goes further.</p><p><a href="${escapeHtml(link)}">View your application</a></p>`);
+    void emailBuyer(order, (lang) => jobAppliedEmail(lang, { job: String(job.title).trim(), buyer: contact.buyerName, url: link }));
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'job application failed');
     apiError.serverError(res, 'Could not send the application');
@@ -1559,11 +1557,11 @@ router.post('/vehicle-enquiry', guestLimiter, optionalAuth, async (req: Request,
     const { rows } = await pool.query(
       `INSERT INTO orders (seller_id, business_id, showroom_id, product_title, listed_price_text, product_type, quantity, unit_price, total_price, currency,
                            buyer_id, buyer_name, buyer_phone, buyer_email, notes, status, payment_provider, access_token_hash, payment_expires_at,
-                           event_date, transport_details)
-       VALUES ($1,$2,$3,$4,$5,'enquiry',1,NULL,0,'ETB',$6,$7,$8,$9,$10,'requested','direct',$11, NOW() + make_interval(days => $12), $13, $14)
+                           event_date, transport_details, buyer_language)
+       VALUES ($1,$2,$3,$4,$5,'enquiry',1,NULL,0,'ETB',$6,$7,$8,$9,$10,'requested','direct',$11, NOW() + make_interval(days => $12), $13, $14, $15)
        RETURNING ${PUBLIC_ORDER_COLUMNS}`,
       [site.owner_id, site.business_id, showroomId, title, listed, req.user?.id ?? null, contact.buyerName, contact.buyerPhone, contact.buyerEmail,
-        message, hashToken(token), ENQUIRY_OPEN_DAYS, preferred, details],
+        message, hashToken(token), ENQUIRY_OPEN_DAYS, preferred, details, buyerLanguage(req)],
     );
     const order = rows[0] as Record<string, unknown>;
     const link = orderUrl(token);
@@ -1573,8 +1571,7 @@ router.post('/vehicle-enquiry', guestLimiter, optionalAuth, async (req: Request,
     void notifyUser(site.owner_id, title, `${contact.buyerName} ${what}. Call them back, or decline in Orders.`, '/orders');
     void emailUser(site.owner_id, title,
       `<p>${escapeHtml(contact.buyerName)} ${escapeHtml(what)}.</p>${message ? `<p>${escapeHtml(message)}</p>` : ''}<p>Their contact details are in your Orders. Enquiries close after ${ENQUIRY_OPEN_DAYS} days.</p>`);
-    void emailBuyer(order, `Sent: ${title}`,
-      `<p>Thank you, ${escapeHtml(contact.buyerName)}. The seller will contact you${kind === 'viewing' ? ' to agree a time' : ''}. Nothing is paid or reserved now.</p><p><a href="${escapeHtml(link)}">View your enquiry</a></p>`);
+    void emailBuyer(order, (lang) => enquirySentEmail(lang, { order, buyer: contact.buyerName, url: link, agreeTime: kind === 'viewing' }));
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'vehicle enquiry failed');
     apiError.serverError(res, 'Could not send the enquiry');
@@ -1633,11 +1630,11 @@ router.post('/unit-enquiry', guestLimiter, optionalAuth, async (req: Request, re
     const { rows } = await pool.query(
       `INSERT INTO orders (seller_id, business_id, showroom_id, product_title, listed_price_text, product_type, quantity, unit_price, total_price, currency,
                            buyer_id, buyer_name, buyer_phone, buyer_email, notes, status, payment_provider, access_token_hash, payment_expires_at,
-                           event_date, job_details)
-       VALUES ($1,$2,$3,$4,$5,'enquiry',1,NULL,0,'ETB',$6,$7,$8,$9,$10,'requested','direct',$11, NOW() + make_interval(days => $12), $13, $14)
+                           event_date, job_details, buyer_language)
+       VALUES ($1,$2,$3,$4,$5,'enquiry',1,NULL,0,'ETB',$6,$7,$8,$9,$10,'requested','direct',$11, NOW() + make_interval(days => $12), $13, $14, $15)
        RETURNING ${PUBLIC_ORDER_COLUMNS}`,
       [site.owner_id, site.business_id, showroomId, title, listed, req.user?.id ?? null, contact.buyerName, contact.buyerPhone, contact.buyerEmail,
-        message, hashToken(token), UNIT_ENQUIRY_OPEN_DAYS, preferred, details],
+        message, hashToken(token), UNIT_ENQUIRY_OPEN_DAYS, preferred, details, buyerLanguage(req)],
     );
     const order = rows[0] as Record<string, unknown>;
     const link = orderUrl(token);
@@ -1647,8 +1644,7 @@ router.post('/unit-enquiry', guestLimiter, optionalAuth, async (req: Request, re
     void notifyUser(site.owner_id, title, `${contact.buyerName} ${what}. Call them back, or decline in Orders.`, '/orders');
     void emailUser(site.owner_id, title,
       `<p>${escapeHtml(contact.buyerName)} ${escapeHtml(what)}.</p>${message ? `<p>${escapeHtml(message)}</p>` : ''}<p>Their contact details are in your Orders. Enquiries close after ${UNIT_ENQUIRY_OPEN_DAYS} days.</p>`);
-    void emailBuyer(order, `Sent: ${title}`,
-      `<p>Thank you, ${escapeHtml(contact.buyerName)}. The seller will contact you${kind === 'visit' ? ' to agree a time' : ''}. Nothing is paid or reserved now; never pay a deposit before you have seen the contract.</p><p><a href="${escapeHtml(link)}">View your enquiry</a></p>`);
+    void emailBuyer(order, (lang) => enquirySentEmail(lang, { order, buyer: contact.buyerName, url: link, agreeTime: kind === 'visit', property: true }));
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'unit enquiry failed');
     apiError.serverError(res, 'Could not send the enquiry');
@@ -1715,11 +1711,11 @@ async function storeEnquiry(req: Request, res: Response, opts: {
     const { rows } = await pool.query(
       `INSERT INTO orders (seller_id, business_id, showroom_id, product_title, listed_price_text, product_type, quantity, unit_price, total_price, currency,
                            buyer_id, buyer_name, buyer_phone, buyer_email, notes, status, payment_provider, access_token_hash, payment_expires_at,
-                           event_date, job_details)
-       VALUES ($1,$2,$3,$4,$5,'enquiry',1,NULL,0,'ETB',$6,$7,$8,$9,$10,'requested','direct',$11, NOW() + make_interval(days => $12), $13, $14)
+                           event_date, job_details, buyer_language)
+       VALUES ($1,$2,$3,$4,$5,'enquiry',1,NULL,0,'ETB',$6,$7,$8,$9,$10,'requested','direct',$11, NOW() + make_interval(days => $12), $13, $14, $15)
        RETURNING ${PUBLIC_ORDER_COLUMNS}`,
       [site.owner_id, site.business_id, showroomId, title, listed, req.user?.id ?? null, contact.buyerName, contact.buyerPhone, contact.buyerEmail,
-        message, hashToken(token), ENQUIRY_OPEN_DAYS, preferred, details],
+        message, hashToken(token), ENQUIRY_OPEN_DAYS, preferred, details, buyerLanguage(req)],
     );
     const order = rows[0] as Record<string, unknown>;
     const link = orderUrl(token);
@@ -1729,8 +1725,7 @@ async function storeEnquiry(req: Request, res: Response, opts: {
     void notifyUser(site.owner_id, title, `${contact.buyerName} ${what}. Call them back, or decline in Orders.`, '/orders');
     void emailUser(site.owner_id, title,
       `<p>${escapeHtml(contact.buyerName)} ${escapeHtml(what)}.</p>${message ? `<p>${escapeHtml(message)}</p>` : ''}<p>Their contact details are in your Orders. Enquiries close after ${ENQUIRY_OPEN_DAYS} days.</p>`);
-    void emailBuyer(order, `Sent: ${title}`,
-      `<p>Thank you, ${escapeHtml(contact.buyerName)}. The seller will contact you${kind === 'viewing' ? ' to agree a time' : ''}. Nothing is paid or reserved now.</p><p><a href="${escapeHtml(link)}">View your enquiry</a></p>`);
+    void emailBuyer(order, (lang) => enquirySentEmail(lang, { order, buyer: contact.buyerName, url: link, agreeTime: kind === 'viewing' }));
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'enquiry failed');
     apiError.serverError(res, 'Could not send the enquiry');
@@ -1787,11 +1782,11 @@ router.post('/lot-request', guestLimiter, optionalAuth, async (req: Request, res
     const token = crypto.randomBytes(32).toString('base64url');
     const { rows } = await pool.query(
       `INSERT INTO orders (seller_id, business_id, showroom_id, product_title, listed_price_text, product_type, quantity, unit_price, total_price, currency,
-                           buyer_id, buyer_name, buyer_phone, buyer_email, notes, status, payment_provider, access_token_hash, payment_expires_at, job_details)
-       VALUES ($1,$2,$3,$4,$5,'quote',1,NULL,0,'ETB',$6,$7,$8,$9,$10,'requested','direct',$11, NOW() + make_interval(days => $12), $13)
+                           buyer_id, buyer_name, buyer_phone, buyer_email, notes, status, payment_provider, access_token_hash, payment_expires_at, job_details, buyer_language)
+       VALUES ($1,$2,$3,$4,$5,'quote',1,NULL,0,'ETB',$6,$7,$8,$9,$10,'requested','direct',$11, NOW() + make_interval(days => $12), $13, $14)
        RETURNING ${PUBLIC_ORDER_COLUMNS}`,
       [site.owner_id, site.business_id, showroomId, title, typeof lot.price === 'string' ? lot.price.slice(0, 120) : null,
-        req.user?.id ?? null, contact.buyerName, contact.buyerPhone, contact.buyerEmail, message, hashToken(token), PAYMENT_WINDOW_DAYS, details],
+        req.user?.id ?? null, contact.buyerName, contact.buyerPhone, contact.buyerEmail, message, hashToken(token), PAYMENT_WINDOW_DAYS, details, buyerLanguage(req)],
     );
     const order = rows[0] as Record<string, unknown>;
     const link = orderUrl(token);
@@ -1800,8 +1795,7 @@ router.post('/lot-request', guestLimiter, optionalAuth, async (req: Request, res
     void notifyUser(site.owner_id, title, `${contact.buyerName} asks for ${kind === 'sample' ? 'a sample' : 'an offer'} (${extra}). Reply with a price, or decline.`, '/orders');
     void emailUser(site.owner_id, title,
       `<p>${escapeHtml(contact.buyerName)} asks for ${kind === 'sample' ? 'a sample' : 'an offer'}: ${escapeHtml(extra)}.</p>${message ? `<p>${escapeHtml(message)}</p>` : ''}<p>Set the price in your Orders to reply, or decline.</p>`);
-    void emailBuyer(order, `Sent: ${title}`,
-      `<p>Thank you, ${escapeHtml(contact.buyerName)}. The seller will reply. Nothing is charged now.</p><p><a href="${escapeHtml(link)}">View your request</a></p>`);
+    void emailBuyer(order, (lang) => lotRequestedEmail(lang, { order, buyer: contact.buyerName, url: link }));
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'lot request failed');
     apiError.serverError(res, 'Could not send the request');
@@ -1906,12 +1900,12 @@ router.post('/enrolments', guestLimiter, optionalAuth, async (req: Request, res:
         const { rows } = await client.query(
           `INSERT INTO orders (seller_id, business_id, product_title, listed_price_text, product_type, quantity, unit_price, total_price, currency,
                                buyer_id, buyer_name, buyer_phone, buyer_email, notes, status, payment_provider, access_token_hash, payment_expires_at,
-                               class_id, waitlisted, event_date, learner_name, learner_age, guardian_consent_at)
-           VALUES ($1,$2,$3,$4,'enrolment',1,$5,$6,$7,$8,$9,$10,$11,$12,$13,'direct',$14,$15,$16,$17,$18,$19,$20,$21)
+                               class_id, waitlisted, event_date, learner_name, learner_age, guardian_consent_at, buyer_language)
+           VALUES ($1,$2,$3,$4,'enrolment',1,$5,$6,$7,$8,$9,$10,$11,$12,$13,'direct',$14,$15,$16,$17,$18,$19,$20,$21, $22)
            RETURNING ${PUBLIC_ORDER_COLUMNS}`,
           [cls.owner_id, cls.business_id, title, price === null ? 'Free' : `${price.toLocaleString('en-US')} ${cls.currency}`, price, price ?? 0, cls.currency,
             req.user?.id ?? null, contact.buyerName, contact.buyerPhone, contact.buyerEmail, contact.notes, status, hashToken(token), holdUntil,
-            cls.id, waitlisted, cls.starts_on, learner.learnerName, learner.learnerAge, learner.consentAt],
+            cls.id, waitlisted, cls.starts_on, learner.learnerName, learner.learnerAge, learner.consentAt, buyerLanguage(req)],
         );
         order = await markUnconfirmed(client, rows[0] as Record<string, unknown>, confirm);
         await client.query('COMMIT');
@@ -1947,13 +1941,13 @@ router.post('/enrolments', guestLimiter, optionalAuth, async (req: Request, res:
       const { rows: inserted } = await pool.query(
         `INSERT INTO orders (seller_id, business_id, showroom_id, product_title, listed_price_text, product_type, quantity, unit_price, total_price, currency,
                              buyer_id, buyer_name, buyer_phone, buyer_email, notes, status, payment_provider, access_token_hash, payment_expires_at,
-                             learner_name, learner_age, guardian_consent_at)
-         VALUES ($1,$2,$3,$4,$5,'enrolment',1,$6,$7,'ETB',$8,$9,$10,$11,$12,$13,'direct',$14,$15,$16,$17,$18)
+                             learner_name, learner_age, guardian_consent_at, buyer_language)
+         VALUES ($1,$2,$3,$4,$5,'enrolment',1,$6,$7,'ETB',$8,$9,$10,$11,$12,$13,'direct',$14,$15,$16,$17,$18, $19)
          RETURNING ${PUBLIC_ORDER_COLUMNS}`,
         [site.owner_id, site.business_id, showroomId, `${what}${dateText}`, priceText || 'Price on request', amount, amount ?? 0,
           req.user?.id ?? null, contact.buyerName, contact.buyerPhone, contact.buyerEmail, contact.notes,
           free ? 'confirmed' : 'requested', hashToken(token), free ? null : new Date(Date.now() + ENROLMENT_HOLD_DAYS * 86_400_000),
-          learner.learnerName, learner.learnerAge, learner.consentAt],
+          learner.learnerName, learner.learnerAge, learner.consentAt, buyerLanguage(req)],
       );
       order = inserted[0] as Record<string, unknown>;
     }
@@ -1963,18 +1957,18 @@ router.post('/enrolments', guestLimiter, optionalAuth, async (req: Request, res:
     const who = order.learner_name ? ` for ${String(order.learner_name)}` : '';
     if (waitlisted) {
       void notifyUser(ownerId, `Waiting list: ${what}`, `${contact.buyerName} joined the waiting list${who}. Offer the place in Orders when a seat is free.`, '/orders');
-      void emailBuyer(order, `Waiting list: ${what}`, `<p>Thank you, ${escapeHtml(contact.buyerName)}. ${escapeHtml(what)} is full, so you are on the waiting list${escapeHtml(who)}. The school will offer you a place if one becomes free. Nothing is charged now.</p><p><a href="${escapeHtml(link)}">View your enrolment</a></p>`);
+      void emailBuyer(order, (lang) => waitingListEmail(lang, { order, what, buyer: contact.buyerName, url: link }));
       return;
     }
     const tellOwner = !order.unconfirmed_until;
     if (order.status === 'confirmed') {
       if (tellOwner) void notifyUser(ownerId, `New sign-up: ${what}`, `${contact.buyerName} signed up${who}.`, '/orders');
-      void emailGuestBooking(order, confirm.code, `You're signed up: ${what}`, `<p>Thank you, ${escapeHtml(contact.buyerName)}. You are signed up for <strong>${escapeHtml(String(order.product_title))}</strong>${escapeHtml(who)}.</p><p><a href="${escapeHtml(confirmLink(link, confirm.code))}">View or keep this link</a></p>`);
+      void emailGuestBooking(order, confirm.code, (lang) => signedUpEmail(lang, { order, what, buyer: contact.buyerName, url: confirmLink(link, confirm.code) }));
       return;
     }
     if (tellOwner) void notifyUser(ownerId, `New enrolment: ${what}`, `${contact.buyerName} asks to enrol${who}. Confirm it in Orders.`, '/orders');
     if (tellOwner) void emailUser(ownerId, `New enrolment: ${what}`, `<p>${escapeHtml(contact.buyerName)} asks to enrol${escapeHtml(who)} in <strong>${escapeHtml(String(order.product_title))}</strong>.</p><p>Confirm it in your Orders within ${ENROLMENT_HOLD_DAYS} days, or decline.</p>`);
-    void emailGuestBooking(order, confirm.code, `Enrolment sent: ${what}`, `<p>Thank you, ${escapeHtml(contact.buyerName)}. The school will confirm your place in <strong>${escapeHtml(String(order.product_title))}</strong>; you then pay them as shown on your enrolment page. Nothing is charged now.</p><p><a href="${escapeHtml(confirmLink(link, confirm.code))}">View your enrolment</a></p>`);
+    void emailGuestBooking(order, confirm.code, (lang) => enrolmentSentEmail(lang, { order, what, buyer: contact.buyerName, url: confirmLink(link, confirm.code) }));
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'enrolment failed');
     apiError.serverError(res, 'Could not send the enrolment');
@@ -2019,7 +2013,7 @@ router.post('/:id/offer-place', requireAuth, async (req: Request, res: Response)
     if (!order) { res.status(409).json({ error: 'This enrolment changed; refresh and try again' }); return; }
     res.json({ order: publicOrder(order) });
     void notifyUser(order.buyer_id as string | null, `A place is free: ${String(order.product_title)}`, order.status === 'confirmed' ? 'You have a place.' : 'The school will confirm your place and how to pay.', '/orders');
-    void emailBuyer(order, `A place is free: ${String(order.product_title)}`, `<p>Good news: a place came free in <strong>${escapeHtml(String(order.product_title))}</strong>. ${order.status === 'confirmed' ? 'You have a place.' : 'The school will confirm it and tell you how to pay.'}</p>`);
+    void emailBuyer(order, (lang) => placeFreeEmail(lang, { order }));
   } catch { apiError.serverError(res, 'Could not offer the place'); }
 });
 
@@ -2069,11 +2063,11 @@ router.post('/school-application', guestLimiter, optionalAuth, async (req: Reque
     const { rows } = await pool.query(
       `INSERT INTO orders (seller_id, business_id, showroom_id, product_title, product_type, quantity, unit_price, total_price, currency,
                            buyer_id, buyer_name, buyer_phone, buyer_email, notes, status, payment_provider, access_token_hash, payment_expires_at,
-                           learner_name, learner_birth_date, start_term, guardian_consent_at)
-       VALUES ($1,$2,$3,$4,'admission',1,NULL,0,'ETB',$5,$6,$7,$8,$9,'requested','direct',$10, NOW() + make_interval(days => $11), $12, $13, $14, NOW())
+                           learner_name, learner_birth_date, start_term, guardian_consent_at, buyer_language)
+       VALUES ($1,$2,$3,$4,'admission',1,NULL,0,'ETB',$5,$6,$7,$8,$9,'requested','direct',$10, NOW() + make_interval(days => $11), $12, $13, $14, NOW(), $15)
        RETURNING ${PUBLIC_ORDER_COLUMNS}`,
       [site.owner_id, site.business_id, showroomId, `Application: ${chosenProgram}`, req.user?.id ?? null, contact.buyerName, contact.buyerPhone, contact.buyerEmail,
-        note, hashToken(token), ADMISSION_OPEN_DAYS, childName, birth, chosenTerm],
+        note, hashToken(token), ADMISSION_OPEN_DAYS, childName, birth, chosenTerm, buyerLanguage(req)],
     );
     const order = rows[0] as Record<string, unknown>;
     const link = orderUrl(token);
@@ -2081,8 +2075,7 @@ router.post('/school-application', guestLimiter, optionalAuth, async (req: Reque
     void notifyUser(site.owner_id, `New application: ${chosenProgram}`, `${contact.buyerName} applied for ${childName} (${chosenTerm}). Contact the parent, or decline in Orders.`, '/orders');
     void emailUser(site.owner_id, `New application: ${chosenProgram}`,
       `<p>${escapeHtml(contact.buyerName)} applied for a place for <strong>${escapeHtml(childName)}</strong> in ${escapeHtml(chosenProgram)}, starting ${escapeHtml(chosenTerm)}.</p><p>The parent's contact details are in your Orders. Applications close after ${ADMISSION_OPEN_DAYS} days.</p>`);
-    void emailBuyer(order, `Application sent: ${chosenProgram}`,
-      `<p>Thank you, ${escapeHtml(contact.buyerName)}. Your application for ${escapeHtml(childName)} was sent; the school will contact you. Nothing is charged.</p><p><a href="${escapeHtml(link)}">View your application</a></p>`);
+    void emailBuyer(order, (lang) => schoolAppliedEmail(lang, { program: chosenProgram, child: childName, buyer: contact.buyerName, url: link }));
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'school application failed');
     apiError.serverError(res, 'Could not send the application');
@@ -2091,18 +2084,9 @@ router.post('/school-application', guestLimiter, optionalAuth, async (req: Reque
 
 // ── Gift cards and packages (Beauty & Personal Care audit F-005) ─────────────
 
-/** Emails a gift card buyer in the language they ordered in (English when none was kept). */
-async function emailGiftBuyer(order: Record<string, unknown>, write: (lang: EmailLanguage, business: string | null) => GiftEmail): Promise<void> {
-  const { rows } = await pool.query<{ buyer_language: string | null; business_name: string | null }>(
-    'SELECT o.buyer_language, b.business_name FROM orders o LEFT JOIN businesses b ON b.id = o.business_id WHERE o.id=$1', [order.id],
-  ).catch(() => ({ rows: [] as Array<{ buyer_language: string | null; business_name: string | null }> }));
-  const { subject, html } = write(emailLanguage(rows[0]?.buyer_language) ?? 'en', rows[0]?.business_name ?? null);
-  await emailBuyer(order, subject, html);
-}
-
 /** Emails the gift code: the only place the plain code is ever shown. */
 const emailGiftCode = (order: Record<string, unknown>, code: string, view: GiftCodeView): Promise<void> =>
-  emailGiftBuyer(order, (lang, business) => giftCodeEmail(lang, { code, view, business, recipient: order.gift_recipient_name ? String(order.gift_recipient_name) : null }));
+  emailBuyer(order, (lang, business) => giftCodeEmail(lang, { code, view, business, recipient: order.gift_recipient_name ? String(order.gift_recipient_name) : null }));
 
 /**
  * POST /gifts — { offer_id, buyer_name, buyer_phone, buyer_email, recipient_name?, notes?, language? }.
@@ -2144,14 +2128,14 @@ router.post('/gifts', guestLimiter, optionalAuth, async (req: Request, res: Resp
        RETURNING ${PUBLIC_ORDER_COLUMNS}`,
       [offer.owner_id, offer.business_id, offer.name, price, offer.currency ?? 'ETB', req.user?.id ?? null,
         contact.buyerName, contact.buyerPhone, contact.buyerEmail, contact.notes, hashToken(token), PAYMENT_WINDOW_DAYS, offer.id, recipient,
-        offer.kind, offer.value, offer.visits, offer.valid_days, emailLanguage(body.language)],
+        offer.kind, offer.value, offer.visits, offer.valid_days, buyerLanguage(req)],
     );
     const order = rows[0] as Record<string, unknown>;
     const details = await sellerPaymentDetails(offer.business_id);
     const link = orderUrl(token);
     res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link, ...details });
     void notifyUser(offer.owner_id, `${giftWord === 'package' ? 'Package' : 'Gift card'} ordered: ${String(offer.name)}`, `${contact.buyerName} ordered ${String(offer.name)}. Confirm when you receive the payment; the code is then emailed.`, '/orders');
-    void emailGiftBuyer(order, (lang) => giftOrderedEmail(lang, { name: String(offer.name), buyer: contact.buyerName, link }));
+    void emailBuyer(order, (lang) => giftOrderedEmail(lang, { name: String(offer.name), buyer: contact.buyerName, link }));
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'Gift order failed');
     apiError.serverError(res, 'Could not place the order');
@@ -2173,7 +2157,9 @@ router.post('/memberships', guestLimiter, requireAuth, async (req: Request, res:
   // Taken only for the transaction: the checks before it use connections of their own.
   let db: PoolClient | null = null;
   try {
-    const { rows: [me] } = await pool.query<{ email: string }>('SELECT email FROM users WHERE id=$1', [req.user!.id]);
+    const { rows: [me] } = await pool.query<{ email: string | null }>('SELECT email FROM users WHERE id=$1', [req.user!.id]);
+    // An account made with a phone may have no email; the reminders and receipts go there.
+    if (!me?.email) { apiError.validationError(res, 'Add an email to your account in Settings first'); return; }
     const contact = buyerContact(res, { buyer_name: body.buyer_name, buyer_phone: body.buyer_phone, buyer_email: me?.email });
     if (!contact) return;
     const { rows: [site] } = await pool.query(
@@ -2204,20 +2190,18 @@ router.post('/memberships', guestLimiter, requireAuth, async (req: Request, res:
     }
     const { rows } = await db.query(
       `INSERT INTO orders (seller_id, business_id, showroom_id, product_title, product_type, quantity, unit_price, total_price, currency,
-                           buyer_id, buyer_name, buyer_phone, buyer_email, status, payment_provider, access_token_hash, payment_expires_at)
-       VALUES ($1,$2,$3,$4,'membership',1,$5,$5,'ETB',$6,$7,$8,$9,'awaiting_payment','direct',$10, NOW() + make_interval(days => $11))
+                           buyer_id, buyer_name, buyer_phone, buyer_email, status, payment_provider, access_token_hash, payment_expires_at, buyer_language)
+       VALUES ($1,$2,$3,$4,'membership',1,$5,$5,'ETB',$6,$7,$8,$9,'awaiting_payment','direct',$10, NOW() + make_interval(days => $11), $12)
        RETURNING ${PUBLIC_ORDER_COLUMNS}`,
       [site.owner_id, site.business_id, site.id, `Membership: ${plan.name} (${plan.months} month${plan.months === 1 ? '' : 's'})`, plan.price, req.user!.id,
-        contact.buyerName, contact.buyerPhone, contact.buyerEmail, hashToken(token), PAYMENT_WINDOW_DAYS]);
+        contact.buyerName, contact.buyerPhone, contact.buyerEmail, hashToken(token), PAYMENT_WINDOW_DAYS, buyerLanguage(req)]);
     const order = rows[0] as Record<string, unknown>;
     await db.query('INSERT INTO memberships (order_id, business_id, user_id, plan_name, months) VALUES ($1,$2,$3,$4,$5)', [order.id, site.business_id, req.user!.id, plan.name, plan.months]);
     await db.query('COMMIT');
     const link = orderUrl(token);
     res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link });
     void notifyUser(site.owner_id, `Membership ordered: ${plan.name}`, `${contact.buyerName} ordered a membership. Confirm when you receive the payment; it then starts.`, '/orders');
-    void emailBuyer(order, `Your order: ${String(order.product_title)}`,
-      `<p>Thank you, ${escapeHtml(contact.buyerName)}. Pay the business directly with the details on your order page. Your membership starts when they confirm your payment.</p>
-       <p><a href="${escapeHtml(link)}">Open your order</a></p>`);
+    void emailBuyer(order, (lang) => membershipOrderedEmail(lang, { order, buyer: contact.buyerName, url: link }));
   } catch (err) {
     await db?.query('ROLLBACK').catch(() => undefined);
     logger.error({ err: (err as Error).message }, 'Membership order failed');
@@ -2413,14 +2397,14 @@ router.post('/appointments', appointmentLimiter, optionalAuth, async (req: Reque
         `INSERT INTO orders (seller_id, business_id, product_title, product_type, quantity, unit_price, total_price, currency,
                              buyer_id, buyer_name, buyer_phone, buyer_email, notes, status, payment_provider,
                              access_token_hash, payment_expires_at, appointment_service_id, starts_at, ends_at, party_size, staff_id, deposit_amount, meeting_mode,
-                             learner_name, learner_age, guardian_consent_at, series_id, transport_details, job_details)
-         VALUES ($1,$2,$3,'appointment',$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'direct',$14,$15,$16,$17,$18,$4,$19,$20,$21,$22,$23,$24,$25,$26,$27)
+                             learner_name, learner_age, guardian_consent_at, series_id, transport_details, job_details, buyer_language)
+         VALUES ($1,$2,$3,'appointment',$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'direct',$14,$15,$16,$17,$18,$4,$19,$20,$21,$22,$23,$24,$25,$26,$27, $28)
          RETURNING ${PUBLIC_ORDER_COLUMNS}`,
         [service.owner_id, service.business_id, `${service.name} · ${when}${weeks > 1 ? ` (week ${week + 1} of ${weeks})` : ''}`, party, price, price === null ? 0 : Math.round(price * party * 100) / 100,
           service.currency ?? 'ETB', req.user?.id ?? null, contact.buyerName, contact.buyerPhone, contact.buyerEmail, contact.notes,
           weekTerms.status, hashToken(token), weekTerms.expiresAt,
           service.id, startsAt, occupiedEnd, staffId, weekTerms.deposit, meetingMode,
-          learner.learnerName, learner.learnerAge, learner.consentAt, seriesId, transport, job],
+          learner.learnerName, learner.learnerAge, learner.consentAt, seriesId, transport, job, buyerLanguage(req)],
       );
       orders.push(rows[0] as Record<string, unknown>);
       }
@@ -2439,19 +2423,18 @@ router.post('/appointments', appointmentLimiter, optionalAuth, async (req: Reque
     const link = orderUrl(token);
     res.status(201).json({ order: publicOrder(order), access_token: token, order_url: link, ...details, ...(weeks > 1 ? { series: orders.map((o, i) => ({ order: publicOrder(o), access_token: tokens[i] })) } : {}) });
     const forWhom = order.learner_name ? ` for ${String(order.learner_name)}` : '';
-    const series = weeks > 1 ? `<p>Weekly lessons: ${orders.map((o, i) => `<a href="${escapeHtml(orderUrl(tokens[i]))}">${escapeHtml(String(o.product_title))}</a>`).join('<br>')}</p>` : '';
     const withWhom = order.staff_name ? ` with ${String(order.staff_name)}` : '';
     const trip = [describeTransport(transport), farmVisit ? describeFarm(job) : describeJob(job)].filter(Boolean).join(' · ');
     const tellOwner = !order.unconfirmed_until;
     if (tellOwner) void notifyUser(service.owner_id, `New booking: ${String(order.product_title)}`, `${contact.buyerName} booked ${String(order.product_title)}${withWhom}${forWhom}${weeks > 1 ? ` and the same time for ${weeks - 1} more weeks` : ''}${trip ? ` (${trip})` : ''}.`, '/orders');
     if (tellOwner) void emailUser(service.owner_id, `New booking: ${String(order.product_title)}`,
       `<p>${escapeHtml(contact.buyerName)} booked <strong>${escapeHtml(order.product_title)}</strong>${party > 1 ? ` for ${party} people` : ''}.</p>${trip ? `<p>${escapeHtml(trip)}</p>` : ''}<p>See it in your Orders.</p>`);
-    void emailGuestBooking(order, confirm.code, `Your booking: ${String(order.product_title)}`,
-      `<p>Thank you, ${escapeHtml(contact.buyerName)}. You booked <strong>${escapeHtml(order.product_title)}</strong>${escapeHtml(withWhom)} at ${escapeHtml(service.business_name)}.</p>
-       ${terms.deposit ? `<p>Please pay the deposit of ${escapeHtml(terms.deposit.toLocaleString('en-US'))} ${escapeHtml(service.currency ?? 'ETB')} to the business by ${escapeHtml(terms.expiresAt.toLocaleString('en-GB', { timeZone: BOOKING_TIME_ZONE, hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' }))}, or the time is released. The rest is paid at the visit.</p>` : terms.status === 'confirmed' ? (mode === 'trip' ? '<p>You pay the driver.</p>' : '<p>You pay at the visit.</p>') : ''}
-       ${series}
-       <p><a href="${escapeHtml(confirmLink(link, confirm.code))}">View or cancel your booking</a></p>
-       <p>Keep this link private: anyone with it can see your booking.</p>`);
+    void emailGuestBooking(order, confirm.code, (lang) => appointmentBookedEmail(lang, {
+      order, buyer: contact.buyerName, business: String(service.business_name), url: confirmLink(link, confirm.code),
+      deposit: terms.deposit, depositBy: terms.expiresAt, currency: service.currency ?? 'ETB',
+      pays: terms.status !== 'confirmed' ? null : mode === 'trip' ? 'driver' : 'visit',
+      series: weeks > 1 ? orders.map((o, i) => ({ order: o, url: orderUrl(tokens[i]) })) : [],
+    }));
   } catch (err) {
     logger.error({ err: (err as Error).message, orderId }, 'Appointment booking failed');
     apiError.serverError(res, 'Could not book that time');
@@ -2579,7 +2562,7 @@ router.post('/:id/set-price', requireAuth, async (req: Request, res: Response) =
       const total = `${Number(order.total_price).toLocaleString('en-US')} ${String(order.currency)}`;
       const how = payAtVisit ? 'You pay at the visit.' : 'Pay the business with the details on your booking page, or at the visit.';
       void notifyUser(order.buyer_id as string | null, `Price confirmed: ${String(order.product_title)}`, `The business confirmed ${total}. ${how}`, '/orders');
-      void emailBuyer(order, `Price confirmed: ${String(order.product_title)}`, `<p>The business confirmed your booking for ${escapeHtml(order.product_title)} at <strong>${escapeHtml(total)}</strong>. ${escapeHtml(how)}</p>`);
+      void emailBuyer(order, (lang) => bookingPricedEmail(lang, { order, payAtVisit }));
       return;
     }
     if (access.order.product_type === 'enrolment' && access.order.class_id) {
@@ -2603,9 +2586,7 @@ router.post('/:id/set-price', requireAuth, async (req: Request, res: Response) =
     res.json({ order: publicOrder(order) });
     const total = `${Number(order.total_price).toLocaleString('en-US')} ${String(order.currency)}`;
     void notifyUser(order.buyer_id as string | null, `Price confirmed: ${String(order.product_title)}`, `The seller confirmed ${total}. Pay them directly, then report the payment.`, '/orders');
-    void emailBuyer(order, `Price confirmed: ${String(order.product_title)}`,
-      `<p>The seller confirmed your request for ${escapeHtml(order.product_title)} at <strong>${escapeHtml(total)}</strong>.</p>
-       <p>Open the link we sent when you made the request to see how to pay, then tap "I've paid". Unpaid orders expire after ${PAYMENT_WINDOW_DAYS} days.</p>`);
+    void emailBuyer(order, (lang) => requestPricedEmail(lang, { order, days: PAYMENT_WINDOW_DAYS }));
   } catch (err) {
     // A price × amount × deliveries beyond the total column (about 10 billion ETB) is refused, not a 500 (seventh review).
     if ((err as { code?: string }).code === '22003') { apiError.validationError(res, 'That price makes the total too large. Check the price for one unit.'); return; }
@@ -2628,23 +2609,23 @@ router.post('/:id/decline-request', requireAuth, async (req: Request, res: Respo
     if (order.product_type === 'admission') {
       // A school application (Education audit F-004): no price, so no "nothing was charged".
       void notifyUser(order.buyer_id as string | null, `${String(order.product_title)}: no place offered`, 'Thank you for applying. The school cannot offer a place this time.', '/orders');
-      void emailBuyer(order, `${String(order.product_title)}: no place offered`, `<p>Thank you for applying. The school cannot offer ${escapeHtml(String(order.learner_name ?? 'your child'))} a place this time.</p>`);
+      void emailBuyer(order, (lang) => requestDeclinedEmail(lang, { order }));
       return;
     }
     if (order.product_type === 'enquiry') {
       // A vehicle enquiry (Transport audit F-005): nothing was ordered or reserved.
       void notifyUser(order.buyer_id as string | null, `${String(order.product_title)}: closed`, 'The seller closed your enquiry. Nothing was ordered or reserved.', '/orders');
-      void emailBuyer(order, `${String(order.product_title)}: closed`, `<p>The seller closed your enquiry (${escapeHtml(String(order.product_title))}). Nothing was ordered or reserved.</p>`);
+      void emailBuyer(order, (lang) => requestDeclinedEmail(lang, { order }));
       return;
     }
     if (order.product_type === 'application') {
       // A job application (Professional Services audit F-005): no price, so no "nothing was charged".
       void notifyUser(order.buyer_id as string | null, `${String(order.product_title)}: not taken forward`, 'Thank you for applying. The business will not take your application further.', '/orders');
-      void emailBuyer(order, `${String(order.product_title)}: not taken forward`, `<p>Thank you for applying. The business will not take your ${escapeHtml(String(order.product_title).toLowerCase())} further.</p>`);
+      void emailBuyer(order, (lang) => requestDeclinedEmail(lang, { order }));
       return;
     }
     void notifyUser(order.buyer_id as string | null, `Request declined: ${String(order.product_title)}`, 'The seller cannot take this request.', '/orders');
-    void emailBuyer(order, `Request declined: ${String(order.product_title)}`, `<p>The seller cannot take your request for ${escapeHtml(order.product_title)}. Nothing was charged.</p>`);
+    void emailBuyer(order, (lang) => requestDeclinedEmail(lang, { order }));
   } catch { apiError.serverError(res, 'Could not decline the request'); }
 });
 
@@ -2703,8 +2684,7 @@ export async function expireStaleDirectOrders(): Promise<number> {
         // An unpaid deposit releases the time before the visit (Beauty audit F-004): tell both sides.
         void notifyUser(String(order.seller_id), `Deposit not paid: ${String(order.product_title)}`, 'No deposit was confirmed in time, so the time is free for others again.', '/orders');
         void notifyUser(order.buyer_id as string | null, `Booking released: ${String(order.product_title)}`, 'The deposit was not confirmed in time, so the time was released.', '/orders');
-        void emailBuyer(order, `Booking released: ${String(order.product_title)}`,
-          `<p>Your booking for ${escapeHtml(order.product_title)} was released because the business did not confirm a deposit in time. If you paid, contact the business with your payment reference; you can also book another time.</p>`);
+        void emailBuyer(order, (lang) => bookingReleasedEmail(lang, { order }));
         continue;
       }
       // A booking left unconfirmed a day after its time (Health & Medical audit F-003).
@@ -2726,12 +2706,12 @@ export async function expireStaleDirectOrders(): Promise<number> {
       // Education audit F-003: a waiting-list place lapses when the class starts; an unconfirmed enrolment frees its seat.
       if (order.waitlisted) {
         void notifyUser(order.buyer_id as string | null, `Waiting list closed: ${String(order.product_title)}`, 'The class has started and no place came free. Nothing was charged.', '/orders');
-        void emailBuyer(order, `Waiting list closed: ${String(order.product_title)}`, `<p>${escapeHtml(String(order.product_title))} has started and no place came free. Nothing was charged.</p>`);
+        void emailBuyer(order, (lang) => waitingListClosedEmail(lang, { order }));
         continue;
       }
       void notifyUser(String(order.seller_id), `Enrolment closed: ${String(order.product_title)}`, order.class_id ? 'It was not confirmed in time, so the seat is free again.' : 'It was not confirmed in time.', '/orders');
       void notifyUser(order.buyer_id as string | null, `Enrolment closed: ${String(order.product_title)}`, 'The school did not confirm it in time. Nothing was charged.', '/orders');
-      void emailBuyer(order, `Enrolment closed: ${String(order.product_title)}`, `<p>Your enrolment in ${escapeHtml(String(order.product_title))} was closed because the school did not confirm it in time. Nothing was charged; you can enrol again.</p>`);
+      void emailBuyer(order, (lang) => enrolmentClosedEmail(lang, { order }));
       continue;
     }
     if (order.product_type === 'enquiry') {
@@ -2749,8 +2729,7 @@ export async function expireStaleDirectOrders(): Promise<number> {
       const what = order.product_type === 'tour' ? 'seats' : order.product_type === 'rental' ? (order.job_details ? 'machine' : 'vehicle') : 'room';
       void notifyUser(String(order.seller_id), `Request closed: ${String(order.product_title)}`, `It was not confirmed within ${ROOM_REQUEST_HOLD_HOURS} hours, so the ${what} ${what === 'seats' ? 'are' : 'is'} free again.`, '/orders');
       void notifyUser(order.buyer_id as string | null, `Request closed: ${String(order.product_title)}`, 'The business did not confirm in time. Nothing was charged.', '/orders');
-      void emailBuyer(order, `Request closed: ${String(order.product_title)}`,
-        `<p>Your request for ${escapeHtml(order.product_title)} was closed because the business did not confirm it within ${ROOM_REQUEST_HOLD_HOURS} hours. Nothing was charged; you can send a new request.</p>`);
+      void emailBuyer(order, (lang) => requestLapsedEmail(lang, { order, hours: ROOM_REQUEST_HOLD_HOURS }));
       continue;
     }
     if (order.prev_status === 'pending') {
@@ -2761,8 +2740,7 @@ export async function expireStaleDirectOrders(): Promise<number> {
     }
     void notifyUser(order.buyer_id as string | null, `Order expired: ${String(order.product_title)}`, 'The payment was not confirmed in time.', '/orders');
     void notifyUser(String(order.seller_id), `Order expired: ${String(order.product_title)}`, order.unit_price === null ? 'The request got no price within 7 days.' : buyerSaidPaid ? 'The buyer said they paid, but the payment was not confirmed in time. Check your account.' : 'No payment was confirmed within 7 days.', '/orders');
-    if (order.product_type === 'gift') void emailGiftBuyer(order, (lang) => giftExpiredEmail(lang, { name: String(order.product_title), days: PAYMENT_WINDOW_DAYS, saidPaid: buyerSaidPaid }));
-    else void emailBuyer(order, `Order expired: ${String(order.product_title)}`, `<p>Your order for ${escapeHtml(order.product_title)} expired because the payment was not confirmed within ${PAYMENT_WINDOW_DAYS} days.</p>${buyerSaidPaid ? '<p>You told us you paid. Please contact the seller with your payment reference. NodBusiness does not hold the money.</p>' : ''}`);
+    void emailBuyer(order, (lang) => orderExpiredEmail(lang, { order, days: PAYMENT_WINDOW_DAYS, saidPaid: buyerSaidPaid }));
   }
   return rows.length;
 }
