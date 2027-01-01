@@ -26,6 +26,7 @@ import NavigationProgress from '@/components/NavigationProgress';
 import DeferredMount from '@/components/DeferredMount';
 import ServiceWorkerRegistrar from '@/components/pwa/ServiceWorkerRegistrar';
 import AgeGate from '@/components/auth/AgeGate';
+import AccountLanguage from '@/lib/languages/accountLanguage';
 // Initialize i18n — must be imported here so it runs before any component renders
 import i18n, { applySavedLanguage } from '@/lib/i18n';
 
@@ -54,6 +55,8 @@ export default function Providers({ children, nonce }: { children: React.ReactNo
               {/* Reports to DevOps Live Error Feed in real time */}
               <GlobalErrorReporter />
               <ServiceWorkerRegistrar />
+              {/* Keeps the account's language, so a seller's emails come in it */}
+              <AccountLanguage />
               {/* Minimum age 18 (decision 2026-12-09): the age screens replace the page when needed. */}
               <AgeGate>{children}</AgeGate>
               <DeferredMount>
