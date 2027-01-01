@@ -524,6 +524,14 @@ export const A = {
 // H[type] = "id:<Unsplash photo id>"; it overrides the hero in picks.mjs, which is kept as the record of
 // the first pick. The photo record is in ../added_photos.json. Applied by add_items.mjs, merged by gen.mjs.
 export const H = {
+  // Was "LPdaW746WAw", An open passport showing part of its number: now A traveller with a suitcase walking towards an open road (batch 141).
+  "Immigration": "id:_g1WdcKcV3w",
+  // Was "ZjEEJ-TjJgs", A dark buffet with a recognisable face: now A buffet table with fresh food and flowers (batch 141).
+  "Hotel Restaurant": "id:SiwrpBnxDww",
+  // Was "IVqV8DU7I0E", A lounge with a hostel brand's name: now A bunk bed with folded towels by a bright window (batch 141).
+  "Hostel": "id:WQJvWU_HZFo",
+  // Was "1IEEuSNihv8", A tanker with a fuel company's name and a readable number plate: now Yellow storage tanks against a blue sky (batch 141).
+  "Fuel Transport": "id:OxCthKan13k",
   // Was "ReOks473OQ8", A fish stall with a readable stall name and faces: now Fresh fish, crab legs and shrimps on ice (batch 140).
   // Was "tHjXXy1kk_Q", Fish with crab, shrimps and lobster, which many customers in Ethiopia do not eat; before that, ReOks473OQ8, a stall with a readable name and faces: now Whole fresh fish on ice (batch 140).
   "Fish Market": "id:pYzsJK1dtW0",
@@ -625,7 +633,8 @@ export const H = {
   // Was "OyCl7Y4y0Bk", a photo credited to the company account "Element5 Digital": now an evening class seen from the back row, a teacher at a wall of chalkboards (batch 63).
   "Adult Literacy": "id:Z-fq3wBVfMU",
   // Was "1RNQ11ZODJM", a photo credited to the studio account "Ambitious Studio": now elliptical trainers in a timber-framed gym looking out over a mountain valley (batch 62).
-  "Gym & Fitness": "id:tFUdCuEXCY0",
+  // Was "tFUdCuEXCY0", A dark gym: now Dumbbells in a gym in morning light (batch 141).
+  "Gym & Fitness": "id:Z6CqKIP_J18",
   // Was "DjGSoA8ubzo", a photo credited to the company account "dlxmedia.hu": now a microphone on a stand in front of a blurred hall audience (batch 58).
   "Public Speaking": "id:IkEpl3JkVqU",
   // Was "htQznS-Rx7w", a photo credited to the company account "Kit (formerly ConvertKit)": now colourful pushpins marking places on a paper world map (batch 58).
@@ -658,6 +667,16 @@ export const H = {
 // B[type] = "id:<Unsplash photo id>"; it overrides the About photo in picks.mjs, like H for the hero. Added in
 // batch 22 so that two types no longer share one About photo; picks.mjs keeps the first pick as the record.
 export const B = {
+  // Was "a0hwRzSc4E0", An old hair-washing basin: now A bright salon with a row of chairs (batch 141).
+  "Hair Salon": "id:OKXwmdbdXkk",
+  // Was "CHRSuUZonZ4", Ice cream tubs with readable labels: now Three colourful ice cream scoops in a glass (batch 141).
+  "Ice Cream Shop": "id:-hM0-PSO3FY",
+  // Was "tjX_sniNzgQ", Containers with a shipping line's name: now A container ship seen from above (batch 141).
+  "Import/Export": "id:1cqIcrWFQBI",
+  // Was "ZyxNWi3JCto", Medical items with a first-aid brand's name: now Hands taking a tablet from a pill box (batch 141).
+  "Home Healthcare": "id:_04ev82q-s0",
+  // Was "dcdIVHpFDus", A tank trailer with a transport company's name and a number plate: now Large storage tanks by the water (batch 141).
+  "Fuel Transport": "id:N2O5VXD_gv4",
   // Was "jzttMs1pZ70", A row of cars with readable number plates and badges: now Two people shaking hands beside a car (batch 140).
   "Car Rental": "id:WOGskTbS6gg",
   // Was "JmW0KTfzdOo", A bike with the maker's name in large letters: now A loaded touring bike on a mountain trail (batch 140).
@@ -884,6 +903,14 @@ export const B = {
 // G[type] = {old photo id: "id:<Unsplash photo id>"}: replaces one gallery photo in the same position. Added in
 // batch 47 because a gallery photo's credit showed a review-site web address as the photographer's name.
 export const G = {
+  // Was "uHhNDVG-NjI", A dark souvenir stall: now Wrapped gift boxes with small lights (batch 141).
+  "Gift Shop": {"uHhNDVG-NjI": "id:HThOojXy4_4"},
+  // Was "YIrLhY5qsQE", Ice cream tubs with readable labels: now An ice cream cone beside a full bowl (batch 141).
+  "Ice Cream Shop": {"YIrLhY5qsQE": "id:LzycPpUjCrY"},
+  // Was "fBZOVyF-96w", A crane and containers with company names: now A port crane at sunset (batch 141).
+  "Import/Export": {"fBZOVyF-96w": "id:JhAkbn9vTwo"},
+  // Was "njsRI3pTB6g", Colour cards with a brand name: now Fabric samples in many colours (batch 141).
+  "Image Consultant": {"njsRI3pTB6g": "id:wcdHwuFJfn4"},
   // Was "LPZzmk0Up-8", A fading pink flower with brown edges: now A wrapped bouquet of pink roses (batch 140).
   "Flower Export": {"LPZzmk0Up-8": "id:hDUf25ZU6hU"},
   // Was "OjToDRA8StA", A dark sports car with the maker's badge: now A stack of clean, colourful cloths (batch 140).
