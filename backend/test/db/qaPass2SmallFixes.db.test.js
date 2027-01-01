@@ -9,7 +9,7 @@
  * - each appeal-code try is counted before the code is compared.
  * The coupon-guess limit for quotes (lib/couponGuessLimit.ts) is covered by __tests__/couponGuessLimit.test.ts.
  */
-jest.mock('../../utils/mailer', () => ({ sendCustomEmail: jest.fn().mockResolvedValue(undefined), sendOrderConfirmation: jest.fn().mockResolvedValue(undefined) }));
+jest.mock('../../utils/mailer', () => ({ ...jest.requireActual('../../utils/mailer'), sendCustomEmail: jest.fn().mockResolvedValue(undefined), sendOrderConfirmation: jest.fn().mockResolvedValue(undefined) }));
 
 const crypto = require('crypto');
 const request = require('supertest');
