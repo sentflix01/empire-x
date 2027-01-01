@@ -51,8 +51,8 @@ Send the file back as it is (`.xlsx`).
 
 ## For developers
 
-The emails to customers about orders are not in the workbooks: the server writes them in both languages from
-`backend/lib/orderEmails.ts` and `backend/lib/giftEmails.ts`.
+The emails about orders are not in the workbooks: the server writes them in both languages from
+`backend/lib/orderEmails.ts` and `backend/lib/giftEmails.ts` (customers) and `backend/lib/sellerEmails.ts` (sellers).
 
 English lives in `frontend-next/locales/en.json`, the single source. These
 workbooks are generated from it, and the approved rows are loaded back into

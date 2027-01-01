@@ -13,6 +13,15 @@
   link within 24 hours. The download and the orders page now leave out the same columns (`backend/lib/clientOrder.ts`).
 - The buyer's own orders, and everything else in the file, are unchanged, except that the same codes are left out there too.
 
+## 2027-01-01 — Seller emails in Amharic
+
+- The emails a seller gets about orders, menu orders, bookings, tours, appointments, enrolments, quotes, enquiries, applications and
+  reported payments are written in the language their account uses (`backend/lib/sellerEmails.ts`). English wording is unchanged:
+  both versions sent the same emails in the database tests.
+- The app saves the language a signed-in person chose (`PUT /api/auth/language`, `users.language`, migrate151). Until then: English.
+- What the customer picked on the form ("with operator", "2 litres") is in Amharic too; what they typed stays as typed.
+- Still English: notifications in the app and on the phone, sign-in codes and other account emails. A native speaker should read the Amharic.
+
 ## 2027-01-01 — Order, booking and request emails in Amharic
 
 - Every email to a customer about an order is written in the language they ordered in: orders, menu orders, rooms, rentals, tours,
@@ -43,6 +52,13 @@
 - 15 more server answers for resetting and changing a password, signing in and signing up are in the person's language
   (`auth.server`), such as "Reset link has expired" and "Current password is incorrect".
 - `/reset-password` offers "Request a new link" under the error when the link is wrong or expired. Before, it was a dead end.
+
+## 2027-01-01 — Patched glob in all three packages
+
+- The npm override for `glob` moves from 14 to 15.0.21 in `backend/`, `frontend-next/` and `.github/tools/vercel-cli/`, for six
+  Dependabot alerts (2 advisories, moderate and low). It comes in through Sentry's build plugin, Jest, `exceljs` and the Vercel CLI;
+  our own code does not call it.
+- Do not use `npm audit fix --force` for this: it would downgrade Sentry and Jest.
 
 ## 2027-01-01 — Gift cards and packages in Amharic
 
@@ -849,6 +865,7 @@
 - Sample photos batch 139: seven photos with a readable plate, screen or company name, dark scenes or tiny subjects replaced (Car Wash twice, Car Rental, Call Center, Cattle Ranch, Event Management, Farm Machinery). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 140: eleven photos with a readable person's, company's or maker's name, number plate or faces, or a dark or fading subject, replaced (Hair Extensions, Fish Market, Fire Safety, Bike Tour, Car Rental twice, Event Management, Car Wash, Car Care Products twice, Flower Export). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 141: fourteen photos with a readable company or brand name, number plate, passport number or face, or a dark or dated subject, replaced (Fuel Transport twice, Hostel, Hotel Restaurant, Image Consultant, Immigration, Home Healthcare, Import/Export twice, Ice Cream Shop twice, Gym & Fitness, Gift Shop, Hair Salon). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 142a (privacy): eight places changed because the old stock photo showed readable personal or company details, or small print on a medical scan (Diagnostic Lab, Maternity Clinic three times, Fertility Clinic, Cosmetic Dentistry, Business Registration, Notary Public). Details in `note/2026-12-11-sample-photos/README.md`.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 
