@@ -1,6 +1,6 @@
 # frontend-next/components/map/FullScreenMap.tsx
 
-Last reviewed: 2026-12-31
+Last reviewed: 2027-01-01
 
 The map over the whole screen, opened with `FullScreenButton` on Nearby (`views/NearbyMap.tsx`) and the Home map
 (`HomeMapTab.tsx`). The page hands over the Leaflet parts and pin icon it has already loaded.
@@ -14,7 +14,7 @@ The map over the whole screen, opened with `FullScreenButton` on Nearby (`views/
   Book, Open business and, only for a public address, Directions. The chosen marker is drawn outside the group so it is
   never hidden inside a number.
 - **Nothing found:** a button looks further (25, 50, then 100 km). The next search starts at the page's distance again.
-- A search already made on the Home map is kept when the map opens full screen.
+- A search already made on the Home map, which searches the same way, is kept when the map opens full screen.
 - A friend's pin has a circle of about 1 km, because the place is an area. Pins on one spot spread apart when tapped.
 - The bar at the bottom says who can see you now and links to `/privacy#location`.
 - Focus stays inside and returns to the icon. Esc closes an open profile first, then the search, then the map.

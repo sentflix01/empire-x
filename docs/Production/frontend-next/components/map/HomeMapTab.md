@@ -1,28 +1,21 @@
-# frontend-next/components/map/HomeMapTab
+# frontend-next/components/map/HomeMapTab.tsx
 
-<!-- AUTO-STUB  2026-08-23 — curate narrative below -->
+Last reviewed: 2027-01-01
 
-## 1. What is this?
+The map under **Nearby** on Home (`views/Home.tsx`), loaded in the browser only through `components/map/DynamicMap.tsx`.
 
-**React component.** Newly added module — narrative pending curation.
+- **Search:** the same as the full-screen map (`lib/nearbyOffers.ts`, `GET /api/maps/nearby/offers`): products, services,
+  rooms, vehicles, classes, tours and business names. One marker per business with its lowest price, and the same
+  businesses in a list below, nearest first (`BusinessMarker`, `MapResultCard`). Businesses without a map location are
+  listed at the end.
+- A search brings the map into view. Typing changes nothing until the next search. A new distance or place searches again.
+- **Marker and card are one choice:** choosing either marks both and opens the card with Order or Book, Open business and,
+  for a public address, Directions.
+- **Kinds of business** (shop, restaurant and so on) are one-tap searches, shown before a search.
+- **Nothing found:** a button looks further (25, 50, then 100 km) and moves the distance with it.
+- **People:** a search that starts with `@` or a word such as "people" lists people (`GET /api/search`) with a rounded
+  distance and no pins.
+- Without a location from the browser the search runs from central Addis Ababa.
+- The full-screen button opens `FullScreenMap` with the current search and distance.
 
-Size: roughly 855 lines of source.
-
-## 2. Why does it exist?
-
-Newly introduced as part of recent development; see source and git history for the introducing commit.
-
-## 3. What does it do?
-
-Extracted facts (auto):
-- Lines: ~855
-- API references:
-  - `/api/entities`
-  - `/api/client`
-  - `/api/maps/nearby/businesses`
-  - `/api/search`
-  - `/api/maps/nearby/product-search`
-
-## 4. What does it touch?
-
-**Source:** `frontend-next/components/map/HomeMapTab.tsx`
+**Tests:** `test/map/homeMapSearch.test.tsx`.
