@@ -2,7 +2,7 @@
 
 ## 2027-01-01 — Certificates, awards and a readiness checklist
 
-- People add certificates and awards under About on their profile (new table `owner_credentials`, `migrate151`). Owners also see what each business
+- People add certificates and awards under About on their profile (new table `owner_credentials`, `migrate152`). Owners also see what each business
   still misses. See DECISIONS 2027-01-01 "Certificates, awards and a readiness checklist".
 - Education and experience on About show the school and company again.
 - The new lines are in the translation workbooks and show in English until their Amharic is approved.
@@ -12,6 +12,15 @@
 - The Business view of a profile has the same two buttons as Personal. Posts lists each business as its Business feed card; About has the person
   and each business apart. See DECISIONS 2027-01-01 "Posts and About on the Business view of a profile".
 - The new lines are in the translation workbooks and show in English until their Amharic is approved.
+
+## 2027-01-01 — Seller emails in Amharic
+
+- The emails a seller gets about orders, menu orders, bookings, tours, appointments, enrolments, quotes, enquiries, applications and
+  reported payments are written in the language their account uses (`backend/lib/sellerEmails.ts`). English wording is unchanged:
+  both versions sent the same emails in the database tests.
+- The app saves the language a signed-in person chose (`PUT /api/auth/language`, `users.language`, migrate151). Until then: English.
+- What the customer picked on the form ("with operator", "2 litres") is in Amharic too; what they typed stays as typed.
+- Still English: notifications in the app and on the phone, sign-in codes and other account emails. A native speaker should read the Amharic.
 
 ## 2027-01-01 — Order, booking and request emails in Amharic
 
@@ -43,6 +52,13 @@
 - 15 more server answers for resetting and changing a password, signing in and signing up are in the person's language
   (`auth.server`), such as "Reset link has expired" and "Current password is incorrect".
 - `/reset-password` offers "Request a new link" under the error when the link is wrong or expired. Before, it was a dead end.
+
+## 2027-01-01 — Patched glob in all three packages
+
+- The npm override for `glob` moves from 14 to 15.0.21 in `backend/`, `frontend-next/` and `.github/tools/vercel-cli/`, for six
+  Dependabot alerts (2 advisories, moderate and low). It comes in through Sentry's build plugin, Jest, `exceljs` and the Vercel CLI;
+  our own code does not call it.
+- Do not use `npm audit fix --force` for this: it would downgrade Sentry and Jest.
 
 ## 2027-01-01 — Gift cards and packages in Amharic
 

@@ -277,6 +277,11 @@ Reset password with token from email link.
 
 ---
 
+### PUT /api/auth/language
+Signed in. `{ "language": "en" | "am" }`, else 422. Saves the language emails to this person are written in (`users.language`,
+migrate151) and returns it; `GET /api/auth/me` returns it as `language` (null until saved, which means English). The app sends it when
+someone signed in has chosen a language (`frontend-next/lib/languages/accountLanguage.ts`).
+
 ### PUT /api/auth/change-password
 Change password while logged in. Requires auth.
 
@@ -625,7 +630,8 @@ directly; see Direct orders.
 
 **Language of the emails.** Every `POST` that places an order or request may carry the header `X-App-Language: en` or `am` (the app
 sends it; anything else is ignored). It is kept as `orders.buyer_language` (migrate148) and every email to the customer about that
-order is written in it (`lib/orderEmails.ts`, `lib/giftEmails.ts`), English without one. Emails to the seller are in English.
+order is written in it (`lib/orderEmails.ts`, `lib/giftEmails.ts`), English without one. Emails to the seller are in the
+language of their account (`PUT /api/auth/language`, `lib/sellerEmails.ts`).
 
 The buyer pays the seller using the seller's own payment accounts, reports the payment, and only
 the seller confirms it. No account is needed to buy. Unpaid orders expire after 7 days and their

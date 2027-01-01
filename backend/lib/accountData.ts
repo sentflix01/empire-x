@@ -166,7 +166,7 @@ function assertIdentifier(name: string): void {
 export async function exportAccountData(userId: string): Promise<Record<string, unknown>> {
   const { rows: users } = await pool.query(
     `SELECT id, email, full_name, role, provider, is_verified, created_at, updated_at,
-            referral_code, referred_by, telegram_notifications, last_seen, onboarding_mode
+            referral_code, referred_by, telegram_notifications, last_seen, onboarding_mode, language
        FROM users WHERE id = $1`,
     [userId],
   );
@@ -346,7 +346,7 @@ export async function anonymizeAccount(db: Queryable, userId: string): Promise<v
         email = 'deleted-' || id || '@deleted.invalid',
         password_hash = NULL, full_name = NULL, provider_id = NULL,
         otp_code = NULL, otp_expires = NULL, reset_token = NULL, reset_expires = NULL,
-        referral_code = NULL, telegram_chat_id = NULL, telegram_notifications = FALSE,
+        referral_code = NULL, telegram_chat_id = NULL, telegram_notifications = FALSE, language = NULL,
         is_banned = TRUE, ban_reason = 'account_deleted', banned_at = NOW(),
         deleted_at = NOW(), updated_at = NOW()
       WHERE id = $1`,

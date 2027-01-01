@@ -1,6 +1,6 @@
 /**
  * lib/credentials.ts — certificates and awards a person adds to their profile
- * (migrate151; DECISIONS 2027-01-01). They are the person's own word: nothing
+ * (migrate152; DECISIONS 2027-01-01). They are the person's own word: nothing
  * here says that Nodbusiness checked them.
  */
 import pool from '../db/pool';

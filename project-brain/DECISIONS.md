@@ -5891,6 +5891,24 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
 - **How to reverse:** return `'en'` in `inBuyerLanguage` (`backend/routes/directOrders.ts`) and in the reminder; nothing stored needs to change.
 - **Tests:** `backend/__tests__/orderEmails.test.ts`, `backend/test/db/orderEmailLanguage.db.test.js`, `frontend-next/test/orderLanguageHeader.test.ts`.
 
+### 2027-01-01 — Seller emails in the seller's language
+
+- **Status:** Accepted (owner, 1 Jan 2027: "translate the seller emails to Amharic"). Keeping the language with the account is
+  Proposed (owner to confirm). Extends "All customer order emails in the customer's language" above.
+- **Decision owner:** Project owner
+- **Problem:** A seller is away when an order arrives, and nothing said which language they use. The buyer's language is not theirs.
+- **Decision:** the account keeps `en` or `am` in `users.language` (migrate151). The app saves it (`PUT /api/auth/language`) when a
+  signed-in person has chosen a language on that device, or when the screen is already in Amharic and the account has none. English by
+  default on another computer does not replace Amharic. With a choice on two devices, the one used last counts. It is shown only to the
+  person, is in their data download and is cleared when the account is deleted. NULL means English.
+- **Not included:** notifications in the app and push messages (still English), sign-in codes and other account emails.
+- **Options rejected:** the language of the buyer's order (the seller may not read it); both languages in every email (long); the
+  language with the business (an owner with two businesses would set it twice); the browser's `Accept-Language` (many people use the
+  app in Amharic on an English phone).
+- **How to reverse:** return `'en'` in `memberEmail` (`backend/lib/memberEmail.ts`); the column can stay or be dropped.
+- **Tests:** `backend/__tests__/sellerEmails.test.ts`, `backend/test/db/sellerEmailLanguage.db.test.js`,
+  `frontend-next/test/languages/accountLanguage.test.tsx`.
+
 ### 2027-01-01 — Phone sign-up with Telegram and WhatsApp
 
 - **Status:** Accepted (owner, 1 Jan 2027: "Build both channels"): both channels, email optional, off until the owner has
