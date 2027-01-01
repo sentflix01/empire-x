@@ -31,6 +31,9 @@ import { checkEmail } from '@/lib/emailCheck';
 import { destinationAfterSignIn } from '@/lib/afterSignIn';
 import DateOfBirthField, { type DateOfBirthProblem } from '@/components/auth/DateOfBirthField';
 import GoogleSignupCompletion from '@/components/auth/GoogleSignupCompletion';
+import PhoneSignIn from "@/components/auth/PhoneSignIn";
+import PhoneSignInButtons from "@/components/auth/PhoneSignInButtons";
+import { NO_PHONE_OPTIONS, phoneOptions, savedWhatsAppAttempt } from "@/lib/phoneSignIn";
 import { TERMS_VERSION } from '@/lib/legalVersions';
 import { apiErrorBody } from '@/lib/apiErrorMessage';
 import { serverText } from '@/lib/serverText';
@@ -71,6 +74,14 @@ function Register() {
   const passwordRef = useRef<HTMLInputElement | null>(null);
   const termsRef = useRef<HTMLInputElement | null>(null);
   const dobRef = useRef<HTMLSelectElement | null>(null);
+
+  // Telegram and WhatsApp (DECISIONS 2027-01-01): offered only when the API says they are on.
+  const [phone, setPhone] = useState(NO_PHONE_OPTIONS);
+  const [whatsappOpen, setWhatsappOpen] = useState(false);
+  useEffect(() => {
+    void phoneOptions().then(setPhone);
+    if (savedWhatsAppAttempt()) setWhatsappOpen(true); // back from WhatsApp, and the page was reloaded
+  }, []);
 
   const goOn = async () => {
     const signedIn = await completeLogin();
@@ -237,6 +248,10 @@ function Register() {
     );
   }
 
+  if (whatsappOpen) {
+    return <PhoneSignIn journey={{ refCode: refCode || undefined }} onLeave={(message) => { setWhatsappOpen(false); setGoogleReady(false); setError(message); }} />;
+  }
+
   if (googleSignup) {
     return (
       <AuthLayout title={t('auth.registerTitle', 'Create account')}>
@@ -348,7 +363,8 @@ function Register() {
       )}
       {googleUnavailable && <div ref={googleRef} className="hidden" aria-hidden="true" />}
 
-      {!googleUnavailable && (
+      <PhoneSignInButtons options={phone} journey={{ refCode: refCode || undefined }} onWhatsApp={() => setWhatsappOpen(true)} onError={setError} />
+      {(!googleUnavailable || phone.telegram || phone.whatsapp) && (
         <div className="relative mb-4">
           <div className="absolute inset-0 flex items-center">
             <span className="w-full border-t border-border" />

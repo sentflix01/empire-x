@@ -16,6 +16,13 @@
 - Still English: emails to sellers (their language is not stored), notifications in the app, and the website waiting-list email.
   A native speaker should read the Amharic.
 
+## 2027-01-01 — Phone sign-up with Telegram and WhatsApp (off)
+
+- People can sign up and sign in with a phone number instead of an email. Both ways are behind flags that are off; the owner
+  sets them up with `docs/operations/PHONE_SIGN_IN.md`.
+- `users.email` can now be empty, only for accounts made with a phone. Code that reads it must allow for that.
+- The Amharic texts are drafts in `language/amharic.xlsx`, so these screens stay in English until they are approved.
+
 ## 2027-01-01 — Gift card emails in Amharic
 
 - The buyer's four emails (order received, the gift code, payment not received, order expired) are written in the language

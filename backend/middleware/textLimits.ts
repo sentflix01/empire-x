@@ -8,6 +8,8 @@ import type { NextFunction, Request, Response } from 'express';
 import { fieldLabel, findTextLimitViolation } from '../lib/textLimits';
 
 export default function textLimits(req: Request, res: Response, next: NextFunction): void {
+  // A webhook's raw bytes, not fields: walking 3 MB byte by byte would block the server before its signature is checked.
+  if (Buffer.isBuffer(req.body)) { next(); return; }
   const hit = findTextLimitViolation(req.body);
   if (!hit) { next(); return; }
   res.status(422).json({

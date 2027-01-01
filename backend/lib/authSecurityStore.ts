@@ -108,5 +108,7 @@ export async function isTokenRevoked(jti: string | undefined, userId: string | u
 /** Deletes expired rows; run by the auth-state-cleanup scheduled job. */
 export async function deleteExpiredAuthState(): Promise<{ deleted: number }> {
   const { rowCount } = await pool.query('DELETE FROM auth_security_state WHERE expires_at <= NOW()');
-  return { deleted: rowCount ?? 0 };
+  // WhatsApp sign-ins in progress hold a phone number: gone an hour after they end.
+  const attempts = await pool.query("DELETE FROM phone_auth_attempts WHERE expires_at < NOW() - INTERVAL '1 hour'");
+  return { deleted: (rowCount ?? 0) + (attempts.rowCount ?? 0) };
 }
