@@ -2,7 +2,7 @@
 
 > Every item that must be checked before real users and real money flow through the platform.
 > Work through this list top-to-bottom before announcing public launch.
-> **Last updated:** 2026-12-09
+> **Last updated:** 2027-01-01 (phone sign-in; the rest 2026-12-09)
 > **Status:** Checklist for the live stack (items are open until ticked).
 > **Stack:** Render (backend) · Vercel (frontend) · Supabase Postgres + Storage · optional Upstash Redis · SMTP/Resend email
 
@@ -97,6 +97,11 @@
 - [ ] Live provider confirmed (`/health` → `services.email`: `smtp` or `resend`, never `console`/`misconfigured`)
 - [ ] With a custom domain: SPF, DKIM and DMARC records for the sending provider
 - [ ] Test: sign-up OTP, password reset and order emails arrive in the inbox
+
+### Phone sign-in (optional; off until done)
+- [ ] Telegram and WhatsApp set up and tested as in `docs/operations/PHONE_SIGN_IN.md`
+- [ ] A lawyer has read the privacy text on Telegram, Meta and the sign-in number
+- [ ] Emails reach people first: an added email is the only way back in for someone who loses their phone
 
 ### Push Notifications
 - [ ] VAPID keys generated; `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` in Render (the frontend gets the public key from the API)

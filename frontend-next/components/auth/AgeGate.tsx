@@ -31,7 +31,7 @@ import AgeAndTermsForm, { type AgeAndTermsAnswer } from '@/components/auth/AgeAn
 /** Pages shown even while the age screen is pending: legal texts and the sign-in pages. */
 const UNGATED_PREFIXES = [
   '/service-agreement', '/community-guidelines', '/login', '/register', '/forgot-password',
-  '/reset-password', '/verify', '/auth/google/callback',
+  '/reset-password', '/verify', '/auth/google/callback', '/auth/telegram/callback',
 ];
 
 export function isUngatedPath(pathname: string | null): boolean {

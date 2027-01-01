@@ -19,7 +19,7 @@ import { BRAND } from '@/lib/brandAssets';
 // Auth/public pages that should never show the splash
 const AUTH_PREFIXES = [
   '/login', '/register', '/forgot-password',
-  '/reset-password', '/verify', '/auth/google/callback', '/landing',
+  '/reset-password', '/verify', '/auth/google/callback', '/auth/telegram/callback', '/landing',
 ];
 
 export const MAX_SPLASH_MS = 800;

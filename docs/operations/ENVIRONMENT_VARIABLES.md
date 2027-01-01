@@ -1,6 +1,6 @@
 # Nodbusiness — Environment Variables Reference
 
-> **Last updated:** 2026-12-30 (`PUSH_EXTRA_HOSTS`); 2026-12-25 (`NEXT_PUBLIC_VERCEL_ENV` and `NEXT_PUBLIC_LANDING_PROOF_PREVIEW`, landing proof placeholders); 2026-12-23 (`BACKUP_FORCE_IPV4` removed); 2026-12-22 (`ALLOW_OLDER_DEPLOY`); 2026-12-18 (`API_PROXY_SECRET` required in production; not yet set in Vercel); 2026-12-11
+> **Last updated:** 2027-01-01 (phone sign-in); 2026-12-30 (`PUSH_EXTRA_HOSTS`); 2026-12-25 (`NEXT_PUBLIC_VERCEL_ENV` and `NEXT_PUBLIC_LANDING_PROOF_PREVIEW`, landing proof placeholders); 2026-12-23 (`BACKUP_FORCE_IPV4` removed); 2026-12-22 (`ALLOW_OLDER_DEPLOY`); 2026-12-18 (`API_PROXY_SECRET` required in production; not yet set in Vercel); 2026-12-11
 > **The single reference** for every environment variable the backend, the
 > frontend and the scripts read, and every GitHub Actions secret the
 > workflows use (audit NB-159). Other pages link here instead of copying it.
@@ -239,6 +239,22 @@ database backups; see [BACKUPS.md § Storage files](BACKUPS.md#storage-files).
 | `VAPID_SUBJECT` | `mailto:support@nodbusiness.app` | No | Contact sent to push services (default shown). |
 | `PUSH_EXTRA_HOSTS` | (empty) | No | More push service hosts a browser may subscribe with, comma-separated exact hosts. Google, Mozilla, Apple and Windows are built in (`backend/lib/pushEndpoint.ts`). A refused host is logged. |
 | `TELEGRAM_BOT_TOKEN` | `123456789:ABC...` | No | Per-user Telegram notifications (`routes/telegram.ts`). Also a GitHub secret for alerts. |
+
+### Phone sign-in
+
+Set-up steps: [PHONE_SIGN_IN.md](PHONE_SIGN_IN.md). Without them the flags do nothing.
+
+| Variable | Value format | Required | Notes |
+|---|---|---|---|
+| `TELEGRAM_LOGIN_CLIENT_ID` | number | For Telegram sign-in | BotFather → the bot → Login Widget. |
+| `TELEGRAM_LOGIN_CLIENT_SECRET` | text | For Telegram sign-in | Secret. Same place. Not the bot token. |
+| `WHATSAPP_PHONE_NUMBER_ID` | number | For WhatsApp sign-in | Meta → WhatsApp → API Setup. Not the phone number. |
+| `WHATSAPP_DISPLAY_NUMBER` | `251911223344` | For WhatsApp sign-in | The number people write to. |
+| `WHATSAPP_ACCESS_TOKEN` | text | For WhatsApp sign-in | Secret. System-user token with `whatsapp_business_messaging`. |
+| `WHATSAPP_APP_SECRET` | text | For WhatsApp sign-in | Secret. Proves that webhook deliveries come from Meta. |
+| `WHATSAPP_VERIFY_TOKEN` | random text | For WhatsApp sign-in | Secret. The same text is typed in Meta's webhook form. |
+| `WHATSAPP_MONTHLY_REPLY_LIMIT` | `950` (default) | No | Replies a month before the button hides. Meta's first 1,000 are free. |
+| `WHATSAPP_GRAPH_VERSION` | `v27.0` (default) | No | Meta Graph API version. |
 
 ### Observability
 

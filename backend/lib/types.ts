@@ -24,7 +24,7 @@ import type { Response } from 'express';
 
 export interface User {
   id: string;
-  email: string;
+  email: string | null; // null: made with a phone
   full_name: string | null;
   role: 'user' | 'admin' | 'moderator';
   is_banned: boolean;
@@ -341,7 +341,7 @@ export interface ListOptions {
 /** Shape attached to req.user by requireAuth / optionalAuth */
 export interface AuthUser {
   id: string;
-  email: string;
+  email: string | null; // null: made with a phone
   role: 'user' | 'admin' | 'moderator';
   is_banned: boolean;
   /** True for the built-in demo accounts and generated seed personas. */

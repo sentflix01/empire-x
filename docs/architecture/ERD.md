@@ -122,6 +122,8 @@ later with `ALTER TABLE … ADD COLUMN … REFERENCES`.
 |---|---|---|
 | `users` | `migrate.js` | — (and itself) |
 | `user_profiles` | `migrate.js` | `users` |
+| `user_phones` | `migrate150.js` | `users` |
+| `phone_auth_attempts` | `migrate150.js` | — |
 | `user_mfa` | `migrate86.js` | `users` |
 | `auth_security_state` | `migrate60.js` | — |
 | `verification_requests` | `migrate13.js` | `users` |

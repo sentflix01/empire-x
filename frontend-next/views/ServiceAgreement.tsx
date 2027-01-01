@@ -111,6 +111,7 @@ function TermsContent() {
 /** One retention schedule: the same as docs/legal/PRIVACY_POLICY.md §9. */
 const RETENTION: [string, string][] = [
   ['Account and profile', 'Until you delete your account. Then it is deleted or anonymised at once.'],
+  ['Sign-in phone number (if you signed up with Telegram or WhatsApp)', 'Until you delete your account.'],
   ['Posts, comments, stories, reactions, follows, saved items and notifications', 'Until you delete them or your account. Stories are shown for 24 hours. Content our team removes is hidden at once and kept for 180 days after the decision or a closed appeal (1 year for child safety), even if you delete your account. Reported content is kept until its case ends.'],
   ['Follow requests', 'Until the person answers or you cancel. A declined or cancelled request is kept for 30 days, then deleted. Deleted with your account.'],
   ['Your business page, website, products and uploaded photos', 'Until you delete them or your account. When you delete your account, they are erased at once. If a file cannot be deleted at that moment, we try again until it is gone. Anything in a past order, and products a customer reviewed, are emptied and hidden instead. A photo that another person also uses stays with their content. Reported or removed content stays hidden until its case ends.'],
@@ -140,7 +141,7 @@ function PrivacyContent() {
         <p>{LEGAL_NAME} ({LEGAL_ADDRESS}) decides how your personal data is used on Nodbusiness. Contact: <A subject="Privacy request" />. We follow Ethiopia&rsquo;s Personal Data Protection Proclamation No. 1321/2024 and, for people in the European Union, the GDPR.</p>
       </Accordion>
       <Accordion title="2. What Data We Collect">
-        <p><strong>Account:</strong> email address, name, password (stored only as a hash), your Google account ID if you sign in with Google, two-step sign-in settings.</p>
+        <p><strong>Account:</strong> email address, name, password (stored only as a hash), your Google account ID if you sign in with Google, two-step sign-in settings. If you sign up with Telegram or WhatsApp instead: your phone number, which only you can see, and from Telegram also your name and user ID.</p>
         <p><strong>Profile and business:</strong> photo, bio, the city or address you add, business name and contact details, and the bank or mobile-money accounts you choose to show buyers. If you add them: legal name, manager&rsquo;s name, registration and license details, and a tax number, which only you and our team can see.</p>
         <p><strong>What you post and send:</strong> posts, comments, stories, reviews, listings, photos and messages. Messages are stored on our servers and are not end-to-end encrypted. Our team reads a message only when it is reported or when we must investigate abuse or answer a legal request.</p>
         <p><strong>Orders:</strong> name, phone, email, delivery address and notes, plus a payment reference and any receipt photo you upload. Receipts are private: only the buyer and the seller can open them.</p>
@@ -175,7 +176,7 @@ function PrivacyContent() {
           <li><strong>Cloudflare:</strong> R2 file storage and database backups (in a private bucket), and an automatic spam and abuse check of the text of posts and messages (Workers AI)</li>
           <li><strong>Plan payments:</strong> Chapa (ETB) and Stripe (USD) receive the payer&rsquo;s details and the amount</li>
           <li><strong>Email:</strong> our email provider (Resend, or Google Gmail) sends sign-in codes, receipts and order emails</li>
-          <li><strong>Sign-in:</strong> Google, if you choose &ldquo;Sign in with Google&rdquo;</li>
+          <li><strong>Sign-in:</strong> Google, if you choose &ldquo;Sign in with Google&rdquo;; Telegram or Meta (WhatsApp), if you choose to sign in with one of them to confirm your phone number</li>
           <li><strong>AI features:</strong> what you type into the AI assistant or AI writing tools goes to the AI provider we have switched on: OpenAI, Google Gemini or Anthropic</li>
           <li><strong>Notifications:</strong> your browser&rsquo;s push service (for example Google, Apple or Mozilla) and Telegram, if you turn them on</li>
           <li><strong>Maps and videos:</strong> OpenStreetMap tile servers and YouTube see your IP address when you view a map or play a video, or when a YouTube video plays by itself in the banner at the top of the feed</li>

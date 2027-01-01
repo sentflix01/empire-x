@@ -201,7 +201,10 @@ router.post('/email-code', requireAuth, async (req: Request, res: Response) => {
       return;
     }
     const { rows: [u] } = await pool.query<{ email: string }>('SELECT email FROM users WHERE id = $1', [req.user!.id]);
-    if (!u?.email) { apiError.serverError(res, 'Could not send the code'); return; }
+    if (!u?.email) {
+      res.status(409).json({ error: 'Add an email to your account first.', code: 'EMAIL_REQUIRED' });
+      return;
+    }
     // A new code replaces any earlier one.
     await pool.query('DELETE FROM auth_security_state WHERE key LIKE $1', [`mfa_email_code:${req.user!.id}:%`]);
     await clearValue(`mfa_email_tries:${req.user!.id}`);

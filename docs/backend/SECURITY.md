@@ -1,6 +1,6 @@
 # Nodbusiness — Backend Security
 
-> Last reviewed: 2026-12-31
+> Last reviewed: 2027-01-01
 
 > Security is built in from the start. This document explains every layer of protection.
 > For known threats and their mitigations, see `docs/architecture/THREAT_MODEL.md`.
@@ -95,6 +95,22 @@ Two-factor changes (QA pass 3, 27 Dec 2026, T-24; owner: "Accept all four"):
   to it (`POST /api/auth/mfa/email-code`; 10 minutes, 5 tries, works once, 5 sent an hour, only a hash stored), so
   a stolen session alone cannot turn it on and lock the owner out.
 - Turning it off and making new recovery codes count each try first: 5 in 15 minutes, then 429.
+
+Phone sign-in (decision 2027-01-01; off by default; `backend/test/db/phoneAuth.db.test.js`):
+- **Telegram:** authorization code with PKCE; state and verifier live in a signed HttpOnly cookie, so only the browser that
+  started can finish. The ID token's signature, issuer, audience and expiry are checked; an unverified number is refused.
+- **WhatsApp:** the sender's number comes from a delivery signed by Meta. Sending the message is not enough: the person must
+  also tap the number shown in the waiting browser, because a scammer could get someone to send the scammer's own message. One
+  wrong tap ends it, and one phone is asked at most 3 times an hour, 6 a day and 12 a month. The last 30% of the month's
+  replies are kept for numbers that have an account, so strangers cannot lock people out by using them up. The browser's secret is stored only as a hash.
+- **Left over:** a scammer who gets someone to send the message *and* tells them which number to tap (a call, a chat, a copied
+  page) gets in, as does one whose victim taps blindly (1 in 3). The WhatsApp message warns about this, and two-factor sign-in
+  still stops it. Telegram sign-in does not have this weakness.
+- **Adding an email** needs a phone sign-in in the last 30 minutes and leaves a notification, so a stolen session cannot quietly
+  add its own way in.
+- **Numbers get new owners.** A number opens only an account made with the same app, and Telegram accounts are matched by
+  Telegram's user ID. Someone who gets an old number and registers WhatsApp on it could still open that WhatsApp account.
+- The sign-in number is in `user_phones`, never in `users` or `user_profiles`, and only its owner sees it.
 
 Every protected route uses `requireAuth`. Every admin route uses `requireAuth` + `requireAdmin`.
 Socket.IO handshakes run the same access-type check plus revocation and ban checks (fail-closed).

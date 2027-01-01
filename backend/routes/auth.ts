@@ -152,14 +152,14 @@ function signRefreshToken(userId: string, isDemo = false): string {
   );
 }
 
-function refreshCookieSameSite(): 'lax' | 'none' {
+export function refreshCookieSameSite(): 'lax' | 'none' {
   // Local frontend/backend ports are different origins but still same-site.
   // Lax is accepted by modern browsers on localhost without Secure. Production
   // frontend/backend hosts are cross-site and require Secure + SameSite=None.
   return process.env.NODE_ENV === 'production' ? 'none' : 'lax';
 }
 
-function signToken(userId: string, res: Response, isDemo = false): string {
+export function signToken(userId: string, res: Response, isDemo = false): string {
   const accessToken = signAccessToken(userId, isDemo);
   const refreshToken = signRefreshToken(userId, isDemo);
   const isProd = process.env.NODE_ENV === 'production';
@@ -189,7 +189,7 @@ const MFA_LOCK_SECONDS = 15 * 60;
  * single-use challenge instead of a session and return true. The session is
  * issued by POST /api/auth/mfa/verify once a code is checked.
  */
-async function respondWithMfaChallenge(userId: string, res: Response): Promise<boolean> {
+export async function respondWithMfaChallenge(userId: string, res: Response): Promise<boolean> {
   if (getCurrentDatabaseEnvironment() !== 'real') return false;
   if (!(await isMfaEnabled(userId))) return false;
   const mfaToken = jwt.sign({ sub: userId, type: 'mfa' }, process.env.JWT_SECRET as string, { expiresIn: MFA_TOKEN_TTL, jwtid: uuidv4() });
@@ -249,8 +249,8 @@ async function isRevoked(jti: string | undefined, userId?: string | undefined, i
 // The date of birth is checked here and dropped: only the birth year, the time
 // of the check and the Terms version are stored. It is never logged.
 
-/** Key of the short refusal hold for one email or Google account (hashed, no address stored). */
-function ageRefusalKey(kind: 'email' | 'google', identity: string): string {
+/** Key of the short refusal hold for one email, Google account or phone (hashed, no address stored). */
+export function ageRefusalKey(kind: 'email' | 'google' | 'phone', identity: string): string {
   return `age_refused:${kind}:${crypto.createHash('sha256').update(identity.toLowerCase()).digest('hex')}`;
 }
 
@@ -264,7 +264,7 @@ function refuseUnderAge(res: Response): void {
  * not pass; under 18 also starts the optional refusal hold for `holdKey`
  * (`AGE_REFUSAL_HOLD_SECONDS`, off by default).
  */
-async function checkAgeAndTerms(
+export async function checkAgeAndTerms(
   body: { date_of_birth?: unknown; accepted_terms_version?: unknown },
   res: Response,
   holdKey: string | null,
@@ -298,7 +298,7 @@ async function checkAgeAndTerms(
 }
 
 /** A ban for being under 18 still lets the person sign in to see it, take their data and delete the account. */
-function blocksSignIn(row: { is_banned?: boolean; ban_reason?: string | null } | undefined): boolean {
+export function blocksSignIn(row: { is_banned?: boolean; ban_reason?: string | null } | undefined): boolean {
   return Boolean(row?.is_banned) && row?.ban_reason !== UNDER_AGE_BAN_REASON;
 }
 
@@ -1290,6 +1290,8 @@ router.get('/me', requireAuth, async (req: Request, res: Response) => {
   try {
     const { rows } = await pool.query(
       `SELECT u.id, u.email,
+              -- The private sign-in number of an account made with a phone; only ever shown to its owner.
+              (SELECT p.phone_e164 FROM user_phones p WHERE p.user_id = u.id) AS sign_in_phone,
               COALESCE(NULLIF(TRIM(u.full_name), ''), up.display_name) AS full_name,
               u.role, u.is_verified, u.is_demo, u.onboarding_mode, u.created_at,
               up.avatar_url, up.cover_url,
@@ -1715,3 +1717,5 @@ router.post('/logout-all', requireAuth, async (req: Request, res: Response) => {
 });
 
 module.exports = router;
+// Shared with routes/phoneAuth.ts: one way to check age, issue a session and refuse a suspended account.
+Object.assign(module.exports, { refreshCookieSameSite, signToken, respondWithMfaChallenge, ageRefusalKey, checkAgeAndTerms, blocksSignIn });
