@@ -1,17 +1,17 @@
 # Translations
 
-Last updated: 31 December 2026
+Last updated: 1 January 2027
 
 One spreadsheet per language. Each one holds every piece of text in the
 Nodbusiness app, in English and in that language.
 
 | File | Language | State |
 | --- | --- | --- |
-| `amharic.xlsx` | Amharic (አማርኛ) | 2,602 lines approved and live (the menus, the language picker, part of the page tours, the landing video player, the booking confirmation notices, the Privacy & Security page, the delete-account window, the Account settings page with two-factor sign-in and "My location", Account standing, the appeal page and the sign-in code step, sign in, create account, the first name screen and the password pages, the invite-friends page, and the business profile with its Edit form, all business type names, deleting a business, and gift cards included); 2,926 drafts to check (showroom builder, published website and its section blocks included); 180 English changed (mostly page tours rewritten on 30 December); 962 empty |
+| `amharic.xlsx` | Amharic (አማርኛ) | 2,602 lines approved and live (the menus, the language picker, part of the page tours, the landing video player, the booking confirmation notices, the Privacy & Security page, the delete-account window, the Account settings page with two-factor sign-in and "My location", Account standing, the appeal page and the sign-in code step, sign in, create account, the first name screen and the password pages, the invite-friends page, and the business profile with its Edit form, all business type names, deleting a business, and gift cards included); 3,507 drafts to check (showroom builder, its design options and history, the plan and billing page, published website and all its sections included); 180 English changed (mostly page tours rewritten on 30 December); 381 empty |
 | `afaan-oromo.xlsx` | Afaan Oromo (Afaan Oromoo) | English only; ready to translate |
 | `tigrinya.xlsx` | Tigrinya (ትግርኛ) | English only; ready to translate |
 
-The counts above are from 1 January 2027 (6,655 lines). Rows marked "legal text, needs legal review" in the
+The counts above are from 1 January 2027 (6,670 lines). Rows marked "legal text, needs legal review" in the
 "Where it appears" column are the publish checklist: a legal translator should check them. The first sheet of each file,
 "How to translate", always shows the current counts.
 
@@ -29,7 +29,7 @@ and download it as `.xlsx`.
 4. **Draft - please check** rows already hold a first draft. Correct it if
    needed, then approve it.
 5. **English changed - please check** means the English was edited after
-   the row was approved. Update the translation and approve it again.
+   the row was approved or drafted. Update the translation and approve it.
 6. Follow the **Notes** column:
    - Keep every `{{placeholder}}` exactly as written. The app puts a name,
      a number or a price there.
@@ -57,7 +57,7 @@ workbooks are generated from it, and the approved rows are loaded back into
 
 | Command | What it does |
 | --- | --- |
-| `npm run language:export` | Refreshes every workbook after English text changes: adds new rows, removes deleted ones, marks approved rows whose English changed, keeps all translation work. |
+| `npm run language:export` | Refreshes every workbook after English text changes: adds new rows, removes deleted ones, marks approved rows and drafts whose English changed, keeps all translation work. |
 | `npm run language:import` | Loads the **Approved** rows into `locales/<code>.json` (for Amharic also into `backend/lib/businessNamesAmharic.ts`, which the main Search uses). It refuses rows whose placeholders or tags differ from the English, and fails if there are any. |
 | `npm run language:import -- amharic` | The same, for one language. |
 | `npm run language:sections` | Copies the website builder's section catalogue (`lib/builderSections.ts`: section names, field labels, placeholders, hints) into `en.json` under `builder.sections`. Run it after changing catalogue text, then `language:export` (`test/i18n/sectionText.test.ts` fails until then). |
