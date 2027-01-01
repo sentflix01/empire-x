@@ -37,6 +37,7 @@ import { finishErasure } from '../lib/accountErasure';
 import { accountDeletionSummary } from '../lib/accountDeletionSummary';
 import { clearValue, getValue, incrementCounter, isTokenRevoked, revokeAllSessions, revokeTokenId, setValue } from '../lib/authSecurityStore';
 import * as apiError from '../lib/apiError';
+import { emailLanguage } from '../lib/emailText';
 import logger from '../lib/logger';
 import { newPasswordProblem } from '../lib/passwordPolicy';
 import { checkSecondFactor, isMfaEnabled } from '../lib/mfa';
@@ -1293,7 +1294,7 @@ router.get('/me', requireAuth, async (req: Request, res: Response) => {
               -- The private sign-in number of an account made with a phone; only ever shown to its owner.
               (SELECT p.phone_e164 FROM user_phones p WHERE p.user_id = u.id) AS sign_in_phone,
               COALESCE(NULLIF(TRIM(u.full_name), ''), up.display_name) AS full_name,
-              u.role, u.is_verified, u.is_demo, u.onboarding_mode, u.created_at,
+              u.role, u.is_verified, u.is_demo, u.onboarding_mode, u.created_at, u.language,
               up.avatar_url, up.cover_url,
               -- Minimum age (decision 2026-12-09): the web app shows the
               -- confirm-your-age screen or the restricted screen from these.
@@ -1522,6 +1523,21 @@ router.put('/update-name', requireAuth, async (req: Request, res: Response) => {
   } catch (err) {
     logger.error({ err: (err as Error).message }, 'Update name error');
     apiError.serverError(res, 'Could not update your name');
+  }
+});
+
+// ── PUT /api/auth/language ───────────────────────────────────────────────────
+// The language the person chose in the app, so emails sent while they are away (a new order) come in it.
+
+router.put('/language', requireAuth, async (req: Request, res: Response) => {
+  const language = emailLanguage((req.body as { language?: unknown } | undefined)?.language);
+  if (!language) { apiError.validationError(res, 'Language must be en or am'); return; }
+  try {
+    await pool.query('UPDATE users SET language = $2 WHERE id = $1 AND language IS DISTINCT FROM $2', [req.user!.id, language]);
+    res.json({ language });
+  } catch (err) {
+    logger.error({ err: (err as Error).message }, 'Save language error');
+    apiError.serverError(res, 'Could not save your language');
   }
 });
 

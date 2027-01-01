@@ -230,6 +230,8 @@ longer accepts money.
 (without password hash, OTP or tokens), profile, content, orders, reviews,
 messages sent, seller data (also rooms, tours, classes, services, staff, opening times, delivery zones, payment accounts
 and gift cards sold, without the code hash), partnerships and wallet ledger. API keys and newsletter addresses are not in it.
+Orders leave out the same internal codes as `GET /api/orders` (`lib/clientOrder.ts`): link and code hashes, the idempotency key and
+the receipt's storage path (`has_receipt` says whether there is one).
 
 ### GET /api/auth/me/deletion-summary
 What the deletion window shows first. Requires auth; also open to accounts that must confirm their age or are under 18.
@@ -276,6 +278,11 @@ Reset password with token from email link.
 **Response 200:** `{ "message": "Password updated successfully" }`
 
 ---
+
+### PUT /api/auth/language
+Signed in. `{ "language": "en" | "am" }`, else 422. Saves the language emails to this person are written in (`users.language`,
+migrate151) and returns it; `GET /api/auth/me` returns it as `language` (null until saved, which means English). The app sends it when
+someone signed in has chosen a language (`frontend-next/lib/languages/accountLanguage.ts`).
 
 ### PUT /api/auth/change-password
 Change password while logged in. Requires auth.
@@ -624,7 +631,8 @@ directly; see Direct orders.
 
 **Language of the emails.** Every `POST` that places an order or request may carry the header `X-App-Language: en` or `am` (the app
 sends it; anything else is ignored). It is kept as `orders.buyer_language` (migrate148) and every email to the customer about that
-order is written in it (`lib/orderEmails.ts`, `lib/giftEmails.ts`), English without one. Emails to the seller are in English.
+order is written in it (`lib/orderEmails.ts`, `lib/giftEmails.ts`), English without one. Emails to the seller are in the
+language of their account (`PUT /api/auth/language`, `lib/sellerEmails.ts`).
 
 The buyer pays the seller using the seller's own payment accounts, reports the payment, and only
 the seller confirms it. No account is needed to buy. Unpaid orders expire after 7 days and their

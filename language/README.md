@@ -7,11 +7,11 @@ Nodbusiness app, in English and in that language.
 
 | File | Language | State |
 | --- | --- | --- |
-| `amharic.xlsx` | Amharic (አማርኛ) | 2,968 lines approved and live (the menus, the language picker, part of the page tours, the landing video player, the booking confirmation notices, the Privacy & Security page, the delete-account window, the Account settings page with two-factor sign-in and "My location", Account standing, the appeal page and the sign-in code step, sign in, create account, the first name screen and the password pages, the invite-friends page, Messages, notifications, and the business profile with its Edit form, all business type names, deleting a business, and gift cards included); 2,709 drafts to check (showroom builder, published website and its section blocks included); 177 English changed (mostly page tours rewritten on 30 December); 954 empty |
+| `amharic.xlsx` | Amharic (አማርኛ) | 2,969 lines approved and live (the menus, the language picker, part of the page tours, the landing video player, the booking confirmation notices, the Privacy & Security page, the delete-account window, the Account settings page with two-factor sign-in and "My location", Account standing, the appeal page and the sign-in code step, sign in, create account, the first name screen and the password pages, the invite-friends page, Messages, notifications, and the business profile with its Edit form, all business type names, deleting a business, and gift cards included); 2,709 drafts to check (showroom builder, published website and its section blocks included); 177 English changed (mostly page tours rewritten on 30 December); 954 empty |
 | `afaan-oromo.xlsx` | Afaan Oromo (Afaan Oromoo) | English only; ready to translate |
 | `tigrinya.xlsx` | Tigrinya (ትግርኛ) | English only; ready to translate |
 
-The counts above are from 1 January 2027 (6,808 lines). Rows marked "legal text, needs legal review" in the
+The counts above are from 1 January 2027 (6,809 lines). Rows marked "legal text, needs legal review" in the
 "Where it appears" column are the publish checklist: a legal translator should check them. The first sheet of each file,
 "How to translate", always shows the current counts.
 
@@ -51,8 +51,8 @@ Send the file back as it is (`.xlsx`).
 
 ## For developers
 
-The emails to customers about orders are not in the workbooks: the server writes them in both languages from
-`backend/lib/orderEmails.ts` and `backend/lib/giftEmails.ts`.
+The emails about orders are not in the workbooks: the server writes them in both languages from
+`backend/lib/orderEmails.ts` and `backend/lib/giftEmails.ts` (customers) and `backend/lib/sellerEmails.ts` (sellers).
 
 English lives in `frontend-next/locales/en.json`, the single source. These
 workbooks are generated from it, and the approved rows are loaded back into

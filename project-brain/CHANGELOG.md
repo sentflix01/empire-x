@@ -1,5 +1,27 @@
 # Project Brain Changelog
 
+## 2027-01-01 — Deleting a business: the refund text matches the Refund Policy
+
+- The delete window said time left on a plan is never refunded. The Refund Policy gives a full refund within 14 days of paying or renewing.
+  The delete window and the request to close now both say so, in English and Amharic, with a link to the policy. The request had no refund text.
+- The policy in the app says how to ask for a plan refund: by email, with the name of the business.
+- A lawyer and a native speaker should read both texts.
+
+## 2027-01-01 — "Download my data" leaves out the codes of customers' orders
+
+- A seller's download held the internal codes of their orders. With one of them a seller could have opened a guest buyer's private order
+  link within 24 hours. The download and the orders page now leave out the same columns (`backend/lib/clientOrder.ts`).
+- The buyer's own orders, and everything else in the file, are unchanged, except that the same codes are left out there too.
+
+## 2027-01-01 — Seller emails in Amharic
+
+- The emails a seller gets about orders, menu orders, bookings, tours, appointments, enrolments, quotes, enquiries, applications and
+  reported payments are written in the language their account uses (`backend/lib/sellerEmails.ts`). English wording is unchanged:
+  both versions sent the same emails in the database tests.
+- The app saves the language a signed-in person chose (`PUT /api/auth/language`, `users.language`, migrate151). Until then: English.
+- What the customer picked on the form ("with operator", "2 litres") is in Amharic too; what they typed stays as typed.
+- Still English: notifications in the app and on the phone, sign-in codes and other account emails. A native speaker should read the Amharic.
+
 ## 2027-01-01 — Order, booking and request emails in Amharic
 
 - Every email to a customer about an order is written in the language they ordered in: orders, menu orders, rooms, rentals, tours,
@@ -851,6 +873,7 @@
 - Sample photos batch 139: seven photos with a readable plate, screen or company name, dark scenes or tiny subjects replaced (Car Wash twice, Car Rental, Call Center, Cattle Ranch, Event Management, Farm Machinery). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 140: eleven photos with a readable person's, company's or maker's name, number plate or faces, or a dark or fading subject, replaced (Hair Extensions, Fish Market, Fire Safety, Bike Tour, Car Rental twice, Event Management, Car Wash, Car Care Products twice, Flower Export). Details in `note/2026-12-11-sample-photos/README.md`.
 - Sample photos batch 141: fourteen photos with a readable company or brand name, number plate, passport number or face, or a dark or dated subject, replaced (Fuel Transport twice, Hostel, Hotel Restaurant, Image Consultant, Immigration, Home Healthcare, Import/Export twice, Ice Cream Shop twice, Gym & Fitness, Gift Shop, Hair Salon). Details in `note/2026-12-11-sample-photos/README.md`.
+- Sample photos batch 142a (privacy): eight places changed because the old stock photo showed readable personal or company details, or small print on a medical scan (Diagnostic Lab, Maternity Clinic three times, Fertility Clinic, Cosmetic Dentistry, Business Registration, Notary Public). Details in `note/2026-12-11-sample-photos/README.md`.
 
 ## 2026-12-14 — Photo credit line on template cards and the preview; Wikimedia Commons support
 

@@ -10,12 +10,16 @@
  * - when an order closes although the buyer had reported a payment.
  *
  * Nothing here changes an order's status. Every message says to check the
- * account first, because a report is only the buyer's word.
+ * account first, because a report is only the buyer's word. The emails are in the
+ * seller's language (lib/sellerEmails.ts); the push and the in-app notice are in English.
  */
 import pool from '../db/pool';
 import logger from './logger';
 import { getPrimaryFrontendUrl } from './frontendUrl';
 import { BOOKING_TIME_ZONE } from './roomAvailability';
+import type { Email, EmailLanguage } from './emailText';
+import { memberEmail } from './memberEmail';
+import { paymentReminderEmail, paymentReportedEmail, reportedOrderClosedEmail } from './sellerEmails';
 import { sendCustomEmail } from '../utils/mailer';
 import { sendPushToUser } from '../routes/push';
 import { emitNotification } from '../socket';
@@ -24,27 +28,18 @@ export const PAYMENT_REMINDER_HOURS = 24;
 
 type OrderRow = Record<string, unknown>;
 
-const escapeHtml = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
-
 const closingTime = (order: OrderRow) => new Date(String(order.payment_expires_at)).toLocaleString('en-GB', {
   timeZone: BOOKING_TIME_ZONE, weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit',
 });
 
-/** What the buyer said, as escaped HTML lines. */
-function details(order: OrderRow): string {
-  const amount = order.total_price === null || order.total_price === undefined ? '' : `${Number(order.total_price).toLocaleString('en-US')} ${String(order.currency ?? '')}`;
-  return [
-    ['Order', order.product_title], ['Order total', amount], ['Buyer', order.buyer_name || 'The buyer'], ['Payment reference', order.payment_reference],
-  ].filter(([, value]) => value).map(([label, value]) => `${label}: <strong>${escapeHtml(value)}</strong>`).join('<br>');
-}
-
-async function pushAndEmail(order: OrderRow, title: string, body: string, html: string): Promise<void> {
+async function pushAndEmail(order: OrderRow, title: string, body: string, write: (lang: EmailLanguage, p: { order: OrderRow; url: string }) => Email): Promise<void> {
   const sellerId = String(order.seller_id);
   try {
-    const { rows } = await pool.query<{ email: string | null }>('SELECT email FROM users WHERE id=$1', [sellerId]);
+    const member = await memberEmail(sellerId);
+    const email = member && write(member.lang, { order, url: `${getPrimaryFrontendUrl()}/orders` });
     const sent = await Promise.allSettled([
       sendPushToUser(sellerId, title, body, '/orders'),
-      rows[0]?.email ? sendCustomEmail(rows[0].email, title, `${html}<p><a href="${getPrimaryFrontendUrl()}/orders">Open your orders</a></p>`) : undefined,
+      member && email ? sendCustomEmail(member.to, email.subject, email.html) : undefined,
     ]);
     for (const s of sent) if (s.status === 'rejected') throw s.reason;
   } catch (err) {
@@ -55,18 +50,13 @@ async function pushAndEmail(order: OrderRow, title: string, body: string, html: 
 /** The buyer says they paid. `order` is the row after the report. */
 export async function alertPaymentReported(order: OrderRow): Promise<void> {
   await pushAndEmail(order, `Payment reported: ${String(order.product_title)}`,
-    `${String(order.buyer_name || 'The buyer')} says they paid. Check your account, then confirm.`,
-    `<p>The buyer says they paid you.</p><p>${details(order)}</p>
-     <p>Check your bank or mobile money account first. Confirm the payment only when you see the money there; a message or a screenshot is not proof.</p>
-     ${order.payment_expires_at ? `<p>If you do not answer, the order closes by itself on ${escapeHtml(closingTime(order))} (Addis Ababa time).</p>` : ''}`);
+    `${String(order.buyer_name || 'The buyer')} says they paid. Check your account, then confirm.`, paymentReportedEmail);
 }
 
 /** The order closed although the buyer had reported a payment. */
 export async function alertReportedOrderClosed(order: OrderRow): Promise<void> {
   await pushAndEmail(order, `Order closed, payment not confirmed: ${String(order.product_title)}`,
-    `${String(order.buyer_name || 'The buyer')} said they paid, but it was not confirmed in time.`,
-    `<p>This order closed because the payment was not confirmed in time. The buyer said they paid.</p><p>${details(order)}</p>
-     <p>Check your account. If the money arrived, contact the buyer to send the order or give the money back.</p>`);
+    `${String(order.buyer_name || 'The buyer')} said they paid, but it was not confirmed in time.`, reportedOrderClosedEmail);
 }
 
 /**
@@ -79,7 +69,7 @@ export async function remindUnconfirmedPayments(): Promise<number> {
     `UPDATE orders SET payment_reminder_sent_at = NOW()
       WHERE payment_provider = 'direct' AND status = 'payment_reported' AND payment_reminder_sent_at IS NULL
         AND payment_expires_at > NOW() AND payment_expires_at <= NOW() + make_interval(hours => $1)
-      RETURNING id, seller_id, product_title, total_price, currency, buyer_name, payment_reference, payment_expires_at`,
+      RETURNING id, seller_id, product_title, product_type, total_price, currency, buyer_name, payment_reference, payment_expires_at`,
     [PAYMENT_REMINDER_HOURS],
   );
   for (const order of rows) {
@@ -92,9 +82,7 @@ export async function remindUnconfirmedPayments(): Promise<number> {
       );
       if (n) emitNotification(String(order.seller_id), n as Record<string, unknown>);
     } catch (err) { logger.warn({ err: (err as Error).message, orderId: order.id }, 'payment reminder notification failed'); }
-    await pushAndEmail(order, title, body,
-      `<p>The buyer says they paid you, and you have not answered yet.</p><p>${details(order)}</p>
-       <p>The order closes by itself on ${escapeHtml(closingTime(order))} (Addis Ababa time). Check your account, then choose "Confirm payment received" or "Not received" in your orders.</p>`);
+    await pushAndEmail(order, title, body, paymentReminderEmail);
   }
   return rows.length;
 }

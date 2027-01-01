@@ -1985,7 +1985,7 @@ items in the open list until confirmed.
 - **Decision:** Edit Business (`/business/edit?id=…`, reached from "Business settings" on the profile's business view) has a "Delete this business" section. The owner types the business name to confirm. `DELETE /api/businesses/:id` deletes the business and its website (showrooms cascade), archives its products, and keeps:
   - **orders** — `migrate94` makes `orders.business_id` `ON DELETE SET NULL` (before, any business that had an order could not be deleted);
   - **billing receipts**, including for paid plans — `migrate95` makes `subscription_payments.business_id` nullable and `ON DELETE SET NULL` and stores the business name on the receipt. The payer can still open the receipt. Unfinished checkouts are marked `expired`; if Chapa confirms one anyway, it is recorded as paid with a receipt and `failure_reason = 'business_deleted: refund due'`, and an error is logged so the payment can be refunded by hand.
-- **Consequences:** time left on a deleted business's plan is not refunded; the confirmation dialog says so. Billing history (`GET /api/subscriptions/payments`) is listed per business, so receipts of deleted businesses are listed per payer instead (`GET /api/subscriptions/payments/deleted-businesses`, "Receipts from deleted businesses" on the plan page, added 2026-12-08).
+- **Consequences:** time left on a deleted business's plan is not refunded; the confirmation dialog says so. *(Corrected 2027-01-01, owner: "fix the refund wording": the published Refund Policy gives a full refund within 14 days of paying or renewing, on request, and the windows now say so. Nothing is refunded automatically. The 14-day rule itself is still Proposed, 2026-12-09.)* Billing history (`GET /api/subscriptions/payments`) is listed per business, so receipts of deleted businesses are listed per payer instead (`GET /api/subscriptions/payments/deleted-businesses`, "Receipts from deleted businesses" on the plan page, added 2026-12-08).
 - **Related fixes:** the owner's own business and website lists were sent with `Cache-Control: max-age=15, stale-while-revalidate=30`, and the business list was never invalidated, so a new or renamed business stayed missing from the profile for up to 45 s — the likely cause of owners creating the same business twice. Those lists are now `no-store` for the owner and invalidated on change; `POST /api/businesses` also answers a same-owner, same-name create within 2 minutes with the existing business.
 - **Code/tests:** `backend/routes/businesses.ts`, `backend/routes/showrooms.ts`, `backend/routes/subscriptionsEtb.ts`, `backend/lib/subscriptionPayments.ts`, `backend/db/migrate94.js`, `backend/db/migrate95.js`, `frontend-next/components/business/DeleteBusinessSection.tsx`; `backend/test/db/businessDelete.db.test.js`, `backend/test/db/subscriptionPayments.db.test.js`, `frontend-next/test/business/deleteBusiness.test.tsx`.
 - **Amended 2026-12-08:** direct deletion by the owner applies only to a fresh business; see the next entry.
@@ -5890,6 +5890,24 @@ Screens: `frontend-next/components/friends/FollowButton.tsx`, `FollowRequests.ts
   (many people use the app in Amharic on an English phone).
 - **How to reverse:** return `'en'` in `inBuyerLanguage` (`backend/routes/directOrders.ts`) and in the reminder; nothing stored needs to change.
 - **Tests:** `backend/__tests__/orderEmails.test.ts`, `backend/test/db/orderEmailLanguage.db.test.js`, `frontend-next/test/orderLanguageHeader.test.ts`.
+
+### 2027-01-01 — Seller emails in the seller's language
+
+- **Status:** Accepted (owner, 1 Jan 2027: "translate the seller emails to Amharic"). Keeping the language with the account is
+  Proposed (owner to confirm). Extends "All customer order emails in the customer's language" above.
+- **Decision owner:** Project owner
+- **Problem:** A seller is away when an order arrives, and nothing said which language they use. The buyer's language is not theirs.
+- **Decision:** the account keeps `en` or `am` in `users.language` (migrate151). The app saves it (`PUT /api/auth/language`) when a
+  signed-in person has chosen a language on that device, or when the screen is already in Amharic and the account has none. English by
+  default on another computer does not replace Amharic. With a choice on two devices, the one used last counts. It is shown only to the
+  person, is in their data download and is cleared when the account is deleted. NULL means English.
+- **Not included:** notifications in the app and push messages (still English), sign-in codes and other account emails.
+- **Options rejected:** the language of the buyer's order (the seller may not read it); both languages in every email (long); the
+  language with the business (an owner with two businesses would set it twice); the browser's `Accept-Language` (many people use the
+  app in Amharic on an English phone).
+- **How to reverse:** return `'en'` in `memberEmail` (`backend/lib/memberEmail.ts`); the column can stay or be dropped.
+- **Tests:** `backend/__tests__/sellerEmails.test.ts`, `backend/test/db/sellerEmailLanguage.db.test.js`,
+  `frontend-next/test/languages/accountLanguage.test.tsx`.
 
 ### 2027-01-01 — Phone sign-up with Telegram and WhatsApp
 

@@ -76,6 +76,21 @@ describe('exportAccountData (NB-062)', () => {
     expect(data.wallet_transactions).toEqual([]);
   });
 
+  it('leaves out the codes that open a guest\'s private order link, and the buyer\'s language for the seller', async () => {
+    const sale = (await one(
+      `INSERT INTO orders (seller_id, product_title, total_price, status, buyer_name, buyer_email, buyer_phone, access_token_hash, contact_code_hash, idempotency_key, receipt_key, buyer_language)
+       VALUES ($1, 'Guest tea', 40, 'cancelled', 'Guest', 'guest@example.test', '+251900000000', 'secret-link-hash', 'secret-code-hash', 'secret-guest-key-0123456789abcdefghij', 'secret-receipt-path', 'am') RETURNING id`,
+      [me.id],
+    )).id;
+    await pool.query("UPDATE orders SET buyer_language = 'am', idempotency_key = 'secret-own-key' WHERE id = $1", [ids.bought]);
+    const { orders } = await exportAccountData(me.id);
+    expect(JSON.stringify(orders)).not.toContain('secret-');
+    const sold = orders.find((o) => o.id === sale);
+    expect(sold).toMatchObject({ buyer_name: 'Guest', product_title: 'Guest tea', has_receipt: true });
+    for (const column of ['access_token_hash', 'contact_code_hash', 'idempotency_key', 'receipt_key', 'buyer_language']) expect(sold).not.toHaveProperty(column);
+    expect(orders.find((o) => o.id === ids.bought)).toMatchObject({ buyer_language: 'am', has_receipt: false });
+  });
+
   it('exports every listed table that exists, each as an array', () => {
     for (const table of ['comments', 'likes', 'follows', 'notifications', 'products', 'businesses', 'reviews']) {
       expect(Array.isArray(data[table])).toBe(true);
